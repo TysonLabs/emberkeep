@@ -15,19 +15,121 @@ import (
 // The form is:
 //
 //	1 byte    the version of the form, chunkForm
-//	runs      the blocks in the order they are stored, as runs: the block
-//	          as a uvarint, then how many in a row as a uvarint. The runs
-//	          add up to exactly ChunkSize³ blocks.
+//	1 byte    the order the runs go in (form 3): orderX, orderY or orderZ
+//	runs      the blocks in that order, as runs: the block as a uvarint,
+//	          then how many in a row as a uvarint. The runs add up to
+//	          exactly ChunkSize³ blocks.
 //	uvarint   how many blocks have lost pieces
 //	parts     for each, in the order of the blocks: its place among the
 //	          blocks as two bytes, low byte first, then the pieces that are
 //	          left as Parts³/8 bytes.
 
-// chunkForm is the version of the form a chunk is written in. Form 2
-// (#297) writes a block as a uvarint, for the custom blocks' IDs; form 1
-// wrote it as one byte, and is still read, from saves and blueprints made
-// before.
-const chunkForm = 2
+// chunkForm is the version of the form a chunk is written in. Form 3
+// (#423) adds the order of the runs: each chunk is written in whichever
+// order takes the fewest runs, so a wall or a tower, which changes little
+// going up, costs a few runs rather than two on every row. Form 2 (#297)
+// writes a block as a uvarint, for the custom blocks' IDs; form 1 wrote it
+// as one byte. Forms 1 and 2 are written in orderX, and are still read,
+// from saves and blueprints made before.
+const chunkForm = 3
+
+// The orders a chunk's runs can go in: the innermost axis first. orderX
+// is the order the blocks are stored in (along X, then Z, then up);
+// orderY goes up each column first (then Z, then X); orderZ goes along Z
+// first (then X, then up).
+const (
+	orderX = iota
+	orderY
+	orderZ
+	orders
+)
+
+// scans gives, for each order, the place among the stored blocks of the
+// k-th block in that order.
+var scans = func() (t [orders][chunkBlocks]uint16) {
+	const n = ChunkSize
+	k := 0
+	for x := range n {
+		for z := range n {
+			for y := range n {
+				t[orderY][k] = uint16(index(x, y, z))
+				k++
+			}
+		}
+	}
+	k = 0
+	for y := range n {
+		for x := range n {
+			for z := range n {
+				t[orderZ][k] = uint16(index(x, y, z))
+				k++
+			}
+		}
+	}
+	for i := range chunkBlocks {
+		t[orderX][i] = uint16(i)
+	}
+	return t
+}()
+
+// fewestRuns gives the order in which a chunk that is not all one block
+// takes the fewest runs; orderX when they are as few. It counts the
+// stored bytes, so all custom blocks count as one: that only makes the
+// choice a little less good, never wrong.
+func fewestRuns(c *Chunk) int {
+	const n = ChunkSize
+	b := c.blocks
+	if b == nil {
+		return orderX
+	}
+	// The changes from one block to the next in each order. In the stored
+	// order they are between neighbours 1 apart; going up a column, n*n
+	// apart; along Z, n apart within each layer. Then the changes where
+	// orderY and orderZ wrap to their next line.
+	var changes [orders]int
+	changes[orderX] = differ(b[:chunkBlocks-1], b[1:])
+	changes[orderY] = differ(b[:chunkBlocks-n*n], b[n*n:])
+	for y := range n {
+		layer := b[y*n*n : (y+1)*n*n]
+		changes[orderZ] += differ(layer[:n*n-n], layer[n:])
+	}
+	for _, o := range [...]int{orderY, orderZ} {
+		t := &scans[o]
+		for k := n; k < chunkBlocks; k += n {
+			if b[t[k-1]] != b[t[k]] {
+				changes[o]++
+			}
+		}
+	}
+	best := orderX
+	for o := range orders {
+		if changes[o] < changes[best] {
+			best = o
+		}
+	}
+	return best
+}
+
+// differ counts the places where a and b, of the same length, differ,
+// eight bytes at a time.
+func differ(a, b []uint8) int {
+	count := 0
+	i := 0
+	for ; i+8 <= len(a); i += 8 {
+		x := binary.LittleEndian.Uint64(a[i:]) ^ binary.LittleEndian.Uint64(b[i:])
+		// A bit in each byte that is not zero.
+		x |= x >> 4
+		x |= x >> 2
+		x |= x >> 1
+		count += bits.OnesCount64(x & 0x0101010101010101)
+	}
+	for ; i < len(a); i++ {
+		if a[i] != b[i] {
+			count++
+		}
+	}
+	return count
+}
 
 const (
 	chunkBlocks = ChunkSize * ChunkSize * ChunkSize
@@ -77,25 +179,37 @@ func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
 	dst = append(dst, chunkForm)
 	i, in := chunkAt(cx, cy, cz)
 	if !in || w.chunks[i] == nil {
+		dst = append(dst, orderX)
 		dst = binary.AppendUvarint(dst, uint64(Air))
 		dst = binary.AppendUvarint(dst, chunkBlocks)
 		return append(dst, 0)
 	}
 	c := w.chunks[i]
 	if b, one := c.Uniform(); one {
+		dst = append(dst, orderX)
 		dst = binary.AppendUvarint(dst, uint64(b))
 		dst = binary.AppendUvarint(dst, chunkBlocks)
 		return w.appendParts(dst, i, cx, cy, cz)
 	}
-	for at := 0; at < chunkBlocks; {
-		run, b := 1, c.get(at)
-		for at+run < chunkBlocks && c.get(at+run) == b {
-			run++
+	order := fewestRuns(c)
+	dst = append(dst, byte(order))
+	t := &scans[order]
+	run, last := 1, c.get(int(t[0]))
+	raw := len(c.custom) == 0 // every block is its stored byte
+	for _, i := range t[1:] {
+		b := BlockID(c.blocks[i])
+		if !raw {
+			b = c.get(int(i))
 		}
-		dst = binary.AppendUvarint(dst, uint64(b))
-		dst = binary.AppendUvarint(dst, uint64(run))
-		at += run
+		if b != last {
+			dst = binary.AppendUvarint(dst, uint64(last))
+			dst = binary.AppendUvarint(dst, uint64(run))
+			run, last = 0, b
+		}
+		run++
 	}
+	dst = binary.AppendUvarint(dst, uint64(last))
+	dst = binary.AppendUvarint(dst, uint64(run))
 	return w.appendParts(dst, i, cx, cy, cz)
 }
 
@@ -134,6 +248,14 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 	}
 	form := data[0]
 	data = data[1:]
+	order := orderX
+	if form >= 3 {
+		if len(data) < 1 || data[0] >= orders {
+			return badChunk("its runs are in no order")
+		}
+		order = int(data[0])
+		data = data[1:]
+	}
 	next := new(Chunk)
 	air := true
 	for at := 0; at < chunkBlocks; {
@@ -161,7 +283,7 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 		} else if b != Air {
 			air = false
 			for j := at; j < at+int(run); j++ {
-				next.put(j, b)
+				next.put(int(scans[order][j]), b)
 			}
 		}
 		at += int(run)

@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 21: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 22: it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
@@ -50,6 +50,9 @@ A taller world with smaller hexagons and a big Heart (#368).
   flat wall.
 - **Same speed.** Joining, loading and frame rate should feel as before.
   Report a slower start or lower frame rate, with your computer.
+- **Less to send when you join (#423).** The land is sent in about a
+  third fewer bytes. Join a server over Wi-Fi and report a join that
+  takes longer than before, or land that comes in wrong.
 - **The Keep's first stone (#383).** Look from your land towards the
   Heart: a 60 m cliff of plain stone rises in its middle, and on it stand
   the giants' Keep: the curtain wall, six corner towers, the gatehouse,

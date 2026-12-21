@@ -57,7 +57,10 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written. Form 14 (#383) is form 13 with the
+	// saveForm is the form written. Form 15 (#423) is form 14 with its
+	// chunks in chunk form 3 (world.AppendChunk: each in its shortest
+	// order), which an older game cannot read; forms 12 to 14 are read,
+	// their chunks in chunk form 2. Form 14 (#383) is form 13 with the
 	// Keep's Rev (keepForm). Form 13 (#400) is form 12 with the time
 	// of day (dayForm). Form 12 is the world of #368 (form 10: 512 blocks
 	// tall, 56 chunks across, hexagons of 1.25 acres and a Heart of 37 of
@@ -69,7 +72,7 @@ const (
 	// and the host starts a new world: forms 1 to 9 had players' plots
 	// where the Heart now is, and earlier forms' waterfalls are still
 	// water, which would pour out sideways once water flows.
-	saveForm = 14
+	saveForm = 15
 	// oldestForm is the oldest form read.
 	oldestForm = 12
 	// dayForm is the first form that holds the time of day.

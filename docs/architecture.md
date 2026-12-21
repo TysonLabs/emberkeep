@@ -826,8 +826,18 @@ storage and the server; the game's painter is described in
 - A chunk still keeps one byte a block. A custom block is stored as the
   byte 0xFF, with its ID in a small map on the chunk, so the world uses no
   more memory until custom blocks are placed.
-- Chunk bytes are form 2: each run's block is a uvarint. Form 1 (one byte
-  a block) still loads, so saves and blueprints from before keep working.
+- Chunk bytes are form 3 (#423): after the form, one byte says the order
+  the runs go in, and each chunk is written in whichever of three orders
+  takes the fewest runs: along X (the stored order, best for flat
+  layers), up each column (best for walls and towers) or along Z. A
+  wall that a row crosses costs two runs a row along X, about 4 KB a
+  chunk, but a few runs going up. The encoder counts the changes in each
+  order eight bytes at a time; encoding every chunk of a world for one
+  player takes about 0.16 s on an M3 Max (0.12 s in form 2), and the
+  chunks sent on joining are 3.46 MB, not 4.97 MB (seed 1, with the
+  Keep of K1). Each run's block is a uvarint (form 2, #297). Forms 1
+  (one byte a block) and 2 still load, in the stored order, so saves and
+  blueprints from before keep working.
   The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
   blocks as uvarints too.
 - A painted block is a `myblock.Block` (`internal/myblock`): a name, a

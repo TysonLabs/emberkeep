@@ -3,6 +3,7 @@ package world
 import (
 	"encoding/binary"
 	"errors"
+	"math/rand/v2"
 	"testing"
 )
 
@@ -107,7 +108,7 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 	air := new(World).AppendChunk(nil, 0, 0, 0)
 	run := func(b BlockID, n uint64) []byte { return binary.AppendUvarint([]byte{byte(b)}, n) }
 	whole := func(parts ...byte) []byte {
-		out := append([]byte{chunkForm}, run(Stone, chunkBlocks)...)
+		out := append([]byte{chunkForm, orderX}, run(Stone, chunkBlocks)...)
 		return append(out, parts...)
 	}
 	lost := func(at int, fill byte) []byte {
@@ -124,11 +125,13 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		"cut short in the blocks":      good[:10],
 		"cut short in the lost pieces": good[:len(good)-1],
 		"more after the end":           append(append([]byte{}, good...), 0),
-		"a run of nothing":             append([]byte{chunkForm}, append(run(Stone, 0), air[1:]...)...),
-		"a run past the end":           append([]byte{chunkForm}, append(run(Stone, chunkBlocks+1), 0)...),
-		"a huge run":                   append([]byte{chunkForm}, append(run(Stone, 1<<62), 0)...),
-		"a run with no end":            {chunkForm, byte(Stone), 0x80},
-		"a block there is not":         append([]byte{chunkForm}, append(run(blockCount, chunkBlocks), 0)...),
+		"no order":                     {chunkForm},
+		"an order there is not":        append([]byte{chunkForm, orders}, good[2:]...),
+		"a run of nothing":             append([]byte{chunkForm, orderX}, append(run(Stone, 0), air[2:]...)...),
+		"a run past the end":           append([]byte{chunkForm, orderX}, append(run(Stone, chunkBlocks+1), 0)...),
+		"a huge run":                   append([]byte{chunkForm, orderX}, append(run(Stone, 1<<62), 0)...),
+		"a run with no end":            {chunkForm, orderY, byte(Stone), 0x80},
+		"a block there is not":         append([]byte{chunkForm, orderZ}, append(run(blockCount, chunkBlocks), 0)...),
 		"no count of lost pieces":      whole(),
 		"a count with no pieces":       whole(1),
 		"a huge count":                 append(whole(), binary.AppendUvarint(nil, 1<<60)...),
@@ -136,8 +139,8 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		"a block with no piece":        whole(append([]byte{1}, lost(5, 0)...)...),
 		"lost pieces out of order":     whole(append(append([]byte{2}, lost(5, 0x0F)...), half...)...),
 		"lost pieces past the end":     whole(append([]byte{1}, lost(chunkBlocks, 0x0F)...)...),
-		"air that has lost pieces":     append(append([]byte{chunkForm}, run(Air, chunkBlocks)...), append([]byte{1}, half...)...),
-		"water that has lost pieces":   append(append([]byte{chunkForm}, run(Water, chunkBlocks)...), append([]byte{1}, half...)...),
+		"air that has lost pieces":     append(append([]byte{chunkForm, orderX}, run(Air, chunkBlocks)...), append([]byte{1}, half...)...),
+		"water that has lost pieces":   append(append([]byte{chunkForm, orderX}, run(Water, chunkBlocks)...), append([]byte{1}, half...)...),
 	}
 	for name, data := range cases {
 		w := mixed()
@@ -179,4 +182,109 @@ func FuzzLoadChunk(f *testing.F) {
 			t.Fatalf("a chunk that loaded does not survive being written: %v", err)
 		}
 	})
+}
+
+// A chunk is written in the order that takes the fewest runs: a wall along
+// Z or a tower goes up each column (orderY), a stair climbing along X goes
+// along Z (orderZ), and flat layers along X (orderX). Each reads
+// back as the same blocks, and a wall takes a few runs, not two a row.
+func TestAChunkIsWrittenInItsShortestOrder(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		block func(x, y, z int) bool
+		order byte
+	}{
+		{"layers", func(x, y, z int) bool { return y < 10 || y == 20 && z%2 == 0 }, orderX},
+		{"a wall along Z", func(x, y, z int) bool { return x >= 10 && x < 14 }, orderY},
+		{"a stair along X", func(x, y, z int) bool { return y < x }, orderZ},
+		{"a round tower", func(x, y, z int) bool { return (x-16)*(x-16)+(z-16)*(z-16) < 100 && y < 25 }, orderY},
+	} {
+		w := new(World)
+		for y := range ChunkSize {
+			for z := range ChunkSize {
+				for x := range ChunkSize {
+					if c.block(x, y, z) {
+						w.Set(32+x, 64+y, 96+z, Stone)
+					}
+				}
+			}
+		}
+		w.Set(32+31, 64+31, 96+31, Water) // one odd block, at the far corner
+		w.Carve(32+12, 64+5, 96+3, func(sx, sy, sz int) bool { return sy > 3 })
+		data := w.AppendChunk(nil, 1, 2, 3)
+		if data[0] != chunkForm || data[1] != c.order {
+			t.Errorf("%s: written in order %d, want %d", c.name, data[1], c.order)
+		}
+		if len(data) > 1400 {
+			t.Errorf("%s: %d bytes", c.name, len(data))
+		}
+		got := new(World)
+		if err := got.LoadChunk(1, 2, 3, data); err != nil || !got.Same(w) || !w.Same(got) {
+			t.Errorf("%s: read back as another chunk: %v", c.name, err)
+		}
+	}
+}
+
+// Chunks written in forms 1 and 2, before the order, still read: their
+// runs are in the stored order.
+func TestOlderChunkFormsRead(t *testing.T) {
+	run := func(b BlockID, n uint64) []byte { return binary.AppendUvarint([]byte{byte(b)}, n) }
+	half := uint64(chunkBlocks / 2)
+	for _, form := range []byte{1, 2} {
+		// Stone in the lower half of the chunk, air above.
+		data := append(append([]byte{form}, run(Stone, half)...), run(Air, half)...)
+		data = append(data, 0)
+		w := new(World)
+		if err := w.LoadChunk(0, 0, 0, data); err != nil {
+			t.Fatalf("form %d: %v", form, err)
+		}
+		if w.At(31, 15, 31) != Stone || w.At(0, 16, 0) != Air {
+			t.Errorf("form %d read as other blocks", form)
+		}
+	}
+}
+
+// The order chosen takes the fewest runs: the fast count of changes,
+// eight bytes at a time, agrees with counting the runs one block at a time.
+func TestTheChosenOrderTakesTheFewestRuns(t *testing.T) {
+	r := rand.New(rand.NewPCG(1, 2))
+	for trial := range 60 {
+		w := new(World)
+		// Boxes of a few blocks, some long along one axis, so each order
+		// wins sometimes.
+		for range 1 + trial%12 {
+			x0, y0, z0 := r.IntN(32), r.IntN(32), r.IntN(32)
+			sx, sy, sz := 1+r.IntN(32), 1+r.IntN(32), 1+r.IntN(32)
+			b := BlockID(1 + r.IntN(3))
+			for x := x0; x < min(32, x0+sx); x++ {
+				for y := y0; y < min(32, y0+sy); y++ {
+					for z := z0; z < min(32, z0+sz); z++ {
+						w.Set(x, y, z, b)
+					}
+				}
+			}
+		}
+		c := w.Chunk(0, 0, 0)
+		if c == nil || c.blocks == nil {
+			continue
+		}
+		var runs [orders]int
+		for o := range orders {
+			runs[o] = 1
+			for k := 1; k < chunkBlocks; k++ {
+				if c.get(int(scans[o][k])) != c.get(int(scans[o][k-1])) {
+					runs[o]++
+				}
+			}
+		}
+		got := fewestRuns(c)
+		if runs[got] != min(runs[0], runs[1], runs[2]) {
+			t.Fatalf("trial %d: chose order %d with %d runs, of %v", trial, got, runs[got], runs)
+		}
+		data := w.AppendChunk(nil, 0, 0, 0)
+		back := new(World)
+		if err := back.LoadChunk(0, 0, 0, data); err != nil || !back.Same(w) {
+			t.Fatalf("trial %d: read back as another chunk: %v", trial, err)
+		}
+	}
 }

@@ -65,7 +65,10 @@ import (
 // Version 21 (#371 S5) added Skill to Shot, the skill's place in the
 // weapon, so every game draws each skill's own shot; and Pinned: an enemy
 // a Snare Arrow holds.
-const Version = 21
+// Version 22 (#423) sends chunks in chunk form 3 (world.AppendChunk): each
+// chunk's runs in whichever order takes the fewest, which an older game
+// cannot read.
+const Version = 22
 
 const (
 	// MaxName is the most characters a player's name may have.
