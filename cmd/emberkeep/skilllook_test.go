@@ -91,6 +91,7 @@ func TestASpotPlaysItsSkillsLook(t *testing.T) {
 // carry their own effect, in this game and for another keeper's blow.
 func TestBlowsCarryTheirOwnEffects(t *testing.T) {
 	g := fighter()
+	g.wall = func() float64 { return 100 } // a fixed clock: no window, no rl.GetTime
 	of := func(f progress.Family, id string) *combat.Skill {
 		return combat.Of(f).Pick(placeOf(t, combat.Of(f), id))
 	}
@@ -134,6 +135,7 @@ func TestBlowsCarryTheirOwnEffects(t *testing.T) {
 // goes with the enemy; a raised shield and a ward play their effects.
 func TestHoldsShieldsAndWardsPlayTheirEffects(t *testing.T) {
 	g := fighter()
+	g.wall = func() float64 { return 100 } // a fixed clock: no window, no rl.GetTime
 	g.things = map[int]*seen{4: {pos: [3]float64{10, 40, 10}}, 5: {pos: [3]float64{20, 40, 20}}}
 	now := g.sclock.server(g.now())
 	g.learnPinned(proto.Pinned{Thing: 4, Until: now + 2.5})
@@ -187,6 +189,7 @@ func TestSpinSlashLaysATrail(t *testing.T) {
 // a raised shield and a ward.
 func TestABenchVolleyFiresTheSkills(t *testing.T) {
 	g := fighter()
+	g.wall = func() float64 { return 100 } // a fixed clock: no window, no rl.GetTime
 	g.things = map[int]*seen{3: {pos: g.player.Pos}}
 	if got := benchSkillsAt(g, 0.4, 0); got != 0 {
 		t.Fatalf("a volley fired before its time: %v", got)
