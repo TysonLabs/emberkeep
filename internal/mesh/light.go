@@ -34,15 +34,17 @@ const (
 	coverFrom, coverDark = 8, 24
 	// caveLight is the share of the sky's light left in the dark.
 	caveLight = 0.3
-	// glowMost is the most light glowing blocks give, in red: right next
-	// to a torch.
-	glowMost = 0.75
 )
 
-// glowLight is the colour of the light of a glowing block (ember ore)
-// next to it, and glowFace the colour its own faces are drawn in.
+// glowLight is the colour of the light of a glowing block at its
+// strongest, on the faces right next to it (#400): warm, and more than
+// full white in red so the pool round a torch reads as firelight on
+// green grass and grey stone at night. By day the light of the sky and
+// the sun is near full already, so the sum is held at full and the pool
+// barely shows. glowFace is the colour a glowing block's own faces are
+// drawn in.
 var (
-	glowLight = vec{0.78, 0.44, 0.17}
+	glowLight = vec{1.4, 0.72, 0.26}
 	glowFace  = [3]uint8{255, 214, 170}
 )
 
@@ -54,8 +56,8 @@ var (
 //     with the land's patches), up to codeScale;
 //   - green is the sun's (how squarely the face looks at it, whether it
 //     is in shadow, the darkness and the patches), up to codeScale;
-//   - blue is the light of glowing blocks near, as a share of glowLight
-//     with its red at 1, up to 1 at 254. A blue of 255 marks a face that
+//   - blue is the light of glowing blocks near, as a share of glowLight,
+//     up to 1 at 254. A blue of 255 marks a face that
 //     glows itself: it is drawn as glowFace at every hour.
 //
 // The colour of a point is then skyLight × red + sunLight × green +
@@ -101,7 +103,7 @@ func LightCode() (sky, sun, lamp, face [3]float32) {
 	for c := range 3 {
 		sky[c] = skyLight[c] * codeScale
 		sun[c] = sunLight[c] * codeScale
-		lamp[c] = glowLight[c] / glowLight[0] * 255 / 254
+		lamp[c] = glowLight[c] * 255 / 254
 		face[c] = float32(glowFace[c]) / 255
 	}
 	return sky, sun, lamp, face

@@ -206,8 +206,9 @@ func (s *scene) drawSkyLights(lens rl.Camera3D) {
 // start, in this game's copy of the world only, to check their light.
 var lightsDemo bool
 
-// prepareLightsDemo puts -lights' torches in a ring 7 blocks round at
-// (the feet of the start), lanterns nearer, and a short stone wall with
+// prepareLightsDemo puts -lights' torches in a ring 10 blocks round at
+// (the feet of the start), far enough apart that each pool of light shows
+// with the night between, lanterns nearer, and a short stone wall with
 // lit windows, each on the first ground under it. It must finish before
 // any background meshing reads the world.
 func prepareLightsDemo(w *world.World, at [3]float64) {
@@ -227,12 +228,12 @@ func prepareLightsDemo(w *world.World, at [3]float64) {
 			w.Set(x, y, z, b)
 		}
 	}
-	for i := range 8 {
-		a := float64(i) * math.Pi / 4
-		put(x0+int(math.Round(7*math.Cos(a))), z0+int(math.Round(7*math.Sin(a))), world.Torch)
+	for i := range 6 {
+		a := float64(i)*math.Pi/3 + math.Pi/6
+		put(x0+int(math.Round(10*math.Cos(a))), z0+int(math.Round(10*math.Sin(a))), world.Torch)
 	}
-	put(x0+4, z0, world.Lantern)
-	put(x0-4, z0, world.Lantern)
+	put(x0+5, z0, world.Lantern)
+	put(x0-5, z0, world.Lantern)
 	for dx := -2; dx <= 2; dx++ {
 		x, z := x0+dx, z0+10
 		if y, ok := floor(x, z); ok {

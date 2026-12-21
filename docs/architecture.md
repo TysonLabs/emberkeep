@@ -856,8 +856,15 @@ storage and the server; the game's painter is described in
   path that leaves that box and comes back is not followed. A whole face's
   corner takes the mean of the four cells in front of the face that meet
   there; a small cube's face, the cell in front of it. The light is
-  strongest next to the block (0.96 of the ember colour) and less by the
-  same step each block out. A chunk counts its glowing blocks
+  strongest next to the block and falls off as the square of its level,
+  so a torch makes a pool 2 or 3 blocks round that fades out by about 7.
+  Its colour at full strength (`glowLight`, 1.4, 0.72, 0.26) is more than
+  white in red, so the pool reads as firelight on grass and stone at
+  night; by day the sky and the sun already give near full light, the
+  sum is held at full, and the pool barely shows. Ground cover takes the
+  same light (`mesh.LampsNear`): a prop's vertex alpha is the lamp light
+  over its column, which the prop shader (`props.go`) adds to the hour's
+  tint. A chunk counts its glowing blocks
   (`Chunk.Glowing`), so the mesher looks through only the chunks round it
   that have some.
 - **Torches and lanterns** have a shape (`BlockID.Shape`, a fixed set of
@@ -895,7 +902,7 @@ storage and the server; the game's painter is described in
   above. Ground cover casts no shadow.
 - **Ground cover.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes
   and stones on natural ground, by a hash of the column, and lights each by
-  `mesh.TopLight`. Each patch of 32 by 32 columns is one mesh, made when the
+  `mesh.TopLight`, with the light of torches near in its alpha (#400). Each patch of 32 by 32 columns is one mesh, made when the
   camera comes within three patches and freed when it leaves. A patch is
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.

@@ -1831,7 +1831,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	starters = figure.StarterItems(true)
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
-	propMaterial = rl.LoadMaterialDefault()
+	propMaterial = loadPropMaterial()
 	sc.setLand(g.land)
 	if farDemo {
 		sc.addFar(farHeart.piece(valley))

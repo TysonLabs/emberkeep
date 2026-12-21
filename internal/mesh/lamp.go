@@ -142,10 +142,12 @@ func (l *lamps) level(x, y, z int) (float32, bool) {
 }
 
 // share turns a level into the light it gives, as a share of glowLight
-// with its red at 1 (the blue of a code): strongest next to a lamp, and
-// less by the same step each block out.
+// (the blue of a code): strongest next to a lamp and falling off as the
+// square of the level, so a torch makes a bright pool 2 or 3 blocks
+// round it that fades out by about 7.
 func share(level float32) float32 {
-	return glowMost / glowLight[0] * max(level, 0) / lampReach
+	f := max(level, 0) / lampReach
+	return f * f
 }
 
 // atFace gives the light of glowing blocks at corner (r, u) of the face s
@@ -187,5 +189,27 @@ func (l *lamps) atPoint(at, normal vec) float32 {
 		int(math.Floor(float64(at[1]+normal[1]*ahead))),
 		int(math.Floor(float64(at[2]+normal[2]*ahead))),
 	)
+	return share(v)
+}
+
+// Lamps is the light of glowing blocks round one chunk, for what is drawn
+// on its own over the land, such as ground cover (#400). The zero Lamps
+// gives no light.
+type Lamps struct{ l *lamps }
+
+// LampsNear works out the light of the glowing blocks round chunk (cx, cy,
+// cz), as BuildLit does. The same rules about reading the world apply.
+func LampsNear(w *world.World, cx, cy, cz int) Lamps {
+	return Lamps{findLamps(w, cx, cy, cz)}
+}
+
+// At gives the light of glowing blocks in the cell at (x, y, z), in world
+// blocks, as a share of the lamp colour of LightCode: 0 to 1. A cell
+// outside the chunk's box, or one light does not pass, has none.
+func (l Lamps) At(x, y, z int) float32 {
+	if l.l == nil {
+		return 0
+	}
+	v, _ := l.l.level(x, y, z)
 	return share(v)
 }

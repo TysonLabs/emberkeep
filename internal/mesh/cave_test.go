@@ -255,3 +255,50 @@ func topSide() *side {
 	}
 	panic("no side faces up")
 }
+
+// A torch makes a warm pool of light on the ground round it that is
+// clearly seen at night (#400), fades out within its reach, and barely
+// shows by day.
+func TestATorchMakesAPoolOfLightAtNight(t *testing.T) {
+	w := ground(t, world.Grass, 10)
+	w.Set(100, 11, 100, world.Torch) // 100 is 4 into chunk 3
+	m := BuildLit(w, 3, 0, 3).Opaque
+	// The top of the ground at local (x, 11, 4): the corner nearest x.
+	at := func(x float32, hour [3]float32) [3]uint8 {
+		for i := 0; i < m.VertexCount(); i++ {
+			if m.Positions[3*i] == x && m.Positions[3*i+1] == 11 && m.Positions[3*i+2] == 4 {
+				return Decode([3]uint8(m.Colors[i*4:i*4+3]), hour, hour)
+			}
+		}
+		t.Fatalf("no corner of the ground at x %v", x)
+		return [3]uint8{}
+	}
+	lum := func(c [3]uint8) float32 { return 0.3*float32(c[0]) + 0.59*float32(c[1]) + 0.11*float32(c[2]) }
+	night := [3]float32{0.30, 0.36, 0.55} // about the night's sky light (daytime.json)
+	near, mid, far := at(6, night), at(8, night), at(13, night)
+	if lum(near) < 2*lum(far) || int(near[0]) < int(near[2])+40 || near[1] == 255 {
+		t.Errorf("at night beside a torch the ground is %v, 9 blocks off %v: want a bright warm pool", near, far)
+	}
+	// It is a pool, with an edge: 2 blocks further out it is clearly
+	// less, and it fades on to the night's own light.
+	if !(lum(mid) < 0.8*lum(near) && lum(mid) > lum(far)) {
+		t.Errorf("the pool has no edge: %v, then %v, then %v", near, mid, far)
+	}
+	if dn, df := lum(at(6, day)), lum(at(13, day)); dn > 1.35*df {
+		t.Errorf("by day the ground beside a torch is %v bright, %v away: want the pool barely seen", dn, df)
+	}
+}
+
+// Ground cover reads the same light as the ground under it (#400).
+func TestLampsNearGiveTheLightOfACell(t *testing.T) {
+	w := ground(t, world.Grass, 10)
+	if got := LampsNear(w, 3, 0, 3).At(101, 11, 100); got != 0 {
+		t.Fatalf("with no torch a cell has light %v", got)
+	}
+	w.Set(100, 11, 100, world.Torch)
+	l := LampsNear(w, 3, 0, 3)
+	near, far := l.At(101, 11, 100), l.At(106, 11, 100)
+	if !(near > 0.5 && far < near && far > 0) || l.At(101, 10, 100) != 0 {
+		t.Errorf("beside a torch %v, 6 off %v, in the ground %v", near, far, l.At(101, 10, 100))
+	}
+}
