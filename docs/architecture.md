@@ -1786,7 +1786,7 @@ optional). The playground checks it with
 The end's health and harm make its enemies stronger; the boss's numbers
 are its own, times `party_health` alone. Enemy levels (#367 part 2):
 `Dungeon.LevelOf(foe)` gives a foe's level, which the server keeps on the
-thing (`thing.level`) and tells in `proto.Thing.Level` (protocol 14);
+thing (`thing.level`) and tells in `proto.Thing.Level` (protocol 15);
 the arena's `nature_elemental` foe has level 10, its seedlings the end's
 `foe_level`, Sparring creatures `sparLevel` (1, in `spar.go` with their
 other numbers) and the dummy none (0). `Server.hurt` takes the share
