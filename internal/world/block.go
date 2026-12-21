@@ -62,6 +62,23 @@ const (
 	CragRock
 	CragRockDark
 	Flagstone
+	// The Hearthyard's and the Keep's insides (#429, docs/keep.md "K5"
+	// and "K6"): the keepers' timber-frame houses (cream plaster and dark
+	// timber), crates, barrels and chests, iron bars in a row along X and
+	// in a row along Z, keep stone grown over with moss, the Hearthyard's
+	// blue banner cloth, the giants' bookshelves, and stained glass that
+	// glows. Only the Keep is built of them.
+	Plaster
+	Timber
+	Crate
+	Barrel
+	Chest
+	IronBars
+	IronBarsZ
+	MossStone
+	BannerBlue
+	Bookshelf
+	StainedGlass
 
 	blockCount // number of defined block types; keep last
 )
@@ -134,6 +151,19 @@ const (
 	TileCragRock
 	TileCragRockDark
 	TileFlagstone
+	TilePlaster
+	TileTimber
+	TileTimberEnd
+	TileCrate
+	TileBarrel
+	TileBarrelTop
+	TileChest
+	TileChestTop
+	TileIronBars
+	TileMossStone
+	TileBannerBlue
+	TileBookshelf
+	TileStainedGlass
 
 	TileCount // number of tiles; keep last
 )
@@ -194,6 +224,17 @@ var blocks = [blockCount]blockInfo{
 	CragRock:      keepBlock("crag rock", TileCragRock),
 	CragRockDark:  keepBlock("dark crag rock", TileCragRockDark),
 	Flagstone:     {name: "flagstone", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileFlagstone, FaceSide: TileKeepStone, FaceBottom: TileKeepStone}, exposed: TileStoneExposed},
+	Plaster:       keepBlock("plaster", TilePlaster),
+	Timber:        {name: "timber", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileTimberEnd, FaceSide: TileTimber, FaceBottom: TileTimberEnd}, exposed: TileStoneExposed},
+	Crate:         keepBlock("crate", TileCrate),
+	Barrel:        {name: "barrel", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileBarrelTop, FaceSide: TileBarrel, FaceBottom: TileBarrelTop}, exposed: TileStoneExposed},
+	Chest:         {name: "chest", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileChestTop, FaceSide: TileChest, FaceBottom: TilePlanks}, exposed: TileStoneExposed},
+	IronBars:      {name: "iron bars", solid: true, tiles: uniform(TileIronBars), shape: barsShape(false)},
+	IronBarsZ:     {name: "iron bars", solid: true, tiles: uniform(TileIronBars), shape: barsShape(true)},
+	MossStone:     keepBlock("mossy keep stone", TileMossStone),
+	BannerBlue:    keepBlock("blue banner", TileBannerBlue),
+	Bookshelf:     {name: "bookshelf", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TilePlanks, FaceSide: TileBookshelf, FaceBottom: TilePlanks}, exposed: TileStoneExposed},
+	StainedGlass:  {name: "stained glass", solid: true, opaque: true, tiles: uniform(TileStainedGlass), exposed: TileStoneExposed, light: 7},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.
@@ -211,6 +252,20 @@ var (
 		return y <= 5 && x >= 2 && x <= 5 && z >= 2 && z <= 5 || y >= 6 && x >= 3 && x <= 4 && z >= 3 && z <= 4
 	})
 )
+
+// barsShape is a row of iron bars across the middle of the cell, along X
+// (or along Z): two upright bars, a quarter of a block apart, and two
+// rails, at the foot and the top. Bars are solid: keepers see through them but do
+// not pass.
+func barsShape(alongZ bool) *Part {
+	return shape(func(x, y, z int) bool {
+		if alongZ {
+			x, z = z, x
+		}
+		upright := x%4 == 1
+		return (z == 3 || z == 4) && upright || z == 3 && (y == 0 || y == Parts-1)
+	})
+}
 
 // shape makes the small cubes of a block's shape.
 func shape(has func(x, y, z int) bool) *Part {
@@ -236,8 +291,10 @@ var flowing = blockInfo{name: "water", tiles: [3]Tile{FaceTop: TileWater, FaceSi
 // Known reports whether b is a defined block type: a built-in one, or an
 // ID in the custom range (whether a player has painted it or not).
 // Keep says whether a block is one of the Keep's own (KeepStone to
-// Flagstone): only the Keep is built of them.
-func (b BlockID) Keep() bool { return b >= KeepStone && b <= Flagstone }
+// Flagstone, and Plaster to StainedGlass): only the Keep is built of them.
+func (b BlockID) Keep() bool {
+	return b >= KeepStone && b <= Flagstone || b >= Plaster && b <= StainedGlass
+}
 
 func (b BlockID) Known() bool { return b < blockCount || b.custom() }
 
@@ -275,7 +332,7 @@ func (b BlockID) Light() int {
 }
 
 // Shape gives the small cubes of a block that does not fill its cell, a
-// torch or a lantern, or nil for a whole block. It is shared: never change
+// torch, a lantern or iron bars, or nil for a whole block. It is shared: never change
 // it.
 func (b BlockID) Shape() *Part {
 	if b >= blockCount {

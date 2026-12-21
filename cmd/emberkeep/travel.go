@@ -64,10 +64,17 @@ func (g *game) atHearth() bool {
 func (g *game) busy() bool { return g.at.asked > 0 || g.at.arriving > 0 }
 
 // mayTravel says whether the Tab prompt offers the Guide's way on: in the
-// training grounds or the workshop, or beside the hearth. The Guide's Go
-// buttons work from anywhere (protocol 9).
+// training grounds or the workshop, beside the hearth, or in a dungeon
+// arch of the Keep (#429). The Guide's Go buttons work from anywhere
+// (protocol 9).
 func (g *game) mayTravel() bool {
-	return !g.busy() && (g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth())
+	if g.busy() {
+		return false
+	}
+	if _, ok := g.inArch(); ok {
+		return true
+	}
+	return g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth()
 }
 
 // closeMenu closes the menu. The click that closed it is not also a blow.
@@ -245,6 +252,9 @@ func (g *game) promptWord() string {
 		return "Spar"
 	case g.atHearth():
 		return "Hearth" // Tab there opens the Hearth station (#337)
+	}
+	if a, ok := g.inArch(); ok {
+		return archWord(a) // Tab there opens the arch's dungeon (#429)
 	}
 	return "Guide"
 }

@@ -298,7 +298,8 @@ when the program starts: a built-in file with a mistake stops it.
   towers and halls, the ramps (the Causeway, stairs and sky bridges) and
   the two guardians, the Spire's stone up to block 510 (block 511 is
   kept for the Heartfire). Its blocks are the Keep's own (K3:
-  `world.KeepStone` to `world.Flagstone`, in protocol 23), and their
+  `world.KeepStone` to `world.Flagstone`, in protocol 23; K5's and K6's
+  `world.Plaster` to `world.StainedGlass`, in protocol 24), and their
   shades, ivy and the cliff's broken bands are worked out from each
   block's place (`internal/keep/look.go`), only on faces, so the inside
   of a wall is one block. A ramp's end on the land reads the land's
@@ -326,8 +327,11 @@ when the program starts: a built-in file with a mistake stops it.
   finds in its own world when it arrives (`hallWindows`), and are drawn
   added, along the sun, within 200 blocks of the hall. The waterfalls'
   spray is billboards at each fall's foot and lip (`Plan.Falls`, where K3
-  stamps them). The banners sway in the block shader: the mesher gives a
-  banner's faces alpha 254 (`mesh.BannerAlpha`) and never joins them,
+  stamps them). The banners sway in the block shader: the mesher gives the
+  faces of cloth that hangs free (`Banner` or `BannerBlue` whose column of
+  cloth ends over a block that is not opaque) alpha 254
+  (`mesh.BannerAlpha`) and never joins them; cloth laid on stone keeps
+  alpha 255 and lies still,
   and the vertex shader moves those corners with the `wind` uniform; the
   fragment shader draws them whole.
 - Water fills every empty block below the water level, as still water (a
@@ -864,6 +868,19 @@ storage and the server; the game's painter is described in
   Keep of K1). Each run's block is a uvarint (form 2, #297). Forms 1
   (one byte a block) and 2 still load, in the stored order, so saves and
   blueprints from before keep working.
+- Chunks are sent in chunk form 4 when it is shorter (#429,
+  `world.AppendChunk`): after the form, a uvarint gives the length of the
+  chunk's form 3 bytes, then those bytes packed with deflate at its
+  fastest level, each chunk on its own. A chunk under 64 bytes, or one
+  that packing does not shorten, is sent in form 3. The reader refuses a
+  length over the most a chunk's runs can take, a stream that gives more
+  or fewer bytes than its length, and bytes after the stream. The land
+  for one player sends 1.77 MB on joining, not 4.37 MB (seed 1, with the
+  Keep of K5), and packing every chunk takes about 65 ms on an M3 Max.
+  The save keeps chunk form 3 (`world.AppendRuns`), and so do blueprints
+  and the workshop rooms in it (`build.TakeBlueprint`): the save is
+  gzipped whole, packed chunks would not gzip, and the save form stays
+  15.
   The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
   blocks as uvarints too.
 - A painted block is a `myblock.Block` (`internal/myblock`): a name, a

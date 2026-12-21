@@ -1,11 +1,15 @@
 package world
 
 import (
+	"bytes"
+	"compress/flate"
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"math/bits"
 	"sort"
+	"sync"
 )
 
 // A chunk can be written as bytes, to send to a player or to save to disk,
@@ -14,7 +18,15 @@ import (
 //
 // The form is:
 //
-//	1 byte    the version of the form, chunkForm
+//	1 byte    the version of the form: runsForm, or packedForm
+//
+// In packedForm (form 4, #429) the rest is
+//
+//	uvarint   how many bytes the rest of a runsForm chunk takes
+//	deflate   those bytes, packed (compress/flate, RFC 1951)
+//
+// and in runsForm (form 3) it is
+//
 //	1 byte    the order the runs go in (form 3): orderX, orderY or orderZ
 //	runs      the blocks in that order, as runs: the block as a uvarint,
 //	          then how many in a row as a uvarint. The runs add up to
@@ -24,14 +36,43 @@ import (
 //	          blocks as two bytes, low byte first, then the pieces that are
 //	          left as Parts³/8 bytes.
 
-// chunkForm is the version of the form a chunk is written in. Form 3
+// runsForm, packedForm and chunkForm are versions of the form a chunk is
+// written in. Form 4 (packedForm, #429) is form 3 packed with deflate, for
+// the wire: a chunk of the Keep's walls, roofs and courts repeats itself,
+// and packed it takes about a third of the bytes. AppendChunk writes it
+// when it is shorter, and form 3 when it is not (a chunk that is all one
+// block). Saves are gzipped whole, so they keep form 3 (AppendRuns). Form 3
 // (#423) adds the order of the runs: each chunk is written in whichever
 // order takes the fewest runs, so a wall or a tower, which changes little
 // going up, costs a few runs rather than two on every row. Form 2 (#297)
 // writes a block as a uvarint, for the custom blocks' IDs; form 1 wrote it
 // as one byte. Forms 1 and 2 are written in orderX, and are still read,
 // from saves and blueprints made before.
-const chunkForm = 3
+const (
+	runsForm   = 3
+	packedForm = 4
+	chunkForm  = packedForm // the newest form, the highest read
+)
+
+// packMin is the shortest form 3 chunk that is packed: a shorter one
+// gains too little to be worth the time.
+const packMin = 64
+
+// maxRuns is the most bytes the rest of a form 3 chunk can take: an order,
+// every block a run of one (a block as a uvarint of 3 bytes and a length
+// of 1), and every block with lost pieces. A packed chunk that says it
+// unpacks to more is refused before it is unpacked.
+const maxRuns = 1 + chunkBlocks*4 + binary.MaxVarintLen64 + chunkBlocks*(2+partBytes)
+
+// packers and unpackers keep deflate's writers and readers to use again:
+// each takes much memory to make.
+var (
+	packers = sync.Pool{New: func() any {
+		w, _ := flate.NewWriter(nil, flate.BestSpeed)
+		return w
+	}}
+	unpackers = sync.Pool{New: func() any { return flate.NewReader(bytes.NewReader(nil)) }}
+)
 
 // The orders a chunk's runs can go in: the innermost axis first. orderX
 // is the order the blocks are stored in (along X, then Z, then up);
@@ -176,7 +217,33 @@ func (w *World) partsIn(i, cx, cy, cz int) []int {
 // returns the longer slice. A chunk outside the world, or one that has only
 // ever held Air, is written as a chunk of Air.
 func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
-	dst = append(dst, chunkForm)
+	start := len(dst)
+	dst = w.AppendRuns(dst, cx, cy, cz)
+	runs := dst[start+1:]
+	if len(runs) < packMin {
+		return dst
+	}
+	var packed bytes.Buffer
+	packed.Grow(len(runs) / 2)
+	z := packers.Get().(*flate.Writer)
+	z.Reset(&packed)
+	z.Write(runs)
+	z.Close()
+	packers.Put(z)
+	var length [binary.MaxVarintLen64]byte
+	k := binary.PutUvarint(length[:], uint64(len(runs)))
+	if k+packed.Len() >= len(runs) {
+		return dst
+	}
+	dst = append(dst[:start], packedForm)
+	dst = append(dst, length[:k]...)
+	return append(dst, packed.Bytes()...)
+}
+
+// AppendRuns writes the chunk as AppendChunk does, but always in form 3,
+// unpacked: for a save, which is packed whole.
+func (w *World) AppendRuns(dst []byte, cx, cy, cz int) []byte {
+	dst = append(dst, runsForm)
 	i, in := chunkAt(cx, cy, cz)
 	if !in || w.chunks[i] == nil {
 		dst = append(dst, orderX)
@@ -227,6 +294,35 @@ func (w *World) appendParts(dst []byte, i, cx, cy, cz int) []byte {
 	return dst
 }
 
+// unpack gives the form 3 bytes of a packed chunk: its length, then the
+// deflate stream that must give exactly that many bytes and end with the
+// chunk's bytes.
+func unpack(data []byte) ([]byte, error) {
+	n, k := binary.Uvarint(data)
+	if k <= 0 || n < 1 || n > maxRuns {
+		return nil, badChunk("its packed length is wrong")
+	}
+	in := bytes.NewReader(data[k:])
+	z := unpackers.Get().(io.ReadCloser)
+	defer unpackers.Put(z)
+	if err := z.(flate.Resetter).Reset(in, nil); err != nil {
+		return nil, badChunk("it does not unpack: %v", err)
+	}
+	// Read as the stream gives, not n at once: a short stream that says it
+	// is long takes no more memory than it unpacks to. One byte more than n
+	// shows a stream that is too long.
+	runs, err := io.ReadAll(io.LimitReader(z, int64(n)+1))
+	switch {
+	case err != nil:
+		return nil, badChunk("it does not unpack: %v", err)
+	case uint64(len(runs)) != n:
+		return nil, badChunk("it unpacks to %d bytes, not %d", len(runs), n)
+	case in.Len() != 0:
+		return nil, badChunk("there are bytes after its packed stream")
+	}
+	return runs, nil
+}
+
 // ErrChunkData is the error for bytes that are not a chunk.
 var ErrChunkData = errors.New("world: not a chunk")
 
@@ -248,6 +344,13 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 	}
 	form := data[0]
 	data = data[1:]
+	if form == packedForm {
+		runs, err := unpack(data)
+		if err != nil {
+			return err
+		}
+		form, data = runsForm, runs
+	}
 	order := orderX
 	if form >= 3 {
 		if len(data) < 1 || data[0] >= orders {

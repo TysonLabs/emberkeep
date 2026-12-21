@@ -61,8 +61,13 @@ func TestBlockRegistry(t *testing.T) {
 		if !b.Liquid() && !shaped && (!b.Solid() || !b.Opaque()) {
 			t.Errorf("%v is not solid and opaque", b)
 		}
-		if shaped && (b.Solid() || b.Opaque() || !b.Glows()) {
+		bars := b == IronBars || b == IronBarsZ
+		if shaped && !bars && (b.Solid() || b.Opaque() || !b.Glows()) {
 			t.Errorf("%v has a shape: want it neither solid nor opaque, and lit (#400)", b)
+		}
+		// Iron bars are seen through but not walked through (#429).
+		if bars && (!shaped || !b.Solid() || b.Opaque() || b.Glows()) {
+			t.Errorf("%v: want a shape, solid, not opaque and unlit", b)
 		}
 		if b.Light() > GlowReach {
 			t.Errorf("%v's light reaches %d, past GlowReach", b, b.Light())

@@ -352,6 +352,30 @@ func TestTheHeartwoodStopsBeforeTheCrest(t *testing.T) {
 	}
 }
 
+// Each dungeon arch's passage is open from its floor to a keeper's head
+// over its middle, up to the iron doors at its end, so a keeper walks in
+// from the Hearthyard, and has a floor under it (#429).
+func TestTheDungeonArchesAreWalkedInto(t *testing.T) {
+	w := land()
+	arches := three.KeepArches()
+	if len(arches) == 0 {
+		t.Fatal("the Keep has no arches")
+	}
+	for _, a := range arches {
+		x := (a.X0 + a.X1) / 2
+		for z := a.Z0; z < a.Z1; z++ {
+			if !w.At(x, a.Y0-1, z).Solid() {
+				t.Errorf("arch %q: no floor at z %d", a.Name, z)
+			}
+			for y := a.Y0; y < a.Y0+4; y++ {
+				if b := w.At(x, y, z); b.Solid() && z > a.Z0 && z < a.Z1-1 {
+					t.Errorf("arch %q: %v at %d, %d, %d in the passage", a.Name, b, x, y, z)
+				}
+			}
+		}
+	}
+}
+
 // keepScree is how high the scree at the Crag's foot may rise.
 const keepScree = 24
 
@@ -362,7 +386,7 @@ func TestTheHearthyardAndTheChasm(t *testing.T) {
 	p := keep.MustShipped()
 	s := three.keepSite()
 	x, y, z, ok := three.KeepHearth()
-	if !ok || w.At(x, y, z) != world.Embers || y != p.Base() || z-s.Z != 160 {
+	if !ok || w.At(x, y, z) != world.Embers || y != p.Base() || z-s.Z != 172 {
 		t.Errorf("the Heart's hearth: %v at %d, %d, %d", w.At(x, y, z), x-s.X, y, z-s.Z)
 	}
 	floor := p.Base() + p.Chasm.Floor

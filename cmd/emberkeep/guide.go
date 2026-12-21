@@ -156,6 +156,9 @@ func (g *game) toggleGuide() {
 		g.guide.entry = guideLand
 		g.pickBlueprint(g.chosenPlan)
 	}
+	if a, ok := g.inArch(); ok {
+		g.openArch(a)
+	}
 	if g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth")
 		// Used beside the hearth, Tab opens the Hearth station: Back goes

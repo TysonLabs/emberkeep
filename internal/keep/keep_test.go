@@ -39,7 +39,7 @@ func blocksHash(w *world.World) string {
 	h := sha256.New()
 	for _, c := range w.StoredChunks() {
 		h.Write([]byte{byte(c[0]), byte(c[1]), byte(c[2])})
-		h.Write(w.AppendChunk(nil, c[0], c[1], c[2]))
+		h.Write(w.AppendRuns(nil, c[0], c[1], c[2]))
 	}
 	return hex.EncodeToString(h.Sum(nil)[:16])
 }
@@ -156,7 +156,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "0afe8c1a36f57d3c106c86bf01bdad96", 4
+	const want, wantGenerator = "e57190c312ee64f4674e5b0bcf7c0aa6", 5
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -165,7 +165,18 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 // The plan is symmetric east to west, so its blocks are: the shapes are
 // worked out in whole numbers round the Keep's middle.
 func TestAMirroredPlanGivesMirroredBlocks(t *testing.T) {
-	p := MustShipped()
+	// The Hearthyard's dressing (K5) is free to differ east and west: an
+	// old tree on one side, stalls on the other, and the first giant holds
+	// its brazier up in its right hand.
+	q := *MustShipped()
+	q.Yard, q.Arches, q.Board = nil, nil, nil
+	q.Statues = nil
+	for _, st := range MustShipped().Statues {
+		if st.Pose != PoseFlame {
+			q.Statues = append(q.Statues, st)
+		}
+	}
+	p := &q
 	w := stamped(t, p)
 	base, r := p.Base(), p.Reach()
 	for y := base - 150; y < base+p.Top(); y += 3 {
@@ -438,7 +449,7 @@ func TestBadPlansAreRefused(t *testing.T) {
       "height": 56,`, `"base": 0,
       "height": 56,`, "it stands at 0, but the stone under"},
 		{"statue over the Chasm", `"base": -80, "height": 86, "facing": "south", "pedestal": -148`, `"base": -80, "height": 86, "facing": "south", "pedestal": -100`, "(east guardian): it stands at -100"},
-		{"hearth off the Keep", `"hearth": [0, 160]`, `"hearth": [0, 500]`, "hearth: it is over no stone"},
+		{"hearth off the Keep", `"hearth": [0, 172]`, `"hearth": [0, 500]`, "hearth: it is over no stone"},
 		// Part K3's look.
 		{"three turrets", `"turrets": 4, "banners": 1},
     {"name": "south-east tower"`, `"turrets": 3, "banners": 1},
@@ -449,6 +460,26 @@ func TestBadPlansAreRefused(t *testing.T) {
 		{"buttresses too close", `"buttress": 24`, `"buttress": 3`, "buttress 3"},
 		{"buttresses on an open wall", `"open": true, "base": -88,`, `"open": true, "buttress": 12, "base": -88,`, "on a closed wall"},
 		{"open wall of one point", `[[-24, 259], [0, 260], [24, 259]]`, `[[-24, 259]]`, "open needs 2 points or more"},
+		// Part K5's Hearthyard.
+		{"statue in no pose", `"pose": "flame"`, `"pose": "dance"`, `pose "dance"`},
+		{"steps that do not divide the climb", `"down": -2, "steps": 4`, `"down": -2, "steps": 5`, "steps 5"},
+		{"keeper stairs with no giant steps", `"down": -2, "steps": 4, "keeper": 3`, `"down": -2, "keeper": 3`, "needs giant steps"},
+		{"keeper stairs too wide", `"down": -2, "steps": 4, "keeper": 3`, `"down": -2, "steps": 4, "keeper": 9`, "room between them"},
+		{"path too narrow for paving", `"to": [0, 166], "width": 14`, `"to": [0, 166], "width": 3`, "width 3"},
+		{"basins with no room", `"radius": 15, "inner": 10, "middle": 6`, `"radius": 15, "inner": 7, "middle": 6`, "no room for the basins"},
+		{"house with no roof", `"roof": "tiles", "door": "north", "chimney": true},
+      {"name": "the weaver's house"`, `"roof": "thatch", "door": "north", "chimney": true},
+      {"name": "the weaver's house"`, `roof "thatch"`},
+		{"house with its door up", `"door": "west", "chimney": true}`, `"door": "up", "chimney": true}`, `door "up"`},
+		{"house too narrow", `"min": [50, 172], "max": [64, 188]`, `"min": [50, 172], "max": [53, 188]`, "width (max x - min x) 3"},
+		{"eaves under the upper storey", `"storey": 6, "walls": 12`, `"storey": 6, "walls": 9`, "walls 9"},
+		{"tree shorter than its crown", `"height": 38, "crown": 12`, `"height": 20, "crown": 12`, "height 20"},
+		{"prop of no kind", `"kind": "stall", "at": [32, 166]`, `"kind": "cannon", "at": [32, 166]`, `kind "cannon"`},
+		{"hanging into the ground", `"top": 56, "length": 30`, `"top": 56, "length": 60`, "under the ground"},
+		{"arch with no dungeon", `"dungeon": "root_cellar"`, `"dungeon": ""`, "no dungeon"},
+		{"two arches for a dungeon", `"dungeon": "glasshouse"`, `"dungeon": "root_cellar"`, "a second arch"},
+		{"arch too low for its head", `"width": 14, "height": 24, "depth": 16, "sealed"`, `"width": 14, "height": 8, "depth": 16, "sealed"`, "height 8"},
+		{"board facing up", `"board": {"at": [16, 131], "facing": "south"}`, `"board": {"at": [16, 131], "facing": "up"}`, `facing "up"`},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			if !strings.Contains(good, c.from) {
@@ -477,7 +508,7 @@ func TestPositionsOutsideThePlanAreRefused(t *testing.T) {
 		{"ramp end", `"from": [0, -112, 318]`, fmt.Sprintf(`"from": [0, -112, %d]`, minInt), "ramps[0].from"},
 		{"ramp height", `"from": [0, -112, 318]`, fmt.Sprintf(`"from": [0, %d, 318]`, minInt), "ramps[0]: from y"},
 		{"statue", `"at": [28, 288]`, fmt.Sprintf(`"at": [%d, 288]`, minInt), "statues[0].at"},
-		{"hearth", `"hearth": [0, 160]`, fmt.Sprintf(`"hearth": [0, %d]`, minInt), "hearth"},
+		{"hearth", `"hearth": [0, 172]`, fmt.Sprintf(`"hearth": [0, %d]`, minInt), "hearth"},
 		{"chasm floor", `"floor": -148`, fmt.Sprintf(`"floor": %d`, minInt), "chasm"},
 		{"wall base", `"base": 32,
       "height": 40,`, fmt.Sprintf(`"base": %d,
@@ -647,5 +678,111 @@ func TestTheChasmBanksTheLandsWater(t *testing.T) {
 	}
 	if b := w.At(middle+out-1, 183, middle); b != world.Air {
 		t.Errorf("under the water the Chasm is %v, want air", b)
+	}
+}
+
+// topAt gives the height of the highest solid block of a column, from the
+// Crag's top, searching from up to down.
+func topAt(w *world.World, p *Plan, x, z, up, down int) int {
+	for y := p.Base() + up; y > p.Base()+down; y-- {
+		if w.At(middle+x, y, middle+z).Solid() {
+			return y - p.Base()
+		}
+	}
+	return down
+}
+
+// The middle ward's stair climbs in giant steps, Steps blocks high, in its
+// middle, and a keeper's stair climbs beside them at a block a step, so a
+// keeper never needs to jump more than a block (K5, #429).
+func TestTheGreatStairHasGiantStepsAndKeeperStairs(t *testing.T) {
+	p := MustShipped()
+	var r Ramp
+	for _, ramp := range p.Ramps {
+		if ramp.Name == "middle ward stair" {
+			r = ramp
+		}
+	}
+	if r.Steps == 0 || r.Keeper == 0 {
+		t.Fatalf("the middle ward stair has steps %d and keeper stairs %d", r.Steps, r.Keeper)
+	}
+	w := stamped(t, p)
+	from, to := r.To[2]+2, r.From[2]-4
+	giant := 0
+	for z := from; z < to; z++ {
+		a, b := topAt(w, p, 0, z, 60, -10), topAt(w, p, 0, z+1, 60, -10)
+		switch {
+		case a-b == r.Steps:
+			giant++
+		case a != b:
+			t.Errorf("in the middle the stair goes from %d to %d at z %d", b, a, z)
+		}
+		for _, x := range []int{-r.Width/2 + 3, r.Width/2 - 3} {
+			a, b := topAt(w, p, x, z, 60, -10), topAt(w, p, x, z+1, 60, -10)
+			if a-b > 1 || a < b {
+				t.Errorf("the keeper stair at x %d goes from %d to %d at z %d", x, b, a, z)
+			}
+		}
+	}
+	if giant < 6 {
+		t.Errorf("the stair has %d giant steps", giant)
+	}
+}
+
+// The Hearthyard's fountain holds its water at rest: no water is next to
+// air, beside it or under it, so it never flows out (K5).
+func TestTheFountainsWaterIsAtRest(t *testing.T) {
+	p := MustShipped()
+	w := stamped(t, p)
+	f := p.Yard.Fountains[0]
+	wet := 0
+	for x := f.At[0] - f.Radius; x < f.At[0]+f.Radius; x++ {
+		for z := f.At[1] - f.Radius; z < f.At[1]+f.Radius; z++ {
+			for y := p.Base() - 6; y < p.Base()+4; y++ {
+				if w.At(middle+x, y, middle+z) != world.Water {
+					continue
+				}
+				wet++
+				for _, n := range [][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}} {
+					if w.At(middle+x+n[0], y+n[1], middle+z+n[2]) == world.Air {
+						t.Fatalf("water at %d, %d, %d is next to air", x, y-p.Base(), z)
+					}
+				}
+			}
+		}
+	}
+	if wet == 0 {
+		t.Error("the fountain has no water")
+	}
+}
+
+// The first giant holds up a brazier of embers over the fountain (K5).
+func TestTheFirstGiantHoldsUpItsEmbers(t *testing.T) {
+	p := MustShipped()
+	w := stamped(t, p)
+	var st Statue
+	for _, s := range p.Statues {
+		if s.Pose == PoseFlame {
+			st = s
+		}
+	}
+	if st.Name == "" {
+		t.Fatal("no statue holds the flame")
+	}
+	embers, iron := 0, 0
+	for x := st.At[0] - 20; x < st.At[0]+20; x++ {
+		for z := st.At[1] - 20; z < st.At[1]+20; z++ {
+			for y := p.Base() + st.Base + st.Height/2; y < p.Base()+st.Base+st.Height+2; y++ {
+				switch w.At(middle+x, y, middle+z) {
+				case world.Embers:
+					embers++
+				case world.Iron:
+					iron++
+				}
+			}
+		}
+	}
+	if embers == 0 || iron == 0 {
+		t.Errorf("the giant's brazier has %d embers and %d iron", embers, iron)
 	}
 }

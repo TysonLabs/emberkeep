@@ -38,7 +38,7 @@ const version = 2
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 4
+const generator = 5
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water
@@ -90,6 +90,11 @@ type Plan struct {
 	Halls    []Hall    `json:"halls"`
 	Ramps    []Ramp    `json:"ramps,omitempty"`
 	Statues  []Statue  `json:"statues,omitempty"`
+	// The Hearthyard (optional in version 2, part K5): its dressing, the dungeon
+	// arches and the quest board.
+	Yard   *Yard  `json:"yard,omitempty"`
+	Arches []Arch `json:"arches,omitempty"`
+	Board  *Board `json:"board,omitempty"`
 	// Hearth is where the Heart's hearth stands, x and z, on the stone
 	// under it (part K2: the Hearthyard).
 	Hearth *[2]int `json:"hearth,omitempty"`
@@ -150,6 +155,11 @@ type Ramp struct {
 	Pier    int    `json:"pier,omitempty"`    // with arches: a pier's length
 	Depth   int    `json:"depth,omitempty"`   // with arch: its thickness at the ends
 	Covered bool   `json:"covered,omitempty"` // walls as high as clear on both sides, and a roof
+	// Steps makes a stair of giant steps this high (part K5): the deck
+	// climbs in steps of Steps blocks. Keeper is how wide the keeper stair
+	// at each side is, inside the parapets, that climbs a block at a time.
+	Steps  int `json:"steps,omitempty"`
+	Keeper int `json:"keeper,omitempty"`
 	// Land says which end, if any, meets the land: there its floor is the
 	// land's surface (Stamp reads it), not y.
 	Land string `json:"land,omitempty"`
@@ -165,6 +175,10 @@ type Statue struct {
 	Facing   string `json:"facing"`   // north, south, east or west
 	Pedestal int    `json:"pedestal"` // the pedestal's foot over the Crag's top
 	Width    int    `json:"width"`    // the pedestal's side
+	// Pose is how the figure stands: "" (or "sword") with its hands on a
+	// sword's pommel, or "flame" holding a brazier of embers up over its head
+	// (part K5).
+	Pose string `json:"pose,omitempty"`
 }
 
 // Crag is the rock the Keep stands on: plain stone in part K1 (part K2
@@ -367,6 +381,7 @@ func (p *Plan) Reach() int {
 	for _, s := range p.Statues {
 		r = max(r, abs(s.At[0])+s.Width, abs(s.At[1])+s.Width, abs(s.At[0])+s.Height, abs(s.At[1])+s.Height)
 	}
+	r = max(r, p.yardReach())
 	return r + 1
 }
 
@@ -601,6 +616,7 @@ func (p *Plan) check() error {
 		}
 	}
 	p.checkV2(bad, size, position, height, named)
+	p.checkV3(bad, size, position, height, named)
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}

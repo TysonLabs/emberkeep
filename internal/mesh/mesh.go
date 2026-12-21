@@ -9,19 +9,35 @@ import (
 // waterAlpha is how see-through water is: 0 is invisible, 255 is solid.
 const waterAlpha = 190
 
-// BannerAlpha is the alpha of a banner's faces (world.Banner, the Keep's
-// cloth, #369 K11): one short of whole, which the block shader reads as
-// cloth that moves in the wind, and draws whole. A banner's faces are
-// never joined, so each block's corners move on their own.
+// BannerAlpha is the alpha of a banner's faces (world.Banner and
+// world.BannerBlue, the Keep's cloth, #369 K11): one short of whole, which
+// the block shader reads as cloth that moves in the wind, and draws whole.
+// A banner's faces are never joined, so each block's corners move on
+// their own.
 const BannerAlpha = 254
 
-// opaqueAlpha is the alpha of an opaque block's faces: whole, or
-// BannerAlpha for a banner.
-func opaqueAlpha(b world.BlockID) uint8 {
-	if b == world.Banner {
-		return BannerAlpha
+// cloth is a banner's cloth, red or blue.
+func cloth(b world.BlockID) bool { return b == world.Banner || b == world.BannerBlue }
+
+// opaqueAlpha is the alpha of the faces of the opaque block b at x, y, z:
+// BannerAlpha for cloth that hangs free, whose column of cloth ends over
+// something that is not opaque, and whole otherwise. Cloth laid on stone,
+// as the Great Hall's aisle, does not blow in the wind.
+func opaqueAlpha(w *world.World, b world.BlockID, x, y, z int) uint8 {
+	if !cloth(b) {
+		return 255
 	}
-	return 255
+	for y--; y >= 0; y-- {
+		under := w.At(x, y, z)
+		if cloth(under) {
+			continue
+		}
+		if under.Opaque() {
+			return 255
+		}
+		break
+	}
+	return BannerAlpha
 }
 
 // Mesh is a list of triangles, three vertices each, wound counter-clockwise

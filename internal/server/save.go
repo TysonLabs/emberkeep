@@ -30,9 +30,10 @@ import (
 //	length, then its bytes
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
-//	world.AppendChunk writes them; how many bytes their workshop's build
-//	has, 0 for none, then those bytes: the room's chunk (workshop.Chunk)
-//	as world.AppendChunk writes it; how many own blocks they have (#297),
+//	build.TakeBlueprint writes them (chunk form 3, world.AppendRuns);
+//	how many bytes their workshop's build has, 0 for none, then those
+//	bytes: the room's chunk (workshop.Chunk) as build.TakeBlueprint
+//	writes it; how many own blocks they have (#297),
 //	then each: its slot, its name, its size, 1 if one face is on all
 //	sides (else 0), its finish, and its pixels (myblock.Block); their
 //	build bar (#311): for each of its proto.BarSlots slots, its kind and
@@ -42,8 +43,9 @@ import (
 //	that gear.Kit.Append writes; and how many bytes their dungeon deeds
 //	have (#324), then the record that dungeon.Deeds.Append writes
 //	each chunk that is not all air: where it is, and its blocks as
-//	world.AppendChunk writes them (a chunk that is all one block, as most
-//	of the rock under the land is, takes a few bytes)
+//	world.AppendRuns writes them, unpacked, since the save is gzipped
+//	whole (a chunk that is all one block, as most of the rock under the
+//	land is, takes a few bytes)
 //	how many cells the water has still to look at (#388), then each: x,
 //	y and z, so water half way through filling a hole goes on
 //
@@ -152,7 +154,7 @@ func (s *Server) Snapshot() *Snapshot {
 		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds})
 	}
 	for _, c := range n.at {
-		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
+		n.chunks = append(n.chunks, s.world.AppendRuns(nil, c[0], c[1], c[2]))
 	}
 	n.waiting = s.water.Waiting()
 	s.dirty = false

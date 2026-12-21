@@ -147,20 +147,22 @@ From the outside in:
    Keep's own stone (K3).**
 7. **The Hearthyard** (safe, enemy level 0). The courtyard behind the
    gate, 160 × 135 blocks, open to the sky. In it:
-   - **The dungeon gates**: four great arches, two on each side (the three
-     Spring solo dungeons and Elemental's Garden), each with its name over
-     it. Walking into an arch asks to start that dungeon, as the Tab
-     Guide's Go does today (`internal/server/dungeon.go:156-187`); the
-     Guide stays as a shortcut. The end dungeon's arch is sealed by
-     embers until the solo dungeons are cleared (`EndOpen`).
-   - **The quest board** at the foot of the Great Hall's stair: the daily
-     bounties.
-   - **The Heart's hearth**, in the yard 160 blocks south of the middle,
-     in line with the gate and the stair (**built, K2**,
-     `worldgen.Land.KeepHearth`).
+   - **The dungeon gates** (**built, K5**): four great arches in the
+     middle ward's terrace, two on each side of the great stair (the three
+     Spring solo dungeons and Elemental's Garden). Walking into an arch
+     shows its dungeon's name on the Tab prompt, and Tab opens that
+     dungeon's party page, as the Guide's Go does; the Guide stays as a
+     shortcut. The end dungeon's arch is ringed by embers; while a keeper
+     has not cleared the solo dungeons (`EndOpen`), Tab there opens the
+     Dungeons page with its lock.
+   - **The quest board** (**built, K5**, a stub) at the foot of the great
+     stair: the daily bounties are K10.
+   - **The Heart's hearth**, in the yard 172 blocks south of the middle
+     (160 in K2 to K4), in line with the gate and the stair (**built,
+     K2**, `worldgen.Land.KeepHearth`).
    - Room for traders later.
-   - The great stair to the Great Hall's door: giant steps with a keeper
-     stair at each side.
+   - The great stair to the middle ward (**built, K5**): giant steps with
+     a keeper stair at each side.
 8. **The wards.** The ground inside the curtain round the Hall and the
    yard, each its own place with its own monsters and secrets:
    - **Garden Ward** (south-west): an overgrown cloister and herb gardens.
@@ -510,7 +512,9 @@ The server is a Mac mini with about 12 keepers.
   saved before the Keep, has none), the server makes the Heart again as
   the land makes it now, the Keep included (`worldgen.Land.Restamp`), and
   moves any keeper standing in or overlapping the Heart to where they
-  first stood on their own land (to the Hearthyard once it exists, K5).
+  first stood on their own land. Since K5 a keeper who stood in the Heart
+  goes to the Hearthyard instead, 12 blocks south of the hearth on the
+  way in from the gate (`worldgen.Land.KeepLanding`).
   A test fails when the stamped blocks of the shipped plan change and the
   generator's version does not.
 - The Keep fills the middle of the Heart of 37 hexagons: the largest
@@ -714,7 +718,86 @@ block were cut (together about 0.5 MB); the stone's variety lives inside
 the texture tile instead, which costs nothing to send. The first K3 try,
 with shaded stones, sent 4.68 MB (+33%); the first mountain sent 4.87 MB
 (+38%). Any later K step that adds blocks to the Crag must take bytes out
-first.
+first. K5 found the bytes: chunks are sent packed (below).
+
+**K5, the Hearthyard (#429).** Built:
+
+![K5: the Hearthyard from over the curtain, by day and by night](images/keep-k5-yard.jpg)
+
+![K5: from the way in, past the hearth, the fountain and the first giant to the great stair and the dungeon arches, by day and by night](images/keep-k5-gate.jpg)
+
+- **The courtyard comes alive** (`internal/keep/yard.go`, the plan's
+  `yard`). A paved plaza with the **Hearthyard fountain**: two basins of
+  pale stone round a pedestal, and on it **the first giant**, a statue 40
+  blocks (20 m) tall holding up a brazier of iron and embers (the
+  statues' `pose: "flame"`). The Heart's hearth is before it, on the way
+  in from the gate, between four braziers. Flagstone paths with dark
+  kerbs join the gate, the plaza, the arches and the houses.
+- **18 timber-frame houses** of the keepers' size, for contrast with the
+  giants' stone: plaster between timber posts and braces, an upper storey
+  that juts out, lit windows, plank floors, a door, roofs of slate or red
+  tile with plaster gables, some with chimneys. A row stands against the
+  curtain either side of the gate, and two streets climb the yard's east
+  and west sides.
+- **The old oak**, 19 m tall with a wide crown, west of the plaza, and
+  four smaller trees; market stalls with striped awnings, crates,
+  barrels, carts, benches, two wells, garden beds, bushes, 22 lamps and
+  12 braziers, so the yard is lit at night.
+- **Long blue banners** with a gold ember on the curtain's inner face and
+  on the middle ward's terrace face.
+- **The dungeon arches** (`arches`): four arches 14 blocks wide and 24
+  high cut 16 blocks into the terrace's face, two either side of the
+  great stair: a pale frame with a dark keystone, a passage of mossy
+  stone with the portcullis's teeth in its head, torches half way along
+  and iron doors at the end. The arch of Elemental's Garden is ringed in
+  embers. A keeper who walks in sees "Enter" and the dungeon's name on
+  the Tab prompt; Tab opens the dungeon's party page (the Dungeons
+  page's Go flow, #326), or, for the end dungeon while it is locked for
+  that keeper, the Dungeons page (`cmd/emberkeep/arches.go`,
+  `worldgen.Land.KeepArches`). The embers are the same for every keeper:
+  blocks are shared, and the lock is each keeper's own. The dungeon's
+  name is not carved over the arch: the world has no lettering yet.
+- **The quest board** (`board`) at the stair's foot: a board on two
+  posts under a little roof, with notices and lanterns. It does nothing
+  until K10.
+- **The great stair and the keeper stairs**: the middle ward's and the
+  citadel's stairs climb in giant steps 4 blocks (2 m) high (a ramp's
+  `steps`), with a keeper stair 3 blocks wide at each side, inside the
+  parapets, that climbs a block at a time (`keeper`).
+- **New blocks**, at the end of the block list with their tiles:
+  `Plaster`, `Timber`, `Crate`, `Barrel`, `Chest`, `IronBars` and
+  `IronBarsZ` (shaped bars, solid), `MossStone`, `BannerBlue`,
+  `Bookshelf` and `StainedGlass` (it glows). K6's insides use the last
+  six. Like the Keep's other blocks, they are not in the Build Library
+  and are no animal's habitat.
+- **The join budget**: busy chunks are now sent packed (chunk form 4,
+  below), so the land sends 1.77 MB on join, not 4.37 MB, and the Keep
+  is far inside its 25%.
+- The protocol is 24 (chunk form 4 and the new blocks). The save form
+  does not change: saves keep chunk form 3, since the save is gzipped
+  whole. The plan's version stays 2 (every new field is optional); the
+  plan and the generator (5) changed, so a saved world's Keep Rev differs
+  and the server makes the Heart again on its next start.
+
+**Measured (K5)** (Apple M3 Max, seed 1, 21 December 2026), main (K3)
+against K5:
+
+| | Land for 1 player | Land for 18 players |
+|---|---|---|
+| Making the world | main 2.95 s, K5 2.31 s (without the Keep 1.73 s: +0.58 s) | main 5.95 s, K5 5.52 s (without 4.53 s) |
+| Go memory after making it | main 132 MB, K5 133 MB (without 109 MB: +24 MB, +22%) | main 175 MB, K5 176 MB (without 153 MB: +15%) |
+| Chunks kept | main 10 989, K5 11 010 | main 13 959, K5 13 980 |
+| Chunk bytes sent to a player joining | main 4.37 MB, K5 1.77 MB (without the Keep, in form 4: 1.66 MB; the Keep +0.11 MB, +7%) | main 5.79 MB, K5 2.41 MB (without 2.30 MB: +5%) |
+| Save (gzipped chunks) | main 1.30 MB, K5 1.32 MB (without 1.31 MB) | main 1.80 MB, K5 1.82 MB (without 1.81 MB) |
+| Frame time (`-bench 10`, two runs each) | median 8.28 and 8.33 ms on main, 8.33 and 8.26 ms with K5 (the display's 120 frames a second); slowest 1% 16.58 and 17.47 ms, 16.85 and 16.77 ms; chunks drawn a frame 1 306 of 4 219, 1 313 of 4 240 | |
+
+The making times vary by about 0.6 s from run to run on this Mac. The
+Keep is now +7% of the bytes sent on joining, +22% of the memory and
+under 1% of the save, inside the 25% limits; memory is the closest.
+Chunk form 4 packs a chunk's form 3 runs with deflate (the fastest
+level) when that is shorter. Packing every chunk of the land for one
+player takes about 65 ms on an M3 Max; level 9 would save another 7% for
+five times the time. A chunk under 64 bytes is never packed.
 
 **K11, alive (#432).** Built:
 
@@ -743,7 +826,9 @@ and the protocol and the save form do not change.
   each of the three waterfalls meets its pool, and a little at its lip.
 - **Banners in the wind.** The banners' cloth sways and ripples in the
   wind from the west: the block shader moves each corner of a banner
-  block, so the cloth bends block by block.
+  block, so the cloth bends block by block. Red and blue cloth both
+  sway (the yard's banners and stalls, K5); cloth laid on stone, as the
+  Great Hall's aisle (K6), lies still.
 
 Measured (K11, seed 7, `-bench 10`, median frame, two runs each, against
 main; the Mac was busy, so single numbers move by about 1 ms; the bench's
@@ -769,7 +854,7 @@ few hundred more. The join is unchanged (+0 bytes).
 | K2 | **Built (#419).** **The structure.** `keep.json` v2 (bases, terraces, ledges, ramps, statues); three climbing rings; the Chasm and its mist; the Causeway, the switchbacks and three gatehouses; the guardians; sky bridges; the Rise, the Heartwood, the paved Rim Road; the Heart's hearth in the Hearthyard | K1 |
 | K3 | **Built (#420).** **The shell.** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
 | K4 | **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
-| K5 | **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
+| K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |
 | K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
@@ -806,6 +891,22 @@ Each part updates this file (its section says "Built"), design.md, and
   saved worlds. The reader does not know the Heart's shape; the land
   checks the plan against its own Heart (coordinator's change to half-width
   hexagons).
+- K5 (#429), engineering's calls with design out (FYI on #369). Codex
+  tiebreak (21 December 2026):
+  - Find the join bytes by packing chunks (chunk form 4), not by sending
+    the Keep only near a keeper or trimming it: it frees the most for the
+    least risk, and every chunk sent gains, not only the Keep's. Saves
+    stay in form 3, as the save is gzipped whole.
+  - An arch offers its dungeon on the Tab prompt, as the hearth and the
+    Sparring ring do; walking in does not open a menu by itself, which
+    would surprise a young keeper walking past.
+  - A keeper in the Heart when the Keep is made again goes to the
+    Hearthyard, not home: K1 said so, and it is the shared place to be.
+  - The hearth moved from 160 to 172 blocks south of the middle, so a
+    keeper through the gate sees the hearth, then the fountain and the
+    giant, then the great stair.
+  - The Hearthyard is not the same east and west (an old oak, stalls,
+    houses of different sizes); the mirror test holds only the shell.
 - K2 (#419), engineering's calls with design out (FYI on #369):
   - Two switchback roads, east and west, mirror images, not one: the plan
     stays symmetric (a test), and two climbs read grander from the

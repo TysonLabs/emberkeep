@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 23: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 24: it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
@@ -87,6 +87,17 @@ A taller world with smaller hexagons and a big Heart (#368).
   down into the Chasm where the three waterfalls land: spray rises from
   each. Report a bird inside a wall, a beam in the wrong place, banners
   that tear apart, or a lower frame rate near the Keep.
+
+- **The Hearthyard (#429).** Go in through the Keep's gate: the hearth,
+  then a fountain with a giant holding up a brazier of embers, houses,
+  an old oak, stalls and lamps, and the great stair of giant steps with
+  small stairs at each side for keepers. Walk into one of the four
+  arches in the wall either side of the stair: the prompt says "Enter"
+  and the dungeon's name, and Tab opens its party page. Try the
+  Elemental's Garden arch before and after you have cleared the other
+  three. Come back at night. Report a part that looks wrong, a stair
+  you cannot climb, an arch that does not offer its dungeon, or a lower
+  frame rate in the yard.
 
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,

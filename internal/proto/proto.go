@@ -70,7 +70,11 @@ import (
 // cannot read.
 // Version 23 (#420) has the Keep's own blocks (world.KeepStone to
 // world.Flagstone), in chunks, which an older game does not know.
-const Version = 23
+// Version 24 (#429) sends busy chunks packed, in chunk form 4
+// (world.AppendChunk), and has the Hearthyard's and the Keep's insides'
+// blocks (world.Plaster to world.StainedGlass), which an older game
+// cannot read.
+const Version = 24
 
 const (
 	// MaxName is the most characters a player's name may have.

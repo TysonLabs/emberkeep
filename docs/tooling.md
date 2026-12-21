@@ -86,8 +86,8 @@ The day and night of the land (#400). Each name ends in its unit.
 
 ### The Keep's plan
 
-`data/keep/keep.json` lays out the Keep in the Heart (#383, #419 and
-#420, parts K1, K2 and K3 of [The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
+`data/keep/keep.json` lays out the Keep in the Heart (#383, #419, #420
+and #429, parts K1, K2, K3 and K5 of [The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
 from the Keep's middle (the Heart's middle) at the Crag's top: x east, y
 up, z south. A point `[x, z]` is a corner between columns, so a plan whose
 numbers are symmetric gives symmetric blocks.
@@ -102,9 +102,12 @@ numbers are symmetric gives symmetric blocks.
 | `walls[]` | `name`; `points`, the middle of the wall as a closed list of `[x, z]` (3 or more); optional `open` (v2): the list is not closed, a wall of 2 points or more with square ends; optional `base` (v2), the height over the Crag it stands on; `height` of the wall-walk over its base; `thickness`; `walk`, the wall-walk's width between the parapets; `crenel`, a merlon's length, a gap's and the parapet's height (0 for none); optional `gates[]`: `at` (on the wall's line), `width`, `height`; optional `buttress` (K3): buttresses along the outer face of a closed wall, this far apart (8 or more) |
 | `towers[]` | `name`; `at` `[x, z]`; `radius`; `wall`, the ring's thickness (as thick as the radius: a solid tower, with no `floors`, its battlements on its outer 3 blocks); optional `base` (v2) and `foot` (v2, 0 or less: solid stone that far under the base, to stand on a lower court); `height` of the stone over its base; `roof`: `cone` (with `roof_height`), `flat` or `brazier` (with `crenel`, 0 for none); `floors`, heights over its base, rising, each under the roof; optional (K3) `tiles` (a cone roofed in red tile, not slate), `turrets` (4: a small turret at each corner of its top; radius 8 or more) and `banners` (1: one facing out from the Keep's middle; 4: one each way) |
 | `halls[]` | `name`; `min` and `max`, the outside's corners `[x, z]`; optional `base` (v2); `wall` thickness; `height` of the walls over the base; `inside`, the room's height under the ceiling; `ridge` of the roof, which runs along the longer side; `windows`: `width`, `height`, `spacing` (middle to middle, from the middle of each wall), `sill`; optional `doors[]`: `side` (`north`, `south`, `east`, `west`, one each), `width`, `height` |
-| `ramps[]` | Optional (v2). Roads, stairs and bridges in a straight line: `name`; `from` and `to` `[x, y, z]`, the floor's ends (never steeper than one block up for each block along, so a keeper walks it); `width`; `parapet` on both sides (0 for none); `clear`, the air kept over the floor (0 for none); optional `covered` (walls and a roof over the clear air: clear 3 or more, width 4 or more); optional `under`: `fill` (stone down to `down`), `arches` (a deck on piers `pier` long every `span`, round arches between, down to `down`), `arch` (one arch `depth` deep in the middle) or none; optional `land`, `from` or `to`: that end meets the land, and its floor there is the land's surface, not its `y` (`Stamp` reads it) |
-| `statues[]` | Optional (v2). The guardians: `name`; `at` `[x, z]`; `base`, the feet's height; `height` (20 or more); `facing` (`north`, `south`, `east`, `west`); `pedestal`, the foot of the square pillar under the feet (up to the base); `width` of the pillar |
+| `ramps[]` | Optional (v2). Roads, stairs and bridges in a straight line: `name`; `from` and `to` `[x, y, z]`, the floor's ends (never steeper than one block up for each block along, so a keeper walks it); `width`; `parapet` on both sides (0 for none); `clear`, the air kept over the floor (0 for none); optional `covered` (walls and a roof over the clear air: clear 3 or more, width 4 or more); optional `under`: `fill` (stone down to `down`), `arches` (a deck on piers `pier` long every `span`, round arches between, down to `down`), `arch` (one arch `depth` deep in the middle) or none; optional `land`, `from` or `to`: that end meets the land, and its floor there is the land's surface, not its `y` (`Stamp` reads it); optional (K5) `steps`, giant steps this high (2 or more, a part of the climb) instead of a smooth slope, and `keeper`, the width of a keeper stair at each side inside the parapets that climbs a block at a time (needs `steps`) |
+| `statues[]` | Optional (v2). The guardians: `name`; `at` `[x, z]`; `base`, the feet's height; `height` (20 or more); `facing` (`north`, `south`, `east`, `west`); `pedestal`, the foot of the square pillar under the feet (up to the base); `width` of the pillar; optional (K5) `pose`: `sword` (the default) or `flame`, holding up a brazier of embers |
 | `hearth` | Optional (v2). `[x, z]` of the Heart's hearth, set on the stone of the Keep there |
+| `yard` | Optional (K5). The Hearthyard's dressing, each part with an optional `base`: `plazas[]` (`at`, `radius`), `paths[]` (`from`, `to`, `width`), `fountains[]` (`name`, `at`, `radius`, `inner`, the inner basin's, and `middle`, the pedestal's, with 3 blocks between each), `houses[]` (`name`, `min`, `max`, 6 or more each way; `storey`, 6 or more; `walls`, the eaves' height, `storey` + 5 or more; `roof`, `slate` or `tiles`; `door`, a side; optional `chimney`), `trees[]` (`name`, `at`, `height`, `crown`, 3 or more; the height 2 × `crown` + 4 or more), `props[]` (`kind`: `crates`, `barrels`, `stall`, `lamp`, `bush`, `well`, `cart`, `bench`, `bed` or `brazier`; `at`; `facing` for those that have a front) and `hangings[]` (long banners: `at`, the cloth's column at the wall; `facing`; `top`, the rod's height; `length`, not under the ground; `width`) |
+| `arches[]` | Optional (K5). The dungeon arches: `name`; `dungeon`, the dungeon's id (one arch each); `at`, the middle of the mouth on a face; `facing`; `width` (6 or more); `height` to the crown of its round head (half the width + 4 or more); `depth`, how far the passage goes in; optional `sealed` (a ring of embers) and `base`. The game offers the dungeon to a keeper in the passage |
+| `board` | Optional (K5). The quest board: `at`, `facing`, optional `base` |
 
 The reader refuses a plan whose stone would reach block 511, the
 Heartfire's (`keep.Heartfire`), a name used twice, a length that is not positive
@@ -113,7 +116,7 @@ part, a ramp a keeper could not walk, and a wall, tower, hall, statue or
 hearth that does not stand on the stone of the Keep under it (the court
 its base names: a ledge, a terrace, the Crag's top or the Chasm's floor),
 and `turrets`, `banners`, `tiles` or `buttress` with a value it does not
-take. Every problem is named at once, with the part and the field.
+take, and a Hearthyard part (K5) that breaks the rules in its row above. Every problem is named at once, with the part and the field.
 Whether the plan fits the Heart is checked against the land's own Heart
 (`worldgen.Land.KeepOutside`, and a worldgen test), not by the reader.
 
