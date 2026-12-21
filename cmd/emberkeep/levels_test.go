@@ -164,7 +164,7 @@ func TestASkillLevelNamesItsSkill(t *testing.T) {
 	was.Weapons[progress.Bow].Perks = [progress.Perks]uint8{1, 1, 1, 1}
 	now := was
 	now.Weapons[progress.Bow].Level = 6
-	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 6! New skill: Piercing Arrow!" {
+	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 6! +6% Damage · New skill: Piercing Arrow!" {
 		t.Errorf("banners %+v", b)
 	}
 	// A bow of five skills: the fifth, at level 8, finds the bar full.

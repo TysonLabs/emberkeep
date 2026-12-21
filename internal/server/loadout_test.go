@@ -131,7 +131,7 @@ func TestALoadoutIsPickedOutsideAFight(t *testing.T) {
 }
 
 // Piercing Arrow (#371) flies past the basic arrow's range and hits with
-// its own harm.
+// its own harm, made more by the weapon's level.
 func TestPiercingArrowFliesFarAndHits(t *testing.T) {
 	pa := combat.Of(progress.Bow).Pick(piercing)
 	far := combat.Of(progress.Bow).Basic.Shot.Range + 2 // past the basic arrow's reach
@@ -139,7 +139,12 @@ func TestPiercingArrowFliesFarAndHits(t *testing.T) {
 	s.at(ann.who).char.Weapons[progress.Bow].Level = 6
 	s.Handle(ann.who, proto.Strike{Skill: piercing, Yaw: 0})
 	pass(s, pa.Act.HitTime()+far/pa.Shot.Speed+0.2)
-	if got := dummy.most - dummy.health; got != pa.Harm {
-		t.Errorf("a dummy %.0f blocks away took %d, want %d", far, got, pa.Harm)
+	// Its harm grows with the weapon's level, as every skill's (#367).
+	want := s.levelled(s.at(ann.who), pa, progress.Bow).Harm
+	if want <= pa.Harm {
+		t.Fatalf("level 6 gives harm %d, not more than %d", want, pa.Harm)
+	}
+	if got := dummy.most - dummy.health; got != want {
+		t.Errorf("a dummy %.0f blocks away took %d, want %d", far, got, want)
 	}
 }
