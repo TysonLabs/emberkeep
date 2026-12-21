@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 24: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 25 (#443 added the Keep's ward banner): it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server

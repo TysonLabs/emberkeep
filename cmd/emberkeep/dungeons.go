@@ -54,6 +54,8 @@ const (
 	dungeonChallenge                                // "Challenge done! <name>"
 	dungeonWonBanner                                // "Dungeon clear!"
 	dungeonSay                                      // the end boss's words (#325)
+	wardEnter                                       // a ward of the Keep: its name and levels (#443)
+	wardHome                                        // "You woke by the hearth" after a fall in a ward
 )
 
 // The pictures of a dungeonSay banner.
@@ -75,6 +77,7 @@ type dungeonBanner struct {
 	challenge string // the challenge done
 	say       string // a dungeonSay's words, and its picture
 	short     string // its words where the whole do not fit, if any (#340)
+	line      string // a ward's second line: its levels (#443)
 	art       int
 	at        float64
 }
@@ -510,6 +513,11 @@ func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still b
 	case dungeonWonBanner:
 		title, ink = "Dungeon clear!", ui.Gold
 		icon = func(x, y float32, c color.RGBA) { drawStar(k.Scale(), x+20, y+20, 18, c) }
+	case wardEnter:
+		title, line, ink = b.say, b.line, ui.Gold
+	case wardHome:
+		title = "You woke by the hearth"
+		icon = func(x, y float32, c color.RGBA) { drawHearthEmber(k.Scale(), x, y, 40, float32(c.A)/255) }
 	case dungeonSay:
 		title, ink = b.say, ui.Cream
 		sc := k.Scale()

@@ -158,6 +158,7 @@ func (g *game) enters(e proto.Entered) bool {
 	g.glows = impact.Glows{}                      // its flashes of light stay there too
 	g.target = target{}
 	g.dungeon, g.props = nil, nil // a run's state comes after Entered (#324)
+	g.ward = nil                  // and a ward's (#443)
 	if g.at.realm == proto.Grounds && e.World == proto.Land {
 		g.stats.backs++
 	}

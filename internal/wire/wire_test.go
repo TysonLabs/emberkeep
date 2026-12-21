@@ -179,6 +179,8 @@ func messages() []any {
 		proto.Guarded{Who: 3, From: 12.12, Until: 14.62},
 		proto.Warded{Who: 2, By: 4, Left: 18, Until: 30.5},
 		proto.Pinned{Thing: 7, Until: 41.25},
+		proto.WardState{Name: "Garden Ward", Levels: [2]int{1, 3}},
+		proto.WardState{Home: true},
 		proto.DungeonState{Run: 4, Dungeon: "glasshouse", Phase: proto.DungeonFell, Room: 1, Rooms: 4, From: 9, Until: 129, Winds: 1, WindsMost: 2},
 		proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{1, 4}, At: 3},
 		proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{2, 0}, Name: "Cy", At: 3},

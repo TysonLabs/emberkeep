@@ -580,6 +580,9 @@ func (g *game) fightRun() *sparring {
 	if g.dungeon != nil {
 		return &g.dungeon.body
 	}
+	if g.ward != nil {
+		return &g.ward.body // a ward of the Keep (#443)
+	}
 	return nil
 }
 

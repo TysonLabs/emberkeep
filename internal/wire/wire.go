@@ -148,6 +148,8 @@ const (
 	tClock = 97
 	// A Snare Arrow's hold (#371 S5).
 	tPinned = 98
+	// The Keep's ward a keeper stands in (#443).
+	tWardState = 99
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -350,6 +352,9 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = id(u(append(dst, tDungeonState), zig(m.Run)), m.Dungeon)
 		dst = reals(u(u(u(dst, zig(m.Phase)), zig(m.Room)), zig(m.Rooms)), m.From, m.Until)
 		return u(u(dst, zig(m.Winds)), zig(m.WindsMost)), nil
+	case proto.WardState:
+		dst = u(u(name(append(dst, tWardState), m.Name), zig(m.Levels[0])), zig(m.Levels[1]))
+		return append(dst, flag(m.Home)), nil
 	case proto.DungeonNote:
 		dst = append(u(append(dst, tDungeonNote), zig(m.Note)), flag(m.First))
 		dst = u(u(reals(id(dst, m.Challenge), m.At), zig(m.Who[0])), zig(m.Who[1]))
@@ -789,6 +794,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.Warded{Who: r.int(), By: r.int(), Left: r.int(), Until: r.real()}
 	case tPinned:
 		m = proto.Pinned{Thing: r.int(), Until: r.real()}
+	case tWardState:
+		m = proto.WardState{Name: r.name(), Levels: [2]int{r.int(), r.int()}, Home: r.flag()}
 	case tDungeonHaul:
 		e := proto.DungeonHaul{XP: r.int()}
 		f, rest, err := gear.ReadFound(r.rest(), gear.Built())

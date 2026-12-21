@@ -327,6 +327,7 @@ func (s *Server) setKeepers(kw *keepWard, in []*player) {
 			s.leaveWard(p)
 		}
 		p.inWard = kw
+		p.out = append(p.out, proto.WardState{Name: kw.name, Levels: kw.levels})
 		r.players = append(r.players, p)
 		slices.SortFunc(r.players, func(a, b *player) int { return a.number - b.number })
 	}
@@ -335,12 +336,19 @@ func (s *Server) setKeepers(kw *keepWard, in []*player) {
 // leaveWard takes a keeper out of their ward's run: they walked out, were
 // sent home, left the land or the server, or the ward slept. A keeper
 // who was down (who left the land or the server) is whole again.
-func (s *Server) leaveWard(p *player) {
+func (s *Server) leaveWard(p *player) { s.outOfWard(p, false) }
+
+// outOfWard takes a keeper out of their ward's run, and tells them; home
+// says they woke in the Hearthyard after a fall.
+func (s *Server) outOfWard(p *player, home bool) {
 	kw := p.inWard
 	if kw == nil {
 		return
 	}
 	p.inWard = nil
+	if p.here && p.in == proto.Land {
+		p.out = append(p.out, proto.WardState{Home: home})
+	}
 	if r := kw.run; r != nil {
 		r.players = slices.DeleteFunc(r.players, func(o *player) bool { return o == p })
 	}
@@ -498,7 +506,7 @@ func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 			p.out = append(p.out, up)
 		}
 		s.watchAt(p, rules)
-		s.leaveWard(p)
+		s.outOfWard(p, true)
 		s.tell(p, p.shown())
 		p.out = append(p.out, p.vitals())
 	}

@@ -74,7 +74,9 @@ import (
 // (world.AppendChunk), and has the Hearthyard's and the Keep's insides'
 // blocks (world.Plaster to world.StainedGlass), which an older game
 // cannot read.
-const Version = 24
+// Version 25 (#443) added WardState: the Keep's ward a keeper stands in,
+// whose monsters they fight on the land.
+const Version = 25
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -1358,6 +1360,18 @@ type Revive struct {
 	Share, Rate float64
 	At          float64
 }
+
+// WardState tells a keeper the Keep's ward they stand in (#443): its
+// Name and its creatures' Levels, lowest first, as they come in; an
+// empty Name as they leave it. Home says they left it by waking in the
+// Hearthyard after a fall.
+type WardState struct {
+	Name   string
+	Levels [2]int
+	Home   bool
+}
+
+func (WardState) event() {}
 
 func (PartyAct) request()      {}
 func (Party) event()           {}

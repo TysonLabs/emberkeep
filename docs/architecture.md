@@ -2607,6 +2607,13 @@ open world" in [The Keep](keep.md).
 - **XP.** A creature beaten gives every keeper in its ward the enemy XP
   (`awards.enemy`). Its loot (`wardSlot.loot`, from the file) is K10's
   to roll.
+- **The game** (protocol 25). `WardState{Name, Levels, Home}` tells a
+  keeper the ward they came into (`setKeepers`) and that they left it (an
+  empty `Name`; `Home` after waking in the Hearthyard, sent after its
+  `Up`). The game keeps it in `game.ward` (`cmd/emberkeep/wards.go`):
+  `fightRun` gives its body, so `Downed`, `Up` and `Revive` work there as
+  in a dungeon run, and `drawWardOver` draws its banners, the marks over
+  friends who are down and "Hang on!". Travel forgets it.
 
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
