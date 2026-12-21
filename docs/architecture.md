@@ -1494,8 +1494,9 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   the dungeons cleared on it are kept in the deeds (`Deeds.Day`,
   `Deeds.Today`), so a restart does not give it twice.
 - The record (`Character.Append`, `progress.ReadRecord`) has a form of
-  its own, now 1, so #325 can add tier progress without a new world
-  form. Gear has a record of its own (see "Season 1 gear"). The saved
+  its own, now 2; form 1 still reads with the default skill loadout, so
+  later progress can be added without a new world form. Gear has a
+  record of its own (see "Season 1 gear"). The saved
   world (form 6 and later) stores each player's record after their
   build bar. A record out of range
   (a level above 10, XP at level 10, a pick that is not one) stops the
