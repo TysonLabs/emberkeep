@@ -72,10 +72,11 @@ A taller world with smaller hexagons and a big Heart (#368).
   of (Tab, then Go home, takes you back). Tell us how it feels the first
   time the Keep appears.
 - **The Keep's own stone (#420).** The Keep is built of its own blocks:
-  cut stone in three shades, slate and red tile roofs on tall cones with
-  small turrets, ivy low on the walls, banners, iron gates and flagstone
-  floors. Its cliff is broken rock in layers, with seams of glowing
-  ember. Look at it at night: lit windows glow in every tower, lanterns
+  dark grey cut stone, slate and red tile roofs on tall cones with small
+  turrets, ivy low on the walls, banners, iron gates and flagstone
+  floors. The Crag is now a mountain of rock with spurs, overhangs,
+  ledges and seams of glowing ember, rocks and trees on its edge, and
+  three waterfalls into the misty Chasm. Look at it at night: lit windows glow in every tower, lanterns
   line the roads up, and embers burn in the Spire's crown. Report a part
   that looks wrong, a place it looks plain, or a lower frame rate near it.
 

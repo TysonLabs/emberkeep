@@ -167,15 +167,16 @@ void main() {
     }
     vec3 haze = fogColor;
     if (chasm.w > 0.0 && fragWorld.y < chasmY.x) {
-        // In the Chasm a pale mist thickens with depth, down to the floor,
-        // and thins out at its edges.
+        // In the Chasm a blue-grey mist thickens with depth and darkens
+        // towards the floor, so it reads as depth, not as snow; it thins
+        // out at its edges. Lit by the hour: dark at night.
         float r = length(fragWorld.xz - chasm.xy);
-        float edge = smoothstep(chasm.z - 2.0, chasm.z + 4.0, r) * (1.0 - smoothstep(chasm.w - 4.0, chasm.w + 2.0, r));
+        float edge = smoothstep(chasm.z - 16.0, chasm.z + 4.0, r) * (1.0 - smoothstep(chasm.w - 4.0, chasm.w + 2.0, r));
         float deep = clamp((chasmY.x - fragWorld.y) / max(chasmY.x - chasmY.y, 1.0), 0.0, 1.0);
-        float m = edge * (0.25 + 0.65 * deep);
+        float m = edge * (0.15 + 0.55 * deep);
         if (m > fog) {
-            // Paler than the fog by day, as dark as the hour by night.
-            haze = mix(fogColor, dayTint, 0.35);
+            vec3 high = vec3(0.42, 0.48, 0.56), low = vec3(0.10, 0.13, 0.18);
+            haze = mix(high, low, deep) * dayTint;
             fog = m;
         }
     }

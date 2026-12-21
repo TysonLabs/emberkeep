@@ -35,14 +35,15 @@ func (p *Plan) spans(out emit) { p.spansOn(nil, out) }
 // spansOn is spans with the land round the Keep known: a ramp's end that
 // meets the land takes its height from land (nil: the plan's own y).
 //
-// The order: the Crag, the Chasm, the ledges cut in the Crag, the
+// The order: the Chasm, the Crag, the ledges cut in the Crag, the
 // terraces, the walls, the halls, the towers, then the ramps (so a bridge
 // between towers cuts its door through their walls) and the statues.
 func (p *Plan) spansOn(land landFunc, out emit) {
-	p.crag(out)
+	// The Chasm first: the Crag's spurs and scree stand out into it.
 	if p.Chasm != nil {
 		p.chasm(out)
 	}
+	p.crag(out)
 	for _, l := range p.Ledges {
 		l.spans(out)
 	}
@@ -253,7 +254,7 @@ func (w Wall) spans(out emit) {
 			// Merlons are counted from the middle of each stretch of wall,
 			// so a wall looks the same whichever way its points run.
 			if w.Crenel > 0 && bestD > walk*walk && (fromMiddle(at, l2)/2/w.Crenel)%2 == 0 {
-				out(x, z, w.Height, w.Height+w.Crenel, stoneAt(x, w.Height, z))
+				out(x, z, w.Height, w.Height+w.Crenel, world.KeepStone)
 			}
 			for _, g := range gates {
 				d2, t, gl2 := segs[g.seg].near(px, pz)
@@ -452,7 +453,7 @@ func (t Tower) spans(out emit) {
 				}
 			}
 			if t.Roof != RoofCone && rim && t.Crenel > 0 && (mirrored(x-t.At[0], t.Crenel)+mirrored(z-t.At[1], t.Crenel))%2 == 0 {
-				out(x, z, t.Height, t.Height+t.Crenel, stoneAt(x, t.Height, z))
+				out(x, z, t.Height, t.Height+t.Crenel, world.KeepStone)
 			}
 		}
 	}
@@ -481,9 +482,14 @@ func (t Tower) turrets(out emit, roof world.BlockID) {
 			for z := cz/2 - tr - 1; z < cz/2+tr+1; z++ {
 				dx, dz := 2*x+1-cx, 2*z+1-cz
 				d := int(isqrt(int64(dx*dx + dz*dz)))
-				if c := 3*tr + 2; d < 2*(tr+1) {
+				// A steep cone with eaves a block past the turret's wall,
+				// and an iron spike on its tip.
+				if c := 5*tr + 4; d < 2*(tr+1) {
 					if h := c * (2*(tr+1) - d) / (2 * (tr + 1)); h > 0 {
 						out(x, z, rise, rise+h, roof)
+						if abs(dx) == 1 && abs(dz) == 1 {
+							out(x, z, rise+h, rise+h+finial, world.Iron)
+						}
 					}
 				}
 				if !within(dx, dz, 2*tr) {

@@ -116,11 +116,13 @@ From the outside in:
    round to the Causeway. Laid in #368 part 4 (`worldgen.RimRoad`) and
    paved with stone in K2; the dirt path south to the old hearth is gone.
 4. **The Chasm.** 48 blocks wide and down to block 160 (74 m under the
-   Crag's top, where the rock under the land begins), with a pale mist in
-   it that thickens with depth from 15 m under the Crag's top to the floor
-   (the block shader's `chasm` uniform, `worldgen.Land.KeepMist`). Three
-   waterfalls pour from the Crag's cliffs into it and on into the caverns
-   (K7). **Built (K2), without the waterfalls.**
+   Crag's top, where the rock under the land begins), with a blue-grey
+   mist in it that thickens and darkens with depth from 15 m under the
+   Crag's top to the floor (the block shader's `chasm` uniform,
+   `worldgen.Land.KeepMist`), and scree at the cliff's foot. Three
+   waterfalls pour from the Crag's cliffs into pools on its floor, and
+   on into the caverns (K7). **Built (K2; the dark mist, the scree and
+   the waterfalls K3; into the caverns K7).**
 5. **The Causeway and the climb.** On the south, from the Rim Road at
    z +318 the Causeway crosses the Chasm on giant arches, 12 blocks wide,
    climbing 24 blocks to the lower gate terrace on the cliff, 88 blocks
@@ -620,7 +622,7 @@ total in either form.
 
 ![K1, K2 and K3 from the same place over the Chasm](images/keep-k1-k2-k3.jpg)
 
-![K3: from the air, over the Hearthyard, the Crag's cliff over the Chasm, and the gate at night](images/keep-k3.jpg)
+![K3: from the air, over the Hearthyard, the Crag's north cliff and waterfall, and the gate at night](images/keep-k3.jpg)
 
 - **The Keep's own blocks**, at the end of the block list with their
   tiles (`internal/world/block.go`, `internal/atlas`): `KeepStone`,
@@ -628,19 +630,21 @@ total in either form.
   `Banner`, `CragRock`, `CragRockDark` and `Flagstone`. Only the Keep is
   built of them: they are not in the Build Library.
 - **The look** (`internal/keep/look.go`) is worked out from where each
-  block is, the same either side of the mirror: the faces of walls,
-  towers and the hall are cut stone 4 blocks wide and 2 high, each course
-  set half a stone over, one stone in 16 pale and one dark; ivy climbs
-  from the ground in patches, thickest low down. Inside, a wall is one
-  block all through, so it stays cheap to send.
+  block is, the same either side of the mirror. The stone is dark to mid
+  grey: each block of keep stone is drawn as eight cut stones in courses,
+  each its own shade, with dark mortar, so the walls vary with no change
+  of block. The foot of every face is 4 courses of darker stone; ivy
+  climbs from the ground in patches, thickest low down. Inside, a wall is
+  one block all through, so it stays cheap to send.
 - **Roofs**: every cone is steeper (the corner towers' 48 blocks over a
-  radius of 20), overhangs the wall by 2 blocks of eaves and has an iron
-  spike on its tip. The curtain's and the middle ward's are slate; the
+  radius of 20, the gate drums' 44 over 18), overhangs the wall by 2
+  blocks of eaves and has an iron spike on its tip. The curtain's and the middle ward's are slate; the
   citadel's and the Spire's cluster's are red tile (`tiles`), as is the
   Great Hall's roof.
 - **Turrets on towers** (`turrets: 4`): four small round turrets on
   corbels at the corners of the corner towers, the gate drums and the
-  middle ward's towers, each with a lit slit and its own cone.
+  middle ward's towers, each with a lit slit and its own steep cone
+  (5 times its radius high, with eaves and an iron spike).
 - **Lit window slits** look out eight ways from every tower with a radius
   of 8 or more, a row every 14 blocks; arrow slits every 12 blocks along
   every wall with a walk; the Great Hall's windows are lit. Each is set a
@@ -652,12 +656,21 @@ total in either form.
 - **Banners** (`banners`): red cloth with two tails, from an iron rod
   under the top, on the corner towers and the gate drums facing out, and
   four on the Spire.
-- **The rocky Crag**: grass on its top; its cliff broken in bands 12 high,
-  each cut back by up to 8 blocks a ninth of an eighth of a turn at a
-  time, so it steps in and out in ledges; its rock in two shades in
-  layers, with seams of ember ore that glow at night, and ivy near the
-  top. The climbing roads are paved on a bed of rock so the broken
-  cliff under them leaves no hole.
+- **The Crag is a mountain**: its cliff stands up to 14 blocks out and
+  in from its radius, changing gently with the way round and the height
+  (value noise), so it has bulges, overhangs and grassed ledges; spurs of
+  rock run up it, and narrow cracks cut into it. Its rock has seams of
+  ember ore in waving layers that glow at night.
+  Its lip is ragged: it goes in up to 8 blocks, with bare rock, rocks
+  standing up to 15 blocks and a few trees. Scree lies against its foot
+  on the Chasm's floor. On the south, where the roads climb, the cliff
+  stays smooth; the roads are paved on a bed of rock.
+- **Three waterfalls**, due north, east and west, run from clefts in the
+  lip out on a shelf past the furthest spur and fall into pools on the
+  Chasm's floor (they are the three of "The layout", item 4; going on
+  into the caverns is K7).
+- **The Chasm's mist** is blue-grey and darkens towards the floor, so it
+  reads as depth; it is lit by the hour.
 - **Floors and roads**: the terraces, tower floors and the Hall's
   ceiling are flagstone; the Causeway, the stairs, the sky bridges and
   the climb are paved, with lanterns on their parapets.
@@ -754,9 +767,16 @@ Each part updates this file (its section says "Built"), design.md, and
     send.
   - Slate on the outer rings, red tile on the citadel and the Spire's
     cluster, so the colour climbs to the middle with the rings.
-  - The cliff's bites and the stone's shades were made coarser until the
-    join cost was about +21% against the land without the Keep (the
-    first try sent +33%).
+  - The Crag's shape is spent first, the stone's shades last: the stone
+    varies inside each block's picture, not from block to block, which
+    sends nothing more. Per-block shades (one stone in 8) cost 0.09 MB,
+    random dark scree 0.33 MB, a second, finer layer of noise on the
+    cliff 0.08 MB and dark layers in the cliff 0.02 MB; all were dropped,
+    and the scree made smaller, to keep inside 25%.
+  - The gate drums have steep cones, not flat tops: close up, the small
+    turrets' cones on a flat top looked like stepped pyramids.
+  - The waterfalls fall into pools, not a lake: water over the whole
+    Chasm's floor cost 0.04 MB, and the darker mist gives the depth.
   - No turrets on the Spire: they would rise past block 510. Its crown
     and four banners mark it instead.
   - Lanterns on the roads' parapets, so the climb is lit at night.

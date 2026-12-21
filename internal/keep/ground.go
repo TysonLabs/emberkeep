@@ -116,7 +116,7 @@ func (l Ledge) spans(out emit) {
 			out(x, z, f-2, f-1, world.CragRock)
 			out(x, z, f-1, f, world.Flagstone)
 			if l.Parapet > 0 && !within(dx, dz, 2*(l.Outer-parapetWide)) {
-				out(x, z, f, f+l.Parapet, stoneAt(x, f, z))
+				out(x, z, f, f+l.Parapet, world.KeepStone)
 				if hash(mx(x), 0, z, 6)%lanternOdds == 0 {
 					out(x, z, f+l.Parapet, f+l.Parapet+1, world.Lantern)
 				}
@@ -179,7 +179,7 @@ func (t Terrace) spans(out emit) {
 			if t.Crenel > 0 && (fromMiddle(at, l2)/2/t.Crenel)%2 == 1 {
 				top -= t.Crenel
 			}
-			out(x, z, t.Top, top, stoneAt(x, t.Top, z))
+			out(x, z, t.Top, top, world.KeepStone)
 		}
 	}
 }

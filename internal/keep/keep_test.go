@@ -156,7 +156,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "3968504e565efe1bf54c5c60a86b4c3d", 4
+	const want, wantGenerator = "fbf8f2568c89399e22a53b00a863bc0a", 4
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -263,6 +263,75 @@ func TestEverythingStaysInTheHeartAndUnderTheTop(t *testing.T) {
 	}
 }
 
+// Reach bounds every column spans can emit: Stamp uses it to decide which
+// columns to visit, so details that stand proud of a part must be included.
+func TestReachContainsTheKeepsLook(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		plan Plan
+	}{
+		{
+			name: "wall buttresses",
+			plan: Plan{
+				Version: version,
+				Crag:    Crag{Radius: 15},
+				Towers:  []Tower{},
+				Halls:   []Hall{},
+				Walls: []Wall{{
+					Name:   "wall",
+					Points: [][2]int{{10, -10}, {10, 10}, {-10, 10}, {-10, -10}},
+					Height: 20, Thickness: 1, Buttress: buttressLeast,
+				}},
+			},
+		},
+		{
+			name: "cone eaves",
+			plan: Plan{
+				Version: version,
+				Crag:    Crag{Radius: 1},
+				Walls:   []Wall{},
+				Halls:   []Hall{},
+				Towers: []Tower{{
+					Name:   "tower",
+					Floors: []int{},
+					Radius: 2, Wall: 2, Height: 8, Roof: RoofCone, RoofHeight: 20,
+				}},
+			},
+		},
+		{
+			name: "banners",
+			plan: Plan{
+				Version: version,
+				Crag:    Crag{Radius: 1},
+				Walls:   []Wall{},
+				Halls:   []Hall{},
+				Towers: []Tower{{
+					Name:   "tower",
+					Floors: []int{},
+					Radius: 4, Wall: 4, Height: 40, Roof: RoofFlat, Banners: 4,
+				}},
+			},
+		},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			b, err := json.Marshal(c.plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p, err := Read("keep.json", b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := p.Reach()
+			p.spans(func(x, z, y0, y1 int, b world.BlockID) {
+				if b != world.Air && y0 < y1 && (x < -r || x >= r || z < -r || z >= r) {
+					t.Fatalf("span at %d, %d is outside Reach %d", x, z, r)
+				}
+			})
+		})
+	}
+}
+
 // Only the columns Inside allows are written: the Keep never writes
 // outside the Heart.
 func TestStampWritesOnlyInside(t *testing.T) {
@@ -321,9 +390,7 @@ func TestBadPlansAreRefused(t *testing.T) {
 		{"too tall", `"base": 64, "height": 135`, `"base": 64, "height": 136`, "fit under block 511"},
 		{"same name", `"name": "west tower"`, `"name": "east tower"`, `"east tower"`},
 		{"unknown roof", `"roof": "brazier"`, `"roof": "dome"`, "dome"},
-		{"flat tower shorter than its roof", `"height": 84, "roof": "flat", "crenel": 4, "floors": [], "turrets": 4, "banners": 1},
-    {"name": "gate east drum"`, `"height": 1, "roof": "flat", "crenel": 4, "floors": [], "turrets": 4, "banners": 1},
-    {"name": "gate east drum"`, "height 1"},
+		{"flat tower shorter than its roof", `"base": 64, "height": 135, "roof": "brazier"`, `"base": 64, "height": 1, "roof": "brazier"`, "height 1"},
 		{"cone without height", `"roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
     {"name": "south-east`, `"floors": [], "turrets": 4, "banners": 1},
     {"name": "south-east`, "roof_height 0"},
@@ -378,9 +445,7 @@ func TestBadPlansAreRefused(t *testing.T) {
     {"name": "south-east tower"`, "turrets 3"},
 		{"turrets on a small tower", `"radius": 4, "wall": 4, "base": -88, "height": 40, "roof": "cone", "roof_height": 16, "floors": []`, `"radius": 4, "wall": 4, "base": -88, "height": 40, "roof": "cone", "roof_height": 16, "floors": [], "turrets": 4`, "turrets 4"},
 		{"two banners", `"banners": 4`, `"banners": 2`, "banners 2"},
-		{"tiles on a flat roof", `"crenel": 4, "floors": [], "turrets": 4, "banners": 1},
-    {"name": "gate east drum"`, `"crenel": 4, "floors": [], "turrets": 4, "banners": 1, "tiles": true},
-    {"name": "gate east drum"`, "tiles roof a cone"},
+		{"tiles on a flat roof", `"roof": "brazier", "crenel": 4`, `"roof": "brazier", "tiles": true, "crenel": 4`, "tiles roof a cone"},
 		{"buttresses too close", `"buttress": 24`, `"buttress": 3`, "buttress 3"},
 		{"buttresses on an open wall", `"open": true, "base": -88,`, `"open": true, "buttress": 12, "base": -88,`, "on a closed wall"},
 		{"open wall of one point", `[[-24, 259], [0, 260], [24, 259]]`, `[[-24, 259]]`, "open needs 2 points or more"},

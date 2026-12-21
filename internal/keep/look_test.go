@@ -22,9 +22,10 @@ func TestTheKeepIsBuiltOfItsOwnStone(t *testing.T) {
 	}
 }
 
-// Only the faces of the stone are shaded: inside, a wall is one block
-// from its foot to its walk.
-func TestOnlyTheFacesAreShaded(t *testing.T) {
+// Only the faces of the stone change: a face has darker courses at its
+// foot (and ivy here and there), while inside, a wall is one block from
+// its foot to its walk.
+func TestOnlyTheFacesChange(t *testing.T) {
 	w := MustShipped().Walls[0] // the curtain
 	cols := map[[2]int][]world.BlockID{}
 	w.spans(func(x, z, y0, y1 int, b world.BlockID) {
@@ -33,12 +34,25 @@ func TestOnlyTheFacesAreShaded(t *testing.T) {
 		}
 	})
 	// The south side runs along z 200, 10 thick: z 195 to 204.
-	inside, face := cols[[2]int{60, 200}], cols[[2]int{60, 204}]
+	inside := cols[[2]int{60, 200}]
 	if len(inside) != 1 || inside[0] != world.KeepStone {
 		t.Errorf("inside the wall: %v, want one span of keep stone", inside)
 	}
-	if len(face) < 4 {
-		t.Errorf("the wall's face is %d spans, want its courses", len(face))
+	feet, ivy := 0, 0
+	for x := -100; x < 100; x++ {
+		f := cols[[2]int{x, 204}]
+		if len(f) == 0 {
+			continue
+		}
+		switch f[0] {
+		case world.KeepStoneDark:
+			feet++
+		case world.Ivy:
+			ivy++
+		}
+	}
+	if feet == 0 || ivy == 0 {
+		t.Errorf("of the wall's face columns, %d have dark feet and %d ivy; want some of each", feet, ivy)
 	}
 }
 
@@ -131,5 +145,72 @@ func TestTheLookOfTheShippedKeep(t *testing.T) {
 	}
 	if lanterns < 4 {
 		t.Errorf("%d lanterns on the Causeway, want 4 or more", lanterns)
+	}
+}
+
+// The Crag is a mountain, not a cylinder: its cliff stands in and out with
+// the way round and the height, but stays smooth where the roads climb;
+// scree lies at its foot, trees stand on its lip, and three waterfalls
+// fall into pools on the Chasm's floor.
+func TestTheCragIsAMountain(t *testing.T) {
+	p := MustShipped()
+	w := stamped(t, p)
+	base, r := p.Base(), p.Crag.Radius
+	at := func(x, y, z int) world.BlockID { return w.At(middle+x, base+y, middle+z) }
+	// How far out the cliff stands due east of north-east, at a height.
+	edge := func(y int, dirX, dirZ int) int {
+		for d := r + cragOut + 1; d > 0; d-- {
+			if at(d*dirX, y, d*dirZ).Solid() {
+				return d
+			}
+		}
+		return 0
+	}
+	seen := map[int]bool{}
+	for y := -130; y < -10; y += 6 {
+		seen[edge(y, 0, -1)] = true // due north
+	}
+	if len(seen) < 4 {
+		t.Errorf("due north the cliff stands at %d distances over 120 blocks of height, want 4 or more", len(seen))
+	}
+	// Under the climb, between the Causeway and the west guardian's
+	// pedestal, over the scree, it is smooth: the Crag's radius.
+	for y := -126; y < -90; y += 6 {
+		e := 0
+		for z := r + cragOut + 1; z > 0; z-- {
+			if at(-10, y, z).Solid() {
+				e = z
+				break
+			}
+		}
+		if want := 261; e != want {
+			t.Errorf("under the climb at %d the cliff is at z %d, want %d", y, e, want)
+		}
+	}
+	lip := r + cragOut + 2
+	falls := 0
+	for _, c := range [][2]int{{0, -lip - 1}, {lip, 0}, {-lip - 1, 0}} {
+		if at(c[0], -40, c[1]) == world.Falling && at(c[0], p.Chasm.Floor, c[1]) == world.Water {
+			falls++
+		}
+	}
+	if falls != 3 {
+		t.Errorf("%d waterfalls into pools, want 3", falls)
+	}
+	trees, scree := 0, 0
+	for x := -r; x < r; x++ {
+		for z := -r; z < r; z++ {
+			if at(x, 0, z) == world.Log {
+				trees++
+			}
+		}
+	}
+	for x := -lip; x < lip; x++ {
+		if at(x, p.Chasm.Floor+4, -lip+8) != world.Air {
+			scree++
+		}
+	}
+	if trees < 4 || scree == 0 {
+		t.Errorf("%d trees on the lip and %d columns of scree to the north, want 4 or more and some", trees, scree)
 	}
 }

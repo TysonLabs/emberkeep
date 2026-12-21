@@ -352,6 +352,9 @@ func TestTheHeartwoodStopsBeforeTheCrest(t *testing.T) {
 	}
 }
 
+// keepScree is how high the scree at the Crag's foot may rise.
+const keepScree = 24
+
 // The Heart's hearth burns in the Hearthyard; the Chasm goes down to its
 // floor round the Crag.
 func TestTheHearthyardAndTheChasm(t *testing.T) {
@@ -365,8 +368,9 @@ func TestTheHearthyardAndTheChasm(t *testing.T) {
 	floor := p.Base() + p.Chasm.Floor
 	for _, c := range [][2]int{{286, 0}, {-286, 0}, {0, -286}, {200, -190}} {
 		cx, cz := s.X+c[0], s.Z+c[1]
-		if w.At(cx, floor, cz) != world.Air || w.At(cx, floor+40, cz) != world.Air || !w.At(cx, floor-1, cz).Solid() {
-			t.Errorf("the Chasm at %v is not open down to its floor at %d", c, floor)
+		// Open over the scree and the pools at its floor (K3), and floored.
+		if w.At(cx, floor+keepScree, cz) != world.Air || w.At(cx, floor+40, cz) != world.Air || !w.At(cx, floor-1, cz).Solid() {
+			t.Errorf("the Chasm at %v is not open down to %d over its floor at %d", c, floor+keepScree, floor)
 		}
 	}
 }

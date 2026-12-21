@@ -331,12 +331,19 @@ func (p *Plan) Top() int { return p.top }
 func (p *Plan) Reach() int {
 	r := p.Crag.Radius
 	for _, w := range p.Walls {
+		outside := w.Thickness
+		if w.Buttress > 0 {
+			outside += buttressDeep
+		}
 		for _, pt := range w.Points {
-			r = max(r, abs(pt[0])+w.Thickness, abs(pt[1])+w.Thickness)
+			r = max(r, abs(pt[0])+outside, abs(pt[1])+outside)
 		}
 	}
 	for _, t := range p.Towers {
-		r = max(r, abs(t.At[0])+t.Radius, abs(t.At[1])+t.Radius)
+		// A cone's eaves, a banner and a turret stand at most two blocks
+		// past the wall.
+		outside := t.Radius + 2
+		r = max(r, abs(t.At[0])+outside, abs(t.At[1])+outside)
 	}
 	for _, h := range p.Halls {
 		r = max(r, abs(h.Min[0]), abs(h.Min[1]), abs(h.Max[0]), abs(h.Max[1]))

@@ -247,29 +247,38 @@ func embers(px, py int) rgb {
 	return rgb{0.16, 0.10, 0.08}.scale(0.7 + 0.6*hash(px/2, py/2, 48))
 }
 
-// ashlar is one face of a giant's cut stone in a colour: a block is a
-// stone half a metre high, with a fine pale mortar line along its top and
-// its left edge, a chisel-dressed face, and its edges a little worn.
+// ashlar is one face of the giants' cut stone in a colour: dark grey
+// stones in courses, two to a course and four courses to a block, each
+// course set half a stone over, each stone its own shade, with dark mortar
+// between them, chisel-dressed faces and edges a little worn. The shades
+// of the stones give the walls their variety with no change of block.
 func ashlar(base rgb, seed int) func(px, py int) rgb {
+	const w, h = TileSize / 2, TileSize / 4 // a stone's size in pixels
 	return func(px, py int) rgb {
-		if py == 0 || px == 0 {
-			return rgb{0.66, 0.64, 0.60}.scale(0.85 + 0.1*hash(px, py, seed))
+		row := py / h
+		sx := (px + row%2*w/2) % TileSize
+		col := sx / w
+		if py%h == 0 || sx%w == 0 {
+			return rgb{0.16, 0.16, 0.17}.scale(0.85 + 0.2*hash(px, py, seed))
 		}
-		c := base.scale(0.86 + 0.16*noise(float64(px)/6, float64(py)/6, seed+1) + 0.07*hash(px, py, seed+2))
-		if py == 1 || px == 1 || py == TileSize-1 || px == TileSize-1 {
-			c = c.scale(0.82) // the stone's worn edge, in shadow
+		tone := 0.72 + 0.5*hash(col+row*7, row, seed+4) // each stone its shade
+		c := base.scale(tone * (0.9 + 0.14*noise(float64(px)/5, float64(py)/5, seed+1) + 0.06*hash(px, py, seed+2)))
+		if py%h == 1 || sx%w == 1 {
+			c = c.scale(1.12) // the stone's worn top and left edges catch the light
+		} else if py%h == h-1 || sx%w == w-1 {
+			c = c.scale(0.78) // and its lower and right edges are in shadow
 		}
 		if (px+py*3)%11 == 0 && hash(px/3, py, seed+3) > 0.6 {
-			c = c.scale(0.9) // chisel marks
+			c = c.scale(0.88) // chisel marks
 		}
 		return c
 	}
 }
 
 var (
-	keepStone     = ashlar(rgb{0.62, 0.59, 0.54}, 60)
-	keepStonePale = ashlar(rgb{0.74, 0.71, 0.65}, 64)
-	keepStoneDark = ashlar(rgb{0.46, 0.44, 0.42}, 68)
+	keepStone     = ashlar(rgb{0.38, 0.38, 0.40}, 60)
+	keepStonePale = ashlar(rgb{0.53, 0.52, 0.51}, 64)
+	keepStoneDark = ashlar(rgb{0.25, 0.25, 0.27}, 68)
 )
 
 // slate is a roof of dark grey-blue slates, overlapping in rows four
@@ -304,9 +313,9 @@ func ivy(px, py int) rgb {
 	if leaf < 0.38 {
 		return keepStone(px, py)
 	}
-	c := rgb{0.20, 0.40, 0.14}.scale(0.6 + 0.6*leaf + 0.1*hash(px, py, 75))
+	c := rgb{0.14, 0.27, 0.10}.scale(0.6 + 0.6*leaf + 0.1*hash(px, py, 75))
 	if hash(px/2, py/2, 76) > 0.85 {
-		c = rgb{0.32, 0.52, 0.18}.scale(0.9 + 0.2*hash(px, py, 77))
+		c = rgb{0.24, 0.38, 0.14}.scale(0.9 + 0.2*hash(px, py, 77))
 	}
 	return c
 }
