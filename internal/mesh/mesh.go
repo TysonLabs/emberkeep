@@ -112,7 +112,9 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 // there below or at the side, where faces are not drawn (faceVisible), or
 // at the side is a column of chunks that holds nothing at all: no land is
 // there, so the side is the foot of the land, which only someone outside
-// it could see, as the world's outer walls. Most of the deep rock is such
+// it could see, as the world's outer walls. (Players stay on open land; a
+// column with nothing in it is past the ring of fogged land, where the
+// mist is complete, and the foot faces away from the land.) Most of the deep rock is such
 // chunks, and this is much quicker than looking at each of their blocks.
 func buried(w *world.World, cx, cy, cz int) bool {
 	if !w.Solid(cx, cy, cz) {
