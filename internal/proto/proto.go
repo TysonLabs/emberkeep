@@ -76,7 +76,10 @@ import (
 // cannot read.
 // Version 25 (#443) added WardState: the Keep's ward a keeper stands in,
 // whose monsters they fight on the land.
-const Version = 25
+// Version 26 (#444) has the Keep's secrets: their blocks
+// (world.CrackedStone to world.GoldLock), which an older game does not
+// know.
+const Version = 26
 
 const (
 	// MaxName is the most characters a player's name may have.

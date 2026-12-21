@@ -305,7 +305,8 @@ when the program starts: a built-in file with a mistake stops it.
   wells cut straight shafts from the Hearthyard to its shore. The lake, the waterfalls and their
   pockets are still water closed in by rock, at rest when water flows. Its blocks are the Keep's own (K3:
   `world.KeepStone` to `world.Flagstone`, in protocol 23; K5's and K6's
-  `world.Plaster` to `world.StainedGlass`, in protocol 24), and their
+  `world.Plaster` to `world.StainedGlass`, in protocol 24; K8's
+  `world.CrackedStone` to `world.GoldLock`, in protocol 26), and their
   shades, ivy and the cliff's broken bands are worked out from each
   block's place (`internal/keep/look.go`), only on faces, so the inside
   of a wall is one block. A ramp's end on the land reads the land's

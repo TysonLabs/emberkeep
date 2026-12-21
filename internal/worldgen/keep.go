@@ -230,3 +230,101 @@ func (l Land) KeepHeartfire() (x, y, z float64, ok bool) {
 	s := l.keepSite()
 	return float64(s.X + hx), keep.Heartfire + 0.5, float64(s.Z + hz), true
 }
+
+// KeepSecrets are the Keep's secrets in this land (part K8, keep.Secrets),
+// in the world's blocks.
+type KeepSecrets struct {
+	XP     int // what a room found gives a keeper
+	Rooms  []KeepRoom
+	Levers []KeepLever
+	Keys   []KeepKey
+	Rests  []KeepRest
+}
+
+// KeepRoom is a hidden room of the Keep.
+type KeepRoom struct {
+	ID, Name string
+	Opens    string // keep.OpenPush, OpenLever or OpenKey
+	Key      string // with OpenKey, the key's id
+	Mist     bool
+	// Door is the door's blocks while it is closed; open, each is air.
+	Door []keep.DoorCell
+	// The inside: x0, y0, z0 up to x1, y1, z1, not included.
+	X0, Y0, Z0, X1, Y1, Z1 int
+	// Front is the cell a keeper stands in to open the door: in front of
+	// its middle, at its floor.
+	Front [3]int
+}
+
+// KeepLever is a lever of the Keep: its cell and the room it opens.
+type KeepLever struct {
+	ID, Room string
+	At       [3]int
+}
+
+// KeepKey is a key of the Keep.
+type KeepKey struct{ ID, Name string }
+
+// KeepRest is a place a key lies in the open: the key's own cell.
+type KeepRest struct {
+	Key string
+	At  [3]int
+}
+
+// KeepSecrets gives the Keep's secrets in this land.
+func (l Land) KeepSecrets() KeepSecrets {
+	p, s := keep.MustShipped(), l.keepSite()
+	var out KeepSecrets
+	sec := p.Secrets
+	if sec == nil {
+		return out
+	}
+	base := p.Base()
+	out.XP = sec.XP
+	for _, r := range sec.Rooms {
+		x0, y0, z0, x1, y1, z1 := r.Inside()
+		fx, fz := r.Front()
+		room := KeepRoom{
+			ID: r.ID, Name: r.Name, Opens: r.Opens, Key: r.Key, Mist: r.Mist,
+			X0: s.X + x0, Y0: base + y0, Z0: s.Z + z0, X1: s.X + x1, Y1: base + y1, Z1: s.Z + z1,
+			Front: [3]int{s.X + fx, base + r.Base, s.Z + fz},
+		}
+		for _, c := range r.DoorCells() {
+			room.Door = append(room.Door, keep.DoorCell{X: s.X + c.X, Y: base + c.Y, Z: s.Z + c.Z, Block: c.Block})
+		}
+		out.Rooms = append(out.Rooms, room)
+	}
+	for _, lv := range sec.Levers {
+		x, y, z := lv.Cell()
+		out.Levers = append(out.Levers, KeepLever{ID: lv.ID, Room: lv.Room, At: [3]int{s.X + x, base + y, s.Z + z}})
+	}
+	for _, k := range sec.Keys {
+		out.Keys = append(out.Keys, KeepKey{ID: k.ID, Name: k.Name})
+		for _, src := range k.Sources {
+			if src.Kind == keep.SourceRest {
+				out.Rests = append(out.Rests, KeepRest{Key: k.ID, At: [3]int{s.X + src.At[0], base + src.Base + 1, s.Z + src.At[1]}})
+			}
+		}
+	}
+	return out
+}
+
+// Room gives the room with an id.
+func (k KeepSecrets) Room(id string) (KeepRoom, bool) {
+	for _, r := range k.Rooms {
+		if r.ID == id {
+			return r, true
+		}
+	}
+	return KeepRoom{}, false
+}
+
+// Key gives the key with an id.
+func (k KeepSecrets) Key(id string) (KeepKey, bool) {
+	for _, c := range k.Keys {
+		if c.ID == id {
+			return c, true
+		}
+	}
+	return KeepKey{}, false
+}

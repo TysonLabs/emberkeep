@@ -30,9 +30,12 @@ const (
 	HitEnemy   = "hit_enemy"
 	PlaceBlock = "place_block"
 	SeeSeason  = "see_season"
+	// FindSecret is a secret of the Keep found (#444): a hidden room walked
+	// into, or a key taken; the target is the room's or the key's id.
+	FindSecret = "find_secret"
 )
 
-var unlocks = map[string]bool{Start: true, HoldWeapon: true, EnterPlace: true, HitEnemy: true, PlaceBlock: true, SeeSeason: true}
+var unlocks = map[string]bool{Start: true, HoldWeapon: true, EnterPlace: true, HitEnemy: true, PlaceBlock: true, SeeSeason: true, FindSecret: true}
 
 var idForm = regexp.MustCompile(`^[a-z0-9]+(_[a-z0-9]+)*$`)
 

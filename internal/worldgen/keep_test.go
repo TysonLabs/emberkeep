@@ -537,3 +537,79 @@ const heartfireFlame = 28
 // heartfireSeen is how far over the flame's foot, in blocks, the
 // Heartfire's light must be seen from every start.
 const heartfireSeen = 160
+
+// Every secret of the Keep (K8) is found on foot: a keeper walks from the
+// Hearthyard to the front of every hidden room's door, to every lever and
+// to every key's rest; with the doors open, into every room. Every secret
+// is in the Heart, where nobody but the server changes a block.
+func TestEverySecretIsWalkedTo(t *testing.T) {
+	w := land()
+	p := keep.MustShipped()
+	sec := three.KeepSecrets()
+	if len(sec.Rooms) == 0 || len(sec.Levers) == 0 || len(sec.Rests) == 0 {
+		t.Fatalf("the Keep has %d rooms, %d levers and %d key rests", len(sec.Rooms), len(sec.Levers), len(sec.Rests))
+	}
+	s := three.keepSite()
+	base, r := p.Base(), p.Crag.Radius
+	lo, hi := [3]int{s.X - r, base - 2, s.Z - r}, [3]int{s.X + r, base + 72, s.Z + r}
+	lx, lz, ok := three.KeepLanding()
+	if !ok {
+		t.Fatal("the Keep has no landing")
+	}
+	start := standOn(w, int(lx), int(lz))
+	near := func(at [3]int, by int) func(x, y, z int) bool {
+		return func(x, y, z int) bool {
+			return y == at[1] && x-at[0] <= by && at[0]-x <= by && z-at[2] <= by && at[2]-z <= by
+		}
+	}
+	heart := func(what string, x, z int) {
+		if three.KindAt(x, z) != Heart {
+			t.Errorf("%s at %d, %d is not in the Heart", what, x, z)
+		}
+	}
+	for _, room := range sec.Rooms {
+		if !walkable(w, start, near(room.Front, 0), lo, hi) {
+			t.Errorf("room %q: no way from the Hearthyard to its door at %v", room.ID, room.Front)
+		}
+		for _, c := range [][2]int{{room.X0, room.Z0}, {room.X1 - 1, room.Z1 - 1}, {room.Front[0], room.Front[2]}} {
+			heart("room "+room.ID, c[0], c[1])
+		}
+		for _, c := range room.Door {
+			if got := w.At(c.X, c.Y, c.Z); got != c.Block {
+				t.Errorf("room %q: its closed door has %v at %d, %d, %d, want %v", room.ID, got, c.X, c.Y, c.Z, c.Block)
+			}
+		}
+		// With its door open, a keeper walks in.
+		for _, c := range room.Door {
+			w.Set(c.X, c.Y, c.Z, world.Air)
+		}
+		in := func(x, y, z int) bool {
+			return x >= room.X0 && x < room.X1 && z >= room.Z0 && z < room.Z1 && y == room.Y0
+		}
+		if !walkable(w, room.Front, in, lo, hi) {
+			t.Errorf("room %q: with its door open, no way in from %v", room.ID, room.Front)
+		}
+		for _, c := range room.Door {
+			w.Set(c.X, c.Y, c.Z, c.Block)
+		}
+	}
+	for _, l := range sec.Levers {
+		if got := w.At(l.At[0], l.At[1], l.At[2]); got != world.Lever {
+			t.Errorf("lever %q: %v at its cell", l.ID, got)
+		}
+		if !walkable(w, start, near(l.At, 2), lo, hi) {
+			t.Errorf("lever %q: no way from the Hearthyard to it at %v", l.ID, l.At)
+		}
+		heart("lever "+l.ID, l.At[0], l.At[2])
+	}
+	for _, k := range sec.Rests {
+		if got := w.At(k.At[0], k.At[1], k.At[2]); got != world.GoldKey {
+			t.Errorf("key %q: %v on its rest", k.Key, got)
+		}
+		floor := [3]int{k.At[0], k.At[1] - 1, k.At[2]}
+		if !walkable(w, start, near(floor, 2), lo, hi) {
+			t.Errorf("key %q: no way from the Hearthyard to its rest at %v", k.Key, k.At)
+		}
+		heart("key "+k.Key, k.At[0], k.At[2])
+	}
+}

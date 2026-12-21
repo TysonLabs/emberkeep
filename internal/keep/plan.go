@@ -39,7 +39,7 @@ const version = 3
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 7
+const generator = 8 // 8: the secrets (K8, #444)
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water
@@ -105,6 +105,8 @@ type Plan struct {
 	Pieces    []Piece    `json:"pieces,omitempty"`
 	// Caverns are the hall under the Crag (part K7).
 	Caverns *Caverns `json:"caverns,omitempty"`
+	// The secrets (optional, part K8): hidden rooms, levers and keys.
+	Secrets *Secrets `json:"secrets,omitempty"`
 
 	top        int           // the highest block over the Crag's top, plus one
 	shapes     []*pieceShape // the pieces' shapes, as Pieces
@@ -721,6 +723,7 @@ func (p *Plan) check() error {
 	p.checkInsides(bad, size, position, height, named)
 
 	p.checkCaverns(bad, size, position, height)
+	p.checkSecrets(bad, size, position, height)
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}

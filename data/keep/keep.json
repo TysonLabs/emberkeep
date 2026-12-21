@@ -374,5 +374,32 @@
       {"from": [-230, -40], "to": [230, -40], "y": -100, "width": 12, "thick": 6},
       {"from": [-230, 80], "to": [230, 80], "y": -82, "width": 10, "thick": 5}
     ]
+  },
+  "secrets": {
+    "xp": 25,
+    "rooms": [
+      {"id": "herb_nook", "name": "the Herbalist's Nook", "at": [-160, 100], "facing": "east", "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "garden"},
+      {"id": "root_store", "name": "the Root Store", "at": [-212, 0], "facing": "east", "pass": 3, "width": 11, "deep": 10, "height": 8, "opens": "lever", "dress": "treasure"},
+      {"id": "quartermaster_store", "name": "the Quartermaster's Store", "at": [159, 100], "facing": "west", "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "treasure"},
+      {"id": "captains_strongroom", "name": "the Captain's Strongroom", "at": [211, 0], "facing": "west", "pass": 3, "width": 11, "deep": 10, "height": 8, "opens": "key", "key": "smiths_key", "dress": "treasure"},
+      {"id": "reading_nook", "name": "the Reading Nook", "at": [-160, -100], "facing": "east", "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "books"},
+      {"id": "locked_stacks", "name": "the Locked Stacks", "at": [-115, -181], "facing": "south", "pass": 3, "width": 11, "deep": 10, "height": 9, "opens": "key", "key": "gardeners_key", "dress": "books"},
+      {"id": "cold_furnace", "name": "the Cold Furnace Room", "at": [159, -100], "facing": "west", "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "lever", "mist": true, "dress": "shrine"},
+      {"id": "smiths_vault", "name": "the Smith's Vault", "at": [115, -181], "facing": "south", "pass": 3, "width": 11, "deep": 10, "height": 8, "opens": "key", "key": "librarians_key", "dress": "treasure"},
+      {"id": "bell_ringers_hideaway", "name": "the Bell-Ringer's Hideaway", "at": [0, -187], "facing": "south", "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "mist": true, "dress": "shrine"},
+      {"id": "scribes_cell", "name": "the Scribe's Cell", "at": [-133, -50], "facing": "east", "base": 32, "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "lever", "dress": "books"},
+      {"id": "ember_shrine", "name": "the Ember Shrine", "at": [132, -50], "facing": "west", "base": 32, "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "mist": true, "dress": "shrine"},
+      {"id": "giants_toy_room", "name": "the Giant Child's Toy Room", "at": [-73, -163], "facing": "south", "base": 32, "pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "treasure"}
+    ],
+    "levers": [
+      {"id": "root_store_lever", "room": "root_store", "at": [-212, 7], "facing": "east", "banner": true},
+      {"id": "cold_furnace_lever", "room": "cold_furnace", "at": [160, -107], "facing": "west"},
+      {"id": "scribes_cell_lever", "room": "scribes_cell", "at": [-134, -43], "facing": "east", "base": 32, "banner": true}
+    ],
+    "keys": [
+      {"id": "gardeners_key", "name": "the Gardener's Key", "sources": [{"kind": "rest", "at": [-140, 130]}]},
+      {"id": "librarians_key", "name": "the Librarian's Key", "sources": [{"kind": "rest", "at": [-150, -125]}]},
+      {"id": "smiths_key", "name": "the Smith's Key", "sources": [{"kind": "rest", "at": [150, -125]}]}
+    ]
   }
 }
