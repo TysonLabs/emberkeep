@@ -316,7 +316,7 @@ func TestTheWeaponsFileIsChecked(t *testing.T) {
 	if v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": good})); len(v.problems) > 0 || v.checked != 1 {
 		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
 	}
-	bad := bytes.Replace(good, []byte(`"radius_blocks": 3`), []byte(`"radius_blocks": 1`), 1)
+	bad := bytes.Replace(good, []byte(`"radius_blocks": 3, "seconds": 5`), []byte(`"radius_blocks": 1, "seconds": 5`), 1)
 	if bytes.Equal(bad, good) {
 		t.Fatal("the ring's radius is not in the shipped file")
 	}
@@ -342,7 +342,7 @@ func TestTheWeaponsSkillLevelsAreChecked(t *testing.T) {
 		t.Fatal("piercing arrow's level is not in the shipped file")
 	}
 	v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": moved, "progress/progress.json": tuning}))
-	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: bow skills[2] piercing_arrow: level 7 is not one of skill_levels") {
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: bow skills[3] piercing_arrow: level 7 is not one of skill_levels") {
 		t.Errorf("problems %q", v.problems)
 	}
 }

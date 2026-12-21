@@ -23,7 +23,9 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			g.fight.Hold(w)
 			g.mode = fighting
 			g.tick(physics.Input{}) // on the ground
-			if n > 0 {
+			g.progress.Character.Weapons[fam].Level = progress.MaxLevel
+			self := n > 0 && w.Skills[n-1].Self
+			if n > 0 && !self {
 				if !g.fight.Aim(n) {
 					t.Fatalf("%s skill %d: not aimed", w.Name, n)
 				}
@@ -31,7 +33,12 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 					t.Errorf("%s skill %d aimed, not fired: share %v, want 0 (full speed)", w.Name, n, got)
 				}
 			}
-			if !g.attack() || g.blow != n {
+			if self {
+				g.tryAim(n) // a self skill's key uses it at once (#371)
+			} else if !g.attack() {
+				t.Fatalf("%s skill %d: the attack did not start", w.Name, n)
+			}
+			if g.blow != n {
 				t.Fatalf("%s skill %d: the attack did not start", w.Name, n)
 			}
 			if g.draw.on {
