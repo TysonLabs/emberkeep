@@ -1106,8 +1106,8 @@ settled.
   3 m of soil, then solid stone all the way down. An owner can dig deep
   into their own hexagon.
 - **Caverns in the rock (#368).** Under every player's hexagon is a great
-  cavern, 40 to 56 m across and about 12 m high, and in three hexagons of
-  ten a giant hall about 28 m high. Smaller chambers and tunnels join them
+  cavern, 22 to 32 m across and about 12 m high, and in three hexagons of
+  ten a giant hall 30 to 40 m across and about 28 m high. Smaller chambers and tunnels join them
   under the land, with still lakes, waterfalls that pour from cracks in the
   roof into pools, and clusters of glowing ember ore, so a cave is dark but
   never black. Each hexagon has up to two ways in from the surface: a wide

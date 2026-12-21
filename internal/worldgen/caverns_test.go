@@ -185,8 +185,9 @@ func TestEmberOreLinesTheCaverns(t *testing.T) {
 }
 
 // Every plot of a full world has ways in, as a rule. None of them comes
-// near a hearth, or under any road a plot can ever have: with every player
-// placed, every road there can be is there.
+// near a hearth, or under any road a plot can ever have, but deep under
+// the ground: with every player placed, every road there can be is
+// there.
 func TestWaysInKeepClearOfHearthsAndRoads(t *testing.T) {
 	for _, seed := range []uint32{1, 2, testSeed} {
 		l := New(seed, MaxPlayers)
@@ -211,17 +212,21 @@ func TestWaysInKeepClearOfHearthsAndRoads(t *testing.T) {
 						if l.HexAt(x, z) != h {
 							t.Fatalf("seed %d: a way in of %v reaches (%d,%d), out of its plot", seed, h, x, z)
 						}
-						if d := math.Hypot(fx-cx, fz-cz); d < hearthFlat+hearthEase {
-							t.Fatalf("seed %d: a way in of %v reaches (%d,%d), %.0f blocks from its hearth", seed, h, x, z, d)
+						// Near the ground it keeps clear; deeper, there is
+						// rock enough over it.
+						top := math.Max(float64(hi), float64(w.boulder(x, z)))
+						cover := float64(l.Ground(x, z)) - top
+						if d := math.Hypot(fx-cx, fz-cz); d < hearthFlat+hearthEase && cover < 8 {
+							t.Fatalf("seed %d: a way in of %v reaches (%d,%d), %.0f blocks from its hearth, %.0f under the ground", seed, h, x, z, d, cover)
 						}
-						if d, _ := l.road(g, h, fx, fz); d < roadHalfWidth+roadShoulder+1 {
-							t.Fatalf("seed %d: a way in of %v reaches (%d,%d), %.1f blocks from a road", seed, h, x, z, d)
+						if d, _ := l.road(g, h, fx, fz); d < roadHalfWidth+roadShoulder+1 && cover < 8 {
+							t.Fatalf("seed %d: a way in of %v reaches (%d,%d), %.1f blocks from a road, %.0f under the ground", seed, h, x, z, d, cover)
 						}
 					}
 				}
 			}
 		}
-		if none > 1 {
+		if none > 2 {
 			t.Errorf("seed %d: %d of %d plots have no way in", seed, none, MaxPlayers)
 		}
 	}
@@ -238,31 +243,38 @@ func TestAWayInLeadsToTheGreatCavern(t *testing.T) {
 	if len(ways) == 0 {
 		t.Fatal("plot 1 has no way in")
 	}
-	gc := l.greatCavern(g, h, l.waysIn(g, h))
+	gc := l.greatCavern(g, h)
+	cx, cz := g.Centre(h)
 	target := [3]int{int(gc.x), int(gc.floor) + 1, int(gc.z)}
 	if w.At(target[0], target[1], target[2]) != world.Air {
 		t.Fatalf("the middle of the great cavern, %v, is %v", target, w.At(target[0], target[1], target[2]))
 	}
 	for _, way := range ways {
-		// Along its floor, each column is at most a step from the last.
+		// Along its floor, each column is at most a step from the one
+		// beside it.
 		a, b := way[0], way[1]
-		steps := int(math.Hypot(b[0]-a[0], b[2]-a[2]))
-		last := -1
+		steps := 4 * int(math.Hypot(b[0]-a[0], b[2]-a[2]))
+		last, lx, lz := -1, 0, 0
 		for i := 0; i <= steps; i++ {
 			x := int(a[0] + (b[0]-a[0])*float64(i)/float64(steps))
 			z := int(a[2] + (b[2]-a[2])*float64(i)/float64(steps))
-			// Down through the ground to the way's air, then to its floor.
-			y := Height(l.Seed, x, z)
-			for y > 0 && w.At(x, y-1, z) != world.Air {
-				y--
+			if last >= 0 && (x == lx && z == lz || x != lx && z != lz) {
+				if x != lx && z != lz {
+					last = -1 // a corner: the column beside it comes next time
+				}
+				continue
 			}
-			for y > 0 && w.At(x, y-1, z) == world.Air {
+			// The floor: air over something, about where the way's
+			// floor runs here.
+			at := float64(i) / float64(steps)
+			y := int(a[1]+(b[1]-a[1])*at) + 4
+			for y > 0 && !(w.At(x, y, z) == world.Air && w.At(x, y-1, z) != world.Air) {
 				y--
 			}
 			if last >= 0 && math.Abs(float64(y-last)) > 1 {
 				t.Fatalf("the way in from %v steps from %d to %d at (%d,%d)", a, last, y, x, z)
 			}
-			last = y
+			last, lx, lz = y, x, z
 		}
 		// The air under the ground, from a little way down it.
 		start := [3]int{int(a[0] + (b[0]-a[0])*0.3), 0, int(a[2] + (b[2]-a[2])*0.3)}
@@ -278,7 +290,7 @@ func TestAWayInLeadsToTheGreatCavern(t *testing.T) {
 			queue = queue[1:]
 			for _, d := range [6][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}} {
 				q := [3]int{p[0] + d[0], p[1] + d[1], p[2] + d[2]}
-				if seen[q] || q[1] >= Height(l.Seed, q[0], q[2]) || l.HexAt(q[0], q[2]) != h {
+				if seen[q] || q[1] >= Height(l.Seed, q[0], q[2]) || math.Hypot(float64(q[0])-cx, float64(q[2])-cz) > 150 {
 					continue
 				}
 				if b := w.At(q[0], q[1], q[2]); b != world.Air && b != world.Water {

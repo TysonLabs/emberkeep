@@ -14,7 +14,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Block size | 0.5 m | Visibly less blocky than 1 m blocks for 8× the data; 0.25 m would cost 64× |
 | Textures | 32×32 pixels per block face, in one atlas | The target look; point-filtered so pixels stay crisp |
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
-| World size | A fixed box of 896 m × 896 m and 256 m tall (56 × 16 × 56 chunks), which holds the Heart (37 hexagons of 1.25 acres: the middle and rings 1 to 3), the players' ring 4, and the fogged ring 5. The land's surface is about 96 m up, on 80 m of solid rock, with about 160 m of sky over it. Only land that is placed takes memory, and a chunk that is all one block, as the deep rock is, takes a few bytes | Room for a Heart of 37 hexagons with the Keep in it, 18 players' hexagons round it, and the fogged land round them, and height for a Keep with towers of 120 to 150 m over the Heart and caverns in the rock (#368). Measured on an M3 Max (#368, seed 1, 18 players): 12,537 chunks, 110 MB of Go memory, made in 3.1 s; the save is 2.0 MB and a join sends 4.9 MB. Growing past that needs land that loads and unloads by distance |
+| World size | A fixed box of 896 m × 896 m and 256 m tall (56 × 16 × 56 chunks), which holds the Heart (37 hexagons of 1.25 acres: the middle and rings 1 to 3), the players' ring 4, and the fogged ring 5. The land's surface is about 96 m up, on 80 m of solid rock, with about 160 m of sky over it. Only land that is placed takes memory, and a chunk that is all one block, as the deep rock is, takes a few bytes | Room for a Heart of 37 hexagons with the Keep in it, 18 players' hexagons round it, and the fogged land round them, and height for a Keep with towers of 120 to 150 m over the Heart and caverns in the rock (#368). Measured on an M3 Max (#368, seed 1, 18 players, with the caverns): 12,537 chunks, 155 MB of Go memory, made in 3.7 s; the save is 1.9 MB and a join sends 6.0 MB. Growing past that needs land that loads and unloads by distance |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
 | Group size | Alone or in a party of up to 4; a server holds a few parties at most | A massive online world is out of scope |
 
@@ -150,7 +150,9 @@ when the program starts: a built-in file with a mistake stops it.
   3.1 s (the 5-acre layout before it: 21,442 chunks, 187 MB, 10.2 s).
   The game's mean frame (`-bench 20`) is 4.8 ms with 1 player and 6.4 ms
   with 18 (the 5-acre layout: 3.6 ms and 8.5 ms): with 1 player the
-  Heart's 37 hexagons are more land in view than one 5-acre plot. A
+  Heart's 37 hexagons are more land in view than one 5-acre plot. Those
+  numbers are before the caverns; with them, 18 players take 155 MB and
+  3.7 s, and a mean frame is 5.9 ms (see "Caverns" below). A
   chunk takes memory only
   once it holds a block that is not air, so open sky, and land that is not
   there, cost nothing. Where no land exists there is nothing at all.
@@ -170,16 +172,19 @@ when the program starts: a built-in file with a mistake stops it.
   the caverns of two hexagons meet wherever they are generated:
   - **Chambers** have a flat floor that rises gently to the wall and a
     domed roof, with a wandering wall and a few spikes hanging from it.
-    Each hexagon has a **great cavern** (80 to 112 blocks across, about
-    25 high); three in ten are **giant halls** about 55 blocks high. One
-    square of 96 blocks in four holds a smaller chamber (24 to 44 across).
+    Each hexagon (153 blocks across) has a **great cavern**, 44 to 64
+    blocks across and about 25 high, a quarter of a side out from its
+    middle: away from the Heart in the players' ring, towards it in the
+    fogged ring, where the caverns narrow (`greatCavern`). Three in ten
+    are **giant halls**, 60 to 80 across and about 55 high. One square of
+    96 blocks in four holds a smaller chamber (24 to 44 across).
     **Tunnels** (6 to 8 blocks wide, an arch 7 high) join each chamber to
     its neighbours and to the great cavern of its hexagon; their floors
     climb at most 0.6 (walkable one block at a time), or they are left
     out.
   - **Water** is still, as everywhere: blocks that stay where they are put.
     A **lake** is a bowl dug into a flat floor, its surface level with the
-    floor. A **waterfall** is a column of water 2 to 4 blocks square. It
+    floor. A **waterfall** is a column of water 3 or 4 blocks square. It
     pours from a **source**, a pocket of water 1 or 2 blocks deep in the
     rock over the roof that reaches a block past the fall on every side,
     into a **pool** dug in the floor where the floor is still flat. A lake
@@ -187,21 +192,26 @@ when the program starts: a built-in file with a mistake stops it.
     under it, looked at over the caverns whole (`caves.holds`), so the
     water never spills and never depends on what is placed. A waterfall is
     kept only with its source in whole rock and every column landing in
-    its pool (`caves.fed`). Water is still today; the sources and pools
+    its pool (`caves.fed`), clear of any other fall, and only where the
+    cavern does not narrow round it. Water is still today; the sources and pools
     are there so the falls still look right, and stay put, once water
     flows (#388).
   - **Ember ore** (`world.EmberOre`, a block that glows) is set in clusters
     in the roofs and, more rarely, the floors, and round each waterfall's
     crack and pool.
   - **Ways in.** Each player's plot has up to two ways in from the surface
-    (`Land.WaysIn`): a tunnel from about 56 to 150 blocks from the middle,
-    towards a corner of the hexagon, falling at most three blocks in four,
-    from a wide mouth with five boulders by it down to a chamber at block
-    144. They run between the lines of every road the plot can ever have,
-    away from the hearth, inside the plot, and only through dry ground. The
-    tunnel on from that chamber turns aside first, then runs down to the
-    great cavern. A seed and plot can have no way in, rarely (hills and
-    ponds everywhere): one plot in 54 over three seeds.
+    (`Land.WaysIn`): a straight tunnel across the plot, starting and
+    ending 50 to 62 blocks from the middle (`wayOut`), so it keeps well
+    away from the hearth, falling at most three blocks in four, from a
+    wide mouth with five boulders by it down to a chamber at block 144.
+    Where it is within 14 blocks of the ground (`wayCover`), it keeps
+    clear of every road the plot can ever have (those of a full world),
+    the hearth and any pond; deeper, it may pass under them. It stays
+    inside the plot. From the chamber at its end the way down goes on
+    ahead, then winds round the great cavern, a bend at a time and always
+    the same way round, until the cavern is near enough to reach at a
+    walkable slope (`caves.descend`). A seed and plot can have no way in
+    (ponds and roads everywhere): 4 plots of 54 over three seeds.
   - **What may hold caverns.** They are carved only under plots and fogged
     land (`Land.room`). Before the Heart and before the ring that never
     holds land they narrow to nothing, with 6 blocks of rock kept whole, so
@@ -217,16 +227,17 @@ when the program starts: a built-in file with a mistake stops it.
 
     | Players | Generate | Memory | Chunks sent on joining | Save | Mesh all | Faces |
     |---|---|---|---|---|---|---|
-    | 1 | 0.66 → 0.87 s | 57 → 71 MB | 2.43 → 2.79 MB | 0.76 → 0.86 MB | 0.72 → 1.08 s | 2.25 → 2.75 M |
-    | 18 | 10.5 → 11.3 s | 197 → 250 MB | 8.18 → 9.70 MB | 2.71 → 3.13 MB | 2.25 → 3.60 s | 7.68 → 9.53 M |
+    | 1 | 0.88 → 1.26 s | 89 → 110 MB | 3.73 → 4.29 MB | 1.19 → 1.34 MB | 0.94 → 1.21 s | 3.52 → 4.31 M |
+    | 18 | 3.10 → 3.71 s | 116 → 155 MB | 4.89 → 6.01 MB | 1.59 → 1.88 MB | 1.10 → 2.79 s | 4.55 → 5.88 M |
 
     `EMBERKEEP_MEASURE=1,18 go test ./internal/mesh -run TestMeasureLand -v`
     measures them.
 
-    Frames, by `-bench 20` (mean, and faces drawn a frame): 3.63 → 3.62 ms
-    and 0.98 → 0.99 M faces for 1 player; 8.46 → 8.81 ms and 2.90 →
-    2.99 M faces for 18. Without leaving out the far deep chunks
-    (`underRock`) a frame drew 19% to 24% more faces.
+    Frames, by `-bench 20` (mean, and faces drawn a frame): 4.55 → 4.66 ms
+    and 1.48 → 1.51 M faces for 1 player; 5.53 → 5.88 ms and 1.84 →
+    1.91 M faces for 18. Without leaving out the far deep chunks
+    (`underRock`) a frame drew about a fifth more faces (measured on the
+    5-acre layout).
   - **Players** dig into the caverns of their own plot as they dig
     anywhere there. Spawning stands a player on the highest block of a
     column (`physics.Spawn`), so never in a cavern.

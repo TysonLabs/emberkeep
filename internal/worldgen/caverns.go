@@ -37,6 +37,12 @@ const (
 	caveCell = 96
 	// cellChance is the chance a square holds a chamber.
 	cellChance = 0.25
+	// greatSize is the least half width of a great cavern: 22 to 32
+	// blocks, and 8 more for a giant hall, in a hexagon 153 across.
+	greatSize = 22.0
+	// greatOff is how far a great cavern stands from the middle of its
+	// hexagon, in sides.
+	greatOff = 0.25
 	// giantChance is the chance a hexagon's great cavern is a giant hall,
 	// two layers of chunks high.
 	giantChance = 0.3
@@ -49,22 +55,30 @@ const (
 	maxSlope = 0.6
 	// tunnelHigh is the height of a tunnel's arch at its middle.
 	tunnelHigh = 7.0
-	// wayFloor is the floor of the chamber a way in leads to, and
-	// wayFrom and wayTo how far from the middle of the plot a way in
-	// starts and ends.
-	wayFloor       = Lift - 16
-	wayFrom, wayTo = 56.0, 150.0
+	// wayFloor is the floor of the chamber a way in leads to.
+	wayFloor = Lift - 16
+	// wayTurns is how many places round the plot, each side of straight
+	// out from the Heart, a way in may start: π/wayTurns apart.
+	wayTurns = 9
 	// waySlope is the steepest a way in falls: three blocks down in four,
 	// still a walk up, one block at a time.
 	waySlope = 0.75
 	// bendTurn is how far the tunnel from a way in's chamber turns aside
-	// from the way back, and bendFar how far it runs to the bend.
+	// from the way's own line, and bendFar how far apart the bends on the
+	// way down to the great cavern are.
 	bendTurn, bendFar = 1.2, 40.0
-	// wayClear is how far a way in keeps from the line of every road that
-	// could ever run through its plot: a road's sway, half its width, its
-	// shoulder and room to spare.
-	wayClear = roadSway + roadHalfWidth + roadShoulder + 3
+	// wayCover is how much ground over a way in's roof makes it deep
+	// enough to pass under a road, the hearth or a pond.
+	wayCover = 14.0
+	// wayClear is how far a way in keeps from the middle of every road
+	// that could ever run through its plot: half its width, its shoulder
+	// and room to spare.
+	wayClear = roadHalfWidth + roadShoulder + 3
 )
+
+// wayOut is how far from the middle of the plot a way in may start and
+// end, tried in turn.
+var wayOut = [...]float64{56, 50, 62}
 
 // chamber is a cave with a flat floor and a domed roof: an ellipse on the
 // ground, floor at its middle, rising gently to meet the roof at the wall.
@@ -184,7 +198,7 @@ func (l Land) caverns() *caves {
 	ways := map[hexgrid.Hex][]way{}
 	for _, h := range hexes {
 		ways[h] = l.waysIn(g, h)
-		if gc := l.greatCavern(g, h, ways[h]); gc != nil {
+		if gc := l.greatCavern(g, h); gc != nil {
 			great[h] = gc
 			c.chambers = append(c.chambers, gc)
 		}
@@ -229,49 +243,53 @@ func (l Land) caverns() *caves {
 			end := &chamber{x: w.bx + (w.bx-w.ax)/d*8, z: w.bz + (w.bz-w.az)/d*8, floor: wayFloor, rx: 11, rz: 11, high: 9, key: uint32(h.Q*31 + h.R)}
 			c.chambers = append(c.chambers, end)
 			if gc := great[h]; gc != nil {
-				// The way down to the great cavern turns aside first: run
-				// straight, it would pass under the way in, and the two
-				// would meet in a drop.
-				back := math.Atan2(gc.z-end.z, gc.x-end.x)
-				var bend *chamber
-				for _, side := range []float64{-1, 1} {
-					a := back + side*bendTurn
-					b := &chamber{x: end.x + bendFar*math.Cos(a), z: end.z + bendFar*math.Sin(a), rx: 7, rz: 7, high: 7, key: end.key*3 + 1}
-					if bend == nil || math.Hypot(b.x-gc.x, b.z-gc.z) < math.Hypot(bend.x-gc.x, bend.z-gc.z) {
-						bend = b
-					}
-				}
-				bend.floor = math.Ceil(wayFloor - maxSlope*(bendFar-0.7*(end.rx+bend.rx)))
-				c.chambers = append(c.chambers, bend)
-				c.join(end, bend, l.Seed, true)
-				c.join(bend, gc, l.Seed, true)
+				c.descend(end, gc, math.Atan2(w.bz-w.az, w.bx-w.ax), l.Seed)
 			}
 			if l.Kind(h) == Plot {
 				c.ways = append(c.ways, w)
 			}
 		}
 	}
+	// A waterfall stands only where the cavern is whole round it, not
+	// where it narrows before the Heart or the land's edge: its source
+	// and pool are worked out for the whole cavern.
+	kinds := map[hexgrid.Hex]Kind{}
+	for _, ch := range c.chambers {
+		falls := ch.falls[:0]
+		for _, f := range ch.falls {
+			whole := true
+			for x := f.x - 3; x < f.x+f.size+3 && whole; x++ {
+				for z := f.z - 3; z < f.z+f.size+3 && whole; z++ {
+					fx, fz := float64(x)+0.5, float64(z)+0.5
+					whole = l.room(g, g.At(fx, fz), kinds, fx, fz) == 1
+				}
+			}
+			if whole {
+				falls = append(falls, f)
+			}
+		}
+		ch.falls = falls
+	}
 	c.settleWater()
 	return c
 }
 
 // greatCavern is the great cavern under a hexagon, or nil under the
-// Heart. It lies towards the hexagon's ways in, so the tunnels from them
-// are short.
-func (l Land) greatCavern(g hexgrid.Grid, h hexgrid.Hex, ways []way) *chamber {
+// Heart.
+func (l Land) greatCavern(g hexgrid.Grid, h hexgrid.Hex) *chamber {
 	if l.Kind(h) == Heart {
 		return nil
 	}
 	r := func(k uint32) float64 { return pick(h.Q, h.R, l.Seed, saltCaveGreat, k) }
 	cx, cz := g.Centre(h)
-	off, turn := 0.3*g.Side*r(0), 2*math.Pi*r(1)
-	if len(ways) > 0 {
-		var ux, uz float64
-		for _, w := range ways {
-			ux, uz = ux+w.bx-cx, uz+w.bz-cz
-		}
-		off, turn = 0.35*g.Side, math.Atan2(uz, ux)+(r(1)-0.5)*math.Pi/6
+	// Away from where the caverns narrow: out from the Heart in the ring
+	// next to it, in towards it in the ring after, where the land ends.
+	hx, hz := g.Centre(hexgrid.Hex{})
+	turn := math.Atan2(cz-hz, cx-hx) + (r(1)-0.5)*math.Pi/3
+	if h.Ring() > hexgrid.HeartRings+1 {
+		turn += math.Pi
 	}
+	off := greatOff * g.Side
 	// Most stand in one layer of chunks, from just over its foot to just
 	// under its top, lake and ore and all, so they touch as few chunks as
 	// may be; some, the giant halls, stand in two.
@@ -287,7 +305,7 @@ func (l Land) greatCavern(g hexgrid.Grid, h hexgrid.Hex, ways []way) *chamber {
 	gc := &chamber{
 		x: cx + off*math.Cos(turn), z: cz + off*math.Sin(turn),
 		floor: layer*world.ChunkSize + 5,
-		rx:    40 + 16*r(3), rz: 40 + 16*r(4),
+		rx:    greatSize + 10*r(3) + 8*(layers-1), rz: greatSize + 10*r(4) + 8*(layers-1),
 		high: (layers-1)*world.ChunkSize + 23 + 4*r(5),
 		key:  uint32(h.Q*7919 + h.R*104729),
 	}
@@ -358,36 +376,67 @@ func (ch *chamber) addFall(turn float64, size int) {
 	}})
 }
 
-// waysIn lists the ways in from the surface a hexagon has. Each runs from
-// about wayFrom blocks from the middle to wayTo, towards one of the
-// hexagon's corners, between the lines of the roads it could ever have, so
-// no road and no hearth ever runs over one. It starts on dry ground, and
-// none of the ground it is dug through holds water. They depend on the
-// seed and the hexagon alone: a plot has them, whatever else is placed.
+// waysIn lists the ways in from the surface a hexagon has: up to two. A
+// way in is a straight tunnel that starts on the ground wayOut blocks
+// from the middle, on the side away from the Heart, and runs across the
+// plot, keeping about as far out, so it never comes near the hearth. It
+// keeps clear of every road the plot can ever have (those of a full
+// world: a road only comes when a hexagon is placed, and is never taken
+// away), and of the hexagon's border, and is dug only through dry
+// ground. The ways depend on the seed and the hexagon alone: a plot has
+// them, whatever else is placed.
 func (l Land) waysIn(g hexgrid.Grid, h hexgrid.Hex) []way {
 	if l.Kind(h) == Heart {
 		return nil
 	}
+	full := Land{Seed: l.Seed, Players: MaxPlayers}
 	cx, cz := g.Centre(h)
+	hx, hz := g.Centre(hexgrid.Hex{})
+	out0 := math.Atan2(cz-hz, cx-hx) // away from the Heart
 	var out []way
-	first := int(pick(h.Q, h.R, l.Seed, saltCaveWay, 0) * 6)
-	for k := 0; k < 6 && len(out) < 2; k++ {
-		corner := (first + k*5) % 6 // every other corner first
-		turn := float64(corner)*math.Pi/3 + (pick(h.Q, h.R, l.Seed, saltCaveWay, uint32(1+corner))-0.5)*math.Pi/18
-		ux, uz := math.Cos(turn), math.Sin(turn)
-		for from := wayFrom; from <= wayFrom+32; from += 8 {
-			ax, az := cx+ux*from, cz+uz*from
-			bx, bz := cx+ux*wayTo, cz+uz*wayTo
-			top := natural(l.Seed, ax, az)
-			w := way{tunnel: tunnel{ax: ax, az: az, af: math.Floor(top), bx: bx, bz: bz, bf: wayFloor, wide: 3.5, key: uint32(corner + 1), mouth: 24}, hex: h}
-			if (w.af-w.bf)/(wayTo-from) > waySlope || !l.wayFits(g, h, &w) {
-				continue
-			}
-			out = append(out, w)
-			break
+	jitter := pick(h.Q, h.R, l.Seed, saltCaveWay, 0) - 0.5
+	for i := 0; i < 4*wayTurns*len(wayOut) && len(out) < 2; i++ {
+		r, k := wayOut[i/(4*wayTurns)], i%(4*wayTurns)
+		// Round from straight out, to one side and the other, and each
+		// way round.
+		step := float64((k/2+1)/2) * math.Pi / wayTurns
+		if (k/2)%2 == 1 {
+			step = -step
 		}
+		at := out0 + step + jitter*math.Pi/9
+		spin := 1.0
+		if k%2 == 1 {
+			spin = -1
+		}
+		ax, az := cx+r*math.Cos(at), cz+r*math.Sin(at)
+		top := math.Floor(natural(l.Seed, ax, az))
+		length := math.Ceil((top - wayFloor) / waySlope)
+		if length >= 2*r {
+			continue
+		}
+		turn := 2 * math.Asin(length/(2*r))
+		bt := at + spin*turn
+		bx, bz := cx+r*math.Cos(bt), cz+r*math.Sin(bt)
+		w := way{tunnel: tunnel{ax: ax, az: az, af: top, bx: bx, bz: bz, bf: wayFloor, wide: 3.5, key: uint32(i + 1), mouth: 20}, hex: h}
+		if !full.wayFits(g, h, &w) || len(out) == 1 && wayNear(out[0], w) {
+			continue
+		}
+		out = append(out, w)
 	}
 	return out
+}
+
+// wayNear reports whether two ways in come within 30 blocks of each
+// other, ends or middles.
+func wayNear(a, b way) bool {
+	for _, p := range [][2]float64{{a.ax, a.az}, {a.bx, a.bz}, {(a.ax + a.bx) / 2, (a.az + a.bz) / 2}} {
+		for _, q := range [][2]float64{{b.ax, b.az}, {b.bx, b.bz}, {(b.ax + b.bx) / 2, (b.az + b.bz) / 2}} {
+			if math.Hypot(p[0]-q[0], p[1]-q[1]) < 30 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // WaysIn lists the ways in from the surface down to the caverns of a
@@ -405,8 +454,9 @@ func (l Land) WaysIn(h hexgrid.Hex) [][2][3]float64 {
 	return out
 }
 
-// wayFits reports whether a way in keeps clear of every road line, the
-// Heart and the hexagon's border, and is dug only through dry ground.
+// wayFits reports whether a way in keeps clear of every road of l, the
+// hearth, the Heart and the hexagon's border, and is dug only through dry
+// ground.
 func (l Land) wayFits(g hexgrid.Grid, h hexgrid.Hex, w *way) bool {
 	cx, cz := g.Centre(h)
 	length := math.Hypot(w.bx-w.ax, w.bz-w.az)
@@ -421,14 +471,6 @@ func (l Land) wayFits(g hexgrid.Grid, h hexgrid.Hex, w *way) bool {
 		t := s / length
 		px, pz := w.ax+(w.bx-w.ax)*t, w.az+(w.bz-w.az)*t
 		for _, n := range h.Neighbours() {
-			nx, nz := g.Centre(n)
-			// Distance from the line of the road towards n.
-			ux, uz := (nx-cx)/g.Across(), (nz-cz)/g.Across()
-			if along := (px-cx)*ux + (pz-cz)*uz; along > -wayClear {
-				if math.Abs((px-cx)*uz-(pz-cz)*ux) < wayClear+wide {
-					return false
-				}
-			}
 			if l.Kind(n) == Heart && g.Outside(n, px, pz) < caveEdge+caveFade+wide {
 				return false
 			}
@@ -436,16 +478,70 @@ func (l Land) wayFits(g hexgrid.Grid, h hexgrid.Hex, w *way) bool {
 		if g.Outside(h, px, pz) > -(wide + 4) {
 			return false
 		}
-		// Where it is open to the sky, or close under the ground, no water
-		// may be near it.
+		// Where it is open to the sky, or close under the ground, no
+		// road, hearth or water may be near it. Deeper, it is under
+		// whole rock.
+		roof := w.af + (w.bf-w.af)*t + tunnelHigh
 		for d := -wide - 2; d <= wide+2; d += 2 {
 			qx, qz := px+(w.bz-w.az)/length*d, pz-(w.bx-w.ax)/length*d
-			if natural(l.Seed, qx, qz) < WaterLevel+2 {
+			ground := natural(l.Seed, qx, qz)
+			if ground-roof >= wayCover {
+				continue
+			}
+			if ground < WaterLevel+2 || math.Hypot(qx-cx, qz-cz) < hearthFlat+hearthEase+4 {
+				return false
+			}
+			if r, _ := l.road(g, h, qx, qz); r < wayClear {
 				return false
 			}
 		}
 	}
 	return true
+}
+
+// descend joins the chamber at the end of a way in down to the great
+// cavern of its hexagon by walkable tunnels. The first goes on ahead of
+// the way, turning one way or the other (back, it would pass under the
+// way in, and the two would meet in a drop). Then, while the great
+// cavern is too far down to reach at maxSlope, it winds on round the
+// cavern, well out from its wall, a bend at a time, always the same way
+// round, so it never meets itself.
+func (c *caves) descend(end, gc *chamber, ahead float64, seed uint32) {
+	const bendR = 7.0
+	drop := maxSlope * (bendFar - 0.7*(end.rx+bendR))
+	var cur *chamber
+	for _, side := range []float64{-1, 1} {
+		a := ahead + side*bendTurn
+		b := &chamber{x: end.x + bendFar*math.Cos(a), z: end.z + bendFar*math.Sin(a), floor: math.Ceil(end.floor - drop), rx: bendR, rz: bendR, high: 7, key: end.key*3 + 1}
+		if cur == nil || math.Hypot(b.x-gc.x, b.z-gc.z) < math.Hypot(cur.x-gc.x, cur.z-gc.z) {
+			cur = b
+		}
+	}
+	c.chambers = append(c.chambers, cur)
+	c.join(end, cur, seed, true)
+	// Round the cavern, the way the first bend went.
+	turn := math.Atan2(cur.z-gc.z, cur.x-gc.x)
+	spin := 1.0
+	if (cur.x-end.x)*(gc.z-end.z)-(cur.z-end.z)*(gc.x-end.x) > 0 {
+		spin = -1
+	}
+	around := math.Max(math.Hypot(cur.x-gc.x, cur.z-gc.z), math.Max(gc.rx, gc.rz)*1.2+12)
+	step := 2 * math.Asin(math.Min(1, bendFar/(2*around)))
+	target := gc.floor + gc.rise(0.7)
+	for k := uint32(2); k < 12; k++ {
+		run := math.Hypot(cur.x-gc.x, cur.z-gc.z) - 0.7*(bendR+math.Min(gc.rx, gc.rz))
+		if cur.floor-target <= maxSlope*run {
+			break
+		}
+		turn += spin * step
+		next := &chamber{x: gc.x + around*math.Cos(turn), z: gc.z + around*math.Sin(turn), rx: bendR, rz: bendR, high: 7, key: end.key*3 + k}
+		run = math.Hypot(next.x-cur.x, next.z-cur.z) - 0.7*2*bendR
+		next.floor = math.Ceil(math.Max(target, cur.floor-maxSlope*run))
+		c.chambers = append(c.chambers, next)
+		c.join(cur, next, seed, true)
+		cur = next
+	}
+	c.join(cur, gc, seed, true)
 }
 
 // join adds a tunnel between two chambers, from a point of each one's
@@ -625,6 +721,15 @@ func (c *caves) index() {
 // left out: they never reach as deep as a basin.
 func (c *caves) settleWater() {
 	c.index()
+	var poured []fall
+	apart := func(f fall) bool {
+		for _, o := range poured {
+			if f.x-3 < o.x+o.size+3 && o.x-3 < f.x+f.size+3 && f.z-3 < o.z+o.size+3 && o.z-3 < f.z+f.size+3 {
+				return false
+			}
+		}
+		return true
+	}
 	for _, ch := range c.chambers {
 		kept := ch.basins[:0]
 		for _, b := range ch.basins {
@@ -638,9 +743,11 @@ func (c *caves) settleWater() {
 		// fits in whole rock over the roof.
 		falls := ch.falls[:0]
 		for _, f := range ch.falls {
-			if c.fed(ch, &f) && c.holds(ch, &f.pool) {
+			// Two falls side by side would share their sources.
+			if apart(f) && c.fed(ch, &f) && c.holds(ch, &f.pool) {
 				ch.basins = append(ch.basins, f.pool)
 				falls = append(falls, f)
+				poured = append(poured, f)
 			}
 		}
 		ch.falls = falls
@@ -683,6 +790,12 @@ func (c *caves) fed(ch *chamber, f *fall) bool {
 			for _, o := range c.nearChambers[k] {
 				if a, e := o.carve(x, z, 1); a < top+deep+1 && e > top-1 {
 					return false
+				}
+				// Nor a lake dug into the rock round it.
+				for i := range o.basins {
+					if a, e := o.basins[i].water(o, x, z, 1); a < top+deep+1 && e > top-1 {
+						return false
+					}
 				}
 			}
 			for _, t := range c.nearTunnels[k] {

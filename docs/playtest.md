@@ -43,7 +43,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   stone, about 96 m of it. Report anything odd at the bottom, at the
   edge of the land, or on the small map.
 - **Caverns.** Look for a wide hole with standing boulders by it in your
-  hexagon, towards a corner, and walk down it. It leads to a great cavern
+  hexagon, most often on the side away from the Heart, and walk down it. It leads to a great cavern
   with a lake, waterfalls and glowing ember ore. Report a way in you cannot
   walk back up, water that hangs in the air or spills, a cave that is
   pitch black, a hole under a road or a hearth, or a cavern that ends in a
