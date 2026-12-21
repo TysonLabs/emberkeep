@@ -26,6 +26,8 @@ import (
 //
 //	the form (a number), the seed, how many hexagons of land there are,
 //	the phase of the day (#400; form 13 on; 8 bytes, a float64)
+//	(form 14 on) the Keep's Rev (worldgen.Land.KeepRev, #383): its
+//	length, then its bytes
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
 //	world.AppendChunk writes them; how many bytes their workshop's build
@@ -46,25 +48,37 @@ import (
 //	y and z, so water half way through filling a hole goes on
 //
 // Every chunk is saved, not only the changed ones, so a saved world does
-// not change when the way land is made changes.
+// not change when the way land is made changes. The Keep is the one
+// exception (#383): when a saved world's Keep Rev is not the game's, Load
+// makes the Heart again with the game's Keep (worldgen.Land.Restamp).
+// Nobody can change the Heart, so nothing anyone built is lost; a keeper
+// whose body overlaps the Heart is moved to their own land. A world of
+// form 10 has no Rev, so it gets the Keep when it is first loaded.
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written. Form 13 (#400) is form 12 with the time
+	// saveForm is the form written. Form 14 (#383) is form 13 with the
+	// Keep's Rev (keepForm). Form 13 (#400) is form 12 with the time
 	// of day (dayForm). Form 12 is the world of #368 (form 10: 512 blocks
 	// tall, 56 chunks across, hexagons of 1.25 acres and a Heart of 37 of
 	// them) with flowing water (#388): its waterfalls are falling water,
 	// and the cells the water has still to look at are kept. A form 12
-	// world is read too, and starts at the data's start hour. Form 11 was
+	// or 13 world is read too: a form 12 world starts at the data's start
+	// hour, and either gets the Keep as it loads. Form 11 was
 	// never shipped. A world of an older form is refused with ErrOldWorld,
 	// and the host starts a new world: forms 1 to 9 had players' plots
 	// where the Heart now is, and earlier forms' waterfalls are still
 	// water, which would pour out sideways once water flows.
-	saveForm = 13
+	saveForm = 14
 	// oldestForm is the oldest form read.
 	oldestForm = 12
 	// dayForm is the first form that holds the time of day.
 	dayForm = 13
+	// keepForm is the first form that holds the Keep's Rev.
+	keepForm = 14
+	// maxKeepRev is the most bytes a Keep Rev may take in a file: far
+	// more than worldgen.Land.KeepRev gives.
+	maxKeepRev = 256
 	// maxSavedWaiting is the most cells of water a file may say wait.
 	maxSavedWaiting = 1 << 22
 	// maxSavedDeeds is the most bytes a player's deeds may take in a file:
@@ -113,6 +127,7 @@ type Snapshot struct {
 	hexes   int
 	day     float64 // the phase of the day
 	form    uint64  // the form it is written in: saveForm, or a test's older one
+	keepRev string  // the Keep in the Heart (Land.KeepRev)
 	players []savedPlayer
 	at      [][3]int
 	chunks  [][]byte
@@ -124,7 +139,7 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, form: saveForm, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, keepRev: s.land.KeepRev(), form: saveForm, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
@@ -157,6 +172,10 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	num(uint64(n.hexes))
 	if n.form >= dayForm {
 		real(n.day)
+	}
+	if n.form >= keepForm {
+		num(uint64(len(n.keepRev)))
+		b.WriteString(n.keepRev)
 	}
 	num(uint64(len(n.players)))
 	for _, p := range n.players {
@@ -275,9 +294,15 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	b := bufio.NewReaderSize(z, 1<<16)
 	var failed error
 	num := func(most uint64) uint64 {
+		if failed != nil {
+			return 0
+		}
 		v, err := binary.ReadUvarint(b)
-		if failed == nil && (err != nil || v > most) {
+		if err != nil || v > most {
+			// 0, not v: a length or an index from a damaged file must not
+			// reach make or an array.
 			failed = fmt.Errorf("a number is missing or too big")
+			return 0
 		}
 		return v
 	}
@@ -304,6 +329,10 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	day := startPhase()
 	if form >= dayForm {
 		day = real()
+	}
+	keepRev := "" // a world of form 12 or 13 has no Keep Rev
+	if form >= keepForm {
+		keepRev = string(bytes(num(maxKeepRev)))
 	}
 	count := int(num(uint64(hexes)))
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
@@ -443,6 +472,9 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	if failed != nil {
 		return bad("%v", failed)
 	}
+	if keepRev != s.land.KeepRev() {
+		s.restampKeep()
+	}
 	for s.land.Players < capacity {
 		next, ok := s.land.Join(s.world)
 		if !ok {
@@ -540,7 +572,7 @@ func checkForm(form uint64) error {
 	case form >= 1 && form < oldestForm:
 		return fmt.Errorf("%w: form %d: %w", ErrSave, form, ErrOldWorld)
 	case form < oldestForm || form > saveForm:
-		return fmt.Errorf("%w: it is form %d, and this reads forms %d and %d", ErrSave, form, oldestForm, saveForm)
+		return fmt.Errorf("%w: it is form %d, and this reads forms %d to %d", ErrSave, form, oldestForm, saveForm)
 	}
 	return nil
 }

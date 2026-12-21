@@ -1,0 +1,59 @@
+package keep
+
+import "github.com/TysonLabs/emberkeep/internal/world"
+
+// Site is where a Keep is stamped in a world.
+type Site struct {
+	// X and Z are the Keep's middle: the corner of columns where the four
+	// columns X-1, X and Z-1, Z meet.
+	X, Z int
+	// Floor is the lowest block the Crag goes down to: the rock under the
+	// land is there already.
+	Floor int
+	// Inside reports whether the Keep may write the column x, z (world
+	// coordinates). nil means every column. Columns outside are left as
+	// they are: while the Heart is smaller than the Keep, only the part of
+	// the Keep in it is stamped.
+	Inside func(x, z int) bool
+}
+
+// Base is the height of the Crag's top in the world: the y of the Keep's
+// floor, the first block over the Crag's stone. It is Crag.Height over the
+// lowest land (LowestGround) in every world, so the Keep stands at the same
+// heights in every world, its top just under block Heartfire; the Crag's
+// cliff over the land is that much lower where the land is higher.
+func (p *Plan) Base() int { return LowestGround + p.Crag.Height }
+
+// Stamp writes the Keep's blocks into w. The same plan at the same site
+// always writes the same blocks. Chunks it fills with one block are stored
+// as that block alone afterwards (world.Settle).
+func (p *Plan) Stamp(w *world.World, s Site) {
+	base := p.Base()
+	reach := p.Reach()
+	side := 2 * reach
+	// Which columns may be written, worked out once each.
+	ok := make([]bool, side*side)
+	for z := -reach; z < reach; z++ {
+		for x := -reach; x < reach; x++ {
+			ok[(z+reach)*side+x+reach] = s.Inside == nil || s.Inside(s.X+x, s.Z+z)
+		}
+	}
+	p.spans(func(x, z, y0, y1 int, b world.BlockID) {
+		if x < -reach || x >= reach || z < -reach || z >= reach || !ok[(z+reach)*side+x+reach] {
+			return
+		}
+		wx, wz := s.X+x, s.Z+z
+		lo, hi := max(base+y0, s.Floor, 0), min(base+y1, world.WorldSizeY)
+		if b == world.Air {
+			// Air over the highest chunk of the column is there already.
+			hi = min(hi, w.Ceiling(wx, wz))
+		}
+		for y := lo; y < hi; y++ {
+			if w.At(wx, y, wz) != b || w.PartAt(wx, y, wz) != nil {
+				w.Set(wx, y, wz, b)
+			}
+		}
+	})
+	n := world.ChunkSize
+	w.Settle((s.X-reach)/n-1, (s.Z-reach)/n-1, (s.X+reach)/n+2, (s.Z+reach)/n+2)
+}

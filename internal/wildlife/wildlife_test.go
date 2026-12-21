@@ -1,6 +1,7 @@
 package wildlife
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"math"
 	"os"
 	"strings"
@@ -72,10 +73,16 @@ var valley = sync.OnceValues(func() (worldgen.Land, *world.World) {
 	return l, l.Generate()
 })
 
+// heartLand is a place in the Heart's open land, south of the Keep's Crag
+// and past the Rim Road (docs/keep.md): the land the tests look round.
+const heartLand = 360
+
 // landTerrain is the land as the game gives it: no animals in the fog.
+// Its centre is in the Heart's open land south of the Keep, so the cells
+// in reach are land, not the Keep's stone.
 func landTerrain() (Terrain, [3]float64) {
 	l, w := valley()
-	x, z := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2
+	x, z := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2+heartLand
 	return Terrain{W: w, Allowed: func(x, z int) bool { return l.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }},
 		[3]float64{x, float64(l.Ground(int(x), int(z))), z}
 }
@@ -460,4 +467,39 @@ func TestANewTimeOfDaySendsTheAnimalsAway(t *testing.T) {
 	if h.Count() != 0 {
 		t.Fatalf("%d day animals stayed at night", h.Count())
 	}
+}
+
+// The Heart is alive round the Keep: animals live on its open land, and
+// none is ever placed on the Keep's stone, its Crag, walls or roofs, which
+// is no animal's habitat.
+func TestAnimalsLiveRoundTheKeepAndNeverOnIt(t *testing.T) {
+	l, w := valley()
+	land := Terrain{W: w, Allowed: func(x, z int) bool { return l.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }}
+	mx, mz := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2
+	crag := float64(keep.MustShipped().Crag.Radius)
+	near := 0
+	for _, night := range []bool{false, true} {
+		// Round the Crag's south edge: the reach takes in the Keep and the
+		// land below its cliff.
+		for _, dz := range []float64{-crag, 0, crag} {
+			h := New(Built(), 7)
+			h.SetNight(night)
+			h.SpawnPerFrame = 0
+			h.place(land, [3]float64{mx, float64(keep.LowestGround), mz + dz})
+			h.each(func(a *Animal) {
+				// A column of the Keep has its stone up to the Crag's top.
+				x, z := int(math.Floor(a.Pos[0])), int(math.Floor(a.Pos[2]))
+				if land.Column(x, z).Ground >= keep.MustShipped().Base() || a.Pos[1] >= float64(keep.MustShipped().Base()) {
+					t.Errorf("a %s on the Keep at %v", a.Kind.ID, a.Pos)
+				}
+				if l.KindAt(int(a.Pos[0]), int(a.Pos[2])) == worldgen.Heart {
+					near++
+				}
+			})
+		}
+	}
+	if near == 0 {
+		t.Error("no animal lives in the Heart round the Keep")
+	}
+	t.Logf("%d animals in the Heart round the Keep", near)
 }

@@ -404,7 +404,8 @@ func (l Land) Generate() *world.World {
 // to the brim: every block below Lift is Stone.
 const RockChunks = Lift / world.ChunkSize
 
-// fill generates the land of the listed hexagons into w. Columns outside
+// fill generates the land of the listed hexagons into w, with the Keep
+// in the heart when the heart's middle is listed. Columns outside
 // them are left alone, except under Lift: there the rock fills every chunk
 // the land reaches into, whole, so it is stored as Stone alone
 // (world.Chunk) and the land's edge has a straight foot. A chunk of the
@@ -463,6 +464,10 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 			w.Settle(cx, z0/world.ChunkSize, cx+1, (z1-1)/world.ChunkSize+1)
 		}
 	}
+	keep := want[hexgrid.Hex{}] // the Keep stands in the heart
+	if keep {
+		l.stampKeep(w)
+	}
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
 			if want[g.At(float64(x)+0.5, float64(z)+0.5)] && hash(x-landShift, z-landShift, l.Seed+saltTree) < treeChance {
@@ -471,7 +476,9 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 		}
 	}
 	for _, h := range hexes {
-		if l.hearth(h) {
+		// The heart's own hearth would be under the Keep's Crag: it moves
+		// to the Hearthyard with part K2 of the Keep (docs/keep.md).
+		if l.hearth(h) && !(keep && h == hexgrid.Hex{}) {
 			l.buildHearth(w, g, h)
 		}
 	}

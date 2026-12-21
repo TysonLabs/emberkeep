@@ -1,0 +1,103 @@
+package worldgen
+
+import (
+	"fmt"
+	"hash/fnv"
+
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The Keep (docs/keep.md) is stamped into the Heart as the land is made,
+// after the Heart's terrain and caverns and before the trees, from the plan the game
+// ships (data/keep/keep.json, package keep). Its middle is the Heart's
+// middle, and its Crag rises from the land there to the same height in
+// every world (keep.Plan.Base). Only the Heart's columns are written, and
+// the whole Keep fits in the Heart (TestTheKeepFitsTheHeart): nobody owns
+// the Heart, so nobody can change the Keep's blocks (MayEdit). The Rim
+// Road and the land round the Crag are the Heart's own, left as they are
+// until part K2 adds the Chasm and the Causeway.
+
+// keepSite is where the Keep stands in this land.
+func (l Land) keepSite() keep.Site {
+	g := l.Grid()
+	cx, cz := g.Centre(hexgrid.Hex{})
+	return keep.Site{
+		X: int(cx), Z: int(cz),
+		Floor:  Lift,
+		Inside: func(x, z int) bool { return l.KindAt(x, z) == Heart },
+	}
+}
+
+func (l Land) stampKeep(w *world.World) { keep.MustShipped().Stamp(w, l.keepSite()) }
+
+// KeepOutside counts the columns of the Keep's stone that are not in this
+// land's Heart: 0 when the whole Keep fits, as the shipped plan does.
+func (l Land) KeepOutside() int {
+	s := l.keepSite()
+	return keep.MustShipped().Outside(func(x, z int) bool { return s.Inside(s.X+x, s.Z+z) })
+}
+
+// KeepRev names the Keep this land stamps: the plan's Rev, and which of
+// the Keep's columns are the Heart's, since the Keep is stamped only in
+// the Heart. A saved world keeps it; when it differs from the world's,
+// Restamp makes the Keep again, so a Heart that changes shape gets the
+// Keep that fits it.
+func (l Land) KeepRev() string {
+	s, reach := l.keepSite(), keep.MustShipped().Reach()
+	h := fnv.New64a()
+	var b [1]byte
+	for x := -reach; x < reach; x++ {
+		for z := -reach; z < reach; z++ {
+			b[0] = 0
+			if s.Inside(s.X+x, s.Z+z) {
+				b[0] = 1
+			}
+			h.Write(b[:])
+		}
+	}
+	return fmt.Sprintf("%s/heart-%x", keep.MustShipped().Rev(), h.Sum64())
+}
+
+// Restamp makes the heart again as the land makes it now, the Keep
+// included, in a world this land generated, and gives the box of columns
+// it may have changed (x0, z0 up to x1, z1, not included). Nobody can
+// change the heart, so nothing anyone built is lost. Columns outside the
+// heart are left alone.
+func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
+	// The heart and the hexagons round it are made again: trees on land
+	// next to the heart can reach over its edge.
+	near := map[hexgrid.Hex]bool{}
+	for _, h := range hexgrid.Heart() {
+		near[h] = true
+		for _, n := range h.Neighbours() {
+			near[n] = true
+		}
+	}
+	var hexes []hexgrid.Hex
+	for _, h := range l.Hexes() {
+		if near[h] {
+			hexes = append(hexes, h)
+		}
+	}
+	fresh := new(world.World)
+	l.fill(fresh, hexes)
+	g := l.Grid()
+	x0, z0, x1, z1 = bounds(g, hexgrid.Heart())
+	for x := x0; x < x1; x++ {
+		for z := z0; z < z1; z++ {
+			if l.KindAt(x, z) != Heart {
+				continue
+			}
+			for y := range max(w.Ceiling(x, z), fresh.Ceiling(x, z)) {
+				if b := fresh.At(x, y, z); w.At(x, y, z) != b || w.PartAt(x, y, z) != nil {
+					w.Set(x, y, z, b)
+				}
+			}
+		}
+	}
+	const n = world.ChunkSize
+	w.Settle(x0/n, z0/n, (x1+n-1)/n, (z1+n-1)/n)
+	return x0, z0, x1, z1
+}

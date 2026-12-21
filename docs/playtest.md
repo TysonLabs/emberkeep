@@ -50,6 +50,15 @@ A taller world with smaller hexagons and a big Heart (#368).
   flat wall.
 - **Same speed.** Joining, loading and frame rate should feel as before.
   Report a slower start or lower frame rate, with your computer.
+- **The Keep's first stone (#383).** Look from your land towards the
+  Heart: a 60 m cliff of plain stone rises in its middle, and on it stand
+  the giants' Keep: the curtain wall, six corner towers, the gatehouse,
+  the Great Hall and the Spire, its top 160 m over the land. It is a first
+  shape with no colour or detail yet; the road in ends at the foot of the
+  cliff until the Causeway is built. Nobody can build on it or break it.
+  A world saved before gets it when the server starts. Report how big it
+  feels from your land, a slower start, or a lower frame rate looking at
+  it.
 
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,
