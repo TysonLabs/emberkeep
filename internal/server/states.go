@@ -130,3 +130,49 @@ func (s *Server) pin(t *thing, until float64) {
 		t.pinUntil = max(t.pinUntil, until)
 	}
 }
+
+// charge is a dash's blow at its hit (#371 S4: Shield Charge): every
+// enemy in the strip from where the body started, along the way the blow
+// faces, as long as the dash up to the first solid block and as wide as
+// the clip's shape, takes the skill's harm and is pushed. A dash back
+// (Leap Back) hits nothing. The body's move is the game's, in its
+// physics ticks (combat.MoveStep).
+func (s *Server) charge(p *player, b blow) {
+	m := b.skill.Move
+	if m.Back || b.skill.Harm <= 0 {
+		return
+	}
+	length := m.Blocks
+	from := [3]float64{b.from[0], b.from[1] + shotRise, b.from[2]}
+	sin, cos := math.Sincos(b.yaw)
+	to := [3]float64{from[0] + cos*length, from[1], from[2] + sin*length}
+	if _, at, blocked := solidBetween(s.blocksOf(p.in), from, to); blocked {
+		length *= at // it stops at a wall
+	}
+	area := combat.Area{Form: combat.Strip, At: b.from, Length: length, Width: b.skill.Act.Wide, Facing: b.yaw}
+	var beaten []*thing
+	for _, t := range s.things {
+		if !s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {
+			continue
+		}
+		if s.hurt(p, t, b.skill.Harm, b.lands) {
+			beaten = append(beaten, t)
+		} else if b.skill.Knock > 0 {
+			s.knock(p, t, b.skill.Knock)
+		}
+	}
+	for _, t := range beaten {
+		s.defeat(t, b.lands)
+	}
+}
+
+// rekindle gets a downed keeper in a dungeon run up at a moment, as a
+// friend's help does (#371 S4: Rekindle). A keeper down in Sparring gets
+// up by themselves, on the ring's edge, so a Rekindle leaves them.
+func (s *Server) rekindle(p *player, at float64) {
+	if r := s.runOf(p); r == nil || r.delve == nil || !p.down {
+		return
+	}
+	p.upAt = at
+	s.getUp(p)
+}

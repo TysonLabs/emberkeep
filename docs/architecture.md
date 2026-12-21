@@ -1820,7 +1820,10 @@ primitives", gives their rules and `Server.around`, `Server.fire`,
 `ward`; `internal/server/states.go` plays them (`Server.raise`,
 `guarded`, `warded`, `giveWard`, `taunt`, `pin`, and `slowAt` in
 `weapons.go`), and the games are told of a raised shield and a ward
-with `Guarded` and `Warded` (protocol 18). The reader
+with `Guarded` and `Warded` (protocol 18). #371's moves (S4): a skill's
+`move` (a dash, `combat.MoveStep`, moved by the game in the physics
+ticks; `Server.charge` hurts a forward dash's strip), a shot's `burst`
+(`Server.burst`) and a spot's `revive` (`Server.rekindle`). The reader
 holds every number to the skill-shot rules:
 
 | Field | What it is | Range |
@@ -1841,6 +1844,9 @@ holds every number to the skill-shot rules:
 | `guard` | Optional (#371 S3): `seconds`, `share`, `arc_deg` of a raised shield, on a self skill with no around, shot or spot and harm 0 | 0.5 to 5, 0 to 0.9, 60 to 180 |
 | `taunt_s` | Optional (#371 S3): on an around skill, how long the creatures it hits pick the user | 0.5 to 10 |
 | `knock_blocks` | Optional (#371 S3): on an around skill or a melee blow, how far the creatures it hits are pushed | 0.5 to 4 |
+| `move` | Optional (#371 S4): `blocks`, `seconds`, `back`: a dash; not with a shot, spot, around, guard or cast. Forward: aimed, harm, a clip with a width. Back: self, no harm | 2 to 10, 0.2 to 0.6 |
+| `shot.burst` | Optional (#371 S4): `radius_blocks` of the circle a ball bursts in; not with `pierce` or a `count` | 1.5 to 6 |
+| `spot.revive` | Optional (#371 S4): downed friends inside in a dungeon run get up, then take the heal; a friend spot (rule 9) | bool |
 | `draw.full_s` | Seconds to a full draw: the whole harm and speed. Its clip must have a wind-up | 0.2 to 2 |
 | `cast` | A cast bar (#342): its clip's hit must be 0.3 to 1.5 s; not on a drawn shot | `true` or left out |
 | `draw.tap_power`, `draw.tap_speed` | The share of the harm and of the speed for a tap; a draw grows them to the whole by `full_s` | 0.2 to 1 |

@@ -30,6 +30,10 @@ func armedAt(t *testing.T, f progress.Family, level int) (s *Server, ann, bob *c
 	t.Helper()
 	s, ann, bob, a = armed(t, f, 3, 0)
 	s.at(ann.who).char.Weapons[f].Level = level
+	if level == 8 {
+		// The level-8 skill is each weapon's fifth (#371 S4): put on the bar.
+		s.at(ann.who).char.Loadout[f] = [progress.BarSlots]uint8{8}
+	}
 	at := s.at(ann.who).pos
 	b = thingOf(s, s.Spawn(proto.Dummy, [3]float64{at[0] - 3, at[1], at[2]}, 0))
 	return s, ann, bob, a, b

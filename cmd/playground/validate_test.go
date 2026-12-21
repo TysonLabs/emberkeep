@@ -342,7 +342,7 @@ func TestTheWeaponsSkillLevelsAreChecked(t *testing.T) {
 		t.Fatal("piercing arrow's level is not in the shipped file")
 	}
 	v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": moved, "progress/progress.json": tuning}))
-	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: bow skills[3] piercing_arrow: level 7 is not one of skill_levels") {
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: bow skills[4] piercing_arrow: level 7 is not one of skill_levels") {
 		t.Errorf("problems %q", v.problems)
 	}
 }

@@ -82,7 +82,7 @@ func TestEveryGainedLevelGetsABanner(t *testing.T) {
 	got := levelUps(old, now, tu)
 	want := []string{
 		"Keeper Level 2! +8 Health · +1% Damage", "Keeper Level 3! +8 Health · +1% Damage", "Keeper Level 4! +8 Health · +1% Damage",
-		"Bow Level 2! +6% Damage · New skill: Coming soon!", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Bow Level 4! +6% Damage · New skill: Triple Shot!",
+		"Bow Level 2! +6% Damage · New skill: Leap Back!", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Bow Level 4! +6% Damage · New skill: Triple Shot!",
 	}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)

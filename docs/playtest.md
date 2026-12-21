@@ -99,15 +99,15 @@ Talents & Abilities tiles are easy to understand.
 - **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
   At weapon level 1 only the signature skill is on it.
 - **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
-  skill: Piercing Arrow!", and it is on key 3 (Triple Shot, level 4, is
-  on key 2). Press 3, then click: a cast
+  skill: Piercing Arrow!", and it is on key 4 (Leap Back, level 2, is on
+  key 2 and Triple Shot, level 4, on key 3). Press 4, then click: a cast
   bar fills, and the arrow flies 32 blocks through every enemy in a line.
 - **Put on bar.** Press K, pick the Bow. Each skill tile says which slot
-  it is on, or "Reach Level 6". Skills of later parts say "Coming soon!".
-  At level 6, check that Rain of Arrows says "On bar: 1", Triple Shot
-  "On bar: 2" and Piercing Arrow "On bar: 3". "Put on bar" becomes
-  usable when a later part gives a weapon more than the four skills that
-  fit on its bar.
+  it is on, or "Reach Level 6". At level 6, check that Rain of Arrows
+  says "On bar: 1", Leap Back "On bar: 2", Triple Shot "On bar: 3" and
+  Piercing Arrow "On bar: 4". At level 8 the fifth skill (Snare Arrow)
+  is not on the bar: "Put on bar" swaps it in for one you pick, outside
+  a fight. Every weapon has five skills from level 8.
 
 Weapon skills, part S2 (#382). The new skills play stand-in moves until
 design draws theirs.
@@ -135,7 +135,7 @@ understand and feels worth its wait.
   round you. Every enemy in it comes after you for 4 s, even if a friend
   is nearer. Try it in a dungeon with a friend.
 - **Fire Ring** (Fire Staff level 2) now pushes enemies 2 blocks away.
-- **Snare Arrow** (Bow level 8, key 4): the enemy it hits stands still
+- **Snare Arrow** (Bow level 8; put it on the bar with K): the enemy it hits stands still
   for 2.5 s, but can still attack. The Nature Elemental is not stopped.
 - **Ember Shield** (Ember Censer level 4, key 3): a sky-blue circle where
   you aim. You and every friend in it get a ward: a small sky circle at
@@ -147,6 +147,23 @@ understand and feels worth its wait.
   Embers, Warm Glow and Ember Shield 6% stronger: at level 10, Ring of
   Embers heals 6 a tick instead of 4. The level-up says "Damage and
   Healing".
+
+Weapon skills, part S4 (#402). The level-8 skills are each weapon's
+fifth: press K and "Put on bar" to use one. The new skills play stand-in
+moves and shapes until design draws theirs.
+
+- **Leap Back** (Bow level 2, key 2): you jump 6 blocks back at once.
+  Press it while an arrow is drawn or a shot has not flown yet: the shot
+  is given up, as with a dodge roll. It stops at walls and at ledges.
+- **Shield Charge** (Sword & Shield level 8): aim shows a gold strip 8
+  blocks long. Click: you dash along it, and every enemy on the way is
+  hit and pushed 2 blocks. A wall stops you, and the hit.
+- **Fireball** (Fire Staff level 6, key 4): a big fire bolt that bursts
+  on the first enemy, a wall or at 20 blocks. A gold circle flashes
+  there; every enemy in it is hit and burns.
+- **Rekindle** (Ember Censer level 8): a cast, then a sky circle. Every
+  fallen friend in it gets up at once, and everyone in it is healed.
+  Try it in a dungeon with a friend down. In Sparring it only heals.
 
 ## What to try in 0.8.6
 

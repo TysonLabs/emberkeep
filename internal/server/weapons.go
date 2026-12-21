@@ -69,6 +69,8 @@ type shot struct {
 	in       int
 	by       *player
 	skill    *combat.Skill
+	family   progress.Family // the striker's weapon's, and the skill's place: for a burst's circle (#371 S4)
+	n        int
 	from     [3]float64
 	dir      [3]float64
 	pos      [3]float64
@@ -178,7 +180,7 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 		}
 	}
 	s.lastID++
-	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
+	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
 	s.shots = append(s.shots, f)
 	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
 }
@@ -338,7 +340,7 @@ func (s *Server) flyShot(f *shot) bool {
 		switch {
 		case blocked && blockAt <= targetAt:
 			f.pos = blockHit
-			return s.endShot(f)
+			return s.burst(f, f.at+(fromGone+(f.gone-fromGone)*blockAt)/sh.Speed)
 		case target != nil && sh.Pierce:
 			// A wave goes on through: each enemy in this step it has not
 			// hit yet, nearest first, up to a block in the way (#343).
@@ -354,7 +356,11 @@ func (s *Server) flyShot(f *shot) bool {
 			for i := range f.pos {
 				f.pos[i] = from[i] + (to[i]-from[i])*targetAt
 			}
-			s.shotHurts(f, target, fromGone+(f.gone-fromGone)*targetAt)
+			hitGone := fromGone + (f.gone-fromGone)*targetAt
+			if sh.Burst != nil {
+				return s.burst(f, f.at+hitGone/sh.Speed) // Fireball bursts on it (#371 S4)
+			}
+			s.shotHurts(f, target, hitGone)
 			return s.endShot(f)
 		default:
 			f.pos = to
@@ -362,10 +368,46 @@ func (s *Server) flyShot(f *shot) bool {
 	}
 	f.last = s.now
 	if f.gone >= sh.Range {
-		return s.endShot(f)
+		return s.burst(f, f.at+sh.Range/sh.Speed)
 	}
 	return false
 }
+
+// burst ends a shot where it is at a moment. A ball that bursts
+// (#371 S4: Fireball) hits every enemy within its circle there with the
+// skill's harm, then the shot's burn on those still standing, and every
+// game is shown the circle in gold for a moment, as a circle that harms
+// nothing by itself (a Spot with Patch). Any other shot just ends.
+func (s *Server) burst(f *shot, when float64) bool {
+	sh := f.skill.Shot
+	if sh.Burst == nil {
+		return s.endShot(f)
+	}
+	area := combat.Area{Form: combat.Circle, At: f.pos, Radius: sh.Burst.Radius}
+	var beaten []*thing
+	for _, t := range s.things {
+		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
+			continue
+		}
+		if s.hurt(f.by, t, f.skill.Harm, when) {
+			beaten = append(beaten, t)
+		} else {
+			s.ignite(f.by, t, sh.Burn, when)
+		}
+	}
+	for _, t := range beaten {
+		s.defeat(t, when)
+	}
+	s.lastID++
+	ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
+	s.tellIn(f.in, nil, proto.Spot{ID: s.lastID, Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
+		From: when, Until: when + burstShown, Patch: true})
+	return s.endShot(f)
+}
+
+// burstShown is how long a burst's circle shows, in seconds: as long as
+// an around hit's flash (#371).
+const burstShown = 0.35
 
 // shotHurts is a shot meeting a thing it may hurt, hitGone blocks along
 // its flight: its harm (Far Shot's more, far out), a defeat, or a burn.
@@ -619,7 +661,13 @@ func (s *Server) spotTick(g *spot, at float64) {
 	area := g.area()
 	if sp.Friendly() {
 		for _, o := range s.players {
-			if !o.here || o.in != g.in || o.down || !area.Inside(o.pos, physics.HalfWidth) {
+			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) {
+				continue
+			}
+			if o.down && sp.Revive {
+				s.rekindle(o, at) // Rekindle (#371 S4), then its heal
+			}
+			if o.down {
 				continue
 			}
 			if sp.Heal > 0 {

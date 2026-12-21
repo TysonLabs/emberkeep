@@ -789,6 +789,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   in every game while it is up; a **ward** is a small sky circle (0.9
   blocks, dashed, no plus) at the warded keeper's feet while it holds.
   Code: `cmd/emberkeep/states.go`.
+  Part S4 (#371): Shield Charge's aimed shape is the gold strip of its
+  dash, 8 blocks long and as wide as the slam, from the feet the way the
+  camera looks. A Fireball's burst shows as a gold circle on the ground
+  for 0.35 s where it burst, in every game. Rekindle is a healing circle.
+  Leap Back shows nothing of its own; it plays the block stance as it
+  moves back. All until design draws their effects (S5).
 - **Arrows and fire bolts** (#321) fly from where and when the server
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
   shaft with a cool white tip and two small cream feathers; a fire bolt
@@ -2716,7 +2722,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
-| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) (S1 to S3 built) |
+| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) (S1 to S4 built) |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
 | A2 | **UI sounds** | Sound (foundation I) | No |
 

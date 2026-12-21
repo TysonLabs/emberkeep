@@ -4,7 +4,7 @@
 |---|---|
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
 | [The Keep](keep.md) | Spec, not built: the giants' castle in the Heart, its scale in blocks and metres, the map of wards, towers and caverns, the reveal, the Heartfire, what is inside, how it is generated from data with authored pieces, the far view, performance limits and the build order |
-| [Weapon skills](skills.md) | Spec, parts S1 to S3 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
+| [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |
 | [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character or a creature is made of |
