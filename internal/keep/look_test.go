@@ -214,3 +214,27 @@ func TestTheCragIsAMountain(t *testing.T) {
 		t.Errorf("%d trees on the lip and %d columns of scree to the north, want 4 or more and some", trees, scree)
 	}
 }
+
+// Every block of grass the Keep lays stands on one of the Keep's own
+// blocks, so wildlife knows it for the Keep's and leaves it be
+// (wildlife.Terrain.Column): no seam of ember ore lies right under it.
+func TestTheKeepsGrassStandsOnItsRock(t *testing.T) {
+	p := MustShipped()
+	w := stamped(t, p)
+	reach, grass := p.Reach(), 0
+	for x := middle - reach; x < middle+reach; x++ {
+		for z := middle - reach; z < middle+reach; z++ {
+			for y := p.Base() - p.Crag.Height - 80; y < p.Base(); y++ {
+				if w.At(x, y, z) == world.Grass {
+					grass++
+					if u := w.At(x, y-1, z); !u.Keep() {
+						t.Fatalf("grass at %d %d %d stands on %v", x-middle, y-p.Base(), z-middle, u)
+					}
+				}
+			}
+		}
+	}
+	if grass == 0 {
+		t.Fatal("no grass on the Crag")
+	}
+}

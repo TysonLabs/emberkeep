@@ -254,6 +254,10 @@ func (p *Plan) crag(out emit) {
 				}
 				last = b
 			}
+			// ledge says whether y is the top of a ledge in this column.
+			ledge := func(y int) bool {
+				return y+1 < 0 && y > bottom+screeHigh && within(dx, dz, 2*at(y)) && within(dx, dz, 2*at(y-1)) && !within(dx, dz, 2*at(y+1))
+			}
 			for y := bottom; y < 0; y++ {
 				b := world.Air
 				switch rd := at(y); {
@@ -261,14 +265,16 @@ func (p *Plan) crag(out emit) {
 					b = world.CragRock
 					layer := fdiv(y+wave, cragLayer)
 					switch {
-					case y == -1 && dist > r-lipIn && smooth(a, 0, 10, 1, 30) > 480:
-						b = world.CragRock // bare rock along the lip
+					case y == -1 && (dist > r-lipIn && smooth(a, 0, 10, 1, 30) > 480 || !within(dx, dz, 2*at(-2))):
+						b = world.CragRock // bare rock along the lip, and over an overhang
 					case y == -1:
 						b = world.Grass
-					case y+1 < 0 && !within(dx, dz, 2*at(y+1)) && y > bottom+screeHigh:
+					case ledge(y):
 						b = world.Grass // the top of a ledge
 					case within(dx, dz, 2*(rd-2)):
-					case hash(layer, fdiv(a, 40), 0, 28)%6 == 0 && fdiv(y+wave, 1)-layer*cragLayer < 2:
+					case y+2 < 0 && !ledge(y+1) && hash(layer, fdiv(a, 40), 0, 28)%6 == 0 && fdiv(y+wave, 1)-layer*cragLayer < 2:
+						// A seam, never right under grass: the Crag's grass
+						// stands on the Crag's rock (wildlife leaves it be).
 						b = world.EmberOre
 					}
 				case y < bottom+waterDeep && pool(x, z):

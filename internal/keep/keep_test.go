@@ -156,7 +156,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "4af6821011944fe3cf9cb490f522d53e", 4
+	const want, wantGenerator = "0afe8c1a36f57d3c106c86bf01bdad96", 4
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
