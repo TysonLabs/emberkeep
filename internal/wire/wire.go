@@ -398,7 +398,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
-		return reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), nil
+		return u(reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), zig(m.Level)), nil
 	case proto.Hurt:
 		return append(u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), flag(m.Weak)), nil
 	case proto.Spar:
@@ -805,7 +805,7 @@ func Parse(b []byte) (any, error) {
 	case tCancelBlow:
 		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:
-		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real()}
+		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real(), Level: r.int()}
 	case tHurt:
 		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), Weak: r.flag()}
 	case tSpar:

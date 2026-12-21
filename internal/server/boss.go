@@ -71,7 +71,7 @@ func (s *Server) spawnBoss(r *run, at float64) {
 	t := &thing{
 		in: r.in, id: s.lastID, kind: proto.NatureElemental, pos: place.Spots[0], yaw: -math.Pi / 2,
 		health: health, most: health, girth: foes[proto.NatureElemental].girth, since: at, run: r,
-		loot:  gear.FromEndBoss,
+		loot: gear.FromEndBoss, level: e.LevelOf(place.Room.Foes[0]),
 		brain: &brain{at: at + sparCue, ready: at + sparCue + e.Boss.Pause, rooted: true, wait: e.Boss.Pause, boss: bf},
 	}
 	bf.t = t
@@ -83,7 +83,7 @@ func (s *Server) spawnBoss(r *run, at float64) {
 	for _, g := range place.Grows[:min(e.Boss.Seedlings, len(place.Grows))] {
 		s.lastID++
 		sd := &thing{in: r.in, id: s.lastID, kind: proto.Seedling, pos: g, yaw: math.Atan2(t.pos[2]-g[2], t.pos[0]-g[0]),
-			health: seed, most: seed, girth: foes[proto.Seedling].girth, since: at, run: r}
+			health: seed, most: seed, girth: foes[proto.Seedling].girth, since: at, run: r, level: e.FoeLevel}
 		bf.seedlings = append(bf.seedlings, sd)
 		s.things = append(s.things, sd)
 		s.tellIn(r.in, nil, sd.said())

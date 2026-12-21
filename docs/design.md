@@ -187,6 +187,26 @@ Proposed, not yet decided:
   tree, and then the elemental's garden.
 - The first tier uses levels 1 to 10. A later tier may raise the cap
   toward the ceiling of 100.
+- **Enemies have levels** (#367 part 2, built). Each dungeon's foes have
+  a level within its band, and its mini-boss one higher: the Flooded Root
+  Cellar's foes are level 1 and the Drowned Gardener 2, the Overgrown
+  Glasshouse's 3 and the Bloomwarden 5, the Hollow's 6, its strong
+  Brambleback 7 and the Old Rootmother 8, and the Elemental's Garden's 9,
+  with the Nature Elemental at 10 and its seedlings at 9. Sparring
+  creatures are level 1: Sparring is practice. "Lv n" shows by each
+  enemy's health bar and after the boss's name, in red when it is above
+  the keeper's level. A keeper whose **keeper level** is below an
+  enemy's does 15% less harm to it for each level between them, never
+  less than 25% (`below_enemy` and `least_harm` in
+  `data/progress/progress.json`): a level 1 party does a quarter of its
+  harm to the Nature Elemental. It is a soft gate: nothing is locked, a
+  keeper can always try, and the game says "come back stronger" through
+  the red level and the smaller harm numbers. The keeper level is
+  compared, not the weapon's (Codex tiebreak, #367: it is the level the
+  screens show plainest, and comparing the weapon's would punish twice a
+  keeper who plays a weapon they have levelled less, which swapping
+  weapons and a party's mixed weapons ask for). The boss's health is not
+  retuned for it yet (#367 part 5).
 
 ## The player and their weapons
 

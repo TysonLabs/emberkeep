@@ -181,10 +181,13 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 
 // hurt takes harm from a thing for a player's skill, tells everyone, and
 // gives whether it is a creature that is now defeated. The dummy is whole
-// again at once.
+// again at once. Every harm a player does goes through here: a creature
+// above the keeper's level takes less (#367 part 2), then the end boss's
+// glow doubles it.
 func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 	foe := t.kind != proto.Dummy
 	weak := glowing(t, at)
+	harm = s.against(p, t, harm)
 	harm = min(weakened(t, harm, at), t.health) // the end boss's glow (#325)
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
@@ -201,6 +204,17 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 		s.tellIn(t.in, nil, t.said())
 	}
 	return false
+}
+
+// against gives the harm a keeper's skill does to a thing for their
+// levels (#367 part 2): less to a creature whose level is above their
+// keeper level, never less than the least share, and at least 1.
+func (s *Server) against(p *player, t *thing, harm int) int {
+	share := s.tuning().Against(p.char.Level, t.level)
+	if harm <= 0 || share >= 1 {
+		return harm
+	}
+	return max(1, int(math.Round(float64(harm)*share)))
 }
 
 // flyShots moves every shot on to now, in steps of at most shotStep
