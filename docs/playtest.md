@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 18: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 19: it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
@@ -50,6 +50,25 @@ A taller world with smaller hexagons and a big Heart (#368).
   flat wall.
 - **Same speed.** Joining, loading and frame rate should feel as before.
   Report a slower start or lower frame rate, with your computer.
+
+Flowing water (#388). Report water that does something you did not
+expect, a hole that does not fill, water that spills where it should not,
+or the server slowing down while water runs.
+
+- **Dig beside a pond.** On your land, dig a hole or a trench next to a
+  pond: the water runs in and fills it, level with the pond, in a few
+  seconds. A deeper hole fills a level at a time.
+- **Cut a channel down a slope.** Dig a channel from a pond to lower
+  ground: the water runs down it, falls over steps, and spreads out
+  shallower until it stops, at most 7 blocks over flat ground.
+- **Dam it.** Build blocks into the running water: they take its place,
+  and the water past them dries up in a few seconds.
+- **Swim.** Swim in flowing water as in a pond. Shallow flowing water only
+  reaches your ankles.
+- **Over the border.** Water runs onto a neighbour's land too. They can
+  build over it.
+- **Caverns.** The waterfalls in the caverns pour into their pools and
+  stay as they are.
 
 Wildlife (#387). Report where the land still feels empty, any animal
 that looks wrong, stands in the air or inside a block, or is in your way,
