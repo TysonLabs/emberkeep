@@ -83,10 +83,19 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 						anyOpaque = true
 						continue
 					}
-					if w.PartAt(nx, ny, nz) != nil || !faceVisible(w, b, nx, ny, nz) {
+					if w.PartAt(nx, ny, nz) != nil {
 						continue
 					}
-					water[v][u] = blockFace{shown: true, tile: b.Tile(s.face), alpha: waterAlpha, colour: waterLight(cell, s)}
+					lo, hi, tile, show := waterFace(w, b, x, y, z, s)
+					if !show {
+						continue
+					}
+					f := blockFace{shown: true, tile: tile, alpha: waterAlpha, colour: waterLight(cell, s)}
+					if lo != 0 || hi != 1 || tile != b.Tile(s.face) {
+						out.Water.addWaterFace(cell, s, lo, hi, &f) // flowing water (water.go)
+						continue
+					}
+					water[v][u] = f
 					anyWater = true
 				}
 			}

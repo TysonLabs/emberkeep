@@ -35,6 +35,9 @@ game design, the architecture decisions, and the roadmap.
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+  `-dig` digs a trench from the pond nearest the `-face` column into its bank first and waits for the water
+  to run in (#388); `-spring` puts a spring on a pillar at the `-face` column, to look at flowing water, for example
+  `-x 896 -z 1498 -y 195 -face 902,1508 -spring`.
   `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera,
   `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)

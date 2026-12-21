@@ -6,6 +6,7 @@ import (
 	"image"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -103,6 +104,7 @@ uniform vec3 mist;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
+uniform float flowTime; // how far flowing water's streaks have moved, in tiles (0 to 1)
 // SHADOW
 // GLOW
 out vec4 finalColor;
@@ -115,6 +117,7 @@ void main() {
     vec4 lit = vec4(glowLit(fragWorld, fragColor.rgb), fragColor.a);
     // Back to the face's own tile on a joined face (see blockVertexShader).
     vec2 uv = fragTexCoord - vec2(%s, %s) * floor(fragRepeat);
+    // FLOW
     vec4 color = textureLod(texture0, uv, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
     if (shadowTint.a > 0.0) {
         // The character's shadow falls only on faces the sun reaches. The
@@ -139,11 +142,30 @@ void main() {
 }
 `
 
+// flowShader moves the streaks of flowing water (#388): a point on one of
+// the four flow tiles (world.TileFlowDown, Up, Right and Left, in that
+// order) takes the tile's colour from a little way back along the way it
+// runs, wrapping round the tile, so the streaks move that way. The %d are
+// the tiles in a row of the atlas and the first flow tile.
+const flowShader = `{
+        vec2 cell = floor(uv * %d.0);
+        float k = cell.y * %d.0 + cell.x - %d.0;
+        if (k > -0.5 && k < 3.5) {
+            vec2 way = k < 0.5 ? vec2(0.0, 1.0) : k < 1.5 ? vec2(0.0, -1.0) : k < 2.5 ? vec2(1.0, 0.0) : vec2(-1.0, 0.0);
+            uv = (cell + fract(uv * %d.0 - cell - way * flowTime)) / %d.0;
+        }
+    }`
+
+// flowSpeed is how fast flowing water's streaks move, in blocks a second.
+const flowSpeed = 1.5
+
 // blockFragment is the block fragment shader with its numbers filled in.
 func blockFragment() string {
 	u0, v0, u1, v1 := atlas.UV(0)
 	span := func(f float32) string { return strconv.FormatFloat(float64(f), 'f', -1, 32) }
-	return fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, atlas.Size, span(u1-u0), span(v0-v1), atlas.MaxMipLevel)
+	row := atlas.Size / atlas.TileSize
+	flow := fmt.Sprintf(flowShader, row, row, world.TileFlowDown, row, row)
+	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, atlas.Size, span(u1-u0), span(v0-v1), atlas.MaxMipLevel), "// FLOW", flow, 1)
 }
 
 // drawn is one chunk on the graphics card. A mesh with no vertices is not
@@ -288,6 +310,7 @@ type scene struct {
 	placed   int32
 	placedN  int32
 	mist     int32
+	flowTime int32 // the shader's flowTime (flowShader)
 	atlas    rl.Texture2D
 	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
 	// painted is the atlas as it is on the card, and customTiles the
@@ -362,6 +385,7 @@ func newScene() (*scene, error) {
 		placed:      rl.GetShaderLocation(shader, "placed"),
 		placedN:     rl.GetShaderLocation(shader, "placedCount"),
 		mist:        rl.GetShaderLocation(shader, "mist"),
+		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		atlas:       texture,
 		tint:        tint,
 		painted:     painted,
@@ -589,6 +613,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
+	_, moved := math.Modf(rl.GetTime() * flowSpeed)
+	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
 
 	rl.ClearBackground(f.color)
 	if s.look == lit && !underwater {
