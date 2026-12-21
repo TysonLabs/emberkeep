@@ -559,7 +559,9 @@ layout's items 2 to 7):
 - The **Chasm** round the Crag, open to block 160 where the rock under the
   land begins (so its walls are the land's own rock, and the chunks under
   it stay plain stone), with a pale mist in the block shader that
-  thickens with depth.
+  thickens with depth. Where the Chasm cuts through a lake or a cavern's water,
+  its wall is closed with stone at the water's height, so the land's water
+  stays still and does not pour into the Chasm.
 - The **Causeway** over the Chasm on arches, between the two **guardians**
   (43 m), to the lower gatehouse; **two switchback roads** up the cliff,
   east and west, through the middle and upper gatehouses, to the great

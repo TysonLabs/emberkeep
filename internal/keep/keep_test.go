@@ -535,3 +535,40 @@ func TestHugeRampCoordinatesAreRefusedWithoutHanging(t *testing.T) {
 		t.Fatal("Read hung while checking out-of-range ramp coordinates")
 	}
 }
+
+// Where the Chasm cuts through the land's water, its wall is closed with
+// stone at the water's height, so the water stays where the land put it;
+// where there is no water, the Chasm stays open.
+func TestTheChasmBanksTheLandsWater(t *testing.T) {
+	p := MustShipped()
+	w := new(world.World)
+	out := p.Chasm.Outer
+	// A lake on sand due east, just outside the Chasm, 2 deep at blocks
+	// 184 and 185, with its bed reaching into the Chasm's ring.
+	for x := out - 6; x < out+6; x++ {
+		for z := -3; z < 3; z++ {
+			for y := 170; y < 184; y++ {
+				w.Set(middle+x, y, middle+z, world.Sand)
+			}
+			if x >= out {
+				w.Set(middle+x, 184, middle+z, world.Water)
+				w.Set(middle+x, 185, middle+z, world.Water)
+			}
+		}
+	}
+	p.Stamp(w, Site{X: middle, Z: middle, Floor: 160})
+	for _, y := range []int{184, 185} {
+		if b := w.At(middle+out-1, y, middle); b != world.Stone {
+			t.Errorf("the Chasm's wall next to the water at %d is %v, want stone", y, b)
+		}
+		if b := w.At(middle+out, y, middle); b != world.Water {
+			t.Errorf("the lake at %d is %v, want water", y, b)
+		}
+	}
+	if b := w.At(middle+out-1, 186, middle); b != world.Air {
+		t.Errorf("over the water the Chasm is %v, want air", b)
+	}
+	if b := w.At(middle+out-1, 183, middle); b != world.Air {
+		t.Errorf("under the water the Chasm is %v, want air", b)
+	}
+}

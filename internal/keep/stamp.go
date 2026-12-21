@@ -97,6 +97,49 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 			}
 		}
 	})
+	p.bank(w, s, func(x, z int) bool {
+		return x >= -reach && x < reach && z >= -reach && z < reach && ok[(z+reach)*side+x+reach]
+	})
 	n := world.ChunkSize
 	w.Settle((s.X-reach)/n-1, (s.Z-reach)/n-1, (s.X+reach)/n+2, (s.Z+reach)/n+2)
+}
+
+// bank closes the Chasm's outer wall where it cut through the land's
+// water: a lake or a cavern's water that stood on land the Chasm opened
+// would pour into it. Each open cell of the Chasm's outermost columns next
+// to water in a column outside the Chasm becomes stone, so the land's
+// water stays at rest (flow.TestGeneratedWaterIsAtRest).
+func (p *Plan) bank(w *world.World, s Site, may func(x, z int) bool) {
+	c := p.Chasm
+	if c == nil {
+		return
+	}
+	in := func(x, z int) bool {
+		dx, dz := 2*x+1, 2*z+1
+		return within(dx, dz, 2*c.Outer) && !within(dx, dz, 2*p.Crag.Radius)
+	}
+	sides := [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+	for x := -c.Outer; x < c.Outer; x++ {
+		for z := -c.Outer; z < c.Outer; z++ {
+			if !in(x, z) || !may(x, z) {
+				continue
+			}
+			wx, wz := s.X+x, s.Z+z
+			for _, d := range sides {
+				nx, nz := x+d[0], z+d[1]
+				if in(nx, nz) || within(2*nx+1, 2*nz+1, 2*p.Crag.Radius) {
+					continue
+				}
+				ox, oz := s.X+nx, s.Z+nz
+				if ox < 0 || oz < 0 || ox >= world.WorldSizeX || oz >= world.WorldSizeZ {
+					continue
+				}
+				for y := max(p.Base()+c.Floor, s.Floor, 0); y < w.Ceiling(ox, oz); y++ {
+					if w.At(ox, y, oz).Liquid() && w.At(wx, y, wz) == world.Air {
+						w.Set(wx, y, wz, world.Stone)
+					}
+				}
+			}
+		}
+	}
 }
