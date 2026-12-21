@@ -108,3 +108,55 @@ func TestTheWaterfallsAreWhereTheyFall(t *testing.T) {
 		}
 	}
 }
+
+// K11's sun shafts start at the Great Hall's windows, which the game finds
+// by the hall's glass (Hall.Glass). Since K6 that glass is stained glass:
+// every wall of the shafts' hall, as stamped, holds it, and no lit window
+// is left for the old search to find instead.
+func TestTheShaftsHallsWindowsAreItsGlass(t *testing.T) {
+	p := MustShipped()
+	a, err := ShippedAlive()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, ok := p.HallNamed(a.Shafts.Hall)
+	if !ok {
+		t.Fatalf("no hall %q", a.Shafts.Hall)
+	}
+	if h.Glass() != world.StainedGlass {
+		t.Errorf("the %s's glass is %v, want stained glass (K6)", h.Name, h.Glass())
+	}
+	w := new(world.World)
+	const mid = 1024
+	p.Stamp(w, Site{X: mid, Z: mid})
+	base := p.Base()
+	sides := map[string]int{}
+	for x := h.Min[0]; x < h.Max[0]; x++ {
+		for z := h.Min[1]; z < h.Max[1]; z++ {
+			side := ""
+			switch {
+			case z < h.Min[1]+h.Wall:
+				side = "north"
+			case z >= h.Max[1]-h.Wall:
+				side = "south"
+			case x < h.Min[0]+h.Wall:
+				side = "west"
+			case x >= h.Max[0]-h.Wall:
+				side = "east"
+			default:
+				continue
+			}
+			for y := h.Base; y < h.Base+h.Height; y++ {
+				switch w.At(mid+x, base+y, mid+z) {
+				case h.Glass():
+					sides[side]++
+				case world.LitWindow:
+					t.Fatalf("a lit window in the %s's %s wall at %d, %d, %d", h.Name, side, x, y, z)
+				}
+			}
+		}
+	}
+	if len(sides) != 4 {
+		t.Errorf("the %s has glass in %d walls, want 4: %v", h.Name, len(sides), sides)
+	}
+}

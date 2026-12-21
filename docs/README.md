@@ -3,7 +3,7 @@
 | Document | What it covers |
 |---|---|
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
-| [The Keep](keep.md) | Parts K1 to K3 and K11 built (the format, the structure, the look, its life: birds, the bell, sun shafts, spray, banners in the wind), the rest a spec: the giants' castle in the Heart, its scale in blocks and metres, the map of wards, towers and caverns, the reveal, the Heartfire, what is inside, how it is generated from data with authored pieces, the far view, performance limits and the build order |
+| [The Keep](keep.md) | Parts K1 to K3, K5, K6 and K11 built (the format, the structure, the look, the Hearthyard, the insides and the first pieces, its life: birds, the bell, sun shafts, spray, banners in the wind), the rest a spec: the giants' castle in the Heart, its scale in blocks and metres, the map of wards, towers and caverns, the reveal, the Heartfire, what is inside, how it is generated from data with authored pieces, the far view, performance limits and the build order |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |

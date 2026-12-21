@@ -156,7 +156,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "e57190c312ee64f4674e5b0bcf7c0aa6", 5
+	const want, wantGenerator = "874b28e6edb4394242a75e4d38e40749", 6
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -170,6 +170,14 @@ func TestAMirroredPlanGivesMirroredBlocks(t *testing.T) {
 	// its brazier up in its right hand.
 	q := *MustShipped()
 	q.Yard, q.Arches, q.Board = nil, nil, nil
+	// So are the insides (K6): a stair turns one way round its tower, and
+	// the pieces stand where they are put.
+	q.Corridors, q.Pieces, q.shapes = nil, nil, nil
+	q.Towers = nil
+	for _, t := range MustShipped().Towers {
+		t.Stair, t.StairWay, t.Doors = 0, "", nil
+		q.Towers = append(q.Towers, t)
+	}
 	q.Statues = nil
 	for _, st := range MustShipped().Statues {
 		if st.Pose != PoseFlame {
@@ -784,5 +792,106 @@ func TestTheFirstGiantHoldsUpItsEmbers(t *testing.T) {
 	}
 	if embers == 0 || iron == 0 {
 		t.Errorf("the giant's brazier has %d embers and %d iron", embers, iron)
+	}
+}
+
+// A hollow tower with a stair (K6) is climbed: every step of its stair has
+// a keeper's headroom over it, each step is at most a block from a step
+// of the next column of the lane, and its doors are open (#430).
+func TestATowerStairIsClimbed(t *testing.T) {
+	p := MustShipped()
+	w := stamped(t, p)
+	climbed := 0
+	for _, tw := range p.Towers {
+		if tw.Stair == 0 {
+			continue
+		}
+		climbed++
+		in := 2 * (tw.Radius - tw.Wall)
+		// A floor's top is ground to walk on under the stair, not a step.
+		floor := map[int]bool{0: true}
+		for _, f := range tw.Floors {
+			floor[f+floorThick] = true
+		}
+		steps := map[[2]int][]int{}
+		for x := tw.At[0] - tw.Radius; x < tw.At[0]+tw.Radius; x++ {
+			for z := tw.At[1] - tw.Radius; z < tw.At[1]+tw.Radius; z++ {
+				dx, dz := 2*(x-tw.At[0])+1, 2*(z-tw.At[1])+1
+				if !within(dx, dz, in) || within(dx, dz, in-2*stairLane) {
+					continue
+				}
+				for y := 0; y < tw.Height; y++ {
+					at := p.Base() + tw.Base + y
+					if w.At(middle+x, at-1, middle+z).Solid() && !w.At(middle+x, at, middle+z).Solid() {
+						steps[[2]int{x, z}] = append(steps[[2]int{x, z}], y)
+						for h := 0; h < headroom && !floor[y]; h++ {
+							if b := w.At(middle+x, at+h, middle+z); b.Solid() {
+								t.Errorf("%s: a step at %d, %d, %d has %v over it", tw.Name, x, y, z, b)
+							}
+						}
+					}
+				}
+			}
+		}
+		for c, ys := range steps {
+			for _, n := range [][2]int{{1, 0}, {0, 1}} {
+				next, ok := steps[[2]int{c[0] + n[0], c[1] + n[1]}]
+				if !ok {
+					continue
+				}
+				for _, y := range ys {
+					best := 1 << 30
+					for _, y2 := range next {
+						best = min(best, abs(y-y2))
+					}
+					if best > 1 {
+						t.Errorf("%s: the step at %v, height %d, is %d from the next column's", tw.Name, c, y, best)
+					}
+				}
+			}
+		}
+		for _, d := range tw.Doors {
+			fx, fz := facingAxes(d.Way)
+			x, z := tw.At[0]+fx*(tw.Radius-1), tw.At[1]+fz*(tw.Radius-1)
+			for y := d.Y; y < d.Y+headroom; y++ {
+				if b := w.At(middle+x, p.Base()+tw.Base+y, middle+z); b.Solid() {
+					t.Errorf("%s: its %s door is shut by %v at %d", tw.Name, d.Way, b, y)
+				}
+			}
+		}
+	}
+	if climbed == 0 {
+		t.Fatal("no tower has a stair")
+	}
+}
+
+// The insides' pieces are all read, and the 20 first pieces are used.
+func TestTheFirstPiecesAreStamped(t *testing.T) {
+	p := MustShipped()
+	files := map[string]bool{}
+	for i, pc := range p.Pieces {
+		if p.shapes[i] == nil {
+			t.Errorf("piece %q has no shape", pc.Name)
+		}
+		files[pc.File] = true
+	}
+	if len(files) < 20 {
+		t.Errorf("the plan uses %d pieces' files, want the first 20", len(files))
+	}
+	w := stamped(t, p)
+	for i, pc := range p.Pieces {
+		// Each run of a piece that is not turned is where the piece is
+		// put, as it is in the piece. (A later piece may stand on an
+		// earlier one's place; none of the shipped ones do.)
+		if pc.Turn != 0 || p.shapes[i] == nil {
+			continue
+		}
+		for _, r := range p.shapes[i].runs {
+			for y := r.y0; y < r.y1; y++ {
+				if got := w.At(middle+pc.At[0]+r.x, p.Base()+pc.At[1]+y, middle+pc.At[2]+r.z); got != r.b {
+					t.Fatalf("piece %q: %v at %d, %d, %d of it, want %v", pc.Name, got, r.x, y, r.z, r.b)
+				}
+			}
+		}
 	}
 }

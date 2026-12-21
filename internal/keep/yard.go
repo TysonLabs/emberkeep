@@ -67,6 +67,9 @@ type House struct {
 	Door    string `json:"door"`   // the side of the door: north, south, east or west
 	Chimney bool   `json:"chimney,omitempty"`
 	Base    int    `json:"base,omitempty"`
+	// Stone (part K6) builds it of the Keep's stone, not timber and
+	// plaster: a ward building.
+	Stone bool `json:"stone,omitempty"`
 }
 
 // The roofs a house may have.
@@ -323,22 +326,26 @@ func (h House) spans(out emit) {
 	// four blocks, beams at the foot and the top, lit windows in the
 	// panels, and on the upper storey braces across the panels between
 	// them.
+	panel, frame := world.Plaster, world.Timber
+	if h.Stone {
+		panel, frame = world.KeepStone, world.KeepStoneDark
+	}
 	wall := func(x, z, y0, y1, grow int, upper bool) {
 		a := along(x, z, grow)
 		post := corner(x, z, grow) || a%4 == 0
 		for y := y0; y < y1; y++ {
-			b := world.Plaster
+			b := panel
 			k := y - y0
 			switch {
 			case post || y == y1-1:
-				b = world.Timber
+				b = frame
 			case !upper && k == 0:
 				b = world.KeepStoneDark // the stone sill
 			case !upper && a%4 == 2 && k >= 2 && k < 4:
 				b = world.LitWindow
 			case upper && (a/4)%2 == 0 && a%4 == 2 && k >= 2 && k < 4:
 				b = world.LitWindow
-			case upper && (a/4)%2 == 1 && (a%4 == k || 4-a%4 == k):
+			case upper && !h.Stone && (a/4)%2 == 1 && (a%4 == k || 4-a%4 == k):
 				b = world.Timber // the braces of a panel without a window
 			}
 			out(x, z, y, y+1, b)
@@ -390,9 +397,9 @@ func (h House) spans(out emit) {
 			}
 			top := h.Walls + rise
 			if in(x, z, jetty) {
-				out(x, z, h.Walls, max(top-2, h.Walls), world.Plaster)
+				out(x, z, h.Walls, max(top-2, h.Walls), panel)
 				if rise > 2 {
-					out(x, z, h.Walls, h.Walls+1, world.Timber) // the tie beam
+					out(x, z, h.Walls, h.Walls+1, frame) // the tie beam
 				}
 			}
 			out(x, z, max(top-2, h.Walls), top, roof)
