@@ -24,6 +24,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
+	"github.com/TysonLabs/emberkeep/internal/wildlife"
 )
 
 // -validate DIR (#221): check every data file in a folder with the game's
@@ -135,10 +136,14 @@ func validate(dir string) validation {
 		_, err := dungeon.Read(path, b)
 		return err
 	})
+	v.file(read, wildlife.File, func(path string, b []byte) error {
+		_, err := wildlife.Read(path, b)
+		return err
+	})
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/)", dir))
 	}
 	return v
 }

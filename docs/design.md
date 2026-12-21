@@ -1130,6 +1130,20 @@ settled.
   a road goes through, and a new fogged hexagon is generated wherever the
   edge has moved out.
 
+- **Wildlife (#387).** Harmless animals live all over the land, the
+  heart included: rabbits and deer in the open, squirrels and deer in the
+  woods, frogs on the shores of ponds, fish in them, songbirds and crows
+  on trees, roofs and walls and in flocks crossing the sky, and
+  butterflies over the grass. By night (when the world has one) fireflies
+  and owls come out and the day's animals rest. They react to keepers: a
+  keeper who walks can come close, one who sprints sends them off, and
+  birds take off together. They never block building, fighting or
+  movement, and nothing can harm them: there is no defeat or blood. Each
+  player's computer places them from the world seed, so friends see much
+  the same animals. Later: Codex entries for spotting each animal,
+  feeding or petting, pets, crows round the Keep's towers, and animals
+  that follow the biome.
+
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 
 The picture is a plan, not the game, and not to scale: a heart and six
@@ -1150,7 +1164,8 @@ Open:
 - Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
-- Does anything live in the fogged land? Tyson's lean, 15 December 2026:
+- Does anything live in the fogged land? Harmless wildlife (#387) does
+  not: it lives only on placed land. Tyson's lean, 15 December 2026:
   no fighting is needed outside dungeons for now; monsters in the open
   world may be added later. See "Action bar" in
   [User interface standards](ui.md#action-bar) for what this means for

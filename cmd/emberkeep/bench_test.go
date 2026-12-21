@@ -53,10 +53,10 @@ func TestMeasureEvenMedianAveragesTheMiddleFrames(t *testing.T) {
 
 func TestBenchPathStaysInTheWorldAboveTheGround(t *testing.T) {
 	var first, cam flycam.Camera
-	benchPath(&first, 0)
+	benchPath(&first, 0, 0, nil)
 	for step := 0; step <= 400; step++ {
 		at := float64(step) * 0.05
-		benchPath(&cam, at)
+		benchPath(&cam, at, 0, nil)
 		x, z := int(cam.X), int(cam.Z)
 		if !world.InWorld(x, int(cam.Y), z) {
 			t.Fatalf("at %v s the camera is outside the world: %v %v %v", at, cam.X, cam.Y, cam.Z)
@@ -74,7 +74,7 @@ func TestBenchPathStaysInTheWorldAboveTheGround(t *testing.T) {
 	if cam != first {
 		t.Fatalf("after a lap the camera is at %+v, not back at %+v", cam, first)
 	}
-	benchPath(&cam, 5)
+	benchPath(&cam, 5, 0, nil)
 	if cam == first {
 		t.Fatal("the camera does not move")
 	}

@@ -238,6 +238,14 @@ The world is made of hexagons of land, 5 acres each (see
   through fog that thickens with distance. You can look at it and cannot
   walk into it or change it. Beyond it there is nothing.
 
+Animals live on the land: rabbits, squirrels and deer, frogs by the
+ponds and fish in them, birds on trees, roofs and walls and in flocks
+overhead, and butterflies over the grass. Walk and you can come close;
+sprint and they run, hop or fly off. They are harmless and never in the
+way. Start with `-wildlife off` to leave them out, `-wildlife night` to see
+the night's animals (fireflies and owls), or `-screenshot out.png
+-wildlife gallery` for a picture of one of each.
+
 Press H to show the border of your own land as a low fence of light, and H
 again to hide it. While it shows, a label at the top of the screen says so
 and that H hides it. With the debug text on (F3), the top left of the

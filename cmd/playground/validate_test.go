@@ -114,7 +114,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "gear/gear.json", "dungeons/spring.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -343,5 +343,24 @@ func TestTheDungeonsFileIsChecked(t *testing.T) {
 	want := filepath.Join(dir, "dungeons", "spring.json") + ": "
 	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) || !strings.Contains(v.problems[0], "flood_seconds") {
 		t.Errorf("problems %q, want one starting %q naming flood_seconds", v.problems, want)
+	}
+}
+
+// The wildlife file (#387) is checked: a rabbit given a perch names the
+// file and the field.
+func TestTheWildlifeFileIsChecked(t *testing.T) {
+	good := shipped(t, "wildlife/wildlife.json")
+	if v := validate(dataFolder(t, map[string][]byte{"wildlife/wildlife.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"habitats": ["meadow"]`), []byte(`"habitats": ["perch"]`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("the rabbit's habitat is not in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"wildlife/wildlife.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "wildlife", "wildlife.json") + ": "
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) || !strings.Contains(v.problems[0], "habitat") {
+		t.Errorf("problems %q, want one starting %q naming the habitat", v.problems, want)
 	}
 }

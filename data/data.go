@@ -83,3 +83,10 @@ var Gear embed.FS
 //
 //go:embed dungeons/*.json
 var Dungeons embed.FS
+
+// Wildlife holds the harmless animals of the land: wildlife/wildlife.json,
+// each kind's habitats, time of day, group sizes, speeds, shyness and
+// figure (#387). See "wildlife/wildlife.json" in docs/tooling.md.
+//
+//go:embed wildlife/*.json
+var Wildlife embed.FS

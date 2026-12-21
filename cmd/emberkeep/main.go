@@ -148,6 +148,8 @@ func main() {
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
+	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's: fireflies, owls, frogs, deer and fish, until the world has a night) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
+	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -246,6 +248,14 @@ func main() {
 		os.Exit(2)
 	}
 	benchSeconds = *bench
+	if err := checkWildMode(wildMode); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
+	if !(benchLow == 0 || benchLow >= 2 && benchLow <= 100) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -bench-low must be from 2 to 100 blocks")
+		os.Exit(2)
+	}
 	if *shotSize != "" {
 		w, h, ok := parseSize(*shotSize)
 		if !ok || *screenshot == "" {
@@ -1723,11 +1733,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		rl.SetTargetFPS(120)
 	}
 	var (
-		loadTime   float64   // seconds until the whole world was drawn
-		flightAt   time.Time // when the measuring flight began
-		frameTimes []float32
-		shownTotal int
-		drawnTotal int
+		loadTime     float64   // seconds until the whole world was drawn
+		flightAt     time.Time // when the measuring flight began
+		frameTimes   []float32
+		shownTotal   int
+		drawnTotal   int
+		animalsTotal int // animals drawn, summed over the measured frames
 	)
 
 	sc, err := newScene()
@@ -1763,6 +1774,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
 	}
 	defer sc.props.unload()
+	sc.wild = newWild(g.land.Seed, wildMode)
+	if screenshot != "" {
+		sc.wild.herd.SpawnPerFrame = 0 // a picture shows every animal at once
+	}
+	defer sc.wild.unload()
 	if design >= len(models) {
 		return fmt.Errorf("-model must be from 1 to %d", len(models))
 	}
@@ -1998,6 +2014,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					frameTimes = append(frameTimes, rl.GetFrameTime())
 					shownTotal += sc.shown
 					drawnTotal += sc.drawn
+					animalsTotal += sc.wild.drawn
 				}
 				flown = time.Since(flightAt).Seconds()
 			}
@@ -2006,9 +2023,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				var mem runtime.MemStats
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				return nil
 			}
-			benchPath(&g.cam, flown)
+			benchPath(&g.cam, flown, benchLow, g.land.Ground)
 		}
 
 		if screenshot != "" && freePointer != nil {
@@ -2022,6 +2040,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
+		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()

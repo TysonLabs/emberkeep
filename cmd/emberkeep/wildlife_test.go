@@ -1,0 +1,96 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/wildlife"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+func nearVec(a, b rl.Vector3) bool {
+	return math.Abs(float64(a.X-b.X)) < 1e-4 && math.Abs(float64(a.Y-b.Y)) < 1e-4 && math.Abs(float64(a.Z-b.Z)) < 1e-4
+}
+
+func TestAnAnimalFacesItsHeading(t *testing.T) {
+	a := &wildlife.Animal{Pos: [3]float64{10, 20, 30}, Yaw: math.Pi / 2}
+	nose := rl.Vector3Transform(rl.NewVector3(1, 0, 0), animalAt(a))
+	if want := rl.NewVector3(10, 20, 31); !nearVec(nose, want) {
+		t.Fatalf("a nose 1 block ahead is at %v, want %v: a quarter turn faces +z", nose, want)
+	}
+	a.Yaw, a.Pitch = 0, 0.5
+	if nose := rl.Vector3Transform(rl.NewVector3(1, 0, 0), animalAt(a)); nose.Y <= 20 {
+		t.Fatalf("a pitch up leaves the nose at %v", nose)
+	}
+}
+
+func TestPartsTurnTheRightWay(t *testing.T) {
+	a := &wildlife.Animal{Wings: 0.5, Head: 0.5, Legs: 0.5}
+	if p := rl.Vector3Transform(rl.NewVector3(0, 0, -1), partAngle(wildlife.RoleWingLeft, a)); p.Y <= 0 {
+		t.Fatalf("the left wing's tip goes to %v: want up", p)
+	}
+	if p := rl.Vector3Transform(rl.NewVector3(0, 0, 1), partAngle(wildlife.RoleWingRight, a)); p.Y <= 0 {
+		t.Fatalf("the right wing's tip goes to %v: want up", p)
+	}
+	if p := rl.Vector3Transform(rl.NewVector3(1, 0, 0), partAngle(wildlife.RoleHead, a)); p.Y >= 0 {
+		t.Fatalf("a head dip takes the nose to %v: want down", p)
+	}
+	front := rl.Vector3Transform(rl.NewVector3(0, -1, 0), partAngle(wildlife.RoleLegFront, a))
+	back := rl.Vector3Transform(rl.NewVector3(0, -1, 0), partAngle(wildlife.RoleLegBack, a))
+	if front.X*back.X >= 0 {
+		t.Fatalf("the front foot goes to %v and the back foot to %v: want opposite ways", front, back)
+	}
+}
+
+func TestAPartIsSculptedFromItsSlabs(t *testing.T) {
+	p := wildlife.Part{Role: wildlife.RoleBody, Joint: [3]float64{0, 0, 0}, Slabs: []wildlife.Slab{
+		{Box: []int{0, 0, 0, 1, 0, 0}, Colour: "#ff0000"},
+		{Box: []int{0, 1, 0, 0, 1, 0}, Colour: wildlife.Tint},
+	}}
+	pos, col := partVertices(p, 2, rl.NewColor(0, 0, 255, 255))
+	if len(pos) != 2*6*6*3 || len(col) != 2*6*6*4 {
+		t.Fatalf("%d corners and %d colours, want 6 faces of 2 triangles for each slab", len(pos)/3, len(col)/4)
+	}
+	// Voxel 0 is centred on the joint; at scale 2 a voxel is 1/8 block.
+	lo, hi := float32(math.Inf(1)), float32(math.Inf(-1))
+	for i := 0; i < len(pos); i += 3 {
+		lo, hi = min(lo, pos[i]), max(hi, pos[i])
+	}
+	if lo != -1.0/16 || hi != 3.0/16 {
+		t.Fatalf("x from %v to %v, want -1/16 to 3/16", lo, hi)
+	}
+	if col[0] == 0 || col[2] != 0 || col[len(col)-2] == 0 || col[len(col)-4] != 0 {
+		t.Fatalf("colours %v...%v: the first slab red, the tinted one blue", col[:4], col[len(col)-4:])
+	}
+}
+
+func TestTheWildlifeFlagIsChecked(t *testing.T) {
+	for _, s := range []string{"on", "off", "night", "gallery"} {
+		if err := checkWildMode(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if checkWildMode("lots") == nil {
+		t.Fatal("-wildlife lots was taken")
+	}
+}
+
+func TestWildlifeGalleryLeavesWithTheLand(t *testing.T) {
+	tuning := wildlife.Built()
+	w := &wild{
+		herd:    wildlife.New(tuning, 1),
+		on:      true,
+		gallery: true,
+		lineup:  wildlife.Lineup(tuning, 0, 0, 0, 0, 1),
+		valley:  new(world.World),
+	}
+	g := &game{}
+	g.at.realm = proto.Grounds
+	w.update(g, [3]float64{}, true, 1.0/60)
+	if len(w.lineup) != 0 || w.valley != nil {
+		t.Fatalf("gallery stayed after travel: %d animals, valley %p", len(w.lineup), w.valley)
+	}
+}
