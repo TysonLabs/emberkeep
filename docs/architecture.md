@@ -536,7 +536,8 @@ In the client:
   client drops its own copy of the mesh. Every mesh goes on and off the card
   through `cmd/internal/gpumesh`.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
-  hidden behind a hill, and chunks far away, still are.
+  hidden behind a hill, and chunks far away, still are, except chunks a far
+  piece covers past 256 blocks (see "The far view" below).
 - Ground cover is drawn in patches of 32 by 32 columns near the camera.
   A patch out of view is not drawn either: each keeps the heights its
   props stand between, and is tested as a sphere (issue #77).
@@ -591,6 +592,46 @@ In the client:
 - The water surface is not drawn from below.
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
+
+### The far view (#368 part 6)
+
+The general way to see something big from far away, built for the Keep
+(see [keep.md](keep.md), "The far view"). The Keep's own pieces come with
+the Keep (K4); until then nothing uses it but `-far-demo`.
+
+- **A far piece** (`cmd/emberkeep/far.go`, `farPiece`) is a box of the
+  world, grown to whole chunks, with an outline, its own fog and maybe a
+  beacon. `scene.addFar` adds one; the scene drops them all with the
+  land (`clear`, `unload`).
+- **The outline** is `mesh.Silhouette`: the box cut into cells of 4
+  blocks (2 m), a cell solid when at least half its blocks are opaque, in
+  the look of the opaque block it has most of. Faces are made only where
+  a solid cell meets one that is not, in the box or just outside it, so
+  the inside and the sides against the ground round it cost nothing.
+  Faces of one look side by side are joined, as in the chunk mesher. The
+  same blocks always give the same outline.
+- **Past 256 blocks** (`farNear`, from the camera to the nearest point of
+  the box) the outline is drawn and the chunks whose middles are in the
+  box are not. Nearer, the chunks are drawn as usual.
+- **Its own fog.** Each piece is drawn with its own fog curve. `keepFog`
+  starts where the air's does and covers at most 45% of a colour, at 1200
+  blocks, so the Keep reads against the sky from the farthest plot. The
+  land's mist over hexagons that are not placed still applies.
+- **The beacon** is a flame drawn after the land with additive blending
+  and no fog: two soft glows and a faint column of light up to the top of
+  the world. It is depth tested, so a hill in between hides it. It is at
+  least 8 pixels tall at any distance in a 720-pixel-high window
+  (`beaconHeight`), and its own size up close. The game has no night yet;
+  `farBeacon.glow` (0 to 1) is how bright it is, for the day and night
+  cycle to drive.
+- **Cost.** With no far piece the frame is the same as without the code;
+  with `-far-demo` (one piece of about 5,700 faces) the mean frame time
+  rises by under 2% (`-bench 20`, M3 Max).
+- **`-far-demo`** puts a stand-in tower 160 blocks tall in the middle of
+  the Heart (in the game's own copy of the world only), draws the middle
+  hexagon as a far piece with `keepFog`, and puts a beacon on the tower.
+  `-screenshot pic.png -players 18 -x 940 -z 1540 -far-demo` takes a
+  picture from player 1's plot, about 650 blocks away.
 
 ## Custom blocks (My Blocks, #297)
 

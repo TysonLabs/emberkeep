@@ -275,10 +275,17 @@ type scene struct {
 	shown       int            // chunks in view in the last frame drawn
 	drawn       int            // faces drawn in the last frame: chunks and ground cover
 	inView      []int          // their places in chunks; kept to spare the memory
-	look        look           // how chunks are meshed and the sky is drawn
-	props       *props         // what grows on the ground in the lit look; may be nil
-	plot        *plot          // the preview of a player's hexagon; may be nil
-	room        bool           // the player is in their workshop: its room's edges are drawn
+	// far is what is seen from far away by its outline (far.go), and
+	// farNow the pieces drawn so this frame.
+	far    []farPiece
+	farNow []*farPiece
+	// glowTex is the soft round glow a beacon is drawn with, made the
+	// first time one is drawn.
+	glowTex rl.Texture2D
+	look    look   // how chunks are meshed and the sky is drawn
+	props   *props // what grows on the ground in the lit look; may be nil
+	plot    *plot  // the preview of a player's hexagon; may be nil
+	room    bool   // the player is in their workshop: its room's edges are drawn
 	// slice is how many of the room's layers are drawn, 0 for all; picked
 	// is the box chosen with the toolbar, outlined while shown is true.
 	slice      int
@@ -347,6 +354,8 @@ func (s *scene) unload() {
 	for i := range s.chunks {
 		s.free(&s.chunks[i])
 	}
+	s.dropFar()
+	s.dropFarGlow()
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	glow.Forget(s.material.Shader)
@@ -573,9 +582,15 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
 	s.inView = s.inView[:0]
 	s.drawn = 0
+	s.farNow = s.farNow[:0]
+	for i := range s.far {
+		if p := &s.far[i]; p.far(eye) {
+			s.farNow = append(s.farNow, p)
+		}
+	}
 	for i := range s.chunks {
 		d := &s.chunks[i]
-		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
+		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
 			continue
 		}
 		s.inView = append(s.inView, i)
@@ -585,6 +600,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		}
 	}
 	s.shown = len(s.inView)
+	s.drawFar(eye, ahead, aspect, f)
 	if s.prepareProps(cam.X, cam.Z) {
 		s.drawn += s.props.draw(cam.X, cam.Z, func(middle [3]float64, radius float64) bool {
 			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
@@ -684,6 +700,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		if d := &s.chunks[i]; d.water.VertexCount > 0 {
 			rl.DrawMesh(d.water, s.material, d.at)
 		}
+	}
+	if !underwater {
+		s.drawBeacons(lens)
 	}
 	rl.EndMode3D()
 	if s.arms != nil {

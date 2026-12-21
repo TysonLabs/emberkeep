@@ -110,6 +110,7 @@ func main() {
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
+	flag.BoolVar(&farDemo, "far-demo", false, "put a stand-in tower 160 blocks tall in the middle of the Heart, in this game's copy of the world only, and draw that hexagon as a far piece with a beacon on the tower, to check the far view (#368)")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
@@ -1693,7 +1694,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-	meshes := mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build())
+	var farHeart heartDemoPlan
+	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build(), func() {
+		if farDemo {
+			farHeart = prepareHeartDemo(valley, g.land)
+		}
+	})
 	watch := newLoadWatch(chunks, time.Now())
 	glog.Printf("drawing the land: %d chunks on %d workers, player %d of %d at %.1f %.1f", len(chunks), max(1, runtime.NumCPU()-1), me, land.Players, x, z)
 
@@ -1768,6 +1774,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer figure.Unload(creatureModels)
 	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
+	if farDemo {
+		sc.addFar(farHeart.piece(valley))
+	}
 	sc.props = newProps(valley)
 	sc.props.grows = func(x, z int) bool {
 		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
@@ -2292,6 +2301,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return errors.New("the window closed before the screenshot was taken")
 	}
 	return nil
+}
+
+// startInitialMeshing finishes changes made only to the client's initial
+// world before background workers begin reading it.
+func startInitialMeshing(ctx context.Context, w *world.World, chunks [][3]int, workers int, build mesh.Builder, prepare func()) <-chan mesh.Result {
+	prepare()
+	return mesh.BuildAsyncWith(ctx, w, chunks, workers, build)
 }
 
 // drawsGameUI says whether this frame draws the HUD and menus. A normal
