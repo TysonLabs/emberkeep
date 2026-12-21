@@ -688,18 +688,23 @@ K2 and with K3, against the land without the Keep from "Measured (K2)":
 
 | | Land for 1 player | Land for 18 players |
 |---|---|---|
-| Making the world | K2 1.84 s, K3 1.97 s (without the Keep 1.63 s: +0.34 s) | K2 4.19 s, K3 4.45 s |
-| Go memory after making it | K2 127 MB, K3 131 MB (+22 MB, +20%) | K2 170 MB, K3 174 MB (+14%) |
-| Chunks kept | K2 10 862, K3 10 898 | K2 13 832, K3 13 868 |
-| Chunk bytes sent to a player joining | K2 3.80 MB, K3 4.28 MB (+0.75 MB, +21%) | K2 5.22 MB, K3 5.70 MB (+15%) |
-| Save (gzipped chunks) | K2 1.19 MB, K3 1.28 MB (+3%) | K2 1.69 MB, K3 1.77 MB (+2%) |
-| Frame time (`-bench 10`, two runs each) | median 4.85 and 4.89 ms with K2, 4.95 and 4.97 ms with K3 (+2%); slowest 1% 5.74 and 5.82 ms, 5.92 and 5.94 ms; chunks drawn a frame 1 267 of 4 102, 1 298 of 4 192 | |
+| Making the world | K2 1.84 s, K3 2.06 s (without the Keep 1.63 s: +0.43 s) | K2 4.19 s, K3 4.61 s |
+| Go memory after making it | K2 127 MB, K3 132 MB (+23 MB, +21%) | K2 170 MB, K3 175 MB (+15%) |
+| Chunks kept | K2 10 862, K3 10 989 | K2 13 832, K3 13 959 |
+| Chunk bytes sent to a player joining | K2 3.80 MB, K3 4.37 MB (+0.84 MB, +23.8%) | K2 5.22 MB, K3 5.79 MB (+17%) |
+| Save (gzipped chunks) | K2 1.19 MB, K3 1.30 MB (+5%) | K2 1.69 MB, K3 1.80 MB (+6%) |
+| Frame time (`-bench 10`, two runs each) | median 5.38 and 4.94 ms with K2, 5.05 and 5.44 ms with K3 (within the noise, about +2%); slowest 1% 8.39 and 8.67 ms, 8.18 and 10.05 ms; chunks drawn a frame 1 268 of 4 102, 1 305 of 4 219 | |
 
-Inside the limits. Most of K3's 0.48 MB more to send is the rocky
-cliff and the stone's shades: the cliff's bands are 12 high and its bites
-a ninth of an eighth of a turn wide, and only one stone in eight is a
-different shade, to stay well inside 25% (the first try, with bands 8
-high and one stone in four shaded, sent 4.68 MB, +33%).
+Inside the limits, but close: join is +23.8% against a limit of 25%. Most
+of K3's 0.57 MB more to send is the mountain Crag: its cliff stands in and
+out by up to 14 blocks with height and way round, with spurs, cracks,
+scree and three waterfalls. The budget went to the mountain first. Stone
+shading per block, a fine noise octave, moss per block and a scree tone per
+block were cut (together about 0.5 MB); the stone's variety lives inside
+the texture tile instead, which costs nothing to send. The first K3 try,
+with shaded stones, sent 4.68 MB (+33%); the first mountain sent 4.87 MB
+(+38%). Any later K step that adds blocks to the Crag must take bytes out
+first.
 
 ## Build order (one pull request each)
 
