@@ -745,9 +745,21 @@ and the protocol and the save form do not change.
   wind from the west: the block shader moves each corner of a banner
   block, so the cloth bends block by block.
 
-Measured (K11, seed 7, `-bench`, median frame, two runs each, against
-main; the Mac was busy, so single numbers move by about 1 ms): see the
-table below.
+Measured (K11, seed 7, `-bench 10`, median frame, two runs each, against
+main; the Mac was busy, so single numbers move by about 1 ms; the bench's
+flight looks at the Keep from player 1's start, with the Spire's flock in
+view):
+
+| Players | Hour | main (K3) | K11 | Chunks drawn |
+|---|---|---|---|---|
+| 1 | 12 | 8.3, 5.7 ms | 6.3, 5.8 ms | 1306 → 1305 |
+| 1 | 23 | 8.3, 8.0 ms | 7.9, 5.8 ms | 1306 → 1305 |
+| 18 | 12 | 9.6, 8.2 ms | 8.2, 7.7 ms | 1764 → 1764 |
+| 18 | 23 | 9.8, 8.1 ms | 8.1, 7.9 ms | 1764 → 1764 |
+| 18 | 6:03, the bell tolling | 8.0, 8.3 ms | 7.8, 8.1 ms | 1764 → 1764 |
+
+Within the noise: 76 birds are 152 triangles, and the spray and shafts a
+few hundred more. The join is unchanged (+0 bytes).
 
 ## Build order (one pull request each)
 
