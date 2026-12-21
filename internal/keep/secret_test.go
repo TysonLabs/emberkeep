@@ -31,6 +31,7 @@ func TestBadSecretsAreRefused(t *testing.T) {
 		{"a key found by a kind not known", `"kind": "rest", "at": [150, -125]`, `"kind": "drop", "at": [150, -125]`, `kind "drop"`},
 		{"a room too small", `"width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "garden"`, `"width": 4, "deep": 8, "height": 7, "opens": "push", "dress": "garden"`, "width 4"},
 		{"a room off the Crag", `"at": [-160, 100], "facing": "east"`, `"at": [-255, 100], "facing": "east"`, "not inside the Crag"},
+		{"a door off the Crag", `"at": [-160, 100], "facing": "east", "pass": 2, "width": 9`, `"at": [43, 257], "facing": "east", "pass": 16, "width": 5`, "not inside the Crag"},
 		{"two rooms meeting", `"at": [159, 100], "facing": "west"`, `"at": [-160, 104], "facing": "east"`, "meet"},
 		{"no facing", `"at": [-160, 100], "facing": "east"`, `"at": [-160, 100], "facing": "up"`, `facing "up"`},
 		{"a passage too long", `"pass": 2, "width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "garden"`, `"pass": 99, "width": 9, "deep": 8, "height": 7, "opens": "push", "dress": "garden"`, "pass 99"},

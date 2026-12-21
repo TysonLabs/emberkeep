@@ -415,12 +415,16 @@ func (p *Plan) checkSecrets(bad badFunc, size sizeFunc, position positionFunc, h
 		if !facingOK || !sizesOK {
 			continue
 		}
-		x0, _, z0, x1, _, z1 := r.Inside()
-		for _, c := range [][2]int{{x0 - 1, z0 - 1}, {x1, z0 - 1}, {x0 - 1, z1}, {x1, z1}} {
-			if !p.onCrag(c[0], c[1]) {
-				bad(at, "the room's corner %v is not inside the Crag (radius %d)", c, p.Crag.Radius)
-				break
+		var off [2]int
+		offCrag := false
+		r.spans(func(x, z, _, _ int, b world.BlockID) {
+			if !offCrag && b != world.Air && !p.onCrag(x, z) {
+				off = [2]int{x, z}
+				offCrag = true
 			}
+		})
+		if offCrag {
+			bad(at, "a block at %v is not inside the Crag (radius %d)", off, p.Crag.Radius)
 		}
 		if fx, fz := r.Front(); !p.onCrag(fx, fz) {
 			bad(at, "its door opens off the Crag at %d, %d", fx, fz)
