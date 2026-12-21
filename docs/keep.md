@@ -365,10 +365,14 @@ The host has no editing rights here either.
 The Keep must be seen from every plot by day and by night. With the
 small hexagons of #368 the farthest plot's far edge is about 700 blocks
 (350 m) from the Spire; the numbers below are for 1200 blocks (600 m),
-so they hold if the land grows. Today every loaded chunk is drawn with no distance cut
-(`cmd/emberkeep/scene.go:572-585`), and the air fog is thickest at 760
-blocks, where it covers 80% of a colour (`scene.go:166-169`); there is no
-far land detail system yet (#192).
+so they hold if the land grows. The air fog is thickest at 760 blocks,
+where it covers 80% of a colour (`scene.go`); there is no far land
+detail system yet (#192). **The general mechanism is built** (#368 part
+6, docs/architecture.md "The far view"): a far piece with an outline in
+4-block cells drawn past 256 blocks instead of its chunks, its own fog
+curve (`keepFog`, 45% at 1200 blocks), and a beacon that fog does not
+dim, at least 8 pixels tall. K4 gives it the Keep's box, the triangle
+budget check and the Heartfire's night cycle.
 
 1. **The silhouette.** The client builds a coarse mesh of the Keep's
    outside from the same plan: cells of 4 blocks (2 m), outside faces only,
@@ -415,7 +419,7 @@ The server is a Mac mini with about 12 keepers.
 | K1 | **Format and tools.** `keep.json` v1 reader and checks; `internal/keep` with walls, towers and halls in plain stone; `Rev` and the re-stamp on start; `cmd/keeptool plan`; tests: the same plan gives the same blocks, everything stays in the Heart and under block 511; the cost measured | #368 parts 2 and 4 |
 | K2 | **The land.** The Crag, the Chasm and its mist, the Causeway, the Rise, the Heartwood, paving the Rim Road (laid, with the road rule for the Heart, in #368 part 4); the Heart's hearth moves to the Hearthyard | K1 |
 | K3 | **The shell.** Curtain wall, six towers, Gatehouse, Great Hall and Spire outsides, roofs, the new blocks, banners | K1 |
-| K4 | **The far view and the Heartfire.** Silhouette, the Keep's fog curve, the beacon | K3, #368 part 6 |
+| K4 | **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
 | K5 | **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |

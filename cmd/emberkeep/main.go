@@ -110,6 +110,7 @@ func main() {
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
+	flag.BoolVar(&farDemo, "far-demo", false, "put a stand-in tower 160 blocks tall in the middle of the Heart, in this game's copy of the world only, and draw that hexagon as a far piece with a beacon on the tower, to check the far view (#368)")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
@@ -1768,6 +1769,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer figure.Unload(creatureModels)
 	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
+	if farDemo {
+		sc.addFar(heartDemo(valley, g.land))
+	}
 	sc.props = newProps(valley)
 	sc.props.grows = func(x, z int) bool {
 		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
