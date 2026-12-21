@@ -114,3 +114,28 @@ func (m *Mesh) addWaterFace(cell [3]int, s *side, lo, hi float32, f *blockFace) 
 		m.Colors = append(m.Colors, col[0], col[1], col[2], f.alpha)
 	}
 }
+
+// addWaterTopGapFace adds the part of a shallow water surface visible
+// through one missing small cube in a parted block above it. The surface is
+// at height rather than at the boundary between the two blocks.
+func (m *Mesh) addWaterTopGapFace(cell, small [3]int, s *side, height float32, tile world.Tile, colour [3]uint8, alpha uint8) {
+	const n = world.Parts
+	u0, v0, u1, v1 := atlas.UV(tile)
+	for _, c := range corners {
+		var across, along float32
+		for a := 0; a < 3; a++ {
+			k := (float32(small[a]) + 0.5 + s.right[a]*(c[0]-0.5) + s.up[a]*(c[1]-0.5)) / n
+			if a == 1 {
+				k = height
+			}
+			m.Positions = append(m.Positions, float32(cell[a])+k)
+			across += (k - 0.5) * s.right[a]
+			along += (k - 0.5) * s.up[a]
+		}
+		across, along = across+0.5, along+0.5
+		m.UVs = append(m.UVs, u0+(u1-u0)*across, v1+(v0-v1)*along)
+		m.Repeats = append(m.Repeats, 0, 0)
+		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
+		m.Colors = append(m.Colors, colour[0], colour[1], colour[2], alpha)
+	}
+}

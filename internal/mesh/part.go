@@ -143,9 +143,14 @@ func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side,
 // parted neighbour. It is used for water: water normally hides its face
 // against an opaque block, but must remain visible through pieces chipped out
 // of that block.
-func (m *Mesh) addPartGapFace(b world.BlockID, p *world.Part, cell, worldCell [3]int, s *side, alpha uint8, shade shader) {
+func (m *Mesh) addPartGapFace(b world.BlockID, tile world.Tile, p *world.Part, cell, worldCell [3]int, s *side, height float32, alpha uint8, shade shader) {
 	const n = world.Parts
 	for sy := 0; sy < n; sy++ {
+		// Shallow water has no side above its surface. Water depths and
+		// small cubes are both eighths, so the surface always meets an edge.
+		if s.normal[1] == 0 && float32(sy) >= height*n {
+			continue
+		}
 		for sz := 0; sz < n; sz++ {
 			for sx := 0; sx < n; sx++ {
 				small := [3]int{sx, sy, sz}
@@ -166,8 +171,15 @@ func (m *Mesh) addPartGapFace(b world.BlockID, p *world.Part, cell, worldCell [3
 					for a := range at {
 						at[a] = float32(worldCell[a]) + (float32(small[a])+0.5+s.normal[a]*0.5)/n
 					}
-					colour := shade(b, b.Tile(s.face), s, at)
-					m.addSmallFace(cell, small, s, b.Tile(s.face), colour, alpha)
+					if s.normal[1] > 0 && height < 1 {
+						at[1] = float32(worldCell[1]) + height
+					}
+					colour := shade(b, tile, s, at)
+					if s.normal[1] > 0 && height < 1 {
+						m.addWaterTopGapFace(cell, small, s, height, tile, colour, alpha)
+					} else {
+						m.addSmallFace(cell, small, s, tile, colour, alpha)
+					}
 				}
 			}
 		}

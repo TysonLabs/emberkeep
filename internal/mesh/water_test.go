@@ -122,3 +122,35 @@ func TestFlowingWaterShowsTheWayItRuns(t *testing.T) {
 		}
 	}
 }
+
+// A parted neighbour reveals only water that is really present: no side
+// appears through a hole above a shallow flow, and a hole above it reveals
+// the surface at the flow's height rather than at the top of the block.
+func TestShallowWaterShowsAtItsHeightThroughAPartedNeighbour(t *testing.T) {
+	a := [3]int{40, 40, 40}
+	t.Run("side", func(t *testing.T) {
+		east := [3]int{a[0] + 1, a[1], a[2]}
+		w := worldWith(t, map[[3]int]world.BlockID{a: world.Flow3, east: world.Stone})
+		w.Carve(east[0], east[1], east[2], func(_, sy, _ int) bool { return sy >= world.Parts/2 })
+		m := build(t, w, a)
+		if got := facesTowards2(&m.Water, vec{1, 0, 0}, float32(a[0]%cs)+1); len(got) != 0 {
+			t.Fatalf("water has %d vertices through holes above its surface, want none", len(got))
+		}
+	})
+	t.Run("top", func(t *testing.T) {
+		above := [3]int{a[0], a[1] + 1, a[2]}
+		w := worldWith(t, map[[3]int]world.BlockID{a: world.Flow3, above: world.Stone})
+		w.Carve(above[0], above[1], above[2], func(_, sy, _ int) bool { return sy == 0 })
+		m := build(t, w, a)
+		top, _ := facesTowards(&m.Water, vec{0, 1, 0})
+		if len(top) != world.Parts*world.Parts*vertsPerFace {
+			t.Fatalf("%d surface vertices through the chipped block, want %d", len(top), world.Parts*world.Parts*vertsPerFace)
+		}
+		want := float32(a[1]%cs) + 3.0/8
+		for _, p := range top {
+			if p[1] != want {
+				t.Fatalf("the surface through the chipped block is at %v, want %v", p[1], want)
+			}
+		}
+	})
+}
