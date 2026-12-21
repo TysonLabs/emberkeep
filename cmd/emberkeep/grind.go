@@ -200,8 +200,9 @@ func (g *game) levelBurst() {
 
 // burst is one level-up burst of gold light, following the keeper.
 type burst struct {
-	id  int
-	age float64
+	id      int
+	age     float64
+	started bool // its one-shot effect has begun where play can show it
 }
 
 // passBursts ages the bursts and drops the ones done.
@@ -222,7 +223,16 @@ func (g *game) burstRuns() []tracked {
 	}
 	feet := [3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}
 	out := make([]tracked, 0, len(g.bursts))
-	for _, b := range g.bursts {
+	for i := range g.bursts {
+		b := &g.bursts[i]
+		// Menus pause the burst's age, but ability effects behind them keep
+		// passing. Do not fire a new burst's one-shot motes under an opaque
+		// menu; once it has started, keep tracking it so opening a menu does
+		// not end and restart its run.
+		if g.inMenu() && !b.started {
+			continue
+		}
+		b.started = true
 		out = append(out, tracked{key: impact.AbilityKey{Ability: levelUpAbility, ID: b.id},
 			at: impact.Anchor{At: feet, Radius: 1, Age: b.age, Life: levelBurstTime}})
 	}

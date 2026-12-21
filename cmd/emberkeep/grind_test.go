@@ -70,6 +70,26 @@ func TestALevelUpBurstsAndCues(t *testing.T) {
 	}
 }
 
+// A level gained while an opaque menu is open waits to start its
+// one-shot light until play can show it. A burst already seen keeps its
+// run through a menu, so it is not ended and restarted.
+func TestALevelUpBurstStartsWhereItCanBeSeen(t *testing.T) {
+	g := new(game)
+	g.rpg.open = rpgCharacter
+	g.levelBurst()
+	if runs := g.burstRuns(); len(runs) != 0 {
+		t.Fatalf("a new burst started behind Character: %+v", runs)
+	}
+	g.rpg.open = rpgNone
+	if runs := g.burstRuns(); len(runs) != 1 || !g.bursts[0].started {
+		t.Fatalf("the visible burst did not start: runs %+v, burst %+v", runs, g.bursts[0])
+	}
+	g.rpg.open = rpgCharacter
+	if runs := g.burstRuns(); len(runs) != 1 {
+		t.Fatalf("Character ended a burst already under way: %+v", runs)
+	}
+}
+
 // The strip's bar fills toward the XP, fills a level to the end and
 // shines, and with reduced motion is there at once (#367 part 4).
 func TestTheStripFills(t *testing.T) {
