@@ -29,14 +29,16 @@ import (
 // File is the plan's path in the data folder.
 const File = "keep/keep.json"
 
-// version is the $schema_version this package reads.
-const version = 1
+// version is the $schema_version this package writes. Version 1 (part K1)
+// is read too: it is version 2 with none of the parts K2 added, every part
+// on the Crag's top.
+const version = 2
 
 // generator is the version of the code that turns a plan into blocks. It
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 2
+const generator = 3
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water
@@ -58,16 +60,111 @@ const (
 // Sides of a hall a door may be on.
 var sides = map[string]bool{"north": true, "south": true, "east": true, "west": true}
 
+// Under-deck shapes a ramp may have.
+const (
+	UnderNone   = ""       // a deck 2 blocks thick and nothing under it
+	UnderFill   = "fill"   // stone from down to the deck: a stair or a road on the ground
+	UnderArches = "arches" // piers down to down, with round arches between them
+	UnderArch   = "arch"   // one arch from end to end, depth thick at the ends
+)
+
+// The ends of a ramp that may meet the land.
+const (
+	LandFrom = "from"
+	LandTo   = "to"
+)
+
+// Ways a statue may face.
+var facings = map[string]bool{"north": true, "south": true, "east": true, "west": true}
+
 // Plan is a Keep as keep.json describes it.
 type Plan struct {
-	Version int     `json:"$schema_version"`
-	Note    string  `json:"note,omitempty"`
-	Crag    Crag    `json:"crag"`
-	Walls   []Wall  `json:"walls"`
-	Towers  []Tower `json:"towers"`
-	Halls   []Hall  `json:"halls"`
+	Version  int       `json:"$schema_version"`
+	Note     string    `json:"note,omitempty"`
+	Crag     Crag      `json:"crag"`
+	Chasm    *Chasm    `json:"chasm,omitempty"`
+	Ledges   []Ledge   `json:"ledges,omitempty"`
+	Terraces []Terrace `json:"terraces,omitempty"`
+	Walls    []Wall    `json:"walls"`
+	Towers   []Tower   `json:"towers"`
+	Halls    []Hall    `json:"halls"`
+	Ramps    []Ramp    `json:"ramps,omitempty"`
+	Statues  []Statue  `json:"statues,omitempty"`
+	// Hearth is where the Heart's hearth stands, x and z, on the stone
+	// under it (part K2: the Hearthyard).
+	Hearth *[2]int `json:"hearth,omitempty"`
 
 	top int // the highest block over the Crag's top, plus one
+}
+
+// Chasm is the gorge round the Crag: open from its floor to the sky
+// between the Crag's cliff and its outer edge.
+type Chasm struct {
+	Outer int `json:"outer"` // its outer edge, in blocks from the Keep's middle
+	Floor int `json:"floor"` // its floor over the Crag's top (below 0)
+	Mist  int `json:"mist"`  // the top of the mist over the Crag's top: the mist thickens from it down to the floor
+}
+
+// Ledge is a shelf cut into the Crag's cliff: a band of the Crag between
+// two radii, from one way out from the middle round to another (the short
+// way), its floor rising evenly from y[0] to y[1] on the way round, and
+// open to the sky over it. Ledges laid one inside another and higher make
+// a road that switches back up the cliff.
+type Ledge struct {
+	Name    string `json:"name"`
+	Inner   int    `json:"inner"` // the band's inner radius: the rock face behind the shelf
+	Outer   int    `json:"outer"` // its outer radius
+	From    [2]int `json:"from"`  // the way out from the middle where it starts, x and z (any point on that line)
+	To      [2]int `json:"to"`    // the way out where it ends
+	Y       [2]int `json:"y"`     // the floor's height over the Crag's top at the start and at the end
+	Parapet int    `json:"parapet"`
+}
+
+// Terrace is a raised platform of stone: everything inside its outline
+// filled from the Crag's top up to top, with an optional crenellated
+// parapet round its edge.
+type Terrace struct {
+	Name    string   `json:"name"`
+	Points  [][2]int `json:"points"` // the outline, x and z; the last joins the first
+	Top     int      `json:"top"`    // its top over the Crag's top
+	Edge    int      `json:"edge"`   // the parapet's thickness inside the outline, 0 for none
+	Parapet int      `json:"parapet,omitempty"`
+	Crenel  int      `json:"crenel,omitempty"`
+}
+
+// Ramp is a straight road, stair or bridge from one point to another: its
+// floor rises evenly from one end to the other in whole blocks, so a
+// keeper walks up it one block at a time.
+type Ramp struct {
+	Name    string `json:"name"`
+	From    [3]int `json:"from"`  // x, y (the floor's height over the Crag's top) and z
+	To      [3]int `json:"to"`    // the other end
+	Width   int    `json:"width"` // parapets included
+	Parapet int    `json:"parapet"`
+	// Clear is the air kept over the floor, cut through whatever is
+	// there (a tower's wall, for a bridge between towers); 0 for none.
+	Clear   int    `json:"clear"`
+	Under   string `json:"under,omitempty"`   // none, fill, arches or arch
+	Down    int    `json:"down,omitempty"`    // with fill or arches: how low the stone goes
+	Span    int    `json:"span,omitempty"`    // with arches: an arch's opening
+	Pier    int    `json:"pier,omitempty"`    // with arches: a pier's length
+	Depth   int    `json:"depth,omitempty"`   // with arch: its thickness at the ends
+	Covered bool   `json:"covered,omitempty"` // walls as high as clear on both sides, and a roof
+	// Land says which end, if any, meets the land: there its floor is the
+	// land's surface (Stamp reads it), not y.
+	Land string `json:"land,omitempty"`
+}
+
+// Statue is a giant keeper of stone on a square pedestal, holding a sword
+// point down in front of them.
+type Statue struct {
+	Name     string `json:"name"`
+	At       [2]int `json:"at"`
+	Base     int    `json:"base"`     // the statue's feet over the Crag's top
+	Height   int    `json:"height"`   // from its feet to the top of its head
+	Facing   string `json:"facing"`   // north, south, east or west
+	Pedestal int    `json:"pedestal"` // the pedestal's foot over the Crag's top
+	Width    int    `json:"width"`    // the pedestal's side
 }
 
 // Crag is the rock the Keep stands on: plain stone in part K1 (part K2
@@ -80,16 +177,20 @@ type Crag struct {
 // Wall is a thick wall along a closed line of points, with a wall-walk on
 // top between crenellated parapets.
 type Wall struct {
-	Name      string   `json:"name"`
-	Points    [][2]int `json:"points"`    // the middle of the wall, x and z; the last joins the first
-	Height    int      `json:"height"`    // the wall-walk's height over the Crag
-	Thickness int      `json:"thickness"` // across, parapets included
-	Walk      int      `json:"walk"`      // the wall-walk's width between the parapets
-	Crenel    int      `json:"crenel"`    // a merlon's length, a gap's length and the parapet's height
-	Gates     []Gate   `json:"gates,omitempty"`
+	Name   string   `json:"name"`
+	Points [][2]int `json:"points"` // the middle of the wall, x and z; the last joins the first unless open
+	// Open says the line does not close: a wall across a road, from its
+	// first point to its last (2 points or more).
+	Open      bool   `json:"open,omitempty"`
+	Base      int    `json:"base,omitempty"` // the height it stands at over the Crag's top
+	Height    int    `json:"height"`         // the wall-walk's height over its base
+	Thickness int    `json:"thickness"`      // across, parapets included
+	Walk      int    `json:"walk"`           // the wall-walk's width between the parapets
+	Crenel    int    `json:"crenel"`         // a merlon's length, a gap's length and the parapet's height
+	Gates     []Gate `json:"gates,omitempty"`
 }
 
-// Gate is an opening through a wall, from the Crag up.
+// Gate is an opening through a wall, from its base up.
 type Gate struct {
 	At     [2]int `json:"at"` // its middle, on the wall's line
 	Width  int    `json:"width"`
@@ -98,27 +199,32 @@ type Gate struct {
 
 // Tower is a round tower: a ring of stone with floors in it and a roof.
 type Tower struct {
-	Name       string `json:"name"`
-	At         [2]int `json:"at"` // its middle, x and z
-	Radius     int    `json:"radius"`
-	Wall       int    `json:"wall"`   // the ring's thickness
-	Height     int    `json:"height"` // the top of the stone over the Crag
+	Name   string `json:"name"`
+	At     [2]int `json:"at"` // its middle, x and z
+	Radius int    `json:"radius"`
+	Wall   int    `json:"wall"`           // the ring's thickness
+	Base   int    `json:"base,omitempty"` // the height it stands at over the Crag's top
+	// Foot is how far under its base the tower goes on down, solid, so a
+	// tower at the edge of a terrace stands on the ground below it.
+	Foot       int    `json:"foot,omitempty"`
+	Height     int    `json:"height"` // the top of the stone over its base
 	Roof       string `json:"roof"`   // cone, flat or brazier
 	RoofHeight int    `json:"roof_height,omitempty"`
 	Crenel     int    `json:"crenel,omitempty"` // a flat roof's merlons
-	Floors     []int  `json:"floors"`           // the height of each floor over the Crag
+	Floors     []int  `json:"floors"`           // the height of each floor over its base
 }
 
 // Hall is a long hall: a box of walls, a ceiling inside, and a pitched
 // roof whose ridge runs along its longer side.
 type Hall struct {
 	Name    string  `json:"name"`
-	Min     [2]int  `json:"min"`    // the outside's corner to the north-west, x and z
-	Max     [2]int  `json:"max"`    // the outside's corner to the south-east
-	Wall    int     `json:"wall"`   // the walls' thickness
-	Height  int     `json:"height"` // the walls' top over the Crag
-	Inside  int     `json:"inside"` // the height of the room under the ceiling
-	Ridge   int     `json:"ridge"`  // the roof's ridge over the Crag
+	Min     [2]int  `json:"min"`            // the outside's corner to the north-west, x and z
+	Max     [2]int  `json:"max"`            // the outside's corner to the south-east
+	Wall    int     `json:"wall"`           // the walls' thickness
+	Base    int     `json:"base,omitempty"` // the height it stands at over the Crag's top
+	Height  int     `json:"height"`         // the walls' top over its base
+	Inside  int     `json:"inside"`         // the height of the room under the ceiling
+	Ridge   int     `json:"ridge"`          // the roof's ridge over its base
 	Windows Windows `json:"windows"`
 	Doors   []Door  `json:"doors,omitempty"`
 }
@@ -149,7 +255,7 @@ func Read(name string, b []byte) (*Plan, error) {
 }
 
 func read(b []byte) (*Plan, error) {
-	if _, err := strictjson.Version(b, version); err != nil {
+	if _, err := strictjson.Version(b, 1, version); err != nil {
 		return nil, err
 	}
 	p := new(Plan)
@@ -224,7 +330,47 @@ func (p *Plan) Reach() int {
 	for _, h := range p.Halls {
 		r = max(r, abs(h.Min[0]), abs(h.Min[1]), abs(h.Max[0]), abs(h.Max[1]))
 	}
+	if p.Chasm != nil {
+		r = max(r, p.Chasm.Outer)
+	}
+	for _, l := range p.Ledges {
+		r = max(r, l.Outer)
+	}
+	for _, t := range p.Terraces {
+		for _, pt := range t.Points {
+			r = max(r, abs(pt[0]), abs(pt[1]))
+		}
+	}
+	for _, m := range p.Ramps {
+		for _, e := range [][3]int{m.From, m.To} {
+			r = max(r, abs(e[0])+m.Width, abs(e[2])+m.Width)
+		}
+	}
+	for _, s := range p.Statues {
+		r = max(r, abs(s.At[0])+s.Width, abs(s.At[1])+s.Width, abs(s.At[0])+s.Height, abs(s.At[1])+s.Height)
+	}
 	return r + 1
+}
+
+// HearthAt gives where the Heart's hearth stands: x and z, and y, the
+// height of the stone under it over the Crag's top. ok is false for a plan
+// with no hearth.
+func (p *Plan) HearthAt() (x, y, z int, ok bool) {
+	if p.Hearth == nil {
+		return 0, 0, 0, false
+	}
+	y, ok = p.support(2*p.Hearth[0], 2*p.Hearth[1])
+	return p.Hearth[0], y, p.Hearth[1], ok
+}
+
+// ChasmMist gives the Chasm's inner and outer radius, and its mist's top
+// and its floor over the Crag's top, for the client's mist; ok is false
+// for a plan with no Chasm.
+func (p *Plan) ChasmMist() (inner, outer, top, floor int, ok bool) {
+	if p.Chasm == nil {
+		return 0, 0, 0, 0, false
+	}
+	return p.Crag.Radius, p.Chasm.Outer, p.Chasm.Mist, p.Chasm.Floor, true
 }
 
 func abs(v int) int {
@@ -261,6 +407,12 @@ func (p *Plan) check() error {
 			bad(at, "z %d is not from %d to %d", p[1], -limit, limit)
 		}
 	}
+	// height checks a height over the Crag's top, which may be below it.
+	height := func(at, name string, v int) {
+		if v < -limit || v > limit {
+			bad(at, "%s %d is not from %d to %d", name, v, -limit, limit)
+		}
+	}
 	size("crag", "radius", p.Crag.Radius, 1)
 	size("crag", "height", p.Crag.Height, 0)
 	names := map[string]string{}
@@ -280,15 +432,20 @@ func (p *Plan) check() error {
 	for i, w := range p.Walls {
 		at := fmt.Sprintf("walls[%d]", i)
 		named(at, w.Name)
-		if len(w.Points) < 3 {
-			bad(at, "a closed wall needs 3 points or more, not %d", len(w.Points))
+		least := 3
+		if w.Open {
+			least = 2
+		}
+		if len(w.Points) < least {
+			bad(at, "a wall that is %s needs %d points or more, not %d", map[bool]string{true: "open", false: "closed"}[w.Open], least, len(w.Points))
 		}
 		for j, pt := range w.Points {
 			position(fmt.Sprintf("%s.points[%d]", at, j), pt)
-			if pt == w.Points[(j+1)%len(w.Points)] {
+			if (!w.Open || j+1 < len(w.Points)) && pt == w.Points[(j+1)%len(w.Points)] {
 				bad(at, "points[%d] and the next are the same point", j)
 			}
 		}
+		height(at, "base", w.Base)
 		size(at, "height", w.Height, 1)
 		size(at, "thickness", w.Thickness, 1)
 		size(at, "walk", w.Walk, 0)
@@ -304,7 +461,7 @@ func (p *Plan) check() error {
 			if g.Height > w.Height {
 				bad(gat, "height %d is over the wall's %d", g.Height, w.Height)
 			}
-			if len(w.Points) >= 3 && !onLine(w.Points, g.At) {
+			if len(w.Points) >= least && !onLine(w.Points, w.Open, g.At) {
 				bad(gat, "at %v is not on the wall's line", g.At)
 			}
 		}
@@ -316,8 +473,16 @@ func (p *Plan) check() error {
 		size(at, "radius", t.Radius, 2)
 		size(at, "wall", t.Wall, 1)
 		size(at, "height", t.Height, 1)
-		if t.Wall >= t.Radius {
-			bad(at, "wall %d leaves no room inside radius %d", t.Wall, t.Radius)
+		height(at, "base", t.Base)
+		if t.Foot < -limit || t.Foot > 0 {
+			bad(at, "foot %d is not from %d to 0", t.Foot, -limit)
+		}
+		switch {
+		case t.Wall > t.Radius:
+			bad(at, "wall %d is thicker than radius %d", t.Wall, t.Radius)
+		case t.Wall == t.Radius && len(t.Floors) > 0:
+			// A wall as thick as the radius is a solid tower.
+			bad(at, "a solid tower (wall %d, radius %d) has no floors", t.Wall, t.Radius)
 		}
 		switch t.Roof {
 		case RoofCone:
@@ -358,6 +523,7 @@ func (p *Plan) check() error {
 		size(at, "width (max x - min x)", wide, 3)
 		size(at, "depth (max z - min z)", deep, 3)
 		size(at, "wall", h.Wall, 1)
+		height(at, "base", h.Base)
 		size(at, "inside", h.Inside, 1)
 		if 2*h.Wall >= min(wide, deep) {
 			bad(at, "walls %d thick leave no room inside", h.Wall)
@@ -404,6 +570,13 @@ func (p *Plan) check() error {
 			}
 		}
 	}
+	p.checkV2(bad, size, position, height, named)
+	if len(errs) > 0 {
+		return errors.Join(errs...)
+	}
+	// Each part stands on the stone under it: the Crag, a terrace, a
+	// ledge or the Chasm's floor.
+	p.checkFooting(bad)
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
@@ -434,10 +607,13 @@ func (p *Plan) Outside(in func(x, z int) bool) int {
 	return len(seen)
 }
 
-// onLine reports whether a point is on a closed line of points: within
-// half a block of one of its segments.
-func onLine(pts [][2]int, at [2]int) bool {
+// onLine reports whether a point is on a line of points, closed unless
+// open: within half a block of one of its segments.
+func onLine(pts [][2]int, open bool, at [2]int) bool {
 	for i, a := range pts {
+		if open && i+1 == len(pts) {
+			break
+		}
 		if segDist2(a, pts[(i+1)%len(pts)], 2*at[0], 2*at[1]) <= 1 {
 			return true
 		}

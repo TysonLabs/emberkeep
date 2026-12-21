@@ -350,13 +350,13 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 			return
 		}
 		h := groundOf(x, z)
-		if isRoadTop[w.At(x, h-1, z)] {
+		fx, fz := float64(x)+0.5, float64(z)+0.5
+		if b := w.At(x, h-1, z); isRoadTop[b] || b == world.Stone && three.onRim(g, g.At(fx, fz), fx, fz) {
 			road[col{x, z}] = h
 		}
 	})
-	// Flood from the Rim Road due south of the Heart's middle, by steps a
-	// player can take. The path in to the heart's hearth ends at the
-	// Keep's Crag until part K2 bridges the Chasm with the Causeway.
+	// Flood from the Rim Road due south of the Heart's middle, where the
+	// Keep's Causeway leaves it, by steps a player can take.
 	cx, cz := g.Centre(hexgrid.Hex{})
 	start := col{int(cx), int(cz + RimRoad)}
 	if _, ok := road[start]; !ok {
@@ -394,14 +394,13 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 	if share := float64(len(road)) / area; share < 0.005 || share > 0.04 {
 		t.Errorf("roads cover %.1f%% of the placed land", share*100)
 	}
-	// Inside the Rim Road, where the Keep's Chasm and Crag will be, the only
-	// road is the path south to the heart's hearth, on the line of the
-	// Keep's Causeway.
+	// Inside the Rim Road, where the Keep's Chasm and Crag are, there is
+	// no road: the Keep's Causeway leaves the Rim Road there.
 	reach := roadHalfWidth + roadShoulder
 	for c := range road {
 		fx, fz := float64(c.x)+0.5-cx, float64(c.z)+0.5-cz
-		if math.Hypot(fx, fz) < RimRoad-reach && !(math.Abs(fx) <= reach && fz > -hearthFlat-hearthEase) {
-			t.Fatalf("a road at (%d, %d) is inside the Rim Road, off the path to the hearth", c.x, c.z)
+		if math.Hypot(fx, fz) < RimRoad-reach {
+			t.Fatalf("a road at (%d, %d) is inside the Rim Road", c.x, c.z)
 		}
 	}
 	// The Rim Road goes all the way round.
@@ -439,7 +438,8 @@ func TestRoadsAreGentleAndTheGroundMeetsThem(t *testing.T) {
 		last, lastGround := -1, -1
 		for s := from; s < to; s++ {
 			x, z, ux, uz := along(s)
-			h, natural := groundOf(int(x), int(z)), Height(testSeed, int(x), int(z))
+			// The ground: the land's own, with the Heart's Rise.
+			h, natural := groundOf(int(x), int(z)), int(three.eased(g, math.Floor(x)+0.5, math.Floor(z)+0.5))
 			if last >= 0 {
 				step = max(step, h-last, last-h)
 				roadClimb += max(h-last, last-h)

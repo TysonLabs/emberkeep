@@ -1133,8 +1133,12 @@ the Heartfire and the dragon stays. **The keep stands in the heart**
 (decided 20 December 2026, #369): the Keep, a castle of giants about 250 m
 across on a crag in the middle of the heart, with the Heartfire Beacon (a
 flame lit from the Heartfire long ago; the Heartfire itself is still the
-dragon's) burning on top of its highest tower, 136 m above the ground and
-seen from every plot.
+dragon's) burning on top of its highest tower, 161 m above the ground and
+seen from every plot. Its courts climb in three rings to the Spire; a
+Causeway crosses the Chasm round the crag between two giant guardians,
+and two roads switch back up the cliff to the great gate. Each road from
+a plot comes over a low ridge, the Rise, where the whole Keep appears at
+once (K2, #419).
 See [The Keep](keep.md). Where the dragon's mountain stands is still to be
 settled.
 

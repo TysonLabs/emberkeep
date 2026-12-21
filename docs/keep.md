@@ -1,8 +1,10 @@
 # The Keep
 
-**Status: part K1 built (#383): the format, the tools and the plain
-stone shell; the rest is a design spec, not built.** Issue #372, part 1
-of the Keep epic #369. See "Built so far" below for what K1 does. Design and content leads were out; the calls here were made by
+**Status: parts K1 (#383) and K2 (#419) built: the format, the tools,
+and the plain stone structure of three climbing rings on the Crag, the
+Chasm, the Causeway up the cliff and the Rise; the rest is a design spec,
+not built.** Issue #372, part 1 of the Keep epic #369. See "Built so far"
+below for what K1 and K2 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -39,18 +41,25 @@ stone up to just under block 511).
 | Keeper | 3 tall | 1.5 | 1× |
 | The Crag (the rock the Keep stands on): top above the land | +120 (y 308) | 60 | 40× |
 | The Crag: radius | 262 | 131 | |
-| The Chasm round the Crag: width / floor | 48 wide, floor y 120 | 24 wide, 94 deep from the Crag top | |
+| The Chasm round the Crag: width / floor | 48 wide (to radius 310), floor y 160 | 24 wide, 74 deep from the Crag top | |
+| The three rings: the curtain on the Crag / the middle ward / the citadel | courts at y 308 / 340 / 372 | each 16 m over the one below | |
 | Curtain wall: height above the Crag / thickness / wall-walk | 60 (top y 368) / 10 / 6 wide | 30 / 5 / 3 | 20× |
 | Curtain wall: shape | a flat-top hexagon, 400 flat to flat, 462 corner to corner | 200 / 231 | |
 | Footprint, towers included | about 500 across | about 250 | |
-| Six corner towers: diameter / top of the stone / roof peak | 40 / y 448 / y 474 | 20 / 130 m above the land / 143 m | 87× |
-| Gatehouse: two drum towers | 36 across, top y 408 | 18, 50 m above the Crag | |
+| Six corner towers: diameter / top of the stone / roof peak | 40 / y 404 / y 430 | 20 / 108 m above the land / 121 m | 72× |
+| Five wall towers, at the middles of the curtain's sides | 28 across, top y 398, peak y 422 | 14 across | |
+| Gatehouse: two drum towers | 36 across, top y 392 | 18, 42 m above the Crag | |
 | The gate | 20 wide × 36 high | 10 × 18 | 12× |
-| The Great Hall: outside / walls / roof ridge | 160 × 96, walls to y 388, ridge y 416 | 80 × 48, 40 m, 54 m over the Crag | |
-| The Great Hall: inside height | 60 | 30 | 20× |
-| The Spire (the highest tower): diameter / top of the stone | 56 / y 507, its battlements to y 511 (the last block 510) | 28 / **161.5 m above the land** | 108× |
+| Middle ward: wall / six towers | wall 40 high on its terrace (top y 380); towers 28 across, peaks y 466 | 20; peaks 139 m above the land | |
+| Citadel: wall / six towers | wall 32 high (top y 404); towers 20 across, peaks y 478 | 16; peaks 145 m above the land | |
+| The Great Hall: outside / walls / roof ridge | 100 × 56 on the citadel, walls to y 428, ridge y 456 | 50 × 28, 28 m, 42 m over the citadel | |
+| The Great Hall: inside height | 44 | 22 | 15× |
+| The Spire (the highest tower): diameter / top of the stone | 48 / y 507, its battlements to y 511 (the last block 510) | 24 / **161.5 m above the land** | 108× |
+| The Spire's four towers | 24 and 20 across, peaks y 500 and 486 | | |
 | The Heartfire on the Spire: flame top | y 511, the top block of the world | about 162 m above the land | 108× |
-| The Causeway: width / length | 12 / 200 (gate to land) | 6 / 100 | |
+| The Causeway: width / length | 12 wide; 56 over the Chasm, then two switchback roads up the cliff, about 200 each | 6 wide; 28, then about 100 each | |
+| The two guardians beside the Causeway | 86 tall, feet at y 228, on pedestals from the Chasm's floor | **43 m** | 29× |
+| Sky bridges between towers | 8 wide, 82 and 114 over the Crag | 4 wide, 41 and 57 m up | |
 | Giant doors inside | 12 to 16 wide × 24 to 36 high | 6–8 × 12–18 | 8–12× |
 | Giant stair: one step | 4 high × 6 deep | 2 × 3 | above a keeper's head |
 | Keeper stair cut beside it | 1 high × 2 deep, 3 wide | 0.5 × 1 | |
@@ -90,31 +99,47 @@ From the outside in:
    the Heart's edge. Every road from a plot comes into the Heart through
    it. No building, no monsters.
 2. **The Rise and the reveal.** Inside the trees each road climbs a low
-   ridge (ground + 12) and comes out of the trees on its crest. From there
-   the land falls away to the Chasm and **the whole Keep appears at once**:
-   from the crest, 120 to 200 blocks from the curtain, the Spire's top is
-   30° to 40° above the eye. Nothing is built on the Rise that could
-   hide the Keep; trees stop 6 blocks before the crest.
+   ridge (ground + 12, its crest 372 blocks from the middle, fading out
+   towards the Heart's edge) and comes out of the trees on its crest. From
+   there the land falls away to the Rim Road and the Chasm and **the whole
+   Keep appears at once**: the Crag's cliff rises about 40° over the eye,
+   and the towers of the rings stand over it, at least 50 m over the
+   Crag's top from every road (a worldgen test). The Spire itself shows
+   over the curtain from farther back on the roads (from player 1's start,
+   690 blocks out). Nothing is built on the Rise that could hide the Keep;
+   trees stop 6 blocks before the crest, and past it the Heartwood is
+   three times as thick as other woods. **Built (K2).**
 3. **The Rim Road.** A paved ring road along the Chasm's edge (radius 322,
    6 wide). Every road from a plot ends on it (the road rule changes for
    the Heart: roads end at the Rim Road, not the Heart's middle). It leads
-   round to the Causeway. **Built in #368 part 4** as a dirt road
-   (`worldgen.RimRoad`), with a straight road in from each plot
-   and a dirt path on the Causeway's line from the Rim Road to the heart's
-   hearth; K2 paves it and replaces the path with the Causeway.
-4. **The Chasm.** 48 blocks wide and down to block 120, with mist in it
-   (a white fog volume, thickest below the Crag top − 60). Three
-   waterfalls pour from the Crag's cliffs into it and on into the caverns.
-5. **The Causeway.** On the south, from the Rise at z +400 (y 204) to the
-   gate at z +200, 12 blocks wide on giant arches. It is level at the Crag
-   top (y 308) over the Chasm and the Crag's edge. **To re-plan in K2:**
-   with the Crag 120 blocks over the land (K1, 21 December 2026) the
-   Causeway must climb about 104 blocks, not 28, so 90 blocks on land are
-   too few for steps of 1 block; K2 chooses a longer ramp, switchbacks or
-   a stair with a keeper stair beside it. Statues of giants on both
-   sides over the Chasm. Banners on poles every 24 blocks.
+   round to the Causeway. Laid in #368 part 4 (`worldgen.RimRoad`) and
+   paved with stone in K2; the dirt path south to the old hearth is gone.
+4. **The Chasm.** 48 blocks wide and down to block 160 (74 m under the
+   Crag's top, where the rock under the land begins), with a pale mist in
+   it that thickens with depth from 15 m under the Crag's top to the floor
+   (the block shader's `chasm` uniform, `worldgen.Land.KeepMist`). Three
+   waterfalls pour from the Crag's cliffs into it and on into the caverns
+   (K7). **Built (K2), without the waterfalls.**
+5. **The Causeway and the climb.** On the south, from the Rim Road at
+   z +318 the Causeway crosses the Chasm on giant arches, 12 blocks wide,
+   climbing 24 blocks to the lower gate terrace on the cliff, 88 blocks
+   under the Crag's top, through the lower gatehouse between two turrets.
+   From there **two roads, east and west, switch back up the cliff** on
+   ledges cut into it, each through a middle and an upper gatehouse, to
+   the terrace before the great gate (three ledges each, every step one
+   block, parapets on the Chasm side, terraces at each turn to look out
+   over the land). **The two guardians**, hooded giants 43 m tall with
+   their swords point down, stand either side of the Causeway on pillars
+   rising from the Chasm's floor. Banners on poles are K3. **Built (K2).**
 6. **The Gatehouse.** Two drum towers and the gate, 36 blocks high, with
-   the portcullis up. Inside: the gate passage, 40 blocks long.
+   the portcullis up. Inside: the gate passage, 40 blocks long. Behind it
+   the courts climb in **three rings**: the Hearthyard inside the curtain
+   on the Crag; the **middle ward**, a hexagonal terrace 32 blocks up with
+   its own wall, gate and six towers; and the **citadel**, 64 up, with
+   its wall and six towers round the Great Hall and the Spire's cluster of
+   five towers. Wide stairs climb from ring to ring, and sky bridges join
+   towers of the rings 41 and 57 m over the Crag. **Built (K2), plain
+   stone.**
 7. **The Hearthyard** (safe, enemy level 0). The courtyard behind the
    gate, 160 × 135 blocks, open to the sky. In it:
    - **The dungeon gates**: four great arches, two on each side (the three
@@ -125,9 +150,9 @@ From the outside in:
      embers until the solo dungeons are cleared (`EndOpen`).
    - **The quest board** at the foot of the Great Hall's stair: the daily
      bounties.
-   - **The Heart's hearth** moves here, to the middle of the yard (today
-     it is at the Heart's middle, `land.go:317-331`, which is now inside
-     the Great Hall).
+   - **The Heart's hearth**, in the yard 160 blocks south of the middle,
+     in line with the gate and the stair (**built, K2**,
+     `worldgen.Land.KeepHearth`).
    - Room for traders later.
    - The great stair to the Great Hall's door: giant steps with a keeper
      stair at each side.
@@ -310,14 +335,17 @@ What exists and is reused:
 
 ### The parts
 
-- **`data/keep/keep.json`** (version 1, read with `strictjson` like every
+- **`data/keep/keep.json`** (version 2 since K2, read with `strictjson` like every
   data file, listed in `docs/tooling.md`). All positions are blocks
   relative to the Keep's middle at the Crag top (x east, y up, z south),
   which is anchored at the same world height in every world. Sections:
   - `crag`: radius, height over the lowest land height, cliff roughness,
     waterfall places.
-  - `chasm`: inner and outer radius, floor y, mist.
-  - `causeway`: from, to, width, arch spacing, statue sockets.
+  - `chasm`: outer radius, floor y, mist (built, K2).
+  - `ledges`, `terraces`, `ramps`, `statues`, `hearth`, and a `base` on
+    every wall, tower and hall (built, K2: the Causeway is a ramp on
+    arches, the switchbacks are ledges, the rings are terraces; see
+    [Tooling](tooling.md#the-keeps-plan)).
   - `walls`: a closed list of points, height, thickness, wall-walk width,
     crenel size.
   - `towers`: middle, radius, height, roof (cone, flat, brazier), floor
@@ -448,7 +476,7 @@ The server is a Mac mini with about 12 keepers.
   towers, the Spire and the Great Hall (walls, ceiling, pitched roof,
   window arches, the south door), all in plain stone, at the scale sheet's
   numbers: a cliff of 60 m, the Spire's top 161.5 m over the land, the
-  corner towers' stone 130 m, the curtain's wall-walk 30 m over the Crag,
+  corner towers' stone 130 m (108 m since K2), the curtain's wall-walk 30 m over the Crag,
   251 m across from tower to tower. The shapes are whole-number maths on
   half blocks, so the same plan always gives the same blocks, and a plan
   symmetric east to west gives symmetric blocks.
@@ -477,23 +505,13 @@ The server is a Mac mini with about 12 keepers.
   262, and the Rim Road (`worldgen.RimRoad`, 322) goes round it with the
   land of the Heart between. K2's Chasm (outer edge 310) fits between the
   Crag and the Rim Road.
-- The Heart's hearth is not built while the Keep stands on it; it comes
-  back in the Hearthyard with K2. The roads from the plots end on the Rim
-  Road as #368 laid them; the path from the Rim Road to the heart's hearth
-  ends at the foot of the Crag until K2's Causeway.
+- The Heart's hearth was not built while the Keep stood on it; K2 puts it
+  back in the Hearthyard.
 - Nobody can change a block of the Keep: the Heart is nobody's
   (`worldgen.Land.MayEdit`), and a test holds it.
 - `go run ./cmd/keeptool plan -out keep.png` reads the plan with the
   game's reader (or `-file` another plan) and draws it from above and from
   the south, one pixel a block, as it is stamped on the lowest land.
-- **Not in the format yet: tiers.** `keep.json` v1 puts every part on one
-  floor, the Crag's top. It has no height of its own for a part and no
-  terraces, so it cannot say "a middle ward raised over the Hearthyard"
-  or "an inner citadel on higher ground". A later part adds a `base`
-  (height over the Crag's top) to walls, towers and halls, and a
-  `terraces` section of raised platforms with their retaining walls; the
-  reader would check each part stands on stone. Climbing rings, sky
-  bridges, statues and new roofs are K2 and K3 (Tyson, #369).
 - **The Spire from the plots.** With the Crag 60 m high, the near parts
   of the Keep rise steeply in front of a keeper, and the Spire, at the
   world's top and farther away, shows less. The curtain is 60 blocks over
@@ -525,13 +543,81 @@ the Keep:
 All are inside the limits of "Performance limits" above (at most 3 s
 more to make the world, at most 25% more memory and data sent).
 
+**K2, the structure (#419).** Built (numbers in the scale sheet; the
+layout's items 2 to 7):
+
+![K2's plan from above and from the south, drawn by keeptool](images/keep-k2-plan.png)
+
+- `keep.json` version 2 (the format in
+  [Tooling](tooling.md#the-keeps-plan)): every wall, tower and hall has a
+  `base`, and the new `chasm`, `ledges`, `terraces`, `ramps`, `statues`
+  and `hearth`. The reader checks a ramp is never steeper than one block
+  up for each block along, and that every wall, tower, hall, statue and
+  the hearth stands on the stone of the Keep under it (`checkFooting`):
+  the court its base names, a ledge, a terrace, the Crag's top or the
+  Chasm's floor. A version 1 plan still reads.
+- The **Chasm** round the Crag, open to block 160 where the rock under the
+  land begins (so its walls are the land's own rock, and the chunks under
+  it stay plain stone), with a pale mist in the block shader that
+  thickens with depth.
+- The **Causeway** over the Chasm on arches, between the two **guardians**
+  (43 m), to the lower gatehouse; **two switchback roads** up the cliff,
+  east and west, through the middle and upper gatehouses, to the great
+  gate. A worldgen test walks a keeper (3 tall, one block up at a time)
+  from the Rim Road to the great gate, and on up the three rings' stairs
+  to the Great Hall's door.
+- **Three rings**: the middle ward's terrace 32 up and the citadel's 64
+  up, each with its wall, gate and six towers standing on solid feet in
+  the court below, and the Great Hall and the Spire's cluster on the
+  citadel. The Spire stands 90 blocks north of the middle, on the
+  citadel, and its top still shows over the curtain from player 1's start
+  (a worldgen test).
+- Five **wall towers** at the middles of the curtain's sides, so from
+  every road's crest a tower stands over the cliff.
+- **Sky bridges** on single arches between the middle ward's towers and
+  the corner towers, and between the citadel's and the middle ward's; and
+  two covered walks from the Spire to its towers, 76 m up.
+- **The Rise, the Heartwood, the paved Rim Road** (`worldgen`): the Rise
+  lifts the Heart's land by up to 12 blocks round a crest 372 blocks from
+  the middle and fades out towards the Heart's edge; no tree grows inside
+  the crest and 6 blocks past it, and past that the Heartwood is three
+  times as thick as other woods. The Rim Road is paved with stone. The
+  Heart's hearth is in the Hearthyard.
+- Saved worlds: the plan and the generator's version changed, so a saved
+  world's Keep Rev differs and the server makes the Heart again on its
+  next start (the Rise and the Rim Road included), as in K1. The protocol
+  and the save form do not change: nothing new is sent or saved.
+- The towers are solid stone (a wall as thick as the radius), except the
+  Spire and its two towers that the covered walks join: their insides are
+  K6, and a hollow tower costs more to send.
+- Still plain stone: the new blocks, roofs, windows, ivy, the rocky cliff
+  and the Heartfire's crown are K3.
+
+**Measured (K2)** (Apple M3 Max, seed 1, 21 December 2026), the land made
+with K2 and without the Keep, both with chunk form 3 (#423):
+
+| | Land for 1 player | Land for 18 players |
+|---|---|---|
+| Making the world | 1.63 s without, +0.35 s with K2 | 3.96 s, +0.64 s |
+| Go memory after making it | 109 MB, +18 MB (+17%) | 152 MB, +18 MB (+12%) |
+| Chunks kept | 9 571, +1 291 | 12 537, +1 295 |
+| Chunk bytes sent to a player joining | 3.53 MB, +0.27 MB (+8%) | 4.96 MB, +0.26 MB (+5%) |
+| Save (gzipped chunks) | 1.24 MB, −0.05 MB | 1.74 MB, −0.05 MB |
+| Frame time (`-bench 10`, two runs each, against K1) | median 4.99 and 4.78 ms with K1, 5.43 and 5.33 ms with K2 (+10%); slowest 1% 8.91 and 8.97 ms, 9.88 and 9.68 ms; chunks drawn a frame 1 146 of 3 749, 1 267 of 4 102 | |
+
+In chunk form 2, K2 alone would have sent 5.47 MB against 4.28 MB without
+the Keep (+28%), over the limit: every chunk a wall crosses cost about
+4 KB. Chunk form 3 writes each chunk in its shortest order (#423), and
+was built for this. The Heartwood's extra trees are 0.39 MB of the
+total in either form.
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
 |---|---|---|
 | K1 | **Built (#383).** **Format and tools.** `keep.json` v1 reader and checks; `internal/keep` with walls, towers and halls in plain stone; `Rev` and the re-stamp on start; `cmd/keeptool plan`; tests: the same plan gives the same blocks, everything stays in the Heart and under block 511; the cost measured | #368 parts 2 and 4 |
-| K2 | **The land.** The Crag, the Chasm and its mist, the Causeway, the Rise, the Heartwood, paving the Rim Road (laid, with the road rule for the Heart, in #368 part 4); the Heart's hearth moves to the Hearthyard | K1 |
-| K3 | **The shell.** Curtain wall, six towers, Gatehouse, Great Hall and Spire outsides, roofs, the new blocks, banners | K1 |
+| K2 | **Built (#419).** **The structure.** `keep.json` v2 (bases, terraces, ledges, ramps, statues); three climbing rings; the Chasm and its mist; the Causeway, the switchbacks and three gatehouses; the guardians; sky bridges; the Rise, the Heartwood, the paved Rim Road; the Heart's hearth in the Hearthyard | K1 |
+| K3 | **The shell (#420).** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
 | K4 | **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
 | K5 | **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
@@ -569,6 +655,20 @@ Each part updates this file (its section says "Built"), design.md, and
   saved worlds. The reader does not know the Heart's shape; the land
   checks the plan against its own Heart (coordinator's change to half-width
   hexagons).
+- K2 (#419), engineering's calls with design out (FYI on #369):
+  - Two switchback roads, east and west, mirror images, not one: the plan
+    stays symmetric (a test), and two climbs read grander from the
+    Causeway.
+  - The Chasm's floor at block 160, the top of the rock under the land,
+    not 120: below it the rock is stored as plain stone chunks, so the
+    Chasm costs little, and the Keep's stamp starts there.
+  - The corner towers lowered from 140 to 96 over the Crag so the
+    silhouette climbs ring by ring to the Spire.
+  - The reveal from the Rise: with a 60 m cliff, the Crag's edge hides
+    the Spire from a crest 110 blocks from the cliff (40° up). The test
+    holds that the land never hides the Keep and its towers stand at
+    least 50 m over the Crag from every crest; five wall towers were
+    added for the roads that face a flat side of the curtain.
 - The Keep's middle is the Heart's middle; the gate faces south; the
   curtain is a flat-top hexagon so its corners point at the Heart's
   notches and leave room for the Rim Road (geometry, this spec).

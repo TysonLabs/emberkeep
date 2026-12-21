@@ -20,11 +20,29 @@ const MaxPlaced = hexgrid.HeartHexes + MaxPlayers
 var plotRings = hexgrid.Place(MaxPlayers).Ring()
 
 // RimRoad is the radius of the Rim Road, in blocks from the middle of the
-// Heart: a ring road inside the Heart that every road from a plot comes in
-// to (docs/keep.md). The Keep's Chasm and Crag lie inside it; the only
-// road inside it is the path south along the line of the Keep's Causeway
-// to the heart's hearth.
+// Heart: a paved ring road inside the Heart that every road from a plot
+// comes in to (docs/keep.md). The Keep's Chasm and Crag lie inside it; the
+// Keep's Causeway leaves it due south of the middle.
 const RimRoad = 322.0
+
+// The Rise (docs/keep.md "The Rise and the reveal"): a ridge round the
+// Heart outside the Rim Road, riseHeight over the land at its crest,
+// riseCrest blocks from the middle. Each road in from a plot climbs it
+// and comes out of the trees on its crest, where the Keep appears at once
+// over the Crag's cliff. It rises from riseFoot, past the Rim Road's
+// shoulders, falls again by riseEnd, and fades out over riseFade blocks
+// to the Heart's edge, so the players' land round the Heart is its own.
+// No tree grows inside riseCrest + treesBack; past that the Heartwood is
+// heartwood times as thick as other woods.
+const (
+	riseHeight = 12.0
+	riseFoot   = RimRoad + roadHalfWidth + maxShoulder
+	riseCrest  = 372.0
+	riseEnd    = 425.0
+	riseFade   = 30.0
+	treesBack  = 6.0
+	heartwood  = 3.0
+)
 
 // Kind is what a hexagon of land is.
 type Kind uint8
@@ -148,10 +166,14 @@ type column struct {
 	bridge bool          // the surface is a deck over water, with water under it
 }
 
-// eased is the natural height with the ground levelled round each hearth.
+// eased is the natural height with the Heart's Rise and the ground
+// levelled round each hearth.
 func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	h := natural(l.Seed, fx, fz)
 	hex := g.At(fx, fz)
+	if hex.InHeart() {
+		h += rise(g, fx, fz)
+	}
 	if !l.hearth(hex) {
 		return h
 	}
@@ -160,23 +182,60 @@ func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	return level + (h-level)*smoothstep(hearthFlat, hearthFlat+hearthEase, math.Hypot(fx-cx, fz-cz))
 }
 
+// rise is how high the Rise lifts the land of the Heart at a point.
+func rise(g hexgrid.Grid, fx, fz float64) float64 {
+	hx, hz := g.Centre(hexgrid.Hex{})
+	d := math.Hypot(fx-hx, fz-hz)
+	if d <= riseFoot || d >= riseEnd {
+		return 0
+	}
+	h := riseHeight * (1 - smoothstep(riseCrest, riseEnd, d))
+	if d < riseCrest {
+		h = riseHeight * smoothstep(riseFoot, riseCrest, d)
+	}
+	// Faded out towards the Heart's edge: the distance to the nearest
+	// hexagon round the Heart.
+	edge := math.Inf(1)
+	for _, n := range g.At(fx, fz).Neighbours() {
+		if !n.InHeart() {
+			edge = math.Min(edge, g.Outside(n, fx, fz))
+		}
+	}
+	return h * smoothstep(0, riseFade, edge)
+}
+
+// treeChanceAt is the chance that a grass column at x, z grows a tree:
+// none in the Heart inside the Rise's crest (the trees stop treesBack
+// blocks before it, so nothing hides the Keep), the Heartwood's thicker
+// woods past it, and treeChance elsewhere.
+func (l Land) treeChanceAt(g hexgrid.Grid, x, z int) float64 {
+	fx, fz := float64(x)+0.5, float64(z)+0.5
+	if !g.At(fx, fz).InHeart() {
+		return treeChance
+	}
+	hx, hz := g.Centre(hexgrid.Hex{})
+	if math.Hypot(fx-hx, fz-hz) < riseCrest+treesBack {
+		return 0
+	}
+	return treeChance * heartwood
+}
+
 // stretch is a straight stretch of road from a to b, which may sway to
-// each side of the straight line. A road to the Rim Road meets it at b,
-// and a path from the Rim Road leaves it at a: there its height eases to
-// the Rim Road's, so the two meet without a step.
+// each side of the straight line. A road to the Rim Road meets it at b:
+// there its height eases to the Rim Road's, so the two meet without a
+// step.
 type stretch struct {
 	ax, az, bx, bz float64
 	sways          bool
-	rimA, rimB     bool
+	rimB           bool
 }
 
 // stretches lists the stretches of road that may pass through a placed
 // hexagon. A road joins the middles of two neighbouring plots, swaying
-// from side to side; each plot next to the Heart has a road straight in
-// to the Rim Road, towards the middle of the Heart; and in the
-// Heart a path runs from the Rim Road south of the middle to the heart's
-// hearth, along the line of the Keep's Causeway. The Rim Road itself is a
-// ring (see road). A road between two plots is the same stretch whichever
+// from side to side; and each plot next to the Heart has a road straight
+// in to the Rim Road, towards the middle of the Heart. The Rim Road
+// itself is a ring (see road); the Keep's Causeway (package keep) leaves
+// it south of the middle. A road between two plots is the same stretch whichever
 // of the two it is worked out from: from the other end, its sway is the
 // same line.
 func (l Land) stretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
@@ -205,7 +264,7 @@ func (l Land) stretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
 			out = append(out, in(h))
 		}
 	}
-	return append(out, stretch{ax: hx, az: hz + RimRoad, bx: hx, bz: hz, rimA: true})
+	return out
 }
 
 // road finds the road nearest to a point in a placed hexagon. It returns how
@@ -273,10 +332,6 @@ func (l Land) stretchHeight(g hexgrid.Grid, st stretch, s, length float64) float
 		w := smoothstep(length-meet, length, s)
 		h += (l.rimHeight(g, math.Atan2(st.bz-hz, st.bx-hx)) - h) * w
 	}
-	if st.rimA {
-		w := 1 - smoothstep(0, meet, s)
-		h += (l.rimHeight(g, math.Atan2(st.az-hz, st.ax-hx)) - h) * w
-	}
 	return h
 }
 
@@ -291,6 +346,15 @@ func (l Land) rimHeight(g hexgrid.Grid, a float64) float64 {
 		count++
 	}
 	return sum / count
+}
+
+// onRim reports whether a point of the Heart is on the Rim Road.
+func (l Land) onRim(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) bool {
+	if !hex.InHeart() {
+		return false
+	}
+	hx, hz := g.Centre(hexgrid.Hex{})
+	return math.Abs(math.Hypot(fx-hx, fz-hz)-RimRoad) <= roadHalfWidth
 }
 
 // shoulder is how wide the eased ground beside a road is, where the
@@ -331,6 +395,9 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	level := fromHearth <= hearthFlat
 	if d, road := l.road(g, hex, fx, fz); d <= roadHalfWidth {
 		c.top = world.Dirt
+		if l.onRim(g, hex, fx, fz) {
+			c.top = world.Stone // the Rim Road is paved
+		}
 		if !level {
 			c.height = int(road)
 		}
@@ -470,27 +537,32 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	}
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
-			if want[g.At(float64(x)+0.5, float64(z)+0.5)] && hash(x-landShift, z-landShift, l.Seed+saltTree) < treeChance {
+			if want[g.At(float64(x)+0.5, float64(z)+0.5)] && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z) {
 				l.plantTree(w, x, z)
 			}
 		}
 	}
 	for _, h := range hexes {
-		// The heart's own hearth would be under the Keep's Crag: it moves
-		// to the Hearthyard with part K2 of the Keep (docs/keep.md).
+		// The heart's own hearth stands in the Keep's Hearthyard
+		// (docs/keep.md), on the Crag.
 		if l.hearth(h) && !(keep && h == hexgrid.Hex{}) {
-			l.buildHearth(w, g, h)
+			cx, cz := g.Centre(h)
+			x, z := int(cx), int(cz)
+			buildHearth(w, x, l.Ground(x, z), z)
+		}
+	}
+	if keep {
+		if x, y, z, ok := l.KeepHearth(); ok {
+			buildHearth(w, x, y, z)
 		}
 	}
 }
 
-// buildHearth stands a hearth at the middle of a placed hexagon: a ring of
-// stones on the brick floor, with logs laid in it round burning embers
-// that light the plot at night (#400).
-func (l Land) buildHearth(w *world.World, g hexgrid.Grid, h hexgrid.Hex) {
-	cx, cz := g.Centre(h)
-	x, z := int(cx), int(cz)
-	y := l.Ground(x, z)
+// buildHearth stands a hearth with its embers at x, y, z: a ring of
+// stones, with logs laid in it round burning embers that light the land
+// round it at night (#400). At the middle of a placed hexagon it stands
+// on the brick floor.
+func buildHearth(w *world.World, x, y, z int) {
 	for dx := -2; dx <= 2; dx++ {
 		for dz := -2; dz <= 2; dz++ {
 			switch d := dx*dx + dz*dz; {
@@ -513,6 +585,6 @@ func (l Land) buildHearth(w *world.World, g hexgrid.Grid, h hexgrid.Hex) {
 // from it; nothing that runs the world uses it.
 func (l Land) Top(g hexgrid.Grid, x, z int) (height int, top world.BlockID, tree bool) {
 	c := l.columnAt(g, x, z)
-	tree = c.top == world.Grass && hash(x-landShift, z-landShift, l.Seed+saltTree) < treeChance
+	tree = c.top == world.Grass && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z)
 	return c.height, c.top, tree
 }

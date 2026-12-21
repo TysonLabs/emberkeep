@@ -33,8 +33,8 @@ A taller world with smaller hexagons and a big Heart (#368).
   hexagons, about 535 m across, where the Keep will stand. Nobody can
   build or dig in it. Your land is in the ring round it; the first
   player's is straight south. Walk your
-  road in to the Rim Road, the ring road inside the Heart, and follow it
-  round to the path that goes north to the heart's hearth. Report a road
+  road in to the Rim Road, the paved ring road inside the Heart, and
+  follow it round to the Keep's Causeway on the south side. Report a road
   that stops, a step you cannot walk up, or a road through water.
 - **Taller.** The world is 256 m tall and 896 m across. The land stands
   about 96 m up on solid rock, with about 160 m of sky over it. Fog lies
@@ -57,11 +57,20 @@ A taller world with smaller hexagons and a big Heart (#368).
   Heart: a 60 m cliff of plain stone rises in its middle, and on it stand
   the giants' Keep: the curtain wall, six corner towers, the gatehouse,
   the Great Hall and the Spire, its top 160 m over the land. It is a first
-  shape with no colour or detail yet; the road in ends at the foot of the
-  cliff until the Causeway is built. Nobody can build on it or break it.
+  shape with no colour or detail yet. Nobody can build on it or break it.
   A world saved before gets it when the server starts. Report how big it
   feels from your land, a slower start, or a lower frame rate looking at
   it.
+- **Climb to the Keep (#419).** Walk your road in: it climbs a low ridge,
+  the Rise, and the Keep appears over the trees. Go round the Rim Road to
+  the south. Cross the Causeway over the misty Chasm between the two
+  giant guardians, then climb the cliff on the road east or west, through
+  three gatehouses, to the great gate. Inside, climb the stairs through
+  the middle ward and the citadel to the Great Hall's door. The Heart's
+  hearth burns in the yard inside the gate. Report a step you cannot walk
+  up, a place you get stuck, or a fall into the Chasm you cannot get out
+  of (Tab, then Go home, takes you back). Tell us how it feels the first
+  time the Keep appears.
 
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,

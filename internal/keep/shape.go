@@ -30,17 +30,48 @@ type emit func(x, z, y0, y1 int, b world.BlockID)
 // Crag, the walls, the halls, then the towers, each part's openings after
 // its stone. Towers come last, so a tower that stands in a wall or a hall
 // is open inside.
-func (p *Plan) spans(out emit) {
+func (p *Plan) spans(out emit) { p.spansOn(nil, out) }
+
+// spansOn is spans with the land round the Keep known: a ramp's end that
+// meets the land takes its height from land (nil: the plan's own y).
+//
+// The order: the Crag, the Chasm, the ledges cut in the Crag, the
+// terraces, the walls, the halls, the towers, then the ramps (so a bridge
+// between towers cuts its door through their walls) and the statues.
+func (p *Plan) spansOn(land landFunc, out emit) {
 	p.crag(out)
-	for _, w := range p.Walls {
-		w.spans(out)
+	if p.Chasm != nil {
+		p.chasm(out)
 	}
-	for _, h := range p.Halls {
-		h.spans(out)
+	for _, l := range p.Ledges {
+		l.spans(out)
 	}
-	for _, t := range p.Towers {
+	for _, t := range p.Terraces {
 		t.spans(out)
 	}
+	for _, w := range p.Walls {
+		w.spans(lift(out, w.Base))
+	}
+	for _, h := range p.Halls {
+		h.spans(lift(out, h.Base))
+	}
+	for _, t := range p.Towers {
+		t.spans(lift(out, t.Base))
+	}
+	for _, m := range p.Ramps {
+		m.spans(out, land)
+	}
+	for _, s := range p.Statues {
+		s.spans(out)
+	}
+}
+
+// lift gives the spans of a part standing at base: every height dy higher.
+func lift(out emit, dy int) emit {
+	if dy == 0 {
+		return out
+	}
+	return func(x, z, y0, y1 int, b world.BlockID) { out(x, z, y0+dy, y1+dy, b) }
 }
 
 // crag is a round plateau of stone with its top at y 0, and the land over
@@ -90,6 +121,18 @@ func (s segment) near(px, pz int) (d2, t, l2 int64) {
 	return (cross*cross + l2 - 1) / l2, t, l2
 }
 
+// along is how far along the segment the doubled point is, as near's t
+// before it is held to the segment: below 0 before a.
+func (s segment) along(px, pz int) int64 {
+	return int64(px-s.ax)*int64(s.bx-s.ax) + int64(pz-s.az)*int64(s.bz-s.az)
+}
+
+// beyond reports whether the doubled point is past the segment's end b.
+func (s segment) beyond(px, pz int) bool {
+	vx, vz := int64(s.bx-s.ax), int64(s.bz-s.az)
+	return s.along(px, pz) > vx*vx+vz*vz
+}
+
 // fromMiddle is how far from the segment's middle the place t of near is,
 // in doubled units, rounded down. It is the same whichever way the segment
 // runs, and for a mirrored point on a mirrored segment.
@@ -132,10 +175,12 @@ func isqrt(v int64) int64 {
 // spans lays a wall: stone from the Crag to the wall-walk, merlons on its
 // two parapets, then the gates cut through.
 func (w Wall) spans(out emit) {
-	segs := make([]segment, len(w.Points))
+	var segs []segment
 	x0, z0, x1, z1 := w.Points[0][0], w.Points[0][1], w.Points[0][0], w.Points[0][1]
 	for i, a := range w.Points {
-		segs[i] = seg(a, w.Points[(i+1)%len(w.Points)])
+		if !w.Open || i+1 < len(w.Points) {
+			segs = append(segs, seg(a, w.Points[(i+1)%len(w.Points)]))
+		}
 		x0, z0, x1, z1 = min(x0, a[0]), min(z0, a[1]), max(x1, a[0]), max(z1, a[1])
 	}
 	type gate struct {
@@ -170,7 +215,8 @@ func (w Wall) spans(out emit) {
 					bestD, at, l2 = d2, t, sl2
 				}
 			}
-			if bestD > half*half {
+			if bestD > half*half || w.Open && (segs[0].along(px, pz) < 0 || segs[len(segs)-1].beyond(px, pz)) {
+				// An open wall's ends are square: nothing past them.
 				continue
 			}
 			out(x, z, 0, w.Height, world.Stone)
@@ -278,8 +324,12 @@ func (h Hall) openings(side string, out emit) {
 	}
 }
 
-// spans lays a tower: its ring of stone, open inside, its floors, and its
-// roof.
+// solidRim is how wide the battlements are on a solid tower.
+const solidRim = 3
+
+// spans lays a tower: its foot, solid, its ring of stone, open inside,
+// its floors, and its roof. A tower whose wall is as thick as its radius
+// is solid stone.
 func (t Tower) spans(out emit) {
 	r, in := 2*t.Radius, 2*(t.Radius-t.Wall)
 	top := t.Height
@@ -293,6 +343,15 @@ func (t Tower) spans(out emit) {
 				continue
 			}
 			ring := !within(dx, dz, in)
+			// The battlements stand on the ring; on a solid tower, on its
+			// outer solidRim blocks.
+			rim := ring
+			if t.Wall == t.Radius {
+				rim = !within(dx, dz, 2*max(t.Radius-solidRim, 0))
+			}
+			if t.Foot < 0 {
+				out(x, z, t.Foot, 0, world.Stone)
+			}
 			if ring {
 				out(x, z, 0, t.Height, world.Stone)
 			} else {
@@ -310,7 +369,7 @@ func (t Tower) spans(out emit) {
 				if rise := t.RoofHeight * (r - d) / r; rise > 0 {
 					out(x, z, t.Height, t.Height+rise, world.Stone)
 				}
-			case ring && t.Crenel > 0 && (mirrored(x-t.At[0], t.Crenel)+mirrored(z-t.At[1], t.Crenel))%2 == 0:
+			case rim && t.Crenel > 0 && (mirrored(x-t.At[0], t.Crenel)+mirrored(z-t.At[1], t.Crenel))%2 == 0:
 				out(x, z, t.Height, t.Height+t.Crenel, world.Stone)
 			}
 		}

@@ -12,13 +12,18 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// underKeep reports whether a column is under the Keep of the tests' land:
-// on its Crag, where the land's own shape gives way to the Keep's.
+// underKeep reports whether a column is under the Keep of the tests' land,
+// where the land's own shape gives way to the Keep's: on its Crag, in its
+// Chasm, or under the Causeway's end on the land.
 func underKeep(x, z int) bool {
 	s := three.keepSite()
-	r := keep.MustShipped().Crag.Radius + 1
+	p := keep.MustShipped()
+	r := p.Crag.Radius + 1
+	if p.Chasm != nil {
+		r = p.Chasm.Outer + 1
+	}
 	dx, dz := x-s.X, z-s.Z
-	return dx*dx+dz*dz < r*r
+	return dx*dx+dz*dz < r*r || dx >= -8 && dx < 8 && dz >= 0 && dz < int(RimRoad)
 }
 
 // Package keep knows the lowest the land at the heart's middle can be, so
@@ -61,18 +66,18 @@ func TestTheKeepStandsInTheHeart(t *testing.T) {
 		t.Error("no Crag under the Keep")
 	}
 	// The Spire's ring up to block 510, the Great Hall's west wall, and
-	// the open floor of the hall.
-	if at(0, 202, -88-27) != world.Stone || at(-79, 40, -20) != world.Stone || at(0, 1, 0) != world.Air {
+	// the open floor of the hall, on the citadel 64 over the Crag.
+	if at(4, 202, -112) != world.Stone || at(-49, 104, -30) != world.Stone || at(0, 65, -30) != world.Air || at(0, 63, -30) != world.Stone {
 		t.Error("the Spire or the Great Hall is not there")
 	}
 	// The curtain's wall on the south side, the gate open in it, and the
 	// east corner tower.
-	if at(60, 45, 200) != world.Stone || at(0, 1, 200) != world.Air || at(0, 40, 200) != world.Stone || at(231-19, 100, 0) != world.Stone {
+	if at(60, 45, 200) != world.Stone || at(0, 1, 200) != world.Air || at(0, 40, 200) != world.Stone || at(231-19, 90, 0) != world.Stone {
 		t.Error("the curtain, its gate or the east tower is not there")
 	}
 	// Nothing over the Heartfire's block.
 	for x := -30; x < 30; x++ {
-		for z := -88 - 30; z < -88+30; z++ {
+		for z := -90 - 30; z < -90+30; z++ {
 			if w.At(s.X+x, keep.Heartfire, s.Z+z) != world.Air {
 				t.Fatalf("stone in the Heartfire's block at %d, %d", x, z)
 			}
@@ -88,7 +93,7 @@ func TestNobodyMayEditTheKeep(t *testing.T) {
 	full := New(testSeed, MaxPlayers)
 	s := full.keepSite()
 	base := keep.MustShipped().Base()
-	for _, c := range [][3]int{{-79, 40, -20}, {0, 202, -88 - 27}, {0, -1, 0}, {0, 1, 0}, {140, -1, 0}} {
+	for _, c := range [][3]int{{-49, 104, -30}, {4, 202, -112}, {0, -1, 0}, {0, 1, 0}, {140, -1, 0}, {28, -40, 288}, {0, -89, 280}} {
 		for player := 1; player <= MaxPlayers+1; player++ {
 			if full.MayEdit(player, s.X+c[0], base+c[1], s.Z+c[2]) {
 				t.Fatalf("player %d may edit the Keep at %v", player, c)
@@ -172,4 +177,194 @@ func TestTheSpireIsSeenFromPlayerOnesStart(t *testing.T) {
 		t.Errorf("from player 1's start %d blocks of the Spire's top are seen, want at least 6 (3 m)", seen)
 	}
 	t.Logf("from player 1's start, %.0f blocks away, the top %d blocks of the Spire are seen", math.Hypot(ax-x, az-z), seen)
+}
+
+// walkable finds whether a keeper can walk from start to a place goal
+// accepts, in the box of blocks lo to hi (not included), with the steps a
+// keeper takes: up one block without a jump, down any height, a keeper 3
+// blocks tall standing on a solid block.
+func walkable(w *world.World, start [3]int, goal func(x, y, z int) bool, lo, hi [3]int) bool {
+	sx, sy, sz := hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]
+	seen := make([]bool, sx*sy*sz)
+	index := func(x, y, z int) int { return ((y-lo[1])*sz+(z-lo[2]))*sx + x - lo[0] }
+	inBox := func(x, y, z int) bool {
+		return x >= lo[0] && x < hi[0] && y >= lo[1] && y < hi[1] && z >= lo[2] && z < hi[2]
+	}
+	free := func(x, y, z int) bool { return !w.At(x, y, z).Solid() }
+	stands := func(x, y, z int) bool {
+		return w.At(x, y-1, z).Solid() && free(x, y, z) && free(x, y+1, z) && free(x, y+2, z)
+	}
+	if !stands(start[0], start[1], start[2]) {
+		return false
+	}
+	queue := [][3]int{start}
+	seen[index(start[0], start[1], start[2])] = true
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		if goal(c[0], c[1], c[2]) {
+			return true
+		}
+		for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			x, z := c[0]+d[0], c[2]+d[1]
+			for y := c[1] + 1; y >= c[1]-6; y-- {
+				if !inBox(x, y, z) || !stands(x, y, z) {
+					continue
+				}
+				// Up a step needs room over the head; down, room to step
+				// off before falling.
+				if y > c[1] && !free(c[0], c[1]+3, c[2]) || y < c[1] && !(free(x, c[1], z) && free(x, c[1]+1, z) && free(x, c[1]+2, z)) {
+					continue
+				}
+				if i := index(x, y, z); !seen[i] {
+					seen[i] = true
+					queue = append(queue, [3]int{x, y, z})
+				}
+				break
+			}
+		}
+	}
+	return false
+}
+
+// standOn gives the first place a keeper stands at the column, from the
+// top of the world down.
+func standOn(w *world.World, x, z int) [3]int {
+	for y := world.WorldSizeY - 3; y > 0; y-- {
+		if w.At(x, y-1, z).Solid() {
+			return [3]int{x, y, z}
+		}
+	}
+	return [3]int{x, 0, z}
+}
+
+// A keeper walks from the Rim Road, due south of the Keep, over the
+// Causeway's bridge between the guardians, up the switchbacks of the cliff
+// through the three gatehouses, east or west, to the great gate; and from
+// the gate up the stairs of the three rings to the Great Hall's door
+// (docs/keep.md "The approach"). Every step is one block up at most.
+func TestAKeeperWalksFromTheRimRoadToTheGreatHall(t *testing.T) {
+	w := land()
+	p := keep.MustShipped()
+	s := three.keepSite()
+	base := p.Base()
+	start := standOn(w, s.X, s.Z+int(RimRoad))
+	atGate := func(x, y, z int) bool { return y == base && z-s.Z >= 196 && z-s.Z < 204 && x-s.X >= -8 && x-s.X < 8 }
+	lo, hi := [3]int{s.X - 140, base - 150, s.Z + 190}, [3]int{s.X + 140, base + 10, s.Z + 330}
+	if !walkable(w, start, atGate, lo, hi) {
+		t.Fatalf("a keeper cannot walk from the Rim Road at %v to the great gate", start)
+	}
+	gate := [3]int{s.X, base, s.Z + 198}
+	hall := func(x, y, z int) bool { return y == base+64 && z-s.Z < -12 && z-s.Z > -30 && x-s.X >= -8 && x-s.X < 8 }
+	if !walkable(w, gate, hall, [3]int{s.X - 60, base - 2, s.Z - 40}, [3]int{s.X + 60, base + 70, s.Z + 205}) {
+		t.Fatal("a keeper cannot walk from the great gate up the three rings to the Great Hall")
+	}
+}
+
+// keepSeen looks from an eye at the Keep, over a fan of lines across it
+// and up it, from level to 75° up: whether the land of the Heart (or a
+// tree) is in the way of a line to the Keep, and the highest block of the
+// Keep seen, over the Crag's top.
+func keepSeen(w *world.World, l Land, eye [3]float64) (hidden bool, highest int) {
+	p, s := keep.MustShipped(), l.keepSite()
+	cx, cz := float64(s.X)+0.5, float64(s.Z)+0.5
+	reach := float64(p.Chasm.Outer)
+	toward := math.Atan2(cz-eye[2], cx-eye[0])
+	far := math.Hypot(cx-eye[0], cz-eye[2])
+	spread := math.Asin(float64(p.Crag.Radius) / far)
+	highest = math.MinInt
+	for a := -spread; a <= spread; a += spread / 20 {
+		for up := 0.0; up < 75; up += 0.5 {
+			r := up * math.Pi / 180
+			dir := [3]float64{math.Cos(toward+a) * math.Cos(r), math.Sin(r), math.Sin(toward+a) * math.Cos(r)}
+			hit, _, ok := view.Pick(w, eye, dir, 2*far)
+			if !ok {
+				continue
+			}
+			if math.Hypot(float64(hit[0])+0.5-cx, float64(hit[2])+0.5-cz) > reach {
+				hidden = hidden || hit[1] >= p.Base()-p.Crag.Height/2
+				continue
+			}
+			highest = max(highest, hit[1]-p.Base())
+		}
+	}
+	return hidden, highest
+}
+
+// Every road in from a plot climbs the Rise and comes out of the trees on
+// its crest, and there the whole Keep appears at once: nothing of the land
+// hides it from the Crag's top up, and its towers stand high over the
+// Crag (docs/keep.md "The Rise and the reveal").
+func TestTheKeepAppearsFromEveryRoadsCrest(t *testing.T) {
+	l := New(testSeed, MaxPlayers)
+	w := l.Generate()
+	g := l.Grid()
+	hx, hz := g.Centre(hexgrid.Hex{})
+	least := math.MaxInt
+	for n := 1; n <= MaxPlayers; n++ {
+		px, pz := g.Centre(hexgrid.Place(n))
+		d := math.Hypot(px-hx, pz-hz)
+		x, z := hx+(px-hx)/d*riseCrest, hz+(pz-hz)/d*riseCrest
+		eye := [3]float64{x, float64(l.Ground(int(x), int(z))) + physics.EyeHeight, z}
+		hidden, highest := keepSeen(w, l, eye)
+		if hidden {
+			t.Errorf("from the crest of player %d's road the land hides the Keep", n)
+		}
+		least = min(least, highest)
+		if highest < 100 {
+			t.Errorf("from the crest of player %d's road the Keep is seen up to %d blocks over the Crag, want at least 100 (50 m)", n, highest)
+		}
+	}
+	t.Logf("from every road's crest the Keep is seen up to at least %d blocks over the Crag", least)
+}
+
+// The Heartwood: no tree in the Heart inside the Rise's crest, and thick
+// woods outside it.
+func TestTheHeartwoodStopsBeforeTheCrest(t *testing.T) {
+	w, g := land(), three.Grid()
+	hx, hz := g.Centre(hexgrid.Hex{})
+	inside, wood, woodArea := 0, 0, 0
+	eachColumn(1, func(x, z int) {
+		if three.KindAt(x, z) != Heart {
+			return
+		}
+		d := math.Hypot(float64(x)+0.5-hx, float64(z)+0.5-hz)
+		trunk := w.At(x, three.Ground(x, z), z) == world.Log
+		switch {
+		case d < riseCrest+treesBack && d > float64(keep.MustShipped().Chasm.Outer):
+			if trunk {
+				inside++
+			}
+		case d >= riseCrest+treesBack:
+			woodArea++
+			if trunk {
+				wood++
+			}
+		}
+	})
+	if inside > 0 {
+		t.Errorf("%d trees grow inside the Rise's crest", inside)
+	}
+	if share := float64(wood) / float64(woodArea); share < treeChance*heartwood*0.7 {
+		t.Errorf("the Heartwood has a tree on %.4f of its columns, want about %.4f", share, treeChance*heartwood)
+	}
+}
+
+// The Heart's hearth burns in the Hearthyard; the Chasm goes down to its
+// floor round the Crag.
+func TestTheHearthyardAndTheChasm(t *testing.T) {
+	w := land()
+	p := keep.MustShipped()
+	s := three.keepSite()
+	x, y, z, ok := three.KeepHearth()
+	if !ok || w.At(x, y, z) != world.Embers || y != p.Base() || z-s.Z != 160 {
+		t.Errorf("the Heart's hearth: %v at %d, %d, %d", w.At(x, y, z), x-s.X, y, z-s.Z)
+	}
+	floor := p.Base() + p.Chasm.Floor
+	for _, c := range [][2]int{{286, 0}, {-286, 0}, {0, -286}, {200, -190}} {
+		cx, cz := s.X+c[0], s.Z+c[1]
+		if w.At(cx, floor, cz) != world.Air || w.At(cx, floor+40, cz) != world.Air || !w.At(cx, floor-1, cz).Solid() {
+			t.Errorf("the Chasm at %v is not open down to its floor at %d", c, floor)
+		}
+	}
 }

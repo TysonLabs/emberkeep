@@ -24,8 +24,9 @@ type Site struct {
 // cliff over the land is that much lower where the land is higher.
 func (p *Plan) Base() int { return LowestGround + p.Crag.Height }
 
-// Stamp writes the Keep's blocks into w. The same plan at the same site
-// always writes the same blocks. Chunks it fills with one block are stored
+// Stamp writes the Keep's blocks into w. The same plan at the same site,
+// on the same land, always writes the same blocks: a ramp's end that meets
+// the land takes the land's height there. Chunks it fills with one block are stored
 // as that block alone afterwards (world.Settle).
 func (p *Plan) Stamp(w *world.World, s Site) {
 	base := p.Base()
@@ -38,7 +39,21 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 			ok[(z+reach)*side+x+reach] = s.Inside == nil || s.Inside(s.X+x, s.Z+z)
 		}
 	}
-	p.spans(func(x, z, y0, y1 int, b world.BlockID) {
+	// The land's surface, for a ramp's end that meets it: the first block
+	// over the highest solid one, before the Keep changes it there.
+	land := func(x, z int) (int, bool) {
+		wx, wz := s.X+x, s.Z+z
+		if wx < 0 || wz < 0 || wx >= world.WorldSizeX || wz >= world.WorldSizeZ {
+			return 0, false
+		}
+		for y := w.Ceiling(wx, wz) - 1; y >= 0; y-- {
+			if w.At(wx, y, wz).Solid() {
+				return y + 1 - base, true
+			}
+		}
+		return 0, false
+	}
+	p.spansOn(land, func(x, z, y0, y1 int, b world.BlockID) {
 		if x < -reach || x >= reach || z < -reach || z >= reach || !ok[(z+reach)*side+x+reach] {
 			return
 		}
