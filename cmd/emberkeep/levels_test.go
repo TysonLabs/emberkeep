@@ -186,12 +186,17 @@ func TestASkillLevelNamesItsSkill(t *testing.T) {
 }
 
 // ABILITIES has a tile for the signature skill and each skill level
-// (#371): a skill not built yet is coming, a locked one waits for its
-// level, and an unlocked one shows its slot. Putting one on the bar
-// takes the place of what was in that slot.
+// (#371): a locked one waits for its level, and an unlocked one shows its
+// slot. Putting one on the bar takes the place of what was in that slot.
 func TestTheAbilitiesTilesFollowTheLevelAndTheBar(t *testing.T) {
 	tu := progress.Built()
 	bow := combat.Of(progress.Bow)
+	pa := 0
+	for i, s := range bow.Skills {
+		if s.ID == "piercing_arrow" {
+			pa = i + 1
+		}
+	}
 	tiles := abilityTiles(bow, tu, 5, [progress.BarSlots]uint8{})
 	if len(tiles) != 5 {
 		t.Fatalf("tiles %+v", tiles)
@@ -202,21 +207,17 @@ func TestTheAbilitiesTilesFollowTheLevelAndTheBar(t *testing.T) {
 	if a := tiles[3]; a.level != 6 || a.sk == nil || a.sk.ID != "piercing_arrow" || a.open || a.slot != 0 {
 		t.Errorf("piercing arrow at level 5: %+v", a)
 	}
-	if a := tiles[1]; a.level != 2 || a.sk != nil {
-		t.Errorf("the level-2 skill is built: %+v", a)
-	}
 	tiles = abilityTiles(bow, tu, 6, [progress.BarSlots]uint8{6})
 	if a := tiles[3]; !a.open || a.slot != 1 || tiles[0].slot != 2 {
 		t.Errorf("piercing arrow in slot 1: %+v, rain %+v", a, tiles[0])
 	}
-	// The default bar at level 6 is Rain of Arrows, Piercing Arrow.
-	if got := putOnBar(bow, 6, [progress.BarSlots]uint8{}, 2, 1); got != [progress.BarSlots]uint8{6, 1, 0, 0} {
-		t.Errorf("piercing arrow into slot 1: %v", got)
+	// From a bar of only Rain of Arrows and Piercing Arrow.
+	kept := [progress.BarSlots]uint8{1, 6}
+	only := func(level int) [progress.BarSlots]uint8 { return bow.Loadout(bow.Bar(level, kept)) }
+	if got := putOnBar(bow, 6, kept, pa, 1); got[0] != 6 || got[1] != 1 {
+		t.Errorf("piercing arrow into slot 1: %v, from %v", got, only(6))
 	}
-	if got := putOnBar(bow, 6, [progress.BarSlots]uint8{}, 2, 3); got != [progress.BarSlots]uint8{1, 0, 6, 0} {
-		t.Errorf("piercing arrow into slot 3: %v", got)
-	}
-	if err := bow.CheckLoadout(6, putOnBar(bow, 6, [progress.BarSlots]uint8{}, 1, 2)); err != nil {
+	if err := bow.CheckLoadout(6, putOnBar(bow, 6, kept, 1, 2)); err != nil {
 		t.Errorf("a put the server refuses: %v", err)
 	}
 }

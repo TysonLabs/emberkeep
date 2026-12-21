@@ -84,7 +84,9 @@ Talents & Abilities tiles are easy to understand.
   bar fills, and the arrow flies 32 blocks through every enemy in a line.
 - **Put on bar.** Press K, pick the Bow. Each skill tile says which slot
   it is on, or "Reach Level 6". Skills of later parts say "Coming soon!".
-  Move a skill with "Put on bar" and a slot button, and check the bar.
+  At level 6, check that Rain of Arrows says "On bar: 1" and Piercing
+  Arrow says "On bar: 2". "Put on bar" becomes usable when a later part
+  gives a weapon more than the four skills that fit on its bar.
 
 ## What to try in 0.8.6
 

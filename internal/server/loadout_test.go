@@ -8,9 +8,17 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// Piercing Arrow is the Bow's level-6 skill (#371): its place in the
-// weapon, 2.
-const piercing = 2
+// piercing is the place of Piercing Arrow, the Bow's level-6 skill
+// (#371), in the weapon: found by its id, as later parts add skills
+// before it.
+var piercing = func() int {
+	for i, s := range combat.Of(progress.Bow).Skills {
+		if s.ID == "piercing_arrow" {
+			return i + 1
+		}
+	}
+	return -1
+}()
 
 // struck says whether a Strike of skill n was taken: the others are told
 // of a Blow.
@@ -33,7 +41,7 @@ func TestALockedSkillIsRefused(t *testing.T) {
 	s, ann, bob, _ := armed(t, progress.Bow, 6, 0)
 	p := s.at(ann.who)
 	if got := combat.Of(progress.Bow).Pick(piercing); got == nil || got.Level != 6 {
-		t.Fatalf("the Bow's skill 2 is %+v", got)
+		t.Fatalf("the Bow's Piercing Arrow is %+v", got)
 	}
 	p.char.Weapons[progress.Bow].Level = 5
 	if struck(t, s, ann, bob, piercing) {
@@ -102,7 +110,8 @@ func TestALoadoutIsPickedOutsideAFight(t *testing.T) {
 	if got := pick(6, 1); got != [progress.BarSlots]uint8{6, 1, 0, 0} || !s.Changed() {
 		t.Fatalf("kept %v, saved %v", got, s.Changed())
 	}
-	for _, bad := range [][]uint8{{6, 6}, {4}, {1, 2}} {
+	// 3 is a perk level: no skill is ever there.
+	for _, bad := range [][]uint8{{6, 6}, {3}, {1, 3}} {
 		if got := pick(bad...); got != [progress.BarSlots]uint8{6, 1, 0, 0} {
 			t.Errorf("%v: kept %v", bad, got)
 		}

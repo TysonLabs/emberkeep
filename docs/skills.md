@@ -9,23 +9,24 @@ matching sections of [design.md](design.md) and [ui.md](ui.md) change in
 the same pull request.
 
 Each of the four starter weapon families gets a new skill at weapon levels
-2, 4, 6 and 8 (`skill_levels` in `data/progress/progress.json:14`). Today
-those level-ups say "New skill: Coming soon!" (`cmd/emberkeep/levels.go:99`)
-and the Talents & Abilities screen shows padlocked "Coming soon!" tiles
-(docs/ui.md, "Talents & Abilities"). This spec names the sixteen skills,
-gives every number, the data shape, the code each one needs, and the build
-order.
+2, 4, 6 and 8 (`skill_levels` in `data/progress/progress.json`). S1 builds
+the Bow's level-6 Piercing Arrow; that level-up names it and puts it on the
+first empty fighting-bar slot. Skills from later parts still say "New skill:
+Coming soon!" at their levels and have padlocked "Coming soon!" tiles in
+Talents & Abilities. This spec names the sixteen skills, gives every number,
+the data shape, the code each one needs, and the build order.
 
 ## How skills work today (the ground this builds on)
 
 - A weapon is a basic attack and a list of skills (`combat.Weapon`,
-  `internal/combat/combat.go:46`). Place 0 is the basic attack, places 1+
-  are the skills (`Weapon.Pick`, `combat.go:96`). Each family has one
-  skill, its signature: Shield Slam, Rain of Arrows, Burning Ground, Ring
-  of Embers.
-- The Sword & Shield is in code (`combat.SwordAndShield`, `combat.go:110`);
-  the other three are read from `data/weapons/weapons.json` and checked by
-  `skillFile.skill` (`internal/combat/families.go:166`).
+  `internal/combat/combat.go`). Place 0 is the basic attack, places 1+
+  are the skills (`Weapon.Pick`). The Sword & Shield, Fire Staff and Ember
+  Censer each have their signature skill; the Bow has Rain of Arrows and
+  its level-6 Piercing Arrow.
+- All four weapons and their skills are read from
+  `data/weapons/weapons.json`. The Sword & Shield's basic attack, combo and
+  finisher remain in code (`combat.SwordAndShield`) and its file entry must
+  omit `basic`.
 - The skill primitives that exist:
   - **Melee shape**: a sector or a rectangle from the body, from the clip
     (`pose.Action` Reach/Arc/Wide; `combat.Lands`, `combat.go:135`).

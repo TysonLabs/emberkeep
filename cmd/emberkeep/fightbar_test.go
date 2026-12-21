@@ -182,31 +182,38 @@ func TestTheFightingBarFollowsTheLoadout(t *testing.T) {
 	g := &game{}
 	bow := combat.Of(progress.Bow)
 	g.fight.Hold(bow)
+	piercing := 0
+	for i, s := range bow.Skills {
+		if s.ID == "piercing_arrow" {
+			piercing = i + 1
+		}
+	}
 	c := &g.progress.Character
-	c.Weapons[progress.Bow].Level = 5
+	c.Weapons[progress.Bow].Level = 1
 	if row := g.row(); len(row) != 3 || row[1].name != "Rain of Arrows" {
-		t.Fatalf("at level 5 the bar is %+v", row)
+		t.Fatalf("at level 1 the bar is %+v", row)
 	}
 	c.Weapons[progress.Bow].Level = 6
-	c.Loadout[progress.Bow] = [progress.BarSlots]uint8{0, 0, 6, 0}
+	c.Loadout[progress.Bow] = [progress.BarSlots]uint8{6, 1, 0, 0}
 	row := g.row()
-	if len(row) != 4 || row[1].name != "Rain of Arrows" || row[1].key != "1" || row[2].name != "Piercing Arrow" || row[2].key != "3" || row[2].skill != 2 {
+	if len(row) < 3 || row[1].name != "Piercing Arrow" || row[1].key != "1" || row[1].skill != piercing || row[2].name != "Rain of Arrows" || row[2].key != "2" {
 		t.Fatalf("the bar is %+v", row)
 	}
-	// Key 3 holds Piercing Arrow's slot.
-	down := map[int32]bool{int32(rl.KeyThree): true}
-	if !row[2].held(2, 0, false, func(k int32) bool { return down[k] }) || row[1].held(1, 0, false, func(k int32) bool { return down[k] }) {
-		t.Error("key 3 does not hold the third slot alone")
+	// Key 1 holds Piercing Arrow's slot.
+	down := map[int32]bool{int32(rl.KeyOne): true}
+	keyDown := func(k int32) bool { return down[k] }
+	if !row[1].held(1, 0, false, keyDown) || row[2].held(2, 0, false, keyDown) {
+		t.Error("key 1 does not hold the first slot alone")
 	}
 	// A skill off the bar is not aimed.
 	c.Weapons[progress.Bow].Level = 5
-	g.tryAim(2)
+	g.tryAim(piercing)
 	if _, aimed := g.fight.Aimed(); aimed != 0 {
 		t.Error("a locked skill was aimed")
 	}
 	c.Weapons[progress.Bow].Level = 6
-	g.tryAim(2)
-	if _, aimed := g.fight.Aimed(); aimed != 2 {
+	g.tryAim(piercing)
+	if _, aimed := g.fight.Aimed(); aimed != piercing {
 		t.Error("Piercing Arrow was not aimed")
 	}
 }

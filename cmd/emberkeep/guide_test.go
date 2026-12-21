@@ -111,6 +111,42 @@ func TestAbilityDataPlaytestSectionNamesTheCurrentProtocol(t *testing.T) {
 	}
 }
 
+// The S1 skills spec's description of what exists today must move with the
+// implementation, rather than retaining the pre-S1 one-skill data model.
+func TestWeaponSkillsDocsDescribeBuiltS1(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/skills.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(doc)
+	for _, stale := range []string{
+		"Today\nthose level-ups say \"New skill: Coming soon!\"",
+		"Each family has one\n  skill, its signature",
+		"the other three are read from\n  `data/weapons/weapons.json`",
+	} {
+		if strings.Contains(text, stale) {
+			t.Errorf("skills.md retains the pre-S1 claim %q", stale)
+		}
+	}
+	if !strings.Contains(text, "the Bow has Rain of Arrows and\n  its level-6 Piercing Arrow") ||
+		!strings.Contains(text, "All four weapons and their skills are read from") {
+		t.Error("skills.md does not describe the built S1 weapon data")
+	}
+}
+
+// S1 has only two built Bow skills, so both auto-fill the bar and no Bow
+// tile can offer Put on bar yet. The current playtest must not ask for it.
+func TestLoadoutPlaytestOnlyAsksForBuiltS1Controls(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/playtest.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(doc)
+	if strings.Contains(text, "Move a skill with \"Put on bar\"") {
+		t.Error("the S1 playtest asks for a Put on bar button no current skill can show")
+	}
+}
+
 func TestTheWorkshopGuideFitsTheSmallestWindow(t *testing.T) {
 	intro := guideIntro(guideWorkshop, proto.Workshop)
 	introHeight := float32(0)
