@@ -187,6 +187,66 @@ func emberOre(px, py int) rgb {
 	return c
 }
 
+// flame is a warm fire colour: white-gold at heat 1, deep orange at 0.
+func flame(heat float64) rgb {
+	heat = math.Min(1, math.Max(0, heat))
+	return rgb{1.0, 0.45 + 0.5*heat, 0.12 + 0.6*heat*heat}
+}
+
+// torch is a torch's side (#400): a wooden stick up the middle of the
+// tile, where world.Torch's shape is, with its flame at the top. Only the
+// middle shows on the block; the rest is the stick's wood so the smallest
+// mipmaps stay brown.
+func torch(px, py int) rgb {
+	if py < 12 {
+		mid := 1 - math.Abs(float64(px)-15.5)/4
+		return flame(0.35 + 0.5*mid + 0.25*float64(12-py)/12 - 0.2*hash(px, py, 40))
+	}
+	return rgb{0.45, 0.30, 0.16}.scale(0.8 + 0.25*noise(float64(px)/2, float64(py)/5, 41))
+}
+
+// torchTop is the top of a torch's flame: brightest in the middle.
+func torchTop(px, py int) rgb {
+	d := math.Hypot(float64(px)-15.5, float64(py)-15.5)
+	return flame(1 - d/14 - 0.15*hash(px, py, 42))
+}
+
+// lantern is a lantern's side: a dark iron frame round warm glass, with a
+// handle above it, laid where world.Lantern's shape is.
+func lantern(px, py int) rgb {
+	iron := rgb{0.20, 0.19, 0.21}.scale(0.85 + 0.3*hash(px, py, 43))
+	if py < 10 || py > 29 || px < 10 || px > 21 || px == 15 || px == 16 {
+		return iron
+	}
+	mid := 1 - math.Hypot(float64(px)-15.5, float64(py)-19.5)/10
+	return flame(0.45 + 0.5*mid)
+}
+
+// lanternTop is a lantern's lid and base: iron.
+func lanternTop(px, py int) rgb {
+	return rgb{0.22, 0.21, 0.23}.scale(0.8 + 0.3*hash(px, py, 44))
+}
+
+// litWindow is stone round four warm panes of glass, as a window with a
+// fire behind it looks at night (#400).
+func litWindow(px, py int) rgb {
+	inPane := func(p int) bool { return p >= 5 && p <= 26 && p != 15 && p != 16 }
+	if !inPane(px) || !inPane(py) {
+		return stone(px, py).scale(0.85)
+	}
+	glow := 0.55 + 0.3*(1-math.Abs(float64(py)-16)/12) + 0.1*hash(px/3, py/3, 45)
+	return flame(glow)
+}
+
+// embers is the burning heart of a hearth: dark coals with glowing cracks.
+func embers(px, py int) rgb {
+	crack := math.Abs(noise(float64(px)/4, float64(py)/4, 46) - 0.5)
+	if crack < 0.08 {
+		return flame(0.5 - crack*4 + 0.2*hash(px, py, 47))
+	}
+	return rgb{0.16, 0.10, 0.08}.scale(0.7 + 0.6*hash(px/2, py/2, 48))
+}
+
 func missing(px, py int) rgb {
 	if (px/8+py/8)%2 == 0 {
 		return rgb{1, 0, 1}
@@ -195,23 +255,29 @@ func missing(px, py int) rgb {
 }
 
 var painters = [world.TileCount]func(px, py int) rgb{
-	world.TileMissing:   missing,
-	world.TileGrassTop:  grassTop,
-	world.TileGrassSide: grassSide,
-	world.TileDirt:      dirt,
-	world.TileStone:     stone,
-	world.TileSand:      sand,
-	world.TileWater:     water,
-	world.TileLogSide:   logSide,
-	world.TileLogTop:    logTop,
-	world.TileLeaves:    leaves,
-	world.TilePlanks:    planks,
-	world.TileBrick:     brick,
-	world.TileEmberOre:  emberOre,
-	world.TileFlowDown:  flowDown,
-	world.TileFlowUp:    flowUp,
-	world.TileFlowRight: flowRight,
-	world.TileFlowLeft:  flowLeft,
+	world.TileMissing:    missing,
+	world.TileGrassTop:   grassTop,
+	world.TileGrassSide:  grassSide,
+	world.TileDirt:       dirt,
+	world.TileStone:      stone,
+	world.TileSand:       sand,
+	world.TileWater:      water,
+	world.TileLogSide:    logSide,
+	world.TileLogTop:     logTop,
+	world.TileLeaves:     leaves,
+	world.TilePlanks:     planks,
+	world.TileBrick:      brick,
+	world.TileEmberOre:   emberOre,
+	world.TileFlowDown:   flowDown,
+	world.TileFlowUp:     flowUp,
+	world.TileFlowRight:  flowRight,
+	world.TileFlowLeft:   flowLeft,
+	world.TileTorch:      torch,
+	world.TileTorchTop:   torchTop,
+	world.TileLantern:    lantern,
+	world.TileLanternTop: lanternTop,
+	world.TileLitWindow:  litWindow,
+	world.TileEmbers:     embers,
 }
 
 func channel(v float64) uint8 {

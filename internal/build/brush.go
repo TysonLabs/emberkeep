@@ -210,7 +210,7 @@ func (p Plan) Do(w *world.World, b world.BlockID) Edit {
 			glowChanged = glowChanged || was.Glows() != b.Glows()
 		}
 	}
-	return result(changed, glowChanged)
+	return result(w, changed, glowChanged)
 }
 
 // Cube is a cube of blocks lined up on the grid of its size, as Group

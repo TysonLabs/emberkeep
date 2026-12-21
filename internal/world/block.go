@@ -37,12 +37,23 @@ const (
 	Flow6
 	Flow7
 	Falling
+	// Torch, Lantern and LitWindow give light to build with (#400). A
+	// torch and a lantern are small shapes in their cell (Shape): they
+	// hide nothing, and keepers walk through them. A lit window is a whole
+	// block of stone with warm glass, for houses and the Keep.
+	Torch
+	Lantern
+	LitWindow
+	// Embers are the glowing heart of a hearth (#400): the middle block
+	// of each one burns.
+	Embers
 
 	blockCount // number of defined block types; keep last
 )
 
-// GlowReach is how far, in blocks, the light of a glowing block reaches.
-// Edits use it to name every chunk whose lighting may have changed.
+// GlowReach is how far, in blocks, the light of a glowing block reaches:
+// the most any block's Light is. Edits use it to name every chunk whose
+// lighting may have changed.
 const GlowReach = 9
 
 // Face is the side of a block a texture is applied to.
@@ -91,6 +102,12 @@ const (
 	TileFlowUp
 	TileFlowRight
 	TileFlowLeft
+	TileTorch
+	TileTorchTop
+	TileLantern
+	TileLanternTop
+	TileLitWindow
+	TileEmbers
 
 	TileCount // number of tiles; keep last
 )
@@ -103,7 +120,12 @@ type blockInfo struct {
 	// exposed is the tile of a face laid bare inside the block; 0 for its
 	// bottom tile.
 	exposed Tile
-	glows   bool // gives light of its own
+	// light is how far the block's own light reaches, in blocks, up to
+	// GlowReach; 0 for a block that gives none.
+	light int
+	// shape is the small cubes a block that does not fill its cell is
+	// made of, or nil for a whole block.
+	shape *Part
 }
 
 func uniform(t Tile) [3]Tile { return [3]Tile{t, t, t} }
@@ -120,15 +142,47 @@ var blocks = [blockCount]blockInfo{
 	Planks: {name: "planks", solid: true, opaque: true, tiles: uniform(TilePlanks)},
 	Brick:  {name: "brick", solid: true, opaque: true, tiles: uniform(TileBrick)},
 	// Inside, ember ore looks like the stone it is set in.
-	EmberOre: {name: "ember ore", solid: true, opaque: true, tiles: uniform(TileEmberOre), exposed: TileStoneExposed, glows: true},
-	Flow1:    flowing,
-	Flow2:    flowing,
-	Flow3:    flowing,
-	Flow4:    flowing,
-	Flow5:    flowing,
-	Flow6:    flowing,
-	Flow7:    flowing,
-	Falling:  flowing,
+	EmberOre:  {name: "ember ore", solid: true, opaque: true, tiles: uniform(TileEmberOre), exposed: TileStoneExposed, light: 7},
+	Flow1:     flowing,
+	Flow2:     flowing,
+	Flow3:     flowing,
+	Flow4:     flowing,
+	Flow5:     flowing,
+	Flow6:     flowing,
+	Flow7:     flowing,
+	Falling:   flowing,
+	Torch:     {name: "torch", tiles: [3]Tile{FaceTop: TileTorchTop, FaceSide: TileTorch, FaceBottom: TileTorch}, light: 9, shape: torchShape},
+	Lantern:   {name: "lantern", tiles: [3]Tile{FaceTop: TileLanternTop, FaceSide: TileLantern, FaceBottom: TileLanternTop}, light: 9, shape: lanternShape},
+	LitWindow: {name: "lit window", solid: true, opaque: true, tiles: uniform(TileLitWindow), exposed: TileStoneExposed, light: 7},
+	Embers:    {name: "embers", solid: true, opaque: true, tiles: uniform(TileEmbers), light: 9},
+}
+
+// The shapes of the blocks that do not fill their cell, in small cubes
+// (Parts on a side): a torch is a stick 2 small cubes square with its
+// flame on top, as tall as the block; a lantern is a box 4 square and 6
+// tall with a ring on top.
+var (
+	torchShape   = shape(func(x, y, z int) bool { return x >= 3 && x <= 4 && z >= 3 && z <= 4 })
+	lanternShape = shape(func(x, y, z int) bool {
+		return y <= 5 && x >= 2 && x <= 5 && z >= 2 && z <= 5 || y >= 6 && x >= 3 && x <= 4 && z >= 3 && z <= 4
+	})
+)
+
+// shape makes the small cubes of a block's shape.
+func shape(has func(x, y, z int) bool) *Part {
+	p := new(Part)
+	for y := range Parts {
+		for z := range Parts {
+			for x := range Parts {
+				if has(x, y, z) {
+					i, bit := partIndex(x, y, z)
+					p.bits[i] |= bit
+					p.left++
+				}
+			}
+		}
+	}
+	return p
 }
 
 // flowing is every flowing water block: water, with streaks on its sides.
@@ -161,7 +215,26 @@ func (b BlockID) Opaque() bool {
 // Glows reports whether the block gives light of its own: it is drawn
 // lit whatever is round it, and lights the faces near it. Only built-in
 // blocks glow.
-func (b BlockID) Glows() bool { return b < blockCount && blocks[b].glows }
+func (b BlockID) Glows() bool { return b.Light() > 0 }
+
+// Light is how far, in blocks, the block's own light reaches through the
+// air round it: up to GlowReach, and 0 for a block that gives none.
+func (b BlockID) Light() int {
+	if b >= blockCount {
+		return 0
+	}
+	return blocks[b].light
+}
+
+// Shape gives the small cubes of a block that does not fill its cell, a
+// torch or a lantern, or nil for a whole block. It is shared: never change
+// it.
+func (b BlockID) Shape() *Part {
+	if b >= blockCount {
+		return nil
+	}
+	return blocks[b].shape
+}
 
 // Tile returns the atlas tile for one face of the block. An unknown ID, or a
 // face outside the three defined ones, gives TileMissing.

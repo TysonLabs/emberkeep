@@ -199,6 +199,14 @@ Day and night (#400).
   on the trees. At sunrise the rabbits and birds come back.
 - **Other places stay light.** The workshop, the training grounds and
   the dungeons keep the day's light at any hour.
+- **Torches, lanterns and lit windows.** Press X for the Build Library.
+  Put a torch, a lantern and a lit window on your bar. Light up your plot
+  before night falls. Check that the light goes round a wall and not
+  through it, and that you can walk through a torch.
+- **Light a cave.** Take torches down a way in to a cavern. Put them on
+  the floor. Check that the cave round them turns warm and bright.
+- **Hearths burn.** On a new world, the middle of each hearth is glowing
+  embers. Check that it lights the ground round it at night.
 - **For a host:** `-day-minutes 40` makes a day 40 minutes long.
 
 ## What to try in 0.8.6

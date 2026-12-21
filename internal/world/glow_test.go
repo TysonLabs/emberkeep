@@ -6,7 +6,18 @@ import "testing"
 // where there is some, through every way a chunk changes.
 func TestAChunkCountsItsGlowingBlocks(t *testing.T) {
 	if !EmberOre.Glows() || Stone.Glows() || Air.Glows() || CustomBase.Glows() || BlockID(blockCount).Glows() {
-		t.Fatal("only ember ore glows")
+		t.Fatal("ember ore glows, stone, air and others do not")
+	}
+	for _, b := range []BlockID{Torch, Lantern, LitWindow, Embers} {
+		if !b.Glows() {
+			t.Errorf("%v gives no light (#400)", b)
+		}
+	}
+	if Torch.Shape() == nil || Lantern.Shape() == nil || Stone.Shape() != nil || CustomBase.Shape() != nil {
+		t.Error("a torch and a lantern have shapes, whole blocks none")
+	}
+	if n := Torch.Shape().Left(); n != 2*2*Parts {
+		t.Errorf("a torch is %d small cubes, want a stick 2 square and %d tall", n, Parts)
 	}
 	w := new(World)
 	w.FillChunk(0, 0, 0, Stone)

@@ -126,6 +126,54 @@
       },
       "locked_hint": "It is on your build bar.",
       "order": 8
+    },
+    {
+      "id": "block_torch",
+      "name": "Torch",
+      "icon": "block_torch",
+      "chips": [
+        "Block",
+        "Light"
+      ],
+      "body": "A stick with a little fire on top. Put torches round your plot and the night is not so dark.",
+      "unlock": {
+        "type": "place_block",
+        "target": "torch"
+      },
+      "locked_hint": "Find it in the Build Library (X).",
+      "order": 9
+    },
+    {
+      "id": "block_lantern",
+      "name": "Lantern",
+      "icon": "block_lantern",
+      "chips": [
+        "Block",
+        "Light"
+      ],
+      "body": "A small iron box with a warm light inside. Hang it by a door or set it on a wall.",
+      "unlock": {
+        "type": "place_block",
+        "target": "lantern"
+      },
+      "locked_hint": "Find it in the Build Library (X).",
+      "order": 10
+    },
+    {
+      "id": "block_lit_window",
+      "name": "Lit Window",
+      "icon": "block_lit window",
+      "chips": [
+        "Block",
+        "Light"
+      ],
+      "body": "Stone with warm glass. It glows like a room with a fire in it, day and night.",
+      "unlock": {
+        "type": "place_block",
+        "target": "lit window"
+      },
+      "locked_hint": "Find it in the Build Library (X).",
+      "order": 11
     }
   ]
 }

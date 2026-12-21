@@ -345,7 +345,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 	y += 6*ui.Grid + 12
 
 	label("Start from")
-	for i, b := range build.Palette {
+	for i, b := range paintable() {
 		box := ui.Rect{X: r.X + float32(i)*(paintSwatch+2), Y: y, W: paintSwatch, H: paintSwatch}
 		used, over := k.Pressed(box, parts)
 		rl.DrawTexturePro(s.atlas, tileSource(b), s.screen(box), rl.NewVector2(0, 0), 0, rl.White)
@@ -687,6 +687,18 @@ func forgetQuestionLines(name string, width float32, measure func(string) float3
 			line = string(runes[cut:])
 		}
 		out = append(out, line)
+	}
+	return out
+}
+
+// paintable gives the built-in blocks a painted block may start from: the
+// plain whole blocks, not the lights (#400).
+func paintable() []world.BlockID {
+	var out []world.BlockID
+	for _, b := range build.Palette {
+		if b.Shape() == nil && !b.Glows() {
+			out = append(out, b)
+		}
 	}
 	return out
 }

@@ -3,12 +3,11 @@ package main
 import (
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 )
 
 func TestTheSlotUnderAPoint(t *testing.T) {
-	p := planBar(len(build.Palette), 1280, 720)
+	p := planBar(barSlots, 1280, 720)
 	for i, r := range p.slots {
 		if got := slotAt(p.slots, r.X+r.W/2, r.Y+r.H/2); got != i {
 			t.Errorf("the middle of slot %d is slot %d", i, got)
@@ -111,7 +110,7 @@ func TestTheSlotUnderAPointOfTheFightingBar(t *testing.T) {
 		t.Errorf("the gap between slots is slot %d", got)
 	}
 	// The build bar's 8 slots, then the Build Library's button (#311).
-	if n := len(barBoxes(building, 3, 1280, 720)); n != len(build.Palette)+1 {
+	if n := len(barBoxes(building, 3, 1280, 720)); n != barSlots+1 {
 		t.Errorf("the build bar has %d cells", n)
 	}
 }

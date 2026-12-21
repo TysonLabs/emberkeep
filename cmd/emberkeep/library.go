@@ -126,7 +126,7 @@ func (g *game) resetBar() {
 	g.library.holding = false
 }
 
-// libraryItems gives what a tab holds: the 8 blocks, the player's painted
+// libraryItems gives what a tab holds: the built-in blocks, the player's painted
 // own blocks, or their filled blueprint slots, in slot order.
 func (g *game) libraryItems(t libTab) []proto.BarSlot {
 	var out []proto.BarSlot

@@ -70,8 +70,8 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 					var cell [3]int
 					cell[na], cell[ra], cell[ua] = depth, u, v
 					b := c.At(cell[0], cell[1], cell[2])
-					if b == world.Air {
-						continue
+					if b == world.Air || b.Shape() != nil {
+						continue // a torch or a lantern is addParted's
 					}
 					x, y, z := origin[0]+cell[0], origin[1]+cell[1], origin[2]+cell[2]
 					nx, ny, nz := x+s.offset[0], y+s.offset[1], z+s.offset[2]

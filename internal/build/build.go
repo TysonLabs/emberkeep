@@ -100,18 +100,46 @@ func overlaps(k Box, x, y, z int) bool {
 
 // ChunksOf lists the chunks to draw again when the blocks of the cells
 // changed, as an Edit's Chunks does: the server sends them when water
-// moves (#388).
-func ChunksOf(cells [][3]int) [][3]int { return result(cells, false).Chunks }
+// moves (#388). Water moving does not change where the light of glowing
+// blocks goes (light passes water as it passes air), so it does not widen
+// the list as an edit near one does.
+func ChunksOf(cells [][3]int) [][3]int { return result(nil, cells, false).Chunks }
 
 // result lists the chunks to draw again for a set of changed cells: each
 // cell's own chunk, and the chunk next door for a cell on a chunk border,
 // because that neighbour's faces against the cell may now show or hide.
 // When a glow changed it also includes every chunk its light can reach.
-func result(changed [][3]int, glowChanged bool) Edit {
+// So does a change near a glowing block: light goes round walls and not
+// through them (#400), so a block put in its way, or taken out, changes
+// the light in every chunk it could reach. A nil world skips that.
+func result(w *world.World, changed [][3]int, glowChanged bool) Edit {
 	if len(changed) == 0 {
 		return Edit{}
 	}
 	seen := map[[3]int]bool{}
+	lit := map[[3]int]bool{} // chunks with a glowing block, by chunk
+	nearLight := func(c [3]int) bool {
+		if w == nil {
+			return false
+		}
+		for cy := max(0, c[1]-world.GlowReach) / world.ChunkSize; cy <= min(world.WorldSizeY-1, c[1]+world.GlowReach)/world.ChunkSize; cy++ {
+			for cz := max(0, c[2]-world.GlowReach) / world.ChunkSize; cz <= min(world.WorldSizeZ-1, c[2]+world.GlowReach)/world.ChunkSize; cz++ {
+				for cx := max(0, c[0]-world.GlowReach) / world.ChunkSize; cx <= min(world.WorldSizeX-1, c[0]+world.GlowReach)/world.ChunkSize; cx++ {
+					k := [3]int{cx, cy, cz}
+					has, ok := lit[k]
+					if !ok {
+						ch := w.Chunk(cx, cy, cz)
+						has = ch != nil && ch.Glowing() > 0
+						lit[k] = has
+					}
+					if has {
+						return true
+					}
+				}
+			}
+		}
+		return false
+	}
 	for _, c := range changed {
 		home := [3]int{c[0] / world.ChunkSize, c[1] / world.ChunkSize, c[2] / world.ChunkSize}
 		seen[home] = true
@@ -124,7 +152,7 @@ func result(changed [][3]int, glowChanged bool) Edit {
 				}
 			}
 		}
-		if glowChanged {
+		if glowChanged || nearLight(c) {
 			lo := [3]int{max(0, c[0]-world.GlowReach), max(0, c[1]-world.GlowReach), max(0, c[2]-world.GlowReach)}
 			hi := [3]int{min(world.WorldSizeX-1, c[0]+world.GlowReach), min(world.WorldSizeY-1, c[1]+world.GlowReach), min(world.WorldSizeZ-1, c[2]+world.GlowReach)}
 			for cy := lo[1] / world.ChunkSize; cy <= hi[1]/world.ChunkSize; cy++ {
@@ -153,9 +181,12 @@ func result(changed [][3]int, glowChanged bool) Edit {
 	return Edit{Changed: len(changed), Chunks: chunks, GlowChanged: glowChanged}
 }
 
-// Palette is the blocks a player can place, in hotbar order.
+// Palette is the blocks a player can place, in the Build Library's order
+// (proto.BarSlot Index). A new player's bar holds the first 8; the lights
+// after them (#400) are put on the bar from the Library.
 var Palette = []world.BlockID{
 	world.Planks, world.Brick, world.Stone, world.Dirt, world.Grass, world.Sand, world.Log, world.Leaves,
+	world.Torch, world.Lantern, world.LitWindow,
 }
 
 // DefaultSize is the brush a player starts with: 2 blocks, which is 1 m.
@@ -248,7 +279,7 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 			}
 		}
 	}
-	e := result(changed, glowChanged)
+	e := result(w, changed, glowChanged)
 	e.Changed = len(changed)
 	return e
 }

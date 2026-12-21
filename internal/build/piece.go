@@ -150,7 +150,7 @@ func PlacePieceIf(w *world.World, p Piece, b world.BlockID, may May, keepOut ...
 		!w.AddPiece(p.Cell[0], p.Cell[1], p.Cell[2], p.Sub[0], p.Sub[1], p.Sub[2], b) {
 		return Edit{}
 	}
-	return result([][3]int{p.Cell}, was.Glows() != w.At(p.Cell[0], p.Cell[1], p.Cell[2]).Glows())
+	return result(w, [][3]int{p.Cell}, was.Glows() != w.At(p.Cell[0], p.Cell[1], p.Cell[2]).Glows())
 }
 
 // BreakPieceIf takes one piece away, if the block it is in may be changed.
@@ -160,7 +160,7 @@ func BreakPieceIf(w *world.World, p Piece, may May) Edit {
 	if !may.allows(x, y, z) || !w.TakePiece(x, y, z, p.Sub[0], p.Sub[1], p.Sub[2]) {
 		return Edit{}
 	}
-	return result([][3]int{p.Cell}, was.Glows() != w.At(x, y, z).Glows())
+	return result(w, [][3]int{p.Cell}, was.Glows() != w.At(x, y, z).Glows())
 }
 
 // boxesOverlap reports whether two boxes share any space. Touching faces do
@@ -247,7 +247,7 @@ func PlacePiecesIf(w *world.World, p Piece, size int, b world.BlockID, may May, 
 		}
 	}
 	if e.Changed > 0 {
-		e.Chunks = result([][3]int{p.Cell}, e.GlowChanged).Chunks
+		e.Chunks = result(w, [][3]int{p.Cell}, e.GlowChanged).Chunks
 	}
 	return e
 }
@@ -263,7 +263,7 @@ func BreakPiecesIf(w *world.World, p Piece, size int, may May) Edit {
 		}
 	}
 	if e.Changed > 0 {
-		e.Chunks = result([][3]int{p.Cell}, e.GlowChanged).Chunks
+		e.Chunks = result(w, [][3]int{p.Cell}, e.GlowChanged).Chunks
 	}
 	return e
 }
