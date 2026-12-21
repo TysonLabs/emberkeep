@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm; party_health makes the end stronger for 1 to 4 keepers at the start (#326). party (#326) makes the solo dungeons' enemies stronger for 1 to 4 keepers at the start (solo_health, less than party_health), brings more foes into each room (solo_foes, end_foes: the solo dungeons fewer), and sets downed and revive: a friend standing within reach for seconds helps a downed keeper up with health and safe seconds; a keeper alone has second_winds (end_second_winds in the end dungeon) per run, each getting them up after wind_seconds. enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. foe_level is the level of a dungeon's foes, within its levels; a foe's own level makes a mini-boss, a strong foe or the end boss higher (#367 part 2). A keeper whose keeper level is below a foe's does less harm to it (data/progress/progress.json level_power); the Nature Elemental's seedlings have the end's foe_level. Starting points to tune by playtest.",
+  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm, and are tuned by the deterministic fight in internal/server/bossbalance_test.go (#367 part 5: about 2-3 minutes for a party at the level band, no realistic win for a level 1 party); party_health makes the end stronger for 1 to 4 keepers at the start (#326). party (#326) makes the solo dungeons' enemies stronger for 1 to 4 keepers at the start (solo_health, less than party_health), brings more foes into each room (solo_foes, end_foes: the solo dungeons fewer), and sets downed and revive: a friend standing within reach for seconds helps a downed keeper up with health and safe seconds; a keeper alone has second_winds (end_second_winds in the end dungeon) per run, each getting them up after wind_seconds. enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. foe_level is the level of a dungeon's foes, within its levels; a foe's own level makes a mini-boss, a strong foe or the end boss higher (#367 part 2). A keeper whose keeper level is below a foe's does less harm to it (data/progress/progress.json level_power); the Nature Elemental's seedlings have the end's foe_level. Starting points to tune by playtest.",
   "tier": "spring",
   "title": "Spring Dungeons",
   "dungeons": [
@@ -79,13 +79,13 @@
     ],
     "locked": "Clear each Spring dungeon once to open!",
     "boss": {
-      "health": 1500,
+      "health": 2800,
       "phases": [0.66, 0.33],
       "seedlings": 4,
       "seedling_health": 30,
       "pause": 1.0,
       "weak": 2.0,
-      "mend": {"seconds": 3, "heal": 60, "per_seedling": 40, "radius": 4.5},
+      "mend": {"seconds": 3, "heal": 30, "per_seedling": 10, "radius": 4.5},
       "attacks": {
         "root_sweep": {"harm": 22, "windup": 1.4, "radius": 10, "arc": 110},
         "root_slam": {"harm": 18, "windup": 1.2, "radius": 2.2},

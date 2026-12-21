@@ -94,7 +94,7 @@ and any drop in frame rate.
   some, walk far away (about 90 blocks) and come back. Break a block a
   bird stands on: it flies off.
 
-Progression (#367 parts 1, 2 and 4). Report whether levels feel like power
+Progression (#367 parts 1, 2, 4 and 5). Report whether levels feel like power
 and grinding feels worth it, with your keeper level and weapon.
 
 - **Levels give power.** Each weapon level makes that weapon hit 6% harder;
@@ -120,6 +120,15 @@ and grinding feels worth it, with your keeper level and weapon.
 - **First clear of the day.** Each dungeon's first clear of the day gives
   +100 XP more ("First clear today!"). Clear it again: no bonus until the
   next day (the server computer's day).
+- **The end boss needs levels** (#367 part 5, #422). The Nature Elemental
+  has 2800 health (was 1500), and Blossom Mending heals 30, plus 10 for
+  each seedling still growing (was 60 plus 40). At Keeper Level 9 with a
+  level 9 weapon, a party should calm it in about 2 to 3 minutes, and one
+  keeper alone in about 3 (the Ember Censer alone in about 4 to 5). A new
+  keeper's blows do a quarter of their harm to it: a level 1 party should
+  not be able to win. Report your time, party size, Keeper Levels and
+  weapon levels, and whether the fight felt too long or too short. Report
+  if any one hit took more than about a third of your health.
 
 Weapon skills, part S1 (#371, #381). Report whether the bar and the
 Talents & Abilities tiles are easy to understand.
