@@ -87,6 +87,14 @@ A taller world with smaller hexagons and a big Heart (#368).
   down into the Chasm where the three waterfalls land: spray rises from
   each. Report a bird inside a wall, a beam in the wrong place, banners
   that tear apart, or a lower frame rate near the Keep.
+- **The Keep on the horizon and the Heartfire (#431).** Stand on your own
+  land and look towards the Heart. The Keep stands clear against the sky,
+  less hazy than the land round it. On top of the Spire the Heartfire
+  burns, with grey smoke rising by day. At night the Keep's windows glow
+  from far away, the Heartfire is the brightest thing in the world, and a
+  faint column of light rises from it into the sky. Report a plot from
+  which you cannot see the Keep or the Heartfire's glow, a seam or a jump
+  in the Keep as you walk towards it, or a lower frame rate on your land.
 
 - **The Hearthyard (#429).** Go in through the Keep's gate: the hearth,
   then a fountain with a giant holding up a brazier of embers, houses,

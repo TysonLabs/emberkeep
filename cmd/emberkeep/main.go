@@ -114,7 +114,6 @@ func main() {
 	third := flag.Bool("third", false, "start in the third-person view")
 	flag.Float64Var(&startPitch, "pitch", 0, "tilt the start view up by this many degrees (down below 0), for example 30 to see the top of the Keep from a plot; 0 keeps the view along the road")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
-	flag.BoolVar(&farDemo, "far-demo", false, "put a stand-in tower 160 blocks tall in the middle of the Heart, in this game's copy of the world only, and draw that hexagon as a far piece with a beacon on the tower, to check the far view (#368)")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
@@ -159,6 +158,7 @@ func main() {
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
+	flag.BoolVar(&benchStill, "bench-still", false, "with -bench: keep the camera where it starts (-x, -z, -face, -pitch) instead of flying, for example on a far plot looking at the Keep (#369 K4)")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
@@ -288,6 +288,10 @@ func main() {
 	}
 	if !(benchLow == 0 || benchLow >= 2 && benchLow <= 100) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench-low must be from 2 to 100 blocks")
+		os.Exit(2)
+	}
+	if benchStill && (*bench == 0 || benchLow != 0 || benchSkills) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -bench-still needs -bench, and not -bench-low or -bench-skills")
 		os.Exit(2)
 	}
 	if benchSkills && (*bench == 0 || benchLow != 0) {
@@ -1698,9 +1702,10 @@ var startLook look
 // frame, after input handling has begun.
 type loadProgress struct {
 	loaded, total int
+	far           bool // the Keep's far piece is still being made (far.go)
 }
 
-func (p loadProgress) done() bool { return p.loaded == p.total }
+func (p loadProgress) done() bool { return p.loaded == p.total && !p.far }
 func (p *loadProgress) add(n int) { p.loaded += n }
 func (p *loadProgress) restart()  { p.loaded = 0 }
 
@@ -1764,11 +1769,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-	var farHeart heartDemoPlan
 	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build(), func() {
-		if farDemo {
-			farHeart = prepareHeartDemo(valley, g.land)
-		}
 		if lightsDemo {
 			prepareLightsDemo(valley, g.to)
 		}
@@ -1849,9 +1850,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	propMaterial = loadPropMaterial()
 	sc.setLand(g.land)
 	sc.alive = newKeepAlive(g.land, valley)
-	if farDemo {
-		sc.addFar(farHeart.piece(valley))
-	}
 	sc.props = newProps(valley)
 	sc.props.grows = func(x, z int) bool {
 		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
@@ -1880,6 +1878,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	shown := false // the -demo wall has been built
 
 	loading, settled := loadProgress{total: len(chunks)}, 0
+	loading.far = sc.startKeepFar(valley, g.land) // the Keep seen from far away (K4)
 	sc.took = func(c [3]int) { watch.took(c) }
 	var alive pulse
 	stalled := false
@@ -1899,6 +1898,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			glog.Printf("the look is now %s: drawing the land again", sc.look)
 		}
 		loading.add(sc.receive(meshes))
+		if sc.collectFar() {
+			loading.far = false
+		}
 		stalled = watch.look(loading.loaded, sc.faces, time.Now())
 		alive.beat(g, sc, time.Now())
 
@@ -2076,6 +2078,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			loading.restart()
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
+				loading.far = sc.startKeepFar(valley, g.land)
 			}
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
@@ -2121,6 +2124,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if benchSkills {
 				volleyed = benchSkillsAt(g, flown, volleyed) // the camera stays with the player
+			} else if benchStill {
+				// The camera stays where it started, looking where it looked.
 			} else {
 				benchPath(&g.cam, flown, benchLow, g.land.Ground)
 			}

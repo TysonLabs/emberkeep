@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"testing"
@@ -893,5 +894,40 @@ func TestTheFirstPiecesAreStamped(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// The Heartfire burns over the Spire, the tower with the brazier, and the
+// Crag's reach holds the Keep's towers, walls and halls (#369 K4: the far
+// view is made of the columns within it).
+func TestTheHeartfireIsOnTheSpireAndTheKeepIsInTheCragsReach(t *testing.T) {
+	p := MustShipped()
+	x, z, ok := p.HeartfireAt()
+	if !ok || x != 0 || z != -90 {
+		t.Errorf("the Heartfire is at %d, %d (%v), want over the Spire at 0, -90", x, z, ok)
+	}
+	reach := float64(p.CragReach())
+	if reach != float64(p.Crag.Radius+cragOut) {
+		t.Errorf("the Crag's reach is %v", reach)
+	}
+	in := func(what string, x, z, out float64) {
+		if math.Hypot(x, z)+out > reach {
+			t.Errorf("%s reaches %.0f from the middle, past the Crag's reach %v", what, math.Hypot(x, z)+out, reach)
+		}
+	}
+	for _, tw := range p.Towers {
+		in(tw.Name, float64(tw.At[0]), float64(tw.At[1]), float64(tw.Radius+2))
+	}
+	for _, w := range p.Walls {
+		for _, pt := range w.Points {
+			in(w.Name, float64(pt[0]), float64(pt[1]), float64(w.Thickness+buttressDeep))
+		}
+	}
+	for _, h := range p.Halls {
+		in(h.Name, float64(h.Min[0]), float64(h.Min[1]), 0)
+		in(h.Name, float64(h.Max[0]), float64(h.Max[1]), 0)
+	}
+	if _, _, ok := (&Plan{}).HeartfireAt(); ok {
+		t.Error("a plan with no brazier has a Heartfire")
 	}
 }

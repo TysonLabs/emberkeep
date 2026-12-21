@@ -425,3 +425,68 @@ func TestKeepMistIsCentredOnTheKeep(t *testing.T) {
 		t.Fatalf("KeepMist middle = (%v, %v, %v), Keep Site = (%d, %d)", x, z, ok, s.X, s.Z)
 	}
 }
+
+// The Heartfire is seen from every plot (docs/keep.md "The far view",
+// K4): from where each of 18 players starts, or a few steps aside when a
+// tree stands in front, the line from the keeper's
+// eye to the Heartfire's light meets no block. Its flame, drawn from block
+// keep.Heartfire up as tall as its size, stands behind the Keep's own
+// towers from about half the plots; the column of light the game draws
+// over it by night is seen from them all, within heartfireSeen blocks over
+// the flame's foot (the glow in the air over the flame is drawn over what
+// hides it).
+func TestTheHeartfireIsSeenFromEveryPlot(t *testing.T) {
+	l := New(testSeed, MaxPlayers)
+	w := l.Generate()
+	fx, fy, fz, ok := l.KeepHeartfire()
+	if !ok {
+		t.Fatal("the Keep has no Heartfire")
+	}
+	g := l.Grid()
+	hx, hz := g.Centre(hexgrid.Hex{})
+	flames := 0
+	for i := 1; i <= MaxPlayers; i++ {
+		x, z := g.Centre(hexgrid.Place(i))
+		d := math.Hypot(hx-x, hz-z)
+		x, z = x+(hx-x)/d*9, z+(hz-z)/d*9 // where the server starts player i
+		seen := -1.0
+		// From the start, or a few steps aside when a tree stands in
+		// front of it.
+		for _, aside := range []float64{0, 4, -4, 8, -8} {
+			if seen >= 0 {
+				break
+			}
+			ex, ez := x-(hz-z)/d*aside, z+(hx-x)/d*aside
+			eye := [3]float64{ex, float64(l.Ground(int(ex), int(ez))) + physics.EyeHeight, ez}
+			for up := heartfireFlame / 2.0; up <= heartfireSeen; up += 4 {
+				to := [3]float64{fx, fy + up, fz}
+				dir := [3]float64{to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]}
+				n := math.Sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2])
+				for a := range dir {
+					dir[a] /= n
+				}
+				if _, _, hit := view.Pick(w, eye, dir, n); !hit {
+					seen = up
+					break
+				}
+			}
+		}
+		switch {
+		case seen < 0:
+			t.Errorf("from player %d's start, %.0f blocks away, the Heartfire's light is hidden up to %d blocks over it", i, math.Hypot(fx-x, fz-z), heartfireSeen)
+		case seen <= heartfireFlame:
+			flames++
+		default:
+			t.Logf("from player %d's start, %.0f blocks away, the flame is hidden and its light seen from %.0f blocks over it", i, math.Hypot(fx-x, fz-z), seen)
+		}
+	}
+	t.Logf("the flame itself is seen from %d of %d starts", flames, MaxPlayers)
+}
+
+// heartfireFlame is how tall the Heartfire's flame is drawn, in blocks (the
+// game's farBeacon size, docs/keep.md "The Heartfire").
+const heartfireFlame = 28
+
+// heartfireSeen is how far over the flame's foot, in blocks, the
+// Heartfire's light must be seen from every start.
+const heartfireSeen = 160

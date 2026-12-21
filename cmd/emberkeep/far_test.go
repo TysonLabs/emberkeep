@@ -1,13 +1,12 @@
 package main
 
 import (
-	"context"
 	"math"
+	"reflect"
 	"testing"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
-	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -58,26 +57,6 @@ func TestABeaconIsSeenFromTheFarthestPlot(t *testing.T) {
 	}
 }
 
-func TestFarDemoWorldIsFinishedBeforeInitialMeshing(t *testing.T) {
-	w := new(world.World)
-	land := worldgen.New(3, 1)
-	var plan heartDemoPlan
-	seen := make(chan bool, 1)
-	results := startInitialMeshing(context.Background(), w, [][3]int{{0, 0, 0}}, 1,
-		func(w *world.World, _, _, _ int) *mesh.ChunkMesh {
-			x, y, z := int(plan.beacon.at[0]), int(plan.beacon.at[1])-5, int(plan.beacon.at[2])
-			seen <- w.At(x, y, z) == world.Stone
-			return new(mesh.ChunkMesh)
-		}, func() {
-			plan = prepareHeartDemo(w, land)
-		})
-	for range results {
-	}
-	if !<-seen {
-		t.Fatal("initial meshing began before the far-demo tower was finished")
-	}
-}
-
 func TestClearingFarViewReleasesItsGlowTexture(t *testing.T) {
 	old := unloadFarTexture
 	defer func() { unloadFarTexture = old }()
@@ -95,5 +74,79 @@ func TestClearingFarViewReleasesItsGlowTexture(t *testing.T) {
 	s.dropFarGlow()
 	if len(unloaded) != 1 {
 		t.Fatalf("dropping the cleared glow unloaded it %d times", len(unloaded))
+	}
+}
+
+// A round far piece is the columns of chunks within its round of the
+// middle: it covers no chunk of the box's corners, and it is far by its
+// distance across the level from that round.
+func TestARoundFarPieceIsItsColumns(t *testing.T) {
+	p := newFarPieceBox([3]int{1000 - 200, 224, 1000 - 200}, [3]int{1000 + 200, 512, 1000 + 200})
+	p.middle[0], p.middle[2] = 1000, 1000
+	p.round = 200
+	for _, c := range []struct {
+		m      [3]float64
+		covers bool
+	}{
+		{[3]float64{1008, 240, 1008}, true},  // the middle
+		{[3]float64{1180, 240, 1008}, true},  // its nearest point 160 out
+		{[3]float64{1180, 240, 1180}, false}, // a corner of the box: 226 out
+		{[3]float64{1008, 208, 1008}, false}, // under the box
+	} {
+		if got := p.covers(c.m); got != c.covers {
+			t.Errorf("the chunk at %v: covers %v, want %v", c.m, got, c.covers)
+		}
+	}
+	// From a corner of the box, 283 from the middle, it is near; from 600
+	// out it is far.
+	if p.far([3]float64{1200, 300, 1200}) || !p.far([3]float64{1600, 300, 1000}) {
+		t.Error("the round piece is far from the wrong places")
+	}
+}
+
+// The Keep's far piece (K4) is made from the blocks the game has: its
+// outline keeps its triangle budget (docs/keep.md "The far view": at most
+// 30,000), its lights theirs, the same world gives the same piece, and
+// the Heartfire burns over the Spire, at the top of the world.
+func TestTheKeepsFarPieceKeepsItsBudget(t *testing.T) {
+	for _, players := range []int{1, worldgen.MaxPlayers} {
+		l := worldgen.New(7, players)
+		w := l.Generate()
+		k := keepFarOf(l)
+		if !k.ok {
+			t.Fatal("the land has no Keep to see far away")
+		}
+		m := makeKeepFar(w, k)
+		outline, lights := m.outline.VertexCount()/3, m.lights.VertexCount()/3
+		t.Logf("%d players: the Keep's outline has %d triangles, its lights %d", players, outline, lights)
+		if outline > keepOutlineMost || outline < keepOutlineMost/4 {
+			t.Errorf("%d players: the outline has %d triangles, want at most %d (and a whole Keep)", players, outline, keepOutlineMost)
+		}
+		if lights > keepLightsMost || lights == 0 {
+			t.Errorf("%d players: the lights have %d triangles, want 1 to %d", players, lights, keepLightsMost)
+		}
+		if again := makeKeepFar(w, k); !reflect.DeepEqual(again.outline, m.outline) || !reflect.DeepEqual(again.lights, m.lights) {
+			t.Errorf("%d players: the same world gave another far piece", players)
+		}
+		x, z, _, _, _ := l.KeepFar()
+		if b := k.beacon; b.at[1] < world.WorldSizeY-1 || math.Hypot(b.at[0]-x, b.at[2]-(z-90)) > 0.5 || b.size <= 0 {
+			t.Errorf("%d players: the Heartfire is %+v", players, b)
+		}
+	}
+}
+
+// The Heartfire burns day and night, brightest at night.
+func TestTheHeartfireBurnsDayAndNight(t *testing.T) {
+	if day, night := heartfireLight(0), heartfireLight(1); !(day > 0 && day < night && night == 1) {
+		t.Errorf("the Heartfire burns %v by day and %v by night", day, night)
+	}
+	// The fog round the Keep is lighter than the air's, out to the far
+	// side of its Chasm.
+	z := keepZone(worldgen.New(7, 1))
+	if !z.on || z.inner >= z.outer || z.inner < 262 {
+		t.Errorf("the fog round the Keep is %+v", z)
+	}
+	if fogAt(keepFog, 700) >= fogAt(airFog, 700) {
+		t.Error("the Keep's fog is not lighter than the air's")
 	}
 }

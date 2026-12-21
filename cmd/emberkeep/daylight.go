@@ -113,6 +113,7 @@ func (s *scene) setDaylight(hour, daySeconds float64) {
 		s.wild.dim = s.day.tint
 	}
 	s.alive.update(hour, daySeconds)
+	s.lightFar()
 }
 
 // setCoded tells the block shader whether the colours it is given next

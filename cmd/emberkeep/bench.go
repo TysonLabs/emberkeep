@@ -22,6 +22,10 @@ var benchSeconds float64
 // #387). 0 is the usual flight, high over the hills.
 var benchLow float64
 
+// benchStill keeps the camera where it starts for the whole of -bench
+// (-bench-still), to measure one view, such as the Keep from a far plot.
+var benchStill bool
+
 // benchWarmUp is how many frames at the start of the flight are not counted,
 // while the graphics driver settles.
 const benchWarmUp = 20

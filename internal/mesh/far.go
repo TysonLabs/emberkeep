@@ -21,6 +21,25 @@ import (
 // look side by side are joined. The same blocks always give the same
 // mesh. Positions are in blocks from lo.
 func Silhouette(w *world.World, lo, hi [3]int, cell int) Mesh {
+	return SilhouetteOf(w, lo, hi, cell, Outline{})
+}
+
+// Outline narrows what SilhouetteOf makes of a box.
+type Outline struct {
+	// Columns, when set, says which columns of cells are the outline's:
+	// it is asked with the lowest x and z of a cell's blocks. A cell in
+	// another column makes no faces, but still hides the faces of its
+	// neighbours that it covers, as a cell just outside the box does.
+	Columns func(x, z int) bool
+	// Look, when set, gives the look a block is counted and drawn as, so
+	// that shades of one stone, which cannot be told apart far away, are
+	// joined into larger faces.
+	Look func(world.BlockID) world.BlockID
+}
+
+// SilhouetteOf is Silhouette, with only the columns of cells o.Columns
+// takes, and blocks counted as o.Look gives.
+func SilhouetteOf(w *world.World, lo, hi [3]int, cell int, o Outline) Mesh {
 	var m Mesh
 	if cell < 1 {
 		return m
@@ -35,13 +54,33 @@ func Silhouette(w *world.World, lo, hi [3]int, cell int) Mesh {
 	at := func(c [3]int) world.BlockID {
 		return looks[((c[1]+1)*m2+c[2]+1)*m0+c[0]+1]
 	}
-	for cy := -1; cy <= n[1]; cy++ {
-		for cz := -1; cz <= n[2]; cz++ {
-			for cx := -1; cx <= n[0]; cx++ {
-				looks[((cy+1)*m2+cz+1)*m0+cx+1] = cellLook(w, lo, [3]int{cx, cy, cz}, cell)
+	// Which columns of cells make faces, and which are looked at: those
+	// and their neighbours.
+	cols := make([]bool, n[0]*n[2])
+	need := make([]bool, m0*m2)
+	for cz := range n[2] {
+		for cx := range n[0] {
+			if o.Columns != nil && !o.Columns(lo[0]+cx*cell, lo[2]+cz*cell) {
+				continue
+			}
+			cols[cz*n[0]+cx] = true
+			for dz := 0; dz <= 2; dz++ {
+				for dx := 0; dx <= 2; dx++ {
+					need[(cz+dz)*m0+cx+dx] = true
+				}
 			}
 		}
 	}
+	for cy := -1; cy <= n[1]; cy++ {
+		for cz := -1; cz <= n[2]; cz++ {
+			for cx := -1; cx <= n[0]; cx++ {
+				if need[(cz+1)*m0+cx+1] {
+					looks[((cy+1)*m2+cz+1)*m0+cx+1] = cellLook(w, lo, [3]int{cx, cy, cz}, cell, o.Look)
+				}
+			}
+		}
+	}
+	ours := func(c [3]int) bool { return cols[c[2]*n[0]+c[0]] }
 	// One plane of faces at a time, for each side, joined as the chunk
 	// mesher joins them: in rows, then rows of the same width.
 	for i := range sides {
@@ -55,7 +94,7 @@ func Silhouette(w *world.World, lo, hi [3]int, cell int) Mesh {
 					var c [3]int
 					c[na], c[ra], c[ua] = depth, r, u
 					b := at(c)
-					if b == world.Air {
+					if b == world.Air || !ours(c) {
 						continue
 					}
 					next := c
@@ -78,7 +117,7 @@ func Silhouette(w *world.World, lo, hi [3]int, cell int) Mesh {
 
 // cellLook is the look of one cell: Air when fewer than half its blocks
 // are opaque, else the opaque block it has most of.
-func cellLook(w *world.World, lo, c [3]int, cell int) world.BlockID {
+func cellLook(w *world.World, lo, c [3]int, cell int, look func(world.BlockID) world.BlockID) world.BlockID {
 	// The opaque blocks in the cell and how many of each; a cell has few
 	// kinds, and custom blocks (#297) have IDs past 255.
 	type kind struct {
@@ -94,6 +133,9 @@ func cellLook(w *world.World, lo, c [3]int, cell int) world.BlockID {
 				b := w.At(x, y, z)
 				if !b.Opaque() {
 					continue
+				}
+				if look != nil {
+					b = look(b)
 				}
 				opaque++
 				i := 0
@@ -159,4 +201,76 @@ func (m *Mesh) joinCells(plane []world.BlockID, wide, high int, s *side, depth, 
 			m.addRect(lo, size, s, &f)
 		}
 	}
+}
+
+// FarLights builds the lights of an outline (SilhouetteOf, with the same
+// box, cell and columns): for each face of a cell that has blocks that
+// glow (lit) in it facing out into a block that is not opaque, a flat
+// square on that face, a little out from it, in colour c made brighter
+// the more of the face's blocks glow (share of a face that makes it
+// full: full). Drawn with additive blending at night, the lit windows of
+// a far castle show as points of warm light. Positions are in blocks
+// from lo; the mesh has no texture.
+func FarLights(w *world.World, lo, hi [3]int, cell int, o Outline, lit func(world.BlockID) bool, c [3]uint8, full float64) Mesh {
+	var m Mesh
+	if cell < 1 || lit == nil {
+		return m
+	}
+	type key struct {
+		cell [3]int
+		side int
+	}
+	count := map[key]int{}
+	var order []key
+	cols := map[[2]int]bool{}
+	ours := func(x, z int) bool {
+		cx, cz := lo[0]+(x-lo[0])/cell*cell, lo[2]+(z-lo[2])/cell*cell
+		k := [2]int{cx, cz}
+		v, known := cols[k]
+		if !known {
+			v = o.Columns == nil || o.Columns(cx, cz)
+			cols[k] = v
+		}
+		return v
+	}
+	for x := lo[0]; x < hi[0]; x++ {
+		for z := lo[2]; z < hi[2]; z++ {
+			if !ours(x, z) {
+				continue
+			}
+			for y := lo[1]; y < min(hi[1], w.Ceiling(x, z)); y++ {
+				if !lit(w.At(x, y, z)) {
+					continue
+				}
+				for i := range sides {
+					d := sides[i].offset
+					if w.At(x+d[0], y+d[1], z+d[2]).Opaque() {
+						continue
+					}
+					k := key{[3]int{(x - lo[0]) / cell, (y - lo[1]) / cell, (z - lo[2]) / cell}, i}
+					if count[k] == 0 {
+						order = append(order, k)
+					}
+					count[k]++
+				}
+			}
+		}
+	}
+	const out = 0.25 // how far out from the cell's face, in blocks
+	for _, k := range order {
+		s := &sides[k.side]
+		share := min(1, float64(count[k])/(float64(cell*cell)*full))
+		col := [3]uint8{uint8(float64(c[0])*share + 0.5), uint8(float64(c[1])*share + 0.5), uint8(float64(c[2])*share + 0.5)}
+		for _, cr := range corners {
+			for a := range 3 {
+				kk := 0.5 + s.normal[a]*0.5 + s.right[a]*(cr[0]-0.5) + s.up[a]*(cr[1]-0.5)
+				m.Positions = append(m.Positions, float32(k.cell[a]*cell)+float32(cell)*kk+s.normal[a]*out)
+			}
+			m.UVs = append(m.UVs, 0, 0)
+			m.Repeats = append(m.Repeats, 0, 0)
+			m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
+			m.Colors = append(m.Colors, col[0], col[1], col[2], 255)
+		}
+	}
+	return m
 }

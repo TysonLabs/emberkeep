@@ -137,3 +137,108 @@ func TestASilhouetteOfCustomBlocks(t *testing.T) {
 		t.Fatalf("a lone cell has %d vertices, want 6 faces", m.VertexCount())
 	}
 }
+
+// Only the columns an outline takes make faces, and a cell in another
+// column still hides the face of its neighbour that it covers (#369 K4:
+// the Keep's outline is the columns round its Crag).
+func TestAnOutlineMakesFacesOnlyInItsColumns(t *testing.T) {
+	w := new(world.World)
+	// A slab 8 cells long and one cell high, across two halves of the box.
+	for x := 0; x < 32; x++ {
+		for z := 0; z < 4; z++ {
+			for y := 200; y < 204; y++ {
+				w.Set(x, y, z, world.Stone)
+			}
+		}
+	}
+	lo, hi := [3]int{0, 200, 0}, [3]int{32, 204, 4}
+	west := func(x, z int) bool { return x < 16 }
+	m := SilhouetteOf(w, lo, hi, 4, Outline{Columns: west})
+	if m.VertexCount() == 0 {
+		t.Fatal("the west half has no faces")
+	}
+	for i := 0; i < m.VertexCount(); i++ {
+		if x := m.Positions[i*3]; x > 16 {
+			t.Fatalf("vertex %d is at x %v, in the columns left out", i, x)
+		}
+		// No face stands at x 16, between the halves: the east half
+		// hides it.
+		if m.Positions[i*3] == 16 && m.Normals[i*3] == 1 {
+			t.Fatalf("vertex %d is on a face the east half covers", i)
+		}
+	}
+	all := Silhouette(w, lo, hi, 4)
+	if m.VertexCount() >= all.VertexCount() {
+		t.Errorf("half the slab has %d vertices, all of it %d", m.VertexCount(), all.VertexCount())
+	}
+}
+
+// Blocks an outline counts as one look join into larger faces.
+func TestAnOutlineCountsBlocksAsItsLook(t *testing.T) {
+	w := new(world.World)
+	// A wall of cells that are, in turn, mostly stone and mostly brick.
+	for x := 0; x < 32; x++ {
+		b := world.Stone
+		if x/4%2 == 1 {
+			b = world.Brick
+		}
+		for y := 200; y < 204; y++ {
+			for z := 0; z < 4; z++ {
+				w.Set(x, y, z, b)
+			}
+		}
+	}
+	lo, hi := [3]int{0, 200, 0}, [3]int{32, 204, 4}
+	own := Silhouette(w, lo, hi, 4)
+	one := SilhouetteOf(w, lo, hi, 4, Outline{Look: func(world.BlockID) world.BlockID { return world.Stone }})
+	if one.VertexCount() != 36 {
+		t.Errorf("counted as one look, the wall has %d vertices, want 6 joined faces", one.VertexCount())
+	}
+	if own.VertexCount() <= one.VertexCount() {
+		t.Errorf("in their own looks the wall has %d vertices, as one look %d", own.VertexCount(), one.VertexCount())
+	}
+}
+
+// A lit window facing out lights its cell's face, brighter the more of the
+// face is lit; one behind a wall, or out of the outline's columns, does not.
+func TestFarLightsAreTheLitFacesOfCells(t *testing.T) {
+	w := new(world.World)
+	// A wall 3 blocks thick facing +z, 16 wide and 8 high, with lit
+	// windows in its face: two in the first cell, one in the second.
+	for x := 0; x < 16; x++ {
+		for y := 200; y < 208; y++ {
+			for z := 0; z < 3; z++ {
+				w.Set(x, y, z, world.Stone)
+			}
+		}
+	}
+	w.Set(1, 201, 2, world.LitWindow)
+	w.Set(1, 202, 2, world.LitWindow)
+	w.Set(5, 201, 2, world.LitWindow)
+	w.Set(13, 201, 1, world.LitWindow) // inside the wall: nothing sees it
+	lo, hi := [3]int{0, 200, 0}, [3]int{16, 208, 4}
+	lit := func(b world.BlockID) bool { return b == world.LitWindow }
+	m := FarLights(w, lo, hi, 4, Outline{}, lit, [3]uint8{200, 100, 40}, 0.25)
+	if m.VertexCount() != 12 {
+		t.Fatalf("the lights have %d vertices, want two squares", m.VertexCount())
+	}
+	// The first square is the brighter, out from the face at z 3.
+	for i := 0; i < m.VertexCount(); i++ {
+		if m.Normals[i*3+2] != 1 || m.Positions[i*3+2] <= 3 {
+			t.Fatalf("vertex %d is at %v, facing %v", i, m.Positions[i*3:i*3+3], m.Normals[i*3:i*3+3])
+		}
+	}
+	first, second := m.Colors[0], m.Colors[6*4]
+	if first != 100 || second != 50 {
+		t.Errorf("the squares' red is %d and %d, want 100 (2 of 16 blocks lit, full at 4) and 50", first, second)
+	}
+	// Out of the outline's columns, nothing.
+	none := FarLights(w, lo, hi, 4, Outline{Columns: func(x, z int) bool { return x >= 8 }}, lit, [3]uint8{200, 100, 40}, 0.25)
+	if none.VertexCount() != 0 {
+		t.Errorf("the lights out of the columns have %d vertices", none.VertexCount())
+	}
+	// The same blocks give the same lights.
+	if again := FarLights(w, lo, hi, 4, Outline{}, lit, [3]uint8{200, 100, 40}, 0.25); !reflect.DeepEqual(again, m) {
+		t.Error("the same blocks gave other lights")
+	}
+}
