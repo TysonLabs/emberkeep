@@ -112,6 +112,25 @@ func TestEmberOreGlows(t *testing.T) {
 	}
 }
 
+func TestChippedEmberOreStillGlows(t *testing.T) {
+	w, floor := cave(t)
+	const mid = 3*world.ChunkSize + 16
+	w.Set(mid, floor, mid, world.EmberOre)
+	w.Carve(mid, floor, mid, func(sx, sy, _ int) bool {
+		return sx == 0 && sy == world.Parts-1
+	})
+	m := BuildLit(w, 3, 1, 3).Opaque
+	lit := 0
+	for i := 0; i < m.VertexCount(); i++ {
+		if got := [3]uint8{m.Colors[i*4], m.Colors[i*4+1], m.Colors[i*4+2]}; got == glowFace {
+			lit++
+		}
+	}
+	if lit == 0 {
+		t.Fatal("the chipped ember ore has no faces drawn in its own light")
+	}
+}
+
 func TestWaterInACaveIsDark(t *testing.T) {
 	w, floor := cave(t)
 	const mid = 3*world.ChunkSize + 16
@@ -127,6 +146,25 @@ func TestWaterInACaveIsDark(t *testing.T) {
 	for i := 0; i < m.VertexCount(); i++ {
 		if r := m.Colors[i*4]; r > 120 {
 			t.Fatalf("water in the cave is drawn at %d, as bright as in the open", r)
+		}
+	}
+}
+
+func TestWaterSeenThroughAChippedCaveWallIsDark(t *testing.T) {
+	w, floor := cave(t)
+	const mid = 3*world.ChunkSize + 16
+	w.Set(mid, floor, mid, world.Water)
+	w.Set(mid+1, floor, mid, world.Stone)
+	// Chip the face of the wall beside the water. Its holes are drawn by
+	// the parted-block path, rather than as whole water faces.
+	w.Carve(mid+1, floor, mid, func(sx, _, _ int) bool { return sx == 0 })
+	m := BuildLit(w, 3, 1, 3).Water
+	if m.VertexCount() == 0 {
+		t.Fatal("no water drawn")
+	}
+	for i := 0; i < m.VertexCount(); i++ {
+		if r := m.Colors[i*4]; r > 120 {
+			t.Fatalf("water seen through the chipped cave wall is drawn at %d, as bright as in the open", r)
 		}
 	}
 }

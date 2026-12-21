@@ -202,12 +202,15 @@ func (p Plan) Do(w *world.World, b world.BlockID) Edit {
 		return Edit{}
 	}
 	var changed [][3]int
+	glowChanged := false
 	for _, c := range p.Cells {
+		was := w.At(c[0], c[1], c[2])
 		if w.Set(c[0], c[1], c[2], b) {
 			changed = append(changed, c)
+			glowChanged = glowChanged || was.Glows() != b.Glows()
 		}
 	}
-	return result(changed)
+	return result(changed, glowChanged)
 }
 
 // Cube is a cube of blocks lined up on the grid of its size, as Group

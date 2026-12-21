@@ -10,16 +10,18 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // chunks to draw again.
 func ClearBox(w *world.World, lo, hi [3]int) Edit {
 	var changed [][3]int
+	glowChanged := false
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
 			for x := lo[0]; x < hi[0]; x++ {
-				if w.At(x, y, z) != world.Air && w.Set(x, y, z, world.Air) {
+				if was := w.At(x, y, z); was != world.Air && w.Set(x, y, z, world.Air) {
 					changed = append(changed, [3]int{x, y, z})
+					glowChanged = glowChanged || was.Glows()
 				}
 			}
 		}
 	}
-	return result(changed)
+	return result(changed, glowChanged)
 }
 
 // held is one block of a box as it was: its type, and its small cubes
@@ -117,7 +119,12 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 	for c := range changed {
 		cells = append(cells, c)
 	}
-	return result(cells)
+	glowChanged := false
+	for c := range changed {
+		before, next := was[c].block, after[c].block
+		glowChanged = glowChanged || before.Glows() != next.Glows()
+	}
+	return result(cells, glowChanged)
 }
 
 // FillBox fills the empty cells of the box (air or water) with whole
@@ -137,7 +144,7 @@ func FillBox(w *world.World, lo, hi [3]int, b world.BlockID) Edit {
 			}
 		}
 	}
-	return result(changed)
+	return result(changed, len(changed) > 0 && b.Glows())
 }
 
 // ReplaceBox makes every block of type from in the box a block of type
@@ -164,7 +171,7 @@ func ReplaceBox(w *world.World, lo, hi [3]int, from, to world.BlockID) Edit {
 			}
 		}
 	}
-	return result(changed)
+	return result(changed, len(changed) > 0 && from.Glows() != to.Glows())
 }
 
 // Clipboard is the blueprint slot that means a player's copy of a box

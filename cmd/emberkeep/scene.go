@@ -189,6 +189,20 @@ const fieldOfView = 70
 // chunkRadius is the distance from a chunk's middle to its corners, in blocks.
 var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
+// underRockFar is how far away, across the level, a chunk deep in the rock
+// is left undrawn while the camera is over the rock (#368).
+const underRockFar = 64
+
+// underRock reports whether the chunk with its middle at middle is deep in
+// the rock, where the caverns are, and far from a camera at eye that is
+// over the rock: it cannot be seen, as rock stands between, so it is not
+// drawn. Near ones are, so a cavern shows down a shaft dug into it.
+func underRock(eye, middle [3]float64) bool {
+	deep := float64((worldgen.RockChunks - 1) * world.ChunkSize)
+	return eye[1] >= worldgen.Lift && middle[1]+world.ChunkSize/2 <= deep &&
+		math.Hypot(middle[0]-eye[0], middle[2]-eye[2]) > underRockFar
+}
+
 // scene is everything drawn in the 3D view.
 type scene struct {
 	// wild is the land's animals (wildlife.go, #387).
@@ -589,7 +603,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		Projection: rl.CameraPerspective,
 	}
 	rl.BeginMode3D(lens)
-	// Chunks behind or beside the camera are left out. The rest are noted,
+	// Chunks behind or beside the camera, and far ones deep in the rock
+	// while the camera is over it, are left out. The rest are noted,
 	// so the water pass below draws the same ones.
 	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
 	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
@@ -604,7 +619,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	for i := range s.chunks {
 		d := &s.chunks[i]
-		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
+		if d.faces == 0 || underRock(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
 			continue
 		}
 		s.inView = append(s.inView, i)

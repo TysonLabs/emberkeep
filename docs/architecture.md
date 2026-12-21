@@ -222,6 +222,11 @@ when the program starts: a built-in file with a mistake stops it.
 
     `EMBERKEEP_MEASURE=1,18 go test ./internal/mesh -run TestMeasureLand -v`
     measures them.
+
+    Frames, by `-bench 20` (mean, and faces drawn a frame): 3.63 → 3.62 ms
+    and 0.98 → 0.99 M faces for 1 player; 8.46 → 8.81 ms and 2.90 →
+    2.99 M faces for 18. Without leaving out the far deep chunks
+    (`underRock`) a frame drew 19% to 24% more faces.
   - **Players** dig into the caverns of their own plot as they dig
     anywhere there. Spawning stands a player on the highest block of a
     column (`physics.Spawn`), so never in a cavern.
@@ -598,7 +603,11 @@ In the client:
   through `cmd/internal/gpumesh`.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
   hidden behind a hill, and chunks far away, still are, except chunks a far
-  piece covers past 256 blocks (see "The far view" below).
+  piece covers past 256 blocks (see "The far view" below). While the camera
+  is over the rock (at or above `worldgen.Lift`), chunks deep in it (under
+  block 128, where the caverns are) more than 64 blocks away across the
+  level are not drawn either (`underRock`, #368): rock stands between.
+  Nearer ones are, so a cavern shows down a shaft dug into it.
 - Ground cover is drawn in patches of 32 by 32 columns near the camera.
   A patch out of view is not drawn either: each keeps the heights its
   props stand between, and is tested as a sphere (issue #77).
@@ -762,9 +771,10 @@ storage and the server; the game's painter is described in
   that have some.
 - **Limits.** The sun does not move. A shadow is only worked out again when
   its own chunk is meshed again, so an edit can leave a stale land shadow in
-  another chunk. The same holds for the dark under rock and for the light
-  of a glowing block: digging a shaft into a cavern, or digging out ember
-  ore, changes the light in other chunks only when they are meshed again.
+  another chunk. The same holds for the dark under rock: digging a shaft
+  into a cavern changes the light in other chunks only when they are
+  meshed again. Placing or digging out a glowing block draws again every
+  chunk its light reaches (`world.GlowReach`, `build.Edit.GlowChanged`).
   The character's moving shadow is separate, as described
   above. Ground cover casts no shadow.
 - **Ground cover.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes

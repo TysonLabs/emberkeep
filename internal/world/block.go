@@ -30,6 +30,10 @@ const (
 	blockCount // number of defined block types; keep last
 )
 
+// GlowReach is how far, in blocks, the light of a glowing block reaches.
+// Edits use it to name every chunk whose lighting may have changed.
+const GlowReach = 9
+
 // Face is the side of a block a texture is applied to.
 type Face uint8
 

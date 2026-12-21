@@ -102,7 +102,7 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 		return out
 	}
 	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
-	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade)
+	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade, plainShade)
 	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight, plainLight)
 	return out
 }
@@ -142,8 +142,9 @@ func emptyColumn(w *world.World, cx, cz int) bool {
 }
 
 // addParted adds the blocks of the chunk that have lost pieces, lit by
-// shade, and the faces of its water that meet such a block.
-func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, shade shader) {
+// shade, and the faces of its water that meet such a block, lit by
+// waterShade.
+func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, shade, waterShade shader) {
 	ox, oy, oz := origin[0], origin[1], origin[2]
 	for y := 0; y < world.ChunkSize; y++ {
 		for z := 0; z < world.ChunkSize; z++ {
@@ -161,7 +162,7 @@ func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, sh
 				for i := range sides {
 					s := &sides[i]
 					if p := w.PartAt(ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]); p != nil {
-						out.Water.addPartGapFace(b, p, [3]int{x, y, z}, s, waterAlpha)
+						out.Water.addPartGapFace(b, p, [3]int{x, y, z}, [3]int{ox + x, oy + y, oz + z}, s, waterAlpha, waterShade)
 					}
 				}
 			}

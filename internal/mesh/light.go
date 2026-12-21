@@ -36,7 +36,7 @@ const (
 	caveLight = 0.3
 	// glowReach is how far, in blocks, a glowing block lights, and
 	// glowMost the most light many of them give together, in red.
-	glowReach, glowMost = 9.0, 0.75
+	glowReach, glowMost = float32(world.GlowReach), 0.75
 )
 
 // glowLight is the colour of the light of a glowing block (ember ore)
@@ -331,7 +331,7 @@ func (l *lighter) cover(x, z int) *[cornersPerSide]uint8 {
 // chunks that hold some are looked through.
 func (l *lighter) findGlows(cx, cy, cz int) {
 	const n = world.ChunkSize
-	reach := int(math.Ceil(glowReach))
+	reach := int(math.Ceil(float64(glowReach)))
 	for dx := -1; dx <= 1; dx++ {
 		for dy := -1; dy <= 1; dy++ {
 			for dz := -1; dz <= 1; dz++ {
@@ -398,7 +398,7 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 	}
 	l.findGlows(cx, cy, cz)
 	origin := [3]int{l.ox, l.oy, l.oz}
-	addParted(w, c, origin, out, l.shade)
+	addParted(w, c, origin, out, l.shade, l.waterShade)
 	addBlockFaces(w, c, origin, out, l.faceLight, l.waterLight)
 	return out
 }
@@ -443,15 +443,27 @@ func (l *lighter) waterLight(cell [3]int, s *side) [2][2][3]uint8 {
 	for r := 0; r < 2; r++ {
 		for u := 0; u < 2; u++ {
 			x, y, z := l.cornerAt(cell, s, r, u)
-			open := 1 - l.at(x, y, z).dark*(1-caveLight)
-			var glow vec
-			if len(l.glows) > 0 {
-				glow = l.glowAt(vec{float32(x), float32(y), float32(z)}, s.normal)
-			}
-			for ch := range out[r][u] {
-				out[r][u][ch] = uint8(min(1, float32(s.shade)/255*open+glow[ch]) * 255)
-			}
+			out[r][u] = l.waterShade(world.Water, world.Water.Tile(s.face), s, vec{float32(x), float32(y), float32(z)})
 		}
+	}
+	return out
+}
+
+// waterShade lights a point on a water face, including the small faces
+// revealed through a block beside the water that has lost pieces.
+func (l *lighter) waterShade(_ world.BlockID, _ world.Tile, s *side, at vec) [3]uint8 {
+	near := func(v float32, origin int) int {
+		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
+	}
+	k := l.at(near(at[0], l.ox), near(at[1], l.oy), near(at[2], l.oz))
+	open := 1 - k.dark*(1-caveLight)
+	var glow vec
+	if len(l.glows) > 0 {
+		glow = l.glowAt(at, s.normal)
+	}
+	var out [3]uint8
+	for ch := range out {
+		out[ch] = uint8(min(1, float32(s.shade)/255*open+glow[ch]) * 255)
 	}
 	return out
 }
@@ -461,7 +473,10 @@ func (l *lighter) waterLight(cell [3]int, s *side) [2][2][3]uint8 {
 // same light as its neighbours. That corner may be deep inside the block as
 // it was, so the sky light has a floor: a hollow is a nook, not a buried
 // place. The sun is looked for from the face itself.
-func (l *lighter) shade(s *side, at vec) [3]uint8 {
+func (l *lighter) shade(b world.BlockID, tile world.Tile, s *side, at vec) [3]uint8 {
+	if b.Glows() && tile == b.Tile(s.face) {
+		return glowFace
+	}
 	near := func(v float32, origin int) int {
 		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
 	}

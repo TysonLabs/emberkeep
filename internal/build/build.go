@@ -18,8 +18,9 @@ const MaxChip = 4
 
 // Edit is the result of a change to the world.
 type Edit struct {
-	Changed int      // how many blocks changed
-	Chunks  [][3]int // the chunks whose look changed, as chunk coordinates, in a fixed order
+	Changed     int      // how many blocks changed
+	Chunks      [][3]int // the chunks whose look changed, as chunk coordinates, in a fixed order
+	GlowChanged bool     // a glowing block was added or removed
 }
 
 // Box is a region of space in blocks, from Min up to Max on each axis.
@@ -100,7 +101,8 @@ func overlaps(k Box, x, y, z int) bool {
 // result lists the chunks to draw again for a set of changed cells: each
 // cell's own chunk, and the chunk next door for a cell on a chunk border,
 // because that neighbour's faces against the cell may now show or hide.
-func result(changed [][3]int) Edit {
+// When a glow changed it also includes every chunk its light can reach.
+func result(changed [][3]int, glowChanged bool) Edit {
 	if len(changed) == 0 {
 		return Edit{}
 	}
@@ -114,6 +116,17 @@ func result(changed [][3]int) Edit {
 				n[a] += d
 				if world.InWorld(n[0], n[1], n[2]) {
 					seen[[3]int{n[0] / world.ChunkSize, n[1] / world.ChunkSize, n[2] / world.ChunkSize}] = true
+				}
+			}
+		}
+		if glowChanged {
+			lo := [3]int{max(0, c[0]-world.GlowReach), max(0, c[1]-world.GlowReach), max(0, c[2]-world.GlowReach)}
+			hi := [3]int{min(world.WorldSizeX-1, c[0]+world.GlowReach), min(world.WorldSizeY-1, c[1]+world.GlowReach), min(world.WorldSizeZ-1, c[2]+world.GlowReach)}
+			for cy := lo[1] / world.ChunkSize; cy <= hi[1]/world.ChunkSize; cy++ {
+				for cz := lo[2] / world.ChunkSize; cz <= hi[2]/world.ChunkSize; cz++ {
+					for cx := lo[0] / world.ChunkSize; cx <= hi[0]/world.ChunkSize; cx++ {
+						seen[[3]int{cx, cy, cz}] = true
+					}
 				}
 			}
 		}
@@ -132,7 +145,7 @@ func result(changed [][3]int) Edit {
 		}
 		return a[0] < b[0]
 	})
-	return Edit{Changed: len(changed), Chunks: chunks}
+	return Edit{Changed: len(changed), Chunks: chunks, GlowChanged: glowChanged}
 }
 
 // Palette is the blocks a player can place, in hotbar order.
@@ -205,6 +218,7 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 	}
 
 	var changed [][3]int
+	glowChanged := false
 	lo, hi := [3]int{}, [3]int{}
 	for i := range hit {
 		lo[i], hi[i] = int(math.Floor(hit[i]-radius)), int(math.Floor(hit[i]+radius))
@@ -215,6 +229,7 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 				if !may.allows(x, y, z) {
 					continue
 				}
+				thereGlowed := w.At(x, y, z).Glows()
 				took := w.Carve(x, y, z, func(sx, sy, sz int) bool {
 					dx := float64(x) + (float64(sx)+0.5)/world.Parts - hit[0]
 					dy := float64(y) + (float64(sy)+0.5)/world.Parts - hit[1]
@@ -223,11 +238,12 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 				})
 				if took > 0 {
 					changed = append(changed, [3]int{x, y, z})
+					glowChanged = glowChanged || w.At(x, y, z).Glows() != thereGlowed
 				}
 			}
 		}
 	}
-	e := result(changed)
+	e := result(changed, glowChanged)
 	e.Changed = len(changed)
 	return e
 }
