@@ -246,7 +246,11 @@ func Serve(ctx context.Context, ln net.Listener, s *server.Server, o Options) er
 		p.close()
 	}
 	conns.Wait()
-	if h.o.SavePath != "" && (h.s.Changed() || h.saving || h.saveFailed) {
+	// Time of day deliberately does not make the server dirty: otherwise a
+	// quiet world would be written at every save interval just because its
+	// clock moved. It still has to be captured when the host is stopping,
+	// though, so a configured server always takes one final snapshot.
+	if h.o.SavePath != "" {
 		// A save that was being written when the loop ended may be older
 		// than the world: write the world as it is now.
 		for h.saving {
