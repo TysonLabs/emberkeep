@@ -82,7 +82,7 @@ func TestAnArrowFliesAndHits(t *testing.T) {
 	s, ann, bob, dummy := armed(t, progress.Bow, 12, 0)
 	bow := combat.Of(progress.Bow)
 	// A full draw (#341): told of as it is let go, it leaves at the
-	// release's moment, with the whole harm at the whole speed.
+	// release's moment, with the whole harm and the full draw's bonus at the whole speed.
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: int(bow.Basic.Draw.Full * 1000)})
 	blows := events[proto.Blow](s, bob.who)
 	if len(blows) != 1 || blows[0].Family != progress.Bow {
@@ -100,8 +100,8 @@ func TestAnArrowFliesAndHits(t *testing.T) {
 	}
 	pass(s, 0.15)
 	got := events[proto.Hurt](s, bob.who)
-	if len(got) != 1 || got[0].Harm != bow.Basic.Harm {
-		t.Fatalf("hurts %+v", got)
+	if full := int(math.Round(float64(bow.Basic.Harm) * bow.Basic.Draw.FullBonus)); len(got) != 1 || got[0].Harm != full {
+		t.Fatalf("hurts %+v, want harm %d", got, full)
 	}
 	if len(s.shots) != 0 {
 		t.Error("the arrow flies on after a hit")
@@ -110,7 +110,7 @@ func TestAnArrowFliesAndHits(t *testing.T) {
 
 // A quick tap of the attack button looses a light arrow (#341): it
 // still shoots, slower and with less harm; a draw held past full is a
-// full draw.
+// full draw, with its bonus (#366).
 func TestATappedArrowIsLightAndAFullDrawIsCapped(t *testing.T) {
 	bow := combat.Of(progress.Bow)
 	d := bow.Basic.Draw
@@ -121,7 +121,7 @@ func TestATappedArrowIsLightAndAFullDrawIsCapped(t *testing.T) {
 		harm  int
 	}{
 		{"tap", 0, 30 * d.TapSpeed, int(math.Round(float64(bow.Basic.Harm) * d.TapPower))},
-		{"held long", 60000, 30, bow.Basic.Harm},
+		{"held long", 60000, 30, int(math.Round(float64(bow.Basic.Harm) * d.FullBonus))},
 		{"a strange game", -900, 30 * d.TapSpeed, int(math.Round(float64(bow.Basic.Harm) * d.TapPower))},
 	} {
 		s, ann, bob, _ := armed(t, progress.Bow, 6, 0)

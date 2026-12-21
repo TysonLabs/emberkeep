@@ -220,6 +220,8 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.draw: tap_power %v is not from 0.2 to 1", at, d.TapPower)
 		case !(d.TapSpeed >= 0.2 && d.TapSpeed <= 1):
 			return s, fmt.Errorf("%s.draw: tap_speed %v is not from 0.2 to 1", at, d.TapSpeed)
+		case d.FullBonus != 0 && !(d.FullBonus >= 1 && d.FullBonus <= 2):
+			return s, fmt.Errorf("%s.draw: full_bonus %v is not from 1 to 2", at, d.FullBonus)
 		case act.WindUp <= 0:
 			return s, fmt.Errorf("%s.draw: clip %q has no wind-up to draw in", at, sf.Clip)
 		}

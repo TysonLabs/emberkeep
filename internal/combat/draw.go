@@ -8,12 +8,16 @@ import (
 // attack button draws the string, and letting go looses the arrow.
 // Letting go always shoots: a quick tap looses a light shot at TapPower
 // of the harm and TapSpeed of the speed, and a draw held Full seconds or
-// longer looses a full shot, the whole harm at the whole speed. In
-// between, the power and the speed grow evenly with the time held.
+// longer looses a full shot, the whole harm at the whole speed, times
+// FullBonus (#366). In between, the speed grows evenly with the time held
+// and the power grows slowly at first and fast at the end, so the last
+// part of the pull is what pays: a full draw beats tapping.
 type Draw struct {
 	Full     float64 `json:"full_s"`
 	TapPower float64 `json:"tap_power"`
 	TapSpeed float64 `json:"tap_speed"`
+	// FullBonus multiplies the harm of a full draw only. Left out (0) is 1.
+	FullBonus float64 `json:"full_bonus,omitempty"`
 }
 
 // Share gives how far a draw held for ms milliseconds is drawn, from 0 (a
@@ -25,9 +29,16 @@ func (d *Draw) Share(ms float64) float64 {
 	return math.Min(1, ms/(d.Full*1000))
 }
 
-// Power gives the share of the harm a shot drawn that far takes.
+// Power gives the share of the harm a shot drawn that far takes: from
+// TapPower, growing with the square of the share, to the whole, and
+// FullBonus times the whole at a full draw.
 func (d *Draw) Power(share float64) float64 {
-	return d.TapPower + (1-d.TapPower)*clampShare(share)
+	s := clampShare(share)
+	p := d.TapPower + (1-d.TapPower)*s*s
+	if s >= 1 && d.FullBonus > 0 {
+		p *= d.FullBonus
+	}
+	return p
 }
 
 // Speed gives the share of the speed a shot drawn that far flies at.

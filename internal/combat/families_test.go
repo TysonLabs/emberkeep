@@ -24,9 +24,9 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if s := bow.Basic.Shot; s == nil || s.Speed != 30 || math.Abs(s.Assist-12*math.Pi/180) > 1e-12 {
 		t.Errorf("the arrow: %+v", s)
 	}
-	// The arrow is drawn (#341): held 0.6 to 0.8 s for a full draw, and a
-	// tap shoots at 50 to 60% power.
-	if d := bow.Basic.Draw; d == nil || d.Full < 0.6 || d.Full > 0.8 || d.TapPower < 0.5 || d.TapPower > 0.6 || bow.Basic.Act != pose.BowShot {
+	// The arrow is drawn (#341): held 0.6 to 0.8 s for a full draw. A tap
+	// shoots at 20 to 35% power, and a full draw has a bonus (#366).
+	if d := bow.Basic.Draw; d == nil || d.Full < 0.6 || d.Full > 0.8 || d.TapPower < 0.2 || d.TapPower > 0.35 || d.FullBonus <= 1 || bow.Basic.Act != pose.BowShot {
 		t.Errorf("the arrow's draw: %+v, clip %v", d, bow.Basic.Act.Name)
 	}
 	// The Fire Staff (#342): Fire Bolt points the staff; Burning Ground
@@ -81,11 +81,14 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"unknown clip": {`"clip": "censer-swing"`, `"clip": "dance"`, "clip \"dance\""},
 		"order":        {`"id": "bow"`, `"id": "sword_shield"`, `want "bow"`},
 		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
-        "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
+        "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
 		// The Bow's draw (#341).
-		"drawn spot":  {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
-		"slow draw":   {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
-		"weak tap":    {`"tap_power": 0.55`, `"tap_power": 0.1`, "tap_power 0.1"},
+		"drawn spot": {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
+		"slow draw":  {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
+		"weak tap":   {`"tap_power": 0.25`, `"tap_power": 0.1`, "tap_power 0.1"},
+		// A full draw's bonus (#366).
+		"big bonus":   {`"full_bonus": 1.25`, `"full_bonus": 3`, "full_bonus 3"},
+		"less bonus":  {`"full_bonus": 1.25`, `"full_bonus": 0.5`, "full_bonus 0.5"},
 		"drawn skill": {`"clip": "volley",`, `"clip": "volley", "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7},`, "only a shot is drawn"},
 		"cast drawn":  {`"clip": "bow-shot",`, `"clip": "bow-shot", "cast": true,`, "a drawn shot is not also cast"},
 		"quick cast":  {`"clip": "staff-cast",`, `"clip": "thrust",`, "a cast bar is from 0.3 to 1.5 s"},

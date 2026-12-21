@@ -11,10 +11,10 @@
         "name": "Arrow",
         "note": "Hold to draw, let go to shoot!",
         "clip": "bow-shot",
-        "harm": 8,
+        "harm": 12,
         "wait_s": 0,
         "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
-        "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7}
+        "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}
       },
       "skill": {
         "name": "Rain of Arrows",
