@@ -1103,7 +1103,7 @@ func (g *game) animate(dt float64) {
 // underwater reports whether the camera is in water.
 func (g *game) underwater() bool {
 	x, y, z := math.Floor(float64(g.cam.X)), math.Floor(float64(g.cam.Y)), math.Floor(float64(g.cam.Z))
-	return g.valley.At(int(x), int(y), int(z)) == world.Water
+	return float64(g.cam.Y)-y < g.valley.WaterHeight(int(x), int(y), int(z))
 }
 
 // origin is the point reach is measured from: the eye, or the camera when

@@ -45,6 +45,9 @@ func natural(b world.BlockID) bool {
 // byPlayer says whether a block was put there by a player: not ground, water,
 // a trunk or leaves.
 func byPlayer(b world.BlockID) bool {
+	if b.Liquid() {
+		return false
+	}
 	switch b {
 	case world.Air, world.Grass, world.Dirt, world.Stone, world.Sand, world.Water, world.Log, world.Leaves:
 		return false
@@ -66,11 +69,14 @@ func (t Terrain) Column(x, z int) Column {
 		return c
 	}
 	top := t.W.At(x, y, z)
-	if top == world.Leaves || (byPlayer(top) && !natural(t.W.At(x, y-1, z)) && t.W.At(x, y-1, z) != world.Water) {
+	if top == world.Leaves || (byPlayer(top) && !natural(t.W.At(x, y-1, z)) && !t.W.At(x, y-1, z).Liquid()) {
 		c.Perch = y + 1
 	}
 	for ; y >= 0; y-- {
 		b := t.W.At(x, y, z)
+		if b.Liquid() {
+			b = world.Water // still or flowing (#388)
+		}
 		switch b {
 		case world.Air:
 			continue
@@ -79,7 +85,7 @@ func (t Terrain) Column(x, z int) Column {
 			continue
 		case world.Water:
 			c.OK, c.Surface, c.Ground = true, world.Water, y+1
-			for y--; y >= 0 && t.W.At(x, y, z) == world.Water; y-- {
+			for y--; y >= 0 && t.W.At(x, y, z).Liquid(); y-- {
 			}
 			c.Bed = y + 1
 			return c

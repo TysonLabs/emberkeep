@@ -27,7 +27,7 @@ func TestCavernsLieUnderPlotsAndFog(t *testing.T) {
 			case b == world.EmberOre:
 				ore++
 				fallthrough
-			case b == world.Air || b == world.Water:
+			case b == world.Air || b.Liquid():
 				if kind == Heart || kind == Beyond {
 					t.Fatalf("column (%d,%d) of the %v holds %v at y=%d: its rock must be whole", x, z, kind, b, y)
 				}
@@ -92,7 +92,7 @@ func TestCaveWaterIsHeld(t *testing.T) {
 			}
 			for i := range n * n * n {
 				lx, ly, lz := i%n, i/(n*n), i/n%n
-				if ch.At(lx, ly, lz) != world.Water {
+				if !ch.At(lx, ly, lz).Liquid() {
 					continue
 				}
 				x, y, z := at[0]*n+lx, at[1]*n+ly, at[2]*n+lz
@@ -139,10 +139,10 @@ func TestWaterfallsAreTheSameWhateverIsPlaced(t *testing.T) {
 	}
 }
 
-// Every waterfall pours from a source, a pocket of water in the rock over
-// the roof, into a pool in the floor, so it still looks right once water
-// flows (#388): the top of the fall has water all round it, and its foot is
-// in the pool.
+// Every waterfall pours from a source, a pocket of still water in the rock
+// over the roof, into a pool in the floor, so it stays as it is while water
+// flows (#388): the top of the fall has still water all round it, the fall
+// is falling water, and its foot is in the pool.
 func TestWaterfallsHaveASourceAndAPool(t *testing.T) {
 	l := New(1, 1)
 	w := l.Generate()
@@ -161,10 +161,16 @@ func TestWaterfallsHaveASourceAndAPool(t *testing.T) {
 							t.Fatalf("the fall at (%d,%d) has %v beside its source at (%d,%d,%d)", f.x, f.z, b, x+d[0], top, z+d[1])
 						}
 					}
-					if b := w.At(x, top+1, z); b == world.Air || b == world.Water {
+					if b := w.At(x, top+1, z); b == world.Air || b.Liquid() {
 						t.Fatalf("the source of the fall at (%d,%d) has %v over it", f.x, f.z, b)
 					}
-					y := top
+					y := top - f.deep + 1
+					if b := w.At(x, y-1, z); b != world.Falling {
+						t.Fatalf("the fall at (%d,%d) is %v under its source", f.x, f.z, b)
+					}
+					for w.At(x, y-1, z) == world.Falling {
+						y--
+					}
 					for w.At(x, y-1, z) == world.Water {
 						y--
 					}
@@ -194,7 +200,7 @@ func TestEmberOreLinesTheCaverns(t *testing.T) {
 			open := false
 			for _, d := range [6][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}} {
 				b := w.At(x+d[0], y+d[1], z+d[2])
-				open = open || b == world.Air || b == world.Water
+				open = open || b == world.Air || b.Liquid()
 			}
 			if !open {
 				t.Fatalf("ember ore at (%d,%d,%d) is buried in the rock", x, y, z)
@@ -315,7 +321,7 @@ func TestAWayInLeadsToTheGreatCavern(t *testing.T) {
 				if seen[q] || q[1] >= Height(l.Seed, q[0], q[2]) || math.Hypot(float64(q[0])-cx, float64(q[2])-cz) > 150 {
 					continue
 				}
-				if b := w.At(q[0], q[1], q[2]); b != world.Air && b != world.Water {
+				if b := w.At(q[0], q[1], q[2]); b != world.Air && !b.Liquid() {
 					continue
 				}
 				seen[q] = true
@@ -397,7 +403,7 @@ func TestCavernDescentStaysOutOfNarrowing(t *testing.T) {
 				if seen[q] || q[1] >= Height(l.Seed, q[0], q[2]) || math.Hypot(float64(q[0])-cx, float64(q[2])-cz) > 150 {
 					continue
 				}
-				if block := w.At(q[0], q[1], q[2]); block != world.Air && block != world.Water {
+				if block := w.At(q[0], q[1], q[2]); block != world.Air && !block.Liquid() {
 					continue
 				}
 				seen[q] = true

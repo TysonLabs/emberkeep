@@ -53,11 +53,11 @@ func TestBlockRegistry(t *testing.T) {
 	if Air.Solid() || Air.Opaque() {
 		t.Error("air is solid or opaque")
 	}
-	if Water.Solid() || Water.Opaque() {
-		t.Error("water is solid or opaque")
-	}
 	for b := Grass; b < blockCount; b++ {
-		if b != Water && (!b.Solid() || !b.Opaque()) {
+		if b.Liquid() && (b.Solid() || b.Opaque()) {
+			t.Errorf("%v %d deep is solid or opaque", b, b.Depth())
+		}
+		if !b.Liquid() && (!b.Solid() || !b.Opaque()) {
 			t.Errorf("%v is not solid and opaque", b)
 		}
 		if b.String() == "" || b.String() == "unknown" {

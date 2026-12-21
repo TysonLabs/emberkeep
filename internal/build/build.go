@@ -68,7 +68,7 @@ func BreakIf(w *world.World, cell [3]int, size int, may May) Edit {
 
 // Placeable reports whether a block type can be placed by a player.
 func Placeable(b world.BlockID) bool {
-	return b.Known() && b != world.Air && b != world.Water
+	return b.Known() && b != world.Air && !b.Liquid()
 }
 
 // Place fills the empty cells of a cell's group with a block. Empty means air
@@ -97,6 +97,11 @@ func overlaps(k Box, x, y, z int) bool {
 	}
 	return true
 }
+
+// ChunksOf lists the chunks to draw again when the blocks of the cells
+// changed, as an Edit's Chunks does: the server sends them when water
+// moves (#388).
+func ChunksOf(cells [][3]int) [][3]int { return result(cells, false).Chunks }
 
 // result lists the chunks to draw again for a set of changed cells: each
 // cell's own chunk, and the chunk next door for a cell on a chunk border,

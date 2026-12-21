@@ -24,7 +24,7 @@ func isTree(b world.BlockID) bool { return b == world.Log || b == world.Leaves }
 
 // isCavern reports whether b is a block the caverns put in the rock.
 func isCavern(b world.BlockID) bool {
-	return b == world.Air || b == world.Water || b == world.EmberOre
+	return b == world.Air || b.Liquid() || b == world.EmberOre
 }
 
 // wayColumns lists the columns a land's ways in change: the tunnel, and

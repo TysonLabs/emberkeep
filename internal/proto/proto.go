@@ -58,7 +58,9 @@ import (
 // ring 4, so a client and a server of another layout do not agree on
 // whose land is where. Version 18 (#371 S3) added Guarded and Warded: a
 // keeper's raised shield and ward.
-const Version = 18
+// Version 19 (#388) has flowing water: the block types world.Flow1 to
+// world.Falling, in chunks, which an older game does not know.
+const Version = 19
 
 const (
 	// MaxName is the most characters a player's name may have.

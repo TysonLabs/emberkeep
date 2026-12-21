@@ -182,10 +182,11 @@ when the program starts: a built-in file with a mistake stops it.
     its neighbours and to the great cavern of its hexagon; their floors
     climb at most 0.6 (walkable one block at a time), or they are left
     out.
-  - **Water** is still, as everywhere: blocks that stay where they are put.
+  - **Water.** Lakes, pools and sources are still water (sources, see
+    "Flowing water" below); a fall is falling water (`world.Falling`).
     A **lake** is a bowl dug into a flat floor, its surface level with the
-    floor. A **waterfall** is a column of water 3 or 4 blocks square. It
-    pours from a **source**, a pocket of water 1 or 2 blocks deep in the
+    floor. A **waterfall** is a column of falling water 3 or 4 blocks square. It
+    pours from a **source**, a pocket of still water 1 or 2 blocks deep in the
     rock over the roof that reaches a block past the fall on every side,
     into a **pool** dug in the floor where the floor is still flat. A lake
     or pool is kept only if no cavern is carved in the rock beside or
@@ -193,9 +194,9 @@ when the program starts: a built-in file with a mistake stops it.
     water never spills and never depends on what is placed. A waterfall is
     kept only with its source in whole rock and every column landing in
     its pool (`caves.fed`), clear of any other fall, and only where the
-    cavern does not narrow round it. Water is still today; the sources and pools
-    are there so the falls still look right, and stay put, once water
-    flows (#388).
+    cavern does not narrow round it. The source feeds the fall and the pool
+    takes it, so the caverns' water is at rest when water flows (#388): a
+    test wakes every cell of a generated land's water and nothing moves.
   - **Ember ore** (`world.EmberOre`, a block that glows) is set in clusters
     in the roofs and, more rarely, the floors, and round each waterfall's
     crack and pool.
@@ -277,7 +278,8 @@ when the program starts: a built-in file with a mistake stops it.
 - Placing a player changes only their hexagon, the fogged land that comes
   into being round it, and a strip where each new road runs. A test holds
   this.
-- Water fills every empty block below the water level. Sand lies at and just
+- Water fills every empty block below the water level, as still water (a
+  source, see "Flowing water"). Sand lies at and just
   above the water line, grass above that, and bare stone above the rock line.
   Under the surface block are 3 m of dirt (or sand), then stone; a pond's
   bed is sand over the rock.
@@ -290,6 +292,61 @@ when the program starts: a built-in file with a mistake stops it.
   is acceptable because the server is the only source of the world.
 - Blocks have two separate properties. **Solid** means nothing can move through
   it. **Opaque** means it hides what is behind it. Water is neither.
+
+## Flowing water
+
+Water flows (#388). The server owns the flow; the game only draws the
+blocks it is sent.
+
+- **Blocks.** `world.Water` is still water: a **source**, which never moves.
+  The land's ponds and lakes, the caverns' lakes, pools and the pockets over
+  their falls are sources. Water that runs out of a source is **flowing
+  water**: `world.Flow1` to `world.Flow7` by depth in eighths of a block,
+  and `world.Falling` where it falls, a block deep. They are at the end of
+  the block list. `BlockID.Liquid` is any water, `Flowing` the flowing kinds
+  and `Depth` the depth (8 for a source and for falling water).
+  `World.WaterHeight` is how high a block's water reaches: 1 with water over
+  it, else its depth over 8. A save keeps the blocks, so it keeps the depth.
+- **The rules** (`internal/flow`). Only air and flowing water change:
+  - water with water over it falls: it becomes `Falling`;
+  - else it is fed from the side by each next water that rests on a block (a
+    source also on another source) and runs its way, one eighth shallower:
+    a source or falling water feeds 7, the last is 1, so water runs at most
+    7 blocks over flat ground. Water runs only towards the nearest place it
+    can fall from within 4 blocks (`flow.Reach`), every way when there is
+    none;
+  - a cell resting on a block or a source, next to a source, becomes a
+    source: water finds its level, and a hole or trench dug beside a pond,
+    as deep as the pond there, becomes part of it. Falling water that lands in a
+    hole that holds it (nothing in it more than 8 blocks from where it lands,
+    `flow.PoolReach`, and no way down out of it) becomes a source too, so a
+    hole fills to its brim a level at a time, whatever the pond's depth beside it;
+  - water with nothing feeding it dries up a step at a time from the end
+    that lost its feed. Flowing water that falls into a pool does not spill
+    round it.
+- **Never a block.** Water only fills air. It never breaks a block. Building
+  into water replaces it (`build.Place` counts any water as empty), and a
+  break leaves any water alone.
+- **Steps.** `flow.Water` watches the land (`World.Watch`: every block `Set`
+  changes) and keeps a queue of cells to look at: the cells round each
+  changed block, and round each cell the water changed. It steps 4 times a
+  second (`flow.StepSeconds`, on `Server.Tick`, one step a tick at most).
+  A step works out every waiting cell from the world as it is, then changes
+  them all, so the order of the queue changes nothing. Still water costs
+  nothing: nothing waits. A step looks at no more than 4096 cells
+  (`flow.MaxCells`, about 3 ms on an M3 in `BenchmarkFloodStep`); the rest
+  wait, so a flood is slower, never a stall.
+- **Where.** Only the land's water flows. The grounds, the workshops and the
+  dungeons keep theirs still: a dungeon's flood water lies in strips along
+  its walls and goes down all at once. Water does not need anyone's leave
+  to flow: it runs over plot borders and into the Heart where the generator
+  left air, and the owner can build over it. Nobody's edit rule changes.
+  Water never runs past the land's edge (a column of `worldgen.Beyond`
+  counts as rock).
+- **Sent.** The server sends the chunks a step changed to everyone on the
+  land, each once a step (`build.ChunksOf`, `sendChunk`).
+- **Saved.** Form 12 of a saved world keeps the cells still waiting, so
+  water half way through filling a hole goes on after a restart.
 
 ## Movement today
 
@@ -330,7 +387,9 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   jolt the view.
 - Leaves and trunks are solid. Water is not.
 - In water to the waist or deeper the player swims: slower, sinking slowly,
-  and rising while the jump key is held. Pushing against a bank with the jump
+  and rising while the jump key is held, in flowing water as in still water.
+  A body is in water only below its surface (`World.WaterHeight`), so shallow
+  flowing water reaches the ankles; the current does not push yet. Pushing against a bank with the jump
   key held lifts the player onto a bank up to two blocks above the water.
 - The world's floor and four outer walls are solid, so nobody can leave. The
   top is open.
@@ -571,9 +630,9 @@ dependency. The client calls them.
   into, so the server's world comes out the same. The server sends each
   changed chunk once while it is still waiting to go (`sendChunk`), however
   many of those cubes changed it.
-- `build.Break` turns a group to air and leaves water alone.
+- `build.Break` turns a group to air and leaves water alone, still or flowing.
 - `build.Place` fills the empty cells of a group and keeps blocks already
-  there. Water counts as empty. It changes nothing if any cell it would fill
+  there. Water, still or flowing, counts as empty. It changes nothing if any cell it would fill
   overlaps a keep-out box, such as a player's body.
 - Each edit lists the chunks to draw again: the changed cells' own chunks, and
   the neighbour chunk for a cell on a chunk border.
@@ -633,7 +692,9 @@ In the client:
   that is not opaque. It reads neighbouring chunks, so faces hidden across a
   chunk border are left out.
 - Water goes into a second mesh per chunk, drawn after the opaque one with
-  alpha blending. Water shows a face only against air.
+  alpha blending. Water shows a face only against air. Flowing water (#388)
+  is drawn as whole blocks of water for now, with streaks on its sides
+  (`TileFlowDown`).
 - The world's bottom and its four outer walls are never drawn. The top is open.
 - `mesh.BuildAsync` meshes a list of chunks on background workers. The world
   must not be written while it runs; there is no locking yet.

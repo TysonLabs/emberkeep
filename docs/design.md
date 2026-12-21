@@ -1117,7 +1117,7 @@ settled.
 - **Caverns in the rock (#368).** Under every player's hexagon is a great
   cavern, 22 to 32 m across and about 12 m high, and in three hexagons of
   ten a giant hall 30 to 40 m across and about 28 m high. Smaller chambers and tunnels join them
-  under the land, with still lakes, waterfalls that pour from cracks in the
+  under the land, with lakes, waterfalls that pour from cracks in the
   roof into pools, and clusters of glowing ember ore, so a cave is dark but
   never black. Each hexagon has up to two ways in from the surface: a wide
   mouth with standing boulders by it, away from the hearth and the roads,
@@ -1132,6 +1132,18 @@ settled.
   back, and no mountain wall round the land.
 - **Nobody else can change it.** Another player can walk through and look,
   and cannot build, break or chip there.
+- **Water flows (#388).** Ponds, lakes and the caverns' water are still
+  water that never runs dry. Dig beside one and the water runs in: a hole
+  or a trench fills level with the pond in a few seconds, a level at a
+  time. Cut a channel down a slope and the water runs down it, falls over
+  steps and spreads out, shallower each block, until it stops, at most
+  7 blocks (3.5 m) over flat ground. Water that loses what fed it dries up.
+  Water only fills empty space: it never breaks a block, and a block built
+  into water takes its place. Keepers swim in flowing water as in a pond;
+  the current does not push yet. Water runs over a border onto a
+  neighbour's land, or into the Heart where there is room, and the owner
+  can build over it: no rule on who may change what is new (Codex
+  tiebreak: soft guidance over a hidden rule on friends' servers).
 - **Dirt roads join everything.** A road runs to the middle of every
   hexagon, and all the roads connect, so players can explore and travel to
   each other's land.

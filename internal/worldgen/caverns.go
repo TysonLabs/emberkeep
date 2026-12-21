@@ -92,11 +92,11 @@ type chamber struct {
 	falls       []fall
 }
 
-// fall is a waterfall: a column of water size blocks square, from (x, z),
-// that pours from a pocket of water in the rock over a chamber's roof (its
-// source) down into a pool dug in the floor. Water is still today; the
-// source and the pool are there so a fall still looks right, and stays
-// where it is, once water flows (#388).
+// fall is a waterfall: a column of falling water size blocks square, from
+// (x, z), that pours from a pocket of still water in the rock over a
+// chamber's roof (its source) down into a pool of still water dug in the
+// floor. The source feeds the fall and the pool takes it, so it stays as
+// it is while the water flows (#388, internal/flow).
 type fall struct {
 	x, z, size int
 	pool       basin
@@ -969,6 +969,7 @@ func (l Land) carveColumn(w *world.World, c *caves, g hexgrid.Grid, h hexgrid.He
 		rock = iota
 		air
 		water
+		falling // a waterfall's falling water, which a source feeds (#388)
 	)
 	room := l.room(g, h, kinds, float64(x)+0.5, float64(z)+0.5)
 	if room <= 0 {
@@ -979,7 +980,7 @@ func (l Land) carveColumn(w *world.World, c *caves, g hexgrid.Grid, h hexgrid.He
 	mark := func(lo, hi int, as uint8) {
 		lo, hi = max(lo, caveBottom), min(hi, world.WorldSizeY)
 		for y := lo; y < hi; y++ {
-			if as == water || buf[y] == rock {
+			if as == water || buf[y] == rock || as == falling && buf[y] == air {
 				buf[y] = as
 			}
 		}
@@ -1036,14 +1037,14 @@ func (l Land) carveColumn(w *world.World, c *caves, g hexgrid.Grid, h hexgrid.He
 				continue
 			}
 			if lo, hi := ch.carve(x, z, room); hi > lo {
-				mark(lo, f.top, water)
+				mark(lo, f.top, falling)
 			}
 		}
 	}
 	// A waterfall stops where something else is carved under its foot: no
 	// water hangs over air.
 	for y := lowest; y < highest; y++ {
-		if buf[y] == water && buf[y-1] == air {
+		if (buf[y] == water || buf[y] == falling) && buf[y-1] == air {
 			buf[y] = air
 		}
 	}
@@ -1061,6 +1062,9 @@ func (l Land) carveColumn(w *world.World, c *caves, g hexgrid.Grid, h hexgrid.He
 			ore(y-1, false, lampFloor)
 		case water:
 			w.Set(x, y, z, world.Water)
+			ore(y+1, true, lampRoof)
+		case falling:
+			w.Set(x, y, z, world.Falling)
 			ore(y+1, true, lampRoof)
 		}
 	}

@@ -207,7 +207,7 @@ func Colour(b world.BlockID, high, north int) color.RGBA {
 		return color.RGBA{}
 	}
 	c := atlas.Average(b.Tile(world.FaceTop))
-	if b == world.Water || north == 0 {
+	if b.Liquid() || north == 0 {
 		return c
 	}
 	step := float64(max(-reliefMost, min(reliefMost, high-north)))

@@ -280,6 +280,7 @@ func (s *Server) Tick(dt float64) {
 	s.think()
 	s.tellParties()
 	s.tellCarving(s.carving.Tick(s.now))
+	s.waterTick(math.Min(dt, maxTick))
 }
 
 // hit works out what a blow lands on, from where the player stands now.
