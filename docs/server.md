@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 21
+emberkeep-server 0.8.7, protocol 22
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -53,7 +53,9 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 21: a `Shot` says which skill fired it (`Skill`),
+version is protocol 22: chunks are sent in chunk form 3, each in the
+order that takes the fewest bytes (#423), which an older game cannot
+read. Protocol 21: a `Shot` says which skill fired it (`Skill`),
 and `Pinned` tells of an enemy a Snare Arrow holds (#371 S5), so every
 game shows each skill's own effect. Protocol 20 added `Clock`, the time
 of day on the land (#400). Protocol 19: water flows (#388), and its new block types (flowing
@@ -232,9 +234,11 @@ The world is one file, `world.emberkeep`, in the server's folder.
   with hexagons of 1.25 acres and a Heart of 37 of them (#368). Form 12
   is form 10 with flowing water (#388), its flowing blocks and the cells
   the water still has to look at, so water filling a hole goes on after a
-  restart. Form 13 is form 12 with the time of day (#400). The file is
-  form 14: form 13 with the Keep in the Heart named (its Rev, #383).
-- **This server reads forms 12 to 14.** A form 12 world starts at 08:00.
+  restart. Form 13 is form 12 with the time of day (#400). Form 14 is
+  form 13 with the Keep in the Heart named (its Rev, #383). The file is
+  form 15: form 14 with its chunks in chunk form 3 (#423), which an older
+  game cannot read.
+- **This server reads forms 12 to 15.** A form 12 world starts at 08:00.
   When a world's Keep is not this version's (a world of form 12 or 13
   has none), the server makes the Heart again with this version's Keep
   as it starts, and saves the world at once. Nobody can build in the
