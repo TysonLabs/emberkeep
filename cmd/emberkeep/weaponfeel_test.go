@@ -102,3 +102,22 @@ func TestOwnHitsKeepTheirWeaponAndTarget(t *testing.T) {
 		t.Errorf("the Fire Bolt's burn after a weapon change was %v hit %v", family, hit)
 	}
 }
+
+// Flame Line's spot is a strip, so a tick near its far end is still the
+// Fire Staff skill hit, not mistaken for a Fire Bolt burn (#371).
+func TestAFlameLineTickHasSkillHitFeedback(t *testing.T) {
+	old := me
+	me = 1
+	defer func() { me = old }()
+	g := fighter()
+	g.wall = func() float64 { return 100 }
+	g.wield(progress.FireStaff)
+	at := [3]float64{ownX, 11, ownZ}
+	target := [3]float64{at[0] + 8, at[1], at[2]}
+	g.hear([]proto.Event{proto.Thing{ID: 1, Kind: proto.Sproutling, Pos: target, Health: 100, Most: 100}})
+	g.learnSpot(proto.Spot{ID: 8, Who: me, Family: progress.FireStaff, Skill: 3, At: at,
+		Length: 10, Width: 2, Yaw: 0, From: 99, Until: 101})
+	if family, hit := g.whichHit(1, g.things[1]); family != progress.FireStaff || hit != impact.SkillHit {
+		t.Errorf("Flame Line was %v hit %v", family, hit)
+	}
+}

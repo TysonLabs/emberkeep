@@ -1,8 +1,10 @@
 package main
 
 import (
+	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -38,8 +40,72 @@ func TestASelfSkillIsUsedAtOnce(t *testing.T) {
 	if left, _ := g.fight.Waiting(spin); left <= 0 {
 		t.Error("Spin Slash does not wait after its use")
 	}
-	if len(g.spots) != 1 || g.spots[0].Radius != w.Skills[spin-1].Around || !g.spots[0].Patch {
-		t.Errorf("the circle shown: %+v", g.spots)
+	if len(g.blowSpots) != 1 || g.blowSpots[0].look.radius != w.Skills[spin-1].Around || !g.blowSpots[0].look.patch {
+		t.Errorf("the circle shown: %+v", g.blowSpots)
+	}
+}
+
+// Meteor's target is shown through its cast in every game, so friends
+// can see where it will fall (#371).
+func TestMeteorTargetShowsThroughItsCast(t *testing.T) {
+	g := fighter()
+	o := &other{pos: [3]float64{1, 2, 3}, shown: [3]float64{1, 2, 3}}
+	g.others = map[int]*other{me + 1: o}
+	w := combat.Of(progress.FireStaff)
+	meteor := 0
+	for i, s := range w.Skills {
+		if s.ID == "meteor" {
+			meteor = i + 1
+		}
+	}
+	if meteor == 0 {
+		t.Fatal("the Fire Staff has no Meteor")
+	}
+	at := [3]float64{8, 2, 9}
+	g.hear([]proto.Event{proto.Blow{Who: me + 1, Family: progress.FireStaff, Skill: meteor, Seed: 41, Point: at}})
+	now := g.sclock.server(g.now())
+	v := g.volleyAt(now)
+	if len(v.spots) != 1 || v.spots[0].at != at || v.spots[0].radius != w.Skills[meteor-1].Spot.Radius || !v.spots[0].aimed {
+		t.Fatalf("Meteor's cast target: %+v", v.spots)
+	}
+}
+
+// An around flash belongs to the hit: it follows the body until that
+// moment, and a blow cancelled before then shows no flash (#371).
+func TestAroundFlashFollowsTheHitAndIsCancelledWithIt(t *testing.T) {
+	g := fighter()
+	w := combat.Of(progress.SwordShield)
+	spin := 0
+	for i, s := range w.Skills {
+		if s.ID == "spin_slash" {
+			spin = i + 1
+		}
+	}
+	if spin == 0 {
+		t.Fatal("the sword and shield has no Spin Slash")
+	}
+	who := me + 1
+	o := &other{pos: [3]float64{1, 2, 3}, shown: [3]float64{1, 2, 3}}
+	g.others = map[int]*other{who: o}
+	g.hear([]proto.Event{proto.Blow{Who: who, Family: progress.SwordShield, Skill: spin, Seed: 42}})
+	if len(g.blowSpots) != 1 {
+		t.Fatalf("around previews %+v", g.blowSpots)
+	}
+	land := g.blowSpots[0].from
+	o.pos = [3]float64{5, 2, 6}
+	v := g.volleyAt(land)
+	if len(v.spots) != 1 || v.spots[0].at != o.pos || math.Abs(v.spots[0].radius-w.Skills[spin-1].Around) > 1e-9 {
+		t.Fatalf("around flash at the hit: %+v", v.spots)
+	}
+
+	g = fighter()
+	o = &other{pos: [3]float64{1, 2, 3}, shown: [3]float64{1, 2, 3}}
+	g.others = map[int]*other{who: o}
+	g.hear([]proto.Event{proto.Blow{Who: who, Family: progress.SwordShield, Skill: spin, Seed: 43}})
+	land = g.blowSpots[0].from
+	g.hear([]proto.Event{proto.BlowCancelled{Who: who, Seed: 43}})
+	if v := g.volleyAt(land); len(v.spots) != 0 {
+		t.Fatalf("cancelled around flash: %+v", v.spots)
 	}
 }
 

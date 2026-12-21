@@ -169,6 +169,17 @@ type spotLook struct {
 	length, width, yaw float64
 }
 
+// blowSpot is a short-lived shape attached to a blow rather than a
+// placed server Spot. A following shape stays under its keeper until its
+// hit; a cancelled blow removes all of its shapes.
+type blowSpot struct {
+	look        spotLook
+	who         int
+	seed        uint32
+	from, until float64
+	follow      bool
+}
+
 // volleyNow gives the shots and spots to draw now, and the aimed spot's
 // preview, and tells the ability effects where each is.
 func (g *game) volleyNow(more []tracked) volley {
@@ -192,6 +203,26 @@ func (g *game) volleyAt(now float64) volley {
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
 			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family)})
 	}
+	keepBlows := g.blowSpots[:0]
+	for _, s := range g.blowSpots {
+		if now > s.until {
+			continue
+		}
+		if s.follow && now <= s.from {
+			if s.who == me {
+				s.look.at = g.player.Pos
+			} else if o := g.others[s.who]; o != nil {
+				s.look.at = o.pos
+			}
+		}
+		keepBlows = append(keepBlows, s)
+		if now >= s.from {
+			look := s.look
+			look.age, look.life = now-s.from, s.until-s.from
+			out.spots = append(out.spots, look)
+		}
+	}
+	g.blowSpots = keepBlows
 	keep := g.spots[:0]
 	for _, s := range g.spots {
 		if now <= s.Until {

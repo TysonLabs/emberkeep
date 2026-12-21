@@ -776,7 +776,9 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   with Burning Ground's flames along it until design draws its own. A
   skill with no aim that hits round the body (Spin Slash, Fire Ring)
   shows its circle in gold on the ground for 0.35 s from its hit, in
-  every game.
+  every game, round the keeper where they stand at the hit; a blow given
+  up before its hit shows none. Meteor's gold target circle shows
+  through its cast, in every game, until it lands or is given up.
 - **Arrows and fire bolts** (#321) fly from where and when the server
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
   shaft with a cool white tip and two small cream feathers; a fire bolt
