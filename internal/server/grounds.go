@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -99,6 +100,10 @@ func (s *Server) travel(p *player, to int) {
 		if p.in == proto.Land {
 			return
 		}
+		// A lever door may have been closed while the keeper was away.
+		// Open it before sending the land they return to, if they left
+		// from inside its room.
+		s.reopenLeverRoom(p.left, physics.HalfWidth)
 		w = s.world
 	default:
 		return

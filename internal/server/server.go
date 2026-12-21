@@ -365,6 +365,9 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
 	}
+	// A lever door may have been closed while this keeper was offline.
+	// Reopen it before their first chunks if they return inside its room.
+	s.reopenLeverRoom(p.pos, physics.HalfWidth)
 	p.name, p.here, s.dirty = name, true, true
 	stored := s.world.StoredChunks()
 	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, At: p.pos, Chunks: len(stored)})

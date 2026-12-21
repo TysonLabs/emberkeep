@@ -290,6 +290,65 @@ func TestALeverDoorOpensForAKeeperInside(t *testing.T) {
 	}
 }
 
+// A keeper who leaves the land from inside a lever room comes back where
+// they stood. If a friend closed the door while they were away or offline,
+// coming home opens it again rather than shutting them in.
+func TestALeverDoorOpensForAKeeperReturningInside(t *testing.T) {
+	for _, away := range []struct {
+		name     string
+		leave    func(*Server, int)
+		returnTo func(*testing.T, *Server, int)
+	}{
+		{
+			name:  "from another world",
+			leave: func(s *Server, who int) { s.Handle(who, proto.Travel{To: proto.Workshop}) },
+			returnTo: func(t *testing.T, s *Server, who int) {
+				t.Helper()
+				s.Handle(who, proto.Travel{To: proto.Land})
+			},
+		},
+		{
+			name:  "after reconnecting",
+			leave: func(s *Server, who int) { s.Leave(who) },
+			returnTo: func(t *testing.T, s *Server, _ int) {
+				t.Helper()
+				if _, err := s.Join(hello("Bob")); err != nil {
+					t.Fatalf("Bob cannot return: %v", err)
+				}
+			},
+		},
+	} {
+		t.Run(away.name, func(t *testing.T) {
+			s := newServer(t, 2)
+			ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+			r := keepRoom(t, s, "root_store")
+			l := leverOf(t, s, r.ID)
+			standAt(t, s, ann.who, l.At)
+			s.Handle(ann.who, proto.UseSecret{ID: l.ID})
+			// Bob leaves while his body overlaps the open doorway, though
+			// his middle is just outside it.
+			door := r.Door[len(r.Door)/2]
+			nx, nz := r.Front[0]-door.X, r.Front[2]-door.Z
+			at := [3]float64{
+				float64(door.X) + 0.5 + float64(nx)*(0.5+physics.HalfWidth-0.01),
+				float64(r.Front[1]),
+				float64(door.Z) + 0.5 + float64(nz)*(0.5+physics.HalfWidth-0.01),
+			}
+			s.Handle(bob.who, proto.Moved{Pos: at})
+			away.leave(s, bob.who)
+			s.Handle(ann.who, proto.UseSecret{ID: l.ID})
+			if doorIs(t, s, r) {
+				t.Fatal("the door did not close while Bob was away")
+			}
+
+			away.returnTo(t, s, bob.who)
+			if !doorIs(t, s, r) {
+				t.Fatal("Bob returned inside the closed lever room")
+			}
+		})
+	}
+}
+
 // find once, with its XP, and the keepers near are told who found it.
 func TestAHiddenRoomIsFoundByTwoKeepers(t *testing.T) {
 	s := newServer(t, 2)

@@ -231,7 +231,7 @@ func (s *Server) giveKey(p *player, key string) {
 // or overlaps them.
 func (s *Server) inRoom(r worldgen.KeepRoom) bool {
 	for _, o := range s.players {
-		if o.here && o.in == proto.Land && inside(o, r, physics.HalfWidth) {
+		if o.here && o.in == proto.Land && inside(o.pos, r, physics.HalfWidth) {
 			return true
 		}
 	}
@@ -241,16 +241,27 @@ func (s *Server) inRoom(r worldgen.KeepRoom) bool {
 // inside says whether a keeper is in a room, its passage or its doorway:
 // their middle with reach 0, or any part of them with reach
 // physics.HalfWidth.
-func inside(o *player, r worldgen.KeepRoom, reach float64) bool {
+func inside(pos [3]float64, r worldgen.KeepRoom, reach float64) bool {
 	x0, y0, z0, x1, y1, z1 := r.X0, r.Y0, r.Z0, r.X1, r.Y1, r.Z1
 	for _, c := range r.Door {
 		x0, y0, z0 = min(x0, c.X), min(y0, c.Y), min(z0, c.Z)
 		x1, y1, z1 = max(x1, c.X+1), max(y1, c.Y+1), max(z1, c.Z+1)
 	}
 	// The passage between the door and the room is in the box too.
-	return o.pos[0]+reach > float64(x0) && o.pos[0]-reach < float64(x1) &&
-		o.pos[2]+reach > float64(z0) && o.pos[2]-reach < float64(z1) &&
-		o.pos[1]+3 > float64(y0) && o.pos[1] < float64(y1)
+	return pos[0]+reach > float64(x0) && pos[0]-reach < float64(x1) &&
+		pos[2]+reach > float64(z0) && pos[2]-reach < float64(z1) &&
+		pos[1]+3 > float64(y0) && pos[1] < float64(y1)
+}
+
+// reopenLeverRoom opens the door when a keeper appears inside a lever's
+// room. Besides a move arriving after the door closed, this covers coming
+// home from another world and reconnecting where the keeper left the land.
+func (s *Server) reopenLeverRoom(pos [3]float64, reach float64) {
+	for _, r := range s.secretsLaid().Rooms {
+		if r.Opens == keepplan.OpenLever && !s.open[r.ID] && inside(pos, r, reach) {
+			s.setRoom(r.ID, true)
+		}
+	}
 }
 
 // findRooms gives a keeper who has walked into a hidden room they had
@@ -265,11 +276,7 @@ func (s *Server) findRooms(p *player) {
 	// after a friend's lever closed the door behind them, so the door
 	// opens again (Codex F1). Their middle must be past the door's face:
 	// a keeper only leaning on the closed door outside does not open it.
-	for _, r := range sec.Rooms {
-		if r.Opens == keepplan.OpenLever && !s.open[r.ID] && inside(p, r, 0) {
-			s.setRoom(r.ID, true)
-		}
-	}
+	s.reopenLeverRoom(p.pos, 0)
 	if len(p.finds.Found) == len(sec.Rooms) {
 		return
 	}

@@ -334,7 +334,10 @@ when the program starts: a built-in file with a mistake stops it.
   the changed chunks to everyone on the land, and tells the keepers
   within 48 blocks with `SecretNote`. A keeper's own finds come in
   `Secrets` (on joining, and when they change). A move in the Heart
-  checks the rooms' boxes, so finding costs nothing a tick. After
+  checks the rooms' boxes, so finding costs nothing a tick. A keeper who
+  appears inside a closed lever room (a move that came after the lever,
+  a return from another world, a rejoin) opens its door again
+  (`reopenLeverRoom`), so nobody is shut in. After
   `Land.Restamp` the server lays its open doors again (`layOpen`), and
   ids the plan no longer has are dropped, from the doors and from each
   keeper's finds. `giveKey` is the hook K10's chests and monsters call.
