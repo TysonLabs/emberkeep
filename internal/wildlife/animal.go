@@ -202,29 +202,36 @@ func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 
 // step moves a ground animal forwards by d blocks, if the ground lets it.
 func (a *Animal) step(land Terrain, d float64) {
-	nx, nz := a.Pos[0]+math.Cos(a.Yaw)*d, a.Pos[2]+math.Sin(a.Yaw)*d
-	cx, cz := int(math.Floor(nx)), int(math.Floor(nz))
-	if cx != int(math.Floor(a.Pos[0])) || cz != int(math.Floor(a.Pos[2])) {
-		c := land.Column(cx, cz)
-		if a.st == fleeing && a.Kind.Has(Shore) && c.OK && c.Surface == world.Water {
-			a.Gone = true // a frog dives into the pond
-			return
-		}
-		if !walkable(c, a.ground) || !land.allowed(cx, cz) {
-			// Blocked: turn and try another way.
-			if a.rng.float() < 0.5 {
-				a.Yaw += math.Pi / 2
-			} else {
-				a.Yaw -= math.Pi / 2
+	// A fleeing deer can cover a little over one block in the longest
+	// frame the game passes us. Look at every column along that distance,
+	// rather than letting it skip a narrow cliff, pond or strip of fog.
+	n := max(1, int(math.Ceil(d/0.5)))
+	d /= float64(n)
+	for range n {
+		nx, nz := a.Pos[0]+math.Cos(a.Yaw)*d, a.Pos[2]+math.Sin(a.Yaw)*d
+		cx, cz := int(math.Floor(nx)), int(math.Floor(nz))
+		if cx != int(math.Floor(a.Pos[0])) || cz != int(math.Floor(a.Pos[2])) {
+			c := land.Column(cx, cz)
+			if a.st == fleeing && a.Kind.Has(Shore) && c.OK && c.Surface == world.Water {
+				a.Gone = true // a frog dives into the pond
+				return
 			}
-			if a.st == going {
-				a.rest()
+			if !walkable(c, a.ground) || !land.allowed(cx, cz) {
+				// Blocked: turn and try another way.
+				if a.rng.float() < 0.5 {
+					a.Yaw += math.Pi / 2
+				} else {
+					a.Yaw -= math.Pi / 2
+				}
+				if a.st == going {
+					a.rest()
+				}
+				return
 			}
-			return
+			a.ground = float64(c.Ground)
 		}
-		a.ground = float64(c.Ground)
+		a.Pos[0], a.Pos[2] = nx, nz
 	}
-	a.Pos[0], a.Pos[2] = nx, nz
 }
 
 // takeOff sends a perched bird into the air, away from a keeper.

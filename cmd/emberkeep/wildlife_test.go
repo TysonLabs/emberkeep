@@ -6,7 +6,9 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 func nearVec(a, b rl.Vector3) bool {
@@ -73,5 +75,22 @@ func TestTheWildlifeFlagIsChecked(t *testing.T) {
 	}
 	if checkWildMode("lots") == nil {
 		t.Fatal("-wildlife lots was taken")
+	}
+}
+
+func TestWildlifeGalleryLeavesWithTheLand(t *testing.T) {
+	tuning := wildlife.Built()
+	w := &wild{
+		herd:    wildlife.New(tuning, 1),
+		on:      true,
+		gallery: true,
+		lineup:  wildlife.Lineup(tuning, 0, 0, 0, 0, 1),
+		valley:  new(world.World),
+	}
+	g := &game{}
+	g.at.realm = proto.Grounds
+	w.update(g, [3]float64{}, true, 1.0/60)
+	if len(w.lineup) != 0 || w.valley != nil {
+		t.Fatalf("gallery stayed after travel: %d animals, valley %p", len(w.lineup), w.valley)
 	}
 }

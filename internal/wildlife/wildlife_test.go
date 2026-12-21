@@ -249,6 +249,18 @@ func TestAFrogDivesIntoThePond(t *testing.T) {
 	}
 }
 
+func TestAGroundAnimalCannotSkipAColumnOfFog(t *testing.T) {
+	land, a := meadow(t, "deer")
+	// A deer fleeing for the longest dt the game passes wildlife covers
+	// 1.1 blocks. Put a one-column strip of fog between its start and end.
+	a.Pos[0], a.Pos[2], a.Yaw, a.st = 20.95, 20.5, 0, fleeing
+	land.Allowed = func(x, z int) bool { return x != 21 }
+	a.step(land, a.Kind.FleeSpeedBlocksS*0.1)
+	if a.Pos[0] >= 21 {
+		t.Fatalf("the deer crossed the fog column to x %.2f", a.Pos[0])
+	}
+}
+
 func TestBirdsTakeOffTogetherAndFlyAway(t *testing.T) {
 	w := new(world.World)
 	for x := 0; x < 32; x++ {

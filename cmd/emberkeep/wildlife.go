@@ -168,6 +168,8 @@ func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
 	}
 	if !w.on || !ready || g.at.realm != proto.Land {
 		w.herd.Clear()
+		w.lineup = nil
+		w.valley = nil
 		return
 	}
 	w.valley = g.valley
