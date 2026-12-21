@@ -219,7 +219,9 @@ Proposed, not yet decided:
   Glasshouse's 3 and the Bloomwarden 5, the Hollow's 6, its strong
   Brambleback 7 and the Old Rootmother 8, and the Elemental's Garden's 9,
   with the Nature Elemental at 10 and its seedlings at 9. Sparring
-  creatures are level 1: Sparring is practice. "Lv n" shows by each
+  creatures are level 1: Sparring is practice. The Keep's ward creatures
+  (#443) have their ward's levels, from 1 by the Hearthyard to 10 on the
+  citadel, and are as strong as the dungeon of their level's band. "Lv n" shows by each
   enemy's health bar and after the boss's name, in red when it is above
   the keeper's level. A keeper whose **keeper level** is below an
   enemy's does 15% less harm to it for each level between them, never
@@ -1300,7 +1302,13 @@ Open:
   the two modes. **Decided for the heart** (20 December 2026, #369): yes,
   monsters live in the Keep's wards, towers and caverns, with enemy levels
   that rise with height and depth; its courtyard, the Hearthyard, is
-  always safe ([The Keep](keep.md), "What is inside").
+  always safe ([The Keep](keep.md), "What is inside"). **Built for the
+  wards** (K9, #443): six wards on the land, from the Garden Ward (levels
+  1 to 3) beside the Hearthyard to the Spire Court (8 to 10) on the
+  citadel. A ward wakes as a keeper comes near and sleeps when nobody is
+  there; at most 40 creatures are awake, 10 in a ward. A keeper who falls
+  there is helped up by a friend, or wakes by the Hearthyard's hearth,
+  whole; nothing is lost.
 - What happens to the hexagon of a player who stops playing?
 
 ## Goals

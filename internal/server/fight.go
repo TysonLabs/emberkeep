@@ -53,6 +53,8 @@ type thing struct {
 	// level is its level (#367 part 2): a keeper whose keeper level is
 	// below it does less harm to it. 0 is none, the dummy's.
 	level int
+	// slot is the place in its ward of a creature of the Keep (#443).
+	slot *wardSlot
 	// pinUntil is when a Snare Arrow's pin lets it walk again (#371 S3).
 	pinUntil float64
 }
@@ -136,7 +138,8 @@ func (s *Server) meet(p *player) {
 		}
 	}
 	for _, t := range s.things {
-		if t.in == p.in && !t.hidden {
+		// A ward's creatures are told to the keepers near it (#443).
+		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil) {
 			p.out = append(p.out, t.said())
 			if s.now < t.pinUntil {
 				p.out = append(p.out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
@@ -261,6 +264,7 @@ func (s *Server) Tick(dt float64) {
 	// fight even when this Tick is the first to notice both boundaries.
 	s.sparTick()
 	s.dungeonTick()
+	s.wardTick() // the Keep's wards (#443)
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue

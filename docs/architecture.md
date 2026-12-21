@@ -2546,6 +2546,71 @@ in [ui.md](ui.md)).
   `DungeonNote` gains `Who` and `Name`, and the notes `NoteFamily`,
   `NoteStarted`, `NoteHome`, `NoteWind` and `NoteBack`.
 
+## The Keep's wards (#443, part K9)
+
+Monsters live in the Keep's wards, on the land itself, not in a world of
+their own. The server runs them (`internal/server/wards.go`); where each
+ward is, its levels and creatures, and the rules every ward keeps are in
+`data/keep/wards.json` (`internal/keep/wards.go`, see
+[Tooling](tooling.md#the-keeps-wards)). The design is "Monsters in the
+open world" in [The Keep](keep.md).
+
+- **A ward is a run on the land.** The server places the wards on the
+  first tick (`makeWards`): each outline moved to the world's blocks
+  (`worldgen.Land.KeepOrigin`) and each spawn point put on the floor of
+  its column. A ward sleeps with no creatures and no `run`. When a keeper
+  comes within its wake reach it wakes: it gets a `run` in
+  `proto.Land` with `run.kw` set, and its creatures come out. Its keepers
+  (`run.players`) are those who stand in it, joining and leaving as they
+  walk in and out (`setKeepers`); `runOf` gives a keeper's ward run from
+  `player.inWard`. So `think`, `look`, `mayHurt`, `harm`, `knockDown`,
+  `getUp`, Rekindle and `revives` treat it as a dungeon run. 30 s after
+  the last keeper left its wake reach it sleeps: its keepers leave it and
+  its creatures go. Nothing of a ward is saved; a loaded world has every
+  ward asleep.
+- **Creatures on the Keep's floors.** A ward's creature moves as a
+  dungeon's does, but `wardKeep` holds it to the ground: it stays inside
+  its ward's outline, and steps to a floor at most a block up or two down
+  from its feet, with room for a body two blocks high, in its ward's
+  range of floors. Where it cannot, it stays where it is. So it never
+  climbs a wall or comes out of its ward, and the Hearthyard, which no
+  ward overlaps (checked by the reader), never sees one.
+- **The caps.** At most `most_in_ward` (10) creatures in a ward and
+  `most_awake` (40) in the Keep (`wardSpawns`). A ward that wakes while
+  the Keep is full brings out the rest as others are beaten or sleep.
+- **Who hears what (interest management).** A ward's creature events
+  (`Thing`, `ThingMoved`, `WindUp`, `Landed`, `Opened`, `Closed`,
+  `Cancelled`, `Vanished`, `Hurt`, `Pinned`, `Dodged`) and its keepers'
+  (`PlayerHurt`, `Downed`, `Up`, `Revive`) go only to the keepers within
+  its watch reach, `kw.watch` (`tellOf`, `tellThing`). A keeper who comes
+  near is told of each creature (`Thing`); one who walks away on the land
+  is told each `Vanished`. One who leaves the land or the server is
+  forgotten (`unwatch`): their game drops the land's things on its own.
+  `meet` does not tell a joining keeper of a ward's creatures; the next
+  tick does, if they are near. Everything else on the land (keepers'
+  moves, blows, shots) goes to everyone there, as before.
+- **Strength.** A creature's health is its kind's in the dungeons' file
+  times its level's band (`dungeon.Tier.Band`: the dungeon whose foes'
+  level is the highest at or below it) times `party_health` for the
+  keepers in the ward (or near it as it wakes); its hits' harm is its
+  kind's times the band's. Its level is its own, so a keeper below it
+  does less harm (`Server.against`, #367 part 2).
+- **Downed in a ward** (`wardDown`, `sendHome`): `Downed` with `UpAt` 0,
+  as in a dungeon; a friend who stands within the revive reach helps them
+  up (`revives`, `delveUp`). With nobody else up in the ward the keeper
+  wakes in the Hearthyard after `home_alone_s` (3 s), otherwise after
+  `home_wait_s` (8 s) if no friend is helping: `Up` at
+  `Land.KeepLanding` with full health, and they settle there (`heed`
+  takes no `Moved` from far away until the game has moved them). Out of
+  every ward for `rest_after_s` (10 s), a keeper's health is whole again
+  (`Vitals`).
+- **XP.** A creature beaten gives every keeper in its ward the enemy XP
+  (`awards.enemy`). Its loot (`wardSlot.loot`, from the file) is K10's
+  to roll.
+
+**Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
+the CPU and each keeper's bytes a second with 18 keepers.
+
 ## Planned: lighting
 
 1. Start with a plain renderer: textured faces with simple directional

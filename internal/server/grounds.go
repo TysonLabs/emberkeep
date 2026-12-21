@@ -115,6 +115,10 @@ func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, y
 	// A player who leaves the grounds leaves the run. Those in the world
 	// the player leaves see them go.
 	s.leaveRun(p)
+	if p.in == proto.Land {
+		s.leaveWard(p) // #443
+		s.unwatch(p)
+	}
 	s.tell(p, proto.Gone{Who: p.number})
 	p.blows = nil
 	left := p.in

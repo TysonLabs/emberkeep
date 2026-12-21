@@ -424,3 +424,24 @@ func TestTheKeepsAliveFileIsChecked(t *testing.T) {
 		t.Errorf("problems %q, want one starting %q", v.problems, want)
 	}
 }
+
+// The Keep's wards (#443) are checked against the folder's plan and the
+// game's dungeons: a creature of a kind no dungeon has names the file and
+// the field.
+func TestTheKeepsWardsFileIsChecked(t *testing.T) {
+	plan, good := shipped(t, "keep/keep.json"), shipped(t, "keep/wards.json")
+	files := map[string][]byte{"keep/keep.json": plan, "keep/wards.json": good}
+	if v := validate(dataFolder(t, files)); len(v.problems) > 0 || v.checked != 2 {
+		t.Fatalf("the shipped files: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"kind": "sproutling"`), []byte(`"kind": "wyrm"`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("no sproutling in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"keep/keep.json": plan, "keep/wards.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "keep", "wards.json") + ": wards[0].creatures[0].kind"
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
+		t.Errorf("problems %q, want one starting %q", v.problems, want)
+	}
+}

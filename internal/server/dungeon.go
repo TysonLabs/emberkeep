@@ -90,9 +90,8 @@ type delve struct {
 	guarded map[*player]bool
 	size    int
 	// winds are the second winds a keeper alone has left, of windsMost
-	// (#326). ticked is when revives last moved on.
+	// (#326).
 	winds, windsMost int
-	ticked           float64
 	// boss is the end boss's fight, once its arena's foes are out (#325).
 	boss *bossFight
 	// hauls are what the run gave each keeper.
@@ -211,9 +210,9 @@ func (s *Server) startDungeon(d *dungeon.Dungeon, party []*player, old *run) {
 	s.runs++
 	lay := dungeon.Build(d, uint64(s.rand().IntN(1<<62)))
 	winds := s.tier().SecondWinds(d, len(party))
-	r := &run{number: s.runs, in: dungeonIn(s.runs), players: party, delve: &delve{
+	r := &run{number: s.runs, in: dungeonIn(s.runs), players: party, ticked: s.now, delve: &delve{
 		d: d, lay: lay, w: lay.World, start: s.now, near: map[*player]bool{}, hauls: map[*player]*haul{},
-		guarded: map[*player]bool{}, size: len(party), winds: winds, windsMost: winds, ticked: s.now,
+		guarded: map[*player]bool{}, size: len(party), winds: winds, windsMost: winds,
 	}}
 	// A server that starts runs further in (Config.SkipTo, for pictures
 	// and playtests) opens the doors before that room and starts there.

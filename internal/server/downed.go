@@ -34,7 +34,7 @@ func (s *Server) delveDown(r *run, p *player, at float64) {
 		p.upAt, p.wind = at+s.revive().WindSeconds, true
 		tellParty(r, r.dungeonState())
 	}
-	s.tellIn(r.in, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
+	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
 	s.fellCheck(r, at)
 }
 
@@ -91,9 +91,8 @@ func (s *Server) tryAgain(r *run) {
 // waits for a friend: the time a friend stood by since the last tick
 // counts, and the keepers are told when a friend comes or goes.
 func (s *Server) revives(r *run) {
-	dv := r.delve
-	dt := s.now - dv.ticked
-	dv.ticked = s.now
+	dt := s.now - r.ticked
+	r.ticked = s.now
 	rv := s.revive()
 	for _, p := range r.players {
 		if !p.down || p.upAt > 0 {
@@ -120,7 +119,7 @@ func (s *Server) revives(r *run) {
 			if near {
 				rate = 1 / rv.Seconds
 			}
-			s.tellIn(r.in, nil, proto.Revive{Who: p.number, Share: p.revive, Rate: rate, At: s.now})
+			s.tellOf(r, proto.Revive{Who: p.number, Share: p.revive, Rate: rate, At: s.now})
 		}
 	}
 }
@@ -134,7 +133,7 @@ func (s *Server) delveUp(r *run, p *player) {
 	p.safeUntil = p.upAt + rv.Safe
 	p.settling = true
 	p.revive, p.helped = 0, false
-	s.tellIn(r.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellOf(r, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.wind {
 		p.wind = false
 		p.out = append(p.out, proto.DungeonNote{Note: proto.NoteWind, At: p.upAt})

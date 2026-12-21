@@ -198,6 +198,13 @@ type run struct {
 	// calm is when the creatures may attack again, after every player was
 	// down at once.
 	calm float64
+	// ticked is when the helping up of downed keepers last moved on
+	// (revives): a dungeon run's or a ward's.
+	ticked float64
+	// kw is the Keep's ward a run on the land is of (wards.go, #443), nil
+	// for any other run; near is how many keepers came near as it woke.
+	kw   *keepWard
+	near int
 }
 
 func (r *run) has(p *player) bool {
@@ -217,6 +224,9 @@ func (s *Server) sparring(p *player) bool { return s.spar != nil && s.spar.has(p
 func (s *Server) runOf(p *player) *run {
 	if s.sparring(p) {
 		return s.spar
+	}
+	if p.in == proto.Land && p.inWard != nil && p.inWard.run != nil {
+		return p.inWard.run // a ward of the Keep (#443)
 	}
 	if inDungeon(p.in) {
 		if r := s.dungeonOf(p.in); r != nil && r.has(p) {
@@ -380,7 +390,7 @@ func (s *Server) endRun() {
 func (s *Server) clearFoes(r *run) {
 	for _, t := range r.foes {
 		s.removeThing(t)
-		s.tellIn(r.in, nil, proto.Vanished{ID: t.id, At: s.now})
+		s.tellOf(r, proto.Vanished{ID: t.id, At: s.now})
 	}
 	r.foes = nil
 }
@@ -432,12 +442,16 @@ func (s *Server) defeat(t *thing, at float64) {
 	s.removeThing(t)
 	if t.brain.winding() {
 		// Defeated in its wind-up: the attack stops, and its ground fades.
-		s.tellIn(t.in, nil, proto.Cancelled{ID: t.id, At: at})
+		s.tellThing(t, proto.Cancelled{ID: t.id, At: at})
 		s.telegraphCancelled(t, at)
 	}
-	s.tellIn(t.in, nil, proto.Vanished{ID: t.id, At: at, Fade: true})
+	s.tellThing(t, proto.Vanished{ID: t.id, At: at, Fade: true})
 	if r != nil && r.delve != nil {
 		s.delveDefeat(r, t, at)
+		return
+	}
+	if r != nil && r.kw != nil {
+		s.wardDefeat(r, t)
 		return
 	}
 	if r == nil || r != s.spar {
@@ -543,7 +557,7 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	}
 	harm = min(harm, p.health)
 	p.health -= harm
-	s.tellIn(r.in, nil, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
+	s.tellOf(r, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
 	if p.health == 0 {
 		s.knockDown(p, at)
 	}
@@ -560,9 +574,13 @@ func (s *Server) knockDown(p *player, at float64) {
 		s.delveDown(r, p, at) // downed and revive (#326)
 		return
 	}
+	if r.kw != nil {
+		s.wardDown(r, p, at) // a ward of the Keep (#443)
+		return
+	}
 	p.down, p.downAt, p.upAt = true, at, at+downTime
 	s.dropBlows(p)
-	s.tellIn(r.in, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
+	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
 	s.allDown(r)
 }
 
@@ -579,7 +597,7 @@ func (s *Server) allDown(r *run) {
 	for _, o := range r.players {
 		if o.upAt != upAt {
 			o.upAt = upAt
-			s.tellIn(r.in, nil, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
+			s.tellOf(r, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
 		}
 	}
 	r.calm = upAt + calmTime
@@ -590,7 +608,7 @@ func (s *Server) allDown(r *run) {
 // they knelt (delveUp, #326). The server moves them; their game moves its
 // own body when it hears Up.
 func (s *Server) getUp(p *player) {
-	if r := s.runOf(p); r != nil && r.delve != nil {
+	if r := s.runOf(p); r != nil && (r.delve != nil || r.kw != nil) {
 		s.delveUp(r, p)
 		return
 	}
@@ -614,12 +632,11 @@ func (s *Server) getUp(p *player) {
 // their game says it is there too: a Moved sent before the game heard Up
 // would put them back where they fell.
 func (s *Server) heed(p *player, pos [3]float64) bool {
-	if !s.inRun(p) {
-		return true
-	}
-	if p.down {
+	if p.down && s.inRun(p) {
 		return false
 	}
+	// A keeper sent home from a ward is out of it, and settles all the
+	// same (#443).
 	if p.settling {
 		if math.Hypot(pos[0]-p.pos[0], pos[2]-p.pos[2]) > settleReach {
 			return false

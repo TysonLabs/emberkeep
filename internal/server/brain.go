@@ -164,7 +164,7 @@ func (s *Server) look(t *thing) {
 	// (#326). Sparring's creatures go for the nearest.
 	far := func(p *player) float64 {
 		d := flat(p.pos, t.pos)
-		if r.delve != nil {
+		if r.delve != nil || r.kw != nil {
 			for _, o := range r.foes {
 				if o != t && o.brain != nil && o.brain.target == p {
 					d += crowd
@@ -199,6 +199,11 @@ func (s *Server) think() {
 	for _, r := range s.dungeons {
 		if r.phase == proto.DungeonFight {
 			s.thinkRun(r)
+		}
+	}
+	for _, kw := range s.keepWards {
+		if kw.run != nil {
+			s.thinkRun(kw.run) // the Keep's awake wards (#443)
 		}
 	}
 }
@@ -254,7 +259,7 @@ func (s *Server) follow(t *thing) {
 	}
 	if b.landed && !b.closed && s.now >= b.openAt() {
 		b.closed = true
-		s.tellIn(t.in, nil, proto.Closed{ID: t.id, At: b.openAt()})
+		s.tellThing(t, proto.Closed{ID: t.id, At: b.openAt()})
 	}
 	if s.now >= b.recoverAt() {
 		b.ready = b.recoverAt() + b.cooldown(a)
@@ -269,7 +274,7 @@ func (s *Server) follow(t *thing) {
 func (s *Server) landAttack(t *thing, at float64) {
 	b := t.brain
 	b.landed = true
-	s.tellIn(t.in, nil, proto.Landed{ID: t.id, At: at})
+	s.tellThing(t, proto.Landed{ID: t.id, At: at})
 	for _, p := range t.run.players {
 		if !t.run.up(p) {
 			continue
@@ -285,7 +290,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 		for _, q := range b.in {
 			if q == p {
 				p.dodges++
-				s.tellIn(t.in, nil, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
+				s.tellThing(t, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
 			}
 		}
 	}
@@ -294,7 +299,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 	if t.run.delve != nil && t.run.phase != proto.DungeonFight {
 		return
 	}
-	s.tellIn(t.in, nil, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
+	s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
 }
 
 // roam moves a creature with no attack under way, and starts one when its
@@ -398,6 +403,9 @@ func (s *Server) keep(t *thing, to [3]float64) [3]float64 {
 	if r := t.run; r != nil && r.delve != nil {
 		return r.delve.lay.Rooms[r.delve.room].Keep(to, t.girth+roomGap)
 	}
+	if r := t.run; r != nil && r.kw != nil {
+		return s.wardKeep(t, to) // a ward of the Keep (#443)
+	}
 	return keep(to)
 }
 
@@ -418,7 +426,7 @@ func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
 		return
 	}
 	t.pos, t.yaw = to, yaw
-	s.tellIn(t.in, nil, proto.ThingMoved{ID: t.id, Pos: t.pos, Yaw: t.yaw})
+	s.tellThing(t, proto.ThingMoved{ID: t.id, Pos: t.pos, Yaw: t.yaw})
 }
 
 // pick gives the attack a creature starts on a target this far away, or
@@ -485,7 +493,7 @@ func (s *Server) startAttack(t *thing, a *creature.Attack, facing float64, areas
 	t.yaw = facing
 	s.telegraphed(t, areas[0], b.hitAt())
 	for _, area := range areas {
-		s.tellIn(t.in, nil, proto.WindUp{
+		s.tellThing(t, proto.WindUp{
 			ID: t.id, Attack: a.ID, Form: area.Form, At: area.At, Facing: area.Facing,
 			Radius: area.Radius, Length: area.Length, Width: area.Width,
 			Start: b.start, WindUp: a.WindUp + shift, Arc: area.Arc, Inner: area.Inner, Lob: a.Lob,
