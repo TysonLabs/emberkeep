@@ -358,10 +358,7 @@ func (h Hall) openings(side string, out emit) {
 				}
 				b := world.Air
 				if glass && k == 1 {
-					b = world.LitWindow
-					if h.Furnish == FurnishGreat {
-						b = world.StainedGlass // the Great Hall's (K6)
-					}
+					b = h.Glass()
 				}
 				out(x, z, y0, y1, b)
 			}

@@ -357,6 +357,16 @@ func ValidatePiece(s *build.Shape) error {
 	return nil
 }
 
+// Glass is the block in the hall's windows: stained glass in a hall with
+// the great furnishing (K6), lit windows otherwise. The game finds the
+// windows of the Great Hall by it, for K11's sun shafts.
+func (h Hall) Glass() world.BlockID {
+	if h.Furnish == FurnishGreat {
+		return world.StainedGlass
+	}
+	return world.LitWindow
+}
+
 // pieceSpans lays the plan's pieces, whose shapes are loaded.
 func (p *Plan) pieceSpans(out emit) {
 	for i, pc := range p.Pieces {

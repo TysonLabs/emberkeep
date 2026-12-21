@@ -27,6 +27,7 @@ type keepAlive struct {
 	x, y, z float64      // the Keep's middle at the Crag's top, in the world
 	falls   []keep.Fall  // the waterfalls
 	windows []hallWindow // the Great Hall's windows, for the light shafts
+	shaft   rl.Color     // the shafts' colour: warmer through stained glass
 	hall    [2][3]float64
 	tolling float64 // how startled the flocks are by the bell, 0 to 1
 }
@@ -66,16 +67,21 @@ func newKeepAlive(l worldgen.Land, w *world.World) *keepAlive {
 			{x + float64(h.Min[0]), k.y + float64(h.Base), z + float64(h.Min[1])},
 			{x + float64(h.Max[0]), k.y + float64(h.Base+h.Height), z + float64(h.Max[1])},
 		}
-		k.windows = hallWindows(w, k.hall, h.Wall)
+		k.windows = hallWindows(w, k.hall, h.Wall, h.Glass())
+		k.shaft = rl.NewColor(255, 236, 196, 255)
+		if h.Glass() == world.StainedGlass {
+			k.shaft = rl.NewColor(255, 214, 172, 255) // amber through the coloured panes
+		}
 	}
 	return k
 }
 
 // hallWindows finds the windows in the walls of the hall in the box b,
 // whose walls are thick blocks thick: a window is a run of columns side
-// by side along a wall with lit window blocks in the wall's thickness, as
+// by side along a wall with glass blocks (the hall's keep.Hall.Glass:
+// stained glass in the Great Hall since K6) in the wall's thickness, as
 // high as its tallest column, at the wall's outer face.
-func hallWindows(w *world.World, b [2][3]float64, thick int) []hallWindow {
+func hallWindows(w *world.World, b [2][3]float64, thick int, glass world.BlockID) []hallWindow {
 	x0, y0, z0 := int(b[0][0]), int(b[0][1]), int(b[0][2])
 	x1, y1, z1 := int(b[1][0]), int(b[1][1]), int(b[1][2])
 	var out []hallWindow
@@ -115,7 +121,7 @@ func hallWindows(w *world.World, b [2][3]float64, thick int) []hallWindow {
 					bx, bz = wl.face+inward*d, u
 				}
 				for y := y0; y < y1; y++ {
-					if w.At(bx, y, bz) == world.LitWindow {
+					if w.At(bx, y, bz) == glass {
 						clo, chi = min(clo, y), max(chi, y)
 					}
 				}
@@ -305,8 +311,8 @@ func (k *keepAlive) drawShafts(eye [3]float64, sun [3]float32, day float64) {
 		corner := func(at [3]float64, a, u float64) rl.Vector3 {
 			return rl.NewVector3(float32(at[0]+w.across[0]*a), float32(at[1]+u), float32(at[2]+w.across[2]*a))
 		}
-		bright := rl.Fade(rl.NewColor(255, 236, 196, 255), float32(strong))
-		dim := rl.Fade(rl.NewColor(255, 236, 196, 255), 0)
+		bright := rl.Fade(k.shaft, float32(strong))
+		dim := rl.Fade(k.shaft, 0)
 		// Four sides of the beam, each from bright at the window to
 		// nothing at its end.
 		for _, e := range [4][2][2]float64{

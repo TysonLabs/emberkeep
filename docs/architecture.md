@@ -323,8 +323,10 @@ when the program starts: a built-in file with a mistake stops it.
   test holds is empty in the stamped Keep), so they never land; they are
   drawn as two dark triangles each. The Spire's bell is the land's hour:
   at its hours the flocks widen and rise while it tolls. The sun's shafts
-  in the Great Hall start at the hall's lit windows, which the client
-  finds in its own world when it arrives (`hallWindows`), and are drawn
+  in the Great Hall start at the hall's windows, which the client
+  finds in its own world when it arrives (`hallWindows`, by the hall's
+  `keep.Hall.Glass`: stained glass in the Great Hall since K6, so the
+  beams are amber), and are drawn
   added, along the sun, within 200 blocks of the hall. The waterfalls'
   spray is billboards at each fall's foot and lip (`Plan.Falls`, where K3
   stamps them). The banners sway in the block shader: the mesher gives the

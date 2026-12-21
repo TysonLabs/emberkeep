@@ -1,12 +1,14 @@
 # The Keep
 
-**Status: parts K1 (#383), K2 (#419), K3 (#420) and K11 (#432) built:
-the format, the tools, the structure of three climbing rings on the
-Crag, the Chasm, the Causeway up the cliff and the Rise, the Keep's own
-stone, roofs, turrets, lit windows and rocky cliff, and its life (birds,
+**Status: parts K1 (#383), K2 (#419), K3 (#420), K5 (#429), K6 (#430)
+and K11 (#432) built: the format, the tools, the structure of three
+climbing rings on the Crag, the Chasm, the Causeway up the cliff and the
+Rise, the Keep's own stone, roofs, turrets, lit windows and rocky cliff,
+the Hearthyard with its dungeon arches, the Great Hall's furnishings,
+towers to climb, the gallery and the first pieces, and its life (birds,
 the bell, sun shafts, spray, banners in the wind); the rest is a design
 spec, not built.** Issue #372, part 1 of the Keep epic #369. See "Built
-so far" below for what K1, K2, K3 and K11 do. Design and content leads were out; the calls here were made by
+so far" below for what K1, K2, K3, K5, K6 and K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -820,8 +822,9 @@ and the protocol and the save form do not change.
 - **Sun shafts in the Great Hall.** By day the sun shines through the
   Great Hall's windows on its side: a beam from each window slants down
   across the hall along the sun's light, bright at the window and fading
-  60 blocks in. The game finds the hall's 15 windows in the world itself.
-  They are drawn within 200 blocks of the hall.
+  60 blocks in. The game finds the hall's 15 windows in the world itself,
+  by the hall's glass (`keep.Hall.Glass`); since K6 that is stained glass
+  and the beams are amber. They are drawn within 200 blocks of the hall.
 - **Spray where the waterfalls land.** White mist rises and spreads where
   each of the three waterfalls meets its pool, and a little at its lip.
 - **Banners in the wind.** The banners' cloth sways and ripples in the
@@ -857,8 +860,9 @@ few hundred more. The join is unchanged (+0 bytes).
   of pale pillars with dark feet and heads, stained glass in every
   window. On the dais, two giants' thrones between tall braziers and
   banners; four long tables with benches and candles; four iron
-  chandeliers of lanterns; a great fireplace in each end wall. The light
-  shafts through the windows are K11's.
+  chandeliers of lanterns; a great fireplace in each end wall. K11's
+  sun shafts now fall in amber through the stained glass: the game finds
+  the windows by the hall's glass (`Hall.Glass`), all 15 as before.
 - **The ward buildings**: four stone buildings on the middle ward, the
   houses of the yard built of the Keep's stone (a house's `stone`): the
   barracks (bunks, a weapon rack, armour stands), the armoury (a forge
@@ -960,8 +964,9 @@ Each part updates this file (its section says "Built"), design.md, and
     into `Rev`; not blocks written out in `keep.json`.
   - Four towers are hollow and climbable now; the others stay solid, so
     the bytes and room are kept for K8's secrets and K9's wards.
-  - Glowing stained glass now; light shafts are K11's: blocks would read
-    as solid columns.
+  - Glowing stained glass, with no light shafts built of blocks: blocks
+    would read as solid columns. K11 (merged first) draws the shafts; they
+    follow the hall's glass and are amber through it.
   - The first 20 pieces were written by a one-off program, not
     committed: the pieces are the data, and new ones come from the
     workshop.
