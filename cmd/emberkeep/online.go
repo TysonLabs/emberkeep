@@ -84,6 +84,12 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		if err != nil {
 			return nil, none, nil, nil, err
 		}
+		if digDemo && !digBesidePond(s.World(), s.Land(), digFrom[0], digFrom[1]) {
+			return nil, none, nil, nil, errors.New("-dig found no pond with a bank near the start")
+		}
+		if springDemo {
+			springOnPillar(s.World(), s.Land(), int(math.Floor(digFrom[0])), int(math.Floor(digFrom[1])))
+		}
 		name := playerName
 		if name == "" {
 			name = "Player"

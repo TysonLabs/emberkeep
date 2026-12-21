@@ -162,7 +162,12 @@ func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, sh
 				for i := range sides {
 					s := &sides[i]
 					if p := w.PartAt(ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]); p != nil {
-						out.Water.addPartGapFace(b, p, [3]int{x, y, z}, [3]int{ox + x, oy + y, oz + z}, s, waterAlpha, waterShade)
+						h := float32(w.WaterHeight(ox+x, oy+y, oz+z))
+						tile := b.Tile(s.face)
+						if s.offset[1] > 0 && h < 1 {
+							tile = runTile(w, ox+x, oy+y, oz+z, h)
+						}
+						out.Water.addPartGapFace(b, tile, p, [3]int{x, y, z}, [3]int{ox + x, oy + y, oz + z}, s, h, waterAlpha, waterShade)
 					}
 				}
 			}

@@ -112,8 +112,9 @@ func water(px, py int) rgb {
 }
 
 // flowDown is flowing water (#388): the water with streaks that run down
-// the tile. They repeat every half tile down it, so the tile wraps round
-// without a seam and the block shader can move them along it.
+// the tile. The block shader moves them along (cmd/emberkeep's flowShader),
+// so they repeat every half tile down it, and the tile wraps round
+// without a seam.
 func flowDown(px, py int) rgb {
 	streak := noise(float64(px)/2, 0.5, 13)
 	wave := 0.5 + 0.5*math.Sin(2*math.Pi*(float64(py)/(TileSize/2)+hash(px/2, 0, 14)))

@@ -141,6 +141,8 @@ func main() {
 	flag.StringVar(&sparScreen, "spar-screen", "", "with -screenshot -grounds: show a Sparring screen, driven by the server's events: "+sparScreenNames+"; it sets -fight")
 	flag.Float64Var(&sparAt, "spar-at", -1, "with -spar-screen: seconds after the event the picture is taken (default: when the screen is settled), to check a motion")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
+	flag.BoolVar(&springDemo, "spring", false, "with -screenshot -face X,Z: put a spring on a pillar 2 blocks high at that column, and wait for its water to run over the ground before the picture (#388)")
+	flag.BoolVar(&digDemo, "dig", false, "with -screenshot: dig a trench from the pond nearest the -face column (or the start) into its bank, and wait for the water to run in before the picture (#388)")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
 	join := flag.String("join", "", "play on a server: its address, as 192.168.1.20 or name:port (default: a world of your own inside this program)")
@@ -257,6 +259,14 @@ func main() {
 			os.Exit(2)
 		}
 		startFace = &[2]float64{fx, fz}
+	}
+	if (digDemo || springDemo) && (*screenshot == "" || joinAddr != "") || springDemo && *faceFlag == "" {
+		fmt.Fprintln(os.Stderr, "emberkeep: -dig and -spring need -screenshot, on the game's own server, and -spring needs -face")
+		os.Exit(2)
+	}
+	digFrom, digTo = [2]float64{*startX, *startZ}, [2]float64{*startX, *startZ}
+	if startFace != nil {
+		digFrom = *startFace
 	}
 	if !(*bench >= 0 && *bench <= 600) || (*bench > 0 && *screenshot != "") {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench must be from 0 to 600 seconds, and not used with -screenshot")
@@ -2275,7 +2285,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if settled++; hitsDemo && settled == screenshotFrames {
 				showHits(g) // drawn in the last frame, the one captured
 			}
-			if settled > screenshotFrames {
+			if settled > screenshotFrames && !digging() {
 				// Capture before the frame is presented, without the overlay.
 				// Flat shapes (the reticule, the underwater tint) are queued
 				// until the frame ends. Send them now so they are in the image.

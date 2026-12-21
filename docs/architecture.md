@@ -692,9 +692,14 @@ In the client:
   that is not opaque. It reads neighbouring chunks, so faces hidden across a
   chunk border are left out.
 - Water goes into a second mesh per chunk, drawn after the opaque one with
-  alpha blending. Water shows a face only against air. Flowing water (#388)
-  is drawn as whole blocks of water for now, with streaks on its sides
-  (`TileFlowDown`).
+  alpha blending. Water shows a face only against air, and, for flowing
+  water (#388, `mesh/water.go`), against shallower water. Its surface is at
+  `World.WaterHeight`, so shallower water is drawn lower, and a side shows
+  from the surface beside it to its own. Faces that are not whole are not
+  joined. Flowing water's sides have `TileFlowDown`, whose streaks the block
+  shader moves down; its top has the flow tile of the way it runs (to the
+  side where the surface is lowest), whose streaks move that way
+  (`flowShader`, `flowSpeed` 1.5 blocks a second).
 - The world's bottom and its four outer walls are never drawn. The top is open.
 - `mesh.BuildAsync` meshes a list of chunks on background workers. The world
   must not be written while it runs; there is no locking yet.
