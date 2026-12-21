@@ -19,7 +19,7 @@ func TestTheLightIsKeptInParts(t *testing.T) {
 	for _, c := range []struct{ sky, sun, lamp float32 }{{1, 0.8, 0}, {0.6, 0, 0}, {0.3, 0.2, 0.5}, {1.06, 1.06, 0.75}} {
 		got := Decode(code(c.sky, c.sun, c.lamp), day, day)
 		for ch := range got {
-			l := skyLight[ch]*c.sky + sunLight[ch]*c.sun + glowLight[ch]/glowLight[0]*c.lamp
+			l := skyLight[ch]*c.sky + sunLight[ch]*c.sun + glowLight[ch]*c.lamp
 			want := int(min(max(l, 0), 1)*255 + 0.5)
 			if d := int(got[ch]) - want; d < -2 || d > 2 {
 				t.Fatalf("%+v: by day channel %d is %d, want %d", c, ch, got[ch], want)
@@ -33,7 +33,7 @@ func TestTheLightIsKeptInParts(t *testing.T) {
 	}
 	// At night the sky and sun give less, and the glow the same.
 	night := [3]float32{0.3, 0.35, 0.5}
-	lit, dark := code(0.5, 0.5, 0.6), code(0.5, 0.5, 0)
+	lit, dark := code(0.5, 0.5, 0.2), code(0.5, 0.5, 0)
 	if a, b := Decode(lit, night, night), Decode(lit, day, day); a[0] >= b[0] {
 		t.Fatalf("at night a lit face is %v and by day %v: want darker", a, b)
 	}

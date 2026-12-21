@@ -227,6 +227,17 @@ func pick(b world.BlockID, x, z int) prop {
 func (p *props) patch(px, pz int) propPatch {
 	var pos []float32
 	var col []uint8
+	// The light of glowing blocks, by chunk, worked out when first wanted.
+	lamps := map[[3]int]mesh.Lamps{}
+	lampAt := func(x, y, z int) uint8 {
+		c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
+		l, ok := lamps[c]
+		if !ok {
+			l = mesh.LampsNear(p.w, c[0], c[1], c[2])
+			lamps[c] = l
+		}
+		return propAlpha(l.At(x, y, z))
+	}
 	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
 		for x := px * propSpan; x < (px+1)*propSpan; x++ {
 			if p.grows != nil && !p.grows(x, z) {
@@ -241,6 +252,9 @@ func (p *props) patch(px, pz int) propPatch {
 				continue
 			}
 			top, light := float32(y+1), mesh.TopLight(p.w, x, y, z)
+			// The alpha holds the light of torches and lanterns near, which
+			// the prop shader adds at every hour (#400).
+			lamp := lampAt(x, y+1, z)
 			// Stand it a little off the middle of the block, sunk a touch
 			// into the ground, and turned one of four ways.
 			cx := float32(x) + 0.5 + (chance(x, z, 3)-0.5)*0.4
@@ -268,7 +282,7 @@ func (p *props) patch(px, pz int) propPatch {
 						for ch, base := range [3]uint8{s.c.R, s.c.G, s.c.B} {
 							col = append(col, shadeByte(base, f.shade*tone*float32(light[ch])/255))
 						}
-						col = append(col, 255)
+						col = append(col, lamp)
 					}
 				}
 			}
@@ -352,4 +366,59 @@ func abs(v int) int {
 		return -v
 	}
 	return v
+}
+
+// The prop shader (#400) draws ground cover in its baked light times the
+// hour's tint (the material's colour), with the warm light of glowing
+// blocks near added: the vertex alpha is its share of lampCol
+// (mesh.LightCode). Ground cover is opaque.
+const propVertexShader = `#version 330
+in vec3 vertexPosition;
+in vec4 vertexColor;
+uniform mat4 mvp;
+out vec4 fragColor;
+void main() {
+    fragColor = vertexColor;
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
+}
+`
+
+const propFragmentShader = `#version 330
+in vec4 fragColor;
+uniform vec4 colDiffuse;
+uniform vec3 lampCol;
+out vec4 finalColor;
+void main() {
+    finalColor = vec4(min(fragColor.rgb * (colDiffuse.rgb + lampCol * fragColor.a), vec3(1.0)), 1.0);
+}
+`
+
+// propLamps says whether ground cover is drawn with the prop shader, so
+// its vertex alpha is lamp light. Without it, the default material would
+// read the alpha as how opaque a prop is: it stays 255.
+var propLamps bool
+
+// propAlpha gives a prop vertex's alpha for a lamp share of 0 to 1.
+func propAlpha(lamp float32) uint8 {
+	if !propLamps {
+		return 255
+	}
+	return uint8(min(max(lamp, 0), 1)*255 + 0.5)
+}
+
+// loadPropMaterial makes the material ground cover is drawn with.
+func loadPropMaterial() rl.Material {
+	m := rl.LoadMaterialDefault()
+	shader := rl.LoadShaderFromMemory(propVertexShader, propFragmentShader)
+	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
+		// A failed load gives raylib's default shader, which is not ours to
+		// unload.
+		propLamps = false
+		return m // the default material: no lamp light, props opaque as before
+	}
+	propLamps = true
+	_, _, lamp, _ := mesh.LightCode()
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "lampCol"), lamp[:], rl.ShaderUniformVec3)
+	m.Shader = shader
+	return m
 }

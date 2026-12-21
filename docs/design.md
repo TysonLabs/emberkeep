@@ -124,9 +124,18 @@ valley looks and plays differently in each season.
 - **Night is for the eye only, for now.** Fireflies and owls come out at
   night (#387). Monsters, building and fights do not change at night. The
   workshop, the training grounds and the dungeons keep the day's light.
-- **Light to build with** (#400, the next part): torches, lanterns and lit
-  windows light what is round them, and hearths glow, so a keeper's
-  plot and the Keep shine at night.
+- **Light to build with** (#400). The Build Library's Blocks hold a
+  **torch** (a stick with a flame, about a block tall), a **lantern** (a
+  small iron box of warm light) and a **lit window** (stone with warm
+  glass, a whole block, for houses and the Keep). Each lights what is
+  round it with a warm light, day and night: a torch and a lantern 9
+  blocks out, a lit window 7. The light goes round walls and through
+  doors, never through rock. A torch and a lantern are not solid: keepers
+  walk through them, and they are put as a whole block whatever the brush.
+  A new player's bar keeps the 8 building blocks; the lights go on it from
+  the Library. Every **hearth** burns: its middle block is **embers**,
+  which light the plot round it (new land only: hearths placed before
+  keep their logs).
 
 ### A dungeon for each season
 

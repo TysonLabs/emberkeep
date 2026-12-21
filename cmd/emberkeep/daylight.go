@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // Day and night (#400). The server owns the time of day and tells the
@@ -199,4 +200,50 @@ func (s *scene) drawSkyLights(lens rl.Camera3D) {
 	}
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
+}
+
+// lightsDemo is -lights: torches, lanterns and a lit window round the
+// start, in this game's copy of the world only, to check their light.
+var lightsDemo bool
+
+// prepareLightsDemo puts -lights' torches in a ring 10 blocks round at
+// (the feet of the start), far enough apart that each pool of light shows
+// with the night between, lanterns nearer, and a short stone wall with
+// lit windows, each on the first ground under it. It must finish before
+// any background meshing reads the world.
+func prepareLightsDemo(w *world.World, at [3]float64) {
+	x0, y0, z0 := int(math.Floor(at[0])), int(math.Floor(at[1])), int(math.Floor(at[2]))
+	// floor gives the first free cell over the ground under (x, z), from a
+	// little over the start down, or false.
+	floor := func(x, z int) (int, bool) {
+		for y := y0 + 3; y > y0-12; y-- {
+			if w.At(x, y-1, z).Solid() && w.At(x, y, z) == world.Air {
+				return y, true
+			}
+		}
+		return 0, false
+	}
+	put := func(x, z int, b world.BlockID) {
+		if y, ok := floor(x, z); ok {
+			w.Set(x, y, z, b)
+		}
+	}
+	for i := range 6 {
+		a := float64(i)*math.Pi/3 + math.Pi/6
+		put(x0+int(math.Round(10*math.Cos(a))), z0+int(math.Round(10*math.Sin(a))), world.Torch)
+	}
+	put(x0+5, z0, world.Lantern)
+	put(x0-5, z0, world.Lantern)
+	for dx := -2; dx <= 2; dx++ {
+		x, z := x0+dx, z0+10
+		if y, ok := floor(x, z); ok {
+			for dy := range 4 {
+				b := world.Stone
+				if dy >= 1 && dy <= 2 && dx != 0 {
+					b = world.LitWindow
+				}
+				w.Set(x, y+dy, z, b)
+			}
+		}
+	}
 }

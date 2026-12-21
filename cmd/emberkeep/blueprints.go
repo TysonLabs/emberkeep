@@ -58,7 +58,7 @@ const (
 	// no Save (libraryTall).
 	shopTall    = shopHead + ui.SlotSize + 24 + barGap + 28 + ui.FieldHeight + barGap + 2*(ui.ButtonHeight+barGap)
 	libraryTall = shopTall - (ui.ButtonHeight + barGap)
-	// barSlotsConst is len(build.Palette), as a constant for the sizes.
+	// barSlotsConst is proto.BarSlots, as a constant for the sizes.
 	barSlotsConst = 8
 )
 

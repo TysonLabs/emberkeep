@@ -33,7 +33,8 @@ func waterFace(w *world.World, b world.BlockID, x, y, z int, s *side) (lo, hi fl
 	}
 	n := w.At(nx, ny, nz)
 	switch {
-	case n == world.Air:
+	case n == world.Air || n.Shape() != nil:
+		// A torch or a lantern (#400) hides almost none of the face.
 		return 0, h, b.Tile(s.face), true
 	case n.Liquid():
 		// Only the part over shallower water next to it shows.

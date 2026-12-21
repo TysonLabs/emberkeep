@@ -220,6 +220,16 @@ func TestChangingAGlowingBlockRedrawsEveryChunkItsLightReaches(t *testing.T) {
 	if stone.GlowChanged || has(stone.Chunks, beside) {
 		t.Fatalf("placing ordinary stone gave %+v; want no distant redraw", stone)
 	}
+
+	// A wall put up near a torch changes where its light goes (#400): the
+	// chunks the light reaches are drawn again too.
+	torch := [3]int{at[0] - 3, at[1], at[2]}
+	Place(w, torch, 1, world.Torch)
+	Break(w, at, 1)
+	wall := Place(w, at, 1, world.Stone)
+	if wall.GlowChanged || !has(wall.Chunks, beside) {
+		t.Fatalf("a wall by a torch gave %+v; want the chunk beside it redrawn", wall)
+	}
 }
 
 func TestPaletteHoldsOnlyPlaceableBlocksOnce(t *testing.T) {
@@ -233,8 +243,13 @@ func TestPaletteHoldsOnlyPlaceableBlocksOnce(t *testing.T) {
 		}
 		seen[b] = true
 	}
-	if len(Palette) == 0 || len(Palette) > 9 {
-		t.Errorf("the palette has %d blocks, want 1 to 9 so the number keys reach them all", len(Palette))
+	if len(Palette) < 8 {
+		t.Errorf("the palette has %d blocks, want at least the 8 of a new player's bar", len(Palette))
+	}
+	for _, b := range []world.BlockID{world.Torch, world.Lantern, world.LitWindow} {
+		if !slices.Contains(Palette, b) {
+			t.Errorf("%v is not in the palette (#400)", b)
+		}
 	}
 }
 

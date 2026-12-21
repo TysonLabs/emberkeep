@@ -844,12 +844,36 @@ storage and the server; the game's painter is described in
   the same way. The fog turns from the sky's to a warm dark as the camera
   goes under rock (`mesh.Darkness`, `caveFog`), and the sun on the
   character fades too (`mesh.SunAt`).
-- **Glowing blocks.** A block that glows (`BlockID.Glows`: ember ore) is
-  drawn in its own light, and lights the faces within 9 blocks with a warm
-  light that falls off with distance and is less on faces turned away;
-  rock between does not stop it. A chunk counts its glowing blocks
+- **Glowing blocks.** A block that glows (`BlockID.Light` above 0: ember
+  ore 7, a lit window 7, a torch, a lantern and a hearth's embers 9) is
+  drawn in its own light and lights what is round it with a warm light
+  (#368, #400). The light spreads from each glowing block one block a
+  step through the cells that let light by (`World.Covers` is false: air,
+  water, a torch, a block with pieces gone), one level weaker each step,
+  so it goes round a wall and through a door, and never through rock
+  (`mesh/lamp.go`, `findLamps`). It is worked out for the chunk and
+  `world.GlowReach` (9) blocks round it each time the chunk is meshed; a
+  path that leaves that box and comes back is not followed. A whole face's
+  corner takes the mean of the four cells in front of the face that meet
+  there; a small cube's face, the cell in front of it. The light is
+  strongest next to the block and falls off as the square of its level,
+  so a torch makes a pool 2 or 3 blocks round that fades out by about 7.
+  Its colour at full strength (`glowLight`, 1.4, 0.72, 0.26) is more than
+  white in red, so the pool reads as firelight on grass and stone at
+  night; by day the sky and the sun already give near full light, the
+  sum is held at full, and the pool barely shows. Ground cover takes the
+  same light (`mesh.LampsNear`): a prop's vertex alpha is the lamp light
+  over its column, which the prop shader (`props.go`) adds to the hour's
+  tint. A chunk counts its glowing blocks
   (`Chunk.Glowing`), so the mesher looks through only the chunks round it
   that have some.
+- **Torches and lanterns** have a shape (`BlockID.Shape`, a fixed set of
+  small cubes: a stick 2 small cubes square for a torch, a box 4 square
+  and 6 tall with a ring for a lantern). They are not solid and not
+  opaque; the mesher draws them as a block with pieces gone (`addPart`),
+  with their own tiles on every face, and water beside one still shows
+  its face. With a brush under a block the game aims at whole blocks
+  while one is held (`lookAt`).
 - **The light is baked in parts (#400).** A lit chunk's vertex colour
   holds three numbers, not a colour (`mesh.LightCode`, `mesh.code`): red
   is the sky's light (with nooks, the dark under rock and the patches),
@@ -870,12 +894,15 @@ storage and the server; the game's painter is described in
   another chunk. The same holds for the dark under rock: digging a shaft
   into a cavern changes the light in other chunks only when they are
   meshed again. Placing or digging out a glowing block draws again every
-  chunk its light reaches (`world.GlowReach`, `build.Edit.GlowChanged`).
+  chunk its light reaches (`world.GlowReach`, `build.Edit.GlowChanged`),
+  and so does any edit within `world.GlowReach` of a chunk that has a
+  glowing block, since a wall put up or taken down changes where the light
+  goes.
   The character's moving shadow is separate, as described
   above. Ground cover casts no shadow.
 - **Ground cover.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes
   and stones on natural ground, by a hash of the column, and lights each by
-  `mesh.TopLight`. Each patch of 32 by 32 columns is one mesh, made when the
+  `mesh.TopLight`, with the light of torches near in its alpha (#400). Each patch of 32 by 32 columns is one mesh, made when the
   camera comes within three patches and freed when it leaves. A patch is
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.

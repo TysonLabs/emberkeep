@@ -11,7 +11,7 @@ import (
 )
 
 func TestWhereTheBuildBarGoes(t *testing.T) {
-	n := len(build.Palette)
+	n := barSlots
 	for _, screen := range [][2]float32{{1280, 720}, {1920, 1080}, {1280 / 1.5, 720 / 1.5}} {
 		w, h := screen[0], screen[1]
 		p := planBar(n, w, h)

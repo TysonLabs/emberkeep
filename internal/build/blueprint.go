@@ -200,7 +200,7 @@ func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Bo
 			glowChanged = glowChanged || was.Glows() != b.Glows()
 		}
 	}
-	return result(changed, glowChanged)
+	return result(w, changed, glowChanged)
 }
 
 // InTheWay reports whether putting the shape back where it was taken from,
@@ -287,5 +287,5 @@ func Unplace(w *world.World, p Placed, may May) Edit {
 			glowChanged = glowChanged || p.Now[i].Glows() != p.Was[i].Glows()
 		}
 	}
-	return result(changed, glowChanged)
+	return result(w, changed, glowChanged)
 }

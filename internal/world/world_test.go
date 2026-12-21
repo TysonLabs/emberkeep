@@ -54,11 +54,18 @@ func TestBlockRegistry(t *testing.T) {
 		t.Error("air is solid or opaque")
 	}
 	for b := Grass; b < blockCount; b++ {
+		shaped := b.Shape() != nil
 		if b.Liquid() && (b.Solid() || b.Opaque()) {
 			t.Errorf("%v %d deep is solid or opaque", b, b.Depth())
 		}
-		if !b.Liquid() && (!b.Solid() || !b.Opaque()) {
+		if !b.Liquid() && !shaped && (!b.Solid() || !b.Opaque()) {
 			t.Errorf("%v is not solid and opaque", b)
+		}
+		if shaped && (b.Solid() || b.Opaque() || !b.Glows()) {
+			t.Errorf("%v has a shape: want it neither solid nor opaque, and lit (#400)", b)
+		}
+		if b.Light() > GlowReach {
+			t.Errorf("%v's light reaches %d, past GlowReach", b, b.Light())
 		}
 		if b.String() == "" || b.String() == "unknown" {
 			t.Errorf("block %d has no name", b)

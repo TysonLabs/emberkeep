@@ -129,8 +129,8 @@ func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side,
 		return partFace{}
 	}
 	tile := b.Exposed()
-	if outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
-		tile = b.Tile(s.face)
+	if b.Shape() != nil || outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
+		tile = b.Tile(s.face) // a torch or a lantern shows its own tiles all round
 	}
 	return partFace{shown: true, tile: tile, colour: shade(b, tile, s, vec{
 		float32(at[0]) + (float32(sx)+0.5+s.normal[0]*0.5)/n,

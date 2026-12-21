@@ -21,7 +21,7 @@ func ClearBox(w *world.World, lo, hi [3]int) Edit {
 			}
 		}
 	}
-	return result(changed, glowChanged)
+	return result(w, changed, glowChanged)
 }
 
 // held is one block of a box as it was: its type, and its small cubes
@@ -124,7 +124,7 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 		before, next := was[c].block, after[c].block
 		glowChanged = glowChanged || before.Glows() != next.Glows()
 	}
-	return result(cells, glowChanged)
+	return result(w, cells, glowChanged)
 }
 
 // FillBox fills the empty cells of the box (air or water) with whole
@@ -144,7 +144,7 @@ func FillBox(w *world.World, lo, hi [3]int, b world.BlockID) Edit {
 			}
 		}
 	}
-	return result(changed, len(changed) > 0 && b.Glows())
+	return result(w, changed, len(changed) > 0 && b.Glows())
 }
 
 // ReplaceBox makes every block of type from in the box a block of type
@@ -171,7 +171,7 @@ func ReplaceBox(w *world.World, lo, hi [3]int, from, to world.BlockID) Edit {
 			}
 		}
 	}
-	return result(changed, len(changed) > 0 && from.Glows() != to.Glows())
+	return result(w, changed, len(changed) > 0 && from.Glows() != to.Glows())
 }
 
 // Clipboard is the blueprint slot that means a player's copy of a box

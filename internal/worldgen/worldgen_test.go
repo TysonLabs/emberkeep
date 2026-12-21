@@ -313,7 +313,7 @@ func TestColumnsMatchTheLand(t *testing.T) {
 					t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want water", x, z, h, y, b)
 				}
 			default:
-				if b != world.Air && !isTree(b) && !(hearth && y == h && b == world.Stone) {
+				if b != world.Air && !isTree(b) && !(hearth && y == h && (b == world.Stone || b == world.Embers)) {
 					t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want air or tree", x, z, h, y, b)
 				}
 			}
@@ -557,8 +557,8 @@ func TestHearths(t *testing.T) {
 		if h-1 <= WaterLevel {
 			t.Errorf("the hearth of hexagon %d is at height %d, not above the water", n, h)
 		}
-		if w.At(x, h-1, z) != world.Brick || w.At(x, h, z) != world.Log || w.At(x, h+1, z) != world.Air {
-			t.Errorf("hexagon %d has no hearth at its middle", n)
+		if w.At(x, h-1, z) != world.Brick || w.At(x, h, z) != world.Embers || w.At(x+1, h, z) != world.Log || w.At(x, h+1, z) != world.Air {
+			t.Errorf("hexagon %d has no hearth at its middle, burning (#400)", n)
 		}
 		if w.At(x+2, h, z) != world.Stone || w.At(x, h, z-2) != world.Stone {
 			t.Errorf("the hearth of hexagon %d has no ring of stones", n)
@@ -573,7 +573,7 @@ func TestHearths(t *testing.T) {
 	// A fogged hexagon has none.
 	fx, fz := g.Centre(hexgrid.Place(4))
 	x, z := int(fx), int(fz)
-	if h := groundOf(x, z); w.At(x, h-1, z) == world.Brick || w.At(x, h, z) == world.Log && w.At(x, h-1, z) != world.Grass {
+	if h := groundOf(x, z); w.At(x, h-1, z) == world.Brick || w.At(x, h, z) == world.Embers {
 		t.Error("a fogged hexagon has a hearth")
 	}
 }

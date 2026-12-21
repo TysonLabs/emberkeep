@@ -478,7 +478,8 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 }
 
 // buildHearth stands a hearth at the middle of a placed hexagon: a ring of
-// stones on the brick floor, with logs laid in it.
+// stones on the brick floor, with logs laid in it round burning embers
+// that light the plot at night (#400).
 func (l Land) buildHearth(w *world.World, g hexgrid.Grid, h hexgrid.Hex) {
 	cx, cz := g.Centre(h)
 	x, z := int(cx), int(cz)
@@ -486,7 +487,9 @@ func (l Land) buildHearth(w *world.World, g hexgrid.Grid, h hexgrid.Hex) {
 	for dx := -2; dx <= 2; dx++ {
 		for dz := -2; dz <= 2; dz++ {
 			switch d := dx*dx + dz*dz; {
-			case d <= 1:
+			case d == 0:
+				w.Set(x+dx, y, z+dz, world.Embers)
+			case d == 1:
 				w.Set(x+dx, y, z+dz, world.Log)
 			case d >= 4 && d <= 5:
 				w.Set(x+dx, y, z+dz, world.Stone)

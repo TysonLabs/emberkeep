@@ -155,6 +155,7 @@ func main() {
 	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
+	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
@@ -1154,7 +1155,9 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	// behind and above the eye, and the orange preview extends farShown past
 	// the arm's reach from the eye.
 	length := armReach + farShown + boomLength + boomLift
-	if size := g.brush; build.PieceSize(size) && !g.planning() && g.mode != fighting && !g.chip {
+	// A torch or a lantern (#400) is put as a whole block whatever the
+	// brush: it has its own shape.
+	if size := g.brush; build.PieceSize(size) && !g.planning() && g.mode != fighting && !g.chip && g.block().Shape() == nil {
 		// A brush under a block aims at small cubes, not blocks: a block
 		// with a few pieces is aimed through where it is empty. The cube
 		// aimed at lines up on the grid of the brush's size, and the cube
@@ -1752,6 +1755,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if farDemo {
 			farHeart = prepareHeartDemo(valley, g.land)
 		}
+		if lightsDemo {
+			prepareLightsDemo(valley, g.to)
+		}
 	})
 	watch := newLoadWatch(chunks, time.Now())
 	glog.Printf("drawing the land: %d chunks on %d workers, player %d of %d at %.1f %.1f", len(chunks), max(1, runtime.NumCPU()-1), me, land.Players, x, z)
@@ -1825,7 +1831,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	starters = figure.StarterItems(true)
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
-	propMaterial = rl.LoadMaterialDefault()
+	propMaterial = loadPropMaterial()
 	sc.setLand(g.land)
 	if farDemo {
 		sc.addFar(farHeart.piece(valley))

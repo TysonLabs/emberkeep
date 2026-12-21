@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -454,5 +455,23 @@ func TestChunksDeepInTheRockAreLeftOutFromAbove(t *testing.T) {
 	}
 	if underRock([3]float64{1000, 150, 1000}, deep) {
 		t.Error("a cavern chunk is left out with the camera down in the rock")
+	}
+}
+
+// A torch is put as a whole block even with a brush under a block (#400):
+// it has its own shape, so the aim is at blocks, not small cubes.
+func TestATorchIsAimedAsAWholeBlock(t *testing.T) {
+	w := new(world.World)
+	cell := [3]int{14, 11, 10}
+	w.Set(cell[0], cell[1], cell[2], world.Stone)
+	g := &game{valley: w, eye: [3]float64{10.5, 11.5, 10.5}, brush: 1}
+	g.cam.X, g.cam.Y, g.cam.Z = 10.5, 11.5, 10.5
+	g.bar = proto.DefaultBar()
+	if got := g.lookAt(0, 0, 16.0/9); !got.tiny {
+		t.Fatalf("with a block and a small brush the aim is %+v, want small cubes", got)
+	}
+	g.bar[0] = proto.BarSlot{Kind: proto.BarBlock, Index: slices.Index(build.Palette, world.Torch)}
+	if got := g.lookAt(0, 0, 16.0/9); got.tiny || got.hit != cell {
+		t.Fatalf("with a torch the aim is %+v, want the whole block %v", got, cell)
 	}
 }

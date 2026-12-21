@@ -278,8 +278,8 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 
 func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	g, s, welcome := joined(t)
-	if barSlots != len(build.Palette) || barSlotsConst != barSlots {
-		t.Fatal("the bar's slots and the built-in blocks differ in number")
+	if barSlotsConst != barSlots || len(build.Palette) < barSlots {
+		t.Fatal("the bar's slots differ in number, or there are fewer built-in blocks than slots")
 	}
 	if g.bar != proto.DefaultBar() {
 		t.Fatalf("on joining the bar is %+v, want the 8 blocks", g.bar)
