@@ -368,3 +368,28 @@ func TestTheHearthyardAndTheChasm(t *testing.T) {
 		}
 	}
 }
+
+// The world map asks Hearths for every fire it draws. The Heart's entry is
+// the plan's Hearthyard fire, not its old place at the Heart's middle.
+func TestHearthsListsTheKeepHearth(t *testing.T) {
+	x, _, z, ok := three.KeepHearth()
+	got := three.Hearths()
+	if !ok || len(got) == 0 || got[0] != [2]float64{float64(x) + 0.5, float64(z) + 0.5} {
+		t.Fatalf("Hearths = %v, KeepHearth = (%d, %d, %v)", got, x, z, ok)
+	}
+	hx, hz := three.Grid().Centre(hexgrid.Hex{})
+	if got[0] == [2]float64{hx, hz} {
+		t.Fatal("the Keep's hearth is still reported at the Heart's middle")
+	}
+}
+
+// The shader measures its Chasm ring in world coordinates. The Keep's
+// middle is the corner shared by its four middle columns, not the centre of
+// any one of them, so the mist must use the Site's integer middle exactly.
+func TestKeepMistIsCentredOnTheKeep(t *testing.T) {
+	x, z, _, _, _, _, ok := three.KeepMist()
+	s := three.keepSite()
+	if !ok || x != float32(s.X) || z != float32(s.Z) {
+		t.Fatalf("KeepMist middle = (%v, %v, %v), Keep Site = (%d, %d)", x, z, ok, s.X, s.Z)
+	}
+}

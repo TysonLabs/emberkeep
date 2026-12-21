@@ -127,5 +127,5 @@ func (l Land) KeepMist() (x, z, inner, outer, top, floor float32, ok bool) {
 	}
 	s := l.keepSite()
 	base := p.Base()
-	return float32(s.X) + 0.5, float32(s.Z) + 0.5, float32(in), float32(out), float32(base + t), float32(base + f), true
+	return float32(s.X), float32(s.Z), float32(in), float32(out), float32(base + t), float32(base + f), true
 }
