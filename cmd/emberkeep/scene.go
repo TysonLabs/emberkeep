@@ -785,10 +785,13 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 	}
 	s.shown = len(s.inView)
+	// The far pieces' outlines are lit by the hour as the lit chunks are,
+	// in either look: their colours are light codes (mesh.Outline.Lit).
+	s.setCoded(true)
+	s.drawFar(eye, ahead, aspect)
 	// From here on, what the block material draws has its light in its
 	// colours, until the water of the chunks.
 	s.setCoded(false)
-	s.drawFar(eye, ahead, aspect)
 	if s.prepareProps(cam.X, cam.Z) {
 		s.drawn += s.props.draw(cam.X, cam.Z, func(middle [3]float64, radius float64) bool {
 			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)

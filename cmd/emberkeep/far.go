@@ -6,6 +6,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -345,10 +346,20 @@ func (s *scene) setFarZone(z farZone) {
 	rl.SetShaderValue(s.material.Shader, s.farZoneLoc, []float32{z.x, z.z, z.inner, z.outer}, rl.ShaderUniformVec4)
 }
 
+// skip says which blocks the Keep's outline leaves to its rounds: those
+// of the towers with cones, all but their banners, which hang outside
+// them.
+func (k keepFarPlan) skip(x, y, z int, b world.BlockID) bool {
+	return b != world.Banner && k.inRound != nil && k.inRound(x, y, z)
+}
+
 // setFarFog tells the block shader how much of the zone's fog to use this
-// frame: none under water, less the deeper into a cavern.
+// frame: by night, so the Keep's dark shape and lit windows stand on the
+// night sky from every plot; by day none, so the Keep fades into the
+// blue of the air with distance as the land does (aerial perspective);
+// none under water, and less the deeper into a cavern.
 func (s *scene) setFarFog(underwater bool, cave float32) {
-	on := float32(1) - cave
+	on := (float32(1) - cave) * min(1, s.day.look.Stars)
 	if underwater || !s.zone.on {
 		on = 0
 	}
@@ -360,7 +371,12 @@ func (s *scene) setFarFog(underwater bool, cave float32) {
 type keepFarPlan struct {
 	piece  farPiece
 	beacon farBeacon
-	ok     bool
+	// rounds are the towers with cones, drawn smooth (keep.Rounds), in the
+	// world; inRound says which blocks they stand for, the outline's Skip.
+	rounds  []mesh.Round
+	panels  []mesh.Panel
+	inRound func(x, y, z int) bool
+	ok      bool
 }
 
 // keepFarOf plans the Keep's far piece in land l: the columns of chunks
@@ -378,6 +394,18 @@ func keepFarOf(l worldgen.Land) keepFarPlan {
 	p.middle[0], p.middle[2] = x, z
 	p.round = r
 	k := keepFarPlan{piece: p, ok: true}
+	plan := keep.MustShipped()
+	base := float64(plan.Base())
+	rounds := plan.Rounds()
+	for _, r := range rounds {
+		k.rounds = append(k.rounds, mesh.Round{X: x + r.X, Z: z + r.Z, Radius: r.Radius, Top: r.Top, Low: base + r.Low, High: base + r.High, Block: r.Block})
+	}
+	for _, q := range plan.Panels() {
+		k.panels = append(k.panels, mesh.Panel{X: x + q.X, Z: z + q.Z, Out: q.Out, Wide: q.Wide, Low: base + q.Low, High: base + q.High, Block: q.Block})
+	}
+	in := keep.InRound(rounds)
+	ix, iz, ib := int(math.Round(x)), int(math.Round(z)), int(base)
+	k.inRound = func(bx, by, bz int) bool { return in(bx-ix, by-ib, bz-iz) }
 	if bx, by, bz, ok := l.KeepHeartfire(); ok {
 		k.beacon = farBeacon{at: [3]float64{bx, by, bz}, colour: rl.NewColor(255, 156, 64, 255), size: 28}
 	}
@@ -416,10 +444,14 @@ type keepFarMade struct {
 // holds them now. It only reads the world.
 func makeKeepFar(w *world.World, k keepFarPlan) keepFarMade {
 	p := &k.piece
-	o := mesh.Outline{Columns: p.column, Look: farLook}
+	o := mesh.Outline{Columns: p.column, Look: farLook, Surface: true, Lit: true, Skip: k.skip}
+	outline := mesh.SilhouetteOf(w, p.lo, p.hi, farCell, o)
+	at := [3]float64{float64(p.lo[0]), float64(p.lo[1]), float64(p.lo[2])}
+	outline.Append(mesh.Rounds(k.rounds, at))
+	outline.Append(mesh.Panels(k.panels, at))
 	return keepFarMade{
 		plan:    k,
-		outline: mesh.SilhouetteOf(w, p.lo, p.hi, farCell, o),
+		outline: outline,
 		lights:  mesh.FarLights(w, p.lo, p.hi, farCell, mesh.Outline{Columns: p.column}, farLit, farLightColour, farLightFull),
 	}
 }

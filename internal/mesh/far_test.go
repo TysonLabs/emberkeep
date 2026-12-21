@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -240,5 +241,118 @@ func TestFarLightsAreTheLitFacesOfCells(t *testing.T) {
 	// The same blocks give the same lights.
 	if again := FarLights(w, lo, hi, 4, Outline{}, lit, [3]uint8{200, 100, 40}, 0.25); !reflect.DeepEqual(again, m) {
 		t.Error("the same blocks gave other lights")
+	}
+}
+
+// A cell takes, with Surface, the look of the blocks open to the air it
+// has most of: a stone block under a slate roof one block thick is the
+// slate's. Skip leaves blocks out as air, and Lit gives faces the light
+// codes of the open sky and the sun.
+func TestAnOutlineTakesTheLookOfItsSurfaceAndSkipsAndLights(t *testing.T) {
+	// A cell of stone roofed in slate, in a block of stone round and under
+	// it, so only the slate is open to the air.
+	w := new(world.World)
+	for x := 0; x < 12; x++ {
+		for z := 0; z < 12; z++ {
+			for y := 196; y < 203; y++ {
+				w.Set(x, y, z, world.Stone)
+			}
+			w.Set(x, 203, z, world.Slate)
+		}
+	}
+	lo, hi := [3]int{4, 200, 4}, [3]int{8, 204, 8}
+	// The blocks whose tiles a mesh's faces start at.
+	looks := func(m Mesh) map[world.BlockID]bool {
+		u := map[world.BlockID]bool{}
+		for i := 0; i < m.VertexCount(); i += vertsPerFace {
+			for _, b := range []world.BlockID{world.Stone, world.Slate} {
+				for _, f := range []world.Face{world.FaceTop, world.FaceSide, world.FaceBottom} {
+					u0, _, _, v1 := atlas.UV(b.Tile(f))
+					if m.UVs[i*2] == u0 && m.UVs[i*2+1] == v1 {
+						u[b] = true
+					}
+				}
+			}
+		}
+		return u
+	}
+	if got := looks(Silhouette(w, lo, hi, 4)); !got[world.Stone] || got[world.Slate] {
+		t.Errorf("by all its blocks the cell looks %v, want stone", got)
+	}
+	surface := SilhouetteOf(w, lo, hi, 4, Outline{Surface: true})
+	if got := looks(surface); !got[world.Slate] || got[world.Stone] {
+		t.Errorf("by its surface the cell looks %v, want slate", got)
+	}
+	skipped := SilhouetteOf(w, lo, hi, 4, Outline{Skip: func(x, y, z int, b world.BlockID) bool { return y >= 201 }})
+	if skipped.VertexCount() != 0 {
+		t.Errorf("with three quarters of it skipped the cell has %d vertices, want none", skipped.VertexCount())
+	}
+	lit := SilhouetteOf(w, lo, hi, 4, Outline{Lit: true})
+	for i := 0; i < lit.VertexCount(); i++ {
+		up := lit.Normals[i*3+1]
+		c := lit.Colors[i*4 : i*4+3]
+		if want := code(farSky*patch(6, 6), facing(vec{lit.Normals[i*3], up, lit.Normals[i*3+2]})*patch(6, 6), 0); c[2] != 0 || c[0] == 0 || up > 0.5 && c[1] <= want[1]/2 {
+			t.Fatalf("a lit face with normal y %v has colour %v, want sky and sun light codes like %v", up, c, want)
+		}
+	}
+}
+
+// Rounds are smooth: a cone comes to its point, every side faces out from
+// its axis (and up, on a cone), counter-clockwise seen from outside.
+func TestRoundsFaceOutAndConesComeToAPoint(t *testing.T) {
+	m := Rounds([]Round{
+		{X: 10, Z: 10, Radius: 20, Top: 20, Low: 0, High: 50, Block: world.Stone},
+		{X: 10, Z: 10, Radius: 22, Top: 0, Low: 50, High: 90, Block: world.Slate},
+	}, [3]float64{})
+	if m.VertexCount() == 0 {
+		t.Fatal("no faces")
+	}
+	top := float32(0)
+	for i := 0; i < m.VertexCount(); i += 3 {
+		p := [3]vec{vertex(&m, i), vertex(&m, i+1), vertex(&m, i+2)}
+		for _, q := range p {
+			top = max(top, q[1])
+		}
+		n := vec{m.Normals[i*3], m.Normals[i*3+1], m.Normals[i*3+2]}
+		// The winding's normal agrees with the face's.
+		c := cross(sub(p[1], p[0]), sub(p[2], p[0]))
+		if c[0]*n[0]+c[1]*n[1]+c[2]*n[2] <= 0 {
+			t.Fatalf("triangle %d winds against its normal %v", i/3, n)
+		}
+		if n[1] > -0.5 {
+			// A side: out from the axis.
+			mid := vec{(p[0][0]+p[1][0]+p[2][0])/3 - 10, 0, (p[0][2]+p[1][2]+p[2][2])/3 - 10}
+			if mid[0]*n[0]+mid[2]*n[2] <= 0 {
+				t.Fatalf("a side at %v faces in (%v)", mid, n)
+			}
+		}
+	}
+	if top != 90 {
+		t.Errorf("the cone's point is at %v, want 90", top)
+	}
+}
+
+// A panel faces out along its way, counter-clockwise seen from outside,
+// as wide and tall as it says; a lit window glows at every hour.
+func TestPanelsFaceOut(t *testing.T) {
+	m := Panels([]Panel{
+		{X: 5, Z: 0, Out: [2]float64{1, 0}, Wide: 4, Low: 10, High: 30, Block: world.Banner},
+		{X: 0, Z: -5, Out: [2]float64{0, -1}, Wide: 2, Low: 10, High: 15, Block: world.LitWindow},
+	}, [3]float64{})
+	if m.VertexCount() != 12 {
+		t.Fatalf("%d vertices, want two faces", m.VertexCount())
+	}
+	for i := 0; i < 12; i += 3 {
+		p := [3]vec{vertex(&m, i), vertex(&m, i+1), vertex(&m, i+2)}
+		n := vec{m.Normals[i*3], m.Normals[i*3+1], m.Normals[i*3+2]}
+		if c := cross(sub(p[1], p[0]), sub(p[2], p[0])); c[0]*n[0]+c[1]*n[1]+c[2]*n[2] <= 0 {
+			t.Fatalf("triangle %d winds against its normal %v", i/3, n)
+		}
+	}
+	if c := [3]uint8(m.Colors[6*4 : 6*4+3]); c != selfLit {
+		t.Errorf("the lit window's colour is %v, want it to glow (%v)", c, selfLit)
+	}
+	if lo, hi := m.Positions[1], m.Positions[2*3+1]; lo != 10 || hi != 30 {
+		t.Errorf("the banner runs from %v to %v, want 10 to 30", lo, hi)
 	}
 }

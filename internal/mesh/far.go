@@ -1,7 +1,9 @@
 package mesh
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"math"
 )
 
 // The far view (#368 part 6, docs/keep.md "The far view"): a thing that
@@ -35,7 +37,29 @@ type Outline struct {
 	// that shades of one stone, which cannot be told apart far away, are
 	// joined into larger faces.
 	Look func(world.BlockID) world.BlockID
+	// Solid, when over 0, is the share of a cell's blocks that must be
+	// opaque for it to be solid (0: half). Under half, roofs that narrow
+	// to a point keep more of their height.
+	Solid float64
+	// Surface, when set, gives a cell the look of the opaque blocks open to
+	// the air that it has most of, where it has any, not of all its
+	// blocks: the slate or tile of a roof over a stone tower, not the
+	// stone under it.
+	Surface bool
+	// Lit, when set, gives the faces the light codes BuildLit gives a face
+	// open to the sky (see code): the sky's light, and the sun's as
+	// squarely as the face looks at it, with the land's patches. The game
+	// then lights them with the hour as it lights its chunks.
+	Lit bool
+	// Skip, when set, says which blocks, at x, y, z in the world, the
+	// outline leaves out, as if they were air: those another mesh draws
+	// (Rounds).
+	Skip func(x, y, z int, b world.BlockID) bool
 }
+
+// farSky is the share of the sky's light on an outline's face, as on a
+// wall or roof open to the sky.
+const farSky = 0.8
 
 // SilhouetteOf is Silhouette, with only the columns of cells o.Columns
 // takes, and blocks counted as o.Look gives.
@@ -75,7 +99,7 @@ func SilhouetteOf(w *world.World, lo, hi [3]int, cell int, o Outline) Mesh {
 		for cz := -1; cz <= n[2]; cz++ {
 			for cx := -1; cx <= n[0]; cx++ {
 				if need[(cz+1)*m0+cx+1] {
-					looks[((cy+1)*m2+cz+1)*m0+cx+1] = cellLook(w, lo, [3]int{cx, cy, cz}, cell, o.Look)
+					looks[((cy+1)*m2+cz+1)*m0+cx+1] = cellLook(w, lo, [3]int{cx, cy, cz}, cell, o)
 				}
 			}
 		}
@@ -108,34 +132,35 @@ func SilhouetteOf(w *world.World, lo, hi [3]int, cell int, o Outline) Mesh {
 				}
 			}
 			if any {
-				m.joinCells(plane, n[ra], n[ua], s, depth, na, ra, ua, cell, n)
+				m.joinCells(plane, n[ra], n[ua], s, depth, na, ra, ua, cell, n, lo, o.Lit)
 			}
 		}
 	}
 	return m
 }
 
-// cellLook is the look of one cell: Air when fewer than half its blocks
-// are opaque, else the opaque block it has most of.
-func cellLook(w *world.World, lo, c [3]int, cell int, look func(world.BlockID) world.BlockID) world.BlockID {
+// cellLook is the look of one cell: Air when fewer than o.Solid of its
+// blocks (half when not set) are opaque, else the opaque block it has most
+// of, or with o.Surface of those open to the air, when it has any.
+func cellLook(w *world.World, lo, c [3]int, cell int, o Outline) world.BlockID {
 	// The opaque blocks in the cell and how many of each; a cell has few
 	// kinds, and custom blocks (#297) have IDs past 255.
 	type kind struct {
-		b world.BlockID
-		n int
+		b       world.BlockID
+		n, open int
 	}
 	var kinds [8]kind
 	found := kinds[:0]
-	opaque := 0
+	opaque, open := 0, 0
 	for y := lo[1] + c[1]*cell; y < lo[1]+(c[1]+1)*cell; y++ {
 		for z := lo[2] + c[2]*cell; z < lo[2]+(c[2]+1)*cell; z++ {
 			for x := lo[0] + c[0]*cell; x < lo[0]+(c[0]+1)*cell; x++ {
 				b := w.At(x, y, z)
-				if !b.Opaque() {
+				if !b.Opaque() || o.Skip != nil && o.Skip(x, y, z, b) {
 					continue
 				}
-				if look != nil {
-					b = look(b)
+				if o.Look != nil {
+					b = o.Look(b)
 				}
 				opaque++
 				i := 0
@@ -146,26 +171,48 @@ func cellLook(w *world.World, lo, c [3]int, cell int, look func(world.BlockID) w
 					found = append(found, kind{b: b})
 				}
 				found[i].n++
+				if o.Surface && openToAir(w, x, y, z) {
+					found[i].open++
+					open++
+				}
 			}
 		}
 	}
-	if 2*opaque < cell*cell*cell {
+	need := 0.5
+	if o.Solid > 0 {
+		need = o.Solid
+	}
+	if float64(opaque) < need*float64(cell*cell*cell) || opaque == 0 {
 		return world.Air
+	}
+	count := func(k kind) int {
+		if open > 0 {
+			return k.open
+		}
+		return k.n
 	}
 	best := found[0]
 	for _, k := range found[1:] {
-		if k.n > best.n || k.n == best.n && k.b < best.b {
+		if count(k) > count(best) || count(k) == count(best) && k.b < best.b {
 			best = k
 		}
 	}
 	return best.b
 }
 
+// openToAir says whether a block has a block that is not opaque beside,
+// over or under it.
+func openToAir(w *world.World, x, y, z int) bool {
+	return !w.At(x+1, y, z).Opaque() || !w.At(x-1, y, z).Opaque() ||
+		!w.At(x, y+1, z).Opaque() || !w.At(x, y-1, z).Opaque() ||
+		!w.At(x, y, z+1).Opaque() || !w.At(x, y, z-1).Opaque()
+}
+
 // joinCells adds the faces of one plane of cells, joining cells of one
 // look into rectangles: each row into runs, then runs of the same start
 // and width in the rows above. plane holds the look of each cell's face,
 // or Air for none, wide cells across and high up.
-func (m *Mesh) joinCells(plane []world.BlockID, wide, high int, s *side, depth, na, ra, ua, cell int, n [3]int) {
+func (m *Mesh) joinCells(plane []world.BlockID, wide, high int, s *side, depth, na, ra, ua, cell int, n, box [3]int, lit bool) {
 	done := make([]bool, len(plane))
 	for u := range high {
 		for r := 0; r < wide; r++ {
@@ -197,6 +244,13 @@ func (m *Mesh) joinCells(plane []world.BlockID, wide, high int, s *side, depth, 
 			size[na], size[ra], size[ua] = cell, w*cell, h*cell
 			f := blockFace{shown: true, tile: b.Tile(s.face), alpha: 255}
 			shade := [3]uint8{s.shade, s.shade, s.shade}
+			if lit {
+				// The land's patch at the face's middle.
+				x := float32(box[0]+lo[0]) + float32(size[0])/2
+				z := float32(box[2]+lo[2]) + float32(size[2])/2
+				tone := patch(x, z)
+				shade = code(farSky*tone, facing(s.normal)*tone, 0)
+			}
 			f.colour = [2][2][3]uint8{{shade, shade}, {shade, shade}}
 			m.addRect(lo, size, s, &f)
 		}
@@ -271,6 +325,139 @@ func FarLights(w *world.World, lo, hi [3]int, cell int, o Outline, lit func(worl
 			m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
 			m.Colors = append(m.Colors, col[0], col[1], col[2], 255)
 		}
+	}
+	return m
+}
+
+// A Round is a smooth round solid for a far view (keep.Round): it narrows
+// evenly from Radius at Low to Top at High, round X, Z, made of Block. A
+// Top of 0 is a point.
+type Round struct {
+	X, Z, Radius, Top, Low, High float64
+	Block                        world.BlockID
+}
+
+// roundSides is how many sides a Round of a radius has: enough that a
+// big tower is round far away, few for a spike.
+func roundSides(r float64) int {
+	switch {
+	case r >= 8:
+		return 16
+	case r >= 3:
+		return 10
+	}
+	return 4
+}
+
+// Rounds builds the sides of rounds, and the underside where a Round
+// overhangs the one under it (a cone's eaves), lit as an outline with Lit
+// is (code), textured with each block's side tile. Positions are in
+// blocks from lo.
+func Rounds(rounds []Round, lo [3]float64) Mesh {
+	var m Mesh
+	for _, r := range rounds {
+		n := roundSides(max(r.Radius, r.Top))
+		at := func(k int, rad, y float64) vec {
+			a := 2 * math.Pi * float64(k) / float64(n)
+			return vec{float32(r.X + rad*math.Cos(a) - lo[0]), float32(y - lo[1]), float32(r.Z + rad*math.Sin(a) - lo[2])}
+		}
+		tile := r.Block.Tile(world.FaceSide)
+		high := float32(r.High - r.Low)
+		for k := range n {
+			// Counter-clockwise from outside: round the way of -sin, so
+			// k+1 is to the right of k seen from outside.
+			b0, b1 := at(k+1, r.Radius, r.Low), at(k, r.Radius, r.Low)
+			t0, t1 := at(k+1, r.Top, r.High), at(k, r.Top, r.High)
+			// The side's normal: out from the axis, up as much as it narrows.
+			a := 2 * math.Pi * (float64(k) + 0.5) / float64(n)
+			rise := (r.Radius - r.Top) / max(r.High-r.Low, 1e-6)
+			nv := vec{float32(math.Cos(a)), float32(rise), float32(math.Sin(a))}
+			l := float32(math.Sqrt(float64(nv[0]*nv[0] + nv[1]*nv[1] + nv[2]*nv[2])))
+			nv = vec{nv[0] / l, nv[1] / l, nv[2] / l}
+			wide := float32(2 * math.Pi * r.Radius / float64(n))
+			corners := []int{0, 1, 2, 0, 2, 3}
+			if r.Top == 0 {
+				corners = corners[:3] // a cone's side comes to its point
+			}
+			m.addFace([4]vec{b0, b1, t1, t0}, corners, nv, tile, wide, high, roundLight(nv, r.X, r.Z))
+		}
+		if r.Top == 0 && r.Radius > 1 {
+			// The underside of a cone, for its eaves seen from below.
+			down := vec{0, -1, 0}
+			c := vec{float32(r.X - lo[0]), float32(r.Low - lo[1]), float32(r.Z - lo[2])}
+			for k := range n {
+				m.addFace([4]vec{c, at(k, r.Radius, r.Low), at(k+1, r.Radius, r.Low), c}, []int{0, 1, 2}, down, tile, 1, 1, roundLight(down, r.X, r.Z))
+			}
+		}
+	}
+	return m
+}
+
+// roundLight is the light code of a Round's face with normal n, as an
+// outline's with Lit.
+func roundLight(n vec, x, z float64) [3]uint8 {
+	tone := patch(float32(x), float32(z))
+	return code(farSky*tone, facing(n)*tone, 0)
+}
+
+// addFace adds the triangles of a face of four corners, counter-clockwise
+// from outside from its lower left, that corners name (0, 1, 2, 0, 2, 3
+// for all of it), with the tile repeated as on a joined face of wide by
+// high blocks.
+func (m *Mesh) addFace(p [4]vec, corners []int, n vec, tile world.Tile, wide, high float32, col [3]uint8) {
+	u0, v0, u1, v1 := atlas.UV(tile)
+	uv := [4][2]float32{{u0, v1}, {u0 + (u1-u0)*max(wide, 1), v1}, {u0 + (u1-u0)*max(wide, 1), v1 + (v0-v1)*max(high, 1)}, {u0, v1 + (v0-v1)*max(high, 1)}}
+	rep := [4][2]float32{{0, 0}, {float32(float64(max(wide, 1)) * repeatShrink), 0}, {float32(float64(max(wide, 1)) * repeatShrink), float32(float64(max(high, 1)) * repeatShrink)}, {0, float32(float64(max(high, 1)) * repeatShrink)}}
+	for _, i := range corners {
+		m.Positions = append(m.Positions, p[i][0], p[i][1], p[i][2])
+		m.UVs = append(m.UVs, uv[i][0], uv[i][1])
+		m.Repeats = append(m.Repeats, rep[i][0], rep[i][1])
+		m.Normals = append(m.Normals, n[0], n[1], n[2])
+		m.Colors = append(m.Colors, col[0], col[1], col[2], 255)
+	}
+}
+
+// Append adds the faces of o to m.
+func (m *Mesh) Append(o Mesh) {
+	m.Positions = append(m.Positions, o.Positions...)
+	m.Normals = append(m.Normals, o.Normals...)
+	m.UVs = append(m.UVs, o.UVs...)
+	m.Repeats = append(m.Repeats, o.Repeats...)
+	m.Colors = append(m.Colors, o.Colors...)
+}
+
+// A Panel is a flat thing on a far view's Round (keep.Panel): it faces
+// out along Out across the level from its middle X, Z, Wide across, from
+// Low to High, made of Block.
+type Panel struct {
+	X, Z      float64
+	Out       [2]float64
+	Wide      float64
+	Low, High float64
+	Block     world.BlockID
+}
+
+// Panels builds panels, each a face a little out from where it stands,
+// lit as Rounds are; a block that glows (a lit window) is drawn as its
+// own light, at every hour, as the chunks draw it. Positions are in
+// blocks from lo.
+func Panels(panels []Panel, lo [3]float64) Mesh {
+	var m Mesh
+	for _, p := range panels {
+		n := vec{float32(p.Out[0]), 0, float32(p.Out[1])}
+		// Across, to the right seen from outside (looking along -Out).
+		right := [2]float64{p.Out[1], -p.Out[0]}
+		at := func(a, y float64) vec {
+			x := p.X + p.Out[0]*0.1 + right[0]*a - lo[0]
+			z := p.Z + p.Out[1]*0.1 + right[1]*a - lo[2]
+			return vec{float32(x), float32(y - lo[1]), float32(z)}
+		}
+		h := p.Wide / 2
+		col := roundLight(n, p.X, p.Z)
+		if p.Block.Glows() {
+			col = selfLit
+		}
+		m.addFace([4]vec{at(-h, p.Low), at(h, p.Low), at(h, p.High), at(-h, p.High)}, []int{0, 1, 2, 0, 2, 3}, n, p.Block.Tile(world.FaceSide), float32(p.Wide), float32(p.High-p.Low), col)
 	}
 	return m
 }
