@@ -127,7 +127,7 @@ type guide struct {
 // and the Guide stays shut (#444); anywhere else it opens or closes the
 // Guide. Only the key does this: the Guide button always opens the Guide.
 func (g *game) pressTab() {
-	if !g.at.menu && g.useSecret() {
+	if !g.inMenu() && g.useSecret() {
 		return
 	}
 	g.toggleGuide()

@@ -133,3 +133,20 @@ func TestTheGuideButtonAtASecretOpensTheGuide(t *testing.T) {
 		t.Error("the Guide button pushed the cracked wall open")
 	}
 }
+
+// Tab switches from another menu to the Guide even at a secret: a world
+// action must not pass through Inventory (or another modal) behind it.
+func TestTabFromInventoryAtASecretOpensTheGuide(t *testing.T) {
+	g, _, _ := joined(t)
+	r := keepRoomOf(t, g, "herb_nook")
+	standAtSecret(g, r.Front)
+	g.openRPG(rpgInventory)
+	g.pressTab()
+	if !g.at.menu || g.rpg.open != rpgNone {
+		t.Fatalf("Tab from Inventory opened Guide %v and left RPG pane %d open", g.at.menu, g.rpg.open)
+	}
+	g.hear(g.link.Events())
+	if c := r.Door[0]; g.valley.At(c.X, c.Y, c.Z) == world.Air {
+		t.Error("Tab from Inventory pushed the cracked wall open behind the menu")
+	}
+}
