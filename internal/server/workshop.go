@@ -45,3 +45,14 @@ func (s *Server) workshop(number int) *world.World {
 // Workshop returns a player's workshop, to read, or nil if they have not
 // been there.
 func (s *Server) Workshop(number int) *world.World { return s.workshops[number] }
+
+// KeeperNumber gives the number of the keeper of a name in this world, for
+// tools that read a saved world (keeptool export), or 0 if none has it.
+func (s *Server) KeeperNumber(name string) int {
+	for _, p := range s.players {
+		if p != nil && p.name == name {
+			return p.number
+		}
+	}
+	return 0
+}

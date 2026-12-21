@@ -75,15 +75,15 @@ func TestTheLookOfTheShippedKeep(t *testing.T) {
 	if at(132, 32+10, -50) != world.Air || at(133, 32+10, -50) != world.LitWindow || at(133, 32+9, -50) == world.LitWindow {
 		t.Errorf("the slit: face %s, behind %s", at(132, 42, -50).String(), at(133, 42, -50).String())
 	}
-	// The Great Hall's windows are lit too.
+	// The Great Hall's windows are lit too: stained glass since K6.
 	lit := 0
 	for x := -50; x < 50; x++ {
-		if at(x, 64+16, -11) == world.Air && at(x, 64+16, -12) == world.LitWindow {
+		if at(x, 64+16, -11) == world.Air && at(x, 64+16, -12) == world.StainedGlass {
 			lit++
 		}
 	}
 	if lit == 0 {
-		t.Error("no lit window set back in the Great Hall's south wall")
+		t.Error("no stained glass set back in the Great Hall's south wall")
 	}
 	// A turret at the east tower's south-east corner rises over its top
 	// (96) with a cone and stands on corbels jutting past its face.

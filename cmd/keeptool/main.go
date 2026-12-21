@@ -22,7 +22,10 @@ import (
 	"io"
 	"os"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -31,23 +34,82 @@ import (
 // at the Heart's middle can be, where the Crag's cliff is highest.
 const ground = keep.LowestGround
 
+const usage = `usage:
+  keeptool plan [-file keep.json] -out keep.png
+  keeptool export -save world.emberkeep -keeper NAME -out data/keep/pieces/NAME.bp`
+
 func main() {
-	if len(os.Args) < 2 || os.Args[1] != "plan" {
-		fmt.Fprintln(os.Stderr, "usage: keeptool plan [-file keep.json] -out keep.png")
+	if len(os.Args) < 2 {
+		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
-	fs := flag.NewFlagSet("plan", flag.ExitOnError)
-	file := fs.String("file", "", "the plan to read; the game's own (data/keep/keep.json) if not given")
-	out := fs.String("out", "", "the picture to write, a .png")
-	fs.Parse(os.Args[2:])
-	if *out == "" || fs.NArg() > 0 {
-		fmt.Fprintln(os.Stderr, "usage: keeptool plan [-file keep.json] -out keep.png")
+	var err error
+	switch os.Args[1] {
+	case "plan":
+		fs := flag.NewFlagSet("plan", flag.ExitOnError)
+		file := fs.String("file", "", "the plan to read; the game's own (data/keep/keep.json) if not given")
+		out := fs.String("out", "", "the picture to write, a .png")
+		fs.Parse(os.Args[2:])
+		if *out == "" || fs.NArg() > 0 {
+			fmt.Fprintln(os.Stderr, usage)
+			os.Exit(2)
+		}
+		err = run(*file, *out, os.Stdout)
+	case "export":
+		fs := flag.NewFlagSet("export", flag.ExitOnError)
+		save := fs.String("save", "", "the saved world (world.emberkeep) whose keeper built the piece in their workshop")
+		keeper := fs.String("keeper", "", "the name of the keeper whose workshop room holds the piece")
+		out := fs.String("out", "", "the piece to write, a .bp in data/keep/pieces")
+		fs.Parse(os.Args[2:])
+		if *save == "" || *keeper == "" || *out == "" || fs.NArg() > 0 {
+			fmt.Fprintln(os.Stderr, usage)
+			os.Exit(2)
+		}
+		err = export(*save, *keeper, *out, os.Stdout)
+	default:
+		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
-	if err := run(*file, *out, os.Stdout); err != nil {
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "keeptool:", err)
 		os.Exit(1)
 	}
+}
+
+// export writes the room of a keeper's workshop in a saved world as a
+// piece of the Keep (docs/keep.md, "How it is built"): the room's chunk as
+// a blueprint, in chunk form 3, which the plan's pieces name.
+func export(save, keeper, out string, report io.Writer) error {
+	s, err := server.LoadFile(save, 0)
+	if err != nil {
+		return err
+	}
+	return exportFrom(s, keeper, out, report)
+}
+
+func exportFrom(s *server.Server, keeper, out string, report io.Writer) error {
+	n := s.KeeperNumber(keeper)
+	if n == 0 {
+		return fmt.Errorf("no keeper is called %q in this world", keeper)
+	}
+	w := s.Workshop(n)
+	var b []byte
+	if w != nil {
+		b = build.TakeBlueprint(w, workshop.Chunk)
+	}
+	if b == nil {
+		return fmt.Errorf("%s's workshop room is empty", keeper)
+	}
+	shape, err := build.ReadBlueprint(b)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(out, b, 0o644); err != nil {
+		return err
+	}
+	fmt.Fprintf(report, "wrote %s: %d blocks in a box %d wide (x), %d high and %d deep (z)\n", out, shape.Blocks,
+		shape.Hi[0]-shape.Lo[0], shape.Hi[1]-shape.Lo[1], shape.Hi[2]-shape.Lo[2])
+	return nil
 }
 
 func run(file, out string, report io.Writer) error {

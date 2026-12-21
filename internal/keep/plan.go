@@ -38,7 +38,7 @@ const version = 2
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 5
+const generator = 6
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water
@@ -98,8 +98,14 @@ type Plan struct {
 	// Hearth is where the Heart's hearth stands, x and z, on the stone
 	// under it (part K2: the Hearthyard).
 	Hearth *[2]int `json:"hearth,omitempty"`
+	// The insides (optional in version 2, part K6): the corridors in the
+	// middle ward's terrace and the authored pieces.
+	Corridors []Corridor `json:"corridors,omitempty"`
+	Pieces    []Piece    `json:"pieces,omitempty"`
 
-	top int // the highest block over the Crag's top, plus one
+	top        int           // the highest block over the Crag's top, plus one
+	shapes     []*pieceShape // the pieces' shapes, as Pieces
+	pieceBytes []byte        // the pieces' files, for Rev
 }
 
 // Chasm is the gorge round the Crag: open from its floor to the sky
@@ -237,6 +243,12 @@ type Tower struct {
 	// Banners is how many banners hang from it: 1, on the side facing out
 	// from the Keep's middle, or 4, one each way.
 	Banners int `json:"banners,omitempty"`
+	// Stair (part K6) is how high a keeper's stair round the inside of the
+	// wall climbs in a turn, starting at the base at StairWay; 0 for none.
+	// Doors are cut through the wall.
+	Stair    int         `json:"stair,omitempty"`
+	StairWay string      `json:"stair_way,omitempty"`
+	Doors    []TowerDoor `json:"doors,omitempty"`
 }
 
 // Hall is a long hall: a box of walls, a ceiling inside, and a pitched
@@ -252,6 +264,8 @@ type Hall struct {
 	Ridge   int     `json:"ridge"`          // the roof's ridge over its base
 	Windows Windows `json:"windows"`
 	Doors   []Door  `json:"doors,omitempty"`
+	// Furnish (part K6) dresses its inside: "great" for the Great Hall.
+	Furnish string `json:"furnish,omitempty"`
 }
 
 // Windows are open arches along every wall of a hall, spaced evenly from
@@ -333,6 +347,7 @@ func (p *Plan) Rev() string {
 	h := sha256.New()
 	fmt.Fprintf(h, "keep generator %d\n", generator)
 	h.Write(b)
+	h.Write(p.pieceBytes) // the pieces' blocks are the plan's too
 	return hex.EncodeToString(h.Sum(nil)[:16])
 }
 
@@ -381,7 +396,7 @@ func (p *Plan) Reach() int {
 	for _, s := range p.Statues {
 		r = max(r, abs(s.At[0])+s.Width, abs(s.At[1])+s.Width, abs(s.At[0])+s.Height, abs(s.At[1])+s.Height)
 	}
-	r = max(r, p.yardReach())
+	r = max(r, p.yardReach(), p.insideReach())
 	return r + 1
 }
 
@@ -617,6 +632,7 @@ func (p *Plan) check() error {
 	}
 	p.checkV2(bad, size, position, height, named)
 	p.checkV3(bad, size, position, height, named)
+	p.checkInsides(bad, size, position, height, named)
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}

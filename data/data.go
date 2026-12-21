@@ -102,5 +102,5 @@ var Daytime embed.FS
 // Keep holds the plan of the Keep in the Heart: keep/keep.json, read by
 // internal/keep. See docs/keep.md.
 //
-//go:embed keep/*.json
+//go:embed keep/*.json keep/pieces
 var Keep embed.FS

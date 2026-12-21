@@ -99,6 +99,16 @@ A taller world with smaller hexagons and a big Heart (#368).
   you cannot climb, an arch that does not offer its dungeon, or a lower
   frame rate in the yard.
 
+- **Inside the Keep (#430).** Climb the great stair and the citadel's
+  stair to the Great Hall: thrones, long tables, chandeliers and stained
+  glass. Find the ward buildings on the middle ward (the barracks, the
+  armoury, the library and the chapel). Climb a tower: the south-east and
+  south-west corner towers and the middle ward's two south towers have
+  stairs inside, and doors onto the wall-walks. Find the small doors
+  either side of the great stair and walk the dark gallery with its
+  cells. Report a stair you cannot climb, a place you get stuck, or a
+  lower frame rate inside.
+
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,
 or the server slowing down while water runs.

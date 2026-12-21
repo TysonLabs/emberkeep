@@ -56,9 +56,12 @@ func (p *Plan) spansOn(land landFunc, out emit) {
 	}
 	for _, h := range p.Halls {
 		h.spans(lift(out, h.Base))
+		h.furnish(lift(out, h.Base))
 	}
 	for _, t := range p.Towers {
 		t.spans(lift(out, t.Base))
+		t.stairSpans(lift(out, t.Base))
+		t.doorSpans(lift(out, t.Base))
 	}
 	for _, m := range p.Ramps {
 		m.spans(out, land)
@@ -67,6 +70,10 @@ func (p *Plan) spansOn(land landFunc, out emit) {
 		s.spans(out)
 	}
 	p.yardSpans(out)
+	for _, c := range p.Corridors {
+		c.spans(lift(out, c.Base))
+	}
+	p.pieceSpans(out)
 }
 
 // lift gives the spans of a part standing at base: every height dy higher.
@@ -352,6 +359,9 @@ func (h Hall) openings(side string, out emit) {
 				b := world.Air
 				if glass && k == 1 {
 					b = world.LitWindow
+					if h.Furnish == FurnishGreat {
+						b = world.StainedGlass // the Great Hall's (K6)
+					}
 				}
 				out(x, z, y0, y1, b)
 			}

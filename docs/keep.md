@@ -846,6 +846,68 @@ view):
 Within the noise: 76 birds are 152 triangles, and the spray and shafts a
 few hundred more. The join is unchanged (+0 bytes).
 
+**K6, insides and pieces (#430).** Built:
+
+![K6: the Great Hall, by day and by night](images/keep-k6-hall.jpg)
+
+![K6: the gallery under the middle ward, its cells behind iron bars, by day and by night](images/keep-k6-gallery.jpg)
+
+- **The Great Hall** (`furnish: "great"`, `internal/keep/inside.go`): an
+  aisle of red cloth from the door to a dais at the north end, two rows
+  of pale pillars with dark feet and heads, stained glass in every
+  window. On the dais, two giants' thrones between tall braziers and
+  banners; four long tables with benches and candles; four iron
+  chandeliers of lanterns; a great fireplace in each end wall. The light
+  shafts through the windows are K11's.
+- **The ward buildings**: four stone buildings on the middle ward, the
+  houses of the yard built of the Keep's stone (a house's `stone`): the
+  barracks (bunks, a weapon rack, armour stands), the armoury (a forge
+  and anvil, racks, a cauldron), the library (walls of books, a desk, a
+  map table) and the chapel (busts of keepers and a brazier).
+- **Towers to climb**: the curtain's south-east and south-west corner
+  towers and the middle ward's two south towers are hollow, with four
+  floors and a keeper's stair 3 blocks wide round the inside of the wall
+  that climbs 20 blocks a turn, a block at most from step to step, with
+  a keeper's headroom over every step (a tower's `stair`). A door at the
+  foot faces north; another opens onto the wall-walk of the curtain or
+  the middle ward's wall (`doors`). Lanterns hang under each floor; a
+  bell hangs at the top of the south-east tower.
+- **The corridors** (`corridors`): from two keeper doors in the middle
+  ward's terrace either side of the great stair, passages of dark mossy
+  stone lead to the gallery, 160 blocks long under the middle ward, with
+  torches on its walls and cells behind iron bars either side; every
+  third cell has a chest, as set dressing (loot is K10).
+- **The first 20 pieces** (`data/keep/pieces/*.bp`, the plan's `pieces`):
+  the giant's throne, the banquet table, the chandelier, a wall of books,
+  a weapon rack, an armour stand, a tall brazier, a bunk bed, a pile of
+  chests, a stack of barrels, a writing desk, a fireplace, a bell, a
+  banner stand, a keeper's bust, a stack of crates, a torch post, a
+  cauldron, a forge and anvil, and a map table: 45 placed in the Keep. A
+  piece is a workshop room's chunk (`keeptool export`, below); its blocks
+  are laid over the Keep's, turned in quarter turns. The pieces' bytes
+  are part of the plan's `Rev`, so a changed piece restamps saved
+  worlds.
+- **`cmd/keeptool export`** writes a keeper's workshop room in a saved
+  world as a piece ([Tooling](tooling.md#the-keeps-plan)).
+- The protocol and the save form do not change (K5 added the blocks); the
+  plan and the generator (6) changed, so a saved world's Keep Rev differs and the server makes
+  the Heart again on its next start.
+
+**Measured (K6)** (Apple M3 Max, seed 1, 21 December 2026), K5 against
+K6:
+
+| | Land for 1 player | Land for 18 players |
+|---|---|---|
+| Making the world | K5 2.31 s, K6 2.16 s (within the noise) | K5 5.52 s, K6 4.81 s |
+| Go memory after making it | K5 133 MB, K6 133 MB | K5 176 MB, K6 176 MB |
+| Chunks kept | K5 11 010, K6 11 016 | K5 13 980, K6 13 986 |
+| Chunk bytes sent to a player joining | K5 1.77 MB, K6 1.79 MB (+1%) | K5 2.41 MB, K6 2.43 MB |
+| Save (gzipped chunks) | K5 1.32 MB, K6 1.33 MB | K5 1.82 MB, K6 1.82 MB |
+| Frame time (`-bench 10`, two runs each, the same hour) | median 5.99 and 6.03 ms with K5, 5.68 and 5.31 ms with K6 (within the noise); slowest 1% 7.48 and 7.23 ms, 8.60 and 7.24 ms; chunks drawn a frame 1 311 of 4 240, 1 316 of 4 250 | |
+
+The first try kept each placed piece's blueprint world in the plan: 29 MB
+more memory. The plan now keeps each piece's runs only, read once a file.
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -855,7 +917,7 @@ few hundred more. The join is unchanged (+0 bytes).
 | K3 | **Built (#420).** **The shell.** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
 | K4 | **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
 | K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
-| K6 | **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
+| K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |
 | K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
 | K9 | **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling | K6, #367 part 2 |
@@ -891,6 +953,20 @@ Each part updates this file (its section says "Built"), design.md, and
   saved worlds. The reader does not know the Heart's shape; the land
   checks the plan against its own Heart (coordinator's change to half-width
   hexagons).
+- K6 (#430), engineering's calls with design out (FYI on #369):
+  Codex tiebreak (21 December 2026):
+  - Pieces are files in `data/keep/pieces`, made in the workshop and
+    taken with `keeptool export`, read once a file into runs, and hashed
+    into `Rev`; not blocks written out in `keep.json`.
+  - Four towers are hollow and climbable now; the others stay solid, so
+    the bytes and room are kept for K8's secrets and K9's wards.
+  - Glowing stained glass now; light shafts are K11's: blocks would read
+    as solid columns.
+  - The first 20 pieces were written by a one-off program, not
+    committed: the pieces are the data, and new ones come from the
+    workshop.
+  - The corridors have their own keeper doors: the arches stay the way
+    into the dungeons (Tab to enter).
 - K5 (#429), engineering's calls with design out (FYI on #369). Codex
   tiebreak (21 December 2026):
   - Find the join bytes by packing chunks (chunk form 4), not by sending

@@ -62,8 +62,8 @@
   ],
   "towers": [
     {"name": "east tower", "at": [231, 0], "radius": 20, "wall": 20, "height": 96, "roof": "cone", "roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
-    {"name": "south-east tower", "at": [115, 200], "radius": 20, "wall": 20, "height": 96, "roof": "cone", "roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
-    {"name": "south-west tower", "at": [-115, 200], "radius": 20, "wall": 20, "height": 96, "roof": "cone", "roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
+    {"name": "south-east tower", "at": [115, 200], "radius": 20, "wall": 4, "height": 96, "roof": "cone", "roof_height": 48, "floors": [18, 38, 58, 78], "turrets": 4, "banners": 1, "stair": 20, "stair_way": "north", "doors": [{"way": "north", "y": 0, "width": 6, "height": 10}, {"way": "west", "y": 60, "width": 4, "height": 8}]},
+    {"name": "south-west tower", "at": [-115, 200], "radius": 20, "wall": 4, "height": 96, "roof": "cone", "roof_height": 48, "floors": [18, 38, 58, 78], "turrets": 4, "banners": 1, "stair": 20, "stair_way": "north", "doors": [{"way": "north", "y": 0, "width": 6, "height": 10}, {"way": "east", "y": 60, "width": 4, "height": 8}]},
     {"name": "west tower", "at": [-231, 0], "radius": 20, "wall": 20, "height": 96, "roof": "cone", "roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
     {"name": "north-west tower", "at": [-115, -200], "radius": 20, "wall": 20, "height": 96, "roof": "cone", "roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
     {"name": "north-east tower", "at": [115, -200], "radius": 20, "wall": 20, "height": 96, "roof": "cone", "roof_height": 48, "floors": [], "turrets": 4, "banners": 1},
@@ -75,8 +75,8 @@
     {"name": "gate west drum", "at": [-28, 200], "radius": 18, "wall": 18, "height": 84, "roof": "cone", "roof_height": 44, "floors": [], "turrets": 4, "banners": 1},
     {"name": "gate east drum", "at": [28, 200], "radius": 18, "wall": 18, "height": 84, "roof": "cone", "roof_height": 44, "floors": [], "turrets": 4, "banners": 1},
     {"name": "middle east tower", "at": [146, -50], "radius": 14, "wall": 14, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [], "turrets": 4},
-    {"name": "middle south-east tower", "at": [73, 76], "radius": 14, "wall": 14, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [], "turrets": 4},
-    {"name": "middle south-west tower", "at": [-73, 76], "radius": 14, "wall": 14, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [], "turrets": 4},
+    {"name": "middle south-east tower", "at": [73, 76], "radius": 14, "wall": 3, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [18, 38, 58, 78], "turrets": 4, "stair": 20, "stair_way": "north", "doors": [{"way": "north", "y": 0, "width": 6, "height": 10}, {"way": "west", "y": 40, "width": 4, "height": 8}]},
+    {"name": "middle south-west tower", "at": [-73, 76], "radius": 14, "wall": 3, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [18, 38, 58, 78], "turrets": 4, "stair": 20, "stair_way": "north", "doors": [{"way": "north", "y": 0, "width": 6, "height": 10}, {"way": "east", "y": 40, "width": 4, "height": 8}]},
     {"name": "middle west tower", "at": [-146, -50], "radius": 14, "wall": 14, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [], "turrets": 4},
     {"name": "middle north-west tower", "at": [-73, -176], "radius": 14, "wall": 14, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [], "turrets": 4},
     {"name": "middle north-east tower", "at": [73, -176], "radius": 14, "wall": 14, "base": 32, "foot": -32, "height": 100, "roof": "cone", "roof_height": 40, "floors": [], "turrets": 4},
@@ -105,7 +105,8 @@
       "inside": 44,
       "ridge": 84,
       "windows": {"width": 6, "height": 18, "spacing": 16, "sill": 16},
-      "doors": [{"side": "south", "width": 14, "height": 32}]
+      "doors": [{"side": "south", "width": 14, "height": 32}],
+      "furnish": "great"
     }
   ],
   "ramps": [
@@ -167,7 +168,11 @@
       {"name": "the tanner's house", "min": [-187, 40], "max": [-175, 54], "storey": 7, "walls": 13, "roof": "tiles", "door": "east", "chimney": true},
       {"name": "the healer's house", "min": [-104, 82], "max": [-88, 98], "storey": 7, "walls": 13, "roof": "slate", "door": "west", "chimney": true},
       {"name": "the carpenter's house", "min": [-124, 48], "max": [-108, 62], "storey": 7, "walls": 14, "roof": "tiles", "door": "west"},
-      {"name": "the beekeeper's house", "min": [-138, 22], "max": [-124, 36], "storey": 7, "walls": 13, "roof": "slate", "door": "west"}
+      {"name": "the beekeeper's house", "min": [-138, 22], "max": [-124, 36], "storey": 7, "walls": 13, "roof": "slate", "door": "west"},
+      {"name": "the barracks", "min": [-62, 16], "max": [-34, 40], "storey": 12, "walls": 22, "roof": "slate", "door": "east", "chimney": true, "base": 32, "stone": true},
+      {"name": "the armoury", "min": [34, 16], "max": [62, 40], "storey": 12, "walls": 22, "roof": "slate", "door": "west", "chimney": true, "base": 32, "stone": true},
+      {"name": "the library", "min": [-125, -42], "max": [-99, -16], "storey": 12, "walls": 22, "roof": "tiles", "door": "east", "chimney": true, "base": 32, "stone": true},
+      {"name": "the chapel", "min": [99, -42], "max": [125, -16], "storey": 12, "walls": 22, "roof": "tiles", "door": "west", "chimney": true, "base": 32, "stone": true}
     ],
     "trees": [
       {"name": "the old oak", "at": [-40, 150], "height": 38, "crown": 12},
@@ -276,5 +281,57 @@
     {"name": "the tree hollow arch", "dungeon": "old_tree_hollow", "at": [28, 80], "facing": "south", "width": 14, "height": 24, "depth": 16},
     {"name": "the garden arch", "dungeon": "elementals_garden", "at": [56, 80], "facing": "south", "width": 14, "height": 24, "depth": 16, "sealed": true}
   ],
-  "board": {"at": [16, 131], "facing": "south"}
+  "board": {"at": [16, 131], "facing": "south"},
+  "corridors": [
+    {"name": "the gallery", "from": [-80, 52], "to": [80, 52], "width": 6, "height": 9, "cells": 10, "chests": 3},
+    {"name": "the east way in", "from": [14, 82], "to": [14, 52], "width": 4, "height": 7},
+    {"name": "the west way in", "from": [-14, 82], "to": [-14, 52], "width": 4, "height": 7}
+  ],
+  "pieces": [
+    {"name": "the west throne", "file": "giant_throne", "at": [-14, 66, -62]},
+    {"name": "the east throne", "file": "giant_throne", "at": [3, 66, -62]},
+    {"name": "the dais's west brazier", "file": "tall_brazier", "at": [-21, 66, -58]},
+    {"name": "the dais's east brazier", "file": "tall_brazier", "at": [17, 66, -58]},
+    {"name": "the dais's west banner", "file": "banner_stand", "at": [-26, 66, -61]},
+    {"name": "the dais's east banner", "file": "banner_stand", "at": [20, 66, -61]},
+    {"name": "the hall's table 1", "file": "banquet_table", "at": [-42, 64, -44]},
+    {"name": "the hall's table 2", "file": "banquet_table", "at": [18, 64, -44]},
+    {"name": "the hall's table 3", "file": "banquet_table", "at": [-42, 64, -34]},
+    {"name": "the hall's table 4", "file": "banquet_table", "at": [18, 64, -34]},
+    {"name": "the hall's chandelier 1", "file": "chandelier", "at": [-37, 94, -42]},
+    {"name": "the hall's chandelier 2", "file": "chandelier", "at": [-16, 94, -42]},
+    {"name": "the hall's chandelier 3", "file": "chandelier", "at": [6, 94, -42]},
+    {"name": "the hall's chandelier 4", "file": "chandelier", "at": [27, 94, -42]},
+    {"name": "the hall's west fireplace", "file": "fireplace", "at": [-46, 64, -38], "turn": 3},
+    {"name": "the hall's east fireplace", "file": "fireplace", "at": [42, 64, -38], "turn": 1},
+    {"name": "the library's west shelves", "file": "bookshelf_wall", "at": [-123, 32, -41]},
+    {"name": "the library's east shelves", "file": "bookshelf_wall", "at": [-111, 32, -41]},
+    {"name": "the library's desk", "file": "writing_desk", "at": [-118, 32, -30]},
+    {"name": "the library's map", "file": "map_table", "at": [-110, 32, -26]},
+    {"name": "the barracks' bunk 1", "file": "bunk_bed", "at": [-60, 32, 17]},
+    {"name": "the barracks' bunk 2", "file": "bunk_bed", "at": [-55, 32, 17]},
+    {"name": "the barracks' bunk 3", "file": "bunk_bed", "at": [-50, 32, 17]},
+    {"name": "the barracks' rack", "file": "weapon_rack", "at": [-60, 32, 37]},
+    {"name": "the barracks' first armour", "file": "armour_stand", "at": [-44, 32, 18]},
+    {"name": "the barracks' second armour", "file": "armour_stand", "at": [-40, 32, 18]},
+    {"name": "the armoury's forge", "file": "anvil_forge", "at": [40, 32, 17]},
+    {"name": "the armoury's west rack", "file": "weapon_rack", "at": [38, 32, 37]},
+    {"name": "the armoury's east rack", "file": "weapon_rack", "at": [48, 32, 37]},
+    {"name": "the armoury's armour", "file": "armour_stand", "at": [56, 32, 18]},
+    {"name": "the armoury's cauldron", "file": "cauldron", "at": [54, 32, 30]},
+    {"name": "the chapel's west bust", "file": "keeper_bust", "at": [103, 32, -40]},
+    {"name": "the chapel's east bust", "file": "keeper_bust", "at": [119, 32, -40]},
+    {"name": "the chapel's brazier", "file": "tall_brazier", "at": [110, 32, -40]},
+    {"name": "the gallery's barrels", "file": "barrel_stack", "at": [-78, 0, 49]},
+    {"name": "the gallery's crates", "file": "crate_stack", "at": [76, 0, 49]},
+    {"name": "the gallery's chests", "file": "chest_pile", "at": [40, 0, 49]},
+    {"name": "the way in's torch at 10", "file": "torch_post", "at": [10, 0, 83]},
+    {"name": "the way in's torch at 17", "file": "torch_post", "at": [17, 0, 83]},
+    {"name": "the way in's torch at -18", "file": "torch_post", "at": [-18, 0, 83]},
+    {"name": "the way in's torch at -11", "file": "torch_post", "at": [-11, 0, 83]},
+    {"name": "the south-east tower's bell", "file": "bell", "at": [111, 80, 198]},
+    {"name": "the south-west tower's cauldron", "file": "cauldron", "at": [-118, 20, 197]},
+    {"name": "the south-west tower's crates", "file": "crate_stack", "at": [-116, 40, 199]},
+    {"name": "the middle tower's chests", "file": "chest_pile", "at": [72, 52, 75]}
+  ]
 }

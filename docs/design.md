@@ -1227,7 +1227,8 @@ settled.
   houses, an old oak, market stalls and lamps; four arches into the
   middle ward's terrace are the ways to the dungeons (walk in, then Tab),
   and the quest board stands at the great stair's foot (its bounties are
-  K10).
+  K10). K6 (#430) opened the insides: the furnished Great Hall, four ward
+  buildings, four towers to climb and the gallery under the middle ward.
 - **The road rule.** From the middle of a player's hexagon a road runs to
   the middle of each neighbouring player's hexagon that exists, and is made
   when the neighbour is placed. It sways gently from side to side. Each
