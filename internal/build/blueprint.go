@@ -28,13 +28,15 @@ type Shape struct {
 }
 
 // TakeBlueprint gives the bytes of a chunk of a world as a blueprint, or
-// nil when the chunk holds nothing.
+// nil when the chunk holds nothing. A blueprint is kept in chunk form 3
+// (world.AppendRuns), never packed: it is saved in the gzipped save, and
+// an older server must still read it.
 func TakeBlueprint(w *world.World, chunk [3]int) []byte {
 	for y := 0; y < world.ChunkSize; y++ {
 		for z := 0; z < world.ChunkSize; z++ {
 			for x := 0; x < world.ChunkSize; x++ {
 				if w.At(chunk[0]*world.ChunkSize+x, chunk[1]*world.ChunkSize+y, chunk[2]*world.ChunkSize+z) != world.Air {
-					return w.AppendChunk(nil, chunk[0], chunk[1], chunk[2])
+					return w.AppendRuns(nil, chunk[0], chunk[1], chunk[2])
 				}
 			}
 		}

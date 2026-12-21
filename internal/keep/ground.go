@@ -184,6 +184,13 @@ func (t Terrace) spans(out emit) {
 	}
 }
 
+func abs64(v int64) int64 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
 // landAt is the highest land under the corner of columns at a ramp's end:
 // the four columns round it, so the same either side of a mirror.
 func landAt(land landFunc, x, z int) (int, bool) {
@@ -230,6 +237,22 @@ func (m Ramp) spans(out emit, land landFunc) {
 			}
 			f := y0 + int(floorDiv(int64(y1-y0)*t, l2))
 			edge := d2 > in*in
+			// A stair of giant steps: the middle climbs Steps at a time, a
+			// step up as soon as the climb passes its foot, so the top tread
+			// is level with the stair's top. The keeper stairs each side,
+			// inside the parapets, climb a block at a time.
+			lane := int64(in - 2*int64(m.Keeper))
+			if m.Steps > 0 && !edge && (m.Keeper == 0 || d2 <= lane*lane) {
+				n := int64((y1 - y0) / m.Steps)
+				if y1 < y0 {
+					n = -n
+				}
+				k := -floorDiv(-abs64(n)*t, l2) // rounded up
+				if y1 < y0 {
+					k = -k
+				}
+				f = y0 + m.Steps*int(k)
+			}
 			switch m.Under {
 			case UnderFill:
 				out(x, z, m.Down, f, world.KeepStone)
@@ -311,12 +334,89 @@ var statueParts = []statuePart{
 	{kind: ball, a: [3]int{0, 618, 166}, r: 32},                      // pommel
 }
 
+// The poses a statue may stand in.
+const (
+	PoseSword = "sword"
+	PoseFlame = "flame"
+)
+
+// flameParts are a giant keeper holding a brazier of embers high over its
+// head in its right hand, its left arm at its side, in thousandths of the
+// height of its body (flameBody of the statue's): the robe, the body and
+// the hooded head are the sword pose's.
+var flameParts = []statuePart{
+	{kind: ball, a: [3]int{140, 705, 0}, r: 62}, // shoulders
+	{kind: ball, a: [3]int{-140, 705, 0}, r: 62},
+	{kind: ball, a: [3]int{0, 858, 6}, r: 70},                                 // head
+	{kind: ball, a: [3]int{0, 915, -12}, r: 90},                               // hood
+	{kind: capsule, a: [3]int{0, 735, 0}, b: [3]int{0, 800, 0}, r: 46},        // neck
+	{kind: capsule, a: [3]int{-150, 700, 0}, b: [3]int{-175, 540, 10}, r: 44}, // the left arm, down
+	{kind: capsule, a: [3]int{-175, 540, 10}, b: [3]int{-160, 400, 40}, r: 38},
+	{kind: ball, a: [3]int{-158, 385, 44}, r: 44},
+	{kind: capsule, a: [3]int{150, 700, 0}, b: [3]int{235, 860, 20}, r: 44}, // the right arm, up
+	{kind: capsule, a: [3]int{235, 860, 20}, b: [3]int{200, 1030, 30}, r: 38},
+	{kind: ball, a: [3]int{198, 1045, 30}, r: 44},
+}
+
+// flameBody is how much of a flame statue's height its body takes, in
+// thousandths: the brazier is held over it, up to the top.
+const flameBody = 880
+
+// The brazier a giant holds up in the flame pose: its middle (across, up,
+// forward) and its radius, in thousandths of the statue's height, the
+// height of its brim, and the top of the embers heaped in it.
+var (
+	brazierAt                      = [3]int{176, 935, 26}
+	brazierR, brazierRim, emberTop = 62, 955, 1000
+)
+
+// statueBlock gives the block of a statue's figure at the doubled point
+// (across, up, forward) from its middle at its feet, in a statue of
+// doubled height h2 standing in a pose: pale stone, the brazier's iron and
+// its embers, or air.
+func statueBlock(pose string, u, v, w, h2 int64) world.BlockID {
+	if pose != PoseFlame {
+		if inStatue(u, v, w, h2, h2, statueParts) {
+			return world.KeepStonePale
+		}
+		return world.Air
+	}
+	d := func(k int) int64 { return h2 * int64(k) / 1000 }
+	// The brazier: an iron cup, its brim level, the embers heaped over it.
+	bu, bw, r := u-d(brazierAt[0]), w-d(brazierAt[2]), d(brazierR)
+	across := bu*bu + bw*bw
+	switch {
+	case v >= d(brazierRim) && v < d(emberTop):
+		// The embers: a mound, narrowing to its top.
+		top := d(emberTop) - d(brazierRim)
+		rr := r * (top - (v - d(brazierRim))) / max(top, 1)
+		if across <= rr*rr {
+			return world.Embers
+		}
+	case v >= d(brazierAt[1]) && v < d(brazierRim):
+		// The cup, widening from its foot to its brim.
+		rr := r * (v - d(brazierAt[1]) + d(20)) / max(d(brazierRim)-d(brazierAt[1])+d(20), 1)
+		if across <= rr*rr {
+			if v >= d(brazierRim)-d(12) && across <= (rr-d(14))*(rr-d(14)) {
+				return world.Embers
+			}
+			return world.Iron
+		}
+	}
+	// The figure, its body in flameBody of the height.
+	if inStatue(u, v, w, h2*flameBody/1000, h2, flameParts) {
+		return world.KeepStonePale
+	}
+	return world.Air
+}
+
 // inStatue reports whether the doubled point (across, up, forward) from
-// the statue's middle at its feet is in a statue of doubled height h2.
-func inStatue(u, v, w, h2 int64) bool {
+// the statue's middle at its feet is in a figure of doubled height h2 made
+// of parts, nothing of it at top or over.
+func inStatue(u, v, w, h2, top int64, parts []statuePart) bool {
 	d := func(k int) int64 { return h2 * int64(k) / 1000 }
 	switch {
-	case v < 0 || v >= h2:
+	case v < 0 || v >= top:
 		return false
 	case v <= d(480):
 		// The robe, wide at the hem and narrowing to the waist.
@@ -333,7 +433,7 @@ func inStatue(u, v, w, h2 int64) bool {
 			return true
 		}
 	}
-	for _, p := range statueParts {
+	for _, p := range parts {
 		a := [3]int64{d(p.a[0]), d(p.a[1]), d(p.a[2])}
 		switch p.kind {
 		case ball:
@@ -391,12 +491,18 @@ func dist3(a, b, p [3]int64) int64 {
 // thousandths of its height: the guard and the robe.
 const statueReach = 200
 
+// flameReach is statueReach for the flame pose: the arm held up.
+const flameReach = 300
+
 // spans lays a statue: its pedestal, a square pillar with a wider cap,
 // then the figure on it, facing its way.
 func (s Statue) spans(out emit) {
 	half := s.Width // the doubled half-side
 	h2 := int64(2 * s.Height)
 	reach := s.Height*statueReach/1000 + 2
+	if s.Pose == PoseFlame {
+		reach = s.Height*flameReach/1000 + 2
+	}
 	r := max(reach, s.Width/2+1)
 	for x := s.At[0] - r; x < s.At[0]+r; x++ {
 		for z := s.At[1] - r; z < s.At[1]+r; z++ {
@@ -417,15 +523,17 @@ func (s Statue) spans(out emit) {
 			case "west":
 				u, w = int64(pz), -int64(px)
 			}
-			start := -1
+			start, last := 0, world.Air
 			for y := 0; y <= s.Height; y++ {
-				in := y < s.Height && inStatue(u, int64(2*y+1), w, h2)
-				switch {
-				case in && start < 0:
-					start = y
-				case !in && start >= 0:
-					out(x, z, s.Base+start, s.Base+y, world.KeepStonePale)
-					start = -1
+				b := world.Air
+				if y < s.Height {
+					b = statueBlock(s.Pose, u, int64(2*y+1), w, h2)
+				}
+				if b != last {
+					if last != world.Air {
+						out(x, z, s.Base+start, s.Base+y, last)
+					}
+					start, last = y, b
 				}
 			}
 		}

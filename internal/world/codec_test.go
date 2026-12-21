@@ -1,6 +1,8 @@
 package world
 
 import (
+	"bytes"
+	"compress/flate"
 	"encoding/binary"
 	"errors"
 	"math/rand/v2"
@@ -59,7 +61,7 @@ func TestAChunkSurvivesBeingWrittenAndRead(t *testing.T) {
 		t.Errorf("three simple chunks took %d bytes", total)
 	}
 	// It is added to the end of what was there.
-	if data := w.AppendChunk([]byte{9, 9}, 0, 0, 0); data[0] != 9 || data[2] != chunkForm {
+	if data := w.AppendChunk([]byte{9, 9}, 0, 0, 0); data[0] != 9 || data[2] != runsForm && data[2] != packedForm {
 		t.Error("the chunk was not added to the end")
 	}
 }
@@ -104,11 +106,11 @@ func TestLoadingReplacesTheChunk(t *testing.T) {
 }
 
 func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
-	good := mixed().AppendChunk(nil, 0, 0, 0)
-	air := new(World).AppendChunk(nil, 0, 0, 0)
+	good := mixed().AppendRuns(nil, 0, 0, 0)
+	air := new(World).AppendRuns(nil, 0, 0, 0)
 	run := func(b BlockID, n uint64) []byte { return binary.AppendUvarint([]byte{byte(b)}, n) }
 	whole := func(parts ...byte) []byte {
-		out := append([]byte{chunkForm, orderX}, run(Stone, chunkBlocks)...)
+		out := append([]byte{runsForm, orderX}, run(Stone, chunkBlocks)...)
 		return append(out, parts...)
 	}
 	lost := func(at int, fill byte) []byte {
@@ -125,13 +127,13 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		"cut short in the blocks":      good[:10],
 		"cut short in the lost pieces": good[:len(good)-1],
 		"more after the end":           append(append([]byte{}, good...), 0),
-		"no order":                     {chunkForm},
-		"an order there is not":        append([]byte{chunkForm, orders}, good[2:]...),
-		"a run of nothing":             append([]byte{chunkForm, orderX}, append(run(Stone, 0), air[2:]...)...),
-		"a run past the end":           append([]byte{chunkForm, orderX}, append(run(Stone, chunkBlocks+1), 0)...),
-		"a huge run":                   append([]byte{chunkForm, orderX}, append(run(Stone, 1<<62), 0)...),
-		"a run with no end":            {chunkForm, orderY, byte(Stone), 0x80},
-		"a block there is not":         append([]byte{chunkForm, orderZ}, append(run(blockCount, chunkBlocks), 0)...),
+		"no order":                     {runsForm},
+		"an order there is not":        append([]byte{runsForm, orders}, good[2:]...),
+		"a run of nothing":             append([]byte{runsForm, orderX}, append(run(Stone, 0), air[2:]...)...),
+		"a run past the end":           append([]byte{runsForm, orderX}, append(run(Stone, chunkBlocks+1), 0)...),
+		"a huge run":                   append([]byte{runsForm, orderX}, append(run(Stone, 1<<62), 0)...),
+		"a run with no end":            {runsForm, orderY, byte(Stone), 0x80},
+		"a block there is not":         append([]byte{runsForm, orderZ}, append(run(blockCount, chunkBlocks), 0)...),
 		"no count of lost pieces":      whole(),
 		"a count with no pieces":       whole(1),
 		"a huge count":                 append(whole(), binary.AppendUvarint(nil, 1<<60)...),
@@ -139,8 +141,8 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		"a block with no piece":        whole(append([]byte{1}, lost(5, 0)...)...),
 		"lost pieces out of order":     whole(append(append([]byte{2}, lost(5, 0x0F)...), half...)...),
 		"lost pieces past the end":     whole(append([]byte{1}, lost(chunkBlocks, 0x0F)...)...),
-		"air that has lost pieces":     append(append([]byte{chunkForm, orderX}, run(Air, chunkBlocks)...), append([]byte{1}, half...)...),
-		"water that has lost pieces":   append(append([]byte{chunkForm, orderX}, run(Water, chunkBlocks)...), append([]byte{1}, half...)...),
+		"air that has lost pieces":     append(append([]byte{runsForm, orderX}, run(Air, chunkBlocks)...), append([]byte{1}, half...)...),
+		"water that has lost pieces":   append(append([]byte{runsForm, orderX}, run(Water, chunkBlocks)...), append([]byte{1}, half...)...),
 	}
 	for name, data := range cases {
 		w := mixed()
@@ -211,8 +213,8 @@ func TestAChunkIsWrittenInItsShortestOrder(t *testing.T) {
 		}
 		w.Set(32+31, 64+31, 96+31, Water) // one odd block, at the far corner
 		w.Carve(32+12, 64+5, 96+3, func(sx, sy, sz int) bool { return sy > 3 })
-		data := w.AppendChunk(nil, 1, 2, 3)
-		if data[0] != chunkForm || data[1] != c.order {
+		data := w.AppendRuns(nil, 1, 2, 3)
+		if data[0] != runsForm || data[1] != c.order {
 			t.Errorf("%s: written in order %d, want %d", c.name, data[1], c.order)
 		}
 		if len(data) > 1400 {
@@ -285,6 +287,89 @@ func TestTheChosenOrderTakesTheFewestRuns(t *testing.T) {
 		back := new(World)
 		if err := back.LoadChunk(0, 0, 0, data); err != nil || !back.Same(w) {
 			t.Fatalf("trial %d: read back as another chunk: %v", trial, err)
+		}
+	}
+}
+
+// A chunk with much in it is sent packed (form 4, #429): shorter than its
+// form 3 bytes, and read back as the same blocks. A chunk that is all one
+// block stays in form 3, which is shorter.
+func TestABusyChunkIsSentPacked(t *testing.T) {
+	w := new(World)
+	for x := range ChunkSize {
+		for z := range ChunkSize {
+			for y := range ChunkSize {
+				// A wall with windows, courses of two stones and a floor.
+				if x < 4 || z < 4 || y < 2 {
+					b := Stone
+					if (x+y)%3 == 0 {
+						b = Brick
+					}
+					if y%6 == 3 && (x+z)%8 == 0 {
+						b = Air
+					}
+					w.Set(32+x, 64+y, 96+z, b)
+				}
+			}
+		}
+	}
+	w.Carve(32+1, 64+5, 96+1, func(sx, sy, sz int) bool { return sy > 3 })
+	runs := w.AppendRuns(nil, 1, 2, 3)
+	packed := w.AppendChunk(nil, 1, 2, 3)
+	if packed[0] != packedForm || len(packed) >= len(runs)/2 {
+		t.Fatalf("form %d, %d bytes packed of %d", packed[0], len(packed), len(runs))
+	}
+	got := new(World)
+	if err := got.LoadChunk(1, 2, 3, packed); err != nil {
+		t.Fatal(err)
+	}
+	if !got.Same(w) || !w.Same(got) || got.PartAt(33, 69, 97) == nil {
+		t.Fatal("the packed chunk read back is not the chunk written")
+	}
+	one := new(World)
+	one.FillChunk(0, 0, 0, Stone)
+	if data := one.AppendChunk(nil, 0, 0, 0); data[0] != runsForm {
+		t.Errorf("a chunk all of stone is written in form %d", data[0])
+	}
+}
+
+// Packed bytes are checked as they are unpacked: a length that is too big
+// is refused before anything is unpacked, and a stream that gives more or
+// fewer bytes than it says, or bytes after it, is refused.
+func TestPackedBytesThatAreNotAChunkAreRefused(t *testing.T) {
+	w := mixed()
+	good := w.AppendChunk(nil, 0, 0, 0)
+	if good[0] != packedForm {
+		t.Fatalf("the mixed chunk is written in form %d", good[0])
+	}
+	n, k := binary.Uvarint(good[1:])
+	stream := good[1+k:]
+	pack := func(b []byte) []byte {
+		var out bytes.Buffer
+		z, _ := flate.NewWriter(&out, flate.BestSpeed)
+		z.Write(b)
+		z.Close()
+		return out.Bytes()
+	}
+	with := func(length uint64, s []byte) []byte {
+		return append(binary.AppendUvarint([]byte{packedForm}, length), s...)
+	}
+	runs := w.AppendRuns(nil, 0, 0, 0)[1:]
+	cases := map[string][]byte{
+		"no length":          {packedForm},
+		"a length of 0":      with(0, stream),
+		"a huge length":      with(1<<40, stream),
+		"a length too long":  with(n+1, stream),
+		"a length too short": with(n-1, stream),
+		"bytes after":        append(with(n, stream), 0),
+		"no stream":          with(n, nil),
+		"a broken stream":    with(n, append([]byte{0xFF, 0xFF}, stream...)),
+		"runs that are bad":  with(uint64(len(runs)), pack(append([]byte{orders}, runs[1:]...))),
+	}
+	for name, data := range cases {
+		before := new(World)
+		if err := before.LoadChunk(0, 0, 0, data); !errors.Is(err, ErrChunkData) {
+			t.Errorf("%s: %v", name, err)
 		}
 	}
 }

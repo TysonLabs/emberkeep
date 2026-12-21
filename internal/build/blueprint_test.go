@@ -153,3 +153,22 @@ func TestABlueprintInTheWayOfABody(t *testing.T) {
 		t.Error("a body beside the block is in the way")
 	}
 }
+
+// A blueprint is kept in chunk form 3, never packed in form 4 (#429): it
+// goes into the gzipped save, which an older server must still read.
+func TestABlueprintIsNeverPacked(t *testing.T) {
+	w := new(world.World)
+	for y := 0; y < world.ChunkSize; y++ {
+		for x := 0; x < world.ChunkSize; x++ {
+			w.Set(x, y, 7, world.Brick) // a wall: packed, it would be shorter
+			w.Set(x, y, 20+x%3, world.Planks)
+		}
+	}
+	data := TakeBlueprint(w, [3]int{})
+	if len(data) == 0 || data[0] != 3 {
+		t.Fatalf("the blueprint is in form %v", data[:1])
+	}
+	if sent := w.AppendChunk(nil, 0, 0, 0); sent[0] != 4 {
+		t.Fatalf("the test chunk is not one that is sent packed (form %d)", sent[0])
+	}
+}

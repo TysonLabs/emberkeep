@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 23
+emberkeep-server 0.8.7, protocol 24
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -53,7 +53,11 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 23: the Keep is built of its own blocks (#420):
+version is protocol 24: busy chunks are sent packed, in chunk form 4,
+and the Keep's Hearthyard and insides have new blocks (#429): plaster,
+timber, crates, barrels, chests, iron bars, mossy stone, blue banners,
+bookshelves and stained glass, which an older game cannot read.
+Protocol 23: the Keep is built of its own blocks (#420):
 cut stone in three shades, slate, roof tile, ivy, iron, banner cloth, the
 Crag's rock and flagstones, which an older game does not know. Protocol
 22: chunks are sent in chunk form 3, each in the

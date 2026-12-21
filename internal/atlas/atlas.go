@@ -373,6 +373,172 @@ func flagstone(px, py int) rgb {
 	return c
 }
 
+// plaster is the cream daub between a timber-frame house's beams, a
+// little uneven and stained at the foot.
+func plaster(px, py int) rgb {
+	c := rgb{0.86, 0.80, 0.66}.scale(0.88 + 0.1*noise(float64(px)/6, float64(py)/6, 86) + 0.05*hash(px, py, 87))
+	if py > TileSize-5 {
+		c = c.scale(0.9)
+	}
+	return c
+}
+
+// timber is a dark oak beam along its length, with grain down it and a
+// dark edge each side.
+func timber(px, py int) rgb {
+	c := rgb{0.30, 0.19, 0.11}.scale(0.75 + 0.35*noise(float64(px)/1.5, float64(py)/10, 88))
+	if px < 2 || px > TileSize-3 {
+		c = c.scale(0.6)
+	}
+	return c
+}
+
+// timberEnd is a beam's cut end: tight rings in dark oak.
+func timberEnd(px, py int) rgb {
+	d := math.Hypot(float64(px)-15.5, float64(py)-15.5)
+	return rgb{0.42, 0.28, 0.16}.scale(0.75 + 0.2*math.Sin(d*1.8) + 0.05*hash(px, py, 89))
+}
+
+// crate is a wooden crate's side: boards in a frame of darker battens,
+// with a brace across from corner to corner.
+func crate(px, py int) rgb {
+	c := planks(px, py)
+	frame := px < 4 || px > TileSize-5 || py < 4 || py > TileSize-5
+	brace := abs(px-py) < 3
+	switch {
+	case frame:
+		c = rgb{0.45, 0.31, 0.17}.scale(0.85 + 0.2*hash(px/4, py, 90))
+		if px == 0 || py == 0 || px == TileSize-1 || py == TileSize-1 {
+			c = c.scale(0.6)
+		}
+	case brace:
+		c = rgb{0.50, 0.35, 0.19}.scale(0.85 + 0.2*hash(px, py/4, 91))
+	}
+	return c
+}
+
+// barrel is a barrel's side: upright staves with two iron hoops round
+// them.
+func barrel(px, py int) rgb {
+	stave := px / 6
+	c := rgb{0.52, 0.34, 0.18}.scale(0.8 + 0.25*hash(stave, 0, 92) + 0.1*noise(float64(px)/2, float64(py)/8, 93))
+	if px%6 == 5 {
+		c = c.scale(0.6)
+	}
+	if py >= 5 && py <= 7 || py >= 24 && py <= 26 {
+		c = rgb{0.22, 0.22, 0.24}.scale(0.85 + 0.3*hash(px, py, 94))
+	}
+	return c
+}
+
+// barrelTop is a barrel's lid: boards in a ring of iron.
+func barrelTop(px, py int) rgb {
+	d := math.Hypot(float64(px)-15.5, float64(py)-15.5)
+	if d > 13.5 {
+		return rgb{0.22, 0.22, 0.24}.scale(0.85 + 0.3*hash(px, py, 95))
+	}
+	return planks(py, px).scale(0.95)
+}
+
+// chest is a chest's side: dark boards, iron bands at the corners and
+// across, and a gold lock in the middle near the top.
+func chest(px, py int) rgb {
+	c := planks(px, py).scale(0.7)
+	switch {
+	case px >= 13 && px <= 18 && py >= 9 && py <= 16:
+		c = rgb{0.86, 0.66, 0.24}.scale(0.8 + 0.3*hash(px, py, 96))
+		if px == 15 && py >= 11 && py <= 13 {
+			c = rgb{0.1, 0.08, 0.05}
+		}
+	case px < 3 || px > TileSize-4 || py >= 10 && py <= 12 || py < 2 || py > TileSize-3:
+		c = rgb{0.20, 0.20, 0.22}.scale(0.85 + 0.3*hash(px, py, 97))
+	}
+	return c
+}
+
+// chestTop is a chest's lid: dark boards banded with iron.
+func chestTop(px, py int) rgb {
+	c := planks(py, px).scale(0.7)
+	if py < 3 || py > TileSize-4 || px < 3 || px > TileSize-4 || px >= 14 && px <= 17 {
+		c = rgb{0.20, 0.20, 0.22}.scale(0.85 + 0.3*hash(px, py, 98))
+	}
+	return c
+}
+
+// ironBars is the bars' metal: dark iron, a little rusty.
+func ironBars(px, py int) rgb {
+	c := rgb{0.20, 0.20, 0.22}.scale(0.8 + 0.4*noise(float64(px)/3, float64(py)/3, 99))
+	if hash(px/2, py/2, 100) > 0.85 {
+		c = rgb{0.36, 0.22, 0.14}.scale(0.9 + 0.2*hash(px, py, 101)) // rust
+	}
+	return c
+}
+
+// mossStone is the darker keep stone of the Keep's insides, grown over
+// with moss in its joints and in patches over its faces.
+func mossStone(px, py int) rgb {
+	c := keepStoneDark(px, py)
+	moss := noise(float64(px)/5, float64(py)/5, 102)
+	joint := py%(TileSize/4) <= 1 || (px+py/(TileSize/4)%2*TileSize/4)%(TileSize/2) <= 1
+	if moss > 0.62 || joint && moss > 0.42 {
+		c = rgb{0.20, 0.30, 0.12}.scale(0.6 + 0.6*moss + 0.12*hash(px, py, 103))
+	}
+	return c
+}
+
+// bannerBlue is the Hearthyard's cloth: deep blue, with a gold stripe
+// down each side, a gold ember in its middle and a fold shading across it.
+func bannerBlue(px, py int) rgb {
+	if px < 3 || px > TileSize-4 {
+		return rgb{0.86, 0.66, 0.24}.scale(0.85 + 0.2*hash(px, py, 104))
+	}
+	dx, dy := float64(px)-15.5, float64(py)-15.5
+	if math.Abs(dx)+math.Abs(dy)*0.6 < 5 {
+		return rgb{0.92, 0.72, 0.28}.scale(0.9 + 0.15*hash(px, py, 105))
+	}
+	fold := 0.85 + 0.15*math.Sin(float64(px)/TileSize*2*math.Pi*1.5)
+	return rgb{0.14, 0.24, 0.52}.scale(fold + 0.06*hash(px, py, 106))
+}
+
+// bookshelf is a giant's bookshelf: two shelves of books of many colours
+// and heights between dark boards.
+func bookshelf(px, py int) rgb {
+	if py%16 >= 14 || px < 2 || px > TileSize-3 {
+		return rgb{0.36, 0.24, 0.13}.scale(0.8 + 0.2*hash(px, py, 107))
+	}
+	book := px / 3
+	shelf := py / 16
+	top := 2 + int(hash(book, shelf, 108)*5)
+	if py%16 < top {
+		return rgb{0.10, 0.07, 0.05}
+	}
+	colours := []rgb{{0.50, 0.14, 0.12}, {0.16, 0.30, 0.48}, {0.22, 0.40, 0.20}, {0.55, 0.42, 0.20}, {0.38, 0.22, 0.36}}
+	c := colours[int(hash(book, shelf, 109)*float64(len(colours)))%len(colours)]
+	c = c.scale(0.75 + 0.3*hash(book, shelf, 110))
+	if px%3 == 2 {
+		c = c.scale(0.6)
+	}
+	return c
+}
+
+// stainedGlass is the Great Hall's glass: panes of ember red, gold and
+// deep blue in dark lead, lit from behind.
+func stainedGlass(px, py int) rgb {
+	if px%8 == 0 || py%8 == 0 {
+		return rgb{0.10, 0.09, 0.08}
+	}
+	colours := []rgb{{0.95, 0.42, 0.18}, {0.98, 0.78, 0.32}, {0.30, 0.45, 0.90}, {0.86, 0.26, 0.20}}
+	c := colours[int(hash(px/8, py/8, 111)*float64(len(colours)))%len(colours)]
+	return c.scale(0.85 + 0.2*noise(float64(px)/3, float64(py)/3, 112))
+}
+
+func abs(v int) int {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
 func missing(px, py int) rgb {
 	if (px/8+py/8)%2 == 0 {
 		return rgb{1, 0, 1}
@@ -416,6 +582,20 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileCragRock:      cragRock,
 	world.TileCragRockDark:  cragRockDark,
 	world.TileFlagstone:     flagstone,
+	// The Hearthyard's and the insides' blocks (#429).
+	world.TilePlaster:      plaster,
+	world.TileTimber:       timber,
+	world.TileTimberEnd:    timberEnd,
+	world.TileCrate:        crate,
+	world.TileBarrel:       barrel,
+	world.TileBarrelTop:    barrelTop,
+	world.TileChest:        chest,
+	world.TileChestTop:     chestTop,
+	world.TileIronBars:     ironBars,
+	world.TileMossStone:    mossStone,
+	world.TileBannerBlue:   bannerBlue,
+	world.TileBookshelf:    bookshelf,
+	world.TileStainedGlass: stainedGlass,
 }
 
 func channel(v float64) uint8 {

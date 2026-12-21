@@ -55,8 +55,12 @@ func TestMeasureLand(t *testing.T) {
 		zw := gzip.NewWriter(&save)
 		var buf []byte
 		for _, c := range stored {
+			// Joining sends each chunk as AppendChunk writes it (packed
+			// when that is shorter, chunk form 4); the save gzips its runs
+			// whole (AppendRuns).
 			buf = w.AppendChunk(buf[:0], c[0], c[1], c[2])
 			join += len(buf)
+			buf = w.AppendRuns(buf[:0], c[0], c[1], c[2])
 			zw.Write(buf)
 		}
 		zw.Close()

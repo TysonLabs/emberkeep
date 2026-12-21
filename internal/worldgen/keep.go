@@ -45,6 +45,44 @@ func (l Land) KeepHearth() (x, y, z int, ok bool) {
 	return s.X + hx, p.Base() + hy, s.Z + hz, true
 }
 
+// keepLanding is how far south of the Heart's hearth, on the paving of
+// the way in from the gate, a keeper is put who was in the Heart when the
+// Keep was made again (KeepLanding): clear of the hearth and of the
+// braziers either side of the way.
+const keepLanding = 12
+
+// KeepLanding gives where in the Hearthyard a keeper who stood in the
+// Heart is put when the Keep is made again round them (#429): the middle
+// of the column keepLanding blocks south of the hearth, on the way in from
+// the gate.
+func (l Land) KeepLanding() (x, z float64, ok bool) {
+	hx, _, hz, ok := l.KeepHearth()
+	return float64(hx) + 0.5, float64(hz+keepLanding) + 0.5, ok
+}
+
+// KeepArch is a dungeon arch of the Keep's Hearthyard in this land
+// (keep.ArchWay): walking into its passage offers its dungeon (#429).
+// Its box is in the world's blocks.
+type KeepArch struct {
+	Name, Dungeon          string
+	Sealed                 bool
+	X0, Z0, X1, Z1, Y0, Y1 int
+}
+
+// KeepArches gives the Keep's dungeon arches in this land.
+func (l Land) KeepArches() []KeepArch {
+	p, s := keep.MustShipped(), l.keepSite()
+	var out []KeepArch
+	for _, a := range p.ArchWays() {
+		out = append(out, KeepArch{
+			Name: a.Name, Dungeon: a.Dungeon, Sealed: a.Sealed,
+			X0: s.X + a.X0, Z0: s.Z + a.Z0, X1: s.X + a.X1, Z1: s.Z + a.Z1,
+			Y0: p.Base() + a.Y0, Y1: p.Base() + a.Y1,
+		})
+	}
+	return out
+}
+
 // KeepOutside counts the columns of the Keep's stone that are not in this
 // land's Heart: 0 when the whole Keep fits, as the shipped plan does.
 func (l Land) KeepOutside() int {

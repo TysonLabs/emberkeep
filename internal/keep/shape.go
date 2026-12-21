@@ -37,7 +37,8 @@ func (p *Plan) spans(out emit) { p.spansOn(nil, out) }
 //
 // The order: the Chasm, the Crag, the ledges cut in the Crag, the
 // terraces, the walls, the halls, the towers, then the ramps (so a bridge
-// between towers cuts its door through their walls) and the statues.
+// between towers cuts its door through their walls), the statues, and
+// the Hearthyard (so an arch is cut into the terrace behind it).
 func (p *Plan) spansOn(land landFunc, out emit) {
 	// The Chasm first: the Crag's spurs and scree stand out into it.
 	if p.Chasm != nil {
@@ -65,6 +66,7 @@ func (p *Plan) spansOn(land landFunc, out emit) {
 	for _, s := range p.Statues {
 		s.spans(out)
 	}
+	p.yardSpans(out)
 }
 
 // lift gives the spans of a part standing at base: every height dy higher.

@@ -75,7 +75,7 @@ func Build() *world.World {
 // holds the room's chunk and nothing else.
 func Sliced(w *world.World, layers int) *world.World {
 	c := new(world.World)
-	data := w.AppendChunk(nil, Chunk[0], Chunk[1], Chunk[2])
+	data := w.AppendRuns(nil, Chunk[0], Chunk[1], Chunk[2])
 	if c.LoadChunk(Chunk[0], Chunk[1], Chunk[2], data) != nil {
 		return c
 	}

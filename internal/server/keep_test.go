@@ -41,7 +41,8 @@ func saved(t *testing.T, s *Server, form uint64, rev string) *Server {
 
 // A world saved before the Keep (#383) gets it when it is loaded: the heart
 // is made again with the Keep, what players built on their own land stays,
-// and a keeper who stood in the heart is moved to their own land.
+// and a keeper who stood in the heart is moved to the Hearthyard, on the
+// way in south of the hearth (#429).
 func TestASaveFromBeforeTheKeepGetsIt(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
@@ -63,15 +64,20 @@ func TestASaveFromBeforeTheKeepGetsIt(t *testing.T) {
 	by := s.land.Ground(bx, bz)
 	s.world.Set(bx, by+2, bz, world.Brick)
 	want.Set(bx, by+2, bz, world.Brick)
-	home := p.pos
 	p.pos = [3]float64{float64(hx) + 0.5, float64(ground), float64(hz) + 0.5}
 
 	loaded := saved(t, s, keepForm-1, "")
 	if !loaded.world.Same(want) {
 		t.Error("the loaded world is not the world with the Keep and Ann's brick")
 	}
-	if got := loaded.players[0].pos; got != home {
-		t.Errorf("Ann stands at %v, want her own land at %v", got, home)
+	lx, lz, ok := s.land.KeepLanding()
+	hearthX, hearthY, _, _ := s.land.KeepHearth()
+	got := loaded.players[0].pos
+	if !ok || got[0] != lx || got[2] != lz || got[1] != float64(hearthY) {
+		t.Errorf("Ann stands at %v, want the Hearthyard at %v, %d, %v", got, lx, hearthY, lz)
+	}
+	if int(got[0]) != hearthX || loaded.land.KindAt(int(got[0]), int(got[2])) != worldgen.Heart {
+		t.Errorf("Ann's landing at %v is not in the Hearthyard", got)
 	}
 	if !loaded.Changed() {
 		t.Error("a world given the Keep is not saved again")

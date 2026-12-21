@@ -1222,7 +1222,12 @@ settled.
   down to dungeons, a quest board and the heart's hearth. Built so far
   (#383): the Keep's shell in plain stone on its Crag, a 60 m cliff in the
   middle of the Heart; the land round it, with the Rim Road, is natural
-  land, and the heart's hearth comes back in the Hearthyard (K2).
+  land, and the heart's hearth comes back in the Hearthyard (K2). Since
+  K5 (#429) the Hearthyard has its fountain and giant's statue, keepers'
+  houses, an old oak, market stalls and lamps; four arches into the
+  middle ward's terrace are the ways to the dungeons (walk in, then Tab),
+  and the quest board stands at the great stair's foot (its bounties are
+  K10).
 - **The road rule.** From the middle of a player's hexagon a road runs to
   the middle of each neighbouring player's hexagon that exists, and is made
   when the neighbour is placed. It sways gently from side to side. Each
