@@ -9,6 +9,21 @@ import (
 // waterAlpha is how see-through water is: 0 is invisible, 255 is solid.
 const waterAlpha = 190
 
+// BannerAlpha is the alpha of a banner's faces (world.Banner, the Keep's
+// cloth, #369 K11): one short of whole, which the block shader reads as
+// cloth that moves in the wind, and draws whole. A banner's faces are
+// never joined, so each block's corners move on their own.
+const BannerAlpha = 254
+
+// opaqueAlpha is the alpha of an opaque block's faces: whole, or
+// BannerAlpha for a banner.
+func opaqueAlpha(b world.BlockID) uint8 {
+	if b == world.Banner {
+		return BannerAlpha
+	}
+	return 255
+}
+
 // Mesh is a list of triangles, three vertices each, wound counter-clockwise
 // when seen from outside the block. Positions are in blocks, relative to the
 // chunk's origin.

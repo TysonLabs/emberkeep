@@ -403,3 +403,24 @@ func TestTheDaytimeFileIsChecked(t *testing.T) {
 		t.Errorf("problems %q, want one starting %q naming keys[1]", v.problems, want)
 	}
 }
+
+// What makes the Keep alive (#432) is checked against the folder's plan:
+// a flock round a tower the plan does not have names the file and the
+// field.
+func TestTheKeepsAliveFileIsChecked(t *testing.T) {
+	plan, good := shipped(t, "keep/keep.json"), shipped(t, "keep/alive.json")
+	files := map[string][]byte{"keep/keep.json": plan, "keep/alive.json": good}
+	if v := validate(dataFolder(t, files)); len(v.problems) > 0 || v.checked != 2 {
+		t.Fatalf("the shipped files: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"tower": "east tower"`), []byte(`"tower": "far tower"`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("the east tower's flock is not in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"keep/keep.json": plan, "keep/alive.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "keep", "alive.json") + ": flocks[1]"
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
+		t.Errorf("problems %q, want one starting %q", v.problems, want)
+	}
+}

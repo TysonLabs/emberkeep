@@ -70,6 +70,11 @@ in vec2 vertexTexCoord2; // mesh.Mesh's Repeats; 0 for meshes without them
 in vec4 vertexColor;
 uniform mat4 mvp;
 uniform mat4 matModel;
+// The wind on the Keep's banners (#369 K11, alive.go): the time in
+// seconds, how far the cloth sways in blocks (0: still) and how many
+// seconds a wave takes. A banner's faces have an alpha of 254
+// (mesh.BannerAlpha) and are never joined, so each corner moves.
+uniform vec3 wind;
 centroid out vec2 fragTexCoord;
 centroid out vec2 fragRepeat;
 out vec2 smoothTexCoord;
@@ -78,13 +83,21 @@ out float fragDepth;
 out vec2 fragPlace; // where the point is on the ground plane, in blocks
 out vec3 fragWorld; // where the point is in the world, in blocks
 void main() {
-    fragWorld = (matModel * vec4(vertexPosition, 1.0)).xyz;
+    vec3 pos = vertexPosition;
+    if (wind.y > 0.0 && abs(vertexColor.a * 255.0 - 254.0) < 0.5) {
+        // Waves run down the cloth, from the wind in the west.
+        vec3 at = (matModel * vec4(pos, 1.0)).xyz;
+        float phase = at.y * 0.35 + 6.2831853 * wind.x / wind.z + at.x * 0.11 + at.z * 0.13;
+        pos.x += wind.y * sin(phase);
+        pos.z += wind.y * 0.5 * sin(phase * 0.7 + 1.3);
+    }
+    fragWorld = (matModel * vec4(pos, 1.0)).xyz;
     fragPlace = fragWorld.xz;
     fragTexCoord = vertexTexCoord;
     fragRepeat = vertexTexCoord2;
     smoothTexCoord = vertexTexCoord;
     fragColor = vertexColor;
-    gl_Position = mvp * vec4(vertexPosition, 1.0);
+    gl_Position = mvp * vec4(pos, 1.0);
     fragDepth = gl_Position.w; // distance in front of the camera, in blocks
 }
 `
@@ -141,7 +154,8 @@ void main() {
     if (coded > 0.5) {
         baked = fragColor.b > 0.998 ? faceCol : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b, vec3(1.0));
     }
-    vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a);
+    // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
+    vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a > 0.99 ? 1.0 : fragColor.a);
     // Back to the face's own tile on a joined face (see blockVertexShader).
     vec2 uv = fragTexCoord - vec2(%s, %s) * floor(fragRepeat);
     // FLOW
@@ -271,6 +285,9 @@ func underRock(eye, middle [3]float64) bool {
 type scene struct {
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
+	// alive is the Keep's life (alive.go): its birds, spray, light shafts
+	// and the wind in its banners; nil away from the land.
+	alive *keepAlive
 	// again is the chunks to mesh again in the background (remesh.go).
 	again remesher
 	// regrow is the carved blocks growing back, drawn at regrowNow on the
@@ -363,6 +380,7 @@ type scene struct {
 	chasm    int32
 	chasmY   int32
 	flowTime int32 // the shader's flowTime (flowShader)
+	windLoc  int32 // the shader's wind (alive.go)
 	atlas    rl.Texture2D
 	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
 	// painted is the atlas as it is on the card, and customTiles the
@@ -380,6 +398,7 @@ type scene struct {
 	// farNow the pieces drawn so this frame.
 	far    []farPiece
 	farNow []*farPiece
+	birds  int // the Keep's birds drawn in the last frame (alive.go)
 	// glowTex is the soft round glow a beacon is drawn with, made the
 	// first time one is drawn.
 	glowTex rl.Texture2D
@@ -448,6 +467,7 @@ func newScene() (*scene, error) {
 		chasm:       rl.GetShaderLocation(shader, "chasm"),
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
+		windLoc:     rl.GetShaderLocation(shader, "wind"),
 		atlas:       texture,
 		tint:        tint,
 		painted:     painted,
@@ -684,6 +704,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
 	_, moved := math.Modf(rl.GetTime() * flowSpeed)
 	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
+	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
 	if s.look == lit && !underwater {
@@ -738,6 +759,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		})
 	}
 	s.wild.draw(eye, ahead, aspect)
+	if !underwater {
+		s.birds = s.alive.drawBirds(eye, ahead, aspect, s.day.tint, rl.GetTime())
+	}
 	shimmer := s.drawRegrow()
 	s.drawPops()
 	if who != nil {
@@ -834,6 +858,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 	}
 	if !underwater {
+		s.alive.drawSpray(lens, s.glow(), s.day.tint, rl.GetTime())
+		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))
 		s.drawBeacons(lens)
 	}
 	rl.EndMode3D()

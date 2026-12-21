@@ -1142,7 +1142,10 @@ once (K2, #419). It is built of its own dark grey cut stone under slate and
 red tile cones with turrets, ivy low on its walls, banners on its towers
 and lit windows that glow at night, on a mountain of rock with spurs,
 overhangs and seams of ember, with three waterfalls into the Chasm (K3,
-#420).
+#420). It is alive (K11, #432): flocks of birds circle its towers and
+never land, its banners move in the wind, its bell at dawn and dusk sends
+the flocks wheeling, sun shafts fall through the Great Hall's windows and
+spray rises where the waterfalls land.
 See [The Keep](keep.md). Where the dragon's mountain stands is still to be
 settled.
 

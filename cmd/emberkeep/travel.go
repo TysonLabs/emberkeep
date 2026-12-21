@@ -214,7 +214,8 @@ func (s *scene) clear() {
 	}
 	s.chunks, s.where, s.faces = nil, map[[3]int]int{}, 0
 	s.inView = s.inView[:0]
-	s.dropFar() // the far view is the land's
+	s.alive = nil // the Keep's life is the land's
+	s.dropFar()   // and so is the far view
 	s.dropFarGlow()
 	if s.props != nil {
 		s.props.unload()
