@@ -283,6 +283,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sclock.hear(g.now(), t)
 		}
 		switch e := e.(type) {
+		case proto.Clock:
+			g.hearClock(e)
 		case proto.Blueprint:
 			g.learnBlueprint(e)
 		case proto.MyBlock:

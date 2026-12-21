@@ -56,6 +56,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
+| `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -67,6 +68,19 @@ file that leaves out required fields is refused with every one of them
 named, each on its own line. The
 Codex and challenge readers keep their existing format checks: they leave
 a bad file or entry out and say why; the others stop.
+
+### daytime/daytime.json
+
+The day and night of the land (#400). Each name ends in its unit.
+
+| Key | Range | What it is |
+|---|---|---|
+| `day_minutes` | 2 to 240 | A whole day and night in real minutes, on a server whose host has not set `-day-minutes` (20) |
+| `sunrise_hour`, `sunset_hour` | 3 to 9, 15 to 21 | When the sun rises and sets (6, 18) |
+| `day_share` | 0.5 to 0.9 | The share of the real time from sunrise to sunset (0.75); the evening, the night and the dawn have the rest |
+| `start_hour` | 0 to less than 24 | The hour a new world starts at (8) |
+| `night_from_hour`, `night_to_hour` | sunset to 24, 0 to sunrise | When the night's animals are out (19.5 to 5) |
+| `keys` | 2 or more, hours in order | The sky at some hours: `hour`, `sky` (overhead) and `horizon` (also the fog), `sky_light` and `sun_light` (the share of the day's light for each colour: `#ffffff` is the full day; at night the sun's is the moon's), and `stars` (0 to 1). Colours are `#rrggbb`. Between two keys the look is mixed; after the last it mixes towards the first |
 
 ## When a format changes
 

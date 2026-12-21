@@ -78,6 +78,35 @@ func TestFailedPeriodicSaveIsRetriedAtShutdown(t *testing.T) {
 	}
 }
 
+// Time passing does not make a world dirty (#400), so it does not cause
+// periodic saves. Stopping still saves the current phase rather than leaving
+// the world at the phase of the last unrelated save.
+func TestShutdownSavesTheTimeOfDayWhenTheWorldIsClean(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	s := testServer(t)
+	before := s.Phase()
+	if err := s.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	s.Tick(0.5)
+	if s.Phase() == before || s.Changed() {
+		t.Fatalf("after time passed: phase %g from %g, changed %v", s.Phase(), before, s.Changed())
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := Serve(ctx, newIdleListener(), s, Options{SavePath: path}); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := server.LoadFile(path, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Phase() != s.Phase() {
+		t.Fatalf("stopped at phase %g, saved phase %g", s.Phase(), loaded.Phase())
+	}
+}
+
 // saveWait is how long the test waits for each save: a deadline, not a
 // pause. A save writes the whole world, which takes seconds on a slow
 // Windows runner (#293).

@@ -1,0 +1,22 @@
+{
+ "$schema_version": 1,
+ "day_minutes": 20,
+ "sunrise_hour": 6,
+ "sunset_hour": 18,
+ "day_share": 0.75,
+ "start_hour": 8,
+ "night_from_hour": 19.5,
+ "night_to_hour": 5,
+ "keys": [
+  {"hour": 0, "sky": "#070b1e", "horizon": "#1b2648", "sky_light": "#4d5c8c", "sun_light": "#3a4468", "stars": 1},
+  {"hour": 4.5, "sky": "#070b1e", "horizon": "#1b2648", "sky_light": "#4d5c8c", "sun_light": "#3a4468", "stars": 1},
+  {"hour": 5.25, "sky": "#28316a", "horizon": "#d88470", "sky_light": "#7f7aa0", "sun_light": "#9a6a5c", "stars": 0.35},
+  {"hour": 6, "sky": "#4d78c2", "horizon": "#f0b07c", "sky_light": "#bab4c8", "sun_light": "#eaa272", "stars": 0},
+  {"hour": 7.5, "sky": "#4684d6", "horizon": "#87beeb", "sky_light": "#ffffff", "sun_light": "#ffffff", "stars": 0},
+  {"hour": 16.5, "sky": "#4684d6", "horizon": "#87beeb", "sky_light": "#ffffff", "sun_light": "#ffffff", "stars": 0},
+  {"hour": 17.5, "sky": "#5a84c6", "horizon": "#f2c48c", "sky_light": "#e6dcd4", "sun_light": "#ffd29c", "stars": 0},
+  {"hour": 18.25, "sky": "#3d4e94", "horizon": "#f08a5a", "sky_light": "#a89aaa", "sun_light": "#f07c4c", "stars": 0.1},
+  {"hour": 19, "sky": "#1c2558", "horizon": "#8c5c7c", "sky_light": "#6c6e9a", "sun_light": "#5c5072", "stars": 0.6},
+  {"hour": 20, "sky": "#070b1e", "horizon": "#1b2648", "sky_light": "#4d5c8c", "sun_light": "#3a4468", "stars": 1}
+ ]
+}

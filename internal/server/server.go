@@ -53,6 +53,10 @@ type Config struct {
 	// server.
 	OpenEnd bool
 	SkipTo  int
+	// DayMinutes is how long a whole day and night takes, in real
+	// minutes (#400): from daytime.MinDayMinutes to
+	// daytime.MaxDayMinutes. Zero means the data's (20).
+	DayMinutes float64
 }
 
 // shown is how the other players are told where a player is.
@@ -153,9 +157,13 @@ type Server struct {
 	players  []*player   // by number, less one
 	dirty    bool        // something has changed since the last Snapshot
 
-	now    float64  // seconds the server has run, as Tick has counted them
-	things []*thing // what is in the worlds that is not a player
-	lastID int      // the ID of the newest thing
+	now float64 // seconds the server has run, as Tick has counted them
+	// day is the phase of the day on the land, 0 at sunrise to 1 at the
+	// next, dayLength the seconds a whole day takes, and clockTold when
+	// the players were last told it (daytime.go, #400).
+	day, dayLength, clockTold float64
+	things                    []*thing // what is in the worlds that is not a player
+	lastID                    int      // the ID of the newest thing
 
 	grounds *world.World  // the training grounds, beside the land
 	dummy   *thing        // the target to practise on, in the grounds
@@ -225,8 +233,12 @@ func New(c Config) (*Server, error) {
 	}
 	// The land for every place is made now, so that nothing but a start
 	// of the server ever has to wait for land.
+	length, err := dayLength(c.DayMinutes)
+	if err != nil {
+		return nil, err
+	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo)}
+	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -330,6 +342,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
+	p.out = append(p.out, s.dayClock())
 	p.out = p.toldBlueprints(p.out)
 	p.out = s.toldBlocks(p.out)
 	p.barSeq = 0

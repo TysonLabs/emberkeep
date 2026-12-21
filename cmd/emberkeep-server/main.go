@@ -18,6 +18,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"math"
 	"net"
 	"os"
 	"os/signal"
@@ -26,6 +27,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -105,6 +107,7 @@ func run() error {
 	password := flag.String("password", "", "a password every player must give (or set "+PasswordEnv+")")
 	every := flag.Duration("save-every", time.Minute, "how often the world is saved if it has changed")
 	logTo := flag.String("log", "", "the file to keep the log in as well as printing it, or none (default: "+logfile.ServerEnv+", then logs/server.log in the world's folder)")
+	dayMinutes := flag.Float64("day-minutes", 0, fmt.Sprintf("how long a whole day and night takes on the land, in real minutes, from %d to %d (default %g; the night is about a quarter of it)", daytime.MinDayMinutes, daytime.MaxDayMinutes, daytime.Built().DayMinutes))
 	leash := flag.Bool("stop-with-stdin", false, "save and stop when standard input ends: for a program that starts the server and must be able to stop it on any system")
 	flag.Parse()
 	if flag.NArg() > 0 {
@@ -136,6 +139,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if err := s.SetDayMinutes(*dayMinutes); err != nil {
+		return err
+	}
+	logger.Printf("a day takes %g minutes; it is %02d:00 on the land", math.Round(s.DayMinutes()*10)/10, int(daytime.Built().Hour(s.Phase())))
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
 		return err

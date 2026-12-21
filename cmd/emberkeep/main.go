@@ -30,6 +30,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -153,7 +154,7 @@ func main() {
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
-	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's: fireflies, owls, frogs, deer and fish, until the world has a night) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
+	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
@@ -447,6 +448,7 @@ type game struct {
 	// and wall this game's clock in seconds: nil for wallClock, set by a
 	// test or held still by -spar-screen.
 	sclock   serverClock
+	day      daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
 	warnings []warning
 	wall     func() float64
 	at       travel  // which world the player is in, and the way to another

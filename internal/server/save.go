@@ -24,7 +24,8 @@ import (
 
 // A saved world is one file: a line that names it, then, packed with gzip:
 //
-//	the form (a number), the seed, how many hexagons of land there are
+//	the form (a number), the seed, how many hexagons of land there are,
+//	the phase of the day (#400; form 13 on; 8 bytes, a float64)
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
 //	world.AppendChunk writes them; how many bytes their workshop's build
@@ -49,16 +50,21 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written, and the only form read. Form 12 is the
-	// world of #368 (form 10: 512 blocks tall, 56 chunks across, hexagons
-	// of 1.25 acres and a Heart of 37 of them) with flowing water (#388):
-	// its waterfalls are falling water, and the cells the water has still
-	// to look at are kept. Form 11 belongs to #398. A world of an older
-	// form is refused with ErrOldWorld, and the host starts a new world:
-	// forms 1 to 9 had players' plots where the Heart now is, and earlier
-	// forms' waterfalls are still water, which would pour out sideways
-	// once water flows.
-	saveForm = 12
+	// saveForm is the form written. Form 13 (#400) is form 12 with the time
+	// of day (dayForm). Form 12 is the world of #368 (form 10: 512 blocks
+	// tall, 56 chunks across, hexagons of 1.25 acres and a Heart of 37 of
+	// them) with flowing water (#388): its waterfalls are falling water,
+	// and the cells the water has still to look at are kept. A form 12
+	// world is read too, and starts at the data's start hour. Form 11 was
+	// never shipped. A world of an older form is refused with ErrOldWorld,
+	// and the host starts a new world: forms 1 to 9 had players' plots
+	// where the Heart now is, and earlier forms' waterfalls are still
+	// water, which would pour out sideways once water flows.
+	saveForm = 13
+	// oldestForm is the oldest form read.
+	oldestForm = 12
+	// dayForm is the first form that holds the time of day.
+	dayForm = 13
 	// maxSavedWaiting is the most cells of water a file may say wait.
 	maxSavedWaiting = 1 << 22
 	// maxSavedDeeds is the most bytes a player's deeds may take in a file:
@@ -105,6 +111,8 @@ type savedPlayer struct {
 type Snapshot struct {
 	seed    uint32
 	hexes   int
+	day     float64 // the phase of the day
+	form    uint64  // the form it is written in: saveForm, or a test's older one
 	players []savedPlayer
 	at      [][3]int
 	chunks  [][]byte
@@ -116,7 +124,7 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, form: saveForm, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
@@ -144,9 +152,12 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	var buf []byte
 	num := func(v uint64) { buf = binary.AppendUvarint(buf[:0], v); b.Write(buf) }
 	real := func(v float64) { buf = binary.LittleEndian.AppendUint64(buf[:0], math.Float64bits(v)); b.Write(buf) }
-	num(saveForm)
+	num(n.form)
 	num(uint64(n.seed))
 	num(uint64(n.hexes))
+	if n.form >= dayForm {
+		real(n.day)
+	}
 	num(uint64(len(n.players)))
 	for _, p := range n.players {
 		b.Write(p.key[:])
@@ -290,11 +301,16 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	}
 	seed := uint32(num(math.MaxUint32))
 	hexes := int(num(worldgen.MaxPlayers))
+	day := startPhase()
+	if form >= dayForm {
+		day = real()
+	}
 	count := int(num(uint64(hexes)))
-	if failed != nil || hexes < 1 {
+	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
 		return bad("its first numbers are wrong")
 	}
-	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World)}
+	length, _ := dayLength(0)
+	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World), day: day, dayLength: length}
 	for i := 0; i < count && failed == nil; i++ {
 		p := &player{number: i + 1}
 		copy(p.key[:], bytes(32))
@@ -516,15 +532,15 @@ func ReadLand(r io.Reader) (worldgen.Land, error) {
 	return worldgen.New(uint32(seed), int(hexes)), nil
 }
 
-// checkForm returns nil for the form this server reads, ErrOldWorld (with
+// checkForm returns nil for the forms this server reads, ErrOldWorld (with
 // ErrSave) for a form an older Emberkeep wrote, and ErrSave for any other
 // number.
 func checkForm(form uint64) error {
 	switch {
-	case form >= 1 && form < saveForm:
+	case form >= 1 && form < oldestForm:
 		return fmt.Errorf("%w: form %d: %w", ErrSave, form, ErrOldWorld)
-	case form != saveForm:
-		return fmt.Errorf("%w: it is form %d, and this reads form %d", ErrSave, form, saveForm)
+	case form < oldestForm || form > saveForm:
+		return fmt.Errorf("%w: it is form %d, and this reads forms %d and %d", ErrSave, form, oldestForm, saveForm)
 	}
 	return nil
 }

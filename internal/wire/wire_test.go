@@ -137,6 +137,8 @@ func messages() []any {
 		proto.Downed{Who: 2, At: 50, UpAt: 53},
 		proto.Up{Who: 2, Pos: [3]float64{94, 8, 96.5}, Yaw: 0, Health: 50, SafeUntil: 54.5},
 		proto.Vitals{Who: 3, Health: 100, Most: 100},
+		proto.Clock{Phase: 0.8125, Length: 1200},
+		proto.Clock{},
 		proto.Dodged{Who: 3, ID: 5, Count: 7, At: 40.85},
 		proto.Embers{Who: 3, Dodges: 9, Embers: 3},
 		proto.Carved{World: proto.Grounds, Seed: 4000000000, Cells: []proto.CarvedCell{

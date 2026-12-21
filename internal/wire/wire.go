@@ -144,6 +144,8 @@ const (
 	// A keeper's raised shield and ward (#371 S3).
 	tGuarded = 95
 	tWarded  = 96
+	// Day and night (#400).
+	tClock = 97
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -442,6 +444,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(u(dst, zig(m.Health)), m.SafeUntil), nil
 	case proto.Vitals:
 		return u(u(u(append(dst, tVitals), zig(m.Who)), zig(m.Health)), zig(m.Most)), nil
+	case proto.Clock:
+		return reals(append(dst, tClock), m.Phase, m.Length), nil
 	case proto.Dodged:
 		return reals(u(u(u(append(dst, tDodged), zig(m.Who)), zig(m.ID)), zig(m.Count)), m.At), nil
 	case proto.Embers:
@@ -856,6 +860,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.Up{Who: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), SafeUntil: r.real()}
 	case tVitals:
 		m = proto.Vitals{Who: r.int(), Health: r.int(), Most: r.int()}
+	case tClock:
+		m = proto.Clock{Phase: r.real(), Length: r.real()}
 	case tDodged:
 		m = proto.Dodged{Who: r.int(), ID: r.int(), Count: r.int(), At: r.real()}
 	case tEmbers:
