@@ -5,9 +5,10 @@
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
-96 m of rock under it, and a Heart of seven hexagons (the centre and the
-first ring). Players' plots start in ring 2; the farthest plot is about
-600 m from the centre. When #368 settles its numbers, the heights here move
+96 m of rock under it, and a Heart of 37 small hexagons (the centre and
+rings 1 to 3, hexagons of 1.25 acres, `hexgrid.HeartRings`). Players'
+plots are in ring 4; the farthest plot's far edge is about 690 blocks
+(345 m) from the centre. When #368 settles its numbers, the heights here move
 with the ground surface (every height below is "ground + n" first).
 
 Tyson, 20 December 2026: "I want players to be in awe when they look at it.
@@ -61,17 +62,18 @@ first keepers came after them. (Content lead to confirm the words.)
 ## Where it stands
 
 The Keep stands in the Heart, its middle at the Heart's middle (hex
-`{0,0}`, the world's centre, `internal/worldgen/land.go:68-71`). It covers
-the centre hexagon (305.7 blocks flat to flat, `internal/hexgrid/hexgrid.go:50`)
-and reaches into the six hexagons of the first ring. The Heart's
-seven-hexagon outline is 458 blocks from the centre at its widest (the
-middle of a ring-1 hexagon's outer side) and 353 blocks at its narrowest
-(the notches between ring-1 hexagons). The Crag, the Chasm and the Rim Road
-(radius 322) fit inside the narrowest; the land between the Rim Road and
-the Heart's edge is the Heartwood.
+`{0,0}`, the world's centre, `worldgen.Land.Grid`). It covers the centre
+hexagon (152.85 blocks flat to flat, `hexgrid.PlotAcres`) and reaches
+into rings 1 to 3 (#368: the hexagons are a quarter of the first size,
+and the Heart is 37 of them). The Heart's outline is 537 blocks from the
+centre at its widest and 441 blocks at its narrowest (the notches between
+ring-3 hexagons). The Crag, the Chasm and the Rim Road (radius 322) fit
+inside the narrowest; the land between the Rim Road and the Heart's edge
+is the Heartwood. The Heart's hexagons are an ownership rule only: the
+Keep is laid out by distance from the centre, not by hexagon.
 
-The curtain hexagon is flat-top like the grid, so its six corner towers
-point at the notches and its six flat sides face the six ring-1 hexagons.
+The curtain hexagon is flat-top like the grid, with its six flat sides
+facing the six straight lines of hexagons out from the centre.
 The gate is on the south side (+Z).
 
 ## The layout
@@ -90,7 +92,10 @@ From the outside in:
 3. **The Rim Road.** A paved ring road along the Chasm's edge (radius 322,
    6 wide). Every road from a plot ends on it (the road rule changes for
    the Heart: roads end at the Rim Road, not the Heart's middle). It leads
-   round to the Causeway.
+   round to the Causeway. **Built in #368 part 4** as a dirt road
+   (`worldgen.RimRoad`), with a straight road in from each plot
+   and a dirt path on the Causeway's line from the Rim Road to the heart's
+   hearth; K2 paves it and replaces the path with the Causeway.
 4. **The Chasm.** 48 blocks wide and down to block 120, with mist in it
    (a white fog volume, thickest below the Crag top − 60). Three
    waterfalls pour from the Crag's cliffs into it and on into the caverns.
@@ -315,7 +320,7 @@ What exists and is reused:
   - `things`: chests (id, kind daily or secret), levers (id, the blocks
     they open), doors, keys, the quest board, the dungeon arches (which
     dungeon), the hearth, the Heartfire, banners, bells.
-  - The reader checks: everything inside the Heart's seven hexagons and
+  - The reader checks: everything inside the Heart's hexagons and
     under block 511; ids unique; every lever's door exists; every ward's
     creature kind exists in the tier's data; wards do not overlap; the
     Hearthyard has no creatures.
@@ -357,8 +362,10 @@ The host has no editing rights here either.
 
 ## The far view
 
-The Keep must be seen from every plot, about 600 m (1200 blocks) away, by
-day and by night. Today every loaded chunk is drawn with no distance cut
+The Keep must be seen from every plot by day and by night. With the
+small hexagons of #368 the farthest plot's far edge is about 700 blocks
+(350 m) from the Spire; the numbers below are for 1200 blocks (600 m),
+so they hold if the land grows. Today every loaded chunk is drawn with no distance cut
 (`cmd/emberkeep/scene.go:572-585`), and the air fog is thickest at 760
 blocks, where it covers 80% of a colour (`scene.go:166-169`); there is no
 far land detail system yet (#192).
@@ -406,7 +413,7 @@ The server is a Mac mini with about 12 keepers.
 | Part | What | Needs |
 |---|---|---|
 | K1 | **Format and tools.** `keep.json` v1 reader and checks; `internal/keep` with walls, towers and halls in plain stone; `Rev` and the re-stamp on start; `cmd/keeptool plan`; tests: the same plan gives the same blocks, everything stays in the Heart and under block 511; the cost measured | #368 parts 2 and 4 |
-| K2 | **The land.** The Crag, the Chasm and its mist, the Causeway, the Rise, the Heartwood, the Rim Road and the road rule for the Heart; the Heart's hearth moves to the Hearthyard | K1 |
+| K2 | **The land.** The Crag, the Chasm and its mist, the Causeway, the Rise, the Heartwood, paving the Rim Road (laid, with the road rule for the Heart, in #368 part 4); the Heart's hearth moves to the Hearthyard | K1 |
 | K3 | **The shell.** Curtain wall, six towers, Gatehouse, Great Hall and Spire outsides, roofs, the new blocks, banners | K1 |
 | K4 | **The far view and the Heartfire.** Silhouette, the Keep's fog curve, the beacon | K3, #368 part 6 |
 | K5 | **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |

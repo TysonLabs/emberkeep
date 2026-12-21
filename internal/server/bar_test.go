@@ -193,24 +193,6 @@ func TestTheBarIsSavedAndToldOnJoining(t *testing.T) {
 	}
 }
 
-func TestASaveFromBeforeBarsGivesTheDefaultBar(t *testing.T) {
-	s := newServer(t, 1)
-	ann := join(t, s, "Ann")
-	ann.hear()
-	s.Handle(ann.who, proto.SetBar{Seq: 1, Slots: [proto.BarSlots]proto.BarSlot{}})
-	var old bytes.Buffer
-	if _, err := s.Snapshot().writeForm(&old, 4); err != nil {
-		t.Fatal(err)
-	}
-	loaded, err := Load(bytes.NewReader(old.Bytes()), 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if loaded.players[0].bar != proto.DefaultBar() {
-		t.Errorf("a form 4 save loaded a bar of %+v", loaded.players[0].bar)
-	}
-}
-
 func TestASavedBarThatIsNotOneIsRefused(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")

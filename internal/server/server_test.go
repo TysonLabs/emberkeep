@@ -97,8 +97,40 @@ func (c *client) hear() {
 func own(s *Server, who int) [3]int {
 	l := s.Land()
 	x, z := l.Grid().Centre(hexgrid.Place(who))
-	bx, bz := int(x)+40, int(z)+40
-	return [3]int{bx, l.Ground(bx, bz), bz}
+	return awayFromChunkBorders(l, int(x), int(z), func(c [3]int) bool {
+		// The tests build a size-2 group here and use the cell two blocks
+		// east too. Keep the whole area editable and clear of slopes and
+		// trees, rather than checking only its first cell.
+		for dx := 0; dx <= 2; dx++ {
+			for dy := 0; dy < 2; dy++ {
+				for dz := 0; dz < 2; dz++ {
+					x, y, z := c[0]+dx, c[1]+dy, c[2]+dz
+					if !l.MayEdit(who, x, y, z) || s.World().At(x, y, z) != world.Air {
+						return false
+					}
+				}
+			}
+		}
+		return true
+	})
+}
+
+// awayFromChunkBorders is a cell on the ground about 40 blocks south-east
+// of (x, z), where ok holds, with a few blocks to each chunk border round
+// it, so that an edit there, or putting one right, touches its chunk
+// alone. The ground is near a chunk border in height (about 194 blocks,
+// over the border at 192), so a fixed place would often be on one.
+func awayFromChunkBorders(l worldgen.Land, x, z int, ok func([3]int) bool) [3]int {
+	inside := func(v int) bool { return v%world.ChunkSize >= 3 && v%world.ChunkSize <= world.ChunkSize-4 }
+	for d := 40; d < 100; d++ {
+		for e := 40; e < 100; e++ {
+			c := [3]int{x + d, l.Ground(x+d, z+e), z + e}
+			if inside(c[0]) && inside(c[1]) && inside(c[2]) && ok(c) {
+				return c
+			}
+		}
+	}
+	return [3]int{x + 40, l.Ground(x+40, z+40), z + 40}
 }
 
 func newServer(t *testing.T, capacity int) *Server {
@@ -108,6 +140,23 @@ func newServer(t *testing.T, capacity int) *Server {
 		t.Fatal(err)
 	}
 	return s
+}
+
+func TestOwnFindsAClearEditableBuildArea(t *testing.T) {
+	s := newServer(t, 2)
+	for who := 1; who <= 2; who++ {
+		at := own(s, who)
+		for dx := 0; dx <= 2; dx++ {
+			for dy := 0; dy < 2; dy++ {
+				for dz := 0; dz < 2; dz++ {
+					x, y, z := at[0]+dx, at[1]+dy, at[2]+dz
+					if !s.Land().MayEdit(who, x, y, z) || s.World().At(x, y, z) != world.Air {
+						t.Fatalf("player %d's build area has an unavailable cell at %d,%d,%d", who, x, y, z)
+					}
+				}
+			}
+		}
+	}
 }
 
 func TestANewServer(t *testing.T) {
@@ -420,7 +469,7 @@ func TestBuilding(t *testing.T) {
 
 	// Nobody builds on another's land, or on the heart.
 	hx, hz := s.Land().Grid().Centre(hexgrid.Hex{})
-	heart := [3]int{int(hx) + 30, s.Land().Ground(int(hx)+30, int(hz)+30), int(hz) + 30}
+	heart := awayFromChunkBorders(s.Land(), int(hx), int(hz), func([3]int) bool { return true })
 	for _, r := range []proto.Request{
 		proto.Place{Cell: his, Size: 1, Block: world.Brick},
 		proto.Break{Cell: [3]int{his[0], his[1] - 1, his[2]}, Size: 1},

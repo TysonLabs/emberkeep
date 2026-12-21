@@ -171,8 +171,15 @@ func TestLitChunksAgreeAtTheirBorders(t *testing.T) {
 		if v[0] != 128 {
 			continue
 		}
+		// Faces that look alike are joined, and where they are joined
+		// depends on the ground cover's pattern, so a corner on one side
+		// need not be a corner on the other.
+		other, ok := east[v]
+		if !ok {
+			continue
+		}
 		shared++
-		if other, ok := east[v]; !ok || other != c {
+		if other != c {
 			t.Fatalf("at %v the west chunk has colour %v and the east %v", v, c, other)
 		}
 	}

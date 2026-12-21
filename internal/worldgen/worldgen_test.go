@@ -1,6 +1,7 @@
 package worldgen
 
 import (
+	"fmt"
 	"math"
 	"sync"
 	"testing"
@@ -71,19 +72,24 @@ func TestKindsOfHexagon(t *testing.T) {
 	}
 	l := New(1, 2)
 	one, two, next := hexgrid.Place(1), hexgrid.Place(2), hexgrid.Place(3)
+	// plotsRing is how many places the ring of plots has.
+	plotsRing := 6 * (hexgrid.HeartRings + 1)
 	for _, tc := range []struct {
 		hex   hexgrid.Hex
 		kind  Kind
 		owner int
 	}{
 		{hexgrid.Hex{}, Heart, 0},
+		{hexgrid.Hex{Q: 1}, Heart, 0}, // the Heart's first ring
+		{hexgrid.Hex{R: -1}, Heart, 0},
+		{hexgrid.Hex{Q: hexgrid.HeartRings}, Heart, 0}, // its last ring
 		{one, Plot, 1},
 		{two, Plot, 2},
-		{next, Fog, 0},                 // touches the heart
-		{hexgrid.Place(6), Fog, 0},     // touches the heart and the first plot
-		{hexgrid.Place(7), Fog, 0},     // ring 2, touches the first plot
-		{hexgrid.Place(13), Beyond, 0}, // ring 2, on the far side
-		{hexgrid.Place(19), Beyond, 0}, // ring 3
+		{next, Fog, 0},                               // the plots' ring, touches the Heart
+		{hexgrid.Place(12), Fog, 0},                  // the plots' ring, on the far side
+		{hexgrid.Place(plotsRing + 1), Fog, 0},       // the ring past, touches the first plot
+		{hexgrid.Place(plotsRing + 15), Beyond, 0},   // the ring past, away from the plots
+		{hexgrid.Place(2*plotsRing + 13), Beyond, 0}, // two rings past
 		{hexgrid.Hex{Q: 40, R: -3}, Beyond, 0},
 	} {
 		if got := l.Kind(tc.hex); got != tc.kind {
@@ -96,8 +102,9 @@ func TestKindsOfHexagon(t *testing.T) {
 	// Every fogged hexagon touches a placed one, and every neighbour of a
 	// placed one exists.
 	hexes := l.Hexes()
-	if len(hexes) < 3 || hexes[0] != (hexgrid.Hex{}) || hexes[1] != one || hexes[2] != two {
-		t.Fatalf("Hexes starts %v", hexes[:min(3, len(hexes))])
+	const heart = hexgrid.HeartHexes
+	if len(hexes) < heart+2 || hexes[0] != (hexgrid.Hex{}) || hexes[heart] != one || hexes[heart+1] != two {
+		t.Fatalf("Hexes starts %v", hexes[:min(heart+2, len(hexes))])
 	}
 	seen := map[hexgrid.Hex]bool{}
 	for i, h := range hexes {
@@ -105,25 +112,39 @@ func TestKindsOfHexagon(t *testing.T) {
 			t.Fatalf("Hexes lists %v twice", h)
 		}
 		seen[h] = true
-		if want := map[bool]Kind{true: Fog, false: Plot}[i > 2]; i > 0 && l.Kind(h) != want {
+		want := Fog
+		switch {
+		case i < heart:
+			want = Heart
+		case i < heart+2:
+			want = Plot
+		}
+		if l.Kind(h) != want {
 			t.Errorf("hexagon %d, %v, is %v, want %v", i, h, l.Kind(h), want)
 		}
 	}
-	for _, h := range hexes[:3] {
+	for _, h := range hexes[:heart+2] {
 		for _, n := range h.Neighbours() {
 			if !seen[n] {
 				t.Errorf("%v, next to %v, does not exist", n, h)
 			}
 		}
 	}
-	// With the heart alone there are the heart and the six round it.
-	if got := len(New(1, 0).Hexes()); got != 7 {
-		t.Errorf("an empty world has %d hexagons, want 7", got)
+	// With the Heart alone there are the Heart and the fogged ring
+	// round it.
+	if got := len(New(1, 0).Hexes()); got != hexgrid.HeartHexes+plotsRing {
+		t.Errorf("an empty world has %d hexagons, want %d", got, hexgrid.HeartHexes+plotsRing)
 	}
-	// With every player the whole of rings 0 to 3 exists, and fits the world.
+	// With every player the Heart and the plots' ring exist, and the
+	// part of the next ring that touches the 18 plots, and it fits the
+	// world. The 18 plots run from the south corner of their ring round
+	// four more of its corners (a corner every HeartRings+1 places): 18
+	// hexagons of the next ring touch them along their sides, one more
+	// at each of the five corners, and one at the end.
 	full := New(1, MaxPlayers)
-	if got := len(full.Hexes()); got != 37 {
-		t.Errorf("a full world has %d hexagons, want 37", got)
+	corners := (MaxPlayers-1)/(hexgrid.HeartRings+1) + 1
+	if want := hexgrid.HeartHexes + plotsRing + MaxPlayers + corners + 1; len(full.Hexes()) != want {
+		t.Errorf("a full world has %d hexagons, want %d", len(full.Hexes()), want)
 	}
 	g := full.Grid()
 	for _, h := range full.Hexes() {
@@ -276,9 +297,11 @@ func TestColumnsMatchTheLand(t *testing.T) {
 	}
 }
 
-// A road joins the middles of every two placed neighbours: it can be walked
-// from end to end on road blocks alone, never stepping more than one block
-// up or down, and never under water.
+// A road joins the middles of every two neighbouring plots, and each plot
+// next to the Heart to the Rim Road, and a path runs from the Rim Road to
+// the heart's hearth: every hearth can be reached from every other on road
+// blocks alone, never stepping more than one block up or down, and never
+// under water.
 func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 	w := land()
 	g := three.Grid()
@@ -327,9 +350,27 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 		t.Errorf("%d of %d road columns can be reached from the heart", len(reached), len(road))
 	}
 	// Roads are narrow: they take a small part of the land.
-	area := 4 * three.Grid().Acres() * 4046.86 * 4 // blocks in four hexagons
+	placed := hexgrid.HeartHexes + three.Players
+	area := float64(placed) * three.Grid().Acres() * 4046.86 * 4 // blocks in the placed hexagons
 	if share := float64(len(road)) / area; share < 0.005 || share > 0.04 {
 		t.Errorf("roads cover %.1f%% of the placed land", share*100)
+	}
+	// Inside the Rim Road, where the Keep's Chasm and Crag will be, the only
+	// road is the path south to the heart's hearth, on the line of the
+	// Keep's Causeway.
+	reach := roadHalfWidth + roadShoulder
+	for c := range road {
+		fx, fz := float64(c.x)+0.5-cx, float64(c.z)+0.5-cz
+		if math.Hypot(fx, fz) < RimRoad-reach && !(math.Abs(fx) <= reach && fz > -hearthFlat-hearthEase) {
+			t.Fatalf("a road at (%d, %d) is inside the Rim Road, off the path to the hearth", c.x, c.z)
+		}
+	}
+	// The Rim Road goes all the way round.
+	for a := 0.0; a < 2*math.Pi; a += 0.05 {
+		c := col{int(cx + RimRoad*math.Cos(a)), int(cz + RimRoad*math.Sin(a))}
+		if !reached[c] {
+			t.Errorf("the Rim Road at %.2f radians, (%d, %d), cannot be reached from the heart", a, c.x, c.z)
+		}
 	}
 	// Neighbours placed later than each other are joined too: player 1 and
 	// player 2 touch, so a road crosses their border.
@@ -352,17 +393,16 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 // eased to meet it.
 func TestRoadsAreGentleAndTheGroundMeetsThem(t *testing.T) {
 	g := three.Grid()
-	ax, az := g.Centre(hexgrid.Hex{})
-	for n := 1; n <= three.Players; n++ {
-		bx, bz := g.Centre(hexgrid.Place(n))
-		length := math.Hypot(bx-ax, bz-az)
-		ux, uz := (bx-ax)/length, (bz-az)/length
-		roadClimb, groundClimb, cliff := 0, 0, 0
+	hx, hz := g.Centre(hexgrid.Hex{})
+	check := func(name string, along func(s float64) (x, z, ux, uz float64), from, to float64) {
+		t.Helper()
+		roadClimb, groundClimb, cliff, step := 0, 0, 0, 0
 		last, lastGround := -1, -1
-		for s := hearthFlat + hearthEase; s < length-hearthFlat-hearthEase; s++ {
-			x, z := roadLine(ax, az, ux, uz, s, length)
+		for s := from; s < to; s++ {
+			x, z, ux, uz := along(s)
 			h, natural := groundOf(int(x), int(z)), Height(testSeed, int(x), int(z))
 			if last >= 0 {
+				step = max(step, h-last, last-h)
 				roadClimb += max(h-last, last-h)
 				groundClimb += max(natural-lastGround, lastGround-natural)
 			}
@@ -370,25 +410,50 @@ func TestRoadsAreGentleAndTheGroundMeetsThem(t *testing.T) {
 			// Step off the road to each side, to just past its edge and on
 			// across the shoulder: no step is a cliff.
 			for _, side := range [2]float64{1, -1} {
-				prev := h
-				for d := roadHalfWidth + 0.5; d <= roadHalfWidth+roadShoulder+1; d++ {
+				// Where the ground itself is steep, the shoulder may step
+				// one block more than it, not more.
+				prev, prevNatural := h, -1
+				for d := roadHalfWidth + 0.5; d <= roadHalfWidth+maxShoulder+1; d++ {
 					px, pz := x+uz*side*d, z-ux*side*d
-					if Height(testSeed, int(px), int(pz)) < WaterLevel {
+					natural := Height(testSeed, int(px), int(pz))
+					if natural < WaterLevel {
 						break // a bridge has no shoulder
 					}
 					here := groundOf(int(px), int(pz))
-					cliff = max(cliff, here-prev, prev-here)
-					prev = here
+					jump := max(here-prev, prev-here)
+					if prevNatural >= 0 && jump > 2 && jump <= max(natural-prevNatural, prevNatural-natural)+1 {
+						jump = 0
+					}
+					cliff = max(cliff, jump)
+					prev, prevNatural = here, natural
 				}
 			}
 		}
-		if roadClimb*100 > groundClimb*55 {
-			t.Errorf("the road to player %d goes up and down %d blocks, and the ground under it %d: the road is not gentler", n, roadClimb, groundClimb)
+		// A road is never bumpier than the ground, and every step on it
+		// can be walked without a jump. (A long climb stays a climb.)
+		if roadClimb > groundClimb || step > 1 {
+			t.Errorf("%s goes up and down %d blocks, and the ground under it %d, with steps of up to %d: the road is not gentler", name, roadClimb, groundClimb, step)
 		}
 		if cliff > 2 {
-			t.Errorf("beside the road to player %d the ground steps %d blocks at once", n, cliff)
+			t.Errorf("beside %s the ground steps %d blocks at once", name, cliff)
 		}
 	}
+	for n := 1; n <= three.Players; n++ {
+		// The road from the plot's hearth in to the Rim Road.
+		ax, az := g.Centre(hexgrid.Place(n))
+		full := math.Hypot(hx-ax, hz-az)
+		length := full - RimRoad
+		ux, uz := (hx-ax)/full, (hz-az)/full
+		check(fmt.Sprintf("the road from player %d", n), func(s float64) (float64, float64, float64, float64) {
+			return ax + ux*s, az + uz*s, ux, uz
+		}, hearthFlat+hearthEase, length-2*roadSmooth)
+	}
+	// The Rim Road, all the way round.
+	check("the Rim Road", func(s float64) (float64, float64, float64, float64) {
+		a := s / RimRoad
+		// Along the ring, (ux, uz) is the way it runs.
+		return hx + RimRoad*math.Cos(a), hz + RimRoad*math.Sin(a), -math.Sin(a), math.Cos(a)
+	}, 0, 2*math.Pi*RimRoad)
 }
 
 // Placing a player changes the land only in their hexagon, in the fogged
@@ -417,13 +482,19 @@ func TestANewPlayerChangesOnlyTheirLandAndTheRoadsToIt(t *testing.T) {
 			inOldLand++
 			cx, cz := g.Centre(hex)
 			nx, nz := g.Centre(newcomer)
-			if hexgrid.Index(hex) != 0 && hexgrid.Index(hex) != 2 {
+			reach := roadSway + roadHalfWidth + maxShoulder + 8
+			switch {
+			case hex.InHeart():
+				// The newcomer's straight road in to the Rim Road.
+				cx, cz = g.Centre(hexgrid.Hex{})
+				reach = roadHalfWidth + maxShoulder + 8
+			case hexgrid.Index(hex) != 2:
 				t.Fatalf("column (%d,%d) changed in %v, which does not touch the new hexagon", x, z, hex)
 			}
 			// Within the road's reach of the straight line to the newcomer.
 			ux, uz := (nx-cx)/math.Hypot(nx-cx, nz-cz), (nz-cz)/math.Hypot(nx-cx, nz-cz)
 			off := math.Abs((float64(x)+0.5-cx)*uz - (float64(z)+0.5-cz)*ux)
-			if reach := roadSway + roadHalfWidth + roadShoulder + 8; off > reach {
+			if off > reach {
 				t.Fatalf("column (%d,%d) changed %v blocks from the line of the new road", x, z, off)
 			}
 		default:

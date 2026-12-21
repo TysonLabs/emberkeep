@@ -236,22 +236,6 @@ func TestGearIsSaved(t *testing.T) {
 		t.Errorf("on joining again Ann was told %+v", g)
 	}
 
-	s.Handle(ann.who, proto.SetWeapon{Family: progress.FireStaff})
-	var old bytes.Buffer
-	if _, err := s.Snapshot().writeForm(&old, 6); err != nil {
-		t.Fatal(err)
-	}
-	from6, err := Load(bytes.NewReader(old.Bytes()), 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if k := from6.players[0].kit; !k.Equal(gear.Start(gear.Built(), progress.FireStaff)) {
-		t.Errorf("a form 6 save loaded gear %+v", k)
-	}
-	if from6.players[0].char.Hand != progress.FireStaff {
-		t.Errorf("a form 6 save lost the progress: %+v", from6.players[0].char)
-	}
-
 	// Gear that is not one stops the world from loading.
 	bad := s.at(ann.who).kit
 	bad.Worn[gear.Charm] = 999

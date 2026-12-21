@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 16
+emberkeep-server 0.8.7, protocol 17
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,10 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 16. It adds `For` and `At` on `Progress` (#367 part
+version is protocol 17: the world is 1792 blocks (896 m) across, with
+hexagons of 1.25 acres, a Heart of 37 of them and players' land round it
+(#368), so a game and a server that disagree on the world's layout cannot
+play together. Protocol 16 added `For` and `At` on `Progress` (#367 part
 4): what gave the XP and where, so "+XP" rises from it; the gear record
 form 2 (the end boss's Ember-Forged count) in `Gear`; and the deeds record
 form 3 (the day's dungeon clears) in `Deeds`. It also adds `PickLoadout` (#371): the skills on a keeper's
@@ -214,15 +217,17 @@ The world is one file, `world.emberkeep`, in the server's folder.
   cleared and the challenges they have done (#324), and whether their
   hearth holds the Spring Ember (#325, inside the same record, so the
   file is still form 8; a record saved before reads as not upgraded).
-  The file is form 9: the world 512 blocks tall (#368).
-  This server reads forms 1 to 9. A world saved before form 6 loads with
-  every keeper at level 1, one saved before form 7 with every keeper in
-  the starting gear, and one saved before form 8 with no dungeon
-  cleared. A world saved before form 9 was 128 blocks tall: it loads
-  lifted, its land and everything built on it 80 m higher on solid rock,
-  each player where they stood, and is saved as form 9 at once. An older
-  server cannot read a newer form, so do
-  not go back to one with a world that was saved by this version.
+  The file is form 10: the world 512 blocks tall and 1792 blocks across,
+  with hexagons of 1.25 acres and a Heart of 37 of them (#368).
+- **This server reads form 10 only.** A world saved by 0.8.6 or older
+  (forms 1 to 9) had players' land where the Heart now is, so it cannot
+  be opened. The server does not start, says the world was made by an
+  older Emberkeep, and leaves the file as it is. Start a new world: in the
+  launcher, make a New world on Worlds; for `emberkeep-server`, move
+  `world.emberkeep` and `world.emberkeep.bak` out of its folder and start
+  it again. 0.8.6 can still open the old files. An older server cannot
+  read a newer form either, so do not go back to one with a world that
+  was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of
   `world.emberkeep`, and start it.

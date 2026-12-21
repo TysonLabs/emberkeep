@@ -7,13 +7,24 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// MaxPlayers is how many players' hexagons the world has room for: the two
-// rings round the heart, of 6 and of 12. The ring after them is room for the
-// fogged land.
+// MaxPlayers is how many players' hexagons the world has room for: 18 of
+// the 24 places of ring 4, the ring round the Heart (#368). The ring after
+// the last plots is room for the fogged land.
 const MaxPlayers = 18
 
-// plotRings is how many rings round the heart hold players' hexagons.
-const plotRings = 2
+// MaxPlaced is the most hexagons that are placed: the Heart's and every
+// player's.
+const MaxPlaced = hexgrid.HeartHexes + MaxPlayers
+
+// plotRings is the farthest ring that holds players' hexagons.
+var plotRings = hexgrid.Place(MaxPlayers).Ring()
+
+// RimRoad is the radius of the Rim Road, in blocks from the middle of the
+// Heart: a ring road inside the Heart that every road from a plot comes in
+// to (docs/keep.md). The Keep's Chasm and Crag lie inside it; the only
+// road inside it is the path south along the line of the Keep's Causeway
+// to the heart's hearth.
+const RimRoad = 322.0
 
 // Kind is what a hexagon of land is.
 type Kind uint8
@@ -21,7 +32,8 @@ type Kind uint8
 const (
 	// Beyond is land that does not exist: nothing is generated there.
 	Beyond Kind = iota
-	// Heart is the server's own hexagon in the middle.
+	// Heart is the server's own land in the middle: the middle hexagon
+	// and the six round it. Nobody may change it.
 	Heart
 	// Plot is a player's hexagon.
 	Plot
@@ -34,8 +46,11 @@ const (
 const (
 	// roadHalfWidth makes a road 6 blocks, 3 m, wide.
 	roadHalfWidth = 3.0
-	// roadShoulder is how far the ground beside a road is eased towards it.
-	roadShoulder = 4.0
+	// roadShoulder is how far the ground beside a road is eased towards
+	// it, at least; where the ground is far above or below the road the
+	// shoulder is half as wide again as that height, up to maxShoulder, so
+	// that it does not step more than 2 blocks at once.
+	roadShoulder, maxShoulder = 4.0, 20.0
 	// roadSway is how far a road swings to each side of the straight line.
 	roadSway = 9.0
 	// roadSmooth is how far along a road its height is averaged, each way.
@@ -70,15 +85,32 @@ func (l Land) Grid() hexgrid.Grid {
 	return g
 }
 
-// placed reports whether a hexagon is the heart or a player's.
+// placed reports whether a hexagon is the Heart's or a player's.
 func (l Land) placed(h hexgrid.Hex) bool {
-	return h.Ring() <= plotRings && hexgrid.Index(h) <= l.Players
+	return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= l.Players
+}
+
+// hearth reports whether a hearth stands at the middle of a hexagon: the
+// heart's, in the middle of the Heart, and each player's.
+func (l Land) hearth(h hexgrid.Hex) bool {
+	return h == hexgrid.Hex{} || !h.InHeart() && l.placed(h)
+}
+
+// placedHexes lists the placed hexagons: the Heart's, the middle first,
+// then each player's in order.
+func (l Land) placedHexes() []hexgrid.Hex {
+	out := make([]hexgrid.Hex, 0, hexgrid.HeartHexes+l.Players)
+	out = append(out, hexgrid.Heart()...)
+	for n := 1; n <= l.Players; n++ {
+		out = append(out, hexgrid.Place(n))
+	}
+	return out
 }
 
 // Kind returns what a hexagon is.
 func (l Land) Kind(h hexgrid.Hex) Kind {
 	switch {
-	case h == hexgrid.Hex{}:
+	case h.InHeart():
 		return Heart
 	case l.placed(h):
 		return Plot
@@ -94,7 +126,7 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 // Owner returns the number of the player who owns a hexagon, from 1. It
 // returns 0 for a hexagon that is no player's.
 func (l Land) Owner(h hexgrid.Hex) int {
-	if h != (hexgrid.Hex{}) && l.placed(h) {
+	if !h.InHeart() && l.placed(h) {
 		return hexgrid.Index(h)
 	}
 	return 0
@@ -116,12 +148,11 @@ type column struct {
 	bridge bool          // the surface is a deck over water, with water under it
 }
 
-// eased is the natural height with the ground levelled round the middle of
-// a placed hexagon, where its hearth stands.
+// eased is the natural height with the ground levelled round each hearth.
 func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	h := natural(l.Seed, fx, fz)
 	hex := g.At(fx, fz)
-	if !l.placed(hex) {
+	if !l.hearth(hex) {
 		return h
 	}
 	cx, cz := g.Centre(hex)
@@ -129,45 +160,143 @@ func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	return level + (h-level)*smoothstep(hearthFlat, hearthFlat+hearthEase, math.Hypot(fx-cx, fz-cz))
 }
 
+// stretch is a straight stretch of road from a to b, which may sway to
+// each side of the straight line. A road to the Rim Road meets it at b,
+// and a path from the Rim Road leaves it at a: there its height eases to
+// the Rim Road's, so the two meet without a step.
+type stretch struct {
+	ax, az, bx, bz float64
+	sways          bool
+	rimA, rimB     bool
+}
+
+// stretches lists the stretches of road that may pass through a placed
+// hexagon. A road joins the middles of two neighbouring plots, swaying
+// from side to side; each plot next to the Heart has a road straight in
+// to the Rim Road, towards the middle of the Heart; and in the
+// Heart a path runs from the Rim Road south of the middle to the heart's
+// hearth, along the line of the Keep's Causeway. The Rim Road itself is a
+// ring (see road). A road between two plots is the same stretch whichever
+// of the two it is worked out from: from the other end, its sway is the
+// same line.
+func (l Land) stretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
+	var out []stretch
+	hx, hz := g.Centre(hexgrid.Hex{})
+	in := func(h hexgrid.Hex) stretch {
+		x, z := g.Centre(h)
+		d := math.Hypot(x-hx, z-hz)
+		return stretch{ax: x, az: z, bx: hx + (x-hx)/d*RimRoad, bz: hz + (z-hz)/d*RimRoad, rimB: true}
+	}
+	if !hex.InHeart() {
+		ax, az := g.Centre(hex)
+		for _, n := range hex.Neighbours() {
+			if !n.InHeart() && l.placed(n) {
+				bx, bz := g.Centre(n)
+				out = append(out, stretch{ax: ax, az: az, bx: bx, bz: bz, sways: true})
+			}
+		}
+		if hex.Ring() == hexgrid.HeartRings+1 {
+			out = append(out, in(hex))
+		}
+		return out
+	}
+	for n := 1; n <= l.Players; n++ {
+		if h := hexgrid.Place(n); h.Ring() == hexgrid.HeartRings+1 {
+			out = append(out, in(h))
+		}
+	}
+	return append(out, stretch{ax: hx, az: hz + RimRoad, bx: hx, bz: hz, rimA: true})
+}
+
 // road finds the road nearest to a point in a placed hexagon. It returns how
 // far the point is from the road's middle line, and the height of the road
-// there. With no road, the distance is infinite.
-//
-// A road joins the middles of two placed neighbours. Its line is the same
-// whichever of the two it is worked out from, so the two halves meet at the
-// border.
+// there. With no road, the distance is infinite. The height is worked out
+// only where it is needed, for a point nearer than roadHalfWidth +
+// maxShoulder; farther away it is 0.
 func (l Land) road(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) (dist, height float64) {
 	dist = math.Inf(1)
-	for _, n := range hex.Neighbours() {
-		if !l.placed(n) {
-			continue
-		}
-		ax, az := g.Centre(hex)
-		bx, bz := g.Centre(n)
-		length := math.Hypot(bx-ax, bz-az)
-		ux, uz := (bx-ax)/length, (bz-az)/length
-		along := (fx-ax)*ux + (fz-az)*uz
-		if along < -roadHalfWidth-roadShoulder || along > length+roadHalfWidth+roadShoulder {
+	var best stretch
+	var bestS, bestLength float64
+	for _, st := range l.stretches(g, hex) {
+		length := math.Hypot(st.bx-st.ax, st.bz-st.az)
+		ux, uz := (st.bx-st.ax)/length, (st.bz-st.az)/length
+		along := (fx-st.ax)*ux + (fz-st.az)*uz
+		if along < -roadHalfWidth-maxShoulder || along > length+roadHalfWidth+maxShoulder {
 			continue
 		}
 		s := math.Min(length, math.Max(0, along))
-		side := (fx-ax)*uz - (fz-az)*ux - sway(s, length)
-		d := math.Hypot(side, along-s)
-		if d >= dist {
-			continue
+		side := (fx-st.ax)*uz - (fz-st.az)*ux
+		if st.sways {
+			side -= sway(s, length)
 		}
-		// The road's height: the ground along its middle line, averaged so
-		// that it rises and falls gently, and never under water.
-		sum, count := 0.0, 0.0
-		for k := -roadSmooth; k <= roadSmooth; k += 2 {
-			t := math.Min(length, math.Max(0, s+float64(k)))
-			px, pz := roadLine(ax, az, ux, uz, t, length)
-			sum += math.Max(dry, l.eased(g, px, pz))
-			count++
+		if d := math.Hypot(side, along-s); d < dist {
+			dist, best, bestS, bestLength = d, st, s, length
 		}
-		dist, height = d, sum/count
 	}
-	return dist, height
+	rim := false
+	if hex.InHeart() {
+		hx, hz := g.Centre(hexgrid.Hex{})
+		if d := math.Abs(math.Hypot(fx-hx, fz-hz) - RimRoad); d < dist {
+			dist, rim = d, true
+		}
+	}
+	if dist >= roadHalfWidth+maxShoulder {
+		return dist, 0
+	}
+	if rim {
+		hx, hz := g.Centre(hexgrid.Hex{})
+		return dist, l.rimHeight(g, math.Atan2(fz-hz, fx-hx))
+	}
+	return dist, l.stretchHeight(g, best, bestS, bestLength)
+}
+
+// stretchHeight is the height of a stretch of road s blocks along it: the
+// ground along its middle line, averaged so that it rises and falls gently,
+// and never under water. Where it meets the Rim Road it eases to the Rim
+// Road's height.
+func (l Land) stretchHeight(g hexgrid.Grid, st stretch, s, length float64) float64 {
+	ux, uz := (st.bx-st.ax)/length, (st.bz-st.az)/length
+	sum, count := 0.0, 0.0
+	for k := -roadSmooth; k <= roadSmooth; k += 2 {
+		t := math.Min(length, math.Max(0, s+float64(k)))
+		px, pz := st.ax+ux*t, st.az+uz*t
+		if st.sways {
+			px, pz = roadLine(st.ax, st.az, ux, uz, t, length)
+		}
+		sum += math.Max(dry, l.eased(g, px, pz))
+		count++
+	}
+	h := sum / count
+	hx, hz := g.Centre(hexgrid.Hex{})
+	const meet = 2 * roadSmooth
+	if st.rimB {
+		w := smoothstep(length-meet, length, s)
+		h += (l.rimHeight(g, math.Atan2(st.bz-hz, st.bx-hx)) - h) * w
+	}
+	if st.rimA {
+		w := 1 - smoothstep(0, meet, s)
+		h += (l.rimHeight(g, math.Atan2(st.az-hz, st.ax-hx)) - h) * w
+	}
+	return h
+}
+
+// rimHeight is the height of the Rim Road at the angle a round the middle
+// of the Heart, averaged along it as other roads are.
+func (l Land) rimHeight(g hexgrid.Grid, a float64) float64 {
+	hx, hz := g.Centre(hexgrid.Hex{})
+	sum, count := 0.0, 0.0
+	for k := -roadSmooth; k <= roadSmooth; k += 2 {
+		t := a + float64(k)/RimRoad
+		sum += math.Max(dry, l.eased(g, hx+RimRoad*math.Cos(t), hz+RimRoad*math.Sin(t)))
+		count++
+	}
+	return sum / count
+}
+
+// shoulder is how wide the eased ground beside a road is, where the
+// ground's own height is h and the road's road.
+func shoulder(h, road float64) float64 {
+	return math.Min(maxShoulder, math.Max(roadShoulder, 1.5*math.Abs(h-road)))
 }
 
 // sway is how far a road is to the side of the straight line, s blocks along
@@ -192,8 +321,11 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	if !l.placed(hex) {
 		return c
 	}
-	cx, cz := g.Centre(hex)
-	fromHearth := math.Hypot(fx-cx, fz-cz)
+	fromHearth := math.Inf(1)
+	if l.hearth(hex) {
+		cx, cz := g.Centre(hex)
+		fromHearth = math.Hypot(fx-cx, fz-cz)
+	}
 	// The level ground round a hearth stays level: there a road is only a
 	// change of surface.
 	level := fromHearth <= hearthFlat
@@ -206,9 +338,9 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 			// Over water the road is a deck, with the water left under it.
 			c.top, c.bridge = world.Planks, true
 		}
-	} else if d < roadHalfWidth+roadShoulder && h >= WaterLevel && !level {
+	} else if w := shoulder(h, road); d < roadHalfWidth+w && h >= WaterLevel && !level {
 		// Beside a road the ground is eased up or down to meet it.
-		c.height = int(road + (h-road)*smoothstep(roadHalfWidth, roadHalfWidth+roadShoulder, d))
+		c.height = int(road + (h-road)*smoothstep(roadHalfWidth, roadHalfWidth+w, d))
 		c.top = surface(l.Seed, x, z, c.height)
 	}
 	if fromHearth <= hearthFloor {
@@ -241,14 +373,14 @@ func bounds(g hexgrid.Grid, hexes []hexgrid.Hex) (x0, z0, x1, z1 int) {
 	return max(x0, 0), max(z0, 0), min(x1, world.WorldSizeX), min(z1, world.WorldSizeZ)
 }
 
-// Hexes lists every hexagon that exists: the heart, the players' hexagons in
-// the order they were placed, then the fogged ones.
+// Hexes lists every hexagon that exists: the Heart's, the players'
+// hexagons in the order they were placed, then the fogged ones.
 func (l Land) Hexes() []hexgrid.Hex {
-	var out, fog []hexgrid.Hex
+	out := l.placedHexes()
+	var fog []hexgrid.Hex
 	seen := map[hexgrid.Hex]bool{}
-	for n := 0; n <= l.Players; n++ {
-		out = append(out, hexgrid.Place(n))
-		seen[hexgrid.Place(n)] = true
+	for _, h := range out {
+		seen[h] = true
 	}
 	for _, h := range out {
 		for _, n := range h.Neighbours() {
@@ -269,37 +401,8 @@ func (l Land) Generate() *world.World {
 }
 
 // RockChunks is how many layers of chunks the rock under the land fills
-// to the brim: every block below Lift is Stone. Lift is a whole number of
-// chunks, so a world made before the land was lifted is lifted by moving
-// its chunks up (see LayRock).
+// to the brim: every block below Lift is Stone.
 const RockChunks = Lift / world.ChunkSize
-
-// LayRock fills every chunk under Lift, in a column of chunks where land
-// stands on Lift, with Stone, stored as Stone alone, unless the chunk
-// holds blocks already: the rock fill lays under the land. Land stands on
-// Lift where the block there is not Air; a canopy hanging past the land's
-// edge does not. A world saved before the land was lifted (#368) has its
-// chunks moved up by RockChunks, and then this lays the rock under them,
-// so it is the world the land makes now.
-func LayRock(w *world.World) {
-	const n = world.ChunkSize
-	for cx := range world.WorldChunksX {
-		for cz := range world.WorldChunksZ {
-			if w.Chunk(cx, RockChunks, cz) == nil {
-				continue
-			}
-			land := false
-			for i := 0; i < n*n && !land; i++ {
-				land = w.At(cx*n+i%n, Lift, cz*n+i/n) != world.Air
-			}
-			for cy := range RockChunks {
-				if land && w.Chunk(cx, cy, cz) == nil {
-					w.FillChunk(cx, cy, cz, world.Stone)
-				}
-			}
-		}
-	}
-}
 
 // fill generates the land of the listed hexagons into w. Columns outside
 // them are left alone, except under Lift: there the rock fills every chunk
@@ -359,7 +462,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 		}
 	}
 	for _, h := range hexes {
-		if l.placed(h) {
+		if l.hearth(h) {
 			l.buildHearth(w, g, h)
 		}
 	}

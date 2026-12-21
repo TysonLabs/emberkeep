@@ -17,7 +17,7 @@ import (
 
 // Version is the version of the way a picture is drawn. A change to the
 // picture changes it, so that pictures kept from before are drawn again.
-const Version = 1
+const Version = 2
 
 // Width and Height are the size of a picture, in pixels.
 const (
@@ -25,9 +25,10 @@ const (
 	Height = 270
 )
 
-// blocksPerPixel is how much land one pixel shows: the picture is 720
-// blocks (360 m) across, the heart and the land round it.
-const blocksPerPixel = 1.5
+// blocksPerPixel is how much land one pixel shows: the picture is 1800
+// blocks (900 m) across, the whole width of the world, and about 1010
+// blocks high, the Heart and most of the ring of plots round it (#368).
+const blocksPerPixel = 3.75
 
 type rgb struct{ r, g, b float64 }
 
@@ -150,9 +151,9 @@ func Draw(l worldgen.Land) *image.RGBA {
 	}
 
 	// Trees: a crown with its shadow to the lower right.
-	const crown = 3.2 // pixels
+	const crown = 1.4 // pixels
 	for _, t := range trees {
-		paintDisc(colours, float64(t[0])+1.6, float64(t[1])+1.6, crown, func(c rgb, _, _ float64) rgb { return c.scale(0.62) })
+		paintDisc(colours, float64(t[0])+0.8, float64(t[1])+0.8, crown, func(c rgb, _, _ float64) rgb { return c.scale(0.62) })
 	}
 	for _, t := range trees {
 		paintDisc(colours, float64(t[0]), float64(t[1]), crown, func(_ rgb, dx, dy float64) rgb {
@@ -161,16 +162,17 @@ func Draw(l worldgen.Land) *image.RGBA {
 		})
 	}
 
-	// The hearths: a warm glow at the middle of each placed hexagon.
-	for _, p := range l.Placed() {
+	// The hearths: a warm glow at the middle of the Heart and of each
+	// player's hexagon.
+	for _, p := range l.Hearths() {
 		hx := (p[0]-cx)/blocksPerPixel + Width/2
 		hy := (p[1]-cz)/blocksPerPixel + Height/2
-		const glow = 14 // pixels
+		const glow = 9 // pixels
 		paintDisc(colours, hx, hy, glow, func(c rgb, dx, dy float64) rgb {
 			d := math.Hypot(dx, dy) / glow
 			return mix(c, ember, 0.9*(1-d)*(1-d))
 		})
-		paintDisc(colours, hx, hy, 2.2, func(rgb, float64, float64) rgb { return rgb{1, 0.88, 0.6} })
+		paintDisc(colours, hx, hy, 1.6, func(rgb, float64, float64) rgb { return rgb{1, 0.88, 0.6} })
 	}
 
 	// Mist over fogged land, and a darker edge round the picture.

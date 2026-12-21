@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -248,18 +249,32 @@ func formOne(form uint64) []byte {
 	return out.Bytes()
 }
 
-func TestAWorldOfFormOneStillLoads(t *testing.T) {
-	if _, err := Load(bytes.NewReader(formOne(1)), 0); err != nil {
-		t.Errorf("form 1 does not load: %v", err)
+// A world saved by an older Emberkeep, before the land was laid out anew
+// (#368), is refused with a message that says to start a new
+// world, not read into the wrong places.
+func TestAWorldOfAnOlderFormIsRefused(t *testing.T) {
+	for form := uint64(1); form < saveForm; form++ {
+		_, err := Load(bytes.NewReader(formOne(form)), 0)
+		if !errors.Is(err, ErrOldWorld) || !errors.Is(err, ErrSave) || !strings.Contains(err.Error(), "start a new world") {
+			t.Errorf("form %d: %v", form, err)
+		}
+		if _, err := ReadLand(bytes.NewReader(formOne(form))); !errors.Is(err, ErrOldWorld) {
+			t.Errorf("form %d's land: %v", form, err)
+		}
 	}
-	if _, err := ReadLand(bytes.NewReader(formOne(1))); err != nil {
-		t.Errorf("form 1's land does not read: %v", err)
+	for _, form := range []uint64{0, saveForm + 1} {
+		_, err := Load(bytes.NewReader(formOne(form)), 0)
+		if !errors.Is(err, ErrSave) || errors.Is(err, ErrOldWorld) || !strings.Contains(err.Error(), fmt.Sprintf("form %d", form)) {
+			t.Errorf("form %d loaded or was called old: %v", form, err)
+		}
 	}
-	if _, err := Load(bytes.NewReader(formOne(2)), 0); err != nil {
-		t.Errorf("form 2 does not load: %v", err)
+	// The form written now is read.
+	var saved bytes.Buffer
+	if _, err := newServer(t, 1).Snapshot().WriteTo(&saved); err != nil {
+		t.Fatal(err)
 	}
-	if _, err := Load(bytes.NewReader(formOne(saveForm+1)), 0); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("form %d", saveForm+1)) {
-		t.Errorf("a form from the future loaded: %v", err)
+	if _, err := Load(bytes.NewReader(saved.Bytes()), 0); err != nil {
+		t.Fatal(err)
 	}
 }
 

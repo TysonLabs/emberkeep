@@ -202,7 +202,7 @@ func buildGame(t *testing.T) (*game, [3]int) {
 	w := l.Generate()
 	x, z := l.Grid().Centre(hexgrid.Place(1))
 	g := newGame(l, w, x, z)
-	ground := [3]int{int(x) + 30, 0, int(z) + 30}
+	ground := [3]int{int(x) + 30, 0, int(z) + 50}
 	ground[1] = l.Ground(ground[0], ground[2])
 	for dx := -6; dx <= 6; dx++ {
 		for dz := -6; dz <= 6; dz++ {

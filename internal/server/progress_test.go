@@ -203,27 +203,6 @@ func TestProgressIsSavedAndToldOnJoining(t *testing.T) {
 	}
 }
 
-func TestASaveFromBeforeProgressStartsSeasonOneNew(t *testing.T) {
-	s := newServer(t, 1)
-	ann := join(t, s, "Ann")
-	ann.hear()
-	grow(s, ann.who, 4)
-	var old bytes.Buffer
-	if _, err := s.Snapshot().writeForm(&old, 5); err != nil {
-		t.Fatal(err)
-	}
-	loaded, err := Load(bytes.NewReader(old.Bytes()), 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if loaded.players[0].char != progress.New() {
-		t.Errorf("a form 5 save loaded progress %+v", loaded.players[0].char)
-	}
-	if loaded.players[0].bar != proto.DefaultBar() {
-		t.Errorf("a form 5 save lost its bar: %+v", loaded.players[0].bar)
-	}
-}
-
 func TestASavedProgressThatIsNotOneIsRefused(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
