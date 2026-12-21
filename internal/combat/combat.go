@@ -44,6 +44,13 @@ type Skill struct {
 	// Knock is how far a creature it hits is pushed away, in blocks: the
 	// Mighty Shield Slam mastery (#322, Perked).
 	Knock float64
+	// Self is set for a skill used at once by its key, with no aim
+	// (#371): Spin Slash, Warm Glow. Around is the radius of a circle
+	// round the body it hits once at its clip's hit (0 for none), and
+	// Burn a burn after that hit.
+	Self   bool
+	Around float64
+	Burn   *Burn
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
@@ -205,10 +212,11 @@ func (f *Fighter) Advance(dt float64) {
 }
 
 // Aim aims a skill, by its place from 1, and reports whether it is now
-// aimed. A skill that waits is not aimed. Aiming the skill that is aimed
-// already puts it away, and aiming another takes its place.
+// aimed. A skill that waits is not aimed, nor a self skill, which is used
+// at once (#371). Aiming the skill that is aimed already puts it away, and
+// aiming another takes its place.
 func (f *Fighter) Aim(n int) bool {
-	if f.weapon == nil || n < 1 || n > len(f.weapon.Skills) {
+	if f.weapon == nil || n < 1 || n > len(f.weapon.Skills) || f.weapon.Skills[n-1].Self {
 		return false
 	}
 	if f.aimed == n {

@@ -70,6 +70,7 @@ func messages() []any {
 		proto.ShotEnded{ID: 41, Pos: [3]float64{7, 40.5, 10}},
 		proto.Spot{ID: 42, Who: 1, Family: progress.EmberCenser, Skill: 1, At: [3]float64{5, 30, 5}, Radius: 3, From: 2, Until: 7, Heal: true},
 		proto.Spot{ID: 43, Who: 1, Family: progress.Bow, Skill: 1, At: [3]float64{5, 30, 5}, Radius: 2.5, From: 2, Until: 7, Patch: true},
+		proto.Spot{ID: 44, Who: 1, Family: progress.FireStaff, Skill: 3, At: [3]float64{5, 30, 5}, From: 2, Until: 5, Length: 10, Width: 2, Yaw: 0.5},
 		proto.Mended{Who: 2, By: 1, Heal: 4, Health: 88},
 		proto.Equip{Piece: 7},
 		proto.Craft{Slot: gear.Head, Line: gear.Ranged},

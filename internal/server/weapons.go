@@ -86,7 +86,16 @@ type spot struct {
 	n           int             // the skill's place, for the sticky patch's Spot
 	family      progress.Family // the striker's weapon's
 	at          [3]float64
+	yaw         float64 // the way a strip runs (#371)
 	next, until float64 // its next tick, and when it ends
+}
+
+// area gives the ground a spot covers: its circle, or its strip (#371).
+func (g *spot) area() combat.Area {
+	if st := g.skill.Spot.Strip; st != nil {
+		return combat.Area{Form: combat.Strip, At: g.at, Length: st.Length, Width: st.Width, Facing: g.yaw}
+	}
+	return combat.Area{Form: combat.Circle, At: g.at, Radius: g.skill.Spot.Radius}
 }
 
 // patch is a sticky patch a Sticky Rain leaves (#322): creatures walk
@@ -126,15 +135,31 @@ func placeAt(from, point [3]float64, most float64) ([3]float64, bool) {
 	return point, true
 }
 
-// fire starts the shot of a blow whose moment has come: from the middle
-// of the body, the way the blow faces, leant toward the enemy nearest
-// that way within the shot's assist and range.
+// fire starts the shots of a blow whose moment has come: one, or Count
+// in a fan Spread apart (#371: Triple Shot), the middle one the way the
+// blow faces. Only a middle one leans with the assist.
 func (s *Server) fire(p *player, b blow) {
 	sh := b.skill.Shot
+	n := max(1, sh.Count)
+	for k := range n {
+		off := (float64(k) - float64(n-1)/2) * sh.Spread
+		assist := 0.0
+		if off == 0 {
+			assist = sh.Assist
+		}
+		s.fireOne(p, b, b.yaw+off, assist)
+	}
+}
+
+// fireOne starts one shot of a blow: from the middle of the body, the way
+// yaw faces, leant toward the enemy nearest that way within assist and
+// the shot's range.
+func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
+	sh := b.skill.Shot
 	from := [3]float64{p.pos[0], p.pos[1] + shotRise, p.pos[2]}
-	sin, cos := math.Sincos(b.yaw)
+	sin, cos := math.Sincos(yaw)
 	dir := [3]float64{cos, 0, sin}
-	best := sh.Assist
+	best := assist
 	for _, t := range s.things {
 		if !s.mayHurt(p, t, b.lands) {
 			continue
@@ -157,13 +182,56 @@ func (s *Server) fire(p *player, b blow) {
 	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
 }
 
-// place puts down the spot of a blow whose moment has come.
+// place puts down the spot of a blow whose moment has come: at the point
+// it was put, or (#371) at the user's feet as it lands, for a spot
+// at_self and a strip, which runs the way the blow faces. A spot with a
+// first harm takes it from the enemies inside at once.
 func (s *Server) place(p *player, b blow) {
 	sp := b.skill.Spot
 	s.lastID++
 	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
+	if sp.AtSelf || sp.Strip != nil {
+		g.at = p.pos
+	}
+	told := proto.Spot{ID: g.id, Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Heal > 0}
+	if st := sp.Strip; st != nil {
+		g.yaw = b.yaw
+		told.Length, told.Width, told.Yaw = st.Length, st.Width, g.yaw
+	}
 	s.spots = append(s.spots, g)
-	s.tellIn(p.in, nil, proto.Spot{ID: g.id, Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Heal > 0})
+	s.tellIn(p.in, nil, told)
+	if sp.FirstHarm > 0 {
+		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
+	}
+}
+
+// around is a self skill's circle round the body (#371: Spin Slash, Fire
+// Ring), hit once at its clip's hit: the skill's harm to each enemy
+// inside, then its burn on those still standing.
+func (s *Server) around(p *player, b blow) {
+	area := combat.Area{Form: combat.Circle, At: p.pos, Radius: b.skill.Around}
+	var beaten []*thing
+	for _, t := range s.things {
+		if !s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {
+			continue
+		}
+		if s.hurt(p, t, b.skill.Harm, b.lands) {
+			beaten = append(beaten, t)
+		} else {
+			s.ignite(p, t, b.skill.Burn, b.lands)
+		}
+	}
+	for _, t := range beaten {
+		s.defeat(t, b.lands)
+	}
+}
+
+// ignite starts a burn on a creature a player's skill hit at a moment;
+// the dummy does not burn. A nil burn is none.
+func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
+	if b != nil && t.kind != proto.Dummy {
+		s.burns = append(s.burns, &burn{t: t, by: p, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
+	}
 }
 
 // mayHurt says whether a player's skill may hurt a thing at a moment: the
@@ -304,8 +372,8 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	}
 	if s.hurt(f.by, t, harm, when) {
 		s.defeat(t, when)
-	} else if b := sh.Burn; b != nil && t.kind != proto.Dummy {
-		s.burns = append(s.burns, &burn{t: t, by: f.by, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
+	} else {
+		s.ignite(f.by, t, sh.Burn, when)
 	}
 }
 
@@ -520,7 +588,7 @@ func (s *Server) knock(p *player, t *thing, blocks float64) {
 // spotTick is one tick of a spot at a moment.
 func (s *Server) spotTick(g *spot, at float64) {
 	sp := g.skill.Spot
-	area := combat.Area{Form: combat.Circle, At: g.at, Radius: sp.Radius}
+	area := g.area()
 	if sp.Heal > 0 {
 		for _, o := range s.players {
 			if o.here && o.in == g.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
@@ -529,9 +597,15 @@ func (s *Server) spotTick(g *spot, at float64) {
 		}
 		return
 	}
+	s.spotHarm(g, g.skill.Harm, at)
+}
+
+// spotHarm takes harm from every enemy in a spot at a moment.
+func (s *Server) spotHarm(g *spot, harm int, at float64) {
+	area := g.area()
 	var beaten []*thing
 	for _, t := range s.things {
-		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) && s.hurt(g.by, t, g.skill.Harm, at) {
+		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) && s.hurt(g.by, t, harm, at) {
 			beaten = append(beaten, t)
 		}
 	}

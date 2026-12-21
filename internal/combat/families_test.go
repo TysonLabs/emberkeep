@@ -77,7 +77,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	}
 	// Piercing Arrow (#371): the Bow's level-6 skill, a cast shot of 32
 	// blocks that flies through every enemy in a line.
-	pa := bow.Pick(2)
+	pa := bow.Pick(3)
 	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowShot || pa.Harm != 28 || pa.Wait != 10 {
 		t.Fatalf("piercing arrow: %+v", pa)
 	}
@@ -99,7 +99,7 @@ func TestSkillsAreAtTheSkillLevels(t *testing.T) {
 	}
 	moved := *tu
 	moved.SkillLevels = [4]int{2, 4, 5, 8} // not a tuning progress.Read takes: CheckLevels does not ask
-	if err := CheckLevels(weapons, &moved); err == nil || !strings.Contains(err.Error(), "piercing_arrow: level 6") {
+	if err := CheckLevels(weapons, &moved); err == nil || !strings.Contains(err.Error(), "spin_slash: level 6") {
 		t.Errorf("a skill at a level that brings none: %v", err)
 	}
 }
@@ -155,6 +155,27 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"old skill field": {`"skills": [{
         "id": "burning_ground",`, `"skill": [{
         "id": "burning_ground",`, "unknown field"},
+		// The shapes of S2 (#371).
+		"self shot": {`"name": "Triple Shot",`, `"name": "Triple Shot", "self": true,`, "a self skill is not aimed"},
+		"around unaimed": {`"self": true,
+          "around"`, `"around"`, "give it \"self\": true"},
+		"small around":    {`"around": {"radius_blocks": 4.5}`, `"around": {"radius_blocks": 1}`, "rule 4"},
+		"around and spot": {`"around": {"radius_blocks": 3.5},`, `"around": {"radius_blocks": 3.5}, "spot": {"at_self": true, "radius_blocks": 2, "seconds": 3, "every_seconds": 0.5, "heal": 0},`, "around, a shot or a spot"},
+		"burn no around":  {`"name": "Meteor",`, `"name": "Meteor", "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5},`, "a skill's own burn is for an around hit"},
+		"self cast":       {`"name": "Warm Glow",`, `"name": "Warm Glow", "cast": true,`, "self skill is used at once"},
+		"self no shape":   {`"around": {"radius_blocks": 4.5},`, ``, "a self skill needs around or a spot at_self"},
+		"at_self range":   {`"at_self": true,`, `"at_self": true, "range_blocks": 4,`, "no range_blocks"},
+		"at_self unself": {`"self": true,
+        "harm": 0,`, `"harm": 0,`, "a spot at_self is a self skill"},
+		"strip radius":   {`"strip": {"length_blocks": 10, "width_blocks": 2},`, `"strip": {"length_blocks": 10, "width_blocks": 2}, "radius_blocks": 2,`, "not radius_blocks"},
+		"long strip":     {`"length_blocks": 10`, `"length_blocks": 20`, "length_blocks 20"},
+		"thin strip":     {`"width_blocks": 2}`, `"width_blocks": 0.5}`, "rule 4"},
+		"strip range":    {`"strip": {"length_blocks": 10, "width_blocks": 2},`, `"strip": {"length_blocks": 10, "width_blocks": 2}, "range_blocks": 10,`, "no range_blocks"},
+		"healing meteor": {`"first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 0}`, `"first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 3}`, "rule 9"},
+		"huge meteor":    {`"first_harm": 40`, `"first_harm": 4000`, "first_harm 4000"},
+		"six arrows":     {`"count": 3`, `"count": 6`, "count 6"},
+		"no spread":      {`"count": 3, "spread_deg": 12`, `"count": 3`, "spread_deg 0"},
+		"spread alone":   {`"count": 3, "spread_deg": 12`, `"spread_deg": 12`, "for a count of 2 or more"},
 		"melee no shape": {`,
         "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}`, ``, "hits nothing"},
 	} {

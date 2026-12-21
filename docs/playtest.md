@@ -88,6 +88,20 @@ Talents & Abilities tiles are easy to understand.
   Arrow says "On bar: 2". "Put on bar" becomes usable when a later part
   gives a weapon more than the four skills that fit on its bar.
 
+Weapon skills, part S2 (#382). The new skills play stand-in moves until
+design draws theirs.
+
+- **No-aim skills.** Spin Slash (Sword & Shield level 6), Fire Ring (Fire
+  Staff level 2) and Warm Glow (Ember Censer level 2) go at once when
+  you press their key. Spin Slash and Fire Ring flash a gold circle round
+  you: everything in it is hit. Warm Glow heals you and friends next to
+  you.
+- **Flame Line** (Fire Staff level 4): a gold strip from your feet the
+  way you look; enemies on it burn.
+- **Triple Shot** (Bow level 4): three arrows in a fan.
+- **Meteor** (Fire Staff level 8): a cast, then a big hit where the
+  circle is, then it burns.
+
 ## What to try in 0.8.6
 
 0.8.6 is protocol 13, as 0.8.5: it plays with 0.8.5.

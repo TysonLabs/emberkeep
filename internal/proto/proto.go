@@ -52,7 +52,8 @@ import (
 // clears) in Deeds. The same version (#371, unreleased with it) added
 // PickLoadout and each family's loadout in Progress's Character (record
 // form 2), and the server refuses a Strike of a skill that is not
-// unlocked or not on the fighting bar.
+// unlocked or not on the fighting bar; and Length, Width and Yaw to Spot,
+// for a strip.
 const Version = 16
 
 const (
@@ -526,6 +527,11 @@ type Spot struct {
 	// nothing: a game draws the circle and no rain of arrows (protocol
 	// 13, #341).
 	Patch bool
+	// Length, Width and Yaw are a strip's (protocol 14, #371: Flame
+	// Line): a rectangle from At, Length blocks along Yaw and Width
+	// across, in place of the circle. Radius is 0 then. A circle has
+	// Length 0.
+	Length, Width, Yaw float64
 }
 
 // Mended says that a player was healed (protocol 12, #321): Heal is how

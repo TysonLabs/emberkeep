@@ -1,8 +1,9 @@
 # Weapon skills: levels 2, 4, 6 and 8
 
 **Status: S1 built (#381): weapons.json version 2, the loadout and the
-four-slot bar, the server's checks and Piercing Arrow. S2 to S5 are not
-built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+four-slot bar, the server's checks and Piercing Arrow. S2 built (#382):
+the shapes, and Spin Slash, Fire Ring (without its push), Warm Glow,
+Flame Line, Triple Shot and Meteor. S3 to S5 are not built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -115,7 +116,7 @@ Signature: Shield Slam, a rectangle 6 × 3 blocks, harm 25, wait 6 s
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Raise Shield** (`raise_shield`) survival | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
 | 4 | **Shield Bang** (`shield_bang`) | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | New `shield-bang` (`block`) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
-| 6 | **Spin Slash** (`spin_slash`) | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | New `spin` (`slash`) | The Swing's blade trail, a full circle | `self`, `around` |
+| 6 | **Spin Slash** (`spin_slash`) **Built (S2)** | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | New `spin` (`slash`) | The Swing's blade trail, a full circle | `self`, `around` |
 | 8 | **Shield Charge** (`shield_charge`) | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | New `shield-charge` (`slam`) | Slam's debris and dust along the path | `move`, `knock_blocks` |
 
 Shield Bang is the "skill that makes enemies attack its user" which
@@ -130,7 +131,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Leap Back** (`leap_back`) survival | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
-| 4 | **Triple Shot** (`triple_shot`) | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
+| 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
 | 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
 | 8 | **Snare Arrow** (`snare_arrow`) | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
 
@@ -141,10 +142,10 @@ Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Fire Ring** (`fire_ring`) survival | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `cast` (exists, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
-| 4 | **Flame Line** (`flame_line`) | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
+| 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push in S3** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `cast` (exists, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
+| 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
 | 6 | **Fireball** (`fireball`) | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
-| 8 | **Meteor** (`meteor`) | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
+| 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
 
 ### Ember Censer: mostly heals, and hinders
 
@@ -153,7 +154,7 @@ Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 
 | Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Warm Glow** (`warm_glow`) survival | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
+| 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
 | 4 | **Ember Shield** (`ember_shield`) | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
 | 6 | **Drowsy Smoke** (`drowsy_smoke`) | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
 | 8 | **Rekindle** (`rekindle`) | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
@@ -170,6 +171,33 @@ Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
   Meteor and Rekindle.
 
 ## New primitives
+
+Built in S2 (#382): `self`, `around`, `burn` after an around hit,
+`at_self`, `strip`, `first_harm`, `count` and `spread_deg`. How they are
+written and played:
+
+- `self: true` on a skill: its key uses it at once (the game never aims
+  it). It needs `around` or a spot `at_self`, and is not cast and has no
+  shot. A spot `at_self` is always a self skill's.
+- `around: {"radius_blocks": r}` on a self skill, with its `harm` and an
+  optional `burn` beside it (not in a shot or a spot): every enemy inside
+  the circle round the body at the clip's hit takes the harm, then the
+  burn. The games show the circle in gold for 0.35 s from the hit, until
+  design draws its effect (S5).
+- A spot `at_self` or a `strip` has no `range_blocks`; a strip has no
+  `radius_blocks`. Both are put at the user's feet as the spot lands
+  (where they stand then), and a strip runs the way the blow faces. The
+  server tells a strip as a `Spot` with `Length`, `Width` and `Yaw`
+  (protocol 14) and `Radius` 0; the games draw it as a gold rectangle,
+  with Burning Ground's flames as circles along it until S5. The aimed
+  strip shows from the feet the way the camera looks.
+- `first_harm` hurts the enemies inside once as the spot lands, before
+  its first tick. A spot of `first_harm` alone (no `harm`) acts on
+  enemies too.
+- `count` (1 to 5) and `spread_deg` (4 to 30, only with a count of 2 or
+  more): the middle shot flies the way the blow faces and leans with the
+  assist; the others fly `spread_deg` apart and do not lean. Each is its
+  own `Shot` to the games.
 
 All in `data/weapons/weapons.json` version 2 and checked by the reader in
 `internal/combat/families.go`; the server does them in
@@ -294,7 +322,7 @@ An example, the Bow's level-8 skill:
    Abilities tiles; the level-up words. Piercing Arrow comes with it (it
    needs no new code). Tests: the reader's checks, the default loadout, a
    locked skill refused, a strike outside the loadout refused.
-2. **S2 Shapes.** `self`, `around`, `at_self`, `strip`, `first_harm`,
+2. **S2 Shapes (built, #382).** `self`, `around`, `at_self`, `strip`, `first_harm`,
    `count`/`spread_deg`, `burn` after an around hit. Brings Spin Slash,
    Fire Ring (without its knock until S3), Warm Glow, Flame Line, Triple
    Shot and Meteor.

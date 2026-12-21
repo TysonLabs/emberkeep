@@ -291,10 +291,11 @@ Delver, Wright).
 - **Every weapon has a survival skill.** Each weapon type has one skill or
   ability of its own that keeps its user alive: a block, a dodge, a ward,
   a way to mend. So every weapon is a sound choice for playing alone.
-  Planned (#371, [Weapon skills](skills.md)): for the four starter
-  weapons it is the skill of weapon level 2 (Raise Shield, Leap Back,
-  Fire Ring, Warm Glow); before level 2 the Dodge roll is every weapon's
-  way out.
+  For the four starter weapons it is the skill of weapon level 2 (#371,
+  [Weapon skills](skills.md)): Raise Shield, Leap Back, Fire Ring and
+  Warm Glow. Fire Ring and Warm Glow are built (S2; Fire Ring's push
+  comes in S3); Raise Shield (S3) and Leap Back (S4) are not yet. Before
+  level 2 the Dodge roll is every weapon's way out.
 - **The sword and shield is the weapon for the front of a group.** It is
   the one built to hold enemies and take their hits, and the one a party
   wants its melee player to bring to a dungeon. The other melee weapons
@@ -342,8 +343,10 @@ Delver, Wright).
   itself; from level 8, with five skills, the keeper picks four on
   Talents & Abilities ("Put on bar"), outside a fight. The server
   refuses a skill that is not unlocked or not on the bar. Built so far:
-  the loadout and the bar, and the Bow's Piercing Arrow (level 6); the
-  other new skills are built in parts S2 to S4.
+  the loadout and the bar (S1); Piercing Arrow (S1); Spin Slash, Fire
+  Ring, Warm Glow, Flame Line, Triple Shot and Meteor (S2). A skill
+  that needs no aim (Spin Slash, Fire Ring, Warm Glow) is used at once by
+  its key. The other new skills are built in parts S3 and S4.
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet

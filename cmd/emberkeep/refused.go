@@ -36,6 +36,12 @@ func (g *game) tryAim(n int) {
 			return
 		}
 	}
+	if w.Skills[n-1].Self {
+		// A self skill is not aimed: its key uses it at once (#371).
+		g.fight.PutAway()
+		g.strikeBlow(n)
+		return
+	}
 	g.fight.Aim(n)
 }
 

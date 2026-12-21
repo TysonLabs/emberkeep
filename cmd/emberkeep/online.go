@@ -357,6 +357,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o, s := g.others[e.Who], combat.Of(e.Family).Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
 				o.fighting, o.weapon = true, e.Family
 				o.startBlow(e, s)
+				g.flashAround(o.pos, s)
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge

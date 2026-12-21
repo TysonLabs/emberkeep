@@ -104,7 +104,9 @@ func (g *game) learnShotEnded(e proto.ShotEnded) {
 
 // learnSpot keeps a placed circle the server tells of.
 func (g *game) learnSpot(e proto.Spot) {
-	if finite3(e.At) && e.Radius > 0 && e.Radius < 64 && finite(e.From) && finite(e.Until) && e.Until > e.From {
+	circle := e.Radius > 0 && e.Radius < 64 && e.Length == 0
+	strip := e.Radius == 0 && e.Length > 0 && e.Length < 64 && e.Width > 0 && e.Width < 64 && finite(e.Yaw) // #371
+	if finite3(e.At) && (circle || strip) && finite(e.From) && finite(e.Until) && e.Until > e.From {
 		g.spots = append(g.spots, e)
 	}
 }
@@ -161,6 +163,10 @@ type spotLook struct {
 	life   float64
 	id     int
 	patch  bool // a Sticky Rain's patch: no arrows
+	// length, width and yaw are a strip's (#371: Flame Line): a
+	// rectangle from at, length along yaw and width across, in place of
+	// the circle. A circle has length 0.
+	length, width, yaw float64
 }
 
 // volleyNow gives the shots and spots to draw now, and the aimed spot's
@@ -192,7 +198,8 @@ func (g *game) volleyAt(now float64) volley {
 			keep = append(keep, s)
 			if now >= s.From {
 				out.spots = append(out.spots, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
-					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch})
+					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
+					length: s.Length, width: s.Width, yaw: s.Yaw})
 			}
 		}
 	}
@@ -201,7 +208,12 @@ func (g *game) volleyAt(now float64) volley {
 		// The circle the server will place: with the perks and mastery (#322).
 		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
 		p := combat.Perked(g.fight.Weapon(), s, n, 0, g.perks(), mastered)
-		out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Heal > 0, aimed: true})
+		if st := p.Spot.Strip; st != nil {
+			// A strip runs from the feet the way the blow will face (#371).
+			out.spots = append(out.spots, spotLook{at: g.player.Pos, length: st.Length, width: st.Width, yaw: g.aimYaw(), aimed: true})
+		} else {
+			out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Heal > 0, aimed: true})
+		}
 	}
 	return out
 }
@@ -224,6 +236,10 @@ func drawVolley(sh volley) {
 const spotLift = 0.06
 
 func drawSpot(s spotLook) {
+	if s.length > 0 {
+		drawStrip(s)
+		return
+	}
 	centre := rl.NewVector3(float32(s.at[0]), float32(s.at[1]+spotLift), float32(s.at[2]))
 	r := float32(s.radius)
 	edge, fill := spotColours(s)
@@ -245,6 +261,29 @@ func drawSpot(s spotLook) {
 		w, l := float32(0.12), float32(0.45)
 		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), l*2, 0.02, w*2, edge)
 		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), w*2, 0.02, l*2, edge)
+	}
+}
+
+// drawStrip draws a strip (#371): its fill and a gold edge, flat on the
+// ground from its near end.
+func drawStrip(s spotLook) {
+	edge, fill := spotColours(s)
+	sin, cos := math.Sincos(s.yaw)
+	y := float32(s.at[1] + spotLift)
+	corner := func(forward, right float64) rl.Vector3 {
+		return rl.NewVector3(float32(s.at[0]+forward*cos-right*sin), y, float32(s.at[2]+forward*sin+right*cos))
+	}
+	half := s.width / 2
+	a, b, c, d := corner(0, -half), corner(s.length, -half), corner(s.length, half), corner(0, half)
+	for _, t := range [][3]rl.Vector3{{a, b, c}, {a, c, d}} {
+		rl.DrawTriangle3D(t[0], t[1], t[2], fill)
+		rl.DrawTriangle3D(t[0], t[2], t[1], fill)
+	}
+	// The edge: a thin bar along each side.
+	for _, side := range [][2]rl.Vector3{{a, b}, {b, c}, {c, d}, {d, a}} {
+		from, to := side[0], side[1]
+		from.Y, to.Y = y+0.005, y+0.005
+		rl.DrawCylinderEx(from, to, 0.06, 0.06, 4, edge)
 	}
 }
 
@@ -338,8 +377,8 @@ func spotAbility(s spotLook) string {
 		return ""
 	case s.family == progress.Bow && s.skill == 1:
 		return rainOfArrows
-	case s.family == progress.FireStaff && s.skill == 1:
-		return burningGround
+	case s.family == progress.FireStaff && !s.heal:
+		return burningGround // and the new skills' fire: Flame Line, Meteor (#371, until S5)
 	case s.family == progress.EmberCenser && s.heal:
 		return ringOfEmbers
 	}
@@ -380,6 +419,19 @@ func (g *game) trackAbilities(v volley) {
 	for _, s := range v.spots {
 		name := spotAbility(s)
 		if name == "" || !impact.HasAbility(name) {
+			continue
+		}
+		if s.length > 0 {
+			// A strip's fire is circles along it, until design draws its
+			// own (#371, S5): each its own key, kept apart from the
+			// server's numbers by being below 0.
+			n := int(math.Ceil(s.length / s.width))
+			sin, cos := math.Sincos(s.yaw)
+			for i := range n {
+				along := (float64(i) + 0.5) * s.length / float64(n)
+				at := [3]float64{s.at[0] + along*cos, s.at[1], s.at[2] + along*sin}
+				g.thrown.Track(impact.AbilityKey{Ability: name, ID: -(s.id*32 + i + 1)}, impact.Anchor{At: at, Radius: s.width / 2, Age: s.age, Life: s.life})
+			}
 			continue
 		}
 		// The spot's own radius and life, as the server placed it.

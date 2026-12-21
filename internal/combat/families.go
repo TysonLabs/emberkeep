@@ -42,6 +42,11 @@ type Shot struct {
 	// in its path once, until a solid block or its range (#343: the Ember
 	// Censer's Ember Wave).
 	Pierce bool `json:"pierce,omitempty"`
+	// Count is how many shots fly at once, in a fan Spread (radians once
+	// read) apart, the middle one the way the blow faces (#371: Triple
+	// Shot). Only a middle one leans with Assist. 0 is one shot.
+	Count  int     `json:"count,omitempty"`
+	Spread float64 `json:"spread_deg,omitempty"` // degrees in the file; radians once read
 	// Far is the share of harm Far Shot adds on the far half of the range
 	// (#322, Perked); never in the file.
 	Far float64 `json:"-"`
@@ -59,16 +64,37 @@ type Burn struct {
 // within Range blocks of the body. Every Every seconds for Seconds it takes
 // the skill's Harm from enemies inside it, or gives Heal to friends inside
 // it, the user too (rule 9: a healing shape touches friends only).
+//
+// #371 adds: AtSelf, a circle put at the user's feet as it lands (no
+// Range); Strip, a rectangle from the body the way the blow faces in
+// place of the circle (no Range, no Radius); and FirstHarm, harm once to
+// the enemies inside as it lands, before its ticks.
 type Spot struct {
-	Range   float64 `json:"range_blocks"`
-	Radius  float64 `json:"radius_blocks"`
-	Seconds float64 `json:"seconds"`
-	Every   float64 `json:"every_seconds"`
-	Heal    int     `json:"heal"`
+	Range     float64     `json:"range_blocks,omitempty"`
+	Radius    float64     `json:"radius_blocks,omitempty"`
+	Strip     *StripShape `json:"strip,omitempty"`
+	AtSelf    bool        `json:"at_self,omitempty"`
+	FirstHarm int         `json:"first_harm,omitempty"`
+	Seconds   float64     `json:"seconds"`
+	Every     float64     `json:"every_seconds"`
+	Heal      int         `json:"heal"`
 	// Sticky is how long, in seconds, the circle stays as a sticky patch
 	// after it ends, slowing creatures in it: the Sticky Rain mastery
 	// (#322, Perked); never in the file.
 	Sticky float64 `json:"-"`
+}
+
+// StripShape is a placed strip's size (#371): Length blocks from the body
+// along the way the blow faces, Width across.
+type StripShape struct {
+	Length float64 `json:"length_blocks"`
+	Width  float64 `json:"width_blocks"`
+}
+
+// Around is a circle round the body that a skill hits once, at its
+// clip's hit (#371): Spin Slash, Fire Ring.
+type Around struct {
+	Radius float64 `json:"radius_blocks"`
 }
 
 // Ticks gives how many times a spot acts: once each Every, the first at
@@ -88,6 +114,11 @@ type skillFile struct {
 	Spot  *Spot   `json:"spot,omitempty"`
 	Draw  *Draw   `json:"draw,omitempty"`
 	Cast  bool    `json:"cast,omitempty"`
+	// Self, Around and Burn are #371's (S2): a skill used at once, with
+	// no aim; a circle round the body; and a burn after an around hit.
+	Self   bool    `json:"self,omitempty"`
+	Around *Around `json:"around,omitempty"`
+	Burn   *Burn   `json:"burn,omitempty"`
 }
 
 type weaponFile struct {
@@ -233,7 +264,11 @@ func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error 
 // gives it.
 func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
-	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast}
+	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast,
+		Self: sf.Self, Burn: sf.Burn}
+	if sf.Around != nil {
+		s.Around = sf.Around.Radius
+	}
 	switch {
 	case sf.Name == "" || sf.Note == "":
 		return s, fmt.Errorf("%s: needs a name and a note", at)
@@ -245,8 +280,11 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, fmt.Errorf("%s: wait_s %v is not from 0 to 120", at, sf.Wait)
 	case sf.Shot != nil && sf.Spot != nil:
 		return s, fmt.Errorf("%s: a skill is a shot or a spot, not both", at)
-	case sf.Shot == nil && sf.Spot == nil && act.Reach == 0:
-		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot or a spot", at, sf.Clip)
+	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && act.Reach == 0:
+		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot, a spot or around", at, sf.Clip)
+	}
+	if err := sf.shapes(at); err != nil {
+		return s, err
 	}
 	if sh := sf.Shot; sh != nil {
 		switch {
@@ -264,8 +302,17 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		if b := sh.Burn; b != nil && (b.Harm < 1 || b.Harm > 100 || b.Ticks < 1 || b.Ticks > 20 || !(b.Every >= 0.1 && b.Every <= 5)) {
 			return s, fmt.Errorf("%s.shot.burn: harm 1 to 100, ticks 1 to 20, every_seconds 0.1 to 5", at)
 		}
+		switch {
+		case sh.Count < 0 || sh.Count > 5:
+			return s, fmt.Errorf("%s.shot: count %d is not from 1 to 5", at, sh.Count)
+		case sh.Count > 1 && !(sh.Spread >= 4 && sh.Spread <= 30):
+			return s, fmt.Errorf("%s.shot: spread_deg %v is not from 4 to 30", at, sh.Spread)
+		case sh.Count <= 1 && sh.Spread != 0:
+			return s, fmt.Errorf("%s.shot: spread_deg is for a count of 2 or more", at)
+		}
 		c := *sh
 		c.Assist = sh.Assist * math.Pi / 180
+		c.Spread = sh.Spread * math.Pi / 180
 		s.Shot = &c
 	}
 	if sf.Cast {
@@ -295,20 +342,61 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		}
 	}
 	if sp := sf.Spot; sp != nil {
+		placed := !sp.AtSelf && sp.Strip == nil // at the reticule
 		switch {
-		case !(sp.Range >= 1 && sp.Range <= 32):
+		case placed && !(sp.Range >= 1 && sp.Range <= 32):
 			return s, fmt.Errorf("%s.spot: range_blocks %v is not from 1 to 32 (rule 3)", at, sp.Range)
-		case !(sp.Radius >= 1.5 && sp.Radius <= 8):
+		case !placed && sp.Range != 0:
+			return s, fmt.Errorf("%s.spot: a spot at_self or a strip is put at the body: no range_blocks", at)
+		case sp.AtSelf && sp.Strip != nil:
+			return s, fmt.Errorf("%s.spot: a spot is at_self or a strip, not both", at)
+		case sp.Strip == nil && !(sp.Radius >= 1.5 && sp.Radius <= 8):
 			return s, fmt.Errorf("%s.spot: radius_blocks %v is not from 1.5 to 8 (rule 4)", at, sp.Radius)
+		case sp.Strip != nil && sp.Radius != 0:
+			return s, fmt.Errorf("%s.spot: a strip has length_blocks and width_blocks, not radius_blocks", at)
+		case sp.Strip != nil && !(sp.Strip.Length >= 2 && sp.Strip.Length <= 16):
+			return s, fmt.Errorf("%s.spot.strip: length_blocks %v is not from 2 to 16", at, sp.Strip.Length)
+		case sp.Strip != nil && !(sp.Strip.Width >= 1 && sp.Strip.Width <= 4):
+			return s, fmt.Errorf("%s.spot.strip: width_blocks %v is not from 1 to 4 (rule 4)", at, sp.Strip.Width)
 		case !(sp.Every >= 0.1 && sp.Every <= 5) || !(sp.Seconds >= sp.Every && sp.Seconds <= 30):
 			return s, fmt.Errorf("%s.spot: every_seconds 0.1 to 5, and seconds from every_seconds to 30", at)
 		case sp.Heal < 0 || sp.Heal > 100:
 			return s, fmt.Errorf("%s.spot: heal %d is not from 0 to 100", at, sp.Heal)
-		case (sp.Heal > 0) == (sf.Harm > 0):
-			return s, fmt.Errorf("%s: a spot either harms enemies or heals friends (rule 9): one of harm and heal is 0", at)
+		case sp.FirstHarm < 0 || sp.FirstHarm > 1000:
+			return s, fmt.Errorf("%s.spot: first_harm %d is not from 1 to 1000", at, sp.FirstHarm)
+		case (sp.Heal > 0) == (sf.Harm > 0 || sp.FirstHarm > 0):
+			return s, fmt.Errorf("%s: a spot either harms enemies (harm, first_harm) or heals friends (heal), never both and not neither (rule 9)", at)
+		case sp.AtSelf != sf.Self:
+			return s, fmt.Errorf("%s.spot: a spot at_self is a self skill, and a self skill's spot is at_self", at)
 		}
 	}
 	return s, nil
+}
+
+// shapes checks #371's self, around and burn (S2).
+func (sf skillFile) shapes(at string) error {
+	switch {
+	case sf.Self && sf.Shot != nil:
+		return fmt.Errorf("%s: a self skill is not aimed: no shot", at)
+	case sf.Self && sf.Cast:
+		return fmt.Errorf("%s: a self skill is used at once: not cast", at)
+	case sf.Self && sf.Around == nil && sf.Spot == nil:
+		return fmt.Errorf("%s: a self skill needs around or a spot at_self", at)
+	case sf.Around != nil && !sf.Self:
+		return fmt.Errorf("%s.around: a circle round the body is a self skill: give it \"self\": true", at)
+	case sf.Around != nil && (sf.Shot != nil || sf.Spot != nil):
+		return fmt.Errorf("%s.around: a skill is around, a shot or a spot, one of them", at)
+	case sf.Around != nil && !(sf.Around.Radius >= 1.5 && sf.Around.Radius <= 8):
+		return fmt.Errorf("%s.around: radius_blocks %v is not from 1.5 to 8 (rule 4)", at, sf.Around.Radius)
+	case sf.Around != nil && sf.Harm < 1:
+		return fmt.Errorf("%s: an around skill needs harm", at)
+	case sf.Burn != nil && sf.Around == nil:
+		return fmt.Errorf("%s.burn: a skill's own burn is for an around hit; a shot's is in the shot", at)
+	}
+	if b := sf.Burn; b != nil && (b.Harm < 1 || b.Harm > 100 || b.Ticks < 1 || b.Ticks > 20 || !(b.Every >= 0.1 && b.Every <= 5)) {
+		return fmt.Errorf("%s.burn: harm 1 to 100, ticks 1 to 20, every_seconds 0.1 to 5", at)
+	}
+	return nil
 }
 
 // families are the weapons of the built-in weapons.json, read once as

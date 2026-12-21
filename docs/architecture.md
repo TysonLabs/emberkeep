@@ -1630,7 +1630,12 @@ and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be
 `cast` (#342): a cast bar fills over its clip's wind-up, and a dodge
-before its hit cancels it. The reader
+before its hit cancels it. #371's shapes (S2): `self` (used at once,
+no aim), `around` (a circle round the body hit once, with an optional
+`burn`), and in a spot `at_self`, `strip` and `first_harm`, and in a
+shot `count` and `spread_deg`; [Weapon skills](skills.md), "New
+primitives", gives their rules and `Server.around`, `Server.fire`,
+`Server.place` and `spot.area` play them. The reader
 holds every number to the skill-shot rules:
 
 | Field | What it is | Range |

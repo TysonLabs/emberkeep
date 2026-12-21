@@ -133,7 +133,24 @@ func (g *game) strikeBlow(skill int) bool {
 		return true
 	}
 	g.beginStep(combat.StepSlash, 0, s)
+	g.flashAround(g.player.Pos, s)
 	return true
+}
+
+// aroundFlash is how long a self skill's circle round the body shows, in
+// seconds, from its hit (#371).
+const aroundFlash = 0.35
+
+// flashAround shows the circle round a body that a self skill hits (#371:
+// Spin Slash, Fire Ring), gold on the ground for a moment from its hit,
+// until design draws its own effect (docs/skills.md, S5). It is told to
+// the scene as a circle with no ability effect.
+func (g *game) flashAround(at [3]float64, s *combat.Skill) {
+	if s == nil || !(s.Around > 0) {
+		return
+	}
+	from := g.sclock.server(g.now()) + s.Act.HitTime()
+	g.spots = append(g.spots, proto.Spot{At: at, Radius: s.Around, From: from, Until: from + aroundFlash, Patch: true})
 }
 
 // beginStep starts a blow's step as the body plays it: a skill's blow or

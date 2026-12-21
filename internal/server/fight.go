@@ -169,8 +169,9 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	skill = s.levelled(p, skill, w.Kind)                                            // #367
 	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
-	if skill.Spot != nil {
-		// A placed skill lands where it was put, held to its range.
+	if skill.Spot != nil && skill.Spot.Range > 0 {
+		// A placed skill lands where it was put, held to its range. A
+		// spot at_self or a strip is put at the body as it lands (#371).
 		point, ok := placeAt(p.pos, r.Point, skill.Spot.Range)
 		if !ok {
 			return
@@ -270,6 +271,9 @@ func (s *Server) hit(p *player, b blow) {
 		return
 	case b.skill.Spot != nil:
 		s.place(p, b)
+		return
+	case b.skill.Around > 0:
+		s.around(p, b)
 		return
 	}
 	// The blade or the shield meets the ground whether or not it meets
