@@ -143,11 +143,16 @@ func (s *Server) delveUp(r *run, p *player) {
 
 // bossAim picks the keeper the end boss aims its next attack at: of those
 // who are up, the one it aimed at longest ago, the nearest first, so its
-// attacks go round a party (#326).
+// attacks go round a party (#326). While a Shield Bang taunts it, it aims
+// at the keeper who banged (#371 S3).
 func (s *Server) bossAim(t *thing) *player {
 	bf, r := t.brain.boss, t.run
 	if bf.aimed == nil {
 		bf.aimed = map[*player]float64{}
+	}
+	if p := s.taunted(t); p != nil {
+		bf.aimed[p] = s.now + 1e-9 // Shield Bang taunts the boss too (#371 S3)
+		return p
 	}
 	var best *player
 	for _, p := range r.players {

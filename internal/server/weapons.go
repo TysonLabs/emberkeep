@@ -87,6 +87,7 @@ type spot struct {
 	family      progress.Family // the striker's weapon's
 	at          [3]float64
 	yaw         float64 // the way a strip runs (#371)
+	from        float64 // when it landed
 	next, until float64 // its next tick, and when it ends
 }
 
@@ -189,11 +190,11 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 func (s *Server) place(p *player, b blow) {
 	sp := b.skill.Spot
 	s.lastID++
-	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
+	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
 	if sp.AtSelf || sp.Strip != nil {
 		g.at = p.pos
 	}
-	told := proto.Spot{ID: g.id, Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Heal > 0}
+	told := proto.Spot{ID: g.id, Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly()}
 	if st := sp.Strip; st != nil {
 		g.yaw = b.yaw
 		told.Length, told.Width, told.Yaw = st.Length, st.Width, g.yaw
@@ -206,8 +207,9 @@ func (s *Server) place(p *player, b blow) {
 }
 
 // around is a self skill's circle round the body (#371: Spin Slash, Fire
-// Ring), hit once at its clip's hit: the skill's harm to each enemy
-// inside, then its burn on those still standing.
+// Ring, Shield Bang), hit once at its clip's hit: the skill's harm to each
+// enemy inside, then on those still standing its burn, its taunt and its
+// push (S3).
 func (s *Server) around(p *player, b blow) {
 	area := combat.Area{Form: combat.Circle, At: p.pos, Radius: b.skill.Around}
 	var beaten []*thing
@@ -217,8 +219,14 @@ func (s *Server) around(p *player, b blow) {
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
 			beaten = append(beaten, t)
-		} else {
-			s.ignite(p, t, b.skill.Burn, b.lands)
+			continue
+		}
+		s.ignite(p, t, b.skill.Burn, b.lands)
+		if b.skill.Taunt > 0 {
+			s.taunt(p, t, b.lands+b.skill.Taunt) // Shield Bang (#371 S3)
+		}
+		if b.skill.Knock > 0 {
+			s.knock(p, t, b.skill.Knock) // Fire Ring's push (#371 S3)
 		}
 	}
 	for _, t := range beaten {
@@ -372,8 +380,11 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	}
 	if s.hurt(f.by, t, harm, when) {
 		s.defeat(t, when)
-	} else {
-		s.ignite(f.by, t, sh.Burn, when)
+		return
+	}
+	s.ignite(f.by, t, sh.Burn, when)
+	if sh.Pin > 0 {
+		s.pin(t, when+sh.Pin) // Snare Arrow (#371 S3)
 	}
 }
 
@@ -551,23 +562,40 @@ func (s *Server) stick(g *spot, sp *combat.Spot) {
 	s.tellIn(g.in, nil, proto.Spot{ID: s.lastID, Who: g.by.number, Family: g.family, Skill: g.n, At: c.at, Radius: c.radius, From: g.until, Until: c.until, Patch: true})
 }
 
-// slowAt gives how fast a creature walks where it stands: StickySlow in a
-// sticky patch or under a Sticky Rain, else 1.
+// slowAt gives how fast a creature walks where it stands, the slowest of
+// what holds it: a Snare Arrow's pin (0, or PinBoss for a rooted creature
+// or a boss, #371 S3), StickySlow in a sticky patch or under a Sticky
+// Rain, a Drowsy Smoke's slow while it lasts (#371 S3), else 1.
 func (s *Server) slowAt(t *thing) float64 {
 	in := func(at [3]float64, r float64) bool {
 		return combat.Area{Form: combat.Circle, At: at, Radius: r}.Inside(t.pos, t.girth)
 	}
+	share := 1.0
+	if s.now < t.pinUntil {
+		if b := t.brain; b != nil && (b.rooted || b.boss != nil) {
+			share = combat.PinBoss
+		} else {
+			return 0
+		}
+	}
 	for _, c := range s.patches {
 		if c.in == t.in && in(c.at, c.radius) {
-			return combat.StickySlow
+			share = min(share, combat.StickySlow)
 		}
 	}
 	for _, g := range s.spots {
-		if sp := g.skill.Spot; sp.Sticky > 0 && g.in == t.in && s.now >= g.until-sp.Seconds && in(g.at, sp.Radius) {
-			return combat.StickySlow
+		sp := g.skill.Spot
+		if g.in != t.in {
+			continue
+		}
+		if sp.Sticky > 0 && s.now >= g.until-sp.Seconds && in(g.at, sp.Radius) {
+			share = min(share, combat.StickySlow)
+		}
+		if sp.Slow > 0 && s.now >= g.from && s.now <= g.until && g.area().Inside(t.pos, t.girth) {
+			share = min(share, sp.Slow)
 		}
 	}
-	return 1
+	return share
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand
@@ -589,15 +617,23 @@ func (s *Server) knock(p *player, t *thing, blocks float64) {
 func (s *Server) spotTick(g *spot, at float64) {
 	sp := g.skill.Spot
 	area := g.area()
-	if sp.Heal > 0 {
+	if sp.Friendly() {
 		for _, o := range s.players {
-			if o.here && o.in == g.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
+			if !o.here || o.in != g.in || o.down || !area.Inside(o.pos, physics.HalfWidth) {
+				continue
+			}
+			if sp.Heal > 0 {
 				s.mend(o, g.by, sp.Heal)
+			}
+			if sp.Ward != nil {
+				s.giveWard(o, g.by, sp.Ward, at) // Ember Shield (#371 S3)
 			}
 		}
 		return
 	}
-	s.spotHarm(g, g.skill.Harm, at)
+	if g.skill.Harm > 0 { // a Drowsy Smoke may only slow (#371 S3)
+		s.spotHarm(g, g.skill.Harm, at)
+	}
 }
 
 // spotHarm takes harm from every enemy in a spot at a moment.

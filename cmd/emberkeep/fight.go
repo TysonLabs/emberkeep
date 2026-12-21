@@ -135,6 +135,7 @@ func (g *game) strikeBlow(skill int) bool {
 	g.beginStep(combat.StepSlash, 0, s)
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
+	g.raiseGuard(s) // Raise Shield (#371 S3)
 	return true
 }
 
@@ -311,8 +312,18 @@ func (g *game) moveCancel(now [2]float64) {
 // landed is cancelled: the roll takes the body over before the hit, so
 // the hit lands nothing (main.go, animate), and the server is told so it
 // lands nothing there either. A cancelled skill costs no wait. A blow that
-// has landed stays landed.
+// has landed stays landed. A raised shield is lowered (#371 S3), and the
+// server is told of the roll for it too.
 func (g *game) rollCancels() {
+	lowered := g.lowerGuard()
+	if g.rollCancelsBlow() || lowered {
+		g.tell(proto.Roll{})
+	}
+}
+
+// rollCancelsBlow is rollCancels for the blow, and says whether a blow
+// was cancelled before its hit.
+func (g *game) rollCancelsBlow() bool {
 	// Movement runs in fixed ticks, before the frame's animation. Record
 	// the takeover at the tick where the roll starts: entering water can
 	// end a roll on a later tick of the same frame, before animate sees it.
@@ -324,17 +335,17 @@ func (g *game) rollCancels() {
 		// In the late-recovery window the roll also ends the blow at once,
 		// so its timer holds nothing more. Its hit has landed: it stays.
 		g.anim.EndTucked()
-		return
+		return false
 	}
 	act, _, _, since := g.anim.Acting()
 	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.mode != fighting {
-		return
+		return false
 	}
 	if g.blow > 0 {
 		g.fight.Refund(g.blow)
 	}
 	g.cancelBlowSpots(me, g.blowSeed)
-	g.tell(proto.Roll{})
+	return true
 }
 
 // cancellable says whether a clip playing is a blow a roll cancels before

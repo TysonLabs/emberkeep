@@ -156,9 +156,11 @@ func (s *Server) bonus(p *player, f progress.Family) combat.Bonus {
 }
 
 // levelled gives a blow's skill with what the keeper's levels give it
-// (#367 part 1): the weapon family's level and the keeper level add harm.
-// Every harm a blow does comes from its skill (a hit, a shot and its
-// burn, a spot), so this one place serves them all.
+// (#367 part 1): the weapon family's level and the keeper level add harm,
+// and the weapon family's level alone adds heal and ward (#371, S3).
+// Every harm, heal and ward a blow gives comes from its skill (a hit, a
+// shot and its burn, a spot), so this one place serves them all, once.
 func (s *Server) levelled(p *player, skill *combat.Skill, f progress.Family) *combat.Skill {
-	return combat.Levelled(skill, s.tuning().Harm(p.char, f))
+	t := s.tuning()
+	return combat.Levelled(skill, t.Harm(p.char, f), t.Heal(p.char, f))
 }

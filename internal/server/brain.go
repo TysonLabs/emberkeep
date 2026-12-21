@@ -67,9 +67,13 @@ const splashGap = 5.4
 type brain struct {
 	at     float64 // when it last moved on
 	target *player
-	looked float64 // when it last looked for a nearer player
-	ready  float64 // when its next wind-up may start
-	turn   float64 // the way it circles: 1 or -1
+	// taunt is the keeper whose Shield Bang made it come after them, until
+	// tauntUntil (#371 S3): it keeps them as its target till then.
+	taunt      *player
+	tauntUntil float64
+	looked     float64 // when it last looked for a nearer player
+	ready      float64 // when its next wind-up may start
+	turn       float64 // the way it circles: 1 or -1
 
 	// The attack under way, if one is.
 	attack *creature.Attack
@@ -148,6 +152,10 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 // recheck seconds, but at once when it has no target who is up.
 func (s *Server) look(t *thing) {
 	b, r := t.brain, t.run
+	if p := s.taunted(t); p != nil {
+		b.target = p // Shield Bang (#371 S3)
+		return
+	}
 	if b.target != nil && r.up(b.target) && s.now < b.looked+recheck {
 		return
 	}

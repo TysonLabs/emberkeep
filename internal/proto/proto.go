@@ -56,8 +56,9 @@ import (
 // for a strip. Version 17 (#368) is the world 56 chunks across with
 // hexagons of 1.25 acres and a Heart of 37 of them: players' plots are in
 // ring 4, so a client and a server of another layout do not agree on
-// whose land is where.
-const Version = 17
+// whose land is where. Version 18 (#371 S3) added Guarded and Warded: a
+// keeper's raised shield and ward.
+const Version = 18
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -546,11 +547,32 @@ type Mended struct {
 	Heal, Health int
 }
 
+// Guarded says that a keeper raised their shield (protocol 17, #371 S3:
+// Raise Shield): from From to Until, hits from the front take less harm.
+// A dodge roll, putting the weapon away or going down lowers it at once:
+// the server tells it again with Until the moment it was lowered. A game
+// shows the gold half-circle in front of the keeper while it is up.
+type Guarded struct {
+	Who         int
+	From, Until float64
+}
+
+// Warded says what is left of a keeper's ward (protocol 17, #371 S3:
+// Ember Shield): Left harm it still takes until Until. A game is told as
+// the ward is given and each time it takes harm; Left 0 is a ward used up
+// or gone. By is the player whose skill gave it, 0 when it only changed.
+type Warded struct {
+	Who, By, Left int
+	Until         float64
+}
+
 func (Wielded) event()   {}
 func (Shot) event()      {}
 func (ShotEnded) event() {}
 func (Spot) event()      {}
 func (Mended) event()    {}
+func (Guarded) event()   {}
+func (Warded) event()    {}
 
 // BlowCancelled says that another player's blow was given up before its
 // hit: it lands nothing, so a game ends it and shows no hit for it. A

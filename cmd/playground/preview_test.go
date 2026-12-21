@@ -24,8 +24,11 @@ func TestEveryBlowReachesTheDummyAndLandsAsTheGameFeelsIt(t *testing.T) {
 		t.Errorf("the basic attack lands as %v, want light on the dummy", k)
 	}
 	for _, s := range combat.SwordAndShield.Skills {
-		if s.Act == basic {
-			continue // a stand-in clip (#371): the preview shows clips, and this one is the basic attack's
+		if s.Act == basic || s.Act.Reach == 0 {
+			// A stand-in clip (#371): the preview shows clips, and this one
+			// is the basic attack's, or the block's, which reaches nothing
+			// (Raise Shield and Shield Bang until S5).
+			continue
 		}
 		if k := onGrass.kicks(s.Act); len(k) != 2 || k[0] != impact.Ground || k[1] != impact.Heavy {
 			t.Errorf("%s lands as %v, want the ground then heavy on the dummy", s.Name, k)

@@ -167,6 +167,11 @@ type spotLook struct {
 	// rectangle from at, length along yaw and width across, in place of
 	// the circle. A circle has length 0.
 	length, width, yaw float64
+	// arc is half the width of a raised shield's half-circle, in radians
+	// round yaw (#371 S3); 0 for a whole circle. ward is a ward's circle
+	// at a keeper's feet: no plus in it.
+	arc  float64
+	ward bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -235,6 +240,7 @@ func (g *game) volleyAt(now float64) volley {
 		}
 	}
 	g.spots = keep
+	out.spots = append(out.spots, g.statesAt(now)...) // raised shields and wards (#371 S3)
 	if s, n := g.fight.Aimed(); s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
 		// The circle the server will place: with the perks and mastery (#322).
 		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
@@ -243,7 +249,7 @@ func (g *game) volleyAt(now float64) volley {
 			// A strip runs from the feet the way the blow will face (#371).
 			out.spots = append(out.spots, spotLook{at: g.player.Pos, length: st.Length, width: st.Width, yaw: g.aimYaw(), aimed: true})
 		} else {
-			out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Heal > 0, aimed: true})
+			out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Friendly(), aimed: true})
 		}
 	}
 	return out
@@ -274,10 +280,15 @@ func drawSpot(s spotLook) {
 	centre := rl.NewVector3(float32(s.at[0]), float32(s.at[1]+spotLift), float32(s.at[2]))
 	r := float32(s.radius)
 	edge, fill := spotColours(s)
-	// The fill: a flat fan of triangles, both ways up.
+	// The fill: a flat fan of triangles, both ways up. A raised shield's
+	// is the part of the circle within arc of yaw (#371 S3).
 	const sides = 48
+	start, turn := 0.0, 2*math.Pi
+	if s.arc > 0 {
+		start, turn = s.yaw-s.arc, 2*s.arc
+	}
 	for i := 0; i < sides; i++ {
-		a0, a1 := 2*math.Pi*float64(i)/sides, 2*math.Pi*float64(i+1)/sides
+		a0, a1 := start+turn*float64(i)/sides, start+turn*float64(i+1)/sides
 		p0 := rl.NewVector3(centre.X+r*float32(math.Cos(a0)), centre.Y, centre.Z+r*float32(math.Sin(a0)))
 		p1 := rl.NewVector3(centre.X+r*float32(math.Cos(a1)), centre.Y, centre.Z+r*float32(math.Sin(a1)))
 		rl.DrawTriangle3D(centre, p1, p0, fill)
@@ -287,7 +298,7 @@ func drawSpot(s spotLook) {
 			drawBand(centre, r-0.06, r+0.06, a0, a1, edge)
 		}
 	}
-	if s.heal {
+	if s.heal && !s.ward {
 		// The plus in the middle.
 		w, l := float32(0.12), float32(0.45)
 		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), l*2, 0.02, w*2, edge)

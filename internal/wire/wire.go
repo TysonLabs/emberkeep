@@ -141,6 +141,9 @@ const (
 	tRevive   = 93
 	// The fighting bar's skills (#371).
 	tPickLoadout = 94
+	// A keeper's raised shield and ward (#371 S3).
+	tGuarded = 95
+	tWarded  = 96
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -363,6 +366,10 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return dst, nil
 	case proto.Revive:
 		return reals(u(append(dst, tRevive), zig(m.Who)), m.Share, m.Rate, m.At), nil
+	case proto.Guarded:
+		return reals(u(append(dst, tGuarded), zig(m.Who)), m.From, m.Until), nil
+	case proto.Warded:
+		return reals(u(u(u(append(dst, tWarded), zig(m.Who)), zig(m.By)), zig(m.Left)), m.Until), nil
 	case proto.DungeonHaul:
 		return m.Found.Append(u(append(dst, tDungeonHaul), zig(m.XP))), nil
 	case proto.Deeds:
@@ -768,6 +775,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.Party{Members: lists[0], Invites: lists[1], Keepers: lists[2]}
 	case tRevive:
 		m = proto.Revive{Who: r.int(), Share: r.real(), Rate: r.real(), At: r.real()}
+	case tGuarded:
+		m = proto.Guarded{Who: r.int(), From: r.real(), Until: r.real()}
+	case tWarded:
+		m = proto.Warded{Who: r.int(), By: r.int(), Left: r.int(), Until: r.real()}
 	case tDungeonHaul:
 		e := proto.DungeonHaul{XP: r.int()}
 		f, rest, err := gear.ReadFound(r.rest(), gear.Built())

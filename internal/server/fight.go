@@ -53,6 +53,8 @@ type thing struct {
 	// level is its level (#367 part 2): a keeper whose keeper level is
 	// below it does less harm to it. 0 is none, the dummy's.
 	level int
+	// pinUntil is when a Snare Arrow's pin lets it walk again (#371 S3).
+	pinUntil float64
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -221,6 +223,12 @@ func (s *Server) dropBlows(p *player) {
 		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
 	}
 	p.blows = nil
+	// The same moments lower a raised shield; a keeper who went down
+	// loses their ward too (#371 S3).
+	s.lower(p)
+	if p.down {
+		s.unward(p)
+	}
 }
 
 // Tick lets time pass on the server: dt seconds since the last Tick. The
@@ -274,6 +282,9 @@ func (s *Server) hit(p *player, b blow) {
 		return
 	case b.skill.Around > 0:
 		s.around(p, b)
+		return
+	case b.skill.Guard != nil:
+		s.raise(p, b) // Raise Shield (#371 S3)
 		return
 	}
 	// The blade or the shield meets the ground whether or not it meets

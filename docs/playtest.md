@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 17: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 18: it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
@@ -122,6 +122,31 @@ design draws theirs.
 - **Triple Shot** (Bow level 4): three arrows in a fan.
 - **Meteor** (Fire Staff level 8): a cast, then a big hit where the
   circle is, then it burns.
+
+Weapon skills, part S3 (#401). The new skills play stand-in moves and
+shapes until design draws theirs. Report whether each one is easy to
+understand and feels worth its wait.
+
+- **Raise Shield** (Sword & Shield level 2, key 2): press it and a gold
+  half-circle shows in front of you for 2.5 s. Hits from the front hurt
+  much less (30%); from behind, as much as ever. You walk slower while it
+  is up. A dodge roll drops it.
+- **Shield Bang** (Sword & Shield level 4, key 3): a gold circle flashes
+  round you. Every enemy in it comes after you for 4 s, even if a friend
+  is nearer. Try it in a dungeon with a friend.
+- **Fire Ring** (Fire Staff level 2) now pushes enemies 2 blocks away.
+- **Snare Arrow** (Bow level 8, key 4): the enemy it hits stands still
+  for 2.5 s, but can still attack. The Nature Elemental is not stopped.
+- **Ember Shield** (Ember Censer level 4, key 3): a sky-blue circle where
+  you aim. You and every friend in it get a ward: a small sky circle at
+  your feet, and "+n" after your health. It takes the next 25 harm (30
+  at Censer level 4, more with each level), for 6 s.
+- **Drowsy Smoke** (Ember Censer level 6, key 4): a gold circle; enemies
+  in it walk at half speed for 5 s and take a little harm.
+- **Heals grow with the weapon.** Each Ember Censer level makes Ring of
+  Embers, Warm Glow and Ember Shield 6% stronger: at level 10, Ring of
+  Embers heals 6 a tick instead of 4. The level-up says "Damage and
+  Healing".
 
 ## What to try in 0.8.6
 

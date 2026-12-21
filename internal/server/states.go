@@ -1,0 +1,120 @@
+package server
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// The states a skill leaves (#371, S3, docs/skills.md): a keeper's
+// raised shield (Raise Shield) and ward (Ember Shield), a creature's
+// taunt (Shield Bang) and pin (Snare Arrow). A spot's slow (Drowsy Smoke)
+// is in slowAt (weapons.go).
+
+// raise is a raised shield's blow at its hit: for the guard's seconds,
+// hits from the front take less harm (guarded).
+func (s *Server) raise(p *player, b blow) {
+	g := b.skill.Guard
+	p.guard, p.guardFrom, p.guardUntil = g, b.lands, b.lands+g.Seconds
+	s.tellIn(p.in, nil, proto.Guarded{Who: p.number, From: p.guardFrom, Until: p.guardUntil})
+}
+
+// lower ends a player's raised shield at once: a dodge roll, the weapon
+// put away, going down or leaving a run. Everyone in their world is told
+// it is down, if it was still up.
+func (s *Server) lower(p *player) {
+	if p.guard == nil {
+		return
+	}
+	up := s.now < p.guardUntil
+	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0
+	if up {
+		s.tellIn(p.in, nil, proto.Guarded{Who: p.number, From: s.now, Until: s.now})
+	}
+}
+
+// unward takes a player's ward away, telling everyone in their world if
+// it still held.
+func (s *Server) unward(p *player) {
+	held := p.ward > 0 && s.now < p.wardUntil
+	p.ward, p.wardUntil = 0, 0
+	if held {
+		s.tellIn(p.in, nil, proto.Warded{Who: p.number, Until: s.now})
+	}
+}
+
+// guarded gives the harm a hit from a creature takes from a player with
+// their shield raised at a moment: the guard's share of it, at least 1,
+// for a hit from within the guard's arc of the way they face, else all
+// of it.
+func (s *Server) guarded(p *player, by *thing, harm int, at float64) int {
+	g := p.guard
+	if g == nil || harm <= 0 || at < p.guardFrom || at >= p.guardUntil {
+		return harm
+	}
+	dx, dz := by.pos[0]-p.pos[0], by.pos[2]-p.pos[2]
+	if math.Hypot(dx, dz) > 1e-9 {
+		off := math.Abs(math.Remainder(math.Atan2(dz, dx)-p.yaw, 2*math.Pi))
+		if off > g.Arc/2+1e-9 {
+			return harm // from the side or behind
+		}
+	}
+	taken := int(math.Round(float64(harm) * g.Share))
+	if g.Share > 0 {
+		taken = max(1, taken)
+	}
+	return taken
+}
+
+// warded gives the harm left of a hit after a player's ward at a moment
+// takes what it can, and tells everyone in their world what is left of
+// the ward.
+func (s *Server) warded(p *player, harm int, at float64) int {
+	if p.ward <= 0 || harm <= 0 || at >= p.wardUntil {
+		return harm
+	}
+	took := min(p.ward, harm)
+	p.ward -= took
+	s.tellIn(p.in, nil, proto.Warded{Who: p.number, Left: p.ward, Until: p.wardUntil})
+	return harm - took
+}
+
+// giveWard gives a player a spot's ward at a moment, from a player's
+// skill. A ward they still have that takes more stays; the time is the
+// new ward's.
+func (s *Server) giveWard(p, by *player, w *combat.Ward, at float64) {
+	left := w.Absorb
+	if s.now < p.wardUntil {
+		left = max(left, p.ward)
+	}
+	p.ward, p.wardUntil = left, at+w.Seconds
+	s.tellIn(p.in, nil, proto.Warded{Who: p.number, By: by.number, Left: p.ward, Until: p.wardUntil})
+}
+
+// taunt makes a creature an around hit reached pick the player as its
+// target until the moment given, whatever is nearer (Shield Bang). The
+// dummy has no mind to change.
+func (s *Server) taunt(p *player, t *thing, until float64) {
+	if b := t.brain; b != nil {
+		b.taunt, b.tauntUntil, b.target = p, until, p
+	}
+}
+
+// taunted gives the player a creature is taunted by now, if they are
+// still up in its run, or nil.
+func (s *Server) taunted(t *thing) *player {
+	b := t.brain
+	if b == nil || b.taunt == nil || s.now >= b.tauntUntil || t.run == nil || !t.run.up(b.taunt) {
+		return nil
+	}
+	return b.taunt
+}
+
+// pin holds a creature a shot hit from walking until a moment (Snare
+// Arrow). The dummy does not walk.
+func (s *Server) pin(t *thing, until float64) {
+	if t.brain != nil {
+		t.pinUntil = max(t.pinUntil, until)
+	}
+}

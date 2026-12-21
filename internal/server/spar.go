@@ -309,6 +309,7 @@ func (s *Server) startRun(players []*player) {
 // resetVitals makes a player whole and up, for a new run or none.
 func (p *player) resetVitals() {
 	p.health, p.down, p.settling, p.dodges = p.most(), false, false, 0
+	p.guard, p.guardFrom, p.guardUntil, p.ward, p.wardUntil = nil, 0, 0, 0, 0 // #371 S3
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 	p.revive, p.helped, p.wind = 0, false, false
@@ -513,14 +514,21 @@ func (s *Server) closeRun() {
 }
 
 // harm takes health from a player in the run, from a creature's hit at a
-// moment. A player who is down, or safe after getting up, is not hurt. It
-// says whether the player was hurt.
+// moment: after their armour, their raised shield and their ward (#371
+// S3). A player who is down, or safe after getting up, is not hurt. It
+// says whether the player was hit.
 func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	r := s.runOf(p)
 	if r == nil || p.down || at < p.safeUntil || harm <= 0 {
 		return false
 	}
-	harm = min(s.armoured(p, harm), p.health) // #323
+	harm = s.armoured(p, harm)        // #323
+	harm = s.guarded(p, by, harm, at) // a raised shield (#371 S3)
+	harm = s.warded(p, harm, at)      // then a ward takes what it can
+	if harm <= 0 {
+		return true // the ward took it all: Warded told it
+	}
+	harm = min(harm, p.health)
 	p.health -= harm
 	s.tellIn(r.in, nil, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
 	if p.health == 0 {

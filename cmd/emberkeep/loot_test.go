@@ -237,11 +237,14 @@ func TestWhatLevelsGiveIsPlain(t *testing.T) {
 		}
 	}
 	for _, c := range []struct {
+		f     progress.Family
 		level int
 		want  string
-	}{{1, weaponGives}, {6, "+30% Damage · Perks and skills: Press K"}, {10, "+54% Damage · Perks and skills: Press K"}} {
-		if got := weaponGivesAt(tu, c.level); got != c.want {
-			t.Errorf("weapon level %d: %q, want %q", c.level, got, c.want)
+	}{{progress.Bow, 1, weaponGives}, {progress.Bow, 6, "+30% Damage · Perks and skills: Press K"}, {progress.SwordShield, 10, "+54% Damage · Perks and skills: Press K"},
+		// The weapon level heals more too (#371 S3).
+		{progress.EmberCenser, 6, "+30% Damage and Healing · Perks and skills: Press K"}} {
+		if got := weaponGivesAt(tu, c.f, c.level); got != c.want {
+			t.Errorf("%s level %d: %q, want %q", c.f.ID(), c.level, got, c.want)
 		}
 	}
 }

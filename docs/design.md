@@ -293,9 +293,9 @@ Delver, Wright).
   a way to mend. So every weapon is a sound choice for playing alone.
   For the four starter weapons it is the skill of weapon level 2 (#371,
   [Weapon skills](skills.md)): Raise Shield, Leap Back, Fire Ring and
-  Warm Glow. Fire Ring and Warm Glow are built (S2; Fire Ring's push
-  comes in S3); Raise Shield (S3) and Leap Back (S4) are not yet. Before
-  level 2 the Dodge roll is every weapon's way out.
+  Warm Glow. Fire Ring, Warm Glow (S2) and Raise Shield (S3) are built,
+  and Fire Ring pushes enemies away (S3); Leap Back (S4) is not yet.
+  Before level 2 the Dodge roll is every weapon's way out.
 - **The sword and shield is the weapon for the front of a group.** It is
   the one built to hold enemies and take their hits, and the one a party
   wants its melee player to bring to a dungeon. The other melee weapons
@@ -344,9 +344,12 @@ Delver, Wright).
   Talents & Abilities ("Put on bar"), outside a fight. The server
   refuses a skill that is not unlocked or not on the bar. Built so far:
   the loadout and the bar (S1); Piercing Arrow (S1); Spin Slash, Fire
-  Ring, Warm Glow, Flame Line, Triple Shot and Meteor (S2). A skill
-  that needs no aim (Spin Slash, Fire Ring, Warm Glow) is used at once by
-  its key. The other new skills are built in parts S3 and S4.
+  Ring, Warm Glow, Flame Line, Triple Shot and Meteor (S2); Raise Shield,
+  Shield Bang, Snare Arrow, Ember Shield and Drowsy Smoke, and Fire
+  Ring's push (S3). A skill that needs no aim (Spin Slash, Fire Ring,
+  Warm Glow, Raise Shield, Shield Bang) is used at once by its key. The
+  other new skills (Shield Charge, Leap Back, Fireball, Rekindle) are
+  built in part S4.
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet
@@ -422,8 +425,10 @@ Proposed, not yet decided:
   10) and multiply with the gear's damage: a level 10 keeper in the best
   gilded Ember-Forged weapon does about 2.2 times the harm of a new
   keeper. Every blow has it: hits, arrows, bolts and their burns, waves
-  and placed skills. Healing is not made more. A keeper level gained in
-  a run adds its health at once.
+  and placed skills. The weapon level makes heals and wards more by the
+  same 6% a level (×1.54 at 10: Ring of Embers' 4 a tick becomes 6); the
+  keeper level does not (#371 S3, decided on #367). A keeper level
+  gained in a run adds its health at once.
 - **Grinding is seen and felt** (#367 part 4, built). Each win's XP
   rises from what gave it: a small "+10 XP" from an enemy or a chest,
   and a bigger one from a dungeon's clear. The XP bar on the HUD strip

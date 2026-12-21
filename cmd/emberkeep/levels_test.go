@@ -26,7 +26,7 @@ func TestTheLevelUpBanners(t *testing.T) {
 	now.Weapons[progress.EmberCenser].Level = 10
 	got := levelUps(old, now, tu)
 	want := []string{"Keeper Level 4! +8 Health · +1% Damage", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Fire Staff Level 3! +6% Damage · Pick a perk! Press K",
-		"Ember Censer Level 10! +6% Damage · Pick your mastery! Press K"}
+		"Ember Censer Level 10! +6% Damage and Healing · Pick your mastery! Press K"}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
 	}

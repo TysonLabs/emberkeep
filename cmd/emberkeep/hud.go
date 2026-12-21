@@ -43,6 +43,10 @@ type vitals struct {
 	// marks are the harm of the last hits the player took, rising from
 	// the health bar in danger red (#168 item 2).
 	marks []mark
+	// ward is what the player's ward still takes (#371 S3), shown in sky
+	// blue after their health; 0 for none. It is set as the HUD is drawn
+	// (shownVitals).
+	ward int
 }
 
 // takeHarm shows the harm of a hit the player took late seconds ago: a
@@ -112,7 +116,14 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
 	k.Box(p.frame, ui.Panel, ui.Border, ui.BorderWidth)
 	k.BarTrail(p.bar, share, float32(v.loss.reach(v.health))/float32(most), healthColour(share, now))
 	words := fmt.Sprintf("%d / %d", v.health, v.most)
-	k.Outline(p.wordsX, p.bar.Y+(p.bar.H-float32(healthWords))/2, words, healthWords, ui.Strong, ui.Text, 2)
+	wordsY := p.bar.Y + (p.bar.H-float32(healthWords))/2
+	k.Outline(p.wordsX, wordsY, words, healthWords, ui.Strong, ui.Text, 2)
+	if v.ward > 0 {
+		// A ward (#371 S3): the harm it still takes, in the sky blue of
+		// heals and wards, after the health.
+		x := p.wordsX + k.Measure(words, healthWords, ui.Strong) + float32(ui.Grid)
+		k.Outline(x, wordsY, fmt.Sprintf("+%d", v.ward), healthWords, ui.Strong, reviveSky, 2)
+	}
 	// The harm of each hit taken rises from over the bar's middle, as a
 	// blow's harm does over a thing, in danger red and at the size of
 	// another player's blow: its place and colour tell it apart.

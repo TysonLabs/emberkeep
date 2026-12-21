@@ -174,6 +174,8 @@ func messages() []any {
 		},
 		proto.Party{},
 		proto.Revive{Who: 2, Share: 0.25, Rate: 1.0 / 3, At: 44.5},
+		proto.Guarded{Who: 3, From: 12.12, Until: 14.62},
+		proto.Warded{Who: 2, By: 4, Left: 18, Until: 30.5},
 		proto.DungeonState{Run: 4, Dungeon: "glasshouse", Phase: proto.DungeonFell, Room: 1, Rooms: 4, From: 9, Until: 129, Winds: 1, WindsMost: 2},
 		proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{1, 4}, At: 3},
 		proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{2, 0}, Name: "Cy", At: 3},

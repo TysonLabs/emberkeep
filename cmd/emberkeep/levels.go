@@ -100,7 +100,7 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 			after.Weapons[f].Level = level
 			// The banner says what the level gives, and where (#338): its
 			// damage first (#367).
-			more := fmt.Sprintf("+%d%% Damage", percent(t.Power.WeaponHarm))
+			more := fmt.Sprintf("+%d%% %s", percent(t.Power.WeaponHarm), levelGains(f))
 			switch {
 			case level >= t.MasteryLevel && before.Weapons[f].Level < t.MasteryLevel:
 				more += " · Pick your mastery! Press K"
@@ -510,11 +510,20 @@ func keeperLevelGives(t *progress.Tuning) string {
 // weaponGivesAt says what a weapon's level gives in all (#367), for
 // Equipped Weapon: "+30% Damage · Perks and skills: Press K" at level 6,
 // or weaponGives at level 1.
-func weaponGivesAt(t *progress.Tuning, level int) string {
+func weaponGivesAt(t *progress.Tuning, f progress.Family, level int) string {
 	if level <= 1 {
 		return weaponGives
 	}
-	return fmt.Sprintf("+%d%% Damage · Perks and skills: Press K", percent(t.Power.WeaponHarm*float64(min(level, progress.MaxLevel)-1)))
+	return fmt.Sprintf("+%d%% %s · Perks and skills: Press K", percent(t.Power.WeaponHarm*float64(min(level, progress.MaxLevel)-1)), levelGains(f))
+}
+
+// levelGains names what a weapon level makes more: its damage, and its
+// healing for a weapon that heals or wards (#371 S3: the Ember Censer).
+func levelGains(f progress.Family) string {
+	if combat.Of(f).Heals() {
+		return "Damage and Healing"
+	}
+	return "Damage"
 }
 
 // rankLines are the words of a perk offered again (#338): the data offers

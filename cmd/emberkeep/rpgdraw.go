@@ -251,7 +251,7 @@ func (s *scene) drawCharacter(g *game) {
 	y := stats.Y + stats.H + 12
 	f := g.inHand()
 	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + 68 + 26 + rpgSecPad}
-	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGivesAt(pt, c.Weapons[f].Level))
+	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGivesAt(pt, f, c.Weapons[f].Level))
 	card := ui.Rect{X: in.X, Y: in.Y, W: in.W, H: 68}
 	k.Box(card, ui.PanelRaised, ui.Gold, ui.BorderWidth)
 	ix := card.X + 8

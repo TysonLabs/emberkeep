@@ -1631,7 +1631,10 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   burn and a spot's harm, so every harm path (blows, shots, spots and
   burns of all four families, basic attacks and skills) has it, and Far
   Shot and the end boss's glow multiply on top where the blow lands.
-  Healing is not made more. `Tuning.Health(level)` is `keeper_health` ×
+  Heals and wards (#371 S3) are made more by `Tuning.Heal(c, family)`,
+  1 + `weapon_harm` × (the family's level − 1), with no keeper part:
+  `combat.Levelled` takes both factors, and scales a spot's `heal` and
+  its ward's `absorb` by the second. `Tuning.Health(level)` is `keeper_health` ×
   (keeper level − 1), added to the most health with the gear's
   (`Server.fit`, `player.most`): 172 at level 10. The sum of most health
   and of harm (the gear's damage times the levels') is
@@ -1811,7 +1814,13 @@ no aim), `around` (a circle round the body hit once, with an optional
 `burn`), and in a spot `at_self`, `strip` and `first_harm`, and in a
 shot `count` and `spread_deg`; [Weapon skills](skills.md), "New
 primitives", gives their rules and `Server.around`, `Server.fire`,
-`Server.place` and `spot.area` play them. The reader
+`Server.place` and `spot.area` play them. #371's states (S3): `guard`
+(a raised shield on a self skill), `taunt_s` (an around hit's taunt),
+`knock_blocks` (a push), a shot's `pin_s` and a spot's `slow` and
+`ward`; `internal/server/states.go` plays them (`Server.raise`,
+`guarded`, `warded`, `giveWard`, `taunt`, `pin`, and `slowAt` in
+`weapons.go`), and the games are told of a raised shield and a ward
+with `Guarded` and `Warded` (protocol 18). The reader
 holds every number to the skill-shot rules:
 
 | Field | What it is | Range |
@@ -1826,6 +1835,12 @@ holds every number to the skill-shot rules:
 | `spot.radius_blocks` | Its size (rule 4) | 1.5 to 8 |
 | `spot.seconds`, `spot.every_seconds` | How long it lasts, and how often it acts | `every` to 30, 0.1 to 5 |
 | `spot.heal` | Healing for each friend inside, each time; a spot with heal has no harm (rule 9) | 0 to 100 |
+| `spot.slow` | Optional (#371 S3): enemies inside walk at this share of their speed while it lasts; an enemy spot (rule 9) | 0.2 to 0.9 |
+| `spot.ward` | Optional (#371 S3): `absorb` and `seconds`, a ward each friend inside gets; a friend spot (rule 9) | 1 to 200, 1 to 15 |
+| `shot.pin_s` | Optional (#371 S3): the enemy hit cannot walk for this long | 0.5 to 4 |
+| `guard` | Optional (#371 S3): `seconds`, `share`, `arc_deg` of a raised shield, on a self skill with no around, shot or spot and harm 0 | 0.5 to 5, 0 to 0.9, 60 to 180 |
+| `taunt_s` | Optional (#371 S3): on an around skill, how long the creatures it hits pick the user | 0.5 to 10 |
+| `knock_blocks` | Optional (#371 S3): on an around skill or a melee blow, how far the creatures it hits are pushed | 0.5 to 4 |
 | `draw.full_s` | Seconds to a full draw: the whole harm and speed. Its clip must have a wind-up | 0.2 to 2 |
 | `cast` | A cast bar (#342): its clip's hit must be 0.3 to 1.5 s; not on a drawn shot | `true` or left out |
 | `draw.tap_power`, `draw.tap_speed` | The share of the harm and of the speed for a tap; a draw grows them to the whole by `full_s` | 0.2 to 1 |
