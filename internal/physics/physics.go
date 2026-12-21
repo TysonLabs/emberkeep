@@ -239,8 +239,11 @@ func (p *Player) slide(w *world.World, axis int, d float64) bool {
 	return false
 }
 
+// waterAt reports whether the point up above the feet is under water: in
+// a block of water, below its surface (flowing water is shallower, #388).
 func (p *Player) waterAt(w *world.World, up float64) bool {
-	return w.At(int(math.Floor(p.Pos[0])), int(math.Floor(p.Pos[1]+up)), int(math.Floor(p.Pos[2]))) == world.Water
+	y := p.Pos[1] + up
+	return y-math.Floor(y) < w.WaterHeight(int(math.Floor(p.Pos[0])), int(math.Floor(y)), int(math.Floor(p.Pos[2])))
 }
 
 // depth returns how far the feet are below the water surface. Call it only
@@ -248,10 +251,11 @@ func (p *Player) waterAt(w *world.World, up float64) bool {
 func (p *Player) depth(w *world.World) float64 {
 	x, z := int(math.Floor(p.Pos[0])), int(math.Floor(p.Pos[2]))
 	y := int(math.Floor(p.Pos[1] + 0.2))
-	for w.At(x, y, z) == world.Water {
-		y++
+	top := float64(y)
+	for ; w.At(x, y, z).Liquid(); y++ {
+		top = float64(y) + w.WaterHeight(x, y, z)
 	}
-	return float64(y) - p.Pos[1]
+	return top - p.Pos[1]
 }
 
 // usable returns the input with anything that is not a finite number

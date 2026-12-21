@@ -26,6 +26,17 @@ const (
 	// of the caverns (#368). It glows: it lights itself and what is near
 	// it (Glows).
 	EmberOre
+	// Flowing water (#388, water.go): water that has run out of a source.
+	// FlowN is N eighths of a block deep. Falling is water falling: fed
+	// from above, it is as deep as a block.
+	Flow1
+	Flow2
+	Flow3
+	Flow4
+	Flow5
+	Flow6
+	Flow7
+	Falling
 
 	blockCount // number of defined block types; keep last
 )
@@ -71,6 +82,15 @@ const (
 	TileDirtExposed
 	TileStoneExposed
 	TileEmberOre
+	// Flowing water (#388): the water tile with streaks that the block
+	// shader moves the way each is named, on the tile as painted:
+	// TileFlowDown towards its bottom edge (the sides of flowing water,
+	// and a top flowing to +Z), TileFlowUp towards its top (-Z),
+	// TileFlowRight to +X and TileFlowLeft to -X.
+	TileFlowDown
+	TileFlowUp
+	TileFlowRight
+	TileFlowLeft
 
 	TileCount // number of tiles; keep last
 )
@@ -101,14 +121,26 @@ var blocks = [blockCount]blockInfo{
 	Brick:  {name: "brick", solid: true, opaque: true, tiles: uniform(TileBrick)},
 	// Inside, ember ore looks like the stone it is set in.
 	EmberOre: {name: "ember ore", solid: true, opaque: true, tiles: uniform(TileEmberOre), exposed: TileStoneExposed, glows: true},
+	Flow1:    flowing,
+	Flow2:    flowing,
+	Flow3:    flowing,
+	Flow4:    flowing,
+	Flow5:    flowing,
+	Flow6:    flowing,
+	Flow7:    flowing,
+	Falling:  flowing,
 }
+
+// flowing is every flowing water block: water, with streaks on its sides.
+// The mesher gives a flowing top the streaks of the way it runs.
+var flowing = blockInfo{name: "water", tiles: [3]Tile{FaceTop: TileWater, FaceSide: TileFlowDown, FaceBottom: TileWater}}
 
 // Known reports whether b is a defined block type: a built-in one, or an
 // ID in the custom range (whether a player has painted it or not).
 func (b BlockID) Known() bool { return b < blockCount || b.custom() }
 
 // Solid reports whether the block fills its cell, so nothing can move through
-// it. Water is not solid. An unknown ID counts as solid.
+// it. Water, still or flowing, is not solid. An unknown ID counts as solid.
 func (b BlockID) Solid() bool {
 	if !b.Known() || b.custom() {
 		return true
@@ -117,7 +149,7 @@ func (b BlockID) Solid() bool {
 }
 
 // Opaque reports whether the block hides whatever is behind it. Air and water
-// are not opaque. An unknown ID counts as opaque, so it is drawn as a full
+// (still or flowing) are not opaque. An unknown ID counts as opaque, so it is drawn as a full
 // block and not skipped.
 func (b BlockID) Opaque() bool {
 	if !b.Known() || b.custom() {

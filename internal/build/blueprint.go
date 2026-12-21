@@ -153,7 +153,7 @@ func stampable(w *world.World, s *Shape, c cell, may May, keepOut []Box) bool {
 	if !world.InWorld(x, y, z) || !may.allows(x, y, z) {
 		return false
 	}
-	if b := w.At(x, y, z); b != world.Air && b != world.Water {
+	if b := w.At(x, y, z); b != world.Air && !b.Liquid() {
 		return false // blocks already there are kept
 	}
 	if b := s.w.At(c.from[0], c.from[1], c.from[2]); !Placeable(b) {

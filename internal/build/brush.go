@@ -145,7 +145,7 @@ func cube(lo [3]int, size int, do func(x, y, z int)) {
 	}
 }
 
-func empty(b world.BlockID) bool { return b == world.Air || b == world.Water }
+func empty(b world.BlockID) bool { return b == world.Air || b.Liquid() }
 
 // PlanPlace works out a place of block b in the empty cells of the cube of
 // size blocks from lo. Empty means air or water; blocks already there are

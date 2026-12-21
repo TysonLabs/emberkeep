@@ -144,7 +144,7 @@ func PickPoint(w *world.World, from, dir [3]float64, length float64) (hit, befor
 
 func pickable(w *world.World, c [3]int) bool {
 	b := w.At(c[0], c[1], c[2])
-	return b != world.Air && b != world.Water
+	return b != world.Air && !b.Liquid()
 }
 
 // ScreenRay returns the unit direction of the line of sight through a point

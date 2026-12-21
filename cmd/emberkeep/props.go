@@ -181,10 +181,10 @@ func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 	above := world.Air
 	for y := w.Ceiling(x, z) - 1; y >= 0; y-- {
 		b := w.At(x, y, z)
-		switch b {
-		case world.Grass, world.Sand, world.Stone:
+		switch {
+		case b == world.Grass || b == world.Sand || b == world.Stone:
 			return y, b, above == world.Air && w.PartAt(x, y, z) == nil
-		case world.Air, world.Leaves, world.Log, world.Water:
+		case b == world.Air || b == world.Leaves || b == world.Log || b.Liquid():
 		default:
 			return 0, world.Air, false
 		}

@@ -41,18 +41,26 @@ import (
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them (a chunk that is all one block, as most
 //	of the rock under the land is, takes a few bytes)
+//	how many cells the water has still to look at (#388), then each: x,
+//	y and z, so water half way through filling a hole goes on
 //
 // Every chunk is saved, not only the changed ones, so a saved world does
 // not change when the way land is made changes.
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written, and the only form read. Form 10 is the
-	// world of #368: 512 blocks tall, 56 chunks across, hexagons of 1.25
-	// acres and a Heart of 37 of them. A world of an older form (forms 1 to 9) had players'
-	// plots where the Heart now is, and its land elsewhere in a smaller
-	// box: it is refused with ErrOldWorld, and the host starts a new world.
-	saveForm = 10
+	// saveForm is the form written, and the only form read. Form 12 is the
+	// world of #368 (form 10: 512 blocks tall, 56 chunks across, hexagons
+	// of 1.25 acres and a Heart of 37 of them) with flowing water (#388):
+	// its waterfalls are falling water, and the cells the water has still
+	// to look at are kept. Form 11 belongs to #398. A world of an older
+	// form is refused with ErrOldWorld, and the host starts a new world:
+	// forms 1 to 9 had players' plots where the Heart now is, and earlier
+	// forms' waterfalls are still water, which would pour out sideways
+	// once water flows.
+	saveForm = 12
+	// maxSavedWaiting is the most cells of water a file may say wait.
+	maxSavedWaiting = 1 << 22
 	// maxSavedDeeds is the most bytes a player's deeds may take in a file:
 	// far more than full lists need.
 	maxSavedDeeds = 1 << 14
@@ -100,6 +108,7 @@ type Snapshot struct {
 	players []savedPlayer
 	at      [][3]int
 	chunks  [][]byte
+	waiting [][3]int // cells the water has still to look at
 }
 
 // Changed reports whether anything has changed since the last Snapshot.
@@ -119,6 +128,7 @@ func (s *Server) Snapshot() *Snapshot {
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
 	}
+	n.waiting = s.water.Waiting()
 	s.dirty = false
 	return n
 }
@@ -207,6 +217,12 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		num(uint64(c[2]))
 		num(uint64(len(n.chunks[i])))
 		b.Write(n.chunks[i])
+	}
+	num(uint64(len(n.waiting)))
+	for _, c := range n.waiting {
+		num(uint64(c[0]))
+		num(uint64(c[1]))
+		num(uint64(c[2]))
 	}
 	if err := b.Flush(); err != nil {
 		return count.n, err
@@ -397,10 +413,15 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 			failed = fmt.Errorf("chunk %d: %v", i, err)
 		}
 	}
+	var waiting [][3]int
+	for i, count := uint64(0), num(maxSavedWaiting); i < count && failed == nil; i++ {
+		x, y, z := num(world.WorldSizeX-1), num(world.WorldSizeY-1), num(world.WorldSizeZ-1)
+		waiting = append(waiting, [3]int{int(x), int(y), int(z)})
+	}
 	if failed == nil {
 		// The end of the gzip stream is where its checksum is checked.
 		if _, err := b.ReadByte(); err != io.EOF {
-			failed = fmt.Errorf("there is more after the last chunk, or the file is damaged")
+			failed = fmt.Errorf("there is more after the cells of water, or the file is damaged")
 		}
 	}
 	if failed != nil {
@@ -417,6 +438,10 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	// The grounds are not saved: they are made new whenever a server starts,
 	// whether the land was generated above or loaded from a save.
 	s.openGrounds()
+	s.startWater()
+	for _, c := range waiting {
+		s.water.Wake(c)
+	}
 	return s, nil
 }
 

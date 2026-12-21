@@ -111,6 +111,21 @@ func water(px, py int) rgb {
 	return rgb{0.16, 0.42, 0.62}.scale(0.9 + 0.2*noise(float64(px)/7, float64(py)/3, 11) + 0.04*hash(px, py, 1))
 }
 
+// flowDown is flowing water (#388): the water with streaks that run down
+// the tile. They repeat every half tile down it, so the tile wraps round
+// without a seam and the block shader can move them along it.
+func flowDown(px, py int) rgb {
+	streak := noise(float64(px)/2, 0.5, 13)
+	wave := 0.5 + 0.5*math.Sin(2*math.Pi*(float64(py)/(TileSize/2)+hash(px/2, 0, 14)))
+	return rgb{0.16, 0.42, 0.62}.scale(0.9 + 0.08*noise(float64(px)/3, 0.5, 11) + 0.3*streak*wave*wave)
+}
+
+// The other flow tiles are flowDown turned and flipped, each the way its
+// streaks run.
+func flowUp(px, py int) rgb    { return flowDown(px, TileSize-1-py) }
+func flowRight(px, py int) rgb { return flowDown(py, px) }
+func flowLeft(px, py int) rgb  { return flowDown(py, TileSize-1-px) }
+
 func logSide(px, py int) rgb {
 	return rgb{0.35, 0.24, 0.13}.scale(0.7 + 0.5*noise(float64(px)/2, float64(py)/12, 12))
 }
@@ -192,6 +207,10 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TilePlanks:    planks,
 	world.TileBrick:     brick,
 	world.TileEmberOre:  emberOre,
+	world.TileFlowDown:  flowDown,
+	world.TileFlowUp:    flowUp,
+	world.TileFlowRight: flowRight,
+	world.TileFlowLeft:  flowLeft,
 }
 
 func channel(v float64) uint8 {

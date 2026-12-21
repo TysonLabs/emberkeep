@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 18
+emberkeep-server 0.8.7, protocol 19
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,9 +51,11 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 18. It adds `Guarded` and `Warded` (#371 S3): a
-keeper's raised shield and ward, so every game shows them. Protocol 17:
-the world is 1792 blocks (896 m) across, with
+version is protocol 19: water flows (#388), and its new block types
+(flowing and falling water) are in the chunks the server sends, which an
+older game does not know. Protocol 18 added `Guarded` and `Warded` (#371
+S3): a keeper's raised shield and ward, so every game shows them.
+Protocol 17: the world is 1792 blocks (896 m) across, with
 hexagons of 1.25 acres, a Heart of 37 of them and players' land round it
 (#368), so a game and a server that disagree on the world's layout cannot
 play together. Protocol 16 added `For` and `At` on `Progress` (#367 part
@@ -219,11 +221,16 @@ The world is one file, `world.emberkeep`, in the server's folder.
   cleared and the challenges they have done (#324), and whether their
   hearth holds the Spring Ember (#325, inside the same record, so the
   file is still form 8; a record saved before reads as not upgraded).
-  The file is form 10: the world 512 blocks tall and 1792 blocks across,
-  with hexagons of 1.25 acres and a Heart of 37 of them (#368).
-- **This server reads form 10 only.** A world saved by 0.8.6 or older
+  Form 10 is the world 512 blocks tall and 1792 blocks across,
+  with hexagons of 1.25 acres and a Heart of 37 of them (#368). The file
+  is form 12: form 10 with flowing water (#388), its flowing blocks and the
+  cells the water still has to look at, so water filling a hole goes on
+  after a restart.
+- **This server reads form 12 only.** A world saved by 0.8.6 or older
   (forms 1 to 9) had players' land where the Heart now is, so it cannot
-  be opened. The server does not start, says the world was made by an
+  be opened. A world of form 10 or 11 (made by a build of main before #388, never
+  released) has waterfalls of still water, which would pour out sideways
+  once water flows: it cannot be opened either. The server does not start, says the world was made by an
   older Emberkeep, and leaves the file as it is. Start a new world: in the
   launcher, make a New world on Worlds; for `emberkeep-server`, move
   `world.emberkeep` and `world.emberkeep.bak` out of its folder and start

@@ -22,6 +22,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
@@ -148,8 +149,9 @@ type Server struct {
 	capacity int
 	land     worldgen.Land
 	world    *world.World
-	players  []*player // by number, less one
-	dirty    bool      // something has changed since the last Snapshot
+	water    *flow.Water // moves the land's water (water.go, #388)
+	players  []*player   // by number, less one
+	dirty    bool        // something has changed since the last Snapshot
 
 	now    float64  // seconds the server has run, as Tick has counted them
 	things []*thing // what is in the worlds that is not a player
@@ -226,6 +228,7 @@ func New(c Config) (*Server, error) {
 	land := worldgen.New(c.Seed, c.Capacity)
 	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo)}
 	s.openGrounds()
+	s.startWater()
 	return s, nil
 }
 

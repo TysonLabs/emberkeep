@@ -41,7 +41,16 @@ type World struct {
 	// chunk, so a chunk with none costs nothing to ask about.
 	parts  map[[3]int32]*Part
 	parted [WorldChunksX * WorldChunksY * WorldChunksZ]int32
+
+	// watch is told of every block Set changes (Watch).
+	watch func(x, y, z int)
 }
+
+// Watch has f told of every block that Set changes from then on, with the
+// block's place, after it is stored; nil stops it. Only Set tells it:
+// FillChunk and LoadChunk do not. The server watches its land so that
+// water moves when a block next to it changes (internal/flow).
+func (w *World) Watch(f func(x, y, z int)) { w.watch = f }
 
 // InWorld reports whether the block coordinates are inside the world.
 func InWorld(x, y, z int) bool {
@@ -158,6 +167,11 @@ func (w *World) At(x, y, z int) BlockID {
 func (w *World) Set(x, y, z int, b BlockID) bool {
 	if !InWorld(x, y, z) {
 		return false
+	}
+	if w.watch != nil {
+		if old, parted := w.At(x, y, z), w.PartAt(x, y, z) != nil; old != b || parted {
+			defer w.watch(x, y, z)
+		}
 	}
 	w.forget(x, y, z)
 	i := chunkIndex(x, y, z)

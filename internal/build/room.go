@@ -138,7 +138,7 @@ func FillBox(w *world.World, lo, hi [3]int, b world.BlockID) Edit {
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
 			for x := lo[0]; x < hi[0]; x++ {
-				if was := w.At(x, y, z); (was == world.Air || was == world.Water) && w.Set(x, y, z, b) {
+				if was := w.At(x, y, z); (was == world.Air || was.Liquid()) && w.Set(x, y, z, b) {
 					changed = append(changed, [3]int{x, y, z})
 				}
 			}
