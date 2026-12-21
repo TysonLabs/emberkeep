@@ -196,18 +196,22 @@ func (p *Plan) crag(out emit) {
 	// foot (see waterfalls): the fall's column is lip out, due north, east
 	// or west.
 	lip := r + cragOut + 2
-	pool := func(x, z int) bool {
+	near := func(x, z, wide int) bool {
 		if p.Chasm == nil {
 			return false
 		}
 		dx, dz := 2*x+1, 2*z+1
 		for _, c := range [][2]int{{0, -2*lip - 1}, {2*lip + 1, 0}, {-2*lip - 1, 0}} {
-			if within(dx-c[0], dz-c[1], 2*poolWide) {
+			if within(dx-c[0], dz-c[1], 2*wide) {
 				return true
 			}
 		}
 		return false
 	}
+	pool := func(x, z int) bool { return near(x, z, poolWide) }
+	// The pool's rim: rock round it as deep as the water, so the pool
+	// holds its water.
+	rim := func(x, z int) bool { return near(x, z, poolWide+2) && !pool(x, z) }
 	// The cliff's radius for each way round and height, worked out once.
 	rad := make([]int, (halfTurn+1)*tall)
 	for a := 0; a <= halfTurn; a++ {
@@ -269,6 +273,8 @@ func (p *Plan) crag(out emit) {
 					}
 				case y < bottom+waterDeep && pool(x, z):
 					b = world.Water // the pool is clear of scree
+				case y < bottom+waterDeep && rim(x, z):
+					b = world.CragRock
 				case y < bottom+scree && !pool(x, z):
 					b = world.CragRock
 					if hash(fdiv(mx(x), 4), 0, fdiv(z, 4), 29)%3 == 0 {
@@ -330,11 +336,18 @@ func (p *Plan) waterfalls(out emit, bottom int) {
 	from := r - fallBack // where the stream comes out of the rock
 	shelf := -fallBelow
 	type box struct{ x0, x1, z0, z1 int } // columns x0 to x1, z0 to z1, not included
-	for _, f := range []struct{ stream, fall box }{
-		{box{-2, 2, -lip, -from}, box{-2, 2, -lip - 1, -lip}}, // north, x -2 to 1
-		{box{from, lip, -2, 2}, box{lip, lip + 1, -2, 2}},     // east, z -2 to 1
-		{box{-lip, -from, -2, 2}, box{-lip - 1, -lip, -2, 2}}, // west, the east's mirror
+	for _, f := range []struct{ stream, fall, brim box }{
+		{box{-2, 2, -lip, -from}, box{-2, 2, -lip - 1, -lip}, box{-3, 3, -lip - 2, -lip - 1}}, // north, x -2 to 1
+		{box{from, lip, -2, 2}, box{lip, lip + 1, -2, 2}, box{lip + 1, lip + 2, -3, 3}},       // east, z -2 to 1
+		{box{-lip, -from, -2, 2}, box{-lip - 1, -lip, -2, 2}, box{-lip - 2, -lip - 1, -3, 3}}, // west, the east's mirror
 	} {
+		// The stream's bed and its banks, a block wider each side, where it
+		// runs out past the cliff's face: the water stays in its bed.
+		for x := f.stream.x0 - 1; x < f.stream.x1+1; x++ {
+			for z := f.stream.z0 - 1; z < f.stream.z1+1; z++ {
+				out(x, z, shelf-2, shelf+1, world.CragRock)
+			}
+		}
 		for x := f.stream.x0; x < f.stream.x1; x++ {
 			for z := f.stream.z0; z < f.stream.z1; z++ {
 				out(x, z, shelf-2, shelf, world.CragRock)
@@ -342,9 +355,18 @@ func (p *Plan) waterfalls(out emit, bottom int) {
 				out(x, z, shelf+1, 0, world.Air)
 			}
 		}
+		// The fall: water at the stream's level over the edge, falling
+		// water under it (water falls only with water over it), and a brim
+		// of rock round the edge so the stream's end holds.
+		for x := f.brim.x0; x < f.brim.x1; x++ {
+			for z := f.brim.z0; z < f.brim.z1; z++ {
+				out(x, z, shelf-1, shelf+1, world.CragRock)
+			}
+		}
 		for x := f.fall.x0; x < f.fall.x1; x++ {
 			for z := f.fall.z0; z < f.fall.z1; z++ {
-				out(x, z, bottom+waterDeep, shelf+1, world.Falling)
+				out(x, z, bottom+waterDeep, shelf, world.Falling)
+				out(x, z, shelf, shelf+1, world.Water)
 			}
 		}
 	}

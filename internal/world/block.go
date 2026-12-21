@@ -235,6 +235,10 @@ var flowing = blockInfo{name: "water", tiles: [3]Tile{FaceTop: TileWater, FaceSi
 
 // Known reports whether b is a defined block type: a built-in one, or an
 // ID in the custom range (whether a player has painted it or not).
+// Keep says whether a block is one of the Keep's own (KeepStone to
+// Flagstone): only the Keep is built of them.
+func (b BlockID) Keep() bool { return b >= KeepStone && b <= Flagstone }
+
 func (b BlockID) Known() bool { return b < blockCount || b.custom() }
 
 // Solid reports whether the block fills its cell, so nothing can move through

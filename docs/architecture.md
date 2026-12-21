@@ -1011,7 +1011,9 @@ butterflies and fireflies in the air, and fish in the ponds.
   (grass under a crown), shore (grass or sand with water 3 blocks away or
   nearer), water (2 blocks deep or more), and perch (the top of a crown, or
   of something built 2 blocks tall or more: a wall or a roof). No animal is
-  placed in the fogged land, in a dungeon, the grounds or a workshop.
+  placed in the fogged land, in a dungeon, the grounds or a workshop, nor
+  on the Keep: a column whose ground is one of the Keep's blocks, or stands
+  on one (the Crag's grass and trees), is no habitat and no perch.
   Biomes are not built yet: `Terrain.Biome` and each kind's `biomes` are
   the hook, and every kind lives everywhere until biomes exist.
 - **When.** The day's animals are out by day, and the night's (fireflies,

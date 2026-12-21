@@ -91,6 +91,14 @@ func (t Terrain) Column(x, z int) Column {
 			return c
 		}
 		c.OK, c.Surface, c.Ground = true, b, y+1
+		if under := t.W.At(x, y-1, z); b.Keep() || under.Keep() {
+			// The Keep and its Crag, their grass and trees included, are
+			// no animal's habitat and no bird's perch.
+			c.Perch = 0
+			if !b.Keep() {
+				c.Surface = under
+			}
+		}
 		return c
 	}
 	return c

@@ -204,10 +204,11 @@ the Spire's bell at dawn and dusk; light shafts in the Great Hall; spray
 and mist where the waterfalls land; torches and braziers in the wards.
 The land's wildlife (#387, built: see "Wildlife" in
 [Architecture](architecture.md)) lives on the Heart's open land round
-the Crag, below its cliff. No animal is placed on the Keep itself: it is
-all stone, which is no animal's habitat, and birds perch only on trees and
-on what players build. The test `TestAnimalsLiveRoundTheKeepAndNeverOnIt`
-holds both. Its crows and flocks are the start of the towers' birds; a
+the Crag, below its cliff. No animal is placed on the Keep itself: its
+own blocks, and the grass and trees on its Crag, are no animal's habitat
+and no bird's perch (K3, `world.BlockID.Keep`). The tests
+`TestAnimalsLiveRoundTheKeepAndNeverOnIt` and `TestTheKeepIsNoHabitat`
+hold both. Its crows and flocks are the start of the towers' birds; a
 perch on the towers is for a later part.
 
 ## The caverns
@@ -668,7 +669,9 @@ total in either form.
 - **Three waterfalls**, due north, east and west, run from clefts in the
   lip out on a shelf past the furthest spur and fall into pools on the
   Chasm's floor (they are the three of "The layout", item 4; going on
-  into the caverns is K7).
+  into the caverns is K7). The stream runs between rock banks, a brim of
+  rock holds the water at the edge, and a rim of rock rings each pool, so
+  the water is at rest as generated (`flow.TestGeneratedWaterIsAtRest`).
 - **The Chasm's mist** is blue-grey and darkens towards the floor, so it
   reads as depth; it is lit by the hour.
 - **Floors and roads**: the terraces, tower floors and the Hall's
