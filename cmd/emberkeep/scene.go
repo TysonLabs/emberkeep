@@ -516,10 +516,6 @@ func (s *scene) unload() {
 	}
 	s.dropFar()
 	s.dropFarGlow()
-	if s.farLit.Maps != nil {
-		rl.UnloadMaterial(s.farLit)
-		s.farLit = rl.Material{}
-	}
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	glow.Forget(s.material.Shader)

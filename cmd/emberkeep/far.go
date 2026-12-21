@@ -493,7 +493,15 @@ func (s *scene) dropFar() {
 		}
 	}
 	s.far, s.farNow = nil, nil
+	if s.farLit.Maps != nil {
+		unloadFarMaterial(s.farLit)
+		s.farLit = rl.Material{}
+	}
 }
+
+// A hook for the resource-lifetime test: raylib needs a graphics context,
+// while the test only needs to see that the material is released once.
+var unloadFarMaterial = rl.UnloadMaterial
 
 // Kept as a function value so the resource lifecycle can be tested without
 // asking raylib to unload a made-up texture without a graphics context.

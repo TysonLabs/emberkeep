@@ -57,13 +57,19 @@ func TestABeaconIsSeenFromTheFarthestPlot(t *testing.T) {
 	}
 }
 
-func TestClearingFarViewReleasesItsGlowTexture(t *testing.T) {
-	old := unloadFarTexture
-	defer func() { unloadFarTexture = old }()
+func TestClearingFarViewReleasesItsResources(t *testing.T) {
+	oldTexture, oldMaterial := unloadFarTexture, unloadFarMaterial
+	defer func() { unloadFarTexture, unloadFarMaterial = oldTexture, oldMaterial }()
 	var unloaded []rl.Texture2D
 	unloadFarTexture = func(tex rl.Texture2D) { unloaded = append(unloaded, tex) }
+	materials := 0
+	unloadFarMaterial = func(rl.Material) { materials++ }
 
-	s := scene{where: map[[3]int]int{}, glowTex: rl.Texture2D{ID: 37}}
+	s := scene{
+		where:   map[[3]int]int{},
+		glowTex: rl.Texture2D{ID: 37},
+		farLit:  rl.Material{Maps: new(rl.MaterialMap)},
+	}
 	s.clear()
 	if len(unloaded) != 1 || unloaded[0].ID != 37 {
 		t.Fatalf("clear unloaded glow textures %v, want texture 37 once", unloaded)
@@ -71,9 +77,13 @@ func TestClearingFarViewReleasesItsGlowTexture(t *testing.T) {
 	if s.glowTex.ID != 0 {
 		t.Fatalf("clear kept unloaded glow texture %d", s.glowTex.ID)
 	}
+	if materials != 1 || s.farLit.Maps != nil {
+		t.Fatalf("clear unloaded the far-light material %d times and kept maps %v", materials, s.farLit.Maps != nil)
+	}
 	s.dropFarGlow()
-	if len(unloaded) != 1 {
-		t.Fatalf("dropping the cleared glow unloaded it %d times", len(unloaded))
+	s.dropFar()
+	if len(unloaded) != 1 || materials != 1 {
+		t.Fatalf("dropping the cleared resources unloaded the glow %d times and the material %d times", len(unloaded), materials)
 	}
 }
 
