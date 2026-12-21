@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -46,11 +47,11 @@ const sparLevel = 1
 
 // Player health in a run.
 const (
-	playerMost = 100 // health when whole
-	downTime   = 3.0 // how long a downed player stays down, in seconds
-	upHealth   = 50  // the health a player gets up with
-	safeTime   = 1.5 // how long a player who got up cannot be hurt, in seconds
-	calmTime   = 2.0 // after all players were down and are up, how long the creatures wait
+	playerMost = progress.BaseHealth // health when whole, at keeper level 1 with no gear
+	downTime   = 3.0                 // how long a downed player stays down, in seconds
+	upHealth   = 50                  // the health a player gets up with
+	safeTime   = 1.5                 // how long a player who got up cannot be hurt, in seconds
+	calmTime   = 2.0                 // after all players were down and are up, how long the creatures wait
 	// settleReach is how near the place a player got up at a game's Moved
 	// must be before the server takes it again: one sent before the game
 	// heard Up is not. After the safe time it is taken wherever it is.
@@ -431,7 +432,7 @@ func (s *Server) defeat(t *thing, at float64) {
 	if r == nil || r != s.spar {
 		return
 	}
-	s.sparXP(r)
+	s.sparXP(r, t.pos)
 	rest := r.foes[:0]
 	for _, o := range r.foes {
 		if o != t {

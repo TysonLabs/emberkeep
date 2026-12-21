@@ -100,6 +100,8 @@ file from before them lacks the fields too:
 | `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
 | `progress/progress.json` | 1 | `level_power`: `weapon_harm`, `keeper_harm` and `keeper_health` | #367 part 1 |
 | `progress/progress.json` | 1 | `level_power.below_enemy` and `least_harm` | #367 part 2 |
+| `progress/progress.json` | 1 | `awards.daily_first_clear` | #367 part 4 |
+| `gear/gear.json` | 1 | `loot.end_boss.ember_forged_pity` | #367 part 4 |
 | `dungeons/spring.json` | 1 | Each dungeon's and the end's `foe_level` (a foe's `level` is optional) | #367 part 2 |
 | `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
 | `movement/fluidity.json` | 1 | The `relaxed` section | #270 |

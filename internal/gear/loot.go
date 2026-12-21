@@ -41,7 +41,9 @@ func (f Found) Empty() bool {
 // a weapon that drops is of that family, and armour of its line.
 // Fragments forge any piece. Ember essence is more by the worn charm's
 // Essence. A piece that finds the pack full is broken down at once, and
-// what it gives is found in its place.
+// what it gives is found in its place. The end boss's ember-forged piece
+// comes at its chance, and surely after EmberForgedPity defeats without
+// one (Kit.EndBossDry); a piece broken down for a full pack still counts.
 func (k Kit) Loot(t *Tuning, from Source, hand progress.Family, r Rand) (Kit, Found) {
 	n := k.clone()
 	var f Found
@@ -85,10 +87,14 @@ func (k Kit) Loot(t *Tuning, from Source, hand progress.Family, r Rand) (Kit, Fo
 		}
 	case FromEndBoss:
 		essence(l.EndBoss.Essence)
-		if r.Float64() < l.EndBoss.EmberForgedChance {
+		// The chance is rolled every time, so the rolls stay as they
+		// were; the pity makes a dry run's last defeat a sure one.
+		if r.Float64() < l.EndBoss.EmberForgedChance || t.PityLeft(k) == 1 {
 			piece(EmberForged)
+			n.EndBossDry = 0
 		} else {
 			f.Fragments = l.EndBoss.Fragments
+			n.EndBossDry = min(maxCount, n.EndBossDry+1)
 		}
 		f.Embers = l.EndBoss.Embers
 	default:

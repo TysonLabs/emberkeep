@@ -450,7 +450,17 @@ func (s *scene) drawStrip(g *game) {
 	share, words := levelShare(c.Level, c.XP, t.KeeperXP)
 	xx := keeper.X + kw + 12
 	k.Label(xx, keeper.Y-1, words, ui.Small, ui.Plain, ui.Cream)
-	k.Bar(ui.Rect{X: xx, Y: keeper.Y + 17, W: stripXPW, H: 4}, share, ui.Gold)
+	// The bar fills toward the XP, so a gain is seen, and shines when it
+	// fills a level (#367 part 4, stripFill).
+	if f := g.levels.fill; f.set {
+		share = f.share
+	}
+	bar := ui.Rect{X: xx, Y: keeper.Y + 16, W: stripXPW, H: 6}
+	k.Bar(bar, share, ui.Gold)
+	if f := g.levels.fill.flash; f > 0 {
+		shine := float32(f / stripFlashTime)
+		k.Box(bar.Inset(-2), fadedBy(ui.Cream, 0.5*shine), fadedBy(ui.Cream, shine), 1)
+	}
 	pill(k, weapon.X, weapon.Y, stripWeapon(c, f), false)
 	if !g.inMenu() {
 		k.Tooltip(keeper, fmt.Sprintf("Keeper Level %d", c.Level), "Click for your Character (P).")
@@ -478,17 +488,14 @@ func (s *scene) drawRPG(g *game) {
 // worn, with the weapon in hand, as Character shows them: the ones the
 // game has.
 func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Character, hand progress.Family) [][2]string {
-	st := t.Stats(kit, hand)
-	// Levels (#367) add health and damage too: the server's sums
-	// (Server.fit, and the gear's damage times the levels' in
-	// Server.strike).
-	health := playerMost + pt.Health(c.Level) + int(st.Health+0.5)
-	damage := (1+st.Damage/100)*pt.Harm(c, hand) - 1
+	// Levels (#367) add health and damage too: the server's own sum
+	// (gear.Tuning.Might, which Server.fit uses).
+	m := t.Might(kit, c, hand, pt)
 	return [][2]string{
-		{"Health", fmt.Sprint(health)},
-		{"Damage", fmt.Sprintf("+%d%%", percent(damage))},
-		{"Armour", fmt.Sprintf("%.0f", st.Armour)},
-		{"Essence find", fmt.Sprintf("+%.0f%%", st.Essence)},
+		{"Health", fmt.Sprint(m.Health)},
+		{"Damage", fmt.Sprintf("+%d%%", percent(m.Harm-1))},
+		{"Armour", fmt.Sprintf("%.0f", m.Armour)},
+		{"Essence find", fmt.Sprintf("+%.0f%%", m.Essence)},
 	}
 }
 

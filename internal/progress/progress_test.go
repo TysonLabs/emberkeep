@@ -228,6 +228,9 @@ func TestReadRefusesBadTuning(t *testing.T) {
 		"no power":       {`"level_power": {"weapon_harm": 0.06, "keeper_harm": 0.01, "keeper_health": 8, "below_enemy": 0.15, "least_harm": 0.25},`, ``, "level_power"},
 		"below enemy":    {`"below_enemy": 0.15`, `"below_enemy": 0.6`, "level_power: below_enemy"},
 		"least harm":     {`"least_harm": 0.25`, `"least_harm": 0`, "level_power: least_harm"},
+		"daily negative": {`"daily_first_clear": 100`, `"daily_first_clear": -5`, "awards: daily_first_clear"},
+		"no daily": {`,
+    "daily_first_clear": 100`, ``, "daily_first_clear"},
 	} {
 		b := strings.Replace(good, c.from, c.to, 1)
 		if b == good {

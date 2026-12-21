@@ -450,7 +450,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 	}
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
 	for _, p := range r.players {
-		s.award(r, p, s.tuning().Awards.Enemy)
+		s.award(r, p, s.tuning().Awards.Enemy, xpFrom{proto.XPEnemy, t.pos})
 		s.lootFor(r, p, t.loot)
 	}
 	if len(r.foes) > 0 || r.phase != proto.DungeonFight {
@@ -466,10 +466,11 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 	s.enterPhase(r, proto.DungeonOpen, dv.room, at, 0)
 }
 
-// award gives a keeper in a run XP, and adds it to their haul.
-func (s *Server) award(r *run, p *player, xp int) {
+// award gives a keeper in a run XP, from what and where, and adds it to
+// their haul.
+func (s *Server) award(r *run, p *player, xp int, from xpFrom) {
 	g := p.char.Gain(s.tuning(), xp)
-	s.gained(p, g)
+	s.gained(p, g, from)
 	if h := r.delve.hauls[p]; h != nil {
 		h.xp += g.XP
 	}
@@ -491,7 +492,7 @@ func (s *Server) openChest(r *run, pr *prop, at float64) {
 	s.tellIn(r.in, nil, pr.said())
 	tellParty(r, proto.DungeonNote{Note: proto.NoteChest, At: at})
 	for _, p := range r.players {
-		s.award(r, p, s.tuning().Awards.Chest)
+		s.award(r, p, s.tuning().Awards.Chest, xpFrom{proto.XPChest, pr.Pos})
 		s.lootFor(r, p, gear.FromChest)
 	}
 }
@@ -514,9 +515,16 @@ func (s *Server) dungeonWon(r *run, at float64) {
 		tellParty(r, proto.DungeonNote{Note: proto.NoteEmber, At: at})
 	}
 	common := s.challengesDone(r, at)
+	day := s.today()
 	for _, p := range r.players {
-		s.award(r, p, s.tuning().Awards.DungeonClear)
+		s.award(r, p, s.tuning().Awards.DungeonClear, xpFrom{proto.XPClear, p.pos})
 		deeds, changed := p.deeds.Clear(dv.d.ID)
+		// The first clear of this dungeon today gives more (#367 part 4).
+		deeds, first := deeds.FirstToday(dv.d.ID, day)
+		changed = changed || first
+		if first {
+			s.award(r, p, s.tuning().Awards.DailyFirstClear, xpFrom{proto.XPDaily, p.pos})
+		}
 		done := common
 		if s.braveAndBold(r, p) {
 			done = append(slices.Clone(common), dungeon.BraveAndBold)

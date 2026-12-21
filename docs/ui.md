@@ -278,7 +278,9 @@ From the top down:
 
 Subtle and consistent: one sound each for open, close, hover and confirm.
 Nothing loud or cartoonish, unless that becomes a deliberate tone. No
-sound exists in the game yet (roadmap, foundation step I).
+sound exists in the game yet (roadmap, foundation step I). Named cues
+wait for it in the code (`soundCue` in `cmd/emberkeep/grind.go`):
+`level_up`, at a keeper or weapon level gained (#367 part 4).
 
 ## The game's screens
 
@@ -1487,11 +1489,37 @@ Guide since #337. Code: `cmd/emberkeep/progress.go` (the page) and
 ### Levels
 
 Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
-`cmd/emberkeep/levels.go`.
+`cmd/emberkeep/levels.go`, and `grind.go` for #367 part 4.
 
-- **+XP:** each XP the server gives (Progress.XP) rises in gold under the
-  top middle of the screen, "+30 XP" with a small sparkle, over 1.2 s. The
-  first Progress after joining shows nothing.
+- **+XP from what gave it** (#367 part 4): each XP the server gives
+  rises in gold, outlined, with a small sparkle, from where it came from
+  (Progress.For and At): over a beaten enemy or an opened chest, "+10 XP"
+  in `body` (16) so a fight with many foes stays clear; a dungeon's
+  clear in the middle of the screen at 40% of its height, "+100 XP" in
+  `heading` (20), since the keeper's own head is out of sight in first
+  person; the day's first clear the same, with "First clear today!" in
+  cream under it. Each rises 1.2 blocks (48 units in the middle) over
+  1.4 s, fast then slowing, and fades in its last third. Two that start
+  at one place together stack, the newer above. One behind the camera or
+  more than 40 blocks away is not drawn. A gain that does not say where
+  rises under the top middle as before, "+30 XP", over 1.2 s. The first
+  Progress after joining shows nothing. With Reduced motion they do not
+  rise.
+- **The HUD strip's XP bar fills** (#367 part 4, `stripFill`): it moves
+  toward the keeper's XP at 1.5 bars a second instead of jumping. A
+  level gained fills it to the end, then it shines (a cream box round it
+  that fades over 0.6 s) and fills again from 0. The bar is 6 high.
+  With Reduced motion it is there at once.
+- **The level-up moment** (#367 part 4): with each Progress that gains a
+  keeper or weapon level, gold light bursts round the keeper for 1.4 s
+  (`level_up` in `data/effects/abilities.json`: a flash at the chest, a
+  gold ring at the feet, gold motes rising round them and a few
+  sparkles). In first person, where the keeper cannot see their feet,
+  the screen's edges glow gold for as long (22% of the height in from
+  each edge, 55% at most, fading); light, so Reduced motion keeps it.
+  The sound cue `level_up` is named and called (`soundCue`); it plays
+  nothing until the game has sound (#189). `-screenshot … -fight -menu
+  levelup` (with `-third` for the burst) takes a picture of the moment.
 - **Level-up banners:** a panel at the top middle, gold edge and words,
   for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
   [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
@@ -1587,11 +1615,18 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   tile's edge too). The Weapon tile says "Bow · Lv 6" and "In hand", with
   a gold edge. An empty slot is dashed: "Empty", "Find in Spring
   dungeons!". A click on a slot opens Inventory with only that slot's
-  pieces ("Show all" lists them all again). At the right, KEEPER STATS:
-  four tiles of the stats the game has, from the gear worn with the
-  weapon in hand: Health (100, the keeper level's and the gear's, in
-  green), Damage "+n%" (the levels' and the gear's together, as the
-  server multiplies them, #367), Armour and Essence find "+n%". EQUIPPED
+  pieces ("Show all" lists them all again). At the foot of EQUIPPED GEAR,
+  a card 36 high (#367 part 4): a gold flame and "Ember-Forged piece:
+  sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
+  gold, "Your next Nature Elemental win gives an Ember-Forged piece!"
+  (`gear.Tuning.PityLeft`). At the right, KEEPER STATS:
+  five tiles, from the levels and the gear worn with the weapon in hand,
+  all from the server's own sum (`gear.Tuning.Might`): **Power** first,
+  gold-edged with a gold number (#367 part 4: harm times the harm the
+  keeper can take, 100 for a new keeper; its tooltip says so), Health
+  (100, the keeper level's and the gear's, in green), Damage "+n%" (the
+  levels' and the gear's together, as the server multiplies them,
+  #367), Armour and Essence find "+n%". EQUIPPED
   WEAPON (what its level gives at the right, see "What levels give"): a gold-edged card with
   its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
@@ -1664,7 +1699,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   waits to be picked, and on Inventory after gear is found (a Found with
   a piece) until Inventory is opened.
 - **The HUD strip** (`stripAt`, 40 high): a dark panel with a gold "Lv 4
-  Keeper" pill (dark words), "120 / 400 XP" in cream over a thin gold
+  Keeper" pill (dark words), "120 / 400 XP" in cream over a gold (it fills, see "Levels")
   bar, and a gold-edged pill of the weapon in hand, "Bow · Lv 6". In
   fighting mode it is above the player's health; in build mode above the
   build bar's left end, and higher when it would meet the Tab prompt. It

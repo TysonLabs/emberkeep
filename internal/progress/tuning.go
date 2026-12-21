@@ -32,6 +32,11 @@ const version = 1
 // MaxLevel is the highest keeper level and weapon level in Season 1.
 const MaxLevel = 10
 
+// BaseHealth is a keeper's most health at keeper level 1 with no gear: the
+// server's and the game's one number for it. Levels and gear add to it
+// (gear.Tuning.Might).
+const BaseHealth = 100
+
 // Perks is how many perk levels a weapon family has: 3, 5, 7 and 9 to
 // start with. At each the keeper picks one of two.
 const Perks = 4
@@ -156,6 +161,10 @@ type Awards struct {
 	// practice rather than the grind (#322 open question 2).
 	SparEnemy    int `json:"spar_enemy"`
 	SparDailyCap int `json:"spar_daily_cap"`
+	// DailyFirstClear is the extra XP a keeper's first clear of each
+	// dungeon on a day gives (#367 part 4), on top of DungeonClear. The
+	// day is the server's own (Server.today), as for SparDailyCap.
+	DailyFirstClear int `json:"daily_first_clear"`
 }
 
 // Kind is one weapon family's perks and masteries.
@@ -223,7 +232,7 @@ func (t *Tuning) check() error {
 	for _, v := range []struct {
 		name string
 		xp   int
-	}{{"enemy", a.Enemy}, {"chest", a.Chest}, {"dungeon_clear", a.DungeonClear}, {"boss", a.Boss}, {"spar_enemy", a.SparEnemy}, {"spar_daily_cap", a.SparDailyCap}} {
+	}{{"enemy", a.Enemy}, {"chest", a.Chest}, {"dungeon_clear", a.DungeonClear}, {"boss", a.Boss}, {"spar_enemy", a.SparEnemy}, {"spar_daily_cap", a.SparDailyCap}, {"daily_first_clear", a.DailyFirstClear}} {
 		if v.xp < 0 || v.xp > 1e5 {
 			return fmt.Errorf("awards: %s: %d is not from 0 to 100000", v.name, v.xp)
 		}

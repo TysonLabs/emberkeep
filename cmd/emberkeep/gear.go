@@ -474,6 +474,7 @@ func sampleKit() gear.Kit {
 		k.Pieces = append(k.Pieces, p)
 		return p.ID
 	}
+	k.EndBossDry = 8 // Character's Ember-Forged card says "within 3" (#367 part 4)
 	k.Worn[gear.Head] = add(gear.Piece{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3})
 	k.Worn[gear.Chest] = add(gear.Piece{Slot: gear.Chest, Quality: gear.Common, Line: gear.Ranged, Armour: 4, Health: 5})
 	add(gear.Piece{Slot: gear.Chest, Quality: gear.Uncommon, Line: gear.Melee, Armour: 11, Health: 9})

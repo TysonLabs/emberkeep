@@ -1374,7 +1374,13 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   Shot and the end boss's glow multiply on top where the blow lands.
   Healing is not made more. `Tuning.Health(level)` is `keeper_health` ×
   (keeper level − 1), added to the most health with the gear's
-  (`Server.fit`, `player.most`): 172 at level 10. A keeper level gained
+  (`Server.fit`, `player.most`): 172 at level 10. The sum of most health
+  and of harm (the gear's damage times the levels') is
+  `gear.Tuning.Might`, once: `Server.fit` takes the health from it, and
+  the game's Character screen its numbers and its Power (#367 part 4,
+  `Might.Power`: harm × health × (100 + armour)/100, 100 for a new
+  keeper). `progress.BaseHealth` (100) is the one base health of the
+  server's `playerMost` and the game's. A keeper level gained
   (`Server.gained`, `levelHealth`) makes the keeper whole at the new most
   outside a run; in a Sparring or dungeon run it adds the health gained
   to what they have (not while down) and tells everyone in the run's
@@ -1392,7 +1398,18 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   each pick (kept or not, so the game shows what is kept) and after each
   gain. `XP` is the gain, for the game's "+XP"; the game compares levels
   with the last `Progress` to show a level-up. It keeps the last one as
-  `game.progress`.
+  `game.progress`. Since protocol 16 (#367 part 4) a gain says what gave
+  it and where (`For`, `At`; `Server.gained` takes an `xpFrom`): an
+  enemy (`XPEnemy`, at its feet, in a dungeon or Sparring), a chest
+  (`XPChest`, at the chest), a dungeon's clear (`XPClear`) and the day's
+  first clear (`XPDaily`), both at the keeper's feet. `XPNone` is a pick
+  or the join.
+- **The first clear of the day** (#367 part 4): in `Server.dungeonWon`,
+  `Deeds.FirstToday(dungeon, Server.today())` says whether this is the
+  keeper's first clear of that dungeon on the server's day; if so they
+  also get `awards.daily_first_clear` XP, in the haul too. The day and
+  the dungeons cleared on it are kept in the deeds (`Deeds.Day`,
+  `Deeds.Today`), so a restart does not give it twice.
 - The record (`Character.Append`, `progress.ReadRecord`) has a form of
   its own, now 1, so #325 can add tier progress without a new world
   form. Gear has a record of its own (see "Season 1 gear"). The saved
@@ -1407,7 +1424,7 @@ and the reader is strict (`internal/strictjson`).
 | Field | What it is | Range |
 |---|---|---|
 | `keeper_xp_to_next`, `weapon_xp_to_next` | XP from each level to the next: 9 numbers, from 1→2 to 9→10 | 1 to 1000000 |
-| `awards` | XP for a dungeon `enemy`, a `chest`, a `dungeon_clear`, the `boss`, a Sparring creature (`spar_enemy`), and the most Sparring gives a keeper in a day (`spar_daily_cap`) | 0 to 100000 |
+| `awards` | XP for a dungeon `enemy`, a `chest`, a `dungeon_clear`, the `boss`, a Sparring creature (`spar_enemy`), the most Sparring gives a keeper in a day (`spar_daily_cap`), and the more each dungeon's first clear of a day gives (`daily_first_clear`, #367 part 4) | 0 to 100000 |
 | `skill_levels` | The 4 weapon levels that bring a new skill; Season 1 shows them as coming soon | 2 to 10 |
 | `perk_levels` | The 4 weapon levels at which a perk is picked, in order | 2 to 10 |
 | `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
@@ -1626,8 +1643,10 @@ pieces, materials, ember essence, fragments and embers
   The server trusts nothing: package gear checks the piece is the
   keeper's, the slot and line can be made, and the cost is theirs.
 - **The record** (`Kit.Append`, `gear.ReadRecord`) has its own form,
-  now 1: the next ID, essence, fragments and embers, the materials
-  (sorted by id), the pieces, then the ID worn in each slot. Reading
+  now 2: the next ID, essence, fragments and embers, the materials
+  (sorted by id), the pieces, the ID worn in each slot, then (form 2,
+  #367 part 4) `EndBossDry`, the end-boss defeats in a row without an
+  Ember-Forged piece. Form 1 is still read, with the count at 0. Reading
   trusts nothing: a number out of range, a material the data does not
   have, a piece that cannot be (cloth not common armour, a gild on a
   piece that is not ember-forged, an ID of 0, twice or not below the
@@ -1654,7 +1673,7 @@ field is required, `note` is optional, and the reader is strict):
 | `forge_fragments` | Fragments to forge a piece | 1 to 1000 |
 | `break_down` | `fragments` from a second ember-forged piece; `essence` by quality from any other | 1 to below `forge_fragments`; 1 to 1000000 |
 | `pack_size` | The most pieces in the pack | 1 to 200 |
-| `loot` | `enemy`, `strong_enemy`, `boss`: `essence` range, a `material`, its `chance` and `count`; `chest`: `essence`, `piece_chance`, `uncommon_share`; `end_boss`: `essence`, `fragments`, `ember_forged_chance`, `embers` | essence at least 1: every run gives some; chances 0 to 1 |
+| `loot` | `enemy`, `strong_enemy`, `boss`: `essence` range, a `material`, its `chance` and `count`; `chest`: `essence`, `piece_chance`, `uncommon_share`; `end_boss`: `essence`, `fragments`, `ember_forged_chance`, `ember_forged_pity` (#367 part 4: the most defeats in a row without an Ember-Forged piece; the next always gives one, `Kit.Loot`, `Tuning.PityLeft`), `embers` | essence at least 1: every run gives some; chances 0 to 1; `ember_forged_pity` 1 to 100 |
 
 The numbers are a draft to tune by playtest. The item names other than
 the weapons' are drafts for the Player Experience lead.
@@ -1755,9 +1774,11 @@ one from the Game Guide, from anywhere; the server runs it
   `DungeonState`, notes and hauls go to the run's keepers; things and
   props to everyone in its world.
 - **The deeds record** (`Deeds.Append`, `dungeon.ReadDeeds`) has its own
-  form, now 2: how many dungeons cleared and challenges done, then each
+  form, now 3: how many dungeons cleared and challenges done, then each
   id with its length, sorted and each once, then the hearth's tier (0 or
-  1, `MaxHearth`). Form 1 is still read, with the hearth at 0. Reading trusts nothing: an
+  1, `MaxHearth`), then (form 3, #367 part 4) the day of the last clear
+  and the dungeons cleared on it, as the other lists. Forms 1 and 2 are
+  still read, with the hearth at 0 (form 1) and no day. Reading trusts nothing: a day past 2^40, an
   id that is not lower case letters, digits and _, longer than 40, out of
   order or twice, more than 64 of either, or a short record stop the
   world from loading.
