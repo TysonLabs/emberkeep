@@ -85,6 +85,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |
 | `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
 | `internal/flycam` | The free-flying camera's maths |
+| `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts and swims. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
@@ -864,6 +865,38 @@ storage and the server; the game's painter is described in
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.
 
+## Day and night (#400)
+
+The land has a day and a night: one clock on the server for every
+player.
+
+- **The server owns the time.** It counts the phase of the day, 0 at
+  sunrise to 1 at the next, on with `Tick` (`internal/server/daytime.go`),
+  keeps it in the saved world (form 13), and tells every player
+  (`proto.Clock`, protocol 20) when they join and every 30 seconds
+  (`proto.ClockEvery`). A game runs the clock on itself between
+  (`daytime.Clock`), so every player sees the same hour. Nothing the
+  server decides depends on the hour.
+- **A short, gentle night.** A whole day takes 20 real minutes
+  (`day_minutes`; the host sets it with `-day-minutes`, 2 to 240). The day,
+  06:00 to 18:00, takes 75% of it (`day_share`): 15 minutes. The evening,
+  the night and the dawn share the other 5, and real dark (19:30 to 05:00)
+  is about 4 minutes. The night is never black: the sky's light stays at
+  a third or more of the day's, blue, and the moon's light takes the sun's
+  part. A new world starts at 08:00.
+- **The look by the hour.** `internal/daytime` reads
+  `data/daytime/daytime.json`: keys at some hours, each with the sky's
+  colour overhead, the horizon's (which is also the fog's), the share of
+  the day's sky light and sun light for each colour, and how bright the
+  stars are. Between two keys the look is mixed, smoothly (`At`). Where
+  the sun is (`Sun`): it rises low towards -z, passes high over and sets
+  towards +z, on a circle tipped 25° from overhead and turned so it passes
+  through the direction the land's shadows are cast from at 14:00; the
+  moon is opposite. The game does not draw the hour yet (#400, the next
+  part); the night's animals already follow it.
+- **Other worlds.** The workshop, the training grounds and the dungeons
+  keep the full day; the hour is the land's.
+
 ## Wildlife (#387)
 
 Harmless animals make the land feel alive: rabbits, squirrels, deer and
@@ -887,10 +920,11 @@ butterflies and fireflies in the air, and fish in the ponds.
   placed in the fogged land, in a dungeon, the grounds or a workshop.
   Biomes are not built yet: `Terrain.Biome` and each kind's `biomes` are
   the hook, and every kind lives everywhere until biomes exist.
-- **When.** The world has no night yet: the sun does not move. The day's
-  animals are out. `Herd.SetNight` brings the night's (fireflies, owls,
-  and the frogs, deer and fish that are out at any time); `-wildlife night`
-  shows them, until the world has a night.
+- **When.** The day's animals are out by day, and the night's (fireflies,
+  owls, and the frogs, deer and fish that are out at any time) from 19:30
+  to 05:00 on the land's clock (`daytime.Tuning.Night`, #400): the game
+  calls `Herd.SetNight` each frame. `-wildlife night` shows the night's at
+  any hour, for pictures.
 - **How they act.** A keeper nearer than a kind's `shy_blocks` frightens
   it. A keeper running faster than `running_blocks_s` (11; a walk is 9, a
   sprint 14) frightens it from `wary_blocks`. So a keeper who walks can

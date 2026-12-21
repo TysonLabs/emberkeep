@@ -252,6 +252,7 @@ func (s *Server) Tick(dt float64) {
 		return
 	}
 	s.now += math.Min(dt, maxTick)
+	s.passDay(math.Min(dt, maxTick))
 	// Move timed phases on before resolving blows. A blow is judged at its
 	// planned landing time, so one due after a spawn cue must land in the
 	// fight even when this Tick is the first to notice both boundaries.

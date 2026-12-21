@@ -22,9 +22,9 @@ import (
 
 // The -wildlife choices.
 const (
-	wildOn    = "on"    // the animals of the time of day: by day, as the world has no night yet
+	wildOn    = "on"    // the animals of the time of day (#400)
 	wildOff   = "off"   // no animals, to compare frame times on the bench
-	wildNight = "night" // the night's animals, until the world has a night of its own
+	wildNight = "night" // the night's animals at any hour, for pictures
 	// wildGallery is one of each animal in a row in front of the camera,
 	// standing still, to check their figures in a picture.
 	wildGallery = "gallery"
@@ -133,6 +133,7 @@ type wild struct {
 	drawn    int // animals drawn in the last frame
 	on       bool
 	valley   *world.World // the world the animals are in, for their light
+	night    bool         // -wildlife night: the night's animals at any hour
 	gallery  bool         // -wildlife gallery: lineup is drawn, and no herd
 	lineup   []*wildlife.Animal
 }
@@ -141,7 +142,7 @@ type wild struct {
 // graphics card. The window must be open.
 func newWild(seed uint32, mode string) *wild {
 	t := wildlife.Built()
-	w := &wild{herd: wildlife.New(t, seed), on: mode != wildOff, gallery: mode == wildGallery, material: rl.LoadMaterialDefault()}
+	w := &wild{herd: wildlife.New(t, seed), on: mode != wildOff, gallery: mode == wildGallery, night: mode == wildNight, material: rl.LoadMaterialDefault()}
 	w.herd.SetNight(mode == wildNight)
 	w.meshes = make([][][]rl.Mesh, len(t.Kinds))
 	for i, k := range t.Kinds {
@@ -173,6 +174,7 @@ func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
 		return
 	}
 	w.valley = g.valley
+	w.herd.SetNight(w.night || g.night())
 	land := g.land
 	terrain := wildlife.Terrain{W: g.valley, Allowed: func(x, z int) bool {
 		return land.Mist(float64(x)+0.5, float64(z)+0.5) == 0

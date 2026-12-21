@@ -27,8 +27,9 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 19
+emberkeep-server 0.8.7, protocol 20
 made a new world with seed 2917884501: 12 places (3.4s)
+a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
 no password is set: anyone who can reach this address can join
@@ -44,6 +45,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-addr <address>` | The address to listen on. Default `:27400`: port 27400 on every address of the computer |
 | `-seed <n>` | The seed of a new world. Default: one picked at random. A saved world keeps its own |
 | `-save-every <time>` | How often the world is saved if it changed. Default `1m` |
+| `-day-minutes <n>` | How long a whole day and night takes on the land, in real minutes, from 2 to 240. Default 20. The night is about a quarter of it. Every player sees the same hour (#400) |
 | `-log <file>` | The file the log is kept in, as well as being printed. Default: `logs/server.log` in the world's folder. `none` keeps no file. See [Logs](logs.md) |
 | `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
@@ -51,11 +53,12 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 19: water flows (#388), and its new block types
-(flowing and falling water) are in the chunks the server sends, which an
-older game does not know. Protocol 18 added `Guarded` and `Warded` (#371
-S3): a keeper's raised shield and ward, so every game shows them.
-Protocol 17: the world is 1792 blocks (896 m) across, with
+version is protocol 20: it adds `Clock`, the time of day on the land
+(#400). Protocol 19: water flows (#388), and its new block types (flowing
+and falling water) are in the chunks the server sends, which an older
+game does not know. Protocol 18 added `Guarded` and `Warded` (#371 S3): a
+keeper's raised shield and ward, so every game shows them. Protocol 17:
+the world is 1792 blocks (896 m) across, with
 hexagons of 1.25 acres, a Heart of 37 of them and players' land round it
 (#368), so a game and a server that disagree on the world's layout cannot
 play together. Protocol 16 added `For` and `At` on `Progress` (#367 part
@@ -212,6 +215,8 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - A save is written under another name and put in place in one step. A
   power cut during a save leaves the file that was there.
 - The file from the save before is kept as `world.emberkeep.bak`.
+- It holds the time of day (#400), so the land goes on at the same hour
+  after a restart.
 - It holds each player's blueprints, with their names, what each player
   has built in their workshop, and each player's own painted blocks (My
   Blocks), each player's build bar, and each keeper's Season 1 progress:
@@ -222,11 +227,12 @@ The world is one file, `world.emberkeep`, in the server's folder.
   hearth holds the Spring Ember (#325, inside the same record, so the
   file is still form 8; a record saved before reads as not upgraded).
   Form 10 is the world 512 blocks tall and 1792 blocks across,
-  with hexagons of 1.25 acres and a Heart of 37 of them (#368). The file
-  is form 12: form 10 with flowing water (#388), its flowing blocks and the
-  cells the water still has to look at, so water filling a hole goes on
-  after a restart.
-- **This server reads form 12 only.** A world saved by 0.8.6 or older
+  with hexagons of 1.25 acres and a Heart of 37 of them (#368). Form 12
+  is form 10 with flowing water (#388), its flowing blocks and the cells
+  the water still has to look at, so water filling a hole goes on after a
+  restart. The file is form 13: form 12 with the time of day (#400).
+- **This server reads forms 12 and 13.** A form 12 world starts at 08:00.
+  A world saved by 0.8.6 or older
   (forms 1 to 9) had players' land where the Heart now is, so it cannot
   be opened. A world of form 10 or 11 (made by a build of main before #388, never
   released) has waterfalls of still water, which would pour out sideways

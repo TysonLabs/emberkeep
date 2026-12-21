@@ -253,7 +253,7 @@ func formOne(form uint64) []byte {
 // (#368), is refused with a message that says to start a new
 // world, not read into the wrong places.
 func TestAWorldOfAnOlderFormIsRefused(t *testing.T) {
-	for form := uint64(1); form < saveForm; form++ {
+	for form := uint64(1); form < oldestForm; form++ {
 		_, err := Load(bytes.NewReader(formOne(form)), 0)
 		if !errors.Is(err, ErrOldWorld) || !errors.Is(err, ErrSave) || !strings.Contains(err.Error(), "start a new world") {
 			t.Errorf("form %d: %v", form, err)

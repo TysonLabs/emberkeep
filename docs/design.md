@@ -111,6 +111,23 @@ valley looks and plays differently in each season.
 - The server also picks the weather: clear, rain, snow, fog, or storm.
 - A year is a full cycle of four seasons. Each winter is harsher than the last.
 
+### Day and night (#400)
+
+- **Every player sees the same hour.** The server keeps the time of day
+  and tells each game. The sun and the moon go across the sky, the sky
+  turns gold and pink at sunrise and sunset, and stars come out at night.
+- **A short, gentle night for kids.** A whole day takes 20 minutes: 15 of
+  day, and 5 for the evening, the night and the dawn, of which about 4
+  are dark. The night is a deep blue, never black: the land stays easy to
+  see and walk in. The host can make the day longer or shorter
+  (`-day-minutes`, in [Hosting a server](server.md)).
+- **Night is for the eye only, for now.** Fireflies and owls come out at
+  night (#387). Monsters, building and fights do not change at night. The
+  workshop, the training grounds and the dungeons keep the day's light.
+- **Light to build with** (#400, the next part): torches, lanterns and lit
+  windows light what is round them, and hearths glow, so a keeper's
+  plot and the Keep shine at night.
+
 ### A dungeon for each season
 
 | Season | Dungeon |
@@ -1187,8 +1204,8 @@ settled.
   heart included: rabbits and deer in the open, squirrels and deer in the
   woods, frogs on the shores of ponds, fish in them, songbirds and crows
   on trees, roofs and walls and in flocks crossing the sky, and
-  butterflies over the grass. By night (when the world has one) fireflies
-  and owls come out and the day's animals rest. They react to keepers: a
+  butterflies over the grass. By night fireflies and owls come out and
+  the day's animals rest. They react to keepers: a
   keeper who walks can come close, one who sprints sends them off, and
   birds take off together. They never block building, fighting or
   movement, and nothing can harm them: there is no defeat or blood. Each

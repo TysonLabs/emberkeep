@@ -115,12 +115,17 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer link.Close()
-	// The other events are the new player's build bar (#311), their
-	// Season 1 progress (#322), their starting gear (#323), their
-	// dungeon deeds (#324), their health and their party (#326).
-	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 6 {
+	// The other events are the time of day (#400), the new player's
+	// build bar (#311), their Season 1 progress (#322), their starting
+	// gear (#323), their dungeon deeds (#324), their health and their
+	// party (#326).
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 7 {
 		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
 	}
+	if c, ok := rest[0].(proto.Clock); !ok || c.Length <= 0 {
+		t.Errorf("the first other event is %#v, want the time of day", rest[0])
+	}
+	rest = rest[1:]
 	if bar, ok := rest[0].(proto.Bar); !ok || bar.Seq != 0 || bar.Slots != proto.DefaultBar() {
 		t.Errorf("the first other event is %#v, want the default bar", rest[0])
 	}

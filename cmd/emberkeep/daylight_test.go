@@ -1,0 +1,43 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/daytime"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// The game shows the server's hour on the land (#400), runs it on between
+// the server's Clocks, and keeps the full day in the other worlds.
+func TestTheGameShowsTheServersHour(t *testing.T) {
+	d := daytime.Built()
+	now := 100.0
+	g := &game{wall: func() float64 { return now }}
+	g.at.realm = proto.Land
+	if h := g.hour(); h != d.StartHour {
+		t.Fatalf("before the server says, the hour is %g, want the start hour %g", h, d.StartHour)
+	}
+	g.hearClock(proto.Clock{Phase: d.Phase(21), Length: 1200})
+	if h := g.hour(); math.Abs(h-21) > 1e-9 {
+		t.Fatalf("the server said 21:00, the game shows %g", h)
+	}
+	if !g.night() {
+		t.Fatal("at 21:00 the night's animals are not out")
+	}
+	// The clock runs on: a quarter of the night's real time later it is
+	// three hours on.
+	now += 0.25 * (1 - d.DayShare) * 1200
+	if h := g.hour(); math.Abs(h-0) > 1e-9 && math.Abs(h-24) > 1e-9 {
+		t.Fatalf("five minutes of night on the hour is %g, want midnight", h)
+	}
+	// Nonsense from the server is not taken.
+	g.hearClock(proto.Clock{Phase: math.NaN(), Length: 1200})
+	if h := g.hour(); math.IsNaN(h) {
+		t.Fatal("a NaN phase was taken")
+	}
+	g.at.realm = proto.Workshop
+	if h := g.hour(); h != otherWorldHour || g.night() {
+		t.Fatalf("in the workshop the hour is %g, want the full day", h)
+	}
+}

@@ -90,3 +90,11 @@ var Dungeons embed.FS
 //
 //go:embed wildlife/*.json
 var Wildlife embed.FS
+
+// Daytime holds the day and night (#400): daytime/daytime.json, how long a
+// day takes, how much of it is night, the hour a new world starts at, and
+// the colours of the sky and its light through the hours. See
+// "daytime/daytime.json" in docs/tooling.md.
+//
+//go:embed daytime/*.json
+var Daytime embed.FS

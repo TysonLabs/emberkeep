@@ -60,7 +60,9 @@ import (
 // keeper's raised shield and ward.
 // Version 19 (#388) has flowing water: the block types world.Flow1 to
 // world.Falling, in chunks, which an older game does not know.
-const Version = 19
+// Version 20 (#400) added Clock: the time of day on the land, which the
+// server owns.
+const Version = 20
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -441,6 +443,21 @@ type Welcome struct {
 	// it is now. A game has the world when it has taken that many.
 	Chunks int
 }
+
+// Clock says what time of day it is on the land (protocol 20, #400), so
+// every player sees the same hour: Phase is the phase of the day, from 0
+// at sunrise to 1 at the next (internal/daytime), and Length how many
+// seconds a whole day takes, 0 for a day that stands still. A game runs
+// the clock on itself between Clocks. The server sends one when a player
+// joins and every ClockEvery seconds after.
+type Clock struct {
+	Phase  float64
+	Length float64
+}
+
+// ClockEvery is how often, in seconds, the server sends the time of day
+// again, so a game's clock never drifts far from the server's.
+const ClockEvery = 30
 
 // Chunk gives the blocks of one chunk, as world.AppendChunk writes them.
 // It replaces whatever the client had there.
@@ -1092,6 +1109,7 @@ func (Blueprint) event()     {}
 func (MyBlock) event()       {}
 func (Bar) event()           {}
 func (Welcome) event()       {}
+func (Clock) event()         {}
 func (Chunk) event()         {}
 func (Player) event()        {}
 func (Gone) event()          {}
