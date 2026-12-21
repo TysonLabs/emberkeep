@@ -1,6 +1,7 @@
 package combat
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"regexp"
@@ -119,6 +120,33 @@ type skillFile struct {
 	Self   bool    `json:"self,omitempty"`
 	Around *Around `json:"around,omitempty"`
 	Burn   *Burn   `json:"burn,omitempty"`
+
+	// These distinguish an omitted optional number (the old shape) from
+	// an explicit zero, which is outside the field's range.
+	shotCountSet bool
+	spotFirstSet bool
+}
+
+// UnmarshalJSON remembers whether S2's optional numeric fields were
+// written. Their zero value keeps older shots and spots unchanged, but a
+// file that writes zero must still fail their 1-based validation.
+func (sf *skillFile) UnmarshalJSON(b []byte) error {
+	type plain skillFile
+	var v plain
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	var raw struct {
+		Shot map[string]json.RawMessage `json:"shot"`
+		Spot map[string]json.RawMessage `json:"spot"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	*sf = skillFile(v)
+	_, sf.shotCountSet = raw.Shot["count"]
+	_, sf.spotFirstSet = raw.Spot["first_harm"]
+	return nil
 }
 
 type weaponFile struct {
@@ -303,7 +331,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.shot.burn: harm 1 to 100, ticks 1 to 20, every_seconds 0.1 to 5", at)
 		}
 		switch {
-		case sh.Count < 0 || sh.Count > 5:
+		case sf.shotCountSet && (sh.Count < 1 || sh.Count > 5):
 			return s, fmt.Errorf("%s.shot: count %d is not from 1 to 5", at, sh.Count)
 		case sh.Count > 1 && !(sh.Spread >= 4 && sh.Spread <= 30):
 			return s, fmt.Errorf("%s.shot: spread_deg %v is not from 4 to 30", at, sh.Spread)
@@ -362,7 +390,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.spot: every_seconds 0.1 to 5, and seconds from every_seconds to 30", at)
 		case sp.Heal < 0 || sp.Heal > 100:
 			return s, fmt.Errorf("%s.spot: heal %d is not from 0 to 100", at, sp.Heal)
-		case sp.FirstHarm < 0 || sp.FirstHarm > 1000:
+		case sf.spotFirstSet && (sp.FirstHarm < 1 || sp.FirstHarm > 1000):
 			return s, fmt.Errorf("%s.spot: first_harm %d is not from 1 to 1000", at, sp.FirstHarm)
 		case (sp.Heal > 0) == (sf.Harm > 0 || sp.FirstHarm > 0):
 			return s, fmt.Errorf("%s: a spot either harms enemies (harm, first_harm) or heals friends (heal), never both and not neither (rule 9)", at)

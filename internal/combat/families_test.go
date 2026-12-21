@@ -155,6 +155,7 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"old skill field": {`"skills": [{
         "id": "burning_ground",`, `"skill": [{
         "id": "burning_ground",`, "unknown field"},
+		"unknown skill field": {`"id": "burning_ground",`, `"id": "burning_ground", "bogus": 1,`, "unknown field"},
 		// The shapes of S2 (#371).
 		"self shot": {`"name": "Triple Shot",`, `"name": "Triple Shot", "self": true,`, "a self skill is not aimed"},
 		"around unaimed": {`"self": true,
@@ -173,7 +174,9 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"strip range":    {`"strip": {"length_blocks": 10, "width_blocks": 2},`, `"strip": {"length_blocks": 10, "width_blocks": 2}, "range_blocks": 10,`, "no range_blocks"},
 		"healing meteor": {`"first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 0}`, `"first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 3}`, "rule 9"},
 		"huge meteor":    {`"first_harm": 40`, `"first_harm": 4000`, "first_harm 4000"},
+		"zero meteor":    {`"first_harm": 40`, `"first_harm": 0`, "first_harm 0"},
 		"six arrows":     {`"count": 3`, `"count": 6`, "count 6"},
+		"zero arrows":    {`"count": 3`, `"count": 0`, "count 0"},
 		"no spread":      {`"count": 3, "spread_deg": 12`, `"count": 3`, "spread_deg 0"},
 		"spread alone":   {`"count": 3, "spread_deg": 12`, `"spread_deg": 12`, "for a count of 2 or more"},
 		"melee no shape": {`,

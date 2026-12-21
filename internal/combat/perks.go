@@ -160,8 +160,9 @@ func StepShare(f progress.Family, bonus Bonus) float64 {
 }
 
 // Stronger gives a blow's skill with damage percent more harm, from the
-// keeper's worn weapon (#323): its hits and a shot's burn. Healing is not
-// harm and stays as it is. The skill given is a copy; s is not changed.
+// keeper's worn weapon (#323): its hits, a spot's first harm and its own
+// or a shot's burn. Healing is not harm and stays as it is. The skill
+// given is a copy; s is not changed.
 func Stronger(s *Skill, damage float64) *Skill {
 	if s == nil || damage == 0 {
 		return s
@@ -169,6 +170,16 @@ func Stronger(s *Skill, damage float64) *Skill {
 	more := func(h int) int { return gear.Harm(h, damage) }
 	c := *s
 	c.Harm = more(c.Harm)
+	if c.Burn != nil {
+		b := *c.Burn
+		b.Harm = more(b.Harm)
+		c.Burn = &b
+	}
+	if c.Spot != nil && c.Spot.FirstHarm > 0 {
+		sp := *c.Spot
+		sp.FirstHarm = more(sp.FirstHarm)
+		c.Spot = &sp
+	}
 	if c.Shot != nil && c.Shot.Burn != nil {
 		sh, b := *c.Shot, *c.Shot.Burn
 		b.Harm = more(b.Harm)
