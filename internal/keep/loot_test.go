@@ -122,10 +122,15 @@ func TestLootAndBountiesMistakesAreRefused(t *testing.T) {
 		{"bounties", `"ward": "Barracks Ward", "creature": "cinderhound"`, `"ward": "Barracks Ward", "creature": "mire_newt"`, "bounties[2].goal.creature"},
 		{"bounties", `"ward": "Garden Ward", "count": 8`, `"ward": "Rose Ward", "count": 8`, "bounties[0].goal.ward"},
 		{"bounties", `"ward": "Middle Ward", "count": 1}`, `"ward": "Middle Ward", "count": 2}`, "bounties[7].goal"},
+		{"loot", `"key": "gardeners_key", "chest"`, `"key": "golden_key", "chest"`, "keys[0].key"},
+		{"loot", `"chest": "garden_chest_east", "chance": 0.5`, `"chest": "garden_chest_far", "chance": 0.5`, "keys[0].chest"},
+		{"loot", `"chest": "garden_chest_east", "chance": 0.5`, `"chest": "garden_chest_east", "ward": "Garden Ward", "chance": 0.5`, "keys[0]: names a chest or a ward"},
+		{"loot", `"ward": "Garden Ward", "chance": 0.03`, `"ward": "Rose Ward", "chance": 0.03`, "keys[1].ward"},
+		{"loot", `"ward": "Garden Ward", "chance": 0.03`, `"ward": "Garden Ward", "chance": 0`, "keys[1].chance"},
 		{"bounties", `"xp": 150, "essence": [10, 10]`, `"xp": 150, "essence": [10, 5]`, "bounties[0].reward.essence"},
 	} {
 		src := loot
-		read := func(b []byte) error { _, err := ReadLoot(LootFile, b, w, gear.Built()); return err }
+		read := func(b []byte) error { _, err := ReadLoot(LootFile, b, w, gear.Built(), MustShipped()); return err }
 		if c.file == "bounties" {
 			src = bounties
 			read = func(b []byte) error { _, err := ReadBounties(BountiesFile, b, w, gear.Built()); return err }

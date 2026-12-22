@@ -82,13 +82,15 @@ func dayOffering(t *testing.T, s *Server, id string) int64 {
 // Every chest of loot.json stands on a floor in its ward in the game's
 // Keep, and a joining keeper is told where each is and their ledger.
 func TestEveryKeepChestHasAFloor(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 20000)
 	ann := join(t, s, "Ann")
 	rules := s.keepLoot()
-	if len(s.keepChests) != len(rules.Chests) {
-		t.Fatalf("%d chests placed, the file has %d", len(s.keepChests), len(rules.Chests))
+	rooms := len(s.land.KeepSecrets().Rooms) // a chest in each hidden room, after the wards'
+	if len(s.keepChests) != len(rules.Chests)+rooms {
+		t.Fatalf("%d chests placed, the file has %d and the Keep %d hidden rooms", len(s.keepChests), len(rules.Chests), rooms)
 	}
-	for i, c := range s.keepChests {
+	for i, c := range s.keepChests[:len(rules.Chests)] {
 		kw := wardNamed(t, s, rules.Chests[i].Ward)
 		x, y, z := int(math.Floor(c.pos[0])), int(c.pos[1]), int(math.Floor(c.pos[2]))
 		if !s.standable(x, y, z) || !kw.holds(c.pos) || c.level != kw.levels[1] {
@@ -111,7 +113,7 @@ func TestEveryKeepChestHasAFloor(t *testing.T) {
 			ledger = &e
 		}
 	}
-	if chests == nil || len(chests.Chests) != len(rules.Chests) || ledger == nil || ledger.Day != 20000 || len(ledger.Offers) != 3 {
+	if chests == nil || len(chests.Chests) != len(rules.Chests)+rooms || ledger == nil || ledger.Day != 20000 || len(ledger.Offers) != 3 {
 		t.Errorf("on joining: chests %+v, ledger %+v", chests, ledger)
 	}
 }
@@ -120,6 +122,7 @@ func TestEveryKeepChestHasAFloor(t *testing.T) {
 // she cannot open it again today; Bob opens the same chest and gets his
 // own. A keeper not at it is told they are too far.
 func TestAKeepChestIsEachKeepersOwn(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 3, 20000)
 	ann, bob, cy := join(t, s, "Ann"), join(t, s, "Bob"), join(t, s, "Cy")
 	c := chestNamedT(t, s, "garden_chest_west")
@@ -175,6 +178,7 @@ func TestAKeepChestIsEachKeepersOwn(t *testing.T) {
 // A ward's chest fills again for a keeper when a new Keep day starts, and
 // every keeper here is told the new day.
 func TestAWardChestFillsAgainTheNextDay(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 20000)
 	ann := join(t, s, "Ann")
 	c := chestNamedT(t, s, "barracks_chest_east")
@@ -200,6 +204,7 @@ func TestAWardChestFillsAgainTheNextDay(t *testing.T) {
 // observes the old day; the tick must not mistake the new one for the
 // server's initial observation.
 func TestTheFirstKeepDayTickNoticesAChangeAfterJoin(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 20000)
 	ann := join(t, s, "Ann")
 	s.Events(ann.who)
@@ -215,6 +220,7 @@ func TestTheFirstKeepDayTickNoticesAChangeAfterJoin(t *testing.T) {
 // The Keep's day starts at the board's hour, server time: 03:59 is the
 // day before, 04:00 the new day.
 func TestTheKeepsDayStartsAtFour(t *testing.T) {
+	t.Parallel()
 	zone := time.FixedZone("here", -5*3600)
 	before := time.Date(2026, 12, 21, 3, 59, 0, 0, zone)
 	after := time.Date(2026, 12, 21, 4, 0, 0, 0, zone)
@@ -233,6 +239,7 @@ func TestTheKeepsDayStartsAtFour(t *testing.T) {
 // its level: a low ward's drops are its band's and a high ward's its
 // band's. A keeper out of the ward gets none.
 func TestWardCreaturesDropByLevel(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 3, 20000)
 	ann, bob, cy := join(t, s, "Ann"), join(t, s, "Bob"), join(t, s, "Cy")
 	for _, c := range []struct {
@@ -268,6 +275,19 @@ func TestWardCreaturesDropByLevel(t *testing.T) {
 		if fs := events[proto.Found](s, cy.who); len(fs) != 0 {
 			t.Errorf("%s: Cy, out of the ward, found %+v", c.ward, fs)
 		}
+		// The Garden Ward's creatures may drop the Gardener's Key (loot.json
+		// keys, K8's giveKey); the rolls are sure here. Cy, out of the
+		// ward, gets none.
+		if c.ward == "Garden Ward" {
+			for _, k := range []*client{ann, bob} {
+				if !s.at(k.who).finds.Has("gardeners_key") {
+					t.Errorf("keeper %d has no Gardener's Key from the Garden Ward", k.who)
+				}
+			}
+			if s.at(cy.who).finds.Has("gardeners_key") {
+				t.Error("Cy, out of the ward, has the Gardener's Key")
+			}
+		}
 		if want.Material != c.material {
 			t.Errorf("%s: level %d dropped %s, want the band's %s", c.ward, foe.level, want.Material, c.material)
 		}
@@ -292,6 +312,7 @@ func shortBounties(s *Server, most int) *keepplan.Bounties {
 // claimed at the board for its reward, once. One the board does not offer
 // today cannot be taken, nor one claimed before it is done.
 func TestABountyIsTakenCountedAndClaimed(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 0)
 	day := dayOffering(t, s, "garden_sweep")
 	s.clock = func() int64 { return day }
@@ -379,6 +400,7 @@ func TestABountyIsTakenCountedAndClaimed(t *testing.T) {
 // them counts with them, a keeper not in their party does not, and a
 // friend far away does not.
 func TestFriendsNearShareABountysCount(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 3, Config{})
 	day := dayOffering(t, s, "reach_middle")
 	s.clock = func() int64 { return day }
@@ -412,6 +434,7 @@ func TestFriendsNearShareABountysCount(t *testing.T) {
 
 // Coming into a ward counts on a bounty to reach it.
 func TestComingIntoAWardCountsOnAReachBounty(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 0)
 	day := dayOffering(t, s, "reach_middle")
 	s.clock = func() int64 { return day }
@@ -429,6 +452,7 @@ func TestComingIntoAWardCountsOnAReachBounty(t *testing.T) {
 
 // A new day takes away the bounties a keeper took and offers new ones.
 func TestANewDayClearsTheBounties(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 0)
 	day := dayOffering(t, s, "garden_sweep")
 	s.clock = func() int64 { return day }
@@ -449,6 +473,7 @@ func TestANewDayClearsTheBounties(t *testing.T) {
 // form before keeps no ledger; a chest or a bounty the data no longer has
 // is forgotten.
 func TestTheLedgerIsSavedAndLoaded(t *testing.T) {
+	t.Parallel()
 	s := lootServer(t, 2, 0)
 	day := dayOffering(t, s, "garden_sweep")
 	s.clock = func() int64 { return day }
@@ -470,5 +495,92 @@ func TestTheLedgerIsSavedAndLoaded(t *testing.T) {
 	}
 	if old := saved(t, s, ledgerForm-1, ""); len(old.players[0].ledger.Chests) != 0 || len(old.players[0].ledger.Bounties) != 0 {
 		t.Errorf("a form %d world has a ledger: %+v", ledgerForm-1, old.players[0].ledger)
+	}
+}
+
+// Each hidden room of the Keep (K8) has a chest of its own, by the room's
+// id, on the room's floor: it opens once for good for each keeper, gives
+// the secret chest's reward, and stays open the next day.
+func TestEveryHiddenRoomHasAChestThatOpensOnce(t *testing.T) {
+	t.Parallel()
+	s := lootServer(t, 2, 20000)
+	rooms := s.land.KeepSecrets().Rooms
+	if len(rooms) == 0 {
+		t.Fatal("the Keep has no hidden rooms")
+	}
+	for _, r := range rooms {
+		c := chestNamedT(t, s, r.ID)
+		x, y, z := int(math.Floor(c.pos[0])), int(c.pos[1]), int(math.Floor(c.pos[2]))
+		if !c.secret || x < r.X0 || x >= r.X1 || y < r.Y0 || y >= r.Y1 || z < r.Z0 || z >= r.Z1 || !s.standable(x, y, z) {
+			t.Errorf("room %s: chest %+v is not on a floor inside %v", r.ID, c, r)
+		}
+	}
+	ann := join(t, s, "Ann")
+	c := chestNamedT(t, s, rooms[0].ID)
+	stepTo(s, ann, c.pos)
+	s.Events(ann.who)
+	s.Handle(ann.who, proto.OpenChest{ID: c.id})
+	if ns := keepNotes(s, ann.who); !hasKeepNote(ns, proto.NoteChestOpened, c.id) {
+		t.Fatalf("opening the room's chest: %+v", ns)
+	}
+	s.clock = func() int64 { return 20001 }
+	s.Handle(ann.who, proto.OpenChest{ID: c.id})
+	if ns := keepNotes(s, ann.who); !hasKeepNote(ns, proto.NoteChestEmpty, c.id) {
+		t.Errorf("the room's chest the next day: %+v, want it empty for good", ns)
+	}
+	// The room's id stays in a saved ledger.
+	loaded := saved(t, s, saveForm, "")
+	if _, ok := loaded.players[0].ledger.OpenedOn(c.id); !ok {
+		t.Errorf("the room's chest is forgotten on loading: %+v", loaded.players[0].ledger)
+	}
+}
+
+// A ward's chest may hold a key of the Keep (loot.json keys), given with
+// K8's giveKey. A keeper who carries the key is not given it again, and
+// hears nothing of it.
+func TestAKeyIsFoundInAChest(t *testing.T) {
+	t.Parallel()
+	s := lootServer(t, 2, 20000)
+	ann := join(t, s, "Ann")
+	c := chestNamedT(t, s, "garden_chest_east")
+	stepTo(s, ann, c.pos)
+	s.Events(ann.who)
+	s.Handle(ann.who, proto.OpenChest{ID: c.id})
+	if !s.at(ann.who).finds.Has("gardeners_key") {
+		t.Fatal("the chest gave no Gardener's Key")
+	}
+	if ns := events[proto.SecretNote](s, ann.who); len(ns) != 1 || ns[0].Note != proto.SecretKey || ns[0].ID != "gardeners_key" {
+		t.Errorf("finding the key: %+v", ns)
+	}
+	s.clock = func() int64 { return 20001 }
+	s.Handle(ann.who, proto.OpenChest{ID: c.id})
+	if ns := events[proto.SecretNote](s, ann.who); len(ns) != 0 {
+		t.Errorf("the chest again, with the key: %+v", ns)
+	}
+}
+
+// A world of form 16 (K8's) loads with each keeper's finds and an empty
+// ledger; form 17 keeps both: the explicit way from 16 to 17 (#441
+// carries saves forward from here).
+func TestAForm16WorldLoadsWithAnEmptyLedger(t *testing.T) {
+	t.Parallel()
+	s := lootServer(t, 1, 20000)
+	ann := join(t, s, "Ann")
+	c := chestNamedT(t, s, "garden_chest_east")
+	stepTo(s, ann, c.pos)
+	s.Handle(ann.who, proto.OpenChest{ID: c.id}) // the Gardener's Key too
+	if ledgerForm != 17 || secretsForm != 16 || saveForm != 17 {
+		t.Fatalf("forms: ledger %d, secrets %d, save %d", ledgerForm, secretsForm, saveForm)
+	}
+	old := saved(t, s, 16, "").players[0]
+	if !old.finds.Has("gardeners_key") {
+		t.Errorf("a form 16 world lost Ann's finds: %+v", old.finds)
+	}
+	if len(old.ledger.Chests)+len(old.ledger.Bounties) != 0 {
+		t.Errorf("a form 16 world has a ledger: %+v", old.ledger)
+	}
+	now := saved(t, s, 17, "").players[0]
+	if _, ok := now.ledger.OpenedOn(c.id); !ok || !now.finds.Has("gardeners_key") {
+		t.Errorf("a form 17 world: ledger %+v, finds %+v", now.ledger, now.finds)
 	}
 }

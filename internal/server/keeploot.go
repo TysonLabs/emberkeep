@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // The Keep's loot and bounties (part K10, #451, docs/keep.md "Loot for
@@ -94,6 +95,34 @@ func (s *Server) makeChests() {
 		}
 		s.keepChests = append(s.keepChests, &keepChest{id: c.ID, pos: [3]float64{x, y, z}, level: kw.levels[1]})
 	}
+	// Each hidden room of the Keep (part K8) has a chest of its own, by
+	// the room's id, that opens once for good for each keeper.
+	for _, r := range s.land.KeepSecrets().Rooms {
+		if pos, ok := s.roomChestAt(r); ok {
+			s.keepChests = append(s.keepChests, &keepChest{id: r.ID, pos: pos, secret: true})
+		}
+	}
+}
+
+// roomChestAt gives where a hidden room's chest stands: the cell of its
+// floor nearest its middle with room to stand, clear of its dressing.
+func (s *Server) roomChestAt(r worldgen.KeepRoom) ([3]float64, bool) {
+	mx, mz := float64(r.X0+r.X1)/2, float64(r.Z0+r.Z1)/2
+	best, found := math.Inf(1), [3]float64{}
+	for y := r.Y0; y < r.Y1-1; y++ {
+		for x := r.X0; x < r.X1; x++ {
+			for z := r.Z0; z < r.Z1; z++ {
+				if !s.standable(x, y, z) {
+					continue
+				}
+				d := math.Hypot(float64(x)+0.5-mx, float64(z)+0.5-mz) + float64(y-r.Y0)*8
+				if d < best {
+					best, found = d, [3]float64{float64(x) + 0.5, float64(y), float64(z) + 0.5}
+				}
+			}
+		}
+	}
+	return found, !math.IsInf(best, 1)
 }
 
 // chestNamed gives a chest of the Keep by its id.
@@ -184,6 +213,7 @@ func (s *Server) openKeepChest(p *player, id string) {
 		r = s.keepLoot().SecretChest
 	}
 	s.reward(p, r, xpFrom{proto.XPChest, c.pos})
+	s.keyDrops(p, func(k keepplan.KeyDrop) bool { return k.Chest == id })
 	s.countBounties([]*player{p}, false, func(g keepplan.Goal) bool { return g.Kind == keepplan.GoalChest })
 	s.tellLedger(p)
 }
@@ -218,6 +248,18 @@ func (s *Server) wardDrop(p *player, t *thing) {
 		w = b.StrongDrop
 	}
 	s.win(p, w)
+	s.keyDrops(p, func(k keepplan.KeyDrop) bool { return k.Ward == t.run.kw.name })
+}
+
+// keyDrops gives a keeper each key of the Keep found where match says
+// (loot.json keys), at its chance, through K8's giveKey. A key they carry
+// already is not rolled for, so they get no "you have it" note.
+func (s *Server) keyDrops(p *player, match func(keepplan.KeyDrop) bool) {
+	for _, k := range s.keepLoot().Keys {
+		if match(k) && !p.finds.Has(k.Key) && s.rand().Float64() < k.Chance {
+			s.giveKey(p, k.Key)
+		}
+	}
 }
 
 // countDefeat counts a creature of a kind beaten in a ward on the bounties
@@ -337,6 +379,9 @@ func (s *Server) keptLedger(l keepplan.Ledger) keepplan.Ledger {
 	chests := map[string]bool{}
 	for _, c := range s.keepLoot().Chests {
 		chests[c.ID] = true
+	}
+	for _, r := range s.land.KeepSecrets().Rooms {
+		chests[r.ID] = true // a hidden room's chest, by the room's id
 	}
 	rules := s.keepBounties()
 	return l.Keep(func(id string) bool { return chests[id] }, func(id string) bool {

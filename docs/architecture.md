@@ -2692,10 +2692,16 @@ and reward is each keeper's own.
   (the ledger's day for it is not today), once for good for a hidden
   room's. Its band's `chest` reward: XP (`XPChest`, at the chest) and the
   win (`Found`, `Gear`). Nothing is a block: the game draws each chest,
-  shut or open, for that keeper alone.
+  shut or open, for that keeper alone. After the wards' chests,
+  `makeChests` puts one in each of K8's hidden rooms (`Land.KeepSecrets`),
+  by the room's id, on the room's floor nearest its middle
+  (`roomChestAt`): `secret`, it gives `secret_chest` once for good.
 - **Drops.** `wardDefeat` rolls each keeper in the ward their own drop:
   the band of the creature's level, `strong_drop` for a strong one
   (`loot: strong_enemy`). The rolls are `Server.rand`'s, as all loot.
+- **Keys.** `keyDrops` rolls each key of `loot.json` `keys` found where
+  the chest was opened or the creature fell, for a keeper who does not
+  carry it, and gives it with K8's `giveKey` (`Secrets`, `SecretNote`).
 - **Bounties.** `keep.Bounties.Offers(day)` gives the day's offers, one of
   each group, each group stepping on a bounty a day: the same for every
   keeper on the server, so a family does them together. `BountyAct{Take}`
@@ -2713,7 +2719,7 @@ and reward is each keeper's own.
   list in id order. A new day takes the bounties away (`Ledger.Today`);
   the chests stay. It is saved with the keeper (save form 17, its own
   record form 1) and sent in `KeepLedger` with the day's offers; on
-  loading, a chest or bounty the data no longer has is forgotten
+  loading, a chest (of `loot.json` or a hidden room) or bounty the data no longer has is forgotten
   (`keptLedger`). The record's reader trusts nothing: lists over their
   most, ids out of order or twice, counts over a goal's most.
 - **The game** (protocol 27). `KeepChests` on joining gives each chest's

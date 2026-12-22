@@ -42,6 +42,19 @@ type Loot struct {
 	SecretChest Reward `json:"secret_chest"`
 	// Chests are the wards' chests, which fill again each day.
 	Chests []Chest `json:"chests"`
+	// Keys are where the Keep's keys (part K8, keep.json secrets.keys)
+	// are found besides their rests: a chest or a ward's creatures.
+	Keys []KeyDrop `json:"keys,omitempty"`
+}
+
+// KeyDrop is a place a key of the Keep is found: in a chest of loot.json
+// (Chest) or on a creature of a ward beaten (Ward), at a chance. A keeper
+// who carries the key already finds nothing more.
+type KeyDrop struct {
+	Key    string  `json:"key"`
+	Chest  string  `json:"chest,omitempty"`
+	Ward   string  `json:"ward,omitempty"`
+	Chance float64 `json:"chance"`
 }
 
 // LootBand is what the creatures and the chests of some levels give.
@@ -84,15 +97,15 @@ func (l *Loot) Band(level int) LootBand {
 
 // ReadLoot reads and checks data/keep/loot.json against the wards and the
 // gear's tuning.
-func ReadLoot(name string, b []byte, w *Wards, t *gear.Tuning) (*Loot, error) {
-	l, err := readLoot(b, w, t)
+func ReadLoot(name string, b []byte, w *Wards, t *gear.Tuning, p *Plan) (*Loot, error) {
+	l, err := readLoot(b, w, t, p)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	return l, nil
 }
 
-func readLoot(b []byte, w *Wards, t *gear.Tuning) (*Loot, error) {
+func readLoot(b []byte, w *Wards, t *gear.Tuning, p *Plan) (*Loot, error) {
 	if _, err := strictjson.Version(b, lootVersion); err != nil {
 		return nil, err
 	}
@@ -100,7 +113,7 @@ func readLoot(b []byte, w *Wards, t *gear.Tuning) (*Loot, error) {
 	if err := strictjson.Decode(b, l); err != nil {
 		return nil, err
 	}
-	if err := l.check(w, t); err != nil {
+	if err := l.check(w, t, p); err != nil {
 		return nil, err
 	}
 	return l, nil
@@ -119,8 +132,9 @@ func checkReward(at string, r Reward, t *gear.Tuning) error {
 
 // check refuses numbers out of their ranges, bands that leave a level out
 // or overlap, chests with ids that are not ids or are used twice, and
-// chests outside their ward.
-func (l *Loot) check(w *Wards, t *gear.Tuning) error {
+// chests outside their ward, and keys found where there is no such key,
+// chest or ward.
+func (l *Loot) check(w *Wards, t *gear.Tuning, p *Plan) error {
 	var errs []error
 	bad := func(at, format string, args ...any) {
 		errs = append(errs, fmt.Errorf("%s: "+format, append([]any{at}, args...)...))
@@ -170,6 +184,33 @@ func (l *Loot) check(w *Wards, t *gear.Tuning) error {
 			bad(at+".at", "%v is not a block column inside %s", c.At, c.Ward)
 		}
 	}
+	keys := map[string]bool{}
+	if p != nil && p.Secrets != nil {
+		for _, k := range p.Secrets.Keys {
+			keys[k.ID] = true
+		}
+	}
+	if len(l.Keys) > MaxSecrets {
+		bad("keys", "%d places, at most %d", len(l.Keys), MaxSecrets)
+	}
+	for i, k := range l.Keys {
+		at := fmt.Sprintf("keys[%d]", i)
+		if !keys[k.Key] {
+			bad(at+".key", "%q is no key of keep.json", k.Key)
+		}
+		_, ward := wards[k.Ward]
+		switch {
+		case (k.Chest == "") == (k.Ward == ""):
+			bad(at, "names a chest or a ward, not both or neither")
+		case k.Chest != "" && !ids[k.Chest]:
+			bad(at+".chest", "%q is no chest of chests", k.Chest)
+		case k.Ward != "" && !ward:
+			bad(at+".ward", "%q is no ward of wards.json", k.Ward)
+		}
+		if !(k.Chance > 0 && k.Chance <= 1) {
+			bad(at+".chance", "%v is not over 0 and at most 1", k.Chance)
+		}
+	}
 	return errors.Join(errs...)
 }
 
@@ -183,12 +224,16 @@ var shippedLoot struct {
 func ShippedLoot() (*Loot, error) {
 	shippedLoot.once.Do(func() {
 		w, err := ShippedWards()
+		var p *Plan
+		if err == nil {
+			p, err = Shipped()
+		}
 		var b []byte
 		if err == nil {
 			b, err = data.Keep.ReadFile(LootFile)
 		}
 		if err == nil {
-			shippedLoot.loot, err = ReadLoot(LootFile, b, w, gear.Built())
+			shippedLoot.loot, err = ReadLoot(LootFile, b, w, gear.Built(), p)
 		}
 		shippedLoot.err = err
 	})

@@ -356,8 +356,8 @@ K8 (#444) built the first secrets; see [Built so far](#built-so-far).
   the bell stair).
 - **Keys**: a key is found in one ward and opens a door in another. A
   key is a keeper's own and is kept when they leave. K8's keys rest on
-  pale stones in the wards; K10 can give them from chests and monsters
-  (a key's `sources`).
+  pale stones in the wards; K10 also gives them from ward chests and
+  ward creatures (`loot.json` `keys`, built).
 - **Levers** open and close their doors. The server moves the blocks for
   everyone. A lever door stays as it is left, and a lever does not close
   it on a keeper inside (K8's change: no 60 s close).
@@ -1194,8 +1194,8 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
   pale stone in a ward building. Tab takes it. A key is the keeper's own
   and is kept: each keeper takes their own, the stone keeps the key for
   the next keeper, and a door opened with a key stays open for everyone.
-  A key's `sources` list where it is found; K8 has only `rest`, and K10
-  adds chests and monsters by calling the server's `giveKey`.
+  A key's `sources` list where it lies (`rest`); K10's `loot.json`
+  `keys` add chests and creatures, through the server's `giveKey`.
 - **Found**: a keeper who walks into a hidden room finds it, once: a
   banner ("Secret found! …"), 25 XP (`xp`), its Codex entry, and a note
   to the keepers near (48 blocks). Taking a key finds its Codex entry.
@@ -1232,9 +1232,18 @@ keeper moves in the Heart.
 - **Chests** (`data/keep/loot.json`, read by `keep.ReadLoot`, checked by
   `playground -validate`): two in each ward, 12 in all, each keeper's
   own. Each opens once a day for each keeper, from 04:00 server time.
+- **Hidden rooms' chests**: each of K8's 12 hidden rooms has a chest of
+  its own (by the room's id) on its floor, nearest its middle. It opens
+  once for good for each keeper and gives `secret_chest`.
 - **Drops**: every keeper in a ward rolls their own when a creature falls,
   by its level's band; a strong one (the Bloomwarden, the Drowned
   Gardener) drops more.
+- **Keys** (`loot.json` `keys`, through K8's `giveKey`): each key is also
+  in one ward chest at 50% (the Gardener's in `garden_chest_east`, the
+  Librarian's in `library_chest_north`, the Smith's in
+  `forge_chest_north`) and on its ward's creatures at 3%, so a young
+  keeper who never finds the rest still gets it in a few days. A keeper
+  who carries the key is not rolled for it.
 - **The board** (`data/keep/bounties.json`, `keep.ReadBounties`): 16
   bounties in three groups, three offered a day, the same for everyone;
   take, count, claim; friends in a party near count together.

@@ -216,8 +216,12 @@ func validate(dir string) validation {
 	}
 	v.file(read, keepplan.LootFile, func(path string, b []byte) error {
 		w, g, err := lootWith()
+		p := plan // its keys: the folder's plan, or the game's
+		if err == nil && p == nil {
+			p, err = keepplan.Shipped()
+		}
 		if err == nil {
-			_, err = keepplan.ReadLoot(path, b, w, g)
+			_, err = keepplan.ReadLoot(path, b, w, g, p)
 		}
 		return err
 	})
