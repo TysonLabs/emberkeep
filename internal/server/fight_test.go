@@ -377,8 +377,11 @@ func TestTheComboStepsLandAtTheirMomentOnTheCombo(t *testing.T) {
 // The finisher's harm and ground are the data's: the shipped one, 3 blocks
 // long, lands 10 on a dummy 2 blocks away and nothing on one 5 blocks
 // away; one of 25 harm and 6 blocks lands 25 on both.
+//
+// It runs alone (not t.Parallel): fluidity.Use changes the finisher for the
+// whole process, so a test beside it would fight with the changed one.
 func TestTheFinisherIsReadFromData(t *testing.T) {
-	t.Parallel()
+	t.Cleanup(func() { fluidity.Use(nil) })
 	for _, c := range []struct {
 		harm   int
 		length float64

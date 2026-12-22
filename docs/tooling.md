@@ -370,8 +370,13 @@ run side by side, so the package takes about a minute on a Mac, not about
 19 (#439):
 
 - Every test there starts with `t.Parallel()`. A test holds this
-  (`TestEveryTestRunsInParallel`). A test that must run alone, because it
-  measures the process's CPU, is named in `alone` in `parallel_test.go`.
+  (`TestEveryTestRunsInParallel`).
+- A test that must run alone is named in `alone` in `parallel_test.go`:
+  one that measures the process's CPU, or one that changes the whole
+  process (`fluidity.Use`, `carve.Use`, `pose.AimFrom` and the like,
+  `os.Setenv`, `os.Chdir`). Go runs these before the parallel tests
+  start. The same test fails a parallel test or a helper that makes such
+  a change: a test beside it would run with the change.
 - A test's server starts from a copy of a world generated once for its
   seed and players (`main_test.go`, `world.World.Clone`), not from a new
   one. `TestANewServer` checks a server's world against a fresh one.
