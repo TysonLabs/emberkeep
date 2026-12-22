@@ -222,7 +222,7 @@ when the program starts: a built-in file with a mistake stops it.
     land (`Land.room`). Before the Heart and before the ring that never
     holds land they narrow to nothing, with 6 blocks of rock kept whole, so
     the Heart's rock stays whole for the Keep's own caverns (`docs/keep.md`,
-    K7) and the land's foot stays solid. Fogged land has no ways in.
+    K7, built) and the land's foot stays solid. Fogged land has no ways in.
   - Every cavern is under block 156 (`caveTop`, 4 under Lift) and over
     block 6, but the ways in. So the ground, every road and every hearth
     stand on at least 28 blocks of rock.
@@ -286,7 +286,7 @@ when the program starts: a built-in file with a mistake stops it.
 - Placing a player changes only their hexagon, the fogged land that comes
   into being round it, and a strip where each new road runs. A test holds
   this.
-- **The Keep** (#383, #419, #420 and #431, parts K1 to K4 of [The Keep](keep.md)). The land stamps
+- **The Keep** (#383, #419, #420, #429, #430, #431 and #433, parts K1 to K7 of [The Keep](keep.md)). The land stamps
   the Keep into the Heart after its terrain and its caverns and before
   its trees
   (`worldgen/keep.go`), from `data/keep/keep.json` (`internal/keep`):
@@ -297,7 +297,13 @@ when the program starts: a built-in file with a mistake stops it.
   its cliff, the terraces of the three rings, and on them the walls,
   towers and halls, the ramps (the Causeway, stairs and sky bridges) and
   the two guardians, the Spire's stone up to block 510 (block 511 is
-  kept for the Heartfire). Its blocks are the Keep's own (K3:
+  kept for the Heartfire). Under the Crag's top, in the rock under the
+  land, it carves its great cavern (K7, `internal/keep/caverns.go`): the
+  only part of the Keep written under the Chasm's floor (`Site.Floor`,
+  block 160). Its wall is cut in bands 4 blocks high with a rough, bulging
+  outline, ledges and a dome, so it reads as a natural cavern; two square
+  wells cut straight shafts from the Hearthyard to its shore. The lake, the waterfalls and their
+  pockets are still water closed in by rock, at rest when water flows. Its blocks are the Keep's own (K3:
   `world.KeepStone` to `world.Flagstone`, in protocol 23; K5's and K6's
   `world.Plaster` to `world.StainedGlass`, in protocol 24), and their
   shades, ivy and the cliff's broken bands are worked out from each
@@ -313,8 +319,8 @@ when the program starts: a built-in file with a mistake stops it.
   from a fresh fill of the Heart and the hexagons round it, and moves a
   keeper standing in or overlapping the Heart to their start on their
   own land. Measured on an M3 Max, seed 1: see "Built so far" in
-  [The Keep](keep.md) for K1's, K2's and K3's cost against the land without
-  the Keep.
+  [The Keep](keep.md) for K1's, K2's, K3's and K7's cost against the land
+  without the Keep.
 - **The Keep alive** (#432, part K11 of [The Keep](keep.md)): drawn by
   the client alone (`cmd/emberkeep/alive.go`), from
   `data/keep/alive.json` (`keep.Alive`, checked against the plan). Nothing
@@ -737,7 +743,22 @@ In the client:
   piece covers past 256 blocks (see "The far view" below: the Keep's). While the camera
   is over the rock (at or above `worldgen.Lift`), chunks deep in it (under
   block 128, where the caverns are) more than 64 blocks away across the
-  level are not drawn either (`underRock`, #368): rock stands between.
+  level are not drawn either (`underRock`, #368): rock stands between. In
+  the same way, while the camera is over the Keep's caverns (at or above
+  16 blocks under the Crag's top), chunks in the rock round them more
+  than 100 blocks away across the level are not drawn (`keepRock.hides`,
+  `Land.KeepHidden`, #433), but for the chunks round the wells, which
+  open it from above: a look down a well meets the hall's floor nearer
+  than that. Down in the caverns (under that height, within their
+  radius) the deep chunks are drawn at every distance: the Underlake's
+  bed shows through its water. In the hall (`keepHall`, `Land.KeepHall`)
+  the Keep over its roof and the land past the Chasm are not drawn
+  (`keepHall.hides`), but for the chunks round the wells; and
+  the block shader adds a warm light (`hall`, `hallLight`) to every face
+  inside its cylinder, and makes the steep faces of its water (the falls)
+  white; the camera's haze there is `hallFog`, warm and far, not the
+  caverns' near-black `caveFog`. The falls' spray (`keepAlive.spray`,
+  K11) rises at the hall's falls too (`Plan.CaveFalls`).
   Nearer ones are, so a cavern shows down a shaft dug into it.
 - Ground cover is drawn in patches of 32 by 32 columns near the camera.
   A patch out of view is not drawn either: each keeps the heights its
@@ -837,6 +858,8 @@ The way to see something big from far away, built for the Keep (see
   their slate and tile, not the stone under them); `Skip`, blocks left
   out as air because another mesh draws them; `Fill`, air no open air
   reaches through cells filled, so closed rooms and halls make no faces;
+  `Buried`, cells nobody outside sees into, counted solid (the Keep's:
+  the rock round its caverns, whose hall the wells open to the air, #433);
   and `Lit`, faces with the
   light codes of the open sky and the sun (as `BuildLit`'s), drawn with
   the lit chunks' decoding so the hour lights them in either look.

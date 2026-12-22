@@ -157,7 +157,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "874b28e6edb4394242a75e4d38e40749", 6
+	const want, wantGenerator = "b81ec827230239e76e0aad87bc3bd388", 7
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -188,7 +188,7 @@ func TestAMirroredPlanGivesMirroredBlocks(t *testing.T) {
 	p := &q
 	w := stamped(t, p)
 	base, r := p.Base(), p.Reach()
-	for y := base - 150; y < base+p.Top(); y += 3 {
+	for y := 1; y < base+p.Top(); y += 3 {
 		for z := -r; z < r; z++ {
 			for x := 0; x < r; x++ {
 				if a, b := w.At(middle+x, y, middle+z), w.At(middle-1-x, y, middle+z); a != b {
@@ -403,8 +403,8 @@ func TestBadPlansAreRefused(t *testing.T) {
 	good := string(shippedBytes(t))
 	maxInt := int(^uint(0) >> 1)
 	for _, c := range []struct{ name, from, to, want string }{
-		{"no version", `"$schema_version": 2,`, ``, "no $schema_version"},
-		{"other version", `"$schema_version": 2`, `"$schema_version": 3`, "$schema_version 3"},
+		{"no version", `"$schema_version": 3,`, ``, "no $schema_version"},
+		{"other version", `"$schema_version": 3`, `"$schema_version": 4`, "$schema_version 4"},
 		{"unknown field", `"crag": {"radius": 262,`, `"crag": {"radius": 262, "radios": 1,`, "radios"},
 		{"missing field", `"walk": 6,`, ``, "walk"},
 		{"too tall", `"base": 64, "height": 135`, `"base": 64, "height": 136`, "fit under block 511"},
@@ -489,6 +489,18 @@ func TestBadPlansAreRefused(t *testing.T) {
 		{"two arches for a dungeon", `"dungeon": "glasshouse"`, `"dungeon": "root_cellar"`, "a second arch"},
 		{"arch too low for its head", `"width": 14, "height": 24, "depth": 16, "sealed"`, `"width": 14, "height": 8, "depth": 16, "sealed"`, "height 8"},
 		{"board facing up", `"board": {"at": [16, 131], "facing": "south"}`, `"board": {"at": [16, 131], "facing": "up"}`, `facing "up"`},
+		// Part K7's caverns.
+		{"caverns in version 2", `"$schema_version": 3`, `"$schema_version": 2`, "caverns are in version 3"},
+		{"a hall by the cliff", `"radius": 200, "rough": 12}`, `"radius": 240, "rough": 12}`, "within 16 of the Crag's cliff"},
+		{"layers apart", `{"y": [-116, -84], "radius": 180`, `{"y": [-110, -84], "radius": 180`, "not on the layer under it"},
+		{"water up high", `"radius": 200, "rough": 12}`, `"radius": 200, "rough": 12, "water": true}`, "only the lowest layer may be water"},
+		{"a fall on the island", `{"at": [0, -130], "size": 12}`, `{"at": [0, -90], "size": 12}`, "does not land in the lake"},
+		{"a fall on the shore", `{"at": [130, 0], "size": 12}`, `{"at": [170, 0], "size": 12}`, "does not land in the lake"},
+		{"an odd fall", `{"at": [130, 0], "size": 12}`, `{"at": [130, 0], "size": 11}`, "size 11 is not even"},
+		{"a well in the lake", `{"at": [146, 84], "size": 12}`, `{"at": [80, 100], "size": 12}`, "its foot is in the lake"},
+		{"a well outside the hall", `{"at": [146, 84], "size": 12}`, `{"at": [0, 226], "size": 12}`, "its middle is not in the hall"},
+		{"an odd well", `{"at": [146, 84], "size": 12}`, `{"at": [146, 84], "size": 13}`, "size 13 is not even"},
+		{"a tunnel to nowhere", `"to": [127, -127]`, `"to": [180, -180]`, "is not in the hall"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			if !strings.Contains(good, c.from) {
@@ -499,6 +511,24 @@ func TestBadPlansAreRefused(t *testing.T) {
 				t.Errorf("got %v, want an error with %q", err, c.want)
 			}
 		})
+	}
+}
+
+func TestAWellMustStayInsideTheCrag(t *testing.T) {
+	p := *MustShipped()
+	c := *p.Caverns
+	p.Caverns = &c
+	c.Layers = append([]CaveLayer(nil), c.Layers...)
+	c.Layers[0].Water = false
+	c.Islands, c.Falls, c.Bridges = nil, nil, nil
+	c.Wells = []Well{{Size: 400}}
+	b, err := json.Marshal(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = Read("keep.json", b)
+	if err == nil || !strings.Contains(err.Error(), "caverns.wells[0]: it comes within 16 of the Crag's cliff") {
+		t.Fatalf("got %v, want an error keeping the well inside the Crag", err)
 	}
 }
 

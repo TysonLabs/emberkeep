@@ -29,16 +29,17 @@ import (
 // File is the plan's path in the data folder.
 const File = "keep/keep.json"
 
-// version is the $schema_version this package writes. Version 1 (part K1)
-// is read too: it is version 2 with none of the parts K2 added, every part
-// on the Crag's top.
-const version = 2
+// version is the $schema_version this package writes. Version 3 (part K7)
+// adds the caverns. Versions 1 (part K1) and 2 (part K2) are read too:
+// version 2 is version 3 without caverns, and version 1 is version 2 with
+// none of the parts K2 added, every part on the Crag's top.
+const version = 3
 
 // generator is the version of the code that turns a plan into blocks. It
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 6
+const generator = 7
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water
@@ -102,6 +103,8 @@ type Plan struct {
 	// middle ward's terrace and the authored pieces.
 	Corridors []Corridor `json:"corridors,omitempty"`
 	Pieces    []Piece    `json:"pieces,omitempty"`
+	// Caverns are the hall under the Crag (part K7).
+	Caverns *Caverns `json:"caverns,omitempty"`
 
 	top        int           // the highest block over the Crag's top, plus one
 	shapes     []*pieceShape // the pieces' shapes, as Pieces
@@ -294,12 +297,15 @@ func Read(name string, b []byte) (*Plan, error) {
 }
 
 func read(b []byte) (*Plan, error) {
-	if _, err := strictjson.Version(b, 1, version); err != nil {
+	if _, err := strictjson.Version(b, 1, 2, version); err != nil {
 		return nil, err
 	}
 	p := new(Plan)
 	if err := strictjson.Decode(b, p); err != nil {
 		return nil, err
+	}
+	if p.Version < 3 && p.Caverns != nil {
+		return nil, fmt.Errorf("caverns are in version 3 and later, not %d", p.Version)
 	}
 	if err := p.check(); err != nil {
 		return nil, err
@@ -380,6 +386,19 @@ func (p *Plan) Reach() int {
 	if p.Chasm != nil {
 		r = max(r, p.Chasm.Outer)
 	}
+	if c := p.Caverns; c != nil {
+		for _, l := range c.Layers {
+			r = max(r, l.Radius+l.Rough+caveJag+caveVein)
+		}
+		for _, w := range c.Wells {
+			r = max(r, abs(w.At[0])+w.Size/2, abs(w.At[1])+w.Size/2)
+		}
+		for _, t := range c.Tunnels {
+			for _, e := range [][2]int{t.From, t.To} {
+				r = max(r, abs(e[0])+t.Width, abs(e[1])+t.Width)
+			}
+		}
+	}
 	for _, l := range p.Ledges {
 		r = max(r, l.Outer)
 	}
@@ -428,6 +447,55 @@ func (p *Plan) HeartfireAt() (x, z int, ok bool) {
 // out: every block of the Crag over the land, and of the Keep on it, is
 // within this distance of the middle, on x and z.
 func (p *Plan) CragReach() int { return p.Crag.Radius + cragOut }
+
+// Hidden gives the rock round the caverns that nobody over it can see
+// into: every block under top (under the Crag's top, negative) and within
+// radius of the Keep's middle, inside the cliff's deepest bite and every
+// ledge cut in it. The wells open it from above: wells gives each one's
+// square, [x0, z0, x1, z1) round the Keep's middle, which is not hidden;
+// the tunnels open it only from the Chasm. ok is false for a plan with no
+// caverns. The client leaves out its far chunks (#433).
+func (p *Plan) Hidden() (radius, top int, wells [][4]int, ok bool) {
+	if p.Caverns == nil || len(p.Caverns.Layers) == 0 {
+		return 0, 0, nil, false
+	}
+	for _, w := range p.Caverns.Wells {
+		h := w.Size / 2
+		wells = append(wells, [4]int{w.At[0] - h, w.At[1] - h, w.At[0] + h, w.At[1] + h})
+	}
+	radius = p.Crag.Radius - cragIn
+	for _, l := range p.Ledges {
+		radius = min(radius, l.Inner)
+	}
+	return radius, -caveShell, wells, true
+}
+
+// Hall gives the great cavern's reach across the level from the Keep's
+// middle, its bottom (the lake's bed) and its top, over the Crag's top,
+// for the client's light and haze in it; ok is false with no caverns.
+func (p *Plan) Hall() (reach, bottom, top int, ok bool) {
+	c := p.Caverns
+	if c == nil || len(c.Layers) == 0 {
+		return 0, 0, 0, false
+	}
+	return c.layout().reach, c.Layers[0].Y[0], c.Layers[len(c.Layers)-1].Y[1], true
+}
+
+// CaveFalls gives the caverns' waterfalls as Falls does the Crag's: each
+// one's middle, the bottom of the pocket it pours from and the lake's face
+// it lands on.
+func (p *Plan) CaveFalls() []Fall {
+	c := p.Caverns
+	if c == nil || len(c.Layers) == 0 {
+		return nil
+	}
+	v := c.layout()
+	var fs []Fall
+	for i, f := range c.Falls {
+		fs = append(fs, Fall{X: float64(f.At[0]), Z: float64(f.At[1]), Top: v.tops[i], Foot: v.floor})
+	}
+	return fs
+}
 
 // ChasmMist gives the Chasm's inner and outer radius, and its mist's top
 // and its floor over the Crag's top, for the client's mist; ok is false
@@ -651,6 +719,8 @@ func (p *Plan) check() error {
 	p.checkV2(bad, size, position, height, named)
 	p.checkV3(bad, size, position, height, named)
 	p.checkInsides(bad, size, position, height, named)
+
+	p.checkCaverns(bad, size, position, height)
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
@@ -676,15 +746,65 @@ func (p *Plan) check() error {
 
 // Outside counts the columns of stone of the plan for which in (columns
 // relative to the Keep's middle) says false: 0 when the plan fits. The
-// layout gives in: the Heart's columns (worldgen.Land.KeepOutside).
+// layout gives in: the Heart's columns (worldgen.Land.KeepOutside). A
+// column whose stone a later part cuts away, as a tunnel of the caverns
+// cuts the scree in the Chasm, is not stone, nor is the rock under the
+// land the Keep stands on.
 func (p *Plan) Outside(in func(x, z int) bool) int {
-	seen := map[[2]int]bool{}
-	p.spans(func(x, z, y0, y1 int, b world.BlockID) {
-		if b != world.Air && !in(x, z) {
-			seen[[2]int{x, z}] = true
+	type span struct {
+		y0, y1 int
+		b      world.BlockID
+	}
+	cols := map[[2]int][]span{}
+	add := func(floor int) emit {
+		return func(x, z, y0, y1 int, b world.BlockID) {
+			if y0 = max(y0, floor); y0 < y1 && !in(x, z) {
+				k := [2]int{x, z}
+				cols[k] = append(cols[k], span{y0, y1, b})
+			}
 		}
-	})
-	return len(seen)
+	}
+	// The shapes stand on the rock under the land, which is the land's:
+	// they go down to the Chasm's floor, or the lowest land, as Stamp lays
+	// them on the land's site. The caverns are carved under it.
+	low := -p.Crag.Height
+	if p.Chasm != nil {
+		low = min(low, p.Chasm.Floor)
+	}
+	p.overRock(nil, add(low))
+	p.cavernSpans(add(deep))
+	n := 0
+	for _, ss := range cols {
+		// The last span over a block wins: from the last span back, a
+		// span of stone with a block no later span covers is stone left.
+		var later [][2]int
+		for i := len(ss) - 1; i >= 0; i-- {
+			s := ss[i]
+			if s.b != world.Air && !covers(later, s.y0, s.y1) {
+				n++
+				break
+			}
+			later = append(later, [2]int{s.y0, s.y1})
+		}
+	}
+	return n
+}
+
+// covers reports whether the spans cover every block from y0 up to y1.
+func covers(spans [][2]int, y0, y1 int) bool {
+	for y0 < y1 {
+		next := y0
+		for _, s := range spans {
+			if s[0] <= y0 && s[1] > next {
+				next = s[1]
+			}
+		}
+		if next == y0 {
+			return false
+		}
+		y0 = next
+	}
+	return true
 }
 
 // onLine reports whether a point is on a line of points, closed unless

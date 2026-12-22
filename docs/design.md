@@ -1150,7 +1150,12 @@ glow, a column of light and hundreds of lit windows (K4, #431). It is
 alive (K11, #432): flocks of birds circle its towers and
 never land, its banners move in the wind, its bell at dawn and dusk sends
 the flocks wheeling, sun shafts fall through the Great Hall's windows and
-spray rises where the waterfalls land.
+spray rises where the waterfalls land. Inside the Crag, under the Keep, is a great natural cavern 64 m high and
+lit by ember: the Underlake on its floor, three white waterfalls pouring
+48 m from its roof into misty plunge pools, the Ember Root glowing under
+the Spire across a lit causeway, rock arches, stalactites and bulging
+pillars, and seams of ember winding across its walls. Keepers walk in from the Chasm's floor by two
+tunnels, or climb down the two wells in the Hearthyard (K7, #433).
 See [The Keep](keep.md). Where the dragon's mountain stands is still to be
 settled.
 

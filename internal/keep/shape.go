@@ -38,8 +38,16 @@ func (p *Plan) spans(out emit) { p.spansOn(nil, out) }
 // The order: the Chasm, the Crag, the ledges cut in the Crag, the
 // terraces, the walls, the halls, the towers, then the ramps (so a bridge
 // between towers cuts its door through their walls), the statues, and
-// the Hearthyard (so an arch is cut into the terrace behind it).
+// the Hearthyard (so an arch is cut into the terrace behind it); the
+// caverns last, carved through the Crag and the rock under the land.
 func (p *Plan) spansOn(land landFunc, out emit) {
+	p.overRock(land, out)
+	p.cavernSpans(out)
+}
+
+// overRock is spansOn without the caverns: everything over the rock under
+// the land.
+func (p *Plan) overRock(land landFunc, out emit) {
 	// The Chasm first: the Crag's spurs and scree stand out into it.
 	if p.Chasm != nil {
 		p.chasm(out)

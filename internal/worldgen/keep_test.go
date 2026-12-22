@@ -26,6 +26,16 @@ func underKeep(x, z int) bool {
 	return dx*dx+dz*dz < r*r || dx >= -8 && dx < 8 && dz >= 0 && dz < int(RimRoad)
 }
 
+// underCrag reports whether a column is under the Keep's Crag, where the
+// rock under the land holds the Keep's own caverns (part K7, package
+// keep): the land's caverns stay out of the Heart.
+func underCrag(x, z int) bool {
+	s := three.keepSite()
+	r := keep.MustShipped().Crag.Radius
+	dx, dz := x-s.X, z-s.Z
+	return dx*dx+dz*dz < r*r
+}
+
 // Package keep knows the lowest the land at the heart's middle can be, so
 // a plan is checked against the top of the world without the layout. It
 // is the layout's.
@@ -63,7 +73,7 @@ func TestTheKeepStandsInTheHeart(t *testing.T) {
 		t.Errorf("the Crag's top is at %d, want %d", base, keep.LowestGround+p.Crag.Height)
 	}
 	// The Crag: grass on its top, its rock under.
-	if at(0, -1, 0) != world.Grass || at(-100, -1, 100) != world.Grass || at(-100, -100, 100) != world.CragRock {
+	if at(0, -1, 0) != world.Grass || at(-100, -1, 100) != world.Grass || at(-100, -10, 100) != world.CragRock {
 		t.Error("no Crag under the Keep")
 	}
 	built := func(b world.BlockID) bool { return b != world.Air && b.Solid() }
@@ -262,6 +272,43 @@ func TestAKeeperWalksFromTheRimRoadToTheGreatHall(t *testing.T) {
 	hall := func(x, y, z int) bool { return y == base+64 && z-s.Z < -12 && z-s.Z > -30 && x-s.X >= -8 && x-s.X < 8 }
 	if !walkable(w, gate, hall, [3]int{s.X - 60, base - 2, s.Z - 40}, [3]int{s.X + 60, base + 70, s.Z + 205}) {
 		t.Fatal("a keeper cannot walk from the great gate up the three rings to the Great Hall")
+	}
+}
+
+// A keeper walks into the caverns (docs/keep.md "The caverns"): from the
+// Chasm's floor through the north-east tunnel onto the Underlake's shore,
+// round the shore and over the causeway to the Ember Root's island; and
+// from the tunnel round the shore into the east well and up its stair to
+// the Hearthyard. Every step is one block up at most.
+func TestAKeeperWalksIntoTheCaverns(t *testing.T) {
+	w := land()
+	p := keep.MustShipped()
+	s := three.keepSite()
+	base, c := p.Base(), p.Caverns
+	floor := base + c.Layers[1].Y[0]
+	tunnel := c.Tunnels[0]
+	start := [3]int{s.X + tunnel.From[0], floor, s.Z + tunnel.From[1]}
+	if tunnel.From[0] <= 0 || tunnel.From[1] >= 0 {
+		t.Fatalf("the first tunnel starts at %v, not to the north-east", tunnel.From)
+	}
+	root := c.Root
+	onIsland := func(x, y, z int) bool {
+		dx, dz := x-s.X-root.At[0], z-s.Z-root.At[1]
+		return y == floor && dx*dx+dz*dz < (root.Radius+8)*(root.Radius+8)
+	}
+	if !walkable(w, start, onIsland, [3]int{s.X - 240, floor - 2, s.Z - 240}, [3]int{s.X + 240, floor + 24, s.Z + 240}) {
+		t.Fatalf("a keeper cannot walk from the Chasm at %v to the Ember Root's island", start)
+	}
+	well := c.Wells[0]
+	if well.At[0] <= 0 {
+		t.Fatalf("the first well is at %v, not to the east", well.At)
+	}
+	inYard := func(x, y, z int) bool {
+		d := max(math.Abs(float64(x-s.X-well.At[0])), math.Abs(float64(z-s.Z-well.At[1])))
+		return y == base && d > float64(well.Size/2+1) && d < float64(well.Size)
+	}
+	if !walkable(w, start, inYard, [3]int{s.X - 240, floor - 2, s.Z - 240}, [3]int{s.X + 240, base + 6, s.Z + 240}) {
+		t.Fatalf("a keeper cannot walk from the Chasm at %v up the east well to the Hearthyard", start)
 	}
 }
 

@@ -439,6 +439,85 @@ func TestAPatchsSphereHoldsItsProps(t *testing.T) {
 	}
 }
 
+// The Keep's caverns are not drawn from over the Crag, far from the
+// camera: from the Keep or the sky over it, the hall's walls and the Root
+// cost nothing to draw. Near ones are, down a well; and all are from the
+// Chasm, or down in the caverns (#433).
+func TestTheKeepsCavernsAreLeftOutFromAbove(t *testing.T) {
+	l := worldgen.New(1, 1)
+	var k keepRock
+	k.x, k.z, k.radius, k.top, k.wells, k.ok = l.KeepHidden()
+	if !k.ok {
+		t.Fatal("the shipped Keep has no caverns")
+	}
+	hall := [3]float64{k.x - 112, 208, k.z - 16} // the chunk over the lake west of the Root
+	sky := [3]float64{k.x + 120, 400, k.z}       // the -bench flight
+	yard := [3]float64{k.x + 146, k.top + 20, k.z + 84}
+	if !k.hides(sky, hall) || !k.hides(yard, hall) {
+		t.Error("the hall is drawn from over the Keep")
+	}
+	if k.hides(yard, [3]float64{k.x + 146, 176, k.z + 84}) {
+		t.Error("the shore under a well is left out from the well's top")
+	}
+	if k.hides([3]float64{k.x + 300, 170, k.z - 300}, hall) || k.hides([3]float64{k.x, 200, k.z}, hall) {
+		t.Error("the hall is left out from the Chasm or from in it")
+	}
+	if k.hides(sky, [3]float64{k.x + 16, k.top + 16, k.z - 16}) {
+		t.Error("a chunk at the Crag's top is left out")
+	}
+	// Flying high over the Hearthyard, a keeper sees down a well to its
+	// stair far under them (Codex confirmation F1).
+	if k.hides([3]float64{k.x + 110, k.top + 218, k.z + 60}, [3]float64{k.x + 146, 240, k.z + 84}) {
+		t.Error("a well's stair is left out")
+	}
+	if k.hides(sky, [3]float64{k.x + k.radius, 208, k.z}) {
+		t.Error("a chunk by the Crag's cliff is left out")
+	}
+	bed := [3]float64{k.x + 112, 112, k.z}
+	if k.deepHides([3]float64{k.x, 170, k.z}, bed) {
+		t.Error("the Underlake's bed is left out through its transparent water from inside the cavern")
+	}
+	if !k.deepHides([3]float64{k.x, 400, k.z}, bed) {
+		t.Error("the Underlake's bed is drawn from over the Keep")
+	}
+}
+
+// From in the great cavern, the Keep over its roof and the land past the
+// Chasm are not drawn: rock stands between, but for the wells and the
+// tunnels (#433).
+func TestTheKeepIsLeftOutFromTheCavern(t *testing.T) {
+	l := worldgen.New(1, 1)
+	var h keepHall
+	h.x, h.z, h.reach, h.bottom, h.top, h.ok = l.KeepHall()
+	_, _, _, outer, _, _, _ := l.KeepMist()
+	var k keepRock
+	k.x, k.z, k.radius, k.top, k.wells, k.ok = l.KeepHidden()
+	h.chasm, h.wells = float64(outer), k.wells
+	if !h.ok {
+		t.Fatal("the shipped Keep has no caverns")
+	}
+	in := [3]float64{h.x + 120, 256, h.z} // the -bench flight
+	if !h.in(in) {
+		t.Fatal("the -bench flight is not in the hall")
+	}
+	if !h.hides(in, [3]float64{h.x, h.top + 80, h.z}) {
+		t.Error("the Keep over the roof is drawn from the hall")
+	}
+	if !h.hides(in, [3]float64{h.x + h.chasm + 80, 176, h.z}) {
+		t.Error("the land past the Chasm is drawn from the hall")
+	}
+	w := k.wells[0]
+	if h.hides(in, [3]float64{(w[0] + w[2]) / 2, h.top + 80, (w[1] + w[3]) / 2}) {
+		t.Error("the sky end of a well is left out from the hall")
+	}
+	if h.hides(in, [3]float64{h.x + h.chasm - 16, 176, h.z}) || h.hides(in, [3]float64{h.x - 120, 208, h.z}) {
+		t.Error("the Chasm or the hall is left out from the hall")
+	}
+	if h.hides([3]float64{h.x, 400, h.z}, [3]float64{h.x, h.top + 80, h.z}) {
+		t.Error("the Keep is left out from over it")
+	}
+}
+
 // Far chunks deep in the rock are not drawn while the camera is over the
 // rock; near ones are, and all are once the camera is down in it (#368).
 func TestChunksDeepInTheRockAreLeftOutFromAbove(t *testing.T) {

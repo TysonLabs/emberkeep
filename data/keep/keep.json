@@ -1,6 +1,6 @@
 {
-  "$schema_version": 2,
-  "note": "The Keep in the Heart (docs/keep.md, parts K1, K2, K3 and K5). Every position is in blocks (0.5 m) from the Keep's middle at the Crag's top: x east, y up, z south. The Crag's top is crag.height over the lowest land at the Heart's middle (block 188), so it is at block 308 in every world. Three rings climb to the Spire: the outer curtain on the Crag (a flat-top hexagon 400 blocks flat to flat), the middle ward on a terrace 32 high, the citadel on a terrace 64 high with the Great Hall and the Spire's cluster of towers. The Spire's stone tops out at block 510, under the Heartfire's 511. The Chasm rings the Crag; the Causeway crosses it on arches between two guardian statues 86 blocks (43 m) tall, and climbs the south cliff as two roads that switch back up three ledges each, through three gatehouses, to the terrace before the great gate. Bridges in the sky join towers of the three rings. A part's heights (height, floors, ridge) are over its own base. The Hearthyard (K5), the court between the gate and the middle ward's terrace: a giant's statue holding up a brazier of embers in a fountain, the Heart's hearth before it, the keepers' timber-frame houses, an old tree, market stalls, lamps, blue banners on its walls, the four dungeon arches in the terrace's face either side of the great stair of giant steps, and the quest board at the stair's foot.",
+  "$schema_version": 3,
+  "note": "The Keep in the Heart (docs/keep.md, parts K1, K2, K3, K5 and K7). Every position is in blocks (0.5 m) from the Keep's middle at the Crag's top: x east, y up, z south. The Crag's top is crag.height over the lowest land at the Heart's middle (block 188), so it is at block 308 in every world. Three rings climb to the Spire: the outer curtain on the Crag (a flat-top hexagon 400 blocks flat to flat), the middle ward on a terrace 32 high, the citadel on a terrace 64 high with the Great Hall and the Spire's cluster of towers. The Spire's stone tops out at block 510, under the Heartfire's 511. The Chasm rings the Crag; the Causeway crosses it on arches between two guardian statues 86 blocks (43 m) tall, and climbs the south cliff as two roads that switch back up three ledges each, through three gatehouses, to the terrace before the great gate. Bridges in the sky join towers of the three rings. A part's heights (height, floors, ridge) are over its own base. The Hearthyard (K5), the court between the gate and the middle ward's terrace: a giant's statue holding up a brazier of embers in a fountain, the Heart's hearth before it, the keepers' timber-frame houses, an old tree, market stalls, lamps, blue banners on its walls, the four dungeon arches in the terrace's face either side of the great stair of giant steps, and the quest board at the stair's foot. Under the Crag the caverns open in one great natural cavern, 64 m from the Underlake to its roof, rough-walled and domed, with stalactites, rock arches and bulging pillars: three waterfalls fall into the lake, the Ember Root glows under the Spire, a causeway crosses to it, two tunnels come in from the Chasm and two wells go up from the Hearthyard, where its two wells stand.",
   "crag": {"radius": 262, "height": 120},
   "chasm": {"outer": 310, "floor": -148, "mist": -118},
   "ledges": [
@@ -210,8 +210,6 @@
       {"kind": "cart", "at": [70, 164], "facing": "west"},
       {"kind": "cart", "at": [-118, 140], "facing": "south"},
       {"kind": "cart", "at": [150, 50], "facing": "north"},
-      {"kind": "well", "at": [146, 84]},
-      {"kind": "well", "at": [-146, 84]},
       {"kind": "bed", "at": [100, 70]},
       {"kind": "bed", "at": [-100, 72]},
       {"kind": "bed", "at": [-112, 30]},
@@ -333,5 +331,48 @@
     {"name": "the south-west tower's cauldron", "file": "cauldron", "at": [-118, 20, 197]},
     {"name": "the south-west tower's crates", "file": "crate_stack", "at": [-116, 40, 199]},
     {"name": "the middle tower's chests", "file": "chest_pile", "at": [72, 52, 75]}
-  ]
+  ],
+  "caverns": {
+    "layers": [
+      {"y": [-180, -148], "radius": 150, "rough": 10, "water": true},
+      {"y": [-148, -116], "radius": 200, "rough": 12},
+      {"y": [-116, -84], "radius": 180, "rough": 14},
+      {"y": [-84, -52], "radius": 150, "rough": 12},
+      {"y": [-52, -20], "radius": 100, "rough": 10}
+    ],
+    "islands": [
+      {"at": [0, -90], "radius": 28},
+      {"at": [72, 40], "radius": 10},
+      {"at": [-72, 40], "radius": 10}
+    ],
+    "falls": [
+      {"at": [0, -130], "size": 12},
+      {"at": [130, 0], "size": 12},
+      {"at": [-130, 0], "size": 12}
+    ],
+    "root": {"at": [0, -90], "radius": 9},
+    "pillars": [
+      {"at": [34, 100], "radius": 7, "top": -20},
+      {"at": [-34, 100], "radius": 7, "top": -20},
+      {"at": [32, 30], "radius": 5, "top": -120},
+      {"at": [-32, 30], "radius": 5, "top": -120},
+      {"at": [34, -40], "radius": 7, "top": -20},
+      {"at": [-34, -40], "radius": 7, "top": -20}
+    ],
+    "bridges": [
+      {"from": [0, 168], "to": [0, -66], "width": 10}
+    ],
+    "wells": [
+      {"at": [146, 84], "size": 12},
+      {"at": [-146, 84], "size": 12}
+    ],
+    "tunnels": [
+      {"from": [205, -205], "to": [127, -127], "width": 16},
+      {"from": [-205, -205], "to": [-127, -127], "width": 16}
+    ],
+    "arches": [
+      {"from": [-230, -40], "to": [230, -40], "y": -100, "width": 12, "thick": 6},
+      {"from": [-230, 80], "to": [230, 80], "y": -82, "width": 10, "thick": 5}
+    ]
+  }
 }

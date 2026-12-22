@@ -26,6 +26,7 @@ type keepAlive struct {
 	alive   *keep.Alive
 	x, y, z float64      // the Keep's middle at the Crag's top, in the world
 	falls   []keep.Fall  // the waterfalls
+	cave    []keep.Fall  // the waterfalls in the great cavern (#433)
 	windows []hallWindow // the Great Hall's windows, for the light shafts
 	shaft   rl.Color     // the shafts' colour: warmer through stained glass
 	hall    [2][3]float64
@@ -61,7 +62,7 @@ func newKeepAlive(l worldgen.Land, w *world.World) *keepAlive {
 		return nil
 	}
 	x, z := float64(mx), float64(mz)
-	k := &keepAlive{plan: p, alive: a, x: x, y: float64(p.Base()), z: z, falls: p.Falls()}
+	k := &keepAlive{plan: p, alive: a, x: x, y: float64(p.Base()), z: z, falls: p.Falls(), cave: p.CaveFalls()}
 	if h, ok := p.HallNamed(a.Shafts.Hall); ok {
 		k.hall = [2][3]float64{
 			{x + float64(h.Min[0]), k.y + float64(h.Base), z + float64(h.Min[1])},
@@ -237,24 +238,39 @@ func (k *keepAlive) drawBirds(eye, ahead [3]float64, aspect float64, tint [3]flo
 	return drawn
 }
 
+// caveSprayTint is the light on the spray in the great cavern: the
+// ember's, at every hour (#433).
+var caveSprayTint = [3]float32{1, 0.86, 0.7}
+
 // drawSpray draws the mist where each waterfall lands, and a little at
-// its lip: soft white puffs rising, spreading and fading, lit by the hour.
+// its lip: soft white puffs rising, spreading and fading, lit by the hour;
+// in the great cavern, by the ember's light.
 func (k *keepAlive) drawSpray(lens rl.Camera3D, glow rl.Texture2D, tint [3]float32, t float64) {
-	if k == nil || len(k.falls) == 0 || k.alive.Spray.Puffs == 0 {
+	if k == nil || k.alive.Spray.Puffs == 0 {
+		return
+	}
+	k.spray(lens, glow, k.falls, tint, 1, t)
+	k.spray(lens, glow, k.cave, caveSprayTint, 2.4, t)
+}
+
+// spray draws the mist of the waterfalls falls, its puffs big times as
+// big.
+func (k *keepAlive) spray(lens rl.Camera3D, glow rl.Texture2D, falls []keep.Fall, tint [3]float32, big float64, t float64) {
+	if len(falls) == 0 {
 		return
 	}
 	sp := k.alive.Spray
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
 	c := rl.NewColor(uint8(225*tint[0]), uint8(232*tint[1]), uint8(240*tint[2]), 255)
-	for fi, f := range k.falls {
+	for fi, f := range falls {
 		foot := [3]float64{k.x + f.X, k.y + float64(f.Foot), k.z + f.Z}
 		lip := [3]float64{k.x + f.X, k.y + float64(f.Top), k.z + f.Z}
 		for i := range sp.Puffs {
 			own := float64((i*37+fi*11)%sp.Puffs) / float64(sp.Puffs)
 			kk := math.Mod(t/sp.Life+own, 1)
 			a := 2 * math.Pi * (own*7 + float64(i)*0.61)
-			from, rise, spread, size := foot, sp.Rise, sp.Spread, 8+18*kk
+			from, rise, spread, size := foot, sp.Rise*big, sp.Spread*big, (8+18*kk)*big
 			if i%4 == 3 { // one puff in four is the lip's, smaller
 				from, rise, spread, size = lip, sp.Rise*0.3, sp.Spread*0.4, 2+4*kk
 			}

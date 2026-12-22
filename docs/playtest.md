@@ -134,6 +134,17 @@ A taller world with smaller hexagons and a big Heart (#368).
   cells. Report a stair you cannot climb, a place you get stuck, or a
   lower frame rate inside.
 
+- **The caverns under the Keep (#433).** Walk down into the Chasm and
+  find a lantern-lit tunnel on its north side, east or west of the
+  north waterfall. Follow it into the great cavern: a lake far below a
+  roof 64 m up, three white waterfalls pouring into it, rock arches
+  across it, and the glowing Ember Root on its island. Look across: the
+  far wall and the roof should show, by day and by night. Walk round the shore and over the causeway to the
+  Root. Then find a well in the Hearthyard, by the east or the west orchard,
+  and climb its stair down or up. Report a place you get stuck, a dark
+  spot where you cannot see the way, water that spills, or a lower frame
+  rate in the cavern.
+
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,
 or the server slowing down while water runs.

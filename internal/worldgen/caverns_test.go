@@ -19,8 +19,8 @@ func TestCavernsLieUnderPlotsAndFog(t *testing.T) {
 	ore := 0
 	eachColumn(2, func(x, z int) {
 		kind := three.KindAt(x, z)
-		if w.Chunk(x/world.ChunkSize, 0, z/world.ChunkSize) == nil {
-			return // no rock: no land here
+		if w.Chunk(x/world.ChunkSize, 0, z/world.ChunkSize) == nil || underCrag(x, z) {
+			return // no rock: no land here; or the Keep's own caverns
 		}
 		for y := 0; y < Lift; y++ {
 			switch b := w.At(x, y, z); {

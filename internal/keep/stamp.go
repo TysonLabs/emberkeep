@@ -8,7 +8,8 @@ type Site struct {
 	// columns X-1, X and Z-1, Z meet.
 	X, Z int
 	// Floor is the lowest block the Crag goes down to: the rock under the
-	// land is there already.
+	// land is there already. Only the caverns (part K7) are carved under
+	// it.
 	Floor int
 	// Inside reports whether the Keep may write the column x, z (world
 	// coordinates). nil means every column. Columns outside are left as
@@ -81,22 +82,46 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 		v, ok := lands[[2]int{x, z}]
 		return v.y, ok && v.ok
 	}
-	p.spansOn(land, func(x, z, y0, y1 int, b world.BlockID) {
-		if x < -reach || x >= reach || z < -reach || z >= reach || !ok[(z+reach)*side+x+reach] {
-			return
-		}
-		wx, wz := s.X+x, s.Z+z
-		lo, hi := max(base+y0, s.Floor, 0), min(base+y1, world.WorldSizeY)
-		if b == world.Air {
-			// Air over the highest chunk of the column is there already.
-			hi = min(hi, w.Ceiling(wx, wz))
-		}
-		for y := lo; y < hi; y++ {
-			if w.At(wx, y, wz) != b || w.PartAt(wx, y, wz) != nil {
-				w.Set(wx, y, wz, b)
+	// write lays spans no lower than floor: the Keep's shapes stand on the
+	// rock under the land, from s.Floor up; the caverns are carved in it.
+	write := func(floor int) emit {
+		return func(x, z, y0, y1 int, b world.BlockID) {
+			if x < -reach || x >= reach || z < -reach || z >= reach || !ok[(z+reach)*side+x+reach] {
+				return
+			}
+			wx, wz := s.X+x, s.Z+z
+			lo, hi := max(base+y0, floor, 0), min(base+y1, world.WorldSizeY)
+			if b == world.Air {
+				// Air over the highest chunk of the column is there already.
+				hi = min(hi, w.Ceiling(wx, wz))
+			}
+			for y := lo; y < hi; y++ {
+				if w.At(wx, y, wz) != b || w.PartAt(wx, y, wz) != nil {
+					w.Set(wx, y, wz, b)
+				}
 			}
 		}
+	}
+	p.overRock(land, write(s.Floor))
+	// The caverns' ember glows into the hall: ember a later span covered
+	// on every side (a seam behind the scree, a stalactite's tip inside
+	// its neighbours', an arch's end in the wall) is rock (#433).
+	var ore [][4]int
+	carve := write(0)
+	p.cavernSpans(func(x, z, y0, y1 int, b world.BlockID) {
+		carve(x, z, y0, y1, b)
+		if b == world.EmberOre {
+			ore = append(ore, [4]int{x, z, y0, y1})
+		}
 	})
+	for _, o := range ore {
+		wx, wz := s.X+o[0], s.Z+o[1]
+		for y := max(base+o[2], 0); y < min(base+o[3], world.WorldSizeY); y++ {
+			if w.At(wx, y, wz) == world.EmberOre && buried(w, wx, y, wz) {
+				w.Set(wx, y, wz, world.CragRock)
+			}
+		}
+	}
 	p.bank(w, s, func(x, z int) bool {
 		return x >= -reach && x < reach && z >= -reach && z < reach && ok[(z+reach)*side+x+reach]
 	})
@@ -142,4 +167,15 @@ func (p *Plan) bank(w *world.World, s Site, may func(x, z int) bool) {
 			}
 		}
 	}
+}
+
+// buried reports whether the block at x, y, z touches no air and no
+// water: rock, or other blocks, on all six sides.
+func buried(w *world.World, x, y, z int) bool {
+	for _, d := range [6][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}} {
+		if b := w.At(x+d[0], y+d[1], z+d[2]); b == world.Air || b.Liquid() {
+			return false
+		}
+	}
+	return true
 }

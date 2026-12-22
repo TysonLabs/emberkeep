@@ -59,6 +59,10 @@ type Outline struct {
 	// closed at the size of a cell make no faces, as nobody outside sees
 	// them.
 	Fill bool
+	// Buried, when set, says which cells, by their middle x, y, z in the
+	// world, nobody outside sees into, and the block they count as: solid
+	// whatever is in them, as the rock round a cavern is (#433).
+	Buried func(x, y, z int) (world.BlockID, bool)
 }
 
 // farSky is the share of the sky's light on an outline's face, as on a
@@ -208,6 +212,12 @@ func cellLook(w *world.World, lo, c [3]int, cell int, o Outline) world.BlockID {
 	type kind struct {
 		b       world.BlockID
 		n, open int
+	}
+	if o.Buried != nil {
+		h := cell / 2
+		if b, ok := o.Buried(lo[0]+c[0]*cell+h, lo[1]+c[1]*cell+h, lo[2]+c[2]*cell+h); ok {
+			return b
+		}
 	}
 	var kinds [8]kind
 	found := kinds[:0]

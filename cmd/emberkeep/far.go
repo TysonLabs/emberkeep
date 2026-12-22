@@ -376,7 +376,11 @@ type keepFarPlan struct {
 	rounds  []mesh.Round
 	panels  []mesh.Panel
 	inRound func(x, y, z int) bool
-	ok      bool
+	// buried is the rock round the Keep's caverns (keepRock): the hall
+	// and the wells' shafts in it are not seen from far away, so the
+	// outline counts them as rock (#433).
+	buried func(x, y, z int) (world.BlockID, bool)
+	ok     bool
 }
 
 // keepFarOf plans the Keep's far piece in land l: the columns of chunks
@@ -410,6 +414,13 @@ func keepFarOf(l worldgen.Land) keepFarPlan {
 	in := keep.InRound(rounds)
 	ix, iz, ib := int(math.Round(x)), int(math.Round(z)), int(base)
 	k.inRound = func(bx, by, bz int) bool { return in(bx-ix, by-ib, bz-iz) }
+	var rock keepRock
+	rock.x, rock.z, rock.radius, rock.top, _, rock.ok = l.KeepHidden()
+	if rock.ok {
+		k.buried = func(bx, by, bz int) (world.BlockID, bool) {
+			return world.CragRock, float64(by) < rock.top && math.Hypot(float64(bx)-rock.x, float64(bz)-rock.z) <= rock.radius
+		}
+	}
 	if bx, by, bz, ok := l.KeepHeartfire(); ok {
 		k.beacon = farBeacon{at: [3]float64{bx, by, bz}, colour: rl.NewColor(255, 156, 64, 255), size: 28}
 	}
@@ -450,7 +461,7 @@ type keepFarMade struct {
 // holds them now. It only reads the world.
 func makeKeepFar(w *world.World, k keepFarPlan) keepFarMade {
 	p := &k.piece
-	o := mesh.Outline{Columns: p.column, Look: farLook, Surface: true, Lit: true, Skip: k.skip, Fill: true}
+	o := mesh.Outline{Columns: p.column, Look: farLook, Surface: true, Lit: true, Skip: k.skip, Fill: true, Buried: k.buried}
 	outline := mesh.SilhouetteOf(w, p.lo, p.hi, farCell, o)
 	at := [3]float64{float64(p.lo[0]), float64(p.lo[1]), float64(p.lo[2])}
 	outline.Append(mesh.Rounds(k.rounds, at))
