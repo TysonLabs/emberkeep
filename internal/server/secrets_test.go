@@ -110,6 +110,7 @@ func restOf(t *testing.T, s *Server, key string) worldgen.KeepRest {
 // for everyone: the friend beside them sees it open and is told who opened
 // it. A keeper far from a secret cannot use it.
 func TestAKeyOpensItsDoorForEveryone(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	heardSecret(ann)
@@ -178,6 +179,7 @@ func TestAKeyOpensItsDoorForEveryone(t *testing.T) {
 // pulled again closes it; it does not close while a keeper is inside, so
 // nobody is shut in.
 func TestALeverOpensAndClosesItsDoor(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	heardSecret(ann)
@@ -249,6 +251,7 @@ func TestALeverOpensAndClosesItsDoor(t *testing.T) {
 // its door (their move was on its way when a friend pulled the lever) is
 // not shut in: the door opens again for everyone (Codex F1).
 func TestALeverDoorOpensForAKeeperInside(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	r := keepRoom(t, s, "root_store")
@@ -294,6 +297,7 @@ func TestALeverDoorOpensForAKeeperInside(t *testing.T) {
 // they stood. If a friend closed the door while they were away or offline,
 // coming home opens it again rather than shutting them in.
 func TestALeverDoorOpensForAKeeperReturningInside(t *testing.T) {
+	t.Parallel()
 	for _, away := range []struct {
 		name     string
 		leave    func(*Server, int)
@@ -351,6 +355,7 @@ func TestALeverDoorOpensForAKeeperReturningInside(t *testing.T) {
 
 // find once, with its XP, and the keepers near are told who found it.
 func TestAHiddenRoomIsFoundByTwoKeepers(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	heardSecret(ann)
@@ -411,6 +416,7 @@ func TestAHiddenRoomIsFoundByTwoKeepers(t *testing.T) {
 // levers stay pulled, closed doors stay closed, and each keeper keeps
 // their keys and finds. A form 15 world loads with every door closed.
 func TestSecretsSurviveSaveLoadAndRestamp(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	heardSecret(ann)
@@ -472,6 +478,7 @@ func TestSecretsSurviveSaveLoadAndRestamp(t *testing.T) {
 // Ids a saved world has that the Keep no longer has are forgotten: a
 // room taken out of the plan, a key no longer in it.
 func TestSecretsTheKeepNoLongerHasAreForgotten(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	heardSecret(ann)
