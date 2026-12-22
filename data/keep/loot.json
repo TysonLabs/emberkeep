@@ -1,0 +1,54 @@
+{
+  "$schema_version": 1,
+  "note": "The Keep's loot (part K10, #451, docs/keep.md 'Loot for each keeper'). Every chest and every drop is each keeper's own. bands are by creature level and cover 1 to 10 in order, as the Spring dungeons' bands do (1-2 the Flooded Root Cellar, 3-5 the Overgrown Glasshouse, 6-8 the Hollow, 9-10 the Elemental's Garden). drop is what a ward's creature drops for each keeper in its ward, strong_drop a strong one's (loot strong_enemy in wards.json): essence always, the material at its chance, a piece at piece_chance, uncommon at uncommon_share of those. chest is what a ward's chest of the band gives each keeper once a day (the day starts at bounties.json day_starts_hour): xp for the keeper and the weapon in hand, and the same kinds of win; slot weapon makes its piece a weapon. secret_chest is a hidden room's chest, once for good. chests are the wards' chests: at is a block column inside the ward, the chest stands on its highest floor; its level is its ward's highest. keys are where the Keep's keys (keep.json secrets.keys, part K8) are found besides their rests: in a chest of chests, or on a creature of a ward beaten, at chance; a keeper who carries the key already finds nothing more. Each hidden room of keep.json has a chest of its own, by the room's id. Tuned so a family that does the Keep for a few days reaches keeper and weapon level 8 to 9 with an uncommon weapon (#424's band): see docs/keep.md 'Loot and bounties: the numbers'.",
+  "chest_reach_blocks": 4,
+  "bands": [
+    {
+      "levels": [1, 2],
+      "drop": {"essence": [1, 2], "material": "root_fibre", "chance": 0.4, "count": [1, 1], "piece_chance": 0.03},
+      "strong_drop": {"essence": [3, 5], "material": "root_fibre", "chance": 1, "count": [1, 2], "piece_chance": 0.1},
+      "chest": {"xp": 30, "essence": [4, 6], "material": "root_fibre", "chance": 1, "count": [1, 2], "piece_chance": 0.6}
+    },
+    {
+      "levels": [3, 5],
+      "drop": {"essence": [2, 3], "material": "root_fibre", "chance": 0.5, "count": [1, 2], "piece_chance": 0.05, "uncommon_share": 0.15},
+      "strong_drop": {"essence": [4, 6], "material": "bright_sap", "chance": 0.5, "count": [1, 1], "piece_chance": 0.15, "uncommon_share": 0.3},
+      "chest": {"xp": 45, "essence": [6, 9], "material": "bright_sap", "chance": 0.5, "count": [1, 1], "piece_chance": 0.7, "uncommon_share": 0.25}
+    },
+    {
+      "levels": [6, 8],
+      "drop": {"essence": [3, 4], "material": "bright_sap", "chance": 0.2, "count": [1, 1], "piece_chance": 0.07, "uncommon_share": 0.35},
+      "strong_drop": {"essence": [6, 9], "material": "bright_sap", "chance": 1, "count": [1, 2], "piece_chance": 0.3, "uncommon_share": 0.6},
+      "chest": {"xp": 60, "essence": [9, 13], "material": "bright_sap", "chance": 1, "count": [1, 2], "piece_chance": 0.8, "uncommon_share": 0.5}
+    },
+    {
+      "levels": [9, 10],
+      "drop": {"essence": [4, 6], "material": "bright_sap", "chance": 0.3, "count": [1, 1], "piece_chance": 0.1, "uncommon_share": 0.5},
+      "strong_drop": {"essence": [9, 12], "material": "bright_sap", "chance": 1, "count": [2, 3], "piece_chance": 0.5, "uncommon_share": 0.8},
+      "chest": {"xp": 80, "essence": [12, 18], "material": "bright_sap", "chance": 1, "count": [2, 3], "piece_chance": 1, "uncommon_share": 0.7, "slot": "weapon"}
+    }
+  ],
+  "secret_chest": {"xp": 50, "essence": [15, 20], "material": "bright_sap", "chance": 1, "count": [2, 3], "piece_chance": 1, "uncommon_share": 0.6},
+  "chests": [
+    {"id": "garden_chest_west", "ward": "Garden Ward", "at": [-180, -54]},
+    {"id": "garden_chest_east", "ward": "Garden Ward", "at": [-159, -33]},
+    {"id": "barracks_chest_east", "ward": "Barracks Ward", "at": [180, -54]},
+    {"id": "barracks_chest_west", "ward": "Barracks Ward", "at": [158, -33]},
+    {"id": "library_chest_north", "ward": "Library Ward", "at": [-108, -150]},
+    {"id": "library_chest_south", "ward": "Library Ward", "at": [-129, -132]},
+    {"id": "forge_chest_north", "ward": "Forge Ward", "at": [108, -150]},
+    {"id": "forge_chest_south", "ward": "Forge Ward", "at": [129, -132]},
+    {"id": "middle_chest_west", "ward": "Middle Ward", "at": [-90, -110]},
+    {"id": "middle_chest_east", "ward": "Middle Ward", "at": [80, 30]},
+    {"id": "spire_chest_west", "ward": "Spire Court", "at": [-50, -110]},
+    {"id": "spire_chest_east", "ward": "Spire Court", "at": [50, -110]}
+  ],
+  "keys": [
+    {"key": "gardeners_key", "chest": "garden_chest_east", "chance": 0.5},
+    {"key": "gardeners_key", "ward": "Garden Ward", "chance": 0.03},
+    {"key": "librarians_key", "chest": "library_chest_north", "chance": 0.5},
+    {"key": "librarians_key", "ward": "Library Ward", "chance": 0.03},
+    {"key": "smiths_key", "chest": "forge_chest_north", "chance": 0.5},
+    {"key": "smiths_key", "ward": "Forge Ward", "chance": 0.03}
+  ]
+}

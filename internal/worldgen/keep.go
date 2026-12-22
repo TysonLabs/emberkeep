@@ -45,6 +45,19 @@ func (l Land) KeepHearth() (x, y, z int, ok bool) {
 	return s.X + hx, p.Base() + hy, s.Z + hz, true
 }
 
+// KeepBoard gives where the Hearthyard's quest board stands in this land
+// (part K10): the middle of its face, at its feet, in the world's blocks,
+// and the way it faces.
+func (l Land) KeepBoard() (x, y, z int, facing string, ok bool) {
+	p := keep.MustShipped()
+	b := p.Board
+	if b == nil {
+		return 0, 0, 0, "", false
+	}
+	s := l.keepSite()
+	return s.X + b.At[0], p.Base() + b.Base, s.Z + b.At[1], b.Facing, true
+}
+
 // KeepOrigin gives where the Keep's plan positions start in this land, in
 // the world's blocks: the Keep's middle (x and z, the corner of four
 // columns) and the Crag's top (y). A plan position (x, y, z) is the

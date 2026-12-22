@@ -264,7 +264,8 @@ func (s *Server) Tick(dt float64) {
 	// fight even when this Tick is the first to notice both boundaries.
 	s.sparTick()
 	s.dungeonTick()
-	s.wardTick() // the Keep's wards (#443)
+	s.wardTick()    // the Keep's wards (#443)
+	s.keepDayTick() // the Keep's day: new bounties, chests full again (#451)
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue

@@ -58,7 +58,8 @@ type keepWard struct {
 // wardSlot is one creature of a ward: what it is and where it comes out,
 // and the creature out now, or when it may come out again.
 type wardSlot struct {
-	kind         int // its proto kind
+	kind         int    // its proto kind
+	kindID       string // its kind's id in the dungeons' file, for bounties
 	enemy        dungeon.Enemy
 	level        int
 	health, harm float64 // its band's (dungeon.Tier.Band)
@@ -107,12 +108,13 @@ func (s *Server) makeWards() {
 				loot = gear.FromStrongEnemy
 			}
 			kw.slots = append(kw.slots, &wardSlot{
-				kind: kindNumbers[sl.Kind], enemy: tier.Enemies[sl.Kind], level: sl.Level,
+				kind: kindNumbers[sl.Kind], kindID: sl.Kind, enemy: tier.Enemies[sl.Kind], level: sl.Level,
 				health: health, harm: harm, loot: loot, at: [3]float64{x, y, z},
 			})
 		}
 		s.keepWards = append(s.keepWards, kw)
 	}
+	s.makeChests()
 }
 
 // floorIn finds the highest floor in a ward's range in the column of a
@@ -328,6 +330,7 @@ func (s *Server) setKeepers(kw *keepWard, in []*player) {
 		}
 		p.inWard = kw
 		p.out = append(p.out, proto.WardState{Name: kw.name, Levels: kw.levels})
+		s.countReach(p, kw)
 		r.players = append(r.players, p)
 		slices.SortFunc(r.players, func(a, b *player) int { return a.number - b.number })
 	}
@@ -428,18 +431,24 @@ func (s *Server) spawnSlot(kw *keepWard, sl *wardSlot, rules *keepplan.Wards) {
 }
 
 // wardDefeat is a ward's creature beaten: every keeper in the ward gets
-// the enemy's XP, and it comes back at its spawn point after a while.
-// Its drops are part K10's: each keeper who hit it rolls their own from
-// its loot (wardSlot.loot, from the file).
+// the enemy's XP and rolls their own drop for its level (part K10,
+// keeploot.go), its defeat counts on their bounties, and it comes back at
+// its spawn point after a while.
 func (s *Server) wardDefeat(r *run, t *thing) {
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
-	if sl := t.slot; sl != nil && sl.thing == t {
-		sl.thing, sl.back = nil, s.now+s.wardRules().BackAfter
+	kind := ""
+	if sl := t.slot; sl != nil {
+		kind = sl.kindID
+		if sl.thing == t {
+			sl.thing, sl.back = nil, s.now+s.wardRules().BackAfter
+		}
 	}
 	for _, p := range r.players {
 		g := p.char.Gain(s.tuning(), s.tuning().Awards.Enemy)
 		s.gained(p, g, xpFrom{proto.XPEnemy, t.pos})
+		s.wardDrop(p, t)
 	}
+	s.countDefeat(r, kind)
 }
 
 // healWard makes a ward's creatures whole, with nobody in it to fight

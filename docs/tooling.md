@@ -60,6 +60,8 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
+| `keep/loot.json` | 1 | `internal/keep` (`loot.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | "The Keep's loot and bounties" below, and in [Architecture](architecture.md) |
+| `keep/bounties.json` | 1 | `internal/keep` (`bounty.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | The same |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -193,12 +195,56 @@ and the dungeons (the folder's `spring.json`, or the game's).
 | `home_alone_s`, `home_wait_s` | How long a downed keeper waits before waking in the Hearthyard: alone in the ward (0.5 to 30), or with a friend there who may help (at least `home_alone_s`, at most 60) |
 | `party_health` | How many times its kind's health a creature has for one to four keepers in its ward: the first is 1, then never less, at most 4 |
 | `hearthyard` | The Hearthyard: `points`, its outline (at least 3, each on the Crag), and `y`. No ward may overlap it |
-| `wards[]` | Each ward: `name` (unique); `points` and `y` as the Hearthyard's; `levels`, its creatures' levels, lowest first (1 to 10); `creatures`, each a `kind` (an enemy of the dungeons' file), a `count` (at least 1; at most `most_in_ward` in all), an optional `level` within the ward's (else the ward's are spread over its creatures, lowest first) and an optional `loot` (`enemy`, the default, or `strong_enemy`: part K10 rolls each keeper's drops from it); `spawns`, one point for each creature, in order, inside the ward and at least `spawn_clear_blocks` plus `wake_reach_blocks` from the Hearthyard. No two wards overlap (their outlines and their `y`) |
+| `wards[]` | Each ward: `name` (unique); `points` and `y` as the Hearthyard's; `levels`, its creatures' levels, lowest first (1 to 10); `creatures`, each a `kind` (an enemy of the dungeons' file), a `count` (at least 1; at most `most_in_ward` in all), an optional `level` within the ward's (else the ward's are spread over its creatures, lowest first) and an optional `loot` (`enemy`, the default, or `strong_enemy`: a strong one's drop, `strong_drop` in `loot.json`); `spawns`, one point for each creature, in order, inside the ward and at least `spawn_clear_blocks` plus `wake_reach_blocks` from the Hearthyard. No two wards overlap (their outlines and their `y`) |
 
 A creature's health and harm are its kind's in the dungeons' file times
 the band of its level (the dungeon whose foes' level is the highest at
 or below it). A test holds that every spawn point has a floor in the
 game's Keep. `playground -validate` checks it with the other data files.
+
+### The Keep's loot and bounties
+
+`data/keep/loot.json` and `data/keep/bounties.json` (version 1 each,
+#451, part K10 of [The Keep](keep.md)) hold the Keep's chests, its
+creatures' drops and the quest board's daily bounties. The server reads
+them (see "The Keep's loot and bounties" in
+[Architecture](architecture.md)). They are checked against the wards
+(the folder's `wards.json`, or the game's) and the gear (the folder's
+`gear.json`, or the game's).
+
+A **win** is a gear reward: `essence` (a range, 0 to 1000000, least
+first); optionally a `material` (one of `gear.json`'s) with its `chance`
+(0 to 1) and `count` (a range, 1 to 1000); `piece_chance` and
+`uncommon_share` (0 to 1): a piece at its chance, uncommon at its share
+of those, of the weapon in hand's line; `slot` `weapon` for a weapon, or
+left out for any slot. A **reward** is a win with `xp` (0 to 5000) for
+the keeper and the weapon in hand.
+
+`loot.json`:
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people |
+| `chest_reach_blocks` | How near a chest a keeper opens it, across and up or down (1 to 16) |
+| `bands[]` | By creature level, in order from level 1 to 10, no gap: `levels` (the band's lowest and highest), `drop` (a win: what a creature drops for each keeper in its ward), `strong_drop` (a win: a creature with `loot` `strong_enemy`), `chest` (a reward: a ward's chest of the band, once a day) |
+| `secret_chest` | A reward: a hidden room's chest, once for good. Each hidden room of `keep.json` (`secrets.rooms`) has one, by the room's id, on the room's floor nearest its middle |
+| `chests[]` | At most 128 together with the hidden rooms' chests (one per room of `keep.json`). A ward's chest: `id` (a to z, 0 to 9 and `_`, starting with a letter, at most 32, unique and no hidden room's id; saved: never change or reuse one), `ward` (by its name in `wards.json`), `at` (a block column inside the ward). It stands on the ward's highest floor in its column and has the ward's highest level. A test holds that each has a floor in the game's Keep |
+| `keys[]` | Optional, at most 64. A place a key of `keep.json` (`secrets.keys`) is found besides its rest: `key` (its id), and `chest` (an id of `chests`) or `ward` (by its name), not both, and `chance` (over 0, at most 1). A keeper who carries the key is not rolled for it |
+
+`bounties.json`:
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people |
+| `day_starts_hour` | The hour, server time, the Keep's day starts (0 to 23): new bounties, the wards' chests full again |
+| `groups` | How many bounties the board offers a day, one from each group (1 to 6) |
+| `board_reach_blocks` | How near the board a keeper takes or claims a bounty (2 to 32) |
+| `share_reach_blocks` | How near a friend in a keeper's party counts with them (0 to 128) |
+| `bounties[]` | At most 64. `id` (as a chest's), `group` (1 to `groups`; every group has one), `text` (the board's line, at most 48 letters), `goal` and `reward`. A `goal` is a `kind`: `defeat` (`count` creatures in `ward`, of `creature`'s kind if named, which must be one of the ward's), `chest` (open `count` of the Keep's chests; no ward) or `reach` (come into `ward`; `count` 1); `count` is 1 to 100 |
+
+Each group's bounties come in turn, a day each, from the group's own
+place, so a day gives the same offers on every server with the same
+file. `playground -validate` checks both files with the other data files.
 
 ## When a format changes
 

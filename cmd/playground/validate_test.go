@@ -445,3 +445,25 @@ func TestTheKeepsWardsFileIsChecked(t *testing.T) {
 		t.Errorf("problems %q, want one starting %q", v.problems, want)
 	}
 }
+
+// The Keep's loot and bounties (#451) are checked against the folder's
+// wards and gear: a bounty in a ward the folder's wards do not have names
+// the file and the field.
+func TestTheKeepsLootAndBountiesAreChecked(t *testing.T) {
+	plan, wards := shipped(t, "keep/keep.json"), shipped(t, "keep/wards.json")
+	loot, bounties := shipped(t, "keep/loot.json"), shipped(t, "keep/bounties.json")
+	files := map[string][]byte{"keep/keep.json": plan, "keep/wards.json": wards, "keep/loot.json": loot, "keep/bounties.json": bounties}
+	if v := validate(dataFolder(t, files)); len(v.problems) > 0 || v.checked != 4 {
+		t.Fatalf("the shipped files: problems %q, checked %d", v.problems, v.checked)
+	}
+	renamed := bytes.ReplaceAll(wards, []byte(`"Garden Ward"`), []byte(`"Herb Ward"`))
+	files["keep/wards.json"] = renamed
+	dir := dataFolder(t, files)
+	v := validate(dir)
+	want := []string{filepath.Join(dir, "keep", "loot.json") + ": chests[0].ward", filepath.Join(dir, "keep", "bounties.json") + ": bounties[0].goal.ward"}
+	for _, w := range want {
+		if !slices.ContainsFunc(v.problems, func(p string) bool { return strings.HasPrefix(p, w) }) {
+			t.Errorf("problems %q, want one starting %q", v.problems, w)
+		}
+	}
+}

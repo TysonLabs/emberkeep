@@ -140,7 +140,7 @@ type Arch struct {
 }
 
 // Board is the quest board: a board of planks on two posts under a little
-// roof, with notices on it. Its bounties are part K10.
+// roof, with notices on it. Its bounties are part K10's (bounty.go).
 type Board struct {
 	At     [2]int `json:"at"`
 	Facing string `json:"facing"`

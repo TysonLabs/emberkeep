@@ -1,17 +1,18 @@
 # The Keep
 
 **Status: parts K1 (#383), K2 (#419), K3 (#420), K4 (#431), K5 (#429),
-K6 (#430), K7 (#433), K8 (#444), K9 (#443) and K11 (#432) built: the
+K6 (#430), K7 (#433), K8 (#444), K9 (#443), K10 (#451) and K11 (#432) built: the
 format, the tools, the structure of three climbing rings on the Crag, the
 Chasm, the Causeway up the cliff and the Rise, the Keep's own stone,
 roofs, turrets, lit windows and rocky cliff, the Keep seen from every plot
 with the Heartfire burning on the Spire, the Hearthyard with its dungeon
 arches, the Great Hall's furnishings, towers to climb, the gallery and the
 first pieces, the caverns, 12 hidden rooms with levers, doors and keys,
-the monsters of its wards, and its life (birds, the bell, sun shafts,
+the monsters of its wards, each keeper's chests, drops and the daily
+bounties of the quest board, and its life (birds, the bell, sun shafts,
 spray, banners in the wind); the rest is a design spec, not built.** Issue
 #372, part 1 of the Keep epic #369. See "Built so far" below for what K1
-to K9 and K11 do. Design and content leads were out; the calls here were made by
+to K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -161,8 +162,8 @@ From the outside in:
      shortcut. The end dungeon's arch is ringed by embers; while a keeper
      has not cleared the solo dungeons (`EndOpen`), Tab there opens the
      Dungeons page with its lock.
-   - **The quest board** (**built, K5**, a stub) at the foot of the great
-     stair: the daily bounties are K10.
+   - **The quest board** (**built, K5**) at the foot of the great
+     stair: the daily bounties (**built, K10**).
    - **The Heart's hearth**, in the yard 172 blocks south of the middle
      (160 in K2 to K4), in line with the gate and the stair (**built,
      K2**, `worldgen.Land.KeepHearth`).
@@ -337,8 +338,8 @@ when their parts are.
   lost. A ward with no keeper in it for 10 s heals its creatures to full,
   and a keeper out of every ward for 10 s is whole again.
 - **XP and loot.** Every keeper in the ward gets a dungeon enemy's XP for
-  each creature beaten. Each creature names its loot in `wards.json`;
-  part K10 rolls each keeper's drops from it.
+  each creature beaten, and rolls their own drop for its level (built,
+  K10; below).
 - **Fighting mode** is allowed everywhere in the Keep. The spec kept it
   out of the Hearthyard; K9 did not build that (Codex tiebreak): with no
   monsters and no harm between keepers there, a refusal would only get
@@ -355,8 +356,8 @@ K8 (#444) built the first secrets; see [Built so far](#built-so-far).
   the bell stair).
 - **Keys**: a key is found in one ward and opens a door in another. A
   key is a keeper's own and is kept when they leave. K8's keys rest on
-  pale stones in the wards; K10 can give them from chests and monsters
-  (a key's `sources`).
+  pale stones in the wards; K10 also gives them from ward chests and
+  ward creatures (`loot.json` `keys`, built).
 - **Levers** open and close their doors. The server moves the blocks for
   everyone. A lever door stays as it is left, and a lever does not close
   it on a keeper inside (K8's change: no 60 s close).
@@ -367,20 +368,39 @@ K8 (#444) built the first secrets; see [Built so far](#built-so-far).
 
 ### Loot for each keeper
 
-- Chests are the Keep's own things, named in `keep.json`. Each keeper
-  opens each chest for themself; the server keeps which chests a keeper
-  has opened in their saved character. A ward chest fills again for that
-  keeper each day (04:00 server time); a secret chest opens once for good.
-- A creature's drops are rolled for each keeper who hit it, as each
-  keeper's own, so nobody fights over them.
+**Built (K10, #451).**
+
+- Chests are the Keep's own things, named in `data/keep/loot.json` (not
+  `keep.json`, so tuning them does not stamp the Keep again; K10 decision
+  log): two in every ward, each on its ward's floor. Each keeper opens
+  each chest for themself, and nobody takes a brother's or sister's
+  loot; the server keeps which chests a keeper has opened in their saved
+  character. A ward chest fills again for that keeper each day (04:00
+  server time, `day_starts_hour` in `bounties.json`); a hidden room's
+  chest opens once for good.
+- A creature's drops are rolled for each keeper in its ward when it
+  falls, as each keeper's own, so nobody fights over them, and a keeper
+  who heals their friends gets them too (K10 decision log).
+- What a chest or a drop gives goes by the creature's or the ward's
+  level, in four bands as the Spring dungeons': ember essence, root fibre
+  low down and bright sap higher, and pieces, uncommon more often the
+  higher a keeper goes. A ward's chest also gives XP.
 
 ### Daily bounties
 
-The quest board in the Hearthyard offers each keeper three bounties a day,
-from `data/keep/bounties.json`: "Defeat 10 creatures in the Garden Ward",
-"Find a hidden room", "Ring the Spire's bell", "Clear a corner tower's top
-room". A bounty gives XP and ember essence; the pool, the amounts and the
-reset time are in the data. They reset at 04:00 server time.
+**Built (K10, #451).** The quest board in the Hearthyard offers three
+bounties a day from `data/keep/bounties.json`, one from each group: near
+the Hearthyard ("Defeat 8 creatures in the Garden Ward", "Open 3 chests
+in the Keep"), the middle wards ("Defeat 2 bramblebacks in the Forge
+Ward", "Climb up to the Middle Ward") and high in the Keep ("Defeat the
+Drowned Gardener in the Spire Court"). Every keeper on the server sees the
+same three that day, so a family can do them together. A keeper takes a
+bounty at the board, its count shows as they play, and they claim it back
+at the board. A friend in their party within 32 blocks counts with them.
+A bounty gives XP, ember essence, a material and a piece; a high one a
+sure uncommon weapon. The pool, the amounts and the reset time are in the
+data. They reset at 04:00 server time. Finding a hidden room, ringing the
+bell and the towers' top rooms come with those parts.
 
 ### Later
 
@@ -903,8 +923,8 @@ far mesh's 238 more triangles cost nothing to measure.
   blocks are shared, and the lock is each keeper's own. The dungeon's
   name is not carved over the arch: the world has no lettering yet.
 - **The quest board** (`board`) at the stair's foot: a board on two
-  posts under a little roof, with notices and lanterns. It does nothing
-  until K10.
+  posts under a little roof, with notices and lanterns. Its daily
+  bounties are K10's.
 - **The great stair and the keeper stairs**: the middle ward's and the
   citadel's stairs climb in giant steps 4 blocks (2 m) high (a ramp's
   `steps`), with a keeper stair 3 blocks wide at each side, inside the
@@ -975,7 +995,8 @@ five times the time. A chunk under 64 bytes is never packed.
   ward's terrace either side of the great stair, passages of dark mossy
   stone lead to the gallery, 160 blocks long under the middle ward, with
   torches on its walls and cells behind iron bars either side; every
-  third cell has a chest, as set dressing (loot is K10).
+  third cell has a chest, as set dressing behind its bars (the Keep's
+  loot chests are K10's, drawn by the game).
 - **The first 20 pieces** (`data/keep/pieces/*.bp`, the plan's `pieces`):
   the giant's throne, the banquet table, the chandelier, a wall of books,
   a weapon rack, an armour stand, a tall brazier, a bunk bed, a pile of
@@ -1083,7 +1104,7 @@ few hundred more. The join is unchanged (+0 bytes).
   ([UI](ui.md), "Parties").
 - **Not built:** fighting mode is not kept out of the Hearthyard
   (decision log); towers, the wall-walk, the Underlake and the Ember
-  Root have no wards yet; drops are K10's.
+  Root have no wards yet. Drops are K10's (below).
 
 Measured with `EMBERKEEP_WARD_MEASURE=1 go test ./internal/server/ -run
 TestMeasureWards -v` on an Apple M3 Max: 18 keepers, two walking in each
@@ -1173,8 +1194,8 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
   pale stone in a ward building. Tab takes it. A key is the keeper's own
   and is kept: each keeper takes their own, the stone keeps the key for
   the next keeper, and a door opened with a key stays open for everyone.
-  A key's `sources` list where it is found; K8 has only `rest`, and K10
-  adds chests and monsters by calling the server's `giveKey`.
+  A key's `sources` list where it lies (`rest`); K10's `loot.json`
+  `keys` add chests and creatures, through the server's `giveKey`.
 - **Found**: a keeper who walks into a hidden room finds it, once: a
   banner ("Secret found! …"), 25 XP (`xp`), its Codex entry, and a note
   to the keepers near (48 blocks). Taking a key finds its Codex entry.
@@ -1206,6 +1227,51 @@ at most 64 ids each. Doors and levers cost nothing a tick: the server
 checks them only when a keeper uses one, and finds rooms only when a
 keeper moves in the Heart.
 
+**K10, loot and bounties (#451).** Built:
+
+- **Chests** (`data/keep/loot.json`, read by `keep.ReadLoot`, checked by
+  `playground -validate`): two in each ward, 12 in all, each keeper's
+  own. Each opens once a day for each keeper, from 04:00 server time.
+- **Hidden rooms' chests**: each of K8's 12 hidden rooms has a chest of
+  its own (by the room's id) on its floor, nearest its middle. It opens
+  once for good for each keeper and gives `secret_chest`.
+- **Drops**: every keeper in a ward rolls their own when a creature falls,
+  by its level's band; a strong one (the Bloomwarden, the Drowned
+  Gardener) drops more.
+- **Keys** (`loot.json` `keys`, through K8's `giveKey`): each key is also
+  in one ward chest at 50% (the Gardener's in `garden_chest_east`, the
+  Librarian's in `library_chest_north`, the Smith's in
+  `forge_chest_north`) and on its ward's creatures at 3%, so a young
+  keeper who never finds the rest still gets it in a few days. A keeper
+  who carries the key is not rolled for it.
+- **The board** (`data/keep/bounties.json`, `keep.ReadBounties`): 16
+  bounties in three groups, three offered a day, the same for everyone;
+  take, count, claim; friends in a party near count together.
+- **Saved** with each keeper (save form 17) and sent to the game
+  (protocol 27); the server owns every chest, count and reward. How it
+  works is "The Keep's loot and bounties" in
+  [Architecture](architecture.md).
+
+The numbers, by band of creature level (`loot.json`):
+
+| Levels | A creature drops | A strong one | A ward's chest, once a day |
+|---|---|---|---|
+| 1 and 2 | 1-2 essence, root fibre 40%, a piece 3% | 3-5 essence, 1-2 root fibre, a piece 10% | 30 XP, 4-6 essence, 1-2 root fibre, a piece 60% |
+| 3 to 5 | 2-3 essence, root fibre 50%, a piece 5% (15% uncommon) | 4-6 essence, bright sap 50%, a piece 15% (30%) | 45 XP, 6-9 essence, bright sap 50%, a piece 70% (25%) |
+| 6 to 8 | 3-4 essence, bright sap 20%, a piece 7% (35%) | 6-9 essence, 1-2 bright sap, a piece 30% (60%) | 60 XP, 9-13 essence, 1-2 bright sap, a piece 80% (50%) |
+| 9 and 10 | 4-6 essence, bright sap 30%, a piece 10% (50%) | 9-12 essence, 2-3 bright sap, a piece 50% (80%) | 80 XP, 12-18 essence, 2-3 bright sap, a weapon (70% uncommon) |
+
+A hidden room's chest gives 50 XP, 15-20 essence, 2-3 bright sap and a
+piece (60% uncommon), once. A bounty of group 1 gives 150 XP, 10
+essence, 4 root fibre and a piece; of group 2 250 XP, 20 essence, 2
+bright sap and a piece (40% uncommon); of group 3 400 XP, 30 essence, 3
+bright sap and an uncommon weapon. A whole day of the Keep (every ward's
+chests, the three bounties and each creature once) gives about 1,900 XP:
+short of level 8 (2,850) in a day, past it in two, so a family that comes
+back to the Keep reaches the end boss's band of #424 (keeper and weapon
+level 9 with an uncommon weapon) over a few days, with the dungeons
+besides. A test holds it (`TestADayOfTheKeepFitsTheBossBand`).
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -1214,12 +1280,12 @@ keeper moves in the Heart.
 | K2 | **Built (#419).** **The structure.** `keep.json` v2 (bases, terraces, ledges, ramps, statues); three climbing rings; the Chasm and its mist; the Causeway, the switchbacks and three gatehouses; the guardians; sky bridges; the Rise, the Heartwood, the paved Rim Road; the Heart's hearth in the Hearthyard | K1 |
 | K3 | **Built (#420).** **The shell.** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
 | K4 | **Built (#431).** **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
-| K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
+| K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (its bounties are K10's), the great stair and keeper stairs | K3 |
 | K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **Built (#433).** **The caverns.** One great hall in the Crag under the Keep: the Underlake, three waterfalls from the roof, the Ember Root, the causeway, two tunnels from the Chasm and two wells from the Hearthyard | K2, #368 part 7 |
 | K8 | **Built (#444).** **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
 | K9 | **Built (#443).** **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling, interest management | K6, #367 part 2 |
-| K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
+| K10 | **Built (#451).** **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
 | K11 | **Built (#432).** **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
 | Later | The world boss on the battlements; the dragon | K9 |
 
@@ -1301,6 +1367,27 @@ Each part updates this file (its section says "Built"), design.md, and
   saved worlds. The reader does not know the Heart's shape; the land
   checks the plan against its own Heart (coordinator's change to half-width
   hexagons).
+- K10 (#451), engineering's calls with design out (FYI on #369). Codex
+  tiebreak (21 December 2026):
+  - A creature's drop is rolled for every keeper in its ward, not only
+    for those who hit it: as the ward's XP and a dungeon's loot, and a
+    keeper who heals their friends with the Ember Censer, or a young one
+    who seldom lands a hit, is never left out.
+  - The board offers the same three bounties to every keeper on the
+    server that day, one of each group, not each keeper their own: a
+    family chases the same goals together and shares the counting.
+  - A bounty is taken at the board, counted on the HUD and claimed back
+    at the board with one big button: the spec's take, count and hand
+    in, and coming back to claim makes the reward a moment.
+  - A chest in each hidden room opens once for good with a sure piece,
+    and two chests in each ward fill again each day: secrets stay worth
+    finding, and coming back each day is progress.
+  - The chests are in `loot.json`, not `keep.json`, and are not blocks:
+    the game draws each chest shut or open for each keeper alone, so a
+    brother's open chest still shows shut to his sister. Tuning a chest
+    does not stamp the Keep again.
+  - The day starts at 04:00 server time, in `bounties.json`; the wards'
+    chests fill again then too.
 - K9 (#443), engineering's calls with design out (FYI on #369). Codex
   tiebreak (21 December 2026):
   - The wards are in their own file, `data/keep/wards.json`, not in
