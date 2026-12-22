@@ -64,7 +64,7 @@ func TestFailedPeriodicSaveIsRetriedAtShutdown(t *testing.T) {
 	}()
 	select {
 	case <-failed:
-	case <-time.After(time.Second):
+	case <-time.After(stopWait):
 		t.Fatal("the periodic save was not attempted")
 	}
 	cancel()
@@ -73,10 +73,16 @@ func TestFailedPeriodicSaveIsRetriedAtShutdown(t *testing.T) {
 		if err == nil {
 			t.Fatal("Serve hid the failed final save")
 		}
-	case <-time.After(time.Second):
+	case <-time.After(stopWait):
 		t.Fatal("Serve did not stop")
 	}
 }
+
+// stopWait is how long a test waits for a save that takes the whole world
+// (a periodic save's snapshot, the final save at shutdown): a check that it
+// happens at all, not how fast. The Keep's caverns (K7) made the world
+// bigger, and a busy CI runner took over 1 s for the final save.
+const stopWait = 10 * time.Second
 
 // Time passing does not make a world dirty (#400), so it does not cause
 // periodic saves. Stopping still saves the current phase rather than leaving
