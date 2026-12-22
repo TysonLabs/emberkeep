@@ -311,6 +311,7 @@ const (
 )
 
 func TestTheEndBossNeedsLevelledKeepers(t *testing.T) {
+	t.Parallel()
 	for _, n := range []int{1, 2, 4} {
 		if got := fightBoss(t, crew(n, fresh), starters[:n], true, freshLimit); got.won {
 			t.Errorf("%d fresh keepers: %v, want no win within %s", n, got, clock(freshLimit))
@@ -348,6 +349,7 @@ func TestTheEndBossNeedsLevelledKeepers(t *testing.T) {
 // at least four hits of its hardest attack, and one at the level band at
 // least five, before any armour.
 func TestNoEndBossAttackDownsAKeeperAtOnce(t *testing.T) {
+	t.Parallel()
 	tune := progress.Built()
 	hardest := 0
 	for _, p := range s0().End.Boss.Attacks {
@@ -368,6 +370,7 @@ func TestNoEndBossAttackDownsAKeeperAtOnce(t *testing.T) {
 // of each size at several levels, for tuning (#367 part 5). It runs only
 // with EMBERKEEP_BOSS_TABLE set: it takes about two minutes.
 func TestBossBalanceTable(t *testing.T) {
+	t.Parallel()
 	if os.Getenv("EMBERKEEP_BOSS_TABLE") == "" {
 		t.Skip("set EMBERKEEP_BOSS_TABLE=1 to print the table")
 	}

@@ -11,6 +11,7 @@ import (
 )
 
 func TestTheLibraryRenamesCopiesAndKeepsAHundred(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()

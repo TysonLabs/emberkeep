@@ -61,6 +61,7 @@ func untilWindUp(t *testing.T, s *Server, who int, id int) proto.WindUp {
 }
 
 func TestACreatureKeepsItsTarget(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann, bob := s.players[who[0]-1], s.players[who[1]-1]
 	s.Handle(who[0], proto.Spar{Act: proto.SparStart})
@@ -109,6 +110,7 @@ func TestACreatureKeepsItsTarget(t *testing.T) {
 }
 
 func TestCreaturesMoveWithinBounds(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 4)
 	settled := func(f *thing) bool {
 		b := f.brain
@@ -154,6 +156,7 @@ func TestCreaturesMoveWithinBounds(t *testing.T) {
 }
 
 func TestACreatureMakesRoomForAWatcher(t *testing.T) {
+	t.Parallel()
 	s, who, foe := lone(t, 2, [3]float64{proto.SparX + 10, groundsFloor, proto.SparZ})
 	ann, bob := who[0], who[1]
 	// Bob leaves the run but stays in the grounds to watch. Ann remains the
@@ -171,6 +174,7 @@ func TestACreatureMakesRoomForAWatcher(t *testing.T) {
 }
 
 func TestACinderhoundCircles(t *testing.T) {
+	t.Parallel()
 	ring := [3]float64{proto.SparX, groundsFloor, proto.SparZ}
 	s, who, hound := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ + 10})
 	hound.kind = proto.Cinderhound
@@ -192,6 +196,7 @@ func TestACinderhoundCircles(t *testing.T) {
 }
 
 func TestAnAttackTimeline(t *testing.T) {
+	t.Parallel()
 	s, who, foe := lone(t, 1, [3]float64{proto.SparX + 2, groundsFloor, proto.SparZ - 1})
 	ann := who[0]
 	at := ringSpot(0)
@@ -235,6 +240,7 @@ func TestAnAttackTimeline(t *testing.T) {
 }
 
 func TestHitsAndCleanDodges(t *testing.T) {
+	t.Parallel()
 	// Each case: where Ann goes after the wind-up starts, as Moved
 	// reports. Bob is the target and stays; Ann starts in or out.
 	out := [3]float64{3, 0, 0} // from the middle of the circle: out of it
@@ -296,6 +302,7 @@ func TestHitsAndCleanDodges(t *testing.T) {
 }
 
 func TestAHitInAWindUpDoesNotCancelIt(t *testing.T) {
+	t.Parallel()
 	s, who, foe := lone(t, 1, [3]float64{proto.SparX + 0.5, groundsFloor, proto.SparZ - 1})
 	ann := who[0]
 	w := untilWindUp(t, s, ann, foe.id)
@@ -338,6 +345,7 @@ func TestAHitInAWindUpDoesNotCancelIt(t *testing.T) {
 }
 
 func TestAShellTakesNoHarm(t *testing.T) {
+	t.Parallel()
 	b := &brain{attack: creature.BrambleRoll, start: 10}
 	for at, want := range map[float64]bool{9.9: false, 10: true, 10.5: true, 11: true, 11.1: false} {
 		if b.shelled(at) != want {
@@ -350,6 +358,7 @@ func TestAShellTakesNoHarm(t *testing.T) {
 }
 
 func TestEmbers(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ dodges, waves, want int }{
 		{0, 3, 1}, {3, 3, 1}, {4, 3, 2}, {7, 3, 2}, {8, 3, 3}, {20, 3, 3},
 		{4, 4, 1}, {5, 4, 2}, {9, 4, 2}, {10, 4, 3},
@@ -390,6 +399,7 @@ func TestEmbers(t *testing.T) {
 }
 
 func TestCreaturesWaitAfterAllAreDown(t *testing.T) {
+	t.Parallel()
 	s, who, foe := lone(t, 1, [3]float64{proto.SparX + 4, groundsFloor, proto.SparZ - 1})
 	ann := who[0]
 	at := s.now
@@ -419,6 +429,7 @@ func TestCreaturesWaitAfterAllAreDown(t *testing.T) {
 
 // A run is the same each time for the same moves of the players.
 func TestARunIsTheSameEachTime(t *testing.T) {
+	t.Parallel()
 	play := func() []proto.Event {
 		s, who := sparGrounds(t, 2)
 		s.Handle(who[0], proto.Spar{Act: proto.SparStart})
@@ -442,6 +453,7 @@ func TestARunIsTheSameEachTime(t *testing.T) {
 
 // The ground of a lunge is a strip that runs from the hound to its target.
 func TestALungeStripRunsToTheTarget(t *testing.T) {
+	t.Parallel()
 	s, who, hound := lone(t, 1, [3]float64{proto.SparX + 5, groundsFloor, proto.SparZ - 1})
 	hound.kind = proto.Cinderhound
 	w := untilWindUp(t, s, who[0], hound.id)

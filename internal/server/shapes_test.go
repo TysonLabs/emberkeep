@@ -50,6 +50,7 @@ func levelledFor(s *Server, who int, f progress.Family, sk *combat.Skill) *comba
 // Spin Slash hits all round the body, in front and behind, once at its
 // hit, and nothing past its circle.
 func TestSpinSlashHitsAllRound(t *testing.T) {
+	t.Parallel()
 	spin, n := skillOf(t, progress.SwordShield, "spin_slash")
 	s, ann, _, front, back := armedAt(t, progress.SwordShield, spin.Level)
 	at := s.at(ann.who).pos
@@ -64,6 +65,7 @@ func TestSpinSlashHitsAllRound(t *testing.T) {
 
 // Fire Ring hits round the body, then burns a creature it hit.
 func TestFireRingBurnsWhatItHits(t *testing.T) {
+	t.Parallel()
 	ring, n := skillOf(t, progress.FireStaff, "fire_ring")
 	s, ann, foe := masterInRun(t, progress.FireStaff, false)
 	foe.brain.ready = s.now + 60 // no wind-up during the test
@@ -89,6 +91,7 @@ func TestFireRingBurnsWhatItHits(t *testing.T) {
 // Triple Shot flies three arrows in a fan: a dummy on each outer line is
 // hit, and the others are told of three shots.
 func TestTripleShotFliesAFan(t *testing.T) {
+	t.Parallel()
 	tri, n := skillOf(t, progress.Bow, "triple_shot")
 	s, ann, bob, front, _ := armedAt(t, progress.Bow, tri.Level)
 	at := s.at(ann.who).pos
@@ -123,6 +126,7 @@ func TestTripleShotFliesAFan(t *testing.T) {
 // faces: a dummy on it takes every tick, one beside it none. The others
 // are told of the strip.
 func TestFlameLineBurnsAStrip(t *testing.T) {
+	t.Parallel()
 	line, n := skillOf(t, progress.FireStaff, "flame_line")
 	s, ann, bob, on, beside := armedAt(t, progress.FireStaff, line.Level)
 	at := s.at(ann.who).pos
@@ -142,6 +146,7 @@ func TestFlameLineBurnsAStrip(t *testing.T) {
 
 // Meteor lands with its first harm, then burns its circle.
 func TestMeteorLandsThenBurns(t *testing.T) {
+	t.Parallel()
 	m, n := skillOf(t, progress.FireStaff, "meteor")
 	s, ann, _, dummy, _ := armedAt(t, progress.FireStaff, m.Level)
 	dummy.pos[0] += 8
@@ -164,6 +169,7 @@ func TestMeteorLandsThenBurns(t *testing.T) {
 // Warm Glow heals the user and a friend beside them, at the user's feet
 // where it landed, wherever the game said the point was.
 func TestWarmGlowHealsAtTheFeet(t *testing.T) {
+	t.Parallel()
 	glow, n := skillOf(t, progress.EmberCenser, "warm_glow")
 	s, ann, bob, _, _ := armedAt(t, progress.EmberCenser, glow.Level)
 	pa, pb := s.at(ann.who), s.at(bob.who)

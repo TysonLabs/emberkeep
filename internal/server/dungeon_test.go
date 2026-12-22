@@ -86,6 +86,7 @@ func notes(events []proto.Event) (out []proto.DungeonNote) {
 }
 
 func TestADungeonRunIsAWorldOfItsOwn(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 3)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	s.Events(ann.who) // Bob came
@@ -166,6 +167,7 @@ func TestADungeonRunIsAWorldOfItsOwn(t *testing.T) {
 }
 
 func TestOneMayNotStartADungeonFromARunOrAnother(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	s.Handle(who[0], proto.Spar{Act: proto.SparStart})
 	s.Handle(who[0], proto.DungeonAct{Act: proto.DungeonGo, ID: "root_cellar"})
@@ -193,6 +195,7 @@ func TestOneMayNotStartADungeonFromARunOrAnother(t *testing.T) {
 }
 
 func TestNothingIsBuiltOrBrokenInADungeon(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")
@@ -220,6 +223,7 @@ func TestNothingIsBuiltOrBrokenInADungeon(t *testing.T) {
 }
 
 func TestGearIsRefusedInsideADungeon(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	rich(s, ann.who)
@@ -250,6 +254,7 @@ func TestGearIsRefusedInsideADungeon(t *testing.T) {
 }
 
 func TestADoorOpensWhenItsRoomIsBeaten(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -324,6 +329,7 @@ func TestADoorOpensWhenItsRoomIsBeaten(t *testing.T) {
 }
 
 func TestEveryFoeGivesItsXPAndLoot(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -358,6 +364,7 @@ func TestEveryFoeGivesItsXPAndLoot(t *testing.T) {
 }
 
 func TestADungeonIsClearedWithItsChestAndItsScreen(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -430,6 +437,7 @@ func TestADungeonIsClearedWithItsChestAndItsScreen(t *testing.T) {
 }
 
 func TestTheClearScreenClosesHome(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	home := s.at(ann.who).pos
@@ -447,6 +455,7 @@ func TestTheClearScreenClosesHome(t *testing.T) {
 }
 
 func TestTheFloodGoesDown(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -477,6 +486,7 @@ func TestTheFloodGoesDown(t *testing.T) {
 }
 
 func TestAFinalHitBeforeTheFloodDeadlineBeatsTheFlood(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -521,6 +531,7 @@ func firstProp(r *run, kind dungeon.PropKind) *prop {
 }
 
 func TestAHitBreaksGlassAndTheGardenIsNotUntouched(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")
@@ -546,6 +557,7 @@ func TestAHitBreaksGlassAndTheGardenIsNotUntouched(t *testing.T) {
 }
 
 func TestAnUntouchedGardenIsDone(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")
@@ -556,6 +568,7 @@ func TestAnUntouchedGardenIsDone(t *testing.T) {
 }
 
 func TestAShotLightsALantern(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	s.at(ann.who).char.Hand = progress.Bow
@@ -577,6 +590,7 @@ func TestAShotLightsALantern(t *testing.T) {
 }
 
 func TestDeedsAreSavedAndToldOnJoining(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -599,6 +613,7 @@ func TestDeedsAreSavedAndToldOnJoining(t *testing.T) {
 }
 
 func TestAnyRunEndsWhenEveryoneHasLeftIt(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "old_tree_hollow")
@@ -618,6 +633,7 @@ func TestAnyRunEndsWhenEveryoneHasLeftIt(t *testing.T) {
 // A dungeon's world number is above every workshop's: no keeper owns it
 // as a workshop, and its blocks are the run's.
 func TestADungeonWorldIsNoWorkshop(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")

@@ -9,6 +9,7 @@ import (
 )
 
 func TestUndoAndRedoInTheWorkshop(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -81,6 +82,7 @@ func TestUndoAndRedoInTheWorkshop(t *testing.T) {
 }
 
 func TestLoadingABlueprintIsOneStepToUndo(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -112,6 +114,7 @@ func TestLoadingABlueprintIsOneStepToUndo(t *testing.T) {
 }
 
 func TestUndoNeverPutsABlockInABody(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -135,6 +138,7 @@ func TestUndoNeverPutsABlockInABody(t *testing.T) {
 }
 
 func TestTheUndoHistoryIsCapped(t *testing.T) {
+	t.Parallel()
 	var h history
 	for i := 0; i < maxSteps+5; i++ {
 		h.push([]byte{byte(i)})

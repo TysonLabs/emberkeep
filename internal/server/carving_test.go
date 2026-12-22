@@ -49,6 +49,7 @@ func slamFrom(s *Server, who int, at [3]float64, yaw float64, seed uint32) {
 }
 
 func TestBlowsCarveTheGroundsForEveryoneThere(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 3)
 	ann, bob, cy := join(t, s, "Ann"), join(t, s, "Bob"), join(t, s, "Cy")
 	games := map[int]*game{ann.who: {}, bob.who: {}}
@@ -124,6 +125,7 @@ func popcount(v uint64) int {
 // mid-run gets the carved floor with its chunks, and from then on the same
 // events as the others: both copies are the server's.
 func TestAPlayerWhoComesLaterSeesTheCarves(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -165,6 +167,7 @@ func TestAPlayerWhoComesLaterSeesTheCarves(t *testing.T) {
 // TestTheGroundsGrowBack: after 20 s, at the end of a run, and when the
 // grounds empty.
 func TestTheGroundsGrowBack(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	g := &game{w: new(world.World)}
@@ -214,6 +217,7 @@ func TestTheGroundsGrowBack(t *testing.T) {
 // furrow in steps over its skid, from its hit to 300 ms later, each step
 // further along; each whether or not it hits anyone.
 func TestCreaturesCarve(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		kind  int
 		move  string
@@ -330,6 +334,7 @@ func TestCreaturesCarve(t *testing.T) {
 // the furrows, at most their depth (2/8 of a block), and the body still
 // gets as far.
 func TestCarvedGroundIsWalkedAtItsHeight(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	for i := 0; i < 12; i++ {
@@ -378,6 +383,7 @@ func TestCarvedGroundIsWalkedAtItsHeight(t *testing.T) {
 // the protected ground never changes, creatures stay on the floor, and
 // every player's copy of the grounds is the server's.
 func TestFourPlayersSpammingSlams(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 4)
 	s.Handle(who[0], proto.Spar{Act: proto.SparStart})
 	games := make([]*game, len(who))
@@ -488,6 +494,7 @@ func TestFourPlayersSpammingSlams(t *testing.T) {
 // creature's telegraph covers it grows back only after the telegraph's
 // flash and fade.
 func TestCarvedGroundWaitsForATelegraph(t *testing.T) {
+	t.Parallel()
 	s, who, it := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ + 4})
 	w := untilWindUp(t, s, who[0], it.id)
 	// A carve under the middle of its circle, made 19.9 s ago.
@@ -527,6 +534,7 @@ func TestCarvedGroundWaitsForATelegraph(t *testing.T) {
 // outside a run too. Every game hears it as a Healed of those blocks, so
 // it plays the regrow, and its copy of the grounds is whole again.
 func TestARunStartsOnCleanGround(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	g := &game{w: new(world.World)}

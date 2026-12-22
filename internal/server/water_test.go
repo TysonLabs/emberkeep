@@ -33,6 +33,7 @@ func pondBeside(t *testing.T, s *Server) [3]int {
 // step at a time, and every keeper on the land is sent each changed chunk
 // once a step.
 func TestAHoleDugBesideAPondFills(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	hole := pondBeside(t, s)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
@@ -69,6 +70,7 @@ func TestAHoleDugBesideAPondFills(t *testing.T) {
 // A saved world keeps flowing water's depth and the water still moving: it
 // goes on when the server starts again.
 func TestWaterGoesOnAfterASave(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	hole := pondBeside(t, s)
 	join(t, s, "Ann")

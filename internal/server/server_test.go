@@ -143,6 +143,7 @@ func newServer(t *testing.T, capacity int) *Server {
 }
 
 func TestOwnFindsAClearEditableBuildArea(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	for who := 1; who <= 2; who++ {
 		at := own(s, who)
@@ -160,6 +161,7 @@ func TestOwnFindsAClearEditableBuildArea(t *testing.T) {
 }
 
 func TestANewServer(t *testing.T) {
+	t.Parallel()
 	for _, c := range []int{-1, worldgen.MaxPlayers + 1} {
 		if _, err := New(Config{Capacity: c}); err == nil {
 			t.Errorf("a capacity of %d was allowed", c)
@@ -176,6 +178,7 @@ func TestANewServer(t *testing.T) {
 }
 
 func TestNames(t *testing.T) {
+	t.Parallel()
 	for in, want := range map[string]string{
 		"Tyson": "Tyson", "  Sir   Bob ": "Sir Bob", "a": "a", "x_y-9": "x_y-9", "Zoë": "Zoë",
 		"123456789012345678901234":         "123456789012345678901234",
@@ -193,6 +196,7 @@ func TestNames(t *testing.T) {
 }
 
 func TestAMultibyteNameIsSaved(t *testing.T) {
+	t.Parallel()
 	name := strings.Repeat("界", proto.MaxName)
 	s := newServer(t, 1)
 	join(t, s, name)
@@ -210,6 +214,7 @@ func TestAMultibyteNameIsSaved(t *testing.T) {
 }
 
 func TestJoining(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	for _, c := range []struct {
 		h    proto.Hello
@@ -300,6 +305,7 @@ func TestJoining(t *testing.T) {
 }
 
 func TestSavingAndLoading(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann := join(t, s, "Ann")
 	cell := own(s, 1)
@@ -392,6 +398,7 @@ func TestSavingAndLoading(t *testing.T) {
 
 // A file that is not a saved world is refused, and never crashes a server.
 func TestASavedWorldThatIsDamaged(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	join(t, s, "Ann")
 	var good bytes.Buffer
@@ -429,6 +436,7 @@ func TestASavedWorldThatIsDamaged(t *testing.T) {
 }
 
 func TestBuilding(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()
@@ -529,6 +537,7 @@ func TestBuilding(t *testing.T) {
 }
 
 func TestResendIncludesChunksWhoseFacesMayChange(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear() // the welcome and initial world
@@ -558,6 +567,7 @@ func TestResendIncludesChunksWhoseFacesMayChange(t *testing.T) {
 // A brush off the grid comes as several grid cubes, one edit (#280). Each
 // chunk they change is sent once, as it is after all of them.
 func TestABrushAskedAsCubesSendsEachChunkOnce(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()
@@ -587,6 +597,7 @@ func TestABrushAskedAsCubesSendsEachChunkOnce(t *testing.T) {
 }
 
 func TestSendChunkLooksOnlyAtTheRunAtTheEnd(t *testing.T) {
+	t.Parallel()
 	a := proto.Chunk{At: [3]int{1, 2, 3}, Data: []byte{1}}
 	out := []proto.Event{a, proto.Entered{World: proto.Grounds}, proto.Chunk{At: [3]int{4, 5, 6}}}
 	// The same chunk before another event is a chunk of another world: kept.
@@ -602,6 +613,7 @@ func TestSendChunkLooksOnlyAtTheRunAtTheEnd(t *testing.T) {
 }
 
 func TestSendChunkSearchesTheWholeTrailingRun(t *testing.T) {
+	t.Parallel()
 	a := proto.Chunk{At: [3]int{1, 2, 3}, Data: []byte{1}}
 	// The whole run is searched. A busy multiplayer flush can hold more
 	// than 64 distinct chunks between two changes to the same one.
@@ -616,6 +628,7 @@ func TestSendChunkSearchesTheWholeTrailingRun(t *testing.T) {
 }
 
 func TestARefusedBrushSendsEachCorrectionChunkOnce(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()

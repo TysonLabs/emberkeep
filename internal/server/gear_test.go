@@ -68,6 +68,7 @@ func (r *countingRoll) Float64() float64 {
 }
 
 func TestANewKeeperIsToldTheStartingKit(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	got := gearIn(joinEvents(t, s, "Ann"))
 	if len(got) != 1 || !got[0].Kit.Equal(gear.Start(gear.Built(), progress.SwordShield)) || got[0].Act != proto.ActNone {
@@ -78,6 +79,7 @@ func TestANewKeeperIsToldTheStartingKit(t *testing.T) {
 // Equipping is refused during a fight with the reason, kept outside one,
 // and a weapon worn is the one in hand.
 func TestEquipOutsideAFight(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -133,6 +135,7 @@ func TestEquipOutsideAFight(t *testing.T) {
 // The hearth's requests pay their costs, answer with what they did, and
 // are refused with the reason when they cannot be paid.
 func TestTheHearth(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	s.rolls = rand.New(rand.NewPCG(1, 2))
 	ann := join(t, s, "Ann")
@@ -182,6 +185,7 @@ func TestTheHearth(t *testing.T) {
 // Worn gear changes play: the weapon's damage the harm of a blow, armour
 // the harm taken, health the most health.
 func TestGearInPlay(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	p := s.players[ann-1]
@@ -222,6 +226,7 @@ func TestGearInPlay(t *testing.T) {
 // A keeper's gear is saved with the world, and a world from before gear
 // gives each keeper the starting kit, holding their weapon.
 func TestGearIsSaved(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -252,6 +257,7 @@ func TestGearIsSaved(t *testing.T) {
 // Joining again tells the client the authoritative maximum health. The
 // client starts at 100 and only changes it when it hears Vitals.
 func TestSavedHealthGearIsToldOnJoiningAgain(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -275,6 +281,7 @@ func TestSavedHealthGearIsToldOnJoiningAgain(t *testing.T) {
 
 // Changing weapon takes the best weapon of that family from the pack.
 func TestSetWeaponHoldsTheBestOfTheFamily(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -288,6 +295,7 @@ func TestSetWeaponHoldsTheBestOfTheFamily(t *testing.T) {
 // Loot is personal: one keeper's win gives them, and only them, a Found
 // and their gear.
 func TestLootIsPersonal(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()

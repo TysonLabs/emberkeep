@@ -13,6 +13,7 @@ import (
 // itself and is not told. Put away after the hit, the blow stays landed
 // and nobody hears of a cancel.
 func TestPuttingTheWeaponAwayBeforeTheHitCancelsTheBlow(t *testing.T) {
+	t.Parallel()
 	for _, skill := range []int{0, 1} {
 		s, ann, bob, dummy := fight(t)
 		hit := combat.SwordAndShield.Pick(skill).Act.HitTime()
@@ -48,6 +49,7 @@ func TestPuttingTheWeaponAwayBeforeTheHitCancelsTheBlow(t *testing.T) {
 // others are told with BlowCancelled before Downed, and the striker is
 // not told.
 func TestGoingDownBeforeTheHitCancelsTheBlow(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})

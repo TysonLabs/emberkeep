@@ -10,6 +10,7 @@ import (
 )
 
 func TestTheToolbarClearsAndMirrorsTheRoomAsSteps(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -48,6 +49,7 @@ func TestTheToolbarClearsAndMirrorsTheRoomAsSteps(t *testing.T) {
 }
 
 func TestAMirrorNeverPutsABlockInABody(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -70,6 +72,7 @@ func TestAMirrorNeverPutsABlockInABody(t *testing.T) {
 }
 
 func TestBoxFillReplaceCopyAndPaste(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -117,6 +120,7 @@ func TestBoxFillReplaceCopyAndPaste(t *testing.T) {
 }
 
 func TestUndoTakesBackTheLastCopyPlacedOnTheLand(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()

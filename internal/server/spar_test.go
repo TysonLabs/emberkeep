@@ -134,6 +134,7 @@ func beatWave(t *testing.T, s *Server, who int) float64 {
 }
 
 func TestASparStartsOnlyInTheRing(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	// Out of the ring, nothing starts.
@@ -168,6 +169,7 @@ func TestASparStartsOnlyInTheRing(t *testing.T) {
 }
 
 func TestTheTimelineOfARun(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	s.Tick(1)
@@ -266,6 +268,7 @@ func TestTheTimelineOfARun(t *testing.T) {
 }
 
 func TestADefeatedCreatureFades(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann := who[0]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -316,6 +319,7 @@ func TestADefeatedCreatureFades(t *testing.T) {
 }
 
 func TestABlowAfterTheSpawnCueLandsInTheFight(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -348,6 +352,7 @@ func TestABlowAfterTheSpawnCueLandsInTheFight(t *testing.T) {
 }
 
 func TestWavesGrowWithPlayers(t *testing.T) {
+	t.Parallel()
 	count := func(w []arrival, kind int) (n int) {
 		for _, a := range w {
 			if a.kind == kind {
@@ -392,6 +397,7 @@ func TestWavesGrowWithPlayers(t *testing.T) {
 }
 
 func TestTheBonusWaveIsBehindAFlag(t *testing.T) {
+	t.Parallel()
 	s, err := New(Config{Seed: 7, Capacity: 1, SparBonus: true})
 	if err != nil {
 		t.Fatal(err)
@@ -405,6 +411,7 @@ func TestTheBonusWaveIsBehindAFlag(t *testing.T) {
 }
 
 func TestWhereCreaturesAppear(t *testing.T) {
+	t.Parallel()
 	pt := func(i int) [3]float64 {
 		return [3]float64{proto.SparX + spawnPoints[i][0], groundsFloor, proto.SparZ + spawnPoints[i][1]}
 	}
@@ -446,6 +453,7 @@ func TestWhereCreaturesAppear(t *testing.T) {
 }
 
 func TestDownedAndUp(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -539,6 +547,7 @@ func TestDownedAndUp(t *testing.T) {
 }
 
 func TestAMoveAfterTheSafeTimeIsTaken(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -563,6 +572,7 @@ func TestAMoveAfterTheSafeTimeIsTaken(t *testing.T) {
 }
 
 func TestAllDownGetUpTogether(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -623,6 +633,7 @@ func TestAllDownGetUpTogether(t *testing.T) {
 }
 
 func TestLeavingMakesTheRemainingPlayersAllDown(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 3)
 	ann, bob, cat := who[0], who[1], who[2]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -665,6 +676,7 @@ func TestLeavingMakesTheRemainingPlayersAllDown(t *testing.T) {
 
 // The design's rules for a player who leaves a co-op run (#177).
 func TestALeaverLeavesAlone(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 3)
 	ann, bob, cat := who[0], who[1], who[2]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -729,6 +741,7 @@ func TestALeaverLeavesAlone(t *testing.T) {
 }
 
 func TestADownedLeaverChangesNothingForTheOthers(t *testing.T) {
+	t.Parallel()
 	// All down: Bob fell last. He leaves; Ann keeps her time to get up.
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
@@ -774,6 +787,7 @@ func finish(t *testing.T, s *Server, who int) {
 }
 
 func TestAgain(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -852,6 +866,7 @@ func TestAgain(t *testing.T) {
 }
 
 func TestTheEndScreenCloses(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
@@ -899,6 +914,7 @@ func TestTheEndScreenCloses(t *testing.T) {
 }
 
 func TestLeavingARun(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 3)
 	ann, bob, cat := who[0], who[1], who[2]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})

@@ -15,6 +15,7 @@ import (
 // the dash and as wide as the slam, from where the keeper started, and
 // pushes them; past its length nothing.
 func TestShieldChargeHitsItsPath(t *testing.T) {
+	t.Parallel()
 	charge, n := skillOf(t, progress.SwordShield, "shield_charge")
 	if m := charge.Move; m == nil || m.Blocks != 8 || m.Seconds != 0.4 || m.Back || charge.Self || charge.Knock != 2 || charge.Harm != 22 {
 		t.Fatalf("shield charge: %+v, move %+v", charge, charge.Move)
@@ -34,6 +35,7 @@ func TestShieldChargeHitsItsPath(t *testing.T) {
 
 // Leap Back hits nothing: it is the game's move alone.
 func TestLeapBackHitsNothing(t *testing.T) {
+	t.Parallel()
 	leap, n := skillOf(t, progress.Bow, "leap_back")
 	if m := leap.Move; m == nil || !m.Back || m.Blocks != 6 || m.Seconds != 0.35 || !leap.Self || leap.Harm != 0 {
 		t.Fatalf("leap back: %+v, move %+v", leap, leap.Move)
@@ -56,6 +58,7 @@ func TestLeapBackHitsNothing(t *testing.T) {
 // circle there takes its harm, and the games are shown the circle. One
 // outside it takes nothing; the ball itself hits nothing more.
 func TestFireballBurstsOnItsFirstEnemy(t *testing.T) {
+	t.Parallel()
 	ball, n := skillOf(t, progress.FireStaff, "fireball")
 	if sh := ball.Shot; sh == nil || sh.Burst == nil || sh.Burst.Radius != 3 || sh.Width != 1.5 || sh.Range != 20 || ball.Harm != 20 {
 		t.Fatalf("fireball: %+v", ball.Shot)
@@ -80,6 +83,7 @@ func TestFireballBurstsOnItsFirstEnemy(t *testing.T) {
 
 // A fireball that meets nothing bursts at its range's end.
 func TestFireballBurstsAtItsRange(t *testing.T) {
+	t.Parallel()
 	ball, n := skillOf(t, progress.FireStaff, "fireball")
 	s, ann, _, end, _ := armedAt(t, progress.FireStaff, ball.Level)
 	at := s.at(ann.who).pos
@@ -94,6 +98,7 @@ func TestFireballBurstsAtItsRange(t *testing.T) {
 // Rekindle gets a downed friend in a dungeon up at once where they knelt,
 // then heals them and everyone inside.
 func TestRekindleRevivesAndHeals(t *testing.T) {
+	t.Parallel()
 	kindle, n := skillOf(t, progress.EmberCenser, "rekindle")
 	if sp := kindle.Spot; sp == nil || !sp.Revive || sp.Heal != 35 || !kindle.Cast || sp.Ticks() != 1 {
 		t.Fatalf("rekindle: %+v", kindle.Spot)

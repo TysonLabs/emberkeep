@@ -83,6 +83,7 @@ func down(s *Server, r *run, p *player) {
 }
 
 func TestAPartyFormsByInviteAndJoin(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 4)
 	ann, bo, cy := join(t, s, "Ann"), join(t, s, "Bo"), join(t, s, "Cy")
 	s.at(bo.who).char.Hand = progress.Bow
@@ -115,6 +116,7 @@ func TestAPartyFormsByInviteAndJoin(t *testing.T) {
 }
 
 func TestAPartyIsAtMostFour(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 4, Config{})
 	if len(partyOf(s.at(who[0]))) != 4 {
 		t.Fatalf("%d keepers", len(partyOf(s.at(who[0]))))
@@ -129,6 +131,7 @@ func TestAPartyIsAtMostFour(t *testing.T) {
 }
 
 func TestAPartyStartsADungeonTogether(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 3, Config{})
 	r := goDungeon(t, s, who[1], "glasshouse") // any member starts it
 	for _, w := range who {
@@ -142,6 +145,7 @@ func TestAPartyStartsADungeonTogether(t *testing.T) {
 }
 
 func TestTwoOfOneFamilyMayNotStart(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 3, Config{})
 	s.at(who[2]).char.Hand = progress.SwordShield // as Ann's
 	s.Handle(who[1], proto.DungeonAct{Act: proto.DungeonGo, ID: "glasshouse"})
@@ -159,6 +163,7 @@ func TestTwoOfOneFamilyMayNotStart(t *testing.T) {
 }
 
 func TestNobodyJoinsARunThatStarted(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 2, Config{})
 	s.capacity = 3
 	cy := join(t, s, "Cy")
@@ -191,6 +196,7 @@ func TestNobodyJoinsARunThatStarted(t *testing.T) {
 }
 
 func TestAKeeperWhoLeavesTheServerLeavesTheRunAndTheParty(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 2, Config{})
 	r := goDungeon(t, s, who[0], "root_cellar")
 	s.Events(who[0])
@@ -208,6 +214,7 @@ func TestAKeeperWhoLeavesTheServerLeavesTheRunAndTheParty(t *testing.T) {
 }
 
 func TestAKeeperWhoLeavesADungeonTakesTheirHealingSpot(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 4, Config{})
 	r := goDungeon(t, s, who[0], "root_cellar")
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -249,6 +256,7 @@ func roomFoes(t *testing.T, n int, id string, c Config) (count, health int) {
 }
 
 func TestAPartyMakesARunHarderTheEndMore(t *testing.T) {
+	t.Parallel()
 	tier := dungeon.Built()
 	n1, h1 := roomFoes(t, 1, "glasshouse", Config{})
 	if want := tier.Dungeons[1].Rooms[0].Count(); n1 != want {
@@ -272,6 +280,7 @@ func TestAPartyMakesARunHarderTheEndMore(t *testing.T) {
 }
 
 func TestTheBossIsAsStrongAsThePartyThatStarted(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 4, Config{OpenEnd: true, SkipTo: 99})
 	r := goDungeon(t, s, who[0], garden)
 	s.Handle(who[3], proto.DungeonAct{Act: proto.DungeonLeave})
@@ -283,6 +292,7 @@ func TestTheBossIsAsStrongAsThePartyThatStarted(t *testing.T) {
 }
 
 func TestTwoIsPlentyWithTwoLeftOfFour(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 4, Config{OpenEnd: true, SkipTo: 99})
 	r := goDungeon(t, s, who[0], garden)
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -297,6 +307,7 @@ func TestTwoIsPlentyWithTwoLeftOfFour(t *testing.T) {
 }
 
 func TestAFriendHelpsADownedKeeperUp(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 2, Config{})
 	r := goDungeon(t, s, who[0], "root_cellar")
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -352,6 +363,7 @@ func TestAFriendHelpsADownedKeeperUp(t *testing.T) {
 }
 
 func TestADownedKeeperCannotHelp(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 3, Config{})
 	r := goDungeon(t, s, who[0], "root_cellar")
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -377,6 +389,7 @@ func TestADownedKeeperCannotHelp(t *testing.T) {
 }
 
 func TestSecondWindsThenTheRunFallsKindly(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")
@@ -434,6 +447,7 @@ func TestSecondWindsThenTheRunFallsKindly(t *testing.T) {
 }
 
 func TestFallingClosesHomeWhenNobodyPicks(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")
@@ -454,6 +468,7 @@ func TestFallingClosesHomeWhenNobodyPicks(t *testing.T) {
 }
 
 func TestFallingStopsVanishedFoesAttacking(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -491,6 +506,7 @@ func TestFallingStopsVanishedFoesAttacking(t *testing.T) {
 }
 
 func TestFallingInTheArenaBringsANewBoss(t *testing.T) {
+	t.Parallel()
 	s, ann, r := arenaServer(t)
 	p := s.at(ann.who)
 	old := r.delve.boss
@@ -515,6 +531,7 @@ func TestFallingInTheArenaBringsANewBoss(t *testing.T) {
 }
 
 func TestFoesSpreadOverAParty(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 2, Config{})
 	r := goDungeon(t, s, who[0], "glasshouse")
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -539,6 +556,7 @@ func TestFoesSpreadOverAParty(t *testing.T) {
 }
 
 func TestTheBossAimsRoundTheParty(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 3, Config{OpenEnd: true, SkipTo: 99})
 	r := goDungeon(t, s, who[0], garden)
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -562,6 +580,7 @@ func TestTheBossAimsRoundTheParty(t *testing.T) {
 }
 
 func TestAnUntargetedBossMoveDoesNotTakeAKeepersTurn(t *testing.T) {
+	t.Parallel()
 	s, who := partyOfN(t, 3, Config{OpenEnd: true, SkipTo: 99})
 	r := goDungeon(t, s, who[0], garden)
 	pass(s, dungeonBanner+sparCue+0.1)

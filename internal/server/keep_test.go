@@ -45,6 +45,7 @@ func saved(t *testing.T, s *Server, form uint64, rev string) *Server {
 // and a keeper who stood in the heart is moved to the Hearthyard, on the
 // way in south of the hearth (#429).
 func TestASaveFromBeforeTheKeepGetsIt(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -88,6 +89,7 @@ func TestASaveFromBeforeTheKeepGetsIt(t *testing.T) {
 // The Keep is made again only when the saved world's Keep Rev is not the
 // game's: a world with the game's Keep is loaded as it was saved.
 func TestTheKeepIsMadeAgainOnlyWhenItsRevDiffers(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	hx, hz := heartMiddle(s)
 	// A block that is not the Keep's, high in the Great Hall.
@@ -108,6 +110,7 @@ func TestTheKeepIsMadeAgainOnlyWhenItsRevDiffers(t *testing.T) {
 // A new world has the Keep, and a keeper is never put in it: they start on
 // their own land.
 func TestANewWorldHasTheKeep(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -125,6 +128,7 @@ func TestANewWorldHasTheKeep(t *testing.T) {
 // A keeper whose middle is just outside the heart can still overlap one of
 // its columns. Restamping the Crag must not leave their body in its stone.
 func TestRestampingMovesAKeeperWhoOverlapsTheHeart(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -166,6 +170,7 @@ func TestRestampingMovesAKeeperWhoOverlapsTheHeart(t *testing.T) {
 // read into a crash.
 // length is refused rather than passed to make and crashing the server.
 func TestAKeepRevWithAnImpossibleLengthIsRefused(t *testing.T) {
+	t.Parallel()
 	var saved bytes.Buffer
 	saved.WriteString(saveMagic)
 	z := gzip.NewWriter(&saved)

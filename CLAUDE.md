@@ -11,6 +11,7 @@ game design, the architecture decisions, and the roadmap.
   pull request, but its Mac job only on main, because GitHub has too few Mac runners. A pull request merges
   when Windows, Linux and "game (Mac, local)" pass on its head.
 - `make test`: tests only. Packages under `internal/` need no window.
+  Every test in `internal/server` starts with `t.Parallel()` and changes only its own server (docs/tooling.md, "The server's tests").
 - `make run`: start the client.
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. It opens a window briefly.

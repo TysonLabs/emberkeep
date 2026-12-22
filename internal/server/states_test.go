@@ -42,6 +42,7 @@ func pairInRun(t *testing.T, f progress.Family) (s *Server, ann, bob *player, fo
 // from behind all of it; a dodge roll lowers it at once, and everyone is
 // told.
 func TestRaiseShieldGuardsTheFront(t *testing.T) {
+	t.Parallel()
 	raise, n := skillOf(t, progress.SwordShield, "raise_shield")
 	if g := raise.Guard; g == nil || g.Seconds != 2.5 || g.Share != 0.3 || math.Abs(g.Arc-120*math.Pi/180) > 1e-9 || raise.Harm != 0 || !raise.Self {
 		t.Fatalf("raise shield: %+v, guard %+v", raise, g)
@@ -91,6 +92,7 @@ func TestRaiseShieldGuardsTheFront(t *testing.T) {
 // Shield Bang hurts round the body and makes the creatures it hit come
 // after the keeper for its taunt_s, though another keeper is nearer.
 func TestShieldBangTaunts(t *testing.T) {
+	t.Parallel()
 	bang, n := skillOf(t, progress.SwordShield, "shield_bang")
 	if bang.Taunt != 4 || bang.Around != 6 || bang.Harm != 5 {
 		t.Fatalf("shield bang: %+v", bang)
@@ -126,6 +128,7 @@ func TestShieldBangTaunts(t *testing.T) {
 // while the keeper is down. In a solo dungeon a second wind is shorter
 // than the taunt, so a stale taunt would otherwise resume on getting up.
 func TestShieldBangTauntEndsWhenTheKeeperGoesDown(t *testing.T) {
+	t.Parallel()
 	s, ann, _, foe := pairInRun(t, progress.SwordShield)
 	s.taunt(ann, foe, s.now+4)
 	if s.taunted(foe) != ann {
@@ -140,6 +143,7 @@ func TestShieldBangTauntEndsWhenTheKeeperGoesDown(t *testing.T) {
 // Fire Ring pushes what it hit away from the keeper (S3): knock_blocks
 // from the file.
 func TestFireRingPushes(t *testing.T) {
+	t.Parallel()
 	ring, n := skillOf(t, progress.FireStaff, "fire_ring")
 	if ring.Knock != 2 {
 		t.Fatalf("fire ring knocks %v blocks", ring.Knock)
@@ -157,6 +161,7 @@ func TestFireRingPushes(t *testing.T) {
 // Snare Arrow stops the creature it hits from walking for its pin_s; a
 // rooted creature or a boss walks at PinBoss.
 func TestSnareArrowPins(t *testing.T) {
+	t.Parallel()
 	snare, n := skillOf(t, progress.Bow, "snare_arrow")
 	if snare.Shot == nil || snare.Shot.Pin != 2.5 || snare.Harm != 10 {
 		t.Fatalf("snare arrow: %+v", snare)
@@ -203,6 +208,7 @@ func TestSnareArrowPins(t *testing.T) {
 // Drowsy Smoke slows the creatures inside it while it lasts, and harms
 // them every tick; one outside walks on.
 func TestDrowsySmokeSlows(t *testing.T) {
+	t.Parallel()
 	smoke, n := skillOf(t, progress.EmberCenser, "drowsy_smoke")
 	if smoke.Spot == nil || smoke.Spot.Slow != 0.5 || smoke.Spot.Friendly() {
 		t.Fatalf("drowsy smoke: %+v", smoke)
@@ -233,6 +239,7 @@ func TestDrowsySmokeSlows(t *testing.T) {
 // weapon level's more (S3). A hit takes from the ward first; what is left
 // hurts. Everyone is told what is left of the ward.
 func TestEmberShieldWards(t *testing.T) {
+	t.Parallel()
 	shield, n := skillOf(t, progress.EmberCenser, "ember_shield")
 	if w := shield.Spot.Ward; w == nil || w.Absorb != 25 || w.Seconds != 6 || !shield.Spot.Friendly() || shield.Spot.Ticks() != 1 {
 		t.Fatalf("ember shield: %+v", shield.Spot)
@@ -283,6 +290,7 @@ func TestEmberShieldWards(t *testing.T) {
 // creature attacks, and both carry their scheduled moments, so a coarse
 // tick must not let a later ward absorb an earlier hit.
 func TestEmberShieldDoesNotAbsorbAnEarlierHit(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, foe := pairInRun(t, progress.EmberCenser)
 	w := &combat.Ward{Absorb: 25, Seconds: 6}
 	given := s.now + 0.5
@@ -299,6 +307,7 @@ func TestEmberShieldDoesNotAbsorbAnEarlierHit(t *testing.T) {
 // the keepers there; otherwise they never draw those states because the
 // original Guarded and Warded events happened in another world.
 func TestRaiseShieldAndWardAreToldToAnArrivingKeeper(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	s.Handle(ann.who, proto.Travel{To: proto.Grounds})
@@ -331,6 +340,7 @@ func TestRaiseShieldAndWardAreToldToAnArrivingKeeper(t *testing.T) {
 // SparLeave keeps the keeper in the same world, so clearing their server
 // states must also tell the other games to stop drawing them.
 func TestRaiseShieldAndWardEndWhenLeavingTheRun(t *testing.T) {
+	t.Parallel()
 	raise, _ := skillOf(t, progress.SwordShield, "raise_shield")
 	s, ann, bob, _ := pairInRun(t, progress.SwordShield)
 	s.raise(ann, blow{skill: raise, lands: s.now})
@@ -360,6 +370,7 @@ func TestRaiseShieldAndWardEndWhenLeavingTheRun(t *testing.T) {
 // Starting a run resets everyone in the grounds. Active states from
 // practice must be ended visibly rather than only cleared on the server.
 func TestRaiseShieldAndWardEndWhenTheRunStarts(t *testing.T) {
+	t.Parallel()
 	raise, _ := skillOf(t, progress.SwordShield, "raise_shield")
 	s, who := sparGrounds(t, 2)
 	ann, bob := s.players[who[0]-1], s.players[who[1]-1]
@@ -391,6 +402,7 @@ func TestRaiseShieldAndWardEndWhenTheRunStarts(t *testing.T) {
 // 10 Ring of Embers heals 1.54 times a tick, and the keeper level adds
 // nothing.
 func TestHealsGrowWithTheWeaponLevel(t *testing.T) {
+	t.Parallel()
 	ring, n := skillOf(t, progress.EmberCenser, "ring_of_embers")
 	s, ann, bob, _, _ := armedAt(t, progress.EmberCenser, progress.MaxLevel)
 	pa, pb := s.at(ann.who), s.at(bob.who)

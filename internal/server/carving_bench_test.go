@@ -78,6 +78,7 @@ func carvedIn(w *world.World, c [3]int) int {
 // carved, and that a carved chunk has more faces than a plain one: the
 // small cubes of the carved tops.
 func TestTheCarvedGroundsAreMeshed(t *testing.T) {
+	t.Parallel()
 	w, n := carvedGrounds(t)
 	if n < 200 {
 		t.Fatalf("only %d blocks carved", n)

@@ -12,6 +12,7 @@ import (
 // Mighty Slam (#322): the server's slam hits harder with the perk picked,
 // and not before the weapon reaches the perk's level.
 func TestAPickedPerkChangesTheBlow(t *testing.T) {
+	t.Parallel()
 	slam := combat.SwordAndShield.Skills[0]
 	for _, c := range []struct {
 		level int
@@ -34,6 +35,7 @@ var fullDraw = int(combat.Of(progress.Bow).Basic.Draw.Full * 1000)
 
 // Far Shot adds its harm only on the far half of the arrow's range.
 func TestFarShotHitsHarderFarAway(t *testing.T) {
+	t.Parallel()
 	bow := combat.Of(progress.Bow)
 	for _, c := range []struct {
 		dist float64
@@ -57,6 +59,7 @@ func TestFarShotHitsHarderFarAway(t *testing.T) {
 // Far Shot uses where the arrow actually meets the target, not the end of
 // the quarter-block simulation step containing that meeting.
 func TestFarShotUsesTheDistanceAtCollision(t *testing.T) {
+	t.Parallel()
 	bow := combat.Of(progress.Bow)
 	threshold := bow.Basic.Shot.Range * combat.FarShare
 	s, ann, _, dummy := armed(t, progress.Bow, threshold, 0)
@@ -83,6 +86,7 @@ func fullDrawn(harm int) int {
 
 // Wide Rain: the Spot the others are told of is the larger one.
 func TestWideRainIsTold(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := armed(t, progress.Bow, 6, 0)
 	w := &s.at(ann.who).char.Weapons[progress.Bow]
 	w.Level, w.Perks[0] = 3, 2 // Wide Rain
@@ -122,6 +126,7 @@ func masterInRun(t *testing.T, f progress.Family, mastered bool) (s *Server, ann
 // Mighty Shield Slam pushes a creature it hits away; without the mastery
 // the slam does not.
 func TestMightyShieldSlamPushesBack(t *testing.T) {
+	t.Parallel()
 	slam := combat.SwordAndShield.Skills[0]
 	for _, mastered := range []bool{false, true} {
 		s, ann, foe := masterInRun(t, progress.SwordShield, mastered)
@@ -140,6 +145,7 @@ func TestMightyShieldSlamPushesBack(t *testing.T) {
 // Sticky Rain slows creatures under it and in the patch it leaves, until
 // the patch ends; the world is told of the patch.
 func TestStickyRainSlowsCreatures(t *testing.T) {
+	t.Parallel()
 	rain := combat.Of(progress.Bow).Skills[0]
 	s, ann, foe := masterInRun(t, progress.Bow, true)
 	freeze(s)

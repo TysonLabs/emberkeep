@@ -363,6 +363,23 @@ branch, so a work-in-progress design file never blocks a merge to main.
 GitHub runs the copy of the workflow on the pushed branch: a design
 branch gets it when it merges main.
 
+## The server's tests
+
+`internal/server` has the most tests, and each makes a whole server. They
+run side by side, so the package takes about a minute on a Mac, not about
+19 (#439):
+
+- Every test there starts with `t.Parallel()`. A test holds this
+  (`TestEveryTestRunsInParallel`). A test that must run alone, because it
+  measures the process's CPU, is named in `alone` in `parallel_test.go`.
+- A test's server starts from a copy of a world generated once for its
+  seed and players (`main_test.go`, `world.World.Clone`), not from a new
+  one. `TestANewServer` checks a server's world against a fresh one.
+- A test changes only its own server: no package variables, environment
+  or working folder, and files only in `t.TempDir()`.
+
+The CI jobs give `go test` 25 minutes and each job 30.
+
 ## The Mac check
 
 GitHub has too few Mac runners, so a pull request's Mac check runs on a

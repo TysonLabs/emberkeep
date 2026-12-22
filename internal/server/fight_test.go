@@ -57,6 +57,7 @@ func fight(t *testing.T) (s *Server, ann, bob *client, dummy int) {
 }
 
 func TestAThingIsToldToEveryone(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 3)
 	ann := join(t, s, "Ann")
 	for _, bad := range []int{0, 99} {
@@ -87,6 +88,7 @@ func TestAThingIsToldToEveryone(t *testing.T) {
 }
 
 func TestTheOthersSeeAStanceAndABlow(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, _ := fight(t)
 	// Bob was told of the stance when it changed: fight() took it. Told
 	// again, nothing is said.
@@ -142,6 +144,7 @@ func TestTheOthersSeeAStanceAndABlow(t *testing.T) {
 }
 
 func TestABlowLandsAtItsMoment(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := fight(t)
 	swing := combat.SwordAndShield.Basic
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
@@ -184,6 +187,7 @@ func TestABlowLandsAtItsMoment(t *testing.T) {
 }
 
 func TestWhatABlowLandsOnIsWhereThePlayerIsThen(t *testing.T) {
+	t.Parallel()
 	s, ann, _, dummy := fight(t)
 	at := ann.welcome.At
 	land := func() []proto.Event {
@@ -230,6 +234,7 @@ func TestWhatABlowLandsOnIsWhereThePlayerIsThen(t *testing.T) {
 // The dummy is hit if any of its girth (0.6) is in the shape. Each case
 // puts the dummy's middle at forward, right from the striker, who faces +X.
 func TestTheEdgesOfEachBlow(t *testing.T) {
+	t.Parallel()
 	s, ann, _, dummy := fight(t)
 	var it *thing
 	for _, t := range s.things {
@@ -277,6 +282,7 @@ func TestTheEdgesOfEachBlow(t *testing.T) {
 }
 
 func TestADummyIsWholeAgain(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := fight(t)
 	swing := combat.SwordAndShield.Basic
 	var last []proto.Event
@@ -319,6 +325,7 @@ func TestADummyIsWholeAgain(t *testing.T) {
 // the step and the time. Slash up has the swing's harm; the finisher the
 // finisher block's.
 func TestTheComboStepsLandAtTheirMomentOnTheCombo(t *testing.T) {
+	t.Parallel()
 	swing, fin := combat.SwordAndShield.Basic.Harm, fluidity.Tuned().Finisher.Damage
 	for _, c := range []struct {
 		name  string
@@ -371,6 +378,7 @@ func TestTheComboStepsLandAtTheirMomentOnTheCombo(t *testing.T) {
 // long, lands 10 on a dummy 2 blocks away and nothing on one 5 blocks
 // away; one of 25 harm and 6 blocks lands 25 on both.
 func TestTheFinisherIsReadFromData(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		harm   int
 		length float64
@@ -399,6 +407,7 @@ func TestTheFinisherIsReadFromData(t *testing.T) {
 // The aim (protocol 6) is passed on with where a player is; an aim that
 // is no number is refused with the rest of the Moved.
 func TestTheAimIsPassedOn(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, _ := fight(t)
 	at := ann.welcome.At
 	s.Handle(ann.who, proto.Moved{Pos: at, Yaw: 1, Aim: 1.5})

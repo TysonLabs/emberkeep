@@ -50,6 +50,7 @@ func shaped(t *testing.T, what string, keys []pose.Key, contact, end float64) {
 }
 
 func TestAttackClipContactIsTheServerHit(t *testing.T) {
+	t.Parallel()
 	f := fluidity.Tuned()
 	families := []progress.Family{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
 	for _, fam := range families {

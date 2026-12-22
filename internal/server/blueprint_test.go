@@ -38,6 +38,7 @@ func blueprintEvents(evs []proto.Event) map[int]proto.Blueprint {
 }
 
 func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()
@@ -143,6 +144,7 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 }
 
 func TestDeleteEmptiesASlotFromAnyWorld(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -172,6 +174,7 @@ func TestDeleteEmptiesASlotFromAnyWorld(t *testing.T) {
 }
 
 func TestAWorkshopBuildIsSavedWithTheWorld(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()
@@ -220,6 +223,7 @@ func TestAWorkshopBuildIsSavedWithTheWorld(t *testing.T) {
 }
 
 func TestLoadingABlueprintIsSaved(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -253,6 +257,7 @@ func formOne(form uint64) []byte {
 // (#368), is refused with a message that says to start a new
 // world, not read into the wrong places.
 func TestAWorldOfAnOlderFormIsRefused(t *testing.T) {
+	t.Parallel()
 	for form := uint64(1); form < oldestForm; form++ {
 		_, err := Load(bytes.NewReader(formOne(form)), 0)
 		if !errors.Is(err, ErrOldWorld) || !errors.Is(err, ErrSave) || !strings.Contains(err.Error(), "start a new world") {
@@ -279,6 +284,7 @@ func TestAWorldOfAnOlderFormIsRefused(t *testing.T) {
 }
 
 func TestABlueprintLoadsBackIntoTheWorkshop(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann := join(t, s, "Ann")
 	ann.hear()
