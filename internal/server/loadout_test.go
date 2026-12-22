@@ -38,6 +38,7 @@ func struck(t *testing.T, s *Server, ann, bob *client, n int) bool {
 // A skill above the keeper's weapon level is refused, however the game
 // asks for it (#371).
 func TestALockedSkillIsRefused(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, _ := armed(t, progress.Bow, 6, 0)
 	p := s.at(ann.who)
 	if got := combat.Of(progress.Bow).Pick(piercing); got == nil || got.Level != 6 {
@@ -60,6 +61,7 @@ func TestALockedSkillIsRefused(t *testing.T) {
 // The Bow is given five skills, as it has once every part of #371 is
 // built: at level 8 the fifth is off the default bar.
 func TestAStrikeOutsideTheLoadoutIsRefused(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, _ := armed(t, progress.Bow, 6, 0)
 	bow := *combat.Of(progress.Bow)
 	bow.Skills = nil
@@ -90,6 +92,7 @@ func TestAStrikeOutsideTheLoadoutIsRefused(t *testing.T) {
 // PickLoadout keeps a loadout outside a fight, and refuses one with a
 // locked skill, a skill twice, or a skill the weapon does not have.
 func TestALoadoutIsPickedOutsideAFight(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -133,6 +136,7 @@ func TestALoadoutIsPickedOutsideAFight(t *testing.T) {
 // Piercing Arrow (#371) flies past the basic arrow's range and hits with
 // its own harm, made more by the weapon's level.
 func TestPiercingArrowFliesFarAndHits(t *testing.T) {
+	t.Parallel()
 	pa := combat.Of(progress.Bow).Pick(piercing)
 	far := combat.Of(progress.Bow).Basic.Shot.Range + 2 // past the basic arrow's reach
 	s, ann, _, dummy := armed(t, progress.Bow, far, 0)

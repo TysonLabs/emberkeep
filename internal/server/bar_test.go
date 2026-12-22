@@ -42,6 +42,7 @@ func joinEvents(t *testing.T, s *Server, name string) []proto.Event {
 }
 
 func TestANewPlayerIsToldTheDefaultBar(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	got := barsIn(joinEvents(t, s, "Ann"))
 	if len(got) != 1 || got[0].Seq != 0 || got[0].Slots != proto.DefaultBar() {
@@ -55,6 +56,7 @@ func TestANewPlayerIsToldTheDefaultBar(t *testing.T) {
 }
 
 func TestABarThatIsNotOneChangesNothing(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -82,6 +84,7 @@ func TestABarThatIsNotOneChangesNothing(t *testing.T) {
 }
 
 func TestABarIsKeptAndEmptySlotsStayEmpty(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -129,6 +132,7 @@ func TestABarIsKeptAndEmptySlotsStayEmpty(t *testing.T) {
 }
 
 func TestDeletingOrForgettingEmptiesItsSlotOnTheBar(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -169,6 +173,7 @@ func TestDeletingOrForgettingEmptiesItsSlotOnTheBar(t *testing.T) {
 }
 
 func TestTheBarIsSavedAndToldOnJoining(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -194,6 +199,7 @@ func TestTheBarIsSavedAndToldOnJoining(t *testing.T) {
 }
 
 func TestASavedBarThatIsNotOneIsRefused(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -208,6 +214,7 @@ func TestASavedBarThatIsNotOneIsRefused(t *testing.T) {
 }
 
 func TestASavedBarReferenceOutOfRangeIsRefused(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()

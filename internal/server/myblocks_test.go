@@ -32,6 +32,7 @@ func lava() myblock.Block {
 }
 
 func TestOwnBlocksArePaintedToldPlacedAndSaved(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bo := join(t, s, "Ann"), join(t, s, "Bo")
 	ann.hear()

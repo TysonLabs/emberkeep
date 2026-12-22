@@ -12,6 +12,7 @@ import (
 // from anywhere on the land (protocol 9), and straight from each other, and
 // home is where she left the land.
 func TestTravelFromAnywhere(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -50,6 +51,7 @@ func TestTravelFromAnywhere(t *testing.T) {
 // TestPieceSizes: PlacePiece and BreakPiece take a cube of 1, 2 or 4 small
 // cubes on each side, lined up, and no other size.
 func TestPieceSizes(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()

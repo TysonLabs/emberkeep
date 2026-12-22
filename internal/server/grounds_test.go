@@ -52,6 +52,7 @@ func entered(t *testing.T, s *Server, who int, into *world.World) (e proto.Enter
 }
 
 func TestTheTrainingGrounds(t *testing.T) {
+	t.Parallel()
 	w := buildGrounds()
 	// A floor to stand on where a player arrives and where the target
 	// stands, air above, and a wall all the way round.
@@ -84,6 +85,7 @@ func TestTheTrainingGrounds(t *testing.T) {
 }
 
 func TestGoingToTheGroundsAndBack(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	s.Events(ann.who)
@@ -205,6 +207,7 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 }
 
 func TestALoadedServerMakesNewTrainingGrounds(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	var saved bytes.Buffer
 	if _, err := s.Snapshot().WriteTo(&saved); err != nil {

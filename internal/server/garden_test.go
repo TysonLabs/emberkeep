@@ -51,6 +51,7 @@ func hasNote(events []proto.Event, note int) bool {
 }
 
 func TestTheEndOpensWhenEachSoloDungeonIsCleared(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	p := s.at(ann.who)
@@ -73,6 +74,7 @@ func TestTheEndOpensWhenEachSoloDungeonIsCleared(t *testing.T) {
 }
 
 func TestEachEnemyHasItsFilesNumbers(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "glasshouse")
@@ -127,6 +129,7 @@ func foeOf(t *testing.T, kind int) (*Server, *client, *thing) {
 }
 
 func TestALobHitsWhenItsSeedLands(t *testing.T) {
+	t.Parallel()
 	s, ann, newt := foeOf(t, proto.MireNewt)
 	p := s.at(ann.who)
 	stand := [3]float64{newt.pos[0], dungeon.Floor, newt.pos[2] - 7.5}
@@ -158,6 +161,7 @@ func TestALobHitsWhenItsSeedLands(t *testing.T) {
 }
 
 func TestTheSplashIsThreeCirclesWithRoomBetween(t *testing.T) {
+	t.Parallel()
 	s, ann, gardener := foeOf(t, proto.DrownedGardener)
 	walk(s, ann.who, [3]float64{gardener.pos[0], dungeon.Floor, gardener.pos[2] - 8})
 	s.roam(gardener)
@@ -174,6 +178,7 @@ func TestTheSplashIsThreeCirclesWithRoomBetween(t *testing.T) {
 }
 
 func TestTheOldRootmotherSlamsAKeeperOutOfItsSweep(t *testing.T) {
+	t.Parallel()
 	s, ann, mother := foeOf(t, proto.OldRootmother)
 	mother.brain.reach = 10
 	walk(s, ann.who, [3]float64{mother.pos[0], dungeon.Floor, mother.pos[2] - 9})
@@ -193,6 +198,7 @@ func TestTheOldRootmotherSlamsAKeeperOutOfItsSweep(t *testing.T) {
 // Rule 5: every enemy's wind-up in the spring tier is at least 600 ms, the
 // boss's patterns' too.
 func TestSpringWindUpsAreAtLeast600ms(t *testing.T) {
+	t.Parallel()
 	for kind, m := range manners {
 		for _, a := range []*creature.Attack{m.attack, m.far} {
 			if a != nil && a.WindUp < dungeon.MinWindUp {
@@ -212,6 +218,7 @@ func TestSpringWindUpsAreAtLeast600ms(t *testing.T) {
 func s0() *dungeon.Tier { return dungeon.Built() }
 
 func TestTheBossComesOutWithItsSeedlings(t *testing.T) {
+	t.Parallel()
 	s, err := New(Config{Seed: 7, Capacity: 1, OpenEnd: true, SkipTo: 99})
 	if err != nil {
 		t.Fatal(err)
@@ -282,6 +289,7 @@ func safeSpot(r *run, b *brain, from [3]float64) bool {
 }
 
 func TestTheBossFightsInThreePhases(t *testing.T) {
+	t.Parallel()
 	s, ann, r := arenaServer(t)
 	bf := r.delve.boss
 	boss := bf.t
@@ -385,6 +393,7 @@ func TestTheBossFightsInThreePhases(t *testing.T) {
 }
 
 func TestBrokenSeedlingsMendLess(t *testing.T) {
+	t.Parallel()
 	s, ann, r := arenaServer(t)
 	bf := r.delve.boss
 	p := s.at(ann.who)
@@ -420,6 +429,7 @@ func doneOf(events []proto.Event) (out []string) {
 }
 
 func TestCalmingTheBossGivesTheSpringEmber(t *testing.T) {
+	t.Parallel()
 	s, ann, r := arenaServer(t)
 	p := s.at(ann.who)
 	embers := p.kit.Embers
@@ -458,6 +468,7 @@ func TestCalmingTheBossGivesTheSpringEmber(t *testing.T) {
 }
 
 func TestRootAndBranchBreaksEverySeedlingFirst(t *testing.T) {
+	t.Parallel()
 	s, ann, r := arenaServer(t)
 	p := s.at(ann.who)
 	for _, sd := range slices.Clone(r.delve.boss.seedlings) {
@@ -478,6 +489,7 @@ func TestRootAndBranchBreaksEverySeedlingFirst(t *testing.T) {
 }
 
 func TestAFireStaffIsTheWrongTool(t *testing.T) {
+	t.Parallel()
 	s, ann, r := arenaServer(t)
 	p := s.at(ann.who)
 	s.delveStrike(p, progress.FireStaff, false)
@@ -489,6 +501,7 @@ func TestAFireStaffIsTheWrongTool(t *testing.T) {
 }
 
 func TestTheHearthTakesTheSpringEmberOnce(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	p := s.at(ann.who)
@@ -531,6 +544,7 @@ func TestTheHearthTakesTheSpringEmberOnce(t *testing.T) {
 }
 
 func TestTheHearthWaitsOutsideADungeon(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	p := s.at(ann.who)
@@ -546,6 +560,7 @@ func TestTheHearthWaitsOutsideADungeon(t *testing.T) {
 // Every shape a dungeon enemy may start is one the client can draw, with
 // the size floors of the skill-shot rules (rule 4).
 func TestEveryDungeonShapeKeepsTheFloors(t *testing.T) {
+	t.Parallel()
 	check := func(name string, a combat.Area) {
 		switch a.Form {
 		case combat.Circle:
@@ -581,6 +596,7 @@ func TestEveryDungeonShapeKeepsTheFloors(t *testing.T) {
 // outside the ring. A blow reaches the boss's nearest part (its girth);
 // the blast hits any part of the keeper (physics.HalfWidth).
 func TestASwingReachesTheGlowingBossFromOutsideTheBlast(t *testing.T) {
+	t.Parallel()
 	_, _, r := arenaServer(t)
 	bf := r.delve.boss
 	boss := bf.t

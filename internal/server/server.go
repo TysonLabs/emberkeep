@@ -240,6 +240,10 @@ var (
 	ErrVersion = errors.New("server: the game and the server are different versions")
 )
 
+// generate makes the world of a new server's land. Tests swap in a copy of
+// a world made once (main_test.go): a whole land takes about a second.
+var generate = worldgen.Land.Generate
+
 // New makes a server with a new world: the heart alone, and no players.
 func New(c Config) (*Server, error) {
 	if c.Capacity == 0 {
@@ -255,7 +259,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil

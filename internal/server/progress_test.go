@@ -53,6 +53,7 @@ func saveAndLoad(t *testing.T, s *Server) *Server {
 }
 
 func TestANewKeeperIsToldLevelOne(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	got := progressIn(joinEvents(t, s, "Ann"))
 	if len(got) != 1 || got[0].Character != progress.New() || got[0].XP != 0 {
@@ -61,6 +62,7 @@ func TestANewKeeperIsToldLevelOne(t *testing.T) {
 }
 
 func TestAPerkIsPickedAndSwappedOutsideAFight(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -104,6 +106,7 @@ func TestAPerkIsPickedAndSwappedOutsideAFight(t *testing.T) {
 }
 
 func TestAMasteryIsPickedAtLevelTen(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -120,6 +123,7 @@ func TestAMasteryIsPickedAtLevelTen(t *testing.T) {
 }
 
 func TestPickingTheSameProgressAgainDoesNotMarkTheWorldChanged(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -143,6 +147,7 @@ func TestPickingTheSameProgressAgainDoesNotMarkTheWorldChanged(t *testing.T) {
 }
 
 func TestSparringGivesCappedXPToEveryKeeperInTheRun(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	s.clock = func() int64 { return 20000 }
 	ann, bob := who[0], who[1]
@@ -182,6 +187,7 @@ func TestSparringGivesCappedXPToEveryKeeperInTheRun(t *testing.T) {
 }
 
 func TestProgressIsSavedAndToldOnJoining(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -204,6 +210,7 @@ func TestProgressIsSavedAndToldOnJoining(t *testing.T) {
 }
 
 func TestASavedProgressThatIsNotOneIsRefused(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
@@ -222,6 +229,7 @@ func TestASavedProgressThatIsNotOneIsRefused(t *testing.T) {
 // dungeon. The bonus follows the swap, and a perk picked again at level
 // 7 still counts twice (#337).
 func TestAPerkIsSwappedAtHomeAndInTheGroundsButNotInARun(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 4)
 	ann := join(t, s, "Ann")
 	ann.hear()

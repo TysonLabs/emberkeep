@@ -25,6 +25,7 @@ func clocks(events []proto.Event) []proto.Clock {
 // start hour, a joining player is told it, and it runs on with Tick at
 // the day's length.
 func TestTheServerKeepsTheTimeOfDay(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	d := daytime.Built()
 	if h := d.Hour(s.Phase()); math.Abs(h-d.StartHour) > 1e-9 {
@@ -57,6 +58,7 @@ func TestTheServerKeepsTheTimeOfDay(t *testing.T) {
 }
 
 func TestTheHostSetsTheDaysLength(t *testing.T) {
+	t.Parallel()
 	if _, err := New(Config{Seed: 7, Capacity: 1, DayMinutes: 1}); err == nil {
 		t.Fatal("a day of 1 minute was taken")
 	}
@@ -82,6 +84,7 @@ func TestTheHostSetsTheDaysLength(t *testing.T) {
 // The time of day is saved with the world, and a world saved before
 // there was one (form 10) starts at the start hour.
 func TestTheTimeOfDayIsSaved(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	s.Tick(0.2)
 	s.day = 0.6

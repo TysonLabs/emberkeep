@@ -26,6 +26,7 @@ func cancels(s *Server, who int) (hurts []proto.Hurt, cancelled []proto.BlowCanc
 // harms nothing, and the others are told, so no game shows its hit. The
 // striker's own game cancelled it itself and is not told.
 func TestARollBeforeTheHitCancelsTheBlow(t *testing.T) {
+	t.Parallel()
 	for _, skill := range []int{0, 1} { // the swing (hit at 332 ms) and the slam (362 ms)
 		s, ann, bob, dummy := fight(t)
 		hit := combat.SwordAndShield.Pick(skill).Act.HitTime()
@@ -53,6 +54,7 @@ func TestARollBeforeTheHitCancelsTheBlow(t *testing.T) {
 // A roll that starts after the hit changes nothing: the blow has landed,
 // and nobody is told of a cancel.
 func TestARollAfterTheHitChangesNothing(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := fight(t)
 	swing := combat.SwordAndShield.Basic
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Seed: 9})
@@ -76,6 +78,7 @@ func TestARollAfterTheHitChangesNothing(t *testing.T) {
 // A slam a roll cancels before its hit carves nothing; the same slam not
 // cancelled carves the ground (#202, #203).
 func TestARollBeforeTheHitCarvesNothing(t *testing.T) {
+	t.Parallel()
 	for _, roll := range []bool{true, false} {
 		s := newServer(t, 2)
 		ann, bob := join(t, s, "Ann"), join(t, s, "Bob")

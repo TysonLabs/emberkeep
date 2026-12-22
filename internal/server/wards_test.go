@@ -101,6 +101,7 @@ func wardThings(s *Server) int {
 // Every creature of every ward has a floor to come out on in the game's
 // Keep, inside its ward and well away from the Hearthyard.
 func TestEveryWardCreatureHasAFloor(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	rules := s.wardRules()
 	if len(s.keepWards) != len(rules.Wards) || len(s.keepWards) == 0 {
@@ -127,6 +128,7 @@ func TestEveryWardCreatureHasAFloor(t *testing.T) {
 // reach; then its creatures come out, and 30 s after the last keeper
 // went away it sleeps again and they go.
 func TestAWardWakesWhenAKeeperComesNearAndSleepsWhenEmpty(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann := join(t, s, "Ann")
 	pass(s, 1)
@@ -165,6 +167,7 @@ func TestAWardWakesWhenAKeeperComesNearAndSleepsWhenEmpty(t *testing.T) {
 // hears nothing of them; one who comes near is told of each, and one who
 // goes away sees them go.
 func TestOnlyKeepersNearAWardHearOfItsCreatures(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -213,6 +216,7 @@ func TestOnlyKeepersNearAWardHearOfItsCreatures(t *testing.T) {
 // A Keep creature targets, moves, telegraphs and harms a keeper in its
 // ward, as in a dungeon (docs/keep.md).
 func TestAWardCreatureTargetsMovesTelegraphsAndHarmsAKeeper(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann := join(t, s, "Ann")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -258,6 +262,7 @@ func TestAWardCreatureTargetsMovesTelegraphsAndHarmsAKeeper(t *testing.T) {
 // band of their level: a deeper ward's are stronger, and a fresh keeper
 // does less harm to them.
 func TestWardCreaturesHaveTheirWardsLevels(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	tier := s.tier()
 	for _, kw := range s.keepWards {
@@ -288,6 +293,7 @@ func TestWardCreaturesHaveTheirWardsLevels(t *testing.T) {
 // As a ward wakes its creatures' health grows with the keepers near it,
 // as party_health has it.
 func TestWardHealthGrowsWithTheKeepersNear(t *testing.T) {
+	t.Parallel()
 	most := func(keepers int) int {
 		s := wardServer(t, 4)
 		kw := wardNamed(t, s, "Garden Ward")
@@ -308,6 +314,7 @@ func TestWardHealthGrowsWithTheKeepersNear(t *testing.T) {
 // The caps hold: never more creatures awake in the Keep than most_awake,
 // nor in one ward than most_in_ward, however many wards are awake.
 func TestTheWardCapsHold(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 6)
 	rules := *s.wardRules()
 	rules.MostAwake, rules.MostInWard = 9, 4
@@ -352,6 +359,7 @@ func TestTheWardCapsHold(t *testing.T) {
 // A defeated creature comes back at its spawn point after back_after
 // seconds, but not while a keeper stands on it.
 func TestADefeatedWardCreatureComesBackButNotOnAKeeper(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -378,6 +386,7 @@ func TestADefeatedWardCreatureComesBackButNotOnAKeeper(t *testing.T) {
 // A ward's creatures are whole again heal_after seconds after the last
 // keeper left it, and every keeper in the ward gets XP for a defeat.
 func TestAWardWithNobodyInItHealsItsCreatures(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann := join(t, s, "Ann")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -405,6 +414,7 @@ func TestAWardWithNobodyInItHealsItsCreatures(t *testing.T) {
 // The Hearthyard stays safe: a creature after a keeper who steps out of
 // its ward stops at its edge, and never leaves its ward.
 func TestWardCreaturesNeverLeaveTheirWard(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann := join(t, s, "Ann")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -442,6 +452,7 @@ func TestWardCreaturesNeverLeaveTheirWard(t *testing.T) {
 // with a friend there who does not come, they wake in the Hearthyard
 // later.
 func TestTheFallRuleInAWard(t *testing.T) {
+	t.Parallel()
 	setup := func() (*Server, *keepWard, *client, *client) {
 		s := wardServer(t, 2)
 		ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
@@ -535,6 +546,7 @@ func TestTheFallRuleInAWard(t *testing.T) {
 // A downed keeper becomes alone when their last upright friend walks out
 // of the ward, so the shorter alone wait applies from the fall.
 func TestTheFallRuleUsesTheAloneWaitAfterTheLastFriendLeaves(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -559,6 +571,7 @@ func TestTheFallRuleUsesTheAloneWaitAfterTheLastFriendLeaves(t *testing.T) {
 // Sending a keeper home changes their watch reach during a ward tick;
 // creature events later in that same tick must not use the old watch.
 func TestAKeeperSentHomeStopsWatchingTheWardAtOnce(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 1)
 	ann := join(t, s, "Ann")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -580,6 +593,7 @@ func TestAKeeperSentHomeStopsWatchingTheWardAtOnce(t *testing.T) {
 
 // A keeper out of every ward is whole again rest_after seconds later.
 func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann := join(t, s, "Ann")
 	kw := wardNamed(t, s, "Garden Ward")
@@ -609,6 +623,7 @@ func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
 // Wards are not saved: a loaded world has them asleep, and a keeper in a
 // ward wakes it again on the first tick.
 func TestWardsSleepThroughASaveAndLoad(t *testing.T) {
+	t.Parallel()
 	s := wardServer(t, 2)
 	ann := join(t, s, "Ann")
 	kw := wardNamed(t, s, "Garden Ward")

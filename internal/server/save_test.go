@@ -7,6 +7,7 @@ import (
 )
 
 func TestReadLand(t *testing.T) {
+	t.Parallel()
 	s, err := New(Config{Seed: 4242, Capacity: 3})
 	if err != nil {
 		t.Fatal(err)

@@ -9,6 +9,7 @@ import (
 )
 
 func TestTinyPiecesOnOwnLandOnly(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	ann.hear()

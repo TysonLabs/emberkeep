@@ -13,6 +13,7 @@ import (
 // weapon does 1.63 times the harm with every blow of every family, a hit,
 // a shot and a spot alike.
 func TestLevelsMakeEveryBlowHarder(t *testing.T) {
+	t.Parallel()
 	times := progress.Built().Harm(maxed(), 0)
 	more := func(h int) int { return int(math.Round(float64(h) * times)) }
 	bow, staff, censer := combat.Of(progress.Bow), combat.Of(progress.FireStaff), combat.Of(progress.EmberCenser)
@@ -79,6 +80,7 @@ func maxedIn(f progress.Family) progress.Character {
 // a run the keeper is whole at the new most, in a Sparring run the health
 // is added to what they have, and the most is kept on joining again.
 func TestAKeeperLevelGivesHealth(t *testing.T) {
+	t.Parallel()
 	per := progress.Built().Power.KeeperHealth
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
@@ -107,6 +109,7 @@ func TestAKeeperLevelGivesHealth(t *testing.T) {
 }
 
 func TestAKeeperLevelInARunAddsTheHealth(t *testing.T) {
+	t.Parallel()
 	per := progress.Built().Power.KeeperHealth
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
@@ -159,6 +162,7 @@ func lastVitals(t *testing.T, s *Server, who int) proto.Vitals {
 // creature's does 15% less harm for each level between them, never less
 // than 25%, whatever the blow; at or above it, full harm.
 func TestAKeeperBelowAnEnemyDoesLessHarm(t *testing.T) {
+	t.Parallel()
 	slam := combat.SwordAndShield.Skills[0]
 	for _, c := range []struct {
 		keeper, enemy int
@@ -191,6 +195,7 @@ func TestAKeeperBelowAnEnemyDoesLessHarm(t *testing.T) {
 // file, and the games are told it (#367 part 2); Sparring creatures are
 // level 1.
 func TestEnemiesHaveTheirLevels(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 2)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")

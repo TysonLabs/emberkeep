@@ -21,6 +21,7 @@ func gainsOf(events []proto.Event) (out []proto.Progress) {
 // each foe at its feet, the chest at the chest, the clear and the day's
 // first clear at the keeper.
 func TestXPSaysWhatGaveItAndWhere(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
@@ -65,6 +66,7 @@ func TestXPSaysWhatGaveItAndWhere(t *testing.T) {
 // The first clear of each dungeon on a day gives more XP, once a day per
 // keeper; the next day it does again (#367 part 4).
 func TestTheFirstClearOfTheDayGivesMore(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	day := int64(20000)
 	s.clock = func() int64 { return day }
@@ -118,6 +120,7 @@ func TestTheFirstClearOfTheDayGivesMore(t *testing.T) {
 // the world (#367 part 4): a reloaded keeper gets no second first clear
 // that day, and keeps their count.
 func TestTheDaysClearsAndThePityAreSaved(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	s.clock = func() int64 { return 20000 }
 	ann := join(t, s, "Ann")

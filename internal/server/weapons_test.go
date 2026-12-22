@@ -34,6 +34,7 @@ func armed(t *testing.T, f progress.Family, dist, side float64) (s *Server, ann,
 }
 
 func TestAWeaponIsChangedOutsideAFight(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, _ := fight(t)
 	// A blow under way: refused.
 	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
@@ -79,6 +80,7 @@ func TestAWeaponIsChangedOutsideAFight(t *testing.T) {
 }
 
 func TestAnArrowFliesAndHits(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := armed(t, progress.Bow, 12, 0)
 	bow := combat.Of(progress.Bow)
 	// A full draw (#341): told of as it is let go, it leaves at the
@@ -112,6 +114,7 @@ func TestAnArrowFliesAndHits(t *testing.T) {
 // still shoots, slower and with less harm; a draw held past full is a
 // full draw, with its bonus (#366).
 func TestATappedArrowIsLightAndAFullDrawIsCapped(t *testing.T) {
+	t.Parallel()
 	bow := combat.Of(progress.Bow)
 	d := bow.Basic.Draw
 	for _, c := range []struct {
@@ -139,6 +142,7 @@ func TestATappedArrowIsLightAndAFullDrawIsCapped(t *testing.T) {
 }
 
 func TestAnArrowLeansTowardTheNearestEnemy(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		side float64
 		hits bool
@@ -153,6 +157,7 @@ func TestAnArrowLeansTowardTheNearestEnemy(t *testing.T) {
 }
 
 func TestAnArrowStopsOnASolidBlockAndAtItsRange(t *testing.T) {
+	t.Parallel()
 	s, ann, _, dummy := armed(t, progress.Bow, 12, 0)
 	at := s.at(ann.who).pos
 	x, z := int(math.Floor(at[0]+6)), int(math.Floor(at[2]))
@@ -177,6 +182,7 @@ func TestAnArrowStopsOnASolidBlockAndAtItsRange(t *testing.T) {
 }
 
 func TestAnArrowCannotStepPastTheCornerOfASolidBlock(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	s.world = new(world.World)
 	s.world.Set(1, 1, 1, world.Brick)
@@ -205,6 +211,7 @@ func TestAnArrowCannotStepPastTheCornerOfASolidBlock(t *testing.T) {
 // is on the arrow's line: the arrow meets it wherever the edge falls
 // between two of the flight's steps.
 func TestAnArrowCannotStepPastTheEdgeOfAThing(t *testing.T) {
+	t.Parallel()
 	bow := combat.Of(progress.Bow)
 	for i := 0; i < 8; i++ {
 		dist := 2 + float64(i)*shotStep/8
@@ -223,6 +230,7 @@ func TestAnArrowCannotStepPastTheEdgeOfAThing(t *testing.T) {
 }
 
 func TestBurningGroundHarmsWhatIsInsideAndIsHeldToItsRange(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := armed(t, progress.FireStaff, 8, 0)
 	ground := combat.Of(progress.FireStaff).Skills[0]
 	at := s.at(ann.who).pos
@@ -253,6 +261,7 @@ func TestBurningGroundHarmsWhatIsInsideAndIsHeldToItsRange(t *testing.T) {
 }
 
 func TestTheRingOfEmbersHealsFriendsOnly(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := armed(t, progress.EmberCenser, 1, 0)
 	ring := combat.Of(progress.EmberCenser).Skills[0]
 	pb := s.at(bob.who)
@@ -283,6 +292,7 @@ func TestTheRingOfEmbersHealsFriendsOnly(t *testing.T) {
 }
 
 func TestAFireBoltBurnsACreature(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	s.at(ann).char.Hand = progress.FireStaff
@@ -310,6 +320,7 @@ func TestAFireBoltBurnsACreature(t *testing.T) {
 }
 
 func TestAFireBoltStopsBurningWhenItsPlayerLeavesTheRun(t *testing.T) {
+	t.Parallel()
 	s, who := sparGrounds(t, 2)
 	ann := who[0]
 	s.at(ann).char.Hand = progress.FireStaff
@@ -340,6 +351,7 @@ func TestAFireBoltStopsBurningWhenItsPlayerLeavesTheRun(t *testing.T) {
 }
 
 func TestLeavingTakesAwayOnesShotsAndSpots(t *testing.T) {
+	t.Parallel()
 	s, ann, _, _ := armed(t, progress.FireStaff, 20, 0)
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
 	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0, Point: s.at(ann.who).pos})
@@ -357,6 +369,7 @@ func TestLeavingTakesAwayOnesShotsAndSpots(t *testing.T) {
 // staff clip's hit, not before; a dodge roll during the cast cancels it,
 // and no flames start.
 func TestBurningGroundStartsAtTheEndOfItsCast(t *testing.T) {
+	t.Parallel()
 	s, ann, bob, dummy := armed(t, progress.FireStaff, 8, 0)
 	ground := combat.Of(progress.FireStaff).Skills[0]
 	if hit := ground.Act.HitTime(); hit < 0.6 || hit > 0.8 {
@@ -390,6 +403,7 @@ func TestBurningGroundStartsAtTheEndOfItsCast(t *testing.T) {
 // no further; and it hits through Server.hurt, so the end boss's glow
 // still doubles it (#340).
 func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
+	t.Parallel()
 	wave := combat.Of(progress.EmberCenser).Basic
 	sh := wave.Shot
 	if sh == nil || !sh.Pierce {
@@ -439,6 +453,7 @@ func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
 // exactly on the block's face. Another enemy overlapping that flight step
 // must not make the piercing path count the one behind the wall too.
 func TestTheEmberWaveDoesNotHitThroughAWall(t *testing.T) {
+	t.Parallel()
 	wave := combat.Of(progress.EmberCenser).Basic
 	sh := wave.Shot
 	s, ann, bob, near := armed(t, progress.EmberCenser, 0.5, 0)
@@ -475,6 +490,7 @@ func dummyGirth(t *testing.T) float64 {
 // training grounds (#337: the Character menu works anywhere outside a
 // fight and outside a dungeon).
 func TestAWeaponIsChangedOnTheLandAwayFromTheGrounds(t *testing.T) {
+	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	p := s.at(ann.who)
