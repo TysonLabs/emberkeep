@@ -272,14 +272,14 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 	}
 	t.health -= harm
 	// Weak tells the games the blow counted double, for its ×2! (#340).
-	s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0})
+	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0})
 	switch {
 	case t.health > 0:
 	case foe:
 		return true
 	default:
 		t.health = t.most
-		s.tellIn(t.in, nil, t.said())
+		s.tellThing(t, t.said())
 	}
 	return false
 }

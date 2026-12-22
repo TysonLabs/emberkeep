@@ -128,7 +128,7 @@ func (s *Server) taunted(t *thing) *player {
 func (s *Server) pin(t *thing, until float64) {
 	if t.brain != nil {
 		t.pinUntil = max(t.pinUntil, until)
-		s.tellIn(t.in, nil, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // its vines (#371 S5)
+		s.tellThing(t, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // its vines (#371 S5)
 	}
 }
 
@@ -167,11 +167,12 @@ func (s *Server) charge(p *player, b blow) {
 	}
 }
 
-// rekindle gets a downed keeper in a dungeon run up at a moment, as a
-// friend's help does (#371 S4: Rekindle). A keeper down in Sparring gets
-// up by themselves, on the ring's edge, so a Rekindle leaves them.
+// rekindle gets a downed keeper in a dungeon run or a ward of the Keep
+// (#443) up at a moment, as a friend's help does (#371 S4: Rekindle). A
+// keeper down in Sparring gets up by themselves, on the ring's edge, so a
+// Rekindle leaves them.
 func (s *Server) rekindle(p *player, at float64) {
-	if r := s.runOf(p); r == nil || r.delve == nil || !p.down {
+	if r := s.runOf(p); r == nil || r.delve == nil && r.kw == nil || !p.down {
 		return
 	}
 	p.upAt = at

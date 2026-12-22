@@ -145,8 +145,10 @@ func validate(dir string) validation {
 		_, err := gearfile.Read(path, b)
 		return err
 	})
+	var tier *dungeon.Tier
 	v.file(read, dungeon.File, func(path string, b []byte) error {
-		_, err := dungeon.Read(path, b)
+		var err error
+		tier, err = dungeon.Read(path, b)
 		return err
 	})
 	v.file(read, wildlife.File, func(path string, b []byte) error {
@@ -174,6 +176,23 @@ func validate(dir string) validation {
 			}
 		}
 		_, err := keepplan.ReadAlive(path, b, p)
+		return err
+	})
+	v.file(read, keepplan.WardsFile, func(path string, b []byte) error {
+		// The wards are checked against the folder's plan and dungeons, or
+		// the game's when the folder has none (#443).
+		p := plan
+		if p == nil {
+			var err error
+			if p, err = keepplan.Shipped(); err != nil {
+				return err
+			}
+		}
+		t := tier
+		if t == nil {
+			t = dungeon.Built()
+		}
+		_, err := keepplan.ReadWards(path, b, p, t)
 		return err
 	})
 	v.checked = len(read)

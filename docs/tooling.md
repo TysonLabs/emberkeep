@@ -59,6 +59,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `keep/keep.json` | 2 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
+| `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -159,6 +160,38 @@ plan.
 | `spray` | The mist where each waterfall lands: `puffs` for each (0 to 64), rising `rise_blocks` (0 to 80) and spreading `spread_blocks` (0 to 40) over `life_s` seconds (0.5 to 30) |
 
 `playground -validate` checks it with the other data files.
+
+### The Keep's wards
+
+`data/keep/wards.json` (version 1, #443, part K9 of [The Keep](keep.md))
+holds where the Keep's monsters live and the rules their wards keep. The
+server reads it (see "The Keep's wards" in
+[Architecture](architecture.md)). Positions are blocks from the Keep's
+middle, x east and z south, as in `keep.json`; a `y` is a range of floors
+over the Crag's top, the heights a keeper's feet are at in that place.
+It is checked against the plan (the folder's `keep.json`, or the game's)
+and the dungeons (the folder's `spring.json`, or the game's).
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people |
+| `most_awake`, `most_in_ward` | The most creatures awake in the Keep (1 to 60) and in one ward (1 to 15, at most `most_awake`). 60 and 15 are the ceilings #369's measure set without more work |
+| `wake_reach_blocks` | How near a ward a keeper wakes it (0 to 64) |
+| `watch_reach_blocks` | How near a ward a keeper is told of its creatures (at least `wake_reach_blocks`, at most 128) |
+| `sleep_after_s` | How long after the last keeper left its wake reach a ward sleeps (1 to 600) |
+| `heal_after_s` | How long after the last keeper left a ward its creatures are whole again (1 to 600) |
+| `back_after_s` | How long after its defeat a creature comes back at its spawn point (1 to 3600) |
+| `rest_after_s` | How long after leaving every ward a keeper's health is whole again (1 to 600) |
+| `spawn_clear_blocks` | No creature comes out with a keeper nearer its spawn point than this (0 to 32) |
+| `home_alone_s`, `home_wait_s` | How long a downed keeper waits before waking in the Hearthyard: alone in the ward (0.5 to 30), or with a friend there who may help (at least `home_alone_s`, at most 60) |
+| `party_health` | How many times its kind's health a creature has for one to four keepers in its ward: the first is 1, then never less, at most 4 |
+| `hearthyard` | The Hearthyard: `points`, its outline (at least 3, each on the Crag), and `y`. No ward may overlap it |
+| `wards[]` | Each ward: `name` (unique); `points` and `y` as the Hearthyard's; `levels`, its creatures' levels, lowest first (1 to 10); `creatures`, each a `kind` (an enemy of the dungeons' file), a `count` (at least 1; at most `most_in_ward` in all), an optional `level` within the ward's (else the ward's are spread over its creatures, lowest first) and an optional `loot` (`enemy`, the default, or `strong_enemy`: part K10 rolls each keeper's drops from it); `spawns`, one point for each creature, in order, inside the ward and at least `spawn_clear_blocks` plus `wake_reach_blocks` from the Hearthyard. No two wards overlap (their outlines and their `y`) |
+
+A creature's health and harm are its kind's in the dungeons' file times
+the band of its level (the dungeon whose foes' level is the highest at
+or below it). A test holds that every spawn point has a floor in the
+game's Keep. `playground -validate` checks it with the other data files.
 
 ## When a format changes
 

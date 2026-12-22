@@ -45,6 +45,15 @@ func (l Land) KeepHearth() (x, y, z int, ok bool) {
 	return s.X + hx, p.Base() + hy, s.Z + hz, true
 }
 
+// KeepOrigin gives where the Keep's plan positions start in this land, in
+// the world's blocks: the Keep's middle (x and z, the corner of four
+// columns) and the Crag's top (y). A plan position (x, y, z) is the
+// world's (X+x, Y+y, Z+z), as the wards of part K9 (#443) are placed.
+func (l Land) KeepOrigin() (x, y, z int) {
+	s := l.keepSite()
+	return s.X, keep.MustShipped().Base(), s.Z
+}
+
 // keepLanding is how far south of the Heart's hearth, on the paving of
 // the way in from the gate, a keeper is put who was in the Heart when the
 // Keep was made again (KeepLanding): clear of the hearth and of the

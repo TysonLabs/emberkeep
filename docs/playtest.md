@@ -99,6 +99,20 @@ A taller world with smaller hexagons and a big Heart (#368).
   which you cannot see the Keep or the Heartfire's glow, a seam or a jump
   in the Keep as you walk towards it, or a lower frame rate on your land.
 
+- **Monsters in the Keep's wards (#443).** From the Hearthyard walk
+  west or east along the ground inside the curtain: the Garden Ward
+  (levels 1 to 3) and the Barracks Ward (3 to 5). Creatures come out as
+  you come near. Further north are the Library and Forge Wards (4 to 7);
+  up the great stair, the Middle Ward (5 to 8); and on the citadel round
+  the Great Hall, the Spire Court (8 to 10). Fight them in fighting mode
+  as in a dungeon. Fall alone and you wake by the Hearthyard's hearth;
+  with a friend, stand by them to help them up. Check: no creature ever
+  comes into the Hearthyard or climbs out of its ward; a fresh keeper
+  finds the Spire Court far too strong; with friends, every attack's
+  telegraph shows for everyone near. Report a creature stuck in a wall,
+  one that walks in the air, a fall that sends you somewhere strange, or
+  a lower frame rate in a ward.
+
 - **The Hearthyard (#429).** Go in through the Keep's gate: the hearth,
   then a fountain with a giant holding up a brazier of embers, houses,
   an old oak, stalls and lamps, and the great stair of giant steps with

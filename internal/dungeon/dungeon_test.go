@@ -575,3 +575,19 @@ func TestAPartyMakesARunHarderTheEndMore(t *testing.T) {
 		t.Errorf("second winds alone: %d solo, %d end; want 2 and 1 (#326 design default)", tier.SecondWinds(solo, 1), tier.SecondWinds(end, 1))
 	}
 }
+
+// A creature out of a dungeon (the Keep's wards, #443) is as strong as
+// the dungeon whose foes are of its level or the nearest below.
+func TestBandFollowsTheDungeonsLevels(t *testing.T) {
+	tier := Built()
+	for _, c := range []struct {
+		level        int
+		health, harm float64
+	}{
+		{1, 1.0, 1.0}, {2, 1.0, 1.0}, {3, 1.8, 1.3}, {5, 1.8, 1.3}, {6, 2.8, 1.6}, {8, 2.8, 1.6}, {9, 3.2, 1.8}, {10, 3.2, 1.8}, {0, 1.0, 1.0},
+	} {
+		if h, m := tier.Band(c.level); h != c.health || m != c.harm {
+			t.Errorf("level %d: health %v and harm %v, want %v and %v", c.level, h, m, c.health, c.harm)
+		}
+	}
+}

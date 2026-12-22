@@ -1,15 +1,16 @@
 # The Keep
 
 **Status: parts K1 (#383), K2 (#419), K3 (#420), K4 (#431), K5 (#429),
-K6 (#430) and K11 (#432) built: the format, the tools, the structure of
-three climbing rings on the Crag, the Chasm, the Causeway up the cliff
-and the Rise, the Keep's own stone, roofs, turrets, lit windows and rocky
-cliff, the Keep seen from every plot with the Heartfire burning on the
-Spire, the Hearthyard with its dungeon arches, the Great Hall's
-furnishings, towers to climb, the gallery and the first pieces, and its
-life (birds, the bell, sun shafts, spray, banners in the wind); the rest
-is a design spec, not built.** Issue #372, part 1 of the Keep epic #369.
-See "Built so far" below for what K1 to K6 and K11 do. Design and content leads were out; the calls here were made by
+K6 (#430), K9 (#443) and K11 (#432) built: the format, the tools, the
+structure of three climbing rings on the Crag, the Chasm, the Causeway up
+the cliff and the Rise, the Keep's own stone, roofs, turrets, lit windows
+and rocky cliff, the Keep seen from every plot with the Heartfire burning
+on the Spire, the Hearthyard with its dungeon arches, the Great Hall's
+furnishings, towers to climb, the gallery and the first pieces, the
+monsters of its wards, and its life (birds, the bell, sun shafts, spray,
+banners in the wind); the rest is a design spec, not built.** Issue #372,
+part 1 of the Keep epic #369. See "Built so far" below for what K1 to K6,
+K9 and K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -166,16 +167,22 @@ From the outside in:
    - Room for traders later.
    - The great stair to the middle ward (**built, K5**): giant steps with
      a keeper stair at each side.
-8. **The wards.** The ground inside the curtain round the Hall and the
-   yard, each its own place with its own monsters and secrets:
-   - **Garden Ward** (south-west): an overgrown cloister and herb gardens.
-   - **Barracks Ward** (south-east): giant bunk halls, the armoury, a
+8. **The wards.** The ground round the Hall and the yard, each its own
+   place with its own monsters and secrets. **Monsters built (K9, #443)**,
+   `data/keep/wards.json`. The Hearthyard took the south of the ground
+   inside the curtain (K5), so the four lower wards are its west, east,
+   north-west and north-east, and the two rings above are wards too:
+   - **Garden Ward** (west, on the Crag): an overgrown cloister and herb gardens.
+   - **Barracks Ward** (east, on the Crag): giant bunk halls, the armoury, a
      drill yard.
-   - **Library Ward** (north-west): stacks of giant books, reading towers,
+   - **Library Ward** (north-west, on the Crag): stacks of giant books, reading towers,
      the most secrets.
-   - **Forge Ward** (north-east): the giants' smithy, cold furnaces,
+   - **Forge Ward** (north-east, on the Crag): the giants' smithy, cold furnaces,
      chains and cranes.
-   - **Spire Court** (north): the Spire's foot, the bell tower stair.
+   - **Middle Ward**: the middle ward's terrace round the citadel, with
+     K6's ward buildings.
+   - **Spire Court**: the citadel round the Great Hall, the Spire's foot,
+     the bell tower stair.
 9. **The Great Hall** in the middle: a hall 30 m high, light shafts from
    the high windows, the giants' empty thrones at the north end, and the
    way up into the Spire.
@@ -249,45 +256,68 @@ grind:
 | Place | Enemy levels |
 |---|---|
 | Hearthyard | 0: safe, no monsters ever |
-| Garden Ward, Upper Caves | 1 to 3 |
-| Barracks Ward, curtain wall-walk | 3 to 5 |
-| Library Ward, Forge Ward, Sunken Halls | 4 to 7 |
-| Corner towers (rising floor by floor) | 5 to 8 |
+| Garden Ward (built, K9), Upper Caves | 1 to 3 |
+| Barracks Ward (built, K9), curtain wall-walk | 3 to 5 |
+| Library Ward, Forge Ward (built, K9), Sunken Halls | 4 to 7 |
+| Middle Ward (built, K9), corner towers (rising floor by floor) | 5 to 8 |
 | The Underlake | 7 to 9 |
-| The Spire (rising) | 8 to 10 |
+| Spire Court (built, K9), the Spire (rising) | 8 to 10 |
 | The Ember Root, the Spire's battlements | 10 |
 
-The monsters are the Spring creatures (`data/dungeons/spring.json:102-109`)
-at first, with new kinds as tiers arrive. Each ward's kinds, levels and
-counts are in `data/keep/keep.json`.
+The monsters are the Spring creatures (`data/dungeons/spring.json`)
+at first, with new kinds as tiers arrive. Each ward's kinds, levels,
+counts and spawn points are in `data/keep/wards.json` (K9). A creature
+is as strong as the Spring dungeon of its level (`dungeon.Tier.Band`):
+levels 1 and 2 as the Flooded Root Cellar's foes, 3 to 5 as the
+Overgrown Glasshouse's, 6 to 8 as the Hollow's, 9 and 10 as the
+Elemental's Garden's. So a ward a keeper reaches is as hard as the
+dungeon of the same band, and a higher one needs a levelled keeper and
+weapon. The places not yet built (wall-walks, towers, caverns) get wards
+when their parts are.
 
 ### Monsters in the open world (answers to #369's questions)
 
 - **How many.** At most **40 creatures awake** in the Keep at once, at
-  most 10 in one ward. A ward wakes when a keeper enters its bounds and
-  sleeps 30 s after the last keeper leaves (its creatures are removed and
-  come back when it wakes). A creature defeated in an awake ward comes
-  back after 3 minutes. Roadmap milestone 6 (open-world monsters) is built
-  here. Today creatures think only inside a Sparring or dungeon run
-  (`Server.think` and `thinkRun`, `internal/server/brain.go:187,199`), and
-  the targeting, `mayHurt` (`internal/server/weapons.go:172`) and player
-  harm (`Server.harm`, `internal/server/spar.go:512`) paths all need the
-  keeper to be in that run. So an awake ward is a new kind of run in the
-  main world: its members are the keepers inside its bounds (joining and
-  leaving as they walk in and out), and `think`, `mayHurt` and `harm`
-  treat it like a dungeon run. Part K9 adds it, with a test that a Keep
-  creature targets, moves, telegraphs and harms a keeper in its ward.
+  most 10 in one ward (built, K9). A ward wakes when a keeper comes within
+  16 blocks of it (its wake reach), so its creatures are out as the
+  keeper arrives, and sleeps 30 s after the last keeper went away (its
+  creatures are removed and come back when it wakes). A ward asleep has
+  no creatures and costs nothing. A creature defeated in an awake ward
+  comes back after 3 minutes at its spawn point, but never with a keeper
+  within 12 blocks of it, so nothing appears on top of a keeper. Roadmap
+  milestone 6 (open-world monsters) is built here: an awake ward is a
+  run on the land, its keepers those who stand in it, joining and
+  leaving as they walk in and out, and `think`, `mayHurt` and `harm`
+  treat it like a dungeon run (see "The Keep's wards" in
+  [Architecture](architecture.md)). A test holds that a Keep creature
+  targets, moves, telegraphs and harms a keeper in its ward.
+- **Only those near see them.** A ward's creatures are told only to the
+  keepers within 48 blocks of it (interest management, #369's measure): a
+  keeper at their own hearth gets nothing of the Keep's fights.
+- **Where they go.** A creature walks on its ward's floors, a block up or
+  down at a step, and never leaves its ward: none ever comes into the
+  Hearthyard, which no ward touches, and no spawn point is within 28
+  blocks of it. Every attack is telegraphed on the ground, as in the
+  dungeons.
 - **Scaling.** When a ward wakes, its creatures' health is multiplied by
-  1 + 0.5 × (keepers in the ward − 1), at most 4 keepers counted, as a
-  dungeon's `party_health` does. It does not change while they live.
+  1 + 0.5 × (keepers near it − 1), at most 4 keepers counted, as a
+  dungeon's `party_health` does (`party_health` in `wards.json`). A
+  creature that comes back is as strong as the keepers in the ward then
+  make it. It does not change while they live.
 - **When a keeper falls.** As in a dungeon: they are downed, and a friend
   who stands close for 3 s helps them up (`internal/server/downed.go`).
-  Alone (or if nobody comes in 8 s), they wake in the Hearthyard by the
-  hearth with full health. Nothing is lost. A ward with no keeper in it
-  for 10 s heals its creatures to full.
-- **Fighting mode** is allowed everywhere in the Keep except the Hearthyard.
-  No carving anywhere in the Keep (the Heart is never carved, design.md
-  "Combat").
+  Alone, they wake in the Hearthyard by the hearth with full health after
+  3 s; with a friend in the ward who does not come, after 8 s. Nothing is
+  lost. A ward with no keeper in it for 10 s heals its creatures to full,
+  and a keeper out of every ward for 10 s is whole again.
+- **XP and loot.** Every keeper in the ward gets a dungeon enemy's XP for
+  each creature beaten. Each creature names its loot in `wards.json`;
+  part K10 rolls each keeper's drops from it.
+- **Fighting mode** is allowed everywhere in the Keep. The spec kept it
+  out of the Hearthyard; K9 did not build that (Codex tiebreak): with no
+  monsters and no harm between keepers there, a refusal would only get
+  in a young keeper's way. No carving anywhere in the Keep (the Heart is
+  never carved, design.md "Combat").
 
 ### Secrets
 
@@ -371,8 +401,12 @@ What exists and is reused:
   - `stairs`: giant or keeper, from, to, width.
   - `caverns`: chambers (ellipsoids), tunnels (capsules), the lake's face,
     waterfalls.
-  - `wards`: name, bounds (a list of points and a y range), enemy levels
-    min and max, creature kinds and counts, most awake.
+  - The wards are not in `keep.json` but in their own file,
+    `data/keep/wards.json` (K9): name, bounds (a list of points and a y
+    range), enemy levels min and max, creature kinds, counts and spawn
+    points, and the caps and times every ward keeps
+    ([Tooling](tooling.md#the-keeps-wards)). The blocks do not depend on
+    them, so changing a ward does not make the Keep again.
   - `pieces`: piece name, position, turn (0, 90, 180, 270).
   - `things`: chests (id, kind daily or secret), levers (id, the blocks
     they open), doors, keys, the quest board, the dungeon arches (which
@@ -380,7 +414,7 @@ What exists and is reused:
   - The reader checks: everything under block 511 (the land checks that
     everything is inside the Heart, with the Land's own test of the Heart); ids unique; every lever's door exists; every ward's
     creature kind exists in the tier's data; wards do not overlap; the
-    Hearthyard has no creatures.
+    Hearthyard has no creatures (`wards.json`'s reader, K9).
 - **`internal/keep`** (no graphics library): `Read(name, b) (*Plan,
   error)`; `(*Plan).Stamp(w *world.World, s Site)` writes the blocks
   (the site gives the middle, the lowest block the Crag fills and which
@@ -462,7 +496,8 @@ The server is a Mac mini with about 12 keepers.
   most 25% to the world's memory, its save size and the data sent on join,
   as #368's spike measures them. Part K1 measures and records the numbers
   in `docs/architecture.md`.
-- **Creatures**: at most 40 awake (above); wards asleep cost nothing.
+- **Creatures**: at most 40 awake (above); wards asleep cost nothing
+  (measured in "Built so far", K9).
 - **Things**: chests, levers and doors are checked only when a keeper uses
   them; no per-tick cost.
 - **The client**: the Keep's full chunks are drawn within 256 blocks only;
@@ -986,6 +1021,46 @@ view):
 Within the noise: 76 birds are 152 triangles, and the spray and shafts a
 few hundred more. The join is unchanged (+0 bytes).
 
+**K9, ward monsters (#443).** Built:
+
+- **The wards** (`data/keep/wards.json`, read by `keep.ReadWards`, checked
+  by `playground -validate`): six wards with their outlines, floors,
+  levels, creatures and spawn points, 40 creatures in all.
+
+  | Ward | Where | Floor (over the Crag) | Levels | Creatures |
+  |---|---|---|---|---|
+  | Garden Ward | west of the Hearthyard | −3 to 6 | 1 to 3 | 4 sproutlings, 2 mire newts |
+  | Barracks Ward | east of the Hearthyard | −3 to 6 | 3 to 5 | 2 sproutlings, 3 cinderhounds, a brambleback |
+  | Library Ward | north-west | −3 to 6 | 4 to 7 | 2 mire newts, 3 bloom spitters, a brambleback |
+  | Forge Ward | north-east | −3 to 6 | 4 to 7 | 3 cinderhounds, a bloom spitter, 2 bramblebacks |
+  | Middle Ward | the middle ward's terrace | 30 to 42 | 5 to 8 | 3 cinderhounds, 2 bloom spitters, 2 bramblebacks, the Bloomwarden (8) |
+  | Spire Court | the citadel | 62 to 74 | 8 to 10 | 3 cinderhounds, 2 bloom spitters, 2 bramblebacks, the Drowned Gardener (10) |
+
+- **Waking and sleeping, the caps, interest management, the fall rule,
+  strength and XP**: as "Monsters in the open world" above, and "The
+  Keep's wards" in [Architecture](architecture.md).
+- **Not built:** fighting mode is not kept out of the Hearthyard
+  (decision log); towers, the wall-walk, the Underlake and the Ember
+  Root have no wards yet; drops are K10's.
+
+Measured with `EMBERKEEP_WARD_MEASURE=1 go test ./internal/server/ -run
+TestMeasureWards -v` on an Apple M3 Max: 18 keepers, two walking in each
+ward and six at home, each reporting `Moved` 20 times a second, 20 s
+after 3 s to settle. "Filtered" is K9's interest management; "to
+everyone" tells every keeper on the land of every creature, as without
+it. Bytes are the messages' wire bytes with their 4-byte frames.
+
+| Creatures awake | Tick (mean, slowest 1%) | Server CPU | Bytes a second a keeper, to everyone | Filtered: in a ward | Filtered: at home | Filtered: most |
+|---|---|---|---|---|---|---|
+| 0 | 0.011 ms, 0.021 ms | under 0.1% of a core | 16.9 KB | 16.9 KB | 16.9 KB | 16.9 KB |
+| 10 | 0.013 ms, 0.022 ms | under 0.1% | 22.4 KB | 18.5 KB | 16.9 KB | 20.2 KB |
+| 40 | 0.019 ms, 0.031 ms | under 0.1% | 40.0 KB | 24.7 KB | 16.9 KB | 28.2 KB |
+
+The 16.9 KB with no creatures is the 18 keepers' own moves. With 40
+awake the filter cuts the creatures' part from 23 KB a second for every
+keeper to 8 KB for a keeper in a ward and none for one at home. A tick is
+50 ms: the wards take well under 1% of it.
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -998,7 +1073,7 @@ few hundred more. The join is unchanged (+0 bytes).
 | K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |
 | K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
-| K9 | **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling | K6, #367 part 2 |
+| K9 | **Built (#443).** **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling, interest management | K6, #367 part 2 |
 | K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
 | K11 | **Built (#432).** **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
 | Later | The world boss on the battlements; the dragon | K9 |
@@ -1067,6 +1142,26 @@ Each part updates this file (its section says "Built"), design.md, and
   saved worlds. The reader does not know the Heart's shape; the land
   checks the plan against its own Heart (coordinator's change to half-width
   hexagons).
+- K9 (#443), engineering's calls with design out (FYI on #369). Codex
+  tiebreak (21 December 2026):
+  - The wards are in their own file, `data/keep/wards.json`, not in
+    `keep.json`: tuning a monster does not change the Keep's Rev, so no
+    saved world is stamped again for it.
+  - K5's Hearthyard fills the south of the ground inside the curtain, so
+    the four lower wards are west (Garden), east (Barracks), north-west
+    (Library) and north-east (Forge), and the two rings above are wards:
+    the Middle Ward (5 to 8) and the citadel as the Spire Court (8 to 10).
+    Height means difficulty.
+  - The fall rule: alone, a downed keeper wakes in the Hearthyard after
+    3 s; with another keeper up in the ward, after 8 s if nobody helps.
+  - Fighting mode stays allowed in the Hearthyard (above).
+  - A creature's strength is its level's Spring dungeon band, not new
+    numbers: one place to tune.
+  - A keeper's health is whole again 10 s after leaving every ward, as a
+    ward's creatures are; every keeper in the ward gets the enemy XP.
+  - A ward wakes at 16 blocks and its creatures are sent within 48: a
+    keeper sees them come out as they arrive, and nobody farther away
+    pays for them.
 - K6 (#430), engineering's calls with design out (FYI on #369):
   Codex tiebreak (21 December 2026):
   - Pieces are files in `data/keep/pieces`, made in the workshop and

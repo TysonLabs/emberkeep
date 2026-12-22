@@ -25,6 +25,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -137,6 +138,12 @@ type player struct {
 
 	// party is their party (party.go, #326), or nil for none.
 	party *party
+
+	// inWard is the Keep's ward they stand in (wards.go, #443), nil for
+	// none; restAt is when their health is whole again out of every ward,
+	// and homeAt when, downed in a ward, they wake in the Hearthyard.
+	inWard         *keepWard
+	restAt, homeAt float64
 }
 
 // onLand gives where a player stands on the land, or stood when they left
@@ -211,6 +218,16 @@ type Server struct {
 	// partyNews: a party, an invitation, a keeper here or a weapon
 	// changed, and the keepers here are told (party.go, #326).
 	partyNews bool
+
+	// keepWards are the Keep's wards (wards.go, #443), placed on the first
+	// tick (wardsMade); wardsRules are their rules, nil for the game's.
+	// Tests set them.
+	keepWards  []*keepWard
+	wardsMade  bool
+	wardsRules *keepplan.Wards
+	// wardsTellAll tells every keeper on the land of every ward's
+	// creatures, as before interest management: the measure's "before".
+	wardsTellAll bool
 }
 
 // Errors that Join gives.
@@ -378,6 +395,8 @@ func (s *Server) Leave(who int) {
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
 	s.dropOwn(p)
+	s.leaveWard(p) // #443
+	s.unwatch(p)
 	s.leaveRun(p)    // after p.here: they are told nothing more
 	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
 	s.leaveParty(p)  // #326

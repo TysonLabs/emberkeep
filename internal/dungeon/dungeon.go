@@ -391,6 +391,30 @@ func (e *End) Party(n int) float64 {
 	return e.PartyHealth[max(1, min(n, MaxParty))-1]
 }
 
+// Band gives how many times stronger an enemy of a level is out of a
+// dungeon (the Keep's wards, #443): the health and harm of the tier's
+// dungeon whose foes' level is the highest at or below it, the end
+// dungeon's too; below them all, the lowest dungeon's. So a creature of a
+// level is as strong as the dungeon a keeper of that level is sent to.
+func (t *Tier) Band(level int) (health, harm float64) {
+	var best, low *Dungeon
+	for _, d := range append(slices.Clone(t.Dungeons), &t.End.Dungeon) {
+		if low == nil || d.FoeLevel < low.FoeLevel {
+			low = d
+		}
+		if d.FoeLevel <= level && (best == nil || d.FoeLevel > best.FoeLevel) {
+			best = d
+		}
+	}
+	if best == nil {
+		best = low
+	}
+	if best == nil {
+		return 1, 1
+	}
+	return best.Health, best.Harm
+}
+
 // EndOpen says whether a keeper's deeds open the end dungeon: each solo
 // dungeon of the tier cleared once (the design default, #324 item 6).
 func (t *Tier) EndOpen(d Deeds) bool {
