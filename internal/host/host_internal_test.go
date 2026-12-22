@@ -64,7 +64,7 @@ func TestFailedPeriodicSaveIsRetriedAtShutdown(t *testing.T) {
 	}()
 	select {
 	case <-failed:
-	case <-time.After(stopWait):
+	case <-time.After(saveWait):
 		t.Fatal("the periodic save was not attempted")
 	}
 	cancel()
@@ -73,16 +73,10 @@ func TestFailedPeriodicSaveIsRetriedAtShutdown(t *testing.T) {
 		if err == nil {
 			t.Fatal("Serve hid the failed final save")
 		}
-	case <-time.After(stopWait):
+	case <-time.After(saveWait):
 		t.Fatal("Serve did not stop")
 	}
 }
-
-// stopWait is how long a test waits for a save that takes the whole world
-// (a periodic save's snapshot, the final save at shutdown): a check that it
-// happens at all, not how fast. The Keep's caverns (K7) made the world
-// bigger, and a busy CI runner took over 1 s for the final save.
-const stopWait = 10 * time.Second
 
 // Time passing does not make a world dirty (#400), so it does not cause
 // periodic saves. Stopping still saves the current phase rather than leaving
@@ -113,9 +107,10 @@ func TestShutdownSavesTheTimeOfDayWhenTheWorldIsClean(t *testing.T) {
 	}
 }
 
-// saveWait is how long the test waits for each save: a deadline, not a
-// pause. A save writes the whole world, which takes seconds on a slow
-// Windows runner (#293).
+// saveWait is how long a test waits for each save, a periodic one or the
+// final one at shutdown: a deadline, not a pause. A save writes the whole
+// world, which takes seconds on a slow Windows runner (#293) or a busy
+// Linux one (#439, and bigger since the Keep's caverns, K7).
 const saveWait = 20 * time.Second
 
 func TestFailedPeriodicSaveIsRetriedOnNextTick(t *testing.T) {
@@ -223,7 +218,7 @@ func TestAConnectionTakenAsTheServerStops(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-			case <-time.After(time.Second):
+			case <-time.After(saveWait):
 				t.Fatal("Serve did not return after the connection ended")
 			}
 		}
