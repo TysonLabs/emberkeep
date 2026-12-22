@@ -20,6 +20,7 @@ var alone = map[string]bool{"TestMeasureWards": true, "TestTheFinisherIsReadFrom
 var processWide = map[string]bool{
 	"fluidity.Use": true, "carve.Use": true,
 	"pose.RelaxedFrom": true, "pose.AimFrom": true, "pose.LeansFrom": true,
+	"pose.UseClips": true, "pose.UseBlending": true, "pose.UseVersions": true, "creature.UseClips": true,
 	"os.Setenv": true, "os.Unsetenv": true, "os.Chdir": true,
 }
 
