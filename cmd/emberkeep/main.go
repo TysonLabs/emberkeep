@@ -1916,7 +1916,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the look is now %s: drawing the land again", sc.look)
 		}
-		loading.add(sc.receive(meshes))
+		got := sc.receive(meshes)
+		loading.add(got.taken)
+		watch.sent(got, len(meshes))
 		if sc.collectFar() {
 			loading.far = false
 		}

@@ -754,8 +754,12 @@ In the client:
 - The client generates the land at start, then meshes every chunk on
   background workers, one fewer than the number of processor cores. Chunks
   nearest the camera go first.
-- Each frame, the main thread uploads finished meshes to the graphics card
-  for at most 4 ms, so loading does not freeze the camera. After an upload the
+- Each frame of loading, the main thread uploads finished meshes to the
+  graphics card for 12 ms after the first one (`uploadBudget`,
+  `cmd/emberkeep/upload.go`), so loading does not freeze the camera. The
+  first upload is not counted, because a graphics driver can make it wait
+  for the frame before: when it counted, against 4 ms, some starts on
+  Windows sent one chunk a frame and took 80 s, not 5 s. After an upload the
   client drops its own copy of the mesh. Every mesh goes on and off the card
   through `cmd/internal/gpumesh`.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks

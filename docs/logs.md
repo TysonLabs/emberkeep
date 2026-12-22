@@ -70,6 +70,11 @@ server, send its `server.log` too.
   opens, which names the graphics card and its driver. After that, only
   warnings and errors.
 - **Loading:** how far it is, every 5 seconds, and one line when it is done.
+  Each says how many chunks went to the graphics card in how many frames,
+  and how long that took: the first of each frame apart from the rest. Much
+  time on the first says that the graphics driver waits there. Many
+  `finished meshes wait` says that the uploads hold loading up, not the
+  mesher.
 - **Running:** one line a minute: frames a second, faces on the graphics
   card, faces drawn in the last frame (chunks in view and the ground cover
   in view), other players, and where the player is. The example above is

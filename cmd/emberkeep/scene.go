@@ -29,10 +29,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-// uploadBudget is the longest one frame spends sending new chunk meshes to
-// the graphics card, so loading does not freeze the camera.
-const uploadBudget = 4 * time.Millisecond
-
 // The block shaders are raylib's defaults (texture × vertex colour × tint)
 // with two changes, both there to keep each face inside its own atlas tile.
 //
@@ -712,26 +708,16 @@ func (s *scene) free(d *drawn) {
 }
 
 // receive uploads chunk meshes that the background workers have finished,
-// until none are waiting or this frame's time budget is spent. It returns how
-// many chunks it took, including chunks with nothing to draw.
-func (s *scene) receive(meshes <-chan mesh.Result) int {
-	taken := 0
-	for start := time.Now(); time.Since(start) < uploadBudget; {
-		select {
-		case r, ok := <-meshes:
-			if !ok {
-				return taken
-			}
-			taken++
-			if s.took != nil {
-				s.took([3]int{r.CX, r.CY, r.CZ})
-			}
-			s.put([3]int{r.CX, r.CY, r.CZ}, r.Mesh)
-		default:
-			return taken
+// until none are waiting or this frame's time budget is spent (takeMeshes).
+// It returns what it took, with the chunks that have nothing to draw.
+func (s *scene) receive(meshes <-chan mesh.Result) uploads {
+	return takeMeshes(meshes, uploadBudget, time.Now, func(r mesh.Result) {
+		c := [3]int{r.CX, r.CY, r.CZ}
+		if s.took != nil {
+			s.took(c)
 		}
-	}
-	return taken
+		s.put(c, r.Mesh)
+	})
 }
 
 // remesh builds the given chunks again from the world, at once, and swaps

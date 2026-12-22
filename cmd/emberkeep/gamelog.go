@@ -103,6 +103,9 @@ type loadWatch struct {
 	changed time.Time // when that number last changed
 	said    time.Time // when progress was last logged
 	stopped bool      // the land has stopped coming, and the log says so
+
+	uploads uploads // what has gone to the graphics card
+	waiting int     // meshes finished and not taken yet, at the last look
 }
 
 const (
@@ -118,6 +121,14 @@ func newLoadWatch(chunks [][3]int, now time.Time) *loadWatch {
 
 // took notes that a chunk has come from the mesher.
 func (w *loadWatch) took(c [3]int) { w.came[c] = true }
+
+// sent notes a frame's uploads, and how many finished meshes still wait.
+// Many waiting says that the graphics card holds loading up, not the
+// mesher.
+func (w *loadWatch) sent(u uploads, waiting int) {
+	w.uploads.add(u)
+	w.waiting = waiting
+}
 
 // missing gives how many chunks have not come, and the nearest few.
 func (w *loadWatch) missing(few int) (n int, first [][3]int) {
@@ -141,6 +152,7 @@ func (w *loadWatch) look(loaded, faces int, now time.Time) bool {
 	if loaded == total {
 		w.done, w.stopped = true, false
 		glog.Printf("the land is loaded: %d chunks, %d faces, %.1f s", total, faces, now.Sub(w.began).Seconds())
+		glog.Printf("loading: %v", w.uploads)
 		return false
 	}
 	if loaded != w.last {
@@ -151,7 +163,7 @@ func (w *loadWatch) look(loaded, faces int, now time.Time) bool {
 	}
 	if now.Sub(w.said) >= progressEvery {
 		w.said = now
-		glog.Printf("loading: %d of %d chunks, %d faces", loaded, total, faces)
+		glog.Printf("loading: %d of %d chunks, %d faces; %d finished meshes wait; %v", loaded, total, faces, w.waiting, w.uploads)
 	}
 	if !w.stopped && now.Sub(w.changed) >= stallAfter {
 		w.stopped = true
