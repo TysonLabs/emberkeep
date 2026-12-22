@@ -195,6 +195,23 @@ func TestAWardChestFillsAgainTheNextDay(t *testing.T) {
 	}
 }
 
+// A keeper who joins just before the day boundary is told the new day
+// even when the first day tick is just after it. Joining is what first
+// observes the old day; the tick must not mistake the new one for the
+// server's initial observation.
+func TestTheFirstKeepDayTickNoticesAChangeAfterJoin(t *testing.T) {
+	s := lootServer(t, 2, 20000)
+	ann := join(t, s, "Ann")
+	s.Events(ann.who)
+	s.clock = func() int64 { return 20001 }
+
+	pass(s, 0.05)
+	ls := events[proto.KeepLedger](s, ann.who)
+	if len(ls) != 1 || ls[0].Day != 20001 {
+		t.Fatalf("the first day tick after the boundary told %+v", ls)
+	}
+}
+
 // The Keep's day starts at the board's hour, server time: 03:59 is the
 // day before, 04:00 the new day.
 func TestTheKeepsDayStartsAtFour(t *testing.T) {

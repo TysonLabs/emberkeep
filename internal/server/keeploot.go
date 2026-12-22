@@ -121,6 +121,12 @@ func (s *Server) tellKeep(p *player) {
 // tellLedger brings a keeper's ledger to today and tells them it.
 func (s *Server) tellLedger(p *player) {
 	day := s.keepDay()
+	// A keeper may join before the first day tick. Remember the day they
+	// were told so that, if the boundary passes before that tick, the tick
+	// still sees a change and tells them the new board and ledger.
+	if !s.keepDaySeen {
+		s.keepDayTold, s.keepDaySeen = day, true
+	}
 	if l := p.ledger.Today(day); l.Day != p.ledger.Day {
 		p.ledger, s.dirty = l, true
 	}
@@ -138,11 +144,7 @@ func (s *Server) keepDayTick() {
 	if day == s.keepDayTold {
 		return
 	}
-	first := !s.keepDaySeen
 	s.keepDayTold, s.keepDaySeen = day, true
-	if first {
-		return // each keeper was told on joining
-	}
 	for _, p := range s.players {
 		if p.here {
 			s.tellLedger(p)
