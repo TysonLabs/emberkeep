@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -111,8 +112,8 @@ func TestANewWorldHasTheKeep(t *testing.T) {
 	ann := join(t, s, "Ann")
 	ann.hear()
 	hx, hz := heartMiddle(s)
-	ground := s.land.Ground(hx, hz)
-	if s.world.At(hx, ground+10, hz) != world.CragRock {
+	// Over the caverns (K7): the Crag's rock under the Keep's top.
+	if s.world.At(hx, keepplan.MustShipped().Base()-10, hz) != world.CragRock {
 		t.Error("no Crag at the heart's middle")
 	}
 	p := s.at(ann.who)

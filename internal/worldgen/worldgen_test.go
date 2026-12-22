@@ -682,7 +682,8 @@ func TestTopIsTheGeneratedSurface(t *testing.T) {
 
 // Under the land is rock: every chunk under Lift in a column of chunks the
 // land reaches into is Stone, stored as Stone alone, so the deep rock
-// costs next to no memory, and nothing else is there (#368).
+// costs next to no memory, and nothing else is there (#368); but under
+// the Keep's Crag, where its own caverns are (package keep).
 func TestTheRockUnderTheLand(t *testing.T) {
 	if Lift%world.ChunkSize != 0 || RockChunks < 1 {
 		t.Fatalf("Lift (%d) is not a whole number of chunks", Lift)
@@ -699,6 +700,10 @@ func TestTheRockUnderTheLand(t *testing.T) {
 		for cz := range world.WorldChunksZ {
 			for cy := range RockChunks {
 				c := w.Chunk(cx, cy, cz)
+				n := world.ChunkSize
+				if reached[[2]int{cx, cz}] && c != nil && underCrag(cx*n+n/2, cz*n+n/2) {
+					continue
+				}
 				if !reached[[2]int{cx, cz}] {
 					if c != nil {
 						t.Fatalf("chunk (%d, %d, %d) holds rock where no land is", cx, cy, cz)

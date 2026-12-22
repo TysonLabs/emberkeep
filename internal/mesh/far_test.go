@@ -410,3 +410,38 @@ func TestAnOutlineFillsClosedRooms(t *testing.T) {
 		t.Errorf("the room with a doorway has %d faces filled, want its inside too", open)
 	}
 }
+
+// A hall open through a doorway, that nobody far away sees into, makes no
+// faces when Buried says so (the Keep's caverns, #433), and its cells take
+// the look Buried gives.
+func TestAnOutlineLeavesBuriedHallsSolid(t *testing.T) {
+	// The box of TestAnOutlineFillsClosedRooms with its doorway, its room
+	// hollow or not.
+	box := func(hollow bool) *world.World {
+		w := new(world.World)
+		for x := 0; x < 16; x++ {
+			for y := 200; y < 216; y++ {
+				for z := 0; z < 16; z++ {
+					room := hollow && x >= 4 && x < 12 && y >= 204 && y < 212 && z >= 4 && z < 12
+					door := x >= 4 && x < 8 && y >= 204 && y < 208 && z < 4
+					if !room && !door {
+						w.Set(x, y, z, world.Stone)
+					}
+				}
+			}
+		}
+		return w
+	}
+	lo, hi := [3]int{0, 200, 0}, [3]int{16, 216, 16}
+	buried := func(x, y, z int) (world.BlockID, bool) {
+		return world.Stone, x >= 4 && x < 12 && y >= 204 && y < 212 && z >= 4 && z < 12
+	}
+	faces := func(w *world.World, b func(x, y, z int) (world.BlockID, bool)) int {
+		m := SilhouetteOf(w, lo, hi, 4, Outline{Fill: true, Buried: b})
+		return m.VertexCount() / vertsPerFace
+	}
+	solid, hollow := faces(box(false), nil), faces(box(true), nil)
+	if got := faces(box(true), buried); got != solid || got >= hollow {
+		t.Errorf("the buried hall makes %d faces, want %d as if solid (%d hollow)", got, solid, hollow)
+	}
+}

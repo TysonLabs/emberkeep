@@ -162,6 +162,37 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 	return x0, z0, x1, z1
 }
 
+// KeepHidden gives the rock round the Keep's caverns that nobody over it
+// can see into (keep.Plan.Hidden), for the client: the Keep's middle, the
+// radius, the world's height it is under, and the wells' squares in the
+// world's columns, [x0, z0, x1, z1), that open it from above. ok is false
+// with no caverns.
+func (l Land) KeepHidden() (x, z, radius, top float64, wells [][4]float64, ok bool) {
+	p := keep.MustShipped()
+	r, t, ws, ok := p.Hidden()
+	if !ok {
+		return 0, 0, 0, 0, nil, false
+	}
+	s := l.keepSite()
+	for _, w := range ws {
+		wells = append(wells, [4]float64{float64(s.X + w[0]), float64(s.Z + w[1]), float64(s.X + w[2]), float64(s.Z + w[3])})
+	}
+	return float64(s.X), float64(s.Z), float64(r), float64(p.Base() + t), wells, true
+}
+
+// KeepHall gives the Keep's great cavern in this land (keep.Plan.Hall),
+// for the client: its middle, its reach across the level, and the world's
+// heights of its bottom and its top. ok is false with no caverns.
+func (l Land) KeepHall() (x, z, reach, bottom, top float64, ok bool) {
+	p := keep.MustShipped()
+	r, b, t, ok := p.Hall()
+	if !ok {
+		return 0, 0, 0, 0, 0, false
+	}
+	s := l.keepSite()
+	return float64(s.X), float64(s.Z), float64(r), float64(p.Base() + b), float64(p.Base() + t), true
+}
+
 // KeepMist gives the Chasm's mist in this land, for the client to draw
 // (keep.Plan.ChasmMist): the Keep's middle, the Chasm's inner and outer
 // radius, and the world's heights of the mist's top and the Chasm's floor.

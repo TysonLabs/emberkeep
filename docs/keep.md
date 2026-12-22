@@ -125,9 +125,10 @@ From the outside in:
    mist in it that thickens and darkens with depth from 15 m under the
    Crag's top to the floor (the block shader's `chasm` uniform,
    `worldgen.Land.KeepMist`), and scree at the cliff's foot. Three
-   waterfalls pour from the Crag's cliffs into pools on its floor, and
-   on into the caverns (K7). **Built (K2; the dark mist, the scree and
-   the waterfalls K3; into the caverns K7).**
+   waterfalls pour from the Crag's cliffs into pools on its floor; under
+   each, a waterfall in the caverns pours from the hall's roof into the
+   Underlake, and two tunnels lead from the floor into the caverns. **Built
+   (K2; the dark mist, the scree and the waterfalls K3; the caverns K7).**
 5. **The Causeway and the climb.** On the south, from the Rim Road at
    z +318 the Causeway crosses the Chasm on giant arches, 12 blocks wide,
    climbing 24 blocks to the lower gate terrace on the cliff, 88 blocks
@@ -164,6 +165,10 @@ From the outside in:
    - **The Heart's hearth**, in the yard 172 blocks south of the middle
      (160 in K2 to K4), in line with the gate and the stair (**built,
      K2**, `worldgen.Land.KeepHearth`).
+   - **The wells** (**built, K7**): two square shafts, 12 blocks across,
+     at K5's two wells by the east and west orchards, (±146, 84), with a
+     keeper stair down to the caverns' shore. Later parts keep clear of
+     them.
    - Room for traders later.
    - The great stair to the middle ward (**built, K5**): giant steps with
      a keeper stair at each side.
@@ -232,17 +237,37 @@ sound. Torches and braziers in the wards are K6's too.
 
 ## The caverns
 
-Under the Crag, in the deep rock of #368. They belong to the Keep (nobody
-edits them) and are entered from inside the Keep: the Hearthyard's great
-well (a spiral keeper stair round its shaft), a stair in the Garden Ward,
-and a hidden way from the Library Ward.
+**Built (K7, #433).** Inside the Crag, under the Keep, in the deep rock
+of #368. They belong to the Keep (nobody edits them). One great cavern,
+not four levels: a hall about 64 m high (block 160 to 288) and up to
+200 m across, under 8 m or more of the Crag's rock. It is a natural
+cavern, not a building: its wall is cut in bands 4 blocks high whose
+outline bulges, crumbles and juts out in ledges and overhangs, and that
+narrows into a dome over the lake. The Upper Caves, the Sunken Halls and the deeper Ember
+Root of the first plan are this one hall, a wonder to come into, more
+than four rooms in turn.
 
-| Level | Depth (block y) | What it is |
+| Part | Where (block y; x east, z south from the Keep's middle) | What it is |
 |---|---|---|
-| The Upper Caves | 200 down to 170 | Wet caves and roots; the waterfalls' noise |
-| The Sunken Halls | 170 down to 140 | The ruins of the giants' first hall: pillars, a fallen statue, flooded rooms |
-| The Underlake | the lake's face at 120, caves round it from 150 | A lake 400 blocks across under the Crag; the three waterfalls fall into it from the Chasm; islands and a ruined bridge |
-| The Ember Root | 110 down to 70 | Under the Spire: a glowing seam of ember rock, the deepest and hardest place |
+| The Underlake | still water from 128 to 159, up to 150 blocks from the middle | A lake 16 m deep on the hall's floor. Islands: the Ember Root's (radius 28) and two small ones |
+| The shore | block 160, the Chasm's floor, between the lake and the wall | Dry rock round the lake: scree slopes up to the wall, glowing pools over ember beds, shards of ember crystal, stalagmites and lanterns |
+| The hall | air from 160 to 287, five layers of radius 150, 200, 180, 150 and 100, joined into one rough outline | Seams of ember winding across the walls (wider on the north side, under the Spire), glowing stalactites and ember patches on the roof, six rock pillars that flare at the foot, bulge and taper, and two natural rock arches across the hall |
+| The waterfalls | north (0, −130), east (130, 0), west (−130, 0), 6 m wide | Each pours 48 m from the roof (block 256) into the lake, under the Chasm's waterfall on the same side, round a glowing core of ember. A ring of ember rock glows round its hole; a pocket of still water in the rock feeds it. It lands in a plunge pool, a basin over a glowing ember bed with boulders round it, and spray rises where it lands. In the hall the falling water is drawn white and foamy |
+| The Ember Root | under the Spire (0, −90), from the lake bed to the roof | A pillar of dark rock 9 blocks round, wider at its foot and top, with glowing ember seams |
+| The causeway | from the south shore (0, 168) to the Root's island | A lit stone bridge 10 blocks wide over the lake, with a parapet |
+| The tunnels | from the Chasm's floor at (±205, −205) to the hall at (±127, −127) | Two flat lanterned ways in, 16 blocks wide, at the north-east and north-west, from the Chasm's floor straight onto the shore |
+| The wells | in the Hearthyard at (±146, 84), 12 blocks square | Two shafts from the Hearthyard down to the shore, a keeper stair 3 wide down their walls, a parapet and lanterns round the top |
+
+The hall is lit to show its size: a warm light fills it at every hour
+(the client's `hallLight`), its haze is warm and far (`hallFog`, to 640
+blocks) instead of the caverns' dark, and the ember in its walls, roof,
+pools and falls glows. A plot's cavern keeps the dark.
+
+The hall stays at least 16 blocks inside the Crag's cliff and 16 under
+its top: only the wells come up through it, and only the tunnels go out
+past the hall. Water is only in the lake and the falls' pockets, each
+closed in by rock, so it is at rest when water flows (#388): digging into
+a pocket wakes it, as anywhere.
 
 ## What is inside
 
@@ -256,11 +281,11 @@ grind:
 | Place | Enemy levels |
 |---|---|
 | Hearthyard | 0: safe, no monsters ever |
-| Garden Ward (built, K9), Upper Caves | 1 to 3 |
+| Garden Ward (built, K9), the caverns' tunnels and wells | 1 to 3 |
 | Barracks Ward (built, K9), curtain wall-walk | 3 to 5 |
-| Library Ward, Forge Ward (built, K9), Sunken Halls | 4 to 7 |
+| Library Ward, Forge Ward (built, K9), the caverns' shore | 4 to 7 |
 | Middle Ward (built, K9), corner towers (rising floor by floor) | 5 to 8 |
-| The Underlake | 7 to 9 |
+| The Underlake: its islands and the causeway | 7 to 9 |
 | Spire Court (built, K9), the Spire (rising) | 8 to 10 |
 | The Ember Root, the Spire's battlements | 10 |
 
@@ -382,7 +407,7 @@ What exists and is reused:
 
 ### The parts
 
-- **`data/keep/keep.json`** (version 2 since K2, read with `strictjson` like every
+- **`data/keep/keep.json`** (version 3 since K7, read with `strictjson` like every
   data file, listed in `docs/tooling.md`). All positions are blocks
   relative to the Keep's middle at the Crag top (x east, y up, z south),
   which is anchored at the same world height in every world. Sections:
@@ -399,8 +424,10 @@ What exists and is reused:
     heights, stair kind.
   - `halls`: box, inside height, roof, windows (width, height, spacing).
   - `stairs`: giant or keeper, from, to, width.
-  - `caverns`: chambers (ellipsoids), tunnels (capsules), the lake's face,
-    waterfalls.
+  - `caverns` (version 3, K7): the hall's layers (from the bottom: y
+    range, radius, roughness, the lowest may be water), islands,
+    waterfalls, the Ember Root, pillars, rock arches, bridges, wells and
+    tunnels.
   - The wards are not in `keep.json` but in their own file,
     `data/keep/wards.json` (K9): name, bounds (a list of points and a y
     range), enemy levels min and max, creature kinds, counts and spawn
@@ -495,7 +522,8 @@ The server is a Mac mini with about 12 keepers.
 - **Memory, save and join**: the Keep (Crag, buildings and caverns) adds at
   most 25% to the world's memory, its save size and the data sent on join,
   as #368's spike measures them. Part K1 measures and records the numbers
-  in `docs/architecture.md`.
+  in `docs/architecture.md`. Since K7 the memory is over it (about +37%),
+  accepted until #442 wins it back ("Measured (K7)" below).
 - **Creatures**: at most 40 awake (above); wards asleep cost nothing
   (measured in "Built so far", K9).
 - **Things**: chests, levers and doors are checked only when a keeper uses
@@ -1069,6 +1097,55 @@ awake the filter cuts the creatures' part from 23 KB a second for every
 keeper to 8 KB for a keeper in a ward and none for one at home. A tick is
 50 ms: the wards take well under 1% of it.
 
+**K7, the caverns (#433).** Built: the great cavern of "The caverns"
+above, from `caverns` in `keep.json` version 3 (generator 7). The checks
+(`keep.Read`) keep the hall one cavern inside the Crag (see
+[Tooling](tooling.md#the-keeps-plan)); tests hold that it changes no
+block within 16 of the Crag's top but the wells, nothing past the hall
+but the tunnels, that each fall pours over 40 m from a still pocket into
+the lake round a glowing core over a plunge pool, that the Root stands
+whole under the Spire, that a keeper walks from the Chasm through a
+tunnel to the Root's island and up a well to the Hearthyard, that the
+caverns' water is at rest, that none of their ember is buried in rock
+(the stamp turns ember a later span covered on every side to rock), and
+that they add at most 200 000 bytes to send, packed as chunk form 4 packs them (K5, #436).
+
+Measured on an M3 Max, seed 1, main (K4, with K5 and K6; K9 adds no blocks) against K7;
+the land without the Keep holds 109 MB and sends 1.66 MB on join:
+
+| | Land for 1 player | Land for 18 players |
+|---|---|---|
+| Making the world | main 2.98 s, K7 2.82 s (within the noise) | main 7.99 s, K7 5.32 s |
+| Go memory after making it | main 133 MB, K7 149 MB (+16 MB; the Keep +37% against the land without it) | main 176 MB, K7 192 MB |
+| Chunks that are not one block (32 KB each) | without the caverns 1 206, with them 1 698 (+492, about 15.7 MB) | |
+| Chunk bytes sent to a player joining (form 4) | main 1.79 MB, K7 1.97 MB (+176 856 bytes; the Keep +19% against the land without it) | main 2.43 MB, K7 2.60 MB |
+| Save (gzipped chunks) | main 1.33 MB, K7 1.45 MB | main 1.82 MB, K7 1.95 MB |
+| Faces meshed | main 5.81 M, K7 6.56 M | main 7.31 M, K7 8.06 M |
+| The far outline (K4, at most 30 000 triangles) | main 29 876, K7 29 932 (the wells' mouths; the hall is counted as rock) | |
+| Frame time (`-bench 10`, two runs each) | The flight (radius 120, block 256; `-bench-low 20`: block 208) passes through the great hall. `-bench` median: main 7.01 and 7.12 ms, K7 4.42 and 4.42 ms; chunks drawn 1 316 and 747 a frame. `-bench-low 20` median: main 4.93 and 4.84 ms, K7 3.35 and 3.31 ms; chunks drawn 978 and 488 | |
+
+Of the bytes sent, packed as form 4: about 38 KB is the hall's outline,
+52 KB the stalactites, 14 KB the scree, 14 KB the rough wall, 12 KB the
+seams and 13 KB the pillars.
+
+The frame time is lower than main's because the hall is closed: from in
+it (`keepHall.hides`), the Keep over its roof and the land past the Chasm
+are not drawn, but for the chunks within 64 blocks of a well (the sky and
+towers up a well) and the Chasm (seen through the tunnels). From over the
+Keep, the client leaves out about 700 of the hall's chunks more than 100
+blocks away (`keepRock.hides`). The far outline (K4) counts the rock
+round the caverns as rock (`mesh.Outline.Buried`), so the hall, open to
+the air by the wells, makes no faces in it.
+
+Memory is over the budget, and the overrun is accepted. After K5 the
+land without the Keep holds 109 MB and the Keep 133 MB (+22% of the
+25%); K7 adds about 16 MB, to about +37% (149 MB, fine for a Mac mini
+server). Every chunk the hall's wall passes through holds 32 KB,
+whatever is in it: the prism hall alone took 10.6 MB of it, the rough
+wall, dome and features 5 MB more, so no hall this size fits in the
+3 MB left as the world stores chunks today. #442 (palette storage for
+chunks of few kinds of block, in `internal/world`) is to win it back.
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -1079,7 +1156,7 @@ keeper to 8 KB for a keeper in a ward and none for one at home. A tick is
 | K4 | **Built (#431).** **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
 | K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
-| K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |
+| K7 | **Built (#433).** **The caverns.** One great hall in the Crag under the Keep: the Underlake, three waterfalls from the roof, the Ember Root, the causeway, two tunnels from the Chasm and two wells from the Hearthyard | K2, #368 part 7 |
 | K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
 | K9 | **Built (#443).** **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling, interest management | K6, #367 part 2 |
 | K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
@@ -1250,6 +1327,32 @@ Each part updates this file (its section says "Built"), design.md, and
     picture, not lit into the world: the hall's light stays the world's.
   - All the numbers are in a data file, checked against the plan, so
     design can tune them without code.
+
+- K7 (#433), engineering's calls with design out (FYI on #369):
+  - One great hall, not four levels one under another: a 64 m hall with
+    falls from its roof is the wonder #369 asks for, and a hall in
+    layers on the chunks' lines is cheap to send. The fallen statue and
+    the flooded rooms of the Sunken Halls, and an Ember Root deeper than
+    the lake, are not built.
+  - The hall's floor at block 160, the Chasm's floor, so the tunnels from
+    the Chasm are flat; the lake under it from 128.
+  - The ways in are two tunnels from the Chasm (north-east and
+    north-west, by the north waterfall) and two square wells in the
+    Hearthyard, not one round well, a Garden Ward stair and a hidden way
+    from the Library Ward: the wards are not built yet, and round wells
+    cost six times as much to send. K6 and K8 may add more ways in.
+  - The falls in the hall stand under the Chasm's falls (north, east,
+    west), so the water seems to run on down through the rock.
+  - The first hall (prism layers on the chunks' lines, dark, stalactites
+    cut) was not a wonder: near-black, regular like a building, its
+    falls dark blue on dark rock. Chunk form 4 (K5, #436) packs rough
+    rock small, so the hall became a natural cavern (rough bands,
+    ledges, a dome, arches, bulging pillars, stalactites, scree and
+    stalagmites), lit to show its size (a warm light in the hall and a
+    far warm haze, client side, at every hour), with white falls, spray
+    and plunge pools. The light is the client's, not more lamp blocks:
+    lamp blocks cost bytes and memory, and a hall this size needs light
+    everywhere.
 - The Keep's middle is the Heart's middle; the gate faces south; the
   curtain is a flat-top hexagon so its corners point at the Heart's
   notches and leave room for the Rim Road (geometry, this spec).

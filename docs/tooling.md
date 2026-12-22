@@ -57,7 +57,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
-| `keep/keep.json` | 2 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
+| `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
@@ -88,7 +88,7 @@ The day and night of the land (#400). Each name ends in its unit.
 ### The Keep's plan
 
 `data/keep/keep.json` lays out the Keep in the Heart (#383, #419, #420,
-#429 and #430, parts K1, K2, K3, K5 and K6 of [The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
+#429, #430 and #433, parts K1, K2, K3, K5, K6 and K7 of [The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
 from the Keep's middle (the Heart's middle) at the Crag's top: x east, y
 up, z south. A point `[x, z]` is a corner between columns, so a plan whose
 numbers are symmetric gives symmetric blocks.
@@ -111,6 +111,7 @@ numbers are symmetric gives symmetric blocks.
 | `board` | Optional (K5). The quest board: `at`, `facing`, optional `base` |
 | `corridors[]` | Optional (K6). Passages of dark mossy stone with torches: `name`; `from` and `to` in a line along x or z; `width` (3 or more); `height` to the crown of the vault; optional `base`; `cells`, a cell behind iron bars either side every this many blocks (7 or more, 0 for none); `chests`, a chest in every this-many-th cell (0 for none) |
 | `pieces[]` | Optional (K6). Authored pieces: `name`; `file`, a piece in `data/keep/pieces/<file>.bp` (a-z, 0-9 and _); `at` `[x, y, z]`, where the piece's lowest north-west block goes; optional `turn`, quarter turns clockwise (0 to 3). Its blocks are laid over the Keep's; its air is not. The pieces are read from the game's own data even when `-file` names another plan, and their bytes are part of the plan's `Rev` |
+| `caverns` | Optional (v3, K7). The great cavern in the Crag under the Keep. `layers[]`, from the bottom up, one on another: `y` `[from, to]` (under the Crag's top, 16 or more under it, and over the world's bottom), `radius` of the hall's outline, `rough` (a quarter of the radius at most; the outline's wobble), `water` (the lowest layer only: the lake). The hall, with its roughness, stays 16 inside the Crag's cliff. `islands[]`: `at`, `radius` (rock in the lake). `falls[]`: `at`, `size` (even, 32 at most), a waterfall from the roof into the lake, fed by a pocket of still water in the rock over the roof. `root`: `at`, `radius`, the Ember Root, a pillar from the lake bed to the roof. `pillars[]`: `at`, `radius`, `top`: a rock pillar from the lake bed to `top` (or the roof, if lower), `radius` at its foot and top; it flares at the foot, bulges in the middle and tapers up, with ember seams. `arches[]`: `from`, `to` (both in the hall's walls), `y` (its underside at its middle, 8 or more over the floor), `width` (3 or more), `thick` (2 or more): a natural rock bridge across the hall, rising to its middle and thicker at its ends, under the roof. `bridges[]`: `from`, `to`, `width`, a lit causeway over the lake on the hall's floor. `wells[]`: `at`, `size` (even, 12 or more), a square shaft from the Crag's top to the hall's floor with a keeper stair down its walls. `tunnels[]`: `from`, `to`, `width`, a flat way on the hall's floor, `to` in the hall |
 
 The reader refuses a plan whose stone would reach block 511, the
 Heartfire's (`keep.Heartfire`), a name used twice, a length that is not positive
@@ -119,7 +120,12 @@ part, a ramp a keeper could not walk, and a wall, tower, hall, statue or
 hearth that does not stand on the stone of the Keep under it (the court
 its base names: a ledge, a terrace, the Crag's top or the Chasm's floor),
 and `turrets`, `banners`, `tiles` or `buttress` with a value it does not
-take, and a Hearthyard part (K5) that breaks the rules in its row above. Every problem is named at once, with the part and the field.
+take, a Hearthyard part (K5) that breaks the rules in its row above, and caverns that are not one hall inside the Crag: layers that
+gap or overlap, water other than the lowest, a fall that does not land
+in the lake or whose pocket is not closed in by rock, a well whose foot
+is in the lake, whose middle is not in the hall or that comes within 16
+of the cliff, a tunnel that does not reach it.
+Every problem is named at once, with the part and the field.
 Whether the plan fits the Heart is checked against the land's own Heart
 (`worldgen.Land.KeepOutside`, and a worldgen test), not by the reader.
 
@@ -216,6 +222,7 @@ A change that only adds an optional field keeps the version.
 | `effects/vfx.json` | 1 → 2 | The caps of each effects quality moved to `emitters.json` | #204, part 1 (c089270) |
 | `effects/impact.json` | 2 → 3 | The `cracks` section went: the ground really carves (`carve.json`) | #203 (4964b21) |
 | `effects/vfx.json` | 2 → 3 | `crack_depth` went; its `lift_blocks` is now `decals.lift_blocks` | #203 (4964b21) |
+| `keep/keep.json` | 2 → 3 | The optional `caverns` (K7). A version 1 or 2 file still reads; caverns in it are refused | #433 |
 | `keep/keep.json` | 1 → 2 | A part's heights are over its own `base`; the optional `chasm`, `ledges`, `terraces`, `ramps`, `statues` and `hearth`, and `open`, `base` and `foot` on walls, towers and halls. A version 1 file still reads: every new field is optional, and a base of 0 is the Crag's top, as in version 1 | #419 |
 | `weapons/weapons.json` | 1 → 2 | The Sword & Shield is the first weapon (no `basic`); each weapon's `skill` became `skills`, a list, the signature first, each with an `id` and a `level` | #371 |
 

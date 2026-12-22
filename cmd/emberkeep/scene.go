@@ -133,6 +133,12 @@ uniform vec2 chasmY;
 // of it to use (none under water).
 uniform vec4 farZone;
 uniform vec4 farFog;
+// The Keep's great cavern (worldgen.Land.KeepHall): its middle, reach and
+// top, its bottom, and the light that fills it (#433). hall.z is 0 with
+// none.
+uniform vec4 hall;
+uniform float hallBottom;
+uniform vec3 hallLight;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
@@ -159,6 +165,13 @@ void main() {
     vec3 baked = fragColor.rgb * dayTint;
     if (coded > 0.5) {
         baked = fragColor.b > 0.998 ? faceCol : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b, vec3(1.0));
+        if (hall.z > 0.0 && fragColor.b <= 0.998) {
+            // The great cavern is filled with the ember's warm light, so its
+            // far walls and roof show, at every hour.
+            float r = length(fragWorld.xz - hall.xy);
+            float inside = (1.0 - smoothstep(hall.z - 6.0, hall.z + 6.0, r)) * step(hallBottom, fragWorld.y) * (1.0 - smoothstep(hall.w - 2.0, hall.w + 2.0, fragWorld.y));
+            baked = min(baked + hallLight * inside, vec3(1.0));
+        }
     }
     // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
     vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a > 0.99 ? 1.0 : fragColor.a);
@@ -172,6 +185,14 @@ void main() {
         vec3 n = normalize(cross(dFdx(fragWorld), dFdy(fragWorld)));
         float shade = figureShade(fragWorld) * smoothstep(0.0, 0.15, dot(n, sunDir));
         color.rgb = mix(color.rgb, color.rgb * shadowTint.rgb, shade * shadowTint.a);
+    }
+    if (hall.z > 0.0 && fragColor.a < 0.99 && length(fragWorld.xz - hall.xy) < hall.z && fragWorld.y > hallBottom && fragWorld.y < hall.w) {
+        // In the great cavern a waterfall's sides are white water, catching
+        // the ember's light (#433); the lake stays clear.
+        vec3 n = normalize(cross(dFdx(fragWorld), dFdy(fragWorld)));
+        float side = 1.0 - smoothstep(0.2, 0.5, abs(n.y));
+        color.rgb = mix(color.rgb, vec3(0.93, 0.9, 0.84) * (0.75 + 0.25 * color.b / max(color.r + color.g + color.b, 0.01) * 3.0), 0.55 * side);
+        color.a = mix(color.a, 0.9, side);
     }
     float fog = clamp((fragDepth - fogRange.x) / (fogRange.y - fogRange.x), 0.0, 1.0) * fogRange.z;
     if (farZone.w > 0.0 && farFog.w > 0.0) {
@@ -261,6 +282,11 @@ var (
 	airFog = fog{rl.NewColor(135, 190, 235, 255), 90, 760, 0.8}
 	// waterFog is what the player sees with the eyes under water.
 	waterFog = fog{rl.NewColor(28, 78, 128, 255), 0, 56, 1}
+	// hallFog is the haze in the Keep's great cavern (#433): warm and far,
+	// so the far wall and the roof show through it.
+	hallFog = fog{rl.NewColor(62, 44, 36, 255), 90, 640, 0.55}
+	// hallLight is the light that fills the great cavern.
+	hallLight = [3]float32{0.25, 0.22, 0.21}
 	// caveFog is what the player sees deep in a cavern (#368): a warm dark,
 	// not the sky.
 	caveFog = fog{rl.NewColor(20, 16, 14, 255), 40, 260, 0.9}
@@ -295,8 +321,50 @@ func underRock(eye, middle [3]float64) bool {
 		math.Hypot(middle[0]-eye[0], middle[2]-eye[2]) > underRockFar
 }
 
+// keepRock is the rock round the Keep's caverns (worldgen.Land.KeepHidden):
+// its middle, radius and top. ok is false with no caverns.
+type keepRock struct {
+	x, z, radius, top float64
+	wells             [][4]float64 // never hidden: they open it from above
+	ok                bool
+}
+
+// deepHides is underRock except while the camera is down in the Keep's
+// caverns. Their lake starts at deep's top, so its transparent water can
+// show the bed in the deep chunks from more than underRockFar away.
+func (k keepRock) deepHides(eye, middle [3]float64) bool {
+	down := k.ok && eye[1] < k.top && math.Hypot(eye[0]-k.x, eye[2]-k.z) <= k.radius
+	return !down && underRock(eye, middle)
+}
+
+// keepRockFar is how far away, across the level, a chunk in the rock round
+// the Keep's caverns must be to be left out. A line of sight down a well
+// (12 blocks across, 116 deep through the rock) leans at most 12 in 116,
+// so from the world's top it meets the hall's floor within 40 blocks; a
+// well of 32 would within 97.
+const keepRockFar = 100
+
+// hides reports whether the chunk with its middle at middle is inside the
+// rock round the Keep's caverns, and far from a camera at eye that is
+// over it: the Crag's rock stands between, so it is not drawn. Near ones
+// are, so the hall shows down a well; and all are once the camera is down
+// in the caverns, a well or the Chasm (#433).
+func (k keepRock) hides(eye, middle [3]float64) bool {
+	const half = world.ChunkSize / 2
+	for _, w := range k.wells {
+		if middle[0]+half > w[0] && middle[0]-half < w[2] && middle[2]+half > w[1] && middle[2]-half < w[3] {
+			return false
+		}
+	}
+	return k.ok && eye[1] >= k.top && middle[1]+half <= k.top &&
+		math.Hypot(math.Abs(middle[0]-k.x)+half, math.Abs(middle[2]-k.z)+half) <= k.radius &&
+		math.Hypot(middle[0]-eye[0], middle[2]-eye[2]) > keepRockFar
+}
+
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// keepRock is the rock round the Keep's caverns, left out from over it.
+	keepRock keepRock
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
 	// alive is the Keep's life (alive.go): its birds, spray, light shafts
@@ -386,13 +454,16 @@ type scene struct {
 	dayTint  int32
 	// day is the light of the hour this frame (daylight.go, #400), and
 	// air the fog of the open air at that hour.
-	day      dayView
-	air      fog
-	placed   int32
-	placedN  int32
-	mist     int32
-	chasm    int32
-	chasmY   int32
+	day     dayView
+	air     fog
+	placed  int32
+	placedN int32
+	mist    int32
+	chasm   int32
+	chasmY  int32
+	hallLoc [3]int32 // the shader's hall, hallBottom and hallLight
+	// keepHall is the Keep's great cavern, for its haze.
+	keepHall keepHall
 	flowTime int32 // the shader's flowTime (flowShader)
 	windLoc  int32 // the shader's wind (alive.go)
 	atlas    rl.Texture2D
@@ -489,6 +560,7 @@ func newScene() (*scene, error) {
 		mist:        rl.GetShaderLocation(shader, "mist"),
 		chasm:       rl.GetShaderLocation(shader, "chasm"),
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
+		hallLoc:     [3]int32{rl.GetShaderLocation(shader, "hall"), rl.GetShaderLocation(shader, "hallBottom"), rl.GetShaderLocation(shader, "hallLight")},
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		windLoc:     rl.GetShaderLocation(shader, "wind"),
 		farZoneLoc:  rl.GetShaderLocation(shader, "farZone"),
@@ -547,6 +619,72 @@ func (s *scene) setLand(l worldgen.Land) {
 	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
 	rl.SetShaderValue(shader, s.chasmY, []float32{top, floor}, rl.ShaderUniformVec2)
 	s.setFarZone(keepZone(l))
+	var k keepRock
+	k.x, k.z, k.radius, k.top, k.wells, k.ok = l.KeepHidden()
+	s.keepRock = k
+	var h keepHall
+	h.x, h.z, h.reach, h.bottom, h.top, h.ok = l.KeepHall()
+	h.chasm, h.wells = float64(outer), k.wells
+	s.keepHall = h
+	reach := float32(0) // no hall: no light
+	if h.ok {
+		reach = float32(h.reach)
+	}
+	rl.SetShaderValue(shader, s.hallLoc[0], []float32{float32(h.x), float32(h.z), reach, float32(h.top)}, rl.ShaderUniformVec4)
+	rl.SetShaderValue(shader, s.hallLoc[1], []float32{float32(h.bottom)}, rl.ShaderUniformFloat)
+	rl.SetShaderValue(shader, s.hallLoc[2], hallLight[:], rl.ShaderUniformVec3)
+}
+
+// keepHall is the Keep's great cavern (worldgen.Land.KeepHall): its
+// middle, reach, bottom and top. ok is false with none.
+type keepHall struct {
+	x, z, reach, bottom, top float64
+	chasm                    float64      // the Chasm's outer radius
+	wells                    [][4]float64 // the wells' squares
+	ok                       bool
+}
+
+// keepHallSeen is how far round a well's square, across the level, a chunk
+// over the hall may be seen up the well from in the hall: a line of sight
+// up a well (12 across, 148 high) leans at most 12 in 148, so it rises
+// past the world's top within 20 blocks.
+const keepHallSeen = 64
+
+// hides reports whether the chunk with its middle at middle cannot be seen
+// from a camera at eye in the great cavern, so is not drawn (#433): over
+// the hall's top, where only the wells open, or past the Chasm, where only
+// the tunnels look out, onto the Chasm's floor and its far wall.
+func (h keepHall) hides(eye, middle [3]float64) bool {
+	if !h.in(eye) {
+		return false
+	}
+	const half = world.ChunkSize / 2
+	if math.Hypot(math.Max(math.Abs(middle[0]-h.x)-half, 0), math.Max(math.Abs(middle[2]-h.z)-half, 0)) > h.chasm+world.ChunkSize {
+		return true
+	}
+	if middle[1]-half < h.top {
+		return false
+	}
+	for _, w := range h.wells {
+		if middle[0]+half > w[0]-keepHallSeen && middle[0]-half < w[2]+keepHallSeen && middle[2]+half > w[1]-keepHallSeen && middle[2]-half < w[3]+keepHallSeen {
+			return false
+		}
+	}
+	return true
+}
+
+// in reports whether the camera at eye is in the great cavern.
+func (h keepHall) in(eye [3]float64) bool {
+	return h.ok && eye[1] >= h.bottom && eye[1] < h.top && math.Hypot(eye[0]-h.x, eye[2]-h.z) < h.reach
+}
+
+// caveFog is the fog deep in the rock where the camera at eye is: the
+// great cavern's haze in it, the caverns' dark elsewhere.
+func (s *scene) caveFog(eye [3]float64) fog {
+	if s.keepHall.in(eye) {
+		return hallFog
+	}
+	return caveFog
 }
 
 // held returns how many chunks have anything to draw.
@@ -714,7 +852,9 @@ func drawEdges(lo, hi [3]float32, line rl.Color) {
 // mark, when not nil, is the build preview: what a break and a place at the
 // block aimed at will change (preview.go).
 func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *figure.Figure, reticule bool, mark *preview) {
-	f := between(s.air, caveFog, cave)
+	eyeAt := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
+	dark := s.caveFog(eyeAt)
+	f := between(s.air, dark, cave)
 	if underwater {
 		f = waterFog
 	}
@@ -735,7 +875,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 
 	rl.ClearBackground(f.color)
 	if s.look == lit && !underwater {
-		drawSky(between(fog{color: s.day.top}, caveFog, cave).color, f.color)
+		drawSky(between(fog{color: s.day.top}, dark, cave).color, f.color)
 	}
 	fx, fy, fz := cam.Forward()
 	lens := rl.Camera3D{
@@ -767,7 +907,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.farWater = s.farWater[:0]
 	for i := range s.chunks {
 		d := &s.chunks[i]
-		if d.faces == 0 || underRock(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
+		if d.faces == 0 || s.keepRock.deepHides(eye, d.middle) || s.keepRock.hides(eye, d.middle) || s.keepHall.hides(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
 			continue
 		}
 		if s.farCovers(d.middle) {
