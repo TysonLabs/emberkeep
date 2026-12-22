@@ -1950,7 +1950,8 @@ game only shows what it says.
   bounties today".
 - Pictures: `-screenshot … -menu board`; beside a chest, `-demo -fight
   -menu chestopen` (seed 1: `-x 735.5 -z 861.5 -face 737.5,863.5`); in a
-  ward, `-demo -fight -ward-wait 4 -menu keepdrop`.
+  ward, `-demo -fight -ward-wait 4 -menu keepdrop` (seed 1: `-x 736 -z
+  861`).
 
 ### Achievements
 

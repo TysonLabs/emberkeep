@@ -120,7 +120,7 @@ func main() {
 	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff or ember_censer (#321)")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
-	flag.Float64Var(&wardWait, "ward-wait", 0, "with -screenshot: wait until the keeper stands in a ward of the Keep, then this many seconds more, for its creatures to come and fight (#443); start in one with -x and -z")
+	flag.Float64Var(&wardWait, "ward-wait", 0, "with -screenshot: wait until the keeper stands in a ward of the Keep, then this many seconds more, for its creatures to come and fight (#443); start on a ward's ground with -x and -z: a start in no ward gives up after 20 s")
 	flag.StringVar(&startInDungeon, "dungeon", "", "start a run of this dungeon as soon as the land is drawn: root_cellar, glasshouse, old_tree_hollow or elementals_garden (open for the picture)")
 	flag.BoolVar(&startInArena, "arena", false, "with -dungeon: the run starts in its last room, the mini-boss's or the Nature Elemental's arena, with its doors open")
 	flag.StringVar(&dungeonScreen, "dungeon-screen", "", "with -screenshot -dungeon: show a dungeon screen, driven by the server's events: "+dungeonScreenNames)
@@ -468,6 +468,9 @@ type game struct {
 	secrets secretsTold
 	// keepLoot is the Keep's chests and the keeper's bounties (#451).
 	keepLoot keepLootTold
+	// wardWaitFrom is when a -ward-wait picture started waiting for a
+	// ward (wardWaitOver).
+	wardWaitFrom float64
 	// party is the keeper's party, as the server last said; partyNote
 	// the party page's last word from it; friends the friends' health in
 	// the run (party.go, #326).
@@ -2314,6 +2317,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.goDungeon(startInDungeon)
 			startInDungeon = ""
 			wantDungeon = true
+		}
+		if err := g.wardWaitOver(screenshot != "" && loading.done()); err != nil {
+			return err // -ward-wait from a start that is not in a ward (#451)
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
