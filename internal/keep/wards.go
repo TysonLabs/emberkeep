@@ -97,8 +97,8 @@ type Creature struct {
 	// Level is these creatures' own level, within the ward's: 0 spreads
 	// them over the ward's.
 	Level int `json:"level,omitempty"`
-	// Loot is what each drops (dungeon.LootEnemy when left out): the hook
-	// part K10 rolls each keeper's drops from.
+	// Loot is what each drops (dungeon.LootEnemy when left out): a
+	// strong one's drop is its band's strong_drop in loot.json (K10).
 	Loot string `json:"loot,omitempty"`
 }
 

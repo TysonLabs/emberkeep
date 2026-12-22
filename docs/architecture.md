@@ -2647,9 +2647,9 @@ open world" in [The Keep](keep.md).
   takes no `Moved` from far away until the game has moved them). Out of
   every ward for `rest_after_s` (10 s), a keeper's health is whole again
   (`Vitals`).
-- **XP.** A creature beaten gives every keeper in its ward the enemy XP
-  (`awards.enemy`). Its loot (`wardSlot.loot`, from the file) is K10's
-  to roll.
+- **XP and drops.** A creature beaten gives every keeper in its ward the
+  enemy XP (`awards.enemy`) and their own drop for its level (part K10,
+  below).
 - **The game** (protocol 25). `WardState{Name, Levels, Home}` tells a
   keeper the ward they came into (`setKeepers`) and that they left it (an
   empty `Name`; `Home` after waking in the Hearthyard, sent after its
@@ -2660,6 +2660,69 @@ open world" in [The Keep](keep.md).
 
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
+
+## The Keep's loot and bounties (#451, part K10)
+
+The design is "Loot for each keeper" and "Daily bounties" in
+[The Keep](keep.md). Everything is the server's, and every chest, drop
+and reward is each keeper's own.
+
+- **Data.** `data/keep/loot.json` (`keep.ReadLoot`, checked against the
+  wards and `gear.json`): the chest reach, the bands by creature level (1
+  to 10, as the Spring dungeons' bands: each band's `drop`, `strong_drop`
+  and ward `chest`), the hidden rooms' `secret_chest`, and the wards'
+  `chests` (id, ward, column). `data/keep/bounties.json`
+  (`keep.ReadBounties`, checked against the wards, their creatures and
+  `gear.json`): the hour the Keep's day starts, the groups, the board's
+  and the sharing reach, and the bounties (id, group, the board's line, a
+  goal `defeat`, `chest` or `reach`, and a reward). A reward is XP and a
+  `gear.Win`: essence, a material at its chance, and a piece at its
+  chance, uncommon at its share, of the weapon slot or any.
+  `gear.Kit.Reward` rolls a win as `Loot` rolls a source: for the weapon
+  in hand's line, essence more by the worn charm, a piece that finds the
+  pack full broken down. `playground -validate` checks both files.
+- **The day.** `Server.keepDay` is the days since 1970 in the server's
+  zone, each starting at `day_starts_hour` (04:00, `keepDayOf`); tests set
+  `Server.clock`. `keepDayTick` looks once a second, and on a new day
+  sends every keeper here their `KeepLedger`.
+- **Chests.** `makeChests` places each ward's chest with the wards, on its
+  ward's highest floor in its column (`floorIn`); a chest's level is its
+  ward's highest. `OpenChest{ID}` opens it for the keeper who asks, within
+  `chest_reach_blocks` and up and down: once a day for a ward's chest
+  (the ledger's day for it is not today), once for good for a hidden
+  room's. Its band's `chest` reward: XP (`XPChest`, at the chest) and the
+  win (`Found`, `Gear`). Nothing is a block: the game draws each chest,
+  shut or open, for that keeper alone.
+- **Drops.** `wardDefeat` rolls each keeper in the ward their own drop:
+  the band of the creature's level, `strong_drop` for a strong one
+  (`loot: strong_enemy`). The rolls are `Server.rand`'s, as all loot.
+- **Bounties.** `keep.Bounties.Offers(day)` gives the day's offers, one of
+  each group, each group stepping on a bounty a day: the same for every
+  keeper on the server, so a family does them together. `BountyAct{Take}`
+  within `board_reach_blocks` of the board (`Land.KeepBoard`) takes one
+  of today's offers; `countBounties` counts one more on each bounty taken
+  whose goal matches: a creature beaten in a ward (`countDefeat`, every
+  keeper in the ward), coming into a ward (`countReach`, from
+  `setKeepers`) and a chest opened (the opener only). With sharing, a
+  friend in the keeper's party, here on the land within
+  `share_reach_blocks`, counts too, each keeper once. `BountyAct{Claim}`
+  at the board, with the goal reached, gives the reward (`XPBounty`).
+  Every answer is a `KeepNote`.
+- **The ledger.** `keep.Ledger` is a keeper's own: the day, the bounties
+  taken (id, count, claimed) and the chests opened (id, last day), each
+  list in id order. A new day takes the bounties away (`Ledger.Today`);
+  the chests stay. It is saved with the keeper (save form 17, its own
+  record form 1) and sent in `KeepLedger` with the day's offers; on
+  loading, a chest or bounty the data no longer has is forgotten
+  (`keptLedger`). The record's reader trusts nothing: lists over their
+  most, ids out of order or twice, counts over a goal's most.
+- **The game** (protocol 27). `KeepChests` on joining gives each chest's
+  id, feet, level and kind; `KeepLedger` the day, the offers and the
+  ledger; `KeepNote` what happened (`NoteChestOpened`, `NoteChestEmpty`,
+  `NoteTook`, `NoteCounted`, `NoteDone`, `NoteClaimed`) or why not
+  (`NoteNotOffered`, `NoteNotDone`, `NoteFar`). `OpenChest{ID}` and
+  `BountyAct{Act, ID}` are the requests; every id is `keep.SecretIDOK`'s on
+  the wire.
 
 ## Planned: lighting
 

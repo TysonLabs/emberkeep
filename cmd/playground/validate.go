@@ -141,8 +141,10 @@ func validate(dir string) validation {
 		}
 		return err
 	})
+	var gearTuning *gearfile.Tuning
 	v.file(read, gearfile.File, func(path string, b []byte) error {
-		_, err := gearfile.Read(path, b)
+		var err error
+		gearTuning, err = gearfile.Read(path, b)
 		return err
 	})
 	var tier *dungeon.Tier
@@ -160,6 +162,7 @@ func validate(dir string) validation {
 		return err
 	})
 	var plan *keepplan.Plan
+	var wards *keepplan.Wards
 	v.file(read, keepplan.File, func(path string, b []byte) error {
 		var err error
 		plan, err = keepplan.Read(path, b)
@@ -192,7 +195,37 @@ func validate(dir string) validation {
 		if t == nil {
 			t = dungeon.Built()
 		}
-		_, err := keepplan.ReadWards(path, b, p, t)
+		var err error
+		wards, err = keepplan.ReadWards(path, b, p, t)
+		return err
+	})
+	// The Keep's loot and bounties (#451) are checked against the
+	// folder's wards and gear, or the game's when the folder has none.
+	lootWith := func() (*keepplan.Wards, *gearfile.Tuning, error) {
+		w, g := wards, gearTuning
+		if g == nil {
+			g = gearfile.Built()
+		}
+		if w == nil {
+			var err error
+			if w, err = keepplan.ShippedWards(); err != nil {
+				return nil, nil, err
+			}
+		}
+		return w, g, nil
+	}
+	v.file(read, keepplan.LootFile, func(path string, b []byte) error {
+		w, g, err := lootWith()
+		if err == nil {
+			_, err = keepplan.ReadLoot(path, b, w, g)
+		}
+		return err
+	})
+	v.file(read, keepplan.BountiesFile, func(path string, b []byte) error {
+		w, g, err := lootWith()
+		if err == nil {
+			_, err = keepplan.ReadBounties(path, b, w, g)
+		}
 		return err
 	})
 	v.checked = len(read)

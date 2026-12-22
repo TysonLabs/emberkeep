@@ -111,6 +111,9 @@ type player struct {
 	// finds are the Keep's keys they carry and its hidden rooms they have
 	// found (secrets.go, #444). Never changed in place either.
 	finds keepplan.Finds
+	// ledger is their chests opened and bounties taken in the Keep
+	// (keeploot.go, #451). Never changed in place either.
+	ledger keepplan.Ledger
 	// extra is what their worn gear and keeper level add to their most
 	// health (gear.go).
 	extra int
@@ -233,6 +236,17 @@ type Server struct {
 	keepWards  []*keepWard
 	wardsMade  bool
 	wardsRules *keepplan.Wards
+	// keepChests are the Keep's chests (keeploot.go, #451), placed with
+	// the wards; lootRules and bountyRules are the loot's and the
+	// board's rules, nil for the game's; keepDayTold is the Keep's day the
+	// keepers were last told of, and keepDayAt when it was last looked at.
+	// Tests set the rules.
+	keepChests  []*keepChest
+	lootRules   *keepplan.Loot
+	bountyRules *keepplan.Bounties
+	keepDayTold int64
+	keepDaySeen bool
+	keepDayAt   float64
 	// wardsTellAll tells every keeper on the land of every ward's
 	// creatures, as before interest management: the measure's "before".
 	wardsTellAll bool
@@ -386,6 +400,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 	p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 	p.out = append(p.out, proto.Secrets{Finds: p.finds})
+	s.tellKeep(p)
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -510,6 +525,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.UseSecret:
 		s.useSecret(p, r.ID)
+		return 0
+	case proto.OpenChest:
+		s.openKeepChest(p, r.ID)
+		return 0
+	case proto.BountyAct:
+		s.bountyAct(p, r.Act, r.ID)
 		return 0
 	case proto.Break:
 		if r.Size < 1 || r.Size > build.MaxSize {

@@ -502,6 +502,18 @@ Proposed, not yet decided:
   of the clear's 100: a reason to come back each day, and a second run
   the same day is still worth its usual XP. The day is the server
   computer's own day, as Sparring's daily cap is.
+- **The Keep is a grind of its own** (#451, built, part K10 of
+  [The Keep](keep.md)). Each ward's creatures drop loot by their level,
+  for every keeper in the ward; two chests in each ward open once a day
+  for each keeper, and a chest in each hidden room once for good; and the
+  quest board in the Hearthyard offers three daily bounties, the same for
+  everyone, taken and claimed there, which friends near count together.
+  Every chest and reward is each keeper's own, so nobody takes a
+  brother's or a sister's loot. The rewards are XP, ember essence, root
+  fibre and bright sap, and pieces, uncommon the higher a keeper climbs;
+  a high bounty gives a sure uncommon weapon. A family that comes back to
+  the Keep for a few days reaches the end boss's band (keeper and weapon
+  level 9 with an uncommon weapon). The day starts at 04:00 server time.
 - Building and crafting are not a weapon. Every player can build on their
   own land. Tools level in the same way as weapons, later.
 

@@ -46,7 +46,9 @@ import (
 //	that gear.Kit.Append writes; and how many bytes their dungeon deeds
 //	have (#324), then the record that dungeon.Deeds.Append writes; and
 //	(form 16 on) how many bytes their finds in the Keep have (#444), then
-//	the record that keep.Finds.Append writes
+//	the record that keep.Finds.Append writes; and (form 17 on) how many
+//	bytes their ledger in the Keep has (#451), then the record that
+//	keep.Ledger.Append writes
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendRuns writes them, unpacked, since the save is gzipped
 //	whole (a chunk that is all one block, as most of the rock under the
@@ -64,7 +66,10 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written. Form 16 (#444) is form 15 with the
+	// saveForm is the form written. Form 17 (#451) is form 16 with each
+	// player's ledger in the Keep (ledgerForm): the chests they opened and
+	// the bounties they took; a form 16 world is read with nothing opened
+	// or taken. Form 16 (#444) is form 15 with the
 	// Keep's open doors and each player's finds in it (secretsForm); a
 	// form 15 world is read with every door closed and nothing found.
 	// Form 15 (#423) is form 14 with its
@@ -82,7 +87,7 @@ const (
 	// and the host starts a new world: forms 1 to 9 had players' plots
 	// where the Heart now is, and earlier forms' waterfalls are still
 	// water, which would pour out sideways once water flows.
-	saveForm = 16
+	saveForm = 17
 	// oldestForm is the oldest form read.
 	oldestForm = 12
 	// dayForm is the first form that holds the time of day.
@@ -94,6 +99,11 @@ const (
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
 	// far more than full lists need.
 	maxSavedFinds = 1 << 14
+	// ledgerForm is the first form that holds each player's ledger.
+	ledgerForm = 17
+	// maxSavedLedger is the most bytes a player's ledger may take in a
+	// file: far more than full lists need.
+	maxSavedLedger = 1 << 14
 	// maxKeepRev is the most bytes a Keep Rev may take in a file: far
 	// more than worldgen.Land.KeepRev gives.
 	maxKeepRev = 256
@@ -133,9 +143,10 @@ type savedPlayer struct {
 	blocks     [world.CustomSlots]*myblock.Block
 	bar        [proto.BarSlots]proto.BarSlot
 	char       progress.Character
-	kit        gear.Kit       // never changed once made, so shared
-	deeds      dungeon.Deeds  // the same
-	finds      keepplan.Finds // the same
+	kit        gear.Kit        // never changed once made, so shared
+	deeds      dungeon.Deeds   // the same
+	finds      keepplan.Finds  // the same
+	ledger     keepplan.Ledger // the same
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -166,7 +177,7 @@ func (s *Server) Snapshot() *Snapshot {
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds, p.finds})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds, p.finds, p.ledger})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendRuns(nil, c[0], c[1], c[2]))
@@ -264,6 +275,11 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		b.Write(record)
 		if n.form >= secretsForm {
 			record = p.finds.Append(nil)
+			num(uint64(len(record)))
+			b.Write(record)
+		}
+		if n.form >= ledgerForm {
+			record = p.ledger.Append(nil)
 			num(uint64(len(record)))
 			b.Write(record)
 		}
@@ -484,6 +500,19 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 					failed = fmt.Errorf("player %d's finds: %v", p.number, err)
 				}
 				p.finds = f
+			}
+		}
+		if form >= ledgerForm {
+			record = bytes(num(maxSavedLedger))
+			if failed == nil {
+				l, rest, err := keepplan.ReadLedger(record)
+				if err == nil && len(rest) > 0 {
+					err = fmt.Errorf("%d bytes after the record", len(rest))
+				}
+				if err != nil {
+					failed = fmt.Errorf("player %d's ledger: %v", p.number, err)
+				}
+				p.ledger = s.keptLedger(l)
 			}
 		}
 		switch {

@@ -33,7 +33,7 @@ type TowerDoor struct {
 // Corridor is a passage of dark mossy stone cut in a straight line along
 // x or z, with torches on its walls and, if Cells is set, a cell behind
 // iron bars every Cells blocks on both sides; every Chests-th cell has a
-// chest (set dressing: its loot is part K10).
+// chest (set dressing: the Keep's loot chests are part K10's, loot.json).
 type Corridor struct {
 	Name   string `json:"name"`
 	From   [2]int `json:"from"`

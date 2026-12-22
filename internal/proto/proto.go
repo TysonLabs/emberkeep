@@ -80,7 +80,9 @@ import (
 // Version 26 (#444) has the Keep's secrets: UseSecret, Secrets and
 // SecretNote, XPSecret, and the secrets' blocks (world.CrackedStone to
 // world.GoldLock), which an older game does not know.
-const Version = 26
+// Version 27 (#451) has the Keep's loot and bounties: OpenChest,
+// BountyAct, KeepChests, KeepLedger, KeepNote and XPBounty.
+const Version = 27
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -1019,6 +1021,7 @@ const (
 	XPClear               // a dungeon cleared; At is the keeper's feet
 	XPDaily               // the first clear of a dungeon today; At is the keeper's feet
 	XPSecret              // a hidden room of the Keep found (#444); At is the keeper's feet
+	XPBounty              // a bounty of the Keep's board claimed (#451); At is the keeper's feet
 	// XPFors is how many there are.
 	XPFors
 )
@@ -1430,3 +1433,81 @@ const (
 func (UseSecret) request() {}
 func (Secrets) event()     {}
 func (SecretNote) event()  {}
+
+// The Keep's loot and bounties (#451, docs/keep.md "Loot for each
+// keeper" and "Daily bounties"). The server keeps each keeper's ledger:
+// the chests they opened and the bounties they took. Every chest and
+// every reward is each keeper's own.
+
+// OpenChest asks to open a chest of the Keep the keeper stands at. The
+// server checks they are near it and have not opened it (today, for a
+// ward's chest), and answers with a KeepNote.
+type OpenChest struct{ ID string }
+
+// BountyAct asks to take or claim a bounty of the board the keeper stands
+// at. The server answers with a KeepNote.
+type BountyAct struct {
+	Act int
+	ID  string
+}
+
+// BountyAct's acts.
+const (
+	BountyTake  = iota // take a bounty the board offers today
+	BountyClaim        // claim a bounty whose goal is reached
+	// BountyActs is how many there are.
+	BountyActs
+)
+
+// KeepChests tells a keeper where the Keep's chests stand, on joining:
+// each chest's id, its feet (the middle of its column, on its floor), its
+// level, and whether it is a hidden room's (opened once for good) or a
+// ward's (opened once a day).
+type KeepChests struct{ Chests []ChestSpot }
+
+// ChestSpot is one of the Keep's chests.
+type ChestSpot struct {
+	ID     string
+	Pos    [3]float64
+	Level  int
+	Secret bool
+}
+
+// KeepLedger tells a keeper their ledger, on joining, when it changes and
+// when a new day starts: the day, the bounties the board offers that day
+// (by id, one of each group) and the ledger itself. A ward's chest is
+// open to them when they have not opened it on Day.
+type KeepLedger struct {
+	Day    int64
+	Offers []string
+	Ledger keep.Ledger
+}
+
+// KeepNote tells a keeper what happened to a chest or a bounty, or why
+// not. ID is the chest's or the bounty's; Count is a bounty's count now.
+type KeepNote struct {
+	Note  int
+	ID    string
+	Count int
+}
+
+// KeepNote's notes. Add new ones at the end.
+const (
+	NoteChestOpened = iota // the keeper opened a chest: its loot follows (Found, Progress)
+	NoteChestEmpty         // the keeper opened it already (today, for a ward's)
+	NoteTook               // the keeper took a bounty
+	NoteCounted            // a bounty counted one more (Count), not yet done
+	NoteDone               // a bounty's goal is reached: claim it at the board
+	NoteClaimed            // the keeper claimed a bounty: its reward follows
+	NoteNotOffered         // the board does not offer that bounty today
+	NoteNotDone            // the bounty is not taken, not done or claimed already
+	NoteFar                // the keeper is not near the board or the chest
+	// KeepNotes is how many there are.
+	KeepNotes
+)
+
+func (OpenChest) request() {}
+func (BountyAct) request() {}
+func (KeepChests) event()  {}
+func (KeepLedger) event()  {}
+func (KeepNote) event()    {}

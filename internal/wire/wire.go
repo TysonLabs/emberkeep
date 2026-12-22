@@ -155,6 +155,12 @@ const (
 	tUseSecret  = 100
 	tSecrets    = 101
 	tSecretNote = 102
+	// The Keep's loot and bounties (#451).
+	tOpenChest  = 103
+	tBountyAct  = 104
+	tKeepChests = 105
+	tKeepLedger = 106
+	tKeepNote   = 107
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -360,6 +366,30 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.WardState:
 		dst = u(u(name(append(dst, tWardState), m.Name), zig(m.Levels[0])), zig(m.Levels[1]))
 		return append(dst, flag(m.Home)), nil
+	case proto.OpenChest:
+		return id(append(dst, tOpenChest), m.ID), nil
+	case proto.BountyAct:
+		return id(u(append(dst, tBountyAct), zig(m.Act)), m.ID), nil
+	case proto.KeepChests:
+		if len(m.Chests) > keep.MaxChests {
+			return nil, fmt.Errorf("%w: KeepChests of more than %d chests", ErrMessage, keep.MaxChests)
+		}
+		dst = u(append(dst, tKeepChests), uint64(len(m.Chests)))
+		for _, c := range m.Chests {
+			dst = append(u(reals(id(dst, c.ID), c.Pos[0], c.Pos[1], c.Pos[2]), zig(c.Level)), flag(c.Secret))
+		}
+		return dst, nil
+	case proto.KeepLedger:
+		if len(m.Offers) > keep.MaxBounties {
+			return nil, fmt.Errorf("%w: KeepLedger of more than %d offers", ErrMessage, keep.MaxBounties)
+		}
+		dst = u(u(append(dst, tKeepLedger), zig(int(m.Day))), uint64(len(m.Offers)))
+		for _, o := range m.Offers {
+			dst = id(dst, o)
+		}
+		return m.Ledger.Append(dst), nil
+	case proto.KeepNote:
+		return u(id(u(append(dst, tKeepNote), zig(m.Note)), m.ID), zig(m.Count)), nil
 	case proto.DungeonNote:
 		dst = append(u(append(dst, tDungeonNote), zig(m.Note)), flag(m.First))
 		dst = u(u(reals(id(dst, m.Challenge), m.At), zig(m.Who[0])), zig(m.Who[1]))
@@ -822,6 +852,40 @@ func Parse(b []byte) (any, error) {
 		m = proto.Pinned{Thing: r.int(), Until: r.real()}
 	case tWardState:
 		m = proto.WardState{Name: r.name(), Levels: [2]int{r.int(), r.int()}, Home: r.flag()}
+	case tOpenChest:
+		m = proto.OpenChest{ID: r.secret()}
+	case tBountyAct:
+		m = proto.BountyAct{Act: r.int(), ID: r.secret()}
+	case tKeepChests:
+		n := r.count(4)
+		if n > keep.MaxChests {
+			r.bad = true
+		}
+		var e proto.KeepChests
+		for i := 0; i < n && !r.bad; i++ {
+			e.Chests = append(e.Chests, proto.ChestSpot{ID: r.secret(), Pos: r.place(), Level: r.int(), Secret: r.flag()})
+		}
+		m = e
+	case tKeepLedger:
+		e := proto.KeepLedger{Day: int64(r.int())}
+		n := r.count(2)
+		if n > keep.MaxBounties {
+			r.bad = true
+		}
+		for i := 0; i < n && !r.bad; i++ {
+			e.Offers = append(e.Offers, r.secret())
+		}
+		if r.bad {
+			break
+		}
+		l, rest, err := keep.ReadLedger(r.rest())
+		if err != nil || len(rest) != 0 {
+			return nil, fmt.Errorf("%w: KeepLedger that does not read", ErrMessage)
+		}
+		e.Ledger = l
+		m = e
+	case tKeepNote:
+		m = proto.KeepNote{Note: r.int(), ID: r.secret(), Count: r.int()}
 	case tDungeonHaul:
 		e := proto.DungeonHaul{XP: r.int()}
 		f, rest, err := gear.ReadFound(r.rest(), gear.Built())

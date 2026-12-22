@@ -186,6 +186,14 @@ func messages() []any {
 		proto.Pinned{Thing: 7, Until: 41.25},
 		proto.WardState{Name: "Garden Ward", Levels: [2]int{1, 3}},
 		proto.WardState{Home: true},
+		proto.OpenChest{ID: "garden_chest_west"},
+		proto.BountyAct{Act: proto.BountyClaim, ID: "garden_sweep"},
+		proto.KeepChests{Chests: []proto.ChestSpot{{ID: "garden_chest_west", Pos: [3]float64{716.5, 308, 842.5}, Level: 3}, {ID: "herb_nook", Pos: [3]float64{1, 2, 3}, Level: 2, Secret: true}}},
+		proto.KeepChests{},
+		proto.KeepLedger{Day: 20441, Offers: []string{"garden_sweep", "chest_hunt", "spire_reach"}, Ledger: keep.Ledger{Day: 20441,
+			Bounties: []keep.Taken{{ID: "garden_sweep", Count: 8, Claimed: true}}, Chests: []keep.Opened{{ID: "garden_chest_west", Day: 20441}}}},
+		proto.KeepLedger{Day: -2},
+		proto.KeepNote{Note: proto.NoteDone, ID: "garden_sweep", Count: 8},
 		proto.DungeonState{Run: 4, Dungeon: "glasshouse", Phase: proto.DungeonFell, Room: 1, Rooms: 4, From: 9, Until: 129, Winds: 1, WindsMost: 2},
 		proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{1, 4}, At: 3},
 		proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{2, 0}, Name: "Cy", At: 3},
@@ -276,6 +284,12 @@ func TestWhatIsNotAMessage(t *testing.T) {
 		"a carve with too many":     {tCarved, 2, 0, 0x7f, 0, 0, 0},
 		"a carve with a huge count": {tCarved, 2, 0, 0xff, 0xff, 0xff, 0xff, 0x0f},
 		"a heal with too many":      {tHealed, 2, 3, 0, 0, 0},
+		"a chest that is no id":     {tOpenChest, 3, 'A', 'b', 'c'},
+		"a chest id too long":       append([]byte{tOpenChest, 33}, bytes.Repeat([]byte{'a'}, 33)...),
+		"a bounty of no id":         {tBountyAct, 0, 0},
+		"too many chests":           append([]byte{tKeepChests, 0x81, 0x01}, bytes.Repeat([]byte{1, 'a', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 129)...),
+		"a ledger that is not one":  {tKeepLedger, 2, 0, 2},
+		"a ledger out of order":     append([]byte{tKeepLedger, 0, 0}, keep.Ledger{Chests: []keep.Opened{{ID: "b"}, {ID: "a"}}}.Append(nil)...),
 	} {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v", name, m)
