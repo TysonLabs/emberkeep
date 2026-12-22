@@ -228,7 +228,7 @@ the keeper and the weapon in hand.
 | `chest_reach_blocks` | How near a chest a keeper opens it, across and up or down (1 to 16) |
 | `bands[]` | By creature level, in order from level 1 to 10, no gap: `levels` (the band's lowest and highest), `drop` (a win: what a creature drops for each keeper in its ward), `strong_drop` (a win: a creature with `loot` `strong_enemy`), `chest` (a reward: a ward's chest of the band, once a day) |
 | `secret_chest` | A reward: a hidden room's chest, once for good. Each hidden room of `keep.json` (`secrets.rooms`) has one, by the room's id, on the room's floor nearest its middle |
-| `chests[]` | At most 128. A ward's chest: `id` (a to z, 0 to 9 and `_`, starting with a letter, at most 32, unique; saved: never change or reuse one), `ward` (by its name in `wards.json`), `at` (a block column inside the ward). It stands on the ward's highest floor in its column and has the ward's highest level. A test holds that each has a floor in the game's Keep |
+| `chests[]` | At most 128 together with the hidden rooms' chests (one per room of `keep.json`). A ward's chest: `id` (a to z, 0 to 9 and `_`, starting with a letter, at most 32, unique and no hidden room's id; saved: never change or reuse one), `ward` (by its name in `wards.json`), `at` (a block column inside the ward). It stands on the ward's highest floor in its column and has the ward's highest level. A test holds that each has a floor in the game's Keep |
 | `keys[]` | Optional, at most 64. A place a key of `keep.json` (`secrets.keys`) is found besides its rest: `key` (its id), and `chest` (an id of `chests`) or `ward` (by its name), not both, and `chance` (over 0, at most 1). A keeper who carries the key is not rolled for it |
 
 `bounties.json`:

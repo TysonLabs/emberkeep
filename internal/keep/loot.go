@@ -161,8 +161,16 @@ func (l *Loot) check(w *Wards, t *gear.Tuning, p *Plan) error {
 	if err := checkReward("secret_chest", l.SecretChest, t); err != nil {
 		errs = append(errs, err)
 	}
-	if len(l.Chests) > MaxChests {
-		bad("chests", "%d chests, at most %d", len(l.Chests), MaxChests)
+	// Each hidden room of the plan has a chest too, by the room's id: the
+	// ids are one list, and the game is told of them all in one message.
+	rooms := map[string]bool{}
+	if p != nil && p.Secrets != nil {
+		for _, r := range p.Secrets.Rooms {
+			rooms[r.ID] = true
+		}
+	}
+	if len(l.Chests)+len(rooms) > MaxChests {
+		bad("chests", "%d chests and %d hidden rooms' chests, at most %d", len(l.Chests), len(rooms), MaxChests)
 	}
 	wards := map[string]Ward{}
 	for _, wd := range w.Wards {
@@ -171,8 +179,8 @@ func (l *Loot) check(w *Wards, t *gear.Tuning, p *Plan) error {
 	ids := map[string]bool{}
 	for i, c := range l.Chests {
 		at := fmt.Sprintf("chests[%d]", i)
-		if !SecretIDOK(c.ID) || ids[c.ID] {
-			bad(at+".id", "%q is not an id (a to z, 0 to 9 and _) or is used twice", c.ID)
+		if !SecretIDOK(c.ID) || ids[c.ID] || rooms[c.ID] {
+			bad(at+".id", "%q is not an id (a to z, 0 to 9 and _), is used twice, or is a hidden room's of keep.json", c.ID)
 		}
 		ids[c.ID] = true
 		wd, ok := wards[c.Ward]

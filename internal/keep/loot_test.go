@@ -3,6 +3,7 @@ package keep
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -122,6 +123,7 @@ func TestLootAndBountiesMistakesAreRefused(t *testing.T) {
 		{"bounties", `"ward": "Barracks Ward", "creature": "cinderhound"`, `"ward": "Barracks Ward", "creature": "mire_newt"`, "bounties[2].goal.creature"},
 		{"bounties", `"ward": "Garden Ward", "count": 8`, `"ward": "Rose Ward", "count": 8`, "bounties[0].goal.ward"},
 		{"bounties", `"ward": "Middle Ward", "count": 1}`, `"ward": "Middle Ward", "count": 2}`, "bounties[7].goal"},
+		{"loot", `{"id": "garden_chest_west"`, `{"id": "herb_nook"`, "chests[0].id"},
 		{"loot", `"key": "gardeners_key", "chest"`, `"key": "golden_key", "chest"`, "keys[0].key"},
 		{"loot", `"chest": "garden_chest_east", "chance": 0.5`, `"chest": "garden_chest_far", "chance": 0.5`, "keys[0].chest"},
 		{"loot", `"chest": "garden_chest_east", "chance": 0.5`, `"chest": "garden_chest_east", "ward": "Garden Ward", "chance": 0.5`, "keys[0]: names a chest or a ward"},
@@ -272,5 +274,35 @@ func TestADayOfTheKeepFitsTheBossBand(t *testing.T) {
 		if o.Group == b.Groups && (o.Reward.PieceChance < 1 || o.Reward.UncommonShare < 1 || o.Reward.Slot != "weapon") {
 			t.Errorf("%s, a high bounty, does not give a sure uncommon weapon", o.ID)
 		}
+	}
+}
+
+// The wards' chests and the hidden rooms' are told in one message of at
+// most MaxChests: a loot.json whose chests and the plan's rooms are more
+// is refused.
+func TestTooManyChestsWithTheRoomsAreRefused(t *testing.T) {
+	w, err := ShippedWards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := ShippedLoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := MustShipped()
+	more := *l
+	more.Chests = nil
+	for i := range MaxChests - len(p.Secrets.Rooms) + 1 {
+		c := l.Chests[0]
+		c.ID = fmt.Sprintf("chest_%d", i)
+		more.Chests = append(more.Chests, c)
+	}
+	more.Keys = nil
+	if err := more.check(w, gear.Built(), p); err == nil || !strings.Contains(err.Error(), "hidden rooms' chests") {
+		t.Errorf("%d chests with %d rooms: %v", len(more.Chests), len(p.Secrets.Rooms), err)
+	}
+	more.Chests = more.Chests[1:]
+	if err := more.check(w, gear.Built(), p); err != nil {
+		t.Errorf("%d chests with %d rooms: %v", len(more.Chests), len(p.Secrets.Rooms), err)
 	}
 }
