@@ -1229,6 +1229,12 @@ keeper moves in the Heart.
 
 **K10, loot and bounties (#451).** Built:
 
+![K10: the quest board's bounties](images/keep-k10-board.jpg)
+
+![K10: a ward's chest, shut and glowing, then opened with its loot](images/keep-k10-chest.jpg)
+
+![K10: a ward creature's drop and a bounty done](images/keep-k10-drop.jpg)
+
 - **Chests** (`data/keep/loot.json`, read by `keep.ReadLoot`, checked by
   `playground -validate`): two in each ward, 12 in all, each keeper's
   own. Each opens once a day for each keeper, from 04:00 server time.
@@ -1251,6 +1257,10 @@ keeper moves in the Heart.
   (protocol 27); the server owns every chest, count and reward. How it
   works is "The Keep's loot and bounties" in
   [Architecture](architecture.md).
+- **In the game:** each keeper's chests drawn shut and glowing or open,
+  "Tab Open chest" beside one, "Tab Bounties" at the board, the board's
+  cards with Take it! and Claim!, and the tracker at the top left
+  ([UI](ui.md), "The Keep's chests and bounties").
 
 The numbers, by band of creature level (`loot.json`):
 

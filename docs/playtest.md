@@ -112,6 +112,21 @@ A taller world with smaller hexagons and a big Heart (#368).
   telegraph shows for everyone near. Report a creature stuck in a wall,
   one that walks in the air, a fall that sends you somewhere strange, or
   a lower frame rate in a ward.
+- **Chests, drops and bounties in the Keep (#451).** Each ward has two
+  chests on its ground, with a soft gold glow while they are yours to
+  open. Stand beside one: the prompt says "Tab Open chest". Tab opens it,
+  with XP and loot toasts; it then stays open for you ("Opened today")
+  until 4:00 the next morning, while a friend still finds it shut. Ward
+  creatures drop Ember Essence, materials and now and then a piece, for
+  every keeper in the ward. In the Hearthyard, stand at the quest board:
+  "Tab Bounties" opens the day's three bounties. Take one ("Take it!"),
+  do it (its count shows at the top left), and come back to press
+  "Claim!". With a friend in your party near you, their defeats count for
+  you too. Check: a family can reach weapon level 8 or 9 and an uncommon
+  weapon by doing the Keep for two or three days; a chest never gives
+  twice in a day; quitting and coming back keeps your bounties and opened
+  chests. Report a chest in a wall or in the air, a bounty that does not
+  count, or a reward that feels too small or too big.
 
 - **The Hearthyard (#429).** Go in through the Keep's gate: the hearth,
   then a fountain with a giant holding up a brazier of embers, houses,

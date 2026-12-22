@@ -121,14 +121,16 @@ type guide struct {
 	hearth hearthView
 	// party is the dungeon whose "Your Party" page is open (#326), or "".
 	party string
+	// board is the Keep's quest board, open in the Guide's frame (#451).
+	board bool
 }
 
-// pressTab is the Tab key: at a secret of the Keep it uses the secret
-// and the Guide stays shut (#444); anywhere else it opens or closes the
+// pressTab is the Tab key: at a secret or a chest of the Keep it uses it
+// and the Guide stays shut (#444, #451); anywhere else it opens or closes the
 // Guide. Only the key does this: the Guide button always opens the Guide.
 func (g *game) pressTab() {
-	if !g.inMenu() && g.useSecret() {
-		return
+	if !g.inMenu() && (g.useSecret() || g.pressKeep()) {
+		return // a secret, or a chest of the Keep (#451)
 	}
 	g.toggleGuide()
 }
@@ -169,6 +171,7 @@ func (g *game) toggleGuide() {
 	if a, ok := g.inArch(); ok {
 		g.openArch(a)
 	}
+	g.guide.board = g.atBoard() // at the Keep's quest board, its bounties (#451)
 	if g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth")
 		// Used beside the hearth, Tab opens the Hearth station: Back goes
@@ -248,6 +251,10 @@ func (s *scene) drawGuide(g *game) {
 	}
 	if g.guide.hearth.open {
 		s.drawHearth(g, p)
+		return
+	}
+	if g.guide.board {
+		s.drawBoard(g, p)
 		return
 	}
 	k.Label(p.X+codexEdge, p.Y+22, "GAME GUIDE", ui.Title, ui.Display, ui.Gold)

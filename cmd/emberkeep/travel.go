@@ -77,6 +77,9 @@ func (g *game) mayTravel() bool {
 	if _, _, ok := g.secretAt(); ok {
 		return true
 	}
+	if _, ok := g.chestAt(); ok || g.atBoard() {
+		return true
+	}
 	return g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth()
 }
 
@@ -87,6 +90,7 @@ func (g *game) closeMenu() {
 	g.myPage.asking = false
 	g.closePainter()
 	g.closeHearth()
+	g.guide.board = false // #451
 	g.settle()
 }
 
@@ -263,6 +267,12 @@ func (g *game) promptWord() string {
 	}
 	if _, w, ok := g.secretAt(); ok {
 		return w // Tab there uses the Keep's secret (#444)
+	}
+	if c, ok := g.chestAt(); ok {
+		return g.chestWord(c) // Tab there opens the Keep's chest (#451)
+	}
+	if g.atBoard() {
+		return "Bounties" // Tab there opens the Guide's Bounties page
 	}
 	return "Guide"
 }

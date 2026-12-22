@@ -1897,6 +1897,61 @@ Built from issue #444 (K8 of [The Keep](keep.md)). Code:
 - `-screenshot … -secrets open` opens every door and pulls every lever
   for a picture.
 
+### The Keep's chests and bounties
+
+Built from issue #451 (part K10 of the Keep). Code:
+`cmd/emberkeep/bounties.go`. The server owns every chest and bounty; the
+game only shows what it says.
+
+![The quest board: a bounty done, one on its way and one to take](images/keep-k10-board.jpg)
+
+- **A chest of the Keep** is a wooden chest with an iron band, drawn by
+  the game (not blocks). Each keeper sees their own: while it is theirs
+  to open, it is shut, with a gold clasp, a soft gold glow that breathes
+  and three small sparkles rising; once opened, its lid is up and it is
+  dark inside. A friend beside it may see it shut.
+- Beside a chest the prompt on the HUD is "Tab Open chest"; Tab asks the
+  server to open it. Opened, the prompt says "Opened today" (a ward's
+  chest) or "Opened" (a hidden room's chest, which opens once).
+- Opening one shows the toast [chest] "Chest opened!", the XP rising,
+  and the loot toasts ("Loot toasts"). Again the same day: [chest] "You
+  opened this chest already!" with "It fills again at 4:00" (the hour
+  from `data/keep/bounties.json`).
+
+![A ward's chest, still to open, and opened with its loot](images/keep-k10-chest.jpg)
+
+- **Drops:** what a ward's creature drops shows as the loot toasts; every
+  keeper in the ward gets their own.
+
+![A ward creature's drop and a bounty done](images/keep-k10-drop.jpg)
+
+- **The quest board** in the Hearthyard: beside it the prompt is "Tab
+  Bounties", and Tab opens BOUNTIES in the Guide's frame (Close, Tab or
+  Esc shut it). Under the title: "Take a bounty, do it, then come back
+  and claim your reward!", then the day's three bounties as cards, one
+  for each group ("Near the Hearthyard", "The middle wards", "High in the
+  Keep"; Small Strong, `textDim`). A card has its words (Body Strong),
+  once taken a bar with "n / N" (gold, green when done), the reward in a
+  line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
+  or `uncommon` when it is an Uncommon weapon), and one big button:
+  "Take it!" (Primary), "Claim!" (Positive, and the card's edge gold)
+  when done, "Keep going!" while counting, or "Claimed!" (`good`). Away
+  from the board the buttons are dim. At the bottom: "New bounties every
+  day at 4:00. Friends in your party near you count with you."
+- **The tracker** at the top left (clear of the small map, the secrets
+  tracker beside it and the loot toasts under it), while a bounty is taken and not claimed: [flag] "Bounties", then
+  a line for each: the goal in a few words ("Sproutlings", "Garden",
+  "Chests", "Reach Middle Ward") and "n/N", or "Claim!" in gold when it
+  is done. A line that just counted shows in `cream` for 0.4 s.
+- Its toasts, [scroll]: "Bounty taken!" with its words; done, the gold
+  banner "Bounty done!" and the toast with "Claim it at the quest board";
+  claimed, the banner "Bounty claimed!" and the reward's loot toasts; "Not
+  done yet: keep going!"; "Come a little closer!"; "The board has new
+  bounties today".
+- Pictures: `-screenshot … -menu board`; beside a chest, `-demo -fight
+  -menu chestopen` (seed 1: `-x 735.5 -z 861.5 -face 737.5,863.5`); in a
+  ward, `-demo -fight -ward-wait 4 -menu keepdrop`.
+
 ### Achievements
 
 Built from issue #90. Code: `cmd/emberkeep/goals.go`.
