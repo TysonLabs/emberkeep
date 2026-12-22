@@ -303,6 +303,9 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if showKeepLoot(g, what) {
+		return // #451
+	}
 	if what == "hearthlit" {
 		// No menu: the keeper's hearth with the Spring Ember in it (#325),
 		// seen from beside it.

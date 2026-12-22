@@ -304,6 +304,12 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnSecrets(e) // #444
 		case proto.SecretNote:
 			g.secretNote(e)
+		case proto.KeepChests:
+			g.learnKeepChests(e) // #451
+		case proto.KeepLedger:
+			g.learnKeepLedger(e)
+		case proto.KeepNote:
+			g.keepNote(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming

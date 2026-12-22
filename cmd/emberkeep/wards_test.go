@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -82,5 +83,34 @@ func TestDownedInAWardWaitsForAFriendThenWakesByTheHearth(t *testing.T) {
 	}
 	if g.revivesShown() != nil {
 		t.Error("revives still show out of the ward")
+	}
+}
+
+// A -ward-wait picture from a start in no ward (a roof, a wall top) gives
+// up with a word on where to start, instead of waiting for ever; in a
+// ward, or before the land is drawn, it keeps waiting (#451).
+func TestAWardWaitFromNoWardGivesUp(t *testing.T) {
+	old := wardWait
+	wardWait = 4
+	t.Cleanup(func() { wardWait = old })
+	clock := 100.0
+	g := &game{wall: func() float64 { return clock }}
+	if err := g.wardWaitOver(false); err != nil {
+		t.Fatalf("before the land is drawn: %v", err)
+	}
+	if err := g.wardWaitOver(true); err != nil {
+		t.Fatalf("as the land is drawn: %v", err)
+	}
+	clock += wardWaitMost - 1
+	if err := g.wardWaitOver(true); err != nil {
+		t.Fatalf("within the wait: %v", err)
+	}
+	clock += 2
+	if err := g.wardWaitOver(true); err == nil || !strings.Contains(err.Error(), "-x 736 -z 861") {
+		t.Errorf("past the wait in no ward: %v", err)
+	}
+	g.ward = &wardShown{name: "Garden Ward"}
+	if err := g.wardWaitOver(true); err != nil {
+		t.Errorf("in a ward: %v", err)
 	}
 }

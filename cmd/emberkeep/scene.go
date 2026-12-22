@@ -394,7 +394,11 @@ type scene struct {
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen      // what is in the world besides players
 	dprops map[int]proto.Prop // a dungeon's props (#324)
-	ground *impact.Shape
+	// keepChests are the Keep's chests near, as this keeper sees them, and
+	// keepChestT the time their glow breathes by (#451).
+	keepChests []keepChestShown
+	keepChestT float64
+	ground     *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
 	frames impact.Frames
@@ -962,6 +966,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	if len(s.dprops) > 0 {
 		drawProps(s.dprops)
+		rl.DrawRenderBatchActive()
+	}
+	if len(s.keepChests) > 0 {
+		drawKeepChests(s.keepChests, s.keepChestT)
 		rl.DrawRenderBatchActive()
 	}
 	if mark != nil && mark.copy != nil {

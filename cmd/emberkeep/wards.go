@@ -26,6 +26,28 @@ type wardShown struct {
 // a ward, then this many seconds more.
 var wardWait float64
 
+// wardWaitMost is how long a -ward-wait picture waits, once the land is
+// drawn, for the keeper to be in a ward before it gives up: a start on a
+// roof or a wall top is in no ward, and the keeper never walks (#451).
+const wardWaitMost = 20.0
+
+// wardWaitOver says why a -ward-wait picture cannot be taken: the land has
+// been drawn for wardWaitMost seconds and the keeper is still in no ward.
+// drawn says whether the land is drawn; the wait starts then.
+func (g *game) wardWaitOver(drawn bool) error {
+	if wardWait <= 0 || !drawn || g.ward != nil {
+		return nil
+	}
+	if g.wardWaitFrom == 0 {
+		g.wardWaitFrom = g.now()
+	}
+	if g.now()-g.wardWaitFrom < wardWaitMost {
+		return nil
+	}
+	p := g.player.Pos
+	return fmt.Errorf("-ward-wait: after %.0f s the keeper at %.1f, %.1f, %.1f is in no ward of the Keep: start on a ward's ground with -x and -z, for example -x 736 -z 861 in the Garden Ward of seed 1", wardWaitMost, p[0], p[1], p[2])
+}
+
 // maxWardLevel bounds the levels a WardState may name.
 const maxWardLevel = 100
 

@@ -41,6 +41,10 @@ func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 			}
 		case proto.Bar:
 			g.learnBar(e) // the bar the server keeps (#311)
+		case proto.KeepChests:
+			g.learnKeepChests(e) // #451
+		case proto.KeepLedger:
+			g.learnKeepLedger(e)
 		}
 	}
 	old := me
