@@ -169,6 +169,9 @@ type Server struct {
 	water    *flow.Water // moves the land's water (water.go, #388)
 	players  []*player   // by number, less one
 	dirty    bool        // something has changed since the last Snapshot
+	// upgradedFrom is the form of the file LoadFile upgraded the world
+	// from, 0 if none (save.go, #441).
+	upgradedFrom int
 	// open is which of the Keep's hidden rooms have their doors open, by
 	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
 	// secrets are in this land, worked out once.

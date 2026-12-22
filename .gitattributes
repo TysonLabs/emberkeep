@@ -2,3 +2,6 @@
 # tests compare data files byte for byte, and the game embeds them, so a
 # Windows checkout must have the same bytes as the source.
 * text=auto eol=lf
+
+# Saved worlds (internal/server/testdata/saves) are gzip: never touch their bytes.
+*.emberkeep binary

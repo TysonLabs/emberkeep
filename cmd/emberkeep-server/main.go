@@ -54,7 +54,14 @@ func open(dir string, seed uint, capacity int, logf func(string, ...any)) (*serv
 	switch {
 	case err == nil:
 		logf("loaded the world in %s: %d places (%v)", path, s.Capacity(), time.Since(began).Round(time.Millisecond))
+		if form := s.UpgradedFrom(); form != 0 {
+			logf("the world was saved in form %d and is upgraded to form %d; the file as it was is kept as %s", form, server.SaveForm, server.OldFormBackup(path, form))
+		}
 		return s, path, nil
+	case errors.Is(err, server.ErrNewWorld):
+		// Never write over a world a newer Emberkeep saved: it would lose
+		// what that version keeps.
+		return nil, "", fmt.Errorf("%s was saved by a newer Emberkeep, and this one cannot open it: %w.\nUpdate Emberkeep (the launcher gets the newest), then start the server again. The world is left as it is", path, err)
 	case errors.Is(err, server.ErrOldWorld):
 		// Never make a new world over an old one: the host moves it away.
 		// The launcher shows the last line.

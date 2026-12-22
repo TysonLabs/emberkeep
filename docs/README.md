@@ -13,10 +13,10 @@
 | [Tooling and data formats](tooling.md) | Every data file's format and version, what the design tools may import, checking a data folder with `playground -validate`, the design branch's check, what a format change needs, and how the server's tests run side by side |
 | [The playground](playground.md) | A tool that shows a character on its own: a window that follows a voxel editor as you save, and sheets of pictures of every side or of a movement moment by moment |
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
-| [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, and how to back it up |
+| [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, how an update upgrades it, and how to back it up |
 | [Playtesting](playtest.md) | How playtesters report what they see (the Playtest report form), and what to try in the current build |
 | [Logs](logs.md) | The log each program keeps, where the files are, what is and is not written in them, and what to send when something goes wrong |
-| [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan |
+| [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan, and how saved worlds carry forward from one version to the next |
 | [Roadmap](roadmap.md) | Milestones in build order, with the current status of each |
 
 ## Keeping these current

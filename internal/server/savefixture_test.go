@@ -1,0 +1,375 @@
+package server
+
+import (
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// floorForm is the oldest save form that loads (#441). It never goes up:
+// a world that loads in one release loads in every later one.
+const floorForm = 12
+
+// fixturePath names the saved world of a form in testdata/saves, and its
+// manifest.
+func fixturePath(form uint64) (world, manifest string) {
+	name := filepath.Join("testdata", "saves", fmt.Sprintf("form-%02d", form))
+	return name + ".emberkeep", name + ".json"
+}
+
+// readFixture reads the saved world of a form and its manifest.
+func readFixture(t *testing.T, form uint64) ([]byte, fixtureManifest) {
+	t.Helper()
+	path, manifest := fixturePath(form)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("form %d has no saved world in testdata/saves: %v", form, err)
+	}
+	js, err := os.ReadFile(manifest)
+	if err != nil {
+		t.Fatalf("form %d's saved world has no manifest: %v", form, err)
+	}
+	var m fixtureManifest
+	if err := json.Unmarshal(js, &m); err != nil {
+		t.Fatal(err)
+	}
+	return data, m
+}
+
+// fileForm reads the form a saved world's file says it is.
+func fileForm(t *testing.T, data []byte) uint64 {
+	t.Helper()
+	z, err := gzip.NewReader(bytes.NewReader(data[len(saveMagic):]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	form, err := binary.ReadUvarint(bufio.NewReader(z))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return form
+}
+
+// heartColumn reports whether a column is in the Heart.
+func heartColumn(l worldgen.Land, x, z int) bool { return l.KindAt(x, z) == worldgen.Heart }
+
+// plotsSame reports the first block, outside the Heart, in the chunks the
+// world was saved with, that differs between the world as read and as
+// loaded: players' land must be loaded block for block as it was saved.
+func plotsSame(l worldgen.Land, read, got *world.World) (diff [3]int, ok bool) {
+	n := world.ChunkSize
+	for _, c := range read.StoredChunks() {
+		for x := c[0] * n; x < (c[0]+1)*n; x++ {
+			for z := c[2] * n; z < (c[2]+1)*n; z++ {
+				if heartColumn(l, x, z) {
+					continue
+				}
+				for y := c[1] * n; y < (c[1]+1)*n; y++ {
+					if read.At(x, y, z) != got.At(x, y, z) || !reflect.DeepEqual(read.PartAt(x, y, z), got.PartAt(x, y, z)) {
+						return [3]int{x, y, z}, false
+					}
+				}
+			}
+		}
+	}
+	return [3]int{}, true
+}
+
+// Every save form from the floor on loads, upgraded to the form written
+// now (#441): each form's saved world in testdata/saves, written by the
+// build that brought in that form, keeps every player's land block for
+// block, their blueprints, own blocks, levels, gear, deeds and finds, and
+// gets the game's Keep in the Heart. A newer Keep generator (simulated by
+// another Keep Rev) makes only the Heart again.
+func TestEverySavedFormLoads(t *testing.T) {
+	t.Parallel()
+	for form := uint64(oldestForm); form <= saveForm; form++ {
+		t.Run(fmt.Sprintf("form %d", form), func(t *testing.T) {
+			t.Parallel()
+			data, m := readFixture(t, form)
+			if m.Form != form || fileForm(t, data) != form {
+				t.Fatalf("the saved world of form %d is form %d (manifest %d)", form, fileForm(t, data), m.Form)
+			}
+			for _, newerKeep := range []bool{false, true} {
+				l, err := decode(bytes.NewReader(data))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if l.form != form {
+					t.Fatalf("read as form %d", l.form)
+				}
+				read, readRev := l.s.world.Clone(), l.keepRev
+				if newerKeep {
+					// A world saved by a build with another Keep generator.
+					l.keepRev, readRev = "an older Keep/heart-0", "an older Keep/heart-0"
+				}
+				l.upgrade()
+				if l.form != saveForm {
+					t.Fatalf("upgraded to form %d, not %d", l.form, saveForm)
+				}
+				s := l.finish(0)
+				checkFixture(t, s, m, form)
+				if at, ok := plotsSame(s.land, read, s.world); !ok {
+					t.Errorf("newer Keep %v: the block at %v outside the Heart changed as the world loaded", newerKeep, at)
+				}
+				if readRev != s.land.KeepRev() {
+					// The Heart was made again: its middle is the game's Keep.
+					fresh := madeLand(s.land)
+					hx, hz := s.land.Grid().Centre(hexgrid.Hex{})
+					x, z := int(hx), int(hz)
+					for y := range world.WorldSizeY {
+						if s.world.At(x, y, z) != fresh.At(x, y, z) {
+							t.Fatalf("newer Keep %v: the Heart's middle at height %d is %v, not the game's Keep's %v", newerKeep, y, s.world.At(x, y, z), fresh.At(x, y, z))
+						}
+					}
+				}
+				// It is saved in the form written now, and loads again the same.
+				var buf bytes.Buffer
+				if _, err := s.Snapshot().WriteTo(&buf); err != nil {
+					t.Fatal(err)
+				}
+				if fileForm(t, buf.Bytes()) != saveForm {
+					t.Fatal("an upgraded world is not saved in the form written now")
+				}
+				again, err := Load(bytes.NewReader(buf.Bytes()), 0)
+				if err != nil {
+					t.Fatalf("the upgraded world, saved again, does not load: %v", err)
+				}
+				checkFixture(t, again, m, form)
+				if !again.world.Same(s.world) {
+					t.Error("the upgraded world, saved and loaded again, is not the same")
+				}
+			}
+		})
+	}
+}
+
+// checkFixture checks that a loaded server holds what a saved world's
+// manifest says it was saved with.
+func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
+	t.Helper()
+	if s.land.Seed != m.Seed || s.land.Players != m.Hexes || len(s.players) != len(m.Players) {
+		t.Fatalf("seed %d, %d hexagons, %d players; saved %d, %d, %d", s.land.Seed, s.land.Players, len(s.players), m.Seed, m.Hexes, len(m.Players))
+	}
+	for _, c := range m.Cells {
+		if got := s.world.At(c[0], c[1], c[2]); got != world.BlockID(c[3]) {
+			t.Errorf("the block at %v is %v, not %v", c[:3], got, c[3])
+		}
+	}
+	if !slices.Equal(s.openRooms(), m.Open) {
+		t.Errorf("the open doors are %v, not %v", s.openRooms(), m.Open)
+	}
+	for _, want := range m.Players {
+		p := s.named(want.Name)
+		if p == nil {
+			t.Errorf("%s is not in the loaded world", want.Name)
+			continue
+		}
+		got := fixturePlayer{Name: p.name, Level: p.char.Level, XP: p.char.XP, Blueprints: map[int]string{}, Blocks: map[int]string{},
+			Room: s.workshops[p.number] != nil, Pieces: len(p.kit.Pieces), Essence: p.kit.Essence, Fragments: p.kit.Fragments,
+			Embers: p.kit.Embers, Cleared: p.deeds.Cleared, Hearth: p.deeds.Hearth, Keys: p.finds.Keys, Found: p.finds.Found}
+		got.Chests, got.Bounties = ledgerIDs(p.ledger)
+		for slot, data := range p.blueprints {
+			if data != nil {
+				got.Blueprints[slot] = p.names[slot]
+			}
+		}
+		for slot, b := range p.blocks {
+			if b != nil {
+				got.Blocks[slot] = b.Name
+			}
+		}
+		for _, sl := range p.bar {
+			got.Bar = append(got.Bar, [2]int{int(sl.Kind), sl.Index})
+		}
+		same := got.Level == want.Level && got.XP == want.XP && maps.Equal(got.Blueprints, want.Blueprints) &&
+			maps.Equal(got.Blocks, want.Blocks) && got.Room == want.Room && slices.Equal(got.Bar, want.Bar) &&
+			got.Pieces == want.Pieces && got.Essence == want.Essence && got.Fragments == want.Fragments &&
+			got.Embers == want.Embers && slices.Equal(got.Cleared, want.Cleared) && got.Hearth == want.Hearth &&
+			slices.Equal(got.Keys, want.Keys) && slices.Equal(got.Found, want.Found) &&
+			slices.Equal(got.Chests, want.Chests) && slices.Equal(got.Bounties, want.Bounties)
+		if !same {
+			t.Errorf("form %d: %s loaded as\n%+v\nnot as saved\n%+v", form, want.Name, got, want)
+		}
+	}
+}
+
+// The save form cannot change without an upgrade and a saved world: each
+// form from the floor to the form written now has a step in upgrades and
+// a saved world in testdata/saves, and the floor never goes up (#441).
+// A pull request that changes the save form adds both
+// (docs/architecture.md, "Saved worlds carry forward").
+func TestTheSaveFormHasAnUpgradeAndAWorldForEachForm(t *testing.T) {
+	t.Parallel()
+	if oldestForm != floorForm {
+		t.Fatalf("the oldest form read is %d: worlds of forms %d on must always load", oldestForm, floorForm)
+	}
+	if len(upgrades) != saveForm-oldestForm {
+		t.Fatalf("%d upgrade steps for forms %d to %d: each form below %d needs one", len(upgrades), oldestForm, saveForm, saveForm)
+	}
+	for i, u := range upgrades {
+		if u.from != oldestForm+uint64(i) || u.step == nil || u.what == "" {
+			t.Errorf("upgrade step %d is from form %d, want %d, with a step and what it does", i, u.from, oldestForm+i)
+		}
+	}
+	for form := uint64(oldestForm); form <= saveForm; form++ {
+		path, manifest := fixturePath(form)
+		for _, p := range []string{path, manifest} {
+			if _, err := os.Stat(p); err != nil {
+				t.Errorf("form %d has no %s: write it with TestWriteSaveFixture (go test -tags fixturegen)", form, p)
+			}
+		}
+	}
+	if newer, _ := fixturePath(saveForm + 1); fileExists(newer) {
+		t.Errorf("%s is newer than the form written (%d)", newer, saveForm)
+	}
+}
+
+func fileExists(path string) bool { _, err := os.Stat(path); return err == nil }
+
+// Making the Heart again never changes players' land (#441): every block
+// outside the Heart is the same after a restamp, even blocks built right
+// at its edge and inside the box of columns the restamp looks at.
+func TestARestampNeverTouchesPlayersLand(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	l := s.land
+	// The Heart's land as it was before the Keep, and bricks in every
+	// column next to the Heart's edge along one row, on players' land.
+	hx, hz := heartMiddle(s)
+	ground := l.Ground(hx, hz)
+	for x := hx - 30; x < hx+30; x++ {
+		for z := hz - 30; z < hz+30; z++ {
+			for y := ground - 60; y < world.WorldSizeY; y++ {
+				s.world.Set(x, y, z, world.Air)
+			}
+		}
+	}
+	edge := 0
+	for x := hx; x < world.WorldSizeX-1 && edge < 3; x++ {
+		if heartColumn(l, x, hz) && !heartColumn(l, x+1, hz) {
+			for dz := -40; dz <= 40; dz++ {
+				if z := hz + dz; !heartColumn(l, x+1, z) {
+					s.world.Set(x+1, l.Ground(x+1, z)+1, z, world.Brick)
+					edge++
+				}
+			}
+			break
+		}
+	}
+	if edge == 0 {
+		t.Fatal("no column of players' land next to the Heart")
+	}
+	before := s.world.Clone()
+	x0, z0, x1, z1 := l.Restamp(s.world)
+	// Put the Heart's columns of the world before as they are now: then
+	// the worlds are the same if nothing outside the Heart changed.
+	changed := 0
+	for x := x0; x < x1; x++ {
+		for z := z0; z < z1; z++ {
+			if !heartColumn(l, x, z) {
+				continue
+			}
+			for y := range max(before.Ceiling(x, z), s.world.Ceiling(x, z)) {
+				if b := s.world.At(x, y, z); before.At(x, y, z) != b || before.PartAt(x, y, z) != nil {
+					before.Set(x, y, z, b)
+					changed++
+				}
+			}
+		}
+	}
+	if changed == 0 {
+		t.Fatal("the restamp changed nothing in the Heart")
+	}
+	if !before.Same(s.world) {
+		t.Error("the restamp changed a block outside the Heart")
+	}
+}
+
+// A world of an older form is copied beside its file before it is
+// upgraded, and the copy is kept through later saves (#441); a world of
+// the form written now is not copied.
+func TestAnUpgradedWorldKeepsItsOldFile(t *testing.T) {
+	t.Parallel()
+	old, _ := readFixture(t, 15)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "world.emberkeep")
+	if err := os.WriteFile(path, old, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := LoadFile(path, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup := OldFormBackup(path, 15)
+	if s.UpgradedFrom() != 15 || filepath.Base(backup) != "world.emberkeep.bak-form15" {
+		t.Fatalf("upgraded from %d, kept as %s", s.UpgradedFrom(), backup)
+	}
+	// Saved twice: the .bak of the last save is form 16 by then, but the
+	// copy of the form 15 file is as it was.
+	for range 2 {
+		if err := s.Snapshot().SaveFile(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, _ := os.ReadFile(backup); !bytes.Equal(got, old) {
+		t.Error("the copy of the form 15 file is not the file as it was")
+	}
+	again, err := LoadFile(path, 0)
+	if err != nil || again.UpgradedFrom() != 0 {
+		t.Fatalf("the saved world loads upgraded from %d: %v", again.UpgradedFrom(), err)
+	}
+	// A copy already there is kept: it is the first file of that form.
+	os.WriteFile(path, old, 0o644)
+	os.WriteFile(backup, []byte("the first copy"), 0o644)
+	if _, err := LoadFile(path, 0); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(backup); string(got) != "the first copy" {
+		t.Error("a copy already there was written over")
+	}
+	entries, _ := os.ReadDir(dir)
+	for _, e := range entries {
+		if e.Name()[0] == '.' {
+			t.Errorf("%s was left in the folder", e.Name())
+		}
+	}
+}
+
+// A world saved by a newer Emberkeep is refused with ErrNewWorld, and its
+// file is left as it is (#441).
+func TestAWorldOfANewerFormIsRefused(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	newer := formOne(saveForm + 1)
+	os.WriteFile(path, newer, 0o644)
+	_, err := LoadFile(path, 0)
+	if !errors.Is(err, ErrNewWorld) || !errors.Is(err, ErrSave) || errors.Is(err, ErrOldWorld) || !strings.Contains(err.Error(), "newer Emberkeep") {
+		t.Errorf("a newer world: %v", err)
+	}
+	if _, err := ReadLand(bytes.NewReader(newer)); !errors.Is(err, ErrNewWorld) {
+		t.Errorf("a newer world's land: %v", err)
+	}
+	if got, _ := os.ReadFile(path); !bytes.Equal(got, newer) {
+		t.Error("a newer world's file was changed")
+	}
+	entries, _ := os.ReadDir(filepath.Dir(path))
+	if len(entries) != 1 {
+		t.Errorf("the folder has %d files, not the world alone", len(entries))
+	}
+}

@@ -1,0 +1,151 @@
+{
+  "form": 17,
+  "commit": "ed08651",
+  "seed": 7,
+  "hexes": 2,
+  "players": [
+    {
+      "name": "Ann",
+      "level": 5,
+      "xp": 37,
+      "blueprints": {
+        "2": "Brick"
+      },
+      "blocks": {
+        "4": "Moss"
+      },
+      "room": true,
+      "bar": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "pieces": 9,
+      "essence": 12,
+      "fragments": 3,
+      "embers": 1,
+      "cleared": [
+        "glasshouse"
+      ],
+      "hearth": 1,
+      "keys": [
+        "smiths_key"
+      ],
+      "found": [
+        "herb_nook"
+      ],
+      "chests": [
+        "garden_chest_west"
+      ],
+      "bounties": [
+        "garden_sweep"
+      ]
+    },
+    {
+      "name": "Bob",
+      "level": 2,
+      "xp": 9,
+      "blueprints": {},
+      "blocks": {},
+      "room": false,
+      "bar": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "pieces": 9,
+      "essence": 4,
+      "fragments": 0,
+      "embers": 0,
+      "cleared": null,
+      "hearth": 0
+    }
+  ],
+  "cells": [
+    [
+      936,
+      188,
+      1575,
+      9
+    ],
+    [
+      936,
+      189,
+      1575,
+      9
+    ],
+    [
+      937,
+      188,
+      1575,
+      260
+    ],
+    [
+      803,
+      204,
+      1475,
+      9
+    ]
+  ],
+  "open": [
+    "herb_nook"
+  ]
+}

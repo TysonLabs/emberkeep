@@ -261,6 +261,12 @@ The same pull request:
 
 A change that only adds an optional field keeps the version.
 
+These are the data files. The saved world (`world.emberkeep`) has its own
+rule: every save form from 12 on loads in every later version, with an
+upgrade step and a saved world in `internal/server/testdata/saves` for
+each form (see "Saved worlds carry forward" in
+[Architecture](architecture.md)).
+
 ### Version history
 
 | File | Old → new | What changed | Pull request |

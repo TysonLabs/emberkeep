@@ -272,6 +272,9 @@ func TestAWorldOfAnOlderFormIsRefused(t *testing.T) {
 		if !errors.Is(err, ErrSave) || errors.Is(err, ErrOldWorld) || !strings.Contains(err.Error(), fmt.Sprintf("form %d", form)) {
 			t.Errorf("form %d loaded or was called old: %v", form, err)
 		}
+		if newer := form > saveForm; errors.Is(err, ErrNewWorld) != newer {
+			t.Errorf("form %d is called newer: %v", form, err)
+		}
 	}
 	// The form written now is read.
 	var saved bytes.Buffer

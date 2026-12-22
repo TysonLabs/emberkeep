@@ -257,7 +257,14 @@ The world is one file, `world.emberkeep`, in the server's folder.
   file is form 17: form 16 with each keeper's ledger in the Keep: the
   chests they opened and the bounties they took (#451). A form 16 world
   is read with nothing opened or taken.
-- **This server reads forms 12 to 17.** A form 12 world starts at 08:00.
+- **This server reads forms 12 to 17, and every later version reads them
+  too** (#441): from 1.0, an update never needs a new world. A world of an
+  older form is upgraded as it loads, and is saved in the new form at the
+  next save. Before that, the server copies the file as it was to
+  `world.emberkeep.bak-formN` (N its form) beside it, once, and its log
+  says so: to go back to the version before, put that copy in place of
+  `world.emberkeep`. If the copy cannot be made, the server does not
+  start. A form 12 world starts at 08:00.
   When a world's Keep is not this version's (a world of form 12 or 13
   has none), the server makes the Heart again with this version's Keep
   as it starts, and saves the world at once. Nobody can build in the
@@ -271,9 +278,12 @@ The world is one file, `world.emberkeep`, in the server's folder.
   older Emberkeep, and leaves the file as it is. Start a new world: in the
   launcher, make a New world on Worlds; for `emberkeep-server`, move
   `world.emberkeep` and `world.emberkeep.bak` out of its folder and start
-  it again. 0.8.6 can still open the old files. An older server cannot
-  read a newer form either, so do not go back to one with a world that
-  was saved by this version.
+  it again. 0.8.6 can still open the old files.
+- **A world saved by a newer Emberkeep is not opened.** The server does
+  not start, says to update Emberkeep, and leaves the file as it is. Do
+  not go back to an older version with a world a newer one has saved:
+  use the `.bak-formN` copy, or the launcher's copy from before the
+  update.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of
   `world.emberkeep`, and start it.

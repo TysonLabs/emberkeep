@@ -88,6 +88,14 @@ game design, the architecture decisions, and the roadmap.
   run the same code and get the same result.
 - Add new block types and atlas tiles at the end of their lists, so stored IDs
   stay stable.
+- Saved worlds carry forward (#441): every save form from 12 on must load in
+  every later version. A change of the save form adds, in the same pull
+  request, an upgrade step (`upgrades` in `internal/server/save.go`) and a
+  saved world of the new form in `internal/server/testdata/saves` (written by
+  `TestWriteSaveFixture`, `-tags fixturegen`); never drop a form or raise
+  `oldestForm`. A world generation change may rebuild only the Heart (the
+  Keep's restamp), never players' land. See "Saved worlds carry forward" in
+  `docs/architecture.md`.
 - A change in behaviour updates `docs/` and the README in the same pull request.
 - Any work on a screen, in the game or the launcher, follows `docs/ui.md`:
   its tokens, its interaction rules and its work packages. Where a
