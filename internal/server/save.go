@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -87,8 +88,14 @@ const (
 	// and the host starts a new world: forms 1 to 9 had players' plots
 	// where the Heart now is, and earlier forms' waterfalls are still
 	// water, which would pour out sideways once water flows.
+	//
+	// Saved worlds carry forward (#441): every form from oldestForm on is
+	// read, by upgrading it one form at a time (upgrades), and each has a
+	// saved world in testdata/saves that a test loads. A change of the
+	// save form adds an upgrade step and a saved world; it never drops a
+	// form (docs/architecture.md, "Saved worlds carry forward").
 	saveForm = 17
-	// oldestForm is the oldest form read.
+	// oldestForm is the oldest form read: the floor. It never goes up.
 	oldestForm = 12
 	// dayForm is the first form that holds the time of day.
 	dayForm = 13
@@ -130,6 +137,11 @@ var ErrSave = errors.New("server: not a saved world")
 // an older Emberkeep, before the land was laid out anew (#368). It
 // cannot be read into the new layout: the host starts a new world.
 var ErrOldWorld = errors.New("it was made by an older Emberkeep, before the land was laid out anew: start a new world")
+
+// ErrNewWorld is wrapped, with ErrSave, by the error for a world saved by
+// a newer Emberkeep, in a form this one does not know. It is never
+// loaded nor written over: the host updates Emberkeep.
+var ErrNewWorld = errors.New("it was made by a newer Emberkeep: update this one to open it")
 
 // savedPlayer is a player as a saved world holds them.
 type savedPlayer struct {
@@ -315,17 +327,88 @@ func (c *counter) Write(p []byte) (int, error) {
 	return n, err
 }
 
-// Load reads a saved world. If capacity is more than the hexagons the
+// Load reads a saved world. A world of an older form is upgraded to the
+// form written now as it is read, one form at a time (upgrades), and the
+// Heart is made again when the game's Keep is not the saved world's;
+// nothing else in it changes. If capacity is more than the hexagons the
 // saved world has, the land for the new places is added now, which takes
 // some seconds for each. A saved world never loses land: if capacity is
 // less, the server has room for as many players as there are hexagons.
 // Zero means: as the saved world has.
 func Load(r io.Reader, capacity int) (*Server, error) {
-	bad := func(what string, args ...any) (*Server, error) {
-		return nil, fmt.Errorf("%w: %s", ErrSave, fmt.Sprintf(what, args...))
-	}
+	s, _, err := load(r, capacity)
+	return s, err
+}
+
+// load is Load, and gives the form the world was saved in as well.
+func load(r io.Reader, capacity int) (*Server, uint64, error) {
 	if capacity < 0 || capacity > worldgen.MaxPlayers {
-		return nil, fmt.Errorf("server: the capacity must be from 1 to %d", worldgen.MaxPlayers)
+		return nil, 0, fmt.Errorf("server: the capacity must be from 1 to %d", worldgen.MaxPlayers)
+	}
+	l, err := decode(r)
+	if err != nil {
+		return nil, 0, err
+	}
+	form := l.form
+	l.upgrade()
+	return l.finish(capacity), form, nil
+}
+
+// loaded is a saved world as it is read: what its form holds, before it
+// is upgraded (loaded.upgrade) and made a running server (loaded.finish).
+type loaded struct {
+	form    uint64
+	s       *Server // its land, players and chunks
+	day     float64 // the phase of the day (dayForm on)
+	keepRev string  // the Keep in the Heart (keepForm on)
+	open    []string
+	waiting [][3]int
+}
+
+// An upgrade takes a world read in form from to form from+1: it gives
+// what the newer form adds the value an older world has. upgrades holds
+// one for each form from oldestForm up to saveForm, in order, and
+// TestTheSaveFormHasAnUpgradeAndAWorldForEachForm checks that it does.
+// A change of the save form adds a step here and a saved world in
+// testdata/saves (docs/architecture.md, "Saved worlds carry forward").
+type upgrade struct {
+	from uint64
+	what string
+	step func(*loaded)
+}
+
+var upgrades = []upgrade{
+	{12, "the time of day (#400): the data's start hour", func(l *loaded) { l.day = startPhase() }},
+	{13, "the Keep's Rev (#383): none, so the Heart gets the Keep", func(l *loaded) { l.keepRev = "" }},
+	// world.LoadChunk reads every chunk form, so the chunks stay as read
+	// and are written in chunk form 3 at the next save.
+	{14, "chunk form 3 (#423): chunks read in chunk form 2", func(*loaded) {}},
+	{15, "the Keep's secrets (#444): every door closed, nothing found", func(l *loaded) {
+		l.open = nil
+		for _, p := range l.s.players {
+			p.finds = keepplan.Finds{}
+		}
+	}},
+	{16, "each keeper's ledger (#451): no chest opened, no bounty taken", func(l *loaded) {
+		for _, p := range l.s.players {
+			p.ledger = keepplan.Ledger{}
+		}
+	}},
+}
+
+// upgrade takes the world to the form written now, one step at a time.
+func (l *loaded) upgrade() {
+	for l.form < saveForm {
+		upgrades[l.form-oldestForm].step(l)
+		l.form++
+	}
+}
+
+// decode reads a saved world as its form holds it. It trusts nothing in
+// the file.
+func decode(r io.Reader) (*loaded, error) {
+	bad := func(what string, args ...any) (*loaded, error) {
+		return nil, fmt.Errorf("%w: %s", ErrSave, fmt.Sprintf(what, args...))
 	}
 	magic := make([]byte, len(saveMagic))
 	if _, err := io.ReadFull(r, magic); err != nil || string(magic) != saveMagic {
@@ -370,7 +453,7 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	}
 	seed := uint32(num(math.MaxUint32))
 	hexes := int(num(worldgen.MaxPlayers))
-	day := startPhase()
+	var day float64 // the upgrade from form 12 gives a world the start hour
 	if form >= dayForm {
 		day = real()
 	}
@@ -393,7 +476,7 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 		return bad("its first numbers are wrong")
 	}
 	length, _ := dayLength(0)
-	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World), day: day, dayLength: length}
+	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World), dayLength: length}
 	for i := 0; i < count && failed == nil; i++ {
 		p := &player{number: i + 1}
 		copy(p.key[:], bytes(32))
@@ -552,12 +635,22 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	if failed != nil {
 		return bad("%v", failed)
 	}
-	if keepRev != s.land.KeepRev() {
+	return &loaded{form: form, s: s, day: day, keepRev: keepRev, open: open, waiting: waiting}, nil
+}
+
+// finish makes the world, upgraded to the form written now, a running
+// server: the Heart is made again if the game's Keep is not the world's
+// (worldgen.Land.Restamp, which leaves players' land alone), the doors
+// open again, and the land grows to capacity.
+func (l *loaded) finish(capacity int) *Server {
+	s := l.s
+	s.day = l.day
+	if l.keepRev != s.land.KeepRev() {
 		s.restampKeep()
 	}
 	// The doors open again by their rooms' ids, whether the Keep was made
 	// again or not; ids the Keep no longer has are forgotten.
-	for _, id := range open {
+	for _, id := range l.open {
 		if s.open == nil {
 			s.open = map[string]bool{}
 		}
@@ -579,10 +672,10 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	// whether the land was generated above or loaded from a save.
 	s.openGrounds()
 	s.startWater()
-	for _, c := range waiting {
+	for _, c := range l.waiting {
 		s.water.Wake(c)
 	}
-	return s, nil
+	return s
 }
 
 // SaveFile writes a snapshot to a file. The file is written under another
@@ -614,14 +707,72 @@ func (n *Snapshot) SaveFile(path string) error {
 	return os.Rename(tmp.Name(), path)
 }
 
-// LoadFile reads a saved world from a file. See Load.
+// LoadFile reads a saved world from a file. See Load. A world of an older
+// form is upgraded as it is read; before anything is written over it, the
+// file as it was is copied beside it as path.bak-formN (N its form), unless
+// that copy is there already. If the copy cannot be made, the world is not
+// loaded.
 func LoadFile(path string, capacity int) (*Server, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	return Load(bufio.NewReader(f), capacity)
+	s, form, err := load(bufio.NewReader(f), capacity)
+	f.Close()
+	if err != nil || form == saveForm {
+		return s, err
+	}
+	backup := OldFormBackup(path, int(form))
+	if err := copyOnce(path, backup); err != nil {
+		return nil, fmt.Errorf("the world is of an older form (%d) and is upgraded as it loads, but the file as it was could not be kept as %s first: %w", form, backup, err)
+	}
+	s.upgradedFrom = int(form)
+	return s, nil
+}
+
+// OldFormBackup names the copy LoadFile keeps of a world file of an older
+// form before it is upgraded.
+func OldFormBackup(path string, form int) string {
+	return fmt.Sprintf("%s.bak-form%d", path, form)
+}
+
+// UpgradedFrom gives the form of the file LoadFile upgraded the world
+// from, or 0 if the world was not upgraded.
+func (s *Server) UpgradedFrom() int { return s.upgradedFrom }
+
+// SaveForm is the form a saved world is written in now.
+const SaveForm = saveForm
+
+// copyOnce copies the file at from to a new file to, written under another
+// name and put in place in one step. A file already at to is kept.
+func copyOnce(from, to string) error {
+	if _, err := os.Lstat(to); err == nil {
+		return nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	src, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	tmp, err := os.CreateTemp(filepath.Dir(to), ".keeping-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name()) // does nothing once it has been renamed
+	if _, err := io.Copy(tmp, src); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), to)
 }
 
 // ReadLand reads only the first numbers of a saved world: its seed and
@@ -657,12 +808,14 @@ func ReadLand(r io.Reader) (worldgen.Land, error) {
 }
 
 // checkForm returns nil for the forms this server reads, ErrOldWorld (with
-// ErrSave) for a form an older Emberkeep wrote, and ErrSave for any other
-// number.
+// ErrSave) for a form an older Emberkeep wrote, ErrNewWorld (with ErrSave)
+// for a form a newer one wrote, and ErrSave for 0.
 func checkForm(form uint64) error {
 	switch {
 	case form >= 1 && form < oldestForm:
 		return fmt.Errorf("%w: form %d: %w", ErrSave, form, ErrOldWorld)
+	case form > saveForm && form <= math.MaxUint32:
+		return fmt.Errorf("%w: it is form %d, and this reads forms %d to %d: %w", ErrSave, form, oldestForm, saveForm, ErrNewWorld)
 	case form < oldestForm || form > saveForm:
 		return fmt.Errorf("%w: it is form %d, and this reads forms %d to %d", ErrSave, form, oldestForm, saveForm)
 	}

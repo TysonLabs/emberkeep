@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/binary"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/server"
 )
 
 func quiet(string, ...any) {}
@@ -83,5 +86,55 @@ func TestAnOldWorldIsNotOpened(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(path); !bytes.Equal(data, old.Bytes()) {
 		t.Error("an old world was written over")
+	}
+}
+
+// A world saved by a newer Emberkeep is not opened and not written over:
+// the host is told to update, on the last line, which the launcher shows
+// (#441).
+func TestANewerWorldIsNotOpened(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, worldFile)
+	var newer bytes.Buffer
+	newer.WriteString("EMBERKEEP-WORLD\n")
+	z := gzip.NewWriter(&newer)
+	for _, v := range []uint64{server.SaveForm + 1, 7, 1, 0, 0} {
+		z.Write(binary.AppendUvarint(nil, v))
+	}
+	z.Close()
+	os.WriteFile(path, newer.Bytes(), 0o644)
+	_, _, err := open(dir, 7, 1, quiet)
+	if err == nil {
+		t.Fatal("a newer world was opened")
+	}
+	lines := strings.Split(err.Error(), "\n")
+	if last := lines[len(lines)-1]; !strings.Contains(last, "Update Emberkeep") {
+		t.Errorf("the last line does not say to update: %q", last)
+	}
+	if data, _ := os.ReadFile(path); !bytes.Equal(data, newer.Bytes()) {
+		t.Error("a newer world was written over")
+	}
+}
+
+// A world of an older form opens, upgraded, and the log says where the
+// file as it was is kept (#441).
+func TestAnOlderFormIsUpgraded(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, worldFile)
+	old, err := os.ReadFile(filepath.Join("..", "..", "internal", "server", "testdata", "saves", "form-12.emberkeep"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(path, old, 0o644)
+	var logged []string
+	s, _, err := open(dir, 7, 0, func(f string, a ...any) { logged = append(logged, fmt.Sprintf(f, a...)) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.UpgradedFrom() != 12 || len(logged) != 2 || !strings.Contains(logged[1], worldFile+".bak-form12") {
+		t.Errorf("upgraded from %d, logged %q", s.UpgradedFrom(), logged)
+	}
+	if data, _ := os.ReadFile(path + ".bak-form12"); !bytes.Equal(data, old) {
+		t.Error("the form 12 file was not kept")
 	}
 }

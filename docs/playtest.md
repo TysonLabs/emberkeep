@@ -25,6 +25,15 @@ says so and stops. In the launcher, make a New world on Worlds; for
 of its folder. Keep the old files if you want them: 0.8.6 still opens
 them.
 
+**From 1.0, worlds carry forward** (#441). A world made from now on
+opens in every later version: the server upgrades it as it loads and
+keeps the file as it was beside it (`world.emberkeep.bak-form16`, for
+example). When the Keep changes, only the Heart is made again; your land,
+builds, blueprints, chests and keeper are as you left them. Report any
+world that does not open after an update, or anything on your land that
+changed. A world saved by a newer version is not opened by an older one:
+the server says to update.
+
 A taller world with smaller hexagons and a big Heart (#368).
 
 - **Smaller land.** Your hexagon is a quarter of what it was: 1.25 acres,

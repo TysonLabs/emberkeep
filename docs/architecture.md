@@ -1599,7 +1599,9 @@ stop cheating: it is there so that everyone in a world sees the same one.
   name and put in place in one step, and the file from before is kept
   beside it as `.bak`. A file that is damaged is refused and never loaded
   in part. Started with a bigger capacity, a saved world gains the land for
-  the new places; with a smaller one it loses nothing.
+  the new places; with a smaller one it loses nothing. Saved worlds carry
+  forward from one version to the next: see "Saved worlds carry forward".
+
 - **The messages as bytes** (`internal/wire`). Each message is a frame:
   four bytes of length, then the message, whose first byte says what it
   is. A server opens with a challenge: a number it has never sent before.
@@ -1670,6 +1672,65 @@ stop cheating: it is there so that everyone in a world sees the same one.
   server's log (`host.SaysListening`, `host.SaysJoinAt`) to know when
   players can join, and where.
 
+## Saved worlds carry forward (#441)
+
+From 1.0, an update never costs a family their world. The rule, for every
+pull request:
+
+- **Every save form from 12 on loads, for good.** `oldestForm` (12) is
+  the floor and never goes up. Forms 12 to 16 were written only by builds
+  of main before 1.0; 1.0 writes form 17, and every later form loads too. Forms 1 to
+  11 had another world (the land before #368, players' plots where the
+  Heart now is, still waterfalls): they cannot become a 1.0 world, and
+  `server.Load` refuses them with `ErrOldWorld`, whose message says to
+  start a new world. The file is left as it is.
+- **An older form is upgraded as it loads, one form at a time.**
+  `server.Load` reads the fields the file's form has (`decode`), then
+  runs the steps of `upgrades` from that form up to `saveForm`, each from
+  form N to N+1 (`loaded.upgrade`): a step gives what form N+1 adds the
+  value an older world has (the start hour, no Keep Rev, every door
+  closed, an empty ledger). Only then is the world made a running server
+  (`loaded.finish`).
+- **A change of the save form adds, in the same pull request,** a step in
+  `upgrades` and a saved world of the new form in
+  `internal/server/testdata/saves` (`form-NN.emberkeep` and its manifest
+  `form-NN.json`), written by
+  `go test -tags fixturegen -run TestWriteSaveFixture ./internal/server/ -args -fixture-commit <commit>`
+  (`savefixture_gen_test.go`; a new form's data goes in
+  `fixtureExtras`). The saved worlds of older forms are never written
+  again: each was written by the last build of main that wrote its form
+  (forms 12 to 16 at the commits before 13, 14, 15, 16 and 17 came in,
+  17 at ed08651); the commit is in each manifest.
+  `TestTheSaveFormHasAnUpgradeAndAWorldForEachForm` fails when either is
+  missing, or when the floor goes up. `TestEverySavedFormLoads` loads
+  every saved world and checks that the players' land is the same block
+  for block, that each player's blueprints, own blocks, build bar, levels,
+  gear, deeds, finds and ledger are as saved, and that the world saves again in
+  the form written now. A record inside the save with its own form
+  (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
+  chunk forms)
+  keeps reading its older forms the same way: the old saved worlds hold
+  them, so dropping one fails the test.
+- **A world generation change touches only the Heart.** Every chunk of a
+  saved world is in the file, so a change to how land is made never
+  reaches a saved world's players' land. The Heart is the server's own:
+  nobody builds in it, so when the game's Keep (`Land.KeepRev`: the plan,
+  the generator's version, which columns are the Heart's) is not the
+  saved world's, `Land.Restamp` makes the Heart again and leaves every
+  column outside it alone (`TestARestampNeverTouchesPlayersLand`,
+  and `TestEverySavedFormLoads` with a Keep Rev from another generator).
+  A generator change that must reach players' land (new caverns under a
+  plot, say) is not allowed: put it in the Heart, or in land added when
+  the server grows.
+- **The file as it was is kept.** Before the first save in the new form
+  writes over it, `server.LoadFile` copies an older form's file to
+  `world.emberkeep.bak-formN` (N its form), once; if the copy cannot be
+  made, the world is not loaded. The server's log says so.
+- **A newer form is refused.** A world saved by a newer Emberkeep is
+  refused with `ErrNewWorld` and never written over; the server says to
+  update Emberkeep.
+- The protocol may change in any version: games and servers update
+  together.
 ## Sparring (protocol 4)
 
 Sparring is a short run of creature waves in the training grounds. The
