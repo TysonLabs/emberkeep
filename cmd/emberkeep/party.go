@@ -69,15 +69,22 @@ func (g *game) partyHears(e proto.Event) bool {
 		}
 		return true
 	case proto.Revive:
-		d := g.dungeon
-		if d == nil || !finite(e.Share, e.Rate, e.At) || e.Share < 0 || e.Rate < 0 {
+		if (g.dungeon == nil && g.ward == nil) || !finite(e.Share, e.Rate, e.At) || e.Share < 0 || e.Rate < 0 {
 			return true
 		}
 		g.sclock.hear(g.now(), e.At)
-		if d.revives == nil {
-			d.revives = map[int]reviveShown{}
+		rv := reviveShown{share: min(1, e.Share), rate: e.Rate, at: g.sclock.local(e.At)}
+		if d := g.dungeon; d != nil {
+			if d.revives == nil {
+				d.revives = map[int]reviveShown{}
+			}
+			d.revives[e.Who] = rv
+		} else {
+			if g.ward.revives == nil {
+				g.ward.revives = map[int]reviveShown{}
+			}
+			g.ward.revives[e.Who] = rv // a ward of the Keep (#443)
 		}
-		d.revives[e.Who] = reviveShown{share: min(1, e.Share), rate: e.Rate, at: g.sclock.local(e.At)}
 		return true
 	case proto.Vitals:
 		g.friendSays(e.Who, e.Health, e.Most, false)
@@ -85,6 +92,9 @@ func (g *game) partyHears(e proto.Event) bool {
 		g.friendSays(e.Who, e.Health, 0, e.Health == 0)
 	case proto.Downed:
 		g.friendSays(e.Who, 0, 0, true)
+		if w := g.ward; w != nil {
+			delete(w.revives, e.Who)
+		}
 		if d := g.dungeon; d != nil && finite(e.At, e.UpAt) {
 			delete(d.revives, e.Who)
 			if e.Who == me {
@@ -93,6 +103,9 @@ func (g *game) partyHears(e proto.Event) bool {
 		}
 	case proto.Up:
 		g.friendSays(e.Who, e.Health, 0, false)
+		if w := g.ward; w != nil {
+			delete(w.revives, e.Who)
+		}
 		if d := g.dungeon; d != nil {
 			delete(d.revives, e.Who)
 		}
@@ -440,12 +453,13 @@ func drawReviveRing(scale, cx, cy, r float32, share float64) {
 // revive ring when a friend can help. There is no scrim.
 func (s *scene) drawHangOn(g *game, alpha float32) {
 	d := g.dungeon
-	if alpha <= 0 || d == nil {
+	if alpha <= 0 || d == nil && g.ward == nil {
 		return
 	}
+	wind := d != nil && d.wind // a ward has no second winds (#443)
 	k := s.hud
 	words := "Hang on! A friend can help you up!"
-	if d.wind {
+	if wind {
 		words = "Hang on!"
 	}
 	tw := k.Measure(words, ui.Title, ui.Display)
@@ -454,11 +468,11 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 	r := ui.Rect{X: (k.W() - w) / 2, Y: y + upTop, W: w, H: upTall}
 	k.Box(r, fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha), ui.SelectWidth)
 	ix, iy := r.X+upPad, r.Y+(upTall-40)/2
-	if d.wind {
+	if wind {
 		drawHearthEmber(k.Scale(), ix, iy, 40, alpha)
 	} else {
 		drawKneeling(k.Scale(), ix+4, iy+4, 32, fadedBy(ui.Cream, alpha))
-		if rv, ok := d.revives[me]; ok {
+		if rv, ok := g.revivesShown()[me]; ok {
 			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()))
 		}
 	}
@@ -481,11 +495,11 @@ func drawKneeling(scale, x, y, side float32, c color.RGBA) {
 // sky-blue revive ring round their heart, filling as they are helped up,
 // and "Help up!" under their name.
 func (s *scene) drawReviveMarks(g *game, cam *flycam.Camera) {
-	d := g.dungeon
 	run := g.fightRun()
-	if d == nil || run == nil {
+	if g.dungeon == nil && g.ward == nil || run == nil {
 		return
 	}
+	revives := g.revivesShown()
 	k := s.hud
 	lens := sparLens(cam)
 	for who, f := range run.fallen {
@@ -502,7 +516,7 @@ func (s *scene) drawReviveMarks(g *game, cam *flycam.Camera) {
 		const heart, gap, name = 32, 8, ui.Size(18)
 		cy := y - heart/2 - gap - float32(name)
 		share := 0.0
-		if rv, ok := d.revives[who]; ok {
+		if rv, ok := revives[who]; ok {
 			share = rv.now(g.now())
 		}
 		drawReviveRing(k.Scale(), x, cy, heart/2+10, share)

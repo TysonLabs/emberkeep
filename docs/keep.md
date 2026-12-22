@@ -1023,6 +1023,10 @@ few hundred more. The join is unchanged (+0 bytes).
 
 **K9, ward monsters (#443).** Built:
 
+![K9: coming into the Garden Ward, its banner and its creatures with their levels](images/keep-k9-ward.jpg)
+
+![K9: a sproutling's attack telegraphed on the ground under a keeper in the Garden Ward](images/keep-k9-fight.jpg)
+
 - **The wards** (`data/keep/wards.json`, read by `keep.ReadWards`, checked
   by `playground -validate`): six wards with their outlines, floors,
   levels, creatures and spawn points, 40 creatures in all.
@@ -1039,6 +1043,10 @@ few hundred more. The join is unchanged (+0 bytes).
 - **Waking and sleeping, the caps, interest management, the fall rule,
   strength and XP**: as "Monsters in the open world" above, and "The
   Keep's wards" in [Architecture](architecture.md).
+- **In the game** (protocol 25): coming into a ward shows its name and
+  enemy levels; downed there, "Hang on!" and a friend's revive ring as in
+  a dungeon; woken in the Hearthyard, "You woke by the hearth"
+  ([UI](ui.md), "Parties").
 - **Not built:** fighting mode is not kept out of the Hearthyard
   (decision log); towers, the wall-walk, the Underlake and the Ember
   Root have no wards yet; drops are K10's.

@@ -157,7 +157,8 @@ func (g *game) enters(e proto.Entered) bool {
 	g.trail.Clear()                               // so does the player's last blade ribbon
 	g.glows = impact.Glows{}                      // its flashes of light stay there too
 	g.target = target{}
-	g.dungeon, g.props = nil, nil // a run's state comes after Entered (#324)
+	g.dungeon, g.props = nil, nil    // a run's state comes after Entered (#324)
+	g.ward, g.wardBanners = nil, nil // and a ward's state and overlays (#443)
 	if g.at.realm == proto.Grounds && e.World == proto.Land {
 		g.stats.backs++
 	}

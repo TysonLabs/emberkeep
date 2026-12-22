@@ -448,6 +448,15 @@ func TestTheFallRuleInAWard(t *testing.T) {
 		kw := wardNamed(t, s, "Garden Ward")
 		stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
 		pass(s, 0.1)
+		told := false
+		for _, e := range s.Events(ann.who) {
+			if w, ok := e.(proto.WardState); ok && w == (proto.WardState{Name: kw.name, Levels: kw.levels}) {
+				told = true
+			}
+		}
+		if !told {
+			t.Fatal("Ann walking into the Garden Ward was not told its name and levels")
+		}
 		return s, kw, ann, bob
 	}
 	rules := (&Server{}).wardRules()
@@ -467,14 +476,17 @@ func TestTheFallRuleInAWard(t *testing.T) {
 		if p.down || p.health != p.most() || p.pos[0] != x || p.pos[2] != z || p.inWard != nil || s.inRun(p) {
 			t.Fatalf("Ann alone: down %v, health %d of %d, at %v (the Hearthyard %v, %v), in the ward %v", p.down, p.health, p.most(), p.pos, x, z, p.inWard != nil)
 		}
-		up := false
+		up, home := false, false
 		for _, e := range s.Events(ann.who) {
 			if u, ok := e.(proto.Up); ok && u.Who == ann.who && u.Pos == p.pos {
 				up = true
 			}
+			if w, ok := e.(proto.WardState); ok && w == (proto.WardState{Home: true}) {
+				home = up // after Up, so the game shows "You woke by the hearth"
+			}
 		}
-		if !up {
-			t.Error("Ann was not told she is up in the Hearthyard")
+		if !up || !home {
+			t.Errorf("Ann was told she is up in the Hearthyard %v, out of the ward by a fall %v", up, home)
 		}
 		// A Moved from where she knelt, sent before her game heard Up,
 		// does not put her back.

@@ -2149,6 +2149,14 @@ never "wipe".
   "Hang on!", then the banner [hearth ember] "Second wind!" (gold) as
   they get up and the count drops. Helped up by a friend: "Up you get!",
   as in Sparring.
+- **In a ward of the Keep** (#443): coming in, the banner with the
+  ward's name (Title, Display, gold) and "Enemy levels 1 to 3" (Body
+  Strong) under it, as a dungeon's start banner; walking out, nothing.
+  Down there: "Hang on! A friend can help you up!" with the kneeling
+  keeper and the revive ring, as in a dungeon, but no second winds.
+  Woken in the Hearthyard after a fall: the banner [hearth ember] "You
+  woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
+  `-x` and `-z` in a ward.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
   by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.
@@ -2647,6 +2655,7 @@ Not chosen: see "Open decisions".
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| Keep wards | A ward's banner with its name and enemy levels, "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
