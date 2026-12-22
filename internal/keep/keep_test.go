@@ -157,7 +157,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "b81ec827230239e76e0aad87bc3bd388", 7
+	const want, wantGenerator = "30a42600a8131687d98da4a47d543072", 8
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -179,6 +179,8 @@ func TestAMirroredPlanGivesMirroredBlocks(t *testing.T) {
 		t.Stair, t.StairWay, t.Doors = 0, "", nil
 		q.Towers = append(q.Towers, t)
 	}
+	// So are the secrets (K8): each ward hides its own.
+	q.Secrets = nil
 	q.Statues = nil
 	for _, st := range MustShipped().Statues {
 		if st.Pose != PoseFlame {

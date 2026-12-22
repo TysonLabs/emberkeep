@@ -82,6 +82,8 @@ func (p *Plan) overRock(land landFunc, out emit) {
 		c.spans(lift(out, c.Base))
 	}
 	p.pieceSpans(out)
+	// The secrets last: a room is cut into whatever stands round it.
+	p.secretSpans(out)
 }
 
 // lift gives the spans of a part standing at base: every height dy higher.

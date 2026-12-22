@@ -72,6 +72,7 @@ are in "Codex" in docs/ui.md.
 | `hit_enemy` | `dummy` | The player's own blow lands on it |
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
 | `see_season` | a season | Nothing yet: there are no seasons |
+| `find_secret` | a secret's id in `data/keep/keep.json`: a hidden room's or a key's | The server says the keeper found the room or has the key (#444). The entries are in `data/codex/keep.json`, "Secrets of the Keep"; a test holds that every room and key has one |
 
 A new weapon, world or thing needs its name added where the game calls
 `g.meet`, or its entry can never be found.

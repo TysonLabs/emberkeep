@@ -79,6 +79,16 @@ const (
 	BannerBlue
 	Bookshelf
 	StainedGlass
+	// The Keep's secrets (#444, docs/keep.md "Secrets"): a wall of cracked
+	// stone that a keeper pushes open, a lever (up, and pulled down with
+	// its knob glowing), a gold key on its rest and the gold lock of a
+	// locked door. Only the Keep is built of them, and only the server
+	// moves them.
+	CrackedStone
+	Lever
+	LeverPulled
+	GoldKey
+	GoldLock
 
 	blockCount // number of defined block types; keep last
 )
@@ -164,6 +174,11 @@ const (
 	TileBannerBlue
 	TileBookshelf
 	TileStainedGlass
+	TileCrackedStone
+	TileLever
+	TileLeverPulled
+	TileGoldKey
+	TileGoldLock
 
 	TileCount // number of tiles; keep last
 )
@@ -235,6 +250,11 @@ var blocks = [blockCount]blockInfo{
 	BannerBlue:    keepBlock("blue banner", TileBannerBlue),
 	Bookshelf:     {name: "bookshelf", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TilePlanks, FaceSide: TileBookshelf, FaceBottom: TilePlanks}, exposed: TileStoneExposed},
 	StainedGlass:  {name: "stained glass", solid: true, opaque: true, tiles: uniform(TileStainedGlass), exposed: TileStoneExposed, light: 7},
+	CrackedStone:  keepBlock("cracked keep stone", TileCrackedStone),
+	Lever:         {name: "lever", tiles: uniform(TileLever), light: 2, shape: leverShape(false)},
+	LeverPulled:   {name: "pulled lever", tiles: uniform(TileLeverPulled), light: 4, shape: leverShape(true)},
+	GoldKey:       {name: "gold key", tiles: uniform(TileGoldKey), light: 5, shape: keyShape},
+	GoldLock:      {name: "gold lock", solid: true, opaque: true, tiles: uniform(TileGoldLock), exposed: TileStoneExposed, light: 3},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.
@@ -252,6 +272,33 @@ var (
 		return y <= 5 && x >= 2 && x <= 5 && z >= 2 && z <= 5 || y >= 6 && x >= 3 && x <= 4 && z >= 3 && z <= 4
 	})
 )
+
+// leverShape is a lever on the floor: an iron plate 4 square and a
+// handle 2 square with a knob, standing up, or pulled down on its side
+// along x.
+func leverShape(pulled bool) *Part {
+	return shape(func(x, y, z int) bool {
+		if y == 0 && x >= 2 && x <= 5 && z >= 2 && z <= 5 {
+			return true // the plate
+		}
+		if !pulled {
+			return x >= 3 && x <= 4 && z >= 3 && z <= 4 && y <= 6 || y == 7 && x >= 2 && x <= 5 && z >= 2 && z <= 5 && (x == 3 || x == 4 || z == 3 || z == 4)
+		}
+		// Pulled: the handle lies over from the plate to the cell's side.
+		return y >= 1 && y <= 2 && z >= 3 && z <= 4 && x >= 4 || y >= 1 && y <= 3 && x == 7 && z >= 2 && z <= 5
+	})
+}
+
+// keyShape is a key lying on its rest: a ring, a shaft and two teeth.
+var keyShape = shape(func(x, y, z int) bool {
+	if y > 1 {
+		return false
+	}
+	ring := z >= 1 && z <= 3 && x >= 2 && x <= 5 && !(z == 2 && (x == 3 || x == 4))
+	shaft := x >= 3 && x <= 4 && z >= 4 && z <= 7
+	teeth := z >= 5 && z <= 6 && x == 5 || z == 7 && x == 5
+	return ring || shaft || teeth
+})
 
 // barsShape is a row of iron bars across the middle of the cell, along X
 // (or along Z): two upright bars, a quarter of a block apart, and two
@@ -291,9 +338,9 @@ var flowing = blockInfo{name: "water", tiles: [3]Tile{FaceTop: TileWater, FaceSi
 // Known reports whether b is a defined block type: a built-in one, or an
 // ID in the custom range (whether a player has painted it or not).
 // Keep says whether a block is one of the Keep's own (KeepStone to
-// Flagstone, and Plaster to StainedGlass): only the Keep is built of them.
+// Flagstone, and Plaster to GoldLock): only the Keep is built of them.
 func (b BlockID) Keep() bool {
-	return b >= KeepStone && b <= Flagstone || b >= Plaster && b <= StainedGlass
+	return b >= KeepStone && b <= Flagstone || b >= Plaster && b <= GoldLock
 }
 
 func (b BlockID) Known() bool { return b < blockCount || b.custom() }

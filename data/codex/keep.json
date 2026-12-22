@@ -1,0 +1,332 @@
+{
+  "$schema_version": 1,
+  "category": {
+    "id": "keep_secrets",
+    "name": "Secrets of the Keep",
+    "icon": "lock",
+    "order": 9
+  },
+  "entries": [
+    {
+      "id": "secret_herb_nook",
+      "name": "The Herbalist's Nook",
+      "icon": "search",
+      "chips": [
+        "Hidden room",
+        "Garden Ward"
+      ],
+      "summary": "A little room of herbs and ivy behind a cracked wall in the Garden Ward.",
+      "body": "A little room of herbs and ivy behind a cracked wall in the Garden Ward. The giants' gardener dried their herbs here, and the grass still grows on the floor.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "herb_nook"
+      },
+      "locked_hint": "Look for cracked stones in the Garden Ward's tower.",
+      "locked_chips": [
+        "Hidden room",
+        "Garden Ward"
+      ],
+      "order": 1
+    },
+    {
+      "id": "secret_root_store",
+      "name": "The Root Store",
+      "icon": "search",
+      "chips": [
+        "Hidden room",
+        "Garden Ward"
+      ],
+      "summary": "A cool store room inside the great west tower, full of the giants' chests and barrels.",
+      "body": "A cool store room inside the great west tower, full of the giants' chests and barrels. A lever hidden behind a blue banner opens its wall.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "root_store"
+      },
+      "locked_hint": "A banner in the Garden Ward hangs over something.",
+      "locked_chips": [
+        "Hidden room",
+        "Garden Ward"
+      ],
+      "order": 2
+    },
+    {
+      "id": "secret_quartermaster_store",
+      "name": "The Quartermaster's Store",
+      "icon": "search",
+      "chips": [
+        "Hidden room",
+        "Barracks Ward"
+      ],
+      "summary": "Where the giants' quartermaster kept spare things for the barracks: chests, barrels and crates, behind a wall of cracked stone..",
+      "body": "Where the giants' quartermaster kept spare things for the barracks: chests, barrels and crates, behind a wall of cracked stone.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "quartermaster_store"
+      },
+      "locked_hint": "Look for cracked stones in the Barracks Ward's tower.",
+      "locked_chips": [
+        "Hidden room",
+        "Barracks Ward"
+      ],
+      "order": 3
+    },
+    {
+      "id": "secret_captains_strongroom",
+      "name": "The Captain's Strongroom",
+      "icon": "lock",
+      "chips": [
+        "Hidden room",
+        "Barracks Ward"
+      ],
+      "summary": "The captain's strongroom in the great east tower, behind iron bars and a gold lock.",
+      "body": "The captain's strongroom in the great east tower, behind iron bars and a gold lock. The Smith made its key.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "captains_strongroom"
+      },
+      "locked_hint": "A gold lock in the east tower waits for the Smith's Key.",
+      "locked_chips": [
+        "Hidden room",
+        "Barracks Ward"
+      ],
+      "order": 4
+    },
+    {
+      "id": "secret_reading_nook",
+      "name": "The Reading Nook",
+      "icon": "book",
+      "chips": [
+        "Hidden room",
+        "Library Ward"
+      ],
+      "summary": "A quiet room of giant books behind a cracked wall, where the giants' children learned to read..",
+      "body": "A quiet room of giant books behind a cracked wall, where the giants' children learned to read.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "reading_nook"
+      },
+      "locked_hint": "Look for cracked stones in the Library Ward's tower.",
+      "locked_chips": [
+        "Hidden room",
+        "Library Ward"
+      ],
+      "order": 5
+    },
+    {
+      "id": "secret_locked_stacks",
+      "name": "The Locked Stacks",
+      "icon": "lock",
+      "chips": [
+        "Hidden room",
+        "Library Ward"
+      ],
+      "summary": "The library's oldest books, kept behind iron bars in the great north-west tower.",
+      "body": "The library's oldest books, kept behind iron bars in the great north-west tower. The Gardener kept its key, far away in the Garden Ward.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "locked_stacks"
+      },
+      "locked_hint": "A gold lock in the Library Ward waits for the Gardener's Key.",
+      "locked_chips": [
+        "Hidden room",
+        "Library Ward"
+      ],
+      "order": 6
+    },
+    {
+      "id": "secret_cold_furnace",
+      "name": "The Cold Furnace Room",
+      "icon": "flame",
+      "chips": [
+        "Hidden room",
+        "Forge Ward"
+      ],
+      "summary": "A room of old embers inside a tower of the Forge Ward.",
+      "body": "A room of old embers inside a tower of the Forge Ward. Mist breathes out of the cracks of its false wall, and a lever nearby opens it.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "cold_furnace"
+      },
+      "locked_hint": "Mist breathes from a wall in the Forge Ward.",
+      "locked_chips": [
+        "Hidden room",
+        "Forge Ward"
+      ],
+      "order": 7
+    },
+    {
+      "id": "secret_smiths_vault",
+      "name": "The Smith's Vault",
+      "icon": "lock",
+      "chips": [
+        "Hidden room",
+        "Forge Ward"
+      ],
+      "summary": "The Smith's vault in the great north-east tower, behind iron bars and a gold lock.",
+      "body": "The Smith's vault in the great north-east tower, behind iron bars and a gold lock. The Librarian kept its key among the books.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "smiths_vault"
+      },
+      "locked_hint": "A gold lock in the Forge Ward waits for the Librarian's Key.",
+      "locked_chips": [
+        "Hidden room",
+        "Forge Ward"
+      ],
+      "order": 8
+    },
+    {
+      "id": "secret_bell_ringers_hideaway",
+      "name": "The Bell-Ringer's Hideaway",
+      "icon": "flame",
+      "chips": [
+        "Hidden room",
+        "Spire Court"
+      ],
+      "summary": "A small room in the north wall tower where the giants' bell-ringer rested between the dawn and dusk bells.",
+      "body": "A small room in the north wall tower where the giants' bell-ringer rested between the dawn and dusk bells. Mist breathes from its cracked wall.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "bell_ringers_hideaway"
+      },
+      "locked_hint": "Mist breathes from a wall in the Spire Court.",
+      "locked_chips": [
+        "Hidden room",
+        "Spire Court"
+      ],
+      "order": 9
+    },
+    {
+      "id": "secret_scribes_cell",
+      "name": "The Scribe's Cell",
+      "icon": "book",
+      "chips": [
+        "Hidden room",
+        "the middle ward"
+      ],
+      "summary": "A scribe's cell of books inside the middle ward's west tower, opened by a lever behind a banner..",
+      "body": "A scribe's cell of books inside the middle ward's west tower, opened by a lever behind a banner.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "scribes_cell"
+      },
+      "locked_hint": "A banner on the middle ward hangs over something.",
+      "locked_chips": [
+        "Hidden room",
+        "the middle ward"
+      ],
+      "order": 10
+    },
+    {
+      "id": "secret_ember_shrine",
+      "name": "The Ember Shrine",
+      "icon": "flame",
+      "chips": [
+        "Hidden room",
+        "the middle ward"
+      ],
+      "summary": "A shrine of embers inside the middle ward's east tower.",
+      "body": "A shrine of embers inside the middle ward's east tower. Mist breathes out of its cracked wall, and the embers still glow.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "ember_shrine"
+      },
+      "locked_hint": "Mist breathes from a wall of the middle ward.",
+      "locked_chips": [
+        "Hidden room",
+        "the middle ward"
+      ],
+      "order": 11
+    },
+    {
+      "id": "secret_giants_toy_room",
+      "name": "The Giant Child's Toy Room",
+      "icon": "trophy",
+      "chips": [
+        "Hidden room",
+        "the middle ward"
+      ],
+      "summary": "A giant child hid their toy chests here, in the middle ward's north-west tower, behind a wall of cracked stone..",
+      "body": "A giant child hid their toy chests here, in the middle ward's north-west tower, behind a wall of cracked stone.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "giants_toy_room"
+      },
+      "locked_hint": "Look for cracked stones high on the middle ward.",
+      "locked_chips": [
+        "Hidden room",
+        "the middle ward"
+      ],
+      "order": 12
+    },
+    {
+      "id": "key_gardeners_key",
+      "name": "The Gardener's Key",
+      "icon": "lock",
+      "chips": [
+        "Key",
+        "Garden Ward"
+      ],
+      "summary": "A gold key the giants' gardener left on a stone in the Garden Ward.",
+      "body": "A gold key the giants' gardener left on a stone in the Garden Ward. It opens the Locked Stacks in the Library Ward.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "gardeners_key"
+      },
+      "locked_hint": "Something gold shines in the Garden Ward.",
+      "locked_chips": [
+        "Key"
+      ],
+      "see_also": [
+        "secret_locked_stacks"
+      ],
+      "order": 13
+    },
+    {
+      "id": "key_librarians_key",
+      "name": "The Librarian's Key",
+      "icon": "lock",
+      "chips": [
+        "Key",
+        "Library Ward"
+      ],
+      "summary": "A gold key the giants' librarian left on a stone in the Library Ward.",
+      "body": "A gold key the giants' librarian left on a stone in the Library Ward. It opens the Smith's Vault in the Forge Ward.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "librarians_key"
+      },
+      "locked_hint": "Something gold shines in the Library Ward.",
+      "locked_chips": [
+        "Key"
+      ],
+      "see_also": [
+        "secret_smiths_vault"
+      ],
+      "order": 14
+    },
+    {
+      "id": "key_smiths_key",
+      "name": "The Smith's Key",
+      "icon": "lock",
+      "chips": [
+        "Key",
+        "Forge Ward"
+      ],
+      "summary": "A gold key the giants' smith left on a stone in the Forge Ward.",
+      "body": "A gold key the giants' smith left on a stone in the Forge Ward. It opens the Captain's Strongroom in the Barracks Ward.",
+      "unlock": {
+        "type": "find_secret",
+        "target": "smiths_key"
+      },
+      "locked_hint": "Something gold shines in the Forge Ward.",
+      "locked_chips": [
+        "Key"
+      ],
+      "see_also": [
+        "secret_captains_strongroom"
+      ],
+      "order": 15
+    }
+  ]
+}

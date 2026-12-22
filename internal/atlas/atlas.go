@@ -532,6 +532,63 @@ func stainedGlass(px, py int) rgb {
 	return c.scale(0.85 + 0.2*noise(float64(px)/3, float64(py)/3, 112))
 }
 
+// crackedStone is keep stone split by dark cracks that zig-zag from
+// corner to corner, a little paler where the stone has worked loose: the
+// tell of a wall that can be pushed open.
+func crackedStone(px, py int) rgb {
+	c := keepStone(px, py)
+	for _, k := range [][4]int{{2, 3, 29, 27}, {30, 4, 6, 30}, {16, 0, 13, 15}} {
+		// The crack's line from (k0, k1) to (k2, k3), bent by noise.
+		t := float64(py-k[1]) / float64(k[3]-k[1])
+		if t < 0 || t > 1 {
+			continue
+		}
+		x := float64(k[0]) + t*float64(k[2]-k[0]) + 3*(noise(t*4, float64(k[0]), 113)-0.5)
+		if d := math.Abs(float64(px) - x); d < 1 {
+			return rgb{0.07, 0.07, 0.08}
+		} else if d < 2.2 {
+			c = c.scale(1.18)
+		}
+	}
+	return c
+}
+
+// lever is a lever's iron, with a red knob at the top of the tile.
+func lever(px, py int) rgb {
+	if py < 8 {
+		return rgb{0.70, 0.16, 0.12}.scale(0.85 + 0.3*hash(px, py, 114))
+	}
+	return rgb{0.22, 0.21, 0.23}.scale(0.8 + 0.3*hash(px, py, 115))
+}
+
+// leverPulled is a pulled lever: its iron warm and its knob glowing gold.
+func leverPulled(px, py int) rgb {
+	if py < 8 || px > 23 {
+		return rgb{0.98, 0.80, 0.34}.scale(0.9 + 0.15*hash(px, py, 116))
+	}
+	return rgb{0.30, 0.26, 0.22}.scale(0.8 + 0.3*hash(px, py, 117))
+}
+
+// goldKey is a key's bright gold, with a shine.
+func goldKey(px, py int) rgb {
+	shine := 0.85 + 0.3*noise(float64(px)/3, float64(py)/3, 118)
+	if (px+py)%11 == 0 {
+		shine = 1.25
+	}
+	return rgb{0.95, 0.74, 0.26}.scale(shine)
+}
+
+// goldLock is a gold lock plate on iron, a dark keyhole in its middle.
+func goldLock(px, py int) rgb {
+	if px < 4 || px > TileSize-5 || py < 4 || py > TileSize-5 {
+		return ironBars(px, py)
+	}
+	if math.Hypot(float64(px)-15.5, float64(py)-12.5) < 3 || px >= 14 && px <= 17 && py >= 12 && py <= 21 {
+		return rgb{0.06, 0.05, 0.04}
+	}
+	return goldKey(px, py).scale(0.9)
+}
+
 func abs(v int) int {
 	if v < 0 {
 		return -v
@@ -596,6 +653,12 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileBannerBlue:   bannerBlue,
 	world.TileBookshelf:    bookshelf,
 	world.TileStainedGlass: stainedGlass,
+	// The Keep's secrets (K8).
+	world.TileCrackedStone: crackedStone,
+	world.TileLever:        lever,
+	world.TileLeverPulled:  leverPulled,
+	world.TileGoldKey:      goldKey,
+	world.TileGoldLock:     goldLock,
 }
 
 func channel(v float64) uint8 {

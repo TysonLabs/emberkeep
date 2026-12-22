@@ -1146,6 +1146,28 @@ wall, dome and features 5 MB more, so no hall this size fits in the
 3 MB left as the world stores chunks today. #442 (palette storage for
 chunks of few kinds of block, in `internal/world`) is to win it back.
 
+**K8, secrets (#444), part 1: the plan and the blocks.** Built:
+
+- `keep.json` `secrets`: 12 hidden rooms in the walls of the wards and
+  the towers, 3 levers and 3 keys on pale stones in the ward buildings
+  ([Tooling](tooling.md#the-keeps-plan)). The reader checks them
+  strictly: ids, sizes, the Crag under them, block 511, rooms that meet,
+  a lever for every lever room, a room for every key.
+- Every door is stamped closed, with its tell: cracked stone (push), plain
+  stone with a lever near (two under a blue banner), or iron bars with a
+  gold lock (key). A test walks from the Hearthyard to every door, lever
+  and key, and into every room with its door opened.
+- The Codex has "Secrets of the Keep" (`data/codex/keep.json`): an entry
+  for each room and key, found by `find_secret`.
+- The blocks: Cracked Stone, Lever, Lever (pulled), Gold Key and Gold
+  Lock, at the end of the block list. The protocol is 26 (the new
+  blocks). The plan and the generator (8) changed, so a saved world's Keep
+  Rev differs and the server makes the Heart again on its next start.
+- Part 2 (the same stack) adds the server's state, the messages and the
+  game's prompts.
+
+![The secrets' tells, closed (left) and open (right)](images/keep-k8-secrets.jpg)
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -1157,7 +1179,7 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
 | K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **Built (#433).** **The caverns.** One great hall in the Crag under the Keep: the Underlake, three waterfalls from the roof, the Ember Root, the causeway, two tunnels from the Chasm and two wells from the Hearthyard | K2, #368 part 7 |
-| K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
+| K8 | **Being built (#444).** **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
 | K9 | **Built (#443).** **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling, interest management | K6, #367 part 2 |
 | K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
 | K11 | **Built (#432).** **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
