@@ -1,5 +1,36 @@
 [
   {
+    "version": "1.0.0",
+    "date": "2026-12-22",
+    "title": "The Keep is here!",
+    "new": [
+      "A giant castle, the Keep, stands in the Heart of the world. See it from your land, glowing at night!",
+      "Walk up to the Keep on its high Crag, with waterfalls pouring down. Go in through the gate to the Hearthyard, with a fountain, a giant and houses.",
+      "Climb the great stair to the Great Hall, with thrones and long tables. Climb the towers and walk along the walls.",
+      "Monsters live in six wards of the Keep. The higher you go, the stronger they get.",
+      "Find chests in every ward. Take a bounty from the quest board in the Hearthyard each day.",
+      "The Keep hides 12 secret rooms. Push a cracked stone, pull a lever, or find a gold key to open them.",
+      "A giant cavern lies under the Crag, with a lake, waterfalls and the glowing Ember Root.",
+      "16 new weapon skills! Each weapon learns new skills as it levels up. Press K to put them on your bar.",
+      "Day and night! A day lasts 20 minutes. Light torches and lanterns when it gets dark.",
+      "Rabbits, deer and birds live on the land. Fireflies and owls come out at night.",
+      "Water flows now! Dig a channel and watch it run, or build a dam."
+    ],
+    "better": [
+      "The world is bigger and taller, with the Keep in the middle. Your land sits in a ring round it.",
+      "Levels matter: each weapon level makes that weapon hit harder.",
+      "Every enemy shows its level, so you know which fights are a good match.",
+      "The Bow: hold for a full draw! It hits much harder than quick taps.",
+      "The Nature Elemental is ready for keepers who have levelled up.",
+      "Dig deep: caverns with lakes and glowing ore lie under your land."
+    ],
+    "fixed": [
+      "Joining a game sends less, so the land loads faster.",
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 1.0.0 is protocol 27 and does not play with 0.8.x players or servers, so update both the game and the server. 0.8.x worlds cannot be opened, because the world got bigger: start a new world. From 1.0 on, saved worlds carry forward to later versions; on an upgrade the server keeps a copy of the old file (world.emberkeep.bak-formN)."
+  },
+  {
     "version": "0.8.6",
     "date": "2026-12-20",
     "title": "Magic you can see!",

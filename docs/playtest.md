@@ -14,11 +14,11 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in 0.8.7
+## What to try in 1.0.0
 
-0.8.7 is protocol 27 (#443 added the Keep's ward banner, #444 its secrets, #451 its chests and bounties): it does not play with 0.8.6. Every game and server must update.
+1.0.0 is protocol 27 (#443 added the Keep's ward banner, #444 its secrets, #451 its chests and bounties): it does not play with 0.8.6. Every game and server must update.
 
-**A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
+**A new world is needed.** 1.0.0 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
 says so and stops. In the launcher, make a New world on Worlds; for
 `emberkeep-server`, move `world.emberkeep` and `world.emberkeep.bak` out
