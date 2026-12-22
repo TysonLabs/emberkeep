@@ -105,6 +105,14 @@ func overlaps(k Box, x, y, z int) bool {
 // the list as an edit near one does.
 func ChunksOf(cells [][3]int) [][3]int { return result(nil, cells, false).Chunks }
 
+// ChangedIn lists the chunks to draw again when the server itself changed
+// the blocks of the cells in w (the Keep's secret doors and levers, #444),
+// as an edit's Chunks does: with every chunk whose light may have changed,
+// glow says whether a glowing block came or went.
+func ChangedIn(w *world.World, cells [][3]int, glow bool) [][3]int {
+	return result(w, cells, glow).Chunks
+}
+
 // result lists the chunks to draw again for a set of changed cells: each
 // cell's own chunk, and the chunk next door for a cell on a chunk border,
 // because that neighbour's faces against the cell may now show or hide.

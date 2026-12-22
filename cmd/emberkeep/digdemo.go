@@ -15,11 +15,14 @@ import (
 // 4 more, and the picture waits digWait for the water to run in. Without
 // -dig the same place shows the pond before the digging.
 var (
-	digDemo    bool
-	springDemo bool       // -spring: a spring on a pillar at the -face column
-	digFrom    [2]float64 // -face, or the start
-	digTo      [2]float64 // the start: the trench runs this way if it can
-	dugAt      time.Time  // when the trench was dug
+	digDemo bool
+	// secretsDemo opens every hidden door of the Keep and pulls every
+	// lever before the picture (-secrets open, #444).
+	secretsDemo bool
+	springDemo  bool       // -spring: a spring on a pillar at the -face column
+	digFrom     [2]float64 // -face, or the start
+	digTo       [2]float64 // the start: the trench runs this way if it can
+	dugAt       time.Time  // when the trench was dug
 )
 
 // digWait is how long the -dig picture waits for the water: enough for

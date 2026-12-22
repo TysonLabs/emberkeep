@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -28,6 +29,8 @@ import (
 //	the phase of the day (#400; form 13 on; 8 bytes, a float64)
 //	(form 14 on) the Keep's Rev (worldgen.Land.KeepRev, #383): its
 //	length, then its bytes
+//	(form 16 on) the Keep's hidden rooms whose doors are open (#444), as
+//	keep.AppendIDs writes them: by the rooms' ids, not by blocks
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
 //	build.TakeBlueprint writes them (chunk form 3, world.AppendRuns);
@@ -41,7 +44,9 @@ import (
 //	(#322), then the record that progress.Character.Append writes, with
 //	its own form; how many bytes their gear has (#323), then the record
 //	that gear.Kit.Append writes; and how many bytes their dungeon deeds
-//	have (#324), then the record that dungeon.Deeds.Append writes
+//	have (#324), then the record that dungeon.Deeds.Append writes; and
+//	(form 16 on) how many bytes their finds in the Keep have (#444), then
+//	the record that keep.Finds.Append writes
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendRuns writes them, unpacked, since the save is gzipped
 //	whole (a chunk that is all one block, as most of the rock under the
@@ -59,7 +64,10 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written. Form 15 (#423) is form 14 with its
+	// saveForm is the form written. Form 16 (#444) is form 15 with the
+	// Keep's open doors and each player's finds in it (secretsForm); a
+	// form 15 world is read with every door closed and nothing found.
+	// Form 15 (#423) is form 14 with its
 	// chunks in chunk form 3 (world.AppendChunk: each in its shortest
 	// order), which an older game cannot read; forms 12 to 14 are read,
 	// their chunks in chunk form 2. Form 14 (#383) is form 13 with the
@@ -74,13 +82,18 @@ const (
 	// and the host starts a new world: forms 1 to 9 had players' plots
 	// where the Heart now is, and earlier forms' waterfalls are still
 	// water, which would pour out sideways once water flows.
-	saveForm = 15
+	saveForm = 16
 	// oldestForm is the oldest form read.
 	oldestForm = 12
 	// dayForm is the first form that holds the time of day.
 	dayForm = 13
 	// keepForm is the first form that holds the Keep's Rev.
 	keepForm = 14
+	// secretsForm is the first form that holds the Keep's secrets.
+	secretsForm = 16
+	// maxSavedFinds is the most bytes a player's finds may take in a file:
+	// far more than full lists need.
+	maxSavedFinds = 1 << 14
 	// maxKeepRev is the most bytes a Keep Rev may take in a file: far
 	// more than worldgen.Land.KeepRev gives.
 	maxKeepRev = 256
@@ -120,8 +133,9 @@ type savedPlayer struct {
 	blocks     [world.CustomSlots]*myblock.Block
 	bar        [proto.BarSlots]proto.BarSlot
 	char       progress.Character
-	kit        gear.Kit      // never changed once made, so shared
-	deeds      dungeon.Deeds // the same
+	kit        gear.Kit       // never changed once made, so shared
+	deeds      dungeon.Deeds  // the same
+	finds      keepplan.Finds // the same
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -130,9 +144,10 @@ type savedPlayer struct {
 type Snapshot struct {
 	seed    uint32
 	hexes   int
-	day     float64 // the phase of the day
-	form    uint64  // the form it is written in: saveForm, or a test's older one
-	keepRev string  // the Keep in the Heart (Land.KeepRev)
+	day     float64  // the phase of the day
+	form    uint64   // the form it is written in: saveForm, or a test's older one
+	keepRev string   // the Keep in the Heart (Land.KeepRev)
+	open    []string // the Keep's open doors, by room (Server.open)
 	players []savedPlayer
 	at      [][3]int
 	chunks  [][]byte
@@ -144,14 +159,14 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, keepRev: s.land.KeepRev(), form: saveForm, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), form: saveForm, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds, p.finds})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendRuns(nil, c[0], c[1], c[2]))
@@ -181,6 +196,9 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	if n.form >= keepForm {
 		num(uint64(len(n.keepRev)))
 		b.WriteString(n.keepRev)
+	}
+	if n.form >= secretsForm {
+		b.Write(keepplan.AppendIDs(nil, n.open))
 	}
 	num(uint64(len(n.players)))
 	for _, p := range n.players {
@@ -244,6 +262,11 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		record = p.deeds.Append(nil)
 		num(uint64(len(record)))
 		b.Write(record)
+		if n.form >= secretsForm {
+			record = p.finds.Append(nil)
+			num(uint64(len(record)))
+			b.Write(record)
+		}
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -338,6 +361,16 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	keepRev := "" // a world of form 12 or 13 has no Keep Rev
 	if form >= keepForm {
 		keepRev = string(bytes(num(maxKeepRev)))
+	}
+	var open []string // a world before form 16 has every door closed
+	if form >= secretsForm {
+		for i, n := uint64(0), num(keepplan.MaxSecrets); i < n && failed == nil; i++ {
+			id := string(bytes(num(keepplan.MaxSecretID)))
+			if failed == nil && (!keepplan.SecretIDOK(id) || len(open) > 0 && open[len(open)-1] >= id) {
+				failed = fmt.Errorf("an open door %q is not a room's id, or is out of order", id)
+			}
+			open = append(open, id)
+		}
 	}
 	count := int(num(uint64(hexes)))
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
@@ -440,6 +473,19 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 			}
 			p.deeds = d
 		}
+		if form >= secretsForm {
+			record = bytes(num(maxSavedFinds))
+			if failed == nil {
+				f, rest, err := keepplan.ReadFinds(record)
+				if err == nil && len(rest) > 0 {
+					err = fmt.Errorf("%d bytes after the record", len(rest))
+				}
+				if err != nil {
+					failed = fmt.Errorf("player %d's finds: %v", p.number, err)
+				}
+				p.finds = f
+			}
+		}
 		switch {
 		case failed != nil:
 		case !ok || name != raw:
@@ -479,6 +525,18 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	}
 	if keepRev != s.land.KeepRev() {
 		s.restampKeep()
+	}
+	// The doors open again by their rooms' ids, whether the Keep was made
+	// again or not; ids the Keep no longer has are forgotten.
+	for _, id := range open {
+		if s.open == nil {
+			s.open = map[string]bool{}
+		}
+		s.open[id] = true
+	}
+	s.layOpen()
+	for _, p := range s.players {
+		p.finds = s.keptFinds(p.finds)
 	}
 	for s.land.Players < capacity {
 		next, ok := s.land.Join(s.world)

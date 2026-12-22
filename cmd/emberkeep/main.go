@@ -144,6 +144,13 @@ func main() {
 	flag.Float64Var(&sparAt, "spar-at", -1, "with -spar-screen: seconds after the event the picture is taken (default: when the screen is settled), to check a motion")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	flag.BoolVar(&springDemo, "spring", false, "with -screenshot -face X,Z: put a spring on a pillar 2 blocks high at that column, and wait for its water to run over the ground before the picture (#388)")
+	flag.Func("secrets", "with -screenshot: open, to open every hidden door of the Keep and pull every lever before the picture (#444)", func(v string) error {
+		if v != "open" {
+			return errors.New("the only value is open")
+		}
+		secretsDemo = true
+		return nil
+	})
 	flag.BoolVar(&digDemo, "dig", false, "with -screenshot: dig a trench from the pond nearest the -face column (or the start) into its bank, and wait for the water to run in before the picture (#388)")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
@@ -457,6 +464,8 @@ type game struct {
 	wardBanners []dungeonBanner
 	props       map[int]proto.Prop
 	deeds       dungeon.Deeds
+	// secrets are the Keep's secrets and the keeper's own finds (#444).
+	secrets secretsTold
 	// party is the keeper's party, as the server last said; partyNote
 	// the party page's last word from it; friends the friends' health in
 	// the run (party.go, #326).
@@ -1958,7 +1967,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// Tab opens the Game Guide (guide.go), and closes it.
 			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
-				g.toggleGuide()
+				g.pressTab() // at a secret of the Keep, Tab uses it (#444)
 			}
 			// P, I and K open Character, Inventory and Talents & Abilities,
 			// and close them (#337). They do nothing while a name is typed,
@@ -2222,10 +2231,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawMicroBar(g) // #337: Character, Inventory, Talents & Abilities, Guide
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
+					sc.drawSecrets(g) // #444
 				}
 			} else if drawsBuildHUD(screenshot, demo) {
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
+					sc.drawSecrets(g) // #444
 				}
 				brush := g.brush
 				if g.chip {

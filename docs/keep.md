@@ -1,16 +1,17 @@
 # The Keep
 
 **Status: parts K1 (#383), K2 (#419), K3 (#420), K4 (#431), K5 (#429),
-K6 (#430), K9 (#443) and K11 (#432) built: the format, the tools, the
-structure of three climbing rings on the Crag, the Chasm, the Causeway up
-the cliff and the Rise, the Keep's own stone, roofs, turrets, lit windows
-and rocky cliff, the Keep seen from every plot with the Heartfire burning
-on the Spire, the Hearthyard with its dungeon arches, the Great Hall's
-furnishings, towers to climb, the gallery and the first pieces, the
-monsters of its wards, and its life (birds, the bell, sun shafts, spray,
-banners in the wind); the rest is a design spec, not built.** Issue #372,
-part 1 of the Keep epic #369. See "Built so far" below for what K1 to K6,
-K9 and K11 do. Design and content leads were out; the calls here were made by
+K6 (#430), K7 (#433), K8 (#444), K9 (#443) and K11 (#432) built: the
+format, the tools, the structure of three climbing rings on the Crag, the
+Chasm, the Causeway up the cliff and the Rise, the Keep's own stone,
+roofs, turrets, lit windows and rocky cliff, the Keep seen from every plot
+with the Heartfire burning on the Spire, the Hearthyard with its dungeon
+arches, the Great Hall's furnishings, towers to climb, the gallery and the
+first pieces, the caverns, 12 hidden rooms with levers, doors and keys,
+the monsters of its wards, and its life (birds, the bell, sun shafts,
+spray, banners in the wind); the rest is a design spec, not built.** Issue
+#372, part 1 of the Keep epic #369. See "Built so far" below for what K1
+to K9 and K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -346,18 +347,23 @@ when their parts are.
 
 ### Secrets
 
-- **Hidden rooms**: behind false walls opened by a lever, under the
-  Underlake's islands, at the top of the bell stair. About 24 in the
-  first build.
-- **Keys**: a key is found in one ward and opens a door in another (a
-  ward's own chest, a tower's top room). A key is a keeper's own and is
-  kept when they leave.
-- **Levers** open doors and bridges. The server moves the blocks for
-  everyone; a secret door stays open for 60 s, then closes again.
-- **Codex entries** for each secret room and each ward found
-  (`data/codex/places.json`).
+K8 (#444) built the first secrets; see [Built so far](#built-so-far).
+
+- **Hidden rooms**: behind cracked walls a keeper pushes open, behind
+  doors a lever opens, and behind locked doors of iron bars. 12 in the
+  first build; more later (under the Underlake's islands, at the top of
+  the bell stair).
+- **Keys**: a key is found in one ward and opens a door in another. A
+  key is a keeper's own and is kept when they leave. K8's keys rest on
+  pale stones in the wards; K10 can give them from chests and monsters
+  (a key's `sources`).
+- **Levers** open and close their doors. The server moves the blocks for
+  everyone. A lever door stays as it is left, and a lever does not close
+  it on a keeper inside (K8's change: no 60 s close).
+- **Codex entries** for each hidden room and each key, in "Secrets of the
+  Keep" (`data/codex/keep.json`).
 - Some secrets open only at a later tier (a door sealed with frost until
-  the Winter tier, say).
+  the Winter tier, say). Not built.
 
 ### Loot for each keeper
 
@@ -1146,27 +1152,59 @@ wall, dome and features 5 MB more, so no hall this size fits in the
 3 MB left as the world stores chunks today. #442 (palette storage for
 chunks of few kinds of block, in `internal/world`) is to win it back.
 
-**K8, secrets (#444), part 1: the plan and the blocks.** Built:
+**K8, secrets (#444).** Built:
 
-- `keep.json` `secrets`: 12 hidden rooms in the walls of the wards and
-  the towers, 3 levers and 3 keys on pale stones in the ward buildings
-  ([Tooling](tooling.md#the-keeps-plan)). The reader checks them
-  strictly: ids, sizes, the Crag under them, block 511, rooms that meet,
-  a lever for every lever room, a room for every key.
-- Every door is stamped closed, with its tell: cracked stone (push), plain
-  stone with a lever near (two under a blue banner), or iron bars with a
-  gold lock (key). A test walks from the Hearthyard to every door, lever
-  and key, and into every room with its door opened.
-- The Codex has "Secrets of the Keep" (`data/codex/keep.json`): an entry
-  for each room and key, found by `find_secret`.
-- The blocks: Cracked Stone, Lever, Lever (pulled), Gold Key and Gold
-  Lock, at the end of the block list. The protocol is 26 (the new
-  blocks). The plan and the generator (8) changed, so a saved world's Keep
-  Rev differs and the server makes the Heart again on its next start.
-- Part 2 (the same stack) adds the server's state, the messages and the
-  game's prompts.
+- **12 hidden rooms** in the walls of the wards and the towers
+  (`keep.json` `secrets.rooms`), each with a name, a mossy stone shell, a
+  floor of flagstones, two lanterns and its dressing: treasure (chests and
+  gold), books, a shrine (embers and banners) or a garden. Each stays
+  inside the Keep's stone and under block 511, and a test walks from the
+  Hearthyard to every door, lever and key, and into every room.
+- **Three ways in**, each with a tell a young keeper can see:
+  - **Push**: a wall of cracked stone. Tab pushes it open for good.
+  - **Lever**: a plain stone door, its lever near it (two under a blue
+    banner). Tab at the lever opens the door; Tab again closes it. The
+    lever does not close the door while a keeper is inside, in the
+    passage or in the doorway.
+  - **Key**: iron bars with a gold lock. Tab with the right key opens it
+    for good; without it, the game says which key opens it.
+  - Three doors breathe a draught of mist while they are closed (`mist`).
+- **3 keys**, the Gardener's, the Librarian's and the Smith's, each on a
+  pale stone in a ward building. Tab takes it. A key is the keeper's own
+  and is kept: each keeper takes their own, the stone keeps the key for
+  the next keeper, and a door opened with a key stays open for everyone.
+  A key's `sources` list where it is found; K8 has only `rest`, and K10
+  adds chests and monsters by calling the server's `giveKey`.
+- **Found**: a keeper who walks into a hidden room finds it, once: a
+  banner ("Secret found! …"), 25 XP (`xp`), its Codex entry, and a note
+  to the keepers near (48 blocks). Taking a key finds its Codex entry.
+- **Shared, server-owned state**: which doors are open is the world's
+  (saved); which keys a keeper has and which rooms they found are the
+  keeper's (saved). Every keeper near sees a door move and gets a toast
+  that names who moved it. State is kept by each secret's `id`, not by
+  its blocks: a Keep made again (`Restamp`) lays every door closed, then
+  the server opens the ones its save names. An id the plan no longer has
+  is forgotten, so a removed room never breaks a save.
+- **The tracker**: in the Keep, a small panel beside the small map shows
+  "Secrets n / 12" and a key for each key, gold when the keeper has it.
+- **The blocks**: Cracked Stone, Lever, Lever (pulled), Gold Key and Gold
+  Lock, at the end of the block list.
+- The protocol is 26 (the new messages `UseSecret`, `Secrets` and
+  `SecretNote`, and the new blocks). The save form is 16 (the open doors,
+  and each keeper's keys and found rooms). The plan and the generator (8)
+  changed, so a saved world's Keep Rev differs and the server makes the
+  Heart again on its next start; its doors stay open.
 
-![The secrets' tells, closed (left) and open (right)](images/keep-k8-secrets.jpg)
+![The secrets before and after: a cracked wall, a lever under a banner, a locked door of iron bars, a door with mist](images/keep-k8-secrets.jpg)
+
+![Inside two hidden rooms, a key on its stone, and the tracker](images/keep-k8-inside.jpg)
+
+**Measured (K8)** (Apple M3 Max, the Keep stamped alone, 21 December
+2026): the secrets add 2.6 KB (+0.8%) to the Keep's chunk bytes sent on
+join and 2.2 KB (+1.3%) to its gzipped save. A keeper's saved finds are
+at most 64 ids each. Doors and levers cost nothing a tick: the server
+checks them only when a keeper uses one, and finds rooms only when a
+keeper moves in the Heart.
 
 ## Build order (one pull request each)
 
@@ -1179,7 +1217,7 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
 | K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **Built (#433).** **The caverns.** One great hall in the Crag under the Keep: the Underlake, three waterfalls from the roof, the Ember Root, the causeway, two tunnels from the Chasm and two wells from the Hearthyard | K2, #368 part 7 |
-| K8 | **Being built (#444).** **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
+| K8 | **Built (#444).** **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
 | K9 | **Built (#443).** **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling, interest management | K6, #367 part 2 |
 | K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
 | K11 | **Built (#432).** **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
@@ -1198,6 +1236,20 @@ Each part updates this file (its section says "Built"), design.md, and
 - Whether a keeper can fall from the Spire (today a fall does no harm).
 
 ## Decision log
+
+- K8 (#444), engineering's calls with design out (FYI on #369):
+  - A lever door toggles and stays as it is left, instead of closing
+    after 60 s: a young keeper is never shut in or raced, and a lever
+    refuses to close a door on a keeper inside.
+  - Keys are each keeper's own and kept, and the rest keeps its key for
+    the next keeper: no keeper takes a key away from a friend, and a door
+    opened with a key stays open for everyone.
+  - A third way in, the cracked wall a keeper pushes: the easiest secret,
+    for the youngest keepers.
+  - 12 rooms, not about 24: each with its own tell and dressing, inside
+    the join budget. More come with the caverns and later parts.
+  - 25 XP once a room for each keeper; chests in the rooms are set
+    dressing until K10.
 
 - K4 (#431), engineering's calls with design out (FYI on #369):
   - The far piece is round, the columns of chunks within the Crag's

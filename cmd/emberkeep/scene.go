@@ -1042,6 +1042,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	if !underwater {
 		s.alive.drawSpray(lens, s.glow(), s.day.tint, rl.GetTime())
+		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444
 		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))
 		s.drawFarLights(eye, ahead, aspect)
 		s.drawBeacons(lens)
