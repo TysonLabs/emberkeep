@@ -191,7 +191,7 @@ func (v *detailView) enter(realm int, l worldgen.Land) {
 
 // setQuality takes up the Detail setting. Between Off and any other the
 // land must be meshed again (takeAgain): the split of Opaque and Dressed
-// changes. Among Low, Medium and High only cells are freed or made.
+// changes. Among the others only cells are freed or made.
 func (v *detailView) setQuality(q detail.Quality) {
 	if v == nil || q == v.quality {
 		return

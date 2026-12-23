@@ -836,7 +836,7 @@ In the client:
     `detailView.enter(realm, land)` when the new one is whole and before
     it is meshed, so a dungeon's or the grounds' places
     (`detail.RegisterRealm`) are found in its own blocks.
-  - **`-detail off|low|medium|high`** sets the quality for one run and
+  - **`-detail off|low|medium|high|ultra`** sets the quality for one run and
     does not change the setting; without it the Settings choice is used,
     and High when there is none. A picture (`-screenshot`) waits until
     every cell in reach holds its detail.

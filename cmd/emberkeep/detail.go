@@ -121,17 +121,17 @@ func chunkBuilder(l look, shown int, dressed mesh.Dresser) mesh.Builder {
 }
 
 // detailDescription is the dim line under the Detail setting.
-const detailDescription = "How finely the world is drawn, and how far. Low or Off can help a slow computer."
+const detailDescription = "How finely the world is drawn. Ultra is for a fast computer, Low for a slow one."
 
 // detailNames are the Detail setting's buttons, left to right: the finest
 // first, as Effects has them.
-var detailNames = []string{"High", "Medium", "Low", "Off"}
+var detailNames = []string{"Ultra", "High", "Medium", "Low", "Off"}
 
 // detailChoice gives the button of a quality, and detailOf the quality of
 // a button.
-func detailChoice(q detail.Quality) int { return int(detail.High - q) }
+func detailChoice(q detail.Quality) int { return int(detail.Ultra - q) }
 func detailOf(button int) detail.Quality {
-	return detail.High - detail.Quality(min(max(button, 0), int(detail.High)))
+	return detail.Ultra - detail.Quality(min(max(button, 0), int(detail.Ultra)))
 }
 
 // detailOverride is the -detail flag: the quality of this run whatever
@@ -146,7 +146,7 @@ func parseDetailFlag(s string) error {
 	}
 	q, err := detail.ParseQuality(s)
 	if err != nil {
-		return fmt.Errorf("-detail must be off, low, medium or high")
+		return fmt.Errorf("-detail must be off, low, medium, high or ultra")
 	}
 	detailOverride = &q
 	return nil

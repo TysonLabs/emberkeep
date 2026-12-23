@@ -586,7 +586,7 @@ of its nearest point to the eye (`Cell.Distance`):
 - **Uploads have their own budget in play.** The 12 ms of `uploadBudget`
   and `takeMeshes` are for loading the land, take `mesh.Result` only, and
   are not used in play (`scene.collect` takes everything). Detail sends at
-  most `Policy.UploadBytes` of vertex data a frame (1 MB; 2 MB on High),
+  most `Policy.UploadBytes` of vertex data a frame (1 MB; 2 MB on High, 8 MB on Ultra),
   **the frame's first upload included**; what is left waits for the next
   frame. One vertex array is at most 0.6 MB, so every frame can send one,
   and a large cell goes over several frames. A cell is swapped in when all
@@ -622,15 +622,20 @@ Only meshes are kept. Grids and `Dressed` live for one build.
 
 ## Budgets (proposed, not measured)
 
-| | Off | Low | Medium | High |
-|---|---|---|---|---|
-| Full (3 cm) to | - | - | 32 | 48 blocks |
-| Fine (6 cm) to | - | 32 | 64 | 96 |
-| Coarse (12 cm) to | - | 64 | 128 | 192 |
-| Quads held (`MaxQuads`) | 0 | 320,000 | 1,000,000 | 2,400,000 |
-| On the card, at 144 bytes | 0 | 46 MB | 144 MB | 346 MB |
-| Jobs at once | - | 1 | 2 | 4 |
-| Upload a frame | - | 1 MB | 1 MB | 2 MB |
+| | Off | Low | Medium | High | Ultra |
+|---|---|---|---|---|---|
+| Full (3 cm) to | - | - | 32 | 48 blocks | 192 |
+| Fine (6 cm) to | - | 32 | 64 | 96 | 192 |
+| Coarse (12 cm) to | - | 64 | 128 | 192 | 192 (never drawn) |
+| Quads held (`MaxQuads`) | 0 | 320,000 | 1,000,000 | 2,400,000 | 6,000,000 |
+| On the card, at 144 bytes | 0 | 46 MB | 144 MB | 346 MB | 864 MB |
+| Jobs at once | - | 1 | 2 | 4 | 8 |
+| Upload a frame | - | 1 MB | 1 MB | 2 MB | 8 MB |
+
+High is the default. **Ultra** is for a strong machine: every cell in
+reach has its 6 cm cubes and its 3 cm pieces, and past 192 blocks the
+world is plain, as at High. A recipe that is plain at Coarse is in detail
+at every distance there.
 
 **The load, counted.** The review counted the sides that can be seen of
 the blocks HOUSE is to dress (the Keep's three stones, slate, roof tile,
@@ -694,7 +699,7 @@ a 5120x1440 window, noon, two runs of each (the last three rows one run):
 
 `MaxQuads` is one number for every builder, so it is shared out here, in
 hundredths. A builder's work must fit its share **from every one of the
-six fixed views, at every quality**; the views and the share of what is
+six fixed views, at Low, Medium and High**; the views and the share of what is
 built are in `internal/detail/dress/kit_test.go` (`kitViews`,
 `kitAllotment`), and `TestTheQuadsHeldAtTheViewsFitTheirShare` counts the
 quads a client would hold there (every cell within Coarse's reach at its
@@ -732,6 +737,14 @@ the real light**, and what is built may grow only a little: a builder of the sha
 and no more. Wave 1 held 1,042,506 at High in a street view near this
 one; the room came from stone, slate and tile being plain at Coarse.
 
+**Ultra has no shares.** Everything is at Full there to 192 blocks, so
+what is built holds far more (the same count, 2026-12-23): 2,470,059 in
+the baker's street (41% of 6,000,000), 2,025,597 at the weaver's door
+(33%), 2,993,832 in the Hearthyard's middle (49%), 2,011,768 in the
+smith's row (33%), 1,930,615 before the great gate (32%) and 3,830,317 in
+the north ward (63%). As the other builders' work lands, a crowded view
+will reach the limit; the budget rule then draws the farthest cells plain.
+
 - **A piece's limit is its own:** 700 faces at Full and 350 at Fine
   (`TestTheFaceBudgetOfTheShippedPieces`). There is no mean over all the
   pieces, which one builder's piece could break for another.
@@ -745,16 +758,16 @@ was measured there.
 
 ## Settings
 
-- One setting, **Detail**: High, Medium, Low, Off, in Settings under
+- One setting, **Detail**: Ultra, High (the default), Medium, Low, Off, in Settings under
   GRAPHICS, kept in the settings file as `detail`
-  (`detail.ParseQuality`). Its help line says that Low or Off can help a
-  slow computer.
+  (`detail.ParseQuality`). Its help line says that Ultra is for a fast
+  computer, and Low for a slow one.
 - **Off** is today's game exactly: no Set, a nil Dresser, no detail job.
 - Changing between Off and any other meshes the land again (as the L key
   does), because the split of `Opaque` and `Dressed` changes. Changing
-  among Low, Medium and High only frees or makes cells.
+  among the others only frees or makes cells.
 - The plain look (`-look plain`, the L key) draws no detail.
-- `-detail off|low|medium|high` on the command line overrides it for a
+- `-detail off|low|medium|high|ultra` on the command line overrides it for a
   screenshot or a bench (ENGINE).
 
 ## Who owns which files

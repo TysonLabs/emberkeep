@@ -47,8 +47,8 @@ type settings struct {
 	// another word, gives Auto.
 	UISize string `json:"ui_size,omitempty"`
 	// Detail is how finely the world is drawn (#459, docs/detail.md):
-	// "high", "medium", "low" or "off". It is left out of the file until
-	// it is chosen; a file without it gives the default, High.
+	// "ultra", "high", "medium", "low" or "off". It is left out of the
+	// file until it is chosen; a file without it gives the default, High.
 	Detail string `json:"detail,omitempty"`
 }
 
@@ -306,7 +306,7 @@ func (g *game) pickChoice(row, i int) {
 	case setEffects:
 		g.setEffects(impact.Quality(i)) // High, Low, Off, as the buttons
 	case setDetail:
-		g.setDetail(detailOf(i)) // High, Medium, Low, Off, as the buttons
+		g.setDetail(detailOf(i)) // Ultra to Off, as the buttons
 	case setUISize:
 		g.setUISize(uiSize(i))
 	default:

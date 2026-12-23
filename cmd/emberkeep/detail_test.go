@@ -499,7 +499,7 @@ func bigBuild(quads int) func(context.Context, *world.World, detail.Inputs, [3]i
 // large cell goes over several frames and is swapped in only when all of
 // it is on the card.
 func TestAFramesUploadsStayWithinTheBudget(t *testing.T) {
-	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
+	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High, detail.Ultra} {
 		f := newDetailFixture(t, q)
 		const quads = 3*detail.ArrayQuads + 100 // four arrays a cell
 		f.v.build = bigBuild(quads)
@@ -912,7 +912,7 @@ func TestANilViewIsDetailOff(t *testing.T) {
 }
 
 // TestTheDetailSettingAndTheFlag: the setting is kept as "detail", High
-// when it is missing; its buttons are High, Medium, Low, Off; -detail
+// when it is missing; its buttons are Ultra, High, Medium, Low, Off; -detail
 // overrides it until a button is picked.
 func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	defer func(old *detail.Quality) { detailOverride = old }(detailOverride)
@@ -923,12 +923,12 @@ func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	if q := (settings{Detail: "nonsense"}).detailQuality(); q != detail.High {
 		t.Fatalf("a setting that is not known gives %v", q)
 	}
-	if !reflect.DeepEqual(choices(setDetail), []string{"High", "Medium", "Low", "Off"}) {
+	if !reflect.DeepEqual(choices(setDetail), []string{"Ultra", "High", "Medium", "Low", "Off"}) {
 		t.Fatalf("the buttons are %v", choices(setDetail))
 	}
 	path := filepath.Join(t.TempDir(), settingsFile)
 	g := &game{keepAt: path}
-	for i, want := range []detail.Quality{detail.High, detail.Medium, detail.Low, detail.Off} {
+	for i, want := range []detail.Quality{detail.Ultra, detail.High, detail.Medium, detail.Low, detail.Off} {
 		g.pickChoice(setDetail, i)
 		if g.detailQuality() != want || g.chosen(setDetail) != i {
 			t.Fatalf("button %d gives %v, shown as button %d", i, g.detailQuality(), g.chosen(setDetail))
@@ -952,7 +952,7 @@ func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	// The row is among the settings, under GRAPHICS.
 	found := false
 	for _, r := range settingList {
-		found = found || r.at == setDetail && r.name == "Detail" && strings.Contains(r.about, "slow computer")
+		found = found || r.at == setDetail && r.name == "Detail" && strings.Contains(r.about, "slow one")
 	}
 	if !found {
 		t.Error("the Detail row is not in the Settings pane")
@@ -967,15 +967,15 @@ func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	if startDetail(true) != detail.Low || startDetail(false) != detail.Low {
 		t.Fatal("the first meshing does not use -detail")
 	}
-	g.pickChoice(setDetail, 1)
+	g.pickChoice(setDetail, 2)
 	if detailOverride != nil || g.detailQuality() != detail.Medium {
 		t.Fatal("a pick in Settings did not end -detail")
 	}
 	if startDetail(false) != detail.High {
 		t.Fatal("a picture without -detail is not at High")
 	}
-	if err := parseDetailFlag("ultra"); err == nil {
-		t.Fatal("-detail ultra was taken")
+	if err := parseDetailFlag("best"); err == nil {
+		t.Fatal("-detail best was taken")
 	}
 	if err := parseDetailFlag(""); err != nil || detailOverride != nil {
 		t.Fatal("no -detail is an override")
