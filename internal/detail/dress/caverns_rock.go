@@ -39,9 +39,9 @@ func cavernsDefine(name string, r, g, b uint8, grain int) detail.Material {
 }
 
 // cavernsTones is one rock's colours: its own, a lighter and a darker
-// bed, and the shadow under a bed.
+// bed, the shadow under a bed, and the cracks between great stones.
 type cavernsTones struct {
-	plain, light, dark, deep detail.Material
+	plain, light, dark, deep, crack detail.Material
 }
 
 // The hall's rock is warm, the rock under the land cool: each the mean
@@ -53,12 +53,14 @@ var (
 		light: cavernsDefine("rock_light", 125, 115, 104, 18),
 		dark:  cavernsDefine("rock_dark", 92, 86, 81, 20),
 		deep:  cavernsDefine("rock_deep", 58, 54, 54, 12),
+		crack: cavernsDefine("rock_crack", 80, 74, 70, 12),
 	}
 	cavernsCool = cavernsTones{
 		plain: cavernsDefine("cool", 122, 122, 127, 18),
 		light: cavernsDefine("cool_light", 137, 136, 138, 16),
 		dark:  cavernsDefine("cool_dark", 104, 104, 111, 18),
 		deep:  cavernsDefine("cool_deep", 64, 64, 71, 12),
+		crack: cavernsDefine("cool_crack", 90, 90, 97, 12),
 	}
 	cavernsMilk    = cavernsDefine("milk", 214, 200, 172, 8)
 	cavernsMilkDim = cavernsDefine("milk_dim", 164, 150, 130, 12)
@@ -167,7 +169,7 @@ func cavernsCrack(c *detail.Context, g *detail.Grid, t *cavernsTones, s int) {
 				continue
 			}
 			if x, _, z := face(s, a, y, 0); g.At(x, y, z) != detail.Empty {
-				g.Set(x, y, z, t.deep)
+				g.Set(x, y, z, t.crack)
 			}
 		}
 	}

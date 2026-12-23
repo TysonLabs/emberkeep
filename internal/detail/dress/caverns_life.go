@@ -175,8 +175,8 @@ func (v *cavernsSite) dressTunnel(t *keep.Tunnel, c *detail.Context, out *detail
 	}
 }
 
-// cavernsNook is what the lamplighter left by the wall of the east
-// tunnel, on blocks of its floor from the Keep's middle; and in the west
+// cavernsNook is what the lamplighter left in the light of a
+// lantern by the wall of the east tunnel, on blocks of its floor from the Keep's middle; and in the west
 // tunnel the ring of the fire of another day.
 var cavernsNook = []struct {
 	at    [2]int
@@ -184,12 +184,12 @@ var cavernsNook = []struct {
 	v     [3]int
 	turn  int
 }{
-	{[2]int{182, -175}, "caverns_kettle", [3]int{8, 0, 8}, 1},
-	{[2]int{182, -173}, "hearthfolk_stool", [3]int{3, 0, 3}, 0},
-	{[2]int{182, -173}, "keepext_mug", [3]int{5, 10, 5}, 0},
-	{[2]int{185, -175}, "caverns_satchel", [3]int{15, 0, 8}, 1},
-	{[2]int{184, -174}, "fourhalls_book_ladder", [3]int{15, 0, 7}, 1},
-	{[2]int{-183, -175}, "caverns_collar", [3]int{8, 0, 8}, 2},
+	{[2]int{175, -168}, "caverns_kettle", [3]int{8, 0, 8}, 1},
+	{[2]int{173, -165}, "hearthfolk_stool", [3]int{3, 0, 3}, 0},
+	{[2]int{173, -165}, "keepext_mug", [3]int{5, 10, 5}, 0},
+	{[2]int{177, -167}, "caverns_satchel", [3]int{15, 0, 8}, 1},
+	{[2]int{179, -169}, "fourhalls_book_ladder", [3]int{15, 0, 7}, 1},
+	{[2]int{-176, -168}, "caverns_collar", [3]int{8, 0, 8}, 2},
 }
 
 func (v *cavernsSite) nookAt(c *detail.Context, out *detail.Block) bool {
