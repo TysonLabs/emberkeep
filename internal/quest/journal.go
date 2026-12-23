@@ -1,11 +1,11 @@
 package quest
 
 import (
-	"encoding/binary"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/TysonLabs/emberkeep/internal/record"
 )
 
 // Journal is a keeper's own record of the quests (#461): what they took,
@@ -100,29 +100,21 @@ func (j Journal) With(e Entry) Journal {
 // Remember, Open and Meet give the journal with a Memory, a lasting thing
 // or one of the cast added, and whether it is new.
 func (j Journal) Remember(id string) (Journal, bool) {
-	l, ok := with(j.Memories, id)
+	l, ok := record.With(j.Memories, id)
 	j.Memories = l
 	return j, ok
 }
 
 func (j Journal) Open(id string) (Journal, bool) {
-	l, ok := with(j.Opens, id)
+	l, ok := record.With(j.Opens, id)
 	j.Opens = l
 	return j, ok
 }
 
 func (j Journal) Meet(id string) (Journal, bool) {
-	l, ok := with(j.Met, id)
+	l, ok := record.With(j.Met, id)
 	j.Met = l
 	return j, ok
-}
-
-func with(l []string, id string) ([]string, bool) {
-	i, ok := slices.BinarySearch(l, id)
-	if ok {
-		return l, false
-	}
-	return slices.Insert(slices.Clone(l), i, id), true
 }
 
 // journalForm is the form of a record Append writes.
@@ -134,122 +126,44 @@ const journalForm = 1
 //	quests (how many, then each: its id, 1 if done or 0, its step, its
 //	count, its marks and its choices), then the Memories, the lasting
 //	things and those met
-//
-// An id is its length and its bytes, and a list how many and then each.
-// Numbers are unsigned varints.
 func (j Journal) Append(dst []byte) []byte {
-	dst = append(binary.AppendUvarint(dst, journalForm), flag(j.KnowsAll))
-	dst = appendID(dst, j.Following)
-	dst = binary.AppendUvarint(dst, uint64(len(j.Quests)))
+	dst = record.Text(record.Flag(record.Num(dst, journalForm), j.KnowsAll), j.Following)
+	dst = record.Num(dst, uint64(len(j.Quests)))
 	for _, e := range j.Quests {
-		dst = append(appendID(dst, e.ID), flag(e.Done))
-		dst = binary.AppendUvarint(appendID(dst, e.Step), uint64(e.Count))
-		dst = appendIDs(appendIDs(dst, e.Marks), e.Choices)
+		dst = record.Text(record.Flag(record.Text(dst, e.ID), e.Done), e.Step)
+		dst = record.Texts(record.Texts(record.Num(dst, uint64(e.Count)), e.Marks), e.Choices)
 	}
-	return appendIDs(appendIDs(appendIDs(dst, j.Memories), j.Opens), j.Met)
-}
-
-func flag(b bool) byte {
-	if b {
-		return 1
-	}
-	return 0
-}
-
-func appendID(dst []byte, id string) []byte {
-	return append(binary.AppendUvarint(dst, uint64(len(id))), id...)
-}
-
-func appendIDs(dst []byte, l []string) []byte {
-	dst = binary.AppendUvarint(dst, uint64(len(l)))
-	for _, id := range l {
-		dst = appendID(dst, id)
-	}
-	return dst
+	return record.Texts(record.Texts(record.Texts(dst, j.Memories), j.Opens), j.Met)
 }
 
 // ErrJournal is wrapped by every error about a journal record's bytes.
 var ErrJournal = errors.New("quest: not a record of a journal")
 
-// reader reads a journal record and keeps the first fault.
-type reader struct {
-	b   []byte
-	err error
-}
-
-func (r *reader) fail(format string, a ...any) {
-	if r.err == nil {
-		r.err = fmt.Errorf("%w: "+format, append([]any{ErrJournal}, a...)...)
-	}
-}
-
-func (r *reader) num(most uint64) uint64 {
-	n, k := binary.Uvarint(r.b)
-	if r.err != nil || k <= 0 || n > most {
-		r.fail("a number is missing or over %d", most)
-		return 0
-	}
-	r.b = r.b[k:]
-	return n
-}
-
-// id reads an id of at most most bytes; "" is one only if none is true.
-func (r *reader) id(most int, none bool) string {
-	n := int(r.num(uint64(most)))
-	if r.err != nil || n == 0 && none {
-		return ""
-	}
-	if len(r.b) < n || !idOK(string(r.b[:n]), most) {
-		r.fail("an id is cut short or not one")
-		return ""
-	}
-	id := string(r.b[:n])
-	r.b = r.b[n:]
-	return id
-}
-
-// ids reads a list of at most most ids, each once, and in order if sorted.
-func (r *reader) ids(most uint64, long int, sorted bool) []string {
-	var l []string
-	for i, n := uint64(0), r.num(most); i < n && r.err == nil; i++ {
-		id := r.id(long, false)
-		if r.err == nil && (sorted && i > 0 && l[i-1] >= id || !sorted && slices.Contains(l, id)) {
-			r.fail("%q is out of order or there twice", id)
-		}
-		l = append(l, id)
-	}
-	return l
-}
-
 // ReadJournal reads a record Append wrote, and gives what is after it. It
 // trusts nothing. A quest this game does not have is read as any other: the
 // rules leave it alone, and it is there again when its file is.
 func ReadJournal(b []byte) (Journal, []byte, error) {
-	r := &reader{b: b}
-	if form := r.num(1 << 20); r.err == nil && form != journalForm {
-		r.fail("it is form %d, and this reads form %d", form, journalForm)
-	}
-	var j Journal
-	j.KnowsAll = r.num(1) == 1
-	j.Following = r.id(MaxID, true)
-	for i, n := uint64(0), r.num(MaxQuests); i < n && r.err == nil; i++ {
-		e := Entry{ID: r.id(MaxID, false), Done: r.num(1) == 1, Step: r.id(MaxID, true), Count: int(r.num(maxTally))}
-		e.Marks = r.ids(MaxMarks, maxMark, false)
-		e.Choices = r.ids(MaxAnswers, MaxID, false)
+	r := &record.Reader{B: b, Kind: ErrJournal}
+	r.Form(journalForm)
+	j := Journal{KnowsAll: r.Flag(), Following: r.ID(MaxID, true)}
+	for i, n := uint64(0), r.Num(MaxQuests); i < n && r.Err == nil; i++ {
+		e := Entry{ID: r.ID(MaxID, false), Done: r.Flag(), Step: r.ID(MaxID, true), Count: int(r.Num(maxTally))}
+		e.Marks = r.IDs(MaxMarks, maxMark, false)
+		e.Choices = r.IDs(MaxAnswers, MaxID, false)
 		switch {
-		case r.err != nil:
+		case r.Err != nil:
 		case i > 0 && j.Quests[i-1].ID >= e.ID:
-			r.fail("quest %q is out of order or there twice", e.ID)
+			r.Fail("quest %q is out of order or there twice", e.ID)
 		case e.Done != (e.Step == ""):
-			r.fail("quest %q is done and on a step, or neither", e.ID)
+			r.Fail("quest %q is done and on a step, or neither", e.ID)
 		}
 		j.Quests = append(j.Quests, e)
 	}
-	j.Memories = r.ids(MaxMemories, MaxID, true)
-	j.Opens = r.ids(MaxOpens, MaxID, true)
-	j.Met = r.ids(MaxMet, MaxID, true)
-	if r.err != nil {
-		return Journal{}, b, r.err
+	j.Memories = r.IDs(MaxMemories, MaxID, true)
+	j.Opens = r.IDs(MaxOpens, MaxID, true)
+	j.Met = r.IDs(MaxMet, MaxID, true)
+	if r.Err != nil {
+		return Journal{}, b, r.Err
 	}
-	return j, r.b, nil
+	return j, r.B, nil
 }

@@ -23,6 +23,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/record"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
@@ -37,11 +38,11 @@ const version = 1
 
 // Limits of what a file may hold.
 const (
-	MaxID        = 40  // the most bytes of an id
-	MaxObjective = 8   // the most words of an objective
-	MaxText      = 160 // the most characters of a line of talk or a hint
-	MaxAnswer    = 48  // the most characters of a choice
-	MaxSteps     = 40  // the most steps of a quest
+	MaxID        = record.MaxID // the most bytes of an id
+	MaxObjective = 8            // the most words of an objective
+	MaxText      = 160          // the most characters of a line of talk or a hint
+	MaxAnswer    = 48           // the most characters of a choice
+	MaxSteps     = 40           // the most steps of a quest
 	maxName      = 48
 	maxCount     = 99
 	maxMemories  = 3
@@ -49,19 +50,7 @@ const (
 
 // IDOK says whether id is one: 1 to MaxID of a to z, 0 to 9 and _, starting
 // with a letter.
-func IDOK(id string) bool { return idOK(id, MaxID) }
-
-func idOK(id string, most int) bool {
-	if len(id) == 0 || len(id) > most || id[0] < 'a' || id[0] > 'z' {
-		return false
-	}
-	for _, c := range []byte(id) {
-		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
-			return false
-		}
-	}
-	return true
-}
+func IDOK(id string) bool { return record.IDOK(id) }
 
 // Chapters are the parts of the story, in the order the quest log shows
 // them.

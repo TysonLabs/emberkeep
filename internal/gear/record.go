@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/record"
 )
 
 // Record form. A Kit is saved and sent as these bytes, after the form. A
@@ -17,21 +18,10 @@ import (
 const recordForm = 3
 
 // maxKeepsake is the most bytes of a keepsake's id.
-const maxKeepsake = 40
+const maxKeepsake = record.MaxID
 
-// KeepsakeOK says whether id may be a keepsake's: 1 to 40 of a to z, 0 to 9
-// and _, starting with a letter.
-func KeepsakeOK(id string) bool {
-	if len(id) == 0 || len(id) > maxKeepsake || id[0] < 'a' || id[0] > 'z' {
-		return false
-	}
-	for _, c := range []byte(id) {
-		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
-			return false
-		}
-	}
-	return true
-}
+// KeepsakeOK says whether id may be a keepsake's (record.IDOK).
+func KeepsakeOK(id string) bool { return record.Fits(id, maxKeepsake) }
 
 // maxPieces is the most pieces a record may hold: far more than a pack.
 const maxPieces = 1000
