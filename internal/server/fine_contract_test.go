@@ -1,10 +1,7 @@
-//go:build w3
-
 package server
 
-// What the server builder must make true (docs/fine-building.md). Run with
-// go test -tags w3 -run TestFine ./internal/server. When they pass, take the
-// tag off.
+// What the server promises about building in fine detail
+// (docs/fine-building.md): go test -run TestFine ./internal/server.
 
 import (
 	"bytes"

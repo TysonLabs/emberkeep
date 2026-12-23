@@ -504,15 +504,15 @@ func TestBuilding(t *testing.T) {
 		t.Errorf("she built %d blocks into Bob", n)
 	}
 	ann.hear()
-	// For each place she was refused she is sent the chunk again, in case
-	// her game had placed the block in its own copy. Nothing in them has
+	// For each place she was refused she is sent the block again, in case
+	// her game had placed it in its own copy. Nothing in them has
 	// changed: hear checks her copy against the server's world.
-	if ann.chunks != 3 || ann.others[2].Pos != stand || ann.others[2].Yaw != 1 {
-		t.Errorf("refused requests sent %d chunks; Bob is at %v", ann.chunks, ann.others[2].Pos)
+	if ann.cells != 3 || ann.chunks != 0 || ann.others[2].Pos != stand || ann.others[2].Yaw != 1 {
+		t.Errorf("refused requests sent %d blocks and %d chunks; Bob is at %v", ann.cells, ann.chunks, ann.others[2].Pos)
 	}
 	bob.hear()
-	if bob.chunks != 0 {
-		t.Errorf("Bob was sent %d chunks for what Ann was refused", bob.chunks)
+	if bob.chunks+bob.cells != 0 {
+		t.Errorf("Bob was sent %d chunks and %d blocks for what Ann was refused", bob.chunks, bob.cells)
 	}
 	// Requests that make no sense change nothing.
 	nan := math.NaN()
@@ -548,11 +548,11 @@ func TestResendIncludesChunksWhoseFacesMayChange(t *testing.T) {
 	ann := join(t, s, "Ann")
 	ann.hear() // the welcome and initial world
 
-	// A game may have optimistically placed this block before the server
-	// refuses it. At the low corner of a chunk, removing it can reveal a
+	// A game may have optimistically placed these blocks before the server
+	// refuses them. At the low corner of a chunk, removing them can reveal a
 	// face in each of the three neighbouring chunks, so those meshes must
 	// be rebuilt too.
-	s.resend(s.at(ann.who), s.world, [3]int{world.ChunkSize, world.ChunkSize, world.ChunkSize}, 1)
+	s.resend(s.at(ann.who), s.world, [3]int{world.ChunkSize, world.ChunkSize, world.ChunkSize}, 2)
 	got := map[[3]int]bool{}
 	for _, e := range s.Events(ann.who) {
 		if c, ok := e.(proto.Chunk); ok {
@@ -633,7 +633,7 @@ func TestSendChunkSearchesTheWholeTrailingRun(t *testing.T) {
 	}
 }
 
-func TestARefusedBrushSendsEachCorrectionChunkOnce(t *testing.T) {
+func TestARefusedBrushPutsEachBlockRightOnce(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
@@ -642,26 +642,50 @@ func TestARefusedBrushSendsEachCorrectionChunkOnce(t *testing.T) {
 
 	// Ann's off-grid brush is sent as eight one-cell requests. Bob's latest
 	// server position covers all eight, as can happen before Ann receives
-	// Bob's movement, so every request is refused and resends its chunk.
+	// Bob's movement, so every request is refused and resends its block.
 	at := own(s, ann.who)
 	at[0], at[1], at[2] = at[0]|1, (at[1]+3)|1, at[2]|1
 	s.at(bob.who).pos = [3]float64{float64(at[0] + 1), float64(at[1]), float64(at[2] + 1)}
 	for _, c := range build.Cubes(at, 2) {
+		ann.world.Set(c.Cell[0], c.Cell[1], c.Cell[2], world.Brick) // as her game did
+		if s.Handle(ann.who, proto.Place{Cell: c.Cell, Size: c.Size, Block: world.Brick}) != 0 {
+			t.Fatal("a block was put in Bob")
+		}
+	}
+	ann.hear() // her copy is the server's again
+	if ann.cells != 8 || ann.chunks != 0 {
+		t.Errorf("she was sent %d blocks and %d chunks, want the 8 blocks", ann.cells, ann.chunks)
+	}
+}
+
+// A brush off the grid is asked as a cube of blocks and many single ones: the
+// chunk of the first is told once, as it is after all of them, and never
+// half done with blocks after it.
+func TestABlockJoinsItsChunkThatWaits(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	ann.hear()
+	bob.hear()
+	at := own(s, ann.who)
+	at[0], at[1], at[2] = at[0]|1, (at[1]+3)|1, at[2]|1
+	for _, c := range build.Cubes(at, 4) {
 		s.Handle(ann.who, proto.Place{Cell: c.Cell, Size: c.Size, Block: world.Brick})
 	}
-
-	chunks := map[[3]int]int{}
-	for _, e := range s.Events(ann.who) {
-		if c, ok := e.(proto.Chunk); ok {
-			chunks[c.At]++
+	events, told := s.Events(bob.who), map[[3]int]bool{}
+	for _, e := range events {
+		c, is := e.(proto.Chunk)
+		if !is || told[c.At] {
+			t.Errorf("Bob was told %T of %v, after its chunk or a second time", e, c.At)
 		}
+		told[c.At] = true
 	}
-	if len(chunks) == 0 {
-		t.Fatal("the refused brush sent no correction chunks")
+	if len(told) == 0 {
+		t.Error("Bob was told nothing")
 	}
-	for c, n := range chunks {
-		if n != 1 {
-			t.Errorf("correction chunk %v was sent %d times", c, n)
-		}
+	bob.take(events)
+	if !bob.world.Same(s.World()) {
+		t.Error("Bob's copy is not the server's")
 	}
+	ann.hear()
 }

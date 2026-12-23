@@ -55,8 +55,9 @@ A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 28: building in fine detail (#459), with new messages
 `PlaceFitting`, `TakeFitting`, `Paint`, `Cell` and `StepAside`, `Mirror` on
-`Stamp`, and chunk forms 5 and 6,
-which an older game cannot read. Protocol 27: the Keep's chests, drops and daily bounties
+`Stamp`, `Undo` and `Redo` on a player's own land, and chunk forms 5 and 6,
+which an older game cannot read. The server tells an edit of one block as that
+block (`Cell`) and not as its chunk. Protocol 27: the Keep's chests, drops and daily bounties
 (#451): `OpenChest` and `BountyAct` ask, `KeepChests`, `KeepLedger` and
 `KeepNote` tell. Protocol 26: the Keep's secrets (#444), with new messages
 (`UseSecret`, `Secrets`, `SecretNote`) and new blocks (cracked stone,
@@ -117,8 +118,8 @@ Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no
 longer empties a blueprint slot when saved. It also adds `EditStep`,
-`Undo` and `Redo` for the workshop (away from it, `Undo` takes back the
-player's last placed copy, once), `RenameBlueprint` and
+`Undo` and `Redo` for the workshop (away from it, until protocol 28, `Undo`
+took back the player's last placed copy, once), `RenameBlueprint` and
 `DuplicateBlueprint`, `ClearRoom`, `MirrorRoom`, `FillBox`, `ReplaceBox`
 and `CopyBox`, Stamp's `build.Clipboard` slot (-1: the player's copy of a
 box), and 100 blueprint slots instead of 8. Blocks are 16-bit, for each

@@ -12,7 +12,8 @@ import (
 // it. A step begins with the first edit after an EditStep (the game sends
 // one when a button is pressed), so the edits of one press or one held
 // drag are one step. Loading a blueprint is a step of its own. The history
-// is kept while the server runs and is not saved.
+// is kept while the server runs and is not saved. Undo on a player's own
+// land is in landundo.go.
 
 // maxSteps is the most steps a player can undo.
 const maxSteps = 64
@@ -26,7 +27,8 @@ type history struct {
 // workshopEdit says whether a request edits the world it is asked in.
 func workshopEdit(r proto.Request) bool {
 	switch r.(type) {
-	case proto.Break, proto.Place, proto.PlacePiece, proto.BreakPiece, proto.Stamp, proto.Chip:
+	case proto.Break, proto.Place, proto.PlacePiece, proto.BreakPiece, proto.Stamp, proto.Chip,
+		proto.PlaceFitting, proto.TakeFitting, proto.Paint:
 		return true
 	}
 	return false
@@ -131,11 +133,4 @@ func (s *Server) copyBox(p *player, lo, hi [3]int) {
 	if shape, err := build.ReadBlueprint(data); err == nil && shape != nil {
 		p.clipboard = shape
 	}
-}
-
-// lastCopy is the last copy a player placed away from their workshop, in
-// world in, for Undo there: one step back (#296).
-type lastCopy struct {
-	in     int
-	placed build.Step
 }

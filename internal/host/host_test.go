@@ -85,6 +85,7 @@ type player struct {
 	world   *world.World
 	others  map[int]proto.Player
 	chunks  int // how many chunks have come
+	cells   int // how many single blocks have come
 }
 
 func (h *hosted) join(id *identity.Identity, name, password string) (*player, error) {
@@ -110,6 +111,11 @@ func (p *player) hear() {
 			p.chunks++
 			if err := p.world.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 				p.t.Fatalf("a chunk from the server does not load: %v", err)
+			}
+		case proto.Cell:
+			p.cells++
+			if err := p.world.LoadCell(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
+				p.t.Fatalf("a block from the server does not load: %v", err)
 			}
 		case proto.Player:
 			p.others[e.Who] = e
