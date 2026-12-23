@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"path"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -24,6 +25,26 @@ const PieceVersion = 1
 // MaxPieceSide is the longest side a piece may have, in voxels: 4 blocks.
 const MaxPieceSide = 4 * Voxels
 
+// The limits of one piece. They are strict so that no file can make a
+// cell heavy by mistake: a piece is placed many times, and each time
+// every one of its faces goes into a cell's mesh (Policy.MaxQuads).
+const (
+	// MaxPieceBytes is the longest a piece file may be.
+	MaxPieceBytes = 256 << 10
+	// MaxPieceName is the longest name a piece may have.
+	MaxPieceName = 40
+	// MaxPieceVoxels is the most voxels of a piece that may be filled.
+	MaxPieceVoxels = 16384
+	// MaxPieceQuads is the most faces a piece may have at every voxel,
+	// after joining (Quads(false)): what one placement adds to a cell at
+	// Level Full. A house's whole budget is 25,000 (docs/detail.md).
+	MaxPieceQuads = 1024
+	// SolidPieceDeep is how thick a piece that is not Passable may be
+	// along its thinnest side, in voxels: one small cube, which is how
+	// far detail may stand from the solid shape a body bumps into.
+	SolidPieceDeep = Voxels / Cubes
+)
+
 // Piece is a small model made of 3 cm voxels: a shutter, a flower box, a
 // door leaf, a lantern. One file in data/pieces is one piece. It faces
 // south: its front is its +z side (Placement).
@@ -39,8 +60,13 @@ type Piece struct {
 	// A piece that is not must stay within one small cube of a block's
 	// solid shape where a recipe places it.
 	Passable bool
+	// Sways says some of its voxels move in the wind (Sways gives which):
+	// a palette entry of the file said "sway". Glows is the same for
+	// voxels lit by themselves, of a material with Glow.
+	Sways, Glows bool
 
-	vox []Material // by (y*Size[2]+z)*Size[0]+x
+	vox  []Material // by (y*Size[2]+z)*Size[0]+x
+	sway []bool     // by the same; nil when none sways
 	// The faces to draw, at every voxel and at half fineness
 	// (piecequads.go), worked out once.
 	full, half []PieceQuad
@@ -52,6 +78,14 @@ func (p *Piece) At(x, y, z int) Material {
 		return Empty
 	}
 	return p.vox[(y*p.Size[2]+z)*p.Size[0]+x]
+}
+
+// Sway reports whether the voxel (x, y, z) moves in the wind.
+func (p *Piece) Sway(x, y, z int) bool {
+	if p.sway == nil || x < 0 || x >= p.Size[0] || y < 0 || y >= p.Size[1] || z < 0 || z >= p.Size[2] {
+		return false
+	}
+	return p.sway[(y*p.Size[2]+z)*p.Size[0]+x]
 }
 
 // pieceFile is a piece as its file writes it.
@@ -80,6 +114,11 @@ type pieceColour struct {
 	// Colour is "#rrggbb", and Glow says it is lit by itself.
 	Colour string `json:"colour,omitempty"`
 	Glow   bool   `json:"glow,omitempty"`
+	// Sway says the voxels of this letter move in the wind: leaves,
+	// flowers, a hanging board. It goes with a material or a colour, and
+	// does not change the material: the same green may sway in one
+	// letter and stand still in another.
+	Sway bool `json:"sway,omitempty"`
 }
 
 // ReadPiece reads a piece file. name is the file's name, for the errors
@@ -96,6 +135,9 @@ func ReadPiece(name string, b []byte) (*Piece, error) {
 }
 
 func readPiece(want string, b []byte) (*Piece, error) {
+	if len(b) > MaxPieceBytes {
+		return nil, fmt.Errorf("the file is %d bytes: a piece is at most %d", len(b), MaxPieceBytes)
+	}
 	if _, err := strictjson.Version(b, PieceVersion); err != nil {
 		return nil, err
 	}
@@ -105,6 +147,9 @@ func readPiece(want string, b []byte) (*Piece, error) {
 	}
 	if !goodName(f.Name) || strings.Contains(f.Name, ".") {
 		return nil, fmt.Errorf("name %q: want a-z, 0-9 and _", f.Name)
+	}
+	if len(f.Name) > MaxPieceName {
+		return nil, fmt.Errorf("name %q: at most %d letters", f.Name, MaxPieceName)
 	}
 	if f.Name != want {
 		return nil, fmt.Errorf("name %q: the file is named %q", f.Name, want)
@@ -117,7 +162,17 @@ func readPiece(want string, b []byte) (*Piece, error) {
 			return nil, fmt.Errorf("anchor %v: it is not in the piece's size %v", f.Anchor, f.Size)
 		}
 	}
-	keys := map[byte]Material{}
+	if !f.Passable && min(f.Size[0], f.Size[1], f.Size[2]) > SolidPieceDeep {
+		return nil, fmt.Errorf("size %v: a piece that is not passable is at most %d voxels thick one way, so it stays close to what a body bumps into", f.Size, SolidPieceDeep)
+	}
+	// The file is checked whole before any colour of its own is defined,
+	// so a file that is refused leaves nothing in the material table.
+	type entry struct {
+		c    pieceColour
+		m    Material
+		used bool
+	}
+	keys := map[byte]*entry{}
 	for _, c := range f.Palette {
 		if len(c.Key) != 1 || !(c.Key[0] >= 'a' && c.Key[0] <= 'z' || c.Key[0] >= 'A' && c.Key[0] <= 'Z' || c.Key[0] >= '0' && c.Key[0] <= '9') {
 			return nil, fmt.Errorf("palette key %q: want one letter or digit", c.Key)
@@ -125,16 +180,14 @@ func readPiece(want string, b []byte) (*Piece, error) {
 		if _, twice := keys[c.Key[0]]; twice {
 			return nil, fmt.Errorf("palette key %q is given twice", c.Key)
 		}
-		m, err := c.material()
-		if err != nil {
+		if _, err := c.def(); err != nil {
 			return nil, fmt.Errorf("palette key %q: %w", c.Key, err)
 		}
-		keys[c.Key[0]] = m
+		keys[c.Key[0]] = &entry{c: c}
 	}
 	if len(f.Layers) != f.Size[1] {
 		return nil, fmt.Errorf("layers: there are %d, and the size %v says %d", len(f.Layers), f.Size, f.Size[1])
 	}
-	p := &Piece{Name: f.Name, Size: f.Size, Anchor: f.Anchor, Passable: f.Passable, vox: make([]Material, f.Size[0]*f.Size[1]*f.Size[2])}
 	filled := 0
 	for y, layer := range f.Layers {
 		if len(layer) != f.Size[2] {
@@ -148,11 +201,11 @@ func readPiece(want string, b []byte) (*Piece, error) {
 				if row[x] == '.' {
 					continue
 				}
-				m, ok := keys[row[x]]
+				e, ok := keys[row[x]]
 				if !ok {
 					return nil, fmt.Errorf("layer %d, row %d: %q is not in the palette", y, z, row[x:x+1])
 				}
-				p.vox[(y*f.Size[2]+z)*f.Size[0]+x] = m
+				e.used = true
 				filled++
 			}
 		}
@@ -160,29 +213,76 @@ func readPiece(want string, b []byte) (*Piece, error) {
 	if filled == 0 {
 		return nil, fmt.Errorf("layers: the piece has no voxel")
 	}
+	if filled > MaxPieceVoxels {
+		return nil, fmt.Errorf("layers: %d voxels are filled: a piece has at most %d", filled, MaxPieceVoxels)
+	}
+	// A letter nothing uses is a mistake in the file, and its colour
+	// would take a place in the palette for nothing.
+	for _, c := range f.Palette {
+		if !keys[c.Key[0]].used {
+			return nil, fmt.Errorf("palette key %q: no voxel uses it", c.Key)
+		}
+	}
+	p := &Piece{Name: f.Name, Size: f.Size, Anchor: f.Anchor, Passable: f.Passable, vox: make([]Material, f.Size[0]*f.Size[1]*f.Size[2])}
+	for _, c := range f.Palette {
+		e := keys[c.Key[0]]
+		m, err := c.material()
+		if err != nil {
+			return nil, fmt.Errorf("palette key %q: %w", c.Key, err)
+		}
+		e.m = m
+		p.Glows = p.Glows || m.Def().Glow
+		if c.Sway && p.sway == nil {
+			p.sway, p.Sways = make([]bool, len(p.vox)), true
+		}
+	}
+	for y, layer := range f.Layers {
+		for z, row := range layer {
+			for x := 0; x < len(row); x++ {
+				if row[x] == '.' {
+					continue
+				}
+				e, i := keys[row[x]], (y*f.Size[2]+z)*f.Size[0]+x
+				p.vox[i] = e.m
+				if e.c.Sway {
+					p.sway[i] = true
+				}
+			}
+		}
+	}
 	p.full, p.half = pieceQuads(p, false), pieceQuads(p, true)
+	if n := len(p.full); n > MaxPieceQuads {
+		return nil, fmt.Errorf("the piece has %d faces: at most %d. Put fewer colours side by side, so that faces join", n, MaxPieceQuads)
+	}
 	return p, nil
 }
 
-// material gives the material of a palette entry, defining a colour of
-// the piece's own.
-func (c pieceColour) material() (Material, error) {
+// def checks a palette entry and gives its material's definition: of a
+// colour of the piece's own, or of the material it names.
+func (c pieceColour) def() (MaterialDef, error) {
 	if (c.Material == "") == (c.Colour == "") {
-		return Empty, fmt.Errorf("give a material or a colour, one of them")
+		return MaterialDef{}, fmt.Errorf("give a material or a colour, one of them")
 	}
 	if c.Material != "" {
 		if c.Glow {
-			return Empty, fmt.Errorf("glow goes with a colour; material %q glows or not by itself", c.Material)
+			return MaterialDef{}, fmt.Errorf("glow goes with a colour; material %q glows or not by itself", c.Material)
 		}
 		m, ok := Named(c.Material)
 		if !ok || m == Empty {
-			return Empty, fmt.Errorf("no material is named %q", c.Material)
+			return MaterialDef{}, fmt.Errorf("no material is named %q", c.Material)
 		}
-		return m, nil
+		return m.Def(), nil
 	}
 	var rgb [3]uint8
-	if n, err := fmt.Sscanf(c.Colour, "#%02x%02x%02x", &rgb[0], &rgb[1], &rgb[2]); n != 3 || err != nil || len(c.Colour) != 7 {
-		return Empty, fmt.Errorf("colour %q: want #rrggbb", c.Colour)
+	if len(c.Colour) != 7 || c.Colour[0] != '#' {
+		return MaterialDef{}, fmt.Errorf("colour %q: want #rrggbb", c.Colour)
+	}
+	for i := 0; i < 3; i++ {
+		v, err := strconv.ParseUint(c.Colour[1+2*i:3+2*i], 16, 8)
+		if err != nil || strings.ContainsAny(c.Colour[1+2*i:3+2*i], "+-") {
+			return MaterialDef{}, fmt.Errorf("colour %q: want #rrggbb", c.Colour)
+		}
+		rgb[i] = uint8(v)
 	}
 	// The material is named by its colour, so every piece that uses a
 	// colour shares one material, and a file read again after a change
@@ -191,7 +291,21 @@ func (c pieceColour) material() (Material, error) {
 	if c.Glow {
 		kind = "g"
 	}
-	return define(MaterialDef{Name: fmt.Sprintf("piece.%s_%02x%02x%02x", kind, rgb[0], rgb[1], rgb[2]), RGB: rgb, Glow: c.Glow})
+	return MaterialDef{Name: fmt.Sprintf("piece.%s_%02x%02x%02x", kind, rgb[0], rgb[1], rgb[2]), RGB: rgb, Glow: c.Glow}, nil
+}
+
+// material gives the material of a palette entry, defining a colour of
+// the piece's own.
+func (c pieceColour) material() (Material, error) {
+	d, err := c.def()
+	if err != nil {
+		return Empty, err
+	}
+	if c.Material != "" {
+		m, _ := Named(c.Material)
+		return m, nil
+	}
+	return define(d)
 }
 
 // Library is the pieces a Placement may name. It is not changed after it
