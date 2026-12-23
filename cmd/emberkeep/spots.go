@@ -191,6 +191,9 @@ type spotLook struct {
 	// it, and hits hitAt seconds after it: its effect plays its four beats.
 	timed        bool
 	since, hitAt float64
+	// tip is where the keeper's weapon ends now, when tipped.
+	tip    [3]float64
+	tipped bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -259,6 +262,9 @@ func (g *game) volleyAt(now float64) volley {
 			look.fxOnly = look.fxOnly || now < s.from
 			look.timed, look.since, look.hitAt = s.timed, now-s.began, s.hitAt
 			look.faint = look.friend
+			if s.timed && s.ride {
+				look.tip, look.tipped = g.tips[s.who]
+			}
 			look.age, look.life = now-s.from, s.until-s.from
 			out.spots = append(out.spots, look)
 		}
@@ -559,6 +565,9 @@ func (g *game) trackAbilities(v volley) {
 		// its shield hand is near (#371 S5).
 		sin, cos := math.Sincos(s.yaw)
 		hand := handNear(s.at, s.yaw)
+		if s.tipped {
+			hand = s.tip // a gather is at the weapon itself (#479)
+		}
 		g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, impact.Anchor{At: s.at, Radius: s.radius, Age: s.age, Life: s.life,
 			Dir: [3]float64{cos, 0, sin}, Tip: hand, Hand: hand, Sockets: s.ability != "",
 			Level: s.level, Friend: s.friend, Timed: s.timed, Since: s.since, HitAt: s.hitAt})

@@ -570,6 +570,10 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		f := body()
 		low, tip, ok := f.BladeLine()
 		o.trail.Follow(dt, ok && g.swinging(&o.anim, o.weapon), low, tip)
+		if !ok {
+			_, _, tip, ok = f.BowString()
+		}
+		g.tipAt(who, tip, ok)
 		out = append(out, f)
 	}
 	return out

@@ -632,6 +632,10 @@ type game struct {
 
 	link   client.Link    // the line to the server; nil in a test
 	others map[int]*other // the other players, by number
+
+	// tips is where each keeper's weapon ends, for their gathers (#479).
+	tips map[int][3]float64
+
 	// What the server was last told of this player, and how long ago.
 	reported    [3]float64
 	reportedYaw float64

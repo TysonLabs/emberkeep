@@ -71,3 +71,16 @@ func (g *game) nearMend(at [3]float64, radius float64) bool {
 	away := math.Hypot(at[0]-g.player.Pos[0], at[2]-g.player.Pos[2]) - radius
 	return away <= impact.TunedBeats().Friend.MendFullWithinBlocks
 }
+
+// tipAt keeps where a keeper's weapon ends as it is drawn: the blade's or
+// the staff's tip, or the hand that draws a bow. Their gather plays there.
+func (g *game) tipAt(who int, tip [3]float64, ok bool) {
+	if !ok {
+		delete(g.tips, who)
+		return
+	}
+	if g.tips == nil {
+		g.tips = map[int][3]float64{}
+	}
+	g.tips[who] = tip
+}

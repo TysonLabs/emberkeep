@@ -47,6 +47,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `effects/feel.json` | 1 | `cmd/internal/impact` (`weaponfeel.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/carve.json` | 1 | `internal/carve` (`rules.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/abilities.json` | 1 | `cmd/internal/impact` (`abilities.go`) | "Ability effects" in [Clip files](animation.md) |
+| `effects/beats.json` | 1 | `cmd/internal/impact` (`beats.go`) | "The four beats" in [Clip files](animation.md) |
 | `viewmodel/viewmodel.json` | 1 | `cmd/internal/viewmodel` | "The first-person view" in [Clip files](animation.md) |
 | `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
 | `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |
@@ -320,6 +321,7 @@ file from before them lacks the fields too:
 | `blending/blending.json` | 1 | The crossfade `build-swing` to `build-swing`, which needs `animation/build-swing.json` | #280 |
 | `effects/abilities.json` | 1 | `quality.*.glow` and `decals`; the kinds `ribbon` and `decal`, `when` `always`; `sprite`, `frames_s`, `glow_size`, `glow_share`, `pulse_ms` and `pulse_share` | #354 |
 | `effects/abilities.json` | 1 | `across_share`, `bow_blocks`, `lift_blocks`, `after` and `when` `after`; `aim` `down`; the ability `bow_draw`; every ability's effect (the game draws none in code) | #355 |
+| `effects/abilities.json` | 1 | `beat` on every emitter; `from_level`, `flash`, `weapon`, `ground`; the kind `pool`; the abilities `gather_sword_shield`, `gather_bow`, `gather_fire_staff` and `gather_ember_censer` | #479 |
 
 There is no migration for these: an older file is refused. For
 `fluidity.json`, copy the fields from `data/movement/fluidity.json`.

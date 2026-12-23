@@ -86,6 +86,10 @@ and your hexagon, and cross ponds on plank bridges.
 | `-key FILE` | With `-join`: the file that holds your player's key. Default: `player.key` in the `Emberkeep` folder. It is made if it is not there |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-bench-skills` | With `-bench`: stay with the player instead of flying, and fire every weapon skill's effect round them, many at once, every 0.5 s (#415). Use it with `-fight -third` to measure frames in a busy fight |
+| `-casters N` | With `-bench` or `-screenshot`, and `-fight`: N players (1 to 4) cast skills round the player at once, over two enemy telegraphs (#479) |
+| `-effects NAME` | With `-bench` or `-screenshot`: how much the effects throw up: `high`, `low` or `off` |
+| `-calm` | With `-bench` or `-screenshot`: play with Reduced motion on |
+| `-cast-level N` | With `-bench` or `-screenshot`: show the player's own effects as with a weapon of level N, 1 to 10 (#479) |
 | `-log FILE` | Keep the log of this run in `FILE`, or `none` for no log. Default: `logs/game.log` in the Emberkeep folder. See [Logs](docs/logs.md) |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, the first-person hold of the weapon in hand |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
