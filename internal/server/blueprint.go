@@ -157,6 +157,10 @@ func FirstEmpty[T any](slots []*T) int {
 func (s *Server) resendStamp(p *player, w *world.World, shape *build.Shape, at [3]int, turn int) {
 	size := shape.Size(((turn % 4) + 4) % 4)
 	lo := [3]int{at[0] - size[0]/2, at[1], at[2] - size[2]/2}
+	if size == [3]int{1, 1, 1} {
+		s.resend(p, w, lo, 1)
+		return
+	}
 	seen := map[[3]int]bool{}
 	for y := lo[1] - 1; y <= lo[1]+size[1]; y += 1 {
 		for z := lo[2] - 1; z <= lo[2]+size[2]; z++ {

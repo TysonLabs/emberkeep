@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -87,8 +88,8 @@ type player struct {
 	// or nil for an empty slot. shapes are the same, read, and names
 	// their names (blueprint.go).
 	history    history      // undo and redo in their workshop (undo.go)
+	landSteps  landHistory  // undo and redo on their own land (landundo.go)
 	clipboard  *build.Shape // their copy of a box in their workshop, to paste
-	lastCopy   *lastCopy    // the last copy they placed away from it, to undo
 	blueprints [build.Slots][]byte
 	shapes     [build.Slots]*build.Shape
 	names      [build.Slots]string
@@ -428,6 +429,7 @@ func (s *Server) Leave(who int) {
 	}
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
+	p.landSteps = landHistory{}
 	s.dropOwn(p)
 	s.leaveWard(p) // #443
 	s.unwatch(p)
@@ -485,6 +487,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		w, building = s.workshops[p.number], true
 		may = func(x, y, z int) bool { return workshop.Inside(x, y, z) }
 	}
+	// Every edit asks may of a block before it changes it, so asking is
+	// where the block as it was is kept: for undo, and to tell one block.
+	rec := &recorder{w: w, may: may}
+	may = rec.allows
 	// The room as it was before a new step in the player's own workshop,
 	// kept for Undo once the edit changes something.
 	var before []byte
@@ -492,6 +498,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		before = s.roomBytes(p.number)
 	}
 	var e build.Edit
+	undoing := false // the edit is a step undone or redone, not a new one
 	switch r := r.(type) {
 	case proto.Moved:
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !s.heed(p, r.Pos) {
@@ -555,7 +562,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			// In another world the game is told nothing: it does not
 			// place blocks there, and the land's chunks are not that world's.
 			if building {
-				s.resend(p, w, r.Cell, r.Size)
+				s.resend(p, w, build.Group(r.Cell, r.Size), r.Size)
 			}
 			return 0
 		}
@@ -566,12 +573,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if s.mayUse(p, r.Block) {
 			e = build.PlacePiecesIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Size, r.Block, may, s.bodies(p.in)...)
 		}
-		// As for Place: the game added the pieces to its own copy first.
-		// When not all of them were added, it may have added others.
-		if e.Changed < r.Size*r.Size*r.Size && building {
-			s.resend(p, w, r.Cell, 1)
-		}
+		// As for Place: the game added the pieces to its own copy first. When
+		// only some were added, the block told below puts it right.
 		if e.Changed == 0 {
+			if building {
+				s.resend(p, w, r.Cell, 1)
+			}
 			return 0
 		}
 		e.Changed = 1 // pieces of one block
@@ -587,6 +594,37 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 		e.Changed = 1 // pieces of one block
+	case proto.PlaceFitting:
+		if building {
+			e = build.PlaceFittingIf(w, r.Cell, r.Fitting, s.rules(p, w, may, true))
+		}
+		if e.Changed == 0 {
+			if building {
+				s.resend(p, w, r.Cell, 1)
+			}
+			return 0
+		}
+	case proto.TakeFitting:
+		e = build.TakeFittingIf(w, r.Cell, r.Fitting, may)
+		if e.Changed == 0 {
+			if building {
+				s.resend(p, w, r.Cell, 1)
+			}
+			return 0
+		}
+	case proto.Paint:
+		if !slices.Contains(build.Brushes, r.Size) {
+			return 0
+		}
+		if s.mayUse(p, r.Block) {
+			e = build.PaintIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Size, r.Block, may)
+		}
+		if e.Changed == 0 {
+			if building {
+				s.resend(p, w, r.Cell, max(1, build.BrushBlocks(r.Size)))
+			}
+			return 0
+		}
 	case proto.SaveBlueprint:
 		s.saveBlueprint(p, r.Slot, r.Name)
 		return 0
@@ -646,26 +684,19 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		s.copyBox(p, r.Lo, r.Hi)
 		return 0
 	case proto.EditStep:
-		p.history.open = false
+		p.history.open, p.landSteps.open = false, false
 		return 0
-	case proto.Undo:
+	case proto.Undo, proto.Redo:
+		_, back := r.(proto.Undo)
 		if workshopOwner(p.in) == p.number {
-			s.undoStep(p, true)
+			s.undoStep(p, back)
 			return 0
 		}
-		// Away from the workshop, Undo takes back the last placed copy,
-		// once (#296).
-		last := p.lastCopy
-		if !building || last == nil || last.in != p.in {
+		if !building {
 			return 0
 		}
-		p.lastCopy = nil
-		if e = last.placed.Back(w, s.rules(p, w, may, true)); e.Changed == 0 {
-			return 0
-		}
-	case proto.Redo:
-		s.undoStep(p, false)
-		return 0
+		undoing = true
+		e = s.landStep(p, back, s.rules(p, w, may, true))
 	case proto.Stamp:
 		shape := p.clipboard
 		if r.Slot != build.Clipboard {
@@ -677,11 +708,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !building || shape == nil {
 			return 0
 		}
-		var placed build.Step
-		e, placed = build.StampPlaced(w, shape, build.Copy{At: r.At, Turn: r.Turn, Mirror: r.Mirror}, s.rules(p, w, may, shape.Fittings > 0))
-		if workshopOwner(p.in) != p.number && e.Changed > 0 {
-			p.lastCopy = &lastCopy{in: p.in, placed: placed} // the workshop has Undo
-		}
+		e = build.Stamp(w, shape, build.Copy{At: r.At, Turn: r.Turn, Mirror: r.Mirror}, s.rules(p, w, may, shape.Fittings > 0))
 		// The game stamped its own copy first and may have thought more
 		// was allowed: tell it how the whole of the stamp's place is now.
 		defer s.resendStamp(p, w, shape, r.At, r.Turn)
@@ -697,13 +724,27 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	}
 	s.dirty = true // the land and the player's own workshop are both saved (#296)
+	step := rec.step()
 	if before != nil {
 		p.history.push(before)
 		p.history.open = true
 	}
-	// Every chunk whose look changed is sent whole: at most a few, and each
-	// is small. A client draws again exactly the chunks it is sent, to
-	// everyone in the world that changed.
+	if p.in == proto.Land && !undoing {
+		p.landSteps.add(step)
+	}
+	// An edit of one block tells that block: its chunk may be 193 KB of
+	// blocks of many types. The client works out which chunks to draw again.
+	if len(step.Cells) == 1 {
+		for _, o := range s.players {
+			if o.here && o.in == p.in {
+				o.out = sendCell(o.out, w, step.Cells[0])
+			}
+		}
+		return e.Changed
+	}
+	// For more, every chunk whose look changed is sent whole, to everyone in
+	// the world that changed. A client draws again exactly the chunks it is
+	// sent.
 	for _, c := range e.Chunks {
 		ev := proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])}
 		for _, o := range s.players {
@@ -748,26 +789,57 @@ func (s *Server) bodies(in int) []build.Box {
 // same chunk is already waiting in the run of chunks at the end, that one
 // is given the new bytes instead, so a game that asks for one edit as
 // several grid cubes (a brush off the grid, #280) is sent each chunk once,
-// as it is after all of them. Only the run at the end is looked at: any
-// other event before it, such as Entered for another world, ends the look.
+// as it is after all of them. Only the run at the end is looked at, of chunks
+// and single blocks: any other event before it, such as Entered for another
+// world, ends the look.
 func sendChunk(out []proto.Event, ev proto.Chunk) []proto.Event {
-	for i := len(out) - 1; i >= 0; i-- {
-		c, ok := out[i].(proto.Chunk)
-		if !ok {
-			break
-		}
-		if c.At == ev.At {
-			out[i] = ev
-			return out
-		}
+	if i := waitingChunk(out, ev.At); i >= 0 {
+		out[i] = ev
+		return out
 	}
 	return append(out, ev)
 }
 
-// resend gives a player the chunks that a group of blocks is in, as they
-// are now.
-func (s *Server) resend(p *player, w *world.World, cell [3]int, size int) {
-	low := build.Group(cell, size)
+// sendCell adds the block of w at c, as it is now, to what a player is to be
+// told. When its chunk is already waiting in the run at the end, that one is
+// given the new bytes instead: a brush off the grid is asked as cubes and
+// single blocks, and the game would else be sent its chunk half done.
+func sendCell(out []proto.Event, w *world.World, c [3]int) []proto.Event {
+	at := [3]int{c[0] / world.ChunkSize, c[1] / world.ChunkSize, c[2] / world.ChunkSize}
+	if i := waitingChunk(out, at); i >= 0 {
+		out[i] = proto.Chunk{At: at, Data: w.AppendChunk(nil, at[0], at[1], at[2])}
+		return out
+	}
+	return append(out, proto.Cell{At: c, Data: w.AppendCell(nil, c[0], c[1], c[2])})
+}
+
+// waitingChunk gives where in out the chunk at waits, in the run of chunks
+// and blocks at its end, or -1. No block of that chunk comes after it there:
+// sendCell puts such a block in the chunk.
+func waitingChunk(out []proto.Event, at [3]int) int {
+	for i := len(out) - 1; i >= 0; i-- {
+		switch e := out[i].(type) {
+		case proto.Cell:
+		case proto.Chunk:
+			if e.At == at {
+				return i
+			}
+		default:
+			return -1
+		}
+	}
+	return -1
+}
+
+// resend gives a player the cube of size blocks from low as it is now: the
+// block itself for one, and for more every chunk they are in or touch.
+func (s *Server) resend(p *player, w *world.World, low [3]int, size int) {
+	if size == 1 {
+		if world.InWorld(low[0], low[1], low[2]) {
+			p.out = sendCell(p.out, w, low)
+		}
+		return
+	}
 	seen := map[[3]int]bool{}
 	appendAt := func(x, y, z int) {
 		if !world.InWorld(x, y, z) {

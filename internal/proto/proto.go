@@ -300,15 +300,15 @@ type CopyBox struct {
 	Lo, Hi [3]int
 }
 
-// EditStep says that the player's next edit in their workshop begins a new
-// step to undo (protocol 10): a game sends it when a button is pressed,
+// EditStep says that the player's next edit begins a new step to undo, in
+// their workshop (protocol 10) or on their land (protocol 28): a game sends it when a button is pressed,
 // not while it repeats, so one press or one held drag is one step.
 type EditStep struct{}
 
 // Undo asks to put the player's workshop back as it was before their last
-// step there (protocol 10), or on their own land (protocol 28). In the
-// workshop it is refused, with StepAside, while something solid would come
-// back where a body is.
+// step there (protocol 10), or, on the land, their own land (protocol 28).
+// It is refused, with StepAside, while something solid would come back where
+// a body is. On the land a block that changed since the step is left alone.
 type Undo struct{}
 
 // Redo asks to do again the step that Undo took back (protocol 10). A new
@@ -533,8 +533,8 @@ type Cell struct {
 	Data []byte
 }
 
-// StepAside tells a player that what they asked in their workshop (undo,
-// redo, a blueprint to load, or an edit of the whole room) was not done,
+// StepAside tells a player that what they asked (undo or redo, or in their
+// workshop a blueprint to load or an edit of the whole room) was not done,
 // because something solid would be where a body is (protocol 28).
 type StepAside struct{}
 

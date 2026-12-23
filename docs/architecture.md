@@ -1341,7 +1341,7 @@ A block can lose pieces (`internal/world/part.go`).
   a cube lined up on that grid inside the block (`Piece.Align`,
   `build.PlacePiecesIf`, `build.BreakPiecesIf`). The server refuses any
   other size, checks the land and bodies as for `Place`, and sends the
-  true chunk back when it refuses or adds only part of the cube.
+  true block back when it refuses or adds only part of the cube.
 - Physics meets small cubes one by one (`physics.blocked`): a body
   stands on chipped and carved ground at the height of what is left, and
   bumps into built small cubes. `World.Firm` (a solid block with at least
@@ -1407,14 +1407,22 @@ A workshop is a player's own place to build (`internal/workshop`,
   `workshop.Sliced`, a copy without the hidden layers (`scene.builder`),
   and the pointer aims at the same copy (`game.aimWorld`), so hidden
   blocks are neither drawn nor clicked. It ends on leaving the workshop.
-- Undo away from the workshop: a stamp there records what it placed
-  (`build.StampPlaced`: each filled cell, what it held before and the
-  block put there) as `player.lastCopy`. `proto.Undo` outside the
-  workshop runs `build.Step.Back` once, through the normal edit path, so
-  everyone in that world is sent the chunks; cells changed since are
-  kept. The game's nudge offset (`game.nudge`, `placing.go`) moves the
-  copy's place before it is sent as `Stamp.At`; the server sees only the
-  final place.
+- Undo on the land (protocol 28, `internal/server/landundo.go`): a step is
+  the blocks that the edits after one `proto.EditStep` changed, each as it was
+  and as it became (`build.Step`), so what friends and water did to the land
+  round them stays. Every edit asks `build.May` of a block before it changes
+  it; the `recorder` is that May, and keeps the block as it was. `Undo` and
+  `Redo` go through the normal edit path, so everyone on the land is told. A
+  block that changed since is left alone. While something solid would come
+  back into a body the whole step waits, and the player is told
+  `proto.StepAside`. A player has 16 steps (`maxLandSteps`) of 65,536 blocks
+  in all (`maxLandBlocks`), forgotten when they leave.
+- The game's nudge offset (`game.nudge`, `placing.go`) moves a copy's place
+  before it is sent as `Stamp.At`; the server sees only the final place.
+- What an edit tells (protocol 28): an edit of one block, and a refused
+  request for one, tell that block (`proto.Cell`, `sendCell`); larger ones
+  tell the chunks. A block whose chunk still waits to be sent joins it, so
+  a brush asked as several cubes never shows a chunk half done.
 
 ## Blueprints (protocol 8)
 
