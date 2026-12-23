@@ -168,4 +168,4 @@ Any friend may knock at any house. Each friend carries one of the family. In ste
 - The extra small place at the table in step 9 is the keeper's chair from quest 25. It is the only sign of it before the end.
 - The boot's own numbers: 6 blocks long is 3 m, as in the issue. "Three metres" is said once, by the one person who would.
 - The hop is a held pose and a longer step of the drawn body. The physics body walks. No new movement is needed.
-- "It is also missing the bed" and "eleven fingers" are for grown-ups. Do not explain them.
+- "The bed is also missing" and the eleven fingers are for grown-ups. Do not explain them.

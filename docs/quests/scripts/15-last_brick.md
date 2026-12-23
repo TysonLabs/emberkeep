@@ -165,6 +165,6 @@ Each friend turns a brick, and the crash comes when the last friend's brick is i
 ## Notes for the builder
 
 - Nothing really falls. The crashes are sounds with a puff of dust on the skyline and a small picture at the edge of the screen (a shelf, a fountain, a cow), so the joke works with the sound off.
-- The Mason told the fire story too: the lamp, "I will only be a minute". It is left out here, because this quest already has a quiet moment in step 8. The clue file of quest 24 has it.
+- The Mason took a lamp and went down as well, but does not say so here. This quest already has its quiet moment, in step 8.
 - The brick beside the small place becomes the step up to the keeper's chair in quest 25.
 - The claw print is one of the marks of quest 22.

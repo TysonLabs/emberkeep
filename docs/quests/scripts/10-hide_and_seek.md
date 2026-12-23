@@ -22,8 +22,8 @@
 |---|---|---|
 | Top of the great stair | The middle ward's gate, (0, 66), height 32 | Walked. Outside the ward: the strip along the south wall is safe |
 | Hiding place 1, the banner | (-40, 66), height 32 | Walked, safe |
-| Hiding place 2, the barrel | (-80, 40), height 32 | Walked, safe |
-| Hiding place 3, the statues | (-125, -70), height 32, by the west wall | Walked, safe. The way there passes the Middle Ward's edge |
+| Hiding place 2, the barrel | (-80, 40), height 32 | Walked. Only 3 blocks outside the ward, so watch it in the playtest |
+| Hiding place 3, the statues | (-125, -70), height 32, by the west wall | Walked, 8 blocks outside the ward. The way there passes its edge |
 | The Child's brazier | (-73, -158), height 32, before the Toy Room | Walked, safe |
 | The Giant Child's Toy Room | Its cracked wall is seen from (-73, -152) | Walked. A push door |
 

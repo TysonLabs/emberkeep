@@ -77,7 +77,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 
 ### 4. Way two: the birds
 
-- **Kind:** `use` · **Icon:** `bird_nose` · **Where:** a ledge of the east guardian's stone, seen from the bridge at (6, 292)
+- **Kind:** `use` · **Icon:** `bird_nose` · **Where:** a ledge of the east guardian's stone, seen from the bridge at (4, 292)
 - **Objective:** Throw bread to the birds, 3 times.
 - **What happens:** throw, and four birds come. Throw, and four more. Throw, and all twelve sit down in a row on the guardian's nose. One of them is on tiptoe. A feather floats down, and lands on the upper lip.
 

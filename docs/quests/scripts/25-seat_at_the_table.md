@@ -175,7 +175,7 @@ Each done quest adds its thing. If it is not done, nothing is empty and nothing 
 | 6 | The Polite Weed, in a vase | **The Polite Weed:** Would it be all right if I stayed for pudding? |
 | 7 | A book, propping up a dish | **The Librarian:** You still owe me a mountain. Take your time. |
 | 8 | Very, very large spoons | **The Smith:** EVERYBODY HAS ONE! EVEN THE FORKS ARE SPOONS! |
-| 9 | The parade creatures, in a line along the wall | **The Captain:** I took my hat off at the door. Nobody ordered me to. |
+| 9 | The parade creatures, in a line along the wall | **The Captain:** I invited the whole parade. They all wiped their feet. |
 | 10 | Milk, in a small cup and in a bucket | **The Giant Child:** I hid for a whole minute and FOUR people found me! |
 | 11 | A sock, on the bread | **The Bell-Ringer:** The bread is lovely, dear, but it is a little woolly. |
 | 12 | Two shy faces at the window. They come in | **The Ghost:** We brought a cake. He paid for it! |

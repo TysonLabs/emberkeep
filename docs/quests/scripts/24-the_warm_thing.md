@@ -78,7 +78,7 @@ the keeper, in forty blankets; giants' footprints, each as long as a cart.
 
 - **Kind:** `find` · **Icon:** `borrowed_pile` · **Where:** the top of the warm way
 - **Objective:** Look at the tidy pile.
-- **What happens:** against the wall of the passage is a pile, squared up at the corners. The Cook's biggest saucepan, shining. The page from the Librarian's song book, flat under a stone. The Gardener's peg. On top is a note with a picture: all these things, and an arrow
+- **What happens:** against the wall of the passage is a pile, squared up at the corners. The Cook's biggest saucepan, shining. The page from the Librarian's song book, flat under a stone. The peg from the Gardener's best blanket. On top is a note with a picture: all these things, and an arrow
   pointing back up.
 
 > **Pip:** It is all here! It washed the saucepan!
@@ -163,7 +163,7 @@ After five seconds:
 > **Pip** *(we could have asked)*: We each had a bit of the answer. All we needed was one short meeting!
 > **Pip** *(do not know)*: Me neither. Usually I would say something anyway.
 
-The second answer to "shy" is for a keeper who has done quest 1. Any other hears: "Something that big, and shy. I suppose there is just more of you to be shy with."
+That reply to "shy" is for a keeper who said "Maybe they were shy" in quest 1. Any other keeper hears: "Something that big, and shy. I suppose there is just more of you to be shy with."
 
 - **Hint 1:** "There is no wrong answer. Not even mine."
 - **Hint 2:** "Say it was shy. That is a good one." That answer glows.

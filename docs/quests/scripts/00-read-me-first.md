@@ -102,6 +102,18 @@ small with a sproutling, and quest 24 plays it again in large.
 | The Giant Child | It played hide and seek and kept looking at its tummy | 10 | 5 |
 | The Bell-Ringer | The song is a lullaby. Somebody asked for it, very quietly | 11 | 6, the shortest |
 
+### What the last chapter gives away, and when
+
+| Quest | The keeper learns | Not yet |
+|---|---|---|
+| 21 | Whoever took the blankets was shy and sorry. They were for somebody else | Who, and for whom |
+| 22 | It was the dragon, and it had good manners. Its marks only go down | Why |
+| 23 | It asked for the lullaby, and knows the last line best | Who is being sung to |
+| 24 | The egg. The fire was never taken. The giants went further down | What for |
+| 25 | Who kept the light on | |
+
+The 25 quests give 37 Memories.
+
 ### The Evening Song
 
 Quest 11 finds its three notes. Quest 23 finds its words. Each giant has the line that fits what they were doing. Nobody can remember the last
@@ -138,8 +150,12 @@ The three notes are low, middle and high. Each is also a colour and a shape: low
 | **The Polite Burglar** | Good manners, bad job | Has not liked to say |
 | **The Gate Guardian** | Does not move the lips | Is a statue. Officially |
 
-**The Old Keeper has at most one line a quest.** (Quests 24 and 25 are the exception, and only just.) After it, Pip explains it wrongly. A child soon learns to work out the true meaning before Pip
-speaks. That is the game.
+**The Old Keeper has at most one line a quest.** After it, Pip explains it wrongly. A child soon learns to work out the true meaning before Pip
+speaks. That is the game. The game is broken three times, on purpose:
+in quest 6 Pip is right, in quest 24 Pip says nothing, and in quest 25 Pip starts, and stops.
+
+**He, she, they.** The Old Keeper, the Quartermaster, the lamplighter, the burglar and the guardian with the beard are "he". Every other giant is only called by name, so the voice
+worker is free to choose.
 
 **The line to plant.** Each of the six household giants says, near the end: "I asked somebody to keep a light on." No one asks who. In quest 25 all
 of them look at the Old Keeper.

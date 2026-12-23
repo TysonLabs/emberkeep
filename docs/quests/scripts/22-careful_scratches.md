@@ -85,7 +85,7 @@ a thumb; the second stair lantern.
 > **Pip:** It climbed over the roofs, so that it would not wake anybody.
 > **Pip:** Well, we are going the same way. I shall be brave, and you can carry me.
 
-If the Mason is awake: 
+If the Mason is awake:
 
 > **The Mason:** I saw that chimney. I left it, because whoever did it was so pleased with themselves.
 
@@ -145,7 +145,7 @@ Behind the door is a landing with a lantern on it, the twin of the one at the fo
 
 - **Kind:** `scene` · **Icon:** `old_keeper` · **Where:** the Hall at supper
 - **Objective:** Tell the Old Keeper about the doors.
-- **What happens:** he listens. Then he gets up, goes to the great doors of the Hall, and for the first time in three hundred years he opens them a little. He leaves them so.
+- **What happens:** he listens. Then he gets up and goes to the great doors of the Hall, which are shut every night. He opens them wide, and puts a stone against each, so that they stay open.
 
 > **The Old Keeper:** Good manners.
 > **Pip:** He means me.

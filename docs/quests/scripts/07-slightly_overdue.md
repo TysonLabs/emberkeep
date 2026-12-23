@@ -150,7 +150,7 @@ Behind the Librarian, a book opens itself, flaps twice, and flies off.
 > **Pip:** Do you have a book about otters?
 > **The Librarian:** It is out. It has been out since you started asking.
 
-- **Hint 1:** "She will want to see that burnt corner."
+- **Hint 1:** "The tall one will want to see that burnt corner."
 - **Hint 2:** "Walk back to the tall one and press the key." The marker stands on the brazier.
 
 ### 10. A seat is taken
