@@ -188,7 +188,7 @@ func coverMeadow(s *coverSculpt, x, z int) {
 	m := meadowBrush{s, x, y + 1, z, &r}
 	switch kind {
 	case meadowShort:
-		m.blades(2+r.n(2), 1, 3, 0, &meadowGreens)
+		m.blades(3+r.n(3), 1, 4, 0, &meadowGreens)
 	case meadowTuft:
 		m.tuft()
 	case meadowLong:

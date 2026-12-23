@@ -15,7 +15,7 @@ import (
 //   - Dirt is a cut in the earth: a level dark seam, hollows with roots
 //     and stones in them, and now and then a find.
 //   - Sand slumps: the edge of each step has lost some of its small
-//     cubes, tops have patches of ripples, and a step over water is damp.
+//     cubes, tops have patches of paler sand, and a step over water is damp.
 //
 // All of it is one small cube deep, and only at sides that can be seen.
 // What grows on it and stands in the water is the client's ground cover
@@ -66,7 +66,7 @@ var (
 	groundSoilDeep = groundDefine("soil_deep", [3]uint8{84, 58, 38}, detail.Speckle(16))
 	groundPebble   = groundDefine("pebble", [3]uint8{140, 126, 106}, detail.Speckle(12))
 	groundSandDry  = groundDefine("sand", groundTile(world.TileSand), detail.Speckle(14))
-	groundRipples  = groundDefine("sand_ripples", [3]uint8{212, 194, 134}, detail.Streaks(0, 30))
+	groundSandPale = groundDefine("sand_pale", [3]uint8{216, 197, 138}, detail.Speckle(18))
 	groundSandDamp = groundDefine("sand_damp", [3]uint8{164, 142, 92}, detail.Speckle(14))
 )
 
@@ -374,12 +374,13 @@ func groundSand(c *detail.Context, out *detail.Block) {
 		damp = damp || c.At(n[0], -1, n[2]).Liquid()
 	}
 	if sky {
-		// The wind draws ripples on the open beach, in patches.
+		// The wind leaves patches of paler sand on the open beach. (Lines
+		// in them looked like boards.)
 		for z := 0; z < detail.Cubes; z += 4 {
 			for x := 0; x < detail.Cubes; x += 4 {
 				qx, qz := fdiv(x0+x, 4), fdiv(z0+z, 4)
 				if groundNoise(qx, qz, 7, 0x7269) > 0.58 {
-					g.Box([3]int{x, top, z}, [3]int{x + 4, top + 1, z + 4}, groundRipples)
+					g.Box([3]int{x, top, z}, [3]int{x + 4, top + 1, z + 4}, groundSandPale)
 				}
 			}
 		}

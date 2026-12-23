@@ -22,7 +22,7 @@ There are two parts:
 | Grass, its top | Drifts of deeper, lighter and drier green, metres wide, in squares of 25 cm. Beside a path its edge is worn to earth in bites |
 | Grass, an open side | Turf hangs 25 to 37 cm down, one small cube (6 cm) proud of the soil. One side in five is ragged. Where the step stands on grass, a row of grass grows up its foot |
 | Dirt | A level dark seam that runs round a whole cut; hollows with stones or a root in them; a nick out of a step's edge. Rarely a find: a bit of the giants' blue plate, or an ember bead |
-| Sand | Steps slump: the top edge has lost one or two small cubes here and there. Tops have patches of ripples. A step over water is damp at its foot |
+| Sand | Steps slump: the top edge has lost one or two small cubes here and there. Tops have patches of paler sand. A step over water is damp at its foot |
 
 - Every block of the three that can be seen is dressed, so no dressed top
   lies beside one with a tile. Their colours are the tiles' own means.
@@ -75,7 +75,7 @@ and built basins have none of it, and a drained pond loses it.
 
 | Detail | Near, at 3 cm | Thin, to | The most quads in any view (`coverPolicyFor`) |
 |---|---|---|---|
-| High | 34 blocks | 96 | 210,000 |
+| High | 34 blocks | 96 | 225,000 |
 | Medium | 2 | 56 | 85,000 |
 | Low | none | 32; reeds and lilies, no weed or sand | 20,000 |
 
