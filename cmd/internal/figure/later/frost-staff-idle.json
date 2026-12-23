@@ -1,0 +1,59 @@
+{
+  "$schema_version": 1,
+  "action": "frost-staff-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "stood like a reading lamp",
+      "ease": "in-out",
+      "joints": {
+        "ShoulderFwdR": 6.8,
+        "ArmR": 29.1,
+        "ArmOutR": 19.2,
+        "ElbowR": 14.6,
+        "WristBend": -3.9,
+        "WristSide": -9.6,
+        "WristRoll": 15.9,
+        "Wrist": 50.9,
+        "BladeEdgeR": -50,
+        "AutoBendOff": 1
+      }
+    },
+    {
+      "ms": 1400,
+      "name": "stood like a reading lamp, breath",
+      "ease": "in-out",
+      "joints": {
+        "ShoulderFwdR": 6.8,
+        "ArmR": 29.1,
+        "ArmOutR": 19.2,
+        "ElbowR": 15.6,
+        "WristBend": -3.9,
+        "WristSide": -9.6,
+        "WristRoll": 15.9,
+        "Wrist": 49.9,
+        "BladeEdgeR": -50,
+        "AutoBendOff": 1
+      }
+    },
+    {
+      "ms": 2800,
+      "name": "stood like a reading lamp",
+      "joints": {
+        "ShoulderFwdR": 6.8,
+        "ArmR": 29.1,
+        "ArmOutR": 19.2,
+        "ElbowR": 14.6,
+        "WristBend": -3.9,
+        "WristSide": -9.6,
+        "WristRoll": 15.9,
+        "Wrist": 50.9,
+        "BladeEdgeR": -50,
+        "AutoBendOff": 1
+      }
+    }
+  ]
+}
