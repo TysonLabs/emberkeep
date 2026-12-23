@@ -71,7 +71,8 @@ The keeper finds this out in pieces. **Writers must not give a later piece early
 1. Every evening the Bell-Ringer rang the Evening Song on the Spire's bell. Everything that could hear it slept well, for miles.
 2. A dragon had an egg. It was a bitter winter, and the egg was cold. The dragon was very large and **very shy**.
 3. It wanted to ask for help. It wrote "Dear Giants" eleven times. It borrowed a book about eggs, and signed the card "D."
-4. It pushed an order for one egg-sized saucepan under the Smith's door. It borrowed forty blankets. It meant to give everything back.
+4. It pushed an order for one egg-sized saucepan under the Smith's door. The Smith only makes spoons, so the Smith left out the Cook's saucepan
+   and told nobody. It borrowed forty blankets. It meant to give everything back.
 5. That night, just after supper was laid, it came. It said sorry to the Captain. It shut every door behind it. It played one game of
    hide and seek with the Child, badly, because it kept looking at its tummy, where the egg was.
 6. It went down under the mountain and curled round the Heartfire. It took nothing away. **It only sat down.** But a fire with a dragon round it
@@ -122,7 +123,7 @@ The three notes are low, middle and high. Each is also a colour and a shape: low
 | Who | How they talk | Running joke |
 |---|---|---|
 | **Pip** | Fast, sure and wrong. Short words | Explains what the Old Keeper meant. Has never been wrong, "only early" |
-| **The Old Keeper** | One short sentence, once a quest. Never explains | The light he keeps on |
+| **The Old Keeper** | One short sentence, at most once a quest. Never explains | The light he keeps on |
 | **The Gardener** | Whispers | Plants are gossips |
 | **The Librarian** | Hushed, exact, dry | Files everything, including you |
 | **The Smith** | Loud, happy | It is meant to be a spoon |
@@ -137,7 +138,7 @@ The three notes are low, middle and high. Each is also a colour and a shape: low
 | **The Polite Burglar** | Good manners, bad job | Has not liked to say |
 | **The Gate Guardian** | Does not move the lips | Is a statue. Officially |
 
-**The Old Keeper has one line a quest and no more.** After it, Pip explains it wrongly. A child soon learns to work out the true meaning before Pip
+**The Old Keeper has at most one line a quest.** (Quests 24 and 25 are the exception, and only just.) After it, Pip explains it wrongly. A child soon learns to work out the true meaning before Pip
 speaks. That is the game.
 
 **The line to plant.** Each of the six household giants says, near the end: "I asked somebody to keep a light on." No one asks who. In quest 25 all
