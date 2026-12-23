@@ -3,9 +3,11 @@ package combat
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -237,7 +239,9 @@ var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrus
 	"spin": pose.Spin, "shield-bang": pose.ShieldBang, "shield-charge": pose.ShieldCharge, "bow-leap": pose.BowLeap}
 
 // clipNames lists the clips a skill may play, for messages.
-const clipNames = "cast, chop, thrust, slash, slam, block, bow-shot, volley, staff-bolt, staff-cast, censer-swing, blessing, spin, shield-bang, shield-charge or bow-leap"
+func clipNames() string {
+	return strings.Join(slices.Sorted(maps.Keys(clips)), ", ")
+}
 
 // ReadWeapons reads a weapons.json. It gives the four starter weapons, by
 // family: the Sword & Shield with its basic attack, combo and finisher
@@ -370,7 +374,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 	case sf.Name == "" || sf.Note == "":
 		return s, fmt.Errorf("%s: needs a name and a note", at)
 	case act == nil:
-		return s, fmt.Errorf("%s: clip %q is not one of %s", at, sf.Clip, clipNames)
+		return s, fmt.Errorf("%s: clip %q is not one of %s", at, sf.Clip, clipNames())
 	case sf.Harm < 0 || sf.Harm > 1000:
 		return s, fmt.Errorf("%s: harm %d is not from 0 to 1000", at, sf.Harm)
 	case !(sf.Wait >= 0 && sf.Wait <= 120):

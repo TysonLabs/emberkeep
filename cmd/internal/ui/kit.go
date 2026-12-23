@@ -38,6 +38,8 @@ type Kit struct {
 	// The pointer, in design units, and what its button is doing.
 	mx, my         float32
 	down, released bool
+	fresh          bool // the button went down this frame
+	grip           grip // the slider the pointer holds
 	activate       bool // Enter or Space was pressed: the part with the keyboard is used
 	typed          []rune
 	erase          bool
@@ -134,6 +136,7 @@ func (k *Kit) Begin() {
 			k.mx, k.my = m.X/k.scale, m.Y/k.scale
 		}
 		k.down, k.released, k.activate, k.erase, k.keys = false, false, false, false, false
+		k.fresh, k.grip = false, grip{}
 		k.typed = k.typed[:0]
 		k.focus.begin(0)
 		k.focus.drop()
@@ -143,7 +146,11 @@ func (k *Kit) Begin() {
 	moved := m.X/k.scale != k.mx || m.Y/k.scale != k.my
 	k.mx, k.my = m.X/k.scale, m.Y/k.scale
 	k.down = rl.IsMouseButtonDown(rl.MouseButtonLeft)
+	k.fresh = rl.IsMouseButtonPressed(rl.MouseButtonLeft)
 	k.released = rl.IsMouseButtonReleased(rl.MouseButtonLeft)
+	if k.grip.begin(k.down) {
+		k.released = false // it let go of a slider, and uses nothing else
+	}
 	move := 0
 	if rl.IsKeyPressed(rl.KeyTab) {
 		move = 1

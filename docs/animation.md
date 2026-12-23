@@ -28,8 +28,12 @@ see "The relaxed idle and run".
 | `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose, the string hand flying back past the cheek. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
 | `volley.json` | Rain of Arrows (#341): a dip, the bow swept up to the sky and loosed, the string hand following through. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised up the left of the view, clear of the middle |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
-| `staff-bolt.json` | Fire Bolt (#342): the staff drawn back, pointed ahead on the hit and a little past it. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
-| `staff-cast.json` | Burning Ground (#342): the staff lifted, raised highest at 600 ms and brought down toward the spot on the hit, settling past it. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms. It has a `first_person` block |
+| `staff-bolt.json` | Fire Bolt (#342, #478), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. This clip and the five below are full layers that move the feet (see "Planted feet"), and each has a `first_person` block, with the staff in the right hand alone |
+| `staff-cast.json` | Burning Ground (#342, #478), a lift: a deep squat with both hands under the staff, slow to 430 ms, then up over the head on the hit. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms |
+| `staff-ring.json` | Fire Ring (#478), a stamp: up on tiptoe with the staff high until 380 ms, then down into a deep squat on the hit and held for 160 ms. Its phases and hit are `staff-bolt.json`'s |
+| `staff-line.json` | Flame Line (#478), a scratch: the staff's head dragged behind, scraped past the feet from 240 ms like a match, then a long low lunge on the hit. One hand holds the staff. Its phases and hit are `staff-bolt.json`'s |
+| `staff-fireball.json` | Fireball (#478), a throw: leaned back on one leg with the staff behind the head, flung over on the hit, then on one leg with the other up behind and a wobble. Its phases and hit are `staff-bolt.json`'s |
+| `staff-meteor.json` | Meteor (#478), a pull: a star hooked on tiptoe, 200 ms of leaning back that does not give, then it gives on the hit and the keeper sits down with a bump and gets up. Its phases and hit are `staff-cast.json`'s |
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
@@ -274,9 +278,16 @@ if a foot would be out of reach.
   a short step there (0.16 s, lifted 0.06 blocks), one foot at a time.
 - Walking, running, a jump, swimming and a roll let the feet go at once.
   When the action or the turn ends, they are let go over 0.15 s.
-- A pose whose feet stay where they were is not changed. No shipped clip
-  moves the feet while the body stands, so every shipped clip looks the
-  same. A test checks this over every clip and every movement.
+- A pose whose feet stay where they were is not changed. A test
+  checks this over the movements and the new movements.
+- **A clip that moves its own feet is not planted.** The Fire Staff's six
+  (#478) lunge, squat and stand on one leg, so `Action.Steps` is set for
+  them in the code (`internal/pose/staffskills.go`), as a hit's shape is.
+  Between their keys the hips are lifted as far as needed so that no sole
+  goes into the ground. On foot the legs keep the stride, as under every
+  clip. `STAFF_SHEET=/tmp/staff.png go test -count=1 -v -run TestStaffSheet
+  ./cmd/internal/figure` draws their silhouettes to a picture, from the
+  side, from ahead and from behind, with no window.
 - Only the drawing changes. The server and the messages do not.
 - The playground marks the planted feet and how far each slides in a
   frame (`-feet`, the J key). The movement `turn in place` turns the body

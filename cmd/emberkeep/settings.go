@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -50,6 +51,9 @@ type settings struct {
 	// "ultra", "high", "medium", "low" or "off". It is left out of the
 	// file until it is chosen; a file without it gives the default, High.
 	Detail string `json:"detail,omitempty"`
+	// Sound is the Sound page (settings_sound.go). What the player has
+	// not changed is left out of the file, and has its default.
+	Sound soundSettings `json:"sound,omitzero"`
 }
 
 // A UI size, in the order of its buttons: smallest first, so Left makes
@@ -170,12 +174,48 @@ const (
 	setEffects
 	setDetail
 	setUISize
-	settingRows
+	// The Sound page.
+	setSound
+	setOverall
+	setAway
+	setEffectsLoud
+	setVoices
+	setMusic
+	setPlaces
 )
+
+// onPages is where the keys are when they are on the buttons that pick
+// the page, above the rows.
+const onPages = -1
+
+// The pages of the Settings pane.
+const (
+	pageGame = iota
+	pageSound
+)
+
+// settingPages are the pages: their names and their rows.
+var settingPages = []struct {
+	name string
+	rows []settingRow
+}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}}
 
 // settingsView is the state of the Settings pane.
 type settingsView struct {
-	row int // the setting the keys are on
+	page int // the page that shows
+	row  int // the setting the keys are on, or onPages
+}
+
+// turnTo shows a page. The keys go to its first setting, unless they are
+// picking the page.
+func (v *settingsView) turnTo(page int) {
+	if page == v.page {
+		return
+	}
+	v.page = page
+	if v.row != onPages {
+		v.row = settingPages[page].rows[0].at
+	}
 }
 
 // openSettings shows the Settings pane, on its first row.
@@ -219,9 +259,16 @@ func (g *game) setScreenShake(on bool) {
 }
 
 // usable reports whether the setting on a row can be changed now: Screen
-// shake cannot while reduced motion is on.
+// shake cannot while reduced motion is on, nor the rest of the Sound page
+// while the sound is off.
 func (g *game) usable(row int) bool {
-	return row != setScreenShake || !g.settings.ReducedMotion
+	switch {
+	case row == setScreenShake:
+		return !g.settings.ReducedMotion
+	case row == setAway || slides(row):
+		return !g.settings.Sound.Off
+	}
+	return true
 }
 
 // setCameraView picks the view games start in, and keeps the choice. The
@@ -309,6 +356,10 @@ func (g *game) pickChoice(row, i int) {
 		g.setDetail(detailOf(i)) // Ultra to Off, as the buttons
 	case setUISize:
 		g.setUISize(uiSize(i))
+	case setSound:
+		g.setSoundOn(i == 1)
+	case setAway:
+		g.setQuietAway(i == 1)
 	default:
 		g.setReducedMotion(i == 1)
 	}
@@ -332,6 +383,10 @@ func (g *game) chosen(row int) int {
 		return detailChoice(g.detailQuality())
 	case setUISize:
 		return int(g.settings.uiSize())
+	case setSound:
+		on = !g.settings.Sound.Off
+	case setAway:
+		on = !g.settings.Sound.PlayAway
 	default:
 		on = g.settings.ReducedMotion
 	}
@@ -342,14 +397,21 @@ func (g *game) chosen(row int) int {
 }
 
 // pressSettings moves the Settings pane by the keys: Up, Down and Tab move
-// between settings, passing over one that cannot change now, Left and
-// Right pick the button to the left or the right (Off or On), and Enter
-// or Space picks the next, round to the first.
+// between settings, passing over one that cannot change now, and the
+// buttons that pick the page, above the first. Left and Right pick the
+// button to the left or the right (Off or On) or move a slider, and Enter
+// or Space picks the next button, round to the first.
 func (g *game) pressSettings(k menuKeys) {
 	v := &g.menu.set
+	rows := settingPages[v.page].rows
 	step := func(by int) {
-		for range settingRows {
-			if v.row = (v.row + settingRows + by) % settingRows; g.usable(v.row) {
+		at := slices.IndexFunc(rows, func(r settingRow) bool { return r.at == v.row }) // -1 on the pages
+		for range len(rows) + 1 {
+			if at = (at+1+by+len(rows)+1)%(len(rows)+1) - 1; at < 0 {
+				v.row = onPages
+				return
+			} else if g.usable(rows[at].at) {
+				v.row = rows[at].at
 				return
 			}
 		}
@@ -359,6 +421,18 @@ func (g *game) pressSettings(k menuKeys) {
 		step(-1)
 	case k.down || k.next:
 		step(1)
+	case v.row == onPages && k.left:
+		v.turnTo(max(0, v.page-1))
+	case v.row == onPages && k.right:
+		v.turnTo(min(len(settingPages)-1, v.page+1))
+	case v.row == onPages && (k.choose || k.space):
+		v.turnTo((v.page + 1) % len(settingPages))
+	case v.row == onPages:
+	case slides(v.row) && k.left:
+		g.setLoud(v.row, ui.Slide(g.loudAt(v.row), soundStep, -1))
+	case slides(v.row) && k.right:
+		g.setLoud(v.row, ui.Slide(g.loudAt(v.row), soundStep, 1))
+	case slides(v.row): // Enter has nothing to pick on a slider
 	case k.left:
 		g.pickChoice(v.row, max(0, g.chosen(v.row)-1))
 	case k.right:
@@ -448,14 +522,15 @@ type settingLook struct {
 	// underTall is the height of a row whose buttons go on a line under
 	// its name, and underAt how far down that line starts.
 	underTall, underAt float32
+	slideTall          float32 // the height of a row with a slider
 }
 
 var (
-	roomySettings = settingLook{about: ui.Body, headGap: 36, aboutGap: 10, afterGap: 24, comingGap: 24, underTall: settingTallUnder, underAt: settingUnderAt}
+	roomySettings = settingLook{about: ui.Body, headGap: 36, aboutGap: 10, afterGap: 24, comingGap: 24, underTall: settingTallUnder, underAt: settingUnderAt, slideTall: 64}
 	// The compact look also has lower rows with the buttons under the
 	// name: GRAPHICS has two of them in a small window (Detail, #459,
 	// and UI size).
-	compactSettings = settingLook{about: ui.Small, headGap: 32, aboutGap: 6, afterGap: 10, comingGap: 20, underTall: 96, underAt: 40}
+	compactSettings = settingLook{about: ui.Small, headGap: 32, aboutGap: 6, afterGap: 10, comingGap: 20, underTall: 96, underAt: 40, slideTall: 56}
 )
 
 // spot is a place on the pane, in design units.
@@ -482,10 +557,10 @@ type settingsLayout struct {
 	fits       bool // every row and its words are inside the pane
 }
 
-// layOutSettings places the rows of the Settings pane p in two columns, in
+// layOutSettings places the rows of a page of the Settings pane p in two columns, in
 // a look. The groups go down the first column and, when the next would
 // not fit above the pane's foot, on at the top of the second.
-func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayout {
+func layOutSettings(measure measurer, p ui.Rect, look settingLook, rows []settingRow) settingsLayout {
 	l := settingsLayout{look: look, fits: true}
 	left, top := p.X+codexEdge, p.Y+codexHead+20
 	l.wide = min(float32(settingWide), (p.W-2*codexEdge-settingColumnGap)/2)
@@ -496,6 +571,9 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 	}
 	// shape lays out a row in this look.
 	shape := func(r settingRow) rowShape {
+		if slides(r.at) {
+			return rowShape{tall: look.slideTall}
+		}
 		s := shapeRow(measure, r.name, choices(r.at), r.least, l.wide)
 		if s.under {
 			s.tall = look.underTall
@@ -506,8 +584,8 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 	// next heading.
 	tall := func(i int) float32 {
 		var h float32
-		for j := i; j < len(settingList) && (j == i || settingList[j].heading == ""); j++ {
-			r := settingList[j]
+		for j := i; j < len(rows) && (j == i || rows[j].heading == ""); j++ {
+			r := rows[j]
 			if r.heading != "" {
 				h += look.headGap
 			}
@@ -516,7 +594,7 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 		return h
 	}
 	y := top
-	for i, r := range settingList {
+	for i, r := range rows {
 		if r.heading != "" && y > top && y+tall(i) > foot {
 			left, y = left+l.wide+settingColumnGap, top
 		}
@@ -545,9 +623,17 @@ func (s *scene) drawSettings(g *game) {
 		m.pane, m.row = paneHub, rowSettings
 		return
 	}
-	l := layOutSettings(k.Measure, p, roomySettings)
+	for i, r := range pageButtons(p) {
+		if k.Choice(r, settingPages[i].name, chosenKind(i == m.set.page), m.keys && m.set.row == onPages && i == m.set.page) {
+			m.keys = false
+			m.set.row = settingPages[i].rows[0].at
+			m.set.turnTo(i)
+		}
+	}
+	rows := settingPages[m.set.page].rows
+	l := layOutSettings(k.Measure, p, roomySettings, rows)
 	if !l.fits {
-		l = layOutSettings(k.Measure, p, compactSettings)
+		l = layOutSettings(k.Measure, p, compactSettings, rows)
 	}
 	for _, pr := range l.rows {
 		at, r, shape := pr.at, pr.box, pr.shape
@@ -564,9 +650,15 @@ func (s *scene) drawSettings(g *game) {
 		if !can {
 			words = ui.TextDim
 		}
+		ring := m.keys && m.set.row == at && can
+		if slides(at) {
+			k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, pr.name, ui.Item, ui.Strong, words)
+			s.drawSlider(g, at, r, ring)
+			k.Lines(r.X+4, pr.aboutY, l.wide-8, pr.about, l.look.about, ui.Plain, ui.TextDim)
+			continue
+		}
 		names := choices(at)
 		on := g.chosen(at)
-		ring := m.keys && m.set.row == at && can
 		n := float32(len(names))
 		b := ui.Rect{X: r.X + r.W - 16 - n*shape.button - (n-1)*8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: shape.button, H: ui.ButtonHeight}
 		nameY := r.Y + (r.H-float32(ui.Item))/2 - 2
@@ -585,10 +677,26 @@ func (s *scene) drawSettings(g *game) {
 		}
 		k.Lines(r.X+4, pr.aboutY, l.wide-8, pr.about, l.look.about, ui.Plain, ui.TextDim)
 	}
-	if l.comingFits {
+	if l.comingFits && m.set.page == pageGame {
 		k.Label(l.coming.X, l.coming.Y, "More settings are coming.", l.look.about, ui.Plain, ui.TextDim)
 	}
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
+	hints := []menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}}
+	if m.set.page == pageSound {
+		hints[4].words = "Click or drag"
+	}
+	s.drawHintRow(hints)
+}
+
+// pageButtons gives where the buttons that pick the page are: in the
+// pane's head, at the right.
+func pageButtons(p ui.Rect) []ui.Rect {
+	const wide, gap = 112, 8
+	out := make([]ui.Rect, len(settingPages))
+	x := p.X + p.W - codexEdge - float32(len(out))*(wide+gap) + gap
+	for i := range out {
+		out[i] = ui.Rect{X: x + float32(i)*(wide+gap), Y: p.Y + 18, W: wide, H: ui.MinTarget}
+	}
+	return out
 }
 
 // chosenKind gives the look of an Off or On button: gold for the one

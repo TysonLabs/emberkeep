@@ -3,8 +3,9 @@
 How Emberkeep sounds, and the contract between the parts that make it. Every sound is made by code from recipe files: no
 recordings, and no AI model for effects or music. People speak by [Spoken lines](speech.md).
 
-**Built now:** the file formats, their readers and checks, the types and interfaces below, and small samples.
-**Not built yet:** the synth, the mixer, the library, the player and the director. The game is silent until they are.
+**Built now:** the file formats, their readers and checks, the types and interfaces below, the synth and the sound tool
+([The synth and the sound tool](soundtool.md)).
+**Not built yet:** the mixer, the library, the player and the director. The game is silent until they are.
 
 ## The parts
 
@@ -75,8 +76,8 @@ file needs no code: the readers read every file there.
 - A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`.
 - A step: `movement.<step, jump or land>_<ground>`, with `grass`, `earth`, `stone`, `wood`, `sand`, `snow`, `leaves`, `metal`, `cloth`,
-  `water`: `movement.step_grass`.
-- A block: `building.<place, break or chip>_<ground>`.
+  `water`, `tile`, `glass`, `ember`: `movement.step_grass`.
+- A block: `building.<place, break or chip>_<ground>`, with the same grounds. Water has no `chip`.
 - A hit: `hits.<what was hit>`.
 
 A name that no file has is silent, and is logged once. So code may ask for a sound before its worker has made it.
@@ -145,7 +146,7 @@ and these, applied in this order: `peak` (made this loud first), `drive`, `filte
 | `envelope` | Its loudness over time: one of `hit` (`attack_ms`, `decay_ms`), `swell` (`top`, the share of the length where it is loudest, and `sharp`) and `points` (a value from 0 to 1), and optional `waves`. For `grains` it is how loud a grain is by when it starts |
 | `gain` | 0 to 4 |
 | `pan` | −1 left to 1 right. Any `pan` or `room` makes the sound stereo. Two layers of wind at −1 and 1 make a wide bed. A sound with a place in the world is heard as one point: its two sides are added |
-| `vary` | `semitones`, `gain` and `at_ms`, for this layer |
+| `vary` | `semitones` (moves pitch and filters together, not the length), `gain` and `at_ms` (drawn for each note), for this layer |
 | `notes` | `[[note, beat, beats], ...]`: plays the layer once for each. The MIDI note sets the pitch, so leave `hz` out; a tone's `hz` is then a multiple of the note's pitch, 1 for the note itself. A recipe as a layer is played as written at note 60. `beats` of 0 leaves the length to `length_ms` or the maker. A swell stretches with each note |
 
 A **value** is a number, or changes while the layer sounds:
@@ -252,10 +253,13 @@ A clip, a person's or a creature's, may start sounds:
 ```sh
 go test ./internal/synth ./internal/audio
 go run ./cmd/playground -validate data
+go run ./cmd/soundtool check
 ```
 
-Both read every sound file and name each mistake with its file. They check that every recipe, event, place, piece, stem, zone and block that
-is named exists, and that clips name real events. They do not hear: the owner of the game approves sounds by ear.
+The first two read every sound file and name each mistake with its file. They check that every recipe, event, place, piece, stem, zone and block that
+is named exists, and that clips name real events. The third makes
+every sound and finds faults in numbers, such as clipping, clicks and silence; `go test ./cmd/soundtool` runs it too. See
+[The synth and the sound tool](soundtool.md). None of them hears: the owner of the game approves sounds by ear.
 
 ## Who owns which file
 
