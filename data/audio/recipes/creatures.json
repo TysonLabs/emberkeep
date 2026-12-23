@@ -1,0 +1,1073 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "creatures.seedling_spawn": {
+      "about": "A seedling comes up: earth crumbles and it pops out with a peep",
+      "seed": 39784,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 320, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.47},
+        {"tone": {"hz": {"points": [[0, 300], [0.58, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 250, "gain": 0.477},
+        {"voice": {"say": "wip", "hz": 760, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "at_ms": 300, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 62.99999999999999}}, "at_ms": 260, "gain": 0.553}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.seedling_idle": {
+      "about": "A seedling, content: one tiny peep",
+      "seed": 39276,
+      "layers": [
+        {"voice": {"say": "pi", "hz": 760, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "gain": 0.665, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 42.0}}, "at_ms": 20, "gain": 0.511}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.seedling_hurt": {
+      "about": "A seedling is bumped: a small surprised peep",
+      "seed": 37973,
+      "layers": [
+        {"voice": {"say": "ip", "hz": 900, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "gain": 0.775, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 130, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 45.5}}, "gain": 1.14},
+        {"tone": {"hz": {"points": [[0, 170]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 88, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.33}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.seedling_dizzy": {
+      "about": "A seedling sways, all muddled",
+      "seed": 10364,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 806.4000000000001], [1, 590.4]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 800, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.382},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0833, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1370,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.seedling_defeat": {
+      "about": "A seedling goes pop, and leaves float down",
+      "seed": 16742,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 480], [0.58, 1500]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.665},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 380, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 133.0}}, "at_ms": 20, "gain": 1.13},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 0.14, 0], [86, 0.28, 0], [90, 0.42, 0]], "gain": 0.0634, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1190,
+      "peak": 0.8,
+      "fade_out_ms": 295,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_spawn": {
+      "about": "A Sproutling jumps out of the ground",
+      "seed": 35631,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 260, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.32},
+        {"tone": {"hz": {"points": [[0, 260], [0.58, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 200, "gain": 0.483},
+        {"voice": {"say": "wip", "hz": 520, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "at_ms": 260, "gain": 0.609, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 91.0}}, "at_ms": 210, "gain": 1.09}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_idle": {
+      "about": "A Sproutling chatters to itself",
+      "seed": 3468,
+      "layers": [
+        {"voice": {"say": "yip yoi", "hz": 520, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "gain": 0.775, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 420, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 147.0}}, "gain": 0.495}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_move": {
+      "about": "A Sproutling hops: a springy little step",
+      "seed": 66439,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 230], [0.58, 430]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 88, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.399},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 100, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 25}}, "at_ms": 35, "gain": 0.417},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 110, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 38.5}}, "at_ms": 35, "gain": 0.695}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_windup": {
+      "about": "A Sproutling crouches before it hops on you: it growls as low as something so small can, for 1 s",
+      "seed": 43702,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 92], [0.93, 147.20000000000002], [1, 147.20000000000002]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 960, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 23, "depth": 0.42}]}, "gain": 0.149},
+        {"noise": {"colour": "pink"}, "length_ms": 960, "filters": [{"pass": "band", "hz": {"points": [[0, 230.0], [1, 460]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 23, "depth": 0.35}]}, "gain": 0.136},
+        {"voice": {"say": "gruruwu", "hz": 150, "semitones": 3, "rate": 0.62, "tract": 1.2, "breath": 0.15, "rough": 4.5, "wobble": 1}, "at_ms": 60, "gain": 0.554, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 800, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 280.0}}, "at_ms": 100, "gain": 0.43}
+      ],
+      "drive": 1.3,
+      "length_ms": 1000,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.sproutling_attack": {
+      "about": "A Sproutling hops down on its circle: a bouncy thump",
+      "seed": 86284,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 65}}, "gain": 0.605},
+        {"tone": {"hz": {"points": [[0, 230], [1, 150]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}}, "gain": 0.272},
+        {"voice": {"say": "hup", "hz": 430, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "gain": 0.388, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 91.0}}, "gain": 0.976},
+        {"grains": {"of": "noise", "per_second": 100, "low_hz": 500, "high_hz": 2500, "grain_ms": 8}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 70}}, "gain": 2.61}
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_hurt": {
+      "about": "A Sproutling is hit: a short, cross squeak",
+      "seed": 12805,
+      "layers": [
+        {"voice": {"say": "ouy", "hz": 640, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "gain": 0.72, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.415},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 150, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 52.5}}, "gain": 0.796}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_dizzy": {
+      "about": "A Sproutling is dizzy: it wobbles and sees stars",
+      "seed": 74915,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 627.2], [1, 459.2]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1000, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.382},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.088, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"voice": {"say": "woa", "hz": 430, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "at_ms": 60, "gain": 0.332, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "bpm": 120,
+      "length_ms": 1360,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.sproutling_defeat": {
+      "about": "A Sproutling pops into leaves. It does not scream",
+      "seed": 53478,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 380], [0.58, 1300]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.703},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 480, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 168.0}}, "at_ms": 10, "gain": 1.32},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 0.14, 0], [86, 0.28, 0], [90, 0.42, 0]], "gain": 0.064, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"voice": {"say": "wiya", "hz": 600, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "gain": 0.332, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "bpm": 120,
+      "length_ms": 1120,
+      "peak": 0.8,
+      "fade_out_ms": 279,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_spawn": {
+      "about": "A Bloom Spitter unfolds from a bud",
+      "seed": 87012,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 300, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.45},
+        {"noise": {"colour": "pink"}, "length_ms": 420, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.7, 1400], [1, 300]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.7, "sharp": 1.6}}, "at_ms": 120, "gain": 0.327, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 380, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 133.0}}, "at_ms": 220, "gain": 0.937},
+        {"tone": {"hz": {"points": [[0, 200], [0.58, 620]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 420, "gain": 0.448},
+        {"voice": {"say": "poy", "hz": 330, "semitones": 6, "rate": 1.4, "tract": 1.25, "breath": 0.3, "rough": 0.8, "wobble": 2.5}, "filters": [{"pass": "low", "hz": 4200, "q": 0.7}], "at_ms": 450, "gain": 0.448, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_idle": {
+      "about": "A Bloom Spitter hums behind its petals",
+      "seed": 14606,
+      "layers": [
+        {"voice": {"say": "mumoy", "hz": 330, "semitones": 6, "rate": 1.4, "tract": 1.25, "breath": 0.3, "rough": 0.8, "wobble": 2.5}, "filters": [{"pass": "low", "hz": 4200, "q": 0.7}], "gain": 0.668, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 350, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 122.49999999999999}}, "gain": 0.299}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_move": {
+      "about": "A Bloom Spitter shuffles on its roots",
+      "seed": 19665,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 150, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 2.49},
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 1200, "high_hz": 5000, "grain_ms": 7}, "length_ms": 150, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 52.5}}, "at_ms": 20, "gain": 1.24},
+        {"tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 100, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 25}}, "at_ms": 30, "gain": 0.287}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_windup": {
+      "about": "A Bloom Spitter fills its cheeks: a low, bubbling gurgle that swells for 0.7 s",
+      "seed": 26854,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 84], [0.93, 142.79999999999998], [1, 142.79999999999998]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 670, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 19, "depth": 0.42}]}, "gain": 0.141},
+        {"noise": {"colour": "pink"}, "length_ms": 670, "filters": [{"pass": "band", "hz": {"points": [[0, 210.0], [1, 420]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 19, "depth": 0.35}]}, "gain": 0.145},
+        {"grains": {"of": "bubbles", "per_second": 34, "low_hz": 220, "high_hz": 700, "grain_ms": 40}, "length_ms": 620, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 40, "gain": 0.262},
+        {"voice": {"say": "umum", "hz": 150, "semitones": 6, "rate": 0.7, "tract": 1.25, "breath": 0.3, "rough": 0.8, "wobble": 2.5}, "filters": [{"pass": "low", "hz": 4200, "q": 0.7}], "at_ms": 40, "gain": 0.335, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.3,
+      "length_ms": 700,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.bloom_spitter_attack": {
+      "about": "A Bloom Spitter spits a seed: ptoo!",
+      "seed": 57804,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 620], [0.58, 210]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 128, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.527},
+        {"noise": {"colour": "white"}, "length_ms": 110, "filters": [{"pass": "band", "hz": 1700, "q": 1}], "envelope": {"hit": {"attack_ms": 1, "decay_ms": 22}}, "gain": 1.13},
+        {"noise": {"colour": "pink"}, "length_ms": 300, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.3, 1900], [1, 500]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.3, "sharp": 1.6}}, "at_ms": 20, "gain": 0.327, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.325}
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_hurt": {
+      "about": "A Bloom Spitter is hit: a puffed-out poof",
+      "seed": 24083,
+      "layers": [
+        {"voice": {"say": "puh", "hz": 420, "semitones": 6, "rate": 1.4, "tract": 1.25, "breath": 0.3, "rough": 0.8, "wobble": 2.5}, "filters": [{"pass": "low", "hz": 4200, "q": 0.7}], "gain": 0.703, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "length_ms": 170, "filters": [{"pass": "band", "hz": 1300, "q": 0.8}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 45}}, "gain": 0.342},
+        {"tone": {"hz": {"points": [[0, 115]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 140, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 35}}, "gain": 0.418},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 170, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 59.49999999999999}}, "gain": 1.69}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_dizzy": {
+      "about": "A Bloom Spitter droops, dizzy",
+      "seed": 37936,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 448.00000000000006], [1, 328.0]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1100, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.382},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0854, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"grains": {"of": "noise", "per_second": 50, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 500, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 175.0}}, "at_ms": 100, "gain": 0.241}
+      ],
+      "bpm": 120,
+      "length_ms": 1360,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_defeat": {
+      "about": "A Bloom Spitter lets go of all its petals: a pop and a flutter",
+      "seed": 2022,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 280], [0.58, 980]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.672},
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 750, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 262.5}}, "at_ms": 20, "gain": 0.83},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 0.16, 0], [86, 0.3, 0], [90, 0.44, 0]], "gain": 0.0644, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"voice": {"say": "woo", "hz": 360, "semitones": 6, "rate": 1.4, "tract": 1.25, "breath": 0.3, "rough": 0.8, "wobble": 2.5}, "filters": [{"pass": "low", "hz": 4200, "q": 0.7}], "gain": 0.277, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "bpm": 120,
+      "length_ms": 1190,
+      "peak": 0.8,
+      "fade_out_ms": 296,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloom_spitter_splat": {
+      "about": "A spat seed lands on its circle: a thorny splat",
+      "seed": 50990,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 105]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.512},
+        {"noise": {"colour": "pink"}, "length_ms": 200, "filters": [{"pass": "low", "hz": 1500, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 48}}, "gain": 0.282},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1500, "high_hz": 5500, "grain_ms": 6}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 75}}, "gain": 1.64},
+        {"struck": {"material": "wood", "hz": 520, "ring": 0.6}, "gain": 0.0964}
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_spawn": {
+      "about": "A Brambleback shakes the earth off its shell",
+      "seed": 28502,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 420, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.64},
+        {"grains": {"of": "noise", "per_second": 34, "low_hz": 500, "high_hz": 1700, "grain_ms": 14}, "length_ms": 420, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 150, "gain": 3.96},
+        {"tone": {"hz": {"points": [[0, 74]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 240, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "at_ms": 180, "gain": 0.474},
+        {"voice": {"say": "muh", "hz": 120, "semitones": 4, "rate": 0.95, "tract": 0.92, "breath": 0.25, "rough": 2.5, "wobble": 0.6}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 380, "gain": 0.618, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_idle": {
+      "about": "A Brambleback snuffles along",
+      "seed": 38956,
+      "layers": [
+        {"voice": {"say": "hum mu", "hz": 120, "semitones": 4, "rate": 0.95, "tract": 0.92, "breath": 0.25, "rough": 2.5, "wobble": 0.6}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.983, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "length_ms": 130, "filters": [{"pass": "band", "hz": 1100, "q": 1.2}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 60, "gain": 0.175},
+        {"noise": {"colour": "pink"}, "length_ms": 130, "filters": [{"pass": "band", "hz": 1300, "q": 1.2}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 230, "gain": 0.164}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_move": {
+      "about": "A Brambleback plods: a heavy foot, and the shell ticks",
+      "seed": 17767,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.573},
+        {"struck": {"material": "wood", "hz": 480, "ring": 0.6}, "at_ms": 40, "gain": 0.0942},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 120, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 5, "gain": 0.74}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_windup": {
+      "about": "A Brambleback curls up and starts to turn: a grinding rumble that speeds up for 1 s. Its shell is shut",
+      "seed": 47686,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 62], [0.93, 117.8], [1, 117.8]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 960, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 15, "depth": 0.42}]}, "gain": 0.0754},
+        {"noise": {"colour": "pink"}, "length_ms": 960, "filters": [{"pass": "band", "hz": {"points": [[0, 155.0], [1, 310]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 15, "depth": 0.35}]}, "gain": 0.143},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 400, "high_hz": 1500, "grain_ms": 14}, "length_ms": 900, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 40, "gain": 1.39},
+        {"voice": {"say": "grumu", "hz": 95, "semitones": 4, "rate": 0.7, "tract": 0.92, "breath": 0.25, "rough": 2.5, "wobble": 0.6}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.397, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.3,
+      "length_ms": 1000,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.brambleback_attack": {
+      "about": "A Brambleback rolls along its strip for 2 s: a heavy barrel over stones",
+      "seed": 84524,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 1900, "filters": [{"pass": "low", "hz": 420, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"points": {"points": [[0, 0], [0.04, 1], [0.7, 0.7], [1, 0]], "share": true}, "waves": [{"hz": 7, "depth": 0.35}]}, "gain": 0.442},
+        {"tone": {"hz": {"points": [[0, 72], [1, 50]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.35, 0.2]}, "length_ms": 1900, "envelope": {"points": {"points": [[0, 0], [0.04, 1], [0.7, 0.6], [1, 0]], "share": true}, "waves": [{"hz": 7, "depth": 0.4}]}, "gain": 0.184},
+        {"grains": {"of": "noise", "per_second": 42, "low_hz": 450, "high_hz": 1900, "grain_ms": 12}, "length_ms": 1800, "envelope": {"points": {"points": [[0, 1], [0.7, 0.6], [1, 0]], "share": true}}, "gain": 1.11}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_hurt": {
+      "about": "A Brambleback is hit: a grumpy oof",
+      "seed": 62965,
+      "layers": [
+        {"voice": {"say": "uf", "hz": 150, "semitones": 4, "rate": 0.95, "tract": 0.92, "breath": 0.25, "rough": 2.5, "wobble": 0.6}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.719, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.469},
+        {"struck": {"material": "wood", "hz": 360}, "gain": 0.111}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_dizzy": {
+      "about": "A Brambleback lies on its back, dizzy, legs in the air",
+      "seed": 54250,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 257.6], [1, 188.6]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1200, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.424},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0796, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"grains": {"of": "noise", "per_second": 14, "low_hz": 500, "high_hz": 1700, "grain_ms": 14}, "length_ms": 700, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 80, "gain": 0.799}
+      ],
+      "bpm": 120,
+      "length_ms": 1350,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.brambleback_defeat": {
+      "about": "A Brambleback pops, and its shell spins to a stop like a dropped lid",
+      "seed": 75526,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 220], [0.58, 760]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.59},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 420, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 147.0}}, "at_ms": 10, "gain": 0.784},
+        {"struck": {"material": "wood", "hz": 420, "ring": 0.8}, "at_ms": 90, "gain": 0.183},
+        {"struck": {"material": "wood", "hz": 445, "ring": 0.8}, "at_ms": 230, "gain": 0.162},
+        {"struck": {"material": "wood", "hz": 470, "ring": 0.8}, "at_ms": 340, "gain": 0.135},
+        {"struck": {"material": "wood", "hz": 495, "ring": 0.8}, "at_ms": 425, "gain": 0.115},
+        {"struck": {"material": "wood", "hz": 520, "ring": 0.8}, "at_ms": 490, "gain": 0.0888},
+        {"struck": {"material": "wood", "hz": 545, "ring": 0.8}, "at_ms": 540, "gain": 0.0639},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 0.24, 0], [86, 0.38, 0], [90, 0.52, 0]], "gain": 0.0509, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1210,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_spawn": {
+      "about": "A Mire Newt comes up out of the mud: glug, and out",
+      "seed": 53126,
+      "layers": [
+        {"grains": {"of": "bubbles", "per_second": 30, "low_hz": 220, "high_hz": 700, "grain_ms": 45}, "length_ms": 480, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.575},
+        {"noise": {"colour": "pink"}, "length_ms": 200, "filters": [{"pass": "low", "hz": {"points": [[0, 1320.0], [1, 300.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 60.0}}, "gain": 0.185},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "low", "hz": {"points": [[0, 1980.0000000000002], [1, 450.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 78.0}}, "at_ms": 380, "gain": 0.257},
+        {"voice": {"say": "blip", "hz": 260, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "at_ms": 430, "gain": 0.443, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_idle": {
+      "about": "A Mire Newt blows bubbles",
+      "seed": 82918,
+      "layers": [
+        {"grains": {"of": "bubbles", "per_second": 16, "low_hz": 300, "high_hz": 900, "grain_ms": 45}, "length_ms": 420, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.431},
+        {"voice": {"say": "blup", "hz": 260, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "at_ms": 60, "gain": 0.388, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_move": {
+      "about": "A Mire Newt slips over the mud: a small wet slap",
+      "seed": 39817,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 160, "filters": [{"pass": "low", "hz": {"points": [[0, 1540.0000000000002], [1, 350.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 48.0}}, "gain": 0.364},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 88, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.281},
+        {"grains": {"of": "bubbles", "per_second": 26, "low_hz": 500, "high_hz": 1200, "grain_ms": 20}, "length_ms": 130, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 30, "gain": 0.23}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_windup": {
+      "about": "A Mire Newt fills its throat with mud: a deep croak that swells for 0.7 s",
+      "seed": 15803,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 78], [0.93, 124.80000000000001], [1, 124.80000000000001]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 670, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 17, "depth": 0.42}]}, "gain": 0.157},
+        {"noise": {"colour": "pink"}, "length_ms": 670, "filters": [{"pass": "band", "hz": {"points": [[0, 195.0], [1, 390]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 17, "depth": 0.35}]}, "gain": 0.167},
+        {"voice": {"say": "groarom", "hz": 105, "semitones": 2, "rate": 0.7, "tract": 0.95, "breath": 0.2, "rough": 5, "wobble": 1}, "at_ms": 20, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "bubbles", "per_second": 30, "low_hz": 180, "high_hz": 520, "grain_ms": 45}, "length_ms": 600, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 40, "gain": 0.158}
+      ],
+      "drive": 1.3,
+      "length_ms": 700,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.mire_newt_attack": {
+      "about": "A Mire Newt lobs mud: a wet pop out of the mouth",
+      "seed": 58453,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 520], [0.58, 180]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 144, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 36}}, "gain": 0.519},
+        {"noise": {"colour": "pink"}, "length_ms": 180, "filters": [{"pass": "low", "hz": {"points": [[0, 2200.0], [1, 500.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 54.0}}, "gain": 0.324},
+        {"noise": {"colour": "pink"}, "length_ms": 280, "filters": [{"pass": "band", "hz": {"points": [[0, 350], [0.3, 1300], [1, 350]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.3, "sharp": 1.6}}, "at_ms": 20, "gain": 0.26, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_hurt": {
+      "about": "A Mire Newt is hit: a wet squeak",
+      "seed": 16427,
+      "layers": [
+        {"voice": {"say": "wuip", "hz": 380, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "gain": 0.665, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "length_ms": 140, "filters": [{"pass": "low", "hz": {"points": [[0, 1760.0000000000002], [1, 400.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 42.0}}, "gain": 0.272},
+        {"tone": {"hz": {"points": [[0, 125]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 112, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.371}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_dizzy": {
+      "about": "A Mire Newt is dizzy: bubbles go round its head",
+      "seed": 65946,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 369.6], [1, 270.59999999999997]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1050, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.382},
+        {"grains": {"of": "bubbles", "per_second": 13, "low_hz": 500, "high_hz": 1500, "grain_ms": 45}, "length_ms": 900, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 40, "gain": 0.362},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0581, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1210,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_defeat": {
+      "about": "A Mire Newt goes blop: a big bubble bursts, and drops fall",
+      "seed": 13051,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 170], [1, 640]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 130, "envelope": {"hit": {"attack_ms": 8, "decay_ms": 60}}, "gain": 0.678},
+        {"noise": {"colour": "pink"}, "length_ms": 220, "filters": [{"pass": "low", "hz": {"points": [[0, 2200.0], [1, 500.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 66.0}}, "at_ms": 90, "gain": 0.239},
+        {"grains": {"of": "bubbles", "per_second": 20, "low_hz": 500, "high_hz": 1700, "grain_ms": 28}, "length_ms": 480, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 120, "gain": 0.219},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 0.3, 0], [86, 0.44, 0], [90, 0.58, 0]], "gain": 0.0538, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1250,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.mire_newt_splat": {
+      "about": "Mud lands on its circle: a fat, wet splat",
+      "seed": 83788,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 55}}, "gain": 0.516},
+        {"noise": {"colour": "pink"}, "length_ms": 300, "filters": [{"pass": "low", "hz": {"points": [[0, 1980.0000000000002], [1, 450.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 90.0}}, "gain": 0.325},
+        {"grains": {"of": "bubbles", "per_second": 24, "low_hz": 300, "high_hz": 1000, "grain_ms": 30}, "length_ms": 320, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 60, "gain": 0.296}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_spawn": {
+      "about": "A Cinderhound shakes itself out of the ash: a puff, a crackle and one woof",
+      "seed": 63505,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 420, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1600]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"swell": {"top": 0.6, "sharp": 1}}, "gain": 0.257},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 1300, "high_hz": 6000, "grain_ms": 3}, "length_ms": 520, "envelope": {"swell": {"top": 0.4, "sharp": 0.8}}, "at_ms": 60, "gain": 1.57},
+        {"tone": {"hz": {"points": [[0, 82]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 55}}, "at_ms": 330, "gain": 0.377},
+        {"voice": {"say": "wuf", "hz": 150, "semitones": 5, "rate": 1.7, "tract": 0.98, "breath": 0.28, "rough": 2.2, "wobble": 0.4}, "filters": [{"pass": "low", "hz": 3000, "q": 0.7}], "at_ms": 360, "gain": 0.668, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_idle": {
+      "about": "A Cinderhound pants and huffs, and embers tick in its coat",
+      "seed": 84757,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 150, "filters": [{"pass": "band", "hz": 1300, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "gain": 0.348},
+        {"noise": {"colour": "pink"}, "length_ms": 150, "filters": [{"pass": "band", "hz": 1000, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 210, "gain": 0.261},
+        {"voice": {"say": "huf", "hz": 150, "semitones": 5, "rate": 1.7, "tract": 0.98, "breath": 0.28, "rough": 2.2, "wobble": 0.4}, "filters": [{"pass": "low", "hz": 3000, "q": 0.7}], "at_ms": 420, "gain": 0.502, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 1300, "high_hz": 6000, "grain_ms": 3}, "length_ms": 560, "envelope": {"swell": {"top": 0.4, "sharp": 0.8}}, "gain": 0.298}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_move": {
+      "about": "A Cinderhound trots: light paws and tapping claws",
+      "seed": 31530,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 125]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 96, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.465},
+        {"struck": {"material": "wood", "hz": 900, "ring": 0.4}, "at_ms": 12, "gain": 0.0933, "vary": {"semitones": 3, "gain": 0.3, "at_ms": 10}},
+        {"noise": {"colour": "pink"}, "length_ms": 70, "filters": [{"pass": "band", "hz": 1600, "q": 1}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}}, "gain": 0.175}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_windup": {
+      "about": "A Cinderhound leans back to lunge: a low rumble in the chest and embers that glow up, for 0.8 s",
+      "seed": 31389,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 70], [0.93, 112.0], [1, 112.0]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 770, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 25, "depth": 0.42}]}, "gain": 0.155},
+        {"noise": {"colour": "pink"}, "length_ms": 770, "filters": [{"pass": "band", "hz": {"points": [[0, 175.0], [1, 350]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 25, "depth": 0.35}]}, "gain": 0.139},
+        {"voice": {"say": "rurur", "hz": 92, "semitones": 2, "rate": 0.62, "tract": 0.85, "breath": 0.2, "rough": 5, "wobble": 0.4}, "at_ms": 30, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "length_ms": 740, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [1, 1100]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.92, "sharp": 1.4}}, "gain": 0.154},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 1300, "high_hz": 6000, "grain_ms": 3}, "length_ms": 740, "envelope": {"swell": {"top": 0.4, "sharp": 0.8}}, "at_ms": 20, "gain": 0.531}
+      ],
+      "drive": 1.3,
+      "length_ms": 800,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.cinderhound_attack": {
+      "about": "A Cinderhound lunges: a woof, a rush of hot air, and paws that skid",
+      "seed": 55827,
+      "layers": [
+        {"voice": {"say": "wuof", "hz": 165, "semitones": 5, "rate": 1.5, "tract": 0.98, "breath": 0.28, "rough": 2.2, "wobble": 0.4}, "filters": [{"pass": "low", "hz": 3000, "q": 0.7}], "gain": 0.556, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "length_ms": 420, "filters": [{"pass": "band", "hz": {"points": [[0, 350], [0.25, 1500], [1, 350]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.25, "sharp": 1.6}}, "gain": 0.36, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 90]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 55}}, "at_ms": 60, "gain": 0.421},
+        {"grains": {"of": "noise", "per_second": 140, "low_hz": 700, "high_hz": 3200, "grain_ms": 8}, "length_ms": 520, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 240, "gain": 0.567},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 1300, "high_hz": 6000, "grain_ms": 3}, "length_ms": 500, "envelope": {"swell": {"top": 0.4, "sharp": 0.8}}, "at_ms": 40, "gain": 0.554}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_hurt": {
+      "about": "A Cinderhound is hit: a short huff",
+      "seed": 24860,
+      "layers": [
+        {"voice": {"say": "yuf", "hz": 235, "semitones": 5, "rate": 1.9, "tract": 0.98, "breath": 0.28, "rough": 1, "wobble": 0.4}, "filters": [{"pass": "low", "hz": 3000, "q": 0.7}], "gain": 0.677, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 112]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 152, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 38}}, "gain": 0.419},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 1300, "high_hz": 6000, "grain_ms": 3}, "length_ms": 170, "envelope": {"swell": {"top": 0.4, "sharp": 0.8}}, "gain": 0.875}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_dizzy": {
+      "about": "A Cinderhound shakes its head, dizzy: ears that flap",
+      "seed": 25005,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 324.8], [1, 237.79999999999998]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1050, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.382},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0839, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"noise": {"colour": "pink"}, "length_ms": 60, "filters": [{"pass": "band", "hz": 900, "q": 1}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 14}}, "at_ms": 120, "gain": 0.385},
+        {"noise": {"colour": "pink"}, "length_ms": 60, "filters": [{"pass": "band", "hz": 900, "q": 1}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 14}}, "at_ms": 215, "gain": 0.289},
+        {"noise": {"colour": "pink"}, "length_ms": 60, "filters": [{"pass": "band", "hz": 900, "q": 1}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 14}}, "at_ms": 310, "gain": 0.388},
+        {"noise": {"colour": "pink"}, "length_ms": 60, "filters": [{"pass": "band", "hz": 900, "q": 1}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 14}}, "at_ms": 405, "gain": 0.207},
+        {"noise": {"colour": "pink"}, "length_ms": 60, "filters": [{"pass": "band", "hz": 900, "q": 1}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 14}}, "at_ms": 500, "gain": 0.362},
+        {"noise": {"colour": "pink"}, "length_ms": 60, "filters": [{"pass": "band", "hz": 900, "q": 1}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 14}}, "at_ms": 595, "gain": 0.473}
+      ],
+      "bpm": 120,
+      "length_ms": 1340,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.cinderhound_defeat": {
+      "about": "A Cinderhound goes out like a candle: a poof, a curl of smoke and one last spark",
+      "seed": 82893,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 230], [0.58, 720]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.49},
+        {"noise": {"colour": "pink"}, "length_ms": 650, "filters": [{"pass": "low", "hz": {"points": [[0, 2200], [1, 280]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 6, "decay_ms": 170}}, "gain": 0.287},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 1300, "high_hz": 6000, "grain_ms": 3}, "length_ms": 520, "envelope": {"swell": {"top": 0.4, "sharp": 0.8}}, "at_ms": 40, "gain": 0.753},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 0.26, 0], [86, 0.4, 0], [90, 0.54, 0]], "gain": 0.0646, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1240,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_spawn": {
+      "about": "The Drowned Gardener stands up out of the water: it pours off him",
+      "seed": 77509,
+      "layers": [
+        {"grains": {"of": "bubbles", "per_second": 26, "low_hz": 180, "high_hz": 650, "grain_ms": 50}, "length_ms": 900, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.141},
+        {"noise": {"colour": "pink"}, "length_ms": 800, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.45, 1300], [1, 450]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 100, "gain": 0.321},
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 900, "high_hz": 3600, "grain_ms": 14}, "length_ms": 900, "envelope": {"swell": {"top": 0.6, "sharp": 1}}, "at_ms": 250, "gain": 0.376},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 620, "gain": 0.0688, "vary": {"semitones": 1.5}},
+        {"voice": {"say": "oho", "hz": 105, "semitones": 5, "rate": 0.8, "tract": 0.88, "breath": 0.35, "rough": 1.4, "wobble": 5}, "filters": [{"pass": "low", "hz": 1800, "q": 0.8}], "at_ms": 640, "gain": 0.752, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.2,
+      "length_ms": 1350,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_idle": {
+      "about": "The Drowned Gardener hums as he works, and his can drips",
+      "seed": 25495,
+      "layers": [
+        {"voice": {"say": "hum humo", "hz": 105, "semitones": 5, "rate": 0.8, "tract": 0.88, "breath": 0.35, "rough": 1.4, "wobble": 5}, "filters": [{"pass": "low", "hz": 1800, "q": 0.8}], "gain": 1.41, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "bubbles", "per_second": 9, "low_hz": 600, "high_hz": 1500, "grain_ms": 30}, "length_ms": 700, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 60, "gain": 0.214},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 300, "gain": 0.0267, "vary": {"semitones": 1.5}}
+      ],
+      "length_ms": 860,
+      "peak": 0.8,
+      "fade_out_ms": 214,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_move": {
+      "about": "The Drowned Gardener takes a slow, wet step, and the can swings",
+      "seed": 18652,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 240, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.526},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.45, 1300], [1, 450]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "gain": 0.308},
+        {"grains": {"of": "bubbles", "per_second": 18, "low_hz": 400, "high_hz": 1100, "grain_ms": 30}, "length_ms": 240, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 50, "gain": 0.138},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 90, "gain": 0.0339, "vary": {"semitones": 1.5}}
+      ],
+      "length_ms": 690,
+      "peak": 0.8,
+      "fade_out_ms": 171,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_windup": {
+      "about": "The Drowned Gardener lifts his can: water gathers with a deep glugging that quickens for 0.9 s",
+      "seed": 46426,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 58], [0.93, 98.6], [1, 98.6]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 860, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 13, "depth": 0.42}]}, "gain": 0.0725},
+        {"noise": {"colour": "pink"}, "length_ms": 860, "filters": [{"pass": "band", "hz": {"points": [[0, 145.0], [1, 290]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 13, "depth": 0.35}]}, "gain": 0.137},
+        {"grains": {"of": "bubbles", "per_second": 30, "low_hz": 140, "high_hz": 420, "grain_ms": 55}, "length_ms": 800, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 40, "gain": 0.327},
+        {"voice": {"say": "orumu", "hz": 82, "semitones": 5, "rate": 0.6, "tract": 0.88, "breath": 0.35, "rough": 1.4, "wobble": 5}, "filters": [{"pass": "low", "hz": 1800, "q": 0.8}], "gain": 0.333, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 60, "gain": 0.0397, "vary": {"semitones": 1.5}}
+      ],
+      "drive": 1.3,
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.drowned_gardener_attack": {
+      "about": "The Drowned Gardener empties his can: a great splash",
+      "seed": 70664,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 62]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 400, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 100}}, "gain": 0.564},
+        {"noise": {"colour": "pink"}, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 2400], [1, 500]], "share": true, "ratio": true}, "q": 0.7}], "envelope": {"hit": {"attack_ms": 5, "decay_ms": 170}}, "gain": 0.416},
+        {"grains": {"of": "bubbles", "per_second": 30, "low_hz": 350, "high_hz": 1500, "grain_ms": 32}, "length_ms": 700, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 60, "gain": 0.127},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "gain": 0.1, "vary": {"semitones": 1.5}}
+      ],
+      "length_ms": 800,
+      "peak": 0.8,
+      "fade_out_ms": 199,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_hurt": {
+      "about": "The Drowned Gardener is hit: a bubbly harrumph",
+      "seed": 71130,
+      "layers": [
+        {"voice": {"say": "humf", "hz": 135, "semitones": 5, "rate": 1.1, "tract": 0.88, "breath": 0.35, "rough": 1.4, "wobble": 5}, "filters": [{"pass": "low", "hz": 1800, "q": 0.8}], "gain": 0.823, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.45, 1300], [1, 450]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "gain": 0.295},
+        {"tone": {"hz": {"points": [[0, 85]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 200, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}}, "gain": 0.424},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "gain": 0.0399, "vary": {"semitones": 1.5}}
+      ],
+      "length_ms": 560,
+      "peak": 0.8,
+      "fade_out_ms": 137,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_dizzy": {
+      "about": "The Drowned Gardener is dizzy: he sways, and so does the water in him",
+      "seed": 34505,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 184.8], [1, 135.29999999999998]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1400, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.424},
+        {"noise": {"colour": "pink"}, "length_ms": 500, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.45, 1300], [1, 450]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 100, "gain": 0.158},
+        {"noise": {"colour": "pink"}, "length_ms": 500, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.45, 1300], [1, 450]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 750, "gain": 0.185},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0717, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1400,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.drowned_gardener_defeat": {
+      "about": "The Drowned Gardener is done for today: he sinks with a long glug, and his can rolls to a stop",
+      "seed": 82970,
+      "layers": [
+        {"voice": {"say": "oaah", "hz": 115, "semitones": 5, "rate": 0.6, "tract": 0.88, "breath": 0.35, "rough": 1.4, "wobble": 5}, "filters": [{"pass": "low", "hz": 1800, "q": 0.8}], "gain": 0.846, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "bubbles", "per_second": 18, "low_hz": 200, "high_hz": 800, "grain_ms": 55}, "length_ms": 1300, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 100, "gain": 0.245},
+        {"noise": {"colour": "pink"}, "length_ms": 900, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.45, 1300], [1, 450]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "at_ms": 150, "gain": 0.286},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 420, "gain": 0.117, "vary": {"semitones": 1.5}},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 640, "gain": 0.0742, "vary": {"semitones": 1.5}},
+        {"struck": {"material": "metal", "hz": 470, "ring": 0.22}, "at_ms": 800, "gain": 0.0429, "vary": {"semitones": 1.5}},
+        {"tone": {"hz": {"points": [[0, 200], [0.58, 600]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 1250, "gain": 0.398},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 2.66, 0], [86, 2.8, 0], [90, 2.94, 0]], "gain": 0.0775, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 2560,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_spawn": {
+      "about": "The Bloomwarden opens out of its bud: petals unfold, one, two, three",
+      "seed": 15851,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 500, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.39},
+        {"noise": {"colour": "pink"}, "length_ms": 380, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.6, 1300], [1, 300]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "at_ms": 150, "gain": 0.258, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "length_ms": 380, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.6, 1550], [1, 300]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "at_ms": 380, "gain": 0.276, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "length_ms": 380, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.6, 1800], [1, 300]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "at_ms": 610, "gain": 0.265, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 900, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 315.0}}, "at_ms": 200, "gain": 0.829},
+        {"tone": {"hz": {"points": [[0, 142.39600000000002], [0.12, 146.8]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 380, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "at_ms": 700, "gain": 0.339},
+        {"tone": {"hz": {"points": [[0, 213.4], [0.12, 220.0]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 380, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "at_ms": 1004, "gain": 0.339},
+        {"noise": {"colour": "pink"}, "length_ms": 608, "filters": [{"pass": "band", "hz": 293.6, "q": 2}], "envelope": {"swell": {"top": 0.3, "sharp": 0.8}}, "at_ms": 700, "gain": 0.133},
+        {"voice": {"say": "huo", "hz": 135, "semitones": 5, "rate": 0.85, "tract": 1, "breath": 0.45, "rough": 1.2, "wobble": 1.5}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 900, "gain": 0.516, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_idle": {
+      "about": "The Bloomwarden breathes, and its petals settle: a low wooden flute",
+      "seed": 12691,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 142.39600000000002], [0.12, 146.8]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 420, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "gain": 0.436},
+        {"tone": {"hz": {"points": [[0, 169.362], [0.12, 174.6]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 420, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "at_ms": 336, "gain": 0.436},
+        {"noise": {"colour": "pink"}, "length_ms": 672, "filters": [{"pass": "band", "hz": 293.6, "q": 2}], "envelope": {"swell": {"top": 0.3, "sharp": 0.8}}, "gain": 0.172},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 700, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 244.99999999999997}}, "at_ms": 60, "gain": 0.432}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_move": {
+      "about": "The Bloomwarden strides: a planted step and a swish of petals",
+      "seed": 59072,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 55}}, "gain": 0.572},
+        {"grains": {"of": "noise", "per_second": 160, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 300, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 105.0}}, "at_ms": 10, "gain": 0.629},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.45, 1000], [1, 300]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.45, "sharp": 1.6}}, "gain": 0.186, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_windup": {
+      "about": "The Bloomwarden draws its petals in: a low, rough reed note that climbs for 1 s",
+      "seed": 38198,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 66], [0.93, 112.2], [1, 112.2]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 960, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 21, "depth": 0.42}]}, "gain": 0.154},
+        {"noise": {"colour": "pink"}, "length_ms": 960, "filters": [{"pass": "band", "hz": {"points": [[0, 165.0], [1, 330]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 21, "depth": 0.35}]}, "gain": 0.173},
+        {"voice": {"say": "uoruo", "hz": 98, "semitones": 5, "rate": 0.6, "tract": 1, "breath": 0.45, "rough": 1.2, "wobble": 1.5}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 40, "gain": 0.35, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 90, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 900, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 315.0}}, "gain": 0.63},
+        {"noise": {"colour": "pink"}, "length_ms": 960, "filters": [{"pass": "band", "hz": {"points": [[0, 200], [0.92, 900], [1, 200]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.92, "sharp": 1.6}}, "gain": 0.18, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "drive": 1.3,
+      "length_ms": 1000,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.bloomwarden_attack": {
+      "about": "The Bloomwarden throws its petals wide: a ring of whirling leaves",
+      "seed": 21228,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 64]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 380, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 95}}, "gain": 0.564},
+        {"noise": {"colour": "pink"}, "length_ms": 620, "filters": [{"pass": "band", "hz": {"points": [[0, 1600], [0.2, 400], [1, 1600]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.2, "sharp": 1.6}}, "gain": 0.446, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 300, "low_hz": 1800, "high_hz": 7000, "grain_ms": 8}, "length_ms": 720, "envelope": {"hit": {"attack_ms": 5, "decay_ms": 230}}, "gain": 0.672},
+        {"struck": {"material": "wood", "hz": 190, "ring": 1.3}, "gain": 0.0962}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_hurt": {
+      "about": "The Bloomwarden is hit: a hollow knock and a huff",
+      "seed": 79390,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 230, "ring": 1.2}, "gain": 0.208, "vary": {"semitones": 1.5}},
+        {"voice": {"say": "huh", "hz": 175, "semitones": 5, "rate": 1.2, "tract": 1, "breath": 0.45, "rough": 1.2, "wobble": 1.5}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.75, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.423},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 77.0}}, "gain": 1.01}
+      ],
+      "length_ms": 310,
+      "peak": 0.8,
+      "fade_out_ms": 75,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_dizzy": {
+      "about": "The Bloomwarden reels: a flute that cannot find its note",
+      "seed": 18471,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 291.20000000000005], [1, 213.2]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1300, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.424},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0763, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"grains": {"of": "noise", "per_second": 50, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 800, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 280.0}}, "at_ms": 60, "gain": 0.618}
+      ],
+      "bpm": 120,
+      "length_ms": 1350,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.bloomwarden_defeat": {
+      "about": "The Bloomwarden bows and scatters into blossom: a flute goes home, and petals drift down",
+      "seed": 57446,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 213.4], [0.12, 220.0]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 330, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "gain": 0.388},
+        {"tone": {"hz": {"points": [[0, 169.362], [0.12, 174.6]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 330, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "at_ms": 264, "gain": 0.388},
+        {"tone": {"hz": {"points": [[0, 142.39600000000002], [0.12, 146.8]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "length_ms": 330, "envelope": {"swell": {"top": 0.2, "sharp": 0.7}}, "at_ms": 528, "gain": 0.388},
+        {"noise": {"colour": "pink"}, "length_ms": 792, "filters": [{"pass": "band", "hz": 440.0, "q": 2}], "envelope": {"swell": {"top": 0.3, "sharp": 0.8}}, "gain": 0.12},
+        {"tone": {"hz": {"points": [[0, 230], [0.58, 760]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 820, "gain": 0.49},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 1300, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 454.99999999999994}}, "at_ms": 840, "gain": 0.971},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 1.8, 0], [86, 1.94, 0], [90, 2.08, 0]], "gain": 0.084, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"struck": {"material": "wood", "hz": 180}, "at_ms": 820, "gain": 0.0997}
+      ],
+      "bpm": 120,
+      "length_ms": 2180,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_spawn": {
+      "about": "Old Rootmother wakes: the ground lifts, roots creak, and she yawns",
+      "seed": 10405,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 900, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.58},
+        {"tone": {"hz": {"points": [[0, 60], [0.5, 102.0], [1, 60]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 900, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 60, "gain": 0.146},
+        {"tone": {"hz": {"points": [[0, 52]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 440, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "at_ms": 500, "gain": 0.474},
+        {"voice": {"say": "oaum", "hz": 80, "semitones": 4, "rate": 0.5, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "at_ms": 520, "gain": 0.618, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 80, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 600, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 210.0}}, "at_ms": 500, "gain": 0.43}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_idle": {
+      "about": "Old Rootmother mutters in her sleep: slow wood that settles",
+      "seed": 20257,
+      "layers": [
+        {"voice": {"say": "mumo", "hz": 74, "semitones": 4, "rate": 0.55, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "gain": 0.68, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 70], [0.5, 91.0], [1, 70]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 700, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 100, "gain": 0.118}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_move": {
+      "about": "Old Rootmother drags herself on: roots pull, and a heavy base thumps down",
+      "seed": 75854,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 360, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.26},
+        {"tone": {"hz": {"points": [[0, 85], [0.5, 110.5], [1, 85]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 320, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "gain": 0.0864},
+        {"tone": {"hz": {"points": [[0, 56]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 80}}, "at_ms": 240, "gain": 0.574},
+        {"struck": {"material": "wood", "hz": 150, "ring": 1.2}, "at_ms": 240, "gain": 0.0928}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_windup": {
+      "about": "Old Rootmother draws back a root arm: old wood bends, groaning lower and louder for 1.2 s",
+      "seed": 6601,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 54], [0.93, 86.4], [1, 86.4]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 1150, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 18, "depth": 0.42}]}, "gain": 0.0746},
+        {"noise": {"colour": "pink"}, "length_ms": 1150, "filters": [{"pass": "band", "hz": {"points": [[0, 135.0], [1, 270]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 18, "depth": 0.35}]}, "gain": 0.145},
+        {"tone": {"hz": {"points": [[0, 72], [0.5, 115.2], [1, 72]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1100, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 30, "depth": 0.45}]}, "at_ms": 30, "gain": 0.122},
+        {"voice": {"say": "groumu", "hz": 64, "semitones": 4, "rate": 0.55, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "gain": 0.471, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "drive": 1.3,
+      "length_ms": 1200,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.old_rootmother_attack": {
+      "about": "Old Rootmother sweeps: a great root goes round and slaps the ground",
+      "seed": 38919,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 520, "filters": [{"pass": "band", "hz": {"points": [[0, 180], [0.35, 950], [1, 180]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.35, "sharp": 1.6}}, "gain": 0.471, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 56]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 480, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 120}}, "at_ms": 40, "gain": 0.611},
+        {"struck": {"material": "wood", "hz": 140, "ring": 1.4}, "at_ms": 40, "gain": 0.176},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 480, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 60, "gain": 0.782},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 420, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 147.0}}, "at_ms": 40, "gain": 0.631}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_hurt": {
+      "about": "Old Rootmother is hit: a knock on an old trunk and a grumble",
+      "seed": 73504,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 165, "ring": 1.4}, "gain": 0.244, "vary": {"semitones": 1.5}},
+        {"voice": {"say": "uhm", "hz": 98, "semitones": 4, "rate": 0.8, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "gain": 1.07, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 55}}, "gain": 0.473}
+      ],
+      "length_ms": 370,
+      "peak": 0.8,
+      "fade_out_ms": 91,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_dizzy": {
+      "about": "Old Rootmother is dizzy: she creaks to one side, then the other",
+      "seed": 64777,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 145.60000000000002], [1, 106.6]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1500, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.382},
+        {"tone": {"hz": {"points": [[0, 70], [0.5, 91.0], [1, 70]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 620, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 60, "gain": 0.138},
+        {"tone": {"hz": {"points": [[0, 82], [0.5, 106.60000000000001], [1, 82]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 620, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 780, "gain": 0.124},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0643, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.old_rootmother_defeat": {
+      "about": "Old Rootmother nods off again: a long, kind creak, a sigh, and she settles into leaves",
+      "seed": 16633,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 84], [0.5, 60.48], [1, 84]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1100, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "gain": 0.232},
+        {"voice": {"say": "aaoum", "hz": 86, "semitones": 4, "rate": 0.5, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "at_ms": 250, "gain": 0.45, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 52]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 520, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 130}}, "at_ms": 1150, "gain": 0.471},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 900, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 315.0}}, "at_ms": 1150, "gain": 1.1},
+        {"tone": {"hz": {"points": [[0, 180], [0.58, 520]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 1160, "gain": 0.353},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[81, 2.56, 0], [86, 2.7, 0], [90, 2.84, 0]], "gain": 0.0767, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 2490,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_spawn": {
+      "about": "The Nature Elemental rises out of the garden: roots, stones, leaves, and a voice that asks who is there",
+      "seed": 51404,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 1500, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.0},
+        {"tone": {"hz": {"points": [[0, 48], [0.5, 86.4], [1, 48]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1500, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "gain": 0.161},
+        {"voice": {"say": "woaruam", "hz": 58, "semitones": 5, "rate": 0.34, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 500, "gain": 0.613, "vary": {"semitones": 1, "gain": 0.08}},
+        {"voice": {"say": "woaruam", "hz": 87.0, "semitones": 5, "rate": 0.34, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 510, "gain": 0.305, "vary": {"semitones": 1, "gain": 0.08}},
+        {"tone": {"hz": {"points": [[0, 46]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 680, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 170}}, "at_ms": 350, "gain": 0.469},
+        {"tone": {"hz": {"points": [[0, 42]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 760, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 190}}, "at_ms": 1050, "gain": 0.507},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 1500, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 525.0}}, "at_ms": 500, "gain": 0.602},
+        {"recipe": {"name": "hits.stone"}, "at_ms": 1080, "gain": 0.15}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_idle": {
+      "about": "The Nature Elemental grumbles over its ember: wood, thorns and one very old sulk",
+      "seed": 55011,
+      "layers": [
+        {"voice": {"say": "muoru", "hz": 60, "semitones": 5, "rate": 0.42, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.662, "vary": {"semitones": 1, "gain": 0.08}},
+        {"voice": {"say": "muoru", "hz": 90.0, "semitones": 5, "rate": 0.42, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 10, "gain": 0.339, "vary": {"semitones": 1, "gain": 0.08}},
+        {"tone": {"hz": {"points": [[0, 62], [0.5, 80.60000000000001], [1, 62]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1100, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 100, "gain": 0.128},
+        {"grains": {"of": "noise", "per_second": 50, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 900, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 315.0}}, "at_ms": 100, "gain": 0.467}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_move": {
+      "about": "The Nature Elemental shifts its weight: the whole arena feels it",
+      "seed": 66864,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 44]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 560, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 140}}, "gain": 0.562},
+        {"tone": {"hz": {"points": [[0, 105]], "drop": {"by": 0.8, "ms": 30}}, "harmonics": [1, 0.4, 0.2]}, "length_ms": 300, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 80}}, "gain": 0.243},
+        {"tone": {"hz": {"points": [[0, 75], [0.5, 97.5], [1, 75]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 420, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "gain": 0.113},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 380, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 30, "gain": 1.58}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_windup": {
+      "about": "The Nature Elemental lifts its arms: the lowest, roughest warning of all, for 1.2 s",
+      "seed": 57497,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 44], [0.93, 74.8], [1, 74.8]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 1150, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 16, "depth": 0.42}]}, "gain": 0.0821},
+        {"noise": {"colour": "pink"}, "length_ms": 1150, "filters": [{"pass": "band", "hz": {"points": [[0, 110.0], [1, 220]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 16, "depth": 0.35}]}, "gain": 0.169},
+        {"tone": {"hz": {"points": [[0, 60], [0.5, 102.0], [1, 60]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1100, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 20, "gain": 0.129},
+        {"voice": {"say": "grouo", "hz": 52, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.362, "vary": {"semitones": 1, "gain": 0.08}}
+      ],
+      "drive": 1.3,
+      "length_ms": 1200,
+      "peak": 0.8,
+      "fade_out_ms": 60,
+      "vary": {"semitones": 0.5, "gain": 0.05}
+    },
+    "creatures.nature_elemental_attack": {
+      "about": "The Nature Elemental slams: roots and stone jump",
+      "seed": 43287,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 44]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 800, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 200}}, "gain": 0.655},
+        {"tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1, "ms": 30}}, "harmonics": [1, 0.5, 0.25]}, "length_ms": 480, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.332},
+        {"recipe": {"name": "hits.stone"}, "gain": 0.562},
+        {"struck": {"material": "wood", "hz": 120, "ring": 1.6}, "gain": 0.153},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 700, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 50, "gain": 1.23},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 600, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 210.0}}, "at_ms": 40, "gain": 0.678}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_hurt": {
+      "about": "The Nature Elemental is hit: hmpf. More cross than hurt",
+      "seed": 26254,
+      "layers": [
+        {"voice": {"say": "uomf", "hz": 78, "semitones": 5, "rate": 0.7, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 1.4, "vary": {"semitones": 1, "gain": 0.08}},
+        {"voice": {"say": "uomf", "hz": 117.0, "semitones": 5, "rate": 0.7, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 10, "gain": 0.393, "vary": {"semitones": 1, "gain": 0.08}},
+        {"struck": {"material": "wood", "hz": 135, "ring": 1.5}, "gain": 0.195, "vary": {"semitones": 1.5}},
+        {"tone": {"hz": {"points": [[0, 68]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 240, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.429},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 91.0}}, "gain": 0.619}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_dizzy": {
+      "about": "The Nature Elemental reels: a slow, giddy sway",
+      "seed": 77256,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 117.60000000000001], [1, 86.1]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1700, "envelope": {"swell": {"top": 0.2, "sharp": 0.9}}, "gain": 0.424},
+        {"tone": {"hz": {"points": [[0, 62], [0.5, 80.60000000000001], [1, 62]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 800, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 60, "gain": 0.148},
+        {"tone": {"hz": {"points": [[0, 72], [0.5, 93.60000000000001], [1, 72]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 800, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 900, "gain": 0.135},
+        {"struck": {"material": "chime", "ring": 0.3}, "notes": [[88, 0.0, 0], [92, 0.28, 0], [88, 0.56, 0], [92, 0.84, 0], [88, 1.16, 0], [92, 1.48, 0]], "gain": 0.0675, "vary": {"gain": 0.25, "at_ms": 20}},
+        {"voice": {"say": "ouoa", "hz": 66, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 100, "gain": 0.333, "vary": {"semitones": 1, "gain": 0.08}}
+      ],
+      "bpm": 120,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.nature_elemental_defeat": {
+      "about": "The Nature Elemental gives up its ember: a long breath, all its leaves let go, and warm light comes out",
+      "seed": 36505,
+      "layers": [
+        {"voice": {"say": "oaoum", "hz": 62, "semitones": 5, "rate": 0.32, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.503, "vary": {"semitones": 1, "gain": 0.08}},
+        {"voice": {"say": "oaoum", "hz": 93.0, "semitones": 5, "rate": 0.32, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 10, "gain": 0.251, "vary": {"semitones": 1, "gain": 0.08}},
+        {"tone": {"hz": {"points": [[0, 72], [0.5, 50.4], [1, 72]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1500, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "gain": 0.213},
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 2200, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 770.0}}, "at_ms": 900, "gain": 0.887},
+        {"tone": {"hz": {"points": [[0, 46]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 760, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 190}}, "at_ms": 1350, "gain": 0.468},
+        {"tone": {"hz": 1, "harmonics": [1, 0.3, 0.12]}, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "notes": [[50, 0, 4.4], [57, 0, 4.4], [62, 0, 4.4], [66, 0, 4.4]], "at_ms": 1300, "gain": 0.105},
+        {"struck": {"material": "chime", "ring": 1.2}, "notes": [[74, 3.0, 0], [78, 3.4, 0], [81, 3.8, 0], [86, 4.3, 0]], "gain": 0.0865, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 4760,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    }
+  }
+}

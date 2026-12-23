@@ -1,23 +1,30 @@
 {
   "$schema_version": 1,
   "events": {
-    "hits.stone": {
-      "recipe": "hits.stone",
-      "group": "effects",
-      "variations": 4,
-      "gain": 0.9,
-      "distance": {"near": 4, "far": 60},
-      "gap_ms": 30,
-      "priority": 50
-    },
-    "hits.soft": {
-      "recipe": "hits.soft",
-      "group": "effects",
-      "variations": 4,
-      "gain": 0.9,
-      "distance": {"near": 4, "far": 60},
-      "gap_ms": 30,
-      "priority": 50
-    }
+    "hits.stone": {"recipe": "hits.stone", "group": "effects", "variations": 5, "gain": 0.72, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.soft": {"recipe": "hits.soft", "group": "effects", "variations": 5, "gain": 0.87, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.wood": {"recipe": "hits.wood", "group": "effects", "variations": 5, "gain": 0.88, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.earth": {"recipe": "hits.earth", "group": "effects", "variations": 5, "gain": 0.99, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.sand": {"recipe": "hits.sand", "group": "effects", "variations": 5, "gain": 0.83, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.snow": {"recipe": "hits.snow", "group": "effects", "variations": 5, "gain": 0.63, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.leaves": {"recipe": "hits.leaves", "group": "effects", "variations": 5, "gain": 0.65, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.metal": {"recipe": "hits.metal", "group": "effects", "variations": 5, "gain": 0.58, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.crystal": {"recipe": "hits.crystal", "group": "effects", "variations": 3, "gain": 0.21, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.water": {"recipe": "hits.water", "group": "effects", "variations": 5, "gain": 0.44, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.dummy": {"recipe": "hits.dummy", "group": "effects", "variations": 5, "gain": 0.59, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.light": {"recipe": "hits.light", "group": "effects", "variations": 5, "gain": 0.91, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.heavy": {"recipe": "hits.heavy", "group": "effects", "variations": 5, "gain": 0.99, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "hits.massive": {"recipe": "hits.massive", "group": "effects", "variations": 4, "gain": 0.85, "distance": {"near": 8, "far": 100}, "gap_ms": 60, "priority": 50, "duck": 0.15},
+    "hits.ground": {"recipe": "hits.ground", "group": "effects", "variations": 5, "gain": 0.89, "distance": {"near": 5, "far": 65}, "gap_ms": 40, "priority": 50},
+    "hits.debris": {"recipe": "hits.debris", "group": "effects", "variations": 5, "gain": 0.24, "distance": {"near": 3, "far": 35}, "gap_ms": 60, "priority": 50},
+    "hits.weak_spot": {"recipe": "hits.weak_spot", "group": "effects", "variations": 3, "gain": 0.73, "distance": {"near": 6, "far": 70}, "gap_ms": 50, "priority": 60},
+    "hits.shell": {"recipe": "hits.shell", "group": "effects", "variations": 5, "gain": 0.97, "distance": {"near": 5, "far": 60}, "gap_ms": 40, "priority": 50},
+    "hits.ward": {"recipe": "hits.ward", "group": "effects", "variations": 3, "gain": 0.57, "distance": {"near": 4, "far": 60}, "gap_ms": 30, "priority": 50},
+    "hits.heal": {"recipe": "hits.heal", "group": "effects", "variations": 3, "gain": 0.1, "distance": {"near": 3, "far": 25}, "most": 4, "gap_ms": 200, "priority": 40},
+    "hits.burn": {"recipe": "hits.burn", "group": "effects", "variations": 5, "gain": 0.32, "distance": {"near": 3, "far": 32}, "most": 5, "gap_ms": 120, "priority": 40},
+    "hits.pin": {"recipe": "hits.pin", "group": "effects", "variations": 3, "gain": 0.56, "distance": {"near": 4, "far": 50}, "gap_ms": 100, "priority": 50},
+    "hits.player_hurt": {"recipe": "hits.player_hurt", "group": "effects", "variations": 5, "gain": 1.0, "distance": {"near": 5, "far": 35}, "gap_ms": 90, "priority": 80},
+    "hits.downed": {"recipe": "hits.downed", "group": "effects", "variations": 1, "gain": 0.79, "distance": {"near": 10, "far": 90}, "priority": 90, "duck": 0.3},
+    "hits.revive": {"recipe": "hits.revive", "group": "effects", "variations": 2, "gain": 0.42, "distance": {"near": 8, "far": 80}, "priority": 80, "duck": 0.2}
   }
 }
