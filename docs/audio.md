@@ -74,13 +74,18 @@ file needs no code: the readers read every file there.
 **Event names say the thing and its moment**, so that code can build them:
 
 - A skill's effect: `skills.<effect>_<moment>`, with the effect's name in `data/effects/abilities.json` and `start`, `travel`,
-  `hit`, `loop` or `end`: `skills.fire_bolt_travel`.
+  `hit`, `loop` or `end`: `skills.fire_bolt_travel`. `_start` begins with the clip, not at the hit: its peak or release falls on the
+  clip's `hit_ms`, so a changed `hit_ms` needs a changed recipe. Shield Slam has no effect name and is `skills.shield_slam_<moment>`.
 - A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
-  `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`.
+  `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
+- A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
+  `bosses.blossom_mending_<start, loop or end>`, `bosses.fight_start` and `bosses.fight_won`. A boss's attack plays these instead of its
+  creature's own `windup` and `attack`.
+- What a body does with a weapon: `weapons.sword_swing`, for the marks in clips (below).
 - A step: `movement.<step, jump or land>_<ground>`, with `grass`, `earth`, `stone`, `wood`, `sand`, `snow`, `leaves`, `metal`, `cloth`,
   `water`, `tile`, `glass`, `ember`: `movement.step_grass`.
 - A block: `building.<place, break or chip>_<ground>`, with the same grounds. Water has no `chip`.
-- A hit: `hits.<what was hit>`.
+- A hit: `hits.<what was hit>`. `hits.light`, `heavy`, `massive` and `ground` say how strong it was and are laid over that.
 
 A name that no file has is silent, and is logged once. So code may ask for a sound before its worker has made it.
 

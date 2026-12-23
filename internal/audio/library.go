@@ -69,7 +69,7 @@ type Sounds struct {
 	said  map[string]bool // what was logged
 	rnd   *rand.Rand
 	kept  int            // how many came from the cache
-	ended sync.WaitGroup // the workers
+	ended sync.WaitGroup // the workers, and the tidying of the cache
 }
 
 // item is one sound: a recipe's variation, or a spoken line.
@@ -198,7 +198,11 @@ func (l *Sounds) rested() {
 	l.ready = true
 	l.o.Log("sound: %d sounds are ready after %.1f s, %d of them kept from an earlier start", len(l.todo), time.Since(l.began).Seconds(), l.kept)
 	if l.cache != nil {
-		go l.cache.clean()
+		l.ended.Add(1)
+		go func() {
+			defer l.ended.Done()
+			l.cache.clean()
+		}()
 	}
 }
 

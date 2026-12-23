@@ -194,6 +194,7 @@ func TestSpokenLines(t *testing.T) {
 
 func TestTheCache(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "deep", "sound")
+	var opened []*Sounds
 	run := func(change func(*Tables, *fakeMaker)) (*Sounds, *fakeMaker, *lines) {
 		tab, m := fakeTables()
 		if change != nil {
@@ -201,6 +202,7 @@ func TestTheCache(t *testing.T) {
 		}
 		var log lines
 		l := openLibrary(t, tab, m, nil, Options{Cache: dir, Log: log.log})
+		opened = append(opened, l)
 		l.Wait()
 		return l, m, &log
 	}
@@ -285,6 +287,11 @@ func TestTheCache(t *testing.T) {
 	}
 
 	// What nobody has used for long goes; what is not the cache's stays.
+	// The earlier starts must have tidied first: they would take these files.
+	for _, l := range opened {
+		l.Close()
+		l.ended.Wait()
+	}
 	old := time.Now().Add(-(cacheDays + 1) * 24 * time.Hour)
 	stay := filepath.Join(dir, "a letter.txt")
 	os.WriteFile(stay, nil, 0o644)
