@@ -1913,12 +1913,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
+		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
 	}
 	sc.plot = newPlot()
 	if showPlot {
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
 	}
 	defer sc.props.unload()
+	defer func() { sc.dpieces.unload(); sc.hpieces.unload() }()
 	if fine != nil {
 		fine.work = &sc.work
 		sc.props.forest = newForest(valley, fine.in.Pieces, g.detailQuality, sc.props.grows)

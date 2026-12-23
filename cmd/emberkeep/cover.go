@@ -297,7 +297,7 @@ func (s *coverSculpt) patch() propPatch {
 // lit takes the light that falls on the top of the block at (x, y, z) for
 // what is sculpted next.
 func (s *coverSculpt) lit(x, y, z int) {
-	s.light = mesh.TopLight(s.w, x, y, z)
+	s.light = topLight(s.w, x, y, z)
 	c := [3]int{x / world.ChunkSize, (y + 1) / world.ChunkSize, z / world.ChunkSize}
 	l, ok := s.lamps[c]
 	if !ok {

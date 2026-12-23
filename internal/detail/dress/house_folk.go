@@ -21,7 +21,7 @@ type houseFolk struct {
 	round bool
 	box   string
 	// leaf is where the open door stands: flat on the wall on the door's
-	// low or high side, or in the room where a window is too near.
+	// low or high side. The plan has no window there (keep.BesideDoor).
 	leaf houseLeaf
 	// lantern is the column of the front the lantern hangs on, and sign
 	// the one the sign hangs over.
@@ -39,7 +39,6 @@ type houseLeaf uint8
 const (
 	houseLeafLow houseLeaf = iota
 	houseLeafHigh
-	houseLeafIn
 )
 
 // houseWash is a colour of plaster. Its name is in the name of the piece

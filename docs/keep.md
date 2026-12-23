@@ -858,8 +858,9 @@ first. K5 found the bytes: chunks are sent packed (below).
   by night it burns at full, with a wide glow in the air over it and a
   faint column of light rising 640 blocks into the sky. The Keep's own
   towers stand in front of the flame from about half the plots (9 of 18
-  starts see the flame itself, seed 7); the glow in the air over it is
-  drawn over what hides it, and the column rises over every tower. A
+  starts see the flame itself, seed 7). The glow in the air over it is
+  hidden with it: drawn over a tree or a roof it was an orange ball with
+  no fire. The column rises over every tower. A
   worldgen test holds that from every one of 18 starts (or a few steps
   aside, past a tree) the Heartfire's light is seen within 160 blocks
   over the flame's foot: at most 110 over it, from player 6.
@@ -1006,7 +1007,8 @@ five times the time. A chunk under 64 bytes is never packed.
 - **The corridors** (`corridors`): from two keeper doors in the middle
   ward's terrace either side of the great stair, passages of dark mossy
   stone lead to the gallery, 160 blocks long under the middle ward, with
-  torches on its walls and cells behind iron bars either side; every
+  a torch on both walls between every two cells (`Corridor.TorchAt`), and
+  the cells behind iron bars either side; every
   third cell has a chest, as set dressing behind its bars (the Keep's
   loot chests are K10's, drawn by the game).
 - **The first 20 pieces** (`data/keep/pieces/*.bp`, the plan's `pieces`):

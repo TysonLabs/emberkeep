@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 842 pieces, 90,372 faces at every
-voxel and 65,864 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 846 pieces, 91,616 faces at every
+voxel and 66,351 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -21,7 +21,7 @@ A change of a piece updates its row here in the same pull request.
 
 | Place | Prefix | Pieces | Faces | Half |
 |---|---|---|---|---|
-| [First pieces and the first houses](#first-pieces-and-the-first-houses) | none, `house_` | 49 | 8,442 | 3,888 |
+| [First pieces and the first houses](#first-pieces-and-the-first-houses) | none, `house_` | 50 | 8,572 | 3,946 |
 | [Timber houses](#timber-houses) | `hearthfolk_` | 160 | 21,939 | 17,163 |
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,674 |
 | [The Keep's outside](#the-keeps-outside) | `keepext_` | 43 | 4,445 | 3,636 |
@@ -31,9 +31,9 @@ A change of a piece updates its row here in the same pull request.
 | [Trees and the forest](#trees-and-the-forest) | `trees_` | 44 | 2,471 | 2,026 |
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
 | [Caverns](#caverns) | `caverns_` | 29 | 2,033 | 1,404 |
-| [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
+| [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 35 | 4,437 | 3,305 |
 | [Life and light](#life-and-light) | `life_` | 60 | 4,322 | 2,639 |
-| All | | 842 | 90,372 | 65,864 |
+| All | | 846 | 91,616 | 66,351 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -57,6 +57,7 @@ Shared by every place, and the `house_` pieces of the recipe that wave 1 built.
 | `flower_box_geranium` | 28 x 16 x 9 | 1, 3, 0 | 223 | 94 | sways |
 | `flower_box_meadow` | 28 x 22 x 9 | 1, 3, 0 | 395 | 182 | sways |
 | `flower_box_trailing` | 28 x 14 x 11 | 1, 4, 0 | 424 | 175 | sways |
+| `hearth_signpost` | 28 x 43 x 6 | 13, 0, 2 | 130 | 58 |  |
 | `house_bracket` | 4 x 14 x 14 | 0, 0, 0 | 22 | 18 |  |
 | `house_chimney_cap` | 36 x 14 x 36 | 0, 0, 0 | 84 | 37 |  |
 | `house_door_a` | 2 x 16 x 14 | 0, 0, 0 | 32 | 36 |  |
@@ -873,10 +874,13 @@ The dungeons' rooms and the training grounds. Most pieces here are thin: they ha
 | `halls_boots` | 14 x 14 x 3 | 7, 0, 0 | 66 | 34 |  |
 | `halls_burrow_door` | 22 x 24 x 3 | 10, 0, 0 | 117 | 117 | glows |
 | `halls_burrow_window` | 14 x 16 x 3 | 7, 0, 0 | 65 | 49 | glows |
+| `halls_cold_frame` | 26 x 13 x 16 | 13, 0, 8 | 567 | 217 |  |
+| `halls_cold_frame_broken` | 26 x 13 x 16 | 13, 0, 8 | 373 | 149 |  |
 | `halls_crest_cellar` | 24 x 18 x 3 | 12, 0, 0 | 67 | 43 |  |
 | `halls_crest_garden` | 24 x 18 x 3 | 12, 0, 0 | 64 | 66 |  |
 | `halls_crest_glasshouse` | 24 x 18 x 3 | 12, 0, 0 | 68 | 56 |  |
 | `halls_crest_hollow` | 24 x 18 x 3 | 12, 0, 0 | 67 | 54 |  |
+| `halls_glowcap` | 12 x 10 x 12 | 5, 0, 5 | 174 | 63 | glows |
 | `halls_jar_shelf` | 32 x 18 x 3 | 16, 0, 0 | 110 | 82 |  |
 | `halls_keeper_door` | 16 x 54 x 3 | 8, 0, 0 | 86 | 62 |  |
 | `halls_mouse_bench` | 26 x 9 x 9 | 13, 0, 5 | 52 | 49 |  |

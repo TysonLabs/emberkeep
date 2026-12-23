@@ -277,7 +277,7 @@ func (p *props) patch(px, pz int) propPatch {
 			if kind == nil {
 				continue
 			}
-			top, light := float32(y+1), mesh.TopLight(p.w, x, y, z)
+			top, light := float32(y+1), topLight(p.w, x, y, z)
 			// The alpha holds the light of torches and lanterns near, which
 			// the prop shader adds at every hour (#400).
 			lamp := lampAt(x, y+1, z)

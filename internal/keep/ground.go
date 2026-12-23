@@ -342,14 +342,17 @@ const (
 
 // flameParts are a giant keeper holding a brazier of embers high over its
 // head in its right hand, its left arm at its side, in thousandths of the
-// height of its body (flameBody of the statue's): the robe, the body and
-// the hooded head are the sword pose's.
+// height of its body (flameBody of the statue's): the robe and the body are
+// the sword pose's. It is the first figure anybody meets in the Keep, so its
+// face is broad and flat, with no step across it to make a scowl of, over a
+// full beard that stands on its shoulders.
 var flameParts = []statuePart{
 	{kind: ball, a: [3]int{140, 705, 0}, r: 62}, // shoulders
 	{kind: ball, a: [3]int{-140, 705, 0}, r: 62},
-	{kind: ball, a: [3]int{0, 858, 6}, r: 70},                                 // head
-	{kind: ball, a: [3]int{0, 915, -12}, r: 90},                               // hood
-	{kind: capsule, a: [3]int{0, 735, 0}, b: [3]int{0, 800, 0}, r: 46},        // neck
+	{kind: box, a: [3]int{-85, 795, 0}, b: [3]int{85, 937, 85}},               // face
+	{kind: box, a: [3]int{-60, 735, 0}, b: [3]int{60, 795, 85}},               // beard
+	{kind: ball, a: [3]int{0, 895, -40}, r: 115},                              // hood
+	{kind: capsule, a: [3]int{0, 735, 0}, b: [3]int{0, 770, 0}, r: 85},        // neck
 	{kind: capsule, a: [3]int{-150, 700, 0}, b: [3]int{-175, 540, 10}, r: 44}, // the left arm, down
 	{kind: capsule, a: [3]int{-175, 540, 10}, b: [3]int{-160, 400, 40}, r: 38},
 	{kind: ball, a: [3]int{-158, 385, 44}, r: 44},

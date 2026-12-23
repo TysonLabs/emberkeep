@@ -164,6 +164,8 @@ func (s *scene) took1(m mesh.Result) {
 	s.put(c, m.Mesh)
 	if s.props != nil {
 		s.props.forget([][3]int{c})
+		s.dpieces.forget([][3]int{c})
+		s.hpieces.forget([][3]int{c})
 	}
 	s.life.forget([][3]int{c})
 	if s.regrow != nil {

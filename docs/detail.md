@@ -514,6 +514,27 @@ Detail is lit by the same code as blocks, so it sits in the same light.
   `-race`.
 - A material with `Glow` gets `detail.SelfLit`. A test in `internal/mesh`
   holds it equal to the mesher's own.
+- **Light from the side.** A place under more than `coverFrom` (8) blocks
+  is no darker than a column up to 6 blocks beside it that it is open to,
+  but for 2 blocks of cover for each block of the way (`besideCover`). So
+  no black stripe runs down a wall under a banner or a tower's ledge, and a
+  tunnel is as dark as ever a dozen blocks in.
+
+### The Keep's own light
+
+Within 236 blocks of the Keep's middle and from its floor up, the block
+shader adds light of the Keep's own (`cmd/emberkeep/keeplight.go`): by day
+its pale stone throws a share of the sky's light into shade
+(`keepFillShare`, less blue than red, none in the sun, none at night), and
+where the sky hardly reaches, its fires and candles fill the room at every
+hour (`keepIndoor`). `topLight` adds the first to what is lit block by
+block, so grass and creatures match the ground. The caverns below keep
+their own.
+
+**Not measured.** The aims are a median of 65 to 75 of 255 in the
+Hearthyard by day, 35 in the gallery and 30 in the hall by night; the
+judge's pictures had 41 to 49, 14 and 14. No picture has been taken in the
+game since the change, so the shares are worked out, not tuned.
 
 ## Distance
 
@@ -740,6 +761,24 @@ switching runs, detail at High still costs about 1.4 ms here, not 0.
   sitting, since other work on the machine moves every number.
 - The bench's "plain parts" are now the calls they cost over one a chunk.
 
+**The judge of wave 2 found more** (2026-12-23, 5120x1440, the great gate,
+median, two runs): High 17.15 and 16.70 ms, Off 11.58 and 11.48, the game
+before detail 13.26 and 12.97, with 1,118 calls for detail. In low flight
+at 1280x720 the slowest 1% was 16.1 and 10.7 ms at High against 4.0 and
+3.6 before detail. So three things changed:
+
+- A frame looks only at the cells near the eye, by chunk, and not at every
+  cell held (`detail_near.go`).
+- A chunk's eight cells are joined into one mesh with a run for each cell
+  (`detail_join.go`).
+- What a frame may spend on making and uploading detail, cover, props and
+  life is one budget of 2.5 ms (`frameWork`, `framework.go`), taken in
+  turn so that none starves. `-bench` prints what the frames over 12 ms
+  did.
+
+**These have not been benched yet.** Until they are, whether High can stay
+the default at 5120x1440 is open, and the owner's to decide.
+
 ### The quads, shared
 
 `MaxQuads` is one number for every builder, so it is shared out here, in
@@ -901,6 +940,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The barracks, the armoury, the library and the chapel on the middle ward, recipe `fourhalls` (4) | Its own box, as a house's. `house.go` leaves these four out by name | The ward buildings ([their page](detail-ward-buildings.md)) |
 | The Keep's walls, towers, gates, guardians, Spire and the Great Hall's outside (`keep_exterior`; [The Keep's outside](detail-keep-exterior.md)) | One column of the world's chunks, two places over each (what is drawn at Coarse, and the rest). It claims only the trim, and leaves the ward buildings, the insides and the bridges' decks their own blocks. The ivy over a hidden room's way in is the outside's | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
+| The ring of stones round each hearth (`hearthstone`), with a flame, a leaf or a house cut in half of them | Five by five blocks at the middle of each plot and in the Hearthyard; it claims only stone that stands on flagstones. The signpost and the anvil by it are pieces the game stands there (`cmd/emberkeep/setpieces.go`), as a dungeon's flowers, glowcaps, lanterns and cold frames are | HOUSE |
 | Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
 | The three waterfalls: each cleft and each pool's rim (`falls`), crag rock only | The stream's cleft, from the brim to its end wall; the ring round the pool, three blocks high | Ground and water |
 | The Hearthyard's ground, its fountain, stalls, board, arches and props | A box for each: the paving is one block high, and a stall, the board, an arch or a prop has its own ([The Hearthyard's detail](hearthyard-detail.md)) | The Hearthyard |

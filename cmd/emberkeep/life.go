@@ -312,7 +312,7 @@ func (v *lifeView) update(g *game, ready bool, dt float64) {
 // once for a patch.
 func (v *lifeView) light(lamps map[[3]int]mesh.Lamps) dress.LifeLight {
 	return func(x, y, z int) ([3]uint8, uint8) {
-		return mesh.TopLight(v.w, x, y, z), uint8(min(max(v.lampAt(lamps, x, y+1, z), 0), 1)*255 + 0.5)
+		return topLight(v.w, x, y, z), uint8(min(max(v.lampAt(lamps, x, y+1, z), 0), 1)*255 + 0.5)
 	}
 }
 
@@ -586,7 +586,7 @@ func (v *lifeView) drawAnimals(s *scene, eye [3]float64, sees func([3]float64, f
 		cell := [3]int{int(math.Floor(a.Pos[0])), int(math.Floor(a.Pos[1] + 0.05)), int(math.Floor(a.Pos[2]))}
 		if !pet.lit || pet.cell != cell || pet.litFor != v.version {
 			pet.lit, pet.cell, pet.litFor = true, cell, v.version
-			pet.top = mesh.TopLight(v.w, cell[0], cell[1]-1, cell[2])
+			pet.top = topLight(v.w, cell[0], cell[1]-1, cell[2])
 			pet.lamp = v.lampAt(v.lamps, cell[0], cell[1], cell[2])
 		}
 		var c [3]float32

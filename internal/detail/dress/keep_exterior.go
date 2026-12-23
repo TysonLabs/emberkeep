@@ -147,6 +147,9 @@ var (
 	keepExtBar       = keepExtDefine("bar", 98, 101, 112, 12)
 	keepExtChalk     = keepExtDefine("chalk", 236, 232, 220, 6)
 	keepExtRed       = keepExtDefine("red", 178, 52, 44, 18)
+	keepExtEye       = keepExtDefine("eye", 240, 238, 230, 4) // the first giant's (friend)
+	keepExtIris      = keepExtDefine("iris", 92, 116, 140, 8)
+	keepExtLips      = keepExtDefine("lips", 170, 112, 96, 8)
 )
 
 func keepExtDefine(name string, r, g, b uint8, grain int) detail.Material {

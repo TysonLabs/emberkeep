@@ -8,7 +8,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
-	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
@@ -235,7 +234,7 @@ func (w *wild) draw(eye, ahead [3]float64, aspect float64) {
 			tint = rl.NewColor(v, v, v, 255)
 		} else {
 			x, y, z := int(math.Floor(a.Pos[0])), int(math.Floor(a.Pos[1]))-1, int(math.Floor(a.Pos[2]))
-			l := mesh.TopLight(w.valley, x, y, z)
+			l := topLight(w.valley, x, y, z)
 			tint = colour([3]float32{float32(l[0]) / 255 * w.dim[0], float32(l[1]) / 255 * w.dim[1], float32(l[2]) / 255 * w.dim[2]})
 		}
 		map0.Color = tint

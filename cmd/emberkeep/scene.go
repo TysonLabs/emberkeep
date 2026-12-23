@@ -136,6 +136,12 @@ uniform vec4 farFog;
 uniform vec4 hall;
 uniform float hallBottom;
 uniform vec3 hallLight;
+// keepLit is where the Keep's own light is (keeplight.go): its middle, how
+// far it reaches, 0 for no Keep, and its floor. keepFill is the light its
+// pale stone throws into shade by day, and keepIn its fires' indoors.
+uniform vec4 keepLit;
+uniform vec3 keepFill;
+uniform vec3 keepIn;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
@@ -222,6 +228,12 @@ void main() {
             float r = length(fragWorld.xz - hall.xy);
             float inside = (1.0 - smoothstep(hall.z - 6.0, hall.z + 6.0, r)) * step(hallBottom, fragWorld.y) * (1.0 - smoothstep(hall.w - 2.0, hall.w + 2.0, fragWorld.y));
             baked = min(baked + hallLight * inside, vec3(1.0));
+        }
+        if (keepLit.z > 0.0 && fragColor.b <= 0.998) {
+            float inside = (1.0 - smoothstep(keepLit.z - 8.0, keepLit.z + 8.0, length(fragWorld.xz - keepLit.xy))) * step(keepLit.w, fragWorld.y);
+            float in_ = 1.0 - smoothstep(0.27, 0.40, fragColor.r); // under a roof: the sky hardly reaches it
+            vec3 more = keepFill * fragColor.r * (1.0 - min(fragColor.g / 0.7, 1.0)) * (1.0 - in_) + keepIn * min(fragColor.r / 0.25, 1.0) * in_;
+            baked = min(baked + more * inside, vec3(1.0));
         }
     }
     // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
@@ -477,6 +489,9 @@ type scene struct {
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen      // what is in the world besides players
 	dprops map[int]proto.Prop // a dungeon's props (#324)
+	// dpieces and hpieces are the pieces of a dungeon's props and the
+	// hearth's, as meshes.
+	dpieces, hpieces *setPieces
 	// keepChests are the Keep's chests near, as this keeper sees them, and
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
@@ -548,6 +563,7 @@ type scene struct {
 	mist    int32
 	chasm   int32
 	chasmY  int32
+	keepLoc [3]int32 // the shader's keepLit, keepFill and keepIn
 	hallLoc [3]int32 // the shader's hall, hallBottom and hallLight
 	// keepHall is the Keep's great cavern, for its haze.
 	keepHall keepHall
@@ -585,6 +601,8 @@ type scene struct {
 	// glowTex is the soft round glow a beacon is drawn with, made the
 	// first time one is drawn.
 	glowTex rl.Texture2D
+	// puffTex is a puff of spray or smoke (puff).
+	puffTex rl.Texture2D
 	look    look   // how chunks are meshed and the sky is drawn
 	props   *props // what grows on the ground in the lit look; may be nil
 	plot    *plot  // the preview of a player's hexagon; may be nil
@@ -649,6 +667,7 @@ func newScene() (*scene, error) {
 		mist:        rl.GetShaderLocation(shader, "mist"),
 		chasm:       rl.GetShaderLocation(shader, "chasm"),
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
+		keepLoc:     [3]int32{rl.GetShaderLocation(shader, "keepLit"), rl.GetShaderLocation(shader, "keepFill"), rl.GetShaderLocation(shader, "keepIn")},
 		hallLoc:     [3]int32{rl.GetShaderLocation(shader, "hall"), rl.GetShaderLocation(shader, "hallBottom"), rl.GetShaderLocation(shader, "hallLight")},
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		grain:       rl.GetShaderLocation(shader, "grain"),
@@ -711,6 +730,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
 	rl.SetShaderValue(shader, s.chasmY, []float32{top, floor}, rl.ShaderUniformVec2)
 	s.setFarZone(keepZone(l))
+	s.setKeepLight(keepLightOf(l))
 	var k keepRock
 	k.x, k.z, k.radius, k.top, k.wells, k.ok = l.KeepHidden()
 	s.keepRock = k
@@ -841,6 +861,8 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	}
 	if s.props != nil {
 		s.props.forget(chunks)
+		s.dpieces.forget(chunks)
+		s.hpieces.forget(chunks)
 	}
 	s.life.forget(chunks)
 	s.note(time.Since(began))
@@ -1096,7 +1118,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		rl.DrawRenderBatchActive() // before the water, as below
 	}
 	if len(s.dprops) > 0 {
-		drawProps(s.dprops)
+		s.drawDungeonProps(lens, s.dprops)
 		rl.DrawRenderBatchActive()
 	}
 	if len(s.keepChests) > 0 {
@@ -1138,8 +1160,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		t.Draw()
 	}
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
-	drawGarden(s.garden, s.still) // #325: seeds, the weak spot, the mending, the hearth
-	drawHearthProps(s.hearth)     // #337: the Hearth's signpost and anvil
+	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
+	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
 	// A creature's embers show over its telegraph.
 	if s.thrown != nil {
 		s.thrown.DrawCreatureEffects(lens)
@@ -1182,7 +1204,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	pass.end()
 	if !underwater {
-		s.alive.drawSpray(lens, s.glow(), s.day.tint, rl.GetTime())
+		s.alive.drawSpray(lens, s.puff(), s.day.tint, rl.GetTime())
 		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444
 		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))
 		s.drawFarLights(eye, ahead, aspect)

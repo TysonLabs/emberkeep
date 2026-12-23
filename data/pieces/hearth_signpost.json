@@ -1,0 +1,90 @@
+{
+  "$schema_version": 1,
+  "name": "hearth_signpost",
+  "size": [
+    28,
+    43,
+    6
+  ],
+  "anchor": [
+    13,
+    0,
+    2
+  ],
+  "passable": true,
+  "palette": [
+    {
+      "key": "t",
+      "material": "timber"
+    },
+    {
+      "key": "p",
+      "material": "plank"
+    },
+    {
+      "key": "d",
+      "colour": "#5a3a20"
+    },
+    {
+      "key": "s",
+      "colour": "#7c7a78"
+    },
+    {
+      "key": "e",
+      "colour": "#d8702c"
+    },
+    {
+      "key": "g",
+      "colour": "#f0b040"
+    },
+    {
+      "key": "w",
+      "colour": "#fbe7a8"
+    }
+  ],
+  "layers": [
+    ["...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss..........."],
+    ["...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss..........."],
+    ["...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss...........", "...........ssssss..........."],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt"],
+    ["tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt"],
+    ["tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt"],
+    ["tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt"],
+    ["tpppppeeeeppppppddppddppdppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tpppppeeeeppppppddppddppdppt"],
+    ["tppppegwwgeppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppegwwgeppppppppppppppppt"],
+    ["tddddegwwgeddddddddddddddddt", "tddddddddddddddddddddddddddt", "tddddddddddddddddddddddddddt", "tddddddddddddddddddddddddddt", "tddddddddddddddddddddddddddt", "tddddegwwgeddddddddddddddddt"],
+    ["tppppeeggeeppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppeeggeeppppppppppppppppt"],
+    ["tpppppeggepppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tpppppeggepppppppppppppppppt"],
+    ["tpppppegeppppppdppddppddpppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tpppppegeppppppdppddppddpppt"],
+    ["tppppppeeppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppeeppppppppppppppppppt"],
+    ["tppppppepppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppepppppppppppppppppppt"],
+    ["tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt", "tppppppppppppppppppppppppppt"],
+    ["tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt", "tttttttttttttttttttttttttttt"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............tttt............", "............tttt............", "............tttt............", "............tttt............", "............................"],
+    ["............................", "............dddd............", "............dddd............", "............dddd............", "............dddd............", "............................"]
+  ]
+}
