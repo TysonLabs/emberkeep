@@ -745,6 +745,13 @@ smith's row (33%), 1,930,615 before the great gate (32%) and 3,830,317 in
 the north ward (63%). As the other builders' work lands, a crowded view
 will reach the limit; the budget rule then draws the farthest cells plain.
 
+Measured in the smith's and baker's street (M3 Max, 1280x720, `-hour 12`,
+8 s standing still, two runs each, 2026-12-23): High 5.86 and 6.09 ms
+median a frame, 713,960 quads held (98 MB); Ultra 5.73 and 8.35 ms,
+3,040,502 held (418 MB), 926,000 drawn. The two runs of Ultra differ by
+more than High and Ultra do, so its cost is not settled. All detail was
+there 0.42 s after the land at High and 0.7 s at Ultra.
+
 - **A piece's limit is its own:** 700 faces at Full and 350 at Fine
   (`TestTheFaceBudgetOfTheShippedPieces`). There is no mean over all the
   pieces, which one builder's piece could break for another.
