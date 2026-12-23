@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "ground_bead",
+  "size": [3, 3, 1],
+  "anchor": [1, 1, 0],
+  "passable": true,
+  "palette": [
+    {"key": "i", "material": "iron"},
+    {"key": "e", "colour": "#ff9a3c", "glow": true}
+  ],
+  "layers": [
+    ["iii"],
+    ["iei"],
+    ["iii"]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "fall_splitter",
+  "size": [18, 14, 16],
+  "anchor": [9, 4, 8],
+  "passable": true,
+  "palette": [
+    {"key": "w", "colour": "#48474a"},
+    {"key": "c", "colour": "#69625c"},
+    {"key": "v", "colour": "#4f8a3a"},
+    {"key": "f", "colour": "#eaf4f6"}
+  ],
+  "layers": [
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", ".ffffffffffffffff.", "..wwwwwwwwwwwwww..", "f.wwwwwwwwwwwwww..", "f.wwwwwwwwwwwwww..", "fwwwwwwwwwwwwwww..", "fwwwwwwwwwwwwwww..", "fwwwwwwwwwwwwwww..", "fwwwwwwwwwwwwwww..", "fwwwwwwwwwwwwwww..", "fwwwwwwwwwwwwwww..", "f.wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..wwwwwwwwwwwwww..", "..................", ".................."],
+    ["..................", "..................", "..................", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "..................", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "..................", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "....wwwwwwwwww....", "..................", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "..................", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "..................", "..................", "..................", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "..................", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "..................", "..................", "..................", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "..................", "..................", ".......vvvv.......", ".......vvvv.......", ".......vvvv.......", ".......vvvv.......", "..................", "..................", "..................", "..................", "..................", "..................", ".................."]
+  ]
+}

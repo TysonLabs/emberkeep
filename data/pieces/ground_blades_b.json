@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "ground_blades_b",
+  "size": [16, 6, 1],
+  "anchor": [0, 5, 0],
+  "passable": true,
+  "palette": [
+    {"key": "b", "colour": "#429234", "sway": true},
+    {"key": "B", "colour": "#56a83e", "sway": true},
+    {"key": "3", "colour": "#70bc4a", "sway": true}
+  ],
+  "layers": [
+    ["....B..........."],
+    ["....B.....3....."],
+    ["bb..B.....3....."],
+    ["bb..BB....3bb..."],
+    ["bb..BB....3bb..."],
+    ["bb..BB....3bb..."]
+  ]
+}

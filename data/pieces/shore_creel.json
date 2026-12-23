@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "shore_creel",
+  "size": [12, 12, 8],
+  "anchor": [6, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "j", "colour": "#b98a4a"},
+    {"key": "J", "colour": "#966c36"},
+    {"key": "s", "colour": "#c3ccd2"}
+  ],
+  "layers": [
+    ["............", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", "............"],
+    ["............", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", "............"],
+    ["............", ".JJJJJJJJJJ.", ".JJJJJJJJJJ.", ".JJJJJJJJJJ.", ".JJJJJJJJJJ.", ".JJJJJJJJJJ.", ".JJJJJJJJJJ.", "............"],
+    ["............", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".....JJ....."],
+    ["............", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".....JJ....."],
+    ["............", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".jjjjjjjjjj.", ".....JJ....."],
+    ["JJJJJJJJJJJJ", "JJJJJJJJJJJJ", "JJJJJJJJJJJJ", "JJJJJJJJJJJJ", "JJJJJJJJJJJJ", "JJJJJJJJJJJJ", "JJJJJJJJJJJJ", "JJJJJJJJJJJJ"],
+    ["............", "..jjjjjjjj..", "..jjjjjjjj..", "..jjjjjjjj..", "..jjjjjjjj..", "..jjjjjjjj..", "..jjjjjjjj..", "............"],
+    ["............", "............", "............", "............", "....ss......", "....ss......", "............", "............"],
+    ["............", "............", "............", "............", "..ssssss....", "..ssssss....", "............", "............"],
+    ["............", "............", "............", "............", "..ss..ss....", "..ss..ss....", "............", "............"],
+    ["............", "............", "............", "............", "..ss..ss....", "..ss..ss....", "............", "............"]
+  ]
+}
