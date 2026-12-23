@@ -292,6 +292,57 @@ func TestAFloodIsCapped(t *testing.T) {
 	}
 }
 
+// A build of many blocks put down or taken back at once is looked round a
+// part at a time, each cell once a step, and no water is lost by the wait.
+func TestAManyBlockChangeIsLookedRoundInParts(t *testing.T) {
+	w := new(world.World)
+	box(w, cell{0, 80, 0}, cell{300, 100, 300}, world.Stone)
+	box(w, cell{140, 99, 100}, cell{150, 100, 110}, world.Water)
+	f := New(w, nil)
+	lo, hi := cell{100, 100, 100}, cell{132, 132, 132}
+	for _, b := range []world.BlockID{world.Brick, world.Air} {
+		box(w, lo, hi, b)
+		changed, steps := f.Pending(), 0
+		if changed <= 4*MaxBlocks {
+			t.Fatalf("only %d blocks changed: the test does not reach the limit", changed)
+		}
+		for ; f.Pending() > 0 && steps < 100; steps++ {
+			f.Step()
+			if f.around > MaxAround+400 {
+				t.Fatalf("a step looked at %d cells round the blocks, more than %d", f.around, MaxAround)
+			}
+		}
+		if f.Pending() > 0 {
+			t.Errorf("%d still wait after %d steps", f.Pending(), steps)
+		}
+	}
+	// The last block changed is beside the pond: its hole fills, though the
+	// blocks before it take many steps. A save in between keeps it.
+	for _, saved := range []bool{false, true} {
+		w.Set(139, 99, 105, world.Stone)
+		settle(t, f, 100)
+		box(w, lo, hi, world.Brick)
+		w.Set(139, 99, 105, world.Air)
+		f.Step()
+		if len(f.touched) == 0 {
+			t.Fatal("no block waits after one step")
+		}
+		if saved {
+			waiting := f.Waiting()
+			f.Stop()
+			f = New(w, nil)
+			for _, c := range waiting {
+				f.Wake(c)
+			}
+		}
+		settle(t, f, 100)
+		if b := w.At(139, 99, 105); b != world.Water {
+			t.Errorf("saved %v: the hole beside the pond is %v, want still water", saved, b)
+		}
+		box(w, lo, hi, world.Air)
+	}
+}
+
 func TestTickSteps4ASecond(t *testing.T) {
 	f := New(pond(), nil)
 	for range 20 { // one second, at the server's 50 ms
@@ -332,19 +383,25 @@ func TestWaitingCarriesOn(t *testing.T) {
 // BenchmarkFloodStep is a step of a large flood: one with MaxCells to
 // look at. Its time is the most a step adds to a server tick.
 func BenchmarkFloodStep(b *testing.B) {
-	w := new(world.World)
-	box(w, cell{0, 90, 0}, cell{1500, 91, 300}, world.Stone)
-	box(w, cell{0, 91, 0}, cell{1500, 110, 100}, world.Stone)
-	box(w, cell{0, 110, 0}, cell{1500, 113, 99}, world.Water)
-	f := New(w, nil)
-	box(w, cell{0, 91, 99}, cell{1500, 113, 100}, world.Air)
-	for range 10 {
-		f.Step()
+	flood := func() *Water {
+		w := new(world.World)
+		box(w, cell{0, 90, 0}, cell{1500, 91, 300}, world.Stone)
+		box(w, cell{0, 91, 0}, cell{1500, 110, 100}, world.Stone)
+		box(w, cell{0, 110, 0}, cell{1500, 113, 99}, world.Water)
+		f := New(w, nil)
+		box(w, cell{0, 91, 99}, cell{1500, 113, 100}, world.Air)
+		for range 10 {
+			f.Step()
+		}
+		return f
 	}
+	f := flood()
 	b.ResetTimer()
 	for range b.N {
-		if f.Pending() == 0 {
-			b.Fatal("the flood is over")
+		if f.Pending() < MaxCells { // it is nearly over: another
+			b.StopTimer()
+			f = flood()
+			b.StartTimer()
 		}
 		f.Step()
 	}

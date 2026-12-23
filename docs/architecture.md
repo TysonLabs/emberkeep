@@ -421,6 +421,12 @@ blocks it is sent.
   nothing: nothing waits. A step looks at no more than 4096 cells
   (`flow.MaxCells`, about 3 ms on an M3 in `BenchmarkFloodStep`); the rest
   wait, so a flood is slower, never a stall.
+  It looks for water round no more than 4096 changed blocks
+  (`flow.MaxBlocks`) and about 16,384 cells (`flow.MaxAround`), each cell
+  once; the blocks after those wait too. So a whole room stamped on the land,
+  or its undo, never holds up a tick
+  (`TestABigStampAndItsUndoDoNotStallTheTick`). A save looks round all that
+  wait, as it keeps cells and not blocks.
 - **Where.** Only the land's water flows. The grounds, the workshops and the
   dungeons keep theirs still: a dungeon's flood water lies in strips along
   its walls and goes down all at once. Water does not need anyone's leave

@@ -2,7 +2,9 @@
 // Water for its land, which watches the land's blocks and steps the water
 // next to every block that changed. Still water costs nothing: only the
 // cells waiting in the queue are looked at, and a step looks at no more
-// than MaxCells of them, so a flood cannot stall the server.
+// than MaxCells of them, so a flood cannot stall the server. Nor can a
+// large build put down or taken back at once: a step looks for water round
+// no more than MaxBlocks changed blocks, and the rest wait too.
 //
 // The rules, for a cell of air or flowing water (sources and other blocks
 // never change):
@@ -27,6 +29,8 @@
 package flow
 
 import (
+	"math"
+	"math/bits"
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -39,6 +43,12 @@ const (
 	// MaxCells is the most cells one step looks at. The rest wait for the
 	// next step, so a large flood is slower, never a stall.
 	MaxCells = 4096
+	// MaxBlocks is the most changed blocks one step looks for water round,
+	// and MaxAround about the most cells it looks at for that, each once
+	// however many changed blocks it is near (the last block may go over
+	// by its own). The rest wait for the next step.
+	MaxBlocks = 4096
+	MaxAround = 16384
 	// Reach is how far, in blocks, water looks for a place to fall from
 	// before it runs every way.
 	Reach = 4
@@ -66,12 +76,21 @@ type Water struct {
 	queue    []cell              // cells to look at, oldest first; queue[head:] waits
 	head     int
 	queued   map[cell]bool
-	touched  []cell // blocks that changed since the last step (World.Watch)
-	applying bool   // the water's own changes, which it wakes itself
+	touched  []change       // changed blocks still to look round, oldest first
+	seen     map[int]uint64 // cells one spread has looked at: see span
+	applying bool           // the water's own changes, which Step notes itself
 	clock    float64
 	steps    int            // steps made
 	looked   int            // cells the last step looked at
+	around   int            // cells the last step looked at round changed blocks
 	ways     map[cell]uint8 // ways each cell of water runs, this step
+}
+
+// change is a block that changed. The cells round it are looked at: only
+// those next to it, or when wide all that spread says.
+type change struct {
+	at   cell
+	wide bool
 }
 
 // New starts moving the water of w. Nothing moves until a block next to
@@ -80,7 +99,7 @@ type Water struct {
 // at the land's edge does not pour out into the empty world past it. nil
 // is land everywhere.
 func New(w *world.World, land func(x, z int) bool) *Water {
-	f := &Water{w: w, land: land, queued: map[cell]bool{}}
+	f := &Water{w: w, land: land, queued: map[cell]bool{}, seen: map[int]uint64{}}
 	w.Watch(f.touch)
 	return f
 }
@@ -91,7 +110,7 @@ func (f *Water) Stop() { f.w.Watch(nil) }
 // touch is the world's word that a block changed.
 func (f *Water) touch(x, y, z int) {
 	if !f.applying {
-		f.touched = append(f.touched, cell{x, y, z})
+		f.touched = append(f.touched, change{cell{x, y, z}, true})
 	}
 }
 
@@ -107,16 +126,18 @@ func (f *Water) Wake(c cell) {
 
 // Waiting gives the cells the water still has to look at, in order: those
 // a saved world keeps, so water half way through filling a hole goes on
-// when the server starts again.
+// when the server starts again. It looks round every changed block that
+// still waits, however many: a save keeps cells, not blocks.
 func (f *Water) Waiting() []cell {
-	f.spread()
+	f.spread(math.MaxInt, math.MaxInt)
 	return append([]cell(nil), f.queue[f.head:]...)
 }
 
 // Looked is how many cells the last step looked at: the work it did.
 func (f *Water) Looked() int { return f.looked }
 
-// Pending is how many cells wait to be looked at.
+// Pending is how many cells wait to be looked at, and changed blocks to
+// look round.
 func (f *Water) Pending() int { return len(f.queue) - f.head + len(f.touched) }
 
 // Tick lets dt seconds pass, and makes a step when one is due: at most one
@@ -138,25 +159,25 @@ func (f *Water) Tick(dt float64) []cell {
 
 // Step moves the water once: it looks at up to MaxCells waiting cells,
 // works out what each should be from the world as it is, then changes
-// them all, and wakes the cells next to each change. It gives the cells
+// them all, and wakes the cells round each change. It gives the cells
 // it changed.
 func (f *Water) Step() []cell {
-	f.spread()
+	blocks, around := f.spread(MaxBlocks, MaxAround)
 	n := min(len(f.queue)-f.head, MaxCells)
 	batch := f.queue[f.head : f.head+n]
 	f.head += n
 	f.steps++
 	f.looked = n
 	clear(f.ways)
-	type change struct {
+	type turn struct {
 		at cell
 		to world.BlockID
 	}
-	var changes []change
+	var changes []turn
 	for _, c := range batch {
 		delete(f.queued, c)
 		if to := f.target(c); to != f.at(c) {
-			changes = append(changes, change{c, to})
+			changes = append(changes, turn{c, to})
 		}
 	}
 	if f.head == len(f.queue) {
@@ -171,57 +192,89 @@ func (f *Water) Step() []cell {
 		f.w.Set(ch.at[0], ch.at[1], ch.at[2], ch.to)
 		out = append(out, ch.at)
 		// Sources change where water may run, and which holes hold it.
-		f.wakeAround(ch.at, was == world.Water || ch.to == world.Water)
+		f.touched = append(f.touched, change{ch.at, was == world.Water || ch.to == world.Water})
 	}
 	f.applying = false
+	_, more := f.spread(MaxBlocks-blocks, MaxAround-around)
+	f.around = around + more
 	return out
 }
 
-// spread wakes the cells round every block that changed since the last
-// step. A changed block can change where water runs, as far as Reach
-// away, and whether a hole holds water, as far as PoolReach.
-func (f *Water) spread() {
-	for _, c := range f.touched {
-		f.wakeAround(c, true)
+// spread wakes the cells round the changed blocks that wait, oldest first:
+// each such cell once, however many of the blocks it is near. It stops
+// after maxBlocks of them, or once it has looked at maxAround cells, keeps
+// the rest for later, and gives how many of each it did. A block looked
+// round late loses nothing: what counts is the world as it is then, and
+// whatever changes after that is a change of its own.
+//
+// The cells are the block and those next to it. When wide, they are also
+// every cell on its level and the level above it as far as Reach or
+// PoolReach and one more: a changed block or source can change where water
+// runs, as far as Reach away, and whether a hole holds water, as far as
+// PoolReach.
+func (f *Water) spread(maxBlocks, maxAround int) (blocks, around int) {
+	if len(f.touched) == 0 {
+		return 0, 0
 	}
-	f.touched = f.touched[:0]
+	clear(f.seen)
+	const r = max(Reach, PoolReach) + 1
+	for blocks < len(f.touched) && blocks < maxBlocks && around < maxAround {
+		ch := f.touched[blocks]
+		x, y, z := ch.at[0], ch.at[1], ch.at[2]
+		blocks++
+		around += f.span(x, x, y-1, z)
+		if ch.wide {
+			for dz := -r; dz <= r; dz++ {
+				n := r - abs(dz)
+				around += f.span(x-n, x+n, y, z+dz) + f.span(x-n, x+n, y+1, z+dz)
+			}
+			continue
+		}
+		around += f.span(x-1, x+1, y, z) + f.span(x, x, y, z-1) + f.span(x, x, y, z+1) + f.span(x, x, y+1, z)
+	}
+	f.touched = append(f.touched[:0], f.touched[blocks:]...)
+	return blocks, around
 }
 
-// wakeAround wakes a changed cell and the cells next to it; and, when
-// wide, every cell on its level and the level above it as far as Reach
-// or PoolReach and one more, whose feed may have changed.
-func (f *Water) wakeAround(c cell, wide bool) {
-	f.wake(c)
-	f.wake(cell{c[0], c[1] + 1, c[2]})
-	f.wake(cell{c[0], c[1] - 1, c[2]})
-	for _, s := range sides {
-		f.wake(cell{c[0] + s[0], c[1], c[2] + s[2]})
+// span wakes the cells from x0 to x1 of a row, but for those this spread
+// has looked at, and gives how many it looked at. seen keeps a bit for each
+// cell, 64 of a row together, so a row that is done costs one look-up.
+func (f *Water) span(x0, x1, y, z int) (looked int) {
+	x0, x1 = max(x0, 0), min(x1, world.WorldSizeX-1)
+	if x0 > x1 || !world.InWorld(x0, y, z) {
+		return 0
 	}
-	if !wide {
-		return
-	}
-	const r = max(Reach, PoolReach) + 1
-	for dy := 0; dy <= 1; dy++ {
-		for dx := -r; dx <= r; dx++ {
-			for dz := -r + abs(dx); dz <= r-abs(dx); dz++ {
-				f.wake(cell{c[0] + dx, c[1] + dy, c[2] + dz})
+	for x := x0; x <= x1; {
+		word := x / 64
+		end := min(x1, word*64+63)
+		row := ^uint64(0) >> (63 - (end - x)) << (x % 64)
+		key := (y*world.WorldSizeZ+z)*(world.WorldSizeX/64+1) + word
+		was := f.seen[key]
+		if row &^= was; row != 0 {
+			f.seen[key] = was | row
+			looked += bits.OnesCount64(row)
+			for ; row != 0; row &= row - 1 {
+				f.wake(cell{word*64 + bits.TrailingZeros64(row), y, z})
 			}
 		}
+		x = end + 1
 	}
+	return looked
 }
 
 // wake queues a cell that can change: air or flowing water, with water
 // next to it or in it.
 func (f *Water) wake(c cell) {
-	b := f.at(c) // stone outside the world
+	b := f.w.At(c[0], c[1], c[2])
 	if b != world.Air && !b.Flowing() || f.queued[c] {
 		return
 	}
-	wet := b.Liquid() || f.at(cell{c[0], c[1] + 1, c[2]}).Liquid()
+	wet := b.Liquid() || f.w.At(c[0], c[1]+1, c[2]).Liquid()
 	for _, s := range sides {
-		wet = wet || f.at(cell{c[0] + s[0], c[1], c[2] + s[2]}).Liquid()
+		wet = wet || f.w.At(c[0]+s[0], c[1], c[2]+s[2]).Liquid()
 	}
-	if wet {
+	// The land is asked last: most cells are dry, and it is slow to ask.
+	if wet && open(f.at(c)) {
 		f.Wake(c)
 	}
 }
