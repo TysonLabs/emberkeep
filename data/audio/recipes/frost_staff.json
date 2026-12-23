@@ -1,0 +1,308 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "frost_staff.ice_shard_start": {
+      "about": "Ice Shard: a poke, and a spike of ice",
+      "seed": 88117,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 170, "filters": [{"pass": "band", "hz": {"points": [[0, 1200], [0.5, 3600], [1, 1200]], "share": true, "ratio": true}, "q": 1.6}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.342, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "ring": 0.35}, "notes": [[88, 0.06, 0], [93, 0.1, 0]], "gain": 0.032, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 60, "length_ms": 160, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 56}}, "gain": 0.245}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.ice_shard_travel": {
+      "about": "A shard in the air: thin and clean",
+      "seed": 75339,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 2200], [0.5, 2800], [1, 2200]], "share": true, "ratio": true}, "q": 4}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.683},
+        {"noise": {"colour": "pink"}, "at_ms": 350, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 2200], [0.5, 2800], [1, 2200]], "share": true, "ratio": true}, "q": 4}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.687},
+        {"tone": {"hz": 1174, "harmonics": [1, 0.1]}, "length_ms": 700, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0491},
+        {"tone": {"hz": 1760, "harmonics": [1, 0.1]}, "at_ms": 350, "length_ms": 700, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0491}
+      ],
+      "length_ms": 700,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "frost_staff.ice_shard_hit": {
+      "about": "Ice Shard lands: a small bright crack",
+      "seed": 17381,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]]}, "notes": [[84, 0, 0], [89, 0.025, 0]], "gain": 0.159, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 170]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.318},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 3600, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.45},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 15, "length_ms": 180, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 63.0}}, "gain": 0.424}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.frost_path_start": {
+      "about": "Frost Path: a long breath in, held a bit too long",
+      "seed": 15584,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 330, "filters": [{"pass": "band", "hz": {"points": [[0, 800], [0.88, 2600], [1, 800]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.88, "sharp": 1.6}}, "gain": 0.277, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[74, 0, 0.33], [81, 0, 0.33]], "envelope": {"swell": {"top": 0.88, "sharp": 1}}, "gain": 0.0562}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.frost_path_hit": {
+      "about": "Frost Path: ice runs away down the floor, plate by plate, up the scale",
+      "seed": 9940,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]], "ring": 1.2}, "notes": [[74, 0, 0], [76, 0.045, 0], [78, 0.09, 0], [81, 0.135, 0], [83, 0.18, 0], [86, 0.225, 0], [88, 0.27, 0], [90, 0.315, 0], [93, 0.36, 0]], "gain": 0.107, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"recipe": {"name": "base.creak", "speed": 2.2}, "at_ms": 40, "gain": 0.15, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "length_ms": 520, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.401},
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 292, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.318},
+        {"struck": {"material": "chime"}, "notes": [[90, 0.42, 0], [95, 0.5, 0]], "gain": 0.0356, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.frost_path_loop": {
+      "about": "The icy road: a clean, cold shimmer that ticks",
+      "seed": 29826,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 3200], [0.5, 4600], [1, 3200]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.139},
+        {"noise": {"colour": "pink"}, "at_ms": 1500, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 3200], [0.5, 4600], [1, 3200]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.134},
+        {"tone": {"hz": 587.3, "harmonics": [1, 0.15]}, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.115},
+        {"tone": {"hz": 880, "harmonics": [1, 0.15]}, "at_ms": 1500, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.115},
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]]}, "notes": [[93, 0.5, 0], [96, 1.62, 0], [91, 2.35, 0]], "gain": 0.078, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 3000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "frost_staff.frost_slip_hit": {
+      "about": "An enemy finds the ice: wheeep, and it sits down",
+      "seed": 36551,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 600], [0.5, 1500], [1, 500]], "share": true, "ratio": true}, "harmonics": [1, 0.15]}, "length_ms": 330, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.192},
+        {"noise": {"colour": "pink"}, "length_ms": 330, "filters": [{"pass": "band", "hz": {"points": [[0, 2600], [0.6, 4200], [1, 2600]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "gain": 0.347, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 320, "length_ms": 273, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}}, "gain": 0.455},
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]]}, "notes": [[82, 0, 0]], "at_ms": 325, "gain": 0.083, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.frost_path_end": {
+      "about": "The road melts from the edges in, and one page rocks down",
+      "seed": 2264,
+      "layers": [
+        {"grains": {"of": "bubbles", "per_second": 26, "low_hz": 700, "high_hz": 1900, "grain_ms": 18}, "length_ms": 420, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.238},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "at_ms": 330, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.57},
+        {"noise": {"colour": "pink"}, "at_ms": 330, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.124, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "at_ms": 560, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.439},
+        {"noise": {"colour": "pink"}, "at_ms": 560, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.0714, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.cold_snap_start": {
+      "about": "Cold Snap: up on tiptoe, not a word",
+      "seed": 13573,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[69, 0, 0.34], [76, 0.05, 0.29]], "envelope": {"swell": {"top": 0.9, "sharp": 1}}, "gain": 0.136},
+        {"noise": {"colour": "pink"}, "length_ms": 340, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.9, 2800], [1, 900]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.9, "sharp": 1.6}}, "gain": 0.165, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.cold_snap_hit": {
+      "about": "Cold Snap: STAMP, and everything near is suddenly very still",
+      "seed": 66985,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 520, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 80}}, "gain": 0.595},
+        {"struck": {"material": "wood"}, "notes": [[50, 0, 0]], "gain": 0.162, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]], "ring": 1.4}, "notes": [[79, 0.03, 0], [83, 0.045, 0], [88, 0.06, 0], [91, 0.08, 0]], "gain": 0.103, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 30, "length_ms": 380, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 133}}, "gain": 0.652},
+        {"struck": {"material": "chime", "ring": 1.2}, "notes": [[86, 0.06, 0], [93, 0.06, 0]], "gain": 0.0259, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.cold_snap_end": {
+      "about": "The ice lets go: tick, crack, and a shiver",
+      "seed": 18914,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]]}, "notes": [[86, 0, 0], [81, 0.14, 0], [89, 0.2, 0], [84, 0.24, 0]], "gain": 0.132, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 200, "length_ms": 260, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 91}}, "gain": 0.445},
+        {"tone": {"hz": {"points": [[0, 520], [1, 480]], "share": true, "ratio": true, "waves": [{"hz": 19, "depth": 0.06}]}, "harmonics": [1, 0.3, 0.1]}, "at_ms": 260, "length_ms": 260, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.0709}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.shush_start": {
+      "about": "Shush: a finger to the lips. The whole library listens",
+      "seed": 6622,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 150, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [0.7, 2300], [1, 1500]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.7, "sharp": 1.6}}, "gain": 0.286, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.305},
+        {"noise": {"colour": "pink"}, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.049, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.shush_hit": {
+      "about": "Shush: SHHHH, soft and wide, with snow in it",
+      "seed": 43188,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 680, "filters": [{"pass": "band", "hz": {"points": [[0, 2300], [0.18, 3300], [1, 1800]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.18, "sharp": 1}}, "gain": 0.457, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 60, "length_ms": 560, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.195},
+        {"struck": {"material": "chime"}, "notes": [[93, 0.12, 0]], "gain": 0.0245, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.shush_stop_hit": {
+      "about": "A thrown thing stops in the air, thinks, and drops: plip... tup",
+      "seed": 75811,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]]}, "notes": [[88, 0, 0]], "gain": 0.207, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 900], [1, 260]], "share": true, "ratio": true}, "harmonics": [1, 0.1]}, "at_ms": 60, "length_ms": 220, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.157},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 290, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.313}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.snow_globe_start": {
+      "about": "Snow Globe: something round is shaken: shaka-shaka",
+      "seed": 2616,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 330, "low_hz": 2600, "high_hz": 7000, "grain_ms": 5}, "length_ms": 100, "envelope": {"swell": {"top": 0.35, "sharp": 1.2}}, "gain": 0.403},
+        {"grains": {"of": "noise", "per_second": 330, "low_hz": 2600, "high_hz": 7000, "grain_ms": 5}, "at_ms": 110, "length_ms": 100, "envelope": {"swell": {"top": 0.35, "sharp": 1.2}}, "gain": 0.549},
+        {"grains": {"of": "noise", "per_second": 330, "low_hz": 2600, "high_hz": 7000, "grain_ms": 5}, "at_ms": 220, "length_ms": 100, "envelope": {"swell": {"top": 0.35, "sharp": 1.2}}, "gain": 0.616},
+        {"grains": {"of": "noise", "per_second": 330, "low_hz": 2600, "high_hz": 7000, "grain_ms": 5}, "at_ms": 330, "length_ms": 100, "envelope": {"swell": {"top": 0.35, "sharp": 1.2}}, "gain": 0.486},
+        {"struck": {"material": "chime"}, "notes": [[81, 0.3, 0]], "gain": 0.0341, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.snow_globe_hit": {
+      "about": "Snow Globe: a glass dome comes down, tink, over everybody",
+      "seed": 79723,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.8], [2.6, 0.35, 0.4], [4.9, 0.15, 0.2]], "twin": 1.003}, "notes": [[81, 0, 0]], "gain": 0.152, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.317},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 30, "length_ms": 500, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 175}}, "gain": 0.445},
+        {"noise": {"colour": "pink"}, "length_ms": 420, "filters": [{"pass": "low", "hz": {"points": [[0, 1800], [1, 400]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 10, "decay_ms": 80}}, "gain": 0.166}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.snow_globe_loop": {
+      "about": "Inside the globe: slow snow, and a tiny music box that has nearly run down",
+      "seed": 25465,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 0.8}, "notes": [[81, 0, 0], [79, 0.6, 0], [74, 1.2, 0], [76, 2.2, 0], [79, 3, 0]], "gain": 0.144, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "length_ms": 4000, "filters": [{"pass": "band", "hz": {"points": [[0, 600], [0.5, 1000], [1, 600]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0804},
+        {"noise": {"colour": "pink"}, "at_ms": 2000, "length_ms": 4000, "filters": [{"pass": "band", "hz": {"points": [[0, 600], [0.5, 1000], [1, 600]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0782},
+        {"grains": {"of": "noise", "per_second": 16, "low_hz": 4500, "high_hz": 8500, "grain_ms": 14}, "length_ms": 4000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.0837}
+      ],
+      "length_ms": 4000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "frost_staff.snow_globe_end": {
+      "about": "The globe goes, like a soap bubble that is made of glass",
+      "seed": 6085,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[93, 0, 0], [96, 0.03, 0], [100, 0.06, 0]], "gain": 0.074, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 700], [1, 1500]], "share": true, "ratio": true}, "harmonics": [1, 0.15]}, "length_ms": 70, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 20}}, "gain": 0.246},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 30, "length_ms": 260, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 91}}, "gain": 0.261}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.overdue_start": {
+      "about": "Overdue: the staff is lifted. A stamp is breathed on: hah",
+      "seed": 11918,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.6, 900], [1, 500]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "gain": 0.284, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[62, 0, 0.32]], "envelope": {"swell": {"top": 0.9, "sharp": 1}}, "gain": 0.102}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.overdue_hit": {
+      "about": "Overdue: THUMP goes the stamp",
+      "seed": 20729,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 488, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 75}}, "gain": 0.645},
+        {"struck": {"material": "wood"}, "notes": [[46, 0, 0]], "gain": 0.195, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 1200, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.67},
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]]}, "notes": [[81, 0, 0]], "at_ms": 15, "gain": 0.106, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "at_ms": 70, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.176},
+        {"noise": {"colour": "pink"}, "at_ms": 70, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.0508, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "frost_staff.overdue_travel": {
+      "about": "Overdue counts down: tick with a small bell, tock, once a second",
+      "seed": 37951,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "ring": 0.6}, "notes": [[84, 0, 0], [79, 0.5, 0]], "gain": 0.177, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[86, 0, 0]], "gain": 0.0505, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "frost_staff.overdue_burst_hit": {
+      "about": "Time is up: the stamp breaks into plates of ice, and all the lost pages come home",
+      "seed": 66623,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.595},
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06], [4.3, 0.3, 0.04]], "ring": 1.6}, "notes": [[76, 0, 0], [81, 0.015, 0], [86, 0.03, 0], [79, 0.05, 0], [90, 0.07, 0], [84, 0.12, 0], [93, 0.17, 0]], "gain": 0.102, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 3200, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.455},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 3200, "high_hz": 8500, "grain_ms": 7}, "at_ms": 10, "length_ms": 650, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 227.5}}, "gain": 0.494},
+        {"struck": {"material": "chime", "ring": 1.2}, "notes": [[81, 0.03, 0], [86, 0.06, 0], [93, 0.1, 0]], "gain": 0.0298, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "at_ms": 420, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.57},
+        {"noise": {"colour": "pink"}, "at_ms": 420, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.0809, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "at_ms": 640, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.239},
+        {"noise": {"colour": "pink"}, "at_ms": 640, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.0597, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "at_ms": 860, "length_ms": 170, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.227},
+        {"noise": {"colour": "pink"}, "at_ms": 860, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 1700], [1, 700]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.0367, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "room": {"seconds": 0.8, "size": 1.1, "damp": 0.45, "wet": 0.22},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    }
+  }
+}

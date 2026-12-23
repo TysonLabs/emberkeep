@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "warding_bell.ding_start": {"recipe": "warding_bell.ding_start", "group": "effects", "variations": 4, "gain": 0.37, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.ding_travel": {"recipe": "warding_bell.ding_travel", "group": "effects", "variations": 1, "gain": 0.091, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "warding_bell.ding_hit": {"recipe": "warding_bell.ding_hit", "group": "effects", "variations": 5, "gain": 0.81, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "warding_bell.ding_echo_hit": {"recipe": "warding_bell.ding_echo_hit", "group": "effects", "variations": 4, "gain": 0.48, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "warding_bell.big_bell_start": {"recipe": "warding_bell.big_bell_start", "group": "effects", "variations": 3, "gain": 0.27, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.big_bell_hit": {"recipe": "warding_bell.big_bell_hit", "group": "effects", "variations": 2, "gain": 0.63, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "warding_bell.big_bell_echo_hit": {"recipe": "warding_bell.big_bell_echo_hit", "group": "effects", "variations": 2, "gain": 0.3, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "warding_bell.my_own_bell_start": {"recipe": "warding_bell.my_own_bell_start", "group": "effects", "variations": 2, "gain": 0.53, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.my_own_bell_loop": {"recipe": "warding_bell.my_own_bell_loop", "group": "effects", "variations": 1, "gain": 0.095, "distance": {"near": 3, "far": 14}, "loop": true, "most": 6, "priority": 40},
+    "warding_bell.my_own_bell_hit": {"recipe": "warding_bell.my_own_bell_hit", "group": "effects", "variations": 4, "gain": 0.73, "distance": {"near": 5, "far": 70}, "gap_ms": 60, "priority": 50},
+    "warding_bell.my_own_bell_end": {"recipe": "warding_bell.my_own_bell_end", "group": "effects", "variations": 3, "gain": 0.17, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.ring_back_start": {"recipe": "warding_bell.ring_back_start", "group": "effects", "variations": 2, "gain": 0.35, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.ring_back_hit": {"recipe": "warding_bell.ring_back_hit", "group": "effects", "variations": 5, "gain": 0.5, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "warding_bell.lullaby_start": {"recipe": "warding_bell.lullaby_start", "group": "effects", "variations": 2, "gain": 0.19, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.lullaby_hit": {"recipe": "warding_bell.lullaby_hit", "group": "effects", "variations": 3, "gain": 0.23, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "warding_bell.lullaby_loop": {"recipe": "warding_bell.lullaby_loop", "group": "effects", "variations": 1, "gain": 0.12, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "warding_bell.lullaby_end": {"recipe": "warding_bell.lullaby_end", "group": "effects", "variations": 3, "gain": 0.19, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "warding_bell.evening_song_hit_1": {"recipe": "warding_bell.evening_song_hit_1", "group": "effects", "variations": 2, "gain": 0.39, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "warding_bell.evening_song_hit_2": {"recipe": "warding_bell.evening_song_hit_2", "group": "effects", "variations": 2, "gain": 0.42, "distance": {"near": 5, "far": 80}, "priority": 50},
+    "warding_bell.evening_song_hit_3": {"recipe": "warding_bell.evening_song_hit_3", "group": "effects", "variations": 2, "gain": 0.7, "distance": {"near": 5, "far": 100}, "priority": 50, "duck": 0.15},
+    "warding_bell.evening_song_start": {"recipe": "warding_bell.evening_song_start", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

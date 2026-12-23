@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "stone_wand.brick_start": {"recipe": "stone_wand.brick_start", "group": "effects", "variations": 4, "gain": 0.34, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.brick_travel": {"recipe": "stone_wand.brick_travel", "group": "effects", "variations": 1, "gain": 0.25, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "stone_wand.brick_hit": {"recipe": "stone_wand.brick_hit", "group": "effects", "variations": 5, "gain": 0.93, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "stone_wand.up_you_go_start": {"recipe": "stone_wand.up_you_go_start", "group": "effects", "variations": 3, "gain": 0.24, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.up_you_go_hit": {"recipe": "stone_wand.up_you_go_hit", "group": "effects", "variations": 3, "gain": 0.57, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "stone_wand.up_you_go_end": {"recipe": "stone_wand.up_you_go_end", "group": "effects", "variations": 3, "gain": 0.27, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.little_wall_start": {"recipe": "stone_wand.little_wall_start", "group": "effects", "variations": 3, "gain": 0.41, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.little_wall_hit": {"recipe": "stone_wand.little_wall_hit", "group": "effects", "variations": 5, "gain": 0.76, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "stone_wand.little_wall_end": {"recipe": "stone_wand.little_wall_end", "group": "effects", "variations": 3, "gain": 0.37, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.stepping_stones_start": {"recipe": "stone_wand.stepping_stones_start", "group": "effects", "variations": 2, "gain": 0.3, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.stepping_stones_loop": {"recipe": "stone_wand.stepping_stones_loop", "group": "effects", "variations": 1, "gain": 0.084, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "stone_wand.stepping_stones_hit": {"recipe": "stone_wand.stepping_stones_hit", "group": "effects", "variations": 5, "gain": 0.32, "distance": {"near": 5, "far": 70}, "gap_ms": 60, "priority": 50},
+    "stone_wand.stepping_stones_end": {"recipe": "stone_wand.stepping_stones_end", "group": "effects", "variations": 2, "gain": 0.16, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.stone_teeth_start": {"recipe": "stone_wand.stone_teeth_start", "group": "effects", "variations": 3, "gain": 0.39, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.stone_teeth_hit": {"recipe": "stone_wand.stone_teeth_hit", "group": "effects", "variations": 3, "gain": 0.53, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "stone_wand.stone_teeth_end": {"recipe": "stone_wand.stone_teeth_end", "group": "effects", "variations": 3, "gain": 0.23, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.one_brick_short_start": {"recipe": "stone_wand.one_brick_short_start", "group": "effects", "variations": 2, "gain": 0.56, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.one_brick_short_loop": {"recipe": "stone_wand.one_brick_short_loop", "group": "effects", "variations": 1, "gain": 0.15, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "stone_wand.one_brick_short_pull": {"recipe": "stone_wand.one_brick_short_pull", "group": "effects", "variations": 3, "gain": 0.43, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "stone_wand.one_brick_short_hit": {"recipe": "stone_wand.one_brick_short_hit", "group": "effects", "variations": 2, "gain": 0.81, "distance": {"near": 5, "far": 95}, "priority": 55, "duck": 0.22},
+    "stone_wand.one_brick_short_end": {"recipe": "stone_wand.one_brick_short_end", "group": "effects", "variations": 3, "gain": 0.35, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "storm_rod.spark_start": {
+      "about": "Spark: poke.",
+      "seed": 36982,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 900], [1, 1700]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 70, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 21}}, "gain": 0.231},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "length_ms": 110, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 38.5}}, "gain": 0.56},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[93, 0, 0]], "gain": 0.0353, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 440,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.spark_travel": {
+      "about": "A spark on its way: a small bright buzz",
+      "seed": 55429,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 620], [1, 620]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 400, "filters": [{"pass": "low", "hz": 3000, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 400}}, "gain": 0.158},
+        {"tone": {"hz": {"points": [[0, 660], [1, 640]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "at_ms": 200, "length_ms": 400, "filters": [{"pass": "low", "hz": 3000, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 400}}, "gain": 0.16},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 2200, "high_hz": 6000, "grain_ms": 3}, "length_ms": 400, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.359}
+      ],
+      "length_ms": 400,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "storm_rod.spark_hit": {
+      "about": "Spark lands: a woolly little zip",
+      "seed": 49419,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1500], [1, 420]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 110, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 33}}, "gain": 0.282},
+        {"tone": {"hz": {"points": [[0, 180]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.365},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 5, "length_ms": 180, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 63.0}}, "gain": 0.903}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.leapfrog_start": {
+      "about": "Leapfrog: down in a squat... and hup",
+      "seed": 3707,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 260], [1, 150]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.2]}, "length_ms": 230, "envelope": {"swell": {"top": 0.6, "sharp": 1}}, "gain": 0.198},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 40, "length_ms": 220, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 77}}, "gain": 0.261},
+        {"tone": {"hz": {"points": [[0, 220], [1, 760]], "share": true, "ratio": true}, "harmonics": [1, 0.35, 0.15]}, "at_ms": 240, "length_ms": 130, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.295},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0, 0]], "at_ms": 330, "gain": 0.0393, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.leapfrog_hit_1": {
+      "about": "Leapfrog: hop number 1, one step up. A child can count them",
+      "seed": 53949,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 220], [0.5, 462], [1, 440]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.15]}, "length_ms": 150, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 50}}, "gain": 0.33},
+        {"tone": {"hz": {"points": [[0, 1320], [1, 440]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 80, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.145},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.362},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 5, "length_ms": 170, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 59.5}}, "gain": 0.618},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[81, 0, 0]], "gain": 0.0683, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "storm_rod.leapfrog_hit_2": {
+      "about": "Leapfrog: hop number 2, one step up. A child can count them",
+      "seed": 12479,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 293.6648], [0.5, 616.696], [1, 587.3295]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.15]}, "length_ms": 150, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 50}}, "gain": 0.337},
+        {"tone": {"hz": {"points": [[0, 1761.9886], [1, 587.3295]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 80, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.168},
+        {"tone": {"hz": {"points": [[0, 142]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.359},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 5, "length_ms": 170, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 59.5}}, "gain": 0.869},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0, 0]], "gain": 0.071, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "storm_rod.leapfrog_hit_3": {
+      "about": "Leapfrog: hop number 3, one step up. A child can count them",
+      "seed": 78694,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 369.9944], [0.5, 776.9883], [1, 739.9888]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.15]}, "length_ms": 150, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 50}}, "gain": 0.329},
+        {"tone": {"hz": {"points": [[0, 2219.9665], [1, 739.9888]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 80, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.185},
+        {"tone": {"hz": {"points": [[0, 154]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.357},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 5, "length_ms": 170, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 59.5}}, "gain": 1.03},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[90, 0, 0]], "gain": 0.0705, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "storm_rod.leapfrog_hit_4": {
+      "about": "Leapfrog: hop number 4, one step up. A child can count them",
+      "seed": 42135,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 440], [0.5, 924], [1, 880]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.15]}, "length_ms": 150, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 50}}, "gain": 0.324},
+        {"tone": {"hz": {"points": [[0, 2640], [1, 880]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 80, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.206},
+        {"tone": {"hz": {"points": [[0, 166]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.356},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 5, "length_ms": 170, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 59.5}}, "gain": 0.694},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[93, 0, 0]], "gain": 0.0704, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "storm_rod.blink_start": {
+      "about": "Blink: zip, and nobody is there",
+      "seed": 34539,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 380], [1, 2600]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 110, "envelope": {"swell": {"top": 0.7, "sharp": 1}}, "gain": 0.399},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 40, "length_ms": 130, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 45.5}}, "gain": 0.675},
+        {"recipe": {"name": "base.pop", "speed": 1.3}, "at_ms": 90, "gain": 0.25, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.blink_end": {
+      "about": "And there: plop, a little too big, and settled",
+      "seed": 19438,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 2300], [0.35, 330], [0.6, 520], [1, 430]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 200, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 70}}, "gain": 0.399},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 42}}, "gain": 0.397},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0, 0]], "at_ms": 40, "gain": 0.0468, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.static_socks_start": {
+      "about": "Static Socks: woolly feet on a carpet, shff",
+      "seed": 14822,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 240, "low_hz": 900, "high_hz": 3000, "grain_ms": 8}, "length_ms": 240, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 1.1},
+        {"noise": {"colour": "pink"}, "length_ms": 240, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.5, 1100], [1, 500]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.178, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.static_socks_loop": {
+      "about": "Shuffle, shuffle, shuffle: and it starts to tickle",
+      "seed": 39889,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 240, "low_hz": 900, "high_hz": 3000, "grain_ms": 8}, "length_ms": 190, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.39},
+        {"grains": {"of": "noise", "per_second": 240, "low_hz": 900, "high_hz": 3000, "grain_ms": 8}, "at_ms": 250, "length_ms": 190, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.969},
+        {"grains": {"of": "noise", "per_second": 240, "low_hz": 900, "high_hz": 3000, "grain_ms": 8}, "at_ms": 500, "length_ms": 190, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.11},
+        {"grains": {"of": "noise", "per_second": 240, "low_hz": 900, "high_hz": 3000, "grain_ms": 8}, "at_ms": 750, "length_ms": 190, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.34},
+        {"grains": {"of": "noise", "per_second": 26, "low_hz": 2600, "high_hz": 7000, "grain_ms": 3}, "length_ms": 1000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.386},
+        {"tone": {"hz": 440, "harmonics": [1, 0.35, 0.12]}, "length_ms": 1000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0339},
+        {"tone": {"hz": 587, "harmonics": [1, 0.35, 0.12]}, "at_ms": 500, "length_ms": 1000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0339}
+      ],
+      "length_ms": 1000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "storm_rod.static_socks_star": {
+      "about": "One more star is gathered: tick, and a hair stands up",
+      "seed": 72631,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[90, 0, 0]], "gain": 0.151, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "length_ms": 90, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 31.5}}, "gain": 0.562},
+        {"tone": {"hz": {"points": [[0, 700], [1, 1200]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 60, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 20}}, "gain": 0.115}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 0.6, "gain": 0.2}
+    },
+    "storm_rod.static_socks_hit": {
+      "about": "Static Socks: one finger... and ZAP goes the whole sock drawer",
+      "seed": 64582,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "white"}, "length_ms": 36, "filters": [{"pass": "band", "hz": 3200, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 6}}, "gain": 0.292},
+        {"tone": {"hz": {"points": [[0, 80]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 60, "length_ms": 552, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 85}}, "gain": 0.593},
+        {"tone": {"hz": {"points": [[0, 2000], [1, 260]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "at_ms": 60, "length_ms": 260, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 78}}, "gain": 0.333},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 60, "length_ms": 420, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 147}}, "gain": 1.11},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[81, 0, 0], [86, 0.05, 0], [90, 0.1, 0], [93, 0.15, 0], [98, 0.2, 0]], "at_ms": 90, "gain": 0.0393, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 300], [1, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "at_ms": 330, "length_ms": 200, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.106}
+      ],
+      "drive": 1.2,
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.weather_vane_start": {
+      "about": "Weather Vane: tunk, it is planted. Squeak, it looks about",
+      "seed": 10142,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 292, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.458},
+        {"struck": {"material": "wood"}, "notes": [[55, 0, 0]], "gain": 0.152, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.2], [1.51, 0.5, 0.16], [2.74, 0.4, 0.12], [4.1, 0.25, 0.09], [5.9, 0.12, 0.06]], "ring": 0.6}, "notes": [[67, 0, 0]], "gain": 0.054, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 880], [0.5, 1150], [1, 960]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 190, "length_ms": 220, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.114},
+        {"tone": {"hz": {"points": [[0, 1100], [1, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 460, "length_ms": 160, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.088}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.weather_vane_loop": {
+      "about": "The vane turns, squeaks, and points: a warm breeze with fizz in it",
+      "seed": 56664,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.5, 800], [1, 400]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.237},
+        {"noise": {"colour": "pink"}, "at_ms": 1500, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.5, 800], [1, 400]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.248},
+        {"tone": {"hz": {"points": [[0, 820], [0.5, 1010], [1, 860]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 700, "length_ms": 300, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0616},
+        {"tone": {"hz": {"points": [[0, 900], [1, 780]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 2100, "length_ms": 240, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0528},
+        {"grains": {"of": "noise", "per_second": 12, "low_hz": 2400, "high_hz": 6500, "grain_ms": 3}, "length_ms": 3000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.3},
+        {"tone": {"hz": 293.7, "harmonics": [1, 0.35, 0.12]}, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0594},
+        {"tone": {"hz": 440, "harmonics": [1, 0.35, 0.12]}, "at_ms": 1500, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0594}
+      ],
+      "length_ms": 3000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "storm_rod.weather_vane_hit": {
+      "about": "Weather Vane: one small strike, exactly there",
+      "seed": 51903,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 2300], [1, 300]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 150, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.365},
+        {"tone": {"hz": {"points": [[0, 98]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 325, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}}, "gain": 0.503},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 5, "length_ms": 260, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 91}}, "gain": 0.872},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0, 0]], "gain": 0.0563, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 5, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 2200], [0.15, 500], [1, 2200]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.15, "sharp": 1.6}}, "gain": 0.184, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 440,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.weather_vane_end": {
+      "about": "The vane is pulled up and squeaks good night",
+      "seed": 35153,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1050], [1, 640]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "length_ms": 300, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.22},
+        {"struck": {"material": "wood"}, "notes": [[62, 0, 0]], "at_ms": 290, "gain": 0.141, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 60, "length_ms": 200, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 70}}, "gain": 0.495}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "storm_rod.join_the_stars_start_1": {
+      "about": "Join the Stars: star number 1 goes up",
+      "seed": 937,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 1.3}, "notes": [[74, 0, 0], [86, 0.03, 0]], "gain": 0.0829, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 300], [1, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 160, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.15},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 20, "length_ms": 160, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 56}}, "gain": 0.245}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 0.1, "gain": 0.15}
+    },
+    "storm_rod.join_the_stars_start_2": {
+      "about": "Join the Stars: star number 2 goes up",
+      "seed": 38829,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 1.3}, "notes": [[78, 0, 0], [90, 0.03, 0]], "gain": 0.0952, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 390], [1, 1100]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 160, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.15},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 20, "length_ms": 160, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 56}}, "gain": 0.293}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 0.1, "gain": 0.15}
+    },
+    "storm_rod.join_the_stars_start_3": {
+      "about": "Join the Stars: star number 3 goes up",
+      "seed": 69388,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 1.3}, "notes": [[81, 0, 0], [93, 0.03, 0]], "gain": 0.0823, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 480], [1, 1300]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 160, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.15},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 20, "length_ms": 160, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 56}}, "gain": 0.205}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 0.1, "gain": 0.15}
+    },
+    "storm_rod.join_the_stars_travel": {
+      "about": "The lines run from star to star: a chord that buzzes a little",
+      "seed": 61062,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 293.7], [1, 293.7]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 400, "filters": [{"pass": "low", "hz": 2500, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 400}}, "gain": 0.125},
+        {"tone": {"hz": {"points": [[0, 440], [1, 440]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "at_ms": 200, "length_ms": 400, "filters": [{"pass": "low", "hz": 2500, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 400}}, "gain": 0.13},
+        {"grains": {"of": "noise", "per_second": 80, "low_hz": 2200, "high_hz": 6000, "grain_ms": 3}, "length_ms": 400, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.417}
+      ],
+      "length_ms": 400,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "storm_rod.join_the_stars_hit": {
+      "about": "Join the Stars: the shape lights up all at once, wide and warm",
+      "seed": 47478,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 58]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 975, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 150}}, "gain": 0.639},
+        {"tone": {"hz": {"points": [[0, 1200], [1, 220]], "share": true, "ratio": true, "waves": [{"hz": 47, "depth": 0.22}, {"hz": 19, "depth": 0.1}]}, "harmonics": [1, 0.7, 0.5, 0.35, 0.22]}, "length_ms": 360, "filters": [{"pass": "low", "hz": 3800, "q": 0.7}], "envelope": {"hit": {"attack_ms": 2, "decay_ms": 108}}, "gain": 0.188},
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1900, "high_hz": 6500, "grain_ms": 3}, "at_ms": 10, "length_ms": 700, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 245.0}}, "gain": 0.848},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0, 0.7], [69, 0, 0.7], [74, 0, 0.7]], "at_ms": 10, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0397},
+        {"struck": {"material": "chime", "ring": 1.2}, "notes": [[86, 0, 0], [90, 0.04, 0], [93, 0.08, 0], [98, 0.14, 0]], "at_ms": 30, "gain": 0.041, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "drive": 1.2,
+      "room": {"seconds": 0.8, "size": 1.1, "damp": 0.45, "wet": 0.22},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    }
+  }
+}

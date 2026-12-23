@@ -1,0 +1,10 @@
+{
+  "$schema_version": 1,
+  "pieces": {
+    "quests.feast": {"stems": {"band": "quests.feast_band", "table": "quests.feast_table", "all": "quests.feast_all"}, "bpm": 120, "beats": 4},
+    "quests.lullaby": {"stems": {"box": "quests.lullaby_box", "warm": "quests.lullaby_warm"}, "bpm": 100, "beats": 3}
+  },
+  "states": {
+    "quests.feast": {"mood": "feast", "priority": 10, "piece": "quests.feast", "stems": {"band": 0.47, "table": 0.29}, "start": "now", "fade_in_ms": 1500, "fade_out_ms": 4000, "hold_ms": 8000}
+  }
+}

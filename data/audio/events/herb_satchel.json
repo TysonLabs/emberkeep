@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "herb_satchel.seed_toss_start": {"recipe": "herb_satchel.seed_toss_start", "group": "effects", "variations": 4, "gain": 0.42, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.seed_toss_travel": {"recipe": "herb_satchel.seed_toss_travel", "group": "effects", "variations": 1, "gain": 0.12, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "herb_satchel.seed_toss_hit": {"recipe": "herb_satchel.seed_toss_hit", "group": "effects", "variations": 6, "gain": 0.72, "distance": {"near": 5, "far": 70}, "gap_ms": 25, "priority": 50},
+    "herb_satchel.tea_time_start": {"recipe": "herb_satchel.tea_time_start", "group": "effects", "variations": 3, "gain": 0.27, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.tea_time_hit": {"recipe": "herb_satchel.tea_time_hit", "group": "effects", "variations": 2, "gain": 0.48, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "herb_satchel.tea_time_loop": {"recipe": "herb_satchel.tea_time_loop", "group": "effects", "variations": 1, "gain": 0.2, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "herb_satchel.tea_time_end": {"recipe": "herb_satchel.tea_time_end", "group": "effects", "variations": 3, "gain": 0.24, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.quick_sip_start": {"recipe": "herb_satchel.quick_sip_start", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.quick_sip_loop": {"recipe": "herb_satchel.quick_sip_loop", "group": "effects", "variations": 1, "gain": 0.1, "distance": {"near": 3, "far": 14}, "loop": true, "most": 6, "priority": 40},
+    "herb_satchel.quick_sip_end": {"recipe": "herb_satchel.quick_sip_end", "group": "effects", "variations": 3, "gain": 0.16, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.stinky_cloud_start": {"recipe": "herb_satchel.stinky_cloud_start", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.stinky_cloud_travel": {"recipe": "herb_satchel.stinky_cloud_travel", "group": "effects", "variations": 1, "gain": 0.24, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "herb_satchel.stinky_cloud_hit": {"recipe": "herb_satchel.stinky_cloud_hit", "group": "effects", "variations": 4, "gain": 0.44, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "herb_satchel.stinky_cloud_loop": {"recipe": "herb_satchel.stinky_cloud_loop", "group": "effects", "variations": 1, "gain": 0.17, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "herb_satchel.stinky_cloud_end": {"recipe": "herb_satchel.stinky_cloud_end", "group": "effects", "variations": 3, "gain": 0.15, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.vine_hug_start": {"recipe": "herb_satchel.vine_hug_start", "group": "effects", "variations": 3, "gain": 0.25, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.vine_hug_hit": {"recipe": "herb_satchel.vine_hug_hit", "group": "effects", "variations": 3, "gain": 0.45, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "herb_satchel.vine_hug_loop": {"recipe": "herb_satchel.vine_hug_loop", "group": "effects", "variations": 1, "gain": 0.16, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "herb_satchel.vine_hug_end": {"recipe": "herb_satchel.vine_hug_end", "group": "effects", "variations": 3, "gain": 0.25, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "herb_satchel.big_bloom_start": {"recipe": "herb_satchel.big_bloom_start", "group": "effects", "variations": 2, "gain": 0.25, "distance": {"near": 6, "far": 70}, "priority": 50},
+    "herb_satchel.big_bloom_hit": {"recipe": "herb_satchel.big_bloom_hit", "group": "effects", "variations": 2, "gain": 0.75, "distance": {"near": 5, "far": 90}, "priority": 55, "duck": 0.12},
+    "herb_satchel.big_bloom_loop": {"recipe": "herb_satchel.big_bloom_loop", "group": "effects", "variations": 1, "gain": 0.14, "distance": {"near": 3, "far": 25}, "loop": true, "most": 6, "priority": 40},
+    "herb_satchel.big_bloom_end": {"recipe": "herb_satchel.big_bloom_end", "group": "effects", "variations": 3, "gain": 0.22, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

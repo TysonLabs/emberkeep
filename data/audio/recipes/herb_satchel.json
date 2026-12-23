@@ -1,0 +1,313 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "herb_satchel.seed_toss_start": {
+      "about": "Seed Toss: a flick of the trowel",
+      "seed": 64963,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 700, "high_hz": 2900, "grain_ms": 10}, "length_ms": 110, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.82},
+        {"noise": {"colour": "pink"}, "at_ms": 70, "length_ms": 160, "filters": [{"pass": "band", "hz": {"points": [[0, 600], [0.5, 2100], [1, 600]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.339, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 2400, "high_hz": 5200, "grain_ms": 6}, "at_ms": 110, "length_ms": 140, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 1.07}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.seed_toss_travel": {
+      "about": "Three seeds in the air: next to nothing, with a flutter",
+      "seed": 46068,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 600, "filters": [{"pass": "band", "hz": {"points": [[0, 1300], [0.5, 1900], [1, 1300]], "share": true, "ratio": true}, "q": 3}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 22, "depth": 0.3}]}, "gain": 0.519},
+        {"noise": {"colour": "pink"}, "at_ms": 300, "length_ms": 600, "filters": [{"pass": "band", "hz": {"points": [[0, 1300], [0.5, 1900], [1, 1300]], "share": true, "ratio": true}, "q": 3}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 22, "depth": 0.3}]}, "gain": 0.433}
+      ],
+      "length_ms": 600,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.seed_toss_hit": {
+      "about": "A seed lands: tup",
+      "seed": 54510,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.035], [2.6, 0.6, 0.025], [4.3, 0.3, 0.015]], "ring": 1.4}, "notes": [[81, 0, 0]], "gain": 0.221, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 190]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 117, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}}, "gain": 0.364},
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 1800, "high_hz": 5000, "grain_ms": 6}, "at_ms": 15, "length_ms": 90, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 30}}, "gain": 0.308}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.tea_time_start": {
+      "about": "Tea Time: a rummage in the bag, and the cups clink",
+      "seed": 71403,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 700, "high_hz": 2900, "grain_ms": 10}, "length_ms": 280, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.913},
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]]}, "notes": [[88, 0.2, 0], [91, 0.27, 0]], "gain": 0.0902, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.tea_time_hit": {
+      "about": "Tea Time: the pot is set down, clink, and it pours",
+      "seed": 17978,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]]}, "notes": [[76, 0, 0], [83, 0.05, 0]], "gain": 0.158, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.27},
+        {"grains": {"of": "bubbles", "per_second": 65, "low_hz": 700, "high_hz": 1700, "grain_ms": 16}, "at_ms": 180, "length_ms": 560, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.127},
+        {"tone": {"hz": {"points": [[0, 420], [1, 880]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "at_ms": 190, "length_ms": 540, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.0532},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[66, 0, 0.9], [69, 0.05, 0.9], [74, 0.1, 0.9]], "at_ms": 420, "envelope": {"swell": {"top": 0.25, "sharp": 1}}, "gain": 0.0391},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.08, 0], [90, 0.18, 0]], "at_ms": 420, "gain": 0.0345, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.tea_time_loop": {
+      "about": "A teapot by your side: a simmer, a curl of steam, and now and then the lid",
+      "seed": 60437,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "bubbles", "per_second": 13, "low_hz": 500, "high_hz": 1100, "grain_ms": 24}, "length_ms": 3000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.186},
+        {"noise": {"colour": "pink"}, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [0.5, 2300], [1, 1500]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0879},
+        {"noise": {"colour": "pink"}, "at_ms": 1500, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [0.5, 2300], [1, 1500]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0885},
+        {"tone": {"hz": 220, "harmonics": [1, 0.35, 0.12]}, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.102},
+        {"tone": {"hz": 277.2, "harmonics": [1, 0.35, 0.12]}, "at_ms": 1500, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.102},
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]], "ring": 0.6}, "notes": [[88, 0.9, 0], [90, 0.98, 0], [88, 2.3, 0]], "gain": 0.0345, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 3000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.tea_time_end": {
+      "about": "The last drop: plip, and the lid goes on",
+      "seed": 45688,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 620], [1, 1150]], "share": true, "ratio": true}, "harmonics": [1, 0.15]}, "length_ms": 80, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.347},
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]]}, "notes": [[81, 0.22, 0], [84, 0.27, 0]], "gain": 0.0936, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 220, "length_ms": 420, "filters": [{"pass": "low", "hz": {"points": [[0, 1500], [1, 400]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 10, "decay_ms": 80}}, "gain": 0.0642}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.quick_sip_start": {
+      "about": "Quick Sip: sssluuurp, with one little finger out",
+      "seed": 45518,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 380], [0.7, 760], [1, 980]], "share": true, "ratio": true, "waves": [{"hz": 27, "depth": 0.1}]}, "harmonics": [1, 0.4, 0.2]}, "length_ms": 420, "envelope": {"swell": {"top": 0.7, "sharp": 1}}, "gain": 0.159},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 900, "high_hz": 2800, "grain_ms": 12}, "length_ms": 420, "envelope": {"swell": {"top": 0.7, "sharp": 1}}, "gain": 1.03},
+        {"tone": {"hz": {"points": [[0, 330], [1, 180]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 480, "length_ms": 130, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.264}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.quick_sip_loop": {
+      "about": "Better, bit by bit: two warm notes that take turns",
+      "seed": 77565,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 293.7, "harmonics": [1, 0.35, 0.12]}, "length_ms": 2000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.254},
+        {"tone": {"hz": 440, "harmonics": [1, 0.35, 0.12]}, "at_ms": 1000, "length_ms": 2000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.254},
+        {"tone": {"hz": 370, "harmonics": [1, 0.35, 0.12]}, "length_ms": 2000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0678},
+        {"tone": {"hz": 587.3, "harmonics": [1, 0.35, 0.12]}, "at_ms": 1000, "length_ms": 2000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0678},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0.5, 0], [90, 1.5, 0]], "gain": 0.0358, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 2000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.quick_sip_end": {
+      "about": "The cup is empty: clink",
+      "seed": 61673,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]]}, "notes": [[84, 0, 0]], "gain": 0.203, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[66, 0, 0.9], [69, 0.05, 0.9], [74, 0.1, 0.9]], "at_ms": 60, "envelope": {"swell": {"top": 0.25, "sharp": 1}}, "gain": 0.0301},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.08, 0], [90, 0.18, 0]], "at_ms": 60, "gain": 0.0253, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.stinky_cloud_start": {
+      "about": "Stinky Cloud: the jar is held a long way out, and the cork comes off: thup",
+      "seed": 72436,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]]}, "notes": [[72, 0, 0]], "gain": 0.0603, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 140], [1, 240]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.3]}, "at_ms": 60, "length_ms": 260, "envelope": {"swell": {"top": 0.8, "sharp": 1}}, "gain": 0.0921},
+        {"tone": {"hz": {"points": [[0, 260], [1, 640]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 330, "length_ms": 80, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.46},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 330, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.269}
+      ],
+      "length_ms": 560,
+      "peak": 0.8,
+      "fade_out_ms": 140,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.stinky_cloud_travel": {
+      "about": "A jar with its nose pinched goes by",
+      "seed": 79175,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 520], [1, 300]], "share": true, "ratio": true}, "q": 1.6}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 8, "depth": 0.3}]}, "gain": 0.403},
+        {"noise": {"colour": "pink"}, "at_ms": 350, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 520], [1, 300]], "share": true, "ratio": true}, "q": 1.6}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 8, "depth": 0.3}]}, "gain": 0.471}
+      ],
+      "length_ms": 700,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.stinky_cloud_hit": {
+      "about": "Stinky Cloud: pffffrrrp. It was the jar",
+      "seed": 33306,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 150], [0.25, 112], [1, 78]], "share": true, "ratio": true, "waves": [{"hz": 31, "depth": 0.12}]}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2]}, "at_ms": 30, "length_ms": 520, "filters": [{"pass": "low", "hz": 1300, "q": 0.7}], "envelope": {"swell": {"top": 0.2, "sharp": 0.8}}, "gain": 0.175},
+        {"noise": {"colour": "pink"}, "length_ms": 900, "filters": [{"pass": "low", "hz": {"points": [[0, 1500], [1, 240]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 14, "decay_ms": 160}}, "gain": 0.307},
+        {"struck": {"modes": [[1, 1, 0.22], [2.31, 0.5, 0.14], [3.7, 0.3, 0.09], [5.6, 0.15, 0.05]]}, "notes": [[77, 0, 0]], "gain": 0.0801, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "bubbles", "per_second": 20, "low_hz": 180, "high_hz": 420, "grain_ms": 50}, "at_ms": 200, "length_ms": 500, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 200}}, "gain": 0.188}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.stinky_cloud_loop": {
+      "about": "A smelly cloud: slow bubbles, and a fly that has reconsidered",
+      "seed": 58044,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 180], [0.5, 340], [1, 180]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.277},
+        {"noise": {"colour": "pink"}, "at_ms": 1500, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 180], [0.5, 340], [1, 180]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.303},
+        {"grains": {"of": "bubbles", "per_second": 6, "low_hz": 170, "high_hz": 400, "grain_ms": 70}, "length_ms": 3000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.18},
+        {"tone": {"hz": {"points": [[0, 210], [0.5, 250], [1, 205]], "share": true, "ratio": true, "waves": [{"hz": 9, "depth": 0.06}]}, "harmonics": [1, 0.7, 0.5, 0.3]}, "at_ms": 1300, "length_ms": 620, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0315}
+      ],
+      "length_ms": 3000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.stinky_cloud_end": {
+      "about": "Fresh air: a breeze, and everybody breathes again",
+      "seed": 39818,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 800, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.4, 2300], [1, 700]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.6}}, "gain": 0.377, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.3, 0], [90, 0.42, 0]], "gain": 0.0241, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 90, "low_hz": 2000, "high_hz": 5200, "grain_ms": 6}, "at_ms": 100, "length_ms": 500, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.189}
+      ],
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.vine_hug_start": {
+      "about": "Vine Hug: a deep bow, and something green clears its throat",
+      "seed": 86560,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 700, "high_hz": 2900, "grain_ms": 10}, "length_ms": 300, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.506},
+        {"tone": {"hz": {"points": [[0, 300], [0.5, 220], [1, 260]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.2]}, "at_ms": 60, "length_ms": 180, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.159},
+        {"tone": {"hz": {"points": [[0, 260], [1, 360]], "share": true, "ratio": true}, "harmonics": [1, 0.4, 0.2]}, "at_ms": 270, "length_ms": 170, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.159}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.vine_hug_hit": {
+      "about": "Vine Hug: up they come, round and round, and squeeze",
+      "seed": 50647,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 1000, "high_hz": 4200, "grain_ms": 9}, "length_ms": 460, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.653},
+        {"tone": {"hz": {"points": [[0, 110], [0.6, 260], [1, 215]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.35, 0.2]}, "at_ms": 30, "length_ms": 460, "envelope": {"swell": {"top": 0.6, "sharp": 1}}, "gain": 0.186},
+        {"tone": {"hz": {"points": [[0, 105]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 292, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.365},
+        {"tone": {"hz": {"points": [[0, 200], [0.25, 250], [1, 200]], "share": true, "ratio": true, "waves": [{"hz": 12, "depth": 0.16}]}, "harmonics": [1, 0.35, 0.1]}, "at_ms": 440, "length_ms": 320, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 96}}, "gain": 0.239},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[74, 0, 0.12], [71, 0.12, 0.2]], "at_ms": 560, "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.0969}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.vine_hug_loop": {
+      "about": "A long hug: leaves that settle, and a small creak",
+      "seed": 26280,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 34, "low_hz": 1200, "high_hz": 3800, "grain_ms": 8}, "length_ms": 2500, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.619},
+        {"tone": {"hz": {"points": [[0, 130], [0.5, 158], [1, 130]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.35]}, "at_ms": 500, "length_ms": 700, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0836},
+        {"tone": {"hz": {"points": [[0, 125], [0.5, 150], [1, 125]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.35]}, "at_ms": 1700, "length_ms": 600, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0836},
+        {"noise": {"colour": "pink"}, "length_ms": 2500, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 450], [1, 300]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0644},
+        {"noise": {"colour": "pink"}, "at_ms": 1250, "length_ms": 2500, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 450], [1, 300]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0755}
+      ],
+      "length_ms": 2500,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.vine_hug_end": {
+      "about": "The vines let go and say sorry",
+      "seed": 57738,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1300, "high_hz": 4800, "grain_ms": 8}, "length_ms": 300, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.882},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[76, 0, 0.14], [72, 0.15, 0.24]], "at_ms": 120, "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.136}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.big_bloom_start": {
+      "about": "Big Bloom: a stem goes up and up for 0.6 s, and the keeper goes up on the toes with it",
+      "seed": 523,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 196], [1, 587]], "share": true, "ratio": true, "waves": [{"hz": 6, "depth": 0.015}]}, "harmonics": [1, 0.3, 0.12]}, "length_ms": 600, "envelope": {"swell": {"top": 0.85, "sharp": 1}}, "gain": 0.309},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 1300, "high_hz": 4200, "grain_ms": 8}, "length_ms": 600, "envelope": {"swell": {"top": 0.8, "sharp": 1}}, "gain": 0.434},
+        {"string": {"bright": 0.45, "ring_ms": 1200}, "notes": [[62, 0, 0], [66, 0.15, 0], [69, 0.3, 0], [74, 0.45, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.266, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "length_ms": 640,
+      "peak": 0.8,
+      "fade_out_ms": 160,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.big_bloom_hit": {
+      "about": "Big Bloom: fwoomp, it opens, with a small bounce, and there is room for everyone",
+      "seed": 73797,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 600, "filters": [{"pass": "low", "hz": {"points": [[0, 2400], [1, 300]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 10, "decay_ms": 110}}, "gain": 0.266},
+        {"tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 520, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 80}}, "gain": 0.409},
+        {"tone": {"hz": {"points": [[0, 147], [0.25, 183.75], [1, 147]], "share": true, "ratio": true, "waves": [{"hz": 7, "depth": 0.08}]}, "harmonics": [1, 0.35, 0.1]}, "at_ms": 60, "length_ms": 420, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 126}}, "gain": 0.138},
+        {"string": {"bright": 0.5, "ring_ms": 1700}, "notes": [[62, 0, 0], [66, 0.05, 0], [69, 0.1, 0], [74, 0.15, 0], [78, 0.2, 0], [81, 0.25, 0], [86, 0.3, 0]], "at_ms": 30, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.414, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[62, 0, 1.6], [69, 0, 1.6], [78, 0, 1.6]], "at_ms": 30, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.0606},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.2, 0], [90, 0.3, 0], [93, 0.42, 0]], "gain": 0.0307, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 0.8, "size": 1.1, "damp": 0.45, "wet": 0.22},
+      "length_ms": 2500,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "herb_satchel.big_bloom_loop": {
+      "about": "Under the flower: petals, bees who are off duty, and a chord like warm milk",
+      "seed": 12283,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 146.8, "harmonics": [1, 0.4, 0.15]}, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.242},
+        {"tone": {"hz": 220, "harmonics": [1, 0.4, 0.15]}, "at_ms": 2000, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.242},
+        {"tone": {"hz": 370, "harmonics": [1, 0.35, 0.12]}, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0848},
+        {"tone": {"hz": 440, "harmonics": [1, 0.35, 0.12]}, "at_ms": 2000, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0848},
+        {"grains": {"of": "noise", "per_second": 22, "low_hz": 1800, "high_hz": 5200, "grain_ms": 8}, "length_ms": 4000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.265},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.7, 0], [81, 2.1, 0], [90, 3, 0]], "gain": 0.0321, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 4000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "herb_satchel.big_bloom_end": {
+      "about": "The petals fall, one, two, three",
+      "seed": 24120,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 1500, "high_hz": 4800, "grain_ms": 9}, "length_ms": 700, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.827},
+        {"string": {"bright": 0.3, "ring_ms": 1200}, "notes": [[78, 0, 0], [74, 0.2, 0], [69, 0.45, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.463, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 500, "length_ms": 420, "filters": [{"pass": "low", "hz": {"points": [[0, 1000], [1, 300]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 10, "decay_ms": 60}}, "gain": 0.0661}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    }
+  }
+}

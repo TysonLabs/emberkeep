@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "storm_rod.spark_start": {"recipe": "storm_rod.spark_start", "group": "effects", "variations": 4, "gain": 0.59, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.spark_travel": {"recipe": "storm_rod.spark_travel", "group": "effects", "variations": 1, "gain": 0.15, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "storm_rod.spark_hit": {"recipe": "storm_rod.spark_hit", "group": "effects", "variations": 5, "gain": 0.92, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "storm_rod.leapfrog_start": {"recipe": "storm_rod.leapfrog_start", "group": "effects", "variations": 3, "gain": 0.18, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.leapfrog_hit_1": {"recipe": "storm_rod.leapfrog_hit_1", "group": "effects", "variations": 2, "gain": 0.93, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "storm_rod.leapfrog_hit_2": {"recipe": "storm_rod.leapfrog_hit_2", "group": "effects", "variations": 2, "gain": 1.1, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "storm_rod.leapfrog_hit_3": {"recipe": "storm_rod.leapfrog_hit_3", "group": "effects", "variations": 2, "gain": 1.1, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "storm_rod.leapfrog_hit_4": {"recipe": "storm_rod.leapfrog_hit_4", "group": "effects", "variations": 2, "gain": 1.1, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "storm_rod.blink_start": {"recipe": "storm_rod.blink_start", "group": "effects", "variations": 3, "gain": 0.3, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.blink_end": {"recipe": "storm_rod.blink_end", "group": "effects", "variations": 3, "gain": 0.33, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.static_socks_start": {"recipe": "storm_rod.static_socks_start", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.static_socks_loop": {"recipe": "storm_rod.static_socks_loop", "group": "effects", "variations": 1, "gain": 0.32, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "storm_rod.static_socks_star": {"recipe": "storm_rod.static_socks_star", "group": "effects", "variations": 3, "gain": 0.2, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.static_socks_hit": {"recipe": "storm_rod.static_socks_hit", "group": "effects", "variations": 3, "gain": 0.73, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "storm_rod.weather_vane_start": {"recipe": "storm_rod.weather_vane_start", "group": "effects", "variations": 3, "gain": 0.48, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.weather_vane_loop": {"recipe": "storm_rod.weather_vane_loop", "group": "effects", "variations": 1, "gain": 0.17, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "storm_rod.weather_vane_hit": {"recipe": "storm_rod.weather_vane_hit", "group": "effects", "variations": 5, "gain": 0.83, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "storm_rod.weather_vane_end": {"recipe": "storm_rod.weather_vane_end", "group": "effects", "variations": 3, "gain": 0.15, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "storm_rod.join_the_stars_start_1": {"recipe": "storm_rod.join_the_stars_start_1", "group": "effects", "variations": 2, "gain": 0.39, "distance": {"near": 5, "far": 60}, "priority": 50},
+    "storm_rod.join_the_stars_start_2": {"recipe": "storm_rod.join_the_stars_start_2", "group": "effects", "variations": 2, "gain": 0.32, "distance": {"near": 5, "far": 60}, "priority": 50},
+    "storm_rod.join_the_stars_start_3": {"recipe": "storm_rod.join_the_stars_start_3", "group": "effects", "variations": 2, "gain": 0.33, "distance": {"near": 5, "far": 60}, "priority": 50},
+    "storm_rod.join_the_stars_travel": {"recipe": "storm_rod.join_the_stars_travel", "group": "effects", "variations": 1, "gain": 0.24, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "storm_rod.join_the_stars_hit": {"recipe": "storm_rod.join_the_stars_hit", "group": "effects", "variations": 2, "gain": 0.81, "distance": {"near": 5, "far": 90}, "priority": 55, "duck": 0.18}
+  }
+}
