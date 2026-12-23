@@ -5,7 +5,7 @@
       "recipe": "keep.bell",
       "group": "places",
       "variations": 3,
-      "gain": 0.75,
+      "gain": 0.6,
       "distance": {"near": 40, "far": 400},
       "most": 4,
       "priority": 60
@@ -194,7 +194,7 @@
       "recipe": "keep.door_open",
       "group": "effects",
       "variations": 3,
-      "gain": 0.8,
+      "gain": 0.62,
       "distance": {"near": 5, "far": 60},
       "most": 2,
       "priority": 60
@@ -222,7 +222,7 @@
       "recipe": "keep.key_take",
       "group": "effects",
       "variations": 1,
-      "gain": 0.7,
+      "gain": 0.55,
       "distance": {"near": 4, "far": 35},
       "most": 1,
       "priority": 70
@@ -231,7 +231,7 @@
       "recipe": "keep.secret_found",
       "group": "effects",
       "variations": 1,
-      "gain": 0.7,
+      "gain": 0.55,
       "most": 1,
       "gap_ms": 1000,
       "duck": 0.3,

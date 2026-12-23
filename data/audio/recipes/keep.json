@@ -860,7 +860,7 @@
         {"struck": {"material": "chime", "hz": 1174.7, "ring": 0.6}, "at_ms": 90, "gain": 0.3}
       ],
       "peak": 0.45,
-      "vary": {"semitones": 0.5}
+      "vary": {"semitones": 1.5, "gain": 0.1}
     },
     "keep.bounty_done": {
       "about": "A bounty's goal is reached: three steps up",
