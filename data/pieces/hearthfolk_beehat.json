@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_beehat",
+  "size": [16, 12, 12],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#b9b9ba"},
+    {"key": "b", "colour": "#d8b562"},
+    {"key": "c", "colour": "#7a4566"}
+  ],
+  "layers": [
+    ["................", "..aaaaaaaaaaaa..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..aaaaaaaaaaaa..", "................"],
+    ["................", "..aaaaaaaaaaaa..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..aaaaaaaaaaaa..", "................"],
+    ["................", "..aaaaaaaaaaaa..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..aaaaaaaaaaaa..", "................"],
+    ["................", "..aaaaaaaaaaaa..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..aaaaaaaaaaaa..", "................"],
+    ["................", "..aaaaaaaaaaaa..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..aaaaaaaaaaaa..", "................"],
+    ["................", "..aaaaaaaaaaaa..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..a..........a..", "..aaaaaaaaaaaa..", "................"],
+    [".bbbbbbbbbbbbbb.", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", ".bbbbbbbbbbbbbb."],
+    [".bbbbbbbbbbbbbb.", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbb", ".bbbbbbbbbbbbbb."],
+    ["................", "................", "................", "....cccccccc....", "....cccccccc....", "....cccccccc....", "....cccccccc....", "....cccccccc....", "....cccccccc....", "................", "................", "................"],
+    ["................", "................", "................", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "................", "................", "................"],
+    ["................", "................", "................", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "................", "................", "................"],
+    ["................", "................", "................", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "....bbbbbbbb....", "................", "................", "................"]
+  ]
+}

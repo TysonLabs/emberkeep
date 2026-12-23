@@ -1,0 +1,117 @@
+{
+  "$schema_version": 1,
+  "name": "trees_apples",
+  "size": [8, 10, 8],
+  "anchor": [4, 8, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c8302a"},
+    {"key": "b", "colour": "#8fbf3f"},
+    {"key": "c", "colour": "#e05a3c"},
+    {"key": "d", "colour": "#5c3f22"},
+    {"key": "e", "colour": "#24621d", "sway": true},
+    {"key": "f", "colour": "#3a7e26", "sway": true}
+  ],
+  "layers": [
+    [
+      "........",
+      "........",
+      "........",
+      ".....aaa",
+      ".....aaa",
+      ".....aaa",
+      "........",
+      "........"
+    ],
+    [
+      "........",
+      "........",
+      "........",
+      ".....aaa",
+      ".....aaa",
+      "aaa..aaa",
+      "aaa.....",
+      "aaa....."
+    ],
+    [
+      "..bbb...",
+      "..bbb...",
+      "..bbb...",
+      ".....aaa",
+      ".....aaa",
+      "aaa..caa",
+      "aaa.....",
+      "aaa....."
+    ],
+    [
+      "..bbb...",
+      "..bbb...",
+      "..bbb...",
+      "........",
+      "......d.",
+      "aaa.....",
+      "aaa.....",
+      "caa....."
+    ],
+    [
+      "..bbb...",
+      "..bbb...",
+      "..bbb...",
+      "........",
+      "......d.",
+      ".d......",
+      "........",
+      "........"
+    ],
+    [
+      "........",
+      "...d....",
+      "........",
+      "........",
+      "......d.",
+      ".d......",
+      "........",
+      "........"
+    ],
+    [
+      "eeeeee..",
+      "eeeeee..",
+      "eeffffff",
+      "eeffffff",
+      "eeffffff",
+      "eeffffff",
+      "..ffffff",
+      "..ffffff"
+    ],
+    [
+      "eeeeee..",
+      "eeeeee..",
+      "eeffffff",
+      "eeffffff",
+      "eeffffff",
+      "eeffffff",
+      "..ffffff",
+      "..ffffff"
+    ],
+    [
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "........",
+      "........"
+    ],
+    [
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "eeeeee..",
+      "........",
+      "........"
+    ]
+  ]
+}

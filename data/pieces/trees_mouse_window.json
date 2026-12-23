@@ -1,0 +1,50 @@
+{
+  "$schema_version": 1,
+  "name": "trees_mouse_window",
+  "size": [6, 7, 3],
+  "anchor": [3, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8a6238"},
+    {"key": "b", "colour": "#ffd678", "glow": true},
+    {"key": "c", "colour": "#e8608a"},
+    {"key": "d", "colour": "#ffd23c"}
+  ],
+  "layers": [
+    [
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa"
+    ],
+    [
+      "ababba",
+      ".c..d.",
+      "......"
+    ],
+    [
+      "ababba",
+      "......",
+      "......"
+    ],
+    [
+      "aaaaaa",
+      "......",
+      "......"
+    ],
+    [
+      "ababba",
+      "......",
+      "......"
+    ],
+    [
+      "ababba",
+      "......",
+      "......"
+    ],
+    [
+      "aaaaaa",
+      "......",
+      "......"
+    ]
+  ]
+}

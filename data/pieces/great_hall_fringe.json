@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_fringe",
+  "size": [64, 9, 1],
+  "anchor": [32, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d6a840"},
+    {"key": "b", "colour": "#a0762a"}
+  ],
+  "layers": [
+    ["..aaaa............aaaa............aaaa............aaaa.........."],
+    ["..aaaa............aaaa............aaaa............aaaa.........."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]
+  ]
+}

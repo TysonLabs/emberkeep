@@ -1,0 +1,134 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_tip_c",
+  "size": [12, 12, 8],
+  "anchor": [6, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c45422", "glow": true},
+    {"key": "b", "colour": "#f68c30", "glow": true},
+    {"key": "c", "colour": "#ffce68", "glow": true}
+  ],
+  "layers": [
+    [
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc"
+    ],
+    [
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc"
+    ],
+    [
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc"
+    ],
+    [
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc",
+      "aaaabbbbcccc"
+    ],
+    [
+      "............",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      "............"
+    ],
+    [
+      "............",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      "............"
+    ],
+    [
+      "............",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      "............"
+    ],
+    [
+      "............",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      ".aaabbbbccc.",
+      "............"
+    ],
+    [
+      "............",
+      "............",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "............",
+      "............"
+    ],
+    [
+      "............",
+      "............",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "............",
+      "............"
+    ],
+    [
+      "............",
+      "............",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "..aabbbbcc..",
+      "............",
+      "............"
+    ],
+    [
+      "............",
+      "............",
+      "............",
+      "....bbbbc...",
+      "....bbbbc...",
+      "............",
+      "............",
+      "............"
+    ]
+  ]
+}

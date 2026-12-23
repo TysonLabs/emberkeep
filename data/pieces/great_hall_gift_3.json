@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_gift_3",
+  "size": [10, 13, 10],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#603c21"},
+    {"key": "b", "colour": "#80542e"}
+  ],
+  "layers": [
+    ["..........", "...aaaa...", "...aaaa...", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...aaaa...", "...aaaa...", ".........."],
+    ["..........", "...aaaa...", "...aaaa...", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...aaaa...", "...aaaa...", ".........."],
+    ["..........", "...aaaa...", "...aaaa...", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...aaaa...", "...aaaa...", ".........."],
+    ["..bbbbbb..", "..bbbbbb..", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "..bbbbbb..", "..bbbbbb.."],
+    ["..bbbbbb..", "..bbbbbb..", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "..bbbbbb..", "..bbbbbb.."],
+    ["..bbbbbb..", "..bbbbbb..", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "..bbbbbb..", "..bbbbbb.."],
+    ["..........", "...aaaa...", "...aaaa...", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...aaaa...", "...aaaa...", ".........."],
+    ["..........", "...aaaa...", "...aaaa...", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...aaaa...", "...aaaa...", ".........."],
+    ["..........", "...aaaa...", "...aaaa...", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...aaaa...", "...aaaa...", ".........."],
+    ["..........", "..........", "...bbbb...", "..bbbbbb..", "..bbbbbb..", "..bbbbbb..", "..bbbbbb..", "...bbbb...", "..........", ".........."],
+    ["..........", "..........", "...bbbb...", "..bbbbbb..", "..bbbbbb..", "..bbbbbb..", "..bbbbbb..", "...bbbb...", "..........", ".........."],
+    ["..........", "..........", "..........", "..........", "....aa....", "....aa....", "..........", "..........", "..........", ".........."],
+    ["..........", "..........", "..........", "..........", "....aa....", "....aa....", "..........", "..........", "..........", ".........."]
+  ]
+}

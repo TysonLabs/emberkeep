@@ -1,0 +1,49 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_snail",
+  "size": [16, 11, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e8dcc0"},
+    {"key": "b", "colour": "#c98a3a"},
+    {"key": "c", "colour": "#a8503a"},
+    {"key": "d", "colour": "#ffc868", "glow": true},
+    {"key": "e", "colour": "#3a3230"}
+  ],
+  "layers": [
+    [
+      "................"
+    ],
+    [
+      "aaaaaaaaaaaaaaa."
+    ],
+    [
+      ".aaaaaaaaaaaaaa."
+    ],
+    [
+      "...bbcbbb..aaaa."
+    ],
+    [
+      "..bbcdccbb..aaaa"
+    ],
+    [
+      "..bcdddcbb..aaaa"
+    ],
+    [
+      "..bcdddcbb..aaaa"
+    ],
+    [
+      "..bbcccbbb..a.a."
+    ],
+    [
+      "...bbbbbb...a..a"
+    ],
+    [
+      "....bbbb....a..a"
+    ],
+    [
+      "............e..e"
+    ]
+  ]
+}

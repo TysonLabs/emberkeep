@@ -1,0 +1,72 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_shop_hive",
+  "size": [14, 14, 2],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "colour": "#ba8e5a"},
+    {"key": "c", "colour": "#c98f26"},
+    {"key": "d", "colour": "#26221f"},
+    {"key": "e", "colour": "#dda63e"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abbcccddcccbba",
+      "a............a"
+    ],
+    [
+      "abbeeeddeeebba",
+      "a............a"
+    ],
+    [
+      "abbcccddcccbba",
+      "a............a"
+    ],
+    [
+      "abbeeeeeeeebba",
+      "a............a"
+    ],
+    [
+      "abbbccccccbbba",
+      "a............a"
+    ],
+    [
+      "abbbeeeeeebbba",
+      "a............a"
+    ],
+    [
+      "abbbbccccbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbeeeebdbba",
+      "a............a"
+    ],
+    [
+      "abbbbbeebbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}

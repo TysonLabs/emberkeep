@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_corbel",
+  "size": [12, 14, 16],
+  "anchor": [6, 13, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "stone_dark"},
+    {"key": "b", "material": "stone"},
+    {"key": "c", "material": "stone_light"}
+  ],
+  "layers": [
+    ["...aaaaaa...","...aaaaaa...","...aaaaaa...","...aaaaaa...","............","............","............","............","............","............","............","............","............","............","............","............"],
+    ["...aaaaaa...","...aaaaaa...","...aaaaaa...","...aaaaaa...","............","............","............","............","............","............","............","............","............","............","............","............"],
+    ["...aaaaaa...","...aaaaaa...","...aaaaaa...","...aaaaaa...","............","............","............","............","............","............","............","............","............","............","............","............"],
+    ["..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","............","............","............","............","............","............","............","............","............"],
+    ["..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","............","............","............","............","............","............","............","............","............"],
+    ["..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","..bbbbbbbb..","............","............","............","............","............","............","............","............","............"],
+    [".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.","............","............","............","............","............"],
+    [".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.","............","............","............","............","............"],
+    [".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.","............","............","............","............","............"],
+    [".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.",".bbbbbbbbbb.","............","............","............","............","............"],
+    ["cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc"],
+    ["cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc"],
+    ["cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc"],
+    ["cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc","cccccccccccc"]
+  ]
+}

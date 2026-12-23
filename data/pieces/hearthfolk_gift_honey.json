@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_honey",
+  "size": [7, 9, 7],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#f3a63a"},
+    {"key": "b", "colour": "#f1ebdc"},
+    {"key": "c", "colour": "#d9a441"},
+    {"key": "d", "colour": "#94597e"}
+  ],
+  "layers": [
+    [".aaaaa.", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", ".aaaaa."],
+    [".aaaaa.", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", ".aaaaa."],
+    [".aaaaa.", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", ".abbba."],
+    [".aaaaa.", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", ".abcba."],
+    [".aaaaa.", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", ".abbba."],
+    [".aaaaa.", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", ".aaaaa."],
+    ["ddddddd", "ddddddd", "ddddddd", "ddddddd", "ddddddd", "ddddddd", "ddddddd"],
+    [".......", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", "......."],
+    [".......", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", "......."]
+  ]
+}

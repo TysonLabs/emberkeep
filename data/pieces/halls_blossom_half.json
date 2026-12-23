@@ -1,0 +1,59 @@
+{
+  "$schema_version": 1,
+  "name": "halls_blossom_half",
+  "size": [10, 9, 3],
+  "anchor": [4, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "g", "colour": "#3d8436", "sway": true},
+    {"key": "p", "colour": "#e79ab8", "sway": true},
+    {"key": "w", "colour": "#f7dbe5", "sway": true}
+  ],
+  "layers": [
+    [
+      "ggggggg...",
+      "...gggg...",
+      ".........."
+    ],
+    [
+      "gggggggggg",
+      "...gggg...",
+      ".........."
+    ],
+    [
+      "ggppppppgg",
+      "..pppppp..",
+      "..pppppp.."
+    ],
+    [
+      "..ppppppgg",
+      "..pppppp..",
+      "..ppwwpp.."
+    ],
+    [
+      "..pppppp..",
+      "..pppppp..",
+      "..ppwwpp.."
+    ],
+    [
+      ".pppppppp.",
+      ".pppppppp.",
+      "..ppwwpp.."
+    ],
+    [
+      ".ppwwwwpp.",
+      ".ppwwwwpp.",
+      "....ww...."
+    ],
+    [
+      ".ppwwwwpp.",
+      ".ppwwwwpp.",
+      "....ww...."
+    ],
+    [
+      ".pp....pp.",
+      ".pp....pp.",
+      ".........."
+    ]
+  ]
+}

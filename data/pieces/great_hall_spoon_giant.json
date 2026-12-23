@@ -1,0 +1,15 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_spoon_giant",
+  "size": [6, 2, 27],
+  "anchor": [2, 0, 12],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#acb2b8"},
+    {"key": "b", "colour": "#848a92"}
+  ],
+  "layers": [
+    [".aaaa.", ".aaaa.", ".aaaa.", ".aaaa.", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", ".aaaa.", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", ".aaaa."],
+    ["......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", "......", ".aaaa.", "abbbba", "abbbba", "abbbba", "abbbba", "abbbba", "abbbba", "abbbba", ".aaaa."]
+  ]
+}

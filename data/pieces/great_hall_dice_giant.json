@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_dice_giant",
+  "size": [10, 10, 10],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ece2ca"},
+    {"key": "b", "colour": "#a42c26"}
+  ],
+  "layers": [
+    ["aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa"],
+    ["aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa"],
+    ["aaaaaabbaa", "aaaaaaaaaa", "aaaaaaaaab", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aabaaaabaa"],
+    ["aaaaaabbaa", "aaaaaaaaaa", "aaaaaaaaab", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa"],
+    ["aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaabbaaaa"],
+    ["aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaabbaaaa"],
+    ["aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "baaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa"],
+    ["aabbaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaab", "aaaaaaaaaa", "aabaaaabaa"],
+    ["aabbaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa"],
+    ["aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaabbaaaa", "aaaabbaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaaaa"]
+  ]
+}

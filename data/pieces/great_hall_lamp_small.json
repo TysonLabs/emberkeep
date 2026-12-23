@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_lamp_small",
+  "size": [8, 12, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#303036"},
+    {"key": "b", "colour": "#ffe896", "glow": true},
+    {"key": "c", "colour": "#d6a840"}
+  ],
+  "layers": [
+    ["aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+    ["aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+    ["a......a", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", "a......a"],
+    ["a......a", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", "a......a"],
+    ["a......a", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", "a......a"],
+    ["a......a", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", "a......a"],
+    ["a......a", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", "a......a"],
+    ["a......a", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", ".bbbbbb.", "a......a"],
+    ["aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+    ["........", "........", "..aaaa..", "..aaaa..", "..aaaa..", "..aaaa..", "........", "........"],
+    ["........", "........", "..aaaa..", "..aaaa..", "..aaaa..", "..aaaa..", "........", "........"],
+    ["........", "........", "........", "...cc...", "...cc...", "........", "........", "........"]
+  ]
+}

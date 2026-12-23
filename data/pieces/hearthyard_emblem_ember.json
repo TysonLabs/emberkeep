@@ -1,0 +1,131 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_emblem_ember",
+  "size": [28, 28, 2],
+  "anchor": [14, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4a4a52"},
+    {"key": "b", "colour": "#3c3c40"},
+    {"key": "c", "colour": "#3c682c"},
+    {"key": "d", "colour": "#609640"},
+    {"key": "e", "colour": "#b03a22"},
+    {"key": "f", "colour": "#e4782c"},
+    {"key": "g", "colour": "#faba48", "glow": true},
+    {"key": "h", "colour": "#ffe896", "glow": true}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aabbbbbbbbbbccddbbbbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbbbbbccddbbbbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbddddccddbbbbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbddddccddbbbbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeeebbbbddddbbbbeeeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeeebbbbddddbbbbeeeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeffeebbddddbbeeffeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeffeebbddddbbeeffeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbeeffffggggffffeebbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbeeffffggggffffeebbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbffgghhhhggffbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbffgghhhhggffbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbffgghhhhggffbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbffgghhhhggffbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbeeffffggggffffeebbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbeeffffggggffffeebbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeffeebbffffbbeeffeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeffeebbffffbbeeffeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeeebbeeffggeebbeeeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbeeeebbeeffggeebbeeeebbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbbbeeffffeebbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbbbeeffffeebbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbbbbbeeeebbbbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aabbbbbbbbbbeeeebbbbbbbbbbaa",
+      "aa........................aa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+  ]
+}

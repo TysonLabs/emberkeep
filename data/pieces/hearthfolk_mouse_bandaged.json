@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_mouse_bandaged",
+  "size": [16, 10, 6],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#ffffff"},
+    {"key": "c", "colour": "#c08a34"},
+    {"key": "d", "colour": "#e58a70"},
+    {"key": "e", "colour": "#303036"},
+    {"key": "f", "colour": "#edc878"}
+  ],
+  "layers": [
+    ["......aaaa......", ".bbbaaaaaaa.....", "cbbbaaaaaaa.....", "cbbbaaaaaaa.....", ".bbbaaaaaaa.....", "......aaaa......"],
+    ["......aaaa......", ".bbbaaaaaaaaaa..", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaa..", "......aaaa......"],
+    ["......aaaa......", ".bbbaaaaaaaaaa..", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaa..", "......aaaa......"],
+    ["......aaaa......", ".....aaaaaaaea..", ".....aaaaaaaaa..", ".....aaaaaaaaa..", ".....aaaaaaaea..", "......aaaa......"],
+    ["................", ".....aaaaaaaea..", ".....aaaaaaaaa..", ".....aaaaaaaaa..", ".....aaaaaaaea..", "................"],
+    [".........ff.....", ".........ff.....", "................", "................", ".........ff.....", ".........ff....."],
+    ["........fddf....", "........ffff....", "................", "................", "........ffff....", "........fddf...."],
+    ["........fddf....", "........ffff....", "................", "................", "........ffff....", "........fddf...."],
+    ["........fddf....", "........ffff....", "................", "................", "........ffff....", "........fddf...."],
+    [".........ff.....", ".........ff.....", "................", "................", ".........ff.....", ".........ff....."]
+  ]
+}

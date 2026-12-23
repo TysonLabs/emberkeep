@@ -1,0 +1,61 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_paper_flower",
+  "size": [14, 15, 1],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e9dfc4"},
+    {"key": "b", "colour": "#5a7a3a"},
+    {"key": "c", "colour": "#94597e"},
+    {"key": "d", "colour": "#dda63e"},
+    {"key": "e", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaabaaaaaaa"
+    ],
+    [
+      "aaaaaabaaaaaaa"
+    ],
+    [
+      "aaaaaabbbaaaaa"
+    ],
+    [
+      "aaaabbbabbaaaa"
+    ],
+    [
+      "aaabbaabaaaaaa"
+    ],
+    [
+      "aaaaaaabaaaaaa"
+    ],
+    [
+      "aaaaaccaccaaaa"
+    ],
+    [
+      "aaaaacccccaaaa"
+    ],
+    [
+      "aaaacccdcccaaa"
+    ],
+    [
+      "aaaaacccccaaaa"
+    ],
+    [
+      "aaaaaccaccaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaeeaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_shop_carrot",
+  "size": [14, 14, 2],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "colour": "#ba8e5a"},
+    {"key": "c", "colour": "#e27a26"},
+    {"key": "d", "colour": "#b85a1a"},
+    {"key": "e", "colour": "#f0953c"},
+    {"key": "f", "colour": "#3d8436"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "abbbbbbcbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbccbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbccbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbccdcbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbecccbbbba",
+      "a............a"
+    ],
+    [
+      "abbbccccdcbbba",
+      "a............a"
+    ],
+    [
+      "abbbceccccbbba",
+      "a............a"
+    ],
+    [
+      "abbbbccccbbbba",
+      "a............a"
+    ],
+    [
+      "abbbffffbbbbba",
+      "a............a"
+    ],
+    [
+      "abbffbffffbbba",
+      "a............a"
+    ],
+    [
+      "abbfbbffbfbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbfbbffbba",
+      "a............a"
+    ],
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}

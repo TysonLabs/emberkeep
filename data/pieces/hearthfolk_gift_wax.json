@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_wax",
+  "size": [12, 8, 8],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c98f26"},
+    {"key": "b", "colour": "#a8662c"},
+    {"key": "c", "colour": "#f3dcb0"},
+    {"key": "d", "colour": "#dda63e"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaabbccbbaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaabbccbbaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaabbbbbbaaa"],
+    ["............", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "....bbbb...."],
+    ["............", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "....bbbb...."],
+    ["............", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "............"],
+    ["............", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "..ddddddddd.", "............"]
+  ]
+}

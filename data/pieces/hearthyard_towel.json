@@ -1,0 +1,45 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_towel",
+  "size": [14, 3, 8],
+  "anchor": [6, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e2dac6"},
+    {"key": "b", "colour": "#35877c"},
+    {"key": "c", "colour": "#f1ebdc"},
+    {"key": "d", "colour": "#2a6f66"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      ".............."
+    ],
+    [
+      "ccddccccccddcc",
+      "ccddccccccddcc",
+      "ccddccccccddcc",
+      "ccddccccccddcc",
+      "ccddccccccddcc",
+      "ccddccccccddcc",
+      "ccddccccccddcc",
+      "ccddccccccddcc"
+    ]
+  ]
+}

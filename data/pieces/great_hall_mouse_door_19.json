@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_mouse_door_19",
+  "size": [15, 14, 5],
+  "anchor": [8, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#603c21"},
+    {"key": "b", "colour": "#4e803e"},
+    {"key": "c", "colour": "#303036"},
+    {"key": "d", "colour": "#c4b594"},
+    {"key": "e", "colour": "#ffa438", "glow": true},
+    {"key": "f", "colour": "#d6a840"},
+    {"key": "g", "colour": "#ffe896", "glow": true}
+  ],
+  "layers": [
+    ["aabbbbaa..ccccc", "aabbbbaa..ccccc", "aaddddaa.......", "..dddd.........", "..dddd........."],
+    ["aabbbbaa..ceeec", "aabbbbaa..ceeec", "aa....aa.......", "...............", "..............."],
+    ["aabbbbaa..ceeec", "aabbbbaa..ceeec", "aa....aa.......", "...............", "..............."],
+    ["aabbbbaa..ceeec", "aabbbbaa..ceeec", "aa....aa.......", "...............", "..............."],
+    ["aabbbbaa..ccccc", "aabbbbaa..ccccc", "aa...faa.......", "...............", "..............."],
+    ["aabbbbaa...ccc.", "aabbbbaa...ccc.", "aa....aa.......", "...............", "..............."],
+    ["aabbbbaa....c..", "aabbbbaa....c..", "aa....aa.......", "...............", "..............."],
+    ["aabbbbaa.......", "aabbbbaa.......", "aa....aa.......", "...............", "..............."],
+    ["aaggggaa.......", "aaggggaa.......", "aa....aa.......", "...............", "..............."],
+    ["aaggggaa.......", "aaggggaa.......", "aa....aa.......", "...............", "..............."],
+    ["aaaggaaa.......", "aaaggaaa.......", "aaa..aaa.......", "...............", "..............."],
+    ["aaaaaaaa.......", "aaaaaaaa.......", "aaaaaaaa.......", "...............", "..............."],
+    [".aaaaaa........", ".aaaaaa........", ".aaaaaa........", "...............", "..............."],
+    [".aaaaaa........", ".aaaaaa........", ".aaaaaa........", "...............", "..............."]
+  ]
+}

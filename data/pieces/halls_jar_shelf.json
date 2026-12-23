@@ -1,0 +1,107 @@
+{
+  "$schema_version": 1,
+  "name": "halls_jar_shelf",
+  "size": [32, 18, 3],
+  "anchor": [16, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "w", "colour": "#5c3a22"},
+    {"key": "r", "colour": "#a8433a"},
+    {"key": "g", "colour": "#6f8f3e"},
+    {"key": "y", "colour": "#cda24a"},
+    {"key": "l", "colour": "#d8cfae"},
+    {"key": "c", "colour": "#7a4a5e"}
+  ],
+  "layers": [
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      "..wrrrr..gggg..yyyy...cccc..ww..",
+      "...rrrr..gggg..yyyy...cccc......",
+      "................................"
+    ],
+    [
+      "..wrrrr..gggg..yyyy...cccc..ww..",
+      "...rrrr..gggg..yyyy...cccc......",
+      "................................"
+    ],
+    [
+      "..wrrrr..gggg..yyyy...cccc..ww..",
+      "...rrrr..gggg..yyyy...cccc......",
+      "................................"
+    ],
+    [
+      "..wrrrr..gggg..yyyy...cccc..ww..",
+      "...rrrr..gggg..yyyy...cccc......",
+      "................................"
+    ],
+    [
+      "..wrrrr..gggg..llll...cccc..ww..",
+      "...rrrr..gggg..llll...cccc......",
+      "................................"
+    ],
+    [
+      "..wllll..gggg.........cccc..ww..",
+      "...llll..gggg.........cccc......",
+      "................................"
+    ],
+    [
+      "..ww.....llll.........llll..ww..",
+      ".........llll.........llll......",
+      "................................"
+    ],
+    [
+      "..ww........................ww..",
+      "................................",
+      "................................"
+    ],
+    [
+      "..ww........................ww..",
+      "................................",
+      "................................"
+    ],
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      ".....ggggg...rrrr...llllllll....",
+      ".....ggggg...rrrr...llllllll....",
+      "....................llllllll...."
+    ],
+    [
+      ".....ggggg...rrrr....llllll.....",
+      ".....ggggg...rrrr....llllll.....",
+      ".....................llllll....."
+    ],
+    [
+      ".....ggggg...rrrr...............",
+      ".....ggggg...rrrr...............",
+      "................................"
+    ],
+    [
+      ".....ggggg...rrrr...............",
+      ".....ggggg...rrrr...............",
+      "................................"
+    ],
+    [
+      ".....lllll...rrrr...............",
+      ".....lllll...rrrr...............",
+      "................................"
+    ],
+    [
+      ".............rrrr...............",
+      ".............rrrr...............",
+      "................................"
+    ],
+    [
+      ".............llll...............",
+      ".............llll...............",
+      "................................"
+    ]
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema_version": 1,
+  "name": "halls_blossom_bud",
+  "size": [8, 8, 3],
+  "anchor": [4, 3, 0],
+  "passable": true,
+  "palette": [
+    {"key": "g", "colour": "#3d8436", "sway": true},
+    {"key": "l", "colour": "#6aae48", "sway": true},
+    {"key": "p", "colour": "#e79ab8", "sway": true},
+    {"key": "q", "colour": "#f7dbe5", "sway": true}
+  ],
+  "layers": [
+    [
+      "lll.....",
+      "........",
+      "........"
+    ],
+    [
+      "lllggg..",
+      "..gggg..",
+      "........"
+    ],
+    [
+      "..ggglll",
+      "..gggg..",
+      "........"
+    ],
+    [
+      "..ppppll",
+      "..pppp..",
+      "..pppp.."
+    ],
+    [
+      "..pppp..",
+      "..pppp..",
+      "..pqpp.."
+    ],
+    [
+      "..pppp..",
+      "..pppp..",
+      "..pqpp.."
+    ],
+    [
+      "...pp...",
+      "...pp...",
+      "...q...."
+    ],
+    [
+      "...pp...",
+      "...pp...",
+      "........"
+    ]
+  ]
+}

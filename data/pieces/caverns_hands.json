@@ -1,0 +1,62 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_hands",
+  "size": [16, 16, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a8503a"},
+    {"key": "b", "colour": "#c98a3a"},
+    {"key": "c", "colour": "#e8dcc0"}
+  ],
+  "layers": [
+    [
+      "....aaa........."
+    ],
+    [
+      "...aaaaa........"
+    ],
+    [
+      "..aaaaaaa......."
+    ],
+    [
+      ".a.a.a.a.a......"
+    ],
+    [
+      "...a.a.a........"
+    ],
+    [
+      ".....a....bbbb.."
+    ],
+    [
+      ".........bbbbbb."
+    ],
+    [
+      "..cccc...bbbbbbb"
+    ],
+    [
+      ".cccccc.bbbbbb.b"
+    ],
+    [
+      "ccccccc.bbbbbbb."
+    ],
+    [
+      "c.ccccccb.b.b.b."
+    ],
+    [
+      ".cccccccb.b.b.b."
+    ],
+    [
+      ".c.c.c.c..b.b.b."
+    ],
+    [
+      ".c.c.c.c..b.b..."
+    ],
+    [
+      ".c.c.c.........."
+    ],
+    [
+      "...c.c.........."
+    ]
+  ]
+}

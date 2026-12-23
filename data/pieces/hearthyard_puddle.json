@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_puddle",
+  "size": [24, 1, 16],
+  "anchor": [12, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5c7080"},
+    {"key": "b", "colour": "#8aa2b2"}
+  ],
+  "layers": [
+    [
+      "....aaaaaaaaaaaaaaaa....",
+      "....aaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaaaa..",
+      "..aaaaaaaaaaaaaaaaaaaa..",
+      "aaaaaabbbbbbbbaaaaaaaaaa",
+      "aaaaaabbbbbbbbaaaaaaaaaa",
+      "aaaaaabbbbbbbbaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "..aaaaaaaaaaaaaaaaaaaa..",
+      "..aaaaaaaaaaaaaaaaaaaa..",
+      "....aaaaaaaaaaaaaaaa....",
+      "....aaaaaaaaaaaaaaaa...."
+    ]
+  ]
+}

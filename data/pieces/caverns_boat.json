@@ -1,0 +1,50 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_boat",
+  "size": [16, 12, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e8dcc0"},
+    {"key": "b", "colour": "#a8503a"},
+    {"key": "c", "colour": "#3a3230"}
+  ],
+  "layers": [
+    [
+      "aaa..aaaa..aaa.."
+    ],
+    [
+      "................"
+    ],
+    [
+      "..bbbbbbbbbbb..."
+    ],
+    [
+      ".bbbbbbbbbbbbb.."
+    ],
+    [
+      "bbbbbbbbbbbbbbb."
+    ],
+    [
+      ".......c........"
+    ],
+    [
+      ".......caaaaaa.."
+    ],
+    [
+      ".......caaaaaa.."
+    ],
+    [
+      ".......caaaaa..."
+    ],
+    [
+      ".......caaa....."
+    ],
+    [
+      ".......ca......."
+    ],
+    [
+      ".......c........"
+    ]
+  ]
+}

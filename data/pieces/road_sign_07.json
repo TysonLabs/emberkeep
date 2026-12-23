@@ -1,0 +1,77 @@
+{
+  "$schema_version": 1,
+  "name": "road_sign_07",
+  "size": [16, 16, 2],
+  "anchor": [8, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5a6ab0"},
+    {"key": "b", "colour": "#e8b040"}
+  ],
+  "layers": [
+    [
+      ".....aaaaaa.....",
+      ".....aaaaaa....."
+    ],
+    [
+      "....aaaaaaaa....",
+      "....aaaaaaaa...."
+    ],
+    [
+      "...aaaaaaaaaa...",
+      "...aaaaaaaaaa..."
+    ],
+    [
+      "..aaaaaaaaaaaa..",
+      "..aaaaaaaaaaaa.."
+    ],
+    [
+      ".aaaaaaa....aaa.",
+      ".aaaaaaa....aaa."
+    ],
+    [
+      "aaaaaaa......aaa",
+      "aaaaaaa......aaa"
+    ],
+    [
+      "aaaaaa........aa",
+      "aaaaaa........aa"
+    ],
+    [
+      "aaaaaa........aa",
+      "aaaaaa........aa"
+    ],
+    [
+      "aaaaaa....bb....",
+      "aaaaaa....bb...."
+    ],
+    [
+      "aaaaaa....bb....",
+      "aaaaaa....bb...."
+    ],
+    [
+      "aaaaaa..bbbbbb..",
+      "aaaaaa..bbbbbb.."
+    ],
+    [
+      ".aaaaa..bbbbbb..",
+      ".aaaaa..bbbbbb.."
+    ],
+    [
+      "..aaaaaa..bb....",
+      "..aaaaaa..bb...."
+    ],
+    [
+      "...aaaaa..bb....",
+      "...aaaaa..bb...."
+    ],
+    [
+      "....aaaaaa......",
+      "....aaaaaa......"
+    ],
+    [
+      ".....aaaaa......",
+      ".....aaaaa......"
+    ]
+  ]
+}

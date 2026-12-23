@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "ground_shard",
+  "size": [5, 5, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "g", "colour": "#3f78b0"},
+    {"key": "G", "colour": "#e8e2cc"}
+  ],
+  "layers": [
+    ["GGGGG"],
+    ["ggggg"],
+    ["ggGg."],
+    ["gggg."],
+    [".gg.."]
+  ]
+}

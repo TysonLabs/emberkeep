@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_owl",
+  "size": [10, 15, 10],
+  "anchor": [5, 0, 5],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c4963e"},
+    {"key": "b", "colour": "#78482c"},
+    {"key": "c", "colour": "#d6c6a0"},
+    {"key": "d", "colour": "#d6782a"},
+    {"key": "e", "colour": "#d6a43c"},
+    {"key": "f", "colour": "#242226"}
+  ],
+  "layers": [
+    ["..........","..........","..........","..........","..........","..........","..aa..aa..","..aa..aa..","..aa..aa..","..aa..aa.."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".........."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bccccccb.","..cccccc.."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bccccccb.","..cccccc.."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bccccccb.","..cccccc.."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bccccccb.","..cccccc.."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bccccccb.","..cccccc.."],
+    ["..........",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bbbbbbbb.",".bccccccb.","..cccccc.."],
+    ["bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb",".........."],
+    ["bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","....dd...."],
+    ["bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb",".eeeddeee."],
+    ["bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb",".efe..efe."],
+    ["bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb",".eee..eee."],
+    ["bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb","bbbbbbbbbb",".........."],
+    ["..........","..........","..........","bbb....bbb","bbb....bbb","bbb....bbb","..........","..........","..........",".........."]
+  ]
+}

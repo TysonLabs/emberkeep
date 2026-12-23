@@ -1,0 +1,78 @@
+{
+  "$schema_version": 1,
+  "name": "trees_lantern_jar",
+  "size": [5, 9, 5],
+  "anchor": [2, 8, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8a6238"},
+    {"key": "b", "colour": "#ffd678", "glow": true},
+    {"key": "c", "colour": "#d8a03c"},
+    {"key": "d", "colour": "#cdb27c"}
+  ],
+  "layers": [
+    [
+      ".....",
+      ".aaa.",
+      ".aaa.",
+      ".aaa.",
+      "....."
+    ],
+    [
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb"
+    ],
+    [
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb"
+    ],
+    [
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb"
+    ],
+    [
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb"
+    ],
+    [
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb"
+    ],
+    [
+      "aaaaa",
+      "aaaaa",
+      "aaaaa",
+      "aaaaa",
+      "aaaaa"
+    ],
+    [
+      ".....",
+      ".ccc.",
+      ".ccc.",
+      ".ccc.",
+      "....."
+    ],
+    [
+      ".....",
+      ".....",
+      "..d..",
+      ".....",
+      "....."
+    ]
+  ]
+}
