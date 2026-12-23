@@ -181,6 +181,10 @@ var Files = []File{
 		r, err := carve.Read(path, b)
 		return func() { carve.Use(r) }, err
 	}},
+	{"beats.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadBeats(path, b)
+		return func() { UseBeats(f) }, err
+	}},
 	{"abilities.json", func(path string, b []byte) (func(), error) {
 		f, err := ReadAbilities(path, b)
 		return func() { UseAbilities(f) }, err

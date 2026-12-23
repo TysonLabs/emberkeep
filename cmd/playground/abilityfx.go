@@ -59,6 +59,11 @@ var abilityShows = []abilityShow{
 	{"ember-ward", "ember_ward", "a ward: a shell of sky motes round the character, cracking into sparks when it ends"},
 	{"drowsy-smoke", "drowsy_smoke", "Drowsy Smoke: slow violet puffs low over the dummy's circle"},
 	{"rekindle", "rekindle", "Rekindle: a sky burst, a column of light and sparks rising in front of the character"},
+	// The gathers (#479): the first of an effect's four beats.
+	{"gather-sword-shield", "gather_sword_shield", "the gather of a Sword & Shield skill: light drawn to the hand while the body winds up"},
+	{"gather-bow", "gather_bow", "the gather of a Bow skill: light drawn to the hand while the body winds up"},
+	{"gather-fire-staff", "gather_fire_staff", "the gather of a Fire Staff skill: small flames drawn to the hand while the body winds up"},
+	{"gather-ember-censer", "gather_ember_censer", "the gather of an Ember Censer skill: light drawn to the hand while the body winds up"},
 }
 
 // skillStage is where and how long a weapon skill's effect plays on the
@@ -67,7 +72,7 @@ var abilityShows = []abilityShow{
 // dummy; a fall drops from the sky.
 type skillStage struct {
 	skill  string // the skill's id in weapons.json, for its sizes
-	where  string // "self", "dummy", "front", "shot", "fall" or "dash"
+	where  string // "self", "dummy", "front", "shot", "fall", "dash" or "gather"
 	radius float64
 	life   float64
 }
@@ -95,6 +100,11 @@ var skillStages = map[string]skillStage{
 	"ember_ward":     {skill: "ember_shield", where: "self", radius: 0.9},
 	"drowsy_smoke":   {skill: "drowsy_smoke", where: "dummy"},
 	"rekindle":       {skill: "rekindle", where: "front", life: 1.5},
+
+	"gather_sword_shield": {skill: "spin_slash", where: "gather", radius: 1},
+	"gather_bow":          {skill: "triple_shot", where: "gather", radius: 1},
+	"gather_fire_staff":   {skill: "meteor", where: "gather", radius: 1},
+	"gather_ember_censer": {skill: "warm_glow", where: "gather", radius: 1},
 }
 
 // skillByID gives a starter weapon's skill by its id, or nil.
@@ -138,6 +148,8 @@ func stageOf(ability string) (skillStage, combat.Shot) {
 	}
 	if st.life == 0 {
 		switch {
+		case st.where == "gather":
+			st.life = sk.Act.HitTime()
 		case sk.Guard != nil:
 			st.life = sk.Guard.Seconds
 		case sk.Spot != nil && sk.Spot.Ward != nil:
@@ -199,8 +211,11 @@ func skillStageAt(ability string, t float64, n int) []stagedRun {
 		return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: [3]float64{6, -24, 0}, Width: 1.5}}}
 	}
 	hand := [3]float64{0.5, 1.2, -0.3}
-	return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: shotDir, Radius: st.radius, Age: age, Life: st.life,
-		Tip: hand, Hand: hand, Sockets: true}}}
+	a := impact.Anchor{At: at, Dir: shotDir, Radius: st.radius, Age: age, Life: st.life, Tip: hand, Hand: hand, Sockets: true}
+	if st.where == "gather" {
+		a.At, a.Timed, a.Since, a.HitAt = [3]float64{}, true, age, st.life
+	}
+	return []stagedRun{{id: n, at: a}}
 }
 
 func init() {
@@ -400,6 +415,7 @@ var sheetAt = map[string]float64{
 	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "flame_line": 1.2,
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
+	"gather_sword_shield": 0.4, "gather_bow": 0.4, "gather_fire_staff": 0.6, "gather_ember_censer": 0.4,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

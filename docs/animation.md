@@ -983,6 +983,8 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   what each effects quality keeps of them.
 - `abilities.json` (#353): the effects of the weapons' abilities, see
   "Ability effects" below.
+- `beats.json` (#479): the rules every effect shares, see "The four
+  beats" below.
 - `feel.json` (#356): the hit-stop and the camera shake of the Bow's,
   the Fire Staff's and the Ember Censer's own hits, per weapon and per
   hit (see "How each weapon's hits feel" below). The Sword & Shield's
@@ -1095,7 +1097,7 @@ effects" in [playground.md](playground.md)).
 | Part | What it holds |
 |---|---|
 | `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
-| `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0.3) of each sway and spin. Colours and places stay: they tell the player where an ability is |
+| `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0: flames stand still, #479) of each sway and spin. Colours and places stay: they tell the player where an ability is |
 | `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
 
 An ability's emitter:
@@ -1175,13 +1177,55 @@ when it hits and, by no longer telling of it, that it is over; the same
 for the boss's glow and each ×2 spark (`garden.go`) and a full draw
 (`draw.go`). A run's motes are
 scattered from its ability and the server's number of the shot alone,
-so every keeper sees the same effect. Each group of pictures is drawn in
+so every keeper sees the same effect, a friend's with fewer of the same
+motes and cubes (#479). Each group of pictures is drawn in
 one batch. Four keepers fighting (each a Fire Bolt every 0.4 s, a
 Burning Ground and a Ring of Embers) keep at most about 390 motes and
 ribbon points on High and 200 on Low, well under the caps
 (`TestFourKeepersStayUnderTheCaps`, `BenchmarkFourKeepersCasting`). A `-data` folder's
 `abilities.json` is read like the other effect files, and a change to it
 takes effect on effects already showing.
+
+### The four beats
+
+`beats.json` (#479, `cmd/internal/impact/beats.go`; the design is
+[The effects language](storyboards/effects.md)) holds what every effect
+shares, whoever made it.
+
+| Part | What it holds |
+|---|---|
+| `release_ms`, `hit_ms` | A blow's release starts `release_ms` (100) before its hit; all before it is the gather. The hit lasts `hit_ms` (150) at every level; the leave comes after it |
+| `growth` | The stages of the look by the weapon's level: from 1, 5 and 10. Each has `size_share`, `count_share` and `halo_share` for the motes and `cubes_share` for the ground's cubes (1, 2.5, 5). A ring and a decal on the ground never grow: friends have learned the shape |
+| `friend` | What is kept of another keeper's effects: `alpha_share` (0.45), `count_share` (0.5), `cubes_share` (0.5), `glow` and `flash` (`false`: no halo, no star, no weapon shape), `fill_share` (0.25) of a circle's fill, `motes_share` (0.5), the most of the motes on screen friends may take, and `mend_full_within_blocks` (4): a friend's mending this near the player keeps its whole fill |
+| `flashes` | Bright flashes: at most `most_a_second` (3, and no file may ask for more) start in any second, `kept_for_danger` (1) of them only for creatures' attacks; those within `together_ms` (100) count as one |
+| `calm` | What Reduced motion keeps, besides `abilities.json`'s `reduced_motion`: shares of the speed, of the cubes and how high they fly, of the flash's strength, its own most flashes a second (1), and `still`: rings do not run out, cubes do not spin or hop, and the ground does not ripple |
+| `cubes` | The share of the ground's cubes at `high`, `low` and `off` (1, 0.34, 0) |
+| `grounds` | How each material of `emitters.json` answers: shares of the number, speed, fall, spin and life of the cubes, their `size_blocks` with `size_jitter`, and their `bounce_shares`. Sand gives very many tiny ones low and wide, stone few big ones that hop twice, planks the largest, dirt blobs that stay where they fall |
+| `weapons` | The weapon's own shape of light, from level 5 and more from level 10: the Sword & Shield's square plate, the Bow's streak, the Fire Staff's flame, the Ember Censer's curl. Round a wide circle they stand at its edge |
+
+In `abilities.json` each emitter says its `beat` (`gather`, `release`,
+`hit` or `leave`); it may have a `from_level`, and at most one in an
+ability is marked `flash`, its one star. An ability may name its `weapon`
+and a `ground`: the cubes (`cubes`, from `area_share` of its circle, at
+`out_blocks_s` and `up_blocks_s`) it throws where it lands, in the colour
+of the block there. The kind `pool` is a short light on the ground. An
+ability has at most one ribbon.
+
+A skill's blow is told of from its start (`Anchor.Timed`, `Since`,
+`HitAt`), so its effect plays in order: `gather_sword_shield`,
+`gather_bow`, `gather_fire_staff` or `gather_ember_censer` at the
+weapon's tip (a bow's at the drawing hand), then its own. A blow given up before its hit lands nothing, and one heard
+of late starts at its hit. The other effects start as the thing they
+follow does. The game tells whose each effect is and the level of the
+weapon (`cmd/emberkeep/beats.go`). **Not yet:** the protocol does not
+send another keeper's weapon level, so a friend's effect shows at the
+first stage, and it does not say who placed a Snare Arrow's hold, so its
+vines show in full.
+
+The cubes are never blocks: they leave no hole and are gone in about two
+seconds. A cube under 0.09 blocks has no darker edge, and a cube's shaded
+sides are lifted half way to its own colour, so it reads as the ground it
+came from.
 
 **How each weapon's hits feel** (`feel.json`, #356,
 `cmd/internal/impact/weaponfeel.go`). For each of `bow`, `fire_staff`

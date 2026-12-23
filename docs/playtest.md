@@ -371,11 +371,19 @@ and whether each effect shows what its skill did.
   glow, flash and drift in their circles. Tell us any effect you cannot
   see, or that hides an enemy.
 - **With friends.** Play with a friend: each of you should see the
-  other's effects the same as your own, and the vines on an enemy your
-  friend snared.
+  other's effects in the same places as your own but fainter (#479), and
+  the vines on an enemy your friend snared. Their mending is bright when
+  you stand near it. Tell us if a friend's effect is too faint to find,
+  or ever hides an enemy's danger shape.
+- **Growing.** With a weapon at level 5, then 10, its skills throw more
+  of the ground and show its own shape of light. The circle stays as big.
+- **Grounds.** Try a skill on sand, stone, grass and planks: each throws
+  cubes of its own colour in its own way.
 - **Frames.** `emberkeep -bench 30 -bench-skills -fight -third` fires
   every skill's effect round you at once and prints the frame times.
-  Report the "slow 1%" line with your machine.
+  Report the "slow 1%" line with your machine. `emberkeep -bench 30
+  -fight -third -casters 4 -effects low -detail off` measures four
+  players casting at the lowest settings (#479).
 
 Day and night (#400).
 

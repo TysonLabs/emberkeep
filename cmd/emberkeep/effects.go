@@ -37,7 +37,14 @@ func (g *game) shakes() bool { return !g.settings.NoShake && !g.settings.Reduced
 // glow starts the flash of light of a kind of hit at a place, in blocks.
 // Reduced motion keeps it: it is light, not motion. How many shine at
 // once is the effects quality's (impact.SetQuality).
-func (g *game) glow(k impact.Kind, at [3]float64) { g.glows.Light(k, at) }
+//
+// At most three bright flashes start in a second (#479, beats.json); one
+// of them is kept for a creature's.
+func (g *game) glow(k impact.Kind, at [3]float64) {
+	if g.thrown.MayFlash(k == impact.Creature) {
+		g.glows.Light(k, at)
+	}
+}
 
 // middle gives the middle of a shape on the ground, at its height.
 func middle(s *impact.Shape) [3]float64 {
@@ -106,22 +113,26 @@ func (g *game) danger() func(x, z float64) bool {
 
 // slamLands throws up what a slam in the ground throws, over the shape
 // it covers: its pieces, dust and sparks, the flash, the crack ring and
-// the ripple.
-func (g *game) slamLands(seed uint32, shape *impact.Shape, from [3]float64, yaw float64) {
+// the ripple. theirs says another keeper struck: it shows fainter (#479).
+func (g *game) slamLands(theirs bool, seed uint32, shape *impact.Shape, from [3]float64, yaw float64) {
 	if shape == nil || len(shape.Squares) == 0 {
 		return
 	}
+	level := 0
+	if !theirs {
+		level = g.weaponLevel(me, progress.SwordShield)
+	}
 	g.thrown.Slam(impact.Hit{Move: impact.MoveSlam, Seed: seed, At: middle(shape), From: from, Facing: yaw,
-		Shape: shape, Ground: g.groundNear(from[1]), Danger: g.danger()})
+		Shape: shape, Ground: g.groundNear(from[1]), Danger: g.danger(), Friend: theirs, Level: level})
 }
 
 // swingLands throws up what a swing's blade tip throws from the ground,
 // at the hit moment: a chip of the ground and its material's extras.
 // The tip is read from the body (#204); with no body or no blade, the
 // data's place in front of the feet (moves.swing.at_blocks) stands in.
-func (g *game) swingLands(seed uint32, feet [3]float64, yaw float64, body *figure.Figure) {
+func (g *game) swingLands(theirs bool, seed uint32, feet [3]float64, yaw float64, body *figure.Figure) {
 	h := impact.Hit{Move: impact.MoveSwing, Seed: seed, At: feet, From: feet, Facing: yaw,
-		Ground: g.groundNear(feet[1]), Danger: g.danger()}
+		Ground: g.groundNear(feet[1]), Danger: g.danger(), Friend: theirs}
 	if tip, ok := bladeTip(body); ok {
 		h.At, h.Placed = [3]float64{tip[0], feet[1], tip[2]}, true
 	}
@@ -166,6 +177,10 @@ func (g *game) followTrails(dt float64, arms *figure.FirstPerson, body *figure.F
 		low, tip, ok = body.BladeLine()
 	}
 	g.trail.Follow(dt, laying && ok, low, tip)
+	if !ok && body != nil {
+		_, _, tip, ok = body.BowString() // the hand that draws
+	}
+	g.tipAt(me, tip, ok)
 }
 
 // trails gives the trails to draw in the world: the player's own when
@@ -176,6 +191,7 @@ func (g *game) trails(firstPerson bool) []*impact.Trail {
 		out = append(out, &g.trail)
 	}
 	for _, o := range g.others {
+		o.trail.Friend = true // fainter than the player's own (#479)
 		out = append(out, &o.trail)
 	}
 	return out

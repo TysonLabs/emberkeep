@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -91,15 +92,10 @@ func (g *game) learnGuarded(e proto.Guarded) {
 // guardSkill gives the skill with a guard of the weapon a keeper holds,
 // for the width of its half-circle.
 func (g *game) guardSkill(who int) *combat.Skill {
-	f := g.inHand()
-	if who != me {
-		o := g.others[who]
-		if o == nil {
-			return nil
-		}
-		f = o.weapon
+	if who != me && g.others[who] == nil {
+		return nil
 	}
-	w := combat.Of(f)
+	w := combat.Of(g.familyOf(who))
 	for i := range w.Skills {
 		if w.Skills[i].Guard != nil {
 			return &w.Skills[i]
@@ -160,7 +156,8 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise})
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise,
+			friend: friend(who), faint: friend(who), level: g.weaponLevel(who, progress.SwordShield)})
 	}
 	for who, w := range g.wards {
 		if now >= w.until {
@@ -168,7 +165,8 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		if at, _, ok := where(who); ok {
-			out = append(out, spotLook{at: at, radius: wardRadius, heal: true, patch: true, ward: true, id: who, ability: emberWard})
+			out = append(out, spotLook{at: at, radius: wardRadius, heal: true, patch: true, ward: true, id: who, ability: emberWard,
+				friend: friend(who), faint: friend(who) && !g.nearMend(at, wardRadius)})
 		}
 	}
 	return out

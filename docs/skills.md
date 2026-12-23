@@ -474,6 +474,13 @@ and red are the enemies' danger colours. The game picks them in
 | Drowsy Smoke | `drowsy_smoke` | Slow violet puffs drifting low, a few sleepy sparkles | Its circle |
 | Rekindle | `rekindle` | A big sky burst, a column of light, sparks rising | Its circle |
 
+**The four beats (#479).** Each skill's blow gathers light at the hand,
+lets go, lands with one flash, and leaves cubes of the ground's own
+colours. The look grows with the weapon at levels 5 and 10; the shape on
+the ground never does. A friend's effect is fainter than the player's
+own, and an enemy's telegraph is drawn over them all. The numbers are in
+`data/effects/beats.json` ("The four beats" in [Clip files](animation.md)).
+
 The server tells every game which skill fired a shot (`Shot.Skill`, the
 skill's place in the weapon; 0 the basic attack) and which enemy a Snare
 Arrow holds (`Pinned`), both protocol 21; the rest come from the events
@@ -488,7 +495,9 @@ To check them: `-screenshot … -fight -third -skill-fx <skill>` with the
 skill's id in dashes (for example `spin-slash`, and `meteor-cast` for
 Meteor's cast) in the game; `-vfx <name>` and `-vfx-sheet` in the
 playground (docs/playground.md). `-bench S -bench-skills` measures the
-frames with the effects firing (docs/playtest.md).
+frames with the effects firing (docs/playtest.md). `-casters 4` shows or
+measures four players casting at once, and `-cast-level 1`, `5` or `10`
+shows how the look grows (#479).
 
 ## Open
 

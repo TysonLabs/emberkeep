@@ -34,8 +34,8 @@ func TestASlamThrowsUpItsOwnGround(t *testing.T) {
 	g := fighter() // stands on stone
 	landSlam(t, g)
 	n := kinds(g)
-	if n["debris"] != 30 || n["spark"] != 14 || flashes(g) != 1 {
-		t.Fatalf("a slam on stone threw %v and %d flashes; want 30 pieces, 14 sparks, 1 flash", n, flashes(g))
+	if n["debris"] != 12 || n["spark"] != 14 || flashes(g) != 1 { // stone: few, big cubes (#479)
+		t.Fatalf("a slam on stone threw %v and %d flashes; want 12 pieces, 14 sparks, 1 flash", n, flashes(g))
 	}
 	stone := atlas.Average(world.Stone.Tile(world.FaceTop))
 	for _, p := range g.thrown.Pieces() {
@@ -65,8 +65,8 @@ func TestASwingChipsTheGroundAtItsTip(t *testing.T) {
 	for t0 := 0.0; t0 < pose.Slash.HitTime()+0.02; t0 += 1.0 / 60 {
 		g.animate(1.0 / 60)
 	}
-	if n := kinds(g); n["debris"] != 8 || n["spark"] != 6 {
-		t.Fatalf("a swing on stone threw %v; want 8 pieces and 6 sparks", n)
+	if n := kinds(g); n["debris"] != 3 || n["spark"] != 6 {
+		t.Fatalf("a swing on stone threw %v; want 3 pieces and 6 sparks", n)
 	}
 	for _, p := range g.thrown.Pieces() {
 		if d := math.Hypot(p.Pos[0]-g.player.Pos[0], p.Pos[2]-g.player.Pos[2]); d < 1 {
@@ -77,7 +77,8 @@ func TestASwingChipsTheGroundAtItsTip(t *testing.T) {
 
 // TestTwoGamesShowTheSamePiecesForTheSameSlam is the co-op rule: the
 // striker's game and another player's game, fed the same blow, throw the
-// same pieces the same way.
+// same pieces the same way. The other's game shows fewer of them, as it is
+// a friend's hit (#479).
 func TestTwoGamesShowTheSamePiecesForTheSameSlam(t *testing.T) {
 	ann := fighter()
 	var sent []proto.Request
@@ -96,7 +97,7 @@ func TestTwoGamesShowTheSamePiecesForTheSameSlam(t *testing.T) {
 	// Bob's game sees Ann where she stands, hears her Blow as the server
 	// passes it on, and plays her body to its hit.
 	bob := fighter()
-	bob.thrown.Emit(impact.Hit{Move: impact.MoveSwing, Seed: 5, At: [3]float64{ownX - 6, 11, ownZ}}) // something before
+	bob.thrown.Emit(impact.Hit{Move: impact.MoveSwing, Seed: 5, At: [3]float64{ownX - 9, 11, ownZ}}) // something before
 	o := &other{pos: ann.player.Pos, shown: ann.player.Pos, yaw: ann.turned, turned: ann.turned}
 	bob.others = map[int]*other{me + 1: o}
 	bob.hear([]proto.Event{proto.Blow{Who: me + 1, Skill: strike.Skill, Seed: strike.Seed}})
@@ -109,13 +110,25 @@ func TestTwoGamesShowTheSamePiecesForTheSameSlam(t *testing.T) {
 		bob.thrown.Pass(1.0 / 60)
 	}
 	// Ann's game moved her pieces on for the same time since the hit.
-	a, b := ann.thrown.Pieces(), bob.thrown.Pieces()
-	b = b[len(b)-len(a):]
-	if len(a) == 0 || !slices.EqualFunc(a, b, func(x, y impact.Piece) bool {
-		return x.Kind == y.Kind && x.Colour == y.Colour && x.Size == y.Size &&
-			math.Abs(x.Pos[0]-y.Pos[0]) < 1e-6 && math.Abs(x.Pos[1]-y.Pos[1]) < 1e-6 && math.Abs(x.Pos[2]-y.Pos[2]) < 1e-6
-	}) {
-		t.Fatalf("Ann's game and Bob's game show different pieces for the same slam (%d and %d)", len(a), len(b))
+	cubes := func(g *game) (out []impact.Piece) {
+		for _, p := range g.thrown.Pieces() {
+			if p.Kind == "debris" && math.Hypot(p.Pos[0]-ownX, p.Pos[2]-ownZ) < 5 {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	a, b := cubes(ann), cubes(bob)
+	if len(b) == 0 || len(b) >= len(a) {
+		t.Fatalf("Ann's game shows %d cubes and Bob's %d; want fewer in Bob's", len(a), len(b))
+	}
+	for _, y := range b {
+		if !slices.ContainsFunc(a, func(x impact.Piece) bool {
+			return x.Colour == y.Colour && x.Size == y.Size &&
+				math.Abs(x.Pos[0]-y.Pos[0]) < 1e-6 && math.Abs(x.Pos[1]-y.Pos[1]) < 1e-6 && math.Abs(x.Pos[2]-y.Pos[2]) < 1e-6
+		}) {
+			t.Fatalf("Bob's game shows a cube Ann's does not: %+v", y)
+		}
 	}
 	// Ann's next blow has another seed.
 	ann.anim.Stop()

@@ -2428,7 +2428,7 @@ of the game menu, with two pages: **Game**, with six settings (Detail is
   much dust, debris and sparks the hits throw up. Low or Off can help a
   slow computer." Picking it sets the effects quality at once (see
   "Debris and dust" under "Combat impact" for what each one keeps).
-  Low keeps 12 pieces a hit, 96 on screen, 24 dust puffs and 40 sparks,
+  Low keeps a third of the pieces and at most 34 a hit, 96 on screen, 24 dust puffs and 40 sparks,
   blades and splinters, 2 lights and 1 chunk rebuilt a frame; Off keeps
   8 dust puffs and 1 chunk rebuilt a frame (#188, `quality` in
   `data/effects/emitters.json`). How many blocks may be carved at once

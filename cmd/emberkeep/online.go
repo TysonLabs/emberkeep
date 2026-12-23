@@ -403,6 +403,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.previewCast(e.Who, e.Seed, e.Point, s)
 				g.flashAround(e.Who, e.Seed, o.pos, s)
 				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
+				g.gatherLook(e.Who, e.Seed, o.shown, o.turned, e.Skill, e.Family, s)
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
@@ -522,11 +523,11 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figur
 		if shape == nil {
 			shape = act
 		}
-		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
+		g.slamLands(true, o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
 	case o.step == combat.StepFinisher:
 		// The shield finisher throws nothing up from the ground yet (#243).
 	default:
-		g.swingLands(o.seed, o.shown, o.turned, body())
+		g.swingLands(true, o.seed, o.shown, o.turned, body())
 	}
 }
 
@@ -569,6 +570,10 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		f := body()
 		low, tip, ok := f.BladeLine()
 		o.trail.Follow(dt, ok && g.swinging(&o.anim, o.weapon), low, tip)
+		if !ok {
+			_, _, tip, ok = f.BowString()
+		}
+		g.tipAt(who, tip, ok)
 		out = append(out, f)
 	}
 	return out

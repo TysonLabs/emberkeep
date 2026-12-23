@@ -564,10 +564,11 @@ front of the character. Every blow of the sword and shield reaches it.
 - **On the hit's frame** the hit lands as the server judges it
   (`combat.Lands`, with the dummy's real girth). The basic attack lands
   light and a skill lands heavy, as in the game. A skill, like the slam, is
-  also felt in the ground: it throws up 30 pieces in the ground's colour
+  also felt in the ground: it throws up pieces in the ground's colour
+  (30, times the ground's own share in `beats.json`: 12 on stone, 54 on sand)
   and the ground's extras (dust, grass blades, sparks or splinters), a
   flash and the crack ring over its shape. A swing's blade tip chips the ground
-  1.6 blocks in front: 8 pieces and the ground's extras. Each piece's
+  1.6 blocks in front: a few pieces and the ground's extras. Each piece's
   faces are lit by the sun as the land is (the top shows the ground's
   colour, the sides are darker), with a darker edge, so a piece reads as
   a solid block against the ground it came from. See "Debris and dust"
@@ -828,7 +829,7 @@ window.
     tip's chip in the ground, a light hit on the dummy, its flash, rock
     and puffs, the hold and the shake.
   - `slam`: the shield slam with the hit preview: a heavy hit, felt in the
-    ground: 30 pieces, the ground's extras, the flash and the crack ring.
+    ground: its pieces, the ground's extras, the flash and the crack ring.
   - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
     end.
   - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph, the
@@ -867,7 +868,9 @@ window.
     front of the character), `weak-glow` (the Nature Elemental's glow,
     shown on the dummy), `double-spark` (its ×2 spark, twice a
     playing) and `level-up` (#367 part 4: the gold burst round the
-    character when a level is gained). The character stands. With `-data`, a change to
+    character when a level is gained). The gathers (#479) are
+    `gather-sword-shield`, `gather-bow`, `gather-fire-staff` and
+    `gather-ember-censer`. The character stands. With `-data`, a change to
     `abilities.json` plays at once. `-cam`, `-quality`, `-reduced`,
     `-at` (ms of a playing), `-snap` and `-frames-out` with `-slow` all
     work with them (`cmd/playground/abilityfx.go`).
