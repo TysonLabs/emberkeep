@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 709 pieces, 80,900 faces at every
-voxel and 58,617 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 710 pieces, 80,918 faces at every
+voxel and 58,635 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -25,7 +25,7 @@ A change of a piece updates its row here in the same pull request.
 | [Timber houses](#timber-houses) | `hearthfolk_` | 109 | 18,989 | 14,213 |
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,674 |
 | [The Keep's outside](#the-keeps-outside) | `keepext_` | 40 | 4,172 | 3,474 |
-| [The Great Hall](#the-great-hall) | `great_hall_` | 178 | 20,926 | 16,328 |
+| [The Great Hall](#the-great-hall) | `great_hall_` | 179 | 20,944 | 16,346 |
 | [The Hearthyard](#the-hearthyard) | `hearthyard_` | 87 | 7,808 | 4,904 |
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,948 |
 | [Trees and the forest](#trees-and-the-forest) | `trees_` | 35 | 1,923 | 1,548 |
@@ -471,6 +471,7 @@ The hall, the rooms off it and the towers' rooms.
 | `great_hall_rag_bear` | 16 x 22 x 15 | 8, 0, 6 | 177 | 134 |  |
 | `great_hall_rag_mouse` | 7 x 9 x 6 | 2, 0, 2 | 77 | 35 |  |
 | `great_hall_rod_long` | 64 x 6 x 4 | 32, 0, 0 | 118 | 90 |  |
+| `great_hall_rope_long` | 2 x 64 x 2 | 0, 63, 0 | 18 | 18 |  |
 | `great_hall_rug_hearth` | 64 x 1 x 46 | 32, 0, 22 | 136 | 132 |  |
 | `great_hall_runner_drop_mustard` | 64 x 22 x 1 | 32, 21, 0 | 154 | 170 |  |
 | `great_hall_runner_drop_plum` | 64 x 22 x 1 | 32, 21, 0 | 154 | 170 |  |

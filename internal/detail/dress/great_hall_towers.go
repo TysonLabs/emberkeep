@@ -151,7 +151,7 @@ var greatTowers = map[string][]greatTowerRoom{
 			wall:   []greatOnWall{{"", greatLoomCloth, -10, 4}},
 		},
 		{ // the painters: one of the three pictures is of this very tower
-			rug:  greatRug(40, "l", greatSplash),
+			rug:  greatRug(40, "clc", greatSplash),
 			hung: []greatHung{{"great_hall_lantern_paper", -5, 0, 3, 0, 0}, {"great_hall_lantern_paper", -4, 4, 3, 0, 0}, {"great_hall_lantern_paper", 0, 6, 3, 0, 0}, {"great_hall_lantern_paper", 4, 4, 3, 0, 0}, {"great_hall_lantern_paper", 5, 0, 3, 0, 0}},
 			wall: []greatOnWall{{"", greatPaintings[0], -14, 12}, {"", greatPaintings[1], -4, 12}, {"", greatPaintings[2], 7, 12}},
 		},

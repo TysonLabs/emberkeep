@@ -158,15 +158,21 @@ func greatCourses(s *greatStones, moss int) greatDraw {
 			}
 			if moss > 0 && side != 3 && !c.Open(0, -1, 0) && greatFloorBefore(c, side) {
 				for a := 0; a < detail.Cubes; a++ {
-					patch := detail.Hash(fdiv(base+a, 5), wy, ax, greatSaltMoss)
-					if patch%3 != 0 {
+					// A tuft: six across, low at its ends and high in its
+					// middle.
+					patch := detail.Hash(fdiv(base+a, 6), wy, ax, greatSaltMoss)
+					if patch%4 != 0 {
 						continue
+					}
+					high := [6]int{1, 1, 3, 3, 2, 2}[fmod(base+a, 6)]
+					if patch>>8%2 == 0 {
+						high = [6]int{1, 1, 1, 2, 2, 0}[fmod(base+a, 6)]
 					}
 					m := greatMoss
 					if patch>>4%2 == 0 {
 						m = greatMossDark
 					}
-					for b := 0; b < 1+int(patch>>8%5); b++ {
+					for b := 0; b < high; b++ {
 						x, y, z := face(side, a, b, 0)
 						g.Set(x, y, z, m)
 					}
@@ -370,7 +376,7 @@ func greatCoals(c *detail.Context, g *detail.Grid, bright uint32) {
 	}
 }
 
-// greatIron is wrought iron: a rivet in every other block's sides, and a
+// greatIron is wrought iron: a rivet in every third block's sides, and a
 // rod of it (iron over and under, nothing beside) is a chain, its links
 // turned in turn.
 func greatIron(c *detail.Context, g *detail.Grid) {
@@ -397,7 +403,7 @@ func greatIron(c *detail.Context, g *detail.Grid) {
 		return
 	}
 	for side := range detail.Sides {
-		if !open(c, side) || side == 2 || fmod(c.X+c.Y+c.Z, 2) == 1 {
+		if !open(c, side) || side == 2 || fmod(c.X+c.Y+c.Z, 3) != 0 {
 			continue
 		}
 		for a := 3; a < 5; a++ {

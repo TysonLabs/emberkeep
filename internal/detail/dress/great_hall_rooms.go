@@ -153,7 +153,7 @@ var greatRooms = map[string]struct {
 	"quartermaster_store": {"11", "tlt", func(r *greatCell) {
 		// Spare things in threes, and every label right.
 		for i, u := range []int{36, 72, 108} {
-			r.back(world.MossStone, "great_hall_button_giant", u, 36+i%2*6)
+			r.back(world.MossStone, "great_hall_button_giant", u, 36-i%2*12)
 		}
 		r.on(world.Crate, "great_hall_boots_small", 8, 22, 1, 0, 0)
 		r.floor("fourhalls_boots", 98, 30, 0)
@@ -269,13 +269,7 @@ func (r *greatCell) shelves(right bool, first, second string) {
 		if r.deep < 9 {
 			d = 9 + 17*i
 		}
-		a := greatAlcove
-		if r.deep < 9 {
-			a = greatNewArt(16, 16, 'o')
-			a.rect(1, 1, 14, 14, 'O')
-			a.rect(2, 2, 12, 12, 'k')
-		}
-		r.paint(right, a, d, 6)
+		r.paint(right, greatAlcove, d, 6)
 		piece := d*4 - 1
 		r.wall(right, p, piece, 6*4+4)
 	}
@@ -341,8 +335,8 @@ func greatRoom(s detail.Site, room *keep.Room) *greatBuild {
 
 	if is.rug != "" {
 		// Under the place where the loot chest stands.
-		n := 5
-		rx, rz := (x0+x1)/2-n/2, (z0+z1)/2-n/2
+		n := 5 + (r.wide+1)%2 // in the middle, whether the room is odd or even
+		rx, rz := x0+(x1-x0-n)/2, z0+(z1-z0-n)/2
 		b.onFlat(true, greatRug(4*n, is.rug, nil), &greatCloth, rx, y0-1, rz, 0, 0, 1, func(int, int) world.BlockID { return world.Flagstone })
 	}
 	if is.dress != nil {

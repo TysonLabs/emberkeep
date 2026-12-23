@@ -633,8 +633,8 @@ var (
 // greatAlcove is the frame of a niche in a wall, dark within, for a
 // shallow front of books, jars or tools to stand in.
 var greatAlcove = func() *greatArt {
-	a := greatNewArt(18, 16, 'o')
-	a.rect(1, 1, 16, 14, 'O')
-	a.rect(2, 2, 14, 12, 'k')
+	a := greatNewArt(12, 11, 'o')
+	a.rect(1, 1, 10, 9, 'O')
+	a.rect(2, 1, 8, 8, 'k')
 	return a
 }()
