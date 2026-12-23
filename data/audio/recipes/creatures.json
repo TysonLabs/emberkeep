@@ -7,7 +7,7 @@
       "layers": [
         {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 320, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.47},
         {"tone": {"hz": {"points": [[0, 300], [0.58, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 250, "gain": 0.477},
-        {"voice": {"say": "wip", "hz": 760, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "at_ms": 300, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "wi", "hz": 760, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "at_ms": 300, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 62.99999999999999}}, "at_ms": 260, "gain": 0.553}
       ],
       "drive": 1.2,
@@ -28,7 +28,7 @@
       "about": "A seedling is bumped: a small surprised peep",
       "seed": 37973,
       "layers": [
-        {"voice": {"say": "ip", "hz": 900, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "gain": 0.775, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "i", "hz": 900, "semitones": 6, "rate": 2.3, "tract": 1.75, "breath": 0.12, "rough": 0.3, "wobble": 1.5}, "gain": 0.775, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 130, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 45.5}}, "gain": 1.14},
         {"tone": {"hz": {"points": [[0, 170]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 88, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.33}
       ],
@@ -68,7 +68,7 @@
       "layers": [
         {"grains": {"of": "noise", "per_second": 110, "low_hz": 350, "high_hz": 2200, "grain_ms": 10}, "length_ms": 260, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 1.32},
         {"tone": {"hz": {"points": [[0, 260], [0.58, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "at_ms": 200, "gain": 0.483},
-        {"voice": {"say": "wip", "hz": 520, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "at_ms": 260, "gain": 0.609, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "wi", "hz": 520, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "at_ms": 260, "gain": 0.609, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 91.0}}, "at_ms": 210, "gain": 1.09}
       ],
       "drive": 1.2,
@@ -102,7 +102,7 @@
       "layers": [
         {"tone": {"hz": {"points": [[0, 92], [0.93, 147.20000000000002], [1, 147.20000000000002]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 960, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 23, "depth": 0.42}]}, "gain": 0.149},
         {"noise": {"colour": "pink"}, "length_ms": 960, "filters": [{"pass": "band", "hz": {"points": [[0, 230.0], [1, 460]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 23, "depth": 0.35}]}, "gain": 0.136},
-        {"voice": {"say": "gruruwu", "hz": 150, "semitones": 3, "rate": 0.62, "tract": 1.2, "breath": 0.15, "rough": 4.5, "wobble": 1}, "at_ms": 60, "gain": 0.554, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "uruwu", "hz": 150, "semitones": 3, "rate": 0.62, "tract": 1.2, "breath": 0.15, "rough": 4.5, "wobble": 1}, "at_ms": 60, "gain": 0.554, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"grains": {"of": "noise", "per_second": 60, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 800, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 280.0}}, "at_ms": 100, "gain": 0.43}
       ],
       "drive": 1.3,
@@ -117,7 +117,7 @@
       "layers": [
         {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 65}}, "gain": 0.605},
         {"tone": {"hz": {"points": [[0, 230], [1, 150]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}}, "gain": 0.272},
-        {"voice": {"say": "hup", "hz": 430, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "gain": 0.388, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "hu", "hz": 430, "semitones": 7, "rate": 1.9, "tract": 1.55, "breath": 0.12, "rough": 0.6, "wobble": 2}, "gain": 0.388, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 91.0}}, "gain": 0.976},
         {"grains": {"of": "noise", "per_second": 100, "low_hz": 500, "high_hz": 2500, "grain_ms": 8}, "length_ms": 220, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 70}}, "gain": 2.61}
       ],
@@ -324,7 +324,7 @@
         {"tone": {"hz": {"points": [[0, 62], [0.93, 117.8], [1, 117.8]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 960, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 15, "depth": 0.42}]}, "gain": 0.0754},
         {"noise": {"colour": "pink"}, "length_ms": 960, "filters": [{"pass": "band", "hz": {"points": [[0, 155.0], [1, 310]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 15, "depth": 0.35}]}, "gain": 0.143},
         {"grains": {"of": "noise", "per_second": 40, "low_hz": 400, "high_hz": 1500, "grain_ms": 14}, "length_ms": 900, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "at_ms": 40, "gain": 1.39},
-        {"voice": {"say": "grumu", "hz": 95, "semitones": 4, "rate": 0.7, "tract": 0.92, "breath": 0.25, "rough": 2.5, "wobble": 0.6}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.397, "vary": {"semitones": 1.5, "gain": 0.1}}
+        {"voice": {"say": "urumu", "hz": 95, "semitones": 4, "rate": 0.7, "tract": 0.92, "breath": 0.25, "rough": 2.5, "wobble": 0.6}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.338, "vary": {"semitones": 1.5, "gain": 0.1}}
       ],
       "drive": 1.3,
       "length_ms": 1000,
@@ -395,7 +395,7 @@
         {"grains": {"of": "bubbles", "per_second": 30, "low_hz": 220, "high_hz": 700, "grain_ms": 45}, "length_ms": 480, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.575},
         {"noise": {"colour": "pink"}, "length_ms": 200, "filters": [{"pass": "low", "hz": {"points": [[0, 1320.0], [1, 300.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 60.0}}, "gain": 0.185},
         {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "low", "hz": {"points": [[0, 1980.0000000000002], [1, 450.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 78.0}}, "at_ms": 380, "gain": 0.257},
-        {"voice": {"say": "blip", "hz": 260, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "at_ms": 430, "gain": 0.443, "vary": {"semitones": 1.5, "gain": 0.1}}
+        {"voice": {"say": "bli", "hz": 260, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "at_ms": 430, "gain": 0.443, "vary": {"semitones": 1.5, "gain": 0.1}}
       ],
       "drive": 1.2,
       "peak": 0.8,
@@ -406,7 +406,7 @@
       "seed": 82918,
       "layers": [
         {"grains": {"of": "bubbles", "per_second": 16, "low_hz": 300, "high_hz": 900, "grain_ms": 45}, "length_ms": 420, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.431},
-        {"voice": {"say": "blup", "hz": 260, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "at_ms": 60, "gain": 0.388, "vary": {"semitones": 1.5, "gain": 0.1}}
+        {"voice": {"say": "blu", "hz": 260, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "at_ms": 60, "gain": 0.388, "vary": {"semitones": 1.5, "gain": 0.1}}
       ],
       "peak": 0.8,
       "vary": {"semitones": 1, "gain": 0.1}
@@ -428,7 +428,7 @@
       "layers": [
         {"tone": {"hz": {"points": [[0, 78], [0.93, 124.80000000000001], [1, 124.80000000000001]], "share": true, "ratio": true}, "harmonics": [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12]}, "length_ms": 670, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 17, "depth": 0.42}]}, "gain": 0.157},
         {"noise": {"colour": "pink"}, "length_ms": 670, "filters": [{"pass": "band", "hz": {"points": [[0, 195.0], [1, 390]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 17, "depth": 0.35}]}, "gain": 0.167},
-        {"voice": {"say": "groarom", "hz": 105, "semitones": 2, "rate": 0.7, "tract": 0.95, "breath": 0.2, "rough": 5, "wobble": 1}, "at_ms": 20, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "oarom", "hz": 105, "semitones": 2, "rate": 0.7, "tract": 0.95, "breath": 0.2, "rough": 5, "wobble": 1}, "at_ms": 20, "gain": 0.498, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"grains": {"of": "bubbles", "per_second": 30, "low_hz": 180, "high_hz": 520, "grain_ms": 45}, "length_ms": 600, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "at_ms": 40, "gain": 0.158}
       ],
       "drive": 1.3,
@@ -453,7 +453,7 @@
       "about": "A Mire Newt is hit: a wet squeak",
       "seed": 16427,
       "layers": [
-        {"voice": {"say": "wuip", "hz": 380, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "gain": 0.665, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "wui", "hz": 380, "semitones": 5, "rate": 1.5, "tract": 1.2, "breath": 0.2, "rough": 1.2, "wobble": 4}, "gain": 0.665, "vary": {"semitones": 1.5, "gain": 0.1}},
         {"noise": {"colour": "pink"}, "length_ms": 140, "filters": [{"pass": "low", "hz": {"points": [[0, 1760.0000000000002], [1, 400.0]], "share": true, "ratio": true}, "q": 1.4}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 42.0}}, "gain": 0.272},
         {"tone": {"hz": {"points": [[0, 125]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 112, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.371}
       ],
@@ -890,7 +890,7 @@
         {"tone": {"hz": {"points": [[0, 54], [0.93, 86.4], [1, 86.4]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 1150, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 18, "depth": 0.42}]}, "gain": 0.0746},
         {"noise": {"colour": "pink"}, "length_ms": 1150, "filters": [{"pass": "band", "hz": {"points": [[0, 135.0], [1, 270]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 18, "depth": 0.35}]}, "gain": 0.145},
         {"tone": {"hz": {"points": [[0, 72], [0.5, 115.2], [1, 72]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1100, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 30, "depth": 0.45}]}, "at_ms": 30, "gain": 0.122},
-        {"voice": {"say": "groumu", "hz": 64, "semitones": 4, "rate": 0.55, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "gain": 0.471, "vary": {"semitones": 1.5, "gain": 0.1}}
+        {"voice": {"say": "oumu", "hz": 64, "semitones": 4, "rate": 0.55, "tract": 0.74, "breath": 0.25, "rough": 3.2, "wobble": 0.9}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "gain": 0.344, "vary": {"semitones": 1.5, "gain": 0.1}}
       ],
       "drive": 1.3,
       "length_ms": 1200,
@@ -1002,7 +1002,7 @@
         {"tone": {"hz": {"points": [[0, 44], [0.93, 74.8], [1, 74.8]], "share": true, "ratio": true}, "harmonics": [0.7, 0.8, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]}, "length_ms": 1150, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.12, 0.35], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 16, "depth": 0.42}]}, "gain": 0.0821},
         {"noise": {"colour": "pink"}, "length_ms": 1150, "filters": [{"pass": "band", "hz": {"points": [[0, 110.0], [1, 220]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"points": {"points": [[0, 0], [0.92, 1], [1, 0]], "share": true}, "waves": [{"hz": 16, "depth": 0.35}]}, "gain": 0.169},
         {"tone": {"hz": {"points": [[0, 60], [0.5, 102.0], [1, 60]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.4, 0.3, 0.2]}, "length_ms": 1100, "filters": [{"pass": "band", "hz": 520, "q": 0.7}], "envelope": {"swell": {"top": 0.5, "sharp": 1}, "waves": [{"hz": 26, "depth": 0.45}]}, "at_ms": 20, "gain": 0.129},
-        {"voice": {"say": "grouo", "hz": 52, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.362, "vary": {"semitones": 1, "gain": 0.08}}
+        {"voice": {"say": "ouo", "hz": 52, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "gain": 0.34, "vary": {"semitones": 1, "gain": 0.08}}
       ],
       "drive": 1.3,
       "length_ms": 1200,

@@ -64,12 +64,12 @@
         {"tone": {"hz": {"points": [[0, 52]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 600, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 150}}, "at_ms": 450, "gain": 0.562},
         {"tone": {"hz": {"points": [[0, 52]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 680, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 170}}, "at_ms": 900, "gain": 0.607},
         {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [90, 2500], [900, 1700]], "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.15, "sharp": 0.7}}, "notes": [[40, 0, 1.8], [47, 0, 1.8]], "at_ms": 700, "gain": 0.0729},
-        {"voice": {"say": "grouu", "hz": 58, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 150, "gain": 0.428, "vary": {"semitones": 1, "gain": 0.08}},
-        {"voice": {"say": "grouu", "hz": 87.0, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 160, "gain": 0.221, "vary": {"semitones": 1, "gain": 0.08}}
+        {"voice": {"say": "ouu", "hz": 58, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 150, "gain": 0.391, "vary": {"semitones": 1, "gain": 0.08}},
+        {"voice": {"say": "ouu", "hz": 87.0, "semitones": 5, "rate": 0.5, "tract": 0.66, "breath": 0.25, "rough": 5, "wobble": 0.8}, "filters": [{"pass": "low", "hz": 2600, "q": 0.7}], "at_ms": 160, "gain": 0.195, "vary": {"semitones": 1, "gain": 0.08}}
       ],
       "bpm": 120,
       "room": {"seconds": 1, "size": 1.5, "damp": 0.45, "wet": 0.25},
-      "length_ms": 1840,
+      "length_ms": 1820,
       "peak": 0.8,
       "fade_out_ms": 300
     },

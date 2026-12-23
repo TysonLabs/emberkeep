@@ -4,7 +4,7 @@
     "bosses.fight_start": {"recipe": "bosses.fight_start", "group": "effects", "variations": 1, "gain": 1.0, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 95, "duck": 0.4},
     "bosses.fight_won": {"recipe": "bosses.fight_won", "group": "effects", "variations": 1, "gain": 0.55, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 95, "duck": 0.4},
     "bosses.nature_elemental_roots": {"recipe": "bosses.nature_elemental_roots", "group": "effects", "variations": 1, "gain": 1.1, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 85, "duck": 0.4},
-    "bosses.nature_elemental_thorns": {"recipe": "bosses.nature_elemental_thorns", "group": "effects", "variations": 1, "gain": 0.98, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 85, "duck": 0.4},
+    "bosses.nature_elemental_thorns": {"recipe": "bosses.nature_elemental_thorns", "group": "effects", "variations": 1, "gain": 0.93, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 85, "duck": 0.4},
     "bosses.nature_elemental_blossom": {"recipe": "bosses.nature_elemental_blossom", "group": "effects", "variations": 1, "gain": 0.81, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 85, "duck": 0.4},
     "bosses.root_sweep_windup": {"recipe": "bosses.root_sweep_windup", "group": "effects", "variations": 3, "gain": 1.1, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 100, "duck": 0.25},
     "bosses.root_sweep_attack": {"recipe": "bosses.root_sweep_attack", "group": "effects", "variations": 3, "gain": 0.62, "distance": {"near": 12, "far": 120}, "most": 3, "priority": 85},
