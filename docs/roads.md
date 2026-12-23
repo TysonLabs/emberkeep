@@ -23,9 +23,9 @@ cannot read, can find the Keep and find a friend, by the road alone.
 
 | Way | What a player finds |
 |---|---|
-| Rim Road | Setts in courses across the walk, paler in two worn tracks, a kerb, a pale edge on every step. By the Rose a chalk hopscotch, 1 to 8. At bearing 18 a mender's corner: lifted setts, a barrow, spare setts, a mallet. Four benches with a trough and flowers, over the Chasm. A cat asleep on the fourth ring stone |
+| Rim Road | Setts in courses across the walk, paler in two worn tracks, a kerb, a pale edge on every step. By the Rose a chalk hopscotch, 1 to 8. At bearing 18 a mender's corner: lifted setts, a barrow, spare setts, a mallet. Four rests over the Chasm, with a trough and flowers, and a bench where the road is level for its length. A cat asleep on the fourth ring stone |
 | Decks over water | Boards across the walk, toe boards, piles, rope and lamps. On the long deck in the north somebody was fishing: a bench, a bucket, a rod |
-| Lanes, in the Heart | Earth with two cart ruts, a log for each step of the hill. A signpost with three arms and a lamp at the mouth (to the Keep, to the plot, the other way round), a bench on the crest where the Keep appears, two sign stones and a doorstep at the edge of the plot |
+| Lanes, in the Heart | Earth with two cart ruts, a log for each step of the hill. A signpost with three arms and a lamp at the mouth (to the Keep, to the plot, the other way round), a bench on the crest where the Keep appears (where the lane is level for its length), two sign stones and a doorstep at the edge of the plot |
 | Lanes, on a keeper's land | Ruts and log steps only. **No piece stands there**: a keeper never finds a thing on their land that they cannot pick up |
 | The Causeway | Giants' slabs, worn in the middle, an ember in every second step; two stone lamps at its foot; the eighteen signs, nine a side, in the order of the lanes round the ring |
 | The climb | Slabs, a mossy gutter under the cliff, a coping. At each turn a bench, a trough, a barrel, and a plate with a light for each turn that is left (2, then 1) |
