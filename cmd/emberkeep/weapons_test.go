@@ -126,7 +126,7 @@ func TestEveryAbilityTheGameShowsIsInTheData(t *testing.T) {
 			t.Errorf("abilities.json has no effect for %s", name)
 		}
 	}
-	for _, f := range []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser} {
+	for _, f := range []progress.Type{progress.Bow, progress.FireStaff, progress.EmberCenser} {
 		if shotAbility(f, 0) == "" {
 			t.Errorf("the %v's shot has no ability effect", f)
 		}
@@ -175,7 +175,7 @@ func TestHealingShowsAsPlus(t *testing.T) {
 // Each slot's tooltip is the copy's line.
 func TestTheFightingBarTooltips(t *testing.T) {
 	for _, c := range []struct {
-		f           progress.Family
+		f           progress.Type
 		basic, skil string
 	}{
 		{progress.SwordShield, "Swing your sword. Three swings make a combo!", "Slam your shield and bash enemies in front of you!"},
@@ -207,7 +207,7 @@ func TestEachWeaponIsHeld(t *testing.T) {
 	if main, off := arms(own, progress.SwordShield); main != own.Weapon || off != own.Shield {
 		t.Error("the sword and shield are not the character's own")
 	}
-	for f, name := range map[progress.Family]string{progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName} {
+	for f, name := range map[progress.Type]string{progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName} {
 		if main, off := arms(own, f); main == nil || main.Name != name || off != nil {
 			t.Errorf("%v holds %v and %v", f, main, off)
 		}

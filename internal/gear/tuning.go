@@ -75,8 +75,15 @@ const (
 	Lines
 )
 
-// LineOf gives the line of a weapon family.
-func LineOf(f progress.Family) Line { return Line(f) }
+// LineOf gives the line of a weapon type: its family's, or Cloth for empty
+// hands.
+func LineOf(w progress.Type) Line {
+	f, ok := w.Family()
+	if !ok {
+		return Cloth
+	}
+	return Line(f)
+}
 
 // Family gives the weapon family of a line, and false for cloth.
 func (l Line) Family() (progress.Family, bool) {

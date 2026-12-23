@@ -13,7 +13,7 @@ import (
 func TestOthersSwingByTheirOwnWeapon(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
-		mine, bobs progress.Family
+		mine, bobs progress.Type
 		trail      bool
 	}{
 		{"sword keeper, player with a bow", progress.Bow, progress.SwordShield, true},

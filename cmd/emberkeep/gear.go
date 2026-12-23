@@ -413,7 +413,7 @@ func (s *scene) drawSlotIcon(slot gear.Slot, r ui.Rect, piece gear.Piece, c colo
 	}
 	switch slot {
 	case gear.Weapon:
-		f, _ := piece.Family()
+		f, _ := piece.WeaponType()
 		k.Icon(r.X+r.W*0.15, r.Y+r.H*0.15, r.W*0.7, weaponIcon(f), c)
 	case gear.Head:
 		rl.DrawCircleV(p(0.5, 0.55), 0.3*r.W*sc, c)

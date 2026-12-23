@@ -16,6 +16,7 @@ import (
 //
 // Games are told of a part only where an event of today says it (a Spot, a
 // Shot, a ThingMoved, a Cancelled); docs/skills.md lists what needs more.
+// Protocol 29 has the messages for it (proto's fight.go), not sent yet.
 
 // parts is what the shared parts keep on the server. None of it is saved.
 type parts struct {
@@ -62,6 +63,7 @@ type sweep struct {
 	by          *player
 	w           *combat.Wave
 	harm        int
+	cause       int // what its Hurt says: of a blow, or of the spot it ends
 	knock, toss float64
 	at          [3]float64
 	yaw         float64
@@ -75,7 +77,7 @@ type parry struct {
 	in          int
 	by          *player
 	def         *combat.Parry
-	family      progress.Family
+	family      progress.Type
 	n           int
 	from, until float64
 }
@@ -133,7 +135,7 @@ func (s *Server) hitPart(p *player, b blow) bool {
 	k := b.skill
 	switch {
 	case k.Wave != nil:
-		s.sendWave(p, b.family, b.n, k.Wave, k.Harm, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
+		s.sendWave(p, b.family, b.n, k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
 	case k.Parry != nil:
 		s.parts.parries = append(s.parts.parries, &parry{in: p.in, by: p, def: k.Parry, family: b.family, n: b.n, from: b.lands, until: b.lands + k.Parry.Seconds})
 	case k.Raise != nil:
@@ -149,13 +151,14 @@ func (s *Server) hitPart(p *player, b blow) bool {
 }
 
 // strikeArea takes harm from every enemy a player may hurt on some ground
-// at a moment, and does after to each it does not beat.
-func (s *Server) strikeArea(p *player, area combat.Area, harm int, at float64, after func(*thing)) {
+// at a moment, for a cause (proto.CauseBlow and the others), and does after
+// to each it does not beat.
+func (s *Server) strikeArea(p *player, area combat.Area, harm int, at float64, cause int, after func(*thing)) {
 	var beaten, left []*thing
 	for _, t := range s.things {
 		switch {
 		case !s.mayHurt(p, t, at) || !area.Inside(t.pos, t.girth):
-		case harm > 0 && s.hurt(p, t, harm, at):
+		case harm > 0 && s.hurtBy(p, t, harm, at, cause):
 			beaten = append(beaten, t)
 		default:
 			left = append(left, t)
@@ -173,7 +176,7 @@ func (s *Server) strikeArea(p *player, area combat.Area, harm int, at float64, a
 
 // showArea tells a world of the ground of a player's skill that does
 // nothing more by itself, as a Spot with Patch.
-func (s *Server) showArea(in int, p *player, f progress.Family, n int, a combat.Area, from, until float64) {
+func (s *Server) showArea(in int, p *player, f progress.Type, n int, a combat.Area, from, until float64) {
 	e := proto.Spot{Who: p.number, Family: f, Skill: n, At: a.At, Radius: a.Radius, From: from, Until: until, Patch: true}
 	if a.Form == combat.Strip {
 		e.Length, e.Width, e.Yaw, e.Radius = a.Length, a.Width, a.Facing, 0
@@ -239,7 +242,7 @@ func (s *Server) endSpot(g *spot) {
 		return
 	}
 	if e.Wave != nil {
-		s.sendWave(g.by, g.family, g.n, e.Wave, e.Harm, e.Knock, 0, g.at, g.yaw, g.until)
+		s.sendWave(g.by, g.family, g.n, e.Wave, e.Harm, proto.CauseSpot, e.Knock, 0, g.at, g.yaw, g.until)
 		return
 	}
 	area := g.area()
@@ -255,7 +258,7 @@ func (s *Server) endSpot(g *spot) {
 		return // each heal is told by its Mended
 	}
 	s.showArea(g.in, g.by, g.family, g.n, area, g.until, g.until+burstShown)
-	s.strikeArea(g.by, area, e.Harm, g.until, func(t *thing) {
+	s.strikeArea(g.by, area, e.Harm, g.until, proto.CauseSpot, func(t *thing) {
 		if e.Knock > 0 {
 			s.shove(t, g.at, e.Knock)
 		}
@@ -266,8 +269,8 @@ func (s *Server) endSpot(g *spot) {
 // strip goes no farther than the first solid block on its middle line.
 // The whole ground it will pass is told at its start, as a Spot with
 // Patch.
-func (s *Server) sendWave(p *player, f progress.Family, n int, w *combat.Wave, harm int, knock, toss float64, at [3]float64, yaw, when float64) {
-	v := &sweep{in: p.in, by: p, w: w, harm: harm, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
+func (s *Server) sendWave(p *player, f progress.Type, n int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
+	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
 	area := combat.Area{Form: combat.Circle, At: at, Radius: w.To}
 	if !w.Ring() {
 		sin, cos := math.Sincos(yaw)
@@ -299,7 +302,7 @@ func (s *Server) moveWave(v *sweep) bool {
 			continue
 		}
 		v.hit[t] = true
-		if s.hurt(v.by, t, v.harm, s.now) {
+		if s.hurtBy(v.by, t, v.harm, s.now, v.cause) {
 			beaten = append(beaten, t)
 			continue
 		}
@@ -361,7 +364,7 @@ func (s *Server) putStar(p *player, b blow) {
 	in, harm := p.in, b.skill.Harm
 	s.parts.dues = append(s.parts.dues, due{by: p, at: when, do: func() {
 		if p.in == in {
-			s.strikeArea(p, area, harm, when, nil)
+			s.strikeArea(p, area, harm, when, proto.CauseSpot, nil)
 		}
 	}})
 }

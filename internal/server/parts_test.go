@@ -746,8 +746,12 @@ func TestAShotMendsAFriend(t *testing.T) {
 	r.stand(r.bob, 7, 0.8) // behind the enemy
 	mend := r.levelled(r.ann, &r.skills[0], progress.SwordShield).Shot.Mend
 	r.bob.health, r.ann.health = 20, 20
+	r.Events(r.bob.number)
 	r.use(1, [3]float64{})
 	pass(r.Server, 1)
+	if got := events[proto.ShotEnded](r.Server, r.bob.number); len(got) != 1 || got[0].Hit != proto.HitKeeper || got[0].Thing != r.bob.number {
+		t.Errorf("it ended %+v", got)
+	}
 	if r.bob.health != 20+mend || r.ann.health != 20 || hurtBy(r.foe) != 0 {
 		t.Errorf("Bob has %d (want %d), Ann %d, and the enemy took %d", r.bob.health, 20+mend, r.ann.health, hurtBy(r.foe))
 	}
@@ -811,4 +815,26 @@ func TestPartsGoWithTheirKeeper(t *testing.T) {
 		t.Errorf("left: %+v", ps)
 	}
 	pass(r.Server, 3)
+}
+
+// What the shared parts harm says what it came of (proto.CauseBlow and the
+// others): a wave its blow, and the end of a spot, its wave too, the ground.
+func TestThePartsSayWhatAHurtCameOf(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name, skill string
+		cause       int
+	}{
+		{"a wave", `"clip":"cast","self":true,"harm":10,"wave":{"from_blocks":0.5,"to_blocks":5,"blocks_s":10,"thick_blocks":1}`, proto.CauseBlow},
+		{"a spot's end", selfSpot + `,"end":{"harm":10}}`, proto.CauseSpot},
+		{"the wave of a spot's end", selfSpot + `,"end":{"harm":10,"wave":{"from_blocks":0.5,"to_blocks":5,"blocks_s":10,"thick_blocks":1}}}`, proto.CauseSpot},
+	} {
+		r := playPart(t, c.skill)
+		r.Events(r.bob.number)
+		r.use(1, [3]float64{})
+		pass(r.Server, 6)
+		if got := events[proto.Hurt](r.Server, r.bob.number); len(got) != 1 || got[0].Cause != c.cause {
+			t.Errorf("%s: the hurts are %+v, want one of cause %d", c.name, got, c.cause)
+		}
+	}
 }

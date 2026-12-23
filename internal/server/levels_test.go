@@ -20,7 +20,7 @@ func TestLevelsMakeEveryBlowHarder(t *testing.T) {
 	slam := combat.SwordAndShield.Skills[0]
 	for _, c := range []struct {
 		name       string
-		f          progress.Family
+		f          progress.Type
 		skill      int
 		spot       bool
 		wait       float64
@@ -70,7 +70,7 @@ func maxed() progress.Character {
 }
 
 // maxedIn gives maxed with a family in hand.
-func maxedIn(f progress.Family) progress.Character {
+func maxedIn(f progress.Type) progress.Character {
 	c := maxed()
 	c.Hand = f
 	return c

@@ -46,7 +46,7 @@ type levelUp struct {
 	words  string
 	more   string
 	keeper bool
-	family progress.Family
+	family progress.Type
 	age    float64
 }
 
@@ -92,7 +92,7 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	for level := old.Level + 1; level <= now.Level; level++ {
 		out = append(out, levelUp{words: fmt.Sprintf("Keeper Level %d!", level), more: keeperLevelGives(t), keeper: true})
 	}
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		was, is := old.Weapons[f].Level, now.Weapons[f].Level
 		before := old
 		for level := was + 1; level <= is; level++ {
@@ -120,7 +120,7 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 // (#371): "New skill: Fire Ring!" when it went on the fighting bar by
 // itself, with "Press K to put it on your bar" when the bar was full, and
 // "Coming soon!" for a skill level whose skill is not built yet.
-func newSkill(w *combat.Weapon, after progress.Character, f progress.Family) string {
+func newSkill(w *combat.Weapon, after progress.Character, f progress.Type) string {
 	level := after.Weapons[f].Level
 	for n := 1; n <= len(w.Skills); n++ {
 		if w.Skills[n-1].Level != level {
@@ -187,7 +187,7 @@ func levelTickTop(lv levels) float32 {
 }
 
 // weaponIcon is the menu icon standing for a weapon family.
-func weaponIcon(f progress.Family) ui.Icon {
+func weaponIcon(f progress.Type) ui.Icon {
 	switch f {
 	case progress.Bow:
 		return ui.IconTarget
@@ -315,7 +315,7 @@ func (s *scene) drawLevelBar(r ui.Rect, label string, level, xp int, curve [prog
 
 // skillsView is the Talents & Abilities menu's state: which weapon shows.
 type skillsView struct {
-	family progress.Family
+	family progress.Type
 	chosen bool // a weapon was chosen in the pane; else the one in hand shows
 	// putting is the skill (its place) whose "Put on bar" was clicked:
 	// its tile shows the four slot buttons (#371). 0 for none.
@@ -367,7 +367,7 @@ func (s *scene) drawTalents(g *game) {
 	lw := min(280, room.W*0.27)
 	list := s.section(ui.Rect{X: room.X, Y: room.Y, W: lw, H: room.H}, "YOUR WEAPONS", "", "Pick one to see")
 	rh := min(92, (list.H-3*8)/4)
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+8), W: list.W, H: rh}
 		used, over := k.Pressed(r, true)
 		on := f == v.family
@@ -510,7 +510,7 @@ func keeperLevelGives(t *progress.Tuning) string {
 // weaponGivesAt says what a weapon's level gives in all (#367), for
 // Equipped Weapon: "+30% Damage · Perks and skills: Press K" at level 6,
 // or weaponGives at level 1.
-func weaponGivesAt(t *progress.Tuning, f progress.Family, level int) string {
+func weaponGivesAt(t *progress.Tuning, f progress.Type, level int) string {
 	if level <= 1 {
 		return weaponGives
 	}
@@ -519,7 +519,7 @@ func weaponGivesAt(t *progress.Tuning, f progress.Family, level int) string {
 
 // levelGains names what a weapon level makes more: its damage, and its
 // healing for a weapon that heals or wards (#371 S3: the Ember Censer).
-func levelGains(f progress.Family) string {
+func levelGains(f progress.Type) string {
 	if combat.Of(f).Heals() {
 		return "Damage and Healing"
 	}
@@ -551,7 +551,7 @@ var rankLines = map[string]string{
 
 // perkRank is how many times a perk is offered up to and with place at:
 // 1 the first time, 2 at the place it is offered again.
-func perkRank(t *progress.Tuning, f progress.Family, at, i int) int {
+func perkRank(t *progress.Tuning, f progress.Type, at, i int) int {
 	id := t.Weapons[f].Perks[at][i].ID
 	n := 0
 	for a := 0; a <= at; a++ {
@@ -569,7 +569,7 @@ var romans = [...]string{"", "", " II", " III", " IV"}
 
 // perkWords gives a perk card's name and line: a perk offered again has
 // its rank on its name ("Swift Arrows II") and its own line.
-func perkWords(t *progress.Tuning, f progress.Family, at, i int) (name, line string) {
+func perkWords(t *progress.Tuning, f progress.Type, at, i int) (name, line string) {
 	p := t.Weapons[f].Perks[at][i]
 	rank := perkRank(t, f, at, i)
 	if rank < 2 {
@@ -585,7 +585,7 @@ func perkWords(t *progress.Tuning, f progress.Family, at, i int) (name, line str
 // perkTotal gives a perk offered again its total once it stacks: "Now
 // +30%" when it is picked here and before, "" otherwise. A wait's perk
 // shows its size, as its line says "sooner".
-func perkTotal(t *progress.Tuning, c progress.Character, f progress.Family, at, i int) string {
+func perkTotal(t *progress.Tuning, c progress.Character, f progress.Type, at, i int) string {
 	p := t.Weapons[f].Perks[at][i]
 	if perkRank(t, f, at, i) < 2 || int(c.Weapons[f].Perks[at]) != i+1 {
 		return ""
@@ -615,7 +615,7 @@ func comingSkill(k *ui.Kit, r ui.Rect, level int) {
 // talentsDue says whether a perk or a mastery waits to be picked, for any
 // weapon: the Talents & Abilities button shows its gold dot (#337).
 func talentsDue(c progress.Character, t *progress.Tuning) bool {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		if c.PerksDue(t, f) > 0 || c.Weapons[f].Level >= t.MasteryLevel && c.Weapons[f].Mastery == 0 {
 			return true
 		}

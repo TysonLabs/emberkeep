@@ -2,6 +2,7 @@ package gear
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
 	"math"
 	"math/rand/v2"
@@ -82,16 +83,16 @@ func TestStart(t *testing.T) {
 		t.Error("a new keeper wears a charm")
 	}
 	w, ok := k.WornIn(Weapon)
-	if f, _ := w.Family(); !ok || f != progress.Bow {
+	if f, _ := w.WeaponType(); !ok || f != progress.Bow {
 		t.Errorf("holds %+v", w)
 	}
-	got := map[progress.Family]bool{}
+	got := map[progress.Type]bool{}
 	for _, p := range k.Pieces {
-		if f, ok := p.Family(); ok {
+		if f, ok := p.WeaponType(); ok {
 			got[f] = true
 		}
 	}
-	if len(got) != int(progress.Families) || len(k.Pack()) != 3 {
+	if len(got) != int(progress.Types) || len(k.Pack()) != 3 {
 		t.Errorf("weapons %v, pack %d", got, len(k.Pack()))
 	}
 	if tn.Name(w) != "Common Bow" {
@@ -209,7 +210,7 @@ func TestEquip(t *testing.T) {
 		t.Errorf("equip what is not there: %v", err)
 	}
 	k, bow, _ := k.Forge(tn, Weapon, Ranged, seeded(3))
-	k = k.HoldFamily(tn, progress.Bow)
+	k = k.HoldType(tn, progress.Bow)
 	if k.Worn[Weapon] != bow.ID {
 		t.Errorf("holds %d, want the ember-forged bow %d", k.Worn[Weapon], bow.ID)
 	}
@@ -400,7 +401,7 @@ func TestPityIsSavedAndAnOldRecordReads(t *testing.T) {
 	}
 	k.EndBossDry = 0
 	b := k.Append(nil)
-	old := append([]byte{1}, b[1:len(b)-1]...) // form 1: no count at the end
+	old := olderRecord(k, 1) // form 1: no count at the end
 	got, err = ReadRecord(old, tn)
 	if err != nil || got.EndBossDry != 0 || !got.Equal(k) {
 		t.Fatalf("a form 1 record: %+v, %v", got, err)
@@ -448,4 +449,25 @@ func TestMightAndPower(t *testing.T) {
 	if Harm(100, st.Damage) != int(math.Round(100*DamageTimes(st.Damage))) {
 		t.Errorf("Harm and DamageTimes differ")
 	}
+}
+
+// olderRecord is the record forms 1 and 2 wrote: no weapon types and no
+// keepsakes, and in form 1 no count at the end.
+func olderRecord(k Kit, form uint64) []byte {
+	u := binary.AppendUvarint
+	b := u(u(u(u(u(nil, form), uint64(k.Next)), uint64(k.Essence)), uint64(k.Fragments)), uint64(k.Embers))
+	b = u(appendMaterials(b, k.Materials), uint64(len(k.Pieces)))
+	for _, p := range k.Pieces {
+		for _, v := range []int{int(p.ID), int(p.Slot), int(p.Quality), int(p.Line), p.Damage, p.Armour, p.Health, p.Essence, p.Gild} {
+			b = u(b, uint64(v))
+		}
+	}
+	b = u(b, uint64(Slots))
+	for _, id := range k.Worn {
+		b = u(b, uint64(id))
+	}
+	if form >= 2 {
+		b = u(b, uint64(k.EndBossDry))
+	}
+	return b
 }

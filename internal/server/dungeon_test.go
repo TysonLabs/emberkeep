@@ -295,7 +295,7 @@ func TestADoorOpensWhenItsRoomIsBeaten(t *testing.T) {
 		t.Fatalf("the room beaten, the phase is %d", r.phase)
 	}
 	events := s.Events(ann.who)
-	if n := notes(events); len(n) != 1 || n[0].Note != proto.NoteOpen {
+	if n := notes(events); len(n) != 1 || n[0].Note != proto.NoteOpen || n[0].Place == [3]float64{} {
 		t.Errorf("Ann was told %+v as the room was beaten", n)
 	}
 	opened := 0

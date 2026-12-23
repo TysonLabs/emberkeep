@@ -376,14 +376,18 @@ Rules that hold for all of them:
   fields as in the others (`combat.Levelled`, `combat.Stronger`).
 - Nothing here is random, and nothing is saved.
 
-**What games are not told yet.** The server decides all of the above, but
-these need the network's next form, or the game's own code:
+**What games are not told yet.** The server decides all of the above. A
+`Hurt` says what it came of (`Cause`) and a `ShotEnded` what it hit, but
+the server does not send these yet. Protocol 29 has messages for most of
+them (`internal/proto/fight.go`: `Status`, `Laid`, `SpotMoved`,
+`ShotTurned`, `LobStopped` and the others; see
+[the formats](quests.md)); the rest is the game's own code:
 
 - a haste (the game moves the body), and that a keeper is hidden;
 - a raised thing's height, so that a keeper meets it and can stand on it;
   now a game sees its ground only, as a `Spot` with `Patch`;
 - where a spot that follows is now, the front of a wave, and the triangle
-  (`combat.Triangle` has no number in proto); a wave shows its whole
+  (`proto.Triangle`, a `Spot`'s form); a wave shows its whole
   ground, and each star its own small circle;
 - wandering and sleep (their looks), the marks that stick, a parry that
   is up and the shots a keeper keeps;

@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // The shots of #480: a keeper's that hops, returns, sticks or mends, and
@@ -61,7 +62,7 @@ func toward(from, to [3]float64) (dir [3]float64, d float64) {
 // startShot makes a shot of a player's skill from a place, that flies the
 // way dir says at most reach blocks, and tells its world. It does not put
 // it with the others: one that starts while they fly waits in flights.
-func (s *Server) startShot(p *player, in int, k *combat.Skill, f progress.Family, n int, from, dir [3]float64, reach, when float64) *shot {
+func (s *Server) startShot(p *player, in int, k *combat.Skill, f progress.Type, n int, from, dir [3]float64, reach, when float64) *shot {
 	s.lastID++
 	s.tellIn(in, nil, proto.Shot{ID: s.lastID, Who: p.number, Family: f, Skill: n, From: from, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when})
 	return &shot{id: s.lastID, in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when}
@@ -136,7 +137,7 @@ func (s *Server) hop(f *shot, when float64) bool {
 }
 
 // turnHome starts a shot's way back to its user.
-func (s *Server) turnHome(p *player, in int, k *combat.Skill, f progress.Family, n int, from [3]float64, when float64, h *home) {
+func (s *Server) turnHome(p *player, in int, k *combat.Skill, f progress.Type, n int, from [3]float64, when float64, h *home) {
 	dir, d := toward(from, chest(p.pos))
 	if d <= homeNear || p.in != in {
 		return
@@ -267,9 +268,11 @@ func (s *Server) flyMend(f *shot) bool {
 		switch {
 		case friend != nil && (!blocked || first < blockAt):
 			s.mend(friend, f.by, sh.Mend)
+			f.ends(proto.HitKeeper, friend.number, world.Air)
 			return s.endShot(f)
 		case blocked:
 			f.pos = blockHit
+			f.ends(proto.HitBlock, 0, blockFrom(s.blocksOf(f.in), blockHit, f.dir))
 			return s.endShot(f)
 		}
 	}
@@ -328,7 +331,7 @@ const noGround = -1
 type catcher struct {
 	by     *player
 	shots  *combat.Shots
-	family progress.Family
+	family progress.Type
 	n      int
 }
 

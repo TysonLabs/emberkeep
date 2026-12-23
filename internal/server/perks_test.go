@@ -103,7 +103,7 @@ func TestWideRainIsTold(t *testing.T) {
 // masterInRun starts a Sparring run with one keeper holding a family's
 // weapon at level 10 with its mastery, in the fight, beside the first
 // creature.
-func masterInRun(t *testing.T, f progress.Family, mastered bool) (s *Server, ann int, foe *thing) {
+func masterInRun(t *testing.T, f progress.Type, mastered bool) (s *Server, ann int, foe *thing) {
 	t.Helper()
 	s, who := sparGrounds(t, 1)
 	ann = who[0]

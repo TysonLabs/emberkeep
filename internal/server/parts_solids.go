@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // The short-lived solid things of #480 (combat.Raise: Little Wall, Up You
@@ -42,7 +43,7 @@ func (s *Server) raiseSolid(p *player, b blow) {
 		at = [3]float64{p.pos[0] + cos*r.Ahead, p.pos[1], p.pos[2] + sin*r.Ahead}
 	}
 	area := r.Ground(at, b.yaw)
-	s.strikeArea(p, area, b.skill.Harm, b.lands, func(t *thing) {
+	s.strikeArea(p, area, b.skill.Harm, b.lands, proto.CauseBlow, func(t *thing) {
 		if t.steady() {
 			return
 		}

@@ -367,7 +367,7 @@ func (s *scene) drawGuide(g *game) {
 // weaponChoice is a weapon on the Pick a weapon page (#321): its family
 // and the words under its name (HearthKeeper's copy).
 var weaponChoices = []struct {
-	family progress.Family
+	family progress.Type
 	tag    string
 }{
 	{progress.SwordShield, "Melee"},
@@ -393,7 +393,7 @@ func (g *game) weaponWhy() string {
 // anywhere outside a fight (Server.mayPick: not during a blow, while down,
 // or in a Sparring or dungeon run); its Progress is the only thing that
 // changes the weapon in hand.
-func (g *game) pickWeapon(f progress.Family) {
+func (g *game) pickWeapon(f progress.Type) {
 	g.tell(proto.SetWeapon{Family: f})
 }
 

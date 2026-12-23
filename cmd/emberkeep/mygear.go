@@ -49,9 +49,9 @@ type compared struct {
 // compare gives a piece's stats beside the one worn in its slot, as the
 // keeper holding hand would have them. A weapon is compared as it would
 // be held.
-func compare(t *gear.Tuning, k gear.Kit, p gear.Piece, hand progress.Family) []compared {
+func compare(t *gear.Tuning, k gear.Kit, p gear.Piece, hand progress.Type) []compared {
 	of := func(q gear.Piece) gear.Stats {
-		if f, ok := q.Family(); ok {
+		if f, ok := q.WeaponType(); ok {
 			return t.Of(q, f)
 		}
 		return t.Of(q, hand)

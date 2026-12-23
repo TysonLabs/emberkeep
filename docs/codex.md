@@ -89,7 +89,7 @@ and has a target, and that every `see_also` id is in the Codex. A test
 
 ## Found entries are not saved yet
 
-What a player has found lasts for one game. Keeping it needs saving per
-player on the server, alongside their blueprints; today a saved world keeps
-the players, where they stand, their blueprints, and the chunks, but not what
-they have found in the Codex.
+What a player has found lasts for one game. The saved world and the messages
+have a place for it since save form 19 (#461): `codex.Known`, told as `Codex`
+when a player joins ([Quests: the formats](quests.md#what-is-saved)). Nothing
+fills it yet: the game will send `CodexMet` and the server keep it (#483).

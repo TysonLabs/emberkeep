@@ -118,3 +118,9 @@ var Pieces embed.FS
 //
 //go:embed fittings/*.json
 var Fittings embed.FS
+
+// Quests holds the quests, one JSON file each, and quests/cast.json, who
+// talks in them (#461). Package quest reads them. See docs/quests.md.
+//
+//go:embed quests/*.json
+var Quests embed.FS

@@ -16,8 +16,9 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in the next build
 
-The next build is protocol 28 (#459, players build in fine detail): it does
-not play with 1.0.0. Every game and server must update.
+This is for 2.0, protocol 28 (#459, players build in fine detail): it does
+not play with 1.0.0. The build after it, 2.2, is protocol 29 and opens the
+worlds of 2.0. Every game and server must update.
 
 **A new world is needed.** The next build cannot open a world saved by 1.0.0
 or older: the world is now built in fine detail. The server says so, stops,

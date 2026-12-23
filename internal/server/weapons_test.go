@@ -23,7 +23,7 @@ func events[E proto.Event](s *Server, who int) (out []E) {
 // armed gives a fight (fight_test.go) with Ann holding a family's weapon
 // and the dummy moved to dist blocks in front of her, off to the side by
 // side blocks.
-func armed(t *testing.T, f progress.Family, dist, side float64) (s *Server, ann, bob *client, dummy *thing) {
+func armed(t *testing.T, f progress.Type, dist, side float64) (s *Server, ann, bob *client, dummy *thing) {
 	t.Helper()
 	s, ann, bob, id := fight(t)
 	s.at(ann.who).char.Hand = f
@@ -58,7 +58,7 @@ func TestAWeaponIsChangedOutsideAFight(t *testing.T) {
 		t.Errorf("Ann was told hand %v", got.Character.Hand)
 	}
 	s.Snapshot()
-	s.Handle(ann.who, proto.SetWeapon{Family: progress.Families})
+	s.Handle(ann.who, proto.SetWeapon{Family: progress.Types})
 	s.Handle(ann.who, proto.SetWeapon{Family: progress.Bow})
 	if s.Changed() || len(events[proto.Wielded](s, bob.who)) != 0 {
 		t.Error("a weapon that is not one, or the same again, changed something")
@@ -497,7 +497,7 @@ func TestAWeaponIsChangedOnTheLandAwayFromTheGrounds(t *testing.T) {
 	if p.in != proto.Land {
 		t.Fatalf("Ann is in world %d, want the land", p.in)
 	}
-	for _, f := range []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser, progress.SwordShield} {
+	for _, f := range []progress.Type{progress.Bow, progress.FireStaff, progress.EmberCenser, progress.SwordShield} {
 		s.Handle(ann.who, proto.SetWeapon{Family: f})
 		if got := p.char.Hand; got != f {
 			t.Fatalf("on the land in build mode the hand is %v, want %v", got, f)

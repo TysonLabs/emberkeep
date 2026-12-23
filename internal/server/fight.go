@@ -75,11 +75,11 @@ func (t *thing) said() proto.Thing {
 // blow is a blow on its way.
 type blow struct {
 	skill  *combat.Skill
-	n      int             // the skill's place in the weapon (Strike.Skill)
-	reach  float64         // how far a blow that lands where the body stands reaches
-	family progress.Family // the striker's weapon's
-	point  [3]float64      // a placed skill's point (#321)
-	from   [3]float64      // where the body stood as it started: a dash's strip runs from it (#371 S4)
+	n      int           // the skill's place in the weapon (Strike.Skill)
+	reach  float64       // how far a blow that lands where the body stands reaches
+	family progress.Type // the striker's weapon's
+	point  [3]float64    // a placed skill's point (#321)
+	from   [3]float64    // where the body stood as it started: a dash's strip runs from it (#371 S4)
 	yaw    float64
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up
@@ -130,11 +130,13 @@ func (s *Server) meet(p *player) {
 			if o.fighting {
 				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
 			}
+			tellOutfit(p, o)
 			s.tellStates(p, o)
 			o.out = append(o.out, p.shown())
 			if p.fighting {
 				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
 			}
+			tellOutfit(o, p)
 			s.tellStates(o, p)
 		}
 	}
@@ -180,7 +182,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	f := fluidity.Tuned()
 	w := s.weaponOf(p.char.Hand)
 	skill := w.Blow(r.Skill, r.Combo, f)
-	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
+	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || !finite(r.Points[0][:]...) || !finite(r.Points[1][:]...) || len(p.blows) >= maxBlows {
 		return
 	}
 	if !s.onBar(p, r.Skill) {
@@ -203,7 +205,8 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	}
 	p.blows = append(p.blows, b)
 	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
-	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point})
+	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point,
+		Press: r.Press, Held: r.Held, Points: r.Points})
 }
 
 // hitIn gives how long after its Strike a blow's hit lands, in seconds. A
@@ -232,6 +235,7 @@ func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fl
 func (s *Server) roll(p *player) {
 	s.dropBlows(p)
 	s.delveRoll(p) // Brave and bold (#325)
+	s.tell(p, proto.Motioned{Who: p.number, What: proto.MotionRoll, Pos: p.pos, At: s.now})
 }
 
 // dropBlows gives up every blow of a player whose hit has not landed: a
@@ -291,6 +295,8 @@ func (s *Server) Tick(dt float64) {
 	// creature a blow defeated does nothing more.
 	s.think()
 	s.tellParties()
+	s.tellOutfits()
+	s.tellBuilt()
 	s.tellCarving(s.carving.Tick(s.now))
 	s.waterTick(math.Min(dt, maxTick))
 }

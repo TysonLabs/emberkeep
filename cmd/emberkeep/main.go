@@ -1822,7 +1822,7 @@ func (p loadProgress) done() bool { return p.loaded == p.total && !p.far }
 func (p *loadProgress) add(n int) { p.loaded += n }
 func (p *loadProgress) restart()  { p.loaded = 0 }
 
-func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Family) error {
+func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
 	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
@@ -2612,8 +2612,8 @@ func drawsBuildHUD(screenshot string, demo bool) bool {
 }
 
 // familyNamed gives the weapon family a data file id names.
-func familyNamed(id string) (progress.Family, bool) {
-	for f := progress.Family(0); f < progress.Families; f++ {
+func familyNamed(id string) (progress.Type, bool) {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		if f.ID() == id {
 			return f, true
 		}

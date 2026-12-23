@@ -59,7 +59,7 @@ var skillLooks = map[string]skillLook{
 
 // lookOf gives the look of the skill at a place in a family's weapon (1
 // the signature; 0, the basic attack, and a place out of range have none).
-func lookOf(f progress.Family, place int) skillLook {
+func lookOf(f progress.Type, place int) skillLook {
 	if place < 1 {
 		return skillLook{}
 	}

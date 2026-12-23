@@ -170,8 +170,8 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 
 // other is another player on the server, as this game shows them.
 type other struct {
-	fighting bool            // their weapon is out
-	weapon   progress.Family // the family of what they hold (#321)
+	fighting bool          // their weapon is out
+	weapon   progress.Type // the family of what they hold (#321)
 
 	name   string
 	pos    [3]float64 // where the server last said their feet are

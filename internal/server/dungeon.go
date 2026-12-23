@@ -466,7 +466,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 		return
 	}
 	s.sendBlocks(r, dv.lay.Rooms[dv.room].Door, world.Air)
-	tellParty(r, proto.DungeonNote{Note: proto.NoteOpen, At: at})
+	tellParty(r, proto.DungeonNote{Note: proto.NoteOpen, At: at, Place: dv.lay.Rooms[dv.room].DoorAt})
 	s.enterPhase(r, proto.DungeonOpen, dv.room, at, 0)
 }
 
@@ -605,7 +605,7 @@ func (s *Server) braveAndBold(r *run, p *player) bool {
 
 // delveStrike keeps what a keeper's blow in a dungeon run means for the
 // challenges: a Fire Staff in the party, or a Shield Slam.
-func (s *Server) delveStrike(p *player, family progress.Family, shieldSlam bool) {
+func (s *Server) delveStrike(p *player, family progress.Type, shieldSlam bool) {
 	r := s.runOf(p)
 	if r == nil || r.delve == nil {
 		return

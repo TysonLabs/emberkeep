@@ -26,7 +26,7 @@ func messages() []any {
 		sig[i] = byte(i + 1)
 		nonce[i%32], key[i%32], exchange[i%32], proof[i%32] = byte(i), byte(200-i), byte(100+i), byte(3*i)
 	}
-	return []any{
+	out := []any{
 		proto.Break{Cell: [3]int{1, 2, 3}, Size: 2},
 		proto.Break{Cell: [3]int{-1, 0, -2147483648}, Size: -5},
 		proto.Place{Cell: [3]int{2239, 127, 0}, Size: 4, Block: world.Brick},
@@ -210,6 +210,7 @@ func messages() []any {
 		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
 		Refused{Reason: Password},
 	}
+	return append(out, laterMessages()...)
 }
 
 func same(a, b any) bool {
