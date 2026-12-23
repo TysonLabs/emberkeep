@@ -1,0 +1,58 @@
+{
+  "$schema_version": 1,
+  "name": "road_roundel",
+  "size": [15, 15, 1],
+  "anchor": [7, 7, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "stone_dark"},
+    {"key": "b", "material": "stone"}
+  ],
+  "layers": [
+    [
+      "....aaaaaaa...."
+    ],
+    [
+      "..aabbbbbbbaa.."
+    ],
+    [
+      ".abbbbbbbbbbba."
+    ],
+    [
+      ".abbbbbbbbbbba."
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      "abbbbbbbbbbbbba"
+    ],
+    [
+      ".abbbbbbbbbbba."
+    ],
+    [
+      ".abbbbbbbbbbba."
+    ],
+    [
+      "..aabbbbbbbaa.."
+    ],
+    [
+      "....aaaaaaa...."
+    ]
+  ]
+}

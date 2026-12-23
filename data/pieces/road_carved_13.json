@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "name": "road_carved_13",
+  "size": [9, 9, 1],
+  "anchor": [4, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#aca89e"},
+    {"key": "b", "material": "stone_dark"}
+  ],
+  "layers": [
+    [
+      "...bbb..."
+    ],
+    [
+      "...aaa..."
+    ],
+    [
+      "..ababa.."
+    ],
+    [
+      ".aaaaaaa."
+    ],
+    [
+      "..aa.aa.."
+    ],
+    [
+      ".aa...aa."
+    ],
+    [
+      "aaa...aaa"
+    ],
+    [
+      "a.a...a.a"
+    ],
+    [
+      "a.a...a.a"
+    ]
+  ]
+}

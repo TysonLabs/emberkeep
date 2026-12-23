@@ -1,0 +1,42 @@
+{
+  "$schema_version": 1,
+  "name": "road_sign_11",
+  "size": [9, 9, 1],
+  "anchor": [4, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#96795a"},
+    {"key": "b", "colour": "#2a1c16"},
+    {"key": "c", "colour": "#e8b0a0"},
+    {"key": "d", "colour": "#f4ead6"}
+  ],
+  "layers": [
+    [
+      "..aaaaa.."
+    ],
+    [
+      ".aadddaa."
+    ],
+    [
+      ".aaabaaa."
+    ],
+    [
+      ".abaaaba."
+    ],
+    [
+      ".aaaaaaa."
+    ],
+    [
+      ".aa...aa."
+    ],
+    [
+      ".ac...ca."
+    ],
+    [
+      ".ac...ca."
+    ],
+    [
+      ".aa...aa."
+    ]
+  ]
+}
