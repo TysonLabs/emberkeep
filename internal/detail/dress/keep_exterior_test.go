@@ -140,7 +140,13 @@ func TestTheKeepsOutsideFitsItsShareOfTheQuads(t *testing.T) {
 			others = append(others, p)
 		}
 	}
-	without := detail.Inputs{Set: detail.NewSetOf(keepExtTypes(), others...), Pieces: in.Pieces}
+	types := keepExtTypes()
+	for b, name := range detail.BlockOwners() {
+		if r := types[b]; r == nil || r.Name() != name {
+			t.Fatalf("keepExtTypes has no row for %v (%s): its quads would be counted as the outside's", b, name)
+		}
+	}
+	without := detail.Inputs{Set: detail.NewSetOf(types, others...), Pieces: in.Pieces}
 	type built struct {
 		cell  detail.Cell
 		level detail.Level
@@ -181,7 +187,7 @@ func keepExtTypes() map[world.BlockID]detail.Recipe {
 	return map[world.BlockID]detail.Recipe{
 		world.KeepStone: stone{}, world.KeepStoneDark: stone{}, world.KeepStonePale: stone{}, world.LitWindow: stone{},
 		world.Timber: timber{}, world.Plaster: plaster{}, world.RoofTile: rooftile{}, world.Slate: rooftile{}, world.Planks: planks{},
-		world.Log: trees{}, world.Leaves: trees{}, world.Flagstone: roadsFlag{},
+		world.Log: trees{}, world.Leaves: trees{}, world.Flagstone: roadsFlag{}, world.EmberOre: cavernsEmber{},
 	}
 }
 

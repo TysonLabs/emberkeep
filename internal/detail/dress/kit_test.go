@@ -417,6 +417,7 @@ var kitBlockOwners = map[world.BlockID]string{
 	world.Log:           "trees",
 	world.Leaves:        "trees",
 	world.Flagstone:     "roads_flag",
+	world.EmberOre:      "ember_ore",
 }
 
 func TestEveryDressedBlockTypeHasItsOwnerWritten(t *testing.T) {

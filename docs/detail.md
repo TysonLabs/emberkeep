@@ -885,12 +885,13 @@ change that registers the type.
 | Planks | `planks` | HOUSE |
 | Log, leaves | `trees` ([Trees](trees.md)) | Trees and the forest |
 | Flagstone | `roads_flag` | Roads and bridges ([Roads](roads.md)) |
+| Ember ore | `ember_ore` | The caverns ([The caverns in fine detail](detail-caverns.md)) |
 | Grass, dirt, and every other type | none yet | Whoever registers it first, with a row here. Ground and water are expected to take grass and dirt |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
 Keep about every block where two boxes overlap (`Set.Claimers`): today
-725 places, 1,042 overlapping pairs, no block claimed twice.
+733 places, 1,067 overlapping pairs, no block claimed twice.
 
 | Place | Box | Owner |
 |---|---|---|
@@ -902,6 +903,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | The Rim Road, every lane, the Causeway's deck and parapets, the climb's and the sky bridges' decks and copings (`roads`; [Roads, lanes and bridges](roads.md)) | An arc of the ring, 32 blocks of a lane, a ledge or a bridge, each its own box | Roads and bridges |
 | The dungeons' rooms and the training grounds (`halls`; worlds of their own, [Fine detail: dungeons and grounds](detail-halls.md)) | A run's rooms, from the floor to the roof; the grounds' floor and wall | Dungeons and grounds |
+| The caverns: the hall under the Keep, its floor, the Ember Root, two tunnels, two wells, and the caverns under the land | [The caverns in fine detail](detail-caverns.md), "How it is made" | The caverns |
 
 The rows without a recipe yet are the architect's proposal: the owner or
 the orchestrator may give those places to other builders, and the table

@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 722 pieces, 81,739 faces at every
-voxel and 59,275 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 724 pieces, 81,862 faces at every
+voxel and 59,384 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -30,9 +30,9 @@ A change of a piece updates its row here in the same pull request.
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,948 |
 | [Trees and the forest](#trees-and-the-forest) | `trees_` | 44 | 2,471 | 2,026 |
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
-| [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,295 |
+| [Caverns](#caverns) | `caverns_` | 29 | 2,033 | 1,404 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
-| All | | 722 | 81,739 | 59,275 |
+| All | | 724 | 81,862 | 59,384 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -779,6 +779,7 @@ The caverns under the land, and what the lamplighter left there.
 | `caverns_family` | 16 x 16 x 1 | 0, 0, 0 | 138 | 71 | glows |
 | `caverns_hands` | 16 x 16 x 1 | 0, 0, 0 | 140 | 55 |  |
 | `caverns_jar` | 8 x 15 x 8 | 4, 14, 4 | 54 | 50 | glows |
+| `caverns_jar_arm` | 8 x 19 x 14 | 4, 18, 0 | 70 | 65 | glows |
 | `caverns_kettle` | 16 x 14 x 16 | 8, 0, 8 | 99 | 75 | glows |
 | `caverns_knee` | 3 x 16 x 16 | 1, 15, 0 | 38 | 43 |  |
 | `caverns_oilcan` | 12 x 12 x 6 | 3, 0, 3 | 63 | 35 |  |
@@ -792,6 +793,7 @@ The caverns under the land, and what the lamplighter left there.
 | `caverns_tip_a` | 12 x 14 x 12 | 6, 0, 6 | 53 | 44 | glows |
 | `caverns_tip_b` | 10 x 10 x 10 | 4, 0, 4 | 33 | 33 | glows |
 | `caverns_tip_c` | 12 x 12 x 8 | 6, 0, 4 | 57 | 30 | glows |
+| `caverns_tip_dawn` | 12 x 14 x 12 | 6, 0, 6 | 53 | 44 | glows |
 | `caverns_toe` | 48 x 6 x 12 | 0, 0, 6 | 71 | 54 |  |
 | `caverns_wish_cup` | 8 x 7 x 8 | 4, 0, 4 | 64 | 36 | glows |
 | `caverns_wish_cup_tipped` | 8 x 8 x 10 | 4, 0, 4 | 64 | 42 | glows |
