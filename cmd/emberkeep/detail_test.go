@@ -16,6 +16,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -894,7 +895,8 @@ func TestANilViewIsDetailOff(t *testing.T) {
 	v.reset()
 	v.unload()
 	v.close()
-	v.enter(worldgen.New(1, 1), true)
+	v.leave()
+	v.enter(proto.Land, worldgen.New(1, 1))
 	if v.dresser(lit) != nil || v.source(detail.Cell{}, true, false) != nil || v.holding() || !v.settled() || v.takeAgain() || v.want([3]float64{}, nil, nil) != nil {
 		t.Fatal("a nil view does something")
 	}
@@ -1149,5 +1151,99 @@ func TestSheetsAreDrawnOnlyTowardsACellThatIsNotInDetail(t *testing.T) {
 	f.v.forget([]detail.Cell{west.cell})
 	if f.card.live != 0 || f.v.quads != 0 {
 		t.Errorf("with both forgotten: %d meshes on the card and %d quads held", f.card.live, f.v.quads)
+	}
+}
+
+// testRing is a place of the tests' own in the training grounds: it
+// dresses the wall, and keeps the floor as it is drawn today.
+type testRing struct{ lo, hi [3]int }
+
+func (testRing) Name() string                               { return "test_ring" }
+func (r testRing) Bounds() (lo, hi [3]int)                  { return r.lo, r.hi }
+func (testRing) Claims(c *detail.Context) bool              { return c.Block == world.Brick }
+func (testRing) Plain(c *detail.Context) bool               { return c.Block == world.Sand }
+func (testRing) Dress(_ *detail.Context, out *detail.Block) { out.Grid.Fill(detail.Stone) }
+
+// testRingMade counts the times the ring was made from a world.
+var testRingMade int
+
+func init() {
+	detail.RegisterRealm("test_ring", detail.RealmGrounds, func(w *world.World) []detail.Place {
+		testRingMade++
+		if w.At(80, 8, 80) != world.Brick {
+			return nil // not whole: there is no wall yet
+		}
+		return []detail.Place{testRing{[3]int{80, 0, 80}, [3]int{112, 20, 112}}}
+	})
+}
+
+// TestAnotherWorldGetsItsOwnPlaces: going to the training grounds drops
+// the land's recipes at once and takes up the grounds' when they are
+// whole; the wall is then drawn in detail and the sand as today; and the
+// way home gives the land's recipes again.
+func TestAnotherWorldGetsItsOwnPlaces(t *testing.T) {
+	f := newDetailFixture(t, detail.High)
+	f.floor(100, 110, 10, 100, 110)
+	f.mesh([3]int{3, 0, 3})
+	f.settle([3]float64{105, 12, 105})
+	if len(f.shown()) == 0 {
+		t.Fatal("nothing is drawn in detail before leaving")
+	}
+
+	f.s.where, f.s.chunks = map[[3]int]int{}, nil
+	f.v.leave()
+	if len(f.v.cells) != 0 || f.card.live != 0 {
+		t.Fatalf("%d cells and %d meshes are kept of the world that was left", len(f.v.cells), f.card.live)
+	}
+	if f.v.dresser(lit) != nil {
+		t.Fatal("a world that has not come has recipes")
+	}
+
+	*f.w = world.World{}
+	for x := 80; x < 112; x++ {
+		for z := 80; z < 112; z++ {
+			f.w.Set(x, 7, z, world.Sand)
+			if x == 80 || x == 111 || z == 80 || z == 111 {
+				f.w.Set(x, 8, z, world.Brick)
+			}
+		}
+	}
+	was := testRingMade
+	f.v.enter(proto.Grounds, worldgen.Land{})
+	if testRingMade != was+1 {
+		t.Fatalf("the grounds' places were made %d times, want once", testRingMade-was)
+	}
+	walls, sand := 0, 0
+	for x := 80; x < 112; x++ {
+		for z := 80; z < 112; z++ {
+			for y := 0; y < 20; y++ {
+				switch f.w.At(x, y, z) {
+				case world.Brick:
+					if f.v.in.Set.Dresses(f.w, x, y, z) {
+						walls++
+					}
+				case world.Sand:
+					if f.v.in.Set.Dresses(f.w, x, y, z) {
+						sand++
+					}
+				}
+			}
+		}
+	}
+	if walls == 0 || sand != 0 {
+		t.Fatalf("%d blocks of the wall and %d of the sand are dressed, want some and none", walls, sand)
+	}
+	f.mesh([3]int{2, 0, 2}, [3]int{2, 0, 3}, [3]int{3, 0, 2}, [3]int{3, 0, 3})
+	f.settle([3]float64{96, 10, 96})
+	if len(f.shown()) == 0 {
+		t.Fatal("the wall of the grounds is not drawn in detail")
+	}
+
+	f.v.leave()
+	f.v.enter(proto.Dungeon, worldgen.Land{})
+	for _, p := range f.v.in.Set.Places() {
+		if p.Name() == "test_ring" {
+			t.Fatal("a dungeon has the grounds' place")
+		}
 	}
 }

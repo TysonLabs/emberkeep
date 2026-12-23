@@ -2137,7 +2137,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
 			sc.clear()
-			sc.detail.enter(g.land, g.at.realm == proto.Land) // the new world's recipes
+			sc.detail.leave() // its recipes with it: the new world's come when it is whole
 			if g.at.realm == proto.Land {
 				sc.setLand(g.land)
 			} else {
@@ -2147,6 +2147,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.at.arrived {
 			// The new world has come whole: draw it, from the player outwards.
 			g.at.arrived = false
+			// A chunk may already be meshing with no recipes (a carve or a
+			// regrowth in the frame the last chunk came): take it now, so
+			// it does not come after the mesh with them.
+			sc.settle()
+			sc.detail.enter(g.at.realm, g.land)
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()

@@ -27,24 +27,49 @@ import (
 //     and the bench's numbers.
 
 // detailInputs gives what detail.Build needs for world w on land l: the
-// recipes of this world (with the Keep's places, if the land has a Keep),
-// the game's pieces, and the light of the lit look. Call it once for a
-// world, before detail.Palette.
+// recipes of the land (with the Keep's places, if it has a Keep), the
+// game's pieces, and the light of the lit look. Call it before
+// detail.Palette.
 func detailInputs(w *world.World, l worldgen.Land) (detail.Inputs, error) {
 	pieces, err := detail.ShippedPieces()
 	if err != nil {
 		return detail.Inputs{}, err
 	}
-	var site *detail.Site
-	if _, _, _, _, ok := l.KeepFar(); ok {
-		x, y, z := l.KeepOrigin()
-		site = &detail.Site{Plan: keep.MustShipped(), X: x, Y: y, Z: z}
-	}
 	return detail.Inputs{
-		Set:    detail.NewSet(site),
+		Set:    detailSet(proto.Land, w, l),
 		Pieces: pieces,
 		Light:  func(cx, cy, cz int) detail.Light { return mesh.NewLighter(w, cx, cy, cz) },
 	}, nil
+}
+
+// detailRealm gives detail's name of a world of the protocol's.
+func detailRealm(world int) detail.Realm {
+	switch world {
+	case proto.Land:
+		return detail.RealmLand
+	case proto.Grounds:
+		return detail.RealmGrounds
+	case proto.Dungeon:
+		return detail.RealmDungeon
+	case proto.Workshop:
+		return detail.RealmWorkshop
+	}
+	return detail.RealmOther
+}
+
+// detailSet gives the recipes of world w, which is realm of the
+// protocol's (proto.Land and the others): the land's have the Keep's
+// places, where l has a Keep; a dungeon's and the grounds' have those the
+// recipes find in w itself, so w must have come whole.
+func detailSet(realm int, w *world.World, l worldgen.Land) *detail.Set {
+	var site *detail.Site
+	if realm == proto.Land {
+		if _, _, _, _, ok := l.KeepFar(); ok {
+			x, y, z := l.KeepOrigin()
+			site = &detail.Site{Plan: keep.MustShipped(), X: x, Y: y, Z: z}
+		}
+	}
+	return detail.NewSetFor(detailRealm(realm), w, site)
 }
 
 // detailDresser gives the chunk mesher's question for a Set: the faces of

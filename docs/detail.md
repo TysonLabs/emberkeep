@@ -165,7 +165,8 @@ it.
   block, and a gap would show nothing);
 - at least one of its six sides can be seen (so buried rock costs nothing);
 - a recipe claims it: first a **place's** recipe whose box holds it, then
-  its **block type's** recipe.
+  its **block type's** recipe. A place may also keep it plain
+  (`Plainer`, under "Recipes"): then nobody dresses it.
 
 Whether a block is dressed depends **only on the block and the six blocks
 that touch its sides**. That is why `Claims` may read no other
@@ -254,6 +255,24 @@ type Place interface { Recipe; Bounds() (lo, hi [3]int) }
   gives one `Place` for each house of the plan. It may know more than the
   blocks do (which wall is the front, where the door is) and so place
   shutters, a sign, a door leaf standing open.
+
+- **A world that is not the land** (the training grounds, a dungeon, the
+  workshop) has no plan of the Keep. Its places are registered with
+  `detail.RegisterRealm("halls_dungeon", detail.RealmDungeon, func(w *world.World) []detail.Place)`
+  (or `RealmGrounds`, `RealmWorkshop`). The function is called once each
+  time such a world is entered, when all of its chunks have come and
+  before any is meshed (`detail.NewSetFor`, `detailView.enter`), and finds
+  its places in the blocks of `w`. It reads only blocks that stay while
+  the world is open (a dungeon's walls, not its doors) and does not keep
+  `w`. The Keep's places are never in these worlds, and these places
+  never on the land. Block types' recipes work in every world.
+- **A place may keep blocks plain** (`detail.Plainer`): for a block where
+  `Plain(c)` is true, neither the place nor any block type's recipe is
+  asked, and the block is drawn as today. A fight's floor is kept so: no
+  tuft or pebble lies over a warning. `Plain` is asked before `Claims` and
+  keeps its rules (cheap; only the block and the six that touch it). To
+  `Set.Claimers`, and so to "one block, one place", keeping a block plain
+  is claiming it.
 
 ### Rules for a recipe
 

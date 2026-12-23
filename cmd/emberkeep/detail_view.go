@@ -165,22 +165,26 @@ func newDetail(w *world.World, l worldgen.Land, quality detail.Quality) (*detail
 	return v, nil
 }
 
-// enter makes the view that of another world in w: nothing of the old one
-// is kept, and the recipes are the new world's. onLand says the world is
-// the land, which has the Keep's places; any other has only the block
-// types' recipes.
-func (v *detailView) enter(l worldgen.Land, onLand bool) {
+// leave drops the world the player left: no cell of it is kept, and no
+// recipe. Until enter, every chunk is meshed as with detail off.
+func (v *detailView) leave() {
 	if v == nil {
 		return
 	}
 	v.unload()
-	set := detail.NewSet(nil)
-	if onLand {
-		if in, err := detailInputs(v.world, l); err == nil {
-			set = in.Set
-		}
+	v.in.Set = nil
+}
+
+// enter takes up the recipes of the world the player is now in (a world
+// of the protocol's: proto.Land and the others). Call it when that world
+// has come whole and before it is meshed: the places of a dungeon and of
+// the grounds are found in its blocks.
+func (v *detailView) enter(realm int, l worldgen.Land) {
+	if v == nil {
+		return
 	}
-	v.in.Set = set
+	v.unload()
+	v.in.Set = detailSet(realm, v.world, l)
 }
 
 // setQuality takes up the Detail setting. Between Off and any other the
