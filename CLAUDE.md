@@ -107,6 +107,9 @@ game design, the architecture decisions, and the roadmap.
 - Any work on a screen, in the game or the launcher, follows `docs/ui.md`:
   its tokens, its interaction rules and its work packages. Where a
   reference picture there and `docs/design.md` differ, the game design wins.
+- Spoken lines are made only with `tools/speech/speech.py`, by the rules in
+  `docs/speech.md`: always copy the character's kept voice, never a real person's.
+  Run `python3 tools/speech/speech.py check` after changing a line.
 - The base branch is `main`.
 - Emberkeep is an original game. Do not use names, characters, art, or text
   from other games.
