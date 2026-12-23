@@ -177,8 +177,13 @@ func (g *game) followTrails(dt float64, arms *figure.FirstPerson, body *figure.F
 		low, tip, ok = body.BladeLine()
 	}
 	g.trail.Follow(dt, laying && ok, low, tip)
-	if !ok && body != nil {
-		_, _, tip, ok = body.BowString() // the hand that draws
+	if !ok { // a bow: where its string is held
+		switch {
+		case arms != nil:
+			tip, ok = arms.BowNock()
+		case body != nil:
+			tip, ok = body.BowNock()
+		}
 	}
 	g.tipAt(me, tip, ok)
 }

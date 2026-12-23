@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -117,5 +118,30 @@ func TestFourCastersKeepUnderTheCapsOnLow(t *testing.T) {
 	}
 	if len(g.others) != 3 {
 		t.Errorf("%d friends, want 3", len(g.others))
+	}
+}
+
+// A bow has no tip in the right hand: its gather is where the string is
+// held, in third person and in first.
+func TestABowGathersWhereItsStringIsHeld(t *testing.T) {
+	was, had := models, starters
+	models, starters = figure.Shapes(), figure.StarterItems(false)
+	t.Cleanup(func() { models, starters = was, had })
+	g := fighter()
+	g.mode = fighting
+	g.wield(progress.Bow)
+	arms, body := g.viewmodel(g.cam), g.ownBody()
+	if arms == nil {
+		t.Fatal("no arms in first person")
+	}
+	g.followTrails(1.0/60, nil, body)
+	want, ok := body.BowNock()
+	if got, kept := g.tips[me]; !ok || !kept || got != want {
+		t.Errorf("third person: the tip is %v (%v), want the nock %v (%v)", got, kept, want, ok)
+	}
+	g.followTrails(1.0/60, arms, nil)
+	want, ok = arms.BowNock()
+	if got, kept := g.tips[me]; !ok || !kept || got != want {
+		t.Errorf("first person: the tip is %v (%v), want the nock %v (%v)", got, kept, want, ok)
 	}
 }

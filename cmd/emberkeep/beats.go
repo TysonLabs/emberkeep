@@ -73,7 +73,7 @@ func (g *game) nearMend(at [3]float64, radius float64) bool {
 }
 
 // tipAt keeps where a keeper's weapon ends as it is drawn: the blade's or
-// the staff's tip, or the hand that draws a bow. Their gather plays there.
+// the staff's tip, or where a bow's string is held. Their gather plays there.
 func (g *game) tipAt(who int, tip [3]float64, ok bool) {
 	if !ok {
 		delete(g.tips, who)

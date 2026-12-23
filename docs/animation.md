@@ -1214,7 +1214,7 @@ ability has at most one ribbon.
 A skill's blow is told of from its start (`Anchor.Timed`, `Since`,
 `HitAt`), so its effect plays in order: `gather_sword_shield`,
 `gather_bow`, `gather_fire_staff` or `gather_ember_censer` at the
-weapon's tip (a bow's at the drawing hand), then its own. A blow given up before its hit lands nothing, and one heard
+weapon's tip (a bow's where its string is held), then its own. A blow given up before its hit lands nothing, and one heard
 of late starts at its hit. The other effects start as the thing they
 follow does. The game tells whose each effect is and the level of the
 weapon (`cmd/emberkeep/beats.go`). **Not yet:** the protocol does not
