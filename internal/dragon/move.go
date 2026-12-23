@@ -178,7 +178,7 @@ var clips = map[string]*clip{
 		},
 	},
 	LookUp: {
-		base: &asleep, long: 6.2, then: Idle, fade: 0.5, eyes: EyesShut, mouth: MouthSmile,
+		base: &asleep, long: 6.2, then: Idle, fade: 1.0, eyes: EyesShut, mouth: MouthSmile,
 		keys: []key{
 			{at: 0, set: map[int]V3{sHead: asleep[sHead], sTurn: asleep[sTurn], sNeck: asleep[sNeck], sEarR: asleep[sEarR], sEarL: asleep[sEarL], sBrow: {}, sGaze: {0, -0.4, 0},
 				sHandR: asleep[sHandR], sElbowR: asleep[sElbowR], sPointR: asleep[sPointR], sHandL: asleep[sHandL], sTail: asleep[sTail], sBreath: asleep[sBreath]}},
@@ -288,6 +288,7 @@ type Dragon struct {
 	move  string
 	t     float64 // in this movement
 	was   stance  // what it left
+	fade  float64 // how long it takes to leave it
 	phase float64 // of the breath
 	age   float64
 }
@@ -311,8 +312,20 @@ func (d *Dragon) Play(move string) bool {
 		return true
 	}
 	d.was, _, _ = d.now()
-	d.move, d.t = move, 0
+	d.start(move)
 	return true
+}
+
+// start begins a movement. The further the head and the paws have to go, the
+// longer it takes: nothing about it is sudden.
+func (d *Dragon) start(move string) {
+	c := clips[move]
+	to, _, _ := c.at(0)
+	far := 14 * length(sub(to[sFace], d.was[sFace]))
+	for _, i := range [3]int{sHead, sHandR, sHandL} {
+		far = max(far, length(sub(to[i], d.was[i])))
+	}
+	d.move, d.t, d.fade = move, 0, max(c.fade, far*0.12)
 }
 
 // Move is the movement it makes now.
@@ -340,15 +353,15 @@ func (d *Dragon) Update(dt float64) {
 	d.t += dt
 	if c := clips[d.move]; c.then != "" && d.t >= c.long {
 		d.was, _, _ = d.now()
-		d.move, d.t = c.then, 0
+		d.start(c.then)
 	}
 }
 
 func (d *Dragon) now() (s stance, eyes, mouth string) {
 	c := clips[d.move]
 	s, eyes, mouth = c.at(d.t)
-	if d.t < c.fade {
-		k := ease(d.t / c.fade)
+	if d.t < d.fade {
+		k := ease(d.t / d.fade)
 		s = d.was.mix(&s, k)
 	}
 	if c.blink && eyes == EyesOpen {

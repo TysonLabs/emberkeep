@@ -138,7 +138,7 @@ func (v *dragonView) matrix(b dragon.Placed, off [3]float64) rl.Matrix {
 }
 
 // ready says that all of it is on the graphics card. Until then draw puts
-// one part there each frame.
+// a part there each frame.
 func (v *dragonView) ready() bool {
 	return v != nil && len(v.parts[0]) > 0 && len(v.wait[0])+len(v.wait[1]) == 0
 }
