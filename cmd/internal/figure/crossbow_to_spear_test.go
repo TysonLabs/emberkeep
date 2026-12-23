@@ -80,7 +80,7 @@ func TestTheCrossbowToTheSpearLoad(t *testing.T) {
 func stanceOf(t *testing.T, id, part string) *pose.Action {
 	t.Helper()
 	name := strings.ReplaceAll(id, "_", "-") + "-" + part + ".json"
-	b, err := os.ReadFile(filepath.Join("..", "..", "..", "data", "later", "animation", name))
+	b, err := os.ReadFile(filepath.Join("later", name))
 	if err != nil {
 		t.Fatal(err)
 	}
