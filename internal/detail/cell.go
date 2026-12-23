@@ -111,8 +111,11 @@ type Dressed struct {
 	// quads for each (ShellBudget).
 	Faces int
 	// Places are the pieces placed by the cell's own blocks, in the
-	// order the blocks are gone through: y, then z, then x.
+	// order the blocks are gone through: y, then z, then x. After them
+	// come those that players put in the cell (FittingsIn).
 	Places []Placement
+	// fittings are the players' own: the last of Places.
+	fittings []Fitted
 
 	blocks [dressedSide * dressedSide * dressedSide]*Block
 	// base is the base material of a block there that is opaque, dressed
@@ -159,20 +162,23 @@ func (d *Dressed) Backing(x, y, z int) (m Material, holed bool) {
 	return d.base[i], d.holed[i]
 }
 
-// Dress runs the recipes over one cell. It only reads the world. A cell
-// whose chunk holds nothing comes back with Count 0 at once.
+// Dress runs the recipes over one cell, and adds the players' own pieces.
+// It only reads the world. A cell whose chunk holds nothing comes back with
+// Count 0 at once.
 func Dress(w *world.World, s *Set, cell Cell) *Dressed {
-	return dress(w, s, cell, true, false, nil)
+	return DressAt(w, s, cell, Full)
 }
 
 // DressAt is Dress for a level: at Coarse the blocks of a recipe that is
 // PlainWhenCoarse are not dressed. They count as the whole plain blocks
 // the client draws for them there.
 func DressAt(w *world.World, s *Set, cell Cell, level Level) *Dressed {
-	return dress(w, s, cell, true, level == Coarse, nil)
+	d := dress(w, s, cell, true, level == Coarse, nil)
+	d.addFittings(FittingsIn(w, cell))
+	return d
 }
 
-// dress is Dress. Without rim only the cell's own blocks are dressed,
+// dress is Dress without the players' pieces. Without rim only the cell's own blocks are dressed,
 // which is enough for its pieces. stop, if not nil, is asked for each
 // layer of blocks, and a true answer gives nil. coarse leaves the blocks
 // of a recipe that is PlainWhenCoarse as plain blocks.

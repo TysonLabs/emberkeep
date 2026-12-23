@@ -8,13 +8,15 @@ import (
 // showFine sets up a picture of fine building (#459 part 5), for -menu with
 // -workshop -demo: the Small Things of the Build Library (librarysmall), a
 // lantern about to go where -point aims (small), a barrel there (smallfloor),
-// a lantern just placed there (smalldone), and paint (paint). It reports
+// a table lamp just placed there (smalldone: run places it, and meshes the
+// chunks again), and paint (paint). It reports
 // whether what is one of them.
 func showFine(g *game, what string) bool {
 	lantern := proto.BarSlot{Kind: proto.BarFitting, Index: int(world.LitFitting)}
+	table := proto.BarSlot{Kind: proto.BarFitting, Index: int(world.LitFitting) + 2}
 	hold := func(item proto.BarSlot) {
 		bar := proto.DefaultBar()
-		bar[2], bar[5] = item, proto.BarSlot{Kind: proto.BarFitting, Index: int(world.LitFitting) + 2}
+		bar[2], bar[5] = item, table
 		g.setBar(bar)
 		g.pickBar(2)
 		g.holdSmall()
@@ -25,13 +27,12 @@ func showFine(g *game, what string) bool {
 		hold(lantern)
 		g.toggleLibrary()
 		g.library.tab = libSmall
-	case "small", "smalldone":
+	case "small":
 		hold(lantern)
 		aim()
-		if what == "smalldone" {
-			g.placeSmall()
-			aim()
-		}
+	case "smalldone":
+		hold(table)
+		aim()
 	case "smallfloor":
 		hold(proto.BarSlot{Kind: proto.BarFitting, Index: 7})
 		aim()

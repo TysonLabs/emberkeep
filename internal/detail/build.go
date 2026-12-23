@@ -9,7 +9,8 @@ import (
 // Inputs is what Build needs besides the world. None of it changes while
 // Builds run, so they may run side by side.
 type Inputs struct {
-	// Set is the world's recipes. nil builds nothing.
+	// Set is the world's recipes. nil dresses no block: only what players
+	// put up themselves is made (PartFittings).
 	Set *Set
 	// Pieces is the pieces a Placement may name. nil places none.
 	Pieces *Library
@@ -24,7 +25,7 @@ type Inputs struct {
 	PaletteRows int
 }
 
-// Parts names the two parts of a cell's detail, which are made, kept and
+// Parts names the parts of a cell's detail, which are made, kept and
 // drawn apart (CellMesh).
 type Parts uint8
 
@@ -33,10 +34,17 @@ const (
 	// PartShell is the faces of the small cubes. Full and Fine have the
 	// same shell; Coarse has its own.
 	PartShell Parts = 1 << iota
-	// PartPieces is the faces of the placed pieces: whole at Full, at
-	// half fineness at Fine, none at Coarse.
-	PartPieces
-	PartsAll = PartShell | PartPieces
+	// PartPlaced is the faces of the pieces the recipes place: whole at
+	// Full, at half fineness at Fine, none at Coarse.
+	PartPlaced
+	// PartFittings is the faces of the pieces that players put on their
+	// builds (world.Fitting), at the same levels. They need no recipe and
+	// no dressed block. The client keeps them apart: they stay drawn
+	// while the cell's blocks change (docs/detail.md, "Players' pieces").
+	PartFittings
+	// PartPieces is every piece.
+	PartPieces = PartPlaced | PartFittings
+	PartsAll   = PartShell | PartPieces
 )
 
 // Remake says which parts of a cell differ between two levels: what to
@@ -95,8 +103,11 @@ type CellMesh struct {
 	// recess runs on and a sheet would stand across it.
 	Sheets [len(Sides)][]Quad
 	// Pieces is the faces of the placed pieces: at Full every voxel, at
-	// Fine each piece at half fineness, at Coarse none.
+	// Fine each piece at half fineness, at Coarse none. The players' own
+	// come after the recipes'.
 	Pieces []Quad
+	// Fittings says which of Pieces each of the players' own is.
+	Fittings []FittingQuads
 	// ShellArrays and PieceArrays are Shell and Pieces as vertex arrays
 	// ready for the graphics card (Vertices), made when
 	// Inputs.PaletteRows is set.
@@ -188,27 +199,33 @@ func Build(w *world.World, in Inputs, cell Cell, level Level) *CellMesh {
 // asked for. It gives nil if stop said so on the way.
 func buildCell(w *world.World, in Inputs, j Job, stop func() bool, light func() Light) *CellMesh {
 	out := &CellMesh{Cell: j.Cell, Level: j.Level, Parts: j.Parts}
-	if j.Level == Plain || j.Level >= levels || in.Set == nil || j.Parts == 0 {
+	if j.Level == Plain || j.Level >= levels || j.Parts == 0 {
 		return out
 	}
-	// The pieces need only the cell's own blocks.
-	d := dress(w, in.Set, j.Cell, j.Parts&PartShell != 0, j.Level == Coarse, stop)
-	if d == nil {
-		return nil
+	d := &Dressed{Cell: j.Cell, stop: stop}
+	if in.Set != nil && j.Parts&(PartShell|PartPlaced) != 0 {
+		// The pieces need only the cell's own blocks.
+		if d = dress(w, in.Set, j.Cell, j.Parts&PartShell != 0, j.Level == Coarse, stop); d == nil {
+			return nil
+		}
+		if j.Parts&PartPlaced == 0 {
+			d.Places = nil
+		}
+	}
+	if j.Parts&PartFittings != 0 {
+		d.addFittings(FittingsIn(w, j.Cell))
 	}
 	out.Blocks, out.Faces = d.Count, d.Faces
-	if d.Count == 0 {
-		return out
-	}
-	if j.Parts&PartShell != 0 {
+	if d.Count > 0 && j.Parts&PartShell != 0 {
 		out.Shell, out.Sheets = meshShellParts(d, light(), j.Level)
 		if d.Stopped() {
 			return nil
 		}
 	}
-	if j.Parts&PartPieces != 0 && j.Level >= Fine {
+	if len(d.Places) > 0 && j.Level >= Fine {
 		if in.Pieces != nil {
 			out.Pieces, out.Missing = meshPieces(d, in.Pieces, light(), j.Level == Fine)
+			out.Fittings = d.fittingQuads(in.Pieces, j.Level == Fine)
 		} else {
 			out.Missing = len(d.Places)
 		}

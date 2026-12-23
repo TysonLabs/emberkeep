@@ -126,14 +126,19 @@ func plainLight(_ [3]int, s *side) [2][2][3]uint8 {
 // line: join) are joined into rectangles, as
 // large as they go (a greedy mesh): a flat field is a few large faces,
 // not one per block. The shader lays the tile once per block across a
-// joined face (Mesh.Repeats), so the picture is the same.
-func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, light, waterLight cornerLight, dressed Dresser) {
+// joined face (Mesh.Repeats), so the picture is the same. It reports false
+// when it was stopped.
+func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, light, waterLight cornerLight, o *Options) bool {
+	dressed := o.Dressed
 	const n = world.ChunkSize
 	var opaque, water, dress [n][n]blockFace // [up][right], one slice
 	for i := range sides {
 		s := &sides[i]
 		na, ra, ua := axisOf(s.normal), axisOf(s.right), axisOf(s.up)
 		for depth := 0; depth < n; depth++ {
+			if o.stopped() {
+				return false
+			}
 			anyOpaque, anyWater, anyDress, anyNear := false, false, false, false
 			for v := 0; v < n; v++ {
 				for u := 0; u < n; u++ {
@@ -198,6 +203,7 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 			}
 		}
 	}
+	return true
 }
 
 // joinParts is join for the faces of dressed blocks: each goes to the

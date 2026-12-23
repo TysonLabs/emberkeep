@@ -179,10 +179,13 @@ cube is missing. That includes a dressed neighbour (`detail`'s `covers`).
 
 **A fitting** goes through the detail renderer as a piece:
 `detail.FittingPlacement` gives its place, and `Dressed.Places` holds it
-after the recipes' own. A cell with a fitting and nothing dressed must be
-made too. The ghost is the same piece, drawn see-through.
+after the recipes' own. The client keeps the fittings of a cell apart from
+the recipes' pieces (`detail.PartFittings`): a block edited beside a lamp
+drops the cell to plain, and the lamp must not blink. A cell with a fitting
+and nothing dressed is made too. The ghost is the same piece, drawn
+see-through.
 
-**Distance.** (The drawing builder's.)
+**Distance.**
 
 | How far | Mixed and chipped blocks | Fittings |
 |---|---|---|
@@ -191,8 +194,10 @@ made too. The ghost is the same piece, drawn see-through.
 | further | half fineness: cubes of 12 cm, the most common type of each 2 x 2 x 2 | not drawn; their light stays |
 
 The half-fine faces are apart from the rest of the chunk's
-(`ChunkMesh`, a part a cell, as `Dressed` is). With Detail off, fittings are
-still drawn, at half fineness, to 32 blocks. **Budgets**: a plot with 4,096
+(`ChunkMesh`, a part a cell, as `Dressed` is). A cube of 12 cm is kept when
+2 or more of its 8 small cubes are filled; the lowest block ID wins a tie.
+With Detail off, every cube is drawn to 96 blocks, and fittings are still
+drawn, at half fineness, to 32 blocks. **Budgets**: a plot with 4,096
 fittings holds the frame time of [Fine detail](detail.md) on each preset; a
 plot of noise is at most 300,000 faces beyond 96 blocks; and "One click"
 below.
@@ -202,7 +207,8 @@ below.
 The limit is on the whole click and not on one chunk: **at most 16 ms of the
 frame it is in**, near a lamp and at a chunk's corner too, for a house in
 stripes. That includes the wait for a chunk the workers have in hand
-(`scene.settle`).
+(`scene.settle`): it calls those jobs off (`mesh.Options.Stop`) and does not
+wait for them, except for a chunk called off twice before.
 
 - An edit says which chunks must be drawn again at once (`Edit.Now`: their
   faces changed) and which may follow (`Edit.Later`: only their light may have
@@ -217,9 +223,10 @@ Measured with `go test -run xxx -bench ClickNearALamp ./internal/mesh` on 23
 December 2026 (M3 Max, loaded, one core, twice): in a house with a lamp where
 8 chunks meet, a click made all 8 again in 64 to 67 ms; now it makes 1, in
 8 to 12 ms. For a whole block at the corner of its chunk it is 4 chunks, 30
-ms: **over the limit**. The drawing builder makes the chunks of `Now` side by
-side on the workers and waits for them, and shows the time of the whole
-click. A slow laptop is not measured.
+ms: over the limit. So the chunks of `Now` are made side by side on the
+workers, and the frame waits for them: the whole click is then 9 ms on 16
+cores, without the graphics card (`BenchmarkOneClick`; F3 shows it). A slow
+laptop is not measured.
 
 ## Edits
 
@@ -367,7 +374,7 @@ and pictures named here are shown.
 |---|---|---|
 | **world** | `internal/world`, `internal/physics`, `internal/flow`, `internal/view` | **First:** keep Parts by chunk, not in one map for the world: `partsIn` looks at every Part there is for each chunk that has one, so joins and autosaves are slow ("What the server may spend"). Then lower the memory of a mixed block (4.9 MiB a plot). Fuzz `LoadCell`. Test bodies on mixed blocks. The API and the bytes stay |
 | **server** | `internal/server`, `internal/proto`, `internal/wire`, `internal/host`, `internal/workshop`, `cmd/emberkeep-server`, `cmd/launcher`, `docs/server.md` | Done: the three requests, with `Server.rules`; `Cell` for an edit of one block; undo on the land, also when water moved (`landundo.go`); the workshop's steps for them. Contract: `fine_contract_test.go`, with the tag off |
-| **drawing** | `internal/mesh`, `internal/detail` (but not `dress/`), `cmd/emberkeep/detail*.go` (`detail.go` too), `scene.go`, `upload.go`, `remesh.go`, `ghost.go`, `thumbs.go` and their tests, `docs/detail.md` | Fittings in the cells; both kinds of distance; fittings with Detail off; the ghost (`ghostWorld` keeps only cells with a block) and the Library's pictures of a fitting; "One click". Contract: `internal/detail/fittings_contract_test.go` |
+| **drawing** | `internal/mesh`, `internal/detail` (but not `dress/`), `cmd/emberkeep/detail*.go` (`detail.go` too), `scene.go`, `upload.go`, `remesh.go`, `ghost.go`, `thumbs.go` and their tests, `docs/detail.md` | Done: fittings in the cells; both kinds of distance; fittings with Detail off; the ghost and the Library's pictures of a fitting, which the tools use; "One click". Contract: `internal/detail/fittings_contract_test.go` |
 | **tools** | the rest of `cmd/emberkeep` (`main.go`, `online.go`, `library.go`, `buildbar.go`, `buildinput.go`, `toolbar.go`, `boxtools.go`, `placing.go`, `preview.go`, `pick.go`, `undo.go`), `docs/ui.md`, `docs/playtest.md`, and this file | "The player's tools", all of it. The base has the rule of the left button (`leftHold`), `game.rules`, `game.planCopy` with `game.mirror` for J to turn on, and takes `Cell` and `StepAside`. Contract: `finetools_contract_test.go` |
 | **pieces** | `internal/fitting`, `data/fittings`, new files in `data/pieces` (but not `builds_*`), `docs/pieces.md`, `docs/tooling.md` | Done: 103 kinds that families want, in the six groups, with 23 new pieces (`home_*`). Each stands, hangs or leans right on its mount, and the tests of `Seat` run over every kind |
 | **builds** | `internal/build`, `internal/detail/dress/builds*.go`, `data/pieces/builds_*.json` | The dress of the blocks players build with and of the plots' hearths (the `player-builds` spec). Rules of `internal/build` as others need them; `BenchmarkStamp` for a room of mixes |
@@ -404,14 +411,15 @@ Built and tested: the mixed block, the fitting, their bytes, the save form
 and its refusal, the protocol and its bytes, all of the table in "Edits",
 stamps that mirror and keep to the plot's limit, on the server too, the
 catalogue with 103 kinds, its groups and search, `Seat`, `Box` and `Pick`, the drawing of a mixed
-block near by, the light of a lit fitting, the split of a click's chunks, the
+block near by and far, placed fittings and their ghost, the light of a lit
+fitting, the split of a click's chunks, the
 rule of the left button, the game taking a `Cell`, the player's tools
-(tested in code; no picture of them has been looked at yet), and the server
+(pictures: `-workshop -demo -menu small`, `smallfloor`,
+`smalldone`, `librarysmall`), and the server
 that does what they ask: small things, paint, and undo on the land
 (`TestTheToolsAndTheServerAgreeOnFineDetail` joins the two).
 
-Not built: the rest of "What is left to do". A placed fitting is not drawn
-yet.
+Not built: the rest of "What is left to do".
 
 ## Defaults chosen
 

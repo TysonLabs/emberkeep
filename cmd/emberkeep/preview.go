@@ -36,7 +36,8 @@ type preview struct {
 	// small is the small thing in hand where a click would put it,
 	// taking the ones a left click takes, and why the line that says what
 	// is wrong with the place aimed at (smallthings.go).
-	small  *smallGhost
+	small  *fittingGhost // drawn by scene.drawFittingGhost
+	edge   smallFrame    // round small
 	taking []smallFrame
 	why    string
 	pop    smallPop
@@ -49,12 +50,6 @@ type preview struct {
 type pieceMark struct {
 	box            build.Box
 	place, refused bool
-}
-
-// smallGhost is a small thing before it is placed.
-type smallGhost struct {
-	smallPlan
-	refused bool
 }
 
 // smallFrame is the frame round a small thing that a click takes, in
@@ -96,12 +91,23 @@ func (g *game) preview() *preview {
 		pv.pieces = slices.DeleteFunc(pv.pieces, func(m pieceMark) bool { return !m.place })
 	}
 	if p, ok := g.smallSpot(); ok && !g.chip && !g.paint {
-		pv.small, pv.why = &smallGhost{smallPlan: p, refused: p.why != ""}, p.why
+		pv.why = p.why
+		pv.small = &fittingGhost{Home: p.home, Fitting: p.f, Refused: p.why != ""}
+		pv.edge = frameOf(p.spec, p.home, p.f, p.why != "")
 	}
 	if pv.empty() {
 		return nil
 	}
 	return pv
+}
+
+// placing gives the ghost of the small thing in hand for scene.placing, or
+// nil; also of no preview.
+func (p *preview) placing() *fittingGhost {
+	if p == nil {
+		return nil
+	}
+	return p.small
 }
 
 // empty reports whether there is nothing to draw.
@@ -222,9 +228,6 @@ func lighter(c rl.Color, share float32) rl.Color {
 func (p *preview) draw() {
 	rl.DrawRenderBatchActive()
 	rl.DisableBackfaceCulling()
-	if p.small != nil {
-		p.small.draw() // it hides its own far side
-	}
 	rl.DisableDepthMask() // see-through: what is drawn later still shows behind it
 	colour := p.colour
 	colour.A = 255
@@ -238,6 +241,13 @@ func (p *preview) draw() {
 	drawShape(p.breakRefuse, shade(refusedOrange, 50), refusedOrange, true)
 	for _, m := range p.pieces {
 		m.draw(colour)
+	}
+	if p.small != nil {
+		line := rl.White
+		if p.edge.refused {
+			line = refusedOrange
+		}
+		p.edge.draw(shade(line, 150), 0)
 	}
 	for _, f := range p.taking {
 		line := rl.White

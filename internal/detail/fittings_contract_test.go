@@ -1,9 +1,6 @@
-//go:build w3
-
 package detail
 
-// What the drawing builder must make true (docs/fine-building.md). Run with
-// go test -tags w3 ./internal/detail. When it passes, take the tag off.
+// What drawing players' own pieces must keep true (docs/fine-building.md).
 
 import (
 	"testing"

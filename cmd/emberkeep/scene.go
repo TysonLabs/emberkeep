@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"image"
@@ -330,7 +331,12 @@ type drawn struct {
 	cells     [mesh.DressedParts]*detailCell
 	partFaces [mesh.DressedParts]int
 	nearFaces [mesh.DressedParts]int
-	faces     int
+	// parted and coarse are the mixed and chipped blocks of each cell, with
+	// every small cube and at half fineness (mesh.ChunkMesh.Parted): one of
+	// the two is drawn, by distance.
+	parted, coarse           [mesh.DressedParts]rl.Mesh
+	partedFaces, coarseFaces [mesh.DressedParts]int
+	faces                    int
 }
 
 // fog is how blocks fade with distance. Distances are in blocks.
@@ -576,8 +582,12 @@ type scene struct {
 	room    bool   // the player is in their workshop: its room's edges are drawn
 	// slice is how many of the room's layers are drawn, 0 for all; picked
 	// is the box chosen with the toolbar, outlined while shown is true.
-	slice      int
-	ghost      ghost // the copy a place puts down, meshed (ghost.go)
+	slice int
+	ghost ghost // the copy a place puts down, meshed (ghost.go)
+	// placing is the small thing in hand where a click would put it, or nil:
+	// the game sets it each frame, and placingAt is it meshed (ghost.go).
+	placing    *fittingGhost
+	placingAt  fittingGhostMesh
 	picked     [2][3]int
 	pickedShow bool
 	thumbs     thumbs // the blueprints' pictures (thumbs.go)
@@ -782,7 +792,9 @@ func (s *scene) free(d *drawn) {
 	for i := range d.dressed {
 		gpumesh.Free(&d.dressed[i])
 		gpumesh.Free(&d.near[i])
-		d.partFaces[i], d.nearFaces[i] = 0, 0
+		gpumesh.Free(&d.parted[i])
+		gpumesh.Free(&d.coarse[i])
+		d.partFaces[i], d.nearFaces[i], d.partedFaces[i], d.coarseFaces[i] = 0, 0, 0, 0
 	}
 	s.faces -= d.faces
 	d.faces = 0
@@ -802,32 +814,40 @@ func (s *scene) receive(meshes <-chan mesh.Result) uploads {
 }
 
 // remesh builds the given chunks again from the world, at once, and swaps
-// them in. It is for the few chunks an edit touches. Nothing else may be
+// them in. It is for the few chunks an edit touches: they are made side by
+// side on the workers, with the small things the edit put there, and the
+// frame waits for them. Nothing else may be
 // reading the world for meshing at the same time. A chunk a placed
 // block's pop covers keeps its mesh until the pop ends (buildfx.Pops).
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	// Detail learns of the change before the pops hold any chunk back:
 	// the cells at the edit fall to plain at once (docs/detail.md,
 	// "Edits").
-	s.detail.changed(chunks)
+	began := time.Now()
+	s.detail.changedIn(chunks, s.slice)
+	fresh := s.detail.fresh(chunks)
 	if s.pops != nil {
 		all := chunks
 		chunks = s.pops.Hold(chunks)
 		s.detail.hold(heldBack(all, chunks))
 	}
-	if len(chunks) == 0 {
+	if len(chunks) == 0 && len(fresh) == 0 {
 		return
 	}
+	before := s.again.waited // of the game's own settle, before the edit
 	s.settle()
 	s.small.m.Forget(chunks)
-	began := time.Now()
-	for _, c := range chunks {
-		s.put(c, s.builder()(w, c[0], c[1], c[2]))
+	things := s.detail.makeFresh(fresh)
+	for m := range mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder()) {
+		s.put([3]int{m.CX, m.CY, m.CZ}, m.Mesh)
 	}
+	s.detail.takeFresh(things)
 	if s.props != nil {
 		s.props.forget(chunks)
 	}
-	s.note(time.Since(began))
+	took := time.Since(began)
+	s.note(took)
+	s.detail.clicked(before + took)
 }
 
 // put uploads a chunk's meshes. A chunk that is already drawn keeps its place
@@ -836,7 +856,8 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 	s.detail.meshed(c)
 	i, known := s.where[c]
 	if !known {
-		if m.Opaque.VertexCount() == 0 && m.Water.VertexCount() == 0 && m.DressedVertices() == 0 {
+		if m.Empty() {
+			s.detail.settleChunk(c, m.Split)
 			return
 		}
 		i = len(s.chunks)
@@ -863,7 +884,37 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 		d.partFaces[k], d.nearFaces[k] = part.VertexCount()/6, near.VertexCount()/6
 		d.faces += d.partFaces[k] + d.nearFaces[k]
 	}
+	for k := range m.Parted {
+		d.parted[k], d.coarse[k] = upload(&m.Parted[k]), upload(&m.Coarse[k])
+		d.partedFaces[k], d.coarseFaces[k] = m.Parted[k].VertexCount()/6, m.Coarse[k].VertexCount()/6
+		d.faces += d.partedFaces[k] + d.coarseFaces[k]
+	}
 	s.faces += d.faces
+	s.detail.settleChunk(c, m.Split)
+}
+
+// cubesReach is how far mixed and chipped blocks are drawn with every small
+// cube (detail.CubesReach).
+func (s *scene) cubesReach() float64 {
+	if s.detail == nil {
+		return float64(detail.CubesReach(detail.Off))
+	}
+	return float64(detail.CubesReach(s.detail.quality))
+}
+
+// partedOf gives the mesh to draw of a cell's mixed and chipped blocks from
+// eye, and its faces.
+func (d *drawn) partedOf(k int, eye [3]float64, reach float64) (*rl.Mesh, int) {
+	if d.partedFaces[k] > 0 && d.cell(k).Distance(eye) <= reach {
+		return &d.parted[k], d.partedFaces[k]
+	}
+	return &d.coarse[k], d.coarseFaces[k]
+}
+
+// cell gives cell k of the chunk (detail.CellsOf).
+func (d *drawn) cell(k int) detail.Cell {
+	const n = world.ChunkSize
+	return detail.CellsOf([3]int{int(d.middle[0]) / n, int(d.middle[1]) / n, int(d.middle[2]) / n})[k]
 }
 
 // heldBack gives the chunks of all that are not in now: those a placed
@@ -1010,6 +1061,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	s.setCoded(s.look == lit)
 	s.farWater = s.farWater[:0]
+	reach := s.cubesReach()
 	plainParts := 0 // parts of Dressed drawn plain, for F3 and the bench
 	for i := range s.chunks {
 		d := &s.chunks[i]
@@ -1028,6 +1080,16 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.drawn += d.faces
 		if d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
+		}
+		for k := range d.parted {
+			if d.partedFaces[k]+d.coarseFaces[k] == 0 {
+				continue
+			}
+			m, faces := d.partedOf(k, eye, reach)
+			s.drawn += faces - d.partedFaces[k] - d.coarseFaces[k]
+			if faces > 0 {
+				rl.DrawMesh(*m, s.material, d.at)
+			}
 		}
 		// Each cell that has dressed blocks: its detail, when it holds
 		// any, or else its part of Dressed, today's drawing.
@@ -1108,6 +1170,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	if mark != nil && mark.copy != nil {
 		s.drawGhost(mark.copy)
+	}
+	if s.placing != nil {
+		s.drawFittingGhost(*s.placing)
 	}
 	if mark != nil {
 		mark.draw()
@@ -1235,13 +1300,6 @@ const (
 	plain             // every face lit the same and no ground cover: for comparing, and for slow machines
 	looks             // how many there are; keep last
 )
-
-func (l look) build() mesh.Builder {
-	if l == plain {
-		return mesh.Build
-	}
-	return mesh.BuildLit
-}
 
 func (l look) String() string { return [looks]string{"lit", "plain"}[l] }
 

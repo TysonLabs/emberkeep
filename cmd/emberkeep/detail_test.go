@@ -45,6 +45,14 @@ type fakeCard struct {
 	bytes     int // vertex data sent in this frame
 	mostBytes int // the most in one frame
 	next      uint32
+	blanked   int // quads blanked in all
+}
+
+func (c *fakeCard) blank(m *rl.Mesh, from, n int) {
+	if m.VaoID == 0 || from < 0 || n <= 0 || (from+n)*6 > int(m.VertexCount) {
+		panic("quads that the mesh does not have")
+	}
+	c.blanked += n
 }
 
 func (c *fakeCard) send(a *detail.Arrays) rl.Mesh {
@@ -64,7 +72,7 @@ func (c *fakeCard) free(m *rl.Mesh) {
 
 // detailFixture is a scene with detail and no window.
 type detailFixture struct {
-	t    *testing.T
+	t    testing.TB
 	w    *world.World
 	s    *scene
 	v    *detailView
@@ -73,9 +81,10 @@ type detailFixture struct {
 	built atomic.Int64
 }
 
-func newDetailFixture(t *testing.T, q detail.Quality) *detailFixture {
+func newDetailFixture(t testing.TB, q detail.Quality) *detailFixture {
 	t.Helper()
-	if _, err := detail.ShippedPieces(); err != nil {
+	pieces, err := detail.ShippedPieces()
+	if err != nil {
 		t.Fatal(err)
 	}
 	_, _, high := detail.Palette()
@@ -83,11 +92,12 @@ func newDetailFixture(t *testing.T, q detail.Quality) *detailFixture {
 	f.v = &detailView{
 		in: detail.Inputs{
 			Set:         detail.NewSetOf(map[world.BlockID]detail.Recipe{world.Planks: boards{}}),
+			Pieces:      pieces,
 			PaletteRows: high,
 			Light:       func(cx, cy, cz int) detail.Light { return mesh.NewLighter(f.w, cx, cy, cz) },
 		},
 		world:    f.w,
-		card:     detailCard{send: f.card.send, free: f.card.free},
+		card:     detailCard{send: f.card.send, free: f.card.free, blank: f.card.blank},
 		cells:    map[detail.Cell]*detailCell{},
 		heldBack: map[[3]int]bool{},
 		frontier: math.Inf(1),
@@ -143,6 +153,14 @@ func (f *detailFixture) frame(eye [3]float64) {
 	f.card.bytes = 0
 	f.v.tend(eye, nil, f.s.detailBlocked, !f.s.loaded || f.s.waiting() > 0 || f.s.again.job != nil)
 	f.card.mostBytes = max(f.card.mostBytes, f.card.bytes)
+}
+
+// finish meshes every chunk that waits, and takes the meshes.
+func (f *detailFixture) finish() {
+	for f.s.waiting() > 0 || f.s.again.job != nil {
+		f.s.start(f.w, 1)
+		f.s.collect()
+	}
 }
 
 // wait waits for the jobs that run to finish, without taking what they
@@ -592,7 +610,7 @@ func TestTheLevelFollowsTheDistanceWithoutFlicker(t *testing.T) {
 	}
 	close(gate)
 	f.settle(at(60))
-	if len(asked) != 1 || asked[0].Level != detail.Fine || asked[0].Parts != detail.PartPieces {
+	if len(asked) != 1 || asked[0].Level != detail.Fine || asked[0].Parts != detail.PartPlaced {
 		t.Fatalf("from Full to Fine the job was %+v, want the pieces alone at Fine", asked)
 	}
 	if dc.level != detail.Fine || dc.shell[0].VaoID != shell || f.card.sent != sent {
@@ -723,7 +741,7 @@ func TestNoJobStartsWhileAChunkWaitsOrTheLandLoads(t *testing.T) {
 	if len(f.v.running) != 0 {
 		t.Fatal("detail was made while a chunk is being meshed")
 	}
-	f.s.settle()
+	f.finish()
 	f.settle(eye)
 	if len(f.shown()) != 1 {
 		t.Fatal("detail was not made once the chunks were done")

@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -393,9 +394,6 @@ func TestTheLibraryHasEverySmallThingUnderAHeading(t *testing.T) {
 			if b := g.barItemFor(it); b.small == nil || b.name == "" || b.empty {
 				t.Errorf("%+v is drawn as %+v", it, b)
 			}
-			if len(smallFaces(smallKinds().Spec(world.FittingID(it.Index)), false)) == 0 {
-				t.Errorf("%+v has no picture", it)
-			}
 		}
 	}
 	if n != len(smallKinds().All()) || n == 0 {
@@ -431,25 +429,70 @@ func TestTheSmallThingsFitTheLibrary(t *testing.T) {
 	}
 }
 
-// The ghost and the picture put each point where the game's own box is.
-func TestTheGhostFillsTheBoxOfTheThing(t *testing.T) {
+// ghostQuads gives the faces of a small thing's ghost, from the corner of the
+// cell returned.
+func ghostQuads(t *testing.T, home [3]int, f world.Fitting) ([]detail.Quad, [3]int) {
+	t.Helper()
+	lib, err := detail.ShippedPieces()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cell := detail.CellOf(home[0], home[1], home[2])
+	quads, _ := detail.MeshFittings(lib, detail.FlatLight{}, cell, []detail.Fitted{{Home: home, Fitting: f}}, false)
+	if len(quads) == 0 {
+		t.Fatalf("%+v has no ghost", f)
+	}
+	return quads, cell.Origin()
+}
+
+// The ghost is in the game's own box of the thing, whichever way it is
+// turned. The box may be a voxel larger: a piece's size may have a margin.
+func TestTheGhostIsInTheBoxOfTheThing(t *testing.T) {
 	home := [3]int{40, 41, 42}
 	for _, s := range smallKinds().All() {
 		for turn := range uint8(4) {
 			for _, mirror := range []bool{false, true} {
 				f := world.Fitting{ID: s.ID, At: [3]uint8{3, 4, 5}, Turn: turn, Mirror: mirror}
 				lo, hi := s.Box(home, f)
-				for _, face := range smallFaces(&s, false) {
-					for _, c := range face.at {
-						for a, v := range smallPoint(c, home, f) {
-							if v < float32(lo[a])/16-0.001 || v > float32(hi[a])/16+0.001 {
-								t.Fatalf("%s, turn %d, mirrored %v: %v is outside %v to %v", s.Name, turn, mirror, v*16, lo, hi)
-							}
+				quads, o := ghostQuads(t, home, f)
+				from, to := [3]float64{1e9, 1e9, 1e9}, [3]float64{-1e9, -1e9, -1e9}
+				for i := range quads {
+					for _, c := range quads[i].Corners() {
+						for a, v := range c {
+							at := (float64(v) + float64(o[a])) * world.Voxels
+							from[a], to[a] = min(from[a], at), max(to[a], at)
 						}
+					}
+				}
+				for a := range lo {
+					if from[a] < float64(lo[a])-0.01 || to[a] > float64(hi[a])+0.01 {
+						t.Fatalf("%s, turn %d, mirrored %v: %v to %v, its box is %v to %v", s.Name, turn, mirror, from, to, lo, hi)
 					}
 				}
 			}
 		}
+	}
+}
+
+// The preview's ghost is where the click puts the thing, and the scene is
+// given none when there is nothing to place.
+func TestTheSceneDrawsTheThingWhereTheClickPutsIt(t *testing.T) {
+	g, floor, link := smallGame(t, testLantern)
+	brickWall(g, floor)
+	if (*preview)(nil).placing() != nil {
+		t.Error("no preview has a ghost")
+	}
+	g.point(atf(floor, -4, 2, 0.5), atf(floor, 1, 2.5, 0.5))
+	ghost := g.preview().placing()
+	if ghost == nil || ghost.Refused {
+		t.Fatalf("the ghost of a lantern at a wall is %+v", ghost)
+	}
+	if g.placeSmall(); len(link.asked) != 1 || link.asked[0] != proto.Request(proto.PlaceFitting{Cell: ghost.Home, Fitting: ghost.Fitting}) {
+		t.Errorf("the ghost was %+v, asked %#v", ghost, link.asked)
+	}
+	g.point(atf(floor, -4, 2, 0.5), atf(floor, -1, 0, 0.5))
+	if ghost := g.preview().placing(); ghost == nil || !ghost.Refused {
+		t.Errorf("the ghost of a lantern on the ground is %+v", ghost)
 	}
 }
 
@@ -488,54 +531,35 @@ func TestTheWordsOfTheSmallThingsFit(t *testing.T) {
 // Every face of a ghost turns its front outward, flipped and turned too:
 // the back of a face is not drawn.
 func TestTheFacesOfTheGhostAreSeenFromOutside(t *testing.T) {
+	_, _, rows := detail.Palette()
 	for _, turn := range []uint8{0, 1, 2, 3} {
 		for _, mirror := range []bool{false, true} {
 			f := world.Fitting{ID: testBarrel, Turn: turn, Mirror: mirror}
 			// Of a closed shape with its faces outward, the sum of these is
 			// its volume; with a face inward it is less.
-			volume, area := 0.0, 0.0
-			for _, face := range smallFaces(smallKinds().Spec(f.ID), true) {
-				v := ghostCorners(face, [3]int{}, f)
-				for _, tri := range [][3]int{{0, 1, 2}, {0, 2, 3}} {
-					a, b, c := v[tri[0]], v[tri[1]], v[tri[2]]
-					n := [3]float64{
-						float64((b.Y-a.Y)*(c.Z-a.Z) - (b.Z-a.Z)*(c.Y-a.Y)),
-						float64((b.Z-a.Z)*(c.X-a.X) - (b.X-a.X)*(c.Z-a.Z)),
-						float64((b.X-a.X)*(c.Y-a.Y) - (b.Y-a.Y)*(c.X-a.X)),
-					}
-					volume += (float64(a.X)*n[0] + float64(a.Y)*n[1] + float64(a.Z)*n[2]) / 6
-					area += math.Abs(n[0]) + math.Abs(n[1]) + math.Abs(n[2])
+			volume := 0.0
+			quads, _ := ghostQuads(t, [3]int{}, f)
+			for _, m := range detail.Vertices(quads, rows) {
+				for p := m.Positions; len(p) > 0; p = p[9:] {
+					at := func(i int) [3]float64 { return [3]float64{float64(p[3*i]), float64(p[3*i+1]), float64(p[3*i+2])} }
+					a, b, c := at(0), at(1), at(2)
+					volume += (a[0]*(b[1]*c[2]-b[2]*c[1]) + a[1]*(b[2]*c[0]-b[0]*c[2]) + a[2]*(b[0]*c[1]-b[1]*c[0])) / 6
 				}
 			}
 			s := smallKinds().Spec(f.ID)
-			box := float64(s.Size[0]*s.Size[1]*s.Size[2]) / (16 * 16 * 16)
-			if volume < box/3 || volume > box*1.01 || area == 0 {
+			box := float64(s.Size[0]*s.Size[1]*s.Size[2]) / (world.Voxels * world.Voxels * world.Voxels)
+			if volume < box/3 || volume > box*1.01 {
 				t.Errorf("turn %d, mirrored %v: the faces enclose %.3f of a box of %.3f", turn, mirror, volume, box)
 			}
 		}
 	}
 }
 
-// The picture of a shop sign shows its board, not its thin edge, and every
-// picture's faces are in the box the camera is set to.
+// The picture of a shop sign shows its board, not its thin edge.
 func TestThePictureOfASignShowsItsBoard(t *testing.T) {
-	for _, s := range smallKinds().All() {
-		faces, lo, hi := pictureFaces(&s)
-		if len(faces) == 0 {
-			t.Fatalf("%s has no picture", s.Name)
-		}
-		for _, face := range faces {
-			for _, p := range face.at {
-				for a, v := range p {
-					if v < lo[a]-0.001 || v > hi[a]+0.001 {
-						t.Fatalf("%s: %v is outside %v to %v", s.Name, p, lo, hi)
-					}
-				}
-			}
-		}
-		if s.ID == testSign && hi[0]-lo[0] <= hi[2]-lo[2] {
-			t.Errorf("%s is seen from its edge: %v to %v", s.Name, lo, hi)
-		}
+	lo, hi := thingBox(smallKinds().Spec(testSign), detail.CellOf(thingAt[0], thingAt[1], thingAt[2]))
+	if hi[0]-lo[0] <= hi[2]-lo[2] {
+		t.Errorf("it is seen from its edge: %v to %v", lo, hi)
 	}
 }
 

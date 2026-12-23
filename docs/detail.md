@@ -73,8 +73,10 @@ each time.
 **The chunk mesher splits its faces** (`mesh.BuildLitWith`,
 `mesh.ChunkMesh`):
 
-- `Opaque` holds the faces of blocks without detail, and every parted
-  block, as today.
+- `Opaque` holds the faces of blocks without detail.
+- `Parted` and `Coarse` hold every parted block (chipped, carved, or of
+  several types), in the same eight parts, twice: with every small cube,
+  and at half fineness. See "Mixed and chipped blocks" under "Distance".
 - `Dressed` holds the plain faces of the dressed blocks, in **eight
   parts, one a cell** (`ChunkMesh.Dressed[i]` is the cell
   `detail.CellsOf(chunk)[i]`; `mesh.DressedPart`). The same faces, the same
@@ -90,8 +92,9 @@ the cell's part of `Dressed` **or** the cell's detail, never both:
   budget, or detail is off.
 
 The swap costs nothing, and "fall back to today's drawing" is drawing one
-mesh that is already on the card. With detail off the Dresser is nil,
-`Dressed` is empty and the chunk mesh is byte for byte today's.
+mesh that is already on the card. With detail off the Dresser is nil and
+`Dressed` is empty. The faces of whole blocks are then byte for byte
+those of before #459.
 
 Three things follow from the parts, and ENGINE relies on them:
 
@@ -409,6 +412,62 @@ the cores. The log says how long the wait was.
 - A placement that names a piece the library does not have is counted
   (`CellMesh.Missing`) and skipped. A test of each recipe checks its names.
 
+### Players' pieces
+
+A **fitting** is a piece that a player put on a build
+([Building in fine detail](fine-building.md)). It is a third part of a
+cell, `detail.PartFittings`, beside the shell and the recipes' own pieces
+(`PartPlaced`; `PartPieces` is both). `Dressed.Places` holds the fittings after
+the recipes' own, and `CellMesh.Fittings` says which quads each has. The
+client keeps them apart (`cmd/emberkeep/detail_fittings.go`), because they
+have a life of their own:
+
+- **They need no dressed block and no recipe.** A cell is known when it has
+  a fitting, also in a chunk with no block. They are drawn by the cell and
+  not by the chunk.
+- **They are drawn with detail off and in the plain look**, at half
+  fineness, to 32 blocks (`detail.BarePolicy`). Else they have the levels of
+  the recipes' pieces: whole at Full, half fineness at Fine, none further.
+- **They stay drawn while the cell's blocks change.** An edit of a block
+  drops the shell and the recipes' pieces to plain, and the fittings keep
+  their meshes. A pop does not hold them back.
+- **The player's own edit shows in its frame.** One that is taken is blanked:
+  its quads get corners in one point (`detailCard.blank`). One that is put
+  down gets a small mesh of its own (`fresh`, `makeFresh`), made beside the
+  chunks. A job then makes the cell's fittings again as one mesh. An edit with
+  more than 16 new ones (`freshMost`, a large blueprint) and what other
+  players put down come from the jobs, a few frames later.
+- **While the workshop's top layers are hidden**, so are the fittings in
+  them. Those below are made from the copy without the hidden layers.
+- They count in `MaxQuads`, and the farthest go first, as cells do.
+- A fitting of a kind the game does not know is not drawn.
+
+A mean kind of the first 15 has 167 quads whole and 82 at half fineness (23
+December 2026). A plot with 4,096 of them is 0.69 M quads whole and 0.34 M at
+half fineness (`TestAPlotsFittingsAreWithinTheirFaces`).
+
+Frame times with 4,096 of them in view from 6 blocks, 1280x720, M3 Max, two
+runs (23 December 2026):
+
+| Detail | median without | median with | slow 1% with |
+|---|---|---|---|
+| High | 2.11, 2.34 ms | 2.79, 2.60 ms | 3.79, 3.20 ms |
+| Medium | 2.21, 2.31 ms | 2.45, 2.57 ms | 3.38, 2.97 ms |
+| Low | 2.21, 2.28 ms | 2.69, 2.42 ms | 3.49, 3.00 ms |
+| Off | 2.11, 2.11 ms | 2.19, 2.12 ms | 2.54, 2.57 ms |
+
+A click near a lamp in a house in stripes takes 9 ms of its frame on the same
+computer, without the graphics card (`BenchmarkOneClick`, limit 16 ms). F3
+shows the last and the longest click.
+
+**What the tools use**, on the scene:
+
+| What | Call |
+|---|---|
+| The ghost of the small thing in hand | `scene.placing`, a `fittingGhost` set from the preview (`preview.placing`) in each frame, or nil; `Refused` makes it orange |
+| The Library's picture of a kind | `scene.thingDraw(id)`: nil until it is drawn, in one of the next frames. `askSmall` asks for those of the bar, the open Library and the Guide before they are shown. It shows the side of `fitting.Spec.PictureTurn` |
+| The ghost of a copy, and a blueprint's picture | as before; they have the copy's small things too |
+
 ## Meshing
 
 `meshShell(d, light, level) []Quad` (MESHER) and `meshPieces` (PIECES)
@@ -544,6 +603,17 @@ of its nearest point to the eye (`Cell.Distance`):
   blocks) past its level's reach, so walking along a boundary does not make
   cells again and again.
 - While a cell's new level is being made, its old mesh stays drawn.
+- **Mixed and chipped blocks** have two forms, and both are in the chunk's
+  mesh: every small cube, and **half fineness**, 12 cm. Each cell draws one of
+  them, by its distance: every cube to Fine's reach (`detail.CubesReach`; with
+  detail off it is High's, 96 blocks), half fineness further on. The change
+  needs no job. A cube of 12 cm is of the type most of its eight small cubes
+  are, the lowest ID in a tie, and is there when **two or more** of them are,
+  so a post one cube thick stays. Where two cells meet, each form closes
+  itself against either form of the next
+  (`TestHalfAndWholeFinenessCloseAgainstEachOther`). A block of noise, the
+  worst, has 90 faces near by and 24 from afar; a plot of noise is 264,000
+  faces from afar (`TestAPlotOfNoiseIsWithinItsFacesFromAfar`, limit 300,000).
 - **Never made for what is not near, or empty**: only cells inside
   `Reach[Coarse]` whose part of `Dressed` has vertices are ever asked for,
   nearest first, and those in view before those behind.
@@ -580,6 +650,10 @@ of its nearest point to the eye (`Cell.Distance`):
     built **held**: that one job, of that one cell, counts as meshing, so
     server changes wait for it, as they do for a chunk. The player's own
     edit calls off even a held job.
+  - **A chunk in the background is called off too** (`scene.settle`,
+    `mesh.Options.Stop`): the player's own edit does not wait for it. It goes
+    back to the front of the queue with its old mesh drawn. One that was
+    called off twice running is waited for.
   - **Chunks go first.** No detail job starts while a chunk waits to be
     meshed again or is being meshed, and a chunk remesh that becomes due
     calls detail off.
@@ -769,11 +843,13 @@ was measured there.
   GRAPHICS, kept in the settings file as `detail`
   (`detail.ParseQuality`). Its help line says that Ultra is for a fast
   computer, and Low for a slow one.
-- **Off** is today's game exactly: no Set, a nil Dresser, no detail job.
+- **Off** dresses nothing: no Set, a nil Dresser. Only the players' own
+  pieces are made, at half fineness, to 32 blocks.
 - Changing between Off and any other meshes the land again (as the L key
   does), because the split of `Opaque` and `Dressed` changes. Changing
   among the others only frees or makes cells.
-- The plain look (`-look plain`, the L key) draws no detail.
+- The plain look (`-look plain`, the L key) draws no detail but the players'
+  own pieces, as Off does.
 - `-detail off|low|medium|high|ultra` on the command line overrides it for a
   screenshot or a bench (ENGINE).
 

@@ -158,7 +158,7 @@ func (s *scene) drawItem(r ui.Rect, it barItem, key string, chosen bool) {
 		draw = s.thumbDraw(it.shape)
 	}
 	if it.small != nil {
-		draw = s.smallPicture(it.small)
+		draw = s.thingDraw(it.small.ID)
 	}
 	s.hud.Slot(r, ui.Slot{Key: key, Selected: chosen, Draw: draw})
 	if it.plan {
@@ -204,7 +204,7 @@ type barItem struct {
 	empty bool          // nothing is drawn in it
 	shape *build.Shape  // a blueprint, shown by its picture (thumbs.go)
 	plan  bool          // a blueprint slot: it stamps a whole build, and has a badge
-	small *fitting.Spec // a small thing, shown by its picture (smalldraw.go)
+	small *fitting.Spec // a small thing, shown by its picture (scene.thingDraw)
 }
 
 // The build bar (#311): 8 slots, keys 1 to 8, each empty or holding a

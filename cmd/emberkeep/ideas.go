@@ -122,7 +122,7 @@ func (s *scene) drawIdeas(x, y, wide float32) {
 		if draw := s.thumbDraw(shapes[i]); draw != nil {
 			k.Slot(pic, ui.Slot{Draw: draw})
 		} else if small := ideaSmall(c); small != nil {
-			k.Slot(pic, ui.Slot{Draw: s.smallPicture(small)})
+			k.Slot(pic, ui.Slot{Draw: s.thingDraw(small.ID)})
 		} else {
 			k.Slot(pic, ui.Slot{Draw: func(rl.Rectangle) {}})
 			k.Icon(pic.X+12, pic.Y+12, ideaPic-24, ui.IconNamed(c.icon), ui.Gold)

@@ -33,6 +33,8 @@ type detailJob struct {
 // light went old since stays old.
 type detailItem struct {
 	cell         *detailCell
+	fits         *cellFits // the cell's fittings are what is made, or nil
+	of           *detailAsking
 	gen, version uint32
 }
 
@@ -50,6 +52,8 @@ type detailBuilt struct {
 // The cell is swapped in when all of them are there.
 type detailArrival struct {
 	cell    *detailCell
+	fits    *cellFits // these are the cell's fittings, or nil
+	of      *detailAsking
 	mesh    *detail.CellMesh
 	sig     uint64
 	version uint32
@@ -75,7 +79,7 @@ func (v *detailView) start(wants []detailWant) {
 	for _, j := range v.running {
 		busy[j.chunk] = true
 	}
-	for i := 0; i < len(wants) && len(v.running) < v.policy.Jobs; i++ {
+	for i := 0; i < len(wants) && len(v.running) < v.limits().Jobs; i++ {
 		first := wants[i]
 		if busy[first.cell.chunk] {
 			continue
@@ -84,16 +88,20 @@ func (v *detailView) start(wants []detailWant) {
 		j := &detailJob{chunk: first.cell.chunk}
 		var jobs []detail.Job
 		add := func(w detailWant) {
-			w.cell.asked = true
-			j.items = append(j.items, detailItem{cell: w.cell, gen: w.cell.gen, version: w.cell.version})
+			it := detailItem{cell: w.cell, of: w.asking()}
+			if w.parts == detail.PartFittings {
+				it.fits = w.cell.fits
+			}
+			it.of.asked, it.gen, it.version = true, it.of.gen, it.of.version
+			j.items = append(j.items, it)
 			jobs = append(jobs, detail.Job{Cell: w.cell.cell, Level: w.level, Parts: w.parts})
 		}
-		if first.cell.off >= detailHeldAfter {
+		if first.asking().off >= detailHeldAfter {
 			j.held = true
 			add(first)
 		} else {
 			for _, w := range wants[i:] {
-				if w.cell.chunk == j.chunk && w.cell.off < detailHeldAfter {
+				if w.cell.chunk == j.chunk && w.asking().off < detailHeldAfter {
 					add(w)
 				}
 			}
@@ -102,15 +110,25 @@ func (v *detailView) start(wants []detailWant) {
 	}
 }
 
+// asking gives the state of what is wanted: the cell's own, or its
+// fittings'.
+func (w *detailWant) asking() *detailAsking {
+	if w.parts == detail.PartFittings {
+		return &w.cell.fits.detailAsking
+	}
+	return &w.cell.detailAsking
+}
+
 // launch runs a job on its own goroutine. The goroutine reads the world
 // and nothing else of the view: what it made comes back through done.
 func (v *detailView) launch(j *detailJob, jobs []detail.Job) {
 	ctx, cancel := context.WithCancel(context.Background())
 	j.cancel, j.done = cancel, make(chan detailBuilt, 1)
-	w, in, chunk, build := v.world, v.in, j.chunk, v.build
+	w, in, chunk, build, slice := v.world, v.in, j.chunk, v.build, v.sliceOf(j.chunk)
 	v.running = append(v.running, j)
 	go func() {
 		began := time.Now()
+		w, in := slicedFor(w, in, slice)
 		b := detailBuilt{meshes: build(ctx, w, in, chunk, jobs)}
 		// The world is still as the cells were made from: nothing
 		// writes to it until this job has returned.
@@ -173,21 +191,21 @@ func (v *detailView) callOff() {
 func (v *detailView) finished(j *detailJob, b detailBuilt, calledOff bool) {
 	v.stats.job(b.took, len(b.meshes))
 	for k, it := range j.items {
-		dc := it.cell
+		dc, of := it.cell, it.of
 		if k >= len(b.meshes) {
-			dc.asked = false
-			if calledOff && k == len(b.meshes) && dc.gen == it.gen {
-				dc.off++ // the cell the job was in
+			of.asked = false
+			if calledOff && k == len(b.meshes) && of.gen == it.gen {
+				of.off++ // the cell the job was in
 			}
 			continue
 		}
 		m := b.meshes[k]
-		dc.off = 0
-		if dc.gen != it.gen || v.cells[dc.cell] != dc {
-			dc.asked = false // forgotten since: it is of blocks that are gone
+		of.off = 0
+		if of.gen != it.gen || v.cells[dc.cell] != dc || it.fits != dc.fits && it.fits != nil {
+			of.asked = false // forgotten since: it is of blocks that are gone
 			continue
 		}
-		a := &detailArrival{cell: dc, mesh: m, sig: b.sigs[k], version: it.version}
+		a := &detailArrival{cell: dc, fits: it.fits, of: of, mesh: m, sig: b.sigs[k], version: it.version}
 		if m.Parts&detail.PartShell != 0 {
 			a.arrays = append(a.arrays, m.ShellArrays...)
 		}
@@ -205,10 +223,13 @@ func (v *detailView) finished(j *detailJob, b detailBuilt, calledOff bool) {
 	}
 }
 
-// arrivalOf gives the meshes on their way to the card for a cell, or nil.
-func (v *detailView) arrivalOf(dc *detailCell) *detailArrival {
+// arrivalOf gives the meshes on their way to the card for a cell's blocks,
+// or nil.
+func (v *detailView) arrivalOf(dc *detailCell) *detailArrival { return v.arrivalFor(&dc.detailAsking) }
+
+func (v *detailView) arrivalFor(of *detailAsking) *detailArrival {
 	for _, a := range v.arriving {
-		if a.cell == dc && !a.dropped {
+		if a.of == of && !a.dropped {
 			return a
 		}
 	}
@@ -226,7 +247,7 @@ func (v *detailView) dropArrival(a *detailArrival) {
 		v.card.free(&a.sent[i])
 	}
 	a.sent, a.arrays, a.mesh = nil, nil, nil
-	a.cell.asked = false
+	a.of.asked = false
 }
 
 // send hands vertex arrays to the graphics card, the oldest cell's first,
@@ -243,7 +264,7 @@ func (v *detailView) send() {
 		for !a.dropped && len(a.sent) < len(a.arrays) {
 			next := &a.arrays[len(a.sent)]
 			n := next.Bytes()
-			if bytes > 0 && bytes+n > v.policy.UploadBytes {
+			if bytes > 0 && bytes+n > v.limits().UploadBytes {
 				return
 			}
 			bytes += n
@@ -261,7 +282,11 @@ func (v *detailView) send() {
 // part the job did not make is kept as it is (detail.Remake).
 func (v *detailView) swap(a *detailArrival) {
 	dc, m := a.cell, a.mesh
-	dc.asked = false
+	a.of.asked = false
+	if a.fits != nil {
+		v.swapFits(a)
+		return
+	}
 	if m.Parts&detail.PartShell != 0 {
 		v.freeParts(dc, detail.PartShell)
 		dc.shell, dc.shellQuads = a.sent[:a.shells:a.shells], len(m.Shell)
@@ -274,8 +299,8 @@ func (v *detailView) swap(a *detailArrival) {
 			from = to
 		}
 	}
-	if m.Parts&detail.PartPieces != 0 {
-		v.freeParts(dc, detail.PartPieces)
+	if m.Parts&detail.PartPlaced != 0 {
+		v.freeParts(dc, detail.PartPlaced)
 		dc.pieces, dc.pieceQuads = a.sent[a.sheets[5]:], len(m.Pieces)
 	}
 	v.quads += m.Quads()
