@@ -446,6 +446,20 @@ A mean kind of the first 15 has 167 quads whole and 82 at half fineness (23
 December 2026). A plot with 4,096 of them is 0.69 M quads whole and 0.34 M at
 half fineness (`TestAPlotsFittingsAreWithinTheirFaces`).
 
+Frame times with 4,096 of them in view from 6 blocks, 1280x720, M3 Max, two
+runs (23 December 2026):
+
+| Detail | median without | median with | slow 1% with |
+|---|---|---|---|
+| High | 2.11, 2.34 ms | 2.79, 2.60 ms | 3.79, 3.20 ms |
+| Medium | 2.21, 2.31 ms | 2.45, 2.57 ms | 3.38, 2.97 ms |
+| Low | 2.21, 2.28 ms | 2.69, 2.42 ms | 3.49, 3.00 ms |
+| Off | 2.11, 2.11 ms | 2.19, 2.12 ms | 2.54, 2.57 ms |
+
+A click near a lamp in a house in stripes takes 9 ms of its frame on the same
+computer, without the graphics card (`BenchmarkOneClick`, limit 16 ms). F3
+shows the last and the longest click.
+
 **For the tools**, on the scene:
 
 | What | Call |
