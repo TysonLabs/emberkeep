@@ -114,7 +114,7 @@ are built first, in this order. Each step can be seen in
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
 | G | A creature that is not a person, with its skeleton described in a file | Done: the Cinderhound and Sproutling have skeletons, voxel parts and attack clips in files built into the programs, and the game draws them in sparring runs |
 | H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Not started |
-| I | Sound | Started: the file formats, their checks and the contract of the parts ([Sound](audio.md)). Nothing is heard yet |
+| I | Sound | Started: the file formats, their checks, the contract of the parts ([Sound](audio.md)), the synth and the [sound tool](soundtool.md). Nothing is heard in the game yet |
 
 ## The look of the world
 
