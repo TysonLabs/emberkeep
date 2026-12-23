@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "name": "trees_swing",
+  "size": [21, 2, 7],
+  "anchor": [10, 0, 3],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a8804c"},
+    {"key": "b", "colour": "#886238"},
+    {"key": "c", "colour": "#cdb27c"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaa",
+      "bbcbbbbbbbbbbbbbbbcbb",
+      "aaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      ".....................",
+      ".....................",
+      ".....................",
+      "..c...............c..",
+      ".....................",
+      ".....................",
+      "....................."
+    ]
+  ]
+}
