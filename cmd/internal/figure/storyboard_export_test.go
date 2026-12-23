@@ -59,6 +59,20 @@ func boardPartOf(bone int, g *grid) boardPart {
 	return boardPart{Bone: bone, Pos: f32(pos), Nrm: f32(nrm), Col: base64.StdEncoding.EncodeToString(col), Tris: len(pos) / 9, Size: g.voxel()}
 }
 
+// boardPartAt is a grid as it stands in the frame of what it is part of.
+func boardPartAt(g *grid, at rig.Mat) boardPart {
+	pos, nrm, col := g.faces()
+	o := at.Origin()
+	for i := 0; i < len(pos); i += 3 {
+		p := at.Apply([3]float64{float64(pos[i]), float64(pos[i+1]), float64(pos[i+2])})
+		n := at.Apply([3]float64{float64(nrm[i]), float64(nrm[i+1]), float64(nrm[i+2])})
+		for k := range 3 {
+			pos[i+k], nrm[i+k] = float32(p[k]), float32(n[k]-o[k])
+		}
+	}
+	return boardPart{Pos: f32(pos), Nrm: f32(nrm), Col: base64.StdEncoding.EncodeToString(col), Tris: len(pos) / 9, Size: g.voxel()}
+}
+
 func boardItem(it *Item, g *grid) boardThing {
 	at := it.at
 	return boardThing{Name: it.Name, Slot: it.Slot.String(), Alone: it.Alone, At: &at, Lo: it.Lo, Hi: it.Hi, Parts: []boardPart{boardPartOf(0, g)}}
@@ -95,7 +109,16 @@ func TestStoryboardExport(t *testing.T) {
 	}
 	grids := []*grid{bowGrid(), staffGrid(), censerGrid()}
 	for i, it := range StarterItems(false) {
-		all.Items = append(all.Items, boardItem(it, grids[i]))
+		thing := boardItem(it, grids[i])
+		if it.bow != nil { // the limbs, at rest; a board draws its own string
+			var buf [bowPieces]bowPiece
+			for _, p := range it.bow.pieces(&buf) {
+				if p.shape < limbParts {
+					thing.Parts = append(thing.Parts, boardPartAt(it.bow.grids[p.shape], p.at))
+				}
+			}
+		}
+		all.Items = append(all.Items, thing)
 	}
 	for _, k := range creature.Kinds {
 		parts, err := creatureParts(k)

@@ -2354,7 +2354,8 @@ unique in the weapon), its `level`, a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
 `staff-cast`, `censer-swing`, `blessing`, or the skills' own of #371 S5: `spin`,
-`shield-bang`, `shield-charge` or `bow-leap`: its timing,
+`shield-bang`, `shield-charge` or `bow-leap`, or the Bow's of #478:
+`bow-triple`, `bow-pierce` or `bow-snare`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be

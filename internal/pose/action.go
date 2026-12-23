@@ -645,11 +645,18 @@ var (
 	ShieldBang   = &Action{Name: "shield-bang"}
 	ShieldCharge = &Action{Name: "shield-charge", Reach: 6, Wide: 3}
 	BowLeap      = &Action{Name: "bow-leap"}
+	// A body of its own for each of the Bow's shots (#478): BowTriple sits
+	// wide with the bow laid flat, BowPierce sinks back and lunges,
+	// BowSnare goes down on one knee. They have BowShot's timing.
+	BowTriple = &Action{Name: "bow-triple"}
+	BowPierce = &Action{Name: "bow-pierce"}
+	BowSnare  = &Action{Name: "bow-snare"}
 )
 
 // Actions are the actions by name.
 var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing,
-	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap}
+	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap,
+	"bow-triple": BowTriple, "bow-pierce": BowPierce, "bow-snare": BowSnare}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come

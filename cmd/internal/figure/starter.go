@@ -1,5 +1,7 @@
 package figure
 
+import "math"
+
 // The starter weapons after the sword and shield (#321): blocky stand-ins
 // until design delivers their models. They are sculpted here in voxels of
 // 1/16 block, with the grip at the joint, as a sword is: x is forwards, y
@@ -21,27 +23,12 @@ var (
 	warmGold = glow(255, 226, 150)
 )
 
-// bowGrid is a bow held upright at its middle: two limbs bending back
-// toward the archer, and a cream string.
+// bowGrid is the bow's grip, wrapped and dark, held at its middle. The
+// limbs and the string are pieces of their own, as they bend (bow.go).
 func bowGrid() *grid {
-	g := newGrid(6, 40, 3, 1, 20, 1)
-	g.box(1, 17, 0, 2, 23, 2, woodDark) // the grip, wrapped
-	for y := 2; y <= 37; y++ {
-		d := y - 20
-		if d < 0 {
-			d = -d
-		}
-		x := 1 - d/8 // the limbs bend back toward the archer
-		if x < 0 {
-			x = 0
-		}
-		if d > 3 {
-			g.set(x+1, y, 1, wood)
-		}
-	}
-	for y := 3; y <= 36; y++ {
-		g.set(0, y, 1, cream) // the string
-	}
+	g := newGrid(5, 2*gripRows+3, 5, 2, gripRows+1.5, 2.5)
+	g.size = bowVoxel
+	g.box(0, 0, 0, 4, 2*gripRows+2, 4, woodDark)
 	return g
 }
 
@@ -88,10 +75,13 @@ func StarterItems(upload bool) []*Item {
 			// the weapon hand draws the string (#341). It sits in the fist
 			// as a weapon does, not on the arm as a shield does.
 			it.Slot = OffHand
-			v := float64(s.g.voxel())
-			// The string's ends, voxels (0, 3, 1) and (0, 36, 1), from the
-			// grip at (1, 20, 1).
-			it.String = &[2][3]float64{{-0.5 * v, 17 * v, 0.5 * v}, {-0.5 * v, -16 * v, 0.5 * v}}
+			it.bow = newBow()
+			top, _ := it.bow.tips()
+			it.Lo[0] = math.Min(it.Lo[0], top[0])
+			it.Lo[1], it.Hi[1] = -top[1], top[1]
+			if upload {
+				it.bow.upload()
+			}
 		}
 		if upload {
 			it.mesh = s.g.mesh()

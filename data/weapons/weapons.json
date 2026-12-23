@@ -102,7 +102,7 @@
         "level": 4,
         "name": "Triple Shot",
         "note": "Shoot three arrows at once!",
-        "clip": "bow-shot",
+        "clip": "bow-triple",
         "harm": 8,
         "wait_s": 6,
         "shot": {"speed_blocks_s": 30, "range_blocks": 20, "width_blocks": 1.0, "assist_deg": 12, "count": 3, "spread_deg": 12}
@@ -111,7 +111,7 @@
         "level": 6,
         "name": "Piercing Arrow",
         "note": "A mighty arrow that flies through every enemy in a line!",
-        "clip": "bow-shot",
+        "clip": "bow-pierce",
         "cast": true,
         "harm": 28,
         "wait_s": 10,
@@ -121,7 +121,7 @@
         "level": 8,
         "name": "Snare Arrow",
         "note": "An arrow that stops an enemy in its tracks!",
-        "clip": "bow-shot",
+        "clip": "bow-snare",
         "harm": 10,
         "wait_s": 12,
         "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12, "pin_s": 2.5}

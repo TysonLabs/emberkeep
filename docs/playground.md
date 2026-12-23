@@ -1268,8 +1268,9 @@ game holds the sword and the shield.
 | `staff-bolt`, `staff-cast` | Fire Bolt, and Burning Ground's cast (#342) | The staff pointed ahead; raised high over 700 ms, then brought down at the hit |
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
 | `censer-swing`, `blessing` | Ember Wave, and Ring of Embers (#343) | The censer swung forward; lifted ahead in blessing |
-| `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn with the sword out flat; the pommel banged on the shield; braced behind the shield, driven out at the hit |
-| `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A crouch, a hop back with the knees tucked, a landing crouch. The body stays in place: the move is the game's |
+| `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn on one toe with the arms out; sword and shield crossed above the hat; one long line behind the shield at the hit (#478) |
+| `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A squash, a hop with the toes up and the bow overhead, a skidding landing (#478). The body stays in place: the move is the game's |
+| `bow-triple`, `bow-pierce`, `bow-snare` | Triple Shot, Piercing Arrow and Snare Arrow (#478), from the Bow's rest | Sat wide with the bow laid flat; one long lunge; down on one knee. All three have `bow-shot`'s timing |
 | `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready`, `censer-idle`, `censer-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
 | `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose on the hit at 730 ms, the string hand following through to 840 ms. `volley.json`: a dip, then the bow raised to the sky and loosed on the hit at 420 ms |
 
@@ -1524,3 +1525,22 @@ a sparring run (see "Creature cues" in [ui.md](ui.md)).
 - The window sees a change by a file's size and the time it was written. It
   looks about three times a second, and waits for the files to stop changing
   before it reads them.
+
+## The silhouette sheet
+
+A skill has to be told from its shape alone (#478). This saves the Bow's
+and the Sword & Shield's skills as pictures, with no window and no graphics
+card:
+
+```
+SILHOUETTES_OUT=/tmp/shapes go test -run TestSilhouetteSheet ./cmd/internal/figure
+```
+
+- `bow.png`, `sword-shield.png`: each skill in black, the basic attack
+  first, then in level order. The top row is the end of the draw for a
+  shot and the hit for the rest; the row under it is 0.1 s after the hit.
+- `bow-clips.png`, `sword-shield-clips.png`: a row for each skill, nine
+  moments of its clip in colour.
+- `bow-first.png`, `sword-shield-first.png`: the same in first person.
+
+The folder must exist. The sheet draws the built-in clips.

@@ -20,8 +20,9 @@ import (
 // body walks, jumps, swims or rolls, the feet are let go at once. When the
 // action and the turn are over, they are let go over planting time.
 //
-// A pose whose feet stay where they were, as every shipped clip's do
-// standing, is not changed at all.
+// A pose whose feet stay where they were is not changed at all. A full
+// clip is not planted: its keys place the legs and the hips themselves, so
+// a skill can kneel, lunge and stand on one toe (#478).
 
 // Tuning of the planting.
 const (
@@ -96,6 +97,9 @@ func reachAnkle(p *Pose, side int, hip, target [3]float64) {
 // the ground, and acts or turns.
 func (a *Animator) planting() (on, standing bool) {
 	standing = a.layerMove == 0 && a.air < 0.01 && a.swim < 0.01 && a.dodge == 0 && a.speed < 0.05
+	if a.act != nil && a.act.Full {
+		return false, standing // a full clip's keys place the feet (#478)
+	}
 	return standing && (a.act != nil || a.turnFor > 0), standing
 }
 
