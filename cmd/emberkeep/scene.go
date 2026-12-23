@@ -232,7 +232,7 @@ void main() {
         }
         if (keepLit.z > 0.0 && fragColor.b <= 0.998) {
             float inside = (1.0 - smoothstep(keepLit.z - 8.0, keepLit.z + 8.0, length(fragWorld.xz - keepLit.xy))) * step(keepLit.w, fragWorld.y);
-            float in_ = 1.0 - smoothstep(0.27, 0.40, fragColor.r); // under a roof: the sky hardly reaches it
+            float in_ = 1.0 - smoothstep(0.50, 0.70, fragColor.r); // under a roof: the sky hardly reaches it
             vec3 more = keepFill * fragColor.r * (1.0 - min(fragColor.g / 0.7, 1.0)) * (1.0 - in_) + keepIn * min(fragColor.r / 0.25, 1.0) * in_;
             baked = min(baked + more * inside, vec3(1.0));
         }

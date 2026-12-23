@@ -43,8 +43,11 @@ func (s *setPieces) draw(pieces []setPiece) {
 		s.unload()
 		s.made = slices.Clone(pieces)
 		if pos, col := s.sculpt(pieces); len(pos) > 0 {
-			s.mesh = rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
-			gpumesh.Upload(&s.mesh)
+			// Uploaded by itself, not as a field of s: cgo looks through all
+			// of the value a mesh lies in, and panics at s's Go pointers.
+			m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
+			gpumesh.Upload(&m)
+			s.mesh = m
 		}
 	}
 	if s.mesh.VertexCount > 0 {
