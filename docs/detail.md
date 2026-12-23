@@ -846,6 +846,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 |---|---|---|
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
+| The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
