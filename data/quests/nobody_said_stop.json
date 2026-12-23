@@ -1,0 +1,156 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 9 (#470), from docs/quests/scripts/09-nobody_said_stop.md. It needs polite_weeds (#468) too, once that file is here: a test says so. What the engine must do that this file cannot say is in docs/quests/household.md.",
+  "id": "nobody_said_stop",
+  "name": "Nobody Said Stop",
+  "chapter": "household",
+  "order": 4,
+  "giver": "captain",
+  "icon": "war_drum",
+  "needs": {"level": 3},
+  "props": [
+    {"id": "cold_brazier", "name": "the cold brazier", "model": "brazier_giant", "spots": [{"place": {"in": "keep", "at": [166, 0, 10]}}]},
+    {"id": "note", "name": "the Captain's note", "model": "note_giant", "spots": [{"place": {"near": "captain"}}]},
+    {"id": "stair_lantern", "name": "the stair lantern", "model": "lantern_giant", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
+    {"id": "passed_note", "name": "the Captain's note", "model": "note_giant", "spots": [{"place": {"in": "scene", "at": [50, 0, 50]}}]},
+    {"id": "signed_note", "name": "the signed note", "model": "note_giant_signed", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
+    {"id": "beat", "name": "a gold square", "model": "square_gold", "spots": [{"place": {"in": "scene", "at": [48, 0, 66]}}, {"place": {"in": "scene", "at": [46, 0, 66]}}, {"place": {"in": "scene", "at": [44, 0, 66]}}, {"place": {"in": "scene", "at": [42, 0, 66]}}, {"place": {"in": "scene", "at": [48, 0, 62]}}, {"place": {"in": "scene", "at": [46, 0, 62]}}, {"place": {"in": "scene", "at": [44, 0, 62]}}, {"place": {"in": "scene", "at": [42, 0, 62]}}]},
+    {"id": "flag", "name": "a parade flag", "model": "parade_flag", "spots": [{"place": {"in": "scene", "at": [38, 0, 46]}}, {"place": {"in": "scene", "at": [35, 0, 26]}}, {"place": {"in": "scene", "at": [17, 0, 6]}}]},
+    {"id": "letter", "name": "the letter in the drum", "model": "letter_giant", "spots": [{"place": {"near": "captain"}}]}
+  ],
+  "talks": [
+    {"id": "halt_talk", "lines": [
+      {"who": "captain", "text": "Halt. Who goes there?", "clip": "point"}
+    ], "choices": [
+      {"id": "a_friend", "text": "A friend.", "then": "halt_a_friend"},
+      {"id": "only_me", "text": "Only me.", "then": "halt_only_me"}
+    ]},
+    {"id": "halt_a_friend", "lines": [
+      {"who": "captain", "text": "Pass, friend. I have waited a long time to say that."}
+    ]},
+    {"id": "halt_only_me", "lines": [
+      {"who": "captain", "text": "That is what the last one said. It was the wind."}
+    ]},
+    {"id": "halt_after", "lines": [
+      {"who": "captain", "text": "I have been on guard for three hundred years. Nobody said stop."},
+      {"who": "captain", "text": "I wrote a note to ask. I cannot deliver it, because I am on guard."},
+      {"who": "captain", "text": "I sat once. It was a Tuesday, and I have reported myself.", "more": true}
+    ]},
+    {"id": "to_the_hall_before", "lines": [
+      {"who": "pip", "text": "We need somebody in charge. Leave it to me, I have a face for it.", "clip": "pleased"}
+    ]},
+    {"id": "round_the_table_after", "lines": [
+      {"who": "pip", "text": "I am in charge? This is the best day of my life!", "clip": "laugh"}
+    ]},
+    {"id": "note_gardener", "lines": [
+      {"who": "gardener", "text": "Oh, I could not possibly decide. I am only vegetables."}
+    ]},
+    {"id": "note_librarian", "lines": [
+      {"who": "librarian", "text": "I can stamp it. The stamp says it needs a stamp."}
+    ]},
+    {"id": "note_smith", "lines": [
+      {"who": "smith", "text": "I AM NOT IN CHARGE! I ONCE LOST A SPOON FOR A YEAR!"}
+    ]},
+    {"id": "note_giant_child", "lines": [
+      {"who": "giant_child", "text": "I am never allowed to be in charge. I would be so good at it."}
+    ]},
+    {"id": "note_bell_ringer", "lines": [
+      {"who": "bell_ringer", "text": "Yes, it does look like rain."}
+    ]},
+    {"id": "note_cook", "lines": [
+      {"who": "cook", "text": "I would say yes, but only after soup."}
+    ]},
+    {"id": "note_quartermaster", "lines": [
+      {"who": "quartermaster", "text": "I count one note. I will count it again when it comes back."}
+    ]},
+    {"id": "note_mason", "lines": [
+      {"who": "mason", "text": "Who wrote this? It is standing up all by itself."}
+    ]},
+    {"id": "note_stargazer", "lines": [
+      {"who": "stargazer", "text": "The moon is in charge. That is why it moved."}
+    ]},
+    {"id": "sign_talk", "lines": [
+      {"who": "pip", "text": "Oh no, what if I am wrong? You do it.", "clip": "shy"}
+    ], "choices": [
+      {"id": "may_stop", "text": "Tick: you may stop.", "then": "sign_may_stop"},
+      {"id": "smile", "text": "Tick, and a big smile.", "then": "sign_smile"},
+      {"id": "thank_you", "text": "Tick, and thank you.", "then": "sign_thank_you"}
+    ]},
+    {"id": "sign_may_stop", "lines": [
+      {"who": "pip", "text": "That is all it took! Three hundred years, and one tick."}
+    ]},
+    {"id": "sign_smile", "lines": [
+      {"who": "pip", "text": "Very official. I would obey that smile."}
+    ]},
+    {"id": "sign_thank_you", "lines": [
+      {"who": "pip", "text": "Nobody has ever put that on a form before."}
+    ]},
+    {"id": "relieved_talk", "lines": [
+      {"who": "captain", "text": "It is signed. It has a leaf on it, so it must be real."},
+      {"who": "captain", "text": "I may stop. What do people do, when they stop?", "clip": "think"}
+    ], "choices": [
+      {"id": "as_you_like", "text": "Whatever you like.", "then": "relieved_as_you_like"},
+      {"id": "sit_down", "text": "They sit down.", "then": "relieved_sit_down"}
+    ]},
+    {"id": "relieved_as_you_like", "lines": [
+      {"who": "captain", "text": "I like parades. I have only ever watched them from the side."}
+    ]},
+    {"id": "relieved_sit_down", "lines": [
+      {"who": "captain", "text": "That seems sudden. Could we have a parade first?"}
+    ]},
+    {"id": "drum_before", "lines": [
+      {"who": "captain", "text": "Drum, and they will come. Everybody secretly wants to be in a parade.", "clip": "point"}
+    ]},
+    {"id": "drum_after", "lines": [
+      {"who": "pip", "text": "That one bit me on Monday. Look at it now, it is doing knees!", "clip": "point"}
+    ]},
+    {"id": "parade_after", "lines": [
+      {"who": "captain", "text": "Left, right, left. I am not guarding anything, and it is rather nice."}
+    ]},
+    {"id": "guard_log_talk", "lines": [
+      {"who": "captain", "text": "I hand over the drum. And this is the guard log, which must be true.", "clip": "nod"},
+      {"who": "captain", "text": "\"Night. Dragon came. Said sorry. Wiped its feet.\""}
+    ], "choices": [
+      {"id": "said_sorry", "text": "It said sorry?", "then": "guard_log_said_sorry"},
+      {"id": "let_it_in", "text": "You let it in?", "then": "guard_log_let_it_in"}
+    ]},
+    {"id": "guard_log_said_sorry", "lines": [
+      {"who": "captain", "text": "Twice. Once to me, and once to the door."}
+    ]},
+    {"id": "guard_log_let_it_in", "lines": [
+      {"who": "captain", "text": "It asked if this was a bad time. I said that it was only supper."}
+    ]},
+    {"id": "guard_log_after", "lines": [
+      {"who": "captain", "text": "Then the fire went low. I took a lamp to look, and asked somebody to keep a light on."},
+      {"who": "captain", "text": "Strictly speaking, that was a break."}
+    ]},
+    {"id": "letter_after", "lines": [
+      {"who": "pip", "text": "There is a letter in your drum! How long has that been there?", "clip": "point"},
+      {"who": "captain", "text": "A while. One does not open post on duty."},
+      {"who": "pip", "text": "It says, \"You can stop now. Supper is ready.\""},
+      {"who": "captain", "text": "Supper, I see. I may be a little late."}
+    ]},
+    {"id": "seat_after", "lines": [
+      {"who": "old_keeper", "text": "You are just in time."},
+      {"who": "pip", "text": "He means three hundred years late."}
+    ]}
+  ],
+  "steps": [
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier in the east.", "icon": "brazier_cold", "hints": {"nudge": "Go east from the fountain, right to the end of the path.", "show": "Put the ember in the bowl. Then stand up straight."}, "use": {"prop": "cold_brazier", "count": 1}},
+    {"id": "halt", "kind": "talk", "objective": "Talk to the Captain.", "icon": "captain", "after": "halt_after", "hints": {"nudge": "The one standing very, very still.", "show": "Walk to the Captain and press the key."}, "talk": {"who": "captain", "talk": "halt_talk"}},
+    {"id": "to_the_hall", "kind": "carry", "objective": "Take the note to the Great Hall.", "icon": "note_tick", "before": "to_the_hall_before", "hints": {"nudge": "The lantern by the great stair takes us up.", "show": "Follow my embers to the lantern and press the key."}, "carry": {"prop": "note", "count": 1, "to": {"in": "keep", "at": [-16, 0, 131]}}},
+    {"id": "round_the_table", "kind": "carry", "objective": "Take the note to the next giant.", "icon": "note_passing", "after": "round_the_table_after", "hints": {"nudge": "Who has not had it yet? Look for the glow.", "show": "That one next! Press the key."}, "carry": {"prop": "passed_note", "count": 1, "to": {"near": "old_keeper"}}},
+    {"id": "sign", "kind": "choose", "objective": "Sign the note.", "icon": "note_sign", "hints": {"nudge": "You are the only one left. Pick a tick!", "show": "Click the first one. You are good at this."}, "choose": {"who": "pip", "talk": "sign_talk"}},
+    {"id": "relieved", "kind": "carry", "objective": "Bring the note back to the Captain.", "icon": "captain", "after": "relieved_talk", "hints": {"nudge": "The Captain is waiting. As usual.", "show": "Go east to the end of the path and press the key."}, "carry": {"prop": "signed_note", "count": 1, "to": {"near": "captain"}}},
+    {"id": "drum", "kind": "use", "objective": "Drum when the square meets your feet.", "icon": "war_drum", "before": "drum_before", "after": "drum_after", "hints": {"nudge": "Watch the square on the ground. Press when it touches you.", "show": "Press now! And now!"}, "lend": "war_drum", "use": {"prop": "beat", "count": 8}},
+    {"id": "parade", "kind": "go", "objective": "Lead the parade past the 3 flags.", "icon": "parade_flag", "after": "parade_after", "hints": {"nudge": "Walk to the next flag. They will follow you.", "show": "That flag! Go, go, go!"}, "lend": "war_drum", "go": {"to": {"in": "scene", "at": [17, 0, 6]}}},
+    {"id": "guard_log", "kind": "talk", "objective": "Talk to the Captain.", "icon": "guard_log", "after": "guard_log_after", "hints": {"nudge": "The Captain is holding out a very big book.", "show": "Walk to the Captain and press the key."}, "talk": {"who": "captain", "talk": "guard_log_talk"}},
+    {"id": "letter", "kind": "use", "objective": "Open the letter under the drum's cords.", "icon": "letter_old", "after": "letter_after", "hints": {"nudge": "Something is stuck in the strings of the drum.", "show": "Press the key at the drum to open the letter."}, "use": {"prop": "letter", "count": 1}},
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "seat_after", "hints": {"nudge": "Stand up straight, here comes the Captain!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+  ],
+  "rewards": {"xp": 150, "weapon": "war_drum", "keepsake": "captains_whistle", "seats": ["captain"]},
+  "memories": [
+    {"id": "a_tick", "name": "A Tick", "text": "Nobody was in charge. Somebody small signed it anyway."},
+    {"id": "said_sorry", "name": "Said Sorry", "text": "Dragon came. Said sorry. Wiped its feet."}
+  ]
+}

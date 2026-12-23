@@ -1,0 +1,115 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 7 (#470), from docs/quests/scripts/07-slightly_overdue.md. It needs polite_weeds (#468) too, once that file is here: a test says so. What the engine must do that this file cannot say is in docs/quests/household.md.",
+  "id": "slightly_overdue",
+  "name": "Slightly Overdue",
+  "chapter": "household",
+  "order": 2,
+  "giver": "librarian",
+  "icon": "book",
+  "needs": {"level": 4},
+  "props": [
+    {"id": "gold_key", "name": "the Gardener's Key", "model": "key_gold", "spots": [{"place": {"in": "keep", "at": [-140, 0, 130]}}]},
+    {"id": "cold_brazier", "name": "the cold brazier", "model": "brazier_giant", "spots": [{"place": {"in": "keep", "at": [-140, 0, -98]}}]},
+    {"id": "runaway_book", "name": "a runaway book", "model": "book_flying", "spots": [{"place": {"in": "keep", "at": [-130, 0, -140]}, "does": "hops_away"}, {"place": {"in": "keep", "at": [-112, 0, -156]}, "does": "hops_away"}, {"place": {"in": "keep", "at": [-138, 0, -124]}, "does": "hops_away"}, {"place": {"in": "keep", "at": [-125, 0, -148]}, "does": "hops_away"}, {"place": {"in": "keep", "at": [-134, 0, -132]}, "does": "hops_away"}]},
+    {"id": "sleeping_book", "name": "the book that fell asleep", "model": "book_as_big_as_a_door", "spots": [{"place": {"in": "keep", "id": "reading_nook"}}]},
+    {"id": "ship_book", "name": "the ship book", "model": "book_ship", "spots": [{"place": {"in": "keep", "at": [-146, 0, -99]}}]},
+    {"id": "pie_book", "name": "the pie book", "model": "book_pie", "spots": [{"place": {"in": "keep", "at": [-154, 0, -99]}}]},
+    {"id": "moon_book", "name": "the moon book", "model": "book_moon", "spots": [{"place": {"in": "keep", "at": [-148, 0, -99]}}]},
+    {"id": "frog_book", "name": "the frog book", "model": "book_frog", "spots": [{"place": {"in": "keep", "at": [-144, 0, -99]}}]},
+    {"id": "crown_book", "name": "the crown book", "model": "book_crown", "spots": [{"place": {"in": "keep", "at": [-152, 0, -99]}}]},
+    {"id": "cat_book", "name": "the cat book", "model": "book_cat", "spots": [{"place": {"in": "keep", "at": [-150, 0, -99]}}]},
+    {"id": "ship_shelf", "name": "the ship shelf", "model": "shelf_ship", "spots": [{"place": {"in": "keep", "at": [-158, 0, -94]}}]},
+    {"id": "pie_shelf", "name": "the pie shelf", "model": "shelf_pie", "spots": [{"place": {"in": "keep", "at": [-155, 0, -94]}}]},
+    {"id": "moon_shelf", "name": "the moon shelf", "model": "shelf_moon", "spots": [{"place": {"in": "keep", "at": [-152, 0, -94]}}]},
+    {"id": "frog_shelf", "name": "the frog shelf", "model": "shelf_frog", "spots": [{"place": {"in": "keep", "at": [-149, 0, -94]}}]},
+    {"id": "crown_shelf", "name": "the crown shelf", "model": "shelf_crown", "spots": [{"place": {"in": "keep", "at": [-146, 0, -94]}}]},
+    {"id": "cat_shelf", "name": "the cat shelf", "model": "shelf_cat", "spots": [{"place": {"in": "keep", "at": [-143, 0, -94]}}]},
+    {"id": "gold_lock", "name": "the gold lock", "model": "lock_gold", "spots": [{"place": {"in": "keep", "at": [-115, 0, -172]}}]},
+    {"id": "glowing_book", "name": "the book that glows", "model": "book_egg_care", "spots": [{"place": {"in": "keep", "id": "locked_stacks"}}]}
+  ],
+  "talks": [
+    {"id": "key_before", "lines": [
+      {"who": "pip", "text": "The Gardener says that key is not for the garden. It is for the library."},
+      {"who": "pip", "text": "Giants look after the key to somebody else's door. It stops them being talked into things."}
+    ]},
+    {"id": "fine_talk", "lines": [
+      {"who": "librarian", "text": "This book is three hundred years late. The fine is one mountain.", "clip": "point"}
+    ], "choices": [
+      {"id": "no_mountain", "text": "I do not have a mountain.", "then": "fine_no_mountain"},
+      {"id": "which_mountain", "text": "Which mountain?", "then": "fine_which_mountain"}
+    ]},
+    {"id": "fine_no_mountain", "lines": [
+      {"who": "librarian", "text": "We will take it in small stones. Sit down."}
+    ]},
+    {"id": "fine_which_mountain", "lines": [
+      {"who": "librarian", "text": "Any mountain. We are not fussy, only strict.", "clip": "nod"}
+    ]},
+    {"id": "fine_after", "lines": [
+      {"who": "librarian", "text": "I keep the library freezing, so the books do not get ideas. Some of them have got ideas."},
+      {"who": "librarian", "text": "You are filed under K, for keeper. Your spark is filed under Fire Risk.", "more": true},
+      {"who": "pip", "text": "Finally, some respect.", "clip": "pleased", "more": true}
+    ]},
+    {"id": "runaways_before", "lines": [
+      {"who": "pip", "text": "It says one of them is a love story. Nobody can catch that one."}
+    ]},
+    {"id": "sleeper_after", "lines": [
+      {"who": "pip", "text": "It fell asleep reading itself."}
+    ]},
+    {"id": "shelves_before", "lines": [
+      {"who": "librarian", "text": "Look at the back of the book. It will tell you where it lives.", "clip": "point"}
+    ]},
+    {"id": "shelves_after", "lines": [
+      {"who": "librarian", "text": "Every book is home. I may need to be alone for a moment."}
+    ]},
+    {"id": "shelves_wrong", "lines": [
+      {"who": "librarian", "text": "Interesting. A frog, under Soup.", "clip": "think"}
+    ]},
+    {"id": "stacks_before", "lines": [
+      {"who": "librarian", "text": "Those are the books I do not lend. They are perfectly safe, they are just rude."}
+    ]},
+    {"id": "egg_book_after", "lines": [
+      {"who": "pip", "text": "\"Keeping Eggs Warm, a book for the worried.\" It has been read a lot."},
+      {"who": "pip", "text": "Borrowed by \"D.\" Who is D? I do not know a D."}
+    ]},
+    {"id": "on_time_talk", "lines": [
+      {"who": "librarian", "text": "Ah, D. Returned very slightly burnt, and exactly on time.", "clip": "nod"}
+    ], "choices": [
+      {"id": "who_is_d", "text": "Who is D?", "then": "on_time_who_is_d"},
+      {"id": "really", "text": "On time? Really?", "then": "on_time_really"}
+    ]},
+    {"id": "on_time_who_is_d", "lines": [
+      {"who": "librarian", "text": "I only saw a shadow at the window. It filled all the windows.", "clip": "think"}
+    ]},
+    {"id": "on_time_really", "lines": [
+      {"who": "librarian", "text": "The only one, ever. I nearly wrote to the family."}
+    ]},
+    {"id": "on_time_after", "lines": [
+      {"who": "librarian", "text": "The fire burned low that night. I took a lamp to see why, and asked somebody to keep a light on."},
+      {"who": "librarian", "text": "Take my reading staff. You have paid one small stone of your mountain."},
+      {"who": "pip", "text": "Do you have a book about otters?", "more": true},
+      {"who": "librarian", "text": "It is out. It has been out since you started asking.", "more": true}
+    ]},
+    {"id": "seat_after", "lines": [
+      {"who": "old_keeper", "text": "You may talk in here."},
+      {"who": "pip", "text": "He means shh.", "clip": "point"}
+    ]}
+  ],
+  "steps": [
+    {"id": "key", "kind": "find", "objective": "Take the gold key by the herbalist's house.", "icon": "key_gold", "before": "key_before", "hints": {"nudge": "Something gold is shining, over on the west side.", "show": "It is on the pale stone. Press the key to take the key!"}, "find": {"prop": "gold_key", "count": 1}},
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier near the library.", "icon": "brazier_cold", "hints": {"nudge": "Go through the garden and keep going north.", "show": "Put the ember in the bowl. Press the key!"}, "use": {"prop": "cold_brazier", "count": 1}},
+    {"id": "fine", "kind": "talk", "objective": "Give the book to the Librarian.", "icon": "librarian", "after": "fine_after", "hints": {"nudge": "The tall one. Mind the books.", "show": "Walk up and press the key to give the book back."}, "talk": {"who": "librarian", "talk": "fine_talk"}},
+    {"id": "runaways", "kind": "chase", "objective": "Catch 5 flying books.", "icon": "book_flying", "before": "runaways_before", "hints": {"nudge": "Run under it and press the key when it dips.", "show": "That one is tired. Look, it is walking."}, "chase": {"prop": "runaway_book", "path": [{"in": "keep", "at": [-138, 0, -124]}, {"in": "keep", "at": [-130, 0, -140]}, {"in": "keep", "at": [-112, 0, -156]}], "catches": 5}},
+    {"id": "sleeper", "kind": "find", "objective": "Find the big book behind the cracked wall.", "icon": "book_asleep", "marker": {"in": "keep", "at": [-159, 0, -100]}, "after": "sleeper_after", "hints": {"nudge": "I can hear snoring. It is coming out of that wall.", "show": "Push the cracked stones, then pick up the book."}, "find": {"prop": "sleeping_book", "count": 1}},
+    {"id": "shelves", "kind": "match", "objective": "Put each book by its own picture.", "icon": "book_shelf", "before": "shelves_before", "after": "shelves_after", "hints": {"nudge": "Ship goes with ship. Frog goes with frog.", "show": "That one lives there!"}, "match": {"pairs": [{"prop": "ship_book", "to": {"in": "keep", "at": [-158, 0, -94], "within": 1.4}}, {"prop": "pie_book", "to": {"in": "keep", "at": [-155, 0, -94], "within": 1.4}}, {"prop": "moon_book", "to": {"in": "keep", "at": [-152, 0, -94], "within": 1.4}}, {"prop": "frog_book", "to": {"in": "keep", "at": [-149, 0, -94], "within": 1.4}}, {"prop": "crown_book", "to": {"in": "keep", "at": [-146, 0, -94], "within": 1.4}}, {"prop": "cat_book", "to": {"in": "keep", "at": [-143, 0, -94], "within": 1.4}}]}},
+    {"id": "stacks", "kind": "use", "objective": "Open the gold lock with your key.", "icon": "lock_gold", "before": "stacks_before", "hints": {"nudge": "The iron bars in the big round tower. That is our lock!", "show": "Stand at the bars and press the key."}, "use": {"prop": "gold_lock", "count": 1}},
+    {"id": "egg_book", "kind": "find", "objective": "Look at the book that glows.", "icon": "book_glowing", "after": "egg_book_after", "hints": {"nudge": "One of these books is shining at us.", "show": "Press the key at the shining book."}, "find": {"prop": "glowing_book", "count": 1}},
+    {"id": "on_time", "kind": "talk", "objective": "Show the book to the Librarian.", "icon": "librarian", "after": "on_time_after", "hints": {"nudge": "The tall one will want to see that burnt corner.", "show": "Walk back to the tall one and press the key."}, "talk": {"who": "librarian", "talk": "on_time_talk"}},
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "seat_after", "hints": {"nudge": "Watch the doors. Quietly.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+  ],
+  "rewards": {"xp": 200, "weapon": "frost_staff", "opens": ["map_librarians_key"], "seats": ["librarian"]},
+  "memories": [
+    {"id": "exactly_on_time", "name": "Exactly on Time", "text": "Somebody called D. borrowed a book about eggs, and brought it back."},
+    {"id": "shadow_at_the_window", "name": "The Shadow at the Window", "text": "It was large enough to fill every window. It did not tap on one."}
+  ]
+}

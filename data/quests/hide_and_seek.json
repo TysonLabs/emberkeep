@@ -1,0 +1,107 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 10 (#470), from docs/quests/scripts/10-hide_and_seek.md. It needs polite_weeds (#468) too, once that file is here: a test says so. What the engine must do that this file cannot say is in docs/quests/household.md.",
+  "id": "hide_and_seek",
+  "name": "Hide and Seek Champion",
+  "chapter": "household",
+  "order": 5,
+  "giver": "giant_child",
+  "icon": "banner_feet",
+  "needs": {"level": 5},
+  "props": [
+    {"id": "cold_brazier", "name": "the cold brazier", "model": "brazier_giant", "spots": [{"place": {"in": "keep", "at": [-73, 32, -158]}}]},
+    {"id": "feet_banner", "name": "the banner with feet", "model": "banner_feet", "spots": [{"place": {"in": "keep", "at": [-40, 32, 66]}}]},
+    {"id": "giggle_barrel", "name": "the barrel that giggles", "model": "barrel_child", "spots": [{"place": {"in": "keep", "at": [-80, 32, 40]}}]},
+    {"id": "bucket_statue", "name": "the statue with a bucket", "model": "statue_child_bucket", "spots": [{"place": {"in": "keep", "at": [-125, 32, -70]}}]},
+    {"id": "stone_statue", "name": "a stone statue", "model": "statue_child", "spots": [{"place": {"in": "keep", "at": [-122, 32, -76]}}, {"place": {"in": "keep", "at": [-127, 32, -66]}}]},
+    {"id": "hiding_place", "name": "a place with a painted hand", "model": "hiding_place_hand", "spots": [{"place": {"in": "keep", "at": [-128, 32, -60]}}, {"place": {"in": "keep", "at": [-131, 32, -56]}}, {"place": {"in": "keep", "at": [-132, 32, -63]}}]},
+    {"id": "sling_part", "name": "a thing for the sling", "model": "sling_part", "spots": [{"place": {"in": "keep", "at": [-76, 32, -168]}}, {"place": {"in": "keep", "at": [-70, 32, -168]}}, {"place": {"in": "keep", "at": [-73, 32, -170]}}]}
+  ],
+  "talks": [
+    {"id": "brazier_after", "lines": [
+      {"who": "pip", "text": "It is broken. It lit up, and we got no giant.", "clip": "think"}
+    ]},
+    {"id": "banner_before", "lines": [
+      {"who": "pip", "text": "That banner has feet. I am almost sure they do not come with feet.", "clip": "point"}
+    ]},
+    {"id": "banner_after", "lines": [
+      {"who": "giant_child", "text": "That was not me. Nobody has ever found me, not even one time."}
+    ]},
+    {"id": "barrel_before", "lines": [
+      {"who": "giant_child", "text": "You cannot see me. I have my eyes shut."}
+    ]},
+    {"id": "statue_before", "lines": [
+      {"who": "pip", "text": "One of these is trying not to laugh. It is me, but it is also one of them."}
+    ]},
+    {"id": "found_talk", "lines": [
+      {"who": "giant_child", "text": "You found me and I have been hiding for three hundred years and I WON!", "clip": "laugh"}
+    ], "choices": [
+      {"id": "you_won", "text": "You did win!", "then": "found_you_won"},
+      {"id": "were_you_lonely", "text": "Were you lonely?", "then": "found_were_you_lonely"}
+    ]},
+    {"id": "found_you_won", "lines": [
+      {"who": "giant_child", "text": "I know! I kept thinking somebody would come and tell me.", "clip": "nod"}
+    ]},
+    {"id": "found_were_you_lonely", "lines": [
+      {"who": "giant_child", "text": "No! Only in the day, and at night."}
+    ]},
+    {"id": "found_after", "lines": [
+      {"who": "giant_child", "text": "At first I was winning. Then I was winning too much."},
+      {"who": "giant_child", "text": "Now it is your turn. I will count, and I know ALL the numbers.", "clip": "point"},
+      {"who": "giant_child", "text": "Once a mouse found me but we agreed it did not count.", "more": true}
+    ]},
+    {"id": "hide_before", "lines": [
+      {"who": "giant_child", "text": "One, two, three, seven, a hundred, eleven, HERE I COME!"}
+    ]},
+    {"id": "hide_after", "lines": [
+      {"who": "pip", "text": "I am the best at hiding. Why is everybody looking at me?", "clip": "shy"},
+      {"who": "giant_child", "text": "FOUND YOU! I never got to say that before.", "clip": "laugh"}
+    ]},
+    {"id": "toy_box_before", "lines": [
+      {"who": "giant_child", "text": "I am going to make you a thing. It throws other things."}
+    ]},
+    {"id": "splat_after", "lines": [
+      {"who": "giant_child", "text": "That is four to you and nine to me and I am not even playing!"}
+    ]},
+    {"id": "worst_player_talk", "lines": [
+      {"who": "giant_child", "text": "The dragon played hide and seek too. It was TERRIBLE.", "clip": "laugh"},
+      {"who": "giant_child", "text": "It hid behind the Spire, and it stuck out on both sides!"}
+    ], "choices": [
+      {"id": "not_scared", "text": "You were not scared?", "then": "worst_player_not_scared"},
+      {"id": "so_bad", "text": "Why was it so bad?", "then": "worst_player_so_bad"}
+    ]},
+    {"id": "worst_player_not_scared", "lines": [
+      {"who": "giant_child", "text": "It said please before it chased me. Nobody scary says please."}
+    ]},
+    {"id": "worst_player_so_bad", "lines": [
+      {"who": "giant_child", "text": "It kept looking at its tummy. I think it had a tummy ache."}
+    ]},
+    {"id": "worst_player_after", "lines": [
+      {"who": "giant_child", "text": "Then the fire went small so I took my lamp to look. I asked somebody to keep a light on."},
+      {"who": "giant_child", "text": "You can have my Night-Light. I am not scared of the dark, so I only need it at night."},
+      {"who": "pip", "text": "Were you ever an otter?", "more": true},
+      {"who": "giant_child", "text": "Yes! For a whole week!", "more": true}
+    ]},
+    {"id": "seat_after", "lines": [
+      {"who": "old_keeper", "text": "Found you."},
+      {"who": "pip", "text": "He knew the whole time? That is cheating!", "clip": "point"}
+    ]}
+  ],
+  "steps": [
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier near the toy room.", "icon": "brazier_cold", "after": "brazier_after", "hints": {"nudge": "Up the great stair, then follow the wall round to the left.", "show": "Put the ember in the bowl by the cracked wall."}, "use": {"prop": "cold_brazier", "count": 1}},
+    {"id": "banner", "kind": "find", "objective": "Look behind the banner with the feet.", "icon": "banner_feet", "before": "banner_before", "after": "banner_after", "hints": {"nudge": "Follow the gold giggles.", "show": "Look at the big toes! Press the key."}, "find": {"prop": "feet_banner", "count": 1}},
+    {"id": "barrel", "kind": "find", "objective": "Look inside the barrel that giggles.", "icon": "barrel_giggle", "before": "barrel_before", "hints": {"nudge": "I hear giggling. It sounds like wood.", "show": "That barrel has legs. Knock on it!"}, "find": {"prop": "giggle_barrel", "count": 1}},
+    {"id": "statue", "kind": "find", "objective": "Find the statue that is not a statue.", "icon": "statue_giggle", "before": "statue_before", "hints": {"nudge": "Walk close and wait. One of them wobbles.", "show": "The one with the bucket! Press the key."}, "find": {"prop": "bucket_statue", "count": 1}},
+    {"id": "found", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "giant_child", "marker": {"in": "keep", "at": [-125, 32, -70]}, "after": "found_after", "hints": {"nudge": "Go on, say hello. It has been a while.", "show": "Walk over and press the key."}, "talk": {"who": "giant_child", "talk": "found_talk"}},
+    {"id": "hide", "kind": "go", "objective": "Hide in a place with a painted hand.", "icon": "hide_hands", "before": "hide_before", "after": "hide_after", "hints": {"nudge": "Quick, get in the barrel!", "show": "Stand by any painted hand. Then keep still!"}, "go": {"to": {"in": "keep", "at": [-130, 32, -60], "within": 5}}},
+    {"id": "toy_box", "kind": "find", "objective": "Find 3 things to make a sling.", "icon": "sling_parts", "marker": {"in": "keep", "at": [-73, 32, -162]}, "before": "toy_box_before", "hints": {"nudge": "Somewhere in there is a very long shoelace.", "show": "The bear has the button. Give it a hug!"}, "find": {"prop": "sling_part", "count": 3}},
+    {"id": "splat", "kind": "scene", "objective": "Splat 5 bloom spitters with mud.", "icon": "splat", "marker": {"in": "keep", "at": [-73, 32, -158]}, "after": "splat_after", "hints": {"nudge": "Press one, look at a spitter, then click.", "show": "Put the gold circle on that one and click!"}, "lend": "sling", "scene": {"id": "splat_game", "foes": [{"kind": "bloom_spitter", "count": 5}]}},
+    {"id": "worst_player", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "giant_child", "after": "worst_player_after", "hints": {"nudge": "It wants to tell you a secret.", "show": "Go back to the brazier and press the key."}, "talk": {"who": "giant_child", "talk": "worst_player_talk"}},
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "seat_after", "hints": {"nudge": "Here come big feet!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+  ],
+  "rewards": {"xp": 250, "weapon": "sling", "keepsake": "night_light", "seats": ["giant_child"]},
+  "memories": [
+    {"id": "winning_too_much", "name": "Winning Too Much", "text": "Hiding is only fun if somebody is looking."},
+    {"id": "terrible_at_hiding", "name": "Terrible at Hiding", "text": "The dragon said please. It kept looking at its tummy."}
+  ]
+}

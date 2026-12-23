@@ -1,0 +1,117 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 8 (#470), from docs/quests/scripts/08-until_a_spoon.md. What the engine must do that this file cannot say is in docs/quests/household.md.",
+  "id": "until_a_spoon",
+  "name": "Hit It Until It's a Spoon",
+  "chapter": "household",
+  "order": 3,
+  "giver": "smith",
+  "icon": "spoon",
+  "needs": {"quests": ["slightly_overdue"], "level": 4},
+  "props": [
+    {"id": "gold_key", "name": "the Librarian's Key", "model": "key_gold", "spots": [{"place": {"in": "keep", "at": [-150, 0, -125]}}]},
+    {"id": "cold_brazier", "name": "the cold brazier", "model": "brazier_giant", "spots": [{"place": {"in": "keep", "at": [140, 0, -98]}}]},
+    {"id": "furnace", "name": "a cold furnace", "model": "furnace_giant", "spots": [{"place": {"in": "keep", "at": [130, 0, -140]}}, {"place": {"in": "keep", "at": [112, 0, -156]}}, {"place": {"in": "keep", "id": "cold_furnace"}}]},
+    {"id": "anvil", "name": "the great anvil", "model": "anvil_giant", "spots": [{"place": {"in": "keep", "at": [150, 0, -92]}}]},
+    {"id": "small_glow", "name": "the glowing iron", "model": "iron_glow", "spots": [{"place": {"in": "keep", "at": [149, 0, -92]}}, {"place": {"in": "keep", "at": [150, 0, -92]}}, {"place": {"in": "keep", "at": [151, 0, -92]}}]},
+    {"id": "big_iron", "name": "the big iron", "model": "iron_sledge", "spots": [{"place": {"in": "keep", "id": "smiths_vault"}}]},
+    {"id": "big_glow", "name": "the big glowing iron", "model": "iron_glow_big", "spots": [{"place": {"in": "keep", "at": [149, 0, -93]}}, {"place": {"in": "keep", "at": [150, 0, -93]}}, {"place": {"in": "keep", "at": [151, 0, -93]}}, {"place": {"in": "keep", "at": [149, 0, -91]}}, {"place": {"in": "keep", "at": [150, 0, -91]}}, {"place": {"in": "keep", "at": [151, 0, -91]}}]}
+  ],
+  "talks": [
+    {"id": "key_before", "lines": [
+      {"who": "librarian", "text": "My key opens the Smith's Vault. I locked it because of the noise."}
+    ]},
+    {"id": "hello_talk", "lines": [
+      {"who": "smith", "text": "HELLO! WOULD YOU LIKE A SPOON?", "clip": "wave"}
+    ], "choices": [
+      {"id": "an_axe", "text": "Can you make an axe?", "then": "hello_an_axe"},
+      {"id": "a_spoon", "text": "Yes, please, a spoon.", "then": "hello_a_spoon"}
+    ]},
+    {"id": "hello_an_axe", "lines": [
+      {"who": "smith", "text": "I CAN MAKE ANYTHING! WHAT SIZE OF SPOON?"}
+    ]},
+    {"id": "hello_a_spoon", "lines": [
+      {"who": "smith", "text": "I LIKE YOU! SMALL PEOPLE KNOW WHAT THEY WANT!"}
+    ]},
+    {"id": "hello_after", "lines": [
+      {"who": "smith", "text": "MY FIRES WENT OUT! LIGHT ALL THREE, AND STAND BACK!", "clip": "point"},
+      {"who": "pip", "text": "Is it always this loud?"},
+      {"who": "smith", "text": "NO! THIS IS MY INSIDE VOICE!"},
+      {"who": "smith", "text": "I HAVE HEARD ONLY HAMMERS FOR THREE HUNDRED YEARS! THE HAMMERS SAY HELLO!", "more": true}
+    ]},
+    {"id": "warm_beds_before", "lines": [
+      {"who": "pip", "text": "They are asleep in the oven. That is brave, and also a bad plan."}
+    ]},
+    {"id": "three_fires_after", "lines": [
+      {"who": "pip", "text": "I am helping. I am being warm near it."}
+    ]},
+    {"id": "spoon_one_before", "lines": [
+      {"who": "smith", "text": "WAIT FOR IT, WAIT FOR IT! NOW!"}
+    ]},
+    {"id": "spoon_one_after", "lines": [
+      {"who": "smith", "text": "A TEASPOON! LOOK AT ITS LITTLE FACE!", "clip": "laugh"}
+    ]},
+    {"id": "big_iron_before", "lines": [
+      {"who": "smith", "text": "THAT SPOON IS TOO SMALL! FETCH THE BIG IRON!"}
+    ]},
+    {"id": "more_spoons_second", "lines": [
+      {"who": "smith", "text": "A SOUP SPOON! ONE MORE, AND BIGGER!"}
+    ]},
+    {"id": "an_axe_talk", "lines": [
+      {"who": "smith", "text": "It is sharp. Both sides are sharp.", "clip": "think"}
+    ], "choices": [
+      {"id": "good_axe", "text": "It is a very good axe.", "then": "an_axe_good_axe"},
+      {"id": "best_spoon", "text": "Best spoon I ever saw.", "then": "an_axe_best_spoon"},
+      {"id": "stir", "text": "I could stir something with it.", "then": "an_axe_stir"}
+    ]},
+    {"id": "an_axe_good_axe", "lines": [
+      {"who": "smith", "text": "AN AXE! WELL, WE ALL MAKE MISTAKES!", "clip": "laugh"}
+    ]},
+    {"id": "an_axe_best_spoon", "lines": [
+      {"who": "smith", "text": "DO YOU MEAN IT? I NEVER THOUGHT IT HAD THE HIPS!"}
+    ]},
+    {"id": "an_axe_stir", "lines": [
+      {"who": "smith", "text": "THAT IS WHAT I TOLD IT!"}
+    ]},
+    {"id": "order_talk", "lines": [
+      {"who": "pip", "text": "\"Please may I have one saucepan, egg-sized. It is a very large egg. So sorry to bother you.\""},
+      {"who": "smith", "text": "I REMEMBER! I ONLY DO SPOONS, SO I LEFT OUT THE COOK'S BIG SAUCEPAN!", "clip": "laugh"}
+    ], "choices": [
+      {"id": "tell_the_cook", "text": "Did you tell the Cook?", "then": "order_tell_the_cook"},
+      {"id": "who_wanted_it", "text": "Who wanted it?", "then": "order_who_wanted_it"}
+    ]},
+    {"id": "order_tell_the_cook", "lines": [
+      {"who": "smith", "text": "NO! SHOULD I HAVE?", "clip": "think"}
+    ]},
+    {"id": "order_who_wanted_it", "lines": [
+      {"who": "smith", "text": "SOMEBODY SHY! THEY KNOCKED WITH ONE CLAW!"}
+    ]},
+    {"id": "order_after", "lines": [
+      {"who": "smith", "text": "MY FIRE WENT LOW, SO I TOOK A LAMP TO SEE! I ASKED SOMEBODY TO KEEP A LIGHT ON!"},
+      {"who": "pip", "text": "Have you seen any otters?", "more": true},
+      {"who": "smith", "text": "NO, BUT I CAN MAKE YOU ONE! IT WILL HAVE A HANDLE!", "more": true}
+    ]},
+    {"id": "seat_after", "lines": [
+      {"who": "old_keeper", "text": "Gently."},
+      {"who": "pip", "text": "He means louder! He is old, he cannot hear you!", "clip": "point"}
+    ]}
+  ],
+  "steps": [
+    {"id": "key", "kind": "find", "objective": "Take the gold key in the library ward.", "icon": "key_gold", "before": "key_before", "hints": {"nudge": "Another gold shine, near the tall one's books.", "show": "It is on the pale stone. Take it!"}, "find": {"prop": "gold_key", "count": 1}},
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier near the forge.", "icon": "brazier_cold", "hints": {"nudge": "The forge is on the other side of the Keep. Follow my embers.", "show": "Put the ember in the bowl and cover your ears."}, "use": {"prop": "cold_brazier", "count": 1}},
+    {"id": "hello", "kind": "talk", "objective": "Talk to the Smith.", "icon": "smith", "after": "hello_after", "hints": {"nudge": "The one with the arms. You can hear where.", "show": "Walk to the Smith and press the key."}, "talk": {"who": "smith", "talk": "hello_talk"}},
+    {"id": "warm_beds", "kind": "defeat", "objective": "Chase 4 cinderhounds out of the furnaces.", "icon": "cinderhound_asleep", "before": "warm_beds_before", "hints": {"nudge": "Look inside the furnaces. Mind the paws.", "show": "There is one! It is snoring smoke."}, "defeat": {"foes": [{"kind": "cinderhound", "count": 4}], "at": {"in": "keep", "at": [121, 0, -148], "within": 16}}},
+    {"id": "three_fires", "kind": "use", "objective": "Light the 3 cold furnaces.", "icon": "furnace_lit", "after": "three_fires_after", "hints": {"nudge": "Follow the pipe that is still dark.", "show": "Pull the lever by the misty wall. The last one is inside."}, "use": {"prop": "furnace", "count": 3}},
+    {"id": "spoon_one", "kind": "use", "objective": "Hit the anvil when it glows.", "icon": "anvil_glow", "before": "spoon_one_before", "after": "spoon_one_after", "hints": {"nudge": "Wait until it is bright. Then press!", "show": "I will count. One, two, now!"}, "use": {"prop": "small_glow", "count": 3}},
+    {"id": "big_iron", "kind": "carry", "objective": "Bring the big iron from the vault.", "icon": "iron_sledge", "before": "big_iron_before", "hints": {"nudge": "Gold key, gold lock. In the big round tower.", "show": "Open the bars, take the rope, and walk back to the anvil."}, "carry": {"prop": "big_iron", "count": 1, "to": {"in": "keep", "at": [150, 0, -92]}}},
+    {"id": "more_spoons", "kind": "use", "objective": "Hit the anvil 6 times when it glows.", "icon": "anvil_glow_big", "hints": {"nudge": "Same as before. Bright, then bang!", "show": "I will count again. One, two, now!"}, "use": {"prop": "big_glow", "count": 6}},
+    {"id": "an_axe", "kind": "choose", "objective": "Tell the Smith what you think.", "icon": "great_axe", "marker": {"in": "keep", "at": [150, 0, -92]}, "hints": {"nudge": "Say something nice. Those arms look sad.", "show": "Say it is a good axe! Click the first one."}, "choose": {"who": "smith", "talk": "an_axe_talk"}},
+    {"id": "order", "kind": "talk", "objective": "Show the old order to the Smith.", "icon": "order_slip", "after": "order_after", "hints": {"nudge": "There is a bit of paper stuck to the iron. Show it!", "show": "Walk to the Smith and press the key."}, "talk": {"who": "smith", "talk": "order_talk"}},
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "seat_after", "hints": {"nudge": "Hold on to the table.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+  ],
+  "rewards": {"xp": 200, "weapon": "great_axe", "opens": ["map_smiths_key"], "seats": ["smith"]},
+  "memories": [
+    {"id": "third_try", "name": "Third Try", "text": "It was meant to be a spoon. It is still trying."},
+    {"id": "one_saucepan", "name": "One Saucepan, Egg-Sized", "text": "Somebody needed a pan for a very large egg. They said sorry for asking."}
+  ]
+}
