@@ -80,8 +80,8 @@ Quads of one house with its roof and pieces, joined, under one even light
 
 | Level | Least | Most | Cap |
 |---|---|---|---|
-| Full | 26,790 | 45,215 | 48,000 |
-| Fine | 24,882 | 41,706 | 44,000 |
+| Full | 27,120 | 46,463 | 48,000 |
+| Fine | 25,212 | 42,058 | 44,000 |
 | Coarse | 2,221 | 3,729 | 5,000 |
 
 HOUSE's first target was 25,000 a house at Full. These are over it: the

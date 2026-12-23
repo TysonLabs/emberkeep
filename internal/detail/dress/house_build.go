@@ -312,6 +312,10 @@ func (b *houseBuild) windows() {
 				}
 				col := float64(a - up)
 				b.at(letter, col+0.125, float64(foot)+0.125, float64(up)-0.125, panes)
+				if up == 0 {
+					// And in the recess on the room's side.
+					b.at(letter, col+0.125, float64(foot)+0.125, -1, panes)
+				}
 				h := detail.Hash(x, foot, z, p.style.seed^0x626f78)
 				g := a - up
 				switch {
