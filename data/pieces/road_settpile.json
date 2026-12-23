@@ -5,11 +5,11 @@
   "anchor": [9, 0, 7],
   "passable": true,
   "palette": [
-    {"key": "a", "colour": "#868482"},
-    {"key": "b", "colour": "#6c6c72"},
     {"key": "c", "colour": "#aca89e"},
     {"key": "d", "colour": "#9c9992"},
-    {"key": "e", "colour": "#968672"}
+    {"key": "b", "colour": "#6c6c72"},
+    {"key": "e", "colour": "#968672"},
+    {"key": "a", "colour": "#868482"}
   ],
   "layers": [
     [

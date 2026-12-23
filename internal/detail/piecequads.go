@@ -86,7 +86,7 @@ func gridOf(p *Piece, half bool) *pieceGrid {
 
 // halfVoxel gives the one cube that stands for the 2 x 2 x 2 voxels from
 // (x, y, z): the material most of them have (of two as many, the one
-// defined first), and nothing when fewer than two are filled. It sways
+// that comes first in the palette of the piece's own file), and nothing when fewer than two are filled. It sways
 // when most of its voxels of that material do.
 func halfVoxel(p *Piece, x, y, z int) pieceVoxel {
 	var seen [8]Material
@@ -117,11 +117,23 @@ func halfVoxel(p *Piece, x, y, z int) pieceVoxel {
 	}
 	best := 0
 	for k := 1; k < kinds; k++ {
-		if count[k] > count[best] || count[k] == count[best] && seen[k] < seen[best] {
+		if count[k] > count[best] || count[k] == count[best] && p.before(seen[k], seen[best]) {
 			best = k
 		}
 	}
 	return pieceVoxel{seen[best], sways[best]*2 > count[best]}
+}
+
+// before reports whether material a comes before b in the palette of the
+// piece's file. The materials' own numbers must not decide anything that
+// is drawn: they go by what was loaded first.
+func (p *Piece) before(a, b Material) bool {
+	for _, m := range p.order {
+		if m == a || m == b {
+			return m == a && a != b
+		}
+	}
+	return false
 }
 
 // pieceQuads works out Quads: for each side, and each plane of the grid

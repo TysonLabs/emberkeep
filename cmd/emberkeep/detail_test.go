@@ -13,6 +13,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -1245,5 +1246,32 @@ func TestAnotherWorldGetsItsOwnPlaces(t *testing.T) {
 		if p.Name() == "test_ring" {
 			t.Fatal("a dungeon has the grounds' place")
 		}
+	}
+}
+
+// TestThePiecesReadEarlyAreAllThere: detail made while the pieces are
+// still being read in the background waits for them. Run it alone with
+// -race: the pieces are read once in a program.
+func TestThePiecesReadEarlyAreAllThere(t *testing.T) {
+	readPiecesEarly()
+	v, err := newDetail(new(world.World), worldgen.New(1, 1), detail.High)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := data.Pieces.ReadDir(detail.PiecesDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, f := range files {
+		if strings.HasSuffix(f.Name(), ".json") {
+			n++
+		}
+	}
+	if got := len(v.in.Pieces.Names()); n == 0 || got != n {
+		t.Fatalf("detail has %d pieces, want the %d of data/pieces", got, n)
+	}
+	if _, _, high := detail.Palette(); v.in.PaletteRows != high {
+		t.Fatalf("the palette has %d rows and detail draws with %d", high, v.in.PaletteRows)
 	}
 }

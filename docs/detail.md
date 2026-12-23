@@ -364,7 +364,7 @@ read strictly (`detail.ReadPiece`, `internal/strictjson`).
 | `size` | `[x, y, z]` in voxels: east, up, south. Each 1 to 64 (4 blocks) |
 | `anchor` | `[x, y, z]`: the voxel a placement puts at its place. It is the pivot of turns and the mirror |
 | `passable` | Optional. `true`: a body may pass through it |
-| `palette` | A list of `{"key": "a", "material": "timber_dark"}` or `{"key": "t", "colour": "#2a6f66", "glow": false}`. A key is one letter or digit. A colour of the piece's own becomes a material named by the colour (`piece.c_2a6f66`), shared by every piece that uses it |
+| `palette` | A list of `{"key": "a", "material": "timber_dark"}` or `{"key": "t", "colour": "#2a6f66", "glow": false}`. A key is one letter or digit. A colour of the piece's own becomes a material named by the colour (`piece.c_2a6f66`), shared by every piece that uses it. **The order counts:** where two materials fill as many voxels of a 6 cm cube at half fineness, the one earlier in the list is drawn |
 | `layers` | The voxels, the lowest layer first. A layer is its rows from north to south; a row is one letter a voxel from west to east: a palette key, or `.` for none |
 
 A piece faces **south**: its front is its +z side.
@@ -384,11 +384,22 @@ voxel of the block (0 to 15 is inside it). In this order:
 Both pivot on the middle of the anchor voxel, so voxels stay on the 3 cm
 grid of the world.
 
+### When pieces are read
+
+Reading the shipped pieces takes about 0.42 s on one core (M3 Max). The
+client starts it in the background as its first act (`readPiecesEarly`),
+while the land is made or comes, on every core (`detail.LoadPieces`:
+0.07 s on 16, 0.13 s on 4). `newDetail` **waits** for them before the land
+is meshed, so the first picture has every piece. Only the materials are
+defined one file after another, by name, so their numbers do not depend on
+the cores. The log says how long the wait was.
+
 ### How pieces are drawn
 
 - `Piece.Quads(half)` is the piece's list of faces, worked out once when
   it is read: the **instancing data**. `half` is the piece at half fineness
-  (2 x 2 x 2 voxels counted from the anchor become one 6 cm cube), the
+  (2 x 2 x 2 voxels counted from the anchor become one 6 cm cube of the
+  material most of them have; a tie goes by the piece's own palette), the
   stand-in drawn at level Fine, so shutters do not vanish at 48 blocks.
 - In waves 1 and 2 a placed piece's faces are **baked into its cell's
   mesh** (`meshPieces`): each gets the light of its own place, and falls

@@ -26,6 +26,14 @@ import (
 //   - detail_draw.go: the graphics card: the palette, drawing, F3's line
 //     and the bench's numbers.
 
+// readPiecesEarly starts reading the game's pieces in the background, on
+// every core. Call it first thing: they are there by the time the land has
+// come, so newDetail, which waits for them, waits for nothing, and no
+// piece is missing from the first picture.
+func readPiecesEarly() {
+	go func() { _, _ = detail.ShippedPieces() }() // newDetail reports a mistake in them
+}
+
 // detailInputs gives what detail.Build needs for world w on land l: the
 // recipes of the land (with the Keep's places, if it has a Keep), the
 // game's pieces, and the light of the lit look. Call it before

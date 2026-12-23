@@ -147,10 +147,12 @@ type detailView struct {
 // the game's pieces and freezes the materials (detail.Palette). It needs
 // no window: attach gives it the graphics card.
 func newDetail(w *world.World, l worldgen.Land, quality detail.Quality) (*detailView, error) {
+	began := time.Now()
 	in, err := detailInputs(w, l)
 	if err != nil {
 		return nil, err
 	}
+	glog.Printf("fine detail: its recipes and %d pieces were ready after %.0f ms", len(in.Pieces.Names()), ms(time.Since(began)))
 	pix, _, high := detail.Palette()
 	in.PaletteRows = high
 	v := &detailView{

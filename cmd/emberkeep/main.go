@@ -1765,6 +1765,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
 		return closed // known before any land is made
 	}
+	readPiecesEarly() // while the land is made or comes
 	link, welcome, valley, early, err := enter(seed)
 	if err != nil {
 		if joinAddr != "" {

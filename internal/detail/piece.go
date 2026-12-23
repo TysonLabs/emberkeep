@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
@@ -67,6 +69,8 @@ type Piece struct {
 	// a palette entry of the file said "sway". Glows is the same for
 	// voxels lit by themselves, of a material with Glow.
 	Sways, Glows bool
+
+	order []Material // the palette's materials, in the file's order (halfVoxel)
 
 	vox  []Material // by (y*Size[2]+z)*Size[0]+x
 	sway []bool     // by the same; nil when none sways
@@ -138,6 +142,30 @@ func ReadPiece(name string, b []byte) (*Piece, error) {
 }
 
 func readPiece(want string, b []byte) (*Piece, error) {
+	d, err := parsePiece(want, b)
+	if err != nil {
+		return nil, err
+	}
+	if err := d.define(); err != nil {
+		return nil, err
+	}
+	return d.piece()
+}
+
+// pieceDraft is a piece file on its way to a Piece, in three steps:
+// parsePiece reads and checks the file, define gives its palette its
+// materials, and piece makes the voxels and the faces. Only define writes
+// to anything shared (the material table), so LoadPieces runs the other
+// two on every core and define for one file after the other, in the order
+// of their names: the materials get the same numbers every time.
+type pieceDraft struct {
+	file pieceFile
+	mats []Material // of file.Palette, by index
+}
+
+// parsePiece reads a piece file and checks it whole: a file that is
+// refused here has defined nothing. want is the name its file has.
+func parsePiece(want string, b []byte) (*pieceDraft, error) {
 	if len(b) > MaxPieceBytes {
 		return nil, fmt.Errorf("the file is %d bytes: a piece is at most %d", len(b), MaxPieceBytes)
 	}
@@ -168,25 +196,18 @@ func readPiece(want string, b []byte) (*Piece, error) {
 	if !f.Passable && min(f.Size[0], f.Size[1], f.Size[2]) > SolidPieceDeep {
 		return nil, fmt.Errorf("size %v: a piece that is not passable is at most %d voxels thick one way, so it stays close to what a body bumps into", f.Size, SolidPieceDeep)
 	}
-	// The file is checked whole before any colour of its own is defined,
-	// so a file that is refused leaves nothing in the material table.
-	type entry struct {
-		c    pieceColour
-		m    Material
-		used bool
-	}
-	keys := map[byte]*entry{}
+	used := map[byte]bool{} // the palette's keys, and whether a voxel has each
 	for _, c := range f.Palette {
 		if len(c.Key) != 1 || !(c.Key[0] >= 'a' && c.Key[0] <= 'z' || c.Key[0] >= 'A' && c.Key[0] <= 'Z' || c.Key[0] >= '0' && c.Key[0] <= '9') {
 			return nil, fmt.Errorf("palette key %q: want one letter or digit", c.Key)
 		}
-		if _, twice := keys[c.Key[0]]; twice {
+		if _, twice := used[c.Key[0]]; twice {
 			return nil, fmt.Errorf("palette key %q is given twice", c.Key)
 		}
 		if _, err := c.def(); err != nil {
 			return nil, fmt.Errorf("palette key %q: %w", c.Key, err)
 		}
-		keys[c.Key[0]] = &entry{c: c}
+		used[c.Key[0]] = false
 	}
 	if len(f.Layers) != f.Size[1] {
 		return nil, fmt.Errorf("layers: there are %d, and the size %v says %d", len(f.Layers), f.Size, f.Size[1])
@@ -204,11 +225,10 @@ func readPiece(want string, b []byte) (*Piece, error) {
 				if row[x] == '.' {
 					continue
 				}
-				e, ok := keys[row[x]]
-				if !ok {
+				if _, ok := used[row[x]]; !ok {
 					return nil, fmt.Errorf("layer %d, row %d: %q is not in the palette", y, z, row[x:x+1])
 				}
-				e.used = true
+				used[row[x]] = true
 				filled++
 			}
 		}
@@ -222,18 +242,36 @@ func readPiece(want string, b []byte) (*Piece, error) {
 	// A letter nothing uses is a mistake in the file, and its colour
 	// would take a place in the palette for nothing.
 	for _, c := range f.Palette {
-		if !keys[c.Key[0]].used {
+		if !used[c.Key[0]] {
 			return nil, fmt.Errorf("palette key %q: no voxel uses it", c.Key)
 		}
 	}
-	p := &Piece{Name: f.Name, Size: f.Size, Anchor: f.Anchor, Passable: f.Passable, vox: make([]Material, f.Size[0]*f.Size[1]*f.Size[2])}
-	for _, c := range f.Palette {
-		e := keys[c.Key[0]]
+	return &pieceDraft{file: f}, nil
+}
+
+// define gives every letter of the palette its material, defining the
+// piece's own colours.
+func (d *pieceDraft) define() error {
+	for _, c := range d.file.Palette {
 		m, err := c.material()
 		if err != nil {
-			return nil, fmt.Errorf("palette key %q: %w", c.Key, err)
+			return fmt.Errorf("palette key %q: %w", c.Key, err)
 		}
-		e.m = m
+		d.mats = append(d.mats, m)
+	}
+	return nil
+}
+
+// piece makes the piece of a draft whose materials are defined.
+func (d *pieceDraft) piece() (*Piece, error) {
+	f := &d.file
+	p := &Piece{Name: f.Name, Size: f.Size, Anchor: f.Anchor, Passable: f.Passable, vox: make([]Material, f.Size[0]*f.Size[1]*f.Size[2])}
+	var mats [256]Material
+	var sways [256]bool
+	for i, c := range f.Palette {
+		m := d.mats[i]
+		mats[c.Key[0]], sways[c.Key[0]] = m, c.Sway
+		p.order = append(p.order, m)
 		p.Glows = p.Glows || m.Def().Glow
 		if c.Sway && p.sway == nil {
 			p.sway, p.Sways = make([]bool, len(p.vox)), true
@@ -245,9 +283,9 @@ func readPiece(want string, b []byte) (*Piece, error) {
 				if row[x] == '.' {
 					continue
 				}
-				e, i := keys[row[x]], (y*f.Size[2]+z)*f.Size[0]+x
-				p.vox[i] = e.m
-				if e.c.Sway {
+				i := (y*f.Size[2]+z)*f.Size[0] + x
+				p.vox[i] = mats[row[x]]
+				if sways[row[x]] {
 					p.sway[i] = true
 				}
 			}
@@ -351,6 +389,23 @@ func (l *Library) Names() []string {
 // PiecesDir is the folder of the piece files in the game's data.
 const PiecesDir = "pieces"
 
+// eachOnCores calls do for 0 to n-1, on every core, and returns when all
+// are done. do may write only what is its own number's.
+func eachOnCores(n int, do func(i int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(runtime.GOMAXPROCS(0), n) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+				do(i)
+			}
+		}()
+	}
+	wg.Wait()
+}
+
 // LoadPieces reads every piece file (*.json) of the folder dir of files,
 // each on its own: it gives the pieces that read, and an error for each
 // file that did not, which names the file by its path in files.
@@ -360,20 +415,32 @@ func LoadPieces(files fs.FS, dir string) (*Library, []error) {
 		return nil, []error{err}
 	}
 	sort.Strings(names)
+	drafts, made, failed := make([]*pieceDraft, len(names)), make([]*Piece, len(names)), make([]error, len(names))
+	eachOnCores(len(names), func(i int) {
+		b, err := fs.ReadFile(files, names[i])
+		if err == nil {
+			drafts[i], err = parsePiece(strings.TrimSuffix(path.Base(names[i]), ".json"), b)
+		}
+		failed[i] = err
+	})
+	for i, d := range drafts {
+		if failed[i] == nil {
+			failed[i] = d.define()
+		}
+	}
+	eachOnCores(len(names), func(i int) {
+		if failed[i] == nil {
+			made[i], failed[i] = drafts[i].piece()
+		}
+	})
 	var pieces []*Piece
 	var errs []error
-	for _, n := range names {
-		b, err := fs.ReadFile(files, n)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", n, err))
+	for i, n := range names {
+		if failed[i] != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", n, failed[i]))
 			continue
 		}
-		p, err := ReadPiece(n, b)
-		if err != nil {
-			errs = append(errs, err)
-			continue
-		}
-		pieces = append(pieces, p)
+		pieces = append(pieces, made[i])
 	}
 	lib, err := NewLibrary(pieces...)
 	if err != nil {
@@ -388,7 +455,10 @@ var shipped struct {
 	err  error
 }
 
-// ShippedPieces gives the game's own pieces, data/pieces, read once.
+// ShippedPieces gives the game's own pieces, data/pieces, read once. A
+// call while another reads them waits for it, so a program may start the
+// read early on a goroutine of its own and ask again when it needs them.
+// It defines materials: it must have returned before Palette is called.
 func ShippedPieces() (*Library, error) {
 	shipped.once.Do(func() {
 		lib, errs := LoadPieces(data.Pieces, PiecesDir)
