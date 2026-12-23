@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_box_herb",
+  "size": [26, 20, 8],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "material": "plank"},
+    {"key": "c", "colour": "#6f9149", "sway": true},
+    {"key": "d", "colour": "#5a7a3a", "sway": true},
+    {"key": "e", "colour": "#8fb35a", "sway": true},
+    {"key": "f", "colour": "#b9a0d8", "sway": true}
+  ],
+  "layers": [
+    ["...aa................aa...", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", "...aa................aa..."],
+    ["...aa................aa...", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", "...aa.........cc.....aa..."],
+    ["...aa................aa...", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", "...aa..cc.....cc.....aa..."],
+    ["...aa................aa...", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", "...aa..cc.....cc...ccaa..."],
+    ["...aa................aa...", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbb.", "...aa..cc.....cc...ccaa..."],
+    [".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaaaaaaaaaa.", ".aaaaaaccaaaaaccaaaccaaaa."],
+    ["..........................", "..dddddddddddddddddddddd..", "..cccceeeeccccdeeeeccccd..", "..cccceeeeccccdeeeeccccd..", "..cccceeeeccccdeeeeccccd..", "..cccceeeeccccdeeeeccccd..", "..dddddddddddddddddddddd..", ".......cc.....cc...cc....."],
+    ["..........................", "..........................", "..ddddeeeeeeccccceeeeee...", "..ddddeeeeeeccccceeeeee...", "..ddddeeeeeeccccceeeeee...", "..ddddeeeeeeccccceeeeee...", "..........................", ".........................."],
+    ["..........................", "..........................", "..dddd....ccccccc..eeee...", "..dddd...eecccccc..eeee...", "..dddd..feefccccc..eeee...", "..dddd....ccccccc..eeee...", "..........................", ".........................."],
+    ["..........................", "..........................", "..dddd.......cccc.........", "..dddd...ee..cccc...ee....", "..dddd...ee..cccc...ee....", "..dddd.......cccc.........", "..........................", ".........................."],
+    ["..........................", "..........................", "..dddd.......cccc.........", "..dddd.......cccc...ee....", "..dddd.......cccc...ee....", "..dddd.......cccc.........", "..........................", ".........................."],
+    ["..........................", "..........................", ".............cccc.........", "...dd........cccc.........", "...dd........cccc...f.....", ".............cccc.........", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "...dd.........cc..........", "...dd.........cc..........", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..............cc..........", "..............cc..........", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..........................", "..........................", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..........................", "..........................", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..........................", "..........................", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..........................", "..........................", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..........................", "..........................", "..........................", "..........................", ".........................."],
+    ["..........................", "..........................", "..........................", "..........................", "..........................", "..........................", "..........................", ".........................."]
+  ]
+}

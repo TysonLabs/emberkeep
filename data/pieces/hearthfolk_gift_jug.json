@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_jug",
+  "size": [8, 12, 8],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#b5653c"},
+    {"key": "b", "colour": "#f3a63a"},
+    {"key": "c", "colour": "#35877c"},
+    {"key": "d", "colour": "#2a6f66"},
+    {"key": "e", "colour": "#241a16"}
+  ],
+  "layers": [
+    ["........", "........", "..aaaa..", "..aaaa..", "..aaaa..", "..aaaa..", "........", "........"],
+    ["..bbbb..", "..bbbb..", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "..bbbb..", "..bbbb.."],
+    ["..bbbb..", "..bbbb..", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "..bbbb..", "..bbbb.."],
+    ["..bbbb..", "..bbbb..", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "..bbbb..", "..bbbb.."],
+    ["..bbbb..", "..bbbb..", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "..bbbb..", "..bccb.."],
+    ["..bbbb..", "..bbbb..", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "..bbbb..", "..bccb.."],
+    ["..bbbb..", "..bbbb..", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "..bbbb..", "..bbbb.."],
+    ["........", "........", "..dddd..", "..dddd.d", "..dddd.d", "..dddd..", "........", "........"],
+    ["........", "........", "..dddd..", "..dddd.d", "..dddd.d", "..dddd..", "........", "........"],
+    ["........", "........", "..dddd..", "..dddddd", "..dddddd", "..dddd..", "........", "........"],
+    ["........", ".cccccc.", ".cccccc.", ".cccccc.", ".cccccc.", ".cccccc.", ".cccccc.", "........"],
+    ["........", ".cccccc.", ".ceeeec.", ".ceeeec.", ".ceeeec.", ".ceeeec.", ".cccccc.", "........"]
+  ]
+}

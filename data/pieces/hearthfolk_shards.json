@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_shards",
+  "size": [48, 12, 8],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4a3426"},
+    {"key": "b", "colour": "#b5653c"},
+    {"key": "c", "colour": "#5c3222"},
+    {"key": "d", "colour": "#2a6f66"},
+    {"key": "e", "colour": "#f3a63a"},
+    {"key": "f", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["................................................", "................................................", "bbccccccbb..........bbccccccbb..........bbccccbb", "bb......bb..........bb......bb..........bb....bb", "bb......bb..bbbbbb..bb......bb..bbbbbb..bb....bb", "dd......dd..bbbbbb..ee......ee..bbbbbb..ff....ff", "dd......dd..........ee......ee..........ff....ff", "................................................"],
+    ["................................................", "................................................", "bbccccccbb..........bbccccccbb..........bbccccbb", "bb......bb..........bb......bb..........bb....bb", "bb......bb..bbbbbb..bb......bb..bbbbbb..bb....bb", "dd......dd..bbbbbb..ee......ee..bbbbbb..ff....ff", "dd......dd..........ee......ee..........ff....ff", "................................................"],
+    ["................................................", "................................................", "bbccccccbb..........bbccccccbb..........bbccccbb", "bb......bb..........bb......bb..........bb....bb", "bb......bb..eeeeee..bb......bb..dddddd..bb....bb", "dd......dd..eeeeee..ee......ee..dddddd..ff....ff", "dd......dd..........ee......ee..........ff....ff", "................................................"],
+    ["................................................", "................................................", "bbccccccbb..........bbccccccbb..........bbccccbb", "bb......bb..........bb......bb..........bb....bb", "bb......bb..eeeeee..bb......bb..dddddd..bb....bb", "dd......dd..eeeeee..ee......ee..dddddd..ff....ff", "dd......dd..........ee......ee..........ff....ff", "................................................"],
+    ["................................................", "................................................", "..bbbbbb....bbbb....bbccccccbb....bbbb....bbbb..", "..bbbbbb....bbbb....bb......bb....bbbb....bbbb..", "..bbbbbb....bbbb....bb......bb....bbbb....bbbb..", "..dddddd....bbbb....ee......ee....bbbb....ffff..", "..dddddd............ee......ee............ffff..", "................................................"],
+    ["................................................", "................................................", "..bbbbbb....bbbb....bbccccccbb....bbbb....bbbb..", "..bbbbbb....bbbb....bb......bb....bbbb....bbbb..", "..bbbbbb....bbbb....bb......bb....bbbb....bbbb..", "..dddddd....bbbb....ee......ee....bbbb....ffff..", "..dddddd............ee......ee............ffff..", "................................................"],
+    ["................................................", "................................................", "..............bb......bbbbbb......bb............", "..............bb......bbbbbb......bb............", "......................bbbbbb....................", "......................eeeeee....................", "......................eeeeee....................", "................................................"],
+    ["................................................", "................................................", "..............bb......bbbbbb......bb............", "..............bb......bbbbbb......bb............", "......................bbbbbb....................", "......................eeeeee....................", "......................eeeeee....................", "................................................"],
+    ["................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "................................................"],
+    ["................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "................................................"]
+  ]
+}
