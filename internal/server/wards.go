@@ -550,13 +550,17 @@ func (s *Server) tellOf(r *run, e proto.Event) {
 		}
 		return
 	}
+	if r.quest != nil {
+		tellParty(r, e) // only those in a quest's fight see it (#462)
+		return
+	}
 	s.tellIn(r.in, nil, e)
 }
 
 // tellThing queues an event of a thing for those who see it: everyone in
 // its world, or for a ward's creature the keepers near the ward.
 func (s *Server) tellThing(t *thing, e proto.Event) {
-	if t.run != nil && t.run.kw != nil {
+	if t.run != nil && (t.run.kw != nil || t.run.quest != nil) {
 		s.tellOf(t.run, e)
 		return
 	}

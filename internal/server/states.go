@@ -175,7 +175,7 @@ func (s *Server) charge(p *player, b blow) {
 // keeper down in Sparring gets up by themselves, on the ring's edge, so a
 // Rekindle leaves them.
 func (s *Server) rekindle(p *player, at float64) {
-	if r := s.runOf(p); r == nil || r.delve == nil && r.kw == nil || !p.down {
+	if r := s.runOf(p); r == nil || r.delve == nil && r.kw == nil && r.quest == nil || !p.down {
 		return
 	}
 	p.upAt = at

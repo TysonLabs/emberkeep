@@ -83,6 +83,7 @@ type blow struct {
 	yaw    float64
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up
+	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
 }
 
 // The target to practise on.
@@ -143,8 +144,9 @@ func (s *Server) meet(p *player) {
 		}
 	}
 	for _, t := range s.things {
-		// A ward's creatures are told to the keepers near it (#443).
-		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil) {
+		// A ward's creatures are told to the keepers near it (#443), and a
+		// quest's to those in its fight (#462).
+		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil && t.run.quest == nil) {
 			p.out = append(p.out, t.said())
 			if s.now < t.pinUntil {
 				p.out = append(p.out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
@@ -198,7 +200,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	skill = combat.Stronger(skill, s.gearStats(p).Damage)                           // #323
 	skill = s.levelled(p, skill, w.Kind)                                            // #367
 	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
-	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
+	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
 		// spot at_self or a strip is put at the body as it lands (#371).
@@ -277,6 +279,7 @@ func (s *Server) Tick(dt float64) {
 	s.dungeonTick()
 	s.wardTick()    // the Keep's wards (#443)
 	s.keepDayTick() // the Keep's day: new bounties, chests full again (#451)
+	s.questTick()   // the quests (#462)
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -312,6 +315,7 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	s.questStrike(p, b) // a quest's things that want a blow (#462)
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}

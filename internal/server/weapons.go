@@ -45,6 +45,10 @@ func (s *Server) blocksOf(in int) *world.World {
 		if r := s.dungeonOf(in); r != nil {
 			return r.delve.w
 		}
+	case inScene(in):
+		if c := s.sceneOf(in); c != nil {
+			return c.w // a quest's set piece (#462)
+		}
 	}
 	return nil
 }
@@ -81,6 +85,7 @@ type shot struct {
 	hit      []*thing // what a piercing shot, or one that hops, has hit, each once (#343, #480)
 	on       *thing   // the creature it stopped in, for a hop or a mark (#480)
 	home     *home    // set on its way back to its user (#480)
+	drawn    float64  // how far it was drawn, 0 to 1 (#462)
 }
 
 // spot is a placed skill on the ground.
@@ -188,7 +193,7 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 		}
 	}
 	s.lastID++
-	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
+	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn}
 	if sh.Mend > 0 {
 		dir = s.leanToFriend(f, yaw, assist) // it looks for friends, not enemies (#480)
 		f.dir = dir
@@ -363,6 +368,7 @@ func (s *Server) flyShot(f *shot) bool {
 		}
 		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
 		s.shotProps(f, from, to) // a dungeon's panes and lanterns (#324)
+		s.questShot(f, from, to, sh.Width/2)
 		var target *thing
 		targetAt := 2.0
 		for _, t := range s.things {
@@ -424,6 +430,7 @@ func (s *Server) burst(f *shot, when float64) bool {
 		return s.endShot(f)
 	}
 	area := combat.Area{Form: combat.Circle, At: f.pos, Radius: sh.Burst.Radius}
+	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
 		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
