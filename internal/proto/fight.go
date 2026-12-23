@@ -305,8 +305,8 @@ const (
 	Motions    = 3
 )
 
-// Motion says that the player jumped, landed or rolled. A roll that dodges
-// is Roll, which the server tells the others of by itself.
+// Motion says that the player jumped or landed. A roll is Roll, of which
+// the server tells the others by itself.
 type Motion struct {
 	What  int
 	Force float64 // how hard a landing was, 0 to 1
@@ -329,9 +329,10 @@ const (
 	BuiltStamp = 3 // a blueprint, or a box of the workshop
 )
 
-// Built says that another player built at Pos: Count blocks, pieces or
-// fittings of Block (world.Air where there are many), with one of its
-// chunks' or cells' changes. A game takes the changes from those.
+// Built says that another player built since the last Tick, last at Pos:
+// Count blocks or edits of pieces. Block is what was placed, painted with or
+// broken last, world.Air for a fitting or a stamp. The changes themselves
+// come in Chunks and Cells.
 type Built struct {
 	Who   int
 	What  int

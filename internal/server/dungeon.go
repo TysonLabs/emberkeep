@@ -466,7 +466,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 		return
 	}
 	s.sendBlocks(r, dv.lay.Rooms[dv.room].Door, world.Air)
-	tellParty(r, proto.DungeonNote{Note: proto.NoteOpen, At: at})
+	tellParty(r, proto.DungeonNote{Note: proto.NoteOpen, At: at, Place: dv.lay.Rooms[dv.room].DoorAt})
 	s.enterPhase(r, proto.DungeonOpen, dv.room, at, 0)
 }
 

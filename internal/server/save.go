@@ -13,12 +13,15 @@ import (
 	"path/filepath"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -32,6 +35,8 @@ import (
 //	bytes
 //	the Keep's hidden rooms whose doors are open (#444), as
 //	keep.AppendIDs writes them: by the rooms' ids, not by blocks
+//	from form 19, how many bytes the firsts have (#483: who found each mix
+//	and Echo first), then the record that codex.Firsts.Append writes
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
 //	build.TakeBlueprint writes them (world.AppendRuns);
@@ -48,7 +53,10 @@ import (
 //	have (#324), then the record that dungeon.Deeds.Append writes; how
 //	many bytes their finds in the Keep have (#444), then the record that
 //	keep.Finds.Append writes; and how many bytes their ledger in the Keep
-//	has (#451), then the record that keep.Ledger.Append writes
+//	has (#451), then the record that keep.Ledger.Append writes; and from
+//	form 19, each with how many bytes it has: their journal of the quests
+//	(#461; quest.Journal.Append), what they know of the Codex (#483;
+//	codex.Known.Append) and their made looks (#487; madelook.Shelf.Append)
 //	each chunk that is not all air, or has a fitting: where it is, and its
 //	blocks, small cubes and fittings as world.AppendRuns writes them, unpacked, since the save is gzipped
 //	whole (a chunk that is all one block, as most of the rock under the
@@ -78,7 +86,12 @@ const (
 	// form after form 18 is released adds an upgrade step and a saved world;
 	// it never drops a form (docs/architecture.md, "Saved worlds carry
 	// forward").
-	saveForm = 18
+	//
+	// Form 19 (#461) is every change of 2.2 at once: the firsts, and each
+	// player's journal, Codex and made looks; and in the records of the
+	// progress and the gear, the weapon types unlocked, no weapon in hand,
+	// the Twists, a weapon's type and the keepsakes (their form 3).
+	saveForm = 19
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -101,6 +114,13 @@ const (
 	// maxSavedGear is the most bytes a player's gear record may take in a
 	// file: far more than a full pack needs.
 	maxSavedGear = 1 << 20
+	// maxSavedJournal, maxSavedKnown and maxSavedFirsts are the most bytes
+	// of those records in a file, and maxSavedLooks of a full shelf: far
+	// more than each needs.
+	maxSavedJournal = 1 << 20
+	maxSavedKnown   = 1 << 18
+	maxSavedFirsts  = 1 << 16
+	maxSavedLooks   = (madelook.MaxLooks + 1) * madelook.MaxBytes
 	// maxSavedChunk is the most bytes one chunk may take in a file.
 	maxSavedChunk = world.MaxChunkBytes
 )
@@ -134,6 +154,9 @@ type savedPlayer struct {
 	deeds      dungeon.Deeds   // the same
 	finds      keepplan.Finds  // the same
 	ledger     keepplan.Ledger // the same
+	journal    quest.Journal   // the same
+	known      codex.Known     // the same
+	looks      madelook.Shelf  // the same
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -146,6 +169,7 @@ type Snapshot struct {
 	form    uint64   // the form it is written in: saveForm, or a test's other one
 	keepRev string   // the Keep in the Heart (Land.KeepRev)
 	open    []string // the Keep's open doors, by room (Server.open)
+	firsts  codex.Firsts
 	players []savedPlayer
 	at      [][3]int
 	chunks  [][]byte
@@ -157,14 +181,14 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), form: saveForm, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds, p.finds, p.ledger})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds, p.finds, p.ledger, p.journal, p.known, p.looks})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendRuns(nil, c[0], c[1], c[2]))
@@ -192,6 +216,8 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	num(uint64(len(n.keepRev)))
 	b.WriteString(n.keepRev)
 	b.Write(keepplan.AppendIDs(nil, n.open))
+	record := func(data []byte) { num(uint64(len(data))); b.Write(data) }
+	record(n.firsts.Append(nil))
 	num(uint64(len(n.players)))
 	for _, p := range n.players {
 		b.Write(p.key[:])
@@ -245,21 +271,14 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 			num(uint64(sl.Kind))
 			num(uint64(sl.Index))
 		}
-		record := p.char.Append(nil)
-		num(uint64(len(record)))
-		b.Write(record)
-		record = p.kit.Append(nil)
-		num(uint64(len(record)))
-		b.Write(record)
-		record = p.deeds.Append(nil)
-		num(uint64(len(record)))
-		b.Write(record)
-		record = p.finds.Append(nil)
-		num(uint64(len(record)))
-		b.Write(record)
-		record = p.ledger.Append(nil)
-		num(uint64(len(record)))
-		b.Write(record)
+		record(p.char.Append(nil))
+		record(p.kit.Append(nil))
+		record(p.deeds.Append(nil))
+		record(p.finds.Append(nil))
+		record(p.ledger.Append(nil))
+		record(p.journal.Append(nil))
+		record(p.known.Append(nil))
+		record(p.looks.Append(nil))
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -342,7 +361,33 @@ type upgrade struct {
 	step func(*loaded)
 }
 
-var upgrades = []upgrade{}
+var upgrades = []upgrade{
+	{18, "everyone has the four basic weapon types, as before; no quests, Codex, firsts or made looks yet; each old perk leaves its Twist's place free to pick", func(l *loaded) {
+		// The records read as empty are right as they are, and an old
+		// perk's place is open by itself (progress.Character.TwistOpen).
+		for _, p := range l.s.players {
+			p.char.UnlockBasics()
+		}
+	}},
+}
+
+// readSaved reads a record that is all of data, unless something failed
+// already, and says in failed what is wrong with it.
+func readSaved[T any](data []byte, failed *error, what string, read func([]byte) (T, []byte, error)) T {
+	var none T
+	if *failed != nil {
+		return none
+	}
+	v, rest, err := read(data)
+	if err == nil && len(rest) > 0 {
+		err = fmt.Errorf("%d bytes after the record", len(rest))
+	}
+	if err != nil {
+		*failed = fmt.Errorf("%s: %v", what, err)
+		return none
+	}
+	return v
+}
 
 // upgrade takes the world to the form written now, one step at a time.
 func (l *loaded) upgrade() {
@@ -411,12 +456,16 @@ func decode(r io.Reader) (*loaded, error) {
 		}
 		open = append(open, id)
 	}
+	var firsts codex.Firsts
+	if form >= 19 {
+		firsts = readSaved(bytes(num(maxSavedFirsts)), &failed, "the firsts", codex.ReadFirsts)
+	}
 	count := int(num(uint64(hexes)))
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
 		return bad("its first numbers are wrong")
 	}
 	length, _ := dayLength(0)
-	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World), dayLength: length}
+	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World), dayLength: length, firsts: firsts}
 	for i := 0; i < count && failed == nil; i++ {
 		p := &player{number: i + 1}
 		copy(p.key[:], bytes(32))
@@ -501,38 +550,16 @@ func decode(r io.Reader) (*loaded, error) {
 			}
 			p.kit = k
 		}
-		record = bytes(num(maxSavedDeeds))
-		if failed == nil {
-			d, rest, err := dungeon.ReadDeeds(record)
-			if err == nil && len(rest) > 0 {
-				err = fmt.Errorf("%d bytes after the record", len(rest))
-			}
-			if err != nil {
-				failed = fmt.Errorf("player %d's deeds: %v", p.number, err)
-			}
-			p.deeds = d
-		}
-		record = bytes(num(maxSavedFinds))
-		if failed == nil {
-			f, rest, err := keepplan.ReadFinds(record)
-			if err == nil && len(rest) > 0 {
-				err = fmt.Errorf("%d bytes after the record", len(rest))
-			}
-			if err != nil {
-				failed = fmt.Errorf("player %d's finds: %v", p.number, err)
-			}
-			p.finds = f
-		}
-		record = bytes(num(maxSavedLedger))
-		if failed == nil {
-			l, rest, err := keepplan.ReadLedger(record)
-			if err == nil && len(rest) > 0 {
-				err = fmt.Errorf("%d bytes after the record", len(rest))
-			}
-			if err != nil {
-				failed = fmt.Errorf("player %d's ledger: %v", p.number, err)
-			}
+		whose := func(what string) string { return fmt.Sprintf("player %d's %s", p.number, what) }
+		p.deeds = readSaved(bytes(num(maxSavedDeeds)), &failed, whose("deeds"), dungeon.ReadDeeds)
+		p.finds = readSaved(bytes(num(maxSavedFinds)), &failed, whose("finds"), keepplan.ReadFinds)
+		if l := readSaved(bytes(num(maxSavedLedger)), &failed, whose("ledger"), keepplan.ReadLedger); failed == nil {
 			p.ledger = s.keptLedger(l)
+		}
+		if form >= 19 {
+			p.journal = readSaved(bytes(num(maxSavedJournal)), &failed, whose("journal"), quest.ReadJournal)
+			p.known = readSaved(bytes(num(maxSavedKnown)), &failed, whose("Codex"), codex.ReadKnown)
+			p.looks = readSaved(bytes(num(maxSavedLooks)), &failed, whose("looks"), madelook.ReadShelf)
 		}
 		switch {
 		case failed != nil:

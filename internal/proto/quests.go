@@ -196,7 +196,8 @@ type PickTwist struct {
 const MaxKeepsakes = 8
 
 // Outfit says what of a keeper's gear others see, besides the weapon of
-// Player and Wielded: after each Player, and when it changes.
+// Player and Wielded: as their game first hears of them in a world, and when
+// it changes. A keeper of whom none came has no Twists, keepsakes or look.
 type Outfit struct {
 	Who int
 	// Twists are the picks of the weapon in hand, for its skills' looks.

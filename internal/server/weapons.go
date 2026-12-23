@@ -65,6 +65,7 @@ func (s *Server) setWeapon(p *player, f progress.Type) {
 
 // shot is an arrow or a bolt in flight.
 type shot struct {
+	hitOn    proto.ShotEnded // what it ends on (heard.go)
 	id       int
 	in       int
 	by       *player
@@ -263,6 +264,12 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 // above the keeper's level takes less (#367 part 2), then the end boss's
 // glow doubles it.
 func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
+	return s.hurtBy(p, t, harm, at, proto.CauseBlow)
+}
+
+// hurtBy is hurt, with what the harm came of: a proto.CauseBlow and the
+// others.
+func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bool {
 	foe := t.kind != proto.Dummy
 	weak := glowing(t, at)
 	harm = s.against(p, t, harm)
@@ -272,7 +279,7 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 	}
 	t.health -= harm
 	// Weak tells the games the blow counted double, for its ×2! (#340).
-	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0})
+	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0, Cause: cause})
 	switch {
 	case t.health > 0:
 	case foe:
@@ -340,6 +347,7 @@ func (s *Server) flyShot(f *shot) bool {
 		switch {
 		case blocked && blockAt <= targetAt:
 			f.pos = blockHit
+			f.ends(proto.HitBlock, 0, blockFrom(blocks, blockHit, f.dir))
 			return s.burst(f, f.at+(fromGone+(f.gone-fromGone)*blockAt)/sh.Speed)
 		case target != nil && sh.Pierce:
 			// A wave goes on through: each enemy in this step it has not
@@ -349,6 +357,7 @@ func (s *Server) flyShot(f *shot) bool {
 			}
 			if blocked {
 				f.pos = blockHit
+				f.ends(proto.HitBlock, 0, blockFrom(blocks, blockHit, f.dir))
 				return s.endShot(f)
 			}
 			f.pos = to
@@ -357,6 +366,7 @@ func (s *Server) flyShot(f *shot) bool {
 				f.pos[i] = from[i] + (to[i]-from[i])*targetAt
 			}
 			hitGone := fromGone + (f.gone-fromGone)*targetAt
+			f.ends(proto.HitThing, target.id, world.Air)
 			if sh.Burst != nil {
 				return s.burst(f, f.at+hitGone/sh.Speed) // Fireball bursts on it (#371 S4)
 			}
@@ -389,7 +399,7 @@ func (s *Server) burst(f *shot, when float64) bool {
 		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
 			continue
 		}
-		if s.hurt(f.by, t, f.skill.Harm, when) {
+		if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
 			beaten = append(beaten, t)
 		} else {
 			s.ignite(f.by, t, sh.Burn, when)
@@ -420,7 +430,7 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	if far := sh.Far; far > 0 && hitGone >= sh.Range*combat.FarShare {
 		harm = int(math.Round(float64(harm) * (1 + far))) // Far Shot (#322)
 	}
-	if s.hurt(f.by, t, harm, when) {
+	if s.hurtBy(f.by, t, harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return
 	}
@@ -564,7 +574,7 @@ func segmentBlock(from, to [3]float64, cell [3]int) (float64, bool) {
 }
 
 func (s *Server) endShot(f *shot) bool {
-	s.tellIn(f.in, nil, proto.ShotEnded{ID: f.id, Pos: f.pos})
+	s.tellIn(f.in, nil, proto.ShotEnded{ID: f.id, Pos: f.pos, Hit: f.hitOn.Hit, Thing: f.hitOn.Thing, Block: f.hitOn.Block})
 	return true
 }
 
@@ -689,7 +699,7 @@ func (s *Server) spotHarm(g *spot, harm int, at float64) {
 	area := g.area()
 	var beaten []*thing
 	for _, t := range s.things {
-		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) && s.hurt(g.by, t, harm, at) {
+		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) && s.hurtBy(g.by, t, harm, at, proto.CauseSpot) {
 			beaten = append(beaten, t)
 		}
 	}
@@ -722,7 +732,7 @@ func (s *Server) tickBurns() {
 				b.left = 0
 				break
 			}
-			if s.hurt(b.by, b.t, b.harm, b.next) {
+			if s.hurtBy(b.by, b.t, b.harm, b.next, proto.CauseBurn) {
 				s.defeat(b.t, b.next)
 				b.left = 0
 				break

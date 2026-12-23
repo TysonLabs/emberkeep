@@ -97,14 +97,14 @@ func (s *Server) gearRequest(p *player, r proto.Request) {
 		kit, err = p.kit.Equip(r.Piece)
 	case proto.Craft:
 		act = proto.ActCraft
-		kit, made, err = p.kit.Craft(t, r.Slot, r.Line, roll)
+		kit, made, err = p.kit.CraftType(t, r.Slot, r.Line, r.Weapon, roll)
 		id = made.ID
 	case proto.UpgradePiece:
 		act, id = proto.ActUpgrade, r.Piece
 		kit, _, err = p.kit.Upgrade(t, r.Piece, roll)
 	case proto.Forge:
 		act = proto.ActForge
-		kit, made, err = p.kit.Forge(t, r.Slot, r.Line, roll)
+		kit, made, err = p.kit.ForgeType(t, r.Slot, r.Line, r.Weapon, roll)
 		id = made.ID
 	case proto.BreakDown:
 		act, id = proto.ActBreakDown, r.Piece

@@ -599,11 +599,11 @@ func init() {
 	families[progress.SwordShield] = SwordAndShield
 }
 
-// Of gives the weapon of a family, from the built-in weapons.json. It
-// gives the Sword & Shield for a family that is not one.
+// Of gives the weapon of a type, from the built-in weapons.json. It gives
+// the Sword & Shield for one that is not built, and for empty hands.
 func Of(f progress.Type) *Weapon {
-	if w := families[f]; w != nil {
-		return w
+	if f.Built() && families[f] != nil {
+		return families[f]
 	}
 	return SwordAndShield
 }

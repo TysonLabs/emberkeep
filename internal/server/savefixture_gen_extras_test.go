@@ -5,9 +5,12 @@ package server
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -71,10 +74,54 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 			p.kit.Worn[g.Slot] = g.ID
 		}
 	}
+	form19(t, s, m)
+}
+
+// form19 is what form 19 added (#461).
+func form19(t *testing.T, s *Server, m *fixtureManifest) {
+	p, q := s.players[0], s.players[1]
+	p.char.Weapons[progress.SwordShield].Twists = progress.Twists{Picks: [progress.Perks]uint8{2, 0, 1}, Mastery: 1}
+	boots := gear.Piece{ID: p.kit.Next, Slot: gear.Legs, Line: gear.Support, Armour: 3, Keepsake: "gardeners_boots"}
+	p.kit.Next++
+	p.kit.Pieces = append(p.kit.Pieces, boots)
+	p.kit.Worn[gear.Legs] = boots.ID
+	j := quest.Journal{Following: "late_book"}.With(quest.Entry{ID: "late_book", Step: "bring", Count: 1, Marks: []string{"book_1"}, Choices: []string{"which"}})
+	j = j.With(quest.Entry{ID: "first_lesson", Done: true})
+	j, _ = j.Remember("the_fine")
+	j, _ = j.Open("reading_lamp")
+	j, _ = j.Meet("pip")
+	p.journal = j
+	p.known, _ = codex.Known{}.Find("golden_arrow")
+	p.known, _ = p.known.Glimpse("puddle_jump")
+	p.known, _ = p.known.Tried("sprout_hop", 2)
+	s.firsts, _ = s.firsts.With("golden_arrow", p.name)
+	m.Firsts = s.firsts
+	look := madelook.Look{ID: 1, Name: "Sir Splash", Maker: p.name, Type: progress.Bow, Sound: 4, Wobbly: true}
+	for _, b := range madelook.Boxes(look.Type) {
+		part := make(madelook.Part, b.Cubes())
+		for i := range part {
+			part[i] = byte(i / 50 % 5)
+		}
+		look.Parts = append(look.Parts, part)
+	}
+	if err := look.Check(); err != nil {
+		t.Fatal(err)
+	}
+	p.looks = madelook.Shelf{Next: 2, Looks: []madelook.Look{look}, Marks: []string{"bloomwarden"}}
+	p.looks.Worn[progress.Bow] = 1
+
+	// Bob is new: no lesson done, so nothing in hand, and one type unlocked.
+	q.char.Weapons = [progress.Types]progress.Weapon{}
+	for f := range q.char.Weapons {
+		q.char.Weapons[f].Level = 1
+	}
+	q.char.Unlock(progress.FireStaff)
+	q.char.Hand = progress.NoWeapon
 }
 
 func fixturePlayerExtras(p *player, fp *fixturePlayer) {
 	fp.Keys, fp.Found = p.finds.Keys, p.finds.Found
 	fp.Chests, fp.Bounties = ledgerIDs(p.ledger)
 	fp.carried(p)
+	fp.kept(p)
 }
