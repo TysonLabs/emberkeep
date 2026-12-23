@@ -243,41 +243,48 @@ func swap(w *world.World, cells [][3]int, have, want [][]byte, r Rules) Edit {
 		}
 		return aside.At(0, 0, 0), aside.Fittings(0, 0, 0)
 	}
-	for i, c := range cells {
-		x, y, z := c[0], c[1], c[2]
-		if !r.May.allows(x, y, z) {
-			continue
-		}
-		b, fittings := w.At(x, y, z), w.Fittings(x, y, z)
-		now := w.AppendCell(nil, x, y, z)
-		if !bytes.Equal(now, have[i]) {
-			if was, had := read(have[i]); !empty(b) || !empty(was) || !slices.Equal(fittings, had) {
+	// Make room before putting fittings back. A single input step can move
+	// one fitting while a plot is full; doing its addition first would refuse
+	// it at the limit and then remove the fitting at its new place, losing it.
+	apply := func(additions bool) {
+		for i, c := range cells {
+			x, y, z := c[0], c[1], c[2]
+			if !r.May.allows(x, y, z) {
 				continue
 			}
+			b, fittings := w.At(x, y, z), w.Fittings(x, y, z)
+			now := w.AppendCell(nil, x, y, z)
+			if !bytes.Equal(now, have[i]) {
+				if was, had := read(have[i]); !empty(b) || !empty(was) || !slices.Equal(fittings, had) {
+					continue
+				}
+			}
+			to, list := read(want[i])
+			more := len(list) - len(fittings)
+			if (more > 0) != additions || more > 0 && r.Fittings+more > MaxPlotFittings {
+				continue
+			}
+			was := stand(w, c)
+			if w.LoadCell(x, y, z, want[i]) != nil {
+				continue // more fittings close by than there may be
+			}
+			if empty(b) && empty(to) {
+				w.Set(x, y, z, b) // the water there now stays, with the step's fittings
+			}
+			read(now)
+			if shuts(w, c, aside, [3]int{}, c, r.KeepOut) {
+				w.LoadCell(x, y, z, now)
+				continue
+			}
+			if bytes.Equal(w.AppendCell(nil, x, y, z), now) {
+				continue
+			}
+			r.Fittings += more
+			t.add(c, was)
 		}
-		to, list := read(want[i])
-		more := len(list) - len(fittings)
-		if more > 0 && r.Fittings+more > MaxPlotFittings {
-			continue
-		}
-		was := stand(w, c)
-		if w.LoadCell(x, y, z, want[i]) != nil {
-			continue // more fittings close by than there may be
-		}
-		if empty(b) && empty(to) {
-			w.Set(x, y, z, b) // the water there now stays, with the step's fittings
-		}
-		read(now)
-		if shuts(w, c, aside, [3]int{}, c, r.KeepOut) {
-			w.LoadCell(x, y, z, now)
-			continue
-		}
-		if bytes.Equal(w.AppendCell(nil, x, y, z), now) {
-			continue
-		}
-		r.Fittings += more
-		t.add(c, was)
 	}
+	apply(false)
+	apply(true)
 	return t.edit()
 }
 

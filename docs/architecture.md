@@ -1073,7 +1073,8 @@ storage and the server; the game's painter is described in
 - A chunk still keeps one byte a block. A custom block is stored as the
   byte 0xFF, with its ID in a small map on the chunk, so the world uses no
   more memory until custom blocks are placed.
-- Chunk bytes are form 3 (#423): after the form, one byte says the order
+- Chunk bytes are form 5 (#459; the ordered runs began in form 3, #423):
+  after the form, one byte says the order
   the runs go in, and each chunk is written in whichever of three orders
   takes the fewest runs: along X (the stored order, best for flat
   layers), up each column (best for walls and towers) or along Z. A
@@ -1081,10 +1082,10 @@ storage and the server; the game's painter is described in
   chunk, but a few runs going up. The encoder counts the changes in each
   order eight bytes at a time; encoding every chunk of a world for one
   player takes about 0.16 s on an M3 Max (0.12 s in form 2), and the
-  chunks sent on joining are 3.46 MB, not 4.97 MB (seed 1, with the
-  Keep of K1). Each run's block is a uvarint (form 2, #297). Forms 1
-  (one byte a block) and 2 still load, in the stored order, so saves and
-  blueprints from before keep working.
+  chunks sent on joining were 3.46 MB, not 4.97 MB (seed 1, with the
+  Keep of K1). Each run's block is a uvarint (introduced in form 2,
+  #297). `World.LoadChunk` reads only forms 5 and 6; the pre-fine-detail
+  chunk forms 1 to 4 are refused.
 - Chunks are sent in chunk form 6 when it is shorter (#429,
   `world.AppendChunk`): after the form, a uvarint gives the length of the
   chunk's form 5 bytes, then those bytes packed with deflate at its
@@ -1096,8 +1097,7 @@ storage and the server; the game's painter is described in
   Keep of K5), and packing every chunk takes about 65 ms on an M3 Max.
   The save keeps chunk form 5 (`world.AppendRuns`), and so do blueprints
   and the workshop rooms in it (`build.TakeBlueprint`): the save is
-  gzipped whole, packed chunks would not gzip, and the save form stays
-  15.
+  gzipped whole, packed chunks would not gzip, and the save is form 18.
   The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
   blocks as uvarints too.
 - A painted block is a `myblock.Block` (`internal/myblock`): a name, a

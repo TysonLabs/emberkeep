@@ -175,6 +175,25 @@ func TestStampsAndUndoKeepToThePlotsLimit(t *testing.T) {
 	}
 }
 
+// One held input can take a fitting and put it somewhere else. At the plot
+// limit, undo must take the new one first so there is room to restore the old
+// one; otherwise one press loses both.
+func TestUndoMovesAFittingOnAFullPlot(t *testing.T) {
+	a, b := [3]int{40, 40, 40}, [3]int{41, 40, 40}
+	w := new(world.World)
+	if !w.AddFitting(a[0], a[1], a[2], lampAt4) {
+		t.Fatal("the fitting was refused")
+	}
+	_, s := Record(w, [][3]int{a, b}, func() Edit {
+		w.TakeFitting(a[0], a[1], a[2], lampAt4)
+		w.AddFitting(b[0], b[1], b[2], lampAt4)
+		return Edit{Changed: 2}
+	})
+	if e := s.Back(w, Rules{Fittings: MaxPlotFittings}); e.Changed != 2 || len(w.Fittings(a[0], a[1], a[2])) != 1 || len(w.Fittings(b[0], b[1], b[2])) != 0 {
+		t.Fatalf("undo at the plot limit changed %d blocks; fittings at old/new homes: %d/%d", e.Changed, len(w.Fittings(a[0], a[1], a[2])), len(w.Fittings(b[0], b[1], b[2])))
+	}
+}
+
 // A mirrored stamp is the mirror image of a plain one, blocks, small
 // cubes and fittings, at every turn.
 func TestAStampIsMirrored(t *testing.T) {
