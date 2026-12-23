@@ -12,17 +12,21 @@ import (
 // (flagstone 83, 83, 87; dark Keep stone 56, 56, 60; pale 116, 114, 112),
 // since plain and dressed blocks meet at the water and with distance.
 var (
-	hearthyardSlabA    = hearthyardDefine("slab_a", 94, 93, 95, detail.Speckle(16))
-	hearthyardSlabB    = hearthyardDefine("slab_b", 82, 82, 87, detail.Speckle(16))
-	hearthyardSlabC    = hearthyardDefine("slab_c", 110, 105, 95, detail.Speckle(16))
-	hearthyardSlabWet  = hearthyardDefine("slab_wet", 66, 68, 76, detail.Speckle(8))
-	hearthyardJoint    = hearthyardDefine("joint", 52, 50, 48, detail.Speckle(10))
-	hearthyardMoss     = hearthyardDefine("moss", 72, 98, 46, detail.Speckle(24))
-	hearthyardKerb     = hearthyardDefine("kerb", 60, 60, 64, detail.Speckle(16))
-	hearthyardKerbLit  = hearthyardDefine("kerb_lit", 72, 71, 74, detail.Speckle(16))
-	hearthyardPale     = hearthyardDefine("pale", 122, 119, 114, detail.Speckle(14))
-	hearthyardPaleLit  = hearthyardDefine("pale_lit", 138, 134, 126, detail.Speckle(14))
-	hearthyardPaleDark = hearthyardDefine("pale_dark", 90, 88, 88, detail.Speckle(12))
+	// The slabs are as light as the plain flagstone is, so that the yard
+	// does not change its tone where the detail ends.
+	hearthyardSlabA     = hearthyardDefine("slab_a", 134, 133, 136, detail.Speckle(16))
+	hearthyardSlabB     = hearthyardDefine("slab_b", 119, 119, 125, detail.Speckle(16))
+	hearthyardSlabC     = hearthyardDefine("slab_c", 149, 143, 131, detail.Speckle(16))
+	hearthyardSlabWet   = hearthyardDefine("slab_wet", 96, 99, 109, detail.Speckle(8))
+	hearthyardJoint     = hearthyardDefine("joint", 76, 74, 71, detail.Speckle(10))
+	hearthyardMoss      = hearthyardDefine("moss", 84, 112, 54, detail.Speckle(24))
+	hearthyardKerb      = hearthyardDefine("kerb", 60, 60, 64, detail.Speckle(16))
+	hearthyardKerbLit   = hearthyardDefine("kerb_lit", 72, 71, 74, detail.Speckle(16))
+	hearthyardPale      = hearthyardDefine("pale", 122, 119, 114, detail.Speckle(14))
+	hearthyardPaleLit   = hearthyardDefine("pale_lit", 138, 134, 126, detail.Speckle(14))
+	hearthyardInlayPale = hearthyardDefine("inlay", 158, 154, 146, detail.Speckle(14))
+	hearthyardInlayLit  = hearthyardDefine("inlay_lit", 172, 167, 158, detail.Speckle(14))
+	hearthyardPaleDark  = hearthyardDefine("pale_dark", 90, 88, 88, detail.Speckle(12))
 )
 
 // What a column of the paving is.
@@ -343,7 +347,7 @@ func (p *hearthyardPaving) stone(x, z int) (m detail.Material, joint bool) {
 
 // hearthyardStoneGround is the pale stone an emblem of the trail is laid
 // in, so that it is found among the grey.
-var hearthyardStoneGround = hearthyardDefine("stone_ground", 134, 128, 114, detail.Speckle(10))
+var hearthyardStoneGround = hearthyardDefine("stone_ground", 162, 156, 142, detail.Speckle(10))
 
 // A slab of a path is hearthyardSlabLong small cubes long (east) and its
 // row hearthyardSlabDeep deep (south), joints included.
@@ -370,9 +374,9 @@ func hearthyardSlabAt(x, z int, kind hearthyardGround) (m detail.Material, joint
 	}
 	if kind == hearthyardInlay {
 		if (hs>>12+uint32(half))%2 == 0 {
-			return hearthyardPaleLit, false
+			return hearthyardInlayLit, false
 		}
-		return hearthyardPale, false
+		return hearthyardInlayPale, false
 	}
 	return hearthyardTone(hs>>16+uint32(half)*3, kind), false
 }
