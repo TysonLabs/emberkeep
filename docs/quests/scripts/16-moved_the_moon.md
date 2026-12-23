@@ -58,7 +58,7 @@ something in its arms**; a sleeping cap.
 **Tell me more**
 > **The Stargazer:** One star looked back at me. We have been writing ever since.
 
-- **Hint 1:** "Look up. That is a knee. Keep looking up."
+- **Hint 1:** "Look up. That is only a knee, so keep looking up."
 - **Hint 2:** "Walk to the glowing slippers and press the key." The slippers wiggle.
 
 ### 3. The star keeper
@@ -115,7 +115,7 @@ something in its arms**; a sleeping cap.
 - **Objective:** Watch the moon through the telescope.
 - **What happens:** look, and the night runs quickly. The moon slides over the bakery, over the oak, over the Spire. The Stargazer watches with an open mouth. This is the first time the Stargazer has ever stayed up.
 
-> **The Stargazer:** It moves by itself! Every night? And nobody told me?
+> **The Stargazer:** It moves by itself, every night? And nobody told me?
 > **You:** "You were asleep." / "It comes back, too."
 > **The Stargazer** *(asleep)*: Every night at eight. A scientist needs rest.
 > **The Stargazer** *(comes back)*: Does it? Then nothing up there is ever lost, only late.

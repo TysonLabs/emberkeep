@@ -59,7 +59,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 > **The Guardian with the Scarf:** Make him blink. I would do it, but I am busy winning.
 
 **Tell me more**
-> **The Guardian with the Scarf:** The prize? Nobody has thought about the prize. Is there a prize?
+> **The Guardian with the Scarf:** You get a prize if you win. Nobody has thought about what it is.
 
 - **Hint 1:** "Stand on the star on the bridge. Look up."
 - **Hint 2:** "Go to the painted star and press the key." The star glows.
@@ -72,7 +72,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 
 > **The Guardian with the Beard:** I have seen better knees.
 
-- **Hint 1:** "Space! Space! Do something with your arms!"
+- **Hint 1:** "Jump, jump, jump! Do something with your arms!"
 - **Hint 2:** "Stand on the star and jump. Any jump will do." Pip jumps with you, and Pip's jumps count.
 
 ### 4. Way two: the birds
@@ -81,7 +81,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 - **Objective:** Throw bread to the birds, 3 times.
 - **What happens:** throw, and four birds come. Throw, and four more. Throw, and all twelve sit down in a row on the guardian's nose. One of them is on tiptoe. A feather floats down, and lands on the upper lip.
 
-> **The Guardian with the Beard:** Ah. Ah. Ah.
+> **The Guardian with the Beard:** Ah, ah, ah!
 > **The Guardian with the Beard:** No, it has gone.
 
 - **Hint 1:** "The bread is in the bag, on the wall of the bridge."
@@ -107,7 +107,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 - **What happens:** five cinderhounds have come to bark at the statues, because the statues never throw anything. Neither guardian can think. The Scarf lends you the **Spear**. *Straight Through* (the key cap **1**) goes along the whole line of
   them. They run off with their tails up. They have had a lovely time.
 
-> **The Guardian with the Scarf:** Would you? I cannot turn my head. I have one spare spear, it is by my foot.
+> **The Guardian with the Scarf:** Would you? I have one spare spear, by my foot.
 
 - **Hint 1:** "Press one when two of them are in a line."
 - **Hint 2:** "That one! It is barking at a wall." The next one glows.

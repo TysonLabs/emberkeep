@@ -48,7 +48,7 @@ A hole in the parapet, in the shape of a brick with two steps; a pile of three b
 - **Objective:** Talk to the Mason.
 - **What happens:** the Mason looks at the wall, breathes in through the teeth, and shakes a slow head.
 
-> **The Mason:** Oh dear. Oh dear, oh dear. Who built this?
+> **The Mason:** Oh dear, oh dear, oh dear. Who built this?
 > **You:** "Did you?" / "It looks very nice."
 > **The Mason** *(did you)*: I did. I was young, and I was cheap.
 > **The Mason** *(very nice)*: That is what they all say, and then it rains.
