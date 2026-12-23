@@ -12,7 +12,8 @@ import (
 // alone are the tests that must not run beside others: one measures the
 // process's CPU, and one changes the finisher for the whole process
 // (fluidity.Use). Go runs them before the parallel tests start.
-var alone = map[string]bool{"TestMeasureWards": true, "TestTheFinisherIsReadFromData": true}
+var alone = map[string]bool{"TestMeasureWards": true, "TestTheFinisherIsReadFromData": true,
+	"TestABigStampAndItsUndoDoNotStallTheTick": true}
 
 // processWide are calls that change state for the whole test process. A
 // test beside one would run with the change (#439: the end-boss sim won
