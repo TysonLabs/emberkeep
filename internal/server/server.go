@@ -58,6 +58,9 @@ type Config struct {
 	// server.
 	OpenEnd bool
 	SkipTo  int
+	// Lessons starts new keepers with no weapon, to get their first from
+	// Pip, as LessonsFirst does for every server (unlock.go, #466).
+	Lessons bool
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -109,6 +112,15 @@ type player struct {
 	// kit is the keeper's gear (gear.go, #323). A Kit is never changed
 	// in place, so it is shared with snapshots.
 	kit gear.Kit
+	// lent says that a quest lent the weapon type in hand (unlock.go), over
+	// lentOver, which they held before. Not saved.
+	lent     bool
+	lentOver progress.Type
+	// charm is the last keepsake they used, in world charmIn, charmAgain when
+	// they may use one again, and helpAt when one they wear helps next (charms.go).
+	charm              proto.CharmUsed
+	charmIn            int
+	charmAgain, helpAt float64
 	// deeds are the dungeons they have cleared and the challenges they
 	// have done (dungeon.go, #324). Never changed in place either.
 	deeds dungeon.Deeds
@@ -248,6 +260,7 @@ type Server struct {
 	// openEnd and skipTo are Config's.
 	openEnd bool
 	skipTo  int
+	lessons bool // Config's (unlock.go)
 	// partyNews: a party, an invitation, a keeper here or a weapon
 	// changed, and the keepers here are told (party.go, #326).
 	partyNews bool
@@ -303,7 +316,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -395,8 +408,8 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	case p == nil && len(s.players) >= s.capacity:
 		return 0, ErrFull
 	case p == nil:
-		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar(), char: progress.New()}
-		p.kit = gear.Start(s.gearTuning(), p.char.Hand)
+		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar()}
+		s.newKeeper(p)
 		s.players = append(s.players, p)
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
@@ -415,6 +428,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = s.toldBlocks(p.out)
 	p.barSeq = 0
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
+	p.ownHands()
 	p.toldProgress(0, p.char.Hand)
 	p.fighting, p.blows = false, nil
 	s.fit(p)
@@ -451,6 +465,7 @@ func (s *Server) Leave(who int) {
 	p.landSteps = landHistory{}
 	s.dropOwn(p)
 	s.leaveWard(p) // #443
+	p.charm = proto.CharmUsed{}
 	s.unwatch(p)
 	s.leaveRun(p)    // after p.here: they are told nothing more
 	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
@@ -518,6 +533,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	}
 	var e build.Edit
 	undoing := false // the edit is a step undone or redone, not a new one
+	if a, ok := r.(proto.QuestAct); ok && a.Act == proto.QuestKnowAll {
+		s.knowAll(p) // unlock.go; the other acts are the quests' own
+		return 0
+	}
 	switch r := r.(type) {
 	case proto.Moved:
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !s.heed(p, r.Pos) {
@@ -673,6 +692,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.PickMastery:
 		s.pickMastery(p, r)
+		return 0
+	case proto.UseCharm:
+		s.useCharm(p, r)
 		return 0
 	case proto.PickTwist:
 		s.pickTwist(p, r)

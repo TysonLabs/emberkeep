@@ -24,7 +24,7 @@ func (s *Server) motion(p *player, r proto.Motion) {
 
 // hold tells the others that a player holds a skill's button, or lets go.
 func (s *Server) hold(p *player, r proto.Hold) {
-	if r.On && (!p.fighting || p.down || s.weaponOf(p.char.Hand).Blow(r.Skill, 0, fluidity.Tuned()) == nil || !s.onBar(p, r.Skill)) {
+	if r.On && (!p.fighting || p.down || !p.char.Hand.Built() || s.weaponOf(p.char.Hand).Blow(r.Skill, 0, fluidity.Tuned()) == nil || !s.onBar(p, r.Skill)) {
 		return
 	}
 	s.tell(p, proto.Holding{Who: p.number, Skill: r.Skill, On: r.On, At: s.now})

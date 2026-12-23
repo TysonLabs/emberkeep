@@ -151,6 +151,10 @@ func validate(dir string) validation {
 		gearTuning, err = gearfile.Read(path, b)
 		return err
 	})
+	v.file(read, gearfile.KeepsakesFile, func(path string, b []byte) error {
+		_, err := gearfile.ReadKeepsakes(path, b)
+		return err
+	})
 	var tier *dungeon.Tier
 	v.file(read, dungeon.File, func(path string, b []byte) error {
 		var err error

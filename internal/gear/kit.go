@@ -54,6 +54,13 @@ func typeIn(f progress.Family, w progress.Type) progress.Type {
 	return f.Basic()
 }
 
+// MadeAs gives the weapon type a piece of a slot and a line is made as when
+// w is asked for, as CraftType and ForgeType make it, and false for a piece
+// that is no weapon.
+func MadeAs(s Slot, l Line, w progress.Type) (progress.Type, bool) {
+	return Piece{Slot: s, Line: l, Type: w}.WeaponType()
+}
+
 // Keepsake gives the keeper's keepsake of an id, and false when they do
 // not have it.
 func (k Kit) Keepsake(id string) (Piece, bool) {
@@ -181,18 +188,48 @@ func (k *Kit) add(p Piece) Piece {
 // Start gives a new keeper's kit: the common cloth set worn, and one
 // common weapon of each of the four basic types, the one of hand held.
 func Start(t *Tuning, hand progress.Type) Kit {
-	k := Kit{}.clone()
-	for s := Head; s <= Legs; s++ {
-		p := k.add(Piece{Slot: s, Quality: Common, Line: Cloth, Armour: t.Cloth.Armour[0], Health: t.Cloth.Health[0]})
-		k.Worn[s] = p.ID
-	}
+	k := StartBare(t)
 	for f := range progress.Type(progress.Basics) {
-		p := k.add(Piece{Slot: Weapon, Quality: Common, Line: LineOf(f), Type: f, Damage: t.stats[Weapon].Damage[Common][0]})
+		p := k.add(firstWeapon(t, f))
 		if f == hand {
 			k.Worn[Weapon] = p.ID
 		}
 	}
 	return k
+}
+
+// StartBare gives the kit of a new keeper with no weapon yet (#466): the
+// common cloth set, worn.
+func StartBare(t *Tuning) Kit {
+	k := Kit{}.clone()
+	for s := Head; s <= Legs; s++ {
+		p := k.add(Piece{Slot: s, Quality: Common, Line: Cloth, Armour: t.Cloth.Armour[0], Health: t.Cloth.Health[0]})
+		k.Worn[s] = p.ID
+	}
+	return k
+}
+
+// firstWeapon is the plain common weapon a keeper gets with a type.
+func firstWeapon(t *Tuning, f progress.Type) Piece {
+	return Piece{Slot: Weapon, Quality: Common, Line: LineOf(f), Type: f, Damage: t.stats[Weapon].Damage[Common][0]}
+}
+
+// FirstWeapon gives the keeper their first weapon of a type, as a quest
+// that unlocks it does, and the piece. A keeper who has one of the type
+// keeps the kit they have, and gets that piece. A gift is never lost to a
+// full pack: it goes in all the same.
+func (k Kit) FirstWeapon(t *Tuning, f progress.Type) (Kit, Piece) {
+	for _, p := range k.Pieces {
+		if pf, ok := p.WeaponType(); ok && pf == f {
+			return k, p
+		}
+	}
+	if !f.Built() {
+		return k, Piece{}
+	}
+	n := k.clone()
+	p := n.add(firstWeapon(t, f))
+	return n, p
 }
 
 // Stats are what worn gear gives a keeper.
@@ -236,9 +273,10 @@ func (t *Tuning) Of(p Piece, hand progress.Type) Stats {
 }
 
 // OffFamily says whether a piece is armour of another family than the
-// weapon in hand: it fits, but is a bit weaker.
+// weapon in hand: it fits, but is a bit weaker. A keepsake is at home with
+// every weapon.
 func OffFamily(p Piece, hand progress.Type) bool {
-	return p.Slot.Armour() && p.Line != Cloth && p.Line != LineOf(hand)
+	return p.Slot.Armour() && p.Keepsake == "" && p.Line != Cloth && p.Line != LineOf(hand)
 }
 
 // Stats gives what a kit's worn pieces give a keeper with a weapon of
@@ -318,6 +356,9 @@ func Taken(harm int, armour float64) int {
 // and its slot's noun ("Uncommon Bramble Hood"), or for a weapon its
 // type's name ("Ember-Forged Bow").
 func (t *Tuning) Name(p Piece) string {
+	if k, ok := KeepsakeOf(p.Keepsake); ok {
+		return k.Name // there is only one
+	}
 	return t.Qualities[clampQ(p.Quality)].Name + " " + t.Plain(p)
 }
 
@@ -325,6 +366,9 @@ func (t *Tuning) Name(p Piece) string {
 func (t *Tuning) Plain(p Piece) string {
 	if f, ok := p.WeaponType(); ok {
 		return progress.Built().Weapons[f].Name
+	}
+	if k, ok := KeepsakeOf(p.Keepsake); ok {
+		return k.Name
 	}
 	s, l := p.Slot, p.Line
 	if s < 0 || s >= Slots || l < 0 || l >= Lines {
@@ -480,21 +524,28 @@ func (k Kit) CraftType(t *Tuning, s Slot, l Line, w progress.Type, r Rand) (Kit,
 
 // Upgrade makes a common piece of a family's line uncommon, for the
 // uncommon craft cost: an upgrade of the same slot and line, rolled
-// again, in its place (worn if it was).
+// again, in its place (worn if it was). A keepsake is made as strong as the
+// best uncommon piece of its slot for the same cost, whenever it is weaker:
+// so a new tier's stronger gear never leaves it behind (#466).
 func (k Kit) Upgrade(t *Tuning, id uint32, r Rand) (Kit, Piece, error) {
 	p, ok := k.Piece(id)
 	switch {
 	case !ok:
 		return k, Piece{}, ErrNoPiece
-	case p.Quality != Common || !craftable(p.Slot, p.Line):
+	case p.Keepsake != "" && !t.Renewable(p), p.Keepsake == "" && (p.Quality != Common || !craftable(p.Slot, p.Line)):
 		return k, Piece{}, ErrQuality
 	case !k.Payable(t.Craft.Uncommon):
 		return k, Piece{}, ErrCost
 	}
 	n := k.clone()
 	n.pay(t.Craft.Uncommon)
-	up := t.roll(p.Slot, Uncommon, p.Line, p.Type, r)
-	up.ID, up.Keepsake = id, p.Keepsake
+	var up Piece
+	if p.Keepsake != "" {
+		up = t.renewed(p) // never a roll: it is theirs for good
+	} else {
+		up = t.roll(p.Slot, Uncommon, p.Line, p.Type, r)
+	}
+	up.ID = id
 	n.Pieces[slices.IndexFunc(n.Pieces, func(q Piece) bool { return q.ID == id })] = up
 	return n, up, nil
 }

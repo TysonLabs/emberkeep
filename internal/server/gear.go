@@ -123,6 +123,10 @@ func (s *Server) gearRequest(p *player, r proto.Request) {
 		p.toldGear(act, id, proto.NotFighting)
 		return
 	}
+	if p.locked(r) {
+		p.toldGear(act, 0, proto.NotThat) // not unlocked yet (#466)
+		return
+	}
 	if err != nil {
 		p.toldGear(act, id, refusal(err))
 		return

@@ -100,6 +100,9 @@ func (s *Server) onBar(p *player, n int) bool {
 		return true
 	}
 	f := p.char.Hand
+	if !f.Built() {
+		return false // bare hands (#466)
+	}
 	return s.weaponOf(f).OnBar(n, p.char.Weapons[f].Level, p.char.Loadout[f])
 }
 

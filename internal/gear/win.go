@@ -62,6 +62,7 @@ func (k Kit) Reward(t *Tuning, w Win, hand progress.Type, r Rand) (Kit, Found) {
 	if t.CheckWin("win", w) != nil {
 		return k, Found{}
 	}
+	bare := !hand.Built()
 	hand = dropsFor(hand)
 	n := k.clone()
 	var f Found
@@ -76,8 +77,8 @@ func (k Kit) Reward(t *Tuning, w Win, hand progress.Type, r Rand) (Kit, Found) {
 			q = Uncommon
 		}
 		s := Weapon
-		if w.Slot == "" {
-			s = Slot(r.IntN(int(Slots)))
+		if w.Slot == "" || bare {
+			s = dropSlot(bare, r)
 		}
 		p := t.roll(s, q, LineOf(hand), hand, r)
 		if n.packFull(t) {
