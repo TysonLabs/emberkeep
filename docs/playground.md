@@ -1265,7 +1265,7 @@ game holds the sword and the shield.
 | `fight idle slash`, `fight run slash` | A slash from the fighting idle, or from the fighting run | The arms coming up into the clip over `relaxed.blow_in_ms`; the clip itself is the approved slash |
 | `bow idle`, `bow run`, `bow sprint` | Stands, runs or sprints holding the Bow (#341) | The Bow's own rest: `bow-idle.json`, the bow low in the left hand, angled forward. Use `-hold "Hunter's bow"` |
 | `staff idle`, `staff run`, `staff sprint` | Stands, runs or sprints holding the Fire Staff (#342) | The staff upright at the side standing, carried forward on the run. Use `-hold "Fire staff"` |
-| `staff-bolt`, `staff-cast` | Fire Bolt, and Burning Ground's cast (#342) | The staff pointed ahead; raised high over 700 ms, then brought down at the hit |
+| `staff-bolt`, `staff-cast`, `staff-ring`, `staff-line`, `staff-fireball`, `staff-meteor` | Fire Bolt, Burning Ground, Fire Ring, Flame Line, Fireball and Meteor (#342, #478), from the staff's rest | A push, a lift, a stamp, a scratch and a lunge, a throw, and a pull that ends sitting down. Each can be told from its black shape |
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
 | `censer-swing`, `blessing` | Ember Wave, and Ring of Embers (#343) | The censer swung forward; lifted ahead in blessing |
 | `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn with the sword out flat; the pommel banged on the shield; braced behind the shield, driven out at the hit |
