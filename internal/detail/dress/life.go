@@ -290,6 +290,8 @@ func (l *Life) Patch(w *world.World, chunk [3]int, q detail.Quality, light LifeL
 // how far smoke is and from how many chimneys.
 func LifeReach(q detail.Quality) (patch, figure, smoke, chimneys int) {
 	switch q {
+	case detail.Ultra:
+		return 128, 96, 480, 20
 	case detail.High:
 		return 96, 64, 400, 16
 	case detail.Medium:

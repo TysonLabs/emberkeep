@@ -7,6 +7,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/detail"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // The jobs that make detail off the frame thread (docs/detail.md, "Off
@@ -43,27 +44,33 @@ type detailItem struct {
 // long it took.
 type detailBuilt struct {
 	meshes []*detail.CellMesh
+	join   *detailJoin
 	sigs   []uint64
 	took   time.Duration
 }
 
-// detailArrival is one finished cell whose vertex arrays are being sent
-// to the graphics card, over as many frames as the upload budget needs.
-// The cell is swapped in when all of them are there.
+// detailArrival is what one job made, whose joined vertex arrays are
+// being sent to the graphics card, over as many frames as the upload
+// budget needs. Its cells are swapped in when all of them are there.
 type detailArrival struct {
+	cells []*arrivingCell
+	join  *detailJoin
+	at    rl.Matrix // to the chunk's lowest corner
+	sent  []*detailMesh
+	// live is how many of the cells are not dropped.
+	live int
+}
+
+// arrivingCell is one finished cell of a detailArrival.
+type arrivingCell struct {
+	arrival *detailArrival
 	cell    *detailCell
 	fits    *cellFits // these are the cell's fittings, or nil
 	of      *detailAsking
 	mesh    *detail.CellMesh
+	spots   *joinedCell
 	sig     uint64
 	version uint32
-	// arrays are the shell's arrays, then its sheets' side by side, then
-	// the pieces'; sent holds the meshes of those already on the card.
-	// shells is where the shell's end, and sheets where each side's do.
-	arrays  []detail.Arrays
-	shells  int
-	sheets  [6]int
-	sent    []rl.Mesh
 	dropped bool
 }
 
@@ -135,6 +142,7 @@ func (v *detailView) launch(j *detailJob, jobs []detail.Job) {
 		for _, m := range b.meshes {
 			b.sigs = append(b.sigs, detailSignature(w, m.Cell))
 		}
+		b.join = joinCells(chunk, b.meshes)
 		b.took = time.Since(began)
 		j.done <- b
 	}()
@@ -190,6 +198,9 @@ func (v *detailView) callOff() {
 // called off, are free to be asked for again.
 func (v *detailView) finished(j *detailJob, b detailBuilt, calledOff bool) {
 	v.stats.job(b.took, len(b.meshes))
+	v.stir()
+	c := j.chunk
+	a := &detailArrival{join: b.join, at: rl.MatrixTranslate(float32(c[0]*world.ChunkSize), float32(c[1]*world.ChunkSize), float32(c[2]*world.ChunkSize))}
 	for k, it := range j.items {
 		dc, of := it.cell, it.of
 		if k >= len(b.meshes) {
@@ -199,79 +210,90 @@ func (v *detailView) finished(j *detailJob, b detailBuilt, calledOff bool) {
 			}
 			continue
 		}
-		m := b.meshes[k]
 		of.off = 0
-		if of.gen != it.gen || v.cells[dc.cell] != dc || it.fits != dc.fits && it.fits != nil {
+		if of.gen != it.gen || v.cells[dc.cell] != dc || it.fits != nil && it.fits != dc.fits {
 			of.asked = false // forgotten since: it is of blocks that are gone
 			continue
 		}
-		a := &detailArrival{cell: dc, fits: it.fits, of: of, mesh: m, sig: b.sigs[k], version: it.version}
-		if m.Parts&detail.PartShell != 0 {
-			a.arrays = append(a.arrays, m.ShellArrays...)
-		}
-		a.shells = len(a.arrays)
-		for s := range a.sheets {
-			if m.Parts&detail.PartShell != 0 {
-				a.arrays = append(a.arrays, m.SheetArrays[s]...)
-			}
-			a.sheets[s] = len(a.arrays)
-		}
-		if m.Parts&detail.PartPieces != 0 {
-			a.arrays = append(a.arrays, m.PieceArrays...)
-		}
+		a.cells = append(a.cells, &arrivingCell{arrival: a, cell: dc, fits: it.fits, of: of, mesh: b.meshes[k], spots: &b.join.cells[k], sig: b.sigs[k], version: it.version})
+	}
+	if a.live = len(a.cells); a.live > 0 {
 		v.arriving = append(v.arriving, a)
 	}
 }
 
 // arrivalOf gives the meshes on their way to the card for a cell's blocks,
 // or nil.
-func (v *detailView) arrivalOf(dc *detailCell) *detailArrival { return v.arrivalFor(&dc.detailAsking) }
+func (v *detailView) arrivalOf(dc *detailCell) *arrivingCell { return v.arrivalFor(&dc.detailAsking) }
 
-func (v *detailView) arrivalFor(of *detailAsking) *detailArrival {
+// arrivalFor is arrivalOf for a cell's blocks or for its fittings.
+func (v *detailView) arrivalFor(of *detailAsking) *arrivingCell {
+	if !of.asked {
+		return nil
+	}
 	for _, a := range v.arriving {
-		if a.of == of && !a.dropped {
-			return a
+		for _, c := range a.cells {
+			if c.of == of && !c.dropped {
+				return c
+			}
 		}
 	}
 	return nil
 }
 
-// dropArrival gives up a cell's meshes on their way: those already on the
-// card are freed, and the cell may be asked for again.
-func (v *detailView) dropArrival(a *detailArrival) {
-	if a.dropped {
+// dropArrival gives up a cell's meshes on their way, and the cell may be
+// asked for again. With the last cell of its job dropped, those already
+// on the card are freed.
+func (v *detailView) dropArrival(c *arrivingCell) {
+	if c.dropped {
 		return
 	}
-	a.dropped = true
-	for i := range a.sent {
-		v.card.free(&a.sent[i])
+	c.dropped, c.of.asked = true, false
+	v.stir()
+	a := c.arrival
+	if a.live--; a.live > 0 {
+		return
 	}
-	a.sent, a.arrays, a.mesh = nil, nil, nil
-	a.of.asked = false
+	for _, m := range a.sent {
+		v.card.free(&m.gpu)
+	}
+	a.sent, a.join = nil, nil
 }
 
-// send hands vertex arrays to the graphics card, the oldest cell's first,
+// send hands vertex arrays to the graphics card, the oldest job's first,
 // until the frame has sent Policy.UploadBytes: the frame's first upload
 // counts too. What is left waits for the next frame. One array is at
 // most detail.ArrayQuads quads, so every frame can send one, and a large
-// cell goes over several frames. A cell is swapped in when all its
+// job goes over several frames. Its cells are swapped in when all its
 // arrays are on the card.
 func (v *detailView) send() {
 	bytes := 0
 	defer func() { v.stats.sent(bytes) }()
 	for len(v.arriving) > 0 {
 		a := v.arriving[0]
-		for !a.dropped && len(a.sent) < len(a.arrays) {
-			next := &a.arrays[len(a.sent)]
+		for a.live > 0 && len(a.sent) < len(a.join.arrays) {
+			next := &a.join.arrays[len(a.sent)]
 			n := next.Bytes()
-			if bytes > 0 && bytes+n > v.limits().UploadBytes {
+			if bytes > 0 && (bytes+n > v.limits().UploadBytes || !v.work.may(workDetail)) {
 				return
 			}
 			bytes += n
-			a.sent = append(a.sent, v.card.send(next))
+			began := time.Now()
+			a.sent = append(a.sent, &detailMesh{gpu: v.card.send(next), at: a.at})
+			v.work.did1(workDetail, began)
 		}
-		if !a.dropped {
-			v.swap(a)
+		if a.live > 0 {
+			for _, c := range a.cells {
+				if !c.dropped {
+					v.swap(c)
+				}
+			}
+			for _, m := range a.sent {
+				if m.users == 0 { // its cells were all dropped on the way
+					v.card.free(&m.gpu)
+				}
+			}
+			a.sent, a.join = nil, nil
 		}
 		v.arriving[0] = nil
 		v.arriving = v.arriving[1:]
@@ -280,37 +302,34 @@ func (v *detailView) send() {
 
 // swap puts a cell's new meshes in place of the same parts it holds. A
 // part the job did not make is kept as it is (detail.Remake).
-func (v *detailView) swap(a *detailArrival) {
-	dc, m := a.cell, a.mesh
-	a.of.asked = false
-	if a.fits != nil {
-		v.swapFits(a)
+func (v *detailView) swap(c *arrivingCell) {
+	dc, m, sent := c.cell, c.mesh, c.arrival.sent
+	c.of.asked, c.dropped = false, true
+	v.stir()
+	if c.fits != nil {
+		v.swapFits(c)
 		return
 	}
 	if m.Parts&detail.PartShell != 0 {
 		v.freeParts(dc, detail.PartShell)
-		dc.shell, dc.shellQuads = a.sent[:a.shells:a.shells], len(m.Shell)
-		from := a.shells
-		for s, to := range a.sheets {
-			if to > from {
-				dc.sheets[s] = a.sent[from:to:to]
-			}
-			dc.sheetQuads[s] = len(m.Sheets[s])
-			from = to
+		dc.shell, dc.shellQuads = hold(sent, c.spots.shell), len(m.Shell)
+		for s := range dc.sheets {
+			dc.sheets[s], dc.sheetQuads[s] = hold(sent, c.spots.sheets[s]), len(m.Sheets[s])
 		}
 	}
 	if m.Parts&detail.PartPlaced != 0 {
 		v.freeParts(dc, detail.PartPlaced)
-		dc.pieces, dc.pieceQuads = a.sent[a.sheets[5]:], len(m.Pieces)
+		dc.pieces, dc.pieceQuads = hold(sent, c.spots.pieces), len(m.Pieces)
 	}
 	v.quads += m.Quads()
-	dc.level, dc.sig, dc.built = m.Level, a.sig, a.version
+	v.setLevel(dc, m.Level)
+	dc.sig, dc.built = c.sig, c.version
 	v.stats.missing += m.Missing
 	if len(dc.shell) == 0 {
 		// Nothing to draw in place of the cell's part of Dressed: keep
 		// that part drawn, and do not ask again until the cell changes.
 		v.freeParts(dc, detail.PartsAll)
-		dc.level, dc.barren = detail.Plain, true
+		v.setLevel(dc, detail.Plain)
+		dc.barren = true
 	}
-	a.sent, a.arrays, a.mesh = nil, nil, nil
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -36,6 +37,10 @@ type forest struct {
 	quality func() detail.Quality
 	grows   func(x, z int) bool
 	patches map[[2]int]*forestPatch
+	// work is the frame's shared budget (framework.go), and waiting says
+	// the last draw left patches for the next.
+	work    *frameWork
+	waiting bool
 }
 
 // forestPatch is one patch of floor. A stale one is over blocks that
@@ -202,7 +207,7 @@ func (f *forest) sculpt(things []forestThing) (pos []float32, col []uint8) {
 		if p == nil {
 			continue // TestTheForestFloorNamesPiecesThatAreThere
 		}
-		light := mesh.TopLight(f.w, t.x, t.y, t.z)
+		light := topLight(f.w, t.x, t.y, t.z)
 		c := [3]int{t.x / world.ChunkSize, (t.y + 1) / world.ChunkSize, t.z / world.ChunkSize}
 		l, ok := lamps[c]
 		if !ok {
@@ -211,33 +216,43 @@ func (f *forest) sculpt(things []forestThing) (pos []float32, col []uint8) {
 		}
 		lamp := propAlpha(l.At(t.x, t.y+1, t.z))
 		tone := 0.92 + 0.16*chance(t.x, t.z, forestSalt+6)
-		// The anchor voxel's middle, in blocks from the piece's corner.
-		ax, az := (float32(p.Anchor[0])+0.5)*propVoxel, (float32(p.Anchor[2])+0.5)*propVoxel
-		cx, cz := float32(t.x)+0.5+t.dx, float32(t.z)+0.5+t.dz
-		for _, q := range p.Quads(false) {
-			face := detail.Quad{At: q.At, Side: q.Side, W: q.W, H: q.H}
-			side := int(q.Side)
-			for range t.turn {
-				side = [6]int{4, 5, 2, 3, 1, 0}[side] // east turns to south, south to west
+		pos, col = addPiece(pos, col, p, [3]float32{float32(t.x) + 0.5 + t.dx, float32(t.y + 1), float32(t.z) + 0.5 + t.dz}, t.turn, light, lamp, tone, false)
+	}
+	return pos, col
+}
+
+// addPiece adds a piece's faces to pos and col: its anchor stands on at,
+// turned turn quarters, in the light and the share of the lamps' light
+// lamp. Put out, what glows in it does not.
+func addPiece(pos []float32, col []uint8, p *detail.Piece, at [3]float32, turn int, light [3]uint8, lamp uint8, tone float32, out bool) ([]float32, []uint8) {
+	// The anchor voxel's middle, in blocks from the piece's corner.
+	ax, az := (float32(p.Anchor[0])+0.5)*propVoxel, (float32(p.Anchor[2])+0.5)*propVoxel
+	for _, q := range p.Quads(false) {
+		face := detail.Quad{At: q.At, Side: q.Side, W: q.W, H: q.H}
+		side := int(q.Side)
+		for range turn {
+			side = [6]int{4, 5, 2, 3, 1, 0}[side] // east turns to south, south to west
+		}
+		def := q.Mat.Def()
+		shade := forestShade[side] * tone
+		if def.Glow && out {
+			shade *= 0.35
+		}
+		rgba := [4]uint8{3: lamp}
+		for i, v := range def.RGB {
+			rgba[i] = shadeByte(v, shade*float32(light[i])/255)
+		}
+		if def.Glow && !out {
+			rgba = [4]uint8{def.RGB[0], def.RGB[1], def.RGB[2], propAlpha(1)}
+		}
+		corners := face.Corners()
+		for _, i := range [6]int{0, 1, 2, 0, 2, 3} {
+			vx, vz := corners[i][0]-ax, corners[i][2]-az
+			for range turn {
+				vx, vz = -vz, vx
 			}
-			def := q.Mat.Def()
-			shade := forestShade[side] * tone
-			rgba := [4]uint8{3: lamp}
-			for i, v := range def.RGB {
-				rgba[i] = shadeByte(v, shade*float32(light[i])/255)
-			}
-			if def.Glow {
-				rgba = [4]uint8{def.RGB[0], def.RGB[1], def.RGB[2], propAlpha(1)}
-			}
-			corners := face.Corners()
-			for _, i := range [6]int{0, 1, 2, 0, 2, 3} {
-				vx, vz := corners[i][0]-ax, corners[i][2]-az
-				for range t.turn {
-					vx, vz = -vz, vx
-				}
-				pos = append(pos, cx+vx, float32(t.y+1)+corners[i][1], cz+vz)
-				col = append(col, rgba[:]...)
-			}
+			pos = append(pos, at[0]+vx, at[1]+corners[i][1], at[2]+vz)
+			col = append(col, rgba[:]...)
 		}
 	}
 	return pos, col
@@ -270,10 +285,11 @@ func (f *forest) draw(x, z float32, seen func(middle [3]float64, radius float64)
 	if f == nil || !f.shown() {
 		return 0
 	}
-	most := 1
-	if len(f.patches) == 0 {
+	most, arriving := 1, len(f.patches) == 0
+	if arriving {
 		most = (2*forestReach + 1) * (2*forestReach + 1)
 	}
+	f.waiting = false
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for pz := mz - forestReach; pz <= mz+forestReach; pz++ {
 		for px := mx - forestReach; px <= mx+forestReach; px++ {
@@ -282,11 +298,15 @@ func (f *forest) draw(x, z float32, seen func(middle [3]float64, radius float64)
 			}
 			k := [2]int{px, pz}
 			m, made := f.patches[k]
-			if (!made || m.stale) && most > 0 {
+			if want := !made || m.stale; want && (most == 0 || !arriving && !f.work.may(workFloor)) {
+				f.waiting = true
+			} else if want {
 				most--
+				began := time.Now()
 				f.drop(k)
 				m, made = f.patch(px, pz), true
 				f.patches[k] = m
+				f.work.did1(workFloor, began)
 			}
 			if !made || m.VertexCount == 0 || !seen(m.sphere(px, pz)) {
 				continue

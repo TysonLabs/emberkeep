@@ -134,7 +134,7 @@ func TestTheForestFloorOfTheRealWoods(t *testing.T) {
 // With Detail at Low or Off no floor is drawn, and what was made is let go.
 func TestTheForestFloorFollowsTheDetailSetting(t *testing.T) {
 	_, f := forestWood(t)
-	for q, want := range map[detail.Quality]bool{detail.Off: false, detail.Low: false, detail.Medium: true, detail.High: true} {
+	for q, want := range map[detail.Quality]bool{detail.Off: false, detail.Low: false, detail.Medium: true, detail.High: true, detail.Ultra: true} {
 		f.quality = func() detail.Quality { return q }
 		if f.shown() != want {
 			t.Errorf("at %v the floor is shown: %v, want %v", q, !want, want)

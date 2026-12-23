@@ -248,14 +248,11 @@ func (s *scene) drawBeacons(lens rl.Camera3D) {
 			rl.DrawBillboard(lens, s.glowTex, up(t.rise*flicker), f*t.size*flicker, tc)
 		}
 		rl.DrawBillboard(lens, s.glowTex, up(0.5), f*3, rl.Fade(c, float32(0.1+0.25*b.night)*float32(c.A)/255))
-		// The light in the air over it, the fire's glow on its own smoke
-		// and the night air: not hidden by what stands in front, as light
-		// in the air shows over a tower or a hill that hides the fire.
-		rl.DrawRenderBatchActive()
-		rl.DisableDepthTest()
+		// The light in the air over it, the fire's glow on its own smoke and
+		// the night air. It is behind what stands in front of the fire, as
+		// the flame is: drawn over a tree or a roof it was an orange ball
+		// that hung there with no fire.
 		rl.DrawBillboard(lens, s.glowTex, up(1.3), f*4.5, rl.Fade(c, float32(0.05+0.5*b.night)*float32(c.A)/255))
-		rl.DrawRenderBatchActive()
-		rl.EnableDepthTest()
 		// By night, the column of light, high into the sky.
 		if b.night > 0.02 {
 			rl.DrawCylinder(up(0.3), f*0.12, f*0.04, beaconColumn, 8, rl.Fade(c, float32(0.12*b.night)))
@@ -291,7 +288,7 @@ const (
 // out, lit by the hour. size is the flame's drawn size; day is how much of
 // the day it is (0 to 1).
 func (s *scene) drawSmoke(lens rl.Camera3D, b *farBeacon, size, day, t float64) {
-	tex := s.glow()
+	tex := s.puff()
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
 	tint := s.day.tint
@@ -559,6 +556,10 @@ var unloadFarTexture = rl.UnloadTexture
 // dropFarGlow frees the glow shared by this land's beacons. Clear the handle
 // too, so a cleared scene cannot reuse an unloaded texture.
 func (s *scene) dropFarGlow() {
+	if s.puffTex.ID != 0 {
+		unloadFarTexture(s.puffTex)
+		s.puffTex = rl.Texture2D{}
+	}
 	if s.glowTex.ID == 0 {
 		return
 	}

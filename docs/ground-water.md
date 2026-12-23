@@ -79,7 +79,8 @@ and built basins have none of it, and a drained pond loses it.
 
 | Detail | Near, at 3 cm | Thin, to | The most quads in any view (`coverPolicyFor`) |
 |---|---|---|---|
-| High | 34 blocks | 96 | 225,000 |
+| Ultra | 48 blocks | 128 | 340,000 |
+| High | 34 | 96 | 225,000 |
 | Medium | 2 | 56 | 85,000 |
 | Low | none | 32; reeds and lilies, no weed or sand | 20,000 |
 

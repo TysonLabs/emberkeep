@@ -29,8 +29,12 @@ func (b *keepExtBlock) figure() {
 	if s.Pose == keep.PoseFlame {
 		tall = s.Height * 88 / 10 // its body: the brazier is held over it
 	}
-	f := keepExtFigureOf{west: s.At[0] < 0, flame: s.Pose == keep.PoseFlame, x: iabs(s.At[0])}
+	f := keepExtFigureOf{west: s.At[0] < 0, flame: s.Pose == keep.PoseFlame, x: iabs(s.At[0]), z: s.At[1]}
 	b.paint(func(q *keepExtCube) detail.Material {
+		// The head, but not the arm held up beside it.
+		if x, y := q.p[0]-s.At[0]*detail.Cubes, q.p[1]-s.Base*detail.Cubes; f.flame && y >= 26*detail.Cubes && iabs(x) < 5*detail.Cubes {
+			return f.friend(x, y, q, q.p[2] >= s.At[1]*detail.Cubes && q.side != 5)
+		}
 		scale := func(p, at int) int { return (2*(p-at*detail.Cubes) + 1) * keepExtTall * 10 / tall }
 		u, v, w := scale(q.p[0], s.At[0]), scale(q.p[1], s.Base), scale(q.p[2], s.At[1])
 		return f.skin(u, v, w, q)
@@ -39,7 +43,7 @@ func (b *keepExtBlock) figure() {
 
 type keepExtFigureOf struct {
 	west, flame bool
-	x           int
+	x, z        int
 }
 
 // skin gives the stone of a figure at u, v, w, in half cubes.
@@ -270,9 +274,6 @@ var keepExtRunes = [7][8]string{
 func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.Material {
 	const b = keepExtUnit
 	au, y := iabs(u)/2, v/2-576 // cubes: from the middle line, and from V 72
-	if f.flame && q.side == 3 {
-		return keepExtPaleShade
-	}
 	// The face's oval.
 	d := au*au*100/(38*38) + y*y*100/(34*34)
 	if !front || d >= 132 {
@@ -291,18 +292,7 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 		return keepExtPale
 	}
 	if d >= 100 {
-		if f.flame {
-			return keepExtPaleShade
-		}
 		return keepExtPaleDeep // the hood's shadow
-	}
-	if f.flame {
-		// Its face is five blocks wide, in steps of a block: a line on the
-		// side of a step would be a scowl from below.
-		if detail.Sides[q.side].Axis != 2 {
-			return keepExtPaleLit
-		}
-		return keepExtSmallFace(au, y)
 	}
 	// An eye: the upper half of a ring.
 	ex, ey := au-18, y-6
@@ -326,7 +316,7 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 			return keepExtPaleDeep
 		}
 	}
-	if !f.west && !f.flame && (y < -26 || y < -12 && au > 22) {
+	if !f.west && (y < -26 || y < -12 && au > 22) {
 		// The east one's beard, round the smile.
 		if fmod(au, 8) < 2 {
 			return keepExtPale
@@ -339,22 +329,83 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 	return keepExtPaleLit
 }
 
-// keepExtSmallFace is the first giant's face, half the guardians' size:
-// the same smile with fewer lines, for each is only a cube or two wide.
-// Each eye is on one block of the face, so no step cuts it.
-func keepExtSmallFace(au, y int) detail.Material {
-	ex, ey := au-24, y
-	r, m := ex*ex+ey*ey, y+4
-	cx, cy := au-24, y+5
+// The first giant's face in cubes: the blocks of keep's flameParts. It is
+// six blocks wide and five high, one flat front, over a beard four wide.
+const (
+	keepExtFriendFoot = 28 * detail.Cubes // from the figure's feet to the face
+	keepExtFriendHigh = 5 * detail.Cubes
+	keepExtFriendHalf = 3 * detail.Cubes // from the middle line to a side
+)
+
+// friend is the first giant's head, at cube x from its middle line and y up
+// from its feet: round light eyes with brows that lift, red cheeks, a small
+// closed smile and a full beard. It is the first figure a keeper meets in
+// the Keep, so nothing in it is a dark gap: from 60 blocks, or at night, a
+// dark mouth and eye slits made a skull of it.
+func (f *keepExtFigureOf) friend(x, y int, q *keepExtCube, front bool) detail.Material {
+	x = max(x, -1-x) // the same on both sides
+	y -= keepExtFriendFoot
+	if q.side == 3 {
+		return keepExtPaleShade
+	}
+	beard := func() detail.Material {
+		if fmod(x+fdiv(y, 6)%2, 4) < 2 {
+			return keepExtPale
+		}
+		return keepExtPaleLit
+	}
+	if y < 0 {
+		if q.p[2]-f.z*detail.Cubes >= detail.Cubes || detail.Sides[q.side].Axis == 0 {
+			return beard()
+		}
+		return keepExtPale
+	}
+	if !front || x >= keepExtFriendHalf || y >= keepExtFriendHigh || detail.Sides[q.side].Axis != 2 || q.p[2]-f.z*detail.Cubes < 2*detail.Cubes {
+		if fmod(x+y/4, 16) < 2 {
+			return keepExtPaleShade // the hood's folds
+		}
+		return keepExtPale
+	}
+	in := func(cx, cy, twice int) bool { // within half of twice of a point
+		dx, dy := 2*x+1-2*cx, 2*y+1-2*cy
+		return dx*dx+dy*dy < twice*twice
+	}
+	// The hood's opening is round at the top.
+	hem := x - (keepExtFriendHalf - 2)
+	if cx, cy := x-14, y-28; cx >= 0 && cy >= 0 {
+		switch r := cx*cx + cy*cy; {
+		case r >= 11*11:
+			return keepExtPale
+		case r >= 9*9:
+			hem = 0
+		default:
+			hem = -1
+		}
+	}
 	switch {
-	case au >= 16 && ey >= 0 && r >= 4*4 && r < 8*8:
-		return keepExtPaleDeep // an eye, closed in a smile
-	case au < 5 && y >= -6 && y < 5:
+	case hem >= 0 && y >= 10 || y >= keepExtFriendHigh-2:
+		return keepExtGold // the hood's hem
+	case in(11, 24, 12) && y >= 27:
+		return keepExtPale // its lid: a glad eye is not wide open
+	case x >= 9 && x < 11 && y >= 25 && y < 27:
+		return keepExtEye // a gleam
+	case in(11, 24, 7):
+		return keepExtIris
+	case in(11, 24, 11):
+		return keepExtEye
+	case x >= 5 && x < 18 && y >= 32+min(x-5, 17-x, 2)/2 && y < 34+min(x-5, 17-x, 2)/2:
+		return keepExtPaleShade // a brow
+	case x < 4 && y >= 16 && y < 23:
+		if y < 18 {
+			return keepExtPaleShade
+		}
 		return keepExtPale // the nose
-	case m < -5 && au*au+m*m >= 14*14 && au*au+m*m < 18*18:
-		return keepExtPaleDeep // the smile
-	case cx*cx+cy*cy < 6*6:
+	case in(16, 16, 8):
 		return keepExtBlush
+	case x < 8 && y >= 10+x/3 && y < 12+x/3:
+		return keepExtLips // the smile
+	case y < 7 || x >= 16 && y < 11+(x-16):
+		return beard()
 	}
 	return keepExtPaleLit
 }

@@ -300,7 +300,7 @@ func (p *house) spot(x, y, z int) houseSpot {
 			case y == 0:
 				s.block = world.KeepStoneDark
 				s.role = houseRoleFoot
-			case a%4 == 2 && y >= 2 && y < 4:
+			case a%4 == 2 && y >= 2 && y < 4 && !h.BesideDoor(x, z):
 				s.block = world.LitWindow
 				s.role = houseRoleWindow
 			}

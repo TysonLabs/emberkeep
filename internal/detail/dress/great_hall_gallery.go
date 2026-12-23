@@ -14,7 +14,7 @@ import (
 
 // The sizes of a cell are the plan's rule (keep.Corridor.spans): five
 // blocks wide with its walls, bars in the middle three, five deep.
-const greatCellWide, greatCellDeep, greatCellTall, greatTorchEvery = 5, 5, 6, 8
+const greatCellWide, greatCellDeep, greatCellTall = 5, 5, 6
 
 // greatPassage starts a corridor along x or z: its walls with ribs at
 // each torch, and its floor worn down the middle.
@@ -41,7 +41,7 @@ func greatPassage(s detail.Site, c *keep.Corridor, lo, hi [3]int) *greatBuild {
 		a, k := pos(ctx.X, ctx.Z)
 		// A rib of sandstone from niche to niche over the vault, and
 		// down to the torch in the wall.
-		if fmod(a, greatTorchEvery) != greatTorchEvery/2 || k < -half-1 || k > wide-half {
+		if !c.TorchAt(a) || k < -half-1 || k > wide-half {
 			return
 		}
 		up := ctx.Y - oy - c.Base
@@ -504,7 +504,7 @@ func greatGallery(s detail.Site, c *keep.Corridor) *greatBuild {
 	}
 	// Mouse doors 3, the grocer, and 4, the ferryman.
 	mid := (lo + hi) / 2
-	b.lean(world.MossStone, 4, "great_hall_mouse_door_3", north, (mid-58)*greatVox+8, c.Base*greatVox, 0)
+	b.lean(world.MossStone, 4, "great_hall_mouse_door_3", north, (mid-60)*greatVox+8, c.Base*greatVox, 0)
 	b.lean(world.MossStone, 5, "great_hall_mouse_door_4", south, (mid+43)*greatVox+8, c.Base*greatVox, 0)
 	return b
 }

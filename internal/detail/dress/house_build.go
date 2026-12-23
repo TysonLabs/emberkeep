@@ -226,14 +226,6 @@ func (b *houseBuild) door() {
 	case houseLeafHigh:
 		b.mirrored(!with, func() { b.at('D', high, 0, 0, leaf) })
 		p.bare[p.doorA1+1], p.bare[p.doorA1+2] = true, true
-	default:
-		// In the room, at a right angle to the front, beside the doorway:
-		// it shows its face to whoever comes in.
-		q := 1
-		if with {
-			q = 3
-		}
-		b.mirrored(true, func() { b.at('D', low-6.0/detail.Voxels, 0, -1-float64(wide)/detail.Voxels, leaf, q) })
 	}
 	for a := p.doorA0; a <= p.doorA1; a++ {
 		b.at('D', float64(a), 0, 0, "house_doorstep")
