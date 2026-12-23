@@ -1,0 +1,102 @@
+{
+  "$schema_version": 1,
+  "name": "home_sign_welcome",
+  "size": [39, 17, 3],
+  "anchor": [19, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "t", "colour": "#b98a54"},
+    {"key": "d", "colour": "#6b4426"},
+    {"key": "c", "colour": "#fff2d6"},
+    {"key": "r", "colour": "#d8433a"},
+    {"key": "y", "colour": "#f0bf3d"},
+    {"key": "g", "colour": "#4d8a3a"}
+  ],
+  "layers": [
+    [
+      "..ddddddddddddddddddddddddddddddddddd..",
+      "..ddddddddddddddddddddddddddddddddddd..",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......rr...yy...rr...yy...rr...yy......"
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......rrgggyygggrrgggyygggrrgggyy......"
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......rr...yy...rr...yy...rr...yy......"
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "....c...c.ccc.ccc.ccc.ccc.c...c.ccc...."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "....cc.cc.c...c...c...c.c.c...c.c......"
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "....c.c.c.cc..c...c...c.c.c.c.c.cc....."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "....c...c.c...c...c...c.c.cc.cc.c......"
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "....c...c.ccc.c...ccc.ccc.c...c.ccc...."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddtttttttttttttttttttttttttttttttttttdd",
+      "......................................."
+    ],
+    [
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "ddddddddddddddddddddddddddddddddddddddd",
+      "......................................."
+    ],
+    [
+      "..ddddddddddddddddddddddddddddddddddd..",
+      "..ddddddddddddddddddddddddddddddddddd..",
+      "......................................."
+    ]
+  ]
+}

@@ -72,6 +72,27 @@ func TestTheShippedDataPasses(t *testing.T) {
 	}
 }
 
+// The list of what players place is checked with the folder's pieces: one
+// that a folder changed to glow no longer fits its number.
+func TestTheFittingsAreCheckedWithTheFoldersPieces(t *testing.T) {
+	files := map[string][]byte{"fittings/fittings.json": shipped(t, "fittings/fittings.json")}
+	about := func() (out []string) {
+		for _, p := range validate(dataFolder(t, files)).problems {
+			if strings.Contains(p, "fittings") {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	if p := about(); len(p) != 0 {
+		t.Errorf("the shipped list alone: %q", p)
+	}
+	files["pieces/barrel.json"] = bytes.Replace(shipped(t, "pieces/barrel.json"), []byte(`"key"`), []byte(`"glow": true, "key"`), 1)
+	if p := about(); len(p) != 1 || !strings.Contains(p[0], "barrel") {
+		t.Errorf("with a barrel that glows: %q", p)
+	}
+}
+
 func TestABadFileFailsWithItsFileAndField(t *testing.T) {
 	files := shippedClips(t)
 	files["animation/slash.json"] = bytes.Replace(files["animation/slash.json"], []byte(`"hit_ms": 332`), []byte(`"hit_ms": 9999`), 1)

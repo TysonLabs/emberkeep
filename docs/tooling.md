@@ -277,6 +277,14 @@ that glows: `world.LitFitting`), `piece` (a file in `data/pieces`, at most
 64 voxels a side), `name` (at most 24 letters), `group` (its heading) and
 `mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
 middle of the opening it is put in. A wall piece has its back at z 0.
+`words` is optional: more words that find it in a search ("dog" for the
+Puppy), beside its name and its group. No two kinds have the same name.
+The entries of a group stand together, and the groups are shown in the order
+they are in the file, so a new kind goes where a player should see it, with the
+next free ID. A piece glows when its palette says `"glow": true` or names the
+material `glass_lit`. The tests of `internal/fitting` seat every kind on its
+mount, in the open and in a corner, and refuse one that would tip over or does
+not touch its wall or ceiling. Look at its picture first (`-sheet-only`, above).
 **An ID is in saves for good: add entries, and never take one out or change
 its ID.**
 
@@ -408,6 +416,8 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
 - `keep/keep.json` is checked with the Keep's reader (#383).
 - `pieces/*.json` are checked with the pieces' reader (#459), each file
   on its own.
+- `fittings/fittings.json` is checked with its reader and the folder's
+  pieces, or the game's for a piece that the folder does not have.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

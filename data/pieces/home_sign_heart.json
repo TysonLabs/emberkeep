@@ -1,0 +1,121 @@
+{
+  "$schema_version": 1,
+  "name": "home_sign_heart",
+  "size": [17, 21, 3],
+  "anchor": [8, 10, 0],
+  "passable": true,
+  "palette": [
+    {"key": "r", "colour": "#d8433a"},
+    {"key": "p", "colour": "#f28b80"},
+    {"key": "b", "colour": "#f1e4c8"},
+    {"key": "d", "colour": "#6b4426"},
+    {"key": "i", "material": "iron"}
+  ],
+  "layers": [
+    [
+      ".ddddddddddddddd.",
+      ".ddddddddddddddd.",
+      "................."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddddddddddddddddd",
+      "................."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "................."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "................."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "........r........"
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      ".......rrr......."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "......rrrrr......"
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      ".....rrrrrrr....."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "....rrrrrrrrr...."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "...rrrrrrrrrrr..."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "...rrprrrrrrrr..."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "....rrrr.rrrr...."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      ".....rr...rr....."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "................."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddbbbbbbbbbbbbbdd",
+      "................."
+    ],
+    [
+      "ddddddddddddddddd",
+      "ddddddddddddddddd",
+      "................."
+    ],
+    [
+      ".ddddddddddddddd.",
+      ".ddddddddddddddd.",
+      "................."
+    ],
+    [
+      "....i.......i....",
+      ".................",
+      "................."
+    ],
+    [
+      ".....i.....i.....",
+      ".................",
+      "................."
+    ],
+    [
+      "......i...i......",
+      ".................",
+      "................."
+    ],
+    [
+      ".......iii.......",
+      ".......iii.......",
+      "................."
+    ]
+  ]
+}

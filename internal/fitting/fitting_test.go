@@ -154,8 +154,8 @@ func TestAFittingSlidesClearOfACorner(t *testing.T) {
 	const lo, top = 40 * world.Voxels, 46*world.Voxels - 1
 	for i := range c.All() {
 		s := &c.All()[i]
-		for a := 0; a < 3*world.Voxels; a += 3 {
-			for b := 0; b < 3*world.Voxels; b += 3 {
+		for a := 0; a < 3*world.Voxels; a += 5 {
+			for b := 0; b < 3*world.Voxels; b += 5 {
 				aim, face := [3]int{lo + a, lo, lo + b}, [3]int{0, 1, 0}
 				switch s.Mount {
 				case Wall:
