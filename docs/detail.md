@@ -739,7 +739,7 @@ for in the builder's result.
 | MESHER | `internal/detail/shell.go`, `shell_test.go`, `internal/detail/meshbench_test.go`; `internal/mesh/join.go` but for the split, `join_test.go` |
 | PIECES | `internal/detail/piece.go`, `piecequads.go`, `piece_test.go`; `data/pieces/*.json` (one piece a file); the `data/pieces` rows of `docs/tooling.md` |
 | ARCHITECT, too | `internal/detail/dress/kit.go` and `kit_test.go`: the helpers and the checks every recipe shares, the table of block owners, the views and the shares of the quads |
-| HOUSE | `internal/detail/dress/house.go`, `house_*.go` (one a house: `house_baker.go`), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
+| HOUSE | `internal/detail/dress/house.go`, `house_*.go` ([The timber houses](timber-houses.md)), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
 | A place builder | **New files** `internal/detail/dress/NAME.go` and `NAME_*.go`, their tests `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
 
 How a dozen place builders never meet in one file:
@@ -765,9 +765,8 @@ How a dozen place builders never meet in one file:
   `step`, `stand`, `iabs`. So two builders' files never declare one name.
   `TestEveryNameHasItsRecipesPrefix` holds it. A helper two recipes need
   is asked of the architect.
-- **What one house has of its own is one file**: `house_baker.go`
-  registers the baker's sign and what stands at its front from its `init`
-  (`houseIs`). A house registered twice panics.
+- **What one timber house has of its own is one entry** of `houseFolks`
+  in `house_things.go` ([The timber houses](timber-houses.md)).
 
 ### Who owns which blocks
 
@@ -790,11 +789,12 @@ change that registers the type.
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
 Keep about every block where two boxes overlap (`Set.Claimers`): today
-22 places, 4 overlapping pairs, no block claimed twice.
+40 places, 34 overlapping pairs, no block claimed twice.
 
 | Place | Box | Owner |
 |---|---|---|
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| The roof of each timber house (`house_roof`, 18 today) | The same box; it claims the roof's blocks and `house` does not | HOUSE |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
@@ -934,17 +934,17 @@ Where the merged code differs from the text above, this section is right.
   (2 voxels) and a voxel, still within fixed decision 4's 1/8 block of
   what a body bumps into, measured from the wall the body meets. Where a
   piece is placed is its recipe's to hold (rule 4);
-  `TestTheHouseStaysWithinItsDepth` does for the house.
+  `TestTheHousesStayWithinTheirDepth` does for the houses.
 - **The house** (HOUSE, `dress/house.go`) places its own 21 pieces
   (`house_*.json`) and, added at the merge, what stands at a front
   (the baker's bench with the cat, loaves, basket and barrel; one thing
   of `houseSpare` at other houses) and a trade's own sign (`sign_bread`,
-  `sign_anvil`, `sign_candle`, `sign_honey`). They are now a file a house (`house_baker.go`,
-  `houseIs`). A trade's sign hangs 9 voxels into blocks the recipe
+  `sign_anvil`, `sign_candle`, `sign_honey`). Wave 2 replaced
+  this with [The timber houses](timber-houses.md). A trade's sign hangs 9 voxels into blocks the recipe
   cannot read (`Reach`). **The architect accepts it for the Keep's
   houses only**, on this ground: the blocks under a jetty are the plan's,
   no player can build there (the Heart is not land), and
-  `TestTheHouseStaysWithinItsDepth` holds every placed voxel free in the
+  `TestTheHousesStayWithinTheirDepth` holds every placed voxel free in the
   shipped Keep. It is not a rule for others: a recipe of a block type,
   which also dresses what players build, places nothing further than it
   can read.
@@ -1003,12 +1003,12 @@ right.
 - **Every material has a grain** ("Materials"), from the shader.
 - **Roofs**: three tiles in eight are lighter or darker (they were three
   in sixteen), one tile in eight is a small cube longer than its course,
-  and a roof's end shows its courses. **Not done:** eaves, a ridge and
-  barge boards as pieces a body can pass; the roofs are still the plan's
-  block steps.
+  and a roof's end shows its courses. Wave 2 gave the timber houses' roofs
+  one slope, eaves, a ridge and barge boards ([The timber houses](timber-houses.md));
+  every other roof is still the plan's block steps.
 - **Warmth**: plaster is warmer (230, 212, 174), braces are three small
   cubes wide, and five to seven windows in eight have a box of flowers.
-  **Not done:** bigger ivy and flowers (pieces), a lantern's light (a
+  Wave 2 gave the timber houses bigger ivy and flowers. **Not done:** a lantern's light (a
   light is a block; the plan would have to hold one).
 - **Names cannot meet** ("Who owns which files", "Who owns which
   blocks").
