@@ -4,8 +4,8 @@ How Emberkeep sounds, and the contract between the parts that make it. Every sou
 recordings, and no AI model for effects or music. People speak by [Spoken lines](speech.md).
 
 **Built now:** the file formats, their readers and checks, the types and interfaces below, the synth and the sound tool
-([The synth and the sound tool](soundtool.md)).
-**Not built yet:** the mixer, the library, the player and the director. The game is silent until they are.
+([The synth and the sound tool](soundtool.md)), the mixer, the library and the player.
+**Not built yet:** the director. The game is silent until it is.
 
 ## The parts
 
@@ -234,6 +234,54 @@ A clip, a person's or a creature's, may start sounds:
 - A clip that is stopped starts no more sounds, and ends those that loop.
 - Marks are for what the body does: a swing, a grunt, a foot. What a hit lands on comes from the server's event, not from the clip.
 - The server reads the marks with the clip and does nothing with them. The network and the saved world do not change.
+
+## The mixer
+
+`internal/audio/mixer*.go`. The game's thread and the audio thread never wait for each other: each sound has a mailbox that holds
+the newest wish of the game, and the audio thread takes it at the start of a block.
+
+- **How far.** All of a sound is heard up to `near`; from there it is (near / away)^0.7 × (1 − t²), with t from 0 at `near` to 1 at `far`
+  (`audio.Carries`). It also gets duller with distance.
+- **Left and right** follow `Listener.Yaw` (0 looks along +X, and +Z is then on the right). A sound is as loud on whatever side it
+  is, and is never in one ear alone.
+- **Walls and water.** `Muffle` 1 lets only the low part through, at 40% of the loudness. Under water, effects and places are dull.
+- **Rooms.** Sounds with a place, and effects without one, go into the place's room, more of them the farther off they are. Menus and
+  music never do. The echo of a room that was left fades in 0.4 s.
+- **Too many.** 64 sounds play at once (`audio.MaxVoices`). Then one that is fading out anyway goes first, then the lowest `priority`, then
+  one that plays once before a loop, then the oldest. When everything matters more than the new sound, `Play` gives 0.
+- **`Play.At`.** Sounds of the same `At` start on the same sample when it is still to come, so give it 0.05 s from `Now` or more. A **loop**
+  whose `At` has gone by joins in where it would be by now: a stem of music can start late and is in step.
+- **`Gain`** takes the place of `Play.Gain`; the event's own gain stays. `Stop` twice: the shorter fade counts.
+- **Ducking** follows the loudest `duck` of what is heard now. A sound far off pushes music back less, and one out of hearing not at all.
+- **Never too loud.** A limiter turns the whole mix down above −1 dB and lets go in about 0.2 s.
+- Nothing jumps: every change of loudness, side or dullness takes at least a few ms.
+
+**What it costs.** `go test ./internal/audio -run xxx -bench Mix` gives the share of the time that the audio callback has (10 ms for 480 samples).
+With 64 sounds, all pitched, filtered and in a room, it is about 2% on an M3 Max, with no allocations. Other computers are not
+measured yet: `Player.Load()` gives the usual and the worst share while the game runs, and how many blocks were late.
+
+## The library
+
+`internal/audio/library*.go`. `OpenLibrary` makes every variation of every event in the background: what was asked for first, then each
+event's variation 0, then the others, and in each the highest `priority` first. Beds, music and spoken lines are long, so they are only in
+memory after they were asked for: ask with `Recipe` or `Line` until it is not nil. `Take` gives nil until a variation is there. The sounds in memory
+take at most 256 MB; those not asked for the longest go first, and come back when they are asked for.
+
+**The cache.** The player keeps the finished sounds in the user's cache folder: `~/Library/Caches/Emberkeep/sound` on a Mac,
+`%LocalAppData%\Emberkeep\sound` on Windows, `~/.cache/Emberkeep/sound` on Linux. It may be deleted at any time.
+
+- A file's name is made from the recipe with the recipes inside it, the variation, the game's version, `CacheVersion`, and what the synth makes of
+  a few short recipes. So a changed recipe or synth never plays an old sound. Raise `CacheVersion` when a change of the synth is not found that way.
+- Each file has a checksum. One that is broken is logged and made again.
+- A sound that no game asked for in 14 days is deleted.
+- With a folder that cannot be written, everything is made at each start.
+
+## The player
+
+`cmd/internal/sound`. `sound.Start(tables, maker, lines, log)` opens the device and the library; `Stop` fades out in about a tenth of a second and closes
+both. `sound.Speech(fsys)` reads `speech/<character>/<id>.mp3`. With no audio device, `Start` gives a mixer and a library that play nothing, so the
+director needs no other path; `Heard()` says which it is. A device that is plugged in later is heard after the next start. In a Go test the real
+device never opens.
 
 ## The director's rules
 
