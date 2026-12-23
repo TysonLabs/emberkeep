@@ -1,158 +1,162 @@
 {
   "$schema_version": 1,
   "name": "halls_trellis",
-  "size": [44, 48, 1],
-  "anchor": [22, 0, 0],
+  "size": [42, 48, 1],
+  "anchor": [20, 0, 0],
   "passable": true,
   "palette": [
-    {"key": "w", "colour": "#dfe3cf"},
+    {"key": "w", "colour": "#6e4a2a"},
+    {"key": "d", "colour": "#8a6238"},
+    {"key": "s", "colour": "#4c7a34"},
     {"key": "g", "colour": "#3d8436"},
-    {"key": "b", "colour": "#6aae48"}
+    {"key": "b", "colour": "#6aae48"},
+    {"key": "p", "colour": "#e79ab8"},
+    {"key": "y", "colour": "#f2d873"}
   ],
   "layers": [
     [
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      "....ww....ss..ww........ww......ssww......"
     ],
     [
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      "....ww....ss..ww........ww......ssww......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "....gggg..ss..ww........ww....ggggww......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "....gggg..ss..ww........ww....ggggww......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "..ggggggggss..ww........ww..gggggggg......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "..ggggggggss..ww........ww..gggggggg......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "..ggggggggss..ww........ww..gggggggg......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "..ggggggggss..ww........ww..gggggggg......"
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "..ddggggddbbbbddddddddddddddddggggbbbbdd.."
     ],
     [
-      "ww.ggggg......w..............w......ggggg.ww"
+      "..ddggggddbbbbddddddddddddddddggggbbbbdd.."
     ],
     [
-      "ww.ggggg......w..............w...bbbbb....ww"
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
     ],
     [
-      "ww.ggggg......w..............w...bbbbb....ww"
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
     ],
     [
-      "ww.ggggg......w..............w...bbbbb....ww"
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
     ],
     [
-      "ww.ggggg......w..............w...bbbbb....ww"
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
     ],
     [
-      "ww..bbbbbb....w..............w...bbbbb....ww"
+      "....bbbb..bbbbww........ww......ppbbbb...."
     ],
     [
-      "ww..bbbbbb....w..............w............ww"
+      "....bbbb..bbbbww........ww......ppbbbb...."
     ],
     [
-      "wwwwbbbbbbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      "..bbbbbbbbss..ww........ww....ppyypp......"
     ],
     [
-      "ww..bbbbbb....w..............w............ww"
+      "..bbbbbbbbss..ww........ww....ppyypp......"
     ],
     [
-      "ww..bbbbbb....w..............w............ww"
+      "..bbbbbbbbssgggg........ww......ppww......"
     ],
     [
-      "ww..bbbbbb....w..............w............ww"
+      "..bbbbbbbbssgggg........ww......ppww......"
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "....bbbb..gggggggg......ww........ww......"
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "....bbbb..gggggggg......ww........ww......"
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "..ddddppddggggggggdddddddddddddddddddddd.."
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "..ddddppddggggggggdddddddddddddddddddddd.."
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "....ppyyppssgggg........ww........ww......"
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "....ppyyppssgggg........ww........ww......"
     ],
     [
-      "wwggggg.......w..............w............ww"
+      "....wwppggss..ww........ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....wwppggss..ww........ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....gggggggg..bbbb......ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....gggggggg..bbbb......ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ggggggggbbbbbbbb....ww........ww......"
     ],
     [
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      "....ggggggggbbbbbbbb....ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....wwgggg..bbbbbbbb....ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....wwgggg..bbbbbbbb....ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........bbpp......ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........bbpp......ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "..ddddddddddddppyyppdddddddddddddddddddd.."
     ],
     [
-      "ww............w..............w............ww"
+      "..ddddddddddddppyyppdddddddddddddddddddd.."
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........wwpp......ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........wwpp......ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........ww........ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........ww........ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........ww........ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "....ww........ww........ww........ww......"
     ],
     [
-      "ww............w..............w............ww"
+      "..............ww........ww................"
     ],
     [
-      "ww............w..............w............ww"
+      "..............ww........ww................"
     ],
     [
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      "..............ww........ww................"
     ],
     [
-      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+      "..............ww........ww................"
     ]
   ]
 }

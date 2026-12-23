@@ -1,108 +1,130 @@
 {
   "$schema_version": 1,
   "name": "halls_pantry",
-  "size": [26, 18, 3],
-  "anchor": [13, 0, 0],
+  "size": [28, 22, 3],
+  "anchor": [14, 0, 0],
   "passable": true,
   "palette": [
-    {"key": "b", "colour": "#5c3a22"},
-    {"key": "d", "colour": "#3a2a1c"},
-    {"key": "a", "colour": "#a8743c"},
-    {"key": "c", "colour": "#7a5230"},
-    {"key": "r", "colour": "#8a3f34"},
-    {"key": "h", "colour": "#cda24a"},
-    {"key": "l", "colour": "#d8cfae"}
+    {"key": "w", "colour": "#5c3a22"},
+    {"key": "k", "colour": "#a67c50"},
+    {"key": "a", "colour": "#b87f42"},
+    {"key": "l", "colour": "#e0c08c"},
+    {"key": "h", "colour": "#dcc060"},
+    {"key": "o", "colour": "#b8963f"},
+    {"key": "r", "colour": "#a8433a"},
+    {"key": "c", "colour": "#efe4c8"},
+    {"key": "n", "colour": "#8a6238"}
   ],
   "layers": [
     [
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww"
     ],
     [
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww"
     ],
     [
-      "bbddaaadddaaadddhhhhhhddbb",
-      "....aaa...aaa...hhhhhh....",
-      "....aaa...aaa............."
+      "wwkkaaaaaaaaaaaakkrrrrrrkkww",
+      "ww..aaaaaaaaaaaa..rrrrrr..ww",
+      "....aaaaaaaaaaaa..rrrrrr...."
     ],
     [
-      "bbddaaadddaaadddhhhhhhddbb",
-      "....aaa...aaa...hhhhhh....",
-      "....aaa...aaa............."
+      "wwkkaaaaaaaaaaaakkrrrrrrkkww",
+      "ww..aaaaaaaaaaaa..rrrrrr..ww",
+      "....aaaaaaaaaaaa..rrrrrr...."
     ],
     [
-      "bbdcccccdcccccddhhhhhhddbb",
-      "...ccccc.ccccc..hhhhhh....",
-      "...ccccc.ccccc............"
+      "wwkkaaaallaallaakkrrrrrrkkww",
+      "ww..aaaallaallaa..rrrrrr..ww",
+      "....aaaallaallaa..rrrrrr...."
     ],
     [
-      "bbdcccccdcccccddhhhhhhddbb",
-      "...ccccc.ccccc..hhhhhh....",
-      "...ccccc.ccccc............"
+      "wwkkaaaallaallaakkrrrrrrkkww",
+      "ww..aaaallaallaa..rrrrrr..ww",
+      "....aaaallaallaa..rrrrrr...."
     ],
     [
-      "bbddddddddddddddllllllddbb",
-      ".....c.....c....llllll....",
-      ".........................."
+      "wwkkkkaallaallkkkkcccccckkww",
+      "ww....aallaall....cccccc..ww",
+      "......aallaall....cccccc...."
     ],
     [
-      "bbddddddddddddddddddddddbb",
-      "..........................",
-      ".........................."
+      "wwkkkkaallaallkkkkcccccckkww",
+      "ww....aallaall....cccccc..ww",
+      "......aallaall....cccccc...."
     ],
     [
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "wwkkkkkkkkkkkkkkkkkkkkkkkkww",
+      "ww........................ww",
+      "............................"
     ],
     [
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "wwkkkkkkkkkkkkkkkkkkkkkkkkww",
+      "ww........................ww",
+      "............................"
     ],
     [
-      "bbddrrrrrddrrrrddddaaaddbb",
-      "....rrrrr..rrrr....aaa....",
-      "....rrrrr..rrrr....aaa...."
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww"
     ],
     [
-      "bbddrrrrrddrrrrddddaaaddbb",
-      "....rrrrr..rrrr....aaa....",
-      "....rrrrr..rrrr....aaa...."
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww"
     ],
     [
-      "bbddrrrrrddrrrrdddcccccdbb",
-      "....rrrrr..rrrr...ccccc...",
-      "....rrrrr..rrrr...ccccc..."
+      "wwkkhhhhhhhhhhoohhkkkkaakkww",
+      "ww..hhhhhhhhhhoohh....aa..ww",
+      "....hhhhhhhhhhoohh....aa...."
     ],
     [
-      "bbdddrrrddddddddddcccccdbb",
-      ".....rrr..........ccccc...",
-      ".....rrr..........ccccc..."
+      "wwkkhhhhhhhhhhoohhkkkkaakkww",
+      "ww..hhhhhhhhhhoohh....aa..ww",
+      "....hhhhhhhhhhoohh....aa...."
     ],
     [
-      "bbddddddddddddddddddddddbb",
-      "....................c.....",
-      ".........................."
+      "wwkkkkkkhhoohhhhhhkkaaaaaaww",
+      "ww......hhoohhhhhh..aaaaaaww",
+      "........hhoohhhhhh..aaaaaa.."
     ],
     [
-      "bbddddddddddddddddddddddbb",
-      "..........................",
-      ".........................."
+      "wwkkkkkkhhoohhhhhhkkaaaaaaww",
+      "ww......hhoohhhhhh..aaaaaaww",
+      "........hhoohhhhhh..aaaaaa.."
     ],
     [
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "wwkkkkkkkkkkhhhhhhkknnnnnnww",
+      "ww..........hhhhhh..nnnnnnww",
+      "............hhhhhh..nnnnnn.."
     ],
     [
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+      "wwkkkkkkkkkkhhhhhhkknnnnnnww",
+      "ww..........hhhhhh..nnnnnnww",
+      "............hhhhhh..nnnnnn.."
+    ],
+    [
+      "wwkkkkkkkkkkkkkkkkkkkkkkkkww",
+      "ww........................ww",
+      "............................"
+    ],
+    [
+      "wwkkkkkkkkkkkkkkkkkkkkkkkkww",
+      "ww........................ww",
+      "............................"
+    ],
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww"
     ]
   ]
 }

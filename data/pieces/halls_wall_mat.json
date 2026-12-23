@@ -5,171 +5,173 @@
   "anchor": [22, 0, 0],
   "passable": true,
   "palette": [
-    {"key": "c", "colour": "#c9bd9c"},
-    {"key": "d", "colour": "#a89c7c"},
-    {"key": "r", "colour": "#7a5230"},
-    {"key": "t", "colour": "#6f86a0"}
+    {"key": "c", "colour": "#d2b47a"},
+    {"key": "d", "colour": "#b8965c"},
+    {"key": "e", "colour": "#9a3f34"},
+    {"key": "t", "colour": "#efe4c8"},
+    {"key": "n", "colour": "#2f5a86"},
+    {"key": "r", "colour": "#5c3a22"}
   ],
   "layers": [
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee",
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee",
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcctttttttccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcctttttttccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcctttttttccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcctttttttccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcctttttttccccc"
+      "eeddddddddccccccccddddddddccccccccddddddddee",
+      "eeddddddddccccccccddddddddccccccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcctttttttccccc"
+      "eeddddddddccccccccddddddddccccccccddddddddee",
+      "eeddddddddccccccccddddddddccccccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccccccttttttttttttccccccddddddddee",
+      "eeddddddddccccccttttttttttttccccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccccccttttttttttttccccccddddddddee",
+      "eeddddddddccccccttttttttttttccccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "dddddddddddddddddddddddddddddddddddddddddddd"
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee",
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "dddddddddddddddddddddddddddddddddddddddddddd"
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee",
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee",
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee",
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddttnnnnnnttttnnnnnnttddccccccccee",
+      "eeccccccccddttnnnnnnttttnnnnnnttddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddttnnnnnnttttnnnnnnttddccccccccee",
+      "eeccccccccddttnnnnnnttttnnnnnnttddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee",
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee",
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee",
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee",
+      "eeccccccccddttnnnntteeeettnnnnttddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccttnnnnnnttttnnnnnnttccddddddddee",
+      "eeddddddddccttnnnnnnttttnnnnnnttccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccttnnnnnnttttnnnnnnttccddddddddee",
+      "eeddddddddccttnnnnnnttttnnnnnnttccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee",
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee",
+      "eeddddddddccttttnnnnnnnnnnnnttttccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "dddddddddddddddddddddddddddddddddddddddddddd"
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee",
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "dddddddddddddddddddddddddddddddddddddddddddd"
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee",
+      "eeddddddddccccttttnnnnnnnnttttccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccccccttttttttttttccccccddddddddee",
+      "eeddddddddccccccttttttttttttccccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeddddddddccccccttttttttttttccccccddddddddee",
+      "eeddddddddccccccttttttttttttccccccddddddddee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeccccccccddddddddccccccccddddddddccccccccee",
+      "eeccccccccddddddddccccccccddddddddccccccccee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee",
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee"
     ],
     [
-      "cccccccccccccccccccccccccccccccccccccccccccc",
-      "ccccccccccccccddccccccccccccddcccccccccccccc"
-    ],
-    [
-      "....rr................................rr....",
-      "............................................"
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee",
+      "eeeetteeeeeetteeeeeetteeeeeetteeeeeetteeeeee"
     ],
     [
       "....rr................................rr....",
-      "............................................"
+      "....rr................................rr...."
+    ],
+    [
+      "....rr................................rr....",
+      "....rr................................rr...."
     ]
   ]
 }
