@@ -299,7 +299,7 @@ func greatRoom(s detail.Site, room *keep.Room) *greatBuild {
 	r.b = b
 	b.kinds[world.MossStone] = greatCourses(&greatStoneWarm, 1)
 	b.kinds[world.Ivy] = greatIvy
-	b.ivy = func(x, y, z int) bool {
+	b.room = func(x, y, z int) bool {
 		return x >= x0-1 && x <= x1 && y >= y0-1 && y <= y1 && z >= z0-1 && z <= z1
 	}
 	is := greatRooms[room.ID]
