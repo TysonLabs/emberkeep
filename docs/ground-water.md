@@ -87,6 +87,32 @@ and built basins have none of it, and a drained pond loses it.
   were until sculpted again, a few frames later.
 - A picture (`-screenshot`) waits until all of it is there.
 
+### Frame time
+
+Measured on an M3 Max on 2026-12-23, under the lock, with no wildlife,
+standing at the first hearth (`-x 832 -z 1507 -face 896,1470 -hour 14`),
+twice each. The two runs differ by 0.2 ms at most on High.
+
+| Detail | Mean frame | Draw calls of plain parts a frame |
+|---|---|---|
+| High, all of it | 18.4 / 18.5 ms | about 3,200 |
+| High, no cover | 18.2 / 18.4 ms | |
+| High, the ground not dressed | 8.3 / 8.4 ms | 177 |
+| High, neither | 8.3 / 8.3 ms | 177 |
+| Medium | 18.5 / 18.5 ms | about 3,250 |
+| Low | 18.9 / 19.4 ms | about 3,280 |
+
+- The cover costs about 0.2 ms.
+- **Dressing the ground costs about 10 ms at every quality, and it is not
+  the quads**: Low draws 41,000 of them. The faces that a recipe may dress
+  are kept in parts of 16 blocks, so that a part can give way to its
+  detail (`scene.go`), and each part is a draw call of its own, however far
+  away it is. Grass is in nearly every chunk of the land, so the whole
+  land is drawn in parts. **This has to be mended in the scene before the
+  release**: a chunk with no cell in detail should be drawn in one call.
+- 8.3 ms is the screen's own rate (120 a second), so the true cost without
+  the ground may be lower, and the 10 ms higher.
+
 ### The blocks' share
 
 Under one even light, as `detail.md` counts shares, the ground's shell and
