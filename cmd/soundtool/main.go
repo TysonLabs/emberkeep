@@ -19,9 +19,10 @@ const usage = `usage: soundtool COMMAND [flags] [NAMES]
   check   [-v]               find clipping, clicks, silence and the like; it fails on any
   compare [-against DATA]    put two sounds, or two data folders, side by side
   listen  -out FILE.html     write a page to listen on and vote keep or redo
+  scene   -out DIR FILES     play scene files through the game's mixer, each to a .wav
 
 NAMES are recipes (hits.stone), families (hits), patterns ('hits.s*'),
-one variation (hits.stone@2) or .wav files; none is every recipe.
+one variation (hits.stone@2), .wav files or scene files (.json); none is every recipe.
 Every command takes -data DIR, to read another data folder than the
 built-in one, and -variations N, for N of each and not as many as its
 event plays. soundtool COMMAND -h lists the rest.`
@@ -63,6 +64,8 @@ func run(args []string, w io.Writer) error {
 	case "listen":
 		out = fs.String("out", "", "the page to write")
 		title = fs.String("title", "Emberkeep sounds", "the page's title; votes are kept by it")
+	case "scene":
+		out = fs.String("out", "", "the folder to write to")
 	default:
 		return fmt.Errorf("no command %q\n%s", args[0], usage)
 	}
@@ -78,6 +81,9 @@ func run(args []string, w io.Writer) error {
 	}
 	if args[0] == "compare" {
 		return compare(b, *against, fs.Args(), *vars, *out, w)
+	}
+	if args[0] == "scene" {
+		return scenes(b, fs.Args(), *out, w)
 	}
 	items, err := b.pick(fs.Args(), *vars)
 	if err != nil {

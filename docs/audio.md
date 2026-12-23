@@ -4,8 +4,9 @@ How Emberkeep sounds, and the contract between the parts that make it. Every sou
 recordings, and no AI model for effects or music. People speak by [Spoken lines](speech.md).
 
 **Built now:** the file formats, their readers and checks, the types and interfaces below, the synth and the sound tool
-([The synth and the sound tool](soundtool.md)), the mixer, the library and the player.
-**Not built yet:** the director. The game is silent until it is.
+([The synth and the sound tool](soundtool.md)), the mixer, the library, the player and the director. The game plays sound.
+**Not built yet:** spoken lines in the game, and marks in the clips: no clip has `events` yet, so a swing follows the blow's
+hit time. Nobody has judged most of the sounds by ear.
 
 ## The parts
 
@@ -22,7 +23,8 @@ clip "events" ────►                                          └──
 | Mixer | `internal/audio/mixer.go` | Lays playing sounds together: distance, left and right, walls, water, rooms, groups, limits | `NewMixer() Mixer` |
 | Library | `internal/audio/library.go` | Makes the sounds in the background and keeps them | `NewLibrary(tables, maker, lines) Library` |
 | Player | `cmd/internal/sound` | The one raylib stream, reading the spoken lines' MP3s, a computer with no device | It calls `Mixer.Mix` |
-| Director | `cmd/emberkeep/audio_*.go` | Turns what happens in the game into sounds; steps, places and music | `audio.Cues` for game code |
+| Stage | `internal/soundstage` | The part of the director that needs no window: loops, beds, calls, walls and the music's states | `audio.Cues`, `Loop` and `Frame`, for the director and for scenes |
+| Director | `cmd/emberkeep/audio_*.go` | Turns what happens in the game into sounds; steps, places and music | Nothing: it watches the game |
 | Tool | `cmd/soundtool` | Renders to files, checks numbers, draws spectrograms | |
 
 The types and interfaces are in `internal/synth/doc.go` and `internal/audio/engine.go`; their comments are part of this
@@ -33,8 +35,8 @@ contract. Work against the interface: a worker whose neighbour is not ready writ
   methods are called by the game's thread and return at once.
 - A `synth.Sound` is never changed after it is made.
 - A sound that is not made yet is silent. The game never waits for one.
-- `audio.Silent` is the director of tests, `-screenshot`, `-bench`, the playground's picture modes, uisheet and the launcher's
-  snapshots. None of them opens an audio device.
+- Tests, `-screenshot` and `-bench` have no director: `g.snd` is nil, and its methods then do nothing. The playground, uisheet and the
+  launcher have none either. None of them opens an audio device.
 
 ## Names and files
 
@@ -288,6 +290,35 @@ both. `sound.Speech(fsys)` reads `speech/<character>/<id>.mp3`. With no audio de
 director needs no other path; `Heard()` says which it is. A device that is plugged in later is heard after the next start. In a Go test the real
 device never opens.
 
+## The director
+
+`g.snd`, a `*director`, starts in a game that is played (`startSound`). It is called from four places: each frame, after the shots and
+circles are placed; `hear`, with each event of the server before the game takes it; `tell`, with each thing the player asks for;
+and the end. **The game's code does not call it for each sound.** It watches what the game already keeps, so what is seen is heard:
+
+| File | Hears | From |
+|---|---|---|
+| `audio_body.go` | Steps, jumps, landings, water, rolls, blows, the bow's draw, of the player and the others | How each body is drawn: a foot is heard at each half stride |
+| `audio_fight.go` | Skills in the world, creatures, bosses, and the mood | The shots and circles as drawn; the creatures' times |
+| `audio_events.go` | Hits, healing, XP, gear, loot, parties, runs, secrets, chests, bounties | The server's events |
+| `audio_menus.go` | Menus and settings, and building | What is open and what changed; `ui.Kit.Heard`; `tell`; the blocks that friends change |
+| `audio_places.go` | Zones, walls, fires, water, the Keep's things, the bell, animals | Where the ears are, and the blocks round them |
+
+To add a sound: a new block needs a line in `grounds`, a new piece of the Keep that is heard one in `keepThings`, a new boss's attack one in
+`bossAttack`. Tests fail when one is missing or a name is no event. A new skill, creature, ward or dungeon needs only its sounds,
+with names made as above.
+
+- What is there when the player comes is not news: it makes no sound by being there.
+- A blow that is given up before it hits ends its sound.
+- The blocks round the ears (26 each way, 12 up and down) are looked through a little each frame, 40 frames for all of them.
+  Of the fires in a cube of 8 blocks, the nearest is heard. The Keep's own waterfalls are heard whole, from any distance.
+- **Moods:** `boss` while the boss's bar shows; `won` for 9 s after a run is won; `fight` until 5 s after a creature within 26 blocks last struck
+  or was struck, and in a fight of a run; `menu` while the land is read and on the Sound page; else `calm`.
+- **What it costs.** `go test ./cmd/emberkeep -run xxx -bench DirectorFrame`: about 0.011 ms a frame in the Hearthyard, and
+  `go test ./internal/soundstage -run xxx -bench .` 0.002 ms for the stage (M3 Max, 23 December 2026). In a real game it has not been measured.
+- **The first start** makes all 1509 sounds in the background in about 6 s, and a later one reads them in about 0.4 s (M3 Max, busy with other work).
+  Until a sound is made it is silent.
+
 ## The director's rules
 
 - **The ears are the character's head**, not the camera, in both views. Left and right follow the way the view looks.
@@ -324,6 +355,6 @@ every sound and finds faults in numbers, such as clipping, clicks and silence; `
 | Synth | Every other file in `internal/synth`, `data/audio/recipes/base.json` |
 | Mixer and library | `internal/audio/{mixer,library}*.go` and new files there |
 | Player and settings | `cmd/internal/sound`, the sound part of `cmd/emberkeep/settings.go`, the slider in the UI kit |
-| Director | `cmd/emberkeep/audio_*.go`, and the lines that call it |
+| Director | `cmd/emberkeep/audio_*.go`, and the lines that call it; `internal/soundstage`; `cmd/internal/ui/heard.go` |
 | Tool | `cmd/soundtool` |
 | A family | Its own files in `data/audio/` |

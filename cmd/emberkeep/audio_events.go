@@ -100,6 +100,9 @@ func (d *director) hears(g *game, e proto.Event) {
 	}
 }
 
+// hitShare is how loud each of the two layers of a hit is.
+const hitShare = 0.65
+
 // hurt is a blow that landed on a creature or the straw target.
 func (d *director) hurt(g *game, e proto.Hurt) {
 	t := g.things[e.ID]
@@ -119,8 +122,10 @@ func (d *director) hurt(g *game, e proto.Hurt) {
 	if how == "burn" {
 		d.cue("hits.burn", at)
 	} else {
-		d.cue(surfaceOf(t.kind), at)
-		d.cue("hits."+how, at)
+		// What it is and how hard it was struck are one sound: each is less
+		// than the whole.
+		d.out.Cue(audio.Cue{Event: surfaceOf(t.kind), Pos: at, Gain: hitShare})
+		d.out.Cue(audio.Cue{Event: "hits." + how, Pos: at, Gain: hitShare})
 	}
 	switch name {
 	case "shield_charge", "piercing_arrow":
