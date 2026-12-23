@@ -105,10 +105,11 @@ Three things follow from the parts, and ENGINE relies on them:
 - **The cells of a chunk whose mesh has `Split` false are not drawn**, and
   none are made. Its faces are all in `Opaque`, and detail over them would
   fight with them. See "Every way a chunk is meshed".
-- **Draw calls.** A chunk in reach has up to 8 more meshes to draw. Part 1
-  counts them. ENGINE may send the eight parts of a chunk that is far out
-  of reach as one mesh, and mesh that chunk again when it comes into
-  reach.
+- **Draw calls.** A chunk's `Opaque` and all its parts are one mesh on
+  the card, and each part is a run of its vertices (`solidMesh` in
+  `cmd/emberkeep/meshpass.go`). Runs that touch are one call, so a chunk
+  with no cell in detail is one call, as with detail off. See "What
+  detail costs a frame".
 
 A dressed block still **hides its neighbours' faces** in the chunk mesh
 and still **casts a shadow** as a whole block. Its detail may have gaps
@@ -591,7 +592,7 @@ of its nearest point to the eye (`Cell.Distance`):
   (a mortar joint, a tile's course, a window's panes), which 12 cm cubes
   cannot show, so that Coarse would show **less** than the tile. Stone,
   the lit window, roof tile and slate are (`dress/stone.go`,
-  `dress/rooftile.go`). The chunk mesher keeps such a block's plain faces
+  `dress/rooftile.go`), and so are logs and leaves (`dress/trees.go`). The chunk mesher keeps such a block's plain faces
   apart (`ChunkMesh.Near`, eight parts like `Dressed`;
   `mesh.DressedNear`), and the client draws a cell's Near part while the
   cell is plain **or Coarse**. A cell with only such blocks is never made
@@ -763,11 +764,55 @@ a 5120x1440 window, noon, two runs of each (the last three rows one run):
 | ... 8 times | 2,951,072 | 10,350,000 | 405 MB | 28.3 ms | 33.0 ms |
 
 - The quads are cheap: five times as many drawn cost 1 to 2 ms. Turning
-  detail on at all costs 3 to 4 ms in this view, whatever the count. Why
-  is not known yet.
+  detail on at all cost 3 to 4 ms in this view, whatever the count. That
+  was the draw calls, and it is mended: "What detail costs a frame".
 - So High is now 2,400,000, Medium 1,000,000 and Low 320,000. **Low and
   Medium are not measured on a slow laptop** (#190).
 - About 2.5 million quads drawn a frame is the aim for a strong machine.
+
+### What detail costs a frame
+
+The table above is from before this was found (2026-12-23). The frame
+thread, not the card, was the slow side: a view of the Hearthyard was
+1,242 calls of `rl.DrawMesh` with detail off and about 2,000 with it on,
+at 4 to 5 microseconds each. Each was measured by switching it on and off
+every 40 frames in one run (5120x1440, High, median frame):
+
+| Suspect | Found |
+|---|---|
+| The plain parts, a call each (575 to 725) | **Yes.** Without them the frame went from 12.4 to 9.5 ms |
+| `rl.DrawMesh` sets the shader, textures and colour, and puts them back, for each mesh | **Yes.** Setting them once a pass took the chunks' part of the frame thread from 7.6 to about 3.4 ms |
+| Overdraw | **A little.** Solid faces were drawn with blending on, so the card shaded hidden ones too. Off: 8.8 to 8.2 ms with detail, no change without |
+| The grain in the shader | **No.** Within 0.4 ms, which is the noise |
+| The palette and the shader values, set once a frame for detail | **No.** One cell in detail cost what none did |
+
+So a chunk's solid faces are one mesh drawn in runs, a `meshPass` sets
+the card up once for all the chunks and once for detail, and solid faces
+are drawn without blending (`cmd/emberkeep/meshpass.go`). Every solid face
+must have an alpha of 1: `TestSolidFacesHaveNoAlpha`. The faces and their
+order are as before, and so are the pictures.
+
+Before and after, built from one commit and run in turns, twice each
+(M3 Max, median / slowest 1%; no wildlife):
+
+| Window | Detail | Before | After | Calls of plain parts |
+|---|---|---|---|---|
+| 5120x1440 | High | 11.94 / 14.36 and 12.04 / 14.74 ms | 8.28 / 9.81 and 8.32 / 9.86 ms | 726, now 55 |
+| 5120x1440 | Off | 8.27 / 9.97 and 8.23 / 9.70 ms | 8.39 / 9.36 and 8.34 / 9.45 ms | - |
+| 1280x720 | High | 8.72 / 13.05 and 8.32 / 9.55 ms | 8.32 / 9.70 and 8.32 / 9.29 ms | 444, now 45 |
+| 1280x720 | Off | 8.31 / 9.28 and 8.29 / 9.09 ms | 5.19 / 8.81 and 4.69 / 7.92 ms | - |
+
+**A median of 8.3 ms is a floor, not a cost.** On this Mac many frames
+wait for the screen (120 a second) though the bench asks for no wait, so
+a frame that needs 6 ms and one that needs 8 can both read 8.3. By the
+switching runs, detail at High still costs about 1.4 ms here, not 0.
+
+- What is left of detail's cost grows with the cells drawn: about 0.6 ms
+  of the frame thread for some 200 meshes, and the card's time for them.
+- Measure with `-bench 10 -bench-still -window 5120x1440 -x 934 -z 1062.5
+  -face 990,1060 -pitch 6 -hour 12 -wildlife off`. Compare two builds in turns in one
+  sitting, since other work on the machine moves every number.
+- The bench's "plain parts" are now the calls they cost over one a chunk.
 
 ### The quads, shared
 
@@ -779,7 +824,9 @@ built are in `internal/detail/dress/kit_test.go` (`kitViews`,
 quads a client would hold there (every cell within Coarse's reach at its
 level, the meshers as they are, one even light). A builder adds their
 recipe, runs it, and reads their own line of the log against their share.
-The architect changes the shares.
+The architect changes the shares. That test counts the built share alone;
+the trees count theirs in `TestTheTreesFitTheirShareOfTheQuads`, and no test
+yet counts every recipe together.
 
 | Share of `MaxQuads` | Who |
 |---|---|
@@ -865,7 +912,9 @@ for in the builder's result.
 | MESHER | `internal/detail/shell.go`, `shell_test.go`, `internal/detail/meshbench_test.go`; `internal/mesh/join.go` but for the split, `join_test.go` |
 | PIECES | `internal/detail/piece.go`, `piecequads.go`, `piece_test.go`; `data/pieces/*.json` (one piece a file); the `data/pieces` rows of `docs/tooling.md` |
 | ARCHITECT, too | `internal/detail/dress/kit.go` and `kit_test.go`: the helpers and the checks every recipe shares, the table of block owners, the views and the shares of the quads |
-| HOUSE | `internal/detail/dress/house.go`, `house_*.go` (one a house: `house_baker.go`), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
+| HOUSE | `internal/detail/dress/house.go`, `house_*.go` ([The timber houses](timber-houses.md)), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
+| The Keep's outside | `internal/detail/dress/keep_exterior*.go`, `data/pieces/keepext_*.json`, `stone.go`, [detail-keep-exterior.md](detail-keep-exterior.md) |
+| Signs of life and light | `internal/detail/dress/life*.go`, `cmd/emberkeep/life.go`, `data/pieces/life_*.json`, [life.md](life.md). It is no recipe and claims no block: what moves cannot be in a cell. It holds at most 4 of the 8 hundredths of `MaxQuads` it has with players' builds (`LifeShare`), counted beside the client's own count |
 | A place builder | **New files** `internal/detail/dress/NAME.go` and `NAME_*.go`, their tests `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
 
 How a dozen place builders never meet in one file:
@@ -891,9 +940,8 @@ How a dozen place builders never meet in one file:
   `step`, `stand`, `iabs`. So two builders' files never declare one name.
   `TestEveryNameHasItsRecipesPrefix` holds it. A helper two recipes need
   is asked of the architect.
-- **What one house has of its own is one file**: `house_baker.go`
-  registers the baker's sign and what stands at its front from its `init`
-  (`houseIs`). A house registered twice panics.
+- **What one timber house has of its own is one entry** of `houseFolks`
+  in `house_things.go` ([The timber houses](timber-houses.md)).
 
 ### Who owns which blocks
 
@@ -912,21 +960,31 @@ change that registers the type.
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
 | Brick, stone | `builds` ([What players build with](player-builds.md)) | Players' builds |
-| Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
+| Log, leaves | `trees` ([Trees](trees.md)) | Trees and the forest |
+| Flagstone | `roads_flag` | Roads and bridges ([Roads](roads.md)) |
+| Ember ore | `ember_ore` | The caverns ([The caverns in fine detail](detail-caverns.md)) |
+| Grass, dirt, sand | `ground` | Ground and water ([ground-water.md](ground-water.md)) |
+| Every other type | none yet | Whoever registers it first, with a row here |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
 Keep about every block where two boxes overlap (`Set.Claimers`): today
-22 places, 4 overlapping pairs, no block claimed twice.
+830 places, 1,302 overlapping pairs, no block claimed twice.
 
 | Place | Box | Owner |
 |---|---|---|
-| Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
-| The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
+| Each house of the Keep's plan that the `house` recipe dresses (18 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| The roof of each timber house (`house_roof`, 18 today) | The same box; it claims the roof's blocks and `house` does not | HOUSE |
+| The barracks, the armoury, the library and the chapel on the middle ward, recipe `fourhalls` (4) | Its own box, as a house's. `house.go` leaves these four out by name | The ward buildings ([their page](detail-ward-buildings.md)) |
+| The Keep's walls, towers, gates, guardians, Spire and the Great Hall's outside (`keep_exterior`; [The Keep's outside](detail-keep-exterior.md)) | One column of the world's chunks, two places over each (what is drawn at Coarse, and the rest). It claims only the trim, and leaves the ward buildings, the insides and the bridges' decks their own blocks. The ivy over a hidden room's way in is the outside's | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
-| The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
+| Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
+| The three waterfalls: each cleft and each pool's rim (`falls`), crag rock only | The stream's cleft, from the brim to its end wall; the ring round the pool, three blocks high | Ground and water |
+| The Hearthyard's ground, its fountain, stalls, board, arches and props | A box for each: the paving is one block high, and a stall, the board, an arch or a prop has its own ([The Hearthyard's detail](hearthyard-detail.md)) | The Hearthyard |
+| The Rim Road, every lane, the Causeway's deck and parapets, the climb's and the sky bridges' decks and copings (`roads`; [Roads, lanes and bridges](roads.md)) | An arc of the ring, 32 blocks of a lane, a ledge or a bridge, each its own box | Roads and bridges |
+| The dungeons' rooms and the training grounds (`halls`; worlds of their own, [Fine detail: dungeons and grounds](detail-halls.md)) | A run's rooms, from the floor to the roof; the grounds' floor and wall | Dungeons and grounds |
+| The caverns: the hall under the Keep, its floor, the Ember Root, two tunnels, two wells, and the caverns under the land | [The caverns in fine detail](detail-caverns.md), "How it is made" | The caverns |
 | The hearth of each of the 18 plots (`builds_hearth`) | 11 by 11 blocks round a plot's middle; it claims only the brick floor nobody may build on, and what the land lays on it | Players' builds |
-| Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
 The rows without a recipe yet are the architect's proposal: the owner or
 the orchestrator may give those places to other builders, and the table
@@ -956,7 +1014,8 @@ Every seam below compiles and runs today, so all four start at once.
   `Inputs.PaletteRows` from `detail.Palette`), the palette texture.
 - **One function for the `mesh.Builder`**, from the look, the slice and
   the Dresser, used in all five places of "Every way a chunk is meshed".
-  `scene.put` uploads the eight parts of `Dressed` and keeps `Split`.
+  `scene.put` uploads the solid faces as one mesh (`solidMesh`), with the
+  run of each part of `Dressed` and `Near`.
 - `(*detailView).want(eye, seen)`: the cells to make and the parts of
   each, nearest first: only cells whose part of `Dressed` has vertices,
   in a chunk with `Split`, not waiting, not held by `Pops`, not the
@@ -1063,17 +1122,17 @@ Where the merged code differs from the text above, this section is right.
   (2 voxels) and a voxel, still within fixed decision 4's 1/8 block of
   what a body bumps into, measured from the wall the body meets. Where a
   piece is placed is its recipe's to hold (rule 4);
-  `TestTheHouseStaysWithinItsDepth` does for the house.
+  `TestTheHousesStayWithinTheirDepth` does for the houses.
 - **The house** (HOUSE, `dress/house.go`) places its own 21 pieces
   (`house_*.json`) and, added at the merge, what stands at a front
   (the baker's bench with the cat, loaves, basket and barrel; one thing
   of `houseSpare` at other houses) and a trade's own sign (`sign_bread`,
-  `sign_anvil`, `sign_candle`, `sign_honey`). They are now a file a house (`house_baker.go`,
-  `houseIs`). A trade's sign hangs 9 voxels into blocks the recipe
+  `sign_anvil`, `sign_candle`, `sign_honey`). Wave 2 replaced
+  this with [The timber houses](timber-houses.md). A trade's sign hangs 9 voxels into blocks the recipe
   cannot read (`Reach`). **The architect accepts it for the Keep's
   houses only**, on this ground: the blocks under a jetty are the plan's,
   no player can build there (the Heart is not land), and
-  `TestTheHouseStaysWithinItsDepth` holds every placed voxel free in the
+  `TestTheHousesStayWithinTheirDepth` holds every placed voxel free in the
   shipped Keep. It is not a rule for others: a recipe of a block type,
   which also dresses what players build, places nothing further than it
   can read.
@@ -1132,12 +1191,12 @@ right.
 - **Every material has a grain** ("Materials"), from the shader.
 - **Roofs**: three tiles in eight are lighter or darker (they were three
   in sixteen), one tile in eight is a small cube longer than its course,
-  and a roof's end shows its courses. **Not done:** eaves, a ridge and
-  barge boards as pieces a body can pass; the roofs are still the plan's
-  block steps.
+  and a roof's end shows its courses. Wave 2 gave the timber houses' roofs
+  one slope, eaves, a ridge and barge boards ([The timber houses](timber-houses.md));
+  every other roof is still the plan's block steps.
 - **Warmth**: plaster is warmer (230, 212, 174), braces are three small
   cubes wide, and five to seven windows in eight have a box of flowers.
-  **Not done:** bigger ivy and flowers (pieces), a lantern's light (a
+  Wave 2 gave the timber houses bigger ivy and flowers. **Not done:** a lantern's light (a
   light is a block; the plan would have to hold one).
 - **Names cannot meet** ("Who owns which files", "Who owns which
   blocks").
@@ -1186,19 +1245,15 @@ Full, 20,282 at Fine, 2,576 at Coarse.
   again, and the quads held rise towards wave 1's.
 - **For the owner:** whether detail is High when no setting is saved.
 - Every number under "Budgets", on the slow laptop of #190.
-- What detail costs a frame: the two rounds of "The base, measured"
-  disagree by 2 ms. Measure again on a quiet machine.
 - A recorded walk along the Keep's wall, to see whether anything pops
   where a level ends. Only still pictures were taken.
 - The mesher's Coarse sample wall is 2.15 quads a side under a torch,
   over `ShellBudget`'s 2. Stone no longer has a Coarse level, so the
   Keep does not meet it; the number is not brought under 2.
-- Whether a far chunk's eight parts of `Dressed` (and now of `Near`) are
-  sent as one mesh.
-- Land, roads, trees and ground cover in detail (part 4): they are block
-  types' recipes for `Grass`, `Dirt`, `Flagstone`, `Log` and `Leaves`, and
-  touch far more cells than houses do. The budgets must be measured with
-  them before they ship ("The quads, shared").
+- Land in detail (part 4): block types' recipes for `Grass` and `Dirt`,
+  which touch far more cells than houses do. The budgets must be measured
+  with them before they ship ("The quads, shared"). Roads are built
+  ([Roads](roads.md)).
 - Players placing pieces and blocks of several materials (part 5): it
   changes saves and the protocol, and is not in this design.
 

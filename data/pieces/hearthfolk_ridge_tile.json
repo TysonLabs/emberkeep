@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_ridge_tile",
+  "size": [16, 10, 16],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "roof_tile_dark"},
+    {"key": "b", "material": "roof_tile"}
+  ],
+  "layers": [
+    ["................", "................", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "................", "................"],
+    ["................", "................", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "................", "................"],
+    ["bbbb............", "bbbb............", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbb............", "bbbb............"],
+    ["bbbb............", "bbbb............", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbb............", "bbbb............"],
+    ["bbbb............", "bbbb............", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbb............", "bbbb............"],
+    ["bbbb............", "bbbb............", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbb............", "bbbb............"],
+    ["................", "................", "bbbb............", "bbbb............", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbb............", "bbbb............", "................", "................"],
+    ["................", "................", "bbbb............", "bbbb............", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbbaaaaaaaaaaaa", "bbbb............", "bbbb............", "................", "................"],
+    ["................", "................", "................", "................", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "................", "................", "................", "................"],
+    ["................", "................", "................", "................", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "bbbb............", "................", "................", "................", "................"]
+  ]
+}

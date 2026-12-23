@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_biscuit_leg",
+  "size": [2, 6, 3],
+  "anchor": [0, 5, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e9cf9f"},
+    {"key": "b", "colour": "#fbf3e2"}
+  ],
+  "layers": [
+    ["bb", "bb", "bb"],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."]
+  ]
+}

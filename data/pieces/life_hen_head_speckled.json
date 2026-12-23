@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "life_hen_head_speckled",
+  "size": [5, 9, 7],
+  "anchor": [2, 0, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#1e1a1a"},
+    {"key": "b", "colour": "#5c3a22"},
+    {"key": "c", "colour": "#c83428"},
+    {"key": "d", "colour": "#d08a28"},
+    {"key": "e", "colour": "#e8aa3c"},
+    {"key": "f", "colour": "#e9dcc0"}
+  ],
+  "layers": [
+    ["bbbbb", "bbbbb", "bbbbf", "fbbbb", "..c..", ".....", "....."],
+    ["bbbbb", "bffff", "fbbbb", "bbbfb", "..c..", ".....", "....."],
+    ["fbfbb", "fbbbb", "bfbbb", "bbfbf", "..d..", "..d..", "....."],
+    ["bbfbb", "bbbbb", "abbba", "fbbbb", ".eee.", ".eee.", "....."],
+    ["bbbbb", "bbfbb", "bbbbb", "bbbfb", ".....", ".....", "....."],
+    ["bbbbb", "bbbbb", "fffbb", "bbbff", ".....", ".....", "....."],
+    ["..c..", ".ccc.", ".ccc.", "..c..", ".....", ".....", "....."],
+    ["..c..", "..c..", "..c..", "..c..", ".....", ".....", "....."],
+    [".....", "..c..", ".....", ".....", ".....", ".....", "....."]
+  ]
+}

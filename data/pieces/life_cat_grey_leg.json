@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_grey_leg",
+  "size": [2, 6, 3],
+  "anchor": [0, 5, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#7a7c86"}
+  ],
+  "layers": [
+    ["aa", "aa", "aa"],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."]
+  ]
+}

@@ -341,9 +341,7 @@ func greatHearth(b *greatBuild, at [3]int, n, x0, x1 int) {
 	gap := mid - 2*greatVox // the way in between the two tables
 	b.pile(world.Embers, "great_hall_log_burning", cx, y+2, mid-4, 0, turn)
 	b.pile(world.Embers, "great_hall_log_burning", cx-3*in, y+2, mid+6, 9, turn)
-	for i, dz := range []int{-14, 2, 15} {
-		b.pile(world.Embers, "great_hall_flame_low", cx-3*in, y+2, mid+dz, greatPick(i == 1, 20, 10), turn)
-	}
+	// The flames themselves move: life_fire.go lays one on each ember.
 	b.stand(world.KeepStoneDark, "great_hall_fire_dogs", (coals+in)*greatVox+8+4*in, y+1, mid, turn)
 	b.hang(world.KeepStone, "great_hall_crane_pot", cx+2*in, y+6, mid-12, 0, turn)
 

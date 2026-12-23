@@ -1,0 +1,77 @@
+{
+  "$schema_version": 1,
+  "name": "trees_sprig_oak",
+  "size": [10, 8, 6],
+  "anchor": [4, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2c6a22", "sway": true},
+    {"key": "b", "colour": "#3a8028", "sway": true}
+  ],
+  "layers": [
+    [
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "..........",
+      ".........."
+    ],
+    [
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "..........",
+      ".........."
+    ],
+    [
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "..........",
+      ".........."
+    ],
+    [
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "aaaaaa....",
+      "..........",
+      ".........."
+    ],
+    [
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb"
+    ],
+    [
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb"
+    ],
+    [
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb"
+    ],
+    [
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb",
+      "..bbbbbbbb"
+    ]
+  ]
+}

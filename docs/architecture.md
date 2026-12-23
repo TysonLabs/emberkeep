@@ -47,7 +47,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/world` | Block types (16-bit IDs, with each player's custom blocks from 256: `custom.go`), the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads, hearths and the caverns in the rock |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
-| `internal/detail` | The fine detail drawn over blocks (#459, [Fine detail](detail.md)): the grid of small cubes with several materials, the material table, recipes and their registry, pieces of 3 cm voxels (`data/pieces`), levels by distance, the background job of one chunk's cells (`BuildChunk`), and the meshers of the shell and of pieces, which join faces. The recipes are in `internal/detail/dress`, one a file. No graphics library dependency. The client draws it (`cmd/emberkeep/detail*.go`) |
+| `internal/detail` | The fine detail drawn over blocks (#459, [Fine detail](detail.md)): the grid of small cubes with several materials, the material table, recipes and their registry, pieces of 3 cm voxels (`data/pieces`), levels by distance, the background job of one chunk's cells (`BuildChunk`), and the meshers of the shell and of pieces, which join faces. The recipes are in `internal/detail/dress`, one a file. No graphics library dependency. The client draws it (`cmd/emberkeep/detail*.go`). `dress/life*.go` is no recipe but the pure half of the signs of life, smoke, flames, washing, hens and cats, which `cmd/emberkeep/life.go` draws ([Signs of life](life.md)) |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
@@ -369,6 +369,7 @@ when the program starts: a built-in file with a mistake stops it.
   Under the surface block are 3 m of dirt (or sand), then stone; a pond's
   bed is sand over the rock.
 - Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
+  How they are drawn near the eye is in [Trees](trees.md).
   Leaves never grow within 3 m of the ground under them
   (`worldgen.LeafClearance`), so a canopy never stops a player, even where
   the ground rises under it.
@@ -851,7 +852,7 @@ In the client:
     and High when there is none. A picture (`-screenshot`) waits until
     every cell in reach holds its detail.
   - **Counting.** F3 has a line for detail: the quality, cells and quads
-    held and drawn, draw calls of detail and of plain parts, the last
+    held and drawn, draw calls of detail and those plain parts add, the last
     and the longest job, jobs called off, and the frame thread's last
     and longest time on detail. "Faces drawn" counts a cell's detail quads in place
     of its part's faces. `-bench` prints the same and more after its
@@ -1200,6 +1201,10 @@ storage and the server; the game's painter is described in
   camera comes within three patches and freed when it leaves. A patch is
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.
+  Under leaves the floor of the wood is laid too, with Detail at Medium or
+  finer (`props_forest.go`, [Trees](trees.md)).
+  With Detail on, a meadow and the ponds' shores stand beside the props
+  (`cover*.go`, [ground-water.md](ground-water.md)), in the same light.
 
 ## Day and night (#400)
 

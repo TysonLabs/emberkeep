@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_mouse_trousers",
+  "size": [4, 5, 1],
+  "anchor": [2, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8a6a4c"}
+  ],
+  "layers": [
+    ["a..a"],
+    ["a..a"],
+    ["a..a"],
+    ["aaaa"],
+    ["aaaa"]
+  ]
+}

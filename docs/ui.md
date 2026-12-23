@@ -250,10 +250,10 @@ mock-ups, are in the comment on #92.
 - The HUD is pinned to the edges and corners, so it follows the window.
 - A wider window shows more to the sides: the view is not capped at 21:9
   (an owner decision, open).
-- Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
-  are the same every time. `-screenshot … -window 1920x1080` (or `-size
-  1920x1080`, the same) takes a picture in another window (1024x600 to
-  3840x2160), and `-ui-size extra_large` (or `small`, `auto`, `large`) at
+- Screenshots and `-bench` use a fixed 1280 by 720 window unless told
+  otherwise, so that they are the same every time. `-screenshot … -window 1920x1080` (or `-size
+  1920x1080`, the same, but to 3840x2160) takes a picture in another window
+  (1024x600 to 5120x2880; `-bench … -window` measures in one), and `-ui-size extra_large` (or `small`, `auto`, `large`) at
   another UI size, to check a screen at another scale.
 
 **Not built yet:**
@@ -662,6 +662,9 @@ centred on the screen.
 - **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
   the middle of the training grounds (96.5, 96.5), just above the sand.
   It is drawn whenever the player is in the grounds, under telegraphs.
+- **The arena** has a dressed wall (banners, a tally slate, practice
+  swords) and a plain floor, which hits carve (#459). See
+  [Fine detail: dungeons and grounds](detail-halls.md).
 - **"Tab Spar":** inside the ring the Tab prompt says "Spar" instead of
   "Guide", in the same place and style. Tab opens the Game Guide at
   Sparring, and its "Ready to spar?" button closes the Guide and opens
@@ -2195,6 +2198,9 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   on a brick base with log posts.
 - **Danger colours** are only on the enemies and their telegraphs, as
   everywhere.
+- **Fine detail** (#459) dresses the rooms: each dungeon has its own walls,
+  signs and stories, and the floor stays flat and quiet under a warning.
+  See [Fine detail: dungeons and grounds](detail-halls.md).
 - **Pictures:** `-dungeon root_cellar` (or `glasshouse`,
   `old_tree_hollow`, `elementals_garden`) starts a run as soon as the land
   is drawn, and `-arena` starts it in the last room;

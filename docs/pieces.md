@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 742 pieces, 85,260 faces at every
-voxel and 61,391 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 874 pieces, 94,714 faces at every
+voxel and 68,620 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -22,19 +22,20 @@ A change of a piece updates its row here in the same pull request.
 | Place | Prefix | Pieces | Faces | Half |
 |---|---|---|---|---|
 | [First pieces and the first houses](#first-pieces-and-the-first-houses) | none, `house_` | 49 | 8,442 | 3,888 |
-| [Timber houses](#timber-houses) | `hearthfolk_` | 109 | 18,989 | 14,213 |
+| [Timber houses](#timber-houses) | `hearthfolk_` | 160 | 21,939 | 17,163 |
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,674 |
-| [The Keep's outside](#the-keeps-outside) | `keepext_` | 40 | 4,172 | 3,474 |
-| [The Great Hall](#the-great-hall) | `great_hall_` | 179 | 20,944 | 16,346 |
-| [The Hearthyard](#the-hearthyard) | `hearthyard_` | 87 | 7,808 | 4,904 |
+| [The Keep's outside](#the-keeps-outside) | `keepext_` | 43 | 4,445 | 3,636 |
+| [The Great Hall](#the-great-hall) | `great_hall_` | 178 | 20,886 | 16,301 |
+| [The Hearthyard](#the-hearthyard) | `hearthyard_` | 95 | 9,104 | 5,840 |
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,948 |
-| [Trees and the forest](#trees-and-the-forest) | `trees_` | 35 | 1,923 | 1,548 |
+| [Trees and the forest](#trees-and-the-forest) | `trees_` | 44 | 2,471 | 2,026 |
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
-| [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,295 |
+| [Caverns](#caverns) | `caverns_` | 29 | 2,033 | 1,404 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
+| [Life and light](#life-and-light) | `life_` | 60 | 4,322 | 2,639 |
 | [Players' builds](#players-builds) | `builds_` | 9 | 545 | 334 |
 | [Small things for players](#small-things-for-players) | `home_` | 23 | 3,797 | 2,422 |
-| All | | 742 | 85,260 | 61,391 |
+| All | | 874 | 94,714 | 68,620 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -96,12 +97,14 @@ Shared by every place, and the `house_` pieces of the recipe that wave 1 built.
 
 ## Timber houses
 
-The Keep's timber houses and who lives in them.
+The Keep's timber houses and who lives in them. What stands where is in
+[The timber houses](timber-houses.md).
 
 | Piece | Size | Anchor | Faces | Half | Notes |
 |---|---|---|---|---|---|
 | `hearthfolk_anvil` | 18 x 22 x 12 | 0, 0, 0 | 76 | 57 |  |
 | `hearthfolk_arrowbin` | 18 x 34 x 16 | 0, 0, 0 | 389 | 267 |  |
+| `hearthfolk_barge` | 16 x 40 x 4 | 0, 0, 0 | 58 | 58 |  |
 | `hearthfolk_barrelgarden` | 60 x 24 x 18 | 0, 0, 0 | 356 | 347 | sways |
 | `hearthfolk_barrelstack` | 56 x 48 x 18 | 0, 0, 0 | 369 | 297 |  |
 | `hearthfolk_bed_cabbage` | 48 x 16 x 20 | 0, 0, 0 | 217 | 213 | sways |
@@ -142,6 +145,11 @@ The Keep's timber houses and who lives in them.
 | `hearthfolk_dryingherbs` | 40 x 24 x 6 | 0, 0, 0 | 159 | 142 | sways |
 | `hearthfolk_duckbath` | 26 x 16 x 26 | 0, 0, 0 | 192 | 121 |  |
 | `hearthfolk_dyepots` | 44 x 16 x 14 | 0, 0, 0 | 195 | 174 |  |
+| `hearthfolk_eave_slate_one` | 16 x 24 x 24 | 0, 0, 0 | 28 | 28 |  |
+| `hearthfolk_eave_slate` | 48 x 24 x 24 | 0, 0, 0 | 66 | 66 |  |
+| `hearthfolk_eave_tile_one` | 16 x 24 x 24 | 0, 0, 0 | 36 | 36 |  |
+| `hearthfolk_eave_tile` | 48 x 24 x 24 | 0, 0, 0 | 78 | 78 |  |
+| `hearthfolk_finial` | 8 x 30 x 8 | 0, 0, 0 | 26 | 26 |  |
 | `hearthfolk_forge` | 34 x 34 x 6 | 0, 0, 0 | 87 | 74 | glows |
 | `hearthfolk_gardenmill` | 40 x 60 x 24 | 0, 0, 0 | 328 | 321 | glows |
 | `hearthfolk_giantboot` | 30 x 60 x 48 | 0, 0, 0 | 264 | 252 | sways |
@@ -172,7 +180,37 @@ The Keep's timber houses and who lives in them.
 | `hearthfolk_plankstack` | 60 x 18 x 24 | 0, 0, 0 | 173 | 132 |  |
 | `hearthfolk_potgarden` | 60 x 26 x 14 | 0, 0, 0 | 320 | 269 | sways |
 | `hearthfolk_potshelf` | 48 x 44 x 12 | 0, 0, 0 | 382 | 299 |  |
+| `hearthfolk_ridge_rope` | 16 x 10 x 16 | 0, 0, 0 | 153 | 153 |  |
+| `hearthfolk_ridge_slate` | 16 x 10 x 16 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_ridge_tile` | 16 x 10 x 16 | 0, 0, 0 | 34 | 34 |  |
 | `hearthfolk_ridgepot` | 14 x 20 x 14 | 0, 0, 0 | 87 | 66 |  |
+| `hearthfolk_roof_band` | 64 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_boards` | 48 x 34 x 20 | 0, 0, 0 | 218 | 218 |  |
+| `hearthfolk_roof_chevron` | 56 x 40 x 24 | 0, 0, 0 | 110 | 110 |  |
+| `hearthfolk_roof_comb` | 48 x 46 x 28 | 0, 0, 0 | 120 | 120 |  |
+| `hearthfolk_roof_comb_full` | 40 x 34 x 20 | 0, 0, 0 | 56 | 56 |  |
+| `hearthfolk_roof_course` | 64 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_flour` | 64 x 28 x 16 | 0, 0, 0 | 162 | 162 |  |
+| `hearthfolk_roof_glaze` | 64 x 28 x 16 | 0, 0, 0 | 70 | 70 |  |
+| `hearthfolk_roof_heart` | 48 x 46 x 28 | 0, 0, 0 | 98 | 98 |  |
+| `hearthfolk_roof_hem` | 64 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_hoop` | 64 x 16 x 8 | 0, 0, 0 | 18 | 18 |  |
+| `hearthfolk_roof_moss` | 64 x 28 x 16 | 0, 0, 0 | 118 | 118 |  |
+| `hearthfolk_roof_patch` | 48 x 34 x 20 | 0, 0, 0 | 70 | 70 |  |
+| `hearthfolk_roof_script` | 64 x 28 x 16 | 0, 0, 0 | 60 | 60 |  |
+| `hearthfolk_roof_slate_a` | 48 x 28 x 16 | 0, 0, 0 | 64 | 64 |  |
+| `hearthfolk_roof_slate_b` | 48 x 28 x 16 | 0, 0, 0 | 52 | 52 |  |
+| `hearthfolk_roof_slate_c` | 48 x 28 x 16 | 0, 0, 0 | 56 | 56 |  |
+| `hearthfolk_roof_slate_one` | 16 x 28 x 16 | 0, 0, 0 | 24 | 24 |  |
+| `hearthfolk_roof_soot` | 32 x 34 x 20 | 0, 0, 0 | 105 | 105 |  |
+| `hearthfolk_roof_spark` | 4 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_star` | 12 x 22 x 12 | 0, 0, 0 | 33 | 33 |  |
+| `hearthfolk_roof_tile_a` | 48 x 28 x 16 | 0, 0, 0 | 75 | 75 |  |
+| `hearthfolk_roof_tile_b` | 48 x 28 x 16 | 0, 0, 0 | 76 | 76 |  |
+| `hearthfolk_roof_tile_c` | 48 x 28 x 16 | 0, 0, 0 | 78 | 78 |  |
+| `hearthfolk_roof_tile_one` | 16 x 28 x 16 | 0, 0, 0 | 38 | 38 |  |
+| `hearthfolk_roof_wax` | 48 x 40 x 24 | 0, 0, 0 | 166 | 166 |  |
+| `hearthfolk_roof_weave` | 64 x 22 x 12 | 0, 0, 0 | 120 | 120 |  |
 | `hearthfolk_ropewalk` | 48 x 30 x 8 | 0, 0, 0 | 186 | 138 |  |
 | `hearthfolk_ropewalk_post` | 8 x 32 x 8 | 0, 0, 0 | 44 | 32 |  |
 | `hearthfolk_roseclimb` | 20 x 64 x 6 | 0, 0, 0 | 314 | 181 | sways |
@@ -205,6 +243,21 @@ The Keep's timber houses and who lives in them.
 | `hearthfolk_tilestack` | 14 x 10 x 12 | 0, 0, 0 | 31 | 25 |  |
 | `hearthfolk_toolrail` | 14 x 30 x 3 | 0, 0, 0 | 89 | 85 |  |
 | `hearthfolk_trough` | 40 x 12 x 14 | 0, 0, 0 | 53 | 29 |  |
+| `hearthfolk_verge_butter` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_cream` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_foot_a_butter` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_cream` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_mist` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_rose` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_sage` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_b_butter` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_cream` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_mist` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_rose` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_sage` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_mist` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_rose` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_sage` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
 | `hearthfolk_waitbench` | 42 x 20 x 14 | 0, 0, 0 | 90 | 92 |  |
 | `hearthfolk_windowcandle` | 5 x 10 x 5 | 0, 0, 0 | 43 | 31 | glows |
 | `hearthfolk_writingdesk` | 34 x 32 x 18 | 0, 0, 0 | 150 | 107 |  |
@@ -312,6 +365,9 @@ Walls, towers, gates and roofs.
 | `keepext_mop` | 14 x 38 x 12 | 7, 0, 0 | 94 | 62 |  |
 | `keepext_mug` | 10 x 8 x 6 | 2, 0, 2 | 32 | 32 |  |
 | `keepext_paint_tin` | 12 x 14 x 8 | 4, 0, 4 | 33 | 33 |  |
+| `keepext_pennon_blue` | 30 x 56 x 3 | 0, 0, 0 | 91 | 54 | sways |
+| `keepext_pennon_gold` | 30 x 56 x 3 | 0, 0, 0 | 91 | 54 | sways |
+| `keepext_pennon_red` | 30 x 56 x 3 | 0, 0, 0 | 91 | 54 | sways |
 | `keepext_ring` | 14 x 18 x 6 | 7, 16, 0 | 65 | 62 |  |
 | `keepext_scarf_end` | 20 x 64 x 5 | 10, 63, 0 | 110 | 79 |  |
 | `keepext_spyglass` | 12 x 40 x 26 | 6, 0, 12 | 119 | 103 |  |
@@ -371,7 +427,6 @@ The hall, the rooms off it and the towers' rooms.
 | `great_hall_ear_muffs` | 18 x 17 x 7 | 8, 16, 2 | 100 | 82 |  |
 | `great_hall_egg` | 15 x 18 x 15 | 6, 0, 6 | 98 | 79 |  |
 | `great_hall_fire_dogs` | 32 x 16 x 22 | 16, 0, 10 | 116 | 56 |  |
-| `great_hall_flame_low` | 10 x 10 x 7 | 4, 0, 2 | 58 | 45 | glows |
 | `great_hall_fork_giant` | 6 x 1 x 24 | 2, 0, 12 | 32 | 20 |  |
 | `great_hall_fringe` | 64 x 9 x 1 | 32, 8, 0 | 54 | 54 |  |
 | `great_hall_frog_china` | 12 x 10 x 14 | 6, 0, 6 | 98 | 59 |  |
@@ -519,6 +574,10 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_bench_sword` | 30 x 4 x 14 | 14, 0, 6 | 113 | 58 |  |
 | `hearthyard_bird_blue` | 6 x 8 x 12 | 2, 0, 4 | 61 | 35 |  |
 | `hearthyard_bird_red` | 6 x 8 x 12 | 2, 0, 4 | 61 | 35 |  |
+| `hearthyard_blooms_gold` | 16 x 8 x 16 | 0, 0, 0 | 166 | 117 | sways |
+| `hearthyard_blooms_red` | 16 x 8 x 16 | 0, 0, 0 | 166 | 117 | sways |
+| `hearthyard_blooms_violet` | 16 x 8 x 16 | 0, 0, 0 | 138 | 105 | sways |
+| `hearthyard_blooms_white` | 16 x 8 x 16 | 0, 0, 0 | 166 | 117 | sways |
 | `hearthyard_board_eave` | 16 x 8 x 26 | 0, 0, 0 | 54 | 62 |  |
 | `hearthyard_boat` | 14 x 9 x 7 | 6, 0, 2 | 48 | 32 |  |
 | `hearthyard_bread_basket` | 14 x 20 x 12 | 6, 0, 6 | 133 | 52 |  |
@@ -546,6 +605,9 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_herb_pots` | 24 x 14 x 10 | 12, 0, 4 | 115 | 78 | sways |
 | `hearthyard_honey_crate` | 16 x 14 x 14 | 8, 0, 6 | 75 | 52 |  |
 | `hearthyard_hung_lanterns` | 34 x 14 x 8 | 16, 0, 0 | 162 | 117 | glows |
+| `hearthyard_lamp_basket_a` | 14 x 24 x 16 | 0, 0, 0 | 204 | 130 | sways |
+| `hearthyard_lamp_basket_b` | 14 x 24 x 16 | 0, 0, 0 | 204 | 130 | sways |
+| `hearthyard_lamp_cap` | 16 x 12 x 16 | 0, 0, 0 | 46 | 34 |  |
 | `hearthyard_lantern_pair` | 20 x 13 x 9 | 10, 0, 4 | 112 | 96 | glows |
 | `hearthyard_leaves` | 14 x 1 x 14 | 6, 0, 6 | 36 | 36 |  |
 | `hearthyard_loaves` | 22 x 8 x 14 | 10, 0, 6 | 106 | 55 |  |
@@ -599,6 +661,7 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_tuft` | 7 x 4 x 5 | 2, 0, 2 | 35 | 19 | sways |
 | `hearthyard_turnip_crate` | 22 x 14 x 16 | 10, 0, 8 | 182 | 102 | sways |
 | `hearthyard_watering_can` | 18 x 14 x 9 | 8, 0, 4 | 103 | 66 |  |
+| `hearthyard_wheel` | 36 x 36 x 4 | 0, 0, 0 | 206 | 186 |  |
 
 ## Roads and bridges
 
@@ -677,25 +740,30 @@ Leaves, roots, and what grows and lives round a trunk.
 |---|---|---|---|---|---|
 | `trees_acorns` | 6 x 3 x 5 | 3, 0, 2 | 28 | 22 |  |
 | `trees_apples` | 8 x 10 x 8 | 4, 8, 4 | 70 | 52 | sways |
+| `trees_basket` | 14 x 10 x 12 | 6, 0, 6 | 77 | 42 |  |
 | `trees_bluebells` | 9 x 9 x 9 | 4, 0, 4 | 68 | 54 | sways |
 | `trees_bough` | 4 x 16 x 16 | 2, 0, 0 | 24 | 24 |  |
 | `trees_fallen_log` | 64 x 10 x 14 | 32, 0, 7 | 138 | 93 |  |
 | `trees_fern` | 16 x 9 x 16 | 8, 0, 8 | 128 | 102 | sways |
+| `trees_flare` | 16 x 8 x 4 | 8, 0, 0 | 23 | 23 |  |
 | `trees_glowcaps` | 9 x 7 x 7 | 4, 0, 3 | 51 | 50 | glows |
 | `trees_hang_beech` | 8 x 10 x 8 | 4, 8, 4 | 35 | 35 | sways |
 | `trees_hang_lime` | 8 x 10 x 8 | 4, 8, 4 | 35 | 35 | sways |
 | `trees_hang_oak` | 8 x 10 x 8 | 4, 8, 4 | 35 | 35 | sways |
 | `trees_heart` | 9 x 8 x 1 | 4, 0, 0 | 50 | 28 |  |
 | `trees_ladder` | 12 x 64 x 2 | 6, 0, 0 | 58 | 58 |  |
+| `trees_lantern` | 10 x 16 x 10 | 5, 14, 5 | 58 | 58 | glows |
 | `trees_lantern_jar` | 5 x 9 x 5 | 2, 8, 2 | 34 | 23 | glows |
 | `trees_mouse_door` | 16 x 16 x 9 | 7, 0, 0 | 110 | 71 | glows |
 | `trees_mouse_window` | 6 x 7 x 3 | 3, 0, 0 | 44 | 24 | glows |
 | `trees_oak_door` | 20 x 36 x 3 | 9, 0, 0 | 179 | 94 | glows |
 | `trees_root_a` | 7 x 11 x 15 | 3, 0, 0 | 55 | 38 |  |
 | `trees_root_b` | 13 x 9 x 14 | 6, 0, 0 | 64 | 58 |  |
+| `trees_root_bridge` | 28 x 16 x 28 | 14, 0, 14 | 267 | 267 |  |
 | `trees_root_drop` | 8 x 20 x 6 | 4, 14, 0 | 47 | 47 |  |
 | `trees_root_link` | 18 x 8 x 18 | 8, 0, 8 | 43 | 45 |  |
 | `trees_rope` | 1 x 64 x 1 | 0, 63, 0 | 6 | 6 |  |
+| `trees_rope_short` | 1 x 16 x 1 | 0, 15, 0 | 6 | 6 |  |
 | `trees_sapling` | 12 x 20 x 10 | 4, 0, 4 | 82 | 82 | sways |
 | `trees_shelf` | 9 x 12 x 5 | 4, 0, 0 | 42 | 38 |  |
 | `trees_spray_a_beech` | 12 x 6 x 8 | 6, 2, 0 | 36 | 36 | sways |
@@ -704,8 +772,12 @@ Leaves, roots, and what grows and lives round a trunk.
 | `trees_spray_b_beech` | 10 x 10 x 6 | 4, 6, 0 | 39 | 39 | sways |
 | `trees_spray_b_lime` | 10 x 10 x 6 | 4, 6, 0 | 39 | 39 | sways |
 | `trees_spray_b_oak` | 10 x 10 x 6 | 4, 6, 0 | 39 | 39 | sways |
+| `trees_sprig_beech` | 10 x 8 x 6 | 4, 4, 0 | 13 | 13 | sways |
+| `trees_sprig_lime` | 10 x 8 x 6 | 4, 4, 0 | 13 | 13 | sways |
+| `trees_sprig_oak` | 10 x 8 x 6 | 4, 4, 0 | 13 | 13 | sways |
 | `trees_stump` | 20 x 9 x 20 | 10, 0, 10 | 90 | 57 |  |
 | `trees_swing` | 21 x 2 x 7 | 10, 0, 3 | 30 | 10 |  |
+| `trees_toadstools` | 14 x 8 x 8 | 6, 0, 0 | 78 | 43 |  |
 | `trees_tuft_beech` | 12 x 4 x 12 | 6, 0, 6 | 38 | 38 | sways |
 | `trees_tuft_lime` | 12 x 4 x 12 | 6, 0, 6 | 38 | 38 | sways |
 | `trees_tuft_oak` | 12 x 4 x 12 | 6, 0, 6 | 38 | 38 | sways |
@@ -769,6 +841,7 @@ The caverns under the land, and what the lamplighter left there.
 | `caverns_family` | 16 x 16 x 1 | 0, 0, 0 | 138 | 71 | glows |
 | `caverns_hands` | 16 x 16 x 1 | 0, 0, 0 | 140 | 55 |  |
 | `caverns_jar` | 8 x 15 x 8 | 4, 14, 4 | 54 | 50 | glows |
+| `caverns_jar_arm` | 8 x 19 x 14 | 4, 18, 0 | 70 | 65 | glows |
 | `caverns_kettle` | 16 x 14 x 16 | 8, 0, 8 | 99 | 75 | glows |
 | `caverns_knee` | 3 x 16 x 16 | 1, 15, 0 | 38 | 43 |  |
 | `caverns_oilcan` | 12 x 12 x 6 | 3, 0, 3 | 63 | 35 |  |
@@ -782,6 +855,7 @@ The caverns under the land, and what the lamplighter left there.
 | `caverns_tip_a` | 12 x 14 x 12 | 6, 0, 6 | 53 | 44 | glows |
 | `caverns_tip_b` | 10 x 10 x 10 | 4, 0, 4 | 33 | 33 | glows |
 | `caverns_tip_c` | 12 x 12 x 8 | 6, 0, 4 | 57 | 30 | glows |
+| `caverns_tip_dawn` | 12 x 14 x 12 | 6, 0, 6 | 53 | 44 | glows |
 | `caverns_toe` | 48 x 6 x 12 | 0, 0, 6 | 71 | 54 |  |
 | `caverns_wish_cup` | 8 x 7 x 8 | 4, 0, 4 | 64 | 36 | glows |
 | `caverns_wish_cup_tipped` | 8 x 8 x 10 | 4, 0, 4 | 64 | 42 | glows |
@@ -824,6 +898,76 @@ The dungeons' rooms and the training grounds. Most pieces here are thin: they ha
 | `halls_vine` | 20 x 40 x 3 | 10, 8, 0 | 211 | 211 | sways |
 | `halls_wall_mat` | 44 x 40 x 2 | 22, 0, 0 | 201 | 201 |  |
 | `halls_water_nook` | 15 x 25 x 13 | 8, 0, 0 | 98 | 58 |  |
+
+## Life and light
+
+The client's own (`cmd/emberkeep/life.go`, [Signs of life](life.md)): no recipe
+places them. The parts of a hen or a cat turn about their anchor. A
+`life_wash_` piece hangs by the middle of its top row, and each of its rows
+sways on its own.
+
+| Piece | Size | Anchor | Faces | Half | Notes |
+|---|---|---|---|---|---|
+| `life_cat_biscuit_body` | 7 x 7 x 17 | 3, 0, 8 | 48 | 38 |  |
+| `life_cat_biscuit_head` | 9 x 10 x 8 | 4, 0, 2 | 91 | 49 |  |
+| `life_cat_biscuit_head_shut` | 9 x 10 x 8 | 4, 0, 2 | 89 | 49 |  |
+| `life_cat_biscuit_leg` | 2 x 6 x 3 | 0, 5, 1 | 11 | 10 |  |
+| `life_cat_biscuit_loaf` | 11 x 10 x 17 | 5, 0, 7 | 103 | 78 |  |
+| `life_cat_biscuit_sit` | 9 x 11 x 14 | 4, 0, 6 | 88 | 58 |  |
+| `life_cat_biscuit_tail` | 2 x 12 x 3 | 0, 0, 1 | 18 | 14 |  |
+| `life_cat_grey_body` | 7 x 7 x 17 | 3, 0, 8 | 75 | 59 |  |
+| `life_cat_grey_head` | 9 x 10 x 8 | 4, 0, 2 | 91 | 45 |  |
+| `life_cat_grey_head_shut` | 9 x 10 x 8 | 4, 0, 2 | 85 | 44 |  |
+| `life_cat_grey_leg` | 2 x 6 x 3 | 0, 5, 1 | 10 | 6 |  |
+| `life_cat_grey_loaf` | 11 x 10 x 17 | 5, 0, 7 | 126 | 84 |  |
+| `life_cat_grey_sit` | 9 x 11 x 14 | 4, 0, 6 | 86 | 54 |  |
+| `life_cat_grey_tail` | 2 x 12 x 3 | 0, 0, 1 | 18 | 14 |  |
+| `life_cat_moggy_body` | 7 x 7 x 17 | 3, 0, 8 | 22 | 22 |  |
+| `life_cat_moggy_head` | 9 x 10 x 8 | 4, 0, 2 | 84 | 39 |  |
+| `life_cat_moggy_head_shut` | 9 x 10 x 8 | 4, 0, 2 | 82 | 39 |  |
+| `life_cat_moggy_leg` | 2 x 6 x 3 | 0, 5, 1 | 11 | 10 |  |
+| `life_cat_moggy_loaf` | 11 x 10 x 17 | 5, 0, 7 | 80 | 64 |  |
+| `life_cat_moggy_sit` | 9 x 11 x 14 | 4, 0, 6 | 66 | 46 |  |
+| `life_cat_moggy_tail` | 2 x 12 x 3 | 0, 0, 1 | 18 | 14 |  |
+| `life_chick` | 5 x 8 x 7 | 2, 0, 3 | 51 | 31 |  |
+| `life_coop` | 40 x 42 x 32 | 19, 0, 16 | 307 | 229 | glows |
+| `life_coop_ramp` | 12 x 10 x 26 | 6, 0, 0 | 88 | 72 |  |
+| `life_hen_body_brown` | 9 x 10 x 14 | 4, 3, 6 | 57 | 52 |  |
+| `life_hen_body_speckled` | 9 x 10 x 14 | 4, 3, 6 | 193 | 53 |  |
+| `life_hen_body_white` | 9 x 10 x 14 | 4, 3, 6 | 57 | 52 |  |
+| `life_hen_head_brown` | 5 x 9 x 7 | 2, 0, 1 | 60 | 26 |  |
+| `life_hen_head_speckled` | 5 x 9 x 7 | 2, 0, 1 | 94 | 26 |  |
+| `life_hen_head_white` | 5 x 9 x 7 | 2, 0, 1 | 60 | 26 |  |
+| `life_hen_leg` | 3 x 4 x 3 | 1, 3, 0 | 19 | 6 |  |
+| `life_plane` | 12 x 6 x 5 | 6, 0, 2 | 28 | 20 |  |
+| `life_print_giant_foot` | 56 x 1 x 64 | 28, 0, 16 | 287 | 197 |  |
+| `life_print_giant_toes` | 64 x 1 x 30 | 32, 0, 15 | 192 | 124 |  |
+| `life_straw` | 40 x 1 x 40 | 20, 0, 20 | 490 | 298 |  |
+| `life_trough` | 30 x 6 x 10 | 15, 0, 5 | 123 | 61 |  |
+| `life_wash_apron` | 14 x 18 x 1 | 7, 17, 0 | 62 | 48 |  |
+| `life_wash_apron_tiny` | 14 x 18 x 1 | 7, 17, 0 | 56 | 48 |  |
+| `life_wash_hankie_chalk` | 8 x 8 x 1 | 4, 7, 0 | 14 | 14 |  |
+| `life_wash_hankie_madder` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_moss` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_plum` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_teal` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_weld` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_woad` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hat_cook` | 10 x 10 x 1 | 5, 9, 0 | 36 | 34 |  |
+| `life_wash_jersey` | 22 x 16 x 1 | 11, 15, 0 | 44 | 38 |  |
+| `life_wash_mouse_shirt` | 6 x 5 x 1 | 3, 4, 0 | 14 | 6 |  |
+| `life_wash_mouse_sock` | 3 x 4 x 1 | 1, 3, 0 | 10 | 10 |  |
+| `life_wash_mouse_trousers` | 4 x 5 x 1 | 2, 4, 0 | 14 | 6 |  |
+| `life_wash_nightshirt` | 20 x 22 x 1 | 10, 21, 0 | 22 | 22 |  |
+| `life_wash_overalls` | 14 x 28 x 1 | 7, 27, 0 | 56 | 46 |  |
+| `life_wash_petticoat` | 20 x 14 x 1 | 10, 13, 0 | 44 | 36 |  |
+| `life_wash_quilt` | 24 x 24 x 1 | 12, 23, 0 | 96 | 96 |  |
+| `life_wash_sheet` | 28 x 28 x 1 | 14, 27, 0 | 22 | 22 |  |
+| `life_wash_sock_cream` | 5 x 9 x 1 | 2, 8, 0 | 18 | 19 |  |
+| `life_wash_sock_madder` | 5 x 9 x 1 | 2, 8, 0 | 18 | 19 |  |
+| `life_wash_stocking` | 4 x 18 x 1 | 2, 17, 0 | 38 | 6 |  |
+| `life_wash_towel` | 12 x 14 x 1 | 6, 13, 0 | 30 | 6 |  |
+| `life_wash_veil` | 14 x 14 x 1 | 7, 13, 0 | 236 | 18 |  |
 
 ## Players' builds
 
@@ -881,7 +1025,8 @@ These 48 pieces were drawn for one place and taken out, because another place's
 piece shows the same thing. The specs of the places (kept outside this
 repository) may still say the old name. A recipe uses the name on the right.
 The replacement's size and anchor are usually different: take them from the
-tables above, not from the spec.
+tables above, not from the spec. `great_hall_flame_low` went too, with no piece in
+its place: a fire's flames move now ([Signs of life](life.md)).
 
 | Old name | Use instead | What to know |
 |---|---|---|

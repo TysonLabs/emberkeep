@@ -129,9 +129,13 @@ type props struct {
 	hearth  func(x, z int) bool
 	w       *world.World
 	patches map[[2]int]propPatch // by patch coordinates; an empty patch has no vertices
+	forest  *forest              // the floor of the woods (props_forest.go); nil for none
 	// grows says whether anything stands in a column. Nil means everywhere.
 	// Nothing stands on fogged land: ground cover is not drawn through fog.
 	grows func(x, z int) bool
+	// cover is the fine ground cover of #459 beside the props (cover.go):
+	// nil or empty with Detail off.
+	cover *cover
 }
 
 func newProps(w *world.World) *props {
@@ -314,6 +318,7 @@ func (p *props) patch(px, pz int) propPatch {
 // look, when props are not drawn, so changing looks does not keep distant GPU
 // meshes alive.
 func (p *props) trim(x, z float32) {
+	p.cover.trim(x, z)
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {
@@ -322,6 +327,7 @@ func (p *props) trim(x, z float32) {
 			delete(p.patches, k)
 		}
 	}
+	p.forest.trim(x, z)
 }
 
 // draw renders the patches near a point that seen says are in view,
@@ -329,6 +335,8 @@ func (p *props) trim(x, z float32) {
 // be called inside the 3D view.
 func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) bool) (faces int) {
 	const reach = propReach
+	p.cover.tend(x, z)
+	faces = p.cover.draw(seen)
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for pz := mz - reach; pz <= mz+reach; pz++ {
 		for px := mx - reach; px <= mx+reach; px++ {
@@ -348,12 +356,13 @@ func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) 
 			faces += int(m.TriangleCount) / 2
 		}
 	}
-	return faces
+	return faces + p.forest.draw(x, z, seen)
 }
 
 // forget drops the patches over the given chunks, so they are sculpted again
 // from the world as it now is.
 func (p *props) forget(chunks [][3]int) {
+	p.cover.forget(chunks)
 	for _, c := range chunks {
 		k := [2]int{c[0], c[2]}
 		if m, made := p.patches[k]; made {
@@ -361,14 +370,17 @@ func (p *props) forget(chunks [][3]int) {
 			delete(p.patches, k)
 		}
 	}
+	p.forest.forget(chunks)
 }
 
 // unload frees every patch.
 func (p *props) unload() {
+	p.cover.unload()
 	for k, m := range p.patches {
 		gpumesh.Free(&m.Mesh)
 		delete(p.patches, k)
 	}
+	p.forest.unload()
 }
 
 func abs(v int) int {

@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_mouse_sock",
+  "size": [3, 4, 1],
+  "anchor": [1, 3, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#be5240"}
+  ],
+  "layers": [
+    ["aaa"],
+    ["aaa"],
+    ["aa."],
+    ["aa."]
+  ]
+}

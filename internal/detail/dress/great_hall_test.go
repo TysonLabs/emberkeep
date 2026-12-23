@@ -317,8 +317,7 @@ func TestGreatHallStaysWithinItsDepth(t *testing.T) {
 	t.Logf("%d blocks, %d voxels of pieces", blocks, voxels)
 }
 
-// No two things stand in each other, but a flame in a log and a rope in
-// what it holds.
+// No two things stand in each other, but a rope in what it holds.
 func TestGreatHallsThingsDoNotMeet(t *testing.T) {
 	_, in, _, builds := greatStamped(t)
 	for _, b := range builds {
@@ -339,9 +338,6 @@ func TestGreatHallsThingsDoNotMeet(t *testing.T) {
 			})
 		})
 		for pair, k := range meet {
-			if strings.Contains(pair, "flame_low") && strings.Contains(pair, "log_burning") {
-				continue // a log burns
-			}
 			if k > 16 && !strings.Contains(pair, "rope_long") { // a rope is tied into what it holds
 				t.Errorf("%s: %s share %d voxels", b.name, pair, k)
 			}

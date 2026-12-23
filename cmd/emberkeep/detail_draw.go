@@ -151,12 +151,13 @@ func (v *detailView) draw(s *scene, flow float32) {
 	rl.SetShaderValue(shader, s.flowTime, []float32{0}, rl.ShaderUniformFloat)
 	// The palette's alpha is each material's grain (detail.Grain).
 	rl.SetShaderValue(shader, s.grain, []float32{1}, rl.ShaderUniformFloat)
+	pass := startSolid(&v.material)
 	for _, dc := range v.now {
 		for i := range dc.shell {
-			rl.DrawMesh(dc.shell[i], v.material, dc.at)
+			pass.whole(&dc.shell[i], dc.at)
 		}
 		for i := range dc.pieces {
-			rl.DrawMesh(dc.pieces[i], v.material, dc.at)
+			pass.whole(&dc.pieces[i], dc.at)
 		}
 		st.cells++
 		st.quads += dc.shellQuads + dc.pieceQuads
@@ -166,7 +167,7 @@ func (v *detailView) draw(s *scene, flow float32) {
 				continue
 			}
 			for i := range dc.sheets[side] {
-				rl.DrawMesh(dc.sheets[side][i], v.material, dc.at)
+				pass.whole(&dc.sheets[side][i], dc.at)
 			}
 			st.quads += dc.sheetQuads[side]
 			st.calls += len(dc.sheets[side])
@@ -177,13 +178,14 @@ func (v *detailView) draw(s *scene, flow float32) {
 	for _, dc := range fits {
 		for _, b := range dc.fits.batches {
 			for i := range b.meshes {
-				rl.DrawMesh(b.meshes[i], v.material, dc.at)
+				pass.whole(&b.meshes[i], dc.at)
 			}
 			st.quads += b.quads
 			st.calls += len(b.meshes)
 		}
 	}
 	s.setCoded(s.look == lit)
+	pass.end()
 	rl.SetShaderValue(shader, s.grain, []float32{0}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.flowTime, []float32{flow}, rl.ShaderUniformFloat)
 	v.now = v.now[:0]
@@ -214,7 +216,8 @@ type detailStats struct {
 	bytes, mostBytes  int // vertex data sent in the last frame, and the most in one
 	missing           int // placements that named a piece the game does not have
 	// Drawn in the last frame: cells in detail, their quads, their
-	// meshes, and the parts of Dressed drawn plain.
+	// meshes, and the calls that the parts of Dressed drawn plain
+	// between them cost: those over one a chunk (scene.draw).
 	cells, quads, calls, parts int
 	// held is the cells that hold detail, as of the last frame.
 	held int
@@ -265,7 +268,7 @@ func (v *detailView) noteSettled(chunks bool) {
 
 // line is F3's line of detail: the quality, the cells that hold detail
 // and those drawn, the quads held and drawn, the draw calls (detail's
-// meshes and the parts of Dressed drawn plain), the last job's time and
+// meshes and what plain parts between them cost), the last job's time and
 // the longest, the jobs called off, and the frame thread's time.
 func (v *detailView) line() string {
 	if v == nil {
@@ -338,13 +341,13 @@ func (b *detailBench) report(v *detailView) string {
 		ms(st.wait), settled, st.missing)
 }
 
-// drew notes how many parts of Dressed the frame drew plain, and gives
+// drew notes how many calls the parts of Dressed drawn plain cost, and gives
 // the quads of detail it drew, for the scene's count of faces drawn.
-func (v *detailView) drew(plainParts int) int {
+func (v *detailView) drew(plainCalls int) int {
 	if v == nil {
 		return 0
 	}
-	v.stats.parts = plainParts
+	v.stats.parts = plainCalls
 	return v.stats.quads
 }
 

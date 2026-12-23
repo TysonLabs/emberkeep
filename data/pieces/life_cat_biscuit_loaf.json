@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_biscuit_loaf",
+  "size": [11, 10, 17],
+  "anchor": [5, 0, 7],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#cf8d45"},
+    {"key": "b", "colour": "#e9cf9f"},
+    {"key": "c", "colour": "#fbf3e2"}
+  ],
+  "layers": [
+    ["...........", ".bbbbbbbbb.", ".bbbbbbbbb.", ".bbbbbbbbb.", ".bbbbbbbbb.", ".bbbbbbbbb.", ".bbbbbbbbb.", ".bbbbbbbbb.", "aabbbbbbbb.", "aabbbbbbbb.", "aabbbbbbbb.", "aabbbbbbbb.", "aacc...cc..", "aacc...cc..", "aaaaacc....", ".aaaacc....", "..........."],
+    ["..bbbbbbb..", ".bbbbbbbbb.", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "aabbbbbbbbb", "aabbbbbbbbb", "aabbbbbbbb.", "aabbbbbbbb.", "aaccccccc..", "aacc...cc..", "aaaaacc....", ".aaaacc....", "..........."],
+    ["..bbbbbbb..", ".bbbbbbbbb.", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", ".bbbbbbbbb.", ".bbbbbbbbb.", "...ccccc...", "...........", "...........", "...........", "..........."],
+    ["..aaabbbb..", ".aaaabbbbb.", "aaaaabbbbbb", "aaaaabbbbbb", "aaaaabbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", ".aaaaaaaaa.", ".aaaaaaaaa.", "...ccccc...", "...........", "...........", "...........", "..........."],
+    ["..aaabbbb..", ".aaaabbbbb.", "aaaaabbbbbb", "aaaaabbbbbb", "aaaaabbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", "bbbbbbbbbbb", ".aaaaaaaaa.", ".aaaaaaaaa.", "...ccccc...", "...........", "...........", "...........", "..........."],
+    ["...........", ".aaaabbbbb.", ".aaaabbbbb.", ".aaaabbbbb.", ".aaaabbbbb.", ".aaabbbbbb.", ".aaabbbbbb.", ".aaabbbbbb.", ".aaabbbbbb.", ".aaabbbbbb.", ".aaaaaaaaa.", ".aaaaaaaaa.", "...........", "...........", "...........", "...........", "..........."],
+    ["...........", "...........", "..aaabbbb..", "..aaabbbb..", "..aaabbbb..", "..aabbbbb..", "..aabbbbb..", "..aabbbbb..", "..aabbbbb..", "..aabbbbb..", "..aaaaaaa..", "...........", "...........", "...........", "...........", "...........", "..........."],
+    ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "..........."],
+    ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "..........."],
+    ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "..........."]
+  ]
+}

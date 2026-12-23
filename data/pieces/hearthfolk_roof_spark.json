@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_roof_spark",
+  "size": [4, 10, 4],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c9d2e6"}
+  ],
+  "layers": [
+    ["....", "....", "aaaa", "aaaa"],
+    ["....", "....", "aaaa", "aaaa"],
+    ["....", "....", "aaaa", "aaaa"],
+    ["....", "....", "aaaa", "aaaa"],
+    ["....", "....", "aaaa", "aaaa"],
+    ["....", "....", "aaaa", "aaaa"],
+    ["aaaa", "aaaa", "aaaa", "aaaa"],
+    ["aaaa", "aaaa", "aaaa", "aaaa"],
+    ["aaaa", "aaaa", "aaaa", "aaaa"],
+    ["aaaa", "aaaa", "aaaa", "aaaa"]
+  ]
+}

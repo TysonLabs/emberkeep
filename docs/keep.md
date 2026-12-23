@@ -229,6 +229,8 @@ own blocks, and the grass and trees on its Crag, are no animal's habitat
 and no bird's perch (K3, `world.BlockID.Keep`). The tests
 `TestAnimalsLiveRoundTheKeepAndNeverOnIt` and `TestTheKeepIsNoHabitat`
 hold both.
+The keepers' own hens and cats in the Hearthyard are not wildlife: they
+are drawn only, by the hour ([Signs of life](life.md)).
 
 Built (K11, #432): see "Built so far". The towers' birds fly and never
 land: they circle in the empty air round their towers, so the Keep stays
@@ -264,6 +266,11 @@ The hall is lit to show its size: a warm light fills it at every hour
 (the client's `hallLight`), its haze is warm and far (`hallFog`, to 640
 blocks) instead of the caverns' dark, and the ember in its walls, roof,
 pools and falls glows. A plot's cavern keeps the dark.
+
+With detail on, the client draws rock in beds, ribs and points of ember,
+the Root's winding bark, a timbered gallery in the tunnels and paint on
+the walls over these blocks: [The caverns in fine
+detail](detail-caverns.md).
 
 The hall stays at least 16 blocks inside the Crag's cliff and 16 under
 its top: only the wells come up through it, and only the tunnels go out
@@ -986,7 +993,8 @@ five times the time. A chunk under 64 bytes is never packed.
   houses of the yard built of the Keep's stone (a house's `stone`): the
   barracks (bunks, a weapon rack, armour stands), the armoury (a forge
   and anvil, racks, a cauldron), the library (walls of books, a desk, a
-  map table) and the chapel (busts of keepers and a brazier).
+  map table) and the chapel (busts of keepers and a brazier). What fine
+  detail draws on them has [its own page](detail-ward-buildings.md).
 - **Towers to climb**: the curtain's south-east and south-west corner
   towers and the middle ward's two south towers are hollow, with four
   floors and a keeper's stair 3 blocks wide round the inside of the wall

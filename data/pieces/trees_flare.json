@@ -1,0 +1,61 @@
+{
+  "$schema_version": 1,
+  "name": "trees_flare",
+  "size": [16, 8, 4],
+  "anchor": [8, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5c3f22"},
+    {"key": "b", "colour": "#6e4e2c"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa"
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..aaaaaaaaaaaa..",
+      "..aaaaaaaaaaaa..",
+      "................",
+      "................"
+    ],
+    [
+      "..aaaaaaaaaaaa..",
+      "..aaaaaaaaaaaa..",
+      "................",
+      "................"
+    ],
+    [
+      "....bbbbbbbb....",
+      "....bbbbbbbb....",
+      "................",
+      "................"
+    ],
+    [
+      "....bbbbbbbb....",
+      "....bbbbbbbb....",
+      "................",
+      "................"
+    ]
+  ]
+}
