@@ -78,7 +78,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	// Piercing Arrow (#371): the Bow's level-6 skill, a cast shot of 32
 	// blocks that flies through every enemy in a line.
 	pa := bow.Pick(4) // after Leap Back (S4) and Triple Shot
-	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowShot || pa.Harm != 28 || pa.Wait != 10 {
+	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowPierce || pa.Harm != 28 || pa.Wait != 10 {
 		t.Fatalf("piercing arrow: %+v", pa)
 	}
 	if sh := pa.Shot; sh == nil || !sh.Pierce || sh.Range != 32 || sh.Speed != 30 || sh.Width != 1 || math.Abs(sh.Assist-12*math.Pi/180) > 1e-12 {

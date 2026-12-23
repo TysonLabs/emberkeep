@@ -259,7 +259,7 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 // combo.json and combo-broken.json are design's approved combo clips
 // (#243), copied the same way, with their "action" changed to the game's
 // names.
-var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.json": true, "combo.json": true, "combo-broken.json": true}
+var designOrder = map[string]bool{"slash.json": true, "ready.json": true, "combo.json": true, "combo-broken.json": true}
 
 // Each built-in clip file reads and writes back to the same bytes, so the
 // playground's Save changes only what was changed. A file in design's own
@@ -389,7 +389,7 @@ func TestAKeyNameCanBeLeftOut(t *testing.T) {
 // movement of the code.
 func TestEveryActionHasAClipFile(t *testing.T) {
 	sub := map[string][]byte{}
-	for _, n := range []string{"slash", "combo", "combo-broken", "chop", "thrust", "block", "slam", "ready", "bow-shot", "volley", "bow-idle", "bow-ready", "staff-bolt", "staff-cast", "staff-ring", "staff-line", "staff-fireball", "staff-meteor", "staff-idle", "staff-run", "staff-ready", "censer-swing", "blessing", "censer-idle", "censer-ready", "spin", "shield-bang", "shield-charge", "bow-leap", "censer-hug", "censer-spin", "censer-blow", "censer-set"} {
+	for _, n := range []string{"slash", "combo", "combo-broken", "chop", "thrust", "block", "slam", "ready", "bow-shot", "volley", "bow-idle", "bow-ready", "staff-bolt", "staff-cast", "staff-ring", "staff-line", "staff-fireball", "staff-meteor", "staff-idle", "staff-run", "staff-ready", "censer-swing", "blessing", "censer-idle", "censer-ready", "spin", "shield-bang", "shield-charge", "bow-leap", "censer-hug", "censer-spin", "censer-blow", "censer-set", "bow-triple", "bow-pierce", "bow-snare"} {
 		b, _ := data.Animation.ReadFile("animation/" + n + ".json")
 		sub[n+".json"] = b
 	}

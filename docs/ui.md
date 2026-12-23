@@ -866,9 +866,10 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     ring. Where they fall is the same in every game (from the Spot's ID).
     It reads apart from Burning Ground: light from above, not fire from
     the ground. A Sticky Rain patch (Spot.Patch) has none.
-  - While the player draws, the bow's string is drawn as two cream
-    lines from its ends to the drawing hand, in both views. The string is
-    the bow's own, not an effect.
+  - While the player draws, the bow bends and its string goes to
+    the drawing hand, with the arrow on it, in both views and on every
+    archer (#478; `docs/animation.md`, "The bow's string"). They are the
+    bow's own, not an effect.
 - **The Fire Staff's effects** (#342, #353, #354):
   - `fire_bolt`: a soft ribbon that narrows and fades to its tail, small
     pixel-art embers that twinkle and cool from cream to amber gold

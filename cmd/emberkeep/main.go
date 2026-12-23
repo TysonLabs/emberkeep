@@ -2321,7 +2321,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.regrowNow = now
 		sc.popsNow = now
 		sc.ground = g.cover()
-		sc.drawing = g.draw.on
 		sc.thrown = &g.thrown
 		sc.things = g.things
 		sc.dprops = g.props

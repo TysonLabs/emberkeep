@@ -168,15 +168,23 @@ func hang(it *Item, c pose.Chain, grip, body rig.Mat, size float64) *Item {
 	return &out
 }
 
-// drawIn draws an item: its own part in the frame at, and its hanging
-// pieces where hang put them, or as sculpted.
-func (it *Item) drawIn(at rig.Mat) {
+// draw draws an item: its own part in the frame at, held or stood, its
+// hanging pieces where hang put them, or as sculpted, and a bow's limbs,
+// string and arrow (bow.go).
+func (it *Item) draw(at rig.Mat) {
 	if it.loose != nil {
 		at = *it.loose
 	}
 	part(it.mesh, at)
 	for i, p := range it.placedPieces(at) {
 		part(it.hungMesh[i], p.at)
+	}
+	if it.bow == nil {
+		return
+	}
+	var buf [bowPieces]bowPiece
+	for _, p := range it.bow.pieces(&buf) {
+		part(it.bow.meshes[p.shape], at.Then(p.at))
 	}
 }
 

@@ -19,14 +19,17 @@ see "The relaxed idle and run".
 | `slash.json` | The sword's sweep: the basic attack of the sword and shield. Slash v2 (#232): a diagonal forehand cut, hips first. Wind-up 220 ms, strike 140 ms, recovery 300 ms; the hit at 332 ms, back to Ready at 660 ms |
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
-| `block.json` | The shield held up |
+| `block.json` | Raise Shield. A `full` clip from the storyboards (#478): the shield a wall in front of the chest and the body sunk in behind it, the sword out behind. Wind-up 120 ms, strike 500 ms, recovery 200 ms; the hit at 120 ms. The guard lasts longer (2.5 s) than the clip (820 ms), so the body stands up again before the guard is over |
 | `combo.json` | The sword and shield's 1-2-3 combo (#243), all three blows on one clock: slash down (hit 332 ms), slash up (hit 832 ms), a clockwise spin and the shield finisher (hit 1410 ms), back to Ready at 1880 ms. Design's approved `combo_123_slash_slashup_finisher.json`, copied byte for byte with only its `"action"` changed to `combo`. It has a `first_person` block. Its `hit_ms` is slash down's; the later hits are in `movement/fluidity.json` (see [Movement and combat fluidity](movement.md)) |
 | `combo-broken.json` | The combo broken after hit 2 (#243): the same as `combo.json` up to 910 ms, then a recovery to Ready at 1160 ms. Design's approved clip, copied the same way with its `"action"` changed to `combo-broken`. The game plays it when no click comes after slash up |
-| `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
+| `slam.json` | Shield Slam. A `full` clip from the storyboards (#478): the shield goes up over the hat like a lid, slowly, then its edge is driven into the ground and the body stops dead over it. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms. Its `first_person` block is shield slam v2's (#232) |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
-| `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose, the string hand flying back past the cheek. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
-| `volley.json` | Rain of Arrows (#341): a dip, the bow swept up to the sky and loosed, the string hand following through. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised up the left of the view, clear of the middle |
+| `bow-shot.json` | The Bow's basic attack (#341): the archer turns side-on and tall, nocks, draws the string to the cheek, and looses, the string hand flying back past the cheek. An `upper` clip: the feet stay where they are. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block, and keys `StringDraw` (see "The bow's string") |
+| `volley.json` | Rain of Arrows (#341). A `full` clip from the storyboards (#478): a dip with the bow low, then the whole back bends and the arrow goes at the sky; the back stays bent after it. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised at the left of the view |
+| `bow-triple.json` | Triple Shot. A `full` clip from the storyboards (#478): a small hop to a wide, low stand, the bow laid flat with three arrows on the string; only the arms move at the loose. The timing of `bow-shot.json`. It has a `first_person` block |
+| `bow-pierce.json` | Piercing Arrow. A `full` clip from the storyboards (#478): a long stand that sinks onto the back leg over the draw, then all the weight goes to the front leg at the loose and the empty hand flies out behind and stays there. The timing of `bow-shot.json`. It has a `first_person` block |
+| `bow-snare.json` | Snare Arrow. A `full` clip from the storyboards (#478): down on one knee before the string moves, the eye along an arrow aimed a little down, the head still through the loose. The timing of `bow-shot.json`. It has a `first_person` block |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
 | `staff-bolt.json` | Fire Bolt (#342, #478), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. This clip and the five below are full layers that move the feet (see "Planted feet"), and each has a `first_person` block, with the staff in the right hand alone |
 | `staff-cast.json` | Burning Ground (#342, #478), a lift: a deep squat with both hands under the staff, slow to 430 ms, then up over the head on the hit. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms |
@@ -44,10 +47,10 @@ see "The relaxed idle and run".
 | `censer-blow.json` | Drowsy Smoke (#478): a huge breath in, then a deep lunge that blows over the lantern. Timings and blocks as `censer-swing.json` |
 | `censer-set.json` | Rekindle (#478): a kneel, the lantern stood on the ground, one breath, both arms up at the hit, then the handle taken again. Timings and blocks as `blessing.json` |
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
-| `spin.json` | Spin Slash (#371 S5): the body coils, then turns a whole way round with the sword held out flat (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and settles. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms, three quarters round. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
-| `shield-bang.json` | Shield Bang (#371 S5): the shield raised and the sword's pommel drawn back, then the pommel banged on the shield in front of the chest, the knees dipping. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
-| `shield-charge.json` | Shield Charge (#371 S5): the body braced low behind the shield, a charging stride while the dash moves it, the shield driven out at the hit. Wind-up 150 ms, strike 250 ms, recovery 300 ms; the hit at 360 ms, near the dash's end (0.4 s). Its shape is the slam's strip, 6 blocks by 3: the dash's width. Its first-person keys are the slam's, retimed to these phases (an attack clip needs them: `TestAttackClipContactIsTheServerHit`) |
-| `bow-leap.json` | Leap Back (#371 S5), a `full` clip: a crouch, a hop back that lifts the hips to 2.25 blocks (about 0.8 block off the ground) with the knees tucked and the bow held forward, a landing crouch and the rise. Wind-up 60 ms, strike 290 ms, recovery 250 ms; the hit at 200 ms, the top of the hop. The move is the skill's (`move`), so the body is not lifted for the physics |
+| `spin.json` | Spin Slash (#371 S5). A `full` clip from the storyboards (#478): the body winds up tight, then turns a whole way round on one toe with the other knee up and both arms out (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and ends in a wobble. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
+| `shield-bang.json` | Shield Bang (#371 S5). A `full` clip from the storyboards (#478): the arms go as wide as they can, then sword and shield meet crossed above the hat. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
+| `shield-charge.json` | Shield Charge (#371 S5). A `full` clip from the storyboards (#478): down like the start of a race, the shield leaves first, and at the hit the body and the back leg are one line behind it; then a long skid. Wind-up 150 ms, strike 250 ms, recovery 300 ms; the hit at 360 ms, near the dash's end (0.4 s). Its shape is the slam's strip, 6 blocks by 3: the dash's width. Its first-person keys are the slam's, retimed to these phases (an attack clip needs them: `TestAttackClipContactIsTheServerHit`) |
+| `bow-leap.json` | Leap Back (#371 S5). A `full` clip from the storyboards (#478): a squash with both knees folded, the heels kick off, and at the top the toes are up and the bow is overhead, about 1.1 blocks off the ground; then a skidding landing. Wind-up 60 ms, strike 290 ms, recovery 250 ms; the hit at 200 ms, the top of the hop. The move is the skill's (`move`), so the body is not lifted for the physics |
 | `censer-ready.json` | The Ember Censer's Ready (#343): its `first_person` block holds the censer up at the right of the view, the hand high enough that the hanging censer shows (#356) |
 | `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
 
@@ -66,10 +69,10 @@ There is one file for each of these actions and stances. The game will not
 start if one is missing. A folder made before #243 needs `combo.json` and
 `combo-broken.json` added. An old `slash-back.json` in it is no longer a
 built-in clip: it loads as a new movement of its own, so delete it. The
-slash, the slam and Ready are design's final
+slash and Ready are design's final
 melee v2 clips (#232), copied byte for byte from design's review; the
 server's hit moment and the game's come from the same file, so they are the
-same. In these three clips the left hand has no wrist joint: the shield
+same. In these two clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
@@ -180,6 +183,8 @@ copied from the editor goes straight into a key.
 | `ToeR`, `ToeL` | −20 | 50 | full; in upper, a shift of −50 to 50 |
 | `Tumble` | −360 | 360 | full only |
 | `Hips` | 0 | 2.5 blocks | full only |
+| `StringDraw` | 0 | 1 (a share, not degrees) | upper or full |
+| `ArrowFan` | 0 | 30 | upper or full |
 
 **Legs in an upper layer are added.** In an `upper` layer, `HipTwist`,
 `HipR`, `HipL`, `HipOutR`, `HipOutL`, `KneeR`, `KneeL`, `AnkleR`,
@@ -268,6 +273,23 @@ the walk, the run and every character, and compare each block.
   held across that line swings its aim; to spin a blade about its own
   length, set `BladeEdgeR`.
 
+### The bow's string
+
+The Hunter's bow bends (#478). Its model is a grip, two limbs of four
+pieces each, a string and an arrow (`cmd/internal/figure/bow.go`), and the
+pose draws it:
+
+- `StringDraw` 0 leaves the string straight between the tips. At 1 the
+  string is in the right hand, wherever the clip has put that hand. The
+  limbs bend as far as the string needs to keep its length, up to a limit.
+- An arrow lies on the string while the hand holds it and is behind the
+  bow, and points over the grip. With `ArrowFan` above 0 there are three,
+  that many degrees apart.
+- A shot keys `StringDraw` 1 where the arrow is nocked, 1 at the full draw
+  and 0 at the loose, in its own keys and in its `first_person` block. So
+  every view, every other player's archer and the playground show the same
+  draw, and the game has no drawing of its own for it.
+
 ### Planted feet
 
 The game keeps a foot that stands on the ground from sliding (#202).
@@ -282,16 +304,25 @@ if a foot would be out of reach.
   a short step there (0.16 s, lifted 0.06 blocks), one foot at a time.
 - Walking, running, a jump, swimming and a roll let the feet go at once.
   When the action or the turn ends, they are let go over 0.15 s.
-- A pose whose feet stay where they were is not changed. A test
-  checks this over the movements and the new movements.
-- **A clip that moves its own feet is not planted.** The Fire Staff's six
-  (#478) lunge, squat and stand on one leg, so `Action.Steps` is set for
-  them in the code (`internal/pose/staffskills.go`), as a hit's shape is.
-  Between their keys the hips are lifted as far as needed so that no sole
-  goes into the ground. On foot the legs keep the stride, as under every
-  clip. `STAFF_SHEET=/tmp/staff.png go test -count=1 -v -run TestStaffSheet
-  ./cmd/internal/figure` draws their silhouettes to a picture, from the
-  side, from ahead and from behind, with no window.
+- A pose whose feet stay where they were is not changed. No shipped upper
+  clip moves the feet while the body stands, so each looks the same. A
+  test checks this.
+- **A `full` clip is not planted** (#478): its keys place the legs, so a
+  skill can kneel, lunge and stand on one toe. On foot the legs keep the
+  stride, as under every clip but the two that carry the body along
+  (`data/blending/blending.json`). What puts the feet on the ground:
+  - A clip that keys `Hips` places them itself, so that the feet meet the
+    ground: `TestSkillClipsStandOnTheGround` checks the Bow's and the
+    Sword & Shield's.
+  - A clip that keys the legs and not `Hips`, as the Ember Censer's do,
+    has its hips put where the lowest foot or knee touches the ground
+    (`internal/pose/ground.go`).
+  - The Fire Staff's six set `Action.Steps` in the code
+    (`internal/pose/staffskills.go`): between their keys the hips are
+    lifted as far as needed so that no sole goes into the ground.
+- `STAFF_SHEET=/tmp/staff.png go test -count=1 -v -run TestStaffSheet
+  ./cmd/internal/figure` draws the Fire Staff's silhouettes to a picture,
+  from the side, from ahead and from behind, with no window.
 - Only the drawing changes. The server and the messages do not.
 - The playground marks the planted feet and how far each slides in a
   frame (`-feet`, the J key). The movement `turn in place` turns the body
@@ -320,6 +351,8 @@ What + does, as the pose panel says it:
 | `WristRollL` | hand_l | rolls the fist, thumb out |
 | `Wrist` | grip_r | turns the blade up in the fist |
 | `AutoBendOff` | grip_r | 1 turns off the grip's auto-bend |
+| `StringDraw` | hand_r | 1 puts a bow's string in the string hand; 0 lets it go |
+| `ArrowFan` | hand_r | above 0 lays three arrows on the string, this far apart |
 
 - **The chest** is a bone above the belly. It turns about the middle of
   the torso, 8/16 of a block above the waist. `Twist`, `Lean` and `Roll`
@@ -630,8 +663,11 @@ keyed. 0 is the movement under it.
   the stride, so the hips and the legs turn with the torso through the
   third hit's clockwise spin. The thighs, the shins and the feet keep 0,
   so the legs keep the walk or run cycle. Hits 1 and 2's small hip turns
-  (up to about 24°) show while moving too, as they do standing. Every
-  other clip takes the default mask.
+  (up to about 24°) show while moving too, as they do standing.
+- `bow-leap` and `shield-charge` have masks that give them the root, the
+  pelvis and the legs (#478): the skill itself moves the body, so its legs
+  are the clip's and not the stride's. Every other clip takes the default
+  mask.
 - A dodge roll takes the whole body, arms included (#202). An action
   that is playing when a roll starts crossfades into the roll over the
   `roll` crossfade (80 ms), and is not seen again: after the roll the
@@ -793,7 +829,7 @@ order above, the keys in time order, each key's joints in the order of the
 table above, and two spaces for each level. Each number is written as
 short as it can be while reading back exactly as it was held. A test
 checks that reading each file and writing it back gives the same bytes.
-The slash, the slam and Ready are the exception: they are design's files
+The slash, the combo and Ready are the exception: they are design's files
 as design wrote them (#232), with design's joint order and no newline at
 the end. A Save in the playground writes them in the order above; what
 they hold does not change.

@@ -252,7 +252,7 @@ func (f *Figure) body() {
 		return
 	}
 	placed := f.place()
-	f.Model.vox.draw(placed, [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.Off})
+	f.Model.vox.draw(placed, [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.off(placed)})
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {

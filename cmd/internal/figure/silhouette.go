@@ -51,7 +51,7 @@ func Silhouette(f *Figure, size int, angle float64) *image.Gray {
 	for bone, g := range f.Model.sculpt.parts() {
 		draw(g, placed[bone])
 	}
-	for slot, it := range [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.Off} {
+	for slot, it := range [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.off(placed)} {
 		if it == nil {
 			continue
 		}
@@ -62,6 +62,12 @@ func Silhouette(f *Figure, size int, angle float64) *image.Gray {
 		draw(it.shape, at)
 		for _, p := range it.placedPieces(at) {
 			draw(p.g, p.at)
+		}
+		if it.bow != nil {
+			var buf [bowPieces]bowPiece
+			for _, p := range it.bow.pieces(&buf) {
+				draw(it.bow.grids[p.shape], at.Then(p.at))
+			}
 		}
 	}
 	return out

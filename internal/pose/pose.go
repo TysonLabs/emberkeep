@@ -123,6 +123,11 @@ type Pose struct {
 	// arm's side while the blade points ahead and the edge faces down. 0
 	// in every pose a clip does not key.
 	BladeEdge float64
+	// StringDraw is how much of a bow's string the right hand has (#478):
+	// 0 leaves it straight between the tips, 1 puts it in the hand,
+	// wherever the hand is. ArrowFan is the angle between the three arrows
+	// on it, 0 for one arrow. Both are 0 in every pose a clip does not key.
+	StringDraw, ArrowFan float64
 
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.

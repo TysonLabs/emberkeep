@@ -88,10 +88,14 @@ var Joints = []Joint{
 	{Name: "ToeL", Bone: "toe_l", Lo: -20, Hi: 50, Leg: true, Shift: true, Sign: "+ bends the toe up", Field: func(p *Pose) *float64 { return &p.Toe[Left] }},
 	{Name: "Tumble", Bone: "root", Lo: -360, Hi: 360, Leg: true, Sign: "+ turns the body over forwards", Field: func(p *Pose) *float64 { return &p.Tumble }},
 	{Name: "Hips", Bone: "pelvis", Lo: 0, Hi: 2.5, Blocks: true, Leg: true, Sign: "+ raises the hips, in blocks", Field: func(p *Pose) *float64 { return &p.Hips }},
+	// A bow's string (#478): the bow bends as far as the string is drawn
+	// (cmd/internal/figure, bow.go). With no bow held they do nothing.
+	{Name: "StringDraw", Bone: "hand_r", Lo: 0, Hi: 1, Share: true, Sign: "1 puts a bow's string in the string hand; 0 lets it go", Field: func(p *Pose) *float64 { return &p.StringDraw }},
+	{Name: "ArrowFan", Bone: "hand_r", Lo: 0, Hi: 30, Sign: "above 0 lays three arrows on the string, this far apart", Field: func(p *Pose) *float64 { return &p.ArrowFan }},
 }
 
 // jointCount is how many joints there are.
-const jointCount = 47
+const jointCount = 49
 
 // The arms' joints, by side, for which arms an action takes over.
 var armJoints = [2][]string{

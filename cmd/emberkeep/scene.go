@@ -514,9 +514,6 @@ type scene struct {
 	telegraphNow float64
 	// volley is the arrows, bolts and placed circles to draw (spots.go).
 	volley volley
-	// drawing says the player's bowstring is drawn (#341): it is drawn
-	// pulled back to the hand.
-	drawing bool
 	// beasts are the creatures' bodies to draw this frame, and cues their
 	// stars and spawn rings.
 	beasts []*figure.Figure
@@ -1166,10 +1163,6 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.drawPops()
 	if who != nil {
 		who.Draw()
-		if s.drawing {
-			top, bottom, hand, ok := who.BowString()
-			drawString(stringThird, top, bottom, hand, ok)
-		}
 	}
 	for _, o := range s.others {
 		o.Draw()
@@ -1286,10 +1279,6 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		rl.ClearBackground(rl.Blank)
 		rl.BeginMode3D(lens)
 		s.arms.Draw()
-		if s.drawing {
-			top, bottom, hand, ok := s.arms.BowString()
-			drawString(stringFirst, top, bottom, hand, ok)
-		}
 		if s.armsTrail != nil {
 			s.armsTrail.Draw()
 		}

@@ -2361,7 +2361,8 @@ unique in the weapon), its `level`, a `name` and a
 `shield-bang`, `shield-charge` or `bow-leap`, or the Fire Staff's of #478:
 `staff-ring`, `staff-line`, `staff-fireball` or `staff-meteor`, or the
 Ember Censer's of #478: `censer-hug`, `censer-spin`, `censer-blow` or
-`censer-set`: its timing,
+`censer-set`, or the Bow's of #478: `bow-triple`, `bow-pierce` or
+`bow-snare`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be

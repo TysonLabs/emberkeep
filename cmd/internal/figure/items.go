@@ -57,10 +57,6 @@ type Item struct {
 	// the bow's string (#341). An off-hand item held alone sits in the
 	// fist as a weapon does, not on the arm as a shield does.
 	Alone bool
-	// String, for a bow, is where its string is tied at the two ends, in
-	// its own frame, from the grip, in blocks (#341): the game draws the
-	// string pulled back to the drawing hand (BowString).
-	String *[2][3]float64
 
 	// hung are the parts that hang from the item on a chain, the Ember
 	// Censer's links and lantern (chain.go), with their meshes; hungIn says
@@ -73,6 +69,7 @@ type Item struct {
 
 	shape *grid // what mesh was made from (Silhouette)
 	mesh  rl.Mesh
+	bow   *bow    // for a bow, its limbs, its string and its arrow (#478)
 	at    rig.Mat // how it sits in the hand: from the hand's frame to its own
 }
 
@@ -138,6 +135,11 @@ func (it *Item) unload() {
 		for i := range it.hungMesh {
 			gpumesh.Free(&it.hungMesh[i])
 		}
+		if it.bow != nil {
+			for i := range it.bow.meshes {
+				gpumesh.Free(&it.bow.meshes[i])
+			}
+		}
 	}
 }
 
@@ -178,7 +180,7 @@ func (d *Display) Draw() {
 
 func (d *Display) body() {
 	rl.DrawRenderBatchActive()
-	d.Item.drawIn(d.frame())
+	d.Item.draw(d.frame())
 }
 
 // CastShadow draws the item as the sun sees it, as CastShadow does for a
@@ -278,23 +280,4 @@ func (f *Figure) BladeLine() (low, tip [3]float64, ok bool) {
 	}
 	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.main())
 	return low, tip, true
-}
-
-// stringOf gives where a bow's string is tied, in the world, held on a
-// grip.
-func stringOf(grip rig.Mat, it *Item) (top, bottom [3]float64) {
-	at := grip.Then(it.at)
-	return at.Apply(it.String[0]), at.Apply(it.String[1])
-}
-
-// BowString gives where the bow in the off hand has its string tied, and
-// where the weapon hand is, which draws it (#341). ok is false for a
-// figure holding no bow.
-func (f *Figure) BowString() (top, bottom, hand [3]float64, ok bool) {
-	if f.Off == nil || f.Off.String == nil || f.Model.Kind != nil {
-		return top, bottom, hand, false
-	}
-	placed := f.place()
-	top, bottom = stringOf(placed[OffHand.bone()], f.Off)
-	return top, bottom, placed[MainHand.hand()].Origin(), true
 }

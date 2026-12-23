@@ -1,9 +1,9 @@
 # Bow
 
-**Concept, not built:** the skills are built (`docs/skills.md`). The poses, stronger effects, level 5 and 10 looks, Twists and mastery here are proposals.
+**Concept, partly built:** the skills are built (`docs/skills.md`), and since #478 each has the pose drawn here and the bow bends (`docs/animation.md`). The stronger effects, level 5 and 10 looks, Twists and mastery here are proposals.
 
-Thin lines and falling streaks. The body draws the shape first, and the arrow finishes it. Today the basic Arrow, Triple Shot, Piercing Arrow
-and Snare Arrow share one clip. Here each has a body of its own: tall and square, sat wide with the bow laid flat, one long lunge, down on one knee.
+Thin lines and falling streaks. The body draws the shape first, and the arrow finishes it. The basic Arrow, Triple Shot, Piercing Arrow
+and Snare Arrow shared one clip before #478. Now each has a body of its own: tall and square, sat wide with the bow laid flat, one long lunge, down on one knee.
 
 ![The weapon, its levels and its silhouettes](art/bow.webp)
 ![Rain of Arrows, Leap Back, Triple Shot](art/bow-skills-1.webp)
@@ -48,6 +48,3 @@ Numbers are as built. "New code" is for what the board adds; every shot needs a 
 
 ## Open questions
 
-- The game's bow has a straight string built into the model, so it cannot bend. The boards use a bent bow without a string for the draw, in the
-  same colours. The game would need the same: a drawn model, or limbs and a string that move.
-- Three clips are new work: Triple Shot, Piercing Arrow and Snare Arrow. The first person view needs its own version of each.
