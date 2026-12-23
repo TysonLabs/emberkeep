@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 719 pieces, 81,466 faces at every
-voxel and 59,113 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 722 pieces, 81,739 faces at every
+voxel and 59,275 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -24,7 +24,7 @@ A change of a piece updates its row here in the same pull request.
 | [First pieces and the first houses](#first-pieces-and-the-first-houses) | none, `house_` | 49 | 8,442 | 3,888 |
 | [Timber houses](#timber-houses) | `hearthfolk_` | 109 | 18,989 | 14,213 |
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,674 |
-| [The Keep's outside](#the-keeps-outside) | `keepext_` | 40 | 4,172 | 3,474 |
+| [The Keep's outside](#the-keeps-outside) | `keepext_` | 43 | 4,445 | 3,636 |
 | [The Great Hall](#the-great-hall) | `great_hall_` | 179 | 20,944 | 16,346 |
 | [The Hearthyard](#the-hearthyard) | `hearthyard_` | 87 | 7,808 | 4,904 |
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,948 |
@@ -32,7 +32,7 @@ A change of a piece updates its row here in the same pull request.
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
 | [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,295 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
-| All | | 719 | 81,466 | 59,113 |
+| All | | 722 | 81,739 | 59,275 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -310,6 +310,9 @@ Walls, towers, gates and roofs.
 | `keepext_mop` | 14 x 38 x 12 | 7, 0, 0 | 94 | 62 |  |
 | `keepext_mug` | 10 x 8 x 6 | 2, 0, 2 | 32 | 32 |  |
 | `keepext_paint_tin` | 12 x 14 x 8 | 4, 0, 4 | 33 | 33 |  |
+| `keepext_pennon_blue` | 30 x 56 x 3 | 0, 0, 0 | 91 | 54 | sways |
+| `keepext_pennon_gold` | 30 x 56 x 3 | 0, 0, 0 | 91 | 54 | sways |
+| `keepext_pennon_red` | 30 x 56 x 3 | 0, 0, 0 | 91 | 54 | sways |
 | `keepext_ring` | 14 x 18 x 6 | 7, 16, 0 | 65 | 62 |  |
 | `keepext_scarf_end` | 20 x 64 x 5 | 10, 63, 0 | 110 | 79 |  |
 | `keepext_spyglass` | 12 x 40 x 26 | 6, 0, 12 | 119 | 103 |  |

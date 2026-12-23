@@ -837,6 +837,7 @@ for in the builder's result.
 | PIECES | `internal/detail/piece.go`, `piecequads.go`, `piece_test.go`; `data/pieces/*.json` (one piece a file); the `data/pieces` rows of `docs/tooling.md` |
 | ARCHITECT, too | `internal/detail/dress/kit.go` and `kit_test.go`: the helpers and the checks every recipe shares, the table of block owners, the views and the shares of the quads |
 | HOUSE | `internal/detail/dress/house.go`, `house_*.go` (one a house: `house_baker.go`), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
+| The Keep's outside | `internal/detail/dress/keep_exterior*.go`, `data/pieces/keepext_*.json`, `stone.go`, [detail-keep-exterior.md](detail-keep-exterior.md) |
 | A place builder | **New files** `internal/detail/dress/NAME.go` and `NAME_*.go`, their tests `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
 
 How a dozen place builders never meet in one file:
@@ -889,13 +890,13 @@ change that registers the type.
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
 Keep about every block where two boxes overlap (`Set.Claimers`): today
-389 places, 438 overlapping pairs, no block claimed twice.
+725 places, 1,042 overlapping pairs, no block claimed twice.
 
 | Place | Box | Owner |
 |---|---|---|
 | Each house of the Keep's plan that the `house` recipe dresses (18 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
 | The barracks, the armoury, the library and the chapel on the middle ward, recipe `fourhalls` (4) | Its own box, as a house's. `house.go` leaves these four out by name | The ward buildings ([their page](detail-ward-buildings.md)) |
-| The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
+| The Keep's walls, towers, gates, guardians, Spire and the Great Hall's outside (`keep_exterior`; [The Keep's outside](detail-keep-exterior.md)) | One column of the world's chunks, two places over each (what is drawn at Coarse, and the rest). It claims only the trim, and leaves the ward buildings, the insides and the bridges' decks their own blocks. The ivy over a hidden room's way in is the outside's | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |

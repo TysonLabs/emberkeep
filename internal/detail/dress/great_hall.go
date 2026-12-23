@@ -101,6 +101,9 @@ func (p *greatPlace) Claims(c *detail.Context) bool {
 	if it := b.items[at]; it != nil {
 		return it.block == c.Block && it.far == p.far
 	}
+	if c.Block == world.Ivy && b.ivy != nil && !b.ivy(at[0], at[1], at[2]) {
+		return false
+	}
 	k, ok := b.kinds[c.Block]
 	return ok && !p.far && k != nil && (b.in == nil || b.in(at[0], at[1], at[2]))
 }
@@ -173,7 +176,11 @@ type greatBuild struct {
 	lo, hi     [3]int
 	// in cuts the box to the place's own shape, for the kinds: a tower's
 	// box has corners that are not the tower's.
-	in    func(x, y, z int) bool
+	in func(x, y, z int) bool
+	// ivy cuts the box to where its ivy is the place's own. What hangs in
+	// the way in to a hidden room is the Keep's outside's: it must look
+	// like the ivy beside it, or it would show where the room is.
+	ivy   func(x, y, z int) bool
 	items map[[3]int]*greatItem
 	// kinds is how a block without an item of its own is drawn, by type.
 	kinds map[world.BlockID]greatDraw
