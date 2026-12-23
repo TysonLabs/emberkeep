@@ -2,6 +2,7 @@ package detail
 
 import (
 	"math"
+	"sort"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -50,29 +51,84 @@ func (c Cell) Distance(eye [3]float64) float64 {
 	return math.Sqrt(sum)
 }
 
+// inCell reports whether (x, y, z), from a cell's lowest block, is one of
+// the cell's own blocks and not of its rim.
+func inCell(x, y, z int) bool {
+	return x >= 0 && x < CellSize && y >= 0 && y < CellSize && z >= 0 && z < CellSize
+}
+
+// CellsNear lists the cells whose detail may change when the blocks at
+// changed do: every cell with a block within EditReach of one of them, on
+// all three axes, diagonals too. That is more than the chunks an edit
+// meshes again (build.ChunksOf): a cell reads its rim, and a rim block's
+// recipe reads one block further, so a block two from a border changes
+// the cell on the other side. The client forgets exactly these cells
+// (docs/detail.md, "Edits"). They come sorted, each once.
+func CellsNear(changed [][3]int) []Cell {
+	seen := map[Cell]bool{}
+	var out []Cell
+	for _, b := range changed {
+		lo, hi := CellOf(b[0]-EditReach, b[1]-EditReach, b[2]-EditReach), CellOf(b[0]+EditReach, b[1]+EditReach, b[2]+EditReach)
+		for y := lo[1]; y <= hi[1]; y++ {
+			for z := lo[2]; z <= hi[2]; z++ {
+				for x := lo[0]; x <= hi[0]; x++ {
+					if c := (Cell{x, y, z}); !seen[c] {
+						seen[c] = true
+						out = append(out, c)
+					}
+				}
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a[1] != b[1] {
+			return a[1] < b[1]
+		}
+		if a[2] != b[2] {
+			return a[2] < b[2]
+		}
+		return a[0] < b[0]
+	})
+	return out
+}
+
 // dressedSide is a cell and the one block round it.
 const dressedSide = CellSize + 2
 
 // Dressed is what the recipes made of one cell: the Block of each dressed
 // block of the cell and of the one block round it (the rim, which the
-// mesher needs to know what a face meets), what the blocks without detail
-// there are made of, and the pieces placed in the cell.
+// mesher needs to know what a face meets), what the blocks there are made
+// of, and the pieces placed in the cell.
 type Dressed struct {
 	Cell Cell
 	// Count is how many blocks of the cell itself are dressed. With 0
 	// there is nothing to draw.
 	Count int
+	// Faces is how many sides of the cell's dressed blocks can be seen
+	// (the block on that side hides nothing): what the chunk mesher
+	// draws for them, before joining. The face budgets are counted in
+	// quads for each (ShellBudget).
+	Faces int
 	// Places are the pieces placed by the cell's own blocks, in the
 	// order the blocks are gone through: y, then z, then x.
 	Places []Placement
 
 	blocks [dressedSide * dressedSide * dressedSide]*Block
-	// base is the base material of a block there that is opaque and not
-	// dressed, or Empty. holed says such a block has lost pieces: faces
+	// base is the base material of a block there that is opaque, dressed
+	// or not, or Empty. holed says such a block has lost pieces: faces
 	// towards it show.
 	base  [dressedSide * dressedSide * dressedSide]Material
 	holed [dressedSide * dressedSide * dressedSide]bool
+	// stop reports that the build was called off (BuildChunk's context).
+	stop func() bool
 }
+
+// Stopped reports whether the build this is part of was called off. A
+// mesher asks it once for each layer of blocks it goes through, and
+// returns at once (anything) when it is true: nothing of the cell is
+// kept. That is how long the game waits before it writes to the world.
+func (d *Dressed) Stopped() bool { return d.stop != nil && d.stop() }
 
 // index is where the block (x, y, z) is kept: each is -1 to CellSize,
 // from the cell's lowest block.
@@ -85,26 +141,50 @@ func dressedIndex(x, y, z int) int {
 func (d *Dressed) Block(x, y, z int) *Block { return d.blocks[dressedIndex(x, y, z)] }
 
 // Backing gives what shows of the block at (x, y, z) (as Block) through a
-// gap in a dressed block beside it: its base material, or Empty for a
-// block that is dressed or hides nothing. holed says it has lost pieces,
+// gap in a dressed block of the cell beside it: its base material, or
+// Empty for a block that hides nothing, or for a dressed block of the
+// cell itself (which draws its own faces). holed says it has lost pieces,
 // so the faces of a dressed block towards it show too.
+//
+// A dressed block of the RIM gives a material: the cell draws its face
+// through the gap, because the rim block's own cell may not be drawn in
+// detail (docs/detail.md, "Every cell is closed by itself"). The mesher
+// takes the material of the rim block's cube where it has one
+// (Dressed.Block), and this base material where that cube is Empty.
 func (d *Dressed) Backing(x, y, z int) (m Material, holed bool) {
 	i := dressedIndex(x, y, z)
+	if d.blocks[i] != nil && inCell(x, y, z) {
+		return Empty, false
+	}
 	return d.base[i], d.holed[i]
 }
 
 // Dress runs the recipes over one cell. It only reads the world. A cell
 // whose chunk holds nothing comes back with Count 0 at once.
 func Dress(w *world.World, s *Set, cell Cell) *Dressed {
-	d := &Dressed{Cell: cell}
+	return dress(w, s, cell, true, nil)
+}
+
+// dress is Dress. Without rim only the cell's own blocks are dressed,
+// which is enough for its pieces. stop, if not nil, is asked for each
+// layer of blocks, and a true answer gives nil.
+func dress(w *world.World, s *Set, cell Cell, rim bool, stop func() bool) *Dressed {
+	d := &Dressed{Cell: cell, stop: stop}
 	ch := cell.Chunk()
 	if s == nil || w.Chunk(ch[0], ch[1], ch[2]) == nil {
 		return d
 	}
 	o := cell.Origin()
-	for y := -1; y <= CellSize; y++ {
-		for z := -1; z <= CellSize; z++ {
-			for x := -1; x <= CellSize; x++ {
+	lo, hi := -1, CellSize
+	if !rim {
+		lo, hi = 0, CellSize-1
+	}
+	for y := lo; y <= hi; y++ {
+		if d.Stopped() {
+			return nil
+		}
+		for z := lo; z <= hi; z++ {
+			for x := lo; x <= hi; x++ {
 				wx, wy, wz := o[0]+x, o[1]+y, o[2]+z
 				i := dressedIndex(x, y, z)
 				r, c := s.For(w, wx, wy, wz)
@@ -120,9 +200,16 @@ func Dress(w *world.World, s *Set, cell Cell) *Dressed {
 				b := &Block{at: [3]int{wx, wy, wz}}
 				r.Dress(c, b)
 				d.blocks[i] = b
-				if x >= 0 && x < CellSize && y >= 0 && y < CellSize && z >= 0 && z < CellSize {
+				d.base[i] = BaseOf(c.Block)
+				if inCell(x, y, z) {
 					d.Count++
 					d.Places = append(d.Places, b.places...)
+					for k := range Sides {
+						n := &Sides[k].Normal
+						if !covers(w, wx+n[0], wy+n[1], wz+n[2]) {
+							d.Faces++
+						}
+					}
 				}
 			}
 		}

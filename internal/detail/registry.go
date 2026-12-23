@@ -179,7 +179,7 @@ func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 	if !seen {
 		return nil, nil
 	}
-	c := &Context{w: w, X: x, Y: y, Z: z, Block: b}
+	c := &Context{w: w, X: x, Y: y, Z: z, Block: b, claiming: true}
 	for _, i := range near {
 		p := s.places[i]
 		lo, hi := p.Bounds()
@@ -187,19 +187,22 @@ func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 			continue
 		}
 		if p.Claims(c) {
+			c.claiming = false
 			return p, c
 		}
 	}
 	if block != nil && block.Claims(c) {
+		c.claiming = false
 		return block, c
 	}
 	return nil, nil
 }
 
-// Dresses reports whether detail is drawn for the block at (x, y, z). The
-// chunk mesher asks it for every face of a whole block it draws
-// (mesh.Dresser): the faces of a dressed block go to the chunk's Dressed
-// mesh.
+// Dresses reports whether detail is drawn for the block at (x, y, z) of
+// w. It is a mesh.Dresser: the chunk mesher asks it for every face of a
+// whole block it draws, with the world it is meshing, and the faces of a
+// dressed block go to the chunk's Dressed meshes. The answer depends
+// only on the block and the six that touch its sides (Reach).
 func (s *Set) Dresses(w *world.World, x, y, z int) bool {
 	r, _ := s.For(w, x, y, z)
 	return r != nil

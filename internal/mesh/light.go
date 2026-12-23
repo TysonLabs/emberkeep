@@ -414,10 +414,10 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 }
 
 // BuildLitWith is BuildLit, with the faces of the blocks dressed says fine
-// detail is drawn for put in the chunk's Dressed mesh (ChunkMesh). A nil
-// dressed is BuildLit.
+// detail is drawn for put in the chunk's Dressed meshes (ChunkMesh), and
+// Split set. A nil dressed is BuildLit.
 func BuildLitWith(w *world.World, cx, cy, cz int, dressed Dresser) *ChunkMesh {
-	out := new(ChunkMesh)
+	out := &ChunkMesh{Split: dressed != nil}
 	c := w.Chunk(cx, cy, cz)
 	if c == nil || buried(w, cx, cy, cz) {
 		return out

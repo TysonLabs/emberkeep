@@ -1,6 +1,10 @@
 package detail
 
-import "github.com/TysonLabs/emberkeep/internal/world"
+import (
+	"context"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
 
 // Inputs is what Build needs besides the world. None of it changes while
 // Builds run, so they may run side by side.
@@ -11,25 +15,84 @@ type Inputs struct {
 	Pieces *Library
 	// Light makes the Light of one chunk; the game gives
 	// mesh.NewLighter. nil lights everything as the open sky (FlatLight),
-	// for tests and tools.
+	// for tests and tools. It is called once for each BuildChunk, on that
+	// job's goroutine, and what it gives is used by that goroutine only:
+	// a mesh.Lighter is not safe for two.
 	Light func(cx, cy, cz int) Light
+	// PaletteRows is the height of the palette picture (Palette), for the
+	// vertex arrays. With 0 none are made (tests and tools).
+	PaletteRows int
 }
 
-// CellMesh is everything to draw for one cell at one level. The client
-// keeps Shell and Pieces apart so it can count and time them apart; both
-// are drawn the same way.
+// Parts names the two parts of a cell's detail, which are made, kept and
+// drawn apart (CellMesh).
+type Parts uint8
+
+// The parts.
+const (
+	// PartShell is the faces of the small cubes. Full and Fine have the
+	// same shell; Coarse has its own.
+	PartShell Parts = 1 << iota
+	// PartPieces is the faces of the placed pieces: whole at Full, at
+	// half fineness at Fine, none at Coarse.
+	PartPieces
+	PartsAll = PartShell | PartPieces
+)
+
+// Remake says which parts of a cell differ between two levels: what to
+// build, and to put in place of the same part the client holds, when a
+// cell goes from one to the other. Between Full and Fine only the pieces
+// differ, so the shell (most of the quads) is neither made nor sent
+// again. From Plain it is both.
+func Remake(from, to Level) Parts {
+	var p Parts
+	if from.shell() != to.shell() {
+		p |= PartShell
+	}
+	if from.pieces() != to.pieces() {
+		p |= PartPieces
+	}
+	return p
+}
+
+// shell gives the level of the shell a level draws: Fine for Full.
+func (l Level) shell() Level {
+	if l == Full {
+		return Fine
+	}
+	return l
+}
+
+// pieces gives the level of the pieces a level draws: Plain for none.
+func (l Level) pieces() Level {
+	if l == Full || l == Fine {
+		return l
+	}
+	return Plain
+}
+
+// CellMesh is what to draw for one cell at one level, or the parts of it
+// that were asked for. The client keeps Shell and Pieces apart, as two
+// sets of meshes: it changes one without the other (Remake), and counts
+// and times them apart. Both are drawn the same way.
 type CellMesh struct {
 	Cell  Cell
 	Level Level
-	// Blocks is how many blocks of the cell are dressed. With 0 the cell
-	// has no detail at any level: remember that, and do not build it
-	// again until one of its chunks is edited.
-	Blocks int
+	// Parts is which parts this holds. A part that is not in it was not
+	// built: the client keeps the one it has.
+	Parts Parts
+	// Blocks is how many blocks of the cell are dressed, and Faces how
+	// many of their sides can be seen (Dressed.Faces).
+	Blocks, Faces int
 	// Shell is the faces of the small cubes.
 	Shell []Quad
 	// Pieces is the faces of the placed pieces: at Full every voxel, at
 	// Fine each piece at half fineness, at Coarse none.
 	Pieces []Quad
+	// ShellArrays and PieceArrays are Shell and Pieces as vertex arrays
+	// ready for the graphics card (Vertices), made when
+	// Inputs.PaletteRows is set.
+	ShellArrays, PieceArrays []Arrays
 	// Missing is how many placements named a piece the Library does not
 	// have. It is 0 in a correct build of the game.
 	Missing int
@@ -38,34 +101,99 @@ type CellMesh struct {
 // Quads is how many quads the mesh holds: what Policy.MaxQuads counts.
 func (m *CellMesh) Quads() int { return len(m.Shell) + len(m.Pieces) }
 
-// Build makes the detail of one cell at one level: it runs the recipes
-// (Dress) and meshes what they made. The same world, Set and Library
-// always give the same CellMesh, quad for quad.
+// Job is one cell to build in a BuildChunk: the level, and the parts of
+// it that are wanted (Remake(the level the client holds, Level)).
+type Job struct {
+	Cell  Cell
+	Level Level
+	Parts Parts
+}
+
+// BuildChunk makes the detail of cells of ONE chunk, one after the other
+// on the calling goroutine, with one Light for all of them. It is the
+// unit of background work: one chunk, one worker, one Light. Several
+// BuildChunks of different chunks may run at once; nothing they share is
+// written to. The same world, Set and Library always give the same
+// CellMeshes, quad for quad.
 //
-// Build reads the world, and so does Light: several Builds may run at
-// once, as long as nothing writes to the world while they do
-// (mesh.Build's rule). It is meant for a background worker; it never
-// touches the graphics card.
+// It reads the world, and so does the Light, up to 72 blocks away:
+// nothing may write to the world while it runs (mesh.Build's rule). To
+// write, cancel ctx and wait for BuildChunk to return, which it does
+// within one layer of blocks of one cell. It returns the cells it
+// finished, in the order of jobs: fewer than len(jobs) if it was called
+// off. A finished cell is whole and right for the world as it was; the
+// cell it was in the middle of is dropped.
+//
+// It panics if a job's cell is not in the chunk. It never touches the
+// graphics card.
+func BuildChunk(ctx context.Context, w *world.World, in Inputs, chunk [3]int, jobs []Job) []*CellMesh {
+	stop := func() bool { return ctx.Err() != nil }
+	var light Light
+	out := make([]*CellMesh, 0, len(jobs))
+	for _, j := range jobs {
+		if j.Cell.Chunk() != chunk {
+			panic("detail: BuildChunk was given a cell of another chunk")
+		}
+		if stop() {
+			break
+		}
+		m := buildCell(w, in, j, stop, func() Light {
+			if light == nil {
+				light = FlatLight{}
+				if in.Light != nil {
+					light = in.Light(chunk[0], chunk[1], chunk[2])
+				}
+			}
+			return light
+		})
+		if m == nil {
+			break
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+// Build makes the whole detail of one cell at one level: BuildChunk with
+// one job, never called off. It is for tests and tools.
 func Build(w *world.World, in Inputs, cell Cell, level Level) *CellMesh {
-	out := &CellMesh{Cell: cell, Level: level}
-	if level == Plain || level >= levels || in.Set == nil {
+	return BuildChunk(context.Background(), w, in, cell.Chunk(), []Job{{Cell: cell, Level: level, Parts: PartsAll}})[0]
+}
+
+// buildCell runs the recipes over one cell (Dress) and meshes the parts
+// asked for. It gives nil if stop said so on the way.
+func buildCell(w *world.World, in Inputs, j Job, stop func() bool, light func() Light) *CellMesh {
+	out := &CellMesh{Cell: j.Cell, Level: j.Level, Parts: j.Parts}
+	if j.Level == Plain || j.Level >= levels || in.Set == nil || j.Parts == 0 {
 		return out
 	}
-	d := Dress(w, in.Set, cell)
-	out.Blocks = d.Count
+	// The pieces need only the cell's own blocks.
+	d := dress(w, in.Set, j.Cell, j.Parts&PartShell != 0, stop)
+	if d == nil {
+		return nil
+	}
+	out.Blocks, out.Faces = d.Count, d.Faces
 	if d.Count == 0 {
 		return out
 	}
-	var light Light = FlatLight{}
-	if in.Light != nil {
-		ch := cell.Chunk()
-		light = in.Light(ch[0], ch[1], ch[2])
+	if j.Parts&PartShell != 0 {
+		out.Shell = meshShell(d, light(), j.Level)
+		if d.Stopped() {
+			return nil
+		}
 	}
-	out.Shell = meshShell(d, light, level)
-	if level >= Fine && in.Pieces != nil {
-		out.Pieces, out.Missing = meshPieces(d, in.Pieces, light, level == Fine)
-	} else if level >= Fine {
-		out.Missing = len(d.Places)
+	if j.Parts&PartPieces != 0 && j.Level >= Fine {
+		if in.Pieces != nil {
+			out.Pieces, out.Missing = meshPieces(d, in.Pieces, light(), j.Level == Fine)
+		} else {
+			out.Missing = len(d.Places)
+		}
+		if d.Stopped() {
+			return nil
+		}
+	}
+	if in.PaletteRows > 0 {
+		out.ShellArrays, out.PieceArrays = Vertices(out.Shell, in.PaletteRows), Vertices(out.Pieces, in.PaletteRows)
 	}
 	return out
 }

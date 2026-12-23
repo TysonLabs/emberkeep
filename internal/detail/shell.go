@@ -3,25 +3,36 @@ package detail
 // OWNER: MESHER. This file is the mesher of the small cubes. What is here
 // is a first, plain one that is correct and slow: one quad for every face
 // of a cube that can be seen, lit once at its middle. The real one joins
-// faces (also across shaded edges), lights each corner and holds the
-// budgets of docs/detail.md. Keep meshShell's signature and what it
-// promises.
+// faces (also across shaded edges), lights them from a grid of points and
+// holds the budgets of docs/detail.md. Keep meshShell's signature and
+// what it promises; TestEveryCellIsClosedByItself and the tests beside
+// it must hold for any mesher.
 
 // meshShell gives the faces of the small cubes of a dressed cell, in
 // voxels from the cell's lowest corner.
 //
 // What it promises:
 //
-//   - A face of a cube shows if the cube next to it on that side is
-//     Empty. The cube next to it may be in the next block: a dressed one
-//     (also in the rim), or one without detail, which counts as full when
-//     it is opaque and whole and as empty otherwise.
+//   - Inside the cell, a face of a cube shows if the cube next to it on
+//     that side is Empty. The cube next to it may be in the next block:
+//     a dressed one, or one without detail, which counts as full when it
+//     is opaque and whole and as empty otherwise.
 //   - Backing: where a dressed block has an Empty cube against a block
 //     without detail that is opaque (whole or holed), the face of that
 //     block shows through the gap. It is drawn here, in the block's base
 //     material (Dressed.Backing), because the chunk mesher hides it.
+//   - Every cell is closed by itself. A dressed block of the rim (the
+//     next cell) counts as a WHOLE block, whatever its cubes are: the
+//     cell's cubes draw no face against it, and through an Empty cube of
+//     the cell its face is drawn as backing, in the material of the rim
+//     block's cube there, or its base material where that cube is Empty
+//     too. So the face on a cell's border is drawn by the cell that has
+//     the gap, exactly once, and no cell needs the next one to be drawn
+//     in detail, or at the same level, to have no hole.
 //   - Only the cell's own blocks give faces; the rim is only looked at.
 //   - At Coarse, cubes are taken two by two by two (Grid.coarse).
+//   - It asks d.Stopped() once for each layer of blocks and returns at
+//     once when that is true.
 //   - The quads come in the same order every time.
 func meshShell(d *Dressed, light Light, level Level) []Quad {
 	step := 1
@@ -56,10 +67,18 @@ func meshShell(d *Dressed, light Light, level Level) []Quad {
 				l[a]++
 			}
 		}
-		if b := d.Block(l[0], l[1], l[2]); b != nil {
+		b := d.Block(l[0], l[1], l[2])
+		if b != nil && inCell(l[0], l[1], l[2]) {
 			return grid(b).At(c[0], c[1], c[2]) != Empty, Empty
 		}
 		m, holed := d.Backing(l[0], l[1], l[2])
+		if b != nil {
+			// A dressed block of the next cell: whole to us, and drawn
+			// through our gaps in its own cube's material.
+			if own := grid(b).At(c[0], c[1], c[2]); own != Empty {
+				m = own
+			}
+		}
 		return m != Empty && !holed, m
 	}
 	origin := d.Cell.Origin()
@@ -77,6 +96,9 @@ func meshShell(d *Dressed, light Light, level Level) []Quad {
 		out = append(out, q)
 	}
 	for y := 0; y < CellSize; y++ {
+		if d.Stopped() {
+			return nil
+		}
 		for z := 0; z < CellSize; z++ {
 			for x := 0; x < CellSize; x++ {
 				b := d.Block(x, y, z)

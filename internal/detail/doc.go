@@ -10,7 +10,13 @@
 //	Dress        every dressed block's Grid and Placements (cell.go)
 //	meshShell    the Grids' faces as Quads                 (shell.go)
 //	meshPieces   the placed Pieces' faces as Quads         (piecequads.go)
-//	Build        all of it, for one cell at one Level      (build.go)
+//	BuildChunk   all of it, for cells of one chunk: the
+//	             background job, which can be called off  (build.go)
+//	Build        the same for one whole cell, for tests    (build.go)
+//
+// Every cell is closed by itself (shell.go): it is drawn in detail or as
+// plain blocks whatever the cells round it are. After an edit the cells
+// of CellsNear are forgotten (cell.go).
 //
 // Recipes live in internal/detail/dress, one file each, and register
 // themselves. This package must not import a graphics library, nor

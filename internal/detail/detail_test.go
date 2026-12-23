@@ -1,6 +1,8 @@
 package detail
 
 import (
+	"context"
+	"math"
 	"reflect"
 	"testing"
 
@@ -311,5 +313,504 @@ func TestMaterials(t *testing.T) {
 	}
 	if !BaseOf(world.LitWindow).Def().Glow {
 		t.Error("a lit window's base material does not glow")
+	}
+}
+
+// grooved is full with the outermost layers of cubes taken from every
+// side that is open: deep layers, from every block or (every false) from
+// every other one, so that across a border a gap meets a gap, a gap a
+// cube, and a cube a gap. It reads all 26 blocks round its own, as a
+// recipe may: where one of them is dirt it uses another material.
+type grooved struct {
+	full
+	deep  int
+	every bool
+}
+
+func (g grooved) Dress(c *Context, out *Block) {
+	m := g.m
+	for dy := -1; dy <= 1; dy++ {
+		for dz := -1; dz <= 1; dz++ {
+			for dx := -1; dx <= 1; dx++ {
+				if c.At(dx, dy, dz) == world.Dirt {
+					m = Iron
+				}
+			}
+		}
+	}
+	out.Grid.Fill(m)
+	if !g.every && (c.X+c.Y+c.Z)%2 != 0 {
+		return
+	}
+	for i := range Sides {
+		s := &Sides[i]
+		if !c.Open(s.Normal[0], s.Normal[1], s.Normal[2]) {
+			continue
+		}
+		lo, hi := [3]int{}, [3]int{Cubes, Cubes, Cubes}
+		if s.Normal[s.Axis] > 0 {
+			lo[s.Axis] = Cubes - g.deep
+		} else {
+			hi[s.Axis] = g.deep
+		}
+		out.Grid.Box(lo, hi, Empty)
+	}
+}
+
+// wall is a wall of stone, 2 thick and 5 high, that runs through three
+// cells from west to east, with dirt behind a part of it and a second
+// wall that meets it at a corner on the border of two cells.
+func wall() *world.World {
+	w := new(world.World)
+	o := floorCell.Origin()
+	for x := -6; x < CellSize+6; x++ {
+		for y := 2; y < 7; y++ {
+			w.Set(o[0]+x, o[1]+y, o[2]+5, world.Stone)
+			w.Set(o[0]+x, o[1]+y, o[2]+6, world.Stone)
+			if x%5 == 0 {
+				w.Set(o[0]+x, o[1]+y, o[2]+4, world.Dirt)
+			}
+		}
+	}
+	for z := 7; z < CellSize+4; z++ {
+		for y := 2; y < 7; y++ {
+			w.Set(o[0]+CellSize-1, o[1]+y, o[2]+z, world.Stone)
+			w.Set(o[0]+CellSize, o[1]+y, o[2]+z, world.Stone)
+		}
+	}
+	return w
+}
+
+// Every cell is closed by itself: with only this cell drawn in detail,
+// and every cell round it drawn as plain whole blocks (or at another
+// level, or not at all), no gap of its detail opens on the inside of a
+// block. Wherever a gap of the cell meets something solid there is
+// exactly one face, and wherever a cube of the cell meets the open air.
+// It must hold for any mesher.
+func TestEveryCellIsClosedByItself(t *testing.T) {
+	w := wall()
+	for _, g := range []grooved{{full{"stone", testRed}, 1, true}, {full{"stone", testRed}, 1, false}, {full{"stone", testRed}, 2, true}, {full{"stone", testRed}, 2, false}} {
+		set := NewSetOf(map[world.BlockID]Recipe{world.Stone: g})
+		for _, cell := range []Cell{floorCell, {floorCell[0] + 1, floorCell[1], floorCell[2]}, {floorCell[0] - 1, floorCell[1], floorCell[2]}, {floorCell[0], floorCell[1], floorCell[2] + 1}} {
+			for _, level := range []Level{Coarse, Fine} {
+				d := Dress(w, set, cell)
+				if d.Count == 0 {
+					t.Fatalf("cell %v has no dressed block", cell)
+				}
+				checkClosed(t, w, d, level, meshShell(d, FlatLight{}, level))
+			}
+		}
+	}
+}
+
+// checkClosed checks the quads of a cell's shell against its cubes.
+func checkClosed(t *testing.T, w *world.World, d *Dressed, level Level, quads []Quad) {
+	t.Helper()
+	step := 1
+	if level == Coarse {
+		step = 2
+	}
+	unit := 2 * step // a cube's side in voxels
+	drawn := map[[4]int]int{}
+	for i := range quads {
+		q, s := &quads[i], &Sides[quads[i].Side]
+		if int(q.W)%unit != 0 || int(q.H)%unit != 0 {
+			t.Fatalf("quad %+v is not whole cubes", *q)
+		}
+		for u := 0; u < int(q.W); u += unit {
+			for v := 0; v < int(q.H); v += unit {
+				at := [3]int{int(q.At[0]), int(q.At[1]), int(q.At[2])}
+				at[s.RightAxis] += u
+				at[s.UpAxis] += v
+				drawn[[4]int{at[0], at[1], at[2], int(q.Side)}]++
+			}
+		}
+	}
+	grid := func(b *Block) *Grid {
+		if level != Coarse {
+			return &b.Grid
+		}
+		g := b.Grid.coarse()
+		return &g
+	}
+	o := d.Cell.Origin()
+	// solid says whether the cube c of block l is solid, with every block
+	// outside the cell taken as the plain whole block it is drawn as when
+	// its own cell has no detail.
+	solid := func(l, c [3]int) bool {
+		for a := 0; a < 3; a++ {
+			if c[a] < 0 {
+				c[a] += Cubes
+				l[a]--
+			} else if c[a] >= Cubes {
+				c[a] -= Cubes
+				l[a]++
+			}
+		}
+		if b := d.Block(l[0], l[1], l[2]); b != nil && inCell(l[0], l[1], l[2]) {
+			return grid(b).At(c[0], c[1], c[2]) != Empty
+		}
+		return covers(w, o[0]+l[0], o[1]+l[1], o[2]+l[2])
+	}
+	wanted := map[[4]int]bool{}
+	for y := 0; y < CellSize; y++ {
+		for z := 0; z < CellSize; z++ {
+			for x := 0; x < CellSize; x++ {
+				b := d.Block(x, y, z)
+				if b == nil {
+					continue
+				}
+				g, l := grid(b), [3]int{x, y, z}
+				for cy := 0; cy < Cubes; cy += step {
+					for cz := 0; cz < Cubes; cz += step {
+						for cx := 0; cx < Cubes; cx += step {
+							c := [3]int{cx, cy, cz}
+							filled := g.At(cx, cy, cz) != Empty
+							for side := range Sides {
+								s := &Sides[side]
+								next := c
+								next[s.Axis] += s.Normal[s.Axis] * step
+								if filled == solid(l, next) {
+									continue
+								}
+								// A face is wanted between the two: the
+								// cube's own, or what is behind the gap,
+								// looking back.
+								key := [4]int{(l[0]*Cubes + c[0]) * 2, (l[1]*Cubes + c[1]) * 2, (l[2]*Cubes + c[2]) * 2, side}
+								if s.Normal[s.Axis] > 0 {
+									key[s.Axis] += unit
+								}
+								if !filled {
+									key[3] = Opposite(side)
+								}
+								wanted[key] = true
+								if n := drawn[key]; n != 1 {
+									t.Fatalf("cell %v at %v: block %v cube %v side %d (cube filled: %v): %d faces drawn, want 1", d.Cell, level, l, c, side, filled, n)
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if total := 0; true {
+		for _, n := range drawn {
+			total += n
+		}
+		if total != len(wanted) {
+			t.Errorf("cell %v at %v: %d faces drawn, %d wanted: some are hidden, or drawn twice", d.Cell, level, total, len(wanted))
+		}
+	}
+}
+
+// A face on the border of two cells is drawn by the cell that has the
+// gap, in the material of the other cell's cube: so two cells that are
+// both drawn in detail never draw the same face twice, and the colour is
+// the right one.
+func TestTheFaceOnABorderIsDrawnByTheCellWithTheGap(t *testing.T) {
+	w := new(world.World)
+	o := floorCell.Origin()
+	// Two stone blocks side by side across the border of two cells, on
+	// their own. The first (odd) keeps its cubes; the second is grooved.
+	w.Set(o[0]+CellSize-1, o[1]+3, o[2]+3, world.Stone)
+	w.Set(o[0]+CellSize, o[1]+3, o[2]+3, world.Stone)
+	g := grooved{full{"stone", testRed}, 1, false}
+	if (o[0]+CellSize-1+o[1]+3+o[2]+3)%2 == 0 {
+		t.Fatal("the test's first block is the grooved one")
+	}
+	in := Inputs{Set: NewSetOf(map[world.BlockID]Recipe{world.Stone: g})}
+	whole, gap := Build(w, in, floorCell, Fine), Build(w, in, Cell{floorCell[0] + 1, floorCell[1], floorCell[2]}, Fine)
+	count := func(m *CellMesh, side int, plane int16) (n int) {
+		for _, q := range m.Shell {
+			if int(q.Side) == side && q.At[0] == plane {
+				if q.Mat != testRed {
+					t.Errorf("a face on the border has material %v, want the cube's own", q.Mat.Def().Name)
+				}
+				n++
+			}
+		}
+		return n
+	}
+	// The whole block's east face is at its cell's far side: its cell
+	// draws none of it. The grooved block's cell draws what shows of it:
+	// the ring of gaps round the block's west side, looking east.
+	if n := count(whole, 0, CellSize*Voxels); n != 0 {
+		t.Errorf("the cell of the whole block draws %d faces on the border, want 0", n)
+	}
+	if n, want := count(gap, 0, 0), Cubes*Cubes-(Cubes-2)*(Cubes-2); n != want {
+		t.Errorf("the cell with the gaps draws %d faces of the next cell's block, want %d", n, want)
+	}
+	if n := count(gap, 1, 0); n != 0 {
+		t.Errorf("the cell with the gaps draws %d of its own faces against the next cell's block, want 0", n)
+	}
+}
+
+// After an edit the client forgets the cells of CellsNear, and keeps the
+// others. A kept cell must be what a fresh Build gives: also for an edit
+// two blocks from the cell, across a border, on a diagonal.
+func TestAnEditChangesOnlyTheCellsNearIt(t *testing.T) {
+	set := NewSetOf(map[world.BlockID]Recipe{world.Stone: grooved{full{"stone", testRed}, 1, false}})
+	in := Inputs{Set: set}
+	o := floorCell.Origin()
+	var cells []Cell
+	for dy := -1; dy <= 1; dy++ {
+		for dz := -1; dz <= 1; dz++ {
+			for dx := -1; dx <= 1; dx++ {
+				cells = append(cells, Cell{floorCell[0] + dx, floorCell[1] + dy, floorCell[2] + dz})
+			}
+		}
+	}
+	changed, far := 0, 0
+	for _, b := range []world.BlockID{world.Dirt, world.Air, world.Water} {
+		// Edits at and near the corner where eight cells meet, and along
+		// the wall.
+		for _, e := range [][3]int{{0, 2, 5}, {1, 2, 5}, {2, 3, 6}, {-1, 2, 5}, {-2, 4, 6}, {-3, 2, 5}, {1, 1, 4}, {2, 1, 7}, {-2, 7, 7}, {CellSize + 1, 1, 4}, {CellSize + 2, 7, 4}, {5, 0, 3}, {5, 1, 3}, {5, 2, 3}, {15, 2, 7}, {17, 3, 8}} {
+			w := wall()
+			at := [3]int{o[0] + e[0], o[1] + e[1], o[2] + e[2]}
+			before := map[Cell]*CellMesh{}
+			for _, c := range cells {
+				before[c] = Build(w, in, c, Fine)
+			}
+			w.Set(at[0], at[1], at[2], b)
+			near := map[Cell]bool{}
+			for _, c := range CellsNear([][3]int{at}) {
+				near[c] = true
+			}
+			for _, c := range cells {
+				same := reflect.DeepEqual(before[c], Build(w, in, c, Fine))
+				if !same {
+					changed++
+					if c.Distance([3]float64{float64(at[0]) + 0.5, float64(at[1]) + 0.5, float64(at[2]) + 0.5}) >= 1 {
+						far++
+					}
+				}
+				if !same && !near[c] {
+					t.Errorf("%v put at %v changes cell %v, which CellsNear does not name", b, e, c)
+				}
+			}
+		}
+	}
+	if changed == 0 || far == 0 {
+		t.Errorf("%d cells changed, %d of them more than a block from the edit: the test tests nothing", changed, far)
+	}
+	// The list itself: sorted, each once, EditReach on every axis.
+	got := CellsNear([][3]int{{o[0] + 1, o[1] + 20, o[2] + 14}, {o[0] + 1, o[1] + 20, o[2] + 14}})
+	want := []Cell{{55, 5, 56}, {56, 5, 56}, {55, 5, 57}, {56, 5, 57}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("CellsNear: %v, want %v", got, want)
+	}
+	if len(CellsNear([][3]int{{o[0] + 2, o[1] + 20, o[2] + 13}})) != 1 || CellsNear(nil) != nil {
+		t.Error("CellsNear names cells further than EditReach, or some for no edit")
+	}
+}
+
+// nosy claims a block by a block that only touches its corner.
+type nosy struct{ full }
+
+func (nosy) Claims(c *Context) bool { return c.At(1, 1, 0) == world.Air }
+
+// Claims may read only the block and the six that touch its sides: the
+// chunk mesher splits a chunk's faces by it, and an edit meshes again no
+// chunk on a diagonal.
+func TestClaimsReadsOnlyTheBlocksThatTouchItsSides(t *testing.T) {
+	w := floor(world.Stone)
+	o := floorCell.Origin()
+	ok := NewSetOf(map[world.BlockID]Recipe{world.Stone: grooved{full{"stone", testRed}, 1, true}})
+	if r, c := ok.For(w, o[0]+3, o[1], o[2]+3); r == nil || c.At(1, 1, 1) != world.Air {
+		t.Error("Dress may read a block on a diagonal")
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("a Claims that reads a block on a diagonal does not panic")
+		}
+	}()
+	NewSetOf(map[world.BlockID]Recipe{world.Stone: nosy{full{"stone", testRed}}}).For(w, o[0]+3, o[1], o[2]+3)
+}
+
+// counted is a Light that counts how often it is asked.
+type counted struct{ n *int }
+
+func (c counted) At([3]float32, int) [3]uint8 { *c.n++; return [3]uint8{232, 0, 0} }
+
+// One job is one chunk's cells with one Light; it gives only the parts
+// asked for, and stops within a cell when it is called off.
+func TestBuildChunk(t *testing.T) {
+	w := floor(world.Stone)
+	o := floorCell.Origin()
+	for z := 0; z < CellSize; z++ { // a second cell of the chunk
+		for x := 0; x < CellSize; x++ {
+			w.Set(o[0]+CellSize+x, o[1], o[2]+z, world.Stone)
+		}
+	}
+	dot, err := ReadPiece("dot.json", []byte(`{"$schema_version": 1, "name": "dot", "size": [2, 2, 2], "anchor": [0, 0, 0],
+		"palette": [{"key": "a", "material": "iron"}], "layers": [["aa", "aa"], ["aa", "aa"]]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lib, _ := NewLibrary(dot)
+	lights, asked := 0, 0
+	in := Inputs{Set: NewSetOf(map[world.BlockID]Recipe{world.Stone: sunk{full{"stone", testRed}}}), Pieces: lib, PaletteRows: 1,
+		Light: func(cx, cy, cz int) Light {
+			if [3]int{cx, cy, cz} != floorCell.Chunk() {
+				t.Errorf("the light of chunk %d, %d, %d was asked for", cx, cy, cz)
+			}
+			lights++
+			return counted{&asked}
+		}}
+	next := Cell{floorCell[0] + 1, floorCell[1], floorCell[2]}
+	jobs := []Job{{floorCell, Full, PartsAll}, {next, Full, PartPieces}, {next, Coarse, PartShell}}
+	got := BuildChunk(context.Background(), w, in, floorCell.Chunk(), jobs)
+	if len(got) != 3 || lights != 1 || asked == 0 {
+		t.Fatalf("%d meshes from %d Lights asked %d times, want 3 from 1", len(got), lights, asked)
+	}
+	whole := Build(w, in, next, Full)
+	if got[1].Shell != nil || got[1].ShellArrays != nil || !reflect.DeepEqual(got[1].Pieces, whole.Pieces) || len(got[1].Pieces) == 0 || got[1].Parts != PartPieces {
+		t.Errorf("a job for the pieces alone: %d shell quads and %d of pieces, want 0 and %d", len(got[1].Shell), len(got[1].Pieces), len(whole.Pieces))
+	}
+	if got[2].Pieces != nil || len(got[2].Shell) == 0 || got[2].Blocks != CellSize*CellSize || got[2].Faces == 0 {
+		t.Errorf("a job for the shell alone: %+v", got[2])
+	}
+	// The floor's top and bottom, and the two ends the next cell's floor
+	// does not hide.
+	if want := 2*CellSize*CellSize + 3*CellSize; got[0].Faces != want {
+		t.Errorf("%d sides of the floor's blocks can be seen, want %d", got[0].Faces, want)
+	}
+	if n := 0; true {
+		for _, a := range got[0].ShellArrays {
+			n += a.Quads()
+		}
+		if n != len(got[0].Shell) || len(got[0].PieceArrays) == 0 {
+			t.Errorf("the vertex arrays hold %d of %d shell quads, and the pieces %d arrays", n, len(got[0].Shell), len(got[0].PieceArrays))
+		}
+	}
+	// Called off before it starts, and in the middle of the second cell.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if got := BuildChunk(ctx, w, in, floorCell.Chunk(), jobs); len(got) != 0 {
+		t.Errorf("called off before the start: %d meshes", len(got))
+	}
+	ctx, cancel = context.WithCancel(context.Background())
+	first := true
+	in.Light = func(int, int, int) Light { return FlatLight{} }
+	in.Set = NewSetOf(map[world.BlockID]Recipe{world.Stone: stopper{sunk{full{"stone", testRed}}, func(c *Context) {
+		if c.X > next.Origin()[0] && first { // past the first cell's rim
+			first = false
+			cancel()
+		}
+	}}})
+	got = BuildChunk(ctx, w, in, floorCell.Chunk(), []Job{{floorCell, Fine, PartsAll}, {next, Fine, PartsAll}, {floorCell, Coarse, PartsAll}})
+	if len(got) != 1 || got[0].Cell != floorCell || len(got[0].Shell) == 0 {
+		t.Errorf("called off in the second cell: %d meshes, want the first cell's alone", len(got))
+	}
+	cancel()
+	defer func() {
+		if recover() == nil {
+			t.Error("a cell of another chunk does not panic")
+		}
+	}()
+	BuildChunk(context.Background(), w, in, floorCell.Chunk(), []Job{{Cell{1, 1, 1}, Fine, PartsAll}})
+}
+
+// stopper runs a function before it dresses a block of the cell proper.
+type stopper struct {
+	sunk
+	before func(*Context)
+}
+
+func (s stopper) Dress(c *Context, out *Block) {
+	if c.Y == floorCell.Origin()[1] {
+		s.before(c)
+	}
+	s.sunk.Dress(c, out)
+}
+
+// Between Full and Fine only the pieces are made again.
+func TestRemake(t *testing.T) {
+	for _, c := range []struct {
+		from, to Level
+		want     Parts
+	}{
+		{Plain, Full, PartsAll}, {Plain, Fine, PartsAll}, {Plain, Coarse, PartShell},
+		{Fine, Full, PartPieces}, {Full, Fine, PartPieces},
+		{Coarse, Fine, PartsAll}, {Full, Coarse, PartsAll}, {Fine, Coarse, PartsAll},
+		{Fine, Fine, 0}, {Coarse, Coarse, 0}, {Coarse, Plain, PartShell}, {Full, Plain, PartsAll},
+	} {
+		if got := Remake(c.from, c.to); got != c.want {
+			t.Errorf("from %v to %v: parts %b, want %b", c.from, c.to, got, c.want)
+		}
+	}
+}
+
+// The vertex arrays are two triangles a quad with no index array, and a
+// large mesh is cut into arrays one upload can take.
+func TestVertices(t *testing.T) {
+	w := floor(world.Stone)
+	m := Build(w, Inputs{Set: NewSetOf(map[world.BlockID]Recipe{world.Stone: full{"stone", testRed}})}, floorCell, Fine)
+	if m.ShellArrays != nil {
+		t.Error("vertex arrays were made without a palette")
+	}
+	const rows = 4
+	arrays := vertices(m.Shell, rows, 1000)
+	if want := (len(m.Shell) + 999) / 1000; len(arrays) != want {
+		t.Fatalf("%d arrays for %d quads, want %d", len(arrays), len(m.Shell), want)
+	}
+	i := 0
+	for _, a := range arrays {
+		if a.Quads() > 1000 || len(a.UVs) != a.Quads()*12 || len(a.Colours) != a.Quads()*24 || a.Bytes() != a.Quads()*144 {
+			t.Fatalf("an array of %d quads, %d texture coordinates, %d colour bytes, %d bytes", a.Quads(), len(a.UVs), len(a.Colours), a.Bytes())
+		}
+		for k := 0; k < a.Quads(); k, i = k+1, i+1 {
+			q := &m.Shell[i]
+			c := q.Corners()
+			for v, corner := range [6]int{0, 1, 2, 0, 2, 3} {
+				if got := [3]float32(a.Positions[k*18+v*3:]); got != c[corner] {
+					t.Fatalf("quad %d vertex %d is at %v, want corner %d at %v", i, v, got, corner, c[corner])
+				}
+				if got := [3]uint8(a.Colours[k*24+v*4:]); got != q.Light[corner] || a.Colours[k*24+v*4+3] != 255 {
+					t.Fatalf("quad %d vertex %d has light %v, want %v", i, v, got, q.Light[corner])
+				}
+			}
+			if u, v := PaletteUV(q.Mat, rows); a.UVs[k*12] != u || a.UVs[k*12+11] != v {
+				t.Fatalf("quad %d has the wrong palette coordinate", i)
+			}
+		}
+	}
+	if i != len(m.Shell) {
+		t.Errorf("the arrays hold %d quads of %d", i, len(m.Shell))
+	}
+	if Vertices(nil, rows) != nil {
+		t.Error("no quads give arrays")
+	}
+	// raylib's index arrays are 16 bits: this is why there is none.
+	if ArrayQuads*6 > math.MaxInt32 || QuadBytes != 144 {
+		t.Error("QuadBytes is not 6 vertices of 24 bytes")
+	}
+}
+
+// The budget's edge: a cell is not made and freed again and again, and
+// every frame can upload something.
+func TestTheBudgetOfAPolicy(t *testing.T) {
+	for q := Low; q <= High; q++ {
+		p := PolicyFor(q)
+		if p.UploadBytes < ArrayQuads*QuadBytes {
+			t.Errorf("%v: a frame's upload budget of %d bytes is under one array (%d)", q, p.UploadBytes, ArrayQuads*QuadBytes)
+		}
+		if p.Jobs < 1 || p.Refill <= 0 || p.Refill >= 100 || p.MaxQuads <= 0 {
+			t.Errorf("%v: policy %+v", q, p)
+		}
+		inf := math.Inf(1)
+		if !p.Fits(190, inf) {
+			t.Errorf("%v: with nothing dropped a cell is not made", q)
+		}
+		if p.Fits(120, 120) || p.Fits(150, 120) || !p.Fits(100, 120) {
+			t.Errorf("%v: only a cell nearer than the frontier is made", q)
+		}
+		if p.Refilled(p.MaxQuads) || p.Refilled(p.MaxQuads*p.Refill/100) || !p.Refilled(p.MaxQuads*p.Refill/100-1) {
+			t.Errorf("%v: the refill mark is not at %d hundredths", q, p.Refill)
+		}
+	}
+	if PolicyFor(Off).Fits(0, math.Inf(1)) {
+		t.Error("detail off: a cell is made")
 	}
 }

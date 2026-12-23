@@ -69,17 +69,23 @@ type Policy struct {
 	// so a keeper who walks along a boundary does not make cells again
 	// and again.
 	Margin int
-	// MaxQuads is the most Quads the client holds at once, drawn or not.
-	// Over it, the cells farthest from the eye are freed first, and the
-	// farthest wanted cells are not made.
+	// MaxQuads is the most Quads the client holds at once, drawn or not:
+	// QuadBytes each on the graphics card. Over it, the cells farthest
+	// from the eye are freed first (Fits).
 	MaxQuads int
-	// BatchCells is the most cells made in one background job. Nothing
-	// writes to the world while a job runs (Light reads it), so a batch
-	// is how long an edit may have to wait.
-	BatchCells int
-	// HeldPlain is how many freed cells the client remembers as empty or
-	// over budget, so it does not ask for them every frame.
-	HeldPlain int
+	// Refill is the share of MaxQuads, in hundredths, that the quads
+	// held must fall under before a cell as far as one freed for the
+	// budget is made again (Fits, Refilled). It keeps a cell at the
+	// budget's edge from being made and freed frame after frame.
+	Refill int
+	// Jobs is the most background jobs (BuildChunk: one chunk's cells on
+	// one worker) that run at once.
+	Jobs int
+	// UploadBytes is the most vertex data sent to the graphics card for
+	// detail in one frame of play, the frame's first upload included.
+	// It is at least one Arrays (ArrayQuads * QuadBytes), so every frame
+	// can send something.
+	UploadBytes int
 }
 
 // PolicyFor gives the policy of a quality. High is the fixed distances of
@@ -87,13 +93,42 @@ type Policy struct {
 func PolicyFor(q Quality) Policy {
 	switch q {
 	case High:
-		return Policy{Reach: [levels]int{Coarse: 192, Fine: 96, Full: 48}, Margin: 8, MaxQuads: 1_500_000, BatchCells: 4, HeldPlain: 4096}
+		return Policy{Reach: [levels]int{Coarse: 192, Fine: 96, Full: 48}, Margin: 8, MaxQuads: 1_200_000, Refill: 90, Jobs: 4, UploadBytes: 2 << 20}
 	case Medium:
-		return Policy{Reach: [levels]int{Coarse: 128, Fine: 64, Full: 32}, Margin: 8, MaxQuads: 800_000, BatchCells: 2, HeldPlain: 4096}
+		return Policy{Reach: [levels]int{Coarse: 128, Fine: 64, Full: 32}, Margin: 8, MaxQuads: 600_000, Refill: 90, Jobs: 2, UploadBytes: 1 << 20}
 	case Low:
-		return Policy{Reach: [levels]int{Coarse: 64, Fine: 32, Full: 0}, Margin: 8, MaxQuads: 300_000, BatchCells: 1, HeldPlain: 4096}
+		return Policy{Reach: [levels]int{Coarse: 64, Fine: 32, Full: 0}, Margin: 8, MaxQuads: 250_000, Refill: 90, Jobs: 1, UploadBytes: 1 << 20}
 	}
 	return Policy{}
+}
+
+// ShellBudget is the most quads a shell may have for each side of a
+// dressed block that can be seen (Dressed.Faces, CellMesh.Faces), as the
+// mean over a cell, after joining: a hard limit that the mesher's and
+// every recipe's tests hold on walls as the Keep has them, not on a flat
+// floor of one material. A plain block's face is 1 before the chunk
+// mesher joins it. Proposed, not measured (docs/detail.md, "Budgets").
+var ShellBudget = [levels]int{Coarse: 2, Fine: 8, Full: 8}
+
+// Fits reports whether a cell dist blocks from the eye may be made.
+// frontier is the distance of the nearest cell that was freed, or not
+// made, for the budget (MaxQuads) since the quads held were last under
+// the refill mark (Refilled); +Inf if none was.
+//
+// A cell nearer than the frontier is made: it is worth more than what
+// the budget dropped, and making it frees the farthest cells held, which
+// moves the frontier in. A cell at the frontier or past it is not made
+// until Refilled. So at the budget's edge no cell is made and freed
+// again and again.
+func (p Policy) Fits(dist, frontier float64) bool {
+	return p.MaxQuads > 0 && dist < frontier
+}
+
+// Refilled reports whether the quads held are under the refill mark: the
+// client then forgets its frontier (Fits), and cells past it are made
+// again.
+func (p Policy) Refilled(held int) bool {
+	return held*100 < p.MaxQuads*p.Refill
 }
 
 // LevelAt gives the level of a cell whose nearest point is dist blocks

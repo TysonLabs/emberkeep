@@ -47,7 +47,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/world` | Block types (16-bit IDs, with each player's custom blocks from 256: `custom.go`), the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads, hearths and the caverns in the rock |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
-| `internal/detail` | The fine detail drawn over blocks (#459, [Fine detail](detail.md)): the grid of small cubes with several materials, the material table, recipes and their registry, pieces of 3 cm voxels (`data/pieces`), levels by distance, and a first mesher. The recipes are in `internal/detail/dress`, one a file. No graphics library dependency. The client does not draw it yet |
+| `internal/detail` | The fine detail drawn over blocks (#459, [Fine detail](detail.md)): the grid of small cubes with several materials, the material table, recipes and their registry, pieces of 3 cm voxels (`data/pieces`), levels by distance, the background job of one chunk's cells (`BuildChunk`), and a first mesher. The recipes are in `internal/detail/dress`, one a file. No graphics library dependency. The client does not draw it yet |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
@@ -757,10 +757,12 @@ In the client:
   nearest the camera go first.
 - A chunk's mesh has a third part, `Dressed` (`mesh.ChunkMesh`,
   `mesh.BuildLitWith`): the faces of the whole blocks a `mesh.Dresser`
-  says fine detail is drawn for (#459, [Fine detail](detail.md)), so
-  detail can take their place with no chunk meshed again. The game gives
-  no Dresser yet, so it is empty and every face is in `Opaque` as before.
-  `mesh.NewLighter` gives the packed light of a point for that detail.
+  says fine detail is drawn for (#459, [Fine detail](detail.md)), in
+  eight meshes, one for each cell of 16 blocks, so detail can take their
+  place cell by cell with no chunk meshed again. `ChunkMesh.Split` says a
+  Dresser was given. The game gives no Dresser yet, so `Dressed` is empty
+  and every face is in `Opaque` as before. `mesh.NewLighter` gives the
+  packed light of a point for that detail.
 - Each frame of loading, the main thread uploads finished meshes to the
   graphics card for 12 ms after the first one (`uploadBudget`,
   `cmd/emberkeep/upload.go`), so loading does not freeze the camera. The

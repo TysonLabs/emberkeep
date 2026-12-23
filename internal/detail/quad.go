@@ -91,3 +91,69 @@ func (q *Quad) Corners() [4][3]float32 {
 	}
 	return out
 }
+
+// Arrays is quads as the vertex arrays the graphics card takes: two
+// triangles a quad, six vertices, with NO index array (the client's
+// gpumesh.Upload takes none, and raylib's are 16 bits: 16,383 quads a
+// mesh at most). Build makes them on the worker, so the frame thread
+// only hands them to the card.
+//
+//   - Positions: 3 a vertex, in blocks from the cell's lowest corner.
+//   - UVs: 2 a vertex, the middle of the material's texel in the palette
+//     picture (PaletteUV).
+//   - Colours: 4 a vertex: the packed light (Code) and alpha 255, as the
+//     chunk mesher writes a whole block's.
+//
+// They are mesh.Mesh's Positions, UVs and Colors; detail has no Repeats
+// (the shader reads 0 for them) and no normals.
+type Arrays struct {
+	Positions []float32
+	UVs       []float32
+	Colours   []uint8
+}
+
+// QuadBytes is what one quad takes on the graphics card: 6 vertices of 12
+// bytes of position, 8 of palette coordinate and 4 of light.
+const QuadBytes = 6 * (12 + 8 + 4)
+
+// ArrayQuads is the most quads in one Arrays: about 0.6 MB, so that one
+// upload stays inside a frame's upload budget (Policy.UploadBytes) and a
+// large cell is sent over several frames.
+const ArrayQuads = 4096
+
+// Quads is how many quads the arrays hold.
+func (a *Arrays) Quads() int { return len(a.Positions) / 18 }
+
+// Bytes is what the arrays take on the graphics card.
+func (a *Arrays) Bytes() int { return a.Quads() * QuadBytes }
+
+// Vertices turns quads into vertex arrays for a palette picture rows
+// tall (Palette), at most ArrayQuads quads in each, in the quads' order.
+// No quads give nil.
+func Vertices(quads []Quad, rows int) []Arrays { return vertices(quads, rows, ArrayQuads) }
+
+func vertices(quads []Quad, rows, most int) []Arrays {
+	var out []Arrays
+	for len(quads) > 0 {
+		n := min(len(quads), most)
+		a := Arrays{
+			Positions: make([]float32, 0, n*18),
+			UVs:       make([]float32, 0, n*12),
+			Colours:   make([]uint8, 0, n*24),
+		}
+		for i := range quads[:n] {
+			q := &quads[i]
+			c := q.Corners()
+			u, v := PaletteUV(q.Mat, rows)
+			for _, k := range [6]int{0, 1, 2, 0, 2, 3} {
+				a.Positions = append(a.Positions, c[k][0], c[k][1], c[k][2])
+				a.UVs = append(a.UVs, u, v)
+				l := q.Light[k]
+				a.Colours = append(a.Colours, l[0], l[1], l[2], 255)
+			}
+		}
+		out = append(out, a)
+		quads = quads[n:]
+	}
+	return out
+}

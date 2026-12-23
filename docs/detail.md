@@ -6,9 +6,13 @@ after an edit, freed, budgeted and configured, and who owns which file.
 
 **Status.** The foundation is built: package `internal/detail` with its
 types, a first plain mesher and a first recipe; the chunk mesher's `Dressed`
-mesh; the light of a point (`mesh.Lighter`). The client does not draw
-detail yet: the game looks as before. Every number under "Budgets" is a
-first proposal and **not measured**. Part 1 of #459 measures them.
+meshes, one a cell; the light of a point (`mesh.Lighter`). The client does
+not draw detail yet: the game looks as before. Every number under "Budgets"
+is a proposal and **not measured**. Part 1 of #459 measures them.
+
+A review of this contract on 2026-12-23 changed it before any builder
+started. What it found, and what was not taken from it, is at the end:
+"The review of 2026-12-23".
 
 ## The fixed decisions
 
@@ -31,7 +35,8 @@ These come from the epic and are not open here.
 
 The unit of detail is the **cell**: 16 blocks a side (`detail.CellSize`),
 so a chunk is 2 x 2 x 2 cells. A cell is made, levelled, drawn and freed
-as one.
+as one. Each cell is drawn in detail or as plain blocks **on its own**:
+nothing about a cell depends on how the cell next to it is drawn.
 
 ```
 world blocks + Keep plan
@@ -44,14 +49,16 @@ Dressed
    |  meshShell        the Grids' faces as Quads        (MESHER)
    |  meshPieces       the placed Pieces' faces as Quads (PIECES)
    v
-CellMesh               []Quad: place, side, size, material, light at 4 corners
+CellMesh               Shell and Pieces, as []Quad and as vertex arrays
    |  cmd/emberkeep    upload, draw by level, free       (ENGINE)
    v
 the screen, through the block shader and the palette texture
 ```
 
-`detail.Build(w, inputs, cell, level)` runs all of it for one cell. It
-never touches the graphics card and it has no state.
+`detail.BuildChunk(ctx, w, inputs, chunk, jobs)` runs all of it for cells
+of one chunk, on one goroutine, with one light. `detail.Build(w, inputs,
+cell, level)` is the same for one whole cell, for tests and tools. Neither
+touches the graphics card, and neither has state.
 
 ## How detail takes the place of a block's own faces
 
@@ -60,38 +67,76 @@ not be drawn while its detail is, and must be drawn whenever its detail is
 not. Detail changes with distance, so the chunk must not be meshed again
 each time.
 
-**The chunk mesher splits its faces in two** (`mesh.BuildLitWith`,
+**The chunk mesher splits its faces** (`mesh.BuildLitWith`,
 `mesh.ChunkMesh`):
 
 - `Opaque` holds the faces of blocks without detail, and every parted
   block, as today.
-- `Dressed` holds the plain faces of the dressed blocks: the same faces,
-  the same light, joined among themselves. The mesher asks one question a
-  face, `mesh.Dresser` = `detail.Set.Dresses`.
+- `Dressed` holds the plain faces of the dressed blocks, in **eight
+  parts, one a cell** (`ChunkMesh.Dressed[i]` is the cell
+  `detail.CellsOf(chunk)[i]`; `mesh.DressedPart`). The same faces, the same
+  light, joined among themselves within their cell. The mesher asks one
+  question a face, `mesh.Dresser` = `detail.Set.Dresses`.
+- `Split` says a Dresser was given.
 
-The client draws `Opaque` always. For each chunk it draws **either**
-`Dressed` **or** the chunk's cell meshes, never both:
+The client draws `Opaque` always. For **each cell** it draws **either**
+the cell's part of `Dressed` **or** the cell's detail, never both:
 
-- the cells' meshes, when every cell of the chunk that has dressed blocks
-  has a mesh ready;
-- else `Dressed`: too far, not made yet, over budget, or detail is off.
+- the cell's detail, when the cell has a mesh ready, at any level;
+- else its part of `Dressed`: too far, not made yet, just edited, over
+  budget, or detail is off.
 
-So a chunk never shows a hole, the swap costs nothing, and "fall back to
-today's drawing" is drawing one mesh that is already on the card. With
-detail off the Dresser is nil, `Dressed` is empty and the chunk mesh is
-byte for byte today's.
+The swap costs nothing, and "fall back to today's drawing" is drawing one
+mesh that is already on the card. With detail off the Dresser is nil,
+`Dressed` is empty and the chunk mesh is byte for byte today's.
+
+Three things follow from the parts, and ENGINE relies on them:
+
+- **A part with no vertices is a cell with nothing to dress.** No detail
+  is ever asked for, built or remembered for it. The client never builds
+  a cell to learn that it is empty. (Counted at the baker's house in the
+  review: of 8,676 cells within 192 blocks, 1,197 have a dressed block.)
+- **The cells of a chunk whose mesh has `Split` false are not drawn**, and
+  none are made. Its faces are all in `Opaque`, and detail over them would
+  fight with them. See "Every way a chunk is meshed".
+- **Draw calls.** A chunk in reach has up to 8 more meshes to draw. Part 1
+  counts them. ENGINE may send the eight parts of a chunk that is far out
+  of reach as one mesh, and mesh that chunk again when it comes into
+  reach.
 
 A dressed block still **hides its neighbours' faces** in the chunk mesh
 and still **casts a shadow** as a whole block. Its detail may have gaps
-(a recessed panel). Two rules close them:
+(a recessed panel). Three rules close them. Together they are the promise
+**every cell is closed by itself**:
 
-- Between two dressed blocks, each draws its own cube faces against the
-  other's Empty cubes, also across a cell's edge: `Dress` runs the recipes
-  on one block round the cell (the rim) so the mesher knows what is there.
+- **Inside a cell**, between two dressed blocks, each draws its own cube
+  faces against the other's Empty cubes.
 - **Backing.** Against a block without detail that is opaque, the detail
   mesher draws that block's face through the gap, in the block's base
   material (`detail.BaseOf`: the mean colour of its side tile). The chunk
   mesher hides that face, so nobody else draws it.
+- **On a cell's border a dressed block of the next cell counts as a whole
+  block.** The cell's own cubes draw no face against it. Through an Empty
+  cube of the cell, the next cell's block is drawn as backing: in the
+  material of its own cube there (`Dress` runs the recipes on one block
+  round the cell, the rim, so the mesher knows it), or in its base
+  material where that cube is Empty too. So **a face on a border is drawn
+  by the cell that has the gap**, exactly once.
+
+So a cell in detail next to a cell drawn plain, at another level, not
+loaded, or just edited shows no hole, and two cells in detail never draw
+one face twice. `TestEveryCellIsClosedByItself` holds it for any mesher:
+with one cell in detail and whole plain blocks all round, every gap that
+meets something solid has exactly one face.
+
+**The mark this leaves, accepted.** Where a recess runs on across a
+cell's border (a mortar joint, a recessed panel), both cells have a gap
+there, and each draws the other's block in its base material: a sheet as
+deep as the recess (6 cm) across it, every 16 blocks. It is needed
+whenever the next cell is plain, and it is drawn always, so that no cell
+has to know its neighbours. If part 1's pictures show it, the sheets
+become a list of their own in `CellMesh` that ENGINE draws only on a side
+whose next cell is not in detail.
 
 ### Which blocks are dressed
 
@@ -109,22 +154,71 @@ and still **casts a shadow** as a whole block. Its detail may have gaps
 - a recipe claims it: first a **place's** recipe whose box holds it, then
   its **block type's** recipe.
 
+Whether a block is dressed depends **only on the block and the six blocks
+that touch its sides**. That is why `Claims` may read no other
+(`Context.At` panics in `Claims` on a diagonal): an edit meshes again the
+chunks of the changed block and of those six (`build.ChunksOf`), and no
+chunk on a diagonal, so the split of `Opaque` and `Dressed` is always
+right after an edit.
+
 ### Edits
 
-- An edit meshes again its chunk, and the chunk next door for a block on a
-  border (`build.ChunksOf`), with the chunks whose light may change. The
-  client drops the cell meshes of exactly those chunks and makes them again
-  (ENGINE: `detailForget(chunks)`, called where `scene.remesh` and
-  `scene.queue` are). Until they are ready the chunk draws its `Dressed`
-  mesh: the new chunk mesh, so the edit shows at once.
-- That is why a recipe may read the world only **one block** from its own
-  (`detail.Reach`; `Context.At` panics past it): one block is as far as an
-  edit is sure to reach a cell.
+What a cell's detail is depends on the blocks up to **two blocks** from
+the cell, diagonals too (`detail.EditReach`): the cell reads its rim, and
+a rim block's recipe reads one block further (`detail.Reach`). That is
+further than the chunks an edit meshes again. So detail has its own list:
+
+- **`detail.CellsNear(changed)`** gives the cells to **forget** for a set
+  of changed blocks. ENGINE needs the changed blocks, not only the
+  chunks, at every place the world changes: the player's own edit
+  (`scene.remesh`), a server change (`scene.queue`), and a carve, chip or
+  regrowth. A forgotten cell draws its part of `Dressed` **at once**, and
+  is made again. `TestAnEditChangesOnlyTheCellsNearIt` holds that every
+  cell not in the list is what a fresh build gives.
+- **Only those cells fall to plain.** The other cells of the chunk keep
+  their detail through the chunk's new mesh: their part of `Dressed` has
+  the same faces as before.
+- **Light.** The chunks an edit meshes again only for their light (a
+  glowing block came or went, `build.ChangedIn`) have cells whose light is
+  old. ENGINE makes those cells again and **keeps the old mesh drawn**
+  until the new one is ready (**refresh**, not forget).
+- **A cell is not made while its chunk waits to be meshed, is being
+  meshed, or is held.** The cell and the chunk's mesh must be of the same
+  world. A chunk is held while the player's placed block pops in
+  (`buildfx.Pops.Hold`): the block is already in the world, and the
+  chunk's old mesh is drawn under the pop. Its forgotten cells draw the
+  old part of `Dressed` (without the new block) until `Release` meshes
+  the chunk; then they are made. So a placed block is never drawn twice,
+  and only the cells at the edit (1 to 8, mostly 1) go plain and come
+  back.
+- **The workshop's slicer** (#296) meshes the workshop's chunk from a
+  copy of the world without its hidden layers. The Dresser is handed the
+  world being meshed (`mesh.Dresser`'s first argument), so the split is of
+  that copy. While a slice is shown, **the cells of the workshop's chunk
+  are not made or drawn**: the chunk shows its `Dressed` parts. Changing
+  the slice forgets them.
 - A place's recipe claims a block only while the block is the type its
   plan laid there. A changed block falls to its type's recipe, or to plain.
 - A block type's recipe follows the blocks as they now are: what a player
   builds from plaster, timber, roof tile, stone and planks is dressed like
   the Keep's. Nothing is stored for it.
+
+### Every way a chunk is meshed
+
+Detail needs **every** chunk meshed with the Dresser. The client meshes
+chunks in five places, and today only two go through `scene.builder()`:
+
+| Where | Today |
+|---|---|
+| The first load (`startInitialMeshing`, `main.go`) | its own `build` argument |
+| The L key, the look changes (`main.go`, "a chunk being meshed in the old look") | `sc.look.build()` |
+| Arriving in another world (`main.go`) | `sc.look.build()` |
+| The player's own edit (`scene.remesh`) | `scene.builder()` |
+| The background queue (`scene.start`, `remesh.go`) | `scene.builder()` |
+
+ENGINE makes **one function** that gives the `mesh.Builder` from the look,
+the slice and the Dresser, and uses it in all five. `ChunkMesh.Split` is
+the guard: a chunk meshed without the Dresser draws no cells.
 
 ## Recipes
 
@@ -154,6 +248,8 @@ type Place interface { Recipe; Bounds() (lo, hi [3]int) }
    `Context.Hash(salt)`. The same world gives the same detail on every
    machine and on any goroutine.
 2. **One block's reach.** Read the world through the `Context` only.
+   `Dress` may read the 26 blocks round its own. `Claims` may read only
+   the block and the six that touch its sides.
 3. **Stay close to the solid shape.** `Dress` may take cubes only from the
    outermost layer of a side that is `Open`. So detail is never more than
    one cube (1/8 block) inside what a body bumps into, and never outside
@@ -171,8 +267,21 @@ type Place interface { Recipe; Bounds() (lo, hi [3]int) }
 7. **Variety is more materials**, never a tint: `plaster` and
    `plaster_worn`. Equal materials join into large faces; a tint per cube
    would stop every join.
-8. **Two tests a recipe file:** the same every time, and a face budget
-   (`dress/planks_test.go`).
+8. **Spend quads where a keeper stands.** A block type's recipe dresses
+   every block of its type in the world: the curtain wall, the towers and
+   the halls, not only a house. It must hold `detail.ShellBudget` on a
+   wall of its own blocks: a mean of 8 quads for each side that can be
+   seen at Fine, and 2 at Coarse ("Budgets"). Large areas of one material,
+   a few accents. At 12 cm a line one cube wide is gone and a pattern of
+   single cubes is noise: design the Coarse look as two or three flat
+   materials. The rich work belongs to a place's recipe and to pieces.
+9. **Three tests a recipe file:** the same every time; the face budget at
+   Fine and at Coarse on a wall 16 blocks square of its blocks, with
+   another wall meeting it (`CellMesh.Faces`, `detail.ShellBudget`); and
+   that every piece it names is in `data/pieces`. Until MESHER's joins are
+   merged the plain mesher draws 64 quads a side and no recipe can hold
+   the budget: `dress/planks_test.go` holds the older limit of a block's
+   outside, and each recipe's budget test is added when the joins land.
 
 ### Materials
 
@@ -254,23 +363,49 @@ turn a `Dressed` cell into quads. A `detail.Quad` is whole numbers:
 | `Light` | The packed light at its four corners, in the order of `Quad.Corners()` |
 
 What the mesher promises (the first plain one in `shell.go` already does
-all but the joining and the corners' light):
+all but the joining and the light grid):
 
 - **Hidden faces are not drawn**: a cube face against a filled cube of the
-  same or the next dressed block, or against a whole opaque block.
-- **Backing** is drawn (above).
-- **Faces are joined** into rectangles where material and light allow, as
-  large as they go (`internal/mesh/join.go`'s greedy rule). Light that
-  differs at the corners must not stop a join where the shading runs on
-  evenly across the edge: the **shaded-edge join**. The same rule goes
-  into the chunk mesher (`blockFace.even` in `join.go`), which today joins
-  only faces of one colour. The study measured 102,158 faces for one house
-  at 6 cm with today's rule and 73,242 with it.
-- **Levels.** Full and Fine: every cube. Coarse (12 cm): cubes two by two
-  by two (`Grid.coarse`: the material of most, a gap under half). At the
-  seam between two cells of different levels a face may be drawn that the
-  finer side hides, or a hairline gap show at 96 blocks or more: accepted.
+  same or the next dressed block of the cell, or against a whole opaque
+  block.
+- **Every cell is closed by itself** (above): backing, and the next
+  cell's dressed block as a whole block.
+- **Light is on a grid, and joining follows it.** The mesher works out
+  light at fixed points: the corners of the block grid at least, a
+  quarter block apart at most, **the same grid for every mesher and every
+  level**, kept for the cell. A quad's four corners take the grid's light
+  (between points, in a straight line). **Faces are joined** into
+  rectangles of one material, as large as they go
+  (`internal/mesh/join.go`'s greedy rule), **only where the grid's light
+  over the joined rectangle is equal, or runs in a straight line between
+  its four corners**. So a joined face looks the same as its cubes did. A
+  wall 12 blocks long with a torch at its middle keeps the torch's pool,
+  and a roof's shadow keeps its edge. The same rule goes into the chunk
+  mesher (`blockFace.even` in `join.go`), which today joins only faces of
+  one colour: the **shaded-edge join**. The study measured 102,158 faces
+  for one house at 6 cm with today's rule and 73,242 with it.
+- **Two tests of that**, MESHER's: light at points inside joined quads
+  against the mesh without joins, for a torch at mid-wall and for a
+  shadow's edge across a wall; and the face budget on a wall with a
+  corner.
+- **Levels.** Full and Fine have **the same shell**: every cube. Coarse
+  (12 cm): cubes two by two by two (`Grid.coarse`: the material of most, a
+  gap under half). Cells of different levels meet with no hole, because
+  each is closed by itself.
+- **It can be called off.** The mesher asks `d.Stopped()` once for each
+  layer of blocks and returns at once when it is true.
 - **The same order every time**: `reflect.DeepEqual` of two builds holds.
+
+`Build` also gives the quads as **vertex arrays** (`CellMesh.ShellArrays`,
+`PieceArrays`; `detail.Vertices`), made on the worker: two triangles a
+quad, **no index array**, at most `detail.ArrayQuads` (4,096) quads in
+one. ENGINE sends each with `gpumesh.Upload` as it is.
+
+- `gpumesh.Upload` takes no index array (it panics on one), a test bans
+  `rl.UploadMesh` anywhere else, and raylib's index arrays are 16 bits: a
+  mesh could hold 16,383 quads, and one real cell near the baker's house
+  had 76,096 with the plain mesher.
+- So a quad is 6 vertices of 24 bytes: **144 bytes** (`detail.QuadBytes`).
 
 ## Light, shadow, fog and the time of day
 
@@ -289,20 +424,33 @@ Detail is lit by the same code as blocks, so it sits in the same light.
 - `mesh.NewLighter(w, cx, cy, cz).At(p, side)` gives the code of a small
   face at a point: the sky's light and the darkness under rock of the
   nearest corner of the block grid, the **sun looked for from the point**
-  (72 blocks, through whole blocks), the **lamp light** of the cell the
-  face looks into (torches, lanterns, lit windows, 9 blocks, round walls
-  and not through them), and the land's light and dark patches. It is what
-  a parted block's small faces get today.
+  (72 blocks, through whole blocks), the **lamp light** (torches,
+  lanterns, lit windows, 9 blocks, round walls and not through them), and
+  the land's light and dark patches.
+- **Lamp light in a recess.** The lamp light is that of the cell the face
+  looks into. For a face set back into its block (a recessed panel, a
+  window's reveal, a mortar joint, a backing face) that cell is the
+  dressed block itself, or the next block of the wall: whole blocks, with
+  no light in them. The Lighter then takes the light of **the nearest
+  cell that light can be in, if it is within one small cube of the
+  point**. So a plaster panel between timbers is lit by the torch as the
+  timbers are, and a point deep in a wall still gets none.
+  `TestARecessedFaceHasTheLampLightOfTheFlushFace` holds it. (A parted
+  block has no such trouble: it does not count as whole.)
 - **Shadows.** Dressed blocks shade as whole blocks. Detail itself casts
   no shadow, and none on itself: a recess is not darker. MESHER may darken
   the sky's share in a nook of the grid (as corners of blocks are today);
-  it must then join across it by the shaded-edge rule.
+  it must then join across it by the rule above.
 - **Cost.** A walk to the sun is up to about 100 block reads. The mesher
-  must not make one for each cube face: it samples the Lighter on the
-  quads it has **after** joining, or on a grid of points a quarter block
-  apart, and keeps what it worked out for the cell. One Lighter serves a
-  whole chunk (its lamp light is worked out once): ENGINE shares it between
-  the chunk's cells in a batch.
+  must not make one for each cube face: it lights the grid's points, once
+  each for the cell.
+- **One Lighter, one goroutine.** A Lighter fills its corners as they are
+  asked for, with no lock. It is made once for a job (its lamp light is
+  worked out once: 0.3 ms measured in the review, on an M3 Max) and used
+  for all that job's cells, by that job's goroutine only ("Off the frame
+  thread"). Two Lighters of one chunk give the same light.
+  `TestJobsOfDetailRunSideBySide` runs jobs side by side; run it with
+  `-race`.
 - A material with `Glow` gets `detail.SelfLit`. A test in `internal/mesh`
   holds it equal to the mesher's own.
 
@@ -316,50 +464,87 @@ of its nearest point to the eye (`Cell.Distance`):
 | Full | 6 cm cubes and 3 cm pieces | 48 blocks |
 | Fine | 6 cm cubes, pieces at half fineness | 96 blocks |
 | Coarse | 12 cm cubes, no pieces | 192 blocks |
-| Plain | The chunk's `Dressed` mesh | beyond |
+| Plain | The cell's part of `Dressed` | beyond |
 
 - A cell goes finer at once, and coarser only when it is `Margin` (8
   blocks) past its level's reach, so walking along a boundary does not make
   cells again and again.
 - While a cell's new level is being made, its old mesh stays drawn.
-- **Never made for what is not near**: only cells inside `Reach[Coarse]`
-  are ever asked for, nearest first, and those in view before those behind.
-- A chunk swaps from `Dressed` to its cells only when all its cells that
-  hold dressed blocks are ready, at any level.
+- **Never made for what is not near, or empty**: only cells inside
+  `Reach[Coarse]` whose part of `Dressed` has vertices are ever asked for,
+  nearest first, and those in view before those behind.
+- **A cell is two parts**, kept as two sets of meshes: the **shell** and
+  the **pieces**. `detail.Remake(from, to)` says which to make when the
+  level changes. Between Full and Fine it is the pieces alone: the shell,
+  which is most of the quads and of the time, is neither built nor sent
+  again. A job carries the parts wanted (`detail.Job`), and the
+  `CellMesh` says which it holds (`CellMesh.Parts`).
 
 ## Off the frame thread
 
-- `detail.Build` runs on background workers. The frame thread only picks
-  the cells to make, takes finished `CellMesh`es and uploads them, inside
-  the frame's existing upload budget (`uploadBudget`, `takeMeshes`).
+- **A job is one chunk.** `detail.BuildChunk` builds the wanted cells of
+  one chunk, one after the other, on **one worker with one Lighter**. At
+  most `Policy.Jobs` jobs run at once, each of another chunk.
+- The frame thread only picks the cells, takes the finished `CellMesh`es,
+  and hands their vertex arrays to the card. It builds nothing.
 - **One rule about the world, the one meshing has:** nothing writes to the
-  world while a `Build` runs, because the Lighter reads it up to 72 blocks
-  away. The client already holds server changes back while it meshes
-  (`scene.meshing`) and waits for the workers before the player's own edit
-  (`scene.settle`). ENGINE counts a detail job as meshing in both.
-- So a job is **a small batch**: at most `Policy.BatchCells` cells, one a
-  worker. An edit waits for one batch at most. Part 1 measures how long a
-  cell of the baker's house takes; if a batch is longer than a frame or
-  two, the next step is to copy the cell's blocks on the frame thread and
-  bake light from the chunk's own corners, which needs no world at all.
+  world while a job runs, because the Lighter reads it up to 72 blocks
+  away. But detail must **not** hold the game back as chunk meshing does:
+  with the plain mesher one real cell took 7.6 ms on average and 23 ms at
+  most on an M3 Max, and detail is at work whenever a keeper walks. So:
+  - **A detail job does not count as `scene.meshing()`.** Server changes
+    and the other things `g.hear` does are not held back for it.
+  - **Whoever is about to write to the world calls detail off first**:
+    `scene.settle()` before the player's own edit, and the game before it
+    takes a server change that changes blocks. Calling off is cancelling
+    the jobs' context and waiting for them to return, which each does
+    **within one layer of blocks of one cell**. The cells a job had
+    finished are kept (they are right for the world as it was, and the
+    change forgets those it touches). The cell it was in is dropped and
+    asked for again.
+  - **No starving.** A cell that was called off twice running is next
+    built **held**: that one job, of that one cell, counts as meshing, so
+    server changes wait for it, as they do for a chunk. The player's own
+    edit calls off even a held job.
+  - **Chunks go first.** No detail job starts while a chunk waits to be
+    meshed again or is being meshed, and a chunk remesh that becomes due
+    calls detail off.
+- **Uploads have their own budget in play.** The 12 ms of `uploadBudget`
+  and `takeMeshes` are for loading the land, take `mesh.Result` only, and
+  are not used in play (`scene.collect` takes everything). Detail sends at
+  most `Policy.UploadBytes` of vertex data a frame (1 MB; 2 MB on High),
+  **the frame's first upload included**; what is left waits for the next
+  frame. One vertex array is at most 0.6 MB, so every frame can send one,
+  and a large cell goes over several frames. A cell is swapped in when all
+  the arrays of the wanted parts are on the card.
+- Part 1 reports, at a walk and at a sprint (14 blocks a second) down the
+  Hearthyard's street: the most time one frame spent on detail, how long
+  after spawn detail is all there, how far behind the runner it falls,
+  how often a job was called off, and the longest wait of a world write.
+  If writes wait too long or jobs starve, the next step is to copy the
+  cell's blocks on the frame thread. The light is the hard part: the walk
+  to the sun reads 72 blocks.
 - A `Set`, a `Library` and the recipes are never changed after they are
   made, so workers share them without a lock.
 
 ## Memory
 
-Only meshes are kept. Grids and `Dressed` live for one `Build`.
+Only meshes are kept. Grids and `Dressed` live for one build.
 
-- **Quads held** is the one number: `Policy.MaxQuads`. Over it the client
-  frees the cells farthest from the eye first and does not make the
-  farthest wanted ones; their chunks draw `Dressed`.
+- **Quads held** is the one number: `Policy.MaxQuads`, at 144 bytes each
+  on the card. Over it the client frees the **cells** farthest from the
+  eye first. A freed cell draws its part of `Dressed`; nothing else
+  changes, because every cell is drawn on its own.
+- **No making and freeing again and again.** The client keeps a
+  **frontier**: the distance of the nearest cell it freed, or did not
+  make, for the budget. `Policy.Fits(dist, frontier)`: a cell nearer than
+  the frontier is made (and may push out farther ones, which moves the
+  frontier in); a cell at or past it is not made until the quads held are
+  under `Policy.Refill` (90 hundredths) of `MaxQuads`
+  (`Policy.Refilled`), which forgets the frontier.
 - A cell that left `Reach[Coarse] + Margin` is freed at once.
-- A cell with no dressed block (`CellMesh.Blocks == 0`) is remembered as
-  empty (a few bytes; `Policy.HeldPlain` of them) so it is not built every
-  frame. An edit of its chunk forgets that.
+- Nothing is remembered for an empty cell: its part of `Dressed` says so.
 - Leaving a world, changing the look (L) or the quality frees everything.
-- On the card a quad is 4 corners of position, palette coordinate and
-  light code, with 6 indices: about 108 bytes, so 1.5 million quads are
-  about 160 MB. **Not measured.**
 
 ## Budgets (proposed, not measured)
 
@@ -368,16 +553,49 @@ Only meshes are kept. Grids and `Dressed` live for one `Build`.
 | Full (3 cm) to | - | - | 32 | 48 blocks |
 | Fine (6 cm) to | - | 32 | 64 | 96 |
 | Coarse (12 cm) to | - | 64 | 128 | 192 |
-| Quads held | 0 | 300,000 | 800,000 | 1,500,000 |
-| Cells in a batch | - | 1 | 2 | 4 |
+| Quads held (`MaxQuads`) | 0 | 250,000 | 600,000 | 1,200,000 |
+| On the card, at 144 bytes | 0 | 36 MB | 86 MB | 173 MB |
+| Jobs at once | - | 1 | 2 | 4 |
+| Upload a frame | - | 1 MB | 1 MB | 2 MB |
 
-Per recipe, checked by its own test: a dressed block costs at most the
-faces of its outside at 6 cm (6 x 64 quads) before joining; the mesher's
-joining must bring a plain wall or floor to a few quads a block.
+**The load, counted.** The review counted the sides that can be seen of
+the blocks HOUSE is to dress (the Keep's three stones, slate, roof tile,
+timber, plaster, planks, lit windows) round the baker's house in a
+one-player land. The architect has not counted them again.
+
+| Ring | Sides seen | Level at High | Ceiling a side | Quads at the ceiling |
+|---|---|---|---|---|
+| to 48 blocks | 21,240 | Full | 8 | 170,000 |
+| 48 to 96 | 82,887 | Fine | 8 | 663,000 |
+| 96 to 192 | 287,807 | Coarse | 2 | 576,000 |
+| All | 391,934 | | | 1,409,000, and the pieces |
+
+- **`detail.ShellBudget`** is the ceiling: the mean quads of a shell for
+  each side that can be seen (`CellMesh.Faces`), over a cell, after
+  joining: **8 at Full and Fine, 2 at Coarse**. It is a hard limit, held
+  by MESHER's test and by each recipe's, on walls as the Keep has them (a
+  wall with a corner and a second material), not on a flat floor of one
+  material. A plain block's side is 1 quad before the chunk mesher joins
+  it.
+- **Pieces** are counted in `MaxQuads` too. A place's recipe states its
+  own number in its test; the study's house was 73,242 quads with its
+  pieces, and ten such houses in a street do not fit. HOUSE's first
+  target is 25,000 quads a house at Full, pieces included.
+- **At the ceilings the Keep at High does not fit**: 1.41 million against
+  1.2 million. The budget rule then drops the farthest Coarse cells, which
+  is safe (they draw plain) but is less than 192 blocks. Recipes under
+  their ceilings bring it back: plain stone should be far under 8.
+- **What part 1 must decide, with pictures and these counts:** whether
+  Coarse is worth its quads. At 12 cm the recess of one cube is gone
+  (`Grid.coarse` fills a group that is half full), so Coarse differs from
+  plain blocks only by its materials. If it is not worth 576,000 quads,
+  Coarse ends at Fine's reach. That changes fixed decision 3 (12 cm to
+  192 blocks), so **the owner decides it**, not a builder.
 
 Part 1 records, on an M3 Max and on the slow laptop of #190: frame time,
-quads drawn and held, the time of one `Build` of the baker's house's
-cells at each level, and memory. The table is then set from them.
+quads drawn and held, draw calls, the time of one job of the baker's
+house's chunk at each level, memory, and the numbers named under "Off the
+frame thread". The table is then set from them.
 
 ## Settings
 
@@ -400,9 +618,9 @@ for in the builder's result.
 
 | Owner | Files |
 |---|---|
-| ARCHITECT (frozen; ask for a change) | `docs/detail.md`; `internal/detail/`: `doc.go`, `material.go`, `grid.go`, `quad.go`, `recipe.go`, `registry.go`, `cell.go`, `level.go`, `placement.go`, `build.go`; `internal/mesh/point.go`; the `Dressed` split in `internal/mesh/mesh.go`, `light.go` |
+| ARCHITECT (frozen; ask for a change) | `docs/detail.md`; `internal/detail/`: `doc.go`, `material.go`, `grid.go`, `quad.go`, `recipe.go`, `registry.go`, `cell.go`, `level.go`, `placement.go`, `build.go`, `detail_test.go`; `internal/mesh/point.go`, `point_test.go`; the `Dressed` split in `internal/mesh/mesh.go`, `light.go` and `join.go` (`joinParts`, `blockFace.part`) |
 | ENGINE | `cmd/emberkeep/detail*.go`, and the hooks into `scene.go`, `remesh.go`, `settings.go`, `main.go`, `bench.go` that call them. `docs/architecture.md` "Rendering today", the Settings part of `docs/ui.md`, CLAUDE.md's `-detail` flag |
-| MESHER | `internal/detail/shell.go`, `shell_test.go`, `internal/detail/meshbench_test.go`; `internal/mesh/join.go`, `join_test.go` |
+| MESHER | `internal/detail/shell.go`, `shell_test.go`, `internal/detail/meshbench_test.go`; `internal/mesh/join.go` but for the split, `join_test.go` |
 | PIECES | `internal/detail/piece.go`, `piecequads.go`, `piece_test.go`; `data/pieces/*.json` (one piece a file); the `data/pieces` rows of `docs/tooling.md` |
 | HOUSE | `internal/detail/dress/house.go`, `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
 | A place builder, later | **One new file** `internal/detail/dress/NAME.go`, its test `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
@@ -429,36 +647,63 @@ How a dozen place builders never meet in one file:
 Every seam below compiles and runs today, so all four start at once.
 
 **ENGINE** (`cmd/emberkeep/detail*.go`). Given: `detailInputs`,
-`detailDresser` in `detail.go`; `detail.Build`, `Policy`, `Palette`,
-`PaletteUV`, `Quad.Corners`, `Cell.Distance`, `CellsOf`.
+`detailDresser` in `detail.go`; `detail.BuildChunk`, `Job`, `Remake`,
+`Policy` (`LevelAt`, `Fits`, `Refilled`), `CellsNear`, `Palette`,
+`CellMesh`'s vertex arrays, `Cell.Distance`, `CellsOf`;
+`mesh.ChunkMesh.Dressed` and `Split`.
 
-- `newDetail(w, land, quality) *detailView`: inputs, the palette texture.
-- `(*detailView).want(eye, seen)`: the cells to make, nearest first, by
-  `Policy.LevelAt`, inside the budget.
-- `(*detailView).start(w)` / `collect()`: batches of `detail.Build` on
-  workers; uploads inside the frame's budget. `scene.meshing()` and
-  `scene.settle()` count a running batch.
-- `uploadCell(m *detail.CellMesh) drawnCell`: quads to the card, indexed.
-- `(*detailView).draw(...)`: the cells, with the block material and the
-  palette; and for each chunk `Dressed` or its cells.
-- `detailForget(chunks [][3]int)`: from `scene.remesh` and `scene.queue`.
-- `(*detailView).trim(eye)` and `unload()`: the memory rules above.
-- `scene.builder()` passes `detailDresser`; `scene.put` uploads `Dressed`.
+- `newDetail(w, land, quality) *detailView`: inputs (with
+  `Inputs.PaletteRows` from `detail.Palette`), the palette texture.
+- **One function for the `mesh.Builder`**, from the look, the slice and
+  the Dresser, used in all five places of "Every way a chunk is meshed".
+  `scene.put` uploads the eight parts of `Dressed` and keeps `Split`.
+- `(*detailView).want(eye, seen)`: the cells to make and the parts of
+  each, nearest first: only cells whose part of `Dressed` has vertices,
+  in a chunk with `Split`, not waiting, not held by `Pops`, not the
+  workshop's while a slice is shown; by `Policy.LevelAt`, `Remake` and
+  `Fits`.
+- `(*detailView).start(w)` / `collect()`: jobs of `detail.BuildChunk`, one
+  chunk a worker, at most `Policy.Jobs`; no job while a chunk waits or is
+  meshed. `collect` sends vertex arrays within `Policy.UploadBytes` a
+  frame and swaps a cell in when its arrays are all on the card.
+- `(*detailView).callOff()`: cancel, wait, keep the finished cells. Called
+  from `scene.settle()` and before a server change is taken. The held job
+  for a cell called off twice.
+- `(*detailView).draw(...)`: for each cell its meshes (shell, pieces) or
+  its part of `Dressed`, with the block material; the palette bound for
+  detail.
+- `forget(cells []detail.Cell)` and `refresh(chunks [][3]int)`, from
+  `scene.remesh`, `scene.queue`, the carve and regrowth paths, `Pops`'
+  release and the slicer, as "Edits" says. Those callers pass the
+  **changed blocks**.
+- `(*detailView).trim(eye)` and `unload()`: the memory rules above, with
+  the frontier.
 - The Detail setting, `-detail`, F3's line (cells, quads held and drawn,
-  the last batch's time), and `-bench` numbers for part 1.
+  draw calls, the last job's time, jobs called off), and `-bench` numbers
+  for part 1.
+- Tests: an edit two blocks from a cell across a chunk's border forgets
+  it; a chunk held by `Pops` makes no cell; a chunk without `Split` draws
+  none; a frame's uploads stay within the budget.
 
 **MESHER** (`shell.go`, `join.go`).
 
-- `meshShell(d *Dressed, light Light, level Level) []Quad`: greedy joins,
-  the shaded-edge join, light at each corner within the cost rule.
+- `meshShell(d *Dressed, light Light, level Level) []Quad`: greedy joins
+  on the light grid, closed by itself, `d.Stopped()`, within
+  `detail.ShellBudget`.
 - The shaded-edge join in `internal/mesh/join.go` for whole blocks.
-  `TestJoinedFacesLookTheSame` must still hold.
-- A bench of one house-like cell at each level, and a face budget test.
+  `TestJoinedFacesLookTheSame` must still hold, and the faces of dressed
+  blocks still go to their cell's part (`joinParts`).
+- The two light tests and the budget test of "Meshing"; a bench of one
+  house-like cell at each level. `TestEveryCellIsClosedByItself`,
+  `TestTheFaceOnABorderIsDrawnByTheCellWithTheGap` and
+  `TestAnEditChangesOnlyTheCellsNearIt` must hold unchanged.
 
 **PIECES** (`piece.go`, `piecequads.go`, `data/pieces`).
 
 - `pieceQuads(p *Piece, half bool) []PieceQuad`: joined faces.
-- `meshPieces(d, lib, light, half) ([]Quad, missing int)`.
+- `meshPieces(d, lib, light, half) ([]Quad, missing int)`. It may be
+  handed a `Dressed` without its rim (a job for the pieces alone), and
+  asks `d.Stopped()` between placements.
 - Harden `ReadPiece` and `LoadPieces` (`playground -validate` already
   reads `data/pieces` with them).
 - The first 25 pieces, original art, in the study's warmth: shutters,
@@ -471,7 +716,8 @@ Every seam below compiles and runs today, so all four start at once.
 - `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`: block types'
   recipes for `Timber`; `Plaster`; `RoofTile` and `Slate`; `KeepStone`,
   `KeepStoneDark`, `KeepStonePale` and `LitWindow`. They dress the Keep
-  and what players build.
+  and what players build, so rule 8 is theirs first: the three stones and
+  the two roofs are nearly all of the 392,000 sides.
 - `house.go`: `detail.RegisterPlace("house", ...)`, one `Place` for each
   `keep.House` of the plan, proved on the baker's house
   (`data/keep/keep.json`, "the baker's house"): the front, the door leaf
@@ -487,11 +733,41 @@ branches meet only in `docs/` and are merged ENGINE, MESHER, PIECES, HOUSE.
 ## Open, and not decided here
 
 - Every number under "Budgets".
-- Whether Coarse (12 cm) is worth its cells over plain blocks at 96 to 192
-  blocks. Part 1's pictures decide.
+- **For the owner:** whether Coarse (12 cm) stays to 192 blocks
+  ("Budgets"). Part 1's pictures and counts are the evidence.
+- The sheets across a recess on a cell's border ("The mark this leaves").
+- Whether a far chunk's eight parts of `Dressed` are sent as one mesh.
 - Land, roads, trees and ground cover in detail (part 4): they are block
   types' recipes for `Grass`, `Dirt`, `Flagstone`, `Log` and `Leaves`, and
   touch far more cells than houses do. The budgets must be measured with
   them before they ship.
 - Players placing pieces and blocks of several materials (part 5): it
   changes saves and the protocol, and is not in this design.
+
+## The review of 2026-12-23
+
+A critic read the first contract against the code and raised 15 points.
+The architect checked each. All 15 name a real fault. Four were confirmed
+by a test that failed first (1, 2, 5, and 3 by a shared Lighter under
+`-race`); the others by reading the code named. The numbers the review
+measured (cell counts, sides seen, build times, quads of one cell) were
+**not measured again**; they are quoted here as the review's. Where the
+review's own fix was not taken, the row says so and why.
+
+| # | The fault | What changed |
+|---|---|---|
+| 1 | Holes at a border when one side is in detail and the other plain, or at another level | Every cell is closed by itself. **Not taken:** a skirt drawn by both sides. Two cells would draw one face twice, and where both have a gap the skirt from the next block's Grid is empty, so the hole stays. Instead the cell with the gap owns the face, and the next cell's block counts as whole |
+| 2 | A recessed face has no lamp light | `Lighter.At` takes the nearest cell light can be in, within one small cube |
+| 3 | One Lighter shared by workers is a data race | A job is one chunk on one worker with one Lighter (`BuildChunk`). The review's choice (a) |
+| 4 | "Indexed" upload cannot be done | No index array; 144 bytes a quad; arrays of 4,096 quads at most. The review's choice (a) |
+| 5 | An edit two blocks away leaves a cell stale | `CellsNear` (two blocks, diagonals too). `Claims` is limited to the six blocks at the sides, so no chunk on a diagonal needs a new mesh |
+| 6 | Thousands of cells built to learn they are empty; work never ends | An empty part of `Dressed` is an empty cell. `HeldPlain` is gone. **Not taken:** a batch set by a time budget. A job can be called off within a layer instead, and part 1 measures the time to settle |
+| 7 | A chunk swapped only when all its cells were ready, against cells levelled and freed one by one | **Not taken:** presence by chunk, and freeing whole chunks. `Dressed` is in eight parts instead, so each cell swaps on its own: nothing is built and not drawn, and freeing one cell changes one cell. The frontier and `Refill` are taken |
+| 8 | The Keep does not fit the budget | `ShellBudget`, the load table, rule 8. **Not taken:** dropping Coarse. It is fixed decision 3; it is put to the owner with the numbers |
+| 9 | No upload budget in play; arrays built on the frame thread | `Policy.UploadBytes`, the first upload included; vertex arrays made on the worker; arrays cut to 0.6 MB |
+| 10 | A click and every server change wait for detail | Detail does not count as meshing; it is called off (`BuildChunk`'s context, `Dressed.Stopped`); the held job against starving; chunks first. **Not taken yet:** a copy of the blocks and a light that needs no world. It is the next step if part 1's numbers ask for it |
+| 11 | Light sampled "after joining" contradicts joining by light | The light grid, and joining only where it is equal or straight |
+| 12 | Three of five ways to mesh a chunk do not pass the Dresser | "Every way a chunk is meshed", one function, `ChunkMesh.Split` |
+| 13 | The workshop's slicer is ignored | `mesh.Dresser` takes the world being meshed; no cells in the workshop's chunk while a slice is shown |
+| 14 | A placed block is drawn twice while it pops in | No cell is made while its chunk is held; only the cells at the edit go plain, the rest of the chunk keeps its detail |
+| 15 | Full and Fine build and send the same shell twice | `Remake`, `Job.Parts`, shell and pieces kept apart |

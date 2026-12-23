@@ -64,21 +64,63 @@ func (m *Mesh) VertexCount() int { return len(m.Positions) / 3 }
 //
 // Dressed holds the faces of the whole blocks that fine detail is drawn
 // for (BuildLitWith's Dresser, docs/detail.md): the same faces Opaque
-// would hold. Draw it with Opaque while the chunk's detail is not drawn
-// (too far, not made yet, or switched off), and leave it out while it is,
-// so that detail takes the place of a block's own faces with no chunk
-// meshed again. Without a Dresser it is empty.
+// would hold. It is in eight parts, one for each cell of the chunk
+// (DressedCells a side; the order of detail.CellsOf), because detail is
+// drawn or not cell by cell: for each cell draw either its part of
+// Dressed (too far, not made yet, just edited, or detail switched off)
+// or the cell's detail, never both. So detail takes the place of a
+// block's own faces with no chunk meshed again, and an edit drops only
+// the cells next to it to plain. Faces are joined within a cell only. A
+// part with no vertices is a cell with no dressed block that can be
+// seen: no detail is ever made for it.
+//
+// Split says a Dresser was given. The cells of a chunk whose mesh was
+// made without one (Split false) must not be drawn: every face is in
+// Opaque, and detail over them would fight with them.
 type ChunkMesh struct {
 	Opaque  Mesh
 	Water   Mesh
-	Dressed Mesh
+	Dressed [DressedParts]Mesh
+	Split   bool
+}
+
+// DressedCells is how many cells a chunk has along each axis, and
+// DressedParts how many in all (detail.CellSize, detail.CellsOf: a test
+// in internal/detail holds them equal).
+const (
+	DressedCells = 2
+	DressedParts = DressedCells * DressedCells * DressedCells
+)
+
+// DressedPart gives which part of Dressed the faces of the block at
+// (x, y, z) from the chunk's lowest block are in: x, then y, then z, as
+// detail.CellsOf lists the cells.
+func DressedPart(x, y, z int) int {
+	const half = world.ChunkSize / DressedCells
+	return x/half | y/half<<1 | z/half<<2
+}
+
+// DressedVertices is how many vertices the eight parts of Dressed hold.
+func (m *ChunkMesh) DressedVertices() int {
+	n := 0
+	for i := range m.Dressed {
+		n += m.Dressed[i].VertexCount()
+	}
+	return n
 }
 
 // Dresser reports whether fine detail is drawn for the whole opaque block
-// at (x, y, z), in world blocks (detail.Set.Dresses). It is asked from the
-// meshing workers, so it must only read. A parted block is never asked
-// about: it is drawn as today.
-type Dresser func(x, y, z int) bool
+// at (x, y, z) of w, in world blocks (detail.Set.Dresses is one). w is the
+// world being meshed, which is not always the game's: the workshop's
+// chunk is meshed from a copy without its hidden layers, and the answer
+// must be about that copy. It is asked from the meshing workers, so it
+// must only read. A parted block is never asked about: it is drawn as
+// today.
+//
+// Its answer for a block may depend only on that block and the six
+// blocks that touch its sides. An edit meshes again the chunks of those
+// (build.ChunksOf), and no others.
+type Dresser func(w *world.World, x, y, z int) bool
 
 type vec [3]float32
 

@@ -25,6 +25,10 @@ type blockFace struct {
 	tile   world.Tile
 	alpha  uint8
 	colour [2][2][3]uint8
+	// part is 0, or for a face of a dressed block 1 more than its part
+	// of ChunkMesh.Dressed: faces of two cells are never equal, so they
+	// are never joined.
+	part uint8
 }
 
 // even reports whether the face has one colour at all four corners. Only
@@ -49,8 +53,9 @@ func plainLight(_ [3]int, s *side) [2][2][3]uint8 {
 // seen: opaque faces to out.Opaque, with light from light, and water faces
 // to out.Water. Parted blocks, and water faces that meet a parted block,
 // are left to addPart and addPartGapFace. The faces of a block dressed
-// says detail is drawn for go to out.Dressed, not out.Opaque; they hide
-// and show exactly as before, and join only with each other.
+// says detail is drawn for go to out.Dressed, not out.Opaque, to the part
+// of their cell (DressedPart); they hide and show exactly as before, and
+// join only with each other, within their cell.
 //
 // It goes through the chunk one slice at a time for each of the six sides.
 // Faces in a slice that are equal and have one colour at all corners are
@@ -82,7 +87,8 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 							continue
 						}
 						f := blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(w, b, x, y, z), colour: light(cell, s)}
-						if dressed != nil && dressed(x, y, z) {
+						if dressed != nil && dressed(w, x, y, z) {
+							f.part = uint8(DressedPart(cell[0], cell[1], cell[2])) + 1
 							dress[v][u] = f
 							anyDress = true
 							continue
@@ -114,8 +120,42 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 				out.Water.join(&water, s, depth, na, ra, ua)
 			}
 			if anyDress {
-				out.Dressed.join(&dress, s, depth, na, ra, ua)
+				joinParts(&out.Dressed, &dress, s, depth, na, ra, ua)
 			}
+		}
+	}
+}
+
+// joinParts is join for the faces of dressed blocks: each goes to the
+// part of Dressed its cell has. A slice holds the faces of at most four
+// cells.
+func joinParts(parts *[DressedParts]Mesh, plane *[world.ChunkSize][world.ChunkSize]blockFace, s *side, depth, na, ra, ua int) {
+	const n = world.ChunkSize
+	var seen [DressedParts]bool
+	for v := 0; v < n; v += n / DressedCells {
+		for u := 0; u < n; u += n / DressedCells {
+			var cell [3]int
+			cell[na], cell[ra], cell[ua] = depth, u, v
+			seen[DressedPart(cell[0], cell[1], cell[2])] = true
+		}
+	}
+	var one [n][n]blockFace
+	for i := range seen {
+		if !seen[i] {
+			continue
+		}
+		any := false
+		for v := 0; v < n; v++ {
+			for u := 0; u < n; u++ {
+				one[v][u] = blockFace{}
+				if plane[v][u].part == uint8(i)+1 {
+					one[v][u] = plane[v][u]
+					any = true
+				}
+			}
+		}
+		if any {
+			parts[i].join(&one, s, depth, na, ra, ua)
 		}
 	}
 }

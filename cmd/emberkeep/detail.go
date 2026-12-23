@@ -38,11 +38,13 @@ func detailInputs(w *world.World, l worldgen.Land) (detail.Inputs, error) {
 // detailDresser gives the chunk mesher's question for a Set: the faces of
 // the blocks it dresses go to mesh.ChunkMesh.Dressed (mesh.BuildLitWith).
 // A nil Set gives nil: every face stays in Opaque, as with detail off.
-func detailDresser(w *world.World, s *detail.Set) mesh.Dresser {
+// The mesher hands it the world it is meshing, which for the workshop's
+// chunk is the copy without its hidden layers (scene.builder).
+func detailDresser(s *detail.Set) mesh.Dresser {
 	if s == nil {
 		return nil
 	}
-	return func(x, y, z int) bool { return s.Dresses(w, x, y, z) }
+	return s.Dresses
 }
 
 var _ = detailInputs

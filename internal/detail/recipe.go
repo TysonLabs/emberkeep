@@ -6,10 +6,17 @@ import (
 )
 
 // Reach is how far from its own block a recipe may read the world, in
-// blocks: the 26 blocks round it. An edit draws again its own chunk and
-// the chunk next door for a block on a border (build.ChunksOf), so one
-// block is as far as a change can be trusted to reach detail.
+// blocks. Dress may read the 26 blocks round its own. Claims may read
+// only the six that touch its sides: the chunk mesher asks Claims to
+// split a chunk's faces, and an edit meshes again only the chunks of the
+// changed block and of those six (build.ChunksOf).
 const Reach = 1
+
+// EditReach is how far from a changed block a cell's detail may change,
+// in blocks on each axis, diagonals too: a cell reads one block round
+// itself (the rim), and the recipe of a rim block reads Reach further.
+// CellsNear lists the cells to forget.
+const EditReach = Reach + 1
 
 // Context is the block a recipe is asked about. A recipe reads the world
 // only through it, and only Reach blocks away, and keeps nothing between
@@ -22,6 +29,8 @@ type Context struct {
 	// Block is the block there: opaque, whole, not water's neighbour, and
 	// with at least one side that can be seen (Set.For).
 	Block world.BlockID
+	// claiming is set while Claims runs: it may read fewer blocks.
+	claiming bool
 }
 
 // NewContext makes the Context of the block at (x, y, z), for a test of a
@@ -31,9 +40,14 @@ func NewContext(w *world.World, x, y, z int) *Context {
 }
 
 // At gives the block (dx, dy, dz) from this one, each -Reach to Reach.
+// In Claims only the block itself and the six that touch its sides may
+// be read (Reach).
 func (c *Context) At(dx, dy, dz int) world.BlockID {
 	if dx < -Reach || dx > Reach || dy < -Reach || dy > Reach || dz < -Reach || dz > Reach {
 		panic("detail: a recipe read the world further than Reach from its block")
+	}
+	if c.claiming && dx*dx+dy*dy+dz*dz > 1 {
+		panic("detail: Claims read a block that does not touch a side of its own (only Dress may)")
 	}
 	return c.w.At(c.X+dx, c.Y+dy, c.Z+dz)
 }
@@ -121,7 +135,8 @@ type Recipe interface {
 	Name() string
 	// Claims reports whether the recipe dresses this block. It is asked
 	// for every face the chunk mesher draws, so it must be cheap: no
-	// more than a few reads. A place's recipe claims a block only if the
+	// more than a few reads, and only of the block and the six blocks
+	// that touch its sides (Context.At panics on any other). A place's recipe claims a block only if the
 	// block is still the type its plan laid there, so an edited block
 	// falls to its type's recipe, or to today's drawing.
 	Claims(c *Context) bool
