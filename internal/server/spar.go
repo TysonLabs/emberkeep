@@ -264,9 +264,13 @@ func (s *Server) sparRequest(p *player, act int) {
 		if s.spar != nil || p.in != proto.Grounds || math.Hypot(p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ) > proto.SparReach {
 			return
 		}
+		if !p.char.Hand.Built() {
+			s.offerLesson(p, p) // #466; a friend with bare hands looks on
+			return
+		}
 		var in []*player
 		for _, o := range s.players {
-			if o.here && o.in == proto.Grounds {
+			if o.here && o.in == proto.Grounds && o.char.Hand.Built() {
 				in = append(in, o)
 			}
 		}

@@ -138,6 +138,8 @@ func (s *Server) meet(p *player) {
 			}
 			tellOutfit(o, p)
 			s.tellStates(o, p)
+			s.tellCharm(p, o)
+			s.tellCharm(o, p)
 		}
 	}
 	for _, t := range s.things {
@@ -176,6 +178,9 @@ func (s *Server) stance(p *player, fighting bool) {
 
 // strike starts a player's blow.
 func (s *Server) strike(p *player, r proto.Strike) {
+	if !p.char.Hand.Built() {
+		return // bare hands strike nothing (#466)
+	}
 	// The combo step (#235, #243) picks the blow: slash up has the basic
 	// attack's harm, reach and shape, and the finisher the finisher
 	// block's (fluidity.json).
@@ -290,7 +295,8 @@ func (s *Server) Tick(dt float64) {
 	s.flyShots()
 	s.tickSpots()
 	s.tickBurns()
-	s.tickParts() // the shared skill parts (#480)
+	s.tickParts()  // the shared skill parts (#480)
+	s.tickCharms() // what keepsakes do (#466)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
@@ -371,6 +372,10 @@ func showMenu(g *game, what string) {
 		showLevelUp(g)
 		return
 	}
+	if id, ok := strings.CutPrefix(what, "charm-"); ok {
+		demoCharm(g, id) // no menu: a keepsake at work (#466)
+		return
+	}
 	if pane, ok := rpgPictures[what]; ok {
 		// Character, Weapons, Inventory or Talents & Abilities (#337) with
 		// the sample keeper and kit.
@@ -378,6 +383,7 @@ func showMenu(g *game, what string) {
 		g.wield(g.progress.Character.Hand)
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
+		demoWeapons(g, what)
 		return
 	}
 	if what == "stats" {
@@ -432,10 +438,12 @@ func showMenu(g *game, what string) {
 
 // rpgPictures are the -menu names of the three menus (#337).
 var rpgPictures = map[string]rpgPane{
-	"character": rpgCharacter,
-	"weapons":   rpgWeapons,
-	"inventory": rpgInventory,
-	"talents":   rpgTalents,
+	"character":      rpgCharacter,
+	"weapons":        rpgWeapons,
+	"weapons-bare":   rpgWeapons,
+	"weapons-locked": rpgWeapons,
+	"inventory":      rpgInventory,
+	"talents":        rpgTalents,
 }
 
 // guidePaneEntry gives the Guide's page whose pane a -menu name shows.

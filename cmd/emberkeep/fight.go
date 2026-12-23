@@ -800,6 +800,9 @@ func (g *game) skillKeys(pressed, down []bool, dt float64) (fire bool) {
 // (#321, figure.StarterItems). A folder of models without them leaves the
 // character its own items.
 func arms(own *figure.Model, f progress.Type) (main, off *figure.Item) {
+	if !f.Built() {
+		return nil, nil // bare hands (#466)
+	}
 	if f != progress.SwordShield {
 		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
 		for _, it := range starters {
@@ -853,19 +856,24 @@ func (g *game) rest() pose.Rest {
 	return restOf(&models[g.model], g.mode == fighting, g.inHand())
 }
 
-// inHand gives the family of the weapon the player holds.
+// inHand gives the type of the weapon the player holds, or NoWeapon with
+// bare hands (#466).
 func (g *game) inHand() progress.Type {
 	if w := g.fight.Weapon(); w != nil {
 		return w.Kind
 	}
-	return progress.SwordShield
+	return progress.NoWeapon
 }
 
 // wield holds the starter weapon of a family, as the server keeps it
 // (Progress, #321). A change puts away the skill that was aimed. The
 // skills' waits follow the perks picked (#322).
 func (g *game) wield(f progress.Type) {
-	if w := combat.Of(f); g.fight.Weapon() != w {
+	w := combat.Of(f)
+	if !f.Built() {
+		w = nil // bare hands (#466)
+	}
+	if g.fight.Weapon() != w {
 		g.fight.Hold(w)
 	}
 	bonus := g.perks()

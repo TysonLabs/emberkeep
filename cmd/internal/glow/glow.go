@@ -10,6 +10,9 @@
 //
 // where d is the distance from the light and r its reach. The colour goes
 // from the light's core colour at its middle to its edge colour at r.
+// A Lamp, a light a keeper carries, is added after that, up to full light,
+// so it shows in the dark.
+//
 // There is no bloom: what is lit gets brighter, and nothing spills.
 //
 // Which lights there are, and how bright each is now, is worked out in
@@ -38,6 +41,10 @@ type Light struct {
 	Core     [3]float32 // its colour at its middle, each from 0 to 1
 	Edge     [3]float32 // its colour at its reach
 	Strength float32    // how bright it is now: its peak times its curve
+	// Lamp says it is a steady light a keeper carries (#466), not a flash:
+	// it lights what is dark too, past Brightest, up to full light. The
+	// shaders take it as a strength below 0.
+	Lamp bool
 }
 
 // lookup is the part of a shader that adds the lights. glowLit gives the
@@ -48,15 +55,17 @@ uniform vec4 glowCore[MOST]; // its colour at its middle, and how bright it is n
 uniform vec3 glowEdge[MOST]; // its colour at its reach
 uniform int glowCount;
 vec3 glowLit(vec3 world, vec3 baked) {
-    vec3 add = vec3(0.0);
+    vec3 add = vec3(0.0), lamp = vec3(0.0);
     for (int i = 0; i < MOST; i++) {
         if (i >= glowCount) break;
         float d = distance(world, glowAt[i].xyz) / glowAt[i].w;
         if (d < 1.0) {
-            add += mix(glowCore[i].rgb, glowEdge[i], d) * glowCore[i].a * (1.0 - d) * (1.0 - d);
+            vec3 here = mix(glowCore[i].rgb, glowEdge[i], d) * glowCore[i].a * (1.0 - d) * (1.0 - d);
+            if (glowCore[i].a < 0.0) lamp -= here; else add += here;
         }
     }
-    return min(baked + add, baked * BRIGHTEST);
+    vec3 lit = min(baked + add, baked * BRIGHTEST);
+    return max(lit, min(lit + lamp, vec3(1.0)));
 }
 `
 
@@ -74,7 +83,7 @@ func With(source string) string {
 // with the lights added, for each of red, green and blue. It is here so
 // that the shaders' sums can be tested.
 func Lit(at, baked [3]float32, lights []Light) [3]float32 {
-	var add [3]float32
+	var add, lamp [3]float32
 	for i, l := range lights {
 		if i >= Most {
 			break
@@ -89,12 +98,17 @@ func Lit(at, baked [3]float32, lights []Light) [3]float32 {
 		}
 		f := (1 - d) * (1 - d) * l.Strength
 		for c := range add {
-			add[c] += (l.Core[c] + (l.Edge[c]-l.Core[c])*d) * f
+			if here := (l.Core[c] + (l.Edge[c]-l.Core[c])*d) * f; l.Lamp {
+				lamp[c] += here
+			} else {
+				add[c] += here
+			}
 		}
 	}
 	var out [3]float32
 	for c := range out {
-		out[c] = min(baked[c]+add[c], baked[c]*Brightest)
+		lit := min(baked[c]+add[c], baked[c]*Brightest)
+		out[c] = max(lit, min(lit+lamp[c], 1))
 	}
 	return out
 }
@@ -156,7 +170,11 @@ func shine(u *user, lights []Light) {
 func Pack(lights []Light) (at, core, edge []float32) {
 	for _, l := range lights {
 		at = append(at, l.At[0], l.At[1], l.At[2], l.Reach)
-		core = append(core, l.Core[0], l.Core[1], l.Core[2], l.Strength)
+		strength := l.Strength
+		if l.Lamp {
+			strength = -strength
+		}
+		core = append(core, l.Core[0], l.Core[1], l.Core[2], strength)
 		edge = append(edge, l.Edge[0], l.Edge[1], l.Edge[2])
 	}
 	return at, core, edge
