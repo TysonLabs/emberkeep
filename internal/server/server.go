@@ -233,7 +233,6 @@ type Server struct {
 	shots   []*shot
 	spots   []*spot
 	burns   []*burn
-	patches []patch // Sticky Rain's (#322)
 	parts   parts   // the shared skill parts (#480, parts.go)
 
 	spar      *run // the sparring run of the grounds, or nil
@@ -668,11 +667,8 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.SetBar:
 		s.setBar(p, r.Seq, r.Slots)
 		return 0
-	case proto.PickPerk:
-		s.pickPerk(p, r)
-		return 0
-	case proto.PickMastery:
-		s.pickMastery(p, r)
+	case proto.PickPerk, proto.PickMastery:
+		p.toldProgress(0, p.char.Hand) // the Twists took their place (#477): nothing is kept
 		return 0
 	case proto.PickTwist:
 		s.pickTwist(p, r)

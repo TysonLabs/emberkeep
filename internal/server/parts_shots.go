@@ -64,7 +64,7 @@ func toward(from, to [3]float64) (dir [3]float64, d float64) {
 // it with the others: one that starts while they fly waits in flights.
 func (s *Server) startShot(p *player, in int, k *combat.Skill, f progress.Type, n int, from, dir [3]float64, reach, when float64) *shot {
 	s.lastID++
-	s.tellIn(in, nil, proto.Shot{ID: s.lastID, Who: p.number, Family: f, Skill: n, From: from, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when})
+	s.tellIn(in, nil, proto.Shot{ID: s.lastID, Who: p.number, Family: f, Skill: n, From: from, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when, Twist: twistLook(k)})
 	return &shot{id: s.lastID, in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when}
 }
 
@@ -81,7 +81,6 @@ func (s *Server) afterShot(f *shot) {
 	case sh.Returns:
 		k := *f.skill
 		c := *sh
-		c.Far = 0
 		k.Shot = &c
 		s.turnHome(f.by, f.in, &k, f.family, f.n, f.pos, when, &home{hits: map[*thing]int{}, most: 1})
 	case sh.Sticks != nil:
@@ -127,7 +126,7 @@ func (s *Server) hop(f *shot, when float64) bool {
 	}
 	k := *f.skill
 	c := *k.Shot
-	c.Range, c.Far = h.Reach+next.girth+1, 0
+	c.Range = h.Reach + next.girth + 1
 	k.Shot = &c
 	dir, _ := toward(f.pos, chest(next.pos))
 	o := s.startShot(f.by, f.in, &k, f.family, f.n, f.pos, dir, c.Range, when)

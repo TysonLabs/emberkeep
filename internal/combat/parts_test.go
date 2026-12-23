@@ -27,7 +27,10 @@ func partSkill(t *testing.T, fields string) (*Skill, error) {
 	if err := json.Unmarshal([]byte("{"+fields+"}"), &skill); err != nil {
 		t.Fatalf("%s: %v", fields, err)
 	}
-	f["weapons"].([]any)[0].(map[string]any)["skills"] = []any{skill}
+	w0 := f["weapons"].([]any)[0].(map[string]any)
+	w0["skills"] = []any{skill}
+	delete(w0, "twists")
+	delete(w0, "masteries")
 	if b, err = json.Marshal(f); err != nil {
 		t.Fatal(err)
 	}
