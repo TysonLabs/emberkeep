@@ -1,0 +1,77 @@
+{
+  "$schema_version": 1,
+  "name": "halls_seed_line",
+  "size": [40, 12, 3],
+  "anchor": [20, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "s", "colour": "#c9b27a"},
+    {"key": "c", "colour": "#efe4c8"},
+    {"key": "r", "colour": "#b85a6a"},
+    {"key": "y", "colour": "#d8b85a"},
+    {"key": "v", "colour": "#8a7cc0"},
+    {"key": "g", "colour": "#5c9e42"}
+  ],
+  "layers": [
+    [
+      "..........cccccc..........cccccc........",
+      "..........cccccc..........cccccc........",
+      "............gg.........................."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "............gg.........................."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "...rrrr.....gg.....vvvv.....gg......gg.."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "...rrrr.....gg.....vvvv.....gg......gg.."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "...rrrr....yyyy....vvvv...gggggg...rrrr."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "...rrrr....yyyy....vvvv...gggggg...rrrr."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "....gg.....yyyy.....gg......gg.....rrrr."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "....gg.....yyyy.....gg......gg.....rrrr."
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "........................................"
+    ],
+    [
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "..cccccc..cccccc..cccccc..cccccc..cccccc",
+      "........................................"
+    ],
+    [
+      "ssssssssssssssssssssssssssssssssssssssss",
+      "........................................",
+      "........................................"
+    ],
+    [
+      "ssssssssssssssssssssssssssssssssssssssss",
+      "........................................",
+      "........................................"
+    ]
+  ]
+}

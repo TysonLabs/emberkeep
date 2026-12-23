@@ -1,0 +1,162 @@
+{
+  "$schema_version": 1,
+  "name": "halls_trellis",
+  "size": [42, 48, 1],
+  "anchor": [20, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "w", "colour": "#6e4a2a"},
+    {"key": "d", "colour": "#8a6238"},
+    {"key": "s", "colour": "#4c7a34"},
+    {"key": "g", "colour": "#3d8436"},
+    {"key": "b", "colour": "#6aae48"},
+    {"key": "p", "colour": "#e79ab8"},
+    {"key": "y", "colour": "#f2d873"}
+  ],
+  "layers": [
+    [
+      "....ww....ss..ww........ww......ssww......"
+    ],
+    [
+      "....ww....ss..ww........ww......ssww......"
+    ],
+    [
+      "....gggg..ss..ww........ww....ggggww......"
+    ],
+    [
+      "....gggg..ss..ww........ww....ggggww......"
+    ],
+    [
+      "..ggggggggss..ww........ww..gggggggg......"
+    ],
+    [
+      "..ggggggggss..ww........ww..gggggggg......"
+    ],
+    [
+      "..ggggggggss..ww........ww..gggggggg......"
+    ],
+    [
+      "..ggggggggss..ww........ww..gggggggg......"
+    ],
+    [
+      "..ddggggddbbbbddddddddddddddddggggbbbbdd.."
+    ],
+    [
+      "..ddggggddbbbbddddddddddddddddggggbbbbdd.."
+    ],
+    [
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
+    ],
+    [
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
+    ],
+    [
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
+    ],
+    [
+      "....ww..bbbbbbbb........ww......bbbbbbbb.."
+    ],
+    [
+      "....bbbb..bbbbww........ww......ppbbbb...."
+    ],
+    [
+      "....bbbb..bbbbww........ww......ppbbbb...."
+    ],
+    [
+      "..bbbbbbbbss..ww........ww....ppyypp......"
+    ],
+    [
+      "..bbbbbbbbss..ww........ww....ppyypp......"
+    ],
+    [
+      "..bbbbbbbbssgggg........ww......ppww......"
+    ],
+    [
+      "..bbbbbbbbssgggg........ww......ppww......"
+    ],
+    [
+      "....bbbb..gggggggg......ww........ww......"
+    ],
+    [
+      "....bbbb..gggggggg......ww........ww......"
+    ],
+    [
+      "..ddddppddggggggggdddddddddddddddddddddd.."
+    ],
+    [
+      "..ddddppddggggggggdddddddddddddddddddddd.."
+    ],
+    [
+      "....ppyyppssgggg........ww........ww......"
+    ],
+    [
+      "....ppyyppssgggg........ww........ww......"
+    ],
+    [
+      "....wwppggss..ww........ww........ww......"
+    ],
+    [
+      "....wwppggss..ww........ww........ww......"
+    ],
+    [
+      "....gggggggg..bbbb......ww........ww......"
+    ],
+    [
+      "....gggggggg..bbbb......ww........ww......"
+    ],
+    [
+      "....ggggggggbbbbbbbb....ww........ww......"
+    ],
+    [
+      "....ggggggggbbbbbbbb....ww........ww......"
+    ],
+    [
+      "....wwgggg..bbbbbbbb....ww........ww......"
+    ],
+    [
+      "....wwgggg..bbbbbbbb....ww........ww......"
+    ],
+    [
+      "....ww........bbpp......ww........ww......"
+    ],
+    [
+      "....ww........bbpp......ww........ww......"
+    ],
+    [
+      "..ddddddddddddppyyppdddddddddddddddddddd.."
+    ],
+    [
+      "..ddddddddddddppyyppdddddddddddddddddddd.."
+    ],
+    [
+      "....ww........wwpp......ww........ww......"
+    ],
+    [
+      "....ww........wwpp......ww........ww......"
+    ],
+    [
+      "....ww........ww........ww........ww......"
+    ],
+    [
+      "....ww........ww........ww........ww......"
+    ],
+    [
+      "....ww........ww........ww........ww......"
+    ],
+    [
+      "....ww........ww........ww........ww......"
+    ],
+    [
+      "..............ww........ww................"
+    ],
+    [
+      "..............ww........ww................"
+    ],
+    [
+      "..............ww........ww................"
+    ],
+    [
+      "..............ww........ww................"
+    ]
+  ]
+}

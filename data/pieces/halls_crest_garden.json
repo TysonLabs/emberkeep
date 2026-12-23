@@ -1,0 +1,106 @@
+{
+  "$schema_version": 1,
+  "name": "halls_crest_garden",
+  "size": [24, 18, 3],
+  "anchor": [12, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "w", "colour": "#5c3a22"},
+    {"key": "b", "colour": "#8a6238"},
+    {"key": "p", "colour": "#e79ab8"},
+    {"key": "q", "colour": "#f7dbe5"},
+    {"key": "y", "colour": "#f2d873"}
+  ],
+  "layers": [
+    [
+      "..wwwwwwwwwwwwwwwwwwww..",
+      "........................",
+      "........................"
+    ],
+    [
+      "..wwwwwwwwwwwwwwwwwwww..",
+      "........................",
+      "........................"
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      "..........pppp.........."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      "..........pppp.........."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".......qqqppppqqq......."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".......qqqppppqqq......."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".......qqqppppqqq......."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".....pppppyyyyppppp....."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".....pppppyyyyppppp....."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".....pppppyyyyppppp....."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".....pppppyyyyppppp....."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".......qqqppppqqq......."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".......qqqppppqqq......."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      ".......qqqppppqqq......."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      "..........pppp.........."
+    ],
+    [
+      "wwbbbbbbbbbbbbbbbbbbbbww",
+      "..bbbbbbbbbbbbbbbbbbbb..",
+      "..........pppp.........."
+    ],
+    [
+      "..wwwwwwwwwwwwwwwwwwww..",
+      "........................",
+      "........................"
+    ],
+    [
+      "..wwwwwwwwwwwwwwwwwwww..",
+      "........................",
+      "........................"
+    ]
+  ]
+}

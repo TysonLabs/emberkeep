@@ -1,0 +1,86 @@
+{
+  "$schema_version": 1,
+  "name": "halls_boots",
+  "size": [14, 14, 3],
+  "anchor": [7, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "k", "colour": "#5c3a22"},
+    {"key": "b", "colour": "#2f6b2c"},
+    {"key": "c", "colour": "#efe4c8"},
+    {"key": "r", "colour": "#a8433a"},
+    {"key": "s", "colour": "#4a3a2c"}
+  ],
+  "layers": [
+    [
+      "ssssss..ssssss",
+      "ssssss..ssssss",
+      "ssssss..ssssss"
+    ],
+    [
+      "bbbbbb..bbbbbb",
+      "bbbbbb..bbbbbb",
+      "bbbbbb..bbbbbb"
+    ],
+    [
+      "bbbbbb..bbbbbb",
+      "bbbbbb..bbbbbb",
+      "bbbbbb..bbbbbb"
+    ],
+    [
+      "bbbbbb..bbbbbb",
+      "bbbbbb..bbbbbb",
+      "bbbbbb..bbbbbb"
+    ],
+    [
+      ".bbbb....bbbb.",
+      ".bbbb....bbbb.",
+      ".............."
+    ],
+    [
+      ".bbbb....bbbb.",
+      ".bbbb....bbbb.",
+      ".............."
+    ],
+    [
+      ".bbbb....bbbb.",
+      ".bbbb....bbbb.",
+      ".............."
+    ],
+    [
+      ".bbbb....bbbb.",
+      ".bbbb....bbbb.",
+      ".............."
+    ],
+    [
+      ".bbbb....bbbb.",
+      ".bbbb....bbbb.",
+      ".............."
+    ],
+    [
+      ".cccc....cccc.",
+      ".cccc....cccc.",
+      ".............."
+    ],
+    [
+      ".rrrr....rrrr.",
+      ".rrrr....rrrr.",
+      ".............."
+    ],
+    [
+      ".cccc....cccc.",
+      ".cccc....cccc.",
+      ".............."
+    ],
+    [
+      "kkkkkkkkkkkkkk",
+      "..............",
+      ".............."
+    ],
+    [
+      "kkkkkkkkkkkkkk",
+      "..............",
+      ".............."
+    ]
+  ]
+}
