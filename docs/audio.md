@@ -75,8 +75,8 @@ file needs no code: the readers read every file there.
 - A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`.
 - A step: `movement.<step, jump or land>_<ground>`, with `grass`, `earth`, `stone`, `wood`, `sand`, `snow`, `leaves`, `metal`, `cloth`,
-  `water`: `movement.step_grass`.
-- A block: `building.<place, break or chip>_<ground>`.
+  `water`, `tile`, `glass`, `ember`: `movement.step_grass`.
+- A block: `building.<place, break or chip>_<ground>`, with the same grounds. Water has no `chip`.
 - A hit: `hits.<what was hit>`.
 
 A name that no file has is silent, and is logged once. So code may ask for a sound before its worker has made it.
