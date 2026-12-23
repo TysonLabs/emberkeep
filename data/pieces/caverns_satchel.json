@@ -1,0 +1,92 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_satchel",
+  "size": [10, 11, 5],
+  "anchor": [5, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#7a4a2c"},
+    {"key": "b", "colour": "#e0b04a"},
+    {"key": "c", "colour": "#93603a"},
+    {"key": "d", "colour": "#e8dcc0"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      ".........."
+    ],
+    [
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      ".........."
+    ],
+    [
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "....bb...."
+    ],
+    [
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      "aaaaaaaaaa",
+      ".cccbbccc."
+    ],
+    [
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc"
+    ],
+    [
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc"
+    ],
+    [
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc"
+    ],
+    [
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc",
+      "cccccccccc"
+    ],
+    [
+      "..........",
+      ".cc...dd..",
+      ".cc...dd..",
+      "..........",
+      ".........."
+    ],
+    [
+      "..........",
+      "..ccc.dd..",
+      "..ccc.dd..",
+      "..........",
+      ".........."
+    ],
+    [
+      "..........",
+      "......dd..",
+      "......dd..",
+      "..........",
+      ".........."
+    ]
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_cup",
+  "size": [12, 5, 12],
+  "anchor": [6, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a49682"},
+    {"key": "b", "colour": "#9fc4cc"},
+    {"key": "c", "colour": "#d6c8ac"}
+  ],
+  "layers": [
+    [
+      ".aaaaaaaaaa.",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      ".aaaaaaaaaa."
+    ],
+    [
+      ".aaaaaaaaaa.",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      ".aaaaaaaaaa."
+    ],
+    [
+      "............",
+      "............",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "............",
+      "............"
+    ],
+    [
+      "............",
+      "............",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "..aabbbbaa..",
+      "..aabbbbaa..",
+      "..aabbbbaa..",
+      "..aabbbbaa..",
+      "..aaaaaaaa..",
+      "..aaaaaaaa..",
+      "............",
+      "............"
+    ],
+    [
+      "............",
+      "............",
+      "............",
+      "...cccccc...",
+      "...c....c...",
+      "...c....c...",
+      "...c....c...",
+      "...c....c...",
+      "...cccccc...",
+      "............",
+      "............",
+      "............"
+    ]
+  ]
+}
