@@ -1,8 +1,12 @@
 package server
 
-import "github.com/TysonLabs/emberkeep/internal/world"
+import (
+	"slices"
 
-import keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
 
 // fixtureManifest is what a saved world in testdata/saves holds, written
 // beside it as JSON by the build that saved it (savefixture_gen_test.go),
@@ -43,6 +47,38 @@ type fixturePlayer struct {
 	Found      []string       `json:"found,omitempty"`    // form 16 on
 	Chests     []string       `json:"chests,omitempty"`   // chests opened, form 17 on
 	Bounties   []string       `json:"bounties,omitempty"` // bounties taken, form 17 on
+	// What the keeper has of each weapon type, and what they hold and own
+	// (only in worlds written since form 19 was made).
+	Hand    string          `json:"hand,omitempty"`
+	Weapons []fixtureWeapon `json:"weapons,omitempty"`
+	Kit     []fixturePiece  `json:"kit,omitempty"`
+	Worn    []uint32        `json:"worn,omitempty"`
+}
+
+// fixtureWeapon is a keeper's progress with one weapon type.
+type fixtureWeapon struct {
+	ID      string  `json:"id"`
+	Level   int     `json:"level"`
+	XP      int     `json:"xp"`
+	Perks   []uint8 `json:"perks"`
+	Mastery uint8   `json:"mastery"`
+	Loadout []uint8 `json:"loadout"`
+}
+
+// fixturePiece is a piece of gear: its id, then its slot, quality, line,
+// damage, armour, health, essence and gild.
+type fixturePiece [9]int
+
+// carried fills what a player has of each weapon type and their gear.
+func (fp *fixturePlayer) carried(p *player) {
+	fp.Hand = p.char.Hand.ID()
+	for f, w := range p.char.Weapons {
+		fp.Weapons = append(fp.Weapons, fixtureWeapon{ID: progress.Type(f).ID(), Level: w.Level, XP: w.XP, Perks: slices.Clone(w.Perks[:]), Mastery: w.Mastery, Loadout: slices.Clone(p.char.Loadout[f][:])})
+	}
+	for _, g := range p.kit.Pieces {
+		fp.Kit = append(fp.Kit, fixturePiece{int(g.ID), int(g.Slot), int(g.Quality), int(g.Line), g.Damage, g.Armour, g.Health, g.Essence, g.Gild})
+	}
+	fp.Worn = slices.Clone(p.kit.Worn[:])
 }
 
 // ledgerIDs gives the ids of the chests a ledger has opened and the

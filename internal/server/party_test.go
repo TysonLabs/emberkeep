@@ -26,7 +26,7 @@ func partyOfN(t *testing.T, n int, c Config) (*Server, []int) {
 	var who []int
 	for i := range n {
 		k := join(t, s, names[i])
-		s.at(k.who).char.Hand = progress.Family(i)
+		s.at(k.who).char.Hand = progress.Type(i)
 		who = append(who, k.who)
 	}
 	for _, w := range who[1:] {

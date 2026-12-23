@@ -13,7 +13,7 @@ import (
 )
 
 func TestEveryFamilyHasAWeapon(t *testing.T) {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		w := Of(f)
 		if w.Kind != f || w.Family == "" || w.Pick(0) == nil || w.Pick(1) == nil || w.Pick(len(w.Skills)+1) != nil {
 			t.Errorf("%s: %+v", f.ID(), w)
@@ -29,7 +29,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if slam := ss.Skills[0]; slam.ID != "shield_slam" || slam.Act != pose.Slam || slam.Harm != 25 || slam.Wait != 6 || ss.Back.Act == nil || ss.Finisher == "" || ss.Length != 1.5 || ss.Name != "Sword & Shield" {
 		t.Errorf("the sword and shield: %+v", ss)
 	}
-	if Of(progress.Families) != SwordAndShield {
+	if Of(progress.Types) != SwordAndShield {
 		t.Error("a family that is not one has another weapon than the sword")
 	}
 	bow := Of(progress.Bow)
@@ -89,8 +89,8 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 // Every skill after the signature is at one of progress.json's skill
 // levels (#371).
 func TestSkillsAreAtTheSkillLevels(t *testing.T) {
-	weapons := map[progress.Family]*Weapon{}
-	for f := progress.Family(0); f < progress.Families; f++ {
+	weapons := map[progress.Type]*Weapon{}
+	for f := progress.Type(0); f < progress.Types; f++ {
 		weapons[f] = Of(f)
 	}
 	tu := progress.Built()

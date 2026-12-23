@@ -139,7 +139,7 @@ func (s *Server) keepKit(p *player, kit gear.Kit) {
 	was := p.kit.Worn[gear.Weapon]
 	p.kit, s.dirty = kit, true
 	if w, ok := kit.WornIn(gear.Weapon); ok && w.ID != was {
-		if f, _ := w.Family(); f != p.char.Hand {
+		if f, _ := w.WeaponType(); f != p.char.Hand {
 			p.char.Hand = f
 			s.tell(p, proto.Wielded{Who: p.number, Family: f})
 			s.partyNews = true // the party screen shows each weapon (#326)
@@ -164,7 +164,7 @@ func (s *Server) refit(p *player) {
 // holdFamily wears the best weapon of the family in hand from the pack,
 // after a SetWeapon, and tells the keeper their gear when it changed.
 func (s *Server) holdFamily(p *player) {
-	kit := p.kit.HoldFamily(s.gearTuning(), p.char.Hand)
+	kit := p.kit.HoldType(s.gearTuning(), p.char.Hand)
 	if kit.Equal(p.kit) {
 		return
 	}
@@ -195,7 +195,7 @@ func (s *Server) armoured(p *player, harm int) int {
 
 // startKit gives the kit of a keeper read from a world saved before gear
 // (form 6 and older): the starting kit, holding the family in hand.
-func (s *Server) startKit(hand progress.Family) gear.Kit {
+func (s *Server) startKit(hand progress.Type) gear.Kit {
 	return gear.Start(s.gearTuning(), hand)
 }
 

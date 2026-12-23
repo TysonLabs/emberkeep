@@ -71,7 +71,7 @@ type Weapon struct {
 	// Magic or Support, for the one-family-per-party check (#326). Kind is
 	// its starter family, as progress numbers them.
 	Family string
-	Kind   progress.Family
+	Kind   progress.Type
 	Length float64 // how far the weapon reaches past the hand, in blocks
 	Basic  Skill
 	// Back is the basic attack's second blow in the one-button combo

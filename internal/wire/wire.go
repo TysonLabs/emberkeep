@@ -794,15 +794,15 @@ func Parse(b []byte) (any, error) {
 	case tBar:
 		m = proto.Bar{Seq: r.int(), Slots: r.barSlots()}
 	case tPickPerk:
-		m = proto.PickPerk{Family: progress.Family(r.int()), At: r.int(), Choice: r.int()}
+		m = proto.PickPerk{Family: progress.Type(r.int()), At: r.int(), Choice: r.int()}
 	case tPickMastery:
-		m = proto.PickMastery{Family: progress.Family(r.int()), Choice: r.int()}
+		m = proto.PickMastery{Family: progress.Type(r.int()), Choice: r.int()}
 	case tPickLoadout:
-		pl := proto.PickLoadout{Family: progress.Family(r.int())}
+		pl := proto.PickLoadout{Family: progress.Type(r.int())}
 		copy(pl.Slots[:], r.take(len(pl.Slots)))
 		m = pl
 	case tProgress:
-		e := proto.Progress{XP: r.int(), Family: progress.Family(r.int()), For: proto.XPFor(r.int())}
+		e := proto.Progress{XP: r.int(), Family: progress.Type(r.int()), For: proto.XPFor(r.int())}
 		e.At = [3]float64{r.real(), r.real(), r.real()}
 		c, err := progress.ReadRecord(r.rest())
 		if err != nil {
@@ -819,7 +819,7 @@ func Parse(b []byte) (any, error) {
 	case tChunk:
 		m = proto.Chunk{At: r.cell(), Data: r.rest()}
 	case tPlayer:
-		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real(), Aim: r.real(), Weapon: progress.Family(r.int())}
+		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real(), Aim: r.real(), Weapon: progress.Type(r.int())}
 	case tGone:
 		m = proto.Gone{Who: r.int()}
 	case tStance:
@@ -833,17 +833,17 @@ func Parse(b []byte) (any, error) {
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
-		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Family: progress.Family(r.int()), Point: r.place()}
+		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Family: progress.Type(r.int()), Point: r.place()}
 	case tSetWeapon:
-		m = proto.SetWeapon{Family: progress.Family(r.int())}
+		m = proto.SetWeapon{Family: progress.Type(r.int())}
 	case tWielded:
-		m = proto.Wielded{Who: r.int(), Family: progress.Family(r.int())}
+		m = proto.Wielded{Who: r.int(), Family: progress.Type(r.int())}
 	case tShot:
-		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real()}
+		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Type(r.int()), Skill: r.int(), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real()}
 	case tShotEnded:
 		m = proto.ShotEnded{ID: r.int(), Pos: r.place()}
 	case tSpot:
-		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag(), Patch: r.flag(), Length: r.real(), Width: r.real(), Yaw: r.real()}
+		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Type(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag(), Patch: r.flag(), Length: r.real(), Width: r.real(), Yaw: r.real()}
 	case tMended:
 		m = proto.Mended{Who: r.int(), By: r.int(), Heal: r.int(), Health: r.int()}
 	case tEquip:
@@ -892,7 +892,7 @@ func Parse(b []byte) (any, error) {
 				break
 			}
 			for range n {
-				lists[i] = append(lists[i], proto.PartyKeeper{Who: r.int(), Name: r.name(), Weapon: progress.Family(r.int()), Invited: r.flag()})
+				lists[i] = append(lists[i], proto.PartyKeeper{Who: r.int(), Name: r.name(), Weapon: progress.Type(r.int()), Invited: r.flag()})
 			}
 		}
 		m = proto.Party{Members: lists[0], Invites: lists[1], Keepers: lists[2]}

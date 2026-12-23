@@ -74,11 +74,11 @@ func (t *thing) said() proto.Thing {
 // blow is a blow on its way.
 type blow struct {
 	skill  *combat.Skill
-	n      int             // the skill's place in the weapon (Strike.Skill)
-	reach  float64         // how far a blow that lands where the body stands reaches
-	family progress.Family // the striker's weapon's
-	point  [3]float64      // a placed skill's point (#321)
-	from   [3]float64      // where the body stood as it started: a dash's strip runs from it (#371 S4)
+	n      int           // the skill's place in the weapon (Strike.Skill)
+	reach  float64       // how far a blow that lands where the body stands reaches
+	family progress.Type // the striker's weapon's
+	point  [3]float64    // a placed skill's point (#321)
+	from   [3]float64    // where the body stood as it started: a dash's strip runs from it (#371 S4)
 	yaw    float64
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up

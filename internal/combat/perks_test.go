@@ -59,7 +59,7 @@ func TestPerksChangeACopyOfTheSkill(t *testing.T) {
 func TestWaitAndStepShares(t *testing.T) {
 	b := bonusOf(map[string]float64{StatSlamWait: -0.3, StatRainWait: -0.15, StatRingWait: -0.15, StatSwingStep: 0.15})
 	for _, c := range []struct {
-		f    progress.Family
+		f    progress.Type
 		n    int
 		want float64
 	}{{progress.SwordShield, 1, 0.7}, {progress.Bow, 1, 0.85}, {progress.FireStaff, 1, 1}, {progress.EmberCenser, 1, 0.85}, {progress.Bow, 0, 1}} {
@@ -93,7 +93,7 @@ func TestWeaponDamageStrengthensTheNewHarm(t *testing.T) {
 }
 
 func TestEveryPerkStatIsApplied(t *testing.T) {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		if len(Stats[f]) != 4 {
 			t.Errorf("%v has %d stats", f, len(Stats[f]))
 		}

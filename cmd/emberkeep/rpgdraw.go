@@ -170,7 +170,7 @@ func (s *scene) abilityTile(r ui.Rect, sk combat.Skill, key string, help bool) {
 }
 
 // weaponTags are the weapons' short tags, in the mock-ups' words.
-var weaponTags = [progress.Families]string{
+var weaponTags = [progress.Types]string{
 	progress.SwordShield: "Guard & Smash",
 	progress.Bow:         "Hold to Draw · Long Range",
 	progress.FireStaff:   "Cast & Burn · Mid Range",
@@ -179,7 +179,7 @@ var weaponTags = [progress.Families]string{
 
 // skillsOf gives a weapon's two skills on the bar, with their keys: the
 // basic attack and the signature skill.
-func skillsOf(f progress.Family) (out []struct {
+func skillsOf(f progress.Type) (out []struct {
 	sk  combat.Skill
 	key string
 }) {
@@ -315,7 +315,7 @@ func (s *scene) drawCharacter(g *game) {
 
 // activePerks gives the perks and the mastery picked for a weapon: each
 // its name and line.
-func activePerks(t *progress.Tuning, c progress.Character, f progress.Family) [][2]string {
+func activePerks(t *progress.Tuning, c progress.Character, f progress.Type) [][2]string {
 	var out [][2]string
 	w := c.Weapons[f]
 	for at, pick := range w.Perks {
@@ -506,9 +506,9 @@ func found(kit gear.Kit, v gearView) []gear.Piece {
 // gainWords says what a piece gives over the one worn in its slot ("+12
 // Health, +3 Armour"), or what it gives when nothing is worn there. It
 // gives false when it gives nothing more.
-func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Family) (string, bool) {
+func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Type) (string, bool) {
 	of := func(q gear.Piece) gear.Stats {
-		if f, ok := q.Family(); ok {
+		if f, ok := q.WeaponType(); ok {
 			return t.Of(q, f)
 		}
 		return t.Of(q, hand)

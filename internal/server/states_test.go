@@ -15,7 +15,7 @@ import (
 // pairInRun starts a Sparring run with two keepers, Ann holding a
 // family's weapon at level 10, Ann 2 blocks before the first creature
 // facing it and Bob 4 blocks behind her. The creatures never wind up.
-func pairInRun(t *testing.T, f progress.Family) (s *Server, ann, bob *player, foe *thing) {
+func pairInRun(t *testing.T, f progress.Type) (s *Server, ann, bob *player, foe *thing) {
 	t.Helper()
 	s, who := sparGrounds(t, 2)
 	ann, bob = s.players[who[0]-1], s.players[who[1]-1]

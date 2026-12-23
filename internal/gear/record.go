@@ -5,12 +5,33 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 // Record form. A Kit is saved and sent as these bytes, after the form. A
 // later form reads the earlier ones as it reads its own. Form 2 (#367
 // part 4) adds EndBossDry at the end; a form 1 record is read with it 0.
-const recordForm = 2
+// Form 3 (#461) adds each weapon's type and each piece's keepsake id; a
+// weapon of an earlier form is its line's basic type.
+const recordForm = 3
+
+// maxKeepsake is the most bytes of a keepsake's id.
+const maxKeepsake = 40
+
+// KeepsakeOK says whether id may be a keepsake's: 1 to 40 of a to z, 0 to 9
+// and _, starting with a letter.
+func KeepsakeOK(id string) bool {
+	if len(id) == 0 || len(id) > maxKeepsake || id[0] < 'a' || id[0] > 'z' {
+		return false
+	}
+	for _, c := range []byte(id) {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
+			return false
+		}
+	}
+	return true
+}
 
 // maxPieces is the most pieces a record may hold: far more than a pack.
 const maxPieces = 1000
@@ -23,7 +44,8 @@ const maxPieces = 1000
 //	then the id worn in each, 0 for none; then (form 2) EndBossDry
 //
 // A piece is its id, slot, quality, line, damage, armour, health,
-// essence and gild. Numbers are unsigned varints.
+// essence and gild, and (form 3) for a weapon its type, then its keepsake
+// id's length, 0 for none, and the id. Numbers are unsigned varints.
 func (k Kit) Append(dst []byte) []byte {
 	u := binary.AppendUvarint
 	dst = u(dst, recordForm)
@@ -60,6 +82,11 @@ func appendPieces(dst []byte, ps []Piece) []byte {
 	for _, p := range ps {
 		dst = u(u(u(u(dst, uint64(p.ID)), uint64(p.Slot)), uint64(p.Quality)), uint64(p.Line))
 		dst = u(u(u(u(u(dst, uint64(p.Damage)), uint64(p.Armour)), uint64(p.Health)), uint64(p.Essence)), uint64(p.Gild))
+		if p.Slot == Weapon {
+			w, _ := p.WeaponType()
+			dst = u(dst, uint64(w))
+		}
+		dst = append(u(dst, uint64(len(p.Keepsake))), p.Keepsake...)
 	}
 	return dst
 }
@@ -120,18 +147,38 @@ func (r *reader) materials(t *Tuning) map[string]int {
 
 // pieces reads pieces, each one that can be: a known slot, quality and
 // line; a weapon or a charm of a family's line, cloth common armour; a
-// gild only on an ember-forged piece; ids not 0, once and below next.
-func (r *reader) pieces(next uint32) []Piece {
+// gild only on an ember-forged piece; a type of the line's family; ids not
+// 0, once and below next; a keepsake once. form is the record's.
+func (r *reader) pieces(next uint32, form uint64) []Piece {
 	n := int(r.num(maxPieces))
 	var ps []Piece
 	seen := map[uint32]bool{}
+	kept := map[string]bool{}
 	for i := 0; i < n && r.failed == nil; i++ {
 		p := Piece{ID: uint32(r.num(uint64(next)))}
 		p.Slot, p.Quality, p.Line = Slot(r.num(uint64(Slots-1))), Quality(r.num(uint64(Qualities-1))), Line(r.num(uint64(Lines-1)))
 		p.Damage, p.Armour, p.Health, p.Essence = int(r.num(maxStat)), int(r.num(maxStat)), int(r.num(maxStat)), int(r.num(maxStat))
 		p.Gild = int(r.num(MaxGild))
+		if p.Slot == Weapon {
+			p.Type = 0
+			f, ok := p.Line.Family()
+			if ok {
+				p.Type = f.Basic()
+			}
+			if form >= 3 {
+				p.Type = progress.Type(r.num(uint64(progress.Types - 1)))
+				if of, _ := p.Type.Family(); ok && of != f {
+					r.fail("piece %d is a %s, not of the %s line", i+1, p.Type.ID(), f.ID())
+				}
+			}
+		}
+		if form >= 3 {
+			p.Keepsake = r.keepsake()
+		}
 		switch {
 		case r.failed != nil:
+		case p.Keepsake != "" && kept[p.Keepsake]:
+			r.fail("keepsake %q is there twice", p.Keepsake)
 		case p.ID == 0 || p.ID >= next || seen[p.ID]:
 			r.fail("piece %d has id %d: 0, twice or not below %d", i+1, p.ID, next)
 		case p.Line == Cloth && (!p.Slot.Armour() || p.Quality != Common):
@@ -139,10 +186,25 @@ func (r *reader) pieces(next uint32) []Piece {
 		case p.Gild > 0 && p.Quality != EmberForged:
 			r.fail("piece %d is gilded but not ember-forged", i+1)
 		}
-		seen[p.ID] = true
+		seen[p.ID], kept[p.Keepsake] = true, true
 		ps = append(ps, p)
 	}
 	return ps
+}
+
+// keepsake reads a piece's keepsake id, "" for none.
+func (r *reader) keepsake() string {
+	n := int(r.num(maxKeepsake))
+	if r.failed != nil || n == 0 {
+		return ""
+	}
+	if len(r.b) < n || !KeepsakeOK(string(r.b[:n])) {
+		r.fail("a keepsake's id is cut short or not one")
+		return ""
+	}
+	id := string(r.b[:n])
+	r.b = r.b[n:]
+	return id
 }
 
 // ReadRecord reads a record that Append wrote, against the materials of
@@ -159,7 +221,7 @@ func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 	k.Next = uint32(r.num(1 << 31))
 	k.Essence, k.Fragments, k.Embers = int(r.num(maxCount)), int(r.num(maxCount)), int(r.num(maxCount))
 	k.Materials = r.materials(t)
-	k.Pieces = r.pieces(k.Next)
+	k.Pieces = r.pieces(k.Next, form)
 	if n := r.num(1 << 10); r.failed == nil && n != uint64(Slots) {
 		r.fail("it has %d slots, want %d", n, Slots)
 	}
@@ -208,7 +270,7 @@ func ReadFound(b []byte, t *Tuning) (Found, []byte, error) {
 	if len(f.Materials) == 0 {
 		f.Materials = nil
 	}
-	f.Pieces = r.pieces(1 << 31)
+	f.Pieces = r.pieces(1<<31, recordForm)
 	if r.failed != nil {
 		return Found{}, nil, fmt.Errorf("%w: %v", ErrRecord, r.failed)
 	}

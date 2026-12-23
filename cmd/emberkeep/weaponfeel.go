@@ -31,7 +31,7 @@ const spotMargin = 1.5
 // burnFeel remembers the family of a shot that left a burn on a thing.
 // The player may change weapons before its later ticks arrive.
 type burnFeel struct {
-	family progress.Family
+	family progress.Type
 	until  float64
 }
 
@@ -46,7 +46,7 @@ func (g *game) ownHitFeel(id int, t *seen) (impact.Feel, bool) {
 // whichHit works out which of the player's hits hurt thing t, keeping
 // the family of the shot or spot that caused it rather than assuming
 // the weapon the player happens to hold when the Hurt arrives.
-func (g *game) whichHit(id int, t *seen) (progress.Family, impact.WeaponHit) {
+func (g *game) whichHit(id int, t *seen) (progress.Type, impact.WeaponHit) {
 	now := g.sclock.server(g.now())
 	for _, f := range g.flights {
 		if f.shot.Who == me && shotCouldHit(f, t, now) {
@@ -122,7 +122,7 @@ func pointSegmentDistance(p, from, to [3]float64) float64 {
 	return dist(p, closest)
 }
 
-func (g *game) rememberBurn(id int, family progress.Family, now float64) {
+func (g *game) rememberBurn(id int, family progress.Type, now float64) {
 	w := combat.Of(family)
 	if w == nil || w.Basic.Shot == nil || w.Basic.Shot.Burn == nil {
 		return

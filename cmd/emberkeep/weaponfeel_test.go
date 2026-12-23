@@ -17,7 +17,7 @@ func TestOwnHitsAreFeltByTheWeapon(t *testing.T) {
 	at := [3]float64{ownX + 3, 11, ownZ}
 	for _, c := range []struct {
 		name   string
-		held   progress.Family
+		held   progress.Type
 		flying bool // one of the player's shots is in flight
 		spot   bool // one of the player's harming circles lies over the thing
 		hold   float64

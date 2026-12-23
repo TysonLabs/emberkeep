@@ -132,7 +132,7 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 	// S5); the Dodge keeps its drawn roll mark. The bars hold every skill:
 	// the first four, then the fifth.
 	var row []fightSlot
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		w := combat.Of(f)
 		if len(w.Skills) != 5 {
 			t.Fatalf("%s has %d skills, want 5", w.Name, len(w.Skills))

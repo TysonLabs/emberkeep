@@ -140,7 +140,7 @@ type tracked struct {
 
 type shotLook struct {
 	at, dir [3]float64
-	family  progress.Family
+	family  progress.Type
 	gone    float64 // how far it has flown, in blocks, for its trail
 	full    bool    // a fully drawn arrow (#341): its trail is brighter
 	stopped float64 // seconds since it stopped where it hit; below 0 still flying
@@ -159,7 +159,7 @@ type spotLook struct {
 	// Arrows rains arrows. life is how long it lasts, in seconds, and id
 	// the server's number, which scatters its arrows the same way in
 	// every game.
-	family progress.Family
+	family progress.Type
 	skill  int
 	life   float64
 	id     int
@@ -408,7 +408,7 @@ func alongV(from rl.Vector3, dir [3]float64, d float64) rl.Vector3 {
 
 // waveWide gives how wide a family's basic shot is, in blocks: an Ember
 // Wave's crescent spreads across it (#343).
-func waveWide(f progress.Family) float64 {
+func waveWide(f progress.Type) float64 {
 	if w := combat.Of(f); w != nil && w.Basic.Shot != nil {
 		return w.Basic.Shot.Width
 	}
@@ -458,7 +458,7 @@ func spotAbility(s spotLook) string {
 
 // shotAbility gives the ability a shot's effect is, in abilities.json: a
 // skill's own (#371 S5), or its family's.
-func shotAbility(f progress.Family, skill int) string {
+func shotAbility(f progress.Type, skill int) string {
 	if name := lookOf(f, skill).shot; name != "" {
 		return name
 	}

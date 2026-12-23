@@ -204,7 +204,7 @@ type Server struct {
 	// weapons are the weapons the server plays by, nil for the built-in
 	// ones (combat.Of). Tests set them, for a weapon with more skills
 	// than the data has yet (#371).
-	weapons map[progress.Family]*combat.Weapon
+	weapons map[progress.Type]*combat.Weapon
 	// gearRules is the gear rules, nil for the built-in ones, and rolls
 	// where gear's rolls come from, nil for a source the server makes on
 	// first use (gear.go). Tests set them.

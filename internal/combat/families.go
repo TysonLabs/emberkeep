@@ -243,7 +243,7 @@ const clipNames = "cast, chop, thrust, slash, slam, block, bow-shot, volley, sta
 // family: the Sword & Shield with its basic attack, combo and finisher
 // from code (SwordAndShield) and its skills from the file. name is the
 // file's name, for messages.
-func ReadWeapons(name string, b []byte) (map[progress.Family]*Weapon, error) {
+func ReadWeapons(name string, b []byte) (map[progress.Type]*Weapon, error) {
 	w, err := readWeapons(b)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
@@ -258,7 +258,7 @@ const MaxSkills = 5
 // skillID is the form of a skill's id: snake case, 3 to 32 letters.
 var skillID = regexp.MustCompile(`^[a-z_]{3,32}$`)
 
-func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
+func readWeapons(b []byte) (map[progress.Type]*Weapon, error) {
 	if _, err := strictjson.Version(b, weaponsVersion); err != nil {
 		return nil, err
 	}
@@ -266,11 +266,11 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
-	want := []progress.Family{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
+	want := []progress.Type{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
 	if len(f.Weapons) != len(want) {
 		return nil, fmt.Errorf("weapons: has %d, want %d: sword_shield, bow, fire_staff and ember_censer", len(f.Weapons), len(want))
 	}
-	out := map[progress.Family]*Weapon{}
+	out := map[progress.Type]*Weapon{}
 	for i, wf := range f.Weapons {
 		at := fmt.Sprintf("weapons[%d]", i+1)
 		fam := want[i]
@@ -337,8 +337,8 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 // CheckLevels says whether every skill after the signature is at one of
 // the tuning's skill levels (#371): weapons.json and progress.json are
 // read apart, so a data check holds the two together.
-func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error {
-	for f := progress.Family(0); f < progress.Families; f++ {
+func CheckLevels(weapons map[progress.Type]*Weapon, t *progress.Tuning) error {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		w := weapons[f]
 		if w == nil {
 			continue
@@ -582,7 +582,7 @@ func (sf skillFile) moves(at string, act *pose.Action) error {
 // families are the weapons of the built-in weapons.json, read once as
 // the program starts (init), so SwordAndShield has its skills before any
 // other package's values are made.
-var families map[progress.Family]*Weapon
+var families map[progress.Type]*Weapon
 
 func init() {
 	b, err := data.Weapons.ReadFile(WeaponsFile)
@@ -601,7 +601,7 @@ func init() {
 
 // Of gives the weapon of a family, from the built-in weapons.json. It
 // gives the Sword & Shield for a family that is not one.
-func Of(f progress.Family) *Weapon {
+func Of(f progress.Type) *Weapon {
 	if w := families[f]; w != nil {
 		return w
 	}

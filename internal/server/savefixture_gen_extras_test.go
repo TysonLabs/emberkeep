@@ -5,7 +5,9 @@ package server
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -49,9 +51,30 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 			t.Fatalf("%+v was not added", f)
 		}
 	}
+
+	// Weapon levels, perks, a mastery, a loadout and gear, for the split of
+	// weapon types from families and the Twists of form 19.
+	p.char.Hand = progress.Bow
+	p.char.Weapons[progress.SwordShield] = progress.Weapon{Level: 10, Perks: [progress.Perks]uint8{1, 2, 2, 1}, Mastery: 1}
+	p.char.Weapons[progress.Bow] = progress.Weapon{Level: 6, XP: 41, Perks: [progress.Perks]uint8{2, 1}}
+	p.char.Loadout[progress.Bow] = [progress.BarSlots]uint8{4, 1, 0, 6}
+	p.kit = p.kit.HoldType(s.gearTuning(), progress.Bow)
+	for _, g := range []gear.Piece{
+		{Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Magic, Damage: 31, Gild: 2},
+		{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Support, Armour: 6, Health: 4},
+		{Slot: gear.Charm, Quality: gear.Common, Line: gear.Melee, Essence: 5},
+	} {
+		g.ID = p.kit.Next
+		p.kit.Next++
+		p.kit.Pieces = append(p.kit.Pieces, g)
+		if g.Slot != gear.Weapon {
+			p.kit.Worn[g.Slot] = g.ID
+		}
+	}
 }
 
 func fixturePlayerExtras(p *player, fp *fixturePlayer) {
 	fp.Keys, fp.Found = p.finds.Keys, p.finds.Found
 	fp.Chests, fp.Bounties = ledgerIDs(p.ledger)
+	fp.carried(p)
 }

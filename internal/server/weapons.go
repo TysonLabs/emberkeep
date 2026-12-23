@@ -51,8 +51,8 @@ func (s *Server) blocksOf(in int) *world.World {
 
 // setWeapon keeps a SetWeapon when the player may change weapons, and
 // tells them their progress either way.
-func (s *Server) setWeapon(p *player, f progress.Family) {
-	if s.mayPick(p) && f >= 0 && f < progress.Families && f != p.char.Hand {
+func (s *Server) setWeapon(p *player, f progress.Type) {
+	if s.mayPick(p) && f >= 0 && f < progress.Types && f != p.char.Hand {
 		p.char.Hand = f
 		s.dirty = true
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
@@ -69,7 +69,7 @@ type shot struct {
 	in       int
 	by       *player
 	skill    *combat.Skill
-	family   progress.Family // the striker's weapon's, and the skill's place: for a burst's circle (#371 S4)
+	family   progress.Type // the striker's weapon's, and the skill's place: for a burst's circle (#371 S4)
 	n        int
 	from     [3]float64
 	dir      [3]float64
@@ -85,8 +85,8 @@ type spot struct {
 	in          int
 	by          *player
 	skill       *combat.Skill
-	n           int             // the skill's place, for the sticky patch's Spot
-	family      progress.Family // the striker's weapon's
+	n           int           // the skill's place, for the sticky patch's Spot
+	family      progress.Type // the striker's weapon's
 	at          [3]float64
 	yaw         float64 // the way a strip runs (#371)
 	from        float64 // when it landed

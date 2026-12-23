@@ -394,7 +394,7 @@ type Strike struct {
 // is in a dungeon. The server answers with a Progress, and tells everyone
 // in the player's world a Wielded when it is kept.
 type SetWeapon struct {
-	Family progress.Family
+	Family progress.Type
 }
 
 func (SetWeapon) request() {}
@@ -546,14 +546,14 @@ type Player struct {
 	Yaw  float64
 	Aim  float64 // as in Moved (protocol 6)
 	// Weapon is the family of the weapon they hold (protocol 12, #321).
-	Weapon progress.Family
+	Weapon progress.Type
 }
 
 // Wielded says that a player now holds the weapon of another family
 // (protocol 12, #321).
 type Wielded struct {
 	Who    int
-	Family progress.Family
+	Family progress.Type
 }
 
 // Gone says that another player has left.
@@ -576,7 +576,7 @@ type Blow struct {
 	Seed  uint32 // as in Strike: the striker's
 	// Family is the family of the striker's weapon, and Point a placed
 	// skill's point, as the server kept it (protocol 12, #321).
-	Family progress.Family
+	Family progress.Type
 	Point  [3]float64
 }
 
@@ -589,7 +589,7 @@ type Blow struct {
 type Shot struct {
 	ID     int
 	Who    int
-	Family progress.Family
+	Family progress.Type
 	Skill  int
 	From   [3]float64
 	Dir    [3]float64
@@ -613,7 +613,7 @@ type ShotEnded struct {
 type Spot struct {
 	ID     int
 	Who    int
-	Family progress.Family
+	Family progress.Type
 	Skill  int
 	At     [3]float64
 	Radius float64
@@ -1018,7 +1018,7 @@ type Healed struct {
 // server answers with a Progress either way, so the game shows what is
 // kept.
 type PickPerk struct {
-	Family progress.Family
+	Family progress.Type
 	At     int
 	Choice int
 }
@@ -1027,7 +1027,7 @@ type PickPerk struct {
 // for weapon family Family at weapon level progress.MaxLevel (protocol
 // 12). It is refused and answered as PickPerk is.
 type PickMastery struct {
-	Family progress.Family
+	Family progress.Type
 	Choice int
 }
 
@@ -1040,7 +1040,7 @@ type PickMastery struct {
 // (combat.Weapon.CheckLoadout). The server answers with a Progress either
 // way; its Character's Loadout is what is kept.
 type PickLoadout struct {
-	Family progress.Family
+	Family progress.Type
 	Slots  [progress.BarSlots]uint8
 }
 
@@ -1057,7 +1057,7 @@ func (PickLoadout) request() {}
 type Progress struct {
 	Character progress.Character
 	XP        int
-	Family    progress.Family
+	Family    progress.Type
 	For       XPFor
 	At        [3]float64
 }
@@ -1397,7 +1397,7 @@ type PartyAct struct {
 type PartyKeeper struct {
 	Who     int
 	Name    string
-	Weapon  progress.Family
+	Weapon  progress.Type
 	Invited bool // in Keepers: the asker's party has invited them
 }
 

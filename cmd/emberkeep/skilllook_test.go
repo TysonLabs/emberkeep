@@ -15,7 +15,7 @@ import (
 // behind by a renamed skill would never play.
 func TestEverySkillHasItsOwnLook(t *testing.T) {
 	ids := map[string]bool{}
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		w := combat.Of(f)
 		for i, s := range w.Skills {
 			ids[s.ID] = true
@@ -38,7 +38,7 @@ func TestEverySkillHasItsOwnLook(t *testing.T) {
 // (protocol 21); a basic attack's, or one with no look, its family's.
 func TestAShotPlaysItsSkillsLook(t *testing.T) {
 	for _, c := range []struct {
-		f    progress.Family
+		f    progress.Type
 		id   string
 		want string
 	}{
@@ -92,7 +92,7 @@ func TestASpotPlaysItsSkillsLook(t *testing.T) {
 func TestBlowsCarryTheirOwnEffects(t *testing.T) {
 	g := fighter()
 	g.wall = func() float64 { return 100 } // a fixed clock: no window, no rl.GetTime
-	of := func(f progress.Family, id string) *combat.Skill {
+	of := func(f progress.Type, id string) *combat.Skill {
 		return combat.Of(f).Pick(placeOf(t, combat.Of(f), id))
 	}
 	g.flashAround(me, 7, g.player.Pos, of(progress.SwordShield, "spin_slash"))
