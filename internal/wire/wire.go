@@ -166,6 +166,7 @@ const (
 	tTakeFitting  = 109
 	tPaint        = 110
 	tCell         = 111
+	tStepAside    = 112
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -289,7 +290,9 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Stamp:
 		dst = u(append(dst, tStamp), zig(m.Slot))
 		dst = u(u(u(dst, zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
-		return u(dst, zig(m.Turn)), nil
+		return append(u(dst, zig(m.Turn)), flag(m.Mirror)), nil
+	case proto.StepAside:
+		return append(dst, tStepAside), nil
 	case proto.Blueprint:
 		dst = u(u(append(dst, tBlueprint), zig(m.Slot)), uint64(len(m.Name)))
 		return append(append(dst, m.Name...), m.Data...), nil
@@ -775,7 +778,9 @@ func Parse(b []byte) (any, error) {
 	case tDeleteBlueprint:
 		m = proto.DeleteBlueprint{Slot: r.int()}
 	case tStamp:
-		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int()}
+		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int(), Mirror: r.flag()}
+	case tStepAside:
+		m = proto.StepAside{}
 	case tBlueprint:
 		m = proto.Blueprint{Slot: r.int(), Name: r.name(), Data: r.rest()}
 	case tPaintBlock:

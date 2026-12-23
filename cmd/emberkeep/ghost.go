@@ -14,25 +14,23 @@ import (
 // The ghost of a copy before it is placed (#296): the copy's own blocks,
 // in their own colours and see-through, where a place would put them.
 // Cells the place would not fill show in danger orange (preview.go). The
-// ghost is meshed when the copy, its place or its turn change.
+// ghost is meshed when the copy, or how it is placed, changes.
 
 // ghostAlpha is how solid the ghost's blocks are, of 255.
 const ghostAlpha = 150
 
-// copyGhost is the copy a preview shows: the shape, where, turned how,
-// and the cells it fills there.
+// copyGhost is the copy a preview shows: the shape, where and how it is
+// placed, and the cells it fills there.
 type copyGhost struct {
 	shape *build.Shape
-	at    [3]int
-	turn  int
+	copy  build.Copy
 	cells [][3]int
 }
 
 // ghostKey says when a ghost must be meshed again.
 type ghostKey struct {
 	shape *build.Shape
-	at    [3]int
-	turn  int
+	copy  build.Copy
 	cells int
 }
 
@@ -49,7 +47,7 @@ type ghost struct {
 // preview fills. Another player's edits can change those cells without
 // changing their count.
 func (g *ghost) matches(c *copyGhost) bool {
-	key := ghostKey{c.shape, c.at, c.turn, len(c.cells)}
+	key := ghostKey{c.shape, c.copy, len(c.cells)}
 	return key == g.key && slices.Equal(c.cells, g.cells)
 }
 
@@ -57,7 +55,7 @@ func (g *ghost) matches(c *copyGhost) bool {
 // copy stamped into a world of its own, with only the cells given kept.
 func ghostWorld(c *copyGhost) (*world.World, [][3]int) {
 	w := new(world.World)
-	build.Stamp(w, c.shape, c.at, c.turn, nil)
+	build.Stamp(w, c.shape, c.copy, build.Rules{})
 	keep := make(map[[3]int]bool, len(c.cells))
 	chunks := map[[3]int]bool{}
 	for _, cell := range c.cells {
@@ -97,7 +95,7 @@ func (s *scene) drawGhost(c *copyGhost) {
 	if !s.thumbs.ready {
 		return // the plain shader the thumbnails use draws the ghost too
 	}
-	key := ghostKey{c.shape, c.at, c.turn, len(c.cells)}
+	key := ghostKey{c.shape, c.copy, len(c.cells)}
 	if !s.ghost.matches(c) {
 		s.freeGhost()
 		s.ghost.key = key

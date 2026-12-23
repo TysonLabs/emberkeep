@@ -14,23 +14,21 @@ import (
 // fittings go. It reports the
 // chunks to draw again.
 func ClearBox(w *world.World, lo, hi [3]int) Edit {
-	var changed [][3]int
-	glowChanged := false
+	t := tally{w: w}
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
 			for x := lo[0]; x < hi[0]; x++ {
-				lit, had := w.LightAt(x, y, z) > 0, w.ClearFittings(x, y, z)
+				was, had := stand(w, [3]int{x, y, z}), w.ClearFittings(x, y, z)
 				if w.At(x, y, z) != world.Air {
 					had = w.Set(x, y, z, world.Air)
 				}
 				if had {
-					changed = append(changed, [3]int{x, y, z})
-					glowChanged = glowChanged || lit
+					t.add([3]int{x, y, z}, was)
 				}
 			}
 		}
 	}
-	return result(w, changed, glowChanged)
+	return t.edit()
 }
 
 // MirrorBox mirrors what is in the box across its middle, on axis 0 (x)
@@ -69,35 +67,37 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 			changed = append(changed, c)
 		}
 	}
-	glowChanged := false
-	for _, c := range changed { // all of them first: they count against the new ones
-		glowChanged = glowChanged || w.LightAt(c[0], c[1], c[2]) != after.LightAt(c[0], c[1], c[2])
+	t, was := tally{w: w}, make([]stance, len(changed))
+	for i, c := range changed { // all of them first: they count against the new ones
+		was[i] = stand(w, c)
 		w.ClearFittings(c[0], c[1], c[2])
 	}
-	for _, c := range changed {
+	for i, c := range changed {
 		w.CopyCell(c, after, c, 0, world.NoMirror)
+		t.add(c, was[i])
 	}
-	return result(w, changed, glowChanged)
+	return t.edit()
 }
 
 // FillBox fills the empty cells of the box (air or water) with whole
 // blocks of type b, a block a player may place. Blocks already there are
-// kept. It reports the chunks to draw again.
+// kept, and so are fittings: the cell one has its home in stays empty. It reports the chunks to draw again.
 func FillBox(w *world.World, lo, hi [3]int, b world.BlockID) Edit {
 	if !Placeable(b) {
 		return Edit{}
 	}
-	var changed [][3]int
+	t := tally{w: w}
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
 			for x := lo[0]; x < hi[0]; x++ {
-				if was := w.At(x, y, z); (was == world.Air || was.Liquid()) && w.Set(x, y, z, b) {
-					changed = append(changed, [3]int{x, y, z})
+				was := stand(w, [3]int{x, y, z})
+				if free(w, x, y, z) && w.Set(x, y, z, b) {
+					t.add([3]int{x, y, z}, was)
 				}
 			}
 		}
 	}
-	return result(w, changed, len(changed) > 0 && b.Glows())
+	return t.edit()
 }
 
 // ReplaceBox makes every block of type from in the box a block of type
@@ -108,10 +108,11 @@ func ReplaceBox(w *world.World, lo, hi [3]int, from, to world.BlockID) Edit {
 	if from == world.Air || from == to || !from.Known() || !Placeable(to) {
 		return Edit{}
 	}
-	var changed [][3]int
+	t := tally{w: w}
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
 			for x := lo[0]; x < hi[0]; x++ {
+				was := stand(w, [3]int{x, y, z})
 				if p := w.PartAt(x, y, z); p != nil && to.Opaque() {
 					c, any := w.CubesAt(x, y, z), false
 					for i := range c {
@@ -120,7 +121,7 @@ func ReplaceBox(w *world.World, lo, hi [3]int, from, to world.BlockID) Edit {
 						}
 					}
 					if any && w.PutCubes(x, y, z, c) {
-						changed = append(changed, [3]int{x, y, z})
+						t.add([3]int{x, y, z}, was)
 					}
 					continue
 				}
@@ -132,12 +133,12 @@ func ReplaceBox(w *world.World, lo, hi [3]int, from, to world.BlockID) Edit {
 					has = part.Has
 				}
 				if w.PutPieces(x, y, z, to, has) {
-					changed = append(changed, [3]int{x, y, z})
+					t.add([3]int{x, y, z}, was)
 				}
 			}
 		}
 	}
-	return result(w, changed, len(changed) > 0 && from.Glows() != to.Glows())
+	return t.edit()
 }
 
 // Clipboard is the blueprint slot that means a player's copy of a box

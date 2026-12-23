@@ -119,6 +119,9 @@ type Plan struct {
 	// Barred are the cells of the cube the edit would change but may not:
 	// they are not on the player's own land, or are on a road.
 	Barred [][3]int
+	// Held are the empty cells a place leaves empty because a fitting has
+	// its home there: a wall put beside a lamp goes round the lamp.
+	Held [][3]int
 	// Blocked: a place would fill some of someone's body, so it changes
 	// nothing at all.
 	Blocked bool
@@ -126,9 +129,9 @@ type Plan struct {
 
 // Refused reports whether the edit changes nothing although there was
 // something for it to do: it is blocked, or every cell it would change is
-// barred.
+// barred or held.
 func (p Plan) Refused() bool {
-	return p.Blocked || (len(p.Cells) == 0 && len(p.Barred) > 0)
+	return p.Blocked || (len(p.Cells) == 0 && len(p.Barred)+len(p.Held) > 0)
 }
 
 // Changes reports whether doing the plan changes any block.
@@ -147,9 +150,15 @@ func cube(lo [3]int, size int, do func(x, y, z int)) {
 
 func empty(b world.BlockID) bool { return b == world.Air || b.Liquid() }
 
+// free reports whether a block may be put at (x, y, z) without taking
+// anything away: air or water, and no fitting has its home there.
+func free(w *world.World, x, y, z int) bool {
+	return empty(w.At(x, y, z)) && len(w.Fittings(x, y, z)) == 0
+}
+
 // PlanPlace works out a place of block b in the empty cells of the cube of
 // size blocks from lo. Empty means air or water; blocks already there are
-// kept, and cells outside the world are left out. Cells that may not be
+// kept, a cell that is the home of a fitting is held, and cells outside the world are left out. Cells that may not be
 // changed are barred, so a cube placed across a border is cut at the
 // border. When a cell it would fill overlaps one of the keepOut boxes,
 // such as a player's body, the place is blocked. A block that cannot be
@@ -165,6 +174,10 @@ func PlanPlace(w *world.World, lo [3]int, size int, b world.BlockID, may May, ke
 		}
 		if !may.allows(x, y, z) {
 			p.Barred = append(p.Barred, [3]int{x, y, z})
+			return
+		}
+		if !free(w, x, y, z) {
+			p.Held = append(p.Held, [3]int{x, y, z})
 			return
 		}
 		for _, k := range keepOut {
@@ -202,20 +215,18 @@ func (p Plan) Do(w *world.World, b world.BlockID) Edit {
 	if p.Blocked {
 		return Edit{}
 	}
-	var changed [][3]int
-	glowChanged := false
+	t := tally{w: w}
 	for _, c := range p.Cells {
-		light := w.LightAt(c[0], c[1], c[2])
+		was := stand(w, c)
 		did := b == world.Air && w.ClearFittings(c[0], c[1], c[2])
 		if b != world.Air || !empty(w.At(c[0], c[1], c[2])) {
 			did = w.Set(c[0], c[1], c[2], b) || did
 		}
 		if did {
-			changed = append(changed, c)
-			glowChanged = glowChanged || light != w.LightAt(c[0], c[1], c[2])
+			t.add(c, was)
 		}
 	}
-	return result(w, changed, glowChanged)
+	return t.edit()
 }
 
 // Cube is a cube of blocks lined up on the grid of its size, as Group

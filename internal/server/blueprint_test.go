@@ -102,7 +102,7 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	his := own(s, bob.who)
 	his[1] += 2
 	// Her game stamps its own copy first; the refusal puts it right.
-	build.Stamp(ann.world, s.at(ann.who).shapes[2], his, 0, nil)
+	build.Stamp(ann.world, s.at(ann.who).shapes[2], build.Copy{At: his}, build.Rules{})
 	for _, r := range []proto.Stamp{{Slot: 2, At: his}, {Slot: 0, At: hers}, {Slot: 9, At: hers}, {Slot: -1, At: hers}} {
 		if n := s.Handle(ann.who, r); n != 0 {
 			t.Errorf("%+v placed %d", r, n)

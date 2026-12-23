@@ -193,7 +193,7 @@ further than the chunks an edit meshes again. So detail has its own list:
   their detail through the chunk's new mesh: their part of `Dressed` has
   the same faces as before.
 - **Light.** The chunks an edit meshes again only for their light (a
-  glowing block came or went, `build.ChangedIn`) have cells whose light is
+  glowing block came or went, `build.Edit.Later`) have cells whose light is
   old. ENGINE makes those cells again and **keeps the old mesh drawn**
   until the new one is ready (**refresh**, not forget).
 - **A cell is not made while its chunk waits to be meshed, is being

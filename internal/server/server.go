@@ -660,7 +660,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 		p.lastCopy = nil
-		if e = last.placed.Back(w, may, s.bodies(p.in)...); e.Changed == 0 {
+		if e = last.placed.Back(w, s.rules(p, w, may, true)); e.Changed == 0 {
 			return 0
 		}
 	case proto.Redo:
@@ -678,7 +678,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 		var placed build.Step
-		e, placed = build.StampPlaced(w, shape, r.At, r.Turn, may, s.bodies(p.in)...)
+		e, placed = build.StampPlaced(w, shape, build.Copy{At: r.At, Turn: r.Turn, Mirror: r.Mirror}, s.rules(p, w, may, shape.Fittings > 0))
 		if workshopOwner(p.in) != p.number && e.Changed > 0 {
 			p.lastCopy = &lastCopy{in: p.in, placed: placed} // the workshop has Undo
 		}
@@ -713,6 +713,20 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		}
 	}
 	return e.Changed
+}
+
+// rules is what an edit of a player's in w must keep to. count says that
+// it may add fittings, so the plot's are counted: once for a request.
+func (s *Server) rules(p *player, w *world.World, may build.May, count bool) build.Rules {
+	r := build.Rules{May: may, KeepOut: s.bodies(p.in)}
+	if count {
+		var own func(x, z int) bool // all of a workshop's
+		if p.in == proto.Land {
+			own = func(x, z int) bool { return s.land.Owner(s.land.HexAt(x, z)) == p.number }
+		}
+		r.Fittings = build.FittingsOn(w, own)
+	}
+	return r
 }
 
 // bodies is the space every player in a world fills, which nothing may be

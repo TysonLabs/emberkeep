@@ -85,7 +85,7 @@ import (
 // Version 28 (#459 part 5) is building in fine detail: PlaceFitting,
 // TakeFitting, Paint, Cell and BarFitting; chunk forms 5 and 6, with blocks
 // of several types and fittings (world.AppendChunk), which an older game
-// cannot read; and Undo and Redo on the land.
+// cannot read; Undo and Redo on the land; Mirror on Stamp; and StepAside.
 const Version = 28
 
 const (
@@ -306,8 +306,9 @@ type CopyBox struct {
 type EditStep struct{}
 
 // Undo asks to put the player's workshop back as it was before their last
-// step there (protocol 10). It is asked in the workshop only, and refused
-// while a solid block would come back where a body is.
+// step there (protocol 10), or on their own land (protocol 28). In the
+// workshop it is refused, with StepAside, while something solid would come
+// back where a body is.
 type Undo struct{}
 
 // Redo asks to do again the step that Undo took back (protocol 10). A new
@@ -315,13 +316,15 @@ type Undo struct{}
 type Redo struct{}
 
 // Stamp asks to place a copy of the player's blueprint in Slot at At,
-// turned Turn quarter turns about the vertical (protocol 8): see
-// build.Stamp for where At is in the copy. It fills only the empty cells
-// the player may change, as Place does.
+// turned Turn quarter turns about the vertical (protocol 8), and flipped
+// west to east before that with Mirror (protocol 28): see build.Copy. It
+// fills only the empty cells the player may change, as Place does
+// (build.StampPlan).
 type Stamp struct {
-	Slot int
-	At   [3]int
-	Turn int
+	Slot   int
+	At     [3]int
+	Turn   int
+	Mirror bool
 }
 
 // Chip asks to knock small pieces off whatever a ray first meets: from
@@ -524,11 +527,16 @@ type Chunk struct {
 // world.AppendCell writes it (protocol 28). It replaces what the client had
 // there. The server sends it in place of the block's whole Chunk for an
 // edit of one block. The client works out which chunks to draw again
-// (build.ChangedIn): a changed light may change others.
+// (build.PutCell): a changed light may change others.
 type Cell struct {
 	At   [3]int // the block
 	Data []byte
 }
+
+// StepAside tells a player that what they asked in their workshop (undo,
+// redo, a blueprint to load, or an edit of the whole room) was not done,
+// because something solid would be where a body is (protocol 28).
+type StepAside struct{}
 
 // Player says where another player is.
 type Player struct {
@@ -1556,3 +1564,4 @@ func (KeepChests) event()  {}
 func (KeepLedger) event()  {}
 func (KeepNote) event()    {}
 func (Cell) event()        {}
+func (StepAside) event()   {}

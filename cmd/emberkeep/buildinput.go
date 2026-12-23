@@ -44,6 +44,43 @@ func (r *holdRepeat) step(pressed, down bool, dt float64) bool {
 	return true
 }
 
+// leftAct is what one edit of the left button does.
+type leftAct uint8
+
+const (
+	leftNothing leftAct = iota
+	leftTakes           // takes the fitting pointed at
+	leftBreaks          // breaks blocks, or chips
+)
+
+// leftHold is the left button in build mode, from a press to its release.
+// One press does one kind of thing: a press that took a small thing never
+// goes on to the wall behind it, however long the button is held, and a
+// held break stops at a small thing. The zero value is a button never
+// pressed.
+type leftHold struct{ began leftAct }
+
+// next says what an edit does. pressed is false for a repeat of a held
+// button. small says that a fitting is in hand, chip that C is held, and
+// first that the line of aim meets a fitting before any block.
+func (h *leftHold) next(pressed, small, chip, first bool) leftAct {
+	act := leftBreaks
+	switch {
+	case first && (small || !chip):
+		act = leftTakes
+	case small:
+		act = leftNothing // a small thing in hand never breaks a block
+	}
+	if pressed {
+		h.began = act
+		return act
+	}
+	if h.began != leftBreaks || act != leftBreaks {
+		return leftNothing
+	}
+	return act
+}
+
 // takeClicks says which of the left and right mouse buttons went down since
 // the last call. It is called once a frame. The library sees a button as
 // down only if it is down when the frame begins, and on some systems a

@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"compress/gzip"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -112,5 +114,102 @@ func TestWhatAPlotCosts(t *testing.T) {
 			t.Errorf("%s: a plot is %d bytes on the wire, over %d", kind, wire, limits[kind])
 		}
 		runtime.KeepAlive(w)
+	}
+}
+
+// stand puts a keeper in their workshop, on the lower half of a block, with
+// one step to undo. The block is at the cell it gives.
+func stand(t *testing.T, s *Server, ann *client) [3]int {
+	t.Helper()
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	at := [3]int{workshop.Min + 10, workshop.Floor, workshop.Min + 10}
+	for i := range 4 {
+		s.Handle(ann.who, proto.PlacePiece{Cell: at, Sub: [3]int{i % 2 * 4, 0, i / 2 * 4}, Size: 4, Block: world.Stone})
+	}
+	s.Handle(ann.who, proto.EditStep{})
+	s.Handle(ann.who, proto.Place{Cell: [3]int{at[0] + 4, at[1], at[2]}, Size: 1, Block: world.Brick})
+	s.at(ann.who).pos = [3]float64{float64(at[0]) + 0.5, float64(at[1]) + 0.5, float64(at[2]) + 0.5}
+	s.Events(ann.who)
+	return at
+}
+
+func toldToStepAside(events []proto.Event) bool {
+	return slices.ContainsFunc(events, func(e proto.Event) bool { _, is := e.(proto.StepAside); return is })
+}
+
+// In the workshop, undo, redo and the room's edits work while the keeper
+// stands on half a block, and are refused with a word when a block would
+// come into them.
+func TestTheWorkshopWorksFromHalfABlock(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	at := stand(t, s, ann)
+	w := s.workshop(ann.who)
+	brick := func() bool { return w.At(at[0]+4, at[1], at[2]) == world.Brick }
+	s.Handle(ann.who, proto.Undo{})
+	if brick() {
+		t.Error("undo did nothing")
+	}
+	s.Handle(ann.who, proto.Redo{})
+	if !brick() {
+		t.Error("redo did nothing")
+	}
+	lo, hi := [3]int{at[0] + 4, at[1], at[2]}, [3]int{at[0] + 5, at[1] + 1, at[2] + 1}
+	s.Handle(ann.who, proto.ReplaceBox{Lo: lo, Hi: hi, From: world.Brick, To: world.Planks})
+	if brick() {
+		t.Error("replace did nothing")
+	}
+	if toldToStepAside(s.Events(ann.who)) {
+		t.Error("she was told to step aside")
+	}
+
+	// A fill where she stands would shut her in.
+	s.Handle(ann.who, proto.FillBox{Lo: [3]int{at[0], at[1] + 1, at[2]}, Hi: [3]int{at[0] + 1, at[1] + 2, at[2] + 1}, Block: world.Stone})
+	if w.At(at[0], at[1]+1, at[2]) != world.Air || !toldToStepAside(s.Events(ann.who)) {
+		t.Error("a block was put in her, or she was not told why not")
+	}
+	// So would an undo that brings one back.
+	s.Handle(ann.who, proto.ClearRoom{})
+	s.at(ann.who).pos[1] = float64(at[1])
+	s.Events(ann.who)
+	s.Handle(ann.who, proto.Undo{})
+	if w.At(at[0], at[1], at[2]) != world.Air || !toldToStepAside(s.Events(ann.who)) {
+		t.Error("undo put half a block in her, or she was not told why not")
+	}
+}
+
+// Stamps on the land stop at the plot's limit of fittings, counting only the
+// keeper's own.
+func TestStampsKeepToThePlotsLimit(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	at := own(s, ann.who)
+	at[1] += 20 // in the air over her land
+	his := own(s, bob.who)
+	s.world.AddFitting(his[0], his[1], his[2], world.Fitting{ID: 10})
+	full := new(world.World)
+	for i := range build.MaxPlotFittings / 8 {
+		full.AddFitting(i%32, i/256, i/32%8, world.Fitting{ID: 10, At: [3]uint8{8, 0, 8}})
+	}
+	shape, err := build.ReadBlueprint(build.TakeBlueprint(full, [3]int{}))
+	if err != nil || shape == nil {
+		t.Fatal(err)
+	}
+	s.at(ann.who).clipboard = shape
+	mine := func(x, z int) bool { return s.land.Owner(s.land.HexAt(x, z)) == ann.who }
+	had := 0
+	for i := range 16 {
+		s.Handle(ann.who, proto.Stamp{Slot: build.Clipboard, At: [3]int{at[0], at[1] + world.FittingCell*i, at[2]}})
+		n := build.FittingsOn(s.world, mine)
+		if n > build.MaxPlotFittings || n == had && n < build.MaxPlotFittings {
+			t.Fatalf("after %d stamps she has %d fittings, and %d before", i+1, n, had)
+		}
+		had = n
+	}
+	if had != build.MaxPlotFittings {
+		t.Errorf("she has %d fittings, want the limit, %d: Bob's own do not count", had, build.MaxPlotFittings)
 	}
 }

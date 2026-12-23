@@ -59,12 +59,13 @@ func (g *game) preview() *preview {
 		}
 		pv.block = shape.Block
 		pv.colour = g.previewColour(pv.block)
-		cells, barred := build.StampPlan(g.valley, shape, g.planAt(), g.turn, g.may, g.bodies()...)
+		plan := build.StampPlan(g.valley, shape, g.planCopy(), g.rules(shape.Fittings > 0))
+		cells, barred := plan.Cells, plan.Barred
 		if far {
 			pv.placeRefuse = append(cells, barred...)
 		} else {
 			pv.places, pv.placeRefuse = cells, barred
-			pv.copy = &copyGhost{shape: shape, at: g.planAt(), turn: g.turn, cells: cells}
+			pv.copy = &copyGhost{shape: shape, copy: g.planCopy(), cells: cells}
 		}
 		return pv
 	}
@@ -84,10 +85,11 @@ func (g *game) preview() *preview {
 		}
 	}
 	if p, _, ok := g.plan(buildPlace); ok {
+		left := append(p.Barred, p.Held...) // what a place goes round shows as left out
 		if far || p.Blocked {
-			pv.placeRefuse = append(p.Cells, p.Barred...)
+			pv.placeRefuse = append(p.Cells, left...)
 		} else {
-			pv.places, pv.placeRefuse = p.Cells, p.Barred
+			pv.places, pv.placeRefuse = p.Cells, left
 		}
 	}
 	return pv

@@ -49,7 +49,7 @@ func TestStampCopiesTheShape(t *testing.T) {
 	s := lShape(t)
 	w := new(world.World)
 	at := [3]int{100, 20, 100}
-	e := Stamp(w, s, at, 0, nil)
+	e := Stamp(w, s, Copy{At: at}, Rules{})
 	// 2 wide: the middle leans low, so the stone is at x-1 and the brick at x.
 	if e.Changed != 2 || w.At(99, 20, 100) != world.Stone || w.At(100, 20, 100) != world.Brick {
 		t.Fatalf("stamped %d: %v %v", e.Changed, w.At(99, 20, 100), w.At(100, 20, 100))
@@ -64,7 +64,7 @@ func TestStampTurnsBlocksAndPiecesTogether(t *testing.T) {
 	w := new(world.World)
 	at := [3]int{100, 20, 100}
 	// A quarter turn: +x goes to +z, and +z to -x.
-	if e := Stamp(w, s, at, 1, nil); e.Changed != 2 {
+	if e := Stamp(w, s, Copy{At: at, Turn: 1}, Rules{}); e.Changed != 2 {
 		t.Fatalf("stamped %d", e.Changed)
 	}
 	if w.At(100, 20, 99) != world.Stone || w.At(100, 20, 100) != world.Brick {
@@ -76,8 +76,8 @@ func TestStampTurnsBlocksAndPiecesTogether(t *testing.T) {
 	}
 	// Four quarter turns are none.
 	a, b := new(world.World), new(world.World)
-	Stamp(a, s, at, 0, nil)
-	Stamp(b, s, at, 4, nil)
+	Stamp(a, s, Copy{At: at}, Rules{})
+	Stamp(b, s, Copy{At: at, Turn: 4}, Rules{})
 	if !a.Same(b) {
 		t.Error("a turn of 4 is not a turn of 0")
 	}
@@ -87,12 +87,12 @@ func TestUndoKeepsAPlacedBlockWhosePiecesChanged(t *testing.T) {
 	s := lShape(t)
 	w := new(world.World)
 	at := [3]int{100, 20, 100}
-	_, placed := StampPlaced(w, s, at, 0, nil)
+	_, placed := StampPlaced(w, s, Copy{At: at}, Rules{})
 	stone := Piece{Cell: [3]int{99, 20, 100}, Sub: [3]int{0, 0, 0}}
 	if e := BreakPieceIf(w, stone, nil); e.Changed != 1 {
 		t.Fatalf("changed %d pieces after the stamp", e.Changed)
 	}
-	if e := placed.Back(w, nil); e.Changed != 1 {
+	if e := placed.Back(w, Rules{}); e.Changed != 1 {
 		t.Fatalf("unplaced %d blocks, want only the unchanged block", e.Changed)
 	}
 	if w.At(stone.Cell[0], stone.Cell[1], stone.Cell[2]) != world.Stone || w.PartAt(stone.Cell[0], stone.Cell[1], stone.Cell[2]) == nil {
@@ -110,15 +110,15 @@ func TestStampKeepsTheRules(t *testing.T) {
 	// A block already there is kept, and the rest is placed.
 	w := new(world.World)
 	w.Set(99, 20, 100, world.Dirt)
-	cells, barred := StampPlan(w, s, at, 0, nil)
-	if e := Stamp(w, s, at, 0, nil); e.Changed != 1 || w.At(99, 20, 100) != world.Dirt || len(cells) != 1 || len(barred) != 1 {
-		t.Errorf("over dirt: stamped %d, planned %v and barred %v", e.Changed, cells, barred)
+	plan := StampPlan(w, s, Copy{At: at}, Rules{})
+	if e := Stamp(w, s, Copy{At: at}, Rules{}); e.Changed != 1 || w.At(99, 20, 100) != world.Dirt || len(plan.Cells) != 1 || len(plan.Barred) != 1 {
+		t.Errorf("over dirt: stamped %d, planned %v and barred %v", e.Changed, plan.Cells, plan.Barred)
 	}
 
 	// Land that may not be changed is left.
 	w = new(world.World)
 	notHere := func(x, y, z int) bool { return x != 99 }
-	if e := Stamp(w, s, at, 0, notHere); e.Changed != 1 || w.At(99, 20, 100) != world.Air {
+	if e := Stamp(w, s, Copy{At: at}, Rules{May: notHere}); e.Changed != 1 || w.At(99, 20, 100) != world.Air {
 		t.Error("a block went onto land that may not be changed")
 	}
 
@@ -126,13 +126,13 @@ func TestStampKeepsTheRules(t *testing.T) {
 	// body meets pieces one by one, so a piece in it would hold it fast.
 	w = new(world.World)
 	body := Box{Min: [3]float64{99.2, 20, 99.2}, Max: [3]float64{100.8, 23, 100.8}}
-	if e := Stamp(w, s, at, 0, nil, body); e.Changed != 0 || w.At(99, 20, 100) != world.Air || w.At(100, 20, 100) != world.Air {
+	if e := Stamp(w, s, Copy{At: at}, Rules{KeepOut: []Box{body}}); e.Changed != 0 || w.At(99, 20, 100) != world.Air || w.At(100, 20, 100) != world.Air {
 		t.Errorf("with a body there: %v, %v", w.At(99, 20, 100), w.At(100, 20, 100))
 	}
 	// Beside the body both are placed.
 	w = new(world.World)
 	aside := Box{Min: [3]float64{97.2, 20, 99.2}, Max: [3]float64{97.8, 23, 99.8}}
-	if e := Stamp(w, s, at, 0, nil, aside); e.Changed != 2 {
+	if e := Stamp(w, s, Copy{At: at}, Rules{KeepOut: []Box{aside}}); e.Changed != 2 {
 		t.Errorf("beside a body the stamp placed %d", e.Changed)
 	}
 }
@@ -146,10 +146,10 @@ func TestABlueprintInTheWayOfABody(t *testing.T) {
 	}
 	in := Box{Min: [3]float64{33.2, 33, 33.2}, Max: [3]float64{33.8, 34.8, 33.8}}
 	beside := Box{Min: [3]float64{35.2, 33, 33.2}, Max: [3]float64{35.8, 34.8, 33.8}}
-	if !shape.InTheWay([3]int{1, 1, 1}, beside, in) {
+	if !shape.InTheWay(nil, [3]int{1, 1, 1}, beside, in) {
 		t.Error("a body in the block is not in the way")
 	}
-	if shape.InTheWay([3]int{1, 1, 1}, beside) {
+	if shape.InTheWay(nil, [3]int{1, 1, 1}, beside) {
 		t.Error("a body beside the block is in the way")
 	}
 }

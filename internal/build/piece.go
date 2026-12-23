@@ -112,7 +112,8 @@ func PickPiece(w *world.World, from, dir [3]float64, reach float64) (hit, before
 // CanPlacePiece reports whether one piece of block type b may be added, by
 // the rules: b can be placed and holds pieces; the block it is in may be
 // changed and is air or a block, of any type, that is missing that piece
-// and has room for b among its types (world.MaxKinds); the piece
+// and has room for b among its types (world.MaxKinds); it is not where the
+// anchor of a fitting is, so cubes never bury one; the piece
 // does not overlap a keepOut box (a body). Bodies meet pieces one by one
 // (internal/physics), so that is all that keeps anybody from being shut
 // inside one. The preview and the edit both ask it.
@@ -131,6 +132,11 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 			return false
 		}
 	}
+	for _, f := range w.Fittings(x, y, z) {
+		if anchorCube(f) == p.Sub {
+			return false
+		}
+	}
 	box := p.Box()
 	for _, k := range keepOut {
 		if boxesOverlap(k, box) {
@@ -138,6 +144,12 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 		}
 	}
 	return true
+}
+
+// anchorCube is the small cube of its home that a fitting's anchor voxel is
+// in.
+func anchorCube(f world.Fitting) [3]int {
+	return [3]int{int(f.At[0]) / 2, int(f.At[1]) / 2, int(f.At[2]) / 2}
 }
 
 // hasRoom reports whether a block of main with the small cubes of part can
@@ -150,23 +162,11 @@ func hasRoom(part *world.Part, main, b world.BlockID) bool {
 // PlacePieceIf adds one piece of block type b, if CanPlacePiece allows it.
 // It reports the chunks to draw again.
 func PlacePieceIf(w *world.World, p Piece, b world.BlockID, may May, keepOut ...Box) Edit {
-	was := w.At(p.Cell[0], p.Cell[1], p.Cell[2])
-	if !CanPlacePiece(w, p, b, may, keepOut...) ||
-		!w.AddPiece(p.Cell[0], p.Cell[1], p.Cell[2], p.Sub[0], p.Sub[1], p.Sub[2], b) {
-		return Edit{}
-	}
-	return result(w, [][3]int{p.Cell}, was.Glows() != w.At(p.Cell[0], p.Cell[1], p.Cell[2]).Glows())
+	return PlacePiecesIf(w, p, 1, b, may, keepOut...)
 }
 
 // BreakPieceIf takes one piece away, if the block it is in may be changed.
-func BreakPieceIf(w *world.World, p Piece, may May) Edit {
-	x, y, z := p.Cell[0], p.Cell[1], p.Cell[2]
-	was := w.At(x, y, z)
-	if !may.allows(x, y, z) || !w.TakePiece(x, y, z, p.Sub[0], p.Sub[1], p.Sub[2]) {
-		return Edit{}
-	}
-	return result(w, [][3]int{p.Cell}, was.Glows() != w.At(x, y, z).Glows())
-}
+func BreakPieceIf(w *world.World, p Piece, may May) Edit { return BreakPiecesIf(w, p, 1, may) }
 
 // boxesOverlap reports whether two boxes share any space. Touching faces do
 // not count.
@@ -240,35 +240,37 @@ func (p Piece) cube(size int) []Piece {
 	return out
 }
 
-// PlacePiecesIf adds each piece of the cube of size pieces that holds p,
-// lined up, that PlacePieceIf allows, in order. It reports how many it
-// added and the chunks to draw again.
+// PlacePiecesIf adds each piece of block type b of the cube of size pieces
+// that holds p, lined up, that CanPlacePiece allows, in order. It reports
+// how many it added and the chunks to draw again.
 func PlacePiecesIf(w *world.World, p Piece, size int, b world.BlockID, may May, keepOut ...Box) Edit {
-	var e Edit
-	for _, q := range p.cube(size) {
-		if one := PlacePieceIf(w, q, b, may, keepOut...); one.Changed > 0 {
-			e.Changed++
-			e.GlowChanged = e.GlowChanged || one.GlowChanged
-		}
-	}
-	if e.Changed > 0 {
-		e.Chunks = result(w, [][3]int{p.Cell}, e.GlowChanged).Chunks
-	}
-	return e
+	return pieces(w, p, size, func(q Piece) bool {
+		return CanPlacePiece(w, q, b, may, keepOut...) && w.AddPiece(q.Cell[0], q.Cell[1], q.Cell[2], q.Sub[0], q.Sub[1], q.Sub[2], b)
+	})
 }
 
 // BreakPiecesIf takes each piece of the cube of size pieces that holds p,
 // lined up, that is there and may be taken.
 func BreakPiecesIf(w *world.World, p Piece, size int, may May) Edit {
-	var e Edit
+	return pieces(w, p, size, func(q Piece) bool {
+		return may.allows(q.Cell[0], q.Cell[1], q.Cell[2]) && w.TakePiece(q.Cell[0], q.Cell[1], q.Cell[2], q.Sub[0], q.Sub[1], q.Sub[2])
+	})
+}
+
+// pieces does an edit of each piece of a cube, which is inside one block.
+// Changed counts pieces.
+func pieces(w *world.World, p Piece, size int, do func(q Piece) bool) Edit {
+	t, was, n := tally{w: w}, stand(w, p.Cell), 0
 	for _, q := range p.cube(size) {
-		if one := BreakPieceIf(w, q, may); one.Changed > 0 {
-			e.Changed++
-			e.GlowChanged = e.GlowChanged || one.GlowChanged
+		if do(q) {
+			n++
 		}
 	}
-	if e.Changed > 0 {
-		e.Chunks = result(w, [][3]int{p.Cell}, e.GlowChanged).Chunks
+	if n == 0 {
+		return Edit{}
 	}
+	t.add(p.Cell, was)
+	e := t.edit()
+	e.Changed = n
 	return e
 }

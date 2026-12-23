@@ -72,7 +72,7 @@ func TestABlueprintKeepsFineDetail(t *testing.T) {
 	}
 	for turn := range 4 {
 		w := new(world.World)
-		if e := Stamp(w, s, [3]int{80, 40, 80}, turn, nil); !e.GlowChanged {
+		if e := Stamp(w, s, Copy{At: [3]int{80, 40, 80}, Turn: turn}, Rules{}); !e.GlowChanged {
 			t.Errorf("turn %d: a lit fitting came and the light did not change", turn)
 		}
 		if got := w.CountFittings([3]int{64, 32, 64}, [3]int{96, 64, 96}); got != 2 {
@@ -83,14 +83,14 @@ func TestABlueprintKeepsFineDetail(t *testing.T) {
 			t.Fatal(err)
 		}
 		same := new(world.World)
-		Stamp(same, s, [3]int{80, 40, 80}, 0, nil)
+		Stamp(same, s, Copy{At: [3]int{80, 40, 80}}, Rules{})
 		want, _ := ReadBlueprint(TakeBlueprint(same, [3]int{2, 1, 2}))
 		if back.Size(0) != want.Size(0) {
 			t.Fatalf("turn %d: size %v, want %v", turn, back.Size(0), want.Size(0))
 		}
 		a, b := new(world.World), new(world.World)
-		Stamp(a, back, [3]int{80, 40, 80}, 0, nil)
-		Stamp(b, want, [3]int{80, 40, 80}, 0, nil)
+		Stamp(a, back, Copy{At: [3]int{80, 40, 80}}, Rules{})
+		Stamp(b, want, Copy{At: [3]int{80, 40, 80}}, Rules{})
 		if !a.Same(b) {
 			t.Errorf("turn %d and back is another build", turn)
 		}
@@ -103,7 +103,7 @@ func stampedAgain(w *world.World, turn int) *world.World {
 		panic(err)
 	}
 	out := new(world.World)
-	Stamp(out, s, [3]int{80, 40, 80}, turn, nil)
+	Stamp(out, s, Copy{At: [3]int{80, 40, 80}, Turn: turn}, Rules{})
 	return out
 }
 
@@ -146,20 +146,20 @@ func TestAStepIsUndoneAndRedone(t *testing.T) {
 		t.Fatalf("%d blocks recorded, want the 3 that changed", len(s.Cells))
 	}
 	now := w.Clone()
-	if s.Back(w, nil).Changed != 3 || !w.Same(was) {
+	if s.Back(w, Rules{}).Changed != 3 || !w.Same(was) {
 		t.Fatal("undone, the build is not what it was")
 	}
-	if s.Again(w, nil).Changed != 3 || !w.Same(now) {
+	if s.Again(w, Rules{}).Changed != 3 || !w.Same(now) {
 		t.Fatal("done again, it is not what it became")
 	}
 	w.Set(35, 34, 34, world.Stone) // changed since: kept
-	if s.Back(w, nil, Box{Min: [3]float64{34, 34, 34}, Max: [3]float64{35, 35, 35}}); w.At(35, 34, 34) != world.Stone {
+	if s.Back(w, Rules{KeepOut: []Box{{Min: [3]float64{34, 34, 34}, Max: [3]float64{35, 35, 35}}}}); w.At(35, 34, 34) != world.Stone {
 		t.Error("undo changed a block somebody changed since")
 	}
 	if w.CubeAt(34, 34, 34, 0, 0, 0) != world.Stone {
 		t.Error("paint is not undone where a body is, and no cube comes back there")
 	}
-	if s.Back(w, func(int, int, int) bool { return false }).Changed != 0 {
+	if s.Back(w, Rules{May: func(int, int, int) bool { return false }}).Changed != 0 {
 		t.Error("undo changed land that is not the player's")
 	}
 }

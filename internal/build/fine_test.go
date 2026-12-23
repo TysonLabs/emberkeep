@@ -3,25 +3,15 @@ package build
 import (
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-func catalogue(t *testing.T) *fitting.Catalogue {
-	t.Helper()
-	c, err := fitting.Shipped()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c
-}
-
 func TestAFittingIsPlacedAndTaken(t *testing.T) {
-	c, w := catalogue(t), new(world.World)
+	w := new(world.World)
 	home := [3]int{40, 40, 40}
 	mine := func(x, y, z int) bool { return x >= 40 }
 	lamp := world.Fitting{ID: world.LitFitting, At: [3]uint8{4, 4, 4}}
-	e := PlaceFittingIf(w, c, home, lamp, 0, mine)
+	e := PlaceFittingIf(w, home, lamp, Rules{May: mine})
 	if e.Changed != 1 || !e.GlowChanged || len(e.Chunks) == 0 || len(w.Fittings(40, 40, 40)) != 1 {
 		t.Fatalf("placing a lamp: %+v", e)
 	}
@@ -44,7 +34,7 @@ func TestAFittingIsPlacedAndTaken(t *testing.T) {
 		{[3]int{42, 40, 40}, world.Fitting{ID: 7, At: [3]uint8{8, 8, 8}}, 0, Allowed},
 		{[3]int{50, 40, 40}, lamp, MaxPlotFittings, PlotFull},
 	} {
-		if got := CanPlaceFitting(w, c, r.home, r.f, r.inPlot, mine); got != r.want {
+		if got := CanPlaceFitting(w, r.home, r.f, Rules{May: mine, Fittings: r.inPlot}); got != r.want {
 			t.Errorf("%+v at %v: %d, want %d", r.f, r.home, got, r.want)
 		}
 	}

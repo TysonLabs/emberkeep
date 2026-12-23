@@ -10,6 +10,8 @@ import (
 	"bytes"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -158,4 +160,69 @@ func TestFineUndoOnTheLand(t *testing.T) {
 		t.Fatal("all done again is not the land as it became")
 	}
 	ann.hear()
+}
+
+// No part of a fitting is over land that is not the keeper's, and the plot's
+// limit holds for the last one.
+func TestFineFittingsStopAtTheBorder(t *testing.T) {
+	t.Parallel()
+	s, ann, _, at := fineTwo(t)
+	owner := func(x, z int) int { return s.land.Owner(s.land.HexAt(x, z)) }
+	// A bench is 44 voxels wide with its anchor in the middle, so it reaches a
+	// block over the border on either side of its home.
+	found := false
+	cx, cz := s.land.Grid().Centre(s.land.HexAt(at[0], at[2]))
+	for d := -90; d < 90 && !found; d++ {
+		for e := -90; e < 90 && !found; e++ {
+			x, y, z := int(cx)+d, at[1]+20, int(cz)+e
+			if !s.land.MayEdit(ann.who, x, y, z) || owner(x-1, z) == ann.who && owner(x+1, z) == ann.who {
+				continue
+			}
+			found = true
+			bench := world.Fitting{ID: 8, At: [3]uint8{8, 0, 2}}
+			if s.Handle(ann.who, proto.PlaceFitting{Cell: [3]int{x, y, z}, Fitting: bench}) != 0 {
+				t.Errorf("a bench at %d %d %d hangs over land that is not hers", x, y, z)
+			}
+			lamp := world.Fitting{ID: 3002, At: [3]uint8{8, 0, 8}}
+			if s.Handle(ann.who, proto.PlaceFitting{Cell: [3]int{x, y, z}, Fitting: lamp}) != 1 {
+				t.Errorf("a small lamp at %d %d %d, all on her own land, was refused", x, y, z)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("no border was found: the test shows nothing")
+	}
+	for i := 0; build.FittingsOn(s.world, func(x, z int) bool { return owner(x, z) == ann.who }) < build.MaxPlotFittings; i++ {
+		// Over the middle of her land, 64 blocks a side.
+		if i == 2*build.MaxPlotFittings {
+			t.Fatal("her plot does not fill")
+		}
+		s.world.AddFitting(int(cx)-32+i%64, at[1]+30+i/4096, int(cz)-32+i/64%64, world.Fitting{ID: 10, At: [3]uint8{8, 0, 8}})
+	}
+	if s.Handle(ann.who, proto.PlaceFitting{Cell: at, Fitting: fineLamp}) != 0 {
+		t.Error("one more than the plot may have was placed")
+	}
+}
+
+// Undo brings a bank back after its pond ran into the hole.
+func TestFineUndoOfABankAfterWaterRanIn(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	bank := pondBeside(t, s)
+	was := s.World().At(bank[0], bank[1], bank[2])
+	ann := join(t, s, "Ann")
+	s.Handle(ann.who, proto.EditStep{})
+	if s.Handle(ann.who, proto.Break{Cell: bank, Size: 1}) != 1 {
+		t.Fatal("she could not break the bank")
+	}
+	for range 20 {
+		s.Tick(flow.StepSeconds)
+	}
+	if !s.World().At(bank[0], bank[1], bank[2]).Liquid() {
+		t.Fatal("no water ran in: the test shows nothing")
+	}
+	s.Handle(ann.who, proto.Undo{})
+	if got := s.World().At(bank[0], bank[1], bank[2]); got != was {
+		t.Errorf("after undo the bank is %v, want %v", got, was)
+	}
 }

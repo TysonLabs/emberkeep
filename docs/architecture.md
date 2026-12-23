@@ -1385,8 +1385,8 @@ A workshop is a player's own place to build (`internal/workshop`,
   it repeats; the first edit after it that changes something pushes the
   room's bytes, and later edits join that step. `LoadBlueprint` is a step
   of its own. `proto.Undo` and `proto.Redo` put the room back and send
-  the chunk; they are refused while a solid block would come back into a
-  body. A new step clears the redo list. At most 64 steps (`maxSteps`);
+  the chunk; they are refused, and answered with `proto.StepAside`, while a
+  small cube that is not there now would come back into a body. A new step clears the redo list. At most 64 steps (`maxSteps`);
   the history is not saved.
 - The toolbar (`cmd/emberkeep/toolbar.go`) is drawn at the top of the
   screen in the workshop and used with the mouse free. Save, Save as new
@@ -1394,8 +1394,8 @@ A workshop is a player's own place to build (`internal/workshop`,
   blueprint. `proto.ClearRoom` and `proto.MirrorRoom{Axis}` (protocol 10)
   edit the whole room as one step (`Server.roomStep`, with
   `build.ClearBox` and `build.MirrorBox`, which mirrors small cubes in
-  their block too). An edit that would leave a solid block in a body is
-  put back at once.
+  their block too). An edit that would put a new small cube in a body is
+  put back at once and answered with `proto.StepAside`.
 - The toolbar's second row (`cmd/emberkeep/boxtools.go`) works on a box
   chosen with two clicks. `proto.FillBox`, `proto.ReplaceBox` (one undo
   step each, through `roomStep`; `build.FillBox`, `build.ReplaceBox`) and
@@ -1410,7 +1410,7 @@ A workshop is a player's own place to build (`internal/workshop`,
 - Undo away from the workshop: a stamp there records what it placed
   (`build.StampPlaced`: each filled cell, what it held before and the
   block put there) as `player.lastCopy`. `proto.Undo` outside the
-  workshop runs `build.Unplace` once, through the normal edit path, so
+  workshop runs `build.Step.Back` once, through the normal edit path, so
   everyone in that world is sent the chunks; cells changed since are
   kept. The game's nudge offset (`game.nudge`, `placing.go`) moves the
   copy's place before it is sent as `Stamp.At`; the server sees only the
@@ -1427,10 +1427,11 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   takes them (nil for an empty room); `build.ReadBlueprint` reads them
   into a `Shape`: the blocks in a world of their own and the box they
   fill.
-- `build.Stamp` places a shape. `at` is the middle of its bottom, and
-  `turn` is quarter turns about the vertical. A cell is filled only when
-  it is empty, may be changed, and, for a solid block, overlaps no body.
-  `build.StampPlan` gives the same cells for the preview. Small cubes turn
+- `build.Stamp` places a shape as a `build.Copy` says: `At` is the middle of
+  its bottom, `Mirror` flips it west to east, and then `Turn` is quarter
+  turns about the vertical. A cell is filled only when it is empty (no
+  fitting either), may be changed, and, for a solid block, overlaps no body.
+  `build.StampPlan` works it out for the preview and for the stamp. Small cubes turn
   with their block (`turnXZ` for both). `World.PutPieces` writes a block
   with its small cubes.
 - `proto.SaveBlueprint{Slot, Name}` in the player's own workshop keeps
@@ -1455,9 +1456,10 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   `barPlan`). The Guide's panel still shows the 100 slots a page of 8 at
   a time (`pagePlan`).
   `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
-  (`World.LoadChunk`) and sends the chunk; it is refused while a solid
-  block of it would be in the player's body (`Shape.InTheWay`).
-  `proto.Stamp{Slot, At, Turn}` places a copy where the player may build:
+  (`World.LoadChunk`) and sends the chunk; it is refused, with
+  `proto.StepAside`, while a small cube of it that is not there now would be
+  in a body (`Shape.InTheWay`).
+  `proto.Stamp{Slot, At, Turn, Mirror}` places a copy where the player may build:
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.

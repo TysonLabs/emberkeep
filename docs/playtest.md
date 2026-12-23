@@ -30,6 +30,9 @@ from then on.
 - **Mix materials in one block.** Take a small brush (T), build with planks,
   then put brick beside them in the same block. Look at it close and from
   far. Save it as a blueprint and stamp it turned.
+- **Undo from half a block.** In the workshop, stand on a block with its top
+  half chipped off and press Ctrl+Z, or use Mirror and Fill. They work now.
+  When a block would come into you, the game says to step out of the way.
 
 ## What to try in 1.0.0
 

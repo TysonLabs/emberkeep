@@ -4,8 +4,10 @@
 package build
 
 import (
+	"bytes"
+	"cmp"
 	"math"
-	"sort"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -18,9 +20,33 @@ const MaxChip = 4
 
 // Edit is the result of a change to the world.
 type Edit struct {
-	Changed     int      // how many blocks changed
-	Chunks      [][3]int // the chunks whose look changed, as chunk coordinates, in a fixed order
-	GlowChanged bool     // a glowing block was added or removed
+	Changed int      // how many blocks changed
+	Chunks  [][3]int // the chunks whose look changed, as chunk coordinates, in a fixed order
+	// Later is the chunks of Chunks that may be drawn again a few frames
+	// late: only their light may have changed, or what shows through a
+	// small cube at their side. The others (Now) must be drawn again at
+	// once, or a hole shows. So one click near a lamp is not eight chunks
+	// in one frame (docs/fine-building.md, "One click").
+	Later       [][3]int
+	GlowChanged bool // a glowing block was added or removed
+}
+
+// Now gives the chunks to draw again at once: Chunks without Later.
+func (e Edit) Now() [][3]int {
+	if len(e.Later) == 0 {
+		return e.Chunks
+	}
+	later := make(map[[3]int]bool, len(e.Later))
+	for _, c := range e.Later {
+		later[c] = true
+	}
+	var now [][3]int
+	for _, c := range e.Chunks {
+		if !later[c] {
+			now = append(now, c)
+		}
+	}
+	return now
 }
 
 // Box is a region of space in blocks, from Min up to Max on each axis.
@@ -103,43 +129,96 @@ func overlaps(k Box, x, y, z int) bool {
 // moves (#388). Water moving does not change where the light of glowing
 // blocks goes (light passes water as it passes air), so it does not widen
 // the list as an edit near one does.
-func ChunksOf(cells [][3]int) [][3]int { return result(nil, cells, false).Chunks }
+func ChunksOf(cells [][3]int) [][3]int {
+	t := tally{}
+	for _, c := range cells {
+		t.cells = append(t.cells, touched{at: c, covers: true})
+	}
+	return t.edit().Chunks
+}
 
 // ChangedIn lists the chunks to draw again when the server itself changed
 // the blocks of the cells in w (the Keep's secret doors and levers, #444),
 // as an edit's Chunks does: with every chunk whose light may have changed,
 // glow says whether a glowing block came or went.
 func ChangedIn(w *world.World, cells [][3]int, glow bool) [][3]int {
-	return result(w, cells, glow).Chunks
+	t := tally{w: w}
+	for _, c := range cells {
+		t.cells = append(t.cells, touched{at: c, covers: true, light: glow})
+	}
+	return t.edit().Chunks
 }
 
-// result lists the chunks to draw again for a set of changed cells: each
-// cell's own chunk, and the chunk next door for a cell on a chunk border,
-// because that neighbour's faces against the cell may now show or hide.
-// When a glow changed it also includes every chunk its light can reach.
-// So does a change near a glowing block: light goes round walls and not
-// through them (#400), so a block put in its way, or taken out, changes
-// the light in every chunk it could reach. A nil world skips that.
-func result(w *world.World, changed [][3]int, glowChanged bool) Edit {
-	if len(changed) == 0 {
+// PutCell makes the block at (x, y, z) what a proto.Cell says it is, the
+// bytes of world.AppendCell. It is no Edit when the block is so already, or
+// the bytes are not a block.
+func PutCell(w *world.World, at [3]int, data []byte) Edit {
+	if !world.InWorld(at[0], at[1], at[2]) || bytes.Equal(w.AppendCell(nil, at[0], at[1], at[2]), data) {
 		return Edit{}
 	}
-	seen := map[[3]int]bool{}
+	t, was := tally{w: w}, stand(w, at)
+	if w.LoadCell(at[0], at[1], at[2], data) != nil {
+		return Edit{}
+	}
+	t.add(at, was)
+	return t.edit()
+}
+
+// stance is what a block does to the chunks round it: whether it hides
+// what is behind it and stops light, and how far its own light reaches.
+type stance struct {
+	covers bool
+	light  int
+}
+
+func stand(w *world.World, c [3]int) stance {
+	return stance{covers: w.Covers(c[0], c[1], c[2]), light: w.LightAt(c[0], c[1], c[2])}
+}
+
+// touched is a block an edit changed, and what of its stance changed.
+type touched struct {
+	at            [3]int
+	covers, light bool
+}
+
+// tally collects the blocks an edit changes. Take a block's stance before
+// the change (stand) and add it after.
+type tally struct {
+	w     *world.World
+	cells []touched
+}
+
+func (t *tally) add(c [3]int, was stance) {
+	now := stand(t.w, c)
+	t.cells = append(t.cells, touched{at: c, covers: was.covers != now.covers, light: was.light != now.light})
+}
+
+// edit lists the chunks to draw again for the blocks changed: each block's
+// own chunk, and the chunk next door for a block on a chunk border, because
+// that neighbour's faces against the block may now show or hide. When the
+// light a block gives changed it also includes every chunk that light can
+// reach. So does a change of what a block near a glowing one hides: light
+// goes round walls and not through them (#400), so a block put in its way,
+// or taken out, changes the light in every chunk it could reach. A block
+// that hides as much as before, and gives the same light, changes no light:
+// most edits of small cubes. A nil world has no light.
+func (t *tally) edit() Edit {
+	if len(t.cells) == 0 {
+		return Edit{}
+	}
+	e := Edit{Changed: len(t.cells)}
+	soon := map[[3]int]bool{} // every chunk; true for those to draw at once
+	mark := func(c [3]int, now bool) { soon[c] = soon[c] || now }
 	lit := map[[3]int]bool{} // chunks with a glowing block, by chunk
-	nearLight := func(c [3]int) bool {
-		if w == nil {
-			return false
-		}
-		for cy := max(0, c[1]-world.GlowReach) / world.ChunkSize; cy <= min(world.WorldSizeY-1, c[1]+world.GlowReach)/world.ChunkSize; cy++ {
-			for cz := max(0, c[2]-world.GlowReach) / world.ChunkSize; cz <= min(world.WorldSizeZ-1, c[2]+world.GlowReach)/world.ChunkSize; cz++ {
-				for cx := max(0, c[0]-world.GlowReach) / world.ChunkSize; cx <= min(world.WorldSizeX-1, c[0]+world.GlowReach)/world.ChunkSize; cx++ {
-					k := [3]int{cx, cy, cz}
-					has, ok := lit[k]
-					if !ok {
-						has = w.Glowing(cx, cy, cz) > 0
-						lit[k] = has
-					}
-					if has {
+	const n = world.ChunkSize
+	// reached calls do for each chunk within GlowReach of a block, until
+	// do gives true, and says whether it did.
+	reached := func(c [3]int, do func(chunk [3]int) bool) bool {
+		const r = world.GlowReach
+		for cy := max(0, c[1]-r) / n; cy <= min(world.WorldSizeY-1, c[1]+r)/n; cy++ {
+			for cz := max(0, c[2]-r) / n; cz <= min(world.WorldSizeZ-1, c[2]+r)/n; cz++ {
+				for cx := max(0, c[0]-r) / n; cx <= min(world.WorldSizeX-1, c[0]+r)/n; cx++ {
+					if do([3]int{cx, cy, cz}) {
 						return true
 					}
 				}
@@ -147,45 +226,47 @@ func result(w *world.World, changed [][3]int, glowChanged bool) Edit {
 		}
 		return false
 	}
-	for _, c := range changed {
-		home := [3]int{c[0] / world.ChunkSize, c[1] / world.ChunkSize, c[2] / world.ChunkSize}
-		seen[home] = true
+	glows := func(k [3]int) bool {
+		has, ok := lit[k]
+		if !ok {
+			has = t.w.Glowing(k[0], k[1], k[2]) > 0
+			lit[k] = has
+		}
+		return has
+	}
+	for _, q := range t.cells {
+		c := q.at
+		e.GlowChanged = e.GlowChanged || q.light
+		mark([3]int{c[0] / n, c[1] / n, c[2] / n}, true)
 		for a := range c {
 			for _, d := range [2]int{-1, 1} {
-				n := c
-				n[a] += d
-				if world.InWorld(n[0], n[1], n[2]) {
-					seen[[3]int{n[0] / world.ChunkSize, n[1] / world.ChunkSize, n[2] / world.ChunkSize}] = true
+				b := c
+				b[a] += d
+				if world.InWorld(b[0], b[1], b[2]) {
+					mark([3]int{b[0] / n, b[1] / n, b[2] / n}, q.covers)
 				}
 			}
 		}
-		if glowChanged || nearLight(c) {
-			lo := [3]int{max(0, c[0]-world.GlowReach), max(0, c[1]-world.GlowReach), max(0, c[2]-world.GlowReach)}
-			hi := [3]int{min(world.WorldSizeX-1, c[0]+world.GlowReach), min(world.WorldSizeY-1, c[1]+world.GlowReach), min(world.WorldSizeZ-1, c[2]+world.GlowReach)}
-			for cy := lo[1] / world.ChunkSize; cy <= hi[1]/world.ChunkSize; cy++ {
-				for cz := lo[2] / world.ChunkSize; cz <= hi[2]/world.ChunkSize; cz++ {
-					for cx := lo[0] / world.ChunkSize; cx <= hi[0]/world.ChunkSize; cx++ {
-						seen[[3]int{cx, cy, cz}] = true
-					}
-				}
-			}
+		if q.light || q.covers && t.w != nil && reached(c, glows) {
+			reached(c, func(k [3]int) bool { mark(k, false); return false })
 		}
 	}
-	chunks := make([][3]int, 0, len(seen))
-	for c := range seen {
-		chunks = append(chunks, c)
+	for c, now := range soon {
+		e.Chunks = append(e.Chunks, c)
+		if !now {
+			e.Later = append(e.Later, c)
+		}
 	}
-	sort.Slice(chunks, func(i, j int) bool {
-		a, b := chunks[i], chunks[j]
-		if a[1] != b[1] {
-			return a[1] < b[1]
-		}
-		if a[2] != b[2] {
-			return a[2] < b[2]
-		}
-		return a[0] < b[0]
+	sortChunks(e.Chunks)
+	sortChunks(e.Later)
+	return e
+}
+
+// sortChunks puts chunks in the order of an Edit: up, then z, then x.
+func sortChunks(chunks [][3]int) {
+	slices.SortFunc(chunks, func(a, b [3]int) int {
+		return cmp.Or(cmp.Compare(a[1], b[1]), cmp.Compare(a[2], b[2]), cmp.Compare(a[0], b[0]))
 	})
-	return Edit{Changed: len(changed), Chunks: chunks, GlowChanged: glowChanged}
 }
 
 // Palette is the blocks a player can place, in the Build Library's order
@@ -260,8 +341,7 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 		return Edit{}
 	}
 
-	var changed [][3]int
-	glowChanged := false
+	t := tally{w: w}
 	lo, hi := [3]int{}, [3]int{}
 	for i := range hit {
 		lo[i], hi[i] = int(math.Floor(hit[i]-radius)), int(math.Floor(hit[i]+radius))
@@ -272,7 +352,7 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 				if !may.allows(x, y, z) {
 					continue
 				}
-				thereGlowed := w.At(x, y, z).Glows()
+				was := stand(w, [3]int{x, y, z})
 				took := w.Carve(x, y, z, func(sx, sy, sz int) bool {
 					dx := float64(x) + (float64(sx)+0.5)/world.Parts - hit[0]
 					dy := float64(y) + (float64(sy)+0.5)/world.Parts - hit[1]
@@ -280,13 +360,10 @@ func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May
 					return dx*dx+dy*dy+dz*dz <= radius*radius
 				})
 				if took > 0 {
-					changed = append(changed, [3]int{x, y, z})
-					glowChanged = glowChanged || w.At(x, y, z).Glows() != thereGlowed
+					t.add([3]int{x, y, z}, was)
 				}
 			}
 		}
 	}
-	e := result(w, changed, glowChanged)
-	e.Changed = len(changed)
-	return e
+	return t.edit()
 }

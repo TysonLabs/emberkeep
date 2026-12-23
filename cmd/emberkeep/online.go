@@ -347,11 +347,11 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if g.at.arriving > 0 || !world.InWorld(x, y, z) {
 				continue
 			}
-			light := g.valley.LightAt(x, y, z)
-			if buf = g.valley.AppendCell(buf[:0], x, y, z); bytes.Equal(buf, e.Data) || g.valley.LoadCell(x, y, z, e.Data) != nil {
-				continue
+			if ed := build.PutCell(g.valley, e.At, e.Data); ed.Changed > 0 {
+				named, differs = append(named, ed.Chunks...), true
 			}
-			named, differs = append(named, build.ChangedIn(g.valley, [][3]int{e.At}, light != g.valley.LightAt(x, y, z))...), true
+		case proto.StepAside:
+			g.say("Step out of the way first")
 		case proto.Player:
 			if e.Who == me || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) {
 				continue

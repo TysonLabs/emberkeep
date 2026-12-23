@@ -56,7 +56,8 @@ bytes).
   (`internal/world/fitting.go`).
 - **The kinds** are in `data/fittings/fittings.json`, read by
   `internal/fitting`. An entry says `id`, `piece`, `name`, `group` (its
-  heading in the Library) and `mount` (`floor`, `wall` or `ceiling`). The
+  heading in the Library) and `mount` (`floor`, `wall`, `ceiling`, or
+  `doorway` for what stands on the floor in the middle of an opening). The
   size, the anchor and whether it glows come from the piece's file. **An ID
   is for good, because it is in saves: only add entries.** A fitting whose
   ID the game does not have stays in the world and is not drawn.
@@ -66,9 +67,23 @@ bytes).
 - **A fitting stops nobody** and holds no water back. A door leaf stands
   open or shut as it is placed. It holds nothing: a chest among the fittings
   is a picture of a chest.
-- **It stays when what it hangs on goes**, as a torch does. It goes when its
-  home is filled with a block, or is broken by a brush of whole blocks.
-  Water comes and goes round it.
+- **It stays when what it hangs on goes**, as a torch does. It goes when a
+  player takes it, or breaks its home with a brush of whole blocks. Water
+  comes and goes round it.
+- **Placing never takes one away.** A place, a fill and a stamp leave a block
+  that is the home of a fitting empty, and the preview shows it in orange
+  (`Plan.Held`, `Stamping.Barred`). A small cube does not go where a fitting's
+  anchor is, so cubes never bury one.
+- **All of it is on the player's own land.** Every block that any part of it
+  is in must be one the player may change (`MayEdit`). So nothing hangs over
+  a neighbour's land, over the road (up to the height the road needs) or the
+  hearth, or out of the workshop's room.
+- **Where it goes** (`fitting.Spec.Seat`): its middle at the aimed place, to a
+  quarter of a block. If small cubes are in the way there, it slides along
+  the surface, by up to half its size, until it is clear. If it fits
+  nowhere, it goes where the least of it is in the wall and its anchor is
+  free. A door goes to the middle of the opening aimed at. Give `Seat` the
+  world the player sees (`game.aimWorld`: the workshop may hide layers).
 
 ### Limits
 
@@ -79,6 +94,13 @@ bytes).
 | fittings in a cell of 16 blocks a side | 256 | `world.MaxFittingsCell` |
 | fittings on a plot, or in a workshop room | 4,096 | `build.MaxPlotFittings` |
 | longest side of a fitting's piece | 64 voxels (4 blocks) | `fitting.MaxSide` |
+
+The plot's limit holds for a hand, a stamp, undo and redo
+(`Rules.Fittings`, from `build.FittingsOn`). A stamp places what fits and
+says how many it left out (`Stamping.LeftOut`, `Full`). Mirroring a room
+only moves fittings, so it needs no count. `FittingsOn` takes 3 ms with 12
+full plots: the server counts once a request, and the game must keep its
+count and take it again only when its world changed, not in every frame.
 
 There is no limit on mixed blocks: a chunk with every block of 16 types is
 12.2 MB, and one message and one saved chunk hold that
@@ -93,7 +115,7 @@ each, the fewest that hold its types, and leaves out the 64 bytes when every
 cube is there. The reader takes only the bytes the writer gives.
 
 **An edit of one block sends that block** (`proto.Cell`), not its chunk.
-The game works out which chunks to draw again (`build.ChangedIn`). A larger
+The game works out which chunks to draw again (`build.PutCell`). A larger
 edit sends chunks, as before.
 
 Protocol 28 adds:
@@ -105,6 +127,8 @@ Protocol 28 adds:
 | `Cell` | the server tells one block |
 | `BarFitting` | a kind of build bar slot; `Index` is the fitting's ID |
 | `Undo`, `Redo`, `EditStep` | as before, and on the player's own land too |
+| `Stamp` | has `Mirror`: the copy is flipped west to east, then turned (`build.Copy`) |
+| `StepAside` | the server tells the asker that an undo, a redo, a blueprint to load or an edit of the room was not done, because something solid would be in a body. The game says "Step out of the way first" |
 
 ### Measured
 
@@ -165,31 +189,63 @@ The half-fine faces are apart from the rest of the chunk's
 (`ChunkMesh`, a part a cell, as `Dressed` is). With Detail off, fittings are
 still drawn, at half fineness, to 32 blocks. **Budgets**: a plot with 4,096
 fittings holds the frame time of [Fine detail](detail.md) on each preset; a
-plot of noise is at most 300,000 faces beyond 96 blocks; making one chunk
-again after a click takes at most 8 ms on one core for a plot in stripes.
+plot of noise is at most 300,000 faces beyond 96 blocks; and "One click"
+below.
+
+### One click
+
+The limit is on the whole click and not on one chunk: **at most 16 ms of the
+frame it is in**, near a lamp and at a chunk's corner too, for a house in
+stripes. That includes the wait for a chunk the workers have in hand
+(`scene.settle`).
+
+- An edit says which chunks must be drawn again at once (`Edit.Now`: their
+  faces changed) and which may follow (`Edit.Later`: only their light may have
+  changed, or what shows through a small cube at their side). The game makes
+  the first in the frame and queues the others on the workers. This is in
+  the base.
+- An edit that leaves what a block hides (`World.Covers`) and the light it
+  gives (`World.LightAt`) as they were changes no light, so it has no
+  `Later` for a lamp's sake. Most edits of small cubes, and paint, are so.
+
+Measured with `go test -run xxx -bench ClickNearALamp ./internal/mesh` on 23
+December 2026 (M3 Max, loaded, one core, twice): in a house with a lamp where
+8 chunks meet, a click made all 8 again in 64 to 67 ms; now it makes 1, in
+8 to 12 ms. For a whole block at the corner of its chunk it is 4 chunks, 30
+ms: **over the limit**. The drawing builder makes the chunks of `Now` side by
+side on the workers and waits for them, and shows the time of the whole
+click. A slow laptop is not measured.
 
 ## Edits
 
 `internal/build` has the rules that the preview and the server both ask.
+`build.Rules` is what they hold an edit to: whose land, whose bodies, and how
+many fittings the plot has.
 
 | Edit | Call | What it does to mixes and fittings |
 |---|---|---|
-| place small cubes | `PlacePiecesIf` | adds cubes of any type to a block with room |
+| place small cubes | `PlacePiecesIf` | adds cubes of any type to a block with room, but not where a fitting's anchor is |
 | take small cubes | `BreakPiecesIf` | takes cubes of every type; fittings stay |
-| place blocks | `PlanPlace`, `Do` | fills empty blocks; a fitting in one goes |
+| place blocks | `PlanPlace`, `Do` | fills empty blocks; one with a fitting is left empty |
 | break blocks | `PlanBreak`, `Do` | takes blocks, and the fittings in the brush |
 | paint | `PaintIf` | changes the type and never the shape |
 | place, take a fitting | `CanPlaceFitting`, `PlaceFittingIf`, `TakeFittingIf` | gives a reason when it cannot (`Refusal`) |
-| clear, mirror, fill, replace, copy a box | `room.go` | mirror and copy take both along; replace goes by small cube; fill leaves a block that has cubes |
-| stamp a blueprint | `StampPlan`, `Stamp` | turns both along |
+| clear, mirror, fill, replace, copy a box | `room.go` | mirror and copy take both along; replace goes by small cube; fill leaves a block that has cubes or a fitting |
+| stamp a blueprint | `StampPlan`, `Stamping.Do`, `Stamp` | turns and mirrors both along; adds its fittings to those there; leaves out what `CanPlaceFitting` refuses |
 | undo | `Record`, `Step.Back`, `Step.Again` | the block as it was, with everything |
 
 - **Undo.** In the workshop: 64 steps of the whole room, as before. On a
   player's own land: 16 steps, a press of a button each (`EditStep`), of at
   most 65,536 blocks in all for a player; the oldest go first. A block that
   changed since is left alone, and nothing solid comes back into a body.
+  **Water is nobody's edit**: air and any water count as the same, so a bank
+  comes back after its pond ran into the hole. Where the step wants air or
+  water back, what is there now stays.
   Steps are kept while the server runs, and are forgotten when the player
   leaves.
+- **Bodies are tested by small cube**, against cubes that are not there now
+  (`Shape.InTheWay`, `Step.Back`). A keeper who stands on half a block can undo,
+  redo, mirror, fill, replace and load.
 - **Blueprints** are chunk bytes, so they hold mixes and fittings, and so do
   the workshop, the clipboard and the pieces of the Keep
   (`data/keep/pieces/*.bp`). A fitting alone in the air is part of the shape.
@@ -216,7 +272,8 @@ there from the first minute. Nothing is earned, paid for or used up.
    own back to the wall. A thing that stands on the floor turns its front to
    the player.
 4. Right click. It is there, with a small pop.
-5. Point at it and left click. It is gone. Nothing behind it breaks.
+5. Point at it and left click. It is gone. Nothing behind it breaks, with any
+   brush, and however long the button is held.
 6. Ctrl+Z takes back the last click. It works on the land too.
 
 A thing that cannot go there has an orange ghost and one short line:
@@ -224,7 +281,7 @@ A thing that cannot go there has an orange ghost and one short line:
 | Reason (`build.Refusal`) | The line |
 |---|---|
 | the wrong side for it (`Seat`) | "Try a wall" / "Try the floor" / "Try a ceiling" |
-| `NotYours` | "This is not your land" |
+| `NotYours` | "Only on your own land, and not over the road" |
 | `InTheWay`, `AlreadyIn` | "Something is there" |
 | `TooClose` | "Too many things here" |
 | `PlotFull` | "Your land is full of small things" |
@@ -236,14 +293,33 @@ the bar and right click: the cubes go in beside the others.
 changes what is pointed at to the block in hand. The shape stays. It works
 with every brush.
 
+### The left button
+
+`fitting.Catalogue.Pick` gives the first fitting on the line of aim, and how
+far it is. It is **first** when it is nearer than the block on the same line,
+or there is no block. `leftHold` (`cmd/emberkeep/buildinput.go`) has the
+rule; `game.leftClick` asks it. The brush makes no difference.
+
+| In hand | Points at a fitting first | Points at a block first |
+|---|---|---|
+| a small thing | takes it | nothing: a small thing in hand never breaks a block |
+| a block | takes it | breaks, with the brush |
+| a block, C held | chips the block behind | chips |
+| a blueprint | takes it | nothing, as today |
+
+One press does one kind of thing. A press that took a fitting does nothing
+more until the button is let go. A held break goes on along a wall, and does
+nothing where a fitting is first. The preview shows what the click would do:
+a frame round the fitting, and none on the blocks behind. A right click with
+a small thing in hand places one, and does not repeat.
+
 ### For a parent
 
 | Key | With a small thing in hand | Else |
 |---|---|---|
 | G | a quarter turn | turn a blueprint, as today |
-| Shift+G | mirror it | mirror a blueprint |
+| J | mirror it | mirror a blueprint |
 | arrows, Page Up, Page Down | move it one voxel (3 cm) from where it is aimed | move a blueprint, as today |
-| Left Ctrl held | line up to 3 cm and not to a quarter block | as today |
 | middle click | take the kind and the turn of the one pointed at | pick a block; from a mixed block, the cube pointed at |
 | Ctrl+Z, Ctrl+Y | undo and redo, on the land too | the same |
 
@@ -251,10 +327,10 @@ In the workshop the box tools, fill, replace, mirror, copy and
 blueprints all keep mixes and small things. A small room with timber, plaster
 and a lit window can be made once and stamped as often as wanted.
 
-**Which thing is pointed at.** `fitting.Catalogue.Pick` gives the first
-fitting on the line, and how far it is. If it is nearer than the block, a
-left click takes the fitting. With C held (chip) or a brush over 1 block, a
-left click ignores fittings and breaks blocks.
+Shift and Left Ctrl are not used for building: they roll, sprint, sink and
+fly fast, and the workshop starts flying. The arrow keys are the careful
+way to place: aim, then move by 3 cm. The offset is kept while the same thing
+is in hand, as a blueprint's is.
 
 ## Older worlds are refused
 
@@ -282,23 +358,47 @@ and pictures named here are shown.
 
 | Builder | Files | What is left to do |
 |---|---|---|
-| **world** | `internal/world`, `internal/physics`, `internal/flow`, `internal/view` | Keep Parts by chunk, not in one map for the world: `partsIn` looks at every Part there is for each chunk that has one, so a full server's join is slow. Then lower the memory of a mixed block (4.9 MiB a plot). Fuzz `LoadCell`. Test bodies on mixed blocks. The API and the bytes stay |
-| **server** | `internal/server`, `internal/proto`, `internal/wire`, `internal/host`, `cmd/emberkeep-server`, `cmd/launcher`, `docs/server.md` | The three requests; `Cell` for an edit of one block; undo on the land; counting a plot's fittings (only its own: `MayEdit`); the workshop's steps for them. Contract: `fine_contract_test.go` |
-| **drawing** | `internal/mesh`, `internal/detail` (but not `dress/`), `cmd/emberkeep/detail_*.go`, `remesh.go`, `ghost.go`, `thumbs.go`, `docs/detail.md` | Fittings in the cells; both kinds of distance; fittings with Detail off; the ghost and the Library's pictures of a fitting. Contract: `internal/detail/fittings_contract_test.go` |
-| **tools** | the rest of `cmd/emberkeep` (`main.go`, `online.go`, `library.go`, `buildbar.go`, `toolbar.go`, `boxtools.go`, `placing.go`, `preview.go`, `pick.go`, `undo.go`), `docs/ui.md`, `docs/playtest.md` | "The player's tools", all of it. The game already takes `Cell` |
-| **pieces** | `internal/fitting`, `data/fittings`, new files in `data/pieces`, `docs/pieces.md`, `docs/tooling.md` | From the 15 kinds of the base to about 60 that families want, in the six groups; new pieces where none fits (a welcome sign, a child's bed, a kite, a flower pot in each colour). Each stands, hangs or leans right on its mount |
-| **builds** | `internal/build`, `internal/detail/dress/builds.go`, `data/pieces/builds_*.json` | The dress of the blocks players build with and of the plots' hearths (the `player-builds` spec). Rules of `internal/build` as others need them; `BenchmarkStamp` for a room of mixes |
+| **world** | `internal/world`, `internal/physics`, `internal/flow`, `internal/view` | **First:** keep Parts by chunk, not in one map for the world: `partsIn` looks at every Part there is for each chunk that has one, so joins and autosaves are slow ("What the server may spend"). Then lower the memory of a mixed block (4.9 MiB a plot). Fuzz `LoadCell`. Test bodies on mixed blocks. The API and the bytes stay |
+| **server** | `internal/server`, `internal/proto`, `internal/wire`, `internal/host`, `internal/workshop`, `cmd/emberkeep-server`, `cmd/launcher`, `docs/server.md` | The three requests, with `Server.rules`; `Cell` for an edit of one block; undo on the land, also when water moved; the workshop's steps for them. Contract: `fine_contract_test.go` |
+| **drawing** | `internal/mesh`, `internal/detail` (but not `dress/`), `cmd/emberkeep/detail*.go` (`detail.go` too), `scene.go`, `upload.go`, `remesh.go`, `ghost.go`, `thumbs.go` and their tests, `docs/detail.md` | Fittings in the cells; both kinds of distance; fittings with Detail off; the ghost (`ghostWorld` keeps only cells with a block) and the Library's pictures of a fitting; "One click". Contract: `internal/detail/fittings_contract_test.go` |
+| **tools** | the rest of `cmd/emberkeep` (`main.go`, `online.go`, `library.go`, `buildbar.go`, `buildinput.go`, `toolbar.go`, `boxtools.go`, `placing.go`, `preview.go`, `pick.go`, `undo.go`), `docs/ui.md`, `docs/playtest.md`, and this file | "The player's tools", all of it. The base has the rule of the left button (`leftHold`), `game.rules`, `game.planCopy` with `game.mirror` for J to turn on, and takes `Cell` and `StepAside`. Contract: `finetools_contract_test.go` |
+| **pieces** | `internal/fitting`, `data/fittings`, new files in `data/pieces` (but not `builds_*`), `docs/pieces.md`, `docs/tooling.md` | From the 15 kinds of the base to about 60 that families want, in the six groups; new pieces where none fits (a welcome sign, a child's bed, a kite, a flower pot in each colour). Each stands, hangs or leans right on its mount. The tests of `Seat` run over every kind |
+| **builds** | `internal/build`, `internal/detail/dress/builds*.go`, `data/pieces/builds_*.json` | The dress of the blocks players build with and of the plots' hearths (the `player-builds` spec). Rules of `internal/build` as others need them; `BenchmarkStamp` for a room of mixes |
 
-The order to merge: world, server and builds in any order, then drawing,
-pieces and tools. `main.go` has one owner, tools.
+Three shared tables take **rows** from builds, and nothing else of them:
+`kitBlockOwners` in `internal/detail/dress/kit_test.go`, the table of block
+owners in `docs/detail.md`, and the `builds_*` pieces in `docs/pieces.md`.
+Anyone who finds this file wrong tells tools in their result.
+
+The order to merge: **world first** (the server's tests with full plots
+wait on it), then server and builds in any order, then drawing, pieces and
+tools. `main.go` and this file have one owner, tools; `scene.go` has one,
+drawing.
+
+### What the server may spend
+
+The slow lookup of Parts is not only in joins. An autosave packs the world on
+the server's own loop (`internal/host`), once a minute when something changed,
+and every player waits for it. `go test -run xxx -bench TwelveMixedPlots
+./internal/world` has 12 plots of 11,060 blocks of 4 types: "save" took 202 to
+204 ms and "join" 238 to 241 ms (23 December 2026, M3 Max, loaded, twice).
+The red team had 2.83 s for the first save and 0.47 s for the next, with the
+land round it.
+
+World is done when: "save" and "join" are at most 100 ms each; a second
+save after an edit of one chunk is at most 10 ms (keep a chunk's packed bytes
+until it changes); and `Server.Snapshot` of 12 such plots on real land is
+measured and at most 250 ms the first time. The limits are the architect's
+aim and not yet shown to be possible: if one is not, say so with the numbers.
 
 ## What the base has
 
 Built and tested: the mixed block, the fitting, their bytes, the save form
 and its refusal, the protocol and its bytes, all of the table in "Edits",
-the catalogue with 15 kinds, `Seat`, `Box` and `Pick`, the drawing of a
-mixed block near by, the light of a lit fitting, and the game taking a
-`Cell`.
+stamps that mirror and keep to the plot's limit, on the server too, the
+catalogue with 15 kinds, `Seat`, `Box` and `Pick`, the drawing of a mixed
+block near by, the light of a lit fitting, the split of a click's chunks, the
+rule of the left button, and the game taking a `Cell`.
 
 Not built: everything in "What is left to do". In a game of the base a
 small brush already mixes types; a fitting cannot be placed and is not
@@ -321,3 +421,27 @@ Each was open. Say so on #459 to change one.
 10. The player reads "Small Things"; the code says fitting, because "piece"
     has two meanings already.
 11. Fittings may overlap. Only the anchor's place must be free.
+12. No part of a fitting is over the road or another's land, so a shop sign
+    does not hang over the street in front of a plot.
+13. Placing blocks goes round small things. To build where one is, take it
+    first.
+14. A brush of whole blocks still takes the small things in it, and the
+    preview frames them.
+
+## What the red team changed
+
+| Fault found | What was done |
+|---|---|
+| A first click on a lamp broke the wall behind it | "The left button"; `leftHold` and its tests; `finetools_contract_test.go` for the default brush and a hold of 0.5 s |
+| A fitting could hang over a neighbour | `CanPlaceFitting` and `StampPlan` ask for every block of `Spec.Box`; the road counts too |
+| `Seat` put anchors in walls | `Seat` has the world, slides, and centres doors (`doorway`) |
+| A click near a lamp made 8 chunks in one frame | `Edit.Later`, queued; the rest is "One click", drawing's |
+| Placing erased small things | They are kept; `Plan.Held` |
+| Stamps passed 4,096 | `Rules.Fittings`, `Stamping.LeftOut` and `Full`; undo and redo too. `MirrorBox` only moves what is there, so it has no check |
+| Nothing carried a mirrored stamp | `proto.Stamp.Mirror`, `build.Copy` |
+| Shift+G and Left Ctrl also move the body | J mirrors; no key for 3 cm, the arrows do it |
+| Undo failed where water moved | Air and water count as the same |
+| Undo was refused on half a block, without a word | Bodies are tested by small cube; `StepAside` |
+| Files with no owner, or the wrong one | "Who owns what" |
+| A buried lamp's light stayed | Every edit compares `LightAt` and `Covers` before and after |
+| Autosave stalls everybody | "What the server may spend"; `BenchmarkTwelveMixedPlots`; world merges first |

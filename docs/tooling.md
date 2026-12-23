@@ -275,7 +275,8 @@ The small things players put on their builds, in the Build Library's order.
 Each entry of `fittings` has `id` (1 to 2999, or 3000 to 3999 for a piece
 that glows: `world.LitFitting`), `piece` (a file in `data/pieces`, at most
 64 voxels a side), `name` (at most 24 letters), `group` (its heading) and
-`mount`: `floor`, `wall` or `ceiling`. A wall piece has its back at z 0.
+`mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
+middle of the opening it is put in. A wall piece has its back at z 0.
 **An ID is in saves for good: add entries, and never take one out or change
 its ID.**
 

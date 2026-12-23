@@ -54,7 +54,8 @@ Stop it with Ctrl-C. It saves the world before it ends.
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 28: building in fine detail (#459), with new messages
-`PlaceFitting`, `TakeFitting`, `Paint` and `Cell`, and chunk forms 5 and 6,
+`PlaceFitting`, `TakeFitting`, `Paint`, `Cell` and `StepAside`, `Mirror` on
+`Stamp`, and chunk forms 5 and 6,
 which an older game cannot read. Protocol 27: the Keep's chests, drops and daily bounties
 (#451): `OpenChest` and `BountyAct` ask, `KeepChests`, `KeepLedger` and
 `KeepNote` tell. Protocol 26: the Keep's secrets (#444), with new messages

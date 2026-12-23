@@ -569,6 +569,8 @@ type game struct {
 	myPage           myPage // the Guide's My Blocks page (painter.go)
 	changedBlocks    []world.BlockID
 	chosenPlan, turn int
+	mirror           bool // the copy in hand is flipped (build.Copy)
+	left             leftHold
 	shop             shop     // the workshop menu's blueprints
 	library          library  // the Build Library (library.go, #311)
 	offer            barOffer // "Put on bar" after a toolbar save (pick.go)
@@ -1368,32 +1370,49 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	var e build.Edit
 	switch {
-	case dig && g.chip:
-		if e = g.chipAway(); e.Changed > 0 {
-			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
-			g.stats.chipped++
-		}
-	case g.planning() && !g.chip:
-		if place {
-			e = g.stamp()
-		}
-	case (dig || place) && g.target.tiny:
-		kind := buildPlace
-		if dig {
-			kind = buildBreak
-		}
-		e = g.pieceEdit(kind)
+	case place && g.planning() && !g.chip:
+		e = g.stamp()
 	case dig:
-		e = g.edit(buildBreak)
+		e = g.leftClick(g.clicks[0])
+	case place && g.target.tiny:
+		e = g.pieceEdit(buildPlace)
 	case place:
 		e = g.edit(buildPlace)
 	}
 	// edit calls buildFeedback before this remesh: a place's pop holds the
-	// chunks back.
-	sc.remesh(g.valley, e.Chunks)
+	// chunks back. Chunks where only the light may have changed are drawn
+	// again in the background: near a lamp there are up to 8, and all of
+	// them in this frame would be a stop (docs/fine-building.md, "One
+	// click").
+	sc.remesh(g.valley, e.Now())
+	sc.queue(e.Later)
 	if e.Changed > 0 {
 		g.target = g.look(0, 0) // what was aimed at has changed
 	}
+}
+
+// leftClick is one edit of the left button: a press, or a repeat while it
+// is held. What it does is docs/fine-building.md, "The left button":
+// leftHold has the rule. The tools builder finds the fitting pointed at and
+// takes it; until then no fitting is ever first.
+func (g *game) leftClick(pressed bool) (e build.Edit) {
+	small := g.bar[g.slot].Kind == proto.BarFitting
+	if g.left.next(pressed, small, g.chip, false) != leftBreaks {
+		return e
+	}
+	switch {
+	case g.chip:
+		if e = g.chipAway(); e.Changed > 0 {
+			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
+			g.stats.chipped++
+		}
+		return e
+	case g.planning():
+		return e // a copy in hand breaks nothing
+	case g.target.tiny:
+		return g.pieceEdit(buildBreak)
+	}
+	return g.edit(buildBreak)
 }
 
 // buildButtons turns a frame of the mouse buttons into edits: whether to
@@ -1454,10 +1473,14 @@ func (g *game) stamp() build.Edit {
 	if !g.target.aimed() || !g.reachable() {
 		return build.Edit{}
 	}
-	at := g.planAt()
-	e := build.Stamp(g.valley, shape, at, g.turn, g.may, g.bodies()...)
+	c := g.planCopy()
+	plan := build.StampPlan(g.valley, shape, c, g.rules(shape.Fittings > 0))
+	e := plan.Do(g.valley)
+	if plan.Full {
+		g.say("Your land is full of small things")
+	}
 	if e.Changed > 0 {
-		g.tell(proto.Stamp{Slot: slot, At: at, Turn: g.turn})
+		g.tell(proto.Stamp{Slot: slot, At: c.At, Turn: c.Turn, Mirror: c.Mirror})
 		g.nudge = [3]int{}
 		g.copyPlaced = g.at.realm != proto.Workshop
 		g.stats.placed++

@@ -414,3 +414,29 @@ func TestAnEditGivesItsFeedbackOnce(t *testing.T) {
 		t.Errorf("a break of nothing gave feedback: %d", g.builds)
 	}
 }
+
+// One press of the left button does one kind of thing
+// (docs/fine-building.md, "The left button").
+func TestThePressThatTakesASmallThingBreaksNothing(t *testing.T) {
+	type edit struct{ pressed, small, chip, first bool }
+	for _, r := range []struct {
+		name  string
+		edits []edit
+		want  []leftAct
+	}{
+		{"a block in hand, held on the lamp and then the wall behind", []edit{{true, false, false, true}, {}, {}}, []leftAct{leftTakes, leftNothing, leftNothing}},
+		{"held along a wall over a lamp", []edit{{pressed: true}, {}, {first: true}, {}}, []leftAct{leftBreaks, leftBreaks, leftNothing, leftBreaks}},
+		{"a small thing in hand, at the lamp", []edit{{true, true, false, true}, {small: true}}, []leftAct{leftTakes, leftNothing}},
+		{"a small thing in hand, at the wall", []edit{{pressed: true, small: true}, {small: true}}, []leftAct{leftNothing, leftNothing}},
+		{"a small thing in hand never chips", []edit{{pressed: true, small: true, chip: true}, {small: true, chip: true, first: true}}, []leftAct{leftNothing, leftNothing}},
+		{"C chips through a lamp", []edit{{true, false, true, true}, {false, false, true, true}}, []leftAct{leftBreaks, leftBreaks}},
+		{"another press", []edit{{pressed: true, first: true}, {}, {pressed: true}}, []leftAct{leftTakes, leftNothing, leftBreaks}},
+	} {
+		var h leftHold
+		for i, e := range r.edits {
+			if got := h.next(e.pressed, e.small, e.chip, e.first); got != r.want[i] {
+				t.Errorf("%s: edit %d is %d, want %d", r.name, i, got, r.want[i])
+			}
+		}
+	}
+}

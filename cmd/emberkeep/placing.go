@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -65,6 +66,26 @@ func (g *game) planAt() [3]int {
 		at[i] += g.nudge[i]
 	}
 	return at
+}
+
+// planCopy is where and how the copy in hand goes.
+func (g *game) planCopy() build.Copy {
+	return build.Copy{At: g.planAt(), Turn: g.turn, Mirror: g.mirror}
+}
+
+// rules is what the player's own edits keep to, as the server has it for
+// them. count says that the edit may add fittings: then the plot's are
+// counted.
+func (g *game) rules(count bool) build.Rules {
+	r := build.Rules{May: g.may, KeepOut: g.bodies()}
+	if count {
+		var own func(x, z int) bool // all of a workshop's
+		if g.at.realm == proto.Land {
+			own = func(x, z int) bool { return g.land.Owner(g.land.HexAt(x, z)) == me }
+		}
+		r.Fittings = build.FittingsOn(g.valley, own)
+	}
+	return r
 }
 
 // undoCopy asks the server to take back the last copy placed on the land.

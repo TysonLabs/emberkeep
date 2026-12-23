@@ -63,11 +63,11 @@ func TestTheGhostHoldsOnlyTheCellsThePlaceFills(t *testing.T) {
 		t.Fatal(err)
 	}
 	at := [3]int{40, 40, 40}
-	all, _ := build.StampPlan(new(world.World), shape, at, 0, nil)
+	all := build.StampPlan(new(world.World), shape, build.Copy{At: at}, build.Rules{}).Cells
 	if len(all) != 2 {
 		t.Fatalf("the plan has %d cells", len(all))
 	}
-	w, chunks := ghostWorld(&copyGhost{shape: shape, at: at, cells: all[:1]})
+	w, chunks := ghostWorld(&copyGhost{shape: shape, copy: build.Copy{At: at}, cells: all[:1]})
 	if len(chunks) != 1 || chunks[0] != [3]int{1, 1, 1} {
 		t.Errorf("the ghost is in chunks %v", chunks)
 	}
@@ -86,15 +86,15 @@ func TestTheGhostHoldsOnlyTheCellsThePlaceFills(t *testing.T) {
 
 func TestTheGhostCacheChangesWhenItsCellsChange(t *testing.T) {
 	shape := new(build.Shape)
-	first := &copyGhost{shape: shape, at: [3]int{40, 40, 40}, cells: [][3]int{{39, 40, 40}}}
+	first := &copyGhost{shape: shape, copy: build.Copy{At: [3]int{40, 40, 40}}, cells: [][3]int{{39, 40, 40}}}
 	cached := ghost{
-		key:   ghostKey{first.shape, first.at, first.turn, len(first.cells)},
+		key:   ghostKey{first.shape, first.copy, len(first.cells)},
 		cells: append([][3]int(nil), first.cells...),
 	}
 	if !cached.matches(first) {
 		t.Fatal("the unchanged ghost did not use its cache")
 	}
-	second := &copyGhost{shape: shape, at: first.at, cells: [][3]int{{41, 40, 40}}}
+	second := &copyGhost{shape: shape, copy: first.copy, cells: [][3]int{{41, 40, 40}}}
 	if cached.matches(second) {
 		t.Error("a ghost with different filled cells used the old mesh")
 	}

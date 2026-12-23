@@ -1,8 +1,8 @@
 {
   "$schema_version": 1,
   "fittings": [
-    {"id": 1, "piece": "door_leaf", "name": "Wooden Door", "group": "Doors", "mount": "floor"},
-    {"id": 2, "piece": "hearthfolk_door_teal", "name": "Teal Door", "group": "Doors", "mount": "floor"},
+    {"id": 1, "piece": "door_leaf", "name": "Wooden Door", "group": "Doors", "mount": "doorway"},
+    {"id": 2, "piece": "hearthfolk_door_teal", "name": "Teal Door", "group": "Doors", "mount": "doorway"},
     {"id": 3, "piece": "house_shutter_teal", "name": "Teal Shutter", "group": "Doors", "mount": "wall"},
     {"id": 4, "piece": "flower_box_geranium", "name": "Flower Box", "group": "Garden", "mount": "wall"},
     {"id": 5, "piece": "ivy_patch", "name": "Ivy", "group": "Garden", "mount": "wall"},
