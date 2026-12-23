@@ -605,3 +605,33 @@ func TestTheKeepsOutsideHasNineHandsAndTwoFaces(t *testing.T) {
 		}
 	}
 }
+
+// The quads a side of what the outside and the stone round it take, after
+// joining under one even light (detail.ShellBudget), as the mean over each
+// kind of thing.
+func TestTheKeepsOutsideIsInItsBudget(t *testing.T) {
+	w, in, plan := stampedKeep(t)
+	for name, b := range map[string][2][3]int{
+		"the great gate":    {{-32, 0, 186}, {32, 64, 220}},
+		"a guardian":        {{8, -96, 270}, {48, 10, 310}},
+		"a stretch of wall": {{48, 0, 190}, {88, 68, 214}},
+		"a corner tower":    {{92, 0, 176}, {138, 150, 224}},
+		"the Spire":         {{-26, 64, -116}, {26, 202, -64}},
+		"the Hall":          {{-52, 64, -60}, {52, 150, -6}},
+	} {
+		var lo, hi [3]int
+		lo[0], lo[1], lo[2] = keepExtWorld(plan, b[0][0], b[0][1], b[0][2])
+		hi[0], hi[1], hi[2] = keepExtWorld(plan, b[1][0], b[1][1], b[1][2])
+		for _, level := range []detail.Level{detail.Fine, detail.Coarse} {
+			quads, faces := 0, 0
+			for _, c := range cellsOf(lo, hi) {
+				m := detail.Build(w, in, c, level)
+				quads, faces = quads+joined(m.Shell), faces+m.Faces
+			}
+			t.Logf("%s at %v: %.2f quads a side over %d sides", name, level, float64(quads)/float64(faces), faces)
+			if quads > detail.ShellBudget[level]*faces {
+				t.Errorf("%s at %v: %d quads for %d sides: over %d a side", name, level, quads, faces, detail.ShellBudget[level])
+			}
+		}
+	}
+}
