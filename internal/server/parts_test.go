@@ -247,8 +247,13 @@ func TestAShotHops(t *testing.T) {
 	if a, b, c := hurtBy(r.foe), hurtBy(second), hurtBy(third); a != 10 || b != 10 || c != 0 {
 		t.Errorf("they took %d, %d and %d, want 10, 10 and 0", a, b, c)
 	}
-	if got := len(events[proto.Shot](r.Server, r.bob.number)); got != 2 || len(r.shots) != 0 {
-		t.Errorf("Bob was told of %d flights, want 2; %d still fly", got, len(r.shots))
+	told := r.Events(r.bob.number)
+	shots, turns, ends := of[proto.Shot](told), of[proto.ShotTurned](told), of[proto.ShotEnded](told)
+	if len(shots) != 1 || len(turns) != 1 || len(ends) != 1 || len(r.shots) != 0 {
+		t.Fatalf("Bob was told %v, %v and %v; %d still fly", shots, turns, ends, len(r.shots))
+	}
+	if e := turns[0]; e.ID != shots[0].ID || e.ID != ends[0].ID || e.How != proto.ShotHops || e.Thing != r.foe.id || !(e.Speed > 0) || !(e.Range > 0) {
+		t.Errorf("the hop was told as %+v", e)
 	}
 	// With one hop, the third in reach is left alone.
 	r = playPart(t, oneShot+`,"hops":{"count":1,"reach_blocks":5}}`)
@@ -408,7 +413,8 @@ func TestALittleWallStopsEnemies(t *testing.T) {
 		t.Error("the world holds more chunks")
 	}
 	// Bob's side of it, as he sees it.
-	if got := events[proto.Spot](r.Server, r.bob.number); len(got) != 1 || got[0].Width != 4 || got[0].Length != 1 || !got[0].Patch {
+	if got := events[proto.Laid](r.Server, r.bob.number); len(got) != 1 || got[0].What != proto.LaidWall || got[0].Size != [3]float64{4, 2, 1} ||
+		flat(got[0].Pos, r.by(2, 0)) > 1e-9 || got[0].Until != got[0].From+3 {
 		t.Errorf("Bob was told %+v", got)
 	}
 	was := r.ann.health

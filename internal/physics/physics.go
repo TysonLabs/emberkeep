@@ -28,6 +28,7 @@ const (
 // Movement tuning. Distances are in blocks and times in seconds.
 const (
 	gravity     = 64.0  // downward acceleration in air
+	maxHaste    = 2.0   // the most a haste makes of the speed (Input.Haste), as weapons.json allows
 	maxHop      = 8.0   // the highest a move throws the body, in blocks (Input.Hop)
 	jumpSpeed   = 18.5  // upward speed at the start of a jump: clears 2 blocks, not 3
 	maxFall     = 110.0 // fastest fall
@@ -134,6 +135,12 @@ type Input struct {
 	// and the steering in the air are that much slower. 0, 1 or more is
 	// full speed: no attack. A dodge roll and swimming are never slowed.
 	AttackShare float64
+	// Haste is how many times its speed a body walks and sprints at (#480:
+	// March!, Hurrah), above 1 up to maxHaste. Anything else is its own
+	// speed. A dodge roll and swimming are never faster.
+	Haste float64
+	// Solids are the short-lived solid things near the body now (#480).
+	Solids []Solid
 }
 
 // solid reports whether a cell stops the player, as a whole: where a body
@@ -272,7 +279,7 @@ func (p *Player) depth(w *world.World) float64 {
 func usable(in Input) Input {
 	for _, v := range []float64{in.Forward, in.Right, in.Yaw} {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
-			return Input{Jump: in.Jump, Sprint: in.Sprint, Roll: in.Roll}
+			return Input{Jump: in.Jump, Sprint: in.Sprint, Roll: in.Roll, Solids: in.Solids}
 		}
 	}
 	for _, v := range []float64{in.Push[0], in.Push[1], in.PushDrop} {
@@ -286,6 +293,9 @@ func usable(in Input) Input {
 	if !(in.AttackShare > 0 && in.AttackShare < 1) {
 		in.AttackShare = 0 // NaN too: full speed
 	}
+	if !(in.Haste > 1 && in.Haste <= maxHaste) {
+		in.Haste = 1
+	}
 	in.Forward = clamp(in.Forward, -1, 1)
 	in.Right = clamp(in.Right, -1, 1)
 	return in
@@ -294,7 +304,8 @@ func usable(in Input) Input {
 // Step advances the player by one Tick.
 func (p *Player) Step(w *world.World, in Input) {
 	in = usable(in)
-	p.OnGround = supported(w, p.Pos)
+	p.carry(w, in.Solids)
+	p.OnGround = p.stands(w, in.Solids)
 	p.Swimming = p.waterAt(w, Height/2)
 	wading := p.waterAt(w, 0.2)
 
@@ -326,6 +337,9 @@ func (p *Player) Step(w *world.World, in Input) {
 	}
 	if in.AttackShare > 0 && !p.Swimming {
 		speed *= in.AttackShare // an attack plays: a slower walk (#339)
+	}
+	if !p.Swimming {
+		speed *= in.Haste
 	}
 	sin, cos := math.Sincos(in.Yaw)
 	wantX, wantZ := (cos*forward-sin*right)*speed, (sin*forward+cos*right)*speed
@@ -378,7 +392,7 @@ func (p *Player) Step(w *world.World, in Input) {
 	}
 
 	falling := p.Vel[1] < 0
-	hit := p.slide(w, 1, p.Vel[1]*Tick)
+	hit := p.fall(w, in.Solids, p.Vel[1]*Tick)
 	p.OnGround = hit && falling
 	if hit {
 		p.Vel[1] = 0
@@ -393,16 +407,17 @@ func (p *Player) Step(w *world.World, in Input) {
 		if p.hopping {
 			drop += math.Max(0, p.Pos[1]-p.hopFrom) // the drop is from where it left the ground
 		}
-		p.push(w, in.Push, drop)
+		p.push(w, in.Solids, in.Push, drop)
 	}
+	p.meet(w, in.Solids)
 
 	// Walking off a ledge no taller than a step: go straight down onto the
 	// ground below instead of falling to it. Downhill is then as smooth as
 	// uphill, and the player keeps their footing all the way.
-	if p.OnGround && !p.Swimming && !supported(w, p.Pos) {
+	if p.OnGround && !p.Swimming && !p.stands(w, in.Solids) {
 		edge := p.Pos
-		p.slide(w, 1, -stepHeight)
-		if supported(w, p.Pos) {
+		p.fall(w, in.Solids, -stepHeight)
+		if p.stands(w, in.Solids) {
 			p.lift -= edge[1] - p.Pos[1] // the eye glides down after the body
 		} else {
 			p.Pos, p.OnGround = edge, false // a real drop: fall
@@ -415,19 +430,19 @@ func (p *Player) Step(w *world.World, in Input) {
 // without walking's climb onto a step. If the body would then stand over a
 // drop taller than drop blocks, the tick's step is not made: the body
 // stays at the edge.
-func (p *Player) push(w *world.World, d [2]float64, drop float64) {
+func (p *Player) push(w *world.World, solids []Solid, d [2]float64, drop float64) {
 	if d == [2]float64{} {
 		return
 	}
 	start := p.Pos
 	p.slide(w, 0, d[0])
 	p.slide(w, 2, d[1])
-	if supported(w, p.Pos) {
+	if p.stands(w, solids) {
 		return
 	}
 	below := *p
-	below.slide(w, 1, -math.Max(0, drop))
-	if !supported(w, below.Pos) {
+	below.fall(w, solids, -math.Max(0, drop))
+	if !below.stands(w, solids) {
 		p.Pos = start
 	}
 }

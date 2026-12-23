@@ -680,12 +680,20 @@ type Spot struct {
 	Inner, Arc float64
 	Points     [2][3]float64
 	// Follow is the player it goes with, and Chase the creature, 0 for
-	// none. Vel is the way it travels by itself, in blocks a second.
+	// none; a fan that goes with a player turns with them (a parry). Vel
+	// is the way it travels by itself, in blocks a second. A SpotMoved
+	// ends all three: from then on it is where the last one says.
 	Follow, Chase int
 	Vel           [3]float64
 	// Twist and Mix are as in Shot.
 	Twist int
 	Mix   string
+	// Thick makes it a wave (#480): the shape is all the ground it will
+	// pass, and it does something only in the Thick blocks behind its
+	// front. The front goes at an even speed from From to Until: along a
+	// strip from its near end to its far one, or out from a ring's Inner
+	// to its Radius. 0 is a spot that lies all over its ground.
+	Thick float64
 }
 
 // Mended says that a player was healed (protocol 12, #321): Heal is how
