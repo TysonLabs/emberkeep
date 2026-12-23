@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "name": "road_toe",
+  "size": [16, 2, 2],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "aaaabbaaaaaaaaaa",
+      "aaaabbaaaaaaaaaa"
+    ],
+    [
+      "aaaabbaaaaaaaaaa",
+      "aaaabbaaaaaaaaaa"
+    ]
+  ]
+}
