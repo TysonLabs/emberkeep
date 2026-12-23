@@ -270,6 +270,9 @@ var keepExtRunes = [7][8]string{
 func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.Material {
 	const b = keepExtUnit
 	au, y := iabs(u)/2, v/2-576 // cubes: from the middle line, and from V 72
+	if f.flame && q.side == 3 {
+		return keepExtPaleShade
+	}
 	// The face's oval.
 	d := au*au*100/(38*38) + y*y*100/(34*34)
 	if !front || d >= 132 {
@@ -294,6 +297,11 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 		return keepExtPaleDeep // the hood's shadow
 	}
 	if f.flame {
+		// Its face is five blocks wide, in steps of a block: a line on the
+		// side of a step would be a scowl from below.
+		if detail.Sides[q.side].Axis != 2 {
+			return keepExtPaleLit
+		}
 		return keepExtSmallFace(au, y)
 	}
 	// An eye: the upper half of a ring.
@@ -333,18 +341,19 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 
 // keepExtSmallFace is the first giant's face, half the guardians' size:
 // the same smile with fewer lines, for each is only a cube or two wide.
+// Each eye is on one block of the face, so no step cuts it.
 func keepExtSmallFace(au, y int) detail.Material {
-	ex, ey := au-18, y-6
+	ex, ey := au-24, y
 	r, m := ex*ex+ey*ey, y+4
-	cx, cy := au-25, y+8
+	cx, cy := au-24, y+5
 	switch {
-	case ey >= 0 && r >= 5*5 && r < 9*9:
+	case au >= 16 && ey >= 0 && r >= 4*4 && r < 8*8:
 		return keepExtPaleDeep // an eye, closed in a smile
 	case au < 5 && y >= -6 && y < 5:
 		return keepExtPale // the nose
 	case m < -5 && au*au+m*m >= 14*14 && au*au+m*m < 18*18:
 		return keepExtPaleDeep // the smile
-	case cx*cx+cy*cy < 7*7:
+	case cx*cx+cy*cy < 6*6:
 		return keepExtBlush
 	}
 	return keepExtPaleLit
