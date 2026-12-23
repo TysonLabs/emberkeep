@@ -1,0 +1,113 @@
+{
+  "$schema_version": 1,
+  "name": "trees_hang_beech",
+  "size": [8, 10, 8],
+  "anchor": [4, 8, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#1c5c2a", "sway": true},
+    {"key": "b", "colour": "#144624", "sway": true}
+  ],
+  "layers": [
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ]
+  ]
+}

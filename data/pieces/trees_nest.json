@@ -1,0 +1,65 @@
+{
+  "$schema_version": 1,
+  "name": "trees_nest",
+  "size": [10, 5, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#7a5530"},
+    {"key": "b", "colour": "#a9d3d8"},
+    {"key": "c", "colour": "#cfe6e2"},
+    {"key": "d", "colour": "#9a7040"}
+  ],
+  "layers": [
+    [
+      "..........",
+      ".aaaaaaaa.",
+      ".aaaaaaaa.",
+      ".aaaaaaaa.",
+      ".aaaaaaaa.",
+      ".aaaaaaaa.",
+      ".aaaaaaaa.",
+      ".........."
+    ],
+    [
+      ".aaaaaaaa.",
+      "aaaaaaaaaa",
+      "aabb.bb.aa",
+      "aabb.bb.aa",
+      "aa.cc...aa",
+      "aa.cc...aa",
+      "aaaaaaaaaa",
+      ".aaaaaaaa."
+    ],
+    [
+      ".aaaaaaaa.",
+      "aaaaaaaaaa",
+      "aabb.bb.aa",
+      "aabb.bb.aa",
+      "aa.cc...aa",
+      "aa.cc...aa",
+      "aaaaaaaaaa",
+      ".aaaaaaaa."
+    ],
+    [
+      ".dddddddd.",
+      "d.........",
+      "d.bb.bb...",
+      "d.bb.bb...",
+      "d..cc.....",
+      "d..cc...dd",
+      "........dd",
+      ".........."
+    ],
+    [
+      "..........",
+      "..........",
+      "..........",
+      "..........",
+      "...cc.....",
+      "...cc.....",
+      "..........",
+      ".........."
+    ]
+  ]
+}

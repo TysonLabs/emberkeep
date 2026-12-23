@@ -1,0 +1,113 @@
+{
+  "$schema_version": 1,
+  "name": "trees_hang_oak",
+  "size": [8, 10, 8],
+  "anchor": [4, 8, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#24621d", "sway": true},
+    {"key": "b", "colour": "#1a4c19", "sway": true}
+  ],
+  "layers": [
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ]
+  ]
+}

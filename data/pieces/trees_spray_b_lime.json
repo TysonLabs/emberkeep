@@ -1,0 +1,93 @@
+{
+  "$schema_version": 1,
+  "name": "trees_spray_b_lime",
+  "size": [10, 10, 6],
+  "anchor": [4, 6, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#225018", "sway": true},
+    {"key": "b", "colour": "#528626", "sway": true}
+  ],
+  "layers": [
+    [
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa"
+    ],
+    [
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa"
+    ],
+    [
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa"
+    ],
+    [
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa"
+    ],
+    [
+      "bbaaaaaaaa",
+      "bbaaaaaaaa",
+      "bbaaaaaaaa",
+      "bbaaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa"
+    ],
+    [
+      "bbaaaaaaaa",
+      "bbaaaaaaaa",
+      "bbaaaaaaaa",
+      "bbaaaaaaaa",
+      "..aaaaaaaa",
+      "..aaaaaaaa"
+    ],
+    [
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "..........",
+      ".........."
+    ],
+    [
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "..........",
+      ".........."
+    ],
+    [
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "..........",
+      ".........."
+    ],
+    [
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "bbbbbbbb..",
+      "..........",
+      ".........."
+    ]
+  ]
+}

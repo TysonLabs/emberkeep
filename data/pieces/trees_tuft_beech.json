@@ -1,0 +1,69 @@
+{
+  "$schema_version": 1,
+  "name": "trees_tuft_beech",
+  "size": [12, 4, 12],
+  "anchor": [6, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2c7436", "sway": true},
+    {"key": "b", "colour": "#1c5c2a", "sway": true}
+  ],
+  "layers": [
+    [
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbbbbb....",
+      "bbbbbbbb....",
+      "bbbbbbbb....",
+      "bbbbbbbb...."
+    ],
+    [
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbaaaaaaaa",
+      "bbbbbbbb....",
+      "bbbbbbbb....",
+      "bbbbbbbb....",
+      "bbbbbbbb...."
+    ],
+    [
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "............",
+      "............",
+      "............",
+      "............"
+    ],
+    [
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "....aaaaaaaa",
+      "............",
+      "............",
+      "............",
+      "............"
+    ]
+  ]
+}

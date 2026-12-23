@@ -1,0 +1,36 @@
+{
+  "$schema_version": 1,
+  "name": "trees_heart",
+  "size": [9, 8, 1],
+  "anchor": [4, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a8804c"}
+  ],
+  "layers": [
+    [
+      "....a...."
+    ],
+    [
+      "...aaa..."
+    ],
+    [
+      "..aaaaa.."
+    ],
+    [
+      ".aaaaaaa."
+    ],
+    [
+      "aaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaa"
+    ],
+    [
+      "aaaa.aaaa"
+    ],
+    [
+      ".aa...aa."
+    ]
+  ]
+}

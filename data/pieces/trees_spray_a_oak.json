@@ -1,0 +1,73 @@
+{
+  "$schema_version": 1,
+  "name": "trees_spray_a_oak",
+  "size": [12, 6, 8],
+  "anchor": [6, 2, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#24621d", "sway": true},
+    {"key": "b", "colour": "#3a7e26", "sway": true}
+  ],
+  "layers": [
+    [
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "............",
+      "............"
+    ],
+    [
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "aaaaaaaa....",
+      "............",
+      "............"
+    ],
+    [
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb"
+    ],
+    [
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "aaaabbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb"
+    ],
+    [
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb"
+    ],
+    [
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb",
+      "....bbbbbbbb"
+    ]
+  ]
+}

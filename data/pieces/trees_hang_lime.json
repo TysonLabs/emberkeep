@@ -1,0 +1,113 @@
+{
+  "$schema_version": 1,
+  "name": "trees_hang_lime",
+  "size": [8, 10, 8],
+  "anchor": [4, 8, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#32681a", "sway": true},
+    {"key": "b", "colour": "#225018", "sway": true}
+  ],
+  "layers": [
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "........",
+      "........",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "bbaaaaaa",
+      "..aaaaaa",
+      "..aaaaaa"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ],
+    [
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "bbbbbb..",
+      "........",
+      "........"
+    ]
+  ]
+}
