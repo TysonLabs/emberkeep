@@ -10,6 +10,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // What a hit throws up, for the eye only: pieces of the ground, puffs of
@@ -43,6 +44,7 @@ type Throw struct {
 type flash struct {
 	shape     *Shape
 	age, last float64
+	share     float64 // of its strength: less with Reduced motion
 }
 
 // Effects is everything thrown up that is still in the air. The zero
@@ -63,6 +65,18 @@ type Effects struct {
 	// at y, and whether the ground is carved there: a slam's crack ring
 	// lies in its crater and stays as long as the crater (#203).
 	Surface func(x, y, z float64) (top float64, carved bool)
+	// Ground, if set, gives the block whose top is under (x, z) near a
+	// height: the colour and the manner of the cubes a skill's hit throws
+	// (#479). Danger, if set, says whether an enemy's telegraph shows
+	// there now: less is thrown there.
+	Ground func(x, y, z float64) world.BlockID
+	Danger func(x, z float64) bool
+	// clock is the seconds passed, and gate the bright flashes in the last
+	// of them. friendMotes is how many motes and ribbon points are
+	// friends', for their share of the cap.
+	clock       float64
+	gate        flashGate
+	friendMotes int
 }
 
 // Clone gives a copy that shares nothing with e, so a tool can keep a
@@ -72,6 +86,8 @@ func (e *Effects) Clone() Effects {
 	c := Effects{
 		flashes: append([]flash(nil), e.flashes...),
 		Surface: e.Surface,
+		Ground:  e.Ground, Danger: e.Danger,
+		clock: e.clock, gate: flashGate{at: append([]float64(nil), e.gate.at...)}, friendMotes: e.friendMotes,
 		// The marks' own slices are never changed in place, only
 		// replaced, so a copy of the list is a copy of them.
 		rings:    append([]crackRing(nil), e.rings...),
@@ -91,7 +107,7 @@ func (e *Effects) Clone() Effects {
 	if e.ribbons != nil {
 		c.ribbons = make(map[ribbonKey]*ribbon, len(e.ribbons))
 		for k, r := range e.ribbons {
-			c.ribbons[k] = &ribbon{em: r.em, points: append([]ribbonPoint(nil), r.points...)}
+			c.ribbons[k] = &ribbon{em: r.em, grown: r.grown, friend: r.friend, points: append([]ribbonPoint(nil), r.points...)}
 		}
 		c.ribbonPoints = e.ribbonPoints
 	}
@@ -130,7 +146,7 @@ func (e *Effects) FlashOver(s *Shape, last float64, danger func(x, z float64) bo
 		}
 		s = kept
 	}
-	e.flashes = append(e.flashes, flash{shape: s, last: last})
+	e.flashes = append(e.flashes, flash{shape: s, last: last, share: FlashShare()})
 }
 
 // Slam throws up what a shield slam in the ground throws: its emitters
@@ -140,9 +156,16 @@ func (e *Effects) Slam(h Hit) {
 	if h.Shape == nil || len(h.Shape.Squares) == 0 {
 		return
 	}
-	e.FlashOver(h.Shape, Throws[Ground].Flash, h.Danger)
+	if (!h.Friend || tunedBeats.Friend.Flash) && e.MayFlash(false) {
+		e.FlashOver(h.Shape, Throws[Ground].Flash, h.Danger)
+	}
 	e.Ring(h.Seed, h.At)
-	e.Ripple(h.Shape, h.At, h.Ground)
+	if !reducedMotion || !tunedBeats.Calm.Still {
+		e.Ripple(h.Shape, h.At, h.Ground)
+	}
+	// The slam is the Sword & Shield's: its plates of light stand up at
+	// the hit as the weapon grows (#479).
+	e.weaponShapes("sword_shield", h.Seed, Anchor{At: h.At, Dir: [3]float64{math.Cos(h.Facing), 0, math.Sin(h.Facing)}, Level: h.Level, Friend: h.Friend}, h.At)
 }
 
 // Pass moves everything on by dt seconds, and lets go of what is over.
@@ -150,6 +173,7 @@ func (e *Effects) Pass(dt float64) {
 	if !(dt > 0) {
 		return
 	}
+	e.clock += dt
 	e.passParts(dt)
 	flashes := e.flashes[:0]
 	for _, f := range e.flashes {
@@ -247,7 +271,7 @@ func (e *Effects) DrawCreatureEffects(lens rl.Camera3D) { e.drawEmbers(lens) }
 // shapes on the ground.
 func (e *Effects) DrawFlashes() {
 	for _, fl := range e.flashes {
-		c := WithShare(flashColour, flashShare*(1-fl.age/fl.last))
+		c := WithShare(flashColour, flashShare*fl.share*(1-fl.age/fl.last))
 		for _, q := range fl.shape.Squares {
 			lift := float32(e.LiftAt(float64(q[0]+fl.shape.Side/2), float64(q[2]+fl.shape.Side/2)))
 			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+flashLift+lift, c)

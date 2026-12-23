@@ -315,6 +315,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench-still needs -bench, and not -bench-low or -bench-skills")
 		os.Exit(2)
 	}
+	if err := effectFlagsOK(*bench > 0 || *screenshot != "", *fight); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
 	if benchSkills && (*bench == 0 || benchLow != 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench-skills needs -bench, and not -bench-low")
 		os.Exit(2)
@@ -1159,7 +1163,7 @@ func (g *game) animate(dt float64) {
 		case g.blow > 0:
 			g.feel(impact.Ground)
 			shape := g.cover()
-			g.slamLands(g.blowSeed, shape, g.player.Pos, g.blowYaw)
+			g.slamLands(false, g.blowSeed, shape, g.player.Pos, g.blowYaw)
 			if shape != nil && len(shape.Squares) > 0 {
 				g.glow(impact.Ground, middle(shape))
 			}
@@ -1167,7 +1171,7 @@ func (g *game) animate(dt float64) {
 			// The shield finisher throws nothing up from the ground yet
 			// (#243).
 		case g.player.OnGround:
-			g.swingLands(g.blowSeed, g.player.Pos, g.blowYaw, g.ownBody())
+			g.swingLands(false, g.blowSeed, g.player.Pos, g.blowYaw, g.ownBody())
 		}
 	}
 	g.followTrack()
@@ -1906,6 +1910,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	rl.SetConfigFlags(windowFlags(resizable, benchSeconds > 0, os.Getenv(showWindowEnv) != ""))
 	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
 	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
+	useEffectFlags(g)                 // -effects, -calm: a picture's or a measurement's
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
@@ -2288,6 +2293,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				fmt.Print(fineTotal.report(sc.detail))
 				fmt.Print(sc.life.report())
 				fmt.Print(worked.report())
+				if *castersFlag > 0 {
+					fmt.Printf("casters %d, a cast each every %g s, effects %s (-casters)\n", *castersFlag, castRound, impact.CurrentQuality())
+				}
 				if benchSkills {
 					fmt.Printf("skill volleys %d, one every %g s (-bench-skills)\n", int(volleyed/benchVolley), benchVolley)
 				}
@@ -2295,6 +2303,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if benchSkills {
 				volleyed = benchSkillsAt(g, flown, volleyed) // the camera stays with the player
+			} else if *castersFlag > 0 {
+				volleyed = castersAt(g, *castersFlag, flown, volleyed) // so does this one
 			} else if benchStill {
 				// The camera stays where it started, looking where it looked.
 			} else {
@@ -2504,6 +2514,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && skillFX != "" {
 				showSkillFX(g, skillFX)
+			}
+			if settled == screenshotFrames-1 && *castersFlag > 0 {
+				showCasters(g, *castersFlag)
 			}
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
 				g.toggleGuide() // -workshop -demo shows the Guide at the workshop

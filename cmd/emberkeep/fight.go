@@ -161,7 +161,8 @@ func (g *game) strikeBlow(skill int) bool {
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
 	g.dashLook(me, g.blowSeed, g.player.Pos, g.blowYaw, s) // #371 S5
-	g.raiseGuard(s)                                        // Raise Shield (#371 S3)
+	g.gatherLook(me, g.blowSeed, g.player.Pos, g.blowYaw, g.blow, g.inHand(), s)
+	g.raiseGuard(s) // Raise Shield (#371 S3)
 	return true
 }
 
@@ -176,9 +177,12 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 	if s == nil || !(s.Around > 0) {
 		return
 	}
-	from := g.sclock.server(g.now()) + s.Act.HitTime()
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true, id: int(seed), ability: skillLooks[s.ID].around},
-		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true})
+	began := g.sclock.server(g.now())
+	from := began + s.Act.HitTime()
+	f := g.familyOf(who)
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true, id: int(seed), ability: skillLooks[s.ID].around,
+		friend: friend(who), level: g.weaponLevel(who, f)},
+		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true, timed: true, began: began, hitAt: s.Act.HitTime()})
 }
 
 // previewCast keeps Meteor's target circle visible from the start of its
@@ -188,7 +192,8 @@ func (g *game) previewCast(who int, seed uint32, at [3]float64, s *combat.Skill)
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true, id: int(seed), ability: skillLooks[s.ID].fall},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true, id: int(seed), ability: skillLooks[s.ID].fall,
+		friend: friend(who), level: g.weaponLevel(who, progress.FireStaff)},
 		who: who, seed: seed, from: from, until: from + s.Act.HitTime()})
 }
 

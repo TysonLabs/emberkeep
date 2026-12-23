@@ -23,13 +23,14 @@
   "reduced_motion": {
     "rate_share": 0.6,
     "flicker_share": 0.25,
-    "sway_share": 0.3
+    "sway_share": 0
   },
   "abilities": {
     "arrow": {
       "emitters": [
         {
           "kind": "ribbon",
+          "beat": "release",
           "glow_size": 3,
           "glow_share": 0.25,
           "attach": "projectile",
@@ -66,6 +67,7 @@
         },
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 2,
           "glow_share": 0.3,
           "attach": "projectile",
@@ -106,6 +108,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "projectile",
           "when": "hit",
           "count": 9,
@@ -138,6 +141,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "attach": "projectile",
           "when": "hit",
@@ -177,6 +181,7 @@
       "emitters": [
         {
           "kind": "sparkle",
+          "beat": "gather",
           "frames_s": 10,
           "glow_size": 2.4,
           "glow_share": 0.35,
@@ -216,6 +221,7 @@
         },
         {
           "kind": "spark",
+          "beat": "gather",
           "attach": "socket",
           "socket": "hand",
           "when": "cast_start",
@@ -250,9 +256,11 @@
       ]
     },
     "burning_ground": {
+      "weapon": "fire_staff",
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -295,6 +303,7 @@
         },
         {
           "kind": "flame",
+          "beat": "leave",
           "frames_s": 9,
           "glow_size": 1.8,
           "glow_share": 0.22,
@@ -343,6 +352,7 @@
         },
         {
           "kind": "ember",
+          "beat": "leave",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.3,
@@ -390,6 +400,8 @@
       "emitters": [
         {
           "kind": "mote",
+          "beat": "hit",
+          "flash": true,
           "glow_size": 2,
           "glow_share": 0.6,
           "attach": "area",
@@ -428,6 +440,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -465,6 +478,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -509,9 +523,11 @@
       ]
     },
     "drowsy_smoke": {
+      "weapon": "ember_censer",
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -554,6 +570,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 1.4,
           "glow_share": 0.15,
           "attach": "area",
@@ -599,6 +616,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "leave",
           "frames_s": 4,
           "attach": "area",
           "area": "circle",
@@ -644,9 +662,11 @@
       ]
     },
     "ember_shield": {
+      "weapon": "ember_censer",
       "emitters": [
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -684,6 +704,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -734,6 +755,7 @@
       "emitters": [
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 2.4,
           "glow_share": 0.45,
           "attach": "area",
@@ -779,6 +801,7 @@
         },
         {
           "kind": "ember",
+          "beat": "leave",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -826,6 +849,7 @@
         },
         {
           "kind": "spark",
+          "beat": "leave",
           "attach": "area",
           "area": "ring",
           "area_share": [
@@ -871,6 +895,7 @@
       "emitters": [
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 2,
           "glow_share": 0.3,
           "attach": "projectile",
@@ -912,6 +937,7 @@
         },
         {
           "kind": "ember",
+          "beat": "release",
           "frames_s": 10,
           "glow_size": 2,
           "glow_share": 0.3,
@@ -959,6 +985,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "release",
           "frames_s": 8,
           "attach": "projectile",
           "when": "loop",
@@ -999,6 +1026,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "leave",
           "frames_s": 8,
           "attach": "projectile",
           "when": "cast_end",
@@ -1038,6 +1066,7 @@
       "emitters": [
         {
           "kind": "ribbon",
+          "beat": "release",
           "glow_size": 2.6,
           "glow_share": 0.35,
           "attach": "projectile",
@@ -1074,6 +1103,7 @@
         },
         {
           "kind": "ember",
+          "beat": "release",
           "frames_s": 10,
           "glow_size": 2.2,
           "glow_share": 0.35,
@@ -1116,6 +1146,7 @@
         },
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 2.4,
           "glow_share": 0.45,
           "attach": "projectile",
@@ -1149,6 +1180,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "projectile",
           "when": "hit",
           "count": 14,
@@ -1181,6 +1213,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "attach": "projectile",
           "when": "hit",
@@ -1216,6 +1249,7 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
           "glow_size": 2,
           "glow_share": 0.4,
           "attach": "projectile",
@@ -1249,6 +1283,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "projectile",
           "when": "hit",
           "count": 1,
@@ -1282,9 +1317,26 @@
       ]
     },
     "fire_ring": {
+      "weapon": "fire_staff",
+      "ground": {
+        "cubes": 16,
+        "area_share": [
+          0.7,
+          1
+        ],
+        "out_blocks_s": [
+          1.5,
+          3
+        ],
+        "up_blocks_s": [
+          2.5,
+          4
+        ]
+      },
       "emitters": [
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -1322,6 +1374,7 @@
         },
         {
           "kind": "flame",
+          "beat": "hit",
           "frames_s": 9,
           "glow_size": 1.8,
           "glow_share": 0.3,
@@ -1368,6 +1421,7 @@
         },
         {
           "kind": "ember",
+          "beat": "hit",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.3,
@@ -1415,6 +1469,7 @@
       "emitters": [
         {
           "kind": "ribbon",
+          "beat": "release",
           "glow_size": 3.4,
           "glow_share": 0.45,
           "attach": "projectile",
@@ -1451,6 +1506,7 @@
         },
         {
           "kind": "ember",
+          "beat": "release",
           "frames_s": 10,
           "glow_size": 2.4,
           "glow_share": 0.4,
@@ -1493,6 +1549,7 @@
         },
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 3,
           "glow_share": 0.55,
           "attach": "projectile",
@@ -1527,9 +1584,26 @@
       ]
     },
     "fireball_burst": {
+      "weapon": "fire_staff",
+      "ground": {
+        "cubes": 20,
+        "area_share": [
+          0,
+          0.6
+        ],
+        "out_blocks_s": [
+          2,
+          4.5
+        ],
+        "up_blocks_s": [
+          3.5,
+          5.5
+        ]
+      },
       "emitters": [
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -1567,6 +1641,8 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
+          "flash": true,
           "glow_size": 3,
           "glow_share": 0.7,
           "attach": "area",
@@ -1609,6 +1685,7 @@
         },
         {
           "kind": "flame",
+          "beat": "hit",
           "frames_s": 9,
           "glow_size": 1.8,
           "glow_share": 0.3,
@@ -1655,6 +1732,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -1700,6 +1778,7 @@
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -1742,6 +1821,7 @@
         },
         {
           "kind": "flame",
+          "beat": "leave",
           "frames_s": 9,
           "glow_size": 1.8,
           "glow_share": 0.25,
@@ -1788,6 +1868,7 @@
         },
         {
           "kind": "ember",
+          "beat": "leave",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.3,
@@ -1831,10 +1912,183 @@
         }
       ]
     },
-    "leap_back": {
+    "gather_bow": {
+      "emitters": [
+        {
+          "kind": "spark",
+          "beat": "gather",
+          "attach": "socket",
+          "socket": "hand",
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0.35,
+          "aim": "back",
+          "spread_degrees": 12,
+          "speed_blocks_s": [
+            1,
+            2
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 1,
+          "life_ms": [
+            260,
+            420
+          ],
+          "size_blocks": [
+            0.03,
+            0.015
+          ],
+          "alpha": [
+            0.8,
+            0
+          ],
+          "colour": [
+            "#F4F8FF",
+            "#FFF4DC"
+          ],
+          "stretch": 5
+        }
+      ]
+    },
+    "gather_ember_censer": {
       "emitters": [
         {
           "kind": "mote",
+          "beat": "gather",
+          "attach": "socket",
+          "socket": "hand",
+          "when": "loop",
+          "rate_s": 12,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            0.2,
+            0.6
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 1,
+          "life_ms": [
+            450,
+            700
+          ],
+          "size_blocks": [
+            0.08,
+            0.2,
+            0.26
+          ],
+          "alpha": [
+            0,
+            0.45,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#E8D8B8"
+          ]
+        }
+      ]
+    },
+    "gather_fire_staff": {
+      "emitters": [
+        {
+          "kind": "flame",
+          "beat": "gather",
+          "attach": "socket",
+          "socket": "weapon_tip",
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0.15,
+          "aim": "up",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            0.2,
+            0.6
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 1,
+          "life_ms": [
+            260,
+            420
+          ],
+          "size_blocks": [
+            0.06,
+            0.16,
+            0
+          ],
+          "alpha": [
+            0.8,
+            0.6,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 1.6,
+          "sway_blocks": 0.03
+        }
+      ]
+    },
+    "gather_sword_shield": {
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "gather",
+          "attach": "socket",
+          "socket": "hand",
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            0.2,
+            0.6
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 1,
+          "life_ms": [
+            260,
+            420
+          ],
+          "size_blocks": [
+            0.02,
+            0.09,
+            0
+          ],
+          "alpha": [
+            0,
+            0.8,
+            0
+          ],
+          "colour": [
+            "#F4F8FF",
+            "#F6D98A"
+          ]
+        }
+      ]
+    },
+    "leap_back": {
+      "ground": {
+        "cubes": 8,
+        "area_share": [
+          0,
+          0.8
+        ],
+        "out_blocks_s": [
+          1,
+          2
+        ],
+        "up_blocks_s": [
+          1.5,
+          2.5
+        ]
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "release",
           "attach": "area",
           "area": "ring",
           "area_share": [
@@ -1874,6 +2128,7 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
           "attach": "area",
           "area": "ring",
           "area_share": [
@@ -1913,6 +2168,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "release",
           "frames_s": 8,
           "attach": "area",
           "area": "circle",
@@ -1957,6 +2213,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "release",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -1994,6 +2251,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2035,6 +2293,7 @@
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2077,6 +2336,8 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
+          "flash": true,
           "glow_size": 2.4,
           "glow_share": 0.7,
           "attach": "area",
@@ -2119,6 +2380,7 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
           "glow_size": 2.2,
           "glow_share": 0.5,
           "attach": "area",
@@ -2160,6 +2422,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -2208,9 +2471,26 @@
       ]
     },
     "meteor": {
+      "weapon": "fire_staff",
+      "ground": {
+        "cubes": 24,
+        "area_share": [
+          0,
+          0.7
+        ],
+        "out_blocks_s": [
+          2.5,
+          5
+        ],
+        "up_blocks_s": [
+          4,
+          6.5
+        ]
+      },
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2253,6 +2533,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2290,6 +2571,8 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
+          "flash": true,
           "glow_size": 3.4,
           "glow_share": 0.8,
           "attach": "area",
@@ -2332,6 +2615,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2373,6 +2657,7 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
           "attach": "area",
           "area": "ring",
           "area_share": [
@@ -2412,6 +2697,7 @@
         },
         {
           "kind": "flame",
+          "beat": "leave",
           "frames_s": 9,
           "glow_size": 1.8,
           "glow_share": 0.22,
@@ -2462,6 +2748,7 @@
       "emitters": [
         {
           "kind": "ribbon",
+          "beat": "release",
           "glow_size": 4,
           "glow_share": 0.6,
           "attach": "projectile",
@@ -2498,6 +2785,7 @@
         },
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 4,
           "glow_share": 0.7,
           "attach": "projectile",
@@ -2531,6 +2819,7 @@
         },
         {
           "kind": "ember",
+          "beat": "release",
           "frames_s": 10,
           "glow_size": 2.4,
           "glow_share": 0.4,
@@ -2574,9 +2863,11 @@
       ]
     },
     "piercing_arrow": {
+      "weapon": "bow",
       "emitters": [
         {
           "kind": "ribbon",
+          "beat": "release",
           "glow_size": 6,
           "glow_share": 0.5,
           "attach": "projectile",
@@ -2613,6 +2904,7 @@
         },
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 4,
           "glow_share": 0.6,
           "attach": "projectile",
@@ -2653,6 +2945,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "release",
           "frames_s": 8,
           "attach": "projectile",
           "when": "loop",
@@ -2688,6 +2981,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "projectile",
           "when": "hit",
           "count": 12,
@@ -2721,9 +3015,11 @@
       ]
     },
     "rain_of_arrows": {
+      "weapon": "bow",
       "emitters": [
         {
           "kind": "spark",
+          "beat": "release",
           "glow_size": 2.2,
           "glow_share": 0.35,
           "attach": "area",
@@ -2767,6 +3063,7 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
           "attach": "projectile",
           "when": "after",
           "count": 2,
@@ -2802,6 +3099,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "attach": "projectile",
           "when": "after",
@@ -2838,6 +3136,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "projectile",
           "when": "after",
           "count": 1,
@@ -2872,9 +3171,11 @@
       ]
     },
     "rekindle": {
+      "weapon": "ember_censer",
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2917,6 +3218,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -2954,6 +3256,8 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
+          "flash": true,
           "glow_size": 3,
           "glow_share": 0.7,
           "attach": "area",
@@ -2996,6 +3300,7 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
           "glow_size": 2.2,
           "glow_share": 0.5,
           "attach": "area",
@@ -3037,6 +3342,7 @@
         },
         {
           "kind": "ember",
+          "beat": "hit",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -3081,9 +3387,11 @@
       ]
     },
     "ring_of_embers": {
+      "weapon": "ember_censer",
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3126,6 +3434,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 2.4,
           "glow_share": 0.35,
           "attach": "area",
@@ -3167,6 +3476,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "leave",
           "frames_s": 6,
           "attach": "area",
           "area": "circle",
@@ -3208,9 +3518,26 @@
       ]
     },
     "shield_bang": {
+      "weapon": "sword_shield",
+      "ground": {
+        "cubes": 14,
+        "area_share": [
+          0.1,
+          0.4
+        ],
+        "out_blocks_s": [
+          2,
+          4
+        ],
+        "up_blocks_s": [
+          2.5,
+          4
+        ]
+      },
       "emitters": [
         {
           "kind": "decal",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3253,6 +3580,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3290,6 +3618,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3327,6 +3656,8 @@
         },
         {
           "kind": "mote",
+          "beat": "hit",
+          "flash": true,
           "glow_size": 2.4,
           "glow_share": 0.6,
           "attach": "area",
@@ -3369,6 +3700,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3414,6 +3746,7 @@
       "emitters": [
         {
           "kind": "mote",
+          "beat": "release",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3453,6 +3786,7 @@
         },
         {
           "kind": "spark",
+          "beat": "release",
           "attach": "socket",
           "socket": "hand",
           "when": "loop",
@@ -3486,6 +3820,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "leave",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -3524,6 +3859,7 @@
         },
         {
           "kind": "mote",
+          "beat": "release",
           "glow_size": 3,
           "glow_share": 0.6,
           "attach": "socket",
@@ -3565,6 +3901,7 @@
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "cone",
           "area_share": [
@@ -3607,6 +3944,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 10,
           "glow_size": 2.4,
           "glow_share": 0.4,
@@ -3646,6 +3984,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 2,
           "glow_share": 0.35,
           "attach": "area",
@@ -3688,6 +4027,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 3,
           "glow_share": 0.6,
           "attach": "socket",
@@ -3726,9 +4066,11 @@
       ]
     },
     "snare": {
+      "weapon": "bow",
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3771,6 +4113,7 @@
         },
         {
           "kind": "flame",
+          "beat": "leave",
           "frames_s": 6,
           "glow_size": 1.6,
           "glow_share": 0.3,
@@ -3817,6 +4160,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "attach": "area",
           "area": "ring",
@@ -3862,9 +4206,26 @@
       ]
     },
     "spin_slash": {
+      "weapon": "sword_shield",
+      "ground": {
+        "cubes": 20,
+        "area_share": [
+          0.7,
+          1
+        ],
+        "out_blocks_s": [
+          1.5,
+          3
+        ],
+        "up_blocks_s": [
+          3,
+          4.5
+        ]
+      },
       "emitters": [
         {
           "kind": "decal",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3907,6 +4268,7 @@
         },
         {
           "kind": "ring_wave",
+          "beat": "hit",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -3944,6 +4306,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "area",
           "area": "ring",
           "area_share": [
@@ -3985,6 +4348,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "hit",
           "frames_s": 8,
           "glow_size": 2,
           "glow_share": 0.35,
@@ -4032,9 +4396,11 @@
       ]
     },
     "triple_shot": {
+      "weapon": "bow",
       "emitters": [
         {
           "kind": "ribbon",
+          "beat": "release",
           "glow_size": 3,
           "glow_share": 0.25,
           "attach": "projectile",
@@ -4071,6 +4437,7 @@
         },
         {
           "kind": "spark",
+          "beat": "hit",
           "attach": "projectile",
           "when": "hit",
           "count": 7,
@@ -4104,9 +4471,11 @@
       ]
     },
     "warm_glow": {
+      "weapon": "ember_censer",
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -4149,6 +4518,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 2.6,
           "glow_share": 0.4,
           "attach": "area",
@@ -4190,6 +4560,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "leave",
           "frames_s": 6,
           "attach": "area",
           "area": "circle",
@@ -4234,6 +4605,7 @@
       "emitters": [
         {
           "kind": "decal",
+          "beat": "leave",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -4276,6 +4648,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 2.2,
           "glow_share": 0.4,
           "attach": "area",
@@ -4321,6 +4694,7 @@
         },
         {
           "kind": "mote",
+          "beat": "leave",
           "glow_size": 2.2,
           "glow_share": 0.5,
           "attach": "socket",
@@ -4355,6 +4729,7 @@
         },
         {
           "kind": "sparkle",
+          "beat": "leave",
           "frames_s": 8,
           "attach": "socket",
           "socket": "weapon_tip",

@@ -2,13 +2,13 @@
   "$schema_version": 1,
   "quality": {
     "high": {
-      "debris_per_hit": 30,
+      "debris_per_hit": 100,
       "debris_on_screen": 300,
       "puffs_on_screen": 64,
       "bits_on_screen": 120
     },
     "low": {
-      "debris_per_hit": 12,
+      "debris_per_hit": 34,
       "debris_on_screen": 96,
       "puffs_on_screen": 24,
       "bits_on_screen": 40
@@ -646,7 +646,8 @@
   "materials": {
     "brick": {
       "blocks": [
-        "Brick"
+        "Brick",
+        "roof tile"
       ],
       "swing": [
         {
@@ -996,7 +997,10 @@
       ]
     },
     "metal": {
-      "blocks": [],
+      "blocks": [
+        "iron",
+        "iron bars"
+      ],
       "swing": [
         {
           "kind": "spark",
@@ -1262,7 +1266,18 @@
     },
     "stone": {
       "blocks": [
-        "Stone"
+        "Stone",
+        "ember ore",
+        "keep stone",
+        "pale keep stone",
+        "dark keep stone",
+        "slate",
+        "ivy",
+        "crag rock",
+        "dark crag rock",
+        "flagstone",
+        "mossy keep stone",
+        "cracked keep stone"
       ],
       "swing": [
         {
@@ -1352,7 +1367,12 @@
     "wood": {
       "blocks": [
         "Planks",
-        "Log"
+        "Log",
+        "timber",
+        "crate",
+        "barrel",
+        "chest",
+        "bookshelf"
       ],
       "swing": [
         {

@@ -61,6 +61,13 @@ func (e *Effects) DrawAbilities(lens rl.Camera3D, f *Frames) {
 	if caps.Glow {
 		batch(soft, func() {
 			for _, l := range looks {
+				if l.Kind == kindPool {
+					at := l.Pos
+					at[1] += areaDecalLift
+					quadUV(at, [3]float64{1, 0, 0}, [3]float64{0, 0, 1}, 2*l.Size, 2*l.Size, l.Colour, 0, 0, 1, 1)
+				}
+			}
+			for _, l := range looks {
 				if l.Glow > 0 {
 					halo := l.Colour
 					halo.A = uint8(float64(halo.A) * l.Halo)

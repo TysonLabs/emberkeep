@@ -286,6 +286,7 @@ func (g *game) passShapes(seconds float64) {
 	for i := range g.blowSpots {
 		g.blowSpots[i].from -= seconds
 		g.blowSpots[i].until -= seconds
+		g.blowSpots[i].began -= seconds
 	}
 	if gs, ok := g.guards[me]; ok {
 		gs.from, gs.until = gs.from-seconds, gs.until-seconds
