@@ -848,6 +848,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
+| The dungeons' rooms and the training grounds (`halls`; worlds of their own, [Fine detail: dungeons and grounds](detail-halls.md)) | A run's rooms, from the floor to the roof; the grounds' floor and wall | Dungeons and grounds |
 
 The rows without a recipe yet are the architect's proposal: the owner or
 the orchestrator may give those places to other builders, and the table

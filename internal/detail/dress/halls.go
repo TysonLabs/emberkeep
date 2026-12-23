@@ -206,8 +206,9 @@ var (
 	hallsDamp  = [3]detail.Material{hallsDef("damp_a", 98, 112, 94, detail.Speckle(18)), hallsDef("damp_b", 110, 121, 101, detail.Speckle(18)), hallsDef("damp_c", 88, 103, 87, detail.Speckle(18))}
 	hallsMoss  = hallsDef("moss", 84, 112, 62, detail.Speckle(20))
 
-	hallsAshlar = [3]detail.Material{hallsDef("ashlar_a", 129, 125, 124, detail.Speckle(14)), hallsDef("ashlar_b", 141, 135, 129, detail.Speckle(14)), hallsDef("ashlar_c", 117, 115, 119, detail.Speckle(14))}
-	hallsCoping = hallsDef("coping", 158, 153, 144, detail.Speckle(14))
+	hallsAshlar      = [3]detail.Material{hallsDef("ashlar_a", 129, 125, 124, detail.Speckle(14)), hallsDef("ashlar_b", 141, 135, 129, detail.Speckle(14)), hallsDef("ashlar_c", 117, 115, 119, detail.Speckle(14))}
+	hallsAshlarJoint = hallsDef("ashlar_joint", 92, 89, 92, detail.Speckle(10))
+	hallsCoping      = hallsDef("coping", 158, 153, 144, detail.Speckle(14))
 
 	hallsBark     = [2][3]detail.Material{hallsWood("bark_a", 98, 71, 42, 24), hallsWood("bark_b", 114, 84, 52, 24)}
 	hallsBarkDeep = hallsDef("bark_deep", 62, 43, 25, 0)
@@ -217,7 +218,7 @@ var (
 
 	hallsEarth     = [2]detail.Material{hallsDef("earth_a", 107, 76, 49, detail.Speckle(20)), hallsDef("earth_b", 117, 85, 56, detail.Speckle(20))}
 	hallsEarthDeep = hallsDef("earth_deep", 86, 60, 40, detail.Speckle(12))
-	hallsPebble    = hallsDef("pebble", 128, 112, 93, detail.Speckle(10))
+	hallsPebble    = hallsDef("pebble", 124, 100, 76, detail.Speckle(10))
 
 	hallsLeaf     = [3]detail.Material{hallsDef("leaf_a", 38, 98, 32, detail.Speckle(30)), hallsDef("leaf_b", 54, 116, 40, detail.Speckle(30)), hallsDef("leaf_c", 30, 82, 28, detail.Speckle(30))}
 	hallsLeafDeep = hallsDef("leaf_deep", 20, 56, 20, detail.Speckle(14))
@@ -251,7 +252,6 @@ const (
 	hallsSaltPond
 	hallsSaltBloom
 	hallsSaltBox
-	hallsSaltNest
 	hallsSaltRoot
 )
 
@@ -278,6 +278,9 @@ func (h *halls) Dress(c *detail.Context, out *detail.Block) {
 	const last = detail.Cubes - 1
 	g := &out.Grid
 	fill := hallsFill(c.Block)
+	if h.look == hallsGrounds {
+		fill = hallsAshlarJoint
+	}
 	g.Fill(fill)
 	var seen [6]bool
 	for i := range seen {
@@ -489,25 +492,27 @@ func hallsLapped(s hallsSpot) detail.Material {
 // hallsPacked is the hollow's earth: broad plates, a crack here and
 // there, and a pebble.
 func hallsPacked(s hallsSpot) detail.Material {
-	if p := detail.Hash(fdiv(s.u, 4), fdiv(s.v, 4), s.side, hallsSaltPebble); p%23 == 0 && fmod(s.u, 4) < 2+int(p>>8&1) && fmod(s.v, 4) < 2 {
+	if p := detail.Hash(fdiv(s.u, 4), fdiv(s.v, 4), s.side, hallsSaltPebble); p%37 == 0 && fmod(s.u, 4) < 2+int(p>>8&1) && fmod(s.v, 4) < 2 {
 		return hallsPebble
 	}
 	row := fdiv(s.v, 4)
-	if detail.Hash(fdiv(s.u+4*(row&1), 16), row, s.side, hallsSaltEarth)%7 == 0 && fmod(s.v, 4) < 2 {
+	if detail.Hash(fdiv(s.u+4*(row&1), 16), row, s.side, hallsSaltEarth)%7 == 0 && fmod(s.v, 4) == 0 {
 		return detail.Empty
 	}
 	return hallsEarth[detail.Hash(fdiv(s.u, 16), fdiv(s.v, 8), s.side, hallsSaltEarth+1)%3/2]
 }
 
 // hallsHedge is leaves: small plates in clumps of three greens, with a
-// dark gap between here and there.
+// dark gap a hand wide between them here and there.
 func hallsHedge(s hallsSpot) detail.Material {
-	row := fdiv(s.v, 4)
-	k := int(detail.Hash(0, row, s.side, hallsSaltHedge)%4) * 2
-	if detail.Hash(fdiv(s.u+k, 8), row, s.side, hallsSaltHedge)%8 == 0 {
+	row := fdiv(s.v, 3)
+	k := int(detail.Hash(0, row, s.side, hallsSaltHedge) % 5)
+	if fmod(s.v, 3) != 2 && detail.Hash(fdiv(s.u+k, 5), row, s.side, hallsSaltHedge)%9 == 0 && fmod(s.u+k, 5) < 3 {
 		return detail.Empty
 	}
-	return hallsLeaf[[4]int{0, 0, 1, 2}[detail.Hash(fdiv(s.u+k, 8), fdiv(s.v, 8), s.side, hallsSaltHedge+1)%4]]
+	clump := fdiv(s.v, 6)
+	k = int(detail.Hash(1, clump, s.side, hallsSaltHedge) % 8)
+	return hallsLeaf[[4]int{0, 0, 1, 2}[detail.Hash(fdiv(s.u+k, 8), clump, s.side, hallsSaltHedge+1)%4]]
 }
 
 // hallsVineEdge gives the block whose look a cube of wall leaves takes:

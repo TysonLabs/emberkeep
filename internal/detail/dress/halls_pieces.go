@@ -98,7 +98,7 @@ var hallsPosts = map[string][2]int{dungeon.Cellar: {7, 0}, dungeon.Glasshouse: {
 var hallsStories = map[string][]string{
 	dungeon.Cellar:     {"halls_jar_shelf", "halls_boots", "ivy_climb", "halls_jar_shelf", "halls_tool_rack", "ivy_climb"},
 	dungeon.Glasshouse: {"halls_pot_shelf", "halls_seed_line", "halls_vine", "halls_tool_rack"},
-	dungeon.Hollow:     {"halls_burrow_door", "halls_pantry", "halls_burrow_window", "halls_pegs", "halls_root_curl"},
+	dungeon.Hollow:     {"halls_burrow_door", "halls_pantry", "halls_burrow_window", "halls_pegs", "halls_burrow_door", "halls_root_curl", "halls_burrow_window"},
 }
 
 // hallsStoryY is how high over the floor a story hangs, in blocks: over
@@ -195,7 +195,7 @@ func hallsPond(c *detail.Context, out *detail.Block, side int) {
 // onions hang on strings from the cellar's beams, close to the long
 // walls.
 func (h *halls) onions(c *detail.Context, out *detail.Block, w hallsWall) {
-	if (c.Z-h.rooms[w.room].z0)%3 != 0 || c.Z == w.lo || c.Hash(hallsSaltHang)%3 != 0 {
+	if (c.Z-h.rooms[w.room].z0)%3 != 0 || c.Z == w.lo || c.Hash(hallsSaltHang)%2 != 0 {
 		return
 	}
 	n := &detail.Sides[w.side].Normal
@@ -254,11 +254,11 @@ var hallsBlooms = [3]string{"halls_blossom_bud", "halls_blossom_half", "halls_bl
 
 // hallsBloomIn is one block of hedge in how many has a blossom, by room:
 // the garden wakes up as the keepers come closer to its heart.
-var hallsBloomIn = [4]uint32{9, 6, 4, 3}
+var hallsBloomIn = [4]uint32{9, 6, 4, 2}
 
 // hedge hangs the garden's blossoms: a few shut buds in the first room,
 // opening from room to room, and the last in full bloom. Now and then
-// there is a nest, and a bird box on a post.
+// there is a bird box on a post.
 func (h *halls) hedge(c *detail.Context, out *detail.Block, w hallsWall) {
 	if w.side >= 4 && iabs(c.X-dungeon.MidX) <= 2 || w.at == w.lo || w.at == w.hi-1 {
 		return
@@ -270,10 +270,6 @@ func (h *halls) hedge(c *detail.Context, out *detail.Block, w hallsWall) {
 		return
 	}
 	if c.Block != world.Leaves || w.y < 2 {
-		return
-	}
-	if w.y == 5 && c.Hash(hallsSaltNest)%40 == 0 {
-		hallsHang(out, w.side, "fall_nest", 8, 4, 6, false)
 		return
 	}
 	last := w.room == len(h.rooms)-1
@@ -335,6 +331,12 @@ var hallsArena = []hallsSet{
 	{113, 89, 1, "halls_banner_blue", 5},
 	{113, 103, 1, "halls_banner_blue", 5},
 	{115, 96, 1, "halls_water_nook", 0},
+	// Ivy where the ring bends, five and not eight: it grows as it likes.
+	{107, 111, 5, "ivy_climb", 10},
+	{85, 111, 5, "ivy_climb", 16},
+	{111, 107, 1, "ivy_climb", 14},
+	{81, 85, 0, "ivy_climb", 8},
+	{107, 81, 4, "ivy_climb", 16},
 	// On the wall's top (side 2 faces south, 3 north): the mice's stand
 	// for the evening's match, their cup, pennants and the wind.
 	{93, 115, 3, "halls_mouse_bench", 64},

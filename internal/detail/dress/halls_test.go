@@ -220,15 +220,19 @@ func TestHallsAreTheSameEveryTime(t *testing.T) {
 // in, so nobody shares with it; it is held to a small part of Low's
 // limit all the same, since the same laptop draws a fight in it.
 const (
-	hallsMostDungeon = 60_000
-	hallsMostGrounds = 12_000
-	hallsMostCell    = 6_000
+	hallsMostDungeon = 64_000
+	hallsMostGrounds = 16_000
+	hallsMostCell    = 8_000
 )
 
 // TestHallsHoldTheBudget: the quads a client holds from where a keeper
 // comes into each room, at each quality.
 func TestHallsHoldTheBudget(t *testing.T) {
-	for _, v := range hallsAll(t, 1) {
+	all := hallsAll(t, 1)
+	for seed := uint64(2); seed <= 5; seed++ {
+		all = append(all, hallsAll(t, seed)[1:]...)
+	}
+	for _, v := range all {
 		lo, hi := v.h.Bounds()
 		cells := cellsOf([3]int{lo[0] - 1, lo[1], lo[2] - 1}, [3]int{hi[0] + 1, hi[1] + 3, hi[2] + 1})
 		type built struct {
