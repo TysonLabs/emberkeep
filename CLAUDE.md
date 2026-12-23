@@ -48,6 +48,7 @@ game design, the architecture decisions, and the roadmap.
   `-x 896 -z 1498 -y 195 -face 902,1508 -spring`.
   `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera,
   `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
+  `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
   draws the Settings pane in another window and UI size. `-menu guide` (with `-demo` to show the HUD)
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.

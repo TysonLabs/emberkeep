@@ -446,6 +446,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sees(e)
 		case proto.WardState:
 			g.wardState(e) // #443
+		case proto.CastAt:
+			g.castAt(e) // #463
 		case proto.Hurt:
 			g.hurts(e)
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
