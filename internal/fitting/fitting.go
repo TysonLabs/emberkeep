@@ -407,22 +407,37 @@ func floorDiv(a, b int) int {
 // dir, for at most reach blocks. far is how far along it is met, in
 // blocks, to compare with the block the same line meets.
 func (c *Catalogue) Pick(w *world.World, from, dir [3]float64, reach float64) (home [3]int, f world.Fitting, far float64, ok bool) {
+	far = math.Inf(1)
+	c.Along(w, from, dir, reach, func(at [3]int, g world.Fitting, in float64) {
+		if in < far {
+			home, f, far, ok = at, g, in, true
+		}
+	})
+	if !ok {
+		far = 0
+	}
+	return home, f, far, ok
+}
+
+// Along calls do for every fitting whose box a line meets, in no order of
+// distance: from a point, along dir, for at most reach blocks. in is how far
+// along the line its box begins, in blocks: 0 when the line starts in it.
+func (c *Catalogue) Along(w *world.World, from, dir [3]float64, reach float64, do func(home [3]int, f world.Fitting, in float64)) {
 	length := math.Sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2])
 	if !(length > 0) || math.IsInf(length, 0) || !(reach > 0) || reach > world.ChunkSize {
-		return home, f, 0, false
+		return
 	}
 	var lo, hi [3]int
 	const pad = MaxSide / world.Voxels
 	for a := range from {
 		if math.IsNaN(from[a]) || math.Abs(from[a]) > 1e6 {
-			return home, f, 0, false
+			return
 		}
 		dir[a] /= length
 		end := from[a] + dir[a]*reach
 		lo[a] = int(math.Floor(min(from[a], end))) - pad
 		hi[a] = int(math.Floor(max(from[a], end))) + pad + 1
 	}
-	far = math.Inf(1)
 	w.EachFitting(lo, hi, func(x, y, z int, g world.Fitting) {
 		s := c.Spec(g.ID)
 		if s == nil {
@@ -442,12 +457,8 @@ func (c *Catalogue) Pick(w *world.World, from, dir [3]float64, reach float64) (h
 			p, q := (l-from[a])/dir[a], (h-from[a])/dir[a]
 			in, out = max(in, min(p, q)), min(out, max(p, q))
 		}
-		if in <= out && in < far {
-			home, f, far, ok = at, g, in, true
+		if in <= out {
+			do(at, g, in)
 		}
 	})
-	if !ok {
-		far = 0
-	}
-	return home, f, far, ok
 }

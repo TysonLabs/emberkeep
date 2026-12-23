@@ -290,6 +290,13 @@ there from the first minute. Nothing is earned, paid for or used up.
    brush, and however long the button is held.
 6. Ctrl+Z takes back the last click. It works on the land too.
 
+A thing that stands also goes on another small thing: a bear on a chair, a
+bed or a table. It sits at the height of the voxels pointed at
+(`detail.FittingShape`), not on the top of the box round them. Pointed at a
+chair's back, it goes on the seat below. It moves clear of the back
+by itself. A side with nothing to sit on, such as a barrel's, is no such
+place: then the block behind counts.
+
 A thing that cannot go there has an orange ghost and one short line:
 
 | Reason (`build.Refusal`) | The line |
@@ -309,9 +316,10 @@ with every brush.
 
 ### The left button
 
-`fitting.Catalogue.Pick` gives the first fitting on the line of aim, and how
-far it is. It is **first** when it is nearer than the block on the same line,
-or there is no block. `leftHold` (`cmd/emberkeep/buildinput.go`) has the
+`game.smallFirst` gives the first fitting on the line of aim: the first the
+line meets a voxel of, so a bear on a chair and not the chair, and else the
+first whose box it meets. It is **first** when it is nearer than the block on
+the same line, or there is no block. `leftHold` (`cmd/emberkeep/buildinput.go`) has the
 rule; `game.leftClick` asks it. The brush makes no difference.
 
 | In hand | Points at a fitting first | Points at a block first |

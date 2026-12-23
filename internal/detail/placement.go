@@ -42,6 +42,19 @@ func (p *Placement) Voxel(anchor [3]int, x, y, z int) [3]int {
 	return [3]int{int(p.At[0]) + d[0], int(p.At[1]) + d[1], int(p.At[2]) + d[2]}
 }
 
+// Local is Voxel the other way: the piece's voxel that goes to the world's
+// voxel v.
+func (p *Placement) Local(anchor, v [3]int) [3]int {
+	d := [3]int{v[0] - int(p.At[0]), v[1] - int(p.At[1]), v[2] - int(p.At[2])}
+	for t := uint8(0); t < p.Turn&3; t++ {
+		d[0], d[2] = d[2], -d[0]
+	}
+	if p.Mirror {
+		d[0] = -d[0]
+	}
+	return [3]int{d[0] + anchor[0], d[1] + anchor[1], d[2] + anchor[2]}
+}
+
 // point gives the world's grid point (a voxel's corner) that the piece's
 // grid point pt goes to. Points are turned about the middle of the anchor
 // voxel, so the sum is worked in half voxels.

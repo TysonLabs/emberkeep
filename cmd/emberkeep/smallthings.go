@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
@@ -61,20 +62,32 @@ func (g *game) holdSmall() {
 	}
 }
 
+// smallShape gives the voxels of a small thing of the world.
+func smallShape(s *fitting.Spec, home [3]int, f world.Fitting) detail.FittingShape {
+	lib, _ := detail.ShippedPieces() // read once; newDetail reports a mistake in them
+	return detail.ShapeOf(lib, s, home, f)
+}
+
 // smallSeen is a small thing that the line of aim meets.
 type smallSeen struct {
 	spec    *fitting.Spec
 	home    [3]int
 	f       world.Fitting
 	near    bool       // within reach
-	at      [3]float64 // where the line enters its box, in blocks
+	at      [3]float64 // where the line meets it, in blocks
 	fromTop bool       // the line enters by the top of its box
+	// met says the line meets one of its voxels, not only its box: which,
+	// and the way the side met looks.
+	met         bool
+	voxel, face [3]int
 }
 
-// smallFirst gives the small thing pointed at: the first on the line of
-// aim, when no block is before it. One the eye is inside of is passed
-// over: a body may stand in a doorway with its door, and that door is not
-// what the player points at.
+// smallFirst gives the small thing pointed at, when no block is before it:
+// the first that the line of aim meets a voxel of, so a toy on a chair is
+// pointed at, and not the chair whose back is over it. When the line meets
+// only boxes, as between the rails of a fence, it is the first of those.
+// One the eye is inside of is passed over: a body may stand in a doorway
+// with its door, and that door is not what the player points at.
 func (g *game) smallFirst() (s smallSeen, ok bool) {
 	if g.mode == fighting || g.valley == nil || g.rayDir == ([3]float64{}) {
 		return s, false
@@ -103,42 +116,42 @@ func (g *game) smallFirst() (s smallSeen, ok bool) {
 	if w == nil {
 		w = g.aimWorld()
 	}
-	end := min(blockFar(w, along(start), dir, aimLength()), aimLength())
-	const past = 1.0 / (64 * world.Voxels)
-	for d := 0.0; d < end; {
-		home, f, far, found := smallKinds().Pick(w, along(start+d), dir, min(end-d, world.ChunkSize))
-		if !found {
-			return s, false
+	from := along(start)
+	end := min(blockFar(w, from, dir, aimLength()), aimLength()-start, world.ChunkSize)
+	best := math.Inf(1)
+	smallKinds().Along(w, from, dir, end, func(home [3]int, f world.Fitting, in float64) {
+		if in <= 0 || in >= end {
+			return // the line starts inside it, or a block is before it
 		}
 		spec := smallKinds().Spec(f.ID)
-		lo, hi := spec.Box(home, f)
-		if far > 0 {
-			at := along(start + d + far)
-			if d+far >= end {
-				return s, false
-			}
-			top := float64(hi[1]) / world.Voxels
-			return smallSeen{
-				spec: spec, home: home, f: f, at: at,
-				near:    view.Near(g.origin(), home, armReach),
-				fromTop: dir[1] < 0 && math.Abs(at[1]-top) < 1e-6,
-			}, true
+		shape := smallShape(spec, home, f)
+		voxel, face, far, met := shape.Meet(from, dir, end)
+		if !met {
+			far = in
 		}
-		// The line starts inside this one: go on from where it leaves it.
-		out := math.Inf(1)
-		from := along(start + d)
-		for a := range dir {
-			if dir[a] != 0 {
-				side := float64(hi[a])
-				if dir[a] < 0 {
-					side = float64(lo[a])
-				}
-				out = min(out, (side/world.Voxels-from[a])/dir[a])
-			}
+		if s.met && !met || s.met == met && far >= best {
+			return
 		}
-		d += max(out, 0) + past
+		top := from[1] + dir[1]*in
+		best, ok = far, true
+		s = smallSeen{
+			spec: spec, home: home, f: f, at: along(start + far),
+			near:    view.Near(g.origin(), home, armReach),
+			fromTop: dir[1] < 0 && math.Abs(top-float64(shape.Hi[1])/world.Voxels) < 1e-6,
+			met:     met, voxel: voxel, face: face,
+		}
+	})
+	return s, ok
+}
+
+// seat gives the voxel where a thing that stands goes on the one pointed
+// at (detail.FittingShape.Seat). ok is false when it does not go on it.
+func (s smallSeen) seat(dir [3]float64) (voxel [3]int, ok bool) {
+	if !s.met {
+		return voxel, false
 	}
-	return s, false
+	shape := smallShape(s.spec, s.home, s.f)
+	return shape.Seat(s.voxel, s.face, dir)
 }
 
 // aimLength is how long the line of aim is: see lookAt.
@@ -241,8 +254,10 @@ func wrongSide(m fitting.Mount) string {
 // show: nothing in hand or aimed at, or one of the same kind is pointed
 // at, which is so right after a click.
 //
-// A thing that stands goes on the top of another small thing when that is
-// pointed at: a lamp on a table, a barrel on a barrel.
+// A thing that stands goes on another small thing when that is pointed at:
+// a lamp on a table, a barrel on a barrel, a bear on a chair's seat. It
+// sits on the piece's own voxels, not on the top of its box, and moves
+// clear of a chair's back.
 func (g *game) smallSpot() (p smallPlan, ok bool) {
 	p.spec = g.smallInHand()
 	if p.spec == nil || g.mode == fighting {
@@ -250,16 +265,16 @@ func (g *game) smallSpot() (p smallPlan, ok bool) {
 	}
 	voxel, face, at := g.target.voxel, g.target.face.Normal, g.target.face.At
 	near, aimed := g.reachable(), g.target.aimed()
+	var on *detail.FittingShape // what it goes on, if that is a small thing
 	if s, first := g.smallFirst(); first {
+		same := s.spec.ID == p.spec.ID
+		seat, sits := s.seat(g.rayDir)
 		switch {
-		case s.fromTop && p.spec.Mount == fitting.Floor:
-			_, hi := s.spec.Box(s.home, s.f)
-			for a := range voxel {
-				voxel[a] = int(math.Floor(s.at[a] * world.Voxels))
-			}
-			voxel[1], face, at = hi[1], [3]int{0, 1, 0}, s.at
+		case sits && p.spec.Mount == fitting.Floor && (!same || s.fromTop && s.face[1] > 0):
+			shape := smallShape(s.spec, s.home, s.f)
+			on, voxel, face, at = &shape, seat, [3]int{0, 1, 0}, s.at
 			near, aimed = s.near, true
-		case s.spec.ID == p.spec.ID:
+		case same:
 			return p, false
 		}
 	}
@@ -278,6 +293,10 @@ func (g *game) smallSpot() (p smallPlan, ok bool) {
 	}
 	if p.spec.Mount == fitting.Wall {
 		p.home, p.f = turnedOnWall(p.spec, p.home, p.f, face, g.small.turn)
+	}
+	if on != nil {
+		lo, hi := p.spec.Box(p.home, p.f)
+		p.home, p.f = moved(p.home, p.f, on.Rest(lo, hi, voxel))
 	}
 	p.home, p.f = moved(p.home, p.f, g.small.nudge)
 	switch {
