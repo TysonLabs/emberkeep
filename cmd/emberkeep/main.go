@@ -132,6 +132,13 @@ func main() {
 	plotFlag := flag.Bool("plot", false, "show the border of your hexagon of land from the start")
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
+	flag.Func("demo-wall", "with -demo: build the wall of other blocks: house, for a timber frame with plaster and a course of roof tile, to check their fine detail (#459)", func(v string) error {
+		if v != "house" {
+			return fmt.Errorf("-demo-wall must be house")
+		}
+		demoWall = v
+		return nil
+	})
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
@@ -1576,6 +1583,19 @@ func (g *game) showcase(sc *scene) {
 			if row == 3 {
 				block = world.Planks
 			}
+			if demoWall == "house" {
+				// What a player builds a house of: a timber frame, plaster
+				// between its posts, and a course of roof tile on top, to
+				// check their fine detail away from the Keep (#459).
+				switch {
+				case row == 3:
+					block = world.RoofTile
+				case col%3 == 0:
+					block = world.Timber
+				default:
+					block = world.Plaster
+				}
+			}
 			cell := [3]int{
 				int(math.Floor(feet[0] + ax*10 - az*float64(col)*2)),
 				int(math.Floor(feet[1])) + row*2,
@@ -1583,7 +1603,7 @@ func (g *game) showcase(sc *scene) {
 			}
 			chunks = append(chunks, build.Place(g.valley, cell, 2, block, g.body()).Chunks...)
 			tell(proto.Place{Cell: cell, Size: 2, Block: block})
-			if row == 2 && (col == -1 || col == 1) {
+			if demoWall == "" && row == 2 && (col == -1 || col == 1) {
 				chunks = append(chunks, build.Break(g.valley, cell, 2).Chunks...)
 				tell(proto.Break{Cell: cell, Size: 2})
 			}
@@ -1687,6 +1707,11 @@ func showHits(g *game) {
 		g.ageThings(0.02)
 	}
 }
+
+// demoWall is the -demo-wall flag: what the -demo wall is built of. Empty
+// is brick under planks with two blocks broken out; "house" is timber,
+// plaster and roof tile, whole.
+var demoWall string
 
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool

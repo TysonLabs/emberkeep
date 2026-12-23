@@ -295,8 +295,16 @@ func TestTheHouseHasItsStoneFootJoistsGableAndChimney(t *testing.T) {
 	if placed["house_chimney_cap"] != 1 {
 		t.Errorf("%d chimney caps, want 1", placed["house_chimney_cap"])
 	}
-	if placed[signs[p.style.sign]] != 1 {
-		t.Errorf("%d signs, want 1", placed[signs[p.style.sign]])
+	// The baker hangs the bread sign, and what the study has at its
+	// front stands there: the bench with the cat on it, the loaves, the
+	// basket and the barrel.
+	for _, name := range []string{"sign_bread", "bench", "cat_sleeping", "crate_loaves", "basket", "barrel"} {
+		if placed[name] != 1 {
+			t.Errorf("%d of %s at the baker's house, want 1", placed[name], name)
+		}
+	}
+	if placed[signs[p.style.sign]] != 0 {
+		t.Errorf("the baker hangs %d plain signs beside the bread sign", placed[signs[p.style.sign]])
 	}
 	t.Logf("the baker's house places %v", placed)
 }
@@ -424,7 +432,7 @@ func TestTheHouseIsTheSameEveryTime(t *testing.T) {
 	for _, m := range first {
 		quads += m.Quads()
 	}
-	if quads < 100_000 {
+	if quads < 10_000 { // 334,386 before the meshers joined faces, about 50,000 since
 		t.Fatalf("the baker's house is %d quads: nothing to compare", quads)
 	}
 	if !reflect.DeepEqual(first, p.build(w, in, detail.Full)) {
@@ -516,6 +524,27 @@ func TestNoTwoHousesMatch(t *testing.T) {
 	}
 	if a, b := pieces(bakers), pieces(weavers); reflect.DeepEqual(a, b) {
 		t.Errorf("the baker's and the weaver's houses place the same pieces: %v", a)
+	}
+}
+
+// What stands before a house and its trade's sign are in data/pieces,
+// and a keeper can walk through each.
+func TestWhatStandsBeforeAHouseIsShipped(t *testing.T) {
+	lib, err := detail.ShippedPieces()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range houseProps() {
+		if p := lib.Piece(name); p == nil {
+			t.Errorf("%s is not in data/pieces", name)
+		} else if !p.Passable {
+			t.Errorf("%s stands where a keeper walks and cannot be passed through", name)
+		}
+	}
+	for h, name := range tradeSigns {
+		if lib.Piece(name) == nil {
+			t.Errorf("%s: its sign %s is not in data/pieces", h, name)
+		}
 	}
 }
 

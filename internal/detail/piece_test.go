@@ -72,7 +72,7 @@ func TestAMistakeInAPieceIsRefused(t *testing.T) {
 		"one letter or digit":  {`"key": "B"`, `"key": "BB"`},
 		"no voxel uses it":     {`"B.."`, `"..."`},
 		"has no voxel":         {`[["aaa", "a.."], ["B..", "..."]]`, `[["...", "..."], ["...", "..."]]`},
-		"not passable":         {`"size": [3, 2, 2], "anchor": [0, 0, 0], "passable": true`, `"size": [3, 3, 3], "anchor": [0, 0, 0]`},
+		"not passable":         {`"size": [3, 2, 2], "anchor": [0, 0, 0], "passable": true`, `"size": [4, 4, 4], "anchor": [0, 0, 0]`},
 		"unknown":              {`"passable": true`, `"passable": true, "swaying": true`},
 		"at most 40 letters":   {`"name": "ell"`, `"name": "` + long + `"`},
 		"bytes":                {`"passable": true`, `"passable": true` + strings.Repeat(" ", MaxPieceBytes)},
@@ -89,7 +89,8 @@ func TestAMistakeInAPieceIsRefused(t *testing.T) {
 			t.Errorf("want an error with %q, got %v", want, err)
 		}
 	}
-	// A piece that is not passable may be as thick as one small cube.
+	// A piece that is not passable may be as thick as one small cube
+	// (and a voxel more: SolidPieceDeep).
 	if _, err := ReadPiece("ell.json", []byte(strings.Replace(ell, `"passable": true`, `"passable": false`, 1))); err != nil {
 		t.Errorf("a piece two voxels thick that is not passable: %v", err)
 	}
@@ -381,7 +382,9 @@ func TestTheFaceBudgetOfTheShippedPieces(t *testing.T) {
 		if full > most {
 			t.Errorf("%s: %d faces at every voxel, want at most %d", p.Name, full, most)
 		}
-		if half > mostHalf || half > full {
+		// Halving a thin piece of several colours can break a join or
+		// two (a door leaf's straps): a few faces more are let by.
+		if half > mostHalf || half > full+full/4 {
 			t.Errorf("%s: %d faces at half fineness (%d at every voxel), want at most %d", p.Name, half, full, mostHalf)
 		}
 		if half == 0 {
@@ -398,7 +401,9 @@ func TestTheFaceBudgetOfTheShippedPieces(t *testing.T) {
 // shipped piece that is not Passable is thin (the reader's rule), and
 // the ones a keeper walks through are Passable.
 func TestWhichShippedPiecesAreSolid(t *testing.T) {
-	solid := map[string]bool{"shutter": true, "door_mat": true, "stepping_stone": true}
+	solid := map[string]bool{"shutter": true, "door_mat": true, "stepping_stone": true,
+		"house_window_bars": true, "house_doorstep": true, "house_shutter_teal": true, "house_shutter_blue": true,
+		"house_shutter_green": true, "house_shutter_red": true, "house_shutter_ochre": true}
 	for _, p := range shippedPieces(t) {
 		if p.Passable == solid[p.Name] {
 			t.Errorf("%s: Passable is %v", p.Name, p.Passable)

@@ -59,6 +59,8 @@ and your hexagon, and cross ponds on plank bridges.
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
+| `-demo-wall house` | With `-demo`: build the wall as a timber frame with plaster and a course of roof tile, whole, to check their fine detail |
+| `-detail off`, `low`, `medium` or `high` | How finely the world is drawn in this run, whatever Settings says: for a picture or with `-bench`. `off` gives the picture from before fine detail |
 | `-brush N`, `-point X,Y` | With `-demo`: the brush size in blocks (1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |

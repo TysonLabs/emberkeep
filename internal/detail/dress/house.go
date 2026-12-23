@@ -369,6 +369,7 @@ func (p *house) Dress(c *detail.Context, out *detail.Block) {
 	switch s.role {
 	case roleFoot:
 		lay(c, g, &footStones, []int{s.side})
+		p.props(c, out, s)
 	case roleWall:
 		dressAs(c, g)
 	case roleWindow:
@@ -652,8 +653,140 @@ func (p *house) joist(c *detail.Context, out *detail.Block, s spot) {
 		put(out, s.side, "house_bracket", 6, -14, -detail.Voxels, 4, false)
 	}
 	if dx, dy, dz := step(s.side, 0, -1, 1); s.side == p.doorSide && s.a == p.signA && open(c, s.side) && c.Open(dx, dy, dz) {
-		put(out, s.side, signs[p.style.sign], 8, -14, 0, 2, false)
+		if name := tradeSigns[p.h.Name]; name == "" {
+			put(out, s.side, signs[p.style.sign], 8, -14, 0, 2, false)
+		} else if c.Open(0, -1, 0) {
+			// A trade's own sign: its plate is on the ground storey's
+			// wall, under the jetty, and its arm reaches out past the
+			// jetty over the street, above a keeper's head. Its board
+			// hangs 9 voxels into the blocks two under the jetty, which
+			// a recipe cannot read (detail.Reach): they are the air
+			// before a house's wall, over head height, and
+			// TestTheHouseStaysWithinItsDepth holds it in the Keep.
+			stand(out, s.side, name, 8, -4, -detail.Voxels, 0)
+		}
 	}
+}
+
+// tradeSigns gives the sign of a house whose trade has one of its own
+// (data/pieces/sign_*.json). Every other house hangs the sign its name
+// picks from signs.
+var tradeSigns = map[string]string{
+	"the baker's house":     "sign_bread",
+	"the smith's house":     "sign_anvil",
+	"the chandler's house":  "sign_candle",
+	"the beekeeper's house": "sign_honey",
+}
+
+// prop is a thing that stands on the ground before the foot of a house's
+// front: a piece whose anchor is at its foot. t is where its anchor is
+// along the wall, in voxels of the foot's block, o how far its anchor is
+// out from the wall's face, quarter a quarter turn more than facing out
+// (a barrel is a voxel deeper than a block, and a block wide), and y how
+// high it stands (the cat sleeps on the bench). wide is how many blocks
+// along the wall either side of the foot's own it reaches into.
+type prop struct {
+	name          string
+	t, y, o       int
+	quarter, wide int
+}
+
+// kits gives what stands before a house's front, by the column of the
+// foot's block counted from the doorway: -1 is the first column of stone
+// on the low side of the door's post, +1 the first on the high side.
+// The baker's is the study's: a bench with the cat asleep on it, the
+// day's loaves, a barrel and a basket.
+var kits = map[string]map[int][]prop{
+	"the baker's house": {
+		-4: {{"bench", 8, 0, 0, 0, 1}, {"cat_sleeping", 2, 10, 5, 0, 1}},
+		+1: {{"crate_loaves", 8, 0, 7, 0, 1}},
+		+2: {{"basket", 10, 0, 5, 0, 0}},
+		+3: {{"barrel", 8, 0, 8, 1, 1}},
+	},
+}
+
+// spare is what stands before the houses with no kit of their own: one
+// thing a house, picked by its name, by the first column past the door's
+// post.
+var spare = [...][]prop{
+	{{"barrel", 8, 0, 8, 1, 1}},
+	{{"log_pile", 8, 0, 0, 0, 1}},
+	{{"milk_cans", 8, 0, 4, 0, 1}},
+	{{"bucket", 6, 0, 5, 0, 0}, {"broom", 13, 0, 0, 0, 0}},
+	{{"basket", 8, 0, 5, 0, 0}},
+	nil,
+}
+
+// houseProps lists every piece that may stand before a house or hang as
+// its trade's sign, for the test that each is in data/pieces.
+func houseProps() []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(ps []prop) {
+		for _, q := range ps {
+			if !seen[q.name] {
+				seen[q.name] = true
+				out = append(out, q.name)
+			}
+		}
+	}
+	for _, name := range []string{"the baker's house"} {
+		for _, col := range []int{-4, 1, 2, 3} {
+			add(kits[name][col])
+		}
+	}
+	for _, ps := range spare {
+		add(ps)
+	}
+	for _, name := range []string{"sign_bread", "sign_anvil", "sign_candle", "sign_honey"} {
+		out = append(out, name)
+	}
+	return out
+}
+
+// props places what stands on the ground before a block of the front's
+// stone foot. Each thing stands in the block before the wall, on ground
+// that is there, and nothing is placed where that block or the ones it
+// reaches into are not open.
+func (p *house) props(c *detail.Context, out *detail.Block, s spot) {
+	if s.side != p.doorSide || p.h.Stone {
+		return
+	}
+	col := s.a - p.doorA1 - 1
+	if s.a < p.doorA0 {
+		col = s.a - p.doorA0
+	}
+	ps := kits[p.h.Name][col]
+	if _, own := kits[p.h.Name]; !own && col == 2 {
+		ps = spare[detail.Hash(int(p.style.seed&0xffff), int(p.style.seed>>16), 0, 0x70726f70)>>8%uint32(len(spare))]
+	}
+	for _, q := range ps {
+		ok := true
+		for d := -q.wide; d <= q.wide; d++ {
+			dx, _, dz := step(s.side, d, 0, 1)
+			ok = ok && c.Open(dx, 0, dz) && c.Open(dx, 1, dz) && !c.Open(dx, -1, dz)
+		}
+		if ok {
+			stand(out, s.side, q.name, q.t, q.y, q.o, q.quarter)
+		}
+	}
+}
+
+// stand places a piece whose anchor is not at its corner (the pieces of
+// data/pieces that are not the house's own) before a wall that faces
+// side, facing out from it: its anchor at t along the wall, y up, and o
+// voxels out from the block's face (below 0 is back under a jetty), all
+// in voxels of the block; quarter turns it a quarter more.
+func stand(out *detail.Block, side int, piece string, t, y, o, quarter int) {
+	s := &detail.Sides[side]
+	var v [3]int
+	v[along(side)] = t
+	v[1] = y
+	v[s.Axis] = -1 - o
+	if s.Normal[s.Axis] > 0 {
+		v[s.Axis] = detail.Voxels + o
+	}
+	out.Place(piece, v[0], v[1], v[2], (turns[side].turn+quarter)%4, false)
 }
 
 // masonry is how a wall of small stones is laid.

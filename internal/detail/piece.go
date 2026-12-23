@@ -41,8 +41,11 @@ const (
 	MaxPieceQuads = 1024
 	// SolidPieceDeep is how thick a piece that is not Passable may be
 	// along its thinnest side, in voxels: one small cube, which is how
-	// far detail may stand from the solid shape a body bumps into.
-	SolidPieceDeep = Voxels / Cubes
+	// far detail may stand from the solid shape a body bumps into, and
+	// one voxel more, for a piece that lies in a recess one cube deep and
+	// stands a voxel proud of it (a house's shutter). Where it is placed
+	// is the recipe's to hold: rule 4 of docs/detail.md.
+	SolidPieceDeep = Voxels/Cubes + 1
 )
 
 // Piece is a small model made of 3 cm voxels: a shutter, a flower box, a

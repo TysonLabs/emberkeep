@@ -24,7 +24,7 @@ game design, the architecture decisions, and the roadmap.
   `-players 18 -x 940 -z 1540` for the Keep on the horizon from player 1's plot, drawn as its far outline (#431);
   `-hour 23` shows it at night, and `-bench 10 -bench-still` with the same place measures that view's frames. Add
   `-third` for the third-person view. Add `-size 1920x1080` to take the
-  picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
+  picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first (`-demo-wall house` builds it of timber, plaster and roof tile, to check their fine detail)
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
   With `-demo`, `-brush 1/8|1/4|1/2|1|2|3|4|6|8` sets the brush the preview shows, in blocks, and `-point X,Y` (each -1 to 1)
   aims it at another point of the screen, for example `-point 0,-0.55` with `-third` for a place

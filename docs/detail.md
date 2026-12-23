@@ -4,11 +4,14 @@ This is the contract every builder of #459 works to. It says how the fine
 detail of the world is derived, meshed, lit, drawn by distance, made again
 after an edit, freed, budgeted and configured, and who owns which file.
 
-**Status.** The foundation is built: package `internal/detail` with its
-types, a first plain mesher and a first recipe; the chunk mesher's `Dressed`
-meshes, one a cell; the light of a point (`mesh.Lighter`). The client does
-not draw detail yet: the game looks as before. Every number under "Budgets"
-is a proposal and **not measured**. Part 1 of #459 measures them.
+**Status.** Wave 1 is built and merged on `feat/detail-foundation`
+(ENGINE, MESHER, PIECES, HOUSE): the game draws detail. The Keep's houses
+stand in it with their braces, shutters, flower boxes, signs and what
+stands at their fronts; timber, plaster, roof tile, slate, the Keep's
+stones, lit windows and planks are dressed wherever they are, a player's
+wall too. `-detail off` is the game of before. What wave 1 measured, and
+where it left this contract, is under "Wave 1 as merged". The numbers
+under "Budgets" are still proposals: none is measured on a slow laptop.
 
 A review of this contract on 2026-12-23 changed it before any builder
 started. What it found, and what was not taken from it, is at the end:
@@ -729,6 +732,75 @@ Every seam below compiles and runs today, so all four start at once.
 recipe on day one. MESHER and PIECES replace two functions behind fixed
 signatures. HOUSE's recipes are drawn by whatever mesher is merged. The
 branches meet only in `docs/` and are merged ENGINE, MESHER, PIECES, HOUSE.
+
+## Wave 1 as merged
+
+Where the merged code differs from the text above, this section is right.
+
+- **Edits use a signature** (ENGINE). `build.Edit` and a server's chunk
+  carry chunks, not blocks, so `scene.remesh` and `scene.queue` call
+  `detailView.changed(chunks)`: each made cell of those chunks and of the
+  ring round them compares a hash of its blocks and `EditReach` round
+  them. `CellsNear` stays for tests and tools.
+- **One more budget rule** (ENGINE): a cell farther than every held cell
+  is not made while it would pass `MaxQuads`.
+- **Detail is High** when no setting is saved, and for `-screenshot` and
+  `-bench` without `-detail`. The owner has not confirmed it.
+- **The mesher** (MESHER) asks light at block corners; slices inside one
+  layer of blocks share the light of the layer's front face; faces join
+  where the joined light stays within 1 step of 255 of each cube corner's
+  (`shadeSlack`); a nook darkens the sky's share to 5/6, 4/6 or 3/6.
+  Coarse is 2.15 quads a side under a torch on the sample wall, over its
+  ceiling of 2. The shaded-edge join for whole blocks
+  (`internal/mesh/join.go`, `joinShaded`) is written and **off**:
+  pictures with it are not the same pixel for pixel.
+- **Three frozen tests of `detail_test.go` count plain quads.** A
+  `TestMain` in `shell_test.go` turns joins off for that test binary
+  until the architect changes them to count cube faces.
+- **Pieces** (PIECES): a palette entry may say `"sway": true`; it is read
+  and carried (`PieceQuad.Sway`) and drawn still. The reader's limits are
+  in `docs/tooling.md`. A piece that is not `passable` may be 3 voxels
+  thick (`SolidPieceDeep`): the integrator raised it from 2 for the
+  house's shutters, which lie in a recess one cube deep and stand one
+  voxel proud. Where a piece is placed is its recipe's to hold (rule 4);
+  `TestTheHouseStaysWithinItsDepth` does for the house.
+- **The house** (HOUSE, `dress/house.go`) places its own 21 pieces
+  (`house_*.json`) and, added at the merge, what stands at a front
+  (`kits`, `spare`: the baker's bench with the cat, loaves, basket and
+  barrel; one thing at other houses) and a trade's own sign
+  (`tradeSigns`: `sign_bread`, `sign_anvil`, `sign_candle`,
+  `sign_honey`). A trade's sign hangs 9 voxels into blocks the recipe
+  cannot read (`Reach`); the depth test holds it in the shipped Keep.
+  `stone.go` registers one recipe, "stone", for the three Keep stones and
+  the lit window; `rooftile.go` serves slate too.
+- **The baker's house has no doorway in the world.** The plan puts its
+  chimney in its own doorway (`keep.House.spans`: a north door under a
+  north gable's chimney). The smith's and the healer's houses read the
+  same in the plan. The open door is drawn, and tested, on the weaver's
+  house. The Keep's plan is not changed here.
+- **Measured at the merge** (M3 Max, 1280x720, `-hour 12`, 10 s, twice
+  each, under the lock; the Hearthyard street standing still, and the
+  bench's flight):
+
+  | View | Detail | Median frame | Slow 1% | Faces drawn a frame |
+  |---|---|---|---|---|
+  | Street, still | Off | 5.78 / 4.71 ms | 9.87 / 7.75 ms | 1,390,238 |
+  | Street, still | High | 6.83 / 6.87 ms | 10.65 / 10.27 ms | 1,709,693 (440,058 of detail) |
+  | Flight | Off | 4.76 / 4.34 ms | 9.30 / 9.48 ms | 830,293 / 840,480 |
+  | Flight | High | 5.79 / 6.07 ms | 10.88 / 13.22 ms | 867,077 / 859,380 (49,355 / 43,351 of detail) |
+
+  At High in the street 1,247 cells hold 1,042,506 quads (143 MB on the
+  card) against the 1,200,000 allowed, 410 draw calls a frame are
+  detail's, a job takes 7.7 ms on average and 33 ms at most, the frame
+  thread spends 0.23 ms a frame on detail, and all detail is there 1.05 s
+  after the land. The baker's house is 28,653 quads at Full with the real
+  meshers under one even light (target 25,000), 25,286 at Fine and 3,918
+  at Coarse.
+- **Seen in the pictures and not fixed:** the detail materials of stone
+  are lighter than the plain blocks' tiles, so the Keep's walls change
+  colour where detail ends; a player's wall of timber, plaster and roof
+  tile is flatter in detail than plain (no grain on timber, no courses on
+  a roof tile's side); the roofs are still the plan's block steps.
 
 ## Open, and not decided here
 
