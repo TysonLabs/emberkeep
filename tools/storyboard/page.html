@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Barlow;src:url(fonts/body.ttf)}@font-face{font-family:Barlow;font-weight:600;src:url(fonts/bold.ttf)}@font-face{font-family:Cinzel;src:url(fonts/title.ttf)}
+*{box-sizing:border-box}body{margin:0;width:1920px;background:#14110f;color:#ece4d6;font:400 21px/1.3 Barlow,"Arial Narrow",sans-serif}
+#b{padding:32px 36px 28px}header{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:8px}h1{font:400 46px/1.05 Cinzel,Georgia,serif;color:#fff4dc;margin:0}header p{margin:8px 0 0;color:#cfc5b5;max-width:1150px;font-size:23px}
+.pal{display:flex;gap:10px;flex:none}.pal span{font-size:16px;color:#b5ac9f;width:84px;text-align:center;line-height:1.1}.pal i{display:block;height:34px;margin-bottom:4px}
+.row{margin-top:22px}.rh{display:flex;align-items:baseline;gap:18px;margin-bottom:9px}.rh h2{font:600 29px/1.1 Barlow,sans-serif;margin:0;color:#e6b84c;flex:none}.rh p{margin:0;font-size:22px}.rh small{margin-left:auto;font-size:19px;color:#b5ac9f;text-align:right}
+.ps{display:grid;gap:12px}.p{background:#1c1814}.im{position:relative}.im img{display:block;width:100%}.im b{position:absolute;transform:translate(-50%,-50%);background:#14110fd9;color:#fff4dc;font-weight:600;font-size:18px;line-height:1.15;padding:3px 8px;white-space:nowrap}
+.c{padding:9px 12px 11px;font-size:20px}.c strong{font-weight:600;color:#fff4dc;margin-right:8px}.c em{font-style:normal;color:#b5ac9f;float:right;margin-left:10px;font-size:18px}
+footer{margin-top:16px;color:#9b9184;font-size:17px}
+</style><div id="b"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {load,panel,THREE} from './kit.js';
+const q=new URLSearchParams(location.search),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+try{
+ await load();const {boards}=await import('./boards/'+q.get('file')+'.js');window.ids=boards.map(b=>b.id);
+ const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ window.show=async(id,only)=>{const b=boards.find(x=>x.id===id);let h=`<header><div><h1>${esc(b.title)}</h1><p>${esc(b.sub)}</p></div><div class=pal>${(b.palette||[]).map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</div></header>`;
+  const bad=[];window.poses=[];
+  for(const [ri,r] of b.rows.entries()){const cols=r.cols||r.panels.length,gap=12,W=Math.floor((1848-gap*(cols-1))/cols),H=Math.round(r.height||W*.66);
+   h+=`<section class=row>${r.title?`<div class=rh><h2>${esc(r.title)}</h2><p>${esc(r.line)}</p><small>${esc((r.facts||[]).join(' · '))}</small></div>`:''}<div class=ps style="grid-template-columns:repeat(${cols},1fr)">`;
+   for(const [pi,p] of r.panels.entries()){let src='',lab='';if(only&&only!==`${ri}.${pi}`&&only!==`${ri}`){h+='';continue}
+    try{const k=panel({time:p.time||r.time||b.time,cam:{...(b.cam||{}),...(r.cam||{}),...(p.cam||{})},sky:p.sky});k.silhouette=p.silhouette;k.camera.aspect=W/H;k.camera.updateProjectionMatrix();k.camera.updateMatrixWorld();p.draw(k);window.poses.push({skill:r.title||'',beat:p.beat||p.cap,ms:p.ms,keepers:k.poses});ren.setPixelRatio(1);ren.setSize(W*2,H*2,false);ren.render(k.scene,k.camera);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(ren.domElement,0,0,W,H);src=c.toDataURL('image/png');
+     lab=k.labels.map(l=>{const v=l.p.clone().project(k.camera);return `<b style="left:${(v.x+1)*50}%;top:${(1-v.y)*50}%">${esc(l.text)}</b>`}).join('');k.scene.traverse(o=>{if(o.material&&o.material.map&&o.material.map.dispose&&o.type!=='Sprite')o.material.map.dispose()})}catch(e){bad.push(`${id} ${ri}.${pi}: ${e.stack||e}`)}
+    h+=`<div class=p><div class=im><img src="${src}" width=${W} height=${H}>${lab}</div><div class=c>${p.ms!==undefined?`<em>${esc(p.ms)}</em>`:''}${p.beat?`<strong>${esc(p.beat)}</strong>`:''}${esc(p.cap)}</div></div>`}
+   h+='</div></section>'}
+  h+=`<footer>${esc(b.foot||'Emberkeep combat storyboards. Concept art, not final: numbers are starting points to tune.')}</footer>`;document.getElementById('b').innerHTML=h;await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>0)));return bad};
+ window.ready=true}catch(e){window.fail=String(e.stack||e);window.ready=true}
+</script>

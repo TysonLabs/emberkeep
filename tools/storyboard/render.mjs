@@ -1,0 +1,17 @@
+// Draws storyboards: node render.mjs <boards file without .js> [board id] [--row N | --panel R.P] [--out DIR]
+// With no --row or --panel the pictures go to docs/storyboards/art as WebP; a part goes to --out (default ./tmp) as PNG.
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {fileURLToPath} from 'node:url';import {execFileSync} from 'node:child_process';import {chromium} from 'playwright-core';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'../..'),a=process.argv.slice(2),opt=n=>{const i=a.indexOf(n);return i<0?undefined:a.splice(i,2)[1]};
+const part=opt('--panel')??opt('--row'),out=opt('--out'),[file,id]=a;if(!file){console.error('usage: node render.mjs <file> [board] [--row N|--panel R.P] [--out DIR]');process.exit(2)}
+const clips={};for(const f of fs.readdirSync(path.join(root,'data/animation')))if(f.endsWith('.json')){const c=JSON.parse(fs.readFileSync(path.join(root,'data/animation',f)));if(c.keys)clips[f.slice(0,-5)]={keys:c.keys,hit_ms:c.hit_ms}}
+const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.ttf':'font/ttf'};
+const srv=http.createServer((q,r)=>{const p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/clips.json'){r.setHeader('content-type','application/json');return r.end(JSON.stringify(clips))}const ft={'/fonts/body.ttf':'BarlowSemiCondensed-Regular.ttf','/fonts/bold.ttf':'BarlowSemiCondensed-SemiBold.ttf','/fonts/title.ttf':'Cinzel-Bold.ttf'}[p];const f=ft?path.join(root,'cmd/internal/ui/fonts',ft):path.join(here,p);if(!ft&&!f.startsWith(here)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end()}r.setHeader('content-type',types[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');
+await new Promise(r=>srv.once('listening',r));
+const br=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu']});let code=0;
+try{const pg=await br.newPage({viewport:{width:1920,height:1200}});pg.on('pageerror',e=>console.error('page:',e.message));await pg.goto(`http://127.0.0.1:${srv.address().port}/page.html?file=${file}`);await pg.waitForFunction('window.ready',null,{timeout:120000});
+ const fail=await pg.evaluate('window.fail');if(fail)throw new Error(fail);
+ for(const b of await pg.evaluate('window.ids')){if(id&&b!==id)continue;const bad=await pg.evaluate(([b,p])=>window.show(b,p),[b,part]);if(bad.length){code=1;bad.forEach(x=>console.error(x))}
+  const dir=out||(part!==undefined?path.join(here,'tmp'):path.join(root,'docs/storyboards/art'));fs.mkdirSync(dir,{recursive:true});const el=await pg.$('#b');
+  if(part!==undefined||out){const f=path.join(dir,`${b}${part!==undefined?'-'+part:''}.png`);await el.screenshot({path:f});console.log(f)}
+  else{const t=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'board-')),'b.png');await el.screenshot({path:t});const f=path.join(dir,b+'.webp');execFileSync('cwebp',['-quiet','-q','82','-m','6',t,'-o',f]);fs.rmSync(path.dirname(t),{recursive:true});const ps=(await pg.evaluate('window.poses')).filter(x=>x.keepers.length);if(ps.length){const d=path.join(root,'docs/storyboards/poses');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,b+'.json'),'[\n'+ps.map(x=>JSON.stringify(x)).join(',\n')+'\n]\n')}console.log(f,Math.round(fs.statSync(f).size/1024)+' KB')}}
+}catch(e){console.error(e.message);code=1}finally{await br.close();srv.close()}process.exit(code);
