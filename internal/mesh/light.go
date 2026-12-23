@@ -32,6 +32,10 @@ const (
 	// it dark: under a roof, a canopy or a thin ledge it stays light; deep
 	// in a cavern it is dark.
 	coverFrom, coverDark = 8, 24
+	// sideReach is how many blocks light from the side comes in under what
+	// is over a place, and sideFade how many blocks more over it each of
+	// them counts for (besideCover).
+	sideReach, sideFade = 6, 2
 	// caveLight is the share of the sky's light left in the dark.
 	caveLight = 0.3
 )
@@ -225,11 +229,47 @@ type corner struct {
 
 // cornerCover is how many opaque blocks are over the grid corner
 // (x, y, z): the least over the four columns that meet at it, so light
-// comes in where any of them is open.
+// comes in where any of them is open, or from the side (besideCover).
 func cornerCover(w *world.World, x, y, z int) int {
 	least := coverDark
 	for _, d := range [4][2]int{{-1, -1}, {0, -1}, {-1, 0}, {0, 0}} {
 		least = min(least, overhead(w, x+d[0], y, z+d[1]))
+	}
+	if least <= coverFrom {
+		return least
+	}
+	return besideCover(w, x, y, z, least, func(x, z int) int { return overhead(w, x, y, z) })
+}
+
+// besideCover is the cover of the grid corner (x, y, z), which has least
+// opaque blocks over it, with the light that comes in from the side
+// counted: a place that is open to a column within sideReach is no darker
+// than that column, but for sideFade blocks of cover for each block of the
+// way. So a wall under a banner that hangs a block out from it, or under a
+// tower's ledge, is lit as the wall beside it, however much cloth or stone
+// is over it; and a tunnel is dark a few blocks in. over gives the cover of
+// a column at the corner's height.
+func besideCover(w *world.World, x, y, z, least int, over func(x, z int) int) int {
+	for _, h := range [2]int{y - 1, y} {
+		for lane := -1; lane <= 0; lane++ {
+			for way := range 4 {
+				for i := 0; i <= sideReach && sideFade*i < least; i++ {
+					cx, cz := x+i, z+lane
+					switch way {
+					case 1:
+						cx = x - 1 - i
+					case 2:
+						cx, cz = x+lane, z+i
+					case 3:
+						cx, cz = x+lane, z-1-i
+					}
+					if cell(w, cx, h, cz).Opaque() {
+						break
+					}
+					least = min(least, over(cx, cz)+sideFade*i)
+				}
+			}
+		}
 	}
 	return least
 }
@@ -359,16 +399,21 @@ type lighter struct {
 	w          *world.World
 	ox, oy, oz int
 	corners    []corner
-	// covers holds, for each column from one before the chunk to its far
-	// side, the opaque blocks over each grid height of the chunk, from oy
+	// covers holds, for each column from coverMargin before the chunk to as
+	// far past it, the opaque blocks over each grid height of the chunk, from oy
 	// to oy+ChunkSize; worked out when first wanted.
 	covers [coverColumns * coverColumns]*[cornersPerSide]uint8
-	lamps  *lamps // the light of glowing blocks round the chunk, or nil for none
+	// shut says every column of covers is dark at the chunk's top, so that
+	// no light comes in from the side; shutKnown that this was looked at.
+	shut, shutKnown bool
+
+	lamps *lamps // the light of glowing blocks round the chunk, or nil for none
 }
 
 const (
 	cornersPerSide = world.ChunkSize + 1
-	coverColumns   = world.ChunkSize + 2
+	coverMargin    = sideReach + 1
+	coverColumns   = world.ChunkSize + 2*coverMargin
 )
 
 // at returns the light at a grid corner of the chunk, given in world blocks.
@@ -379,15 +424,36 @@ func (l *lighter) at(x, y, z int) *corner {
 		for _, d := range [4][2]int{{-1, -1}, {0, -1}, {-1, 0}, {0, 0}} {
 			least = min(least, int(l.cover(x+d[0], z+d[1])[y-l.oy]))
 		}
+		if least > coverFrom && !l.deep() {
+			least = besideCover(l.w, x, y, z, least, func(x, z int) int { return int(l.cover(x, z)[y-l.oy]) })
+		}
 		*c = cornerUnder(l.w, x, y, z, least)
 	}
 	return c
 }
 
+// deep reports whether the chunk is dark at its top in every column that
+// light could come in by from the side, as in a cavern deep in the rock.
+func (l *lighter) deep() bool {
+	if !l.shutKnown {
+		l.shutKnown, l.shut = true, true
+	look:
+		for z := l.oz - coverMargin; z < l.oz+world.ChunkSize+coverMargin; z++ {
+			for x := l.ox - coverMargin; x < l.ox+world.ChunkSize+coverMargin; x++ {
+				if overhead(l.w, x, l.oy+world.ChunkSize, z) < coverDark {
+					l.shut = false
+					break look
+				}
+			}
+		}
+	}
+	return l.shut
+}
+
 // cover returns the opaque blocks over each grid height of the chunk in
-// the column at (x, z), one before the chunk to its far side.
+// the column at (x, z), up to coverMargin outside the chunk.
 func (l *lighter) cover(x, z int) *[cornersPerSide]uint8 {
-	i := (z-l.oz+1)*coverColumns + x - l.ox + 1
+	i := (z-l.oz+coverMargin)*coverColumns + x - l.ox + coverMargin
 	if c := l.covers[i]; c != nil {
 		return c
 	}

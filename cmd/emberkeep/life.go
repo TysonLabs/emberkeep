@@ -191,6 +191,13 @@ type lifeView struct {
 	parts   map[string]rl.Mesh
 	partsN  map[string]int
 	patches map[[3]int]*lifePatch
+	// edited are the chunks whose patch an edit took since the last frame:
+	// they are made again in this one, whatever the budget (forget).
+	edited map[[3]int]bool
+	// work is the frame's shared budget (framework.go), and waiting says
+	// the last frame left patches for the next.
+	work    *frameWork
+	waiting bool
 	lamps   map[[3]int]mesh.Lamps // for the animals
 	pets    []lifePet
 	animals []dress.LifeAnimal
@@ -227,7 +234,7 @@ func newLife(w *world.World, l worldgen.Land, grows func(x, z int) bool) *lifeVi
 		glog.Printf("the signs of life are off: their shader did not compile")
 		return nil
 	}
-	v := &lifeView{w: w, lib: lib, grows: grows, loc: map[string]int32{}, patches: map[[3]int]*lifePatch{}, parts: map[string]rl.Mesh{}, partsN: map[string]int{}, lamps: map[[3]int]mesh.Lamps{}}
+	v := &lifeView{w: w, lib: lib, grows: grows, loc: map[string]int32{}, patches: map[[3]int]*lifePatch{}, edited: map[[3]int]bool{}, parts: map[string]rl.Mesh{}, partsN: map[string]int{}, lamps: map[[3]int]mesh.Lamps{}}
 	v.mat = rl.LoadMaterialDefault()
 	v.mat.Shader = shader
 	for _, name := range []string{"t", "hour", "puff", "calm", "lampCol", "fogCol", "fogRange"} {
@@ -308,7 +315,7 @@ func (v *lifeView) update(g *game, ready bool, dt float64) {
 // once for a patch.
 func (v *lifeView) light(lamps map[[3]int]mesh.Lamps) dress.LifeLight {
 	return func(x, y, z int) ([3]uint8, uint8) {
-		return mesh.TopLight(v.w, x, y, z), uint8(min(max(v.lampAt(lamps, x, y+1, z), 0), 1)*255 + 0.5)
+		return topLight(v.w, x, y, z), uint8(min(max(v.lampAt(lamps, x, y+1, z), 0), 1)*255 + 0.5)
 	}
 }
 
@@ -356,6 +363,7 @@ func (v *lifeView) forget(chunks [][3]int) {
 			}
 			gpumesh.Free(&p.mesh)
 			delete(v.patches, n)
+			v.edited[n] = true
 		}
 	}
 }
@@ -414,13 +422,18 @@ func (v *lifeView) tend(eye [3]float64, reach int) {
 		a, b := list[i].c, list[j].c
 		return a[0] < b[0] || a[0] == b[0] && (a[1] < b[1] || a[1] == b[1] && a[2] < b[2])
 	})
+	v.waiting = false
 	for i, w := range list {
 		// A picture held at a moment has everything in its first frame.
-		if i > 0 && w.d > 0 && *lifeAt < 0 {
-			break
+		if w.d > 0 && *lifeAt < 0 && !v.edited[w.c] && (i > 0 || !v.work.may(workLife)) {
+			v.waiting = true
+			continue // an edited one may come later in the list
 		}
+		began := time.Now()
 		v.sculpt(w.c)
+		v.work.did1(workLife, began)
 	}
+	v.edited = map[[3]int]bool{}
 }
 
 func (v *lifeView) set(name string, f ...float32) {
@@ -577,7 +590,7 @@ func (v *lifeView) drawAnimals(s *scene, eye [3]float64, sees func([3]float64, f
 		cell := [3]int{int(math.Floor(a.Pos[0])), int(math.Floor(a.Pos[1] + 0.05)), int(math.Floor(a.Pos[2]))}
 		if !pet.lit || pet.cell != cell || pet.litFor != v.version {
 			pet.lit, pet.cell, pet.litFor = true, cell, v.version
-			pet.top = mesh.TopLight(v.w, cell[0], cell[1]-1, cell[2])
+			pet.top = topLight(v.w, cell[0], cell[1]-1, cell[2])
 			pet.lamp = v.lampAt(v.lamps, cell[0], cell[1], cell[2])
 		}
 		var c [3]float32

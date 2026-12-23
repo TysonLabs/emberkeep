@@ -68,7 +68,7 @@ var houseFolks = map[string]*houseFolk{
 		tops: func(b *houseBuild) { b.strip(b.courses()/2-1, "weave") },
 	},
 	"the lamplighter's house": {
-		trade: "lamplighter", dye: "woad", wash: houseMist, box: "daisy", leaf: houseLeafIn, lantern: 7, sign: 10,
+		trade: "lamplighter", dye: "woad", wash: houseMist, box: "daisy", leaf: houseLeafHigh, lantern: 12, sign: 5,
 		things: func(b *houseBuild) {
 			b.at('N', 11, 0, 0, "hearthfolk_lamprack")
 			b.at('N', 15, 0, 0.125, "hearthfolk_gift_candles")
@@ -230,7 +230,7 @@ var houseFolks = map[string]*houseFolk{
 		tops: func(b *houseBuild) { b.strip(0, "flour"); b.strip(3, "flour"); b.onRidge(3, "weather_vane") },
 	},
 	"the potter's house": {
-		trade: "potter", dye: "teal", wash: houseButter, round: true, box: "tulip", leaf: houseLeafIn, lantern: 9, sign: 5,
+		trade: "potter", dye: "teal", wash: houseButter, round: true, box: "tulip", leaf: houseLeafLow, lantern: 4, sign: 9,
 		things: func(b *houseBuild) {
 			b.at('E', 12, 0, 0, "hearthfolk_bed_tulip")
 			b.at('E', 12, 0, 1.5, "hearthfolk_shards")
@@ -428,7 +428,7 @@ var houseFolks = map[string]*houseFolk{
 		},
 	},
 	"the healer's house": {
-		trade: "healer", dye: "chalk", wash: houseRose, round: true, box: "lavender", leaf: houseLeafIn, lantern: 9, sign: 5,
+		trade: "healer", dye: "chalk", wash: houseRose, round: true, box: "lavender", leaf: houseLeafLow, lantern: 4, sign: 9,
 		things: func(b *houseBuild) {
 			b.at('N', 1, 0, 0, "hearthfolk_bed_lavender")
 			b.at('S', 2, 0, 0, "hearthfolk_bed_herb")

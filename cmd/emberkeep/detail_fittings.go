@@ -133,7 +133,10 @@ func (v *detailView) settleChunk(chunk [3]int, split bool) {
 	v.takeFittings(chunk)
 	for _, c := range detail.CellsOf(chunk) {
 		if dc := v.cells[c]; dc != nil {
-			dc.bare = !split
+			if dc.bare == split {
+				dc.bare = !split
+				v.stir()
+			}
 		}
 	}
 }
@@ -165,9 +168,9 @@ func (v *detailView) takeFittings(chunk [3]int) {
 			if dc.fits == nil {
 				dc.fits = new(cellFits)
 			}
-			v.setFits(dc.fits, lists[k])
+			v.setFits(dc, lists[k])
 		case dc != nil && dc.fits != nil:
-			v.freeFits(dc.fits)
+			v.freeFits(dc)
 			dc.fits = nil
 			v.dropEmpty(dc)
 		}
@@ -175,12 +178,14 @@ func (v *detailView) takeFittings(chunk [3]int) {
 }
 
 // setFits says what fittings a cell has now.
-func (v *detailView) setFits(f *cellFits, list []detail.Fitted) {
+func (v *detailView) setFits(dc *detailCell, list []detail.Fitted) {
+	f := dc.fits
 	if slices.Equal(f.want, list) {
 		return
 	}
 	f.want = list
 	f.version++
+	v.stir()
 	f.gen++ // what a job is making is of the old list
 	if a := v.arrivalFor(&f.detailAsking); a != nil {
 		v.dropArrival(a)
@@ -214,8 +219,11 @@ func (v *detailView) blank(b *fitBatch, from, n int) {
 
 // freeFits takes a cell's fittings off the card, and drops what is on its
 // way. What the cell has is still known.
-func (v *detailView) freeFits(f *cellFits) {
+func (v *detailView) freeFits(dc *detailCell) {
+	f := dc.fits
 	v.freeBatches(f)
+	v.noteHeld(dc)
+	v.stir()
 	f.level, f.built = detail.Plain, f.version
 	f.gen++
 	if a := v.arrivalFor(&f.detailAsking); a != nil {
@@ -233,15 +241,22 @@ func (v *detailView) freeBatches(f *cellFits) {
 	f.batches = nil
 }
 
-// swapFits puts a cell's new fittings in place of those on the card.
-func (v *detailView) swapFits(a *detailArrival) {
-	f, m := a.fits, a.mesh
+// swapFits puts a cell's new fittings in place of those on the card. Their
+// meshes are the cell's own from here on.
+func (v *detailView) swapFits(c *arrivingCell) {
+	f, m := c.fits, c.mesh
 	v.freeBatches(f)
-	f.batches = []fitBatch{{meshes: a.sent, items: m.Fittings, quads: len(m.Pieces)}}
+	b := fitBatch{items: m.Fittings, quads: len(m.Pieces)}
+	for _, k := range c.spots.fits {
+		sent := c.arrival.sent[k]
+		sent.users++ // so that send does not free it
+		b.meshes = append(b.meshes, sent.gpu)
+	}
+	f.batches = []fitBatch{b}
 	v.quads += len(m.Pieces)
-	f.level, f.built = m.Level, a.version
+	f.level, f.built = m.Level, c.version
+	v.noteHeld(c.cell)
 	v.stats.missing += m.Missing
-	a.sent, a.arrays, a.mesh = nil, nil, nil
 }
 
 // freshMost is the most fittings that one edit has made in its own frame. A
@@ -327,6 +342,7 @@ func (v *detailView) takeFresh(made <-chan *freshFits) {
 		f := <-made
 		b := fitBatch{items: f.items, quads: len(f.quads)}
 		for i := range f.arrays {
+			// Whatever the frame has spent: a click shows in its own frame.
 			b.meshes = append(b.meshes, v.card.send(&f.arrays[i]))
 		}
 		fits := f.cell.fits
@@ -335,6 +351,8 @@ func (v *detailView) takeFresh(made <-chan *freshFits) {
 			fits.level = f.level
 		}
 		v.quads += b.quads
+		v.noteHeld(f.cell)
+		v.stir()
 	}
 }
 
@@ -347,25 +365,16 @@ func (v *detailView) clicked(d time.Duration) {
 
 // fitsInView lists the cells whose fittings are to be drawn this frame. It
 // goes by the cells and not by the chunks drawn: a lamp may hang in a chunk
-// that has no block.
+// that has no block. It goes through no cell but those with fittings on the
+// card, always in the same order (fitted): fittings may overlap
+// (CanPlaceFitting allows it), and in the order of a map coplanar faces would
+// change which colour wins from one frame or machine to another.
 func (v *detailView) fitsInView() []*detailCell {
 	var out []*detailCell
-	for c, dc := range v.cells {
-		if dc.fits != nil && len(dc.fits.batches) > 0 && (v.sees == nil || v.sees(c)) {
+	for _, dc := range v.fitted {
+		if v.sees == nil || v.sees(dc.cell) {
 			out = append(out, dc)
 		}
 	}
-	// Fittings may overlap (CanPlaceFitting allows it), so their draw order
-	// must not be the iteration order of the cells map: coplanar faces would
-	// otherwise change which colour wins from one frame or machine to another.
-	slices.SortFunc(out, func(a, b *detailCell) int {
-		switch {
-		case cellBefore(a.cell, b.cell):
-			return -1
-		case cellBefore(b.cell, a.cell):
-			return 1
-		}
-		return 0
-	})
 	return out
 }

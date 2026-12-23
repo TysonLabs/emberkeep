@@ -64,7 +64,7 @@ const (
 	cellDeep     = 5  // a cell's depth behind the bars
 	cellWide     = 5  // and its width
 	cellTall     = 6  // its height
-	torchEvery   = 8  // a corridor's torches, along each wall
+	torchEvery   = 8  // a corridor's torches, along each wall, where it has no cells
 	towerDoorMin = 3  // a tower door's least width
 	stairLane    = 3  // a tower stair's width, inside the wall
 	stairLeast   = 12 // the least rise of a tower stair in a turn
@@ -222,6 +222,17 @@ func (h Hall) furnish(out emit) {
 	}
 }
 
+// TorchAt reports whether both walls have a torch a blocks from the
+// corridor's lower end: every torchEvery blocks, and between two cells
+// where there are cells, since a torch in a cell's place would be its bars.
+func (c Corridor) TorchAt(a int) bool {
+	if c.Cells > cellWide {
+		between := c.Cells/2 - 1 - (c.Cells-cellWide)/2
+		return a >= 0 && a%c.Cells == between
+	}
+	return a >= 0 && a%torchEvery == torchEvery/2
+}
+
 // spans lays a corridor.
 func (c Corridor) spans(out emit) {
 	alongX := c.From[1] == c.To[1]
@@ -247,9 +258,9 @@ func (c Corridor) spans(out emit) {
 			x, z := at(a, k)
 			u := 2*k + 1 - (w - 2*half) // doubled, from the corridor's middle
 			if k == -half-1 || k == w-half {
-				// The walls, of mossy stone, with a torch every torchEvery.
+				// The walls, of mossy stone, with torches (TorchAt).
 				out(x, z, -1, c.Height+2, world.MossStone)
-				if (a-lo)%torchEvery == torchEvery/2 {
+				if c.TorchAt(a - lo) {
 					out(x, z, 4, 5, world.Torch)
 				}
 				continue

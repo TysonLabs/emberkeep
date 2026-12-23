@@ -135,10 +135,10 @@ func (v *detailView) draw(s *scene, flow float32) {
 		return
 	}
 	st := &v.stats
-	st.cells, st.quads, st.calls = 0, 0, 0
+	st.cells, st.quads, st.calls, st.meshes = 0, 0, 0, 0
 	fits := v.fitsInView()
 	if len(v.now) == 0 && len(fits) == 0 || !v.loaded {
-		v.now = v.now[:0]
+		v.noted()
 		return
 	}
 	if !v.shadowed && s.shadowed {
@@ -152,26 +152,9 @@ func (v *detailView) draw(s *scene, flow float32) {
 	// The palette's alpha is each material's grain (detail.Grain).
 	rl.SetShaderValue(shader, s.grain, []float32{1}, rl.ShaderUniformFloat)
 	pass := startSolid(&v.material)
-	for _, dc := range v.now {
-		for i := range dc.shell {
-			pass.whole(&dc.shell[i], dc.at)
-		}
-		for i := range dc.pieces {
-			pass.whole(&dc.pieces[i], dc.at)
-		}
-		st.cells++
-		st.quads += dc.shellQuads + dc.pieceQuads
-		st.calls += len(dc.shell) + len(dc.pieces)
-		for side := range dc.sheets {
-			if len(dc.sheets[side]) == 0 || v.joins(dc, side) {
-				continue
-			}
-			for i := range dc.sheets[side] {
-				pass.whole(&dc.sheets[side][i], dc.at)
-			}
-			st.quads += dc.sheetQuads[side]
-			st.calls += len(dc.sheets[side])
-		}
+	v.noteCells()
+	for _, m := range v.nowMeshes {
+		pass.draw(&m.gpu, m.at, m.runs...)
 	}
 	// Their light is packed as a lit block's is, in the plain look too.
 	s.setCoded(true)
@@ -182,13 +165,14 @@ func (v *detailView) draw(s *scene, flow float32) {
 			}
 			st.quads += b.quads
 			st.calls += len(b.meshes)
+			st.meshes += len(b.meshes)
 		}
 	}
 	s.setCoded(s.look == lit)
 	pass.end()
 	rl.SetShaderValue(shader, s.grain, []float32{0}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.flowTime, []float32{flow}, rl.ShaderUniformFloat)
-	v.now = v.now[:0]
+	v.noted()
 }
 
 // joins reports whether the cell next to dc on a side is drawn in detail
@@ -218,7 +202,11 @@ type detailStats struct {
 	// Drawn in the last frame: cells in detail, their quads, their
 	// meshes, and the calls that the parts of Dressed drawn plain
 	// between them cost: those over one a chunk (scene.draw).
-	cells, quads, calls, parts int
+	// meshes is how many meshes the calls are to: one costs more than a
+	// call by itself (meshPass.draw).
+	cells, quads, calls, parts, meshes int
+	// looked counts the cells that want went through (inReach), in all.
+	looked int
 	// held is the cells that hold detail, as of the last frame.
 	held int
 	// click is the time of the last edit of the player's own, and mostClick
@@ -283,7 +271,7 @@ func (v *detailView) line() string {
 type detailBench struct {
 	frames              int
 	cells, quads, calls int
-	parts               int
+	parts, meshes       int
 	mostQuads           int
 }
 
@@ -298,6 +286,7 @@ func (b *detailBench) add(v *detailView) {
 	b.quads += st.quads
 	b.calls += st.calls
 	b.parts += st.parts
+	b.meshes += st.meshes
 	b.mostQuads = max(b.mostQuads, v.quads)
 }
 
@@ -327,7 +316,7 @@ func (b *detailBench) report(v *detailView) string {
 	return fmt.Sprintf(`detail %s: full to %d blocks, fine to %d, coarse to %d; at most %d quads, %d jobs, %d KB sent a frame
   cells in detail a frame %.0f, %d hold detail at the end
   quads drawn a frame %.0f; held %d at the end, %d at most (%.1f MB on the card)
-  draw calls a frame %.0f of detail, %.0f of plain parts
+  draw calls a frame %.0f of detail, to %.0f meshes, %.0f of plain parts
   jobs %d made %d cells: mean %.2f ms a job, %.2f ms a cell, longest %.2f ms; %d called off
   frame thread %.3f ms a frame on detail, %.2f ms at most; %d KB sent in a frame at most
   a write to the world waited %.2f ms at most; all there %s
@@ -335,7 +324,7 @@ func (b *detailBench) report(v *detailView) string {
 `, v.quality, p.Reach[detail.Full], p.Reach[detail.Fine], p.Reach[detail.Coarse], p.MaxQuads, p.Jobs, p.UploadBytes>>10,
 		float64(b.cells)/n, st.held,
 		float64(b.quads)/n, v.quads, b.mostQuads, float64(b.mostQuads)*detail.QuadBytes/(1<<20),
-		float64(b.calls)/n, float64(b.parts)/n,
+		float64(b.calls)/n, float64(b.meshes)/n, float64(b.parts)/n,
 		st.jobs, st.made, meanJob, perCell, ms(st.mostJob), st.calledOff,
 		ms(st.spent)/float64(max(st.frames, 1)), ms(st.most), st.mostBytes>>10,
 		ms(st.wait), settled, st.missing)

@@ -3,6 +3,7 @@ package main
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -136,6 +137,27 @@ type props struct {
 	// cover is the fine ground cover of #459 beside the props (cover.go):
 	// nil or empty with Detail off.
 	cover *cover
+	// work is the frame's shared budget (framework.go), and waiting says
+	// the last draw left patches for the next.
+	work    *frameWork
+	waiting bool
+}
+
+// budget has the props, the forest's floor and the ground cover share the
+// frame's budget.
+func (p *props) budget(w *frameWork) {
+	p.work = w
+	if p.cover != nil {
+		p.cover.work = w
+	}
+	if p.forest != nil {
+		p.forest.work = w
+	}
+}
+
+// settled reports whether all of it is there: a picture waits for it.
+func (p *props) settled() bool {
+	return !p.waiting && p.cover.settled() && (p.forest == nil || !p.forest.waiting)
 }
 
 func newProps(w *world.World) *props {
@@ -266,7 +288,7 @@ func (p *props) patch(px, pz int) propPatch {
 			if kind == nil {
 				continue
 			}
-			top, light := float32(y+1), mesh.TopLight(p.w, x, y, z)
+			top, light := float32(y+1), topLight(p.w, x, y, z)
 			// The alpha holds the light of torches and lanterns near, which
 			// the prop shader adds at every hour (#400).
 			lamp := lampAt(x, y+1, z)
@@ -339,6 +361,8 @@ func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) 
 	p.cover.tend(x, z)
 	faces = p.cover.draw(seen)
 	mx, mz := int(x)/propSpan, int(z)/propSpan
+	arriving := len(p.patches) == 0
+	p.waiting = false
 	for pz := mz - reach; pz <= mz+reach; pz++ {
 		for px := mx - reach; px <= mx+reach; px++ {
 			if px < 0 || pz < 0 || px >= world.WorldSizeX/propSpan || pz >= world.WorldSizeZ/propSpan {
@@ -347,8 +371,16 @@ func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) 
 			k := [2]int{px, pz}
 			m, made := p.patches[k]
 			if !made {
+				// On arriving, and beside the eye, at once; the others
+				// as the frame has room.
+				if !arriving && max(abs(px-mx), abs(pz-mz)) > 1 && !p.work.may(workProps) {
+					p.waiting = true
+					continue
+				}
+				began := time.Now()
 				m = p.patch(px, pz)
 				p.patches[k] = m
+				p.work.did1(workProps, began)
 			}
 			if m.VertexCount == 0 || !seen(m.sphere(px, pz)) {
 				continue

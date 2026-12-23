@@ -31,13 +31,13 @@ recipe**: no block is claimed and nothing is registered. There are two halves:
 - One wind: `gust` in the shader is one field over the land, from the west, so
   a sheet fills and a moment later the smoke beside it leans.
 
-| | Low | Medium | High |
-|---|---|---|---|
-| Patches to | 32 blocks | 64 | 96 |
-| Hens and cats to | 32 | 48 | 64 |
-| Smoke to, and from how many chimneys | 200, 8 | 320, 12 | 400, 16 |
-| Bees, moths, shadows in windows, halos | none | yes | yes |
-| Boxes of a flame | half | all | all |
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Patches to | 32 blocks | 64 | 96 | 128 |
+| Hens and cats to | 32 | 48 | 64 | 96 |
+| Smoke to, and from how many chimneys | 200, 8 | 320, 12 | 400, 16 | 480, 20 |
+| Bees, moths, shadows in windows, halos | none | yes | yes | yes |
+| Boxes of a flame | half | all | all | all |
 
 **After an edit** the changed chunk's patch is dropped in the same frame and
 made again at once, so a broken torch has no flame. The patches round it are
@@ -47,7 +47,7 @@ drawn: a chipped window has no blind, a line with a block in its way is gone.
 **Quads.** Life may hold 4 hundredths of `MaxQuads` (`LifeShare`): half of the
 share it has with players' builds. `TestLifeFitsItsShare` counts it from the six
 views, with every smoke and animal: at most 10,562 of 12,800 at Low, 15,964 of
-40,000 at Medium, 22,309 of 96,000 at High. These quads are **not** in the
+40,000 at Medium, 22,309 of 96,000 at High, 32,130 of 240,000 at Ultra. These quads are **not** in the
 client's own count against `MaxQuads`; `-bench` prints them on their own line.
 
 **Measured** with the hooks, on a busy M-series Mac, by the Heart's hearth at

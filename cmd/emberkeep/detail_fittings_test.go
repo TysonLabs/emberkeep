@@ -56,26 +56,133 @@ func (f *detailFixture) drawnFits() []detail.Fitted {
 	return out
 }
 
-// held checks that the count of quads and of meshes is that of what is held.
+// held checks that the count of quads and of meshes is that of what is held,
+// and that the lists a frame goes by agree with the cells.
 func (f *detailFixture) held() {
 	f.t.Helper()
-	quads, meshes := 0, 0
-	for _, dc := range f.v.cells {
-		quads += dc.quads()
-		meshes += len(dc.shell) + len(dc.pieces)
-		for i := range dc.sheets {
-			meshes += len(dc.sheets[i])
+	quads, fitted, holds, inColumns := 0, 0, 0, 0
+	meshes := map[*detailMesh]bool{}
+	own := 0
+	note := func(runs []detailRun) {
+		for _, r := range runs {
+			meshes[r.mesh] = true
 		}
+	}
+	for c, dc := range f.v.cells {
+		quads += dc.quads()
+		note(dc.shell)
+		note(dc.pieces)
+		for i := range dc.sheets {
+			note(dc.sheets[i])
+		}
+		has := false
 		if dc.fits != nil {
 			quads += dc.fits.quads()
 			for _, b := range dc.fits.batches {
-				meshes += len(b.meshes)
+				own += len(b.meshes)
+			}
+			if has = len(dc.fits.batches) > 0; has {
+				fitted++
 			}
 		}
+		if has || dc.level != detail.Plain {
+			holds++
+			if !f.v.holds[dc] {
+				f.t.Errorf("the cell %v holds something and is not in holds", c)
+			}
+		}
+		if list := f.v.columns[[2]int{dc.chunk[0], dc.chunk[2]}]; dc.place >= len(list) || list[dc.place] != dc {
+			f.t.Errorf("the cell %v is not in its column", c)
+		}
 	}
-	if quads != f.v.quads || meshes != f.card.live {
-		f.t.Errorf("%d quads and %d meshes are counted, %d and %d held", f.v.quads, f.card.live, quads, meshes)
+	for _, list := range f.v.columns {
+		inColumns += len(list)
 	}
+	if fitted != len(f.v.fitted) || holds != len(f.v.holds) || inColumns != len(f.v.cells) {
+		f.t.Errorf("fitted %d, holds %d, columns %d; the %d cells say %d, %d", len(f.v.fitted), len(f.v.holds), inColumns, len(f.v.cells), fitted, holds)
+	}
+	if quads != f.v.quads || len(meshes)+own != f.card.live {
+		f.t.Errorf("%d quads and %d meshes are counted, %d and %d held", f.v.quads, f.card.live, quads, len(meshes)+own)
+	}
+}
+
+// What a player puts down while the view is calm (nothing left to make, the
+// eye still) is made: at once for the player's own click, with the frame's
+// budget all spent too, and by a job for another player's. So with detail
+// off, where nothing else is ever made; and nothing is left behind when it is
+// taken.
+func TestAFittingInACalmView(t *testing.T) {
+	at := [3]int{40, 41, 40}
+	eye := [3]float64{28, 44, 44} // in the next chunk
+	for _, q := range []detail.Quality{detail.High, detail.Off} {
+		for _, own := range []bool{true, false} {
+			f := newDetailFixture(t, q)
+			f.floor(36, 43, 40, 36, 43)
+			f.mesh([3]int{1, 1, 1})
+			f.settle(eye)
+			f.frame(eye)
+			if !f.v.calm(eye) || !f.v.settled() {
+				t.Fatalf("%v: the view is not calm", q)
+			}
+			f.v.work = &frameWork{turn: int(workKinds) - 1}
+			f.v.work.spent[workCover] = 2 * frameWorkMost
+			if f.v.work.may(workDetail) {
+				t.Fatal("the frame has budget left")
+			}
+			e := f.put(at, hungLamp)
+			if own {
+				f.s.remesh(f.w, e.Now())
+				if len(f.drawnFits()) != 1 {
+					t.Errorf("%v: the click is not drawn in its own frame", q)
+				}
+			} else {
+				f.s.queue(e.Now())
+				f.finish()
+			}
+			f.settle(eye)
+			dc := f.v.cells[detail.CellOf(at[0], at[1], at[2])]
+			if len(f.drawnFits()) != 1 || dc.fits.stale() || len(dc.fits.batches) != 1 {
+				t.Fatalf("%v, own %v: the lamp was not made: %d drawn", q, own, len(f.drawnFits()))
+			}
+			f.held()
+			f.frame(eye)
+			if !f.v.calm(eye) {
+				t.Errorf("%v: the view does not come to rest", q)
+			}
+			e = f.take(at, hungLamp)
+			f.s.queue(e.Now())
+			f.finish()
+			f.settle(eye)
+			if len(f.drawnFits()) != 0 || len(f.v.fitted) != 0 {
+				t.Errorf("%v: a lamp that was taken is held", q)
+			}
+			f.held()
+		}
+	}
+}
+
+// A frame with fittings about goes through no cell but the near ones, and
+// through none of the land's to list what to draw.
+func TestFarFittingsAreNotLookedAt(t *testing.T) {
+	f := newDetailFixture(t, detail.Off)
+	near, far := [3]int{40, 41, 40}, [3]int{600, 41, 600}
+	for _, at := range [][3]int{near, far} {
+		f.w.AddFitting(at[0], at[1], at[2], hungLamp)
+	}
+	f.mesh([3]int{1, 1, 1}, [3]int{18, 1, 18})
+	f.v.stats.looked = 0
+	f.settle([3]float64{42, 44, 44})
+	if frames := f.v.stats.frames; f.v.stats.looked > frames {
+		t.Errorf("%d cells were looked at in %d frames, with one near", f.v.stats.looked, frames)
+	}
+	if got := f.drawnFits(); len(got) != 1 || got[0].Home != near {
+		t.Errorf("%+v is drawn, want the near lamp", got)
+	}
+	f.settle([3]float64{602, 44, 604}) // the eye goes there
+	if got := f.drawnFits(); len(got) != 1 || got[0].Home != far {
+		t.Errorf("%+v is drawn, want the lamp the eye went to", got)
+	}
+	f.held()
 }
 
 // A lamp that a player puts down or takes shows so in the frame of the
@@ -450,7 +557,9 @@ func TestFittingsInViewHaveAFixedOrder(t *testing.T) {
 	v := &detailView{cells: map[detail.Cell]*detailCell{}}
 	for i := range 48 {
 		c := detail.Cell{47 - i, (i * 17) % 11, (i * 29) % 13}
-		v.cells[c] = &detailCell{cell: c, fits: &cellFits{batches: []fitBatch{{quads: 1}}}}
+		dc := v.newCell(c)
+		dc.fits = &cellFits{batches: []fitBatch{{quads: 1}}}
+		v.noteHeld(dc)
 	}
 	for range 64 { // map iteration begins at different buckets across calls
 		got := v.fitsInView()

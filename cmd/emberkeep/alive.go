@@ -274,19 +274,19 @@ func (k *keepAlive) drawBirds(eye, ahead [3]float64, aspect float64, tint [3]flo
 var caveSprayTint = [3]float32{1, 0.86, 0.7}
 
 // drawSpray draws the mist where each waterfall lands, and a little at
-// its lip: soft white puffs rising, spreading and fading, lit by the hour;
+// its lip: white puffs, in cubes, rising, spreading and fading, lit by the hour;
 // in the great cavern, by the ember's light.
-func (k *keepAlive) drawSpray(lens rl.Camera3D, glow rl.Texture2D, tint [3]float32, t float64) {
+func (k *keepAlive) drawSpray(lens rl.Camera3D, puff rl.Texture2D, tint [3]float32, t float64) {
 	if k == nil || k.alive.Spray.Puffs == 0 {
 		return
 	}
-	k.spray(lens, glow, k.falls, tint, 1, t)
-	k.spray(lens, glow, k.cave, caveSprayTint, 2.4, t)
+	k.spray(lens, puff, k.falls, tint, 1, t)
+	k.spray(lens, puff, k.cave, caveSprayTint, 2.4, t)
 }
 
 // spray draws the mist of the waterfalls falls, its puffs big times as
 // big.
-func (k *keepAlive) spray(lens rl.Camera3D, glow rl.Texture2D, falls []keep.Fall, tint [3]float32, big float64, t float64) {
+func (k *keepAlive) spray(lens rl.Camera3D, puff rl.Texture2D, falls []keep.Fall, tint [3]float32, big float64, t float64) {
 	if len(falls) == 0 {
 		return
 	}
@@ -301,7 +301,7 @@ func (k *keepAlive) spray(lens rl.Camera3D, glow rl.Texture2D, falls []keep.Fall
 			own := float64((i*37+fi*11)%sp.Puffs) / float64(sp.Puffs)
 			kk := math.Mod(t/sp.Life+own, 1)
 			a := 2 * math.Pi * (own*7 + float64(i)*0.61)
-			from, rise, spread, size := foot, sp.Rise*big, sp.Spread*big, (8+18*kk)*big
+			from, rise, spread, size := foot, sp.Rise*big, sp.Spread*big, (5+11*kk)*big
 			if i%4 == 3 { // one puff in four is the lip's, smaller
 				from, rise, spread, size = lip, sp.Rise*0.3, sp.Spread*0.4, 2+4*kk
 			}
@@ -310,7 +310,7 @@ func (k *keepAlive) spray(lens rl.Camera3D, glow rl.Texture2D, falls []keep.Fall
 				float32(from[1]+rise*kk),
 				float32(from[2]+spread*kk*math.Sin(a)))
 			alpha := float32(0.6 * (1 - kk) * math.Min(1, kk*5))
-			rl.DrawBillboard(lens, glow, at, float32(size), rl.Fade(c, alpha))
+			rl.DrawBillboard(lens, puff, at, float32(size), rl.Fade(c, alpha))
 		}
 	}
 	rl.DrawRenderBatchActive()

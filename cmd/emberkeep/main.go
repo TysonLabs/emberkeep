@@ -1938,6 +1938,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		drawnTotal   int
 		animalsTotal int // animals drawn, summed over the measured frames
 		fineTotal    detailBench
+		worked       workLog
 	)
 
 	sc, err := newScene()
@@ -1976,13 +1977,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
+		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
 	}
 	sc.plot = newPlot()
 	if showPlot {
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
 	}
 	defer sc.props.unload()
+	defer func() { sc.dpieces.unload(); sc.hpieces.unload() }()
 	if fine != nil {
+		fine.work = &sc.work
 		sc.props.forest = newForest(valley, fine.in.Pieces, g.detailQuality, sc.props.grows)
 	}
 	sc.wild = newWild(g.land.Seed, wildMode)
@@ -1992,6 +1996,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer sc.wild.unload()
 	sc.life = newLife(valley, g.land, sc.props.grows)
 	defer sc.life.unload()
+	if sc.life != nil {
+		sc.life.work = &sc.work
+	}
+	sc.props.budget(&sc.work)
 	if design >= len(models) {
 		return fmt.Errorf("-model must be from 1 to %d", len(models))
 	}
@@ -2261,6 +2269,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				} else {
 					frameTimes = append(frameTimes, rl.GetFrameTime())
 					fineTotal.add(sc.detail)
+					if sc.detail != nil {
+						worked.add(&sc.work, sc.detail.stats.last, time.Duration(float64(rl.GetFrameTime())*float64(time.Second)))
+					}
 					shownTotal += sc.shown
 					drawnTotal += sc.drawn
 					animalsTotal += sc.wild.drawn
@@ -2276,6 +2287,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(fineTotal.report(sc.detail))
 				fmt.Print(sc.life.report())
+				fmt.Print(worked.report())
 				if benchSkills {
 					fmt.Printf("skill volleys %d, one every %g s (-bench-skills)\n", int(volleyed/benchVolley), benchVolley)
 				}
@@ -2471,7 +2483,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
-			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.cover.settled()) {
+			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.settled() && !(sc.life != nil && sc.life.waiting)) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
