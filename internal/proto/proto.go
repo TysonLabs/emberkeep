@@ -82,7 +82,11 @@ import (
 // world.GoldLock), which an older game does not know.
 // Version 27 (#451) has the Keep's loot and bounties: OpenChest,
 // BountyAct, KeepChests, KeepLedger, KeepNote and XPBounty.
-const Version = 27
+// Version 28 (#459 part 5) is building in fine detail: PlaceFitting,
+// TakeFitting, Paint, Cell and BarFitting; chunk forms 5 and 6, with blocks
+// of several types and fittings (world.AppendChunk), which an older game
+// cannot read; and Undo and Redo on the land.
+const Version = 28
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -138,6 +142,32 @@ type BreakPiece struct {
 	Size      int
 }
 
+// PlaceFitting asks to put a fitting, a small thing such as a lantern or a
+// sign, in the block Cell (protocol 28). build.CanPlaceFitting has the
+// rules.
+type PlaceFitting struct {
+	Cell    [3]int
+	Fitting world.Fitting
+}
+
+// TakeFitting asks to take that very fitting out of the block Cell
+// (protocol 28).
+type TakeFitting struct {
+	Cell    [3]int
+	Fitting world.Fitting
+}
+
+// Paint asks to make the small cubes that are there of block type Block,
+// and to keep the shape (protocol 28). Size is one of build.Brushes, in
+// small cubes. A brush under a block is lined up as for PlacePiece; for one
+// of whole blocks Cell is the lowest corner of the cube of blocks and Sub
+// is 0 (build.PaintIf).
+type Paint struct {
+	Cell, Sub [3]int
+	Size      int
+	Block     world.BlockID
+}
+
 // SaveBlueprint asks to keep what is built in the player's workshop as
 // the blueprint in Slot, 0 to build.Slots-1, named Name, in place of the
 // one there (protocol 8). A name is as a player's name is (MaxName). It
@@ -174,6 +204,7 @@ const (
 	BarBlock                    // a built-in block: Index is its place in build.Palette
 	BarMyBlock                  // one of the player's own blocks: Index is its slot, 0 to world.CustomSlots-1
 	BarBlueprint                // one of the player's blueprints: Index is its slot, 0 to build.Slots-1
+	BarFitting                  // a fitting: Index is its world.FittingID (protocol 28)
 )
 
 // BarSlot is what one slot of a player's build bar holds. An empty slot
@@ -426,6 +457,9 @@ func (Break) request()              {}
 func (Place) request()              {}
 func (Chip) request()               {}
 func (PlacePiece) request()         {}
+func (PlaceFitting) request()       {}
+func (TakeFitting) request()        {}
+func (Paint) request()              {}
 func (SaveBlueprint) request()      {}
 func (LoadBlueprint) request()      {}
 func (DeleteBlueprint) request()    {}
@@ -483,6 +517,16 @@ const ClockEvery = 30
 // It replaces whatever the client had there.
 type Chunk struct {
 	At   [3]int // chunk coordinates
+	Data []byte
+}
+
+// Cell gives one block, with its small cubes and fittings, as
+// world.AppendCell writes it (protocol 28). It replaces what the client had
+// there. The server sends it in place of the block's whole Chunk for an
+// edit of one block. The client works out which chunks to draw again
+// (build.ChangedIn): a changed light may change others.
+type Cell struct {
+	At   [3]int // the block
 	Data []byte
 }
 
@@ -1511,3 +1555,4 @@ func (BountyAct) request() {}
 func (KeepChests) event()  {}
 func (KeepLedger) event()  {}
 func (KeepNote) event()    {}
+func (Cell) event()        {}

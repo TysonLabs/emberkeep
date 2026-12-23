@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "fittings": [
+    {"id": 1, "piece": "door_leaf", "name": "Wooden Door", "group": "Doors", "mount": "floor"},
+    {"id": 2, "piece": "hearthfolk_door_teal", "name": "Teal Door", "group": "Doors", "mount": "floor"},
+    {"id": 3, "piece": "house_shutter_teal", "name": "Teal Shutter", "group": "Doors", "mount": "wall"},
+    {"id": 4, "piece": "flower_box_geranium", "name": "Flower Box", "group": "Garden", "mount": "wall"},
+    {"id": 5, "piece": "ivy_patch", "name": "Ivy", "group": "Garden", "mount": "wall"},
+    {"id": 6, "piece": "sign_bread", "name": "Bread Sign", "group": "Signs", "mount": "wall"},
+    {"id": 7, "piece": "barrel", "name": "Barrel", "group": "Home", "mount": "floor"},
+    {"id": 8, "piece": "bench", "name": "Bench", "group": "Home", "mount": "floor"},
+    {"id": 9, "piece": "hearthfolk_stool", "name": "Stool", "group": "Home", "mount": "floor"},
+    {"id": 10, "piece": "cat_sleeping", "name": "Sleeping Cat", "group": "Friends", "mount": "floor"},
+    {"id": 11, "piece": "great_hall_rag_bear", "name": "Rag Bear", "group": "Friends", "mount": "floor"},
+    {"id": 3000, "piece": "house_lantern", "name": "Wall Lantern", "group": "Lights", "mount": "wall"},
+    {"id": 3001, "piece": "road_lamp", "name": "Hanging Lamp", "group": "Lights", "mount": "ceiling"},
+    {"id": 3002, "piece": "great_hall_lamp_small", "name": "Table Lamp", "group": "Lights", "mount": "floor"},
+    {"id": 3003, "piece": "sign_candle", "name": "Candle Sign", "group": "Signs", "mount": "wall"}
+  ]
+}

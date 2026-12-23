@@ -28,7 +28,7 @@ type partFace struct {
 	colour [3]uint8
 }
 
-// addPart adds a block that has lost pieces: every face of a small cube
+// addPart adds a block that has lost pieces, or is of several types: every face of a small cube
 // that can be seen. cell is the block's place in its chunk and origin is
 // the chunk's place in the world, both in blocks.
 //
@@ -38,7 +38,8 @@ type partFace struct {
 // a gap in the block beside it. It shows what the block is made of
 // (world.BlockID.Exposed): the inside of a grass block is earth, and that
 // of sand, dirt and stone their own tile a little darker or lighter
-// (data/effects/carve.json).
+// (data/effects/carve.json). In a block of several types (world.Part.Mixed)
+// each cube shows its own type's tiles on every side: a player chose them.
 //
 // Faces that lie side by side in one plane, with the same texture and the
 // same colour, are joined into one rectangle, as large as it goes (a greedy
@@ -128,9 +129,12 @@ func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side,
 	} else if !partFaceVisible(w, at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2], (nx+n)%n, (ny+n)%n, (nz+n)%n) {
 		return partFace{}
 	}
+	if p.Mixed() {
+		b = p.Kind(b, sx, sy, sz)
+	}
 	tile := b.Exposed()
-	if b.Shape() != nil || outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
-		tile = b.Tile(s.face) // a torch or a lantern shows its own tiles all round
+	if p.Mixed() || b.Shape() != nil || outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
+		tile = b.Tile(s.face) // a torch or a lantern shows its own tiles all round, and so does a cube of a mixed block
 	}
 	return partFace{shown: true, tile: tile, colour: shade(b, tile, s, vec{
 		float32(at[0]) + (float32(sx)+0.5+s.normal[0]*0.5)/n,

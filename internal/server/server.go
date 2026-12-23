@@ -660,7 +660,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 		p.lastCopy = nil
-		if e = build.Unplace(w, last.placed, may); e.Changed == 0 {
+		if e = last.placed.Back(w, may, s.bodies(p.in)...); e.Changed == 0 {
 			return 0
 		}
 	case proto.Redo:
@@ -677,7 +677,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !building || shape == nil {
 			return 0
 		}
-		var placed build.Placed
+		var placed build.Step
 		e, placed = build.StampPlaced(w, shape, r.At, r.Turn, may, s.bodies(p.in)...)
 		if workshopOwner(p.in) != p.number && e.Changed > 0 {
 			p.lastCopy = &lastCopy{in: p.in, placed: placed} // the workshop has Undo

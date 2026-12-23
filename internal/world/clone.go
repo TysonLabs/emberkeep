@@ -18,6 +18,12 @@ func (w *World) Clone() *World {
 			c.parts[k] = &q
 		}
 	}
+	if w.fittings != nil {
+		c.fittings = make(map[int32]fittingMap, len(w.fittings))
+		for k, m := range w.fittings {
+			c.fittings[k] = maps.Clone(m) // the lists are never changed
+		}
+	}
 	return c
 }
 

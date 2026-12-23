@@ -178,12 +178,13 @@ func PlanPlace(w *world.World, lo [3]int, size int, b world.BlockID, may May, ke
 }
 
 // PlanBreak works out a break of every block in the cube of size blocks
-// from lo. Air and water are left alone. Blocks that may not be changed
+// from lo, with its fittings. Air and water are left alone, but the
+// fittings in them go. Blocks that may not be changed
 // are barred. A size outside 1 to MaxSize counts as 1.
 func PlanBreak(w *world.World, lo [3]int, size int, may May) Plan {
 	var p Plan
 	cube(lo, usable(size), func(x, y, z int) {
-		if !world.InWorld(x, y, z) || empty(w.At(x, y, z)) {
+		if !world.InWorld(x, y, z) || empty(w.At(x, y, z)) && len(w.Fittings(x, y, z)) == 0 {
 			return
 		}
 		if !may.allows(x, y, z) {
@@ -204,10 +205,14 @@ func (p Plan) Do(w *world.World, b world.BlockID) Edit {
 	var changed [][3]int
 	glowChanged := false
 	for _, c := range p.Cells {
-		was := w.At(c[0], c[1], c[2])
-		if w.Set(c[0], c[1], c[2], b) {
+		light := w.LightAt(c[0], c[1], c[2])
+		did := b == world.Air && w.ClearFittings(c[0], c[1], c[2])
+		if b != world.Air || !empty(w.At(c[0], c[1], c[2])) {
+			did = w.Set(c[0], c[1], c[2], b) || did
+		}
+		if did {
 			changed = append(changed, c)
-			glowChanged = glowChanged || was.Glows() != b.Glows()
+			glowChanged = glowChanged || light != w.LightAt(c[0], c[1], c[2])
 		}
 	}
 	return result(w, changed, glowChanged)

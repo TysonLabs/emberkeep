@@ -28,9 +28,9 @@ type Shape struct {
 }
 
 // TakeBlueprint gives the bytes of a chunk of a world as a blueprint, or
-// nil when the chunk holds nothing. A blueprint is kept in chunk form 3
-// (world.AppendRuns), never packed: it is saved in the gzipped save, and
-// an older server must still read it.
+// nil when the chunk holds nothing. A blueprint is kept as
+// world.AppendRuns gives it, never packed: it is saved in the gzipped save.
+// Mixed blocks and fittings are part of it.
 func TakeBlueprint(w *world.World, chunk [3]int) []byte {
 	for y := 0; y < world.ChunkSize; y++ {
 		for z := 0; z < world.ChunkSize; z++ {
@@ -40,6 +40,10 @@ func TakeBlueprint(w *world.World, chunk [3]int) []byte {
 				}
 			}
 		}
+	}
+	const n = world.ChunkSize
+	if w.CountFittings([3]int{chunk[0] * n, chunk[1] * n, chunk[2] * n}, [3]int{chunk[0]*n + n, chunk[1]*n + n, chunk[2]*n + n}) > 0 {
+		return w.AppendRuns(nil, chunk[0], chunk[1], chunk[2])
 	}
 	return nil
 }
@@ -57,11 +61,13 @@ func ReadBlueprint(data []byte) (*Shape, error) {
 		for z := 0; z < world.ChunkSize; z++ {
 			for x := 0; x < world.ChunkSize; x++ {
 				b := w.At(x, y, z)
-				if b == world.Air {
+				if b == world.Air && len(w.Fittings(x, y, z)) == 0 {
 					continue
 				}
-				count[b]++
-				s.Blocks++
+				if b != world.Air {
+					count[b]++
+					s.Blocks++
+				}
 				c := [3]int{x, y, z}
 				for a := range c {
 					s.Lo[a] = min(s.Lo[a], c[a])
@@ -70,8 +76,11 @@ func ReadBlueprint(data []byte) (*Shape, error) {
 			}
 		}
 	}
-	if s.Blocks == 0 {
+	if s.Hi == [3]int{} {
 		return nil, nil
+	}
+	if s.Blocks == 0 {
+		s.Block = world.Planks // fittings alone: shown by any block
 	}
 	for b, n := range count {
 		if n > count[s.Block] || n == count[s.Block] && b < s.Block {
@@ -117,7 +126,7 @@ func (s *Shape) cells(at [3]int, turn int) []cell {
 	for y := s.Lo[1]; y < s.Hi[1]; y++ {
 		for z := s.Lo[2]; z < s.Hi[2]; z++ {
 			for x := s.Lo[0]; x < s.Hi[0]; x++ {
-				if s.w.At(x, y, z) == world.Air {
+				if s.w.At(x, y, z) == world.Air && len(s.w.Fittings(x, y, z)) == 0 {
 					continue
 				}
 				tx, tz := turnXZ(x-s.Lo[0], z-s.Lo[2], n, m, turn)
@@ -158,7 +167,7 @@ func stampable(w *world.World, s *Shape, c cell, may May, keepOut []Box) bool {
 	if b := w.At(x, y, z); b != world.Air && !b.Liquid() {
 		return false // blocks already there are kept
 	}
-	if b := s.w.At(c.from[0], c.from[1], c.from[2]); !Placeable(b) {
+	if b := s.w.At(c.from[0], c.from[1], c.from[2]); b != world.Air && !Placeable(b) {
 		return false
 	}
 	if s.solid(c.from) {
@@ -174,8 +183,8 @@ func stampable(w *world.World, s *Shape, c cell, may May, keepOut []Box) bool {
 // Stamp places a copy of the shape at at, turned turn quarter turns about
 // the vertical (see cells for where at is). Like Place it fills only empty
 // cells (air or water) that may be changed, and keeps the blocks already
-// there; a solid block is not placed into a keepOut box. Small cubes are
-// turned with their block. It reports the chunks to draw again.
+// there; a solid block is not placed into a keepOut box. Small cubes
+// and fittings are turned with their block. It reports the chunks to draw again.
 func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Box) Edit {
 	turn = ((turn % 4) + 4) % 4
 	var changed [][3]int
@@ -184,22 +193,10 @@ func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Bo
 		if !stampable(w, s, c, may, keepOut) {
 			continue
 		}
-		fx, fy, fz := c.from[0], c.from[1], c.from[2]
-		part := s.w.PartAt(fx, fy, fz)
-		has := func(sx, sy, sz int) bool { return true }
-		if part != nil {
-			has = func(sx, sy, sz int) bool {
-				// The piece at (sx, sz) of the placed block is the one
-				// the turn brought there: turn the other way to find it.
-				px, pz := turnXZ(sx, sz, world.Parts, world.Parts, (4-turn)%4)
-				return part.Has(px, sy, pz)
-			}
-		}
-		b := s.w.At(fx, fy, fz)
-		was := w.At(c.to[0], c.to[1], c.to[2])
-		if w.PutPieces(c.to[0], c.to[1], c.to[2], b, has) {
+		light := w.LightAt(c.to[0], c.to[1], c.to[2])
+		if w.CopyCell(c.to, s.w, c.from, turn, world.NoMirror) {
 			changed = append(changed, c.to)
-			glowChanged = glowChanged || was.Glows() != b.Glows()
+			glowChanged = glowChanged || light != w.LightAt(c.to[0], c.to[1], c.to[2])
 		}
 	}
 	return result(w, changed, glowChanged)
@@ -233,61 +230,9 @@ func (s *Shape) InTheWay(chunk [3]int, keepOut ...Box) bool {
 	return false
 }
 
-// Placed is what a stamp put in a world, to take it back (#296: undo the
-// last placed copy): the cells it filled, what each held before (air or
-// water), and the block and pieces put there.
-type Placed struct {
-	Cells     [][3]int
-	Was, Now  []world.BlockID
-	NowPieces []*world.Part
-}
-
-func clonePart(p *world.Part) *world.Part {
-	if p == nil {
-		return nil
-	}
-	q := *p
-	return &q
-}
-
-func samePart(a, b *world.Part) bool {
-	if a == nil || b == nil {
-		return a == b
-	}
-	return *a == *b
-}
-
-// StampPlaced is Stamp, and also gives what it placed.
-func StampPlaced(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Box) (Edit, Placed) {
+// StampPlaced is Stamp, and also gives the step that takes it back (#296:
+// undo the last placed copy).
+func StampPlaced(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Box) (Edit, Step) {
 	cells, _ := StampPlan(w, s, at, turn, may, keepOut...)
-	was := make([]world.BlockID, len(cells))
-	for i, c := range cells {
-		was[i] = w.At(c[0], c[1], c[2])
-	}
-	e := Stamp(w, s, at, turn, may, keepOut...)
-	var p Placed
-	for i, c := range cells {
-		if now := w.At(c[0], c[1], c[2]); now != was[i] {
-			p.Cells, p.Was, p.Now = append(p.Cells, c), append(p.Was, was[i]), append(p.Now, now)
-			p.NowPieces = append(p.NowPieces, clonePart(w.PartAt(c[0], c[1], c[2])))
-		}
-	}
-	return e, p
-}
-
-// Unplace takes back a stamp: each of its cells that still holds the
-// block placed there, and may be changed, gets back what it held before.
-// A cell changed since is kept. It reports the chunks to draw again.
-func Unplace(w *world.World, p Placed, may May) Edit {
-	var changed [][3]int
-	glowChanged := false
-	for i, c := range p.Cells {
-		x, y, z := c[0], c[1], c[2]
-		if w.At(x, y, z) == p.Now[i] && samePart(w.PartAt(x, y, z), p.NowPieces[i]) &&
-			may.allows(x, y, z) && w.Set(x, y, z, p.Was[i]) {
-			changed = append(changed, c)
-			glowChanged = glowChanged || p.Now[i].Glows() != p.Was[i].Glows()
-		}
-	}
-	return result(w, changed, glowChanged)
+	return Record(w, cells, func() Edit { return Stamp(w, s, at, turn, may, keepOut...) })
 }

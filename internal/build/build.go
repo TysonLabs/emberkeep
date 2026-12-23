@@ -136,8 +136,7 @@ func result(w *world.World, changed [][3]int, glowChanged bool) Edit {
 					k := [3]int{cx, cy, cz}
 					has, ok := lit[k]
 					if !ok {
-						ch := w.Chunk(cx, cy, cz)
-						has = ch != nil && ch.Glowing() > 0
+						has = w.Glowing(cx, cy, cz) > 0
 						lit[k] = has
 					}
 					if has {

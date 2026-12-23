@@ -27,10 +27,10 @@ func TestTinyPiecesOnOwnLandOnly(t *testing.T) {
 	if !bob.world.HasPiece(hers[0], hers[1], hers[2], 3, 0, 3) || bob.world.PartAt(hers[0], hers[1], hers[2]).Left() != 1 {
 		t.Fatal("Bob does not see her piece")
 	}
-	// Another type into her brick block, a bad place in the grid, and land
-	// that is not hers are all refused.
+	// A piece where one is, a bad place in the grid, and land that is not
+	// hers are all refused.
 	for _, r := range []proto.Request{
-		proto.PlacePiece{Cell: hers, Sub: [3]int{4, 0, 3}, Size: 1, Block: world.Stone},
+		proto.PlacePiece{Cell: hers, Sub: [3]int{3, 0, 3}, Size: 1, Block: world.Stone},
 		proto.PlacePiece{Cell: hers, Sub: [3]int{world.Parts, 0, 0}, Size: 1, Block: world.Brick},
 		proto.PlacePiece{Cell: his, Sub: [3]int{0, 0, 0}, Size: 1, Block: world.Brick},
 		proto.BreakPiece{Cell: hers, Sub: [3]int{0, 0, 0}, Size: 1},

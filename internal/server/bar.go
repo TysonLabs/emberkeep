@@ -2,6 +2,7 @@ package server
 
 import (
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -26,6 +27,9 @@ func barSlotOK(b proto.BarSlot) bool {
 		return b.Index >= 0 && b.Index < world.CustomSlots
 	case proto.BarBlueprint:
 		return b.Index >= 0 && b.Index < build.Slots
+	case proto.BarFitting:
+		c, err := fitting.Shipped()
+		return err == nil && b.Index > 0 && b.Index < int(world.FittingEnd) && c.Spec(world.FittingID(b.Index)) != nil
 	}
 	return false
 }

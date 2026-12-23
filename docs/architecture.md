@@ -316,7 +316,7 @@ when the program starts: a built-in file with a mistake stops it.
   shapes are whole-number maths on half blocks round the Heart's middle,
   so the same plan gives the same blocks. The save keeps the Keep's Rev
   (`Land.KeepRev`: the plan's hash, the generator's version and which of
-  the Keep's columns are the Heart's; save form 14); `server.Load` calls
+  the Keep's columns are the Heart's); `server.Load` calls
   `Land.Restamp` when it differs, which makes every Heart column again
   from a fresh fill of the Heart and the hexagons round it, and moves a
   keeper standing in or overlapping the Heart to their start on their
@@ -328,7 +328,7 @@ when the program starts: a built-in file with a mistake stops it.
   every door closed (`Room.DoorCells`). `worldgen.Land.KeepSecrets` gives
   them in world cells. The server owns their state
   (`internal/server/secrets.go`): the open doors by id (`Server.open`,
-  saved in form 16 after the Keep's Rev), and each keeper's keys and
+  saved after the Keep's Rev), and each keeper's keys and
   found rooms (`keep.Finds`, saved with the keeper). `UseSecret{ID}`
   asks to use a lever, a door's front or a key's rest; the server checks
   the keeper is within `SecretReach` (5 blocks), sets the blocks, sends
@@ -430,7 +430,7 @@ blocks it is sent.
   counts as rock).
 - **Sent.** The server sends the chunks a step changed to everyone on the
   land, each once a step (`build.ChunksOf`, `sendChunk`).
-- **Saved.** Form 12 of a saved world keeps the cells still waiting, so
+- **Saved.** A saved world keeps the cells still waiting, so
   water half way through filling a hole goes on after a restart.
 
 ## Movement today
@@ -1074,7 +1074,7 @@ storage and the server; the game's painter is described in
   Keep of K1). Each run's block is a uvarint (form 2, #297). Forms 1
   (one byte a block) and 2 still load, in the stored order, so saves and
   blueprints from before keep working.
-- Chunks are sent in chunk form 4 when it is shorter (#429,
+- Chunks are sent in chunk form 6 when it is shorter (#429,
   `world.AppendChunk`): after the form, a uvarint gives the length of the
   chunk's form 3 bytes, then those bytes packed with deflate at its
   fastest level, each chunk on its own. A chunk under 64 bytes, or one
@@ -1083,7 +1083,7 @@ storage and the server; the game's painter is described in
   or fewer bytes than its length, and bytes after the stream. The land
   for one player sends 1.77 MB on joining, not 4.37 MB (seed 1, with the
   Keep of K5), and packing every chunk takes about 65 ms on an M3 Max.
-  The save keeps chunk form 3 (`world.AppendRuns`), and so do blueprints
+  The save keeps chunk form 5 (`world.AppendRuns`), and so do blueprints
   and the workshop rooms in it (`build.TakeBlueprint`): the save is
   gzipped whole, packed chunks would not gzip, and the save form stays
   15.
@@ -1199,7 +1199,7 @@ stars at night, and the light on the land follows it.
 
 - **The server owns the time.** It counts the phase of the day, 0 at
   sunrise to 1 at the next, on with `Tick` (`internal/server/daytime.go`),
-  keeps it in the saved world (form 13), and tells every player
+  keeps it in the saved world and tells every player
   (`proto.Clock`, protocol 20) when they join and every 30 seconds
   (`proto.ClockEvery`). A game runs the clock on itself between
   (`daytime.Clock`), so every player sees the same hour. Nothing the
@@ -1305,6 +1305,9 @@ body. `playground -validate` checks it.
 
 ## Parted blocks
 
+A block can also hold small cubes of several types, and small things made
+of 3 cm voxels: see [Building in fine detail](fine-building.md).
+
 A block can lose pieces (`internal/world/part.go`).
 
 - A parted block is a grid of `world.Parts` = 8 small cubes along each side,
@@ -1328,8 +1331,8 @@ A block can lose pieces (`internal/world/part.go`).
   brush as its size in small cubes) build with small cubes
   (`internal/world/piece.go`, `internal/build/piece.go`). `World.AddPiece` puts one small cube into air
   (the block takes the cube's type and holds only that cube) or into a
-  parted block of the same type; a block that is full again forgets its
-  grid. `World.TakePiece` takes one out. A block holds one type only.
+  parted block of any type; a block of one type that is full again forgets
+  its grid. `World.TakePiece` takes one out.
   `build.PickPiece` walks the line through the grid of small cubes, at 8
   times the scale of the block walk, and gives the cube hit and the one
   before it. `build.CanPlacePiece` is the rule the preview and the edit
@@ -1783,22 +1786,22 @@ stop cheating: it is there so that everyone in a world sees the same one.
 
 ## Saved worlds carry forward (#441)
 
-From 1.0, an update never costs a family their world. The rule, for every
-pull request:
+From save form 18, an update never costs a family their world. The rule,
+for every pull request:
 
-- **Every save form from 12 on loads, for good.** `oldestForm` (12) is
-  the floor and never goes up. Forms 12 to 16 were written only by builds
-  of main before 1.0; 1.0 writes form 17, and every later form loads too. Forms 1 to
-  11 had another world (the land before #368, players' plots where the
-  Heart now is, still waterfalls): they cannot become a 1.0 world, and
-  `server.Load` refuses them with `ErrOldWorld`, whose message says to
-  start a new world. The file is left as it is.
+- **Every save form from 18 on loads, for good.** `oldestForm` (18) is
+  the floor and never goes up again. It went up once: on 23 December 2026
+  the owner decided that the world built in fine detail (#459) starts anew,
+  as the land, the Keep and what players build in changed together. Forms 1
+  to 17, with those of 1.0, are refused by `server.Load` with
+  `ErrOldWorld`, whose message says to start a new world. The file and its
+  `.bak` are left as they are. No form is upgraded today: `upgrades` is
+  empty until form 19.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
   form N to N+1 (`loaded.upgrade`): a step gives what form N+1 adds the
-  value an older world has (the start hour, no Keep Rev, every door
-  closed, an empty ledger). Only then is the world made a running server
+  value an older world has (an empty list, a default). Only then is the world made a running server
   (`loaded.finish`).
 - **A change of the save form adds, in the same pull request,** a step in
   `upgrades` and a saved world of the new form in
@@ -1806,10 +1809,8 @@ pull request:
   `form-NN.json`), written by
   `go test -tags fixturegen -run TestWriteSaveFixture ./internal/server/ -args -fixture-commit <commit>`
   (`savefixture_gen_test.go`; a new form's data goes in
-  `fixtureExtras`). The saved worlds of older forms are never written
-  again: each was written by the last build of main that wrote its form
-  (forms 12 to 16 at the commits before 13, 14, 15, 16 and 17 came in,
-  17 at ed08651); the commit is in each manifest.
+  `fixtureExtras`). The saved world of a form that is
+  released is never written again; the commit is in each manifest.
   `TestTheSaveFormHasAnUpgradeAndAWorldForEachForm` fails when either is
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
@@ -2887,7 +2888,7 @@ and reward is each keeper's own.
 - **The ledger.** `keep.Ledger` is a keeper's own: the day, the bounties
   taken (id, count, claimed) and the chests opened (id, last day), each
   list in id order. A new day takes the bounties away (`Ledger.Today`);
-  the chests stay. It is saved with the keeper (save form 17, its own
+  the chests stay. It is saved with the keeper (its own
   record form 1) and sent in `KeepLedger` with the day's offers; on
   loading, a chest (of `loot.json` or a hidden room) or bounty the data no longer has is forgotten
   (`keptLedger`). The record's reader trusts nothing: lists over their

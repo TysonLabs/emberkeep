@@ -340,6 +340,18 @@ func (g *game) hear(events []proto.Event) [][3]int {
 					}
 				}
 			}
+		case proto.Cell:
+			// One block, as the server has it. While a world is still
+			// arriving, its chunks bring every block.
+			x, y, z := e.At[0], e.At[1], e.At[2]
+			if g.at.arriving > 0 || !world.InWorld(x, y, z) {
+				continue
+			}
+			light := g.valley.LightAt(x, y, z)
+			if buf = g.valley.AppendCell(buf[:0], x, y, z); bytes.Equal(buf, e.Data) || g.valley.LoadCell(x, y, z, e.Data) != nil {
+				continue
+			}
+			named, differs = append(named, build.ChangedIn(g.valley, [][3]int{e.At}, light != g.valley.LightAt(x, y, z))...), true
 		case proto.Player:
 			if e.Who == me || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) {
 				continue

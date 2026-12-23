@@ -1,13 +1,16 @@
 package world
 
+import (
+	"maps"
+	"slices"
+)
+
 // A block can lose pieces. It is then a "parted" block: a grid of small
 // cubes, Parts along each side, of which some are gone. A block that has
 // lost nothing stores no grid, so the world costs the same until something
 // is damaged.
 //
-// This is a mock-up of damage that takes part of a block. For now only the
-// picture knows about it: movement and aiming still treat a parted block as a
-// whole one.
+// The cubes may also be of several block types (mix.go).
 
 // Parts is the number of small cubes along each side of a block. A small
 // cube is 1/8 of a block, about 6 cm.
@@ -16,7 +19,8 @@ const Parts = 8
 // Part says which small cubes of one block are still there.
 type Part struct {
 	bits [Parts * Parts * Parts / 8]byte
-	left int // how many are still there
+	left int  // how many are still there
+	mix  *mix // the types of the cubes, or nil when all are the block's own
 }
 
 func partIndex(x, y, z int) (int, byte) {
@@ -59,9 +63,14 @@ func (w *World) PartAt(x, y, z int) *Part {
 }
 
 // Covers reports whether the block at (x, y, z) hides everything behind it:
-// it is opaque and has lost nothing.
+// it is opaque and has lost nothing. A block of several types that has every
+// small cube covers too.
 func (w *World) Covers(x, y, z int) bool {
-	return w.At(x, y, z).Opaque() && w.PartAt(x, y, z) == nil
+	if !w.At(x, y, z).Opaque() {
+		return false
+	}
+	p := w.PartAt(x, y, z)
+	return p == nil || p.Full()
 }
 
 // Carve takes small cubes out of the block at (x, y, z): every one for
@@ -74,6 +83,9 @@ func (w *World) Carve(x, y, z int, gone func(sx, sy, sz int) bool) int {
 	}
 	key := [3]int32{int32(x), int32(y), int32(z)}
 	p, parted := w.parts[key]
+	if p.Mixed() {
+		return w.carveMixed(x, y, z, gone)
+	}
 	if !parted {
 		p = wholePart()
 	}
@@ -94,7 +106,7 @@ func (w *World) Carve(x, y, z int, gone func(sx, sy, sz int) bool) int {
 	}
 	p.left -= took
 	if p.left == 0 {
-		w.Set(x, y, z, Air) // also forgets the grid
+		w.putPart(x, y, z, Air, nil) // also forgets the grid
 		return took
 	}
 	if !parted {
@@ -103,6 +115,26 @@ func (w *World) Carve(x, y, z int, gone func(sx, sy, sz int) bool) int {
 		}
 		w.parts[key] = p
 		w.parted[chunkIndex(x, y, z)]++
+	}
+	return took
+}
+
+// carveMixed is Carve for a block of several types: the type most of it is
+// of may change, or only one may be left.
+func (w *World) carveMixed(x, y, z int, gone func(sx, sy, sz int) bool) int {
+	c, took := w.CubesAt(x, y, z), 0
+	for sy := 0; sy < Parts; sy++ {
+		for sz := 0; sz < Parts; sz++ {
+			for sx := 0; sx < Parts; sx++ {
+				if b := c.At(sx, sy, sz); *b != Air && gone(sx, sy, sz) {
+					*b = Air
+					took++
+				}
+			}
+		}
+	}
+	if took > 0 {
+		w.PutCubes(x, y, z, c)
 	}
 	return took
 }
@@ -121,7 +153,7 @@ func (w *World) forget(x, y, z int) {
 }
 
 // Same reports whether two worlds hold the same blocks, with the same
-// pieces missing.
+// small cubes and the same fittings.
 func (w *World) Same(o *World) bool {
 	if len(w.parts) != len(o.parts) {
 		return false
@@ -141,11 +173,13 @@ func (w *World) Same(o *World) bool {
 		}
 	}
 	for k, p := range w.parts {
-		if q := o.parts[k]; q == nil || *q != *p {
+		if q := o.parts[k]; q == nil || !q.Equal(p) {
 			return false
 		}
 	}
-	return true
+	return maps.EqualFunc(w.fittings, o.fittings, func(a, b fittingMap) bool {
+		return maps.EqualFunc(a, b, func(p, q []Fitting) bool { return slices.Equal(p, q) })
+	})
 }
 
 // The top two layers of a block's small cubes, as masks: bit z*Parts+x is
@@ -213,7 +247,7 @@ func (w *World) SetTopLayers(x, y, z int, top, second uint64) bool {
 			}
 		}
 	}
-	if old != nil && *old == *p {
+	if old.Equal(p) {
 		return false
 	}
 	if old == nil {

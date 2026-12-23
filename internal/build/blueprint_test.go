@@ -83,7 +83,7 @@ func TestStampTurnsBlocksAndPiecesTogether(t *testing.T) {
 	}
 }
 
-func TestUnplaceKeepsAPlacedBlockWhosePiecesChanged(t *testing.T) {
+func TestUndoKeepsAPlacedBlockWhosePiecesChanged(t *testing.T) {
 	s := lShape(t)
 	w := new(world.World)
 	at := [3]int{100, 20, 100}
@@ -92,7 +92,7 @@ func TestUnplaceKeepsAPlacedBlockWhosePiecesChanged(t *testing.T) {
 	if e := BreakPieceIf(w, stone, nil); e.Changed != 1 {
 		t.Fatalf("changed %d pieces after the stamp", e.Changed)
 	}
-	if e := Unplace(w, placed, nil); e.Changed != 1 {
+	if e := placed.Back(w, nil); e.Changed != 1 {
 		t.Fatalf("unplaced %d blocks, want only the unchanged block", e.Changed)
 	}
 	if w.At(stone.Cell[0], stone.Cell[1], stone.Cell[2]) != world.Stone || w.PartAt(stone.Cell[0], stone.Cell[1], stone.Cell[2]) == nil {
@@ -154,8 +154,7 @@ func TestABlueprintInTheWayOfABody(t *testing.T) {
 	}
 }
 
-// A blueprint is kept in chunk form 3, never packed in form 4 (#429): it
-// goes into the gzipped save, which an older server must still read.
+// A blueprint is never packed (#429): it goes into the gzipped save.
 func TestABlueprintIsNeverPacked(t *testing.T) {
 	w := new(world.World)
 	for y := 0; y < world.ChunkSize; y++ {
@@ -165,10 +164,10 @@ func TestABlueprintIsNeverPacked(t *testing.T) {
 		}
 	}
 	data := TakeBlueprint(w, [3]int{})
-	if len(data) == 0 || data[0] != 3 {
+	if len(data) == 0 || data[0] != 5 {
 		t.Fatalf("the blueprint is in form %v", data[:1])
 	}
-	if sent := w.AppendChunk(nil, 0, 0, 0); sent[0] != 4 {
+	if sent := w.AppendChunk(nil, 0, 0, 0); sent[0] != 6 {
 		t.Fatalf("the test chunk is not one that is sent packed (form %d)", sent[0])
 	}
 }

@@ -2,6 +2,7 @@ package build
 
 import (
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -110,7 +111,8 @@ func PickPiece(w *world.World, from, dir [3]float64, reach float64) (hit, before
 
 // CanPlacePiece reports whether one piece of block type b may be added, by
 // the rules: b can be placed and holds pieces; the block it is in may be
-// changed and is air or a block of b that is missing that piece; the piece
+// changed and is air or a block, of any type, that is missing that piece
+// and has room for b among its types (world.MaxKinds); the piece
 // does not overlap a keepOut box (a body). Bodies meet pieces one by one
 // (internal/physics), so that is all that keeps anybody from being shut
 // inside one. The preview and the edit both ask it.
@@ -123,15 +125,11 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 	if sx < 0 || sx >= world.Parts || sy < 0 || sy >= world.Parts || sz < 0 || sz >= world.Parts {
 		return false
 	}
-	switch w.At(x, y, z) {
-	case world.Air:
-	case b:
+	if at := w.At(x, y, z); at != world.Air {
 		part := w.PartAt(x, y, z)
-		if part == nil || part.Has(sx, sy, sz) {
+		if part == nil || part.Has(sx, sy, sz) || !hasRoom(part, at, b) {
 			return false
 		}
-	default:
-		return false
 	}
 	box := p.Box()
 	for _, k := range keepOut {
@@ -140,6 +138,13 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 		}
 	}
 	return true
+}
+
+// hasRoom reports whether a block of main with the small cubes of part can
+// take a cube of b.
+func hasRoom(part *world.Part, main, b world.BlockID) bool {
+	kinds := part.Kinds()
+	return main == b || len(kinds) < world.MaxKinds || slices.Contains(kinds, b)
 }
 
 // PlacePieceIf adds one piece of block type b, if CanPlacePiece allows it.

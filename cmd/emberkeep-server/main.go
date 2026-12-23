@@ -65,7 +65,7 @@ func open(dir string, seed uint, capacity int, logf func(string, ...any)) (*serv
 	case errors.Is(err, server.ErrOldWorld):
 		// Never make a new world over an old one: the host moves it away.
 		// The launcher shows the last line.
-		return nil, "", fmt.Errorf("%s was made by an older Emberkeep, before the land was laid out anew, and this one cannot load it.\nThis world is too old to open: make a New world in the launcher's Worlds, or move %s and %s.bak out of %s and start the server again", path, worldFile, worldFile, dir)
+		return nil, "", fmt.Errorf("%s was made by an older Emberkeep, before the world was built in fine detail, and this one cannot open it. It is left as it is.\nThis world is too old to open: make a New world in the launcher's Worlds, or move %s and %s.bak out of %s and start the server again", path, worldFile, worldFile, dir)
 	case !errors.Is(err, fs.ErrNotExist):
 		// Never make a new world over one that cannot be read.
 		return nil, "", fmt.Errorf("%s cannot be loaded: %w\nThe file from the save before is %s.bak", path, err, path)

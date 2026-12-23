@@ -27,41 +27,32 @@ func (w *World) HasPiece(x, y, z, sx, sy, sz int) bool {
 
 // AddPiece puts one piece of block type b at (sx, sy, sz) of the block at
 // (x, y, z). Into air it starts a block of b that holds only that piece.
-// Into a block of b that is missing pieces it adds the piece, and a block
-// that then has every piece is a whole block again. It changes nothing, and
-// reports false, when b cannot hold pieces (air, water), when the place is
-// outside the world or not a piece's place, when the piece is there
-// already, and when the block is of another type: water included.
+// Into a block that is missing pieces, of any type, it adds the piece; a
+// block that then has every piece of one type is a whole block again. It
+// changes nothing, and reports false, when b cannot be a piece (air, water,
+// a torch), when the place is outside the world or not a piece's place,
+// when a piece is there already, when the block has no pieces (water, a
+// torch), and when b would be one type too many (MaxKinds).
 func (w *World) AddPiece(x, y, z, sx, sy, sz int, b BlockID) bool {
 	if !inBlock(sx, sy, sz) || !InWorld(x, y, z) || !b.Known() || !b.Opaque() {
 		return false
 	}
-	key := [3]int32{int32(x), int32(y), int32(z)}
-	i, bit := partIndex(sx, sy, sz)
-	switch w.At(x, y, z) {
-	case Air:
-		p := &Part{left: 1}
-		p.bits[i] = bit
-		w.Set(x, y, z, b) // also forgets any grid
-		if w.parts == nil {
-			w.parts = make(map[[3]int32]*Part)
-		}
-		w.parts[key] = p
-		w.parted[chunkIndex(x, y, z)]++
-		return true
-	case b:
-		p := w.PartAt(x, y, z)
-		if p == nil || p.bits[i]&bit != 0 {
-			return false // whole, or the piece is there
-		}
-		p.bits[i] |= bit
-		if p.left++; p.left == AllPieces {
-			w.forget(x, y, z) // whole again: no grid is kept
-		}
-		return true
-	default:
+	at := w.At(x, y, z)
+	if at != Air && (!at.Opaque() || w.HasPiece(x, y, z, sx, sy, sz)) {
 		return false
 	}
+	p := w.PartAt(x, y, z)
+	if at == b && !p.Mixed() {
+		i, bit := partIndex(sx, sy, sz)
+		p.bits[i] |= bit
+		if p.left++; p.left == AllPieces {
+			w.putPart(x, y, z, b, nil) // whole again: no grid is kept
+		}
+		return true
+	}
+	c := w.CubesAt(x, y, z)
+	*c.At(sx, sy, sz) = b
+	return w.PutCubes(x, y, z, c)
 }
 
 // TakePiece takes the piece at (sx, sy, sz) out of the block at (x, y, z).
@@ -89,7 +80,7 @@ func (w *World) Firm(x, y, z int) bool {
 
 // PutPieces makes the block at (x, y, z) a block of type b holding the
 // pieces for which has reports true: a whole block when it holds them all,
-// and air when it holds none. A type that cannot hold pieces (water) is put
+// and air when it holds none. For pieces of several types, see PutCubes. A type that cannot hold pieces (water) is put
 // whole when has is true for any piece. It reports false, and changes
 // nothing, outside the world or for a type that is not known.
 func (w *World) PutPieces(x, y, z int, b BlockID, has func(sx, sy, sz int) bool) bool {

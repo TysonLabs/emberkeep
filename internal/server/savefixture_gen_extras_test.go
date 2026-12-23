@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // fixtureExtras adds to a saved world for TestWriteSaveFixture what the
@@ -29,6 +30,24 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	p.ledger = s.keptLedger(l)
 	if len(p.ledger.Chests) != 1 || len(p.ledger.Bounties) != 1 {
 		t.Fatalf("the ledger was not kept: %+v", p.ledger)
+	}
+
+	// Form 18 (#459): a brick with a corner cut off and a corner of planks,
+	// a lamp in the gap, and a barrel on the block beside it. m.Cells[1] is
+	// the brick on top of a brick, and m.Cells[2] is beside the lower one.
+	x, y, z := m.Cells[1][0], m.Cells[1][1], m.Cells[1][2]
+	w := s.world
+	w.TakePiece(x, y, z, 7, 7, 7)
+	w.PaintCube(x, y, z, 0, 7, 0, world.Planks)
+	m.Fine = [][7]int{{x, y, z, 7, 7, 7, 0}, {x, y, z, 0, 7, 0, int(world.Planks)}, {x, y, z, 1, 7, 0, int(world.Brick)}}
+	m.Fittings = []fixtureFitting{
+		{[3]int{x, y, z}, world.Fitting{ID: world.LitFitting, At: [3]uint8{15, 15, 15}, Turn: 3, Mirror: true}},
+		{[3]int{x + 1, y, z}, world.Fitting{ID: 7, At: [3]uint8{8, 0, 8}, Turn: 1}},
+	}
+	for _, f := range m.Fittings {
+		if !w.AddFitting(f.In[0], f.In[1], f.In[2], f.Fitting) {
+			t.Fatalf("%+v was not added", f)
+		}
 	}
 }
 

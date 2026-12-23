@@ -469,8 +469,7 @@ func TestANewDayClearsTheBounties(t *testing.T) {
 	}
 }
 
-// A keeper's ledger is saved with the world and read back; a world of the
-// form before keeps no ledger; a chest or a bounty the data no longer has
+// A keeper's ledger is saved with the world and read back; a chest or a bounty the data no longer has
 // is forgotten.
 func TestTheLedgerIsSavedAndLoaded(t *testing.T) {
 	t.Parallel()
@@ -492,9 +491,6 @@ func TestTheLedgerIsSavedAndLoaded(t *testing.T) {
 	got := loaded.players[0].ledger
 	if got.Day != want.Day || len(got.Bounties) != 1 || got.Bounties[0] != want.Bounties[0] || len(got.Chests) != 1 || got.Chests[0].ID != c.id {
 		t.Errorf("loaded %+v, saved %+v (gone_chest forgotten)", got, want)
-	}
-	if old := saved(t, s, ledgerForm-1, ""); len(old.players[0].ledger.Chests) != 0 || len(old.players[0].ledger.Bounties) != 0 {
-		t.Errorf("a form %d world has a ledger: %+v", ledgerForm-1, old.players[0].ledger)
 	}
 }
 
@@ -556,31 +552,5 @@ func TestAKeyIsFoundInAChest(t *testing.T) {
 	s.Handle(ann.who, proto.OpenChest{ID: c.id})
 	if ns := events[proto.SecretNote](s, ann.who); len(ns) != 0 {
 		t.Errorf("the chest again, with the key: %+v", ns)
-	}
-}
-
-// A world of form 16 (K8's) loads with each keeper's finds and an empty
-// ledger; form 17 keeps both: the explicit way from 16 to 17 (#441
-// carries saves forward from here).
-func TestAForm16WorldLoadsWithAnEmptyLedger(t *testing.T) {
-	t.Parallel()
-	s := lootServer(t, 1, 20000)
-	ann := join(t, s, "Ann")
-	c := chestNamedT(t, s, "garden_chest_east")
-	stepTo(s, ann, c.pos)
-	s.Handle(ann.who, proto.OpenChest{ID: c.id}) // the Gardener's Key too
-	if ledgerForm != 17 || secretsForm != 16 || saveForm != 17 {
-		t.Fatalf("forms: ledger %d, secrets %d, save %d", ledgerForm, secretsForm, saveForm)
-	}
-	old := saved(t, s, 16, "").players[0]
-	if !old.finds.Has("gardeners_key") {
-		t.Errorf("a form 16 world lost Ann's finds: %+v", old.finds)
-	}
-	if len(old.ledger.Chests)+len(old.ledger.Bounties) != 0 {
-		t.Errorf("a form 16 world has a ledger: %+v", old.ledger)
-	}
-	now := saved(t, s, 17, "").players[0]
-	if _, ok := now.ledger.OpenedOn(c.id); !ok || !now.finds.Has("gardeners_key") {
-		t.Errorf("a form 17 world: ledger %+v, finds %+v", now.ledger, now.finds)
 	}
 }

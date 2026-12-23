@@ -91,8 +91,11 @@ game design, the architecture decisions, and the roadmap.
   run the same code and get the same result.
 - Add new block types and atlas tiles at the end of their lists, so stored IDs
   stay stable.
-- Saved worlds carry forward (#441): every save form from 12 on must load in
-  every later version. A change of the save form adds, in the same pull
+- Saved worlds carry forward (#441): every save form from 18 on must load in
+  every later version. (Forms 1 to 17 are refused, with a plain message, and
+  their files left as they are: the owner's one hard cut, 23 December 2026,
+  #459. Until form 18 is released it may still change: write its saved world
+  again.) A change of the save form adds, in the same pull
   request, an upgrade step (`upgrades` in `internal/server/save.go`) and a
   saved world of the new form in `internal/server/testdata/saves` (written by
   `TestWriteSaveFixture`, `-tags fixturegen`); never drop a form or raise

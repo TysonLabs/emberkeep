@@ -111,3 +111,10 @@ var Keep embed.FS
 //
 //go:embed pieces/*.json
 var Pieces embed.FS
+
+// Fittings holds the pieces that players put on their builds (#459):
+// fittings/fittings.json, read by internal/fitting. See
+// "fittings/fittings.json" in docs/tooling.md.
+//
+//go:embed fittings/*.json
+var Fittings embed.FS

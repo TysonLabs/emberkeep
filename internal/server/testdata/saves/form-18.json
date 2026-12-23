@@ -1,6 +1,6 @@
 {
-  "form": 14,
-  "commit": "94a16a2",
+  "form": 18,
+  "commit": "w3-foundation",
   "seed": 7,
   "hexes": 2,
   "players": [
@@ -56,7 +56,19 @@
       "cleared": [
         "glasshouse"
       ],
-      "hearth": 1
+      "hearth": 1,
+      "keys": [
+        "smiths_key"
+      ],
+      "found": [
+        "herb_nook"
+      ],
+      "chests": [
+        "garden_chest_west"
+      ],
+      "bounties": [
+        "garden_sweep"
+      ]
     },
     {
       "name": "Bob",
@@ -132,5 +144,73 @@
       1475,
       9
     ]
+  ],
+  "open": [
+    "herb_nook"
+  ],
+  "fine": [
+    [
+      936,
+      189,
+      1575,
+      7,
+      7,
+      7,
+      0
+    ],
+    [
+      936,
+      189,
+      1575,
+      0,
+      7,
+      0,
+      8
+    ],
+    [
+      936,
+      189,
+      1575,
+      1,
+      7,
+      0,
+      9
+    ]
+  ],
+  "fittings": [
+    {
+      "in": [
+        936,
+        189,
+        1575
+      ],
+      "fitting": {
+        "ID": 3000,
+        "At": [
+          15,
+          15,
+          15
+        ],
+        "Turn": 3,
+        "Mirror": true
+      }
+    },
+    {
+      "in": [
+        937,
+        189,
+        1575
+      ],
+      "fitting": {
+        "ID": 7,
+        "At": [
+          8,
+          0,
+          8
+        ],
+        "Turn": 1,
+        "Mirror": false
+      }
+    }
   ]
 }

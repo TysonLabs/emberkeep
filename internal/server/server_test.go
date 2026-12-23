@@ -26,6 +26,7 @@ type client struct {
 	welcome proto.Welcome
 	others  map[int]proto.Player
 	chunks  int // Chunk events since the last call of hear
+	cells   int // single blocks told in the last take
 }
 
 // key gives a player's key for a test: the same for the same text.
@@ -64,13 +65,18 @@ func joinAs(t *testing.T, s *Server, h proto.Hello) *client {
 
 func (c *client) take(events []proto.Event) {
 	c.t.Helper()
-	c.chunks = 0
+	c.chunks, c.cells = 0, 0
 	for _, e := range events {
 		switch e := e.(type) {
 		case proto.Chunk:
 			c.chunks++
 			if err := c.world.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 				c.t.Fatalf("a chunk from the server does not load: %v", err)
+			}
+		case proto.Cell:
+			c.cells++
+			if err := c.world.LoadCell(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
+				c.t.Fatalf("a block from the server does not load: %v", err)
 			}
 		case proto.Player:
 			c.others[e.Who] = e

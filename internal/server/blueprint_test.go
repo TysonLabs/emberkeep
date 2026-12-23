@@ -253,9 +253,8 @@ func formOne(form uint64) []byte {
 	return out.Bytes()
 }
 
-// A world saved by an older Emberkeep, before the land was laid out anew
-// (#368), is refused with a message that says to start a new
-// world, not read into the wrong places.
+// A world saved by an older Emberkeep, before the world was made in fine
+// detail (#459), is refused with a message that says to start a new world.
 func TestAWorldOfAnOlderFormIsRefused(t *testing.T) {
 	t.Parallel()
 	for form := uint64(1); form < oldestForm; form++ {

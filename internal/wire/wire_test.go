@@ -31,6 +31,11 @@ func messages() []any {
 		proto.Break{Cell: [3]int{-1, 0, -2147483648}, Size: -5},
 		proto.Place{Cell: [3]int{2239, 127, 0}, Size: 4, Block: world.Brick},
 		proto.PlacePiece{Cell: [3]int{2239, 127, 0}, Sub: [3]int{0, 7, 3}, Size: 4, Block: world.Stone},
+		proto.PlaceFitting{Cell: [3]int{2239, 127, 0}, Fitting: world.Fitting{ID: world.LitFitting, At: [3]uint8{15, 0, 9}, Turn: 3, Mirror: true}},
+		proto.TakeFitting{Cell: [3]int{-1, 0, 4}, Fitting: world.Fitting{ID: 1}},
+		proto.Paint{Cell: [3]int{2239, 127, 0}, Sub: [3]int{0, 7, 3}, Size: 64, Block: world.CustomBase + 3},
+		proto.Cell{At: [3]int{7, 8, 9}, Data: new(world.World).AppendCell(nil, 7, 8, 9)},
+		proto.SetBar{Seq: 1, Slots: [proto.BarSlots]proto.BarSlot{{Kind: proto.BarFitting, Index: 3001}}},
 		proto.PlacePiece{Cell: [3]int{-1, 0, -2147483648}, Sub: [3]int{-9, 8, 2147483647}},
 		proto.BreakPiece{Cell: [3]int{5, 6, 7}, Sub: [3]int{7, 0, 1}, Size: 2},
 		proto.SaveBlueprint{Slot: 7, Name: "Tall stairs"},
@@ -227,10 +232,12 @@ func TestEveryMessageGoesToBytesAndBack(t *testing.T) {
 		}
 		// Cut short anywhere, or with a byte more, it is not a message.
 		_, isChunk := m.(proto.Chunk)
+		_, isCell := m.(proto.Cell)
+		isChunk = isChunk || isCell
 		bp, isBlueprint := m.(proto.Blueprint)
 		for n := 0; n < len(b); n++ {
 			if isChunk && n >= 4 || isBlueprint && n >= len(b)-len(bp.Data) {
-				break // the rest of a chunk or a blueprint is its blocks, of any length
+				break // the rest of a chunk, a block or a blueprint is its blocks, of any length
 			}
 			if _, err := Parse(b[:n]); !errors.Is(err, ErrMessage) {
 				t.Errorf("%T cut to %d of %d bytes was read: %v", m, n, len(b), err)
@@ -402,4 +409,23 @@ func grown() progress.Character {
 		panic(err)
 	}
 	return c
+}
+
+// The largest chunk there can be fits in one message, and a wrong fitting
+// is no message.
+func TestTheLargestChunkFits(t *testing.T) {
+	if world.MaxChunkBytes+64 > MaxEvent {
+		t.Errorf("a chunk may take %d bytes, a message %d", world.MaxChunkBytes, MaxEvent)
+	}
+	good, err := Append(nil, proto.PlaceFitting{Fitting: world.Fitting{ID: 7, Turn: 3}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []struct{ back, to int }{{2, 4}, {1, 2}, {3, 16}, {5, 16}} {
+		bad := append([]byte(nil), good...)
+		bad[len(bad)-change.back] = byte(change.to)
+		if _, err := Parse(bad); err == nil {
+			t.Errorf("a fitting with byte %d from the end %d was read", change.back, change.to)
+		}
+	}
 }

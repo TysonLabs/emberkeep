@@ -598,9 +598,9 @@ The server is a Mac mini with about 12 keepers.
   just under 511 in every world and gives K2 to K4 fixed heights.
 - `Rev` is a hash of the plan (without its `note`) and of the
   generator's version. The save keeps `worldgen.Land.KeepRev()`: the Rev
-  and which of the Keep's columns are the Heart's (save form 14). When a
-  world is loaded and its Rev is not the game's (a world of form 12 or 13,
-  saved before the Keep, has none), the server makes the Heart again as
+  and which of the Keep's columns are the Heart's. When a
+  world is loaded and its Rev is not the game's (the Keep changed since it
+  was saved), the server makes the Heart again as
   the land makes it now, the Keep included (`worldgen.Land.Restamp`), and
   moves any keeper standing in or overlapping the Heart to where they
   first stood on their own land. Since K5 a keeper who stood in the Heart
@@ -943,7 +943,7 @@ far mesh's 238 more triangles cost nothing to measure.
   below), so the land sends 1.77 MB on join, not 4.37 MB, and the Keep
   is far inside its 25%.
 - The protocol is 24 (chunk form 4 and the new blocks). The save form
-  does not change: saves keep chunk form 3, since the save is gzipped
+  does not change: saves keep the runs unpacked, since the save is gzipped
   whole. The plan's version stays 2 (every new field is optional); the
   plan and the generator (5) changed, so a saved world's Keep Rev differs
   and the server makes the Heart again on its next start.
@@ -1257,7 +1257,7 @@ keeper moves in the Heart.
 - **The board** (`data/keep/bounties.json`, `keep.ReadBounties`): 16
   bounties in three groups, three offered a day, the same for everyone;
   take, count, claim; friends in a party near count together.
-- **Saved** with each keeper (save form 17) and sent to the game
+- **Saved** with each keeper and sent to the game
   (protocol 27); the server owns every chest, count and reward. How it
   works is "The Keep's loot and bounties" in
   [Architecture](architecture.md).

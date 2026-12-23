@@ -30,7 +30,7 @@ const (
 	lampSide  = world.ChunkSize + 2*lampReach
 )
 
-// findLamps works out the light of the glowing blocks near the chunk, or
+// findLamps works out the light of the glowing blocks and fittings near the chunk, or
 // gives nil when there are none. Only chunks that hold some are looked
 // through.
 func findLamps(w *world.World, cx, cy, cz int) *lamps {
@@ -40,15 +40,14 @@ func findLamps(w *world.World, cx, cy, cz int) *lamps {
 	for dx := -1; dx <= 1; dx++ {
 		for dy := -1; dy <= 1; dy++ {
 			for dz := -1; dz <= 1; dz++ {
-				c := w.Chunk(cx+dx, cy+dy, cz+dz)
-				if c == nil || c.Glowing() == 0 {
+				if w.Glowing(cx+dx, cy+dy, cz+dz) == 0 {
 					continue
 				}
 				bx, by, bz := (cx+dx)*n, (cy+dy)*n, (cz+dz)*n
 				for y := max(by, l.lo[1]); y < min(by+n, l.lo[1]+lampSide); y++ {
 					for z := max(bz, l.lo[2]); z < min(bz+n, l.lo[2]+lampSide); z++ {
 						for x := max(bx, l.lo[0]); x < min(bx+n, l.lo[0]+lampSide); x++ {
-							level := c.At(x-bx, y-by, z-bz).Light()
+							level := w.LightAt(x, y, z)
 							if level == 0 {
 								continue
 							}

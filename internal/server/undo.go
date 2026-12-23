@@ -129,5 +129,5 @@ func (s *Server) copyBox(p *player, lo, hi [3]int) {
 // world in, for Undo there: one step back (#296).
 type lastCopy struct {
 	in     int
-	placed build.Placed
+	placed build.Step
 }

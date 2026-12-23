@@ -183,7 +183,7 @@ func faceVisible(w *world.World, b world.BlockID, x, y, z int) bool {
 	neighbour := w.At(x, y, z)
 	if b.Opaque() {
 		// A block that has lost pieces no longer hides its neighbours.
-		return !neighbour.Opaque() || w.PartAt(x, y, z) != nil
+		return !w.Covers(x, y, z)
 	}
 	// Water shows a face only against air, or a torch or lantern in it, so
 	// the inside of a lake has none.
@@ -279,7 +279,7 @@ func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, sh
 				}
 				for i := range sides {
 					s := &sides[i]
-					if p := w.PartAt(ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]); p != nil {
+					if p := w.PartAt(ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]); p != nil && !p.Full() {
 						h := float32(w.WaterHeight(ox+x, oy+y, oz+z))
 						tile := b.Tile(s.face)
 						if s.offset[1] > 0 && h < 1 {

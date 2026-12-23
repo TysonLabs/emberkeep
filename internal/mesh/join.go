@@ -168,7 +168,7 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 						anyOpaque = true
 						continue
 					}
-					if w.PartAt(nx, ny, nz) != nil {
+					if p := w.PartAt(nx, ny, nz); p != nil && !p.Full() {
 						continue
 					}
 					lo, hi, tile, show := waterFace(w, b, x, y, z, s)

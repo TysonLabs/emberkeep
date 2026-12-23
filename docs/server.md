@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 1.0.0, protocol 27
+emberkeep-server 1.0.0, protocol 28
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -53,7 +53,9 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 27: the Keep's chests, drops and daily bounties
+version is protocol 28: building in fine detail (#459), with new messages
+`PlaceFitting`, `TakeFitting`, `Paint` and `Cell`, and chunk forms 5 and 6,
+which an older game cannot read. Protocol 27: the Keep's chests, drops and daily bounties
 (#451): `OpenChest` and `BountyAct` ask, `KeepChests`, `KeepLedger` and
 `KeepNote` tell. Protocol 26: the Keep's secrets (#444), with new messages
 (`UseSecret`, `Secrets`, `SecretNote`) and new blocks (cracked stone,
@@ -244,41 +246,25 @@ The world is one file, `world.emberkeep`, in the server's folder.
   cleared and the challenges they have done (#324), and whether their
   hearth holds the Spring Ember (#325, inside the same record, so the
   file is still form 8; a record saved before reads as not upgraded).
-  Form 10 is the world 512 blocks tall and 1792 blocks across,
-  with hexagons of 1.25 acres and a Heart of 37 of them (#368). Form 12
-  is form 10 with flowing water (#388), its flowing blocks and the cells
-  the water still has to look at, so water filling a hole goes on after a
-  restart. Form 13 is form 12 with the time of day (#400). Form 14 is
-  form 13 with the Keep in the Heart named (its Rev, #383). Form 15 is
-  form 14 with its chunks in chunk form 3 (#423). Form 16 is form 15
-  with the Keep's open secret doors, and each keeper's keys and the
-  hidden rooms they found (#444), which an older game cannot read. The
-  secrets are saved by their ids, so a Keep made again keeps them. The
-  file is form 17: form 16 with each keeper's ledger in the Keep: the
-  chests they opened and the bounties they took (#451). A form 16 world
-  is read with nothing opened or taken.
-- **This server reads forms 12 to 17, and every later version reads them
-  too** (#441): from 1.0, an update never needs a new world. A world of an
-  older form is upgraded as it loads, and is saved in the new form at the
-  next save. Before that, the server copies the file as it was to
-  `world.emberkeep.bak-formN` (N its form) beside it, once, and its log
-  says so: to go back to the version before, put that copy in place of
-  `world.emberkeep`. If the copy cannot be made, the server does not
-  start. A form 12 world starts at 08:00.
-  When a world's Keep is not this version's (a world of form 12 or 13
-  has none), the server makes the Heart again with this version's Keep
-  as it starts, and saves the world at once. Nobody can build in the
-  Heart, so nothing is lost; a keeper who stood in the Heart is moved to
-  beside their own hearth.
-  A world saved by 0.8.6 or older
-  (forms 1 to 9) had players' land where the Heart now is, so it cannot
-  be opened. A world of form 10 or 11 (made by a build of main before #388, never
-  released) has waterfalls of still water, which would pour out sideways
-  once water flows: it cannot be opened either. The server does not start, says the world was made by an
-  older Emberkeep, and leaves the file as it is. Start a new world: in the
+  The file is form 18 (#459): the land in fine detail, with blocks of
+  several materials and the small things players put on their builds, the
+  water still to flow, the time of day, the Keep's Rev, its open secret
+  doors, and each keeper's keys, finds and ledger.
+- **This server opens worlds of form 18 only, and every later version opens
+  them too** (#441). A later version will upgrade a form 18 world as it
+  loads, and first copy the file as it was to `world.emberkeep.bak-formN`
+  (N its form) beside it, once.
+  When a world's Keep is not this version's, the server makes the Heart
+  again with this version's Keep as it starts, and saves the world at once.
+  Nobody can build in the Heart, so nothing is lost; a keeper who stood in
+  the Heart is moved to beside their own hearth.
+- **A world saved by an older Emberkeep is not opened**, one of 1.0 too
+  (forms 1 to 17). The world is now built in fine detail, and an older one
+  cannot become it. The server does not start, says so, and leaves
+  `world.emberkeep` and its `.bak` as they are. Start a new world: in the
   launcher, make a New world on Worlds; for `emberkeep-server`, move
   `world.emberkeep` and `world.emberkeep.bak` out of its folder and start
-  it again. 0.8.6 can still open the old files.
+  it again. The Emberkeep that saved the old files still opens them.
 - **A world saved by a newer Emberkeep is not opened.** The server does
   not start, says to update Emberkeep, and leaves the file as it is. Do
   not go back to an older version with a world a newer one has saved:

@@ -2,7 +2,6 @@ package server
 
 import (
 	"bytes"
-	"errors"
 	"math"
 	"testing"
 
@@ -101,27 +100,5 @@ func TestTheTimeOfDayIsSaved(t *testing.T) {
 	}
 	if back.dayLength != daytime.Built().DayMinutes*60 {
 		t.Fatalf("a loaded world's day takes %g s", back.dayLength)
-	}
-	// A form 12 world, from before the time of day, starts at the start
-	// hour.
-	n := s.Snapshot()
-	n.form = 12
-	var older bytes.Buffer
-	if _, err := n.WriteTo(&older); err != nil {
-		t.Fatal(err)
-	}
-	old, err := Load(bytes.NewReader(older.Bytes()), 0)
-	if err != nil {
-		t.Fatalf("a form 12 world: %v", err)
-	}
-	if old.Phase() != startPhase() {
-		t.Fatalf("a form 12 world starts at phase %g, want %g", old.Phase(), startPhase())
-	}
-	// Form 11 was never shipped, and form 10's waterfalls would pour: both
-	// are refused as old worlds.
-	for _, form := range []uint64{10, 11} {
-		if _, err := Load(bytes.NewReader(formOne(form)), 0); !errors.Is(err, ErrOldWorld) {
-			t.Errorf("a form %d world gave %v, want refused as old", form, err)
-		}
 	}
 }

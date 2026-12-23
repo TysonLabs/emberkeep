@@ -18,16 +18,16 @@ How playtesters report what they see, and what to try in the current build.
 
 1.0.0 is protocol 27 (#443 added the Keep's ward banner, #444 its secrets, #451 its chests and bounties): it does not play with 0.8.6. Every game and server must update.
 
-**A new world is needed.** 1.0.0 cannot open a world saved by 0.8.6 or
-older: the Heart is now where the first players' land was. The server
-says so and stops. In the launcher, make a New world on Worlds; for
-`emberkeep-server`, move `world.emberkeep` and `world.emberkeep.bak` out
-of its folder. Keep the old files if you want them: 0.8.6 still opens
-them.
+**A new world is needed for the next version** (#459). It cannot open a
+world saved by 1.0 or older: the world is now built in fine detail. The
+server says so, stops, and leaves the old files as they are. In the
+launcher, make a New world on Worlds; for `emberkeep-server`, move
+`world.emberkeep` and `world.emberkeep.bak` out of its folder. Keep the old
+files if you want them: the version that saved them still opens them.
 
-**From 1.0, worlds carry forward** (#441). A world made from now on
+**From then on, worlds carry forward** (#441). A world made in it
 opens in every later version: the server upgrades it as it loads and
-keeps the file as it was beside it (`world.emberkeep.bak-form16`, for
+keeps the file as it was beside it (`world.emberkeep.bak-form18`, for
 example). When the Keep changes, only the Heart is made again; your land,
 builds, blueprints, chests and keeper are as you left them. Report any
 world that does not open after an update, or anything on your land that

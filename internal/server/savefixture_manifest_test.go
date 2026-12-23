@@ -1,5 +1,7 @@
 package server
 
+import "github.com/TysonLabs/emberkeep/internal/world"
+
 import keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 
 // fixtureManifest is what a saved world in testdata/saves holds, written
@@ -16,6 +18,10 @@ type fixtureManifest struct {
 	Cells [][4]int `json:"cells"`
 	// Open are the Keep's open doors (form 16 on).
 	Open []string `json:"open,omitempty"`
+	// Fine and Fittings are of form 18 on (#459): small cubes, each its
+	// block, its place in it and its type, and fittings with their blocks.
+	Fine     [][7]int         `json:"fine,omitempty"`
+	Fittings []fixtureFitting `json:"fittings,omitempty"`
 }
 
 // fixturePlayer is what a saved world holds of one player.
@@ -49,4 +55,9 @@ func ledgerIDs(l keepplan.Ledger) (chests, bounties []string) {
 		bounties = append(bounties, b.ID)
 	}
 	return chests, bounties
+}
+
+type fixtureFitting struct {
+	In      [3]int        `json:"in"`
+	Fitting world.Fitting `json:"fitting"`
 }

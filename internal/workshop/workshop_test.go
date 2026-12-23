@@ -57,3 +57,19 @@ func TestTheRoomIsOneChunk(t *testing.T) {
 		}
 	}
 }
+
+// Layers that are hidden take their small things with them, one alone in
+// the air too (#459).
+func TestSlicedHidesFittings(t *testing.T) {
+	w := Build()
+	f := world.Fitting{ID: 7}
+	for _, y := range []int{Floor, Floor + 5} {
+		if !w.AddFitting(Min+3, y, Min+3, f) {
+			t.Fatal("not added")
+		}
+	}
+	s := Sliced(w, 5)
+	if len(s.Fittings(Min+3, Floor, Min+3)) != 1 || len(s.Fittings(Min+3, Floor+5, Min+3)) != 0 {
+		t.Error("the slicer hides the wrong small things")
+	}
+}
