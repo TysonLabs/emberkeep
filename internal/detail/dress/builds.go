@@ -49,8 +49,8 @@ func buildsDefine(name string, r, g, b uint8, grain int) detail.Material {
 var (
 	buildsCut       = buildsDefine("brick", 118, 115, 119, 14)
 	buildsCutLight  = buildsDefine("brick_light", 131, 128, 131, 14)
-	buildsCutDark   = buildsDefine("brick_dark", 105, 102, 108, 14)
-	buildsCutCorner = buildsDefine("brick_corner", 138, 126, 109, 14)
+	buildsCutDark   = buildsDefine("brick_dark", 107, 104, 110, 14)
+	buildsCutCorner = buildsDefine("brick_corner", 136, 124, 108, 14)
 	buildsCutCap    = buildsDefine("brick_cap", 160, 151, 136, 12)
 	buildsCutJoint  = buildsDefine("brick_joint", 140, 138, 137, 8)
 
