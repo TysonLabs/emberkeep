@@ -66,6 +66,8 @@ Families of recipes and events, one owner each:
 | `music.json` | The stems of the pieces |
 | `base.json` | Recipes that several families use as layers. The synth's owner has this file |
 
+What the files `places`, `keep`, `wildlife` and `music` hold, and when each sound is heard: [The sounds of places, the Keep, animals, and the music](audio-places.md).
+
 `places/` and `music/` have one file per area: `land.json`, `keep.json`, `dungeons.json`. `voices/` has only `voices.json`. A new
 file needs no code: the readers read every file there.
 

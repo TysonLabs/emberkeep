@@ -48,6 +48,7 @@
               "q": 0.8
             }
           ],
+          "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.164, "depth": 0.4, "phase": 0.16}]},
           "gain": 0.5,
           "pan": -1
         },
@@ -61,8 +62,16 @@
               "q": 0.8
             }
           ],
+          "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.164, "depth": 0.4, "phase": 0.32}]},
           "gain": 0.5,
           "pan": 1
+        },
+        {
+          "grains": {"of": "noise", "per_second": 28, "low_hz": 2500, "high_hz": 7500, "grain_ms": 12},
+          "length_ms": 14700,
+          "envelope": {"points": {"points": [[0, 0.5]]}, "waves": [{"hz": 0.164, "depth": 1}]},
+          "gain": 0.19,
+          "pan": 0.3
         }
       ],
       "length_ms": 15000,
@@ -83,6 +92,781 @@
       ],
       "bpm": 120,
       "peak": 0.6
+    },
+    "places.night_wind": {
+      "about": "The land at night: a low, slow wind and a few crickets, soft and far off",
+      "seed": 21,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {"points": [[0, 260]], "waves": [{"hz": 0.13, "depth": 0.5, "phase": 0.16}, {"hz": 0.31, "depth": 0.3}]},
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.15, "depth": 0.35, "phase": 0.1}]},
+          "gain": 0.5,
+          "pan": -1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {
+                "points": [[0, 260]],
+                "waves": [{"hz": 0.14100000000000001, "depth": 0.5, "phase": 0.32}, {"hz": 0.33, "depth": 0.3, "phase": 0.4}]
+              },
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.163, "depth": 0.35, "phase": 0.4}]},
+          "gain": 0.5,
+          "pan": 1
+        },
+        {
+          "tone": {"hz": 1, "harmonics": [1, 0.12]},
+          "notes": [
+            [105, 0.716, 0.041], [105, 0.771, 0.041], [105, 0.826, 0.041], [105, 2.035, 0.041], [105, 2.09, 0.041],
+            [105, 2.145, 0.041], [105, 3.378, 0.041], [105, 3.433, 0.041], [105, 3.488, 0.041], [105, 4.789, 0.041],
+            [105, 4.844, 0.041], [105, 4.899, 0.041], [105, 6.107, 0.041], [105, 6.162, 0.041], [105, 6.217, 0.041],
+            [105, 7.509, 0.041], [105, 7.564, 0.041], [105, 7.619, 0.041], [105, 8.5, 0.041], [105, 8.555, 0.041],
+            [105, 8.61, 0.041], [105, 9.692, 0.041], [105, 9.747, 0.041], [105, 9.802, 0.041], [105, 11.103, 0.041],
+            [105, 11.158, 0.041], [105, 11.213, 0.041], [105, 12.379, 0.041], [105, 12.434, 0.041], [105, 12.489, 0.041]
+          ],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.045,
+          "pan": -0.7
+        },
+        {
+          "tone": {"hz": 1, "harmonics": [1, 0.12]},
+          "notes": [
+            [102, 0.215, 0.045], [102, 0.275, 0.045], [102, 0.335, 0.045], [102, 0.395, 0.045], [102, 2.187, 0.045],
+            [102, 2.247, 0.045], [102, 2.307, 0.045], [102, 2.367, 0.045], [102, 3.989, 0.045], [102, 4.049, 0.045],
+            [102, 4.109, 0.045], [102, 4.169, 0.045], [102, 6.017, 0.045], [102, 6.077, 0.045], [102, 6.137, 0.045],
+            [102, 6.197, 0.045], [102, 8.068, 0.045], [102, 8.128, 0.045], [102, 8.188, 0.045], [102, 8.248, 0.045],
+            [102, 9.693, 0.045], [102, 9.753, 0.045], [102, 9.813, 0.045], [102, 9.873, 0.045], [102, 11.473, 0.045],
+            [102, 11.533, 0.045], [102, 11.593, 0.045], [102, 11.653, 0.045]
+          ],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.038,
+          "pan": 0.6
+        },
+        {
+          "tone": {"hz": 1, "harmonics": [1, 0.12]},
+          "notes": [
+            [107, 2.474, 0.038], [107, 2.524, 0.038], [107, 5.596, 0.038], [107, 5.646, 0.038], [107, 8.063, 0.038],
+            [107, 8.113, 0.038], [107, 11.219, 0.038], [107, 11.269, 0.038]
+          ],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.026,
+          "pan": 0.1
+        }
+      ],
+      "length_ms": 14000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.5,
+      "bpm": 60
+    },
+    "places.dusk_wind": {
+      "about": "The land as the sun goes: the wind drops to a sigh, and one cricket starts",
+      "seed": 22,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {"points": [[0, 330]], "waves": [{"hz": 0.13, "depth": 0.45, "phase": 0.16}, {"hz": 0.31, "depth": 0.2}]},
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.15, "depth": 0.35, "phase": 0.1}]},
+          "gain": 0.5,
+          "pan": -1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {
+                "points": [[0, 330]],
+                "waves": [{"hz": 0.14100000000000001, "depth": 0.45, "phase": 0.32}, {"hz": 0.33, "depth": 0.2, "phase": 0.4}]
+              },
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.163, "depth": 0.35, "phase": 0.4}]},
+          "gain": 0.5,
+          "pan": 1
+        },
+        {
+          "tone": {"hz": 1, "harmonics": [1, 0.12]},
+          "notes": [
+            [105, 1.004, 0.041], [105, 1.059, 0.041], [105, 1.114, 0.041], [105, 3.826, 0.041], [105, 3.881, 0.041],
+            [105, 3.936, 0.041], [105, 7.268, 0.041], [105, 7.323, 0.041], [105, 7.378, 0.041], [105, 9.993, 0.041],
+            [105, 10.048, 0.041], [105, 10.103, 0.041]
+          ],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.036,
+          "pan": 0.55
+        }
+      ],
+      "length_ms": 14000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.5,
+      "bpm": 60
+    },
+    "places.shore": {
+      "about": "A pond's edge: small waves that lap on sand, left and then right",
+      "seed": 31,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 620]], "waves": [{"hz": 0.17, "depth": 0.55, "phase": 0.05}]}, "q": 0.7}],
+          "envelope": {
+            "points": {"points": [[0, 0.5]]},
+            "waves": [{"hz": 0.17, "depth": 0.55, "phase": 0.05}, {"hz": 0.41, "depth": 0.3, "phase": 0.025}]
+          },
+          "gain": 0.55,
+          "pan": -0.9
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 620]], "waves": [{"hz": 0.17, "depth": 0.55, "phase": 0.45}]}, "q": 0.7}],
+          "envelope": {
+            "points": {"points": [[0, 0.5]]},
+            "waves": [{"hz": 0.17, "depth": 0.55, "phase": 0.45}, {"hz": 0.41, "depth": 0.3, "phase": 0.225}]
+          },
+          "gain": 0.55,
+          "pan": 0.9
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 2.2, "low_hz": 400, "high_hz": 1300, "grain_ms": 32},
+          "length_ms": 13700,
+          "gain": 0.22,
+          "pan": -0.3
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 1.6, "low_hz": 500, "high_hz": 1500, "grain_ms": 28},
+          "length_ms": 13700,
+          "gain": 0.2,
+          "pan": 0.4
+        }
+      ],
+      "length_ms": 14000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.5
+    },
+    "places.stream": {
+      "about": "Running water: a soft rush full of small bubbles",
+      "seed": 161,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 10000,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 700]], "waves": [{"hz": 0.21, "depth": 0.2}]}, "q": 0.6}],
+          "gain": 0.35,
+          "pan": -1
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 42, "low_hz": 350, "high_hz": 2200, "grain_ms": 40},
+          "length_ms": 9600,
+          "gain": 0.1,
+          "pan": -1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 10000,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 700]], "waves": [{"hz": 0.17, "depth": 0.2, "phase": 0.5}]}, "q": 0.6}],
+          "gain": 0.35,
+          "pan": 1
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 42, "low_hz": 350, "high_hz": 2200, "grain_ms": 40},
+          "length_ms": 9600,
+          "gain": 0.1,
+          "pan": 1
+        }
+      ],
+      "length_ms": 10000,
+      "loop": {"cross_ms": 1000},
+      "peak": 0.5
+    },
+    "places.falls": {
+      "about": "Falling water: a broad, deep rush with spray over it",
+      "seed": 41,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 11000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {"points": [[0, 480]], "waves": [{"hz": 0.23, "depth": 0.15}, {"hz": 0.61, "depth": 0.08}]},
+              "q": 0.7
+            }
+          ],
+          "gain": 1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 11000,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1300]], "waves": [{"hz": 0.19, "depth": 0.12, "phase": 0.3}]}, "q": 0.6}],
+          "gain": 0.55
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 11000,
+          "filters": [{"pass": "band", "hz": 3600, "q": 0.6}],
+          "envelope": {"points": {"points": [[0, 0.8]]}, "waves": [{"hz": 0.7, "depth": 0.2}]},
+          "gain": 0.05
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 30, "low_hz": 250, "high_hz": 900, "grain_ms": 45},
+          "length_ms": 10600,
+          "gain": 0.12
+        }
+      ],
+      "length_ms": 11000,
+      "loop": {"cross_ms": 1000},
+      "peak": 0.55
+    },
+    "places.torch": {
+      "about": "A torch: a small flutter of flame and a rare spark",
+      "seed": 42,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 9000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {"points": [[0, 340]], "waves": [{"hz": 3.1, "depth": 0.22}, {"hz": 0.53, "depth": 0.3}]},
+              "q": 0.7
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 5.3, "depth": 0.16}, {"hz": 1.7, "depth": 0.14, "phase": 0.3}]},
+          "gain": 0.8
+        },
+        {"noise": {"colour": "pink"}, "length_ms": 9000, "filters": [{"pass": "band", "hz": 1700, "q": 0.7}], "gain": 0.1},
+        {
+          "grains": {"of": "noise", "per_second": 3, "low_hz": 1400, "high_hz": 5200, "grain_ms": 2.5},
+          "length_ms": 8800,
+          "gain": 0.35
+        }
+      ],
+      "length_ms": 9000,
+      "loop": {"cross_ms": 1000},
+      "peak": 0.45
+    },
+    "places.cavern": {
+      "about": "A cavern: low air, and drops that fall into dark water and ring",
+      "seed": 151,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 17000,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 150]], "waves": [{"hz": 0.111, "depth": 0.3}]}, "q": 2.5}],
+          "gain": 0.3
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 1.1, "low_hz": 700, "high_hz": 2000, "grain_ms": 55},
+          "length_ms": 13000,
+          "gain": 0.25
+        }
+      ],
+      "room": {"seconds": 3.4, "size": 1.8, "damp": 0.3, "wet": 0.6},
+      "length_ms": 17000,
+      "loop": {"cross_ms": 2000},
+      "peak": 0.5
+    },
+    "places.deep_warm": {
+      "about": "The great cavern under the Keep: low air, and the slow warm hum of the Ember Root",
+      "seed": 43,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 17000,
+          "filters": [
+            {
+              "pass": "band",
+              "hz": {"points": [[0, 170]], "waves": [{"hz": 0.11, "depth": 0.28}, {"hz": 0.29, "depth": 0.14, "phase": 0.3}]},
+              "q": 1.6
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.8]]}, "waves": [{"hz": 0.09, "depth": 0.2}]},
+          "gain": 0.3
+        },
+        {
+          "tone": {"hz": {"points": [[0, 73.4194]], "waves": [{"hz": 0.129, "depth": 0.004}]}, "harmonics": [1, 0.5, 0.18, 0.06]},
+          "length_ms": 17000,
+          "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.12, "depth": 0.28}]},
+          "gain": 0.07
+        },
+        {
+          "tone": {"hz": {"points": [[0, 110.1935]], "waves": [{"hz": 0.129, "depth": 0.004}]}, "harmonics": [1, 0.3, 0.1]},
+          "length_ms": 17000,
+          "envelope": {"points": {"points": [[0, 0.6]]}, "waves": [{"hz": 0.17, "depth": 0.38, "phase": 0.4}]},
+          "gain": 0.04
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 0.6, "low_hz": 600, "high_hz": 1700, "grain_ms": 60},
+          "length_ms": 12500,
+          "gain": 0.16
+        }
+      ],
+      "room": {"seconds": 3.4, "size": 1.8, "damp": 0.35, "wet": 0.55},
+      "length_ms": 17000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.45
+    },
+    "places.cellar": {
+      "about": "The Root Cellar: still water that moves a little, and drops from the roots",
+      "seed": 44,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 13000,
+          "filters": [
+            {
+              "pass": "band",
+              "hz": {"points": [[0, 210]], "waves": [{"hz": 0.11, "depth": 0.28}, {"hz": 0.29, "depth": 0.14, "phase": 0.3}]},
+              "q": 1.6
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.8]]}, "waves": [{"hz": 0.09, "depth": 0.2}]},
+          "gain": 0.3
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 13000,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 420]], "waves": [{"hz": 0.19, "depth": 0.45}]}, "q": 0.7}],
+          "envelope": {"points": {"points": [[0, 0.45]]}, "waves": [{"hz": 0.19, "depth": 0.6}, {"hz": 0.43, "depth": 0.25}]},
+          "gain": 0.35
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 1.8, "low_hz": 450, "high_hz": 1500, "grain_ms": 45},
+          "length_ms": 11000,
+          "gain": 0.2
+        }
+      ],
+      "room": {"seconds": 1.7, "size": 1.2, "damp": 0.5, "wet": 0.4},
+      "length_ms": 13000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.45
+    },
+    "places.glasshouse": {
+      "about": "The Glasshouse: warm, still air under glass, dew that drips, and a pane that ticks",
+      "seed": 45,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 13000,
+          "filters": [
+            {
+              "pass": "band",
+              "hz": {"points": [[0, 520]], "waves": [{"hz": 0.11, "depth": 0.28}, {"hz": 0.29, "depth": 0.14, "phase": 0.3}]},
+              "q": 0.9
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.8]]}, "waves": [{"hz": 0.09, "depth": 0.2}]},
+          "gain": 0.3
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 1.2, "low_hz": 1100, "high_hz": 2600, "grain_ms": 30},
+          "length_ms": 11500,
+          "gain": 0.13
+        },
+        {
+          "grains": {"of": "noise", "per_second": 0.5, "low_hz": 3000, "high_hz": 6500, "grain_ms": 14},
+          "length_ms": 11500,
+          "gain": 0.16
+        },
+        {
+          "tone": {"hz": {"points": [[0, 587.3043]], "waves": [{"hz": 0.1739, "depth": 0.003}]}, "harmonics": [1, 0.2]},
+          "length_ms": 13000,
+          "envelope": {"points": {"points": [[0, 0.5]]}, "waves": [{"hz": 0.15, "depth": 0.5}]},
+          "gain": 0.01
+        }
+      ],
+      "room": {"seconds": 1.4, "size": 1, "damp": 0.2, "wet": 0.4},
+      "length_ms": 13000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.45
+    },
+    "places.hollow": {
+      "about": "The Old Tree Hollow: wind that hums in the hollow trunk, and old wood that settles",
+      "seed": 46,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 13000,
+          "filters": [
+            {
+              "pass": "band",
+              "hz": {"points": [[0, 230]], "waves": [{"hz": 0.11, "depth": 0.28}, {"hz": 0.29, "depth": 0.14, "phase": 0.3}]},
+              "q": 1.6
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.8]]}, "waves": [{"hz": 0.09, "depth": 0.2}]},
+          "gain": 0.3
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 13000,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 196]], "waves": [{"hz": 0.13, "depth": 0.05}]}, "q": 14}],
+          "envelope": {"points": {"points": [[0, 0.5]]}, "waves": [{"hz": 0.17, "depth": 0.5}]},
+          "gain": 0.5
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 13000,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 294]], "waves": [{"hz": 0.11, "depth": 0.05, "phase": 0.5}]}, "q": 14}],
+          "envelope": {"points": {"points": [[0, 0.45]]}, "waves": [{"hz": 0.13, "depth": 0.55, "phase": 0.4}]},
+          "gain": 0.3
+        },
+        {
+          "grains": {"of": "noise", "per_second": 7, "low_hz": 2200, "high_hz": 5200, "grain_ms": 10},
+          "length_ms": 12000,
+          "gain": 0.05
+        }
+      ],
+      "room": {"seconds": 1.1, "size": 1.1, "damp": 0.6, "wet": 0.35},
+      "length_ms": 13000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.45
+    },
+    "places.elementals_garden": {
+      "about": "The Elemental's Garden: leaves that breathe together, and a green hum from the ground",
+      "seed": 47,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {"points": [[0, 460]], "waves": [{"hz": 0.13, "depth": 0.4, "phase": 0.16}, {"hz": 0.31, "depth": 0.2}]},
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.15, "depth": 0.35, "phase": 0.1}]},
+          "gain": 0.5,
+          "pan": -1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 14000,
+          "filters": [
+            {
+              "pass": "low",
+              "hz": {
+                "points": [[0, 460]],
+                "waves": [{"hz": 0.14100000000000001, "depth": 0.4, "phase": 0.32}, {"hz": 0.33, "depth": 0.2, "phase": 0.4}]
+              },
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.163, "depth": 0.35, "phase": 0.4}]},
+          "gain": 0.5,
+          "pan": 1
+        },
+        {
+          "grains": {"of": "noise", "per_second": 40, "low_hz": 2200, "high_hz": 6500, "grain_ms": 12},
+          "length_ms": 13700,
+          "envelope": {"points": {"points": [[0, 0.5]]}, "waves": [{"hz": 0.15, "depth": 0.9}]},
+          "gain": 0.17,
+          "pan": -0.3
+        },
+        {
+          "tone": {"hz": {"points": [[0, 98.0]], "waves": [{"hz": 0.08, "depth": 0.004}]}, "harmonics": [1, 0.5, 0.2]},
+          "length_ms": 14000,
+          "envelope": {"points": {"points": [[0, 0.6]]}, "waves": [{"hz": 0.15, "depth": 0.38}]},
+          "gain": 0.035
+        },
+        {
+          "tone": {"hz": {"points": [[0, 147.04]], "waves": [{"hz": 0.16, "depth": 0.004}]}, "harmonics": [1, 0.3]},
+          "length_ms": 14000,
+          "envelope": {"points": {"points": [[0, 0.6]]}, "waves": [{"hz": 0.12, "depth": 0.38, "phase": 0.5}]},
+          "gain": 0.022
+        }
+      ],
+      "length_ms": 14000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.5
+    },
+    "places.workshop": {
+      "about": "The workshop: a quiet, clean room with a soft light over it",
+      "seed": 48,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 11000,
+          "filters": [
+            {
+              "pass": "band",
+              "hz": {"points": [[0, 380]], "waves": [{"hz": 0.11, "depth": 0.28}, {"hz": 0.29, "depth": 0.14, "phase": 0.3}]},
+              "q": 0.8
+            }
+          ],
+          "envelope": {"points": {"points": [[0, 0.8]]}, "waves": [{"hz": 0.09, "depth": 0.2}]},
+          "gain": 0.25
+        }
+      ],
+      "length_ms": 11000,
+      "loop": {"cross_ms": 1500},
+      "peak": 0.45
+    },
+    "places.bird_b": {
+      "about": "A small made-up bird: two or three falling whistles",
+      "seed": 133,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 3300], [1, 2850]], "share": true}, "harmonics": [1, 0.15]},
+          "length_ms": 130,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 3, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3500], [1, 2950]], "share": true}, "harmonics": [1, 0.15]},
+          "at_ms": 190,
+          "length_ms": 130,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 3, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3000], [1, 2450]], "share": true}, "harmonics": [1, 0.15]},
+          "at_ms": 400,
+          "length_ms": 170,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.45,
+          "vary": {"semitones": 3, "at_ms": 15}
+        }
+      ],
+      "peak": 0.55,
+      "vary": {"semitones": 1.5, "gain": 0.2}
+    },
+    "places.bird_c": {
+      "about": "A small made-up bird: a soft trill that rises",
+      "seed": 134,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 2700], [1, 2950]], "share": true, "waves": [{"hz": 24, "depth": 0.05}]}, "harmonics": [1, 0.05]},
+          "length_ms": 260,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 3, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3000], [1, 3350]], "share": true, "waves": [{"hz": 24, "depth": 0.05}]}, "harmonics": [1, 0.05]},
+          "at_ms": 330,
+          "length_ms": 340,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 3, "at_ms": 15}
+        }
+      ],
+      "peak": 0.5,
+      "vary": {"semitones": 1.5, "gain": 0.2}
+    },
+    "places.bird_dusk": {
+      "about": "The bird that sings last: four slow, round notes as the sun goes",
+      "seed": 135,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 1760], [0.5, 1780], [1, 1750]], "share": true}, "harmonics": [1, 0.12]},
+          "length_ms": 300,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 0.5, "at_ms": 25}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 2093], [1, 2080]], "share": true}, "harmonics": [1, 0.12]},
+          "at_ms": 360,
+          "length_ms": 220,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.45,
+          "vary": {"semitones": 0.5, "at_ms": 25}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 2349], [0.3, 2360], [1, 2330]], "share": true}, "harmonics": [1, 0.12]},
+          "at_ms": 640,
+          "length_ms": 380,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 0.5, "at_ms": 25}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1568], [1, 1560]], "share": true}, "harmonics": [1, 0.12]},
+          "at_ms": 1110,
+          "length_ms": 460,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.4,
+          "vary": {"semitones": 0.5, "at_ms": 25}
+        }
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.5, "wet": 0.35},
+      "peak": 0.5,
+      "vary": {"semitones": 1, "gain": 0.2}
+    },
+    "places.bird_dawn": {
+      "about": "The first birds of the morning: a soft up-and-down call, answered higher",
+      "seed": 136,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 2100], [0.5, 2600], [1, 2350]], "share": true}, "harmonics": [1, 0.1]},
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 3, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 2350], [0.5, 2900], [1, 2600]], "share": true}, "harmonics": [1, 0.1]},
+          "at_ms": 250,
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 3, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3000], [0.4, 3500], [1, 3150]], "share": true}, "harmonics": [1, 0.1]},
+          "at_ms": 620,
+          "length_ms": 150,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.3,
+          "vary": {"semitones": 3, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3000], [0.4, 3600], [1, 3300]], "share": true}, "harmonics": [1, 0.1]},
+          "at_ms": 800,
+          "length_ms": 150,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.3,
+          "vary": {"semitones": 3, "at_ms": 15}
+        }
+      ],
+      "room": {"seconds": 1.1, "size": 1.2, "damp": 0.5, "wet": 0.3},
+      "peak": 0.5,
+      "vary": {"semitones": 1.5, "gain": 0.2}
+    },
+    "places.leaves": {
+      "about": "A gust that goes through the leaves near by",
+      "seed": 137,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 2600,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 500], [1100, 1400], [2600, 600]], "ratio": true}, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.42, "sharp": 1.6}},
+          "gain": 0.6
+        },
+        {
+          "grains": {"of": "noise", "per_second": 110, "low_hz": 2200, "high_hz": 6800, "grain_ms": 9},
+          "length_ms": 2400,
+          "envelope": {"swell": {"top": 0.45, "sharp": 1.3}},
+          "gain": 0.3
+        }
+      ],
+      "peak": 0.45,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 2, "gain": 0.25}
+    },
+    "places.drip": {
+      "about": "One drop that falls into a pool under stone, and its ring",
+      "seed": 138,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 900], [70, 1500]], "ratio": true}, "harmonics": [1, 0.08]},
+          "length_ms": 160,
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 40}},
+          "gain": 0.7,
+          "vary": {"semitones": 4}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1300], [50, 1900]], "ratio": true}, "harmonics": [1]},
+          "at_ms": 130,
+          "length_ms": 110,
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 26}},
+          "gain": 0.25,
+          "vary": {"semitones": 4, "at_ms": 30}
+        }
+      ],
+      "room": {"seconds": 2.6, "size": 1.6, "damp": 0.3, "wet": 0.7},
+      "peak": 0.5,
+      "vary": {"semitones": 2, "gain": 0.25}
+    },
+    "places.pebble": {
+      "about": "A pebble that slips and hops away in a cavern",
+      "seed": 139,
+      "layers": [
+        {"struck": {"material": "stone", "hz": 780}, "gain": 0.4, "vary": {"semitones": 3}},
+        {"struck": {"material": "stone", "hz": 880}, "at_ms": 170, "gain": 0.28, "vary": {"semitones": 3, "at_ms": 30}},
+        {"struck": {"material": "stone", "hz": 940}, "at_ms": 290, "gain": 0.18, "vary": {"semitones": 3, "at_ms": 30}},
+        {"struck": {"material": "stone", "hz": 990}, "at_ms": 370, "gain": 0.11, "vary": {"semitones": 3, "at_ms": 25}}
+      ],
+      "room": {"seconds": 2.4, "size": 1.6, "damp": 0.35, "wet": 0.6},
+      "peak": 0.4,
+      "vary": {"gain": 0.25}
+    },
+    "places.wood_creak": {
+      "about": "Old wood that leans a little: a slow, low, friendly creak",
+      "seed": 140,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 46, "low_hz": 260, "high_hz": 520, "grain_ms": 9},
+          "length_ms": 620,
+          "envelope": {"swell": {"top": 0.55, "sharp": 1}},
+          "gain": 0.8
+        },
+        {
+          "tone": {
+            "hz": {"points": [[0, 148], [380, 178], [620, 160]], "waves": [{"hz": 27, "depth": 0.05}]},
+            "harmonics": [0.5, 0.4, 0.3, 0.2, 0.1]
+          },
+          "length_ms": 620,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 1.4}},
+          "gain": 0.22
+        }
+      ],
+      "room": {"seconds": 1, "size": 1.1, "damp": 0.6, "wet": 0.3},
+      "peak": 0.4,
+      "vary": {"semitones": 3, "gain": 0.2}
+    },
+    "places.glass_tick": {
+      "about": "A pane of glass that ticks as it warms",
+      "seed": 142,
+      "layers": [
+        {"struck": {"material": "chime", "hz": 2350, "ring": 0.25}, "gain": 0.4, "vary": {"semitones": 2}},
+        {"struck": {"material": "chime", "hz": 2790, "ring": 0.2}, "at_ms": 210, "gain": 0.2, "vary": {"semitones": 2, "at_ms": 80}}
+      ],
+      "room": {"seconds": 1.3, "size": 1, "damp": 0.2, "wet": 0.4},
+      "peak": 0.35,
+      "vary": {"gain": 0.25}
+    },
+    "places.garden_chime": {
+      "about": "The Elemental's Garden: three soft drops of light, like dew that sings",
+      "seed": 143,
+      "layers": [
+        {"struck": {"material": "chime", "hz": 1174.7, "ring": 1.6}, "gain": 0.4, "vary": {"at_ms": 40}},
+        {"struck": {"material": "chime", "hz": 1480, "ring": 1.6}, "at_ms": 280, "gain": 0.3, "vary": {"at_ms": 70}},
+        {"struck": {"material": "chime", "hz": 1760, "ring": 1.8}, "at_ms": 620, "gain": 0.26, "vary": {"at_ms": 90}}
+      ],
+      "room": {"seconds": 2.4, "size": 1.4, "damp": 0.3, "wet": 0.5},
+      "peak": 0.45,
+      "vary": {"gain": 0.25}
     }
   }
 }

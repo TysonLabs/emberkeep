@@ -1,21 +1,94 @@
 {
   "$schema_version": 1,
   "pieces": {
-    "land.main": {
-      "stems": {"calm": "music.land_calm", "fight": "music.land_fight"},
-      "bpm": 96,
-      "beats": 4
-    }
+    "land.main": {"stems": {"calm": "music.land_calm", "fight": "music.land_fight", "high": "music.land_fight_high"}, "bpm": 96, "beats": 4},
+    "land.night": {"stems": {"calm": "music.land_night", "fight": "music.land_fight", "high": "music.land_fight_high"}, "bpm": 96, "beats": 4},
+    "land.hearth": {"stems": {"all": "music.hearth"}, "bpm": 90, "beats": 3},
+    "land.theme": {"stems": {"all": "music.theme"}, "bpm": 80, "beats": 4},
+    "land.boss": {"stems": {"all": "music.boss"}, "bpm": 120, "beats": 4}
   },
   "states": {
     "land.calm": {
       "mood": "calm",
+      "hours": {"from": 5.5, "to": 9},
       "priority": 10,
       "piece": "land.main",
       "stems": {"calm": 0.2},
       "start": "bar",
-      "fade_in_ms": 500,
-      "fade_out_ms": 2500
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.calm_noon": {
+      "mood": "calm",
+      "hours": {"from": 11.5, "to": 14.5},
+      "priority": 11,
+      "piece": "land.main",
+      "stems": {"calm": 0.18},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.calm_evening": {
+      "mood": "calm",
+      "hours": {"from": 16, "to": 18},
+      "priority": 12,
+      "piece": "land.main",
+      "stems": {"calm": 0.18},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.calm_night": {
+      "mood": "calm",
+      "hours": {"from": 19.5, "to": 23},
+      "priority": 13,
+      "piece": "land.night",
+      "stems": {"calm": 0.18},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.calm_late": {
+      "mood": "calm",
+      "hours": {"from": 1.5, "to": 4},
+      "priority": 14,
+      "piece": "land.night",
+      "stems": {"calm": 0.15},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.home_morning": {
+      "mood": "calm",
+      "places": ["land.home"],
+      "hours": {"from": 6, "to": 10},
+      "priority": 20,
+      "piece": "land.hearth",
+      "stems": {"all": 0.17},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.home_evening": {
+      "mood": "calm",
+      "places": ["land.home"],
+      "hours": {"from": 16, "to": 21},
+      "priority": 21,
+      "piece": "land.hearth",
+      "stems": {"all": 0.18},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "land.workshop": {
+      "mood": "calm",
+      "places": ["land.workshop"],
+      "priority": 22,
+      "piece": "land.hearth",
+      "stems": {"all": 0.12},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
     },
     "land.fight": {
       "mood": "fight",
@@ -26,6 +99,25 @@
       "fade_in_ms": 500,
       "fade_out_ms": 2500,
       "hold_ms": 4000
+    },
+    "land.boss": {
+      "mood": "boss",
+      "priority": 10,
+      "piece": "land.boss",
+      "stems": {"all": 0.3},
+      "start": "now",
+      "fade_in_ms": 300,
+      "fade_out_ms": 3000,
+      "hold_ms": 6000
+    },
+    "land.menu": {
+      "mood": "menu",
+      "priority": 10,
+      "piece": "land.theme",
+      "stems": {"all": 0.3},
+      "start": "now",
+      "fade_in_ms": 1200,
+      "fade_out_ms": 2500
     }
   }
 }
