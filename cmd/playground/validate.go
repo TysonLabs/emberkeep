@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -21,6 +22,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	gearfile "github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
@@ -238,10 +240,25 @@ func validate(dir string) validation {
 		_, errs := detail.LoadPieces(files, detail.PiecesDir)
 		return errs
 	})
+	// What players place of them (docs/fine-building.md). A piece is the
+	// folder's, or the game's when the folder has none of that name.
+	v.file(read, fitting.File, func(_ string, b []byte) error {
+		_, err := fitting.Read(b, func(piece string) ([]byte, error) {
+			name := detail.PiecesDir + "/" + piece + ".json"
+			if v.has(name) {
+				return os.ReadFile(v.path(name))
+			}
+			return data.Pieces.ReadFile(name)
+		})
+		if err != nil {
+			err = fmt.Errorf("%s: %w", v.dir, err)
+		}
+		return err
+	})
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/)", dir))
 	}
 	return v
 }
