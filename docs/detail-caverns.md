@@ -61,7 +61,19 @@ claims; `caverns_rock.go`, `caverns_ember.go` and `caverns_life.go` draw.
 Counted by `TestTheCavernsHoldTheirShareOfTheQuads`, under one even light;
 the client's own lamp light breaks some joins, so it holds more.
 
-@@TABLE@@
+| From | Low (320,000) | Medium (1,000,000) | High (2,400,000) |
+|---|---|---|---|
+| The causeway | 84,088 (26%) | 433,471 (43%) | 796,119 (33%) |
+| Before the Root | 107,562 (33%) | 378,410 (37%) | 704,854 (29%) |
+| The east shore | 153,085 (47%) | 399,996 (39%) | 720,122 (30%) |
+| The tunnel's outer end | 17,399 (5%) | 73,115 (7%) | 277,587 (11%) |
+| The nook | 37,342 (11%) | 150,956 (15%) | 423,730 (17%) |
+| The well's foot | 146,279 (45%) | 396,366 (39%) | 691,467 (28%) |
+| A player's cavern | 60,657 (18%) | 188,564 (18%) | 431,372 (17%) |
+| Over that cavern | 18,847 (5%) | 93,568 (9%) | 246,859 (10%) |
+| The Hearthyard's middle | 16,305 (5%) | 115,345 (11%) | 313,089 (13%) |
+| The baker's street | 6,277 (1%) | 80,579 (8%) | 275,077 (11%) |
+| The north ward | 2,532 (0%) | 78,520 (7%) | 270,713 (11%) |
 
 - **In the caverns** the limit is 60 hundredths of `MaxQuads`: hardly
   anything else is near.
