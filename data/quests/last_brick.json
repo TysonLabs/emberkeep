@@ -1,0 +1,99 @@
+{
+  "$schema_version": 1,
+  "note": "Script: docs/quests/scripts/15-last_brick.md. A brick is held up to the hole and turned a quarter at a time until its shadow fits: the corner by turning, the T by turning, the zigzag only when flipped too, the last one with no turning at all. The talk after each brick starts at its tock, with the far-off crash (a shelf, a fountain, a cow) as a sound and a small picture. Nothing really falls. The scene hall_at_supper is the Great Hall at supper, shared by every quest that fills a seat; its talk belongs inside it.",
+  "id": "last_brick",
+  "name": "The Last Brick",
+  "chapter": "odd_jobs",
+  "order": 4,
+  "giver": "mason",
+  "icon": "brick_last",
+  "needs": {"level": 5},
+  "props": [
+    {"id": "mason_brazier", "name": "the Mason's cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [0, 72, 76]}}]},
+    {"id": "brick_hole", "name": "a hole shaped like a brick with two steps", "model": "brick_hole", "spots": [{"place": {"in": "keep", "at": [3, 72, 76]}}]},
+    {"id": "brick_corner", "name": "the corner brick", "model": "brick_corner", "spots": [{"place": {"in": "keep", "at": [-2, 72, 76]}}]},
+    {"id": "brick_t", "name": "the T brick", "model": "brick_t", "spots": [{"place": {"in": "keep", "at": [-3, 72, 76]}}]},
+    {"id": "brick_zigzag", "name": "the zigzag brick", "model": "brick_zigzag", "spots": [{"place": {"in": "keep", "at": [-4, 72, 76]}}]},
+    {"id": "claw_print", "name": "an old mark in the mortar", "model": "claw_print", "spots": [{"place": {"in": "keep", "at": [3, 72, 76]}}]},
+    {"id": "mason_pocket", "name": "the Mason's apron pocket", "model": "mason_pocket", "spots": [{"place": {"in": "keep", "at": [0, 74, 76]}}]},
+    {"id": "brick_last", "name": "the last brick", "model": "brick_last", "spots": [{"place": {"in": "keep", "at": [0, 74, 76]}}]}
+  ],
+  "talks": [
+    {"id": "view", "lines": [
+      {"who": "pip", "text": "What a view! You can see where we were when we were tired."}
+    ]},
+    {"id": "who_built", "lines": [
+      {"who": "mason", "text": "Oh dear, oh dear, oh dear. Who built this?", "clip": "think"}
+    ], "choices": [
+      {"id": "did_you", "text": "Did you?", "then": "who_built_did_you"},
+      {"id": "very_nice", "text": "It looks very nice.", "then": "who_built_very_nice"}
+    ]},
+    {"id": "who_built_did_you", "lines": [
+      {"who": "mason", "text": "I did. I was young, and I was cheap."},
+      {"who": "mason", "text": "One brick short of done. It could take a day, or three hundred years.", "clip": "point"},
+      {"who": "mason", "text": "You cannot get the stone now. You cannot get the mortar, either, and do not ask me about giants.", "more": true}
+    ]},
+    {"id": "who_built_very_nice", "lines": [
+      {"who": "mason", "text": "That is what they all say, and then it rains."},
+      {"who": "mason", "text": "One brick short of done. It could take a day, or three hundred years.", "clip": "point"},
+      {"who": "mason", "text": "You cannot get the stone now. You cannot get the mortar, either, and do not ask me about giants.", "more": true}
+    ]},
+    {"id": "shelf", "lines": [
+      {"who": "mason", "text": "Lovely. That is a lovely job."},
+      {"who": "librarian", "text": "That was my nice shelf."},
+      {"who": "mason", "text": "Ah. That will be the wrong brick, then."}
+    ]},
+    {"id": "fountain", "lines": [
+      {"who": "mason", "text": "That was the fountain, or it was next to the fountain."},
+      {"who": "pip", "text": "Somebody down there said a word I am not allowed to say."}
+    ]},
+    {"id": "cow", "lines": [
+      {"who": "pip", "text": "We do not have a cow."},
+      {"who": "mason", "text": "We do now."}
+    ]},
+    {"id": "dent", "lines": [
+      {"who": "mason", "text": "Somebody leaned there while it was wet. Something very big, being very careful."},
+      {"who": "mason", "text": "I could have smoothed it over. But it was such a polite dent."}
+    ]},
+    {"id": "brick_shaped", "lines": [
+      {"who": "pip", "text": "Try the pocket. It is brick-shaped."}
+    ]},
+    {"id": "other_one", "lines": [
+      {"who": "mason", "text": "I looked there. I looked there first, and then I put my hand in the other one."}
+    ]},
+    {"id": "finished", "lines": [
+      {"who": "mason", "text": "Well. That is that, then."},
+      {"who": "mason", "text": "Oh, good! I will get my tools.", "clip": "laugh"}
+    ], "choices": [
+      {"id": "not_sad", "text": "You are not sad that it broke?", "then": "finished_not_sad"},
+      {"id": "ever_done", "text": "Will it ever be done?", "then": "finished_ever_done"}
+    ]},
+    {"id": "finished_not_sad", "lines": [
+      {"who": "mason", "text": "Finished is for furniture. A house is a thing you keep on with."},
+      {"who": "mason", "text": "You are a born builder. Take my wand, and mind the corner, it is loose."}
+    ]},
+    {"id": "finished_ever_done", "lines": [
+      {"who": "mason", "text": "I hope not. I have only just got it how I like it."},
+      {"who": "mason", "text": "You are a born builder. Take my wand, and mind the corner, it is loose."}
+    ]},
+    {"id": "supper", "lines": [
+      {"who": "old_keeper", "text": "Good wall."},
+      {"who": "pip", "text": "He means it leans a bit."}
+    ]}
+  ],
+  "steps": [
+    {"id": "up_the_wall", "kind": "use", "objective": "Light the cold brazier on the wall.", "icon": "brazier_cold", "after": "view", "hints": {"nudge": "Up the great stair, then into the tower on the left.", "show": "Climb two floors, and go out of the small door."}, "use": {"prop": "mason_brazier", "count": 1}},
+    {"id": "who_built", "kind": "talk", "objective": "Talk to the Mason.", "icon": "mason", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "The one with the pencil behind the ear. It is a tree.", "show": "Walk over and press the key."}, "talk": {"who": "mason", "talk": "who_built"}},
+    {"id": "corner", "kind": "carry", "objective": "Turn the brick until it fits.", "icon": "brick_corner", "after": "shelf", "hints": {"nudge": "Turn it, and look at the shadow.", "show": "One more turn. There!"}, "carry": {"prop": "brick_corner", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}}},
+    {"id": "tee", "kind": "carry", "objective": "Try the next brick.", "icon": "brick_t", "after": "fountain", "hints": {"nudge": "This one has two ways up. Turn it and see.", "show": "Turn it so the long bit is on top."}, "carry": {"prop": "brick_t", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}}},
+    {"id": "zigzag", "kind": "carry", "objective": "Try the last brick in the pile.", "icon": "brick_zigzag", "after": "cow", "hints": {"nudge": "It needs to turn over, like a pancake.", "show": "Flip it! Now it fits."}, "carry": {"prop": "brick_zigzag", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}}},
+    {"id": "print", "kind": "find", "objective": "Look at the mark in the wall.", "icon": "claw_print", "after": "dent", "hints": {"nudge": "There is something behind where the bricks were.", "show": "Low down, on the left. Press the key."}, "find": {"prop": "claw_print", "count": 1}},
+    {"id": "pocket", "kind": "use", "objective": "Look in the Mason's pocket.", "icon": "mason_pocket", "before": "brick_shaped", "after": "other_one", "hints": {"nudge": "What is that square bump in the apron?", "show": "The front pocket! Press the key."}, "use": {"prop": "mason_pocket", "count": 1}},
+    {"id": "finished", "kind": "carry", "objective": "Put in the last brick.", "icon": "brick_last", "after": "finished", "hints": {"nudge": "This one does not even need to turn.", "show": "Press the key at the hole. Hold your breath!"}, "carry": {"prop": "brick_last", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}}},
+    {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Listen for somebody knocking on the pillars.", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_at_supper"}}
+  ],
+  "rewards": {"xp": 500, "weapon": "stone_wand", "seats": ["mason"]},
+  "memories": [
+    {"id": "polite_dent", "name": "The Polite Dent", "text": "Something very big leaned on the wall, as softly as it could."}
+  ]
+}
