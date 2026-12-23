@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
@@ -48,11 +49,12 @@ type Known struct {
 	Weapons   []string // the weapon types that are built
 	Keepsakes []string // the keepsakes' ids (#466)
 	Scenes    []string // the set pieces' ids (#462)
-	Clips     []string // the cast's movements (#463)
 	Models    []string // the props' models
 	Icons     []string // the pictures of steps and quests (#464)
 	Opens     []string // the lasting things a quest may open
 	MaxLevel  int      // the highest keeper level
+	// Bodies are the figures of the cast, with what each can do (#463).
+	Bodies *castmodel.Cast
 	// Ground tells whether a keeper can walk to a place, nil to leave that
 	// out.
 	Ground *Ground
@@ -71,6 +73,11 @@ func Game() (Known, error) {
 			k.Blocks = append(k.Blocks, name)
 		}
 	}
+	bodies, err := castmodel.Shipped()
+	if err != nil {
+		return k, err
+	}
+	k.Bodies = bodies
 	cat, err := fitting.Shipped()
 	if err != nil {
 		return k, err
@@ -107,12 +114,28 @@ func (k Known) Unchecked() []string {
 		name string
 		list []string
 	}{
-		{"keepsakes", k.Keepsakes}, {"scenes", k.Scenes}, {"clips", k.Clips}, {"prop models", k.Models}, {"icons", k.Icons},
+		{"keepsakes", k.Keepsakes}, {"scenes", k.Scenes}, {"prop models", k.Models}, {"icons", k.Icons},
 		{"lasting things (opens)", k.Opens},
 	} {
 		if l.list == nil {
 			out = append(out, l.name)
 		}
+	}
+	return out
+}
+
+// moves gives what a body can do, nil when there is no such body.
+func (k Known) moves(model string) []string {
+	if k.Bodies == nil {
+		return nil
+	}
+	f := k.Bodies.Figure(model)
+	if f == nil {
+		return nil
+	}
+	var out []string
+	for _, c := range k.Bodies.Movements[f.Skeleton].Clips {
+		out = append(out, c.ID)
 	}
 	return out
 }
@@ -263,7 +286,9 @@ func (c *checker) names() {
 	}
 	for i, t := range q.Talks {
 		for j, l := range t.Lines {
-			c.in(fmt.Sprintf("talks[%d].lines[%d].clip", i+1, j+1), "movement", l.Clip, k.Clips)
+			if m, ok := c.book.Cast.Member(l.Who); ok && l.Clip != "" {
+				c.in(fmt.Sprintf("talks[%d].lines[%d].clip", i+1, j+1), "movement of "+m.Name, l.Clip, k.moves(m.Model))
+			}
 		}
 	}
 	foes := func(at string, fs []quest.Foe) {

@@ -1,0 +1,151 @@
+{
+  "$schema_version": 1,
+  "skeleton": "spark",
+  "posture_s": 0.35,
+  "postures": [
+    {"id": "stand", "bones": {"arm_l": [0, -15, -35], "arm_r": [0, 15, 35]}},
+    {"id": "kneel", "bones": {"body": [14, 0, 0], "arm_l": [0, -40, -25], "arm_r": [0, 40, 25]}},
+    {"id": "sit", "bones": {"body": [-8, 0, 0], "foot_l": [-70, 15, 0], "foot_r": [-70, -15, 0], "arm_l": [0, -20, -45], "arm_r": [0, 20, 45]}}
+  ],
+  "clips": [
+    {
+      "id": "idle",
+      "seconds": 1.8,
+      "loop": true,
+      "fade_s": 0,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r", "arm_l", "arm_r"],
+      "keys": [
+        {"at": 0, "bones": {"flame": [0, 0, 6], "tip": [0.0, 0, 9.600000000000001], "arm_l": [0, 0, 0], "arm_r": [0, 0, 0]}, "size": {"body": [1, 1, 1]}},
+        {"at": 0.6, "bones": {"flame": [6, 0, -5], "tip": [10, 0, -9]}, "size": {"body": [1.03, 0.97, 1.03]}},
+        {"at": 1.2, "bones": {"flame": [-5, 0, -3], "tip": [-8, 0, 6], "arm_l": [0, 0, 8], "arm_r": [0, 0, -8]}, "size": {"body": [0.98, 1.03, 0.98]}}
+      ]
+    },
+    {
+      "id": "hop",
+      "seconds": 0.7,
+      "loop": true,
+      "fade_s": 0.1,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"arm_l": [0, 0, -20], "arm_r": [0, 0, 20], "foot_l": [0, 0, 0], "foot_r": [0, 0, 0]}, "size": {"body": [1.14, 0.8, 1.14]}, "move": [0, 0, 0]},
+        {"at": 0.18, "bones": {"arm_l": [0, 0, 60], "arm_r": [0, 0, -60], "foot_l": [30, 0, 0], "foot_r": [30, 0, 0]}, "size": {"body": [0.9, 1.16, 0.9]}, "move": [0, 5, 0], "face": ["mouth_open"]},
+        {"at": 0.33, "size": {"body": [1, 1, 1]}, "move": [0, 8, 0]},
+        {"at": 0.52, "bones": {"arm_l": [0, 0, 70], "arm_r": [0, 0, -70], "foot_l": [-10, 0, 0], "foot_r": [-10, 0, 0]}, "size": {"body": [0.94, 1.1, 0.94]}, "move": [0, 2, 0], "face": ["mouth_smile"]},
+        {"at": 0.7, "bones": {"arm_l": [0, 0, -20], "arm_r": [0, 0, 20], "foot_l": [0, 0, 0], "foot_r": [0, 0, 0]}, "size": {"body": [1.14, 0.8, 1.14]}, "move": [0, 0, 0]}
+      ]
+    },
+    {
+      "id": "wake",
+      "seconds": 2.6,
+      "loop": false,
+      "fade_s": 0.2,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"arm_l": [0, 0, -60], "arm_r": [0, 0, 60]}, "size": {"body": [1.2, 0.55, 1.2], "flame": [0.6, 0.3, 0.6]}, "move": [0, -1, 0], "glow": 0.45, "face": ["eyes_shut", "mouth_smile"]},
+        {"at": 0.9, "size": {"body": [1.24, 0.5, 1.24], "flame": [0.5, 0.25, 0.5]}, "move": [0, -1, 0], "glow": 0.5},
+        {"at": 1.2, "bones": {"arm_l": [0, 0, 75], "arm_r": [0, 0, -75]}, "size": {"body": [0.8, 1.35, 0.8], "flame": [1.2, 1.6, 1.2]}, "move": [0, 9, 0], "glow": 1.6, "face": ["eyes_open", "mouth_open"]},
+        {"at": 1.6, "bones": {"arm_l": [0, 0, 20], "arm_r": [0, 0, -20]}, "size": {"body": [1.16, 0.8, 1.16], "flame": [1, 1, 1]}, "move": [0, 0, 0], "glow": 1.3},
+        {"at": 2.6, "bones": {"arm_l": [0, 0, 0], "arm_r": [0, 0, 0]}, "size": {"body": [1, 1, 1], "flame": [1, 1, 1]}, "move": [0, 0, 0], "glow": 1, "face": ["mouth_smile"]}
+      ]
+    },
+    {
+      "id": "talk",
+      "seconds": 2.4,
+      "loop": true,
+      "fade_s": 0.15,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [0, 0, 3], "brow_l": [0, 0, -10], "brow_r": [0, 0, 10], "arm_l": [0, -40, 50], "arm_r": [0, 20, 20]}, "size": {"body": [1, 1.05, 1]}, "face": ["mouth_open"]},
+        {"at": 0.2, "size": {"body": [1.04, 0.95, 1.04]}, "face": ["mouth_smile"]},
+        {"at": 0.35, "size": {"body": [0.98, 1.06, 0.98]}, "face": ["mouth_open"]},
+        {"at": 0.55, "size": {"body": [1.03, 0.96, 1.03]}, "face": ["mouth_smile"]},
+        {"at": 0.7, "bones": {"body": [8, 0, -4], "brow_l": [0, 0, 16], "brow_r": [0, 0, 6], "arm_l": [0, -70, 10], "arm_r": [0, 70, -55]}, "face": ["mouth_open"]},
+        {"at": 1.0, "size": {"body": [1, 1.04, 1]}, "face": ["mouth_smile"]},
+        {"at": 1.2, "size": {"body": [1.03, 0.96, 1.03]}, "face": ["mouth_open"]},
+        {"at": 1.5, "face": ["mouth_smile"]},
+        {"at": 1.6, "bones": {"body": [-4, 0, 5], "brow_l": [0, 0, -14], "brow_r": [0, 0, 14], "arm_l": [0, -30, 65], "arm_r": [0, 30, -65]}},
+        {"at": 1.75, "face": ["mouth_open"]},
+        {"at": 2.1, "size": {"body": [1, 1.03, 1]}, "face": ["mouth_smile"]}
+      ]
+    },
+    {
+      "id": "pleased",
+      "seconds": 1.6,
+      "loop": true,
+      "fade_s": 0.2,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [0, 0, -8], "arm_l": [0, 0, 60], "arm_r": [0, 0, -60], "brow_l": [0, 0, -8], "brow_r": [0, 0, 8]}, "size": {"body": [1.1, 0.88, 1.1], "flame": [1.15, 1.3, 1.15]}, "move": [0, 0, 0], "glow": 1.45, "face": ["eyes_shut", "mouth_open"]},
+        {"at": 0.4, "bones": {"body": [0, 0, 0], "arm_l": [0, 0, 80], "arm_r": [0, 0, -80]}, "size": {"body": [0.92, 1.12, 0.92], "flame": [1.2, 1.5, 1.2]}, "move": [0, 5, 0], "glow": 1.7},
+        {"at": 0.8, "bones": {"body": [0, 0, 8], "arm_l": [0, 0, 60], "arm_r": [0, 0, -60]}, "size": {"body": [1.1, 0.88, 1.1], "flame": [1.15, 1.3, 1.15]}, "move": [0, 0, 0], "glow": 1.45},
+        {"at": 1.2, "bones": {"body": [0, 0, 0], "arm_l": [0, 0, 80], "arm_r": [0, 0, -80]}, "size": {"body": [0.92, 1.12, 0.92], "flame": [1.2, 1.5, 1.2]}, "move": [0, 5, 0], "glow": 1.7}
+      ]
+    },
+    {
+      "id": "shy",
+      "seconds": 3,
+      "loop": true,
+      "fade_s": 0.25,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [14, 0, 0], "arm_l": [0, -95, 18], "arm_r": [0, 95, -18], "hand_l": [0, -50, 0], "hand_r": [0, 50, 0], "brow_l": [0, 0, -22], "brow_r": [0, 0, 22]}, "size": {"body": [1.1, 0.78, 1.1], "flame": [0.7, 0.45, 0.7]}, "glow": 0.6, "face": ["eyes_shut", "mouth_smile"]},
+        {"at": 1.4, "bones": {"body": [16, 8, 0]}, "size": {"body": [1.12, 0.75, 1.12], "flame": [0.7, 0.4, 0.7]}, "glow": 0.65},
+        {"at": 1.6, "bones": {"body": [4, 8, 4], "arm_l": [0, -70, -10]}, "size": {"body": [1.06, 0.86, 1.06]}, "face": ["eyes_open"]},
+        {"at": 2.2, "bones": {"body": [4, -6, 4], "arm_l": [0, -72, -10]}},
+        {"at": 2.5, "bones": {"body": [14, 0, 0], "arm_l": [0, -95, 18]}, "size": {"body": [1.1, 0.78, 1.1]}, "face": ["eyes_shut"]}
+      ]
+    },
+    {
+      "id": "laugh",
+      "seconds": 1.2,
+      "loop": true,
+      "fade_s": 0.2,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [-16, 0, 0], "arm_l": [0, -70, -20], "arm_r": [0, 70, 20], "foot_l": [0, 0, 0], "foot_r": [0, 0, 0]}, "size": {"body": [1.05, 0.96, 1.05]}, "glow": 1.25, "face": ["eyes_shut", "mouth_open"]},
+        {"at": 0.15, "bones": {"body": [-10, 0, 3]}, "size": {"body": [1, 1.06, 1]}},
+        {"at": 0.3, "bones": {"body": [-18, 0, 0]}, "size": {"body": [1.06, 0.94, 1.06]}},
+        {"at": 0.45, "bones": {"body": [-10, 0, -3]}, "size": {"body": [1, 1.06, 1]}},
+        {"at": 0.6, "bones": {"body": [-18, 0, 0]}, "size": {"body": [1.06, 0.94, 1.06]}},
+        {"at": 0.75, "bones": {"body": [-10, 0, 3]}, "size": {"body": [1, 1.06, 1]}},
+        {"at": 0.9, "bones": {"body": [-14, 0, 0]}, "size": {"body": [1.05, 0.96, 1.05]}}
+      ]
+    },
+    {
+      "id": "think",
+      "seconds": 3,
+      "loop": true,
+      "fade_s": 0.25,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [-6, 12, 8], "brow_l": [0, 0, 24], "brow_r": [0, 0, 10], "arm_l": [0, -88, -18], "hand_l": [0, -60, 30], "arm_r": [0, 70, 20]}, "face": ["eyes_open", "mouth_smile"]},
+        {"at": 1.5, "bones": {"body": [-6, -10, 8], "brow_l": [0, 0, 8], "brow_r": [0, 0, 24], "hand_l": [0, -60, 50]}}
+      ]
+    },
+    {
+      "id": "point",
+      "seconds": 1.6,
+      "loop": false,
+      "fade_s": 0.15,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [-6, 0, 0], "arm_l": [0, -20, 40], "arm_r": [0, 50, 10]}, "face": ["mouth_open"]},
+        {"at": 0.35, "bones": {"body": [12, 0, 0], "arm_l": [0, -88, 8], "brow_l": [0, 0, -14], "brow_r": [0, 0, 14]}},
+        {"at": 0.8, "bones": {"body": [6, 0, 0]}, "face": ["mouth_smile"]},
+        {"at": 1.0, "bones": {"body": [12, 0, 0], "arm_l": [0, -88, 12]}, "face": ["mouth_open"]},
+        {"at": 1.6, "bones": {"body": [4, 0, 0], "arm_l": [0, -80, 6]}, "face": ["mouth_smile"]}
+      ]
+    },
+    {
+      "id": "wave",
+      "seconds": 0.8,
+      "loop": true,
+      "fade_s": 0.2,
+      "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
+      "keys": [
+        {"at": 0, "bones": {"body": [0, 0, -6], "arm_l": [0, -10, 50], "hand_l": [0, 0, 30]}, "glow": 1.1, "face": ["mouth_open"]},
+        {"at": 0.4, "bones": {"body": [0, 0, -10], "arm_l": [0, -10, 85], "hand_l": [0, 0, -10]}}
+      ]
+    }
+  ]
+}

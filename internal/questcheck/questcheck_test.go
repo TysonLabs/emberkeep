@@ -198,6 +198,8 @@ func TestWhatIsFound(t *testing.T) {
 		{"a path between worlds", func(q, _ m) {
 			as(q, 2, "follow", m{"who": "pip", "path": []any{garden, m{"in": "grounds", "at": []any{96.5, 8, 88.5}}}})
 		}, "steps[3].follow.path[2]", "nobody walks between", false},
+		{"someone with no body", func(_, cast m) { at(cast, "cast", 1).(m)["model"] = "cooked" }, "cast[2].model", "no figure", false},
+		{"a movement they cannot make", func(q, _ m) { at(q, "talks", 0, "lines", 0).(m)["clip"] = "hop" }, "talks[1].lines[1].clip", "movement of The Cook", false},
 		{"three sentences", func(q, _ m) { at(q, "talks", 0, "lines", 0).(m)["text"] = "One. Two! Three?" }, "talks[1].lines[1].text", "3 sentences", false},
 		{"two objectives", func(q, _ m) { step(q, 0)["objective"] = "Go in. Talk to him." }, "steps[1].objective", "one thing", false},
 		{"nothing but more", func(q, _ m) { at(q, "talks", 4, "lines", 0).(m)["more"] = true }, "talks[5].lines", "shows nothing", false},
@@ -267,12 +269,12 @@ func TestTheListsToCome(t *testing.T) {
 	if len(k.Unchecked()) == 0 {
 		t.Skip("the game has every list")
 	}
-	k.Icons, k.Clips, k.Models, k.Opens = []string{"talk"}, []string{"laugh"}, []string{"small_bell"}, []string{}
+	k.Icons, k.Models, k.Opens = []string{"talk"}, []string{"small_bell"}, []string{}
 	var ats []string
 	for _, f := range Check(changed(t, func(_, _ m) {}), k) {
 		ats = append(ats, f.At)
 	}
-	want := []string{"icon", "rewards.opens[1]", "props[1].model", "talks[1].lines[1].clip", "steps[2].icon", "steps[3].icon"}
+	want := []string{"icon", "rewards.opens[1]", "props[1].model", "steps[2].icon", "steps[3].icon"}
 	if !slices.Equal(ats, want) {
 		t.Errorf("found %v, want %v", ats, want)
 	}

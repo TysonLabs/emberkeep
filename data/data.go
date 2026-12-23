@@ -124,3 +124,10 @@ var Fittings embed.FS
 //
 //go:embed quests/*.json
 var Quests embed.FS
+
+// CastModels holds the bodies of those who talk (#463): castmodel/, the
+// skeletons, the figures and their movement, read by internal/castmodel.
+// See docs/cast.md.
+//
+//go:embed castmodel/*.json castmodel/figures/*.json castmodel/clips/*.json
+var CastModels embed.FS

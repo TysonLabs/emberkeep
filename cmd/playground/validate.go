@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -259,10 +260,23 @@ func validate(dir string) validation {
 	})
 	// The quests and their cast (validatequests.go).
 	v.folder(read, quest.Dir, func(files fs.FS) []error { return v.quests(files, tier) })
+	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
+	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
+		for _, sub := range []string{"figures", "clips"} {
+			names, _ := fs.Glob(files, castmodel.Dir+"/"+sub+"/*.json")
+			for _, n := range names {
+				read[n] = true
+			}
+		}
+		if _, err := castmodel.Read(files); err != nil {
+			return []error{err}
+		}
+		return nil
+	})
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/)", dir))
 	}
 	return v
 }

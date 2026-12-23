@@ -299,6 +299,14 @@ func main() {
 		os.Exit(2)
 	}
 	benchSeconds = *bench
+	var castErr error
+	if castAsked, castErr = parseCast(*castFlag); castErr == nil && *castFlag != "" && *screenshot == "" && *bench == 0 {
+		castErr = errors.New("-cast needs -screenshot or -bench")
+	}
+	if castErr != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", castErr)
+		os.Exit(2)
+	}
 	if err := checkWildMode(wildMode); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
@@ -397,6 +405,7 @@ type game struct {
 	found  codex.Found    // the Codex entries the player has found, this game
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
+	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
 	blow   int            // the skill of the player's last blow: 0 the swing
 	// step is the combo step of the last basic attack (#235, #243): 0
 	// slash down, 1 slash up, 2 the shield finisher. chain is the press of
@@ -1994,6 +2003,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.wild.herd.SpawnPerFrame = 0 // a picture shows every animal at once
 	}
 	defer sc.wild.unload()
+	sc.cast = newCastView(valley)
+	defer sc.cast.unload()
 	sc.life = newLife(valley, g.land, sc.props.grows)
 	defer sc.life.unload()
 	if sc.life != nil {
@@ -2315,6 +2326,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
+		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()

@@ -39,10 +39,14 @@ func Settle(c *quest.Cast, p quest.Place) (at quest.Place, ok bool) {
 	return p, false
 }
 
-// cast checks where the cast is when no quest moves them.
+// cast checks that each of the cast has a body, and where they are when no
+// quest moves them.
 func (c *checker) cast() {
 	c.q = &quest.Quest{ID: strings.TrimSuffix(quest.CastFile, ".json")}
 	for i, m := range c.book.Cast.Members {
+		if b := c.known.Bodies; b != nil && b.Figure(m.Model) == nil {
+			c.bad(fmt.Sprintf("cast[%d].model", i+1), "there is no figure %q (data/castmodel/figures)", m.Model)
+		}
 		if m.Place != nil {
 			c.look(fmt.Sprintf("cast[%d].place", i+1), *m.Place, false)
 		}
