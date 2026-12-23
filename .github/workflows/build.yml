@@ -36,6 +36,8 @@ jobs:
           go-version-file: go.mod
       - name: Format
         run: test -z "$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
+      - name: Spoken lines match their text
+        run: python3 tools/speech/speech.py check
       - name: Vet
         run: go vet ./internal/... ./cmd/emberkeep-server/...
       - name: Test

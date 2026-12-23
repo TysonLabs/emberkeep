@@ -1,0 +1,40 @@
+{
+  "characters": {
+    "pip": {
+      "about": "A tiny, cheerful little fire spirit. Very high, bright, squeaky cartoon voice, quick and excited, curious and full of big opinions.",
+      "ref_text": "Hello! You are very big. Do you like small fires?",
+      "speed": 1.08,
+      "design_seed": 1,
+      "ref_sha256": "636e912f2e72ce4ae3b7dc427ee8b28344a424ca28f5faccc13efccad16b0a4d"
+    },
+    "captain": {
+      "about": "A giant old castle guard captain. Very deep, slow, rumbling male voice, serious and proud, dry and gentle, never frightening.",
+      "ref_text": "Nobody told me to stop. So I am still guarding.",
+      "speed": 0.87,
+      "design_seed": 101,
+      "ref_sha256": "80a774f4bc7140fae59d0abffc6c57ed9333976d67f7040ba4312bbc97dba990"
+    },
+    "librarian": {
+      "about": "An ancient, very tall librarian. Soft, hushed, precise older female voice, British accent, polite and drily amused.",
+      "ref_text": "Your book is a little late. Eight hundred years, in fact.",
+      "speed": 1,
+      "design_seed": 200,
+      "ref_sha256": "e4f2c4bd2f4800f0bff10db40f9eaf52381e654d264a1d71b61c27b9c71b48de"
+    },
+    "ghost": {
+      "about": "A very nervous, friendly ghost. Light, trembling, breathy voice, startled and worried, comic, for a children's story.",
+      "ref_text": "Oh! Oh no. Are you here to haunt me?",
+      "speed": 1,
+      "design_seed": 301,
+      "ref_sha256": "65311e20ae3c37516ead7d76a204f84b5549e6d06cb02eadbcc54d7cc3dc380f",
+      "todo": "Too like Pip (0.79). Design a new voice before its real lines are made."
+    },
+    "elemental": {
+      "about": "A huge old tree spirit waking from sleep. Extremely deep, slow, creaky, grumpy male voice, grand and rumbling, not evil, for a children's story.",
+      "ref_text": "Who is stepping on my flowers?",
+      "speed": 0.6,
+      "design_seed": 400,
+      "ref_sha256": "8925bbbec9dffc03ad0674a832c273262796399fbaa0ae6a4e005fde15b2b9da"
+    }
+  }
+}
