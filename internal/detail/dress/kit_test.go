@@ -521,6 +521,15 @@ func TestTheQuadsHeldAtTheViewsFitTheirShare(t *testing.T) {
 		t.Fatalf("the shares sum to %d hundredths of MaxQuads, want 100 at most", sum)
 	}
 	w, in, plan := stampedKeep(t)
+	// This share is the houses' and the block types'. Every other place
+	// is held to its own share by its own test.
+	var houses []detail.Place
+	for _, p := range in.Set.Places() {
+		if p.Name() == "house" {
+			houses = append(houses, p)
+		}
+	}
+	in.Set = detail.NewSetOf(keepExtTypes(), houses...)
 	type built struct {
 		cell  detail.Cell
 		level detail.Level
