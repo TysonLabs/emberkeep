@@ -56,6 +56,8 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
+| `audio/recipes/*.json` | 1 | `internal/synth` (`recipe.go`) | "Recipes" in [Sound](audio.md) |
+| `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |
 | `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
@@ -418,6 +420,9 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   on its own.
 - `fittings/fittings.json` is checked with its reader and the folder's
   pieces, or the game's for a piece that the folder does not have.
+- `audio/` is checked as a whole, because its files name each other (docs/audio.md):
+  a folder has all of the sound files or none. The sound events that the
+  folder's clips name are looked up in them, or in the built-in ones.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

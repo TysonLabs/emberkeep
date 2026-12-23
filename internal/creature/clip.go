@@ -166,6 +166,9 @@ type Clip struct {
 	Area *Area
 	Leap bool
 	Keys []Key
+	// Sounds are the clip's sound marks, in the clip's own time. A clip
+	// played stretched stretches them too: see SoundTime.
+	Sounds []pose.SoundMark
 
 	ms    [3]float64 // the phases as written, in ms, so their sums are exact
 	layer []bool     // the bones in the layer, or nil for every bone
@@ -226,6 +229,20 @@ func (c *Clip) Length() float64 {
 	return (c.ms[0] + c.ms[1] + c.ms[2]) / 1000
 }
 
+// SoundTime gives when a moment of the clip (a sound mark's At) comes in
+// a playing stretched as the game stretches a creature's attack: its
+// wind-up to windUp seconds and its whole length to end seconds. A loop is
+// never stretched.
+func (c *Clip) SoundTime(at, windUp, end float64) float64 {
+	if c.Loop {
+		return at
+	}
+	if at <= c.WindUp {
+		return at * windUp / c.WindUp
+	}
+	return windUp + (at-c.WindUp)*(end-windUp)/(c.Length()-c.WindUp)
+}
+
 // Warning says what is close to wrong with a clip, or "": a clip that hits
 // and winds up for less than WarnWindUp, which players may find hard to
 // see coming. The playground shows it.
@@ -270,7 +287,9 @@ type clipFile struct {
 	HitMS   *float64   `json:"hit_ms,omitempty"`
 	Hit     *hitFile   `json:"hit,omitempty"`
 	Leap    *bool      `json:"leap,omitempty"`
-	Keys    []keyFile  `json:"keys,omitempty"`
+	// Events are the clip's sound marks, as a person's clip has them.
+	Events []pose.SoundMarkFile `json:"events,omitempty"`
+	Keys   []keyFile            `json:"keys,omitempty"`
 }
 
 type phaseFile struct {
@@ -389,6 +408,11 @@ func (k *Kind) readClip(name string, b []byte) (*Clip, error) {
 	if err := k.readKeys(c, f.Keys, length); err != nil {
 		return nil, err
 	}
+	sounds, err := pose.ReadSoundMarks(f.Events, c.Length(), c.Loop)
+	if err != nil {
+		return nil, err
+	}
+	c.Sounds = sounds
 	if c.Area != nil {
 		side := k.move(MoveSide)
 		for i := range c.Keys {
@@ -712,6 +736,7 @@ func (k *Kind) WriteClip(c *Clip) []byte {
 			b.WriteString("  \"leap\": true,\n")
 		}
 	}
+	b.WriteString(pose.WriteSoundMarks(c.Sounds))
 	b.WriteString("  \"keys\": [\n")
 	keys := append([]Key(nil), c.Keys...)
 	sort.SliceStable(keys, func(i, j int) bool { return keys[i].At < keys[j].At })

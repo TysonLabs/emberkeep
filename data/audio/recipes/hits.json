@@ -1,0 +1,62 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "hits.stone": {
+      "about": "A hard hit on stone: a thump, the stone's ring, a crack and falling grit",
+      "seed": 200,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 85]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}},
+          "gain": 0.8
+        },
+        {"struck": {"material": "stone"}, "gain": 0.35, "vary": {"semitones": 1.5}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 80,
+          "filters": [{"pass": "high", "hz": 2200, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 12}},
+          "gain": 0.5
+        },
+        {
+          "grains": {"of": "noise", "per_second": 70, "low_hz": 900, "high_hz": 5200, "grain_ms": 6},
+          "at_ms": 30,
+          "length_ms": 320,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 100}},
+          "gain": 0.55
+        }
+      ],
+      "drive": 1.5,
+      "peak": 0.8
+    },
+    "hits.soft": {
+      "about": "A soft hit on a leafy creature: a thud and a rustle",
+      "seed": 210,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 200,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}},
+          "gain": 1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 160,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 35}},
+          "gain": 1.4
+        },
+        {
+          "grains": {"of": "noise", "per_second": 110, "low_hz": 1800, "high_hz": 6500, "grain_ms": 5},
+          "at_ms": 10,
+          "length_ms": 160,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 60}},
+          "gain": 0.35
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    }
+  }
+}

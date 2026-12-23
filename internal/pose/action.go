@@ -28,6 +28,9 @@ type Action struct {
 	// FP is the first-person block's keys, at times of their own on the
 	// same clock: none when the clip has no block (firstperson.go).
 	FP []Key
+	// Sounds are the clip's sound marks, in time order: a sound event each
+	// and when it starts. Only the client plays them (soundmark.go).
+	Sounds []SoundMark
 	// Full says the action may set the legs and the hips too. Otherwise it
 	// is laid over the upper body, and the legs carry on under it.
 	Full bool

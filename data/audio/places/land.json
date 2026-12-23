@@ -1,0 +1,11 @@
+{
+  "$schema_version": 1,
+  "places": {
+    "land.meadow": {
+      "zones": ["land"],
+      "beds": [{"recipe": "places.meadow_wind", "gain": 0.28}],
+      "calls": [{"event": "places.bird_a", "every_s": [4, 12], "away": [12, 50], "hours": {"from": 5, "to": 20}}],
+      "sources": [{"event": "places.fire", "blocks": ["embers"]}]
+    }
+  }
+}

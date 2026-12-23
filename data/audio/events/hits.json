@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "hits.stone": {
+      "recipe": "hits.stone",
+      "group": "effects",
+      "variations": 4,
+      "gain": 0.9,
+      "distance": {"near": 4, "far": 60},
+      "gap_ms": 30,
+      "priority": 50
+    },
+    "hits.soft": {
+      "recipe": "hits.soft",
+      "group": "effects",
+      "variations": 4,
+      "gain": 0.9,
+      "distance": {"near": 4, "far": 60},
+      "gap_ms": 30,
+      "priority": 50
+    }
+  }
+}
