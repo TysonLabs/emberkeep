@@ -414,6 +414,7 @@ var kitBlockOwners = map[world.BlockID]string{
 	world.RoofTile:      "rooftile",
 	world.Slate:         "rooftile",
 	world.Planks:        "planks",
+	world.EmberOre:      "ember_ore",
 }
 
 func TestEveryDressedBlockTypeHasItsOwnerWritten(t *testing.T) {
@@ -521,6 +522,12 @@ func TestTheQuadsHeldAtTheViewsFitTheirShare(t *testing.T) {
 		t.Fatalf("the shares sum to %d hundredths of MaxQuads, want 100 at most", sum)
 	}
 	w, in, plan := stampedKeep(t)
+	// Only what the built share is for: every other builder counts their own
+	// recipes against their own share (TestTheTreesFitTheirShareOfTheQuads).
+	in.Set = detail.NewSetOf(map[world.BlockID]detail.Recipe{
+		world.KeepStone: stone{}, world.KeepStoneDark: stone{}, world.KeepStonePale: stone{}, world.LitWindow: stone{},
+		world.Timber: timber{}, world.Plaster: plaster{}, world.RoofTile: rooftile{}, world.Slate: rooftile{}, world.Planks: planks{},
+	}, houses(*keepSite(plan))...)
 	type built struct {
 		cell  detail.Cell
 		level detail.Level

@@ -785,6 +785,7 @@ change that registers the type.
 | Plaster | `plaster` | HOUSE |
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
+| Ember ore | `ember_ore` | The caverns ([The caverns in fine detail](detail-caverns.md)) |
 | Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
 
 **A place has one box and one owner**, and inside a box a block has one
@@ -797,6 +798,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
+| The caverns: the hall under the Keep, its floor, the Ember Root, two tunnels, two wells, and the caverns under the land | [The caverns in fine detail](detail-caverns.md), "How it is made" | The caverns |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
 The rows without a recipe yet are the architect's proposal: the owner or

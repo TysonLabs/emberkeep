@@ -265,6 +265,11 @@ The hall is lit to show its size: a warm light fills it at every hour
 blocks) instead of the caverns' dark, and the ember in its walls, roof,
 pools and falls glows. A plot's cavern keeps the dark.
 
+With detail on, the client draws rock in beds, ribs and points of ember,
+the Root's winding bark, a timbered gallery in the tunnels and paint on
+the walls over these blocks: [The caverns in fine
+detail](detail-caverns.md).
+
 The hall stays at least 16 blocks inside the Crag's cliff and 16 under
 its top: only the wells come up through it, and only the tunnels go out
 past the hall. Water is only in the lake and the falls' pockets, each

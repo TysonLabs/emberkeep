@@ -6,11 +6,11 @@
   "passable": true,
   "palette": [
     {"key": "a", "colour": "#f68c30", "glow": true},
-    {"key": "b", "colour": "#756d64"},
-    {"key": "c", "colour": "#8d8376"},
-    {"key": "d", "colour": "#565050"},
-    {"key": "e", "colour": "#5f7d3c"},
-    {"key": "f", "colour": "#7c9a4a"}
+    {"key": "b", "colour": "#5c554e"},
+    {"key": "c", "colour": "#6c6459"},
+    {"key": "d", "colour": "#474242"},
+    {"key": "e", "colour": "#46543a"},
+    {"key": "f", "colour": "#566443"}
   ],
   "layers": [
     [
