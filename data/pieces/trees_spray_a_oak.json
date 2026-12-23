@@ -5,69 +5,69 @@
   "anchor": [6, 2, 0],
   "passable": true,
   "palette": [
-    {"key": "a", "colour": "#24621d", "sway": true},
-    {"key": "b", "colour": "#3a7e26", "sway": true}
+    {"key": "a", "colour": "#2c6a22", "sway": true},
+    {"key": "b", "colour": "#4a9034", "sway": true}
   ],
   "layers": [
     [
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
+      "bbbb....aaaa",
+      "bbbb....aaaa",
+      "bbbb....aaaa",
+      "bbbb....aaaa",
+      "......aa....",
+      "......aa....",
+      "......aa....",
+      "......aa...."
+    ],
+    [
+      "bbbb....aaaa",
+      "bbbb....aaaa",
+      "bbbb....aaaa",
+      "bbbb....aaaa",
+      "......aa....",
+      "......aa....",
+      "......aa....",
+      "......aa...."
+    ],
+    [
+      "..aaaaaaaaaa",
+      "..aaaaaaaaaa",
+      "..aabbbbaaaa",
+      "..aabbbbaaaa",
+      "..aabbbbbbbb",
+      "..aabbbbbbbb",
       "............",
       "............"
     ],
     [
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
-      "aaaaaaaa....",
+      "..aaaaaaaaaa",
+      "..aaaaaaaaaa",
+      "..aabbbbaaaa",
+      "..aabbbbaaaa",
+      "..aabbbbbbbb",
+      "..aabbbbbbbb",
       "............",
       "............"
     ],
     [
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb"
+      "............",
+      "............",
+      "....bbbb....",
+      "....bbbb....",
+      "....bbbb....",
+      "....bbbb....",
+      "............",
+      "............"
     ],
     [
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "aaaabbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb"
-    ],
-    [
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb"
-    ],
-    [
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb",
-      "....bbbbbbbb"
+      "............",
+      "............",
+      "....bbbb....",
+      "....bbbb....",
+      "....bbbb....",
+      "....bbbb....",
+      "............",
+      "............"
     ]
   ]
 }
