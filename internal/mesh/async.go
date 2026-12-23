@@ -27,7 +27,8 @@ func BuildAsync(ctx context.Context, w *world.World, chunks [][3]int, workers in
 	return BuildAsyncWith(ctx, w, chunks, workers, Build)
 }
 
-// Builder meshes one chunk: Build, or BuildLit.
+// Builder meshes one chunk: Build, or BuildLit. It gives nil when it was
+// stopped (Options.Stop): BuildAsyncWith then sends nothing for the chunk.
 type Builder func(w *world.World, cx, cy, cz int) *ChunkMesh
 
 // BuildAsyncWith is BuildAsync with a choice of how chunks are meshed.
@@ -48,7 +49,9 @@ func BuildAsyncWith(ctx context.Context, w *world.World, chunks [][3]int, worker
 					return
 				}
 				c := chunks[n]
-				results <- Result{c[0], c[1], c[2], build(w, c[0], c[1], c[2])}
+				if m := build(w, c[0], c[1], c[2]); m != nil {
+					results <- Result{c[0], c[1], c[2], m}
+				}
 			}
 		}()
 	}

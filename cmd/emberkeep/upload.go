@@ -64,7 +64,7 @@ func takeMeshes(meshes <-chan mesh.Result, budget time.Duration, now func() time
 			}
 			put(r)
 			u.taken++
-			if r.Mesh.Opaque.VertexCount() == 0 && r.Mesh.Water.VertexCount() == 0 {
+			if r.Mesh.Empty() {
 				continue
 			}
 			ended := now()

@@ -56,10 +56,11 @@ func (t *Lighter) At(p [3]float32, side int) [3]uint8 {
 	}
 	k := l.at(near(p[0], l.ox), near(p[1], l.oy), near(p[2], l.oz))
 	var sunShare float32
-	if k.dark < 1 {
+	towards := facing(s.normal)
+	if k.dark < 1 && towards > 0 {
 		sunShare = sunlit(l.w, vec(p))
 	}
-	return lightOf(max(k.sky, hollowDark), sunShare, facing(s.normal), k.dark, l.lamps.nearPoint(vec(p), s.normal), p[0], p[2])
+	return lightOf(max(k.sky, hollowDark), sunShare, towards, k.dark, l.lamps.nearPoint(vec(p), s.normal), p[0], p[2])
 }
 
 // recessDeep is how far from a point of detail the cell whose lamp light

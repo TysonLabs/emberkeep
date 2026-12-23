@@ -741,10 +741,11 @@ In the client:
 - Reach is 12 blocks from the eye to the nearest part of the block
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.
-- After an edit the client meshes the listed chunks again at once, on the
-  main thread, and swaps them in (`scene.remesh`). It first waits for a
-  background carving remesh to end (`scene.settle`), as the edit writes
-  the world. A chunk keeps its place in
+- After an edit the client meshes the listed chunks again at once, side by
+  side on the workers, and swaps them in in the same frame
+  (`scene.remesh`). It first calls the background remesh off
+  (`scene.settle`), as the edit writes the world; those chunks go back to
+  the front of the queue. A chunk keeps its place in
   the drawing order.
 - Editing is off until every chunk has loaded, because the loading workers
   read the world and it has no locking.
@@ -763,12 +764,15 @@ In the client:
   holds in the same eight meshes the faces of blocks that are in detail
   only up to 6 cm (`mesh.DressedNear`: stone, roof tile, slate, lit
   windows), which the client draws while their cell is plain or at
-  12 cm. `ChunkMesh.Split` says a Dresser was given. `mesh.NewLighter` gives the packed light of a point
+  12 cm. `Parted` and `Coarse` hold the mixed and chipped blocks of each
+  cell, with every small cube and at half fineness; the client draws one of
+  the two, by distance. `ChunkMesh.Split` says a Dresser was given. `mesh.NewLighter` gives the packed light of a point
   for that detail.
 - **Fine detail is drawn (#459, the engine).** Code:
   `cmd/emberkeep/detail.go` (the Dresser, the one builder, the setting
   and the flag), `detail_view.go` (which cells hold detail),
-  `detail_jobs.go` (the workers and the uploads) and `detail_draw.go`
+  `detail_jobs.go` (the workers and the uploads), `detail_fittings.go`
+  (the pieces players put on their builds) and `detail_draw.go`
   (drawing, F3 and `-bench`). The contract is [Fine detail](detail.md).
   - The game gives the Dresser of the registered recipes
     (`detail.NewSet`) to every way a chunk is meshed, through one
@@ -2019,8 +2023,9 @@ design branch. Every number below is in `data/effects/carve.json`.
   mesh workers (`mesh.BuildAsyncWith`). The main thread only uploads what
   is done. The world has no locking, so nothing writes it while a build
   runs: new `Carved` and `Healed` events wait in the link, grown blocks
-  wait in the regrow, and a dig, a place or the look toggle first waits
-  for the build to end (`scene.settle`). A travel drops the build's
+  wait in the regrow, and a dig, a place or the look toggle first
+  calls the build off (`scene.settle`): its chunks go to the front of the
+  queue, and one called off twice running is waited for. A travel drops the build's
   result (`forgetMeshing`). F3 shows the last and the most main-thread
   remesh time and the chunks waiting.
 - **Exposed faces** (spec §3.3). A face that a carve or a chip lays bare

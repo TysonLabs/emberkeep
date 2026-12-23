@@ -106,6 +106,24 @@ func PolicyFor(q Quality) Policy {
 	return Policy{}
 }
 
+// BarePolicy is the policy where nothing is dressed: with detail off, and in
+// the plain look. What players put up is theirs, and is drawn all the same,
+// at half fineness, to 32 blocks (PartFittings).
+func BarePolicy() Policy {
+	return Policy{Reach: [levels]int{Fine: 32}, Margin: 8, MaxQuads: 320_000, Refill: 90, Jobs: 1, UploadBytes: 1 << 20}
+}
+
+// CubesReach is how far from the eye the chipped and mixed blocks of a cell
+// are drawn with every small cube, in blocks: as far as Fine, whose cubes are
+// as large. Further they are at half fineness (mesh.ChunkMesh.Coarse). With
+// detail off it is High's: the picture near by is that of before #459.
+func CubesReach(q Quality) int {
+	if q == Off {
+		q = High
+	}
+	return PolicyFor(q).Reach[Fine]
+}
+
 // ShellBudget is the most quads a shell may have for each side of a
 // dressed block that can be seen (Dressed.Faces, CellMesh.Faces), as the
 // mean over a cell, after joining: a hard limit that the mesher's and

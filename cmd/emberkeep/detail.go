@@ -23,6 +23,7 @@ import (
 //     next, what to forget after an edit and what to free.
 //   - detail_jobs.go: the background jobs, calling them off, and sending
 //     their meshes to the graphics card within a frame's budget.
+//   - detail_fittings.go: the pieces players put on their builds.
 //   - detail_draw.go: the graphics card: the palette, drawing, F3's line
 //     and the bench's numbers.
 
@@ -100,15 +101,23 @@ func detailDresser(s *detail.Set) mesh.Dresser {
 // hidden (the toolbar's slicer, #296). The copy is made where the chunk is
 // meshed, which may be in the background.
 //
-// A nil dressed, or the plain look, gives the mesh of before #459, with
-// Split false: no cell of such a chunk is made or drawn.
+// A nil dressed, or the plain look, dresses no block, with Split false: of
+// the cells of such a chunk only the fittings are made and drawn.
+//
+// The mixed and chipped blocks come apart from the others in both looks, at
+// two finenesses (mesh.Options.Apart).
 func chunkBuilder(l look, shown int, dressed mesh.Dresser) mesh.Builder {
-	b := l.build()
-	if l == lit && dressed != nil {
-		b = func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh {
-			return mesh.BuildLitWith(w, cx, cy, cz, dressed)
-		}
+	return stoppedBuilder(l, shown, dressed, nil)
+}
+
+// stoppedBuilder is chunkBuilder for a job that may be called off: stop is
+// mesh.Options.Stop.
+func stoppedBuilder(l look, shown int, dressed mesh.Dresser, stop func() bool) mesh.Builder {
+	o := mesh.Options{Plain: l != lit, Apart: true, Stop: stop}
+	if l == lit {
+		o.Dressed = dressed
 	}
+	b := func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh { return mesh.BuildWith(w, cx, cy, cz, o) }
 	if shown == 0 {
 		return b
 	}

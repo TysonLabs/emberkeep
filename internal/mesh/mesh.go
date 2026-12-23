@@ -83,12 +83,31 @@ func (m *Mesh) VertexCount() int { return len(m.Positions) / 3 }
 // cell's part of Near while the cell is drawn plain, as its part of
 // Dressed, AND while its detail is the coarse one, which leaves these
 // blocks out. Faces of Dressed and of Near are never joined together.
+//
+// Parted and Coarse hold the blocks that have lost pieces or are of
+// several types, in the same eight parts, when Options.Apart asks for
+// them so; Opaque then has none of them. Parted has every small cube, and
+// Coarse the same blocks at half fineness, 12 cm. Draw ONE of the two for
+// each cell, by how far it is (docs/fine-building.md, "Distance"). Either
+// closes itself against the other in the next cell. They have nothing to
+// do with Split: a cell's part of them is drawn whether its detail is or not.
 type ChunkMesh struct {
 	Opaque  Mesh
 	Water   Mesh
 	Dressed [DressedParts]Mesh
 	Near    [DressedParts]Mesh
+	Parted  [DressedParts]Mesh
+	Coarse  [DressedParts]Mesh
 	Split   bool
+}
+
+// Empty reports whether the chunk has nothing to draw.
+func (m *ChunkMesh) Empty() bool {
+	n := m.Opaque.VertexCount() + m.Water.VertexCount() + m.DressedVertices()
+	for i := range m.Parted {
+		n += m.Parted[i].VertexCount() + m.Coarse[i].VertexCount()
+	}
+	return n == 0
 }
 
 // DressedCells is how many cells a chunk has along each axis, and
@@ -209,14 +228,47 @@ func faceTile(w *world.World, b world.BlockID, s *side, x, y, z int) world.Tile 
 // Build only reads the world. Several Builds may run at once, as long as
 // nothing writes to the world while they do.
 func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
-	out := new(ChunkMesh)
+	return BuildWith(w, cx, cy, cz, Options{Plain: true})
+}
+
+// Options say how BuildWith meshes a chunk. The zero value is BuildLit.
+type Options struct {
+	// Plain gives the plain look's light (Build), and not BuildLit's.
+	Plain bool
+	// Dressed splits the faces of dressed blocks off (BuildLitWith).
+	Dressed Dresser
+	// Apart puts the blocks with a Part in ChunkMesh.Parted and Coarse,
+	// not in Opaque.
+	Apart bool
+	// Stop, if not nil, is asked again and again while the chunk is
+	// meshed: a true answer ends the work soon after, and BuildWith gives
+	// nil. The player's own edit does not wait for a chunk it is about to
+	// change (docs/fine-building.md, "One click").
+	Stop func() bool
+}
+
+func (o *Options) stopped() bool { return o.Stop != nil && o.Stop() }
+
+// BuildWith meshes a chunk as the options say, or gives nil when they
+// stopped it. The rules of Build and BuildLit apply.
+func BuildWith(w *world.World, cx, cy, cz int, o Options) *ChunkMesh {
+	if o.stopped() {
+		return nil
+	}
+	out := &ChunkMesh{Split: o.Dressed != nil}
 	c := w.Chunk(cx, cy, cz)
 	if c == nil || buried(w, cx, cy, cz) {
 		return out
 	}
-	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
-	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade, plainShade)
-	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight, plainLight, nil)
+	origin := [3]int{cx * world.ChunkSize, cy * world.ChunkSize, cz * world.ChunkSize}
+	shade, waterShade, light, waterLight := shader(plainShade), shader(plainShade), cornerLight(plainLight), cornerLight(plainLight)
+	if !o.Plain {
+		l := NewLighter(w, cx, cy, cz).l
+		shade, waterShade, light, waterLight = l.shade, l.waterShade, l.faceLight, l.waterLight
+	}
+	if !addParted(w, c, origin, out, shade, waterShade, &o) || !addBlockFaces(w, c, origin, out, light, waterLight, &o) {
+		return nil
+	}
 	return out
 }
 
@@ -256,11 +308,15 @@ func emptyColumn(w *world.World, cx, cz int) bool {
 
 // addParted adds the blocks of the chunk that have lost pieces, lit by
 // shade, and the faces of its water that meet such a block, lit by
-// waterShade.
-func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, shade, waterShade shader) {
+// waterShade. It reports false when it was stopped.
+func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, shade, waterShade shader, o *Options) bool {
 	ox, oy, oz := origin[0], origin[1], origin[2]
+	halves := halves{}
 	for y := 0; y < world.ChunkSize; y++ {
 		for z := 0; z < world.ChunkSize; z++ {
+			if o.stopped() {
+				return false
+			}
 			for x := 0; x < world.ChunkSize; x++ {
 				b := c.At(x, y, z)
 				if b == world.Air {
@@ -268,13 +324,21 @@ func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, sh
 				}
 				if p := b.Shape(); p != nil {
 					// A torch or a lantern: its own small cubes (#400).
-					out.Opaque.addPart(w, b, p, [3]int{x, y, z}, origin, shade)
+					out.Opaque.addPart(w, b, p, [3]int{x, y, z}, origin, shade, false)
 					continue
 				}
 				if b.Opaque() {
-					if p := w.PartAt(ox+x, oy+y, oz+z); p != nil {
-						out.Opaque.addPart(w, b, p, [3]int{x, y, z}, origin, shade)
+					p := w.PartAt(ox+x, oy+y, oz+z)
+					if p == nil {
+						continue
 					}
+					if !o.Apart {
+						out.Opaque.addPart(w, b, p, [3]int{x, y, z}, origin, shade, false)
+						continue
+					}
+					part := DressedPart(x, y, z)
+					out.Parted[part].addPart(w, b, p, [3]int{x, y, z}, origin, shade, true)
+					out.Coarse[part].addHalfPart(w, b, p, [3]int{x, y, z}, origin, shade, halves)
 					continue
 				}
 				for i := range sides {
@@ -291,6 +355,7 @@ func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, sh
 			}
 		}
 	}
+	return true
 }
 
 // PlainShade gives the brightness the plain look (Build) gives a face that

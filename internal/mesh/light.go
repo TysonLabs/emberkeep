@@ -417,21 +417,7 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 // detail is drawn for put in the chunk's Dressed meshes (ChunkMesh), and
 // Split set. A nil dressed is BuildLit.
 func BuildLitWith(w *world.World, cx, cy, cz int, dressed Dresser) *ChunkMesh {
-	out := &ChunkMesh{Split: dressed != nil}
-	c := w.Chunk(cx, cy, cz)
-	if c == nil || buried(w, cx, cy, cz) {
-		return out
-	}
-	l := &lighter{
-		w:  w,
-		ox: cx * world.ChunkSize, oy: cy * world.ChunkSize, oz: cz * world.ChunkSize,
-		corners: make([]corner, cornersPerSide*cornersPerSide*cornersPerSide),
-	}
-	l.lamps = findLamps(w, cx, cy, cz)
-	origin := [3]int{l.ox, l.oy, l.oz}
-	addParted(w, c, origin, out, l.shade, l.waterShade)
-	addBlockFaces(w, c, origin, out, l.faceLight, l.waterLight, dressed)
-	return out
+	return BuildWith(w, cx, cy, cz, Options{Dressed: dressed})
 }
 
 // faceLight lights a whole block's face at each of its corners: cell is the
@@ -509,11 +495,14 @@ func (l *lighter) shade(b world.BlockID, tile world.Tile, s *side, at vec) [3]ui
 		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
 	}
 	k := l.at(near(at[0], l.ox), near(at[1], l.oy), near(at[2], l.oz))
+	// A face that looks away from the sun gets none, so nothing on the way
+	// to it is looked for: half of all faces, and most of the time.
 	var sunShare float32
-	if k.dark < 1 {
+	towards := facing(s.normal)
+	if k.dark < 1 && towards > 0 {
 		sunShare = sunlit(l.w, at)
 	}
-	return lightOf(max(k.sky, hollowDark), sunShare, facing(s.normal), k.dark, l.lamps.atPoint(at, s.normal), at[0], at[2])
+	return lightOf(max(k.sky, hollowDark), sunShare, towards, k.dark, l.lamps.atPoint(at, s.normal), at[0], at[2])
 }
 
 // ToDay turns a lit mesh's codes of light (see code) into the colours of

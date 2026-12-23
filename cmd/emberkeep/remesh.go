@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -29,7 +30,15 @@ type remesher struct {
 	waiting []([3]int)
 	queued  map[[3]int]bool
 	job     <-chan mesh.Result
-	stale   bool // the job's meshes are of a world the scene forgot
+	// doing is the chunks of the job whose meshes have not come, and stop
+	// calls it off: the player's own edit does not wait for them (settle).
+	// off is how often each was called off running.
+	doing map[[3]int]bool
+	stop  *atomic.Bool
+	off   map[[3]int]int
+	// waited is the time this frame spent in settle.
+	waited time.Duration
+	stale  bool // the job's meshes are of a world the scene forgot
 	// spent is the time the main thread spent this frame on chunks
 	// meshed again: taking their meshes and sending them to the graphics
 	// card, or meshing them itself for the player's own building. most is
@@ -54,7 +63,7 @@ func (s *scene) queue(chunks [][3]int) {
 	// The world has changed in these chunks: the cells of detail at the
 	// change fall to plain at once, and the others whose light may be
 	// old are made again (docs/detail.md, "Edits").
-	s.detail.changed(chunks)
+	s.detail.changedIn(chunks, s.slice)
 	s.small.m.Forget(chunks)
 	r := &s.again
 	for _, c := range chunks {
@@ -117,7 +126,11 @@ func (s *scene) start(w *world.World, n int) {
 		delete(r.queued, c)
 	}
 	s.detail.callOff() // chunks go first
-	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder())
+	r.stop, r.doing = new(atomic.Bool), map[[3]int]bool{}
+	for _, c := range chunks {
+		r.doing[c] = true
+	}
+	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), stoppedBuilder(s.look, s.slice, s.detail.dresser(s.look), r.stop.Load))
 }
 
 // collect takes the meshes the workers have finished and sends them to
@@ -140,19 +153,53 @@ func (s *scene) collect() {
 	}
 }
 
-// settle waits for the chunks being meshed and takes their meshes, and
-// calls the jobs of fine detail off: the game is about to change the
-// world itself.
+// remeshHeldAfter is how often a chunk is called off running before settle
+// waits for it: a chunk must come some time, however fast the player builds.
+const remeshHeldAfter = 2
+
+// settle stops the meshing in the background, and calls the jobs of fine
+// detail off: the game is about to change the world itself. It takes the
+// meshes that are done. The other chunks go back to the front of the queue,
+// and their old meshes stay drawn: a click does not wait for a chunk that
+// another player changed (docs/fine-building.md, "One click").
 func (s *scene) settle() {
+	began := time.Now()
 	s.detail.callOff() // its jobs read the world too
 	r := &s.again
+	defer func() { r.waited += time.Since(began) }()
 	if r.job == nil {
 		return
+	}
+	hold := false
+	for c := range r.doing {
+		hold = hold || r.off[c] >= remeshHeldAfter
+	}
+	if !hold {
+		r.stop.Store(true)
 	}
 	for m := range r.job {
 		s.took1(m)
 	}
-	r.job, r.stale = nil, false
+	var again [][3]int
+	for c := range r.doing {
+		if r.stale {
+			break
+		}
+		if r.off == nil {
+			r.off = map[[3]int]int{}
+		}
+		r.off[c]++
+		if r.queued[c] {
+			continue
+		}
+		if r.queued == nil {
+			r.queued = map[[3]int]bool{}
+		}
+		r.queued[c] = true
+		again = append(again, c)
+	}
+	r.waiting = append(again, r.waiting...)
+	r.job, r.stale, r.doing = nil, false, nil
 }
 
 // took1 takes one chunk's new mesh.
@@ -161,6 +208,8 @@ func (s *scene) took1(m mesh.Result) {
 		return
 	}
 	c := [3]int{m.CX, m.CY, m.CZ}
+	delete(s.again.doing, c)
+	delete(s.again.off, c)
 	s.put(c, m.Mesh)
 	if s.props != nil {
 		s.props.forget([][3]int{c})
@@ -182,7 +231,7 @@ func (s *scene) note(d time.Duration) {
 func (s *scene) remeshTime(now time.Time) (last, most time.Duration) {
 	r := &s.again
 	last, most = r.spent, r.most
-	r.spent = 0
+	r.spent, r.waited = 0, 0
 	if now.Sub(r.mostSince) > 3*time.Second {
 		r.most, r.mostSince = 0, now
 	}
@@ -193,7 +242,7 @@ func (s *scene) remeshTime(now time.Time) (last, most time.Duration) {
 // meshed when they come: the scene is forgetting the world.
 func (s *scene) forgetMeshing() {
 	r := &s.again
-	r.waiting, r.queued = nil, nil
+	r.waiting, r.queued, r.off = nil, nil, nil
 	if r.job != nil {
 		r.stale = true
 	}

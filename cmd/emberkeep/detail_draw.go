@@ -11,9 +11,11 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/detail"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // Detail on the graphics card. It is drawn with the block shader, the
@@ -30,17 +32,10 @@ func (v *detailView) attach(shader rl.Shader) error {
 	if v == nil {
 		return nil
 	}
-	high := len(v.palette) / 4 / detail.PaletteWide
-	pic := &image.RGBA{Pix: v.palette, Stride: detail.PaletteWide * 4, Rect: image.Rect(0, 0, detail.PaletteWide, high)}
-	img := rl.NewImageFromImage(pic)
-	tex := rl.LoadTextureFromImage(img)
-	rl.UnloadImage(img)
+	tex := paletteTexture(v.palette)
 	if tex.ID == 0 {
 		return errors.New("could not load the palette of fine detail")
 	}
-	// One texel is one material: never blended with the next.
-	rl.SetTextureFilter(tex, rl.FilterPoint)
-	rl.SetTextureWrap(tex, rl.WrapClamp)
 	// The material is finished before it goes into the view, as the
 	// scene's is (newScene).
 	m := rl.LoadMaterialDefault()
@@ -48,8 +43,37 @@ func (v *detailView) attach(shader rl.Shader) error {
 	m.Shader = shader
 	rl.SetMaterialTexture(&m, rl.MapDiffuse, tex)
 	v.material, v.loaded = m, true
-	v.card = detailCard{send: sendArrays, free: gpumesh.Free}
+	v.card = detailCard{send: sendArrays, free: gpumesh.Free, blank: blankQuads}
 	return nil
+}
+
+// paletteTexture puts a palette picture (detail.Palette) on the card.
+func paletteTexture(pix []uint8) rl.Texture2D {
+	high := len(pix) / 4 / detail.PaletteWide
+	pic := &image.RGBA{Pix: pix, Stride: detail.PaletteWide * 4, Rect: image.Rect(0, 0, detail.PaletteWide, high)}
+	img := rl.NewImageFromImage(pic)
+	tex := rl.LoadTextureFromImage(img)
+	rl.UnloadImage(img)
+	if tex.ID == 0 {
+		return tex
+	}
+	// One texel is one material: never blended with the next.
+	rl.SetTextureFilter(tex, rl.FilterPoint)
+	rl.SetTextureWrap(tex, rl.WrapClamp)
+	return tex
+}
+
+// solidPalette is the palette as a texture for a shader that knows nothing
+// of grain, which is the palette's alpha: a ghost's and a thumbnail's.
+func (v *detailView) solidPalette() rl.Texture2D {
+	if v == nil || len(v.palette) == 0 {
+		return rl.Texture2D{}
+	}
+	pix := append([]uint8(nil), v.palette...)
+	for i := 3; i < len(pix); i += 4 {
+		pix[i] = 255
+	}
+	return paletteTexture(pix)
 }
 
 // sendArrays puts one vertex array of detail on the graphics card, as it
@@ -68,6 +92,17 @@ func sendArrays(a *detail.Arrays) rl.Mesh {
 	}
 	cardUpload(&gpu) // the graphics card has the only copy now
 	return gpu
+}
+
+// blankQuads makes quads of a mesh sent by sendArrays draw nothing: all their
+// corners go to one point. The rest of the mesh stays as it is, so what a
+// player takes down is gone in the same frame with no mesh made again.
+func blankQuads(m *rl.Mesh, from, n int) {
+	const quad = 6 * 3 * 4 // bytes of position
+	if m.VboID == nil || n <= 0 {
+		return
+	}
+	rl.UpdateMeshBuffer(*m, 0, make([]byte, n*quad), from*quad)
 }
 
 // close takes everything of detail off the graphics card. The shader is
@@ -101,7 +136,8 @@ func (v *detailView) draw(s *scene, flow float32) {
 	}
 	st := &v.stats
 	st.cells, st.quads, st.calls = 0, 0, 0
-	if len(v.now) == 0 || !v.loaded {
+	fits := v.fitsInView()
+	if len(v.now) == 0 && len(fits) == 0 || !v.loaded {
 		v.now = v.now[:0]
 		return
 	}
@@ -136,6 +172,18 @@ func (v *detailView) draw(s *scene, flow float32) {
 			st.calls += len(dc.sheets[side])
 		}
 	}
+	// Their light is packed as a lit block's is, in the plain look too.
+	s.setCoded(true)
+	for _, dc := range fits {
+		for _, b := range dc.fits.batches {
+			for i := range b.meshes {
+				rl.DrawMesh(b.meshes[i], v.material, dc.at)
+			}
+			st.quads += b.quads
+			st.calls += len(b.meshes)
+		}
+	}
+	s.setCoded(s.look == lit)
 	rl.SetShaderValue(shader, s.grain, []float32{0}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.flowTime, []float32{flow}, rl.ShaderUniformFloat)
 	v.now = v.now[:0]
@@ -170,6 +218,10 @@ type detailStats struct {
 	cells, quads, calls, parts int
 	// held is the cells that hold detail, as of the last frame.
 	held int
+	// click is the time of the last edit of the player's own, and mostClick
+	// the longest: the wait for the workers and the chunks made and sent
+	// again in its frame (docs/fine-building.md, "One click").
+	click, mostClick time.Duration
 	// since is when detail could first be made, and settledIn how long
 	// after that it was all there for the first time.
 	since     time.Time
@@ -220,8 +272,8 @@ func (v *detailView) line() string {
 		return "detail: off (its data could not be read)"
 	}
 	st := &v.stats
-	return fmt.Sprintf("detail %s: %d cells, %d drawn   quads %d held, %d drawn   calls %d + %d plain   job %.1f ms (most %.1f), %d called off   frame %.2f ms (most %.2f)",
-		v.quality, st.held, st.cells, v.quads, st.quads, st.calls, st.parts, ms(st.lastJob), ms(st.mostJob), st.calledOff, ms(st.last), ms(st.most))
+	return fmt.Sprintf("detail %s: %d cells, %d drawn   quads %d held, %d drawn   calls %d + %d plain   job %.1f ms (most %.1f), %d called off   frame %.2f ms (most %.2f)   click %.1f ms (most %.1f)",
+		v.quality, st.held, st.cells, v.quads, st.quads, st.calls, st.parts, ms(st.lastJob), ms(st.mostJob), st.calledOff, ms(st.last), ms(st.most), ms(st.click), ms(st.mostClick))
 }
 
 // detailBench sums what detail drew over the measured frames of -bench.
@@ -253,7 +305,7 @@ func (b *detailBench) report(v *detailView) string {
 		return "detail off: its data could not be read\n"
 	}
 	if v.quality == detail.Off {
-		return "detail off\n"
+		return fmt.Sprintf("detail off; %d quads of players' small things held\n", v.quads)
 	}
 	st := &v.stats
 	n := float64(max(b.frames, 1))
@@ -305,15 +357,19 @@ func (s *scene) tendDetail(cam *flycam.Camera) {
 	if s.detail == nil {
 		return
 	}
+	s.detail.slice = s.slice
 	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
 	fx, fy, fz := cam.Forward()
 	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
 	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
-	seen := func(c detail.Cell) bool {
+	inView := func(c detail.Cell, radius float64) bool {
 		o := c.Origin()
 		middle := [3]float64{float64(o[0]) + detail.CellSize/2, float64(o[1]) + detail.CellSize/2, float64(o[2]) + detail.CellSize/2}
-		return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, cellRadius)
+		return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
 	}
+	seen := func(c detail.Cell) bool { return inView(c, cellRadius) }
+	// A fitting may reach out of its cell by its own length.
+	s.detail.sees = func(c detail.Cell) bool { return inView(c, cellRadius+fitting.MaxSide/world.Voxels) }
 	s.detail.tend(eye, seen, s.detailBlocked, !s.loaded || s.waiting() > 0 || s.again.job != nil)
 }
 
