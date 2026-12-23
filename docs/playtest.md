@@ -30,6 +30,13 @@ from then on.
 - **Mix materials in one block.** Take a small brush (T), build with planks,
   then put brick beside them in the same block. Look at it close and from
   far. Save it as a blueprint and stamp it turned.
+- **Put a lamp on your house.** Press X, open Small Things and click a
+  lantern. Point at a wall and right click. Try a sign over a door (G turns
+  it), a barrel, and a lamp on the barrel. Left click takes one away: does
+  the wall ever break? Can a 6-year-old do it with no help?
+- **Paint a wall.** Hold N and right click with brick in hand. Try the 1/8
+  brush too. The shape must stay as it was.
+- **Undo on your land.** Ctrl+Z takes back each click, Ctrl+Y does it again.
 - **Undo from half a block.** In the workshop, stand on a block with its top
   half chipped off and press Ctrl+Z, or use Mirror and Fill. They work now.
   When a block would come into you, the game says to step out of the way.

@@ -316,6 +316,9 @@ func showMenu(g *game, what string) {
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
 	}
+	if showFine(g, what) {
+		return // #459 part 5
+	}
 	if what == "library" || what == "librarymine" {
 		// The Build Library over a mixed bar, at Blueprints with one
 		// clicked and waiting for a slot, or at My Blocks.

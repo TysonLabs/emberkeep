@@ -64,7 +64,7 @@ var guideText = [guideEntries]string{
 	guideSparring: "In the training grounds, stand in the gold ring to spar: " +
 		"a timed run against the dummy, with a score at the end.",
 	guideWorkshop: "Your own place to build, flying. Build anything, with brushes down to 1/8 of a block, " +
-		"and save it as a blueprint. Put it on your build bar from the Build Library (X), and place copies on your land.",
+		"and save it as a blueprint, small things and all. Put it on your build bar from the Build Library (X), and place copies on your land.",
 	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
 		"To place a copy, put it on your build bar from the Build Library (X), choose its slot and right-click.",
 	guideMyBlocks:     "Paint your own blocks, then use Put on bar here or the Build Library (X).",
@@ -353,6 +353,9 @@ func (s *scene) drawGuide(g *game) {
 			why = "Not inside a dungeon!"
 		}
 		k.Label(x, y+ui.ButtonHeight+8, why, ui.Small, ui.Plain, ui.TextDim)
+		if g.at.realm == proto.Land { // away, Go home has its room
+			s.drawFineHelp(x, y+ui.ButtonHeight+8+float32(ui.Small)+20)
+		}
 	case e == guideDungeons:
 		s.drawDungeonsPage(g, x, y, wide, p.Y+p.H-codexEdge-float32(ui.Small)-16)
 	case e == guideCreatures:

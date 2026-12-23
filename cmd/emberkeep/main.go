@@ -143,7 +143,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a lantern just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -571,10 +571,20 @@ type game struct {
 	chosenPlan, turn int
 	mirror           bool // the copy in hand is flipped (build.Copy)
 	left             leftHold
-	shop             shop     // the workshop menu's blueprints
-	library          library  // the Build Library (library.go, #311)
-	offer            barOffer // "Put on bar" after a toolbar save (pick.go)
-	tools            toolbar  // the workshop's toolbar (toolbar.go)
+	// Small things and paint (smallthings.go, paint.go): how the thing in
+	// hand is turned and moved, the pop of the last one placed, whether N
+	// is held, the world as last aimed at (aimWorld), and how many small
+	// things the plot has, counted again when the world changed.
+	small       smallHold
+	smallPop    smallPop
+	paint       bool
+	aimed       *world.World
+	counted     bool
+	smallOnPlot int
+	shop        shop     // the workshop menu's blueprints
+	library     library  // the Build Library (library.go, #311)
+	offer       barOffer // "Put on bar" after a toolbar save (pick.go)
+	tools       toolbar  // the workshop's toolbar (toolbar.go)
 	// The toolbar's box tools (boxtools.go): the box being chosen, whether
 	// clicks choose it, the player's copy of a box and whether it is being
 	// pasted, and how many of the room's layers are shown (0 for all).
@@ -583,11 +593,9 @@ type game struct {
 	clipboard          *build.Shape
 	slice              int
 	// Placing copies (placing.go): how far the nudge keys have moved the
-	// copy, and whether a copy was placed on the land that Ctrl+Z can take
-	// back.
-	nudge      [3]int
-	copyPlaced bool
-	guide      guide // the Game Guide's state (guide.go)
+	// copy.
+	nudge [3]int
+	guide guide // the Game Guide's state (guide.go)
 	// rpg is the Character, Inventory or Talents & Abilities menu open
 	// (rpg.go, #337), and gearNew says gear was found and Inventory has
 	// not been opened since: its button has a gold dot.
@@ -639,6 +647,9 @@ type target struct {
 	// it, where a place puts a new one. hit and before are their blocks.
 	tiny         bool
 	piece, ahead build.Piece
+	// With a small thing in hand, the world's voxel just outside the side
+	// aimed at (lookSmall).
+	voxel [3]int
 }
 
 // aimed reports whether a block is aimed at, in reach or a little out of it.
@@ -1203,7 +1214,12 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	// The line begins at the camera. In third person that can be a boom
 	// behind and above the eye, and the orange preview extends farShown past
 	// the arm's reach from the eye.
-	length := armReach + farShown + boomLength + boomLift
+	length := aimLength()
+	w := g.aimWorld()
+	g.aimed = w
+	if g.mode != fighting && !g.chip && g.smallInHand() != nil {
+		return g.lookSmall(w, from, dir)
+	}
 	// A torch or a lantern (#400) is put as a whole block whatever the
 	// brush: it has its own shape.
 	if size := g.brush; build.PieceSize(size) && !g.planning() && g.mode != fighting && !g.chip && g.block().Shape() == nil {
@@ -1211,7 +1227,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		// with a few pieces is aimed through where it is empty. The cube
 		// aimed at lines up on the grid of the brush's size, and the cube
 		// a place adds is the next one out from the face aimed at.
-		hit, before, ok := build.PickPiece(g.aimWorld(), from, dir, length)
+		hit, before, ok := build.PickPiece(w, from, dir, length)
 		if !ok {
 			return target{}
 		}
@@ -1226,7 +1242,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
 		return t
 	}
-	t.hit, t.before, at, found = view.PickPoint(g.aimWorld(), from, dir, length)
+	t.hit, t.before, at, found = view.PickPoint(w, from, dir, length)
 	if !found {
 		return target{}
 	}
@@ -1315,18 +1331,28 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	if rl.IsKeyPressed(rl.KeyT) {
 		g.brush, g.pasting = build.SmallerBrush(g.brush), false
 	}
-	if rl.IsKeyPressed(rl.KeyG) && g.planning() {
-		g.turn = (g.turn + 1) % 4
+	// G turns the copy or the small thing in hand, and J flips it.
+	g.holdSmall()
+	if rl.IsKeyPressed(rl.KeyG) {
+		g.turnHand()
+	}
+	if rl.IsKeyPressed(rl.KeyJ) {
+		g.mirrorHand()
 	}
 	g.chip = chipHeld(rl.IsKeyDown) // chipping lasts while C is held (#280)
+	g.paint = !g.chip && rl.IsKeyDown(rl.KeyN)
+	g.smallPop.left = max(0, g.smallPop.left-float64(dt))
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
 	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	g.undoKeys(ctrl, shift, rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 	if !g.planning() {
 		g.nudge = [3]int{}
 	}
-	g.nudgeKeys(rl.IsKeyPressed(rl.KeyUp), rl.IsKeyPressed(rl.KeyDown), rl.IsKeyPressed(rl.KeyLeft),
-		rl.IsKeyPressed(rl.KeyRight), rl.IsKeyPressed(rl.KeyPageUp), rl.IsKeyPressed(rl.KeyPageDown))
+	// A small thing goes on moving while an arrow is held: 3 cm is little.
+	nudged := func(key int32) bool {
+		return rl.IsKeyPressed(key) || g.smallInHand() != nil && rl.IsKeyPressedRepeat(key)
+	}
+	g.nudgeKeys(nudged(rl.KeyUp), nudged(rl.KeyDown), nudged(rl.KeyLeft), nudged(rl.KeyRight), nudged(rl.KeyPageUp), nudged(rl.KeyPageDown))
 
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
@@ -1346,7 +1372,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 			}
 		}
 	}
-	g.target = target{}
+	g.target, g.rayDir = target{}, [3]float64{} // nothing is pointed at with the mouse free
 	if captured {
 		g.target = g.look(0, 0)
 		// The middle button picks the block aimed at (#311).
@@ -1370,6 +1396,12 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	var e build.Edit
 	switch {
+	case place && g.paint:
+		e = g.paintSpot()
+	case place && g.smallInHand() != nil:
+		if g.clicks[1] { // one for each click: it does not repeat
+			e = g.placeSmall()
+		}
 	case place && g.planning() && !g.chip:
 		e = g.stamp()
 	case dig:
@@ -1387,17 +1419,24 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	sc.remesh(g.valley, e.Now())
 	sc.queue(e.Later)
 	if e.Changed > 0 {
+		g.counted = false
 		g.target = g.look(0, 0) // what was aimed at has changed
 	}
 }
 
 // leftClick is one edit of the left button: a press, or a repeat while it
 // is held. What it does is docs/fine-building.md, "The left button":
-// leftHold has the rule. The tools builder finds the fitting pointed at and
-// takes it; until then no fitting is ever first.
+// leftHold has the rule.
 func (g *game) leftClick(pressed bool) (e build.Edit) {
-	small := g.bar[g.slot].Kind == proto.BarFitting
-	if g.left.next(pressed, small, g.chip, false) != leftBreaks {
+	if g.paint {
+		g.left = leftHold{} // N paints: nothing is broken or taken by mistake
+		return e
+	}
+	_, first := g.smallFirst()
+	switch g.left.next(pressed, g.smallInHand() != nil, g.chip, first) {
+	case leftTakes:
+		return g.takeSmall()
+	case leftNothing:
 		return e
 	}
 	switch {
@@ -1482,7 +1521,7 @@ func (g *game) stamp() build.Edit {
 	if e.Changed > 0 {
 		g.tell(proto.Stamp{Slot: slot, At: c.At, Turn: c.Turn, Mirror: c.Mirror})
 		g.nudge = [3]int{}
-		g.copyPlaced = g.at.realm != proto.Workshop
+		g.counted = false
 		g.stats.placed++
 		g.buildSwing()
 	}
@@ -1506,6 +1545,9 @@ func (g *game) pieceEdit(kind buildEdit) build.Edit {
 			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush, Block: block})
 			g.stats.placed++
 			g.meet(codex.PlaceBlock, block.String())
+			if g.valley.PartAt(p.Cell[0], p.Cell[1], p.Cell[2]).Mixed() {
+				g.meet(codex.PlaceBlock, codexMixed)
+			}
 		}
 	} else {
 		p := g.target.piece
@@ -2290,10 +2332,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
 		sc.paintBlocks(g)
 		sc.preparePreview(g, float64(rl.GetFrameTime()))
+		sc.prepareSmall(g)
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
 		sc.setDaylight(g.hour(), g.daySeconds())
 		sc.loaded = loading.done()
-		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, g.preview())
+		mark := g.preview()
+		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, mark)
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end
@@ -2337,11 +2381,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawSecrets(g)                                   // #444
 					sc.drawBountyTracker(g, float64(rl.GetFrameTime())) // #451
 				}
-				brush := g.brush
-				if g.chip {
-					brush = 0
-				}
-				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced, g.library.open)
+				sc.drawBuildBar(g.barItems(), g.slot, g.barKeys(), g.at.realm != proto.Workshop, g.library.open)
 				sc.drawPartyHUD(g, ui.Rect{}, false) // #326
 				sc.drawStrip(g)                      // #337
 				sc.drawMicroBar(g)                   // #337
@@ -2356,6 +2396,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawOffer(g.offer)
 			} else if g.saidFor > 0 {
 				sc.drawSaid(g.said)
+			} else if mark != nil && mark.why != "" && !g.inMenu() && !g.busy() {
+				sc.drawSaid(mark.why) // why the small thing in hand does not go there
 			}
 			if !g.menu.open {
 				sc.drawBurstEdge(g)                                        // #367 part 4

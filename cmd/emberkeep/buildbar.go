@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -79,12 +80,32 @@ func title(name string) string {
 	return strings.ToUpper(name[:1]) + name[1:]
 }
 
+// barKey is a key and what it does, in the build bar's first line. short
+// is what it says where text does not fit; "" to leave the key out then.
+type barKey struct{ key, text, short string }
+
+// barKeys gives the keys that matter to what is in hand, the most useful
+// first: those that do not fit are left out.
+func (g *game) barKeys() []barKey {
+	undo := barKey{"Ctrl+Z", "undo", ""}
+	switch {
+	case g.chip:
+		return []barKey{{"C", "chipping: left mouse knocks pieces off", "chipping"}, undo}
+	case g.paint:
+		return []barKey{{"N", "painting: right mouse changes the block", "painting"}, undo}
+	case g.planning():
+		return []barKey{{"G", "turn", ""}, {"Arrows", "move", ""}, undo, {"J", "flip", ""}}
+	case g.smallInHand() != nil:
+		return []barKey{{"G", "turn", ""}, undo, {"J", "flip", ""}, {"Arrows", "nudge", ""}}
+	}
+	return []barKey{{"R", "brush " + build.BrushName(g.brush), ""}, undo, {"N", "paint", ""}}
+}
+
 // drawBuildBar draws the build bar: the mode, the keys that matter to the
-// chosen slot, and the 8 slots with the chosen one marked (#311). brush is
-// the size of the brush, or 0 while C is held for chipping. planning is
-// that the chosen slot places a whole build. canFight is false where there
-// is no fighting mode (the workshop): its key is not shown (#296).
-func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, canFight, undoCopy, libraryOpen bool) {
+// chosen slot (barKeys), and the 8 slots with the chosen one marked (#311).
+// canFight is false where there is no fighting mode (the workshop): its key
+// is not shown (#296).
+func (s *scene) drawBuildBar(items []barItem, chosen int, keys []barKey, canFight, libraryOpen bool) {
 	k := s.hud
 	p := planBar(barCells, k.W(), k.H())
 
@@ -92,33 +113,23 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, c
 	// The first line: which mode this is, then what the brush is doing.
 	x := p.panel.X + barPad
 	x += k.Tag(x, p.head, "BUILD MODE", ui.Gold, ui.TextOnLight) + 3*ui.Grid
-	note := func(key, text string) {
-		x += k.KeyCap(x, p.head, key) + 2*ui.Grid
-		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
-		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
-	}
 	limit := p.panel.X + p.panel.W - barPad
 	if canFight {
 		limit = s.drawModeKey(p, "Fighting mode", true)
 	}
-	if brush == 0 {
-		// The long line is for a bar wide enough to hold it beside the
-		// mode key.
-		line := "chipping: left mouse knocks pieces off"
-		if x+k.KeyCapWidth("C")+2*ui.Grid+k.Measure(line, ui.Body, ui.Strong)+4*ui.Grid > limit {
-			line = "chipping"
+	for _, n := range keys {
+		wide := func(text string) float32 {
+			return k.KeyCapWidth(n.key) + 2*ui.Grid + k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
 		}
-		note("C", line)
-	} else if planning {
-		note("G", "turn")
-		note("Arrows", "move")
-	} else {
-		note("R", "brush "+build.BrushName(brush))
-	}
-	if !canFight {
-		note("Ctrl+Z", "undo") // the workshop (#296)
-	} else if undoCopy {
-		note("Ctrl+Z", "undo copy") // the last copy placed on the land
+		text := n.text
+		if x+wide(text) > limit {
+			if text = n.short; text == "" || x+wide(text) > limit {
+				continue
+			}
+		}
+		at := x + k.KeyCap(x, p.head, n.key) + 2*ui.Grid
+		k.Label(at, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
+		x += wide(text)
 	}
 
 	for i, it := range items {
@@ -145,6 +156,9 @@ func (s *scene) drawItem(r ui.Rect, it barItem, key string, chosen bool) {
 	}
 	if it.shape != nil {
 		draw = s.thumbDraw(it.shape)
+	}
+	if it.small != nil {
+		draw = s.smallPicture(it.small)
 	}
 	s.hud.Slot(r, ui.Slot{Key: key, Selected: chosen, Draw: draw})
 	if it.plan {
@@ -187,14 +201,15 @@ func (s *scene) drawPlanBadge(slot ui.Rect) {
 type barItem struct {
 	block world.BlockID
 	name  string
-	empty bool         // nothing is drawn in it
-	shape *build.Shape // a blueprint, shown by its picture (thumbs.go)
-	plan  bool         // a blueprint slot: it stamps a whole build, and has a badge
+	empty bool          // nothing is drawn in it
+	shape *build.Shape  // a blueprint, shown by its picture (thumbs.go)
+	plan  bool          // a blueprint slot: it stamps a whole build, and has a badge
+	small *fitting.Spec // a small thing, shown by its picture (smalldraw.go)
 }
 
 // The build bar (#311): 8 slots, keys 1 to 8, each empty or holding a
 // built-in block, one of the player's own blocks or one of their
-// blueprints, side by side. The server keeps it for the player
+// blueprints or small things, side by side. The server keeps it for the player
 // (proto.SetBar, proto.Bar); a new player's is the 8 built-in blocks.
 // Choosing a blueprint slot places that blueprint (planning); any other
 // slot places blocks.
@@ -245,6 +260,13 @@ func (g *game) barItemFor(b proto.BarSlot) barItem {
 			return barItem{block: sh.Block, name: g.blueprintNames[b.Index], shape: sh, plan: true}
 		}
 		return barItem{name: "Blueprint", empty: true, plan: true}
+	case proto.BarFitting:
+		if b.Index > 0 && b.Index < int(world.FittingEnd) {
+			if s := smallKinds().Spec(world.FittingID(b.Index)); s != nil {
+				return barItem{name: s.Name, small: s}
+			}
+		}
+		return barItem{name: "Small Thing", empty: true}
 	}
 	return barItem{empty: true}
 }

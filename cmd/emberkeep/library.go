@@ -12,11 +12,13 @@ import (
 )
 
 // The Build Library (#311): one picker for everything the build bar can
-// hold, in tabs: the built-in Blocks, My Blocks and Blueprints. X (or the
+// hold, in tabs: the built-in Blocks, My Blocks,
+// Blueprints and Small Things. X (or the
 // Library button at the right end of the bar) opens it in build mode;
 // X, Esc or a click outside it closes it. The bar stays shown under it,
 // and an item goes on the bar in three ways: drag it onto a slot, click it
-// and then a slot, or point at it and press 1 to 8. See "Build Library" in
+// and then a slot, or point at it and press 1 to 8. A click on a small
+// thing puts it in hand at once and closes the Library. See "Build Library" in
 // docs/ui.md.
 
 // libraryKey opens and closes the Build Library. It was the key that
@@ -24,17 +26,18 @@ import (
 const libraryKey = "X"
 
 // libTab is a tab of the Build Library. A tab for creatures (#247) can be
-// added after Blueprints.
+// added after Small Things.
 type libTab int
 
 const (
 	libBlocks libTab = iota
 	libMine
 	libPlans
+	libSmall // #459 part 5
 	libTabs
 )
 
-var libTabNames = [libTabs]string{libBlocks: "Blocks", libMine: "My Blocks", libPlans: "Blueprints"}
+var libTabNames = [libTabs]string{libBlocks: "Blocks", libMine: "My Blocks", libPlans: "Blueprints", libSmall: "Small Things"}
 
 // library is the Build Library's state.
 type library struct {
@@ -53,6 +56,7 @@ type library struct {
 	dragging bool
 	from     [2]float32
 	scroll   int // the first row of the grid shown
+	group    int // the heading of Small Things shown, of smallGroups
 }
 
 // dragFrom is how far the pointer moves, in design units, before a press
@@ -69,7 +73,7 @@ func (g *game) toggleLibrary() {
 	if g.mode != building || g.inMenu() || g.busy() {
 		return
 	}
-	g.library = library{open: true, tab: g.library.tab}
+	g.library = library{open: true, tab: g.library.tab, group: g.library.group}
 	g.pasting = false
 }
 
@@ -102,7 +106,7 @@ func (g *game) closeLibrary() {
 	if !g.library.open {
 		return
 	}
-	g.library = library{tab: g.library.tab}
+	g.library = library{tab: g.library.tab, group: g.library.group}
 	g.settle()
 }
 
@@ -127,7 +131,8 @@ func (g *game) resetBar() {
 }
 
 // libraryItems gives what a tab holds: the built-in blocks, the player's painted
-// own blocks, or their filled blueprint slots, in slot order.
+// own blocks, their filled blueprint slots, in slot order, or the small
+// things under the heading chosen.
 func (g *game) libraryItems(t libTab) []proto.BarSlot {
 	var out []proto.BarSlot
 	switch t {
@@ -146,6 +151,10 @@ func (g *game) libraryItems(t libTab) []proto.BarSlot {
 			if sh != nil {
 				out = append(out, proto.BarSlot{Kind: proto.BarBlueprint, Index: i})
 			}
+		}
+	case libSmall:
+		if groups := smallGroups(); len(groups) > 0 {
+			out = smallItems(groups[min(max(g.library.group, 0), len(groups)-1)])
 		}
 	}
 	return out
@@ -209,6 +218,15 @@ const (
 	libAbove   = 12 // between the Library and the bar
 	libMinRows = 2
 	libMaxRows = 3
+	libTabW    = 124
+	libResetW  = 100
+)
+
+// The lines under the grid; libMore ends one when there are more rows.
+const (
+	libHint      = "Drag onto the bar, click then a slot, or point and press 1-8"
+	libSmallHint = "Click a picture, then point at your house"
+	libMore      = ". Turn the wheel for more"
 )
 
 // libraryPlan is where the Library's parts go.
@@ -219,6 +237,43 @@ type libraryPlan struct {
 	cells []ui.Rect // the grid's slots shown, rows from the top
 	rows  int
 	foot  float32
+	// The Small Things tab: its headings in a row, and larger pictures,
+	// smallCols to a row.
+	groups     []ui.Rect
+	small      []ui.Rect
+	smallRows  int
+	smallPitch float32 // from one picture to the next
+}
+
+// The Small Things tab, in design units.
+const (
+	smallCols  = 6
+	smallThumb = 88 // a picture
+	smallRow   = smallThumb + 6*ui.Grid + ui.Grid
+	smallHead  = 36 + 2*ui.Grid // the headings
+)
+
+// planSmall lays out the Small Things tab with n headings, in the room of
+// the other tabs' grid.
+func (p *libraryPlan) planSmall(n int) {
+	x, top := p.panel.X+barPad, p.panel.Y+libHead
+	inner := p.panel.W - 2*barPad
+	if n > 0 {
+		w := (inner - float32(n-1)*ui.BarGap) / float32(n)
+		for i := range n {
+			p.groups = append(p.groups, ui.Rect{X: x + float32(i)*(w+ui.BarGap), Y: top, W: w, H: 36})
+		}
+	}
+	p.smallRows = max(1, int((float32(p.rows*libRow)-smallHead)/smallRow))
+	p.smallPitch = inner / smallCols
+	for r := range p.smallRows {
+		for c := range smallCols {
+			p.small = append(p.small, ui.Rect{
+				X: x + float32(c)*p.smallPitch + (p.smallPitch-smallThumb)/2,
+				Y: top + smallHead + float32(r*smallRow), W: smallThumb, H: smallThumb,
+			})
+		}
+	}
 }
 
 // planLibrary lays the Library out above a bar on a screen of w by h.
@@ -233,9 +288,9 @@ func planLibrary(w, h float32) libraryPlan {
 	p.panel = ui.Rect{X: bar.panel.X, Y: bar.panel.Y - libAbove - height, W: bar.panel.W, H: height}
 	x := p.panel.X + barPad
 	for t := range p.tabs {
-		p.tabs[t] = ui.Rect{X: x + float32(t)*(132+ui.BarGap), Y: p.panel.Y + 48, W: 132, H: 36}
+		p.tabs[t] = ui.Rect{X: x + float32(t)*(libTabW+ui.BarGap), Y: p.panel.Y + 48, W: libTabW, H: 36}
 	}
-	p.reset = ui.Rect{X: p.panel.X + p.panel.W - barPad - 120, Y: p.panel.Y + 48, W: 120, H: 36}
+	p.reset = ui.Rect{X: p.panel.X + p.panel.W - barPad - libResetW, Y: p.panel.Y + 48, W: libResetW, H: 36}
 	top := p.panel.Y + libHead
 	for r := range rows {
 		for c := range libCols {
@@ -246,6 +301,7 @@ func planLibrary(w, h float32) libraryPlan {
 		}
 	}
 	p.foot = top + float32(rows*libRow) + 8
+	p.planSmall(len(smallGroups()))
 	return p
 }
 
@@ -289,19 +345,29 @@ func (s *scene) drawLibrary(g *game) {
 			shortcut = "+ Open Workshop"
 		}
 	}
+	boxes, cols, rows, pitch := p.cells, libCols, p.rows, float32(ui.SlotSize+ui.BarGap)
+	if lib.tab == libSmall {
+		for i, name := range smallGroups() {
+			if k.Choice(p.groups[i], name, ui.Quiet, lib.group == i) && lib.group != i {
+				lib.group, lib.scroll, lib.holding = i, 0, false
+				items = g.libraryItems(lib.tab)
+			}
+		}
+		boxes, cols, rows, pitch = p.small, smallCols, p.smallRows, p.smallPitch
+	}
 	cells := len(items)
 	if shortcut != "" {
 		cells++
 	}
-	maxScroll := max(0, (cells+libCols-1)/libCols-p.rows)
+	maxScroll := max(0, (cells+cols-1)/cols-rows)
 	if wheel := rl.GetMouseWheelMove(); wheel != 0 && p.panel.Has(mx, my) {
 		lib.scroll -= int(wheel)
 	}
 	lib.scroll = min(max(lib.scroll, 0), maxScroll)
-	first := lib.scroll * libCols
+	first := lib.scroll * cols
 	var hover proto.BarSlot
 	hovering := false
-	for i, r := range p.cells {
+	for i, r := range boxes {
 		n := first + i
 		if n >= len(items) {
 			if n == len(items) && shortcut != "" {
@@ -312,14 +378,17 @@ func (s *scene) drawLibrary(g *game) {
 		it := items[n]
 		chosen := lib.holding && lib.held == it
 		s.drawItem(r, g.barItemFor(it), "", chosen)
-		name, colour := fitText(k, g.barItemFor(it).name, ui.SlotSize+ui.BarGap-2), ui.TextDim
+		name, colour := fitText(k, g.barItemFor(it).name, pitch-2), ui.TextDim
 		if chosen {
 			colour = ui.Gold
 		}
 		w := k.Measure(name, ui.Small, ui.Plain)
-		k.Label(r.X+(ui.SlotSize-w)/2, r.Y+ui.SlotSize+ui.Grid, name, ui.Small, ui.Plain, colour)
+		k.Label(r.X+(r.W-w)/2, r.Y+r.H+ui.Grid, name, ui.Small, ui.Plain, colour)
 		if r.Has(mx, my) {
 			hover, hovering = it, true
+			if whole := g.barItemFor(it).name; lib.tab == libSmall && name != whole {
+				k.Tooltip(r, whole, "") // the name did not fit under it
+			}
 			if pressed {
 				lib.pressed, lib.pressing, lib.dragging, lib.from = it, true, false, [2]float32{mx, my}
 			}
@@ -335,8 +404,14 @@ func (s *scene) drawLibrary(g *game) {
 	g.libraryKeys(hover, hovering, func(i int) bool { return rl.IsKeyPressed(int32(rl.KeyOne + i)) })
 
 	// The line under the grid: what to do next.
-	hint := "Drag onto the bar, click then a slot, or point and press 1-8"
+	hint := libHint
 	colour := ui.TextDim
+	if lib.tab == libSmall {
+		hint = libSmallHint
+	}
+	if maxScroll > lib.scroll {
+		hint += libMore
+	}
 	if lib.holding {
 		hint, colour = "Click a slot 1-8", ui.Cream
 	}
@@ -368,6 +443,9 @@ func (s *scene) drawLibrary(g *game) {
 	switch {
 	case lib.dragging && slot >= 0:
 		g.putOnBar(slot, lib.pressed)
+	case lib.pressing && !lib.dragging && p.panel.Has(mx, my) && lib.pressed.Kind == proto.BarFitting:
+		g.chooseSmall(lib.pressed)
+		return
 	case lib.pressing && !lib.dragging && p.panel.Has(mx, my):
 		if lib.holding && lib.held == lib.pressed {
 			lib.holding = false // a second click lets it go

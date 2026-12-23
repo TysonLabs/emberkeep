@@ -104,12 +104,15 @@ and your hexagon, and cross ponds on plank bridges.
 | Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
-| Middle mouse button | Pick the block you aim at: a building block or one of your own blocks. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once | Pick a slot of the build bar |
+| Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once | Pick a slot of the build bar |
 | Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) | The same |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
-| G | With a blueprint's slot chosen: turn the blueprint a quarter turn | The same |
+| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J) | The same |
+| Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm | The same |
+| Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays | The same |
+| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop | The same |
 | B | Change between build mode and fighting mode | The same |
 | Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Beside your hearth it opens the Hearth. Not during a Sparring run | The same |
 | P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its perks | The same |
@@ -156,7 +159,9 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
 | R, T | Make the brush bigger (R) or smaller (T) |
 | X | Open or close the Build Library |
-| G | With a blueprint's slot chosen: turn the blueprint a quarter turn |
+| G, J | With a blueprint or a small thing in hand: turn it (G) or flip it (J) |
+| Hold N | Paint with the right mouse button: change a block and keep its shape |
+| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again |
 | Hold C | Chip instead of breaking whole blocks |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
@@ -322,10 +327,19 @@ The sun does not move yet.
   of 4 by 4 by 4. Their cubes line up inside a block, so two side by side
   never overlap. Right mouse adds a cube of the chosen block on the face
   you aim at, and left mouse takes away the one you aim at. You can build
-  small cubes in the air, or add them to a block that has lost some. A
-  block holds small cubes of one kind only, so brick cannot go into a stone
-  block that has lost pieces: the preview shows orange. A block that is
-  filled up becomes a normal block again.
+  small cubes in the air, or add them to a block that has lost some. One
+  block can hold small cubes of up to 16 kinds: put another block on the
+  bar and place it beside the first. A block that is filled up with one
+  kind becomes a normal block again.
+- **Paint**: hold N and right click to change what you point at to the block
+  in your hand. The shape stays as it was. It works with every brush.
+- **Small Things** are lamps, signs, doors, flowers and friends, made of
+  3 cm pieces. Press X, open **Small Things** and click a picture. Point at
+  a wall, the floor or a ceiling: a see-through one shows where it goes.
+  Right click to put it there. G turns it, J flips it, and the arrow keys,
+  Page Up and Page Down move it 3 cm. An orange one cannot go there, and a
+  line says why. Left click takes a small thing away, and never breaks the
+  blocks behind it. Some stand on others: a lamp on a barrel.
 - You stand on small cubes and bump into them, one by one: on chipped
   ground you walk at the height of what is left.
 - A place grows out from the face you aim at. A break digs into the face
@@ -336,18 +350,19 @@ The sun does not move yet.
 - A press breaks or places at once. Holding the button repeats 5 times a
   second.
 - The build bar, at the bottom of the screen, has 8 slots. Each can hold a
-  block, one of **My Blocks** (your own painted blocks) or a **blueprint**,
-  side by side. A new player's bar holds planks, brick, stone, dirt, grass,
+  block, one of **My Blocks** (your own painted blocks), a **blueprint** or
+  a **small thing**, side by side. A new player's bar holds planks, brick, stone, dirt, grass,
   sand, log and leaves. Each slot shows its key and its name, and the
   chosen slot has a gold outline. A blueprint's slot shows a picture of the
   build and a small house in its corner: choosing it places the whole
   build. The line above the slots shows the brush size ("brush 1/8" to
-  "brush 8"), or G turn and Arrows move for a blueprint, or that you are
-  chipping while C is held. Blocks are unlimited for now. The server keeps
+  "brush 8"), or the keys that turn, move and flip a blueprint or a small
+  thing, or that you are chipping (C) or painting (N). Blocks are unlimited for now. The server keeps
   your bar, so it is the same next time you play.
 - The **Build Library** (press **X**, or click **Library** at the right
-  end of the bar) chooses what is on your bar. It has three tabs:
-  **Blocks**, **My Blocks** and **Blueprints**. Put an item on the bar in
+  end of the bar) chooses what is on your bar. It has four tabs:
+  **Blocks**, **My Blocks**, **Blueprints** and **Small Things**. A click on
+  a small thing puts it in your hand at once and closes the Library. Put an item on the bar in
   any of three ways: drag it onto a slot; click it, then click a slot;
   or point at it and press 1 to 8. **Reset bar** puts the 8 blocks back.
   **+ Paint new block** opens the painter, and **+ Open Workshop** takes
@@ -673,9 +688,9 @@ it on your land as many times as you like.
    solid block where anyone stands. Small cubes are copied too, and turn
    with their block. Nothing solid, not even one small cube, goes where
    anyone stands.
-6. Placed it in the wrong spot? Press **Ctrl+Z** to take back the last
-   copy you placed on your land. This works once, for the last copy, and
-   keeps any block you changed since.
+6. Placed it in the wrong spot? Press **Ctrl+Z**. It takes back your last
+   building steps on your land, one at a time, copies too. **Ctrl+Y** does
+   them again.
 
 **To change a blueprint:** in your workshop, press Tab, click its slot, and
 click **Load**. It is put back in the workshop where you built it, in

@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -37,20 +38,24 @@ func TestTheNudgeKeysMoveTheCopyAsTheCameraLooks(t *testing.T) {
 	}
 }
 
-func TestCtrlZOnTheLandTakesBackTheLastCopyOnce(t *testing.T) {
-	link := new(said)
-	g := &game{link: link, at: travel{realm: proto.Land}}
-	g.undoKeys(true, false, true, false) // nothing placed
-	g.copyPlaced = true
-	g.undoKeys(true, false, true, false)
-	g.undoKeys(true, false, true, false)
-	if len(link.asked) != 1 || link.asked[0] != (proto.Undo{}) || g.copyPlaced {
-		t.Errorf("asked %#v", link.asked)
-	}
-	g.copyPlaced = true
-	g.undoKeys(true, false, false, true) // Ctrl+Y: no redo on the land
-	if len(link.asked) != 1 {
-		t.Errorf("redo on the land asked %#v", link.asked[1:])
+func TestUndoAndRedoWorkOnTheLandAsInTheWorkshop(t *testing.T) {
+	for _, realm := range []int{proto.Land, proto.Workshop, proto.Grounds} {
+		link := new(said)
+		g := &game{link: link, at: travel{realm: realm}}
+		g.markStep(true, [2]bool{false, true})
+		g.markStep(false, [2]bool{false, true}) // the mouse is free
+		g.markStep(true, [2]bool{})             // held, not pressed
+		g.undoKeys(true, false, true, false)
+		g.undoKeys(true, false, false, true)
+		g.undoKeys(true, true, true, false)
+		g.undoKeys(false, false, true, true)
+		want := []proto.Request{proto.EditStep{}, proto.Undo{}, proto.Redo{}, proto.Redo{}}
+		if realm == proto.Grounds {
+			want = nil // nobody builds there
+		}
+		if !slices.Equal(link.asked, want) {
+			t.Errorf("in world %d: asked %#v", realm, link.asked)
+		}
 	}
 }
 
