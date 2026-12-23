@@ -1,28 +1,35 @@
 {
   "$schema_version": 1,
   "name": "great_hall_larder_sign_14",
-  "size": [12, 14, 2],
-  "anchor": [6, 0, 0],
+  "size": [20, 20, 2],
+  "anchor": [10, 0, 0],
   "passable": true,
   "palette": [
     {"key": "a", "colour": "#80542e"},
-    {"key": "b", "colour": "#2a2230"},
-    {"key": "c", "colour": "#ece2ca"}
+    {"key": "b", "colour": "#ece2ca"},
+    {"key": "c", "colour": "#3e64ac"},
+    {"key": "d", "colour": "#603c21"}
   ],
   "layers": [
-    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"],
-    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"],
-    ["aabbbbccccaa", "aabbbbccccaa"],
-    ["aabbbbccccaa", "aabbbbccccaa"],
-    ["aabbbbccbbaa", "aabbbbccbbaa"],
-    ["aabbbbccbbaa", "aabbbbccbbaa"],
-    ["aaccbbccbbaa", "aaccbbccbbaa"],
-    ["aaccbbccbbaa", "aaccbbccbbaa"],
-    ["aaccbbccbbaa", "aaccbbccbbaa"],
-    ["aaccbbccbbaa", "aaccbbccbbaa"],
-    ["aaccbbbbbbaa", "aaccbbbbbbaa"],
-    ["aaccbbbbbbaa", "aaccbbbbbbaa"],
-    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"],
-    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"]
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["aabbccbbbbbbbbccbbaa", "aabdccdbbbbbbdccdbaa"],
+    ["aabbccbbbbbbbbccbbaa", "aaddccddbbbbddccddaa"],
+    ["aaccccccbbbbccccccaa", "aaccccccdbbdccccccaa"],
+    ["aaccccccbbbbccccccaa", "aaccccccdbbdccccccaa"],
+    ["aabbccccbbbbbbccccaa", "aaddccccdbbbddccccaa"],
+    ["aabbccccbbbbbbccccaa", "aabdccccdbbbbdccccaa"],
+    ["aabbbbccbbbbbbbbccaa", "aabbddccdbbbbbddccaa"],
+    ["aabbbbccbbbbbbbbccaa", "aabbbdccdbbbbbbdccaa"],
+    ["aabbbbccbbbbbbbbccaa", "aabbbdccdbbbbbbdccaa"],
+    ["aabbbbccbbbbbbbbccaa", "aabbbdccdbbbbbbdccaa"],
+    ["aabbbbccbbbbbbbbccaa", "aabbbdccdbbbbbbdccaa"],
+    ["aabbbbccbbbbbbbbccaa", "aabbbdccddddddddccaa"],
+    ["aabbbbccccccccccccaa", "aabbbdccccccccccccaa"],
+    ["aabbbbccccccccccccaa", "aabbbdccccccccccccaa"],
+    ["aabbbbccccccccccccaa", "aabbbdccccccccccccaa"],
+    ["aabbbbccccccccccccaa", "aabbbdccccccccccccaa"],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"]
   ]
 }

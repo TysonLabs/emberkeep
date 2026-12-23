@@ -1,8 +1,8 @@
 {
   "$schema_version": 1,
   "name": "great_hall_lantern_paper",
-  "size": [14, 20, 14],
-  "anchor": [6, 19, 6],
+  "size": [14, 21, 14],
+  "anchor": [6, 20, 6],
   "passable": true,
   "palette": [
     {"key": "a", "colour": "#a0762a"},
@@ -25,6 +25,7 @@
     ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
     ["..cccccccccc..", "..cccccccccc..", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "..cccccccccc..", "..cccccccccc.."],
     ["..cccccccccc..", "..cccccccccc..", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "cccccccccccccc", "..cccccccccc..", "..cccccccccc.."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
     ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
     ["..............", "..............", "..............", ".....aaaa.....", ".....aaaa.....", "...aaaaaaaa...", "...aaaaaaaa...", "...aaaaaaaa...", "...aaaaaaaa...", ".....aaaa.....", ".....aaaa.....", "..............", "..............", ".............."],
     ["..............", "..............", "..............", ".....aaaa.....", ".....aaaa.....", "...aaaaaaaa...", "...aaaaaaaa...", "...aaaaaaaa...", "...aaaaaaaa...", ".....aaaa.....", ".....aaaa.....", "..............", "..............", ".............."],
