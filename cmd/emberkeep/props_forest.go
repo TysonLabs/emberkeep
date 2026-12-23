@@ -122,7 +122,7 @@ func forestAt(w *world.World, x, z int) (forestThing, bool) {
 		{"trees_fallen_log", 0.012},
 		{"trees_stump", 0.005},
 		{"fall_nest", 0.0004},
-		{"trees_sapling", 0.003},
+		{"trees_sapling", 0.001},
 		{"mushrooms", 0.002},
 		{"trees_toadstools", 0.005},
 		{"trees_glowcaps", among(2, 0.006)}, // under beeches

@@ -11,14 +11,14 @@ import (
 
 // The chances of the pieces: one in so many.
 const (
-	treesDoorOneIn   = 9   // trees that are a mouse's home
-	treesWindowOneIn = 5   // logs of such a tree, up its trunk
-	treesStoolOneIn  = 5   // roots with toadstools beside them
-	treesTrunkOneIn  = 11  // logs of a trunk with brackets, and as many with ivy
-	treesSprayOneIn  = 9   // sides of leaves with a spray
-	treesTuftOneIn   = 20  // tops of leaves with a tuft
-	treesHangOneIn   = 24  // undersides of leaves with a sprig hanging
-	treesNestOneIn   = 300 // tops of leaves with a nest
+	treesDoorOneIn   = 9    // trees that are a mouse's home
+	treesWindowOneIn = 5    // logs of such a tree, up its trunk
+	treesStoolOneIn  = 5    // roots with toadstools beside them
+	treesTrunkOneIn  = 11   // logs of a trunk with brackets, and as many with ivy
+	treesSprayOneIn  = 9    // sides of leaves with a spray
+	treesTuftOneIn   = 20   // tops of leaves with a tuft
+	treesHangOneIn   = 24   // undersides of leaves with a sprig hanging
+	treesNestOneIn   = 1200 // tops of leaves with a nest
 )
 
 // treesOn puts a piece whose anchor is the middle of its back against a
