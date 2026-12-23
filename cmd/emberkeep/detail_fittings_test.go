@@ -444,6 +444,27 @@ func TestTheLibrarysPictureOfASmallThing(t *testing.T) {
 	}
 }
 
+// Cells of fittings are drawn in a fixed order. Fittings may overlap across
+// cells, so map iteration must not decide which coplanar face wins.
+func TestFittingsInViewHaveAFixedOrder(t *testing.T) {
+	v := &detailView{cells: map[detail.Cell]*detailCell{}}
+	for i := range 48 {
+		c := detail.Cell{47 - i, (i * 17) % 11, (i * 29) % 13}
+		v.cells[c] = &detailCell{cell: c, fits: &cellFits{batches: []fitBatch{{quads: 1}}}}
+	}
+	for range 64 { // map iteration begins at different buckets across calls
+		got := v.fitsInView()
+		if len(got) != len(v.cells) {
+			t.Fatalf("%d cells in view, want %d", len(got), len(v.cells))
+		}
+		for i := 1; i < len(got); i++ {
+			if !cellBefore(got[i-1].cell, got[i].cell) {
+				t.Fatalf("cells are not in fixed order at %v, %v", got[i-1].cell, got[i].cell)
+			}
+		}
+	}
+}
+
 // BenchmarkOneClick is the whole of a click of the player's own in the frame:
 // the jobs called off, the chunks to draw at once made side by side, and the
 // small thing. It leaves out the graphics card. The house is that of

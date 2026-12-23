@@ -355,5 +355,17 @@ func (v *detailView) fitsInView() []*detailCell {
 			out = append(out, dc)
 		}
 	}
+	// Fittings may overlap (CanPlaceFitting allows it), so their draw order
+	// must not be the iteration order of the cells map: coplanar faces would
+	// otherwise change which colour wins from one frame or machine to another.
+	slices.SortFunc(out, func(a, b *detailCell) int {
+		switch {
+		case cellBefore(a.cell, b.cell):
+			return -1
+		case cellBefore(b.cell, a.cell):
+			return 1
+		}
+		return 0
+	})
 	return out
 }
