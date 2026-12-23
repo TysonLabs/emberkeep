@@ -2,6 +2,17 @@ package world
 
 import "testing"
 
+// partsOf counts the blocks of a world that have a Part.
+func partsOf(w *World) int {
+	n := 0
+	for _, c := range w.chunks {
+		if c != nil {
+			n += len(c.parts)
+		}
+	}
+	return n
+}
+
 func TestCarveTakesPiecesAndSetMakesWhole(t *testing.T) {
 	w := new(World)
 	w.Set(40, 10, 40, Stone)
@@ -36,20 +47,15 @@ func TestCarveTakesPiecesAndSetMakesWhole(t *testing.T) {
 	if took := w.Carve(40, 10, 40, func(_, _, _ int) bool { return true }); took != Parts*Parts*Parts {
 		t.Errorf("took %d, want all", took)
 	}
-	if w.At(40, 10, 40) != Air || w.PartAt(40, 10, 40) != nil || len(w.parts) != 0 {
+	if w.At(40, 10, 40) != Air || w.PartAt(40, 10, 40) != nil || partsOf(w) != 0 {
 		t.Error("a block with nothing left is not plain air")
 	}
 	// The same when the last pieces go from a block that had lost some.
 	w.Set(40, 10, 40, Stone)
 	w.Carve(40, 10, 40, func(sx, _, _ int) bool { return sx == 0 })
 	w.Carve(40, 10, 40, func(_, _, _ int) bool { return true })
-	if w.At(40, 10, 40) != Air || w.PartAt(40, 10, 40) != nil || len(w.parts) != 0 {
+	if w.At(40, 10, 40) != Air || w.PartAt(40, 10, 40) != nil || partsOf(w) != 0 {
 		t.Error("a parted block with nothing left is not plain air")
-	}
-	for i, n := range w.parted {
-		if n != 0 {
-			t.Fatalf("chunk %d still counts %d parted blocks", i, n)
-		}
 	}
 }
 

@@ -5,7 +5,8 @@ import "testing"
 // BenchmarkTwelveMixedPlots packs the chunks of 12 plots of 20 houses, every
 // block of 4 types (as TestWhatAPlotCosts of internal/server has one). "save"
 // is what a snapshot does on the server's own loop, where every player waits
-// for it, once a minute; "join" is what a keeper who joins is sent. The
+// for it, once a minute; "join" is what a keeper who joins is sent. Both
+// have no bytes kept from before; "again" is with every chunk's kept. The
 // limits are in docs/fine-building.md, "What the server may spend".
 func BenchmarkTwelveMixedPlots(b *testing.B) {
 	w, seed := new(World), uint32(1)
@@ -28,14 +29,24 @@ func BenchmarkTwelveMixedPlots(b *testing.B) {
 		}
 	}
 	at := w.StoredChunks()
-	for name, pack := range map[string]func(c [3]int) []byte{
-		"save": func(c [3]int) []byte { return w.AppendRuns(nil, c[0], c[1], c[2]) },
-		"join": func(c [3]int) []byte { return w.AppendChunk(nil, c[0], c[1], c[2]) },
-	} {
-		b.Run(name, func(b *testing.B) {
+	save := func(c [3]int) { w.AppendRuns(nil, c[0], c[1], c[2]) }
+	join := func(c [3]int) { w.AppendChunk(nil, c[0], c[1], c[2]) }
+	for _, k := range []struct {
+		name string
+		pack func(c [3]int)
+		cold bool
+	}{{"save", save, true}, {"join", join, true}, {"save again", save, false}, {"join again", join, false}} {
+		b.Run(k.name, func(b *testing.B) {
 			for b.Loop() {
+				if k.cold {
+					b.StopTimer()
+					for _, c := range at {
+						w.Chunk(c[0], c[1], c[2]).touch()
+					}
+					b.StartTimer()
+				}
 				for _, c := range at {
-					pack(c)
+					k.pack(c)
 				}
 			}
 			b.ReportMetric(float64(len(at)), "chunks")

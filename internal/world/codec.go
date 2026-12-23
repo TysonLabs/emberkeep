@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"math/bits"
-	"sort"
 	"sync"
 )
 
@@ -224,32 +223,66 @@ func chunkAt(cx, cy, cz int) (int, bool) {
 	return (cy*WorldChunksZ+cz)*WorldChunksX + cx, true
 }
 
-// partsIn lists the blocks of a chunk that have lost pieces, by their place
-// among the chunk's blocks, in order.
-func (w *World) partsIn(i, cx, cy, cz int) []int {
-	if w.parted[i] == 0 {
-		return nil
-	}
-	out := make([]int, 0, w.parted[i])
-	for k := range w.parts {
-		x, y, z := int(k[0]), int(k[1]), int(k[2])
-		if x/ChunkSize == cx && y/ChunkSize == cy && z/ChunkSize == cz {
-			out = append(out, index(x%ChunkSize, y%ChunkSize, z%ChunkSize))
-		}
-	}
-	sort.Ints(out)
-	return out
-}
-
 // AppendChunk writes the chunk at chunk coordinates onto the end of dst, and
 // returns the longer slice. A chunk outside the world, or one that has only
-// ever held Air, is written as a chunk of Air.
+// ever held Air, is written as a chunk of Air. The chunk keeps its bytes
+// until it changes, so writing it again only copies them.
 func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
-	start := len(dst)
-	dst = w.AppendRuns(dst, cx, cy, cz)
-	runs := dst[start+1:]
+	c, runs := w.writtenRuns(cx, cy, cz)
+	if c == nil {
+		return append(dst, pack(runs)...)
+	}
+	was := c.written.Load()
+	if was == nil || was.sent == nil {
+		was = &written{runs, pack(runs)}
+		c.written.Store(was)
+	}
+	return append(dst, was.sent...)
+}
+
+// AppendRuns writes the chunk as AppendChunk does, but always in runsForm,
+// unpacked: for a save, which is packed whole.
+func (w *World) AppendRuns(dst []byte, cx, cy, cz int) []byte {
+	_, runs := w.writtenRuns(cx, cy, cz)
+	return append(dst, runs...)
+}
+
+// writtenRuns gives a chunk in runsForm, bytes that must not be changed,
+// and the Chunk that keeps them, or nil for a chunk of a few bytes, which
+// is not worth keeping. Several goroutines may ask at once while nothing
+// writes to the world: each makes the same bytes.
+func (w *World) writtenRuns(cx, cy, cz int) (*Chunk, []byte) {
+	i, in := chunkAt(cx, cy, cz)
+	if !in {
+		return nil, appendRuns(nil, new(Chunk), nil)
+	}
+	c, m := w.chunks[i], w.fittings[int32(i)]
+	if c == nil {
+		c = new(Chunk) // all Air
+	}
+	if _, one := c.Uniform(); one && len(c.parts) == 0 && len(m) == 0 {
+		return nil, appendRuns(nil, c, m)
+	}
+	if was := c.written.Load(); was != nil {
+		return c, was.runs
+	}
+	scratch := scratches.Get().(*[]byte)
+	*scratch = appendRuns((*scratch)[:0], c, m)
+	runs := bytes.Clone(*scratch)
+	scratches.Put(scratch)
+	c.written.Store(&written{runs: runs})
+	return c, runs
+}
+
+// scratches are buffers to write a chunk in before its length is known.
+var scratches = sync.Pool{New: func() any { return new([]byte) }}
+
+// pack gives what AppendChunk writes for a chunk in runsForm: the same bytes
+// when they do not pack shorter.
+func pack(form []byte) []byte {
+	runs := form[1:]
 	if len(runs) < packMin {
-		return dst
+		return form
 	}
 	var packed bytes.Buffer
 	packed.Grow(len(runs) / 2)
@@ -261,72 +294,89 @@ func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
 	var length [binary.MaxVarintLen64]byte
 	k := binary.PutUvarint(length[:], uint64(len(runs)))
 	if k+packed.Len() >= len(runs) {
-		return dst
+		return form
 	}
-	dst = append(dst[:start], packedForm)
-	dst = append(dst, length[:k]...)
-	return append(dst, packed.Bytes()...)
+	out := make([]byte, 0, 1+k+packed.Len())
+	out = append(append(out, packedForm), length[:k]...)
+	return append(out, packed.Bytes()...)
 }
 
-// AppendRuns writes the chunk as AppendChunk does, but always in runsForm,
-// unpacked: for a save, which is packed whole.
-func (w *World) AppendRuns(dst []byte, cx, cy, cz int) []byte {
+// appendRuns writes a chunk and its fittings in runsForm.
+func appendRuns(dst []byte, c *Chunk, m fittingMap) []byte {
 	dst = append(dst, runsForm)
-	i, in := chunkAt(cx, cy, cz)
-	if !in {
-		dst = append(dst, orderX)
-		dst = binary.AppendUvarint(dst, uint64(Air))
-		dst = binary.AppendUvarint(dst, chunkBlocks)
-		return append(dst, 0, 0)
-	}
-	c := w.chunks[i]
-	if c == nil {
-		c = new(Chunk) // all Air
-	}
 	if b, one := c.Uniform(); one {
 		dst = append(dst, orderX)
 		dst = binary.AppendUvarint(dst, uint64(b))
 		dst = binary.AppendUvarint(dst, chunkBlocks)
-		return w.appendParts(dst, i, cx, cy, cz)
+		return appendParts(dst, c, m)
 	}
 	order := fewestRuns(c)
 	dst = append(dst, byte(order))
 	t := &scans[order]
-	run, last := 1, c.get(int(t[0]))
-	raw := len(c.custom) == 0 // every block is its stored byte
-	for _, i := range t[1:] {
-		b := BlockID(c.blocks[i])
-		if !raw {
-			b = c.get(int(i))
-		}
-		if b != last {
-			dst = binary.AppendUvarint(dst, uint64(last))
-			dst = binary.AppendUvarint(dst, uint64(run))
-			run, last = 0, b
-		}
-		run++
+	run := func(b BlockID, n int) {
+		dst = binary.AppendUvarint(dst, uint64(b))
+		dst = binary.AppendUvarint(dst, uint64(n))
 	}
-	dst = binary.AppendUvarint(dst, uint64(last))
-	dst = binary.AppendUvarint(dst, uint64(run))
-	return w.appendParts(dst, i, cx, cy, cz)
+	from := 0 // where the run began
+	if len(c.custom) > 0 {
+		last := c.get(int(t[0]))
+		for k := 1; k < chunkBlocks; k++ {
+			if b := c.get(int(t[k])); b != last {
+				run(last, k-from)
+				from, last = k, b
+			}
+		}
+		run(last, chunkBlocks-from)
+		return appendParts(dst, c, m)
+	}
+	// Every block is its stored byte: look for the ends of the runs eight
+	// bytes at a time, in the order they go.
+	line := c.blocks
+	if order != orderX {
+		line = new([chunkBlocks]uint8)
+		for k, i := range t {
+			line[k] = c.blocks[i]
+		}
+	}
+	for from < chunkBlocks {
+		to := from + 1
+		all := uint64(line[from]) * 0x0101010101010101
+		for to < chunkBlocks {
+			if to+8 > chunkBlocks {
+				if line[to] != line[from] {
+					break
+				}
+				to++
+				continue
+			}
+			if odd := binary.LittleEndian.Uint64(line[to:]) ^ all; odd != 0 {
+				to += bits.TrailingZeros64(odd) / 8
+				break
+			}
+			to += 8
+		}
+		run(BlockID(line[from]), to-from)
+		from = to
+	}
+	return appendParts(dst, c, m)
 }
 
 // appendParts writes the Parts and the fittings of the chunk's blocks, as
 // AppendChunk does after the runs.
-func (w *World) appendParts(dst []byte, i, cx, cy, cz int) []byte {
-	parted := w.partsIn(i, cx, cy, cz)
-	dst = binary.AppendUvarint(dst, uint64(len(parted)))
-	for _, at := range parted {
-		x, y, z := at%ChunkSize, at/(ChunkSize*ChunkSize), at/ChunkSize%ChunkSize
-		p := w.parts[[3]int32{int32(cx*ChunkSize + x), int32(cy*ChunkSize + y), int32(cz*ChunkSize + z)}]
-		dst = append(dst, byte(at), byte(at>>8))
-		dst = appendPart(dst, p)
+func appendParts(dst []byte, c *Chunk, m fittingMap) []byte {
+	dst = binary.AppendUvarint(dst, uint64(len(c.parts)))
+	if len(c.parts) > 0 {
+		for _, at := range homes(c.parts) {
+			dst = append(dst, byte(at), byte(at>>8))
+			dst = appendPart(dst, c.parts[at])
+		}
 	}
-	m := w.fittings[int32(i)]
 	dst = binary.AppendUvarint(dst, uint64(len(m)))
-	for _, at := range homes(m) {
-		dst = append(dst, byte(at), byte(at>>8))
-		dst = appendFittings(dst, m[at])
+	if len(m) > 0 {
+		for _, at := range homes(m) {
+			dst = append(dst, byte(at), byte(at>>8))
+			dst = appendFittings(dst, m[at])
+		}
 	}
 	return dst
 }
@@ -345,8 +395,8 @@ func kindBits(n int) int {
 // appendPart writes a Part (see the form at the top).
 func appendPart(dst []byte, p *Part) []byte {
 	n, full := 1, p.Full()
-	if p.mix != nil {
-		n = p.mix.n
+	if p.mix != "" {
+		n = p.mix.n()
 	}
 	tag := byte(n)
 	if full {
@@ -359,21 +409,20 @@ func appendPart(dst []byte, p *Part) []byte {
 	if n == 1 {
 		return dst
 	}
-	for _, b := range p.mix.kinds[1:n] {
-		dst = binary.AppendUvarint(dst, uint64(b))
+	for k := 1; k < n; k++ {
+		dst = binary.AppendUvarint(dst, uint64(p.mix.kind(k)))
 	}
-	wide := kindBits(n)
-	if wide == 4 {
-		return append(dst, p.mix.at[:]...)
+	return append(dst, p.mix.at()...)
+}
+
+// uvarint reads a number as binary.AppendUvarint writes it. size is 0 when
+// there is none, or it is written longer than it need be.
+func uvarint(data []byte) (v uint64, size int) {
+	v, size = binary.Uvarint(data)
+	if size <= 0 || size > 1 && data[size-1] == 0 {
+		return 0, 0
 	}
-	var v byte
-	for i := range AllPieces {
-		v |= byte(p.mix.index(i)) << (i * wide % 8)
-		if (i+1)*wide%8 == 0 {
-			dst, v = append(dst, v), 0
-		}
-	}
-	return dst
+	return v, size
 }
 
 // readPart reads the Part of a block of type main from the start of data,
@@ -391,60 +440,57 @@ func readPart(data []byte, main BlockID) (*Part, []byte, error) {
 	if !main.Opaque() {
 		return nil, nil, badChunk("a block that cannot lose pieces has lost some")
 	}
-	p := wholePart()
+	there := *wholeBits
 	if !full {
 		if len(data) < partBytes {
 			return short()
 		}
-		p.left = 0
-		copy(p.bits[:], data)
-		for _, b := range p.bits {
-			p.left += bits.OnesCount8(b)
-		}
-		data = data[partBytes:]
+		data = data[copy(there[:], data):]
 	}
+	p := newPart(&there, "")
 	// A block with none of its pieces is air, and one of a single type with
 	// all of them has no Part; one with all of them says so.
-	if p.left == 0 || p.left == AllPieces && (!full || n == 1) {
+	if p.left == 0 || p.Full() && (!full || n == 1) {
 		return nil, nil, badChunk("a block has lost none of its pieces, or all of them")
 	}
 	if n == 1 {
 		return p, data, nil
 	}
-	m := &mix{n: n}
-	m.kinds[0] = main
+	var kinds [MaxKinds]BlockID
+	kinds[0] = main
 	for i := 1; i < n; i++ {
-		id, size := binary.Uvarint(data)
-		if size <= 0 || id > uint64(^BlockID(0)) {
+		id, size := uvarint(data)
+		if size == 0 || id > uint64(^BlockID(0)) {
 			return short()
 		}
 		b := BlockID(id)
-		if !b.Known() || !b.Opaque() || b == main || i > 1 && b <= m.kinds[i-1] {
+		if !b.Known() || !b.Opaque() || b == main || i > 1 && b <= kinds[i-1] {
 			return nil, nil, badChunk("a block's types are wrong or out of order")
 		}
-		m.kinds[i], data = b, data[size:]
+		kinds[i], data = b, data[size:]
 	}
 	wide := kindBits(n)
 	if len(data) < AllPieces*wide/8 {
 		return short()
 	}
 	var count [MaxKinds]int
+	var at [AllPieces]uint8
 	for i := range AllPieces {
 		k := int(data[i*wide/8]>>(i*wide%8)) & (1<<wide - 1)
-		if k >= n || k > 0 && p.bits[i/8]&(1<<(i%8)) == 0 {
+		if k >= n || k > 0 && there[i/8]&(1<<(i%8)) == 0 {
 			return nil, nil, badChunk("a small cube is of no type, or is not there")
 		}
-		if p.bits[i/8]&(1<<(i%8)) != 0 {
+		if there[i/8]&(1<<(i%8)) != 0 {
 			count[k]++
 		}
-		m.at[i/2] |= uint8(k) << (i % 2 * 4)
+		at[i] = uint8(k)
 	}
 	for k := range n {
-		if count[k] == 0 || count[k] > count[0] || k > 0 && count[k] == count[0] && m.kinds[k] < main {
+		if count[k] == 0 || count[k] > count[0] || k > 0 && count[k] == count[0] && kinds[k] < main {
 			return nil, nil, badChunk("a block's own type is not the one it has most of, or a type is not used")
 		}
 	}
-	p.mix = m
+	p.mix = newMix(kinds[:n], &at)
 	return p, data[AllPieces*wide/8:], nil
 }
 
@@ -473,8 +519,8 @@ func readFittings(data []byte) ([]Fitting, []byte, error) {
 			return nil, nil, badChunk("a block's fittings end early")
 		}
 		v := uint16(data[0]) | uint16(data[1])<<8
-		id, size := binary.Uvarint(data[2:])
-		if size <= 0 || id >= uint64(FittingEnd) || v>>15 != 0 {
+		id, size := uvarint(data[2:])
+		if size == 0 || id >= uint64(FittingEnd) || v>>15 != 0 {
 			return nil, nil, badChunk("a fitting is not one")
 		}
 		out[i] = placedFitting(FittingID(id), v)
@@ -512,8 +558,8 @@ func (w *World) LoadCell(x, y, z int, data []byte) error {
 	if len(data) < 1 || data[0] != cellForm {
 		return badChunk("it is not a block in form %d", cellForm)
 	}
-	id, size := binary.Uvarint(data[1:])
-	if size <= 0 || id > uint64(^BlockID(0)) || !BlockID(id).Known() {
+	id, size := uvarint(data[1:])
+	if size == 0 || id > uint64(^BlockID(0)) || !BlockID(id).Known() {
 		return badChunk("there is no such block")
 	}
 	b := BlockID(id)
@@ -555,8 +601,8 @@ func (w *World) LoadCell(x, y, z int, data []byte) error {
 // deflate stream that must give exactly that many bytes and end with the
 // chunk's bytes.
 func unpack(data []byte) ([]byte, error) {
-	n, k := binary.Uvarint(data)
-	if k <= 0 || n < 1 || n > maxRuns {
+	n, k := uvarint(data)
+	if k == 0 || n < 1 || n > maxRuns {
 		return nil, badChunk("its packed length is wrong")
 	}
 	in := bytes.NewReader(data[k:])
@@ -614,23 +660,27 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 	order := int(data[0])
 	data = data[1:]
 	next := new(Chunk)
-	air := true
+	air, before := true, Air
 	for at := 0; at < chunkBlocks; {
 		if len(data) < 2 {
 			return badChunk("the blocks end early, at %d of %d", at, chunkBlocks)
 		}
-		id, size := binary.Uvarint(data)
-		if size <= 0 || id > uint64(^BlockID(0)) {
+		id, size := uvarint(data)
+		if size == 0 || id > uint64(^BlockID(0)) {
 			return badChunk("a block at %d is not a number", at)
 		}
 		b := BlockID(id)
-		run, n := binary.Uvarint(data[size:])
-		if n <= 0 || run == 0 || run > uint64(chunkBlocks-at) {
+		run, n := uvarint(data[size:])
+		if n == 0 || run == 0 || run > uint64(chunkBlocks-at) {
 			return badChunk("a run of blocks at %d has a wrong length", at)
 		}
 		if !b.Known() {
 			return badChunk("there is no block %d", b)
 		}
+		if at > 0 && b == before {
+			return badChunk("the run of blocks at %d goes on the one before", at)
+		}
+		before = b
 		data = data[size+n:]
 		if at == 0 && run == chunkBlocks && b < customMarker {
 			// All one block: stored as that block alone.
@@ -643,17 +693,14 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 		}
 		at += int(run)
 	}
-	count, n := binary.Uvarint(data)
-	if n <= 0 || count > chunkBlocks {
+	if order != fewestRuns(next) {
+		return badChunk("its runs are not in the shortest order")
+	}
+	count, n := uvarint(data)
+	if n == 0 || count > chunkBlocks {
 		return badChunk("there is a wrong number of blocks with small cubes")
 	}
 	data = data[n:]
-	type lost struct {
-		key  [3]int32
-		part *Part
-	}
-	var parted []lost
-	roomy := map[int]bool{} // blocks with a gap in them, which can hold a fitting
 	last := -1
 	// place reads the place of the next block of a list, which must be
 	// after the one before.
@@ -677,12 +724,10 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 		if p, data, err = readPart(data, next.get(at)); err != nil {
 			return err
 		}
-		roomy[at] = !p.Full()
-		x, y, z := at%ChunkSize, at/(ChunkSize*ChunkSize), at/ChunkSize%ChunkSize
-		parted = append(parted, lost{[3]int32{int32(cx*ChunkSize + x), int32(cy*ChunkSize + y), int32(cz*ChunkSize + z)}, p})
+		next.setPart(at, p)
 	}
-	count, n = binary.Uvarint(data)
-	if n <= 0 || count > 8*MaxFittingsCell {
+	count, n = uvarint(data)
+	if n == 0 || count > 8*MaxFittingsCell {
 		return badChunk("there is a wrong number of blocks with fittings")
 	}
 	data, last = data[n:], -1
@@ -697,7 +742,7 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 		if list, data, err = readFittings(data); err != nil {
 			return err
 		}
-		if next.get(at).Opaque() && !roomy[at] {
+		if p := next.parts[uint16(at)]; next.get(at).Opaque() && (p == nil || p.Full()) {
 			return badChunk("a fitting is inside a whole block")
 		}
 		x, y, z := at%ChunkSize, at/(ChunkSize*ChunkSize), at/ChunkSize%ChunkSize
@@ -712,20 +757,6 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 	}
 
 	// The bytes are good: put the chunk in.
-	if w.parted[i] > 0 {
-		for k := range w.parts {
-			if int(k[0])/ChunkSize == cx && int(k[1])/ChunkSize == cy && int(k[2])/ChunkSize == cz {
-				delete(w.parts, k)
-			}
-		}
-	}
-	w.parted[i] = int32(len(parted))
-	if len(parted) > 0 && w.parts == nil {
-		w.parts = make(map[[3]int32]*Part)
-	}
-	for _, l := range parted {
-		w.parts[l.key] = l.part
-	}
 	delete(w.fittings, int32(i))
 	if len(fittings) > 0 {
 		if w.fittings == nil {

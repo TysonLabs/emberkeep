@@ -119,7 +119,7 @@ func (w *World) Fittings(x, y, z int) []Fitting {
 	if len(w.fittings) == 0 || !InWorld(x, y, z) {
 		return nil
 	}
-	return w.fittings[int32(chunkIndex(x, y, z))][uint16(index(x%ChunkSize, y%ChunkSize, z%ChunkSize))]
+	return w.fittings[int32(chunkIndex(x, y, z))][uint16(blockIndex(x, y, z))]
 }
 
 // AddFitting puts a fitting in its home block. It reports false, and
@@ -164,7 +164,10 @@ func (w *World) TakeFitting(x, y, z int, f Fitting) bool {
 
 // setFittings stores a block's fittings, in order; none for an empty list.
 func (w *World) setFittings(x, y, z int, list []Fitting) {
-	c, i := int32(chunkIndex(x, y, z)), uint16(index(x%ChunkSize, y%ChunkSize, z%ChunkSize))
+	c, i := int32(chunkIndex(x, y, z)), uint16(blockIndex(x, y, z))
+	if ch := w.chunks[c]; ch != nil {
+		ch.touch()
+	}
 	if len(list) == 0 {
 		if m := w.fittings[c]; m != nil {
 			if delete(m, i); len(m) == 0 {
@@ -246,8 +249,8 @@ func (w *World) fittingChunks(lo, hi [3]int, visit func(o, lo, hi [3]int, m fitt
 	}
 }
 
-// homes lists the homes of a chunk's fittings in order.
-func homes(m fittingMap) []uint16 {
+// homes lists the blocks of a chunk that have fittings, or Parts, in order.
+func homes[M ~map[uint16]V, V any](m M) []uint16 {
 	out := make([]uint16, 0, len(m))
 	for i := range m {
 		out = append(out, i)

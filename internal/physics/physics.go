@@ -410,22 +410,29 @@ func (p *Player) push(w *world.World, d [2]float64, drop float64) {
 }
 
 // walk makes the sideways move. When a block is in the way and canStep is
-// set, it also tries the move one step higher, and keeps whichever gets
-// further. That is what carries the player up half-metre steps.
+// set, it also tries the move one step higher, or less where there is no
+// headroom for that, and keeps the first that gets further. That is what
+// carries the player up half-metre steps and onto small cubes.
 func (p *Player) walk(w *world.World, dx, dz float64, canStep bool) {
 	start := p.Pos
 	hitX, hitZ := p.slide(w, 0, dx), p.slide(w, 2, dz)
 
 	if (hitX || hitZ) && canStep {
 		flat := p.Pos
-		p.Pos = start
-		p.slide(w, 1, stepHeight) // rise, as far as the headroom allows
-		upX, upZ := p.slide(w, 0, dx), p.slide(w, 2, dz)
-		p.slide(w, 1, -stepHeight) // settle onto the step
-		if travelled(start, p.Pos) > travelled(start, flat)+1e-9 {
-			hitX, hitZ = upX, upZ
-			p.lift += math.Max(0, p.Pos[1]-start[1])
-		} else {
+		// A whole step first, then lower ones by a small cube at a time: a
+		// low step under a low lintel has no room to rise a whole one.
+		stepped := false
+		for rise := stepHeight; rise > 0 && !stepped; rise -= 1.0 / world.Parts {
+			p.Pos = start
+			p.slide(w, 1, rise) // as far as the headroom allows
+			upX, upZ := p.slide(w, 0, dx), p.slide(w, 2, dz)
+			p.slide(w, 1, -rise) // settle onto the step
+			if stepped = travelled(start, p.Pos) > travelled(start, flat)+1e-9; stepped {
+				hitX, hitZ = upX, upZ
+				p.lift += math.Max(0, p.Pos[1]-start[1])
+			}
+		}
+		if !stepped {
 			p.Pos = flat
 		}
 	}
