@@ -468,6 +468,9 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   `Input.PushDrop` is not made. It does nothing in a roll, in water or in
   the air. The distances are in `data/movement/fluidity.json`; see
   [movement.md](movement.md).
+- A move that goes up (`Input.Hop`, #480) throws the body so many blocks
+  up from the ground. Until it lands, `Input.Push` moves it in the air
+  too, with the drop measured from where it left the ground.
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
@@ -2273,6 +2276,13 @@ shared Dodge roll.
   skill, or one the keeper left off. `Strike.Skill` stays the skill's
   place in the weapon (file order), so `combat.Perked`'s `n == 1` is the
   signature.
+
+- **The shared parts (#480):** spots that move, waves, hopping and
+  returning shots, short-lived solid things, creature states and the rest
+  are data in weapons.json (`internal/combat/parts.go`) and are played by
+  `internal/server/parts*.go`: `Server.tickParts` runs after the burns and
+  before the creatures think. [Weapon skills](skills.md), "Shared parts",
+  has the fields, the rules and what games are not told yet.
 
 - `proto.SetWeapon` changes the family in hand outside a fight
   (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's

@@ -28,6 +28,7 @@ const (
 // Movement tuning. Distances are in blocks and times in seconds.
 const (
 	gravity     = 64.0  // downward acceleration in air
+	maxHop      = 8.0   // the highest a move throws the body, in blocks (Input.Hop)
 	jumpSpeed   = 18.5  // upward speed at the start of a jump: clears 2 blocks, not 3
 	maxFall     = 110.0 // fastest fall
 	walkSpeed   = 9.0
@@ -87,6 +88,9 @@ type Player struct {
 	rolling  float64    // seconds left of a dodge roll
 	rollWait float64    // seconds until the next roll may start
 	rollDir  [2]float64 // the roll's direction over the ground, x and z
+
+	hopping bool    // in the air from Input.Hop, until it lands
+	hopFrom float64 // the height it left the ground at
 }
 
 // RollWait returns how much of the wait before the next roll is left: 1
@@ -121,6 +125,10 @@ type Input struct {
 	// water or in the air.
 	Push     [2]float64
 	PushDrop float64
+	// Hop throws the body so many blocks up this tick, from the ground
+	// (#480: a move that goes up). Until it lands, Push moves it in the
+	// air as well. It does nothing during a roll, in water or in the air.
+	Hop float64
 	// AttackShare is the share of its speed the body keeps while an
 	// attack clip plays (#339): above 0 and below 1 the walk, the sprint
 	// and the steering in the air are that much slower. 0, 1 or more is
@@ -272,6 +280,9 @@ func usable(in Input) Input {
 			in.Push, in.PushDrop = [2]float64{}, 0
 		}
 	}
+	if !(in.Hop > 0 && in.Hop <= maxHop) {
+		in.Hop = 0
+	}
 	if !(in.AttackShare > 0 && in.AttackShare < 1) {
 		in.AttackShare = 0 // NaN too: full speed
 	}
@@ -351,6 +362,11 @@ func (p *Player) Step(w *world.World, in Input) {
 		// A jump needs ground underfoot. The one exception gets a swimmer
 		// out of the lake: pushing against a bank with feet still in water.
 		switch {
+		case in.Hop > 0 && p.OnGround && p.rolling == 0:
+			// A tick's fall is taken off each tick's rise: half a tick more
+			// speed makes up for it, and it rises Hop blocks.
+			p.Vel[1] = math.Sqrt(2*gravity*in.Hop) + gravity*Tick/2
+			p.hopping, p.hopFrom = true, p.Pos[1]
 		case in.Jump && p.OnGround:
 			p.Vel[1] = jumpSpeed
 		case in.Jump && wading && p.againstWall:
@@ -369,8 +385,15 @@ func (p *Player) Step(w *world.World, in Input) {
 	}
 	p.lift *= liftKept
 	p.walk(w, p.Vel[0]*Tick, p.Vel[2]*Tick, p.OnGround || p.Swimming)
-	if p.OnGround && !p.Swimming && !p.waterAt(w, 0.2) && p.rolling == 0 {
-		p.push(w, in.Push, in.PushDrop)
+	if p.OnGround || p.Swimming {
+		p.hopping = false
+	}
+	if (p.OnGround || p.hopping) && !p.Swimming && !p.waterAt(w, 0.2) && p.rolling == 0 {
+		drop := in.PushDrop
+		if p.hopping {
+			drop += math.Max(0, p.Pos[1]-p.hopFrom) // the drop is from where it left the ground
+		}
+		p.push(w, in.Push, drop)
 	}
 
 	// Walking off a ledge no taller than a step: go straight down onto the

@@ -76,7 +76,9 @@ type shot struct {
 	pos      [3]float64
 	gone     float64  // how far it has flown, in blocks
 	at, last float64  // when it left, and the time it has been moved to
-	hit      []*thing // what a piercing shot has hit, each once (#343)
+	hit      []*thing // what a piercing shot, or one that hops, has hit, each once (#343, #480)
+	on       *thing   // the creature it stopped in, for a hop or a mark (#480)
+	home     *home    // set on its way back to its user (#480)
 }
 
 // spot is a placed skill on the ground.
@@ -91,6 +93,10 @@ type spot struct {
 	yaw         float64 // the way a strip runs (#371)
 	from        float64 // when it landed
 	next, until float64 // its next tick, and when it ends
+	// way is the way its blow faced, moved when it was last moved, and did
+	// the creatures it has muddled (#480).
+	way, moved float64
+	did        map[*thing]bool
 }
 
 // area gives the ground a spot covers: its circle, or its strip (#371).
@@ -181,6 +187,10 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 	}
 	s.lastID++
 	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
+	if sh.Mend > 0 {
+		dir = s.leanToFriend(f, yaw, assist) // it looks for friends, not enemies (#480)
+		f.dir = dir
+	}
 	s.shots = append(s.shots, f)
 	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, Skill: b.n, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
 }
@@ -192,7 +202,7 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 func (s *Server) place(p *player, b blow) {
 	sp := b.skill.Spot
 	s.lastID++
-	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
+	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, way: b.yaw, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
 	if sp.AtSelf || sp.Strip != nil {
 		g.at = p.pos
 	}
@@ -214,6 +224,16 @@ func (s *Server) place(p *player, b blow) {
 // push (S3).
 func (s *Server) around(p *player, b blow) {
 	area := combat.Area{Form: combat.Circle, At: p.pos, Radius: b.skill.Around}
+	if m := b.skill.Move; m != nil && m.Blocks == 0 {
+		area.At[1] = b.from[1] // it throws its user up: the circle stays on the ground (#480)
+	}
+	if h := b.skill.Haste; h != nil {
+		for _, o := range s.players {
+			if o.here && o.in == p.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
+				giveHaste(o, h, b.lands) // Hurrah (#480)
+			}
+		}
+	}
 	var beaten []*thing
 	for _, t := range s.things {
 		if !s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {
@@ -230,6 +250,7 @@ func (s *Server) around(p *player, b blow) {
 		if b.skill.Knock > 0 {
 			s.knock(p, t, b.skill.Knock) // Fire Ring's push (#371 S3)
 		}
+		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {
 		s.defeat(t, b.lands)
@@ -271,6 +292,7 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 		harm = 0 // the blow bounces off the shell
 	}
 	t.health -= harm
+	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	// Weak tells the games the blow counted double, for its ×2! (#340).
 	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0})
 	switch {
@@ -307,6 +329,7 @@ func (s *Server) flyShots() {
 	}
 	clear(s.shots[len(rest):])
 	s.shots = rest
+	s.takeFlights() // hops and ways home that started (#480)
 }
 
 // flyShot moves one shot on, and gives whether it stopped.
@@ -315,7 +338,12 @@ func (s *Server) flyShot(f *shot) bool {
 	if s.now <= f.last {
 		return false
 	}
-	blocks := s.blocksOf(f.in)
+	switch {
+	case f.home != nil:
+		return s.flyHome(f) // #480
+	case sh.Mend > 0:
+		return s.flyMend(f) // #480
+	}
 	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
 	for f.gone < goes {
 		from := f.pos
@@ -325,14 +353,14 @@ func (s *Server) flyShot(f *shot) bool {
 		for i := range to {
 			to[i] = f.from[i] + f.dir[i]*f.gone
 		}
-		blockHit, blockAt, blocked := solidBetween(blocks, from, to)
+		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
 		s.shotProps(f, from, to) // a dungeon's panes and lanterns (#324)
 		var target *thing
 		targetAt := 2.0
 		for _, t := range s.things {
 			at, ok := shotMeets(from, to, t, sh.Width)
 			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
-			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) {
+			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || sh.Hops != nil && slices.Contains(f.hit, t) {
 				continue
 			}
 			target, targetAt = t, at
@@ -361,6 +389,7 @@ func (s *Server) flyShot(f *shot) bool {
 				return s.burst(f, f.at+hitGone/sh.Speed) // Fireball bursts on it (#371 S4)
 			}
 			s.shotHurts(f, target, hitGone)
+			f.on = target
 			return s.endShot(f)
 		default:
 			f.pos = to
@@ -565,6 +594,7 @@ func segmentBlock(from, to [3]float64, cell [3]int) (float64, bool) {
 
 func (s *Server) endShot(f *shot) bool {
 	s.tellIn(f.in, nil, proto.ShotEnded{ID: f.id, Pos: f.pos})
+	s.afterShot(f) // it hops on, turns home or sticks (#480)
 	return true
 }
 
@@ -575,12 +605,18 @@ func (s *Server) tickSpots() {
 	rest := s.spots[:0]
 	for _, g := range s.spots {
 		for g.next <= s.now+1e-9 && g.next <= g.until+1e-9 {
+			s.moveSpot(g, g.next)
 			s.spotTick(g, g.next)
+			s.spotStates(g, g.next)
 			g.next += g.skill.Spot.Every
 		}
 		if g.next <= g.until+1e-9 {
+			s.moveSpot(g, s.now)
 			rest = append(rest, g)
-		} else if sp := g.skill.Spot; sp.Sticky > 0 {
+			continue
+		}
+		s.endSpot(g)
+		if sp := g.skill.Spot; sp.Sticky > 0 {
 			s.stick(g, sp)
 		}
 	}
@@ -637,7 +673,7 @@ func (s *Server) slowAt(t *thing) float64 {
 			share = min(share, sp.Slow)
 		}
 	}
-	return share
+	return min(share, s.drowsing(t)) // a Lullaby (#480)
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand
@@ -748,8 +784,10 @@ func (s *Server) has(t *thing) bool {
 	return false
 }
 
-// dropOwn takes away the shots, spots and burns of a player who left.
+// dropOwn takes away the shots, spots and burns of a player who left, and
+// what the shared parts keep of them (#480).
 func (s *Server) dropOwn(p *player) {
+	s.dropParts(p)
 	shots := s.shots[:0]
 	for _, f := range s.shots {
 		if f.by != p {

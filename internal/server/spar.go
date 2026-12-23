@@ -324,6 +324,7 @@ func (p *player) resetVitals() {
 	p.health, p.down, p.settling, p.dodges = p.most(), false, false, 0
 	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0 // #371 S3
 	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
+	p.parts = keeperParts{} // #480
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 	p.revive, p.helped, p.wind = 0, false, false

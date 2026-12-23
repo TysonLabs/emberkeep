@@ -156,7 +156,7 @@ func (s *Server) look(t *thing) {
 		b.target = p // Shield Bang (#371 S3)
 		return
 	}
-	if b.target != nil && r.up(b.target) && s.now < b.looked+recheck {
+	if b.target != nil && s.sees(r, b.target) && s.now < b.looked+recheck {
 		return
 	}
 	// How far a keeper seems: in a dungeon run, farther for each other
@@ -175,7 +175,7 @@ func (s *Server) look(t *thing) {
 	}
 	var best *player
 	for _, p := range r.players {
-		if !p.down && (best == nil || far(p) < far(best)) {
+		if s.sees(r, p) && (best == nil || far(p) < far(best)) {
 			best = p
 		}
 	}
@@ -183,7 +183,7 @@ func (s *Server) look(t *thing) {
 	switch {
 	case best == nil:
 		b.target = nil
-	case b.target == nil || !r.up(b.target):
+	case b.target == nil || !s.sees(r, b.target):
 		b.target = best
 	case best != b.target && far(best) <= far(b.target)-switchGap:
 		b.target = best
@@ -223,6 +223,10 @@ func (s *Server) thinkRun(r *run) {
 		b := t.brain
 		if b.at < t.since+sparCue {
 			b.at = t.since + sparCue
+		}
+		if s.muddled(t) { // in the air, asleep or wandering (#480)
+			b.at = s.now
+			continue
 		}
 		if b.attack != nil {
 			s.follow(t)
@@ -284,7 +288,9 @@ func (s *Server) landAttack(t *thing, at float64) {
 			if b.harm > 0 {
 				harm = b.harm
 			}
-			s.harm(p, t, t.hits(harm), at)
+			if !s.covered(t, p) { // behind a Little Wall (#480)
+				s.harm(p, t, t.hits(harm), at)
+			}
 			continue
 		}
 		for _, q := range b.in {
@@ -317,7 +323,7 @@ func (s *Server) roam(t *thing) {
 	}
 	m := manners[t.kind]
 	d := flat(p.pos, t.pos)
-	if a := b.pick(m, d); a != nil && s.now >= b.ready {
+	if a := b.pick(m, d); a != nil && s.now >= b.ready && !(a.Lob > 0 && s.hushed(t)) {
 		s.windUp(t, a, p)
 		return
 	}
@@ -331,11 +337,7 @@ func (s *Server) roam(t *thing) {
 	if d > 0 {
 		wx, wz = (p.pos[0]-t.pos[0])/d, (p.pos[2]-t.pos[2])/d
 	}
-	speed := m.speed
-	if b.speed > 0 {
-		speed = b.speed
-	}
-	speed *= s.slowAt(t) // Sticky Rain (#322)
+	speed := s.pace(t)
 	step := speed * dt
 	switch {
 	case m.circle && s.now < b.ready && d < houndNear:
@@ -357,6 +359,15 @@ func (s *Server) roam(t *thing) {
 		to = [3]float64{t.pos[0] + (to[0]-t.pos[0])*k, t.pos[1], t.pos[2] + (to[2]-t.pos[2])*k}
 	}
 	s.moveTo(t, to, math.Atan2(wz, wx))
+}
+
+// pace gives how fast a creature walks now, in blocks a second.
+func (s *Server) pace(t *thing) float64 {
+	speed := manners[t.kind].speed
+	if t.brain.speed > 0 {
+		speed = t.brain.speed
+	}
+	return speed * s.slowAt(t) // Sticky Rain (#322)
 }
 
 // room gives where a creature that wants to go to a place may stand: apart
@@ -421,7 +432,7 @@ func keep(to [3]float64) [3]float64 {
 // moveTo puts a creature somewhere, on the sand, and tells the grounds if
 // that is a change.
 func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
-	to = s.keep(t, to)
+	to = s.barred(t, s.keep(t, to)) // a raised wall stops it (#480)
 	if to == t.pos && yaw == t.yaw {
 		return
 	}

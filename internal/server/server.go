@@ -142,6 +142,7 @@ type player struct {
 	guardFrom, guardUntil float64
 	ward                  int
 	wardFrom, wardUntil   float64
+	parts                 keeperParts // the shared skill parts' (#480, parts.go)
 
 	// party is their party (party.go, #326), or nil for none.
 	party *party
@@ -217,6 +218,7 @@ type Server struct {
 	spots   []*spot
 	burns   []*burn
 	patches []patch // Sticky Rain's (#322)
+	parts   parts   // the shared skill parts (#480, parts.go)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last

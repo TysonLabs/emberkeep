@@ -186,6 +186,7 @@ func Stronger(s *Skill, damage float64) *Skill {
 		sh.Burn = &b
 		c.Shot = &sh
 	}
+	c.scaled(more, func(h int) int { return h })
 	return &c
 }
 
@@ -230,5 +231,6 @@ func Levelled(s *Skill, harm, heal float64) *Skill {
 		sh.Burn = &b
 		c.Shot = &sh
 	}
+	c.scaled(more, func(h int) int { return times(h, heal) })
 	return &c
 }
