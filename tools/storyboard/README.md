@@ -25,8 +25,9 @@ node tools/storyboard/render.mjs <file> [board] [--row N | --panel R.P] [--out D
 
 `boards/great-axe.js` is the pattern. A file exports `boards`, each `{id, title, sub, palette, cam, time, rows}`. A row has
 `{title, line, facts, panels, cols?, height?, cam?, time?}`; a panel has `{beat, ms, cap, cam?, time?, silhouette?, sky?, draw(k)}`.
-`time` is `day`, `dusk`, `night` or `cave`. `cam` is `{look, yaw, pitch, dist, fov}`: yaw 215 to 240 sees a keeper facing +X from its front left side;
-90 is from its right, 180 from ahead, 0 from behind.
+`time` is `day`, `dusk`, `night` or `cave`. `cam` is `{look, yaw, pitch, dist, fov}`: for a keeper facing +X, yaw 0 is
+from ahead, 90 from its right, 180 from behind and 270 from its left. 50 to 75 shows the face and reads left to right; 215 to 240 looks over its
+left shoulder from behind.
 
 `kit.js` holds everything `k` can draw, with a comment on each: keepers (`k.keeper`), held things (`sculpt`, `k.item`), creatures,
 ground, blocks, the game's ground shapes, cubes, motes, flames, ribbons, bolts and the notes (`k.arrow`, `k.label`).
