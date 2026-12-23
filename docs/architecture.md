@@ -760,9 +760,90 @@ In the client:
   says fine detail is drawn for (#459, [Fine detail](detail.md)), in
   eight meshes, one for each cell of 16 blocks, so detail can take their
   place cell by cell with no chunk meshed again. `ChunkMesh.Split` says a
-  Dresser was given. The game gives no Dresser yet, so `Dressed` is empty
-  and every face is in `Opaque` as before. `mesh.NewLighter` gives the
-  packed light of a point for that detail.
+  Dresser was given. `mesh.NewLighter` gives the packed light of a point
+  for that detail.
+- **Fine detail is drawn (#459, the engine).** Code:
+  `cmd/emberkeep/detail.go` (the Dresser, the one builder, the setting
+  and the flag), `detail_view.go` (which cells hold detail),
+  `detail_jobs.go` (the workers and the uploads) and `detail_draw.go`
+  (drawing, F3 and `-bench`). The contract is [Fine detail](detail.md).
+  - The game gives the Dresser of the registered recipes
+    (`detail.NewSet`) to every way a chunk is meshed, through one
+    function, `chunkBuilder`: the loading at start, a re-mesh after a
+    change, a chunk a server sends, the workshop's slice and the L key.
+    In the plain look, or with Detail off, it gives none and `Dressed`
+    is empty.
+  - `scene` keeps a chunk's eight `Dressed` parts as eight meshes on the
+    card. Each frame a cell is drawn either as its detail (shell and
+    pieces) or as its `Dressed` part, never both and never neither. A
+    cell is known only when its chunk was meshed with `Split` and its
+    part has faces.
+  - `detailView.tend` runs once a frame. It takes what the jobs made,
+    frees detail past the budget, picks each cell's level by distance
+    (`Policy.LevelAt`, so a cell at an edge does not flicker), and starts
+    jobs nearest first: up to `Policy.Jobs` goroutines, one chunk each
+    (`detail.BuildChunk`). No job starts while the land loads, while a
+    chunk waits to be meshed or sent, or for a chunk that is held back
+    (a pop under way) or blocked (the workshop's slice).
+  - A finished cell goes to the card within `Policy.UploadBytes` a frame
+    (a cell larger than the budget goes alone, in a frame of its own),
+    then takes the place of what was drawn in one frame. A cell whose
+    level or light changed keeps its old mesh until the new one is on
+    the card.
+  - **A change to blocks.** `scene.remesh` and `scene.queue` call
+    `detailView.changed` with the chunks that changed. Each made cell in
+    those chunks, and in the ring of cells round them, has kept a
+    signature of the blocks and parts it was made from (the cell and
+    `detail.EditReach` blocks round it); a cell whose signature differs
+    now is forgotten in that frame and its `Dressed` part is drawn, and
+    it is made again by a job like any other. A cell of a changed chunk
+    whose signature is the same (only its light changed) is made again
+    with its old mesh drawn until then. This is how the client meets
+    "an edited block falls back at once": the contract's
+    `CellsNear(blocks)` needs the changed blocks, and `build.Edit` and a
+    server's chunk carry chunks only.
+  - **The world lock.** A job reads the world on its own goroutine, so
+    every job is called off (cancelled and waited for) before the world
+    is written: in `changed`, before a re-mesh job starts or is settled,
+    before the events of a frame that change blocks are applied, and
+    before a carved block regrows. A chunk called off twice is made one
+    cell at a time on a held job, and that job counts as `scene.meshing`,
+    so edits wait for it as they wait for a re-mesh.
+  - **The budget.** `Policy.MaxQuads` caps the quads on the card. Past
+    it the farthest cells are freed down to `Policy.Refill`, and a cell
+    farther than every cell held is not made while it would go past the
+    cap, so the edge does not make and free the same cells.
+  - Detail is drawn with the block shader and a second material whose
+    texture is the detail palette (`detail.Palette`), after the chunks
+    and before water, so the sun, shadows, lamps, fog and the hour light
+    it as its neighbours. `flowTime` is 0 for that pass, so no palette
+    texel moves as water does.
+  - Another world (a dungeon, Sparring, a new land), the L key and a
+    change of the Detail setting drop every cell and its meshes;
+    `scene.unload` frees the palette too.
+  - **`-detail off|low|medium|high`** sets the quality for one run and
+    does not change the setting; without it the Settings choice is used,
+    and High when there is none. A picture (`-screenshot`) waits until
+    every cell in reach holds its detail.
+  - **Counting.** F3 has a line for detail: the quality, cells and quads
+    held and drawn, draw calls of detail and of plain parts, the last
+    and the longest job, jobs called off, and the frame thread's last
+    and longest time on detail. "Faces drawn" counts a cell's detail quads in place
+    of its part's faces. `-bench` prints the same and more after its
+    frame times: cells and quads a frame, the most held, draw calls of
+    detail and of plain parts, jobs and their times, the frame thread's
+    time on detail, the most bytes sent in a frame, the longest a write
+    to the world waited, and how long after loading every cell was there.
+  - **Measured** (Apple M3 Max, lit look, `-bench 10 -hour 12`, two
+    rounds, with the one recipe that exists, planks): Detail off 5.35 and
+    5.95 ms mean a frame; High 5.54 and 6.08 ms, with 8 cells and about
+    37,500 quads drawn a frame, 478,928 quads held at most (65.8 MB), 15
+    draw calls of detail, 0.026 ms a frame on the frame thread and 0.29
+    ms at most, and every cell there 0.3 s after loading. Medium 6.14 ms
+    and Low 5.87 ms, one round each. The two rounds differ by more than
+    Off and High do, so these do not show a cost; they show none larger
+    than the noise. Not measured: the slow laptop the budgets are for,
+    and the full set of recipes.
 - Each frame of loading, the main thread uploads finished meshes to the
   graphics card for 12 ms after the first one (`uploadBudget`,
   `cmd/emberkeep/upload.go`), so loading does not freeze the camera. The

@@ -1,18 +1,30 @@
 package main
 
 import (
+	"fmt"
+	"os"
+
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	_ "github.com/TysonLabs/emberkeep/internal/detail/dress" // the recipes register themselves
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // OWNER: ENGINE. The fine detail of #459 (docs/detail.md) in the client:
-// this file and the other cmd/emberkeep/detail*.go. What is here is only
-// the wiring that already holds: how the client makes detail's inputs
-// from a world. Nothing calls it yet, so the game draws as before.
+// this file and the other cmd/emberkeep/detail*.go.
+//
+//   - detail.go: detail's inputs from a world, the one function that says
+//     how a chunk is meshed, the Detail setting and the -detail flag.
+//   - detail_view.go: the cells, their levels by distance, what to make
+//     next, what to forget after an edit and what to free.
+//   - detail_jobs.go: the background jobs, calling them off, and sending
+//     their meshes to the graphics card within a frame's budget.
+//   - detail_draw.go: the graphics card: the palette, drawing, F3's line
+//     and the bench's numbers.
 
 // detailInputs gives what detail.Build needs for world w on land l: the
 // recipes of this world (with the Keep's places, if the land has a Keep),
@@ -39,7 +51,7 @@ func detailInputs(w *world.World, l worldgen.Land) (detail.Inputs, error) {
 // the blocks it dresses go to mesh.ChunkMesh.Dressed (mesh.BuildLitWith).
 // A nil Set gives nil: every face stays in Opaque, as with detail off.
 // The mesher hands it the world it is meshing, which for the workshop's
-// chunk is the copy without its hidden layers (scene.builder).
+// chunk is the copy without its hidden layers (chunkBuilder).
 func detailDresser(s *detail.Set) mesh.Dresser {
 	if s == nil {
 		return nil
@@ -47,5 +59,129 @@ func detailDresser(s *detail.Set) mesh.Dresser {
 	return s.Dresses
 }
 
-var _ = detailInputs
-var _ = detailDresser
+// chunkBuilder is the ONE function that says how a chunk is meshed, for
+// every place the client meshes chunks (docs/detail.md, "Every way a chunk
+// is meshed"): the look's way; in the lit look with the Dresser, so the
+// faces of dressed blocks go to the chunk's Dressed parts; and the
+// workshop's room from a copy without its hidden layers while some are
+// hidden (the toolbar's slicer, #296). The copy is made where the chunk is
+// meshed, which may be in the background.
+//
+// A nil dressed, or the plain look, gives the mesh of before #459, with
+// Split false: no cell of such a chunk is made or drawn.
+func chunkBuilder(l look, shown int, dressed mesh.Dresser) mesh.Builder {
+	b := l.build()
+	if l == lit && dressed != nil {
+		b = func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh {
+			return mesh.BuildLitWith(w, cx, cy, cz, dressed)
+		}
+	}
+	if shown == 0 {
+		return b
+	}
+	return func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh {
+		if [3]int{cx, cy, cz} == workshop.Chunk {
+			w = workshop.Sliced(w, shown)
+		}
+		return b(w, cx, cy, cz)
+	}
+}
+
+// detailDescription is the dim line under the Detail setting.
+const detailDescription = "How finely the world is drawn, and how far. Low or Off can help a slow computer."
+
+// detailNames are the Detail setting's buttons, left to right: the finest
+// first, as Effects has them.
+var detailNames = []string{"High", "Medium", "Low", "Off"}
+
+// detailChoice gives the button of a quality, and detailOf the quality of
+// a button.
+func detailChoice(q detail.Quality) int { return int(detail.High - q) }
+func detailOf(button int) detail.Quality {
+	return detail.High - detail.Quality(min(max(button, 0), int(detail.High)))
+}
+
+// detailOverride is the -detail flag: the quality of this run whatever
+// the settings file says, for a picture or a bench. nil without the flag.
+// Picking a quality in Settings ends it.
+var detailOverride *detail.Quality
+
+// parseDetailFlag reads -detail. An empty flag is no override.
+func parseDetailFlag(s string) error {
+	if s == "" {
+		return nil
+	}
+	q, err := detail.ParseQuality(s)
+	if err != nil {
+		return fmt.Errorf("-detail must be off, low, medium or high")
+	}
+	detailOverride = &q
+	return nil
+}
+
+// detailQuality gives the Detail quality the settings pick: High for one
+// that is missing or not known.
+func (s settings) detailQuality() detail.Quality {
+	q, err := detail.ParseQuality(s.Detail)
+	if err != nil {
+		return detail.High
+	}
+	return q
+}
+
+// detailQuality gives the quality detail is drawn at now: -detail's, or
+// the setting's.
+func (g *game) detailQuality() detail.Quality {
+	if detailOverride != nil {
+		return *detailOverride
+	}
+	return g.settings.detailQuality()
+}
+
+// setDetail picks the Detail quality and keeps the choice. The scene
+// takes it up in its next frame (detailView.setQuality).
+func (g *game) setDetail(q detail.Quality) {
+	detailOverride = nil
+	if g.settings.detailQuality() == q && g.settings.Detail != "" {
+		return
+	}
+	g.settings.Detail = q.String()
+	if err := saveSettings(g.keepAt, g.settings); err != nil {
+		glog.Printf("could not keep the settings: %v", err)
+	}
+}
+
+// startDetail gives the quality the land is first meshed with, before the
+// window opens: -detail's, or what the settings file holds for a player's
+// run (a picture and a bench read no settings), or High.
+func startDetail(playing bool) detail.Quality {
+	if detailOverride != nil {
+		return *detailOverride
+	}
+	if playing {
+		return loadSettings(settingsPath()).detailQuality()
+	}
+	return detail.High
+}
+
+// warnDetail says on the error stream why detail is off, when its data
+// could not be read.
+func warnDetail(err error) {
+	fmt.Fprintln(os.Stderr, "emberkeep: fine detail is off:", err)
+	glog.Printf("fine detail is off: %v", err)
+}
+
+// changesBlocks reports whether taking what the server says will write to
+// the world: a chunk, a carve, or another world entered. The game calls
+// the jobs of fine detail off before it takes such a batch
+// (detailView.callOff): they read the world. Anything else the server
+// says leaves them running.
+func changesBlocks(events []proto.Event) bool {
+	for _, e := range events {
+		switch e.(type) {
+		case proto.Chunk, proto.Carved, proto.Entered:
+			return true
+		}
+	}
+	return false
+}

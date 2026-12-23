@@ -31,6 +31,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -167,6 +168,7 @@ func main() {
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
 	flag.BoolVar(&benchStill, "bench-still", false, "with -bench: keep the camera where it starts (-x, -z, -face, -pitch) instead of flying, for example on a far plot looking at the Keep (#369 K4)")
+	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium or high, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
@@ -194,6 +196,10 @@ func main() {
 			os.Exit(1)
 		}
 		return
+	}
+	if err := parseDetailFlag(*detailFlag); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
 	}
 	switch *style {
 	case "lit":
@@ -1788,7 +1794,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build(), func() {
+	// The fine detail of the world (#459, detail.go). Its recipes say
+	// which faces the first meshing puts in the chunks' Dressed parts, so
+	// it is made before the window is: the graphics card comes later.
+	fine, err := newDetail(valley, land, startDetail(screenshot == "" && benchSeconds == 0))
+	if err != nil {
+		warnDetail(err)
+	}
+	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, chunkBuilder(startLook, 0, fine.dresser(startLook)), func() {
 		if lightsDemo {
 			prepareLightsDemo(valley, g.to)
 		}
@@ -1842,6 +1855,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		shownTotal   int
 		drawnTotal   int
 		animalsTotal int // animals drawn, summed over the measured frames
+		fineTotal    detailBench
 	)
 
 	sc, err := newScene()
@@ -1862,6 +1876,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.sparArt = loadSparArt()
 	defer sc.sparArt.unload()
 	sc.look = startLook
+	sc.detail = fine
+	if err := fine.attach(sc.material.Shader); err != nil {
+		return err
+	}
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
 	starters = figure.StarterItems(true)
 	creatureModels = figure.LoadCreatures()
@@ -1906,15 +1924,23 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	wantDungeon := false  // -dungeon was given: a screenshot waits for the dungeon
 	for !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
-		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
+		// The Detail setting, or -detail. Between Off and any other the
+		// land is meshed again, as for the look: the faces of dressed
+		// blocks move between the chunks' Opaque and Dressed meshes.
+		sc.detail.setQuality(g.detailQuality())
+		lookKey := screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL)
+		if again := loading.done() && sc.detail.takeAgain(); lookKey || again {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
 			sc.settle() // a chunk being meshed in the old look must not come after
-			sc.look = (sc.look + 1) % looks
-			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
+			if lookKey {
+				sc.look = (sc.look + 1) % looks
+			}
+			sc.detail.reset() // the plain look draws no detail, and the lit look makes it again
+			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
 			watch = newLoadWatch(chunks, time.Now())
-			glog.Printf("the look is now %s: drawing the land again", sc.look)
+			glog.Printf("the look is now %s, detail %s: drawing the land again", sc.look, g.detailQuality())
 		}
 		got := sc.receive(meshes)
 		loading.add(got.taken)
@@ -2076,8 +2102,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.regrow, g.drawn = &g.regrow, sc.look
 			sc.collect()
 			if !sc.meshing() {
-				sc.queue(g.regrown(g.now()))
-				sc.queue(g.hear(link.Events()))
+				// The jobs of fine detail read the world, and do not
+				// count as meshing: they are called off before a block
+				// is written (docs/detail.md, "Off the frame thread").
+				sc.queue(g.regrownAfter(g.now(), sc.detail.callOff))
+				events := link.Events()
+				if changesBlocks(events) {
+					sc.detail.callOff()
+				}
+				sc.queue(g.hear(events))
 				sc.start(valley, remeshPerFrame())
 			}
 		}
@@ -2086,6 +2119,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
 			sc.clear()
+			sc.detail.enter(g.land, g.at.realm == proto.Land) // the new world's recipes
 			if g.at.realm == proto.Land {
 				sc.setLand(g.land)
 			} else {
@@ -2096,7 +2130,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The new world has come whole: draw it, from the player outwards.
 			g.at.arrived = false
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
+			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
@@ -2127,6 +2161,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					flightAt = time.Now()
 				} else {
 					frameTimes = append(frameTimes, rl.GetFrameTime())
+					fineTotal.add(sc.detail)
 					shownTotal += sc.shown
 					drawnTotal += sc.drawn
 					animalsTotal += sc.wild.drawn
@@ -2139,6 +2174,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
+				fmt.Print(fineTotal.report(sc.detail))
 				if benchSkills {
 					fmt.Printf("skill volleys %d, one every %g s (-bench-skills)\n", int(volleyed/benchVolley), benchVolley)
 				}
@@ -2197,6 +2233,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if shown := g.shownLayers(); sc.slice != shown {
 			sc.slice = shown // the room is meshed again with the layers shown
+			// While a slice is shown the room's cells of detail are not
+			// made or drawn, and changing it forgets them (#459).
+			room := detail.CellsOf(workshop.Chunk)
+			sc.detail.forget(room[:])
 			sc.remesh(g.valley, [][3]int{workshop.Chunk})
 		}
 		lo, hi, picked := g.sel.shown()
@@ -2205,6 +2245,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.preparePreview(g, float64(rl.GetFrameTime()))
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
 		sc.setDaylight(g.hour(), g.daySeconds())
+		sc.loaded = loading.done()
 		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
@@ -2325,7 +2366,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
-			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) {
+			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
@@ -2418,6 +2459,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
 		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
+		rl.DrawText(sc.detail.line(), 12, debugY+120, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

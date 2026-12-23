@@ -2354,7 +2354,8 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
+of the game menu, with six settings (Detail is #459). Code:
+`cmd/emberkeep/settings.go`.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
@@ -2362,12 +2363,13 @@ of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
 - A row's buttons are 96 wide (150 for the camera view) beside its name,
   at the right. When they do not fit there, they shrink to their words
   (with 12 at each side, at least 72 wide); when even that does not fit,
-  they go on a line of their own under the name, in a row 112 tall. UI
-  size is such a row at every window.
+  they go on a line of their own under the name, in a row 112 tall (96
+  in the compact look). UI size is such a row in a small window, and
+  Detail too.
 - When the design's spacing does not fit in the pane, as in a design
   area of 1024 by 600 (a 1024 by 600 window, or a large UI size in a
   small window), the pane is drawn compact: the dim lines are `small`
-  (13 px), and the gaps are 6 under a row, 14 after its line and 32 under
+  (13 px), and the gaps are 6 under a row, 10 after its line and 32 under
   a heading. At 1280 by 720 with Auto it keeps the design's spacing.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
@@ -2401,15 +2403,26 @@ of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
   is the server's, the same for every player, so the effects quality
   does not change it. It is not picked by itself on a slow computer yet
   (#190).
-- The second row under GRAPHICS is **UI size**, with four buttons,
+- The second row under GRAPHICS is **Detail** (#459), with four
+  buttons, High, Medium, Low and Off. High is the default. Its dim line:
+  "How finely the world is drawn, and how far. Low or Off can help a
+  slow computer." Picking one changes how the world is drawn from the
+  next frame: the fine detail of blocks (planks today) is dropped and
+  made again at the new quality, and Off draws every block as before
+  #459. The levels and budgets of each are in [Fine detail](detail.md).
+  `-detail off|low|medium|high` sets it for one run, shows on the pane,
+  and is not kept; picking a button ends it. It is not picked by itself
+  on a slow computer.
+- The third row under GRAPHICS is **UI size**, with four buttons,
   Small, Auto, Large and Extra large, smallest first, on a line under
   its name. Auto is the default. Its dim line: "How large the menus and the HUD are. A small window has no room to make them larger." Picking
   one draws the menus and the HUD at it from the next frame (see "Window
   and scale").
-- Below the rows: "More settings are coming."
+- Below the rows: "More settings are coming.", when there is room for it
+  above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings. Left and Right step
   to the button before or after the chosen one (Off and On, First person
-  and Third person, High, Low and Off, Small to Extra large), and Enter or Space changes the
+  and Third person, High, Low and Off, High to Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
   Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
@@ -2419,6 +2432,9 @@ of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
   setting, without it, gives the default, On. Effects is kept as
   `effects`: `high`, `low` or `off`. It is left out until the player
   picks one, and a file without it, or with another word, gives High.
+  Detail is kept as `detail`: `high`, `medium`, `low` or `off`. It is
+  left out until the player picks one, and a file without it, or with
+  another word, gives High.
   UI size is kept as `ui_size`: `small`, `large` or `extra_large`. Auto
   (`auto` to `-ui-size`) is left out, and a file without it, or with
   another word, gives Auto.
@@ -2747,7 +2763,7 @@ Not chosen: see "Open decisions".
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
-| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
+| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 

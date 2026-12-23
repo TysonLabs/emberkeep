@@ -51,6 +51,10 @@ func remeshPerFrame() int {
 // queue notes chunks to mesh again from the world. A chunk already
 // waiting keeps its place.
 func (s *scene) queue(chunks [][3]int) {
+	// The world has changed in these chunks: the cells of detail at the
+	// change fall to plain at once, and the others whose light may be
+	// old are made again (docs/detail.md, "Edits").
+	s.detail.changed(chunks)
 	s.small.m.Forget(chunks)
 	r := &s.again
 	for _, c := range chunks {
@@ -66,8 +70,11 @@ func (s *scene) queue(chunks [][3]int) {
 }
 
 // meshing reports whether chunks are being meshed in the background.
-// Nothing may write to the world while they are.
-func (s *scene) meshing() bool { return s.again.job != nil }
+// Nothing may write to the world while they are. A job of fine detail
+// does not count: it is called off instead (detailView.callOff), so
+// detail never holds the game back. Only a held one does, of a cell
+// that was called off again and again (docs/detail.md, "No starving").
+func (s *scene) meshing() bool { return s.again.job != nil || s.detail.holding() }
 
 // waiting gives how many chunks wait to be meshed again.
 func (s *scene) waiting() int { return len(s.again.waiting) }
@@ -87,6 +94,7 @@ func (s *scene) start(w *world.World, n int) {
 	if s.pops != nil && len(r.waiting) > 0 {
 		waiting := r.waiting
 		r.waiting = s.pops.Hold(waiting)
+		s.detail.hold(heldBack(waiting, r.waiting))
 		if len(r.waiting) != len(waiting) {
 			ready := make(map[[3]int]bool, len(r.waiting))
 			for _, c := range r.waiting {
@@ -108,6 +116,7 @@ func (s *scene) start(w *world.World, n int) {
 	for _, c := range chunks {
 		delete(r.queued, c)
 	}
+	s.detail.callOff() // chunks go first
 	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder())
 }
 
@@ -131,9 +140,11 @@ func (s *scene) collect() {
 	}
 }
 
-// settle waits for the chunks being meshed and takes their meshes: the
-// game is about to change the world itself.
+// settle waits for the chunks being meshed and takes their meshes, and
+// calls the jobs of fine detail off: the game is about to change the
+// world itself.
 func (s *scene) settle() {
+	s.detail.callOff() // its jobs read the world too
 	r := &s.again
 	if r.job == nil {
 		return
@@ -186,6 +197,7 @@ func (s *scene) forgetMeshing() {
 	if r.job != nil {
 		r.stale = true
 	}
+	s.detail.unload() // the detail was of the world that is gone
 	s.overlay.Unload()
 	s.popOverlay.Unload()
 }
@@ -216,10 +228,18 @@ func (g *game) regrowLight(l look) carving.Light {
 // regrown makes whole, in the game's copy of the world, the blocks that
 // have finished growing back at now, and gives the chunks to mesh again.
 // Nothing may be meshing the world.
-func (g *game) regrown(now float64) [][3]int {
+func (g *game) regrown(now float64) [][3]int { return g.regrownAfter(now, nil) }
+
+// regrownAfter is regrown. before, if not nil, is called first when there
+// are blocks to make whole: it calls the jobs of fine detail off, which
+// read the world.
+func (g *game) regrownAfter(now float64, before func()) [][3]int {
 	due := g.regrow.Due(now)
 	if len(due) == 0 {
 		return nil
+	}
+	if before != nil {
+		before()
 	}
 	carve.Heal(g.valley, due)
 	// Each block's own chunk is meshed again even if nothing changed, so
