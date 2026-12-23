@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_ear_muffs",
+  "size": [12, 10, 5],
+  "anchor": [6, 9, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a42c26"},
+    {"key": "b", "colour": "#e49a94"},
+    {"key": "c", "colour": "#a0762a"}
+  ],
+  "layers": [
+    ["aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "............"],
+    ["aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "............"],
+    ["aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", ".bb......bb."],
+    ["aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", ".bb......bb."],
+    ["aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "............"],
+    ["aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "aaaa....aaaa", "............"],
+    ["............", ".cc......cc.", ".cc......cc.", "............", "............"],
+    ["............", ".cc......cc.", ".cc......cc.", "............", "............"],
+    ["............", "..cccccccc..", "..cccccccc..", "............", "............"],
+    ["............", "..cccccccc..", "..cccccccc..", "............", "............"]
+  ]
+}

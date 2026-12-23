@@ -1,0 +1,14 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_carpet_fringe",
+  "size": [4, 1, 16],
+  "anchor": [2, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a0762a"},
+    {"key": "b", "colour": "#d6a840"}
+  ],
+  "layers": [
+    ["...a", "bbba", "bbba", "...a", "...a", "bbba", "bbba", "...a", "...a", "bbba", "bbba", "...a", "...a", "bbba", "bbba", "...a"]
+  ]
+}

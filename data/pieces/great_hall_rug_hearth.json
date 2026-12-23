@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_rug_hearth",
+  "size": [64, 1, 46],
+  "anchor": [32, 0, 22],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#761e20"},
+    {"key": "b", "colour": "#d6a840"},
+    {"key": "c", "colour": "#a42c26"},
+    {"key": "d", "colour": "#2e7870"},
+    {"key": "e", "colour": "#ece2ca"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa", "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcddddddddddddddddccccccccccccccccccccddddddddddddddddcbbaaa", "aaabbcddddddddddddddddccccccccccccccccccccddddddddddddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddddddddddddccccccbbbbbbbbccccccddddddddddddddddcbbaaa", "aaabbcddddddddddddddddccccccbbbbbbbbccccccddddddddddddddddcbbaaa", "aaabbcccccddddddddccccccccccbbbbbbbbccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccbbbbbbbbccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccbbbbbbbbbbbbbbbbccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccbbbbbbbbbbbbbbbbccccccddddddddcccccbbaaa", "aaabbcccccccccccccccccccbbbbbbeeeebbbbbbcccccccccccccccccccbbaaa", "aaabbcccccccccccccccccccbbbbbbeeeebbbbbbcccccccccccccccccccbbaaa", "aaabbcccccccccccccccccccbbbbbbeeeebbbbbbcccccccccccccccccccbbaaa", "aaabbcccccccccccccccccccbbbbbbeeeebbbbbbcccccccccccccccccccbbaaa", "aaabbcccccddddddddccccccbbbbbbbbbbbbbbbbccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccbbbbbbbbbbbbbbbbccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccbbbbbbbbccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccbbbbbbbbccccccccccddddddddcccccbbaaa", "aaabbcddddddddddddddddccccccbbbbbbbbccccccddddddddddddddddcbbaaa", "aaabbcddddddddddddddddccccccbbbbbbbbccccccddddddddddddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddeeeeddddddccccccccccccccccccccddddddeeeeddddddcbbaaa", "aaabbcddddddddddddddddccccccccccccccccccccddddddddddddddddcbbaaa", "aaabbcddddddddddddddddccccccccccccccccccccddddddddddddddddcbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbcccccddddddddccccccccccccccccccccccccccccddddddddcccccbbaaa", "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa", "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+  ]
+}

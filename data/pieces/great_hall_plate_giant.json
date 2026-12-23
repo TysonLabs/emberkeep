@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_plate_giant",
+  "size": [18, 2, 18],
+  "anchor": [8, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d2c5a8"},
+    {"key": "b", "colour": "#2e7870"},
+    {"key": "c", "colour": "#ece2ca"}
+  ],
+  "layers": [
+    ["..................", "..................", "..................", "......aaaaaa......", "......aaaaaa......", "......aaaaaa......", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "......aaaaaa......", "......aaaaaa......", "......aaaaaa......", "..................", "..................", ".................."],
+    ["...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...bbccccccccbb...", "bbbbbccccccccbbbbb", "bbbbbccccccccbbbbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbccccccccccccccbb", "bbbbbccccccccbbbbb", "bbbbbccccccccbbbbb", "...bbccccccccbb...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb..."]
+  ]
+}

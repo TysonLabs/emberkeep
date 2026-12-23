@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_book_small",
+  "size": [8, 3, 12],
+  "anchor": [4, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2e7870"},
+    {"key": "b", "colour": "#ece2ca"},
+    {"key": "c", "colour": "#a42c26"},
+    {"key": "d", "colour": "#d6a840"}
+  ],
+  "layers": [
+    ["aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "........", "........"],
+    ["abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", "abbbbbbb", ".....c..", ".....c.."],
+    ["aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaadddaa", "aaadddaa", "aaadddaa", "aaadddaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "........", "........"]
+  ]
+}

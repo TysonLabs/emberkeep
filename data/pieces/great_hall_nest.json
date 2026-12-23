@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_nest",
+  "size": [20, 8, 16],
+  "anchor": [10, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#b08c3c"},
+    {"key": "b", "colour": "#80542e"},
+    {"key": "c", "colour": "#7aa6d0"},
+    {"key": "d", "colour": "#d8b65e"},
+    {"key": "e", "colour": "#f6f2e6"}
+  ],
+  "layers": [
+    [".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa....."],
+    [".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa....."],
+    [".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "bbbbaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaaaa..", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa....."],
+    [".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", "..aaaaaaaaaaaaaaaa..", "..aaaaaa...ccaaaaa..", "..aaaaaccc.ccaaaaa..", "..aaaa.ccc....aaaa..", "..aaaa.cccccc.aaaa..", "..aaaa.cccccc.aaaa..", "..aaaa....ccc.aaaa..", "..aaaaaa..cccaaaaa..", "..aaaaaa....aaaaaa..", "..aaaaaaaaaaaaaaaa..", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa.....", ".....aaaaaaaaaa....."],
+    [".....aaaaaaaaaa.....", ".....adddddddda.....", ".....adddddddda.....", "..aaaaddddddddaaaa..", "..addddd...ccdddda..", "..addddccc.ccdddda..", "..addd.ccc....ddda..", "..addd.cccccc.ddda..", "..addd.cccccc.ddda..", "..addd....ccc.ddda..", "..addddd..cccddbbbbb", "..addddd....ddddda..", "..aaaaddddddddaaaa..", ".....adddddddda.....", ".....adddddddda.....", ".....aaaaaaaaaa....."],
+    ["....................", "......dddddddd......", "......dddddddd......", "......dddddddd......", "...ddddd....ddddd...", "...ddddccc..ddddd...", "...ddd.ccc....ddd...", "...ddd.cccccc.ddd...", "...ddd.cccccc.ddd...", "...ddd....ccc.ddd...", "...ddddd..cccdddd...", "...ddddd....ddddd...", ".....eeddddddd......", "......dddddddd......", "......dddddddd......", "...................."],
+    ["....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", ".....ee.............", "....................", "....................", "...................."],
+    ["....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", ".....ee.............", "....................", "....................", "...................."]
+  ]
+}

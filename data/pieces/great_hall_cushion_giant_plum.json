@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_cushion_giant_plum",
+  "size": [30, 4, 14],
+  "anchor": [14, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d6a840"},
+    {"key": "b", "colour": "#6a3a60"}
+  ],
+  "layers": [
+    ["aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa", "aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", "aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa", "aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa"],
+    ["aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa", "aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", "aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa", "aa.bbbbbbbbbbbbbbbbbbbbbbbb.aa"],
+    ["...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb...", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbaabbbbbbbbbbbbb.", ".bbbbbbbbbbbbbaabbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb..."],
+    ["..............................", "..............................", "....bbbbbbbbbbbbbbbbbbbbbb....", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbb..bbbbbbbbbbb...", "...bbbbbbbbbbb..bbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "...bbbbbbbbbbbbbbbbbbbbbbbb...", "....bbbbbbbbbbbbbbbbbbbbbb....", "..............................", ".............................."]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_larder_sign_12",
+  "size": [12, 14, 2],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#80542e"},
+    {"key": "b", "colour": "#ece2ca"},
+    {"key": "c", "colour": "#6a3a60"},
+    {"key": "d", "colour": "#9c6890"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"],
+    ["aabbccccccaa", "aabbccccccaa"],
+    ["aabbccccccaa", "aabbccccccaa"],
+    ["aaccddddccaa", "aaccddddccaa"],
+    ["aaccddddccaa", "aaccddddccaa"],
+    ["aaccccccccaa", "aaccccccccaa"],
+    ["aaccccccccaa", "aaccccccccaa"],
+    ["aaccddddccaa", "aaccddddccaa"],
+    ["aaccddddccaa", "aaccddddccaa"],
+    ["aabbccccbbaa", "aabbccccbbaa"],
+    ["aabbccccbbaa", "aabbccccbbaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa"]
+  ]
+}

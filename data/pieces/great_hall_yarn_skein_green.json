@@ -1,0 +1,38 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_yarn_skein_green",
+  "size": [8, 24, 8],
+  "anchor": [4, 23, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4e803e"},
+    {"key": "b", "colour": "#84aa54"},
+    {"key": "c", "colour": "#80542e"}
+  ],
+  "layers": [
+    ["........", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "........"],
+    ["........", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "........"],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..b....."],
+    ["bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb"],
+    ["bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb"],
+    ["bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb"],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".....b.."],
+    ["........", "........", "..aaaa..", "..aaaa..", "..aaaa..", "..aaaa..", "........", "........"],
+    ["........", "........", "..aaaa..", "..aaaa..", "..aaaa..", "..aaaa..", "........", "........"],
+    ["........", "........", "........", "...cc...", "...cc...", "........", "........", "........"],
+    ["........", "........", "........", "...cc...", "...cc...", "........", "........", "........"]
+  ]
+}

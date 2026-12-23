@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_bread_board",
+  "size": [40, 3, 20],
+  "anchor": [20, 0, 10],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#80542e"},
+    {"key": "b", "colour": "#603c21"},
+    {"key": "c", "colour": "#ba7a3a"}
+  ],
+  "layers": [
+    ["..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........", "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........", "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........"],
+    ["..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........", "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......", "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........", "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........"],
+    ["........................................", "........................................", "........................................", "........................................", "........................................", "........................................", "........................................", "........................cc..............", "........cc..............cc..............", "........cc..............................", "........................................", "........................................", ".............cc.........................", ".............cc.........................", "....................cc..................", "....................cc..................", "........................................", "........................................", "........................................", "........................................"]
+  ]
+}

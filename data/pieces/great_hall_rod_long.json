@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_rod_long",
+  "size": [64, 6, 4],
+  "anchor": [32, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d6a840"},
+    {"key": "b", "colour": "#761e20"},
+    {"key": "c", "colour": "#80542e"}
+  ],
+  "layers": [
+    ["aa............................................................aa", "aa............................................................aa", "aa............................................................aa", "aa............................................................aa"],
+    ["aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa"],
+    ["aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aaccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccaa", "aaccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccaa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa"],
+    ["aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aaccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccaa", "aaccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccccccbbbbccaa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa"],
+    ["aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa", "aa....bbbb......bbbb......bbbb......bbbb......bbbb......bbbb..aa"],
+    ["aa............................................................aa", "aa............................................................aa", "aa............................................................aa", "aa............................................................aa"]
+  ]
+}

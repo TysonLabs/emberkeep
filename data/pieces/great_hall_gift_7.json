@@ -1,0 +1,33 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_gift_7",
+  "size": [9, 15, 7],
+  "anchor": [4, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3e64ac"},
+    {"key": "b", "colour": "#ece2ca"},
+    {"key": "c", "colour": "#4e803e"},
+    {"key": "d", "colour": "#e49a94"},
+    {"key": "e", "colour": "#ecc83c"},
+    {"key": "f", "colour": "#f6f2e6"},
+    {"key": "g", "colour": "#a42c26"}
+  ],
+  "layers": [
+    [".aaaaa...", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", ".aaaaa..."],
+    [".aaaaa...", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", ".aaaaa..."],
+    [".aaaaa...", "aaaaaaa..", "aaaaaaa..", "aaaaaaaaa", "aaaaaaa..", "aaaaaaa..", ".aaaaa..."],
+    ["bbbbbbb..", "bbbbbbb..", "bbbbbbb..", "bbbbbbbaa", "bbbbbbb..", "bbbbbbb..", "bbbbbbb.."],
+    [".aaaaa...", "aaaaaaa..", "aaaaaaa..", "aaaaaaaaa", "aaaaaaa..", "aaaaaaa..", ".aaaaa..."],
+    [".aaaaa...", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", ".aaaaa..."],
+    [".aaaaa...", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", "aaaaaaa..", ".aaaaa..."],
+    [".........", ".....c...", ".c.......", ".........", ".........", "....c....", "........."],
+    [".........", ".....c...", ".c.......", ".........", ".........", "....c....", "........."],
+    [".........", ".....c...", ".c.......", ".........", ".........", "....c....", "........."],
+    [".........", "ddd..c...", "ddd......", "ddd......", ".........", "....c....", "........."],
+    ["....eee..", "ddd.eee..", "ddd.eee..", "ddd......", ".........", "....c....", "........."],
+    ["....eee..", "....eee..", ".f..eee..", ".........", "...ggg...", "...ggg...", "...ggg..."],
+    [".........", ".....f...", ".........", ".........", "...ggg...", "...ggg...", "...ggg..."],
+    [".........", ".........", ".........", ".........", ".........", "....f....", "........."]
+  ]
+}
