@@ -41,6 +41,8 @@ type coverPolicy struct {
 
 func coverPolicyFor(q detail.Quality) coverPolicy {
 	switch q {
+	case detail.Ultra:
+		return coverPolicy{fine: 48, far: 128, most: 340_000}
 	case detail.High:
 		return coverPolicy{fine: 34, far: 96, most: 225_000}
 	case detail.Medium:

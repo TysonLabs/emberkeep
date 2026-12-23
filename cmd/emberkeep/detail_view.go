@@ -21,17 +21,18 @@ import (
 type detailCell struct {
 	cell  detail.Cell
 	chunk [3]int
-	at    rl.Matrix // to the cell's lowest corner
+	place int // in its column's list (detail_near.go)
 	// level is the level of the meshes on the card, or Plain for none.
 	level detail.Level
 	// shell and pieces are the two parts on the card, changed apart
-	// (detail.Remake), and the quads they hold.
-	shell, pieces          []rl.Mesh
+	// (detail.Remake), as runs in meshes shared with the other cells of
+	// their job (detail_join.go), and the quads they hold.
+	shell, pieces          []detailRun
 	shellQuads, pieceQuads int
 	// sheets are the shell's sheets at the cell's border, by the side
 	// the next cell is on (detail.CellMesh.Sheets): a side's are drawn
 	// only while that cell is not drawn in detail with the same shell.
-	sheets     [6][]rl.Mesh
+	sheets     [6][]detailRun
 	sheetQuads [6]int
 	// far says the cell has blocks that are in detail at every level
 	// (its part of mesh.ChunkMesh.Dressed has faces). A cell without is
@@ -111,6 +112,14 @@ type detailView struct {
 	// cells holds every cell whose part of Dressed has faces, and no
 	// other: nothing is remembered for an empty cell.
 	cells map[detail.Cell]*detailCell
+	// columns are the same cells by the x and z of their chunk, and holds
+	// those with meshes on the card (detail_near.go).
+	columns map[[2]int][]*detailCell
+	holds   map[*detailCell]bool
+	// quiet says the last look, from lookedAt, found nothing to make and
+	// nothing has changed since (calm).
+	quiet    bool
+	lookedAt [3]float64
 	// heldBack are the chunks a placed block's pop holds: the world has
 	// the block, and the chunk's mesh is still the old one. No cell of
 	// them is made until the chunk is meshed (meshed).
@@ -141,6 +150,8 @@ type detailView struct {
 	plain    rl.Shader // the default material's own shader, to unload it with
 	palette  []uint8   // the palette picture, wide by high
 	now      []*detailCell
+	// nowMeshes are the meshes to draw this frame (noteCells).
+	nowMeshes []*detailMesh
 }
 
 // newDetail makes the detail of world w on land l at a quality. It reads
@@ -199,6 +210,7 @@ func (v *detailView) setQuality(q detail.Quality) {
 	was := v.quality
 	v.quality, v.policy = q, detail.PolicyFor(q)
 	v.frontier = math.Inf(1)
+	v.stir()
 	if (was == detail.Off) != (q == detail.Off) {
 		v.reset()
 		v.again = true
@@ -235,14 +247,16 @@ func (v *detailView) source(c detail.Cell, far, near bool) *detailCell {
 	if !far && !near {
 		if dc != nil {
 			v.forget1(dc)
-			delete(v.cells, c)
+			v.unknow(dc)
 		}
 		return nil
 	}
 	if dc == nil {
-		o := c.Origin()
-		dc = &detailCell{cell: c, chunk: c.Chunk(), at: rl.MatrixTranslate(float32(o[0]), float32(o[1]), float32(o[2]))}
-		v.cells[c] = dc
+		dc = &detailCell{cell: c, chunk: c.Chunk()}
+		v.know(dc)
+	}
+	if dc.far != far {
+		v.stir()
 	}
 	dc.far = far
 	return dc
@@ -273,6 +287,7 @@ func (v *detailView) hold(chunks [][3]int) {
 func (v *detailView) meshed(chunk [3]int) {
 	if v != nil {
 		delete(v.heldBack, chunk)
+		v.stir()
 	}
 }
 
@@ -385,7 +400,9 @@ func (v *detailView) forget(cells []detail.Cell) {
 // way.
 func (v *detailView) forget1(dc *detailCell) {
 	v.freeParts(dc, detail.PartsAll)
-	dc.level, dc.sig, dc.barren = detail.Plain, 0, false
+	v.setLevel(dc, detail.Plain)
+	dc.sig, dc.barren = 0, false
+	v.stir()
 	dc.built = dc.version
 	dc.gen++
 	if a := v.arrivalOf(dc); a != nil {
@@ -405,6 +422,7 @@ func (v *detailView) refresh(chunks [][3]int) {
 			if dc := v.cells[c]; dc != nil && v.made(dc) {
 				dc.version++
 				dc.barren = false
+				v.stir()
 			}
 		}
 	}
@@ -413,23 +431,17 @@ func (v *detailView) refresh(chunks [][3]int) {
 // freeParts takes parts of a cell off the card.
 func (v *detailView) freeParts(dc *detailCell, parts detail.Parts) {
 	if parts&detail.PartShell != 0 {
-		for i := range dc.shell {
-			v.card.free(&dc.shell[i])
-		}
+		v.letGo(dc.shell)
 		v.quads -= dc.shellQuads
 		dc.shell, dc.shellQuads = nil, 0
 		for s := range dc.sheets {
-			for i := range dc.sheets[s] {
-				v.card.free(&dc.sheets[s][i])
-			}
+			v.letGo(dc.sheets[s])
 			v.quads -= dc.sheetQuads[s]
 			dc.sheets[s], dc.sheetQuads[s] = nil, 0
 		}
 	}
 	if parts&detail.PartPieces != 0 {
-		for i := range dc.pieces {
-			v.card.free(&dc.pieces[i])
-		}
+		v.letGo(dc.pieces)
 		v.quads -= dc.pieceQuads
 		dc.pieces, dc.pieceQuads = nil, 0
 	}
@@ -442,14 +454,12 @@ func (v *detailView) reset() {
 		return
 	}
 	v.callOff()
-	for _, a := range v.arriving {
-		v.dropArrival(a)
-	}
-	v.arriving = nil
 	for _, dc := range v.cells {
 		v.forget1(dc)
 		dc.off = 0
 	}
+	v.send() // everything on its way was dropped: this only lets go of it
+	v.arriving = nil
 	v.frontier, v.farthest, v.busy = math.Inf(1), 0, true // until the next frame has looked
 }
 
@@ -460,7 +470,8 @@ func (v *detailView) unload() {
 	}
 	v.reset()
 	v.cells, v.heldBack = map[detail.Cell]*detailCell{}, map[[3]int]bool{}
-	v.now = v.now[:0]
+	v.columns, v.holds = nil, nil
+	v.noted()
 }
 
 // detailWant is one cell to make: the level, the parts of it, and how far
@@ -484,24 +495,24 @@ func (v *detailView) want(eye [3]float64, seen func(detail.Cell) bool, blocked f
 		return nil
 	}
 	var out []detailWant
-	for _, dc := range v.cells {
+	v.inReach(eye, func(dc *detailCell) {
 		if dc.asked || dc.barren && !dc.stale() {
-			continue
+			return
 		}
 		dist := dc.cell.Distance(eye)
 		level := v.levelOf(dc, dist)
 		if level == detail.Plain {
-			continue
+			return
 		}
 		parts := detail.Remake(dc.level, level)
 		if dc.stale() {
 			parts = detail.Remake(detail.Plain, level)
 		}
 		if parts == 0 || v.heldBack[dc.chunk] || blocked != nil && blocked(dc.chunk) {
-			continue
+			return
 		}
 		if !v.policy.Fits(dist, v.frontier) {
-			continue
+			return
 		}
 		if dc.level == detail.Plain && dist >= v.farthest && v.quads+max(dc.cost, 1) > v.policy.MaxQuads {
 			// It is farther than every cell held, and would not fit:
@@ -509,10 +520,10 @@ func (v *detailView) want(eye [3]float64, seen func(detail.Cell) bool, blocked f
 			// the budget. (The refill mark alone does not stop that
 			// when one cell is more than a tenth of the budget.)
 			v.frontier = math.Min(v.frontier, dist)
-			continue
+			return
 		}
 		out = append(out, detailWant{cell: dc, level: level, parts: parts, dist: dist, inView: seen == nil || seen(dc.cell)})
-	}
+	})
 	sort.Slice(out, func(i, j int) bool {
 		a, b := &out[i], &out[j]
 		if a.inView != b.inView {
@@ -553,10 +564,7 @@ func (v *detailView) trim(eye [3]float64) {
 	}
 	var held []heldCell
 	v.farthest = 0
-	for _, dc := range v.cells {
-		if dc.level == detail.Plain {
-			continue
-		}
+	for dc := range v.holds {
 		dist := dc.cell.Distance(eye)
 		if v.levelOf(dc, dist) == detail.Plain {
 			v.forget1(dc)
@@ -585,8 +593,9 @@ func (v *detailView) trim(eye [3]float64) {
 			v.farthest = held[n].dist
 		}
 	}
-	if v.policy.Refilled(v.quads) {
+	if v.policy.Refilled(v.quads) && !math.IsInf(v.frontier, 1) {
 		v.frontier = math.Inf(1)
+		v.stir()
 	}
 }
 
@@ -604,9 +613,14 @@ func (v *detailView) tend(eye [3]float64, seen func(detail.Cell) bool, blocked f
 	v.trim(eye)
 	if chunks {
 		v.busy = v.quality != detail.Off
-	} else {
+	} else if v.calm(eye) {
+		v.busy = false
+	} else if v.quality == detail.Off || len(v.running) < v.policy.Jobs {
+		// With every worker busy no job could start: the list would
+		// only be made to be thrown away.
 		wants := v.want(eye, seen, blocked)
 		v.busy = len(wants) > 0
+		v.quiet, v.lookedAt = !v.busy, eye
 		v.start(wants)
 	}
 	v.noteSettled(chunks)
