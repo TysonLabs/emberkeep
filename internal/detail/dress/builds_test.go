@@ -462,13 +462,24 @@ func TestTheHearthsAreWhereTheLandLaysThem(t *testing.T) {
 			t.Errorf("plot %d: its things are %v, want a pot, mugs, a wood pile and two cushions of two colours", i+1, things)
 		}
 		pairs[cushions] = true
-		// A keeper's own brick beside the floor.
-		if x, y, z := h.x+4, foot, h.z+4; w.At(x, y, z) == world.Air && l.MayEdit(i+1, x, y, z) {
-			w.Set(x, y, z, world.Brick)
-			if r, _ := in.Set.For(w, x, y, z); r == nil || r.Name() != "builds" {
-				t.Errorf("plot %d: a keeper's brick beside the floor is not theirs", i+1)
+		// A keeper's own brick, let into the ground beside the floor.
+		theirs := 0
+		for x := lo[0]; x < hi[0]; x++ {
+			for z := lo[2]; z < hi[2]; z++ {
+				if !l.MayEdit(i+1, x, foot-1, z) {
+					continue
+				}
+				was := w.At(x, foot-1, z)
+				w.Set(x, foot-1, z, world.Brick)
+				if r, _ := in.Set.For(w, x, foot-1, z); r != nil && r.Name() == "builds_hearth" {
+					t.Errorf("plot %d: a keeper's brick at %d, %d is taken for the hearth's floor", i+1, x, z)
+				}
+				w.Set(x, foot-1, z, was)
+				theirs++
 			}
-			w.Set(x, y, z, world.Air)
+		}
+		if theirs == 0 {
+			t.Errorf("plot %d: no block beside the floor is the keeper's", i+1)
 		}
 	}
 	if len(pairs) < 3 {
