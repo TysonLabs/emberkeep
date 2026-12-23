@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "house_flowerbox_a",
+  "size": [20, 12, 6],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "q", "material": "plank_dark"},
+    {"key": "t", "material": "timber"},
+    {"key": "o", "colour": "#4a3424"},
+    {"key": "h", "colour": "#58a043"},
+    {"key": "1", "colour": "#e2463e"},
+    {"key": "2", "colour": "#f4ecf0"},
+    {"key": "3", "colour": "#f6b03c"},
+    {"key": "i", "material": "iron"}
+  ],
+  "layers": [
+    [".qqiiqqqqqqqqqqiiqq.", ".qqiiqqqqqqqqqqiiqq.", ".qqiiqqqqqqqqqqiiqq.", ".qqiiqqqqqqqqqqiiqq.", ".qqiiqqqqqqqqqqiiqq.", "...................."],
+    [".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", "...................."],
+    [".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", "..........h........."],
+    [".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", "..........h..h......"],
+    [".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", ".qqqqqqqqqqqqqqqqqq.", "..........h..h......"],
+    ["toooooooooooooooooot", "toooooooooooooooooot", "toooooooooooooooooot", "toooooooooooooooooot", "toooooooooooooooooot", "tttttttttthtthtttttt"],
+    ["....................", "....hh.......hh.hh..", "....hh....hh.hh.hh..", ".hh....hh.hh........", ".hh....hh...........", "...................."],
+    ["....................", "....h........h..h...", "..........33........", ".h.....h..33........", "....................", "...................."],
+    ["....................", "....33.......h..33..", "....33..........33..", ".11....h............", ".11.................", "...................."],
+    ["....................", ".............h......", "....................", ".......22...........", ".......22...........", "...................."],
+    ["....................", ".............33.....", ".............33.....", "....................", "....................", "...................."],
+    ["....................", "....................", "....................", "....................", "....................", "...................."]
+  ]
+}

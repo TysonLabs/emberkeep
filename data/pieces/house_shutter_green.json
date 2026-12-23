@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "name": "house_shutter_green",
+  "size": [10, 28, 3],
+  "anchor": [0, 0, 0],
+  "palette": [
+    {"key": "f", "colour": "#55893e"},
+    {"key": "d", "colour": "#3f682e"},
+    {"key": "i", "material": "iron"}
+  ],
+  "layers": [
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "fddddddddf"],
+    ["dddddddddd", "dddddddddd", "fffffffiii"],
+    ["dddddddddd", "dddddddddd", "fffffffiii"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "fddddddddf"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "fddddddddf"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "fddddddddf"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "fddddddddf"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "fffffffiii"],
+    ["dddddddddd", "dddddddddd", "fffffffiii"],
+    ["dddddddddd", "dddddddddd", "fddddddddf"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"],
+    ["dddddddddd", "dddddddddd", "ffffffffff"]
+  ]
+}

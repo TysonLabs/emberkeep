@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "house_lantern",
+  "size": [4, 10, 6],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "i", "material": "iron"},
+    {"key": "l", "colour": "#ffd070", "glow": true}
+  ],
+  "layers": [
+    ["....", "....", "....", ".ii.", ".ii.", "...."],
+    ["....", "....", "iiii", "iiii", "iiii", "iiii"],
+    ["....", "....", "illi", "llll", "llll", "illi"],
+    ["....", "....", "illi", "llll", "llll", "illi"],
+    ["....", "....", "illi", "llll", "llll", "illi"],
+    ["....", "....", "illi", "llll", "llll", "illi"],
+    ["....", "....", "illi", "llll", "llll", "illi"],
+    ["....", "....", "iiii", "iiii", "iiii", "iiii"],
+    ["....", "....", "....", ".ii.", ".ii.", "...."],
+    [".ii.", ".ii.", ".ii.", ".ii.", ".ii.", "...."]
+  ]
+}
