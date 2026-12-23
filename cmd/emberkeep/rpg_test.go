@@ -190,25 +190,25 @@ func TestCharacterChangesWeaponsAwayFromTheGrounds(t *testing.T) {
 	}
 }
 
-// The gold dots: Talents & Abilities while a perk or mastery waits;
+// The gold dots: Talents & Abilities while a Twist or mastery waits;
 // Inventory after gear is found, until Inventory is opened.
 func TestTheGoldDots(t *testing.T) {
 	tu := progress.Built()
 	c := progress.New()
 	if talentsDue(c, tu) {
-		t.Error("a new keeper has a perk waiting")
+		t.Error("a new keeper has a Twist waiting")
 	}
-	c.Weapons[progress.Bow].Level = tu.PerkLevels[0]
+	c.Weapons[progress.Bow].Level = tu.TwistLevels[0]
 	if !talentsDue(c, tu) {
-		t.Error("no dot with a perk to pick")
+		t.Error("no dot with a Twist to pick")
 	}
-	c.Weapons[progress.Bow].Perks[0] = 1
+	c.Weapons[progress.Bow].Twists.Picks[0] = 1
 	if talentsDue(c, tu) {
-		t.Error("the dot stays once the perk is picked")
+		t.Error("the dot stays once the Twist is picked")
 	}
 	c.Weapons[progress.Bow].Level = tu.MasteryLevel
-	for i := range c.Weapons[progress.Bow].Perks {
-		c.Weapons[progress.Bow].Perks[i] = 1
+	for i := range c.Weapons[progress.Bow].Twists.Picks {
+		c.Weapons[progress.Bow].Twists.Picks[i] = 2
 	}
 	if !talentsDue(c, tu) {
 		t.Error("no dot with the mastery to pick")

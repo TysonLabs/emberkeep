@@ -124,14 +124,14 @@ func TestTheOthersSeeTwistsAndKeepsakes(t *testing.T) {
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	p := s.at(ann.who)
-	s.Handle(ann.who, proto.PickTwist{Type: progress.SwordShield, At: 0, Choice: 2})
-	if got := lastProgress(t, s, ann.who); got.Character.Weapons[progress.SwordShield].Twists.Picks[0] != 0 {
+	s.Handle(ann.who, proto.PickTwist{Type: progress.SwordShield, At: 1, Choice: 2})
+	if got := lastProgress(t, s, ann.who); got.Character.Weapons[progress.SwordShield].Twists.Picks[1] != 0 {
 		t.Error("a Twist was picked before its level")
 	}
 	p.char.Weapons[progress.SwordShield].Level = progress.MaxLevel
 	s.Snapshot()
-	s.Handle(ann.who, proto.PickTwist{Type: progress.SwordShield, At: 0, Choice: 2})
-	if got := lastProgress(t, s, ann.who); got.Character.Weapons[progress.SwordShield].Twists.Picks[0] != 2 || !s.Changed() {
+	s.Handle(ann.who, proto.PickTwist{Type: progress.SwordShield, At: 1, Choice: 2})
+	if got := lastProgress(t, s, ann.who); got.Character.Weapons[progress.SwordShield].Twists.Picks[1] != 2 || !s.Changed() {
 		t.Error("a Twist was not picked, or is not saved")
 	}
 	kit := p.kit
@@ -141,7 +141,7 @@ func TestTheOthersSeeTwistsAndKeepsakes(t *testing.T) {
 	p.kit = kit
 	s.Tick(0.05)
 	s.Tick(0.05)
-	want := proto.Outfit{Who: ann.who, Twists: progress.Twists{Picks: [progress.Perks]uint8{2}}, Keepsakes: []string{"night_light"}}
+	want := proto.Outfit{Who: ann.who, Twists: progress.Twists{Picks: [progress.Perks]uint8{0, 2}}, Keepsakes: []string{"night_light"}}
 	got := events[proto.Outfit](s, bob.who)
 	if len(got) != 1 || !sameOutfit(got[0], want) || got[0].Who != ann.who {
 		t.Errorf("Bob was told %+v", got)

@@ -177,7 +177,7 @@ func (s *Server) strikeArea(p *player, area combat.Area, harm int, at float64, c
 // showArea tells a world of the ground of a player's skill that does
 // nothing more by itself, as a Spot with Patch.
 func (s *Server) showArea(in int, p *player, f progress.Type, n int, a combat.Area, from, until float64) {
-	e := proto.Spot{Who: p.number, Family: f, Skill: n, At: a.At, Radius: a.Radius, From: from, Until: until, Patch: true}
+	e := proto.Spot{Who: p.number, Family: f, Skill: n, At: a.At, Radius: a.Radius, From: from, Until: until, Patch: true, Twist: twistLook(s.held(p).Pick(n))}
 	if a.Form == combat.Strip {
 		e.Length, e.Width, e.Yaw, e.Radius = a.Length, a.Width, a.Facing, 0
 	}

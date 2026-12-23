@@ -265,19 +265,19 @@ func TestEveryFieldLeftOutIsAProblem(t *testing.T) {
 }
 
 // The Season 1 progress file (#322) is checked: a good one passes, and a
-// perk level out of order names the file and the field.
+// Twist level out of order names the file and the field.
 func TestTheProgressFileIsChecked(t *testing.T) {
 	good := shipped(t, "progress/progress.json")
 	if v := validate(dataFolder(t, map[string][]byte{"progress/progress.json": good})); len(v.problems) > 0 || v.checked != 1 {
 		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
 	}
-	bad := bytes.Replace(good, []byte(`"perk_levels": [3, 5, 7, 9]`), []byte(`"perk_levels": [3, 7, 5, 9]`), 1)
+	bad := bytes.Replace(good, []byte(`"twist_levels": [3, 5, 7, 9]`), []byte(`"twist_levels": [3, 7, 5, 9]`), 1)
 	if bytes.Equal(bad, good) {
-		t.Fatal("the perk levels are not in the shipped file")
+		t.Fatal("the Twist levels are not in the shipped file")
 	}
 	dir := dataFolder(t, map[string][]byte{"progress/progress.json": bad})
 	v := validate(dir)
-	want := filepath.Join(dir, "progress", "progress.json") + ": perk_levels[3]"
+	want := filepath.Join(dir, "progress", "progress.json") + ": twist_levels[3]"
 	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
 		t.Errorf("problems %q, want one starting %q", v.problems, want)
 	}
@@ -349,7 +349,7 @@ func TestTheWeaponsFileIsChecked(t *testing.T) {
 }
 
 // The weapons' skill levels are held to the folder's progress.json
-// (#371): a skill at a level that brings none (7 is a perk level) is
+// (#371): a skill at a level that brings none (7 is a Twist level) is
 // named.
 func TestTheWeaponsSkillLevelsAreChecked(t *testing.T) {
 	weapons, tuning := shipped(t, "weapons/weapons.json"), shipped(t, "progress/progress.json")

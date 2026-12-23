@@ -67,7 +67,7 @@ func TestSpinSlashHitsAllRound(t *testing.T) {
 func TestFireRingBurnsWhatItHits(t *testing.T) {
 	t.Parallel()
 	ring, n := skillOf(t, progress.FireStaff, "fire_ring")
-	s, ann, foe := masterInRun(t, progress.FireStaff, false)
+	s, ann, foe := masterInRun(t, progress.FireStaff, progress.Twists{})
 	foe.brain.ready = s.now + 60 // no wind-up during the test
 	freeze(s)
 	before := foe.health
