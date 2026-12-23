@@ -12,8 +12,9 @@ are bopped, blown over, tickled or put to sleep. No blood, no pain faces.
 1. **Four beats.** Gather (the body winds up), Release (it goes), Hit (the biggest picture), Leave (something stays a second or two).
 2. **Pose first.** The skill must be clear from a black silhouette. No two skills of a weapon share a hit pose. Use the whole body: hips, knees, back, head.
 3. **Each weapon has its own shape.** Square plates, thin lines, rising tongues: see the table. Colour cannot do this job alone.
-4. **Colour law.** Player effects are gold `#E6B84C` and cream `#FFF4DC` with the weapon's one accent. Sky blue `#58C4FF` with a plus is for healing and wards only.
+4. **Colour law, for effects and ground shapes.** Player effects are gold `#E6B84C` and cream `#FFF4DC` with the weapon's one accent. Sky blue `#58C4FF` with a plus is for healing and wards only.
    Orange and red are for enemy danger only: player fire is gold. Vine green and smoke violet are allowed.
+   Weapons and armour may be any colour (Tyson, 23 December 2026). What a skill shows on the ground and in the air is what must be plain.
 5. **The world answers.** A heavy hit throws and lifts cubes in the ground's own colours, then they settle. They are today's debris cubes (1/16 to 1/4 block), not holes in the new fine detail (#459).
 6. **The game's ground shapes only:** circle, sector, strip, ring, or a moving shot, at real sizes in blocks. Friendly gold and solid, healing sky and dashed, enemy ember and spiked. A keeper is 3 blocks tall.
 7. **Backdrop:** a plain stage (grass, stone, sand, snow, planks). No new looks for places: the re-skin (#459) owns those.
@@ -22,6 +23,7 @@ are bopped, blown over, tickled or put to sleep. No blood, no pain faces.
 10. Original only: no names, characters or designs from any other game or film.
 11. **Nothing is totally secret.** Anything to discover (a mix, an Echo) has a hint in the Codex (Tyson, 23 December 2026).
 12. **Echoes are flavour, not power** (Tyson, 23 December 2026): playful moves that do no harm and give no advantage.
+13. **The Old Keeper is one person** (Tyson, 23 December 2026): the one who helps the keepers restore the ember and order. He is never swapped for another giant.
 
 ## Levels
 

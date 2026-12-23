@@ -85,7 +85,11 @@ New code: who made an effect must reach the drawing, with one share for a friend
 - The star sits where the weapon touches, never on the enemy's face.
 - Check each effect in three ways: at the size of a stamp, in grey, and as a friend's.
 
+## Decided (Tyson, 23 December 2026)
+
+- Weapons and armour may be any colour, so the Fire Staff keeps its pale blue tip and armour may have orange trim. The colour law covers effects
+  and ground shapes, which must always be explicit: shape, edge and colour together.
+
 ## Open questions
 
-- The Fire Staff's tip is sky blue in the game today, and sky means mending. Should it turn gold?
 - Is 45% right for friends? Try 30% and 60% with a real family.

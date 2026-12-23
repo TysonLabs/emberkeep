@@ -72,7 +72,7 @@ we recommend a straw keeper in the training grounds who casts any first skill yo
 - A found one shows the picture, name, how to do it, and who in this world found it first.
 - The page shows every tile from the start: "Found 3 of 20". A mix with a weapon not in the game yet has no tile.
 - "Read it to me" speaks the riddle, for players who cannot read yet. If you are stuck, Pip acts out half of it at the hearth.
-- **This bends today's rule** that a locked entry never shows its picture. It needs a `locked_art` field, an unlock type
+- **Decided:** a locked mix or Echo shows shapes and a riddle (Tyson, 23 December 2026). Today a locked entry never shows its picture. It needs a `locked_art` field, an unlock type
   `find_mix`, and finds saved on the server (today they last one game).
 
 ## For the animators

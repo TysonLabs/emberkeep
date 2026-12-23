@@ -53,7 +53,7 @@ hit, an axe that flies out and returns, and a toss upward.
 
 ## Open questions
 
-- `docs/skills.md` says no skill holds the keeper still for more than 300 ms. The mastery's lift is 500 ms, so the keeper should walk
-  slowly through it. Is that enough?
+- `docs/skills.md` says no skill holds the keeper still for more than 300 ms. The mastery's lift is 500 ms, so the keeper walks
+  slowly through it. **Decided:** yes (Tyson, 23 December 2026).
 - Ground cubes jump and settle. They are looks only and never change the land. The same goes for the ring of Ground Breaker.
 - Should bosses and rooted creatures ignore Hook and Haul, or should it always act as Reel Me In on them?

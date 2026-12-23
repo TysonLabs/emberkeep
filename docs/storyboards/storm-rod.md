@@ -27,7 +27,7 @@ The basic attack is **Spark**: "Poke! A little zap." A shot, 14 blocks, 1 wide, 
 | 6 | **Weather Vane** | "Plant the rod. It points, and lightning goes there!" | Circle 5 round the planted rod, 6 s | One strike a second on the nearest enemy | 7 a strike (42) | 13 s | `at_self` exists. New: a spot that strikes one enemy a tick |
 | 8 | **Join the Stars** | "Put up three stars. Join them. Light it up!" | Three points up to 16 away, at most 8 apart | The lines meet 0.3 s after the third star. All inside are hit | 50 | 17 s | New: three presses to aim, and a triangle |
 
-**A triangle would be a sixth ground shape.** The game has five: circle, sector, strip, ring and a moving shot. Design has to decide.
+**A triangle would be a sixth ground shape.** The game has five: circle, sector, strip, ring and a moving shot. **Decided:** we add it (Tyson, 23 December 2026).
 If the answer is no, Join the Stars becomes three strips, each 1.5 wide, along the lines between the stars. An enemy is still hit only once.
 It looks almost the same, but standing in the middle is then safe.
 
@@ -56,7 +56,6 @@ It looks almost the same, but standing in the middle is then safe.
 
 ## Open questions
 
-- The triangle: a sixth shape, or three strips? (Above.)
 - Join the Stars needs three presses. We suggest that stars wait 4 s for the next one, and that a fourth press is not needed.
 - Take My Hand moves a friend. They have to say yes with a key, never by standing near.
 - Lightning flickers. It needs a cap on flashes a second and a setting to calm it, for players who are sensitive to flashing light.

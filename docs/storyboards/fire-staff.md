@@ -47,6 +47,6 @@ Sizes, harm and waits are as built (`data/weapons/weapons.json`). The skills nee
 
 ## Open questions
 
-1. The staff's crystal is pale blue in the game (`paleBlue` in `cmd/internal/figure/starter.go`). It reads as ice, and as healing. The boards show it gold. May we change it?
+1. The staff's crystal is pale blue in the game (`paleBlue` in `cmd/internal/figure/starter.go`). It reads as ice, and as healing. The boards show it gold. **Decided:** it may stay as it is, because weapons may be any colour (Tyson, 23 December 2026). Its fire and ground shapes stay gold.
 2. Rocket lifts you onto high ground. In dungeons it needs the same limits as other moves.
 3. Fire Curtain stops enemy shots. Should it stop a boss's shots too?

@@ -2,7 +2,7 @@
 
 Concept, not built.
 
-Playing well together fills one lantern. When it is full, everyone holds one key, and the party builds one of the vanished giants out of warm light. He is 24 blocks tall. He is a kind old keeper with a hat, a beard and a lamp on a crook. He does one great thing, kneels, nods and goes home. A small child should gasp, then wave.
+Playing well together fills one lantern. When it is full, everyone holds one key, and the party builds the Old Keeper out of warm light. He is always the same person: the one who helps the keepers restore the ember and order (Tyson, 23 December 2026). He is 24 blocks tall. He is a kind old keeper with a hat, a beard and a lamp on a crook. He does one great thing, kneels, nods and goes home. A small child should gasp, then wave.
 
 ![The lantern, the key, the four parts and the giant](art/old-keeper-1.webp)
 
@@ -76,6 +76,6 @@ A lantern for the party on the server; a "hold together" step with a time limit;
 
 ## Open questions
 
-- Is he one fixed giant, or the giant whose quest the party did last (#460)? The Cook would bring a ladle, not a bow. The boards show one.
+- How the quests (#460) introduce him, and where he is between fights. He is one person, not one of the household taking turns.
 - May he come outside dungeons and the Keep? Proposed: no, so he stays special.
 - Harm 200 for each builder is a first guess. The boss balance test must set it.

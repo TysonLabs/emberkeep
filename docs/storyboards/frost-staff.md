@@ -52,7 +52,7 @@ The basic attack is **Ice Shard**: "Poke! A spike of ice." A shot, 14 blocks, 1 
 
 ## Open questions
 
-- Frost Path helps friends and harms enemies. Rule 9 of `docs/skills.md` says a spot never does both. It needs a ruling, or two spots in one place.
+- **Decided:** Frost Path helps friends slide and trips enemies on the same ice (Tyson, 23 December 2026). It does not heal, so rule 9 of `docs/skills.md` needs only a note when it is built.
 - Is losing a turn for 2 s (Cold Snap) fair on other keepers in Sparring? We suggest half the time there.
 - Snowman makes enemies *forget* its user. It never makes them attack anyone, so the Sword & Shield keeps its own trick.
 - Slush and the ramp are effects on top of the ground. Nothing on the shared land changes.

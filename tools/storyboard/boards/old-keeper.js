@@ -1,4 +1,4 @@
-// The Old Keeper: the party ultimate. One of the vanished giants, built out of cream-gold light by everyone together.
+// The Old Keeper: the party ultimate. One person, always the same: the one who helps restore the ember and order. Built out of cream-gold light by everyone together.
 import { sculpt, COL, THREE, rng } from '../kit.js';
 import { front } from './effects.js';
 const L = { skin: '#FFE6B4', cheek: '#FBCF86', white: '#FFF9E8', coat: '#F0C65E', coat2: '#DDA93F', dark: '#CC9742', trim: '#FFF1C8', boot: '#D9A441', hot: '#FFFFFF', eye: '#6E4314' };

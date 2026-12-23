@@ -53,7 +53,7 @@ a fence that is a ring or that moves, floating, and a `move` longer than 10 bloc
 
 ## Open questions
 
-- `docs/skills.md` says no skill holds the keeper still for more than 300 ms. The mastery's stare lasts 1 s. Can the keeper walk or
-  turn during it, or should the stare be shorter?
+- `docs/skills.md` says no skill holds the keeper still for more than 300 ms. The mastery's stare lasts 1 s.
+  **Decided:** it may, and the keeper can walk while the light winds up (Tyson, 23 December 2026).
 - Should a batted shot only fly off, or hurt an enemy it meets? The boards show it flying off.
 - Can Propeller cross any gap, or only gaps up to a set width? The Delves need an answer before it is built.
