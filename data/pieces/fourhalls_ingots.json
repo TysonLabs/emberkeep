@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_ingots",
+  "size": [24, 12, 14],
+  "anchor": [12, 0, 7],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#969eaa"},
+    {"key": "b", "colour": "#c4963e"},
+    {"key": "c", "colour": "#d6a43c"}
+  ],
+  "layers": [
+    ["aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa"],
+    ["aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa"],
+    ["aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa"],
+    ["aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa","aaaaaaaa.aaaaaaa.aaaaaaa"],
+    ["........................","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","........................"],
+    ["........................","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","........................"],
+    ["........................","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","........................"],
+    ["........................","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","....bbbbbbbb.bbbbbbb....","........................"],
+    ["........................","........................","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........................","........................"],
+    ["........................","........................","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........................","........................"],
+    ["........................","........................","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........................","........................"],
+    ["........................","........................","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........cccccccc........","........................","........................"]
+  ]
+}
