@@ -1930,6 +1930,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.setLand(g.land)
 	sc.alive = newKeepAlive(g.land, valley)
 	sc.props = newProps(valley)
+	sc.props.hearth = func(x, z int) bool { return g.land.OnHearth(x, z) }
 	sc.props.grows = func(x, z int) bool {
 		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
 	}

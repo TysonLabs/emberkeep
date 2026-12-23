@@ -9,6 +9,7 @@ import (
 // players build: boards that run east to west, each two small cubes
 // across and one of two browns, cut into lengths with a dark joint. The
 // block stays full, so it is walked on and bumped into exactly as before.
+// A torch or a lantern hung in the air beside it gets an iron arm.
 //
 // It is the pattern for a block type's recipe: no state, the look taken
 // from the world's own grid of small cubes so that boards run on from
@@ -45,4 +46,5 @@ func (planks) Dress(c *detail.Context, out *detail.Block) {
 			}
 		}
 	}
+	buildsArms(c, out) // what holds a torch hung in the air (builds.go)
 }

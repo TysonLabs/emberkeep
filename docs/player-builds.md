@@ -58,7 +58,7 @@ end: on a hill they would look like stairs somebody built.
 ## The arm
 
 A torch with nothing under it, or a lantern with nothing over or under it, gets
-an iron arm from the brick or stone beside it. In a corner the wall that faces
+an iron arm from the brick, stone or planks beside it. In a corner the wall that faces
 east or west holds it. Between two such walls both do. Another block type's
 recipe gives arms by calling `buildsArms` and adding its types to
 `buildsHolds`.
@@ -79,7 +79,8 @@ claims a block only where the land laid it and nobody may build
 | On the floor | A pile of split logs |
 
 The signpost and the anvil are the game's (`cmd/emberkeep/hearthsign.go`), and
-no thing stands within half a block of them. The things are pictures: nobody
+no thing stands within half a block of them. No tuft or cairn stands on the
+floor or the stones (`worldgen.Land.OnHearth`). The things are pictures: nobody
 sits on a cushion yet.
 
 ## Budget

@@ -123,6 +123,10 @@ const propReach = 3
 
 // props holds the patches near the camera.
 type props struct {
+	// hearth says whether a column is on a hearth's floor. No prop stands
+	// there: its stones are a seat (docs/player-builds.md). It is not part
+	// of grows, which others ask too, about fires. Nil means nowhere.
+	hearth  func(x, z int) bool
 	w       *world.World
 	patches map[[2]int]propPatch // by patch coordinates; an empty patch has no vertices
 	// grows says whether anything stands in a column. Nil means everywhere.
@@ -223,6 +227,19 @@ func pick(b world.BlockID, x, z int) prop {
 	return nil
 }
 
+// at gives what stands in a column, nil for nothing, and the block it
+// stands on.
+func (p *props) at(x, z int) (y int, kind prop) {
+	if p.grows != nil && !p.grows(x, z) || p.hearth != nil && p.hearth(x, z) {
+		return 0, nil
+	}
+	y, b, ok := ground(p.w, x, z)
+	if !ok {
+		return 0, nil
+	}
+	return y, pick(b, x, z)
+}
+
 // patch sculpts every prop in one patch into a single mesh.
 func (p *props) patch(px, pz int) propPatch {
 	var pos []float32
@@ -240,14 +257,7 @@ func (p *props) patch(px, pz int) propPatch {
 	}
 	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
 		for x := px * propSpan; x < (px+1)*propSpan; x++ {
-			if p.grows != nil && !p.grows(x, z) {
-				continue
-			}
-			y, b, ok := ground(p.w, x, z)
-			if !ok {
-				continue
-			}
-			kind := pick(b, x, z)
+			y, kind := p.at(x, z)
 			if kind == nil {
 				continue
 			}

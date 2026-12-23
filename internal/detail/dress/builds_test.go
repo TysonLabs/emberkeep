@@ -17,7 +17,7 @@ import (
 func TestBrickKeepsARecipesRules(t *testing.T) { checkRecipe(t, world.Brick) }
 func TestStoneKeepsARecipesRules(t *testing.T) { checkRecipe(t, world.Stone) }
 
-// buildsInputs is every registered recipe and the game's pieces, for a
+// buildsInputs is the recipes of brick, stone and planks and the game's pieces, for a
 // world without the Keep: the plots' hearths too.
 func buildsInputs(t testing.TB) detail.Inputs {
 	t.Helper()
@@ -26,7 +26,7 @@ func buildsInputs(t testing.TB) detail.Inputs {
 		t.Fatal(err)
 	}
 	places := buildsHearths(detail.Site{})
-	return detail.Inputs{Set: detail.NewSetOf(map[world.BlockID]detail.Recipe{world.Brick: builds{}, world.Stone: builds{}}, places...), Pieces: lib}
+	return detail.Inputs{Set: detail.NewSetOf(map[world.BlockID]detail.Recipe{world.Brick: builds{}, world.Stone: builds{}, world.Planks: planks{}}, places...), Pieces: lib}
 }
 
 // buildsAt gives a block of w as its recipe draws it.
@@ -284,6 +284,13 @@ func TestABuildIsStillAndSquareWhereverItStands(t *testing.T) {
 // the stick and does not touch it. One on a floor, and a lantern under a
 // ceiling, need none.
 func TestATorchInTheAirIsHeldByTheWall(t *testing.T) {
+	for _, wall := range []world.BlockID{world.Brick, world.Stone, world.Planks} {
+		t.Run(wall.String(), func(t *testing.T) { checkArms(t, wall) })
+	}
+}
+
+// checkArms checks the arms of a wall of one block type.
+func checkArms(t *testing.T, wall world.BlockID) {
 	in := buildsInputs(t)
 	const x, y, z = 900, 72, 900
 	// arms builds the walls round a light at (x, y, z) and gives every
@@ -292,7 +299,7 @@ func TestATorchInTheAirIsHeldByTheWall(t *testing.T) {
 		w := new(world.World)
 		w.Set(x, y, z, light)
 		for _, d := range blocks {
-			w.Set(x+d[0], y+d[1], z+d[2], world.Brick)
+			w.Set(x+d[0], y+d[1], z+d[2], wall)
 		}
 		for _, d := range blocks {
 			out = append(out, buildsAt(t, in.Set, w, x+d[0], y+d[1], z+d[2]).Places()...)

@@ -278,7 +278,9 @@ func buildsStone(c *detail.Context, g *detail.Grid) {
 
 // buildsHolds reports whether a wall of this type holds an arm. A recipe
 // that calls buildsArms adds its types here.
-func buildsHolds(b world.BlockID) bool { return b == world.Brick || b == world.Stone }
+func buildsHolds(b world.BlockID) bool {
+	return b == world.Brick || b == world.Stone || b == world.Planks
+}
 
 // buildsArmAt is where an arm's anchor goes for each side a wall can face,
 // in voxels of the block, and its quarter turns. A piece with an even side

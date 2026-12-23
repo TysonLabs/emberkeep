@@ -91,6 +91,19 @@ func (l Land) MayEdit(player, x, y, z int) bool {
 	return true
 }
 
+// OnHearth reports whether the column at (x, z) is on the floor of a hearth
+// that stands: the brick circle, which nobody may build on.
+func (l Land) OnHearth(x, z int) bool {
+	g := l.Grid()
+	fx, fz := float64(x)+0.5, float64(z)+0.5
+	hex := g.At(fx, fz)
+	if !l.hearth(hex) {
+		return false
+	}
+	cx, cz := g.Centre(hex)
+	return math.Hypot(fx-cx, fz-cz) <= hearthFloor
+}
+
 // Mist returns how much fog lies over the land at (x, z), from 0 for none to
 // 1 for land that cannot be seen. Placed land has none. Past its border the
 // fog is MistEdge thick at once, thickens with the distance from the
