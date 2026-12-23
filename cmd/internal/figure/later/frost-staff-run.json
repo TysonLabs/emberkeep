@@ -1,0 +1,50 @@
+{
+  "$schema_version": 1,
+  "action": "frost-staff-run",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "carried forward",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 15,
+        "ArmOutR": 18,
+        "ElbowR": 80,
+        "ForearmRoll": 20,
+        "WristBend": -5,
+        "WristSide": 10,
+        "BladeEdgeR": 90
+      }
+    },
+    {
+      "ms": 1400,
+      "name": "carried forward, breath",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 15,
+        "ArmOutR": 18,
+        "ElbowR": 80,
+        "ForearmRoll": 20,
+        "WristBend": -5,
+        "WristSide": 10,
+        "BladeEdgeR": 90
+      }
+    },
+    {
+      "ms": 2800,
+      "name": "carried forward",
+      "joints": {
+        "ArmR": 15,
+        "ArmOutR": 18,
+        "ElbowR": 80,
+        "ForearmRoll": 20,
+        "WristBend": -5,
+        "WristSide": 10,
+        "BladeEdgeR": 90
+      }
+    }
+  ]
+}
