@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "ground_roots_a",
+  "size": [12, 7, 1],
+  "anchor": [0, 6, 0],
+  "passable": true,
+  "palette": [
+    {"key": "r", "colour": "#8a6844"},
+    {"key": "R", "colour": "#6e5034"}
+  ],
+  "layers": [
+    [".........r.."],
+    [".rr......r.."],
+    [".r.......rR."],
+    [".r...R...r.."],
+    [".r...R...r.."],
+    [".r...R...r.."],
+    [".r...R...r.."]
+  ]
+}

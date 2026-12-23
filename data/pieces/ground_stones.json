@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "ground_stones",
+  "size": [12, 4, 2],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "s", "colour": "#8c7e6a"},
+    {"key": "S", "colour": "#6f675c"}
+  ],
+  "layers": [
+    ["ssss....SSSS", "ssss....SSSS"],
+    ["ssss.SS.SSSS", "ssss....SSSS"],
+    ["ssss.SS..ss.", "ssss........"],
+    ["............", "............"]
+  ]
+}

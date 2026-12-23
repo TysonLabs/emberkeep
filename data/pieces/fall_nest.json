@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "name": "fall_nest",
+  "size": [14, 5, 12],
+  "anchor": [7, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "j", "colour": "#966c36"},
+    {"key": "J", "colour": "#b98a4a"},
+    {"key": "e", "colour": "#7cc0d8"}
+  ],
+  "layers": [
+    ["..............", "..............", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..jjjjjjjjjj..", "..............", ".............."],
+    ["..............", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".jjjjjjjjjjjj.", ".............."],
+    ["..JJJJJJJJJJ..", "..JJJJJJJJJJ..", "JJJ........JJJ", "JJJ........JJJ", "JJJee..ee..JJJ", "JJJee..ee..JJJ", "JJJ..ee....JJJ", "JJJ..ee....JJJ", "JJJ........JJJ", "JJJ........JJJ", "..JJJJJJJJJJ..", "..JJJJJJJJJJ.."],
+    ["..JJJJJJJJJJ..", "..JJJJJJJJJJ..", "JJJ........JJJ", "JJJ........JJJ", "JJJee..ee..JJJ", "JJJee..ee..JJJ", "JJJ..ee....JJJ", "JJJ..ee....JJJ", "JJJ........JJJ", "JJJ........JJJ", "..JJJJJJJJJJ..", "..JJJJJJJJJJ.."],
+    ["..............", "..............", "..............", "..............", "...ee..ee.....", "...ee..ee.....", ".....ee.......", ".....ee.......", "..............", "..............", "..............", ".............."]
+  ]
+}

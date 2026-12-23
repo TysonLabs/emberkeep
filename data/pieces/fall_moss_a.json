@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "fall_moss_a",
+  "size": [16, 14, 2],
+  "anchor": [0, 13, 0],
+  "passable": true,
+  "palette": [
+    {"key": "v", "colour": "#4f8a3a", "sway": true},
+    {"key": "V", "colour": "#6fae4c", "sway": true}
+  ],
+  "layers": [
+    ["................", "................"],
+    [".............VV.", "................"],
+    [".............VV.", "................"],
+    [".....VV......VV.", "................"],
+    [".....VV......VV.", "................"],
+    [".....VV......VV.", "................"],
+    [".vvv.VV......VV.", "................"],
+    [".vvv.VV......VV.", "................"],
+    [".vvv.VV..vvv.VV.", "................"],
+    [".vvv.VV..vvv.VV.", "................"],
+    [".vvv.VV..vvv.VV.", "................"],
+    ["vvvvvvvvvvvvvvvv", "vvvvvvvvvvvvvvvv"],
+    ["vvvvvvvvvvvvvvvv", "vvvvvvvvvvvvvvvv"],
+    ["vvvvvvvvvvvvvvvv", "vvvvvvvvvvvvvvvv"]
+  ]
+}

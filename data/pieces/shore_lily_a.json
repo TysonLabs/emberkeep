@@ -1,0 +1,14 @@
+{
+  "$schema_version": 1,
+  "name": "shore_lily_a",
+  "size": [10, 1, 10],
+  "anchor": [5, 0, 5],
+  "passable": true,
+  "palette": [
+    {"key": "p", "colour": "#3f8f3f"},
+    {"key": "P", "colour": "#6fb552"}
+  ],
+  "layers": [
+    ["..pppppp..", "..pppppp..", "ppppPPpppp", "ppppPPpppp", "ppppPPpppp", "pppp..pppp", "pppp..pppp", "pppp..pppp", "..pp..pp..", "..pp..pp.."]
+  ]
+}
