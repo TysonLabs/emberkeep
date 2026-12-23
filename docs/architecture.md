@@ -474,6 +474,10 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - A move that goes up (`Input.Hop`, #480) throws the body so many blocks
   up from the ground. Until it lands, `Input.Push` moves it in the air
   too, with the drop measured from where it left the ground.
+- `Input.Haste` (#480) makes walking and sprinting faster, at most twice as
+  fast. `Input.Solids` are the short-lived solid things a skill raised
+  (`internal/physics/solid.go`): a body stops at one, steps up on one of a
+  block or less, stands on it, and is carried up as it rises.
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
@@ -2292,7 +2296,7 @@ shared Dodge roll.
   are data in weapons.json (`internal/combat/parts.go`) and are played by
   `internal/server/parts*.go`: `Server.tickParts` runs after the burns and
   before the creatures think. [Weapon skills](skills.md), "Shared parts",
-  has the fields, the rules and what games are not told yet.
+  has the fields, the rules, and what a game is told and shows.
 
 - `proto.SetWeapon` changes the family in hand outside a fight
   (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's

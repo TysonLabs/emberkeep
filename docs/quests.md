@@ -174,7 +174,13 @@ only that a talk is over.
 
 **Built today on the server:** it tells a keeper who joins their `Journal`,
 `Codex`, `Firsts` and `Looks`; it keeps a `PickTwist`; it tells others the
-`Outfit` (but no made look); and it does the whole row for sounds. The shared skill parts (#480) say what a
-`Hurt` came of and what a `ShotEnded` hit, but none of their own messages. Every other
-request is read and ignored until its issue is built, and the game sends and
-shows none of them yet.
+`Outfit` (but no made look); and it does the whole row for sounds. It tells
+all of the shared skill parts (#480) but `Shoved`, and the
+game shows them, but for `Holding` ([Weapon skills](skills.md), "What a game is told and
+shows"). Every other request is read and ignored until its issue is built,
+and the game sends and shows none of them yet.
+
+Added to protocol 29 as the skill parts were built, before its release:
+`Thick` on `Spot` (a wave), `Ground` on `LobStopped`, `At` on `Status`, and
+the state `StatusKeeps` (11). A game or a server of protocol 29 from before
+that does not read these messages.

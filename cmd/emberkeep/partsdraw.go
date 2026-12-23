@@ -104,7 +104,7 @@ func (g *game) partsAt(now float64) partsLook {
 		if t.beast != nil {
 			m.over, tall = t.beast.shown, t.beast.top
 		}
-		m.over[1] += tall + 0.35
+		m.over[1] += tall + 1.1 // over the health bar and its words
 		out.minds = append(out.minds, m)
 	}
 	for _, u := range g.parts.puffs {
@@ -136,14 +136,16 @@ func shaded(c rl.Color, share float64) rl.Color {
 // faint gives a colour at a strength from 0 to 255.
 func faint(c rl.Color, alpha uint8) rl.Color { c.A = alpha; return c }
 
-// drawParts draws the shared parts' own shapes.
-func drawParts(p partsLook) {
+// drawRaised draws the raised things.
+func drawRaised(p partsLook) {
 	for _, l := range p.laid {
 		drawLaid(l, p.now)
 	}
-	for _, m := range p.minds {
-		drawMind(m, p.right, p.now)
-	}
+}
+
+// drawAuras draws what shows round the keepers, and the puffs of the shots
+// that were stopped: all see-through.
+func drawAuras(p partsLook) {
 	for _, k := range p.keepers {
 		drawKeeperStates(k, p.now)
 	}
@@ -274,8 +276,9 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 		return v3([3]float64{m.over[0] + right[0]*x, m.over[1] + y, m.over[2] + right[2]*x})
 	}
 	line := func(a, b rl.Vector3, thick float32) {
-		rl.DrawCylinderEx(a, b, thick*1.9, thick*1.9, 5, faint(friendGold, 120))
+		// The heart first: the glow round it would hide it.
 		rl.DrawCylinderEx(a, b, thick, thick, 5, partCream)
+		rl.DrawCylinderEx(a, b, thick*1.9, thick*1.9, 5, faint(friendGold, 120))
 	}
 	if m.asleep || m.drowsy {
 		n := 1
@@ -284,11 +287,11 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 		}
 		for i := range n {
 			up := math.Mod(float64(i)/3+now*0.35, 1)
-			size := 0.16 + 0.16*up
-			x, y := 0.1+0.55*up, 0.15+1.1*up
-			line(at(x-size, y+size), at(x+size, y+size), 0.035)
-			line(at(x+size, y+size), at(x-size, y-size), 0.035)
-			line(at(x-size, y-size), at(x+size, y-size), 0.035)
+			size := 0.2 + 0.2*up
+			x, y := 0.1+0.75*up, 0.2+1.6*up
+			line(at(x-size, y+size), at(x+size, y+size), 0.05)
+			line(at(x+size, y+size), at(x-size, y-size), 0.05)
+			line(at(x-size, y-size), at(x+size, y-size), 0.05)
 		}
 		return
 	}
@@ -300,7 +303,7 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 			s, c := math.Sincos(u*2*2*math.Pi - now*3)
 			p := at(0.5*u*c, 0.45+0.5*u*s)
 			if i > 0 {
-				line(was, p, 0.035)
+				line(was, p, 0.05)
 			}
 			was = p
 		}
@@ -313,9 +316,11 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 func drawPlainShot(s shotLook) {
 	at := v3(s.at)
 	if s.stuck {
-		back := alongV(at, s.dir, -0.8)
-		rl.DrawCylinderEx(at, back, 0.03, 0.09, 6, friendGold)
-		rl.DrawSphereEx(back, 0.14, 6, 8, partCream)
+		// Long enough to stand out of the middle of a body.
+		back := alongV(at, s.dir, -1.5)
+		rl.DrawCylinderEx(at, back, 0.03, 0.07, 6, friendGold)
+		rl.DrawSphereEx(back, 0.17, 8, 10, partCream)
+		rl.DrawSphereEx(back, 0.27, 8, 10, faint(friendGold, 110))
 		return
 	}
 	col := friendGold

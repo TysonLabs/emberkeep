@@ -343,7 +343,7 @@ does them. The tests write each one as a data file would
 
 | Part | Field | What it does |
 |---|---|---|
-| A spot that moves | a spot's `follow`: `{"who": "user"}`, or `"enemy"` or `"way"` with `blocks_s` (0.5 to 6) | It stays round its user (an `at_self` spot), drifts after the nearest enemy, or crawls the way the blow faced until a solid block |
+| A spot that moves | a spot's `follow`: `{"who": "user"}`, or `"enemy"` or `"way"` with `blocks_s` (0.5 to 6) | It stays round its user (an `at_self` spot; where they go down, it rests), drifts after the nearest enemy, or crawls the way the blow faced until a solid block |
 | A spot that pushes | a spot's `push_blocks` (0.5 to 4) | Each tick pushes the enemies inside away from its middle (Hoop) |
 | Something at a spot's end | a spot's `end`: `{"harm"` or `"heal", "radius_blocks", "knock_blocks", "wave"}` | Once, as its time is over. No `radius_blocks` is the spot's own ground. Downpour is a spot of one second with only an end |
 | A shape that travels | a skill's `wave`: `{"length_blocks", "width_blocks", "aside"}` for a strip (aimed) or `{"from_blocks", "to_blocks"}` for a ring (self), with `blocks_s` and `thick_blocks` | Hits each enemy once as it passes. A strip stops at the first solid block. `knock_blocks` pushes along the way, or with `aside` out to the sides |
@@ -376,23 +376,48 @@ Rules that hold for all of them:
   fields as in the others (`combat.Levelled`, `combat.Stronger`).
 - Nothing here is random, and nothing is saved.
 
-**What games are not told yet.** The server decides all of the above. A
-`Hurt` says what it came of (`Cause`) and a `ShotEnded` what it hit, but
-the server does not send these yet. Protocol 29 has messages for most of
-them (`internal/proto/fight.go`: `Status`, `Laid`, `SpotMoved`,
-`ShotTurned`, `LobStopped` and the others; see
-[the formats](quests.md)); the rest is the game's own code:
+### What a game is told and shows
 
-- a haste (the game moves the body), and that a keeper is hidden;
-- a raised thing's height, so that a keeper meets it and can stand on it;
-  now a game sees its ground only, as a `Spot` with `Patch`;
-- where a spot that follows is now, the front of a wave, and the triangle
-  (`proto.Triangle`, a `Spot`'s form); a wave shows its whole
-  ground, and each star its own small circle;
-- wandering and sleep (their looks), the marks that stick, a parry that
-  is up and the shots a keeper keeps;
-- that one of several thrown shots is gone: the Splash's circle still
-  shows, and does nothing.
+**Built (protocol 29).** The server decides all of the above and tells it
+(`internal/server/parts_told.go`). The game keeps it and lets the body act
+on it (`cmd/emberkeep/parts.go`) and draws it plainly
+(`cmd/emberkeep/partsdraw.go`): gold and cream for friends, sky blue for
+what mends. A Twist or a weapon draws its own look over it. The shapes on
+the ground write no depth, so a creature's telegraph always lies on top.
+
+| Part | Message | What the game shows and does |
+|---|---|---|
+| A spot that moves | `Spot.Follow` (its user), `Spot.Vel` (its way), `SpotMoved` (each 0.1 s after an enemy, and where it rests), `SpotEnded` | The spot goes along. One round a user who goes down stays where it is |
+| A wave | a `Strip` or `Ring` `Spot` with `Thick`: it runs evenly over its ground from `From` to `Until` | The whole ground faint, its front a bright band with a cream crest |
+| A shot that hops, returns or sticks | `ShotTurned` with the shot's own ID | The same shot flies on; it flies to its keeper wherever they are; a gold spike stays in the creature or the ground |
+| A shot that mends | `Shot.Mends` | A sky-blue ball with a plus |
+| A raised solid thing | `Laid` (`Size`: wide, high, deep), `LaidGone` | Cream stones with a gold rim that rise in 0.25 s and blink for the last 0.8 s. The body stops at it, steps up on a low one, stands on it, and is carried up by one that rises under it (`physics.Input.Solids`) |
+| A move that goes up | `Blow`, as before | The body goes up (`physics.Input.Hop`) |
+| Stars and their triangle | a circle for each star; a `Triangle` `Spot` while it charges, and one as it strikes; `SpotEnded` for the stars | The stars, and the triangle that fills. While the third is aimed, the triangle it will make |
+| A parry | a `Sector` `Spot` with `Patch` that follows its keeper | A see-through curtain of light, no ground that harms |
+| A thrown shot stopped | `LobStopped`, with the `Ground` it was thrown at | Its seed and its circle go, the others stay; a cream puff, or a gold one when it is turned back |
+| Shots kept | `Status` `StatusKeeps`, `Amount` how many | Gold sparks round the keeper; "Caught 2" by the player's health |
+| Haste | `Status` `StatusHaste`, `Amount` how many times as fast | Gold arrowheads at the heels; "Fast 3" by the health. The player's own walk is faster (`physics.Input.Haste`) to the same moment as on the server |
+| Hidden | `Status` `StatusHidden` | Cream smoke round the keeper; "Hidden 2" by the health |
+| Wander, drowsy, asleep | `Status` of a creature | A curl, one z, or three over its head |
+
+A keeper who arrives is told all that stands: spots and waves, raised
+things, shots in flight and stuck, and the states of keepers and
+creatures. A keeper who leaves takes their own parts with them.
+
+`-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+`parts-raised`, `parts-waves`, `parts-ground`, `parts-states`,
+`parts-shots` or `parts-danger` takes a picture of each.
+
+**Still open:**
+
+- `Shoved` is not told: a pulled or tossed creature moves to its new place
+  as it always did, and a toss does not show its height.
+- That a creature cannot throw (`no_throw`) is not told; only the spot
+  that does it shows.
+- `Laid` does not say which shots a raised thing stops.
+- The numbers for a Twist's own look on `Spot`, `Shot` and `Laid` are not
+  filled in: the Twists do that (#481, #482).
 
 ## weapons.json version 2
 

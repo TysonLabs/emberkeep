@@ -38,6 +38,8 @@ func showParts(g *game, name string, now float64) bool {
 		return e
 	}
 	way := [3]float64{cos, 0, sin}
+	// The server's time first: a world with nothing in it has told none.
+	g.hear([]proto.Event{proto.Status{Who: me, What: proto.StatusHaste, At: now}})
 	switch name {
 	case "parts-raised":
 		friend(2, 7, 3)
@@ -65,7 +67,7 @@ func showParts(g *game, name string, now float64) bool {
 	case "parts-states":
 		friend(2, 5, 3)
 		friend(3, 5, -4)
-		wanders, sleeps, drowses := thing(0, 9, -4), thing(1, 10, 0), thing(2, 9, 4)
+		wanders, sleeps, drowses := thing(0, 8, -8), thing(1, 9, -1.5), thing(2, 8, 7)
 		g.hear([]proto.Event{
 			proto.Status{Who: me, What: proto.StatusHaste, Amount: 1.3, Until: now + 4, At: now},
 			proto.Status{Who: me, What: proto.StatusKeeps, Amount: 2, At: now},

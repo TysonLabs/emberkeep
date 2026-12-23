@@ -305,16 +305,28 @@ func (g *game) volleyAt(now float64) volley {
 // effect of light on them comes from abilities.json (#355), drawn with
 // the other ability effects (impact.DrawAbilities). The window's 3D mode
 // must be on.
+//
+// The shapes on the ground and all that is see-through write no depth: a
+// creature's telegraph lies a little lower and is drawn later, and was
+// hidden under a friend's circle (#480: danger on top).
 func drawVolley(sh volley) {
+	drawRaised(sh.parts)
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthMask()
 	for _, s := range sh.spots {
 		if !s.fxOnly {
 			drawSpot(s)
 		}
 	}
+	drawAuras(sh.parts)
+	rl.DrawRenderBatchActive()
+	rl.EnableDepthMask()
 	for _, s := range sh.shots {
 		drawShot(s)
 	}
-	drawParts(sh.parts)
+	for _, m := range sh.parts.minds {
+		drawMind(m, sh.parts.right, sh.parts.now)
+	}
 }
 
 // spotLift is how far above the ground a circle is drawn, over the
@@ -414,7 +426,7 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 // drawShot draws an arrow: its shaft, its tip and its feathers. A fire
 // bolt and an Ember Wave are all light, from abilities.json.
 func drawShot(s shotLook) {
-	if s.mends || s.stuck && s.family != progress.Bow || shotAbility(s.family, s.skill) == "" {
+	if s.mends || s.stuck || shotAbility(s.family, s.skill) == "" {
 		drawPlainShot(s) // #480
 		return
 	}
