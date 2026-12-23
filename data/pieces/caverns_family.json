@@ -1,55 +1,66 @@
 {
   "$schema_version": 1,
   "name": "caverns_family",
-  "size": [16, 13, 1],
+  "size": [16, 16, 1],
   "anchor": [0, 0, 0],
   "passable": true,
   "palette": [
-    {"key": "a", "colour": "#3a3230"},
-    {"key": "b", "colour": "#ffc868", "glow": true},
-    {"key": "c", "colour": "#c98a3a"},
-    {"key": "d", "colour": "#a8503a"},
-    {"key": "e", "colour": "#e8dcc0"}
+    {"key": "a", "colour": "#ffce68", "glow": true},
+    {"key": "b", "colour": "#f68c30", "glow": true},
+    {"key": "c", "colour": "#3a3230"},
+    {"key": "d", "colour": "#7a4a2c"},
+    {"key": "e", "colour": "#ecc79a"},
+    {"key": "f", "colour": "#c98a3a"},
+    {"key": "g", "colour": "#a8503a"}
   ],
   "layers": [
     [
-      "a.a.a.a.a.a.aa.."
+      "f..f..g..g..ffbb"
     ],
     [
-      "a.a.a.a.a.a.aabb"
+      "ffff..gggg..ffbb"
     ],
     [
-      "a.a.a.a.a.a.ccbb"
+      "ffff..ggggeeffaa"
     ],
     [
-      "a.a.a.a.dddecce."
+      "ffff..ggggeeffaa"
     ],
     [
-      "ddd.ccc.ddd.ee.."
+      "gggg..gggg...ee."
     ],
     [
-      "ddd.ccce.e..ee.."
+      "gggg..gggg..dcec"
     ],
     [
-      "dddeccc.eee....."
+      "ffffeegggg..dddd"
     ],
     [
-      "ddd..e..eee....."
+      "ffffeegggg...dd."
     ],
     [
-      "ddd.eee.eee....."
+      "ffff...ee......."
     ],
     [
-      ".e..eee........."
+      "ffff..dcec......"
     ],
     [
-      "eee.eee........."
+      ".ee...dddd......"
     ],
     [
-      "eee............."
+      "dcec...dd......."
     ],
     [
-      "eee............."
+      "dddd............"
+    ],
+    [
+      ".dd............."
+    ],
+    [
+      "................"
+    ],
+    [
+      "................"
     ]
   ]
 }
