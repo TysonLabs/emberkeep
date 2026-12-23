@@ -1,0 +1,78 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "music.land_calm": {
+      "about": "Two bars of the calm bed: a harp and a flute. A sample; the music worker writes the piece",
+      "seed": 171,
+      "bpm": 96,
+      "layers": [
+        {
+          "string": {"bright": 0.4, "ring_ms": 1400},
+          "notes": [
+            [50, 0.0, 0],
+            [62, 0.5, 0],
+            [66, 1.0, 0],
+            [69, 1.5, 0],
+            [66, 2.0, 0],
+            [62, 2.5, 0],
+            [69, 3.0, 0],
+            [66, 3.5, 0],
+            [47, 4.0, 0],
+            [62, 4.5, 0],
+            [66, 5.0, 0],
+            [69, 5.5, 0],
+            [66, 6.0, 0],
+            [62, 6.5, 0],
+            [69, 7.0, 0],
+            [66, 7.5, 0]
+          ],
+          "gain": 0.3,
+          "vary": {"at_ms": 8}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.22, 0.12, 0.04]},
+          "notes": [[78, 0, 1.5], [76, 1.5, 0.5], [74, 2, 2], [73, 4, 1], [74, 5, 1], [71, 6, 2]],
+          "envelope": {"swell": {"top": 0.18, "sharp": 0.6}},
+          "gain": 0.13
+        }
+      ],
+      "room": {"seconds": 1.7, "size": 1.3, "damp": 0.45, "wet": 0.35},
+      "length_ms": 5000,
+      "loop": {"ring": true},
+      "peak": 0.6
+    },
+    "music.land_fight": {
+      "about": "The layer a fight lays over the calm bed: soft drums",
+      "seed": 172,
+      "bpm": 96,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 1]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "notes": [[34, 0, 1], [34, 1.5, 1], [34, 2, 1], [34, 3.5, 1], [34, 4, 1], [34, 5.5, 1], [34, 6, 1], [34, 7.5, 1]],
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 130}},
+          "gain": 0.75
+        },
+        {
+          "recipe": {"name": "hits.soft"},
+          "notes": [
+            [60, 0.5, 0],
+            [60, 1.5, 0],
+            [60, 2.5, 0],
+            [60, 3, 0],
+            [60, 3.5, 0],
+            [60, 4.5, 0],
+            [60, 5.5, 0],
+            [60, 6.5, 0],
+            [60, 7, 0],
+            [60, 7.5, 0]
+          ],
+          "gain": 0.22
+        }
+      ],
+      "room": {"seconds": 1.7, "size": 1.3, "damp": 0.45, "wet": 0.35},
+      "length_ms": 5000,
+      "loop": {"ring": true},
+      "peak": 0.6
+    }
+  }
+}

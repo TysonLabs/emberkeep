@@ -128,6 +128,7 @@ its own joints: see "A creature's clips".
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
 | `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every built-in action has it, even one that reaches nothing, such as the block |
 | `hold` | Only in a new movement, and only as `true`: the body stays in the last key's pose after the end (see "Adding a new movement"). Left out, the movement under the clip comes back |
+| `events` | Optional: the sounds the clip starts, `[{"ms": 120, "sound": "weapons.sword_swing"}]`, in time order, at most 32. `ms` is from the start of the clip and not after its end; in a loop it is before the end. `sound` is a sound event's name. Written before `keys`. See "Sounds in a clip" in [Sound](audio.md) |
 | `keys` | The body at chosen moments, in time order. At least two |
 
 Each key has:
@@ -717,6 +718,9 @@ program with a message that names the file and the key:
 - a stance with phases or a hit, without `blend_ms`, or with `loop` not
   `true`; an action with `loop` or `blend_ms`; `ready.json` written as an
   action, or an action's file written as a stance;
+- a sound in `events` out of order, after the clip's end, or with a badly
+  written name; an empty `events`. That the sound exists is checked by a
+  test of `internal/audio` and by `playground -validate`;
 - a missing `ease`, an unknown one, or an `ease` on the last key;
 - anything after the clip.
 
@@ -777,6 +781,8 @@ The format is a person's clip, with these changes:
   are drawn for a leap as long as their last value, and stretched.
 - **The telegraph rule.** A clip with a `hit` winds up for at least 400
   ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
+- **`events`** are as a person's, written before `keys`. When the game
+  stretches an attack's clip, its sounds stretch with it.
 - What a key leaves out follows what is under the clip, as for a person:
   the creature's gait. The built-in attacks set every joint in every key,
   as the design's key lists did: each key is a whole pose.

@@ -26,11 +26,12 @@ type ClipState struct {
 	Blend                        float64
 	FP                           []Key
 	Hold                         bool
+	Sounds                       []SoundMark
 }
 
 // State gives a copy of the action's clip, sharing nothing with it.
 func (a *Action) State() ClipState {
-	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend, append([]Key(nil), a.FP...), a.Hold}
+	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend, append([]Key(nil), a.FP...), a.Hold, append([]SoundMark(nil), a.Sounds...)}
 }
 
 // SetState puts a clip back, as State gave it.
@@ -39,6 +40,7 @@ func (a *Action) SetState(s ClipState) {
 	a.Keys, a.Full, a.Blend = append([]Key(nil), s.Keys...), s.Full, s.Blend
 	a.FP = append([]Key(nil), s.FP...)
 	a.Hold = s.Hold
+	a.Sounds = append([]SoundMark(nil), s.Sounds...)
 	a.derive()
 }
 
@@ -453,6 +455,9 @@ func (a *Action) EndStrike(t float64) error {
 func (a *Action) EndAt(t float64) error {
 	t = toMS(t)
 	n := len(a.Keys)
+	if s := len(a.Sounds); s > 0 && (t < a.Sounds[s-1].At || a.Loop && t == a.Sounds[s-1].At) {
+		return fmt.Errorf("a sound starts at %v ms: the clip ends after it", toMS(a.Sounds[s-1].At)*1000)
+	}
 	// The first-person block ends with the clip, after its own last key
 	// but one.
 	fpLeast := 0.0

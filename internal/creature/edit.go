@@ -28,6 +28,7 @@ type ClipState struct {
 	hit   float64
 	blend float64
 	keys  []Key
+	marks []pose.SoundMark
 }
 
 // cloneKeys copies keys, sharing nothing with them.
@@ -43,12 +44,13 @@ func cloneKeys(keys []Key) []Key {
 
 // State gives a copy of the clip, sharing nothing with it.
 func (c *Clip) State() ClipState {
-	return ClipState{ms: c.ms, hit: c.Hit, blend: c.Blend, keys: cloneKeys(c.Keys)}
+	return ClipState{ms: c.ms, hit: c.Hit, blend: c.Blend, keys: cloneKeys(c.Keys), marks: append([]pose.SoundMark(nil), c.Sounds...)}
 }
 
 // SetState puts a clip back, as State gave it.
 func (c *Clip) SetState(s ClipState) {
 	c.ms, c.Hit, c.Blend, c.Keys = s.ms, s.hit, s.blend, cloneKeys(s.keys)
+	c.Sounds = append([]pose.SoundMark(nil), s.marks...)
 	c.WindUp, c.Strike, c.Recover = c.ms[0]/1000, c.ms[1]/1000, c.ms[2]/1000
 }
 

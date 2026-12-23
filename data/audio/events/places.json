@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "places.fire": {
+      "recipe": "places.fire",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.5,
+      "distance": {"near": 3, "far": 24},
+      "loop": true,
+      "most": 3,
+      "priority": 30
+    },
+    "places.bird_a": {
+      "recipe": "places.bird_a",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.2,
+      "distance": {"near": 6, "far": 80},
+      "most": 2,
+      "priority": 0
+    }
+  }
+}

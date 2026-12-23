@@ -1,0 +1,270 @@
+# Sound
+
+How Emberkeep sounds, and the contract between the parts that make it. Every sound is made by code from recipe files: no
+recordings, and no AI model for effects or music. People speak by [Spoken lines](speech.md).
+
+**Built now:** the file formats, their readers and checks, the types and interfaces below, and small samples.
+**Not built yet:** the synth, the mixer, the library, the player and the director. The game is silent until they are.
+
+## The parts
+
+```text
+data/audio/recipes ──► synth.Maker ──► audio.Library ──┐
+data/audio/events, places, music, voices ──────────────┤
+game code ──Cue──► director ──Play, Listen──► audio.Mixer ──Mix──► cmd/internal/sound ──► loudspeaker
+clip "events" ────►                                          └──► a WAV file (cmd/soundtool)
+```
+
+| Part | Where | What it does | What it gives the others |
+|---|---|---|---|
+| Synth | `internal/synth` | Makes samples from a recipe. The same recipe and variation give the same sound | `synth.New(bank) Maker` |
+| Mixer | `internal/audio/mixer.go` | Lays playing sounds together: distance, left and right, walls, water, rooms, groups, limits | `NewMixer() Mixer` |
+| Library | `internal/audio/library.go` | Makes the sounds in the background and keeps them | `NewLibrary(tables, maker, lines) Library` |
+| Player | `cmd/internal/sound` | The one raylib stream, reading the spoken lines' MP3s, a computer with no device | It calls `Mixer.Mix` |
+| Director | `cmd/emberkeep/audio_*.go` | Turns what happens in the game into sounds; steps, places and music | `audio.Cues` for game code |
+| Tool | `cmd/soundtool` | Renders to files, checks numbers, draws spectrograms | |
+
+The types and interfaces are in `internal/synth/doc.go` and `internal/audio/engine.go`; their comments are part of this
+contract. Work against the interface: a worker whose neighbour is not ready writes a small fake in a test.
+
+- `internal/` never imports raylib.
+- `Mix` runs on the audio thread. It never allocates, never waits for the game and never reads a file or a table. All other
+  methods are called by the game's thread and return at once.
+- A `synth.Sound` is never changed after it is made.
+- A sound that is not made yet is silent. The game never waits for one.
+- `audio.Silent` is the director of tests, `-screenshot`, `-bench`, the playground's picture modes, uisheet and the launcher's
+  snapshots. None of them opens an audio device.
+
+## Names and files
+
+Every name is `family.thing`, in small letters, digits and `_`: `hits.stone`. **The family is the file's name**, so
+`hits.stone` can only be in `hits.json`. Each worker owns whole files, two workers never share one, and no two files hold the
+same name. An event and a recipe may have the same name; they are in different folders.
+
+| Folder of `data/audio/` | Holds |
+|---|---|
+| `recipes/` | How each sound is made |
+| `events/` | Which recipe each game event plays, how loud, how far, how many variations |
+| `places/` | What each place sounds like by the hour |
+| `music/` | Pieces and when they play |
+| `voices/` | How each character's spoken lines are heard |
+
+Families of recipes and events, one owner each:
+
+| File | What |
+|---|---|
+| `weapons.json` | Swings, shots and blocks of the four weapons |
+| `skills.json` | The skills, by the effects' names |
+| `creatures.json`, `bosses.json` | Creatures; the bosses and their phases |
+| `hits.json` | What a hit lands on, healing, burning, downed and up again |
+| `movement.json` | Steps, jumps, landings, rolls, water |
+| `building.json` | Placing, breaking, chipping, stamps |
+| `places.json` | Beds, birds, fires, water |
+| `keep.json`, `wildlife.json` | The Keep's things; the animals |
+| `menus.json`, `progress.json`, `quests.json` | Menus; XP, levels, loot, party; quests |
+| `music.json` | The stems of the pieces |
+| `base.json` | Recipes that several families use as layers. The synth's owner has this file |
+
+`places/` and `music/` have one file per area: `land.json`, `keep.json`, `dungeons.json`. `voices/` has only `voices.json`. A new
+file needs no code: the readers read every file there.
+
+**Event names say the thing and its moment**, so that code can build them:
+
+- A skill's effect: `skills.<effect>_<moment>`, with the effect's name in `data/effects/abilities.json` and `start`, `travel`,
+  `hit`, `loop` or `end`: `skills.fire_bolt_travel`.
+- A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
+  `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`.
+- A step: `movement.<step, jump or land>_<ground>`, with `grass`, `earth`, `stone`, `wood`, `sand`, `snow`, `leaves`, `metal`, `cloth`,
+  `water`: `movement.step_grass`.
+- A block: `building.<place, break or chip>_<ground>`.
+- A hit: `hits.<what was hit>`.
+
+A name that no file has is silent, and is logged once. So code may ask for a sound before its worker has made it.
+
+## Recipes
+
+`data/audio/recipes/<family>.json`, read by `internal/synth` (`recipe.go`). Look at the samples there.
+
+```json
+{
+  "$schema_version": 1,
+  "recipes": {
+    "hits.soft": {
+      "about": "A soft hit on a leafy creature: a thud and a rustle",
+      "seed": 210,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 160,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 35}},
+          "gain": 1.4
+        }
+      ],
+      "peak": 0.8
+    }
+  }
+}
+```
+
+The layers are made and added together. Then, in this order: `drive`, `room`, the cut to `length_ms`, `loop`, `peak`,
+`fade_out_ms`.
+
+| Recipe's field | What it is |
+|---|---|
+| `about` | What it is, for the people who listen |
+| `seed` | Its random numbers. Another seed is another take |
+| `layers` | 1 to 64 (below). Add a new one at the end: the others then stay as they were |
+| `bpm` | The beat of the layers' `notes`. Only with notes |
+| `drive` | Warmth: loud peaks are bent, as tanh(x × drive) / tanh(drive). Optional |
+| `room` | `seconds` it rings, `size` (0.5 a cupboard, 1.8 a cavern), `damp` (0 bright to 0.99 soft), `wet` (0 to 1). Optional |
+| `length_ms` | Cuts the sound. Left out, it lasts until everything has rung out. A loop needs it. At most 120 s |
+| `loop` | One of `cross_ms` (the last part is folded over the first with equal power; the loop is that much shorter) and `"ring": true` (what rings on past the length is laid over the start; the length is exact). Music uses `ring` |
+| `peak` | The loudest sample, at most 0.89 (−1 dB). How loud it plays in the game is the event's `gain` |
+| `fade_out_ms` | Optional, 30 when left out |
+| `vary` | How much variations differ as a whole: `semitones` and `gain` (a share), each way. Optional |
+
+A **layer** has exactly one maker:
+
+| Maker | Fields | For |
+|---|---|---|
+| `noise` | `colour`: `white` or `pink` | Air, wind, fire, a crack |
+| `tone` | `hz` (a value, below), `harmonics` (the loudness of the pitch, twice it, three times...) | Thumps, horns, flutes, birds |
+| `struck` | `material` (`stone`, `wood`, `metal`, `bell`, `chime`) or its own `modes` `[ratio, loudness, seconds]`; optional `hz`, `ring` (times as long), `twin` (a second one a little off pitch: 1.0022) | Things that are hit and ring |
+| `string` | `hz`, `bright` (0.01 to 1), `ring_ms` | A harp, a bow's string |
+| `grains` | `of` (`noise` or `bubbles`), `per_second`, `low_hz`, `high_hz`, `grain_ms` | Gravel, leaves, sparks, drips |
+| `voice` | `say` (made-up letters), `hz`, `semitones`, `rate`, `tract`, `breath`, `rough`, `wobble` | Creatures. Never words: people speak by [Spoken lines](speech.md) |
+| `recipe` | `name`, optional `speed` | Another recipe, of any family, in the variation of the same number. Not a loop; at most 4 deep |
+
+and these, applied in this order: `peak` (made this loud first), `drive`, `filters`, `envelope`, `gain`, `pan`.
+
+| Layer's field | What it is |
+|---|---|
+| `at_ms`, `length_ms` | When it starts and how long it is. `noise`, `tone` and `grains` need a length; the others last until they have rung out |
+| `filters` | Up to 4, one after the other: `pass` (`low`, `band`, `high`), `hz` (a value), `q` (0.7 is plain, 3 narrow) |
+| `envelope` | Its loudness over time: one of `hit` (`attack_ms`, `decay_ms`), `swell` (`top`, the share of the length where it is loudest, and `sharp`) and `points` (a value from 0 to 1), and optional `waves`. For `grains` it is how loud a grain is by when it starts |
+| `gain` | 0 to 4 |
+| `pan` | −1 left to 1 right. Any `pan` or `room` makes the sound stereo. Two layers of wind at −1 and 1 make a wide bed. A sound with a place in the world is heard as one point: its two sides are added |
+| `vary` | `semitones`, `gain` and `at_ms`, for this layer |
+| `notes` | `[[note, beat, beats], ...]`: plays the layer once for each. The MIDI note sets the pitch, so leave `hz` out; a tone's `hz` is then a multiple of the note's pitch, 1 for the note itself. A recipe as a layer is played as written at note 60. `beats` of 0 leaves the length to `length_ms` or the maker. A swell stretches with each note |
+
+A **value** is a number, or changes while the layer sounds:
+
+```json
+{"points": [[0, 260], [350, 1500], [1000, 300]], "ratio": true, "waves": [{"hz": 5, "depth": 0.02, "in_ms": 400}]}
+```
+
+`points` are `[ms, value]`; `"share": true` makes the times shares of the layer's length, 0 to 1; `"ratio": true` moves as the ear hears
+pitch; `"drop": {"by": 1.6, "ms": 18}` starts higher and falls, as a drum does; `waves` swing it. The code that works values and
+envelopes out is `Curve.At` and `Envelope.At`, so every maker hears them the same.
+
+**Variations.** Variation 0 has no `vary`: it is the sound as written. Each other one draws its `vary` from its own seed. The
+grains and noise differ in every one. `synth.LayerSeed` gives each layer's seed.
+
+A kind of sound that the makers cannot make is a wish to the synth's owner. Nobody adds a second synth.
+
+## Events
+
+`data/audio/events/<family>.json`: `{"$schema_version": 1, "events": {"hits.soft": {...}}}`.
+
+| Field | What it is |
+|---|---|
+| `recipe` | What it plays |
+| `group` | `effects`, `menus`, `voices` or `places`: whose loudness it follows |
+| `variations` | 1 to 16. At least 4 for steps, hits and swings. The library never gives the same one twice running |
+| `gain` | 0 to 2 |
+| `distance` | `near` and `far`, in blocks: all of it up to `near`, nothing from `far` on (at most 400). Left out, it is heard the same everywhere, as a menu is |
+| `loop` | `true`: it plays until it is ended. Its recipe is a loop too |
+| `most` | How many at once; the oldest gives way. Left out: 8 |
+| `gap_ms` | The least time between two starts |
+| `priority` | 0 birds, 50 most things, 100 what a player must hear, such as an enemy's wind-up. The lowest gives way when the mixer is full |
+| `duck` | How far music and places step back while it plays, 0 to 1 |
+
+## Places
+
+`data/audio/places/<area>.json`: `{"$schema_version": 1, "places": {"land.meadow": {...}}}`.
+
+| Field | What it is |
+|---|---|
+| `zones` | Where it is, from the list `audio.Zones`. The director gives the zones the player is in, the smallest first, and the first one that a place has decides. Two places never share a zone |
+| `room` | How it echoes, as a recipe's room. Left out: open air |
+| `beds` | Loops that lie under it: `recipe`, `gain`, optional `hours` |
+| `calls` | Sounds now and then around the player: `event`, `every_s` `[least, most]`, `away` `[least, most]` in blocks, optional `hours` |
+| `sources` | Sounds that things in the world make: `event` (a loop with a distance), `blocks` (by name, and `running water` and `falling water`; `audio.BlocksNamed`) and `pieces` (of `data/pieces`). They sound in every zone. The nearest `most` are heard |
+
+`hours` is `{"from": 21, "to": 5}` on the game's clock (`internal/daytime`) and may go over midnight. One part of the day gives way to
+the next over half an hour of the game (`Hours.Share`).
+
+## Music
+
+`data/audio/music/<area>.json` holds `pieces` and `states`.
+
+- A **piece** has 1 to 6 `stems` (each a recipe that loops with `ring`), `bpm` and `beats` in a bar. Every stem has the same
+  `length_ms`, and they start on the same sample, so a layer can come in at any moment. `"once": true` plays it one time.
+- A **state** says when: a `mood` of `audio.Moods` (`menu`, `calm`, `fight`, `boss`, `won`, `feast`, `lullaby`), optional `places` and
+  `hours`. The state that fits with the highest `priority` plays; two states of one mood never have the same. It gives the
+  `piece` and each of its `stems`' gain. `start` is `now` or `bar`; `fade_in_ms`, `fade_out_ms` and `hold_ms` (the least time it stays) make the change soft.
+- Two states of one piece only move its stems: this is how a fight comes in over the calm bed.
+
+## Voices
+
+`data/audio/voices/voices.json`: `voices.<character>`, with the character's name in `tools/speech/cast.json`: `gain`, `duck`, optional `distance` and
+`room` (its own echo: a ghost). The lines themselves are `data/speech/<character>/<id>.mp3`, made by [Spoken lines](speech.md). Creatures have recipes, not
+voices.
+
+## Sounds in a clip
+
+A clip, a person's or a creature's, may start sounds:
+
+```json
+"events": [
+  {"ms": 120, "sound": "weapons.sword_swing"}
+],
+```
+
+- `sound` is an event's name. The times are in order, and not after the clip's end; in a loop they are before it. At most 32.
+- The playground's clip editor keeps them, and refuses to end a clip before its last sound.
+- The director plays a mark when the clip's time passes it: `pose.SoundsBetween(marks, before, now)`. Use the clip's own time. The bow's clip
+  waits in its wind-up while the player draws, and its loose is not heard before it is let go.
+- A creature's attack may be stretched to a longer wind-up. `clipAt` in `cmd/emberkeep/creatures.go` gives the clip's own time, so the marks
+  stretch with it. To plan one ahead, `Clip.SoundTime` gives when it comes.
+- A clip that is stopped starts no more sounds, and ends those that loop.
+- Marks are for what the body does: a swing, a grunt, a foot. What a hit lands on comes from the server's event, not from the clip.
+- The server reads the marks with the clip and does nothing with them. The network and the saved world do not change.
+
+## The director's rules
+
+- **The ears are the character's head**, not the camera, in both views. Left and right follow the way the view looks.
+- **Server moments use the server's clock.** An event the server stamped is heard at that moment (`g.sclock`), with `Cue.Delay`. One more than
+  0.25 s old (`audio.Late`) is dropped, so joining a game never plays old events as new.
+- Going to another world stops every sound with a short fade.
+- Settings: everything, effects, voices, music, places; mute; mute in the background. Menus follow the effects slider.
+
+## Rules for every sound
+
+- Age 6 and up. Nothing scary, sudden or harsh. Creatures pop; they do not scream.
+- Danger has its own sound: an enemy's wind-up is low and rough. Players are bright and warm.
+- Nothing depends on sound. Every sound that matters also has a light, a colour or a shape.
+- Nothing is copied from another game or a recording.
+
+## Checking
+
+```sh
+go test ./internal/synth ./internal/audio
+go run ./cmd/playground -validate data
+```
+
+Both read every sound file and name each mistake with its file. They check that every recipe, event, place, piece, stem, zone and block that
+is named exists, and that clips name real events. They do not hear: the owner of the game approves sounds by ear.
+
+## Who owns which file
+
+| Owner | Files |
+|---|---|
+| Contract | `docs/audio.md`, `internal/soundname`, `internal/synth/{doc,curve,recipe}.go`, `internal/audio/{doc,engine,tables}.go`, `internal/pose/soundmark.go`. Ask for a change; do not make it |
+| Synth | Every other file in `internal/synth`, `data/audio/recipes/base.json` |
+| Mixer and library | `internal/audio/{mixer,library}*.go` and new files there |
+| Player and settings | `cmd/internal/sound`, the sound part of `cmd/emberkeep/settings.go`, the slider in the UI kit |
+| Director | `cmd/emberkeep/audio_*.go`, and the lines that call it |
+| Tool | `cmd/soundtool` |
+| A family | Its own files in `data/audio/` |

@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "pieces": {
+    "land.main": {
+      "stems": {"calm": "music.land_calm", "fight": "music.land_fight"},
+      "bpm": 96,
+      "beats": 4
+    }
+  },
+  "states": {
+    "land.calm": {
+      "mood": "calm",
+      "priority": 10,
+      "piece": "land.main",
+      "stems": {"calm": 0.2},
+      "start": "bar",
+      "fade_in_ms": 500,
+      "fade_out_ms": 2500
+    },
+    "land.fight": {
+      "mood": "fight",
+      "priority": 10,
+      "piece": "land.main",
+      "stems": {"calm": 0.2, "fight": 0.24},
+      "start": "now",
+      "fade_in_ms": 500,
+      "fade_out_ms": 2500,
+      "hold_ms": 4000
+    }
+  }
+}
