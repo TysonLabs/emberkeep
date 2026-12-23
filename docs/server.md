@@ -55,7 +55,8 @@ A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),
-all at once (#461). Protocol 28: building in fine detail (#459), with new messages
+all at once (#461). A server refuses a weapon type its keeper has not unlocked,
+and a new keeper still starts with the four basic ones ([the switch](quests.md#a-new-keepers-first-weapon)). Protocol 28: building in fine detail (#459), with new messages
 `PlaceFitting`, `TakeFitting`, `Paint`, `Cell` and `StepAside`, `Mirror` on
 `Stamp`, `Undo` and `Redo` on a player's own land, and chunk forms 5 and 6,
 which an older game cannot read. The server tells an edit of one block as that

@@ -2516,6 +2516,10 @@ pieces, materials, ember essence, fragments and embers
   kept or not: `Act` is the request, `Piece` what it made or changed,
   and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
   `PackFull`, `NotThat`, and `NotAgain` for a hearth already upgraded).
+  `NotThat` is also the answer for a weapon type not unlocked (#466,
+  `internal/server/unlock.go`). `UpgradePiece` renews a keepsake too: its
+  numbers go up to the best uncommon ones. What keepsakes do is in
+  `internal/server/charms.go` and `data/gear/keepsakes.json`.
   `UpgradeHearth` (`ActHearth`) spends one Spring Ember and raises the
   keeper's hearth (`Deeds.Hearth`) once; the server sends the new
   `Deeds` after its `Gear`. It also sends `Gear` on joining (then `Vitals`, as worn health raises the

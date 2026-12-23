@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"slices"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -478,7 +479,7 @@ func (s *scene) drawCharms(c charmsShown) {
 	rl.DrawRenderBatchActive()
 }
 
-// charmPill draws the button of the charm worn right of the HUD strip r:
+// charmPill draws the button of the charm worn over the HUD strip r:
 // its words and its key, dim while it waits. A click uses it (hudClick).
 func (s *scene) charmPill(g *game, r ui.Rect) {
 	g.rpg.stripCharm = ui.Rect{}
@@ -488,7 +489,7 @@ func (s *scene) charmPill(g *game, r ui.Rect) {
 	}
 	k := s.hud
 	words := c.Use.Button + "  [O]"
-	box := ui.Rect{X: r.X + r.W + 8, Y: r.Y, W: k.Measure(words, ui.Small, ui.Strong) + 20 + 2*stripPad, H: r.H}
+	box := ui.Rect{X: r.X, Y: r.Y - r.H - 8, W: k.Measure(words, ui.Small, ui.Strong) + 20 + 2*stripPad, H: r.H}
 	k.Box(box, fadedBy(ui.Panel, 0.85), fadedBy(ui.Border, 0.8), 1)
 	in := ui.Rect{X: box.X + stripPad, Y: box.Y + (box.H-24)/2, W: box.W - 2*stripPad, H: 24}
 	if g.charmWaits(c) {
@@ -516,6 +517,18 @@ func breakable(k gear.Kit) []gear.Piece {
 	return slices.DeleteFunc(slices.Clone(k.Pack()), func(p gear.Piece) bool { return p.Keepsake != "" })
 }
 
+// menuFrame gives the frame of a picture at which -menu acts, or -1 with no
+// -menu: just before the end, but a keepsake needs time for what it does.
+func menuFrame(what string) int {
+	switch {
+	case what == "":
+		return -1
+	case strings.HasPrefix(what, "charm-"):
+		return 0
+	}
+	return screenshotFrames - 1
+}
+
 // demoCharm puts a keepsake on a friend who stands ahead of the player, and
 // on the player, and uses it, for a picture: "-menu charm-<id>".
 func demoCharm(g *game, id string) {
@@ -533,7 +546,7 @@ func demoCharm(g *game, id string) {
 		x, z := g.player.Pos[0]+ax*on-az*side, g.player.Pos[2]+az*on+ax*side
 		return [3]float64{x, g.markHeight(x, z), z}
 	}
-	at := put(6, -0.5)
+	at := put(0.5, 2.6)
 	now := g.sclock.server(g.now())
 	friend := me + 1
 	g.hear([]proto.Event{
@@ -543,14 +556,14 @@ func demoCharm(g *game, id string) {
 	if k.Use != nil {
 		spot := at
 		if k.Use.Reach > 0 {
-			spot = put(12, 3)
+			spot = put(13, 3)
 		}
-		g.hear([]proto.Event{proto.CharmUsed{Who: friend, Keepsake: id, At: spot, From: now, Until: now + 30},
-			proto.CharmUsed{Who: me, Keepsake: id, At: spot, From: now, Until: now + 30}})
+		g.hear([]proto.Event{proto.CharmUsed{Who: friend, Keepsake: id, At: spot, From: now - 2, Until: now + 30},
+			proto.CharmUsed{Who: me, Keepsake: id, At: spot, From: now - 2, Until: now + 30}})
 	}
 	if e, ok := k.Effect(gear.EffectLook, "flowers"); ok {
 		for i := range 24 { // the way the friend came
-			g.growFlowers(keeperSeen{who: friend, at: put(6+0.1*float64(i), 5.4-0.25*float64(i))}, e.Seconds)
+			g.growFlowers(keeperSeen{who: friend, at: put(0.5+0.14*float64(23-i), 2.6+0.1*float64(23-i))}, e.Seconds)
 			for j := range g.charms.flowers {
 				g.charms.flowers[j].age = min(g.charms.flowers[j].age+0.15, e.Seconds-0.8)
 			}

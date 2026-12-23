@@ -135,12 +135,63 @@ format changes: a record with fewer types reads with the others new.
 
 - `progress.Weapon.Unlocked` says a keeper has a type. `Character.Unlock`
   gives one, at half the keeper's level. `Character.Hand` may be `NoWeapon`.
-  **Today every new keeper still starts with the four basic types**
-  (`progress.New`), and the server refuses none: #466 changes that.
+- **The server refuses a type the keeper has not unlocked** (#466): to hold
+  (`SetWeapon`), wear, make or forge one. `quest.Book.Opens` gives the quest
+  whose `rewards.weapon` opens a type; the Weapons menu names it.
+- A lent weapon (`lend`) is held unlocked or not. It gains no XP, only the
+  skills of its level work, and the keeper cannot put it down.
 - Gear keeps its `Line` (a family's, or cloth); a weapon also has a `Type`.
   `Craft` and `Forge` name the type wanted.
 - `gear.Piece.Keepsake` is a keepsake's id: a keeper has one of each, and it
-  is never broken down or given away.
+  is never broken down or given away. See "Keepsakes".
+
+### A new keeper's first weapon
+
+`LessonsFirst` in `internal/server/unlock.go` is the switch. **It is off
+today**: a new keeper starts with the four basic types, as before. On, they
+start with cloth, bare hands and nothing unlocked (`progress.Newcomer`,
+`gear.StartBare`), and get their first weapon from Pip (#467). It changes no
+keeper a world has. `server.Config.Lessons` does the same for one server.
+
+- **Bare hands** strike nothing. A dungeon or Sparring start with them is
+  answered with a `QuestNote` `NoteQuestRefused`, whose `Quest` is the first
+  quest that gives a weapon ("" while there is none) and whose `Who` is the
+  friend with bare hands, 0 for the keeper who asked. In Sparring a friend with
+  bare hands looks on. The game opens Weapons with the offer.
+- **"I know all this!"** is `QuestAct` `QuestKnowAll`: the four basic types and
+  their first weapons at once, and `Journal.KnowsAll`. It asks nothing else. A
+  second time gives nothing more, and it is refused in a dungeon or a fight.
+- The quest rules give things through `giveWeapon`, `giveKeepsake`, `lend` and
+  `takeBack` in `unlock.go`: each keeps, tells and wears what is needed.
+
+### Keepsakes
+
+`data/gear/keepsakes.json` has every keepsake: `id`, `name`, `slot` (armour or
+`charm`), `line`, `words` (what it does, at most 60 letters), `effects`, and
+`use` for one that works only when its keeper uses it:
+
+| `use` | What it is |
+|---|---|
+| `button` | The words on its button, at most 12 letters |
+| `seconds`, `wait` | How long it lasts, and how long after that it may be used again |
+| `reach_blocks` | For one used at a place: how far away. Without it, it is used where the keeper is |
+| `party` | Only the keeper's party is told |
+
+An effect is one of five kinds, each with its own fields:
+
+| `kind` | Fields | What happens |
+|---|---|---|
+| `look` | `show` (`flowers`, `ghost`, `warmth`, `mark`), `seconds` for what it leaves behind | Every game that can see the keeper draws it |
+| `move` | `move` (`wobble`, `sway`) | The body moves so |
+| `light` | `blocks` | It lights that far round the keeper in the dark |
+| `sound` | `cue`, `listen_blocks` | The cue is heard; animals that near sit down to listen |
+| `help` | `heal`, `every_seconds`, `blocks` | The server mends friends that near, hurt and not in a fight. Never the wearer |
+
+A keepsake begins with the numbers of the lowest uncommon piece of its slot,
+and Upgrade at the Hearth makes it as strong as the best uncommon one there is
+(`Tuning.Renewable`). To add one, add it to the file: a new `show` or `move`
+also needs its drawing in `cmd/emberkeep/charms.go`. **Cues are not played
+yet**: the sound code is on another branch.
 
 ### Twists
 
@@ -176,5 +227,5 @@ only that a talk is over.
 `Codex`, `Firsts` and `Looks`; it keeps a `PickTwist`; it tells others the
 `Outfit` (but no made look); and it does the whole row for sounds. The shared skill parts (#480) say what a
 `Hurt` came of and what a `ShotEnded` hit, but none of their own messages. Every other
-request is read and ignored until its issue is built, and the game sends and
+request, but `UseCharm` and `QuestKnowAll`, is read and ignored until its issue is built, and the game sends and
 shows none of them yet.

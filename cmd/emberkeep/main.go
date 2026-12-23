@@ -2513,7 +2513,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
 				g.toggleGuide() // -workshop -demo shows the Guide at the workshop
 			}
-			if settled == screenshotFrames-1 && menuDemo != "" {
+			if settled == menuFrame(menuDemo) {
 				showMenu(g, menuDemo)
 				if menuDemo == "smalldone" {
 					sc.settle()
