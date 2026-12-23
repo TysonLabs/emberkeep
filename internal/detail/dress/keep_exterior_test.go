@@ -94,6 +94,9 @@ func TestDrawTheKeepsOutside(t *testing.T) {
 		{"spire", [3]int{-52, 64, -126}, [3]int{52, 212, -62}, [3]float64{0.5, 0.3, -1}, 11, 1200, 1800, detail.Full},
 		{"hall", [3]int{-52, 62, -70}, [3]int{52, 152, -6}, [3]float64{0.4, 0.3, 1}, 13, 1600, 1500, detail.Full},
 		{"giant", [3]int{-14, 4, 135}, [3]int{16, 48, 160}, [3]float64{0.3, 0.0, 1}, 26, 900, 1300, detail.Full},
+		{"giantface", [3]int{-8, 30, 135}, [3]int{10, 48, 160}, [3]float64{0.15, -0.2, 1}, 60, 900, 1000, detail.Fine},
+		{"lowergate", [3]int{-16, -90, 246}, [3]int{16, -54, 270}, [3]float64{0.0, -0.1, 1}, 36, 1150, 1300, detail.Full},
+		{"chart", [3]int{-34, 0, 206}, [3]int{-20, 16, 220}, [3]float64{0.1, 0.0, 1}, 70, 1000, 1150, detail.Full},
 	} {
 		if only != "" && !strings.Contains(","+only+",", ","+s.name+",") {
 			continue

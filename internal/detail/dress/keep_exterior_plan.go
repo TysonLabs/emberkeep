@@ -615,13 +615,18 @@ func keepExtFloor(a, b int64) int64 {
 }
 
 // layStatue lays a statue's columns: the figure, and the pedestal of a
-// guardian (the first giant's stands in the yard, and is the yard's).
+// guardian (the first giant's stands in the yard, and is the yard's). The
+// box of a guardian's figure reaches over the lower gatehouse: a column
+// that has something of the Keep at that height already keeps it.
 func (k *keepExt) layStatue(s *keepExtSketch, index int16) {
 	t := &k.statues[index]
 	r := max(t.Height*300/1000+2, t.Width/2+1)
 	for x := t.At[0] - r; x < t.At[0]+r; x++ {
 		for z := t.At[1] - r; z < t.At[1]+r; z++ {
 			px, pz := 2*(x-t.At[0])+1, 2*(z-t.At[1])+1
+			if s.has(x, z, t.Base, t.Base+t.Height) {
+				continue
+			}
 			e := keepExtEntry{y0: int16(t.Base), y1: int16(t.Base + t.Height), kind: keepExtFigure, i: index, a: int16(px), b: int16(pz)}
 			s.lay(x, z, e)
 			if t.Pose == keep.PoseFlame || iabs(px) >= t.Width || iabs(pz) >= t.Width {
@@ -632,6 +637,16 @@ func (k *keepExt) layStatue(s *keepExtSketch, index int16) {
 			s.lay(x, z, e)
 		}
 	}
+}
+
+// has reports whether anything is laid in a column from y0 up to y1.
+func (s *keepExtSketch) has(x, z, y0, y1 int) bool {
+	for n := s.head[(z+keepExtReach)*2*keepExtReach+x+keepExtReach]; n > 0; n = s.next[n-1] {
+		if e := &s.entries[n-1]; int(e.y0) < y1 && int(e.y1) > y0 {
+			return true
+		}
+	}
+	return false
 }
 
 // hold hangs a piece on a block. at is the voxel of the plan its anchor

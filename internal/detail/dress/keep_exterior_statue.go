@@ -288,7 +288,13 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 		return keepExtPale
 	}
 	if d >= 100 {
+		if f.flame {
+			return keepExtPaleShade
+		}
 		return keepExtPaleDeep // the hood's shadow
+	}
+	if f.flame {
+		return keepExtSmallFace(au, y)
 	}
 	// An eye: the upper half of a ring.
 	ex, ey := au-18, y-6
@@ -320,6 +326,25 @@ func (f *keepExtFigureOf) head(u, v, w int, q *keepExtCube, front bool) detail.M
 		return keepExtPaleShade
 	}
 	if cx, cy := au-24, y+7; cx*cx+cy*cy < 7*7 {
+		return keepExtBlush
+	}
+	return keepExtPaleLit
+}
+
+// keepExtSmallFace is the first giant's face, half the guardians' size:
+// the same smile with fewer lines, for each is only a cube or two wide.
+func keepExtSmallFace(au, y int) detail.Material {
+	ex, ey := au-18, y-6
+	r, m := ex*ex+ey*ey, y+4
+	cx, cy := au-25, y+8
+	switch {
+	case ey >= 0 && r >= 5*5 && r < 9*9:
+		return keepExtPaleDeep // an eye, closed in a smile
+	case au < 5 && y >= -6 && y < 5:
+		return keepExtPale // the nose
+	case m < -5 && au*au+m*m >= 14*14 && au*au+m*m < 18*18:
+		return keepExtPaleDeep // the smile
+	case cx*cx+cy*cy < 7*7:
 		return keepExtBlush
 	}
 	return keepExtPaleLit

@@ -48,7 +48,10 @@ func (k *keepExt) layPanels(s *keepExtSketch) {
 	hand(0, 228, -13, -16, -14, true)
 	hand(4, 26, 4, 216, 217, false)
 	hand(0, -86, 66, 21, 23, false)
-	put(keepExtPanel{side: 0, across: 206, foot: 0, wide: 3, high: 14, chart: true}, -13, -11)
+	// The chart, between the west drum's belts: a keeper's part and the
+	// giants' child's.
+	put(keepExtPanel{side: 4, across: -32, foot: 0, wide: 2, high: 3, chart: true}, 216, 217)
+	put(keepExtPanel{side: 4, across: -32, foot: 11, wide: 2, high: 3, chart: true}, 216, 217)
 }
 
 // keepExtHand is the giants' open hand, one letter two cubes by two.
@@ -84,7 +87,7 @@ func (b *keepExtBlock) relief() {
 		a := q.p[along(p.side)] - p.across*detail.Cubes
 		v := q.p[1] - p.foot*detail.Cubes
 		if p.chart {
-			return keepExtChart(a, v)
+			return keepExtChart(a, q.p[1])
 		}
 		if p.flip {
 			a = p.wide*detail.Cubes - 1 - a
@@ -104,31 +107,31 @@ func (b *keepExtBlock) relief() {
 
 // keepExtChart is the height chart: chalk lines low down, each with a
 // mark of its own, and one more where the giants' child was measured. a
-// and v are cubes from its corner.
+// is cubes from its corner, v cubes over the yard.
 func keepExtChart(a, v int) detail.Material {
 	marks := [5]struct {
 		at  int
 		pic [3]string
 		m   detail.Material
 	}{
-		{11, [3]string{".#.", "###", ".#."}, keepExtGold},
-		{15, [3]string{"#..", ".##", "#.."}, detail.RoofTileLit},
-		{19, [3]string{"..#", ".#.", "#.."}, keepExtMossLight},
-		{23, [3]string{"###", "###", "###"}, keepExtGold},
-		{27, [3]string{".##", "#..", ".##"}, keepExtChalk},
+		{7, [3]string{".#.", "###", ".#."}, keepExtGold},
+		{11, [3]string{"#..", ".##", "#.."}, detail.RoofTileLit},
+		{15, [3]string{"..#", ".#.", "#.."}, keepExtMossLight},
+		{19, [3]string{"###", "###", "###"}, keepExtGold},
+		{23, [3]string{".##", "#..", ".##"}, keepExtChalk},
 	}
 	for _, m := range marks {
-		if v == m.at && a >= 3 && a < 13 {
+		if v == m.at && a >= 1 && a < 10 {
 			return keepExtChalk
 		}
-		if r := m.at + 1 - v; r >= 0 && r < 3 && a >= 15 && a < 18 && m.pic[r][a-15] == '#' {
+		if r := m.at - v; r >= 0 && r < 3 && a >= 12 && a < 15 && m.pic[r][a-12] == '#' {
 			return m.m
 		}
 	}
-	if v == 104 && a >= 2 && a < 22 {
+	if v == 104 && a >= 1 && a < 15 {
 		return keepExtChalk
 	}
-	if u, w := a-12, v-98; u*u+w*w < 16 && (u*u+w*w >= 9 || u*u+w*w < 3) {
+	if u, w := a-8, v-97; u*u+w*w < 16 && (u*u+w*w >= 9 || u*u+w*w < 3) {
 		return keepExtBlush
 	}
 	return detail.Empty
