@@ -1,0 +1,14 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "weapons.sword_swing": {"recipe": "weapons.sword_swing", "group": "effects", "variations": 6, "gain": 0.27, "distance": {"near": 4, "far": 40}, "gap_ms": 60, "priority": 50},
+    "weapons.sword_chop": {"recipe": "weapons.sword_chop", "group": "effects", "variations": 6, "gain": 0.32, "distance": {"near": 4, "far": 40}, "gap_ms": 60, "priority": 50},
+    "weapons.sword_thrust": {"recipe": "weapons.sword_thrust", "group": "effects", "variations": 6, "gain": 0.31, "distance": {"near": 4, "far": 40}, "gap_ms": 60, "priority": 50},
+    "weapons.sword_finish": {"recipe": "weapons.sword_finish", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "gap_ms": 60, "priority": 50},
+    "weapons.shield_block": {"recipe": "weapons.shield_block", "group": "effects", "variations": 5, "gain": 1.0, "distance": {"near": 4, "far": 45}, "gap_ms": 40, "priority": 50},
+    "weapons.staff_swish": {"recipe": "weapons.staff_swish", "group": "effects", "variations": 6, "gain": 0.17, "distance": {"near": 4, "far": 30}, "gap_ms": 60, "priority": 50},
+    "weapons.censer_swing": {"recipe": "weapons.censer_swing", "group": "effects", "variations": 6, "gain": 0.2, "distance": {"near": 4, "far": 30}, "gap_ms": 60, "priority": 50},
+    "weapons.take_out": {"recipe": "weapons.take_out", "group": "effects", "variations": 3, "gain": 0.13, "distance": {"near": 4, "far": 16}, "priority": 50},
+    "weapons.put_away": {"recipe": "weapons.put_away", "group": "effects", "variations": 3, "gain": 0.13, "distance": {"near": 4, "far": 16}, "priority": 50}
+  }
+}

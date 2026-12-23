@@ -1,0 +1,113 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "weapons.sword_swing": {
+      "about": "A sword cuts the air from side to side",
+      "seed": 71955,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 300, "filters": [{"pass": "band", "hz": {"points": [[0, 350], [0.45, 2300], [1, 350]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.45, "sharp": 1.6}}, "gain": 0.722, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "white"}, "length_ms": 300, "filters": [{"pass": "band", "hz": 5000, "q": 1.2}], "envelope": {"swell": {"top": 0.45, "sharp": 1.6}}, "gain": 0.125}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.sword_chop": {
+      "about": "A sword comes down from above: lower and rounder than a swing",
+      "seed": 28377,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 270, "filters": [{"pass": "band", "hz": {"points": [[0, 280], [0.6, 1700], [1, 280]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "gain": 0.593, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "white"}, "length_ms": 270, "filters": [{"pass": "band", "hz": 4200, "q": 1.2}], "envelope": {"swell": {"top": 0.6, "sharp": 1.6}}, "gain": 0.109}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.sword_thrust": {
+      "about": "A sword is pushed straight ahead: short and thin",
+      "seed": 34257,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 650], [0.55, 3200], [1, 650]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.55, "sharp": 1.6}}, "gain": 0.757, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "white"}, "length_ms": 200, "filters": [{"pass": "band", "hz": 6000, "q": 1.2}], "envelope": {"swell": {"top": 0.55, "sharp": 1.6}}, "gain": 0.114}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.sword_finish": {
+      "about": "The last blow of a combo: a big, slow sweep, and the blade sings a little",
+      "seed": 72765,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 430, "filters": [{"pass": "band", "hz": {"points": [[0, 220], [0.55, 2100], [1, 220]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.55, "sharp": 1.6}}, "gain": 0.767, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "white"}, "length_ms": 430, "filters": [{"pass": "band", "hz": 4800, "q": 1.2}], "envelope": {"swell": {"top": 0.55, "sharp": 1.6}}, "gain": 0.122},
+        {"struck": {"material": "chime", "hz": 880.0, "ring": 0.9}, "at_ms": 190, "gain": 0.0499}
+      ],
+      "length_ms": 1460,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.shield_block": {
+      "about": "A shield takes a blow: a wooden knock with a short, warm ring",
+      "seed": 80566,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.461},
+        {"struck": {"material": "wood", "hz": 240}, "gain": 0.196, "vary": {"semitones": 1.5}},
+        {"struck": {"material": "metal", "hz": 392, "ring": 0.35}, "at_ms": 2, "gain": 0.0527, "vary": {"semitones": 1}},
+        {"noise": {"colour": "white"}, "length_ms": 48, "filters": [{"pass": "high", "hz": 2400, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}}, "gain": 0.188}
+      ],
+      "drive": 1.3,
+      "length_ms": 1060,
+      "peak": 0.8,
+      "fade_out_ms": 263,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.staff_swish": {
+      "about": "A staff turns in the hands: soft air and a tick of wood",
+      "seed": 1511,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 320, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.45, 1300], [1, 300]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.45, "sharp": 1.6}}, "gain": 0.66, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "wood", "hz": 330, "ring": 0.5}, "at_ms": 60, "gain": 0.0619}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.censer_swing": {
+      "about": "The censer swings on its chain: links that jingle, and warm air behind them",
+      "seed": 3884,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 380, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.45, 1200], [1, 260]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.45, "sharp": 1.6}}, "gain": 0.441, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "ring": 0.22}, "notes": [[98, 0.06, 0], [101, 0.17, 0], [96, 0.3, 0], [103, 0.41, 0]], "gain": 0.0712, "vary": {"semitones": 1, "gain": 0.2, "at_ms": 15}},
+        {"grains": {"of": "noise", "per_second": 45, "low_hz": 3500, "high_hz": 8000, "grain_ms": 5}, "length_ms": 300, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.214}
+      ],
+      "bpm": 120,
+      "length_ms": 660,
+      "peak": 0.8,
+      "fade_out_ms": 164,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.take_out": {
+      "about": "A weapon is taken in the hand: cloth, and a small bright tick",
+      "seed": 39208,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 170, "filters": [{"pass": "band", "hz": 1300, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "gain": 0.451},
+        {"struck": {"material": "wood", "hz": 420, "ring": 0.5}, "at_ms": 95, "gain": 0.125},
+        {"struck": {"material": "chime", "hz": 1174.7, "ring": 0.35}, "at_ms": 100, "gain": 0.0618}
+      ],
+      "length_ms": 740,
+      "peak": 0.8,
+      "fade_out_ms": 184,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "weapons.put_away": {
+      "about": "A weapon is put away: the bright tick first, then cloth",
+      "seed": 43580,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 330, "ring": 0.5}, "gain": 0.157},
+        {"struck": {"material": "chime", "hz": 880.0, "ring": 0.3}, "at_ms": 4, "gain": 0.0407},
+        {"noise": {"colour": "pink"}, "length_ms": 190, "filters": [{"pass": "band", "hz": 900, "q": 0.9}], "envelope": {"swell": {"top": 0.3, "sharp": 1.2}}, "at_ms": 50, "gain": 0.383}
+      ],
+      "length_ms": 490,
+      "peak": 0.8,
+      "fade_out_ms": 120,
+      "vary": {"semitones": 1, "gain": 0.1}
+    }
+  }
+}
