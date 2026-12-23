@@ -49,7 +49,9 @@ type Animal struct {
 	vel    [3]float64 // a bird in the air: its speed
 	climb  float64    // a bird taking off: the height it climbs to
 	leave  float64    // a bird in the air: how far from home it is gone
-	check  float64    // seconds until a perched bird looks at its perch again
+	hears  bool       // it listens to a hum (listen.go), at to
+	to     [3]float64
+	check  float64 // seconds until a perched bird looks at its perch again
 }
 
 // newAnimal places an animal of a kind in a column.
@@ -104,6 +106,9 @@ func (a *Animal) away(k Keeper) float64 {
 // off just now, so its group goes with it.
 func (a *Animal) update(land Terrain, k Keeper, running bool, dt float64) (tookOff bool) {
 	a.Clock += dt
+	if a.listen(dt) {
+		return false
+	}
 	switch a.Kind.Move {
 	case Hop, Run:
 		a.walk(land, k, running, dt)

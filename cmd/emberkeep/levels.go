@@ -347,7 +347,7 @@ func (s *scene) drawTalents(g *game) {
 	c := g.progress.Character
 	v := &g.rpg.skills
 	if !v.chosen {
-		v.family = g.inHand()
+		v.family = max(0, g.inHand())
 	}
 	// Perks change where weapons do: anywhere outside a fight and outside
 	// a dungeon (docs/design.md); the server checks it too.
