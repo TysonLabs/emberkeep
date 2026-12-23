@@ -216,7 +216,7 @@
       "vary": {"semitones": 0.5, "gain": 0.05}
     },
     "creatures.bloom_spitter_attack": {
-      "about": "A Bloom Spitter spits a seed: ptoo!",
+      "about": "A Bloom Spitter spits a seed: ptoo.",
       "seed": 57804,
       "layers": [
         {"tone": {"hz": {"points": [[0, 620], [0.58, 210]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "length_ms": 128, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.527},

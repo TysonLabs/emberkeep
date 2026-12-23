@@ -2,7 +2,7 @@
   "$schema_version": 1,
   "recipes": {
     "bosses.fight_start": {
-      "about": "A great creature takes notice: a drum, and a low horn. Get ready!",
+      "about": "A great creature takes notice: a drum, and a low horn. Get ready.",
       "seed": 52650,
       "layers": [
         {"tone": {"hz": {"points": [[0, 58]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 680, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 170}}, "gain": 0.558},

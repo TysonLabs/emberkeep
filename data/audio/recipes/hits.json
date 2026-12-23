@@ -223,7 +223,7 @@
       "vary": {"semitones": 0.5, "gain": 0.08}
     },
     "hits.shell": {
-      "about": "A blow bounces off a shell: tok! It did nothing, and the shell wobbles",
+      "about": "A blow bounces off a shell: tok. It did nothing, and the shell wobbles",
       "seed": 11656,
       "layers": [
         {"struck": {"material": "wood", "hz": 430, "ring": 0.8}, "gain": 0.273, "vary": {"semitones": 2.5}},
@@ -310,7 +310,7 @@
       "fade_out_ms": 300
     },
     "hits.revive": {
-      "about": "Up again! A harp climbs, and a warm horn stands up with you",
+      "about": "Up again. A harp climbs, and a warm horn stands up with you",
       "seed": 23344,
       "layers": [
         {"envelope": {"points": {"points": [[0, 0], [1.5, 1]]}}, "string": {"bright": 0.5, "ring_ms": 900}, "notes": [[62, 0.0, 0], [66, 0.14, 0], [69, 0.28, 0], [74, 0.42, 0]], "gain": 0.598, "vary": {"gain": 0.2, "at_ms": 15}},

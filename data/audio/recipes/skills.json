@@ -1144,7 +1144,7 @@
       "vary": {"semitones": 1, "gain": 0.1}
     },
     "skills.weak_glow_start": {
-      "about": "The Nature Elemental glows gold. Now! A bell and a bright rising chord",
+      "about": "The Nature Elemental glows gold. Now. A bell and a bright rising chord",
       "seed": 31655,
       "layers": [
         {"struck": {"material": "bell", "ring": 0.3, "twin": 1.0022}, "notes": [[74, 0.0, 0], [78, 0.18, 0], [81, 0.36, 0]], "gain": 0.0713, "vary": {"gain": 0.25, "at_ms": 20}},
@@ -1185,7 +1185,7 @@
       "vary": {"semitones": 1, "gain": 0.1}
     },
     "skills.double_spark_hit": {
-      "about": "A blow in the weak moment, two times the harm: two gold sparks, ting-ting!",
+      "about": "A blow in the weak moment, two times the harm: two gold sparks, ting-ting.",
       "seed": 50711,
       "layers": [
         {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0.0, 0], [93, 0.14, 0]], "gain": 0.198, "vary": {"gain": 0.25, "at_ms": 20}},
