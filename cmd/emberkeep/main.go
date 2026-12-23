@@ -1801,14 +1801,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	// A picture and a measurement are made in the window as it opens, the
 	// same every time. A player's window can be resized.
 	resizable := screenshot == "" && benchSeconds == 0
-	if benchSeconds > 0 {
-		// Measure the frames themselves: do not wait for the screen.
-		rl.SetConfigFlags(rl.FlagMsaa4xHint)
-	} else if resizable {
-		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
-	} else {
-		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
-	}
+	rl.SetConfigFlags(windowFlags(resizable, benchSeconds > 0, os.Getenv(showWindowEnv) != ""))
 	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
 	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	defer rl.CloseWindow()
