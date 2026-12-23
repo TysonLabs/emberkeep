@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_boots_small",
+  "size": [8, 8, 7],
+  "anchor": [4, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2a2230"},
+    {"key": "b", "colour": "#80542e"},
+    {"key": "c", "colour": "#a87c4a"},
+    {"key": "d", "colour": "#a42c26"}
+  ],
+  "layers": [
+    ["aaa.....", "aaa..aaa", "aaa..aaa", "aaa..aaa", "aaa..aaa", "aaa..aaa", ".....aaa"],
+    ["bbb.....", "bbb..bbb", "bbb..bbb", "bbb..bbb", "bbb..bbb", "bbb..bbb", ".....bbb"],
+    ["bbb.....", "bbb..bbb", "bbb..bbb", "bbb..bbb", "bbb..bbb", "bbb..bbb", ".....bbb"],
+    ["bbb.....", "bbb..bbb", "bbb..bbb", ".....bbb", "........", "........", "........"],
+    ["bbb.....", "bbb..bbb", "bbb..bbb", ".....bbb", "........", "........", "........"],
+    ["ccc.....", "ccc..ccc", "ccc..ccc", ".....ccc", "........", "........", "........"],
+    ["ccc.....", "ccc..ccc", "ccc..ccc", ".d...ccc", "........", "........", "........"],
+    ["........", "........", "........", ".d......", "........", "........", "........"]
+  ]
+}

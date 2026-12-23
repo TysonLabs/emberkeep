@@ -1,0 +1,33 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_mouse_door_15",
+  "size": [16, 14, 5],
+  "anchor": [8, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#603c21"},
+    {"key": "b", "colour": "#3e64ac"},
+    {"key": "c", "colour": "#80542e"},
+    {"key": "d", "colour": "#c4b594"},
+    {"key": "e", "colour": "#e2541e", "glow": true},
+    {"key": "f", "colour": "#ffa438", "glow": true},
+    {"key": "g", "colour": "#d6a840"},
+    {"key": "h", "colour": "#ffe896", "glow": true}
+  ],
+  "layers": [
+    ["aabbbbaa.c.aaa.c", "aabbbbaa.c.aaa.c", "aaddddaa........", "..dddd..........", "..dddd.........."],
+    ["aabbbbaa.aaaaaaa", "aabbbbaa.aaaaaaa", "aa....aa........", "................", "................"],
+    ["aabbbbaa.eefffee", "aabbbbaa.eefffee", "aa....aa........", "................", "................"],
+    ["aabbbbaa..effee.", "aabbbbaa..effee.", "aa....aa........", "................", "................"],
+    ["aabbbbaa..eefe..", "aabbbbaa..eefe..", "aa...gaa........", "................", "................"],
+    ["aabbbbaa...ee...", "aabbbbaa...ee...", "aa....aa........", "................", "................"],
+    ["aabbbbaa....e...", "aabbbbaa....e...", "aa....aa........", "................", "................"],
+    ["aabbbbaa........", "aabbbbaa........", "aa....aa........", "................", "................"],
+    ["aahhhhaa........", "aahhhhaa........", "aa....aa........", "................", "................"],
+    ["aahhhhaa........", "aahhhhaa........", "aa....aa........", "................", "................"],
+    ["aaahhaaa........", "aaahhaaa........", "aaa..aaa........", "................", "................"],
+    ["aaaaaaaa........", "aaaaaaaa........", "aaaaaaaa........", "................", "................"],
+    [".aaaaaa.........", ".aaaaaa.........", ".aaaaaa.........", "................", "................"],
+    [".aaaaaa.........", ".aaaaaa.........", ".aaaaaa.........", "................", "................"]
+  ]
+}

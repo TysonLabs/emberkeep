@@ -1,0 +1,35 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_runner_drop_plum",
+  "size": [64, 22, 1],
+  "anchor": [32, 21, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d6a840"},
+    {"key": "b", "colour": "#6a3a60"}
+  ],
+  "layers": [
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["..aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa....aaaa.."],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbb"],
+    ["bbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbb"],
+    ["bbbbaabbbbaabbbbbbbbaabbbbaabbbbbbbbaabbbbaabbbbbbbbaabbbbaabbbb"],
+    ["bbbbaabbbbaabbbbbbbbaabbbbaabbbbbbbbaabbbbaabbbbbbbbaabbbbaabbbb"],
+    ["bbbbaaaaaaaabbbbbbbbaaaaaaaabbbbbbbbaaaaaaaabbbbbbbbaaaaaaaabbbb"],
+    ["bbbbaaaaaaaabbbbbbbbaaaaaaaabbbbbbbbaaaaaaaabbbbbbbbaaaaaaaabbbb"],
+    ["bbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbb"],
+    ["bbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]
+  ]
+}

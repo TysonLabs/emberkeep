@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_log_burning",
+  "size": [41, 11, 8],
+  "anchor": [20, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#603c21"},
+    {"key": "b", "colour": "#a87c4a"},
+    {"key": "c", "colour": "#e2541e", "glow": true},
+    {"key": "d", "colour": "#4a4646"},
+    {"key": "e", "colour": "#80542e"}
+  ],
+  "layers": [
+    [".........................................", ".........................................", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", ".........................................", "........................................."],
+    [".........................................", ".........................................", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", ".........................................", "........................................."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaccccaaaaaaaaaaaaacccccaaaaaaaaaa."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaccccaaaaaaaaaaaaacccccaaaaaaaaaa."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.", "aaaadddddaaaadddaaaadddddddaaaaddddaaaaa.", "aaaadddddaaaadddaaaadddddddaaaaddddaaaaa.", "aaaadddddaaaadddaaaadddddddaaaaddddaaaabb", "aaaadddddaaaadddaaaadddddddaaaaddddaaaabb", "aaaadddddaaaadddaaaadddddddaaaaddddaaaaa.", "aaaadddddaaaadddaaaadddddddaaaaddddaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."],
+    [".........................................", "....ddddd....ddd....ddddddd....dddd......", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "....ddddd....ddd....ddddddd....dddd......", "........................................."],
+    [".........................................", "....ddddd....ddd....ddddddd....dddd......", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "aaaacccccaaaacccaaaacccccccaaaaccccaaaaa.", "....ddddd....ddd....ddddddd....dddd......", "........................................."],
+    [".........................................", ".........................................", ".........................................", "................eee......................", "................eee......................", "................eee......................", ".........................................", "........................................."],
+    [".........................................", ".........................................", ".........................................", "................eee......................", "................eee......................", "................eee......................", ".........................................", "........................................."],
+    [".........................................", ".........................................", ".........................................", "................eee......................", "................eee......................", "................eee......................", ".........................................", "........................................."]
+  ]
+}

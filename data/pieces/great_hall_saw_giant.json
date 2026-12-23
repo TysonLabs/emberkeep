@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_saw_giant",
+  "size": [62, 18, 2],
+  "anchor": [30, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#acb2b8"},
+    {"key": "b", "colour": "#80542e"},
+    {"key": "c", "colour": "#d6a840"}
+  ],
+  "layers": [
+    ["....................................aa..aa..aa................", ".............................................................."],
+    ["....................................aa..aa..aa................", ".............................................................."],
+    ["........................aa..aa..aa..aaaaaaaaaaaa..............", ".............................................................."],
+    ["........................aa..aa..aa..aaaaaaaaaaaabbbbbbbbbbbbbb", "................................................bbbbbbbbbbbbbb"],
+    ["............aa..aa..aa..aaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbb", "................................................bbbbbbbbbbbbbb"],
+    ["............aa..aa..aa..aaaaaaaaaaaaaaaaaaaaaaccbbbbbbbbbbbbbb", "..............................................ccbbbbbbbbbbbbbb"],
+    ["aa..aa..aa..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccbbbbbbbbbbbbbb", "..............................................ccbbbbbbbbbbbbbb"],
+    ["aa..aa..aa..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbb......bbbb", "................................................bbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbb......bbbb", "................................................bbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbb......bbbb", "................................................bbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbb......bbbb", "................................................bbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccbbbb......bbbb", "..............................................ccbbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccbbbb......bbbb", "..............................................ccbbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbb......bbbb", "................................................bbbb......bbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbb", "................................................bbbbbbbbbbbbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbb", "................................................bbbbbbbbbbbbbb"],
+    ["................................................bbbbbbbbbbbbbb", "................................................bbbbbbbbbbbbbb"],
+    ["................................................bbbbbbbbbbbbbb", "................................................bbbbbbbbbbbbbb"]
+  ]
+}

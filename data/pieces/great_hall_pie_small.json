@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_pie_small",
+  "size": [14, 8, 14],
+  "anchor": [6, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ba7a3a"},
+    {"key": "b", "colour": "#8e5426"},
+    {"key": "c", "colour": "#eed296"}
+  ],
+  "layers": [
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaaaaa....", "....aaaaaa...."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaaaaa....", "....aaaaaa...."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaaaaa....", "....aaaaaa...."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaaaaa....", "....aaaaaa...."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaaaaa....", "....aaaaaa...."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "..............", "..............", "......cc......", "......cc......", "......cc......", "...cccccccc...", "...cccccccc...", "......cc......", "......cc......", "......cc......", "..............", "..............", ".............."]
+  ]
+}

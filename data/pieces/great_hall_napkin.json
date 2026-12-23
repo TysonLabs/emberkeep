@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_napkin",
+  "size": [20, 2, 16],
+  "anchor": [10, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ece2ca"},
+    {"key": "b", "colour": "#a42c26"},
+    {"key": "c", "colour": "#782448"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["............aaaaaaaa", "............aaaaaaaa", "............bbbbbbbb", "............aaaaaaaa", "............aaaaaaaa", "............aaaaaaaa", "............aaaaaaaa", ".....cc.....aaaaaaaa", ".....cc.....aaaaaaaa", "............aaaaaaaa", "............aaaaaaaa", "............aaaaaaaa", "............aaaaaaaa", "............bbbbbbbb", "............aaaaaaaa", "............aaaaaaaa"]
+  ]
+}

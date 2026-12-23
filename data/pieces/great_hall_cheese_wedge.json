@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_cheese_wedge",
+  "size": [18, 14, 12],
+  "anchor": [8, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d88e30"},
+    {"key": "b", "colour": "#f4c85c"}
+  ],
+  "layers": [
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abb...............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abb...............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abb...............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbb..........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbb..........", "abbbb.............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["abb...............", "abbbbb............", "abbbbbbbb.........", "abbbbbbbbbbb......", "abbbbbbbbbbbbbb...", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbbbbb", "abbbbbbbbbbbbbb...", "abbbbbbbbbbb......", "abbbbbbbb.........", "abbbbb............", "abb..............."],
+    ["aaa...............", "aaaaaa............", "aaaaaaaaa.........", "aaaaaaaaaaaa......", "aaaaaaaaaaaaaaa...", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaa...", "aaaaaaaaaaaa......", "aaaaaaaaa.........", "aaaaaa............", "aaa..............."]
+  ]
+}

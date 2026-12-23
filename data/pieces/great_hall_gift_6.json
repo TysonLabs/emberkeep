@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_gift_6",
+  "size": [16, 14, 6],
+  "anchor": [8, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#eed296"},
+    {"key": "b", "colour": "#a42c26"},
+    {"key": "c", "colour": "#2a2230"}
+  ],
+  "layers": [
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa.."],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa.."],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaabbbbaaaaaa", "aaaaaabbcbaaaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaabbbbaaaaaa", "aaaaaabbcbaaaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaccbbbbccaaaa", "aaaaccbbcbccaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaccbbbbccaaaa", "aaaaccbbcbccaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaabbbbbbbbaaaa", "aaaabbbbcbbbaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaabbbbbbbbaaaa", "aaaabbbbcbbbaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaccbbbbccaaaa", "aaaaccbbcbccaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaccbbbbccaaaa", "aaaaccbbcbccaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaccccaaaaaa", "aaaaaaccccaaaaaa"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaccccaaaaaa", "aaaaaaccccaaaaaa"],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa.."],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa.."]
+  ]
+}

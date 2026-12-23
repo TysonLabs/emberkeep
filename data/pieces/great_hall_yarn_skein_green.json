@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_yarn_skein_green",
+  "size": [12, 29, 4],
+  "anchor": [6, 28, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4e803e"},
+    {"key": "b", "colour": "#84aa54"},
+    {"key": "c", "colour": "#80542e"}
+  ],
+  "layers": [
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..bbaaaaaa..", "..bbaaaaaa.."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..bbaaaaaa..", "..bbaaaaaa.."],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaabbaaaaaa", "aaaabbaaaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaabbaaaaaa", "aaaabbaaaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "bbaaaabbaaaa", "bbaaaabbaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "bbaaaabbaaaa", "bbaaaabbaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aabbaaaabbaa", "aabbaaaabbaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aabbaaaabbaa", "aabbaaaabbaa"],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aabbaaaa..", "..aabbaaaa.."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aabbaaaa..", "..aabbaaaa.."],
+    ["....aaaa....", "....aaaa....", "....aabb....", "....aabb...."],
+    ["....aaaa....", "....aaaa....", "....aabb....", "....aabb...."],
+    ["....aaaa....", "....aaaa....", "....bbaa....", "....bbaa...."],
+    ["....aaaa....", "....aaaa....", "....bbaa....", "....bbaa...."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["aaaa....aaaa", "aaaa....aaaa", "aabb....aaaa", "aabb....aaaa"],
+    ["aaaa....aaaa", "aaaa....aaaa", "aabb....aaaa", "aabb....aaaa"],
+    ["aaaa....aaaa", "aaaa....aaaa", "aabb....aaaa", "aabb....aaaa"],
+    ["aaaa....aaaa", "aaaa....aaaa", "aabb....aaaa", "aabb....aaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa"],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["............", ".....cc.....", ".....cc.....", "............"],
+    ["............", ".....cc.....", ".....cc.....", "............"],
+    ["............", ".....cc.....", ".....cc.....", "............"],
+    ["............", ".....cc.....", ".....cc.....", "............"],
+    ["............", ".....cc.....", ".....cc.....", "............"]
+  ]
+}

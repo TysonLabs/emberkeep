@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_mouse_door_20",
+  "size": [16, 14, 5],
+  "anchor": [8, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#603c21"},
+    {"key": "b", "colour": "#6a3a60"},
+    {"key": "c", "colour": "#2a2230"},
+    {"key": "d", "colour": "#c4b594"},
+    {"key": "e", "colour": "#3e64ac"},
+    {"key": "f", "colour": "#ecc83c"},
+    {"key": "g", "colour": "#d6a840"},
+    {"key": "h", "colour": "#e0782c"},
+    {"key": "i", "colour": "#ffe896", "glow": true}
+  ],
+  "layers": [
+    ["aabbbbaa..c...c.", "aabbbbaa..c...c.", "aaddddaa........", "..dddd..........", "..dddd.........."],
+    ["aabbbbaa.eeeeeee", "aabbbbaa.eeeeeee", "aa....aa........", "................", "................"],
+    ["aabbbbaa...ffff.", "aabbbbaa...ffff.", "aa....aa........", "................", "................"],
+    ["aabbbbaa...fffff", "aabbbbaa...fffff", "aa....aa........", "................", "................"],
+    ["aabbbbaa...fffff", "aabbbbaa...fffff", "aa...gaa........", "................", "................"],
+    ["aabbbbaa.hhfff.f", "aabbbbaa.hhfff.f", "aa....aa........", "................", "................"],
+    ["aabbbbaa...cff..", "aabbbbaa...cff..", "aa....aa........", "................", "................"],
+    ["aabbbbaa...fff..", "aabbbbaa...fff..", "aa....aa........", "................", "................"],
+    ["aaiiiiaa........", "aaiiiiaa........", "aa....aa........", "................", "................"],
+    ["aaiiiiaa........", "aaiiiiaa........", "aa....aa........", "................", "................"],
+    ["aaaiiaaa........", "aaaiiaaa........", "aaa..aaa........", "................", "................"],
+    ["aaaaaaaa........", "aaaaaaaa........", "aaaaaaaa........", "................", "................"],
+    [".aaaaaa.........", ".aaaaaa.........", ".aaaaaa.........", "................", "................"],
+    [".aaaaaa.........", ".aaaaaa.........", ".aaaaaa.........", "................", "................"]
+  ]
+}

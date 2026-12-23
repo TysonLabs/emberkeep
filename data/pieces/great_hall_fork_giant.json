@@ -1,0 +1,13 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_fork_giant",
+  "size": [6, 1, 24],
+  "anchor": [2, 0, 12],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#acb2b8"}
+  ],
+  "layers": [
+    [".aaaa.", ".aaaa.", ".aaaa.", ".aaaa.", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "..aa..", "aaaaaa", "aaaaaa", "aaaaaa", "a.aa.a", "a.aa.a", "a.aa.a", "a.aa.a", "a.aa.a"]
+  ]
+}

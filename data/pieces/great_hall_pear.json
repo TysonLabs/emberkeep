@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_pear",
+  "size": [8, 13, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#84aa54"},
+    {"key": "b", "colour": "#ce9834"},
+    {"key": "c", "colour": "#603c21"},
+    {"key": "d", "colour": "#4e803e"}
+  ],
+  "layers": [
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaabb."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaabb."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["........", "..aaaa..", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "..aaaa..", "........"],
+    ["........", "..aaaa..", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "..aaaa..", "........"],
+    ["........", "..aaaa..", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", ".aaaaaa.", "..aaaa..", "........"],
+    ["........", "........", "........", "...aa...", "...aa...", "........", "........", "........"],
+    ["........", "........", "........", "...aa...", "...aa...", "........", "........", "........"],
+    ["........", "........", "........", "........", "...c....", "........", "........", "........"],
+    ["........", "........", "........", "........", "...cddd.", "........", "........", "........"]
+  ]
+}

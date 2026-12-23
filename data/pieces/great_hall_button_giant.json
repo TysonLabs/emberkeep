@@ -1,0 +1,35 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_button_giant",
+  "size": [20, 20, 3],
+  "anchor": [10, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3e64ac"},
+    {"key": "b", "colour": "#7aa6d0"},
+    {"key": "c", "colour": "#2a2230"},
+    {"key": "d", "colour": "#ece2ca"}
+  ],
+  "layers": [
+    ["......aaaaaaaa......", "......aaaaaaaa......", "...................."],
+    ["......aaaaaaaa......", "......aaaaaaaa......", "...................."],
+    ["......aaaaaaaa......", "......aaaaaaaa......", "...................."],
+    ["...aaaaaaaaaaaaaa...", "...aaaabbbbbbaaaa...", "...................."],
+    ["...aaaaaaaaaaaaaa...", "...aaaabbbbbbaaaa...", "...................."],
+    ["...aaaaaaaaaaaaaa...", "...aabbbbbbbbbbaa...", "...................."],
+    ["aaaaaacccaacccaaaaaa", "aaaaabcccbbcccbaaaaa", "...................."],
+    ["aaaaaacccaacccaaaaaa", "aaabbbcccbbcccbbbaaa", "...................."],
+    ["aaaaaacccaacccaaaaaa", "aaabbbcccbbcccbbbaaa", ".......d....d......."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaabbbbbbbbbbbbbbaaa", ".......d....d......."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaabbbbbbbbbbbbbbaaa", ".......d....d......."],
+    ["aaaaaacccaacccaaaaaa", "aaabbbcccbbcccbbbaaa", ".......d....d......."],
+    ["aaaaaacccaacccaaaaaa", "aaabbbcccbbcccbbbaaa", "...................."],
+    ["aaaaaacccaacccaaaaaa", "aaaaabcccbbcccbaaaaa", "...................."],
+    ["...aaaaaaaaaaaaaa...", "...aabbbbbbbbbbaa...", "...................."],
+    ["...aaaaaaaaaaaaaa...", "...aaaabbbbbbaaaa...", "...................."],
+    ["...aaaaaaaaaaaaaa...", "...aaaabbbbbbaaaa...", "...................."],
+    ["......aaaaaaaa......", "......aaaaaaaa......", "...................."],
+    ["......aaaaaaaa......", "......aaaaaaaa......", "...................."],
+    ["......aaaaaaaa......", "......aaaaaaaa......", "...................."]
+  ]
+}
