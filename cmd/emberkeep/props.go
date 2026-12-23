@@ -128,6 +128,9 @@ type props struct {
 	// grows says whether anything stands in a column. Nil means everywhere.
 	// Nothing stands on fogged land: ground cover is not drawn through fog.
 	grows func(x, z int) bool
+	// cover is the fine ground cover of #459 beside the props (cover.go):
+	// nil or empty with Detail off.
+	cover *cover
 }
 
 func newProps(w *world.World) *props {
@@ -304,6 +307,7 @@ func (p *props) patch(px, pz int) propPatch {
 // look, when props are not drawn, so changing looks does not keep distant GPU
 // meshes alive.
 func (p *props) trim(x, z float32) {
+	p.cover.trim(x, z)
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {
@@ -319,6 +323,8 @@ func (p *props) trim(x, z float32) {
 // be called inside the 3D view.
 func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) bool) (faces int) {
 	const reach = propReach
+	p.cover.tend(x, z)
+	faces = p.cover.draw(seen)
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for pz := mz - reach; pz <= mz+reach; pz++ {
 		for px := mx - reach; px <= mx+reach; px++ {
@@ -344,6 +350,7 @@ func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) 
 // forget drops the patches over the given chunks, so they are sculpted again
 // from the world as it now is.
 func (p *props) forget(chunks [][3]int) {
+	p.cover.forget(chunks)
 	for _, c := range chunks {
 		k := [2]int{c[0], c[2]}
 		if m, made := p.patches[k]; made {
@@ -355,6 +362,7 @@ func (p *props) forget(chunks [][3]int) {
 
 // unload frees every patch.
 func (p *props) unload() {
+	p.cover.unload()
 	for k, m := range p.patches {
 		gpumesh.Free(&m.Mesh)
 		delete(p.patches, k)

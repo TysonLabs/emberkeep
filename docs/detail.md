@@ -785,7 +785,8 @@ change that registers the type.
 | Plaster | `plaster` | HOUSE |
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
-| Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
+| Grass, dirt, sand | `ground` | Ground and water ([ground-water.md](ground-water.md)) |
+| Flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Trees are expected to take log and leaves; roads and bridges flagstone |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
@@ -795,6 +796,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | Place | Box | Owner |
 |---|---|---|
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| The three waterfalls: each cleft and each pool's rim (`falls`), crag rock only | The stream's cleft, from the brim to its end wall; the ring round the pool, three blocks high | Ground and water |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |

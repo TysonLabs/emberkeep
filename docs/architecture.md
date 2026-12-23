@@ -1186,6 +1186,8 @@ storage and the server; the game's painter is described in
   camera comes within three patches and freed when it leaves. A patch is
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.
+  With Detail on, a meadow and the ponds' shores stand beside the props
+  (`cover*.go`, [ground-water.md](ground-water.md)), in the same light.
 
 ## Day and night (#400)
 

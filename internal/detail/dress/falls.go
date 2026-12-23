@@ -45,11 +45,11 @@ func fallsPlaces(site detail.Site) []detail.Place {
 		c := falls{fall: i, x: x, y: y, z: z}
 		switch i {
 		case 0:
-			c.lo, c.hi = [3]int{x - 3, y, z - 1}, [3]int{x + 3, y + fallsHigh, z + fallsLong + 1}
+			c.lo, c.hi = [3]int{x - 3, y, z - 1}, [3]int{x + 3, y + fallsHigh + 1, z + fallsLong + 1}
 		case 1:
-			c.lo, c.hi = [3]int{x - fallsLong, y, z - 3}, [3]int{x + 2, y + fallsHigh, z + 3}
+			c.lo, c.hi = [3]int{x - fallsLong, y, z - 3}, [3]int{x + 2, y + fallsHigh + 1, z + 3}
 		default:
-			c.lo, c.hi = [3]int{x - 1, y, z - 3}, [3]int{x + fallsLong + 1, y + fallsHigh, z + 3}
+			c.lo, c.hi = [3]int{x - 1, y, z - 3}, [3]int{x + fallsLong + 1, y + fallsHigh + 1, z + 3}
 		}
 		foot := site.Y + f.Foot
 		p := falls{fall: i, x: x, y: foot, z: z, pool: true,
@@ -67,7 +67,8 @@ func (f falls) Claims(c *detail.Context) bool {
 		return false
 	}
 	if !f.pool {
-		return true
+		// The row at the top is the cleft's roof, and only that.
+		return c.Y < f.y+fallsHigh || c.Open(0, -1, 0)
 	}
 	// The rim is a ring; the rock beyond it is the Chasm's.
 	dx, dz := 2*(c.X-f.x)+1, 2*(c.Z-f.z)+1
@@ -150,9 +151,9 @@ func (f falls) Dress(c *detail.Context, out *detail.Block) {
 		switch {
 		case f.fall == 0 && inside && across == -3 && side == 0 && back == fallsLong-3 && up == 1:
 			stand(out, side, "fall_cup", 8, 12, 0, 0)
-		case up >= 1 && h%4 == 0:
-			put(out, side, "fall_moss_a", 0, 13, 0, 16, false)
-		case inside && up == fallsHigh-2 && h%4 == 1:
+		case up >= 1 && h%8 == 0 && back < fallsLong-4:
+			put(out, side, "fall_moss_a", 0, 13, 0, 16, h>>5&1 == 0)
+		case inside && up == fallsHigh-2 && h%8 < 3:
 			stand(out, side, "trees_root_drop", 4+int(h>>8&7), 9, 0, 0)
 		}
 	}
@@ -175,9 +176,11 @@ func (f falls) ledges(c *detail.Context, g *detail.Grid, side, up int, flush boo
 		y := up*detail.Cubes + b
 		course := fdiv(y0+b, 4)
 		for a := 0; a < detail.Cubes; a++ {
-			wet := 12
-			if detail.Hash(fdiv(w0+a, 6), side, 0, 0x7765)%3 == 0 {
-				wet = 22
+			// The water's reach goes up and down along the wall.
+			reach := detail.Hash(fdiv(w0+a, 4), side, 0, 0x7765)
+			wet := 9 + int(reach%4)*2
+			if reach>>8%5 == 0 {
+				wet += 8
 			}
 			m := fallsRock
 			if y < wet {

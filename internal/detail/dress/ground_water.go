@@ -148,11 +148,15 @@ func groundGrass(c *detail.Context, out *detail.Block) {
 		}
 		// Grass grows up to the foot of a step: without it the lit top of
 		// the block below draws a bright line along every step.
-		if n := detail.Sides[side].Normal; c.At(n[0], -1, n[2]) == world.Grass {
+		if n := detail.Sides[side].Normal; c.At(n[0], -1, n[2]) == world.Grass || c.At(n[0], -1, n[2]) == world.Sand {
+			grown := groundTurfDeep // it is in the step's shade
+			if c.At(n[0], -1, n[2]) == world.Sand {
+				grown = groundSandDry // sand has drifted against it
+			}
 			for a := 0; a < detail.Cubes; a++ {
 				x, y, z := face(side, a, 0, 0)
 				if g.At(x, y, z) == detail.Empty {
-					g.Set(x, y, z, groundTurf)
+					g.Set(x, y, z, grown)
 				}
 			}
 			foot = 2
@@ -229,9 +233,9 @@ func groundLipPieces(c *detail.Context, out *detail.Block, side, base int, h uin
 		return // a floor or a path is kept clear, and a doorway with it
 	}
 	switch r := h & 63; {
-	case r < 6:
+	case r < 5:
 		put(out, side, groundBlades[r&1], 0, 6, 0, 16, false)
-	case r < 8 && sky:
+	case r < 6 && sky:
 		groundStand(out, side, "ground_blades_c", 0, 10, 0)
 	}
 	if groundRooted(c, side, base, h) {
@@ -243,7 +247,7 @@ func groundLipPieces(c *detail.Context, out *detail.Block, side, base int, h uin
 		} else {
 			groundHang(out, side, "ground_roots_b", 0, 6, 14)
 		}
-	} else if base == 5 && h>>23%5 != 0 && h>>6&63 < 6 && !groundCorner(c, side, 0) && !groundCorner(c, side, detail.Cubes-1) {
+	} else if base == 5 && h>>23%5 != 0 && h>>6&63 < 4 && !groundCorner(c, side, 0) && !groundCorner(c, side, detail.Cubes-1) {
 		put(out, side, "ground_stones", int(h>>12&1)*2, foot, -2, 12, false)
 	}
 	if sky && h>>14%400 == 0 {
