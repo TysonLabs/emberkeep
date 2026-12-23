@@ -5,9 +5,9 @@
   "anchor": [6, 13, 0],
   "passable": true,
   "palette": [
-    {"key": "a", "material": "stone_dark"},
+    {"key": "c", "material": "stone_light"},
     {"key": "b", "material": "stone"},
-    {"key": "c", "material": "stone_light"}
+    {"key": "a", "material": "stone_dark"}
   ],
   "layers": [
     ["...aaaaaa...","...aaaaaa...","...aaaaaa...","...aaaaaa...","............","............","............","............","............","............","............","............","............","............","............","............"],

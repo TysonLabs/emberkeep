@@ -2403,14 +2403,14 @@ of the game menu, with six settings (Detail is #459). Code:
   is the server's, the same for every player, so the effects quality
   does not change it. It is not picked by itself on a slow computer yet
   (#190).
-- The second row under GRAPHICS is **Detail** (#459), with four
-  buttons, High, Medium, Low and Off. High is the default. Its dim line:
-  "How finely the world is drawn, and how far. Low or Off can help a
-  slow computer." Picking one changes how the world is drawn from the
+- The second row under GRAPHICS is **Detail** (#459), with five
+  buttons, Ultra, High, Medium, Low and Off. High is the default. Its dim
+  line: "How finely the world is drawn. Ultra is for a fast computer, Low
+  for a slow one." Picking one changes how the world is drawn from the
   next frame: the fine detail of blocks (planks today) is dropped and
   made again at the new quality, and Off draws every block as before
   #459. The levels and budgets of each are in [Fine detail](detail.md).
-  `-detail off|low|medium|high` sets it for one run, shows on the pane,
+  `-detail off|low|medium|high|ultra` sets it for one run, shows on the pane,
   and is not kept; picking a button ends it. It is not picked by itself
   on a slow computer.
 - The third row under GRAPHICS is **UI size**, with four buttons,
@@ -2422,7 +2422,7 @@ of the game menu, with six settings (Detail is #459). Code:
   above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings. Left and Right step
   to the button before or after the chosen one (Off and On, First person
-  and Third person, High, Low and Off, High to Off, Small to Extra large), and Enter or Space changes the
+  and Third person, High, Low and Off, Ultra to Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
   Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
@@ -2432,7 +2432,7 @@ of the game menu, with six settings (Detail is #459). Code:
   setting, without it, gives the default, On. Effects is kept as
   `effects`: `high`, `low` or `off`. It is left out until the player
   picks one, and a file without it, or with another word, gives High.
-  Detail is kept as `detail`: `high`, `medium`, `low` or `off`. It is
+  Detail is kept as `detail`: `ultra`, `high`, `medium`, `low` or `off`. It is
   left out until the player picks one, and a file without it, or with
   another word, gives High.
   UI size is kept as `ui_size`: `small`, `large` or `extra_large`. Auto

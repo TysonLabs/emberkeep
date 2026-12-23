@@ -13,9 +13,11 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -497,7 +499,7 @@ func bigBuild(quads int) func(context.Context, *world.World, detail.Inputs, [3]i
 // large cell goes over several frames and is swapped in only when all of
 // it is on the card.
 func TestAFramesUploadsStayWithinTheBudget(t *testing.T) {
-	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
+	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High, detail.Ultra} {
 		f := newDetailFixture(t, q)
 		const quads = 3*detail.ArrayQuads + 100 // four arrays a cell
 		f.v.build = bigBuild(quads)
@@ -894,7 +896,8 @@ func TestANilViewIsDetailOff(t *testing.T) {
 	v.reset()
 	v.unload()
 	v.close()
-	v.enter(worldgen.New(1, 1), true)
+	v.leave()
+	v.enter(proto.Land, worldgen.New(1, 1))
 	if v.dresser(lit) != nil || v.source(detail.Cell{}, true, false) != nil || v.holding() || !v.settled() || v.takeAgain() || v.want([3]float64{}, nil, nil) != nil {
 		t.Fatal("a nil view does something")
 	}
@@ -909,7 +912,7 @@ func TestANilViewIsDetailOff(t *testing.T) {
 }
 
 // TestTheDetailSettingAndTheFlag: the setting is kept as "detail", High
-// when it is missing; its buttons are High, Medium, Low, Off; -detail
+// when it is missing; its buttons are Ultra, High, Medium, Low, Off; -detail
 // overrides it until a button is picked.
 func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	defer func(old *detail.Quality) { detailOverride = old }(detailOverride)
@@ -920,12 +923,12 @@ func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	if q := (settings{Detail: "nonsense"}).detailQuality(); q != detail.High {
 		t.Fatalf("a setting that is not known gives %v", q)
 	}
-	if !reflect.DeepEqual(choices(setDetail), []string{"High", "Medium", "Low", "Off"}) {
+	if !reflect.DeepEqual(choices(setDetail), []string{"Ultra", "High", "Medium", "Low", "Off"}) {
 		t.Fatalf("the buttons are %v", choices(setDetail))
 	}
 	path := filepath.Join(t.TempDir(), settingsFile)
 	g := &game{keepAt: path}
-	for i, want := range []detail.Quality{detail.High, detail.Medium, detail.Low, detail.Off} {
+	for i, want := range []detail.Quality{detail.Ultra, detail.High, detail.Medium, detail.Low, detail.Off} {
 		g.pickChoice(setDetail, i)
 		if g.detailQuality() != want || g.chosen(setDetail) != i {
 			t.Fatalf("button %d gives %v, shown as button %d", i, g.detailQuality(), g.chosen(setDetail))
@@ -949,7 +952,7 @@ func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	// The row is among the settings, under GRAPHICS.
 	found := false
 	for _, r := range settingList {
-		found = found || r.at == setDetail && r.name == "Detail" && strings.Contains(r.about, "slow computer")
+		found = found || r.at == setDetail && r.name == "Detail" && strings.Contains(r.about, "slow one")
 	}
 	if !found {
 		t.Error("the Detail row is not in the Settings pane")
@@ -964,15 +967,15 @@ func TestTheDetailSettingAndTheFlag(t *testing.T) {
 	if startDetail(true) != detail.Low || startDetail(false) != detail.Low {
 		t.Fatal("the first meshing does not use -detail")
 	}
-	g.pickChoice(setDetail, 1)
+	g.pickChoice(setDetail, 2)
 	if detailOverride != nil || g.detailQuality() != detail.Medium {
 		t.Fatal("a pick in Settings did not end -detail")
 	}
 	if startDetail(false) != detail.High {
 		t.Fatal("a picture without -detail is not at High")
 	}
-	if err := parseDetailFlag("ultra"); err == nil {
-		t.Fatal("-detail ultra was taken")
+	if err := parseDetailFlag("best"); err == nil {
+		t.Fatal("-detail best was taken")
 	}
 	if err := parseDetailFlag(""); err != nil || detailOverride != nil {
 		t.Fatal("no -detail is an override")
@@ -1149,5 +1152,126 @@ func TestSheetsAreDrawnOnlyTowardsACellThatIsNotInDetail(t *testing.T) {
 	f.v.forget([]detail.Cell{west.cell})
 	if f.card.live != 0 || f.v.quads != 0 {
 		t.Errorf("with both forgotten: %d meshes on the card and %d quads held", f.card.live, f.v.quads)
+	}
+}
+
+// testRing is a place of the tests' own in the training grounds: it
+// dresses the wall, and keeps the floor as it is drawn today.
+type testRing struct{ lo, hi [3]int }
+
+func (testRing) Name() string                               { return "test_ring" }
+func (r testRing) Bounds() (lo, hi [3]int)                  { return r.lo, r.hi }
+func (testRing) Claims(c *detail.Context) bool              { return c.Block == world.Brick }
+func (testRing) Plain(c *detail.Context) bool               { return c.Block == world.Sand }
+func (testRing) Dress(_ *detail.Context, out *detail.Block) { out.Grid.Fill(detail.Stone) }
+
+// testRingMade counts the times the ring was made from a world.
+var testRingMade int
+
+func init() {
+	detail.RegisterRealm("test_ring", detail.RealmGrounds, func(w *world.World) []detail.Place {
+		testRingMade++
+		if w.At(80, 8, 80) != world.Brick {
+			return nil // not whole: there is no wall yet
+		}
+		return []detail.Place{testRing{[3]int{80, 0, 80}, [3]int{112, 20, 112}}}
+	})
+}
+
+// TestAnotherWorldGetsItsOwnPlaces: going to the training grounds drops
+// the land's recipes at once and takes up the grounds' when they are
+// whole; the wall is then drawn in detail and the sand as today; and the
+// way home gives the land's recipes again.
+func TestAnotherWorldGetsItsOwnPlaces(t *testing.T) {
+	f := newDetailFixture(t, detail.High)
+	f.floor(100, 110, 10, 100, 110)
+	f.mesh([3]int{3, 0, 3})
+	f.settle([3]float64{105, 12, 105})
+	if len(f.shown()) == 0 {
+		t.Fatal("nothing is drawn in detail before leaving")
+	}
+
+	f.s.where, f.s.chunks = map[[3]int]int{}, nil
+	f.v.leave()
+	if len(f.v.cells) != 0 || f.card.live != 0 {
+		t.Fatalf("%d cells and %d meshes are kept of the world that was left", len(f.v.cells), f.card.live)
+	}
+	if f.v.dresser(lit) != nil {
+		t.Fatal("a world that has not come has recipes")
+	}
+
+	*f.w = world.World{}
+	for x := 80; x < 112; x++ {
+		for z := 80; z < 112; z++ {
+			f.w.Set(x, 7, z, world.Sand)
+			if x == 80 || x == 111 || z == 80 || z == 111 {
+				f.w.Set(x, 8, z, world.Brick)
+			}
+		}
+	}
+	was := testRingMade
+	f.v.enter(proto.Grounds, worldgen.Land{})
+	if testRingMade != was+1 {
+		t.Fatalf("the grounds' places were made %d times, want once", testRingMade-was)
+	}
+	walls, sand := 0, 0
+	for x := 80; x < 112; x++ {
+		for z := 80; z < 112; z++ {
+			for y := 0; y < 20; y++ {
+				switch f.w.At(x, y, z) {
+				case world.Brick:
+					if f.v.in.Set.Dresses(f.w, x, y, z) {
+						walls++
+					}
+				case world.Sand:
+					if f.v.in.Set.Dresses(f.w, x, y, z) {
+						sand++
+					}
+				}
+			}
+		}
+	}
+	if walls == 0 || sand != 0 {
+		t.Fatalf("%d blocks of the wall and %d of the sand are dressed, want some and none", walls, sand)
+	}
+	f.mesh([3]int{2, 0, 2}, [3]int{2, 0, 3}, [3]int{3, 0, 2}, [3]int{3, 0, 3})
+	f.settle([3]float64{96, 10, 96})
+	if len(f.shown()) == 0 {
+		t.Fatal("the wall of the grounds is not drawn in detail")
+	}
+
+	f.v.leave()
+	f.v.enter(proto.Dungeon, worldgen.Land{})
+	for _, p := range f.v.in.Set.Places() {
+		if p.Name() == "test_ring" {
+			t.Fatal("a dungeon has the grounds' place")
+		}
+	}
+}
+
+// TestThePiecesReadEarlyAreAllThere: detail made while the pieces are
+// still being read in the background waits for them. Run it alone with
+// -race: the pieces are read once in a program.
+func TestThePiecesReadEarlyAreAllThere(t *testing.T) {
+	readPiecesEarly()
+	v, err := newDetail(new(world.World), worldgen.New(1, 1), detail.High)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := data.Pieces.ReadDir(detail.PiecesDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, f := range files {
+		if strings.HasSuffix(f.Name(), ".json") {
+			n++
+		}
+	}
+	if got := len(v.in.Pieces.Names()); n == 0 || got != n {
+		t.Fatalf("detail has %d pieces, want the %d of data/pieces", got, n)
+	}
+	if _, _, high := detail.Palette(); v.in.PaletteRows != high {
+		t.Fatalf("the palette has %d rows and detail draws with %d", high, v.in.PaletteRows)
 	}
 }

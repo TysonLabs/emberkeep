@@ -182,6 +182,19 @@ type Place interface {
 	Bounds() (lo, hi [3]int)
 }
 
+// Plainer is a Place that keeps some blocks of its box as they are drawn
+// today: for those, Plain gives true, and neither the place nor any block
+// type's recipe dresses them. A fight's floor is one: no tuft or pebble of
+// a ground recipe may lie over an enemy's warning.
+//
+// Plain is asked before the place's own Claims, for every face the chunk
+// mesher draws in the box, so it keeps Claims' rules: cheap, pure, and it
+// reads only the block and the six that touch its sides.
+type Plainer interface {
+	Place
+	Plain(c *Context) bool
+}
+
 // covers is world.World.Covers, with everything outside the world's box
 // but the sky counted as covering: the world's bottom and outer walls
 // are never seen (mesh.faceVisible).
