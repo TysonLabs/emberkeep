@@ -1,0 +1,55 @@
+{
+  "$schema_version": 1,
+  "name": "builds_hearth_cushion_plum",
+  "size": [12, 3, 12],
+  "anchor": [6, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#7a4a86"},
+    {"key": "b", "colour": "#e8d9b0"}
+  ],
+  "layers": [
+    [
+      "baaaaaaaaaab",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "baaaaaaaaaab"
+    ],
+    [
+      "baaaaaaaaaab",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "baaaaaaaaaab"
+    ],
+    [
+      "............",
+      ".aaaaaaaaaa.",
+      ".aaaaaaaaaa.",
+      ".aaaaaaaaaa.",
+      ".aaaaaaaaaa.",
+      ".aaaabbaaaa.",
+      ".aaaabbaaaa.",
+      ".aaaaaaaaaa.",
+      ".aaaaaaaaaa.",
+      ".aaaaaaaaaa.",
+      ".aaaaaaaaaa.",
+      "............"
+    ]
+  ]
+}

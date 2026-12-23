@@ -835,6 +835,7 @@ change that registers the type.
 | Plaster | `plaster` | HOUSE |
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
+| Brick, stone | `builds` ([What players build with](player-builds.md)) | Players' builds |
 | Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
 
 **A place has one box and one owner**, and inside a box a block has one
@@ -848,6 +849,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
+| The hearth of each of the 18 plots (`builds_hearth`) | 11 by 11 blocks round a plot's middle; it claims only the brick floor nobody may build on, and what the land lays on it | Players' builds |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
 The rows without a recipe yet are the architect's proposal: the owner or
