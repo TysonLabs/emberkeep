@@ -458,6 +458,9 @@ func (a *Action) EndAt(t float64) error {
 	if s := len(a.Sounds); s > 0 && (t < a.Sounds[s-1].At || a.Loop && t == a.Sounds[s-1].At) {
 		return fmt.Errorf("a sound starts at %v ms: the clip ends after it", toMS(a.Sounds[s-1].At)*1000)
 	}
+	if c := len(a.Chain); c > 0 && t < a.Chain[c-1].At-keyGap/2 {
+		return fmt.Errorf("the chain block has a key at %v ms: the clip ends after it", toMS(a.Chain[c-1].At)*1000)
+	}
 	// The first-person block ends with the clip, after its own last key
 	// but one.
 	fpLeast := 0.0

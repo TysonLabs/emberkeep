@@ -1,0 +1,172 @@
+{
+  "$schema_version": 1,
+  "action": "censer-hug",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 350,
+    "strike_ms": 160,
+    "recover_ms": 400
+  },
+  "hit_ms": 446,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 200,
+      "name": "up to the chin",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 6,
+        "ChestLean": 6,
+        "NeckNod": 6,
+        "ShoulderFwdR": 25,
+        "ArmR": 93.4,
+        "ArmOutR": 31.3,
+        "ElbowR": 81.7,
+        "ForearmRoll": 3,
+        "WristBend": -50,
+        "WristSide": -15.5,
+        "WristRoll": 60.4,
+        "Wrist": -8,
+        "AutoBendOff": 1,
+        "ArmL": 21.7,
+        "ArmOutL": -17.4,
+        "ElbowL": 70,
+        "HipR": 10,
+        "HipOutR": 8,
+        "KneeR": 24,
+        "HipL": 14,
+        "HipOutL": 10,
+        "KneeL": 28
+      }
+    },
+    {
+      "ms": 330,
+      "name": "knees bend, arms close",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 10,
+        "ChestLean": 16,
+        "NeckNod": 8,
+        "ShoulderFwdR": 25,
+        "ArmR": 78.2,
+        "ArmOutR": 91.2,
+        "ElbowR": 93.3,
+        "ForearmRoll": 3,
+        "WristBend": 0.7,
+        "WristSide": 5.8,
+        "WristRoll": 50.1,
+        "Wrist": -3.9,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 62,
+        "ArmOutL": -15,
+        "ElbowL": 80,
+        "HipR": 18,
+        "HipOutR": 2,
+        "KneeR": 32,
+        "AnkleR": 12,
+        "HipL": 22,
+        "HipOutL": 2,
+        "KneeL": 36,
+        "AnkleL": 12
+      }
+    },
+    {
+      "ms": 446,
+      "name": "hit: a big hug",
+      "ease": "out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 16,
+        "ChestLean": 16,
+        "NeckNod": 8,
+        "ShoulderFwdR": 25,
+        "ArmR": 84,
+        "ArmOutR": 67,
+        "ElbowR": 102.7,
+        "ForearmRoll": 3,
+        "WristBend": -3,
+        "WristSide": -4.7,
+        "WristRoll": 45,
+        "Wrist": -28.2,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 70,
+        "ArmOutL": -25,
+        "ElbowL": 95,
+        "HipR": 34,
+        "HipOutR": 2,
+        "KneeR": 60,
+        "AnkleR": 18,
+        "HipL": 38,
+        "HipOutL": 2,
+        "KneeL": 64,
+        "AnkleL": 18
+      }
+    },
+    {
+      "ms": 620,
+      "name": "held close",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 16,
+        "ChestLean": 16,
+        "NeckNod": 8,
+        "ShoulderFwdR": 25,
+        "ArmR": 84,
+        "ArmOutR": 67,
+        "ElbowR": 102.7,
+        "ForearmRoll": 3,
+        "WristBend": -3,
+        "WristSide": -4.7,
+        "WristRoll": 45,
+        "Wrist": -28.2,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 70,
+        "ArmOutL": -25,
+        "ElbowL": 95,
+        "HipR": 34,
+        "HipOutR": 2,
+        "KneeR": 60,
+        "AnkleR": 18,
+        "HipL": 38,
+        "HipOutL": 2,
+        "KneeL": 64,
+        "AnkleL": 18
+      }
+    },
+    {
+      "ms": 910,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "held ready", "ease": "in-out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 90, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.25, "up": 0.3, "out": 0.12}},
+      {"ms": 200, "name": "up to the chin", "ease": "in-out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 62, "ArmOutR": 10, "ElbowR": 95, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.2, "up": 0.42, "out": 0.02}, "left": {"forward": 0.1, "up": 0, "out": 0.1}},
+      {"ms": 330, "name": "arms close", "ease": "in-out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 100, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 55, "ArmOutL": 0, "ElbowL": 95}, "right": {"forward": 0.12, "up": 0.42, "out": -0.1}, "left": {"forward": 0.15, "up": 0.25, "out": 0}},
+      {"ms": 446, "name": "hit: a big hug", "ease": "out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 104, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 58, "ArmOutL": 0, "ElbowL": 104}, "right": {"forward": 0.05, "up": 0.42, "out": -0.16}, "left": {"forward": 0.1, "up": 0.32, "out": -0.1}},
+      {"ms": 620, "name": "held close", "ease": "in-out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 104, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 58, "ArmOutL": 0, "ElbowL": 104}, "right": {"forward": 0.05, "up": 0.42, "out": -0.16}, "left": {"forward": 0.1, "up": 0.32, "out": -0.1}},
+      {"ms": 910, "name": "held ready", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 90, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.25, "up": 0.3, "out": 0.12}}
+    ]
+  },
+  "chain": {
+    "keys": [
+      {"ms": 0, "ease": "in-out", "turn": 0, "up": -90, "pull": 0, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 200, "ease": "in-out", "turn": 0, "up": -90, "pull": 0.2, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 446, "ease": "in-out", "turn": 0, "up": -84, "pull": 0.35, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 620, "ease": "in-out", "turn": 0, "up": -84, "pull": 0.35, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 800, "ease": "in-out", "turn": 0, "up": -84, "pull": 0, "stand": 0, "ahead": 0, "right": 0}
+    ]
+  }
+}

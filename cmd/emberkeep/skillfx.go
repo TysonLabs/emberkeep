@@ -127,7 +127,7 @@ func showSkillFX(g *game, name string) {
 		}
 		g.learnSpot(proto.Spot{ID: 1<<30 + 2, Who: me, Family: progress.FireStaff, Skill: 1, At: at, Radius: 2.5, From: now - 1.2, Until: now + 2.8})
 	case "swing", "bless":
-		// The censer swung forward, or lifted in blessing, at its hit.
+		// The censer swung forward, or whirled overhead in blessing, at its hit.
 		if name == "bless" && !g.fight.Aim(1) {
 			return
 		}

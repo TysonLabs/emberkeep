@@ -37,8 +37,12 @@ see "The relaxed idle and run".
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
-| `censer-swing.json` | Ember Wave (#343): the censer swung back by 240 ms, forward through the hit sending the wave, and rising past it. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. It has a `first_person` block |
-| `blessing.json` | Ring of Embers (#343): a small dip to gather, the censer lifted ahead in blessing, the other hand raised, held high a moment after. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `censer-swing.json` | Ember Wave (#343, #478): the lantern swung back behind, then low and through on a long lunge. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. Full layer, with a `first_person` and a `chain` block |
+| `blessing.json` | Ring of Embers (#343, #478): the lantern swung back low, then whirled once overhead, the other hand pointing at the spot from the start. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. Full layer, with a `first_person` and a `chain` block |
+| `censer-hug.json` | Warm Glow (#478): the lantern up to the chin, the knees bend and both arms close round it. Timings and blocks as `blessing.json` |
+| `censer-spin.json` | Ember Shield (#478): wound up tight, one spin on one toe, the arms wide open at the hit and for 200 ms after. Timings and blocks as `blessing.json` |
+| `censer-blow.json` | Drowsy Smoke (#478): a huge breath in, then a deep lunge that blows over the lantern. Timings and blocks as `censer-swing.json` |
+| `censer-set.json` | Rekindle (#478): a kneel, the lantern stood on the ground, one breath, both arms up at the hit, then the handle taken again. Timings and blocks as `blessing.json` |
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
 | `spin.json` | Spin Slash (#371 S5): the body coils, then turns a whole way round with the sword held out flat (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and settles. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms, three quarters round. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
 | `shield-bang.json` | Shield Bang (#371 S5): the shield raised and the sword's pommel drawn back, then the pommel banged on the shield in front of the chest, the knees dipping. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
@@ -400,6 +404,51 @@ little too, as the fist is then off the forearm's line.
 A weapon sculpted at another raise (`weapon_raise` in a character file)
 is at another angle to the forearm, so the numbers of the re-aiming
 joints change with it. Which joint spins only does not.
+
+## Legs of a clip's own
+
+A `full` clip that keys a thigh and leaves out `Hips` stands on the ground
+by itself (#478, `internal/pose/ground.go`): at every moment the hips sit
+where the lowest foot or knee just touches the ground, and the feet are
+not planted, so a kneel or a lunge keeps its own legs. A clip that keys
+`Hips` places them itself. While the body walks or runs, the layer mask
+gives the legs and the hips back to the stride, as for every clip.
+
+## The Ember Censer's chain
+
+The lantern hangs from the handle on three links that bend
+(`internal/pose/chain.go`, #478). The chain is worked out from the hand's
+own movement in small fixed steps, for any body that rests as the censer's
+does: it hangs, trails a swing by two or three frames, swings on about
+once, keeps off the legs, and lies slack over the lantern while that
+stands on the ground. It is drawn only; no hit reads it. First person shows
+the same swing from its own hand, and hides the lantern while it stands on
+the ground.
+
+A clip guides it with an optional `chain` block after `first_person`:
+
+```json
+"chain": {"keys": [
+  {"ms": 0, "ease": "in-out", "turn": 180, "up": -90, "pull": 0},
+  {"ms": 160, "ease": "in", "up": -35, "pull": 0.8},
+  {"ms": 425, "ease": "out", "turn": 540, "up": 38, "pull": 1}
+]}
+```
+
+| Field | What it is |
+|---|---|
+| `ms` | When: the first key at 0, each after the one before, none after the clip's end. After the last key its values stay |
+| `ease` | `in-out` (when left out), `linear`, `in`, `out` or `hold` |
+| `turn` | The way the lantern is thrown from the hand, in degrees to the right of the way the body faces. It may go past a full turn: a whirl goes the way it is written |
+| `up` | That way's height above level, in degrees: -90 is straight down |
+| `pull` | How hard it is thrown that way: 0, it only hangs, to 1 |
+| `stand` | How far it is stood on the ground, 0 to 1 |
+| `ahead`, `right` | Where it stands, in blocks from the body's middle |
+| `free` | `true`: the fist lets go of the handle from this key to the next, while the lantern stands. A moving body never sets it down |
+
+A number left out keeps the key before's (at first: `up` -90, the others
+0). The playground's editor keeps the block and writes every number, but
+does not edit it.
 
 ## The Ready stance
 

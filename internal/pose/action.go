@@ -31,6 +31,8 @@ type Action struct {
 	// Sounds are the clip's sound marks, in time order: a sound event each
 	// and when it starts. Only the client plays them (soundmark.go).
 	Sounds []SoundMark
+	// Chain guides the Ember Censer's hanging lantern (chain.go).
+	Chain []ChainKey
 	// Full says the action may set the legs and the hips too. Otherwise it
 	// is laid over the upper body, and the legs carry on under it.
 	Full bool
@@ -636,10 +638,20 @@ var (
 	StaffBolt = &Action{Name: "staff-bolt"}
 	StaffCast = &Action{Name: "staff-cast"}
 	// The Ember Censer's own clips (#343). CenserSwing swings the censer
-	// forward and sends the Ember Wave ahead. Blessing lifts it up high
-	// for Ring of Embers.
+	// forward and sends the Ember Wave ahead. Blessing whirls it
+	// once overhead for Ring of Embers.
 	CenserSwing = &Action{Name: "censer-swing"}
 	Blessing    = &Action{Name: "blessing"}
+	// Each other skill of the Ember Censer has a body of its own (#478):
+	// CenserHug holds the lantern close for Warm Glow, CenserSpin turns
+	// once on one toe and opens the arms for Ember Shield, CenserBlow
+	// blows over it for Drowsy Smoke, and CenserSet stands it on the
+	// ground for Rekindle. Their timings are those of the clips the skills
+	// played before: Blessing's, and CenserSwing's for CenserBlow.
+	CenserHug  = &Action{Name: "censer-hug"}
+	CenserSpin = &Action{Name: "censer-spin"}
+	CenserBlow = &Action{Name: "censer-blow"}
+	CenserSet  = &Action{Name: "censer-set"}
 	// The weapon skills' own clips (#371 S5, docs/skills.md). Spin turns
 	// the whole body round with the sword held out, for Spin Slash;
 	// ShieldBang bangs the sword's pommel on the raised shield, for
@@ -656,7 +668,8 @@ var (
 
 // Actions are the actions by name.
 var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing,
-	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap}
+	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap,
+	"censer-hug": CenserHug, "censer-spin": CenserSpin, "censer-blow": CenserBlow, "censer-set": CenserSet}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come

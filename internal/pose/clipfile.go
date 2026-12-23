@@ -42,6 +42,8 @@ type clipFile struct {
 	Keys   []keyFile       `json:"keys,omitempty"`
 	// FirstPerson is the optional first-person block (firstperson.go).
 	FirstPerson *fpFile `json:"first_person,omitempty"`
+	// Chain is the optional chain block (chain.go).
+	Chain *chainFile `json:"chain,omitempty"`
 }
 
 type phaseFile struct {
@@ -131,6 +133,9 @@ func readClipNamed(name string, b []byte, named bool) (*Action, error) {
 	if err := a.readSounds(f.Events); err != nil {
 		return nil, err
 	}
+	if err := readChain(a, f.Chain); err != nil {
+		return nil, err
+	}
 	a.derive()
 	return a, nil
 }
@@ -165,6 +170,9 @@ func readLoop(f *clipFile) (*Action, error) {
 	if err := a.readSounds(f.Events); err != nil {
 		return nil, err
 	}
+	if err := readChain(a, f.Chain); err != nil {
+		return nil, err
+	}
 	a.derive()
 	return a, nil
 }
@@ -185,6 +193,9 @@ func readOnce(f *clipFile) (*Action, error) {
 		return nil, err
 	}
 	if err := a.readSounds(f.Events); err != nil {
+		return nil, err
+	}
+	if err := readChain(a, f.Chain); err != nil {
 		return nil, err
 	}
 	a.derive()
@@ -344,7 +355,7 @@ func WriteClip(a *Action) []byte {
 		}
 		b.WriteByte('\n')
 	}
-	if len(a.FP) == 0 {
+	if len(a.FP) == 0 && len(a.Chain) == 0 {
 		b.WriteString("  ]\n}\n")
 		return b.Bytes()
 	}
@@ -353,7 +364,15 @@ func WriteClip(a *Action) []byte {
 		last = ms(a.Length())
 	}
 	b.WriteString("  ],\n")
-	writeFP(&b, a, ms, last)
+	if len(a.FP) > 0 {
+		writeFP(&b, a, ms, last)
+		if len(a.Chain) > 0 {
+			b.WriteString(",\n")
+		}
+	}
+	if len(a.Chain) > 0 {
+		writeChain(&b, a, ms)
+	}
 	b.WriteString("\n}\n")
 	return b.Bytes()
 }
@@ -483,7 +502,8 @@ func UseClips(clips map[string]*Action) {
 			continue
 		}
 		a.WindUp, a.Strike, a.Recover, a.Hit = c.WindUp, c.Strike, c.Recover, c.Hit
-		a.Keys, a.Full, a.Arms, a.Blend, a.FP, a.Sounds = c.Keys, c.Full, c.Arms, c.Blend, c.FP, c.Sounds
+		a.Keys, a.Full, a.Arms, a.Blend, a.FP = c.Keys, c.Full, c.Arms, c.Blend, c.FP
+		a.Sounds, a.Chain = c.Sounds, c.Chain
 	}
 }
 
