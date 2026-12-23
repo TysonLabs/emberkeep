@@ -1,0 +1,12 @@
+{
+  "$schema_version": 1,
+  "action": "throwing-axes-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {"ms": 0, "name": "one on the shoulder, one hanging", "ease": "in-out", "joints": {"ArmR": 26, "ArmOutR": 24, "ElbowR": 95, "Wrist": 28, "AutoBendOff": 1, "ArmL": 4, "ArmOutL": 10, "ElbowL": 8, "GripL": -60}},
+    {"ms": 1300, "name": "breath", "ease": "in-out", "joints": {"ArmR": 26, "ArmOutR": 24, "ElbowR": 98, "Wrist": 28, "AutoBendOff": 1, "ArmL": 4, "ArmOutL": 10, "ElbowL": 8, "GripL": -66}},
+    {"ms": 2600, "name": "one on the shoulder, one hanging", "joints": {"ArmR": 26, "ArmOutR": 24, "ElbowR": 95, "Wrist": 28, "AutoBendOff": 1, "ArmL": 4, "ArmOutL": 10, "ElbowL": 8, "GripL": -60}}
+  ]
+}
