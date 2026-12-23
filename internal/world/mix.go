@@ -16,26 +16,58 @@ import "slices"
 // MaxKinds is the most block types one block may hold.
 const MaxKinds = 16
 
-// mix is the types of a block's cubes. It is never changed once made (an
-// edit makes a new one), so Parts may share it.
-type mix struct {
-	// kinds[0] is the main type; the others go up by ID. The rest of the
-	// array is 0.
-	kinds [MaxKinds]BlockID
-	n     int
-	// at is each cube's place in kinds, two cubes a byte, the lower half
-	// first. A cube that is not there has 0.
-	at [AllPieces / 2]uint8
+// mix is the types of a block's cubes, packed as they are written
+// (codec.go), so a block of 2 types takes 68 bytes and one of 16 takes 288:
+//
+//	1 byte    how many types there are, n
+//	kinds     each type as two bytes, low byte first: the main type, then
+//	          the others going up by ID
+//	at        each cube's place among the types, in kindBits(n) bits, the
+//	          lowest bits of a byte first; 0 for a cube that is not there
+//
+// A block of one type has "". It is a string because it never changes, so
+// Parts may share it, and two are the same types when they are equal.
+type mix string
+
+// newMix packs types and each cube's place among them.
+func newMix(kinds []BlockID, at *[AllPieces]uint8) mix {
+	wide := kindBits(len(kinds))
+	var room [1 + MaxKinds*2 + AllPieces/2]byte
+	b := append(room[:0], byte(len(kinds)))
+	for _, k := range kinds {
+		b = append(b, byte(k), byte(k>>8))
+	}
+	each := 8 / wide
+	for i := 0; i < AllPieces; i += each {
+		var v byte
+		for j := range each {
+			v |= at[i+j] << (j * wide)
+		}
+		b = append(b, v)
+	}
+	return mix(b)
 }
 
-func (m *mix) index(i int) int { return int(m.at[i/2]>>(i%2*4)) & 15 }
+func (m mix) n() int { return int(m[0]) }
+
+// kind is type number k: 0 is the main one.
+func (m mix) kind(k int) BlockID { return BlockID(m[1+2*k]) | BlockID(m[2+2*k])<<8 }
+
+// at is the packed places of the cubes among the types.
+func (m mix) at() mix { return m[1+2*m.n():] }
+
+// index is the place among the types of cube number i.
+func (m mix) index(i int) int {
+	wide := kindBits(m.n())
+	return int(m.at()[i*wide/8]>>(i*wide%8)) & (1<<wide - 1)
+}
 
 // cubeIndex is a small cube's place in its block, in the order of
 // Part.bits.
 func cubeIndex(x, y, z int) int { return (y*Parts+z)*Parts + x }
 
 // Mixed reports whether the block holds more than one type.
-func (p *Part) Mixed() bool { return p != nil && p.mix != nil }
+func (p *Part) Mixed() bool { return p != nil && p.mix != "" }
 
 // Full reports whether every small cube is there. A block with a Part is
 // Full only when it is Mixed: a whole block of one type has no Part.
@@ -47,7 +79,11 @@ func (p *Part) Kinds() []BlockID {
 	if !p.Mixed() {
 		return nil
 	}
-	return slices.Clone(p.mix.kinds[:p.mix.n])
+	out := make([]BlockID, p.mix.n())
+	for k := range out {
+		out[k] = p.mix.kind(k)
+	}
+	return out
 }
 
 // Kind gives the type of the small cube at (x, y, z) of a block whose
@@ -56,23 +92,20 @@ func (p *Part) Kind(main BlockID, x, y, z int) BlockID {
 	if !p.Has(x, y, z) {
 		return Air
 	}
-	if p.mix == nil {
+	if p.mix == "" {
 		return main
 	}
-	return p.mix.kinds[p.mix.index(cubeIndex(x, y, z))]
+	return p.mix.kind(p.mix.index(cubeIndex(x, y, z)))
 }
 
 // Equal reports whether two Parts hold the same cubes of the same types;
-// nil is a whole block of one type. Never compare Parts with ==: it does
-// not look into a mix.
+// nil is a whole block of one type. Never compare Parts with ==: it only
+// says that they are the same one.
 func (p *Part) Equal(q *Part) bool {
 	if p == nil || q == nil {
 		return p == q
 	}
-	if p.left != q.left || p.bits != q.bits || (p.mix == nil) != (q.mix == nil) {
-		return false
-	}
-	return p.mix == nil || *p.mix == *q.mix
+	return p == q || p.left == q.left && *p.bits == *q.bits && p.mix == q.mix
 }
 
 // CubeAt gives the type of one small cube: Air where there is none, and
@@ -110,10 +143,10 @@ func (w *World) CubesAt(x, y, z int) *Cubes {
 		case p == nil:
 			c[i] = b
 		case p.bits[i/8]&(1<<(i%8)) == 0:
-		case p.mix == nil:
+		case p.mix == "":
 			c[i] = b
 		default:
-			c[i] = p.mix.kinds[p.mix.index(i)]
+			c[i] = p.mix.kind(p.mix.index(i))
 		}
 	}
 	return c
@@ -123,11 +156,11 @@ func (w *World) CubesAt(x, y, z int) *Cubes {
 // block of one type, and Air for no cubes. ok is false when a cube is of a
 // type that cannot be a small cube, or there are more than MaxKinds.
 func partOf(c *Cubes) (main BlockID, p *Part, ok bool) {
-	var kinds [MaxKinds]BlockID
+	var kinds [MaxKinds]BlockID // in the order they are found
 	var count [MaxKinds]int
-	n := 0
-	p = new(Part)
-	last := 0 // where the cube before was found
+	var at [AllPieces]uint8 // each cube's place in kinds
+	var there [partBytes]byte
+	n, last := 0, 0 // last is where the cube before was found
 	for i, b := range c {
 		if b == Air {
 			continue
@@ -143,8 +176,8 @@ func partOf(c *Cubes) (main BlockID, p *Part, ok bool) {
 			}
 		}
 		count[last]++
-		p.bits[i/8] |= 1 << (i % 8)
-		p.left++
+		at[i] = uint8(last)
+		there[i/8] |= 1 << (i % 8)
 	}
 	if n == 0 {
 		return Air, nil, true
@@ -157,21 +190,24 @@ func partOf(c *Cubes) (main BlockID, p *Part, ok bool) {
 	}
 	main = kinds[best]
 	if n == 1 {
-		if p.left == AllPieces {
+		if p = newPart(&there, ""); p.Full() {
 			return main, nil, true
 		}
 		return main, p, true
 	}
-	kinds[0], kinds[best] = kinds[best], kinds[0]
-	slices.Sort(kinds[1:n])
-	m := &mix{kinds: kinds, n: n}
+	sorted := kinds
+	sorted[0], sorted[best] = sorted[best], sorted[0]
+	slices.Sort(sorted[1:n])
+	var to [MaxKinds]uint8 // where each of kinds went
+	for k, b := range kinds[:n] {
+		to[k] = uint8(slices.Index(sorted[:n], b))
+	}
 	for i, b := range c {
-		if b != Air && b != main {
-			m.at[i/2] |= uint8(slices.Index(kinds[:n], b)) << (i % 2 * 4)
+		if b != Air {
+			at[i] = to[at[i]]
 		}
 	}
-	p.mix = m
-	return main, p, true
+	return main, newPart(&there, newMix(sorted[:n], &at)), true
 }
 
 // PutCubes makes the block at (x, y, z) hold exactly the given small
@@ -196,11 +232,7 @@ func (w *World) PutCubes(x, y, z int, c *Cubes) bool {
 func (w *World) putPart(x, y, z int, b BlockID, p *Part) {
 	w.store(x, y, z, b)
 	if p != nil {
-		if w.parts == nil {
-			w.parts = make(map[[3]int32]*Part)
-		}
-		w.parts[[3]int32{int32(x), int32(y), int32(z)}] = p
-		w.parted[chunkIndex(x, y, z)]++
+		w.setPart(x, y, z, p)
 	}
 	if b != Air && (p == nil || p.Full()) {
 		w.dropFittings(x, y, z)
@@ -235,10 +267,6 @@ func (w *World) CopyCell(to [3]int, src *World, from [3]int, turn, mirror int) b
 	}
 	b, p := src.At(from[0], from[1], from[2]), src.PartAt(from[0], from[1], from[2])
 	list := slices.Clone(src.Fittings(from[0], from[1], from[2]))
-	if p != nil {
-		q := *p // whatever happens to src's, this block has its own
-		p = &q
-	}
 	if p != nil && (turn&3 != 0 || mirror != NoMirror) {
 		was, c := src.CubesAt(from[0], from[1], from[2]), new(Cubes)
 		for y := range Parts {

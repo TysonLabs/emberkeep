@@ -3,8 +3,8 @@ package world
 // Building with small cubes (the Tiny brush): a player can add one small
 // cube, a "piece", to the world or take one away. A block built up from
 // pieces is stored the same way as a block that has lost pieces: a block
-// type and the grid of the pieces that are there (part.go). One block holds
-// pieces of one block type only.
+// type and the grid of the pieces that are there (part.go). Pieces of
+// several types in one block are in mix.go.
 
 // AllPieces is how many pieces make a whole block.
 const AllPieces = Parts * Parts * Parts
@@ -43,11 +43,14 @@ func (w *World) AddPiece(x, y, z, sx, sy, sz int, b BlockID) bool {
 	}
 	p := w.PartAt(x, y, z)
 	if at == b && !p.Mixed() {
+		has := *p.bits
 		i, bit := partIndex(sx, sy, sz)
-		p.bits[i] |= bit
-		if p.left++; p.left == AllPieces {
+		has[i] |= bit
+		if p = newPart(&has, ""); p.Full() {
 			w.putPart(x, y, z, b, nil) // whole again: no grid is kept
+			return true
 		}
+		w.setPart(x, y, z, p)
 		return true
 	}
 	c := w.CubesAt(x, y, z)
@@ -87,18 +90,7 @@ func (w *World) PutPieces(x, y, z int, b BlockID, has func(sx, sy, sz int) bool)
 	if !InWorld(x, y, z) || !b.Known() {
 		return false
 	}
-	p := new(Part)
-	for sy := 0; sy < Parts; sy++ {
-		for sz := 0; sz < Parts; sz++ {
-			for sx := 0; sx < Parts; sx++ {
-				if has(sx, sy, sz) {
-					i, bit := partIndex(sx, sy, sz)
-					p.bits[i] |= bit
-					p.left++
-				}
-			}
-		}
-	}
+	p := shape(has)
 	switch {
 	case p.left == 0:
 		w.Set(x, y, z, Air)
@@ -106,11 +98,7 @@ func (w *World) PutPieces(x, y, z int, b BlockID, has func(sx, sy, sz int) bool)
 		w.Set(x, y, z, b)
 	default:
 		w.Set(x, y, z, b) // also forgets any grid
-		if w.parts == nil {
-			w.parts = make(map[[3]int32]*Part)
-		}
-		w.parts[[3]int32{int32(x), int32(y), int32(z)}] = p
-		w.parted[chunkIndex(x, y, z)]++
+		w.setPart(x, y, z, p)
 	}
 	return true
 }

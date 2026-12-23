@@ -33,16 +33,13 @@ const LandShift = WorldSizeX/2 - 768
 // pass it by pointer. The zero value is all Air.
 //
 // A World has no locking. Reading from several goroutines is safe only while
-// nothing writes to it.
+// nothing writes to it. Writing a chunk's bytes
+// (AppendChunk, AppendRuns) is reading.
 type World struct {
 	chunks [WorldChunksX * WorldChunksY * WorldChunksZ]*Chunk
 
-	// Blocks that have lost pieces (see part.go). parted counts them in each
-	// chunk, so a chunk with none costs nothing to ask about.
-	parts  map[[3]int32]*Part
-	parted [WorldChunksX * WorldChunksY * WorldChunksZ]int32
-
-	// The fittings (see fitting.go), by chunk.
+	// The fittings (see fitting.go), by chunk: not in the Chunk, since a
+	// chunk of Air may have some.
 	fittings map[int32]fittingMap
 
 	// watch is told of every block Set changes (Watch).
@@ -106,14 +103,6 @@ func (w *World) FillChunk(cx, cy, cz int, b BlockID) bool {
 	if !in || b >= customMarker {
 		return false
 	}
-	if w.parted[i] > 0 {
-		for k := range w.parts {
-			if int(k[0])/ChunkSize == cx && int(k[1])/ChunkSize == cy && int(k[2])/ChunkSize == cz {
-				delete(w.parts, k)
-			}
-		}
-		w.parted[i] = 0
-	}
 	delete(w.fittings, int32(i))
 	w.chunks[i] = nil
 	if b != Air {
@@ -127,7 +116,7 @@ func (w *World) FillChunk(cx, cy, cz int, b BlockID) bool {
 // another of them, or to a chunk like it.
 func (w *World) Solid(cx, cy, cz int) bool {
 	i, in := chunkAt(cx, cy, cz)
-	if !in || w.chunks[i] == nil || w.parted[i] > 0 {
+	if !in || w.chunks[i] == nil || len(w.chunks[i].parts) > 0 {
 		return false
 	}
 	b, one := w.chunks[i].Uniform()
@@ -190,13 +179,19 @@ func (w *World) store(x, y, z int, b BlockID) bool {
 			defer w.watch(x, y, z)
 		}
 	}
-	w.forget(x, y, z)
 	i := chunkIndex(x, y, z)
-	if w.chunks[i] == nil {
+	c := w.chunks[i]
+	if c == nil {
 		if b == Air {
 			return true // it is Air already
 		}
-		w.chunks[i] = new(Chunk)
+		c = new(Chunk)
+		w.chunks[i] = c
 	}
-	return w.chunks[i].Set(x%ChunkSize, y%ChunkSize, z%ChunkSize, b)
+	at := blockIndex(x, y, z)
+	if len(c.parts) > 0 {
+		c.setPart(at, nil)
+	}
+	c.put(at, b)
+	return true
 }

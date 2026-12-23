@@ -1076,9 +1076,9 @@ storage and the server; the game's painter is described in
   blueprints from before keep working.
 - Chunks are sent in chunk form 6 when it is shorter (#429,
   `world.AppendChunk`): after the form, a uvarint gives the length of the
-  chunk's form 3 bytes, then those bytes packed with deflate at its
+  chunk's form 5 bytes, then those bytes packed with deflate at its
   fastest level, each chunk on its own. A chunk under 64 bytes, or one
-  that packing does not shorten, is sent in form 3. The reader refuses a
+  that packing does not shorten, is sent in form 5. The reader refuses a
   length over the most a chunk's runs can take, a stream that gives more
   or fewer bytes than its length, and bytes after the stream. The land
   for one player sends 1.77 MB on joining, not 4.37 MB (seed 1, with the
@@ -1311,9 +1311,12 @@ of 3 cm voxels: see [Building in fine detail](fine-building.md).
 A block can lose pieces (`internal/world/part.go`).
 
 - A parted block is a grid of `world.Parts` = 8 small cubes along each side,
-  stored as 64 bytes of bits. Only blocks that have lost something store a
-  grid, in a map on the world, with a count per chunk so that a chunk with
-  none costs nothing to ask about. `Set` makes a block whole again.
+  stored as 64 bytes of bits, and for a block of several types also its list
+  of types and 1, 2 or 4 bits a cube (`world.Part`, `mix`). Only blocks that
+  have lost something, or are of several types, store one, in a map on their
+  chunk, so a chunk with none costs nothing to ask about. A Part is never
+  changed: an edit stores a new one, and a clone of the world shares them.
+  `Set` makes a block whole again.
 - `World.Carve` takes small cubes out. A block with none left becomes air.
   `World.Covers` reports whether a block hides what is behind it: a parted
   block does not.
@@ -1347,8 +1350,21 @@ A block can lose pieces (`internal/world/part.go`).
   bumps into built small cubes. `World.Firm` (a solid block with at least
   half of its small cubes) is still what the camera and `physics.Spawn`
   use. Nothing solid, even one small cube, may be placed or stamped into
-  a body.
+  a body. A body walks up a step of up to a block; where there is no
+  headroom to rise a whole block it tries lower rises, a small cube at a
+  time, so a low doorstep under a low lintel can be walked over
+  (`Player.walk`).
 - Parted blocks are saved with their chunk.
+- **A chunk keeps the bytes it was last written as** until it changes
+  (`Chunk.written`), as the save has them and, once sent, as a player gets
+  them. So an autosave and a join write only the chunks that changed since
+  the last, and copy the rest. `BenchmarkTwelveMixedPlots` and
+  `BenchmarkSnapshotOfAFullServer` (`internal/world`) measure it: with 12
+  plots of 11,060 blocks of 4 types, packing the plots' chunks takes 13 ms
+  for a save and 46 ms for a join with nothing kept, and
+  `Server.Snapshot` takes 163 ms the first time and 7 ms after an edit of
+  one block (M3 Max, 23 December 2026, with the land of 12 players, 12,806
+  chunks).
 - **Not done.** Block picking
   for the whole-block brushes treats a parted block as whole. Parted blocks
   let sunlight through, and chips drop nothing.

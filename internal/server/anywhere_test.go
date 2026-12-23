@@ -71,8 +71,12 @@ func TestPieceSizes(t *testing.T) {
 	if part == nil || part.Left() != 64 || !part.Has(4, 0, 4) || !part.Has(7, 3, 7) {
 		t.Fatal("the 1/2 cube is not the lined-up corner of the block")
 	}
-	if n := s.Handle(1, proto.BreakPiece{Cell: hers, Sub: [3]int{7, 3, 7}, Size: 2}); n != 1 || part.Left() != 56 {
-		t.Fatalf("a 1/4 break changed %d blocks, %d pieces left", n, part.Left())
+	if n := s.Handle(1, proto.BreakPiece{Cell: hers, Sub: [3]int{7, 3, 7}, Size: 2}); n != 1 {
+		t.Fatalf("a 1/4 break changed %d blocks", n)
+	}
+	// A Part never changes: the edit stored a new one.
+	if part = s.World().PartAt(hers[0], hers[1], hers[2]); part == nil || part.Left() != 56 {
+		t.Fatalf("a 1/4 break left %+v, want 56 pieces", part)
 	}
 	ann.hear()
 }

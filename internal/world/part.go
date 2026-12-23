@@ -1,7 +1,9 @@
 package world
 
 import (
+	"encoding/binary"
 	"maps"
+	"math/bits"
 	"slices"
 )
 
@@ -16,11 +18,40 @@ import (
 // cube is 1/8 of a block, about 6 cm.
 const Parts = 8
 
-// Part says which small cubes of one block are still there.
+// Part says which small cubes of one block are still there, and of which
+// types they are when they are of several. A Part in a world is never
+// changed: an edit stores a new one.
 type Part struct {
-	bits [Parts * Parts * Parts / 8]byte
-	left int  // how many are still there
-	mix  *mix // the types of the cubes, or nil when all are the block's own
+	bits *[partBytes]byte // the cubes that are there; wholeBits when all are
+	mix  mix              // the types of the cubes, or "" when all are the block's own
+	left int16            // how many are still there
+}
+
+// wholeBits is the bits of every Part that has all its cubes.
+var wholeBits = func() *[partBytes]byte {
+	b := new([partBytes]byte)
+	for i := range b {
+		b[i] = 0xFF
+	}
+	return b
+}()
+
+// newPart makes a Part of cubes that are there and their types ("" for one).
+func newPart(cubes *[partBytes]byte, types mix) *Part {
+	left := 0
+	for i := 0; i < partBytes; i += 8 {
+		left += bits.OnesCount64(binary.LittleEndian.Uint64(cubes[i:]))
+	}
+	if left == AllPieces {
+		return &Part{bits: wholeBits, mix: types, left: AllPieces}
+	}
+	p := new(struct { // one piece of memory for both
+		Part
+		own [partBytes]byte
+	})
+	p.own = *cubes
+	p.Part = Part{bits: &p.own, mix: types, left: int16(left)}
+	return &p.Part
 }
 
 func partIndex(x, y, z int) (int, byte) {
@@ -39,27 +70,26 @@ func (p *Part) Has(x, y, z int) bool {
 }
 
 // Left returns how many small cubes are still there.
-func (p *Part) Left() int { return p.left }
-
-func wholePart() *Part {
-	p := &Part{left: Parts * Parts * Parts}
-	for i := range p.bits {
-		p.bits[i] = 0xFF
-	}
-	return p
-}
+func (p *Part) Left() int { return int(p.left) }
 
 func chunkIndex(x, y, z int) int {
 	return ((y/ChunkSize)*WorldChunksZ+z/ChunkSize)*WorldChunksX + x/ChunkSize
 }
 
+// blockIndex is a block's place among its chunk's blocks.
+func blockIndex(x, y, z int) int { return index(x%ChunkSize, y%ChunkSize, z%ChunkSize) }
+
 // PartAt returns the grid of a parted block, or nil for a block that is
 // whole, and for air, water and places outside the world.
 func (w *World) PartAt(x, y, z int) *Part {
-	if !InWorld(x, y, z) || w.parted[chunkIndex(x, y, z)] == 0 {
+	if !InWorld(x, y, z) {
 		return nil
 	}
-	return w.parts[[3]int32{int32(x), int32(y), int32(z)}]
+	c := w.chunks[chunkIndex(x, y, z)]
+	if c == nil || len(c.parts) == 0 {
+		return nil
+	}
+	return c.parts[uint16(blockIndex(x, y, z))]
 }
 
 // Covers reports whether the block at (x, y, z) hides everything behind it:
@@ -81,21 +111,21 @@ func (w *World) Carve(x, y, z int, gone func(sx, sy, sz int) bool) int {
 	if !w.At(x, y, z).Opaque() {
 		return 0
 	}
-	key := [3]int32{int32(x), int32(y), int32(z)}
-	p, parted := w.parts[key]
+	p := w.PartAt(x, y, z)
 	if p.Mixed() {
 		return w.carveMixed(x, y, z, gone)
 	}
-	if !parted {
-		p = wholePart()
+	left := *wholeBits
+	if p != nil {
+		left = *p.bits
 	}
 	took := 0
 	for sy := 0; sy < Parts; sy++ {
 		for sz := 0; sz < Parts; sz++ {
 			for sx := 0; sx < Parts; sx++ {
 				i, bit := partIndex(sx, sy, sz)
-				if p.bits[i]&bit != 0 && gone(sx, sy, sz) {
-					p.bits[i] &^= bit
+				if left[i]&bit != 0 && gone(sx, sy, sz) {
+					left[i] &^= bit
 					took++
 				}
 			}
@@ -104,18 +134,11 @@ func (w *World) Carve(x, y, z int, gone func(sx, sy, sz int) bool) int {
 	if took == 0 {
 		return 0
 	}
-	p.left -= took
-	if p.left == 0 {
+	if p = newPart(&left, ""); p.left == 0 {
 		w.putPart(x, y, z, Air, nil) // also forgets the grid
 		return took
 	}
-	if !parted {
-		if w.parts == nil {
-			w.parts = make(map[[3]int32]*Part)
-		}
-		w.parts[key] = p
-		w.parted[chunkIndex(x, y, z)]++
-	}
+	w.setPart(x, y, z, p)
 	return took
 }
 
@@ -139,25 +162,15 @@ func (w *World) carveMixed(x, y, z int, gone func(sx, sy, sz int) bool) int {
 	return took
 }
 
-// forget drops the grid of a block, if it has one. Set calls it, so a block
-// that is placed or broken is whole again.
-func (w *World) forget(x, y, z int) {
-	if w.parted[chunkIndex(x, y, z)] == 0 {
-		return
-	}
-	key := [3]int32{int32(x), int32(y), int32(z)}
-	if _, parted := w.parts[key]; parted {
-		delete(w.parts, key)
-		w.parted[chunkIndex(x, y, z)]--
-	}
+// setPart gives a block that is there another grid, or none. The block
+// stays, so nobody is told (Watch).
+func (w *World) setPart(x, y, z int, p *Part) {
+	w.chunks[chunkIndex(x, y, z)].setPart(blockIndex(x, y, z), p)
 }
 
 // Same reports whether two worlds hold the same blocks, with the same
 // small cubes and the same fittings.
 func (w *World) Same(o *World) bool {
-	if len(w.parts) != len(o.parts) {
-		return false
-	}
 	// A chunk that was never stored to is the same as one that is all Air.
 	var air Chunk
 	for i, c := range w.chunks {
@@ -169,11 +182,6 @@ func (w *World) Same(o *World) bool {
 			d = &air
 		}
 		if c != d && !c.same(d) {
-			return false
-		}
-	}
-	for k, p := range w.parts {
-		if q := o.parts[k]; q == nil || !q.Equal(p) {
 			return false
 		}
 	}
@@ -222,16 +230,15 @@ func (w *World) SetTopLayers(x, y, z int, top, second uint64) bool {
 	if !w.At(x, y, z).Opaque() {
 		return false
 	}
-	key := [3]int32{int32(x), int32(y), int32(z)}
-	old := w.parts[key]
+	old := w.PartAt(x, y, z)
 	if top == 0 && second == 0 {
 		if old == nil {
 			return false
 		}
-		w.forget(x, y, z)
+		w.setPart(x, y, z, nil)
 		return true
 	}
-	p := wholePart()
+	left := *wholeBits
 	for sz := 0; sz < Parts; sz++ {
 		for sx := 0; sx < Parts; sx++ {
 			bit := uint64(1) << (sz*Parts + sx)
@@ -241,21 +248,15 @@ func (w *World) SetTopLayers(x, y, z int, top, second uint64) bool {
 			}{{top, topLayer}, {second, secondLayer}} {
 				if l.mask&bit != 0 {
 					i, b := partIndex(sx, l.sy, sz)
-					p.bits[i] &^= b
-					p.left--
+					left[i] &^= b
 				}
 			}
 		}
 	}
+	p := newPart(&left, "")
 	if old.Equal(p) {
 		return false
 	}
-	if old == nil {
-		if w.parts == nil {
-			w.parts = make(map[[3]int32]*Part)
-		}
-		w.parted[chunkIndex(x, y, z)]++
-	}
-	w.parts[key] = p
+	w.setPart(x, y, z, p)
 	return true
 }

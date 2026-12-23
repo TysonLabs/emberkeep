@@ -100,8 +100,8 @@ func TestLoadingReplacesTheChunk(t *testing.T) {
 	}
 	w.Set(3, 3, 3, Stone)
 	w.Set(31, 3, 0, Stone)
-	if w.PartAt(3, 3, 3) != nil || w.parted[0] != 0 || len(w.parts) != 1 {
-		t.Errorf("after mending, %d blocks of the chunk are parted and %d of the world", w.parted[0], len(w.parts))
+	if w.PartAt(3, 3, 3) != nil || len(w.Chunk(0, 0, 0).parts) != 0 || partsOf(w) != 1 {
+		t.Errorf("after mending, %d blocks of the chunk are parted and %d of the world", len(w.Chunk(0, 0, 0).parts), partsOf(w))
 	}
 }
 
@@ -176,7 +176,7 @@ func FuzzLoadChunk(f *testing.F) {
 	f.Fuzz(func(t *testing.T, data []byte) {
 		w := new(World)
 		if err := w.LoadChunk(2, 1, 3, data); err != nil {
-			if w.Chunks() != 0 || len(w.parts) != 0 || len(w.fittings) != 0 {
+			if w.Chunks() != 0 || partsOf(w) != 0 || len(w.fittings) != 0 {
 				t.Fatal("refused bytes changed the world")
 			}
 			return
