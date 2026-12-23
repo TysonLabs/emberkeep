@@ -48,6 +48,8 @@ type Kit struct {
 	hoverFor       float32
 	tip            *tip // the tooltip to draw at the end of the frame
 	caretT         float32
+	over           Rect  // the part the pointer was last on, and
+	heard          Heard // what it has done, for the sounds (heard.go)
 	// forced, when set, is how every part looks, and ringed whether each
 	// has the focus ring: for the sheet, which shows states no still
 	// picture could catch.
@@ -346,6 +348,7 @@ func (k *Kit) part(r Rect, can bool) (s state, focused, used bool) {
 	focused = k.focus.take(can) && k.keys
 	s = look(can, over, k.down)
 	used = can && ((over && k.released) || (focused && k.activate))
+	k.hark(r, can, over, used)
 	return s, focused, used
 }
 

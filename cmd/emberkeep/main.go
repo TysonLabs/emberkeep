@@ -541,6 +541,7 @@ type game struct {
 	bursts  []burst
 	burstN  int
 	lastCue soundCue
+	snd     *director // what is heard; nil in a picture, a bench and a test (audio_director.go)
 	// gear is the keeper's gear as the server last told it, the answer
 	// to the last gear request, and the loot toasts (gear.go, #323).
 	gear gearTold
@@ -1917,6 +1918,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		win.Restore(winkeep.GamePath())
 		g.keepAt = settingsPath()
 		g.settings = loadSettings(g.keepAt)
+		g.snd = startSound() // before the land is ready, for the theme
+		defer g.snd.stop()
 		impact.SetQuality(g.settings.quality())
 		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
 		defer func() {
@@ -2335,6 +2338,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
 		sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
+		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
 		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {
