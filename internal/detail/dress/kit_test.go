@@ -495,15 +495,15 @@ var kitViews = []struct {
 // view and at every quality, and the shares sum to no more than the
 // whole.
 var kitAllotment = map[string]int{
-	"houses, and the Keep's stone and roofs (built)": 60,
-	"the Keep's outside and its ward buildings":      10,
-	"the Hearthyard, roads and bridges":              8,
-	"ground, water, trees":                           12,
-	"life and light, players' builds":                5,
-	"kept free":                                      5,
+	"houses, and the Keep's stone and roofs (built)": 32,
+	"the Keep's outside and its ward buildings":      12,
+	"the Hearthyard, roads and bridges":              12,
+	"ground, water, trees":                           26,
+	"life and light, players' builds":                8,
+	"kept free":                                      10,
 }
 
-const kitBuiltShare = 60
+const kitBuiltShare = 32
 
 // What a client holds at a view is every cell within Coarse's reach at
 // its level; this counts it as the client does (Policy.LevelAt on

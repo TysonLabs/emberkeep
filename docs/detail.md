@@ -597,8 +597,8 @@ Only meshes are kept. Grids and `Dressed` live for one build.
 | Full (3 cm) to | - | - | 32 | 48 blocks |
 | Fine (6 cm) to | - | 32 | 64 | 96 |
 | Coarse (12 cm) to | - | 64 | 128 | 192 |
-| Quads held (`MaxQuads`) | 0 | 250,000 | 600,000 | 1,200,000 |
-| On the card, at 144 bytes | 0 | 36 MB | 86 MB | 173 MB |
+| Quads held (`MaxQuads`) | 0 | 320,000 | 1,000,000 | 2,400,000 |
+| On the card, at 144 bytes | 0 | 46 MB | 144 MB | 346 MB |
 | Jobs at once | - | 1 | 2 | 4 |
 | Upload a frame | - | 1 MB | 1 MB | 2 MB |
 
@@ -636,6 +636,30 @@ one-player land. The architect has not counted them again.
   Coarse ends at Fine's reach. That changes fixed decision 3 (12 cm to
   192 blocks), so **the owner decides it**, not a builder.
 
+### The limits, set by measurement
+
+The first limits (250,000 / 600,000 / 1,200,000 quads) were guesses. On
+2026-12-23 one still view of the Hearthyard was measured on an M3 Max in
+a 5120x1440 window, noon, two runs of each (the last three rows one run):
+
+| Detail | Quads held | Quads drawn a frame | Card | Median frame | Slowest 1% |
+|---|---|---|---|---|---|
+| Off | 0 | 0 | 0 | 7.6 / 7.4 ms | 10.2 / 10.3 ms |
+| High, reach 48/96/192 | 720,273 | 441,000 | 99 MB | 11.8 / 10.6 ms | 15.4 / 14.6 ms |
+| Reach 96/192/192 | 2,400,000 (at its limit) | 1,163,000 | 330 MB | 12.3 / 10.9 ms | 14.4 / 14.6 ms |
+| Reach 192 for all | 2,951,072 | 1,293,000 | 405 MB | 10.9 / 11.1 ms | 14.2 / 15.1 ms |
+| Reach 384 for all | 7,498,846 | 2,190,000 | 1,030 MB | 12.9 / 12.8 ms | 16.6 / 16.7 ms |
+| Reach 192, each mesh drawn 2 times | 2,951,072 | 2,587,000 | 405 MB | 12.8 ms | 16.7 ms |
+| ... 4 times | 2,951,072 | 5,174,000 | 405 MB | 15.8 ms | 19.2 ms |
+| ... 8 times | 2,951,072 | 10,350,000 | 405 MB | 28.3 ms | 33.0 ms |
+
+- The quads are cheap: five times as many drawn cost 1 to 2 ms. Turning
+  detail on at all costs 3 to 4 ms in this view, whatever the count. Why
+  is not known yet.
+- So High is now 2,400,000, Medium 1,000,000 and Low 320,000. **Low and
+  Medium are not measured on a slow laptop** (#190).
+- About 2.5 million quads drawn a frame is the aim for a strong machine.
+
 ### The quads, shared
 
 `MaxQuads` is one number for every builder, so it is shared out here, in
@@ -650,14 +674,16 @@ The architect changes the shares.
 
 | Share of `MaxQuads` | Who |
 |---|---|
-| 60 | Houses, and the Keep's stone and roofs (built: wave 1 and the base) |
-| 10 | The Keep's outside and its ward buildings |
-| 8 | The Hearthyard, roads and bridges |
-| 12 | Ground, water, trees |
-| 5 | Life and light, players' builds |
-| 5 | Kept free |
+| 32 | Houses, and the Keep's stone and roofs (built: wave 1 and the base) |
+| 12 | The Keep's outside and its ward buildings |
+| 12 | The Hearthyard, roads and bridges |
+| 26 | Ground, water, trees |
+| 8 | Life and light, players' builds |
+| 10 | Kept free |
 
-What is built holds, at the base (2026-12-23), as the test counts it:
+What is built holds, at the base (2026-12-23), as the test counts it.
+The hundredths in this table and under it are of the first limits (250,000,
+600,000 and 1,200,000):
 
 | View | Low (250,000) | Medium (600,000) | High (1,200,000) |
 |---|---|---|---|
@@ -671,8 +697,8 @@ What is built holds, at the base (2026-12-23), as the test counts it:
 The client itself holds more than the test counts, since sun and lamp
 light break joins: in the baker's street at High it held 714,029 (60%),
 at Medium 260,995 (43%), at Low 70,267 (28%) ("The base, measured"). So
-**the 60 hundredths are spent at High in the real light**, and what is
-built must not grow: a builder of the shares below has their own share
+**about 30 of the 32 hundredths of the new limits are spent at High in
+the real light**, and what is built may grow only a little: a builder of the shares below has their own share
 and no more. Wave 1 held 1,042,506 at High in a street view near this
 one; the room came from stone, slate and tile being plain at Coarse.
 

@@ -93,11 +93,11 @@ type Policy struct {
 func PolicyFor(q Quality) Policy {
 	switch q {
 	case High:
-		return Policy{Reach: [levels]int{Coarse: 192, Fine: 96, Full: 48}, Margin: 8, MaxQuads: 1_200_000, Refill: 90, Jobs: 4, UploadBytes: 2 << 20}
+		return Policy{Reach: [levels]int{Coarse: 192, Fine: 96, Full: 48}, Margin: 8, MaxQuads: 2_400_000, Refill: 90, Jobs: 4, UploadBytes: 2 << 20}
 	case Medium:
-		return Policy{Reach: [levels]int{Coarse: 128, Fine: 64, Full: 32}, Margin: 8, MaxQuads: 600_000, Refill: 90, Jobs: 2, UploadBytes: 1 << 20}
+		return Policy{Reach: [levels]int{Coarse: 128, Fine: 64, Full: 32}, Margin: 8, MaxQuads: 1_000_000, Refill: 90, Jobs: 2, UploadBytes: 1 << 20}
 	case Low:
-		return Policy{Reach: [levels]int{Coarse: 64, Fine: 32, Full: 0}, Margin: 8, MaxQuads: 250_000, Refill: 90, Jobs: 1, UploadBytes: 1 << 20}
+		return Policy{Reach: [levels]int{Coarse: 64, Fine: 32, Full: 0}, Margin: 8, MaxQuads: 320_000, Refill: 90, Jobs: 1, UploadBytes: 1 << 20}
 	}
 	return Policy{}
 }
