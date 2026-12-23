@@ -235,7 +235,7 @@ func TestTheQuadsOfTheRoadsFitTheirShare(t *testing.T) {
 		level detail.Level
 	}
 	quads := map[built]int{}
-	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
+	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High, detail.Ultra} {
 		policy := detail.PolicyFor(q)
 		reach := policy.Reach[detail.Coarse]
 		for _, v := range views {

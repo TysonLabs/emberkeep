@@ -835,7 +835,8 @@ change that registers the type.
 | Plaster | `plaster` | HOUSE |
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
-| Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
+| Flagstone | `roads_flag` | Roads and bridges ([Roads](roads.md)) |
+| Grass, dirt, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
@@ -848,7 +849,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
-| Roads and bridges outside the Keep | Their own spans | Roads and bridges |
+| The Rim Road, every lane, the Causeway's deck and parapets, the climb's and the sky bridges' decks and copings (`roads`; [Roads, lanes and bridges](roads.md)) | An arc of the ring, 32 blocks of a lane, a ledge or a bridge, each its own box | Roads and bridges |
 
 The rows without a recipe yet are the architect's proposal: the owner or
 the orchestrator may give those places to other builders, and the table
