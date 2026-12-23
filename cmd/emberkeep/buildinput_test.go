@@ -4,6 +4,7 @@ import (
 	"math"
 	"reflect"
 	"sort"
+	"sync"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -191,6 +192,9 @@ func TestBuildModeCapturesTheMouseInThirdPerson(t *testing.T) {
 	}
 }
 
+// buildLand is the land of buildGame, made once: it takes seconds.
+var buildLand = sync.OnceValue(func() *world.World { return worldgen.New(1, 2).Generate() })
+
 // buildGame is a game on player 1's own land, standing on the ground with
 // a floor of stone in front of it.
 func buildGame(t *testing.T) (*game, [3]int) {
@@ -199,7 +203,7 @@ func buildGame(t *testing.T) (*game, [3]int) {
 	me = 1
 	t.Cleanup(func() { me = old })
 	l := worldgen.New(1, 2)
-	w := l.Generate()
+	w := buildLand().Clone()
 	x, z := l.Grid().Centre(hexgrid.Place(1))
 	g := newGame(l, w, x, z)
 	ground := [3]int{int(x) + 30, 0, int(z) + 50}

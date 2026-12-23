@@ -1,10 +1,7 @@
-//go:build w3
-
 package main
 
-// What the tools builder must make true (docs/fine-building.md, "The left
-// button"). Run with go test -tags w3 -run TestFineTools ./cmd/emberkeep.
-// When they pass, take the tag off.
+// What the tools builder made true (docs/fine-building.md, "The left
+// button").
 
 import (
 	"testing"

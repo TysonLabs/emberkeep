@@ -1,10 +1,13 @@
 package main
 
 import (
+	"slices"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -30,6 +33,13 @@ type preview struct {
 	// copy is the copy a place puts down while planning, drawn as a ghost
 	// in its own colours (ghost.go); places then only outlines its cells.
 	copy *copyGhost
+	// small is the small thing in hand where a click would put it,
+	// taking the ones a left click takes, and why the line that says what
+	// is wrong with the place aimed at (smallthings.go).
+	small  *smallGhost
+	taking []smallFrame
+	why    string
+	pop    smallPop
 	// With the Tiny brush: the small cube a place adds and the one a break
 	// takes, each with whether it would be refused.
 	pieces []pieceMark
@@ -41,11 +51,70 @@ type pieceMark struct {
 	place, refused bool
 }
 
-// preview gives what to draw for the block aimed at, or nil: nothing in
-// fighting mode, while chipping (a chip takes no whole blocks) or with
-// nothing aimed at.
+// smallGhost is a small thing before it is placed.
+type smallGhost struct {
+	smallPlan
+	refused bool
+}
+
+// smallFrame is the frame round a small thing that a click takes, in
+// voxels.
+type smallFrame struct {
+	lo, hi  [3]int
+	refused bool
+}
+
+// frameOf gives the frame round a small thing of the world.
+func frameOf(s *fitting.Spec, home [3]int, f world.Fitting, refused bool) smallFrame {
+	lo, hi := s.Box(home, f)
+	return smallFrame{lo: lo, hi: hi, refused: refused}
+}
+
+// maxFrames is the most small things a brush's break frames.
+const maxFrames = 64
+
+// preview gives what to draw for what is aimed at, or nil for nothing: in
+// fighting mode, and with nothing pointed at. It shows what a click of each
+// button would do.
 func (g *game) preview() *preview {
-	if g.mode == fighting || g.chip || !g.target.aimed() {
+	if g.mode == fighting {
+		return nil
+	}
+	var pv *preview
+	if g.paint {
+		pv = g.paintPreview()
+	} else {
+		pv = g.blockPreview()
+	}
+	if pv == nil {
+		pv = new(preview)
+	}
+	pv.pop = g.smallPop
+	if s, first := g.smallFirst(); first && !g.chip && !g.paint {
+		// The left button takes it, and no block behind it.
+		pv.breaks, pv.breakRefuse, pv.taking = nil, nil, []smallFrame{frameOf(s.spec, s.home, s.f, !s.near || !g.may(s.home[0], s.home[1], s.home[2]))}
+		pv.pieces = slices.DeleteFunc(pv.pieces, func(m pieceMark) bool { return !m.place })
+	}
+	if p, ok := g.smallSpot(); ok && !g.chip && !g.paint {
+		pv.small, pv.why = &smallGhost{smallPlan: p, refused: p.why != ""}, p.why
+	}
+	if pv.empty() {
+		return nil
+	}
+	return pv
+}
+
+// empty reports whether there is nothing to draw.
+func (p *preview) empty() bool {
+	return len(p.breaks)+len(p.breakRefuse)+len(p.places)+len(p.placeRefuse)+len(p.pieces)+len(p.taking) == 0 &&
+		p.copy == nil && p.small == nil && p.pop.left <= 0
+}
+
+// blockPreview is the preview of the blocks a click takes or places, or
+// nil: while chipping (a chip takes no whole blocks), with a small thing in
+// hand (it breaks no blocks) and with nothing aimed at.
+func (g *game) blockPreview() *preview {
+	if g.chip || !g.target.aimed() || g.smallInHand() != nil {
 		return nil
 	}
 	far := !g.reachable()
@@ -82,6 +151,13 @@ func (g *game) preview() *preview {
 			pv.breakRefuse = append(p.Cells, p.Barred...)
 		} else {
 			pv.breaks, pv.breakRefuse = p.Cells, p.Barred
+			for _, c := range p.Cells {
+				for _, f := range g.valley.Fittings(c[0], c[1], c[2]) {
+					if s := smallKinds().Spec(f.ID); s != nil && len(pv.taking) < maxFrames {
+						pv.taking = append(pv.taking, frameOf(s, c, f, false)) // they go with the blocks
+					}
+				}
+			}
 		}
 	}
 	if p, _, ok := g.plan(buildPlace); ok {
@@ -146,6 +222,9 @@ func lighter(c rl.Color, share float32) rl.Color {
 func (p *preview) draw() {
 	rl.DrawRenderBatchActive()
 	rl.DisableBackfaceCulling()
+	if p.small != nil {
+		p.small.draw() // it hides its own far side
+	}
 	rl.DisableDepthMask() // see-through: what is drawn later still shows behind it
 	colour := p.colour
 	colour.A = 255
@@ -160,9 +239,38 @@ func (p *preview) draw() {
 	for _, m := range p.pieces {
 		m.draw(colour)
 	}
+	for _, f := range p.taking {
+		line := rl.White
+		if f.refused {
+			line = refusedOrange
+		}
+		f.draw(line, 0)
+	}
+	if p.pop.left > 0 {
+		out := float32(p.pop.left / smallPopTime)
+		f := smallFrame{lo: p.pop.lo, hi: p.pop.hi}
+		f.draw(shade(rl.NewColor(0xFF, 0xE9, 0xB8, 0xFF), uint8(255*(1-out/2))), 0.25*out)
+	}
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
 	rl.EnableBackfaceCulling()
+}
+
+// draw draws a frame round a small thing, grown by some blocks: a light
+// line with a dark line just inside.
+func (f smallFrame) draw(line rl.Color, grow float32) {
+	const lift = 0.012
+	var lo, size [3]float32
+	for a := range lo {
+		lo[a] = float32(f.lo[a]) / world.Voxels
+		size[a] = float32(f.hi[a]-f.lo[a]) / world.Voxels
+	}
+	mid := rl.NewVector3(lo[0]+size[0]/2, lo[1]+size[1]/2, lo[2]+size[2]/2)
+	box := func(by float32, c rl.Color) {
+		rl.DrawCubeWiresV(mid, rl.NewVector3(size[0]+2*by, size[1]+2*by, size[2]+2*by), c)
+	}
+	box(grow+lift, shade(rl.Black, line.A))
+	box(grow+2.5*lift, line)
 }
 
 // draw draws one small cube of the Tiny brush: a place as a faint ghost

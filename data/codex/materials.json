@@ -174,6 +174,90 @@
       },
       "locked_hint": "Find it in the Build Library (X).",
       "order": 11
+    },
+    {
+      "id": "block_small_things",
+      "name": "Small Things",
+      "icon": "block",
+      "chips": [
+        "Building"
+      ],
+      "summary": "Lamps, signs, doors, flowers and friends for your house.",
+      "body": "Lamps, signs, doors, flowers and friends, to make a house a home. Point at a wall, the floor or a ceiling and right click. A left click takes one away again, and never breaks the wall behind it. Some things stand on top of others: try a lamp on a barrel!",
+      "facts": [
+        {
+          "label": "Turn",
+          "value": "G"
+        },
+        {
+          "label": "Flip",
+          "value": "J"
+        },
+        {
+          "label": "Move a little",
+          "value": "Arrow keys"
+        }
+      ],
+      "unlock": {
+        "type": "place_block",
+        "target": "small_thing"
+      },
+      "locked_hint": "Look in the Build Library's last tab.",
+      "order": 101
+    },
+    {
+      "id": "block_mixed",
+      "name": "Mixed blocks",
+      "icon": "block",
+      "chips": [
+        "Building"
+      ],
+      "summary": "One block made of two materials or more.",
+      "body": "One block can be made of many small cubes, and each cube can be something else. Make the brush small, then put a different block right beside the first. Stripes, dots, a tiny picture: it is up to you.",
+      "facts": [
+        {
+          "label": "Smaller brush",
+          "value": "T"
+        },
+        {
+          "label": "Kinds in a block",
+          "value": "Up to 16"
+        }
+      ],
+      "unlock": {
+        "type": "place_block",
+        "target": "mixed_block"
+      },
+      "locked_hint": "Use a small brush, and two kinds of block.",
+      "see_also": [
+        "block_paint"
+      ],
+      "order": 102
+    },
+    {
+      "id": "block_paint",
+      "name": "Paint",
+      "icon": "block",
+      "chips": [
+        "Building"
+      ],
+      "summary": "Change what a wall is made of, and keep its shape.",
+      "body": "Hold N and right click, and what you point at turns into the block in your hand. The shape stays just as it was. It works with every brush, from one tiny cube to a whole wall.",
+      "facts": [
+        {
+          "label": "Paint",
+          "value": "Hold N and right click"
+        }
+      ],
+      "unlock": {
+        "type": "place_block",
+        "target": "paint"
+      },
+      "locked_hint": "Hold N and see what happens.",
+      "see_also": [
+        "block_mixed"
+      ],
+      "order": 103
     }
   ]
 }

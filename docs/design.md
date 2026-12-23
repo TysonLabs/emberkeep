@@ -1399,7 +1399,11 @@ Sizes and tools:
   and the largest; #280: 2 stays the default).
 - The brushes under a block place or break a cube of small cubes, 1/8 of a
   block on each side (about 6 cm): 1, 2 by 2 by 2, or 4 by 4 by 4 of them,
-  lined up inside the block. A block holds small cubes of one block type.
+  lined up inside the block. A block holds small cubes of up to 16 block
+  types (#459).
+- Players put small things (lamps, signs, doors, plants, friends) on what
+  they build, made of 3 cm pieces, and paint what is built without changing
+  its shape (#459 part 5, [Fine building](fine-building.md)).
 - Bodies stand on small cubes and bump into them one by one (owner, 18
   December 2026): on chipped or carved ground a body walks at the height
   of what is left.

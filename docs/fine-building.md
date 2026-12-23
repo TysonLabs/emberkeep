@@ -402,11 +402,13 @@ and its refusal, the protocol and its bytes, all of the table in "Edits",
 stamps that mirror and keep to the plot's limit, on the server too, the
 catalogue with 103 kinds, its groups and search, `Seat`, `Box` and `Pick`, the drawing of a mixed
 block near by, the light of a lit fitting, the split of a click's chunks, the
-rule of the left button, and the game taking a `Cell`.
+rule of the left button, the game taking a `Cell`, and the player's tools
+(tested in code; no picture of them has been looked at yet).
 
-Not built: everything in "What is left to do". In a game of the base a
-small brush already mixes types; a fitting cannot be placed and is not
-drawn.
+Not built: the rest of "What is left to do". In a game of the base a
+small brush already mixes types; the tools ask for a fitting, a paint and an
+undo on the land, but the server does not do them yet, and a placed fitting
+is not drawn.
 
 ## Defaults chosen
 

@@ -138,3 +138,30 @@ func TestABarAnswerIsAppliedOnlyForTheLastSetBar(t *testing.T) {
 		t.Error("the answer to the last SetBar was not applied")
 	}
 }
+
+// The bar's first line names the keys for what is in hand, the most useful
+// first (docs/fine-building.md, "The player's tools").
+func TestTheBarNamesTheKeysOfWhatIsInHand(t *testing.T) {
+	keys := func(g *game) (out string) {
+		for _, k := range g.barKeys() {
+			out += k.key + " "
+		}
+		return out
+	}
+	g := &game{bar: proto.DefaultBar(), brush: 1}
+	for _, c := range []struct {
+		do   func()
+		want string
+	}{
+		{func() {}, "R Ctrl+Z N "},
+		{func() { g.paint = true }, "N Ctrl+Z "},
+		{func() { g.paint, g.chip = false, true }, "C Ctrl+Z "},
+		{func() { g.chip, g.bar[0] = false, proto.BarSlot{Kind: proto.BarBlueprint} }, "G Arrows Ctrl+Z J "},
+		{func() { g.bar[0] = proto.BarSlot{Kind: proto.BarFitting, Index: 3000} }, "G Ctrl+Z J Arrows "},
+		{func() { g.pasting = true }, "G Arrows Ctrl+Z J "},
+	} {
+		if c.do(); keys(g) != c.want {
+			t.Errorf("the keys are %q, want %q", keys(g), c.want)
+		}
+	}
+}

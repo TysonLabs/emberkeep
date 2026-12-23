@@ -274,8 +274,14 @@ func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
 	}
 	shapes := ideaShapes()
 	for i, c := range ideas {
-		if (shapes[i] == nil) == (c.icon == "") {
-			t.Errorf("idea %q has no picture, or two", c.title)
+		n := 0
+		for _, has := range []bool{shapes[i] != nil, c.icon != "", ideaSmall(c) != nil} {
+			if has {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("idea %q has %d pictures", c.title, n)
 		}
 	}
 	if shapes[1].Blocks != 1 || shapes[1].World().PartAt(ideaAt, 0, ideaAt) == nil {
@@ -358,5 +364,23 @@ func TestMyBlocksForgetFitsTheSmallestWindow(t *testing.T) {
 	questionBottom := questionTop + float32(len(question)-1)*float32(ui.Small)*1.35 + float32(ui.Small)
 	if questionBottom > footerTop {
 		t.Errorf("the My Blocks Forget question ends at %v, under the footer at %v", questionBottom, footerTop)
+	}
+}
+
+// The help for fine building fits the Your land page at home, at the
+// smallest window.
+func TestTheFineHelpFitsTheSmallestWindow(t *testing.T) {
+	panelHeight := float32(ui.MinHeight - 48)
+	footerTop := panelHeight - codexEdge - float32(ui.Small)
+	wide := float32(ui.MinWidth - 128 - 2*codexEdge - codexListW - 48)
+	lines := len(ui.Wrap(guideIntro(guideLand, proto.Land), wide, func(text string) float32 { return wideText(text, ui.Body, ui.Plain) }))
+	top := codexHead + 16 + 44 + float32(lines)*(float32(ui.Body)+8) + 16 + ui.ButtonHeight + 8 + float32(ui.Small) + 20
+	if bottom := top + fineHelpHead + float32(len(fineHelp)*fineHelpRow); bottom > footerTop {
+		t.Errorf("the lines end at %v, under the footer at %v", bottom, footerTop)
+	}
+	for _, h := range fineHelp {
+		if w := fineHelpKeys + wideText(h.text, ui.Body, ui.Plain); w > wide {
+			t.Errorf("%q is %v wide, and the page %v", h.text, w, wide)
+		}
 	}
 }

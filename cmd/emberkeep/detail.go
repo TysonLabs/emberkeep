@@ -205,14 +205,14 @@ func warnDetail(err error) {
 }
 
 // changesBlocks reports whether taking what the server says will write to
-// the world: a chunk, a carve, or another world entered. The game calls
-// the jobs of fine detail off before it takes such a batch
+// the world: a chunk, one block, a carve, or another world entered. The game
+// calls the jobs of fine detail off before it takes such a batch
 // (detailView.callOff): they read the world. Anything else the server
 // says leaves them running.
 func changesBlocks(events []proto.Event) bool {
 	for _, e := range events {
 		switch e.(type) {
-		case proto.Chunk, proto.Carved, proto.Entered:
+		case proto.Chunk, proto.Cell, proto.Carved, proto.Entered:
 			return true
 		}
 	}

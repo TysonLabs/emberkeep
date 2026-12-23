@@ -71,6 +71,7 @@ are in "Codex" in docs/ui.md.
 | `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough for the "Tab Guide" prompt) |
 | `hit_enemy` | `dummy` | The player's own blow lands on it |
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
+| `place_block` | `small_thing`, `mixed_block`, `paint` | The player places any small thing, puts two kinds of block in one, or paints (#459) |
 | `see_season` | a season | Nothing yet: there are no seasons |
 | `find_secret` | a secret's id in `data/keep/keep.json`: a hidden room's or a key's | The server says the keeper found the room or has the key (#444). The entries are in `data/codex/keep.json`, "Secrets of the Keep"; a test holds that every room and key has one |
 

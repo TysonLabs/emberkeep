@@ -131,13 +131,24 @@ func (g *game) pickedItem(b world.BlockID) (proto.BarSlot, bool) {
 }
 
 // pickBlock is the middle mouse button (#311): the block aimed at is
-// chosen on the bar where it is, or put in the chosen slot.
+// chosen on the bar where it is, or put in the chosen slot. Of a mixed
+// block it is the small cube aimed at. A small thing that is pointed at
+// comes first (pickSmall).
 func (g *game) pickBlock() {
+	if s, first := g.smallFirst(); first {
+		g.pickSmall(s)
+		return
+	}
 	if !g.target.aimed() {
 		return
 	}
 	h := g.target.hit
 	b := g.valley.At(h[0], h[1], h[2])
+	if g.valley.PartAt(h[0], h[1], h[2]).Mixed() {
+		if p, _, ok := build.PickPiece(g.valleySeen(), g.rayFrom, g.rayDir, aimLength()); ok {
+			b = g.valley.CubeAt(p.Cell[0], p.Cell[1], p.Cell[2], p.Sub[0], p.Sub[1], p.Sub[2])
+		}
+	}
 	item, ok := g.pickedItem(b)
 	if !ok {
 		if b != world.Air {
@@ -145,6 +156,12 @@ func (g *game) pickBlock() {
 		}
 		return
 	}
+	g.pickToBar(item)
+}
+
+// pickToBar chooses the item's slot of the bar, or puts it in the chosen
+// slot when it is not there.
+func (g *game) pickToBar(item proto.BarSlot) {
 	if i := g.onBar(item); i >= 0 {
 		g.pickBar(i)
 		return
