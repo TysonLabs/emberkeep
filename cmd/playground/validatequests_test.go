@@ -8,15 +8,15 @@ import (
 )
 
 // The quests of a data folder are checked with the game's reader, each file
-// and against each other (#461).
+// and against each other (#461), and as a whole set (#465).
 func TestTheQuestsAreChecked(t *testing.T) {
 	dir := t.TempDir()
 	to := filepath.Join(dir, "quests")
 	if err := os.Mkdir(to, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	from := filepath.Join("..", "..", "internal", "quest", "testdata", "quests")
-	for _, name := range []string{"cast.json", "late_book.json", "every_kind.json"} {
+	from := filepath.Join("..", "..", "internal", "questcheck", "testdata", "quests")
+	for _, name := range []string{"cast.json", "big_spoon.json"} {
 		b, err := os.ReadFile(filepath.Join(from, name))
 		if err != nil {
 			t.Fatal(err)
@@ -25,15 +25,31 @@ func TestTheQuestsAreChecked(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if v := validate(dir); len(v.problems) != 0 || len(v.unchecked) != 0 || v.checked != 3 {
+	if v := validate(dir); len(v.problems) != 0 || len(v.unchecked) != 0 || v.checked != 2 || len(v.advice) != 0 {
 		t.Fatalf("the samples: %+v", v)
 	}
-	path := filepath.Join(to, "late_book.json")
-	b, _ := os.ReadFile(path)
-	if err := os.WriteFile(path, []byte(strings.Replace(string(b), `"giver": "librarian"`, `"giver": "baker"`, 1)), 0o644); err != nil {
+	path := filepath.Join(to, "big_spoon.json")
+	b, err := os.ReadFile(path)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if v := validate(dir); len(v.problems) != 1 || !strings.Contains(v.problems[0], `"baker" is not in the cast`) {
-		t.Errorf("a giver nobody knows: %q", v.problems)
+	for _, c := range []struct{ name, from, to, problem, advice string }{
+		{"a giver nobody knows", `"giver": "cook"`, `"giver": "baker"`, `"baker" is not in the cast`, ""},
+		{"a prop in the sky", `[-120, 0, 84]`, `[-120, 50, 84]`, "big_spoon.json: props[1].spots[1].place: no keeper can walk", ""},
+		{"a hard word", `Ring the soup bell.`, `Activate the soup bell.`, "", "steps[3].objective"},
+	} {
+		if !strings.Contains(string(b), c.from) {
+			t.Fatalf("%s: the sample has no %s", c.name, c.from)
+		}
+		if err := os.WriteFile(path, []byte(strings.Replace(string(b), c.from, c.to, 1)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		v := validate(dir)
+		one := func(l []string, want string) bool {
+			return want == "" && len(l) == 0 || want != "" && len(l) == 1 && strings.Contains(l[0], want)
+		}
+		if !one(v.problems, c.problem) || !one(v.advice, c.advice) {
+			t.Errorf("%s: problems %q, advice %q", c.name, v.problems, v.advice)
+		}
 	}
 }
