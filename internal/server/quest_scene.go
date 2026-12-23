@@ -145,15 +145,18 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 	if want == "" {
 		return false
 	}
-	at := s.wayIn(p, v)
-	close := at.in == p.in && isNear(p.pos, at.at, at.reach)
+	at, by := s.wayNear(p, v), 0.0
+	if p.q.left == v.key() {
+		by = 3
+	}
+	close := at.in == p.in && isNear(p.pos, at.at, at.reach+by)
 	if p.q.left == v.key() {
 		if v.s.Scene != nil && len(v.s.Scene.Foes) == 0 {
 			// They walked out of a scene that is only to be seen: seen.
 			s.credit(p, v, quest.Did{What: quest.DidScene})
 			return false
 		}
-		if at.in == p.in && !isNear(p.pos, at.at, at.reach+3) {
+		if at.in == p.in && !close {
 			p.q.left = ""
 		}
 		return false
@@ -163,6 +166,22 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 	}
 	s.enterScene(p, v, want)
 	return true
+}
+
+// wayNear gives the way into a step's scene that is nearest to a keeper:
+// their own, or that of a friend on the same step, who may have gone in by it.
+func (s *Server) wayNear(p *player, v questView) questSpot {
+	best := s.wayIn(p, v)
+	for _, o := range partyOf(p) {
+		e, ok := o.journal.Quest(v.q.ID)
+		if o == p || !ok || e.Done || e.Step != v.s.ID {
+			continue
+		}
+		if at := s.wayIn(o, v); at.in == p.in && (best.in != p.in || flat(p.pos, at.at) < flat(p.pos, best.at)) {
+			best = at
+		}
+	}
+	return best
 }
 
 // enterScene puts a keeper in the scene of their step: a friend's who is in
@@ -238,6 +257,7 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 func (s *Server) questMoves(p *player) {
 	s.leaveFight(p)
 	p.q.hand, p.q.dropped, p.q.hops, p.q.walk = nil, nil, nil, nil
+	p.q.toldIn = -1 // the game forgets it all, also when they are back at once
 	c := p.q.scene
 	if c == nil {
 		return

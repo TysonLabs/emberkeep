@@ -1,0 +1,53 @@
+{
+  "$schema_version": 1,
+  "note": "Every kind of step in one quest that can be played from start to end, for the server's tests. It is no quest for the game.",
+  "id": "grand_tour",
+  "name": "The Grand Tour",
+  "chapter": "odd_jobs",
+  "order": 2,
+  "giver": "pip",
+  "icon": "ember",
+  "needs": {},
+  "props": [
+    {"id": "sock", "name": "a sock", "model": "sock", "spots": [
+      {"place": {"in": "hearth", "at": [8, 0, 0]}, "does": "hops_away"}, {"place": {"in": "hearth", "at": [0, 0, 8]}}, {"place": {"in": "hearth", "at": [-8, 0, 0]}}]},
+    {"id": "log", "name": "a log", "model": "log", "spots": [{"place": {"in": "hearth", "at": [12, 0, 3]}}, {"place": {"in": "hearth", "at": [12, 0, -3]}}]},
+    {"id": "lamp", "name": "a lamp", "model": "lamp", "spots": [
+      {"place": {"in": "hearth", "at": [6, 0, 6]}}, {"place": {"in": "hearth", "at": [-6, 0, 6]}}, {"place": {"in": "hearth", "at": [-6, 0, -6]}}, {"place": {"in": "hearth", "at": [6, 0, -6]}}]},
+    {"id": "hat", "name": "a hat", "model": "hat", "spots": [{"place": {"in": "hearth", "at": [10, 0, 10]}}, {"place": {"in": "hearth", "at": [10, 0, 14]}}]},
+    {"id": "cup", "name": "a cup", "model": "cup", "spots": [{"place": {"in": "hearth", "at": [3, 0, 10]}}]},
+    {"id": "spoon", "name": "a spoon", "model": "spoon", "spots": [{"place": {"in": "hearth", "at": [-3, 0, 10]}}]},
+    {"id": "pie", "name": "a running pie", "model": "pie", "spots": [{"place": {"in": "hearth", "at": [0, 0, -8]}}]},
+    {"id": "key", "name": "a key", "model": "key", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 30.5]}}]},
+    {"id": "statue", "name": "a statue", "model": "statue", "spots": [{"place": {"in": "hearth", "at": [0, 0, -14]}}]}
+  ],
+  "talks": [
+    {"id": "hello", "lines": [{"who": "pip", "text": "Hello!"}]},
+    {"id": "off", "lines": [{"who": "pip", "text": "Off we go."}]},
+    {"id": "which", "lines": [{"who": "pip", "text": "Soup, or a nap?"}], "choices": [{"id": "soup", "text": "Soup!", "then": "good"}, {"id": "nap", "text": "A nap."}]},
+    {"id": "good", "lines": [{"who": "pip", "text": "Good."}]}
+  ],
+  "steps": [
+    {"id": "t_talk", "kind": "talk", "objective": "Talk to Pip.", "icon": "talk", "after": "off", "hints": {"nudge": "a", "show": "b"}, "talk": {"who": "pip", "talk": "hello"}},
+    {"id": "t_go", "kind": "go", "objective": "Go to the Hearthyard.", "icon": "home", "before": "good", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "keep", "at": [0, 0, 180], "within": 6}}},
+    {"id": "t_find", "kind": "find", "objective": "Find three socks.", "icon": "sock", "hints": {"nudge": "a", "show": "b"}, "find": {"prop": "sock", "count": 3}},
+    {"id": "t_carry", "kind": "carry", "objective": "Bring two logs.", "icon": "log", "hints": {"nudge": "a", "show": "b"}, "carry": {"prop": "log", "count": 2, "to": {"in": "hearth"}}},
+    {"id": "t_order", "kind": "order", "objective": "Light them in order.", "icon": "lamp", "hints": {"nudge": "a", "show": "b"}, "order": {"prop": "lamp", "spots": [2, 1, 3]}},
+    {"id": "t_hit", "kind": "use", "objective": "Shoot the hats.", "icon": "hat", "lend": "bow", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "hat", "count": 2, "hit": {"weapon": "bow", "skill": 0, "draw": 0.5}}},
+    {"id": "t_match", "kind": "match", "objective": "Put things away.", "icon": "cup", "hints": {"nudge": "a", "show": "b"}, "match": {"pairs": [{"prop": "cup", "to": {"in": "hearth", "at": [14, 0, 0]}}, {"prop": "spoon", "to": {"in": "hearth", "at": [-14, 0, 0]}}]}},
+    {"id": "t_defeat", "kind": "defeat", "objective": "Calm the weeds.", "icon": "weed", "hints": {"nudge": "a", "show": "b"}, "defeat": {"foes": [{"kind": "sproutling", "count": 2}, {"kind": "wolf", "count": 1, "name": "Rude Weed"}], "at": {"in": "hearth", "at": [0, 0, 12], "within": 10}}},
+    {"id": "t_protect", "kind": "protect", "objective": "Keep Pip company.", "icon": "shield", "hints": {"nudge": "a", "show": "b"}, "protect": {"who": "pip", "at": {"in": "hearth", "within": 8}, "waves": [[{"kind": "sproutling", "count": 1}], [{"kind": "sproutling", "count": 2}]]}},
+    {"id": "t_follow", "kind": "follow", "objective": "Walk with Pip.", "icon": "talk", "hints": {"nudge": "a", "show": "b"}, "follow": {"who": "pip", "path": [{"in": "hearth", "at": [5, 0, 0]}, {"in": "hearth", "at": [5, 0, 12]}, {"in": "hearth", "at": [-5, 0, 12]}]}},
+    {"id": "t_chase", "kind": "chase", "objective": "Catch Pip.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "chase": {"who": "pip", "path": [{"in": "hearth", "at": [5, 0, 0]}, {"in": "hearth", "at": [5, 0, 15]}, {"in": "hearth", "at": [-9, 0, 9]}], "catches": 2}},
+    {"id": "t_pie", "kind": "chase", "objective": "Catch the pie.", "icon": "pie", "hints": {"nudge": "a", "show": "b"}, "chase": {"prop": "pie", "path": [{"in": "hearth", "at": [5, 0, 0]}, {"in": "hearth", "at": [5, 0, 15]}], "catches": 1}},
+    {"id": "t_hold", "kind": "wear_or_hold", "objective": "Hold your bow.", "icon": "bow", "hints": {"nudge": "a", "show": "b"}, "wear_or_hold": {"weapon": "bow"}},
+    {"id": "t_build", "kind": "build", "objective": "Build a small hut.", "icon": "home", "hints": {"nudge": "a", "show": "b"}, "build": {"checks": [{"what": "room", "count": 4}, {"what": "door", "count": 1}, {"what": "light", "count": 1}, {"what": "blocks", "count": 8, "of": ["planks"]}]}},
+    {"id": "t_choose", "kind": "choose", "objective": "Tell Pip what you want.", "icon": "talk", "hints": {"nudge": "a", "show": "b"}, "choose": {"who": "pip", "talk": "which"}},
+    {"id": "t_scene", "kind": "scene", "objective": "Calm the lesson ground.", "icon": "pot", "marker": {"in": "hearth"}, "hints": {"nudge": "a", "show": "b"}, "scene": {"id": "lesson_ground", "foes": [{"kind": "cinderhound", "count": 2}]}},
+    {"id": "t_key", "kind": "find", "objective": "Find the key.", "icon": "key", "hints": {"nudge": "a", "show": "b"}, "find": {"prop": "key", "count": 1}},
+    {"id": "t_film", "kind": "scene", "objective": "See who sits down.", "icon": "pot", "hints": {"nudge": "a", "show": "b"}, "scene": {"id": "hall_supper"}},
+    {"id": "t_home", "kind": "go", "objective": "Go home.", "icon": "home", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "land"}}}
+  ],
+  "rewards": {"xp": 100, "essence": 5, "weapon": "bow", "keepsake": "night_light", "opens": ["reading_lamp"], "seats": ["cook"]},
+  "memories": [{"id": "warm", "name": "Warm", "text": "It was warm here once, and will be again."}]
+}

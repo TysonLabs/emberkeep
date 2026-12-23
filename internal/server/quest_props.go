@@ -109,7 +109,9 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 					here, ok = s.brought(p, v.q, scene, to, n)
 					e.State, e.Pos = proto.PropDone, here.at
 				case use == propUsed:
-					e.State = proto.PropDone
+					if o := v.q.Steps[k].Order; o == nil || slices.Contains(o.Spots, n) {
+						e.State = proto.PropDone
+					}
 				}
 				if ok && here.in == p.in {
 					out = append(out, e)

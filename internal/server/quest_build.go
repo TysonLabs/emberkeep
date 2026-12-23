@@ -114,7 +114,7 @@ func (s *Server) lookRound(p *player, mid [3]int) surroundings {
 		}
 	}
 	shut := map[[3]int]bool{} // the cells a door stands in
-	w.EachFitting(lo, hi, func(x, y, z int, f world.Fitting) {
+	w.EachFitting(lo, [3]int{hi[0] + 1, hi[1] + 1, hi[2] + 1}, func(x, y, z int, f world.Fitting) {
 		sp := cat.Spec(f.ID)
 		if sp == nil || !mine(x, z) {
 			return
