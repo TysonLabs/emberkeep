@@ -55,6 +55,13 @@ views, with every smoke and animal: at most 10,562 of 12,800 at Low, 15,964 of
 40,000 at Medium, 22,309 of 96,000 at High. These quads are **not** in the
 client's own count against `MaxQuads`; `-bench` prints them on their own line.
 
+**Measured** with the hooks, on a busy M-series Mac, by the Heart's hearth at
+21:00 (`-bench 8 -bench-still`, High): with life 13.44 and 15.70 ms a frame,
+without it 13.89 and 13.71 ms. The two runs with life differ by more than the
+two states do, so its cost is not settled: measure again on a quiet machine. It
+drew 7,238 quads in 34 calls and held 45 patches; the slowest took 0.8 ms to
+make. Nothing was measured on the slow laptop of #190.
+
 **Reduced motion**: the wind stands, the lamps are still, nobody passes the
 windows, and flames, fireflies, bees and moths go at a third of their speed.
 Smoke and animals go on. No lamp's light changes by more than 8%, or faster than twice a second.
