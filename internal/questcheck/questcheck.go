@@ -328,31 +328,6 @@ func (c *checker) names() {
 	}
 }
 
-// before gives the quests that are done when q is taken: those it needs,
-// and those they need.
-func (c *checker) before(q *quest.Quest) []*quest.Quest { return Before(c.book, q) }
-
-// Before gives the quests a keeper has surely done when they take q: those
-// it needs, and those they need, in an order they can be done in.
-func Before(b *quest.Book, q *quest.Quest) []*quest.Quest {
-	var out []*quest.Quest
-	var add func(id string)
-	add = func(id string) {
-		o := b.Quest(id)
-		if o == nil || slices.Contains(out, o) {
-			return
-		}
-		for _, id := range o.Needs.Quests {
-			add(id)
-		}
-		out = append(out, o)
-	}
-	for _, id := range q.Needs.Quests {
-		add(id)
-	}
-	return out
-}
-
 // canFinish checks that a keeper who may take the quest can finish it with
 // what they surely have, and that no part of the file is left over.
 func (c *checker) canFinish() {
@@ -361,7 +336,7 @@ func (c *checker) canFinish() {
 		c.bad("needs.level", "%d, and the highest keeper level is %d", q.Needs.Level, c.known.MaxLevel)
 	}
 	weapons, keepsakes, level := map[string]bool{}, map[string]bool{}, q.Needs.Level
-	for _, o := range c.before(q) {
+	for _, o := range c.book.Before(q) {
 		weapons[o.Rewards.Weapon], keepsakes[o.Rewards.Keepsake] = true, true
 		weapons[o.Needs.Weapon] = true
 		level = max(level, o.Needs.Level)
@@ -371,7 +346,7 @@ func (c *checker) canFinish() {
 	// "I know all this!".
 	if id := q.Needs.Weapon; id != "" && !weapons[id] && !basic(id) {
 		if !slices.ContainsFunc(c.book.Quests, func(o *quest.Quest) bool {
-			return o.Rewards.Weapon == id && o != q && !slices.Contains(c.before(o), q)
+			return o.Rewards.Weapon == id && o != q && !slices.Contains(c.book.Before(o), q)
 		}) {
 			c.bad("needs.weapon", "no quest gives %q before this one: it can never be taken", id)
 		}

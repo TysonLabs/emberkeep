@@ -25,6 +25,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -97,7 +98,11 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		if name == "" {
 			name = "Player"
 		}
-		if link, err = client.Local(s, proto.Hello{Version: proto.Version, Name: name, Key: localKey}); err != nil {
+		hello := proto.Hello{Version: proto.Version, Name: name, Key: localKey}
+		if err := skipToQuest(s, hello, quest.Built()); err != nil { // -quest (queststart.go)
+			return nil, none, nil, nil, err
+		}
+		if link, err = client.Local(s, hello); err != nil {
 			return nil, none, nil, nil, err
 		}
 	} else {

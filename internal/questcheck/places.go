@@ -19,26 +19,6 @@ func stage(p quest.Place) string {
 	return "the land"
 }
 
-// Settle gives the place a place comes to: near someone is where they are,
-// by the cast file. ok is false when they have no place.
-func Settle(c *quest.Cast, p quest.Place) (at quest.Place, ok bool) {
-	within := p.Within
-	for range len(c.Members) + 1 {
-		if p.Near == "" {
-			if within > 0 {
-				p.Within = within
-			}
-			return p, true
-		}
-		m, is := c.Member(p.Near)
-		if !is || m.Place == nil {
-			return p, false
-		}
-		p = *m.Place
-	}
-	return p, false
-}
-
 // cast checks that each of the cast has a body, and where they are when no
 // quest moves them.
 func (c *checker) cast() {
@@ -57,7 +37,7 @@ func (c *checker) cast() {
 // the quest has a set piece.
 func (c *checker) look(at string, p quest.Place, scene bool) quest.Place {
 	if p.Near != "" {
-		to, ok := Settle(c.book.Cast, p)
+		to, ok := c.book.Cast.Settle(p)
 		if !ok {
 			c.bad(at, "%q has no place in cast.json, so nobody can find them", p.Near)
 		}
@@ -90,7 +70,7 @@ func (c *checker) places() {
 	}
 	look := func(at string, p quest.Place) quest.Place { return c.look(at, p, scene) }
 	who := func(at, id string) {
-		if _, ok := Settle(c.book.Cast, quest.Place{Near: id}); !ok {
+		if _, ok := c.book.Cast.Settle(quest.Place{Near: id}); !ok {
 			c.bad(at, "%q has no place in cast.json, so nobody can find them", id)
 		}
 	}
@@ -115,7 +95,7 @@ func (c *checker) places() {
 			for j, p := range ps {
 				to := look(fmt.Sprintf("%s.path[%d]", at, j+1), p)
 				if j > 0 {
-					if from, _ := Settle(c.book.Cast, ps[j-1]); stage(from) != stage(to) {
+					if from, _ := c.book.Cast.Settle(ps[j-1]); stage(from) != stage(to) {
 						c.bad(fmt.Sprintf("%s.path[%d]", at, j+1), "the path goes from %s to %s, and nobody walks between them", stage(from), stage(to))
 					}
 				}

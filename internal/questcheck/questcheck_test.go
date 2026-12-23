@@ -257,9 +257,6 @@ func TestWhatAQuestBeforeGives(t *testing.T) {
 	if l := Check(twice, k); len(l) != 1 || l[0].Quest != "other" || !strings.Contains(l[0].Text, "big_spoon gives") {
 		t.Error("a weapon given twice:", l)
 	}
-	if o := Before(good, good.Quest("other")); len(o) != 1 || o[0].ID != "big_spoon" {
-		t.Error("before the other come", o)
-	}
 }
 
 // The lists that are not in the code yet are named, and are checked once

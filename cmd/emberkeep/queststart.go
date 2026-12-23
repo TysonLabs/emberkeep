@@ -1,0 +1,74 @@
+package main
+
+import (
+	"errors"
+	"flag"
+	"math"
+	"os"
+
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/server"
+)
+
+// -quest ID -quest-step N starts the game's own server with the keeper on
+// that step of that quest, where the step starts (#465): for playtests and
+// pictures. Every quest before it is done.
+
+var (
+	startQuest     string
+	startQuestStep int
+)
+
+// questFlags adds the flags.
+func questFlags() {
+	flag.StringVar(&startQuest, "quest", "", "start on this quest (data/quests/<id>.json), with the quests before it done, on the game's own server: for playtests and pictures (#465)")
+	flag.IntVar(&startQuestStep, "quest-step", 1, "with -quest: the step to start on, from 1")
+}
+
+// checkQuestFlags says what is wrong with the flags, before a window opens.
+func checkQuestFlags(join string) error {
+	if startQuest == "" {
+		if startQuestStep != 1 {
+			return errors.New("-quest-step needs -quest")
+		}
+		return nil
+	}
+	if join != "" {
+		return errors.New("-quest is for the game's own server, not with -join")
+	}
+	q := quest.Built().Quest(startQuest)
+	if q == nil {
+		return errors.New("-quest: there is no quest " + startQuest + " in data/quests")
+	}
+	if startQuestStep < 1 || startQuestStep > len(q.Steps) {
+		return errors.New("-quest-step: " + startQuest + " has no such step")
+	}
+	return nil
+}
+
+// skipToQuest puts the keeper of h on the step asked for, before they join.
+// Unless -x, -z or -y say otherwise, the game starts where the step does.
+func skipToQuest(s *server.Server, h proto.Hello, book *quest.Book) error {
+	if startQuest == "" {
+		return nil
+	}
+	who, err := s.Join(h)
+	if err != nil {
+		return err
+	}
+	s.Leave(who)
+	at, err := s.SkipToStep(who, book, startQuest, startQuestStep)
+	if err == nil && startAtWelcome && math.IsNaN(startY) {
+		startY = at[1]
+	}
+	return err
+}
+
+// mustQuestFlags stops the game when the flags are wrong.
+func mustQuestFlags(join string) {
+	if err := checkQuestFlags(join); err != nil {
+		os.Stderr.WriteString("emberkeep: " + err.Error() + "\n")
+		os.Exit(2)
+	}
+}
