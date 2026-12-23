@@ -598,8 +598,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   - **"Nice moves!":** every 3 clean dodges in a row (being hit or
     downed ends the row; only a clean dodge adds to it), a panel 40 high with a 1 px gold edge and 24 px gold words,
     centred 112 px above the counter: 120 ms in, 1200 ms, 200 ms out.
-- **Debug text** (the keys, the frame rate, the gear set and whose land
-  this is) is hidden at the start. F3 shows and hides it. While it is
+- **Debug text** (the keys, the frame rate, the gear set, whose land
+  this is, and where you stand as a quest file says it) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
   thin dark outline. The design asked for 40%, which could not be read
   over sand. A message about the land loading always shows.

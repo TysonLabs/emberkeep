@@ -57,7 +57,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
-| `quests/*.json` | 1 | `internal/quest` | [Quests: the formats](quests.md) |
+| `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
 | `castmodel/skeletons.json`, `castmodel/figures/*.json`, `castmodel/clips/*.json` | 1 | `internal/castmodel` | [The cast](cast.md). The folder is read as a whole |
 | `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |
 | `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
@@ -423,7 +423,13 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
 - `fittings/fittings.json` is checked with its reader and the folder's
   pieces, or the game's for a piece that the folder does not have.
 - `quests/*.json` are checked with their reader (#461), each file and then
-  against each other.
+  against each other, and with the quest checker (#465, `internal/questcheck`):
+  that every name is there and every quest can be finished. A line `look at:`
+  is advice about the words and fails nothing. That a keeper can walk to every
+  place needs the game's land, which a tool may not reach (above), so
+  `go run ./cmd/questtool check -data DIR` checks it, with the rest; and
+  `go run ./cmd/questtool map -data DIR -out quests.svg` draws which quest
+  opens which. See [Writing a quest](quests.md#writing-a-quest).
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

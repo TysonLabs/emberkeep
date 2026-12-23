@@ -67,6 +67,7 @@ type validation struct {
 	checked   int      // data files read
 	skipped   []string // parts not in the folder
 	unchecked []string // .json files that are not a data file of the game
+	advice    []string // what to look at in the quests' text: no problem
 }
 
 // validate checks the data folder dir.
@@ -253,11 +254,8 @@ func validate(dir string) validation {
 		}
 		return err
 	})
-	// The quests and their cast (#461, docs/quests.md).
-	v.folder(read, quest.Dir, func(files fs.FS) []error {
-		_, errs := quest.Load(files, quest.Dir)
-		return errs
-	})
+	// The quests and their cast (validatequests.go).
+	v.folder(read, quest.Dir, func(files fs.FS) []error { return v.quests(files, tier) })
 	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
 	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
 		for _, sub := range []string{"figures", "clips"} {
@@ -465,6 +463,9 @@ func (v *validation) others(read map[string]bool) []string {
 func (v validation) print(w io.Writer) {
 	for _, p := range v.problems {
 		fmt.Fprintln(w, "problem:", p)
+	}
+	for _, a := range v.advice {
+		fmt.Fprintln(w, "look at:", a)
 	}
 	if len(v.unchecked) > 0 {
 		fmt.Fprintf(w, "not checked (not a data file of the game): %s\n", strings.Join(v.unchecked, ", "))
