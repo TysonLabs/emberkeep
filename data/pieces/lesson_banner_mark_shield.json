@@ -1,0 +1,45 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_banner_mark_shield",
+  "size": [9, 10, 1],
+  "anchor": [4, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#3e5f8a"},
+    {"key": "c", "colour": "#2e4a70"},
+    {"key": "d", "colour": "#c9cdd3"}
+  ],
+  "layers": [
+    [
+      "....d...."
+    ],
+    [
+      "...dcd..."
+    ],
+    [
+      "..dbccd.."
+    ],
+    [
+      ".dbbcccd."
+    ],
+    [
+      "dbbbccccd"
+    ],
+    [
+      "dbbbacccd"
+    ],
+    [
+      "dbbaaaccd"
+    ],
+    [
+      "dbbaaaccd"
+    ],
+    [
+      "dbbbccccd"
+    ],
+    [
+      "ddddddddd"
+    ]
+  ]
+}
