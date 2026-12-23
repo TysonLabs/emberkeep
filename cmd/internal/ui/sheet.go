@@ -107,6 +107,18 @@ func (k *Kit) Sheet() {
 		k.drawField(Rect{632, 722, 280, FieldHeight}, &Field{Label: "PASSWORD", Text: "hearth", Max: 64, Secret: true}, false)
 	})
 
+	// Sliders.
+	head(944, 690, "SLIDERS")
+	for i, sl := range []struct {
+		share float32
+		s     state
+		ring  bool
+		can   bool
+	}{{0.8, idle, false, true}, {0.5, hovered, false, true}, {0.35, idle, true, true}, {0.65, idle, false, false}} {
+		box := Rect{944 + float32(i%2)*164, 710 + float32(i/2)*52, 144, MinTarget}
+		k.as(sl.s, false, func() { k.Slider(box, sl.share, 0.05, sl.can, sl.ring) })
+	}
+
 	// Small parts.
 	head(24, 800, "TAGS, KEYS AND BARS")
 	x := float32(24)
