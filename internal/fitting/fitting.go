@@ -1,6 +1,7 @@
 // Package fitting is the catalogue of the 3 cm pieces that players put on
 // their builds (#459, docs/fine-building.md): which piece each
-// world.FittingID is, what it is called, and what it goes on. It also works
+// world.FittingID is, what it is called, and what it goes on. It also groups
+// and searches them for the Build Library (library.go), and works
 // out where one goes when a player aims at a surface, the space it takes,
 // and which one a player looks at. The server and the game both use it. It
 // draws nothing: internal/detail does that.
@@ -36,6 +37,11 @@ const (
 // four blocks. Pick looks this far from its line for one that reaches in.
 const MaxSide = 4 * world.Voxels
 
+// litMaterial is the one named material that is lit by itself
+// (detail.GlassLit). A piece glows by it as by a colour that says "glow". The
+// test in internal/detail holds this against what the game draws.
+const litMaterial = "glass_lit"
+
 // Spec is one kind of fitting.
 type Spec struct {
 	ID    world.FittingID
@@ -43,14 +49,16 @@ type Spec struct {
 	Name  string // what the player reads
 	Group string // its heading in the Build Library
 	Mount Mount
+	Words []string // what else a player may search for, in small letters
 	// Size and Anchor are the piece's own, in voxels.
 	Size, Anchor [3]int
 }
 
 // Catalogue is every kind of fitting, in the Build Library's order.
 type Catalogue struct {
-	list []Spec
-	byID map[world.FittingID]int
+	list   []Spec
+	byID   map[world.FittingID]int
+	groups []Group // parts of list
 }
 
 // All lists the kinds. The slice must not be changed.
@@ -92,12 +100,14 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 			Name  string `json:"name"`
 			Group string `json:"group"`
 			Mount Mount  `json:"mount"`
+			Words string `json:"words,omitempty"`
 		} `json:"fittings"`
 	}
 	if err := strictjson.Decode(b, &file); err != nil {
 		return nil, fmt.Errorf("%s: %w", File, err)
 	}
 	c := &Catalogue{byID: map[world.FittingID]int{}}
+	names, groups := map[string]bool{}, map[string]bool{}
 	for i, f := range file.Fittings {
 		bad := func(format string, args ...any) (*Catalogue, error) {
 			return nil, fmt.Errorf("%s: fittings[%d] (%s): %s", File, i, f.Piece, fmt.Sprintf(format, args...))
@@ -105,12 +115,23 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 		if f.ID < 1 || f.ID >= int(world.FittingEnd) {
 			return bad("id %d is not 1 to %d", f.ID, world.FittingEnd-1)
 		}
-		s := Spec{ID: world.FittingID(f.ID), Piece: f.Piece, Name: f.Name, Group: f.Group, Mount: f.Mount}
+		s := Spec{ID: world.FittingID(f.ID), Piece: f.Piece, Name: f.Name, Group: f.Group, Mount: f.Mount, Words: strings.Fields(strings.ToLower(f.Words))}
 		if _, twice := c.byID[s.ID]; twice {
 			return bad("id %d is there twice", f.ID)
 		}
 		if strings.TrimSpace(f.Name) == "" || len(f.Name) > 24 || strings.TrimSpace(f.Group) == "" {
 			return bad("it needs a group, and a name of at most 24 letters")
+		}
+		if name := strings.ToLower(f.Name); names[name] {
+			return bad("two are called %q", f.Name)
+		} else {
+			names[name] = true
+		}
+		if i == 0 || f.Group != file.Fittings[i-1].Group {
+			if groups[f.Group] {
+				return bad("the group %q is in two places: put its entries together", f.Group)
+			}
+			groups[f.Group] = true
 		}
 		if !slices.Contains([]Mount{Floor, Wall, Ceiling, Doorway}, f.Mount) {
 			return bad("mount %q is not floor, wall, ceiling or doorway", f.Mount)
@@ -123,7 +144,8 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 			Size    [3]int `json:"size"`
 			Anchor  [3]int `json:"anchor"`
 			Palette []struct {
-				Glow bool `json:"glow"`
+				Material string `json:"material"`
+				Glow     bool   `json:"glow"`
 			} `json:"palette"`
 		}
 		if err := json.Unmarshal(raw, &p); err != nil {
@@ -136,7 +158,7 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 		}
 		glows := false
 		for _, e := range p.Palette {
-			glows = glows || e.Glow
+			glows = glows || e.Glow || e.Material == litMaterial
 		}
 		if glows != (s.ID.Light() > 0) {
 			return bad("a piece that glows has an id from %d up, and no other has", world.LitFitting)
@@ -144,6 +166,12 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 		s.Size, s.Anchor = p.Size, p.Anchor
 		c.byID[s.ID] = len(c.list)
 		c.list = append(c.list, s)
+	}
+	for from, i := 0, 1; i <= len(c.list); i++ {
+		if i == len(c.list) || c.list[i].Group != c.list[from].Group {
+			c.groups = append(c.groups, Group{Name: c.list[from].Group, Kinds: c.list[from:i:i]})
+			from = i
+		}
 	}
 	return c, nil
 }

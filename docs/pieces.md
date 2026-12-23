@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 710 pieces, 80,918 faces at every
-voxel and 58,635 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 733 pieces, 84,715 faces at every
+voxel and 61,057 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -32,7 +32,8 @@ A change of a piece updates its row here in the same pull request.
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
 | [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,295 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
-| All | | 709 | 80,900 | 58,617 |
+| [Small things for players](#small-things-for-players) | `home_` | 23 | 3,797 | 2,422 |
+| All | | 733 | 84,715 | 61,057 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -822,6 +823,39 @@ The dungeons' rooms and the training grounds. Most pieces here are thin: they ha
 | `halls_vine` | 20 x 40 x 3 | 10, 8, 0 | 211 | 211 | sways |
 | `halls_wall_mat` | 44 x 40 x 2 | 22, 0, 0 | 201 | 201 |  |
 | `halls_water_nook` | 15 x 25 x 13 | 8, 0, 0 | 98 | 58 |  |
+
+## Small things for players
+
+Drawn for what players put on their builds (`data/fittings`), where no other
+piece was right. A player may also place pieces from the tables above:
+`data/fittings/fittings.json` has the whole list
+([Tooling](tooling.md), "fittings/fittings.json").
+
+| Piece | Size | Anchor | Faces | Half | Notes |
+|---|---|---|---|---|---|
+| `home_bed_blue` | 24 x 24 x 46 | 12, 0, 0 | 163 | 144 |  |
+| `home_bed_red` | 24 x 24 x 46 | 12, 0, 0 | 163 | 144 |  |
+| `home_bookshelf` | 34 x 46 x 11 | 17, 0, 0 | 219 | 150 |  |
+| `home_chair` | 13 x 26 x 13 | 6, 0, 0 | 106 | 79 |  |
+| `home_curtains_blue` | 38 x 36 x 4 | 19, 33, 0 | 164 | 104 | sways |
+| `home_curtains_red` | 38 x 36 x 4 | 19, 33, 0 | 164 | 104 | sways |
+| `home_fairy_lights` | 64 x 11 x 3 | 32, 10, 0 | 257 | 160 | glows |
+| `home_letter_box` | 14 x 34 x 16 | 7, 0, 8 | 84 | 61 |  |
+| `home_pot_blue` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_green` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_orange` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_pink` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_purple` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_red` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_white` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_pot_yellow` | 12 x 19 x 12 | 6, 0, 6 | 150 | 95 | sways |
+| `home_puppy` | 14 x 20 x 17 | 7, 0, 8 | 149 | 93 |  |
+| `home_sign_heart` | 17 x 21 x 3 | 8, 10, 0 | 140 | 58 |  |
+| `home_sign_paw` | 17 x 21 x 3 | 8, 10, 0 | 129 | 55 |  |
+| `home_sign_star` | 17 x 21 x 3 | 8, 10, 0 | 124 | 57 |  |
+| `home_sign_welcome` | 39 x 17 x 3 | 19, 8, 0 | 243 | 131 |  |
+| `home_toy_box` | 28 x 28 x 19 | 14, 0, 0 | 192 | 124 |  |
+| `home_toy_dragon` | 22 x 24 x 19 | 11, 0, 9 | 300 | 198 |  |
 
 ## Old names
 
