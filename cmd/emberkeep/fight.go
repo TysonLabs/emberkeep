@@ -799,9 +799,9 @@ func (g *game) skillKeys(pressed, down []bool, dt float64) (fire bool) {
 // sword and the shield, or the starter weapon of another family alone
 // (#321, figure.StarterItems). A folder of models without them leaves the
 // character its own items.
-func arms(own *figure.Model, f progress.Family) (main, off *figure.Item) {
+func arms(own *figure.Model, f progress.Type) (main, off *figure.Item) {
 	if f != progress.SwordShield {
-		name := map[progress.Family]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
+		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
 		for _, it := range starters {
 			if it.Name == name && it.Slot == figure.OffHand {
 				return nil, it // the bow, in the off hand (#341)
@@ -826,7 +826,7 @@ func arms(own *figure.Model, f progress.Family) (main, off *figure.Item) {
 // held gives what a character's hands hold (#270): in Build Mode nothing,
 // for the player's own body and for other players alike; in Fighting
 // Mode the sword and the shield (arms).
-func held(own *figure.Model, fighting bool, f progress.Family) (main, off *figure.Item) {
+func held(own *figure.Model, fighting bool, f progress.Type) (main, off *figure.Item) {
 	if !fighting {
 		return nil, nil
 	}
@@ -836,7 +836,7 @@ func held(own *figure.Model, fighting bool, f progress.Family) (main, off *figur
 // restOf gives what a character rests in, in third person (#270): the
 // idle and run of the weapon family in hand (pose.RestFor), each its own
 // (#341–#343); the relaxed rest with nothing in hand.
-func restOf(own *figure.Model, fighting bool, f progress.Family) pose.Rest {
+func restOf(own *figure.Model, fighting bool, f progress.Type) pose.Rest {
 	weapon := ""
 	if main, off := held(own, fighting, f); main != nil || off != nil {
 		weapon = f.ID()
@@ -854,7 +854,7 @@ func (g *game) rest() pose.Rest {
 }
 
 // inHand gives the family of the weapon the player holds.
-func (g *game) inHand() progress.Family {
+func (g *game) inHand() progress.Type {
 	if w := g.fight.Weapon(); w != nil {
 		return w.Kind
 	}
@@ -864,7 +864,7 @@ func (g *game) inHand() progress.Family {
 // wield holds the starter weapon of a family, as the server keeps it
 // (Progress, #321). A change puts away the skill that was aimed. The
 // skills' waits follow the perks picked (#322).
-func (g *game) wield(f progress.Family) {
+func (g *game) wield(f progress.Type) {
 	if w := combat.Of(f); g.fight.Weapon() != w {
 		g.fight.Hold(w)
 	}

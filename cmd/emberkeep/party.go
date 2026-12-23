@@ -324,7 +324,7 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 
 // familyRefusal gives the words of a start refused for two weapons of one
 // family.
-func familyRefusal(f progress.Family) string {
+func familyRefusal(f progress.Type) string {
 	word := "melee"
 	if l := gear.LineOf(f); l >= 0 && l < gear.Cloth {
 		word = map[gear.Line]string{gear.Melee: "melee", gear.Ranged: "ranged", gear.Magic: "magic", gear.Support: "support"}[l]

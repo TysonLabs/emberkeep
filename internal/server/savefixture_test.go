@@ -8,14 +8,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -35,7 +38,14 @@ func fixturePath(form uint64) (world, manifest string) {
 // readFixture reads the saved world of a form and its manifest.
 func readFixture(t *testing.T, form uint64) ([]byte, fixtureManifest) {
 	t.Helper()
+	return readWorld(t, form, "")
+}
+
+// readWorld reads another saved world of a form, by what its name has more.
+func readWorld(t *testing.T, form uint64, more string) ([]byte, fixtureManifest) {
+	t.Helper()
 	path, manifest := fixturePath(form)
+	path, manifest = strings.Replace(path, ".emb", more+".emb", 1), strings.Replace(manifest, ".json", more+".json", 1)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("form %d has no saved world in testdata/saves: %v", form, err)
@@ -98,10 +108,21 @@ func plotsSame(l worldgen.Land, read, got *world.World) (diff [3]int, ok bool) {
 // another Keep Rev) makes only the Heart again.
 func TestEverySavedFormLoads(t *testing.T) {
 	t.Parallel()
+	type saved struct {
+		form uint64
+		more string
+	}
+	// The form 18 world of a keeper with perks, a mastery, a loadout and
+	// ember-forged gear, for the split of weapon types from families.
+	worlds := []saved{{18, "-picks"}}
 	for form := uint64(oldestForm); form <= saveForm; form++ {
-		t.Run(fmt.Sprintf("form %d", form), func(t *testing.T) {
+		worlds = append(worlds, saved{form, ""})
+	}
+	for _, w := range worlds {
+		form := w.form
+		t.Run(fmt.Sprintf("form %d%s", form, w.more), func(t *testing.T) {
 			t.Parallel()
-			data, m := readFixture(t, form)
+			data, m := readWorld(t, form, w.more)
 			if m.Form != form || fileForm(t, data) != form {
 				t.Fatalf("the saved world of form %d is form %d (manifest %d)", form, fileForm(t, data), m.Form)
 			}
@@ -181,6 +202,9 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 			t.Errorf("the fitting %+v is not there", f)
 		}
 	}
+	if !slices.Equal(s.firsts, m.Firsts) {
+		t.Errorf("the firsts are %v, not %v", s.firsts, m.Firsts)
+	}
 	if !slices.Equal(s.openRooms(), m.Open) {
 		t.Errorf("the open doors are %v, not %v", s.openRooms(), m.Open)
 	}
@@ -213,6 +237,15 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 			got.Embers == want.Embers && slices.Equal(got.Cleared, want.Cleared) && got.Hearth == want.Hearth &&
 			slices.Equal(got.Keys, want.Keys) && slices.Equal(got.Found, want.Found) &&
 			slices.Equal(got.Chests, want.Chests) && slices.Equal(got.Bounties, want.Bounties)
+		if want.Hand != "" || form >= 19 {
+			got.carried(p)
+			if form >= 19 {
+				got.kept(p)
+			}
+			same = same && got.Hand == want.Hand && reflect.DeepEqual(got.Weapons, want.Weapons) && slices.Equal(got.Kit, want.Kit) &&
+				slices.Equal(got.Worn, want.Worn) && maps.Equal(got.Types, want.Types) && maps.Equal(got.Keepsakes, want.Keepsakes) &&
+				reflect.DeepEqual(got.Journal, want.Journal) && reflect.DeepEqual(got.Known, want.Known) && bytes.Equal(got.Looks, want.Looks)
+		}
 		if !same {
 			t.Errorf("form %d: %s loaded as\n%+v\nnot as saved\n%+v", form, want.Name, got, want)
 		}
@@ -341,11 +374,11 @@ func TestAWorldFromBeforeFineDetailIsLeftAsItIs(t *testing.T) {
 
 // The copy LoadFile keeps of an older form's file, before the upgraded
 // world is written over it, is that file, and one already there is kept
-// (#441). No form is upgraded today; the next one is.
+// (#441).
 func TestTheCopyOfAnOlderFormIsMadeOnce(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(t.TempDir(), "world.emberkeep")
-	backup := OldFormBackup(path, saveForm)
+	backup := OldFormBackup(path, 18)
 	for _, body := range []string{"first", "second"} {
 		os.WriteFile(path, []byte(body), 0o644)
 		if err := copyOnce(path, backup); err != nil {
@@ -381,4 +414,82 @@ func TestAWorldOfANewerFormIsRefused(t *testing.T) {
 	if len(entries) != 1 {
 		t.Errorf("the folder has %d files, not the world alone", len(entries))
 	}
+}
+
+// A form 18 world loads with everything a keeper had (#461): their four
+// weapon types are unlocked, their perks are as they were, and each old
+// perk leaves its Twist's place open to pick, whatever the weapon's level.
+// The file as it was is kept beside it as .bak-form18 before anything is
+// written over it.
+func TestAFormEighteenWorldIsUpgraded(t *testing.T) {
+	t.Parallel()
+	data, _ := readWorld(t, 18, "-picks")
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := LoadFile(path, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.UpgradedFrom() != 18 {
+		t.Errorf("upgraded from %d", s.UpgradedFrom())
+	}
+	if kept, _ := os.ReadFile(path + ".bak-form18"); !bytes.Equal(kept, data) {
+		t.Error("the file as it was is not kept")
+	}
+	p, tu := s.named("Ann"), s.tuning()
+	for f := range progress.Type(progress.Basics) {
+		for _, o := range s.players {
+			if !o.char.Has(f) {
+				t.Errorf("%s has no %s", o.name, f.ID())
+			}
+		}
+	}
+	// Sword & Shield had every perk and the mastery; the Bow, at level 6,
+	// two perks.
+	if a, b := p.char.TwistsDue(tu, progress.SwordShield), p.char.TwistsDue(tu, progress.Bow); a != 5 || b != 2 {
+		t.Errorf("%d and %d free picks, want 5 and 2", a, b)
+	}
+	if len(p.journal.Quests) != 0 || p.journal.KnowsAll || len(p.known.Found) != 0 || len(p.looks.Looks) != 0 || len(s.firsts) != 0 {
+		t.Error("an old world has quests, a Codex, looks or firsts")
+	}
+	if err := s.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := LoadFile(path, 0); err != nil || again.UpgradedFrom() != 0 || again.named("Ann").char != p.char || !again.named("Ann").kit.Equal(p.kit) {
+		t.Errorf("saved as form %d it is not the same: %v", saveForm, err)
+	}
+}
+
+// FuzzDecode: no file stops the reader of saved worlds. What is packed in
+// it is fuzzed, not the packing.
+func FuzzDecode(f *testing.F) {
+	for _, name := range []string{"form-18", "form-18-picks", "form-19"} {
+		file, err := os.ReadFile(filepath.Join("testdata", "saves", name+".emberkeep"))
+		if err != nil {
+			f.Fatal(err)
+		}
+		z, err := gzip.NewReader(bytes.NewReader(file[len(saveMagic):]))
+		if err != nil {
+			f.Fatal(err)
+		}
+		in, err := io.ReadAll(z)
+		if err != nil {
+			f.Fatal(err)
+		}
+		f.Add(in)
+	}
+	f.Fuzz(func(t *testing.T, in []byte) {
+		var out bytes.Buffer
+		out.WriteString(saveMagic)
+		z, _ := gzip.NewWriterLevel(&out, gzip.NoCompression)
+		z.Write(in)
+		z.Close()
+		if l, err := decode(&out); err == nil {
+			l.upgrade()
+		} else if !errors.Is(err, ErrSave) {
+			t.Fatalf("the error is not ErrSave: %v", err)
+		}
+	})
 }

@@ -116,7 +116,7 @@ func TestEquipOutsideAFight(t *testing.T) {
 	// A weapon: the family in hand follows.
 	var bow uint32
 	for _, p := range s.at(ann.who).kit.Pack() {
-		if f, ok := p.Family(); ok && f == progress.Bow {
+		if f, ok := p.WeaponType(); ok && f == progress.Bow {
 			bow = p.ID
 		}
 	}

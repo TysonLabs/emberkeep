@@ -184,7 +184,7 @@ func TestTalentsShowTheSkillsToCome(t *testing.T) {
 // rank, and the total once picked twice, for every weapon (#338).
 func TestPerksOfferedAgainShowTheirRank(t *testing.T) {
 	tu := progress.Built()
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for at := range tu.Weapons[f].Perks {
 			for i, p := range tu.Weapons[f].Perks[at] {
 				name, line := perkWords(tu, f, at, i)
@@ -237,7 +237,7 @@ func TestWhatLevelsGiveIsPlain(t *testing.T) {
 		}
 	}
 	for _, c := range []struct {
-		f     progress.Family
+		f     progress.Type
 		level int
 		want  string
 	}{{progress.Bow, 1, weaponGives}, {progress.Bow, 6, "+30% Damage · Perks and skills: Press K"}, {progress.SwordShield, 10, "+54% Damage · Perks and skills: Press K"},

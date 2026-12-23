@@ -170,8 +170,8 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 
 // other is another player on the server, as this game shows them.
 type other struct {
-	fighting bool            // their weapon is out
-	weapon   progress.Family // the family of what they hold (#321)
+	fighting bool          // their weapon is out
+	weapon   progress.Type // the family of what they hold (#321)
 
 	name   string
 	pos    [3]float64 // where the server last said their feet are
@@ -446,6 +446,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sees(e)
 		case proto.WardState:
 			g.wardState(e) // #443
+		case proto.CastAt:
+			g.castAt(e) // #463
 		case proto.Hurt:
 			g.hurts(e)
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:

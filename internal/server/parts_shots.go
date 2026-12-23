@@ -1,0 +1,471 @@
+package server
+
+import (
+	"cmp"
+	"math"
+	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The shots of #480: a keeper's that hops, returns, sticks or mends, and
+// an enemy's thrown one that is stopped, turned back or caught.
+
+// home is a shot on its way back to its user: it flies through
+// everything, and takes harm from each enemy at most most times, counted
+// with the others called home by the same Recall.
+type home struct {
+	hits map[*thing]int
+	most int
+}
+
+// mark is where a shot stuck (combat.Stick): in a creature, or in the
+// ground or a wall.
+type mark struct {
+	in    int
+	by    *player
+	at    [3]float64
+	on    *thing
+	until float64
+}
+
+// homeNear is how near its user a shot is home, in blocks, and homeMost
+// how far it flies after a user who runs from it.
+const (
+	homeNear = 0.5
+	homeMost = 100.0
+)
+
+// chest gives the middle of a body whose feet are at pos: where shots fly.
+func chest(pos [3]float64) [3]float64 { return [3]float64{pos[0], pos[1] + shotRise, pos[2]} }
+
+// toward gives the unit vector from one place to another, and how far it
+// is.
+func toward(from, to [3]float64) (dir [3]float64, d float64) {
+	for i := range dir {
+		dir[i] = to[i] - from[i]
+	}
+	d = math.Sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2])
+	if d < 1e-9 {
+		return [3]float64{1, 0, 0}, 0
+	}
+	for i := range dir {
+		dir[i] /= d
+	}
+	return dir, d
+}
+
+// startShot makes a shot of a player's skill from a place, that flies the
+// way dir says at most reach blocks, and tells its world. It does not put
+// it with the others: one that starts while they fly waits in flights.
+func (s *Server) startShot(p *player, in int, k *combat.Skill, f progress.Type, n int, from, dir [3]float64, reach, when float64) *shot {
+	s.lastID++
+	s.tellIn(in, nil, proto.Shot{ID: s.lastID, Who: p.number, Family: f, Skill: n, From: from, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when})
+	return &shot{id: s.lastID, in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when}
+}
+
+// afterShot is what a shot does where it stopped: it hops to the next
+// enemy, turns home, or sticks.
+func (s *Server) afterShot(f *shot) {
+	sh := f.skill.Shot
+	if f.home != nil {
+		return
+	}
+	when := min(s.now, f.at+f.gone/sh.Speed)
+	switch {
+	case sh.Hops != nil && f.on != nil && s.hop(f, when):
+	case sh.Returns:
+		k := *f.skill
+		c := *sh
+		c.Far = 0
+		k.Shot = &c
+		s.turnHome(f.by, f.in, &k, f.family, f.n, f.pos, when, &home{hits: map[*thing]int{}, most: 1})
+	case sh.Sticks != nil:
+		s.parts.marks = append(s.parts.marks, &mark{in: f.in, by: f.by, at: f.pos, on: f.on, until: when + sh.Sticks.Seconds})
+		// The oldest goes when there are too many.
+		more := -sh.Sticks.Most
+		for _, m := range s.parts.marks {
+			if m.by == f.by {
+				more++
+			}
+		}
+		s.parts.marks = keepIf(s.parts.marks, func(m *mark) bool {
+			if m.by == f.by && more > 0 {
+				more--
+				return false
+			}
+			return true
+		})
+	}
+}
+
+// hop sends a shot on from the enemy it hit to the nearest one it has not
+// hit within its reach, with no solid block between, and says whether
+// there was one.
+func (s *Server) hop(f *shot, when float64) bool {
+	h := f.skill.Shot.Hops
+	hit := append(slices.Clone(f.hit), f.on)
+	if len(hit) > h.Count {
+		return false
+	}
+	var next *thing
+	for _, t := range s.things {
+		if t.in != f.in || slices.Contains(hit, t) || !s.mayHurt(f.by, t, when) || flat(t.pos, f.pos) > h.Reach+t.girth ||
+			next != nil && flat(t.pos, f.pos) >= flat(next.pos, f.pos) {
+			continue
+		}
+		if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, chest(t.pos)); !blocked {
+			next = t
+		}
+	}
+	if next == nil {
+		return false
+	}
+	k := *f.skill
+	c := *k.Shot
+	c.Range, c.Far = h.Reach+next.girth+1, 0
+	k.Shot = &c
+	dir, _ := toward(f.pos, chest(next.pos))
+	o := s.startShot(f.by, f.in, &k, f.family, f.n, f.pos, dir, c.Range, when)
+	o.hit = hit
+	s.parts.flights = append(s.parts.flights, o)
+	return true
+}
+
+// turnHome starts a shot's way back to its user.
+func (s *Server) turnHome(p *player, in int, k *combat.Skill, f progress.Type, n int, from [3]float64, when float64, h *home) {
+	dir, d := toward(from, chest(p.pos))
+	if d <= homeNear || p.in != in {
+		return
+	}
+	o := s.startShot(p, in, k, f, n, from, dir, d, when)
+	o.home = h
+	s.parts.flights = append(s.parts.flights, o)
+}
+
+// flyHome moves a shot on its way back to where its user is now, and says
+// whether it stopped: with its user, or because they left.
+func (s *Server) flyHome(f *shot) bool {
+	sh := f.skill.Shot
+	left := (s.now - f.last) * sh.Speed
+	f.last = s.now
+	for left > 0 {
+		if !f.by.here || f.by.in != f.in || f.gone > homeMost {
+			return s.endShot(f)
+		}
+		dir, d := toward(f.pos, chest(f.by.pos))
+		if d <= homeNear {
+			return s.endShot(f)
+		}
+		step := min(left, shotStep, d)
+		from, to, gone := f.pos, f.pos, f.gone
+		for i := range to {
+			to[i] += dir[i] * step
+		}
+		left -= step
+		f.gone += step
+		f.pos = to
+		s.shotProps(f, from, to)
+		for _, m := range s.pierced(f, from, to, gone, 0, false) {
+			if f.home.hits[m.t] < f.home.most {
+				f.home.hits[m.t]++
+				s.shotHurts(f, m.t, gone+step*m.at)
+			}
+		}
+	}
+	return false
+}
+
+// holdMark keeps a mark with the creature it stuck in, and says whether it
+// is still there. It stays on the ground where a creature that is gone
+// stood.
+func (s *Server) holdMark(m *mark) bool {
+	if m.on != nil {
+		if s.has(m.on) {
+			m.at = chest(m.on.pos)
+		} else {
+			m.on = nil
+		}
+	}
+	return m.until > s.now
+}
+
+// recall calls every mark of a player home through what is in the way
+// (combat.Recall).
+func (s *Server) recall(p *player, b blow) {
+	rc := b.skill.Recall
+	k := *b.skill
+	k.Shot = &combat.Shot{Speed: rc.Speed, Width: rc.Width, Range: homeMost}
+	h := &home{hits: map[*thing]int{}, most: rc.MostHits}
+	s.parts.marks = keepIf(s.parts.marks, func(m *mark) bool {
+		if m.by != p || m.in != p.in {
+			return true
+		}
+		s.turnHome(p, m.in, &k, b.family, b.n, m.at, b.lands, h)
+		return false
+	})
+	s.takeFlights()
+}
+
+// takeFlights puts the shots that started while the others flew with them.
+func (s *Server) takeFlights() {
+	s.shots = append(s.shots, s.parts.flights...)
+	s.parts.flights = nil
+}
+
+// hurtFriend says whether a shot that mends may mend a player: a friend
+// who is up in its world and not whole.
+func (f *shot) hurtFriend(o *player) bool {
+	return o != f.by && o.here && o.in == f.in && !o.down && o.health < o.most()
+}
+
+// leanToFriend gives the way a shot that mends flies: yaw's, leant toward
+// the hurt friend nearest that way within assist and its range.
+func (s *Server) leanToFriend(f *shot, yaw, assist float64) [3]float64 {
+	sin, cos := math.Sincos(yaw)
+	out, best := [3]float64{cos, 0, sin}, assist
+	for _, o := range s.players {
+		dir, d := toward(f.from, chest(o.pos))
+		along := math.Hypot(dir[0], dir[2])
+		if !f.hurtFriend(o) || d > f.skill.Shot.Range || along < 1e-9 {
+			continue
+		}
+		if angle := math.Acos(max(-1, min(1, (dir[0]*cos+dir[2]*sin)/along))); angle <= best {
+			out, best = dir, angle
+		}
+	}
+	return out
+}
+
+// flyMend moves a shot that mends on to now: it heals the first hurt
+// friend it meets, touches no enemy, and stops there, on a solid block or
+// at its range.
+func (s *Server) flyMend(f *shot) bool {
+	sh := f.skill.Shot
+	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
+	f.last = s.now
+	for f.gone < goes {
+		step := min(goes-f.gone, shotStep)
+		from, to := f.pos, f.pos
+		for i := range to {
+			to[i] += f.dir[i] * step
+		}
+		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
+		var friend *player
+		first := 2.0
+		for _, o := range s.players {
+			body := &thing{pos: o.pos, girth: physics.HalfWidth}
+			if at, ok := shotMeets(from, to, body, sh.Width); ok && at < first && f.hurtFriend(o) {
+				friend, first = o, at
+			}
+		}
+		f.gone += step
+		f.pos = to
+		switch {
+		case friend != nil && (!blocked || first < blockAt):
+			s.mend(friend, f.by, sh.Mend)
+			f.ends(proto.HitKeeper, friend.number, world.Air)
+			return s.endShot(f)
+		case blocked:
+			f.pos = blockHit
+			f.ends(proto.HitBlock, 0, blockFrom(s.blocksOf(f.in), blockHit, f.dir))
+			return s.endShot(f)
+		}
+	}
+	return f.gone >= sh.Range && s.endShot(f)
+}
+
+// meetLobs follows every shot the enemies have thrown (an attack with a
+// Lob: Mud Lob, Thorn Lob, the Watering Can Splash) from the last Tick to
+// now, along the ground from the thrower to where it lands, and lets what
+// keepers put in its way meet it. It runs before the creatures' turn, so
+// a shot met now does not land now.
+func (s *Server) meetLobs() {
+	for _, t := range slices.Clone(s.things) {
+		b := t.brain
+		if b == nil || !b.winding() || b.attack.Lob <= 0 {
+			continue
+		}
+		thrown, lands := b.start+b.attack.WindUp, b.hitAt()
+		if s.now < thrown {
+			continue
+		}
+		from, to := max(s.parts.at, thrown), min(s.now, lands)
+		for i := -1; i < len(b.more) && b.attack != nil; i++ {
+			area := b.area
+			if i >= 0 {
+				area = b.more[i]
+			}
+			if area.Form == noGround {
+				continue
+			}
+			steps := int(math.Ceil(flat(area.At, b.from)*(to-from)/max(1e-9, lands-thrown)/shotStep)) + 1
+			for k := 0; k <= steps; k++ {
+				at := from + (to-from)*float64(k)/float64(steps)
+				share := 1.0
+				if lands > thrown {
+					share = (at - thrown) / (lands - thrown)
+				}
+				pos := area.At
+				for j := range pos {
+					pos[j] = b.from[j] + (area.At[j]-b.from[j])*share
+				}
+				if c, ok := s.meetsLob(t, pos, at, at == thrown); ok {
+					s.lobMet(t, i, pos, at, c)
+					break
+				}
+			}
+		}
+	}
+}
+
+// noGround is the form of an attack's ground whose shot never lands: it
+// holds nothing (combat.Area.Inside).
+const noGround = -1
+
+// catcher is what met a thrown shot, and whose it is.
+type catcher struct {
+	by     *player
+	shots  *combat.Shots
+	family progress.Type
+	n      int
+}
+
+// meetsLob gives what meets a thrown shot of a creature at a place and a
+// moment: a raised thing, a spot, a raised shield or a parry; or as it is
+// thrown a spot whose enemies cannot throw.
+func (s *Server) meetsLob(t *thing, pos [3]float64, at float64, throwing bool) (catcher, bool) {
+	drops := &combat.Shots{Does: combat.ShotStop}
+	for _, o := range s.parts.solids {
+		if o.in == t.in && o.shots != combat.PassAll && at >= o.from && at < o.until && o.area.Inside(pos, 0) {
+			return catcher{by: o.by, shots: drops}, true
+		}
+	}
+	for _, g := range s.spots {
+		sp := g.skill.Spot
+		if g.in != t.in || at < g.from || at > g.until {
+			continue
+		}
+		if throwing && sp.NoThrow && g.area().Inside(t.pos, t.girth) {
+			return catcher{by: g.by, shots: drops}, true
+		}
+		if sp.Shots != nil && g.area().Inside(pos, 0) {
+			return catcher{g.by, sp.Shots, g.family, g.n}, true
+		}
+	}
+	for _, p := range s.players {
+		if g := p.guard; g != nil && g.Shots != nil && p.here && p.in == t.in && !p.down && at >= p.guardFrom && at < p.guardUntil && p.fronts(t, pos, g.Arc, combat.GuardShots) {
+			return catcher{p, g.Shots, p.char.Hand, 0}, true
+		}
+	}
+	for _, y := range s.parts.parries {
+		p := y.by
+		if y.in == t.in && p.here && p.in == t.in && !p.down && at >= y.from && at < y.until && p.fronts(t, pos, y.def.Arc, y.def.Radius) {
+			return catcher{p, &y.def.Shots, y.family, y.n}, true
+		}
+	}
+	return catcher{}, false
+}
+
+// fronts says whether a creature's thrown shot at a place is within reach
+// blocks of a player and comes from their front: from a creature that
+// stands within arc of the way they face, as a raised shield judges a hit
+// (guarded).
+func (p *player) fronts(t *thing, pos [3]float64, arc, reach float64) bool {
+	off := math.Abs(math.Remainder(math.Atan2(t.pos[2]-p.pos[2], t.pos[0]-p.pos[0])-p.yaw, 2*math.Pi))
+	return off <= arc/2+1e-9 && (combat.Area{Form: combat.Circle, At: p.pos, Radius: reach}).Inside(pos, 0)
+}
+
+// lobMet ends one thrown shot of a creature's attack, the one onto its
+// i-th further ground (-1 its first), where something met it. When it was
+// the last, the attack is over and its ground fades (Cancelled). Games
+// cannot be told that one of several is gone.
+func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) {
+	b := t.brain
+	area := &b.area
+	if i >= 0 {
+		area = &b.more[i]
+	}
+	left := 0
+	for _, a := range append([]combat.Area{b.area}, b.more...) {
+		if a.Form != noGround {
+			left++
+		}
+	}
+	if left == 1 {
+		s.giveUp(t, at, b.recoverAt()+b.cooldown(b.attack))
+	} else {
+		// A keeper it would have hit did not dodge it.
+		b.in = keepIf(b.in, func(p *player) bool { return !area.Inside(p.pos, physics.HalfWidth) })
+		area.Form = noGround
+	}
+	switch c.shots.Does {
+	case combat.ShotTurn:
+		dir, _ := toward(chest(pos), chest(t.pos))
+		s.throwShot(c, dir, chest(pos), at, c.shots.Harm)
+	case combat.ShotCatch:
+		if w := c.shots.Ward; w != nil {
+			s.giveWard(s.nearestFriend(c.by), c.by, w, at)
+			return
+		}
+		k := &c.by.parts
+		k.caught, k.caughtHarm = min(c.shots.Most, k.caught+1), c.shots.Harm
+	}
+}
+
+// The flight of a thrown shot that a keeper sends on, as the keepers' own
+// shots fly.
+const (
+	sentSpeed = 30.0
+	sentRange = 24.0
+)
+
+// throwShot sends an enemy's shot on as a keeper's.
+func (s *Server) throwShot(c catcher, dir, from [3]float64, at float64, harm int) {
+	k := &combat.Skill{Harm: harm, Shot: &combat.Shot{Speed: sentSpeed, Range: sentRange, Width: 1}}
+	s.shots = append(s.shots, s.startShot(c.by, c.by.in, k, c.family, c.n, from, dir, sentRange, at))
+}
+
+// loose throws every shot a player caught with their basic attack: each at
+// the next nearest enemy in range, or the way the blow faces.
+func (s *Server) loose(p *player, b blow) {
+	n := p.parts.caught
+	p.parts.caught = 0
+	if n == 0 {
+		return
+	}
+	var near []*thing
+	for _, t := range s.things {
+		if s.mayHurt(p, t, b.lands) && flat(t.pos, p.pos) <= sentRange {
+			near = append(near, t)
+		}
+	}
+	slices.SortStableFunc(near, func(a, b *thing) int { return cmp.Compare(flat(a.pos, p.pos), flat(b.pos, p.pos)) })
+	sin, cos := math.Sincos(b.yaw)
+	for i := range n {
+		dir := [3]float64{cos, 0, sin}
+		if len(near) > 0 {
+			dir, _ = toward(chest(p.pos), chest(near[i%len(near)].pos))
+		}
+		s.throwShot(catcher{by: p, family: b.family, n: b.n}, dir, chest(p.pos), b.lands, p.parts.caughtHarm)
+	}
+}
+
+// nearestFriend gives the player nearest another who is up in their world,
+// or the player themself when they are alone.
+func (s *Server) nearestFriend(p *player) *player {
+	var best *player
+	for _, o := range s.players {
+		if o != p && o.here && o.in == p.in && !o.down && (best == nil || flat(o.pos, p.pos) < flat(best.pos, p.pos)) {
+			best = o
+		}
+	}
+	if best == nil {
+		return p
+	}
+	return best
+}

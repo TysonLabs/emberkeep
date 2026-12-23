@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "note": "The sample quest (docs/quests.md): small, and finished from start to end by the tests.",
+  "id": "late_book",
+  "name": "The Late Book",
+  "chapter": "odd_jobs",
+  "order": 1,
+  "giver": "librarian",
+  "icon": "book",
+  "needs": {},
+  "props": [
+    {"id": "book", "name": "the late book", "model": "book", "spots": [{"place": {"in": "keep", "at": [-120, 1, 84]}}]}
+  ],
+  "talks": [
+    {"id": "ask", "lines": [
+      {"who": "librarian", "text": "A book is late. It is only 300 years.", "clip": "think"},
+      {"who": "librarian", "text": "I sent a letter. The letter is late too.", "more": true}
+    ]},
+    {"id": "thanks", "lines": [
+      {"who": "librarian", "text": "This book is 300 years late. The fine is one mountain."}
+    ], "choices": [
+      {"id": "no_mountain", "text": "I don't have a mountain.", "then": "stones"},
+      {"id": "which", "text": "Which mountain?", "then": "stones"}
+    ]},
+    {"id": "stones", "lines": [
+      {"who": "librarian", "text": "We will take it in small stones. Sit down.", "clip": "laugh"}
+    ]}
+  ],
+  "steps": [
+    {"id": "hear", "kind": "talk", "objective": "Talk to the Librarian.", "icon": "talk", "hints": {"nudge": "The Librarian is in the Great Hall.", "show": "Follow the gold mark to the Librarian and press the talk key."}, "talk": {"who": "librarian", "talk": "ask"}},
+    {"id": "bring", "kind": "carry", "objective": "Bring the book to the Librarian.", "icon": "book", "after": "thanks", "hints": {"nudge": "It was left out in the garden.", "show": "Pick up the book by the gold mark and carry it back."}, "carry": {"prop": "book", "count": 1, "to": {"near": "librarian", "within": 5}}}
+  ],
+  "rewards": {"xp": 60, "essence": 10, "opens": ["reading_lamp"]},
+  "memories": [
+    {"id": "the_fine", "name": "The Fine", "text": "The library never charged anyone. The Librarian only liked the letters."}
+  ]
+}

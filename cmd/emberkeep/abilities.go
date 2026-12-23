@@ -71,7 +71,7 @@ const abilitiesTall = 120
 // drawAbilities draws the tiles of ABILITIES in a row in r, for family f.
 // why is why the bar cannot change now ("" when it can): the slot
 // buttons are dim then. A slot chosen goes to the server (PickLoadout).
-func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Family, why string) {
+func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Type, why string) {
 	k := s.hud
 	t := progress.Built()
 	c := g.progress.Character

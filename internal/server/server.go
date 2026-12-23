@@ -21,16 +21,19 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -115,6 +118,16 @@ type player struct {
 	// ledger is their chests opened and bounties taken in the Keep
 	// (keeploot.go, #451). Never changed in place either.
 	ledger keepplan.Ledger
+	// journal is their quests (#461), known what they have found of the
+	// Codex (#483) and looks the looks they made (#487). Never changed in
+	// place either.
+	journal quest.Journal
+	known   codex.Known
+	looks   madelook.Shelf
+	// outfitTold is what the others were last told they wear (outfit.go),
+	// and built what they built since the last Tick (heard.go).
+	outfitTold proto.Outfit
+	built      proto.Built
 	// extra is what their worn gear and keeper level add to their most
 	// health (gear.go).
 	extra int
@@ -142,6 +155,7 @@ type player struct {
 	guardFrom, guardUntil float64
 	ward                  int
 	wardFrom, wardUntil   float64
+	parts                 keeperParts // the shared skill parts' (#480, parts.go)
 
 	// party is their party (party.go, #326), or nil for none.
 	party *party
@@ -173,6 +187,9 @@ type Server struct {
 	// upgradedFrom is the form of the file LoadFile upgraded the world
 	// from, 0 if none (save.go, #441).
 	upgradedFrom int
+	// firsts are who found each mix and Echo first (#483). Never changed in
+	// place.
+	firsts codex.Firsts
 	// open is which of the Keep's hidden rooms have their doors open, by
 	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
 	// secrets are in this land, worked out once.
@@ -204,7 +221,7 @@ type Server struct {
 	// weapons are the weapons the server plays by, nil for the built-in
 	// ones (combat.Of). Tests set them, for a weapon with more skills
 	// than the data has yet (#371).
-	weapons map[progress.Family]*combat.Weapon
+	weapons map[progress.Type]*combat.Weapon
 	// gearRules is the gear rules, nil for the built-in ones, and rolls
 	// where gear's rolls come from, nil for a source the server makes on
 	// first use (gear.go). Tests set them.
@@ -217,6 +234,7 @@ type Server struct {
 	spots   []*spot
 	burns   []*burn
 	patches []patch // Sticky Rain's (#322)
+	parts   parts   // the shared skill parts (#480, parts.go)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -405,6 +423,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 	p.out = append(p.out, proto.Secrets{Finds: p.finds})
 	s.tellKeep(p)
+	s.toldRecords(p)
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -520,6 +539,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Roll:
 		s.roll(p)
+		return 0
+	case proto.Motion:
+		s.motion(p, r)
+		return 0
+	case proto.Hold:
+		s.hold(p, r)
 		return 0
 	case proto.Spar:
 		s.sparRequest(p, r.Act)
@@ -649,6 +674,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.PickMastery:
 		s.pickMastery(p, r)
 		return 0
+	case proto.PickTwist:
+		s.pickTwist(p, r)
+		return 0
 	case proto.PickLoadout:
 		s.pickLoadout(p, r)
 		return 0
@@ -725,6 +753,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	}
 	s.dirty = true // the land and the player's own workshop are both saved (#296)
 	step := rec.step()
+	s.built(p, r, e.Changed, step)
 	if before != nil {
 		p.history.push(before)
 		p.history.open = true

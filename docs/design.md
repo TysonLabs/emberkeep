@@ -802,10 +802,11 @@ Nothing is copied.
 - Vertical reach is ±3 blocks.
 - A target is hit if any part of its width is inside the shape.
 
-**2. Shapes.** Only five shapes are allowed: a circle (around the caster
+**2. Shapes.** Only six shapes are allowed: a circle (around the caster
 or at a point), a sector (cone), a rectangle (a line from the body), a
-ring (a donut with a safe middle) and a projectile (a moving shot with a
-width). Any other shape needs a design decision.
+ring (a donut with a safe middle), a projectile (a moving shot with a
+width) and a triangle between three points (Join the Stars, #476). A strip
+or a ring may travel (#480). Any other shape needs a design decision.
 
 **3. Range bands.** Every skill names its band.
 

@@ -42,7 +42,7 @@ func fireBenchVolley(g *game, n int) {
 		s, c := math.Sincos(turn + off)
 		return [3]float64{at[0] + c*d, at[1], at[2] + s*d}
 	}
-	place := func(f progress.Family, id string) (int, *combat.Skill) {
+	place := func(f progress.Type, id string) (int, *combat.Skill) {
 		for i, s := range combat.Of(f).Skills {
 			if s.ID == id {
 				return i + 1, &combat.Of(f).Skills[i]
@@ -51,7 +51,7 @@ func fireBenchVolley(g *game, n int) {
 		return 0, nil
 	}
 	base := 1<<29 + n*32
-	shot := func(k int, f progress.Family, id string, off float64) {
+	shot := func(k int, f progress.Type, id string, off float64) {
 		p, s := place(f, id)
 		if s == nil || s.Shot == nil {
 			return
@@ -61,7 +61,7 @@ func fireBenchVolley(g *game, n int) {
 		sin, cos := math.Sincos(turn + off)
 		g.learnShot(proto.Shot{ID: base + k, Who: me, Family: f, Skill: p, From: from, Dir: [3]float64{cos, 0, sin}, Speed: s.Shot.Speed, Range: s.Shot.Range, At: now})
 	}
-	spot := func(k int, f progress.Family, id string, d, off float64) {
+	spot := func(k int, f progress.Type, id string, d, off float64) {
 		p, s := place(f, id)
 		if s == nil || s.Spot == nil {
 			return
@@ -86,7 +86,7 @@ func fireBenchVolley(g *game, n int) {
 	spot(9, progress.EmberCenser, "warm_glow", 5, -2.6)
 	spot(10, progress.EmberCenser, "rekindle", 6, 2.2)
 	for k, f := range []struct {
-		family progress.Family
+		family progress.Type
 		id     string
 	}{{progress.SwordShield, "spin_slash"}, {progress.FireStaff, "fire_ring"}, {progress.SwordShield, "shield_charge"}} {
 		if _, s := place(f.family, f.id); s != nil {

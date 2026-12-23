@@ -27,7 +27,7 @@ func TestTheWholeCastIsThere(t *testing.T) {
 	tall := map[string][2]float64{
 		"pip": {0.4, 0.9}, "old_keeper": {23, 26}, "gardener": {22, 28}, "librarian": {22, 28}, "smith": {21, 26},
 		"captain": {22, 28}, "giant_child": {11, 15}, "bell_ringer": {22, 28}, "cook": {22, 28}, "quartermaster": {21, 26},
-		"mason": {21, 26}, "stargazer": {23, 30}, "gate_guardian": {21, 26}, "ghost": {2.8, 4}, "polite_burglar": {2.8, 3.6},
+		"mason": {21, 26}, "stargazer": {23, 30}, "gate_guardian": {21, 26}, "ghost": {2.8, 4}, "burglar": {2.8, 3.6},
 	}
 	if len(c.Figures) != len(tall) {
 		t.Errorf("%d figures, want %d", len(c.Figures), len(tall))

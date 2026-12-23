@@ -7,6 +7,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -146,6 +148,49 @@ func TestTheCastFlag(t *testing.T) {
 	for _, bad := range []string{"nobody", "pip,fly", "pip,stand,fly", "pip,stand,talk,x", "pip@moon", "pip@1,NaN", "pip,stand,talk,1,1,1"} {
 		if _, err := parseCast(bad); err == nil {
 			t.Errorf("%q is read", bad)
+		}
+	}
+}
+
+// What the server says of one of the cast is what the keeper sees.
+func TestTheServerMovesTheCast(t *testing.T) {
+	g, v := &game{}, newCastView(new(world.World))
+	eye := [3]float64{6, 3, 0}
+	g.castAt(proto.CastAt{Who: "gardener", Shown: true, Awake: true, Pos: [3]float64{1, 2, 3}, Clip: "wave"})
+	g.castAt(proto.CastAt{Who: "nobody", Shown: true})
+	g.castAt(proto.CastAt{Who: "smith", Shown: true, Yaw: math.NaN()})
+	if len(g.folk) != 1 || g.folk[0].Who != "gardener" || g.folk[0].Rest != castmodel.Stand || g.folk[0].Clip != "wave" {
+		t.Fatalf("%+v", g.folk)
+	}
+	v.update(g.folk, eye, false, 0.1)
+	g.castAt(proto.CastAt{Who: "gardener", Shown: true, Awake: true, Sees: 4, Clip: "talk"})
+	g.castAt(proto.CastAt{Who: "pip", Shown: true, Awake: true, Sees: 4, Clip: "talk"})
+	g.castAt(proto.CastAt{Who: "old_keeper", Shown: true, Awake: true, Sees: 4, Clip: "talk"})
+	v.update(g.folk, eye, false, 0.1)
+	for i, want := range []string{castmodel.Kneel, castmodel.Stand, castmodel.Sit} {
+		if a := v.actors[i]; a.spot.Rest != want || a.body.Playing() != "talk" {
+			t.Errorf("%s: %s, %q; want %s, talk", a.spot.Who, a.spot.Rest, a.body.Playing(), want)
+		}
+	}
+	g.castAt(proto.CastAt{Who: "old_keeper", Shown: true, Awake: true, Clip: castmodel.Stand})
+	if s := g.folk[2]; s.Rest != castmodel.Stand || s.Clip != "" {
+		t.Errorf("he stands up: %+v", s)
+	}
+	g.castAt(proto.CastAt{Who: "gardener"})
+	if len(g.folk) != 2 {
+		t.Errorf("%d are here, want 2", len(g.folk))
+	}
+}
+
+// Everyone in cast.json has a body.
+func TestEveryoneInTheCastHasABody(t *testing.T) {
+	c, err := castmodel.Shipped()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range quest.Built().Cast.Members {
+		if c.Figure(m.Model) == nil {
+			t.Errorf("%s: no figure %q in data/castmodel/figures", m.ID, m.Model)
 		}
 	}
 }

@@ -73,8 +73,11 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
 | `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/marks.json`, `data/effects/carve.json`, `data/effects/abilities.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
-| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 5 |
+| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
+| `internal/quest` | The quests' formats (#461): reads `data/quests` strictly (`Load`, `Built`) and keeps a keeper's `Journal`. See [Quests: the formats](quests.md) |
+| `internal/madelook` | The looks keepers make for their weapons (#487): the boxes, a look's cubes and a keeper's shelf as records |
+| `internal/record` | What the smaller saved records share: ids, lists and a reader that trusts nothing |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
 | `internal/client` | A game's line to a server, in the same program or across a network. No graphics library |
@@ -468,6 +471,9 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   `Input.PushDrop` is not made. It does nothing in a roll, in water or in
   the air. The distances are in `data/movement/fluidity.json`; see
   [movement.md](movement.md).
+- A move that goes up (`Input.Hop`, #480) throws the body so many blocks
+  up from the ground. Until it lands, `Input.Push` moves it in the air
+  too, with the drop measured from where it left the ground.
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
@@ -1097,7 +1103,7 @@ storage and the server; the game's painter is described in
   Keep of K5), and packing every chunk takes about 65 ms on an M3 Max.
   The save keeps chunk form 5 (`world.AppendRuns`), and so do blueprints
   and the workshop rooms in it (`build.TakeBlueprint`): the save is
-  gzipped whole, packed chunks would not gzip, and the save is form 18.
+  gzipped whole, packed chunks would not gzip.
   The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
   blocks as uvarints too.
 - A painted block is a `myblock.Block` (`internal/myblock`): a name, a
@@ -1836,8 +1842,9 @@ for every pull request:
   as the land, the Keep and what players build in changed together. Forms 1
   to 17, with those of 1.0, are refused by `server.Load` with
   `ErrOldWorld`, whose message says to start a new world. The file and its
-  `.bak` are left as they are. No form is upgraded today: `upgrades` is
-  empty until form 19.
+  `.bak` are left as they are. Form 18 is upgraded to 19 (#461): every
+  keeper has the four basic weapon types, their old perks each leave a free
+  Twist pick, and their journal, Codex and made looks start empty.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1856,7 +1863,7 @@ for every pull request:
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
   for block, that each player's blueprints, own blocks, build bar, levels,
-  gear, deeds, finds and ledger are as saved, and that the world saves again in
+  gear, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
   the form written now. A record inside the save with its own form
   (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
   chunk forms)
@@ -2120,6 +2127,12 @@ beside the frame, and its result shows one or more frames later.
 
 ## Season 1 progress (protocol 12, #322)
 
+Since protocol 29 (#461) what this part calls a family is a weapon **type**
+(`progress.Type`), and a family is a role with several types
+(`progress.Family`). The progress record is form 3: it adds, for each type,
+whether it is unlocked and its Twist picks and mastery, and the hand may be
+empty. See [Quests: the formats](quests.md#weapon-types-and-families).
+
 Each keeper has a keeper level and a level for each of the four starter
 weapon families (`internal/progress`, `internal/server/progress.go`).
 
@@ -2273,6 +2286,13 @@ shared Dodge roll.
   skill, or one the keeper left off. `Strike.Skill` stays the skill's
   place in the weapon (file order), so `combat.Perked`'s `n == 1` is the
   signature.
+
+- **The shared parts (#480):** spots that move, waves, hopping and
+  returning shots, short-lived solid things, creature states and the rest
+  are data in weapons.json (`internal/combat/parts.go`) and are played by
+  `internal/server/parts*.go`: `Server.tickParts` runs after the burns and
+  before the creatures think. [Weapon skills](skills.md), "Shared parts",
+  has the fields, the rules and what games are not told yet.
 
 - `proto.SetWeapon` changes the family in hand outside a fight
   (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's
@@ -2504,7 +2524,8 @@ pieces, materials, ember essence, fragments and embers
   The server trusts nothing: package gear checks the piece is the
   keeper's, the slot and line can be made, and the cost is theirs.
 - **The record** (`Kit.Append`, `gear.ReadRecord`) has its own form,
-  now 2: the next ID, essence, fragments and embers, the materials
+  now 3 (#461: each weapon's type and each piece's keepsake id; a weapon of
+  an older form is its line's basic type). In order: the next ID, essence, fragments and embers, the materials
   (sorted by id), the pieces, the ID worn in each slot, then (form 2,
   #367 part 4) `EndBossDry`, the end-boss defeats in a row without an
   Ember-Forged piece. Form 1 is still read, with the count at 0. Reading

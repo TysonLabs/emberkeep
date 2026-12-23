@@ -33,7 +33,7 @@ func (s *Server) today() int64 {
 }
 
 // toldProgress queues a keeper's progress for them.
-func (p *player) toldProgress(xp int, f progress.Family) {
+func (p *player) toldProgress(xp int, f progress.Type) {
 	p.out = append(p.out, proto.Progress{Character: p.char, XP: xp, Family: f})
 }
 
@@ -76,7 +76,7 @@ func (s *Server) pickMastery(p *player, r proto.PickMastery) {
 // pickLoadout keeps a PickLoadout as pickPerk keeps a PickPerk (#371): a
 // loadout of skills the weapon has and has unlocked, none twice.
 func (s *Server) pickLoadout(p *player, r proto.PickLoadout) {
-	if s.mayPick(p) && r.Family >= 0 && r.Family < progress.Families &&
+	if s.mayPick(p) && r.Family >= 0 && r.Family < progress.Types &&
 		s.weaponOf(r.Family).CheckLoadout(p.char.Weapons[r.Family].Level, r.Slots) == nil && p.char.Loadout[r.Family] != r.Slots {
 		p.char.Loadout[r.Family] = r.Slots
 		s.dirty = true
@@ -85,7 +85,7 @@ func (s *Server) pickLoadout(p *player, r proto.PickLoadout) {
 }
 
 // weaponOf gives the weapon of a family the server plays by.
-func (s *Server) weaponOf(f progress.Family) *combat.Weapon {
+func (s *Server) weaponOf(f progress.Type) *combat.Weapon {
 	if w := s.weapons[f]; w != nil {
 		return w
 	}
@@ -150,7 +150,7 @@ func (s *Server) sparXP(r *run, at [3]float64) {
 }
 
 // bonus gives a player's perk bonuses for a weapon family (#322).
-func (s *Server) bonus(p *player, f progress.Family) combat.Bonus {
+func (s *Server) bonus(p *player, f progress.Type) combat.Bonus {
 	t := s.tuning()
 	return func(stat string) float64 { return p.char.Bonus(t, f, stat) }
 }
@@ -160,7 +160,7 @@ func (s *Server) bonus(p *player, f progress.Family) combat.Bonus {
 // and the weapon family's level alone adds heal and ward (#371, S3).
 // Every harm, heal and ward a blow gives comes from its skill (a hit, a
 // shot and its burn, a spot), so this one place serves them all, once.
-func (s *Server) levelled(p *player, skill *combat.Skill, f progress.Family) *combat.Skill {
+func (s *Server) levelled(p *player, skill *combat.Skill, f progress.Type) *combat.Skill {
 	t := s.tuning()
 	return combat.Levelled(skill, t.Harm(p.char, f), t.Heal(p.char, f))
 }

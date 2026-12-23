@@ -58,10 +58,11 @@ func (t *Tuning) CheckWin(at string, w Win) error {
 // hand's line, essence more by the worn charm's Essence, and a piece that
 // finds the pack full broken down at once. A win CheckWin refuses gives
 // nothing.
-func (k Kit) Reward(t *Tuning, w Win, hand progress.Family, r Rand) (Kit, Found) {
+func (k Kit) Reward(t *Tuning, w Win, hand progress.Type, r Rand) (Kit, Found) {
 	if t.CheckWin("win", w) != nil {
 		return k, Found{}
 	}
+	hand = dropsFor(hand)
 	n := k.clone()
 	var f Found
 	more := 1 + t.Stats(k, hand).Essence/100
@@ -78,7 +79,7 @@ func (k Kit) Reward(t *Tuning, w Win, hand progress.Family, r Rand) (Kit, Found)
 		if w.Slot == "" {
 			s = Slot(r.IntN(int(Slots)))
 		}
-		p := t.roll(s, q, LineOf(hand), r)
+		p := t.roll(s, q, LineOf(hand), hand, r)
 		if n.packFull(t) {
 			b := t.BreakDownGives(n, p)
 			f.Essence += b.Essence

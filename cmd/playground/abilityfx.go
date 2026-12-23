@@ -99,7 +99,7 @@ var skillStages = map[string]skillStage{
 
 // skillByID gives a starter weapon's skill by its id, or nil.
 func skillByID(id string) *combat.Skill {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		if w := combat.Of(f); w != nil {
 			for i := range w.Skills {
 				if w.Skills[i].ID == id {
@@ -254,7 +254,7 @@ func abilityLoop(ability string) float64 {
 }
 
 // shotOf gives a family's basic shot, as the weapons file has it.
-func shotOf(f progress.Family) combat.Shot {
+func shotOf(f progress.Type) combat.Shot {
 	if w := combat.Of(f); w != nil && w.Basic.Shot != nil {
 		return *w.Basic.Shot
 	}
@@ -264,7 +264,7 @@ func shotOf(f progress.Family) combat.Shot {
 // spotOf gives the circle an ability's skill places, as the weapons file
 // has it.
 func spotOf(ability string) combat.Spot {
-	f := map[string]progress.Family{"rain_of_arrows": progress.Bow, "burning_ground": progress.FireStaff, "ring_of_embers": progress.EmberCenser}[ability]
+	f := map[string]progress.Type{"rain_of_arrows": progress.Bow, "burning_ground": progress.FireStaff, "ring_of_embers": progress.EmberCenser}[ability]
 	if w := combat.Of(f); w != nil {
 		for _, s := range w.Skills {
 			if s.Spot != nil {
@@ -295,7 +295,7 @@ type shotShown struct {
 func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 	switch ability {
 	case "arrow", "fire_bolt", "ember_wave":
-		f := map[string]progress.Family{"arrow": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
+		f := map[string]progress.Type{"arrow": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
 		s := shotOf(f)
 		gone := (t - shotLeaves) * s.Speed
 		if gone < 0 {

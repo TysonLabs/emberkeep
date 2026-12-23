@@ -45,6 +45,7 @@ const (
 	Stand = "stand"
 	Kneel = "kneel"
 	Sit   = "sit"
+	Seat  = "seat" // on a bench or a throne; not every skeleton has it
 
 	Idle = "idle"
 	Wake = "wake"

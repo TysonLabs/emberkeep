@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -28,6 +29,7 @@ import (
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 )
@@ -255,10 +257,28 @@ func validate(dir string) validation {
 		}
 		return err
 	})
+	// The quests and their cast (#461, docs/quests.md).
+	v.folder(read, quest.Dir, func(files fs.FS) []error {
+		_, errs := quest.Load(files, quest.Dir)
+		return errs
+	})
+	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
+	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
+		for _, sub := range []string{"figures", "clips"} {
+			names, _ := fs.Glob(files, castmodel.Dir+"/"+sub+"/*.json")
+			for _, n := range names {
+				read[n] = true
+			}
+		}
+		if _, err := castmodel.Read(files); err != nil {
+			return []error{err}
+		}
+		return nil
+	})
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/)", dir))
 	}
 	return v
 }
@@ -467,7 +487,7 @@ func (v validation) print(w io.Writer) {
 // perkStats holds every perk of progress.json to a stat the game applies
 // (combat.Stats, #322): a perk with another stat would change nothing.
 func perkStats(path string, t *progress.Tuning) error {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for at, pair := range t.Weapons[f].Perks {
 			for _, p := range pair {
 				if !slices.Contains(combat.Stats[f], p.Stat) {

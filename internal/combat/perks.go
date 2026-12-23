@@ -36,7 +36,7 @@ const (
 
 // Stats are every perk stat the game knows, by weapon family. The data
 // check holds progress.json to them.
-var Stats = [progress.Families][]string{
+var Stats = [progress.Types][]string{
 	progress.SwordShield: {StatSlamHarm, StatSlamWait, StatFinisherHarm, StatSwingStep},
 	progress.Bow:         {StatArrowSpeed, StatRainSize, StatFarHarm, StatRainWait},
 	progress.FireStaff:   {StatBurningTime, StatBurningSize, StatBoltHarm, StatBoltBurn},
@@ -52,7 +52,7 @@ type Bonus func(stat string) float64
 
 // waitStat is the stat that shortens a family's signature skill's wait;
 // the Fire Staff has none.
-var waitStat = [progress.Families]string{StatSlamWait, StatRainWait, "", StatRingWait}
+var waitStat = [progress.Types]string{StatSlamWait, StatRainWait, "", StatRingWait}
 
 // The masteries' effects (#322 item 6), on the signature skill (n 1) of a
 // weapon whose mastery is picked. Mighty Burning Ground and Mighty Ring of
@@ -143,8 +143,8 @@ func Perked(w *Weapon, s *Skill, n, step int, bonus Bonus, mastered bool) *Skill
 // WaitShare gives the share of its whole wait a weapon's skill n (from 1)
 // waits with the perks: 0.85 with one 15% shorter wait. The Fire Staff has
 // no wait perk.
-func WaitShare(f progress.Family, n int, bonus Bonus) float64 {
-	if n != 1 || f < 0 || f >= progress.Families || bonus == nil || waitStat[f] == "" {
+func WaitShare(f progress.Type, n int, bonus Bonus) float64 {
+	if n != 1 || f < 0 || f >= progress.Types || bonus == nil || waitStat[f] == "" {
 		return 1
 	}
 	return math.Max(0.1, 1+bonus(waitStat[f]))
@@ -152,7 +152,7 @@ func WaitShare(f progress.Family, n int, bonus Bonus) float64 {
 
 // StepShare gives the share of its forward step a swing of the Sword &
 // Shield takes with Long Step.
-func StepShare(f progress.Family, bonus Bonus) float64 {
+func StepShare(f progress.Type, bonus Bonus) float64 {
 	if f != progress.SwordShield || bonus == nil {
 		return 1
 	}
@@ -186,6 +186,7 @@ func Stronger(s *Skill, damage float64) *Skill {
 		sh.Burn = &b
 		c.Shot = &sh
 	}
+	c.scaled(more, func(h int) int { return h })
 	return &c
 }
 
@@ -230,5 +231,6 @@ func Levelled(s *Skill, harm, heal float64) *Skill {
 		sh.Burn = &b
 		c.Shot = &sh
 	}
+	c.scaled(more, func(h int) int { return times(h, heal) })
 	return &c
 }

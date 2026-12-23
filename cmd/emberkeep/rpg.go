@@ -385,7 +385,7 @@ const (
 // stripParts gives the strip's two parts at r: the Keeper Level (its pill
 // and XP), and the weapon in hand's pill. Their widths come from the
 // words, so k measures.
-func stripParts(k *ui.Kit, r ui.Rect, c progress.Character, f progress.Family) (keeper, weapon ui.Rect) {
+func stripParts(k *ui.Kit, r ui.Rect, c progress.Character, f progress.Type) (keeper, weapon ui.Rect) {
 	kw := k.Measure(fmt.Sprintf("Lv %d Keeper", c.Level), ui.Small, ui.Strong) + 20
 	ww := k.Measure(stripWeapon(c, f), ui.Small, ui.Strong) + 20
 	keeper = ui.Rect{X: r.X + stripPad, Y: r.Y + (stripTall-24)/2, W: kw + 12 + stripXPW, H: 24}
@@ -397,7 +397,7 @@ func stripParts(k *ui.Kit, r ui.Rect, c progress.Character, f progress.Family) (
 const promptStripWide = 160
 
 // stripWeapon is the weapon pill's words: "Bow · Lv 6".
-func stripWeapon(c progress.Character, f progress.Family) string {
+func stripWeapon(c progress.Character, f progress.Type) string {
 	return fmt.Sprintf("%s · Lv %d", combat.Of(f).Name, c.Weapons[f].Level)
 }
 
@@ -487,7 +487,7 @@ func (s *scene) drawRPG(g *game) {
 // keeperStats gives the keeper's stats from their levels and the gear
 // worn, with the weapon in hand, as Character shows them: the ones the
 // game has.
-func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Character, hand progress.Family) [][2]string {
+func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Character, hand progress.Type) [][2]string {
 	// Levels (#367) add health and damage too: the server's own sum
 	// (gear.Tuning.Might, which Server.fit uses).
 	m := t.Might(kit, c, hand, pt)

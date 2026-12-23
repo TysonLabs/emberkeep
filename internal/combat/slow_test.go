@@ -16,7 +16,7 @@ func TestEveryWeaponsAttacksSlowTheWalk(t *testing.T) {
 	if !(want >= 0.4 && want <= 0.5) {
 		t.Fatalf("the shipped attack.move_share is %v, want 0.4 to 0.5", want)
 	}
-	for fam := progress.Family(0); fam < progress.Families; fam++ {
+	for fam := progress.Type(0); fam < progress.Types; fam++ {
 		w := Of(fam)
 		acts := map[string]*pose.Action{"basic attack": w.Basic.Act}
 		for i := range w.Skills {

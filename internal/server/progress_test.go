@@ -98,7 +98,7 @@ func TestAPerkIsPickedAndSwappedOutsideAFight(t *testing.T) {
 	}
 	// A pick that is not one changes nothing and does not ask for a save.
 	s.Snapshot()
-	s.Handle(ann.who, proto.PickPerk{Family: progress.Families, At: 0, Choice: 1})
+	s.Handle(ann.who, proto.PickPerk{Family: progress.Types, At: 0, Choice: 1})
 	s.Handle(ann.who, proto.PickPerk{Family: progress.SwordShield, At: 0, Choice: 3})
 	if s.Changed() {
 		t.Error("a pick that is not one marked the world to be saved")

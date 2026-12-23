@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -41,6 +42,8 @@ type castSpot struct {
 	// Asleep keeps it unseen but for its embers: a cold brazier. One that
 	// is asleep and then not wakes up: light runs up it, and it stretches.
 	Asleep bool
+	// Near has one of the giants who stands kneel, to talk to a keeper.
+	Near bool
 	// Show are its extras (castmodel.Figure.Extras). nil shows the Old
 	// Keeper's crook and lantern.
 	Show []string
@@ -54,6 +57,8 @@ const (
 	castReach = 220
 	// castLooks is from how near it looks at the keeper.
 	castLooks = 48
+	// castTall is how tall one is that kneels to talk.
+	castTall = 8
 	// castRise is how long the light takes to run up one that wakes, and
 	// castGo to run down one that goes, in seconds.
 	castRise = 2.2
@@ -264,7 +269,8 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 				continue // nobody of that name
 			}
 			a := &castActor{spot: s, body: body}
-			body.Rest(s.Rest, true)
+			a.spot.Rest = a.rest(s)
+			body.Rest(a.spot.Rest, true)
 			body.Play(s.Clip)
 			if !s.Asleep {
 				a.rise = 1
@@ -274,6 +280,7 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 		}
 		a := v.actors[i]
 		was := a.spot
+		s.Rest = a.rest(s)
 		a.spot = s
 		if s.Rest != was.Rest {
 			a.body.Rest(s.Rest, false)
@@ -307,6 +314,52 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 		keep = append(keep, a)
 	}
 	v.actors = keep
+}
+
+// rest gives the posture of one at a spot: a giant kneels to a keeper.
+func (a *castActor) rest(s castSpot) string {
+	if s.Near && s.Rest == castmodel.Stand && a.body.Figure.Top > castTall {
+		return castmodel.Kneel
+	}
+	return s.Rest
+}
+
+// castAt takes from the server where one of the cast is for this keeper and
+// what they do (proto.CastAt). A movement that is the name of a posture is
+// kept until the next one that is; any other is made over the posture. One
+// of the giants who talks to a keeper kneels, to bring their face near.
+func (g *game) castAt(e proto.CastAt) {
+	i := slices.IndexFunc(g.folk, func(s castSpot) bool { return s.Key == e.Who })
+	if !e.Shown {
+		if i >= 0 {
+			g.folk = slices.Delete(g.folk, i, i+1)
+		}
+		return
+	}
+	if !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) {
+		return
+	}
+	who, ok := quest.Built().Cast.Member(e.Who)
+	if !ok {
+		return
+	}
+	if i < 0 {
+		s := castSpot{Key: e.Who, Who: who.Model, Rest: castmodel.Stand}
+		if e.Who == "old_keeper" {
+			s.Rest = castmodel.Sit
+		}
+		g.folk = append(g.folk, s)
+		i = len(g.folk) - 1
+	}
+	s := &g.folk[i]
+	s.At, s.Yaw, s.Asleep, s.Near = e.Pos, e.Yaw, !e.Awake, e.Sees != 0
+	switch e.Clip {
+	case castmodel.Stand, castmodel.Kneel, castmodel.Sit, castmodel.Seat:
+		s.Rest, s.Clip = e.Clip, ""
+	default:
+		s.Clip = e.Clip
+	}
+	s.Beat++
 }
 
 // tend is the frame's work: who is here, and what they do. They are only on

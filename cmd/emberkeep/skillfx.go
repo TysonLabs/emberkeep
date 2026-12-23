@@ -24,7 +24,7 @@ var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt",
 // skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
 // id with dashes.
 func skillFXSkills() (out []string) {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for _, s := range combat.Of(f).Skills[1:] {
 			out = append(out, strings.ReplaceAll(s.ID, "_", "-"))
 		}
@@ -34,9 +34,9 @@ func skillFXSkills() (out []string) {
 
 // skillFXSkill gives the family and place of the skill a -skill-fx name
 // shows, and whether it is one.
-func skillFXSkill(name string) (progress.Family, int, bool) {
+func skillFXSkill(name string) (progress.Type, int, bool) {
 	id := strings.ReplaceAll(strings.TrimSuffix(name, "-cast"), "-", "_")
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for i, s := range combat.Of(f).Skills {
 			if i > 0 && s.ID == id {
 				return f, i + 1, true
@@ -50,7 +50,7 @@ func skillFXSkill(name string) (progress.Family, int, bool) {
 var skillFXHelp = strings.Join(skillFXNames, ", ")
 
 // skillFXFamily gives the weapon family an effect is of.
-func skillFXFamily(name string) (progress.Family, error) {
+func skillFXFamily(name string) (progress.Type, error) {
 	if f, _, ok := skillFXSkill(name); ok {
 		return f, nil
 	}
@@ -169,7 +169,7 @@ func showSkillFX(g *game, name string) {
 // bar, the body's clip played up to then, and what the server would tell
 // of it (its shots, its circle or strip, the hold, the ward). Meteor's
 // cast stops half way through its cast bar instead.
-func showSkillLook(g *game, f progress.Family, place int, name string, now float64, ahead func(float64) [3]float64) {
+func showSkillLook(g *game, f progress.Type, place int, name string, now float64, ahead func(float64) [3]float64) {
 	c := &g.progress.Character
 	c.Weapons[f].Level = progress.MaxLevel
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}

@@ -36,7 +36,7 @@ import (
 // The most bytes a message may have, by who sends it and when.
 const (
 	MaxJoin    = 512      // a client's answer to the challenge
-	MaxRequest = 4096     // a client's request: a painted 32 by 32 block with three faces fits (#297)
+	MaxRequest = 24 << 10 // a client's request: a made look of every colour fits (#487; madelook.MaxBytes)
 	MaxEvent   = 12 << 20 // anything from a server: a chunk with every block of many types fits (world.MaxChunkBytes)
 )
 
@@ -339,34 +339,40 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(dst, zig(m.Chunks)), nil
 	case proto.Strike:
 		dst = u(reals(u(u(u(append(dst, tStrike), zig(m.Skill)), zig(m.Combo)), zig(m.At)), m.Yaw), uint64(m.Seed))
-		return u(reals(dst, m.Point[0], m.Point[1], m.Point[2]), zig(m.Draw)), nil
+		dst = u(reals(dst, m.Point[0], m.Point[1], m.Point[2]), zig(m.Draw))
+		return again(dst, m.Press, m.Held, &m.Points), nil
 	case proto.Stanced:
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
 		dst = u(u(u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), zig(m.Combo)), zig(m.At)), uint64(m.Seed))
-		return reals(u(dst, zig(int(m.Family))), m.Point[0], m.Point[1], m.Point[2]), nil
+		dst = reals(u(dst, zig(int(m.Family))), m.Point[0], m.Point[1], m.Point[2])
+		return again(dst, m.Press, m.Held, &m.Points), nil
 	case proto.SetWeapon:
 		return u(append(dst, tSetWeapon), zig(int(m.Family))), nil
 	case proto.Wielded:
 		return u(u(append(dst, tWielded), zig(m.Who)), zig(int(m.Family))), nil
 	case proto.Shot:
 		dst = u(u(u(u(append(dst, tShot), zig(m.ID)), zig(m.Who)), zig(int(m.Family))), zig(m.Skill))
-		return reals(dst, m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Speed, m.Range, m.At), nil
+		dst = reals(dst, m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Speed, m.Range, m.At)
+		return reals(append(id(u(dst, zig(m.Twist)), m.Mix), flag(m.Mends)), m.Width), nil
 	case proto.ShotEnded:
-		return reals(u(append(dst, tShotEnded), zig(m.ID)), m.Pos[0], m.Pos[1], m.Pos[2]), nil
+		dst = reals(u(append(dst, tShotEnded), zig(m.ID)), m.Pos[0], m.Pos[1], m.Pos[2])
+		return u(u(u(dst, zig(m.Hit)), zig(m.Thing)), uint64(m.Block)), nil
 	case proto.Spot:
 		dst = u(u(u(u(append(dst, tSpot), zig(m.ID)), zig(m.Who)), zig(int(m.Family))), zig(m.Skill))
-		return reals(append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal), flag(m.Patch)), m.Length, m.Width, m.Yaw), nil
+		dst = reals(append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal), flag(m.Patch)), m.Length, m.Width, m.Yaw)
+		dst = reals(reals(reals(u(dst, zig(m.Form)), m.Inner, m.Arc), m.Points[0][:]...), m.Points[1][:]...)
+		return id(u(reals(u(u(dst, zig(m.Follow)), zig(m.Chase)), m.Vel[:]...), zig(m.Twist)), m.Mix), nil
 	case proto.Mended:
 		return u(u(u(u(append(dst, tMended), zig(m.Who)), zig(m.By)), zig(m.Heal)), zig(m.Health)), nil
 	case proto.Equip:
 		return u(append(dst, tEquip), uint64(m.Piece)), nil
 	case proto.Craft:
-		return u(u(append(dst, tCraft), zig(int(m.Slot))), zig(int(m.Line))), nil
+		return u(u(u(append(dst, tCraft), zig(int(m.Slot))), zig(int(m.Line))), zig(int(m.Weapon))), nil
 	case proto.UpgradePiece:
 		return u(append(dst, tUpgradePiece), uint64(m.Piece)), nil
 	case proto.Forge:
-		return u(u(append(dst, tForge), zig(int(m.Slot))), zig(int(m.Line))), nil
+		return u(u(u(append(dst, tForge), zig(int(m.Slot))), zig(int(m.Line))), zig(int(m.Weapon))), nil
 	case proto.BreakDown:
 		return u(append(dst, tBreakDown), uint64(m.Piece)), nil
 	case proto.Gild:
@@ -412,7 +418,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.DungeonNote:
 		dst = append(u(append(dst, tDungeonNote), zig(m.Note)), flag(m.First))
 		dst = u(u(reals(id(dst, m.Challenge), m.At), zig(m.Who[0])), zig(m.Who[1]))
-		return name(dst, m.Name), nil
+		return reals(name(dst, m.Name), m.Place[0], m.Place[1], m.Place[2]), nil
 	case proto.PartyAct:
 		return u(u(append(dst, tPartyAct), zig(m.Act)), zig(m.Who)), nil
 	case proto.Party:
@@ -482,7 +488,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
 		return u(reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), zig(m.Level)), nil
 	case proto.Hurt:
-		return append(u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), flag(m.Weak)), nil
+		return u(append(u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), flag(m.Weak)), zig(m.Cause)), nil
 	case proto.Spar:
 		return u(append(dst, tSpar), zig(m.Act)), nil
 	case proto.SparState:
@@ -544,7 +550,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case Refused:
 		return append(dst, tRefused, byte(m.Reason)), nil
 	}
-	return dst, fmt.Errorf("wire: %T is not a message", m)
+	return append29(dst, m)
 }
 
 // reader takes values off the front of a message. After a value that is
@@ -600,6 +606,12 @@ func (r *reader) real() float64 {
 	return math.Float64frombits(binary.LittleEndian.Uint64(b[:]))
 }
 
+// again appends what protocol 29 added to Strike and to Blow.
+func again(dst []byte, press, held int, points *[2][3]float64) []byte {
+	dst = binary.AppendUvarint(binary.AppendUvarint(dst, zig(press)), zig(held))
+	return reals(reals(dst, points[0][:]...), points[1][:]...)
+}
+
 // box appends a box's two corners, as cells are written.
 func box(dst []byte, lo, hi [3]int) []byte {
 	for _, c := range [2][3]int{lo, hi} {
@@ -612,10 +624,13 @@ func box(dst []byte, lo, hi [3]int) []byte {
 
 func (r *reader) cell() [3]int      { return [3]int{r.int(), r.int(), r.int()} }
 func (r *reader) place() [3]float64 { return [3]float64{r.real(), r.real(), r.real()} }
-func (r *reader) fill(dst []byte)   { copy(dst, r.take(len(dst))) }
-func (r *reader) byte() byte        { return r.take(1)[0] }
-func (r *reader) rest() []byte      { return r.take(len(r.b)) }
-func (r *reader) done() bool        { return !r.bad && len(r.b) == 0 }
+func (r *reader) points() [2][3]float64 {
+	return [2][3]float64{r.place(), r.place()}
+}
+func (r *reader) fill(dst []byte) { copy(dst, r.take(len(dst))) }
+func (r *reader) byte() byte      { return r.take(1)[0] }
+func (r *reader) rest() []byte    { return r.take(len(r.b)) }
+func (r *reader) done() bool      { return !r.bad && len(r.b) == 0 }
 
 // block reads a block as a uvarint (#297: custom blocks' IDs pass 255).
 func (r *reader) block() world.BlockID {
@@ -794,15 +809,15 @@ func Parse(b []byte) (any, error) {
 	case tBar:
 		m = proto.Bar{Seq: r.int(), Slots: r.barSlots()}
 	case tPickPerk:
-		m = proto.PickPerk{Family: progress.Family(r.int()), At: r.int(), Choice: r.int()}
+		m = proto.PickPerk{Family: progress.Type(r.int()), At: r.int(), Choice: r.int()}
 	case tPickMastery:
-		m = proto.PickMastery{Family: progress.Family(r.int()), Choice: r.int()}
+		m = proto.PickMastery{Family: progress.Type(r.int()), Choice: r.int()}
 	case tPickLoadout:
-		pl := proto.PickLoadout{Family: progress.Family(r.int())}
+		pl := proto.PickLoadout{Family: progress.Type(r.int())}
 		copy(pl.Slots[:], r.take(len(pl.Slots)))
 		m = pl
 	case tProgress:
-		e := proto.Progress{XP: r.int(), Family: progress.Family(r.int()), For: proto.XPFor(r.int())}
+		e := proto.Progress{XP: r.int(), Family: progress.Type(r.int()), For: proto.XPFor(r.int())}
 		e.At = [3]float64{r.real(), r.real(), r.real()}
 		c, err := progress.ReadRecord(r.rest())
 		if err != nil {
@@ -819,7 +834,7 @@ func Parse(b []byte) (any, error) {
 	case tChunk:
 		m = proto.Chunk{At: r.cell(), Data: r.rest()}
 	case tPlayer:
-		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real(), Aim: r.real(), Weapon: progress.Family(r.int())}
+		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real(), Aim: r.real(), Weapon: progress.Type(r.int())}
 	case tGone:
 		m = proto.Gone{Who: r.int()}
 	case tStance:
@@ -829,31 +844,35 @@ func Parse(b []byte) (any, error) {
 	case tEntered:
 		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
-		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32)), Point: r.place(), Draw: r.int()}
+		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32)), Point: r.place(), Draw: r.int(),
+			Press: r.int(), Held: r.int(), Points: r.points()}
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
-		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Family: progress.Family(r.int()), Point: r.place()}
+		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Family: progress.Type(r.int()), Point: r.place(),
+			Press: r.int(), Held: r.int(), Points: r.points()}
 	case tSetWeapon:
-		m = proto.SetWeapon{Family: progress.Family(r.int())}
+		m = proto.SetWeapon{Family: progress.Type(r.int())}
 	case tWielded:
-		m = proto.Wielded{Who: r.int(), Family: progress.Family(r.int())}
+		m = proto.Wielded{Who: r.int(), Family: progress.Type(r.int())}
 	case tShot:
-		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real()}
+		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Type(r.int()), Skill: r.int(), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real(),
+			Twist: r.int(), Mix: r.id(), Mends: r.flag(), Width: r.real()}
 	case tShotEnded:
-		m = proto.ShotEnded{ID: r.int(), Pos: r.place()}
+		m = proto.ShotEnded{ID: r.int(), Pos: r.place(), Hit: r.int(), Thing: r.int(), Block: r.block()}
 	case tSpot:
-		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag(), Patch: r.flag(), Length: r.real(), Width: r.real(), Yaw: r.real()}
+		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Type(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag(), Patch: r.flag(), Length: r.real(), Width: r.real(), Yaw: r.real(),
+			Form: r.int(), Inner: r.real(), Arc: r.real(), Points: r.points(), Follow: r.int(), Chase: r.int(), Vel: r.place(), Twist: r.int(), Mix: r.id()}
 	case tMended:
 		m = proto.Mended{Who: r.int(), By: r.int(), Heal: r.int(), Health: r.int()}
 	case tEquip:
 		m = proto.Equip{Piece: r.piece()}
 	case tCraft:
-		m = proto.Craft{Slot: gear.Slot(r.int()), Line: gear.Line(r.int())}
+		m = proto.Craft{Slot: gear.Slot(r.int()), Line: gear.Line(r.int()), Weapon: progress.Type(r.int())}
 	case tUpgradePiece:
 		m = proto.UpgradePiece{Piece: r.piece()}
 	case tForge:
-		m = proto.Forge{Slot: gear.Slot(r.int()), Line: gear.Line(r.int())}
+		m = proto.Forge{Slot: gear.Slot(r.int()), Line: gear.Line(r.int()), Weapon: progress.Type(r.int())}
 	case tBreakDown:
 		m = proto.BreakDown{Piece: r.piece()}
 	case tGild:
@@ -878,7 +897,7 @@ func Parse(b []byte) (any, error) {
 		m = proto.DungeonState{Run: r.int(), Dungeon: r.id(), Phase: r.int(), Room: r.int(), Rooms: r.int(), From: r.real(), Until: r.real(),
 			Winds: r.int(), WindsMost: r.int()}
 	case tDungeonNote:
-		m = proto.DungeonNote{Note: r.int(), First: r.flag(), Challenge: r.id(), At: r.real(), Who: [2]int{r.int(), r.int()}, Name: r.name()}
+		m = proto.DungeonNote{Note: r.int(), First: r.flag(), Challenge: r.id(), At: r.real(), Who: [2]int{r.int(), r.int()}, Name: r.name(), Place: r.place()}
 	case tPartyAct:
 		m = proto.PartyAct{Act: r.int(), Who: r.int()}
 	case tParty:
@@ -892,7 +911,7 @@ func Parse(b []byte) (any, error) {
 				break
 			}
 			for range n {
-				lists[i] = append(lists[i], proto.PartyKeeper{Who: r.int(), Name: r.name(), Weapon: progress.Family(r.int()), Invited: r.flag()})
+				lists[i] = append(lists[i], proto.PartyKeeper{Who: r.int(), Name: r.name(), Weapon: progress.Type(r.int()), Invited: r.flag()})
 			}
 		}
 		m = proto.Party{Members: lists[0], Invites: lists[1], Keepers: lists[2]}
@@ -998,7 +1017,7 @@ func Parse(b []byte) (any, error) {
 	case tThing:
 		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real(), Level: r.int()}
 	case tHurt:
-		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), Weak: r.flag()}
+		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), Weak: r.flag(), Cause: r.int()}
 	case tSpar:
 		m = proto.Spar{Act: r.int()}
 	case tSparState:
@@ -1069,7 +1088,14 @@ func Parse(b []byte) (any, error) {
 	case tRefused:
 		m = Refused{Reason: Reason(r.byte())}
 	default:
-		return nil, fmt.Errorf("%w: its kind is %d", ErrMessage, b[0])
+		k := later.byKind[b[0]]
+		if k == nil {
+			return nil, fmt.Errorf("%w: its kind is %d", ErrMessage, b[0])
+		}
+		c := &codec{in: r}
+		if m = k.read(c); c.err != nil {
+			return nil, fmt.Errorf("%w: a message of kind %d: %v", ErrMessage, b[0], c.err)
+		}
 	}
 	if !r.done() {
 		return nil, fmt.Errorf("%w: a message of kind %d is too short or too long", ErrMessage, b[0])

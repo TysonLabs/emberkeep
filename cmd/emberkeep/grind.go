@@ -267,7 +267,7 @@ func (s *scene) drawBurstEdge(g *game) {
 
 // powerOf gives a keeper's Power for Character, from the one sum the
 // server uses for their health and harm (gear.Tuning.Might).
-func powerOf(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Character, hand progress.Family) int {
+func powerOf(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Character, hand progress.Type) int {
 	return t.Might(kit, c, hand, pt).Power()
 }
 

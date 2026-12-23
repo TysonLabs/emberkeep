@@ -104,7 +104,7 @@ the data shape, the code each one needs, and the build order.
 6. **Perks and masteries stay on the signature skill** for now (Season 1
    perks and masteries are unchanged). Perks for new skills and a choice
    of which skill to master are open (end of this file).
-7. **Every skill keeps the skill-shot rules v1** (design.md): only the five
+7. **Every skill keeps the skill-shot rules v1** (design.md): only the six
    shapes, the size floors, ranges up to 32 blocks, player projectiles at
    30 blocks a second, the friendly gold
    outline (sky blue and a plus for a heal or a ward), no friendly fire, no
@@ -331,7 +331,70 @@ a spot either acts on enemies (`harm`, `first_harm` or `slow`) or on
 friends (`heal`, `ward` or `revive`), never both. A spot on friends is
 told to the games with `Heal` set, so it is drawn sky blue with a plus.
 
-### weapons.json version 2
+## Shared parts (#480)
+
+**Built, and in use by no skill yet.** Each new kind of skill of the
+[combat storyboards](storyboards/README.md) is built once, for the Twists
+(#481, #482) and the new weapons (#469). Each is a field of weapons.json
+(still version 2: every field is optional). `internal/combat/parts.go`
+holds the types and the checks on load, and `internal/server/parts*.go`
+does them. The tests write each one as a data file would
+(`parts_test.go` in both).
+
+| Part | Field | What it does |
+|---|---|---|
+| A spot that moves | a spot's `follow`: `{"who": "user"}`, or `"enemy"` or `"way"` with `blocks_s` (0.5 to 6) | It stays round its user (an `at_self` spot), drifts after the nearest enemy, or crawls the way the blow faced until a solid block |
+| A spot that pushes | a spot's `push_blocks` (0.5 to 4) | Each tick pushes the enemies inside away from its middle (Hoop) |
+| Something at a spot's end | a spot's `end`: `{"harm"` or `"heal", "radius_blocks", "knock_blocks", "wave"}` | Once, as its time is over. No `radius_blocks` is the spot's own ground. Downpour is a spot of one second with only an end |
+| A shape that travels | a skill's `wave`: `{"length_blocks", "width_blocks", "aside"}` for a strip (aimed) or `{"from_blocks", "to_blocks"}` for a ring (self), with `blocks_s` and `thick_blocks` | Hits each enemy once as it passes. A strip stops at the first solid block. `knock_blocks` pushes along the way, or with `aside` out to the sides |
+| A shot that hops | a shot's `hops`: `{"count", "reach_blocks"}` | On to the nearest enemy it has not hit, with no solid block between |
+| A shot that returns | a shot's `returns` | From where it stops it flies to where its user is now, through everything, and hits each enemy on the way once more |
+| A shot that sticks | a shot's `sticks`: `{"seconds", "most"}`, and a self skill's `recall`: `{"speed_blocks_s", "width_blocks", "most_hits"}` | It leaves a mark in the creature or the ground; the recall flies every mark home, one enemy hit at most `most_hits` times |
+| A shot that mends | a shot's `mend`, with `harm` 0 | Heals the first hurt friend it meets, leaning toward them; enemies and whole friends let it pass |
+| Pull, toss | a skill's `pull_to_blocks` (1 to 4) and `toss_blocks` (0.5 to 5) | On a blow or an around hit; a toss on a `wave` or a `raise` too. In the air a creature does nothing, and it loses the attack it was winding up |
+| A move that goes up | a move's `up_blocks` (1 to 5) | The body leaves the ground (`physics.Input.Hop`, `combat.Step.Hop`), with the way ahead or straight up (`blocks` 0). It may go with `around` |
+| A short-lived solid thing | a skill's `raise`: a wall (`width_blocks`, `depth_blocks`) or a pillar (`radius_blocks`), at `range_blocks` or `ahead_blocks`, with `height_blocks`, `seconds` and `shots` (`"enemy"`, `"all"` or none) | Creatures go along it, not through it. One of 1.5 blocks or taller is cover from their blows. It is never a block, so it is never saved |
+| Thrown shots met | `{"does": "stop"`, `"turn"` or `"catch"}` as `shots` on a guard or a spot, or as a skill's `parry` with `arc_deg`, `radius_blocks` and `seconds` | A turned shot flies at its thrower for `harm`. A caught one becomes a `ward` for the nearest friend, or is kept (at most `most`) and thrown by the user's next basic shot |
+| A triangle | a skill's `stars`: `{"range_blocks", "apart_blocks", "seconds", "delay_s"}` | Each press puts a star down; the third closes the shape, and `delay_s` later all inside take the harm. The wait starts at the third |
+| Wander, sleep, no throwing | a spot's `wander_s`, `sleep`: `{"drowsy_s", "slow", "seconds"}` and `no_throw` | One spot makes each creature wander, or sleep, once. A hit wakes a sleeper, and so does a keeper who walks into it |
+| Hidden | a spot's `hide_s` | No creature picks a keeper inside as its target, until so long after they leave |
+| A speed boost | `haste`: `{"share", "seconds"}` on a spot or an around skill | Friends inside run faster. The fastest haste holds; they do not add up |
+
+Rules that hold for all of them:
+
+- **One spot never both heals and harms** (rule 9), its end counted too,
+  and a shot that mends harms nothing. `haste`, `hide_s` and `shots`
+  neither heal nor harm, so they go with either: Frost Path speeds
+  friends up on the ice that trips enemies, and is drawn as harm is, not
+  in sky blue.
+- A rooted creature and the end boss are not moved, tossed, muddled or
+  put to sleep. A Lullaby slows them while it lasts.
+- A shot an enemy has thrown is the seed of an attack with a `Lob`. It is
+  followed along the ground from its thrower to its circle. What meets it
+  ends that circle, and `Cancelled` when it was the attack's last.
+- The keeper's levels and gear change the harm, heals and wards in these
+  fields as in the others (`combat.Levelled`, `combat.Stronger`).
+- Nothing here is random, and nothing is saved.
+
+**What games are not told yet.** The server decides all of the above. A
+`Hurt` says what it came of (`Cause`) and a `ShotEnded` what it hit, but
+the server does not send these yet. Protocol 29 has messages for most of
+them (`internal/proto/fight.go`: `Status`, `Laid`, `SpotMoved`,
+`ShotTurned`, `LobStopped` and the others; see
+[the formats](quests.md)); the rest is the game's own code:
+
+- a haste (the game moves the body), and that a keeper is hidden;
+- a raised thing's height, so that a keeper meets it and can stand on it;
+  now a game sees its ground only, as a `Spot` with `Patch`;
+- where a spot that follows is now, the front of a wave, and the triangle
+  (`proto.Triangle`, a `Spot`'s form); a wave shows its whole
+  ground, and each star its own small circle;
+- wandering and sleep (their looks), the marks that stick, a parry that
+  is up and the shots a keeper keeps;
+- that one of several thrown shots is gone: the Splash's circle still
+  shows, and does nothing.
+
+## weapons.json version 2
 
 **Built (S1).**
 

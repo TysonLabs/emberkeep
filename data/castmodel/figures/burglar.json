@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "id": "polite_burglar",
+  "id": "burglar",
   "name": "The Polite Burglar",
   "note": "Thinks the ghost is haunting the house. Always wipes his feet and leaves a note. A flat cap, a mask, a neat bow tie and a bag with a patch. As tall as a keeper.",
   "skeleton": "giant",

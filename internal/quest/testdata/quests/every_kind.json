@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "note": "Every kind of step and every field once, for the tests of the reader. It is no quest for the game.",
+  "id": "every_kind",
+  "name": "Every Kind",
+  "chapter": "lessons",
+  "order": 1,
+  "giver": "pip",
+  "icon": "ember",
+  "needs": {"quests": ["late_book"], "level": 2, "weapon": "bow"},
+  "props": [
+    {"id": "lantern", "name": "a lantern", "model": "lantern", "spots": [
+      {"place": {"in": "keep", "id": "herb_nook"}, "does": "hops_away"}, {"place": {"in": "keep", "at": [1, 2, 3], "within": 3}}, {"place": {"in": "hearth", "at": [4, 0, 0]}}]},
+    {"id": "pot", "name": "a pot", "model": "pot", "spots": [{"place": {"in": "scene", "at": [8, 1, 8]}}]}
+  ],
+  "talks": [
+    {"id": "hello", "lines": [{"who": "pip", "text": "I explain things. It is mostly correct.", "speech": "pip_hello"}, {"who": "you", "text": "Hello!"}]},
+    {"id": "which", "lines": [{"who": "pip", "text": "Soup, or a nap?"}], "choices": [{"id": "soup", "text": "Soup!"}, {"id": "nap", "text": "A nap.", "then": "hello"}]}
+  ],
+  "steps": [
+    {"id": "s_talk", "kind": "talk", "objective": "Talk to Pip.", "icon": "talk", "before": "hello", "hints": {"nudge": "Pip is near.", "show": "Pip is in your hearth."}, "talk": {"who": "pip", "talk": "hello"}},
+    {"id": "s_go", "kind": "go", "objective": "Go home.", "icon": "home", "marker": {"in": "hearth"}, "hints": {"nudge": "It is warm there.", "show": "Follow the gold mark."}, "go": {"to": {"in": "hearth", "within": 6}}},
+    {"id": "s_find", "kind": "find", "objective": "Find three lanterns.", "icon": "lantern", "hints": {"nudge": "They glow.", "show": "Follow the gold mark."}, "find": {"prop": "lantern", "count": 3}},
+    {"id": "s_carry", "kind": "carry", "objective": "Bring a lantern to Pip.", "icon": "lantern", "hints": {"nudge": "One will do.", "show": "Follow the gold mark."}, "carry": {"prop": "lantern", "count": 1, "to": {"near": "pip"}}},
+    {"id": "s_use", "kind": "use", "objective": "Light two lanterns.", "icon": "lantern", "hints": {"nudge": "Press the use key.", "show": "Follow the gold mark."}, "use": {"prop": "lantern", "count": 2}},
+    {"id": "s_order", "kind": "order", "objective": "Light them small, tall, middle.", "icon": "lantern", "hints": {"nudge": "The small one is first.", "show": "One, three, two."}, "order": {"prop": "lantern", "spots": [1, 3, 2]}},
+    {"id": "s_match", "kind": "match", "objective": "Put each thing in its place.", "icon": "pot", "hints": {"nudge": "The pot is for the kitchen.", "show": "Follow the gold marks."}, "match": {"pairs": [{"prop": "pot", "to": {"in": "keep", "at": [0, 0, 0]}}, {"prop": "lantern", "to": {"in": "keep", "at": [5, 0, 5]}}]}},
+    {"id": "s_defeat", "kind": "defeat", "objective": "Calm three sproutlings.", "icon": "sword", "lend": "fire_staff", "hints": {"nudge": "They are in the garden.", "show": "Follow the gold mark."}, "defeat": {"foes": [{"kind": "sproutling", "count": 3, "name": "Grumpy Sproutling"}], "at": {"in": "keep", "at": [-168, 0, -42], "within": 24}}},
+    {"id": "s_protect", "kind": "protect", "objective": "Help Pip keep the lamp lit.", "icon": "shield", "hints": {"nudge": "Stay near Pip.", "show": "Stand by Pip."}, "protect": {"who": "pip", "at": {"in": "hearth"}, "waves": [[{"kind": "wolf", "count": 1}], [{"kind": "wolf", "count": 2}]]}},
+    {"id": "s_follow", "kind": "follow", "objective": "Walk with Pip.", "icon": "talk", "hints": {"nudge": "Pip waits for you.", "show": "Follow the gold mark."}, "follow": {"who": "pip", "path": [{"in": "hearth"}, {"in": "keep", "at": [0, 0, 180]}]}},
+    {"id": "s_chase", "kind": "chase", "objective": "Catch Pip.", "icon": "ember", "hints": {"nudge": "Pip is fast and not very clever.", "show": "Follow the gold mark."}, "chase": {"who": "pip", "path": [{"in": "keep", "at": [0, 0, 0]}, {"in": "keep", "at": [9, 0, 0]}], "catches": 2}},
+    {"id": "s_hold", "kind": "wear_or_hold", "objective": "Hold your bow.", "icon": "bow", "hints": {"nudge": "It is on your weapon wheel.", "show": "Open the wheel and pick the bow."}, "wear_or_hold": {"weapon": "bow"}},
+    {"id": "s_build", "kind": "build", "objective": "Build a small house.", "icon": "home", "hints": {"nudge": "Four walls and a roof.", "show": "A room, a door and a light."}, "build": {"checks": [{"what": "room", "count": 9}, {"what": "blocks", "count": 2, "of": ["planks"]}]}},
+    {"id": "s_choose", "kind": "choose", "objective": "Tell Pip what you want.", "icon": "talk", "hints": {"nudge": "Both are right.", "show": "Talk to Pip and pick one."}, "choose": {"who": "pip", "talk": "which"}},
+    {"id": "s_scene", "kind": "scene", "objective": "See what the Cook saw.", "icon": "pot", "hints": {"nudge": "Touch the light.", "show": "Follow the gold mark."}, "scene": {"id": "old_kitchen", "foes": [{"kind": "wolf", "count": 1}]}}
+  ],
+  "rewards": {"xp": 100, "weapon": "fire_staff", "keepsake": "night_light", "seats": ["cook"]},
+  "memories": [{"id": "warm", "name": "Warm", "text": "It was warm here once, and will be again."}]
+}
