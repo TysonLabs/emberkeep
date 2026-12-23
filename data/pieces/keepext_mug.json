@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "keepext_mug",
+  "size": [10, 8, 6],
+  "anchor": [2, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "h", "colour": "#ece8dc"},
+    {"key": "g", "colour": "#3f7f86"},
+    {"key": "t", "colour": "#644226"}
+  ],
+  "layers": [
+    ["gggggg....", "gggggg....", "gggggg....", "gggggg....", "gggggg....", "gggggg...."],
+    ["gggggg....", "gggggg....", "gggggg....", "gggggg....", "gggggg....", "gggggg...."],
+    ["gggggg....", "gggggg....", "gggggggggg", "gggggggggg", "gggggg....", "gggggg...."],
+    ["gggggg....", "gggggg....", "gggggggggg", "gggggggggg", "gggggg....", "gggggg...."],
+    ["hhhhhh....", "hhhhhh....", "hhhhhh..gg", "hhhhhh..gg", "hhhhhh....", "hhhhhh...."],
+    ["hhhhhh....", "hhhhhh....", "hhhhhh..gg", "hhhhhh..gg", "hhhhhh....", "hhhhhh...."],
+    ["gggggg....", "gggggg....", "ggttgggggg", "ggttgggggg", "gggggg....", "gggggg...."],
+    ["gggggg....", "gggggg....", "ggttgggggg", "ggttgggggg", "gggggg....", "gggggg...."]
+  ]
+}

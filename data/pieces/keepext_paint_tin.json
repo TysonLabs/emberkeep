@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "keepext_paint_tin",
+  "size": [12, 14, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d6a441"},
+    {"key": "i", "material": "iron"},
+    {"key": "w", "colour": "#ae804c"},
+    {"key": "s", "material": "stone_light"}
+  ],
+  "layers": [
+    ["ssssssss....", "ssssssss....", "ssssssss..aa", "ssssssss..aa", "ssssssss....", "ssssssss....", "ssssssss....", "ssssssss...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..aa", "ssssssss..aa", "ssssssss....", "ssssssss....", "ssssssss....", "ssssssss...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..aa", "ssssssss..aa", "ssssssss....", "ssssssss....", "ssssssss....", "ssssssss...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..aa", "ssssssss..aa", "ssssssss....", "ssssssss....", "ssssssss....", "ssssssss...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..ii", "ssssssss..ii", "ssssssss....", "ssssssss....", "ssssaass....", "ssssaass...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..ii", "ssssssss..ii", "ssssssss....", "ssssssss....", "ssssaass....", "ssssaass...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..ww", "ssssssss..ww", "ssssssss....", "ssssssss....", "ssssaass....", "ssssaass...."],
+    ["ssssssss....", "ssssssss....", "ssssssss..ww", "ssssssss..ww", "ssssssss....", "ssssssss....", "ssssaass....", "ssssaass...."],
+    ["iiiiiiii....", "iiiiiiii....", "iiaaaaii..ww", "iiaaaaii..ww", "iiaaaaii....", "iiaaaaii....", "iiiiaaii....", "iiiiaaii...."],
+    ["iiiiiiii....", "iiiiiiii....", "iiaaaaii..ww", "iiaaaaii..ww", "iiaaaaii....", "iiaaaaii....", "iiiiaaii....", "iiiiaaii...."],
+    ["............", "............", "..........ww", "..........ww", "............", "............", "............", "............"],
+    ["............", "............", "..........ww", "..........ww", "............", "............", "............", "............"],
+    ["............", "............", "..........ww", "..........ww", "............", "............", "............", "............"],
+    ["............", "............", "..........ww", "..........ww", "............", "............", "............", "............"]
+  ]
+}
