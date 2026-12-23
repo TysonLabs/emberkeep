@@ -89,5 +89,7 @@ the 32 hundredths of what is built, and **Medium in the north ward then holds
 - No picture has been taken in the real game, by day or by night, and no frame
   time was measured. The look was checked in a plain software render, which
   has no lamps, no sun and no shadows.
-- The gallery, the towers and the hidden rooms are dark. More lanterns are
-  blocks, and so are the Keep's to add.
+- The towers and the hidden rooms have few lanterns. More are blocks, and
+  so are the Keep's to add. The gallery has a torch between every two
+  larders since the wave 2 fixes, and all of them have the Keep's light
+  indoors ([The Keep's own light](detail.md#the-keeps-own-light)).

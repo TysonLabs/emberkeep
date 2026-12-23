@@ -304,6 +304,19 @@ func (h House) DoorAt(x, z int) bool {
 	return x == h.Max[0]-1 && abs(2*z+1-(h.Min[1]+h.Max[1])) <= 2
 }
 
+// BesideDoor reports whether the column is next to the doorway along its
+// wall. A timber house has no window there: its frame would run into the
+// doorway's, and the open door has nowhere to stand.
+func (h House) BesideDoor(x, z int) bool {
+	if h.Stone || h.DoorAt(x, z) {
+		return false
+	}
+	if h.Door == "north" || h.Door == "south" {
+		return h.DoorAt(x-1, z) || h.DoorAt(x+1, z)
+	}
+	return h.DoorAt(x, z-1) || h.DoorAt(x, z+1)
+}
+
 // Stack gives the lowest column of a house's chimney, which is two
 // blocks square: in the middle of a gable, against the upper storey. It
 // is the west gable of a house whose ridge runs east, and the north
@@ -369,7 +382,7 @@ func (h House) spans(out emit) {
 				b = frame
 			case !upper && k == 0:
 				b = world.KeepStoneDark // the stone sill
-			case !upper && a%4 == 2 && k >= 2 && k < 4:
+			case !upper && a%4 == 2 && k >= 2 && k < 4 && !h.BesideDoor(x, z):
 				b = world.LitWindow
 			case upper && (a/4)%2 == 0 && a%4 == 2 && k >= 2 && k < 4:
 				b = world.LitWindow

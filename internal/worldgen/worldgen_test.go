@@ -17,7 +17,7 @@ var (
 	three     = New(testSeed, 3)
 	land      = sync.OnceValue(func() *world.World { return three.Generate() })
 	two       = sync.OnceValue(func() *world.World { return New(testSeed, 2).Generate() })
-	isRoadTop = map[world.BlockID]bool{world.Dirt: true, world.Planks: true, world.Brick: true}
+	isRoadTop = map[world.BlockID]bool{world.Dirt: true, world.Planks: true, world.Flagstone: true}
 )
 
 func isTree(b world.BlockID) bool { return b == world.Log || b == world.Leaves }
@@ -271,7 +271,7 @@ func TestColumnsMatchTheLand(t *testing.T) {
 		hearth := three.placed(hex) && math.Hypot(float64(x)+0.5-cx, float64(z)+0.5-cz) < 4
 		switch top {
 		case world.Grass, world.Sand, world.Stone:
-		case world.Dirt, world.Planks, world.Brick:
+		case world.Dirt, world.Planks, world.Flagstone:
 			if kind == Fog {
 				t.Fatalf("column (%d,%d) is fogged land with a road or hearth: %v", x, z, top)
 			}
@@ -322,7 +322,7 @@ func TestColumnsMatchTheLand(t *testing.T) {
 			}
 		}
 	})
-	for _, b := range []world.BlockID{world.Grass, world.Sand, world.Stone, world.Dirt, world.Planks, world.Brick} {
+	for _, b := range []world.BlockID{world.Grass, world.Sand, world.Stone, world.Dirt, world.Planks, world.Flagstone} {
 		if tops[b] == 0 {
 			t.Errorf("no column has a %v surface", b)
 		}
@@ -351,6 +351,9 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 		}
 		h := groundOf(x, z)
 		fx, fz := float64(x)+0.5, float64(z)+0.5
+		if w.At(x, h-1, z) == world.Flagstone && three.KindAt(x, z) == Heart {
+			return // the Keep's own paving, not the land's
+		}
 		if b := w.At(x, h-1, z); isRoadTop[b] || b == world.Stone && three.onRim(g, g.At(fx, fz), fx, fz) {
 			road[col{x, z}] = h
 		}
@@ -564,7 +567,7 @@ func TestHearths(t *testing.T) {
 		if h-1 <= WaterLevel {
 			t.Errorf("the hearth of hexagon %d is at height %d, not above the water", n, h)
 		}
-		if w.At(x, h-1, z) != world.Brick || w.At(x, h, z) != world.Embers || w.At(x+1, h, z) != world.Log || w.At(x, h+1, z) != world.Air {
+		if w.At(x, h-1, z) != world.Flagstone || w.At(x, h, z) != world.Embers || w.At(x+1, h, z) != world.Log || w.At(x, h+1, z) != world.Air {
 			t.Errorf("hexagon %d has no hearth at its middle, burning (#400)", n)
 		}
 		if w.At(x+2, h, z) != world.Stone || w.At(x, h, z-2) != world.Stone {
@@ -580,7 +583,7 @@ func TestHearths(t *testing.T) {
 	// A fogged hexagon has none.
 	fx, fz := g.Centre(hexgrid.Place(4))
 	x, z := int(fx), int(fz)
-	if h := groundOf(x, z); w.At(x, h-1, z) == world.Brick || w.At(x, h, z) == world.Embers {
+	if h := groundOf(x, z); w.At(x, h-1, z) == world.Flagstone || w.At(x, h, z) == world.Embers {
 		t.Error("a fogged hexagon has a hearth")
 	}
 }
@@ -593,7 +596,7 @@ func TestTrees(t *testing.T) {
 			return
 		}
 		h := groundOf(x, z)
-		if w.At(x, h-1, z) == world.Brick {
+		if w.At(x, h-1, z) == world.Flagstone {
 			return // the hearth's logs are not a tree
 		}
 		for y := h; y < world.WorldSizeY; y++ {

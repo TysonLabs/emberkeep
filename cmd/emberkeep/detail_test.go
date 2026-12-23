@@ -542,8 +542,8 @@ func TestAFramesUploadsStayWithinTheBudget(t *testing.T) {
 			}
 			for _, c := range cells {
 				dc := f.v.cells[c]
-				if dc.shown() && len(dc.shell) != 4 {
-					t.Fatalf("%v: a cell is drawn with %d of its 4 arrays", q, len(dc.shell))
+				if n := runQuads(dc.shell); dc.shown() && n != quads {
+					t.Fatalf("%v: a cell is drawn with %d of its %d quads", q, n, quads)
 				}
 			}
 		}
@@ -600,11 +600,11 @@ func TestTheLevelFollowsTheDistanceWithoutFlicker(t *testing.T) {
 		<-gate
 		return inner(ctx, w, in, chunk, jobs)
 	}
-	shell := dc.shell[0].VaoID
+	shell := dc.shell[0].mesh.gpu.VaoID
 	f.frame(at(60))
 	for range 3 {
 		f.frame(at(60))
-		if !dc.shown() || dc.level != detail.Full || dc.shell[0].VaoID != shell {
+		if !dc.shown() || dc.level != detail.Full || dc.shell[0].mesh.gpu.VaoID != shell {
 			t.Fatal("the cell flickered while its next level was made")
 		}
 	}
@@ -613,18 +613,18 @@ func TestTheLevelFollowsTheDistanceWithoutFlicker(t *testing.T) {
 	if len(asked) != 1 || asked[0].Level != detail.Fine || asked[0].Parts != detail.PartPlaced {
 		t.Fatalf("from Full to Fine the job was %+v, want the pieces alone at Fine", asked)
 	}
-	if dc.level != detail.Fine || dc.shell[0].VaoID != shell || f.card.sent != sent {
+	if dc.level != detail.Fine || dc.shell[0].mesh.gpu.VaoID != shell || f.card.sent != sent {
 		t.Fatalf("at 60 blocks: level %v; the shell was sent again: %v", dc.level, f.card.sent != sent)
 	}
 	// Back inside Full's reach it is finer at once.
 	f.settle(at(47))
-	if dc.level != detail.Full || dc.shell[0].VaoID != shell {
+	if dc.level != detail.Full || dc.shell[0].mesh.gpu.VaoID != shell {
 		t.Fatalf("at 47 blocks the cell is %v", dc.level)
 	}
 	// Coarse has a shell of its own, and beyond every reach the cell is
 	// plain again, with nothing left on the card.
 	f.settle(at(150))
-	if dc.level != detail.Coarse || !dc.shown() || dc.shell[0].VaoID == shell {
+	if dc.level != detail.Coarse || !dc.shown() || dc.shell[0].mesh.gpu.VaoID == shell {
 		t.Fatalf("at 150 blocks the cell is %v", dc.level)
 	}
 	f.settle(at(199))
@@ -1164,7 +1164,7 @@ func TestSheetsAreDrawnOnlyTowardsACellThatIsNotInDetail(t *testing.T) {
 	if f.v.joins(west, 0) {
 		t.Error("the next cell is plain: the sheets towards it are not drawn")
 	}
-	if f.card.live >= live || east.quads() != 0 {
+	if f.card.live != live || east.quads() != 0 || f.v.quads != west.quads() { // the two share their mesh
 		t.Errorf("a forgotten cell keeps %d quads; %d meshes on the card, %d before", east.quads(), f.card.live, live)
 	}
 	f.v.forget([]detail.Cell{west.cell})

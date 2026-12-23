@@ -111,7 +111,7 @@ func TestCoverStaysWithinItsLimitAtEachQuality(t *testing.T) {
 		low  bool
 	}
 	quads := map[made]int{}
-	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
+	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High, detail.Ultra} {
 		p := coverPolicyFor(q)
 		for _, v := range []struct {
 			name string
@@ -142,6 +142,19 @@ func TestCoverStaysWithinItsLimitAtEachQuality(t *testing.T) {
 	}
 	if p := coverPolicyFor(detail.Off); p != (coverPolicy{}) {
 		t.Errorf("with Detail off cover is drawn: %+v", p)
+	}
+}
+
+// A finer setting never shows less ground cover than the one under it:
+// Ultra once had no numbers of its own and so drew none.
+func TestCoverReachesFartherWithEachQuality(t *testing.T) {
+	was := coverPolicyFor(detail.Off)
+	for q := detail.Off + 1; q <= detail.Ultra; q++ {
+		p := coverPolicyFor(q)
+		if p.far <= 0 || p.far < was.far || p.fine < was.fine && q > detail.Low || p.most < was.most {
+			t.Errorf("%v has cover %+v, less than %+v at %v", q, p, was, q-1)
+		}
+		was = p
 	}
 }
 

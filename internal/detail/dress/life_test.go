@@ -77,7 +77,7 @@ func TestLifeFitsItsShare(t *testing.T) {
 		b.LifePiece(l.lib.Piece(name), [3]float32{}, 0, [3]uint8{}, 0)
 		animals += b.Quads()
 	}
-	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
+	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High, detail.Ultra} {
 		reach, _, _, chimneys := LifeReach(q)
 		made := map[[3]int]int{}
 		most := 0
@@ -112,6 +112,23 @@ func TestLifeFitsItsShare(t *testing.T) {
 	}
 	if n := l.Patch(w, lifeChunkOf(keepMid, plan.Base(), keepMid+170), detail.Off, lifeEven, nil).Quads(); n != 0 {
 		t.Errorf("with detail off a patch has %d quads", n)
+	}
+}
+
+// A finer setting never shows less life than the one under it: Ultra once
+// had no numbers of its own and so drew none.
+func TestLifeReachesFartherWithEachQuality(t *testing.T) {
+	var was [4]int
+	for q := detail.Off + 1; q <= detail.Ultra; q++ {
+		var now [4]int
+		now[0], now[1], now[2], now[3] = LifeReach(q)
+		for i := range now {
+			if now[i] <= 0 || now[i] < was[i] {
+				t.Errorf("%v has the reaches %v, less than %v at %v", q, now, was, q-1)
+				break
+			}
+		}
+		was = now
 	}
 }
 

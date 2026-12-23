@@ -253,7 +253,7 @@ when the program starts: a built-in file with a mistake stops it.
   the seed for the whole world, so land placed later meets land placed
   earlier.
 - **Hearths.** The ground at the middle of each plot is
-  level, at least one block above the water, with a brick floor, a ring of
+  level, at least one block above the water, with a floor of flagstones, a ring of
   stones and logs (`Land.Hearths`). The Heart's hearth stands on the
   Keep's stone in the Hearthyard (`Land.KeepHearth`, the plan's
   `hearth`). The Heart's rings and fogged hexagons have none.

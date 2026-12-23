@@ -39,7 +39,7 @@ const version = 3
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 9 // 9: a chimney leaves its house's door free (#459)
+const generator = 10 // 10: a torch between every two larders, no window against a house's doorway, and the first giant's kinder face (#459)
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water

@@ -3,7 +3,9 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"maps"
 	"math"
+	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -816,90 +818,119 @@ func drawLoop(scale float32, box ui.Rect, c color.RGBA) {
 
 // --- Props in the world ---
 
-// The props' colours. A glowcap and a lit lantern are drawn unlit, so
-// they glow in the dim; glass is pale and see-through.
+// The props' colours: glass is pale and see-through.
 var (
-	glassInk   = color.RGBA{0xCF, 0xEE, 0xF2, 0x55}
-	frameInk   = color.RGBA{0x6E, 0x55, 0x3A, 0xFF}
-	brokenInk  = color.RGBA{0xCF, 0xEE, 0xF2, 0x99}
-	lanternInk = color.RGBA{0x3A, 0x33, 0x2C, 0xFF}
-	litInk     = color.RGBA{0xFF, 0xD2, 0x7A, 0xFF}
-	unlitInk   = color.RGBA{0x55, 0x4E, 0x46, 0xFF}
-	stemInk    = color.RGBA{0xE8, 0xE0, 0xC8, 0xFF}
-	capInk     = color.RGBA{0x7C, 0xF0, 0xD8, 0xFF}
-	capGlow    = color.RGBA{0x7C, 0xF0, 0xD8, 0x30}
-	woodInk    = color.RGBA{0x8A, 0x5A, 0x32, 0xFF}
-	lidInk     = color.RGBA{0xA8, 0x70, 0x40, 0xFF}
-	claspInk   = color.RGBA{0xD9, 0xA4, 0x41, 0xFF}
-	leafInk    = color.RGBA{0x4C, 0x9A, 0x3C, 0xFF}
+	glassInk  = color.RGBA{0xCF, 0xEE, 0xF2, 0x55}
+	frameInk  = color.RGBA{0x6E, 0x55, 0x3A, 0xFF}
+	brokenInk = color.RGBA{0xCF, 0xEE, 0xF2, 0x99}
+	capHalo   = color.RGBA{0x7C, 0xF0, 0xD8, 0x48}
+	litHalo   = color.RGBA{0xFF, 0xD2, 0x7A, 0x50}
+	woodInk   = color.RGBA{0x8A, 0x5A, 0x32, 0xFF}
+	lidInk    = color.RGBA{0xA8, 0x70, 0x40, 0xFF}
+	claspInk  = color.RGBA{0xD9, 0xA4, 0x41, 0xFF}
 )
 
-// flowerInks are the flowers' colours, picked by each flower's place.
-var flowerInks = []color.RGBA{
-	{0xF4, 0xA6, 0xC8, 0xFF}, {0xFF, 0xE0, 0x6A, 0xFF}, {0xB8, 0x9C, 0xF0, 0xFF}, {0xFF, 0xFF, 0xFF, 0xFF},
+// flowerPieces are what grows where the server puts a flower, picked by
+// the flower's place: a block of blooms, as in the meadows.
+var flowerPieces = [...]string{"hearthyard_blooms_gold", "hearthyard_blooms_red", "hearthyard_blooms_violet", "hearthyard_blooms_white"}
+
+// coldFrame reports whether a pane is a cold frame in a bed: those look
+// along z, and the panes of the walls along x.
+func coldFrame(p proto.Prop) bool {
+	return dungeon.PropKind(p.Kind) == dungeon.Pane && math.Abs(math.Sin(p.Yaw)) > 0.7
 }
 
-// drawProps draws a dungeon's props in the 3D scene.
-func drawProps(props map[int]proto.Prop) {
-	v := func(x, y, z float64) rl.Vector3 { return rl.NewVector3(float32(x), float32(y), float32(z)) }
-	across := func(yaw float64) bool { return math.Abs(math.Sin(yaw)) > 0.7 } // its face looks along z
-	// Glass last, so what is behind it shows through.
-	for _, p := range props {
-		x, y, z := p.Pos[0], p.Pos[1], p.Pos[2]
+// dungeonPieces gives the props that are pieces, in the order of their
+// ids: the flowers, the glowcaps, the lanterns and the cold frames.
+func dungeonPieces(props map[int]proto.Prop) []setPiece {
+	var out []setPiece
+	for _, id := range slices.Sorted(maps.Keys(props)) {
+		p := props[id]
+		t := setPiece{at: p.Pos, turn: int(math.Abs(p.Pos[0]*7+p.Pos[2]*5)) % 4}
 		switch dungeon.PropKind(p.Kind) {
 		case dungeon.Lantern:
-			ink := unlitInk
-			if p.State != 0 {
-				ink = litInk
-			}
-			rl.DrawCube(v(x, y+0.5, z), 0.28, 0.08, 0.28, lanternInk)
-			rl.DrawCube(v(x, y+0.28, z), 0.22, 0.36, 0.22, ink)
-			rl.DrawCube(v(x, y+0.06, z), 0.3, 0.08, 0.3, lanternInk)
-			if p.State != 0 {
-				rl.DrawSphere(v(x, y+0.28, z), 0.45, color.RGBA{0xFF, 0xD2, 0x7A, 0x30})
-			}
+			t.name, t.out = "trees_lantern", p.State == 0
 		case dungeon.Glowcap:
-			tall := 0.35 + 0.15*math.Abs(math.Sin(float64(p.ID)))
-			rl.DrawCube(v(x, y+tall/2, z), 0.1, float32(tall), 0.1, stemInk)
-			rl.DrawCube(v(x, y+tall, z), 0.42, 0.14, 0.42, capInk)
-			rl.DrawSphere(v(x, y+tall, z), 0.5, capGlow)
-		case dungeon.Chest:
-			rl.DrawCube(v(x, y+0.3, z), 0.9, 0.6, 0.6, woodInk)
-			if p.State == 0 {
-				rl.DrawCube(v(x, y+0.66, z), 0.94, 0.14, 0.64, lidInk)
-			} else {
-				rl.DrawCube(v(x, y+0.95, z+0.3), 0.94, 0.6, 0.1, lidInk) // the lid is up
-			}
-			rl.DrawCube(v(x, y+0.45, z-0.31), 0.16, 0.2, 0.04, claspInk)
+			t.name = "halls_glowcap"
 		case dungeon.Flower:
-			ink := flowerInks[int(math.Abs(x*7+z*3))%len(flowerInks)]
-			rl.DrawCube(v(x, y+0.2, z), 0.05, 0.4, 0.05, leafInk)
-			rl.DrawCube(v(x, y+0.42, z), 0.2, 0.12, 0.2, ink)
+			// Beds of one colour, some blocks wide, and not one in each.
+			bed := propHash(int(p.Pos[0])/4, int(p.Pos[2])/4)
+			t.name, t.middle = flowerPieces[bed%uint32(len(flowerPieces))], true
+		case dungeon.Pane:
+			if !coldFrame(p) {
+				continue
+			}
+			t.name, t.turn = "halls_cold_frame", 0
+			if p.State != 0 {
+				t.name = "halls_cold_frame_broken"
+			}
+		default:
+			continue
 		}
+		out = append(out, t)
 	}
+	return out
+}
+
+// propHash mixes a place into 32 bits.
+func propHash(x, z int) uint32 {
+	h := uint32(x)*0x9e3779b1 ^ uint32(z)*0x85ebca6b
+	h ^= h >> 15
+	h *= 0x2c1b3c6d
+	return h ^ h>>12
+}
+
+// drawDungeonProps draws a dungeon's props in the 3D scene.
+func (s *scene) drawDungeonProps(lens rl.Camera3D, props map[int]proto.Prop) {
+	s.dpieces.draw(dungeonPieces(props))
+	v := func(x, y, z float64) rl.Vector3 { return rl.NewVector3(float32(x), float32(y), float32(z)) }
 	for _, p := range props {
-		if dungeon.PropKind(p.Kind) != dungeon.Pane {
+		if dungeon.PropKind(p.Kind) != dungeon.Chest {
 			continue
 		}
 		x, y, z := p.Pos[0], p.Pos[1], p.Pos[2]
-		wide, tall := 2.6, 3.0
-		if across(p.Yaw) {
-			wide, tall = 1.6, 1.0 // a cold frame in a bed
+		rl.DrawCube(v(x, y+0.3, z), 0.9, 0.6, 0.6, woodInk)
+		if p.State == 0 {
+			rl.DrawCube(v(x, y+0.66, z), 0.94, 0.14, 0.64, lidInk)
+		} else {
+			rl.DrawCube(v(x, y+0.95, z+0.3), 0.94, 0.6, 0.1, lidInk) // the lid is up
 		}
-		sx, sz := 0.08, wide
-		if across(p.Yaw) {
-			sx, sz = wide, 0.08
+		rl.DrawCube(v(x, y+0.45, z-0.31), 0.16, 0.2, 0.04, claspInk)
+	}
+	// Glass after what is solid, so what is behind it shows through.
+	for _, p := range props {
+		if dungeon.PropKind(p.Kind) != dungeon.Pane || coldFrame(p) {
+			continue
 		}
+		x, y, z := p.Pos[0], p.Pos[1], p.Pos[2]
+		const wide, tall = 2.6, 3.0
 		if p.State != 0 {
 			// Broken: the frame, and a shard or two at its foot.
-			rl.DrawCubeWires(v(x, y+tall/2, z), float32(sx), float32(tall), float32(sz), frameInk)
+			rl.DrawCubeWires(v(x, y+tall/2, z), 0.08, tall, wide, frameInk)
 			rl.DrawCube(v(x+0.2, y+0.04, z+0.1), 0.3, 0.04, 0.2, brokenInk)
 			rl.DrawCube(v(x-0.3, y+0.04, z-0.2), 0.2, 0.04, 0.25, brokenInk)
 			continue
 		}
-		rl.DrawCube(v(x, y+tall/2, z), float32(sx), float32(tall), float32(sz), glassInk)
-		rl.DrawCubeWires(v(x, y+tall/2, z), float32(sx), float32(tall), float32(sz), frameInk)
+		rl.DrawCube(v(x, y+tall/2, z), 0.08, tall, wide, glassInk)
+		rl.DrawCubeWires(v(x, y+tall/2, z), 0.08, tall, wide, frameInk)
 	}
+	// The soft light in the air round what glows.
+	tex := s.glow()
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthMask()
+	rl.BeginBlendMode(rl.BlendAdditive)
+	for _, p := range props {
+		at := v(p.Pos[0], p.Pos[1]+0.45, p.Pos[2])
+		switch {
+		case dungeon.PropKind(p.Kind) == dungeon.Glowcap:
+			rl.DrawBillboard(lens, tex, at, 1.7, capHalo)
+		case dungeon.PropKind(p.Kind) == dungeon.Lantern && p.State != 0:
+			rl.DrawBillboard(lens, tex, at, 1.7, litHalo)
+		}
+	}
+	rl.DrawRenderBatchActive()
+	rl.EndBlendMode()
+	rl.EnableDepthMask()
 }
 
 // --- Pictures ---
