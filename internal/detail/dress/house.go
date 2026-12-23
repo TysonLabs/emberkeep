@@ -68,6 +68,9 @@ func houses(s detail.Site) []detail.Place {
 	}
 	var out []detail.Place
 	for _, h := range s.Plan.Yard.Houses {
+		if _, hall := fourhallsNames[h.Name]; hall {
+			continue // the ward's stone halls are a place of their own
+		}
 		out = append(out, houseNew(h, s))
 	}
 	return out

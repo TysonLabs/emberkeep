@@ -9,6 +9,7 @@
 | [Trees and the forest floor](trees.md) | How the trees of #459 are drawn: bark, leaves, roots, the mice's doors, the Keep's five named trees and the floor of a wood, and what they cost |
 | [Roads, lanes and bridges](roads.md) | How the Rim Road, the lanes, the Causeway, the climb and the sky bridges are dressed (#459): the ring stones that get warmer, the eighteen lanes' signs, the Ember Rose, and what stands where |
 | [Fine detail: dungeons and grounds](detail-halls.md) | How the dungeons' rooms and the training grounds are dressed: the rules that keep a fight's floor readable, what each place says, how the rooms are found, and what it costs in quads |
+| [The ward buildings, in fine detail](detail-ward-buildings.md) | What fine detail draws on the barracks, the armoury, the library and the chapel, inside and out; the recipe `fourhalls`, its rules, its cost in quads and its checks |
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |

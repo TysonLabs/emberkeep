@@ -889,11 +889,12 @@ change that registers the type.
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
 Keep about every block where two boxes overlap (`Set.Claimers`): today
-22 places, 4 overlapping pairs, no block claimed twice.
+389 places, 438 overlapping pairs, no block claimed twice.
 
 | Place | Box | Owner |
 |---|---|---|
-| Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| Each house of the Keep's plan that the `house` recipe dresses (18 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| The barracks, the armoury, the library and the chapel on the middle ward, recipe `fourhalls` (4) | Its own box, as a house's. `house.go` leaves these four out by name | The ward buildings ([their page](detail-ward-buildings.md)) |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
