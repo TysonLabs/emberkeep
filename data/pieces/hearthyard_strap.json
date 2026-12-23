@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_strap",
+  "size": [12, 10, 1],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "iron"},
+    {"key": "b", "colour": "#4a4a52"}
+  ],
+  "layers": [
+    [
+      "............"
+    ],
+    [
+      "............"
+    ],
+    [
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aabbaaaabbaa"
+    ],
+    [
+      "aabbaaaabbaa"
+    ],
+    [
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "............"
+    ],
+    [
+      "............"
+    ]
+  ]
+}

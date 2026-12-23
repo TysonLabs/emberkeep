@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_pennants_blue",
+  "size": [40, 8, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#547cab", "sway": true},
+    {"key": "b", "colour": "#be5240", "sway": true}
+  ],
+  "layers": [
+    [
+      "....aa......bb......aa......bb......aa.."
+    ],
+    [
+      "....aa......bb......aa......bb......aa.."
+    ],
+    [
+      "...aaaa....bbbb....aaaa....bbbb....aaaa."
+    ],
+    [
+      "...aaaa....bbbb....aaaa....bbbb....aaaa."
+    ],
+    [
+      "..aaaaaa..bbbbbb..aaaaaa..bbbbbb..aaaaaa"
+    ],
+    [
+      "..aaaaaa..bbbbbb..aaaaaa..bbbbbb..aaaaaa"
+    ],
+    [
+      "..aaaaaa..bbbbbb..aaaaaa..bbbbbb..aaaaaa"
+    ],
+    [
+      "..aaaaaa..bbbbbb..aaaaaa..bbbbbb..aaaaaa"
+    ]
+  ]
+}

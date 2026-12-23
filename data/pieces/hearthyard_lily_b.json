@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_lily_b",
+  "size": [9, 1, 9],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2c6430"},
+    {"key": "b", "colour": "#3d8436"}
+  ],
+  "layers": [
+    [
+      "..aaaaa..",
+      ".aaaaaaa.",
+      "aaaaaa...",
+      "aaaaa....",
+      "aaaabbbbb",
+      "aaaaaaaaa",
+      "aaaaaaaaa",
+      ".aaaaaaa.",
+      "..aaaaa.."
+    ]
+  ]
+}

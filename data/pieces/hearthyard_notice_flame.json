@@ -1,0 +1,158 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_notice_flame",
+  "size": [28, 34, 2],
+  "anchor": [14, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e9dfc4"},
+    {"key": "b", "colour": "#d2c5a2"},
+    {"key": "c", "colour": "#c98f26"},
+    {"key": "d", "colour": "#dda63e"},
+    {"key": "e", "colour": "#5a7a3a"},
+    {"key": "f", "colour": "#8d8b88"},
+    {"key": "g", "colour": "#26221f"},
+    {"key": "h", "colour": "#e4782c"},
+    {"key": "i", "colour": "#faba48"},
+    {"key": "j", "colour": "#fff0b0"},
+    {"key": "k", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "....aaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "...aaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bb........................"
+    ],
+    [
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ".bbb................ccccc..."
+    ],
+    [
+      "aaabbbbbbbbbbaaaaaaaaaaaaaaa",
+      "....................cdddc..."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "....................cdddc..."
+    ],
+    [
+      "aaabbbbbbbbbbbbbbaaaaaaaaaaa",
+      "....................cdddc..."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "....................ccccc..."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaeefffffffeeeaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaafffffffaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaafffffaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaffgffaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaafffffaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaafffffaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaffgffaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaafffffaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaafffffffaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaahihaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaahijihaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaahijihaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaahiihaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaahihaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaahhaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaahaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ".............kk............."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ".............kk............."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "............................"
+    ]
+  ]
+}

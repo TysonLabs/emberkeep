@@ -1,0 +1,59 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_bench_book",
+  "size": [20, 3, 12],
+  "anchor": [10, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3f6491"},
+    {"key": "b", "colour": "#e9dfc4"},
+    {"key": "c", "colour": "#d6a83e"},
+    {"key": "d", "colour": "#8fbcd8"},
+    {"key": "e", "colour": "#547cab"},
+    {"key": "f", "colour": "#dda63e"}
+  ],
+  "layers": [
+    [
+      "a..........a........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba.cdc.cdc",
+      "abbbbbbbbbba........",
+      "abbbbbbbbbba........",
+      "a..........a........"
+    ],
+    [
+      "aaaaaeeaaaaa........",
+      "aaaaaeeaaaaa........",
+      "aaffaeeaaaaa........",
+      "aaffaeeaaaaa........",
+      "aaaaaeeaaaaa.c.....c",
+      "aaaaaeeaaaaa.c.....c",
+      "aaaaaeeaaaaa.c.....c",
+      "aaaaaeeaaaaa.c.....c",
+      "aaaaaeeaaaaa.ccccccc",
+      "aaaaaeeaaaaa........",
+      "aaaaaeeaaaaa........",
+      "aaaaaeeaaaaa........"
+    ],
+    [
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee.............",
+      ".....ee............."
+    ]
+  ]
+}

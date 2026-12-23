@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_coping_lip",
+  "size": [16, 4, 2],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5c5a5a"},
+    {"key": "b", "colour": "#86837e"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaaa.",
+      "................"
+    ],
+    [
+      "aaaaaaaaaaaaaaa.",
+      "................"
+    ],
+    [
+      "bbbbbbbbbbbbbbb.",
+      "bbbbbbbbbbbbbbb."
+    ],
+    [
+      "bbbbbbbbbbbbbbb.",
+      "bbbbbbbbbbbbbbb."
+    ]
+  ]
+}

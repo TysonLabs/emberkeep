@@ -1,0 +1,63 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_paper_kitten",
+  "size": [14, 15, 1],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#f1ebdc"},
+    {"key": "b", "colour": "#e08a3a"},
+    {"key": "c", "colour": "#f4efe6"},
+    {"key": "d", "colour": "#be5240"},
+    {"key": "e", "colour": "#eec0cc"},
+    {"key": "f", "colour": "#26221f"},
+    {"key": "g", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aabbbbbbaaaaaa"
+    ],
+    [
+      "aabccbbbbbaaaa"
+    ],
+    [
+      "aabccbbbaabbaa"
+    ],
+    [
+      "aabbbbbbaaabaa"
+    ],
+    [
+      "aaabbbbaaadaaa"
+    ],
+    [
+      "aabbbbbbadddaa"
+    ],
+    [
+      "aabbebbbadadaa"
+    ],
+    [
+      "aabfbfbbaaaaaa"
+    ],
+    [
+      "aabbbbbbaaaaaa"
+    ],
+    [
+      "aabbaabbaaaaaa"
+    ],
+    [
+      "aabaaaabaaaaaa"
+    ],
+    [
+      "aaaaaaggaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}
