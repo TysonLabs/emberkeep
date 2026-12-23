@@ -348,6 +348,42 @@ func TestSkillsAreHeardWhereTheyAre(t *testing.T) {
 	wants(t, h.take(), "skills.burning_ground_end")
 }
 
+// The effects are told of a skill round the feet from its blow's start, for
+// its gather (#479). It is heard to hit when it hits, and not before.
+func TestASkillRoundTheFeetIsHeardWhenItHits(t *testing.T) {
+	checked := 0
+	for _, f := range []progress.Family{progress.SwordShield, progress.FireStaff} {
+		w := combat.Of(f)
+		for i := range w.Skills {
+			s := &w.Skills[i]
+			if !(s.Around > 0) {
+				continue
+			}
+			checked++
+			g := fighter()
+			setNow(g, 100)
+			h, frame := listening(t, g)
+			frame(1.0 / 60)
+			h.take()
+			hit := "skills." + skillLooks[s.ID].around + "_hit"
+			g.flashAround(me, 7, g.player.Pos, s)
+			for at := 0.0; at < s.Act.HitTime()-0.05; at += 1.0 / 60 {
+				frame(1.0 / 60)
+			}
+			if early := h.take(); slices.Contains(early, hit) {
+				t.Errorf("%s is heard before the blow hits", hit)
+			}
+			for range 6 {
+				frame(1.0 / 60)
+			}
+			wants(t, h.take(), hit)
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no skill is round the feet")
+	}
+}
+
 func values(m map[string]string) (out []string) {
 	for _, v := range m {
 		out = append(out, v)

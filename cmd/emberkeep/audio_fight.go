@@ -70,7 +70,7 @@ func (d *director) showSounds(v volley) {
 	}
 	for _, s := range v.spots {
 		name := spotAbility(s)
-		if name == "" {
+		if name == "" || s.age < 0 { // told of from its blow's start: it has not hit yet
 			continue
 		}
 		if name == snareVines {
