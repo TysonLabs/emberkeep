@@ -62,8 +62,18 @@ type Item struct {
 	// string pulled back to the drawing hand (BowString).
 	String *[2][3]float64
 
-	mesh rl.Mesh
-	at   rig.Mat // how it sits in the hand: from the hand's frame to its own
+	// hung are the parts that hang from the item on a chain, the Ember
+	// Censer's links and lantern (chain.go), with their meshes; hungIn says
+	// they are placed in the world, and loose is where the item itself is
+	// when the fist has let it go.
+	hung     []piece
+	hungMesh []rl.Mesh
+	hungIn   bool
+	loose    *rig.Mat
+
+	shape *grid // what mesh was made from (Silhouette)
+	mesh  rl.Mesh
+	at    rig.Mat // how it sits in the hand: from the hand's frame to its own
 }
 
 // shieldAt is where a shield sits on the hand that carries it, in blocks.
@@ -98,7 +108,7 @@ func held(slot Slot, raise float64) rig.Mat {
 func newItem(name string, slot Slot, g *grid, raise float64) *Item {
 	v := float64(g.voxel())
 	return &Item{
-		Name: name, Slot: slot, at: held(slot, raise),
+		Name: name, Slot: slot, at: held(slot, raise), shape: g,
 		Lo: [3]float64{-float64(g.px) * v, -float64(g.py) * v, -float64(g.pz) * v},
 		Hi: [3]float64{(float64(g.nx) - float64(g.px)) * v, (float64(g.ny) - float64(g.py)) * v, (float64(g.nz) - float64(g.pz)) * v},
 	}
@@ -125,6 +135,9 @@ func (c *sculpt) items(upload bool) (weapon, shield *Item) {
 func (it *Item) unload() {
 	if it != nil {
 		gpumesh.Free(&it.mesh)
+		for i := range it.hungMesh {
+			gpumesh.Free(&it.hungMesh[i])
+		}
 	}
 }
 
@@ -165,7 +178,7 @@ func (d *Display) Draw() {
 
 func (d *Display) body() {
 	rl.DrawRenderBatchActive()
-	part(d.Item.mesh, d.frame())
+	d.Item.drawIn(d.frame())
 }
 
 // CastShadow draws the item as the sun sees it, as CastShadow does for a

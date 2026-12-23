@@ -56,7 +56,8 @@ the data shape, the code each one needs, and the build order.
 - The clips a skill may play are listed in `families.go:102-109`. Their hit
   moments today: block 120 ms, censer-swing 330, slam 362, volley 420,
   chop 417, cast 446, staff-bolt 446, blessing 446, thrust 290, staff-cast
-  700, bow-shot 730.
+  700, bow-shot 730, and the censer's own (#478): censer-hug, censer-spin
+  and censer-set 446, censer-blow 330.
 - Every attack clip slows the walk to 45% (`attack.move_share`,
   design.md rule 7).
 - Perks and the mastery change the signature skill by its place, `n == 1`
@@ -165,10 +166,10 @@ Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 
 | Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
-| 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
-| 6 | **Drowsy Smoke** (`drowsy_smoke`) **Built (S3)** | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
-| 8 | **Rekindle** (`rekindle`) **Built (S4)** | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
+| 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `censer-hug` (#478, 446 ms) | `ring_of_embers`, smaller | `at_self` |
+| 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `censer-spin` (#478, 446 ms) | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
+| 6 | **Drowsy Smoke** (`drowsy_smoke`) **Built (S3)** | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-blow` (#478, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
+| 8 | **Rekindle** (`rekindle`) **Built (S4)** | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `censer-set` (#478, 446 ms) | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
 
 ### Why these, for a six-year-old
 
@@ -518,7 +519,8 @@ frames with the effects firing (docs/playtest.md).
   solid block; Fireball's burst is shown as a gold circle for 0.35 s;
   Rekindle gets keepers up in dungeon runs only (Sparring has its own
   getting up). The new skills play stand-in clips (`slam`, `block`,
-  `staff-bolt`, `blessing`) until S5.
+  `staff-bolt`, `blessing`) until S5; the Ember Censer's have their own
+  since #478.
 
 - Codex tiebreak (2026-12-21, S3): a new ward keeps the larger of what
   is left and its own absorb, with the new time — a recast never wastes

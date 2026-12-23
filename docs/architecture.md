@@ -2312,7 +2312,9 @@ The game side (`cmd/emberkeep`):
   with `combat.Of(Blow.Family)`.
 - The held models of the Bow, the Fire Staff and the Ember Censer are
   blocky stand-ins sculpted in code (`figure.StarterItems`) until design
-  delivers models; `arms` picks the one of the family in hand.
+  delivers models; `arms` picks the one of the family in hand. The
+  censer's lantern and chain are drawn piece by piece from the pose's
+  chain (`cmd/internal/figure/chain.go`, #478; see animation.md).
 - The Bow's basic attack is drawn (#341, `cmd/emberkeep/draw.go`):
   pressing starts the clip and holds it (`Animator.Hold`) while the
   button is down, moving it through the wind-up with the draw; letting
@@ -2354,7 +2356,8 @@ unique in the weapon), its `level`, a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
 `staff-cast`, `censer-swing`, `blessing`, or the skills' own of #371 S5: `spin`,
-`shield-bang`, `shield-charge` or `bow-leap`: its timing,
+`shield-bang`, `shield-charge` or `bow-leap`, or the Ember Censer's of #478:
+`censer-hug`, `censer-spin`, `censer-blow` or `censer-set`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be

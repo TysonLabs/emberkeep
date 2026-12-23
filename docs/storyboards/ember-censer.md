@@ -1,8 +1,8 @@
 # Ember Censer
 
-**Skills built; the poses, Twists and mastery here are proposed.** Family: Support. From: Pip.
+**Skills and their poses built (#478); the Twists and mastery here are proposed.** Family: Support. From: Pip.
 
-A warm lantern that looks after people. It swings, whirls, is hugged, is blown on and is set down. Its smoke draws curling ribbons, and the ribbon always goes to whoever is being helped. Today four of its skills share one clip (`blessing`), and Drowsy Smoke shares `censer-swing` with the basic attack. Here each has a body of its own: **swing, whirl, hug, open arms, blow, set down**.
+A warm lantern that looks after people. It swings, whirls, is hugged, is blown on and is set down. Its smoke draws curling ribbons, and the ribbon always goes to whoever is being helped. Each skill has a body of its own: **swing, whirl, hug, open arms, blow, set down**.
 
 ![The weapon](art/ember-censer.webp)
 ![First skills](art/ember-censer-skills-1.webp)
@@ -47,7 +47,7 @@ Sizes, heals and waits are as built (`data/weapons/weapons.json`). The skills ne
 
 ## Open questions
 
-1. The lantern in the game is a closed brass box, so its embers cannot be seen (`censerGrid` in `cmd/internal/figure/starter.go`). The boards add glowing windows. May we cut them into the model?
-2. Its chain is stiff. A chain of two or three joints would sell every swing, and would let it lie down when the lantern is set on the ground.
+1. Built (#478): the lantern has glowing windows.
+2. Built (#478): its chain has three links that bend, and lies over the lantern when it is set down.
 3. Pea Soup is a pale green. Is that allowed here, or does green belong to the Herb Satchel?
 4. Does Giggle Smoke work on bosses? We suggest half the time, or none.

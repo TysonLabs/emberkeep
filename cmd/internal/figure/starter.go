@@ -57,20 +57,6 @@ func staffGrid() *grid {
 	return g
 }
 
-// censerGrid is a brass lantern hung from a short chain under the fist,
-// with warm gold embers inside.
-func censerGrid() *grid {
-	g := newGrid(7, 24, 7, 3, 21, 3)
-	g.box(3, 20, 3, 3, 23, 3, woodDark) // the handle in the fist
-	for y := 12; y < 20; y += 2 {
-		g.set(3, y, 3, brass) // the chain
-	}
-	g.shell(0, 2, 0, 6, 11, 6, brass)
-	g.box(1, 3, 1, 5, 10, 5, warmGold)
-	g.box(0, 0, 0, 6, 1, 6, brass)
-	return g
-}
-
 // StarterItems makes the Bow's, the Fire Staff's and the Ember Censer's
 // stand-ins, the staff and the censer held in the main hand and the bow
 // in the off hand, and puts them on the graphics card
@@ -93,8 +79,12 @@ func StarterItems(upload bool) []*Item {
 			// grip at (1, 20, 1).
 			it.String = &[2][3]float64{{-0.5 * v, 17 * v, 0.5 * v}, {-0.5 * v, -16 * v, 0.5 * v}}
 		}
+		if s.name == CenserName {
+			it.hung, s.g = hangingPieces(), handleGrid()
+			it.shape = s.g // the chain bends (chain.go)
+		}
 		if upload {
-			it.mesh = s.g.mesh()
+			it.upload(s.g)
 		}
 		out = append(out, it)
 	}

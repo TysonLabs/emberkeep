@@ -283,6 +283,10 @@ var Motions = map[string]Motion{
 	// The Ember Censer's swing and blessing (#343), from its own rest.
 	"censer-swing": {Lead: censerStanding, Then: censerStanding, Act: CenserSwing},
 	"blessing":     {Lead: censerStanding, Then: censerStanding, Act: Blessing},
+	"censer-hug":   {Lead: censerStanding, Then: censerStanding, Act: CenserHug},
+	"censer-spin":  {Lead: censerStanding, Then: censerStanding, Act: CenserSpin},
+	"censer-blow":  {Lead: censerStanding, Then: censerStanding, Act: CenserBlow},
+	"censer-set":   {Lead: censerStanding, Then: censerStanding, Act: CenserSet},
 	// The weapon skills' own clips (#371 S5).
 	"spin":          {Lead: readyStanding, Then: readyStanding, Act: Spin},
 	"shield-bang":   {Lead: readyStanding, Then: readyStanding, Act: ShieldBang},

@@ -133,6 +133,8 @@ type Pose struct {
 	// body's hands empty out of fighting mode, as the game does.
 	Armed   float64
 	Relaxed bool
+	// Chain is the Ember Censer's hanging chain (chain.go).
+	Chain   Chain
 	Blended [3]float64 // how much of the pose is walking, in the air, and swimming
 }
 
@@ -300,6 +302,7 @@ type Animator struct {
 	// value last frame.
 	plantShown, plantIn float64
 	feet                [2]plant
+	chain               chainState // the Ember Censer's (chain.go)
 }
 
 func finite(values ...float64) bool {
@@ -352,6 +355,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 	} else {
 		a.turnFor = math.Max(0, a.turnFor-dt)
 	}
+	defer a.advanceChain(in, turn, dt) // last: after the feet
 	defer a.advanceFeet(turn, dt)
 	airborne := !in.Ground && !in.Swim
 
@@ -738,6 +742,7 @@ func (b Body) reach(hip, out, knee float64) float64 {
 func (a *Animator) Pose() Pose {
 	p := a.poseFK()
 	a.plantLegs(&p)
+	p.Chain = a.chain.out
 	return p
 }
 
@@ -828,6 +833,7 @@ func (a *Animator) poseFK() Pose {
 	a.relax(&p, tuck)
 	a.stance(&p, move)
 	a.overlay(&p, move)
+	a.ground(&p, move) // a clip's own legs (ground.go)
 	if third {
 		a.groundedLean(&p, a.leans)
 		a.aimTwist(&p) // the aim twist is drawn in third person only

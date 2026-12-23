@@ -6,7 +6,7 @@ import (
 )
 
 func TestEveryActionIsWellMade(t *testing.T) {
-	if len(Actions) != 18 {
+	if len(Actions) < 22 { // each skill's own body adds one (#478)
 		t.Fatalf("%d actions", len(Actions))
 	}
 	for name, a := range Actions {

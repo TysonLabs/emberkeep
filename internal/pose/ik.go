@@ -96,7 +96,7 @@ func reachAnkle(p *Pose, side int, hip, target [3]float64) {
 // the ground, and acts or turns.
 func (a *Animator) planting() (on, standing bool) {
 	standing = a.layerMove == 0 && a.air < 0.01 && a.swim < 0.01 && a.dodge == 0 && a.speed < 0.05
-	return standing && (a.act != nil || a.turnFor > 0), standing
+	return standing && (a.act != nil || a.turnFor > 0) && !a.act.ownLegs(), standing // a clip's own legs take its own steps
 }
 
 // advanceFeet moves the planting on by a time, after the rest of the

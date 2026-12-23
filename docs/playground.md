@@ -732,6 +732,7 @@ of.
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
+| `-silhouettes WEAPON` | none | With `-out`: save the black shape of the weapon's basic attack and of each skill at its hit, from the side and from in front (#478): `sword_shield`, `bow`, `fire_staff` or `ember_censer`. It opens no window, not even a hidden one. The sheet has no words, so it can test whether the skills can be told apart; the order is printed |
 | `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
 | `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left; the Bow (`"Hunter's bow"`) goes in the left hand alone (#341), on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
@@ -1267,7 +1268,7 @@ game holds the sword and the shield.
 | `staff idle`, `staff run`, `staff sprint` | Stands, runs or sprints holding the Fire Staff (#342) | The staff upright at the side standing, carried forward on the run. Use `-hold "Fire staff"` |
 | `staff-bolt`, `staff-cast` | Fire Bolt, and Burning Ground's cast (#342) | The staff pointed ahead; raised high over 700 ms, then brought down at the hit |
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
-| `censer-swing`, `blessing` | Ember Wave, and Ring of Embers (#343) | The censer swung forward; lifted ahead in blessing |
+| `censer-swing`, `blessing`, `censer-hug`, `censer-spin`, `censer-blow`, `censer-set` | Ember Wave, Ring of Embers, Warm Glow, Ember Shield, Drowsy Smoke and Rekindle (#343, #478) | A swing, a whirl overhead, a hug, a spin with open arms, a blow, and the lantern set down. Use `-hold "Ember censer"` |
 | `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn with the sword out flat; the pommel banged on the shield; braced behind the shield, driven out at the hit |
 | `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A crouch, a hop back with the knees tucked, a landing crouch. The body stays in place: the move is the game's |
 | `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready`, `censer-idle`, `censer-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
