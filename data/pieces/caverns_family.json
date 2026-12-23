@@ -1,0 +1,55 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_family",
+  "size": [16, 13, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3a3230"},
+    {"key": "b", "colour": "#ffc868", "glow": true},
+    {"key": "c", "colour": "#c98a3a"},
+    {"key": "d", "colour": "#a8503a"},
+    {"key": "e", "colour": "#e8dcc0"}
+  ],
+  "layers": [
+    [
+      "a.a.a.a.a.a.aa.."
+    ],
+    [
+      "a.a.a.a.a.a.aabb"
+    ],
+    [
+      "a.a.a.a.a.a.ccbb"
+    ],
+    [
+      "a.a.a.a.dddecce."
+    ],
+    [
+      "ddd.ccc.ddd.ee.."
+    ],
+    [
+      "ddd.ccce.e..ee.."
+    ],
+    [
+      "dddeccc.eee....."
+    ],
+    [
+      "ddd..e..eee....."
+    ],
+    [
+      "ddd.eee.eee....."
+    ],
+    [
+      ".e..eee........."
+    ],
+    [
+      "eee.eee........."
+    ],
+    [
+      "eee............."
+    ],
+    [
+      "eee............."
+    ]
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_drip_b",
+  "size": [6, 9, 6],
+  "anchor": [2, 8, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d6c8ac"},
+    {"key": "b", "colour": "#a49682"}
+  ],
+  "layers": [
+    [
+      "......",
+      "......",
+      "..aa..",
+      "..aa..",
+      "......",
+      "......"
+    ],
+    [
+      "......",
+      "......",
+      "..aa..",
+      "..aa..",
+      "......",
+      "......"
+    ],
+    [
+      "......",
+      "......",
+      "aaaa..",
+      "aaaa..",
+      "aaaa..",
+      "aaaa.."
+    ],
+    [
+      "......",
+      "......",
+      "aaaa..",
+      "aaaa..",
+      "aaaa..",
+      "aaaa.."
+    ],
+    [
+      "......",
+      "......",
+      "aaaa..",
+      "aaaa..",
+      "aaaa..",
+      "aaaa.."
+    ],
+    [
+      "......",
+      "......",
+      "aaaa..",
+      "aaaa..",
+      "aaaa..",
+      "aaaa.."
+    ],
+    [
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb"
+    ],
+    [
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb"
+    ],
+    [
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb",
+      "bbbbbb"
+    ]
+  ]
+}

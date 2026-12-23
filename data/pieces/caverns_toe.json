@@ -1,0 +1,97 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_toe",
+  "size": [48, 6, 12],
+  "anchor": [0, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4e3a30"},
+    {"key": "b", "colour": "#644a3a"}
+  ],
+  "layers": [
+    [
+      "..................aaaaaaaaaa....................",
+      "aaaaaaaaaaaaaaaa..aaaaaaaaaa....................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa..................aaaaaaaaaa",
+      "..........aaaaaaaaaa............................"
+    ],
+    [
+      "..................aaaaaaaaaa....................",
+      "aaaaaaaaaaaaaaaa..aaaaaaaaaa....................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa..................aaaaaaaaaa",
+      "..........aaaaaaaaaa............................"
+    ],
+    [
+      "................................................",
+      "aaaaaaaaaaaaaaaa................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb........",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbb........",
+      "aaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaa........",
+      "aaaaaaaaaaaaaaaa................................",
+      "................................................"
+    ],
+    [
+      "................................................",
+      "aaaaaaaaaaaaaaaa................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaabbbbbbbbbbbbbbbbaa..................",
+      "aaaaaaaaaaaabbbbbbbbbbbbbbbbaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................",
+      "aaaaaaaaaaaaaaaa................................",
+      "aaaaaaaaaaaaaaaa................................",
+      "aaaaaaaaaaaaaaaa................................",
+      "................................................"
+    ],
+    [
+      "................................................",
+      "................................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "................................................",
+      "................................................",
+      "................................................"
+    ],
+    [
+      "................................................",
+      "................................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "bbbbbbbbbbbb....................................",
+      "bbbbbbbbbbbb....................................",
+      "bbbbbbbbbbbb....................................",
+      "aaaaaaaaaaaa....................................",
+      "aaaaaaaaaaaa....................................",
+      "................................................",
+      "................................................",
+      "................................................"
+    ]
+  ]
+}
