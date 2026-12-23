@@ -165,7 +165,8 @@ it.
   block, and a gap would show nothing);
 - at least one of its six sides can be seen (so buried rock costs nothing);
 - a recipe claims it: first a **place's** recipe whose box holds it, then
-  its **block type's** recipe.
+  its **block type's** recipe. A place may also keep it plain
+  (`Plainer`, under "Recipes"): then nobody dresses it.
 
 Whether a block is dressed depends **only on the block and the six blocks
 that touch its sides**. That is why `Claims` may read no other
@@ -254,6 +255,24 @@ type Place interface { Recipe; Bounds() (lo, hi [3]int) }
   gives one `Place` for each house of the plan. It may know more than the
   blocks do (which wall is the front, where the door is) and so place
   shutters, a sign, a door leaf standing open.
+
+- **A world that is not the land** (the training grounds, a dungeon, the
+  workshop) has no plan of the Keep. Its places are registered with
+  `detail.RegisterRealm("halls_dungeon", detail.RealmDungeon, func(w *world.World) []detail.Place)`
+  (or `RealmGrounds`, `RealmWorkshop`). The function is called once each
+  time such a world is entered, when all of its chunks have come and
+  before any is meshed (`detail.NewSetFor`, `detailView.enter`), and finds
+  its places in the blocks of `w`. It reads only blocks that stay while
+  the world is open (a dungeon's walls, not its doors) and does not keep
+  `w`. The Keep's places are never in these worlds, and these places
+  never on the land. Block types' recipes work in every world.
+- **A place may keep blocks plain** (`detail.Plainer`): for a block where
+  `Plain(c)` is true, neither the place nor any block type's recipe is
+  asked, and the block is drawn as today. A fight's floor is kept so: no
+  tuft or pebble lies over a warning. `Plain` is asked before `Claims` and
+  keeps its rules (cheap; only the block and the six that touch it). To
+  `Set.Claimers`, and so to "one block, one place", keeping a block plain
+  is claiming it.
 
 ### Rules for a recipe
 
@@ -345,7 +364,7 @@ read strictly (`detail.ReadPiece`, `internal/strictjson`).
 | `size` | `[x, y, z]` in voxels: east, up, south. Each 1 to 64 (4 blocks) |
 | `anchor` | `[x, y, z]`: the voxel a placement puts at its place. It is the pivot of turns and the mirror |
 | `passable` | Optional. `true`: a body may pass through it |
-| `palette` | A list of `{"key": "a", "material": "timber_dark"}` or `{"key": "t", "colour": "#2a6f66", "glow": false}`. A key is one letter or digit. A colour of the piece's own becomes a material named by the colour (`piece.c_2a6f66`), shared by every piece that uses it |
+| `palette` | A list of `{"key": "a", "material": "timber_dark"}` or `{"key": "t", "colour": "#2a6f66", "glow": false}`. A key is one letter or digit. A colour of the piece's own becomes a material named by the colour (`piece.c_2a6f66`), shared by every piece that uses it. **The order counts:** where two materials fill as many voxels of a 6 cm cube at half fineness, the one earlier in the list is drawn |
 | `layers` | The voxels, the lowest layer first. A layer is its rows from north to south; a row is one letter a voxel from west to east: a palette key, or `.` for none |
 
 A piece faces **south**: its front is its +z side.
@@ -365,11 +384,22 @@ voxel of the block (0 to 15 is inside it). In this order:
 Both pivot on the middle of the anchor voxel, so voxels stay on the 3 cm
 grid of the world.
 
+### When pieces are read
+
+Reading the shipped pieces takes about 0.42 s on one core (M3 Max). The
+client starts it in the background as its first act (`readPiecesEarly`),
+while the land is made or comes, on every core (`detail.LoadPieces`:
+0.07 s on 16, 0.13 s on 4). `newDetail` **waits** for them before the land
+is meshed, so the first picture has every piece. Only the materials are
+defined one file after another, by name, so their numbers do not depend on
+the cores. The log says how long the wait was.
+
 ### How pieces are drawn
 
 - `Piece.Quads(half)` is the piece's list of faces, worked out once when
   it is read: the **instancing data**. `half` is the piece at half fineness
-  (2 x 2 x 2 voxels counted from the anchor become one 6 cm cube), the
+  (2 x 2 x 2 voxels counted from the anchor become one 6 cm cube of the
+  material most of them have; a tie goes by the piece's own palette), the
   stand-in drawn at level Fine, so shutters do not vanish at 48 blocks.
 - In waves 1 and 2 a placed piece's faces are **baked into its cell's
   mesh** (`meshPieces`): each gets the light of its own place, and falls
@@ -556,7 +586,7 @@ of its nearest point to the eye (`Cell.Distance`):
 - **Uploads have their own budget in play.** The 12 ms of `uploadBudget`
   and `takeMeshes` are for loading the land, take `mesh.Result` only, and
   are not used in play (`scene.collect` takes everything). Detail sends at
-  most `Policy.UploadBytes` of vertex data a frame (1 MB; 2 MB on High),
+  most `Policy.UploadBytes` of vertex data a frame (1 MB; 2 MB on High, 8 MB on Ultra),
   **the frame's first upload included**; what is left waits for the next
   frame. One vertex array is at most 0.6 MB, so every frame can send one,
   and a large cell goes over several frames. A cell is swapped in when all
@@ -592,15 +622,20 @@ Only meshes are kept. Grids and `Dressed` live for one build.
 
 ## Budgets (proposed, not measured)
 
-| | Off | Low | Medium | High |
-|---|---|---|---|---|
-| Full (3 cm) to | - | - | 32 | 48 blocks |
-| Fine (6 cm) to | - | 32 | 64 | 96 |
-| Coarse (12 cm) to | - | 64 | 128 | 192 |
-| Quads held (`MaxQuads`) | 0 | 320,000 | 1,000,000 | 2,400,000 |
-| On the card, at 144 bytes | 0 | 46 MB | 144 MB | 346 MB |
-| Jobs at once | - | 1 | 2 | 4 |
-| Upload a frame | - | 1 MB | 1 MB | 2 MB |
+| | Off | Low | Medium | High | Ultra |
+|---|---|---|---|---|---|
+| Full (3 cm) to | - | - | 32 | 48 blocks | 192 |
+| Fine (6 cm) to | - | 32 | 64 | 96 | 192 |
+| Coarse (12 cm) to | - | 64 | 128 | 192 | 192 (never drawn) |
+| Quads held (`MaxQuads`) | 0 | 320,000 | 1,000,000 | 2,400,000 | 6,000,000 |
+| On the card, at 144 bytes | 0 | 46 MB | 144 MB | 346 MB | 864 MB |
+| Jobs at once | - | 1 | 2 | 4 | 8 |
+| Upload a frame | - | 1 MB | 1 MB | 2 MB | 8 MB |
+
+High is the default. **Ultra** is for a strong machine: every cell in
+reach has its 6 cm cubes and its 3 cm pieces, and past 192 blocks the
+world is plain, as at High. A recipe that is plain at Coarse is in detail
+at every distance there.
 
 **The load, counted.** The review counted the sides that can be seen of
 the blocks HOUSE is to dress (the Keep's three stones, slate, roof tile,
@@ -664,7 +699,7 @@ a 5120x1440 window, noon, two runs of each (the last three rows one run):
 
 `MaxQuads` is one number for every builder, so it is shared out here, in
 hundredths. A builder's work must fit its share **from every one of the
-six fixed views, at every quality**; the views and the share of what is
+six fixed views, at Low, Medium and High**; the views and the share of what is
 built are in `internal/detail/dress/kit_test.go` (`kitViews`,
 `kitAllotment`), and `TestTheQuadsHeldAtTheViewsFitTheirShare` counts the
 quads a client would hold there (every cell within Coarse's reach at its
@@ -702,6 +737,21 @@ the real light**, and what is built may grow only a little: a builder of the sha
 and no more. Wave 1 held 1,042,506 at High in a street view near this
 one; the room came from stone, slate and tile being plain at Coarse.
 
+**Ultra has no shares.** Everything is at Full there to 192 blocks, so
+what is built holds far more (the same count, 2026-12-23): 2,470,059 in
+the baker's street (41% of 6,000,000), 2,025,597 at the weaver's door
+(33%), 2,993,832 in the Hearthyard's middle (49%), 2,011,768 in the
+smith's row (33%), 1,930,615 before the great gate (32%) and 3,830,317 in
+the north ward (63%). As the other builders' work lands, a crowded view
+will reach the limit; the budget rule then draws the farthest cells plain.
+
+Measured in the smith's and baker's street (M3 Max, 1280x720, `-hour 12`,
+8 s standing still, two runs each, 2026-12-23): High 5.86 and 6.09 ms
+median a frame, 713,960 quads held (98 MB); Ultra 5.73 and 8.35 ms,
+3,040,502 held (418 MB), 926,000 drawn. The two runs of Ultra differ by
+more than High and Ultra do, so its cost is not settled. All detail was
+there 0.42 s after the land at High and 0.7 s at Ultra.
+
 - **A piece's limit is its own:** 700 faces at Full and 350 at Fine
   (`TestTheFaceBudgetOfTheShippedPieces`). There is no mean over all the
   pieces, which one builder's piece could break for another.
@@ -715,16 +765,16 @@ was measured there.
 
 ## Settings
 
-- One setting, **Detail**: High, Medium, Low, Off, in Settings under
+- One setting, **Detail**: Ultra, High (the default), Medium, Low, Off, in Settings under
   GRAPHICS, kept in the settings file as `detail`
-  (`detail.ParseQuality`). Its help line says that Low or Off can help a
-  slow computer.
+  (`detail.ParseQuality`). Its help line says that Ultra is for a fast
+  computer, and Low for a slow one.
 - **Off** is today's game exactly: no Set, a nil Dresser, no detail job.
 - Changing between Off and any other meshes the land again (as the L key
   does), because the split of `Opaque` and `Dressed` changes. Changing
-  among Low, Medium and High only frees or makes cells.
+  among the others only frees or makes cells.
 - The plain look (`-look plain`, the L key) draws no detail.
-- `-detail off|low|medium|high` on the command line overrides it for a
+- `-detail off|low|medium|high|ultra` on the command line overrides it for a
   screenshot or a bench (ENGINE).
 
 ## Who owns which files

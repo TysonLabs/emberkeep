@@ -175,7 +175,7 @@ func main() {
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
 	flag.BoolVar(&benchStill, "bench-still", false, "with -bench: keep the camera where it starts (-x, -z, -face, -pitch) instead of flying, for example on a far plot looking at the Keep (#369 K4)")
-	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium or high, for a picture or with -bench")
+	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium, high or ultra, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
@@ -1765,6 +1765,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
 		return closed // known before any land is made
 	}
+	readPiecesEarly() // while the land is made or comes
 	link, welcome, valley, early, err := enter(seed)
 	if err != nil {
 		if joinAddr != "" {
@@ -2137,7 +2138,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
 			sc.clear()
-			sc.detail.enter(g.land, g.at.realm == proto.Land) // the new world's recipes
+			sc.detail.leave() // its recipes with it: the new world's come when it is whole
 			if g.at.realm == proto.Land {
 				sc.setLand(g.land)
 			} else {
@@ -2147,6 +2148,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.at.arrived {
 			// The new world has come whole: draw it, from the player outwards.
 			g.at.arrived = false
+			// A chunk may already be meshing with no recipes (a carve or a
+			// regrowth in the frame the last chunk came): take it now, so
+			// it does not come after the mesh with them.
+			sc.settle()
+			sc.detail.enter(g.at.realm, g.land)
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
