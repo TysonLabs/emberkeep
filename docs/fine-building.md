@@ -120,7 +120,8 @@ cube is there. The reader takes only the bytes the writer gives.
 
 **An edit of one block sends that block** (`proto.Cell`), not its chunk.
 The game works out which chunks to draw again (`build.PutCell`). A larger
-edit sends chunks, as before.
+edit sends chunks, as before. A block whose chunk still waits to be sent
+joins that chunk, so a brush asked as several cubes never shows it half done.
 
 Protocol 28 adds:
 
@@ -246,7 +247,9 @@ many fittings the plot has.
   comes back after its pond ran into the hole. Where the step wants air or
   water back, what is there now stays.
   Steps are kept while the server runs, and are forgotten when the player
-  leaves.
+  leaves. While something solid would come back into a body, on the land as
+  in the workshop, the whole step waits and the player is told `StepAside`:
+  half a step could not be finished later.
 - **Bodies are tested by small cube**, against cubes that are not there now
   (`Shape.InTheWay`, `Step.Back`). A keeper who stands on half a block can undo,
   redo, mirror, fill, replace and load.
@@ -363,7 +366,7 @@ and pictures named here are shown.
 | Builder | Files | What is left to do |
 |---|---|---|
 | **world** | `internal/world`, `internal/physics`, `internal/flow`, `internal/view` | **First:** keep Parts by chunk, not in one map for the world: `partsIn` looks at every Part there is for each chunk that has one, so joins and autosaves are slow ("What the server may spend"). Then lower the memory of a mixed block (4.9 MiB a plot). Fuzz `LoadCell`. Test bodies on mixed blocks. The API and the bytes stay |
-| **server** | `internal/server`, `internal/proto`, `internal/wire`, `internal/host`, `internal/workshop`, `cmd/emberkeep-server`, `cmd/launcher`, `docs/server.md` | The three requests, with `Server.rules`; `Cell` for an edit of one block; undo on the land, also when water moved; the workshop's steps for them. Contract: `fine_contract_test.go` |
+| **server** | `internal/server`, `internal/proto`, `internal/wire`, `internal/host`, `internal/workshop`, `cmd/emberkeep-server`, `cmd/launcher`, `docs/server.md` | Done: the three requests, with `Server.rules`; `Cell` for an edit of one block; undo on the land, also when water moved (`landundo.go`); the workshop's steps for them. Contract: `fine_contract_test.go`, with the tag off |
 | **drawing** | `internal/mesh`, `internal/detail` (but not `dress/`), `cmd/emberkeep/detail*.go` (`detail.go` too), `scene.go`, `upload.go`, `remesh.go`, `ghost.go`, `thumbs.go` and their tests, `docs/detail.md` | Fittings in the cells; both kinds of distance; fittings with Detail off; the ghost (`ghostWorld` keeps only cells with a block) and the Library's pictures of a fitting; "One click". Contract: `internal/detail/fittings_contract_test.go` |
 | **tools** | the rest of `cmd/emberkeep` (`main.go`, `online.go`, `library.go`, `buildbar.go`, `buildinput.go`, `toolbar.go`, `boxtools.go`, `placing.go`, `preview.go`, `pick.go`, `undo.go`), `docs/ui.md`, `docs/playtest.md`, and this file | "The player's tools", all of it. The base has the rule of the left button (`leftHold`), `game.rules`, `game.planCopy` with `game.mirror` for J to turn on, and takes `Cell` and `StepAside`. Contract: `finetools_contract_test.go` |
 | **pieces** | `internal/fitting`, `data/fittings`, new files in `data/pieces` (but not `builds_*`), `docs/pieces.md`, `docs/tooling.md` | Done: 103 kinds that families want, in the six groups, with 23 new pieces (`home_*`). Each stands, hangs or leans right on its mount, and the tests of `Seat` run over every kind |
@@ -402,13 +405,13 @@ and its refusal, the protocol and its bytes, all of the table in "Edits",
 stamps that mirror and keep to the plot's limit, on the server too, the
 catalogue with 103 kinds, its groups and search, `Seat`, `Box` and `Pick`, the drawing of a mixed
 block near by, the light of a lit fitting, the split of a click's chunks, the
-rule of the left button, the game taking a `Cell`, and the player's tools
-(tested in code; no picture of them has been looked at yet).
+rule of the left button, the game taking a `Cell`, the player's tools
+(tested in code; no picture of them has been looked at yet), and the server
+that does what they ask: small things, paint, and undo on the land
+(`TestTheToolsAndTheServerAgreeOnFineDetail` joins the two).
 
-Not built: the rest of "What is left to do". In a game of the base a
-small brush already mixes types; the tools ask for a fitting, a paint and an
-undo on the land, but the server does not do them yet, and a placed fitting
-is not drawn.
+Not built: the rest of "What is left to do". A placed fitting is not drawn
+yet.
 
 ## Defaults chosen
 

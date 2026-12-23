@@ -1397,7 +1397,7 @@ A workshop is a player's own place to build (`internal/workshop`,
   room's edges as thin gold lines (`drawRoom`).
 - Undo and redo (protocol 10, `internal/server/undo.go`): a step is the
   room chunk's bytes from before it. The game sends `proto.EditStep`
-  when a mouse button is pressed in the workshop (`markStep`), not while
+  when a mouse button is pressed, here or on the land (`markStep`), not while
   it repeats; the first edit after it that changes something pushes the
   room's bytes, and later edits join that step. `LoadBlueprint` is a step
   of its own. `proto.Undo` and `proto.Redo` put the room back and send
