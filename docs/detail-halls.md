@@ -66,6 +66,9 @@ too: the tests of props and of solid matter find most such moves.
 
 Only what the inside of a room shows is dressed. Everything else in the box
 is kept as before, so no other recipe's tuft or pebble gets into a fight.
+The box goes down to the world's bottom: the rock under the floor is seen by
+nobody, and the recipe of stone ([What players build with](player-builds.md))
+would spend quads on it.
 A chipped block, or one of a type the halls are not built from, is drawn as
 before at once. Walls and floors are plain past Fine's reach
 (`PlainWhenCoarse`).

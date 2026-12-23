@@ -42,6 +42,9 @@ and stay as they are.
 
 ## The ground cover
 
+Nothing grows in the column of a small thing that a player put on the grass
+(`ground` in `cmd/emberkeep/props.go`).
+
 Cover is sculpted in patches of 32 x 32 columns, as the props of
 `props.go` are, and stands beside them: a column with a prop has no
 meadow. It reads only the blocks, so it is the same on every machine, and

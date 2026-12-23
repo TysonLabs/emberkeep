@@ -63,7 +63,9 @@ Smoke and animals go on. No lamp's light changes by more than 8%, or faster than
 
 ## What there is
 
-- **Fire** (`life_fire.go`). A flame on every torch and on embers with air over
+- **Fire** (`life_fire.go`). A plot's hearth has the one fire: `builds_hearth`
+  draws only the coal it burns on. In the workshop no flame is drawn while top
+  layers are hidden, since its torch may be. A flame on every torch and on embers with air over
   them, on any land and in any hall; a small one on a torch with a block over
   it. Torches, embers and lanterns have a soft halo at night, and some lanterns
   two moths. A hearth of logs has a thin smoke.

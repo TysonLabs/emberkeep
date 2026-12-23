@@ -463,6 +463,9 @@ func (v *lifeView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 	var smokes []dress.LifePuffs
 	var glows []dress.LifeGlow
 	for c, p := range v.patches {
+		if s.detailBlocked(c) {
+			continue // the workshop with its top layers hidden: no flame on a hidden torch
+		}
 		if p.quads == 0 && len(p.smokes) == 0 && len(p.glows) == 0 || lifeAway(c, eye) > float64(patch) ||
 			!sees([3]float64{float64(c[0]*world.ChunkSize + half), float64(c[1]*world.ChunkSize + half), float64(c[2]*world.ChunkSize + half)}, 30) {
 			continue

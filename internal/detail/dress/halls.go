@@ -64,7 +64,7 @@ func hallsOfGrounds() *halls {
 	return &halls{
 		look: hallsGrounds,
 		foot: hallsGroundFoot,
-		lo:   [3]int{hallsMid - hallsOuter, hallsGroundFoot - 1, hallsMid - hallsOuter},
+		lo:   [3]int{hallsMid - hallsOuter, 0, hallsMid - hallsOuter}, // with the rock under the floor, which Plain keeps plain
 		hi:   [3]int{hallsMid + hallsOuter + 1, hallsGroundFoot + hallsGroundTall, hallsMid + hallsOuter + 1},
 		owns: map[world.BlockID]bool{world.Brick: true},
 	}
@@ -105,7 +105,9 @@ func hallsRead(w *world.World) *halls {
 	case w.At(mid, f+dungeon.WallTall, z) == world.Log:
 		h.look = dungeon.Cellar
 	}
-	h.lo = [3]int{mid - reach - 1, f - 1, walls[0]}
+	// The box goes down to the world's bottom: the rock under the floor is
+	// seen by nobody, and Plain keeps the stone recipe's joints off it.
+	h.lo = [3]int{mid - reach - 1, 0, walls[0]}
 	h.hi = [3]int{mid + reach + 1, f + dungeon.WallTall + 1, walls[len(walls)-1] + 1}
 	h.owns = map[world.BlockID]bool{}
 	for _, b := range []world.BlockID{world.Stone, world.Dirt, world.Grass, world.Sand, world.Planks, world.Brick, world.Log, world.Leaves} {

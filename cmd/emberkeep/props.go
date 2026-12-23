@@ -183,7 +183,8 @@ func propVoxelChance(x, z, voxel int) float32 {
 }
 
 // ground finds the natural block a prop can stand on in a column: the
-// highest one with open air above it, if it has lost no pieces. Leaves and trunks overhead are passed
+// highest one with open air above it, if it has lost no pieces and no
+// small thing of a player's stands on it. Leaves and trunks overhead are passed
 // by; anything built overhead means there is no such place.
 func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 	above := world.Air
@@ -191,7 +192,7 @@ func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 		b := w.At(x, y, z)
 		switch {
 		case b == world.Grass || b == world.Sand || b == world.Stone:
-			return y, b, above == world.Air && w.PartAt(x, y, z) == nil
+			return y, b, above == world.Air && w.PartAt(x, y, z) == nil && len(w.Fittings(x, y+1, z)) == 0
 		case b == world.Air || b == world.Leaves || b == world.Log || b.Liquid():
 		default:
 			return 0, world.Air, false
