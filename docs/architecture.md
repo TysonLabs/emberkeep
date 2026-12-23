@@ -369,6 +369,7 @@ when the program starts: a built-in file with a mistake stops it.
   Under the surface block are 3 m of dirt (or sand), then stone; a pond's
   bed is sand over the rock.
 - Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
+  How they are drawn near the eye is in [Trees](trees.md).
   Leaves never grow within 3 m of the ground under them
   (`worldgen.LeafClearance`), so a canopy never stops a player, even where
   the ground rises under it.
@@ -1186,6 +1187,8 @@ storage and the server; the game's painter is described in
   camera comes within three patches and freed when it leaves. A patch is
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.
+  Under leaves the floor of the wood is laid too, with Detail at Medium or
+  High (`props_forest.go`, [Trees](trees.md)).
 
 ## Day and night (#400)
 

@@ -6,7 +6,7 @@
   "passable": true,
   "palette": [
     {"key": "a", "colour": "#457a1e", "sway": true},
-    {"key": "b", "colour": "#74a432", "sway": true}
+    {"key": "b", "colour": "#4c8222", "sway": true}
   ],
   "layers": [
     [

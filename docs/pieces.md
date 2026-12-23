@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 709 pieces, 80,900 faces at every
-voxel and 59,242 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 718 pieces, 81,448 faces at every
+voxel and 59,720 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -28,11 +28,11 @@ A change of a piece updates its row here in the same pull request.
 | [The Great Hall](#the-great-hall) | `great_hall_` | 178 | 20,926 | 16,358 |
 | [The Hearthyard](#the-hearthyard) | `hearthyard_` | 87 | 7,808 | 5,079 |
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,929 |
-| [Trees and the forest](#trees-and-the-forest) | `trees_` | 35 | 1,923 | 1,552 |
+| [Trees and the forest](#trees-and-the-forest) | `trees_` | 44 | 2,471 | 2,030 |
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,485 |
 | [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,287 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,906 |
-| All | | 709 | 80,900 | 59,242 |
+| All | | 718 | 81,448 | 59,720 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -674,25 +674,30 @@ Leaves, roots, and what grows and lives round a trunk.
 |---|---|---|---|---|---|
 | `trees_acorns` | 6 x 3 x 5 | 3, 0, 2 | 28 | 22 |  |
 | `trees_apples` | 8 x 10 x 8 | 4, 8, 4 | 70 | 52 | sways |
+| `trees_basket` | 14 x 10 x 12 | 6, 0, 6 | 77 | 42 |  |
 | `trees_bluebells` | 9 x 9 x 9 | 4, 0, 4 | 68 | 54 | sways |
 | `trees_bough` | 4 x 16 x 16 | 2, 0, 0 | 24 | 24 |  |
 | `trees_fallen_log` | 64 x 10 x 14 | 32, 0, 7 | 138 | 89 |  |
 | `trees_fern` | 16 x 9 x 16 | 8, 0, 8 | 128 | 102 | sways |
+| `trees_flare` | 16 x 8 x 4 | 8, 0, 0 | 23 | 23 |  |
 | `trees_glowcaps` | 9 x 7 x 7 | 4, 0, 3 | 51 | 50 | glows |
 | `trees_hang_beech` | 8 x 10 x 8 | 4, 8, 4 | 35 | 35 | sways |
 | `trees_hang_lime` | 8 x 10 x 8 | 4, 8, 4 | 35 | 35 | sways |
 | `trees_hang_oak` | 8 x 10 x 8 | 4, 8, 4 | 35 | 35 | sways |
 | `trees_heart` | 9 x 8 x 1 | 4, 0, 0 | 50 | 28 |  |
 | `trees_ladder` | 12 x 64 x 2 | 6, 0, 0 | 58 | 58 |  |
+| `trees_lantern` | 10 x 16 x 10 | 5, 14, 5 | 58 | 58 | glows |
 | `trees_lantern_jar` | 5 x 9 x 5 | 2, 8, 2 | 34 | 23 | glows |
 | `trees_mouse_door` | 16 x 16 x 9 | 7, 0, 0 | 110 | 79 | glows |
 | `trees_mouse_window` | 6 x 7 x 3 | 3, 0, 0 | 44 | 24 | glows |
 | `trees_oak_door` | 20 x 36 x 3 | 9, 0, 0 | 179 | 94 | glows |
 | `trees_root_a` | 7 x 11 x 15 | 3, 0, 0 | 55 | 38 |  |
 | `trees_root_b` | 13 x 9 x 14 | 6, 0, 0 | 64 | 58 |  |
+| `trees_root_bridge` | 28 x 16 x 28 | 14, 0, 14 | 267 | 267 |  |
 | `trees_root_drop` | 8 x 20 x 6 | 4, 14, 0 | 47 | 47 |  |
 | `trees_root_link` | 18 x 8 x 18 | 8, 0, 8 | 43 | 45 |  |
 | `trees_rope` | 1 x 64 x 1 | 0, 63, 0 | 6 | 6 |  |
+| `trees_rope_short` | 1 x 16 x 1 | 0, 15, 0 | 6 | 6 |  |
 | `trees_sapling` | 12 x 20 x 10 | 4, 0, 4 | 82 | 82 | sways |
 | `trees_shelf` | 9 x 12 x 5 | 4, 0, 0 | 42 | 38 |  |
 | `trees_spray_a_beech` | 12 x 6 x 8 | 6, 2, 0 | 36 | 36 | sways |
@@ -701,8 +706,12 @@ Leaves, roots, and what grows and lives round a trunk.
 | `trees_spray_b_beech` | 10 x 10 x 6 | 4, 6, 0 | 39 | 39 | sways |
 | `trees_spray_b_lime` | 10 x 10 x 6 | 4, 6, 0 | 39 | 39 | sways |
 | `trees_spray_b_oak` | 10 x 10 x 6 | 4, 6, 0 | 39 | 39 | sways |
+| `trees_sprig_beech` | 10 x 8 x 6 | 4, 4, 0 | 13 | 13 | sways |
+| `trees_sprig_lime` | 10 x 8 x 6 | 4, 4, 0 | 13 | 13 | sways |
+| `trees_sprig_oak` | 10 x 8 x 6 | 4, 4, 0 | 13 | 13 | sways |
 | `trees_stump` | 20 x 9 x 20 | 10, 0, 10 | 90 | 57 |  |
 | `trees_swing` | 21 x 2 x 7 | 10, 0, 3 | 30 | 10 |  |
+| `trees_toadstools` | 14 x 8 x 8 | 6, 0, 0 | 78 | 43 |  |
 | `trees_tuft_beech` | 12 x 4 x 12 | 6, 0, 6 | 38 | 38 | sways |
 | `trees_tuft_lime` | 12 x 4 x 12 | 6, 0, 6 | 38 | 38 | sways |
 | `trees_tuft_oak` | 12 x 4 x 12 | 6, 0, 6 | 38 | 38 | sways |

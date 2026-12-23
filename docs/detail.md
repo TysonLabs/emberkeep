@@ -502,7 +502,7 @@ of its nearest point to the eye (`Cell.Distance`):
   (a mortar joint, a tile's course, a window's panes), which 12 cm cubes
   cannot show, so that Coarse would show **less** than the tile. Stone,
   the lit window, roof tile and slate are (`dress/stone.go`,
-  `dress/rooftile.go`). The chunk mesher keeps such a block's plain faces
+  `dress/rooftile.go`), and so are logs and leaves (`dress/trees.go`). The chunk mesher keeps such a block's plain faces
   apart (`ChunkMesh.Near`, eight parts like `Dressed`;
   `mesh.DressedNear`), and the client draws a cell's Near part while the
   cell is plain **or Coarse**. A cell with only such blocks is never made
@@ -785,7 +785,8 @@ change that registers the type.
 | Plaster | `plaster` | HOUSE |
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
-| Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
+| Log, leaves | `trees` ([Trees](trees.md)) | Trees and the forest |
+| Grass, dirt, flagstone, and every other type | none yet | Whoever registers it first, with a row here. Ground and water are expected to take grass and dirt; roads and bridges flagstone |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
@@ -796,6 +797,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 |---|---|---|
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
+| Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
