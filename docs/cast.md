@@ -89,5 +89,5 @@ Six giants at once in the Great Hall at 20:00, 1920x1080, detail high, on the
 development Mac (`-bench 8 -bench-still`, two runs each): the median frame went
 from 6.3 and 6.7 ms to 8.7 and 9.2 ms, so about 2.5 ms for six. Moving one
 giant takes about 0.016 ms of the processor. A figure may have at most 13,000
-faces (a test); the Cook has the most, 12,408. Not measured on a slower
+faces (a test); the Cook has the most, 12,414. Not measured on a slower
 computer.
