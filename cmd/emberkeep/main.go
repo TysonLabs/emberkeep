@@ -1101,8 +1101,6 @@ const turnRate = 20.0
 // body is doing now.
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
-	g.saidFor = math.Max(0, g.saidFor-dt)
-	g.offer.left = math.Max(0, g.offer.left-dt)
 	g.ageThings(dt)
 	g.vitals.pass(dt)
 	g.levels.pass(dt)
@@ -2150,6 +2148,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.refused.pass(float64(rl.GetFrameTime()))
 				g.sparPass(float64(rl.GetFrameTime()))
 			}
+			g.passLines(float64(rl.GetFrameTime()))
 		}
 		g.wait(float64(rl.GetFrameTime()))
 		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
@@ -2398,12 +2397,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
 			}
-			if g.offer.left > 0 && g.mode == building && !g.inMenu() && !g.busy() {
+			if offer, line := g.lineShown(mark); offer {
 				sc.drawOffer(g.offer)
-			} else if g.saidFor > 0 {
-				sc.drawSaid(g.said)
-			} else if mark != nil && mark.why != "" && !g.inMenu() && !g.busy() {
-				sc.drawSaid(mark.why) // why the small thing in hand does not go there
+			} else if line != "" {
+				sc.drawSaid(line)
 			}
 			if !g.menu.open {
 				sc.drawBurstEdge(g)                                        // #367 part 4

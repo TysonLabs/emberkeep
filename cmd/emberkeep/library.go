@@ -75,6 +75,7 @@ func (g *game) toggleLibrary() {
 	}
 	g.library = library{open: true, tab: g.library.tab, group: g.library.group}
 	g.pasting = false
+	g.said, g.saidFor = "", 0 // a line from before would cover its names
 }
 
 // openLibraryButton opens the Library from its bar button. The button is

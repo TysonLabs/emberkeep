@@ -65,7 +65,7 @@ func TestTheModeChanges(t *testing.T) {
 		t.Errorf("away from home: mode %v, said %q for %v s", g.mode, g.said, g.saidFor)
 	}
 	// What is said goes away.
-	g.animate(sayTime + 0.1)
+	g.passLines(sayTime + 0.1)
 	if g.saidFor != 0 {
 		t.Errorf("the line still shows for %v s", g.saidFor)
 	}
