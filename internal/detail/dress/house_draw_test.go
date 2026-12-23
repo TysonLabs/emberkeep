@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/detail"
@@ -214,9 +215,9 @@ func savePNG(t *testing.T, dir, name string, img image.Image) {
 	t.Logf("wrote %s", f.Name())
 }
 
-// TestDrawTheHouse draws the baker's house, and the weaver's door, from
-// the mesher's own quads, to set beside the study's pictures. It is not
-// a check: look at what it draws.
+// TestDrawTheHouse draws every timber house, its front and its back, from
+// the mesher's own quads. EMBERKEEP_HOUSE_ONLY names the trades to draw.
+// It is not a check: look at what it draws.
 func TestDrawTheHouse(t *testing.T) {
 	dir := shotsDir(t)
 	w, in, _ := stampedKeep(t)
@@ -250,21 +251,20 @@ func TestDrawTheHouse(t *testing.T) {
 		}
 		return out
 	}
-	baker := houseNamed(t, "the baker's house")
-	lo, hi := baker.Bounds()
-	mid := [3]float64{float64(lo[0]+hi[0]) / 2, float64(lo[1]+hi[1])/2 - 1, float64(lo[2]+hi[2]) / 2}
-	full := faces(baker, detail.Full, 6)
-	savePNG(t, dir, "baker-front", draw(full, shot{middle: mid, eye: [3]float64{0.62, 0.42, -0.8}, scale: 44, w: 1500, h: 1500}))
-	savePNG(t, dir, "baker-back", draw(full, shot{middle: mid, eye: [3]float64{-0.75, 0.45, 0.62}, scale: 44, w: 1500, h: 1500}))
-	west := [3]float64{float64(lo[0] + 2), float64(lo[1]) + 6, float64(lo[2]+hi[2])/2 + 3}
-	savePNG(t, dir, "baker-windows", draw(full, shot{middle: west, eye: [3]float64{-0.8, 0.3, 0.55}, scale: 110, w: 1500, h: 1200}))
-	gable := [3]float64{float64(lo[0]+hi[0]) / 2, float64(lo[1]) + 15, float64(hi[2] - 2)}
-	savePNG(t, dir, "baker-gable", draw(full, shot{middle: gable, eye: [3]float64{-0.3, 0.2, 0.95}, scale: 80, w: 1500, h: 1300}))
-	savePNG(t, dir, "baker-fine", draw(faces(baker, detail.Fine, 6), shot{middle: mid, eye: [3]float64{0.62, 0.42, -0.8}, scale: 44, w: 1500, h: 1500}))
-	savePNG(t, dir, "baker-coarse", draw(faces(baker, detail.Coarse, 6), shot{middle: mid, eye: [3]float64{0.62, 0.42, -0.8}, scale: 44, w: 1500, h: 1500}))
-
-	weaver := houseNamed(t, "the weaver's house")
-	wl, wh := weaver.Bounds()
-	door := [3]float64{float64(wl[0]+wh[0]) / 2, float64(wl[1]) + 4, float64(wl[2] + 2)}
-	savePNG(t, dir, "weaver-door", draw(faces(weaver, detail.Full, 4), shot{middle: door, eye: [3]float64{0.45, 0.28, -0.85}, scale: 110, w: 1500, h: 1200}))
+	only := os.Getenv("EMBERKEEP_HOUSE_ONLY")
+	for name := range houseFolks {
+		p := houseNamed(t, name)
+		trade := p.folk.trade
+		if only != "" && !strings.Contains(only, trade) {
+			continue
+		}
+		lo, hi := p.Bounds()
+		mid := [3]float64{float64(lo[0]+hi[0]) / 2, float64(lo[1]+hi[1])/2 - 1, float64(lo[2]+hi[2]) / 2}
+		full := faces(p, detail.Full, 6)
+		n := detail.Sides[p.doorSide].Normal
+		front := [3]float64{0.8*float64(n[0]) + 0.5*float64(n[2]), 0.36, 0.8*float64(n[2]) + 0.5*float64(n[0])}
+		back := [3]float64{-0.8*float64(n[0]) - 0.5*float64(n[2]), 0.5, -0.8*float64(n[2]) - 0.5*float64(n[0])}
+		savePNG(t, dir, trade+"-front", draw(full, shot{middle: mid, eye: front, scale: 38, w: 1100, h: 1100}))
+		savePNG(t, dir, trade+"-back", draw(full, shot{middle: mid, eye: back, scale: 38, w: 1100, h: 1100}))
+	}
 }

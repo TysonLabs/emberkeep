@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 791 pieces, 87,422 faces at every
-voxel and 62,914 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 842 pieces, 90,372 faces at every
+voxel and 65,864 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -22,7 +22,7 @@ A change of a piece updates its row here in the same pull request.
 | Place | Prefix | Pieces | Faces | Half |
 |---|---|---|---|---|
 | [First pieces and the first houses](#first-pieces-and-the-first-houses) | none, `house_` | 49 | 8,442 | 3,888 |
-| [Timber houses](#timber-houses) | `hearthfolk_` | 109 | 18,989 | 14,213 |
+| [Timber houses](#timber-houses) | `hearthfolk_` | 160 | 21,939 | 17,163 |
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,674 |
 | [The Keep's outside](#the-keeps-outside) | `keepext_` | 43 | 4,445 | 3,636 |
 | [The Great Hall](#the-great-hall) | `great_hall_` | 178 | 20,886 | 16,301 |
@@ -33,7 +33,7 @@ A change of a piece updates its row here in the same pull request.
 | [Caverns](#caverns) | `caverns_` | 29 | 2,033 | 1,404 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
 | [Life and light](#life-and-light) | `life_` | 60 | 4,322 | 2,639 |
-| All | | 791 | 87,422 | 62,914 |
+| All | | 842 | 90,372 | 65,864 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -95,12 +95,14 @@ Shared by every place, and the `house_` pieces of the recipe that wave 1 built.
 
 ## Timber houses
 
-The Keep's timber houses and who lives in them.
+The Keep's timber houses and who lives in them. What stands where is in
+[The timber houses](timber-houses.md).
 
 | Piece | Size | Anchor | Faces | Half | Notes |
 |---|---|---|---|---|---|
 | `hearthfolk_anvil` | 18 x 22 x 12 | 0, 0, 0 | 76 | 57 |  |
 | `hearthfolk_arrowbin` | 18 x 34 x 16 | 0, 0, 0 | 389 | 267 |  |
+| `hearthfolk_barge` | 16 x 40 x 4 | 0, 0, 0 | 58 | 58 |  |
 | `hearthfolk_barrelgarden` | 60 x 24 x 18 | 0, 0, 0 | 356 | 347 | sways |
 | `hearthfolk_barrelstack` | 56 x 48 x 18 | 0, 0, 0 | 369 | 297 |  |
 | `hearthfolk_bed_cabbage` | 48 x 16 x 20 | 0, 0, 0 | 217 | 213 | sways |
@@ -141,6 +143,11 @@ The Keep's timber houses and who lives in them.
 | `hearthfolk_dryingherbs` | 40 x 24 x 6 | 0, 0, 0 | 159 | 142 | sways |
 | `hearthfolk_duckbath` | 26 x 16 x 26 | 0, 0, 0 | 192 | 121 |  |
 | `hearthfolk_dyepots` | 44 x 16 x 14 | 0, 0, 0 | 195 | 174 |  |
+| `hearthfolk_eave_slate_one` | 16 x 24 x 24 | 0, 0, 0 | 28 | 28 |  |
+| `hearthfolk_eave_slate` | 48 x 24 x 24 | 0, 0, 0 | 66 | 66 |  |
+| `hearthfolk_eave_tile_one` | 16 x 24 x 24 | 0, 0, 0 | 36 | 36 |  |
+| `hearthfolk_eave_tile` | 48 x 24 x 24 | 0, 0, 0 | 78 | 78 |  |
+| `hearthfolk_finial` | 8 x 30 x 8 | 0, 0, 0 | 26 | 26 |  |
 | `hearthfolk_forge` | 34 x 34 x 6 | 0, 0, 0 | 87 | 74 | glows |
 | `hearthfolk_gardenmill` | 40 x 60 x 24 | 0, 0, 0 | 328 | 321 | glows |
 | `hearthfolk_giantboot` | 30 x 60 x 48 | 0, 0, 0 | 264 | 252 | sways |
@@ -171,7 +178,37 @@ The Keep's timber houses and who lives in them.
 | `hearthfolk_plankstack` | 60 x 18 x 24 | 0, 0, 0 | 173 | 132 |  |
 | `hearthfolk_potgarden` | 60 x 26 x 14 | 0, 0, 0 | 320 | 269 | sways |
 | `hearthfolk_potshelf` | 48 x 44 x 12 | 0, 0, 0 | 382 | 299 |  |
+| `hearthfolk_ridge_rope` | 16 x 10 x 16 | 0, 0, 0 | 153 | 153 |  |
+| `hearthfolk_ridge_slate` | 16 x 10 x 16 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_ridge_tile` | 16 x 10 x 16 | 0, 0, 0 | 34 | 34 |  |
 | `hearthfolk_ridgepot` | 14 x 20 x 14 | 0, 0, 0 | 87 | 66 |  |
+| `hearthfolk_roof_band` | 64 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_boards` | 48 x 34 x 20 | 0, 0, 0 | 218 | 218 |  |
+| `hearthfolk_roof_chevron` | 56 x 40 x 24 | 0, 0, 0 | 110 | 110 |  |
+| `hearthfolk_roof_comb` | 48 x 46 x 28 | 0, 0, 0 | 120 | 120 |  |
+| `hearthfolk_roof_comb_full` | 40 x 34 x 20 | 0, 0, 0 | 56 | 56 |  |
+| `hearthfolk_roof_course` | 64 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_flour` | 64 x 28 x 16 | 0, 0, 0 | 162 | 162 |  |
+| `hearthfolk_roof_glaze` | 64 x 28 x 16 | 0, 0, 0 | 70 | 70 |  |
+| `hearthfolk_roof_heart` | 48 x 46 x 28 | 0, 0, 0 | 98 | 98 |  |
+| `hearthfolk_roof_hem` | 64 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_hoop` | 64 x 16 x 8 | 0, 0, 0 | 18 | 18 |  |
+| `hearthfolk_roof_moss` | 64 x 28 x 16 | 0, 0, 0 | 118 | 118 |  |
+| `hearthfolk_roof_patch` | 48 x 34 x 20 | 0, 0, 0 | 70 | 70 |  |
+| `hearthfolk_roof_script` | 64 x 28 x 16 | 0, 0, 0 | 60 | 60 |  |
+| `hearthfolk_roof_slate_a` | 48 x 28 x 16 | 0, 0, 0 | 64 | 64 |  |
+| `hearthfolk_roof_slate_b` | 48 x 28 x 16 | 0, 0, 0 | 52 | 52 |  |
+| `hearthfolk_roof_slate_c` | 48 x 28 x 16 | 0, 0, 0 | 56 | 56 |  |
+| `hearthfolk_roof_slate_one` | 16 x 28 x 16 | 0, 0, 0 | 24 | 24 |  |
+| `hearthfolk_roof_soot` | 32 x 34 x 20 | 0, 0, 0 | 105 | 105 |  |
+| `hearthfolk_roof_spark` | 4 x 10 x 4 | 0, 0, 0 | 10 | 10 |  |
+| `hearthfolk_roof_star` | 12 x 22 x 12 | 0, 0, 0 | 33 | 33 |  |
+| `hearthfolk_roof_tile_a` | 48 x 28 x 16 | 0, 0, 0 | 75 | 75 |  |
+| `hearthfolk_roof_tile_b` | 48 x 28 x 16 | 0, 0, 0 | 76 | 76 |  |
+| `hearthfolk_roof_tile_c` | 48 x 28 x 16 | 0, 0, 0 | 78 | 78 |  |
+| `hearthfolk_roof_tile_one` | 16 x 28 x 16 | 0, 0, 0 | 38 | 38 |  |
+| `hearthfolk_roof_wax` | 48 x 40 x 24 | 0, 0, 0 | 166 | 166 |  |
+| `hearthfolk_roof_weave` | 64 x 22 x 12 | 0, 0, 0 | 120 | 120 |  |
 | `hearthfolk_ropewalk` | 48 x 30 x 8 | 0, 0, 0 | 186 | 138 |  |
 | `hearthfolk_ropewalk_post` | 8 x 32 x 8 | 0, 0, 0 | 44 | 32 |  |
 | `hearthfolk_roseclimb` | 20 x 64 x 6 | 0, 0, 0 | 314 | 181 | sways |
@@ -204,6 +241,21 @@ The Keep's timber houses and who lives in them.
 | `hearthfolk_tilestack` | 14 x 10 x 12 | 0, 0, 0 | 31 | 25 |  |
 | `hearthfolk_toolrail` | 14 x 30 x 3 | 0, 0, 0 | 89 | 85 |  |
 | `hearthfolk_trough` | 40 x 12 x 14 | 0, 0, 0 | 53 | 29 |  |
+| `hearthfolk_verge_butter` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_cream` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_foot_a_butter` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_cream` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_mist` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_rose` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_a_sage` | 16 x 26 x 2 | 0, 0, 0 | 22 | 22 |  |
+| `hearthfolk_verge_foot_b_butter` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_cream` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_mist` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_rose` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_foot_b_sage` | 16 x 50 x 2 | 0, 0, 0 | 26 | 26 |  |
+| `hearthfolk_verge_mist` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_rose` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
+| `hearthfolk_verge_sage` | 16 x 64 x 2 | 0, 0, 0 | 34 | 34 |  |
 | `hearthfolk_waitbench` | 42 x 20 x 14 | 0, 0, 0 | 90 | 92 |  |
 | `hearthfolk_windowcandle` | 5 x 10 x 5 | 0, 0, 0 | 43 | 31 | glows |
 | `hearthfolk_writingdesk` | 34 x 32 x 18 | 0, 0, 0 | 150 | 107 |  |
@@ -551,8 +603,8 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_herb_pots` | 24 x 14 x 10 | 12, 0, 4 | 115 | 78 | sways |
 | `hearthyard_honey_crate` | 16 x 14 x 14 | 8, 0, 6 | 75 | 52 |  |
 | `hearthyard_hung_lanterns` | 34 x 14 x 8 | 16, 0, 0 | 162 | 117 | glows |
-| `hearthyard_lamp_basket_a` | 14 x 24 x 16 | 0, 0, 0 | 204 | 135 | sways |
-| `hearthyard_lamp_basket_b` | 14 x 24 x 16 | 0, 0, 0 | 204 | 135 | sways |
+| `hearthyard_lamp_basket_a` | 14 x 24 x 16 | 0, 0, 0 | 204 | 130 | sways |
+| `hearthyard_lamp_basket_b` | 14 x 24 x 16 | 0, 0, 0 | 204 | 130 | sways |
 | `hearthyard_lamp_cap` | 16 x 12 x 16 | 0, 0, 0 | 46 | 34 |  |
 | `hearthyard_lantern_pair` | 20 x 13 x 9 | 10, 0, 4 | 112 | 96 | glows |
 | `hearthyard_leaves` | 14 x 1 x 14 | 6, 0, 6 | 36 | 36 |  |

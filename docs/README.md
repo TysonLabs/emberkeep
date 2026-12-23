@@ -14,6 +14,7 @@
 | [The caverns in fine detail](detail-caverns.md) | What the client draws over the hall under the Keep, its tunnels and wells, the Ember Root and the caverns under the land (#459): beds of rock, ribs and points of ember, the snails that show the way out; which recipe claims what, and what it costs |
 | [Ground and water in fine detail](ground-water.md) | The turf, earth and sand, the meadow, the ponds' shores and the three waterfalls of #459: what is drawn, where and what it costs |
 | [The Hearthyard's detail](hearthyard-detail.md) | How the `hearthyard` recipe dresses the paving, the fountain, the stalls, the board, the dungeon arches and the props; what each trade sells; the trail of emblems; its part of the quads; its tests |
+| [The timber houses](timber-houses.md) | How each of the Keep's 18 timber houses is its trade's at fine detail: badges, braces, dyes, roofs, what stands round it, how to change one, and what it costs |
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
 | [Signs of life and light](life.md) | Smoke, flames, fireflies, washing, blinds, hens and cats (#459): how they move without a mesh made again, what each quality draws, their hours, and the calls that draw them |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
