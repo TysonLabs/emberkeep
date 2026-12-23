@@ -532,7 +532,7 @@ of its nearest point to the eye (`Cell.Distance`):
   (a mortar joint, a tile's course, a window's panes), which 12 cm cubes
   cannot show, so that Coarse would show **less** than the tile. Stone,
   the lit window, roof tile and slate are (`dress/stone.go`,
-  `dress/rooftile.go`). The chunk mesher keeps such a block's plain faces
+  `dress/rooftile.go`), and so are logs and leaves (`dress/trees.go`). The chunk mesher keeps such a block's plain faces
   apart (`ChunkMesh.Near`, eight parts like `Dressed`;
   `mesh.DressedNear`), and the client draws a cell's Near part while the
   cell is plain **or Coarse**. A cell with only such blocks is never made
@@ -705,7 +705,9 @@ built are in `internal/detail/dress/kit_test.go` (`kitViews`,
 quads a client would hold there (every cell within Coarse's reach at its
 level, the meshers as they are, one even light). A builder adds their
 recipe, runs it, and reads their own line of the log against their share.
-The architect changes the shares.
+The architect changes the shares. That test counts the built share alone;
+the trees count theirs in `TestTheTreesFitTheirShareOfTheQuads`, and no test
+yet counts every recipe together.
 
 | Share of `MaxQuads` | Who |
 |---|---|
@@ -835,7 +837,8 @@ change that registers the type.
 | Plaster | `plaster` | HOUSE |
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
-| Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
+| Log, leaves | `trees` ([Trees](trees.md)) | Trees and the forest |
+| Grass, dirt, flagstone, and every other type | none yet | Whoever registers it first, with a row here. Ground and water are expected to take grass and dirt; roads and bridges flagstone |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
@@ -847,6 +850,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
+| Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
@@ -1117,8 +1121,8 @@ Full, 20,282 at Fine, 2,576 at Coarse.
   Keep does not meet it; the number is not brought under 2.
 - Whether a far chunk's eight parts of `Dressed` (and now of `Near`) are
   sent as one mesh.
-- Land, roads, trees and ground cover in detail (part 4): they are block
-  types' recipes for `Grass`, `Dirt`, `Flagstone`, `Log` and `Leaves`, and
+- Land and roads in detail (part 4): they are block
+  types' recipes for `Grass`, `Dirt` and `Flagstone`, and
   touch far more cells than houses do. The budgets must be measured with
   them before they ship ("The quads, shared").
 - Players placing pieces and blocks of several materials (part 5): it

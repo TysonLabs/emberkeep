@@ -1915,6 +1915,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
 	}
 	defer sc.props.unload()
+	if fine != nil {
+		sc.props.forest = newForest(valley, fine.in.Pieces, g.detailQuality, sc.props.grows)
+	}
 	sc.wild = newWild(g.land.Seed, wildMode)
 	if screenshot != "" {
 		sc.wild.herd.SpawnPerFrame = 0 // a picture shows every animal at once
