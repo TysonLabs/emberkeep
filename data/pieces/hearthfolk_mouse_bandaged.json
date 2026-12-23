@@ -1,22 +1,27 @@
 {
   "$schema_version": 1,
   "name": "hearthfolk_mouse_bandaged",
-  "size": [7, 6, 4],
+  "size": [16, 10, 6],
   "anchor": [0, 0, 0],
   "passable": true,
   "palette": [
     {"key": "a", "colour": "#d9a441"},
-    {"key": "b", "colour": "#e58a70"},
-    {"key": "c", "colour": "#303036"},
-    {"key": "d", "colour": "#f3dcb0"},
-    {"key": "e", "colour": "#f1ebdc"}
+    {"key": "b", "colour": "#ffffff"},
+    {"key": "c", "colour": "#c08a34"},
+    {"key": "d", "colour": "#e58a70"},
+    {"key": "e", "colour": "#303036"},
+    {"key": "f", "colour": "#edc878"}
   ],
   "layers": [
-    [".......", "aaaaa..", ".aaaa..", "..a.a.."],
-    [".......", "aaaaaab", ".aaaaab", "......."],
-    [".......", "aaaaaca", ".aaaaca", "......."],
-    ["....d..", "e...aa.", "....aa.", "....d.."],
-    ["....d..", "e......", ".......", "....d.."],
-    [".......", "e......", ".......", "......."]
+    ["......aaaa......", ".bbbaaaaaaa.....", "cbbbaaaaaaa.....", "cbbbaaaaaaa.....", ".bbbaaaaaaa.....", "......aaaa......"],
+    ["......aaaa......", ".bbbaaaaaaaaaa..", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaa..", "......aaaa......"],
+    ["......aaaa......", ".bbbaaaaaaaaaa..", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaaad", ".bbbaaaaaaaaaa..", "......aaaa......"],
+    ["......aaaa......", ".....aaaaaaaea..", ".....aaaaaaaaa..", ".....aaaaaaaaa..", ".....aaaaaaaea..", "......aaaa......"],
+    ["................", ".....aaaaaaaea..", ".....aaaaaaaaa..", ".....aaaaaaaaa..", ".....aaaaaaaea..", "................"],
+    [".........ff.....", ".........ff.....", "................", "................", ".........ff.....", ".........ff....."],
+    ["........fddf....", "........ffff....", "................", "................", "........ffff....", "........fddf...."],
+    ["........fddf....", "........ffff....", "................", "................", "........ffff....", "........fddf...."],
+    ["........fddf....", "........ffff....", "................", "................", "........ffff....", "........fddf...."],
+    [".........ff.....", ".........ff.....", "................", "................", ".........ff.....", ".........ff....."]
   ]
 }
