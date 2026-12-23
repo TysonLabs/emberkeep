@@ -1,0 +1,1205 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "movement.step_grass": {
+      "about": "A foot on grass: a rustle over a soft heel",
+      "seed": 571,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 210, "low_hz": 1500, "high_hz": 6800, "grain_ms": 7},
+          "length_ms": 180,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5
+        },
+        {
+          "tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 132,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}},
+          "gain": 0.35,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 110,
+          "filters": [{"pass": "band", "hz": 2400, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1}},
+          "gain": 0.5
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_earth": {
+      "about": "A foot on bare earth: a dull, crumbly pat",
+      "seed": 44264,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 96]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.45,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 110,
+          "filters": [{"pass": "low", "hz": 650, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 28}},
+          "gain": 1.9
+        },
+        {
+          "grains": {"of": "noise", "per_second": 130, "low_hz": 600, "high_hz": 3000, "grain_ms": 7},
+          "length_ms": 140,
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"gain": 0.2, "at_ms": 8}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_stone": {
+      "about": "A foot on stone: a hard tap, then the sole's scuff",
+      "seed": 64194,
+      "layers": [
+        {"struck": {"material": "stone", "hz": 713}, "gain": 0.25, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 108,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 50,
+          "at_ms": 45,
+          "filters": [{"pass": "band", "hz": 2300, "q": 0.9}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 12}},
+          "gain": 0.6,
+          "vary": {"semitones": 3, "gain": 0.3, "at_ms": 10}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 60, "low_hz": 1800, "high_hz": 5200, "grain_ms": 4},
+          "length_ms": 90,
+          "at_ms": 30,
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.16
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_wood": {
+      "about": "A foot on planks: a warm, hollow knock",
+      "seed": 26577,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 158}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 180,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}},
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 60,
+          "at_ms": 40,
+          "filters": [{"pass": "band", "hz": 1500, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 14}},
+          "gain": 0.35,
+          "vary": {"gain": 0.2, "at_ms": 8}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_sand": {
+      "about": "A foot on sand: a long soft shuffle",
+      "seed": 50253,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 420, "low_hz": 1800, "high_hz": 6200, "grain_ms": 4},
+          "length_ms": 210,
+          "envelope": {"swell": {"top": 0.4, "sharp": 0.9}},
+          "gain": 0.42
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "filters": [{"pass": "band", "hz": 1500, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.2}},
+          "gain": 0.8
+        },
+        {
+          "tone": {"hz": {"points": [[0, 66]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.3,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_snow": {
+      "about": "A foot on snow: a squeaky crunch",
+      "seed": 72719,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 420, "low_hz": 700, "high_hz": 3200, "grain_ms": 9},
+          "length_ms": 200,
+          "envelope": {"swell": {"top": 0.45, "sharp": 0.8}},
+          "gain": 0.5
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 150,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 900], [150, 1500]], "ratio": true}, "q": 4}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 1.5}},
+          "gain": 0.35,
+          "vary": {"semitones": 2, "gain": 0.3}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 84]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 132,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}},
+          "gain": 0.14,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_leaves": {
+      "about": "A foot on dry leaves: crackle and crunch",
+      "seed": 67586,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 2500, "high_hz": 9000, "grain_ms": 6},
+          "length_ms": 230,
+          "envelope": {"swell": {"top": 0.35, "sharp": 0.8}},
+          "gain": 0.5
+        },
+        {
+          "grains": {"of": "noise", "per_second": 45, "low_hz": 1100, "high_hz": 3400, "grain_ms": 11},
+          "length_ms": 190,
+          "at_ms": 15,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.7
+        },
+        {
+          "tone": {"hz": {"points": [[0, 80]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 120,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 20}},
+          "gain": 0.25,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_metal": {
+      "about": "A foot on an iron plate: a short clank that the foot damps",
+      "seed": 72961,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 0.8, 0.13], [2.155, 1, 0.1], [3.577, 0.6, 0.07], [5.247, 0.35, 0.045]], "hz": 392, "ring": 1, "twin": 1.012},
+          "gain": 0.4,
+          "vary": {"semitones": 2, "gain": 0.35}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 156,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "at_ms": 50,
+          "filters": [{"pass": "band", "hz": 3000, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 9}},
+          "gain": 0.4,
+          "vary": {"gain": 0.2, "at_ms": 8}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_cloth": {
+      "about": "A foot on a rug: almost nothing: a padded foot",
+      "seed": 81270,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.4,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 120,
+          "filters": [{"pass": "low", "hz": 420, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 8, "decay_ms": 35}},
+          "gain": 2.2
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 140,
+          "at_ms": 20,
+          "filters": [{"pass": "band", "hz": 1900, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 1}},
+          "gain": 0.4,
+          "vary": {"gain": 0.2, "at_ms": 8}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_water": {
+      "about": "A foot on water up to the ankle: a small slosh with bubbles",
+      "seed": 21842,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 300,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 700], [200, 2400]], "ratio": true}, "q": 1}],
+          "envelope": {"swell": {"top": 0.2, "sharp": 1}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 26, "low_hz": 500, "high_hz": 1400, "grain_ms": 45},
+          "length_ms": 220,
+          "at_ms": 30,
+          "envelope": {"swell": {"top": 0.4, "sharp": 0.7}},
+          "gain": 0.45
+        },
+        {
+          "tone": {"hz": {"points": [[0, 85]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 180,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}},
+          "gain": 0.25,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_tile": {
+      "about": "A foot on roof tiles: a dry clay clink",
+      "seed": 67640,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 1, 0.035], [1.52, 0.6, 0.028], [2.61, 0.5, 0.018], [4.2, 0.25, 0.01]], "hz": 850},
+          "gain": 0.45,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 108,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.45,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.035], [1.52, 0.6, 0.028], [2.61, 0.5, 0.018], [4.2, 0.25, 0.01]], "hz": 1130},
+          "at_ms": 48,
+          "gain": 0.16,
+          "vary": {"semitones": 2, "gain": 0.4, "at_ms": 14}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 50,
+          "at_ms": 40,
+          "filters": [{"pass": "band", "hz": 2700, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 12}},
+          "gain": 0.35
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_glass": {
+      "about": "A foot on thick glass: a careful, clear tap",
+      "seed": 66807,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 1180, "ring": 0.6},
+          "gain": 0.26,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 105]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 120,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 20}},
+          "gain": 0.55,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "at_ms": 42,
+          "filters": [{"pass": "band", "hz": 3400, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 10}},
+          "gain": 0.22,
+          "vary": {"gain": 0.2, "at_ms": 8}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.step_ember": {
+      "about": "A foot on cinders: a gritty crunch with tiny sparks",
+      "seed": 74122,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 170, "low_hz": 700, "high_hz": 3400, "grain_ms": 8},
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 0.8}},
+          "gain": 0.55
+        },
+        {
+          "grains": {"of": "noise", "per_second": 22, "low_hz": 3500, "high_hz": 9000, "grain_ms": 2.5},
+          "length_ms": 260,
+          "at_ms": 20,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 120}},
+          "gain": 0.6
+        },
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 132,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}},
+          "gain": 0.22,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.jump_grass": {
+      "about": "Pushing off grass: one quick foot and the clothes' swish on the way up",
+      "seed": 39183,
+      "layers": [
+        {"recipe": {"name": "movement.step_grass", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_earth": {
+      "about": "Pushing off bare earth: one quick foot and the clothes' swish on the way up",
+      "seed": 82812,
+      "layers": [
+        {"recipe": {"name": "movement.step_earth", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_stone": {
+      "about": "Pushing off stone: one quick foot and the clothes' swish on the way up",
+      "seed": 6582,
+      "layers": [
+        {"recipe": {"name": "movement.step_stone", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_wood": {
+      "about": "Pushing off planks: one quick foot and the clothes' swish on the way up",
+      "seed": 12098,
+      "layers": [
+        {"recipe": {"name": "movement.step_wood", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_sand": {
+      "about": "Pushing off sand: one quick foot and the clothes' swish on the way up",
+      "seed": 69278,
+      "layers": [
+        {"recipe": {"name": "movement.step_sand", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_snow": {
+      "about": "Pushing off snow: one quick foot and the clothes' swish on the way up",
+      "seed": 9596,
+      "layers": [
+        {"recipe": {"name": "movement.step_snow", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_leaves": {
+      "about": "Pushing off dry leaves: one quick foot and the clothes' swish on the way up",
+      "seed": 44298,
+      "layers": [
+        {"recipe": {"name": "movement.step_leaves", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_metal": {
+      "about": "Pushing off an iron plate: one quick foot and the clothes' swish on the way up",
+      "seed": 71733,
+      "layers": [
+        {"recipe": {"name": "movement.step_metal", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_cloth": {
+      "about": "Pushing off a rug: one quick foot and the clothes' swish on the way up",
+      "seed": 4194,
+      "layers": [
+        {"recipe": {"name": "movement.step_cloth", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_water": {
+      "about": "Pushing off water up to the ankle: one quick foot and the clothes' swish on the way up",
+      "seed": 23366,
+      "layers": [
+        {"recipe": {"name": "movement.step_water", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_tile": {
+      "about": "Pushing off roof tiles: one quick foot and the clothes' swish on the way up",
+      "seed": 68203,
+      "layers": [
+        {"recipe": {"name": "movement.step_tile", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_glass": {
+      "about": "Pushing off thick glass: one quick foot and the clothes' swish on the way up",
+      "seed": 35907,
+      "layers": [
+        {"recipe": {"name": "movement.step_glass", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.jump_ember": {
+      "about": "Pushing off cinders: one quick foot and the clothes' swish on the way up",
+      "seed": 11870,
+      "layers": [
+        {"recipe": {"name": "movement.step_ember", "speed": 1.18}, "gain": 0.9},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 210,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [210, 1300]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.4}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "gain": 0.2}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.7, "gain": 0.1}
+    },
+    "movement.land_grass": {
+      "about": "Landing on grass: both feet, one just after the other, and the body's weight",
+      "seed": 78411,
+      "layers": [
+        {"recipe": {"name": "movement.step_grass", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_grass", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 86]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_earth": {
+      "about": "Landing on bare earth: both feet, one just after the other, and the body's weight",
+      "seed": 9048,
+      "layers": [
+        {"recipe": {"name": "movement.step_earth", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_earth", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 80]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_stone": {
+      "about": "Landing on stone: both feet, one just after the other, and the body's weight",
+      "seed": 14418,
+      "layers": [
+        {"recipe": {"name": "movement.step_stone", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_stone", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 98]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_wood": {
+      "about": "Landing on planks: both feet, one just after the other, and the body's weight",
+      "seed": 36105,
+      "layers": [
+        {"recipe": {"name": "movement.step_wood", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_wood", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_sand": {
+      "about": "Landing on sand: both feet, one just after the other, and the body's weight",
+      "seed": 84469,
+      "layers": [
+        {"recipe": {"name": "movement.step_sand", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_sand", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_snow": {
+      "about": "Landing on snow: both feet, one just after the other, and the body's weight",
+      "seed": 32503,
+      "layers": [
+        {"recipe": {"name": "movement.step_snow", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_snow", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_leaves": {
+      "about": "Landing on dry leaves: both feet, one just after the other, and the body's weight",
+      "seed": 1359,
+      "layers": [
+        {"recipe": {"name": "movement.step_leaves", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_leaves", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 84]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_metal": {
+      "about": "Landing on an iron plate: both feet, one just after the other, and the body's weight",
+      "seed": 74929,
+      "layers": [
+        {"recipe": {"name": "movement.step_metal", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_metal", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_cloth": {
+      "about": "Landing on a rug: both feet, one just after the other, and the body's weight",
+      "seed": 89830,
+      "layers": [
+        {"recipe": {"name": "movement.step_cloth", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_cloth", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 84]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_water": {
+      "about": "Landing on water up to the ankle: both feet, one just after the other, and the body's weight",
+      "seed": 97538,
+      "layers": [
+        {"recipe": {"name": "movement.step_water", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_water", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 82]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 38, "low_hz": 2200, "high_hz": 6500, "grain_ms": 7},
+          "length_ms": 260,
+          "at_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.3
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_tile": {
+      "about": "Landing on roof tiles: both feet, one just after the other, and the body's weight",
+      "seed": 9248,
+      "layers": [
+        {"recipe": {"name": "movement.step_tile", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_tile", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_glass": {
+      "about": "Landing on thick glass: both feet, one just after the other, and the body's weight",
+      "seed": 8551,
+      "layers": [
+        {"recipe": {"name": "movement.step_glass", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_glass", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 104]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.land_ember": {
+      "about": "Landing on cinders: both feet, one just after the other, and the body's weight",
+      "seed": 97114,
+      "layers": [
+        {"recipe": {"name": "movement.step_ember", "speed": 0.82}, "gain": 1},
+        {"recipe": {"name": "movement.step_ember", "speed": 0.94}, "at_ms": 38, "gain": 0.7, "vary": {"gain": 0.2, "at_ms": 14}},
+        {
+          "tone": {"hz": {"points": [[0, 84]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 34}},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "movement.roll": {
+      "about": "A roll: cloth swishes round, the shoulder pats the ground, the feet come down",
+      "seed": 85835,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 420,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 320], [180, 1250], [420, 450]], "ratio": true}, "q": 1.1}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.3}},
+          "gain": 1
+        },
+        {
+          "tone": {"hz": {"points": [[0, 82]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 204,
+          "at_ms": 110,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 34}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.15, "at_ms": 12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 120,
+          "at_ms": 112,
+          "filters": [{"pass": "low", "hz": 700, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 30}},
+          "gain": 0.9
+        },
+        {
+          "grains": {"of": "noise", "per_second": 75, "low_hz": 1200, "high_hz": 4200, "grain_ms": 6},
+          "length_ms": 300,
+          "at_ms": 60,
+          "envelope": {"swell": {"top": 0.5, "sharp": 1}},
+          "gain": 0.2
+        },
+        {
+          "tone": {"hz": {"points": [[0, 96]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "at_ms": 330,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "gain": 0.15, "at_ms": 14}
+        },
+        {"struck": {"material": "metal", "hz": 1450, "ring": 0.1}, "at_ms": 205, "gain": 0.018, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 30}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "movement.wade": {
+      "about": "One stride through water up to the knee: a slow push, a slosh and a few drops",
+      "seed": 80479,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 480,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 380], [200, 1250], [480, 620]], "ratio": true}, "q": 1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.2}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 24, "low_hz": 350, "high_hz": 1100, "grain_ms": 55},
+          "length_ms": 360,
+          "at_ms": 60,
+          "envelope": {"swell": {"top": 0.4, "sharp": 0.8}},
+          "gain": 0.45
+        },
+        {
+          "grains": {"of": "noise", "per_second": 26, "low_hz": 2200, "high_hz": 6500, "grain_ms": 6},
+          "length_ms": 300,
+          "at_ms": 170,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.22
+        },
+        {
+          "tone": {"hz": {"points": [[0, 62]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.25,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.2}
+    },
+    "movement.swim": {
+      "about": "One stroke: a long smooth pull through the water and the bubbles behind it",
+      "seed": 55669,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 720,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 300], [300, 900], [720, 380]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.42, "sharp": 1.5}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 20, "low_hz": 280, "high_hz": 900, "grain_ms": 60},
+          "length_ms": 520,
+          "at_ms": 170,
+          "envelope": {"swell": {"top": 0.6, "sharp": 0.8}},
+          "gain": 0.4
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 260,
+          "at_ms": 90,
+          "filters": [{"pass": "band", "hz": 2200, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1.2}},
+          "gain": 0.3,
+          "vary": {"gain": 0.4, "at_ms": 30}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.2}
+    },
+    "movement.splash": {
+      "about": "Into deep water: a plump, a round splash and drops that fall back",
+      "seed": 18867,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 66]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 480,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 80}},
+          "gain": 0.9,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 620,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 2600], [320, 700]], "ratio": true}, "q": 0.6}],
+          "envelope": {"hit": {"attack_ms": 12, "decay_ms": 130}},
+          "gain": 1.7
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 42, "low_hz": 300, "high_hz": 1300, "grain_ms": 60},
+          "length_ms": 620,
+          "at_ms": 70,
+          "envelope": {"hit": {"attack_ms": 40, "decay_ms": 260}},
+          "gain": 0.6
+        },
+        {
+          "grains": {"of": "noise", "per_second": 55, "low_hz": 2400, "high_hz": 7500, "grain_ms": 7},
+          "length_ms": 620,
+          "at_ms": 170,
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.4
+        }
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.6, "wet": 0.12},
+      "length_ms": 1100,
+      "peak": 0.7,
+      "fade_out_ms": 250,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "movement.splash_small": {
+      "about": "Something small drops into water: a plip and a ring of drops",
+      "seed": 34540,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 520], [70, 1150]], "ratio": true}, "harmonics": [1, 0.15]},
+          "length_ms": 90,
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 24}},
+          "gain": 0.8,
+          "vary": {"semitones": 4}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 180,
+          "filters": [{"pass": "band", "hz": 2100, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 35}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 40, "low_hz": 700, "high_hz": 1900, "grain_ms": 35},
+          "length_ms": 240,
+          "at_ms": 40,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.4
+        },
+        {
+          "grains": {"of": "noise", "per_second": 40, "low_hz": 3000, "high_hz": 7500, "grain_ms": 6},
+          "length_ms": 220,
+          "at_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.2
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5}
+    },
+    "movement.climb_out": {
+      "about": "Out of the water: a rush that runs off and drips",
+      "seed": 57590,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 560,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 600], [180, 1900], [560, 1100]], "ratio": true}, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1.1}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "noise", "per_second": 55, "low_hz": 2200, "high_hz": 7000, "grain_ms": 7},
+          "length_ms": 820,
+          "at_ms": 120,
+          "envelope": {"hit": {"attack_ms": 60, "decay_ms": 260}},
+          "gain": 0.35
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 11, "low_hz": 700, "high_hz": 1900, "grain_ms": 45},
+          "length_ms": 850,
+          "at_ms": 250,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 420}},
+          "gain": 0.55
+        },
+        {
+          "tone": {"hz": {"points": [[0, 72]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 204,
+          "at_ms": 190,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 34}},
+          "gain": 0.3,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "movement.under": {
+      "about": "The head goes under: the world closes with a soft gulp",
+      "seed": 85677,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 190], [160, 85]], "ratio": true}, "harmonics": [1, 0.2]},
+          "length_ms": 260,
+          "envelope": {"hit": {"attack_ms": 12, "decay_ms": 80}},
+          "gain": 0.9
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 420,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 1700], [260, 240]], "ratio": true}, "q": 0.8}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.2, "sharp": 1.3}},
+          "gain": 0.9
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 28, "low_hz": 220, "high_hz": 700, "grain_ms": 70},
+          "length_ms": 480,
+          "at_ms": 70,
+          "envelope": {"hit": {"attack_ms": 20, "decay_ms": 240}},
+          "gain": 0.5
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    }
+  }
+}
