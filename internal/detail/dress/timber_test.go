@@ -60,7 +60,15 @@ func TestTimberIsFullAndItsGrainFollowsIt(t *testing.T) {
 	for x := 901; x < 907; x++ {
 		dress(x, 75, 900)
 	}
-	if !seen[detail.Timber] || !seen[detail.TimberDark] || len(seen) != 2 {
-		t.Errorf("timber's materials: %v, want timber and timber_dark", seen)
+	// The post is of timber whose fine grain runs up, the beam of timber
+	// whose fine grain runs east.
+	if !seen[detail.Timber] || !seen[detail.TimberEast] || !seen[detail.TimberDark] || len(seen) != 3 {
+		t.Errorf("timber's materials: %v, want timber, timber_east and timber_dark", seen)
+	}
+	if m := dress(900, 72, 900).Grid.At(0, 0, 0); m != detail.Timber && m != detail.TimberDark {
+		t.Errorf("a post is of %s, want timber", m.Def().Name)
+	}
+	if m := dress(903, 75, 900).Grid.At(0, 0, 0); m != detail.TimberEast && m != detail.TimberDark {
+		t.Errorf("a beam along east is of %s, want timber_east", m.Def().Name)
 	}
 }

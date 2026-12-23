@@ -901,7 +901,11 @@ far mesh's 238 more triangles cost nothing to measure.
 - **18 timber-frame houses** of the keepers' size, for contrast with the
   giants' stone: plaster between timber posts and braces, an upper storey
   that juts out, lit windows, plank floors, a door, roofs of slate or red
-  tile with plaster gables, some with chimneys. A row stands against the
+  tile with plaster gables, some with chimneys. A chimney stands in the
+  middle of a gable, and never the gable with the door in it
+  (`House.Stack`; generator 9, #459: five chimneys stood in their own
+  doorways before, and a saved world's Heart is stamped again for it).
+  A row stands against the
   curtain either side of the gate, and two streets climb the yard's east
   and west sides.
 - **The old oak**, 19 m tall with a wide crown, west of the plaza, and

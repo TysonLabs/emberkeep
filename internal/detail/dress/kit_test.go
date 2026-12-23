@@ -180,7 +180,8 @@ func wallCorner(b world.BlockID) (*world.World, detail.Cell) {
 // checkRecipe holds a block type's recipe to what every recipe must keep,
 // on wallCorner: two builds are the same; it names no piece that is not
 // in data/pieces; the shell's quads, joined, are within detail.ShellBudget
-// at 6 cm and at 12 cm; and no small cube is taken but from the outermost
+// at 6 cm and at 12 cm (a recipe that is plain when Coarse has nothing at
+// 12 cm); and no small cube is taken but from the outermost
 // layer of a side that can be seen.
 func checkRecipe(t *testing.T, b world.BlockID) {
 	t.Helper()
@@ -197,6 +198,15 @@ func checkRecipe(t *testing.T, b world.BlockID) {
 		}
 		// Both walls, but the blocks inside the corner that no side of
 		// can be seen.
+		o := cell.Origin()
+		r, _ := in.Set.For(w, o[0]+8, o[1]+4, o[2]+2)
+		if far, ok := r.(detail.PlainWhenCoarse); ok && far.PlainWhenCoarse() && level == detail.Coarse {
+			// The recipe gives 12 cm to the plain block: nothing of it.
+			if m.Blocks != 0 || m.Quads() != 0 {
+				t.Errorf("%v at 12 cm is plain when Coarse and has %d blocks dressed in %d quads", b, m.Blocks, m.Quads())
+			}
+			continue
+		}
 		if m.Blocks < 2*detail.CellSize*detail.CellSize-2*detail.CellSize {
 			t.Fatalf("%v: %d blocks dressed, want both walls", b, m.Blocks)
 		}
@@ -385,5 +395,169 @@ func TestEveryNameHasItsRecipesPrefix(t *testing.T) {
 	}
 	if checked < 40 {
 		t.Errorf("only %d names were checked: the recipes' files were not found", checked)
+	}
+}
+
+// OWNERS is the table of docs/detail.md, "Who owns which blocks": each
+// block type that is dressed has one recipe, and so one owner. A builder
+// who registers a block type adds its row here and in the doc, in the
+// same change; a type in two rows cannot be written, and a type
+// registered without a row fails this test. The architect merges the
+// rows.
+var kitBlockOwners = map[world.BlockID]string{
+	world.KeepStone:     "stone",
+	world.KeepStoneDark: "stone",
+	world.KeepStonePale: "stone",
+	world.LitWindow:     "stone",
+	world.Timber:        "timber",
+	world.Plaster:       "plaster",
+	world.RoofTile:      "rooftile",
+	world.Slate:         "rooftile",
+	world.Planks:        "planks",
+}
+
+func TestEveryDressedBlockTypeHasItsOwnerWritten(t *testing.T) {
+	got := detail.BlockOwners()
+	for b, name := range got {
+		if kitBlockOwners[b] != name {
+			t.Errorf("%v is dressed by %q and the table of owners says %q: write its row (docs/detail.md, \"Who owns which blocks\")", b, name, kitBlockOwners[b])
+		}
+	}
+	for b, name := range kitBlockOwners {
+		if got[b] != name {
+			t.Errorf("the table of owners gives %v to %q, and %q dresses it", b, name, got[b])
+		}
+	}
+}
+
+// No block of the Keep is claimed by two places: where two places' boxes
+// overlap, each block in both boxes has one claimer at most. Two builders
+// whose places meet (a house and the street before it) find it here, not
+// in a picture where one of them is missing.
+func TestNoTwoPlacesClaimOneBlock(t *testing.T) {
+	w, in, _ := stampedKeep(t)
+	places := in.Set.Places()
+	if len(places) < 20 {
+		t.Fatalf("the Keep has %d places, want its houses", len(places))
+	}
+	pairs, blocks := 0, 0
+	for i, a := range places {
+		alo, ahi := a.Bounds()
+		for _, b := range places[i+1:] {
+			blo, bhi := b.Bounds()
+			var lo, hi [3]int
+			empty := false
+			for k := range lo {
+				lo[k], hi[k] = max(alo[k], blo[k]), min(ahi[k], bhi[k])
+				empty = empty || lo[k] >= hi[k]
+			}
+			if empty {
+				continue
+			}
+			pairs++
+			for x := lo[0]; x < hi[0]; x++ {
+				for y := lo[1]; y < hi[1]; y++ {
+					for z := lo[2]; z < hi[2]; z++ {
+						if w.At(x, y, z) == world.Air {
+							continue
+						}
+						blocks++
+						if who := in.Set.Claimers(w, x, y, z); len(who) > 1 {
+							t.Fatalf("the %v at %d, %d, %d is claimed by %d places (%v): one block has one place", w.At(x, y, z), x, y, z, len(who), who)
+						}
+					}
+				}
+			}
+		}
+	}
+	t.Logf("%d places; %d pairs of boxes overlap, over %d blocks", len(places), pairs, blocks)
+}
+
+// kitViews are the fixed places the quads held are counted from, in the
+// Keep's plan (blocks east and south of its middle, and up from its
+// base): the same for every builder, so a builder's numbers can be laid
+// beside another's.
+var kitViews = []struct {
+	name    string
+	x, y, z int
+}{
+	{"the baker's street", 45, 3, 150},
+	{"the weaver's door", 84, 3, 160},
+	{"the Hearthyard's middle", 0, 3, 120},
+	{"the smith's row", 118, 3, 132},
+	{"before the great gate", 0, 3, 215},
+	{"the north ward", 0, 35, 30},
+}
+
+// kitAllotment is how MaxQuads is shared between the builders, in
+// hundredths (docs/detail.md, "The quads, shared"): what is built today
+// must fit in the share of the houses and the Keep's stone, from every
+// view and at every quality, and the shares sum to no more than the
+// whole.
+var kitAllotment = map[string]int{
+	"houses, and the Keep's stone and roofs (built)": 60,
+	"the Keep's outside and its ward buildings":      10,
+	"the Hearthyard, roads and bridges":              8,
+	"ground, water, trees":                           12,
+	"life and light, players' builds":                5,
+	"kept free":                                      5,
+}
+
+const kitBuiltShare = 60
+
+// What a client holds at a view is every cell within Coarse's reach at
+// its level; this counts it as the client does (Policy.LevelAt on
+// Cell.Distance, CellMesh.Quads), with the meshers as they are and one
+// even light. The whole Keep in sun and lamp light holds a little more.
+func TestTheQuadsHeldAtTheViewsFitTheirShare(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds every cell round six views at three qualities")
+	}
+	sum := 0
+	for _, share := range kitAllotment {
+		sum += share
+	}
+	if sum > 100 || kitAllotment["houses, and the Keep's stone and roofs (built)"] != kitBuiltShare {
+		t.Fatalf("the shares sum to %d hundredths of MaxQuads, want 100 at most", sum)
+	}
+	w, in, plan := stampedKeep(t)
+	type built struct {
+		cell  detail.Cell
+		level detail.Level
+	}
+	quads := map[built]int{}
+	for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
+		policy := detail.PolicyFor(q)
+		reach := policy.Reach[detail.Coarse]
+		for _, v := range kitViews {
+			ex, ey, ez := keepMid+v.x, plan.Base()+v.y, keepMid+v.z
+			eye := [3]float64{float64(ex) + 0.5, float64(ey) + 0.6, float64(ez) + 0.5}
+			lo, hi := detail.CellOf(ex-reach, max(ey-reach, 0), ez-reach), detail.CellOf(ex+reach, min(ey+reach, 511), ez+reach)
+			held := 0
+			var by [4]int
+			for cx := lo[0]; cx <= hi[0]; cx++ {
+				for cy := lo[1]; cy <= hi[1]; cy++ {
+					for cz := lo[2]; cz <= hi[2]; cz++ {
+						cell := detail.Cell{cx, cy, cz}
+						level := policy.LevelAt(cell.Distance(eye), detail.Plain)
+						if level == detail.Plain {
+							continue
+						}
+						k := built{cell, level}
+						n, ok := quads[k]
+						if !ok {
+							n = detail.Build(w, in, cell, level).Quads()
+							quads[k] = n
+						}
+						held += n
+						by[level] += n
+					}
+				}
+			}
+			t.Logf("%-6v %-24s %7d quads held of %7d (%2d%%): full %d, fine %d, coarse %d", q, v.name, held, policy.MaxQuads, held*100/policy.MaxQuads, by[detail.Full], by[detail.Fine], by[detail.Coarse])
+			if held*100 > policy.MaxQuads*kitBuiltShare {
+				t.Errorf("at %v from %s %d quads are held: over the %d%% of %d that what is built may hold", q, v.name, held, kitBuiltShare, policy.MaxQuads)
+			}
+		}
 	}
 }

@@ -138,7 +138,7 @@ func TestTheBracesAreTrueDiagonals(t *testing.T) {
 	if blocks == 0 {
 		t.Fatal("the plan laid no brace of whole blocks in this panel: the test looks at the wrong one")
 	}
-	// Each row of small cubes has a little timber (one or two braces, two
+	// Each row of small cubes has a little timber (one or two braces, three
 	// cubes wide), and where the first brace is moves at most two cubes
 	// from row to row.
 	places := map[int]bool{}
@@ -153,8 +153,8 @@ func TestTheBracesAreTrueDiagonals(t *testing.T) {
 				}
 			}
 		}
-		if n < 2 || n > 4 {
-			t.Fatalf("row %d of the panel has %d cubes of timber, want 2 to 4", row, n)
+		if n < 3 || n > 6 {
+			t.Fatalf("row %d of the panel has %d cubes of timber, want 3 to 6", row, n)
 		}
 		if last >= 0 && iabs(first-last) > 2 {
 			t.Fatalf("the brace jumps from %d to %d at row %d: it is not a diagonal", last, first, row)
@@ -313,78 +313,58 @@ func TestTheHouseHasItsStoneFootJoistsGableAndChimney(t *testing.T) {
 // two leaves stand open before it, as pieces a body passes through, with
 // a step and a lantern.
 //
-// It is proved on the weaver's house. The baker's house has no doorway to
-// prove it on: the plan puts its chimney (at the north gable, in the
-// middle) in the columns of its north door, so the Keep stamps stone
-// there. The recipe sees that from the blocks and places no leaf.
+// It is proved on the weaver's house and on the baker's, whose chimney
+// stood in its doorway once: the plan now puts it at the other gable.
 func TestTheDoorwayStaysOpenWithItsLeavesBesideIt(t *testing.T) {
 	w, in, _ := stampedKeep(t)
-	p := houseNamed(t, weavers)
-	placed := map[string]int{}
-	doorway := 0
-	p.each(func(x, y, z int, s houseSpot) {
-		lx, lz := x-p.ox, z-p.oz
-		if y-p.oy < 4 && y >= p.oy && p.door(lx, lz) {
-			doorway++
-			if b := w.At(x, y, z); b != world.Air {
-				t.Fatalf("the weaver's doorway has %v in it", b)
+	for _, name := range []string{weavers, bakers} {
+		p := houseNamed(t, name)
+		placed := map[string]int{}
+		doorway := 0
+		p.each(func(x, y, z int, s houseSpot) {
+			lx, lz := x-p.ox, z-p.oz
+			if y-p.oy < 4 && y >= p.oy && p.door(lx, lz) {
+				doorway++
+				if b := w.At(x, y, z); b != world.Air {
+					t.Fatalf("%s: its doorway has %v in it", name, b)
+				}
+				if in.Set.Dresses(w, x, y, z) {
+					t.Fatalf("%s: a block of the doorway is dressed", name)
+				}
 			}
-			if in.Set.Dresses(w, x, y, z) {
-				t.Fatal("a block of the doorway is dressed")
+			if s.door == 0 && s.role != houseRoleLintel {
+				return
+			}
+			for _, pl := range p.dressed(t, w, x, y, z).Places() {
+				placed[pl.Piece]++
+				piece := in.Pieces.Piece(pl.Piece)
+				if piece == nil {
+					t.Fatalf("%q is not in data/pieces", pl.Piece)
+				}
+				if !piece.Passable && pl.Piece != "house_doorstep" && s.role != houseRoleWindow {
+					t.Errorf("%s: %q by the doorway cannot be passed through", name, pl.Piece)
+				}
+			}
+		})
+		if doorway != 8 {
+			t.Fatalf("%s: its doorway is %d blocks, want 2 wide and 4 high", name, doorway)
+		}
+		if n := placed["house_door_a"] + placed["house_door_b"]; n != 8 {
+			t.Errorf("%s: %d blocks of door leaf, want two leaves of four", name, n)
+		}
+		if placed["house_doorstep"] != 2 || placed["house_lantern"] != 1 {
+			t.Errorf("%s: by the door: %v, want a step before each column and one lantern", name, placed)
+		}
+		for _, piece := range []string{"house_door_a", "house_door_b", "house_lantern"} {
+			if !in.Pieces.Piece(piece).Passable {
+				t.Errorf("%s is not passable: it stands where a keeper walks", piece)
 			}
 		}
-		if s.door == 0 && s.role != houseRoleLintel {
-			return
-		}
-		for _, pl := range p.dressed(t, w, x, y, z).Places() {
-			placed[pl.Piece]++
-			piece := in.Pieces.Piece(pl.Piece)
-			if piece == nil {
-				t.Fatalf("%q is not in data/pieces", pl.Piece)
-			}
-			if !piece.Passable && pl.Piece != "house_doorstep" && s.role != houseRoleWindow {
-				t.Errorf("%q by the doorway cannot be passed through", pl.Piece)
-			}
-		}
-	})
-	if doorway != 8 {
-		t.Fatalf("the weaver's doorway is %d blocks, want 2 wide and 4 high", doorway)
 	}
-	if n := placed["house_door_a"] + placed["house_door_b"]; n != 8 {
-		t.Errorf("%d blocks of door leaf, want two leaves of four", n)
-	}
-	if placed["house_doorstep"] != 2 || placed["house_lantern"] != 1 {
-		t.Errorf("by the door: %v, want a step before each column and one lantern", placed)
-	}
-	for _, name := range []string{"house_door_a", "house_door_b", "house_lantern"} {
-		if !in.Pieces.Piece(name).Passable {
-			t.Errorf("%s is not passable: it stands where a keeper walks", name)
-		}
-	}
-
-	// The baker's doorway is walled up by its own chimney, in the plan.
+	// The baker's chimney is at the gable without the door.
 	baker := houseNamed(t, bakers)
-	leaves := 0
-	baker.each(func(x, y, z int, s houseSpot) {
-		if s.door == 0 || w.At(x, y, z) != s.block {
-			return
-		}
-		for _, pl := range baker.dressed(t, w, x, y, z).Places() {
-			if pl.Piece == "house_door_a" || pl.Piece == "house_door_b" || pl.Piece == "house_doorstep" {
-				leaves++
-			}
-		}
-	})
-	stone := 0
-	for a := baker.doorA0; a <= baker.doorA1; a++ {
-		if w.At(baker.ox+baker.h.Min[0]+a, baker.oy+1, baker.oz+baker.h.Min[1]) == world.KeepStone {
-			stone++
-		}
-	}
-	if stone != 2 {
-		t.Errorf("the baker's doorway has stone in %d of its columns: the plan changed, prove the door on the baker's house now", stone)
-	} else if leaves != 0 {
-		t.Errorf("the baker's doorway is full of chimney, and %d door pieces are placed by it", leaves)
+	if baker.cz != baker.h.Max[1]+houseJetty-2 || baker.h.Door != "north" {
+		t.Errorf("the baker's chimney is at z %d and its door to the %s: want the chimney at the south gable", baker.cz, baker.h.Door)
 	}
 }
 

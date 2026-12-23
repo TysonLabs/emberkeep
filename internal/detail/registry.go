@@ -198,6 +198,49 @@ func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 	return nil, nil
 }
 
+// Places gives the places of the Set, in the order they are asked.
+func (s *Set) Places() []Place {
+	if s == nil {
+		return nil
+	}
+	return append([]Place(nil), s.places...)
+}
+
+// Claimers gives the names of every place of the Set that claims the
+// block at (x, y, z): For hands the block to the first, and a second is
+// two builders who both think the block is theirs. It is for the test
+// that holds "one block, one place" (docs/detail.md, "Who owns which
+// blocks"); nothing draws with it.
+func (s *Set) Claimers(w *world.World, x, y, z int) []string {
+	if s == nil || !world.InWorld(x, y, z) {
+		return nil
+	}
+	var out []string
+	for _, i := range s.columns[[2]int{x / world.ChunkSize, z / world.ChunkSize}] {
+		p := s.places[i]
+		lo, hi := p.Bounds()
+		if x < lo[0] || x >= hi[0] || y < lo[1] || y >= hi[1] || z < lo[2] || z >= hi[2] {
+			continue
+		}
+		if p.Claims(&Context{w: w, X: x, Y: y, Z: z, Block: w.At(x, y, z), claiming: true}) {
+			out = append(out, p.Name())
+		}
+	}
+	return out
+}
+
+// BlockOwners gives the name of the recipe registered for each block
+// type: the list a table of owners is held against.
+func BlockOwners() map[world.BlockID]string {
+	registry.Lock()
+	defer registry.Unlock()
+	out := make(map[world.BlockID]string, len(registry.byBlock))
+	for b, r := range registry.byBlock {
+		out[b] = r.Name()
+	}
+	return out
+}
+
 // Dresses reports whether detail is drawn for the block at (x, y, z) of
 // w. It is a mesh.Dresser: the chunk mesher asks it for every face of a
 // whole block it draws, with the world it is meshing, and the faces of a

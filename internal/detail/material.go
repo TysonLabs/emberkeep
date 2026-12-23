@@ -197,8 +197,8 @@ func PaletteUV(m Material, high int) (u, v float32) {
 // timber's runs up (a post, a board on end); TimberEast and TimberSouth
 // are the same timber for a beam that runs east or south.
 var (
-	Plaster     = Define(MaterialDef{Name: "plaster", RGB: [3]uint8{232, 220, 190}, Grain: Speckle(9)})
-	PlasterWorn = Define(MaterialDef{Name: "plaster_worn", RGB: [3]uint8{218, 205, 174}, Grain: Speckle(12)})
+	Plaster     = Define(MaterialDef{Name: "plaster", RGB: [3]uint8{230, 212, 174}, Grain: Speckle(9)})
+	PlasterWorn = Define(MaterialDef{Name: "plaster_worn", RGB: [3]uint8{223, 204, 166}, Grain: Speckle(11)})
 	Timber      = Define(MaterialDef{Name: "timber", RGB: [3]uint8{92, 58, 34}, Grain: Streaks(1, 34)})
 	TimberDark  = Define(MaterialDef{Name: "timber_dark", RGB: [3]uint8{70, 43, 26}, Grain: Streaks(1, 30)})
 	Plank       = Define(MaterialDef{Name: "plank", RGB: [3]uint8{168, 124, 74}, Grain: Streaks(0, 20)})

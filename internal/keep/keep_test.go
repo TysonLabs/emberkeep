@@ -157,7 +157,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "30a42600a8131687d98da4a47d543072", 8
+	const want, wantGenerator = "f4c5f0e8d11cfefc01a7930cc7ab3506", 9
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -961,5 +961,63 @@ func TestTheHeartfireIsOnTheSpireAndTheKeepIsInTheCragsReach(t *testing.T) {
 	}
 	if _, _, ok := (&Plan{}).HeartfireAt(); ok {
 		t.Error("a plan with no brazier has a Heartfire")
+	}
+}
+
+// No house has anything in its doorway: the doorway's two columns are
+// open for its four blocks of height, and so are the columns before it
+// and behind it. A chimney stood in five front doors once (#459): a house
+// with its door in the gable where the chimney goes has its chimney at
+// the other gable.
+func TestNoHousesDoorwayIsFilled(t *testing.T) {
+	p := MustShipped()
+	w := stamped(t, p)
+	chimneys := 0
+	for _, h := range p.Yard.Houses {
+		step := [2]int{}
+		switch h.Door {
+		case "north":
+			step[1] = -1
+		case "south":
+			step[1] = 1
+		case "west":
+			step[0] = -1
+		default:
+			step[0] = 1
+		}
+		doors := 0
+		for x := h.Min[0]; x < h.Max[0]; x++ {
+			for z := h.Min[1]; z < h.Max[1]; z++ {
+				if !h.DoorAt(x, z) {
+					continue
+				}
+				doors++
+				for d := -1; d <= 2; d++ { // behind the doorway, in it, and two before it
+					for y := 0; y < 4; y++ {
+						wx, wy, wz := middle+x+d*step[0], p.Base()+h.Base+y, middle+z+d*step[1]
+						if b := w.At(wx, wy, wz); b != world.Air {
+							t.Errorf("%s: %v is in its doorway, %d out from the wall and %d up", h.Name, b, d, y)
+						}
+					}
+				}
+			}
+		}
+		if doors != 2 {
+			t.Errorf("%s: its doorway has %d columns, want 2", h.Name, doors)
+		}
+		if !h.Chimney {
+			continue
+		}
+		chimneys++
+		// The chimney is there, at a gable: stone from the ground up.
+		cx, cz := h.Stack()
+		for y := 0; y < h.Walls; y++ {
+			if b := w.At(middle+cx, p.Base()+h.Base+y, middle+cz); b != world.KeepStone {
+				t.Fatalf("%s: its chimney has %v %d up, want stone", h.Name, b, y)
+			}
+		}
+	}
+	if chimneys < 8 {
+		t.Errorf("%d houses have a chimney: the plan has lost them", chimneys)
 	}
 }

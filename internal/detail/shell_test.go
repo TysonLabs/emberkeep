@@ -397,8 +397,8 @@ func TestTheShellHoldsItsBudget(t *testing.T) {
 // The tests of the contract that must hold for any mesher hold with
 // joins on: every cell is closed by itself, the face on a border is
 // drawn once, by the cell with the gap, an edit changes only the cells
-// near it, and two builds are the same. (detail_test.go runs them with
-// each face on its own: TestMain.)
+// near it, and two builds are the same. (detail_test.go's own tests run
+// with joins on too, and count cube faces.)
 func TestTheContractHoldsWithJoins(t *testing.T) {
 	JoinShell(t, true)
 	w := wall()

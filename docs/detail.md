@@ -132,14 +132,24 @@ one face twice. `TestEveryCellIsClosedByItself` holds it for any mesher:
 with one cell in detail and whole plain blocks all round, every gap that
 meets something solid has exactly one face.
 
-**The mark this leaves, accepted.** Where a recess runs on across a
+**The sheets at a cell's border.** Where a recess runs on across a
 cell's border (a mortar joint, a recessed panel), both cells have a gap
 there, and each draws the other's block in its base material: a sheet as
-deep as the recess (6 cm) across it, every 16 blocks. It is needed
-whenever the next cell is plain, and it is drawn always, so that no cell
-has to know its neighbours. If part 1's pictures show it, the sheets
-become a list of their own in `CellMesh` that ENGINE draws only on a side
-whose next cell is not in detail.
+deep as the recess (6 cm) across it, every 16 blocks. A sheet is needed
+whenever the next cell is plain, and is wrong when it is in detail too:
+wave 1's pictures showed a grey strip across every plaster panel. So the
+sheets are **a list of their own**: `CellMesh.Sheets[side]` (and
+`SheetArrays`), by the side of the cell the next cell is on, where
+`side` is an index into `detail.Sides`. A face of backing is a sheet when
+the next cell's cube there is Empty too; backing in the next block's own
+material stays in the shell. ENGINE draws a side's sheets unless the cell
+on that side is shown in detail with the same shell
+(`detail.SameShell`: Full and Fine share one, Coarse has its own). A cell
+still closes itself with no word from its neighbours; only what is drawn
+of it changes. `CellMesh.Quads()` counts the sheets, drawn or not.
+`TestARecessOverABorderIsClosedByASheetKeptApart` (the mesher) and
+`TestSheetsAreDrawnOnlyTowardsACellThatIsNotInDetail` (the client) hold
+it.
 
 ### Which blocks are dressed
 
@@ -288,13 +298,30 @@ type Place interface { Recipe; Bounds() (lo, hi [3]int) }
 
 ### Materials
 
-A `detail.Material` is a flat colour with a name, and may `Glow` (drawn in
+A `detail.Material` is a colour with a name. It may `Glow` (drawn in
 its own light at every hour, as a lit window; it lights nothing round it:
-only blocks give light, #400).
+only blocks give light, #400), and it has a **`Grain`**: what the block
+shader draws over the colour, at no cost in quads, so that a large face
+is not flat plastic.
 
-- `internal/detail/material.go` holds the shared ones (plaster, timber,
-  plank, stone, roof tile, slate, iron, lit glass). **Nobody but the
-  architect edits that list.**
+- `detail.Speckle(strength)`: every 3 cm voxel of the world a little
+  lighter or darker, and patches of four voxels (plaster, stone, tile).
+- `detail.Streaks(axis, strength)`: lines one voxel wide that run along
+  a world axis (0 east, 1 up, 2 south): timber and boards.
+  `detail.Timber` runs up; `detail.TimberEast` and `detail.TimberSouth`
+  are the same colour for a beam, and `dress/timber.go` picks by the way
+  the timber runs.
+- Strength is 0 to 63 (`MaxGrain`), in 255ths of the colour. 0 is flat;
+  a material that glows should be flat.
+- The grain is on the world's grid, not the face's, so it runs on across
+  blocks, cells and levels; it fades out where a voxel is smaller than a
+  pixel, so far walls do not shimmer. It is in the palette's alpha (255
+  less the grain) and drawn by `grainOf` in `cmd/emberkeep/scene.go`.
+- The plain blocks' tiles are not changed by it: only detail has grain.
+
+- `internal/detail/material.go` holds the shared ones (plaster, timber
+  in its three directions, plank, stone, roof tile, slate, iron, lit
+  glass). **Nobody but the architect edits that list.**
 - A recipe that needs another defines it in **its own file**, with its own
   prefix: `var teal = detail.Define(detail.MaterialDef{Name: "house.shutter_teal", ...})`.
 - A piece file names materials, or gives colours of its own (below).
@@ -469,6 +496,20 @@ of its nearest point to the eye (`Cell.Distance`):
 | Coarse | 12 cm cubes, no pieces | 192 blocks |
 | Plain | The cell's part of `Dressed` | beyond |
 
+- **A recipe may be plain at Coarse** (`detail.PlainWhenCoarse`). Its
+  blocks are in detail at Fine and Full and are the plain block, with its
+  tile, at Coarse: for a material whose detail is all one small cube wide
+  (a mortar joint, a tile's course, a window's panes), which 12 cm cubes
+  cannot show, so that Coarse would show **less** than the tile. Stone,
+  the lit window, roof tile and slate are (`dress/stone.go`,
+  `dress/rooftile.go`). The chunk mesher keeps such a block's plain faces
+  apart (`ChunkMesh.Near`, eight parts like `Dressed`;
+  `mesh.DressedNear`), and the client draws a cell's Near part while the
+  cell is plain **or Coarse**. A cell with only such blocks is never made
+  Coarse, so it costs no quads past Fine's reach. No level is drawn that
+  shows less than the plain tile: that is the rule, and a recipe that
+  cannot keep it at Coarse says so with this. **For the owner:** this is
+  where fixed decision 3 is not kept to the letter (see "Open").
 - A cell goes finer at once, and coarser only when it is `Margin` (8
   blocks) past its level's reach, so walking along a boundary does not make
   cells again and again.
@@ -595,10 +636,56 @@ one-player land. The architect has not counted them again.
   Coarse ends at Fine's reach. That changes fixed decision 3 (12 cm to
   192 blocks), so **the owner decides it**, not a builder.
 
-Part 1 records, on an M3 Max and on the slow laptop of #190: frame time,
-quads drawn and held, draw calls, the time of one job of the baker's
-house's chunk at each level, memory, and the numbers named under "Off the
-frame thread". The table is then set from them.
+### The quads, shared
+
+`MaxQuads` is one number for every builder, so it is shared out here, in
+hundredths. A builder's work must fit its share **from every one of the
+six fixed views, at every quality**; the views and the share of what is
+built are in `internal/detail/dress/kit_test.go` (`kitViews`,
+`kitAllotment`), and `TestTheQuadsHeldAtTheViewsFitTheirShare` counts the
+quads a client would hold there (every cell within Coarse's reach at its
+level, the meshers as they are, one even light). A builder adds their
+recipe, runs it, and reads their own line of the log against their share.
+The architect changes the shares.
+
+| Share of `MaxQuads` | Who |
+|---|---|
+| 60 | Houses, and the Keep's stone and roofs (built: wave 1 and the base) |
+| 10 | The Keep's outside and its ward buildings |
+| 8 | The Hearthyard, roads and bridges |
+| 12 | Ground, water, trees |
+| 5 | Life and light, players' builds |
+| 5 | Kept free |
+
+What is built holds, at the base (2026-12-23), as the test counts it:
+
+| View | Low (250,000) | Medium (600,000) | High (1,200,000) |
+|---|---|---|---|
+| The baker's street | 58,956 (23%) | 194,857 (32%) | 547,455 (45%) |
+| The weaver's door | 95,900 (38%) | 267,641 (44%) | 540,266 (45%) |
+| The Hearthyard's middle | 19,254 (7%) | 113,272 (18%) | 466,061 (38%) |
+| The smith's row | 94,007 (37%) | 297,811 (49%) | 580,933 (48%) |
+| Before the great gate | 32,920 (13%) | 194,181 (32%) | 614,799 (51%) |
+| The north ward | 30,117 (12%) | 269,164 (44%) | 613,298 (51%) |
+
+The client itself holds more than the test counts, since sun and lamp
+light break joins: in the baker's street at High it held 714,029 (60%),
+at Medium 260,995 (43%), at Low 70,267 (28%) ("The base, measured"). So
+**the 60 hundredths are spent at High in the real light**, and what is
+built must not grow: a builder of the shares below has their own share
+and no more. Wave 1 held 1,042,506 at High in a street view near this
+one; the room came from stone, slate and tile being plain at Coarse.
+
+- **A piece's limit is its own:** 700 faces at Full and 350 at Fine
+  (`TestTheFaceBudgetOfTheShippedPieces`). There is no mean over all the
+  pieces, which one builder's piece could break for another.
+- **A solid piece is thin** by the reader's rule (`SolidPieceDeep`), and
+  the test of it reads the rule, not a list of names
+  (`TestASolidPieceIsThin`): a builder who adds a piece edits no test.
+
+Still to record on the slow laptop of #190: frame time, quads drawn and
+held, draw calls, the time of one job, memory. Nothing of this document
+was measured there.
 
 ## Settings
 
@@ -625,8 +712,9 @@ for in the builder's result.
 | ENGINE | `cmd/emberkeep/detail*.go`, and the hooks into `scene.go`, `remesh.go`, `settings.go`, `main.go`, `bench.go` that call them. `docs/architecture.md` "Rendering today", the Settings part of `docs/ui.md`, CLAUDE.md's `-detail` flag |
 | MESHER | `internal/detail/shell.go`, `shell_test.go`, `internal/detail/meshbench_test.go`; `internal/mesh/join.go` but for the split, `join_test.go` |
 | PIECES | `internal/detail/piece.go`, `piecequads.go`, `piece_test.go`; `data/pieces/*.json` (one piece a file); the `data/pieces` rows of `docs/tooling.md` |
-| HOUSE | `internal/detail/dress/house.go`, `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
-| A place builder, later | **One new file** `internal/detail/dress/NAME.go`, its test `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
+| ARCHITECT, too | `internal/detail/dress/kit.go` and `kit_test.go`: the helpers and the checks every recipe shares, the table of block owners, the views and the shares of the quads |
+| HOUSE | `internal/detail/dress/house.go`, `house_*.go` (one a house: `house_baker.go`), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
+| A place builder | **New files** `internal/detail/dress/NAME.go` and `NAME_*.go`, their tests `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
 
 How a dozen place builders never meet in one file:
 
@@ -644,6 +732,60 @@ How a dozen place builders never meet in one file:
   the block with their `Place` instead.
 - Two places whose boxes overlap: the one whose name sorts first is asked
   first. Keep boxes tight.
+- **Every package-level name of `NAME.go` and `NAME_*.go` begins with
+  `NAME`** (`stoneTones`, `houseOwns`, `rooftileSlope`), but a recipe's
+  methods and its `init`. Only `kit.go` declares names without a prefix:
+  `walls`, `open`, `face`, `along`, `fdiv`, `fmod`, `turns`, `put`,
+  `step`, `stand`, `iabs`. So two builders' files never declare one name.
+  `TestEveryNameHasItsRecipesPrefix` holds it. A helper two recipes need
+  is asked of the architect.
+- **What one house has of its own is one file**: `house_baker.go`
+  registers the baker's sign and what stands at its front from its `init`
+  (`houseIs`). A house registered twice panics.
+
+### Who owns which blocks
+
+**A block type has one owner**, the recipe registered for it. The table
+is also `kitBlockOwners` in `dress/kit_test.go`, and
+`TestEveryDressedBlockTypeHasItsOwnerWritten` fails for a type that is
+registered and not in it: a builder adds their row here and there in the
+change that registers the type.
+
+| Block type | Recipe | Owner |
+|---|---|---|
+| Keep stone, dark Keep stone, pale Keep stone | `stone` | HOUSE (the Keep's outside asks HOUSE for a change) |
+| Lit window | `stone` | HOUSE |
+| Timber | `timber` | HOUSE |
+| Plaster | `plaster` | HOUSE |
+| Roof tile, slate | `rooftile` | HOUSE |
+| Planks | `planks` | HOUSE |
+| Grass, dirt, flagstone, log, leaves, and every other type | none yet | Whoever registers it first, with a row here. Ground, water and trees are expected to take grass, dirt, log and leaves; roads and bridges flagstone |
+
+**A place has one box and one owner**, and inside a box a block has one
+place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
+Keep about every block where two boxes overlap (`Set.Claimers`): today
+22 places, 4 overlapping pairs, no block claimed twice.
+
+| Place | Box | Owner |
+|---|---|---|
+| Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
+| The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
+| Roads and bridges outside the Keep | Their own spans | Roads and bridges |
+
+The rows without a recipe yet are the architect's proposal: the owner or
+the orchestrator may give those places to other builders, and the table
+then changes with them. A builder whose place must reach into another's
+box asks that owner to give the block up in `Claims`; the test finds it
+if nobody does.
+
+**`detail.Site` does not gain the land's plan.** It holds the Keep's
+plan and where the Keep stands, and that is what waves 1 and 2 may read.
+A recipe for the land (ground, roads outside the Keep, trees) is a block
+type's recipe and reads the blocks round it (`Context`), which is the
+same on every machine and needs no seed. A builder who cannot do their
+place from the blocks asks the architect; a seed in `Site` would be a new
+input every client must agree on, and is not added for a look.
 
 ## What each builder supplies
 
@@ -754,30 +896,37 @@ Where the merged code differs from the text above, this section is right.
   ceiling of 2. The shaded-edge join for whole blocks
   (`internal/mesh/join.go`, `joinShaded`) is written and **off**:
   pictures with it are not the same pixel for pixel.
-- **Three frozen tests of `detail_test.go` count plain quads.** A
-  `TestMain` in `shell_test.go` turns joins off for that test binary
-  until the architect changes them to count cube faces.
+- **The three frozen tests of `detail_test.go` count cube faces**
+  (`CubeFaces`), so they hold with joins on. The `TestMain` that turned
+  joins off for the test binary is gone (the base, 2026-12-23).
 - **Pieces** (PIECES): a palette entry may say `"sway": true`; it is read
   and carried (`PieceQuad.Sway`) and drawn still. The reader's limits are
   in `docs/tooling.md`. A piece that is not `passable` may be 3 voxels
   thick (`SolidPieceDeep`): the integrator raised it from 2 for the
   house's shutters, which lie in a recess one cube deep and stand one
-  voxel proud. Where a piece is placed is its recipe's to hold (rule 4);
+  voxel proud. **The architect accepts 3**: it is the recess of one cube
+  (2 voxels) and a voxel, still within fixed decision 4's 1/8 block of
+  what a body bumps into, measured from the wall the body meets. Where a
+  piece is placed is its recipe's to hold (rule 4);
   `TestTheHouseStaysWithinItsDepth` does for the house.
 - **The house** (HOUSE, `dress/house.go`) places its own 21 pieces
   (`house_*.json`) and, added at the merge, what stands at a front
-  (`kits`, `spare`: the baker's bench with the cat, loaves, basket and
-  barrel; one thing at other houses) and a trade's own sign
-  (`tradeSigns`: `sign_bread`, `sign_anvil`, `sign_candle`,
-  `sign_honey`). A trade's sign hangs 9 voxels into blocks the recipe
-  cannot read (`Reach`); the depth test holds it in the shipped Keep.
+  (the baker's bench with the cat, loaves, basket and barrel; one thing
+  of `houseSpare` at other houses) and a trade's own sign (`sign_bread`,
+  `sign_anvil`, `sign_candle`, `sign_honey`). They are now a file a house (`house_baker.go`,
+  `houseIs`). A trade's sign hangs 9 voxels into blocks the recipe
+  cannot read (`Reach`). **The architect accepts it for the Keep's
+  houses only**, on this ground: the blocks under a jetty are the plan's,
+  no player can build there (the Heart is not land), and
+  `TestTheHouseStaysWithinItsDepth` holds every placed voxel free in the
+  shipped Keep. It is not a rule for others: a recipe of a block type,
+  which also dresses what players build, places nothing further than it
+  can read.
   `stone.go` registers one recipe, "stone", for the three Keep stones and
   the lit window; `rooftile.go` serves slate too.
-- **The baker's house has no doorway in the world.** The plan puts its
-  chimney in its own doorway (`keep.House.spans`: a north door under a
-  north gable's chimney). The smith's and the healer's houses read the
-  same in the plan. The open door is drawn, and tested, on the weaver's
-  house. The Keep's plan is not changed here.
+- **The baker's house had no doorway in the world**: the plan put its
+  chimney in its own doorway, and the smith's, the healer's, the
+  armoury's and the chapel's the same. Fixed at the base: see "The base".
 - **Measured at the merge** (M3 Max, 1280x720, `-hour 12`, 10 s, twice
   each, under the lock; the Hearthyard street standing still, and the
   bench's flight):
@@ -796,23 +945,105 @@ Where the merged code differs from the text above, this section is right.
   after the land. The baker's house is 28,653 quads at Full with the real
   meshers under one even light (target 25,000), 25,286 at Fine and 3,918
   at Coarse.
-- **Seen in the pictures and not fixed:** the detail materials of stone
+- **Seen in the pictures, and fixed at the base** (below), but the roofs' steps: the detail materials of stone
   are lighter than the plain blocks' tiles, so the Keep's walls change
   colour where detail ends; a player's wall of timber, plaster and roof
   tile is flatter in detail than plain (no grain on timber, no courses on
   a roof tile's side); the roofs are still the plan's block steps.
 
+## The base, after the review of wave 1's pictures
+
+What changed between wave 1 as merged and the base wave 2 builds on
+(2026-12-23). Where it differs from the text above, this section is
+right.
+
+- **No chimney stands in a door.** `keep.House.Stack` puts a house's
+  chimney at the west or north gable, but at the east or south one when
+  the door is in that gable; `keep.House.DoorAt` is the doorway's rule,
+  and the recipe reads both. Five houses changed (the baker's; the
+  smith's, the healer's, the armoury, the chapel).
+  `TestNoHousesDoorwayIsFilled` holds every doorway open, with the
+  columns before and behind it. **Saves:** the generator is 9, so the
+  Keep's `Rev` differs and a saved world's Heart is stamped again on its
+  next start, as for every change of the plan ([The Keep](keep.md),
+  `Land.Restamp`). The save form does not change, and no player's land is
+  touched: the Heart is not land.
+- **The seams on plaster are gone** ("The sheets at a cell's border").
+- **Stone, the lit window, roof tile and slate are plain at Coarse**
+  ("Distance"), and stone's colours are its tiles' own, so a Keep wall no
+  longer loses its courses and changes colour 96 blocks away.
+- **A stone top is paved**: setts of 8 by 6 small cubes in rows, flush
+  joints, three shades (`stonePave`), 2.05 quads a side on a floor.
+- **Every material has a grain** ("Materials"), from the shader.
+- **Roofs**: three tiles in eight are lighter or darker (they were three
+  in sixteen), one tile in eight is a small cube longer than its course,
+  and a roof's end shows its courses. **Not done:** eaves, a ridge and
+  barge boards as pieces a body can pass; the roofs are still the plan's
+  block steps.
+- **Warmth**: plaster is warmer (230, 212, 174), braces are three small
+  cubes wide, and five to seven windows in eight have a box of flowers.
+  **Not done:** bigger ivy and flowers (pieces), a lantern's light (a
+  light is a block; the plan would have to hold one).
+- **Names cannot meet** ("Who owns which files", "Who owns which
+  blocks").
+
+### The base, measured
+
+M3 Max, 1280x720, `-hour 12`, 10 s, under the lock, no wildlife. The
+street is `-x 941 -z 1046 -face 953,1076 -pitch 14` standing still (wave
+1's street view was not recorded to the block, so its row above is near
+this one and not the same); the flight is the bench's own. Each was run
+**four times, in two rounds of two** about an hour apart, on the same
+build but for a colour.
+
+| View | Detail | Median frame, round 1 | round 2 | Slow 1%, round 1 | round 2 | Faces drawn a frame | Quads of detail held |
+|---|---|---|---|---|---|---|---|
+| Street, still | Off | 4.93 / 4.99 ms | 6.84 / 5.24 ms | 8.60 / 8.63 ms | 10.05 / 9.04 ms | 1,010,514 | - |
+| Street, still | Low | 8.31 / 8.33 ms | 5.40 / 5.68 ms | 9.59 / 10.04 ms | 6.47 / 7.34 ms | 1,063,238 (61,100 of detail) | 70,267 of 250,000 |
+| Street, still | Medium | 8.32 / 8.32 ms | 6.20 / 5.51 ms | 9.58 / 9.91 ms | 9.58 / 6.93 ms | 1,150,622 (161,158 of detail) | 260,995 of 600,000 |
+| Street, still | High | 8.10 / 8.34 ms | 6.29 / 6.21 ms | 9.99 / 9.83 ms | 9.78 / 9.60 ms | 1,343,719 (384,813 of detail) | 714,029 of 1,200,000 |
+| Flight | Off | 5.16 / 5.19 ms | 4.94 / 5.41 ms | 9.17 / 9.82 ms | 10.32 / 12.18 ms | 829,832 to 837,883 | - |
+| Flight | High | 6.93 / 6.87 ms | 5.43 / 5.81 ms | 10.90 / 10.93 ms | 10.20 / 10.54 ms | 858,775 to 868,511 (35,987 to 38,648 of detail) | 445,042 at most |
+
+**The counts are steady and the times are not.** The two rounds differ by
+2 ms on one build: other work ran on the machine (the lock holds one
+heavy job at a time, not every job). Round 1 alone would say detail
+costs 3.4 ms in the street at any quality, and round 2 that High costs
+about 1 ms; neither is proved. What the rounds do show: no run's median
+was over 8.4 ms (120 a second), and High in the street is in the range
+wave 1 measured (6.8 ms). The times want a quiet machine and are **not
+settled here**. At High in the street 228 draw calls a frame are
+detail's and 216 the plain parts'; at Low 47 and 378. Go memory was 2.6
+to 3.3 GB in every run, Off included, and 98 MB of detail were on the
+card at High in the street. The baker's house is 23,832 quads joined at
+Full, 20,282 at Fine, 2,576 at Coarse.
+
 ## Open, and not decided here
 
-- Every number under "Budgets".
-- **For the owner:** whether Coarse (12 cm) stays to 192 blocks
-  ("Budgets"). Part 1's pictures and counts are the evidence.
-- The sheets across a recess on a cell's border ("The mark this leaves").
-- Whether a far chunk's eight parts of `Dressed` are sent as one mesh.
+- **For the owner: Coarse and fixed decision 3.** Decision 3 says 12 cm
+  to about 192 blocks. At the base, stone, lit windows, roof tile and
+  slate are the plain block from Fine's reach (96 blocks at High) on,
+  because 12 cm cubes show less of them than their tile; timber, plaster,
+  planks and the houses' own blocks are still drawn at 12 cm to 192.
+  The architect chose it and the owner has not agreed. To take it back,
+  delete the `PlainWhenCoarse` method of `stone` and of `rooftile`: one
+  line each. The walls then lose their courses between 96 and 192 blocks
+  again, and the quads held rise towards wave 1's.
+- **For the owner:** whether detail is High when no setting is saved.
+- Every number under "Budgets", on the slow laptop of #190.
+- What detail costs a frame: the two rounds of "The base, measured"
+  disagree by 2 ms. Measure again on a quiet machine.
+- A recorded walk along the Keep's wall, to see whether anything pops
+  where a level ends. Only still pictures were taken.
+- The mesher's Coarse sample wall is 2.15 quads a side under a torch,
+  over `ShellBudget`'s 2. Stone no longer has a Coarse level, so the
+  Keep does not meet it; the number is not brought under 2.
+- Whether a far chunk's eight parts of `Dressed` (and now of `Near`) are
+  sent as one mesh.
 - Land, roads, trees and ground cover in detail (part 4): they are block
   types' recipes for `Grass`, `Dirt`, `Flagstone`, `Log` and `Leaves`, and
   touch far more cells than houses do. The budgets must be measured with
-  them before they ship.
+  them before they ship ("The quads, shared").
 - Players placing pieces and blocks of several materials (part 5): it
   changes saves and the protocol, and is not in this design.
 

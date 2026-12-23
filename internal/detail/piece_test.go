@@ -371,7 +371,6 @@ func TestTheFaceBudgetOfTheShippedPieces(t *testing.T) {
 	const (
 		most     = 700 // of one piece at Full
 		mostHalf = 350 // of one piece at Fine
-		meanMost = 300 // the mean of all at Full
 	)
 	total, totalHalf := 0, 0
 	pieces := shippedPieces(t)
@@ -391,23 +390,42 @@ func TestTheFaceBudgetOfTheShippedPieces(t *testing.T) {
 			t.Errorf("%s is gone at half fineness", p.Name)
 		}
 	}
-	t.Logf("%d pieces: %d faces, %d at half fineness", len(pieces), total, totalHalf)
-	if mean := total / len(pieces); mean > meanMost {
-		t.Errorf("the mean piece has %d faces, want at most %d", mean, meanMost)
-	}
+	// The limit is each piece's own: no mean over all of them, which one
+	// builder's piece could break for another.
+	t.Logf("%d pieces: %d faces, %d at half fineness (a mean of %d)", len(pieces), total, totalHalf, total/len(pieces))
 }
 
-// What stands in a doorway or on a path must not stop a body: every
-// shipped piece that is not Passable is thin (the reader's rule), and
-// the ones a keeper walks through are Passable.
-func TestWhichShippedPiecesAreSolid(t *testing.T) {
-	solid := map[string]bool{"shutter": true, "door_mat": true, "stepping_stone": true,
-		"house_window_bars": true, "house_doorstep": true, "house_shutter_teal": true, "house_shutter_blue": true,
-		"house_shutter_green": true, "house_shutter_red": true, "house_shutter_ochre": true}
+// A piece a body cannot pass through is thin: at most SolidPieceDeep
+// voxels one way, so it stays close to the block a body bumps into. The
+// reader holds it, and so this test needs no list of the pieces' names:
+// a builder who adds a piece edits no test. A solid piece that is thick
+// is refused; the same piece is read when it is passable.
+func TestASolidPieceIsThin(t *testing.T) {
+	solid := 0
 	for _, p := range shippedPieces(t) {
-		if p.Passable == solid[p.Name] {
-			t.Errorf("%s: Passable is %v", p.Name, p.Passable)
+		if p.Passable {
+			continue
 		}
+		solid++
+		if thin := min(p.Size[0], p.Size[1], p.Size[2]); thin > SolidPieceDeep {
+			t.Errorf("%s cannot be passed through and is %d voxels thick, want at most %d", p.Name, thin, SolidPieceDeep)
+		}
+	}
+	if solid == 0 {
+		t.Error("no shipped piece is solid: the shutters and the doorstep are")
+	}
+	thick := func(passable bool) string {
+		n := SolidPieceDeep + 1
+		layer := `"` + strings.Repeat("a", n) + `"`
+		rows := "[" + strings.TrimSuffix(strings.Repeat(layer+",", n), ",") + "]"
+		return fmt.Sprintf(`{"$schema_version": %d, "name": "lump", "size": [%d, %d, %d], "anchor": [0, 0, 0], "passable": %v, "palette": [{"key": "a", "material": "timber"}], "layers": [%s]}`,
+			PieceVersion, n, n, n, passable, strings.TrimSuffix(strings.Repeat(rows+",", n), ","))
+	}
+	if _, err := ReadPiece("lump", []byte(thick(true))); err != nil {
+		t.Fatalf("a thick piece that can be passed through is refused: %v", err)
+	}
+	if _, err := ReadPiece("lump", []byte(thick(false))); err == nil {
+		t.Errorf("a solid piece %d voxels thick every way is read", SolidPieceDeep+1)
 	}
 }
 

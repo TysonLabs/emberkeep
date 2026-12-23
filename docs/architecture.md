@@ -759,8 +759,11 @@ In the client:
   `mesh.BuildLitWith`): the faces of the whole blocks a `mesh.Dresser`
   says fine detail is drawn for (#459, [Fine detail](detail.md)), in
   eight meshes, one for each cell of 16 blocks, so detail can take their
-  place cell by cell with no chunk meshed again. `ChunkMesh.Split` says a
-  Dresser was given. `mesh.NewLighter` gives the packed light of a point
+  place cell by cell with no chunk meshed again. A fourth part, `Near`,
+  holds in the same eight meshes the faces of blocks that are in detail
+  only up to 6 cm (`mesh.DressedNear`: stone, roof tile, slate, lit
+  windows), which the client draws while their cell is plain or at
+  12 cm. `ChunkMesh.Split` says a Dresser was given. `mesh.NewLighter` gives the packed light of a point
   for that detail.
 - **Fine detail is drawn (#459, the engine).** Code:
   `cmd/emberkeep/detail.go` (the Dresser, the one builder, the setting
@@ -774,10 +777,18 @@ In the client:
     In the plain look, or with Detail off, it gives none and `Dressed`
     is empty.
   - `scene` keeps a chunk's eight `Dressed` parts as eight meshes on the
-    card. Each frame a cell is drawn either as its detail (shell and
-    pieces) or as its `Dressed` part, never both and never neither. A
-    cell is known only when its chunk was meshed with `Split` and its
-    part has faces.
+    card, and its eight `Near` parts as eight more. Each frame a cell is
+    drawn either as its detail (shell and pieces) or as its `Dressed`
+    part, never both and never neither; its `Near` part is drawn with the
+    `Dressed` part, and also under a cell at 12 cm, whose detail leaves
+    those blocks out. A cell with only a `Near` part is never made at
+    12 cm. A cell is known only when its chunk was meshed with `Split`
+    and one of its parts has faces.
+  - A cell's sheets (the faces that close a recess at the cell's border)
+    are meshes of their own, by side, drawn only towards a cell that is
+    not shown in detail with the same shell.
+  - The block shader draws a material's grain over detail (`grainOf`,
+    uniform `grain`): the palette texture's alpha holds it.
   - `detailView.tend` runs once a frame. It takes what the jobs made,
     frees detail past the budget, picks each cell's level by distance
     (`Policy.LevelAt`, so a cell at an edge does not flicker), and starts

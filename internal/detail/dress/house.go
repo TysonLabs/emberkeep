@@ -86,10 +86,9 @@ func houseNew(h keep.House, s detail.Site) *house {
 		p.roof = world.RoofTile
 	}
 	p.rx0, p.rz0, p.rx1, p.rz1 = h.Min[0]-houseJetty-1, h.Min[1]-houseJetty-1, h.Max[0]+houseJetty+1, h.Max[1]+houseJetty+1
-	p.cx, p.cz = h.Min[0]-houseJetty, (h.Min[1]+h.Max[1])/2-1
+	p.cx, p.cz = h.Stack()
 	p.ridge = h.Walls + ((p.rz1-p.rz0)*3+1)/4
 	if !p.alongX {
-		p.cx, p.cz = (h.Min[0]+h.Max[0])/2-1, h.Min[1]-houseJetty
 		p.ridge = h.Walls + ((p.rx1-p.rx0)*3+1)/4
 	}
 	// The door's columns, found with the plan's own rule.
@@ -475,13 +474,13 @@ func (p *house) window(c *detail.Context, out *detail.Block, s houseSpot) {
 	}
 }
 
-// houseOnLine reports whether the small cube u is on a line two cubes wide
-// whose middle is at mid.
-func houseOnLine(u, mid int) bool { return u == mid-1 || u == mid }
+// houseOnLine reports whether the small cube u is on a line three cubes
+// wide (9 cm, a brace as stout as the study's) whose middle is at mid.
+func houseOnLine(u, mid int) bool { return u >= mid-1 && u <= mid+1 }
 
 // brace fills a block of a braced panel of the upper storey: plaster, set
 // back, with the braces across the whole panel as true diagonals of
-// timber two small cubes wide. They are two cubes deep from the outside,
+// timber three small cubes wide. They are two cubes deep from the outside,
 // so at 12 cm a brace is still a line; inside, the panel is plain
 // plaster.
 func (p *house) brace(c *detail.Context, g *detail.Grid, s houseSpot) {
@@ -762,8 +761,8 @@ type houseMasonry struct {
 }
 
 var (
-	houseFootStones    = houseMasonry{detail.StoneDark, [4]detail.Material{detail.StoneDark, detail.StoneDark, detail.Stone, stoneDarkWarm}, 4, 5, 4, 4, true}
-	houseChimneyStones = houseMasonry{detail.Stone, [4]detail.Material{detail.Stone, detail.Stone, stoneWarm, stoneCool}, 4, 9, 5, 0, false}
+	houseFootStones    = houseMasonry{detail.StoneDark, [4]detail.Material{detail.StoneDark, detail.StoneDark, detail.Stone, stoneDark.warm}, 4, 5, 4, 4, true}
+	houseChimneyStones = houseMasonry{detail.Stone, [4]detail.Material{detail.Stone, detail.Stone, stoneKeep.warm, stoneKeep.cool}, 4, 9, 5, 0, false}
 )
 
 // lay fills g as a block of small stones laid by m, on the given sides
@@ -885,7 +884,7 @@ func houseStyleOf(name string) houseStyle {
 		brace:       pick(3, 3),
 		gable:       pick(4, 3),
 		box:         pick(5, len(houseBoxes)),
-		boxes:       3 + pick(6, 4),
+		boxes:       5 + pick(6, 3), // most of its windows
 		sign:        pick(7, len(houseSigns)),
 		signRight:   pick(8, 2) == 1,
 		ivy:         pick(9, 2) == 1,
