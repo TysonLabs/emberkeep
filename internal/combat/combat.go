@@ -61,6 +61,19 @@ type Skill struct {
 	// Back). A dash forward with harm hits the strip along its path, as
 	// wide as its clip's shape, at the clip's hit.
 	Move *Move
+	// #480's shared parts (parts.go). Pull drags what a blow or an around
+	// hit reaches to so many blocks from the user, Toss throws it so many
+	// blocks up, and Haste speeds up the friends in the around circle.
+	// The others are each a whole skill: a shape that travels, a stand
+	// against thrown shots, a short-lived solid thing, a triangle from
+	// three presses, and calling home what stuck.
+	Pull, Toss float64
+	Haste      *Haste
+	Wave       *Wave
+	Parry      *Parry
+	Raise      *Raise
+	Stars      *Stars
+	Recall     *Recall
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
@@ -126,10 +139,10 @@ func (w *Weapon) Pick(n int) *Skill {
 }
 
 // Heals says whether a skill of the weapon heals or wards friends (#371
-// S3): its weapon level then makes those more, as it does harm.
+// S3; a shot that mends, #480): its weapon level then makes those more, as it does harm.
 func (w *Weapon) Heals() bool {
 	for _, s := range w.Skills {
-		if s.Spot != nil && s.Spot.Friendly() {
+		if s.Spot != nil && s.Spot.Friendly() || s.Shot != nil && s.Shot.Mend > 0 {
 			return true
 		}
 	}
@@ -200,11 +213,19 @@ type Fighter struct {
 	aimed  int       // the skill that is aimed, from 1; 0 for none
 	waits  []float64 // seconds left for each skill
 	shares []float64 // the share of each skill's wait it waits, with perks (#322)
+
+	// stars is the skill whose stars are going down (#480: Stars), how many
+	// are, and the seconds left for the others.
+	stars struct {
+		n, down int
+		left    float64
+	}
 }
 
 // Hold gives the fighter a weapon. Nothing is aimed, and nothing waits.
 func (f *Fighter) Hold(w *Weapon) {
 	f.weapon, f.aimed, f.waits, f.shares = w, 0, nil, nil
+	f.stars.n, f.stars.down, f.stars.left = 0, 0, 0
 	if w != nil {
 		f.waits = make([]float64, len(w.Skills))
 		f.shares = make([]float64, len(w.Skills))
@@ -239,6 +260,9 @@ func (f *Fighter) Advance(dt float64) {
 	}
 	for i := range f.waits {
 		f.waits[i] = math.Max(0, f.waits[i]-dt)
+	}
+	if f.stars.left -= dt; f.stars.left <= 0 {
+		f.stars.n, f.stars.down, f.stars.left = 0, 0, 0 // too late: they are gone
 	}
 }
 
@@ -300,11 +324,28 @@ func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	if n < 0 || n > len(f.weapon.Skills) || f.waits[n-1] > 0 {
 		return nil, 0
 	}
+	if st := f.weapon.Skills[n-1].Stars; st != nil && !f.lastStar(n, st) {
+		return &f.weapon.Skills[n-1], n // still aimed, for the next star
+	}
 	if f.aimed == n {
 		f.aimed = 0
 	}
 	f.waits[n-1] = f.whole(n)
 	return &f.weapon.Skills[n-1], n
+}
+
+// lastStar counts a press of skill n that puts a star down (#480), and
+// says whether it is the last of its shape: only that one starts the wait.
+func (f *Fighter) lastStar(n int, st *Stars) bool {
+	if f.stars.n != n || f.stars.down == 0 {
+		f.stars.n, f.stars.down, f.stars.left = n, 0, st.Seconds
+	}
+	f.stars.down++
+	if f.stars.down < StarCount {
+		return false
+	}
+	f.stars.n, f.stars.down, f.stars.left = 0, 0, 0
+	return true
 }
 
 // Refund takes back the wait of a skill, by its place from 1, whose blow

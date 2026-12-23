@@ -21,6 +21,7 @@ type Step struct {
 	yaw   float64
 	at    float64 // seconds on the blow's clock
 	on    bool
+	hop   float64 // blocks up, not taken yet (Hop, #480)
 }
 
 // stepPart is one step's distance and time.
@@ -60,13 +61,13 @@ func StepFor(f *fluidity.Fluidity, act *pose.Action, basic bool, step int, at, y
 // stops at walls and at a drop the same way and is the same in every
 // game and on the server.
 func MoveStep(m *Move, yaw float64) Step {
-	if m == nil || !(m.Blocks > 0) || !(m.Seconds > 0) {
+	if m == nil || !(m.Blocks > 0 || m.Up > 0) || !(m.Seconds > 0) {
 		return Step{}
 	}
 	if m.Back {
 		yaw += math.Pi
 	}
-	s := Step{curve: [4]float64{0, 0, 1, 1}, yaw: yaw, n: 1, on: true}
+	s := Step{curve: [4]float64{0, 0, 1, 1}, yaw: yaw, n: 1, on: true, hop: m.Up}
 	s.parts[0] = stepPart{dist: m.Blocks, end: m.Seconds}
 	return s
 }
@@ -110,6 +111,18 @@ func (s *Step) On() bool { return s.on }
 // Stop ends the step where it is: a roll that cancels the blow, leaving
 // fighting mode or going down. The body does not slide back.
 func (s *Step) Stop() { s.on = false }
+
+// Hop gives how high the body leaves the ground, in blocks, once, at the
+// start of a move that goes up (#480: Move.Up), for physics.Input.Hop.
+// Any other tick and any other step gives 0.
+func (s *Step) Hop() float64 {
+	h := s.hop
+	s.hop = 0
+	if !s.on {
+		return 0
+	}
+	return h
+}
 
 // Advance lets dt seconds of the blow go by and gives how far the body
 // steps in that time, in blocks along x and z.
