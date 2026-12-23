@@ -410,6 +410,13 @@ func (l *lighter) cover(x, z int) *[cornersPerSide]uint8 {
 // blocks towards the sun. The same rules about reading and writing the world
 // apply.
 func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
+	return BuildLitWith(w, cx, cy, cz, nil)
+}
+
+// BuildLitWith is BuildLit, with the faces of the blocks dressed says fine
+// detail is drawn for put in the chunk's Dressed mesh (ChunkMesh). A nil
+// dressed is BuildLit.
+func BuildLitWith(w *world.World, cx, cy, cz int, dressed Dresser) *ChunkMesh {
 	out := new(ChunkMesh)
 	c := w.Chunk(cx, cy, cz)
 	if c == nil || buried(w, cx, cy, cz) {
@@ -423,7 +430,7 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 	l.lamps = findLamps(w, cx, cy, cz)
 	origin := [3]int{l.ox, l.oy, l.oz}
 	addParted(w, c, origin, out, l.shade, l.waterShade)
-	addBlockFaces(w, c, origin, out, l.faceLight, l.waterLight)
+	addBlockFaces(w, c, origin, out, l.faceLight, l.waterLight, dressed)
 	return out
 }
 

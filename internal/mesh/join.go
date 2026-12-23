@@ -48,7 +48,9 @@ func plainLight(_ [3]int, s *side) [2][2][3]uint8 {
 // addBlockFaces adds every face of the chunk's whole blocks that can be
 // seen: opaque faces to out.Opaque, with light from light, and water faces
 // to out.Water. Parted blocks, and water faces that meet a parted block,
-// are left to addPart and addPartGapFace.
+// are left to addPart and addPartGapFace. The faces of a block dressed
+// says detail is drawn for go to out.Dressed, not out.Opaque; they hide
+// and show exactly as before, and join only with each other.
 //
 // It goes through the chunk one slice at a time for each of the six sides.
 // Faces in a slice that are equal and have one colour at all corners are
@@ -56,17 +58,17 @@ func plainLight(_ [3]int, s *side) [2][2][3]uint8 {
 // field is a few large faces, not one per block. The shader lays the tile
 // once per block across a joined face (Mesh.Repeats), so the picture is
 // the same.
-func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, light, waterLight cornerLight) {
+func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, light, waterLight cornerLight, dressed Dresser) {
 	const n = world.ChunkSize
-	var opaque, water [n][n]blockFace // [up][right], one slice
+	var opaque, water, dress [n][n]blockFace // [up][right], one slice
 	for i := range sides {
 		s := &sides[i]
 		na, ra, ua := axisOf(s.normal), axisOf(s.right), axisOf(s.up)
 		for depth := 0; depth < n; depth++ {
-			anyOpaque, anyWater := false, false
+			anyOpaque, anyWater, anyDress := false, false, false
 			for v := 0; v < n; v++ {
 				for u := 0; u < n; u++ {
-					opaque[v][u], water[v][u] = blockFace{}, blockFace{}
+					opaque[v][u], water[v][u], dress[v][u] = blockFace{}, blockFace{}, blockFace{}
 					var cell [3]int
 					cell[na], cell[ra], cell[ua] = depth, u, v
 					b := c.At(cell[0], cell[1], cell[2])
@@ -79,7 +81,13 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 						if w.PartAt(x, y, z) != nil || !faceVisible(w, b, nx, ny, nz) {
 							continue
 						}
-						opaque[v][u] = blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(w, b, x, y, z), colour: light(cell, s)}
+						f := blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(w, b, x, y, z), colour: light(cell, s)}
+						if dressed != nil && dressed(x, y, z) {
+							dress[v][u] = f
+							anyDress = true
+							continue
+						}
+						opaque[v][u] = f
 						anyOpaque = true
 						continue
 					}
@@ -104,6 +112,9 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 			}
 			if anyWater {
 				out.Water.join(&water, s, depth, na, ra, ua)
+			}
+			if anyDress {
+				out.Dressed.join(&dress, s, depth, na, ra, ua)
 			}
 		}
 	}

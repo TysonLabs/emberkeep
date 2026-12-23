@@ -19,6 +19,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	gearfile "github.com/TysonLabs/emberkeep/internal/gear"
@@ -232,10 +233,15 @@ func validate(dir string) validation {
 		}
 		return err
 	})
+	// The pieces of the world's fine detail (#459, docs/detail.md).
+	v.folder(read, detail.PiecesDir, func(files fs.FS) []error {
+		_, errs := detail.LoadPieces(files, detail.PiecesDir)
+		return errs
+	})
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/)", dir))
 	}
 	return v
 }

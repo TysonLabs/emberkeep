@@ -104,3 +104,10 @@ var Daytime embed.FS
 //
 //go:embed keep/*.json keep/pieces
 var Keep embed.FS
+
+// Pieces holds the 3 cm models of the world's fine detail (#459): one
+// piece a file, pieces/NAME.json, read by internal/detail. See "The piece
+// format" in docs/detail.md.
+//
+//go:embed pieces/*.json
+var Pieces embed.FS

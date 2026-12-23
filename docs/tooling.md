@@ -58,6 +58,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
+| `pieces/*.json` | 1 | `internal/detail` (`piece.go`) | "The piece format" in [Fine detail](detail.md). Each file is one piece and is read on its own |
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
 | `keep/loot.json` | 1 | `internal/keep` (`loot.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | "The Keep's loot and bounties" below, and in [Architecture](architecture.md) |
@@ -393,6 +394,8 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   misspelt or unknown field, or a value of the wrong type, is named
   first and alone: a misspelling is often the cause of a field left out.
 - `keep/keep.json` is checked with the Keep's reader (#383).
+- `pieces/*.json` are checked with the pieces' reader (#459), each file
+  on its own.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

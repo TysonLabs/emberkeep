@@ -59,12 +59,26 @@ type Mesh struct {
 // VertexCount returns the number of vertices in the mesh.
 func (m *Mesh) VertexCount() int { return len(m.Positions) / 3 }
 
-// ChunkMesh is the two meshes of one chunk. Draw every chunk's Opaque mesh
+// ChunkMesh is the meshes of one chunk. Draw every chunk's Opaque mesh
 // first, then every Water mesh with alpha blending.
+//
+// Dressed holds the faces of the whole blocks that fine detail is drawn
+// for (BuildLitWith's Dresser, docs/detail.md): the same faces Opaque
+// would hold. Draw it with Opaque while the chunk's detail is not drawn
+// (too far, not made yet, or switched off), and leave it out while it is,
+// so that detail takes the place of a block's own faces with no chunk
+// meshed again. Without a Dresser it is empty.
 type ChunkMesh struct {
-	Opaque Mesh
-	Water  Mesh
+	Opaque  Mesh
+	Water   Mesh
+	Dressed Mesh
 }
+
+// Dresser reports whether fine detail is drawn for the whole opaque block
+// at (x, y, z), in world blocks (detail.Set.Dresses). It is asked from the
+// meshing workers, so it must only read. A parted block is never asked
+// about: it is drawn as today.
+type Dresser func(x, y, z int) bool
 
 type vec [3]float32
 
@@ -135,7 +149,7 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 	}
 	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
 	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade, plainShade)
-	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight, plainLight)
+	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight, plainLight, nil)
 	return out
 }
 
