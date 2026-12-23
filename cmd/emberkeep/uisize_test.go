@@ -103,12 +103,12 @@ func TestTheUISizeWordsMatchTheGuide(t *testing.T) {
 }
 
 func TestParseWindow(t *testing.T) {
-	for in, want := range map[string][2]int32{"1280x720": {1280, 720}, "1024x600": {1024, 600}, "3840x2160": {3840, 2160}} {
+	for in, want := range map[string][2]int32{"1280x720": {1280, 720}, "1024x600": {1024, 600}, "3840x2160": {3840, 2160}, "5120x1440": {5120, 1440}, "5120x2880": {5120, 2880}} {
 		if w, h, ok := parseWindow(in); !ok || w != want[0] || h != want[1] {
 			t.Errorf("%s gives %dx%d %v", in, w, h, ok)
 		}
 	}
-	for _, in := range []string{"", "1280", "1000x600", "1024x599", "4000x2160", "1280x720x1", "1280X720", " 1280x720", "1280x720 ", "+1280x720", "01280x720"} {
+	for _, in := range []string{"", "1280", "1000x600", "1024x599", "5121x1440", "5120x2881", "1280x720x1", "1280X720", " 1280x720", "1280x720 ", "+1280x720", "01280x720"} {
 		if _, _, ok := parseWindow(in); ok {
 			t.Errorf("%q is taken", in)
 		}

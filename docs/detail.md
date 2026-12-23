@@ -102,10 +102,11 @@ Three things follow from the parts, and ENGINE relies on them:
 - **The cells of a chunk whose mesh has `Split` false are not drawn**, and
   none are made. Its faces are all in `Opaque`, and detail over them would
   fight with them. See "Every way a chunk is meshed".
-- **Draw calls.** A chunk in reach has up to 8 more meshes to draw. Part 1
-  counts them. ENGINE may send the eight parts of a chunk that is far out
-  of reach as one mesh, and mesh that chunk again when it comes into
-  reach.
+- **Draw calls.** A chunk's `Opaque` and all its parts are one mesh on
+  the card, and each part is a run of its vertices (`solidMesh` in
+  `cmd/emberkeep/meshpass.go`). Runs that touch are one call, so a chunk
+  with no cell in detail is one call, as with detail off. See "What
+  detail costs a frame".
 
 A dressed block still **hides its neighbours' faces** in the chunk mesh
 and still **casts a shadow** as a whole block. Its detail may have gaps
@@ -654,11 +655,55 @@ a 5120x1440 window, noon, two runs of each (the last three rows one run):
 | ... 8 times | 2,951,072 | 10,350,000 | 405 MB | 28.3 ms | 33.0 ms |
 
 - The quads are cheap: five times as many drawn cost 1 to 2 ms. Turning
-  detail on at all costs 3 to 4 ms in this view, whatever the count. Why
-  is not known yet.
+  detail on at all cost 3 to 4 ms in this view, whatever the count. That
+  was the draw calls, and it is mended: "What detail costs a frame".
 - So High is now 2,400,000, Medium 1,000,000 and Low 320,000. **Low and
   Medium are not measured on a slow laptop** (#190).
 - About 2.5 million quads drawn a frame is the aim for a strong machine.
+
+### What detail costs a frame
+
+The table above is from before this was found (2026-12-23). The frame
+thread, not the card, was the slow side: a view of the Hearthyard was
+1,242 calls of `rl.DrawMesh` with detail off and about 2,000 with it on,
+at 4 to 5 microseconds each. Each was measured by switching it on and off
+every 40 frames in one run (5120x1440, High, median frame):
+
+| Suspect | Found |
+|---|---|
+| The plain parts, a call each (575 to 725) | **Yes.** Without them the frame went from 12.4 to 9.5 ms |
+| `rl.DrawMesh` sets the shader, textures and colour, and puts them back, for each mesh | **Yes.** Setting them once a pass took the chunks' part of the frame thread from 7.6 to about 3.4 ms |
+| Overdraw | **A little.** Solid faces were drawn with blending on, so the card shaded hidden ones too. Off: 8.8 to 8.2 ms with detail, no change without |
+| The grain in the shader | **No.** Within 0.4 ms, which is the noise |
+| The palette and the shader values, set once a frame for detail | **No.** One cell in detail cost what none did |
+
+So a chunk's solid faces are one mesh drawn in runs, a `meshPass` sets
+the card up once for all the chunks and once for detail, and solid faces
+are drawn without blending (`cmd/emberkeep/meshpass.go`). Every solid face
+must have an alpha of 1: `TestSolidFacesHaveNoAlpha`. The faces and their
+order are as before, and so are the pictures.
+
+Before and after, built from one commit and run in turns, twice each
+(M3 Max, median / slowest 1%; no wildlife):
+
+| Window | Detail | Before | After | Calls of plain parts |
+|---|---|---|---|---|
+| 5120x1440 | High | 11.94 / 14.36 and 12.04 / 14.74 ms | 8.28 / 9.81 and 8.32 / 9.86 ms | 726, now 55 |
+| 5120x1440 | Off | 8.27 / 9.97 and 8.23 / 9.70 ms | 8.39 / 9.36 and 8.34 / 9.45 ms | - |
+| 1280x720 | High | 8.72 / 13.05 and 8.32 / 9.55 ms | 8.32 / 9.70 and 8.32 / 9.29 ms | 444, now 45 |
+| 1280x720 | Off | 8.31 / 9.28 and 8.29 / 9.09 ms | 5.19 / 8.81 and 4.69 / 7.92 ms | - |
+
+**A median of 8.3 ms is a floor, not a cost.** On this Mac many frames
+wait for the screen (120 a second) though the bench asks for no wait, so
+a frame that needs 6 ms and one that needs 8 can both read 8.3. By the
+switching runs, detail at High still costs about 1.4 ms here, not 0.
+
+- What is left of detail's cost grows with the cells drawn: about 0.6 ms
+  of the frame thread for some 200 meshes, and the card's time for them.
+- Measure with `-bench 10 -bench-still -window 5120x1440 -x 934 -z 1062.5
+  -face 990,1060 -pitch 6 -hour 12 -wildlife off`. Compare two builds in turns in one
+  sitting, since other work on the machine moves every number.
+- The bench's "plain parts" are now the calls they cost over one a chunk.
 
 ### The quads, shared
 
@@ -1057,15 +1102,11 @@ Full, 20,282 at Fine, 2,576 at Coarse.
   again, and the quads held rise towards wave 1's.
 - **For the owner:** whether detail is High when no setting is saved.
 - Every number under "Budgets", on the slow laptop of #190.
-- What detail costs a frame: the two rounds of "The base, measured"
-  disagree by 2 ms. Measure again on a quiet machine.
 - A recorded walk along the Keep's wall, to see whether anything pops
   where a level ends. Only still pictures were taken.
 - The mesher's Coarse sample wall is 2.15 quads a side under a torch,
   over `ShellBudget`'s 2. Stone no longer has a Coarse level, so the
   Keep does not meet it; the number is not brought under 2.
-- Whether a far chunk's eight parts of `Dressed` (and now of `Near`) are
-  sent as one mesh.
 - Land, roads, trees and ground cover in detail (part 4): they are block
   types' recipes for `Grass`, `Dirt`, `Flagstone`, `Log` and `Leaves`, and
   touch far more cells than houses do. The budgets must be measured with

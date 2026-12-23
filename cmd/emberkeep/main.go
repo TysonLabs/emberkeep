@@ -168,7 +168,7 @@ func main() {
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
 	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
 	hideDevFlag()
-	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
+	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
@@ -236,8 +236,8 @@ func main() {
 	boomLength = *closeUp
 	if *windowFlag != "" {
 		w, h, ok := parseWindow(*windowFlag)
-		if !ok || *screenshot == "" {
-			fmt.Fprintln(os.Stderr, "emberkeep: -window needs -screenshot, and is WxH from 1024x600 to 3840x2160")
+		if !ok || (*screenshot == "" && *bench == 0) {
+			fmt.Fprintln(os.Stderr, "emberkeep: -window needs -screenshot or -bench, and is WxH from 1024x600 to 5120x2880")
 			os.Exit(2)
 		}
 		windowWidth, windowHeight = w, h
@@ -1668,13 +1668,13 @@ var sparDemo bool
 var pictureUISize string
 
 // parseWindow reads a window size for -window: WxH, from the least window
-// the game allows up to 3840x2160.
+// the game allows up to 5120x2880.
 func parseWindow(s string) (w, h int32, ok bool) {
 	var x, y int
 	if n, err := fmt.Sscanf(s, "%dx%d", &x, &y); err != nil || n != 2 || fmt.Sprintf("%dx%d", x, y) != s {
 		return 0, 0, false
 	}
-	if x < ui.MinWidth || y < ui.MinHeight || x > 3840 || y > 2160 {
+	if x < ui.MinWidth || y < ui.MinHeight || x > 5120 || y > 2880 {
 		return 0, 0, false
 	}
 	return int32(x), int32(y), true
@@ -2191,6 +2191,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				var mem runtime.MemStats
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(fineTotal.report(sc.detail))
 				if benchSkills {

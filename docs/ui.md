@@ -250,10 +250,10 @@ mock-ups, are in the comment on #92.
 - The HUD is pinned to the edges and corners, so it follows the window.
 - A wider window shows more to the sides: the view is not capped at 21:9
   (an owner decision, open).
-- Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
-  are the same every time. `-screenshot … -window 1920x1080` (or `-size
-  1920x1080`, the same) takes a picture in another window (1024x600 to
-  3840x2160), and `-ui-size extra_large` (or `small`, `auto`, `large`) at
+- Screenshots and `-bench` use a fixed 1280 by 720 window unless told
+  otherwise, so that they are the same every time. `-screenshot … -window 1920x1080` (or `-size
+  1920x1080`, the same, but to 3840x2160) takes a picture in another window
+  (1024x600 to 5120x2880; `-bench … -window` measures in one), and `-ui-size extra_large` (or `small`, `auto`, `large`) at
   another UI size, to check a screen at another scale.
 
 **Not built yet:**
