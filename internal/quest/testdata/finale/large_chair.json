@@ -1,0 +1,62 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 20 (#472), from docs/quests/scripts/20-large_chair.md. The check of the chair waits for a giant's seat (top 7 to 13 blocks up, 8 by 8, with a back 4 higher): \"seat\" is any seat until then. Said while a step goes on, which no step names yet: chair_seat as the seat counts.",
+  "id": "large_chair",
+  "name": "A Chair for Someone Large",
+  "chapter": "room",
+  "order": 3,
+  "giver": "captain",
+  "icon": "chair_giant",
+  "needs": {"quests": ["nobody_said_stop"]},
+  "talks": [
+    {"id": "off_duty", "lines": [
+      {"who": "captain", "text": "I am off duty. I have been standing here, being off duty, since Tuesday."}
+    ], "choices": [
+      {"id": "sit_down", "text": "Why don't you sit down?", "then": "off_duty_sit_down"},
+      {"id": "relax", "text": "You can relax.", "then": "off_duty_relax"}
+    ]},
+    {"id": "off_duty_sit_down", "lines": [{"who": "captain", "text": "I have only read about it. It seems to need a chair."}]},
+    {"id": "off_duty_relax", "lines": [{"who": "captain", "text": "I am relaxed. This is what it looks like."}]},
+    {"id": "off_duty_end", "lines": [
+      {"who": "captain", "text": "The chairs in the Hall are for supper. I sit on the front edge, in case of trouble."},
+      {"who": "captain", "text": "I would like one that is for nothing at all."},
+      {"who": "pip", "text": "The Captain has never leaned back, not once. There is a whole half of the chair still to find out about.", "more": true},
+      {"who": "pip", "text": "Take the biggest brush and it is done in a minute. Giants are not fussy about corners.", "more": true}
+    ]},
+    {"id": "chair_seat", "lines": [{"who": "captain", "text": "That is a seat, I can see that it is. Carry on."}]},
+    {"id": "chair", "lines": [
+      {"who": "captain", "text": "What is that part for?"},
+      {"who": "pip", "text": "That is for leaning. You will like it, it is like falling, but it stops."}
+    ]},
+    {"id": "sits", "lines": [{"who": "captain", "text": "Oh."}]},
+    {"id": "beside", "lines": [
+      {"who": "captain", "text": "Is this it? One simply sits, and nothing goes wrong?"}
+    ], "choices": [
+      {"id": "this_is_it", "text": "This is it.", "then": "beside_this_is_it"},
+      {"id": "nice", "text": "Nice, isn't it?", "then": "beside_nice"}
+    ]},
+    {"id": "beside_this_is_it", "lines": [
+      {"who": "captain", "text": "Three hundred years. I might have done this on any one of them."},
+      {"who": "pip", "text": "I told you about the back. Did I not tell you about the back?"}
+    ]},
+    {"id": "beside_nice", "lines": [
+      {"who": "captain", "text": "It is. I can see the gate from here, and I am not looking at it."},
+      {"who": "pip", "text": "I told you about the back. Did I not tell you about the back?"}
+    ]},
+    {"id": "stand", "lines": [
+      {"who": "captain", "text": "I had this for my medals. I have none, because nobody was here to give me any."},
+      {"who": "captain", "text": "You have things worth putting on it. Stand easy, keeper."}
+    ]}
+  ],
+  "steps": [
+    {"id": "off_duty", "kind": "talk", "objective": "Talk to the Captain.", "icon": "captain", "marker": {"in": "hearth", "at": [16, 0, 0]}, "after": "off_duty_end", "hints": {"nudge": "There is a very straight giant on our lawn.", "show": "Go home to your fire and press the key."}, "talk": {"who": "captain", "talk": "off_duty"}},
+    {"id": "chair", "kind": "build", "objective": "Build a big seat with a back.", "icon": "chair_giant", "after": "chair", "hints": {"nudge": "Look at the chalk line. The seat goes that high.", "show": "Build a big block, then a wall behind it. That is a chair!"}, "build": {"checks": [{"what": "seat", "count": 1}]}},
+    {"id": "sits", "kind": "scene", "objective": "Watch the Captain sit down.", "icon": "captain_sits", "marker": {"in": "land"}, "after": "sits", "hints": {"nudge": "Shh. Just watch.", "show": "The scene plays by itself."}, "scene": {"id": "captain_sits"}},
+    {"id": "beside", "kind": "go", "objective": "Sit down beside the Captain.", "icon": "sit_beside", "after": "beside", "hints": {"nudge": "There is room for two.", "show": "Walk to the big boot and press the key."}, "go": {"to": {"near": "captain", "within": 12}}},
+    {"id": "stand", "kind": "talk", "objective": "Talk to the Captain.", "icon": "trophy_stand", "hints": {"nudge": "The Captain has something under the helmet.", "show": "Go to the Captain and press the key."}, "talk": {"who": "captain", "talk": "stand"}}
+  ],
+  "rewards": {"xp": 80, "opens": ["trophy_stand", "captain_visits"]},
+  "memories": [
+    {"id": "oh", "name": "Oh", "text": "Nothing went wrong."}
+  ]
+}

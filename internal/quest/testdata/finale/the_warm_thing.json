@@ -1,0 +1,100 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 24 (#473), from docs/quests/scripts/24-the_warm_thing.md. Everyone gives it; the format has one giver, so it is Pip. going_down and not_back play in the Hall at supper. The Hall at supper is the scene hall_at_supper: its lowest corner is the Great Hall's in keep.json, (-50, 64, -66). The marker of a step in a scene is the way in. borrowed to tuck_in play in the scene warm_way; their places are a plan until it is built, and their marker is the way in. think_shy_before is said in place of think_shy to a keeper who said \"Maybe they were shy\" in small_fire. Pip never explains the line of not_back.",
+  "id": "the_warm_thing",
+  "name": "The Warm Thing Under the Mountain",
+  "chapter": "warm_thing",
+  "order": 4,
+  "giver": "pip",
+  "icon": "egg_blankets",
+  "needs": {"quests": ["who_took_blankets", "careful_scratches", "the_lullaby"]},
+  "props": [
+    {"id": "root_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "keep", "at": [0, -148, -68]}}]},
+    {"id": "borrowed_pile", "name": "a tidy pile", "model": "borrowed_pile", "spots": [{"place": {"in": "scene", "at": [12, 30, 8]}}]},
+    {"id": "dream_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "scene", "at": [70, 0, 60]}}]},
+    {"id": "egg", "name": "the egg", "model": "dragon_egg", "spots": [{"place": {"in": "scene", "at": [78, 0, 66]}}]},
+    {"id": "footprint", "name": "a giant's footprints", "model": "footprints_giant", "spots": [{"place": {"in": "scene", "at": [120, 0, 100], "within": 8}}]},
+    {"id": "loose_corner", "name": "a loose corner of blanket", "model": "blanket_corner", "spots": [{"place": {"in": "scene", "at": [78, 1, 64]}}]}
+  ],
+  "talks": [
+    {"id": "going_down", "lines": [
+      {"who": "gardener", "text": "Take a scarf. It is a dragon, but it may be draughty."},
+      {"who": "smith", "text": "SHALL I COME? I CAN TIPTOE!"},
+      {"who": "captain", "text": "You are off to see somebody, not to fight them. Leave the shield on your back."},
+      {"who": "giant_child", "text": "Tell it I am still winning."}
+    ], "choices": [
+      {"id": "careful", "text": "I will be careful.", "then": "going_down_careful"},
+      {"id": "only_a_minute", "text": "I will only be a minute.", "then": "going_down_only_a_minute"}
+    ]},
+    {"id": "going_down_careful", "lines": [{"who": "librarian", "text": "I know. I looked you up."}]},
+    {"id": "going_down_only_a_minute", "lines": [{"who": "librarian", "text": "Oh. That is what we said."}]},
+    {"id": "root", "lines": [{"who": "pip", "text": "I should tell you that I am very brave from here on. Please hold my hand."}]},
+    {"id": "knock", "lines": [{"who": "pip", "text": "Put your sword away. It is rude to visit with a sword."}, {"who": "pip", "text": "Also it would not help."}]},
+    {"id": "borrowed", "lines": [
+      {"who": "pip", "text": "It is all here! It washed the saucepan!"},
+      {"who": "pip", "text": "\"I will bring these back when I have my hands free.\" What is it holding?"}
+    ]},
+    {"id": "tiptoe_start", "lines": [{"who": "pip", "text": "I AM WHISPERING!"}, {"who": "pip", "text": "Sorry, this is my whisper. It is my first one."}]},
+    {"id": "tiptoe", "lines": [
+      {"who": "pip", "text": "It has eyelashes. Nobody told me it had eyelashes."},
+      {"who": "pip", "text": "It is not going to wake up. I asked it to stay asleep, in my head, and it was very nice about it.", "more": true}
+    ], "choices": [
+      {"id": "beautiful", "text": "It is beautiful.", "then": "tiptoe_beautiful"},
+      {"id": "huge", "text": "It is huge.", "then": "tiptoe_huge"},
+      {"id": "shh", "text": "Shh!", "then": "tiptoe_shh"}
+    ]},
+    {"id": "tiptoe_beautiful", "lines": [{"who": "pip", "text": "I have been cross with it for three hundred years. I wish I had looked first."}]},
+    {"id": "tiptoe_huge", "lines": [{"who": "pip", "text": "How does it even sneeze? No, do not tell me."}]},
+    {"id": "tiptoe_shh", "lines": [{"who": "pip", "text": "You shh! No, sorry, you are right, me shh."}]},
+    {"id": "bad_dream_start", "lines": [{"who": "pip", "text": "It is having a bad dream. Quick, the song!"}]},
+    {"id": "light_moves", "lines": [{"who": "pip", "text": "Oh, look."}, {"who": "pip", "text": "It did not steal our fire. It only had somebody who was cold."}]},
+    {"id": "tap", "lines": [
+      {"who": "pip", "text": "It tapped back! Hello in there, we live upstairs!"},
+      {"who": "pip", "text": "\"Something small is yours to keep.\" It was about this, all the time."}
+    ]},
+    {"id": "think", "lines": [
+      {"who": "pip", "text": "It needed the fire. But we needed it too, so who is right?"}
+    ], "choices": [
+      {"id": "could_have_asked", "text": "It could have asked.", "then": "think_could_have_asked"},
+      {"id": "shy", "text": "Maybe it was shy.", "then": "think_shy"},
+      {"id": "we_could_have_asked", "text": "We could have asked, too.", "then": "think_we_could_have_asked"},
+      {"id": "do_not_know", "text": "I do not know.", "then": "think_do_not_know"}
+    ]},
+    {"id": "think_could_have_asked", "lines": [{"who": "pip", "text": "It tried. It tried eleven times, and nobody ever saw one."}]},
+    {"id": "think_shy", "lines": [{"who": "pip", "text": "Something that big, and shy. I suppose there is just more of you to be shy with."}]},
+    {"id": "think_shy_before", "lines": [{"who": "pip", "text": "You said that before, about the small one with the twigs. You were right then, too."}]},
+    {"id": "think_we_could_have_asked", "lines": [{"who": "pip", "text": "We each had a bit of the answer. All we needed was one short meeting!"}]},
+    {"id": "think_do_not_know", "lines": [{"who": "pip", "text": "Me neither. Usually I would say something anyway."}]},
+    {"id": "footprints", "lines": [
+      {"who": "pip", "text": "They did not leave us. They saw the egg, and they went to fetch something for it."},
+      {"who": "pip", "text": "They are not back. They are not back yet."}
+    ], "choices": [
+      {"id": "go_after_them", "text": "Shall we go after them?", "then": "footprints_go_after_them"},
+      {"id": "a_minute", "text": "They will only be a minute.", "then": "footprints_a_minute"}
+    ]},
+    {"id": "footprints_go_after_them", "lines": [{"who": "pip", "text": "Not today. That way is very long, and you have not had supper."}]},
+    {"id": "footprints_a_minute", "lines": [{"who": "pip", "text": "That is what I am going to tell him. In exactly those words."}]},
+    {"id": "tuck_in", "lines": [{"who": "pip", "text": "It has a spare. Of course it has a spare."}]},
+    {"id": "not_back", "lines": [{"who": "pip", "text": "They went on down. They are not back yet."}, {"who": "old_keeper", "text": "Yet."}]}
+  ],
+  "steps": [
+    {"id": "going_down", "kind": "talk", "objective": "Tell the giants that you are going.", "icon": "giants_table", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "Touch the lantern by the great stair.", "show": "Go up to supper and press the key by the table."}, "talk": {"who": "librarian", "talk": "going_down"}},
+    {"id": "root", "kind": "go", "objective": "Cross the long bridge to the Ember Root.", "icon": "ember_root", "after": "root", "hints": {"nudge": "Down the east well, then follow the bridge with the lanterns.", "show": "This way! I will put lights down."}, "go": {"to": {"in": "keep", "at": [0, -148, -68], "within": 8}}},
+    {"id": "knock", "kind": "use", "objective": "Play the lullaby by the Root.", "icon": "music_box", "after": "knock", "hints": {"nudge": "What did the Bell-Ringer give you? Try that.", "show": "Stand by the big glowing root and press the key."}, "use": {"prop": "root_song", "count": 1}},
+    {"id": "borrowed", "kind": "find", "objective": "Look at the tidy pile.", "icon": "borrowed_pile", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "borrowed", "hints": {"nudge": "Somebody has been tidying down here.", "show": "The pile by the wall. Press the key."}, "find": {"prop": "borrowed_pile", "count": 1}},
+    {"id": "tiptoe", "kind": "go", "objective": "Walk softly past the sleeping dragon.", "icon": "tiptoe", "marker": {"in": "keep", "at": [0, -148, -68]}, "before": "tiptoe_start", "after": "tiptoe", "hints": {"nudge": "Slowly. Go round, with one hand on the wall.", "show": "Follow the little lights on the floor."}, "go": {"to": {"in": "scene", "at": [70, 0, 60], "within": 6}}},
+    {"id": "bad_dream", "kind": "use", "objective": "Play the lullaby for the dragon.", "icon": "music_box", "marker": {"in": "keep", "at": [0, -148, -68]}, "before": "bad_dream_start", "hints": {"nudge": "It is not cross, it is only worried. Play the song.", "show": "Press the key. Play it softly."}, "use": {"prop": "dream_song", "count": 1}},
+    {"id": "light_moves", "kind": "scene", "objective": "Look at what the dragon is holding.", "icon": "egg_blankets", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "light_moves", "hints": {"nudge": "Look. Just look.", "show": "The scene plays by itself."}, "scene": {"id": "light_moves"}},
+    {"id": "tap", "kind": "use", "objective": "Tap very gently on the egg.", "icon": "egg_tap", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "tap", "hints": {"nudge": "One finger. Very gently.", "show": "Go to the egg and press the key."}, "use": {"prop": "egg", "count": 1}},
+    {"id": "think", "kind": "choose", "objective": "Tell Pip what you think.", "icon": "question_kind", "marker": {"in": "keep", "at": [0, -148, -68]}, "hints": {"nudge": "There is no wrong answer. Not even mine.", "show": "Say it was shy. That is a good one."}, "choose": {"who": "pip", "talk": "think"}},
+    {"id": "footprints", "kind": "find", "objective": "Look at the footprints past the dragon.", "icon": "footprints_giant", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "footprints", "hints": {"nudge": "Look at the floor. Big feet!", "show": "Past the tail, by the dark way. Press the key."}, "find": {"prop": "footprint", "count": 1}},
+    {"id": "tuck_in", "kind": "use", "objective": "Tuck in the egg.", "icon": "blanket_tuck", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "tuck_in", "hints": {"nudge": "Somebody's blanket is coming off.", "show": "Press the key at the loose corner."}, "use": {"prop": "loose_corner", "count": 1}},
+    {"id": "not_back", "kind": "talk", "objective": "Tell the Old Keeper.", "icon": "old_keeper_lantern", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "He is waiting up. He always is.", "show": "Go to the Old Keeper and press the key."}, "talk": {"who": "old_keeper", "talk": "not_back"}}
+  ],
+  "rewards": {"xp": 250, "keepsake": "egg_warmer", "opens": ["true_page"]},
+  "memories": [
+    {"id": "it_only_sat_down", "name": "It Only Sat Down", "text": "The fire was never gone. Somebody was sitting round it."},
+    {"id": "tap_tap", "name": "Tap, Tap", "text": "The egg taps back."},
+    {"id": "yet", "name": "Yet", "text": "The giants went further down. They are not back yet."}
+  ]
+}
