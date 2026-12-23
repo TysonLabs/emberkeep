@@ -57,8 +57,12 @@ bytes).
 - **The kinds** are in `data/fittings/fittings.json`, read by
   `internal/fitting`. An entry says `id`, `piece`, `name`, `group` (its
   heading in the Library) and `mount` (`floor`, `wall`, `ceiling`, or
-  `doorway` for what stands on the floor in the middle of an opening). The
-  size, the anchor and whether it glows come from the piece's file. **An ID
+  `doorway` for what stands on the floor in the middle of an opening), and
+  may say `words`, more words that a search finds it by. No two have the same
+  name, a group's entries stand together, and the file's order is the order
+  they are shown in. `Catalogue.Groups` and `Catalogue.Search` give them to
+  the Library, and `Spec.PictureTurn` the turn for its picture. The size, the
+  anchor and whether it glows come from the piece's file. **An ID
   is for good, because it is in saves: only add entries.** A fitting whose
   ID the game does not have stays in the world and is not drawn.
 - **Light.** A kind that glows has an ID from 3000 up (`world.LitFitting`)
@@ -362,7 +366,7 @@ and pictures named here are shown.
 | **server** | `internal/server`, `internal/proto`, `internal/wire`, `internal/host`, `internal/workshop`, `cmd/emberkeep-server`, `cmd/launcher`, `docs/server.md` | The three requests, with `Server.rules`; `Cell` for an edit of one block; undo on the land, also when water moved; the workshop's steps for them. Contract: `fine_contract_test.go` |
 | **drawing** | `internal/mesh`, `internal/detail` (but not `dress/`), `cmd/emberkeep/detail*.go` (`detail.go` too), `scene.go`, `upload.go`, `remesh.go`, `ghost.go`, `thumbs.go` and their tests, `docs/detail.md` | Fittings in the cells; both kinds of distance; fittings with Detail off; the ghost (`ghostWorld` keeps only cells with a block) and the Library's pictures of a fitting; "One click". Contract: `internal/detail/fittings_contract_test.go` |
 | **tools** | the rest of `cmd/emberkeep` (`main.go`, `online.go`, `library.go`, `buildbar.go`, `buildinput.go`, `toolbar.go`, `boxtools.go`, `placing.go`, `preview.go`, `pick.go`, `undo.go`), `docs/ui.md`, `docs/playtest.md`, and this file | "The player's tools", all of it. The base has the rule of the left button (`leftHold`), `game.rules`, `game.planCopy` with `game.mirror` for J to turn on, and takes `Cell` and `StepAside`. Contract: `finetools_contract_test.go` |
-| **pieces** | `internal/fitting`, `data/fittings`, new files in `data/pieces` (but not `builds_*`), `docs/pieces.md`, `docs/tooling.md` | From the 15 kinds of the base to about 60 that families want, in the six groups; new pieces where none fits (a welcome sign, a child's bed, a kite, a flower pot in each colour). Each stands, hangs or leans right on its mount. The tests of `Seat` run over every kind |
+| **pieces** | `internal/fitting`, `data/fittings`, new files in `data/pieces` (but not `builds_*`), `docs/pieces.md`, `docs/tooling.md` | Done: 103 kinds that families want, in the six groups, with 23 new pieces (`home_*`). Each stands, hangs or leans right on its mount, and the tests of `Seat` run over every kind |
 | **builds** | `internal/build`, `internal/detail/dress/builds*.go`, `data/pieces/builds_*.json` | The dress of the blocks players build with and of the plots' hearths (the `player-builds` spec). Rules of `internal/build` as others need them; `BenchmarkStamp` for a room of mixes |
 
 Three shared tables take **rows** from builds, and nothing else of them:
@@ -396,7 +400,7 @@ aim and not yet shown to be possible: if one is not, say so with the numbers.
 Built and tested: the mixed block, the fitting, their bytes, the save form
 and its refusal, the protocol and its bytes, all of the table in "Edits",
 stamps that mirror and keep to the plot's limit, on the server too, the
-catalogue with 15 kinds, `Seat`, `Box` and `Pick`, the drawing of a mixed
+catalogue with 103 kinds, its groups and search, `Seat`, `Box` and `Pick`, the drawing of a mixed
 block near by, the light of a lit fitting, the split of a click's chunks, the
 rule of the left button, and the game taking a `Cell`.
 
