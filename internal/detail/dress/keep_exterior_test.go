@@ -188,6 +188,7 @@ func keepExtTypes() map[world.BlockID]detail.Recipe {
 		world.KeepStone: stone{}, world.KeepStoneDark: stone{}, world.KeepStonePale: stone{}, world.LitWindow: stone{},
 		world.Timber: timber{}, world.Plaster: plaster{}, world.RoofTile: rooftile{}, world.Slate: rooftile{}, world.Planks: planks{},
 		world.Log: trees{}, world.Leaves: trees{}, world.Flagstone: roadsFlag{}, world.EmberOre: cavernsEmber{},
+		world.Grass: ground{}, world.Dirt: ground{}, world.Sand: ground{},
 	}
 }
 

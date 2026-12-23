@@ -1910,6 +1910,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.props.grows = func(x, z int) bool {
 		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
 	}
+	if pieces, err := detail.ShippedPieces(); err == nil {
+		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
+	}
 	sc.plot = newPlot()
 	if showPlot {
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
@@ -2400,7 +2403,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
-			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() {
+			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.cover.settled()) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {

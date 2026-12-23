@@ -1193,6 +1193,8 @@ storage and the server; the game's painter is described in
   ground cover.
   Under leaves the floor of the wood is laid too, with Detail at Medium or
   finer (`props_forest.go`, [Trees](trees.md)).
+  With Detail on, a meadow and the ponds' shores stand beside the props
+  (`cover*.go`, [ground-water.md](ground-water.md)), in the same light.
 
 ## Day and night (#400)
 

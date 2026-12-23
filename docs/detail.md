@@ -887,7 +887,8 @@ change that registers the type.
 | Log, leaves | `trees` ([Trees](trees.md)) | Trees and the forest |
 | Flagstone | `roads_flag` | Roads and bridges ([Roads](roads.md)) |
 | Ember ore | `ember_ore` | The caverns ([The caverns in fine detail](detail-caverns.md)) |
-| Grass, dirt, and every other type | none yet | Whoever registers it first, with a row here. Ground and water are expected to take grass and dirt |
+| Grass, dirt, sand | `ground` | Ground and water ([ground-water.md](ground-water.md)) |
+| Every other type | none yet | Whoever registers it first, with a row here |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
@@ -901,6 +902,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The Keep's walls, towers, gates, guardians, Spire and the Great Hall's outside (`keep_exterior`; [The Keep's outside](detail-keep-exterior.md)) | One column of the world's chunks, two places over each (what is drawn at Coarse, and the rest). It claims only the trim, and leaves the ward buildings, the insides and the bridges' decks their own blocks. The ivy over a hidden room's way in is the outside's | The Keep's outside |
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
+| The three waterfalls: each cleft and each pool's rim (`falls`), crag rock only | The stream's cleft, from the brim to its end wall; the ring round the pool, three blocks high | Ground and water |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | The Rim Road, every lane, the Causeway's deck and parapets, the climb's and the sky bridges' decks and copings (`roads`; [Roads, lanes and bridges](roads.md)) | An arc of the ring, 32 blocks of a lane, a ledge or a bridge, each its own box | Roads and bridges |
 | The dungeons' rooms and the training grounds (`halls`; worlds of their own, [Fine detail: dungeons and grounds](detail-halls.md)) | A run's rooms, from the floor to the roof; the grounds' floor and wall | Dungeons and grounds |
