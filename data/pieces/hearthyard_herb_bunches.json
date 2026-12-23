@@ -1,0 +1,135 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_herb_bunches",
+  "size": [40, 14, 6],
+  "anchor": [20, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#f1ebdc", "sway": true},
+    {"key": "b", "colour": "#b0a050", "sway": true},
+    {"key": "c", "colour": "#d8607a", "sway": true},
+    {"key": "d", "colour": "#b07ab0", "sway": true},
+    {"key": "e", "colour": "#5aa348", "sway": true},
+    {"key": "f", "colour": "#6f9149", "sway": true},
+    {"key": "g", "colour": "#c8c070", "sway": true},
+    {"key": "h", "colour": "#3d8436", "sway": true},
+    {"key": "i", "colour": "#ecdcb0"},
+    {"key": "j", "colour": "#5a7a3a", "sway": true},
+    {"key": "k", "colour": "#2c6430", "sway": true},
+    {"key": "l", "colour": "#a88850"}
+  ],
+  "layers": [
+    [
+      "..aa..aa................bb........cc..cc",
+      "..aa..aa................bb........cc..cc",
+      "..aa..aa..dd..dd........bb........cc..cc",
+      "..aa..aa..dd..dd........bb........cc..cc",
+      "..........dd..dd........................",
+      "..........dd..dd........................"
+    ],
+    [
+      "..aa..aa................bb........cc..cc",
+      "..aa..aa................bb........cc..cc",
+      "..aa..aa..dd..dd........bbbb......cc..cc",
+      "..aa..aa..dd..dd........bbbb......cc..cc",
+      "..........dd..dd..........bb............",
+      "..........dd..dd..........bb............"
+    ],
+    [
+      "..aa..aa....dd..dd......bb..bb....cc..cc",
+      "..aa..aa....dd..dd......bb..bb....cc..cc",
+      "aaaaaaaa..dddddddd....bbbbbbbb..cccccccc",
+      "aaaaaaaa..dddddddd....bbbbbbbb..cccccccc",
+      "aa..aa....dd..dd......bb..bb....cc..cc..",
+      "aa..aa....dd..dd......bb..bb....cc..cc.."
+    ],
+    [
+      "..aa..aa....dd..dd......bb..bb....cc..cc",
+      "..aa..aa....dd..dd......bb..bb....cc..cc",
+      "aaaaaaaa..dddddddd....bbbbbbbb..cccccccc",
+      "aaaaaaaa..dddddddd....bbbbbbbb..cccccccc",
+      "aa..aa....dd..dd......bb..bb....cc..cc..",
+      "aa..aa....dd..dd......bb..bb....cc..cc.."
+    ],
+    [
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh"
+    ],
+    [
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh",
+      "eeeeeeee..ffffffff....gggggggg..hhhhhhhh"
+    ],
+    [
+      "........................................",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      "........................................"
+    ],
+    [
+      "........................................",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      ".eeeeee....ffffff......gggggg....hhhhhh.",
+      "........................................"
+    ],
+    [
+      "........................................",
+      "........................................",
+      "..iiii......iiii........iiii......iiii..",
+      "..iiii......iiii........iiii......iiii..",
+      "........................................",
+      "........................................"
+    ],
+    [
+      "........................................",
+      "........................................",
+      "..iiii......iiii........iiii......iiii..",
+      "..iiii......iiii........iiii......iiii..",
+      "........................................",
+      "........................................"
+    ],
+    [
+      "........................................",
+      "........................................",
+      "..hhhh......jjjj........bbbb......kkkk..",
+      "..hhhh......jjjj........bbbb......kkkk..",
+      "........................................",
+      "........................................"
+    ],
+    [
+      "........................................",
+      "........................................",
+      "..hhhh......jjjj........bbbb......kkkk..",
+      "..hhhh......jjjj........bbbb......kkkk..",
+      "........................................",
+      "........................................"
+    ],
+    [
+      "........................................",
+      "........................................",
+      "llllllllllllllllllllllllllllllllllllllll",
+      "llllllllllllllllllllllllllllllllllllllll",
+      "........................................",
+      "........................................"
+    ],
+    [
+      "........................................",
+      "........................................",
+      "llllllllllllllllllllllllllllllllllllllll",
+      "llllllllllllllllllllllllllllllllllllllll",
+      "........................................",
+      "........................................"
+    ]
+  ]
+}

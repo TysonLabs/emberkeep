@@ -1,0 +1,66 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_paper_map",
+  "size": [14, 15, 1],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e9dfc4"},
+    {"key": "b", "colour": "#be5240"},
+    {"key": "c", "colour": "#a88850"},
+    {"key": "d", "colour": "#4a86b8"},
+    {"key": "e", "colour": "#8fbcd8"},
+    {"key": "f", "colour": "#96548c"},
+    {"key": "g", "colour": "#78b0a8"},
+    {"key": "h", "colour": "#ba7c3e"},
+    {"key": "i", "colour": "#e4782c"},
+    {"key": "j", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaabaaaaaaa"
+    ],
+    [
+      "aaaaaacaaaaaaa"
+    ],
+    [
+      "aaaaaacaaaaaaa"
+    ],
+    [
+      "aaaaaadddaaaaa"
+    ],
+    [
+      "aaaaadeeedaaaa"
+    ],
+    [
+      "aaaaaadddaaaaa"
+    ],
+    [
+      "aaaaacccccaaaa"
+    ],
+    [
+      "aaaacacccacaaa"
+    ],
+    [
+      "aaacaacacacaaa"
+    ],
+    [
+      "aafaagaahaaiaa"
+    ],
+    [
+      "aafaagaahaaiaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaajjaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}
