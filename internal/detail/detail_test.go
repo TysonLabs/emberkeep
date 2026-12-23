@@ -233,13 +233,24 @@ func TestLevelsByDistance(t *testing.T) {
 			t.Errorf("at %v from %v: %v, want %v", c.dist, c.now, got, c.want)
 		}
 	}
+	// Ultra draws nothing at 12 cm, coming or going.
+	u := PolicyFor(Ultra)
+	for d := 0.0; d < 250; d++ {
+		in, out := u.LevelAt(d, Plain), u.LevelAt(d, Full)
+		if want := map[bool]Level{true: Full, false: Plain}[d <= 192]; in != want {
+			t.Errorf("Ultra at %v blocks: %v, want %v", d, in, want)
+		}
+		if want := map[bool]Level{true: Full, false: Plain}[d <= 200]; out != want {
+			t.Errorf("Ultra at %v blocks, coming from Full: %v, want %v", d, out, want)
+		}
+	}
 	if got := PolicyFor(Off).LevelAt(0, Full); got != Plain {
 		t.Errorf("detail off: %v, want plain", got)
 	}
 	if got := PolicyFor(Low).LevelAt(0, Plain); got != Fine {
 		t.Errorf("low, at the eye: %v, want fine (no 3 cm pieces)", got)
 	}
-	for q := Off; q <= High; q++ {
+	for q := Off; q <= Ultra; q++ {
 		if back, err := ParseQuality(q.String()); err != nil || back != q {
 			t.Errorf("quality %v reads back as %v, %v", q, back, err)
 		}
@@ -935,7 +946,7 @@ func TestVertices(t *testing.T) {
 // The budget's edge: a cell is not made and freed again and again, and
 // every frame can upload something.
 func TestTheBudgetOfAPolicy(t *testing.T) {
-	for q := Low; q <= High; q++ {
+	for q := Low; q <= Ultra; q++ {
 		p := PolicyFor(q)
 		if p.UploadBytes < ArrayQuads*QuadBytes {
 			t.Errorf("%v: a frame's upload budget of %d bytes is under one array (%d)", q, p.UploadBytes, ArrayQuads*QuadBytes)

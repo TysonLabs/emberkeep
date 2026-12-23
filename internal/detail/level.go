@@ -33,11 +33,12 @@ const (
 	Off Quality = iota
 	Low
 	Medium
-	High
+	High // the default
+	Ultra
 	qualities
 )
 
-var qualityNames = [qualities]string{"off", "low", "medium", "high"}
+var qualityNames = [qualities]string{"off", "low", "medium", "high", "ultra"}
 
 func (q Quality) String() string {
 	if q < qualities {
@@ -53,7 +54,7 @@ func ParseQuality(s string) (Quality, error) {
 			return Quality(q), nil
 		}
 	}
-	return Off, fmt.Errorf("detail quality %q: want off, low, medium or high", s)
+	return Off, fmt.Errorf("detail quality %q: want off, low, medium, high or ultra", s)
 }
 
 // Policy is the distances and the budgets of detail. The numbers of
@@ -89,9 +90,12 @@ type Policy struct {
 }
 
 // PolicyFor gives the policy of a quality. High is the fixed distances of
-// #459: 3 cm to 48 blocks, 6 cm to 96, 12 cm to 192.
+// #459: 3 cm to 48 blocks, 6 cm to 96, 12 cm to 192. Ultra is for a strong
+// machine: 6 cm and 3 cm all the way to 192 blocks, and nothing at 12 cm.
 func PolicyFor(q Quality) Policy {
 	switch q {
+	case Ultra:
+		return Policy{Reach: [levels]int{Coarse: 192, Fine: 192, Full: 192}, Margin: 8, MaxQuads: 6_000_000, Refill: 90, Jobs: 8, UploadBytes: 8 << 20}
 	case High:
 		return Policy{Reach: [levels]int{Coarse: 192, Fine: 96, Full: 48}, Margin: 8, MaxQuads: 2_400_000, Refill: 90, Jobs: 4, UploadBytes: 2 << 20}
 	case Medium:

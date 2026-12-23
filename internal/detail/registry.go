@@ -15,12 +15,32 @@ var registry = struct {
 	names   map[string]bool
 	byBlock map[world.BlockID]Recipe
 	places  []placeMaker
+	realms  []realmMaker
 }{names: map[string]bool{}, byBlock: map[world.BlockID]Recipe{}}
 
 type placeMaker struct {
 	name string
 	make func(Site) []Place
 }
+
+type realmMaker struct {
+	name  string
+	realm Realm
+	make  func(*world.World) []Place
+}
+
+// Realm is which kind of world a Set is for (NewSetFor).
+type Realm uint8
+
+// The realms. RealmLand is the land with the Keep. RealmOther is a world
+// this package knows nothing of: it has only the block types' recipes.
+const (
+	RealmOther Realm = iota
+	RealmLand
+	RealmGrounds  // the training grounds, which are the Sparring arena too
+	RealmDungeon  // a dungeon's rooms
+	RealmWorkshop // a player's workshop
+)
 
 func claimName(name string) {
 	if !goodName(name) {
@@ -62,6 +82,24 @@ func RegisterPlace(name string, make func(Site) []Place) {
 	registry.places = append(registry.places, placeMaker{name, make})
 }
 
+// RegisterRealm registers the places of a world that is not the land: a
+// dungeon's rooms, the training grounds. make is called once each time
+// such a world is entered (NewSetFor), when every chunk of it has come and
+// before any of it is meshed. It gets that world and gives its places, or
+// none. It must read only blocks that stay as they are while the world is
+// open (a dungeon's walls, not its doors), so every client of one world
+// gets the same places, and it must not keep w. For the land use
+// RegisterPlace: what players build there may not decide where a place is.
+func RegisterRealm(name string, realm Realm, make func(w *world.World) []Place) {
+	registry.Lock()
+	defer registry.Unlock()
+	if realm != RealmGrounds && realm != RealmDungeon && realm != RealmWorkshop {
+		panic(fmt.Sprintf("detail: recipe %q: RegisterRealm is for the grounds, a dungeon or the workshop, not realm %d", name, realm))
+	}
+	claimName(name)
+	registry.realms = append(registry.realms, realmMaker{name, realm, make})
+}
+
 // Registered lists the names of the registered recipes, sorted.
 func Registered() []string {
 	registry.Lock()
@@ -80,32 +118,68 @@ func Registered() []string {
 type Set struct {
 	byBlock map[world.BlockID]Recipe
 	places  []Place
+	// plain holds, for each of places, the same place if it may refuse
+	// blocks (Plainer), or nil.
+	plain []Plainer
 	// columns lists the places over each column of chunks, by chunk
 	// coordinates.
 	columns map[[2]int][]int
 }
 
-// NewSet makes the Set of a world from everything registered. site is
+// NewSet makes the Set of the land from everything registered. site is
 // where the Keep stands, or nil for a world without one: it then has only
-// the block types' recipes.
+// the block types' recipes. For any other world see NewSetFor.
 func NewSet(site *Site) *Set {
-	registry.Lock()
-	defer registry.Unlock()
-	s := &Set{byBlock: make(map[world.BlockID]Recipe, len(registry.byBlock)), columns: map[[2]int][]int{}}
-	for b, r := range registry.byBlock {
-		s.byBlock[b] = r
-	}
+	s, makers, _ := registered(RealmLand)
 	if site == nil {
 		return s
 	}
-	makers := append([]placeMaker(nil), registry.places...)
-	sort.Slice(makers, func(i, j int) bool { return makers[i].name < makers[j].name })
 	for _, m := range makers {
 		for _, p := range m.make(*site) {
 			s.add(p)
 		}
 	}
 	return s
+}
+
+// NewSetFor makes the Set of world w, which is of the given realm: the
+// block types' recipes, and the places RegisterRealm registered for the
+// realm. On the land the places are those of the Keep at site, as with
+// NewSet; elsewhere site is not used. w must be whole, and nothing may
+// write to it during the call.
+func NewSetFor(realm Realm, w *world.World, site *Site) *Set {
+	if realm == RealmLand {
+		return NewSet(site)
+	}
+	s, _, makers := registered(realm)
+	for _, m := range makers {
+		for _, p := range m.make(w) {
+			s.add(p)
+		}
+	}
+	return s
+}
+
+// registered gives a Set with every block type's recipe and no place, and
+// the makers of the Keep's places and of a realm's, each in the order of
+// their names. The makers are not run under the registry's lock.
+func registered(realm Realm) (*Set, []placeMaker, []realmMaker) {
+	registry.Lock()
+	defer registry.Unlock()
+	s := NewSetOf(make(map[world.BlockID]Recipe, len(registry.byBlock)))
+	for b, r := range registry.byBlock {
+		s.byBlock[b] = r
+	}
+	places := append([]placeMaker(nil), registry.places...)
+	sort.Slice(places, func(i, j int) bool { return places[i].name < places[j].name })
+	var realms []realmMaker
+	for _, m := range registry.realms {
+		if m.realm == realm {
+			realms = append(realms, m)
+		}
+	}
+	sort.Slice(realms, func(i, j int) bool { return realms[i].name < realms[j].name })
+	return s, places, realms
 }
 
 // NewSetOf makes a Set of the given recipes alone, for tests: blocks maps
@@ -124,6 +198,8 @@ func NewSetOf(blocks map[world.BlockID]Recipe, places ...Place) *Set {
 func (s *Set) add(p Place) {
 	i := len(s.places)
 	s.places = append(s.places, p)
+	plain, _ := p.(Plainer)
+	s.plain = append(s.plain, plain)
 	lo, hi := p.Bounds()
 	const n = world.ChunkSize
 	for cz := floorDiv(lo[2], n); cz <= floorDiv(hi[2]-1, n); cz++ {
@@ -149,8 +225,10 @@ func floorDiv(a, b int) int {
 //   - it is whole: a block that has lost pieces is drawn as today;
 //   - no side of it touches water;
 //   - at least one side of it can be seen;
-//   - a place's recipe whose box holds it claims it (the first registered
-//     name wins), or else its type's recipe does.
+//   - a place's recipe whose box holds it claims it, or else its type's
+//     recipe does. The places are asked in the order of their registered
+//     names, and the first that answers wins: one that says the block
+//     stays plain (Plainer) ends it too, and no other recipe is asked.
 func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 	if s == nil || !world.InWorld(x, y, z) {
 		return nil, nil
@@ -186,6 +264,9 @@ func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 		if x < lo[0] || x >= hi[0] || y < lo[1] || y >= hi[1] || z < lo[2] || z >= hi[2] {
 			continue
 		}
+		if s.plain[i] != nil && s.plain[i].Plain(c) {
+			return nil, nil
+		}
 		if p.Claims(c) {
 			c.claiming = false
 			return p, c
@@ -207,7 +288,7 @@ func (s *Set) Places() []Place {
 }
 
 // Claimers gives the names of every place of the Set that claims the
-// block at (x, y, z): For hands the block to the first, and a second is
+// block at (x, y, z), or keeps it plain (Plainer): For hands the block to the first, and a second is
 // two builders who both think the block is theirs. It is for the test
 // that holds "one block, one place" (docs/detail.md, "Who owns which
 // blocks"); nothing draws with it.
@@ -222,7 +303,8 @@ func (s *Set) Claimers(w *world.World, x, y, z int) []string {
 		if x < lo[0] || x >= hi[0] || y < lo[1] || y >= hi[1] || z < lo[2] || z >= hi[2] {
 			continue
 		}
-		if p.Claims(&Context{w: w, X: x, Y: y, Z: z, Block: w.At(x, y, z), claiming: true}) {
+		c := &Context{w: w, X: x, Y: y, Z: z, Block: w.At(x, y, z), claiming: true}
+		if s.plain[i] != nil && s.plain[i].Plain(c) || p.Claims(c) {
 			out = append(out, p.Name())
 		}
 	}
