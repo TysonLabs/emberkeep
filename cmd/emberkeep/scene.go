@@ -20,6 +20,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -262,7 +263,14 @@ type drawn struct {
 	middle [3]float64 // the chunk's middle, in blocks
 	opaque rl.Mesh
 	water  rl.Mesh
-	faces  int
+	// dressed is the plain faces of the blocks fine detail is drawn for
+	// (mesh.ChunkMesh.Dressed, #459), one mesh a cell, and cells the cell
+	// of each that has any (detail_view.go). A cell is drawn either as
+	// its detail or as its part here, never both.
+	dressed   [mesh.DressedParts]rl.Mesh
+	cells     [mesh.DressedParts]*detailCell
+	partFaces [mesh.DressedParts]int
+	faces     int
 }
 
 // fog is how blocks fade with distance. Distances are in blocks.
@@ -361,6 +369,11 @@ func (k keepRock) hides(eye, middle [3]float64) bool {
 type scene struct {
 	// keepRock is the rock round the Keep's caverns, left out from over it.
 	keepRock keepRock
+	// detail is the fine detail drawn over the chunks' blocks (#459,
+	// detail_view.go); nil when its data could not be read. loaded says
+	// the land has loaded: no detail is made before.
+	detail *detailView
+	loaded bool
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
 	// alive is the Keep's life (alive.go): its birds, spray, light shafts
@@ -583,6 +596,7 @@ func shaderLoadFailed(id, defaultID uint32) bool {
 
 // unload frees everything the scene put on the graphics card.
 func (s *scene) unload() {
+	s.detail.close() // before the block shader, which its material borrows
 	for i := range s.chunks {
 		s.free(&s.chunks[i])
 	}
@@ -703,6 +717,10 @@ func (s *scene) free(d *drawn) {
 	for _, m := range []*rl.Mesh{&d.opaque, &d.water} {
 		gpumesh.Free(m)
 	}
+	for i := range d.dressed {
+		gpumesh.Free(&d.dressed[i])
+		d.partFaces[i] = 0
+	}
 	s.faces -= d.faces
 	d.faces = 0
 }
@@ -725,8 +743,14 @@ func (s *scene) receive(meshes <-chan mesh.Result) uploads {
 // reading the world for meshing at the same time. A chunk a placed
 // block's pop covers keeps its mesh until the pop ends (buildfx.Pops).
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	// Detail learns of the change before the pops hold any chunk back:
+	// the cells at the edit fall to plain at once (docs/detail.md,
+	// "Edits").
+	s.detail.changed(chunks)
 	if s.pops != nil {
+		all := chunks
 		chunks = s.pops.Hold(chunks)
+		s.detail.hold(heldBack(all, chunks))
 	}
 	if len(chunks) == 0 {
 		return
@@ -746,9 +770,10 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 // put uploads a chunk's meshes. A chunk that is already drawn keeps its place
 // in the drawing order and has its old meshes freed.
 func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
+	s.detail.meshed(c)
 	i, known := s.where[c]
 	if !known {
-		if m.Opaque.VertexCount() == 0 && m.Water.VertexCount() == 0 {
+		if m.Opaque.VertexCount() == 0 && m.Water.VertexCount() == 0 && m.DressedVertices() == 0 {
 			return
 		}
 		i = len(s.chunks)
@@ -762,7 +787,40 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 	s.free(d)
 	d.opaque, d.water = upload(&m.Opaque), upload(&m.Water)
 	d.faces = (m.Opaque.VertexCount() + m.Water.VertexCount()) / 6
+	// The eight parts of Dressed, and the cell of each. A mesh made
+	// without a Dresser (Split false) has none, so none of its cells is
+	// made or drawn: all its faces are in Opaque.
+	for k, cell := range detail.CellsOf(c) {
+		part := &m.Dressed[k]
+		has := m.Split && part.VertexCount() > 0
+		d.cells[k] = s.detail.source(cell, has)
+		if !has {
+			continue
+		}
+		d.dressed[k] = upload(part)
+		d.partFaces[k] = part.VertexCount() / 6
+		d.faces += d.partFaces[k]
+	}
 	s.faces += d.faces
+}
+
+// heldBack gives the chunks of all that are not in now: those a placed
+// block's pop holds back (buildfx.Pops.Hold).
+func heldBack(all, now [][3]int) [][3]int {
+	if len(all) == len(now) {
+		return nil
+	}
+	meshed := make(map[[3]int]bool, len(now))
+	for _, c := range now {
+		meshed[c] = true
+	}
+	var out [][3]int
+	for _, c := range all {
+		if !meshed[c] {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // upload sends one mesh to the graphics card. An empty mesh gives the zero Mesh.
@@ -780,25 +838,19 @@ func upload(m *mesh.Mesh) rl.Mesh {
 	if len(m.Repeats) > 0 {
 		gpu.Texcoords2 = &m.Repeats[0]
 	}
-	gpumesh.Upload(&gpu) // the graphics card has the only copy now
+	cardUpload(&gpu) // the graphics card has the only copy now
 	return gpu
 }
 
-// builder gives how chunks are meshed: the look's way, and the room from
-// a copy without its hidden layers while some are hidden (the toolbar's
-// slicer, #296). The copy is made where the chunk is meshed, which may be
-// in the background.
+// cardUpload puts a mesh on the graphics card: gpumesh.Upload. Tests,
+// which have no window, put their own in its place.
+var cardUpload = gpumesh.Upload
+
+// builder gives how chunks are meshed now: chunkBuilder with the scene's
+// look, the layers of the workshop's room that are shown, and detail's
+// Dresser. Every place that meshes chunks for the scene uses it.
 func (s *scene) builder() mesh.Builder {
-	b, shown := s.look.build(), s.slice
-	if shown == 0 {
-		return b
-	}
-	return func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh {
-		if [3]int{cx, cy, cz} == workshop.Chunk {
-			w = workshop.Sliced(w, shown)
-		}
-		return b(w, cx, cy, cz)
-	}
+	return chunkBuilder(s.look, s.slice, s.detail.dresser(s.look))
 }
 
 // drawRoom draws a faint outline of the workshop's room to build, so the
@@ -861,6 +913,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.setFarFog(underwater, cave)
 	_, moved := math.Modf(rl.GetTime() * flowSpeed)
 	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
+	s.tendDetail(cam)
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
@@ -895,6 +948,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	s.setCoded(s.look == lit)
 	s.farWater = s.farWater[:0]
+	plainParts := 0 // parts of Dressed drawn plain, for F3 and the bench
 	for i := range s.chunks {
 		d := &s.chunks[i]
 		if d.faces == 0 || s.keepRock.deepHides(eye, d.middle) || s.keepRock.hides(eye, d.middle) || s.keepHall.hides(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
@@ -913,7 +967,23 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		if d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
+		// Each cell that has dressed blocks: its detail, when it holds
+		// any, or else its part of Dressed, today's drawing.
+		for k := range d.dressed {
+			if d.dressed[k].VertexCount == 0 {
+				continue
+			}
+			if c := d.cells[k]; c.shown() {
+				s.detail.show(c)
+				s.drawn -= d.partFaces[k]
+				continue
+			}
+			plainParts++
+			rl.DrawMesh(d.dressed[k], s.material, d.at)
+		}
 	}
+	s.detail.draw(s, float32(moved))
+	s.drawn += s.detail.drew(plainParts)
 	s.shown = len(s.inView)
 	// The far pieces' outlines are lit by the hour as the lit chunks are,
 	// in either look: their colours are light codes (mesh.Outline.Lit).

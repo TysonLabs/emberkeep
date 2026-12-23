@@ -36,7 +36,9 @@ game design, the architecture decisions, and the roadmap.
   (or the relaxed rest of #270: build idle, build run, fight idle, fight run and the others),
   and `-orbit` turns the camera round the character in degrees. `-model N`
   picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
-  the camera distance for a closer picture. `-look plain` draws the world without the
+  the camera distance for a closer picture. `-detail off|low|medium|high` sets how finely
+  the world is drawn for one run (#459, docs/detail.md; the default is the Settings
+  choice, or High), and `-detail off` gives the picture from before #459 to compare. `-look plain` draws the world without the
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).

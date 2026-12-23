@@ -63,6 +63,7 @@ func TestTheKeysChangeReducedMotion(t *testing.T) {
 		t.Fatal("Left did not pick Off")
 	}
 	// Moving round the rows comes back and changes nothing.
+	g.press(menuKeys{down: true}) // six rows since Detail (#459)
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})

@@ -1,0 +1,596 @@
+package main
+
+import (
+	"context"
+	"math"
+	"sort"
+	"time"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/detail"
+	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// detailCell is one cell that has something to dress: its part of its
+// chunk's Dressed mesh has faces. It is drawn in detail when it holds a
+// shell, and as that part of Dressed when it does not: too far, not made
+// yet, just edited, over the budget.
+type detailCell struct {
+	cell  detail.Cell
+	chunk [3]int
+	at    rl.Matrix // to the cell's lowest corner
+	// level is the level of the meshes on the card, or Plain for none.
+	level detail.Level
+	// shell and pieces are the two parts on the card, changed apart
+	// (detail.Remake), and the quads they hold.
+	shell, pieces          []rl.Mesh
+	shellQuads, pieceQuads int
+	// sig is the signature of the blocks the meshes were made from
+	// (detailSignature): what an edit near is checked against.
+	sig uint64
+	// version counts the times the cell's light went old (refresh), and
+	// built is the version its meshes are of. They differ while the
+	// cell waits to be made again; the old meshes stay drawn.
+	version, built uint32
+	// gen counts the times the cell was forgotten. A job's cell of an
+	// older gen is dropped when it comes.
+	gen uint32
+	// asked says a job is making the cell, or its meshes are on their
+	// way to the card.
+	asked bool
+	// off is how often the job that was making it was called off, since
+	// it was last made. At detailHeldAfter the next job of it is held.
+	off int
+	// barren says a build of it gave nothing to draw: it is not asked
+	// for again until it changes.
+	barren bool
+	// cost is the quads it held when the budget last freed it, or 0: it
+	// is not made again where that many would not fit (want).
+	cost int
+}
+
+// shown reports whether the cell is drawn in detail: it holds a shell.
+// Otherwise its part of Dressed is drawn.
+func (c *detailCell) shown() bool { return c != nil && c.level != detail.Plain && len(c.shell) > 0 }
+
+// quads is how many quads the cell holds on the card.
+func (c *detailCell) quads() int { return c.shellQuads + c.pieceQuads }
+
+// stale reports whether the cell's meshes are of an older light.
+func (c *detailCell) stale() bool { return c.built != c.version }
+
+// detailHeldAfter is how often a cell is called off running before its
+// next job is held: it then counts as meshing, and server changes wait
+// for it (docs/detail.md, "No starving").
+const detailHeldAfter = 2
+
+// detailCard is the graphics card as detail uses it. Tests put a card of
+// their own in its place: they have no window.
+type detailCard struct {
+	// send puts one vertex array on the card.
+	send func(a *detail.Arrays) rl.Mesh
+	// free takes a mesh off it.
+	free func(m *rl.Mesh)
+}
+
+// detailView is the fine detail of the world the scene draws: which cells
+// have any, at which level each is drawn, the jobs that make them and
+// what is held on the graphics card. A nil *detailView is detail off:
+// every method does nothing.
+//
+// Everything here runs on the frame thread. Only detail.BuildChunk and
+// detailSignature run on a job's goroutine (detail_jobs.go).
+type detailView struct {
+	quality detail.Quality
+	policy  detail.Policy
+	in      detail.Inputs
+	world   *world.World
+	card    detailCard
+	// build makes the cells of one chunk: detail.BuildChunk. Tests put
+	// their own in its place.
+	build func(ctx context.Context, w *world.World, in detail.Inputs, chunk [3]int, jobs []detail.Job) []*detail.CellMesh
+
+	// cells holds every cell whose part of Dressed has faces, and no
+	// other: nothing is remembered for an empty cell.
+	cells map[detail.Cell]*detailCell
+	// heldBack are the chunks a placed block's pop holds: the world has
+	// the block, and the chunk's mesh is still the old one. No cell of
+	// them is made until the chunk is meshed (meshed).
+	heldBack map[[3]int]bool
+	// quads is the quads held on the card: what Policy.MaxQuads counts.
+	quads int
+	// frontier is the distance of the nearest cell freed, or not made,
+	// for the budget since the quads held were last under the refill
+	// mark (detail.Policy.Fits); farthest is the distance of the
+	// farthest cell held, as of the last trim.
+	frontier, farthest float64
+
+	running  []*detailJob
+	arriving []*detailArrival
+	// busy says the last frame found cells to make, or could not look.
+	busy bool
+	// again says the land must be meshed again: detail went on or off,
+	// which changes the split of Opaque and Dressed.
+	again bool
+
+	stats detailStats
+
+	// The graphics card's side (detail_draw.go): the block shader with
+	// the palette as its texture.
+	material rl.Material
+	loaded   bool
+	shadowed bool
+	plain    rl.Shader // the default material's own shader, to unload it with
+	palette  []uint8   // the palette picture, wide by high
+	now      []*detailCell
+}
+
+// newDetail makes the detail of world w on land l at a quality. It reads
+// the game's pieces and freezes the materials (detail.Palette). It needs
+// no window: attach gives it the graphics card.
+func newDetail(w *world.World, l worldgen.Land, quality detail.Quality) (*detailView, error) {
+	in, err := detailInputs(w, l)
+	if err != nil {
+		return nil, err
+	}
+	pix, _, high := detail.Palette()
+	in.PaletteRows = high
+	v := &detailView{
+		in: in, world: w, palette: pix,
+		build:    detail.BuildChunk,
+		cells:    map[detail.Cell]*detailCell{},
+		heldBack: map[[3]int]bool{},
+		frontier: math.Inf(1),
+	}
+	v.quality, v.policy = quality, detail.PolicyFor(quality)
+	v.busy = true // until the first frame has looked
+	return v, nil
+}
+
+// enter makes the view that of another world in w: nothing of the old one
+// is kept, and the recipes are the new world's. onLand says the world is
+// the land, which has the Keep's places; any other has only the block
+// types' recipes.
+func (v *detailView) enter(l worldgen.Land, onLand bool) {
+	if v == nil {
+		return
+	}
+	v.unload()
+	set := detail.NewSet(nil)
+	if onLand {
+		if in, err := detailInputs(v.world, l); err == nil {
+			set = in.Set
+		}
+	}
+	v.in.Set = set
+}
+
+// setQuality takes up the Detail setting. Between Off and any other the
+// land must be meshed again (takeAgain): the split of Opaque and Dressed
+// changes. Among Low, Medium and High only cells are freed or made.
+func (v *detailView) setQuality(q detail.Quality) {
+	if v == nil || q == v.quality {
+		return
+	}
+	was := v.quality
+	v.quality, v.policy = q, detail.PolicyFor(q)
+	v.frontier = math.Inf(1)
+	if (was == detail.Off) != (q == detail.Off) {
+		v.reset()
+		v.again = true
+	}
+}
+
+// takeAgain reports, once, that the land must be meshed again.
+func (v *detailView) takeAgain() bool {
+	if v == nil || !v.again {
+		return false
+	}
+	v.again = false
+	return true
+}
+
+// dresser gives the chunk mesher's question in a look: nil with detail
+// off and in the plain look, which draws none.
+func (v *detailView) dresser(l look) mesh.Dresser {
+	if v == nil || v.quality == detail.Off || l != lit {
+		return nil
+	}
+	return detailDresser(v.in.Set)
+}
+
+// source tells the view what a chunk's new mesh says of one cell: has is
+// whether its part of Dressed has faces. It gives the cell to draw in
+// place of that part, or nil for a cell with nothing to dress, of which
+// nothing is kept.
+func (v *detailView) source(c detail.Cell, has bool) *detailCell {
+	if v == nil {
+		return nil
+	}
+	dc := v.cells[c]
+	if !has {
+		if dc != nil {
+			v.forget1(dc)
+			delete(v.cells, c)
+		}
+		return nil
+	}
+	if dc == nil {
+		o := c.Origin()
+		dc = &detailCell{cell: c, chunk: c.Chunk(), at: rl.MatrixTranslate(float32(o[0]), float32(o[1]), float32(o[2]))}
+		v.cells[c] = dc
+	}
+	return dc
+}
+
+// hold notes chunks a placed block's pop holds back from being meshed.
+func (v *detailView) hold(chunks [][3]int) {
+	if v == nil {
+		return
+	}
+	for _, c := range chunks {
+		v.heldBack[c] = true
+	}
+}
+
+// meshed notes that a chunk has a new mesh: it is held back no more.
+func (v *detailView) meshed(chunk [3]int) {
+	if v != nil {
+		delete(v.heldBack, chunk)
+	}
+}
+
+// detailSignature gives a number for everything a cell's detail is made
+// from but the light: the blocks, and which of them have lost pieces, up
+// to detail.EditReach from the cell on every side, diagonals too. That is
+// what detail.CellsNear goes by: a changed block changes the signature of
+// exactly the cells CellsNear lists for it, and of no other. It only
+// reads the world.
+func detailSignature(w *world.World, c detail.Cell) uint64 {
+	const r = detail.EditReach
+	o := c.Origin()
+	h := uint64(14695981039346656037)
+	for y := o[1] - r; y < o[1]+detail.CellSize+r; y++ {
+		for z := o[2] - r; z < o[2]+detail.CellSize+r; z++ {
+			for x := o[0] - r; x < o[0]+detail.CellSize+r; x++ {
+				b := uint64(w.At(x, y, z)) << 1
+				if w.PartAt(x, y, z) != nil {
+					b |= 1
+				}
+				h = (h ^ b) * 1099511628211
+			}
+		}
+	}
+	return h
+}
+
+// changed is told that the world's blocks changed somewhere in chunks, or
+// that their light did: the chunks an edit, a server change, a carve or a
+// regrowth gives to mesh again (build.Edit.Chunks, carve.Chunks). It must
+// be called after the change, for every one, with detail called off
+// before it (callOff).
+//
+// Those lists name chunks, not blocks, and a chunk the server sends
+// whole names none at all. So the cells to forget are found from the
+// blocks themselves: every cell that holds detail within
+// detail.EditReach of a named chunk has its signature taken again, and
+// is forgotten if it differs: exactly the cells of detail.CellsNear for
+// the blocks that changed. A forgotten cell draws its part of Dressed at
+// once. The other cells of the named chunks have only an older light:
+// they are made again with their old meshes still drawn (refresh).
+func (v *detailView) changed(chunks [][3]int) {
+	if v == nil || len(chunks) == 0 || len(v.cells) == 0 {
+		return
+	}
+	v.callOff() // a job still running would be of the world as it was
+	w := v.world
+	const n = world.ChunkSize / detail.CellSize
+	seen := map[detail.Cell]bool{}
+	var forget []detail.Cell
+	for _, ch := range chunks {
+		// The chunk's own cells and the ring of cells round it: a block
+		// of the chunk is within EditReach of no other.
+		for dy := -1; dy <= n; dy++ {
+			for dz := -1; dz <= n; dz++ {
+				for dx := -1; dx <= n; dx++ {
+					c := detail.Cell{ch[0]*n + dx, ch[1]*n + dy, ch[2]*n + dz}
+					if seen[c] {
+						continue
+					}
+					seen[c] = true
+					dc := v.cells[c]
+					if dc == nil || !v.made(dc) {
+						continue
+					}
+					if !v.same(w, dc) {
+						forget = append(forget, c)
+					}
+				}
+			}
+		}
+	}
+	v.forget(forget)
+	v.refresh(chunks)
+}
+
+// made reports whether a cell has meshes on the card or on their way.
+func (v *detailView) made(dc *detailCell) bool {
+	return dc.level != detail.Plain || dc.barren || v.arrivalOf(dc) != nil
+}
+
+// same reports whether the blocks a cell's meshes were made from, those
+// on the card and those on their way, are the blocks of w now.
+func (v *detailView) same(w *world.World, dc *detailCell) bool {
+	sig := detailSignature(w, dc.cell)
+	if (dc.level != detail.Plain || dc.barren) && dc.sig != sig {
+		return false
+	}
+	if a := v.arrivalOf(dc); a != nil && a.sig != sig {
+		return false
+	}
+	return true
+}
+
+// forget drops the detail of cells whose blocks changed
+// (detail.CellsNear): each draws its part of Dressed at once, and is made
+// again when its chunk has its new mesh.
+func (v *detailView) forget(cells []detail.Cell) {
+	if v == nil {
+		return
+	}
+	for _, c := range cells {
+		if dc := v.cells[c]; dc != nil {
+			v.forget1(dc)
+		}
+	}
+}
+
+// forget1 takes one cell's meshes off the card and drops what is on its
+// way.
+func (v *detailView) forget1(dc *detailCell) {
+	v.freeParts(dc, detail.PartsAll)
+	dc.level, dc.sig, dc.barren = detail.Plain, 0, false
+	dc.built = dc.version
+	dc.gen++
+	if a := v.arrivalOf(dc); a != nil {
+		v.dropArrival(a)
+	}
+}
+
+// refresh marks the cells of chunks whose light went old: a glowing block
+// came or went, or a block near one. Each is made again, and keeps its
+// meshes drawn until the new ones are on the card.
+func (v *detailView) refresh(chunks [][3]int) {
+	if v == nil {
+		return
+	}
+	for _, ch := range chunks {
+		for _, c := range detail.CellsOf(ch) {
+			if dc := v.cells[c]; dc != nil && v.made(dc) {
+				dc.version++
+				dc.barren = false
+			}
+		}
+	}
+}
+
+// freeParts takes parts of a cell off the card.
+func (v *detailView) freeParts(dc *detailCell, parts detail.Parts) {
+	if parts&detail.PartShell != 0 {
+		for i := range dc.shell {
+			v.card.free(&dc.shell[i])
+		}
+		v.quads -= dc.shellQuads
+		dc.shell, dc.shellQuads = nil, 0
+	}
+	if parts&detail.PartPieces != 0 {
+		for i := range dc.pieces {
+			v.card.free(&dc.pieces[i])
+		}
+		v.quads -= dc.pieceQuads
+		dc.pieces, dc.pieceQuads = nil, 0
+	}
+}
+
+// reset calls every job off and takes every cell's detail off the card.
+// The cells stay known: their chunks' meshes still name them.
+func (v *detailView) reset() {
+	if v == nil {
+		return
+	}
+	v.callOff()
+	for _, a := range v.arriving {
+		v.dropArrival(a)
+	}
+	v.arriving = nil
+	for _, dc := range v.cells {
+		v.forget1(dc)
+		dc.off = 0
+	}
+	v.frontier, v.farthest, v.busy = math.Inf(1), 0, true // until the next frame has looked
+}
+
+// unload is reset for a world the scene forgets: no cell is kept.
+func (v *detailView) unload() {
+	if v == nil {
+		return
+	}
+	v.reset()
+	v.cells, v.heldBack = map[detail.Cell]*detailCell{}, map[[3]int]bool{}
+	v.now = v.now[:0]
+}
+
+// detailWant is one cell to make: the level, the parts of it, and how far
+// it is.
+type detailWant struct {
+	cell   *detailCell
+	level  detail.Level
+	parts  detail.Parts
+	dist   float64
+	inView bool
+}
+
+// want lists the cells to make and the parts of each, those in view
+// before those behind, nearest first. Only a cell whose part of Dressed
+// has faces is ever in it (source), and none that is being made, whose
+// chunk is blocked (held by a pop, or the workshop's while a slice is
+// shown), that is past the reach of detail, or that the budget keeps out
+// (detail.Policy.Fits).
+func (v *detailView) want(eye [3]float64, seen func(detail.Cell) bool, blocked func(chunk [3]int) bool) []detailWant {
+	if v == nil || v.quality == detail.Off {
+		return nil
+	}
+	var out []detailWant
+	for _, dc := range v.cells {
+		if dc.asked || dc.barren && !dc.stale() {
+			continue
+		}
+		dist := dc.cell.Distance(eye)
+		level := v.policy.LevelAt(dist, dc.level)
+		if level == detail.Plain {
+			continue
+		}
+		parts := detail.Remake(dc.level, level)
+		if dc.stale() {
+			parts = detail.Remake(detail.Plain, level)
+		}
+		if parts == 0 || v.heldBack[dc.chunk] || blocked != nil && blocked(dc.chunk) {
+			continue
+		}
+		if !v.policy.Fits(dist, v.frontier) {
+			continue
+		}
+		if dc.level == detail.Plain && dist >= v.farthest && v.quads+max(dc.cost, 1) > v.policy.MaxQuads {
+			// It is farther than every cell held, and would not fit:
+			// making it would only free it again. It is not made, for
+			// the budget. (The refill mark alone does not stop that
+			// when one cell is more than a tenth of the budget.)
+			v.frontier = math.Min(v.frontier, dist)
+			continue
+		}
+		out = append(out, detailWant{cell: dc, level: level, parts: parts, dist: dist, inView: seen == nil || seen(dc.cell)})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := &out[i], &out[j]
+		if a.inView != b.inView {
+			return a.inView
+		}
+		if a.dist != b.dist {
+			return a.dist < b.dist
+		}
+		return cellBefore(a.cell.cell, b.cell.cell)
+	})
+	return out
+}
+
+// cellBefore orders two cells, so equal distances come the same every
+// time.
+func cellBefore(a, b detail.Cell) bool {
+	for i := range a {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return false
+}
+
+// trim frees what is far and what is over the budget: a cell that left
+// the reach of detail by the margin at once, and, over Policy.MaxQuads,
+// the cells farthest from the eye first. A freed cell draws its part of
+// Dressed. The frontier remembers the nearest cell the budget freed, so
+// that it is not made and freed again and again (detail.Policy.Fits),
+// until the quads held are under the refill mark.
+func (v *detailView) trim(eye [3]float64) {
+	if v == nil {
+		return
+	}
+	type heldCell struct {
+		dc   *detailCell
+		dist float64
+	}
+	var held []heldCell
+	v.farthest = 0
+	for _, dc := range v.cells {
+		if dc.level == detail.Plain {
+			continue
+		}
+		dist := dc.cell.Distance(eye)
+		if v.policy.LevelAt(dist, dc.level) == detail.Plain {
+			v.forget1(dc)
+			continue
+		}
+		held = append(held, heldCell{dc, dist})
+		v.farthest = math.Max(v.farthest, dist)
+	}
+	v.stats.held = len(held)
+	if v.quads > v.policy.MaxQuads {
+		sort.Slice(held, func(i, j int) bool {
+			if held[i].dist != held[j].dist {
+				return held[i].dist > held[j].dist
+			}
+			return cellBefore(held[i].dc.cell, held[j].dc.cell)
+		})
+		n := 0
+		for ; n < len(held) && v.quads > v.policy.MaxQuads; n++ {
+			held[n].dc.cost = held[n].dc.quads()
+			v.forget1(held[n].dc)
+			v.frontier = math.Min(v.frontier, held[n].dist)
+		}
+		v.stats.held = len(held) - n
+		v.farthest = 0
+		if n < len(held) {
+			v.farthest = held[n].dist
+		}
+	}
+	if v.policy.Refilled(v.quads) {
+		v.frontier = math.Inf(1)
+	}
+}
+
+// tend is one frame of detail on the frame thread: it takes what the jobs
+// finished and sends it to the card within the frame's budget, frees
+// what is far or over the budget, and starts the next jobs. chunks says
+// a chunk waits to be meshed or is being meshed, or the land is still
+// loading: chunks go first, and no detail job starts.
+func (v *detailView) tend(eye [3]float64, seen func(detail.Cell) bool, blocked func(chunk [3]int) bool, chunks bool) {
+	if v == nil {
+		return
+	}
+	began := time.Now()
+	v.collect()
+	v.trim(eye)
+	if chunks {
+		v.busy = v.quality != detail.Off
+	} else {
+		wants := v.want(eye, seen, blocked)
+		v.busy = len(wants) > 0
+		v.start(wants)
+	}
+	v.noteSettled(chunks)
+	v.stats.frame(time.Since(began))
+}
+
+// settled reports whether detail is all there for where the eye is:
+// nothing to make, nothing being made and nothing on its way to the card.
+// A picture waits for it.
+func (v *detailView) settled() bool {
+	return v == nil || v.quality == detail.Off || !v.busy && len(v.running) == 0 && len(v.arriving) == 0
+}
+
+// holding reports whether a held job runs: one of a cell that was called
+// off again and again. It counts as meshing, so server changes wait for
+// it (scene.meshing).
+func (v *detailView) holding() bool {
+	if v == nil {
+		return false
+	}
+	for _, j := range v.running {
+		if j.held {
+			return true
+		}
+	}
+	return false
+}

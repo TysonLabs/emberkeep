@@ -181,7 +181,9 @@ func TestTheSettingsPaneKeepsItsLookAt1280By720(t *testing.T) {
 		t.Fatal("the roomy look does not fit at 1280x720")
 	}
 	for _, pr := range l.rows {
-		if pr.at != setUISize && (pr.shape.under || pr.shape.button < settingButton) {
+		// Detail (#459) and UI size have four buttons: theirs may be narrower.
+		four := pr.at == setUISize || pr.at == setDetail
+		if !four && (pr.shape.under || pr.shape.button < settingButton) {
 			t.Errorf("%s changed its look: %+v", pr.name, pr.shape)
 		}
 	}
