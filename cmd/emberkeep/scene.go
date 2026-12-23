@@ -315,18 +315,19 @@ func blockFragment() string {
 type drawn struct {
 	at     rl.Matrix
 	middle [3]float64 // the chunk's middle, in blocks
-	opaque rl.Mesh
+	solid  rl.Mesh    // every solid face: opaque, dressed and near are runs of it (solidMesh)
 	water  rl.Mesh
+	opaque meshRun // the faces of the blocks without detail
 	// dressed is the plain faces of the blocks fine detail is drawn for
-	// (mesh.ChunkMesh.Dressed, #459), one mesh a cell, and cells the cell
+	// (mesh.ChunkMesh.Dressed, #459), one run a cell, and cells the cell
 	// of each that has any (detail_view.go). A cell is drawn either as
 	// its detail or as its part here, never both.
 	//
 	// near is the plain faces of the blocks that are in detail only at
 	// 6 cm and finer (mesh.ChunkMesh.Near): drawn while the cell is plain
 	// and while its detail is the coarse one.
-	dressed   [mesh.DressedParts]rl.Mesh
-	near      [mesh.DressedParts]rl.Mesh
+	dressed   [mesh.DressedParts]meshRun
+	near      [mesh.DressedParts]meshRun
 	cells     [mesh.DressedParts]*detailCell
 	partFaces [mesh.DressedParts]int
 	nearFaces [mesh.DressedParts]int
@@ -553,6 +554,7 @@ type scene struct {
 	shown       int            // chunks in view in the last frame drawn
 	drawn       int            // faces drawn in the last frame: chunks and ground cover
 	inView      []int          // their places in chunks; kept to spare the memory
+	runs        []meshRun      // what is drawn of one chunk (plainRuns); kept to spare the memory
 	farWater    []int          // chunks in view a far piece stands for that have water (far.go)
 	// far is what is seen from far away by its outline (far.go), and
 	// farNow the pieces drawn so this frame.
@@ -776,14 +778,13 @@ func (s *scene) held() int {
 
 // free takes one chunk's meshes off the graphics card.
 func (s *scene) free(d *drawn) {
-	for _, m := range []*rl.Mesh{&d.opaque, &d.water} {
-		gpumesh.Free(m)
-	}
+	gpumesh.Free(&d.solid)
+	gpumesh.Free(&d.water)
 	for i := range d.dressed {
-		gpumesh.Free(&d.dressed[i])
-		gpumesh.Free(&d.near[i])
+		d.dressed[i], d.near[i] = meshRun{}, meshRun{}
 		d.partFaces[i], d.nearFaces[i] = 0, 0
 	}
+	d.opaque = meshRun{}
 	s.faces -= d.faces
 	d.faces = 0
 }
@@ -848,7 +849,9 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 	}
 	d := &s.chunks[i]
 	s.free(d)
-	d.opaque, d.water = upload(&m.Opaque), upload(&m.Water)
+	var solid mesh.Mesh
+	solid, d.opaque, d.dressed, d.near = solidMesh(m)
+	d.solid, d.water = upload(&solid), upload(&m.Water)
 	d.faces = (m.Opaque.VertexCount() + m.Water.VertexCount()) / 6
 	// The eight parts of Dressed, and the cell of each. A mesh made
 	// without a Dresser (Split false) has none, so none of its cells is
@@ -859,7 +862,6 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 		if !m.Split {
 			continue
 		}
-		d.dressed[k], d.near[k] = upload(part), upload(near)
 		d.partFaces[k], d.nearFaces[k] = part.VertexCount()/6, near.VertexCount()/6
 		d.faces += d.partFaces[k] + d.nearFaces[k]
 	}
@@ -1010,7 +1012,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	s.setCoded(s.look == lit)
 	s.farWater = s.farWater[:0]
-	plainParts := 0 // parts of Dressed drawn plain, for F3 and the bench
+	plainCalls := 0 // the calls over one a chunk that plain parts between detail cost, for F3 and the bench
+	pass := startSolid(&s.material)
 	for i := range s.chunks {
 		d := &s.chunks[i]
 		if d.faces == 0 || s.keepRock.deepHides(eye, d.middle) || s.keepRock.hides(eye, d.middle) || s.keepHall.hides(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
@@ -1025,43 +1028,19 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			continue
 		}
 		s.inView = append(s.inView, i)
-		s.drawn += d.faces
-		if d.opaque.VertexCount > 0 {
-			rl.DrawMesh(d.opaque, s.material, d.at)
-		}
 		// Each cell that has dressed blocks: its detail, when it holds
 		// any, or else its part of Dressed, today's drawing.
-		// The blocks that are in detail only at 6 cm and finer are drawn
-		// plain under a coarse cell too.
-		for k := range d.dressed {
-			far, near := d.dressed[k].VertexCount > 0, d.near[k].VertexCount > 0
-			if !far && !near {
-				continue
-			}
-			if c := d.cells[k]; c.shown() {
-				s.detail.show(c)
-				s.drawn -= d.partFaces[k]
-				if !near {
-					continue
-				}
-				if c.level != detail.Coarse {
-					s.drawn -= d.nearFaces[k]
-					continue
-				}
-				far = false
-			}
-			if far {
-				plainParts++
-				rl.DrawMesh(d.dressed[k], s.material, d.at)
-			}
-			if near {
-				plainParts++
-				rl.DrawMesh(d.near[k], s.material, d.at)
-			}
+		runs, hidden := d.plainRuns(s.runs, s.detail)
+		if len(runs) > 0 {
+			pass.draw(&d.solid, d.at, runs...)
+			plainCalls += len(runs) - 1
 		}
+		s.runs = runs
+		s.drawn += d.faces - hidden
 	}
+	pass.end()
 	s.detail.draw(s, float32(moved))
-	s.drawn += s.detail.drew(plainParts)
+	s.drawn += s.detail.drew(plainCalls)
 	s.shown = len(s.inView)
 	// The far pieces' outlines are lit by the hour as the lit chunks are,
 	// in either look: their colours are light codes (mesh.Outline.Lit).
@@ -1173,15 +1152,17 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	// Water is see-through, so it is drawn after everything solid.
 	s.setCoded(s.look == lit)
+	pass = startMeshes(&s.material)
 	for _, i := range s.inView {
 		if d := &s.chunks[i]; d.water.VertexCount > 0 {
-			rl.DrawMesh(d.water, s.material, d.at)
+			pass.whole(&d.water, d.at)
 		}
 	}
 	for _, i := range s.farWater {
 		d := &s.chunks[i]
-		rl.DrawMesh(d.water, s.material, d.at)
+		pass.whole(&d.water, d.at)
 	}
+	pass.end()
 	if !underwater {
 		s.alive.drawSpray(lens, s.glow(), s.day.tint, rl.GetTime())
 		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444

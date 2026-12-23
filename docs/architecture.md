@@ -842,7 +842,7 @@ In the client:
     and High when there is none. A picture (`-screenshot`) waits until
     every cell in reach holds its detail.
   - **Counting.** F3 has a line for detail: the quality, cells and quads
-    held and drawn, draw calls of detail and of plain parts, the last
+    held and drawn, draw calls of detail and those plain parts add, the last
     and the longest job, jobs called off, and the frame thread's last
     and longest time on detail. "Faces drawn" counts a cell's detail quads in place
     of its part's faces. `-bench` prints the same and more after its
