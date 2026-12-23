@@ -1,39 +1,76 @@
 {
   "$schema_version": 1,
   "name": "road_carved_18",
-  "size": [9, 9, 1],
-  "anchor": [4, 4, 0],
+  "size": [16, 16, 2],
+  "anchor": [8, 8, 0],
   "passable": true,
   "palette": [
-    {"key": "a", "colour": "#aca89e"}
+    {"key": "a", "colour": "#b4aea0"}
   ],
   "layers": [
     [
-      "....a...."
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
     ],
     [
-      ".aa.a.aa."
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
     ],
     [
-      ".aaaaaaa."
+      "..aa........aa..",
+      "..aa........aa.."
     ],
     [
-      "..aaaaa.."
+      "..aa........aa..",
+      "..aa........aa.."
     ],
     [
-      "aaaaaaaaa"
+      "....aaaaaaaa....",
+      "....aaaaaaaa...."
     ],
     [
-      "..aaaaa.."
+      "....aaaaaaaa....",
+      "....aaaaaaaa...."
     ],
     [
-      ".aaaaaaa."
+      "aa..aaaaaaaa..aa",
+      "aa..aaaaaaaa..aa"
     ],
     [
-      ".aa.a.aa."
+      "aa..aaaaaaaa..aa",
+      "aa..aaaaaaaa..aa"
     ],
     [
-      "....a...."
+      "aa..aaaaaaaa..aa",
+      "aa..aaaaaaaa..aa"
+    ],
+    [
+      "aa..aaaaaaaa..aa",
+      "aa..aaaaaaaa..aa"
+    ],
+    [
+      "....aaaaaaaa....",
+      "....aaaaaaaa...."
+    ],
+    [
+      "....aaaaaaaa....",
+      "....aaaaaaaa...."
+    ],
+    [
+      "..aa........aa..",
+      "..aa........aa.."
+    ],
+    [
+      "..aa........aa..",
+      "..aa........aa.."
+    ],
+    [
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
+    ],
+    [
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
     ]
   ]
 }

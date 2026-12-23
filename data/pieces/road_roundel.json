@@ -1,8 +1,8 @@
 {
   "$schema_version": 1,
   "name": "road_roundel",
-  "size": [15, 15, 1],
-  "anchor": [7, 7, 0],
+  "size": [20, 20, 2],
+  "anchor": [10, 10, 0],
   "passable": true,
   "palette": [
     {"key": "a", "material": "stone_dark"},
@@ -10,49 +10,84 @@
   ],
   "layers": [
     [
-      "....aaaaaaa...."
+      "....aaaaaaaaaaaa....",
+      "....aaaaaaaaaaaa...."
     ],
     [
-      "..aabbbbbbbaa.."
+      "....aaaaaaaaaaaa....",
+      "....aaaaaaaaaaaa...."
     ],
     [
-      ".abbbbbbbbbbba."
+      "..aaaabbbbbbbbaaaa..",
+      "..aaaabbbbbbbbaaaa.."
     ],
     [
-      ".abbbbbbbbbbba."
+      "..aaaabbbbbbbbaaaa..",
+      "..aaaabbbbbbbbaaaa.."
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aaaabbbbbbbbbbbbaaaa",
+      "aaaabbbbbbbbbbbbaaaa"
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aaaabbbbbbbbbbbbaaaa",
+      "aaaabbbbbbbbbbbbaaaa"
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      "abbbbbbbbbbbbba"
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      ".abbbbbbbbbbba."
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      ".abbbbbbbbbbba."
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      "..aabbbbbbbaa.."
+      "aabbbbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbbbaa"
     ],
     [
-      "....aaaaaaa...."
+      "aaaabbbbbbbbbbbbaaaa",
+      "aaaabbbbbbbbbbbbaaaa"
+    ],
+    [
+      "aaaabbbbbbbbbbbbaaaa",
+      "aaaabbbbbbbbbbbbaaaa"
+    ],
+    [
+      "..aaaabbbbbbbbaaaa..",
+      "..aaaabbbbbbbbaaaa.."
+    ],
+    [
+      "..aaaabbbbbbbbaaaa..",
+      "..aaaabbbbbbbbaaaa.."
+    ],
+    [
+      "....aaaaaaaaaaaa....",
+      "....aaaaaaaaaaaa...."
+    ],
+    [
+      "....aaaaaaaaaaaa....",
+      "....aaaaaaaaaaaa...."
     ]
   ]
 }

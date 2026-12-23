@@ -1,41 +1,79 @@
 {
   "$schema_version": 1,
   "name": "road_sign_15",
-  "size": [9, 9, 1],
-  "anchor": [4, 4, 0],
+  "size": [16, 16, 2],
+  "anchor": [8, 8, 0],
   "passable": true,
   "palette": [
-    {"key": "a", "colour": "#8a5a1c"},
-    {"key": "b", "colour": "#d29a30"},
-    {"key": "c", "colour": "#2a1c16"}
+    {"key": "a", "colour": "#2a1c16"},
+    {"key": "b", "colour": "#8a5a1c"},
+    {"key": "c", "colour": "#d29a30"},
+    {"key": "d", "colour": "#f0c866"}
   ],
   "layers": [
     [
-      "...ccc..."
+      ".......aa.......",
+      ".......aa......."
     ],
     [
-      ".aaaaaaa."
+      "......aaaa......",
+      "......aaaa......"
     ],
     [
-      ".bbbbbbb."
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb"
     ],
     [
-      "..bbbbb.."
+      "bbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbb"
     ],
     [
-      "..bbbbb.."
+      "..cccccccccccc..",
+      "..cccccccccccc.."
     ],
     [
-      "..bbbbb.."
+      "..cccccccccccc..",
+      "..cccccccccccc.."
     ],
     [
-      "..bbbbb.."
+      "..ccddcccccccc..",
+      "..ccddcccccccc.."
     ],
     [
-      "...bbb..."
+      "..ccddcccccccc..",
+      "..ccddcccccccc.."
     ],
     [
-      "...aaa..."
+      "..ccddcccccccc..",
+      "..ccddcccccccc.."
+    ],
+    [
+      "..ccddcccccccc..",
+      "..ccddcccccccc.."
+    ],
+    [
+      "..ccddcccccccc..",
+      "..ccddcccccccc.."
+    ],
+    [
+      "...cddccccccc...",
+      "...cddccccccc..."
+    ],
+    [
+      "....cccccccc....",
+      "....cccccccc...."
+    ],
+    [
+      ".....cccccc.....",
+      ".....cccccc....."
+    ],
+    [
+      "......bbbb......",
+      "......bbbb......"
+    ],
+    [
+      ".......bb.......",
+      ".......bb......."
     ]
   ]
 }

@@ -1,58 +1,78 @@
 {
   "$schema_version": 1,
   "name": "road_arm",
-  "size": [28, 11, 2],
-  "anchor": [0, 5, 0],
+  "size": [36, 16, 2],
+  "anchor": [0, 8, 0],
   "passable": true,
   "palette": [
     {"key": "a", "material": "plank"},
-    {"key": "b", "material": "iron"},
-    {"key": "c", "material": "plaster_worn"}
+    {"key": "b", "material": "plaster_worn"},
+    {"key": "c", "material": "iron"}
   ],
   "layers": [
     [
-      "aaaaaaaaaaaaaaaaaaaaaa......",
-      "aaaaaaaaaaaaaaaaaaaaaa......"
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
     ],
     [
-      "aaaaaaacccccccccccaaaaaa....",
-      "aaaaaaacccccccccccaaaaaa...."
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
     ],
     [
-      "aabaaaacccccccccccaaaaaa....",
-      "aabaaaacccccccccccaaaaaa...."
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
     ],
     [
-      "aaaaaaacccccccccccaaaaaaaa..",
-      "aaaaaaacccccccccccaaaaaaaa.."
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
     ],
     [
-      "aaaaaaacccccccccccaaaaaaaa..",
-      "aaaaaaacccccccccccaaaaaaaa.."
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
     ],
     [
-      "aaaaaaacccccccccccaaaaaaaaaa",
-      "aaaaaaacccccccccccaaaaaaaaaa"
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
     ],
     [
-      "aaaaaaacccccccccccaaaaaaaa..",
-      "aaaaaaacccccccccccaaaaaaaa.."
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
     ],
     [
-      "aaaaaaacccccccccccaaaaaaaa..",
-      "aaaaaaacccccccccccaaaaaaaa.."
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
     ],
     [
-      "aabaaaacccccccccccaaaaaa....",
-      "aabaaaacccccccccccaaaaaa...."
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
     ],
     [
-      "aaaaaaacccccccccccaaaaaa....",
-      "aaaaaaacccccccccccaaaaaa...."
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
     ],
     [
-      "aaaaaaaaaaaaaaaaaaaaaa......",
-      "aaaaaaaaaaaaaaaaaaaaaa......"
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
+    ],
+    [
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
+    ],
+    [
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
     ]
   ]
 }

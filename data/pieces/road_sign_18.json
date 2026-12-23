@@ -1,39 +1,77 @@
 {
   "$schema_version": 1,
   "name": "road_sign_18",
-  "size": [9, 9, 1],
-  "anchor": [4, 4, 0],
+  "size": [16, 16, 2],
+  "anchor": [8, 8, 0],
   "passable": true,
   "palette": [
-    {"key": "a", "colour": "#ee8a1e"}
+    {"key": "a", "colour": "#ee8a1e"},
+    {"key": "b", "colour": "#f8c040"}
   ],
   "layers": [
     [
-      "....a...."
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
     ],
     [
-      ".aa.a.aa."
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
     ],
     [
-      ".aaaaaaa."
+      "..aa........aa..",
+      "..aa........aa.."
     ],
     [
-      "..aaaaa.."
+      "..aa........aa..",
+      "..aa........aa.."
     ],
     [
-      "aaaaaaaaa"
+      "....bbbbbbbb....",
+      "....bbbbbbbb...."
     ],
     [
-      "..aaaaa.."
+      "....bbbbbbbb....",
+      "....bbbbbbbb...."
     ],
     [
-      ".aaaaaaa."
+      "aa..bbbbbbbb..aa",
+      "aa..bbbbbbbb..aa"
     ],
     [
-      ".aa.a.aa."
+      "aa..bbbbbbbb..aa",
+      "aa..bbbbbbbb..aa"
     ],
     [
-      "....a...."
+      "aa..bbbbbbbb..aa",
+      "aa..bbbbbbbb..aa"
+    ],
+    [
+      "aa..bbbbbbbb..aa",
+      "aa..bbbbbbbb..aa"
+    ],
+    [
+      "....bbbbbbbb....",
+      "....bbbbbbbb...."
+    ],
+    [
+      "....bbbbbbbb....",
+      "....bbbbbbbb...."
+    ],
+    [
+      "..aa........aa..",
+      "..aa........aa.."
+    ],
+    [
+      "..aa........aa..",
+      "..aa........aa.."
+    ],
+    [
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
+    ],
+    [
+      "aa....aaaa....aa",
+      "aa....aaaa....aa"
     ]
   ]
 }
