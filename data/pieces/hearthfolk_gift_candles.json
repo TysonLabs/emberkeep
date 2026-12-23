@@ -1,0 +1,30 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_candles",
+  "size": [10, 14, 6],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e6d3a8"},
+    {"key": "b", "colour": "#f4ecd8"},
+    {"key": "c", "colour": "#be5240"},
+    {"key": "d", "colour": "#a63a2c"},
+    {"key": "e", "colour": "#303036"}
+  ],
+  "layers": [
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", ".........."],
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", ".........."],
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", ".........."],
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", "....cc...."],
+    ["..aa..bb..", "bbaabbbbbb", "dddddddddd", "dddddddddd", "dddddddddd", "....cc...."],
+    ["..aa..bb..", "bbaabbbbbb", "dddddddddd", "dddddddddd", "dddddddddd", "....cc...."],
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", "....cc...."],
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", ".........."],
+    ["..aa..bb..", "bbaabbbbbb", "bb..bb..bb", "..aa..aa..", "..aa..aa..", ".........."],
+    ["..e...bb..", "bb..bbbbbb", "bb..bb..bb", "..aa..e...", "..aa......", ".........."],
+    ["......bb..", "e...bbbbbb", "....bb..bb", "..aa......", "..aa......", ".........."],
+    ["......bb..", "....e.bbe.", "..........", "..aa......", "..aa......", ".........."],
+    ["......e...", "..........", "..........", "..e.......", "..........", ".........."],
+    ["..........", "..........", "..........", "..........", "..........", ".........."]
+  ]
+}

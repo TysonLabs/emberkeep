@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_ridgepot",
+  "size": [14, 20, 14],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#35877c"},
+    {"key": "b", "colour": "#2a6f66"},
+    {"key": "c", "colour": "#f3a63a"}
+  ],
+  "layers": [
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaa.......", "....aaa......."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaa.......", "....aaa......."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaa.......", "....aaa......."],
+    ["....aaaaaa....", "....aaaaaa....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "....aaaaaa....", "....aaaaaa...."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbccccbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbccccbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "...bbbbbbbb...", "...bbbbbbbb...", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "...bbbbbbbb...", "...bbbbbbbb...", ".............."],
+    ["..............", "..............", "....bbbbbb....", "....bbbbbb....", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "....bbbbbb....", "....bbbbbb....", "..............", ".............."],
+    ["..............", "..............", "....bbbbbb....", "....bbbbbb....", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "....bbbbbb....", "....bbbbbb....", "..............", ".............."],
+    ["..............", "..............", "....bbbbbb....", "....bbbbbb....", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "....bbbbbb....", "....bbbbbb....", "..............", ".............."],
+    ["..............", "..............", "....bbbbbb....", "....bbbbbb....", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "....bbbbbb....", "....bbbbbb....", "..............", ".............."],
+    ["..............", "..............", "....bbbbbb....", "....bbbbbb....", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "....bbbbbb....", "....bbbbbb....", "..............", ".............."],
+    ["..............", "..............", "....bbbbbb....", "....bbbbbb....", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "..bbbbbbbbbb..", "....bbbbbb....", "....bbbbbb....", "..............", ".............."],
+    ["..............", "..............", "..............", "..............", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "..............", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", "..............", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "....aaaaaa....", "..............", "..............", "..............", ".............."]
+  ]
+}

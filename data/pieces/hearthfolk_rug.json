@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_rug",
+  "size": [40, 1, 28],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2a6f66"},
+    {"key": "b", "colour": "#7a4566"},
+    {"key": "c", "colour": "#3f6491"},
+    {"key": "d", "colour": "#a63a2c"},
+    {"key": "e", "colour": "#8a5a32"},
+    {"key": "f", "colour": "#c98f26"},
+    {"key": "g", "colour": "#e2dac6"},
+    {"key": "h", "colour": "#5a7a3a"}
+  ],
+  "layers": [
+    ["....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh....", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "ggggaaaabbbbccccddddeeeeffffgggghhhhgggg", "....aaaabbbbccccddddeeeeffffgggghhhh...."]
+  ]
+}

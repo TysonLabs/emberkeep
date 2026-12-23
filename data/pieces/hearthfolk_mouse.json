@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_mouse",
+  "size": [7, 6, 4],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#e58a70"},
+    {"key": "c", "colour": "#303036"},
+    {"key": "d", "colour": "#f3dcb0"}
+  ],
+  "layers": [
+    [".......", "aaaaa..", ".aaaa..", "..a.a.."],
+    [".......", "aaaaaab", ".aaaaab", "......."],
+    [".......", "aaaaaca", ".aaaaca", "......."],
+    ["....d..", "a...aa.", "....aa.", "....d.."],
+    ["....d..", "a......", ".......", "....d.."],
+    [".......", "a......", ".......", "......."]
+  ]
+}

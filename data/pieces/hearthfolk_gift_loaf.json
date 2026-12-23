@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_loaf",
+  "size": [14, 8, 10],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c2a046"},
+    {"key": "b", "colour": "#f1ebdc"},
+    {"key": "c", "colour": "#be5240"},
+    {"key": "d", "colour": "#d8b562"},
+    {"key": "e", "colour": "#d9964a"},
+    {"key": "f", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["..............", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".............."],
+    [".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".abbbbaaaaaaa."],
+    [".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".accccaaaaaaa."],
+    ["dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "ddbbbbdddddddd"],
+    ["..............", "..............", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".bbbbb........", ".bbbbb........"],
+    ["..............", "..............", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", ".eeeeeeeeeeee.", "..............", ".............."],
+    ["..............", "..............", "..............", "..eeeeeeeeee..", "..eeeeeeeeee..", "..eeeeeeeeee..", "..eeeeeeeeee..", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", "..eefeefeefe..", "..eefeefeefe..", "..eefeefeefe..", "..eefeefeefe..", "..............", "..............", ".............."]
+  ]
+}

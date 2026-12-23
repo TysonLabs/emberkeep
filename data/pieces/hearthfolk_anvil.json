@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_anvil",
+  "size": [18, 22, 12],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "material": "plank"},
+    {"key": "c", "material": "iron"},
+    {"key": "d", "colour": "#8c8c92"}
+  ],
+  "layers": [
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa...."],
+    ["....aaaaaaaaaa....", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "...abbbbbbbbbba...", "....aaaaaaaaaa...."],
+    ["..................", "..................", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "..................", ".................."],
+    ["..................", "..................", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "....cccccccccc....", "..................", ".................."],
+    ["..................", "..................", "..................", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "..................", "..................", ".................."],
+    ["..................", "..................", "..................", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "......cccccc......", "..................", "..................", ".................."],
+    ["..................", "..................", "...cccccccccccc...", "...cccccccccccc...", "...cccccccccccc...", "...cccccccccccc...", "...cccccccccccc...", "...cccccccccccc...", "...cccccccccccc...", "...cccccccccccc...", "..................", ".................."],
+    ["..................", "..................", "...cccccccccccc...", ".cccccccccccccccc.", ".cccccccccccccccc.", ".cccccccccccccccc.", ".cccccccccccccccc.", ".cccccccccccccccc.", ".cccccccccccccccc.", "...cccccccccccc...", "..................", ".................."],
+    ["..................", "..................", "...cccccccccccc...", ".cccccccccccccccc.", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", "cccccccccccccccccc", ".cccccccccccccccc.", "...cccccccccccc...", "..................", ".................."],
+    ["..................", "..................", "...dddddddddddd...", ".ccddddddddddddcc.", "cccddddddddddddccc", "cccddddddddddddccc", "cccddddddddddddccc", "cccddddddddddddccc", ".ccddddddddddddcc.", "...dddddddddddd...", "..................", ".................."],
+    ["..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", ".................."]
+  ]
+}

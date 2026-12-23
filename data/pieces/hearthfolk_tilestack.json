@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_tilestack",
+  "size": [14, 10, 12],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "roof_tile"},
+    {"key": "b", "material": "roof_tile_light"},
+    {"key": "c", "material": "roof_tile_dark"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa."],
+    ["aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa."],
+    [".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb"],
+    [".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb"],
+    ["aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa."],
+    ["aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa.", "aaaaaaaaaaaaa."],
+    [".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb"],
+    [".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".bbbbbbbbbbbbb"],
+    ["..............", "..............", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc..."],
+    ["..............", "..............", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc...", "...cccccccc..."]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_keyrack",
+  "size": [14, 24, 3],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "material": "plank_dark"},
+    {"key": "c", "colour": "#a87a2a"},
+    {"key": "d", "colour": "#b9b9ba"},
+    {"key": "e", "material": "iron"},
+    {"key": "f", "colour": "#d9a441"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".............."],
+    ["bbbbbbbbbbbbbb", "..............", ".............."],
+    ["bbbbbbbbbbbbbb", ".......cc.....", ".............."],
+    ["bbbbbbbbbbbbbb", "..ddd.ccc.....", ".............."],
+    ["bbbbbbbbbbbbbb", "..ddd.ccc.....", ".............."],
+    ["bbbbbbbbbbbbbb", "...e...e...e..", "...........e.."],
+    ["bbbbbbbbbbbbbb", ".....dd.......", ".............."],
+    ["bbbbbbbbbbbbbb", ".....d.....ff.", ".............."],
+    ["bbbbbbbbbbbbbb", "..ff.d.....f..", ".............."],
+    ["bbbbbbbbbbbbbb", ".fffdddcccfff.", ".............."],
+    ["bbbbbbbbbbbbbb", ".fffdddcccfff.", ".............."],
+    ["bbbbbbbbbbbbbb", "..e..e..e..e..", ".............."],
+    ["bbbbbbbbbbbbbb", "..........cc..", ".............."],
+    ["bbbbbbbbbbbbbb", "..ff......c...", ".............."],
+    ["bbbbbbbbbbbbbb", "..f.......c...", ".............."],
+    ["bbbbbbbbbbbbbb", "..f...dd..c...", ".............."],
+    ["bbbbbbbbbbbbbb", "..f...d...c...", ".............."],
+    ["bbbbbbbbbbbbbb", ".fff.ddd.ccc..", ".............."],
+    ["bbbbbbbbbbbbbb", ".fff.ddd.ccc..", ".............."],
+    ["bbbbbbbbbbbbbb", "..e...e...e...", ".............."],
+    ["bbbbbbbbbbbbbb", "..............", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".............."]
+  ]
+}
