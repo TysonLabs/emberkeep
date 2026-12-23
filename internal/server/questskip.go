@@ -14,7 +14,8 @@ import (
 // where the step starts, when that is on the land. It is for playtests,
 // pictures and the robot player (#465), never for a request. The keeper must
 // be away: they hear all of it as they join, as anyone does who comes back
-// in the middle of a quest. It gives where they stand.
+// in the middle of a quest. It gives where they stand. Step 0 is just before
+// the quest: it can be taken and is not, and they stand where they stood.
 func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
 	if who < 1 || who > len(s.players) || s.players[who-1].here {
 		return at, fmt.Errorf("server: keeper %d is not one who is away", who)
@@ -23,7 +24,7 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 	if q == nil {
 		return at, fmt.Errorf("server: there is no quest %q", id)
 	}
-	if n < 1 || n > len(q.Steps) {
+	if n < 0 || n > len(q.Steps) {
 		return at, fmt.Errorf("server: %s has steps 1 to %d, and no %d", id, len(q.Steps), n)
 	}
 	j := quest.Journal{}
@@ -51,10 +52,14 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 	if n > 1 {
 		j, _ = j.Meet(q.Giver)
 	}
+	if n == 0 {
+		p.journal, s.dirty = j, true
+		return p.pos, nil
+	}
 	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID})
 	j.Following = q.ID
 	p.journal, s.dirty = j, true
-	if place, ok := q.Start(n - 1); ok {
+	if place, ok := q.StartsAt(n - 1); ok {
 		if place, ok = book.Cast.Settle(place); ok {
 			s.standAt(p, place)
 		}

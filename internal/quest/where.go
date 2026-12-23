@@ -44,10 +44,10 @@ func (c *Cast) Settle(p Place) (at Place, ok bool) {
 	return p, false
 }
 
-// Start gives the place where step n of the quest, from 0, begins: its
+// StartsAt gives the place where step n of the quest, from 0, begins: its
 // marker, or what its kind goes to first. ok is false for a step that has no
 // place of its own, as to hold a weapon.
-func (q *Quest) Start(n int) (p Place, ok bool) {
+func (q *Quest) StartsAt(n int) (p Place, ok bool) {
 	s := q.Steps[n]
 	prop := func(id string, spot int) (Place, bool) {
 		p, _ := q.Prop(id)

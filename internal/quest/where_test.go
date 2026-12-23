@@ -39,12 +39,12 @@ func TestWhereAStepStarts(t *testing.T) {
 	}
 	q := b.Quest("every_kind")
 	for i, s := range q.Steps {
-		p, ok := q.Start(i)
+		p, ok := q.StartsAt(i)
 		if want := s.Kind != KindWearOrHold && s.Kind != KindScene; ok != want {
 			t.Errorf("a %s step starts at %+v, %v", s.Kind, p, ok)
 		}
 	}
-	if p, _ := q.Start(q.Step("s_carry")); p.ID != "herb_nook" {
+	if p, _ := q.StartsAt(q.Step("s_carry")); p.ID != "herb_nook" {
 		t.Errorf("the carry step starts at %+v, want the first lantern", p)
 	}
 }

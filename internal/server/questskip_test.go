@@ -26,10 +26,16 @@ func TestSkipToStep(t *testing.T) {
 		who  int
 		id   string
 		step int
-	}{{0, "every_kind", 1}, {2, "every_kind", 1}, {1, "none", 1}, {1, "every_kind", 0}, {1, "every_kind", 16}} {
+	}{{0, "every_kind", 1}, {2, "every_kind", 1}, {1, "none", 1}, {1, "every_kind", -1}, {1, "every_kind", 16}} {
 		if _, err := s.SkipToStep(c.who, book, c.id, c.step); err == nil {
 			t.Errorf("%+v was taken", c)
 		}
+	}
+	if _, err := s.SkipToStep(ann.who, book, "every_kind", 0); err != nil {
+		t.Fatal(err)
+	}
+	if j := s.players[0].journal; len(j.Quests) != 1 || !j.Done("late_book") {
+		t.Errorf("just before the quest the journal is %+v", j)
 	}
 	if _, err := s.SkipToStep(ann.who, book, "every_kind", 8); err != nil { // defeat, in the Garden Ward
 		t.Fatal(err)
