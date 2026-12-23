@@ -57,6 +57,7 @@ type thing struct {
 	slot *wardSlot
 	// pinUntil is when a Snare Arrow's pin lets it walk again (#371 S3).
 	pinUntil float64
+	parts    thingParts // the shared skill parts' (#480, parts.go)
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -191,10 +192,10 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	skill = s.levelled(p, skill, w.Kind)                                            // #367
 	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
-	if skill.Spot != nil && skill.Spot.Range > 0 {
+	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
 		// spot at_self or a strip is put at the body as it lands (#371).
-		point, ok := placeAt(p.pos, r.Point, skill.Spot.Range)
+		point, ok := placeAt(p.pos, r.Point, most)
 		if !ok {
 			return
 		}
@@ -248,6 +249,7 @@ func (s *Server) dropBlows(p *player) {
 	s.lower(p)
 	if p.down {
 		s.unward(p)
+		p.parts = keeperParts{} // and what the shared parts gave them (#480)
 	}
 }
 
@@ -284,6 +286,7 @@ func (s *Server) Tick(dt float64) {
 	s.flyShots()
 	s.tickSpots()
 	s.tickBurns()
+	s.tickParts() // the shared skill parts (#480)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
@@ -297,9 +300,13 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	if s.hitPart(p, b) {
+		return // one of the shared parts (#480)
+	}
 	switch {
 	case b.skill.Shot != nil:
 		s.fire(p, b)
+		s.loose(p, b) // the enemies' shots they caught (#480)
 		return
 	case b.skill.Spot != nil:
 		s.place(p, b)
@@ -325,9 +332,12 @@ func (s *Server) hit(p *player, b blow) {
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
 			beaten = append(beaten, t)
-		} else if b.skill.Knock > 0 {
+			continue
+		}
+		if b.skill.Knock > 0 {
 			s.knock(p, t, b.skill.Knock)
 		}
+		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {
 		s.defeat(t, b.lands)

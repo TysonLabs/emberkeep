@@ -114,10 +114,10 @@ func (s *Server) untaunt(p *player) {
 }
 
 // taunted gives the player a creature is taunted by now, if they are
-// still up in its run, or nil.
+// still up in its run and not hidden, or nil.
 func (s *Server) taunted(t *thing) *player {
 	b := t.brain
-	if b == nil || b.taunt == nil || s.now >= b.tauntUntil || t.run == nil || !t.run.up(b.taunt) {
+	if b == nil || b.taunt == nil || s.now >= b.tauntUntil || t.run == nil || !s.sees(t.run, b.taunt) {
 		return nil
 	}
 	return b.taunt
@@ -158,9 +158,12 @@ func (s *Server) charge(p *player, b blow) {
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
 			beaten = append(beaten, t)
-		} else if b.skill.Knock > 0 {
+			continue
+		}
+		if b.skill.Knock > 0 {
 			s.knock(p, t, b.skill.Knock)
 		}
+		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {
 		s.defeat(t, b.lands)

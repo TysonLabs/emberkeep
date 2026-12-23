@@ -19,7 +19,7 @@
 | [The timber houses](timber-houses.md) | How each of the Keep's 18 timber houses is its trade's at fine detail: badges, braces, dyes, roofs, what stands round it, how to change one, and what it costs |
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
 | [Signs of life and light](life.md) | Smoke, flames, fireflies, washing, blinds, hens and cats (#459): how they move without a mesh made again, what each quality draws, their hours, and the calls that draw them |
-| [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
+| [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the shared parts for Twists and new weapons (#480), the data format and the build order |
 | [Combat storyboards](storyboards/README.md) | Concept art, not built: every weapon's skills in four beats, their Twists and masteries, mixes, the Old Keeper, Echoes and the effects language, and the kit that draws them |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |
