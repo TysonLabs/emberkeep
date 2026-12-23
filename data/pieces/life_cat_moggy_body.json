@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_moggy_body",
+  "size": [7, 7, 17],
+  "anchor": [3, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2f3238"},
+    {"key": "b", "colour": "#f1ebdc"}
+  ],
+  "layers": [
+    [".......", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", "......."],
+    ["aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa"],
+    ["aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa"],
+    ["aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa"],
+    ["aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa"],
+    ["aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa"],
+    [".......", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", "......."]
+  ]
+}

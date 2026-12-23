@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_overalls",
+  "size": [14, 28, 1],
+  "anchor": [7, 27, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#476a94"},
+    {"key": "b", "colour": "#4a4a50"},
+    {"key": "c", "colour": "#547cab"},
+    {"key": "d", "material": "plank"}
+  ],
+  "layers": [
+    ["aaaaaa..aaaaaa"],
+    ["cccccc..cccccc"],
+    ["cccccc..cccccc"],
+    ["cccccc..cccccc"],
+    ["cccccc..cccccc"],
+    ["cccccc..cccccc"],
+    ["cccccc..cbddbc"],
+    ["cccccc..cddddc"],
+    ["cccccc..cddddc"],
+    ["cccccc..cbddbc"],
+    ["cccccc..cccccc"],
+    ["cccccc..cccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["...cccccccc..."],
+    ["...cccccccc..."],
+    ["...cccccccc..."],
+    ["...cccccccc..."],
+    ["...cc....cc..."],
+    ["...cc....cc..."],
+    ["...cc....cc..."],
+    ["...cc....cc..."]
+  ]
+}

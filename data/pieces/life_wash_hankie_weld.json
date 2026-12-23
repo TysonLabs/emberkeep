@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_hankie_weld",
+  "size": [8, 8, 1],
+  "anchor": [4, 7, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#dda63e"},
+    {"key": "b", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["aaaaaaaa"],
+    ["aaaaaaaa"],
+    ["aaaaaaaa"],
+    ["aaabbaaa"],
+    ["aaabbaaa"],
+    ["aaaaaaaa"],
+    ["aaaaaaaa"],
+    ["aaaaaaaa"]
+  ]
+}

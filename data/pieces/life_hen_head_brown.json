@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "life_hen_head_brown",
+  "size": [5, 9, 7],
+  "anchor": [2, 0, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#1e1a1a"},
+    {"key": "b", "colour": "#a8622c"},
+    {"key": "c", "colour": "#c83428"},
+    {"key": "d", "colour": "#d08a28"},
+    {"key": "e", "colour": "#e8aa3c"}
+  ],
+  "layers": [
+    ["bbbbb", "bbbbb", "bbbbb", "bbbbb", "..c..", ".....", "....."],
+    ["bbbbb", "bbbbb", "bbbbb", "bbbbb", "..c..", ".....", "....."],
+    ["bbbbb", "bbbbb", "bbbbb", "bbbbb", "..d..", "..d..", "....."],
+    ["bbbbb", "bbbbb", "abbba", "bbbbb", ".eee.", ".eee.", "....."],
+    ["bbbbb", "bbbbb", "bbbbb", "bbbbb", ".....", ".....", "....."],
+    ["bbbbb", "bbbbb", "bbbbb", "bbbbb", ".....", ".....", "....."],
+    ["..c..", ".ccc.", ".ccc.", "..c..", ".....", ".....", "....."],
+    ["..c..", "..c..", "..c..", "..c..", ".....", ".....", "....."],
+    [".....", "..c..", ".....", ".....", ".....", ".....", "....."]
+  ]
+}

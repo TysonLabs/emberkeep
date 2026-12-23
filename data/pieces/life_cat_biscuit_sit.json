@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_biscuit_sit",
+  "size": [9, 11, 14],
+  "anchor": [4, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#cf8d45"},
+    {"key": "b", "colour": "#e9cf9f"},
+    {"key": "c", "colour": "#fbf3e2"}
+  ],
+  "layers": [
+    [".........", ".bbbbbbb.", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", ".bbbbbbb.", ".bbbbbbb.", "..cc.cc..", "..cc.cc..", "..cc.cc..", ".........", "........."],
+    [".........", ".bbbbbbb.", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", ".bbbbbbb.", ".bbbbbbb.", "..bb.bb..", "..bb.bb..", ".........", ".........", "........."],
+    [".........", ".bbbbbbb.", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", "bbbbbbbbb", ".bbbbbbb.", ".bbbbbbb.", "..bb.bb..", "..bb.bb..", ".........", ".........", "........."],
+    [".........", ".aaaabbb.", "aaaaabbbb", "aaaaabbbb", "aaaaabbbb", "bbbbbbbbb", "bbbbbbbbb", ".bbbbbbb.", ".bbbbbbb.", "..bb.bb..", "..aacaa..", ".........", ".........", "........."],
+    [".........", ".aaaabbb.", ".aaaabbb.", ".aaaabbb.", ".aaaabbb.", ".bbbbbbb.", ".bbbbbbb.", ".bbbbbbb.", ".bbbbbbb.", "..bb.bb..", "..aacaa..", ".........", ".........", "........."],
+    [".........", ".aaaabbb.", ".aaaabbb.", ".aaaabbb.", ".aaaabbb.", ".aaabbbb.", ".aaabbbb.", ".aaabbbb.", ".aaabbbb.", "..aa.bb..", "..aacaa..", ".........", ".........", "........."],
+    [".........", ".........", ".........", "..aaabb..", "..aaabb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aacaa..", ".........", ".........", "........."],
+    [".........", ".........", ".........", "..aaabb..", "..aaabb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "...ccc...", ".........", ".........", "........."],
+    [".........", ".........", ".........", "..aaabb..", "..aaabb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "...ccc...", ".........", ".........", "........."],
+    [".........", ".........", ".........", ".........", ".........", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "...ccc...", ".........", ".........", "........."],
+    [".........", ".........", ".........", ".........", ".........", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", "..aabbb..", ".........", ".........", ".........", "........."]
+  ]
+}

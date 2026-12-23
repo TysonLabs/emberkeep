@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_stocking",
+  "size": [4, 18, 1],
+  "anchor": [2, 17, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5a3c26"},
+    {"key": "b", "colour": "#dda63e"}
+  ],
+  "layers": [
+    ["aaaa"],
+    ["aaaa"],
+    ["bbbb"],
+    ["bbbb"],
+    ["aaaa"],
+    ["aaaa"],
+    ["bbbb"],
+    ["bbbb"],
+    ["aaaa"],
+    ["aaaa"],
+    ["bbbb"],
+    ["bbbb"],
+    ["aaaa"],
+    ["aaaa"],
+    ["bbbb"],
+    ["bbbb"],
+    ["aaaa"],
+    ["aaaa"]
+  ]
+}

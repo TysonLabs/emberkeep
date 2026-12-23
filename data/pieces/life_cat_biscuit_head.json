@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_biscuit_head",
+  "size": [9, 10, 8],
+  "anchor": [4, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#17181b"},
+    {"key": "b", "colour": "#7cc0b4"},
+    {"key": "c", "colour": "#cf8d45"},
+    {"key": "d", "colour": "#d98c88"},
+    {"key": "e", "colour": "#e9cf9f"},
+    {"key": "f", "colour": "#fbf3e2"}
+  ],
+  "layers": [
+    [".........", "..eeeee..", "..eeeee..", "..eeeee..", "..eeeee..", ".........", ".........", "........."],
+    [".eeeeeee.", ".eeeeeee.", ".eeeeeee.", ".eeeeeee.", ".eeeeeee.", ".eeeeeee.", "..efffe..", "........."],
+    [".eeeeeee.", ".eeeeeee.", "eeeeeeeee", "eeeeeeeee", "eeeeeeeee", ".eeeeeee.", "..efffe..", "........."],
+    [".cccceee.", ".cccceee.", "ccccceeee", "ccccceeee", "ccccceeee", ".ebaeabe.", "....d....", "........."],
+    [".cccceee.", ".cccceee.", "ccccceeee", "ccccceeee", "ccccceeee", ".ebaeabe.", ".........", "........."],
+    [".cccceee.", ".cccceee.", ".cccceee.", ".cccceee.", ".cccceee.", ".ccceeee.", ".........", "........."],
+    [".cccceee.", ".cccceee.", ".cccceee.", ".cccceee.", ".cccceee.", ".ccceeee.", ".........", "........."],
+    [".........", ".........", ".cc...cc.", ".cd...dc.", ".........", ".........", ".........", "........."],
+    [".........", ".........", ".cc...cc.", ".cc...cc.", ".........", ".........", ".........", "........."],
+    [".........", ".........", ".c.....c.", ".c.....c.", ".........", ".........", ".........", "........."]
+  ]
+}

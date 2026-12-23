@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_veil",
+  "size": [14, 14, 1],
+  "anchor": [7, 13, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#cfd2cc"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaa"],
+    ["a.a.a.a.a.a.aa"],
+    ["aaaaaaaaaaaaaa"],
+    ["a.a.a.a.a.a.aa"],
+    ["aaaaaaaaaaaaaa"],
+    ["a.a.a.a.a.a.aa"],
+    ["aaaaaaaaaaaaaa"],
+    ["a.a.a.a.a.a.aa"],
+    ["aaaaaaaaaaaaaa"],
+    ["a.a.a.a.a.a.aa"],
+    ["aaaaaaaaaaaaaa"],
+    ["a.a.a.a.a.a.aa"],
+    ["aaaaaaaaaaaaaa"]
+  ]
+}

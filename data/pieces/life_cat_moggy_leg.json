@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_moggy_leg",
+  "size": [2, 6, 3],
+  "anchor": [0, 5, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2f3238"},
+    {"key": "b", "colour": "#f1ebdc"}
+  ],
+  "layers": [
+    ["bb", "bb", "bb"],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."],
+    ["aa", "aa", ".."]
+  ]
+}

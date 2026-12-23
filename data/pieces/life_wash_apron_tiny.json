@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_apron_tiny",
+  "size": [14, 18, 1],
+  "anchor": [7, 17, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#b5673f"},
+    {"key": "b", "colour": "#e2d6be"},
+    {"key": "c", "colour": "#efe6d3"}
+  ],
+  "layers": [
+    ["bbbbbbbbbbbbbb"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccaaacc"],
+    ["cccccccccaaacc"],
+    ["ccaaaccccacacc"],
+    ["ccaaaccccccccc"],
+    ["caaaaacccccccc"],
+    ["cacacacccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["cccccccccccccc"],
+    ["....cccccc...."],
+    ["....cccccc...."],
+    ["....cccccc...."],
+    ["....cccccc...."],
+    ["....cccccc...."]
+  ]
+}
