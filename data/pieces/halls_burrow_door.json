@@ -1,0 +1,138 @@
+{
+  "$schema_version": 1,
+  "name": "halls_burrow_door",
+  "size": [19, 24, 3],
+  "anchor": [10, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "b", "colour": "#6e4a2a"},
+    {"key": "f", "colour": "#8a6238"},
+    {"key": "t", "colour": "#2a6f66"},
+    {"key": "d", "colour": "#235c55"},
+    {"key": "k", "colour": "#c9a04a"},
+    {"key": "w", "colour": "#6fd9c4", "glow": true},
+    {"key": "s", "colour": "#8a8478"}
+  ],
+  "layers": [
+    [
+      ".bbssssssssssssssbb",
+      "...ssssssssssssss..",
+      "...ssssssssssssss.."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtktff..",
+      ".............k....."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtktff..",
+      ".............k....."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...fftttdttdtttff..",
+      "..................."
+    ],
+    [
+      ".bbfffffwwwwfffffbb",
+      "...fftttwfwwtttff..",
+      "..................."
+    ],
+    [
+      ".bbfffffwwwwfffffbb",
+      "...fftttwfwwtttff..",
+      "..................."
+    ],
+    [
+      ".bbfffffwwwwfffffbb",
+      "...fftttwfwwtttff..",
+      "..................."
+    ],
+    [
+      ".bbfffffwwwwfffffbb",
+      "...fftttwfwwtttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...ffttttfwttttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...ffttttttttttff..",
+      "..................."
+    ],
+    [
+      ".bbffffffffffffffbb",
+      "...ffttttttttttff..",
+      "..................."
+    ],
+    [
+      ".bbbbffffffffffbbbb",
+      ".....ffttttttff....",
+      "..................."
+    ],
+    [
+      ".bbbbffffffffffbbbb",
+      ".....ffffffffff....",
+      "..................."
+    ],
+    [
+      "...bbffffffffffbb..",
+      ".....ffffffffff....",
+      "..................."
+    ],
+    [
+      "...bbbbbbbbbbbbbb..",
+      "...................",
+      "..................."
+    ],
+    [
+      "...bbbbbbbbbbbbbb..",
+      "...................",
+      "..................."
+    ]
+  ]
+}

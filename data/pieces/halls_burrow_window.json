@@ -1,0 +1,96 @@
+{
+  "$schema_version": 1,
+  "name": "halls_burrow_window",
+  "size": [14, 16, 3],
+  "anchor": [7, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "f", "colour": "#8a6238"},
+    {"key": "w", "colour": "#6fd9c4", "glow": true},
+    {"key": "s", "colour": "#6e4a2a"},
+    {"key": "p", "colour": "#e79ab8"},
+    {"key": "g", "colour": "#3d8436"}
+  ],
+  "layers": [
+    [
+      "..............",
+      "..............",
+      ".............."
+    ],
+    [
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "ssssssssssssss"
+    ],
+    [
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "ssssssssssssss"
+    ],
+    [
+      "ffffffffffffff",
+      "..gggggggggg..",
+      "..gggggggggg.."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "...pp.ffpp....",
+      "...pp...pp...."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "...pp.ff......",
+      "...pp........."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "......ff......",
+      ".............."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "......ff......",
+      ".............."
+    ],
+    [
+      "ffffffffffffff",
+      "..ffffffffff..",
+      ".............."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "......ff......",
+      ".............."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "......ff......",
+      ".............."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "......ff......",
+      ".............."
+    ],
+    [
+      "ffwwwwffwwwwff",
+      "......ff......",
+      ".............."
+    ],
+    [
+      "ffffffffffffff",
+      "..............",
+      ".............."
+    ],
+    [
+      "..ffffffffff..",
+      "..............",
+      ".............."
+    ],
+    [
+      "..ffffffffff..",
+      "..............",
+      ".............."
+    ]
+  ]
+}

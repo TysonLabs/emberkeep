@@ -1,0 +1,108 @@
+{
+  "$schema_version": 1,
+  "name": "halls_pantry",
+  "size": [26, 18, 3],
+  "anchor": [13, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "b", "colour": "#5c3a22"},
+    {"key": "d", "colour": "#3a2a1c"},
+    {"key": "a", "colour": "#a8743c"},
+    {"key": "c", "colour": "#7a5230"},
+    {"key": "r", "colour": "#8a3f34"},
+    {"key": "h", "colour": "#cda24a"},
+    {"key": "l", "colour": "#d8cfae"}
+  ],
+  "layers": [
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    [
+      "bbddaaadddaaadddhhhhhhddbb",
+      "....aaa...aaa...hhhhhh....",
+      "....aaa...aaa............."
+    ],
+    [
+      "bbddaaadddaaadddhhhhhhddbb",
+      "....aaa...aaa...hhhhhh....",
+      "....aaa...aaa............."
+    ],
+    [
+      "bbdcccccdcccccddhhhhhhddbb",
+      "...ccccc.ccccc..hhhhhh....",
+      "...ccccc.ccccc............"
+    ],
+    [
+      "bbdcccccdcccccddhhhhhhddbb",
+      "...ccccc.ccccc..hhhhhh....",
+      "...ccccc.ccccc............"
+    ],
+    [
+      "bbddddddddddddddllllllddbb",
+      ".....c.....c....llllll....",
+      ".........................."
+    ],
+    [
+      "bbddddddddddddddddddddddbb",
+      "..........................",
+      ".........................."
+    ],
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    [
+      "bbddrrrrrddrrrrddddaaaddbb",
+      "....rrrrr..rrrr....aaa....",
+      "....rrrrr..rrrr....aaa...."
+    ],
+    [
+      "bbddrrrrrddrrrrddddaaaddbb",
+      "....rrrrr..rrrr....aaa....",
+      "....rrrrr..rrrr....aaa...."
+    ],
+    [
+      "bbddrrrrrddrrrrdddcccccdbb",
+      "....rrrrr..rrrr...ccccc...",
+      "....rrrrr..rrrr...ccccc..."
+    ],
+    [
+      "bbdddrrrddddddddddcccccdbb",
+      ".....rrr..........ccccc...",
+      ".....rrr..........ccccc..."
+    ],
+    [
+      "bbddddddddddddddddddddddbb",
+      "....................c.....",
+      ".........................."
+    ],
+    [
+      "bbddddddddddddddddddddddbb",
+      "..........................",
+      ".........................."
+    ],
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+  ]
+}

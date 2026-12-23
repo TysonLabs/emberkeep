@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "name": "halls_lily",
+  "size": [13, 2, 11],
+  "anchor": [7, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "g", "colour": "#3d8436"},
+    {"key": "l", "colour": "#5c9e42"},
+    {"key": "p", "colour": "#f3d3de"},
+    {"key": "y", "colour": "#f2d873"}
+  ],
+  "layers": [
+    [
+      ".............",
+      "..gggggggggg.",
+      "..gggggggggg.",
+      ".gggllllllggg",
+      ".gggllllllggg",
+      ".gggllllllggg",
+      ".gggllllllggg",
+      ".gggllllllggg",
+      ".gggll..llggg",
+      "..gggg..gggg.",
+      "..gggg..gggg."
+    ],
+    [
+      ".............",
+      ".............",
+      ".............",
+      "...pppp......",
+      "...pyyp......",
+      "...pyyp......",
+      "...pppp......",
+      ".............",
+      ".............",
+      ".............",
+      "............."
+    ]
+  ]
+}
