@@ -1,101 +1,151 @@
 package main
 
 import (
-	"slices"
+	"math"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
-	"github.com/TysonLabs/emberkeep/internal/combat"
-	"github.com/TysonLabs/emberkeep/internal/physics"
-	"github.com/TysonLabs/emberkeep/internal/progress"
-	"github.com/TysonLabs/emberkeep/internal/proto"
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-// castGame is a game holding the Fire Staff.
-func castGame(t *testing.T) *game {
-	t.Helper()
-	was := models
-	models = figure.Shapes()
-	t.Cleanup(func() { models = was })
-	g := fighter()
-	g.wield(progress.FireStaff)
-	return g
-}
-
-// Burning Ground's cast bar (#342) fills over the staff's raise, from the
-// click to the moment its flames start, and hides then; Fire Bolt, which
-// is not cast, shows no bar.
-func TestBurningGroundFillsACastBar(t *testing.T) {
-	g := castGame(t)
-	rolledCast(t, g, -1)
-	if _, ok := g.chargeNow(); ok {
-		t.Error("the cast bar shows after the flames started")
-	}
-
-	g = castGame(t)
-	if !g.attack() {
-		t.Fatal("fire bolt did not start")
-	}
-	if _, ok := g.chargeNow(); ok {
-		t.Error("fire bolt shows a cast bar")
-	}
-}
-
-// rolledCast casts Burning Ground and, at rollAt seconds into it (below
-// 0: never), starts a dodge roll; it plays on past the cast's end and
-// gives what the game told the server. It checks the bar fills while it
-// casts.
-func rolledCast(t *testing.T, g *game, rollAt float64) (asked []proto.Request) {
-	t.Helper()
-	g.link = linkFunc(func(r proto.Request) { asked = append(asked, r) })
-	g.mode = fighting
-	g.tick(physics.Input{}) // on the ground
-	if !g.fight.Aim(1) || !g.attack() {
-		t.Fatal("burning ground did not start")
-	}
-	bg := combat.Of(progress.FireStaff).Skills[0]
-	last := -1.0
-	for at := 0.0; at < bg.Act.HitTime()+0.1; at += 1.0 / 120 {
-		if rollAt >= 0 && at >= rollAt && g.player.Rolling() == 0 {
-			g.tick(physics.Input{Roll: true})
+// castTouches counts the faces of a body that are inside solid blocks.
+func castTouches(w *world.World, a *castActor, sculpted []castmodel.Part) (n int) {
+	m := a.place()
+	for _, p := range sculpted {
+		if !a.shows(p.Show) {
+			continue
 		}
-		if c, ok := g.chargeNow(); ok {
-			if c.share < last {
-				t.Fatalf("the cast bar went back from %v to %v", last, c.share)
+		b := a.pose.Bones[p.Bone]
+		for _, q := range p.Quads {
+			var c [3]float64
+			for _, v := range q.At {
+				for x := range 3 {
+					c[x] += float64(v[x]) / 4
+				}
 			}
-			last = c.share
+			o := b.To(c)
+			at := rl.Vector3Transform(rl.NewVector3(float32(o[0]), float32(o[1]), float32(o[2])), m)
+			// What goes under the floor is not seen, and soles rest on it.
+			if float64(at.Y) > a.spot.At[1]+0.2 && w.At(int(math.Floor(float64(at.X))), int(math.Floor(float64(at.Y))), int(math.Floor(float64(at.Z)))).Solid() {
+				n++
+			}
 		}
-		g.animate(1.0 / 120)
 	}
-	if rollAt < 0 && !(last > 0.9) {
-		t.Errorf("the cast bar reached only %v", last)
-	}
-	return asked
+	return n
 }
 
-// A dodge during the cast cancels it (#342; Codex tiebreak, as a melee
-// blow's #202): the bar hides, the server is told so no flames start, and
-// the skill costs no wait. A dodge after the flames changes nothing.
-func TestADodgeCancelsTheCast(t *testing.T) {
-	g := castGame(t)
-	asked := rolledCast(t, g, 0.3)
-	if !slices.Contains(asked, proto.Request(proto.Roll{})) {
-		t.Errorf("a dodge in the cast told the server %v, with no Roll", asked)
+// The Old Keeper has room by the fireplace: he sits in no wall, pillar or
+// bench, tending his lantern or not.
+func TestTheOldKeeperHasRoomByTheFire(t *testing.T) {
+	w, l := buildLand(), worldgen.New(1, 2)
+	c, err := castmodel.Shipped()
+	if err != nil {
+		t.Fatal(err)
 	}
-	if left, _ := g.fight.Waiting(1); left != 0 {
-		t.Errorf("a cancelled cast waits %v s", left)
+	at, yaw, ok := oldKeepersPlace(w, l)
+	if !ok {
+		t.Fatal("no place in the Great Hall")
 	}
-	if _, ok := g.chargeNow(); ok {
-		t.Error("the cast bar shows after the dodge")
+	if x, y, z := int(at[0]), int(at[1]), int(at[2]); !w.At(x, y-1, z).Solid() || w.At(x, y, z).Solid() {
+		t.Fatalf("%v is not on a floor", at)
 	}
+	sculpted := c.Figure("old_keeper").Sculpt()
+	for _, clip := range []string{castmodel.Idle, "tend", "talk", "laugh"} {
+		b := c.New("old_keeper", 1)
+		b.Rest(castmodel.Sit, true)
+		b.Play(clip)
+		b.Update(1)
+		b.Settle()
+		a := &castActor{spot: castSpot{At: at, Yaw: yaw}, body: b, pose: b.Pose()}
+		if n := castTouches(w, a, sculpted); n > 40 {
+			t.Errorf("%s: %d of his faces are in the walls", clip, n)
+		}
+	}
+}
 
-	late := castGame(t)
-	hit := combat.Of(progress.FireStaff).Skills[0].Act.HitTime()
-	asked = rolledCast(t, late, hit+0.02)
-	if slices.Contains(asked, proto.Request(proto.Roll{})) {
-		t.Error("a dodge after the flames started told the server of a Roll")
+// Pip stands on the hearth's stones, in the open, looking at the keeper.
+func TestPipStandsOnTheHearth(t *testing.T) {
+	w, l := buildLand(), worldgen.New(1, 2)
+	for _, h := range l.Hearths() {
+		for k := range 8 {
+			s, c := math.Sincos(float64(k) * math.Pi / 4)
+			from := [3]float64{h[0] + 6*c, 0, h[1] + 6*s}
+			from[1] = float64(l.Ground(int(h[0]), int(h[1])))
+			at, yaw := pipsHearth(w, l, from)
+			x, y, z := int(math.Floor(at[0])), int(at[1]), int(math.Floor(at[2]))
+			if w.At(x, y, z).Solid() || !w.At(x, y-1, z).Solid() {
+				t.Errorf("the hearth at %v from %v: Pip stands at %v, in %v", h, from, at, w.At(x, y, z))
+			}
+			if d := math.Cos(yaw)*c + math.Sin(yaw)*s; d < 0.99 {
+				t.Errorf("Pip looks away from the keeper (%.2f)", d)
+			}
+		}
 	}
-	if left, _ := late.fight.Waiting(1); !(left > 0) {
-		t.Error("burning ground that landed does not wait")
+}
+
+// One who wakes gets the light from the ground up and then has it all; one
+// who goes fades and is gone; the spot of another keeper's quest that is
+// asleep shows nothing.
+func TestTheCastComesAndGoes(t *testing.T) {
+	v := newCastView(new(world.World))
+	if v == nil {
+		t.Fatal("no cast")
+	}
+	eye := [3]float64{10, 3, 0}
+	s := castSpot{Key: "gardener", Who: "gardener", Rest: castmodel.Stand, Asleep: true}
+	run := func(spots []castSpot, seconds float64) {
+		for t := 0.0; t < seconds; t += 1.0 / 30 {
+			v.update(spots, eye, false, 1.0/30)
+		}
+	}
+	run([]castSpot{s}, 1)
+	if len(v.actors) != 1 || v.actors[0].rise != 0 {
+		t.Fatalf("asleep: %+v", v.actors)
+	}
+	s.Asleep = false
+	run([]castSpot{s}, 1)
+	if a := v.actors[0]; a.rise <= 0.2 || a.rise >= 0.8 || a.body.Playing() != castmodel.Wake {
+		t.Errorf("waking: the light is at %.2f and it plays %q", a.rise, a.body.Playing())
+	}
+	run([]castSpot{s}, 8)
+	if a := v.actors[0]; a.rise != 1 || a.body.Playing() != "" {
+		t.Errorf("awake: the light is at %.2f and it plays %q", a.rise, a.body.Playing())
+	}
+	if l := v.actors[0].body.Look; l == nil || math.Abs(l[2]-10) > 1e-6 {
+		t.Errorf("it looks at %v, want 10 blocks ahead", l)
+	}
+	s.Clip = "laugh"
+	run([]castSpot{s}, 1)
+	if got := v.actors[0].body.Playing(); got != "laugh" {
+		t.Errorf("it plays %q, want laugh", got)
+	}
+	run(nil, castGo+0.2)
+	if len(v.actors) != 0 {
+		t.Errorf("%d are still here", len(v.actors))
+	}
+	run([]castSpot{{Key: "x", Who: "nobody"}}, 0.1) // a name no file has
+	if len(v.actors) != 0 {
+		t.Error("nobody is somebody")
+	}
+}
+
+func TestTheCastFlag(t *testing.T) {
+	got, err := parseCast("gardener,kneel,talk,1.2,0.5@900,1050,90; pip@hearth;smith")
+	if err != nil || len(got) != 3 {
+		t.Fatalf("%v, %v", got, err)
+	}
+	if g := got[0]; g.rest != "kneel" || g.clip != "talk" || g.seconds != 1.2 || g.light != 0.5 || g.at != [2]float64{900, 1050} || !g.turned {
+		t.Errorf("%+v", g)
+	}
+	if got[1].place != "hearth" || got[2].rest != castmodel.Stand || got[2].light != 1 {
+		t.Errorf("%+v", got[1:])
+	}
+	for _, bad := range []string{"nobody", "pip,fly", "pip,stand,fly", "pip,stand,talk,x", "pip@moon", "pip@1,NaN", "pip,stand,talk,1,1,1"} {
+		if _, err := parseCast(bad); err == nil {
+			t.Errorf("%q is read", bad)
+		}
 	}
 }

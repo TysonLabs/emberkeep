@@ -69,11 +69,11 @@
       "fade_s": 0.4,
       "adds": ["hips", "belly", "chest", "back", "head", "hat", "beard"],
       "keys": [
-        {"at": 0, "bones": {"belly": [-6, 0, 0], "chest": [-6, 0, 0], "head": [-14, 0, 0], "beard": [10, 0, 0], "hat": [-4, 0, 0], "arm_l": [-34, -52, 22], "arm_r": [-34, 52, -22], "fore_l": [-82, 0, 0], "fore_r": [-82, 0, 0]}, "glow": 1.1, "face": ["eyes_shut", "mouth_open"]},
+        {"at": 0, "bones": {"belly": [-6, 0, 0], "chest": [-6, 0, 0], "head": [-14, 0, 0], "beard": [10, 0, 0], "hat": [-4, 0, 0], "arm_l": [-14, -46, 24], "arm_r": [-14, 46, -24], "fore_l": [-74, 0, 0], "fore_r": [-74, 0, 0]}, "glow": 1.1, "face": ["eyes_shut", "mouth_open"]},
         {"at": 0.3, "bones": {"belly": [-2, 0, 0], "chest": [2, 0, 0], "head": [-8, 0, 3], "beard": [4, 0, 0], "hat": [5, 0, 0]}},
         {"at": 0.6, "bones": {"belly": [-7, 0, 0], "chest": [-6, 0, 0], "head": [-15, 0, 0], "beard": [11, 0, 0], "hat": [-6, 0, 0]}},
         {"at": 0.9, "bones": {"belly": [-2, 0, 0], "chest": [3, 0, 0], "head": [-7, 0, -3], "beard": [4, 0, 0], "hat": [5, 0, 0]}},
-        {"at": 1.2, "bones": {"belly": [-6, 0, 0], "chest": [-6, 0, 0], "head": [-13, 0, 0], "beard": [10, 0, 0], "hat": [-5, 0, 0], "arm_l": [-38, -52, 20], "arm_r": [-30, 52, -24]}},
+        {"at": 1.2, "bones": {"belly": [-6, 0, 0], "chest": [-6, 0, 0], "head": [-13, 0, 0], "beard": [10, 0, 0], "hat": [-5, 0, 0], "arm_l": [-18, -46, 22], "arm_r": [-10, 46, -26]}},
         {"at": 1.8, "bones": {"belly": [3, 0, 0], "chest": [6, 0, 0], "head": [4, 0, 3], "beard": [5, 0, 0], "hat": [3, 0, 0]}}
       ]
     },
@@ -139,12 +139,12 @@
       "fade_s": 0.6,
       "adds": ["hips", "belly", "chest", "back", "head", "hat", "beard"],
       "keys": [
-        {"at": 0, "bones": {"head": [4, -24, 0], "chest": [4, -10, 0], "arm_r": [-52, -6, -8], "fore_r": [-58, 0, 0], "arm_l": [-62, -34, 0], "fore_l": [-74, 0, 0], "hand_l": [0, 40, 0]}, "face": ["eyes_open", "mouth_smile"]},
-        {"at": 1.0, "bones": {"head": [6, -22, 5], "arm_l": [-66, -40, 0], "fore_l": [-66, 0, 0]}},
-        {"at": 2.0, "bones": {"arm_l": [-60, -32, 0], "fore_l": [-78, 0, 0]}},
-        {"at": 3.0, "bones": {"head": [2, -26, -3], "chest": [5, -12, 0], "arm_l": [-66, -40, 0], "fore_l": [-66, 0, 0], "arm_r": [-55, -6, -8], "fore_r": [-60, 0, 0]}},
-        {"at": 4.0, "bones": {"arm_l": [-60, -32, 0], "fore_l": [-78, 0, 0]}, "glow": 1.06, "face": ["eyes_shut"]},
-        {"at": 5.0, "bones": {"head": [-4, -24, 4], "arm_l": [-50, -20, 8], "fore_l": [-84, 0, 0]}, "face": ["eyes_open"]}
+        {"at": 0, "bones": {"head": [4, -24, 0], "chest": [4, -10, 0], "arm_r": [-52, -6, -8], "fore_r": [-58, 0, 0], "arm_l": [-40, -44, 0], "fore_l": [-62, 0, 0], "hand_l": [0, 40, 0]}, "face": ["eyes_open", "mouth_smile"]},
+        {"at": 1.0, "bones": {"head": [6, -22, 5], "arm_l": [-46, -50, 0], "fore_l": [-56, 0, 0]}},
+        {"at": 2.0, "bones": {"arm_l": [-40, -42, 0], "fore_l": [-64, 0, 0]}},
+        {"at": 3.0, "bones": {"head": [2, -26, -3], "chest": [5, -12, 0], "arm_l": [-46, -50, 0], "fore_l": [-56, 0, 0], "arm_r": [-55, -6, -8], "fore_r": [-60, 0, 0]}},
+        {"at": 4.0, "bones": {"arm_l": [-40, -42, 0], "fore_l": [-64, 0, 0]}, "glow": 1.06, "face": ["eyes_shut"]},
+        {"at": 5.0, "bones": {"head": [-4, -24, 4], "arm_l": [-36, -30, 4], "fore_l": [-64, 0, 0]}, "face": ["eyes_open"]}
       ]
     }
   ]

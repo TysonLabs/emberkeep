@@ -256,3 +256,18 @@ func TestMistakesAreRefused(t *testing.T) {
 		}
 	}
 }
+
+// What one of the cast takes of a frame, on the processor.
+func BenchmarkActor(b *testing.B) {
+	c, err := Shipped()
+	if err != nil {
+		b.Fatal(err)
+	}
+	a := c.New("cook", 1)
+	a.Look = &[3]float64{3, 2.7, 10}
+	a.Play("talk")
+	for b.Loop() {
+		a.Update(1.0 / 60)
+		_ = a.Pose()
+	}
+}

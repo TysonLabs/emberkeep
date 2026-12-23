@@ -147,8 +147,8 @@ func floorUnder(w *world.World, x, y, z float64) float64 {
 	return 0
 }
 
-// pipsHearth is where Pip lives in the hearth nearest to a place: at the
-// edge of the fire, on the side the place is, looking that way.
+// pipsHearth is where Pip lives in the hearth nearest to a place: on the
+// fire's ring of stones, on the side the place is, looking that way.
 func pipsHearth(w *world.World, l worldgen.Land, from [3]float64) (at [3]float64, yaw float64) {
 	best := math.Inf(1)
 	for _, h := range l.Hearths() {
@@ -164,11 +164,12 @@ func pipsHearth(w *world.World, l worldgen.Land, from [3]float64) (at [3]float64
 }
 
 // pipStands is how far from the middle of the fire Pip stands, in blocks.
-const pipStands = 1.9
+const pipStands = 2.45
 
 // oldKeepersPlace is where the Old Keeper sits between the great moments:
-// on the floor of the Great Hall by its east fireplace, his back to the
-// wall, looking down the hall. ok is false with no Keep in the land.
+// on the floor of the Great Hall, his back to the wall beside its east
+// fireplace, at the head of the tables, looking along the hall before the
+// giants' thrones. ok is false with no Keep in the land.
 func oldKeepersPlace(w *world.World, l worldgen.Land) (at [3]float64, yaw float64, ok bool) {
 	x, z, _, _, ok := l.KeepFar()
 	h, there := keep.MustShipped().HallNamed("great hall")
@@ -176,7 +177,7 @@ func oldKeepersPlace(w *world.World, l worldgen.Land) (at [3]float64, yaw float6
 		return at, 0, false
 	}
 	p := keep.MustShipped()
-	at = [3]float64{x + float64(h.Max[0]) - 13, 0, z + float64(h.Min[1]) + 13}
+	at = [3]float64{x + float64(h.Max[0]) - 9, 0, z + float64(h.Min[1]) + 16}
 	at[1] = floorUnder(w, at[0], float64(p.Base()+h.Base)+1, at[2])
-	return at, math.Pi * 0.80, true
+	return at, math.Pi * 220 / 180, true
 }

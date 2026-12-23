@@ -55,11 +55,11 @@
       "fade_s": 0.15,
       "adds": ["body", "flame", "tip", "brow_l", "brow_r", "foot_l", "foot_r"],
       "keys": [
-        {"at": 0, "bones": {"body": [0, 0, 3], "brow_l": [0, 0, 0], "brow_r": [0, 0, 0], "arm_l": [0, -40, 50], "arm_r": [0, 20, 20]}, "size": {"body": [1, 1.05, 1]}, "face": ["mouth_open"]},
+        {"at": 0, "bones": {"body": [0, 0, 3], "brow_l": [0, 0, -10], "brow_r": [0, 0, 10], "arm_l": [0, -40, 50], "arm_r": [0, 20, 20]}, "size": {"body": [1, 1.05, 1]}, "face": ["mouth_open"]},
         {"at": 0.2, "size": {"body": [1.04, 0.95, 1.04]}, "face": ["mouth_smile"]},
         {"at": 0.35, "size": {"body": [0.98, 1.06, 0.98]}, "face": ["mouth_open"]},
         {"at": 0.55, "size": {"body": [1.03, 0.96, 1.03]}, "face": ["mouth_smile"]},
-        {"at": 0.7, "bones": {"body": [8, 0, -4], "brow_l": [0, 0, 18], "brow_r": [0, 0, -18], "arm_l": [0, -70, 10], "arm_r": [0, 70, -55]}, "face": ["mouth_open"]},
+        {"at": 0.7, "bones": {"body": [8, 0, -4], "brow_l": [0, 0, 16], "brow_r": [0, 0, 6], "arm_l": [0, -70, 10], "arm_r": [0, 70, -55]}, "face": ["mouth_open"]},
         {"at": 1.0, "size": {"body": [1, 1.04, 1]}, "face": ["mouth_smile"]},
         {"at": 1.2, "size": {"body": [1.03, 0.96, 1.03]}, "face": ["mouth_open"]},
         {"at": 1.5, "face": ["mouth_smile"]},

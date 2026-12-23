@@ -138,12 +138,14 @@ void main() {
     } else {
         // Light of its own, a little more in a bright place.
         float l = max(max(light.r, light.g), light.b);
-        c = base * up * mix(0.72, 1.0, crease) * (0.86 + 0.24 * l) * shine;
+        float dim = up * mix(0.76, 1.0, crease) * (0.94 + 0.12 * l);
+        // Its shade is amber and not grey: it is a light, not a wall.
+        c = base * pow(vec3(dim), vec3(0.45, 0.85, 1.35)) * shine;
         c += vec3(1.0, 0.90, 0.66) * rim * 0.20 * shine;
         c = mix(c, col * 1.1, glow);
         a *= mix(0.94, 1.0, glow) + 0.06 * rim;
     }
-    if (solid > 0.5 && shine != 1.0) c *= shine;
+    if (solid > 0.5) c *= shine > 1.0 ? 1.0 + 0.35 * (shine - 1.0) : shine;
     float hot = 1.0 - smoothstep(0.0, band, over);
     c = mix(c, vec3(1.0, 0.96, 0.82), hot * 0.85);
     float k = clamp((depth - fogRange.x) / max(fogRange.y - fogRange.x, 0.001), 0.0, 1.0) * fogRange.z;
@@ -475,13 +477,20 @@ func (v *castView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 	v.set("eye", lens.Position.X, lens.Position.Y, lens.Position.Z)
 	v.set("fogCol", float32(f.color.R)/255, float32(f.color.G)/255, float32(f.color.B)/255)
 	v.set("fogRange", f.start, f.end, f.most)
+	// Many memories together share the light in the air, or it is a fog.
+	air := float32(0)
+	for _, l := range list {
+		if !l.a.body.Figure.Solid {
+			air++
+		}
+	}
 	for _, l := range list {
 		v.drawn++
-		v.one(s, lens, l.a)
+		v.one(s, lens, l.a, 1/max(air, 1))
 	}
 }
 
-func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor) {
+func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 	fig, at := a.body.Figure, a.spot.At
 	tall := float32(fig.Top)
 	light, dark := v.light(s, a)
@@ -509,12 +518,12 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor) {
 	if fig.Solid {
 		flat(tall*0.62, 0.10, rl.NewColor(30, 18, 8, uint8(150*rise)), false)
 	} else {
-		flat(tall*1.5, 0.12, rl.Fade(rl.NewColor(255, 214, 140, 255), (0.16+0.26*dark)*rise*min(pulse, 1.5)), true)
+		flat(tall*1.5, 0.12, rl.Fade(rl.NewColor(255, 214, 140, 255), (0.16+0.26*dark)*(0.3+0.7*air)*rise*min(pulse, 1.5)), true)
 		// The light in the air round it, behind it.
 		mid := rl.NewVector3(float32(at[0]), float32(at[1])+tall*0.58*rise, float32(at[2]))
 		rl.DisableDepthMask()
 		rl.BeginBlendMode(rl.BlendAdditive)
-		rl.DrawBillboard(lens, s.glow(), mid, tall*1.45, rl.Fade(rl.NewColor(255, 206, 122, 255), (0.10+0.20*dark)*rise*min(pulse, 1.6)))
+		rl.DrawBillboard(lens, s.glow(), mid, tall*1.45, rl.Fade(rl.NewColor(255, 206, 122, 255), (0.10+0.20*dark)*air*rise*min(pulse, 1.6)))
 		rl.EndBlendMode()
 		rl.DrawRenderBatchActive()
 		rl.EnableDepthMask()
