@@ -20,7 +20,7 @@ type hearthyardProp struct {
 	round bool
 	// walled says a tower stands over a lamp.
 	walled bool
-	sat   []hearthyardGoods // what was left on a bench
+	sat    []hearthyardGoods // what was left on a bench
 }
 
 // hearthyardSat is what somebody left on each bench, by its place in the

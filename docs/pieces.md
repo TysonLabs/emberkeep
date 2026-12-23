@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 709 pieces, 80,900 faces at every
-voxel and 59,242 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 717 pieces, 82,196 faces at every
+voxel and 60,188 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -26,13 +26,13 @@ A change of a piece updates its row here in the same pull request.
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,709 |
 | [The Keep's outside](#the-keeps-outside) | `keepext_` | 40 | 4,172 | 3,549 |
 | [The Great Hall](#the-great-hall) | `great_hall_` | 178 | 20,926 | 16,358 |
-| [The Hearthyard](#the-hearthyard) | `hearthyard_` | 87 | 7,808 | 5,079 |
+| [The Hearthyard](#the-hearthyard) | `hearthyard_` | 95 | 9,104 | 6,025 |
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,929 |
 | [Trees and the forest](#trees-and-the-forest) | `trees_` | 35 | 1,923 | 1,552 |
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,485 |
 | [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,287 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,906 |
-| All | | 709 | 80,900 | 59,242 |
+| All | | 717 | 82,196 | 60,188 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -516,6 +516,10 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_bench_sword` | 30 x 4 x 14 | 14, 0, 6 | 113 | 64 |  |
 | `hearthyard_bird_blue` | 6 x 8 x 12 | 2, 0, 4 | 61 | 34 |  |
 | `hearthyard_bird_red` | 6 x 8 x 12 | 2, 0, 4 | 61 | 41 |  |
+| `hearthyard_blooms_gold` | 16 x 8 x 16 | 0, 0, 0 | 166 | 117 | sways |
+| `hearthyard_blooms_red` | 16 x 8 x 16 | 0, 0, 0 | 166 | 117 | sways |
+| `hearthyard_blooms_violet` | 16 x 8 x 16 | 0, 0, 0 | 138 | 105 | sways |
+| `hearthyard_blooms_white` | 16 x 8 x 16 | 0, 0, 0 | 166 | 117 | sways |
 | `hearthyard_board_eave` | 16 x 8 x 26 | 0, 0, 0 | 54 | 62 |  |
 | `hearthyard_boat` | 14 x 9 x 7 | 6, 0, 2 | 48 | 30 |  |
 | `hearthyard_bread_basket` | 14 x 20 x 12 | 6, 0, 6 | 133 | 74 |  |
@@ -543,6 +547,9 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_herb_pots` | 24 x 14 x 10 | 12, 0, 4 | 115 | 81 | sways |
 | `hearthyard_honey_crate` | 16 x 14 x 14 | 8, 0, 6 | 75 | 52 |  |
 | `hearthyard_hung_lanterns` | 34 x 14 x 8 | 16, 0, 0 | 162 | 121 | glows |
+| `hearthyard_lamp_basket_a` | 14 x 24 x 16 | 0, 0, 0 | 204 | 135 | sways |
+| `hearthyard_lamp_basket_b` | 14 x 24 x 16 | 0, 0, 0 | 204 | 135 | sways |
+| `hearthyard_lamp_cap` | 16 x 12 x 16 | 0, 0, 0 | 46 | 34 |  |
 | `hearthyard_lantern_pair` | 20 x 13 x 9 | 10, 0, 4 | 112 | 100 | glows |
 | `hearthyard_leaves` | 14 x 1 x 14 | 6, 0, 6 | 36 | 36 |  |
 | `hearthyard_loaves` | 22 x 8 x 14 | 10, 0, 6 | 106 | 55 |  |
@@ -596,6 +603,7 @@ The fountain, the market stalls and the gardens.
 | `hearthyard_tuft` | 7 x 4 x 5 | 2, 0, 2 | 35 | 19 | sways |
 | `hearthyard_turnip_crate` | 22 x 14 x 16 | 10, 0, 8 | 182 | 114 | sways |
 | `hearthyard_watering_can` | 18 x 14 x 9 | 8, 0, 4 | 103 | 79 |  |
+| `hearthyard_wheel` | 36 x 36 x 4 | 0, 0, 0 | 206 | 186 |  |
 
 ## Roads and bridges
 

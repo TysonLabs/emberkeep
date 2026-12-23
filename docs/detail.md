@@ -790,13 +790,13 @@ change that registers the type.
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
 Keep about every block where two boxes overlap (`Set.Claimers`): today
-22 places, 4 overlapping pairs, no block claimed twice.
+95 places, 13 overlapping pairs, no block claimed twice.
 
 | Place | Box | Owner |
 |---|---|---|
 | Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
-| The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
+| The Hearthyard's ground, its fountain, stalls, board, arches and props | A box for each: the paving is one block high, and a stall, the board, an arch or a prop has its own ([The Hearthyard's detail](hearthyard-detail.md)) | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
 
 The rows without a recipe yet are the architect's proposal: the owner or

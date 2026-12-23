@@ -165,7 +165,10 @@ func TestTheHearthyardKnowsItsBlocks(t *testing.T) {
 
 // The paving's table is worked out from the plan as keep lays it. Every
 // block it claims is paving with air or a thing of the yard over it, and
-// no column of the plan's paths that shows is left out.
+// no column of the plan's paths that shows is left out. The second is asked
+// south of 82 and within 120 of the middle: the flagstones outside that
+// which the table leaves alone are the floors of the Keep's corridors,
+// rooms and towers (keep/inside.go, keep/secret.go), not the yard's.
 func TestThePavingIsWhereTheKeepLaidIt(t *testing.T) {
 	w, _, plan := stampedKeep(t)
 	places := yardPlaces(t)
