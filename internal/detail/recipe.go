@@ -144,6 +144,26 @@ type Recipe interface {
 	Dress(c *Context, out *Block)
 }
 
+// PlainWhenCoarse is a Recipe whose blocks are drawn as the plain block
+// at Coarse (12 cm), and in detail only at Fine and Full. A recipe says so
+// when its 12 cm look shows less than the block's own tile does: stone
+// whose courses are one small cube wide is one flat grey at 12 cm, and
+// the tile has its courses. Its blocks then cost no quads past Fine's
+// reach, and a wall does not lose its pattern where 6 cm ends.
+//
+// The chunk mesher keeps the plain faces of such blocks apart
+// (mesh.ChunkMesh.Near), and the client draws them while the cell is
+// drawn Coarse or plain. The answer must be the same for every block the
+// recipe claims, always.
+type PlainWhenCoarse interface {
+	PlainWhenCoarse() bool
+}
+
+func plainWhenCoarse(r Recipe) bool {
+	p, ok := r.(PlainWhenCoarse)
+	return ok && p.PlainWhenCoarse()
+}
+
 // Site is where the Keep stands in a world: its plan, and the world's
 // block of the plan's position (0, 0, 0) (worldgen.Land.KeepOrigin). A
 // plan position (x, y, z) is the world's (X+x, Y+y, Z+z).

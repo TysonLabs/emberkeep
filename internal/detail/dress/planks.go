@@ -21,8 +21,8 @@ func (planks) Name() string { return "planks" }
 
 func (planks) Claims(*detail.Context) bool { return true }
 
-// boardLength is how long a board is, in small cubes, before a joint.
-const boardLength = 20
+// planksBoardLength is how long a board is, in small cubes, before a joint.
+const planksBoardLength = 20
 
 func (planks) Dress(c *detail.Context, out *detail.Block) {
 	for y := 0; y < detail.Cubes; y++ {
@@ -35,10 +35,10 @@ func (planks) Dress(c *detail.Context, out *detail.Block) {
 			if h&3 == 0 {
 				tone = detail.PlankDark
 			}
-			shift := int(h >> 8 % boardLength)
+			shift := int(h >> 8 % planksBoardLength)
 			for x := 0; x < detail.Cubes; x++ {
 				m := tone
-				if (c.X*detail.Cubes+x+shift)%boardLength == 0 && tone != detail.PlankDark {
+				if (c.X*detail.Cubes+x+shift)%planksBoardLength == 0 && tone != detail.PlankDark {
 					m = detail.PlankDark // the joint between two lengths
 				}
 				out.Grid.Set(x, y, z, m)

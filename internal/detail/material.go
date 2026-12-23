@@ -33,6 +33,36 @@ type MaterialDef struct {
 	// Glow says the material is lit by itself at every hour, as a lit
 	// window is. It lights nothing round it: only blocks do (#400).
 	Glow bool
+	// Grain is the fine surface the client's shader gives the material:
+	// none, Speckle or Streaks. It costs no quads.
+	Grain Grain
+}
+
+// Grain is the fine surface of a material: each 3 cm voxel of the world's
+// grid a little lighter or darker, in four shades, and again in patches
+// four voxels across. The block shader draws it from the place of the
+// point on the world's grid (cmd/emberkeep, grainOf), so it costs no
+// quads, runs on from block to block, joins nothing less, and never
+// moves. It is in the palette picture's alpha. The zero Grain is a flat
+// colour.
+//
+// The low six bits are the strength: how far the lightest and darkest
+// voxels are from the colour, in 255ths of it. Over them 0 is speckle,
+// and 1, 2 and 3 are streaks along x, y and z: the voxels drawn out
+// eleven long, as the grain of wood.
+type Grain uint8
+
+// MaxGrain is the most strength a Grain has.
+const MaxGrain = 63
+
+// Speckle gives a Grain of voxels and patches, as stone and plaster
+// have: strength is 1 to MaxGrain.
+func Speckle(strength int) Grain { return Grain(min(max(strength, 0), MaxGrain)) }
+
+// Streaks gives a Grain drawn out along an axis (0 east, 1 up, 2 south),
+// as timber has along its length.
+func Streaks(axis, strength int) Grain {
+	return Grain(min(max(axis, 0), 2)+1)<<6 | Speckle(strength)
 }
 
 var table = struct {
@@ -129,17 +159,26 @@ const PaletteWide = 64
 
 // Palette gives the colours of every material as a picture, one texel
 // each: material m is at column m % PaletteWide of row m / PaletteWide.
-// pix is RGBA, 4 bytes a texel, wide by high. The client makes a texture
+// pix is RGBA, 4 bytes a texel, wide by high; the alpha is 255 less the
+// material's Grain. The client makes a texture
 // of it once, after every piece is loaded, and draws every detail Quad
 // with it (PaletteUV). After Palette no material can be defined.
 func Palette() (pix []uint8, wide, high int) {
 	table.Lock()
 	defer table.Unlock()
 	table.frozen = true
+	return palette()
+}
+
+// palette is Palette's picture of the materials there are now. The
+// table must be locked.
+func palette() (pix []uint8, wide, high int) {
 	wide, high = PaletteWide, (len(table.defs)+PaletteWide-1)/PaletteWide
 	pix = make([]uint8, wide*high*4)
 	for i, d := range table.defs {
-		copy(pix[i*4:], []uint8{d.RGB[0], d.RGB[1], d.RGB[2], 255})
+		// The alpha is the grain: 255 for none, so a palette read as a
+		// plain picture is opaque where it is flat.
+		copy(pix[i*4:], []uint8{d.RGB[0], d.RGB[1], d.RGB[2], 255 - uint8(d.Grain)})
 	}
 	return pix, wide, high
 }
@@ -153,23 +192,29 @@ func PaletteUV(m Material, high int) (u, v float32) {
 // The materials every recipe may use. A recipe that needs another defines
 // it in its own file, with its own prefix ("house.shutter_teal"), and
 // never edits this list.
+//
+// Each has its Grain, so no surface of detail is a flat plastic colour:
+// timber's runs up (a post, a board on end); TimberEast and TimberSouth
+// are the same timber for a beam that runs east or south.
 var (
-	Plaster     = Define(MaterialDef{Name: "plaster", RGB: [3]uint8{232, 220, 190}})
-	PlasterWorn = Define(MaterialDef{Name: "plaster_worn", RGB: [3]uint8{218, 205, 174}})
-	Timber      = Define(MaterialDef{Name: "timber", RGB: [3]uint8{92, 58, 34}})
-	TimberDark  = Define(MaterialDef{Name: "timber_dark", RGB: [3]uint8{70, 43, 26}})
-	Plank       = Define(MaterialDef{Name: "plank", RGB: [3]uint8{168, 124, 74}})
-	PlankDark   = Define(MaterialDef{Name: "plank_dark", RGB: [3]uint8{138, 98, 56}})
-	StoneLight  = Define(MaterialDef{Name: "stone_light", RGB: [3]uint8{150, 150, 152}})
-	Stone       = Define(MaterialDef{Name: "stone", RGB: [3]uint8{122, 122, 126}})
-	StoneDark   = Define(MaterialDef{Name: "stone_dark", RGB: [3]uint8{92, 92, 98}})
-	Mortar      = Define(MaterialDef{Name: "mortar", RGB: [3]uint8{74, 74, 78}})
-	RoofTile    = Define(MaterialDef{Name: "roof_tile", RGB: [3]uint8{196, 72, 40}})
-	RoofTileLit = Define(MaterialDef{Name: "roof_tile_light", RGB: [3]uint8{214, 92, 52}})
-	RoofTileDim = Define(MaterialDef{Name: "roof_tile_dark", RGB: [3]uint8{168, 56, 34}})
-	Slate       = Define(MaterialDef{Name: "slate", RGB: [3]uint8{84, 92, 108}})
-	Iron        = Define(MaterialDef{Name: "iron", RGB: [3]uint8{48, 48, 54}})
+	Plaster     = Define(MaterialDef{Name: "plaster", RGB: [3]uint8{232, 220, 190}, Grain: Speckle(9)})
+	PlasterWorn = Define(MaterialDef{Name: "plaster_worn", RGB: [3]uint8{218, 205, 174}, Grain: Speckle(12)})
+	Timber      = Define(MaterialDef{Name: "timber", RGB: [3]uint8{92, 58, 34}, Grain: Streaks(1, 34)})
+	TimberDark  = Define(MaterialDef{Name: "timber_dark", RGB: [3]uint8{70, 43, 26}, Grain: Streaks(1, 30)})
+	Plank       = Define(MaterialDef{Name: "plank", RGB: [3]uint8{168, 124, 74}, Grain: Streaks(0, 20)})
+	PlankDark   = Define(MaterialDef{Name: "plank_dark", RGB: [3]uint8{138, 98, 56}, Grain: Streaks(0, 20)})
+	StoneLight  = Define(MaterialDef{Name: "stone_light", RGB: [3]uint8{150, 150, 152}, Grain: Speckle(14)})
+	Stone       = Define(MaterialDef{Name: "stone", RGB: [3]uint8{122, 122, 126}, Grain: Speckle(16)})
+	StoneDark   = Define(MaterialDef{Name: "stone_dark", RGB: [3]uint8{92, 92, 98}, Grain: Speckle(18)})
+	Mortar      = Define(MaterialDef{Name: "mortar", RGB: [3]uint8{74, 74, 78}, Grain: Speckle(10)})
+	RoofTile    = Define(MaterialDef{Name: "roof_tile", RGB: [3]uint8{196, 72, 40}, Grain: Speckle(14)})
+	RoofTileLit = Define(MaterialDef{Name: "roof_tile_light", RGB: [3]uint8{214, 92, 52}, Grain: Speckle(14)})
+	RoofTileDim = Define(MaterialDef{Name: "roof_tile_dark", RGB: [3]uint8{168, 56, 34}, Grain: Speckle(14)})
+	Slate       = Define(MaterialDef{Name: "slate", RGB: [3]uint8{84, 92, 108}, Grain: Speckle(14)})
+	Iron        = Define(MaterialDef{Name: "iron", RGB: [3]uint8{48, 48, 54}, Grain: Speckle(8)})
 	GlassLit    = Define(MaterialDef{Name: "glass_lit", RGB: [3]uint8{255, 214, 120}, Glow: true})
+	TimberEast  = Define(MaterialDef{Name: "timber_east", RGB: [3]uint8{92, 58, 34}, Grain: Streaks(0, 34)})
+	TimberSouth = Define(MaterialDef{Name: "timber_south", RGB: [3]uint8{92, 58, 34}, Grain: Streaks(2, 34)})
 )
 
 // bases holds each built-in block's base material (BaseOf).
@@ -180,7 +225,11 @@ var bases = func() (out []Material) {
 			continue
 		}
 		c := atlas.Average(b.Tile(world.FaceSide))
-		out = append(out, Define(MaterialDef{Name: fmt.Sprintf("block.b%d", b), RGB: [3]uint8{c.R, c.G, c.B}, Glow: b.Glows()}))
+		grain := Speckle(12)
+		if b.Glows() {
+			grain = 0
+		}
+		out = append(out, Define(MaterialDef{Name: fmt.Sprintf("block.b%d", b), RGB: [3]uint8{c.R, c.G, c.B}, Glow: b.Glows(), Grain: grain}))
 	}
 	return out
 }()

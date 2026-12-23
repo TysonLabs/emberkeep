@@ -29,10 +29,10 @@ func (stone) Claims(*detail.Context) bool { return true }
 
 func (stone) Dress(c *detail.Context, out *detail.Block) {
 	if c.Block == world.LitWindow {
-		dressWindow(c, &out.Grid)
+		stoneWindow(c, &out.Grid)
 		return
 	}
-	dressStone(c, &out.Grid)
+	stoneDress(c, &out.Grid)
 }
 
 // The shades of single stones. They are defined after the shared stones,
@@ -57,8 +57,8 @@ func stoneTones(b world.BlockID) (body, a, b2 detail.Material) {
 	return detail.Stone, stoneWarm, stoneCool
 }
 
-// dressStone fills g as a block of the Keep's stone.
-func dressStone(c *detail.Context, g *detail.Grid) {
+// stoneDress fills g as a block of the Keep's stone.
+func stoneDress(c *detail.Context, g *detail.Grid) {
 	body, warm, cool := stoneTones(c.Block)
 	g.Fill(body)
 	at := [3]int{c.X * detail.Cubes, c.Y * detail.Cubes, c.Z * detail.Cubes}
@@ -109,10 +109,10 @@ func dressStone(c *detail.Context, g *detail.Grid) {
 	}
 }
 
-// dressWindow fills g as a block of lit window: lit glass, a dark frame
+// stoneWindow fills g as a block of lit window: lit glass, a dark frame
 // one small cube wide against each block of the wall round it, and the
 // glass set back on each side of the wall that can be seen.
-func dressWindow(c *detail.Context, g *detail.Grid) {
+func stoneWindow(c *detail.Context, g *detail.Grid) {
 	g.Fill(detail.GlassLit)
 	for i := range detail.Sides {
 		n := &detail.Sides[i].Normal

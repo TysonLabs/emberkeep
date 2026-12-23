@@ -36,10 +36,10 @@ func TestTimberIsFullAndItsGrainFollowsIt(t *testing.T) {
 		}
 		return out
 	}
-	if g := grain(detail.NewContext(w, 900, 72, 900)); g != 1 {
+	if g := timberGrain(detail.NewContext(w, 900, 72, 900)); g != 1 {
 		t.Errorf("a post's grain runs along axis %d, want 1 (up)", g)
 	}
-	if g := grain(detail.NewContext(w, 903, 75, 900)); g != 0 {
+	if g := timberGrain(detail.NewContext(w, 903, 75, 900)); g != 0 {
 		t.Errorf("a beam's grain runs along axis %d, want 0 (east)", g)
 	}
 	// Up the post every level of a block is the same, and the next block

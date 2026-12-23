@@ -21,16 +21,16 @@ func (timber) Name() string { return "timber" }
 
 func (timber) Claims(*detail.Context) bool { return true }
 
-func (timber) Dress(c *detail.Context, out *detail.Block) { dressTimber(c, &out.Grid) }
+func (timber) Dress(c *detail.Context, out *detail.Block) { timberDress(c, &out.Grid) }
 
-// grainEvery is how rare a line of grain is: one in so many of the lines
+// timberGrainEvery is how rare a line of grain is: one in so many of the lines
 // of small cubes that run along a timber.
-const grainEvery = 23
+const timberGrainEvery = 23
 
 // grain gives the axis a timber's grain runs along: 0 east, 1 up, 2 south.
 // A block with timber beside it on one level axis is part of a beam; one
 // with timber over or under it and no beam through it is a post.
-func grain(c *detail.Context) int {
+func timberGrain(c *detail.Context) int {
 	x := c.Same(1, 0, 0) || c.Same(-1, 0, 0)
 	z := c.Same(0, 0, 1) || c.Same(0, 0, -1)
 	switch {
@@ -44,10 +44,10 @@ func grain(c *detail.Context) int {
 	return 0
 }
 
-// dressTimber fills g as a block of timber.
-func dressTimber(c *detail.Context, g *detail.Grid) {
+// timberDress fills g as a block of timber.
+func timberDress(c *detail.Context, g *detail.Grid) {
 	g.Fill(detail.Timber)
-	axis := grain(c)
+	axis := timberGrain(c)
 	p, q := (axis+1)%3, (axis+2)%3
 	at := [3]int{c.X * detail.Cubes, c.Y * detail.Cubes, c.Z * detail.Cubes}
 	for i := 0; i < detail.Cubes; i++ {
@@ -55,7 +55,7 @@ func dressTimber(c *detail.Context, g *detail.Grid) {
 			// A line is one small cube across and runs the whole way
 			// along the timber, counted on the world's grid so that it
 			// runs on from block to block.
-			if detail.Hash(at[p]+i, axis, at[q]+j, 0x7462)%grainEvery != 0 {
+			if detail.Hash(at[p]+i, axis, at[q]+j, 0x7462)%timberGrainEvery != 0 {
 				continue
 			}
 			var lo, hi [3]int

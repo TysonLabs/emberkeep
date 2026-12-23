@@ -2,6 +2,7 @@ package dress
 
 import (
 	"hash/fnv"
+	"sort"
 
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/keep"
@@ -34,7 +35,7 @@ import (
 //
 // No two houses match: the colour of the shutters, the braces, the
 // gables, the flowers, the sign and the ivy come from the house's name
-// (styleOf).
+// (houseStyleOf).
 type house struct {
 	h          keep.House
 	ox, oy, oz int // the world's block of the plan's (0, the house's base, 0)
@@ -51,14 +52,14 @@ type house struct {
 	doorSide, doorA0, doorA1 int
 	// signA is where the sign hangs, along the jetty on the door's side.
 	signA int
-	style style
+	style houseStyle
 }
 
 func init() { detail.RegisterPlace("house", houses) }
 
-// jetty is how far the upper storey stands out over the ground storey
+// houseJetty is how far the upper storey stands out over the ground storey
 // (keep.House.spans).
-const jetty = 1
+const houseJetty = 1
 
 // houses gives the Place of each house of the Keep's plan.
 func houses(s detail.Site) []detail.Place {
@@ -67,13 +68,13 @@ func houses(s detail.Site) []detail.Place {
 	}
 	var out []detail.Place
 	for _, h := range s.Plan.Yard.Houses {
-		out = append(out, newHouse(h, s))
+		out = append(out, houseNew(h, s))
 	}
 	return out
 }
 
-func newHouse(h keep.House, s detail.Site) *house {
-	p := &house{h: h, ox: s.X, oy: s.Y + h.Base, oz: s.Z, style: styleOf(h.Name)}
+func houseNew(h keep.House, s detail.Site) *house {
+	p := &house{h: h, ox: s.X, oy: s.Y + h.Base, oz: s.Z, style: houseStyleOf(h.Name)}
 	wide, deep := h.Max[0]-h.Min[0], h.Max[1]-h.Min[1]
 	p.alongX = wide >= deep
 	p.panel, p.frame = world.Plaster, world.Timber
@@ -84,11 +85,11 @@ func newHouse(h keep.House, s detail.Site) *house {
 	if h.Roof == keep.RoofTiles {
 		p.roof = world.RoofTile
 	}
-	p.rx0, p.rz0, p.rx1, p.rz1 = h.Min[0]-jetty-1, h.Min[1]-jetty-1, h.Max[0]+jetty+1, h.Max[1]+jetty+1
-	p.cx, p.cz = h.Min[0]-jetty, (h.Min[1]+h.Max[1])/2-1
+	p.rx0, p.rz0, p.rx1, p.rz1 = h.Min[0]-houseJetty-1, h.Min[1]-houseJetty-1, h.Max[0]+houseJetty+1, h.Max[1]+houseJetty+1
+	p.cx, p.cz = h.Min[0]-houseJetty, (h.Min[1]+h.Max[1])/2-1
 	p.ridge = h.Walls + ((p.rz1-p.rz0)*3+1)/4
 	if !p.alongX {
-		p.cx, p.cz = (h.Min[0]+h.Max[0])/2-1, h.Min[1]-jetty
+		p.cx, p.cz = (h.Min[0]+h.Max[0])/2-1, h.Min[1]-houseJetty
 		p.ridge = h.Walls + ((p.rx1-p.rx0)*3+1)/4
 	}
 	// The door's columns, found with the plan's own rule.
@@ -135,7 +136,7 @@ func newHouse(h keep.House, s detail.Site) *house {
 	if post >= n-1 {
 		post = left
 	}
-	p.signA = post + jetty
+	p.signA = post + houseJetty
 	return p
 }
 
@@ -147,29 +148,29 @@ func (p *house) Bounds() (lo, hi [3]int) {
 
 func (p *house) Claims(c *detail.Context) bool {
 	s := p.spot(c.X-p.ox, c.Y-p.oy, c.Z-p.oz)
-	return s.role != roleNone && s.block == c.Block
+	return s.role != houseRoleNone && s.block == c.Block
 }
 
 // role is what a block of a house is for.
-type role uint8
+type houseRole uint8
 
 const (
-	roleNone    role = iota
-	roleFoot         // the stone foot of the ground storey's walls
-	roleWall         // a block of the wall beside the doorway
-	roleWindow       // a lit window of a wall
-	roleBrace        // a panel of the upper storey with braces across it
-	roleJoist        // the jetty's joists, under the upper storey's overhang
-	roleLintel       // the beam over the doorway
-	roleGable        // the plaster of a gable's face
-	roleVerge        // the roof's end over a gable
-	roleChimney      // the chimney's stack
+	houseRoleNone    houseRole = iota
+	houseRoleFoot              // the stone foot of the ground storey's walls
+	houseRoleWall              // a block of the wall beside the doorway
+	houseRoleWindow            // a lit window of a wall
+	houseRoleBrace             // a panel of the upper storey with braces across it
+	houseRoleJoist             // the jetty's joists, under the upper storey's overhang
+	houseRoleLintel            // the beam over the doorway
+	houseRoleGable             // the plaster of a gable's face
+	houseRoleVerge             // the roof's end over a gable
+	houseRoleChimney           // the chimney's stack
 )
 
-// spot is one block of a house: what it is for, the block the plan laid
+// houseSpot is one block of a house: what it is for, the block the plan laid
 // there, and where it is in its wall.
-type spot struct {
-	role  role
+type houseSpot struct {
+	role  houseRole
 	block world.BlockID
 	// side is the way the wall faces: an index into detail.Sides.
 	side int
@@ -242,20 +243,20 @@ func (p *house) rise(x, z int) int {
 // spot says what the block at a position of the plan, measured from the
 // house's base, is for. It follows keep.House.spans, part for part;
 // TestTheHouseKnowsItsBlocks holds the two together.
-func (p *house) spot(x, y, z int) spot {
+func (p *house) spot(x, y, z int) houseSpot {
 	h := &p.h
 	if y < 0 {
-		return spot{}
+		return houseSpot{}
 	}
 	if h.Chimney && x >= p.cx && x < p.cx+2 && z >= p.cz && z < p.cz+2 {
 		if y >= p.ridge+3 {
-			return spot{}
+			return houseSpot{}
 		}
 		side := 5
 		if p.alongX {
 			side = 1
 		}
-		return spot{role: roleChimney, block: world.KeepStone, side: side, k: y}
+		return houseSpot{role: houseRoleChimney, block: world.KeepStone, side: side, k: y}
 	}
 	switch {
 	case y < h.Storey:
@@ -263,24 +264,24 @@ func (p *house) spot(x, y, z int) spot {
 			side, a, n, corner, edge := p.wall(x, z, 0)
 			if p.door(x, z) {
 				if y == 4 {
-					return spot{role: roleLintel, block: world.Timber, side: p.doorSide, a: a, n: n, k: y}
+					return houseSpot{role: houseRoleLintel, block: world.Timber, side: p.doorSide, a: a, n: n, k: y}
 				}
-				return spot{}
+				return houseSpot{}
 			}
 			if !edge || corner {
-				return spot{}
+				return houseSpot{}
 			}
-			s := spot{block: p.panel, side: side, a: a, n: n, k: y}
+			s := houseSpot{block: p.panel, side: side, a: a, n: n, k: y}
 			post := a%4 == 0
 			switch {
 			case post || y == h.Storey-1:
 				s.block = p.frame
 			case y == 0:
 				s.block = world.KeepStoneDark
-				s.role = roleFoot
+				s.role = houseRoleFoot
 			case a%4 == 2 && y >= 2 && y < 4:
 				s.block = world.LitWindow
-				s.role = roleWindow
+				s.role = houseRoleWindow
 			}
 			if side == p.doorSide && y < 4 {
 				switch a {
@@ -289,32 +290,32 @@ func (p *house) spot(x, y, z int) spot {
 				case p.doorA1 + 1:
 					s.door = -1
 				}
-				if s.door != 0 && s.role == roleNone {
-					s.role = roleWall
+				if s.door != 0 && s.role == houseRoleNone {
+					s.role = houseRoleWall
 				}
 			}
 			return s
 		}
 		if y == h.Storey-1 {
-			if side, a, n, corner, edge := p.wall(x, z, jetty); edge && !corner {
-				return spot{role: roleJoist, block: world.Timber, side: side, a: a, n: n}
+			if side, a, n, corner, edge := p.wall(x, z, houseJetty); edge && !corner {
+				return houseSpot{role: houseRoleJoist, block: world.Timber, side: side, a: a, n: n}
 			}
 		}
-		return spot{}
+		return houseSpot{}
 	case y < h.Walls:
-		side, a, n, corner, edge := p.wall(x, z, jetty)
+		side, a, n, corner, edge := p.wall(x, z, houseJetty)
 		if !edge || corner || a%4 == 0 || y == h.Walls-1 {
-			return spot{}
+			return houseSpot{}
 		}
 		k := y - h.Storey
-		s := spot{block: p.panel, side: side, a: a, n: n, k: k}
+		s := houseSpot{block: p.panel, side: side, a: a, n: n, k: k}
 		switch {
 		case (a/4)%2 == 0:
 			if a%4 == 2 && k >= 2 && k < 4 {
-				s.block, s.role = world.LitWindow, roleWindow
+				s.block, s.role = world.LitWindow, houseRoleWindow
 			}
 		case !h.Stone:
-			s.role = roleBrace
+			s.role = houseRoleBrace
 			if a%4 == k || 4-a%4 == k {
 				s.block = world.Timber
 			}
@@ -323,42 +324,42 @@ func (p *house) spot(x, y, z int) spot {
 	}
 	rise := p.rise(x, z)
 	if rise <= 0 {
-		return spot{}
+		return houseSpot{}
 	}
 	top := h.Walls + rise
 	if y >= top {
-		return spot{}
+		return houseSpot{}
 	}
 	if y >= max(top-2, h.Walls) {
 		// The roof. Its ends over the gables are the verges.
 		switch {
 		case !p.alongX && z == p.rz0:
-			return spot{role: roleVerge, block: p.roof, side: 5}
+			return houseSpot{role: houseRoleVerge, block: p.roof, side: 5}
 		case !p.alongX && z == p.rz1-1:
-			return spot{role: roleVerge, block: p.roof, side: 4}
+			return houseSpot{role: houseRoleVerge, block: p.roof, side: 4}
 		case p.alongX && x == p.rx0:
-			return spot{role: roleVerge, block: p.roof, side: 1}
+			return houseSpot{role: houseRoleVerge, block: p.roof, side: 1}
 		case p.alongX && x == p.rx1-1:
-			return spot{role: roleVerge, block: p.roof, side: 0}
+			return houseSpot{role: houseRoleVerge, block: p.roof, side: 0}
 		}
-		return spot{}
+		return houseSpot{}
 	}
 	// Under the roof, over the walls: the gables, plaster over a tie beam.
-	if h.Stone || !p.in(x, z, jetty) || y == h.Walls && rise > 2 {
-		return spot{}
+	if h.Stone || !p.in(x, z, houseJetty) || y == h.Walls && rise > 2 {
+		return houseSpot{}
 	}
-	s := spot{role: roleGable, block: p.panel, k: y - h.Walls}
+	s := houseSpot{role: houseRoleGable, block: p.panel, k: y - h.Walls}
 	switch {
-	case !p.alongX && z == h.Min[1]-jetty:
-		s.side, s.a, s.n = 5, x-(h.Min[0]-jetty), h.Max[0]-h.Min[0]+2*jetty
-	case !p.alongX && z == h.Max[1]+jetty-1:
-		s.side, s.a, s.n = 4, x-(h.Min[0]-jetty), h.Max[0]-h.Min[0]+2*jetty
-	case p.alongX && x == h.Min[0]-jetty:
-		s.side, s.a, s.n = 1, z-(h.Min[1]-jetty), h.Max[1]-h.Min[1]+2*jetty
-	case p.alongX && x == h.Max[0]+jetty-1:
-		s.side, s.a, s.n = 0, z-(h.Min[1]-jetty), h.Max[1]-h.Min[1]+2*jetty
+	case !p.alongX && z == h.Min[1]-houseJetty:
+		s.side, s.a, s.n = 5, x-(h.Min[0]-houseJetty), h.Max[0]-h.Min[0]+2*houseJetty
+	case !p.alongX && z == h.Max[1]+houseJetty-1:
+		s.side, s.a, s.n = 4, x-(h.Min[0]-houseJetty), h.Max[0]-h.Min[0]+2*houseJetty
+	case p.alongX && x == h.Min[0]-houseJetty:
+		s.side, s.a, s.n = 1, z-(h.Min[1]-houseJetty), h.Max[1]-h.Min[1]+2*houseJetty
+	case p.alongX && x == h.Max[0]+houseJetty-1:
+		s.side, s.a, s.n = 0, z-(h.Min[1]-houseJetty), h.Max[1]-h.Min[1]+2*houseJetty
 	default:
-		return spot{}
+		return houseSpot{}
 	}
 	return s
 }
@@ -367,27 +368,27 @@ func (p *house) Dress(c *detail.Context, out *detail.Block) {
 	s := p.spot(c.X-p.ox, c.Y-p.oy, c.Z-p.oz)
 	g := &out.Grid
 	switch s.role {
-	case roleFoot:
-		lay(c, g, &footStones, []int{s.side})
+	case houseRoleFoot:
+		houseLay(c, g, &houseFootStones, []int{s.side})
 		p.props(c, out, s)
-	case roleWall:
-		dressAs(c, g)
-	case roleWindow:
-		dressWindow(c, g)
+	case houseRoleWall:
+		houseDressAs(c, g)
+	case houseRoleWindow:
+		stoneWindow(c, g)
 		p.window(c, out, s)
-	case roleBrace:
+	case houseRoleBrace:
 		p.brace(c, g, s)
-	case roleJoist:
+	case houseRoleJoist:
 		p.joist(c, out, s)
-	case roleLintel:
-		dressTimber(c, g)
+	case houseRoleLintel:
+		timberDress(c, g)
 		if s.a == p.doorA0 && open(c, s.side) && c.Open(0, -1, 0) {
 			put(out, s.side, "house_lantern", 14, 0, 0, 4, false)
 		}
-	case roleGable:
+	case houseRoleGable:
 		p.gable(c, g, s)
-	case roleVerge:
-		dressRoof(c, g)
+	case houseRoleVerge:
+		rooftileDress(c, g)
 		if open(c, s.side) {
 			// The barge board: the roof's end, a small cube of dark timber.
 			for b := 0; b < detail.Cubes; b++ {
@@ -397,7 +398,7 @@ func (p *house) Dress(c *detail.Context, out *detail.Block) {
 				}
 			}
 		}
-	case roleChimney:
+	case houseRoleChimney:
 		p.chimney(c, out, s)
 	}
 	if s.door != 0 {
@@ -405,67 +406,24 @@ func (p *house) Dress(c *detail.Context, out *detail.Block) {
 	}
 }
 
-// dressAs dresses a block as its type's recipe does.
-func dressAs(c *detail.Context, g *detail.Grid) {
+// houseDressAs dresses a block as its type's recipe does.
+func houseDressAs(c *detail.Context, g *detail.Grid) {
 	switch c.Block {
 	case world.Plaster:
-		dressPlaster(c, g)
+		plasterDress(c, g)
 	case world.Timber:
-		dressTimber(c, g)
+		timberDress(c, g)
 	case world.LitWindow:
-		dressWindow(c, g)
+		stoneWindow(c, g)
 	default:
-		dressStone(c, g)
+		stoneDress(c, g)
 	}
 }
 
-// turns gives, for each side a wall can face, the quarter turns that
-// make a piece face that way, and whether the piece's east then runs the
-// way the wall's own axis grows (east, or south).
-var turns = [6]struct {
-	turn int
-	with bool
-}{0: {3, false}, 1: {1, true}, 4: {0, true}, 5: {2, false}}
-
-// put places a piece against the side of a block that faces side. The
-// piece is wide voxels wide. t is the voxel of the block, along the wall
-// (east, or south), where the piece's low end goes; y is its foot, in
-// voxels from the block's; and o how far out from the block's face its
-// back is, in voxels: 0 is against the face, -2 inside a recess one small
-// cube deep. Every piece of the house has its anchor at its lowest
-// corner. Keep t, y, o and wide even, so that the piece at half fineness
-// stays on the 6 cm grid.
-func put(out *detail.Block, side int, piece string, t, y, o, wide int, mirror bool) {
-	s := &detail.Sides[side]
-	f := turns[side]
-	var v [3]int
-	v[along(side)] = t
-	if f.with == mirror {
-		v[along(side)] = t + wide - 1
-	}
-	v[1] = y
-	v[s.Axis] = -1 - o
-	if s.Normal[s.Axis] > 0 {
-		v[s.Axis] = detail.Voxels + o
-	}
-	out.Place(piece, v[0], v[1], v[2], f.turn, mirror)
-}
-
-// step gives the block (d along the wall, dy up, o out from it) from a
-// block of a wall that faces side.
-func step(side, d, dy, o int) (dx, dyOut, dz int) {
-	n := &detail.Sides[side].Normal
-	var v [3]int
-	v[along(side)] = d
-	v[0] += o * n[0]
-	v[2] += o * n[2]
-	return v[0], dy, v[2]
-}
-
-var shutters = [...]string{"house_shutter_teal", "house_shutter_blue", "house_shutter_green", "house_shutter_red", "house_shutter_ochre"}
-var boxes = [...]string{"house_flowerbox_a", "house_flowerbox_b", "house_flowerbox_c"}
-var signs = [...]string{"house_sign_a", "house_sign_b", "house_sign_c", "house_sign_d"}
-var ivies = [...]struct {
+var houseShutters = [...]string{"house_shutter_teal", "house_shutter_blue", "house_shutter_green", "house_shutter_red", "house_shutter_ochre"}
+var houseBoxes = [...]string{"house_flowerbox_a", "house_flowerbox_b", "house_flowerbox_c"}
+var houseSigns = [...]string{"house_sign_a", "house_sign_b", "house_sign_c", "house_sign_d"}
+var houseIvies = [...]struct {
 	name       string
 	wide, tall int
 }{{"house_ivy_a", 14, 14}, {"house_ivy_b", 10, 16}}
@@ -474,10 +432,10 @@ var ivies = [...]struct {
 // in data/pieces.
 func housePieces() []string {
 	out := []string{"house_window_bars", "house_bracket", "house_lantern", "house_door_a", "house_door_b", "house_doorstep", "house_chimney_cap"}
-	out = append(out, shutters[:]...)
-	out = append(out, boxes[:]...)
-	out = append(out, signs[:]...)
-	for _, i := range ivies {
+	out = append(out, houseShutters[:]...)
+	out = append(out, houseBoxes[:]...)
+	out = append(out, houseSigns[:]...)
+	for _, i := range houseIvies {
 		out = append(out, i.name)
 	}
 	return out
@@ -485,7 +443,7 @@ func housePieces() []string {
 
 // window places a window's pieces: its bars, its shutters and its box of
 // flowers. The lower of the window's two blocks places them all.
-func (p *house) window(c *detail.Context, out *detail.Block, s spot) {
+func (p *house) window(c *detail.Context, out *detail.Block, s houseSpot) {
 	if s.k != 2 || !open(c, s.side) || !c.Same(0, 1, 0) {
 		return
 	}
@@ -507,26 +465,26 @@ func (p *house) window(c *detail.Context, out *detail.Block, s spot) {
 			if d > 0 {
 				t = 18
 			}
-			put(out, s.side, shutters[p.style.shutter], t, 2, -2, 10, (d > 0) == turns[s.side].with)
+			put(out, s.side, houseShutters[p.style.shutter], t, 2, -2, 10, (d > 0) == turns[s.side].with)
 		}
 	}
 	// A box of flowers under the window, on some.
 	h := c.Hash(p.style.seed ^ 0x626f78)
 	if dx, dy, dz := step(s.side, 0, -1, 1); int(h%8) < p.style.boxes && c.Open(dx, dy, dz) {
-		put(out, s.side, boxes[(int(h>>8%3)+p.style.box)%3], -2, -6, 0, 20, false)
+		put(out, s.side, houseBoxes[(int(h>>8%3)+p.style.box)%3], -2, -6, 0, 20, false)
 	}
 }
 
-// onLine reports whether the small cube u is on a line two cubes wide
+// houseOnLine reports whether the small cube u is on a line two cubes wide
 // whose middle is at mid.
-func onLine(u, mid int) bool { return u == mid-1 || u == mid }
+func houseOnLine(u, mid int) bool { return u == mid-1 || u == mid }
 
 // brace fills a block of a braced panel of the upper storey: plaster, set
 // back, with the braces across the whole panel as true diagonals of
 // timber two small cubes wide. They are two cubes deep from the outside,
 // so at 12 cm a brace is still a line; inside, the panel is plain
 // plaster.
-func (p *house) brace(c *detail.Context, g *detail.Grid, s spot) {
+func (p *house) brace(c *detail.Context, g *detail.Grid, s houseSpot) {
 	g.Fill(detail.Plaster)
 	a0 := s.a/4*4 + 1
 	a1 := min(a0+2, s.n-2)
@@ -545,14 +503,14 @@ func (p *house) brace(c *detail.Context, g *detail.Grid, s spot) {
 			var is bool
 			switch p.style.brace {
 			case 0: // a cross
-				is = onLine(u, up) || onLine(back, up)
+				is = houseOnLine(u, up) || houseOnLine(back, up)
 			case 1: // one brace, leaning
-				is = onLine(u, up)
+				is = houseOnLine(u, up)
 				if lean {
-					is = onLine(back, up)
+					is = houseOnLine(back, up)
 				}
 			default: // two, from the low corners to the middle of the top
-				is = onLine(u, half) || onLine(back, half)
+				is = houseOnLine(u, half) || houseOnLine(back, half)
 			}
 			if !is {
 				continue
@@ -563,12 +521,12 @@ func (p *house) brace(c *detail.Context, g *detail.Grid, s spot) {
 			}
 		}
 	}
-	setBack(c, g)
+	plasterSetBack(c, g)
 }
 
 // gable fills a block of a gable's face: plaster, set back, with the
 // gable's timbers across the whole face.
-func (p *house) gable(c *detail.Context, g *detail.Grid, s spot) {
+func (p *house) gable(c *detail.Context, g *detail.Grid, s houseSpot) {
 	g.Fill(detail.Plaster)
 	mid := s.n * detail.Cubes / 2
 	for j := 0; j < detail.Cubes; j++ {
@@ -577,7 +535,7 @@ func (p *house) gable(c *detail.Context, g *detail.Grid, s spot) {
 			if d < 0 {
 				d = -d - 1
 			}
-			if !gableTimber(p.style.gable, d, s.k*detail.Cubes+j) {
+			if !houseGableTimber(p.style.gable, d, s.k*detail.Cubes+j) {
 				continue
 			}
 			for depth := 0; depth < 2; depth++ {
@@ -586,14 +544,14 @@ func (p *house) gable(c *detail.Context, g *detail.Grid, s spot) {
 			}
 		}
 	}
-	setBack(c, g)
+	plasterSetBack(c, g)
 }
 
-// gableTimber reports whether a gable's face has timber at the small cube
+// houseGableTimber reports whether a gable's face has timber at the small cube
 // d from its middle line and v over the eaves (the tie beam is the first
 // block of them). The three kinds: a king post with struts; two queen
 // posts under a collar; a king post, a collar and short struts.
-func gableTimber(kind, d, v int) bool {
+func houseGableTimber(kind, d, v int) bool {
 	strut := func(d0, v0, d1, v1 int) bool {
 		if v < v0 || v >= v1 {
 			return false
@@ -610,19 +568,19 @@ func gableTimber(kind, d, v int) bool {
 	return d < 2 || v >= 40 && v < 43 || strut(22, 8, 1, 30)
 }
 
-// joistEvery is how far apart the jetty's joists are, in small cubes; a
+// houseJoistEvery is how far apart the jetty's joists are, in small cubes; a
 // joist is half of it wide.
-const joistEvery = 8
+const houseJoistEvery = 8
 
 // joist fills a block of the jetty: a beam along the top of its face,
 // under it the joists' ends with dark gaps between, the joists again on
 // its underside with the floor's boards between them; and places the
 // bracket under it at a post, and the house's sign.
-func (p *house) joist(c *detail.Context, out *detail.Block, s spot) {
+func (p *house) joist(c *detail.Context, out *detail.Block, s houseSpot) {
 	g := &out.Grid
 	g.Fill(detail.Timber)
 	ax, axis := along(s.side), detail.Sides[s.side].Axis
-	gap := func(i int) bool { return fmod(s.a*detail.Cubes+i, joistEvery) >= joistEvery/2 }
+	gap := func(i int) bool { return fmod(s.a*detail.Cubes+i, houseJoistEvery) >= houseJoistEvery/2 }
 	if open(c, s.side) {
 		for i := 0; i < detail.Cubes; i++ {
 			for j := 0; gap(i) && j < 5; j++ {
@@ -647,14 +605,14 @@ func (p *house) joist(c *detail.Context, out *detail.Block, s spot) {
 	}
 	// A bracket under the jetty at each post of the ground storey, but at
 	// the corners and over the doorway.
-	post := s.a - jetty
+	post := s.a - houseJetty
 	overDoor := s.side == p.doorSide && post >= p.doorA0 && post <= p.doorA1
-	if dx, dy, dz := step(s.side, 0, -1, -1); post%4 == 0 && post > 0 && post < s.n-2*jetty-1 && !overDoor && c.Open(0, -1, 0) && !c.Open(dx, dy, dz) {
+	if dx, dy, dz := step(s.side, 0, -1, -1); post%4 == 0 && post > 0 && post < s.n-2*houseJetty-1 && !overDoor && c.Open(0, -1, 0) && !c.Open(dx, dy, dz) {
 		put(out, s.side, "house_bracket", 6, -14, -detail.Voxels, 4, false)
 	}
 	if dx, dy, dz := step(s.side, 0, -1, 1); s.side == p.doorSide && s.a == p.signA && open(c, s.side) && c.Open(dx, dy, dz) {
-		if name := tradeSigns[p.h.Name]; name == "" {
-			put(out, s.side, signs[p.style.sign], 8, -14, 0, 2, false)
+		if name := houseOwns[p.h.Name].sign; name == "" {
+			put(out, s.side, houseSigns[p.style.sign], 8, -14, 0, 2, false)
 		} else if c.Open(0, -1, 0) {
 			// A trade's own sign: its plate is on the ground storey's
 			// wall, under the jetty, and its arm reaches out past the
@@ -668,14 +626,34 @@ func (p *house) joist(c *detail.Context, out *detail.Block, s spot) {
 	}
 }
 
-// tradeSigns gives the sign of a house whose trade has one of its own
-// (data/pieces/sign_*.json). Every other house hangs the sign its name
-// picks from signs.
-var tradeSigns = map[string]string{
-	"the baker's house":     "sign_bread",
-	"the smith's house":     "sign_anvil",
-	"the chandler's house":  "sign_candle",
-	"the beekeeper's house": "sign_honey",
+// houseOwn is what one house of the Keep has that no other has: its
+// trade's own sign, and what stands before its front. Every house has a
+// file of its own for it (house_baker.go), which registers it from its
+// init with houseIs: so two builders who furnish two houses never edit
+// one file.
+type houseOwn struct {
+	// sign is the trade's own sign, a piece of data/pieces, or "" for the
+	// sign the house's name picks from houseSigns.
+	sign string
+	// kit is what stands before the front, by the column of the foot's
+	// block counted from the doorway: -1 is the first column of stone on
+	// the low side of the door's post, +1 the first on the high side.
+	// nil is one thing of houseSpare, picked by the house's name.
+	kit map[int][]houseProp
+}
+
+// houseOwns holds what each house has of its own, by its name in the
+// Keep's plan. It is filled by the inits and never written after.
+var houseOwns = map[string]houseOwn{}
+
+// houseIs registers what the house of a name has of its own. It panics
+// on a house registered twice: two files that furnish one house must be
+// made one.
+func houseIs(name string, own houseOwn) {
+	if _, twice := houseOwns[name]; twice {
+		panic("dress: " + name + " is furnished twice")
+	}
+	houseOwns[name] = own
 }
 
 // prop is a thing that stands on the ground before the foot of a house's
@@ -685,30 +663,16 @@ var tradeSigns = map[string]string{
 // (a barrel is a voxel deeper than a block, and a block wide), and y how
 // high it stands (the cat sleeps on the bench). wide is how many blocks
 // along the wall either side of the foot's own it reaches into.
-type prop struct {
+type houseProp struct {
 	name          string
 	t, y, o       int
 	quarter, wide int
 }
 
-// kits gives what stands before a house's front, by the column of the
-// foot's block counted from the doorway: -1 is the first column of stone
-// on the low side of the door's post, +1 the first on the high side.
-// The baker's is the study's: a bench with the cat asleep on it, the
-// day's loaves, a barrel and a basket.
-var kits = map[string]map[int][]prop{
-	"the baker's house": {
-		-4: {{"bench", 8, 0, 0, 0, 1}, {"cat_sleeping", 2, 10, 5, 0, 1}},
-		+1: {{"crate_loaves", 8, 0, 7, 0, 1}},
-		+2: {{"basket", 10, 0, 5, 0, 0}},
-		+3: {{"barrel", 8, 0, 8, 1, 1}},
-	},
-}
-
-// spare is what stands before the houses with no kit of their own: one
+// houseSpare is what stands before the houses with no kit of their own: one
 // thing a house, picked by its name, by the first column past the door's
 // post.
-var spare = [...][]prop{
+var houseSpare = [...][]houseProp{
 	{{"barrel", 8, 0, 8, 1, 1}},
 	{{"log_pile", 8, 0, 0, 0, 1}},
 	{{"milk_cans", 8, 0, 4, 0, 1}},
@@ -718,28 +682,40 @@ var spare = [...][]prop{
 }
 
 // houseProps lists every piece that may stand before a house or hang as
-// its trade's sign, for the test that each is in data/pieces.
+// its trade's sign, for the test that each is in data/pieces: in the
+// order of the houses' names.
 func houseProps() []string {
 	seen := map[string]bool{}
 	var out []string
-	add := func(ps []prop) {
-		for _, q := range ps {
-			if !seen[q.name] {
-				seen[q.name] = true
-				out = append(out, q.name)
+	add := func(name string) {
+		if name != "" && !seen[name] {
+			seen[name] = true
+			out = append(out, name)
+		}
+	}
+	names := make([]string, 0, len(houseOwns))
+	for name := range houseOwns {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		own := houseOwns[name]
+		cols := make([]int, 0, len(own.kit))
+		for col := range own.kit {
+			cols = append(cols, col)
+		}
+		sort.Ints(cols)
+		for _, col := range cols {
+			for _, q := range own.kit[col] {
+				add(q.name)
 			}
 		}
+		add(own.sign)
 	}
-	for _, name := range []string{"the baker's house"} {
-		for _, col := range []int{-4, 1, 2, 3} {
-			add(kits[name][col])
+	for _, ps := range houseSpare {
+		for _, q := range ps {
+			add(q.name)
 		}
-	}
-	for _, ps := range spare {
-		add(ps)
-	}
-	for _, name := range []string{"sign_bread", "sign_anvil", "sign_candle", "sign_honey"} {
-		out = append(out, name)
 	}
 	return out
 }
@@ -748,7 +724,7 @@ func houseProps() []string {
 // stone foot. Each thing stands in the block before the wall, on ground
 // that is there, and nothing is placed where that block or the ones it
 // reaches into are not open.
-func (p *house) props(c *detail.Context, out *detail.Block, s spot) {
+func (p *house) props(c *detail.Context, out *detail.Block, s houseSpot) {
 	if s.side != p.doorSide || p.h.Stone {
 		return
 	}
@@ -756,9 +732,9 @@ func (p *house) props(c *detail.Context, out *detail.Block, s spot) {
 	if s.a < p.doorA0 {
 		col = s.a - p.doorA0
 	}
-	ps := kits[p.h.Name][col]
-	if _, own := kits[p.h.Name]; !own && col == 2 {
-		ps = spare[detail.Hash(int(p.style.seed&0xffff), int(p.style.seed>>16), 0, 0x70726f70)>>8%uint32(len(spare))]
+	ps := houseOwns[p.h.Name].kit[col]
+	if houseOwns[p.h.Name].kit == nil && col == 2 {
+		ps = houseSpare[detail.Hash(int(p.style.seed&0xffff), int(p.style.seed>>16), 0, 0x70726f70)>>8%uint32(len(houseSpare))]
 	}
 	for _, q := range ps {
 		ok := true
@@ -772,25 +748,8 @@ func (p *house) props(c *detail.Context, out *detail.Block, s spot) {
 	}
 }
 
-// stand places a piece whose anchor is not at its corner (the pieces of
-// data/pieces that are not the house's own) before a wall that faces
-// side, facing out from it: its anchor at t along the wall, y up, and o
-// voxels out from the block's face (below 0 is back under a jetty), all
-// in voxels of the block; quarter turns it a quarter more.
-func stand(out *detail.Block, side int, piece string, t, y, o, quarter int) {
-	s := &detail.Sides[side]
-	var v [3]int
-	v[along(side)] = t
-	v[1] = y
-	v[s.Axis] = -1 - o
-	if s.Normal[s.Axis] > 0 {
-		v[s.Axis] = detail.Voxels + o
-	}
-	out.Place(piece, v[0], v[1], v[2], (turns[side].turn+quarter)%4, false)
-}
-
-// masonry is how a wall of small stones is laid.
-type masonry struct {
+// houseMasonry is how a wall of small stones is laid.
+type houseMasonry struct {
 	body  detail.Material
 	tones [4]detail.Material
 	// course is a course's height, and a stone is least to least+spread-1
@@ -803,14 +762,14 @@ type masonry struct {
 }
 
 var (
-	footStones    = masonry{detail.StoneDark, [4]detail.Material{detail.StoneDark, detail.StoneDark, detail.Stone, stoneDarkWarm}, 4, 5, 4, 4, true}
-	chimneyStones = masonry{detail.Stone, [4]detail.Material{detail.Stone, detail.Stone, stoneWarm, stoneCool}, 4, 9, 5, 0, false}
+	houseFootStones    = houseMasonry{detail.StoneDark, [4]detail.Material{detail.StoneDark, detail.StoneDark, detail.Stone, stoneDarkWarm}, 4, 5, 4, 4, true}
+	houseChimneyStones = houseMasonry{detail.Stone, [4]detail.Material{detail.Stone, detail.Stone, stoneWarm, stoneCool}, 4, 9, 5, 0, false}
 )
 
 // lay fills g as a block of small stones laid by m, on the given sides
 // where they can be seen: each course's stones have a length of their
 // own, each stone a colour, some are set back.
-func lay(c *detail.Context, g *detail.Grid, m *masonry, sides []int) {
+func houseLay(c *detail.Context, g *detail.Grid, m *houseMasonry, sides []int) {
 	g.Fill(m.body)
 	at := [3]int{c.X * detail.Cubes, c.Y * detail.Cubes, c.Z * detail.Cubes}
 	for _, side := range sides {
@@ -851,8 +810,8 @@ func lay(c *detail.Context, g *detail.Grid, m *masonry, sides []int) {
 
 // chimney fills a block of the chimney's stack, and places its cap and
 // pots on the top and, on a house with ivy, ivy up its foot.
-func (p *house) chimney(c *detail.Context, out *detail.Block, s spot) {
-	lay(c, &out.Grid, &chimneyStones, walls[:])
+func (p *house) chimney(c *detail.Context, out *detail.Block, s houseSpot) {
+	houseLay(c, &out.Grid, &houseChimneyStones, walls[:])
 	if s.k == p.ridge+2 && c.X-p.ox == p.cx && c.Z-p.oz == p.cz && c.Open(0, 1, 0) && c.Open(1, 1, 0) && c.Open(0, 1, 1) && c.Open(1, 1, 1) {
 		out.Place("house_chimney_cap", -2, detail.Voxels, -2, 0, false)
 	}
@@ -865,7 +824,7 @@ func (p *house) chimney(c *detail.Context, out *detail.Block, s spot) {
 		if !open(c, side) || s.k >= p.h.Storey+2 || int(h%100) >= 60-6*s.k {
 			continue
 		}
-		v := ivies[h>>8&1]
+		v := houseIvies[h>>8&1]
 		t := 2 * int(h>>12%uint32((detail.Voxels-v.wide)/2+1))
 		y := 2 * int(h>>16%uint32((detail.Voxels-v.tall)/2+1))
 		put(out, side, v.name, t, y, 0, v.wide, h>>20&1 == 1)
@@ -877,7 +836,7 @@ func (p *house) chimney(c *detail.Context, out *detail.Block, s spot) {
 // leaf stands open before it, at the doorway's edge, at a right angle to
 // the wall. The doorway itself is left as it is: open. The lowest block
 // also places the half of the step before its column.
-func (p *house) leaf(c *detail.Context, out *detail.Block, s spot) {
+func (p *house) leaf(c *detail.Context, out *detail.Block, s houseSpot) {
 	dx, _, dz := step(s.side, s.door, 0, 0)
 	fx, _, fz := step(s.side, s.door, 0, 1)
 	if !c.Open(dx, 0, dz) || !c.Open(fx, 0, fz) {
@@ -898,45 +857,38 @@ func (p *house) leaf(c *detail.Context, out *detail.Block, s spot) {
 }
 
 // style is what a house's name picks for it.
-type style struct {
-	shutter     int  // the colour of its shutters: an index into shutters
+type houseStyle struct {
+	shutter     int  // the colour of its shutters: an index into houseShutters
 	lowShutters bool // the ground storey's windows have shutters too
 	brace       int  // the braces of its upper storey: a cross, one, or two to the middle
 	gable       int  // the timbers of its gables
 	box         int  // the flowers it likes
 	boxes       int  // how many of its windows in eight have a box of them
-	sign        int  // its sign: an index into signs
+	sign        int  // its sign: an index into houseSigns
 	signRight   bool // the sign hangs east or south of the door
 	ivy         bool // ivy climbs its chimney
 	seed        uint32
 }
 
-// styleOf gives the style of the house of a name. No two houses of the
+// houseStyleOf gives the style of the house of a name. No two houses of the
 // Keep's plan have the same (TestNoTwoHousesMatch).
-func styleOf(name string) style {
+func houseStyleOf(name string) houseStyle {
 	f := fnv.New32a()
 	f.Write([]byte(name))
 	seed := f.Sum32()
 	pick := func(salt uint32, n int) int {
 		return int(detail.Hash(int(seed&0xffff), int(seed>>16), 0, salt) >> 8 % uint32(n))
 	}
-	return style{
-		shutter:     pick(1, len(shutters)),
+	return houseStyle{
+		shutter:     pick(1, len(houseShutters)),
 		lowShutters: pick(2, 4) != 0,
 		brace:       pick(3, 3),
 		gable:       pick(4, 3),
-		box:         pick(5, len(boxes)),
+		box:         pick(5, len(houseBoxes)),
 		boxes:       3 + pick(6, 4),
-		sign:        pick(7, len(signs)),
+		sign:        pick(7, len(houseSigns)),
 		signRight:   pick(8, 2) == 1,
 		ivy:         pick(9, 2) == 1,
 		seed:        seed,
 	}
-}
-
-func iabs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
 }

@@ -53,10 +53,12 @@ type detailArrival struct {
 	mesh    *detail.CellMesh
 	sig     uint64
 	version uint32
-	// arrays are the shell's arrays, then the pieces'; sent holds the
-	// meshes of those already on the card.
+	// arrays are the shell's arrays, then its sheets' side by side, then
+	// the pieces'; sent holds the meshes of those already on the card.
+	// shells is where the shell's end, and sheets where each side's do.
 	arrays  []detail.Arrays
 	shells  int
+	sheets  [6]int
 	sent    []rl.Mesh
 	dropped bool
 }
@@ -190,6 +192,12 @@ func (v *detailView) finished(j *detailJob, b detailBuilt, calledOff bool) {
 			a.arrays = append(a.arrays, m.ShellArrays...)
 		}
 		a.shells = len(a.arrays)
+		for s := range a.sheets {
+			if m.Parts&detail.PartShell != 0 {
+				a.arrays = append(a.arrays, m.SheetArrays[s]...)
+			}
+			a.sheets[s] = len(a.arrays)
+		}
 		if m.Parts&detail.PartPieces != 0 {
 			a.arrays = append(a.arrays, m.PieceArrays...)
 		}
@@ -257,12 +265,20 @@ func (v *detailView) swap(a *detailArrival) {
 	if m.Parts&detail.PartShell != 0 {
 		v.freeParts(dc, detail.PartShell)
 		dc.shell, dc.shellQuads = a.sent[:a.shells:a.shells], len(m.Shell)
+		from := a.shells
+		for s, to := range a.sheets {
+			if to > from {
+				dc.sheets[s] = a.sent[from:to:to]
+			}
+			dc.sheetQuads[s] = len(m.Sheets[s])
+			from = to
+		}
 	}
 	if m.Parts&detail.PartPieces != 0 {
 		v.freeParts(dc, detail.PartPieces)
-		dc.pieces, dc.pieceQuads = a.sent[a.shells:], len(m.Pieces)
+		dc.pieces, dc.pieceQuads = a.sent[a.sheets[5]:], len(m.Pieces)
 	}
-	v.quads += len(m.Shell) + len(m.Pieces)
+	v.quads += m.Quads()
 	dc.level, dc.sig, dc.built = m.Level, a.sig, a.version
 	v.stats.missing += m.Missing
 	if len(dc.shell) == 0 {

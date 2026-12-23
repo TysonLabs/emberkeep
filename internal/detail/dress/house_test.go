@@ -22,7 +22,7 @@ const bakers, weavers = "the baker's house", "the weaver's house"
 const houseBudget = 25_000
 
 // each calls f for every block of a house's box.
-func (p *house) each(f func(x, y, z int, s spot)) {
+func (p *house) each(f func(x, y, z int, s houseSpot)) {
 	lo, hi := p.Bounds()
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
@@ -54,11 +54,11 @@ func (p *house) dressed(t *testing.T, w *world.World, x, y, z int) *detail.Block
 func TestTheHouseKnowsItsBlocks(t *testing.T) {
 	w, _, plan := stampedKeep(t)
 	for _, h := range plan.Yard.Houses {
-		p := newHouse(h, *keepSite(plan))
-		roles := map[role]int{}
+		p := houseNew(h, *keepSite(plan))
+		roles := map[houseRole]int{}
 		right, wrong := 0, 0
-		p.each(func(x, y, z int, s spot) {
-			if s.role == roleNone {
+		p.each(func(x, y, z int, s houseSpot) {
+			if s.role == houseRoleNone {
 				return
 			}
 			if got := w.At(x, y, z); got != s.block {
@@ -77,12 +77,12 @@ func TestTheHouseKnowsItsBlocks(t *testing.T) {
 		if wrong > most {
 			t.Errorf("%s: %d of the %d blocks the recipe has a use for are not what the Keep stamped", h.Name, wrong, right+wrong)
 		}
-		want := []role{roleFoot, roleWindow, roleJoist, roleVerge}
+		want := []houseRole{houseRoleFoot, houseRoleWindow, houseRoleJoist, houseRoleVerge}
 		if !h.Stone {
-			want = append(want, roleBrace, roleGable)
+			want = append(want, houseRoleBrace, houseRoleGable)
 		}
 		if h.Chimney {
-			want = append(want, roleChimney)
+			want = append(want, houseRoleChimney)
 		}
 		for _, r := range want {
 			if roles[r] == 0 {
@@ -99,15 +99,15 @@ func TestTheBracesAreTrueDiagonals(t *testing.T) {
 	w, _, _ := stampedKeep(t)
 	p := houseNamed(t, bakers)
 	// The second panel of the east wall's upper storey: 5 to 7 along it.
-	x := p.ox + p.h.Max[0] + jetty - 1
+	x := p.ox + p.h.Max[0] + houseJetty - 1
 	tall := (p.h.Walls - 1 - p.h.Storey) * detail.Cubes
 	wide := 3 * detail.Cubes
 	timber := make([][]bool, tall)
 	blocks := 0
 	for k := 0; k < p.h.Walls-1-p.h.Storey; k++ {
 		for a := 5; a <= 7; a++ {
-			y, z := p.oy+p.h.Storey+k, p.oz+p.h.Min[1]-jetty+a
-			if s := p.spot(x-p.ox, y-p.oy, z-p.oz); s.role != roleBrace || s.side != 0 {
+			y, z := p.oy+p.h.Storey+k, p.oz+p.h.Min[1]-houseJetty+a
+			if s := p.spot(x-p.ox, y-p.oy, z-p.oz); s.role != houseRoleBrace || s.side != 0 {
 				t.Fatalf("the block %d along and %d up the east wall has role %d on side %d, want a braced panel facing east", a, k, s.role, s.side)
 			}
 			if w.At(x, y, z) == world.Timber {
@@ -176,8 +176,8 @@ func TestTheWindowsAreFramedBarredAndShuttered(t *testing.T) {
 	w, in, _ := stampedKeep(t)
 	p := houseNamed(t, bakers)
 	windows, bars, shut, flowers := 0, 0, 0, 0
-	p.each(func(x, y, z int, s spot) {
-		if s.role != roleWindow {
+	p.each(func(x, y, z int, s houseSpot) {
+		if s.role != houseRoleWindow {
 			return
 		}
 		b := p.dressed(t, w, x, y, z)
@@ -203,7 +203,7 @@ func TestTheWindowsAreFramedBarredAndShuttered(t *testing.T) {
 			switch {
 			case pl.Piece == "house_window_bars":
 				bars++
-			case pl.Piece == shutters[p.style.shutter]:
+			case pl.Piece == houseShutters[p.style.shutter]:
 				shut++
 			case piece.Passable:
 				flowers++
@@ -219,7 +219,7 @@ func TestTheWindowsAreFramedBarredAndShuttered(t *testing.T) {
 		t.Errorf("%d of %d windows have bars", bars, windows)
 	}
 	if shut < windows || shut > 2*windows {
-		t.Errorf("%d shutters for %d windows", shut, windows)
+		t.Errorf("%d houseShutters for %d windows", shut, windows)
 	}
 	if flowers == 0 || flowers >= windows {
 		t.Errorf("%d of %d windows have a box of flowers, want some and not all", flowers, windows)
@@ -233,10 +233,10 @@ func TestTheHouseHasItsStoneFootJoistsGableAndChimney(t *testing.T) {
 	w, _, _ := stampedKeep(t)
 	p := houseNamed(t, bakers)
 	placed := map[string]int{}
-	gableTimber, gablePlaster := 0, 0
+	houseGableTimber, gablePlaster := 0, 0
 	foot := map[detail.Material]int{}
-	p.each(func(x, y, z int, s spot) {
-		if s.role == roleNone {
+	p.each(func(x, y, z int, s houseSpot) {
+		if s.role == houseRoleNone {
 			return
 		}
 		b := p.dressed(t, w, x, y, z)
@@ -252,26 +252,26 @@ func TestTheHouseHasItsStoneFootJoistsGableAndChimney(t *testing.T) {
 		}
 		at := [3]int{x - p.ox, y - p.oy, z - p.oz}
 		switch s.role {
-		case roleFoot:
+		case houseRoleFoot:
 			for m, n := range count {
 				foot[m] += n
 			}
 			if count[detail.Empty] < detail.Cubes {
 				t.Fatalf("the foot at %v has no joint set back: its face is %v", at, count)
 			}
-		case roleJoist:
+		case houseRoleJoist:
 			// The joists' ends, with gaps between; a beam over them.
 			if count[detail.Empty] == 0 || count[detail.Timber] < 24 {
-				t.Fatalf("the jetty at %v shows no joists: its face is %v", at, count)
+				t.Fatalf("the houseJetty at %v shows no joists: its face is %v", at, count)
 			}
-		case roleVerge:
+		case houseRoleVerge:
 			if open(detail.NewContext(w, x, y, z), s.side) && count[detail.TimberDark] != detail.Cubes*detail.Cubes {
 				t.Fatalf("the roof's end at %v has no barge board: its face is %v", at, count)
 			}
-		case roleGable:
-			gableTimber += count[detail.Timber]
+		case houseRoleGable:
+			houseGableTimber += count[detail.Timber]
 			gablePlaster += count[detail.Empty]
-		case roleChimney:
+		case houseRoleChimney:
 			if b.Grid.Count() != detail.Cubes*detail.Cubes*detail.Cubes {
 				t.Fatalf("the chimney at %v is not full blocks", at)
 			}
@@ -286,11 +286,11 @@ func TestTheHouseHasItsStoneFootJoistsGableAndChimney(t *testing.T) {
 	if len(foot) < 4 || 4*foot[detail.Empty] < all || 4*foot[detail.Empty] > 3*all {
 		t.Errorf("the foot is not laid stone by stone: its faces are %v", foot)
 	}
-	if gableTimber == 0 || gablePlaster < 10*gableTimber/2 {
-		t.Errorf("the gables have %d cubes of timber in %d of plaster: want thin timbers across plaster", gableTimber, gablePlaster)
+	if houseGableTimber == 0 || gablePlaster < 10*houseGableTimber/2 {
+		t.Errorf("the gables have %d cubes of timber in %d of plaster: want thin timbers across plaster", houseGableTimber, gablePlaster)
 	}
 	if placed["house_bracket"] < 8 {
-		t.Errorf("%d brackets under the jetty, want one at each post", placed["house_bracket"])
+		t.Errorf("%d brackets under the houseJetty, want one at each post", placed["house_bracket"])
 	}
 	if placed["house_chimney_cap"] != 1 {
 		t.Errorf("%d chimney caps, want 1", placed["house_chimney_cap"])
@@ -303,8 +303,8 @@ func TestTheHouseHasItsStoneFootJoistsGableAndChimney(t *testing.T) {
 			t.Errorf("%d of %s at the baker's house, want 1", placed[name], name)
 		}
 	}
-	if placed[signs[p.style.sign]] != 0 {
-		t.Errorf("the baker hangs %d plain signs beside the bread sign", placed[signs[p.style.sign]])
+	if placed[houseSigns[p.style.sign]] != 0 {
+		t.Errorf("the baker hangs %d plain houseSigns beside the bread sign", placed[houseSigns[p.style.sign]])
 	}
 	t.Logf("the baker's house places %v", placed)
 }
@@ -322,7 +322,7 @@ func TestTheDoorwayStaysOpenWithItsLeavesBesideIt(t *testing.T) {
 	p := houseNamed(t, weavers)
 	placed := map[string]int{}
 	doorway := 0
-	p.each(func(x, y, z int, s spot) {
+	p.each(func(x, y, z int, s houseSpot) {
 		lx, lz := x-p.ox, z-p.oz
 		if y-p.oy < 4 && y >= p.oy && p.door(lx, lz) {
 			doorway++
@@ -333,7 +333,7 @@ func TestTheDoorwayStaysOpenWithItsLeavesBesideIt(t *testing.T) {
 				t.Fatal("a block of the doorway is dressed")
 			}
 		}
-		if s.door == 0 && s.role != roleLintel {
+		if s.door == 0 && s.role != houseRoleLintel {
 			return
 		}
 		for _, pl := range p.dressed(t, w, x, y, z).Places() {
@@ -342,7 +342,7 @@ func TestTheDoorwayStaysOpenWithItsLeavesBesideIt(t *testing.T) {
 			if piece == nil {
 				t.Fatalf("%q is not in data/pieces", pl.Piece)
 			}
-			if !piece.Passable && pl.Piece != "house_doorstep" && s.role != roleWindow {
+			if !piece.Passable && pl.Piece != "house_doorstep" && s.role != houseRoleWindow {
 				t.Errorf("%q by the doorway cannot be passed through", pl.Piece)
 			}
 		}
@@ -365,7 +365,7 @@ func TestTheDoorwayStaysOpenWithItsLeavesBesideIt(t *testing.T) {
 	// The baker's doorway is walled up by its own chimney, in the plan.
 	baker := houseNamed(t, bakers)
 	leaves := 0
-	baker.each(func(x, y, z int, s spot) {
+	baker.each(func(x, y, z int, s houseSpot) {
 		if s.door == 0 || w.At(x, y, z) != s.block {
 			return
 		}
@@ -491,11 +491,11 @@ func TestTheHouseIsInItsBudget(t *testing.T) {
 // braces, gable, flowers, sign and ivy.
 func TestNoTwoHousesMatch(t *testing.T) {
 	_, _, plan := stampedKeep(t)
-	seen := map[style]string{}
+	seen := map[houseStyle]string{}
 	kinds := map[int]bool{}
 	for _, h := range plan.Yard.Houses {
-		s := styleOf(h.Name)
-		if s != styleOf(h.Name) {
+		s := houseStyleOf(h.Name)
+		if s != houseStyleOf(h.Name) {
 			t.Fatalf("%s: its style is not the same twice", h.Name)
 		}
 		s.seed = 0 // the seed alone is not a look
@@ -506,15 +506,15 @@ func TestNoTwoHousesMatch(t *testing.T) {
 		kinds[s.shutter] = true
 	}
 	if len(kinds) < 4 {
-		t.Errorf("the Keep's houses have shutters of %d colours, want most of the %d", len(kinds), len(shutters))
+		t.Errorf("the Keep's houses have houseShutters of %d colours, want most of the %d", len(kinds), len(houseShutters))
 	}
 	// And it shows: the baker's and the weaver's place different pieces.
 	w, _, _ := stampedKeep(t)
 	pieces := func(name string) map[string]bool {
 		p := houseNamed(t, name)
 		out := map[string]bool{}
-		p.each(func(x, y, z int, s spot) {
-			if s.role != roleNone && w.At(x, y, z) == s.block {
+		p.each(func(x, y, z int, s houseSpot) {
+			if s.role != houseRoleNone && w.At(x, y, z) == s.block {
 				for _, pl := range p.dressed(t, w, x, y, z).Places() {
 					out[pl.Piece] = true
 				}
@@ -541,10 +541,23 @@ func TestWhatStandsBeforeAHouseIsShipped(t *testing.T) {
 			t.Errorf("%s stands where a keeper walks and cannot be passed through", name)
 		}
 	}
-	for h, name := range tradeSigns {
-		if lib.Piece(name) == nil {
-			t.Errorf("%s: its sign %s is not in data/pieces", h, name)
+	// Each house that has something of its own is a house of the plan,
+	// and the baker's, the study's front, has its whole kit.
+	_, _, plan := stampedKeep(t)
+	known := map[string]bool{}
+	for _, h := range plan.Yard.Houses {
+		known[h.Name] = true
+	}
+	for name, own := range houseOwns {
+		if !known[name] {
+			t.Errorf("%q is furnished and is not a house of the Keep's plan", name)
 		}
+		if own.sign != "" && lib.Piece(own.sign) == nil {
+			t.Errorf("%s: its sign %s is not in data/pieces", name, own.sign)
+		}
+	}
+	if own := houseOwns[bakers]; own.sign != "sign_bread" || len(own.kit) != 4 {
+		t.Errorf("the baker's house has the sign %q and %d columns of things, want the loaf and 4", own.sign, len(own.kit))
 	}
 }
 
@@ -556,7 +569,7 @@ func TestTheHousesPiecesAreShipped(t *testing.T) {
 		t.Fatal(err)
 	}
 	solid := map[string]bool{"house_window_bars": true, "house_doorstep": true}
-	for _, s := range shutters {
+	for _, s := range houseShutters {
 		solid[s] = true
 	}
 	for _, name := range housePieces() {
@@ -583,7 +596,7 @@ func TestAChangedBlockIsNoLongerTheHouses(t *testing.T) {
 	set := detail.NewSet(keepSite(plan))
 	p := houseNamed(t, bakers)
 	// A block of a braced panel on the east wall.
-	x, y, z := p.ox+p.h.Max[0], p.oy+p.h.Storey+2, p.oz+p.h.Min[1]-jetty+6
+	x, y, z := p.ox+p.h.Max[0], p.oy+p.h.Storey+2, p.oz+p.h.Min[1]-houseJetty+6
 	if r, _ := set.For(w, x, y, z); r == nil || r.Name() != "house" {
 		t.Fatalf("the brace at %d, %d, %d is not the house's", x, y, z)
 	}

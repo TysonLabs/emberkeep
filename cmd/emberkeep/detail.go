@@ -56,7 +56,7 @@ func detailDresser(s *detail.Set) mesh.Dresser {
 	if s == nil {
 		return nil
 	}
-	return s.Dresses
+	return func(w *world.World, x, y, z int) mesh.Dressing { return mesh.Dressing(s.Dressing(w, x, y, z)) }
 }
 
 // chunkBuilder is the ONE function that says how a chunk is meshed, for

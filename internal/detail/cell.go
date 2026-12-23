@@ -162,13 +162,21 @@ func (d *Dressed) Backing(x, y, z int) (m Material, holed bool) {
 // Dress runs the recipes over one cell. It only reads the world. A cell
 // whose chunk holds nothing comes back with Count 0 at once.
 func Dress(w *world.World, s *Set, cell Cell) *Dressed {
-	return dress(w, s, cell, true, nil)
+	return dress(w, s, cell, true, false, nil)
+}
+
+// DressAt is Dress for a level: at Coarse the blocks of a recipe that is
+// PlainWhenCoarse are not dressed. They count as the whole plain blocks
+// the client draws for them there.
+func DressAt(w *world.World, s *Set, cell Cell, level Level) *Dressed {
+	return dress(w, s, cell, true, level == Coarse, nil)
 }
 
 // dress is Dress. Without rim only the cell's own blocks are dressed,
 // which is enough for its pieces. stop, if not nil, is asked for each
-// layer of blocks, and a true answer gives nil.
-func dress(w *world.World, s *Set, cell Cell, rim bool, stop func() bool) *Dressed {
+// layer of blocks, and a true answer gives nil. coarse leaves the blocks
+// of a recipe that is PlainWhenCoarse as plain blocks.
+func dress(w *world.World, s *Set, cell Cell, rim, coarse bool, stop func() bool) *Dressed {
 	d := &Dressed{Cell: cell, stop: stop}
 	ch := cell.Chunk()
 	if s == nil || w.Chunk(ch[0], ch[1], ch[2]) == nil {
@@ -188,6 +196,9 @@ func dress(w *world.World, s *Set, cell Cell, rim bool, stop func() bool) *Dress
 				wx, wy, wz := o[0]+x, o[1]+y, o[2]+z
 				i := dressedIndex(x, y, z)
 				r, c := s.For(w, wx, wy, wz)
+				if r != nil && coarse && plainWhenCoarse(r) {
+					r = nil
+				}
 				if r == nil {
 					if !world.InWorld(wx, wy, wz) {
 						continue

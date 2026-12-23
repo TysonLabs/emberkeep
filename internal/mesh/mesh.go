@@ -77,10 +77,17 @@ func (m *Mesh) VertexCount() int { return len(m.Positions) / 3 }
 // Split says a Dresser was given. The cells of a chunk whose mesh was
 // made without one (Split false) must not be drawn: every face is in
 // Opaque, and detail over them would fight with them.
+//
+// Near holds, in the same eight parts, the faces of the dressed blocks
+// that are drawn in detail only at 6 cm and finer (DressedNear): draw a
+// cell's part of Near while the cell is drawn plain, as its part of
+// Dressed, AND while its detail is the coarse one, which leaves these
+// blocks out. Faces of Dressed and of Near are never joined together.
 type ChunkMesh struct {
 	Opaque  Mesh
 	Water   Mesh
 	Dressed [DressedParts]Mesh
+	Near    [DressedParts]Mesh
 	Split   bool
 }
 
@@ -100,17 +107,35 @@ func DressedPart(x, y, z int) int {
 	return x/half | y/half<<1 | z/half<<2
 }
 
-// DressedVertices is how many vertices the eight parts of Dressed hold.
+// DressedVertices is how many vertices the eight parts of Dressed and of
+// Near hold.
 func (m *ChunkMesh) DressedVertices() int {
 	n := 0
 	for i := range m.Dressed {
-		n += m.Dressed[i].VertexCount()
+		n += m.Dressed[i].VertexCount() + m.Near[i].VertexCount()
 	}
 	return n
 }
 
+// Dressing is at which levels fine detail is drawn for a block
+// (detail.Dressing has the same values).
+type Dressing uint8
+
+// The dressings.
+const (
+	// NotDressed is a block drawn as today: its faces go to Opaque.
+	NotDressed Dressing = iota
+	// DressedAll is a block drawn in detail at every level: its faces go
+	// to Dressed.
+	DressedAll
+	// DressedNear is a block drawn in detail at 6 cm and finer, and as
+	// the plain block at 12 cm: its faces go to Near.
+	DressedNear
+)
+
 // Dresser reports whether fine detail is drawn for the whole opaque block
-// at (x, y, z) of w, in world blocks (detail.Set.Dresses is one). w is the
+// at (x, y, z) of w, in world blocks, and at which levels (detail.Set.Dressing
+// is one). w is the
 // world being meshed, which is not always the game's: the workshop's
 // chunk is meshed from a copy without its hidden layers, and the answer
 // must be about that copy. It is asked from the meshing workers, so it
@@ -120,7 +145,7 @@ func (m *ChunkMesh) DressedVertices() int {
 // Its answer for a block may depend only on that block and the six
 // blocks that touch its sides. An edit meshes again the chunks of those
 // (build.ChunksOf), and no others.
-type Dresser func(w *world.World, x, y, z int) bool
+type Dresser func(w *world.World, x, y, z int) Dressing
 
 type vec [3]float32
 

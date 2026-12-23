@@ -113,6 +113,8 @@ func (v *detailView) draw(s *scene, flow float32) {
 	}
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.flowTime, []float32{0}, rl.ShaderUniformFloat)
+	// The palette's alpha is each material's grain (detail.Grain).
+	rl.SetShaderValue(shader, s.grain, []float32{1}, rl.ShaderUniformFloat)
 	for _, dc := range v.now {
 		for i := range dc.shell {
 			rl.DrawMesh(dc.shell[i], v.material, dc.at)
@@ -121,11 +123,33 @@ func (v *detailView) draw(s *scene, flow float32) {
 			rl.DrawMesh(dc.pieces[i], v.material, dc.at)
 		}
 		st.cells++
-		st.quads += dc.quads()
+		st.quads += dc.shellQuads + dc.pieceQuads
 		st.calls += len(dc.shell) + len(dc.pieces)
+		for side := range dc.sheets {
+			if len(dc.sheets[side]) == 0 || v.joins(dc, side) {
+				continue
+			}
+			for i := range dc.sheets[side] {
+				rl.DrawMesh(dc.sheets[side][i], v.material, dc.at)
+			}
+			st.quads += dc.sheetQuads[side]
+			st.calls += len(dc.sheets[side])
+		}
 	}
+	rl.SetShaderValue(shader, s.grain, []float32{0}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.flowTime, []float32{flow}, rl.ShaderUniformFloat)
 	v.now = v.now[:0]
+}
+
+// joins reports whether the cell next to dc on a side is drawn in detail
+// with the same shell: a recess then runs on from one into the other, and
+// the sheets that close dc on that side are not drawn (detail.CellMesh's
+// Sheets). Any other neighbour, plain, coarser, finer or not there, has
+// them drawn: every cell is closed by itself.
+func (v *detailView) joins(dc *detailCell, side int) bool {
+	n := &detail.Sides[side].Normal
+	next := v.cells[detail.Cell{dc.cell[0] + n[0], dc.cell[1] + n[1], dc.cell[2] + n[2]}]
+	return next.shown() && detail.SameShell(next.level, dc.level)
 }
 
 // detailStats is what detail cost, for F3's line and -bench.

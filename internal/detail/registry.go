@@ -207,3 +207,32 @@ func (s *Set) Dresses(w *world.World, x, y, z int) bool {
 	r, _ := s.For(w, x, y, z)
 	return r != nil
 }
+
+// Dressing is at which levels detail is drawn for a block: the values
+// of mesh.Dressing (a test in internal/mesh holds the two equal; this
+// package cannot import that one).
+type Dressing uint8
+
+// The dressings.
+const (
+	// NotDressed is a block drawn as today.
+	NotDressed Dressing = iota
+	// DressedAll is a block drawn in detail at every level.
+	DressedAll
+	// DressedNear is a block drawn in detail at Fine and Full, and as
+	// the plain block at Coarse: its recipe is PlainWhenCoarse.
+	DressedNear
+)
+
+// Dressing is Dresses with the levels. The client hands it to the chunk
+// mesher as its mesh.Dresser.
+func (s *Set) Dressing(w *world.World, x, y, z int) Dressing {
+	r, _ := s.For(w, x, y, z)
+	switch {
+	case r == nil:
+		return NotDressed
+	case plainWhenCoarse(r):
+		return DressedNear
+	}
+	return DressedAll
+}

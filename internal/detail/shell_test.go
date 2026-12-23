@@ -3,30 +3,12 @@ package detail
 import (
 	"fmt"
 	"math"
-	"os"
 	"reflect"
 	"sync"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
-
-// TestMain turns the shell's joins OFF for this package's tests, and each
-// test of the joins turns them on for itself (JoinShell).
-//
-// Why: three tests of the contract in detail_test.go, which is not the
-// mesher's file to change, count the quads of the first, plain mesher:
-// one for every cube face (TestTheShellOfAFloorHasOnlyTheFacesThatShow,
-// TestABlockWithoutDetailShowsThroughAGap,
-// TestTheFaceOnABorderIsDrawnByTheCellWithTheGap). With joins a floor is
-// 6 quads, not 36,864. Until those three count cube faces and not quads,
-// they hold for the shell with each face on its own, and the tests here
-// hold the same things, and the others of detail_test.go, with joins on
-// (TestTheContractHoldsWithJoins). The game always joins.
-func TestMain(m *testing.M) {
-	joinShell = false
-	os.Exit(m.Run())
-}
 
 // JoinShell turns the shell's joins on or off until the test ends. It is
 // exported for the tests with the game's own light in meshbench_test.go.
@@ -349,10 +331,10 @@ func TestAJoinedShellLooksAsItsCubesDo(t *testing.T) {
 		for _, light := range []Light{FlatLight{}, stageAt(6, 4, 8)} {
 			for _, level := range []Level{Fine, Coarse} {
 				d := Dress(w, SampleSet(), SampleCell)
+				JoinShell(t, false)
 				each := meshShell(d, light, level)
 				JoinShell(t, true)
 				joined := meshShell(d, light, level)
-				JoinShell(t, false)
 				worst, err := SameLook(joined, each, level)
 				if err != nil {
 					t.Fatalf("%s, %T, %v: %v", name, light, level, err)

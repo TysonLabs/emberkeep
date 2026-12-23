@@ -5,7 +5,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// roofing dresses every block of roof tile and of slate, the Keep's roofs
+// rooftile dresses every block of roof tile and of slate, the Keep's roofs
 // and what players build: the tiles are laid in courses across the slope,
 // each course a groove one small cube deep from the next, the tiles of a
 // course half a tile along from those of the course below, and one tile
@@ -14,39 +14,39 @@ import (
 //
 // The colours are one small cube deep over the roof's own colour, and the
 // grooves one cube wide: at 12 cm a roof is one flat colour.
-type roofing struct{}
+type rooftile struct{}
 
-func init() { detail.RegisterBlock(roofing{}, world.RoofTile, world.Slate) }
+func init() { detail.RegisterBlock(rooftile{}, world.RoofTile, world.Slate) }
 
-func (roofing) Name() string { return "rooftile" }
+func (rooftile) Name() string { return "rooftile" }
 
-func (roofing) Claims(*detail.Context) bool { return true }
+func (rooftile) Claims(*detail.Context) bool { return true }
 
-func (roofing) Dress(c *detail.Context, out *detail.Block) { dressRoof(c, &out.Grid) }
+func (rooftile) Dress(c *detail.Context, out *detail.Block) { rooftileDress(c, &out.Grid) }
 
 var (
-	slateLight = detail.Define(detail.MaterialDef{Name: "rooftile.slate_light", RGB: [3]uint8{102, 110, 126}})
-	slateDark  = detail.Define(detail.MaterialDef{Name: "rooftile.slate_dark", RGB: [3]uint8{68, 75, 90}})
+	rooftileSlateLight = detail.Define(detail.MaterialDef{Name: "rooftile.slate_light", RGB: [3]uint8{102, 110, 126}})
+	rooftileSlateDark  = detail.Define(detail.MaterialDef{Name: "rooftile.slate_dark", RGB: [3]uint8{68, 75, 90}})
 )
 
-// tiling is how one kind of roof is laid: its colours, and the size of a
+// rooftileTiling is how one kind of roof is laid: its colours, and the size of a
 // tile in small cubes, up the slope and along the ridge.
-type tiling struct {
+type rooftileTiling struct {
 	body, light, dark detail.Material
 	course, wide      int
 }
 
-func tilingOf(b world.BlockID) tiling {
+func rooftileTilingOf(b world.BlockID) rooftileTiling {
 	if b == world.Slate {
-		return tiling{detail.Slate, slateLight, slateDark, 3, 6}
+		return rooftileTiling{detail.Slate, rooftileSlateLight, rooftileSlateDark, 3, 6}
 	}
-	return tiling{detail.RoofTile, detail.RoofTileLit, detail.RoofTileDim, 4, 4}
+	return rooftileTiling{detail.RoofTile, detail.RoofTileLit, detail.RoofTileDim, 4, 4}
 }
 
-// slopeAxis gives the level axis a roof climbs along at c: 0 (east and
+// rooftileSlope gives the level axis a roof climbs along at c: 0 (east and
 // west) or 2. A stepped roof has a block of its own kind a step up or
 // down on that axis; a flat one climbs across its rows.
-func slopeAxis(c *detail.Context) int {
+func rooftileSlope(c *detail.Context) int {
 	x := c.Same(1, 1, 0) || c.Same(-1, 1, 0) || c.Same(1, -1, 0) || c.Same(-1, -1, 0)
 	z := c.Same(0, 1, 1) || c.Same(0, 1, -1) || c.Same(0, -1, 1) || c.Same(0, -1, -1)
 	if x != z {
@@ -61,11 +61,11 @@ func slopeAxis(c *detail.Context) int {
 	return 0
 }
 
-// dressRoof fills g as a block of a roof.
-func dressRoof(c *detail.Context, g *detail.Grid) {
-	t := tilingOf(c.Block)
+// rooftileDress fills g as a block of a roof.
+func rooftileDress(c *detail.Context, g *detail.Grid) {
+	t := rooftileTilingOf(c.Block)
 	g.Fill(t.body)
-	slope := slopeAxis(c)
+	slope := rooftileSlope(c)
 	ridge := 2 - slope
 	at := [3]int{c.X * detail.Cubes, c.Y * detail.Cubes, c.Z * detail.Cubes}
 	// tile gives the colour of the tile at r along the ridge in course k.

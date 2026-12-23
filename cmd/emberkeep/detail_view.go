@@ -28,6 +28,15 @@ type detailCell struct {
 	// (detail.Remake), and the quads they hold.
 	shell, pieces          []rl.Mesh
 	shellQuads, pieceQuads int
+	// sheets are the shell's sheets at the cell's border, by the side
+	// the next cell is on (detail.CellMesh.Sheets): a side's are drawn
+	// only while that cell is not drawn in detail with the same shell.
+	sheets     [6][]rl.Mesh
+	sheetQuads [6]int
+	// far says the cell has blocks that are in detail at every level
+	// (its part of mesh.ChunkMesh.Dressed has faces). A cell without is
+	// never made Coarse: there would be nothing in it.
+	far bool
 	// sig is the signature of the blocks the meshes were made from
 	// (detailSignature): what an edit near is checked against.
 	sig uint64
@@ -57,7 +66,13 @@ type detailCell struct {
 func (c *detailCell) shown() bool { return c != nil && c.level != detail.Plain && len(c.shell) > 0 }
 
 // quads is how many quads the cell holds on the card.
-func (c *detailCell) quads() int { return c.shellQuads + c.pieceQuads }
+func (c *detailCell) quads() int {
+	n := c.shellQuads + c.pieceQuads
+	for _, q := range c.sheetQuads {
+		n += q
+	}
+	return n
+}
 
 // stale reports whether the cell's meshes are of an older light.
 func (c *detailCell) stale() bool { return c.built != c.version }
@@ -202,16 +217,16 @@ func (v *detailView) dresser(l look) mesh.Dresser {
 	return detailDresser(v.in.Set)
 }
 
-// source tells the view what a chunk's new mesh says of one cell: has is
-// whether its part of Dressed has faces. It gives the cell to draw in
-// place of that part, or nil for a cell with nothing to dress, of which
-// nothing is kept.
-func (v *detailView) source(c detail.Cell, has bool) *detailCell {
+// source tells the view what a chunk's new mesh says of one cell: far is
+// whether its part of Dressed has faces, and near whether its part of
+// Near has. It gives the cell to draw in place of those parts, or nil for
+// a cell with nothing to dress, of which nothing is kept.
+func (v *detailView) source(c detail.Cell, far, near bool) *detailCell {
 	if v == nil {
 		return nil
 	}
 	dc := v.cells[c]
-	if !has {
+	if !far && !near {
 		if dc != nil {
 			v.forget1(dc)
 			delete(v.cells, c)
@@ -223,7 +238,19 @@ func (v *detailView) source(c detail.Cell, has bool) *detailCell {
 		dc = &detailCell{cell: c, chunk: c.Chunk(), at: rl.MatrixTranslate(float32(o[0]), float32(o[1]), float32(o[2]))}
 		v.cells[c] = dc
 	}
+	dc.far = far
 	return dc
+}
+
+// levelOf gives the level a cell is to be drawn at, dist blocks from the
+// eye (detail.Policy.LevelAt): Plain in place of Coarse for a cell whose
+// blocks are all plain at Coarse (detail.PlainWhenCoarse).
+func (v *detailView) levelOf(dc *detailCell, dist float64) detail.Level {
+	l := v.policy.LevelAt(dist, dc.level)
+	if l == detail.Coarse && !dc.far {
+		return detail.Plain
+	}
+	return l
 }
 
 // hold notes chunks a placed block's pop holds back from being meshed.
@@ -385,6 +412,13 @@ func (v *detailView) freeParts(dc *detailCell, parts detail.Parts) {
 		}
 		v.quads -= dc.shellQuads
 		dc.shell, dc.shellQuads = nil, 0
+		for s := range dc.sheets {
+			for i := range dc.sheets[s] {
+				v.card.free(&dc.sheets[s][i])
+			}
+			v.quads -= dc.sheetQuads[s]
+			dc.sheets[s], dc.sheetQuads[s] = nil, 0
+		}
 	}
 	if parts&detail.PartPieces != 0 {
 		for i := range dc.pieces {
@@ -449,7 +483,7 @@ func (v *detailView) want(eye [3]float64, seen func(detail.Cell) bool, blocked f
 			continue
 		}
 		dist := dc.cell.Distance(eye)
-		level := v.policy.LevelAt(dist, dc.level)
+		level := v.levelOf(dc, dist)
 		if level == detail.Plain {
 			continue
 		}
@@ -518,7 +552,7 @@ func (v *detailView) trim(eye [3]float64) {
 			continue
 		}
 		dist := dc.cell.Distance(eye)
-		if v.policy.LevelAt(dist, dc.level) == detail.Plain {
+		if v.levelOf(dc, dist) == detail.Plain {
 			v.forget1(dc)
 			continue
 		}

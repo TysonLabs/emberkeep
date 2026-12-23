@@ -113,6 +113,11 @@ type sheller struct {
 	// lo and hi bound what is written.
 	mask   [shellSize * shellSize]Material
 	lo, hi [2]int
+	// sheet is a second mask of the slice: the sheets across a recess
+	// that runs on over the cell's border (backing), which are kept
+	// apart from the shell (CellMesh.Sheets). sheeted says it has any.
+	sheet   [shellSize * shellSize]Material
+	sheeted bool
 
 	// vert is the light of the cube corners of the slice, packed, and
 	// ahead the cubes that stand in front of the slice, a bit a cube
@@ -132,6 +137,7 @@ type sheller struct {
 	glows         [MaxMaterials]uint8
 	own           []int32
 	out           []Quad
+	sheets        [len(Sides)][]Quad
 	cubeStep      [3]int
 	blockStep     [3]int
 }
@@ -177,6 +183,25 @@ var shellers = sync.Pool{New: func() any { return new(sheller) }}
 //   - The quads come in the same order every time: by side, then by
 //     slice, then by row.
 func meshShell(d *Dressed, light Light, level Level) []Quad {
+	shell, sheets := meshShellParts(d, light, level)
+	for i := range sheets {
+		shell = append(shell, sheets[i]...)
+	}
+	return shell
+}
+
+// meshShellParts is meshShell with the sheets kept apart, by the side of
+// the cell they are on (an index into Sides: the way to the next cell).
+//
+// A sheet is the face of a dressed block of the NEXT cell, seen through
+// an Empty cube of this cell where the next cell's cube is Empty too: a
+// recess that runs on over the border (a panel set back, a joint). It is
+// needed only while the next cell is not drawn in detail at the same
+// fineness, to close the cell by itself; when it is, the recess runs on
+// and the sheet would stand across it, one small cube deep, as a mark
+// every 16 blocks. So the client draws a side's sheets only then
+// (docs/detail.md, "The sheets at a cell's border").
+func meshShellParts(d *Dressed, light Light, level Level) (shell []Quad, sheets [len(Sides)][]Quad) {
 	sh := shellers.Get().(*sheller)
 	defer func() {
 		sh.d, sh.light = nil, nil
@@ -188,15 +213,19 @@ func meshShell(d *Dressed, light Light, level Level) []Quad {
 	sh.start(d, light, level)
 	for side := range Sides {
 		if !sh.meshSide(side) {
-			return nil
+			return nil, sheets
 		}
 	}
-	if len(sh.out) == 0 {
-		return nil
+	if len(sh.out) > 0 {
+		shell = make([]Quad, len(sh.out))
+		copy(shell, sh.out)
 	}
-	out := make([]Quad, len(sh.out))
-	copy(out, sh.out)
-	return out
+	for i := range sh.sheets {
+		if len(sh.sheets[i]) > 0 {
+			sheets[i] = append([]Quad(nil), sh.sheets[i]...)
+		}
+	}
+	return shell, sheets
 }
 
 // start reads the cell: what each block of it and of its rim is, and its
@@ -211,6 +240,9 @@ func (sh *sheller) start(d *Dressed, light Light, level Level) {
 	sh.cubeStep = [3]int{1, sh.n * sh.n, sh.n}
 	sh.blockStep = [3]int{1, dressedSide * dressedSide, dressedSide}
 	sh.out, sh.coarse = sh.out[:0], sh.coarse[:0]
+	for i := range sh.sheets {
+		sh.sheets[i] = sh.sheets[i][:0]
+	}
 	sh.lightPlane = -1
 	n := sh.n
 	if level == Coarse {
@@ -420,12 +452,19 @@ func (sh *sheller) backing(u, v int, gaps []Material, to int, its []Material, fr
 		c := cv * sv
 		for cu := 0; cu < n; cu++ {
 			if gaps[to+c] == Empty {
+				any = true
+				if its != nil && its[from+c] == Empty {
+					// The recess runs on into the next cell: a sheet.
+					sh.sheet[row+cu] = base
+					sh.sheeted = true
+					c += su
+					continue
+				}
 				m := base
-				if its != nil && its[from+c] != Empty {
+				if its != nil {
 					m = its[from+c]
 				}
 				sh.mask[row+cu] = m
-				any = true
 			}
 			c += su
 		}
@@ -447,9 +486,20 @@ func (sh *sheller) join() {
 		sh.vertGen, sh.aheadGen = [shellVerts * shellVerts]uint32{}, [dressedSide * dressedSide]uint32{}
 		sh.gen = 1
 	}
+	sh.joinMask(sh.mask[:], &sh.out)
+	if sh.sheeted {
+		// The sheets of a slice look back into the cell from the block
+		// behind it: the next cell is the other way.
+		sh.joinMask(sh.sheet[:], &sh.sheets[Opposite(sh.side)])
+		sh.sheeted = false
+	}
+}
+
+// joinMask is join for one mask of the slice, adding its quads to out.
+func (sh *sheller) joinMask(mask []Material, out *[]Quad) {
 	size := sh.size
 	for v := sh.lo[1]; v < sh.hi[1]; v++ {
-		row := sh.mask[v*size : v*size+size]
+		row := mask[v*size : v*size+size]
 		for u := sh.lo[0]; u < sh.hi[0]; u++ {
 			m := row[u]
 			if m == Empty {
@@ -466,7 +516,7 @@ func (sh *sheller) join() {
 				}
 			grow:
 				for v+high < sh.hi[1] {
-					next := sh.mask[(v+high)*size+u:]
+					next := mask[(v+high)*size+u:]
 					for k := 0; k < wide; k++ {
 						if next[k] != m {
 							break grow
@@ -479,9 +529,9 @@ func (sh *sheller) join() {
 				}
 			}
 			for dv := 0; dv < high; dv++ {
-				clear(sh.mask[(v+dv)*size+u : (v+dv)*size+u+wide])
+				clear(mask[(v+dv)*size+u : (v+dv)*size+u+wide])
 			}
-			sh.add(u, v, wide, high, m, glows)
+			*out = append(*out, sh.quad(u, v, wide, high, m, glows))
 		}
 	}
 }
@@ -537,20 +587,19 @@ func (sh *sheller) turned(u, v, wide, high int) (ub, vb, su, sv int) {
 	return ub, vb, su, sv
 }
 
-// add adds the quad of a rectangle of faces of the slice.
-func (sh *sheller) add(u, v, wide, high int, m Material, glows bool) {
+// quad gives the quad of a rectangle of faces of the slice.
+func (sh *sheller) quad(u, v, wide, high int, m Material, glows bool) Quad {
 	q := Quad{Side: uint8(sh.side), W: uint16(wide * sh.unit), H: uint16(high * sh.unit), Mat: m}
 	q.At[sh.axis], q.At[sh.ua], q.At[sh.va] = int16(sh.plane*sh.unit), int16(u*sh.unit), int16(v*sh.unit)
 	if glows {
 		q.Light = [4]Code{SelfLit, SelfLit, SelfLit, SelfLit}
-		sh.out = append(sh.out, q)
-		return
+		return q
 	}
 	ub, vb, su, sv := sh.turned(u, v, wide, high)
 	for i, c := range [4][2]int{{0, 0}, {1, 0}, {1, 1}, {0, 1}} {
 		q.Light[i] = whole(sh.vertex(ub+su*wide*c[0], vb+sv*high*c[1]))
 	}
-	sh.out = append(sh.out, q)
+	return q
 }
 
 // The light of a cube corner is packed as three numbers of ten bits: the

@@ -86,6 +86,14 @@ type CellMesh struct {
 	Blocks, Faces int
 	// Shell is the faces of the small cubes.
 	Shell []Quad
+	// Sheets are the faces that close a recess which runs on over the
+	// cell's border, by the side of the cell they are on (an index into
+	// Sides: the way to the next cell). They are part of the shell
+	// (PartShell), and kept apart because the client draws a side's
+	// sheets only while the next cell on that side is not drawn in
+	// detail at the same fineness (SameShell): with both drawn, the
+	// recess runs on and a sheet would stand across it.
+	Sheets [len(Sides)][]Quad
 	// Pieces is the faces of the placed pieces: at Full every voxel, at
 	// Fine each piece at half fineness, at Coarse none.
 	Pieces []Quad
@@ -93,13 +101,29 @@ type CellMesh struct {
 	// ready for the graphics card (Vertices), made when
 	// Inputs.PaletteRows is set.
 	ShellArrays, PieceArrays []Arrays
+	// SheetArrays are Sheets as vertex arrays, side by side.
+	SheetArrays [len(Sides)][]Arrays
 	// Missing is how many placements named a piece the Library does not
 	// have. It is 0 in a correct build of the game.
 	Missing int
 }
 
 // Quads is how many quads the mesh holds: what Policy.MaxQuads counts.
-func (m *CellMesh) Quads() int { return len(m.Shell) + len(m.Pieces) }
+func (m *CellMesh) Quads() int { return len(m.Shell) + len(m.Pieces) + m.SheetQuads() }
+
+// SheetQuads is how many quads the sheets of all six sides hold.
+func (m *CellMesh) SheetQuads() int {
+	n := 0
+	for i := range m.Sheets {
+		n += len(m.Sheets[i])
+	}
+	return n
+}
+
+// SameShell reports whether two levels draw the same shell: Full and
+// Fine do. Two cells side by side that are both drawn in detail with the
+// same shell need no sheets between them (CellMesh.Sheets).
+func SameShell(a, b Level) bool { return a != Plain && a.shell() == b.shell() }
 
 // Job is one cell to build in a BuildChunk: the level, and the parts of
 // it that are wanted (Remake(the level the client holds, Level)).
@@ -168,7 +192,7 @@ func buildCell(w *world.World, in Inputs, j Job, stop func() bool, light func() 
 		return out
 	}
 	// The pieces need only the cell's own blocks.
-	d := dress(w, in.Set, j.Cell, j.Parts&PartShell != 0, stop)
+	d := dress(w, in.Set, j.Cell, j.Parts&PartShell != 0, j.Level == Coarse, stop)
 	if d == nil {
 		return nil
 	}
@@ -177,7 +201,7 @@ func buildCell(w *world.World, in Inputs, j Job, stop func() bool, light func() 
 		return out
 	}
 	if j.Parts&PartShell != 0 {
-		out.Shell = meshShell(d, light(), j.Level)
+		out.Shell, out.Sheets = meshShellParts(d, light(), j.Level)
 		if d.Stopped() {
 			return nil
 		}
@@ -194,6 +218,9 @@ func buildCell(w *world.World, in Inputs, j Job, stop func() bool, light func() 
 	}
 	if in.PaletteRows > 0 {
 		out.ShellArrays, out.PieceArrays = Vertices(out.Shell, in.PaletteRows), Vertices(out.Pieces, in.PaletteRows)
+		for i := range out.Sheets {
+			out.SheetArrays[i] = Vertices(out.Sheets[i], in.PaletteRows)
+		}
 	}
 	return out
 }

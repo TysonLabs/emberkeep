@@ -503,7 +503,7 @@ func TestAFramesUploadsStayWithinTheBudget(t *testing.T) {
 		f.v.build = bigBuild(quads)
 		cells := []detail.Cell{{0, 2, 0}, {1, 2, 0}, {0, 2, 1}, {2, 2, 0}}
 		for _, c := range cells {
-			f.v.source(c, true)
+			f.v.source(c, true, false)
 		}
 		eye := [3]float64{8, 40, 8}
 		budget := f.v.policy.UploadBytes
@@ -739,7 +739,7 @@ func TestTheBudgetFreesTheFarthestAndDoesNotMakeThemAgain(t *testing.T) {
 	f.v.policy.MaxQuads = 250                                          // two cells of 100, and not a third
 	cells := []detail.Cell{{0, 2, 0}, {2, 2, 0}, {4, 2, 0}, {6, 2, 0}} // 32 blocks apart along x
 	for _, c := range cells {
-		f.v.source(c, true)
+		f.v.source(c, true, false)
 	}
 	eye := [3]float64{8, 40, 8}
 	f.settle(eye)
@@ -895,7 +895,7 @@ func TestANilViewIsDetailOff(t *testing.T) {
 	v.unload()
 	v.close()
 	v.enter(worldgen.New(1, 1), true)
-	if v.dresser(lit) != nil || v.source(detail.Cell{}, true) != nil || v.holding() || !v.settled() || v.takeAgain() || v.want([3]float64{}, nil, nil) != nil {
+	if v.dresser(lit) != nil || v.source(detail.Cell{}, true, false) != nil || v.holding() || !v.settled() || v.takeAgain() || v.want([3]float64{}, nil, nil) != nil {
 		t.Fatal("a nil view does something")
 	}
 	if v.attach(rl.Shader{}) != nil || v.drew(3) != 0 || !strings.Contains(v.line(), "off") {
@@ -1015,5 +1015,139 @@ func TestF3AndTheBenchCountDetail(t *testing.T) {
 	f.v.setQuality(detail.Off)
 	if !strings.Contains(b.report(f.v), "detail off") {
 		t.Error("the bench does not say detail is off")
+	}
+}
+
+// slabs is a recipe of the tests' own that is plain at Coarse: every
+// block of stone, whole, in detail only at 6 cm and finer.
+type slabs struct{}
+
+func (slabs) Name() string                { return "test_slabs" }
+func (slabs) Claims(*detail.Context) bool { return true }
+func (slabs) PlainWhenCoarse() bool       { return true }
+func (slabs) Dress(_ *detail.Context, out *detail.Block) {
+	out.Grid.Fill(detail.Stone)
+}
+
+// TestABlockThatIsPlainWhenCoarseCostsNothingPastFine: the faces of such
+// a block are in the chunk's Near parts. A cell that has only such blocks
+// is never made Coarse; a cell that has others too is made Coarse without
+// them, and their plain faces stay drawn under it.
+func TestABlockThatIsPlainWhenCoarseCostsNothingPastFine(t *testing.T) {
+	f := newDetailFixture(t, detail.High)
+	f.v.in.Set = detail.NewSetOf(map[world.BlockID]detail.Recipe{world.Planks: boards{}, world.Stone: slabs{}})
+	chunk := [3]int{0, 1, 0}
+	// One cell of stone alone, and one of stone with a strip of planks.
+	for x := 4; x < 12; x++ {
+		for z := 4; z < 12; z++ {
+			f.w.Set(x, 40, z, world.Stone)
+			f.w.Set(x, 40, z+16, world.Stone)
+		}
+		f.w.Set(x, 41, 24, world.Planks)
+	}
+	f.mesh(chunk)
+	alone, mixed := detail.CellOf(4, 40, 4), detail.CellOf(4, 40, 20)
+	d := &f.s.chunks[f.s.where[chunk]]
+	pa, pm := mesh.DressedPart(4, 40-world.ChunkSize, 4), mesh.DressedPart(4, 40-world.ChunkSize, 20)
+	if d.dressed[pa].VertexCount != 0 || d.near[pa].VertexCount == 0 || d.nearFaces[pa] == 0 {
+		t.Fatalf("the cell of stone alone: %d vertices in Dressed and %d in Near, want none and some", d.dressed[pa].VertexCount, d.near[pa].VertexCount)
+	}
+	if d.dressed[pm].VertexCount == 0 || d.near[pm].VertexCount == 0 {
+		t.Fatalf("the mixed cell: %d vertices in Dressed and %d in Near, want some of both", d.dressed[pm].VertexCount, d.near[pm].VertexCount)
+	}
+	a, m := f.v.cells[alone], f.v.cells[mixed]
+	if a == nil || m == nil || a.far || !m.far {
+		t.Fatalf("the cells: %v (far %v) and %v (far %v)", a != nil, a != nil && a.far, m != nil, m != nil && m.far)
+	}
+	// Inside Fine's reach both are in detail, the stone too.
+	f.settle([3]float64{8 + 60, 40, 16})
+	if !a.shown() || a.level != detail.Fine || !m.shown() || m.level != detail.Fine {
+		t.Fatalf("at 60 blocks: the cells are %v and %v", a.level, m.level)
+	}
+	if want := detail.Build(f.w, f.v.in, mixed, detail.Fine); m.quads() != want.Quads() || want.Blocks != 64+8 {
+		t.Errorf("the mixed cell at Fine: %d quads, want %d of %d blocks", m.quads(), want.Quads(), want.Blocks)
+	}
+	// Past it the cell of stone alone is plain, with nothing on the card,
+	// and is not asked for; the mixed one is Coarse, of its planks alone.
+	f.count()
+	f.settle([3]float64{8 + 150, 40, 16})
+	if a.shown() || a.level != detail.Plain || a.quads() != 0 {
+		t.Errorf("at 150 blocks the cell of stone alone is %v with %d quads, want plain", a.level, a.quads())
+	}
+	want := detail.Build(f.w, f.v.in, mixed, detail.Coarse)
+	if !m.shown() || m.level != detail.Coarse || m.quads() != want.Quads() || want.Blocks != 8 {
+		t.Errorf("at 150 blocks the mixed cell is %v with %d quads, want coarse with %d of %d blocks", m.level, m.quads(), want.Quads(), want.Blocks)
+	}
+	if n := f.built.Load(); n != 1 {
+		t.Errorf("%d cells were built for Coarse, want the mixed one alone", n)
+	}
+	if f.v.quads != m.quads() {
+		t.Errorf("%d quads held, want the mixed cell's %d", f.v.quads, m.quads())
+	}
+}
+
+// dips is a recipe of the tests' own with a recess that runs on from
+// block to block: planks with the top layer of small cubes gone.
+type dips struct{}
+
+func (dips) Name() string                { return "test_dips" }
+func (dips) Claims(*detail.Context) bool { return true }
+func (dips) Dress(c *detail.Context, out *detail.Block) {
+	out.Grid.Fill(detail.Plank)
+	if c.Open(0, 1, 0) {
+		out.Grid.Box([3]int{0, detail.Cubes - 1, 0}, [3]int{detail.Cubes, detail.Cubes, detail.Cubes}, detail.Empty)
+	}
+}
+
+// TestSheetsAreDrawnOnlyTowardsACellThatIsNotInDetail: a recess that runs
+// on over a cell's border is closed by sheets in both cells
+// (detail.CellMesh.Sheets). They are on the card, and counted, but a
+// side's are drawn only while the cell on that side is not drawn in
+// detail with the same shell: so a set-back panel has no strip across it
+// every 16 blocks, and a cell beside a plain one still has no hole.
+func TestSheetsAreDrawnOnlyTowardsACellThatIsNotInDetail(t *testing.T) {
+	f := newDetailFixture(t, detail.High)
+	f.v.in.Set = detail.NewSetOf(map[world.BlockID]detail.Recipe{world.Planks: dips{}})
+	f.floor(8, 23, 40, 4, 11) // over the border of two cells, at x = 16
+	f.mesh([3]int{0, 1, 0})
+	west, east := f.v.cells[detail.CellOf(8, 40, 4)], f.v.cells[detail.CellOf(16, 40, 4)]
+	f.settle([3]float64{16, 44, 8})
+	if !west.shown() || !east.shown() {
+		t.Fatal("the two cells are not in detail")
+	}
+	want := detail.Build(f.w, f.v.in, west.cell, detail.Full)
+	if len(west.sheets[0]) == 0 || west.sheetQuads[0] != len(want.Sheets[0]) || west.sheetQuads[0] == 0 || len(east.sheets[1]) == 0 {
+		t.Fatalf("the west cell has %d meshes of %d sheet quads on its east side (want %d quads), the east cell %d meshes on its west", len(west.sheets[0]), west.sheetQuads[0], len(want.Sheets[0]), len(east.sheets[1]))
+	}
+	if west.quads() != want.Quads() || f.v.quads != west.quads()+east.quads() {
+		t.Errorf("the west cell holds %d quads, want %d with its sheets; %d held in all", west.quads(), want.Quads(), f.v.quads)
+	}
+	if !f.v.joins(west, 0) || !f.v.joins(east, 1) {
+		t.Error("two cells in detail side by side: the sheets between them are drawn")
+	}
+	if f.v.joins(west, 1) || f.v.joins(west, 2) {
+		t.Error("a side with no cell in detail: its sheets are not drawn")
+	}
+	// The east cell at another fineness, or plain: the west cell's sheets
+	// are drawn again.
+	east.level = detail.Coarse
+	if f.v.joins(west, 0) {
+		t.Error("the next cell is coarse: the sheets towards it are not drawn")
+	}
+	east.level = detail.Fine // Full and Fine have one shell
+	if !f.v.joins(west, 0) {
+		t.Error("the next cell is fine and this one full: the sheets between them are drawn")
+	}
+	live := f.card.live
+	f.v.forget([]detail.Cell{east.cell})
+	if f.v.joins(west, 0) {
+		t.Error("the next cell is plain: the sheets towards it are not drawn")
+	}
+	if f.card.live >= live || east.quads() != 0 {
+		t.Errorf("a forgotten cell keeps %d quads; %d meshes on the card, %d before", east.quads(), f.card.live, live)
+	}
+	f.v.forget([]detail.Cell{west.cell})
+	if f.card.live != 0 || f.v.quads != 0 {
+		t.Errorf("with both forgotten: %d meshes on the card and %d quads held", f.card.live, f.v.quads)
 	}
 }

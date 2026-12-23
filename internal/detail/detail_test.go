@@ -151,8 +151,9 @@ func TestBuildIsTheSameEveryTime(t *testing.T) {
 	}
 }
 
-// The first mesher's face budget for a flat floor: what it draws is
-// counted exactly, so a change that draws hidden faces fails here.
+// The cube faces a flat floor shows are counted exactly, whatever quads
+// the mesher joins them into, so a change that draws hidden faces fails
+// here.
 func TestTheShellOfAFloorHasOnlyTheFacesThatShow(t *testing.T) {
 	w := floor(world.Stone)
 	in := Inputs{Set: NewSetOf(map[world.BlockID]Recipe{world.Stone: full{"stone", testRed}})}
@@ -160,11 +161,11 @@ func TestTheShellOfAFloorHasOnlyTheFacesThatShow(t *testing.T) {
 	// and stands alone.
 	const across = CellSize * Cubes
 	want := 2*across*across + 4*across*Cubes
-	if got := len(Build(w, in, floorCell, Fine).Shell); got != want {
-		t.Errorf("fine: %d quads, want %d", got, want)
+	if got := CubeFaces(Build(w, in, floorCell, Fine).Shell, Fine); got != want {
+		t.Errorf("fine: %d cube faces, want %d", got, want)
 	}
-	if got := len(Build(w, in, floorCell, Coarse).Shell); got != want/4 {
-		t.Errorf("coarse: %d quads, want %d", got, want/4)
+	if got := CubeFaces(Build(w, in, floorCell, Coarse).Shell, Coarse); got != want/4 {
+		t.Errorf("coarse: %d cube faces, want %d", got, want/4)
 	}
 	// A quad is inside its cell, and its corners run round its side.
 	for _, q := range Build(w, in, floorCell, Fine).Shell {
@@ -202,7 +203,7 @@ func TestABlockWithoutDetailShowsThroughAGap(t *testing.T) {
 	backing := 0
 	for _, q := range Build(w, in, floorCell, Fine).Shell {
 		if q.Mat == BaseOf(world.Dirt) {
-			backing++
+			backing += CubeFaces([]Quad{q}, Fine)
 			if q.Side != 0 { // it looks east, at the gap
 				t.Errorf("backing quad %+v looks along side %d, want 0 (+X)", q, q.Side)
 			}
@@ -211,7 +212,7 @@ func TestABlockWithoutDetailShowsThroughAGap(t *testing.T) {
 	// The raised stone block's top layer is gone: Cubes cubes of it lie
 	// against the dirt block.
 	if backing != Cubes {
-		t.Errorf("%d backing quads, want %d", backing, Cubes)
+		t.Errorf("%d cube faces of backing, want %d", backing, Cubes)
 	}
 }
 
@@ -313,6 +314,26 @@ func TestMaterials(t *testing.T) {
 	}
 	if !BaseOf(world.LitWindow).Def().Glow {
 		t.Error("a lit window's base material does not glow")
+	}
+	// The grain: its strength in the low six bits, the axis of streaks
+	// over them, and in the palette's alpha as 255 less it, so a flat
+	// material is opaque.
+	if Speckle(12) != 12 || Speckle(99) != MaxGrain || Speckle(-1) != 0 || Streaks(0, 5) != 1<<6|5 || Streaks(2, 99) != 3<<6|MaxGrain {
+		t.Error("Speckle and Streaks do not pack a grain as the shader reads it")
+	}
+	if Timber.Def().Grain>>6 != 2 || TimberEast.Def().Grain>>6 != 1 || TimberSouth.Def().Grain>>6 != 3 || TimberEast.Def().RGB != Timber.Def().RGB {
+		t.Error("timber's grain runs up, timber_east's east and timber_south's south, on one colour")
+	}
+	table.Lock()
+	pix, wide, _ := palette() // Palette, without ending the defining of materials for the other tests
+	table.Unlock()
+	for _, m := range []Material{Plaster, Timber, GlassLit, Empty} {
+		if got, want := pix[(int(m)/wide*wide+int(m)%wide)*4+3], 255-uint8(m.Def().Grain); got != want {
+			t.Errorf("%s: the palette's alpha is %d, want %d", m.Def().Name, got, want)
+		}
+	}
+	if GlassLit.Def().Grain != 0 || Plaster.Def().Grain == 0 {
+		t.Error("lit glass is flat, and plaster has a grain")
 	}
 }
 
@@ -527,7 +548,7 @@ func TestTheFaceOnABorderIsDrawnByTheCellWithTheGap(t *testing.T) {
 				if q.Mat != testRed {
 					t.Errorf("a face on the border has material %v, want the cube's own", q.Mat.Def().Name)
 				}
-				n++
+				n += CubeFaces([]Quad{q}, Fine)
 			}
 		}
 		return n
@@ -544,6 +565,129 @@ func TestTheFaceOnABorderIsDrawnByTheCellWithTheGap(t *testing.T) {
 	if n := count(gap, 1, 0); n != 0 {
 		t.Errorf("the cell with the gaps draws %d of its own faces against the next cell's block, want 0", n)
 	}
+}
+
+// A recess that runs on over a cell's border (a panel set back, a joint)
+// is closed, in each of the two cells, by a sheet across it: the face of
+// the next cell's block. The sheets are not in the Shell. They are kept
+// by the side they are on, so that the client can leave them out where
+// the next cell is drawn in detail too, and the recess runs on with no
+// mark across it every 16 blocks.
+func TestARecessOverABorderIsClosedByASheetKeptApart(t *testing.T) {
+	// A wall of stone, one thick and three high, runs east through the
+	// border of two cells.
+	w := new(world.World)
+	o := floorCell.Origin()
+	for x := 4; x < CellSize+12; x++ {
+		for y := 2; y < 5; y++ {
+			w.Set(o[0]+x, o[1]+y, o[2]+5, world.Stone)
+		}
+	}
+	east := Cell{floorCell[0] + 1, floorCell[1], floorCell[2]}
+	base := BaseOf(world.Stone)
+	// At 12 cm a recess of one small cube is gone: there it is two deep.
+	for level, deep := range map[Level]int{Fine: 1, Coarse: 2} {
+		in := Inputs{Set: NewSetOf(map[world.BlockID]Recipe{world.Stone: grooved{full{"stone", testRed}, deep, true}}), PaletteRows: 1}
+		a, b := Build(w, in, floorCell, level), Build(w, in, east, level)
+		// The wall runs east through the border of the two cells, and
+		// every block of it is set back on its north and south sides and
+		// its top: three strips of recess, each one cube deep, cross the
+		// border. Each cell has their sheets on the side of the other.
+		for _, c := range []struct {
+			m     *CellMesh
+			side  int
+			plane int16
+		}{{a, 0, CellSize * Voxels}, {b, 1, 0}} {
+			sheets := c.m.Sheets[c.side]
+			if len(sheets) == 0 {
+				t.Fatalf("%v: cell %v has no sheet on side %d, where its recess runs on into the next cell", level, c.m.Cell, c.side)
+			}
+			for _, q := range sheets {
+				if int(q.Side) != Opposite(c.side) || q.At[0] != c.plane || q.Mat != base {
+					t.Errorf("%v: sheet %+v of cell %v: want it on the border (x = %d), looking back into the cell, in the next block's base material", level, q, c.m.Cell, c.plane)
+				}
+			}
+			for _, q := range c.m.Shell {
+				if q.At[0] == c.plane && int(q.Side) == Opposite(c.side) && q.Mat == base {
+					t.Errorf("%v: the shell of cell %v holds a sheet: %+v", level, c.m.Cell, q)
+				}
+			}
+			n := 0
+			for _, arr := range c.m.SheetArrays[c.side] {
+				n += arr.Quads()
+			}
+			if n != len(sheets) {
+				t.Errorf("%v: the vertex arrays of the sheets hold %d quads of %d", level, n, len(sheets))
+			}
+		}
+		// Both cells have the gap at the same cubes: the same sheets.
+		if x, y := CubeFaces(a.Sheets[0], level), CubeFaces(b.Sheets[1], level); x != y || x == 0 {
+			t.Errorf("%v: %d cube faces of sheet on one side of the border and %d on the other", level, x, y)
+		}
+		if a.Quads() != len(a.Shell)+len(a.Pieces)+a.SheetQuads() || a.SheetQuads() < len(a.Sheets[0]) {
+			t.Errorf("%v: Quads does not count the sheets", level)
+		}
+		// With the sheets the cell is closed by itself, as before.
+		d := DressAt(w, in.Set, floorCell, level)
+		all := append([]Quad(nil), a.Shell...)
+		for i := range a.Sheets {
+			all = append(all, a.Sheets[i]...)
+		}
+		checkClosed(t, w, d, level, all)
+	}
+	if !SameShell(Full, Fine) || !SameShell(Coarse, Coarse) || SameShell(Fine, Coarse) || SameShell(Plain, Plain) || SameShell(Fine, Plain) {
+		t.Error("SameShell: Full and Fine draw one shell, Coarse its own, Plain none")
+	}
+}
+
+// farPlain is full, and plain at Coarse.
+type farPlain struct{ full }
+
+func (farPlain) PlainWhenCoarse() bool { return true }
+
+// A recipe that is PlainWhenCoarse dresses its blocks at 6 cm only: at
+// Coarse they are the whole plain blocks the client draws for them, so
+// they give no quads, and a dressed block beside one shows its side
+// through a gap as backing.
+func TestABlockThatIsPlainWhenCoarseIsNotDressedAtCoarse(t *testing.T) {
+	w := floor(world.Stone)
+	o := floorCell.Origin()
+	// A row of dirt lies along the floor's middle, dressed at every
+	// level with its outer layers gone.
+	for x := 0; x < CellSize; x++ {
+		w.Set(o[0]+x, o[1], o[2]+8, world.Dirt)
+	}
+	set := NewSetOf(map[world.BlockID]Recipe{
+		world.Stone: farPlain{full{"stone", testRed}},
+		world.Dirt:  grooved{full{"dirt", Iron}, 2, true},
+	})
+	if got := set.Dressing(w, o[0], o[1], o[2]); got != DressedNear {
+		t.Errorf("a block of a recipe that is plain at Coarse is %v, want DressedNear", got)
+	}
+	if got := set.Dressing(w, o[0], o[1], o[2]+8); got != DressedAll {
+		t.Errorf("a block of any other recipe is %v, want DressedAll", got)
+	}
+	if got := set.Dressing(w, o[0], o[1]+3, o[2]); got != NotDressed {
+		t.Errorf("air is %v, want NotDressed", got)
+	}
+	in := Inputs{Set: set}
+	fine, coarse := Build(w, in, floorCell, Fine), Build(w, in, floorCell, Coarse)
+	if fine.Blocks != CellSize*CellSize {
+		t.Errorf("at Fine %d blocks are dressed, want all %d", fine.Blocks, CellSize*CellSize)
+	}
+	if coarse.Blocks != CellSize {
+		t.Errorf("at Coarse %d blocks are dressed, want the %d of dirt", coarse.Blocks, CellSize)
+	}
+	for _, q := range coarse.Shell {
+		if q.Mat == testRed {
+			t.Fatalf("at Coarse there is a quad of the stone's detail: %+v", q)
+		}
+	}
+	// The dirt's north and south sides meet the stone, which hides them
+	// in the chunk's mesh; its cubes there are whole (the sides are not
+	// open), so nothing shows of the stone. The cell is closed.
+	checkClosed(t, w, DressAt(w, set, floorCell, Coarse), Coarse, coarse.Shell)
+	checkClosed(t, w, DressAt(w, set, floorCell, Fine), Fine, fine.Shell)
 }
 
 // After an edit the client forgets the cells of CellsNear, and keeps the

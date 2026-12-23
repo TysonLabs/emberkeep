@@ -140,6 +140,10 @@ in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
 uniform float flowTime; // how far flowing water's streaks have moved, in tiles (0 to 1)
+// 1 while fine detail is drawn (#459): the texture is then detail's
+// palette, and its alpha is each material's grain (detail.Grain), not a
+// transparency.
+uniform float grain;
 // The hour's light (#400): the colours of the sky's and the sun's light
 // for a code of 1, the glow's, and a face that glows itself (mesh.LightCode);
 // coded says the colours are codes (a lit chunk); dayTint is what other
@@ -153,6 +157,48 @@ uniform vec3 dayTint;
 // SHADOW
 // GLOW
 out vec4 finalColor;
+// A number from the place of a cell of the world's grid, the same every
+// time and on every card.
+uint grainHash(vec3 c) {
+    uint h = uint(int(c.x)) * 0x9E3779B1u ^ uint(int(c.y)) * 0xC2B2AE3Du ^ uint(int(c.z)) * 0x85EBCA77u;
+    h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15;
+    return h;
+}
+// The grain of a material of fine detail at a point of a face: a little
+// lighter or darker for each 3 cm voxel of the world's grid, in four
+// shades, and again in patches four voxels across; along one axis the
+// voxels are drawn out into streaks, the grain of wood. It costs no faces
+// and never moves, because it is counted on the world's grid. It fades
+// out where a voxel is smaller than a pixel, and the patches a little
+// later. code is detail.Grain: the strength in its low six bits, in
+// 255ths, and over them 0 for speckle or 1, 2 and 3 for streaks along x,
+// y and z.
+float grainOf(int code, vec3 world) {
+    vec3 fn = normalize(cross(dFdx(world), dFdy(world)));
+    vec3 q = world * 16.0 - fn * 0.5; // inside the voxel behind the face
+    float span = max(length(dFdx(world)), length(dFdy(world))) * 16.0; // voxels a pixel
+    float near = 1.0 - smoothstep(0.6, 1.5, span);
+    float far = 1.0 - smoothstep(2.4, 6.0, span);
+    if (far <= 0.0) {
+        return 1.0;
+    }
+    int kind = code / 64;
+    vec3 c = floor(q);
+    vec3 big = floor(q / 4.0);
+    if (kind > 0) {
+        int ax = kind - 1;
+        float along = c[ax];
+        c[ax] = 0.0;
+        float start = float(grainHash(c) >> 9 & 15u);
+        c[ax] = 1.0 + floor((along + start) / 11.0);
+        big = floor(q / 2.0);
+        big[ax] = 0.0;
+    }
+    float fineShade = float(grainHash(c) >> 8 & 3u) / 1.5 - 1.0;
+    float patchShade = float(grainHash(big + vec3(7.0, 3.0, 5.0)) >> 8 & 3u) / 1.5 - 1.0;
+    float strength = float(code - kind * 64) / 255.0;
+    return 1.0 + strength * (fineShade * near + 0.6 * patchShade * far);
+}
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
@@ -175,7 +221,15 @@ void main() {
     // Back to the face's own tile on a joined face (see blockVertexShader).
     vec2 uv = fragTexCoord - vec2(%s, %s) * floor(fragRepeat);
     // FLOW
-    vec4 color = textureLod(texture0, uv, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
+    vec4 texel = textureLod(texture0, uv, clamp(level, 0.0, %d.0));
+    if (grain > 0.5) {
+        int code = int(floor((1.0 - texel.a) * 255.0 + 0.5));
+        texel.a = 1.0;
+        if (code > 0) {
+            texel.rgb = min(texel.rgb * grainOf(code, fragWorld), vec3(1.0));
+        }
+    }
+    vec4 color = texel * colDiffuse * lit;
     if (shadowTint.a > 0.0) {
         // The character's shadow falls only on faces the sun reaches. The
         // way a face points is found from how the place changes across it.
@@ -267,9 +321,15 @@ type drawn struct {
 	// (mesh.ChunkMesh.Dressed, #459), one mesh a cell, and cells the cell
 	// of each that has any (detail_view.go). A cell is drawn either as
 	// its detail or as its part here, never both.
+	//
+	// near is the plain faces of the blocks that are in detail only at
+	// 6 cm and finer (mesh.ChunkMesh.Near): drawn while the cell is plain
+	// and while its detail is the coarse one.
 	dressed   [mesh.DressedParts]rl.Mesh
+	near      [mesh.DressedParts]rl.Mesh
 	cells     [mesh.DressedParts]*detailCell
 	partFaces [mesh.DressedParts]int
+	nearFaces [mesh.DressedParts]int
 	faces     int
 }
 
@@ -478,6 +538,7 @@ type scene struct {
 	// keepHall is the Keep's great cavern, for its haze.
 	keepHall keepHall
 	flowTime int32 // the shader's flowTime (flowShader)
+	grain    int32 // the shader's grain: 1 while fine detail is drawn
 	windLoc  int32 // the shader's wind (alive.go)
 	atlas    rl.Texture2D
 	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
@@ -575,6 +636,7 @@ func newScene() (*scene, error) {
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
 		hallLoc:     [3]int32{rl.GetShaderLocation(shader, "hall"), rl.GetShaderLocation(shader, "hallBottom"), rl.GetShaderLocation(shader, "hallLight")},
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
+		grain:       rl.GetShaderLocation(shader, "grain"),
 		windLoc:     rl.GetShaderLocation(shader, "wind"),
 		farZoneLoc:  rl.GetShaderLocation(shader, "farZone"),
 		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
@@ -719,7 +781,8 @@ func (s *scene) free(d *drawn) {
 	}
 	for i := range d.dressed {
 		gpumesh.Free(&d.dressed[i])
-		d.partFaces[i] = 0
+		gpumesh.Free(&d.near[i])
+		d.partFaces[i], d.nearFaces[i] = 0, 0
 	}
 	s.faces -= d.faces
 	d.faces = 0
@@ -791,15 +854,14 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 	// without a Dresser (Split false) has none, so none of its cells is
 	// made or drawn: all its faces are in Opaque.
 	for k, cell := range detail.CellsOf(c) {
-		part := &m.Dressed[k]
-		has := m.Split && part.VertexCount() > 0
-		d.cells[k] = s.detail.source(cell, has)
-		if !has {
+		part, near := &m.Dressed[k], &m.Near[k]
+		d.cells[k] = s.detail.source(cell, m.Split && part.VertexCount() > 0, m.Split && near.VertexCount() > 0)
+		if !m.Split {
 			continue
 		}
-		d.dressed[k] = upload(part)
-		d.partFaces[k] = part.VertexCount() / 6
-		d.faces += d.partFaces[k]
+		d.dressed[k], d.near[k] = upload(part), upload(near)
+		d.partFaces[k], d.nearFaces[k] = part.VertexCount()/6, near.VertexCount()/6
+		d.faces += d.partFaces[k] + d.nearFaces[k]
 	}
 	s.faces += d.faces
 }
@@ -969,17 +1031,33 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 		// Each cell that has dressed blocks: its detail, when it holds
 		// any, or else its part of Dressed, today's drawing.
+		// The blocks that are in detail only at 6 cm and finer are drawn
+		// plain under a coarse cell too.
 		for k := range d.dressed {
-			if d.dressed[k].VertexCount == 0 {
+			far, near := d.dressed[k].VertexCount > 0, d.near[k].VertexCount > 0
+			if !far && !near {
 				continue
 			}
 			if c := d.cells[k]; c.shown() {
 				s.detail.show(c)
 				s.drawn -= d.partFaces[k]
-				continue
+				if !near {
+					continue
+				}
+				if c.level != detail.Coarse {
+					s.drawn -= d.nearFaces[k]
+					continue
+				}
+				far = false
 			}
-			plainParts++
-			rl.DrawMesh(d.dressed[k], s.material, d.at)
+			if far {
+				plainParts++
+				rl.DrawMesh(d.dressed[k], s.material, d.at)
+			}
+			if near {
+				plainParts++
+				rl.DrawMesh(d.near[k], s.material, d.at)
+			}
 		}
 	}
 	s.detail.draw(s, float32(moved))

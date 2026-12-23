@@ -28,12 +28,12 @@ func TestARoofIsLaidInCourses(t *testing.T) {
 			}
 		}
 		c := detail.NewContext(w, 903, 74, 902)
-		if a := slopeAxis(c); a != 0 {
+		if a := rooftileSlope(c); a != 0 {
 			t.Fatalf("%v: the roof climbs along axis %d, want 0 (east)", b, a)
 		}
 		out := detail.NewBlock(903, 74, 902)
-		roofing{}.Dress(c, out)
-		tl := tilingOf(b)
+		rooftile{}.Dress(c, out)
+		tl := rooftileTilingOf(b)
 		seen := map[detail.Material]bool{}
 		grooves := 0
 		for x := 0; x < detail.Cubes; x++ {
@@ -67,7 +67,7 @@ func TestARoofIsLaidInCourses(t *testing.T) {
 		// its top, and the lowest row of its riser stands on plaster and
 		// is not cut either.
 		under := detail.NewBlock(903, 73, 902)
-		roofing{}.Dress(detail.NewContext(w, 903, 73, 902), under)
+		rooftile{}.Dress(detail.NewContext(w, 903, 73, 902), under)
 		for i := 0; i < detail.Cubes*detail.Cubes; i++ {
 			if under.Grid.At(i&7, 7, i>>3) == detail.Empty && i&7 > 0 {
 				t.Fatalf("%v: a block under another has a groove in its top", b)
@@ -80,7 +80,7 @@ func TestARoofIsLaidInCourses(t *testing.T) {
 		for z := 900; z < 906; z++ {
 			for i := 0; i < 6; i++ {
 				o := detail.NewBlock(900+i, 71+i, z)
-				roofing{}.Dress(detail.NewContext(w, 900+i, 71+i, z), o)
+				rooftile{}.Dress(detail.NewContext(w, 900+i, 71+i, z), o)
 				for k := 0; k < detail.Cubes*detail.Cubes; k++ {
 					seen[o.Grid.At(k&7, 7, k>>3)] = true
 				}

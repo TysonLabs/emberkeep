@@ -37,12 +37,12 @@ func TestDressedBlocksFacesGoToTheirOwnMesh(t *testing.T) {
 		t.Fatal("without a Dresser the Dressed mesh is not empty")
 	}
 	asked := 0
-	m := BuildLitWith(w, cx, cy, cz, func(_ *world.World, x, y, z int) bool {
+	m := BuildLitWith(w, cx, cy, cz, func(_ *world.World, x, y, z int) Dressing {
 		asked++
 		if w.PartAt(x, y, z) != nil {
 			t.Errorf("asked about a parted block at %d, %d, %d", x, y, z)
 		}
-		return w.At(x, y, z) == world.Brick
+		return bricks(w, x, y, z)
 	})
 	if asked == 0 {
 		t.Fatal("the Dresser was not asked")
@@ -67,6 +67,56 @@ func TestDressedBlocksFacesGoToTheirOwnMesh(t *testing.T) {
 	}
 }
 
+// bricks is a Dresser that dresses brick at every level.
+func bricks(w *world.World, x, y, z int) Dressing {
+	if w.At(x, y, z) == world.Brick {
+		return DressedAll
+	}
+	return NotDressed
+}
+
+// The faces of a block that is in detail only at 6 cm and finer go to
+// Near, the others to Dressed, and none of the two kinds are joined:
+// under a coarse cell the client draws Near's and not Dressed's.
+func TestNearBlocksFacesAreKeptApart(t *testing.T) {
+	if uint8(NotDressed) != uint8(detail.NotDressed) || uint8(DressedAll) != uint8(detail.DressedAll) || uint8(DressedNear) != uint8(detail.DressedNear) {
+		t.Fatal("mesh.Dressing and detail.Dressing do not have the same values")
+	}
+	w, cx, cy, cz := stage()
+	oy := cy * world.ChunkSize
+	all := BuildLitWith(w, cx, cy, cz, bricks)
+	// The wall's lower two rows are in detail only near.
+	m := BuildLitWith(w, cx, cy, cz, func(w *world.World, x, y, z int) Dressing {
+		d := bricks(w, x, y, z)
+		if d != NotDressed && y-oy < 3 {
+			d = DressedNear
+		}
+		return d
+	})
+	// 8 long, 4 high, 1 thick: each kind has two rows of both sides and
+	// of both ends; the top is the upper rows'.
+	if got, want := area(&m.Near[0]), float64(2*8*2+2*2); got != want {
+		t.Errorf("Near covers %v block faces, want %v", got, want)
+	}
+	if got, want := area(&m.Dressed[0]), float64(2*8*2+2*2+8); got != want {
+		t.Errorf("Dressed covers %v block faces, want %v", got, want)
+	}
+	if got, want := area(&m.Near[0])+area(&m.Dressed[0]), area(&all.Dressed[0]); got != want {
+		t.Errorf("the two kinds cover %v block faces, want the %v of one kind", got, want)
+	}
+	if m.Opaque.VertexCount() != all.Opaque.VertexCount() {
+		t.Errorf("Opaque has %d vertices, want %d: it holds no dressed face of either kind", m.Opaque.VertexCount(), all.Opaque.VertexCount())
+	}
+	for v := 0; v < m.Near[0].VertexCount(); v++ {
+		if y := m.Near[0].Positions[3*v+1]; y > 3 {
+			t.Fatalf("Near has a vertex at y = %v, in the rows that are dressed at every level", y)
+		}
+	}
+	if got := m.DressedVertices(); got != m.Dressed[0].VertexCount()+m.Near[0].VertexCount() {
+		t.Errorf("DressedVertices is %d, want the two parts' %d", got, m.Dressed[0].VertexCount()+m.Near[0].VertexCount())
+	}
+}
+
 // Each cell's dressed faces are in its own part of Dressed, so the client
 // can draw detail for one cell and plain blocks for the next: no face is
 // joined across the border of two cells.
@@ -78,7 +128,7 @@ func TestDressedFacesAreKeptByCell(t *testing.T) {
 			w.Set(ox+x, oy+y, oz+10, world.Brick)
 		}
 	}
-	m := BuildLitWith(w, cx, cy, cz, func(w *world.World, x, y, z int) bool { return w.At(x, y, z) == world.Brick })
+	m := BuildLitWith(w, cx, cy, cz, bricks)
 	// 12 long now; each cell has its length of both sides and the top,
 	// and its own end.
 	if got, want := area(&m.Dressed[0]), float64(2*8*4+4+8); got != want {
@@ -100,11 +150,11 @@ func TestDressedFacesAreKeptByCell(t *testing.T) {
 	// The world the Dresser is asked about is the one being meshed.
 	other := new(world.World)
 	other.Set(ox+3, oy+3, oz+3, world.Brick)
-	BuildLitWith(other, cx, cy, cz, func(got *world.World, x, y, z int) bool {
+	BuildLitWith(other, cx, cy, cz, func(got *world.World, x, y, z int) Dressing {
 		if got != other {
 			t.Fatal("the Dresser was handed another world than the one meshed")
 		}
-		return false
+		return NotDressed
 	})
 }
 
@@ -288,7 +338,7 @@ func TestThePartsOfDressedAreDetailsCells(t *testing.T) {
 	// exactly when its cell has no dressed block to draw.
 	w, cx, cy, cz := stage()
 	set := detail.NewSetOf(map[world.BlockID]detail.Recipe{world.Brick: brick{}})
-	m := BuildLitWith(w, cx, cy, cz, set.Dresses)
+	m := BuildLitWith(w, cx, cy, cz, func(w *world.World, x, y, z int) Dressing { return Dressing(set.Dressing(w, x, y, z)) })
 	for i, c := range detail.CellsOf([3]int{cx, cy, cz}) {
 		built := detail.Build(w, detail.Inputs{Set: set}, c, detail.Fine)
 		if (m.Dressed[i].VertexCount() > 0) != (built.Blocks > 0) {

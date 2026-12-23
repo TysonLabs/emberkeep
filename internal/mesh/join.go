@@ -42,8 +42,9 @@ type blockFace struct {
 	alpha  uint8
 	colour [2][2][3]uint8
 	// part is 0, or for a face of a dressed block 1 more than its part
-	// of ChunkMesh.Dressed: faces of two cells are never equal, so they
-	// are never joined.
+	// of ChunkMesh.Dressed, and DressedParts more again for one of
+	// ChunkMesh.Near: faces of two cells, or of the two kinds, are
+	// never equal, so they are never joined.
 	part uint8
 }
 
@@ -133,7 +134,7 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 		s := &sides[i]
 		na, ra, ua := axisOf(s.normal), axisOf(s.right), axisOf(s.up)
 		for depth := 0; depth < n; depth++ {
-			anyOpaque, anyWater, anyDress := false, false, false
+			anyOpaque, anyWater, anyDress, anyNear := false, false, false, false
 			for v := 0; v < n; v++ {
 				for u := 0; u < n; u++ {
 					opaque[v][u], water[v][u], dress[v][u] = blockFace{}, blockFace{}, blockFace{}
@@ -150,11 +151,18 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 							continue
 						}
 						f := blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(w, b, x, y, z), colour: light(cell, s)}
-						if dressed != nil && dressed(w, x, y, z) {
-							f.part = uint8(DressedPart(cell[0], cell[1], cell[2])) + 1
-							dress[v][u] = f
-							anyDress = true
-							continue
+						if dressed != nil {
+							if d := dressed(w, x, y, z); d != NotDressed {
+								f.part = uint8(DressedPart(cell[0], cell[1], cell[2])) + 1
+								if d == DressedNear {
+									f.part += DressedParts
+									anyNear = true
+								} else {
+									anyDress = true
+								}
+								dress[v][u] = f
+								continue
+							}
 						}
 						opaque[v][u] = f
 						anyOpaque = true
@@ -183,7 +191,10 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 				out.Water.join(&water, s, depth, na, ra, ua)
 			}
 			if anyDress {
-				joinParts(&out.Dressed, &dress, s, depth, na, ra, ua)
+				joinParts(&out.Dressed, 1, &dress, s, depth, na, ra, ua)
+			}
+			if anyNear {
+				joinParts(&out.Near, 1+DressedParts, &dress, s, depth, na, ra, ua)
 			}
 		}
 	}
@@ -192,7 +203,7 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 // joinParts is join for the faces of dressed blocks: each goes to the
 // part of Dressed its cell has. A slice holds the faces of at most four
 // cells.
-func joinParts(parts *[DressedParts]Mesh, plane *[world.ChunkSize][world.ChunkSize]blockFace, s *side, depth, na, ra, ua int) {
+func joinParts(parts *[DressedParts]Mesh, first uint8, plane *[world.ChunkSize][world.ChunkSize]blockFace, s *side, depth, na, ra, ua int) {
 	const n = world.ChunkSize
 	var seen [DressedParts]bool
 	for v := 0; v < n; v += n / DressedCells {
@@ -211,7 +222,7 @@ func joinParts(parts *[DressedParts]Mesh, plane *[world.ChunkSize][world.ChunkSi
 		for v := 0; v < n; v++ {
 			for u := 0; u < n; u++ {
 				one[v][u] = blockFace{}
-				if plane[v][u].part == uint8(i)+1 {
+				if plane[v][u].part == uint8(i)+first {
 					one[v][u] = plane[v][u]
 					any = true
 				}
