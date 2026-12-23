@@ -376,7 +376,7 @@ Delver, Wright).
   numbers are in `data/weapons/weapons.json` (`draw`), to tune in the
   playtest.
 - **The fire staff's Burning Ground is cast** (#342). After the spot is
-  picked, the staff is raised over a cast bar of 0.7 s (the `staff-cast`
+  picked, the staff is lifted from the ground over a cast bar of 0.7 s (the `staff-cast`
   clip's hit), and the flames start when it is full: the server lands
   the spot at the same moment. The walk slows while casting. A dodge
   roll during the cast cancels it, and its wait is given back, as for a

@@ -63,6 +63,10 @@ type Action struct {
 	// long. A Wide of 0 makes a sector.
 	Reach, Arc, Wide float64
 	Armed            bool
+	// Steps says the clip moves the feet itself, as a lunge or a crouch
+	// does (#478): they are not planted where they were while it plays
+	// (ik.go). It is set in the code, as the hit's shape is.
+	Steps bool
 }
 
 // Phase is a part of an action.
