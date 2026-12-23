@@ -3,12 +3,14 @@ package main
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"math"
 	"os"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // -quest ID -quest-step N starts the game's own server with the keeper on
@@ -71,4 +73,17 @@ func mustQuestFlags(join string) {
 		os.Stderr.WriteString("emberkeep: " + err.Error() + "\n")
 		os.Exit(2)
 	}
+}
+
+// placeLine tells where the player stands, as a quest file's place says it
+// (docs/quests.md): F3 shows it to who writes one.
+func placeLine(l worldgen.Land, realm int, pos [3]float64) string {
+	switch realm {
+	case proto.Land:
+		x, y, z := l.KeepOrigin()
+		return fmt.Sprintf("in the Keep's numbers: %.1f, %.1f, %.1f", pos[0]-float64(x), pos[1]-float64(y), pos[2]-float64(z))
+	case proto.Grounds:
+		return fmt.Sprintf("in the grounds: %.1f, %.1f, %.1f", pos[0], pos[1], pos[2])
+	}
+	return ""
 }

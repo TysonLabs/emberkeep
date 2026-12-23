@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // -quest and -quest-step put the keeper on that step before the game joins,
@@ -54,6 +55,20 @@ func TestStartingOnAQuest(t *testing.T) {
 		startQuest, startQuestStep = c.quest, c.step
 		if err := checkQuestFlags(c.join); (err == nil) != c.ok {
 			t.Errorf("%+v: %v", c, err)
+		}
+	}
+}
+
+// F3 shows a place as a quest file says it.
+func TestPlaceLine(t *testing.T) {
+	l := worldgen.New(3, 1)
+	for realm, want := range map[int]string{
+		proto.Land:     "in the Keep's numbers: 20.0, 64.0, -40.0",
+		proto.Grounds:  "in the grounds: 916.0, 372.0, 856.0",
+		proto.Workshop: "",
+	} {
+		if got := placeLine(l, realm, [3]float64{916, 372, 856}); got != want {
+			t.Errorf("world %d: %q, want %q", realm, got, want)
 		}
 	}
 }

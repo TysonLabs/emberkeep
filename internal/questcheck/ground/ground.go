@@ -1,4 +1,8 @@
-package questcheck
+// Package ground is where a keeper can walk, for the quest checker (#465,
+// internal/questcheck). It is a package of its own because it makes a land
+// and a server, which the playground may not reach (internal/boundary):
+// cmd/questtool and the tests walk, and the playground's -validate does not.
+package ground
 
 import (
 	"fmt"
@@ -22,9 +26,9 @@ type Ground struct {
 	plot          float64 // from a hearth to the nearest edge of its land
 }
 
-// NewGround makes a land and walks all of its Keep. It takes a second or
+// New makes a land and walks all of its Keep. It takes a second or
 // two.
-func NewGround() (*Ground, error) {
+func New() (*Ground, error) {
 	s, err := server.New(server.Config{Seed: 1, Capacity: 1})
 	if err != nil {
 		return nil, err
@@ -33,7 +37,7 @@ func NewGround() (*Ground, error) {
 	land := s.Land()
 	x, z, ok := land.KeepLanding()
 	if !ok {
-		return nil, fmt.Errorf("questcheck: the Keep has no way in")
+		return nil, fmt.Errorf("ground: the Keep has no way in")
 	}
 	g := &Ground{secrets: land.KeepSecrets()}
 	gx, gz := land.Grid().Centre(hexgrid.Hex{})

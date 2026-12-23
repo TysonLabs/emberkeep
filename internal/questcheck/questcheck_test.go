@@ -13,11 +13,12 @@ import (
 	"testing/fstest"
 
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/questcheck/ground"
 )
 
-var theGround = sync.OnceValues(NewGround)
+var theGround = sync.OnceValues(ground.New)
 
-func ground(t *testing.T) *Ground {
+func walked(t *testing.T) Ground {
 	t.Helper()
 	g, err := theGround()
 	if err != nil {
@@ -39,7 +40,7 @@ func game(t *testing.T) Known {
 // broken quest in a pull request.
 func TestTheGamesQuests(t *testing.T) {
 	k := game(t)
-	k.Ground = ground(t)
+	k.Ground = walked(t)
 	for _, f := range Check(quest.Built(), k) {
 		if f.Advice {
 			t.Log("look at:", f)
@@ -57,7 +58,7 @@ func TestTheGuidesExample(t *testing.T) {
 		t.Fatal(errs)
 	}
 	k := game(t)
-	k.Ground = ground(t)
+	k.Ground = walked(t)
 	for _, f := range Check(b, k) {
 		t.Error(f)
 	}
@@ -216,7 +217,7 @@ func TestWhatIsFound(t *testing.T) {
 		{"the answer twice", func(q, _ m) { h := step(q, 0)["hints"].(m); h["show"] = h["nudge"] }, "steps[1].hints", "answer", true},
 	} {
 		k := game(t)
-		k.Ground = ground(t)
+		k.Ground = walked(t)
 		found := Check(changed(t, c.change), k)
 		if !slices.ContainsFunc(found, func(f Finding) bool {
 			return f.At == c.at && strings.Contains(f.Text, c.want) && f.Advice == c.advice

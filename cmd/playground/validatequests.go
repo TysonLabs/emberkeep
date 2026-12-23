@@ -10,18 +10,15 @@ import (
 )
 
 // quests checks the quests and their cast (#461, #465, docs/quests.md):
-// each file, then the whole set, as cmd/questtool does. tier is the
-// folder's dungeons, or nil for the game's. A folder with a cast and no
-// quests has nothing to walk to, and is quick.
+// each file, then the whole set. tier is the folder's dungeons, or nil for
+// the game's. That a keeper can walk to each place is left to cmd/questtool,
+// which has the game's land: a tool may not reach that (internal/boundary).
 func (v *validation) quests(files fs.FS, tier *dungeon.Tier) []error {
 	book, errs := quest.Load(files, quest.Dir)
 	if len(errs) > 0 || len(book.Quests) == 0 {
 		return errs
 	}
 	known, err := questcheck.Game()
-	if err == nil {
-		known.Ground, err = questcheck.NewGround()
-	}
 	if err != nil {
 		return []error{fmt.Errorf("%s: %w", quest.Dir, err)}
 	}

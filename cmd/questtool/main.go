@@ -28,6 +28,7 @@ import (
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/questcheck"
+	"github.com/TysonLabs/emberkeep/internal/questcheck/ground"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
@@ -81,7 +82,7 @@ func run(args []string, out, errs io.Writer) int {
 	}
 	known, err := questcheck.Game()
 	if err == nil && !quick {
-		known.Ground, err = questcheck.NewGround()
+		known.Ground, err = ground.New()
 	}
 	if err != nil {
 		fmt.Fprintln(errs, "questtool:", err)

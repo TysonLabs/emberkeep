@@ -2595,7 +2595,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
 		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here(), placeLine(g.land, g.at.realm, g.player.Pos)), 12, debugY+96, 18, rl.RayWhite)
 		rl.DrawText(sc.detail.line(), 12, debugY+120, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}

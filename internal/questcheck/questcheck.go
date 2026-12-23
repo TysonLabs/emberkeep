@@ -57,11 +57,18 @@ type Known struct {
 	Bodies *castmodel.Cast
 	// Ground tells whether a keeper can walk to a place, nil to leave that
 	// out.
-	Ground *Ground
+	Ground Ground
+}
+
+// Ground says what is wrong with a place for a keeper on foot, "" for
+// nothing, and whether that is only advice. The game's is made by
+// internal/questcheck/ground.
+type Ground interface {
+	Look(quest.Place) (wrong string, advice bool)
 }
 
 // Game gives what is in the game as it is built, without the Ground: see
-// NewGround.
+// internal/questcheck/ground.
 func Game() (Known, error) {
 	k := Known{MaxLevel: progress.MaxLevel}
 	k.UseTier(dungeon.Built())

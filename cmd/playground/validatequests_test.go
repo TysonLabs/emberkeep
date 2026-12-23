@@ -35,7 +35,7 @@ func TestTheQuestsAreChecked(t *testing.T) {
 	}
 	for _, c := range []struct{ name, from, to, problem, advice string }{
 		{"a giver nobody knows", `"giver": "cook"`, `"giver": "baker"`, `"baker" is not in the cast`, ""},
-		{"a prop in the sky", `[-120, 0, 84]`, `[-120, 50, 84]`, "big_spoon.json: props[1].spots[1].place: no keeper can walk", ""},
+		{"a talk that nobody opens", `"kind": "use", "objective": "Ring the soup bell.", "icon": "bell", "after": "lunch",`, `"kind": "use", "objective": "Ring the soup bell.", "icon": "bell",`, `big_spoon.json: talks[5]: nothing opens the talk "lunch"`, ""},
 		{"a hard word", `Ring the soup bell.`, `Activate the soup bell.`, "", "steps[3].objective"},
 	} {
 		if !strings.Contains(string(b), c.from) {

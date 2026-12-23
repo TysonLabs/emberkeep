@@ -76,6 +76,9 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/quest` | The quests' formats (#461): reads `data/quests` strictly (`Load`, `Built`) and keeps a keeper's `Journal`. See [Quests: the formats](quests.md) |
+| `internal/questcheck` | The quest checker (#465): names, places that can be walked to (`internal/questcheck/ground`, which makes a server), quests that can be finished, and the reading rules; and the quest map as an SVG. No graphics library. See [Writing a quest](quests.md#writing-a-quest) |
+| `internal/questbot` | The robot player (#465): plays a quest on a server with the messages a game sends, alone or as four, and leaves and comes back in every step. Only tests use it |
+| `cmd/questtool` | The checker and the quest map on the command line. Opens no window |
 | `internal/madelook` | The looks keepers make for their weapons (#487): the boxes, a look's cubes and a keeper's shelf as records |
 | `internal/record` | What the smaller saved records share: ids, lists and a reader that trusts nothing |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |

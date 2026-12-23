@@ -1,4 +1,4 @@
-package questcheck
+package ground
 
 import (
 	"strings"
@@ -51,7 +51,11 @@ func TestTheWalk(t *testing.T) {
 // Every hidden room of the real Keep can be walked into, and what is wrong
 // with a place is said.
 func TestTheGroundOfTheKeep(t *testing.T) {
-	g := ground(t)
+	t.Parallel()
+	g, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(g.secrets.Rooms) == 0 {
 		t.Fatal("no hidden rooms")
 	}
