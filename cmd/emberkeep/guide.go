@@ -13,7 +13,7 @@ import (
 // what comes later away from the land, such as dungeons. Its ways work
 // from anywhere. It is the Content Guide & Statistics (#337): it also
 // holds Statistics, the Codex, Achievements and Challenges. Weapons, gear
-// and perks are in the Character, Inventory and Talents & Abilities menus
+// and Twists are in the Character, Inventory and Talents & Abilities menus
 // (rpg.go).
 
 // guideEntry is a row of the Guide.

@@ -7,7 +7,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-
 // outfit gives what others see of a player's gear besides their weapon.
 // The made look over it (Outfit.Look) is #487's to add, with its MadeLook.
 func (p *player) outfit(t *progress.Tuning) proto.Outfit {

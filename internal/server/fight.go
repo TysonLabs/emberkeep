@@ -189,8 +189,8 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		return // a skill not unlocked, or not on the bar (#371)
 	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
-	skill = s.levelled(p, skill, w.Kind)                                            // #367
-	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
+	skill = s.levelled(p, skill, w.Kind)                  // #367
+	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
