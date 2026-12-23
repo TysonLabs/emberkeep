@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "life_chick",
+  "size": [5, 8, 7],
+  "anchor": [2, 0, 3],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#1e1a1a"},
+    {"key": "b", "colour": "#e0963a"},
+    {"key": "c", "colour": "#e8832c"},
+    {"key": "d", "colour": "#f0cf62"},
+    {"key": "e", "colour": "#f6dc7c"}
+  ],
+  "layers": [
+    [".....", ".....", ".b.b.", ".....", ".....", ".....", "....."],
+    ["ddddd", "ddddd", "ddddd", "ddddd", "ddddd", ".....", "....."],
+    ["ddddd", "ddddd", "ddddd", "ddddd", "ddddd", ".....", "....."],
+    ["ddddd", "ddddd", "ddddd", "ddddd", "ddddd", ".....", "....."],
+    ["ddddd", "ddddd", "ddddd", "ddddd", "ddddd", ".ddd.", "....."],
+    [".....", ".....", ".eee.", ".eee.", ".eee.", ".eee.", "..c.."],
+    [".....", ".....", ".eee.", ".eee.", ".eee.", ".aea.", "....."],
+    [".....", ".....", ".eee.", ".eee.", ".eee.", ".....", "....."]
+  ]
+}

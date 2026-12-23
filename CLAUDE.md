@@ -38,7 +38,8 @@ game design, the architecture decisions, and the roadmap.
   picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
   the camera distance for a closer picture. `-detail off|low|medium|high|ultra` sets how finely
   the world is drawn for one run (#459, docs/detail.md; the default is the Settings
-  choice, or High), and `-detail off` gives the picture from before #459 to compare. `-look plain` draws the world without the
+  choice, or High), and `-detail off` gives the picture from before #459 to compare. `-life off` leaves out the signs of life (smoke, flames,
+  washing, hens and cats: docs/life.md), and `-life-at SECONDS` holds their motion for a picture. `-look plain` draws the world without the
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).

@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "life_hen_body_speckled",
+  "size": [9, 10, 14],
+  "anchor": [4, 3, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4a2d1a"},
+    {"key": "b", "colour": "#5c3a22"},
+    {"key": "c", "colour": "#e9dcc0"}
+  ],
+  "layers": [
+    [".........", ".........", ".........", ".........", "..cbbbb..", "..bbbcb..", "..bcbbb..", "..bbbbb..", "..bbbbb..", "..bbbbb..", "..cbbcb..", ".........", ".........", "........."],
+    [".........", ".........", ".........", ".bbcbbbb.", ".bbcbbbb.", ".bbbbbbb.", ".bcbbbbb.", ".bbbbbbb.", ".bbbbbbb.", ".bbbbbbb.", ".bbbbbbb.", ".ccbbbbb.", ".........", "........."],
+    [".........", ".........", ".........", ".bcbccbb.", ".bbbcbbb.", ".bbbbbbb.", ".bbbbcbc.", ".bbbbbcb.", ".bbbcbbb.", ".bbbbbbb.", ".bcbbcbb.", ".cbbcbbb.", ".........", "........."],
+    [".........", ".........", ".........", ".bbbbccc.", "acbbbcbba", "abbcccbba", "abbbbbbbc", "cbbbbbbba", "abcbbbbba", "abbbcbbba", ".bbbbbbb.", ".cbbbbbb.", ".........", "........."],
+    [".........", "..cbbbc..", "..bbbbb..", ".bbcbbcb.", "abbbcbcca", "abbcbbbba", "cbbbbbcba", "cbbbcbbca", "abbbbbbba", "cbbccbbbc", ".bbcbbbb.", ".cbbcbbb.", ".........", "........."],
+    [".........", "..bbbbb..", "..cbbbc..", ".bbccbbb.", "abbbbbcba", "abbbbbbba", "ccbbbcbba", "abbbbbbba", "abbbbcbca", "acbbbccba", ".bcbbbbb.", ".bbbbbcb.", ".........", "........."],
+    ["...aca...", "..baaac..", "..cbbbb..", ".bbbcbbc.", ".bbbbbbc.", ".bcbbbcc.", ".bbbbbbc.", ".bbbbcbb.", ".bcccbbc.", ".bbbbbbc.", ".bcbbbbc.", ".bcbbbbb.", ".........", "........."],
+    ["...aaa...", "..caaab..", "..bbcbc..", ".........", ".........", ".........", ".........", ".........", "..bbcbc..", "..bbbcb..", "..bbbcb..", "..bbbbb..", ".........", "........."],
+    ["...aca...", "..baaab..", "..bbbbb..", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", "........."],
+    ["...aaa...", "...aaa...", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", "........."]
+  ]
+}

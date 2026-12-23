@@ -1923,6 +1923,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.wild.herd.SpawnPerFrame = 0 // a picture shows every animal at once
 	}
 	defer sc.wild.unload()
+	sc.life = newLife(valley, g.land, sc.props.grows)
+	defer sc.life.unload()
 	if design >= len(models) {
 		return fmt.Errorf("-model must be from 1 to %d", len(models))
 	}
@@ -2141,7 +2143,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
 			sc.clear()
-			sc.detail.leave() // its recipes with it: the new world's come when it is whole
+			sc.detail.leave()            // its recipes with it: the new world's come when it is whole
+			sc.life.enter(g.land, false) // the old Keep's life goes; the new world's comes with its recipes
 			if g.at.realm == proto.Land {
 				sc.setLand(g.land)
 			} else {
@@ -2156,6 +2159,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// it does not come after the mesh with them.
 			sc.settle()
 			sc.detail.enter(g.at.realm, g.land)
+			sc.life.enter(g.land, g.at.realm == proto.Land)
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
@@ -2203,6 +2207,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(fineTotal.report(sc.detail))
+				fmt.Print(sc.life.report())
 				if benchSkills {
 					fmt.Printf("skill volleys %d, one every %g s (-bench-skills)\n", int(volleyed/benchVolley), benchVolley)
 				}
@@ -2229,6 +2234,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
+		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()

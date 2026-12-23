@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 724 pieces, 81,862 faces at every
-voxel and 59,384 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 783 pieces, 86,126 faces at every
+voxel and 61,978 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -25,14 +25,15 @@ A change of a piece updates its row here in the same pull request.
 | [Timber houses](#timber-houses) | `hearthfolk_` | 109 | 18,989 | 14,213 |
 | [Ward buildings](#ward-buildings) | `fourhalls_` | 56 | 6,667 | 5,674 |
 | [The Keep's outside](#the-keeps-outside) | `keepext_` | 43 | 4,445 | 3,636 |
-| [The Great Hall](#the-great-hall) | `great_hall_` | 179 | 20,944 | 16,346 |
+| [The Great Hall](#the-great-hall) | `great_hall_` | 178 | 20,886 | 16,301 |
 | [The Hearthyard](#the-hearthyard) | `hearthyard_` | 87 | 7,808 | 4,904 |
 | [Roads and bridges](#roads-and-bridges) | `road_` | 62 | 4,618 | 2,948 |
 | [Trees and the forest](#trees-and-the-forest) | `trees_` | 44 | 2,471 | 2,026 |
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
 | [Caverns](#caverns) | `caverns_` | 29 | 2,033 | 1,404 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
-| All | | 724 | 81,862 | 59,384 |
+| [Life and light](#life-and-light) | `life_` | 60 | 4,322 | 2,639 |
+| All | | 783 | 86,126 | 61,978 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -372,7 +373,6 @@ The hall, the rooms off it and the towers' rooms.
 | `great_hall_ear_muffs` | 18 x 17 x 7 | 8, 16, 2 | 100 | 82 |  |
 | `great_hall_egg` | 15 x 18 x 15 | 6, 0, 6 | 98 | 79 |  |
 | `great_hall_fire_dogs` | 32 x 16 x 22 | 16, 0, 10 | 116 | 56 |  |
-| `great_hall_flame_low` | 10 x 10 x 7 | 4, 0, 2 | 58 | 45 | glows |
 | `great_hall_fork_giant` | 6 x 1 x 24 | 2, 0, 12 | 32 | 20 |  |
 | `great_hall_fringe` | 64 x 9 x 1 | 32, 8, 0 | 54 | 54 |  |
 | `great_hall_frog_china` | 12 x 10 x 14 | 6, 0, 6 | 98 | 59 |  |
@@ -837,13 +837,84 @@ The dungeons' rooms and the training grounds. Most pieces here are thin: they ha
 | `halls_wall_mat` | 44 x 40 x 2 | 22, 0, 0 | 201 | 201 |  |
 | `halls_water_nook` | 15 x 25 x 13 | 8, 0, 0 | 98 | 58 |  |
 
+## Life and light
+
+The client's own (`cmd/emberkeep/life.go`, [Signs of life](life.md)): no recipe
+places them. The parts of a hen or a cat turn about their anchor. A
+`life_wash_` piece hangs by the middle of its top row, and each of its rows
+sways on its own.
+
+| Piece | Size | Anchor | Faces | Half | Notes |
+|---|---|---|---|---|---|
+| `life_cat_biscuit_body` | 7 x 7 x 17 | 3, 0, 8 | 48 | 38 |  |
+| `life_cat_biscuit_head` | 9 x 10 x 8 | 4, 0, 2 | 91 | 49 |  |
+| `life_cat_biscuit_head_shut` | 9 x 10 x 8 | 4, 0, 2 | 89 | 49 |  |
+| `life_cat_biscuit_leg` | 2 x 6 x 3 | 0, 5, 1 | 11 | 10 |  |
+| `life_cat_biscuit_loaf` | 11 x 10 x 17 | 5, 0, 7 | 103 | 78 |  |
+| `life_cat_biscuit_sit` | 9 x 11 x 14 | 4, 0, 6 | 88 | 58 |  |
+| `life_cat_biscuit_tail` | 2 x 12 x 3 | 0, 0, 1 | 18 | 14 |  |
+| `life_cat_grey_body` | 7 x 7 x 17 | 3, 0, 8 | 75 | 59 |  |
+| `life_cat_grey_head` | 9 x 10 x 8 | 4, 0, 2 | 91 | 45 |  |
+| `life_cat_grey_head_shut` | 9 x 10 x 8 | 4, 0, 2 | 85 | 44 |  |
+| `life_cat_grey_leg` | 2 x 6 x 3 | 0, 5, 1 | 10 | 6 |  |
+| `life_cat_grey_loaf` | 11 x 10 x 17 | 5, 0, 7 | 126 | 84 |  |
+| `life_cat_grey_sit` | 9 x 11 x 14 | 4, 0, 6 | 86 | 54 |  |
+| `life_cat_grey_tail` | 2 x 12 x 3 | 0, 0, 1 | 18 | 14 |  |
+| `life_cat_moggy_body` | 7 x 7 x 17 | 3, 0, 8 | 22 | 22 |  |
+| `life_cat_moggy_head` | 9 x 10 x 8 | 4, 0, 2 | 84 | 39 |  |
+| `life_cat_moggy_head_shut` | 9 x 10 x 8 | 4, 0, 2 | 82 | 39 |  |
+| `life_cat_moggy_leg` | 2 x 6 x 3 | 0, 5, 1 | 11 | 10 |  |
+| `life_cat_moggy_loaf` | 11 x 10 x 17 | 5, 0, 7 | 80 | 64 |  |
+| `life_cat_moggy_sit` | 9 x 11 x 14 | 4, 0, 6 | 66 | 46 |  |
+| `life_cat_moggy_tail` | 2 x 12 x 3 | 0, 0, 1 | 18 | 14 |  |
+| `life_chick` | 5 x 8 x 7 | 2, 0, 3 | 51 | 31 |  |
+| `life_coop` | 40 x 42 x 32 | 19, 0, 16 | 307 | 229 | glows |
+| `life_coop_ramp` | 12 x 10 x 26 | 6, 0, 0 | 88 | 72 |  |
+| `life_hen_body_brown` | 9 x 10 x 14 | 4, 3, 6 | 57 | 52 |  |
+| `life_hen_body_speckled` | 9 x 10 x 14 | 4, 3, 6 | 193 | 53 |  |
+| `life_hen_body_white` | 9 x 10 x 14 | 4, 3, 6 | 57 | 52 |  |
+| `life_hen_head_brown` | 5 x 9 x 7 | 2, 0, 1 | 60 | 26 |  |
+| `life_hen_head_speckled` | 5 x 9 x 7 | 2, 0, 1 | 94 | 26 |  |
+| `life_hen_head_white` | 5 x 9 x 7 | 2, 0, 1 | 60 | 26 |  |
+| `life_hen_leg` | 3 x 4 x 3 | 1, 3, 0 | 19 | 6 |  |
+| `life_plane` | 12 x 6 x 5 | 6, 0, 2 | 28 | 20 |  |
+| `life_print_giant_foot` | 56 x 1 x 64 | 28, 0, 16 | 287 | 197 |  |
+| `life_print_giant_toes` | 64 x 1 x 30 | 32, 0, 15 | 192 | 124 |  |
+| `life_straw` | 40 x 1 x 40 | 20, 0, 20 | 490 | 298 |  |
+| `life_trough` | 30 x 6 x 10 | 15, 0, 5 | 123 | 61 |  |
+| `life_wash_apron` | 14 x 18 x 1 | 7, 17, 0 | 62 | 48 |  |
+| `life_wash_apron_tiny` | 14 x 18 x 1 | 7, 17, 0 | 56 | 48 |  |
+| `life_wash_hankie_chalk` | 8 x 8 x 1 | 4, 7, 0 | 14 | 14 |  |
+| `life_wash_hankie_madder` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_moss` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_plum` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_teal` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_weld` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hankie_woad` | 8 x 8 x 1 | 4, 7, 0 | 14 | 6 |  |
+| `life_wash_hat_cook` | 10 x 10 x 1 | 5, 9, 0 | 36 | 34 |  |
+| `life_wash_jersey` | 22 x 16 x 1 | 11, 15, 0 | 44 | 38 |  |
+| `life_wash_mouse_shirt` | 6 x 5 x 1 | 3, 4, 0 | 14 | 6 |  |
+| `life_wash_mouse_sock` | 3 x 4 x 1 | 1, 3, 0 | 10 | 10 |  |
+| `life_wash_mouse_trousers` | 4 x 5 x 1 | 2, 4, 0 | 14 | 6 |  |
+| `life_wash_nightshirt` | 20 x 22 x 1 | 10, 21, 0 | 22 | 22 |  |
+| `life_wash_overalls` | 14 x 28 x 1 | 7, 27, 0 | 56 | 46 |  |
+| `life_wash_petticoat` | 20 x 14 x 1 | 10, 13, 0 | 44 | 36 |  |
+| `life_wash_quilt` | 24 x 24 x 1 | 12, 23, 0 | 96 | 96 |  |
+| `life_wash_sheet` | 28 x 28 x 1 | 14, 27, 0 | 22 | 22 |  |
+| `life_wash_sock_cream` | 5 x 9 x 1 | 2, 8, 0 | 18 | 19 |  |
+| `life_wash_sock_madder` | 5 x 9 x 1 | 2, 8, 0 | 18 | 19 |  |
+| `life_wash_stocking` | 4 x 18 x 1 | 2, 17, 0 | 38 | 6 |  |
+| `life_wash_towel` | 12 x 14 x 1 | 6, 13, 0 | 30 | 6 |  |
+| `life_wash_veil` | 14 x 14 x 1 | 7, 13, 0 | 236 | 18 |  |
+
 ## Old names
 
 These 48 pieces were drawn for one place and taken out, because another place's
 piece shows the same thing. The specs of the places (kept outside this
 repository) may still say the old name. A recipe uses the name on the right.
 The replacement's size and anchor are usually different: take them from the
-tables above, not from the spec.
+tables above, not from the spec. `great_hall_flame_low` went too, with no piece in
+its place: a fire's flames move now ([Signs of life](life.md)).
 
 | Old name | Use instead | What to know |
 |---|---|---|

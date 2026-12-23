@@ -153,6 +153,7 @@ uniform vec3 sunCol;
 uniform vec3 lampCol;
 uniform vec3 faceCol;
 uniform float coded;
+uniform float lifeT; // the seconds the lamps breathe by (life.go); below 0: they are still
 uniform vec3 dayTint;
 // SHADOW
 // GLOW
@@ -199,6 +200,13 @@ float grainOf(int code, vec3 world) {
     float strength = float(code - kind * 64) / 255.0;
     return 1.0 + strength * (fineShade * near + 0.6 * patchShade * far);
 }
+// flick is a lamp's breath: at most a share a either way, one over a few
+// blocks, so that no seam shows.
+float flick(vec3 p, float a) {
+    if (lifeT < 0.0) return 1.0;
+    float h = p.x * 0.9 + p.y * 0.5 + p.z * 1.1;
+    return 1.0 + a * (0.6 * sin(lifeT * 6.1 + h) + 0.4 * sin(lifeT * 9.7 - h * 1.7));
+}
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
@@ -207,7 +215,7 @@ void main() {
     // a hit's flash adds to it (cmd/internal/glow).
     vec3 baked = fragColor.rgb * dayTint;
     if (coded > 0.5) {
-        baked = fragColor.b > 0.998 ? faceCol : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b, vec3(1.0));
+        baked = fragColor.b > 0.998 ? faceCol * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
         if (hall.z > 0.0 && fragColor.b <= 0.998) {
             // The great cavern is filled with the ember's warm light, so its
             // far walls and roof show, at every hour.
@@ -437,6 +445,9 @@ type scene struct {
 	loaded bool
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
+	// life is the signs of life and light (life.go, #459).
+	life  *lifeView
+	lifeT int32 // the shader's lifeT: the seconds the lamps breathe by
 	// alive is the Keep's life (alive.go): its birds, spray, light shafts
 	// and the wind in its banners; nil away from the land.
 	alive *keepAlive
@@ -640,6 +651,7 @@ func newScene() (*scene, error) {
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		grain:       rl.GetShaderLocation(shader, "grain"),
 		windLoc:     rl.GetShaderLocation(shader, "wind"),
+		lifeT:       rl.GetShaderLocation(shader, "lifeT"),
 		farZoneLoc:  rl.GetShaderLocation(shader, "farZone"),
 		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
 		atlas:       texture,
@@ -828,6 +840,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	if s.props != nil {
 		s.props.forget(chunks)
 	}
+	s.life.forget(chunks)
 	s.note(time.Since(began))
 }
 
@@ -978,6 +991,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	_, moved := math.Modf(rl.GetTime() * flowSpeed)
 	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
 	s.tendDetail(cam)
+	rl.SetShaderValue(shader, s.lifeT, []float32{s.life.flicker()}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
@@ -1055,6 +1069,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		})
 	}
 	s.wild.draw(eye, ahead, aspect)
+	s.life.draw(s, lens, eye, ahead, aspect, f)
 	if !underwater {
 		s.birds = s.alive.drawBirds(eye, ahead, aspect, s.day.tint, rl.GetTime())
 	}

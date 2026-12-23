@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_sock_madder",
+  "size": [5, 9, 1],
+  "anchor": [2, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8e3528"},
+    {"key": "b", "colour": "#be5240"}
+  ],
+  "layers": [
+    ["bbbba"],
+    ["bbbba"],
+    ["bbbba"],
+    ["bbb.."],
+    ["bbb.."],
+    ["bbb.."],
+    ["bbb.."],
+    ["aaa.."],
+    ["aaa.."]
+  ]
+}

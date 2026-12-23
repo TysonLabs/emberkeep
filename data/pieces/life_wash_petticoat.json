@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_petticoat",
+  "size": [20, 14, 1],
+  "anchor": [10, 13, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#be5240"},
+    {"key": "b", "colour": "#d9775f"},
+    {"key": "c", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["bbbbbbbbbbbbbbbbbbbb"],
+    ["cccccccccccccccccccc"],
+    [".bbbbbbbbbbbbbbbbbb."],
+    [".aaaaaaaaaaaaaaaaaa."],
+    [".aaaaaaaaaaaaaaaaaa."],
+    ["..aaaaaaaaaaaaaaaa.."],
+    ["..aaaaaaaaaaaaaaaa.."],
+    ["...aaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaa..."],
+    ["....aaaaaaaaaaaa...."],
+    ["....aaaaaaaaaaaa...."],
+    [".....aaaaaaaaaa....."],
+    [".....aaaaaaaaaa....."]
+  ]
+}

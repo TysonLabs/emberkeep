@@ -229,6 +229,8 @@ own blocks, and the grass and trees on its Crag, are no animal's habitat
 and no bird's perch (K3, `world.BlockID.Keep`). The tests
 `TestAnimalsLiveRoundTheKeepAndNeverOnIt` and `TestTheKeepIsNoHabitat`
 hold both.
+The keepers' own hens and cats in the Hearthyard are not wildlife: they
+are drawn only, by the hour ([Signs of life](life.md)).
 
 Built (K11, #432): see "Built so far". The towers' birds fly and never
 land: they circle in the empty air round their towers, so the Keep stays

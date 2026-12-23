@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_mouse_shirt",
+  "size": [6, 5, 1],
+  "anchor": [3, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#35877c"}
+  ],
+  "layers": [
+    [".aaaa."],
+    [".aaaa."],
+    [".aaaa."],
+    ["aaaaaa"],
+    ["aaaaaa"]
+  ]
+}

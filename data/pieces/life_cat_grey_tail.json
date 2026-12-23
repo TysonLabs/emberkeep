@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_grey_tail",
+  "size": [2, 12, 3],
+  "anchor": [0, 0, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5c5e6a"},
+    {"key": "b", "colour": "#f1ebdc"}
+  ],
+  "layers": [
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["..", "aa", "aa"],
+    ["aa", "aa", "aa"],
+    ["aa", "aa", ".."],
+    ["bb", "bb", ".."],
+    ["bb", "bb", ".."]
+  ]
+}

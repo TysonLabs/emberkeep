@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_hat_cook",
+  "size": [10, 10, 1],
+  "anchor": [5, 9, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e2d6be"},
+    {"key": "b", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    [".bb.bb.bb."],
+    ["bbbbbbbbbb"],
+    ["bbbbbbbbbb"],
+    ["bbbbbbbbbb"],
+    ["bbbbbbbbbb"],
+    ["bbbbbbbbbb"],
+    ["bbbbbbbbbb"],
+    ["..aaaaaa.."],
+    ["..aaaaaa.."],
+    ["..aaaaaa.."]
+  ]
+}

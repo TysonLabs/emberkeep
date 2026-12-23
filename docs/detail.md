@@ -838,6 +838,7 @@ for in the builder's result.
 | ARCHITECT, too | `internal/detail/dress/kit.go` and `kit_test.go`: the helpers and the checks every recipe shares, the table of block owners, the views and the shares of the quads |
 | HOUSE | `internal/detail/dress/house.go`, `house_*.go` (one a house: `house_baker.go`), `timber.go`, `plaster.go`, `rooftile.go`, `stone.go`, `planks.go` and their tests |
 | The Keep's outside | `internal/detail/dress/keep_exterior*.go`, `data/pieces/keepext_*.json`, `stone.go`, [detail-keep-exterior.md](detail-keep-exterior.md) |
+| Signs of life and light | `internal/detail/dress/life*.go`, `cmd/emberkeep/life.go`, `data/pieces/life_*.json`, [life.md](life.md). It is no recipe and claims no block: what moves cannot be in a cell. It holds at most 4 of the 8 hundredths of `MaxQuads` it has with players' builds (`LifeShare`), counted beside the client's own count |
 | A place builder | **New files** `internal/detail/dress/NAME.go` and `NAME_*.go`, their tests `NAME_test.go`, and new pieces `data/pieces/NAME_*.json` |
 
 How a dozen place builders never meet in one file:

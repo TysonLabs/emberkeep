@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_sock_cream",
+  "size": [5, 9, 1],
+  "anchor": [2, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#cdbd9c"},
+    {"key": "b", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["bbbba"],
+    ["bbbba"],
+    ["bbbba"],
+    ["bbb.."],
+    ["bbb.."],
+    ["bbb.."],
+    ["bbb.."],
+    ["aaa.."],
+    ["aaa.."]
+  ]
+}

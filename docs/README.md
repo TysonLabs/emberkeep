@@ -13,6 +13,7 @@
 | [Fine detail: the Keep's outside](detail-keep-exterior.md) | How the walls, towers, gates, guardians, Spire and Great Hall of the Keep are dressed: what is claimed and what is not, how it is worked out from the plan, what is drawn from afar, the quads it takes, and how to change it |
 | [The caverns in fine detail](detail-caverns.md) | What the client draws over the hall under the Keep, its tunnels and wells, the Ember Root and the caverns under the land (#459): beds of rock, ribs and points of ember, the snails that show the way out; which recipe claims what, and what it costs |
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
+| [Signs of life and light](life.md) | Smoke, flames, fireflies, washing, blinds, hens and cats (#459): how they move without a mesh made again, what each quality draws, their hours, and the calls that draw them |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the data format and the build order |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |

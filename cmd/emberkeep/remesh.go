@@ -165,6 +165,7 @@ func (s *scene) took1(m mesh.Result) {
 	if s.props != nil {
 		s.props.forget([][3]int{c})
 	}
+	s.life.forget([][3]int{c})
 	if s.regrow != nil {
 		s.regrow.Drawn(c)
 	}

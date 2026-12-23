@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_hankie_chalk",
+  "size": [8, 8, 1],
+  "anchor": [4, 7, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e2d6be"},
+    {"key": "b", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbaabbb"],
+    ["bbbaabbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"]
+  ]
+}

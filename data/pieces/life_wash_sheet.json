@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_sheet",
+  "size": [28, 28, 1],
+  "anchor": [14, 27, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e2d6be"},
+    {"key": "b", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbbbbbbbbbbbbbb"]
+  ]
+}
