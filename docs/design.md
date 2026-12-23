@@ -133,9 +133,12 @@ valley looks and plays differently in each season.
   doors, never through rock. A torch and a lantern are not solid: keepers
   walk through them, and they are put as a whole block whatever the brush.
   A new player's bar keeps the 8 building blocks; the lights go on it from
-  the Library. Every **hearth** burns: its middle block is **embers**,
-  which light the plot round it (new land only: hearths placed before
-  keep their logs).
+  the Library. One hung in the air beside a wall of brick or stone is
+  held by an iron arm. Every **hearth** burns: its middle block is
+  **embers**, which light the plot round it. With fine detail its ring of
+  stones is a bench round the fire, with a pot on, two mugs and a bun, and
+  two cushions, one for a friend, in colours that differ from plot to plot
+  ([What players build with](player-builds.md)).
 
 ### A dungeon for each season
 

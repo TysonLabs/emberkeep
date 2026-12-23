@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 710 pieces, 80,918 faces at every
-voxel and 58,635 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 719 pieces, 81,463 faces at every
+voxel and 58,969 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -32,7 +32,8 @@ A change of a piece updates its row here in the same pull request.
 | [Ground and water](#ground-and-water) | `ground_`, `shore_`, `fall_` | 34 | 2,122 | 1,469 |
 | [Caverns](#caverns) | `caverns_` | 27 | 1,910 | 1,295 |
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 32 | 3,323 | 2,876 |
-| All | | 709 | 80,900 | 58,617 |
+| [Players' builds](#players-builds) | `builds_` | 9 | 545 | 334 |
+| All | | 718 | 81,445 | 58,951 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -822,6 +823,23 @@ The dungeons' rooms and the training grounds. Most pieces here are thin: they ha
 | `halls_vine` | 20 x 40 x 3 | 10, 8, 0 | 211 | 211 | sways |
 | `halls_wall_mat` | 44 x 40 x 2 | 22, 0, 0 | 201 | 201 |  |
 | `halls_water_nook` | 15 x 25 x 13 | 8, 0, 0 | 98 | 58 |  |
+
+## Players' builds
+
+The hearth of each plot, and the arms that hold a torch or a lantern hung by a
+wall ([What players build with](player-builds.md)).
+
+| Piece | Size | Anchor | Faces | Half | Notes |
+|---|---|---|---|---|---|
+| `builds_hearth_cushion_gold` | 12 x 3 x 12 | 6, 0, 6 | 36 | 24 |  |
+| `builds_hearth_cushion_plum` | 12 x 3 x 12 | 6, 0, 6 | 36 | 24 |  |
+| `builds_hearth_cushion_red` | 12 x 3 x 12 | 6, 0, 6 | 36 | 24 |  |
+| `builds_hearth_cushion_teal` | 12 x 3 x 12 | 6, 0, 6 | 36 | 24 |  |
+| `builds_hearth_kettle` | 12 x 38 x 42 | 6, 0, 36 | 99 | 78 |  |
+| `builds_hearth_mugs` | 12 x 5 x 12 | 6, 0, 6 | 71 | 51 |  |
+| `builds_hearth_woodpile` | 28 x 12 x 14 | 14, 0, 7 | 176 | 67 |  |
+| `builds_lantern_arm` | 8 x 12 x 12 | 4, 0, 0 | 21 | 14 |  |
+| `builds_torch_arm` | 8 x 8 x 12 | 4, 0, 0 | 34 | 28 |  |
 
 ## Old names
 

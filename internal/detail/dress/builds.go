@@ -10,11 +10,10 @@ import (
 // it is not. (Planks and the lit window have recipes of their own.)
 //
 // A keeper of six stacks grey blocks and leaves a hole in them. What they
-// then see is a finished wall: corner stones up its edges, a pale coping
+// then see is a finished wall: warm corner stones up its edges, a pale coping
 // on top, a sill under the hole and a row of upright stones over it.
 // Nothing of that is stored, and nobody has to know the words. The rules
-// that keep it their own wall are in docs/detail.md, "What players build
-// with": the colour is the block's, the outline stays square, a block
+// that keep it their own wall are in docs/player-builds.md: the colour is the block's, the outline stays square, a block
 // beside another may finish an edge and never moves a pattern, and
 // nothing is put on a build that its keeper did not place, but the iron
 // arm that holds a torch hung in the air.
@@ -51,9 +50,9 @@ var (
 	buildsCut       = buildsDefine("brick", 118, 115, 119, 14)
 	buildsCutLight  = buildsDefine("brick_light", 131, 128, 131, 14)
 	buildsCutDark   = buildsDefine("brick_dark", 105, 102, 108, 14)
-	buildsCutCorner = buildsDefine("brick_corner", 138, 132, 123, 14)
-	buildsCutCap    = buildsDefine("brick_cap", 160, 153, 144, 12)
-	buildsCutJoint  = buildsDefine("brick_joint", 141, 138, 135, 8)
+	buildsCutCorner = buildsDefine("brick_corner", 138, 126, 109, 14)
+	buildsCutCap    = buildsDefine("brick_cap", 160, 151, 136, 12)
+	buildsCutJoint  = buildsDefine("brick_joint", 140, 138, 137, 8)
 
 	buildsRock      = buildsDefine("stone", 124, 124, 129, 18)
 	buildsRockLight = buildsDefine("stone_light", 137, 137, 140, 16)
@@ -145,9 +144,7 @@ func buildsBrick(c *detail.Context, g *detail.Grid) {
 			off := (half + fmod(course, 2)*4) % detail.Cubes
 			joint := detail.Cubes - 1 - off // 7 or 3
 			for a := 0; a < detail.Cubes; a++ {
-				// A pale corner stone ends at a grey joint, and the grey stones
-				// at a pale one, so each stands out.
-				corner := low && a <= joint || high && (a >= joint || joint == detail.Cubes-1)
+				corner := low && a < joint || high && (a > joint || joint == detail.Cubes-1)
 				var m detail.Material
 				switch {
 				case roof && edge && b >= detail.Cubes-2:
@@ -158,14 +155,10 @@ func buildsBrick(c *detail.Context, g *detail.Grid) {
 					if a%4 == 3 {
 						m = buildsCutDark
 					}
-				case row == 3:
+				case row == 3, a == joint && !(high && joint == detail.Cubes-1):
 					m = buildsCutJoint
-				case corner && a == joint && !(high && joint == detail.Cubes-1):
-					m = buildsCut
 				case corner:
 					m = buildsCutCorner
-				case a == joint:
-					m = buildsCutJoint
 				default:
 					stone := fdiv(at[ax]+a+off, detail.Cubes)
 					m = buildsTone(detail.Hash(fdiv(stone, 2), fdiv(course, 2), at[2-ax]+side, buildsSaltCut), buildsCut, buildsCutLight, buildsCutDark)
