@@ -986,7 +986,8 @@ five times the time. A chunk under 64 bytes is never packed.
   houses of the yard built of the Keep's stone (a house's `stone`): the
   barracks (bunks, a weapon rack, armour stands), the armoury (a forge
   and anvil, racks, a cauldron), the library (walls of books, a desk, a
-  map table) and the chapel (busts of keepers and a brazier).
+  map table) and the chapel (busts of keepers and a brazier). What fine
+  detail draws on them has [its own page](detail-ward-buildings.md).
 - **Towers to climb**: the curtain's south-east and south-west corner
   towers and the middle ward's two south towers are hollow, with four
   floors and a keeper's stair 3 blocks wide round the inside of the wall

@@ -794,7 +794,8 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 
 | Place | Box | Owner |
 |---|---|---|
-| Each house of the Keep's plan that the `house` recipe dresses (22 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| Each house of the Keep's plan that the `house` recipe dresses (18 today) | Its own box (`house.Bounds`): its roof's footprint (the walls, the jetty and a block of eaves), from its base to over its chimney | HOUSE |
+| The barracks, the armoury, the library and the chapel on the middle ward, recipe `fourhalls` (4) | Its own box, as a house's. `house.go` leaves these four out by name | The ward buildings ([their page](detail-ward-buildings.md)) |
 | The Keep's walls, towers and gates outside those boxes | To be given by its builder, from the plan's walls and towers | The Keep's outside |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
 | Roads and bridges outside the Keep | Their own spans | Roads and bridges |
