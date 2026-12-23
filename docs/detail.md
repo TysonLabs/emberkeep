@@ -883,7 +883,8 @@ change that registers the type.
 | Roof tile, slate | `rooftile` | HOUSE |
 | Planks | `planks` | HOUSE |
 | Log, leaves | `trees` ([Trees](trees.md)) | Trees and the forest |
-| Grass, dirt, flagstone, and every other type | none yet | Whoever registers it first, with a row here. Ground and water are expected to take grass and dirt; roads and bridges flagstone |
+| Flagstone | `roads_flag` | Roads and bridges ([Roads](roads.md)) |
+| Grass, dirt, and every other type | none yet | Whoever registers it first, with a row here. Ground and water are expected to take grass and dirt |
 
 **A place has one box and one owner**, and inside a box a block has one
 place. `TestNoTwoPlacesClaimOneBlock` asks every place of the shipped
@@ -897,7 +898,7 @@ Keep about every block where two boxes overlap (`Set.Claimers`): today
 | The Great Hall's inside, the gallery and its two ways in, the four towers with a stair, the twelve hidden rooms (`great_hall`, `great_hall_things`: two places over one table, 40 in all; [The insides of the Keep](great-hall.md)) | Each room's inside and one block of its walls, floor and ceiling | The Great Hall |
 | Each of the Keep's five named trees (`trees_named`) | Its roots and its crown (`treesNamed.Bounds`); it claims only the tree's own logs and leaves | Trees and the forest |
 | The Hearthyard's ground, its fountain, stalls and props | The yard between the houses' boxes | The Hearthyard |
-| Roads and bridges outside the Keep | Their own spans | Roads and bridges |
+| The Rim Road, every lane, the Causeway's deck and parapets, the climb's and the sky bridges' decks and copings (`roads`; [Roads, lanes and bridges](roads.md)) | An arc of the ring, 32 blocks of a lane, a ledge or a bridge, each its own box | Roads and bridges |
 
 The rows without a recipe yet are the architect's proposal: the owner or
 the orchestrator may give those places to other builders, and the table
@@ -1163,9 +1164,10 @@ Full, 20,282 at Fine, 2,576 at Coarse.
 - The mesher's Coarse sample wall is 2.15 quads a side under a torch,
   over `ShellBudget`'s 2. Stone no longer has a Coarse level, so the
   Keep does not meet it; the number is not brought under 2.
-- Land and roads in detail (part 4): they are block types' recipes for
-  `Grass`, `Dirt` and `Flagstone`, and touch far more cells than houses
-  do. The budgets must be measured with them before they ship ("The quads, shared").
+- Land in detail (part 4): block types' recipes for `Grass` and `Dirt`,
+  which touch far more cells than houses do. The budgets must be measured
+  with them before they ship ("The quads, shared"). Roads are built
+  ([Roads](roads.md)).
 - Players placing pieces and blocks of several materials (part 5): it
   changes saves and the protocol, and is not in this design.
 
