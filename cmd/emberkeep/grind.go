@@ -179,15 +179,15 @@ func (f *stripFill) pass(dt float64, level int, share float32, still bool) {
 	}
 }
 
-// soundCue names a sound the game plays when it has sound (roadmap step
-// I, #189: design's audio set comes first). Until then a cue is only
-// kept, so the moment is wired and tests can see it.
+// soundCue names a moment that is heard. The sound's director hears a
+// level from the server's event (audio_events.go); a cue is only kept, so
+// that tests see the moment.
 type soundCue string
 
 // cueLevelUp is the level-up's sound: a keeper or weapon level gained.
 const cueLevelUp soundCue = "level_up"
 
-// cue plays a sound cue: for now it keeps it as the last one.
+// cue keeps a moment as the last one.
 func (g *game) cue(c soundCue) { g.lastCue = c }
 
 // levelBurst starts the level-up moment on the keeper: the burst of gold

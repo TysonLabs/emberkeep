@@ -27,11 +27,32 @@ None of them opens an audio device or a window.
 | `check` | Fails (exit 1) on any fault below. `-v` lists each sound's numbers too. A test runs it over all built-in sounds |
 | `compare A B` | Two sounds side by side in numbers; `-out FILE.png` draws them too |
 | `compare -against DATA` | Lists every sound that differs from an older data folder, with before and after |
-| `listen -out FILE.html` | One page that holds the sounds. It works from the disk, with no server and no network |
+| `listen -out FILE.html` | One page that holds the sounds. It works from the disk, with no server and no network. A scene file (`.json`) may be one of the names |
+| `scene -out DIR FILES` | Plays scene files (below), each to a `.wav` of the same name |
 
 On the page each sound has its variations, "All in turn", Keep, Redo and a note. The browser keeps the votes; "Copy votes" and
 "Save votes" give them as JSON. A vote is for the take that was heard: when the sound changes, it counts as not voted. "As loud as in
 the game" uses the event's gain; without it every sound plays at its recipe's peak.
+
+## Scenes
+
+A scene file is a small play for the ears: a walk, a fight. `scene` plays it through the game's own stage, library and mixer
+(`internal/soundstage`, `internal/audio`), as loud as the game before anyone moves a slider. So it shows how sounds sit together, which one
+sound alone does not. It does not run the game: the file says what happens, and when.
+
+```json
+{"title": "By the fire", "about": "A few steps to the hearth", "seconds": 12, "seed": 1,
+ "path": [{"at": 0, "pos": [0, 3, 20], "yaw": -90}, {"at": 8, "pos": [0, 3, 4], "yaw": -90}],
+ "changes": [{"at": 0, "zones": ["land"], "hour": 7, "mood": "calm"}, {"at": 5, "zones": ["hearth", "land"]}],
+ "loops": [{"event": "places.fire", "pos": [0, 1, 0]}],
+ "repeats": [{"event": "movement.step_grass", "from": 0.3, "to": 8, "every": 0.42, "off": [0, -3, 0]}],
+ "cues": [{"at": 9, "event": "wildlife.crow_call", "pos": [20, 12, -10]}]}
+```
+
+- `path` is where the ears go, in straight lines; `yaw` is the way they look, in degrees: 0 looks along +X, and 90 along +Z.
+- `changes` set the zones (the smallest first), the hour, the mood and how much wall is in the way (`muffle`, 0 to 1). What is left out stays.
+- A thing has a `pos` in the world, or an `off` from the ears. `gain` is optional. A cue with `who` and `line` is a spoken line.
+- `seed` sets the birds. The same file gives the same sound but for the smallest differences.
 
 ## What check looks for
 
