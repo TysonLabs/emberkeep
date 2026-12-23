@@ -71,6 +71,7 @@ type cover struct {
 	drawnAt detail.Quality
 	faces   int // held, near and thin
 	waiting bool
+	work    *frameWork // the frame's shared budget
 }
 
 type coverPatch struct {
@@ -147,6 +148,11 @@ func (c *cover) tend(x, z float32) {
 	}
 	began := time.Now()
 	for time.Since(began) < coverFrame {
+		if !c.work.may(workCover) {
+			c.waiting = c.waiting || c.making != nil || c.wants(x, z, p)
+			return
+		}
+		row := time.Now()
 		if c.making == nil {
 			k, fine, ok := c.want(x, z, p)
 			if !ok {
@@ -156,6 +162,7 @@ func (c *cover) tend(x, z float32) {
 		}
 		c.waiting = true
 		if !c.making.row() {
+			c.work.did1(workCover, row)
 			continue
 		}
 		s := c.making
@@ -165,8 +172,15 @@ func (c *cover) tend(x, z float32) {
 		}
 		c.patches[s.at] = &coverPatch{propPatch: s.patch(), fine: s.fine}
 		c.faces += s.quads()
+		c.work.did1(workCover, row)
 		return // one upload a frame
 	}
+}
+
+// wants reports whether a patch is to be sculpted.
+func (c *cover) wants(x, z float32, p coverPolicy) bool {
+	_, _, ok := c.want(x, z, p)
+	return ok
 }
 
 // settled reports whether all cover near is there: a picture waits for it.

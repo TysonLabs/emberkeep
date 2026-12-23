@@ -442,6 +442,8 @@ type scene struct {
 	// detail_view.go); nil when its data could not be read. loaded says
 	// the land has loaded: no detail is made before.
 	detail *detailView
+	// work is the budget of what is made on the frame thread (framework.go).
+	work   frameWork
 	loaded bool
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
@@ -990,6 +992,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.setFarFog(underwater, cave)
 	_, moved := math.Modf(rl.GetTime() * flowSpeed)
 	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
+	s.work.begin()
 	s.tendDetail(cam)
 	rl.SetShaderValue(shader, s.lifeT, []float32{s.life.flicker()}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)

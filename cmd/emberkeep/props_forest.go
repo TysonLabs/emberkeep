@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -36,6 +37,10 @@ type forest struct {
 	quality func() detail.Quality
 	grows   func(x, z int) bool
 	patches map[[2]int]*forestPatch
+	// work is the frame's shared budget (framework.go), and waiting says
+	// the last draw left patches for the next.
+	work    *frameWork
+	waiting bool
 }
 
 // forestPatch is one patch of floor. A stale one is over blocks that
@@ -270,10 +275,11 @@ func (f *forest) draw(x, z float32, seen func(middle [3]float64, radius float64)
 	if f == nil || !f.shown() {
 		return 0
 	}
-	most := 1
-	if len(f.patches) == 0 {
+	most, arriving := 1, len(f.patches) == 0
+	if arriving {
 		most = (2*forestReach + 1) * (2*forestReach + 1)
 	}
+	f.waiting = false
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for pz := mz - forestReach; pz <= mz+forestReach; pz++ {
 		for px := mx - forestReach; px <= mx+forestReach; px++ {
@@ -282,11 +288,15 @@ func (f *forest) draw(x, z float32, seen func(middle [3]float64, radius float64)
 			}
 			k := [2]int{px, pz}
 			m, made := f.patches[k]
-			if (!made || m.stale) && most > 0 {
+			if want := !made || m.stale; want && (most == 0 || !arriving && !f.work.may(workFloor)) {
+				f.waiting = true
+			} else if want {
 				most--
+				began := time.Now()
 				f.drop(k)
 				m, made = f.patch(px, pz), true
 				f.patches[k] = m
+				f.work.did1(workFloor, began)
 			}
 			if !made || m.VertexCount == 0 || !seen(m.sphere(px, pz)) {
 				continue

@@ -191,6 +191,10 @@ type lifeView struct {
 	parts   map[string]rl.Mesh
 	partsN  map[string]int
 	patches map[[3]int]*lifePatch
+	// work is the frame's shared budget (framework.go), and waiting says
+	// the last frame left patches for the next.
+	work    *frameWork
+	waiting bool
 	lamps   map[[3]int]mesh.Lamps // for the animals
 	pets    []lifePet
 	animals []dress.LifeAnimal
@@ -414,12 +418,20 @@ func (v *lifeView) tend(eye [3]float64, reach int) {
 		a, b := list[i].c, list[j].c
 		return a[0] < b[0] || a[0] == b[0] && (a[1] < b[1] || a[1] == b[1] && a[2] < b[2])
 	})
+	v.waiting = false
 	for i, w := range list {
 		// A picture held at a moment has everything in its first frame.
 		if i > 0 && w.d > 0 && *lifeAt < 0 {
+			v.waiting = true
 			break
 		}
+		if w.d > 0 && *lifeAt < 0 && !v.work.may(workLife) {
+			v.waiting = true
+			break
+		}
+		began := time.Now()
 		v.sculpt(w.c)
+		v.work.did1(workLife, began)
 	}
 }
 

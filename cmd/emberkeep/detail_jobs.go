@@ -252,11 +252,13 @@ func (v *detailView) send() {
 		for a.live > 0 && len(a.sent) < len(a.join.arrays) {
 			next := &a.join.arrays[len(a.sent)]
 			n := next.Bytes()
-			if bytes > 0 && bytes+n > v.policy.UploadBytes {
+			if bytes > 0 && (bytes+n > v.policy.UploadBytes || !v.work.may(workDetail)) {
 				return
 			}
 			bytes += n
+			began := time.Now()
 			a.sent = append(a.sent, &detailMesh{gpu: v.card.send(next), at: a.at})
+			v.work.did1(workDetail, began)
 		}
 		if a.live > 0 {
 			for _, c := range a.cells {

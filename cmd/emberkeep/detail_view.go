@@ -140,6 +140,9 @@ type detailView struct {
 	// which changes the split of Opaque and Dressed.
 	again bool
 
+	// work is the frame's shared budget (framework.go).
+	work *frameWork
+
 	stats detailStats
 
 	// The graphics card's side (detail_draw.go): the block shader with
