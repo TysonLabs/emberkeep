@@ -22,8 +22,9 @@ clip, and lines from the description were 0.52 to 0.86.
 | Speak a line in a kept voice | Qwen3-TTS 1.7B Base, 8 bit | Apache-2.0 |
 | Hear the words back, as a check | Whisper large v3 turbo | MIT. A check only; nothing of it ships |
 
-`speech.py` names the exact revision of each model and `speech.py.lock` the exact version of every package. Do not change
-either without running `reproduce`, and expect every line to need making again.
+`speech.py` names the exact revision of each model and `speech.py.lock` the exact version of every package. Run `reproduce`
+after changing either. A new model means every line is made again. A new package version does not: lines already
+approved stay as they are.
 
 ## Commands
 
@@ -50,7 +51,8 @@ Run from the repository's root.
 1. Add it to `tools/speech/cast.json`: `about` (age, size, pitch, pace, mood; say "for a children's story"), `ref_text` (a sentence of
    about 4 seconds that sounds like them) and `speed`.
 2. Run `design NAME`. It warns when a try is too like a character who already has a voice.
-3. Listen, choose, and run `adopt NAME TAKE`. The owner of the game approves each new voice by ear.
+3. Listen, choose a take whose words are `ok`, and run `adopt NAME TAKE`. `adopt` refuses a take with bad words or one
+   whose WAV changed after it was checked. The owner of the game approves each new voice by ear.
 
 `speed` moves pitch and pace together, after the voice is made: under 1 sounds larger and slower. The Nature Elemental uses 0.6,
 because the model did not make a voice deep enough by itself.

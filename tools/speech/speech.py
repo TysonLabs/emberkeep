@@ -99,7 +99,9 @@ def problems(who, all_lines):
 
 
 def recipe(l, c):
-    """Everything that decides how a line sounds. A change makes it stale."""
+    """What was asked for: a change makes the recording stale. Package versions,
+    default seeds and the checks' limits are left out on purpose: a new version
+    of a tool must not throw away a line somebody has listened to and approved."""
     return sha(json.dumps([l["text"], l["who"], l.get("seed"), c["ref_sha256"], c["ref_text"], c.get("speed", 1),
                            MODELS["copy"], MAX_TOKENS, FINISH], sort_keys=True).encode())
 
@@ -121,7 +123,7 @@ def finish(wav, mp3, speed):
 def words(s):
     from num2words import num2words
     s = re.sub(r"\d[\d,]*", lambda m: " " + num2words(int(m[0].replace(",", ""))) + " ", s.lower().replace("’", "'"))
-    return re.sub(r"[^a-z ]", "", s.replace("-", " ")).split()
+    return re.findall(r"[a-z]+(?:'[a-z]+)*", s.replace("-", " "))
 
 
 class Studio:
@@ -212,6 +214,11 @@ def cmd_render(a):
     real = {i: l for i, l in ls.items() if not l["test"]}
     path = OUT / "manifest.json"
     man = {i: m for i, m in (load_json(path) if path.exists() else {}).items() if i in real}
+    # Do this before loading a model: even a failed or interrupted repair must
+    # not leave the manifest claiming an MP3 that is not present.
+    man = {i: m for i, m in man.items() if (OUT / real[i]["who"] / f"{i}.mp3").is_file()}
+    if path.exists():
+        save_json(path, man)
     def stale(i, l):
         f, m = OUT / l["who"] / f"{i}.mp3", man.get(i)
         return a.force or not m or m["recipe"] != recipe(l, who[l["who"]]) or not f.exists() or sha(f.read_bytes()) != m["mp3_sha256"]
@@ -263,7 +270,8 @@ def cmd_design(a):
         ok = words(st.hear(raw)) == words(c["ref_text"])
         note = f"nearest {near[0][1]} {near[0][0]:.2f}{' TOO ALIKE' if near[0][0] >= APART else ''}" if near else ""
         print(f"take {k}: words {'ok' if ok else 'BAD'} {note}  {raw.with_suffix('.mp3').relative_to(ROOT)}")
-        save_json(raw.with_suffix(".json"), {"seed": a.seed + k, "about": c["about"], "ref_text": c["ref_text"]})
+        save_json(raw.with_suffix(".json"), {"seed": a.seed + k, "about": c["about"], "ref_text": c["ref_text"],
+                                             "words_ok": ok, "raw_sha256": sha(raw.read_bytes())})
 
 
 def cmd_adopt(a):
@@ -273,7 +281,11 @@ def cmd_adopt(a):
     was = load_json(raw.with_suffix(".json"))
     if (was["about"], was["ref_text"]) != (c["about"], c["ref_text"]):
         fail("cast.json changed after this take was made; design again")
+    if not was.get("words_ok"):
+        fail("this take did not say the reference words; choose a take whose words are ok")
     b = raw.read_bytes()
+    if sha(b) != was.get("raw_sha256"):
+        fail("this take changed after it was checked; design again")
     (HERE / "voices" / f"{a.name}.wav").write_bytes(b)
     c.update(ref_sha256=sha(b), design_seed=was["seed"])
     (HERE / "cast.json").write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
