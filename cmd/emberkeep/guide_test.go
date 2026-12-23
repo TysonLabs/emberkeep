@@ -183,7 +183,7 @@ func TestTheGuideEndsTheGameMenuFadeWhenItOpens(t *testing.T) {
 }
 
 func TestShowMenuReplacesTheAutomaticWorkshopGuide(t *testing.T) {
-	for _, what := range []string{"guide", "settings"} {
+	for _, what := range []string{"guide", "settings", "sound"} {
 		t.Run(what, func(t *testing.T) {
 			g := fighter()
 			g.at.realm = proto.Workshop
@@ -194,6 +194,10 @@ func TestShowMenuReplacesTheAutomaticWorkshopGuide(t *testing.T) {
 			case "guide":
 				if !g.at.menu || g.guide.entry != guideWorkshop || g.menu.open {
 					t.Errorf("explicit Guide: open %v, entry %d, game menu %v", g.at.menu, g.guide.entry, g.menu.open)
+				}
+			case "sound":
+				if g.at.menu || !g.menu.open || g.menu.pane != paneSettings || g.menu.set.page != pageSound {
+					t.Errorf("explicit Sound: Guide %v, game menu %v, pane %d, page %d", g.at.menu, g.menu.open, g.menu.pane, g.menu.set.page)
 				}
 			case "settings":
 				if g.at.menu || !g.menu.open || g.menu.pane != paneSettings {

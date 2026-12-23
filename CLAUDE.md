@@ -49,7 +49,7 @@ game design, the architecture decisions, and the roadmap.
   `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera,
   `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
-  draws the Settings pane in another window and UI size. `-menu guide` (with `-demo` to show the HUD)
+  draws the Settings pane in another window and UI size, and `-menu sound` its Sound page. `-menu guide` (with `-demo` to show the HUD)
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.
   `-menu character`, `-menu weapons`, `-menu inventory` and `-menu talents` draw the Character, Weapons, Inventory and Talents & Abilities
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the

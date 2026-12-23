@@ -203,6 +203,13 @@ new scaling, sliding or sweeping.
 | Disabled | 40–50% opacity |
 | Pressed | The hover look, moved down 1 px |
 
+- **A slider** (`Kit.Slider`) is a line filled with gold up to a knob, in a
+  box at least 44 tall that all takes the pointer. A press moves the knob
+  there and a drag keeps hold of it until the button comes up, wherever the
+  pointer goes; letting go uses nothing else. Hovered or held, the knob is
+  white with a gold edge. The screen moves it by the keys, with `ui.Slide`,
+  and marks it with the focus ring. There are no gamepad keys yet, as for
+  every part of the kit.
 - **Tooltips** come quickly (`tooltipDelay`): a dark panel with a clear
   title and a short description.
 - **Keyboard and gamepad.** Every major panel is fully usable without a
@@ -2375,8 +2382,12 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with six settings (Detail is #459). Code:
-`cmd/emberkeep/settings.go`.
+of the game menu, with two pages: **Game**, with six settings (Detail is
+#459), and **Sound** (below, "The Sound page"). Code:
+`cmd/emberkeep/settings.go` and `settings_sound.go`.
+
+- Two buttons at the right of the pane's head, 112 by 44, pick the page.
+  The open one is gold. Settings opens on Game.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
@@ -2439,9 +2450,12 @@ of the game menu, with six settings (Detail is #459). Code:
   its name. Auto is the default. Its dim line: "How large the menus and the HUD are. A small window has no room to make them larger." Picking
   one draws the menus and the HUD at it from the next frame (see "Window
   and scale").
-- Below the rows: "More settings are coming.", when there is room for it
+- Below the rows of Game: "More settings are coming.", when there is room for it
   above the pane's foot.
-- **Keys:** Up, Down and Tab move between settings. Left and Right step
+- **Keys:** Up, Down and Tab move between settings, and to the buttons
+  that pick the page: they are above the first setting, so Up from it (or
+  Down from the last) goes there. Left and Right then turn the page, as
+  Enter and Space do. On a setting, Left and Right step
   to the button before or after the chosen one (Off and On, First person
   and Third person, High, Low and Off, Ultra to Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
@@ -2459,14 +2473,47 @@ of the game menu, with six settings (Detail is #459). Code:
   UI size is kept as `ui_size`: `small`, `large` or `extra_large`. Auto
   (`auto` to `-ui-size`) is left out, and a file without it, or with
   another word, gives Auto.
+  The Sound page is kept as `sound` (see below).
   `seen_sparring_card` is not a setting on the pane: it keeps that the
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
-- `-screenshot … -menu settings` takes a picture. Add `-window 1024x600`
+- `-screenshot … -menu settings` takes a picture of Game, and `-menu sound` of Sound. Add `-window 1024x600`
   or `-window 1920x1080 -ui-size extra_large` to check it at another
   window and UI size.
 - **Not built:** every other setting below.
+
+**The Sound page.** What it sets is built; the game plays no sound yet
+(see [Sound](audio.md)). Its words are for a child who has just learned to
+read: no "volume", "SFX" or "ambience".
+
+| Row | What it is | At first | Its dim line |
+|---|---|---|---|
+| **Sound** | Off, On | On | "Off makes the whole game silent. The sliders stay where you put them." |
+| **Everything** | A slider | 80% | "Makes the whole game louder or quieter." |
+| **Quiet when away** | Off, On | On | "On makes the game silent while you use another window." |
+| **Effects** | A slider | 100% | "Fights, footsteps, building and buttons." |
+| **Voices** | A slider | 100% | "People who talk to you." |
+| **Music** | A slider | 100% | "The tunes that play." |
+| **Places** | A slider | 100% | "Birds, wind, water and fires around you." |
+
+- The first three are under the heading SOUND, in the first column. The
+  others are under HOW LOUD IS EACH PART?, in the second.
+- A row with a slider is 64 tall (56 in the compact look): the name, the
+  slider, and at the right where it is, such as "80%", or "Silent" at 0.
+- A slider goes in steps of 5%. Left and Right move it a step, and held
+  they keep it moving. Enter and Space do nothing on it. The pointer drags the
+  knob, or presses anywhere on the line.
+- While Sound is Off the other rows are greyed, and the keys pass over
+  them, as with Screen shake.
+- A change is heard at once: each frame the sound's director calls
+  `g.settings.Sound.tune(mixer, focused)`, with whether the game's window
+  is the one in use. The gain is the square of the slider's share, because
+  the ear hears that as even steps. Menus follow the Effects slider.
+- It is kept in `settings.json` as `sound`, for example
+  `"sound":{"off":true,"play_away":true,"overall":35,"music":0}`: the
+  sliders are `overall`, `effects`, `voices`, `music` and `places`, from 0 to 100.
+  Only what the player has changed is in the file. A number past an end is at that end.
 
 **The plan:**
 
@@ -2783,8 +2830,8 @@ Not chosen: see "Open decisions".
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
-| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
+| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
@@ -2872,7 +2919,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
-| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. Sound levels wait for sound |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built; the game plays no sound yet |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
