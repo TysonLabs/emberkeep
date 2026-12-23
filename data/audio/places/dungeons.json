@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "places": {
+    "dungeons.root_cellar": {
+      "zones": ["root_cellar"],
+      "room": {"seconds": 1.5, "size": 1.2, "damp": 0.5, "wet": 0.3},
+      "beds": [{"recipe": "places.cellar", "gain": 0.36}],
+      "calls": [
+        {"event": "places.drip", "every_s": [4, 12], "away": [4, 20]},
+        {"event": "places.wood_creak", "every_s": [22, 55], "away": [6, 22]}
+      ]
+    },
+    "dungeons.glasshouse": {
+      "zones": ["glasshouse"],
+      "room": {"seconds": 1.3, "size": 1.1, "damp": 0.2, "wet": 0.25},
+      "beds": [{"recipe": "places.glasshouse", "gain": 0.34}],
+      "calls": [
+        {"event": "places.glass_tick", "every_s": [6, 18], "away": [5, 22]},
+        {"event": "places.drip", "every_s": [12, 30], "away": [4, 18]},
+        {"event": "wildlife.butterfly_call", "every_s": [14, 40], "away": [3, 10]}
+      ]
+    },
+    "dungeons.old_tree_hollow": {
+      "zones": ["old_tree_hollow"],
+      "room": {"seconds": 1, "size": 1.1, "damp": 0.65, "wet": 0.25},
+      "beds": [{"recipe": "places.hollow", "gain": 0.36}],
+      "calls": [
+        {"event": "places.wood_creak", "every_s": [9, 26], "away": [5, 22]},
+        {"event": "wildlife.owl_call", "every_s": [40, 90], "away": [15, 30]},
+        {"event": "wildlife.firefly_call", "every_s": [12, 32], "away": [4, 14]}
+      ]
+    },
+    "dungeons.elementals_garden": {
+      "zones": ["elementals_garden"],
+      "beds": [{"recipe": "places.elementals_garden", "gain": 0.34}],
+      "calls": [
+        {"event": "places.garden_chime", "every_s": [8, 22], "away": [8, 30]},
+        {"event": "places.leaves", "every_s": [12, 32], "away": [8, 28]},
+        {"event": "places.bird_c", "every_s": [18, 45], "away": [14, 40]}
+      ]
+    }
+  }
+}

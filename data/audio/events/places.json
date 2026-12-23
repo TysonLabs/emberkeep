@@ -11,6 +11,36 @@
       "most": 3,
       "priority": 30
     },
+    "places.torch": {
+      "recipe": "places.torch",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.2,
+      "distance": {"near": 1.5, "far": 9},
+      "loop": true,
+      "most": 2,
+      "priority": 10
+    },
+    "places.stream": {
+      "recipe": "places.stream",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.45,
+      "distance": {"near": 2, "far": 26},
+      "loop": true,
+      "most": 2,
+      "priority": 20
+    },
+    "places.falls": {
+      "recipe": "places.falls",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.7,
+      "distance": {"near": 5, "far": 90},
+      "loop": true,
+      "most": 2,
+      "priority": 25
+    },
     "places.bird_a": {
       "recipe": "places.bird_a",
       "group": "places",
@@ -18,6 +48,96 @@
       "gain": 0.2,
       "distance": {"near": 6, "far": 80},
       "most": 2,
+      "priority": 0
+    },
+    "places.bird_b": {
+      "recipe": "places.bird_b",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.18,
+      "distance": {"near": 6, "far": 80},
+      "most": 2,
+      "priority": 0
+    },
+    "places.bird_c": {
+      "recipe": "places.bird_c",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.16,
+      "distance": {"near": 6, "far": 80},
+      "most": 2,
+      "priority": 0
+    },
+    "places.bird_dusk": {
+      "recipe": "places.bird_dusk",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.24,
+      "distance": {"near": 8, "far": 100},
+      "most": 1,
+      "priority": 0
+    },
+    "places.bird_dawn": {
+      "recipe": "places.bird_dawn",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.2,
+      "distance": {"near": 8, "far": 90},
+      "most": 2,
+      "priority": 0
+    },
+    "places.leaves": {
+      "recipe": "places.leaves",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.3,
+      "distance": {"near": 5, "far": 50},
+      "most": 2,
+      "priority": 0
+    },
+    "places.drip": {
+      "recipe": "places.drip",
+      "group": "places",
+      "variations": 8,
+      "gain": 0.32,
+      "distance": {"near": 4, "far": 50},
+      "most": 3,
+      "priority": 0
+    },
+    "places.pebble": {
+      "recipe": "places.pebble",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.22,
+      "distance": {"near": 4, "far": 50},
+      "most": 1,
+      "priority": 0
+    },
+    "places.wood_creak": {
+      "recipe": "places.wood_creak",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.25,
+      "distance": {"near": 4, "far": 45},
+      "most": 1,
+      "priority": 0
+    },
+    "places.glass_tick": {
+      "recipe": "places.glass_tick",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.16,
+      "distance": {"near": 3, "far": 40},
+      "most": 2,
+      "priority": 0
+    },
+    "places.garden_chime": {
+      "recipe": "places.garden_chime",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.2,
+      "distance": {"near": 5, "far": 60},
+      "most": 1,
       "priority": 0
     }
   }
