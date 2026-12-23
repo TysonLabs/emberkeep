@@ -858,7 +858,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     lands, a soft cream puff, three gold stars that hop out and a thin
     ring. Where they fall is the same in every game (from the Spot's ID).
     It reads apart from Burning Ground: light from above, not fire from
-    the ground. A Sticky Rain patch (Spot.Patch) has none.
+    the ground. A bare circle (Spot.Patch) has none.
   - While the player draws, the bow's string is drawn as two cream
     lines from its ends to the drawing hand, in both views. The string is
     the bow's own, not an effect.
@@ -1496,7 +1496,7 @@ in `cmd/internal/ui/menu.go`.
   Exit, in danger colours, 16 more below. **Esc is for system options
   only** (owner decision, 20 December 2026, #337): Statistics (the old
   Progress pane), the Codex, Achievements and Challenges are in the Game
-  Guide (Tab), and the keeper's level, gear and perks are in Character
+  Guide (Tab), and the keeper's level, gear and Twists are in Character
   (P), Inventory (I) and Talents & Abilities (K). During a Sparring
   run a fourth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring").
@@ -1588,63 +1588,72 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
 - **Level-up banners:** a panel at the top middle, gold edge and words,
   for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
   [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
-  a second line in cream (#338): "Pick a perk! Press K" when the level
-  opens a perk, "Pick your mastery! Press K" at the mastery level, and
+  a second line in cream (#338): "Pick a Twist! Press K" when the level
+  opens a Twist (#477), "Pick your mastery! Press K" at the mastery level
+  (neither while all its choices are still to be built), and
   "New skill: Piercing Arrow!" at a skill level (2, 4, 6, 8) whose skill
   went on the fighting bar, "New skill: Meteor! Press K to put it on
   your bar" when the bar was full, and "New skill: Coming soon!" for a
   skill not built yet (#371). Since #367
   every level's second line starts with what it gives: "+8 Health · +1%
-  Damage" for the keeper, "+6% Damage · Pick a perk! Press K" for a
+  Damage" for the keeper, "+6% Damage · Pick a Twist! Press K" for a
   weapon (the numbers are progress.json's `level_power`). The weapon icons are the menu's: sword, target (Bow), flame
   (Fire Staff), friends (Ember Censer). With Reduced motion they do not
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
-  Progress): "Change perks and your bar any time outside a fight" at the
-  right of the header, or why not, as Weapons says it ("Not inside a
-  dungeon!", "Not while fighting!"), with Pick, Swap and "Put on bar"
-  dimmed. A keeper changes a
-  chosen perk to the other choice at its level, and picks the mastery
-  again, where weapons change (see "In a fight" below and
-  docs/design.md); the server checks it too. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
+  Progress): "Change Twists for free at a hearth" at the
+  right of the header, or why nothing changes now, as Weapons says it
+  ("Not inside a dungeon!", "Not while fighting!"), with "Put on bar"
+  dimmed. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
-  a gold "Pick one!" pill while a perk or the mastery waits; a click
+  a gold "Pick one!" pill while a Twist or the mastery waits; a click
   shows that weapon at the right (the one in hand at first). ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
-  or a "Put on bar" button; a click on it shows four small slot buttons
+  or a "Put on bar" button (a skill with a Twist on has a gold star and
+  the Twist's name in place of its line); a click on it shows four small slot buttons
   1 to 4 in its place, and a click on one puts the skill in that slot,
   in place of what was there (PickLoadout). A locked skill is a dashed
   tile with a padlock, its name and line dim, and "Reach Level 6". A
   skill level whose skill is not built yet stays a dashed tile with a
-  padlock, "Lv 2 Skill" and "Coming soon!". PERKS ("Pick one at each perk level"; "1 perk ready to
-  pick!" in gold while one waits): a row for each perk level, its "Level
-  n" chip (gold while a pick waits there) and its two choices, each its
-  name and "— line". The picked one has a gold edge, a star and a
-  "Chosen" pill; the other has Swap, or both have Pick (Positive while
-  the pick waits). Before the weapon reaches the level, a choice is dim
-  with a padlock and "Reach Level 7". The last row is the mastery, level
-  10, "Mastery · Sticky Rain", "Choose one skill to master!" when it is
-  due. Picks go to the server (PickPerk, PickMastery); its Progress
-  changes the menu. `-screenshot … -menu talents` takes a picture with a
-  sample keeper.
-- **Perks offered again** (#338): levels 7 and 9 offer the level 3 and 5
-  pairs again until design gives them their own, and a perk picked twice
-  counts twice. Their cards show the rank on the name, "Swift Arrows
-  II", and their own line, "Your arrows fly even faster!" (`rankLines`
-  in `levels.go`, for all four weapons). When the same perk is picked at
-  both levels, the card shows the total in gold before its right end:
-  "Now +30%".
+  padlock, "Lv 2 Skill" and "Coming soon!". Under them, TWISTS.
+  `-screenshot … -menu talents` takes a picture with a sample keeper.
+- **TWISTS** (#477, `twistpane.go`; "Each one changes what a skill does";
+  "1 Twist ready to pick!" in gold while one waits): a row for each of
+  levels 3, 5, 7 and 9 and the mastery at 10. A row has its "Level n"
+  chip (gold while a pick waits), the skill's picture (left out where the
+  row is lower than its 48 pixels) and name, then what is picked, and a
+  button that opens the choice screen:
+  - picked: a gold edge, a star, the Twist's name and line, an "On" pill,
+    and Change. The star and the word say it without the colour;
+  - waiting: "Parting Gift or Eagle Hop?" and Choose! (Positive);
+  - above the weapon's level: dim, a padlock, both names, "Reach Level 7"
+    and Look;
+  - open with nothing built yet: dim, "Coming soon!" and Look.
+- **The choice screen** (#477): "LEVEL 3 TWIST" (or "LEVEL 10 MASTERY"),
+  "Bow · Rain of Arrows", and at the right "Choose one! You can't pick
+  wrong.", or where a change is made ("Change it for free at any hearth").
+  Under it Back, and "Now:" with what the skill does without. Two cards
+  side by side (`twistCards`; a mastery has one to six), each a picture,
+  the Twist's name, one short sentence (at most 60 letters, checked in the
+  data) and "Pick Downpour" (Positive). The one that is on has a gold edge,
+  a star by its name and "On" in place of the button. A dimmed button says
+  why: "Change it at a hearth", "Reach Level 7", "Coming soon!", or the
+  fight. Esc goes back to Talents & Abilities; K closes. A pick goes to the
+  server (PickTwist), and its Progress turns the card on. The pictures are
+  panels of the combat storyboards, cut by `tools/twist_pictures.py` and
+  loaded as they first show. `-menu twist`, `twistchange` and `mastery`
+  take its pictures.
 - **What levels give** (#338), said plainly: the Abilities header says
-  when new skills come, the foot when perks come, Character's header
+  when new skills come, the foot when Twists come, Character's header
   says what the Keeper Level gives in all (#367): "Gives +24 Health · +3%
   Damage" at level 4, "Level up for more Health and Damage!" at level 1.
   Equipped Weapon says what the weapon's level gives in all, "+30%
-  Damage · Perks and skills: Press K" at level 6, or "Brings damage,
-  perks and skills. Press K" at level 1.
+  Damage · Twists and skills: Press K" at level 6, or "Brings damage,
+  Twists and skills. Press K" at level 1.
 - **Not built:** the skills of levels 2, 4, 6 and 8 themselves ("Coming
   soon!").
 
@@ -1707,10 +1716,10 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
   Weapons; under it "All 4 starter weapons are yours. Switch any time
-  outside a fight." ACTIVE PERKS (the weapon's name at the right): a
-  gold-edged card with a star for each perk and the mastery picked, two
+  outside a fight." ACTIVE TWISTS (the weapon's name at the right): a
+  gold-edged card with a star for each Twist and the mastery picked, two
   across with their lines; where they do not all fit (a 1024 by 600
-  window), three across with their names only. Or "No perks yet. Reach
+  window), three across with their names only. Or "No Twists yet. Reach
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
@@ -1723,11 +1732,11 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   pill and "Holding" (gold outline) in place of the button. Hold it asks
   the server (SetWeapon); its Progress puts it in hand, and the best
   weapon of that family in the pack is held. Foot: "Every Keeper starts
-  with all 4 weapons · Level each one up to unlock perks!". A skill's
+  with all 4 weapons · Level each one up to unlock Twists!". A skill's
   picture is the action bar's (`iconArt`): every skill of the four
   starter weapons has one since #371 S5. A skill of a data folder's
   weapon with no picture shows an empty square (#341).
-- **In a fight** (for weapons, perks and gear): a Sparring run or a
+- **In a fight** (for weapons, Twists and gear): a Sparring run or a
   dungeon run, being down, or a blow under way (`Server.mayPick`).
   Holding the weapon out in fighting mode is not a fight, so weapons
   change anywhere else: on Your Land, in the training grounds and in the
@@ -1772,7 +1781,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   menu has under the pointer (`hudPress`).
 - **Gold dots** (`drawDueDot`): a gold dot with a soft glow at a
   button's top left that pulses slowly (never flashes; still with
-  Reduced motion) on Talents while a perk or a mastery of any weapon
+  Reduced motion) on Talents while a Twist or a mastery of any weapon
   waits to be picked, and on Inventory after gear is found (a Found with
   a piece) until Inventory is opened.
 - **The HUD strip** (`stripAt`, 40 high): a dark panel with a gold "Lv 4
@@ -2801,7 +2810,7 @@ only an example. A session must not build these parts from a picture:
 |---|---|---|
 | A class and a title: "Emberwarden", "Stoneguard" | There are no classes. The weapon is the role | No class anywhere. Show the player's name and level, and the weapon held |
 | Skills in Combat, Nature, Arcane, Crafting and Survival, bought with skill points | Skills belong to a weapon type. Using the weapon levels it; levels unlock skills. Six skills for a weapon type, four in use | Skills grouped by weapon family and weapon type. No skill points |
-| "Respec all" for 10,000 coins | A player picks four of six skills freely, outside combat. Perks at levels 3, 5, 7 and 9 are picked from two | No cost to change skills. Whether a perk can be picked again is not decided |
+| "Respec all" for 10,000 coins | A player picks four of six skills freely, outside combat. Twists at levels 3, 5, 7 and 9 are picked from two | No cost to change skills, or a Twist at a hearth (#477) |
 | Ranks on a skill ("Rank 2 / 3") | A weapon type has levels, and a mastery at level 10 makes one skill stronger | Show the weapon's level, and mark the mastered skill |
 | Level 24, level 12 | Levels are capped at 10 for now | The real level |
 | Gold coins, and a coin total | **There is no coin.** The currency is ember essence | An ember essence total |

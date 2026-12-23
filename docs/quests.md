@@ -366,7 +366,7 @@ A **type** is one weapon: the Bow (`progress.Type`). Until version 29 there was
 one type to a family and one word for both. All sixteen planned types have
 their numbers and ids in `internal/progress/types.go`; `progress.Types` counts
 those that are built (four). To build one: raise `Types`, and give it its data,
-its perks and Twists, and a box in `internal/madelook`. No save or message
+its Twists, and a box in `internal/madelook`. No save or message
 format changes: a record with fewer types reads with the others new.
 
 - `progress.Weapon.Unlocked` says a keeper has a type. `Character.Unlock`
@@ -384,8 +384,30 @@ format changes: a record with fewer types reads with the others new.
 Twist places of a type, and its mastery. `PickTwist` picks one when the weapon
 has reached that place's level, or at once where the keeper had picked an old
 15% perk or mastery: the free new pick. `Character.TwistsDue` counts the picks
-that are open. The old perks stay saved and still work, until #477 takes them
-away. What a Twist does is #477's.
+that are open; `combat.Weapon.Due` only those with something built to pick,
+which is what the game asks for. `Character.TwistsOn` gives the picks that
+count: a pick whose place is not open counts as none.
+
+**What they do (#477).** Each weapon of
+[weapons.json](../data/weapons/weapons.json) has two `twists` for each place,
+both of one skill, and its `masteries`. A `change` holds the fields of the
+skill that change; the changed skill goes through the skill's own reader, so
+a Twist can use every shared part ([Weapon skills](skills.md#twists-477)), and
+a mistake stops the file from loading. `combat.Weapon.Twisted` gives the
+weapon with a keeper's picks: the server fights with it (`Server.held`), and
+the game aims, waits and moves by it (`game.wield`). A Twist with no `change`
+is not built yet: the screens show it as "Coming soon!", and the server
+refuses it. #481 and #482 build the rest.
+
+**The rules**, kept by the server (`Server.pickTwist`): a first pick is made
+anywhere outside a fight; one in place of another is as free, beside any
+hearth of the land (`server.HearthReach`). A friend is told of the picks by
+`Outfit`, and which Twist a shot or a circle has by `Shot.Twist` and
+`Spot.Twist` (`proto.TwistLook`).
+
+**The old perks do nothing any more.** They stay in the record, as each
+leaves its free pick. `PickPerk` and `PickMastery` stay in the format; the
+server answers them with `Progress` and keeps nothing.
 
 ## Messages
 

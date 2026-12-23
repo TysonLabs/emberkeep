@@ -455,7 +455,7 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   inside a dungeon!" in a dungeon.
 - **Wear gear in one click.** Press I and click Wear it (or Hold it)
   on a piece. A gold dot on the Inventory button shows after you find gear,
-  and on Talents when a perk waits.
+  and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
   Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "You have 4 weapons!
@@ -492,9 +492,11 @@ too easy or unclear, with your keeper level and weapon.
   & Shield, Hunter's bow, Fire staff or Ember censer. Try each one's
   signature skill on key 1 against the dummies. Hover the fighting bar
   for tooltips.
-- **Levels and perks.** Beat creatures in Sparring or a dungeon. Watch
-  "+XP" and the level banners. Open Esc, Progress, Skills & Perks: pick
-  a perk at weapon level 3, then swap it. Try a mastery at level 10.
+- **Levels and Twists.** Beat creatures in Sparring or a dungeon. Watch
+  "+XP" and the level banners. Press K: at weapon level 3 of the
+  Bow, click Choose! and pick Following Cloud or Downpour, then use Rain of
+  Arrows. Change it at a hearth; away from one the button says so. Try
+  Encore! at level 10. A friend sees what your Twist does.
 - **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
   another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
   Craft, Forge, Gild and Break Down once you have loot.

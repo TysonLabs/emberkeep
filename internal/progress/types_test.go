@@ -104,9 +104,21 @@ func TestATwistIsPickedByLevelOrForAnOldPerk(t *testing.T) {
 			t.Errorf("%+v: %v", bad, err)
 		}
 	}
+	// A pick counts while its place is open: by the level, or by the old
+	// perk.
+	c.Weapons[Bow].Twists = Twists{Picks: [Perks]uint8{1, 2, 1, 1}, Mastery: 1}
+	if got := c.TwistsOn(tu, Bow); got != (Twists{Picks: [Perks]uint8{1, 2}}) {
+		t.Errorf("at level 5 the Twists on are %+v", got)
+	}
+	if got := c.TwistsOn(tu, SwordShield); got != c.Weapons[SwordShield].Twists {
+		t.Errorf("with old perks the Twists on are %+v", got)
+	}
 	c.Weapons[Bow].Unlocked = false
 	if err := c.PickTwist(tu, Bow, 0, 1); !errors.Is(err, ErrLevel) {
 		t.Errorf("a locked type: %v", err)
+	}
+	if got := c.TwistsOn(tu, Bow); got != (Twists{}) {
+		t.Errorf("a locked type has %+v on", got)
 	}
 }
 
@@ -122,7 +134,7 @@ func TestEmptyHands(t *testing.T) {
 	if got, err := ReadRecord(c.Append(nil)); err != nil || got != c {
 		t.Errorf("read %+v, %v", got, err)
 	}
-	if tu.Harm(c, NoWeapon) <= 0 || c.Bonus(tu, NoWeapon, "x") != 0 {
+	if tu.Harm(c, NoWeapon) <= 0 || c.TwistsOn(tu, NoWeapon) != (Twists{}) {
 		t.Error("empty hands have no harm")
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 
@@ -130,9 +129,6 @@ func validate(dir string) validation {
 	tuning := progress.Built()
 	v.file(read, progress.File, func(path string, b []byte) error {
 		t, err := progress.Read(path, b)
-		if err == nil {
-			err = perkStats(path, t)
-		}
 		if err == nil {
 			tuning = t
 		}
@@ -483,19 +479,4 @@ func (v validation) print(w io.Writer) {
 		return
 	}
 	fmt.Fprintf(w, "OK: %s: %d data files checked%s\n", v.dir, v.checked, skipped)
-}
-
-// perkStats holds every perk of progress.json to a stat the game applies
-// (combat.Stats, #322): a perk with another stat would change nothing.
-func perkStats(path string, t *progress.Tuning) error {
-	for f := progress.Type(0); f < progress.Types; f++ {
-		for at, pair := range t.Weapons[f].Perks {
-			for _, p := range pair {
-				if !slices.Contains(combat.Stats[f], p.Stat) {
-					return fmt.Errorf("%s: %s perk %d %q: stat %q is not one the game applies to it (%v)", path, f.ID(), at+1, p.ID, p.Stat, combat.Stats[f])
-				}
-			}
-		}
-	}
-	return nil
 }

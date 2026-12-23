@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -16,17 +15,19 @@ func TestTheLevelUpBanners(t *testing.T) {
 	tu := progress.Built()
 	old := progress.New()
 	old.Level = 3
-	old.Weapons[progress.Bow].Level = 2
 	old.Weapons[progress.FireStaff].Level = 2
-	old.Weapons[progress.EmberCenser].Level = 9
+	old.Weapons[progress.SwordShield].Level = 2
+	old.Weapons[progress.Bow].Level = 9
+	old.Weapons[progress.Bow].Twists.Picks = [progress.Perks]uint8{1, 2, 1, 0}
 	now := old
 	now.Level = 4
-	now.Weapons[progress.Bow].Level = 3
+	now.Weapons[progress.SwordShield].Level = 3
+	now.Weapons[progress.Bow].Level = 10
 	now.Weapons[progress.FireStaff].Level = 3
-	now.Weapons[progress.EmberCenser].Level = 10
 	got := levelUps(old, now, tu)
-	want := []string{"Keeper Level 4! +8 Health · +1% Damage", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Fire Staff Level 3! +6% Damage · Pick a perk! Press K",
-		"Ember Censer Level 10! +6% Damage and Healing · Pick your mastery! Press K"}
+	// Shield Slam's Twists are still to be built: its banner asks for none.
+	want := []string{"Keeper Level 4! +8 Health · +1% Damage", "Sword & Shield Level 3! +6% Damage",
+		"Bow Level 10! +6% Damage · Pick your mastery! Press K", "Fire Staff Level 3! +6% Damage · Pick a Twist! Press K"}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
 	}
@@ -35,13 +36,11 @@ func TestTheLevelUpBanners(t *testing.T) {
 			t.Errorf("banner %d: %q, want %q", i, said, want[i])
 		}
 	}
-	if !got[0].keeper || got[1].family != progress.Bow {
+	if !got[0].keeper || got[2].family != progress.Bow {
 		t.Errorf("banners %+v", got)
 	}
-	// A level with no perk to pick names the weapon.
+	// A level with no Twist to pick names the weapon.
 	was := now
-	now.Weapons[progress.Bow].Perks[0] = 1
-	was.Weapons[progress.Bow].Perks[0] = 1
 	now.Weapons[progress.Bow].Level = 4
 	was.Weapons[progress.Bow].Level = 3
 	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 4! +6% Damage · New skill: Triple Shot!" {
@@ -63,7 +62,7 @@ func bannerSays(b levelUp) string {
 // The second line makes a weapon-level banner taller. The +XP tick starts
 // below that actual bottom instead of being covered by the banner.
 func TestXPTickStartsBelowTheTwoLineBanner(t *testing.T) {
-	b := levelUp{words: "Bow Level 3!", more: "Pick a perk! Press K"}
+	b := levelUp{words: "Bow Level 3!", more: "Pick a Twist! Press K"}
 	lv := levels{banners: []levelUp{b}}
 	bottom := levelBannerTop + levelBannerHeight(b)
 	if got, want := levelTickTop(lv), bottom+16; got != want {
@@ -82,7 +81,7 @@ func TestEveryGainedLevelGetsABanner(t *testing.T) {
 	got := levelUps(old, now, tu)
 	want := []string{
 		"Keeper Level 2! +8 Health · +1% Damage", "Keeper Level 3! +8 Health · +1% Damage", "Keeper Level 4! +8 Health · +1% Damage",
-		"Bow Level 2! +6% Damage · New skill: Leap Back!", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Bow Level 4! +6% Damage · New skill: Triple Shot!",
+		"Bow Level 2! +6% Damage · New skill: Leap Back!", "Bow Level 3! +6% Damage · Pick a Twist! Press K", "Bow Level 4! +6% Damage · New skill: Triple Shot!",
 	}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
@@ -114,30 +113,6 @@ func TestProgressShowsXPAfterTheFirst(t *testing.T) {
 	}
 }
 
-// Quick Slam shortens the slam's wait in the game as Progress says.
-func TestAWaitPerkShortensTheWait(t *testing.T) {
-	g := fighter()
-	c := progress.New()
-	c.Weapons[progress.SwordShield].Level, c.Weapons[progress.SwordShield].Perks[0] = 3, 2 // Quick Slam
-	g.hear([]proto.Event{proto.Progress{Character: c}})
-	g.fight.UseSkill(1, true)
-	if left, _ := g.fight.Waiting(1); math.Abs(left-combat.SwordAndShield.Skills[0].Wait*0.85) > 1e-9 {
-		t.Errorf("the slam waits %v", left)
-	}
-}
-
-func TestThePerkButtons(t *testing.T) {
-	for _, c := range []struct {
-		picked, choice int
-		reached        bool
-		label          string
-	}{{0, 1, false, ""}, {0, 1, true, "Pick"}, {1, 1, true, ""}, {2, 1, true, "Swap"}} {
-		if got, _ := perkButton(c.picked, c.choice, c.reached); got != c.label {
-			t.Errorf("%+v: %q", c, got)
-		}
-	}
-}
-
 func TestEscapeFromTalentsReturnsToPlay(t *testing.T) {
 	g := fighter()
 	g.openRPG(rpgTalents)
@@ -161,7 +136,7 @@ func TestASkillLevelNamesItsSkill(t *testing.T) {
 	tu := progress.Built()
 	was := progress.New()
 	was.Weapons[progress.Bow].Level = 5
-	was.Weapons[progress.Bow].Perks = [progress.Perks]uint8{1, 1, 1, 1}
+	was.Weapons[progress.Bow].Twists.Picks = [progress.Perks]uint8{1, 2, 1, 0}
 	now := was
 	now.Weapons[progress.Bow].Level = 6
 	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 6! +6% Damage · New skill: Piercing Arrow!" {
