@@ -447,6 +447,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			}
 		case proto.Entered:
 			if g.enters(e) {
+				g.quests.enterWorld(g.entered)
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
