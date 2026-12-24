@@ -65,7 +65,8 @@ same. In these three clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
-The shipped data has one new movement: `build-swing.json`, Build Mode's
+The ten `echo-*.json` are the bodies of the [Echoes](echoes.md) (#486): emotes
+on the whole body. The other new movement is `build-swing.json`, Build Mode's
 short swing of the right arm on each place and break (#280). It plays on
 the upper body and does not hit (no `phases`, no `hit_ms`): 0 to 60 ms
 the arm rises, to 120 ms it strikes down, back to rest at 220 ms. Its
@@ -273,9 +274,11 @@ if a foot would be out of reach.
   a short step there (0.16 s, lifted 0.06 blocks), one foot at a time.
 - Walking, running, a jump, swimming and a roll let the feet go at once.
   When the action or the turn ends, they are let go over 0.15 s.
-- A pose whose feet stay where they were is not changed. No shipped clip
-  moves the feet while the body stands, so every shipped clip looks the
-  same. A test checks this over every clip and every movement.
+- A pose whose feet stay where they were is not changed. No shipped
+  clip but the Echoes moves the feet while the body stands, so every one
+  looks the same. A test checks this over every clip and every movement.
+- A clip of the whole body that hits nobody (an Echo) plants no feet: it
+  hops, rolls and stands on one toe.
 - Only the drawing changes. The server and the messages do not.
 - The playground marks the planted feet and how far each slides in a
   frame (`-feet`, the J key). The movement `turn in place` turns the body
