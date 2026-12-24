@@ -212,7 +212,7 @@ func drawFrostPath(s spotLook) bool {
 	platesIn(0, flat, s.width/2, func(i int, along, right float64) {
 		if big := s.here(along/s.length, 2*math.Abs(right)/s.width); big > 0 {
 			at := [3]float64{f.at[0] + along*f.cos - right*f.sin, f.at[1], f.at[2] + along*f.sin + right*f.cos}
-			drawPlate(at, plateSize*0.95*big, s.yaw+math.Pi/6+0*right, iceTone(i))
+			drawPlate(at, plateSize*0.95*big, s.yaw+math.Pi/6, iceTone(i))
 			if s.look == "thin_ice" { // cracks: it will not hold
 				for j := range 3 {
 					a := 6.28*emberScatter(i, 7) + 2.1*float64(j)
