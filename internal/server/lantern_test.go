@@ -317,7 +317,8 @@ func TestTheGreatMove(t *testing.T) {
 		l.full = 1
 		foe := r.foes[0]
 		foe.health, foe.most = 6000, 6000 // the one his arrow is for
-		at := [3]float64{foe.pos[0], ps[0].pos[1], foe.pos[2] - 9}
+		at := ps[0].pos                   // on the floor by the door, and not in the wall behind it
+		foe.pos = [3]float64{at[0] + 1.5, at[1], at[2] + 9}
 		for i, p := range ps {
 			p.pos = [3]float64{at[0] + float64(i) - 1.5, at[1], at[2]}
 			p.prev = p.pos
