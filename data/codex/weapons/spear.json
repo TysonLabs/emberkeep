@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "spear",
+      "name": "Spear",
+      "icon": "sword",
+      "chips": ["Melee", "Weapon"],
+      "summary": "Long, straight and patient. It stares at everybody.",
+      "body": "A gate guardian put its own stone face on it. It has never lost a staring contest! Poke far down a line, hop away on it, put up a fence, or twirl it. When it blinks, it is about to go.",
+      "facts": [
+        {"label": "Family", "value": "Melee"},
+        {"label": "Best at", "value": "Long straight lines"},
+        {"label": "Straight Through", "value": "26 harm"},
+        {"label": "Sky Drop", "value": "36 harm"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "spear"},
+      "locked_hint": "Something at an old gate is staring. It has not blinked yet.",
+      "locked_chips": ["Melee"],
+      "order": 25
+    }
+  ]
+}
