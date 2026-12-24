@@ -1,0 +1,135 @@
+{
+  "$schema_version": 1,
+  "note": "Script: docs/quests/scripts/12-house_went_boo.md. Places in the scene are in the quest's own scene, house_went_boo, which a knock on the door opens: pictures and kitchen on the ground floor (y 1), the bedroom over them (y 13), stair head, bookcase, round room and attic at the top (y 25). The eyes of all five portraits look at the next right door of picture_door. Lever 1, 2 and 3 have a round, a square and a pointed door carved on them; each opens its door and shuts the one on its right, if there is one. Pip passes on what the lamplighter says until he is in the cast.",
+  "id": "house_went_boo",
+  "name": "The House That Went Boo",
+  "chapter": "odd_jobs",
+  "order": 1,
+  "giver": "ghost",
+  "icon": "house_wobbly",
+  "needs": {},
+  "props": [
+    {"id": "front_door", "name": "the front door", "model": "front_door", "spots": [{"place": {"in": "keep", "at": [-81, 1, 169]}}]},
+    {"id": "portrait", "name": "a portrait with moving eyes", "model": "portrait", "spots": [{"place": {"in": "scene", "at": [4, 4, 21]}}, {"place": {"in": "scene", "at": [10, 4, 21]}}, {"place": {"in": "scene", "at": [16, 4, 21]}}, {"place": {"in": "scene", "at": [22, 4, 21]}}, {"place": {"in": "scene", "at": [28, 4, 21]}}]},
+    {"id": "picture_door", "name": "a door in the hall of pictures", "model": "picture_door", "spots": [{"place": {"in": "scene", "at": [8, 1, 20]}}, {"place": {"in": "scene", "at": [16, 1, 20]}}, {"place": {"in": "scene", "at": [24, 1, 20]}}]},
+    {"id": "odd_book", "name": "a book called Not a Door", "model": "odd_book", "spots": [{"place": {"in": "scene", "at": [28, 26, 20]}}]},
+    {"id": "door_lever", "name": "a lever with a door carved on it", "model": "door_lever", "spots": [{"place": {"in": "scene", "at": [14, 26, 14]}}, {"place": {"in": "scene", "at": [18, 26, 10]}}, {"place": {"in": "scene", "at": [22, 26, 14]}}]},
+    {"id": "lampshade", "name": "a shivering lampshade", "model": "lampshade", "spots": [{"place": {"in": "scene", "at": [8, 25, 14]}}]},
+    {"id": "wardrobe", "name": "the wardrobe", "model": "wardrobe", "spots": [{"place": {"in": "scene", "at": [8, 13, 14]}}]},
+    {"id": "teapot", "name": "the teapot", "model": "teapot", "spots": [{"place": {"in": "scene", "at": [24, 2, 34]}}]},
+    {"id": "rent_jar", "name": "a jar of coins, almost full", "model": "rent_jar", "spots": [{"place": {"in": "scene", "at": [27, 2, 34]}}]}
+  ],
+  "talks": [
+    {"id": "noisy", "lines": [
+      {"who": "pip", "text": "The lamplighter lives here. He works nights, so he thinks it is a quiet house."}
+    ]},
+    {"id": "creak", "lines": [
+      {"who": "pip", "text": "Doors that open by themselves are either haunted or helpful.", "clip": "think"}
+    ], "choices": [
+      {"id": "scared", "text": "I am a bit scared.", "then": "creak_scared"},
+      {"id": "not_scared", "text": "I am not scared at all.", "then": "creak_not_scared"}
+    ]},
+    {"id": "creak_scared", "lines": [
+      {"who": "pip", "text": "Me too! Stand close, and we can be brave in turns."}
+    ]},
+    {"id": "creak_not_scared", "lines": [
+      {"who": "pip", "text": "Good. You go first, and I will be brave from behind."}
+    ]},
+    {"id": "eyes", "lines": [
+      {"who": "pip", "text": "They are staring at me. Is it my hair?"}
+    ]},
+    {"id": "upside_down", "lines": [
+      {"who": "pip", "text": "That stair is upside down. I know how it feels."}
+    ]},
+    {"id": "not_a_door", "lines": [
+      {"who": "pip", "text": "It is always a book. Nobody ever hides a door behind a turnip."}
+    ]},
+    {"id": "odd_doors", "lines": [
+      {"who": "pip", "text": "Open one, and another one shuts. This house has a very odd sense of humour."}
+    ]},
+    {"id": "ghost", "lines": [
+      {"who": "ghost", "text": "Oh no, oh no! Are you here to haunt me?"}
+    ], "choices": [
+      {"id": "keeper", "text": "No, I am a keeper.", "then": "ghost_keeper"},
+      {"id": "a_ghost", "text": "You are a ghost!", "then": "ghost_a_ghost"}
+    ]},
+    {"id": "ghost_keeper", "lines": [
+      {"who": "ghost", "text": "Then you must help! This house is haunted!"},
+      {"who": "ghost", "text": "It walks about at night, on tiptoe. It bumps into things, and then it says sorry!"},
+      {"who": "ghost", "text": "I say boo so that it knows I am here. It says \"bless you\".", "more": true}
+    ]},
+    {"id": "ghost_a_ghost", "lines": [
+      {"who": "ghost", "text": "Where? Oh, me, yes, but there is a real one downstairs."},
+      {"who": "ghost", "text": "It walks about at night, on tiptoe. It bumps into things, and then it says sorry!"},
+      {"who": "ghost", "text": "I say boo so that it knows I am here. It says \"bless you\".", "more": true}
+    ]},
+    {"id": "coat", "lines": [
+      {"who": "burglar", "text": "Good evening. I am a coat."}
+    ], "choices": [
+      {"id": "burglar", "text": "You are a burglar!", "then": "coat_burglar"},
+      {"id": "hello", "text": "Hello, coat.", "then": "coat_hello"}
+    ]},
+    {"id": "coat_burglar", "lines": [
+      {"who": "burglar", "text": "I was. I broke in, and then somebody locked the door."},
+      {"who": "burglar", "text": "That was years ago, and I have not liked to mention it. I leave rent in the jar."},
+      {"who": "burglar", "text": "But I must warn you, this house is haunted. It says \"boo\", in a tiny, awful voice!"},
+      {"who": "burglar", "text": "I only came for a blanket, and there were none left. Somebody large had been before me, and tidied up.", "more": true}
+    ]},
+    {"id": "coat_hello", "lines": [
+      {"who": "burglar", "text": "You are very kind. I am a burglar, and I am stuck."},
+      {"who": "burglar", "text": "That was years ago, and I have not liked to mention it. I leave rent in the jar."},
+      {"who": "burglar", "text": "But I must warn you, this house is haunted. It says \"boo\", in a tiny, awful voice!"},
+      {"who": "burglar", "text": "I only came for a blanket, and there were none left. Somebody large had been before me, and tidied up.", "more": true}
+    ]},
+    {"id": "they_meet", "lines": [
+      {"who": "ghost", "text": "AAAH!"},
+      {"who": "burglar", "text": "AAAAH! Oh, I do beg your pardon."},
+      {"who": "ghost", "text": "Are you the one who does the washing-up?"},
+      {"who": "burglar", "text": "Are you the one who folds my socks?"}
+    ]},
+    {"id": "friends", "lines": [
+      {"who": "pip", "text": "They are both looking at you. Say something kind."}
+    ], "choices": [
+      {"id": "share", "text": "You could share the house.", "then": "friends_share"},
+      {"id": "not_scary", "text": "Nobody here is scary.", "then": "friends_not_scary"},
+      {"id": "tea", "text": "Who wants tea?", "then": "friends_tea"}
+    ]},
+    {"id": "friends_share", "lines": [
+      {"who": "ghost", "text": "Could we? I could do the nights, and you could do the shopping!"},
+      {"who": "burglar", "text": "I should like to stop burgling. I was never any good, I kept leaving things."},
+      {"who": "pip", "text": "The lamplighter says, \"Ah. Lovely quiet house, this.\""}
+    ]},
+    {"id": "friends_not_scary", "lines": [
+      {"who": "ghost", "text": "I am a little bit scary. On Thursdays."},
+      {"who": "burglar", "text": "I should like to stop burgling. I was never any good, I kept leaving things."},
+      {"who": "pip", "text": "The lamplighter says, \"Ah. Lovely quiet house, this.\""}
+    ]},
+    {"id": "friends_tea", "lines": [
+      {"who": "ghost", "text": "Yes, please! It goes straight through me, but I like the cup."},
+      {"who": "burglar", "text": "I should like to stop burgling. I was never any good, I kept leaving things."},
+      {"who": "pip", "text": "The lamplighter says, \"Ah. Lovely quiet house, this.\""}
+    ]},
+    {"id": "presents", "lines": [
+      {"who": "burglar", "text": "Take my little dagger. It is mostly for opening doors, and I have a key now."},
+      {"who": "ghost", "text": "And take mine. It is shy, so be nice to it."},
+      {"who": "ghost", "text": "You can borrow my boo, too. It is not very good, but it is my only one."}
+    ]}
+  ],
+  "steps": [
+    {"id": "noisy_house", "kind": "go", "objective": "Go to the house that goes bump.", "icon": "house_wobbly", "after": "noisy", "hints": {"nudge": "Near the big gate, on the west side. Listen for the bump.", "show": "That one! The house that is wobbling."}, "go": {"to": {"in": "keep", "at": [-81, 0, 168]}}},
+    {"id": "knock", "kind": "use", "objective": "Knock on the door.", "icon": "door_knock", "after": "creak", "hints": {"nudge": "Be polite. Knock first.", "show": "Press the key at the door."}, "use": {"prop": "front_door", "count": 1}},
+    {"id": "pictures", "kind": "order", "objective": "Go where the pictures are looking.", "icon": "portrait_eyes", "before": "eyes", "hints": {"nudge": "Look at their eyes. Where do the eyes go?", "show": "All of them look at that door! Try it."}, "order": {"prop": "picture_door", "spots": [2, 3, 1]}},
+    {"id": "wrong_stair", "kind": "go", "objective": "Walk down the stairs to go up.", "icon": "stair_wrong", "marker": {"in": "scene", "at": [34, 1, 14]}, "before": "upside_down", "hints": {"nudge": "It goes the wrong way. So should we.", "show": "Down the stairs! Down is up."}, "go": {"to": {"in": "scene", "at": [34, 25, 20]}}},
+    {"id": "bookcase", "kind": "use", "objective": "Pull the book that sticks out.", "icon": "book_sticks_out", "after": "not_a_door", "hints": {"nudge": "One of those books is not standing in line.", "show": "That one! Give it a tug."}, "use": {"prop": "odd_book", "count": 1}},
+    {"id": "three_doors", "kind": "order", "objective": "Open all 3 doors with the levers.", "icon": "lever_door", "before": "odd_doors", "hints": {"nudge": "Look at the little door on each lever.", "show": "Start here, then go round this way."}, "order": {"prop": "door_lever", "spots": [1, 2, 3]}},
+    {"id": "boo", "kind": "talk", "objective": "Look under the lampshade.", "icon": "ghost_small", "marker": {"in": "scene", "at": [8, 25, 14]}, "hints": {"nudge": "That lampshade is shivering.", "show": "Press the key at the lampshade. Gently."}, "talk": {"who": "ghost", "talk": "ghost"}},
+    {"id": "other_one", "kind": "find", "objective": "Look inside the wardrobe.", "icon": "wardrobe", "after": "coat", "hints": {"nudge": "Somebody just sneezed in the wardrobe.", "show": "Open the big cupboard with the mirror."}, "find": {"prop": "wardrobe", "count": 1}},
+    {"id": "kitchen", "kind": "follow", "objective": "Lead them both to the kitchen.", "icon": "two_shy", "after": "they_meet", "hints": {"nudge": "Walk slowly, so that they can keep up.", "show": "The kitchen is that way. Follow the smell of toast."}, "follow": {"who": "ghost", "path": [{"in": "scene", "at": [8, 25, 14]}, {"in": "scene", "at": [8, 13, 14]}, {"in": "scene", "at": [16, 1, 14]}, {"in": "scene", "at": [24, 1, 34]}]}},
+    {"id": "tea_for_three", "kind": "choose", "objective": "Help them make friends.", "icon": "teapot", "marker": {"in": "scene", "at": [24, 1, 34]}, "hints": {"nudge": "Say something kind. They are both shy.", "show": "Tell them to share the house! Click the first one."}, "choose": {"who": "ghost", "talk": "friends"}},
+    {"id": "two_presents", "kind": "talk", "objective": "Talk to the ghost and the burglar.", "icon": "twin_daggers", "marker": {"in": "scene", "at": [24, 1, 34]}, "hints": {"nudge": "They have something for you.", "show": "Walk to the table and press the key."}, "talk": {"who": "ghost", "talk": "presents"}}
+  ],
+  "rewards": {"xp": 300, "weapon": "twin_daggers", "keepsake": "borrowed_boo", "opens": ["two_shadows"]},
+  "memories": [
+    {"id": "both_were_shy", "name": "Both of Them Were Shy", "text": "Two people were scared of each other for years. They only had to say hello."}
+  ]
+}
