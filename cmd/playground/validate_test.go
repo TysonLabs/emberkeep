@@ -339,7 +339,7 @@ func TestTheMixesFileIsChecked(t *testing.T) {
 		t.Fatalf("the game's own mixes: %d checked, %q", v.checked, v.problems)
 	}
 	strong := bytes.Replace(good, []byte(`"more": 0.25`), []byte(`"more": 0.5`), 1)
-	other := bytes.Replace(weapons, []byte(`"id": "piercing_arrow"`), []byte(`"id": "big_arrow"`), 1)
+	other := bytes.ReplaceAll(weapons, []byte(`"piercing_arrow"`), []byte(`"big_arrow"`))
 	for _, c := range []struct {
 		files map[string][]byte
 		says  string
