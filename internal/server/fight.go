@@ -163,6 +163,7 @@ func (s *Server) tellStates(dst, src *player) {
 		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
 	}
 	dst.out = append(dst.out, s.partStates(src)...) // #480
+	s.tellEcho(dst, src)                            // #486
 }
 
 // stance takes a player's weapon out, or puts it away.

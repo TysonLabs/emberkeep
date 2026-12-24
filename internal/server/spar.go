@@ -559,6 +559,7 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if s.behindGiant(p, at) {
 		return false // the Old Keeper's shield (#485)
 	}
+	s.echoStopAt(p, at)               // being hit ends an Echo (#486)
 	harm = s.armoured(p, harm)        // #323
 	harm = s.guarded(p, by, harm, at) // a raised shield (#371 S3)
 	harm = s.warded(p, harm, at)      // then a ward takes what it can
