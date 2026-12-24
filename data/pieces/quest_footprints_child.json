@@ -1,0 +1,13 @@
+{
+  "$schema_version": 1,
+  "name": "quest_footprints_child",
+  "size": [40, 1, 34],
+  "anchor": [20, 0, 17],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#6c6c72"}
+  ],
+  "layers": [
+    [".......aaa....................aaa.......", "....aaaaaaaaa..............aaaaaaaaa....", ".aaaaaaaaaaaaaaa........aaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaa......aaaaaaaaaaaaaaaaa", ".aaaaaaaaaaa.aaa........aaa.aaaaaaaaaaa.", "...aaaaaaaaa..a..........a..aaaaaaaaa...", "..aaaaaaaaaaa..............aaaaaaaaaaa..", "..aaaaaaaaaaaa............aaaaaaaaaaaa..", "..aaaaaaaaaaaa............aaaaaaaaaaaa..", ".aaaaaaaaaaaaa............aaaaaaaaaaaaa.", ".aaaaaaaaaaaaa............aaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa..........aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa..........aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaa............aaaaaaaaaaaaa.", ".aaaaaaaaaaaaa............aaaaaaaaaaaaa.", ".aaaaaaaaaaaaa............aaaaaaaaaaaaa.", "..aaaaaaaaaaaa............aaaaaaaaaaaa..", "..aaaaaaaaaaa..............aaaaaaaaaaa..", "...aaaaaaaaaa..............aaaaaaaaaa...", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "...aaaaaaaaaaa............aaaaaaaaaaa...", "...aaaaaaaaaaa............aaaaaaaaaaa...", "...aaaaaaaaaaa............aaaaaaaaaaa...", "...aaaaaaaaaaa............aaaaaaaaaaa...", "....aaaaaaaaa..............aaaaaaaaa....", "....aaaaaaaaa..............aaaaaaaaa....", "......aaaaa..................aaaaa......"]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "quest_tea_mug",
+  "size": [19, 12, 12],
+  "anchor": [9, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2e7870"},
+    {"key": "b", "colour": "#fff4dc"},
+    {"key": "c", "colour": "#8f5e2e"},
+    {"key": "d", "colour": "#a6dcea"}
+  ],
+  "layers": [
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa.......", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa.aa....", "aaaaaaaaaaaa.aa....", "aaaaaaaaaaaa.aa....", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaa..", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaaa..aaa.", "aaaaaaaaaaaaa..aaa.", "aaaaaaaaaaaaa..aaa.", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa....aa.", "aaaaaaaaaaaa....aa.", "aaaaaaaaaaaa....aa.", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa.....aa", "aaaaaaaaaaaa.....aa", "aaaaaaaaaaaa.....aa", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa.....aa", "aaaaaaaaaaaa.....aa", "aaaaaaaaaaaa.....aa", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaaaaaa.........", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "aaaaaaaaaaaa.......", "aaaaaaaaaaaa....aa.", "aaaaaaaaaaaa....aa.", "aaaaaaaaaaaa....aa.", ".aaaaaaaaaa........", ".aaaaaaaaaa........", "..aaaaaaaa.........", "....aaaa..........."],
+    ["....bbbb...........", "..bbbbbbbb.........", ".bbbbbbbbbb........", ".bbbbbbbbbb........", "bbbbbbbbbbbb.......", "bbbbbbbbbbbbb..aaa.", "bbbbbbbbbbbbb..aaa.", "bbbbbbbbbbbbb..aaa.", ".bbbbbbbbbb........", ".bbbbbbbbbb........", "..bbbbbbbb.........", "....bbbb..........."],
+    ["....bbbb...........", "..bbbbbbbb.........", ".bbbbbbbbbb........", ".bbbbbbbbbb........", "bbbbbbbbbbbb.......", "bbbbbbbbbbbbbaaaa..", "bbbbbbbbbbbbbaaaa..", "bbbbbbbbbbbbbaaaa..", ".bbbbbbbbbb........", ".bbbbbbbbbb........", "..bbbbbbbb.........", "....bbbb..........."],
+    ["....aaaa...........", "..aaaccaaa.........", ".aaccccccaa........", ".acccccccca........", "aaccccccccaa.......", "acccccccccca.aa....", "acccccccccca.aa....", "aaccccccccaa.aa....", ".acccccccca........", ".aaccccccaa........", "..aaaccaaa.........", "....aaaa..........."],
+    ["....aaaa...........", "..aaaccaaa.........", ".aaccccccaa........", ".acccccccca........", "aaccccccccaa.......", "accdddccccca.......", "accdddccccca.......", "aaccccccccaa.......", ".acccccccca........", ".aaccccccaa........", "..aaaccaaa.........", "....aaaa..........."]
+  ]
+}

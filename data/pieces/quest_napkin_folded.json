@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "quest_napkin_folded",
+  "size": [14, 4, 12],
+  "anchor": [7, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fffdf5"},
+    {"key": "b", "colour": "#d8675a"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa"],
+    ["bbbbbbbbbbbbbb", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa"],
+    ["bbbbbbbbbbbbbb", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab"],
+    ["bbbbbbbbbbbbbb", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab", "baaaaaaaaaaaab"]
+  ]
+}

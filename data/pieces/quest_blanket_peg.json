@@ -1,0 +1,38 @@
+{
+  "$schema_version": 1,
+  "name": "quest_blanket_peg",
+  "size": [10, 24, 5],
+  "anchor": [5, 12, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a8764a"},
+    {"key": "b", "colour": "#a9b0ba"},
+    {"key": "c", "colour": "#5e9440", "sway": true}
+  ],
+  "layers": [
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    [".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".aaa..aaa.", ".........."],
+    ["bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb"],
+    ["bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb", "bbbbbbbbbb"],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".........."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".........."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".........."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...cccc..."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "...cccc..."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".........."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".........."],
+    [".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", ".........."]
+  ]
+}

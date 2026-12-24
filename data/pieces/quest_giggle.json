@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "quest_giggle",
+  "size": [10, 10, 2],
+  "anchor": [5, 5, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ffd070", "glow": true},
+    {"key": "b", "colour": "#fff2c0", "glow": true}
+  ],
+  "layers": [
+    ["...aaaa...", "...aaaa..."],
+    [".aaaaaaaa.", ".aaaaaaaa."],
+    [".aa....aa.", ".aa....aa."],
+    ["aa......aa", "aa......aa"],
+    ["aa......aa", "aa......aa"],
+    ["aa......aa", "aa......aa"],
+    ["aa.bb...aa", "aa.bb...aa"],
+    [".aabb..aa.", ".aabb..aa."],
+    [".aaaaaaaa.", ".aaaaaaaa."],
+    ["...aaaa...", "...aaaa..."]
+  ]
+}

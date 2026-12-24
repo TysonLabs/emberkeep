@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "quest_count_flower_pink",
+  "size": [16, 15, 3],
+  "anchor": [8, 7, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e9a6a0"},
+    {"key": "b", "colour": "#fffdf5"}
+  ],
+  "layers": [
+    ["......aaaa......", "......aaaa......", "................"],
+    [".....aaaaaa.....", ".....aaaaaa.....", "................"],
+    ["....aaaaaaaa....", "....aaaaaaaa....", "................"],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "................"],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "................"],
+    ["aaaaaaabbaaaaaaa", "aaaaaaabbaaaaaaa", ".......bb......."],
+    ["aaaaaabbbbaaaaaa", "aaaaaabbbbaaaaaa", "......bbbb......"],
+    ["aaaaabbbbbbaaaaa", "aaaaabbbbbbaaaaa", ".....bbbbbb....."],
+    ["aaaaabbbbbbaaaaa", "aaaaabbbbbbaaaaa", ".....bbbbbb....."],
+    [".aaaaabbbbaaaaa.", ".aaaaabbbbaaaaa.", "......bbbb......"],
+    ["..aaaaabbaaaaa..", "..aaaaabbaaaaa..", ".......bb......."],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "................"],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "................"],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "................"],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", "................"]
+  ]
+}

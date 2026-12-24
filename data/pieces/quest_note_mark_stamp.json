@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "quest_note_mark_stamp",
+  "size": [8, 8, 1],
+  "anchor": [4, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2e7870"}
+  ],
+  "layers": [
+    ["aaaaaaaa"],
+    ["a......a"],
+    ["a.a..a.a"],
+    ["a..aa..a"],
+    ["a..aa..a"],
+    ["a.a..a.a"],
+    ["a......a"],
+    ["aaaaaaaa"]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "quest_string_ball",
+  "size": [12, 12, 12],
+  "anchor": [6, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ddbb62"},
+    {"key": "b", "colour": "#b48f3e"}
+  ],
+  "layers": [
+    ["............", "............", "............", "............", "....abba....", "....abbb....", "....abbb....", "....abba....", "............", "............", "............", "............"],
+    ["............", "............", "....aaab....", "...aaaabb...", "..baaaabbb..", "..baaaaaaa..", "..baaaaaaa..", "..baaaaaaa..", "...aaaaba...", "....aaab....", "............", "............"],
+    ["............", "....aaaa....", "...baaaab...", "..abaaaaaa..", ".aabaaaaaaa.", ".aabaaaaaaa.", ".aabaaaaaaa.", ".aabaaaaaaa.", "..abaaaabb..", "...baaaab...", "....aaaa....", "............"],
+    ["............", "...abaaaa...", "..aabaaaaa..", ".aaabaaaaaa.", ".aaabaaaaaa.", ".aaabaaaaaa.", ".aaabaaaaaa.", ".aaabaabbbb.", ".aaabaaaaaa.", "..aabaaaaa..", "...abaaaa...", "............"],
+    ["....abba....", "..aaabbaaa..", ".baaabbaaaa.", ".baaabbaaaa.", "bbaaabbaaaaa", "bbaaabbbbbbb", "bbaaabbbbbbb", "bbaaabbaaaaa", ".baaabbaaaa.", ".baaabbaaaa.", "..aaabbaaa..", "....abba...."],
+    ["....aaab....", "..baaaabaa..", ".abaaaabaaa.", ".abaaaabbbb.", "aabaaaabbbbb", "aabaaaaaaaaa", "aabaaaaaaaaa", "aabaaaaaaaaa", ".abaaaabaaa.", ".abaaaabaaa.", "..baaaabab..", "....aaab...."],
+    ["....aaaa....", "..abaaaaba..", ".aabaaaabbb.", ".aabaaaaaaa.", "aaabaaaaaaaa", "aaabaaaaaaaa", "aaabaaaaaaaa", "aaabaaaaaaaa", ".aabaaaabbb.", ".aabaaaabbb.", "..abaaaaba..", "....aaaa...."],
+    ["....baaa....", "..aabaaaab..", ".aaabaaaaaa.", ".aaabaaaaaa.", "aaaabaaaaaaa", "aaaabaaaaaaa", "aaaabaaaaaaa", "aaaabaabbbbb", ".aaabaaaaaa.", ".aaabaaaaaa.", "..aabaaaaa..", "....baaa...."],
+    ["............", "...aabbaa...", "..aaabbaaa..", ".aaaabbaaaa.", ".aababbaaaa.", ".abaabbbbbb.", ".abaaabbbbb.", ".baaabaaaaa.", ".baaabaaaaa.", "..aaabaaaa..", "...abaaab...", "............"],
+    ["............", "....aaab....", "...aaaaba...", "..aaaaabbb..", ".aabaaabbbb.", ".abaaaaaaaa.", ".abaaaaaaaa.", ".baaabaaaaa.", "..aaabaaaa..", "...aabaaa...", "....baaa....", "............"],
+    ["............", "............", "....aaaa....", "...baaaaa...", "..abaaaaaa..", "..baaaaaaa..", "..baaaaaaa..", "..aaabaaaa..", "...aabaab...", "....abaa....", "............", "............"],
+    ["............", "............", "............", "............", "....baaa....", "....aaaa....", "....aaaa....", "....abab....", "............", "............", "............", "............"]
+  ]
+}

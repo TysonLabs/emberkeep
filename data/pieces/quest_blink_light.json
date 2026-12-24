@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "name": "quest_blink_light",
+  "size": [8, 8, 8],
+  "anchor": [4, 4, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ffd070", "glow": true},
+    {"key": "b", "colour": "#fff2c0", "glow": true}
+  ],
+  "layers": [
+    ["........", "........", "........", "...aa...", "...aa...", "........", "........", "........"],
+    ["........", "...aa...", "..aaaa..", ".aaaaaa.", ".aaaaaa.", "..aaaa..", "...aa...", "........"],
+    ["........", "..aaaa..", ".aaaaaa.", ".aaaaaa.", ".aabbaa.", ".abbbba.", "..bbbb..", "...bb..."],
+    ["...aa...", ".aaaaaa.", ".aaaaaa.", "aaaaaaaa", "aabbbbaa", ".abbbba.", ".abbbba.", "..bbbb.."],
+    ["...aa...", ".aaaaaa.", ".aaaaaa.", "aaaaaaaa", "aabbbbaa", ".abbbba.", ".abbbba.", "..bbbb.."],
+    ["........", "..aaaa..", ".aaaaaa.", ".aaaaaa.", ".aabbaa.", ".abbbba.", "..bbbb..", "...bb..."],
+    ["........", "...aa...", "..aaaa..", ".aaaaaa.", ".aaaaaa.", "..aaaa..", "...aa...", "........"],
+    ["........", "........", "........", "...aa...", "...aa...", "........", "........", "........"]
+  ]
+}

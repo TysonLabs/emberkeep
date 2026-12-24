@@ -1,0 +1,38 @@
+{
+  "$schema_version": 1,
+  "name": "quest_banner_lifted",
+  "size": [62, 24, 4],
+  "anchor": [31, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3e66a0"},
+    {"key": "b", "colour": "#d9a441"},
+    {"key": "c", "colour": "#a8782a"}
+  ],
+  "layers": [
+    ["...cccbbbb..............bbbbbbbbbbbbbb..............bbbbccc...", "...cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc...", "..........bbbbbbbbbbbbbb..............bbbbbbbbbbbbbb..........", ".............................................................."],
+    ["...cccbbbb..............bbbbbbbbbbbbbb..............bbbbccc...", "...cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc...", "..........bbbbbbbbbbbbbb..............bbbbbbbbbbbbbb..........", ".............................................................."],
+    ["...cccbbbb..............bbbbbbbbbbbbbb..............bbbbccc...", "...cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc...", "..........bbbbbbbbbbbbbb..............bbbbbbbbbbbbbb..........", ".............................................................."],
+    ["...cccaaaa..............aabbbbbbaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aabbbbaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aabbbbaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaabbaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaabbaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", "...cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccc...", "..........aaaaaaaaaaaaaa..............aaaaaaaaaaaaaa..........", ".............................................................."],
+    ["...cccaaaa..............aaaaaaaaaaaaaa..............aaaaccc...", ".bbcccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccbb.", ".bbbbbbbbbaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaabbbbbbbbb.", ".............................................................."],
+    [".bbcccaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaacccbb.", "bbbcccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccbbb", "bbbbbbbbbbaaaaaaaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaabbbbbbbbbb", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb."],
+    [".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb."],
+    ["..............................................................", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.", ".............................................................."]
+  ]
+}

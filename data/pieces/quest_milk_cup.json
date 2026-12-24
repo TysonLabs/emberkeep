@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "quest_milk_cup",
+  "size": [10, 8, 8],
+  "anchor": [5, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff4dc"},
+    {"key": "b", "colour": "#79a5d6"},
+    {"key": "c", "colour": "#fffdf5"}
+  ],
+  "layers": [
+    ["..........", "..aaaa....", ".aaaaaa...", ".aaaaaa...", ".aaaaaa...", ".aaaaaa...", "..aaaa....", ".........."],
+    ["...aa.....", ".aaaaaa...", ".aaaaaa...", "aaaaaaaa..", "aaaaaaaa..", ".aaaaaa...", ".aaaaaa...", "...aa....."],
+    ["...aa.....", ".aaaaaa...", ".aaaaaa...", "aaaaaaaaaa", "aaaaaaaaaa", ".aaaaaa...", ".aaaaaa...", "...aa....."],
+    ["...bb.....", ".bbbbbb...", ".bbbbbb...", "bbbbbbbb.a", "bbbbbbbb.a", ".bbbbbb...", ".bbbbbb...", "...bb....."],
+    ["...bb.....", ".bbbbbb...", ".bbbbbb...", "bbbbbbbb.a", "bbbbbbbb.a", ".bbbbbb...", ".bbbbbb...", "...bb....."],
+    ["..aaaa....", ".aaaaaa...", "aaaaaaaa..", "aaaaaaaaaa", "aaaaaaaaaa", "aaaaaaaa..", ".aaaaaa...", "..aaaa...."],
+    ["..aaaa....", ".acccca...", "acccccca..", "acccccca..", "acccccca..", "acccccca..", ".acccca...", "..aaaa...."],
+    ["..aaaa....", ".acccca...", "acccccca..", "acccccca..", "acccccca..", "acccccca..", ".acccca...", "..aaaa...."]
+  ]
+}

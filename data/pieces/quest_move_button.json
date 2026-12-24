@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "quest_move_button",
+  "size": [18, 3, 18],
+  "anchor": [9, 0, 9],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2e7870"},
+    {"key": "b", "colour": "#5fb3a6"}
+  ],
+  "layers": [
+    ["......aaaaaa......", "....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "..aaaaaaaaaaaaaa..", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "aaaaaa..aa..aaaaaa", "aaaaaa..aa..aaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaa..aa..aaaaaa", "aaaaaa..aa..aaaaaa", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa...", "....aaaaaaaaaa....", "......aaaaaa......"],
+    ["......aaaaaa......", "....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "..aaaaaaaaaaaaaa..", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "aaaaaa..aa..aaaaaa", "aaaaaa..aa..aaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaa..aa..aaaaaa", "aaaaaa..aa..aaaaaa", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa...", "....aaaaaaaaaa....", "......aaaaaa......"],
+    ["......bbbbbb......", "....bbbbbbbbbb....", "...bbbbbbbbbbbb...", "..bbbb......bbbb..", ".bbb..........bbb.", ".bbb..........bbb.", "bbb............bbb", "bbb............bbb", "bbb............bbb", "bbb............bbb", "bbb............bbb", "bbb............bbb", ".bbb..........bbb.", ".bbb..........bbb.", "..bbbb......bbbb..", "...bbbbbbbbbbbb...", "....bbbbbbbbbb....", "......bbbbbb......"]
+  ]
+}

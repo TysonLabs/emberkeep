@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "quest_sock_toe",
+  "size": [18, 14, 16],
+  "anchor": [9, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff4dc"},
+    {"key": "b", "colour": "#d8675a"}
+  ],
+  "layers": [
+    ["...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa....", "..................", "..................", ".................."],
+    [".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "....aaaaaaaaaa....", ".................."],
+    [".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "......aaaaaa......"],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "....aaaaaaaaaa...."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa..."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa..."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa..."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa..."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa..."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa..."],
+    ["bbb............bbb", "bbb............bbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "....aaaaaaaaaa...."],
+    [".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbb", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "......aaaaaa......"],
+    [".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbb.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "....aaaaaaaaaa....", ".................."],
+    ["...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...aaaaaaaaaaaa...", "...aaaaaaaaaaaa...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...bbbbbbbbbbbb...", "...aaaaaaaaaaaa...", "....aaaaaaaaaa....", "..................", "..................", ".................."]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "quest_saucepan_lid",
+  "size": [16, 16, 7],
+  "anchor": [8, 8, 3],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#7c848f"},
+    {"key": "b", "colour": "#a9b0ba"},
+    {"key": "c", "colour": "#dde2e8"},
+    {"key": "d", "colour": "#2a2230"}
+  ],
+  "layers": [
+    ["....aaaaaaaa....", "....aaaaaaaa....", "................", "................", "................", "................", "................"],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", ".....bbbbbb.....", "................", "................", "................", "................"],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "....bbbbbbbb....", "................", "................", "................", "................"],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "...bbbbbbbbbb...", "................", "................", "................", "................"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "..bbbbbbbbbbbb..", "......cccc......", "................", "................", "................"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".bbbbbbbbbbbbbb.", ".....cccccc.....", "................", "................", "................"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".bbbbbbbbbbbbbb.", "....cccccccc....", "................", "................", "................"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".bbbbbbbbbbbbbb.", "....cccccccc....", ".......ddd......", ".......ddd......", ".......ddd......"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".bbbbbbbbbbbbbb.", "....cccccccc....", ".......ddd......", ".......ddd......", ".......ddd......"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".bbbbbbbbbbbbbb.", "....cccccccc....", ".......ddd......", ".......ddd......", ".......ddd......"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".bbbbbbbbbbbbbb.", ".....cccccc.....", "................", "................", "................"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "..bbbbbbbbbbbb..", "......cccc......", "................", "................", "................"],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "...bbbbbbbbbb...", "................", "................", "................", "................"],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "....bbbbbbbb....", "................", "................", "................", "................"],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", ".....bbbbbb.....", "................", "................", "................", "................"],
+    ["....aaaaaaaa....", "....aaaaaaaa....", "................", "................", "................", "................", "................"]
+  ]
+}

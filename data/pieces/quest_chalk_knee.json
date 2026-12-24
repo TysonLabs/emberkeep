@@ -1,0 +1,13 @@
+{
+  "$schema_version": 1,
+  "name": "quest_chalk_knee",
+  "size": [64, 1, 9],
+  "anchor": [32, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fffdf5"}
+  ],
+  "layers": [
+    ["aaa.............aaa.............aaa.............aaa.............", "aaa.............aaa.............aaa.............aaa.............", "aaa.............aaa.............aaa.............aaa.............", "aaaaaaa.a.......aaaaaaaaaaa.....aaa.aaaaaaaaa...aaa...aaaaaaaaa.", "aaaaaaa.aaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaa", "aaaaaaa.aaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaa", "aaa......aaaaaaaaaa........aaa.aaaaa.........aaaaaaaa..........a", "aaa.............aaa.............aaa.............aaa.............", "aaa.............aaa.............aaa.............aaa............."]
+  ]
+}

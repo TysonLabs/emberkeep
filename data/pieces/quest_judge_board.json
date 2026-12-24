@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "name": "quest_judge_board",
+  "size": [14, 18, 4],
+  "anchor": [7, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a8764a"},
+    {"key": "b", "colour": "#fffdf5"},
+    {"key": "c", "colour": "#d9a441"},
+    {"key": "d", "colour": "#9ccb62"},
+    {"key": "e", "colour": "#cbb488"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..............", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd........."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd.eeeeee.."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd........."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd........."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd.eeeeee.."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd........."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd........."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd.eeeeee.."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", "..ddd........."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".bbbbbbbbbbbb.", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "....cccccc....", "....cccccc...."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "....cccccc....", "....cccccc...."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "....cccccc....", "....cccccc...."]
+  ]
+}
