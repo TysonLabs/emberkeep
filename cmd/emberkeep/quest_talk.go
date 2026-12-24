@@ -215,8 +215,8 @@ func (g *game) passTalk(dt float64) {
 		q.talk.open += dt
 		g.lineBegins(q.talk.line(), q.talk.age-dt, q.talk.age)
 	}
-	if len(q.bubbles) == 0 || g.questModal() || g.busy() {
-		return // a hint waits until it can be read
+	if len(q.bubbles) == 0 || g.inMenu() || g.busy() {
+		return // it waits until it can be read and heard
 	}
 	b := &q.bubbles[0]
 	b.age += dt

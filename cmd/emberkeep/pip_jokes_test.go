@@ -171,6 +171,7 @@ func TestPipIsQuietWhenSomethingMatters(t *testing.T) {
 			}
 		}},
 		{"a menu", func(g *jokeGame) { g.menu.open = true }},
+		{"the wheel of Echoes", func(g *jokeGame) { g.echoes.wheel = true }},
 		{"a reward", func(g *jokeGame) { g.quests.rewards = []proto.QuestReward{{Quest: "small_fire"}} }},
 		{"tiptoe", func(g *jokeGame) { g.quests.tiptoe.on = true }},
 		{"the giant's help", func(g *jokeGame) { g.giant.said = &proto.OldKeeper{} }},

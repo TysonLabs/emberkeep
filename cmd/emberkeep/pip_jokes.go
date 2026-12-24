@@ -122,7 +122,7 @@ type pipJokes struct {
 // only to a keeper who has met him.
 func (g *game) jokesMay() bool {
 	q, j := &g.quests, &g.jokes
-	if g.settings.jokes() == jokesOff || g.flying || g.at.realm == proto.Scene || !g.questCalm() || !g.metPip() {
+	if g.settings.jokes() == jokesOff || g.flying || g.at.realm == proto.Scene || !g.questCalm() || g.inMenu() || !g.metPip() {
 		return false
 	}
 	if g.dungeon != nil || q.fight != nil || q.talk != nil || len(q.rewards) > 0 || q.tiptoe.on || g.giant.said != nil {

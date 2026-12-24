@@ -136,6 +136,26 @@ func TestASmallBubbleWaitsForItsLine(t *testing.T) {
 	}
 }
 
+// A small bubble that a menu covers waits, and is heard after it.
+func TestASmallBubbleWaitsBehindAMenu(t *testing.T) {
+	g := keeperOnTheLand(t)
+	h, frame := listening(t, g)
+	g.quests.bubbles = []questBubble{{who: "pip", lines: []string{"Hop!"}, voice: "small_fire-army-nudge"}}
+	g.menu.open = true
+	for range 20 * 60 {
+		g.passTalk(1.0 / 60)
+		frame(1.0 / 60)
+	}
+	if n := len(h.said()); len(g.quests.bubbles) != 1 || n != 0 {
+		t.Fatalf("behind the menu %d bubbles are left, and %d lines were said", len(g.quests.bubbles), n)
+	}
+	g.menu.open = false
+	frame(1.0 / 60)
+	if got := h.said(); len(got) != 1 {
+		t.Errorf("after the menu %v was said", got)
+	}
+}
+
 // Pip's hint is in the tracker and not in a bubble: it is heard once, and
 // stays until it was said.
 func TestAHintInTheTrackerIsHeard(t *testing.T) {
