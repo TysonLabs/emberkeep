@@ -5,6 +5,8 @@ import (
 	"os"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
@@ -54,5 +56,34 @@ func TestSkipToStep(t *testing.T) {
 	at := ann.welcome.At
 	if math.Hypot(at[0]-float64(x-168), at[2]-float64(z-42)) > 2 || math.Abs(at[1]-float64(y)) > 3 {
 		t.Errorf("Ann is at %v, want the Garden Ward's corner of the Keep at %d %d %d", at, x, y, z)
+	}
+}
+
+// A keeper with bare hands put past the quests that give things has them: a
+// weapon in hand, its piece, and the keepsake (#466).
+func TestSkipToStepGivesWhatTheQuestsBeforeGive(t *testing.T) {
+	t.Parallel()
+	book, errs := quest.Load(os.DirFS("../quest/testdata"), quest.Dir)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	book.Quest("late_book").Rewards.Keepsake = "night_light"
+	s, err := New(Config{Seed: 7, Capacity: 1, Lessons: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann := join(t, s, "Ann")
+	s.Leave(ann.who)
+	if _, err := s.SkipToStep(ann.who, book, "every_kind", 1); err != nil { // it needs the Bow
+		t.Fatal(err)
+	}
+	join(t, s, "Ann")
+	p := s.players[0]
+	g, worn := p.kit.WornIn(gear.Weapon)
+	if f, _ := g.WeaponType(); p.char.Hand != progress.Bow || !worn || f != progress.Bow {
+		t.Errorf("they hold %v and wear %+v, want the Bow", p.char.Hand, g)
+	}
+	if _, ok := p.kit.Keepsake("night_light"); !ok {
+		t.Error("they have not the keepsake")
 	}
 }

@@ -13,8 +13,7 @@ type Character struct {
 	// toward the next. At MaxLevel XP is 0 and stays 0.
 	Level, XP int
 	// Hand is the weapon type in hand: it gets the weapon XP. It is
-	// NoWeapon for a keeper who has none yet; the server gives every new
-	// keeper one until #466 is built.
+	// NoWeapon for a keeper who has none yet (Newcomer).
 	Hand    Type
 	Weapons [Types]Weapon
 	// SparDay is the day (days since 1 January 1970, in the server's
@@ -80,15 +79,23 @@ func (tw Twists) At(at int) int {
 // four Twists: PickTwist's at.
 const TwistMastery = Perks
 
-// New gives a new keeper's progress: level 1 everywhere, with the four
-// basic types unlocked and the Sword & Shield in hand. (#466 makes a new
-// keeper start with none, once Pip gives them.)
+// New gives the progress of a new keeper who starts with the four basic
+// types: level 1 everywhere, and the Sword & Shield in hand.
 func New() Character {
-	c := Character{Level: 1, Hand: SwordShield}
+	c := Newcomer()
+	c.UnlockBasics()
+	c.Hand = SwordShield
+	return c
+}
+
+// Newcomer gives the progress of a new keeper who starts with no weapon at
+// all, and gets their first from Pip (#466): level 1 everywhere, nothing
+// unlocked and empty hands.
+func Newcomer() Character {
+	c := Character{Level: 1, Hand: NoWeapon}
 	for f := range c.Weapons {
 		c.Weapons[f].Level = 1
 	}
-	c.UnlockBasics()
 	return c
 }
 
@@ -134,7 +141,7 @@ func (c *Character) Gain(t *Tuning, xp int) Gains {
 	}
 	g.XP = xp
 	c.Level, c.XP = up(t.KeeperXP, c.Level, c.XP+xp)
-	if c.Hand.Built() {
+	if c.Has(c.Hand) {
 		w := &c.Weapons[c.Hand]
 		w.Level, w.XP = up(t.WeaponXP, w.Level, w.XP+xp)
 	}
@@ -142,9 +149,9 @@ func (c *Character) Gain(t *Tuning, xp int) Gains {
 }
 
 // handLevel gives the level of the weapon type in hand: MaxLevel for empty
-// hands, which gain nothing.
+// hands and for a weapon lent for a lesson, which gain nothing.
 func (c *Character) handLevel() int {
-	if !c.Hand.Built() {
+	if !c.Has(c.Hand) {
 		return MaxLevel
 	}
 	return c.Weapons[c.Hand].Level
