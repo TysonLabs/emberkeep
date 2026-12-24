@@ -70,6 +70,71 @@ func TestAHedgehogFamilyWalksInARow(t *testing.T) {
 	}
 }
 
+// A mother whose young one is fenced in waits a while and goes on, and the
+// young one joins her again when the fence is gone.
+func TestAFencedInYoungOneDoesNotStopItsMother(t *testing.T) {
+	land, first := meadow(t, "hedgehog")
+	young := newAnimal(first.Kind, first.KindIndex, land.Column(20, 20), 20, 20, 5)
+	g := &group{animals: []*Animal{first, young}}
+	g.row(land)
+	young.Pos = [3]float64{first.Pos[0] - 4, 10, first.Pos[2]}
+	x, z := int(young.Pos[0]), int(young.Pos[2])
+	fence := func(b world.BlockID) {
+		for dx := -1; dx <= 1; dx++ {
+			for dz := -1; dz <= 1; dz++ {
+				if dx != 0 || dz != 0 {
+					land.W.Set(x+dx, 10, z+dz, b)
+					land.W.Set(x+dx, 11, z+dz, b)
+				}
+			}
+		}
+	}
+	fence(world.Planks)
+	walk := func(seconds float64) (went float64) {
+		for s := 0.0; s < seconds; s += 1.0 / 60 {
+			last := first.Pos
+			g.update(land, nobody, false, 1.0/60)
+			went += math.Hypot(first.Pos[0]-last[0], first.Pos[2]-last[2])
+		}
+		return went
+	}
+	if went := walk(waitTime - 2); went > 1 {
+		t.Errorf("she went %.1f blocks and did not wait", went)
+	}
+	if went := walk(60); went < 5 {
+		t.Fatalf("in a minute she went %.1f blocks", went)
+	}
+	fence(world.Air)
+	for range 120 {
+		if walk(1); math.Hypot(first.Pos[0]-young.Pos[0], first.Pos[2]-young.Pos[2]) < 2*first.Kind.Row.GapBlocks {
+			return
+		}
+	}
+	t.Fatal("the young one did not join her again")
+}
+
+// Neither the young nor a step goes onto what somebody built.
+func TestVisitorsKeepOffWhatIsBuilt(t *testing.T) {
+	land, first := meadow(t, "hedgehog")
+	for x := 10; x < 20; x++ {
+		for z := 10; z < 30; z++ {
+			land.W.Set(x, 10, z, world.Planks) // a low roof behind it
+		}
+	}
+	young := newAnimal(first.Kind, first.KindIndex, land.Column(20, 20), 20, 20, 5)
+	first.Pos[0], first.Yaw = 20.2, 0
+	g := &group{animals: []*Animal{first, young}}
+	g.row(land)
+	if young.ground != 10 || young.Pos[0] < 20 {
+		t.Errorf("the young one was put on the roof, at %v", young.Pos)
+	}
+	first.Yaw = math.Pi
+	first.step(land, 0.45)
+	if first.ground != 10 || first.Pos[0] < 20 {
+		t.Errorf("it stepped onto the roof, at %v", first.Pos)
+	}
+}
+
 // A fox has all its habits, never leaves the ground it knows, and never
 // stops for good.
 func TestAFoxSitsAndPounces(t *testing.T) {

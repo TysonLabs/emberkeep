@@ -2,6 +2,7 @@ package wildlife
 
 import (
 	"math"
+	"slices"
 	"sort"
 )
 
@@ -14,6 +15,7 @@ type Keeper struct {
 // group is animals placed together. Birds of one group take off together.
 type group struct {
 	animals []*Animal
+	waited  float64 // seconds the first has waited for the last (line)
 }
 
 // visit is a group whose kind keeps its own hours. It is out while part is
@@ -24,7 +26,9 @@ type visit struct {
 	habitat uint64
 	pick    uint64
 	g       *group  // nil while it is not out
-	wait    float64 // seconds until it looks again for a way to come
+	wait    float64 // seconds until it looks again for a way to come or to go
+	way     rnd     // chooses that way, another each time
+	leaving bool    // its hours are over and it is walking off
 }
 
 // Herd is every animal near the camera.
@@ -33,6 +37,9 @@ type Herd struct {
 	seed  uint32
 	night bool
 	hour  float64 // on the land's clock, for the kinds that keep hours
+	// Ahead is the way the camera looks, of length 1. With none given, it
+	// may look every way.
+	Ahead [3]float64
 	// cells holds the groups placed in each cell of land near the camera,
 	// by the cell's coordinates. A cell placed with nothing in it is held
 	// too, so it is not looked at again.
@@ -204,7 +211,7 @@ func (h *Herd) Update(land Terrain, centre [3]float64, k Keeper, now, dt float64
 }
 
 func (g *group) update(land Terrain, k Keeper, running bool, dt float64) {
-	g.line()
+	g.line(dt)
 	for _, a := range g.animals {
 		if a.Gone {
 			continue
@@ -242,8 +249,10 @@ func (h *Herd) forget(centre [3]float64) {
 			delete(h.cells, c)
 		}
 	}
-	for c := range h.visits {
-		if h.cellDistance(c, centre[0], centre[2]) > far {
+	for c, vs := range h.visits {
+		// One that walked far from its cell may still be in view.
+		seen := func(v *visit) bool { return v.g != nil && !h.unseen(v.g, centre) }
+		if h.cellDistance(c, centre[0], centre[2]) > far && !slices.ContainsFunc(vs, seen) {
 			delete(h.visits, c)
 		}
 	}

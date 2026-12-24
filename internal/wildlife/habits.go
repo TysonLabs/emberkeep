@@ -92,7 +92,7 @@ func (a *Animal) pickHabit(land Terrain) {
 func (a *Animal) mayLeap(land Terrain) bool {
 	for d := 0.5; d <= leapBlocks+0.5; d += 0.5 {
 		x, z := int(math.Floor(a.Pos[0]+math.Cos(a.Yaw)*d)), int(math.Floor(a.Pos[2]+math.Sin(a.Yaw)*d))
-		if c := land.Column(x, z); !walkable(c, a.ground) || float64(c.Ground) != a.ground || !land.allowed(x, z) {
+		if c := land.Column(x, z); !a.mayStand(c, a.ground) || float64(c.Ground) != a.ground || !land.allowed(x, z) {
 			return false
 		}
 	}
@@ -192,7 +192,7 @@ func (g *group) row(land Terrain) {
 		a.home = first.home
 		d := r.GapBlocks * float64(j+1)
 		px, pz := first.Pos[0]-x*d, first.Pos[2]-z*d
-		if c := land.Column(int(math.Floor(px)), int(math.Floor(pz))); walkable(c, first.ground) && land.allowed(int(math.Floor(px)), int(math.Floor(pz))) {
+		if c := land.Column(int(math.Floor(px)), int(math.Floor(pz))); a.mayStand(c, first.ground) && land.allowed(int(math.Floor(px)), int(math.Floor(pz))) {
 			a.ground = float64(c.Ground)
 			a.Pos = [3]float64{px, a.ground, pz}
 		} else {
@@ -203,8 +203,9 @@ func (g *group) row(land Terrain) {
 }
 
 // line has each of a group that walks in a row follow the one before it,
-// and the first wait for the last.
-func (g *group) line() {
+// and the first wait a while for the last. After that it goes on, as far
+// as it likes, until the last has caught up again: it may be fenced in.
+func (g *group) line(dt float64) {
 	if len(g.animals) < 2 || g.animals[0].Kind.Row == nil {
 		return
 	}
@@ -213,10 +214,18 @@ func (g *group) line() {
 		a.lead = g.animals[i]
 	}
 	behind := math.Hypot(first.Pos[0]-last.Pos[0], first.Pos[2]-last.Pos[2])
-	if most := first.Kind.Row.GapBlocks*float64(len(g.animals)) + 1; first.st == going && behind > most && behind < 2*lostBlocks {
-		first.rest()
+	if most := first.Kind.Row.GapBlocks*float64(len(g.animals)) + 1; behind <= most {
+		g.waited = 0
+	} else if behind < 2*lostBlocks && g.waited < waitTime {
+		g.waited += dt
+		if first.st == going {
+			first.rest()
+		}
 	}
 }
+
+// waitTime is how long the first waits for the last, in seconds.
+const waitTime = 12
 
 // lostBlocks is how far behind a young one still follows. One further
 // behind goes about by itself, near where the first does.

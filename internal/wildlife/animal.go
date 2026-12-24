@@ -234,6 +234,13 @@ func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 	}
 }
 
+// mayStand says whether the animal may step into a column from height y. One
+// that keeps its own hours goes on natural ground only, never on what
+// somebody built.
+func (a *Animal) mayStand(c Column, y float64) bool {
+	return walkable(c, y) && (a.Kind.When != ByHours || natural(c.Surface))
+}
+
 // step moves a ground animal forwards by d blocks, if the ground lets it.
 func (a *Animal) step(land Terrain, d float64) {
 	// A fleeing deer can cover a little over one block in the longest
@@ -250,7 +257,7 @@ func (a *Animal) step(land Terrain, d float64) {
 				a.Gone = true // a frog dives into the pond
 				return
 			}
-			if !walkable(c, a.ground) || !land.allowed(cx, cz) {
+			if !a.mayStand(c, a.ground) || !land.allowed(cx, cz) {
 				// Blocked: turn and try another way.
 				if a.rng.float() < 0.5 {
 					a.Yaw += math.Pi / 2

@@ -1302,9 +1302,13 @@ butterflies and fireflies in the air, and fish in the ponds.
   Their groups are the cell's visits (`visits.go`), from the seed and the
   cell alone, apart from the day's animals and the night's: they stay when
   those change over. Nobody sees one appear or vanish. A group whose hour
-  comes while the camera is near its place walks in from about 33 blocks
-  off, and one whose hours are over stays until the camera is 30 blocks
-  away. The game gives the hour each frame (`Herd.SetTime`).
+  comes while its place may be seen walks in from past `draw_blocks` (60),
+  or from 33 blocks off behind the camera; with no ground there it tries
+  again 5 seconds later. One whose hours are over walks off, and is gone
+  once it is past `draw_blocks`, or 30 blocks off behind the camera. The game
+  gives the hour (`Herd.SetTime`) and the way the camera looks (`Herd.Ahead`)
+  each frame. These kinds stand and step on natural ground only, never on
+  what a player built.
 - **By the hearth (#504).** A new world starts at 8:00, and a family stays
   by its hearth at first. So a kind may have a greater chance in the cells
   within `hearth_blocks` (22) of a player's hearth
@@ -1327,7 +1331,9 @@ butterflies and fireflies in the air, and fish in the ponds.
   dart away inside their pond. A hedgehog does not flee (`fright` "curl"):
   it rolls into a prickly ball, waits, peeks out and goes on, though the
   keeper stays; only one who runs makes it curl again at once. When it stops
-  it sniffs along the ground, and its young walk behind it in a `row`. A fox
+  it sniffs along the ground, and its young walk behind it in a `row`. It waits
+  12 seconds for one that is held up, then goes on; the young one follows
+  again when it can. A fox
   sits with its tail round its feet and watches whoever is near, or creeps
   and leaps on nothing in the grass, where the ground is level. It runs off
   with its tail out, and sits and looks back. It hunts nothing. These are

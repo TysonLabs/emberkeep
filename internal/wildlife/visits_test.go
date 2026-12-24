@@ -64,8 +64,8 @@ func TestVisitorsComeAndGoUnseen(t *testing.T) {
 	h.SetTime(18, false)
 	h.Update(land, centre, far, 0, 0.01)
 	n, nearest := count()
-	if n == 0 || nearest < unseenBlocks {
-		t.Fatalf("at dusk %d hedgehogs came, the nearest %.0f blocks away: want them from %d or more", n, nearest, unseenBlocks)
+	if n == 0 || nearest < h.t.DrawBlocks {
+		t.Fatalf("at dusk %d hedgehogs came, the nearest %.0f blocks away: want them from %.0f or more", n, nearest, h.t.DrawBlocks)
 	}
 	for range 60 * 10 { // a minute: they come home
 		h.Update(land, centre, far, 0, 0.1)
@@ -88,10 +88,57 @@ func TestVisitorsComeAndGoUnseen(t *testing.T) {
 	}
 }
 
+// Somebody who stands and looks over open ground sees none come out of
+// nothing when its hour comes, and none vanish when its hours are over. Yet
+// they come, and they go.
+func TestNoVisitorAppearsOrVanishesInView(t *testing.T) {
+	land, centre := landTerrain()
+	came, stayed, left := 0, 0, 0
+	for seed := range uint32(6) {
+		h := New(Built(), seed+1)
+		h.SpawnPerFrame = 0
+		h.Ahead = [3]float64{math.Cos(float64(seed)), 0, math.Sin(float64(seed))}
+		was := map[*Animal]bool{}
+		look := func(hour float64, check bool) (changed int) {
+			h.SetTime(hour, false)
+			h.Update(land, centre, nobody, 0, 0.1)
+			is := map[*Animal]bool{}
+			h.each(func(a *Animal) { is[a] = a.Kind.When == ByHours })
+			for _, m := range [2][2]map[*Animal]bool{{is, was}, {was, is}} {
+				for a, visitor := range m[0] {
+					if !visitor || m[1][a] || !check {
+						continue
+					}
+					changed++
+					dx, dz := a.Pos[0]-centre[0], a.Pos[2]-centre[2]
+					if d := math.Hypot(dx, dz); d < unseenBlocks || d < h.t.DrawBlocks && dx*h.Ahead[0]+dz*h.Ahead[2] > 0 {
+						t.Errorf("seed %d, %.2f h: a %s came or went %.0f blocks away in plain view", seed, hour, a.Kind.ID, d)
+					}
+				}
+			}
+			was = is
+			return changed
+		}
+		look(16.4, false)
+		for s := 0.0; s < 120; s += 0.1 {
+			came += look(16.5+s/75, true)
+		}
+		h.each(func(a *Animal) { stayed += int(boolTo(a.Kind.ID == "hedgehog")) })
+		for s := 0.0; s < 240; s += 0.1 {
+			look(10+s/75, true)
+		}
+		h.each(func(a *Animal) { left += int(boolTo(a.Kind.ID == "hedgehog")) })
+	}
+	t.Logf("%d came at dusk; %d hedgehogs were out, and %d still were 4 minutes after their hours", came, stayed, left)
+	if came == 0 || left*4 > stayed {
+		t.Errorf("%d came at dusk; of %d hedgehogs %d did not go", came, stayed, left)
+	}
+}
+
 // firstTen walks a keeper about the hearth of a new player's plot for the
-// first ten minutes of a new world and says when each kind is first seen:
+// ten minutes from an hour of the day and says when each kind is first seen:
 // within 20 blocks of the keeper and before their eyes.
-func firstTen(land Terrain, hearth [2]float64, seed uint32) map[string]float64 {
+func firstTen(land Terrain, hearth [2]float64, seed uint32, hour float64) map[string]float64 {
 	const dt, minutes = 0.1, 10.0
 	h := New(Built(), seed)
 	h.SpawnPerFrame = 0
@@ -100,8 +147,8 @@ func firstTen(land Terrain, hearth [2]float64, seed uint32) map[string]float64 {
 	first := map[string]float64{}
 	var seen []*Animal
 	for s := 0.0; s < minutes*60; s += dt {
-		// 8:00 at the start, and an hour of the day is 75 s (daytime.json).
-		h.SetTime(8+s/75, false)
+		// An hour of the day is 75 s (daytime.json).
+		h.SetTime(hour+s/75, false)
 		speed := 0.0
 		if wait -= dt; wait <= 0 {
 			dx, dz := to[0]-at[0], to[1]-at[1]
@@ -120,6 +167,7 @@ func firstTen(land Terrain, hearth [2]float64, seed uint32) map[string]float64 {
 		}
 		y := float64(land.Column(int(at[0]), int(at[1])).Ground)
 		eye := [3]float64{at[0], y, at[1]}
+		h.Ahead = [3]float64{math.Cos(yaw), 0, math.Sin(yaw)}
 		h.Update(land, eye, Keeper{Pos: eye, Speed: speed}, s, dt)
 		seen = h.Visible(eye, seen)
 		for _, a := range seen {
@@ -141,14 +189,14 @@ func TestAFamilyMeetsOneInItsFirstTenMinutes(t *testing.T) {
 	l, w := valley()
 	hearths := l.Placed()[hexgrid.HeartHexes:]
 	land := Terrain{W: w, Hearths: hearths, Allowed: func(x, z int) bool { return l.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }}
-	tally(t, land, hearths, 40, 0.9)
+	tally(t, land, hearths, 40, 8, 0.9) // a new world starts at 8:00
 }
 
-func tally(t *testing.T, land Terrain, hearths [][2]float64, seeds int, want float64) {
+func tally(t *testing.T, land Terrain, hearths [][2]float64, seeds int, hour, want float64) {
 	t.Helper()
 	fox, hog, either, late := 0, 0, 0, 0.0
 	for seed := range seeds {
-		f := firstTen(land, hearths[seed%len(hearths)], uint32(seed+1))
+		f := firstTen(land, hearths[seed%len(hearths)], uint32(seed+1), hour)
 		if f["fox"] > 0 {
 			fox++
 		}
@@ -182,6 +230,6 @@ func TestFamiliesOfManyLands(t *testing.T) {
 		l := worldgen.New(uint32(seed+1), 1)
 		hearths := l.Placed()[hexgrid.HeartHexes:]
 		land := Terrain{W: l.Generate(), Hearths: hearths, Allowed: func(x, z int) bool { return l.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }}
-		tally(t, land, hearths, 20, 0)
+		tally(t, land, hearths, 20, 8, 0)
 	}
 }
