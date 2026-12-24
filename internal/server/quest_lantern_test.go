@@ -154,3 +154,21 @@ func TestAFriendWhoComesLateHasCalledHimToo(t *testing.T) {
 	pass(s, 0.5)
 	onStep(t, s, o, "large")
 }
+
+// His goodbye is still part of the visit. A friend who arrives during it
+// has already shared the call and does not have to call him a second time.
+func TestAFriendWhoComesDuringTheGoodbyeHasCalledHimToo(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	a, b := newRobot(t, s, "Ada"), newRobot(t, s, "Bo")
+	p := inLesson(t, s, a, "large")
+	pass(s, giantComing+0.2)
+	g := s.giantHere(p.q.scene)
+	if g == nil {
+		t.Fatal("the Old Keeper did not arrive")
+	}
+	s.giantPhase(g, proto.OldKeeperLeaves, s.now, giantBye)
+	o := inLesson(t, s, b, "lantern", a)
+	pass(s, 0.1)
+	onStep(t, s, o, "large")
+}
