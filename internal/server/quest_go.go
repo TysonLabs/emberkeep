@@ -35,7 +35,7 @@ func (s *Server) goes(p *player, v questView, dt float64) {
 		}
 	case g.Still > 0:
 		// Whoever moves loses nothing: it goes on where it was.
-		if at && v.of == p && flat(p.pos, m.stillAt) <= stillSlip {
+		if at && v.of == p && dist3(p.pos, m.stillAt) <= stillSlip {
 			if m.still += dt; m.still >= 1 {
 				m.still--
 				s.apply(p, p, v, quest.Did{What: quest.DidStill})

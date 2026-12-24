@@ -154,11 +154,12 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 // recheck seconds, but at once when it has no target who is up.
 func (s *Server) look(t *thing) {
 	b, r := t.brain, t.run
-	if p := s.taunted(t); p != nil {
+	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) }
+	if p := s.taunted(t); p != nil && canSee(p) {
 		b.target = p // Shield Bang (#371 S3)
 		return
 	}
-	if b.target != nil && s.sees(r, b.target) && s.now < b.looked+recheck {
+	if b.target != nil && canSee(b.target) && s.now < b.looked+recheck {
 		return
 	}
 	// How far a keeper seems: in a dungeon run, farther for each other
@@ -177,7 +178,7 @@ func (s *Server) look(t *thing) {
 	}
 	var best *player
 	for _, p := range r.players {
-		if s.sees(r, p) && (best == nil || far(p) < far(best)) {
+		if canSee(p) && (best == nil || far(p) < far(best)) {
 			best = p
 		}
 	}
@@ -185,7 +186,7 @@ func (s *Server) look(t *thing) {
 	switch {
 	case best == nil:
 		b.target = nil
-	case b.target == nil || !s.sees(r, b.target):
+	case b.target == nil || !canSee(b.target):
 		b.target = best
 	case best != b.target && far(best) <= far(b.target)-switchGap:
 		b.target = best
