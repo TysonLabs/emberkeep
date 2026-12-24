@@ -3,9 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
+
+	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 )
 
 func TestTheFirstStartAsksForAName(t *testing.T) {
@@ -30,25 +31,6 @@ func TestTheFirstStartAsksForAName(t *testing.T) {
 	again := newUI(u.f, u.dir)
 	if again.firstRun || again.name.text != "Ardyn" {
 		t.Errorf("the name was not kept: first %v, name %q", again.firstRun, again.name.text)
-	}
-}
-
-func TestHomeHostsWithoutAPasswordKeptFromFriends(t *testing.T) {
-	t.Setenv(actEnv, "server")
-	u := readyUI(t, true)
-	u.hostPass.text, u.ff.hostPass.Text = "friends-secret", "friends-secret"
-
-	u.hostFromHome()
-	if u.srv == nil || u.at != atHosting || u.hostPass.text != "" || u.ff.hostPass.Text != "" {
-		t.Fatalf("Home hosted with server %v, screen %d, password %q", u.srv != nil, u.at, u.hostPass.text)
-	}
-	u.stopServer()
-	started, err := os.ReadFile(filepath.Join(worldDir(u.dir), "ended"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(started), "friends-secret") {
-		t.Errorf("Home passed the Friends password to the server: %q", started)
 	}
 }
 
@@ -132,15 +114,80 @@ func TestWhatPlaySays(t *testing.T) {
 	}
 }
 
-func TestTheContinueCardGrowsWithTheWindow(t *testing.T) {
-	for _, c := range []struct {
-		h       float32
-		compact bool
-		want    float32
-	}{{720, false, 384}, {600, true, 312}, {500, true, 240}, {1080, false, 480}, {600, false, 300}} {
-		if got := homeCard(c.h, c.compact); got != c.want {
-			t.Errorf("homeCard(%v, %v) = %v, want %v", c.h, c.compact, got, c.want)
+func TestHomeFitsEveryWindow(t *testing.T) {
+	for _, c := range [][2]float32{{1280, 720}, {1024, 600}, {1100, 680}, {1099, 900}, {1706, 720}, {2048, 1152}} {
+		z := homeLayout(c[0], c[1])
+		inside := func(what string, r, box kit.Rect) {
+			if r.X < box.X || r.Y < box.Y || r.X+r.W > box.X+box.W || r.Y+r.H > box.Y+box.H {
+				t.Errorf("%v: %s %v is not inside %v", c, what, r, box)
+			}
 		}
+		inside("the card", z.card, kit.Rect{X: sideWidth(c[0]), Y: c[1] * 0.4, W: c[0] - sideWidth(c[0]), H: c[1] * 0.6})
+		words := kit.Rect{X: z.left, Y: z.card.Y, W: z.wide, H: z.card.H}
+		for what, r := range map[string]kit.Rect{"PLAY": z.play, "Play with Family": z.family, "the news": z.pill} {
+			inside(what, r, words)
+		}
+		inside("the picture", z.picture, z.card)
+		if z.picture.X < z.left+z.wide || z.play.X+z.play.W > z.family.X || z.play.Y+z.play.H > z.pill.Y || z.played+20 > z.play.Y || z.title+float32(z.titleSize) > z.played {
+			t.Errorf("%v: parts of Home overlap: %+v", c, z)
+		}
+	}
+}
+
+func TestHomeNeverShowsAnAddress(t *testing.T) {
+	u := readyUI(t, false)
+	for said, want := range map[string]string{
+		"The game stopped: dial tcp 192.168.1.20:27400: connection refused": "The game stopped: dial tcp that game: connection refused",
+		"No answer from 10.0.0.9":                "No answer from that game",
+		"No answer from [fe80::1%en0]:27400":     "No answer from that game",
+		"No answer from family.example:27400":    "No answer from that game",
+		"Version 2.6.0 of the world, at 5:40 PM": "Version 2.6.0 of the world, at 5:40 PM",
+	} {
+		u.say(said, true)
+		if line, _ := u.homeLine(u.f.status()); line != want {
+			t.Errorf("Home says %q, want %q", line, want)
+		}
+	}
+	// With nothing to say, Home says nothing: no notice leads it.
+	u.say("", false)
+	if line, _ := u.homeLine(u.f.status()); line != "" {
+		t.Errorf("Home says %q", line)
+	}
+}
+
+func TestTheFirstWorldIsMadeFromHome(t *testing.T) {
+	u := readyUI(t, false)
+	if !u.noWorld() {
+		t.Fatal("a new launcher has a world")
+	}
+	u.newWorld()
+	if u.at != atWorldName || !u.starting {
+		t.Fatalf("New world opened screen %d", u.at)
+	}
+	u.escape()
+	if u.at != atHome {
+		t.Fatalf("Esc went to screen %d, want Home", u.at)
+	}
+	u.newWorld()
+	u.wname.text = "Pine Hollow"
+	u.nameWorld()
+	if u.at != atHome || u.noWorld() || len(u.worlds) != 1 || u.world != firstWorld || u.named(firstWorld) != "Pine Hollow" {
+		t.Fatalf("after the name: screen %d, worlds %v, chosen %q", u.at, u.worlds, u.world)
+	}
+	if again := newUI(u.f, u.dir); again.noWorld() || again.named(firstWorld) != "Pine Hollow" {
+		t.Error("the first world was not kept")
+	}
+	// A player who has a world from before, never renamed, goes on with it.
+	old := readyUI(t, false)
+	saves := worldDir(worldHome(old.dir, firstWorld))
+	if err := os.MkdirAll(saves, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(saves, saveFile), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if old.noWorld() {
+		t.Error("a saved world was taken for none")
 	}
 }
 

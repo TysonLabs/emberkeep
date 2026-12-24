@@ -90,7 +90,7 @@ func (f *flow) serverPath() string {
 // on disk is played if there is one.
 func (f *flow) fallBack(why string) {
 	if v, path, ok := f.installed(); ok {
-		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: "Offline", note: why + " Playing version " + v + ", which is installed."})
+		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: offline, note: why + " Playing version " + v + ", which is installed."})
 		return
 	}
 	f.set(status{stage: failed, note: why})

@@ -45,7 +45,7 @@ func (u *ui) alone() {
 		}
 		return
 	case portBusy(local()):
-		u.say("A server is already running on this computer. Stop it, or press JOIN A GAME and join "+local()+".", true)
+		u.say("Another game is already open on this computer. Close it first, then press PLAY.", true)
 		return
 	}
 	if !u.serve("", loopback()) {
@@ -81,7 +81,7 @@ func (u *ui) watchSolo() {
 			}
 		} else if time.Since(u.waitFrom) > soloWait {
 			u.endSolo()
-			u.say("Your world could not be opened in time. The LOGS button shows the server's log.", true)
+			u.say("Your world could not be opened in time. A grown-up can look in Settings, Grown-ups, OPEN LOGS.", true)
 		}
 	case u.game == nil:
 		// The game was closed: the world is saved and the server stops.

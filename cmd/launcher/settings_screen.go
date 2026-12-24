@@ -22,7 +22,7 @@ const (
 
 // The sizes of Settings, in design units, from the design.
 const (
-	tabTop    = 128
+	tabTop    = bodyTop
 	tabH      = 44
 	panelTop  = 188
 	settingRw = 80 // one row of the panel
@@ -70,13 +70,13 @@ func (u *ui) drawSettings(s status, enter bool) {
 			u.openSettings(t.at)
 		}
 		if u.tab == t.at {
-			k.Box(r, kit.PanelActive, kit.Gold, kit.SelectWidth)
-			k.LabelIn(r, t.name, kit.Heading, kit.Strong, kit.Text)
+			k.Box(r, slate.Active, slate.Gold, kit.SelectWidth)
+			k.LabelIn(r, t.name, kit.Heading, kit.Strong, slate.Text)
 		}
 		tx += tw + 8
 	}
 	panel := kit.Rect{X: x, Y: panelTop, W: w, H: max(4*settingRw+32, k.H()-panelTop-56)}
-	k.Box(panel, kit.Panel, kit.Border, kit.BorderWidth)
+	k.Box(panel, slate.Panel, slate.Edge, kit.BorderWidth)
 	if u.tab == tabPlayer {
 		u.playerTab(panel)
 		return
@@ -89,18 +89,18 @@ func (u *ui) drawSettings(s status, enter bool) {
 func (u *ui) playerTab(p kit.Rect) {
 	k := u.kit
 	x, y := p.X+24, p.Y+24
-	k.Label(x, y, "Your name", kit.Heading, kit.Strong, kit.Text)
-	k.Label(x, y+28, "What other players see. 1 to 24 letters, digits, spaces, - or _.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, y, "Your name", kit.Heading, kit.Strong, slate.Text)
+	k.Label(x, y+28, "What other players see. 1 to 24 letters, digits, spaces, - or _.", kit.Small, kit.Plain, slate.Dim)
 	bx := p.X + p.W - 24
 	if k.Button(kit.Rect{X: bx - 132, Y: y - 4, W: 132, H: kit.ButtonHeight}, "CHANGE", kit.Quiet, true) {
 		u.openName()
 		return
 	}
-	nw := k.Measure(u.name.text, kit.Title, kit.Display)
-	k.Label(bx-132-24-nw, y+4, u.name.text, kit.Title, kit.Display, kit.Gold)
+	nw := k.Measure(u.name.text, kit.Title, kit.Strong)
+	k.Label(bx-132-24-nw, y+4, u.name.text, kit.Title, kit.Strong, slate.Gold)
 	k.Rule(x, y+settingRw-24, p.W-48)
-	k.Label(x, y+settingRw, "More settings", kit.Heading, kit.Strong, kit.Text)
-	k.Lines(x, y+settingRw+28, p.W-48, "Controls, sound and the size of the menus are set in the game's own settings for now.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, y+settingRw, "More settings", kit.Heading, kit.Strong, slate.Text)
+	k.Lines(x, y+settingRw+28, p.W-48, "Controls, sound and the size of the menus are set in the game's own settings for now.", kit.Small, kit.Plain, slate.Dim)
 }
 
 // filesTab draws where the game's files are kept, the check of the files
@@ -109,13 +109,13 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	k := u.kit
 	x, y, bx := p.X+24, p.Y+24, p.X+p.W-24
 	idle := u.game == nil && u.srv == nil && (s.stage == ready || s.stage == failed)
-	k.Label(x, y, "THE GAME'S FILES", kit.Small, kit.Strong, kit.Gold)
+	k.Label(x, y, "THE GAME'S FILES", kit.Small, kit.Strong, slate.Gold)
 	kept := u.f.store.Dir
 	for k.Measure(kept, kit.Body, kit.Plain) > p.W-48-420 && len(kept) > 4 {
 		kept = "…" + kept[4:] // the end of a long path is what is shown
 	}
-	k.Label(x, y+22, kept, kit.Body, kit.Plain, kit.Text)
-	k.Lines(x, y+50, p.W-48-420, u.about(time.Now()), kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, y+22, kept, kit.Body, kit.Plain, slate.Text)
+	k.Lines(x, y+50, p.W-48-420, u.about(time.Now()), kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: y - 4, W: 172, H: kit.ButtonHeight}, "CHANGE FOLDER…", kit.Quiet, !u.moving) {
 		u.startMove()
 	}
@@ -127,9 +127,9 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 		row = u.moveRow(x, row, p.W-48, idle, enter)
 	}
 	note := "Your settings, logs and hosted worlds stay in the launcher's folder."
-	k.Label(x, row-14, note, kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, row-14, note, kit.Small, kit.Plain, slate.Dim)
 	if u.msg != "" {
-		ink := kit.TextDim
+		ink := slate.Dim
 		if u.msgBad {
 			ink = kit.Danger
 		}
@@ -138,8 +138,8 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	}
 	k.Rule(x, row+14, p.W-48)
 	row += 34
-	k.Label(x, row, "CHECK THE FILES", kit.Small, kit.Strong, kit.Gold)
-	k.Label(x, row+24, "Compares the game with the release and fetches again what is damaged.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, row, "CHECK THE FILES", kit.Small, kit.Strong, slate.Gold)
+	k.Label(x, row+24, "Compares the game with the release and fetches again what is damaged.", kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: row - 4, W: 172, H: kit.ButtonHeight}, "CHECK FILES", kit.Quiet, idle) {
 		llog.Printf("a check of the files was asked for")
 		u.f.again()
@@ -148,8 +148,8 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	}
 	k.Rule(x, row+70, p.W-48)
 	row += 92
-	k.Label(x, row, "LOGS", kit.Small, kit.Strong, kit.Gold)
-	k.Label(x, row+24, "What the game, the server and the launcher did. Send these if you are asked for them.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, row, "LOGS", kit.Small, kit.Strong, slate.Gold)
+	k.Label(x, row+24, "What the game, the server and the launcher did. Send these if you are asked for them.", kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: row - 4, W: 172, H: kit.ButtonHeight}, "OPEN LOGS", kit.Quiet, true) {
 		u.open(logfile.Dir(u.dir), "The logs are in "+logfile.Dir(u.dir), "the logs folder")
 	}
@@ -204,11 +204,11 @@ func (u *ui) drawBackups() {
 	x, w := u.content()
 	u.pageHead(x, w, "Backups of "+u.named(u.backOf), "A copy is made by itself before a new version opens the world.")
 	panel := kit.Rect{X: x, Y: tabTop, W: w, H: max(300, k.H()-tabTop-56-kit.ButtonHeight-24)}
-	k.Box(panel, kit.Panel, kit.Border, kit.BorderWidth)
+	k.Box(panel, slate.Panel, slate.Edge, kit.BorderWidth)
 	bottom := panel.Y + panel.H + 16
 	if u.restoring != "" {
-		k.Label(x+24, panel.Y+24, "PUT A COPY BACK", kit.Small, kit.Strong, kit.Gold)
-		k.Lines(x+24, panel.Y+48, w-48, "Put back the world of "+describe(u.restoring, time.Local)+"? The world as it is now is copied first, so you can undo this.", kit.Body, kit.Plain, kit.Text)
+		k.Label(x+24, panel.Y+24, "PUT A COPY BACK", kit.Small, kit.Strong, slate.Gold)
+		k.Lines(x+24, panel.Y+48, w-48, "Put back the world of "+describe(u.restoring, time.Local)+"? The world as it is now is copied first, so you can undo this.", kit.Body, kit.Plain, slate.Text)
 		if k.Button(kit.Rect{X: x + 24, Y: panel.Y + 120, W: 220, H: kit.ButtonHeight}, "YES, PUT IT BACK", kit.Primary, true) {
 			u.restore()
 		}
@@ -221,7 +221,7 @@ func (u *ui) drawBackups() {
 	busy := u.worldBusy()
 	fits := max(1, int((panel.H-24)/56))
 	if len(list) == 0 {
-		k.Lines(x+24, panel.Y+24, w-48, "There are no copies yet. BACK UP NOW makes one.", kit.Body, kit.Plain, kit.TextDim)
+		k.Lines(x+24, panel.Y+24, w-48, "There are no copies yet. BACK UP NOW makes one.", kit.Body, kit.Plain, slate.Dim)
 	}
 	for i, name := range list {
 		if i == fits {
@@ -231,7 +231,7 @@ func (u *ui) drawBackups() {
 		if i > 0 {
 			k.Rule(x+24, ry-4, w-48)
 		}
-		k.Label(x+24, ry+14, describe(name, time.Local), kit.Body, kit.Plain, kit.Text)
+		k.Label(x+24, ry+14, describe(name, time.Local), kit.Body, kit.Plain, slate.Text)
 		if k.Button(kit.Rect{X: x + w - 24 - 140, Y: ry + 4, W: 140, H: kit.ButtonHeight - 8}, "PUT BACK", kit.Quiet, busy == "") {
 			u.say("", false)
 			u.restoring = name
@@ -246,7 +246,7 @@ func (u *ui) drawBackups() {
 			hint = fmt.Sprintf("%d older copies are in the folder.", len(list)-fits)
 		}
 	}
-	ink := kit.TextDim
+	ink := slate.Dim
 	if bad {
 		ink = kit.Danger
 	}

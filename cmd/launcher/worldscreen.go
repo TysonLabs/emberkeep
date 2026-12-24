@@ -57,15 +57,19 @@ func (u *ui) moveWorld(by int) {
 	u.chooseWorld(u.worlds[to].ID)
 }
 
-// newWorld opens the name screen for a new world.
+// newWorld opens the name screen for a new world. The first one a player
+// makes is the first of the list, which is there already: it only gets its
+// name.
 func (u *ui) newWorld() {
-	u.renaming, u.wname.text = false, ""
+	u.starting = u.noWorld()
+	u.renaming, u.wname.text = u.starting, ""
 	u.say("", false)
 	u.openWorldName()
 }
 
 // renameWorld opens the name screen for the chosen world.
 func (u *ui) renameWorld() {
+	u.starting = false
 	u.renaming, u.wname.text = true, u.named(u.world)
 	u.say("", false)
 	u.openWorldName()
@@ -109,7 +113,7 @@ func (u *ui) drawWorlds(s status, enter bool) {
 	first := listStart(u.worldFocus(), per, u.worldCards())
 	if u.worldCards() > per {
 		more := fmt.Sprintf("%d–%d of %d · Left and Right show more", first+1, min(first+per, u.worldCards()), u.worldCards())
-		k.Label(x+w-k.Measure(more, kit.Small, kit.Plain), 92, more, kit.Small, kit.Plain, kit.TextDim)
+		k.Label(x+w-k.Measure(more, kit.Small, kit.Plain), 92, more, kit.Small, kit.Plain, slate.Dim)
 	}
 	now := time.Now()
 	for i := first; i < u.worldCards() && i < first+per; i++ {
@@ -125,19 +129,19 @@ func (u *ui) drawWorlds(s status, enter bool) {
 	// The chosen world.
 	dy := worldsTop + float32(rows)*(worldCardH+worldCardGap)
 	bar := kit.Rect{X: x, Y: dy, W: w, H: detailH}
-	k.Box(bar, kit.Panel, kit.Border, kit.BorderWidth)
-	k.Label(x+24, dy+24, "CHOSEN WORLD", kit.Small, kit.Strong, kit.Gold)
-	k.Label(x+24, dy+44, u.named(u.world), kit.Title, kit.Display, kit.Text)
+	k.Box(bar, slate.Panel, slate.Edge, kit.BorderWidth)
+	k.Label(x+24, dy+24, "CHOSEN WORLD", kit.Small, kit.Strong, slate.Gold)
+	k.Label(x+24, dy+44, u.named(u.world), kit.Title, kit.Strong, slate.Text)
 	copies := len(backups(worldHome(u.dir, u.world)))
 	facts := playedWords(lastPlayed(u.dir, u.world), now) + fmt.Sprintf(" · %d backups", copies)
 	if copies == 1 {
 		facts = playedWords(lastPlayed(u.dir, u.world), now) + " · 1 backup"
 	}
-	k.Label(x+24, dy+90, facts, kit.Body, kit.Plain, kit.TextDim)
+	k.Label(x+24, dy+90, facts, kit.Body, kit.Plain, slate.Dim)
 	bx := x + w - 24
 	if u.removing {
 		ask := "Remove " + u.named(u.world) + " from the list? Its files are kept, under worlds/removed, so it can come back."
-		k.Lines(x+24, dy+124, w/2, ask, kit.Small, kit.Strong, kit.Text)
+		k.Lines(x+24, dy+124, w/2, ask, kit.Small, kit.Strong, slate.Text)
 		if k.Button(kit.Rect{X: bx - 200, Y: dy + 24, W: 200, H: 56}, "YES, REMOVE IT", kit.Destructive, true) {
 			u.dropWorld()
 		}
@@ -150,7 +154,7 @@ func (u *ui) drawWorlds(s status, enter bool) {
 	if u.world == firstWorld {
 		note = "Your first world stays on the list. Rename it if you like."
 	}
-	k.Lines(x+24, dy+124, w/2, note, kit.Small, kit.Plain, kit.TextDim)
+	k.Lines(x+24, dy+124, w/2, note, kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 92, Y: dy + 24, W: 92, H: 56}, "BACKUPS", kit.Quiet, true) {
 		u.showBackups(u.world)
 	}
@@ -183,21 +187,21 @@ func (u *ui) worldCardAt(r kit.Rect, i int, now time.Time, can bool) {
 	w := u.worlds[i]
 	chosen := w.ID == u.world
 	used, over := k.Pressed(r, can)
-	edge, width := kit.Border, float32(kit.BorderWidth)
+	edge, width := slate.Edge, float32(kit.BorderWidth)
 	switch {
 	case chosen:
-		edge, width = kit.Gold, kit.SelectWidth
+		edge, width = slate.Gold, kit.SelectWidth
 	case over:
-		edge = kit.Gold
+		edge = slate.Gold
 	}
-	k.Box(r, kit.Panel, edge, width)
-	u.picture(kit.Rect{X: r.X + 2, Y: r.Y + 2, W: r.W - 4, H: worldPicH}, w.ID)
-	k.Label(r.X+16, r.Y+worldPicH+16, w.Name, kit.Heading, kit.Strong, kit.Text)
-	k.Label(r.X+16, r.Y+worldPicH+44, playedWords(lastPlayed(u.dir, w.ID), now), kit.Small, kit.Plain, kit.TextDim)
+	k.Box(r, slate.Panel, edge, width)
+	k.Picture(kit.Rect{X: r.X + 2, Y: r.Y + 2, W: r.W - 4, H: worldPicH}, u.worldTexture(w.ID))
+	k.Label(r.X+16, r.Y+worldPicH+16, w.Name, kit.Heading, kit.Strong, slate.Text)
+	k.Label(r.X+16, r.Y+worldPicH+44, playedWords(lastPlayed(u.dir, w.ID), now), kit.Small, kit.Plain, slate.Dim)
 	if chosen {
-		k.Tag(r.X+16, r.Y+worldPicH+70, "CHOSEN", kit.PanelActive, kit.Gold)
+		k.Tag(r.X+16, r.Y+worldPicH+70, "CHOSEN", slate.Active, slate.Gold)
 	} else if can {
-		k.Label(r.X+16, r.Y+worldPicH+74, "Press to choose", kit.Small, kit.Plain, kit.TextDim)
+		k.Label(r.X+16, r.Y+worldPicH+74, "Press to choose", kit.Small, kit.Plain, slate.Dim)
 	}
 	if used {
 		u.onNewWorld = false
@@ -209,24 +213,24 @@ func (u *ui) worldCardAt(r kit.Rect, i int, now time.Time, can bool) {
 func (u *ui) newWorldCard(r kit.Rect, can bool) {
 	k := u.kit
 	used, over := k.Pressed(r, can)
-	edge := kit.Border
+	edge := slate.Edge
 	if over || (u.onNewWorld && can) {
-		edge = kit.Gold
+		edge = slate.Gold
 	}
 	if !can {
-		edge = kit.Unknown
+		edge = slate.Dim
 	}
 	u.dashed(r, edge)
-	ink := kit.Gold
+	ink := slate.Gold
 	if !can {
-		ink = kit.Unknown
+		ink = slate.Dim
 	}
 	k.Box(kit.Rect{X: r.X + r.W/2 - 16, Y: r.Y + 92, W: 32, H: 6}, ink, ink, 0) // the plus
 	k.Box(kit.Rect{X: r.X + r.W/2 - 3, Y: r.Y + 79, W: 6, H: 32}, ink, ink, 0)
 	word := "New world"
-	k.Label(r.X+(r.W-k.Measure(word, kit.Heading, kit.Strong))/2, r.Y+132, word, kit.Heading, kit.Strong, kit.Text)
+	k.Label(r.X+(r.W-k.Measure(word, kit.Heading, kit.Strong))/2, r.Y+132, word, kit.Heading, kit.Strong, slate.Text)
 	used2 := fmt.Sprintf("%d of %d worlds used", len(u.worlds), worldsMax)
-	k.Label(r.X+(r.W-k.Measure(used2, kit.Small, kit.Plain))/2, r.Y+160, used2, kit.Small, kit.Plain, kit.TextDim)
+	k.Label(r.X+(r.W-k.Measure(used2, kit.Small, kit.Plain))/2, r.Y+160, used2, kit.Small, kit.Plain, slate.Dim)
 	if used {
 		u.newWorld()
 	}
@@ -256,18 +260,21 @@ func (u *ui) drawWorldName(enter bool) {
 	opened := u.nameOpened
 	u.nameOpened = false
 	card := kit.Rect{X: x + (w-nameCardW)/2, Y: max(140, (k.H()-nameCardH)/2), W: nameCardW, H: nameCardH}
-	k.Box(card, kit.Panel, kit.Border, kit.BorderWidth)
+	k.Box(card, slate.Panel, slate.Edge, kit.BorderWidth)
 	title, ask, button := "A new world", "It is made the first time it is played, and chosen.", "MAKE IT"
-	if u.renaming {
+	switch {
+	case u.starting:
+		title, ask = "Your first world", "What is it called? You can change it later."
+	case u.renaming:
 		title, ask, button = "Rename "+u.named(u.world), "The world and its backups keep their place.", "RENAME"
 	}
-	k.Label(card.X+32, card.Y+28, title, kit.Title, kit.Display, kit.Gold)
-	k.Lines(card.X+32, card.Y+72, card.W-64, ask, kit.Body, kit.Plain, kit.TextDim)
+	k.Label(card.X+32, card.Y+28, title, kit.Title, kit.Strong, slate.Gold)
+	k.Lines(card.X+32, card.Y+72, card.W-64, ask, kit.Body, kit.Plain, slate.Dim)
 	field := kit.Rect{X: card.X + 32, Y: card.Y + 124, W: card.W - 64, H: kit.FieldHeight}
 	entered := k.Field(field, &u.worldCard)
 	u.wname.text = u.worldCard.Text
 	_, ok := worldName(u.worldCard.Text)
-	help, ink := "Up to 24 letters", kit.TextDim
+	help, ink := "Up to 24 letters", slate.Dim
 	if u.msg != "" && u.msgBad {
 		help, ink = u.msg, kit.Danger
 	}
@@ -282,11 +289,20 @@ func (u *ui) drawWorldName(enter bool) {
 	}
 	switch {
 	case cancel:
-		u.say("", false)
-		u.show(atWorlds)
+		u.leaveWorldName()
 	case save:
 		u.nameWorld()
 	}
+}
+
+// leaveWorldName goes back to where the name screen was opened from.
+func (u *ui) leaveWorldName() {
+	u.say("", false)
+	if u.starting {
+		u.show(atHome)
+		return
+	}
+	u.show(atWorlds)
 }
 
 // listStart gives the first card shown when a row holds fits of them, so

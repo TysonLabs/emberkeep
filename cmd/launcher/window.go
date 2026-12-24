@@ -86,10 +86,10 @@ type ui struct {
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
 
-	kit  *kit.Kit     // the UI kit, while there is a window
-	back rl.Texture2D // the backdrop
-	pics pictures     // the worlds' pictures
-	quit bool         // Esc on Home asked to end the launcher
+	kit  *kit.Kit // the UI kit, while there is a window
+	art  gallery  // the launcher's own pictures
+	pics pictures // the worlds' pictures
+	quit bool     // Esc on Home asked to end the launcher
 
 	ff         friendFields // what Friends and hosting show and ask
 	nameCard   kit.Field    // the name on the name card
@@ -100,6 +100,10 @@ type ui struct {
 	folder     kit.Field    // the new folder of the game, as typed or chosen
 	worldCard  kit.Field    // the name on the world's name screen
 	onNewWorld bool         // the keys are on New world, not on the chosen world
+
+	playedAt map[string]played // when each world was last played
+	begun    bool              // a first world was named in this run
+	starting bool              // the name screen names the first world
 
 	notes      []note  // What's new, newest first
 	build      string  // this launcher's version, which a "next" note is shown as
@@ -346,14 +350,11 @@ func (u *ui) frame() {
 	// the one before it. Read the status afterwards so this frame's version
 	// line describes the version now in use.
 	s := u.f.status()
-	rl.ClearBackground(rl.Color(kit.Ground))
+	rl.ClearBackground(slate.Ground)
 	k := u.kit
 	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 	k.Begin()
 	u.backdrop()
-	if !(u.firstRun && u.at == atName) {
-		u.sidebar(s, u.game == nil && u.srv == nil)
-	}
 	// Alt+Enter is full screen: it plays nothing.
 	enter := (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)) && !altDown()
 	switch u.at {
@@ -376,6 +377,11 @@ func (u *ui) frame() {
 	case atNews:
 		u.drawNews(s)
 	}
+	// The sidebar is drawn last, so that Tab goes to the page first. A page
+	// that opened another one this frame is drawn next frame.
+	if !(u.firstRun && u.at == atName) {
+		u.sidebar(s, u.game == nil && u.srv == nil)
+	}
 	u.hints()
 	k.End()
 }
@@ -390,11 +396,11 @@ func (u *ui) saving() {
 	for range 2 { // both buffers, so it shows whichever is presented
 		rl.EndDrawing()
 		rl.BeginDrawing()
-		rl.ClearBackground(rl.Color(kit.Ground))
+		rl.ClearBackground(slate.Ground)
 		k.Begin()
 		u.backdrop()
 		word := "Saving the world…"
-		k.Label((k.W()-k.Measure(word, kit.Title, kit.Display))/2, k.H()/2-20, word, kit.Title, kit.Display, kit.Gold)
+		k.Label((k.W()-k.Measure(word, kit.Title, kit.Strong))/2, k.H()/2-20, word, kit.Title, kit.Strong, slate.Gold)
 		k.End()
 	}
 }
@@ -404,7 +410,7 @@ func (u *ui) saving() {
 // saves a picture of the window, of the screen named, and ends.
 func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagVsyncHint | rl.FlagWindowResizable)
+	rl.SetConfigFlags(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint)
 	rl.InitWindow(kit.RefWidth, kit.RefHeight, "Emberkeep")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
@@ -430,11 +436,9 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	u.kit = kit.Load(1)
 	defer u.kit.Unload()
 	u.startUp()
-	if img := rl.LoadImageFromMemory(".png", backdropPNG, int32(len(backdropPNG))); img.Data != nil {
-		u.back = rl.LoadTextureFromImage(img)
-		rl.UnloadImage(img)
-		defer rl.UnloadTexture(u.back)
-	}
+	u.kit.Use(slate)
+	u.art = loadArt()
+	defer u.art.unload()
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(0) // Escape does not close a window with fields in it
 	defer u.stopServer()

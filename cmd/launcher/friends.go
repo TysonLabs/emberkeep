@@ -44,30 +44,15 @@ func (u *ui) syncOut() {
 	u.addr.text, u.joinPass.text, u.hostPass.text = u.ff.addr.Text, u.ff.joinPass.Text, u.ff.hostPass.Text
 }
 
-// pageHead draws a page's title and the line under it: the line, or what
-// last happened.
-func (u *ui) pageHead(x, w float32, title, line string) {
-	k := u.kit
-	k.Label(x, 40, title, kit.Title, kit.Display, kit.Text)
-	ink := kit.TextDim
-	if u.msg != "" {
-		line = u.msg
-		if u.msgBad {
-			ink = kit.Danger
-		}
-	}
-	k.Lines(x, 84, w, line, kit.Body, kit.Plain, ink)
-}
-
 // more draws a quiet link such as "Password, if your friend set one ›",
 // and reports whether it was pressed.
 func (u *ui) more(x, y float32, text string) bool {
 	k := u.kit
 	r := kit.Rect{X: x, Y: y - 4, W: k.Measure(text, kit.Small, kit.Plain) + 8, H: 24}
 	used, over := k.Pressed(r, true)
-	ink := kit.TextDim
+	ink := slate.Dim
 	if over {
-		ink = kit.Gold
+		ink = slate.Gold
 	}
 	k.Label(x, y, text, kit.Small, kit.Plain, ink)
 	return used
@@ -104,9 +89,9 @@ func (u *ui) drawFriends(s status, enter bool) {
 	// Host a game.
 	hw := (w - 24) * hostShare
 	hostCard := kit.Rect{X: x, Y: friendsTop, W: hw, H: friendsCardH}
-	k.Box(hostCard, kit.Panel, kit.Border, kit.BorderWidth)
-	k.Icon(hostCard.X+24, hostCard.Y+24, 30, kit.IconHome, kit.Gold)
-	k.Label(hostCard.X+66, hostCard.Y+24, "Host a game", kit.Dialog, kit.Display, kit.Text)
+	k.Box(hostCard, slate.Panel, slate.Edge, kit.BorderWidth)
+	k.Icon(hostCard.X+24, hostCard.Y+24, 30, kit.IconHome, slate.Gold)
+	k.Label(hostCard.X+66, hostCard.Y+24, "Host a game", kit.Dialog, kit.Strong, slate.Text)
 	say := "Your friends join the chosen world, " + u.named(u.world) + ". Keep this computer on while they play."
 	if s.stage == ready && s.server == "" {
 		say = "This version has no server program for this kind of computer."
@@ -116,10 +101,10 @@ func (u *ui) drawFriends(s status, enter bool) {
 	hostEntered := false
 	if ff.hostPassOpen || u.hostPass.text != "" {
 		ff.hostPassOpen = true
-		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, "Friends type this password to join.", kit.Small, kit.Plain, kit.TextDim)
+		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, "Friends type this password to join.", kit.Small, kit.Plain, slate.Dim)
 		hostEntered = k.Field(hostPassword, &ff.hostPass)
 	} else {
-		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, say, kit.Body, kit.Plain, kit.TextDim)
+		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, say, kit.Body, kit.Plain, slate.Dim)
 		if s.server != "" && u.more(hostCard.X+24, hostCard.Y+124, "A password, if you want one ›") {
 			ff.hostPassOpen = true
 			ff.hostPass.Focus()
@@ -140,10 +125,10 @@ func (u *ui) drawFriends(s status, enter bool) {
 	jx := x + hw + 24
 	jw := w - hw - 24
 	joinCard := kit.Rect{X: jx, Y: friendsTop, W: jw, H: friendsCardH}
-	k.Box(joinCard, kit.Panel, kit.Border, kit.BorderWidth)
-	k.Icon(jx+24, joinCard.Y+24, 30, kit.IconFriends, kit.Gold)
-	k.Label(jx+66, joinCard.Y+24, "Join a friend", kit.Dialog, kit.Display, kit.Text)
-	k.Label(jx+24, joinCard.Y+68, "Type the address shown on your friend's screen.", kit.Body, kit.Plain, kit.TextDim)
+	k.Box(joinCard, slate.Panel, slate.Edge, kit.BorderWidth)
+	k.Icon(jx+24, joinCard.Y+24, 30, kit.IconFriends, slate.Gold)
+	k.Label(jx+66, joinCard.Y+24, "Join a friend", kit.Dialog, kit.Strong, slate.Text)
+	k.Label(jx+24, joinCard.Y+68, "Type the address shown on your friend's screen.", kit.Body, kit.Plain, slate.Dim)
 	joinButton := kit.Rect{X: jx + jw - 24 - 160, Y: joinCard.Y + 112, W: 160, H: kit.ButtonHeight}
 	addrField := kit.Rect{X: jx + 24, Y: joinCard.Y + 112, W: jw - 48 - 160 - 12, H: kit.FieldHeight}
 	entered := k.Field(addrField, &ff.addr)
@@ -174,7 +159,7 @@ func (u *ui) drawFriends(s status, enter bool) {
 		return
 	}
 	ry := float32(friendsTop + friendsCardH + 28)
-	k.Label(x, ry, "FRIENDS YOU JOINED BEFORE", kit.Small, kit.Strong, kit.Gold)
+	k.Label(x, ry, "FRIENDS YOU JOINED BEFORE", kit.Small, kit.Strong, slate.Gold)
 	ry += 24
 	now := time.Now()
 	for i, r := range u.recent {
@@ -182,19 +167,19 @@ func (u *ui) drawFriends(s status, enter bool) {
 		if row.Y+row.H > k.H()-64 {
 			break
 		}
-		edge, width := kit.Border, float32(kit.BorderWidth)
+		edge, width := slate.Edge, float32(kit.BorderWidth)
 		if i == 0 {
-			edge, width = kit.Gold, kit.SelectWidth
+			edge, width = slate.Gold, kit.SelectWidth
 		}
-		k.Box(row, kit.Panel, edge, width)
-		k.Icon(row.X+16, row.Y+16, 32, kit.IconFriends, kit.Gold)
+		k.Box(row, slate.Panel, edge, width)
+		k.Icon(row.X+16, row.Y+16, 32, kit.IconFriends, slate.Gold)
 		addr := r.Addr
 		for k.Measure(addr, kit.Heading, kit.Strong) > w/2-80 && len(addr) > 1 {
 			addr = addr[:len(addr)-1]
 		}
-		k.Label(row.X+64, row.Y+(friendRowH-float32(kit.Heading))/2, addr, kit.Heading, kit.Strong, kit.Text)
+		k.Label(row.X+64, row.Y+(friendRowH-float32(kit.Heading))/2, addr, kit.Heading, kit.Strong, slate.Text)
 		when := "Last joined " + ago(r.At, now)
-		k.Label(row.X+w-16-132-24-k.Measure(when, kit.Body, kit.Plain), row.Y+(friendRowH-float32(kit.Body))/2, when, kit.Body, kit.Plain, kit.TextDim)
+		k.Label(row.X+w-16-132-24-k.Measure(when, kit.Body, kit.Plain), row.Y+(friendRowH-float32(kit.Body))/2, when, kit.Body, kit.Plain, slate.Dim)
 		kind := kit.Quiet
 		if i == 0 {
 			kind = kit.Primary
@@ -211,7 +196,7 @@ func (u *ui) drawFriends(s status, enter bool) {
 		u.join()
 		return
 	}
-	k.Label(x, k.H()-36, "Servers are listed by address, newest first. A password is never saved.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, k.H()-36, "Servers are listed by address, newest first. A password is never saved.", kit.Small, kit.Plain, slate.Dim)
 }
 
 // drawHosting draws the game this launcher hosts: the address friends
@@ -230,10 +215,10 @@ func (u *ui) drawHosting(s status, enter bool) {
 		u.pageHead(x, w, "Your game is open", "Friends on your network can join "+world+".")
 	}
 	card := kit.Rect{X: x, Y: friendsTop, W: w, H: 388}
-	k.Box(card, kit.Panel, kit.Border, kit.BorderWidth)
+	k.Box(card, slate.Panel, slate.Edge, kit.BorderWidth)
 	cx := card.X + 24
 	y := card.Y + 24
-	dot, state := kit.TextDim, "Your server is starting"
+	dot, state := slate.Dim, "Your server is starting"
 	if listening {
 		dot, state = kit.Good, "Your server is running"
 	}
@@ -241,14 +226,14 @@ func (u *ui) drawHosting(s status, enter bool) {
 	rl.DrawCircleV(rl.NewVector2((cx+6)*sc, (y+9)*sc), 6*sc, rl.Color(dot))
 	k.Label(cx+22, y, state, kit.Body, kit.Strong, dot)
 	y += 44
-	k.Label(cx, y, "FRIENDS JOIN AT", kit.Small, kit.Strong, kit.Gold)
+	k.Label(cx, y, "FRIENDS JOIN AT", kit.Small, kit.Strong, slate.Gold)
 	y += 24
 	if len(addrs) == 0 {
 		addrs = []string{local()}
 	}
 	box := kit.Rect{X: cx, Y: y, W: min(496, card.W-48-160-16), H: 72}
-	k.Box(box, kit.Well, kit.Border, kit.BorderWidth)
-	k.Label(box.X+24, box.Y+(72-34)/2-2, addrs[0], kit.Size(34), kit.Display, kit.Gold)
+	k.Box(box, slate.Well, slate.Edge, kit.BorderWidth)
+	k.Label(box.X+24, box.Y+(72-34)/2-2, addrs[0], kit.Size(34), kit.Strong, slate.Gold)
 	if k.Button(kit.Rect{X: box.X + box.W + 16, Y: y, W: 160, H: 72}, "COPY", kit.Quiet, listening) {
 		rl.SetClipboardText(addrs[0])
 		u.say("The address is copied. Send it to your friends.", false)
@@ -265,22 +250,22 @@ func (u *ui) drawHosting(s status, enter bool) {
 		}
 		help += "."
 	}
-	y += k.Lines(cx, y, card.W-48, help, kit.Body, kit.Plain, kit.TextDim) + 16
+	y += k.Lines(cx, y, card.W-48, help, kit.Body, kit.Plain, slate.Dim) + 16
 	k.Rule(cx, y, card.W-48)
 	y += 20
-	k.Label(cx, y, "PASSWORD", kit.Small, kit.Strong, kit.Gold)
+	k.Label(cx, y, "PASSWORD", kit.Small, kit.Strong, slate.Gold)
 	pass := "None. Anyone who can reach this computer can join."
 	if u.hostPass.text != "" {
 		pass = "Set. Friends type it under Friends, Join a friend, Password."
 	}
-	k.Label(cx, y+24, pass, kit.Body, kit.Plain, kit.TextDim)
+	k.Label(cx, y+24, pass, kit.Body, kit.Plain, slate.Dim)
 	// A running server cannot change its password (design answer C on #92).
-	k.Label(cx, y+50, "To change the password, stop hosting first.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(cx, y+50, "To change the password, stop hosting first.", kit.Small, kit.Plain, slate.Dim)
 	y = card.Y + card.H - 24 - 56
 	if u.ff.stopAsk {
 		// STAY is the default (design answer D on #92): it comes first, and
 		// Enter stays.
-		k.Label(cx, y-34, "Stop hosting? Anyone playing is sent back, and the world is saved.", kit.Body, kit.Strong, kit.Text)
+		k.Label(cx, y-34, "Stop hosting? Anyone playing is sent back, and the world is saved.", kit.Body, kit.Strong, slate.Text)
 		if k.Button(kit.Rect{X: cx, Y: y, W: 160, H: 56}, "STAY", kit.Primary, true) || (enter && !k.Keys()) {
 			u.ff.stopAsk = false
 			return
@@ -301,5 +286,5 @@ func (u *ui) drawHosting(s status, enter bool) {
 	if k.Button(kit.Rect{X: cx + 272, Y: y, W: 224, H: 56}, "STOP HOSTING", kit.Destructive, u.srv != nil && u.game == nil) {
 		u.ff.stopAsk = true
 	}
-	k.Label(x, card.Y+card.H+20, "Closing this window saves the world and stops hosting.", kit.Small, kit.Plain, kit.TextDim)
+	k.Label(x, card.Y+card.H+20, "Closing this window saves the world and stops hosting.", kit.Small, kit.Plain, slate.Dim)
 }

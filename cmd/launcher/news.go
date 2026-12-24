@@ -142,17 +142,6 @@ func noteDate(n note, build string, long bool) string {
 	return ""
 }
 
-// noteLine gives the line the Home card shows: the first new thing, or
-// the first better or fixed one if nothing is new.
-func noteLine(n note) string {
-	for _, part := range [][]string{n.New, n.Better, n.Fixed} {
-		if len(part) > 0 {
-			return part[0]
-		}
-	}
-	return ""
-}
-
 // openNews opens What's new at the newest note.
 func (u *ui) openNews() {
 	u.say("", false)
@@ -175,16 +164,14 @@ func (u *ui) chooseNews(i int) {
 
 // The sizes of What's new, in design units, from the design.
 const (
-	newsTop      = 132
-	newsListW    = 280
-	newsGap      = 24
-	newsRowH     = 56
-	newsRowGap   = 8
-	newsPad      = 28
-	newsStep     = 48 // how far a turn of the wheel scrolls the notes
-	newsCardNeed = 180
-	newsCardGap  = 16
-	noteHead     = kit.Size(28)
+	newsTop    = 132
+	newsListW  = 280
+	newsGap    = 24
+	newsRowH   = 56
+	newsRowGap = 8
+	newsPad    = 28
+	newsStep   = 48 // how far a turn of the wheel scrolls the notes
+	noteHead   = kit.Size(28)
 )
 
 // drawNews draws What's new: the versions on the left, the chosen one's
@@ -194,7 +181,7 @@ func (u *ui) drawNews(s status) {
 	x, w := u.content()
 	u.pageHead(x, w, "What's new", "What changed in each version of Emberkeep.")
 	if len(u.notes) == 0 {
-		k.Lines(x, newsTop, w, "This launcher has no notes.", kit.Body, kit.Plain, kit.TextDim)
+		k.Lines(x, newsTop, w, "This launcher has no notes.", kit.Body, kit.Plain, slate.Dim)
 		return
 	}
 	switch {
@@ -209,8 +196,8 @@ func (u *ui) drawNews(s status) {
 
 	// The versions.
 	list := kit.Rect{X: x, Y: newsTop, W: newsListW, H: h}
-	k.Box(list, kit.Panel, kit.Border, kit.BorderWidth)
-	k.Label(list.X+24, list.Y+24, "VERSIONS", kit.Small, kit.Strong, kit.Gold)
+	k.Box(list, slate.Panel, slate.Edge, kit.BorderWidth)
+	k.Label(list.X+24, list.Y+24, "VERSIONS", kit.Small, kit.Strong, slate.Gold)
 	fits := max(1, int((list.H-52-16+newsRowGap)/(newsRowH+newsRowGap)))
 	first := listStart(u.newsAt, fits, len(u.notes))
 	for i := first; i < len(u.notes) && i < first+fits; i++ {
@@ -220,7 +207,7 @@ func (u *ui) drawNews(s status) {
 
 	// The chosen note.
 	p := kit.Rect{X: x + newsListW + newsGap, Y: newsTop, W: w - newsListW - newsGap, H: h}
-	k.Box(p, kit.Panel, kit.Border, kit.BorderWidth)
+	k.Box(p, slate.Panel, slate.Edge, kit.BorderWidth)
 	view := p.H - 2*24
 	_, over := k.Pressed(p, true)
 	if over {
@@ -239,10 +226,10 @@ func (u *ui) drawNews(s status) {
 	rl.EndScissorMode()
 	if u.newsTall > view { // a bar shows how much is above and below
 		track := kit.Rect{X: p.X + p.W - 12, Y: p.Y + 24, W: 4, H: view}
-		k.Box(track, kit.Well, kit.Well, 0)
+		k.Box(track, slate.Well, slate.Well, 0)
 		thumb := max(view*view/u.newsTall, 24)
 		at := (view - thumb) * u.newsScroll / (u.newsTall - view)
-		k.Box(kit.Rect{X: track.X, Y: track.Y + min(at, view-thumb), W: 4, H: thumb}, kit.Border, kit.Border, 0)
+		k.Box(kit.Rect{X: track.X, Y: track.Y + min(at, view-thumb), W: 4, H: thumb}, slate.Edge, slate.Edge, 0)
 	}
 }
 
@@ -251,16 +238,16 @@ func (u *ui) newsRow(r kit.Rect, i int, s status) {
 	k := u.kit
 	n := u.notes[i]
 	used, over := k.Pressed(r, true)
-	ink := kit.TextDim
+	ink := slate.Dim
 	switch {
 	case i == u.newsAt:
-		k.Box(r, kit.PanelActive, kit.Gold, kit.SelectWidth)
-		ink = kit.Text
+		k.Box(r, slate.Active, slate.Gold, kit.SelectWidth)
+		ink = slate.Text
 	case over:
-		k.Box(r, sideHover, kit.Border, kit.BorderWidth)
+		k.Box(r, slate.Hover, slate.Edge, kit.BorderWidth)
 	}
 	k.Label(r.X+16, r.Y+8, noteName(n, u.build), kit.Heading, kit.Strong, ink)
-	k.Label(r.X+16, r.Y+32, noteDate(n, u.build, false), kit.Small, kit.Plain, kit.TextDim)
+	k.Label(r.X+16, r.Y+32, noteDate(n, u.build, false), kit.Small, kit.Plain, slate.Dim)
 	if v := noteVersion(n, u.build); v != "" && v == s.version {
 		word := "INSTALLED"
 		tw := k.Measure(word, kit.Small, kit.Strong) + 16
@@ -279,13 +266,13 @@ func (u *ui) newsRow(r kit.Rect, i int, s status) {
 func (u *ui) noteBody(x, y, w float32, n note) float32 {
 	k := u.kit
 	top := y
-	k.Label(x, y, noteName(n, u.build), noteHead, kit.Display, kit.Text)
+	k.Label(x, y, noteName(n, u.build), noteHead, kit.Strong, slate.Text)
 	y += 44
 	if day := noteDate(n, u.build, true); day != "" {
-		k.Label(x, y, day, kit.Small, kit.Plain, kit.TextDim)
+		k.Label(x, y, day, kit.Small, kit.Plain, slate.Dim)
 		y += 24
 	}
-	y += k.Lines(x, y, w, n.Title, kit.Heading, kit.Strong, kit.Text) + 8
+	y += k.Lines(x, y, w, n.Title, kit.Heading, kit.Strong, slate.Text) + 8
 	for _, part := range []struct {
 		name  string
 		items []string
@@ -294,61 +281,66 @@ func (u *ui) noteBody(x, y, w float32, n note) float32 {
 			continue
 		}
 		y += 12
-		k.Label(x, y, part.name, kit.Small, kit.Strong, kit.Gold)
+		k.Label(x, y, part.name, kit.Small, kit.Strong, slate.Gold)
 		y += 24
 		for _, item := range part.items {
-			k.Box(kit.Rect{X: x, Y: y + 7, W: 6, H: 6}, kit.Gold, kit.Gold, 0)
-			y += k.Lines(x+20, y, w-20, item, kit.Body, kit.Plain, kit.Text) + 6
+			k.Box(kit.Rect{X: x, Y: y + 7, W: 6, H: 6}, slate.Gold, slate.Gold, 0)
+			y += k.Lines(x+20, y, w-20, item, kit.Body, kit.Plain, slate.Text) + 6
 		}
 	}
 	if n.GrownUps != "" {
 		y += 16
-		y += k.Lines(x, y, w, n.GrownUps, kit.Small, kit.Plain, kit.TextDim)
+		y += k.Lines(x, y, w, n.GrownUps, kit.Small, kit.Plain, slate.Dim)
 	}
 	return y - top
 }
 
-// newsCard draws the WHAT'S NEW card on Home: the newest note's name and
-// title, its first new thing, and a link to What's new.
-func (u *ui) newsCard(r kit.Rect) {
+// newsPill draws the small button on Home that opens What's New, as wide
+// as its words: "New in 2.6 • ... →".
+func (u *ui) newsPill(r kit.Rect) {
+	line := pillText(u.notes, u.build)
+	if line == "" {
+		return
+	}
 	k := u.kit
-	name, title, line := cardText(u.notes, u.build)
-	k.Box(r, kit.Panel, kit.Border, kit.BorderWidth)
-	x, w := r.X+24, r.W-48
-	k.Label(x, r.Y+18, "WHAT'S NEW", kit.Small, kit.Strong, kit.Gold)
-	k.Label(x, r.Y+36, name, kit.Dialog, kit.Display, kit.Text)
-	k.Label(x, r.Y+70, u.clip(title, w, kit.Body, kit.Strong), kit.Body, kit.Strong, kit.Text)
-	if line != "" {
-		lines := kit.Wrap(line, w-20, func(s string) float32 { return k.Measure(s, kit.Body, kit.Plain) })
-		if len(lines) > 2 {
-			lines = []string{lines[0], u.clip(strings.Join(lines[1:], " "), w-20, kit.Body, kit.Plain)}
-		}
-		k.Box(kit.Rect{X: x, Y: r.Y + 103, W: 6, H: 6}, kit.Gold, kit.Gold, 0)
-		for i, l := range lines {
-			k.Label(x+20, r.Y+96+float32(i)*float32(kit.Body)*1.35, l, kit.Body, kit.Plain, kit.TextDim)
-		}
-	}
-	link := "See all updates ›"
-	lr := kit.Rect{X: x - 4, Y: r.Y + 140, W: k.Measure(link, kit.Small, kit.Strong) + 8, H: 28}
-	used, over := k.Pressed(lr, true)
-	ink := kit.Gold
+	const side, arrow = 22, 18
+	line = u.clip(line, r.W-2*side-arrow-10, kit.Body, kit.Plain)
+	r.W = k.Measure(line, kit.Body, kit.Plain) + 2*side + arrow + 10
+	used, over, ringed := k.Part(r, true)
+	body, edge := slate.Panel, slate.Edge
 	if over {
-		ink = kit.Text
+		body, edge = slate.Hover, slate.Gold
 	}
-	k.Label(x, lr.Y+6, link, kit.Small, kit.Strong, ink)
+	k.Box(r, body, edge, kit.BorderWidth)
+	k.Label(r.X+side, r.Y+(r.H-float32(kit.Body))/2, line, kit.Body, kit.Plain, slate.Text)
+	k.Icon(r.X+r.W-side-arrow, r.Y+(r.H-arrow)/2, arrow, kit.IconArrow, slate.Text)
+	if ringed {
+		k.Ring(r)
+	}
 	if used {
 		u.openNews()
 	}
 }
 
-// cardText gives what the WHAT'S NEW card on Home says: the newest note's
-// name, its title and its first line.
-func cardText(notes []note, build string) (name, title, line string) {
+// pillText gives the words of Home's news button: the newest version and
+// its title. A version such as 2.6.0 is said "2.6".
+func pillText(notes []note, build string) string {
 	if len(notes) == 0 {
-		return "", "", ""
+		return ""
 	}
 	n := notes[0]
-	return noteName(n, build), n.Title, noteLine(n)
+	if v := noteVersion(n, build); v != "" {
+		return "New in " + shortVersion(v) + " • " + n.Title
+	}
+	return "Coming next • " + n.Title
+}
+
+// shortVersion gives a version as a child says it: 2.6.0 is 2.6.
+func shortVersion(v string) string {
+	if strings.Count(v, ".") == 2 {
+		return strings.TrimSuffix(v, ".0")
+	}
+	return v
 }
 
 // clip cuts text to a width, with "…" at its end if it was cut.

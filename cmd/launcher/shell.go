@@ -1,23 +1,20 @@
 package main
 
 import (
-	_ "embed"
 	"fmt"
 	"image/color"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/version"
 )
 
-// The shell of the launcher: the backdrop, the sidebar with the spots,
-// the player, the version, and the key hints. The screens of today are
-// drawn in its content area until each gets its new look (issue #92; see
-// "The launcher" in docs/ui.md).
+// The shell of the launcher: the campfire art, the sidebar with the spots
+// and the player, and the key hints (issues #92 and #540; see "The
+// launcher" in docs/ui.md).
 
-//go:embed art/backdrop.png
-var backdropPNG []byte // original dusk art made for Emberkeep; CC0 / MIT
+// slate is the launcher's look: every colour of a screen is one of its.
+var slate = &kit.Slate
 
 // spot is one of the sidebar's places.
 type spot int
@@ -32,8 +29,8 @@ const (
 )
 
 var (
-	spotNames = [spots]string{"Home", "Worlds", "Friends", "What's new", "Settings"}
-	spotIcons = [spots]kit.Icon{kit.IconHome, kit.IconBlock, kit.IconFriends, kit.IconBook, kit.IconGear}
+	spotNames = [spots]string{"Home", "Worlds", "Friends", "What's New", "Settings"}
+	spotIcons = [spots]kit.Icon{kit.IconHome, kit.IconBlock, kit.IconFriends, kit.IconBell, kit.IconGear}
 )
 
 // spotOf gives the spot a screen belongs to.
@@ -81,8 +78,7 @@ func (u *ui) goTo(p spot) {
 func (u *ui) escape() {
 	switch {
 	case u.at == atWorldName:
-		u.say("", false)
-		u.show(atWorlds)
+		u.leaveWorldName()
 	case u.at == atName && u.firstRun:
 		u.quit = true // nothing runs before there is a name
 	case u.ff.stopAsk:
@@ -101,206 +97,149 @@ func (u *ui) escape() {
 	}
 }
 
-// The sizes of the shell, in design units, from the design.
+// The sizes of the shell, in design units, from the approved mock-up.
 const (
-	sideWide  = 240  // the sidebar with labels
-	sideRail  = 72   // the sidebar as a rail of icons
-	railBelow = 1100 // a window narrower than this has the rail
-	itemTop   = 120
-	itemH     = 52
-	itemGap   = 8
-	pageLeft  = 40 // from the sidebar to the content
-	pageTop   = 24
+	sideWide    = 272  // the sidebar
+	sideNarrow  = 224  // the sidebar of a small window
+	narrowBelow = 1100 // a window narrower than this has the small sidebar
+	lowBelow    = 680  // a window lower than this has closer rows
+	itemH       = 54
+	pageTop     = 36  // from the top of the window to a page's title
+	bodyTop     = 128 // and to what is under it
+	pageFoot    = 52  // room under a page, for the key hints
+	contentMax  = 1100
 )
 
 // sideWidth gives the sidebar's width for a window this wide.
 func sideWidth(w float32) float32 {
-	if w < railBelow {
-		return sideRail
+	if w < narrowBelow {
+		return sideNarrow
 	}
 	return sideWide
 }
 
-var (
-	sidePanel = color.RGBA{0x1C, 0x18, 0x14, 0xEB} // 92%
-	sideHover = color.RGBA{0x23, 0x1E, 0x19, 0xFF}
-)
+// content gives the content area: its left and its width.
+func (u *ui) content() (x, w float32) { return contentOf(u.kit.W()) }
 
-// versionLine gives the version status: its words, the colour of its dot,
-// and whether a press tries again.
-func versionLine(s status, nothingRuns bool) (words string, dot color.RGBA, retry bool) {
+func contentOf(window float32) (x, w float32) {
+	side, margin := sideWidth(window), float32(44)
+	if side == sideNarrow {
+		margin = 28
+	}
+	x, w = side+margin, window-side-2*margin
+	if w > contentMax {
+		x += (w - contentMax) / 2
+		w = contentMax
+	}
+	return x, w
+}
+
+// versionLine gives the version status: its words, their colour, and
+// whether a press tries again.
+func versionLine(s status, nothingRuns bool) (words string, ink color.RGBA, retry bool) {
 	switch {
 	case s.stage == checking || s.stage == restarting:
-		return "Looking for updates…", kit.TextDim, false
+		return "Checking…", slate.Dim, false
 	case s.stage == downloading:
 		if s.of > 0 {
-			return fmt.Sprintf("Getting version %s · %d%%", s.version, s.done*100/s.of), kit.Gold, false
+			return fmt.Sprintf("Getting v%s · %d%%", s.version, s.done*100/s.of), slate.Gold, false
 		}
-		return "Getting version " + s.version, kit.Gold, false
-	case s.stage == failed:
-		return "Update failed · Try again", kit.Danger, nothingRuns
-	case s.rejected != "":
-		return "Update failed · Try again", kit.Danger, nothingRuns
+		return "Getting v" + s.version, slate.Gold, false
+	case s.stage == failed || s.rejected != "":
+		return "Update failed", kit.Danger, nothingRuns
 	case s.behind != "":
-		return s.behind + " · Playing " + s.version, kit.TextDim, false
+		return "v" + s.version + " · " + s.behind, slate.Dim, false
 	}
-	return "Version " + s.version + " · Up to date", kit.Good, false
+	return "v" + s.version + " · Ready", slate.Dim, false
 }
 
-// backdrop draws the dusk art to cover the window, darker away from Home,
-// with a dark fade at the bottom for the key hints.
+// backdrop draws the campfire art to cover the window beside the sidebar.
+// It is clear on Home and on the first start, and dim behind the pages.
 func (u *ui) backdrop() {
+	sc := u.kit.Scale()
 	sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
-	if u.back.ID != 0 {
-		tw, th := float32(u.back.Width), float32(u.back.Height)
-		cover := max(sw/tw, sh/th)
-		dst := rl.NewRectangle((sw-tw*cover)/2, (sh-th*cover)/2, tw*cover, th*cover)
-		rl.DrawTexturePro(u.back, rl.NewRectangle(0, 0, tw, th), dst, rl.Vector2{}, 0, rl.White)
+	left := sideWidth(u.kit.W()) * sc
+	first := u.firstRun && u.at == atName
+	if first {
+		left = 0
 	}
-	dark := uint8(115) // 45%
-	if u.at == atHome {
-		dark = 77 // 30%
+	if t := u.art["hero"]; t.ID != 0 {
+		src := kit.Cover(float32(t.Width), float32(t.Height), sw-left, sh)
+		src.Y = 0 // the people are in the upper half: what is cut is the foot
+		rl.DrawTexturePro(t, rl.NewRectangle(src.X, src.Y, src.W, src.H), rl.NewRectangle(left, 0, sw-left, sh), rl.Vector2{}, 0, rl.White)
 	}
-	rl.DrawRectangle(0, 0, int32(sw), int32(sh), rl.NewColor(0, 0, 0, dark))
-	fade := int32(120 * u.kit.Scale())
-	rl.DrawRectangleGradientV(0, int32(sh)-fade, int32(sw), fade, rl.NewColor(0, 0, 0, 0), rl.NewColor(0, 0, 0, 140))
+	if u.at != atHome && !first {
+		dim := slate.Ground
+		dim.A = 0xB8 // 72%
+		rl.DrawRectangle(0, 0, int32(sw), int32(sh), dim)
+	}
 }
 
-// sidebar draws the spots, the player and the version.
+// sidebar draws the name of the game, the spots and the player.
 func (u *ui) sidebar(s status, nothingRuns bool) {
 	k := u.kit
 	sc := k.Scale()
 	w := sideWidth(k.W())
-	rail := w == sideRail
-	rl.DrawRectangleRec(rl.NewRectangle(0, 0, w*sc, k.H()*sc), rl.Color(sidePanel))
-	rl.DrawRectangleRec(rl.NewRectangle(w*sc-sc, 0, sc, k.H()*sc), rl.Color(kit.Border))
+	body := slate.Ground
+	body.A = 0xFA
+	rl.DrawRectangleRec(rl.NewRectangle(0, 0, w*sc, k.H()*sc), body)
+	rl.DrawRectangleRec(rl.NewRectangle(w*sc-1, 0, 1, k.H()*sc), slate.Edge)
 
-	// The logo.
-	if rail {
-		k.Icon((w-28)/2, 32, 28, kit.IconFlame, kit.Gold)
-	} else {
-		k.Icon(24, 32, 28, kit.IconFlame, kit.Gold)
-		k.Label(60, 30, "EMBERKEEP", kit.Title, kit.Display, kit.Gold)
-		k.Label(28, 76, "LAUNCHER "+version.Version, kit.Small, kit.Strong, kit.TextDim)
+	// The name of the game: the one word in the title face.
+	size := kit.Title
+	for k.Measure("EMBERKEEP", size, kit.Display) > w-56 {
+		size--
 	}
+	k.Label((w-k.Measure("EMBERKEEP", size, kit.Display))/2, 40, "EMBERKEEP", size, kit.Display, slate.Gold)
 
+	gap, top := float32(12), float32(112)
+	if k.H() < lowBelow {
+		gap, top = 6, 96
+	}
 	at := spotOf(u.at)
 	for p := spot(0); p < spots; p++ {
-		r := kit.Rect{X: 16, Y: itemTop + float32(p)*(itemH+itemGap), W: w - 32, H: itemH}
-		if rail {
-			r = kit.Rect{X: 8, Y: r.Y, W: w - 16, H: itemH}
-		}
-		used, over := k.Pressed(r, true)
-		body, ink := color.RGBA{}, kit.TextDim
+		r := kit.Rect{X: 18, Y: top + float32(p)*(itemH+gap), W: w - 36, H: itemH}
+		used, over, ringed := k.Part(r, true)
+		ink, icon := slate.Dim, slate.Dim
 		switch {
 		case p == at:
-			body, ink = kit.PanelActive, kit.Text
+			k.Box(r, slate.Active, slate.Edge, kit.BorderWidth)
+			ink, icon = slate.Text, slate.Gold
 		case over:
-			body = sideHover
+			k.Box(r, slate.Hover, slate.Hover, 0)
+			ink = slate.Text
 		}
-		if body.A > 0 {
-			k.Box(r, body, body, 0)
-		}
-		icon := kit.TextDim
-		if p == at {
-			icon = kit.Gold
-			k.Box(kit.Rect{X: r.X, Y: r.Y + 10, W: 3, H: r.H - 20}, kit.Gold, kit.Gold, 0)
-		}
-		if rail {
-			k.Icon(r.X+(r.W-22)/2, r.Y+15, 22, spotIcons[p], icon)
-			if over {
-				k.ShowTooltip(r, spotNames[p], "")
-			}
-		} else {
-			k.Icon(r.X+20, r.Y+15, 22, spotIcons[p], icon)
-			k.Label(r.X+60, r.Y+14, spotNames[p], kit.Heading, kit.Strong, ink)
+		k.Icon(r.X+18, r.Y+(r.H-26)/2, 26, spotIcons[p], icon)
+		k.Label(r.X+62, r.Y+(r.H-float32(kit.Heading))/2, spotNames[p], kit.Heading, kit.Plain, ink)
+		if ringed {
+			k.Ring(r)
 		}
 		if used && p != at {
 			u.goTo(p)
 		}
 	}
-
-	// The player: a press opens the name card (it moves to Settings, Player
-	// in phase 5).
-	name, _ := u.player()
-	if name == "" {
-		name = "?"
-	}
-	chip := kit.Rect{X: 16, Y: k.H() - 136, W: w - 32, H: 68}
-	if rail {
-		chip = kit.Rect{X: 8, Y: k.H() - 112, W: w - 16, H: 56}
-	}
-	used, over := k.Pressed(chip, true)
-	edge := kit.Border
-	if over {
-		edge = kit.Gold
-	}
-	k.Box(chip, kit.PanelRaised, edge, kit.BorderWidth)
-	avatar := kit.Rect{X: chip.X + 12, Y: chip.Y + 14, W: 40, H: 40}
-	if rail {
-		avatar = kit.Rect{X: chip.X + (chip.W-40)/2, Y: chip.Y + 8, W: 40, H: 40}
-	}
-	k.Box(avatar, kit.Well, kit.Gold, kit.BorderWidth)
-	initial := string([]rune(name)[:1])
-	k.Label(avatar.X+(40-k.Measure(initial, kit.Heading, kit.Display))/2, avatar.Y+8, initial, kit.Heading, kit.Display, kit.Gold)
-	if !rail {
-		k.Label(avatar.X+56, chip.Y+14, "Playing as", kit.Small, kit.Plain, kit.TextDim)
-		k.Label(avatar.X+56, chip.Y+32, name, kit.Heading, kit.Strong, kit.Text)
-	} else if over {
-		k.ShowTooltip(chip, "Playing as "+name, "")
-	}
-	if used && u.at != atName {
-		u.openName()
-	}
-
-	// The version.
-	words, dot, retry := versionLine(s, nothingRuns)
-	line := kit.Rect{X: 16, Y: k.H() - 52, W: w - 32, H: 44}
-	vused, vover := k.Pressed(line, true)
-	vused = vused && retry
-	cx := float32(28)
-	if rail {
-		cx = w / 2
-	}
-	rl.DrawCircleV(rl.NewVector2(cx*sc, (line.Y+15)*sc), 5*sc, rl.Color(dot))
-	if rail {
-		if vover {
-			k.ShowTooltip(line, words, "")
-		}
-	} else {
-		ink := kit.TextDim
-		if vover {
-			ink = kit.Text
-		}
-		k.Label(cx+12, line.Y+6, words, kit.Small, kit.Plain, ink)
-		if s.stage == downloading && s.of > 0 {
-			k.Bar(kit.Rect{X: cx + 12, Y: line.Y + 26, W: min(184, w-cx-28), H: 6}, float32(s.done)/float32(s.of), kit.Gold)
-		}
-	}
-	if vused {
-		if s.stage == failed {
-			u.f.again()
-		} else {
-			u.tryAgain()
-		}
-	}
+	u.playerChip(s, nothingRuns, w)
 }
 
-// hints draws the keys of the screen at the bottom right.
+// hints draws the keys of the screen at the bottom right. Home has none:
+// its buttons say it all.
 func (u *ui) hints() {
 	k := u.kit
 	pairs := [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
 	switch u.at {
-	case atHome, atName:
-		pairs = u.homeHints()
+	case atHome:
+		return
+	case atName:
+		pairs = [][2]string{{"Enter", "Save"}, {"Esc", "Home"}}
+		if u.firstRun {
+			pairs = [][2]string{{"Enter", "Start"}, {"Esc", "Quit"}}
+		}
 	case atJoin, atHost:
-		pairs = [][2]string{{"Enter", "Join"}, {"Tab", "Move"}, {"Esc", "Home"}}
+		pairs = [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
 	case atHosting:
 		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
 	case atWorlds:
 		pairs = [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
-	case atNews:
-		pairs = [][2]string{{"arrows", "Choose"}, {"Esc", "Home"}}
 	case atWorldName:
 		pairs = [][2]string{{"Enter", "OK"}, {"Esc", "Worlds"}}
 	}
@@ -311,11 +250,13 @@ func (u *ui) hints() {
 		}
 		return k.KeyCapWidth(key)
 	}
-	wide := float32(0)
+	wide := float32(-24)
 	for _, p := range pairs {
 		wide += capWidth(p[0]) + 8 + k.Measure(p[1], kit.Small, kit.Plain) + 24
 	}
-	x, y := k.W()-24-wide+24, k.H()-38
+	_, cw := u.content()
+	cx, _ := u.content()
+	x, y := cx+cw-wide, k.H()-38
 	for _, p := range pairs {
 		if p[0] == "arrows" {
 			x += k.ArrowCap(x, y, kit.ArrowLeft) + 4
@@ -323,9 +264,83 @@ func (u *ui) hints() {
 		} else {
 			x += k.KeyCap(x, y, p[0]) + 8
 		}
-		k.Label(x, y+4, p[1], kit.Small, kit.Plain, kit.TextDim)
+		k.Label(x, y+4, p[1], kit.Small, kit.Plain, slate.Dim)
 		x += k.Measure(p[1], kit.Small, kit.Plain) + 24
 	}
+}
+
+// The parts the screens share.
+
+// pageHead draws a page's title and the line under it: the line, or what
+// last happened.
+func (u *ui) pageHead(x, w float32, title, line string) {
+	k := u.kit
+	k.Label(x, pageTop, title, kit.Harm, kit.Strong, slate.Text)
+	ink := slate.Dim
+	if u.msg != "" {
+		line, ink = u.msg, slate.Text
+		if u.msgBad {
+			ink = kit.Danger
+		}
+	}
+	k.Lines(x, pageTop+46, w, line, kit.Body, kit.Plain, ink)
+}
+
+// caps draws a small gold heading in wide capitals.
+func (u *ui) caps(x, y float32, text string) {
+	u.kit.LabelSpaced(x, y, text, kit.Small, kit.Strong, 1.5, slate.Gold)
+}
+
+// bigButton draws a screen's large button, its words as large as fit.
+func (u *ui) bigButton(r kit.Rect, label string, kind kit.Kind, can bool) bool {
+	k := u.kit
+	size := kit.Dialog
+	for size > kit.Body && k.Measure(label, size, kit.Strong) > r.W-32 {
+		size -= 2
+	}
+	return k.ButtonArt(r, label, size, kind, can, 0, nil)
+}
+
+// link draws a quiet link, and reports whether it was used.
+func (u *ui) link(x, y float32, text string) bool {
+	k := u.kit
+	r := kit.Rect{X: x - 6, Y: y - 6, W: k.Measure(text, kit.Body, kit.Plain) + 12, H: 30}
+	used, over, ringed := k.Part(r, true)
+	ink := slate.Dim
+	if over {
+		ink = slate.Gold
+	}
+	k.Label(x, y, text, kit.Body, kit.Plain, ink)
+	if ringed {
+		k.Ring(r)
+	}
+	return used
+}
+
+// tabs draws a page's tabs, and gives the one that is open now.
+func (u *ui) tabs(x, y float32, names []string, open int) int {
+	k := u.kit
+	for i, name := range names {
+		r := kit.Rect{X: x, Y: y, W: k.Measure(name, kit.Heading, kit.Strong) + 40, H: kit.MinTarget}
+		used, over, ringed := k.Part(r, true)
+		body, edge, ink := slate.Panel, slate.Edge, slate.Dim
+		switch {
+		case i == open:
+			body, edge, ink = slate.Active, slate.Gold, slate.Text
+		case over:
+			body, ink = slate.Hover, slate.Text
+		}
+		k.Box(r, body, edge, kit.BorderWidth)
+		k.LabelIn(r, name, kit.Heading, kit.Strong, ink)
+		if ringed {
+			k.Ring(r)
+		}
+		if used {
+			open = i
+		}
+		x += r.W + 10
+	}
+	return open
 }
 
 // snapSize reads a window size such as 1024x600, for a picture.
@@ -334,4 +349,36 @@ func snapSize(s string) (w, h int, ok bool) {
 		return 0, 0, false
 	}
 	return w, h, true
+}
+
+// playerChip draws the player at the foot of the sidebar: a press opens
+// the name card. Under the name is the version, and Try again when an
+// update failed.
+func (u *ui) playerChip(s status, nothingRuns bool, w float32) {
+	k := u.kit
+	words, ink, retry := versionLine(s, nothingRuns)
+	k.Rule(24, k.H()-118, w-48)
+	name, _ := u.player()
+	r := kit.Rect{X: 14, Y: k.H() - 104, W: w - 28, H: 84}
+	used, _, ringed := k.Part(r, true)
+	k.Label(r.X+12, r.Y+16, name, kit.Heading, kit.Strong, slate.Text)
+	k.Label(r.X+12, r.Y+46, words, kit.PillText, kit.Plain, ink)
+	if ringed {
+		k.Ring(r)
+	}
+	if used && u.at != atName {
+		u.openName()
+	}
+	if retry && k.TextButton(kit.Rect{X: 24, Y: k.H() - 160, W: w - 48, H: 36}, "Try again", kit.Body, true) {
+		u.tryUpdate(s)
+	}
+}
+
+// tryUpdate looks for the newest version again after an update failed.
+func (u *ui) tryUpdate(s status) {
+	if s.stage == failed {
+		u.f.again()
+	} else {
+		u.tryAgain()
+	}
 }

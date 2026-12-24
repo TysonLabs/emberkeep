@@ -219,8 +219,8 @@ func (u *ui) nameWorld() {
 		return
 	}
 	u.wname.text = ""
-	u.say("", false)
-	u.show(atWorlds)
+	u.begun = u.begun || u.starting
+	u.leaveWorldName()
 }
 
 // dropWorld takes the chosen world off the list. Its files are kept.
