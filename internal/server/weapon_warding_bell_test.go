@@ -301,6 +301,31 @@ func TestWardingBellSleepersGoRoundKeepers(t *testing.T) {
 	}
 }
 
+func TestWardingBellDoorEndsOnTravel(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.WardingBell, 2)
+	r.use(1, [3]float64{})
+	doors := keeps[bellKept](r.Server).doors
+	if len(doors) != 1 {
+		t.Fatal("the Doorbell did not stand")
+	}
+	id := doors[0].shown
+	r.Events(r.bob.number)
+	r.Handle(r.ann.number, proto.Travel{To: proto.Land})
+	if len(keeps[bellKept](r.Server).doors) != 0 {
+		t.Fatal("the Doorbell stayed in the world its keeper left")
+	}
+	ended := 0
+	for _, e := range events[proto.SpotEnded](r.Server, r.bob.number) {
+		if e.ID == id {
+			ended++
+		}
+	}
+	if ended != 1 {
+		t.Fatalf("the Doorbell was told ended %d times, want once", ended)
+	}
+}
+
 func TestWardingBellPassTheYawn(t *testing.T) {
 	t.Parallel()
 	r := playWeapon(t, progress.WardingBell, 0, 0, 0, 2)

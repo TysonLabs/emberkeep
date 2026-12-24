@@ -420,6 +420,33 @@ func TestCrossbowLostBoot(t *testing.T) {
 	}
 }
 
+func TestCrossbowLostBootsEndWhenKeeperFalls(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.Crossbow, 0, 0, 0, 0, 1)
+	r.foe.pos = r.by(6, 0)
+	r.use(5, [3]float64{})
+	pass(r.Server, 2.1)
+	was := hurtBy(r.foe)
+	ids := keeps[boltsKept](r.Server).boots[r.ann]
+	if len(ids) != 1 {
+		t.Fatal("the boots were not shown falling")
+	}
+	id := ids[0]
+	r.Events(r.bob.number)
+	r.knockDown(r.ann, r.now)
+	ended := false
+	for _, e := range events[proto.SpotEnded](r.Server, r.bob.number) {
+		ended = ended || e.ID == id
+	}
+	if !ended {
+		t.Fatal("the fallen keeper's boots are still shown")
+	}
+	pass(r.Server, 0.7)
+	if got := hurtBy(r.foe); got-was > r.skills[4].Harm {
+		t.Fatalf("the fallen keeper's boots took %d more harm", got-was)
+	}
+}
+
 // Rocket Boot: through the fire the boot flies twice as far and kicks up, not
 // back.
 func TestCrossbowRocketBoot(t *testing.T) {
