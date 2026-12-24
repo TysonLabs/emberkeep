@@ -158,6 +158,7 @@ func (g *game) enters(e proto.Entered) bool {
 	}
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
+	landChanges.Add(1)
 	g.regrow.Clear()
 	g.pops.Clear() // the new world is meshed whole
 	g.others, g.things, g.folk = nil, nil, nil

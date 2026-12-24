@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -61,7 +62,7 @@ func (g *game) whichHit(id int, t *seen) (progress.Type, impact.WeaponHit) {
 		inside := math.Hypot(t.pos[0]-s.At[0], t.pos[2]-s.At[2]) <= s.Radius+spotMargin
 		if s.Length > 0 {
 			area := combat.Area{Form: combat.Strip, At: s.At, Length: s.Length, Width: s.Width, Facing: s.Yaw}
-			inside = area.Inside(t.pos, spotMargin)
+			inside = footing.Inside(g.valley, area, t.pos, spotMargin)
 		}
 		if inside {
 			return s.Family, impact.SkillHit

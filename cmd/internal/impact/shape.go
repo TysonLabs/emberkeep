@@ -4,6 +4,8 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/footing"
 )
 
 // Shape is a shape on the ground: the squares a blow covers, with a
@@ -14,6 +16,9 @@ type Shape struct {
 	Side    float32
 	Colour  rl.Color // the fill
 	Pale    float32  // the width of the pale inner line; 0 is EdgeWidth
+	// On is the ground the squares lie on where it is not flat (#506), or
+	// nil: then each is flat at its own height.
+	On *footing.Patch
 }
 
 // How a shape on the ground is drawn.
@@ -94,12 +99,28 @@ func WithShare(c rl.Color, share float64) rl.Color {
 // its edge. It must be called inside the 3D view.
 func (s *Shape) Draw() {
 	for _, q := range s.Squares {
-		Flat(q[0], q[2], q[0]+s.Side, q[2]+s.Side, q[1]+Lift, s.Colour)
+		s.flat([4]float32{q[0], q[2], q[0] + s.Side, q[2] + s.Side}, q[1], Lift, s.Colour)
 	}
 	for _, e := range s.Edges() {
-		Flat(e.Inner[0], e.Inner[1], e.Inner[2], e.Inner[3], e.Y+edgeLift, EdgePale)
-		Flat(e.Outer[0], e.Outer[1], e.Outer[2], e.Outer[3], e.Y+edgeLift, EdgeDark)
+		s.flat(e.Inner, e.Y, edgeLift, EdgePale)
+		s.flat(e.Outer, e.Y, edgeLift, EdgeDark)
 	}
+}
+
+// flat draws a rectangle x0, z0, x1, z1 lift above the shape's ground.
+func (s *Shape) flat(r [4]float32, y, lift float32, c rl.Color) {
+	if s.On == nil {
+		Flat(r[0], r[1], r[2], r[3], y+lift, c)
+		return
+	}
+	x0, z0, x1, z1 := float64(r[0]), float64(r[1]), float64(r[2]), float64(r[3])
+	s.On.Cut([]footing.Point{{x0, z0}, {x1, z0}, {x1, z1}, {x0, z1}}, float64(lift), func(o [][3]float64) {
+		at := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
+		for i := 1; i+1 < len(o); i++ {
+			rl.DrawTriangle3D(at(o[0]), at(o[i]), at(o[i+1]), c)
+			rl.DrawTriangle3D(at(o[0]), at(o[i+1]), at(o[i]), c)
+		}
+	})
 }
 
 // Flat draws a flat rectangle on the ground from (x0, z0) to (x1, z1) at

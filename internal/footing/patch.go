@@ -73,14 +73,6 @@ func Lay(w *world.World, at [3]float64, lo, hi Point) *Patch {
 	return p
 }
 
-// Same says whether the patch is the one Lay would make from here, as long
-// as the blocks have not changed.
-func (p *Patch) Same(w *world.World, at [3]float64, lo, hi Point) bool {
-	k := From(w, at)
-	return k.on == p.walk.on && k.in == p.walk.in && k.w == p.walk.w && (k.on && k.mid == p.walk.mid && k.h == p.walk.h || !k.on) &&
-		(!k.on || int(math.Floor(lo[0])) >= p.x0 && int(math.Floor(lo[1])) >= p.z0 && int(math.Floor(hi[0])) < p.x0+p.nx && int(math.Floor(hi[1])) < p.z0+p.nz)
-}
-
 // cellAt gives a column of the patch, or nil outside it.
 func (p *Patch) cellAt(x, z int) *cell {
 	x, z = x-p.x0, z-p.z0
@@ -354,9 +346,6 @@ func (p *Patch) Rise(x, z, from float64) float64 {
 	return h - from
 }
 
-// Flat says whether the whole patch is one level.
-func (p *Patch) Flat() bool { return !p.walk.on || len(p.rects) == 1 }
-
 // Cut lays a convex shape, its corners in turn, on the ground: give gets
 // convex pieces, each to be drawn as a fan, lift above the ground. The
 // pieces on the side of a step stand up: they lean out at the foot by lift
@@ -495,4 +484,30 @@ func (p *Patch) clip(shape []Point, lo, hi Point, r *rect) []Point {
 		cut(1, r.z1, -1)
 	}
 	return in
+}
+
+// On says whether the patch has ground. With none a shape on it is flat at
+// its own height.
+func (p *Patch) On() bool { return p.walk.on }
+
+// Plain says whether the whole patch is ground at one height, so a flat
+// shape at that height lies on it as it is.
+func (p *Patch) Plain(h float64) bool {
+	if !p.walk.on {
+		return true
+	}
+	if len(p.rects) != 1 || p.rects[0].y != h {
+		return false
+	}
+	r := &p.rects[0]
+	return r.x0 == float64(p.x0) && r.z0 == float64(p.z0) && r.x1 == float64(p.x0+p.nx) && r.z1 == float64(p.z0+p.nz)
+}
+
+// Column gives the ground of a column of blocks: its highest part, or
+// false for one that is not part of the ground.
+func (p *Patch) Column(x, z int) (float64, bool) {
+	if c := p.cellAt(x, z); p.walk.on && c != nil && c.on {
+		return c.h, true
+	}
+	return 0, false
 }

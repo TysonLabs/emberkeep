@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -108,7 +109,7 @@ func drumJump(g *game, in physics.Input) physics.Input {
 	for _, s := range g.spots {
 		area := combat.Area{Form: combat.Circle, At: s.At, Radius: s.Radius}
 		if s.Family != progress.WarDrum || s.Skill != drumStomp || now < s.From || now > s.Until || spotTwist(s) != "bouncy_ground" ||
-			!area.Inside(g.player.Pos, physics.HalfWidth) {
+			!footing.Inside(g.valley, area, g.player.Pos, physics.HalfWidth) {
 			continue
 		}
 		k := combat.Of(progress.WarDrum).Twisted(progress.Twists{Picks: [progress.Perks]uint8{3: 2}}).Pick(drumStomp)
@@ -266,7 +267,7 @@ func drawDrumBeat(s spotLook) {
 		if i <= beat {
 			col, size = partCream, 0.17
 		}
-		rl.DrawCube(at, size, 0.07, size, col)
+		rl.DrawCube(standsLow(at), size, 0.07, size, col)
 	}
 }
 
@@ -515,7 +516,7 @@ func drawDrumStomp(s spotLook, u float64) {
 					m := (float64(j) + 0.5) / float64(n)
 					x, z := (a[0]+(b[0]-a[0])*m)*r, (a[1]+(b[1]-a[1])*m)*r
 					h := high * (0.65 + 0.7*emberScatter(i*8+j+row*64, 3))
-					p := f.p(x, z, 0)
+					p := standsLow(f.p(x, z, 0)) // #506
 					p.Y += float32(h)/2 - 0.05
 					rl.DrawCube(p, 0.52, float32(h), 0.52, drumEarth)
 					p.Y += float32(h) / 2
