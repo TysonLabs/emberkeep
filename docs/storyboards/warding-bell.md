@@ -1,6 +1,8 @@
 # Warding Bell
 
-Concept, not built. Names, sizes, harm, wards and waits are starting points to tune.
+Built for release 2.4 (#469). The tables below are the first drawing; its numbers in the game are in `data/weapons/warding_bell.json`, and "As built" lists
+what differs. Its own rules are in `internal/combat/weapon_warding_bell.go` and `internal/server/weapon_warding_bell.go`, its look in
+`cmd/emberkeep/weapon_warding_bell.go` and `data/effects/weapons/warding_bell.json`.
 
 A small bronze hand bell with a very big voice, from the Bell-Ringer. It knows one lullaby. Its clapper wears a knitted sock, because somebody large is
 asleep under the mountain. Every ring rings twice: first a smooth ring, then its echo, made of separate beads. The two shapes tell the story with the sound off.
@@ -39,6 +41,28 @@ Basic attack, *Ding*: "Ding… ding!" A ring flies 14 blocks, width 1.5, harm 5;
 
 At level 5 a small echo bell hangs at the side of the bell. At level 10 there are two, and the lip is crowned. The level pictures draw the light at half size.
 
+## As built
+
+The numbers moved so that the bell is worth as much as the Ember Censer at the same level (`TestWardingBellIsBalancedWithTheCenser`: within 15% at levels 1, 5
+and 10, and alone against the end boss) and the two Twists of a pair are within 10% of each other. The bell wards before the harm comes; the censer heals after it.
+
+| What | Drawn | Built |
+|---|---|---|
+| Ding | 5, echo 3 | 8, echo 6. The echo is 3 wide, flies at half the speed and goes through everyone |
+| Big Bell | Ward 6 s, wait 13 s | Ward 10 s, wait 11 s. The echo adds 10, never past the two rings together (28) |
+| My Own Bell | 5 s | 8 s |
+| Ring Back | 12 a shot, wait 10 s | 18 a shot, wait 8 s |
+| Lullaby | Sleep 5 s | Sleep 7 s |
+| Evening Song | 8 s | 15 s |
+| Room for Two | The friend is pulled in | The nearest friend within 8 blocks gets the same ward and a bell of light where they stand. No message moves another keeper's body yet |
+| Hop Along | Three long hops | One move of 9 blocks with three landings: harm 10 and a stop of 1 s, radius 1.8 |
+| Finders Keepers | No number | Up to 5 shots, 10 harm each |
+| Gift Wrap | 8 | 20 for 12 s |
+| Off to Bed | No number | 1.6 blocks a second, to a place 10 blocks ahead. Sleepers stop at a drop and at the edge of their area |
+| Nightcaps | On each sleeper | Not built: creatures have no place on the head for one. The z's show |
+
+The answers to the open questions: an echo adds to the ward of its own Big Bell only; Evening Song wards a fallen friend and does not help them up.
+
 ## For the animators
 
 - The bell is late. The wrist stops and the bell swings on, then the clapper: ring at the end of the swing, not at the start.
@@ -47,10 +71,3 @@ At level 5 a small echo bell hangs at the side of the bell. At level 10 there ar
 - *Lullaby* is slow and careful: one long tiptoe, the bell held out as if it were asleep too. No sharp keys at all.
 - Sleepers fold down over half a second and then breathe slowly. Nightcap, pillow, z's: cosy, never knocked out. Waking up is a startled hop, not pain.
 - *Evening Song* opens the chest a little more on each of the three rings.
-
-## Open questions
-
-- A ward keeps the larger of two amounts today. Should an echo add to it, or should the second ring only make it last longer?
-- Should *Evening Song* help a fallen friend up? As drawn it only wards them (Rekindle does the helping up), so somebody can reach them safely.
-- *Off to Bed* moves enemies. They must not walk off a drop or out of their area.
-- Nightcaps on large or odd-shaped creatures need a place to sit on each head. Bosses wear none.
