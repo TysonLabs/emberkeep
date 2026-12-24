@@ -163,8 +163,10 @@ func TestUmbrellaSharesTheShieldWithTheNearestTwoBehind(t *testing.T) {
 	keeper := s.at(who[0])
 	keeper.char.Weapons[progress.SwordShield].Level = progress.MaxLevel
 	keeper.char.Weapons[progress.SwordShield].Twists = picked(1, 1)
-	for i, w := range who[1:] {
-		s.at(w).pos = [3]float64{keeper.pos[0] - 1 - 0.5*float64(i), keeper.pos[1], keeper.pos[2]}
+	for _, w := range who[1:] {
+		// Equal distance is deliberately allowed: the number still caps how
+		// many friends share the shield.
+		s.at(w).pos = [3]float64{keeper.pos[0] - 2, keeper.pos[1], keeper.pos[2]}
 	}
 	s.Handle(keeper.number, proto.Strike{Skill: 2})
 	pass(s, 0.5)
@@ -199,6 +201,20 @@ func TestSpinningTopTurnsThreeTimesWhereItsKeeperIs(t *testing.T) {
 	pass(r.Server, 1)
 	if got := taken(far) - was; got != k.Harm {
 		t.Errorf("a roll after the first turn: %d, want %d", got, k.Harm)
+	}
+}
+
+// A delayed host tick spans all three turns; none is postponed to a later
+// tick after its planned hit time.
+func TestSpinningTopLandsEveryTurnDueInALateTick(t *testing.T) {
+	t.Parallel()
+	const spin = 4
+	r := steelRun(t, progress.SwordShield, picked(3, 1))
+	k := r.skills[spin-1]
+	r.Handle(r.ann.number, proto.Strike{Skill: spin})
+	r.Tick(k.Act.HitTime() + k.TurnEvery()*float64(k.Turns()-1) + 0.01)
+	if got := taken(r.foe); got != k.Turns()*k.Harm {
+		t.Errorf("a late tick landed %d harm, want %d", got, k.Turns()*k.Harm)
 	}
 }
 
