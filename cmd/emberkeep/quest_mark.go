@@ -231,7 +231,7 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 			size = 0.42
 		}
 		size *= float32(max(0, d.share)) // it grows as it comes, and shrinks as it goes
-		if d.ahead <= trailClose { // too small to see further off
+		if d.ahead <= trailClose {       // too small to see further off
 			rl.DrawCubeWires(at(p), size+0.06, size+0.06, size+0.06, questInk['b'])
 		}
 		rl.DrawCube(at(p), size, size, size, questInk['G'])
