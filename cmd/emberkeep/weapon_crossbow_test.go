@@ -124,3 +124,24 @@ func TestCrossbowSpotsAimedArePlain(t *testing.T) {
 		}
 	}
 }
+
+// Hitch a Ride: the boot is under its keeper for as long as they fly.
+func TestCrossbowRideShowsTheBoot(t *testing.T) {
+	g, _ := crossbower(progress.Twists{Picks: [progress.Perks]uint8{2: 2}})
+	if !g.fight.Aim(xbowBoot) || !g.attack() {
+		t.Fatal("it does not start")
+	}
+	now := g.sclock.server(g.now())
+	rides := func(at float64) bool {
+		return slices.ContainsFunc(g.volleyAt(at).spots, func(s spotLook) bool {
+			return s.ability == xbowRide && s.family == progress.Crossbow && !s.fxOnly && s.at == g.player.Pos
+		})
+	}
+	flies := xbowWith(xbowBoot, "hitch_a_ride").Move.Seconds
+	if !rides(now+0.01) || !rides(now+flies-0.05) {
+		t.Errorf("no boot: %+v", g.blowSpots)
+	}
+	if rides(now + flies + 0.1) {
+		t.Error("the boot stays after the flight")
+	}
+}

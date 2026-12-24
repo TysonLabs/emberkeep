@@ -378,15 +378,15 @@ func drawWashing(s spotLook) {
 		u := float64(i) / float64(n)
 		return f.p(s.length*u, 0, lineHigh-(0.25+swing)*math.Sin(math.Pi*u))
 	}
-	for i := range n {
-		beam(at(i), at(i+1), 0.045, partCream)
-		if i > 0 {
-			p := at(i)
-			rl.DrawCubeV(rl.NewVector3(p.X, p.Y-0.08, p.Z), rl.NewVector3(0.12, 0.34, 0.12), friendGold) // a peg
-		}
-	}
 	quad(f.p(0, -0.12, spotLift), f.p(s.length, -0.12, spotLift), f.p(s.length, 0.12, spotLift), f.p(0, 0.12, spotLift), faint(friendGold, 150))
 	solidThings(func() {
+		for i := range n {
+			beam(at(i), at(i+1), 0.06, partCream)
+			if i > 0 {
+				p := at(i)
+				rl.DrawCubeV(rl.NewVector3(p.X, p.Y-0.08, p.Z), rl.NewVector3(0.14, 0.4, 0.14), friendGold) // a peg
+			}
+		}
 		for _, d := range []float64{0, s.length} {
 			t := toy{stand{[3]float64{s.at[0] + d*f.cos, s.at[1], s.at[2] + d*f.sin}, f.sin, f.cos}, 1}
 			t.box(-0.09, 0.09, -0.09, 0.09, 0, lineHigh+0.3, crateWood)
@@ -405,11 +405,12 @@ func drawPegged(s spotLook) {
 		return f.p(r*1.3*cos, r*1.3*sin, up)
 	}
 	quad(corner(0, spotLift), corner(1, spotLift), corner(2, spotLift), corner(3, spotLift), faint(friendGold, 60))
-	for i := range 4 {
-		beam(corner(i, spotLift), corner(i+1, spotLift), 0.09, friendGold)
-		p := corner(i, 0.2)
-		rl.DrawCubeV(p, rl.NewVector3(0.4, 0.4, 0.4), partCream)
-	}
+	solidThings(func() {
+		for i := range 4 {
+			beam(corner(i, spotLift+0.05), corner(i+1, spotLift+0.05), 0.09, friendGold)
+			rl.DrawCubeV(corner(i, 0.2), rl.NewVector3(0.4, 0.4, 0.4), partCream)
+		}
+	})
 }
 
 // crateFalls gives how long Lost Property's crate falls, in seconds.
@@ -485,8 +486,8 @@ func drawJack(s spotLook) {
 	u := s.share(0.6)
 	high := 0.4 + 2.4*math.Sin(math.Pi*min(1, 0.15+0.8*u))
 	f := bearing(s.at, s.yaw)
-	drawSpring(f, 0.2, high, 0.35)
 	solidThings(func() {
+		drawSpring(f, 0.2, high, 0.35)
 		t := toy{f, 1.1}
 		t.box(-0.5, 0.5, -0.5, 0.5, 0, 0.3, crateWood)
 		b := toy{f, 1.5}
@@ -518,7 +519,7 @@ func drawLostBoots(s spotLook) {
 	}
 	// The bow between them, and a ring of dust that runs out.
 	b := toy{bearing(s.at, s.yaw+math.Pi), size * 1.3}
-	b.bow(0.38, 0.42)
+	solidThings(func() { b.bow(0.38, 0.42) })
 	out := s.radius
 	if !s.still {
 		out *= 0.4 + 0.6*easeOut((s.age-falls)/0.4)
