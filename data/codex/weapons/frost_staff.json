@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "frost_staff",
+      "name": "Frost Staff",
+      "icon": "flame",
+      "chips": [
+        "Magic",
+        "Weapon"
+      ],
+      "summary": "A reading stand that keeps everything cool.",
+      "body": "Paint icy roads, freeze enemies and shush what they throw! Friends slide on your ice. Enemies slip on it.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Magic"
+        },
+        {
+          "label": "Best at",
+          "value": "Stopping enemies"
+        },
+        {
+          "label": "Ice Shard",
+          "value": "11 harm"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "frost_staff"
+      },
+      "locked_hint": "An open book with a flake that never melts. Shh! Someone is reading.",
+      "locked_chips": [
+        "Magic"
+      ],
+      "order": 15
+    }
+  ]
+}

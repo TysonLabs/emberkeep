@@ -228,7 +228,8 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		}
 		b.point = point
 	}
-	b = p.goesTo(b) // #469
+	b = p.goesTo(b)    // #469
+	b = s.slides(p, b) // The Long Slide
 	if a := skill.Again; a != nil {
 		p.parts.pressed = pressed{n: r.Skill, from: p.pos, until: b.lands + a.Within}
 	}

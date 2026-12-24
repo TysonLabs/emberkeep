@@ -14,9 +14,21 @@ import (
 // plays its skill as its key does, and tells the game what the server
 // would.
 
+// steelFXOf gives the weapons whose Twists these are: the two, and every
+// later one (#469), which showLater stages.
+func steelFXOf() []progress.Type {
+	out := []progress.Type{progress.SwordShield, progress.Bow}
+	for _, f := range progress.AllBuilt() {
+		if f >= progress.Basics {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
 // steelFXNames are their names.
 var steelFXNames = func() (out []string) {
-	for _, f := range []progress.Type{progress.SwordShield, progress.Bow} {
+	for _, f := range steelFXOf() {
 		for at := range progress.TwistMastery + 1 {
 			for _, c := range combat.Of(f).Choices(at) {
 				out = append(out, "twist-"+strings.ReplaceAll(c.ID, "_", "-"))
@@ -33,7 +45,7 @@ func steelFX(name string) (progress.Type, combat.Pick, bool) {
 		return 0, combat.Pick{}, false
 	}
 	id = strings.ReplaceAll(id, "-", "_")
-	for _, f := range []progress.Type{progress.SwordShield, progress.Bow} {
+	for _, f := range steelFXOf() {
 		for at := range progress.TwistMastery + 1 {
 			for i, c := range combat.Of(f).Choices(at) {
 				if c.ID == id {
@@ -60,6 +72,10 @@ func showTwistFX(g *game, name string, now float64, ahead func(float64) [3]float
 	}
 	choice := combat.Of(f).Choice(pick)
 	place, look := choice.Skill, proto.TwistLook(pick.At, pick.Choice)
+	if f >= progress.Basics {
+		showLater(g, f, place, now)
+		return true
+	}
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}
 	g.wield(f)
 	sk := combat.Of(f).Twisted(c.Weapons[f].Twists).Pick(place)
