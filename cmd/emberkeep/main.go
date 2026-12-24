@@ -143,7 +143,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -490,6 +490,7 @@ type game struct {
 	secrets secretsTold
 	// keepLoot is the Keep's chests and the keeper's bounties (#451).
 	keepLoot keepLootTold
+	quests   questTold // the quests and their screens (#464, quest_*.go)
 	// wardWaitFrom is when a -ward-wait picture started waiting for a
 	// ward (wardWaitOver).
 	wardWaitFrom float64
@@ -2005,6 +2006,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer sc.wild.unload()
 	sc.cast = newCastView(valley)
 	defer sc.cast.unload()
+	defer sc.quest.unload()
 	sc.life = newLife(valley, g.land, sc.props.grows)
 	defer sc.life.unload()
 	if sc.life != nil {
@@ -2076,6 +2078,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 						g.dungeonAgain()
 					}
 				}
+			} else if g.questModal() {
+				g.pressQuest(questKeys(alt, sc.hud.Keys()))
 			} else if g.sparUI.open() && !g.menu.open {
 				// Enter is the screen's main button, unless Tab has put the
 				// keyboard on another.
@@ -2099,10 +2103,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
-			free := !g.menu.open && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			free := !g.menu.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
 			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
 				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 			}
+			g.questBookKeys()
 			// X opens the Build Library in build mode, and closes it
 			// (#311); while it is open, 1 to 8 put an item on the bar.
 			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.dungeonModal() && (g.library.open || !g.at.menu) {
@@ -2178,6 +2183,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.passLines(float64(rl.GetFrameTime()))
 		}
 		g.wait(float64(rl.GetFrameTime()))
+		g.passQuests(float64(rl.GetFrameTime()))
 		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
 		if loading.done() && screenshot == "" {
 			g.stats.played += float64(rl.GetFrameTime())
@@ -2338,6 +2344,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.things = g.things
 		sc.dprops = g.props
 		sc.keepChests, sc.keepChestT = g.keepChestsNow(), now
+		sc.quest.world = g.questWorldNow()
 		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
 		seen := g.cam
 		if g.shakes() {
@@ -2401,7 +2408,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.menu.open {
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
+			} else if g.questModal() {
+				sc.drawObjective(g) // a talk stands where the bar is
 			} else if g.mode == fighting {
+				sc.drawObjective(g) // #464, over what is at the top left
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
 				if c, ok := g.chargeNow(); ok {
 					sc.drawCharge(c) // the Bow's draw (#341)
@@ -2418,6 +2428,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawBountyTracker(g, float64(rl.GetFrameTime())) // #451
 				}
 			} else if drawsBuildHUD(screenshot, demo) {
+				sc.drawObjective(g)
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 					sc.drawSecrets(g)                                   // #444
@@ -2457,6 +2468,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.at.realm == proto.Land && !g.inMenu() && !g.busy() {
 					sc.drawHearthWord(g, &seen) // #337: the Hearth's signpost
 				}
+				sc.drawQuests(g, &seen)
 				sc.drawTravel(g)
 				if g.rpgDraws() {
 					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
@@ -2527,6 +2539,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					e := g.placeSmall()
 					sc.remesh(g.valley, e.Chunks) // the light too: the next frame is the picture
 					g.target = g.look(demoAim[0], demoAim[1])
+				}
+			}
+			if settled == screenshotFrames-1 && *questScreen != "" {
+				if err := showQuestScreen(g, *questScreen); err != nil {
+					return err
 				}
 			}
 			if settled == screenshotFrames-1 && sparScreen != "" {
@@ -2614,7 +2631,7 @@ func startInitialMeshing(ctx context.Context, w *world.World, chunks [][3]int, w
 // screenshot leaves the build HUD out, but an explicitly requested Guide
 // is itself part of the picture even without -demo or -fight.
 func drawsGameUI(screenshot string, demo bool, g *game) bool {
-	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.questModal()
 }
 
 // drawsBuildHUD says whether the build bar belongs behind the picture. Menus

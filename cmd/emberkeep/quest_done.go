@@ -1,0 +1,215 @@
+package main
+
+import (
+	"fmt"
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+)
+
+// The end of a quest (#464): the reward turning slowly, what it does in one
+// line, the Memory gained and who has taken their seat.
+
+// rewardOpen says whether the end of a quest has the screen: once its last
+// objective has had its tick, and no talk waits.
+func (g *game) rewardOpen() bool {
+	q := &g.quests
+	return len(q.rewards) > 0 && q.doneLeft == 0 && q.talk == nil && g.questCalm()
+}
+
+// closeReward goes on to the next reward, or back to play.
+func (g *game) closeReward() {
+	q := &g.quests
+	if len(q.rewards) == 0 || q.rewardAge < talkGrace {
+		return
+	}
+	q.rewards, q.rewardAge = q.rewards[1:], 0
+	if len(q.rewards) == 0 {
+		g.settle()
+	}
+}
+
+// weaponDoes says what a weapon type does, for one who has just got it.
+var weaponDoes = map[progress.Type]string{
+	progress.SwordShield: "Hit things up close. Hold up the shield to block.",
+	progress.Bow:         "Hit things from far away.",
+	progress.FireStaff:   "Throw fire where you point.",
+	progress.EmberCenser: "Heal your friends and yourself.",
+}
+
+// rewardShown is what the end screen shows as the reward.
+type rewardShown struct {
+	name, does string
+	art        string       // its picture
+	item       *figure.Item // the thing itself, when there is one
+}
+
+// rewardOf gives what a quest's end shows.
+func (g *game) rewardOf(e proto.QuestReward, q *quest.Quest) rewardShown {
+	t := e.Type
+	if t == progress.NoWeapon && q.Rewards.Weapon != "" {
+		if w, ok := progress.TypeByID(q.Rewards.Weapon); ok {
+			t = w
+		}
+	}
+	if t != progress.NoWeapon {
+		out := rewardShown{name: typeName(t), does: weaponDoes[t], art: questPicture(t.ID(), "sword_shield")}
+		if out.does == "" {
+			out.does = "A new weapon for you. Find it under Weapons."
+		}
+		if t.Built() && len(models) > 0 {
+			main, off := arms(&models[0], t)
+			if out.item = main; main == nil {
+				out.item = off
+			}
+		}
+		return out
+	}
+	if id := q.Rewards.Keepsake; id != "" {
+		return rewardShown{name: idWords(id), does: "A keepsake to wear. Find it in your Inventory.", art: questPicture(id, "gift")}
+	}
+	if len(q.Rewards.Opens) > 0 {
+		id := q.Rewards.Opens[0]
+		return rewardShown{name: idWords(id), does: "It is there for you from now on.", art: questPicture(id, q.Icon)}
+	}
+	return rewardShown{name: "Well done!", does: "You helped, and that is the best part.", art: questPicture(q.Icon, "gift")}
+}
+
+// drawQuestDone draws the end of a quest.
+func (s *scene) drawQuestDone(g *game) {
+	if !g.rewardOpen() {
+		return
+	}
+	e := g.quests.rewards[0]
+	q := g.questBook().Quest(e.Quest)
+	if q == nil {
+		g.quests.rewards = g.quests.rewards[1:]
+		return
+	}
+	k := s.hud
+	still := g.settings.ReducedMotion
+	age := g.quests.rewardAge
+	w, h := min(720, k.W()-2*hudMargin), min(560, k.H()-2*hudMargin)
+	k.Fill(ui.Scrim)
+	r := ui.Rect{X: (k.W() - w) / 2, Y: (k.H() - h) / 2, W: w, H: h}
+	k.SolidFrame(r)
+	mid := r.X + r.W/2
+	centred := func(y float32, words string, size ui.Size, face ui.Face, ink rl.Color) {
+		words = fitIn(k, words, size, face, r.W-48)
+		k.Label(mid-k.Measure(words, size, face)/2, y, words, size, face, ink)
+	}
+	centred(r.Y+22, "QUEST DONE!", ui.Title, ui.Display, ui.Gold)
+	centred(r.Y+62, q.Name, ui.Heading, ui.Strong, ui.Text)
+
+	// The reward, turning in its own light.
+	show := g.rewardOf(e, q)
+	const side = 168
+	box := ui.Rect{X: mid - side/2, Y: r.Y + 94, W: side, H: side}
+	sc := k.Scale()
+	cx, cy := box.X+side/2, box.Y+side/2
+	rl.DrawCircleGradient(rl.NewVector2(cx*sc, cy*sc), 120*sc, fadedBy(ui.WarmGold, 0.42), fadedBy(ui.WarmGold, 0))
+	turn := age * 1.1
+	if still {
+		turn = 0.5
+	}
+	if show.item != nil {
+		s.drawTurning(show.item, box, turn)
+	} else {
+		wide := math.Cos(turn)
+		if math.Abs(wide) < 0.08 {
+			wide = 0.08
+		}
+		drawQuestPicture(k, show.art, box.X+24, box.Y+24, side-48, 1, float32(math.Abs(wide)))
+	}
+	if !still {
+		s.drawQuestBurst(cx, cy, age, false)
+		for i := range 5 {
+			a := age*0.5 + float64(i)*2*math.Pi/5
+			drawSparkle(sc, cx+float32(math.Cos(a))*100-6, cy+float32(math.Sin(a))*74-6, 12, fadedBy(ui.WarmGold, float32(0.55+0.45*math.Sin(age*3+float64(i)*1.9))))
+		}
+	}
+	y := box.Y + side + 8
+	centred(y, show.name, ui.Dialog, ui.Display, ui.Gold)
+	centred(y+32, show.does, ui.Body, ui.Strong, ui.Text)
+	y += 60
+	gains := ""
+	if e.XP > 0 {
+		gains = fmt.Sprintf("+%d XP", e.XP)
+	}
+	if e.Essence > 0 {
+		if gains != "" {
+			gains += "   ·   "
+		}
+		gains += fmt.Sprintf("+%d Ember Essence", e.Essence)
+	}
+	if gains != "" {
+		centred(y, gains, ui.Heading, ui.Strong, ui.WarmGold)
+		y += 32
+	}
+	button := ui.Rect{X: mid - 110, Y: r.Y + r.H - 20 - ui.ButtonHeight, W: 220, H: ui.ButtonHeight}
+	seats := ""
+	for _, id := range q.Rewards.Seats {
+		if seats != "" {
+			seats += " and "
+		}
+		seats += g.castName(id)
+	}
+	below := button.Y - 12
+	if seats != "" {
+		below -= 26
+		centred(below, seats+" came to the Great Hall!", ui.Body, ui.Strong, ui.Cream)
+	}
+	if len(q.Memories) > 0 && below-y >= 64 {
+		// The Memory, with who told it. More than one: the first, and how
+		// many more are in the story so far.
+		m := q.Memories[0]
+		c := ui.Rect{X: r.X + 32, Y: y, W: r.W - 64, H: min(92, below-y-8)}
+		k.Box(c, ui.PanelRaised, ui.Border, ui.BorderWidth)
+		face := c.H - 16
+		s.drawFace(g, q.Giver, ui.Rect{X: c.X + 8, Y: c.Y + 8, W: face, H: face})
+		x := c.X + face + 22
+		name := "New Memory: " + m.Name
+		if n := len(q.Memories) - 1; n > 0 {
+			name += fmt.Sprintf("  (+%d more)", n)
+		}
+		k.Label(x, c.Y+9, name, ui.Body, ui.Strong, ui.Gold)
+		ty := c.Y + 32
+		for _, l := range ui.Wrap(m.Text, c.X+c.W-12-x, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {
+			if ty+18 > c.Y+c.H {
+				break // the whole of it is in the story so far
+			}
+			k.Label(x, ty, l, ui.Body, ui.Plain, ui.Text)
+			ty += 20
+		}
+	}
+	used := k.ButtonArt(button, "Hooray!", ui.Heading, ui.Positive, true, 0, nil)
+	k.KeyCap(button.X+button.W+12, button.Y+(button.H-24)/2, "Enter")
+	if used {
+		g.closeReward()
+	}
+}
+
+// drawTurning draws a thing standing on its end and turning, in a box.
+func (s *scene) drawTurning(it *figure.Item, box ui.Rect, turn float64) {
+	sc := s.hud.Scale()
+	px := int32(box.W * sc * 2) // twice as fine: its edges are smooth
+	c := &s.quest.reward
+	c.Begin(px, px)
+	rl.ClearBackground(rl.Blank)
+	tall, wide := float32(it.Hi[1]-it.Lo[1]), float32(math.Max(it.Hi[0]-it.Lo[0], it.Hi[2]-it.Lo[2]))
+	tall = max(tall, wide)
+	const lens = 30.0
+	far := tall * 0.62 / float32(math.Tan(lens/2*math.Pi/180))
+	mid := rl.NewVector3(0, float32(it.Hi[1]-it.Lo[1])/2, 0)
+	rl.BeginMode3D(rl.Camera3D{Position: rl.NewVector3(far*0.25, mid.Y+far*0.15, far), Target: mid, Up: rl.NewVector3(0, 1, 0), Fovy: lens})
+	(&figure.Display{Item: it, Yaw: float32(turn), Sun: 1}).Draw()
+	rl.EndMode3D()
+	c.End()
+	c.Lay(rl.NewRectangle(box.X*sc, box.Y*sc, box.W*sc, box.H*sc))
+}

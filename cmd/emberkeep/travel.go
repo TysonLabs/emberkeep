@@ -258,7 +258,7 @@ func (s *scene) noLand() {
 // telegraphs show.
 func (g *game) promptWord() string {
 	switch {
-	case !g.mayTravel() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
+	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
 		return ""
 	case g.inRing():
 		return "Spar"
@@ -273,6 +273,9 @@ func (g *game) promptWord() string {
 	}
 	if c, ok := g.chestAt(); ok {
 		return g.chestWord(c) // Tab there opens the Keep's chest (#451)
+	}
+	if h, ok := g.questHere(); ok {
+		return h.word // Tab there talks, takes or uses for a quest (#464)
 	}
 	if g.atBoard() {
 		return "Bounties" // Tab there opens the Guide's Bounties page

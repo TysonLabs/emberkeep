@@ -373,7 +373,7 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 		return
 	}
 	v.castDemo(g)
-	v.update(g.folk, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
+	v.update(g.withHall(), [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
 }
 
 // look has it look at the keeper, when the keeper is near.

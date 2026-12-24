@@ -33,6 +33,7 @@ const (
 	guideCodex
 	guideAchievements
 	guideChallenges
+	guideQuests // #464, shown under the ideas (guideShown)
 	guideEntries
 )
 
@@ -53,7 +54,18 @@ var guideRows = [guideEntries]struct{ icon, name string }{
 	guideCodex:        {"book", "Codex"},
 	guideAchievements: {"trophy", "Achievements"},
 	guideChallenges:   {"flag", "Challenges"},
+	guideQuests:       {"map", "Quests"},
 }
+
+// guideShown are the entries in the order they show: the quests, which came
+// late, stand near the top.
+var guideShown = func() []guideEntry {
+	out := []guideEntry{guideIdeas, guideQuests}
+	for e := guideIdeas + 1; e < guideQuests; e++ {
+		out = append(out, e)
+	}
+	return out
+}()
 
 // guideText is what each entry says, under its name.
 var guideText = [guideEntries]string{
@@ -75,6 +87,7 @@ var guideText = [guideEntries]string{
 	guideCodex:        "Everything you have found: places, creatures, weapons and more.",
 	guideAchievements: "Things you have done, and things still to do.",
 	guideChallenges:   "Special goals for each dungeon tier.",
+	guideQuests:       "Everyone who needs your help, the story so far, and the Great Hall.",
 }
 
 // guidePanes are the panes the Guide's Codex, Achievements and Challenges
@@ -89,7 +102,7 @@ var guidePanes = map[guideEntry]struct {
 }
 
 // guideRowGap is the room between two of the Guide's rows.
-const guideRowGap = 4
+const guideRowGap = 3
 
 // guideRowH gives the height of the Guide's rows in a panel tall design
 // units high: codexRowH when there is room, less so that every row shows
@@ -123,14 +136,16 @@ type guide struct {
 	party string
 	// board is the Keep's quest board, open in the Guide's frame (#451).
 	board bool
+	// quests is the quest book, open in the Guide's frame (#464).
+	quests bool
 }
 
 // pressTab is the Tab key: at a secret or a chest of the Keep it uses it
 // and the Guide stays shut (#444, #451); anywhere else it opens or closes the
 // Guide. Only the key does this: the Guide button always opens the Guide.
 func (g *game) pressTab() {
-	if !g.inMenu() && (g.useSecret() || g.pressKeep()) {
-		return // a secret, or a chest of the Keep (#451)
+	if !g.inMenu() && (g.useSecret() || g.pressKeep() || g.useQuest()) {
+		return // a secret, a chest of the Keep (#451), or a quest's (#464)
 	}
 	g.toggleGuide()
 }
@@ -153,7 +168,7 @@ func (g *game) toggleGuide() {
 	// the new one.
 	g.menu.closing = false
 	g.fight.PutAway()
-	g.guide.party = ""
+	g.guide.party, g.guide.quests = "", false
 	switch {
 	case g.at.realm == proto.Dungeon:
 		g.guide.entry = guideDungeons
@@ -257,6 +272,10 @@ func (s *scene) drawGuide(g *game) {
 		s.drawBoard(g, p)
 		return
 	}
+	if g.guide.quests {
+		s.drawQuestBook(g, p)
+		return
+	}
 	k.Label(p.X+codexEdge, p.Y+22, "GAME GUIDE", ui.Title, ui.Display, ui.Gold)
 	if k.Choice(ui.Rect{X: p.X + p.W - codexEdge - 96, Y: p.Y + 22, W: 96, H: 36}, "Close", ui.Quiet, false) {
 		g.closeMenu()
@@ -267,11 +286,15 @@ func (s *scene) drawGuide(g *game) {
 
 	y := top
 	rowH := guideRowH(p.H)
-	for e := guideEntry(0); e < guideEntries; e++ {
+	for _, e := range guideShown {
 		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: rowH}
 		if s.codexRow(r, ui.IconNamed(guideRows[e].icon), guideRows[e].name, g.guideNote(e), e == g.guide.entry, false) {
-			g.guide.entry = e
 			g.myPage.asking = false
+			if e == guideQuests {
+				g.openQuests() // a whole frame of its own
+				return
+			}
+			g.guide.entry = e
 			if e == guideWorkshop || e == guideBlueprints {
 				g.pickBlueprint(g.chosenPlan)
 			}
