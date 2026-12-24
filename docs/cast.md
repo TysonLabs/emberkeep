@@ -60,9 +60,10 @@ x is to the figure's own left, y is up and z is ahead, in voxels.
 ### Movement
 
 A **posture** is how one rests: `stand`, `kneel`, `sit` (on the ground), and
-`seat` (on a bench). A **clip** is what they do over it: `idle`, `wake`,
+`seat` (on a bench), `lie` (a giant behind a hill, on the elbows, #472) and `ease` (sits down slowly and leans back, 6 seconds, and stays
+so: a posture with `seconds` moves to its last key once). A **clip** is what they do over it: `idle`, `wake`,
 `talk`, `laugh`, `think`, `point`, `wave`, and some of their own (the Old
-Keeper's `tend`; Pip's `pleased` and `shy`). So each clip works standing,
+Keeper's `tend`; Pip's `pleased` and `shy`; the giants' `sniff`, `skip` and `reach`). So each clip works standing,
 kneeling and sitting. Turns are in degrees. The bones in a clip's `adds` are
 added to the posture; its others replace it. The head looks at the keeper on
 top of both, and the lowest contact always rests on the ground.
@@ -73,6 +74,8 @@ top of both, and the lowest contact always rests on the ground.
 where for **this** keeper. `game.castAt` fills it from the server's `CastAt`:
 
 - `Clip` is a clip, or the name of a posture, which is then kept.
+- `Size` is how many times as large as they are they stand there (0 is once): the Child in a playhouse is
+  0.3. The game moves to a new size smoothly.
 - `Awake` false hides them. When it turns true, light runs up from the ground
   and they stretch.
 - `Sees` not 0 has a standing giant kneel.

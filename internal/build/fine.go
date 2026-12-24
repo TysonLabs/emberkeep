@@ -25,6 +25,9 @@ type Rules struct {
 	// now (FittingsOn), of MaxPlotFittings.
 	Fittings int
 	KeepOut  []Box // bodies: nothing solid goes into one
+	// Has says whether the player has earned a fitting that a quest gives
+	// (fitting.Spec.Earned); nil is all of them.
+	Has func(id string) bool
 }
 
 // spec gives the kind of a fitting, or nil.
@@ -70,6 +73,7 @@ const (
 	AlreadyIn         // the very same fitting is there
 	TooClose          // world.MaxFittings or MaxFittingsCell is reached
 	PlotFull          // MaxPlotFittings is reached
+	NotEarned         // a quest gives it, and the player has not done that one
 )
 
 // CanPlaceFitting says whether a fitting may go in the block at home, by
@@ -95,6 +99,9 @@ func refuse(w *world.World, home [3]int, f world.Fitting, r Rules, here, near in
 	s := r.spec(f.ID)
 	if !f.OK() || s == nil {
 		return NoSuch
+	}
+	if s.Earned != "" && r.Has != nil && !r.Has(s.Earned) {
+		return NotEarned
 	}
 	lo, hi := s.Box(home, f)
 	for a := range lo {

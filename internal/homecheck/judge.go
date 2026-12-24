@@ -188,12 +188,12 @@ func (k *Look) windowNear(r *Room) (best *Spot) {
 func (k *Look) topOf(x, z int) (int, bool) {
 	i := k.tileAt(x, z)
 	if i < 0 || !k.tiles[i].mine {
-		return k.land.Ground(x, z), true
+		return k.land.ground(x, z), true
 	}
 	h := k.tiles[i].top[(z-k.z0)%tileSide*tileSide+(x-k.x0)%tileSide]
 	if h < 0 {
-		if !k.land.Mine(x, z) {
-			return k.land.Ground(x, z), true
+		if !k.land.mine(x, z) {
+			return k.land.ground(x, z), true
 		}
 		return 0, false
 	}
@@ -242,13 +242,13 @@ func (k *Look) betterSeat(a, b *Seat) bool {
 func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 	var hs [5]int
 	for i, d := range [...][2]int{{4, 4}, {1, 1}, {6, 1}, {1, 6}, {6, 6}} {
-		if hs[i], ok = k.topOf(x+d[0], z+d[1]); !ok || !k.land.Mine(x+d[0], z+d[1]) {
+		if hs[i], ok = k.topOf(x+d[0], z+d[1]); !ok || !k.land.mine(x+d[0], z+d[1]) {
 			return s, false
 		}
 	}
 	slices.Sort(hs[:])
 	h := hs[2]
-	if hs[1] < h-1 || hs[3] > h+1 || h-k.land.Ground(x+4, z+4) < 1 && h-hs[0] < 1 && !k.drops(x, z, h) {
+	if hs[1] < h-1 || hs[3] > h+1 || h-k.land.ground(x+4, z+4) < 1 && h-hs[0] < 1 && !k.drops(x, z, h) {
 		return s, false
 	}
 	*budget -= 40
@@ -260,7 +260,7 @@ func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 	for i := range seatSide * seatSide {
 		c := [2]int{x + i%seatSide, z + i/seatSide}
 		top, ok := k.topOf(c[0], c[1])
-		if ok && abs(top-h) <= 1 && k.land.Mine(c[0], c[1]) {
+		if ok && abs(top-h) <= 1 && k.land.mine(c[0], c[1]) {
 			flat++
 			if k.made(c[0], top, c[1]) {
 				own++

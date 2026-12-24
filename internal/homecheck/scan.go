@@ -35,6 +35,7 @@ const (
 	tileWindows = 192
 	tileFlowers = 96
 	tileThings  = 64
+	freshCost   = 400 // what a column costs that nobody asked the land of yet
 )
 
 // scan looks at the columns of a tile. What was known of it stays until all of
@@ -50,7 +51,11 @@ func (k *Look) scan(i int) func(*int) bool {
 			}
 			x, z := x0+col%tileSide, z0+col/tileSide
 			t.top[col] = -1
-			if world.InWorld(x, 0, z) && k.land.Mine(x, z) {
+			mine, _, fresh := k.land.at(x, z)
+			if fresh {
+				*budget -= freshCost
+			}
+			if mine {
 				*budget -= k.column(&t, x, z, col)
 			}
 		}
@@ -66,7 +71,7 @@ func (k *Look) scan(i int) func(*int) bool {
 // asked for.
 func (k *Look) column(t *tile, x, z, col int) (cost int) {
 	w := k.land.W
-	ground := k.land.Ground(x, z)
+	ground := k.land.ground(x, z)
 	from, to := min(w.Ceiling(x, z), ground+high), max(ground-deep, 1)
 	open := 0 // cells with nothing in them over this one
 	top := false
@@ -115,7 +120,7 @@ func (k *Look) things(t *tile, x0, z0 int) {
 	}
 	k.land.W.EachFitting(Cell{x0, 0, z0}, Cell{x0 + tileSide, world.WorldSizeY, z0 + tileSide}, func(x, y, z int, f world.Fitting) {
 		s := k.cat.Spec(f.ID)
-		if s == nil || !k.land.Mine(x, z) {
+		if s == nil || !k.land.mine(x, z) {
 			return
 		}
 		lo, hi := s.Box(Cell{x, y, z}, f)

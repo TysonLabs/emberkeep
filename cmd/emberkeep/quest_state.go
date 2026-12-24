@@ -475,6 +475,10 @@ func (g *game) questHere() (questHere, bool) {
 		}
 		if on && g.talksNow(o, who) {
 			offer(c.At, reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
+			if m := q.marker; o.step.Marker != nil && m.Quest == o.quest.ID && m.Step == o.step.ID && len(m.Marks) > 0 {
+				// The mark is where one stands to talk to a giant behind a hill.
+				offer(m.Marks[0], reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
+			}
 			continue
 		}
 		if give := g.gives(who); give != nil {

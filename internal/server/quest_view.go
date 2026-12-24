@@ -78,7 +78,7 @@ func (s *Server) tellCast(p *player) {
 		c, ok := s.castAt(p, m.ID)
 		e := proto.CastAt{Who: m.ID}
 		if ok && c.in == p.in && !s.fightsHere(p, m) {
-			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
+			e.Shown, e.Pos, e.Yaw, e.Size, e.Clip = true, c.pos, c.yaw, c.size, c.clip
 			if scene := p.q.scene; scene != nil && scene.stage.Seats {
 				e.Clip = s.atSupper(p, m) // quest_seats.go
 			} else if scene != nil && m.Seat > 0 {
@@ -222,6 +222,8 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 		if len(m.Marks) == 0 {
 			put(s.fightPlace(p, v))
 		}
+	case v.s.Scene != nil && v.s.Scene.At != nil:
+		place(*v.s.Scene.At)
 	case v.s.Scene != nil && inIt:
 		if at, ok := s.supperMark(p); ok {
 			put(at, true)

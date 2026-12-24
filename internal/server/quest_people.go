@@ -108,11 +108,33 @@ func (s *Server) personAt(p *player, v questView, who string, find func(*quest.Q
 			return castPlace{in: w.in, pos: w.pos, yaw: w.yaw}, true, true
 		}
 		if c, ok := find(v.q, v.q.SceneOf(v.i), *o.At); ok {
-			c.yaw = o.Yaw * math.Pi / 180
+			if c.yaw, c.size = o.Yaw*math.Pi/180, o.Size; o.At.In == quest.InBuild {
+				c, ok = s.inHome(p, v, o, c) // quest_film.go
+				return c, ok, true
+			}
 			return c, true, true
+		}
+		if o.At.In == quest.InBuild {
+			return at, false, true // it is still being found
 		}
 	}
 	return at, false, false
+}
+
+// walkerAt gives where the one who walks with a keeper is, as large as the step
+// has them.
+func (s *Server) walkerAt(p *player, v questView, who string) castPlace {
+	w := p.q.walk
+	c := castPlace{in: w.in, pos: w.pos, yaw: w.yaw}
+	for _, o := range v.s.People {
+		if o.Who == who {
+			c.size = o.Size
+		}
+	}
+	if t := &p.q.tour; t.key == w.key && t.stay > s.now {
+		c.clip = t.clip // quest_film.go
+	}
+	return c
 }
 
 // alongside gives the place of the n-th who walk along with a walker: on their

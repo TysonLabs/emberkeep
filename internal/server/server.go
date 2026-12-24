@@ -27,6 +27,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homecheck"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
@@ -286,6 +287,8 @@ type Server struct {
 	questFights          []*run
 	questScenesOn        []*questScene
 	questStages          map[string]*world.World
+	questLands           map[int]*landLook // quest_home.go
+	questGround          map[int]homecheck.Land
 	questLast, questNext float64
 	questTold            []toldAll // what the whole server was told of lately (quest_told.go)
 	// partyNews: a party, an invitation, a keeper here or a weapon
@@ -862,7 +865,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 // rules is what an edit of a player's in w must keep to. count says that
 // it may add fittings, so the plot's are counted: once for a request.
 func (s *Server) rules(p *player, w *world.World, may build.May, count bool) build.Rules {
-	r := build.Rules{May: may, KeepOut: s.bodies(p.in)}
+	r := build.Rules{May: may, KeepOut: s.bodies(p.in), Has: func(id string) bool { return slices.Contains(p.journal.Opens, id) }}
 	if count {
 		var own func(x, z int) bool // all of a workshop's
 		if p.in == proto.Land {

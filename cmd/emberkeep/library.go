@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -155,10 +156,23 @@ func (g *game) libraryItems(t libTab) []proto.BarSlot {
 		}
 	case libSmall:
 		if groups := smallKinds().Groups(); len(groups) > 0 {
-			out = smallItems(groups[min(max(g.library.group, 0), len(groups)-1)])
+			out = smallItems(g.earnedOf(groups[min(max(g.library.group, 0), len(groups)-1)]))
 		}
 	}
 	return out
+}
+
+// earnedOf gives the kinds of a group that the player may put down: those a
+// quest gives are there once it gave them (fitting.Spec.Earned).
+func (g *game) earnedOf(group fitting.Group) fitting.Group {
+	var kinds []fitting.Spec
+	for _, s := range group.Kinds {
+		if s.Earned == "" || g.opened(s.Earned) {
+			kinds = append(kinds, s)
+		}
+	}
+	group.Kinds = kinds
+	return group
 }
 
 // libraryKeys does what the keys do while the Build Library is open: 1 to
@@ -349,6 +363,9 @@ func (s *scene) drawLibrary(g *game) {
 	boxes, cols, rows, pitch := p.cells, libCols, p.rows, float32(ui.SlotSize+ui.BarGap)
 	if lib.tab == libSmall {
 		for i, group := range smallKinds().Groups() {
+			if len(g.earnedOf(group).Kinds) == 0 {
+				continue // gifts, and none yet
+			}
 			if k.Choice(p.groups[i], group.Name, ui.Quiet, lib.group == i) && lib.group != i {
 				lib.group, lib.scroll, lib.holding = i, 0, false
 				items = g.libraryItems(lib.tab)

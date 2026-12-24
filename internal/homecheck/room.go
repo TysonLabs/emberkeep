@@ -66,7 +66,7 @@ func (k *Look) flood(tile int, from Cell) func(*int) bool {
 		if !begun {
 			begun = true
 			*budget -= 4
-			if k.seen[from] || k.wall(from[0], from[1], from[2]) || !k.land.Mine(from[0], from[2]) || !k.roof(from, roofed, budget) {
+			if k.seen[from] || k.wall(from[0], from[1], from[2]) || !k.land.mine(from[0], from[2]) || !k.roof(from, roofed, budget) {
 				return true
 			}
 			k.seen[from] = true
@@ -89,7 +89,7 @@ func (k *Look) flood(tile int, from Cell) func(*int) bool {
 			}
 			for _, d := range six {
 				n := plus(c, d)
-				if k.seen[n] || n[1] < 1 || k.wall(n[0], n[1], n[2]) || !k.land.Mine(n[0], n[2]) {
+				if k.seen[n] || n[1] < 1 || k.wall(n[0], n[1], n[2]) || !k.land.mine(n[0], n[2]) {
 					continue
 				}
 				if !k.roof(n, roofed, budget) {
@@ -120,6 +120,12 @@ func (k *Look) roof(c Cell, known map[Cell]bool, budget *int) bool {
 			break
 		}
 		if k.wall(u[0], u[1], u[2]) {
+			if k.land.W.At(u[0], u[1], u[2]) == world.Leaves {
+				*budget -= 150
+				if k.ofTree(u) {
+					continue // the shade of a tree is no roof
+				}
+			}
 			is = true
 			break
 		}
@@ -127,6 +133,21 @@ func (k *Look) roof(c Cell, known map[Cell]bool, budget *int) bool {
 	*budget -= n
 	known[c] = is
 	return is
+}
+
+// ofTree says whether leaves are a tree's: its trunk is near.
+func (k *Look) ofTree(c Cell) bool {
+	const wide = 5
+	for y := c[1]; y >= c[1]-3; y-- {
+		for x := c[0] - wide; x <= c[0]+wide; x++ {
+			for z := c[2] - wide; z <= c[2]+wide; z++ {
+				if k.land.W.At(x, y, z) == world.Log && !k.made(x, y, z) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // stands says whether a keeper can stand in a cell.
@@ -181,7 +202,7 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 			}
 		}
 	}
-	if n < 4 || !k.home4(floor) && !slices.Contains(floor, k.at) {
+	if n < 4 || !k.home4(floor) && !k.furnished(&r) && !(k.at[1]+2 < k.land.ground(k.at[0], k.at[2]) && slices.Contains(floor, k.at)) {
 		return r, false
 	}
 	r.Floor = min(n, len(floor))
@@ -235,8 +256,26 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 	return r, true
 }
 
+// furnished says whether there is a door, a bed or a light in a room: a cave
+// with a lamp in it is somebody's.
+func (k *Look) furnished(r *Room) bool {
+	for i := range k.tiles {
+		if k.farOff(i, r) {
+			continue
+		}
+		for _, list := range [][]Cell{k.tiles[i].doors, k.tiles[i].beds, k.tiles[i].lights} {
+			for _, c := range list {
+				if r.beside(c) == 0 {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 // home4 says whether somebody built round a floor: the land's own caves and
-// the shade of its trees are no rooms, unless the keeper stands there.
+// the shade of its trees are no rooms, unless the keeper stands there, under the ground.
 func (k *Look) home4(floor []Cell) bool {
 	n := 0
 	for i := 0; i < len(floor); i += max(1, len(floor)/200) {

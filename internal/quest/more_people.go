@@ -16,7 +16,7 @@ const (
 	OnGiven = "given" // what is carried reached Who
 )
 
-var onSay = []string{OnWrong, OnCount, OnThing, OnGiven, OnSlip}
+var onSay = []string{OnWrong, OnCount, OnThing, OnGiven, OnSlip, OnGone}
 
 // Say is a talk in the middle of a step (Step.SaysAt).
 type Say struct {
@@ -35,6 +35,9 @@ type Say struct {
 func (s *Step) SaysAt(d Did, was, n int, out Outcome) string {
 	if out == Nothing {
 		return ""
+	}
+	if s.Build != nil && s.Build.Whole() {
+		return s.buildSays(was, n, out)
 	}
 	for _, y := range s.Says {
 		said := false

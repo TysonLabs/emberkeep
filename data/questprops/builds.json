@@ -6,6 +6,8 @@
     "drawing_of_you": {"scenery": true, "sometimes": true, "here": [{"piece": "quest_childs_drawing", "at": [0, 16, 0], "from": "picture"}]},
     "hat_as_a_tent": {"scenery": true, "sometimes": true, "here": [{"piece": "quest_gardener_hat", "until": "flowers"}]},
     "ribbon_first_prize": {"scenery": true, "sometimes": true, "here": [{"piece": "quest_ribbon_first", "from": "prize"}]},
-    "chalk_knee": {"scenery": true, "here": [{"piece": "quest_chalk_knee"}, {"piece": "quest_chalk_knee_post", "at": [-32, 0, 0]}]}
+    "chalk_knee": {"scenery": true, "here": [{"piece": "quest_chalk_knee"}, {"piece": "quest_chalk_knee_post", "at": [-32, 0, 0]}]},
+    "helmet_off": {"scenery": true, "sometimes": true, "here": [{"piece": "great_hall_helmet_giant", "from": "beside"}]},
+    "bird_on_the_arm": {"scenery": true, "sometimes": true, "here": [{"piece": "quest_captains_bird_sit", "from": "beside"}]}
   }
 }

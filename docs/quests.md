@@ -66,7 +66,7 @@ counts, in blocks (4 when left out, at most 64).
 | `grounds` | `at` | The training grounds |
 | `dungeon` | `id` | The start of that dungeon |
 | `scene` | `at` | From the lowest corner of the quest's set piece |
-| `build` | `id`, and perhaps `at` | A part of what the keeper built in a `build` step before: its `room`, `door`, `bed`, `light`, `window` or `seat`. `at` counts from it. Not built yet ([2.5](quests/needs-2.5.md)) |
+| `build` | `id`, and perhaps `at` | A part of what the keeper built in a `build` step before: its `room`, `door`, `bed`, `light`, `window` or `seat`. `at` counts from it: z is straight out of the door, the window or the seat, and x is to its side. What is not there any more is passed; the door, the window or the seat is then where the build was |
 
 ### A talk
 
@@ -109,20 +109,46 @@ may be there:
 ### Parts that are new in 2.5
 
 Quests 18 to 25 use these. A quest that needs something the engine lacks waits in `quest.Waiting`, and the game does not
-offer it: all eight wait now, and [what each lacks](quests/needs-2.5.md) says who builds it. `questtool check` counts what a waiting
+offer it: 21 to 25 wait now, and [what each lacks](quests/needs-2.5.md) says who builds it. `questtool check` counts what a waiting
 quest lacks and stops nothing; `-waiting` shows it.
 
 | Where | Field | What it is | Built |
 |---|---|---|---|
 | A step, a line of a talk, a `says`, a prop's spot | `when` | For whom it is there: `done` or `not_done` a quest, `awake` one of the cast, `answer` given in the quest `of`. All that it names must be so. A step that is not for a keeper is passed; the last step is for everybody, and one line of each talk | All but the spot |
 | `scene` | `seconds` | How long this film is, 0 to 120, whatever its set piece's file says | Yes |
-| `scene` | `at` | A film in the world at this place, with no set piece | No |
-| `build` | `way_in`, `bed`, `flowers`, `giant_seat`, `giant_back` in `checks` | A room with a gap or a door; a bed; flowers near a window; a flat top 7 to 13 blocks up, and what stands behind it | No |
-| `build` | `counts` | The step counts the things of its one check: 3 of 6 flowers | No |
-| `people` | `size` | How many times as large as they are, 0 to 4 | No |
+| `scene` | `at` | A film in the world at this place, with no set piece ([more](#what-a-keeper-builds)) | Yes |
+| `build` | `way_in`, `bed`, `flowers`, `giant_seat`, `giant_back` in `checks` | A room with a gap or a door; a bed; flowers near a window; a flat top 7 to 13 blocks up, and what stands behind it | Yes |
+| `build` | `counts` | The step counts the things of its one check: 3 of 6 flowers | Yes |
+| `says` | `on` `gone` | Said once as a keeper comes to where they built, and it is not there any more | Yes |
+| `people` | `size` | How many times as large as they are, 0 to 4 | Yes |
 | `follow` | `prop` | A thing leads, and grows on the way | No |
 | `go` | `lights`, `back` | A prop with a lamp for each place of `through` and one for `to`, lit in passing; who falls is back at the last place. With `back` a `says` may be on `slip` | No |
 | `go` | `quiet` | Everybody goes on tiptoe, with no weapon | No |
+
+### What a keeper builds
+
+Quests 18 to 20 (#472) look at what a keeper built anywhere on their land. `internal/homecheck` does the looking,
+`internal/server/quest_home.go` feeds it and `quest_film.go` plays the scenes.
+
+- **It looks a little at a time.** Each keeper's land has one search, whoever asks. Ten times a second it asks for at most
+  about 20,000 blocks (0.4 ms), and never starts over for a friend. It goes over what is round the keeper and what it
+  found, and in turn over the rest of the land, the nearest first: something at the far end counts within a minute or
+  so. A room is at most as large as `homecheck` says; what is larger is a room all the same, and is not walked to its end.
+- **It is forgiving.** A room is what has a roof and a way in: a hut of dirt, a cave with a lamp, a tree house, a palace. Half a
+  wall of small cubes is a wall. A gap is a door, and a hole is a window. The shade of a tree is no room. How it looks is never judged, and nothing is ever changed, taken or used up.
+- **Pictures.** `Entry.Marks` has the `what` of each check that passes, and each has its own picture. They fill in any
+  order, and are empty again when a wall is taken away. When a game is opened again nothing is lost while the land is looked over.
+- **Where it is** is kept in the journal as the build is done (`Entry.At`). Its door, bed, light, window and seat are
+  found again there every 2 seconds, so a wall that moved is no trouble. A step waits until they are known, a second or two after a restart.
+- **A film in the world** begins as a keeper is within 26 blocks of `scene.at`, and `scene.seconds` later it is over. They may walk about in
+  it. Who goes farther than 64 blocks sees it from the start again. Friends see one film. The game is told with `SceneState`.
+- **What people do in it** follows from the file. One with a `size` below 1 comes from 40 blocks off as large as they are, and is
+  small at the door. A giant with an `at` in a build lies behind the nearest hill, where nothing is built. One who is at the
+  `seat` looks at it, turns round and sits down, with the boots on the ground: a chair that is too low for them has them a little smaller.
+- **`follow` in a build** walks from part to part by the floors and the way in. Whoever does not fit stays outside, waves in, and is happy.
+- **They come again.** `child_visits` and `captain_visits` put who the quest's last step has in the build there again: the Child for 75
+  seconds every 8 minutes, the Captain from 17:30 to 22:30. Only on the keeper's own land, only while it stands (`quest_visit.go`).
+- **`-quest-step`** past such a build puts up a plain house or chair, for a playtest (`quest_sample.go`). In the game nobody ever gets a block they did not place.
 
 ### Parts that are new in 2.4
 
@@ -328,6 +354,10 @@ in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, 
 | `two_shadows` | At night, two small shadows at the lamplighter's lit window |
 | `teapot_family` | The sproutling family and their teapot in the Hearthyard, east of the fountain. One after another they hop for a keeper who is near |
 | `psst_wind` | On the Causeway between the guardians a small wind says "Psst." |
+| `toy_marble`, `toy_paper_boat`, `rag_mouse`, `childs_drawing` | Small things in the Library's group Gifts, free and as many as they like ([Fine building](fine-building.md)) |
+| `giant_daisy`, `giant_tulip`, `giant_sunflower`, `first_prize_ribbon` | As those: flowers as high as a house, and a ribbon for a wall |
+| `trophy_stand` | As those: a stand for the keeper's keepsakes |
+| `child_visits`, `captain_visits` | The Child and the Captain drop in at what was built for them |
 
 A `weapon` is locked until the quest is done: the server refuses it. Then its type is unlocked for good, a first piece is in the pack, and the end of
 the quest shows it and what it does (`TestAQuestUnlocksItsWeapon`).
@@ -604,7 +634,7 @@ the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
 step, and `scene_tour.json`, which has turns, covering, doors, stairs and steps in any order (`scene.go`). `TestRobotsFinishEveryQuest` plays the game's own quests on the
 real rules, and `household_test.go` plays quests 7 to 11 over a game that is closed and opened from its save (`Config.Again`) and with a friend who leaves
-for good (`Config.Gone`). With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
+for good (`Config.Gone`). `builds_test.go` does the same for quests 18 to 20, for which the robot builds its own house, window boxes and chair (`house.go`). With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
 

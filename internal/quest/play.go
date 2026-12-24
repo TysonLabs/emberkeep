@@ -78,6 +78,13 @@ type Did struct {
 	Prop         string
 	Spot         int
 	N            int
+	// Passed are the checks that what they built passes, and At is where it is
+	// (more_builds.go).
+	Passed []string
+	At     [3]int
+	// Quiet says that nobody says a word to it: a place of a path that is not
+	// there any more was passed.
+	Quiet bool
 }
 
 // Outcome is what a Did did.
@@ -124,7 +131,7 @@ func (s *Step) Of() int {
 	case s.Chase != nil:
 		return s.Chase.Catches
 	case s.Build != nil:
-		return len(s.Build.Checks)
+		return s.Build.of()
 	case s.Scene != nil && len(s.Scene.Foes) > 0:
 		return total(s.Scene.Foes)
 	}
@@ -214,14 +221,7 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			return e, StepDone
 		}
 	case DidBuild:
-		// It goes down too: a wall may be taken away again.
-		if s.Build != nil && d.N != e.Count {
-			e.Count = max(0, min(d.N, s.Of()))
-			if e.Count == s.Of() {
-				return e, StepDone
-			}
-			return e, Counted
-		}
+		return s.built(e, d)
 	case DidScene:
 		if s.Scene != nil {
 			return e, StepDone
@@ -342,6 +342,10 @@ func (q *Quest) mend(e Entry) Entry {
 		if s.round() {
 			e.Count = 0
 		}
+	case s.Build != nil && s.Build.Whole(): // which of its pictures are filled
+		e.Marks = slices.DeleteFunc(slices.Clone(e.Marks), func(m string) bool {
+			return !slices.ContainsFunc(s.Build.Checks, func(c BuildCheck) bool { return c.What == m })
+		})
 	default:
 		e.Marks = nil
 	}

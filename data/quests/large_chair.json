@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/20-large_chair.md. giant_seat is a flat place of 8 by 8 at the height of a giant's knee, giant_back what stands 4 higher behind it. No joke in sits: the Captain sits down, and nobody says a word until it is done. What it waits for: docs/quests/needs-2.5.md.",
+  "note": "Script: docs/quests/scripts/20-large_chair.md. giant_seat is a flat place of 8 by 8 at the height of a giant's knee, giant_back what stands 4 higher behind it. No joke in sits: the Captain sits down, and nobody says a word until it is done. The Captain is 1.6 times as large as the other giants, so that a knee is 7 blocks high.",
   "id": "large_chair",
   "name": "A Chair for Someone Large",
   "chapter": "room",
@@ -9,7 +9,9 @@
   "icon": "chair_giant",
   "needs": {"quests": ["nobody_said_stop"]},
   "props": [
-    {"id": "chalk", "name": "a chalk line as high as a knee", "model": "chalk_knee", "spots": [{"place": {"in": "hearth", "at": [20, 0, 6]}}]}
+    {"id": "chalk", "name": "a chalk line as high as a knee", "model": "chalk_knee", "spots": [{"place": {"in": "hearth", "at": [20, 0, 6]}}]},
+    {"id": "helmet", "name": "the Captain's helmet", "model": "helmet_off", "spots": [{"place": {"in": "build", "id": "seat", "at": [6, 0, 6]}}]},
+    {"id": "bird", "name": "a small bird", "model": "bird_on_the_arm", "spots": [{"place": {"in": "build", "id": "seat", "at": [-4, 0, 2]}}]}
   ],
   "talks": [
     {"id": "off_duty", "lines": [
@@ -31,6 +33,7 @@
       {"who": "captain", "text": "What is that part for?"},
       {"who": "pip", "text": "That is for leaning. You will like it, it is like falling, but it stops."}
     ]},
+    {"id": "sits_gone", "lines": [{"who": "captain", "text": "Quite right. I was getting used to it."}]},
     {"id": "sits", "lines": [{"who": "captain", "text": "Oh."}]},
     {"id": "beside", "lines": [
       {"who": "captain", "text": "Is this it? One simply sits, and nothing goes wrong?"}
@@ -52,11 +55,11 @@
     ]}
   ],
   "steps": [
-    {"id": "off_duty", "kind": "talk", "objective": "Talk to the Captain.", "icon": "captain", "marker": {"in": "hearth", "at": [16, 0, 0]}, "after": "off_duty_end", "hints": {"nudge": "There is a very straight giant on our lawn.", "show": "Go home to your fire and press the key."}, "talk": {"who": "captain", "talk": "off_duty"}, "people": [{"who": "captain", "at": {"in": "hearth", "at": [16, 0, 0]}, "yaw": 180}]},
-    {"id": "chair", "kind": "build", "objective": "Build a big seat with a back.", "icon": "chair_giant", "after": "chair", "hints": {"nudge": "Look at the chalk line. The seat goes that high.", "show": "Build a big block, then a wall behind it. That is a chair!"}, "build": {"checks": [{"what": "giant_seat", "count": 8}, {"what": "giant_back", "count": 4}]}, "people": [{"who": "captain", "at": {"in": "hearth", "at": [16, 0, 0]}, "yaw": 180}], "says": [{"talk": "chair_seat", "on": "count", "n": 1}]},
-    {"id": "sits", "kind": "scene", "objective": "Watch the Captain sit down.", "icon": "captain_sits", "marker": {"in": "build", "id": "seat"}, "after": "sits", "hints": {"nudge": "Shh. Just watch.", "show": "The scene plays by itself."}, "scene": {"id": "captain_sits", "at": {"in": "build", "id": "seat"}, "seconds": 15}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}}]},
-    {"id": "beside", "kind": "go", "objective": "Sit down beside the Captain.", "icon": "sit_beside", "after": "beside", "hints": {"nudge": "There is room for two.", "show": "Walk to the big boot and press the key."}, "go": {"to": {"near": "captain", "within": 12}}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}}]},
-    {"id": "stand", "kind": "talk", "objective": "Talk to the Captain.", "icon": "trophy_stand", "hints": {"nudge": "The Captain has something under the helmet.", "show": "Go to the Captain and press the key."}, "talk": {"who": "captain", "talk": "stand"}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}}]}
+    {"id": "off_duty", "kind": "talk", "objective": "Talk to the Captain.", "icon": "captain", "marker": {"in": "hearth", "at": [16, 0, 0]}, "after": "off_duty_end", "hints": {"nudge": "There is a very straight giant on our lawn.", "show": "Go home to your fire and press the key."}, "talk": {"who": "captain", "talk": "off_duty"}, "people": [{"who": "captain", "at": {"in": "hearth", "at": [16, 0, 0]}, "yaw": 180, "size": 1.6}]},
+    {"id": "chair", "kind": "build", "objective": "Build a big seat with a back.", "icon": "chair_giant", "after": "chair", "hints": {"nudge": "Look at the chalk line. The seat goes that high.", "show": "Build a big block, then a wall behind it. That is a chair!"}, "build": {"checks": [{"what": "giant_seat", "count": 8}, {"what": "giant_back", "count": 4}]}, "people": [{"who": "captain", "at": {"in": "hearth", "at": [16, 0, 0]}, "yaw": 180, "size": 1.6}], "says": [{"talk": "chair_seat", "on": "count", "n": 1}]},
+    {"id": "sits", "kind": "scene", "objective": "Watch the Captain sit down.", "icon": "captain_sits", "marker": {"in": "build", "id": "seat"}, "after": "sits", "hints": {"nudge": "Shh. Just watch.", "show": "The scene plays by itself."}, "scene": {"id": "captain_sits", "at": {"in": "build", "id": "seat"}, "seconds": 15}, "says": [{"talk": "sits_gone", "on": "gone"}], "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}, "size": 1.6}]},
+    {"id": "beside", "kind": "go", "objective": "Sit down beside the Captain.", "icon": "sit_beside", "after": "beside", "hints": {"nudge": "There is room for two.", "show": "Walk to the big boot and press the key."}, "go": {"to": {"near": "captain", "within": 9}}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}, "size": 1.6}]},
+    {"id": "stand", "kind": "talk", "objective": "Talk to the Captain.", "icon": "trophy_stand", "hints": {"nudge": "The Captain has something under the helmet.", "show": "Go to the Captain and press the key."}, "talk": {"who": "captain", "talk": "stand"}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}, "size": 1.6}]}
   ],
   "rewards": {"xp": 80, "opens": ["trophy_stand", "captain_visits"]},
   "memories": [

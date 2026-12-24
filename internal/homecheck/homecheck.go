@@ -31,7 +31,45 @@ type Land struct {
 	Home [2]float64
 	// Across is how far from Home the land may go, in blocks.
 	Across int
+
+	cols *columns
 }
+
+// columns are what Mine and Ground said of each column: they are slow to work
+// out, and never change.
+type columns struct {
+	x0, z0, side int
+	known        []int16 // 0 not asked yet, 1 not theirs, else 2 and the ground
+}
+
+// Kept gives the land with what it says of its columns remembered. Every Look
+// at a kept one shares that.
+func (l Land) Kept() Land {
+	side := 2*l.Across + 4*tileSide
+	l.cols = &columns{int(math.Floor(l.Home[0])) - side/2, int(math.Floor(l.Home[1])) - side/2, side, make([]int16, side*side)}
+	return l
+}
+
+// at gives whether a column is the keeper's and how high its ground is. new
+// says that it had to be worked out.
+func (l *Land) at(x, z int) (mine bool, ground int, fresh bool) {
+	i, j := x-l.cols.x0, z-l.cols.z0
+	if i < 0 || j < 0 || i >= l.cols.side || j >= l.cols.side {
+		return false, 0, false
+	}
+	k := &l.cols.known[j*l.cols.side+i]
+	if *k == 0 {
+		*k, fresh = 1, true
+		if world.InWorld(x, 0, z) && l.Mine(x, z) {
+			*k = int16(l.Ground(x, z)) + 2
+		}
+	}
+	return *k > 1, int(*k) - 2, fresh
+}
+
+func (l *Land) mine(x, z int) bool { is, _, _ := l.at(x, z); return is }
+
+func (l *Land) ground(x, z int) int { _, g, _ := l.at(x, z); return g }
 
 // Spot is a place with a way it looks: Out is the way out of the door or the
 // window, and the way who sits on the seat looks.
@@ -73,14 +111,33 @@ type Found struct {
 	Seat    *Seat
 }
 
+// places gives where all of it is.
+func (f *Found) places() (out []Cell) {
+	if f.Room != nil {
+		out = append(out, f.Room.In)
+	}
+	if f.Window != nil {
+		out = append(out, f.Window.At)
+	}
+	if f.Seat != nil {
+		out = append(out, f.Seat.At, Cell{f.Seat.At[0] - seatSide/2, 0, f.Seat.At[2] - seatSide/2})
+	}
+	for _, c := range []*Cell{f.Light, f.Bed} {
+		if c != nil {
+			out = append(out, *c)
+		}
+	}
+	return out
+}
+
 const (
 	tileSide = 16
 	// deep is how far under the land's own ground is looked for a room, and
 	// high how far over it, in blocks.
-	deep, high = 40, 120
+	deep, high = 32, 120
 	// nearTiles is how many tiles each way from the keeper are looked at every
 	// round, and farTiles how many of the others.
-	nearTiles, farTiles = 1, 6
+	nearTiles, farTiles = 1, 8
 
 	roomMost   = 12000 // cells of one room: a larger one has passed by then
 	roomRoof   = 48    // a roof higher than this is the sky
@@ -116,6 +173,7 @@ type Look struct {
 	tiles  []tile
 	order  []int // the tiles that have land of the keeper's, for the far rounds
 	next   int
+	all    bool
 	only   bool // only round one place
 
 	todo  []func(budget *int) bool // each says whether it is done
@@ -161,6 +219,9 @@ func New(l Land) *Look { return begin(l, Cell{}, 0) }
 func Beside(l Land, at Cell) *Look { return begin(l, at, 2) }
 
 func begin(l Land, at Cell, tiles int) *Look {
+	if l.cols == nil {
+		l = l.Kept()
+	}
 	k := &Look{land: l}
 	k.cat, _ = fitting.Shipped() // its test reads it
 	reach := l.Across
@@ -178,7 +239,7 @@ func begin(l Land, at Cell, tiles int) *Look {
 		}
 		x, z := k.corner(i)
 		for _, d := range [...][2]int{{0, 0}, {15, 0}, {0, 15}, {15, 15}, {8, 8}} {
-			t.mine = t.mine || l.Mine(x+d[0], z+d[1])
+			t.mine = t.mine || l.mine(x+d[0], z+d[1])
 		}
 		if t.mine {
 			k.order = append(k.order, i)
@@ -205,6 +266,10 @@ func (k *Look) tileAt(x, z int) int {
 // Rounds is how often it has looked round the keeper: with 0 nothing is known.
 func (k *Look) Rounds() int { return k.rounds }
 
+// All says whether the whole land was looked over once: before that, something
+// that is not found yet may be there.
+func (k *Look) All() bool { return k.all }
+
 // Found gives what is known.
 func (k *Look) Found() Found { return k.found }
 
@@ -216,6 +281,7 @@ func (k *Look) Work(at Cell, budget int) {
 			if k.round != nil {
 				k.judge()
 				k.rounds++
+				k.all = k.all || k.only || k.next >= len(k.order)
 				k.round = nil
 				return
 			}
@@ -234,11 +300,28 @@ func (k *Look) plan(at Cell) {
 		k.round = slices.Clone(k.order)
 	} else {
 		k.at = at
-		for i := -nearTiles; i <= nearTiles; i++ {
-			for j := -nearTiles; j <= nearTiles; j++ {
-				if t := k.tileAt(at[0]+i*tileSide, at[2]+j*tileSide); t >= 0 && k.tiles[t].mine {
-					k.round = append(k.round, t)
+		if k.next == 0 { // the nearest first, the first time over the land
+			from := func(i int) int {
+				x, z := k.corner(i)
+				return max(abs(x+tileSide/2-at[0]), abs(z+tileSide/2-at[2]))
+			}
+			slices.SortStableFunc(k.order, func(a, b int) int { return from(a) - from(b) })
+		}
+		// The first time, what is near the keeper is looked at again only
+		// every third round: an old house at the far end counts soon too.
+		if k.next == 0 || k.next >= len(k.order) || k.rounds%3 == 0 {
+			for i := -nearTiles; i <= nearTiles; i++ {
+				for j := -nearTiles; j <= nearTiles; j++ {
+					if t := k.tileAt(at[0]+i*tileSide, at[2]+j*tileSide); t >= 0 && k.tiles[t].mine {
+						k.round = append(k.round, t)
+					}
 				}
+			}
+		}
+		// What was found is looked at every time: it may be gone.
+		for _, c := range k.found.places() {
+			if t := k.tileAt(c[0], c[2]); t >= 0 && !slices.Contains(k.round, t) {
+				k.round = append(k.round, t)
 			}
 		}
 		for n := 0; n < min(farTiles, len(k.order)); n++ {
@@ -314,7 +397,7 @@ func (k *Look) made(x, y, z int) bool {
 		}
 		return false
 	default:
-		return !wild(b) || y > k.land.Ground(x, z)
+		return !wild(b) || y > k.land.ground(x, z)
 	}
 }
 

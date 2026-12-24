@@ -82,16 +82,26 @@ func (s *Server) walkWith(p *player, v questView, dt float64) {
 		w.in, w.pos = at.in, at.at
 	}
 	if ok && p.q.helped && p.in == w.in && flat(p.pos, w.pos) > walkWait {
+		p.q.tour.found = false
 		w.goTo(p.pos, walkSpeed*dt) // the answer was shown: they come and fetch the keeper
 		return
 	}
 	if ok && (p.in != w.in || flat(p.pos, w.pos) > walkWait) {
 		return // they wait
 	}
-	if ok && !w.goTo(at.at, walkSpeed*dt) {
+	if ok && path[w.next].In == quest.InBuild {
+		if !s.tour(p, v, w, path[w.next], w.next == len(path)-1, dt) {
+			return
+		}
+	} else if ok && !w.goTo(at.at, walkSpeed*dt) {
 		return
 	}
-	if !ok || flat(p.pos, w.pos) <= walkThere {
+	if !ok {
+		w.next++
+		s.credit(p, v, quest.Did{What: quest.DidWalk, N: w.next, Quiet: true}) // not there: nobody speaks of it
+		return
+	}
+	if flat(p.pos, w.pos) <= walkThere {
 		w.next++
 		s.credit(p, v, quest.Did{What: quest.DidWalk, N: w.next})
 	}

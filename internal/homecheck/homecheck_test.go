@@ -267,6 +267,16 @@ func TestWhatIsNoRoom(t *testing.T) {
 			s.shell(world.Planks, 284, g, 200, 292, g+6, 208)
 			s.box(world.Air, 284, g+1, 203, 284, g+4, 204)
 		}}, hearth},
+		{build{"a wood in a hollow they stand in", func(s *site) {
+			s.box(world.Stone, 205, g, 205, 245, g+4, 245)
+			s.box(world.Air, 212, g, 212, 238, g+4, 238)
+			s.box(world.Leaves, 210, g+7, 210, 240, g+9, 240)
+			for x := 213; x < 240; x += 5 {
+				for z := 213; z < 240; z += 5 {
+					s.box(world.Log, x, g, z, x, g+8, z)
+				}
+			}
+		}}, Cell{215, g, 216}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			s := newSite(t)
