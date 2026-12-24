@@ -249,6 +249,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	if s.Move != nil {
 		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
 	}
+	g.weaponSteps(s) // #469
 	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
 	if g.second {
 		r.Press = 1 // #469

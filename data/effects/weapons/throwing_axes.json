@@ -1,0 +1,797 @@
+{
+  "$schema_version": 1,
+  "feel": {
+    "basic": {
+      "hold_ms": 45,
+      "shake_px": 1.5,
+      "shake_ms": 80
+    },
+    "skill": {
+      "hold_ms": 55,
+      "shake_px": 2.5,
+      "shake_ms": 120
+    }
+  },
+  "abilities": {
+    "cleaver_spin": {
+      "about": "A cleaver in flight, and where it lands",
+      "stage": {
+        "where": "shot",
+        "best_s": 0.3
+      },
+      "emitters": [
+        {
+          "kind": "ribbon",
+          "glow_size": 2.6,
+          "glow_share": 0.35,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            340,
+            340
+          ],
+          "size_blocks": [
+            0.286,
+            0.154,
+            0.022
+          ],
+          "alpha": [
+            0.9,
+            0.45,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 14,
+          "jitter_blocks": 0.03,
+          "aim": "back",
+          "spread_degrees": 20,
+          "speed_blocks_s": [
+            0,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 4,
+          "life_ms": [
+            90,
+            150
+          ],
+          "size_blocks": [
+            0.572,
+            0.352
+          ],
+          "alpha": [
+            0.5,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "spark",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 14,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            2.5,
+            5.5
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2.5,
+          "life_ms": [
+            220,
+            440
+          ],
+          "size_blocks": [
+            0.08,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 4,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 70,
+          "speed_blocks_s": [
+            0.4,
+            1.2
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            520
+          ],
+          "size_blocks": [
+            0.32,
+            0.22,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.2
+        },
+        {
+          "kind": "ring_wave",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            0.2,
+            1.4
+          ],
+          "alpha": [
+            0.8,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 0.2
+        }
+      ]
+    },
+    "cleaver_pan": {
+      "about": "The pan of the Bouncer in flight, and its bong",
+      "stage": {
+        "where": "shot",
+        "best_s": 0.3
+      },
+      "emitters": [
+        {
+          "kind": "ribbon",
+          "glow_size": 2.6,
+          "glow_share": 0.35,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            340,
+            340
+          ],
+          "size_blocks": [
+            0.39,
+            0.21,
+            0.03
+          ],
+          "alpha": [
+            0.9,
+            0.45,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 14,
+          "jitter_blocks": 0.03,
+          "aim": "back",
+          "spread_degrees": 20,
+          "speed_blocks_s": [
+            0,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 4,
+          "life_ms": [
+            90,
+            150
+          ],
+          "size_blocks": [
+            0.78,
+            0.48
+          ],
+          "alpha": [
+            0.5,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "spark",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 14,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            2.5,
+            5.5
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2.5,
+          "life_ms": [
+            220,
+            440
+          ],
+          "size_blocks": [
+            0.08,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 4,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 70,
+          "speed_blocks_s": [
+            0.4,
+            1.2
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            520
+          ],
+          "size_blocks": [
+            0.32,
+            0.22,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.2
+        },
+        {
+          "kind": "ring_wave",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            0.2,
+            2.4
+          ],
+          "alpha": [
+            0.8,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 0.2
+        }
+      ]
+    },
+    "cleaver_drop": {
+      "about": "A cleaver dropped on the ground",
+      "stage": {
+        "where": "self",
+        "radius_blocks": 2,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "ring_wave",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            340,
+            340
+          ],
+          "size_blocks": [
+            0.4,
+            2.4
+          ],
+          "alpha": [
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 0.35
+        },
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.4
+          ],
+          "when": "cast_start",
+          "count": 4,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.9,
+            1.3
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            1,
+            3
+          ],
+          "rise_blocks_s2": -4,
+          "drag_s": 3,
+          "life_ms": [
+            200,
+            360
+          ],
+          "size_blocks": [
+            0.08,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 5
+        }
+      ]
+    },
+    "cleaver_glint": {
+      "about": "Leaves thrown up, or an enemy hung up",
+      "stage": {
+        "where": "front",
+        "radius_blocks": 1,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.2,
+            0.9
+          ],
+          "when": "cast_start",
+          "count": 5,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
+    "cleaver_bong": {
+      "about": "An egg that lands on a head, or the gong",
+      "stage": {
+        "where": "front",
+        "radius_blocks": 4,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.1,
+            0.9
+          ],
+          "when": "cast_start",
+          "count": 12,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
+    "cleaver_storm": {
+      "about": "The kitchen that flies round",
+      "stage": {
+        "skill": "kitchen_storm",
+        "where": "self",
+        "radius_blocks": 4,
+        "best_s": 0.8
+      },
+      "emitters": [
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.6,
+            1
+          ],
+          "when": "loop",
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5,
+          "rate_s": 10
+        },
+        {
+          "kind": "mote",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.8
+          ],
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0.1,
+          "lift_blocks": [
+            0.6,
+            2.6
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.6,
+            1.6
+          ],
+          "rise_blocks_s2": -0.3,
+          "drag_s": 1,
+          "life_ms": [
+            900,
+            1500
+          ],
+          "size_blocks": [
+            0.08,
+            0.13,
+            0.06
+          ],
+          "alpha": [
+            0,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ]
+        }
+      ]
+    },
+    "cleaver_bonk": {
+      "about": "The kitchen that flies out, and the sink that lands",
+      "stage": {
+        "where": "front",
+        "radius_blocks": 4,
+        "best_s": 0.2
+      },
+      "emitters": [
+        {
+          "kind": "ring_wave",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            460,
+            460
+          ],
+          "size_blocks": [
+            0.8,
+            7.4
+          ],
+          "alpha": [
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 0.35
+        },
+        {
+          "kind": "mote",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.3,
+            0.9
+          ],
+          "when": "cast_start",
+          "count": 26,
+          "jitter_blocks": 0.2,
+          "aim": "out",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            1,
+            2.5
+          ],
+          "rise_blocks_s2": 0.5,
+          "drag_s": 2,
+          "life_ms": [
+            500,
+            900
+          ],
+          "size_blocks": [
+            0.35,
+            0.75,
+            1.0
+          ],
+          "alpha": [
+            0.7,
+            0.4,
+            0
+          ],
+          "colour": [
+            "#E8D8B8",
+            "#C8B08A",
+            "#C8B08A"
+          ]
+        },
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.4
+          ],
+          "when": "cast_start",
+          "count": 24,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.3,
+            1
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            4,
+            9
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2,
+          "life_ms": [
+            260,
+            480
+          ],
+          "size_blocks": [
+            0.12,
+            0.04
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 6
+        }
+      ]
+    }
+  }
+}
