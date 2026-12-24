@@ -2274,8 +2274,9 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   - **the step's picture**, 64 across, for who cannot read, its words (8 at most) and its count: "1 / 3" and a dot
     for each, or a bar when there are more than eight;
   - what a build still lacks, the other steps that may be done now, what is in the keeper's hands, a picture to look at;
-  - Pip's hint (nudge, show) with his face, for as long as it takes to read;
-  - news of quests for 5 seconds: "New quest!", or a friend who is on it too.
+  - Pip's hint (nudge, show) with his face, for as long as it takes to read, or until another step or quest is tracked;
+  - news of quests for 5 seconds: "New quest!", or a friend who is on it too. The seconds count only while it is
+    seen: behind a book or a menu, or with no room for it, it waits.
 
   On a low screen the news goes first, then the other steps are only their pictures, then the picture to look at, the
   hint and the hands go, so that it is never over the bars. **Look here:** when something new comes a gold arrow at
@@ -2303,7 +2304,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   Keep it goes by the foot of the road and the front door (`quest_way.go`), to
   a corner tower too, and to the Causeway it goes round the crag, so
   it leads there from every keeper's land. Where no way is found there are no
-  lights: only the pin over the place.
+  lights: only the pin over the place. It is looked for again 2 to 30 seconds later, by how long the search took,
+  so the trail comes once a wall is opened.
 
   ![The trail over the ground](images/quest-trail.png)
 - **The dot key** (`.`) turns the trail off and on in play. It is kept on this computer (`quest_trail_off` in the

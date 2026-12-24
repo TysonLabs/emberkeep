@@ -49,6 +49,7 @@ type questTracked struct {
 	hint    string   // Pip's hint for the step
 	hintFor float64
 	news    []questNews
+	newsOn  bool // the news was seen in the last frame
 }
 
 // questNews is a word about quests that goes by itself: a new one, or a
@@ -86,16 +87,20 @@ func (g *game) questLineShown() bool {
 // passTracker lets dt seconds pass for it, and sees what is new.
 func (g *game) passTracker(dt float64) {
 	t := &g.quests.tracked
+	seen := t.newsOn
+	t.newsOn = false // until it is drawn again
 	if !g.questLineShown() {
 		return // it waits, and nothing is missed
 	}
 	t.lookFor = max(0, t.lookFor-dt)
-	if !g.questModal() { // a talk covers what is under the first line
+	if !g.inMenu() { // a talk covers what is under the first line, and a book all of it
 		if t.hintFor = max(0, t.hintFor-dt); t.hintFor == 0 {
 			t.hint = ""
 		}
-		for i := range min(questNewsMost, len(t.news)) {
-			t.news[i].age += dt
+		if seen {
+			for i := range min(questNewsMost, len(t.news)) {
+				t.news[i].age += dt
+			}
 		}
 		t.news = slices.DeleteFunc(t.news, func(n questNews) bool { return n.age >= questNewsTime })
 	}
@@ -272,10 +277,17 @@ func (g *game) columnUnder(k *ui.Kit) float32 {
 
 // --- As drawn ---
 
+// sawTracker notes what of a plan the player sees: news waits while it has no
+// room, or is behind a menu.
+func (g *game) sawTracker(p trackerPlan) {
+	g.quests.tracked.newsOn = p.news.H > 0 && !g.inMenu()
+}
+
 // drawTracker draws the tracker.
 func (s *scene) drawTracker(g *game) {
 	k := s.hud
 	p := g.planTracker(k)
+	g.sawTracker(p)
 	if p.r.H == 0 {
 		return
 	}

@@ -33,6 +33,13 @@ const (
 	trailLong  = 130
 	trailFade  = 0.35 // seconds an ember takes to come or go
 	trailUnder = 200  // how far under one who flies the ground is looked for
+
+	// Where no way was found it is looked for again, as a wall may be open
+	// now: soon after a short search, and later after a long one, so that
+	// most frames search nothing.
+	trailRetry     = 2.0
+	trailRetryRest = 8.0 // times as long as the search took
+	trailRetryMost = 30.0
 )
 
 // questTrail is the way to the nearest gold mark.
@@ -54,6 +61,7 @@ type questTrail struct {
 	since  float64    // since the last search began
 	tried  [3]float64 // where the last one from the keeper began
 	failed bool       // and it found no way
+	again  float64    // so long after it began it is looked for once more
 	ready  bool       // it is to one who has a quest to give (quest_ready.go)
 	quiet  bool       // and the keeper said not now: only the star is left
 
@@ -119,7 +127,7 @@ func (g *game) passTrail(dt float64) {
 	t.since += dt
 	if t.next != nil {
 		most := pathPerFrame
-		if len(t.dots) == 0 {
+		if len(t.dots) == 0 && !t.failed {
 			most *= 2 // nothing shows until it is found
 		}
 		if t.next.search(g.valley, most); t.next.done {
@@ -188,6 +196,7 @@ func (t *questTrail) take() {
 	default:
 		if !short {
 			t.failed = !n.leads(n.goal)
+			t.again = min(trailRetryMost, trailRetry+trailRetryRest*t.since)
 		}
 		if t.failed && old.leads(t.goal) && dist3(old.goal, t.goal) <= 1.5 {
 			old.mended = 0
@@ -260,7 +269,7 @@ func (g *game) searchOn(p [3]float64, off float64) {
 	t := &g.quests.trail
 	w, q := g.valley, t.path
 	anew := func() {
-		if t.failed && math.Hypot(t.tried[0]-p[0], t.tried[2]-p[2]) < questStray {
+		if t.failed && t.since < t.again && math.Hypot(t.tried[0]-p[0], t.tried[2]-p[2]) < questStray {
 			return // there was no way from here a moment ago
 		}
 		t.begin(g.wayTo(p, t.goal), t.goal, -1)

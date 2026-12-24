@@ -163,6 +163,10 @@ func (g *game) pressedQuest(h questHere, ok bool) (late bool) {
 			if g.wantsMany(r) {
 				k.last = g.quests.age
 			}
+			if a, turn := r.(proto.PropAct); turn && a.Act == proto.PropTurn {
+				// The press is one turn, and a held key goes on from there.
+				k.turns, k.thing, k.yaw, k.told = true, questThing{a.Quest, a.Prop, a.Spot}, a.Turn, g.quests.age
+			}
 		}
 		return false
 	}

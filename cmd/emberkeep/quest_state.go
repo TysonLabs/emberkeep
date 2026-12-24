@@ -184,6 +184,7 @@ func (g *game) learnJournal(j quest.Journal) {
 	same := had && has && was.quest == now.quest && was.step == now.step
 	if !same {
 		q.stepAge, q.shown = 0, false
+		q.tracked.hint, q.tracked.hintFor = "", 0 // it was of the other step
 	}
 	if first || !had {
 		return
@@ -203,7 +204,7 @@ func (g *game) learnJournal(j quest.Journal) {
 	if e, _ := j.Quest(was.quest.ID); e.Done || e.Step != was.step.ID && old.Following == j.Following {
 		was.count = was.of
 		q.done, q.doneLeft = was, questTickTime
-		q.bubbles, q.tracked.hint = nil, "" // hints of a step that is over
+		q.bubbles = nil // of a step that is over
 	}
 }
 
