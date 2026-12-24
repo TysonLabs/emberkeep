@@ -23,7 +23,10 @@ type partsSeen struct {
 	drifts  map[int]*drift // the spots that were told a place, by ID
 	puffs   []puff
 	straws  map[int]proto.Laid // the straw keepers of the training grounds (mixes.go, #484)
-	embers  map[int]proto.Laid // Pocket Embers on the ground (twistlook_ember.go)
+	// shared is the last mix this keeper had the other half of, and when.
+	shared   string
+	sharedAt float64
+	embers   map[int]proto.Laid // Pocket Embers on the ground (twistlook_ember.go)
 }
 
 // statesSeen is one body's states: each until a server time, and how much.
@@ -47,10 +50,11 @@ type drift struct {
 
 // puff is where a thrown shot was stopped, from a server time.
 type puff struct {
-	pos  [3]float64
-	at   float64
-	back bool // it was turned back, not dropped
-	star bool // a Ricochet turned here (#481)
+	pos   [3]float64
+	at    float64
+	back  bool // it was turned back, not dropped
+	star  bool // a Ricochet turned here (#481)
+	faint bool // of a mix of two friends (#479)
 }
 
 const (

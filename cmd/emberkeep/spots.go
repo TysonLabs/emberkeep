@@ -165,6 +165,7 @@ type shotLook struct {
 	little  bool
 	look    string // the Twist it is drawn as, by its id (#481)
 	friend  bool   // another keeper shot it: fainter (#479)
+	low     bool   // -effects low or off: fewer of a mix's small pieces
 	level   int    // the level of the weapon that shot it; 0 not known
 }
 
@@ -264,7 +265,7 @@ func (g *game) volleyAt(now float64) volley {
 		if at, dir, ok := g.turnedShot(f, now); ok { // #480
 			if !g.homeHid(f) {
 				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck, mix: f.shot.Mix, look: twistID(f.shot.Family, f.shot.Twist),
-					friend: friend(f.shot.Who), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
+					friend: g.mixFaint(f.shot.Mix, f.shot.Who, f.shot.At), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
 			}
 			continue
 		}
@@ -278,7 +279,7 @@ func (g *game) volleyAt(now float64) volley {
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
 			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends,
 			twist: emberTwistID(f.shot.Family, f.shot.Twist), little: f.shot.Speed < littleSpeed, look: twistID(f.shot.Family, f.shot.Twist), mix: f.shot.Mix,
-			friend: friend(f.shot.Who), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
+			friend: g.mixFaint(f.shot.Mix, f.shot.Who, f.shot.At), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
@@ -320,7 +321,7 @@ func (g *game) volleyAt(now float64) volley {
 				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
 					length: s.Length, width: s.Width, yaw: s.Yaw, tw: g.twistOf(s), look: spotTwist(s), mix: s.Mix,
-					friend: friend(s.Who), faint: friend(s.Who) && !(s.Heal && g.nearMend(s.At, s.Radius)), level: g.weaponLevel(s.Who, s.Family)}, now))
+					friend: friend(s.Who) && s.Skill != giantSkill, faint: s.Skill != giantSkill && g.mixFaint(s.Mix, s.Who, s.From) && !(s.Heal && g.nearMend(s.At, s.Radius)), level: g.weaponLevel(s.Who, s.Family)}, now))
 			}
 		}
 	}
@@ -345,6 +346,9 @@ func (g *game) volleyAt(now float64) volley {
 	for i := range out.spots {
 		out.spots[i].still, out.spots[i].low = g.settings.ReducedMotion, impact.CurrentQuality() != impact.High
 	}
+	for i := range out.shots {
+		out.shots[i].low = impact.CurrentQuality() != impact.High
+	}
 	out.danger = g.danger() != nil
 	return out
 }
@@ -368,9 +372,11 @@ func drawVolley(sh volley) {
 		if !s.fxOnly {
 			asWhose(s.faint, func() { drawSpot(s) })
 		}
-		if s.mix != "" && mixed < mixesFull {
-			mixed++
-			drawMixSpot(s, sh.parts.now == 0) // #484
+		if s.mix != "" && (!s.faint || mixed < mixesFull) { // #484
+			if s.faint {
+				mixed++
+			}
+			asWhose(s.faint, func() { drawMixSpot(s) })
 		}
 	}
 	drawAuras(sh.parts)
@@ -378,7 +384,7 @@ func drawVolley(sh volley) {
 	rl.EnableDepthMask()
 	for _, s := range sh.shots {
 		asWhose(s.friend && s.look != "boomerangs", func() { drawShot(s) }) // a thing, as an arrow is, and no light
-		drawMixShot(s)                                                      // #484
+		asWhose(s.friend, func() { drawMixShot(s) })                        // #484
 	}
 	drawStraws(sh.parts.straws)
 	for _, m := range sh.parts.minds {

@@ -7,6 +7,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -178,6 +179,9 @@ func (g *game) giantLook(v *castView) giantLook {
 			}
 			turn := float64(i)*1.7 + 3*k
 			wide := 2.5 * (1 - k)
+			if g.settings.ReducedMotion {
+				wide = 0 // straight to the hat
+			}
 			out.motes = append(out.motes, [3]float64{
 				e.Pos[0] + (at[0]-e.Pos[0])*k + wide*math.Cos(turn),
 				e.Pos[1] + 14 + (at[1]+physics.Height+0.25-e.Pos[1]-14)*k,
@@ -204,7 +208,9 @@ func (g *game) giantParty() []int {
 }
 
 // drawGiantLight draws the light round the Old Keeper: see-through, and
-// writing no depth.
+// writing no depth. It speaks the effects language (#479): reduced motion
+// holds each ring where it reaches, and -effects low has half of the small
+// flames. He is everyone's: none of it is ever as faint as a friend's.
 func (s *scene) drawGiantLight(lens rl.Camera3D) {
 	l := &s.giant
 	if len(l.keys)+len(l.open)+len(l.halos)+len(l.motes)+len(l.beats)+len(l.string) == 0 && l.beam == nil && l.pillar == nil && l.arrow == nil {
@@ -253,15 +259,16 @@ func (s *scene) drawGiantLight(lens rl.Camera3D) {
 		top[1] += 40
 		rl.DrawCylinderEx(v3(p.at), v3(top), float32(2.6*out), float32(2.6*out), 14, faint(friendGold, uint8(90*out)))
 		rl.DrawCylinderEx(v3(p.at), v3(top), float32(1.3*out), float32(1.3*out), 14, faint(partCream, uint8(200*out)))
-		ringOut(lift(p.at), p.radius*eased(p.age/0.45), out)
+		ringOut(lift(p.at), p.radius*spread(p.age/0.45, s.still), out)
 	}
 	for _, b := range l.beats {
 		k := b.age / beatTime
-		ringOut(lift(b.at), b.radius*eased(k*1.4), 1-k)
+		ringOut(lift(b.at), b.radius*spread(k*1.4, s.still), 1-k)
 		// Small flames of gold stand along the ring.
-		for i := range 18 {
-			sn, cs := math.Sincos(float64(i) * 2 * math.Pi / 18)
-			r := b.radius * eased(k*1.4)
+		flames := fewer(18, false, impact.CurrentQuality() != impact.High)
+		for i := range flames {
+			sn, cs := math.Sincos(float64(i) * 2 * math.Pi / float64(flames))
+			r := b.radius * spread(k*1.4, s.still)
 			at := [3]float64{b.at[0] + cs*r, b.at[1], b.at[2] + sn*r}
 			tip := at
 			tip[1] += 1.3 * (1 - k)
@@ -283,6 +290,15 @@ func (s *scene) drawGiantLight(lens rl.Camera3D) {
 	rl.EndBlendMode()
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
+}
+
+// spread gives how far a ring has run out, from 0 to 1: all the way at once
+// in reduced motion, as it says where the harm is.
+func spread(k float64, still bool) float64 {
+	if still {
+		return 1
+	}
+	return eased(k)
 }
 
 // ringOut draws a gold ring on the ground, at a strength from 0 to 1.
