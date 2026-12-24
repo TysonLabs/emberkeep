@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "sling",
+      "name": "Sling",
+      "icon": "target",
+      "chips": ["Ranged", "Weapon"],
+      "summary": "A giant's stripy sock on a rope. Scoop and throw!",
+      "body": "It throws a clump of what you stand on: grass, snow, mud or stone. Pots go up high and come down with a splat. Aim where they will be!",
+      "facts": [
+        {"label": "Family", "value": "Ranged"},
+        {"label": "Best at", "value": "Splats from far away"},
+        {"label": "Scoop", "value": "11 harm"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "sling"},
+      "locked_hint": "Some giant has lost a stripy sock. It would hold a lot of mud.",
+      "locked_chips": ["Ranged"],
+      "order": 18
+    }
+  ]
+}

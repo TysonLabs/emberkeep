@@ -68,7 +68,8 @@
       [
         {"id": "pot_in_a_pot", "skill": "splat_pot", "name": "Pot in a Pot",
         "line": "Three little pots hop out and go splat, splat, splat!",
-        "change": {"spot": {"radius_blocks": 3.5, "first_harm": null, "after": {"count": 3, "harm": 12, "out_blocks": 2, "radius_blocks": 1.5, "delay_s": 0.4, "every_seconds": 0.15}}}},
+        "change": {"spot": {"radius_blocks": 3.5, "first_harm": null, "after": {"count": 3, "harm": 12, "out_blocks": 2, "radius_blocks": 1.5, "delay_s": 0.4, "every_seconds": 0.15}},
+          "own": {"sling_lob": {"leaves_s": null}}}},
         {"id": "whoops_a_daisy", "skill": "splat_pot", "name": "Whoops-a-Daisy",
         "line": "A daisy on a spring pops up and throws them high!",
         "change": {"toss_blocks": 5}}
