@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "tucked_in",
+      "name": "Tucked In",
+      "icon": "flame",
+      "chips": ["Warding Bell", "Herb Satchel"],
+      "summary": "It even fluffs the pillow.",
+      "body": "Use Vine Hug on an enemy that Lullaby put to sleep. The vine tucks it in, and the first touch does not wake it.",
+      "mix": {"first": {"weapon": "warding_bell", "skills": ["lullaby"]}, "second": {"weapon": "herb_satchel", "skills": ["vine_hug"]}},
+      "unlock": {"type": "find_mix", "target": "tucked_in"},
+      "locked_hint": "It is asleep. Would the polite weed fetch a blanket?",
+      "order": 20
+    }
+  ]
+}

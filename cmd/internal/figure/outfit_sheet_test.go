@@ -187,12 +187,10 @@ func (p *painter) eyes(f *FirstPerson, o *Outfit) {
 	}
 }
 
-// outfitClip reads a stance of an outfit's. The stances wait in later/
-// until their weapons are built, as the game loads every clip in
-// data/animation.
+// outfitClip reads a stance of an outfit's, from data/animation.
 func outfitClip(t testing.TB, name string) (*pose.Action, []byte) {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join("later", name+".json"))
+	b, err := os.ReadFile(filepath.Join("..", "..", "..", "data", "animation", name+".json"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,13 @@
+{
+  "$schema_version": 2,
+  "order": 2,
+  "mix": {
+    "id": "smoke_ring",
+    "name": "Smoke Ring",
+    "line": "Bang! And the smoke jumps out!",
+    "first": {"weapon": "ember_censer", "skills": ["drowsy_smoke"]},
+    "second": {"weapon": "sword_shield", "skills": ["shield_bang"]},
+    "wave": {"to_blocks": 7, "blocks_s": 10, "thick_blocks": 1.5},
+    "drowsy": {"slow": 0.5, "seconds": 3}
+  }
+}

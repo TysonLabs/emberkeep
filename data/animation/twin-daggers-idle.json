@@ -1,0 +1,56 @@
+{
+  "$schema_version": 1,
+  "action": "twin-daggers-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "points up, loose elbows",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 16,
+        "ArmOutR": 16,
+        "ElbowR": 48,
+        "Wrist": -20,
+        "AutoBendOff": 1,
+        "ArmL": 12,
+        "ArmOutL": 16,
+        "ElbowL": 44,
+        "GripL": -10
+      }
+    },
+    {
+      "ms": 800,
+      "name": "a small bounce",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 16,
+        "ArmOutR": 16,
+        "ElbowR": 54,
+        "Wrist": -20,
+        "AutoBendOff": 1,
+        "ArmL": 12,
+        "ArmOutL": 16,
+        "ElbowL": 50,
+        "GripL": -10
+      }
+    },
+    {
+      "ms": 1600,
+      "name": "points up, loose elbows",
+      "joints": {
+        "ArmR": 16,
+        "ArmOutR": 16,
+        "ElbowR": 48,
+        "Wrist": -20,
+        "AutoBendOff": 1,
+        "ArmL": 12,
+        "ArmOutL": 16,
+        "ElbowL": 44,
+        "GripL": -10
+      }
+    }
+  ]
+}

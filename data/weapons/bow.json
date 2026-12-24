@@ -1,0 +1,107 @@
+{
+  "$schema_version": 3,
+  "note": "Bow (docs/weapons.md; every field is in docs/skills.md).",
+  "weapon": {
+    "id": "bow",
+    "name": "Bow",
+    "family": "Ranged",
+    "length_blocks": 0,
+    "basic": {
+      "name": "Arrow",
+      "note": "Hold to draw, let go to shoot!",
+      "clip": "bow-shot",
+      "harm": 12,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
+      "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}
+    },
+    "skills": [{
+      "id": "rain_of_arrows",
+      "level": 1,
+      "name": "Rain of Arrows",
+      "note": "Pick a spot. Arrows rain down on it!",
+      "clip": "volley",
+      "harm": 6,
+      "wait_s": 8,
+      "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}
+    }, {
+      "id": "leap_back",
+      "level": 2,
+      "name": "Leap Back",
+      "note": "Jump back out of danger!",
+      "clip": "bow-leap",
+      "self": true,
+      "move": {"blocks": 6, "seconds": 0.35, "back": true},
+      "harm": 0,
+      "wait_s": 8
+    }, {
+      "id": "triple_shot",
+      "level": 4,
+      "name": "Triple Shot",
+      "note": "Shoot three arrows at once!",
+      "clip": "bow-shot",
+      "harm": 8,
+      "wait_s": 6,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 20, "width_blocks": 1.0, "assist_deg": 12, "count": 3, "spread_deg": 12}
+    }, {
+      "id": "piercing_arrow",
+      "level": 6,
+      "name": "Piercing Arrow",
+      "note": "A mighty arrow that flies through every enemy in a line!",
+      "clip": "bow-shot",
+      "cast": true,
+      "harm": 28,
+      "wait_s": 10,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 32, "width_blocks": 1.0, "assist_deg": 12, "pierce": true}
+    }, {
+      "id": "snare_arrow",
+      "level": 8,
+      "name": "Snare Arrow",
+      "note": "An arrow that stops an enemy in its tracks!",
+      "clip": "bow-shot",
+      "harm": 10,
+      "wait_s": 12,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12, "pin_s": 2.5}
+    }],
+    "twists": [
+      [
+        {"id": "following_cloud", "skill": "rain_of_arrows", "name": "Following Cloud",
+        "line": "The rain cloud trots after the nearest enemy!",
+        "change": {"spot": {"follow": {"who": "enemy", "blocks_s": 2}}}},
+        {"id": "downpour", "skill": "rain_of_arrows", "name": "Downpour",
+        "line": "Wait for it... every arrow lands at once!",
+        "change": {"harm": 0, "spot": {"seconds": 1, "end": {"harm": 24}}}}
+      ],
+      [
+        {"id": "parting_gift", "skill": "leap_back", "name": "Parting Gift",
+        "line": "Leave a parcel that holds the first enemy to touch it!",
+          "change": {"move": {"trap": {"pin_s": 1.5, "radius_blocks": 1, "seconds": 8}}}},
+        {"id": "eagle_hop", "skill": "leap_back", "name": "Eagle Hop",
+        "line": "Leap back up high, and your next arrow is ready!",
+        "change": {"move": {"up_blocks": 3, "ready_s": 6}}}
+      ],
+      [
+        {"id": "boomerangs", "skill": "triple_shot", "name": "Boomerangs",
+        "line": "The arrows turn round and hit again on the way home!",
+        "change": {"shot": {"returns": true}}},
+        {"id": "fan_of_five", "skill": "triple_shot", "name": "Fan of Five",
+        "line": "Five arrows at once, spread out wide!",
+        "change": {"harm": 8, "shot": {"count": 5, "spread_deg": 14}}}
+      ],
+      [
+        {"id": "ricochet", "skill": "piercing_arrow", "name": "Ricochet",
+        "line": "The arrow bounces off a wall!",
+          "change": {"shot": {"bounces": 1}}},
+        {"id": "light_path", "skill": "piercing_arrow", "name": "Light Path",
+        "line": "The arrow leaves a road that makes friends run faster!",
+          "change": {"shot": {"trail": {"width_blocks": 2, "seconds": 4, "haste": {"share": 1.3, "seconds": 1}}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "encore", "skill": "rain_of_arrows", "name": "Encore!",
+        "line": "A huge rain, and then every arrow hits again!",
+        "change": {"spot": {"radius_blocks": 4, "end": {"harm": 12}}},
+        "with": {"downpour": {"spot": {"radius_blocks": 4, "end": {"harm": 36}}}}}
+    ]
+  }
+}

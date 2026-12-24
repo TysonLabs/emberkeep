@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the pictures of the Codex's found mixes and Echoes (#483) from the
 combat storyboards: one panel for each, named by the entry's id in
-data/codex/mixes.json and echoes.json.
+data/codex/mixes/*.json and echoes.json.
 
     python3 tools/codex_pictures.py
 

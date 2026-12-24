@@ -17,13 +17,11 @@ type laterWeapon struct {
 	grids func(Stage) []*grid
 }
 
-// clip reads one of the weapon's stances, "idle" or "ready". They wait in
-// the folder later beside this file, not in data/animation, which the game
-// loads whole: a clip moves there when its weapon is built.
+// clip reads one of the weapon's stances, "idle" or "ready".
 func (w laterWeapon) clip(t *testing.T, part string) *pose.Action {
 	t.Helper()
 	name := string(w.rest) + "-" + part + ".json"
-	b, err := os.ReadFile(filepath.Join("later", name))
+	b, err := os.ReadFile(filepath.Join("..", "..", "..", "data", "animation", name))
 	if err != nil {
 		t.Fatal(err)
 	}

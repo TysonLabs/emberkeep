@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 9,
+  "mix": {
+    "id": "warm_blanket",
+    "name": "Warm Blanket",
+    "line": "Wrap up warm and stay by the fire!",
+    "first": {"weapon": "ember_censer", "skills": ["warm_glow"]},
+    "second": {"weapon": "ember_censer", "skills": ["ember_shield"]},
+    "ward_waits": true
+  }
+}

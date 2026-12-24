@@ -1,9 +1,12 @@
 package combat
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
+	"path"
 	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/data"
@@ -12,17 +15,17 @@ import (
 )
 
 // The mixes (#484, docs/skills.md "Mixes"): put your skill through a
-// friend's and something new comes of it. They are data
-// (data/weapons/mixes.json), read and checked here; the server decides and
+// friend's and something new comes of it. They are data, one file each
+// (data/weapons/mixes/ID.json), read and checked here; the server decides and
 // does them (internal/server/mixes.go).
 //
 // A mix changes the shape of what is there, not the power. What it gives is
 // what was left in the first skill, with at most a quarter more.
 
-// MixesFile is where the mixes are, in the data folder.
-const MixesFile = "weapons/mixes.json"
+// MixesDir is where the mixes are, in the data folder: one file each.
+const MixesDir = WeaponsDir + "/mixes"
 
-const mixesVersion = 1
+const mixVersion = 2
 
 // MixBasic names a weapon's basic attack in a mix: it has no id of its own.
 const MixBasic = "basic"
@@ -108,7 +111,7 @@ type MixDrowsy struct {
 // UsesUp says whether a mix uses the ground up.
 func (m *Mix) UsesUp() bool { return m.Follow || m.Burst != nil || m.Wave != nil || m.Roll != nil }
 
-// Mixes are the mixes of a file, in its order, whose weapons are built.
+// Mixes are the mixes whose weapons are built, in their order.
 type Mixes []*Mix
 
 // Of gives the mix of an id, or nil.
@@ -131,91 +134,116 @@ func (ms Mixes) With(f progress.Type, k *Skill) (out Mixes) {
 	return out
 }
 
-// BuiltWeapons gives the weapons of the built-in file, to check a mixes.json
-// against.
+// BuiltWeapons gives the game's own weapons, to check mixes against.
 func BuiltWeapons() map[progress.Type]*Weapon { return families }
 
-// BuiltMixes gives the mixes of the built-in file.
+// BuiltMixes gives the game's own mixes.
 func BuiltMixes() Mixes { return builtMixes }
 
 var builtMixes Mixes
 
 // It runs after families.go's init: Go starts a package's files by name.
 func init() {
-	b, err := data.Weapons.ReadFile(MixesFile)
-	if err == nil {
-		builtMixes, err = ReadMixes(MixesFile, b, families)
-	}
-	if err != nil {
-		panic(err) // a test reads the built-in file
+	var errs []error
+	if builtMixes, errs = ReadMixes(data.Weapons, families); len(errs) > 0 {
+		panic(errors.Join(errs...)) // a test reads the built-in files
 	}
 }
 
-// ReadMixes reads a mixes.json for some weapons. A mix with a weapon type
-// that is planned and not built yet is checked as far as it can be and left
-// out: it is there once the weapon is.
-func ReadMixes(name string, b []byte, weapons map[progress.Type]*Weapon) (Mixes, error) {
-	fail := func(err error) (Mixes, error) { return nil, fmt.Errorf("%s: %w", name, err) }
-	if _, err := strictjson.Version(b, mixesVersion); err != nil {
-		return fail(err)
+// mixFile is one mix's file. Order is the mix's place among them all: the
+// one its Codex page has.
+type mixFile struct {
+	Version int    `json:"$schema_version"`
+	Note    string `json:"note,omitempty"`
+	Order   int    `json:"order"`
+	Mix     *Mix   `json:"mix"`
+	name    string
+}
+
+// ReadMixes reads the mixes of a data folder, every file of MixesDir, for
+// some weapons, in the order the files give. A mix with a weapon type that
+// is planned and not built yet is checked as far as it can be and left out:
+// it is there once the weapon is. A file that is wrong is left out, and why
+// is in the errors, each with its file's name.
+func ReadMixes(files fs.FS, weapons map[progress.Type]*Weapon) (Mixes, []error) {
+	names, err := fs.Glob(files, MixesDir+"/*.json")
+	if err != nil {
+		return nil, []error{err}
 	}
-	var f struct {
-		Version int               `json:"$schema_version"`
-		Note    string            `json:"note,omitempty"`
-		Mixes   []json.RawMessage `json:"mixes"`
+	var errs []error
+	var all []mixFile
+	for _, name := range names {
+		f := mixFile{name: name}
+		b, err := fs.ReadFile(files, name)
+		if err == nil {
+			_, err = strictjson.Version(b, mixVersion)
+		}
+		if err == nil {
+			err = strictjson.Decode(b, &f)
+		}
+		if err == nil && f.Mix == nil {
+			err = errors.New("needs a mix")
+		}
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", name, err))
+			continue
+		}
+		all = append(all, f)
 	}
-	if err := strictjson.Decode(b, &f); err != nil {
-		return fail(err)
-	}
+	slices.SortStableFunc(all, func(a, b mixFile) int { return a.Order - b.Order })
 	var out Mixes
-	ids, pairs := map[string]bool{}, map[[2]string]string{}
-	for i, raw := range f.Mixes {
-		at := fmt.Sprintf("mixes[%d]", i+1)
-		m := &Mix{}
-		if err := strictjson.Decode(raw, m); err != nil {
-			return fail(fmt.Errorf("%s: %w", at, err))
-		}
-		at += " " + m.ID
-		switch {
-		case !skillID.MatchString(m.ID):
-			return fail(fmt.Errorf("%s: id %q is not 3 to 32 of a to z and _", at, m.ID))
-		case ids[m.ID]:
-			return fail(fmt.Errorf("%s: id %q is used twice", at, m.ID))
-		case m.Name == "" || utf8.RuneCountInString(m.Name) > maxTwistName:
-			return fail(fmt.Errorf("%s: name %q is not 1 to %d letters", at, m.Name, maxTwistName))
-		case m.Line == "" || utf8.RuneCountInString(m.Line) > maxTwistLine:
-			return fail(fmt.Errorf("%s: line %q is not 1 to %d letters: one short sentence", at, m.Line, maxTwistLine))
-		}
-		ids[m.ID] = true
-		first, ok1, err := m.First.skills(at+".first", weapons)
+	pairs := map[[2]string]string{}
+	for _, f := range all {
+		built, err := f.Mix.check(f, weapons, pairs)
 		if err != nil {
-			return fail(err)
+			errs = append(errs, fmt.Errorf("%s: %w", f.name, err))
+		} else if built {
+			out = append(out, f.Mix)
 		}
-		second, ok2, err := m.Second.skills(at+".second", weapons)
-		if err != nil {
-			return fail(err)
-		}
-		for _, a := range m.First.Skills {
-			for _, b := range m.Second.Skills {
-				k := [2]string{m.First.Weapon + "." + a, m.Second.Weapon + "." + b}
-				if was := pairs[k]; was != "" {
-					return fail(fmt.Errorf("%s: %s with %s is %s already", at, k[0], k[1], was))
-				}
-				pairs[k] = m.ID
-			}
-		}
-		if err := m.numbers(at); err != nil {
-			return fail(err)
-		}
-		if !ok1 || !ok2 {
-			continue // a weapon that is not built yet
-		}
-		if err := m.fits(at, first, second); err != nil {
-			return fail(err)
-		}
-		out = append(out, m)
 	}
-	return out, nil
+	return out, errs
+}
+
+// check checks a mix, and says whether both its weapons are built. pairs
+// has the mix of each two skills so far.
+func (m *Mix) check(f mixFile, weapons map[progress.Type]*Weapon, pairs map[[2]string]string) (bool, error) {
+	const at = "mix"
+	switch {
+	case f.Order < 1:
+		return false, fmt.Errorf("order: %d is not 1 or more", f.Order)
+	case !skillID.MatchString(m.ID):
+		return false, fmt.Errorf("%s: id %q is not 3 to 32 of a to z and _", at, m.ID)
+	case m.ID != strings.TrimSuffix(path.Base(f.name), ".json"):
+		return false, fmt.Errorf("%s: id %q: the file is named after its mix", at, m.ID)
+	case m.Name == "" || utf8.RuneCountInString(m.Name) > maxTwistName:
+		return false, fmt.Errorf("%s: name %q is not 1 to %d letters", at, m.Name, maxTwistName)
+	case m.Line == "" || utf8.RuneCountInString(m.Line) > maxTwistLine:
+		return false, fmt.Errorf("%s: line %q is not 1 to %d letters: one short sentence", at, m.Line, maxTwistLine)
+	}
+	first, ok1, err := m.First.skills(at+".first", weapons)
+	if err != nil {
+		return false, err
+	}
+	second, ok2, err := m.Second.skills(at+".second", weapons)
+	if err != nil {
+		return false, err
+	}
+	for _, a := range m.First.Skills {
+		for _, b := range m.Second.Skills {
+			k := [2]string{m.First.Weapon + "." + a, m.Second.Weapon + "." + b}
+			if was := pairs[k]; was != "" {
+				return false, fmt.Errorf("%s: %s with %s is %s already", at, k[0], k[1], was)
+			}
+			pairs[k] = m.ID
+		}
+	}
+	if err := m.numbers(at); err != nil {
+		return false, err
+	}
+	if !ok1 || !ok2 {
+		return false, nil // a weapon that is not built yet
+	}
+	return true, m.fits(at, first, second)
 }
 
 // skills gives a side's skills, and false when its weapon is not built.

@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "fire_staff",
+      "name": "Fire Staff",
+      "icon": "flame",
+      "chips": ["Magic", "Weapon"],
+      "summary": "A staff that tells fire what to do.",
+      "body": "Shoot bolts, draw lines of fire and call down a star! Stay back, and burn many enemies at once.",
+      "facts": [
+        {"label": "Family", "value": "Magic"},
+        {"label": "Best at", "value": "Many enemies"},
+        {"label": "Fire Bolt", "value": "9 harm, then burns"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "fire_staff"},
+      "locked_hint": "A long stick with a warm heart. Do not lean it on the curtains.",
+      "locked_chips": ["Magic"],
+      "order": 3
+    }
+  ]
+}

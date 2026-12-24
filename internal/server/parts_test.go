@@ -13,7 +13,7 @@ import (
 )
 
 // The shared skill parts of #480 (docs/skills.md, "Shared parts"), each
-// played from a weapons.json as a Twist or a new weapon will write it.
+// played from a weapon's file as a Twist or a new weapon will write it.
 
 // partRun is a Sparring fight whose Sword & Shield has the skills given,
 // as the fields of the file over a name, a note, a clip and a wait. Ann
@@ -30,7 +30,7 @@ type partRun struct {
 
 func playPart(t *testing.T, fields ...string) *partRun {
 	t.Helper()
-	b, err := data.Weapons.ReadFile(combat.WeaponsFile)
+	b, err := data.Weapons.ReadFile(combat.WeaponFile(progress.SwordShield))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,23 +46,23 @@ func playPart(t *testing.T, fields ...string) *partRun {
 		}
 		skills = append(skills, k)
 	}
-	sword := file["weapons"].([]any)[0].(map[string]any)
+	sword := file["weapon"].(map[string]any)
 	sword["skills"] = skills
 	delete(sword, "twists")
 	delete(sword, "masteries")
 	if b, err = json.Marshal(file); err != nil {
 		t.Fatal(err)
 	}
-	weapons, err := combat.ReadWeapons("weapons.json", b)
+	played, err := combat.ReadWeapon("playedshield.json", b)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s, ann, bob, foe := pairInRun(t, progress.SwordShield)
-	s.weapons = weapons
+	s.weapons = map[progress.Type]*combat.Weapon{progress.SwordShield: played}
 	tune := *s.tuning()
 	tune.Power.WeaponHarm = 0
 	s.progress = &tune
-	r := &partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: weapons[progress.SwordShield].Skills}
+	r := &partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: played.Skills}
 	for i, o := range s.spar.foes {
 		o.health, o.most = 1000, 1000
 		o.brain.speed = 1e-9

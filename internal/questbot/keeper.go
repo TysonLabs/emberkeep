@@ -582,7 +582,7 @@ func (k *keeper) fight() {
 		return
 	}
 	if !k.char.Hand.Built() {
-		for t := range progress.Types {
+		for _, t := range progress.AllBuilt() {
 			if k.char.Has(t) {
 				k.sheathe()
 				k.ask(proto.SetWeapon{Family: t})

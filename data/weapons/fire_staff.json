@@ -1,0 +1,108 @@
+{
+  "$schema_version": 3,
+  "note": "Fire Staff (docs/weapons.md; every field is in docs/skills.md).",
+  "weapon": {
+    "id": "fire_staff",
+    "name": "Fire Staff",
+    "family": "Magic",
+    "length_blocks": 0,
+    "basic": {
+      "name": "Fire Bolt",
+      "note": "Shoot a bolt of fire!",
+      "clip": "staff-bolt",
+      "harm": 9,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12, "burn": {"harm": 2, "ticks": 2, "every_seconds": 0.5}}
+    },
+    "skills": [{
+      "id": "burning_ground",
+      "level": 1,
+      "name": "Burning Ground",
+      "note": "Pick a spot. It burns enemies standing there!",
+      "clip": "staff-cast",
+      "cast": true,
+      "harm": 4,
+      "wait_s": 10,
+      "spot": {"range_blocks": 14, "radius_blocks": 2.5, "seconds": 4, "every_seconds": 0.5, "heal": 0}
+    }, {
+      "id": "fire_ring",
+      "level": 2,
+      "name": "Fire Ring",
+      "note": "A ring of fire pushes enemies away from you!",
+      "clip": "staff-bolt",
+      "self": true,
+      "around": {"radius_blocks": 3.5},
+      "harm": 8,
+      "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5},
+      "knock_blocks": 2,
+      "wait_s": 10
+    }, {
+      "id": "flame_line",
+      "level": 4,
+      "name": "Flame Line",
+      "note": "Draw a line of fire on the ground!",
+      "clip": "staff-bolt",
+      "harm": 3,
+      "wait_s": 8,
+      "spot": {"strip": {"length_blocks": 10, "width_blocks": 2}, "seconds": 3, "every_seconds": 0.5, "heal": 0}
+    }, {
+      "id": "fireball",
+      "level": 6,
+      "name": "Fireball",
+      "note": "A big ball of fire that bursts where it lands!",
+      "clip": "staff-bolt",
+      "harm": 20,
+      "wait_s": 9,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 20, "width_blocks": 1.5, "assist_deg": 12, "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5}, "burst": {"radius_blocks": 3}}
+    }, {
+      "id": "meteor",
+      "level": 8,
+      "name": "Meteor",
+      "note": "Call down a falling star of fire!",
+      "clip": "staff-cast",
+      "cast": true,
+      "harm": 3,
+      "wait_s": 18,
+      "spot": {"range_blocks": 20, "radius_blocks": 4, "first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 0}
+    }],
+    "twists": [
+      [
+        {"id": "creeping_fire", "skill": "burning_ground", "name": "Creeping Fire",
+        "line": "The fire crawls along the way you faced!",
+        "change": {"harm": 8, "spot": {"follow": {"who": "way", "blocks_s": 1.5}}}},
+        {"id": "popcorn", "skill": "burning_ground", "name": "Popcorn",
+        "line": "The fire goes POP when it ends!",
+        "change": {"harm": 3, "spot": {"end": {"harm": 11}}}}
+      ],
+      [
+        {"id": "hoop", "skill": "fire_ring", "name": "Hoop",
+        "line": "Wear a hoop of fire that pushes enemies off!",
+        "change": {"around": null, "burn": null, "knock_blocks": null, "harm": 4, "spot": {"at_self": true, "radius_blocks": 3.5, "seconds": 4, "every_seconds": 0.5, "heal": 0, "push_blocks": 2, "follow": {"who": "user"}}}},
+        {"id": "rocket", "skill": "fire_ring", "name": "Rocket",
+        "line": "The ring of fire shoots you up into the air!",
+        "change": {"move": {"blocks": 0, "seconds": 0.4, "up_blocks": 3}}}
+      ],
+      [
+        {"id": "fire_curtain", "skill": "flame_line", "name": "Fire Curtain",
+        "line": "A wall of fire that burns up what enemies throw!",
+        "change": {"spot": {"shots": {"does": "stop"}}}},
+        {"id": "fuse", "skill": "flame_line", "name": "Fuse",
+        "line": "A spark runs along the line and goes BANG!",
+        "change": {"harm": 0, "spot": {"strip": {"length_blocks": 6}, "seconds": 0.8, "every_seconds": 0.4, "end": {"harm": 26, "radius_blocks": 3, "at_far_end": true}}}}
+      ],
+      [
+        {"id": "three_little_fires", "skill": "fireball", "name": "Three Little Fires",
+        "line": "The burst sends out three more little fireballs!",
+        "change": {"shot": {"split": {"count": 3, "harm": 3, "reach_blocks": 7}}}},
+        {"id": "snowball_effect", "skill": "fireball", "name": "Snowball Effect",
+        "line": "The ball rolls along and grows as tall as you!",
+        "change": {"harm": 34, "shot": {"rolls": {"blocks": 8, "blocks_s": 8, "from_blocks": 1, "to_blocks": 3}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "star_family", "skill": "meteor", "name": "Star Family",
+        "line": "Five little stars fall after the big one!",
+        "change": {"spot": {"after": {"count": 5, "harm": 8, "out_blocks": 5, "radius_blocks": 1.5, "delay_s": 0.6, "every_seconds": 0.25}}}}
+    ]
+  }
+}

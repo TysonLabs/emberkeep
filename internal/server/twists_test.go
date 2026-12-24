@@ -256,17 +256,22 @@ func TestOldPerksOnlyLeaveFreePicks(t *testing.T) {
 // that is not built yet is written.
 func unbuilt(t *testing.T, change string) map[progress.Type]*combat.Weapon {
 	t.Helper()
-	b, err := data.Weapons.ReadFile(combat.WeaponsFile)
-	if err != nil {
-		t.Fatal(err)
-	}
 	cut := regexp.MustCompile(`,\s*` + regexp.QuoteMeta(change))
-	if n := len(cut.FindAll(b, -1)); n != 1 {
+	out := map[progress.Type]*combat.Weapon{}
+	n := 0
+	for _, f := range progress.AllBuilt() {
+		name := combat.WeaponFile(f)
+		b, err := data.Weapons.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n += len(cut.FindAll(b, -1))
+		if out[f], err = combat.ReadWeapon(name, cut.ReplaceAll(b, nil)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n != 1 {
 		t.Fatalf("%s is there %d times", change, n)
 	}
-	weapons, err := combat.ReadWeapons("weapons.json", cut.ReplaceAll(b, nil))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return weapons
+	return out
 }

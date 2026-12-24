@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "warm_blanket",
+      "name": "Warm Blanket",
+      "icon": "flame",
+      "chips": ["Ember Censer"],
+      "summary": "Five more minutes, please.",
+      "body": "Give an Ember Shield to a friend who stands in your Warm Glow. The shield stays on for as long as they stay in the glow.",
+      "mix": {"first": {"weapon": "ember_censer", "skills": ["warm_glow"]}, "second": {"weapon": "ember_censer", "skills": ["ember_shield"]}},
+      "unlock": {"type": "find_mix", "target": "warm_blanket"},
+      "locked_hint": "Wrap up warm, then stay by the fire.",
+      "order": 17
+    }
+  ]
+}

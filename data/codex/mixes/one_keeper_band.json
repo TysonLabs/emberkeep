@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "one_keeper_band",
+      "name": "One-Keeper Band",
+      "icon": "flame",
+      "chips": ["Sword & Shield"],
+      "summary": "The neighbours have asked about the hours.",
+      "body": "Use Shield Bang, then Shield Charge straight after it. The bang rides in front of your shield and makes it wider.",
+      "mix": {"first": {"weapon": "sword_shield", "skills": ["shield_bang"]}, "second": {"weapon": "sword_shield", "skills": ["shield_charge"]}},
+      "unlock": {"type": "find_mix", "target": "one_keeper_band"},
+      "locked_hint": "Bang it, then run with it. Louder!",
+      "order": 18
+    }
+  ]
+}

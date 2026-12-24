@@ -75,7 +75,7 @@ func TestTheOutfitsStances(t *testing.T) {
 			clip, file := outfitClip(t, o.Rest+end)
 			if os.Getenv("WRITE_CLIPS") != "" { // as the playground saves it
 				file = pose.WriteClip(clip)
-				path := filepath.Join("later", o.Rest+end+".json")
+				path := filepath.Join("..", "..", "..", "data", "animation", o.Rest+end+".json")
 				if err := os.WriteFile(path, file, 0o644); err != nil {
 					t.Fatal(err)
 				}

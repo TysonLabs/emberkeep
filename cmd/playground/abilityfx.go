@@ -99,7 +99,7 @@ var skillStages = map[string]skillStage{
 
 // skillByID gives a starter weapon's skill by its id, or nil.
 func skillByID(id string) *combat.Skill {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if w := combat.Of(f); w != nil {
 			for i := range w.Skills {
 				if w.Skills[i].ID == id {

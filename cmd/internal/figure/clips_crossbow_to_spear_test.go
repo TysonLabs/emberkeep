@@ -16,9 +16,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
-// skillClip is the body of one skill, made ahead of its weapon. The clip is
-// in later/, beside the weapon's stances.
-type skillClip struct {
+// heldClip is the body of one skill, made ahead of its weapon. The clip is
+// in data/animation, beside the weapon's stances.
+type heldClip struct {
 	weapon, skill, clip string // weapon is its id in crossbowToSpear
 	hit                 float64
 	shown               float64 // the moment that shows the skill's shape best
@@ -28,7 +28,7 @@ type skillClip struct {
 
 // crossbowToSpearClips has the clips of each weapon, its basic attack first
 // and its mastery last. Times are in milliseconds, from the storyboards.
-var crossbowToSpearClips = []skillClip{
+var crossbowToSpearClips = []heldClip{
 	{weapon: "crossbow", skill: "Heavy Bolt", clip: "crossbow-bolt", hit: 300, shown: 270},
 	{weapon: "crossbow", skill: "Skewer", clip: "crossbow-skewer", hit: 730, shown: 715},
 	{weapon: "crossbow", skill: "Pin Down", clip: "crossbow-pin", hit: 300, shown: 290},
@@ -36,20 +36,20 @@ var crossbowToSpearClips = []skillClip{
 	{weapon: "crossbow", skill: "Big Wind-Up", clip: "crossbow-windup", hit: 1940, shown: 1960},
 	{weapon: "crossbow", skill: "Everything at Once", clip: "crossbow-cupboard", hit: 400, shown: 560},
 	{weapon: "crossbow", skill: "The Lost Boot", clip: "crossbow-lostboot", hit: 400, shown: 2850},
-	{weapon: "stone_wand", skill: "Brick", clip: "wand-brick", hit: 300, shown: 300},
-	{weapon: "stone_wand", skill: "Up You Go", clip: "wand-up", hit: 420, shown: 440},
-	{weapon: "stone_wand", skill: "Little Wall", clip: "wand-wall", hit: 260, shown: 270},
-	{weapon: "stone_wand", skill: "Stepping Stones", clip: "wand-steps", hit: 600, shown: 610},
-	{weapon: "stone_wand", skill: "Stone Teeth", clip: "wand-teeth", hit: 380, shown: 400},
-	{weapon: "stone_wand", skill: "One Brick Short", clip: "wand-tower", hit: 1540, shown: 1160},
-	{weapon: "stone_wand", skill: "Domino Day", clip: "wand-dominoes", hit: 1540, shown: 1990, hops: true},
-	{weapon: "storm_rod", skill: "Spark", clip: "rod-spark", hit: 180, shown: 180},
-	{weapon: "storm_rod", skill: "Leapfrog", clip: "rod-leapfrog", hit: 350, shown: 380, hops: true},
-	{weapon: "storm_rod", skill: "Blink", clip: "rod-blink", hit: 160, shown: 125, hops: true},
-	{weapon: "storm_rod", skill: "Static Socks", clip: "rod-socks", hit: 840, shown: 860},
-	{weapon: "storm_rod", skill: "Weather Vane", clip: "rod-vane", hit: 250, shown: 600, planted: 250},
-	{weapon: "storm_rod", skill: "Join the Stars", clip: "rod-join", hit: 780, shown: 800},
-	{weapon: "storm_rod", skill: "The Frog Star", clip: "rod-frogstar", hit: 650, shown: 470, hops: true},
+	{weapon: "stone_wand", skill: "Brick", clip: "stone-wand-brick", hit: 300, shown: 300},
+	{weapon: "stone_wand", skill: "Up You Go", clip: "stone-wand-up", hit: 420, shown: 440},
+	{weapon: "stone_wand", skill: "Little Wall", clip: "stone-wand-wall", hit: 260, shown: 270},
+	{weapon: "stone_wand", skill: "Stepping Stones", clip: "stone-wand-steps", hit: 600, shown: 610},
+	{weapon: "stone_wand", skill: "Stone Teeth", clip: "stone-wand-teeth", hit: 380, shown: 400},
+	{weapon: "stone_wand", skill: "One Brick Short", clip: "stone-wand-tower", hit: 1540, shown: 1160},
+	{weapon: "stone_wand", skill: "Domino Day", clip: "stone-wand-dominoes", hit: 1540, shown: 1990, hops: true},
+	{weapon: "storm_rod", skill: "Spark", clip: "storm-rod-spark", hit: 180, shown: 180},
+	{weapon: "storm_rod", skill: "Leapfrog", clip: "storm-rod-leapfrog", hit: 350, shown: 380, hops: true},
+	{weapon: "storm_rod", skill: "Blink", clip: "storm-rod-blink", hit: 160, shown: 125, hops: true},
+	{weapon: "storm_rod", skill: "Static Socks", clip: "storm-rod-socks", hit: 840, shown: 860},
+	{weapon: "storm_rod", skill: "Weather Vane", clip: "storm-rod-vane", hit: 250, shown: 600, planted: 250},
+	{weapon: "storm_rod", skill: "Join the Stars", clip: "storm-rod-join", hit: 780, shown: 800},
+	{weapon: "storm_rod", skill: "The Frog Star", clip: "storm-rod-frogstar", hit: 650, shown: 470, hops: true},
 	{weapon: "spear", skill: "Jab", clip: "spear-jab", hit: 180, shown: 180},
 	{weapon: "spear", skill: "Jab, the second", clip: "spear-jab-2", hit: 180, shown: 180},
 	{weapon: "spear", skill: "Jab, the third", clip: "spear-jab-3", hit: 260, shown: 260},
@@ -61,10 +61,10 @@ var crossbowToSpearClips = []skillClip{
 	{weapon: "spear", skill: "First One to Blink", clip: "spear-blink", hit: 1080, shown: 1100},
 }
 
-// skillClipOf reads a skill's clip.
-func skillClipOf(t *testing.T, s skillClip) *pose.Action {
+// heldClipOf reads a skill's clip.
+func heldClipOf(t *testing.T, s heldClip) *pose.Action {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join("later", s.clip+".json"))
+	b, err := os.ReadFile(filepath.Join("..", "..", "..", "data", "animation", s.clip+".json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -171,7 +171,7 @@ func (k *clipActor) paint(p *weaponPainter, bones []rig.Mat, weapon rig.Mat) {
 }
 
 // at gives the bones and the weapon ms into a skill's clip.
-func (k *clipActor) at(t *testing.T, s skillClip, act *pose.Action, ms float64) (bones []rig.Mat, weapon rig.Mat) {
+func (k *clipActor) at(t *testing.T, s heldClip, act *pose.Action, ms float64) (bones []rig.Mat, weapon rig.Mat) {
 	stance := stanceOf(t, s.weapon, "ready")
 	bones, weapon = k.place(acting(stance, act, ms))
 	if s.planted > 0 && ms > s.planted {
@@ -182,7 +182,7 @@ func (k *clipActor) at(t *testing.T, s skillClip, act *pose.Action, ms float64) 
 
 // shapeOf is a skill's black shape from the right, as on its board: a point
 // of the picture is true where something is.
-func (k *clipActor) shapeOf(t *testing.T, s skillClip, act *pose.Action) *weaponPainter {
+func (k *clipActor) shapeOf(t *testing.T, s heldClip, act *pose.Action) *weaponPainter {
 	p := newWeaponPainter()
 	p.look([3]float64{0.35, 1.75, 0}, 82, 5, 8.4, 46)
 	bones, weapon := k.at(t, s, act, s.shown)
@@ -193,7 +193,7 @@ func (k *clipActor) shapeOf(t *testing.T, s skillClip, act *pose.Action) *weapon
 func TestTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 	seen, count := map[string]bool{}, map[string]int{}
 	for _, s := range crossbowToSpearClips {
-		act := skillClipOf(t, s)
+		act := heldClipOf(t, s)
 		count[s.weapon]++
 		if err := pose.CheckMoveName(s.clip); err != nil || seen[s.clip] {
 			t.Errorf("%s: its name is taken, or cannot be a clip's: %v", s.clip, err)
@@ -239,7 +239,7 @@ func blocksApart(a, b [3]float64) float64 {
 // in, only a hop floats, and nothing jumps from one place to another.
 func TestTheClipsOfTheCrossbowToTheSpearStandOnTheGround(t *testing.T) {
 	for _, s := range crossbowToSpearClips {
-		act, k := skillClipOf(t, s), newClipActor(t, s.weapon)
+		act, k := heldClipOf(t, s), newClipActor(t, s.weapon)
 		low, high, off, fast := 0.0, 0.0, 0.0, 0.0
 		var lowAt, highAt, offAt, fastAt float64
 		var last [3]float64
@@ -293,7 +293,7 @@ func TestTheClipsOfTheCrossbowToTheSpearLookDifferent(t *testing.T) {
 		var shapes []*weaponPainter
 		for _, s := range crossbowToSpearClips {
 			if s.weapon == w.id {
-				names, shapes = append(names, s.clip), append(shapes, k.shapeOf(t, s, skillClipOf(t, s)))
+				names, shapes = append(names, s.clip), append(shapes, k.shapeOf(t, s, heldClipOf(t, s)))
 			}
 		}
 		for i := range shapes {
@@ -353,7 +353,7 @@ func TestDrawTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 			continue
 		}
 		k := newClipActor(t, w.id)
-		var clips []skillClip
+		var clips []heldClip
 		for _, s := range crossbowToSpearClips {
 			if s.weapon == w.id {
 				clips = append(clips, s)
@@ -364,7 +364,7 @@ func TestDrawTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 		film := image.NewNRGBA(image.Rect(0, 0, frames*cw, len(clips)*ch))
 		first := image.NewNRGBA(film.Rect)
 		for i, s := range clips {
-			act := skillClipOf(t, s)
+			act := heldClipOf(t, s)
 			black := k.shapeOf(t, s, act)
 			for n := range black.col {
 				black.col[n] = color.NRGBA{16, 14, 20, 255}

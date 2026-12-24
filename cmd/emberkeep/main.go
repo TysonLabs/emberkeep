@@ -2671,7 +2671,7 @@ func drawsBuildHUD(screenshot string, demo bool) bool {
 
 // familyNamed gives the weapon family a data file id names.
 func familyNamed(id string) (progress.Type, bool) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if f.ID() == id {
 			return f, true
 		}

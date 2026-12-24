@@ -16,7 +16,7 @@ import (
 // speed comes back when the clip ends.
 func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 	share := fluidity.Tuned().Attack.MoveShare
-	for fam := progress.Type(0); fam < progress.Types; fam++ {
+	for _, fam := range progress.AllBuilt() {
 		w := combat.Of(fam)
 		for n := 0; n <= len(w.Skills); n++ {
 			g := fighter()

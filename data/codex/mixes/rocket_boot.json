@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "rocket_boot",
+      "name": "Rocket Boot",
+      "icon": "flame",
+      "chips": ["Fire Staff", "Crossbow"],
+      "summary": "Now we know where the other boot went.",
+      "body": "Fire The Other Boot through Burning Ground. It flies twice as far and kicks enemies up into the air.",
+      "mix": {"first": {"weapon": "fire_staff", "skills": ["burning_ground"]}, "second": {"weapon": "crossbow", "skills": ["the_other_boot"]}},
+      "unlock": {"type": "find_mix", "target": "rocket_boot"},
+      "locked_hint": "A boot, a fire, and three, two, one, go!",
+      "order": 14
+    }
+  ]
+}

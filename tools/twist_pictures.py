@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the pictures of the Twists' choice screen (#477) from the combat
 storyboards: one panel for each Twist and mastery, named by its id in
-data/weapons/weapons.json.
+data/weapons/*.json.
 
     python3 tools/twist_pictures.py
 

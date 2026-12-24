@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "ding_a_zap",
+      "name": "Ding-a-Zap",
+      "icon": "flame",
+      "chips": ["Warding Bell", "Storm Rod"],
+      "summary": "Lightning, once round the houses.",
+      "body": "Touch the ring of a Big Bell with a Spark. It runs all the way round the ring.",
+      "mix": {"first": {"weapon": "warding_bell", "skills": ["big_bell"]}, "second": {"weapon": "storm_rod", "skills": ["basic"]}},
+      "unlock": {"type": "find_mix", "target": "ding_a_zap"},
+      "locked_hint": "Lightning loves metal. What if the metal is singing?",
+      "order": 11
+    }
+  ]
+}

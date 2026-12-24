@@ -1,0 +1,105 @@
+{
+  "$schema_version": 3,
+  "note": "Sword & Shield (docs/weapons.md; every field is in docs/skills.md).",
+  "weapon": {
+    "id": "sword_shield",
+    "name": "Sword & Shield",
+    "family": "Melee",
+    "length_blocks": 1.5,
+    "skills": [
+      {
+        "id": "shield_slam",
+        "level": 1,
+        "name": "Shield Slam",
+        "note": "Slam your shield and bash enemies in front of you!",
+        "clip": "slam",
+        "harm": 25,
+        "wait_s": 6
+      },
+      {
+        "id": "raise_shield",
+        "level": 2,
+        "name": "Raise Shield",
+        "note": "Hold up your shield! Hits from the front hurt much less.",
+        "clip": "block",
+        "self": true,
+        "guard": {"seconds": 2.5, "share": 0.3, "arc_deg": 120},
+        "harm": 0,
+        "wait_s": 10
+      },
+      {
+        "id": "shield_bang",
+        "level": 4,
+        "name": "Shield Bang",
+        "note": "Bang your shield! Enemies near you come after you.",
+        "clip": "shield-bang",
+        "self": true,
+        "around": {"radius_blocks": 6},
+        "harm": 5,
+        "taunt_s": 4,
+        "wait_s": 12
+      },
+      {
+        "id": "spin_slash",
+        "level": 6,
+        "name": "Spin Slash",
+        "note": "Spin round and hit everyone near you!",
+        "clip": "spin",
+        "self": true,
+        "around": {"radius_blocks": 4.5},
+        "harm": 18,
+        "wait_s": 8
+      },
+      {
+        "id": "shield_charge",
+        "level": 8,
+        "name": "Shield Charge",
+        "note": "Charge ahead behind your shield!",
+        "clip": "shield-charge",
+        "move": {"blocks": 8, "seconds": 0.4},
+        "harm": 22,
+        "knock_blocks": 2,
+        "wait_s": 12
+      }
+    ],
+    "twists": [
+      [
+        {"id": "aftershock", "skill": "shield_slam", "name": "Aftershock",
+        "line": "A second slam lands right after the first!",
+          "change": {"after": {"harm": 12, "length_blocks": 3, "width_blocks": 3, "delay_s": 0.5}}},
+        {"id": "low_wall", "skill": "shield_slam", "name": "Low Wall",
+        "line": "The slam leaves a little wall enemies cannot cross!",
+          "change": {"edge": {"width_blocks": 5, "depth_blocks": 1, "height_blocks": 1, "seconds": 3}}}
+      ],
+      [
+        {"id": "umbrella", "skill": "raise_shield", "name": "Umbrella",
+        "line": "Friends close behind you are safe too!",
+          "change": {"guard": {"seconds": 3, "shelter": {"most": 2, "radius_blocks": 3}}}},
+        {"id": "boing", "skill": "raise_shield", "name": "Boing",
+        "line": "Thrown things bounce back at whoever threw them!",
+        "change": {"guard": {"shots": {"does": "turn", "harm": 12}}}}
+      ],
+      [
+        {"id": "come_here", "skill": "shield_bang", "name": "Come Here",
+        "line": "The bang pulls enemies in close to you!",
+        "change": {"pull_to_blocks": 3}},
+        {"id": "hurrah", "skill": "shield_bang", "name": "Hurrah",
+        "line": "Friends near you run faster!",
+        "change": {"haste": {"share": 1.4, "seconds": 6}}}
+      ],
+      [
+        {"id": "spinning_top", "skill": "spin_slash", "name": "Spinning Top",
+        "line": "Walk about while you spin three times!",
+          "change": {"around": {"radius_blocks": 3.5, "turns": 3, "every_s": 0.3}, "harm": 10}},
+        {"id": "giant_swing", "skill": "spin_slash", "name": "Giant Swing",
+        "line": "One great big swing that reaches much further!",
+        "change": {"around": {"radius_blocks": 6}, "harm": 24}}
+      ]
+    ],
+    "masteries": [
+      {"id": "the_whole_keep", "skill": "shield_slam", "name": "The Whole Keep",
+        "line": "A giant slam that leaves castle walls standing!",
+          "change": {"harm": 40, "size": {"length_blocks": 8, "width_blocks": 5}, "edge": {"width_blocks": 5, "depth_blocks": 0.5, "height_blocks": 1.5, "seconds": 3, "sides_blocks": 5, "shots": "enemy"}}}
+    ]
+  }
+}

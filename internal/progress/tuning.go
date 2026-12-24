@@ -3,7 +3,7 @@
 // masteries they picked. The rules come from data/progress/progress.json
 // (File): how much XP each level needs, what each kind of win gives, at
 // which levels Twists and the mastery are picked. What each Twist does is in
-// data/weapons/weapons.json (package combat).
+// data/weapons/ID.json (package combat).
 // Design tunes them without code; the playground's -validate checks the
 // file. The format is in docs/tooling.md.
 //

@@ -37,7 +37,10 @@ func (r Rest) clipOf(part string) *Action {
 		return nil
 	}
 	st := Stances[string(r)+"-"+part]
-	if st == nil || len(st.Keys) < 2 || !(st.Length() > 0) {
+	if st == nil {
+		st = Moves[string(r)+"-"+part] // a later weapon's (weaponclips.go)
+	}
+	if st == nil || !st.Loop || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return nil
 	}
 	return st

@@ -66,7 +66,7 @@ func madeType(c progress.Character, l gear.Line) progress.Type {
 	if c.Has(c.Hand) && gear.LineOf(c.Hand) == l {
 		return c.Hand
 	}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if c.Has(f) && gear.LineOf(f) == l {
 			return f
 		}
@@ -137,7 +137,7 @@ func (s *scene) drawWeapons(g *game) {
 		beside = why
 	}
 	have := 0
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if c.Has(f) {
 			have++
 		}

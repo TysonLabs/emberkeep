@@ -95,6 +95,10 @@ type Category struct {
 	Entries []*Entry `json:"-"`
 }
 
+// file is a file of the Codex. dir/ID.json is a category with the entries
+// it lists; each file of dir/ID/, if there are any, has more entries for
+// that category, and no category of its own, so that what is built apart
+// (a weapon, a mix) is a page of its own file (#469).
 type file struct {
 	Version  int       `json:"$schema_version"`
 	Category *Category `json:"category"`
@@ -108,7 +112,8 @@ type Book struct {
 	byID       map[string]*Entry
 }
 
-// Load reads every .json file in a folder of a file system. A file or an
+// Load reads every .json file in a folder of a file system, and in the
+// folders in it: weapons/bow.json has entries of weapons.json's category. A file or an
 // entry that is wrong is left out, and why is in the errors: the rest of
 // the Codex still loads.
 func Load(files fs.FS, dir string) (*Book, []error) {
@@ -118,35 +123,31 @@ func Load(files fs.FS, dir string) (*Book, []error) {
 	if err != nil {
 		return &Book{byID: map[string]*Entry{}}, []error{err}
 	}
+	more, err := fs.Glob(files, path.Join(dir, "*", "*.json"))
+	if err != nil {
+		return &Book{byID: map[string]*Entry{}}, []error{err}
+	}
 	sort.Strings(names)
+	sort.Strings(more)
 	b := &Book{byID: map[string]*Entry{}}
-	cats := map[string]bool{}
-	for _, name := range names {
+	cats := map[string]*Category{}
+	read := func(name string) *file {
 		data, err := fs.ReadFile(files, name)
-		if err != nil {
-			bad("%s: %v", name, err)
-			continue
-		}
-		if _, err := strictjson.Version(data, SchemaVersion); err != nil {
-			bad("%s: %v", name, err)
-			continue
+		if err == nil {
+			_, err = strictjson.Version(data, SchemaVersion)
 		}
 		var f file
-		if err := json.Unmarshal(data, &f); err != nil {
+		if err == nil {
+			err = json.Unmarshal(data, &f)
+		}
+		if err != nil {
 			bad("%s: %v", name, err)
-			continue
+			return nil
 		}
-		c := f.Category
-		switch {
-		case c == nil || !idForm.MatchString(c.ID) || strings.TrimSpace(c.Name) == "":
-			bad("%s: the category needs an id in snake_case and a name", name)
-			continue
-		case cats[c.ID]:
-			bad("%s: category %q is in another file too", name, c.ID)
-			continue
-		}
-		cats[c.ID] = true
-		for i, e := range f.Entries {
+		return &f
+	}
+	put := func(name string, c *Category, entries []*Entry) {
+		for i, e := range entries {
 			if e == nil {
 				bad("%s: entry %d is empty", name, i+1)
 				continue
@@ -163,7 +164,39 @@ func Load(files fs.FS, dir string) (*Book, []error) {
 			b.byID[e.ID] = e
 			c.Entries = append(c.Entries, e)
 		}
+	}
+	for _, name := range names {
+		f := read(name)
+		if f == nil {
+			continue
+		}
+		c := f.Category
+		switch {
+		case c == nil || !idForm.MatchString(c.ID) || strings.TrimSpace(c.Name) == "":
+			bad("%s: the category needs an id in snake_case and a name", name)
+			continue
+		case cats[c.ID] != nil:
+			bad("%s: category %q is in another file too", name, c.ID)
+			continue
+		}
+		cats[c.ID] = c
+		put(name, c, f.Entries)
 		b.Categories = append(b.Categories, c)
+	}
+	for _, name := range more {
+		f := read(name)
+		if f == nil {
+			continue
+		}
+		in := path.Base(path.Dir(name))
+		switch c := cats[in]; {
+		case c == nil:
+			bad("%s: no file has a category %q for the folder", name, in)
+		case f.Category != nil:
+			bad("%s: its category is the folder's: leave it out", name)
+		default:
+			put(name, c, f.Entries)
+		}
 	}
 	// An entry that points at one that is not there is left out. Leaving
 	// one out can leave another pointing nowhere, so go round until none do.

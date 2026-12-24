@@ -32,7 +32,7 @@ func skillTwist(s *combat.Skill) string {
 	if s == nil || s.Twist.Choice == 0 {
 		return ""
 	}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
 		if w != nil && slices.ContainsFunc(w.Skills, func(o combat.Skill) bool { return o.ID == s.ID }) {
 			return twistID(f, proto.TwistLook(s.Twist.At, s.Twist.Choice))

@@ -47,7 +47,7 @@ func RestFor(weapon string) Rest {
 	case "ember_censer":
 		return RestCenser
 	}
-	return RestRelaxed
+	return restNamed(weapon) // a later weapon's, by its clips (weaponclips.go)
 }
 
 // Relaxed are the values of the relaxed rest, from the relaxed block of

@@ -25,7 +25,7 @@ var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt",
 // skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
 // id with dashes.
 func skillFXSkills() (out []string) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		for _, s := range combat.Of(f).Skills[1:] {
 			out = append(out, strings.ReplaceAll(s.ID, "_", "-"))
 		}
@@ -37,7 +37,7 @@ func skillFXSkills() (out []string) {
 // shows, and whether it is one.
 func skillFXSkill(name string) (progress.Type, int, bool) {
 	id := strings.ReplaceAll(strings.TrimSuffix(name, "-cast"), "-", "_")
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		for i, s := range combat.Of(f).Skills {
 			if i > 0 && s.ID == id {
 				return f, i + 1, true

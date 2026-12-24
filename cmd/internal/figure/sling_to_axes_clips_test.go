@@ -16,7 +16,7 @@ import (
 )
 
 // skillClip is the clip of a skill of the Sling, the Warding Bell, the Twin
-// Daggers or the Throwing Axes: in later, as <rest>-<skill>.json.
+// Daggers or the Throwing Axes: in data/animation, as <rest>-<skill>.json.
 type skillClip struct {
 	skill string
 	level int

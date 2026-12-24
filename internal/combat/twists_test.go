@@ -1,12 +1,10 @@
 package combat
 
 import (
-	"encoding/json"
 	"math"
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -31,7 +29,7 @@ func allPicks() (out []progress.Twists) {
 // and nothing else.
 func TestEveryWeaponHasItsTwists(t *testing.T) {
 	tu := progress.Built()
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := Of(f)
 		if err := w.checkTwistLevels(tu); err != nil {
 			t.Error(err)
@@ -80,7 +78,7 @@ func TestEveryWeaponHasItsTwists(t *testing.T) {
 // Every set of picks makes a weapon that can fight, and the same one each
 // time: the game's fighter knows its weapon by its pointer.
 func TestEverySetOfPicksMakesOneWeapon(t *testing.T) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := Of(f)
 		for _, tw := range allPicks() {
 			o := w.Twisted(tw)
@@ -166,12 +164,8 @@ func TestDueLeavesOutWhatIsNotBuilt(t *testing.T) {
 
 // A mistake in a Twist stops the file, and the message says where.
 func TestABadTwistIsRefused(t *testing.T) {
-	b, err := data.Weapons.ReadFile(WeaponsFile)
-	if err != nil {
-		t.Fatal(err)
-	}
 	type obj = map[string]any
-	const bow = "weapons[2].twists"
+	const bow = "weapon.twists"
 	for name, c := range map[string]struct {
 		edit func(bow obj, pair []any, first obj)
 		want string
@@ -199,18 +193,11 @@ func TestABadTwistIsRefused(t *testing.T) {
 			b["masteries"].([]any)[0].(obj)["with"] = obj{"downpour": obj{"spot": obj{"heal": 5}}}
 		}, "masteries[1] with downpour.change"},
 	} {
-		var f obj
-		if err := json.Unmarshal(b, &f); err != nil {
-			t.Fatal(err)
-		}
-		w := f["weapons"].([]any)[1].(obj)
-		pair := w["twists"].([]any)[2].([]any)
-		c.edit(w, pair, pair[0].(obj))
-		bad, err := json.Marshal(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := ReadWeapons("weapons.json", bad); err == nil || !strings.Contains(err.Error(), c.want) {
+		_, err := changedWeapon(t, progress.Bow, func(w obj) {
+			pair := w["twists"].([]any)[2].([]any)
+			c.edit(w, pair, pair[0].(obj))
+		})
+		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v, want an error with %q", name, err, c.want)
 		}
 	}

@@ -74,13 +74,11 @@ func TestTheCrossbowToTheSpearLoad(t *testing.T) {
 	}
 }
 
-// stanceOf reads one of a weapon's stances. They are kept apart from
-// data/animation, which the game loads whole: a clip moves there when its
-// weapon is built.
+// stanceOf reads one of a weapon's stances.
 func stanceOf(t *testing.T, id, part string) *pose.Action {
 	t.Helper()
 	name := strings.ReplaceAll(id, "_", "-") + "-" + part + ".json"
-	b, err := os.ReadFile(filepath.Join("later", name))
+	b, err := os.ReadFile(filepath.Join("..", "..", "..", "data", "animation", name))
 	if err != nil {
 		t.Fatal(err)
 	}

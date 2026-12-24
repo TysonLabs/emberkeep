@@ -47,7 +47,7 @@ func TestTheCommittedIconsAreWhatItDraws(t *testing.T) {
 // by its id and name in data/weapons/weapons.json, in the same order.
 func TestAnIconForEachSkill(t *testing.T) {
 	var want []Icon
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		for _, s := range combat.Of(f).Skills[1:] {
 			want = append(want, Icon{ID: s.ID, Name: s.Name})
 		}

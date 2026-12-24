@@ -92,7 +92,7 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	for level := old.Level + 1; level <= now.Level; level++ {
 		out = append(out, levelUp{words: fmt.Sprintf("Keeper Level %d!", level), more: keeperLevelGives(t), keeper: true})
 	}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		was, is := old.Weapons[f].Level, now.Weapons[f].Level
 		before := old
 		for level := was + 1; level <= is; level++ {
@@ -360,7 +360,7 @@ func (s *scene) drawTalents(g *game) {
 	lw := min(280, room.W*0.27)
 	list := s.section(ui.Rect{X: room.X, Y: room.Y, W: lw, H: room.H}, "YOUR WEAPONS", "", "Pick one to see")
 	rh := min(92, (list.H-3*8)/4)
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+8), W: list.W, H: rh}
 		used, over := k.Pressed(r, true)
 		on := f == v.family
@@ -484,7 +484,7 @@ func comingSkill(k *ui.Kit, r ui.Rect, level int) {
 // talentsDue says whether a Twist or a mastery waits to be picked, for any
 // weapon: the Talents & Abilities button shows its gold dot (#337).
 func talentsDue(c progress.Character, t *progress.Tuning) bool {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if len(combat.Of(f).Due(t, c)) > 0 {
 			return true
 		}

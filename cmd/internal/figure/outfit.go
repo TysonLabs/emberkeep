@@ -21,8 +21,8 @@ import (
 type Outfit struct {
 	Name string
 	// Rest is the first part of its stances' names: <rest>-idle and
-	// <rest>-ready, and <rest>-run when it has one. They wait in
-	// later/ beside this file, as the game loads all of data/animation.
+	// <rest>-ready, and <rest>-run when it has one. They are
+	// in data/animation.
 	Rest string
 	Main *Item
 	Worn []*WornItem

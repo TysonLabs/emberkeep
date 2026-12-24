@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "smoke_ring",
+      "name": "Smoke Ring",
+      "icon": "flame",
+      "chips": ["Ember Censer", "Sword & Shield"],
+      "summary": "One loud bang and the cloud jumps out of its skin.",
+      "body": "Stand in Drowsy Smoke and use Shield Bang. The smoke rolls out in a big ring, and everyone it passes gets sleepy.",
+      "mix": {"first": {"weapon": "ember_censer", "skills": ["drowsy_smoke"]}, "second": {"weapon": "sword_shield", "skills": ["shield_bang"]}},
+      "unlock": {"type": "find_mix", "target": "smoke_ring"},
+      "locked_hint": "Shh. The cloud is having a nap. What loud thing would make it jump?",
+      "order": 2
+    }
+  ]
+}

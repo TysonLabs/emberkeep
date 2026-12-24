@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 4,
+  "mix": {
+    "id": "rolling_fire",
+    "name": "Rolling Fire",
+    "line": "Shove the fire along!",
+    "first": {"weapon": "fire_staff", "skills": ["flame_line"]},
+    "second": {"weapon": "sword_shield", "skills": ["shield_slam"]},
+    "roll": {"past_blocks": 6, "blocks_s": 12, "thick_blocks": 1.5}
+  }
+}

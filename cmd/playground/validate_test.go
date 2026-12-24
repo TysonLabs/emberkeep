@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -135,7 +136,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/", "weapons/mixes/", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -330,22 +331,21 @@ func TestTheGearGuideMatchesOptionalNoteAndZeroEssenceCosts(t *testing.T) {
 	}
 }
 
-// The weapons file (#321) is checked: a placed circle below the size
-// floor of skill-shot rule 4 names the file and the field.
 // The mixes are checked against the weapons of the same folder (#484).
-func TestTheMixesFileIsChecked(t *testing.T) {
-	good, weapons := shipped(t, "weapons/mixes.json"), shipped(t, "weapons/weapons.json")
-	if v := validate(dataFolder(t, map[string][]byte{"weapons/mixes.json": good})); len(v.problems) > 0 || v.checked != 1 {
+func TestTheMixesAreChecked(t *testing.T) {
+	const cloud, arrow = "weapons/mixes/pop_goes_the_cloud.json", "weapons/mixes/golden_arrow.json"
+	good, golden, bow := shipped(t, cloud), shipped(t, arrow), shipped(t, "weapons/bow.json")
+	if v := validate(dataFolder(t, map[string][]byte{cloud: good, arrow: golden})); len(v.problems) > 0 || v.checked != 2 {
 		t.Fatalf("the game's own mixes: %d checked, %q", v.checked, v.problems)
 	}
 	strong := bytes.Replace(good, []byte(`"more": 0.25`), []byte(`"more": 0.5`), 1)
-	other := bytes.ReplaceAll(weapons, []byte(`"piercing_arrow"`), []byte(`"big_arrow"`))
+	other := bytes.ReplaceAll(bow, []byte(`"piercing_arrow"`), []byte(`"big_arrow"`))
 	for _, c := range []struct {
 		files map[string][]byte
 		says  string
 	}{
-		{map[string][]byte{"weapons/mixes.json": strong}, "not the power"},
-		{map[string][]byte{"weapons/mixes.json": good, "weapons/weapons.json": other}, `no skill "piercing_arrow"`},
+		{map[string][]byte{cloud: strong}, "not the power"},
+		{map[string][]byte{arrow: golden, "weapons/bow.json": other}, `no skill "piercing_arrow"`},
 	} {
 		if v := validate(dataFolder(t, c.files)); len(v.problems) != 1 || !strings.Contains(v.problems[0], c.says) {
 			t.Errorf("want %q, got %q", c.says, v.problems)
@@ -353,18 +353,22 @@ func TestTheMixesFileIsChecked(t *testing.T) {
 	}
 }
 
-func TestTheWeaponsFileIsChecked(t *testing.T) {
-	good := shipped(t, "weapons/weapons.json")
-	if v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": good})); len(v.problems) > 0 || v.checked != 1 {
+// A weapon's file (#321, #469) is checked: a circle below the size floor of
+// skill-shot rule 4 names the file and the field.
+func TestTheWeaponsAreChecked(t *testing.T) {
+	const name = "weapons/ember_censer.json"
+	good := shipped(t, name)
+	if v := validate(dataFolder(t, map[string][]byte{name: good})); len(v.problems) > 0 || v.checked != 1 {
 		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
 	}
 	bad := bytes.Replace(good, []byte(`"radius_blocks": 3, "seconds": 5`), []byte(`"radius_blocks": 1, "seconds": 5`), 1)
 	if bytes.Equal(bad, good) {
 		t.Fatal("the ring's radius is not in the shipped file")
 	}
-	dir := dataFolder(t, map[string][]byte{"weapons/weapons.json": bad})
+	dir := dataFolder(t, map[string][]byte{name: bad, "weapons/spoon.json": good})
 	v := validate(dir)
-	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: weapons[4].skills[1].spot: radius_blocks 1") {
+	if len(v.problems) != 2 || !strings.HasPrefix(v.problems[0], filepath.Join(dir, "weapons", "ember_censer.json")+": weapon.skills[1].spot: radius_blocks 1") ||
+		!strings.Contains(v.problems[1], "the file is named after its weapon") {
 		t.Errorf("problems %q", v.problems)
 	}
 }
@@ -373,18 +377,16 @@ func TestTheWeaponsFileIsChecked(t *testing.T) {
 // (#371): a skill at a level that brings none (7 is a Twist level) is
 // named.
 func TestTheWeaponsSkillLevelsAreChecked(t *testing.T) {
-	weapons, tuning := shipped(t, "weapons/weapons.json"), shipped(t, "progress/progress.json")
-	if v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": weapons, "progress/progress.json": tuning})); len(v.problems) > 0 {
+	bow, tuning := shipped(t, "weapons/bow.json"), shipped(t, "progress/progress.json")
+	if v := validate(dataFolder(t, map[string][]byte{"weapons/bow.json": bow, "progress/progress.json": tuning})); len(v.problems) > 0 {
 		t.Fatalf("the shipped files: %q", v.problems)
 	}
-	moved := bytes.Replace(weapons, []byte(`"id": "piercing_arrow",
-        "level": 6`), []byte(`"id": "piercing_arrow",
-        "level": 7`), 1)
-	if bytes.Equal(moved, weapons) {
+	moved := regexp.MustCompile(`("id": "piercing_arrow",\s*"level": )6`).ReplaceAll(bow, []byte("${1}7"))
+	if bytes.Equal(moved, bow) {
 		t.Fatal("piercing arrow's level is not in the shipped file")
 	}
-	v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": moved, "progress/progress.json": tuning}))
-	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: bow skills[4] piercing_arrow: level 7 is not one of skill_levels") {
+	v := validate(dataFolder(t, map[string][]byte{"weapons/bow.json": moved, "progress/progress.json": tuning}))
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "bow.json: bow skills[4] piercing_arrow: level 7 is not one of skill_levels") {
 		t.Errorf("problems %q", v.problems)
 	}
 }

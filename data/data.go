@@ -6,7 +6,7 @@ import "embed"
 // Codex holds the Codex's entries, one JSON file per category, in codex/.
 // See docs/codex.md.
 //
-//go:embed codex/*.json
+//go:embed codex/*.json codex/*/*.json
 var Codex embed.FS
 
 // Challenges holds each tier's challenges, one JSON file per tier, in
@@ -62,11 +62,12 @@ var Movement embed.FS
 //go:embed progress/*.json
 var Progress embed.FS
 
-// Weapons holds the starter weapon families after the Sword & Shield:
-// weapons/weapons.json, each one's basic attack and signature skill
-// (#321). See "Weapon families" in docs/architecture.md.
+// Weapons holds the weapons, one file each, weapons/ID.json: its basic
+// attack, skills, Twists and masteries (#321, #371, #469). A weapon type is
+// in the game when its file is here. weapons/mixes holds the mixes, one file
+// each (#484). See docs/weapons.md.
 //
-//go:embed weapons/*.json
+//go:embed weapons/*.json weapons/mixes/*.json
 var Weapons embed.FS
 
 // Gear holds Season 1's gear: gear/gear.json, the slots, qualities and

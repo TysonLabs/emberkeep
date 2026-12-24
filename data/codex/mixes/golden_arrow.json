@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "golden_arrow",
+      "name": "Golden Arrow",
+      "icon": "flame",
+      "chips": ["Fire Staff", "Bow"],
+      "summary": "An arrow that flew through fire and liked it.",
+      "body": "Shoot any arrow through Burning Ground. It comes out gold and burns a little where it lands.",
+      "mix": {"first": {"weapon": "fire_staff", "skills": ["burning_ground"]}, "second": {"weapon": "bow", "skills": ["basic", "triple_shot", "piercing_arrow", "snare_arrow"]}},
+      "unlock": {"type": "find_mix", "target": "golden_arrow"},
+      "locked_hint": "I am an arrow. I flew through something hot. What colour am I now?",
+      "order": 1
+    }
+  ]
+}
