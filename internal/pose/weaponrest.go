@@ -5,9 +5,9 @@ import "math"
 // Each weapon's own rest and hold (#341, #342, #343). The Sword & Shield
 // rests relaxed (#270): the blade hangs from the fist and the shield at
 // the side, and a blow comes up into the Ready guard. The Bow, the Fire
-// Staff, the Ember Censer and the Herb Satchel each have clips of their
-// own, read from
-// data/animation like every clip (docs/animation.md):
+// Staff and the Ember Censer each have clips of their own, read from
+// data/animation like every clip (docs/animation.md), and so have the later
+// weapons (weaponclips.go):
 //
 //   - <rest>-idle, a stance: how the third-person body carries the weapon
 //     in Fighting Mode, in place of the hanging blade. It loops while the
@@ -26,12 +26,10 @@ const (
 	RestBow    Rest = "bow"
 	RestStaff  Rest = "staff"
 	RestCenser Rest = "censer"
-	// RestSatchel is the Herb Satchel's (#468, satchel.go).
-	RestSatchel Rest = "herb-satchel"
 )
 
 // WeaponRests are the rests that have clips of their own.
-var WeaponRests = []Rest{RestBow, RestStaff, RestCenser, RestSatchel}
+var WeaponRests = []Rest{RestBow, RestStaff, RestCenser}
 
 // clipOf gives a stance of the rest by its part ("idle", "run" or
 // "ready"), or nil when it has none.
@@ -40,7 +38,10 @@ func (r Rest) clipOf(part string) *Action {
 		return nil
 	}
 	st := Stances[string(r)+"-"+part]
-	if st == nil || len(st.Keys) < 2 || !(st.Length() > 0) {
+	if st == nil {
+		st = Moves[string(r)+"-"+part] // a later weapon's (weaponclips.go)
+	}
+	if st == nil || !st.Loop || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return nil
 	}
 	return st

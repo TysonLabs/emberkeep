@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "sling.scoop_start": {"recipe": "sling.scoop_start", "group": "effects", "variations": 4, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.scoop_travel": {"recipe": "sling.scoop_travel", "group": "effects", "variations": 1, "gain": 0.24, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "sling.scoop_grass_hit": {"recipe": "sling.scoop_grass_hit", "group": "effects", "variations": 5, "gain": 0.81, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "sling.scoop_snow_hit": {"recipe": "sling.scoop_snow_hit", "group": "effects", "variations": 5, "gain": 0.97, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "sling.scoop_mud_hit": {"recipe": "sling.scoop_mud_hit", "group": "effects", "variations": 5, "gain": 0.69, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "sling.scoop_stone_hit": {"recipe": "sling.scoop_stone_hit", "group": "effects", "variations": 5, "gain": 0.99, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "sling.splat_pot_start": {"recipe": "sling.splat_pot_start", "group": "effects", "variations": 3, "gain": 0.27, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.splat_pot_travel": {"recipe": "sling.splat_pot_travel", "group": "effects", "variations": 1, "gain": 0.16, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "sling.splat_pot_hit": {"recipe": "sling.splat_pot_hit", "group": "effects", "variations": 4, "gain": 0.78, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "sling.smoke_pot_start": {"recipe": "sling.smoke_pot_start", "group": "effects", "variations": 3, "gain": 0.48, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.smoke_pot_hit": {"recipe": "sling.smoke_pot_hit", "group": "effects", "variations": 3, "gain": 0.68, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "sling.smoke_pot_loop": {"recipe": "sling.smoke_pot_loop", "group": "effects", "variations": 1, "gain": 0.16, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "sling.smoke_pot_end": {"recipe": "sling.smoke_pot_end", "group": "effects", "variations": 3, "gain": 0.18, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.bouncy_ball_start": {"recipe": "sling.bouncy_ball_start", "group": "effects", "variations": 3, "gain": 0.33, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.bouncy_ball_hit_1": {"recipe": "sling.bouncy_ball_hit_1", "group": "effects", "variations": 3, "gain": 0.71, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "sling.bouncy_ball_hit_2": {"recipe": "sling.bouncy_ball_hit_2", "group": "effects", "variations": 3, "gain": 0.68, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "sling.bouncy_ball_hit_3": {"recipe": "sling.bouncy_ball_hit_3", "group": "effects", "variations": 3, "gain": 0.67, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "sling.bouncy_ball_end": {"recipe": "sling.bouncy_ball_end", "group": "effects", "variations": 3, "gain": 0.24, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.sticky_jam_start": {"recipe": "sling.sticky_jam_start", "group": "effects", "variations": 3, "gain": 0.32, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.sticky_jam_travel": {"recipe": "sling.sticky_jam_travel", "group": "effects", "variations": 1, "gain": 0.24, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "sling.sticky_jam_hit": {"recipe": "sling.sticky_jam_hit", "group": "effects", "variations": 3, "gain": 0.57, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "sling.sticky_jam_loop": {"recipe": "sling.sticky_jam_loop", "group": "effects", "variations": 1, "gain": 0.16, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "sling.sticky_jam_end": {"recipe": "sling.sticky_jam_end", "group": "effects", "variations": 3, "gain": 0.12, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.giant_marble_start": {"recipe": "sling.giant_marble_start", "group": "effects", "variations": 3, "gain": 0.36, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "sling.giant_marble_loop": {"recipe": "sling.giant_marble_loop", "group": "effects", "variations": 1, "gain": 0.68, "distance": {"near": 6, "far": 70}, "loop": true, "most": 3, "priority": 55},
+    "sling.giant_marble_hit": {"recipe": "sling.giant_marble_hit", "group": "effects", "variations": 5, "gain": 0.76, "distance": {"near": 5, "far": 70}, "gap_ms": 50, "priority": 50},
+    "sling.giant_marble_end": {"recipe": "sling.giant_marble_end", "group": "effects", "variations": 3, "gain": 0.66, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

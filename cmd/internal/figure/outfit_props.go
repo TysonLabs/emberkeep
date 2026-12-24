@@ -11,7 +11,7 @@ import (
 
 // What a keeper holds for the length of one skill, in place of the weapon
 // or beside it: the Herb Satchel's teapot, cup and jar, and the War Drum's
-// second beater (docs/storyboards).
+// second beater (docs/storyboards). Figure.Prop shows one.
 
 // PropKind is one of the things held for one skill.
 type PropKind int

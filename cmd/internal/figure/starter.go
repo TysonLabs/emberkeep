@@ -78,7 +78,5 @@ func StarterItems(upload bool) []*Item {
 		}
 		out = append(out, it)
 	}
-	satchel := HerbSatchel(GrownPlain, SpringHerbs, upload).Held(nil) // the trowel, with the bag (#468)
-	satchel.Name = HerbSatchelName
-	return append(out, satchel)
+	return out
 }

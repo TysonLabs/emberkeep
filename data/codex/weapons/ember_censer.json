@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "ember_censer",
+      "name": "Ember Censer",
+      "icon": "friends",
+      "chips": ["Support", "Weapon"],
+      "summary": "A warm lantern that looks after friends.",
+      "body": "Its rings heal, its shield guards, and its smoke makes enemies sleepy. Blue with a plus means it helps you!",
+      "facts": [
+        {"label": "Family", "value": "Support"},
+        {"label": "Best at", "value": "Healing friends"},
+        {"label": "Ember Wave", "value": "9 harm"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "ember_censer"},
+      "locked_hint": "A lantern that swings. Friends like to stand near it.",
+      "locked_chips": ["Support"],
+      "order": 4
+    }
+  ]
+}

@@ -74,7 +74,7 @@ type Skill struct {
 	Raise      *Raise
 	Stars      *Stars
 	Recall     *Recall
-	Sip        *Sip // health bit by bit for the user, who may walk (#468, satchel.go)
+	Sip        *Sip // health bit by bit for the user, who may walk (#468, weapon_herb_satchel.go)
 	// #481's (steel.go): a blow's own size, a second blow by itself, a
 	// wall it leaves, and how often an around hit turns.
 	Size      *Size
@@ -82,6 +82,9 @@ type Skill struct {
 	Edge      *Edge
 	turns     int
 	turnEvery float64
+	// What the later weapons share, and a weapon's own (#469: weaponshapes.go,
+	// own.go).
+	Shapes
 	// Twist is the Twist or the mastery that made it what it is (#477):
 	// the mastery when it has both. The file's own skills have none.
 	Twist Pick
@@ -103,6 +106,11 @@ type Weapon struct {
 	// basic attack's. A weapon with no combo has none (a nil Act). Its
 	// Act gives the shape only: the body plays the combo's clip (#243).
 	Back Skill
+	// Steps are the later blows of a basic attack whose blows follow each
+	// other ("combo" in its file, #469): the next one at each click soon
+	// enough after the last (Fighter.NextStep). The Sword & Shield has its
+	// own combo instead (Back).
+	Steps []Skill
 	// Finisher names the combo's third blow, the shield finisher (#243).
 	// Its harm and shape are in fluidity.json (Blow).
 	Finisher string
@@ -125,7 +133,12 @@ func (w *Weapon) Blow(n, step int, f *fluidity.Fluidity) *Skill {
 	switch {
 	case step == StepSlash:
 		return w.Pick(n)
-	case n != 0 || w == nil || w.Back.Act == nil:
+	case n != 0 || w == nil:
+		return nil
+	case w.Back.Act == nil:
+		if step >= 1 && step <= len(w.Steps) {
+			return &w.Steps[step-1]
+		}
 		return nil
 	case step == StepSlashBack:
 		return &w.Back
@@ -170,19 +183,31 @@ func (w *Weapon) Heals() bool {
 // dash forward's strip along its path, as wide as its clip's shape (#371
 // S4: Shield Charge), a blow's own size, or its clip's.
 func (s *Skill) Shape() *pose.Action {
-	if m := s.Move; m != nil && !m.Back && s.Act != nil && s.Act.Wide > 0 {
-		return &pose.Action{Name: s.Act.Name, Reach: m.Blocks, Wide: s.Act.Wide}
+	if m := s.Move; m != nil && !m.Back && s.Act != nil && s.across() > 0 {
+		return &pose.Action{Name: s.Act.Name, Reach: m.Blocks, Wide: s.across()}
 	}
-	if z := s.sized(); z != nil {
+	if z := s.shaped(); z != nil {
 		return z // The Whole Keep (#481)
 	}
 	return s.Act
 }
 
+// across gives how wide the strip of a dash is, in blocks: its own width,
+// or its clip's.
+func (s *Skill) across() float64 {
+	if s.Move != nil && s.Move.Width > 0 {
+		return s.Move.Width
+	}
+	return s.Act.Wide
+}
+
+// Across is how wide the strip of a dash is, in blocks.
+func (s *Skill) Across() float64 { return s.across() }
+
 // Reach gives how far a skill of this weapon reaches, in blocks.
 func (w *Weapon) Reach(s *Skill) float64 {
-	if s.Size != nil {
-		return s.Size.Length
+	if z := s.shaped(); z != nil {
+		return z.Reach
 	}
 	return s.Act.ReachWith(w.Length)
 }
@@ -190,7 +215,7 @@ func (w *Weapon) Reach(s *Skill) float64 {
 // SwordAndShield is the first weapon. Its basic attack, combo and
 // finisher are here; its name, family tag, length (the arming sword: a
 // test in the figure package holds the two together) and skills are read
-// from weapons.json as the program starts (#371, families.go).
+// from data/weapons as the program starts (#371, families.go).
 var SwordAndShield = &Weapon{
 	Kind:     progress.SwordShield,
 	Basic:    Skill{Name: "Swing", Note: "Swing your sword. Three swings make a combo!", Act: pose.Slash, Harm: 10},
@@ -244,12 +269,15 @@ type Fighter struct {
 		n, down int
 		left    float64
 	}
+	again again // a second press (#469, weaponshapes.go)
+	steps int   // the next blow of the weapon's combo
 }
 
 // Hold gives the fighter a weapon. Nothing is aimed, and nothing waits.
 func (f *Fighter) Hold(w *Weapon) {
 	f.weapon, f.aimed, f.waits = w, 0, nil
 	f.stars.n, f.stars.down, f.stars.left = 0, 0, 0
+	f.again, f.steps = again{}, 0
 	if w != nil {
 		f.waits = make([]float64, len(w.Skills))
 	}
@@ -273,6 +301,9 @@ func (f *Fighter) Advance(dt float64) {
 	}
 	for i := range f.waits {
 		f.waits[i] = math.Max(0, f.waits[i]-dt)
+	}
+	if f.again.left -= dt; f.again.left <= 0 {
+		f.again = again{}
 	}
 	if f.stars.left -= dt; f.stars.left <= 0 {
 		f.stars.n, f.stars.down, f.stars.left = 0, 0, 0 // too late: they are gone
@@ -334,6 +365,10 @@ func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	if n == 0 {
 		return &f.weapon.Basic, 0
 	}
+	if _, ok := f.Pressing(n); ok && n <= len(f.weapon.Skills) {
+		f.again = again{}
+		return f.weapon.Skills[n-1].Again.Skill, n
+	}
 	if n < 0 || n > len(f.weapon.Skills) || f.waits[n-1] > 0 {
 		return nil, 0
 	}
@@ -342,6 +377,9 @@ func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	}
 	if f.aimed == n {
 		f.aimed = 0
+	}
+	if a := f.weapon.Skills[n-1].Again; a != nil {
+		f.again = again{n: n, left: f.weapon.Skills[n-1].Act.HitTime() + a.Within}
 	}
 	f.waits[n-1] = f.weapon.Skills[n-1].Wait
 	return &f.weapon.Skills[n-1], n
@@ -367,6 +405,9 @@ func (f *Fighter) lastStar(n int, st *Stars) bool {
 func (f *Fighter) Refund(n int) {
 	if f.weapon != nil && n >= 1 && n <= len(f.waits) {
 		f.waits[n-1] = 0
+		if f.again.n == n {
+			f.again = again{}
+		}
 	}
 }
 

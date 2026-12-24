@@ -121,7 +121,7 @@ func TestWhatTheServerSaysOfAFight(t *testing.T) {
 }
 
 func TestASwingLandsOnADummyOnARealServer(t *testing.T) {
-	s, err := server.New(server.Config{Seed: 3, Capacity: 1, AllWeapons: true})
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true})
 	if err != nil {
 		t.Fatal(err)
 	}

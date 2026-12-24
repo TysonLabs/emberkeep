@@ -82,7 +82,7 @@ func (s *Server) questLending(p *player) {
 	case p.down:
 	case ok && !(p.lent && p.char.Hand == want):
 		s.lend(p, want)
-	case !ok && p.lent:
+	case !ok && p.lent && !p.trying: // #469: tried in the training grounds
 		s.takeBack(p)
 	}
 }

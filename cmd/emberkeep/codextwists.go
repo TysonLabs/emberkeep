@@ -8,7 +8,7 @@ import (
 )
 
 // The Codex says what each Twist and mastery of a weapon does (#482), in the
-// same words as the choice screen: they are read from weapons.json, so the
+// same words as the choice screen: they are read from the weapon's file, so the
 // two never differ.
 
 // codexTwist is one skill with the Twists or masteries that change it.
@@ -42,7 +42,7 @@ func codexTwists(e *codex.Entry) (out []codexTwist) {
 
 // codexWeapon gives the weapon a Codex page is about.
 func codexWeapon(e *codex.Entry) (progress.Type, bool) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if e.Unlock.Type == codex.HoldWeapon && e.ID == e.Unlock.Target && f.ID() == e.ID && f.Built() {
 			return f, true
 		}

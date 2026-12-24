@@ -1,6 +1,11 @@
 package progress
 
-import "fmt"
+import (
+	"fmt"
+	"io/fs"
+
+	"github.com/TysonLabs/emberkeep/data"
+)
 
 // Family is a weapon family: the job a weapon does in a party. A family
 // has the armour line of its kind (gear.Line), and a party brings at most
@@ -35,7 +40,7 @@ func (f Family) Basic() Type { return Type(f) }
 // Type is a weapon type: the Sword & Shield, the Bow and so on. A keeper's
 // weapon levels, Twists and fighting bar are a type's. Its number is saved
 // and sent: every type the design has is in the list already, in the order
-// they are built, and a new one goes at the end.
+// of their quests, and a new one goes at the end.
 type Type int
 
 const (
@@ -56,16 +61,12 @@ const (
 	StoneWand
 	StormRod
 	Spear
-	// AllTypes is how many types there are, built and planned.
-	AllTypes
+	// Types is how many types there are, built and planned. A keeper's
+	// record has a place for each.
+	Types
+	// AllTypes is Types, by its old name.
+	AllTypes = Types
 )
-
-// Types is how many types are built: the first of the list. The rest are
-// planned: they have a number, an id and a family, so that a quest may name
-// one, but no keeper has one. To build the next, move Types past it, and
-// add it to data/progress/progress.json and data/weapons/weapons.json. The
-// saved record needs no new form for it (Character.Append).
-const Types = HerbSatchel + 1
 
 // NoWeapon is the Type of empty hands: a keeper who has no weapon yet
 // (#466). It is never an index.
@@ -116,7 +117,29 @@ func (t Type) Family() (Family, bool) {
 }
 
 // Built says whether a type is in the game: not planned, and not NoWeapon.
-func (t Type) Built() bool { return t >= 0 && t < Types }
+// A type is built when it has its file, data/weapons/ID.json (#469). The
+// rest are planned: they have a number, an id, a name and a family, so that
+// a quest may name one, but no keeper has one.
+func (t Type) Built() bool { return t >= 0 && t < Types && hasFile[t] }
+
+// hasFile says which types have a file.
+var hasFile = func() (is [Types]bool) {
+	for t := range types {
+		_, err := fs.Stat(data.Weapons, "weapons/"+types[t].id+".json")
+		is[t] = err == nil
+	}
+	return is
+}()
+
+// AllBuilt gives the types in the game, in their order.
+func AllBuilt() (out []Type) {
+	for t := range Types {
+		if t.Built() {
+			out = append(out, t)
+		}
+	}
+	return out
+}
 
 // TypeByID gives the type of an id, built or planned, and false for none.
 func TypeByID(id string) (Type, bool) {

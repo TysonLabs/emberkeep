@@ -33,8 +33,15 @@ var shapeAngles = [...]float64{90, 35}
 // Sword & Shield is two things, each other weapon one.
 func silhouetteItems(models []figure.Model, fam progress.Type) (main, off *figure.Item, err error) {
 	names := map[progress.Type][]string{progress.SwordShield: {"Arming sword", "Keep shield"}, progress.Bow: {figure.BowName}, progress.FireStaff: {figure.StaffName}, progress.EmberCenser: {figure.CenserName}}[fam]
-	if fam == progress.HerbSatchel {
-		return figure.HerbSatchel(0, figure.SpringHerbs, false).Main, nil, nil // its bag is worn, not held
+	if later := laterShapes[fam]; later != nil {
+		for _, it := range later() {
+			if it.Slot == figure.OffHand {
+				off = it
+			} else {
+				main = it
+			}
+		}
+		return main, off, nil
 	}
 	if len(names) == 0 {
 		return nil, nil, fmt.Errorf("no items are named for %s", fam.ID())
@@ -54,10 +61,27 @@ func silhouetteItems(models []figure.Model, fam progress.Type) (main, off *figur
 	return main, off, nil
 }
 
+// laterShapes are what the hands hold of the weapons after the first four, as
+// they look at level 1. What is worn is not in it.
+var laterShapes = map[progress.Type]func() []*figure.Item{
+	progress.GreatAxe:     func() []*figure.Item { return []*figure.Item{figure.GreatAxe(0, false).Main} },
+	progress.Spear:        func() []*figure.Item { return []*figure.Item{figure.SpearItem(false)} },
+	progress.TwinDaggers:  func() []*figure.Item { return figure.TwinDaggersItems(0, false) },
+	progress.Crossbow:     func() []*figure.Item { return []*figure.Item{figure.CrossbowItem(false)} },
+	progress.ThrowingAxes: func() []*figure.Item { return figure.ThrowingAxesItems(0, false) },
+	progress.Sling:        func() []*figure.Item { return figure.SlingItems(0, 0, false) },
+	progress.FrostStaff:   func() []*figure.Item { return []*figure.Item{figure.FrostStaff(0, false).Main} },
+	progress.StormRod:     func() []*figure.Item { return []*figure.Item{figure.StormRodItem(false)} },
+	progress.StoneWand:    func() []*figure.Item { return []*figure.Item{figure.StoneWandItem(false)} },
+	progress.WardingBell:  func() []*figure.Item { return figure.WardingBellItems(0, false) },
+	progress.WarDrum:      func() []*figure.Item { return []*figure.Item{figure.WarDrum(0, false).Main} },
+	progress.HerbSatchel:  func() []*figure.Item { return []*figure.Item{figure.HerbSatchel(0, 0, false).Main} },
+}
+
 func saveSilhouettes(weapon, out string) error {
 	fam, ok := progress.Type(0), false
 	var ids []string
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		ids = append(ids, f.ID())
 		if f.ID() == weapon {
 			fam, ok = f, true

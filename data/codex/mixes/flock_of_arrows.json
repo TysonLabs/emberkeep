@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "flock_of_arrows",
+      "name": "Flock of Arrows",
+      "icon": "flame",
+      "chips": ["Bow"],
+      "summary": "The rain has made a friend.",
+      "body": "Shoot a Piercing Arrow through your own Rain of Arrows. The falling arrows turn and follow the big one.",
+      "mix": {"first": {"weapon": "bow", "skills": ["rain_of_arrows"]}, "second": {"weapon": "bow", "skills": ["piercing_arrow"]}},
+      "unlock": {"type": "find_mix", "target": "flock_of_arrows"},
+      "locked_hint": "The rain saw a big arrow go by. It wanted to come too.",
+      "order": 15
+    }
+  ]
+}

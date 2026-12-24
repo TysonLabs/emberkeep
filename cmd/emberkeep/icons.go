@@ -3,6 +3,7 @@ package main
 import (
 	_ "embed"
 	"image/color"
+	"maps"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -100,12 +101,6 @@ var iconArt = map[string][]byte{
 	"Ember Shield":   emberShieldPNG,
 	"Drowsy Smoke":   drowsySmokePNG,
 	"Rekindle":       rekindlePNG,
-	"Seed Toss":      seedTossPNG,
-	"Tea Time":       teaTimePNG,
-	"Quick Sip":      quickSipPNG,
-	"Stinky Cloud":   stinkyCloudPNG,
-	"Vine Hug":       vineHugPNG,
-	"Big Bloom":      bigBloomPNG,
 }
 
 // iconNative is the size the pictures are drawn at.
@@ -119,7 +114,9 @@ type icons struct {
 // loadIcons loads the slot pictures. The window must be open.
 func loadIcons() icons {
 	ic := icons{byName: map[string]rl.Texture2D{}}
-	for name, png := range iconArt {
+	art := laterIcons() // #469
+	maps.Copy(art, iconArt)
+	for name, png := range art {
 		img := rl.LoadImageFromMemory(".png", png, int32(len(png)))
 		t := rl.LoadTextureFromImage(img)
 		rl.UnloadImage(img)

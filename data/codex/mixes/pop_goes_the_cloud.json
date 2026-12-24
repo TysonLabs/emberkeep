@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "pop_goes_the_cloud",
+      "name": "Pop Goes the Cloud",
+      "icon": "flame",
+      "chips": ["Ember Censer", "Fire Staff"],
+      "summary": "Popcorn, but the cloud is the corn.",
+      "body": "Throw a Fireball into Drowsy Smoke. Every puff pops like popcorn. Pop, pop-pop, pop-pop-pop!",
+      "mix": {"first": {"weapon": "ember_censer", "skills": ["drowsy_smoke"]}, "second": {"weapon": "fire_staff", "skills": ["fireball"]}},
+      "unlock": {"type": "find_mix", "target": "pop_goes_the_cloud"},
+      "locked_hint": "What do you get if you cook a cloud?",
+      "order": 5
+    }
+  ]
+}

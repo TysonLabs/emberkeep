@@ -26,6 +26,7 @@ func (d *director) hears(g *game, e proto.Event) {
 	d.partsHears(g, e)
 	d.questHears(g, e)
 	d.togetherHears(g, e)
+	d.laterHears(g, e)
 	switch e := e.(type) {
 	case proto.Entered:
 		d.enters()
@@ -131,6 +132,9 @@ func (d *director) hurt(g *game, e proto.Hurt) {
 		// than the whole.
 		d.out.Cue(audio.Cue{Event: surfaceOf(t.kind), Pos: at, Gain: hitShare})
 		d.out.Cue(audio.Cue{Event: "hits." + how, Pos: at, Gain: hitShare})
+	}
+	if b := d.laterStruck(g, e, t, now); b != "" {
+		d.later(g, b+"_hit", at)
 	}
 	switch name {
 	case "shield_charge", "piercing_arrow":

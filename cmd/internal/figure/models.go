@@ -134,6 +134,10 @@ type Figure struct {
 	// Main and Off are what the character holds in its right hand and its
 	// left. Nil is an empty hand.
 	Main, Off *Item
+	// Worn is what the weapon in hand puts on the body besides, and Prop
+	// what the hands hold for the length of one skill (#469). Nil is none.
+	Worn *Outfit
+	Prop *Prop
 	// Stance and Lift place a creature that is not a person, in place of
 	// Pose: how far each bone of its rig is turned, and how high the rig's
 	// root is above the ground.
@@ -245,7 +249,8 @@ func (f *Figure) Joints() []Joint {
 	return out
 }
 
-// body draws the character's parts with whatever material is in use.
+// body draws the character's parts and what they have on with whatever
+// material is in use, so the shadow has them too.
 func (f *Figure) body() {
 	if f.Model.Kind != nil {
 		f.Model.vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
@@ -253,7 +258,14 @@ func (f *Figure) body() {
 	}
 	placed := f.place()
 	f.Model.vox.draw(placed, [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.off(placed)})
-	f.drawOutfit(placed)
+	if f.Worn != nil {
+		for _, w := range f.Worn.Worn {
+			part(w.mesh, f.wornAt(w, placed))
+		}
+	}
+	if f.Prop != nil {
+		part(f.Prop.mesh, f.Prop.at(placed))
+	}
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {

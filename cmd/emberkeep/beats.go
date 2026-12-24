@@ -54,8 +54,8 @@ func (g *game) tellGround() {
 // while the body winds up, in every game. A blow given up takes it away
 // (cancelBlowSpots). A drawn arrow has its own (bow_draw).
 func (g *game) gatherLook(who int, seed uint32, at [3]float64, yaw float64, place int, f progress.Type, s *combat.Skill) {
-	if s == nil || s.Act == nil || s.Draw != nil || place < 1 {
-		return // the basic attack comes too often to announce
+	if s == nil || s.Act == nil || s.Draw != nil || place < 1 || !impact.HasAbility("gather_"+f.ID()) {
+		return // the basic attack comes too often to announce, and a weapon may have no gather
 	}
 	from := g.sclock.server(g.now())
 	hit := s.Act.HitTime()

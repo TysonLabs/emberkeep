@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "herb_satchel",
+      "name": "Herb Satchel",
+      "icon": "satchel",
+      "chips": ["Magic", "Weapon"],
+      "summary": "Tea for your friends. Very polite weeds for the rest.",
+      "body": "A gardener's bag, so full it will not shut. Throw seeds, pour tea, and ask the weeds nicely. The tea and the big flower make everyone near you better!",
+      "facts": [
+        {"label": "Family", "value": "Support"},
+        {"label": "Best at", "value": "Looking after friends"},
+        {"label": "Seed Toss", "value": "3 harm each"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "herb_satchel"},
+      "locked_hint": "Somebody left a kettle on, and the weeds here say thank you.",
+      "locked_chips": ["Support"],
+      "order": 14
+    }
+  ]
+}

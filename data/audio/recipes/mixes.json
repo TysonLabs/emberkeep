@@ -176,6 +176,40 @@
       "peak": 0.8,
       "fade_out_ms": 300,
       "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.the_long_slide": {
+      "about": "The Long Slide: a shield skates off over ice that rings, higher and higher",
+      "seed": 41873,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1600, "high_hz": 6800, "grain_ms": 7}, "length_ms": 620, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.7},
+        {"noise": {"colour": "pink"}, "at_ms": 20, "length_ms": 620, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.7, 2600], [1, 1200]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.6, "sharp": 1.4}}, "gain": 0.32, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.11], [1.63, 0.6, 0.08], [2.74, 0.45, 0.06]], "ring": 1.2}, "notes": [[74, 0.02, 0], [76, 0.1, 0], [78, 0.17, 0], [81, 0.23, 0], [83, 0.28, 0], [86, 0.33, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.34},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.44, 0], [86, 0.53, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.rocket_boot": {
+      "about": "Rocket Boot: a boot is kicked through a fire, catches it, and leaves in a hurry",
+      "seed": 52961,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 82]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 380, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 80}}, "gain": 0.45},
+        {"struck": {"material": "wood"}, "notes": [[50, 0, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 70, "length_ms": 680, "filters": [{"pass": "band", "hz": {"points": [[0, 350], [0.8, 2800], [1, 1800]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.45, "sharp": 1.4}}, "gain": 0.4, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 1400, "high_hz": 6200, "grain_ms": 4}, "at_ms": 100, "length_ms": 700, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.75},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.46, 0], [86, 0.55, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
     }
   }
 }

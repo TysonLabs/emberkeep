@@ -664,7 +664,7 @@ func TestNoMixHealsAndHarms(t *testing.T) {
 	t.Parallel()
 	for _, m := range combat.BuiltMixes() {
 		friendly := m.Mend > 0 || m.WardWaits
-		harms := m.Burn != nil || m.UsesUp() || m.Wider > 0 || m.Toss > 0 || m.More > 0 || m.Drowsy != nil
+		harms := m.Burn != nil || m.UsesUp() || m.Wider > 0 || m.Longer > 0 || m.Kick != nil || m.Toss > 0 || m.More > 0 || m.Drowsy != nil
 		if friendly == harms {
 			t.Errorf("%s: friendly %v, harms %v", m.ID, friendly, harms)
 		}

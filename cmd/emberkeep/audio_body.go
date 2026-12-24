@@ -48,6 +48,7 @@ type bodySound struct {
 	// before it hits; going says such a blow is under way.
 	swing []audio.Handle
 	going bool
+	held  string // the later weapon's skill they hold (audio_later.go)
 	// draw is the bow's creak while it is drawn, and fulls the full draws.
 	draw  audio.Handle
 	drawn bool
@@ -164,7 +165,7 @@ func (d *director) body(g *game, who int, b bodyNow, dt float64) {
 	d.blow(g, who, s, b, act, since)
 	was := *s
 	*s = bodySound{bodyNow: b, known: true, half: half, inWater: depth > 0, under: under, stroke: was.stroke, fall: was.fall,
-		act: act, since: since, skill: was.skill, swing: was.swing, going: was.going, draw: was.draw, drawn: was.drawn, fulls: was.fulls}
+		act: act, since: since, skill: was.skill, swing: was.swing, going: was.going, draw: was.draw, drawn: was.drawn, fulls: was.fulls, held: was.held}
 }
 
 // blow hears a blow begin, the marks of its clip, its hit, and one given up.
@@ -192,7 +193,9 @@ func (d *director) blow(g *game, who int, s *bodySound, b bodyNow, act *pose.Act
 			if w.peak > 0 {
 				c.Delay = max(0, b.hit-since-w.peak)
 			}
-			s.swing = append(s.swing, d.out.Cue(c))
+			if d.out.Has(w.event) { // a held note may have no start
+				s.swing = append(s.swing, d.out.Cue(c))
+			}
 		}
 		s.swing = append(s.swing, d.twistBlow(g, who, b, since, hands)...)
 	}
@@ -208,6 +211,7 @@ func (d *director) blow(g *game, who int, s *bodySound, b bodyNow, act *pose.Act
 			d.cue(m.Sound, hands)
 		}
 	}
+	d.laterBlow(g, who, s, b, act != nil, since, hands)
 	if s.going && act != nil && since >= b.hit {
 		s.going = false
 		if name := skillName(b.weapon, b.n); name == "shield_slam" {
@@ -226,6 +230,9 @@ type swung struct {
 
 // blowSounds gives what is heard as a blow of a weapon begins.
 func blowSounds(f progress.Type, n, step int) []swung {
+	if stem := laterStem(f, n); stem != "" {
+		return []swung{{event: stem + "_start"}}
+	}
 	if name := skillName(f, n); name != "" {
 		return []swung{{event: ofSkill(name, "_start")}}
 	}
@@ -236,8 +243,6 @@ func blowSounds(f progress.Type, n, step int) []swung {
 		return []swung{{event: "skills.fire_bolt_start"}, {"weapons.staff_swish", 0.15, true}}
 	case progress.EmberCenser:
 		return []swung{{event: "skills.ember_wave_start"}, {"weapons.censer_swing", 0.14, true}}
-	case progress.HerbSatchel:
-		return []swung{{event: ofSkill(seedToss, "_start")}}
 	}
 	switch step {
 	case combat.StepSlashBack:
@@ -254,6 +259,9 @@ func skillName(f progress.Type, n int) string {
 	w := combat.Of(f)
 	if n < 1 || w == nil {
 		return ""
+	}
+	if stem := laterStem(f, n); stem != "" {
+		return stem
 	}
 	s := w.Pick(n)
 	if s == nil {

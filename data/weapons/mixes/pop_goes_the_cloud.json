@@ -1,0 +1,13 @@
+{
+  "$schema_version": 2,
+  "order": 5,
+  "mix": {
+    "id": "pop_goes_the_cloud",
+    "name": "Pop Goes the Cloud",
+    "line": "Fire in the cloud. Pop pop pop!",
+    "first": {"weapon": "ember_censer", "skills": ["drowsy_smoke"]},
+    "second": {"weapon": "fire_staff", "skills": ["fireball"]},
+    "burst": {"radius_blocks": 3.5},
+    "more": 0.25
+  }
+}

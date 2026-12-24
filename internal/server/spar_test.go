@@ -398,7 +398,7 @@ func TestWavesGrowWithPlayers(t *testing.T) {
 
 func TestTheBonusWaveIsBehindAFlag(t *testing.T) {
 	t.Parallel()
-	s, err := New(Config{Seed: 7, Capacity: 1, SparBonus: true, AllWeapons: true})
+	s, err := New(Config{Seed: 7, Capacity: 1, SparBonus: true, Armed: true})
 	if err != nil {
 		t.Fatal(err)
 	}

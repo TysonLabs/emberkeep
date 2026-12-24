@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "spear.jab_start": {"recipe": "spear.jab_start", "group": "effects", "variations": 4, "gain": 0.37, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.jab_hit": {"recipe": "spear.jab_hit", "group": "effects", "variations": 5, "gain": 1.1, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "spear.straight_through_start": {"recipe": "spear.straight_through_start", "group": "effects", "variations": 3, "gain": 0.34, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.straight_through_hit": {"recipe": "spear.straight_through_hit", "group": "effects", "variations": 4, "gain": 0.69, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "spear.vault_back_start": {"recipe": "spear.vault_back_start", "group": "effects", "variations": 3, "gain": 0.23, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.vault_back_end": {"recipe": "spear.vault_back_end", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.hold_the_line_start": {"recipe": "spear.hold_the_line_start", "group": "effects", "variations": 2, "gain": 0.52, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.hold_the_line_loop": {"recipe": "spear.hold_the_line_loop", "group": "effects", "variations": 1, "gain": 0.12, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "spear.hold_the_line_hit": {"recipe": "spear.hold_the_line_hit", "group": "effects", "variations": 4, "gain": 0.49, "distance": {"near": 5, "far": 70}, "gap_ms": 80, "priority": 50},
+    "spear.hold_the_line_end": {"recipe": "spear.hold_the_line_end", "group": "effects", "variations": 3, "gain": 0.19, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.pinwheel_start": {"recipe": "spear.pinwheel_start", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.pinwheel_loop": {"recipe": "spear.pinwheel_loop", "group": "effects", "variations": 1, "gain": 0.35, "distance": {"near": 3, "far": 30}, "loop": true, "most": 6, "priority": 40},
+    "spear.pinwheel_hit": {"recipe": "spear.pinwheel_hit", "group": "effects", "variations": 5, "gain": 0.54, "distance": {"near": 5, "far": 70}, "gap_ms": 50, "priority": 50},
+    "spear.pinwheel_end": {"recipe": "spear.pinwheel_end", "group": "effects", "variations": 3, "gain": 0.2, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.sky_drop_start": {"recipe": "spear.sky_drop_start", "group": "effects", "variations": 3, "gain": 0.23, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "spear.sky_drop_travel": {"recipe": "spear.sky_drop_travel", "group": "effects", "variations": 1, "gain": 0.25, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "spear.sky_drop_hit": {"recipe": "spear.sky_drop_hit", "group": "effects", "variations": 2, "gain": 0.92, "distance": {"near": 5, "far": 70}, "priority": 50, "duck": 0.15},
+    "spear.sky_drop_end": {"recipe": "spear.sky_drop_end", "group": "effects", "variations": 3, "gain": 0.25, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

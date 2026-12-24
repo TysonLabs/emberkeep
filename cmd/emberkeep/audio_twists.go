@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -123,25 +124,12 @@ type raised struct {
 	ends  string
 }
 
-// skillSounds are the skills whose sounds are in the family of their own
-// weapon and not in skills: those built since the first four.
-var skillSounds = func() map[string]string {
-	out := map[string]string{seedToss: progress.HerbSatchel.ID()}
-	for f := progress.EmberCenser + 1; f < progress.Types; f++ {
-		if w := combat.Of(f); w != nil {
-			for i := range w.Skills {
-				out[w.Skills[i].ID] = f.ID()
-			}
-		}
-	}
-	return out
-}()
-
 // ofSkill gives the event of a moment of a skill or its effect: _start,
-// _hit, _loop, _travel or _end.
+// _hit, _loop, _travel or _end. A later weapon's name has its family in it
+// (laterStem).
 func ofSkill(name, moment string) string {
-	if f := skillSounds[name]; f != "" {
-		return f + "." + name + moment
+	if strings.Contains(name, ".") {
+		return name + moment
 	}
 	return "skills." + name + moment
 }

@@ -54,7 +54,7 @@ A Twist changes what the skill *does*, and you can see it from across the room. 
 
 ## Skills of the four built weapons
 
-As built: `docs/skills.md` and `data/weapons/weapons.json`. The boards show them with a new body pose of their own and a stronger effect. Their Twists:
+As built: `docs/skills.md` and `data/weapons`. The boards show them with a new body pose of their own and a stronger effect. Their Twists:
 
 | Level | Sword & Shield | Bow | Fire Staff | Ember Censer |
 |---|---|---|---|---|

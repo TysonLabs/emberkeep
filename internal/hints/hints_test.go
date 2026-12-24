@@ -137,7 +137,7 @@ func TestWhatIsSeenOfAMix(t *testing.T) {
 		t.Errorf("no such skill is %q", id)
 	}
 	// No entry's id is a skill's: finding an entry would forget the skill.
-	for f := range progress.Types {
+	for _, f := range progress.AllBuilt() {
 		for n := range combat.Of(f).Skills {
 			if id := SkillID(f, n+1); whole(t).Entry(id) != nil {
 				t.Errorf("%s is an entry and a skill", id)

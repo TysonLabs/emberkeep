@@ -1,0 +1,147 @@
+{
+  "$schema_version": 3,
+  "note": "Herb Satchel (#468, docs/weapons.md; every field is in docs/skills.md).",
+  "weapon": {
+    "id": "herb_satchel",
+    "name": "Herb Satchel",
+    "family": "Support",
+    "length_blocks": 1.0,
+    "basic": {
+      "name": "Seed Toss",
+      "note": "Toss a handful of seeds, three at a time!",
+      "clip": "herb-satchel-seed-toss",
+      "harm": 3,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 26, "range_blocks": 10, "width_blocks": 1, "assist_deg": 10, "count": 3, "spread_deg": 7}
+    },
+    "skills": [
+      {
+        "id": "tea_time",
+        "level": 1,
+        "name": "Tea Time",
+        "note": "Put the teapot down. Friends near it get better!",
+        "clip": "herb-satchel-tea-time",
+        "harm": 0,
+        "wait_s": 14,
+        "spot": {"range_blocks": 10, "radius_blocks": 3, "seconds": 6, "every_seconds": 0.5, "heal": 4}
+      },
+      {
+        "id": "quick_sip",
+        "level": 2,
+        "name": "Quick Sip",
+        "note": "A quick sip, and you feel better bit by bit.",
+        "clip": "herb-satchel-quick-sip",
+        "self": true,
+        "harm": 0,
+        "wait_s": 14,
+        "sip": {"heal": 4, "every_seconds": 0.5, "seconds": 5}
+      },
+      {
+        "id": "stinky_cloud",
+        "level": 4,
+        "name": "Stinky Cloud",
+        "note": "Pooh! A smelly cloud that enemies hate.",
+        "clip": "herb-satchel-stinky-cloud",
+        "harm": 3,
+        "wait_s": 12,
+        "spot": {"range_blocks": 12, "radius_blocks": 3.5, "seconds": 6, "every_seconds": 0.5, "heal": 0}
+      },
+      {
+        "id": "vine_hug",
+        "level": 6,
+        "name": "Vine Hug",
+        "note": "A very polite weed hugs them so they can't move. So sorry!",
+        "clip": "herb-satchel-vine-hug",
+        "harm": 0,
+        "wait_s": 14,
+        "spot": {"range_blocks": 12, "radius_blocks": 2.5, "seconds": 2.5, "every_seconds": 2.5, "heal": 0, "first_harm": 4, "pin_s": 2.5}
+      },
+      {
+        "id": "big_bloom",
+        "level": 8,
+        "name": "Big Bloom",
+        "note": "A giant flower opens, and its petals make everyone better!",
+        "clip": "herb-satchel-big-bloom",
+        "cast": true,
+        "harm": 0,
+        "wait_s": 30,
+        "spot": {"range_blocks": 10, "radius_blocks": 5, "seconds": 5, "every_seconds": 0.5, "heal": 6}
+      }
+    ],
+    "twists": [
+      [
+        {
+          "id": "one_for_the_road",
+          "skill": "tea_time",
+          "name": "One for the Road",
+          "line": "Four cups to take along, for when you need one!",
+          "change": {"spot": {"cups": {"count": 4, "heal": 20, "seconds": 15}}}
+        },
+        {
+          "id": "walking_teapot",
+          "skill": "tea_time",
+          "name": "Walking Teapot",
+          "line": "The teapot trots along behind you!",
+          "change": {"self": true, "spot": {"range_blocks": null, "at_self": true, "radius_blocks": 2.5, "follow": {"who": "user"}}}
+        }
+      ],
+      [
+        {
+          "id": "two_straws",
+          "skill": "quick_sip",
+          "name": "Two Straws",
+          "line": "The most hurt friend near you gets a sip too!",
+          "change": {"sip": {"share_blocks": 8}}
+        },
+        {
+          "id": "hiccups",
+          "skill": "quick_sip",
+          "name": "Hiccups",
+          "line": "Three hiccups push enemies back. Hic!",
+          "change": {"sip": {"hiccups": {"count": 3, "every_seconds": 1, "radius_blocks": 2.5, "knock_blocks": 1}}}
+        }
+      ],
+      [
+        {
+          "id": "it_clings",
+          "skill": "stinky_cloud",
+          "name": "It Clings",
+          "line": "The smell goes along with them, and on to a friend!",
+          "change": {"spot": {"clings": {"seconds": 3, "reach_blocks": 1.5}}}
+        },
+        {
+          "id": "aaa_choo",
+          "skill": "stinky_cloud",
+          "name": "Aaa-choo!",
+          "line": "At the end, enemies sneeze themselves backwards!",
+          "change": {"spot": {"end": {"harm": 3, "knock_blocks": 3}}}
+        }
+      ],
+      [
+        {
+          "id": "group_hug",
+          "skill": "vine_hug",
+          "name": "Group Hug",
+          "line": "Pulls enemies into one bunch, then hugs them all!",
+          "change": {"spot": {"gather_blocks": 3.5}}
+        },
+        {
+          "id": "after_you",
+          "skill": "vine_hug",
+          "name": "After You",
+          "line": "A hedge with a gate: friends may pass, enemies not!",
+          "change": {"harm": 4, "spot": null, "raise": {"range_blocks": 12, "width_blocks": 6, "depth_blocks": 1, "height_blocks": 2.5, "seconds": 5, "friends_pass": true}}
+        }
+      ]
+    ],
+    "masteries": [
+      {
+        "id": "the_whole_garden",
+        "skill": "big_bloom",
+        "name": "The Whole Garden",
+        "line": "A flower as big as a house helps fallen friends up!",
+        "change": {"clip": "herb-satchel-whole-garden", "spot": {"radius_blocks": 7, "revive": true}}
+      }
+    ]
+  }
+}

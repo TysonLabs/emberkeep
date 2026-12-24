@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "special_delivery",
+      "name": "Special Delivery",
+      "icon": "flame",
+      "chips": ["Ember Censer", "Bow"],
+      "summary": "First class post. No stamp needed.",
+      "body": "Shoot a Triple Shot through a Ring of Embers, toward a friend who is hurt. The arrow that flies to them turns blue and mends them.",
+      "mix": {"first": {"weapon": "ember_censer", "skills": ["ring_of_embers"]}, "second": {"weapon": "bow", "skills": ["triple_shot"]}},
+      "unlock": {"type": "find_mix", "target": "special_delivery"},
+      "locked_hint": "My arrow is a postman. It carries something warm.",
+      "order": 6
+    }
+  ]
+}

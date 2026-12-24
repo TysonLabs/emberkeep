@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "fire_whirl",
+      "name": "Fire Whirl",
+      "icon": "flame",
+      "chips": ["Fire Staff", "Sword & Shield"],
+      "summary": "All the fire, wound up into one tall whirl.",
+      "body": "Step into Burning Ground and use Spin Slash. The fire winds up into a whirl and tosses enemies into the air. Our fire never hurts friends.",
+      "mix": {"first": {"weapon": "fire_staff", "skills": ["burning_ground"]}, "second": {"weapon": "sword_shield", "skills": ["spin_slash"]}},
+      "unlock": {"type": "find_mix", "target": "fire_whirl"},
+      "locked_hint": "Stir the fire. Stir it with yourself!",
+      "order": 3
+    }
+  ]
+}

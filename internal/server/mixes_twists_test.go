@@ -49,7 +49,15 @@ func twistsOf(f progress.Type, skill string) []string {
 	return out
 }
 
+// keeperOf gives who holds a weapon type. A later one (#469) is lent to Dan
+// until the next clean.
 func (r *mixRun) keeperOf(f progress.Type) *player {
+	if f >= progress.Basics {
+		r.dan.char.Hand = f
+		w := &r.dan.char.Weapons[f]
+		w.Unlocked, w.Level = true, progress.MaxLevel
+		return r.dan
+	}
 	return []*player{r.ann, r.bob, r.cat, r.dan}[f]
 }
 
@@ -58,6 +66,7 @@ func (r *mixRun) clean() {
 	r.spots, r.shots, r.burns, r.parts, r.mixes.casts, r.mixes.blankets = nil, nil, nil, parts{at: r.now}, nil, nil
 	for i, p := range []*player{r.ann, r.bob, r.cat, r.dan} {
 		p.char.Weapons[p.char.Hand].Twists = progress.Twists{}
+		p.char.Hand = progress.Type(i)
 		p.parts, p.blows, p.ward, p.wardUntil, p.health = keeperParts{}, nil, 0, 0, p.most()
 		r.put(p, -8, -3+2*float64(i))
 	}
@@ -97,7 +106,7 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 						if hit.skill.Shot != nil {
 							at = -8
 						}
-						if first == "flame_line" {
+						if sp := r.blow(with, first, r.at(0, 0), 0, 0).skill.Spot; sp != nil && sp.Strip != nil {
 							r.put(with, 0, 0)
 						}
 						if m.Mend > 0 {
@@ -108,6 +117,9 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 						if m.Within > 0 {
 							r.hit(with, r.blow(with, first, r.at(0, 0), 0, r.now))
 							pass(r.Server, 0.5)
+							r.strikeWith(who, second, r.at(0, 0))
+						} else if m.Longer > 0 { // decided as the key is pressed
+							r.lay(with, first, r.at(0, 0))
 							r.strikeWith(who, second, r.at(0, 0))
 						} else {
 							r.lay(with, first, r.at(0, 0))

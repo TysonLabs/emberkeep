@@ -14,7 +14,7 @@ import (
 // which look each shape of a skill has. steeldraw.go draws the looks.
 
 // twistID names the Twist or mastery a number of proto.TwistLook is, by its
-// id in weapons.json, or "" for none.
+// id in data/weapons, or "" for none.
 func twistID(f progress.Type, look int) string {
 	if look <= 0 {
 		return ""
@@ -32,7 +32,7 @@ func skillTwist(s *combat.Skill) string {
 	if s == nil || s.Twist.Choice == 0 {
 		return ""
 	}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
 		if w != nil && slices.ContainsFunc(w.Skills, func(o combat.Skill) bool { return o.ID == s.ID }) {
 			return twistID(f, proto.TwistLook(s.Twist.At, s.Twist.Choice))
@@ -130,7 +130,7 @@ func (g *game) twistDash(who int, seed uint32, at [3]float64, yaw float64, s *co
 // shapeOf gives the ground another keeper's blow hits as it lands: its
 // clip's, or its own size (The Whole Keep).
 func shapeOf(s *combat.Skill) *pose.Action {
-	if s.Size != nil {
+	if s.Size != nil || s.Act.Reach == 0 { // a later weapon's clip has no reach of its own (#469)
 		return s.Shape()
 	}
 	return s.Act

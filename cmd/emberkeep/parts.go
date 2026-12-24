@@ -40,6 +40,7 @@ type laidSeen struct {
 	heard float64 // the server time this game first knew of it: it rises from then
 	up    float64 // how high the body's ticks have let it rise, in blocks
 	pass  bool    // keepers walk through it (#468)
+	moves bool    // it walks (#469, weaponplay.go)
 }
 
 // drift is a spot's last told place, and where it was drawn as that came.
@@ -90,6 +91,10 @@ func (g *game) partsHear(e proto.Event) bool {
 		g.learnStatus(e)
 	case proto.Laid:
 		g.learnLaid(e)
+	case proto.Holding:
+		if o := g.others[e.Who]; o != nil && !e.On && o.held1.n == e.Skill {
+			o.held1.let(&o.anim) // #469
+		}
 	case proto.LaidGone:
 		delete(g.parts.laid, e.ID)
 		delete(g.parts.embers, e.ID)
@@ -142,7 +147,7 @@ func (g *game) keeperIs(who, what int, now float64) (amount, left float64, on bo
 // keeps gives how many caught shots a keeper keeps.
 func (g *game) keeps(who int) int {
 	if s := g.parts.keepers[who]; s != nil {
-		return int(max(0, min(5, s.amount[proto.StatusKeeps]))) // most, in weapons.json, is at most 5
+		return int(max(0, min(5, s.amount[proto.StatusKeeps]))) // most, in data/weapons, is at most 5
 	}
 	return 0
 }
@@ -160,14 +165,14 @@ func (g *game) learnLaid(e proto.Laid) {
 	if g.learnEmber(e) {
 		return
 	}
-	if e.What == proto.LaidPickup {
-		g.learnCup(e) // #468
+	known := e.What == proto.LaidWall || e.What == proto.LaidPillar || e.What == proto.LaidTrap || e.What == proto.LaidPickup // a parcel (#481), and what a friend picks up (#468, #469)
+	if !known || !finite3(e.Pos) || !finite3(e.Size) || !finite(e.Yaw, e.From, e.Until) || !(e.Until > e.From) ||
+		!(min(e.Size[0], e.Size[1], e.Size[2]) > 0) || max(e.Size[0], e.Size[1], e.Size[2]) > 64 || len(g.parts.laid) >= maxLaid && g.parts.laid[e.ID] == nil {
 		return
 	}
-	known := e.What == proto.LaidWall || e.What == proto.LaidPillar || e.What == proto.LaidTrap // a parcel (#481)
-	if !known || !finite3(e.Pos) || !finite3(e.Size) || !finite(e.Yaw, e.From, e.Until) || !(e.Until > e.From) ||
-		!(min(e.Size[0], e.Size[1], e.Size[2]) > 0) || max(e.Size[0], e.Size[1], e.Size[2]) > 64 || len(g.parts.laid) >= maxLaid {
-		return // the things that are not solid are drawn as their skills are built
+	if l := g.parts.laid[e.ID]; l != nil {
+		l.again(e)
+		return
 	}
 	if g.parts.laid == nil {
 		g.parts.laid = map[int]*laidSeen{}
@@ -186,7 +191,7 @@ func (g *game) solids() []physics.Solid {
 	now := g.sclock.server(g.now())
 	var out []physics.Solid
 	for _, l := range g.parts.laid {
-		if now < l.From || now >= l.Until || l.What == proto.LaidTrap {
+		if now < l.From || now >= l.Until || l.What == proto.LaidTrap || l.What == proto.LaidPickup || l.moves {
 			continue
 		}
 		if l.pass {
@@ -240,6 +245,12 @@ func (g *game) spotNow(s proto.Spot, now float64) ([3]float64, float64) {
 			}
 			return at, yaw
 		}
+	}
+	if t := g.things[s.Chase]; s.Chase > 0 && t != nil {
+		if t.beast != nil {
+			return t.beast.shown, s.Yaw
+		}
+		return t.pos, s.Yaw
 	}
 	at := s.At
 	for i := range at {
@@ -387,10 +398,11 @@ func (g *game) learnLobStopped(e proto.LobStopped) {
 // shape it makes, or the way of a wave.
 func (g *game) aimedParts(s *combat.Skill, n int) (out []spotLook) {
 	add := func(a combat.Area) {
-		l := spotLook{at: a.At, radius: a.Radius, length: a.Length, width: a.Width, yaw: a.Facing, form: a.Form, aimed: true,
+		l := spotLook{at: a.At, radius: a.Radius, length: a.Length, width: a.Width, yaw: a.Facing, form: a.Form, arc: a.Arc / 2, inner: a.Inner, aimed: true,
 			points: [2][3]float64{{a.B[0], a.At[1], a.B[1]}, {a.C[0], a.At[1], a.C[1]}}}
 		out = append(out, l)
 	}
+	g.aimedShapes(s, add) // #469
 	switch {
 	case s.Raise != nil:
 		at, yaw := g.player.Pos, g.aimYaw()

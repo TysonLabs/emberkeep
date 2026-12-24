@@ -119,7 +119,8 @@ func main() {
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
-	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff, ember_censer or herb_satchel (#321, #468)")
+	flag.IntVar(&allWeapons, "all-weapons", 0, "playing alone: have every weapon there is, each at this level from 1 to 10, also those no quest gives yet (docs/weapons.md)")
+	weapon := flag.String("weapon", "", "with -fight: hold another weapon, one of "+weaponIDs)
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
 	flag.Float64Var(&wardWait, "ward-wait", 0, "with -screenshot: wait until the keeper stands in a ward of the Keep, then this many seconds more, for its creatures to come and fight (#443); start on a ward's ground with -x and -z: a start in no ward gives up after 20 s")
@@ -360,7 +361,7 @@ func main() {
 	if *weapon != "" {
 		f, ok := familyNamed(*weapon)
 		if !*fight || !ok {
-			fmt.Fprintln(os.Stderr, "emberkeep: -weapon needs -fight, and is sword_shield, bow, fire_staff or ember_censer")
+			fmt.Fprintln(os.Stderr, "emberkeep: -weapon needs -fight, and is one of", weaponIDs)
 			os.Exit(2)
 		}
 		held = f
@@ -372,6 +373,13 @@ func main() {
 			os.Exit(2)
 		}
 		held = f
+	}
+	if allWeapons < 0 || allWeapons > progress.MaxLevel || allWeapons > 0 && joinAddr != "" {
+		fmt.Fprintf(os.Stderr, "emberkeep: -all-weapons is a level from 1 to %d, playing alone\n", progress.MaxLevel)
+		os.Exit(2)
+	}
+	if held >= progress.Basics && allWeapons == 0 {
+		allWeapons = progress.MaxLevel // no quest gives it yet (#469)
 	}
 	if *aim != 0 && (!*fight || *aim < 1 || *aim > len(combat.SwordAndShield.Skills)) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))
@@ -648,6 +656,13 @@ type game struct {
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
+	// The shapes the later weapons share (#469, weaponplay.go): the skill
+	// held, whether the blow is a skill's second press and where its first
+	// began, and when the last blow of a weapon's own combo ends.
+	held1     holding
+	second    bool
+	pressFrom [3]float64
+	comboEnds float64
 	// hold repeats a held button's edits in build mode, for the left and
 	// right buttons (buildinput.go).
 	hold [2]holdRepeat
@@ -852,7 +867,6 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model], g.inHand())
-	main = satchelHand(main, g.inHand(), &g.anim, g.handLevel()) // #468
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
 	reduced := g.settings.ReducedMotion
 	view := viewmodel.Tuned()
@@ -860,7 +874,13 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if reduced {
 		p, moved = g.anim.FirstPersonTravel(view.Motion.ReducedTravel)
 	}
+	made, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim) // #469
+	if own {
+		main, off = made.main, made.off
+	}
 	return &figure.FirstPerson{
+		Worn:  made.worn,
+		Prop:  made.prop,
 		Model: &models[g.model],
 		Pose:  p,
 		Sun:   g.sun,
@@ -890,8 +910,13 @@ func (g *game) ownBody() *figure.Figure {
 	}
 	feet := g.eye[1] - physics.EyeHeight
 	main, off := held(&models[g.model], g.mode == fighting && !g.echoing(me), g.inHand())
-	main = satchelHand(main, g.inHand(), &g.anim, g.handLevel()) // #468
+	var made weaponMade
+	if m, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim); own && (main != nil || off != nil) {
+		made, main, off = m, m.main, m.off // #469
+	}
 	return &figure.Figure{
+		Worn:  made.worn,
+		Prop:  made.prop,
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
 		Y:     float32(feet),
@@ -1051,6 +1076,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		in.AttackShare = share // and while the shield is raised (#371 S3)
 	}
 	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
+	in = g.weaponMoves(in)
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))
@@ -1198,10 +1224,11 @@ func (g *game) animate(dt float64) {
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
-	g.turns.pass(&g.anim) // #481
 	g.holdGuard(me, &g.anim, g.mode == fighting && !g.player.Swimming)
+	g.turns.pass(&g.anim)     // #481
+	g.held1.pass(&g.anim, dt) // #469
 	g.advanceHand(dt)
-	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
+	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && strikesGround(g.inHand(), act, g.blowShape) && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		switch {
 		case g.blow > 0:
@@ -2021,7 +2048,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
-	starters = figure.StarterItems(true)
+	starters, withGPU = figure.StarterItems(true), true
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
 	propMaterial = loadPropMaterial()
@@ -2732,7 +2759,7 @@ func drawsBuildHUD(screenshot string, demo bool) bool {
 
 // familyNamed gives the weapon family a data file id names.
 func familyNamed(id string) (progress.Type, bool) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if f.ID() == id {
 			return f, true
 		}

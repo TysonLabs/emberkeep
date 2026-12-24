@@ -1,0 +1,337 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "war_drum.boom_start": {
+      "about": "Boom: the beater goes up by itself",
+      "seed": 35814,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 270, "filters": [{"pass": "band", "hz": {"points": [[0, 180], [0.75, 700], [1, 180]], "share": true, "ratio": true}, "q": 1.1}], "envelope": {"swell": {"top": 0.75, "sharp": 1.6}}, "gain": 0.358, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 110], [1, 170]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 260, "envelope": {"swell": {"top": 0.8, "sharp": 1}}, "gain": 0.0886}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.boom_hit": {
+      "about": "Boom: a square drum with a big chest",
+      "seed": 41369,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 86]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 780, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 120}}, "gain": 0.641},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.742},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "at_ms": 5, "length_ms": 140, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 56}}, "gain": 0.275}
+      ],
+      "drive": 1.3,
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.boom_beat_hit": {
+      "about": "Boom, right on the beat: bigger, and the cords sing along",
+      "seed": 54276,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 74]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 1105, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 170}}, "gain": 0.73},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 1.02},
+        {"tone": {"hz": {"points": [[0, 148]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 520, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 80}}, "gain": 0.267},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "at_ms": 5, "length_ms": 220, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 88}}, "gain": 0.375},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[50, 0, 0.3], [57, 0, 0.3]], "at_ms": 10, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0289},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.02, 0]], "gain": 0.0352, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "drive": 1.4,
+      "room": {"seconds": 0.8, "size": 1.1, "damp": 0.45, "wet": 0.22},
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 440,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.march_start": {
+      "about": "March: rat-tat, tat, and one knee goes up",
+      "seed": 8672,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.371},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.491},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 90, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.371},
+        {"noise": {"colour": "white"}, "at_ms": 90, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.539},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 180, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.371},
+        {"noise": {"colour": "white"}, "at_ms": 180, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.522},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 330, "length_ms": 585, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 90}}, "gain": 0.553},
+        {"noise": {"colour": "white"}, "at_ms": 330, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.757},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "length_ms": 330, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 132}}, "gain": 0.384},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0, 0.16], [69, 0.33, 0.3]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0802}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.march_loop": {
+      "about": "March: four beats in two seconds, boom, tat, boom, tat-tat, and boots that cannot help it",
+      "seed": 52054,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 82]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 650, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 100}}, "gain": 0.555},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.897},
+        {"tone": {"hz": {"points": [[0, 82]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1000, "length_ms": 650, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 100}}, "gain": 0.555},
+        {"noise": {"colour": "white"}, "at_ms": 1000, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.767},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 500, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.276},
+        {"noise": {"colour": "white"}, "at_ms": 500, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.291},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1500, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.276},
+        {"noise": {"colour": "white"}, "at_ms": 1500, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.39},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1750, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.276},
+        {"noise": {"colour": "white"}, "at_ms": 1750, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.394},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 500, "high_hz": 1900, "grain_ms": 9}, "at_ms": 10, "length_ms": 80, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 30}}, "gain": 0.983},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 500, "high_hz": 1900, "grain_ms": 9}, "at_ms": 510, "length_ms": 80, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 30}}, "gain": 0.761},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 500, "high_hz": 1900, "grain_ms": 9}, "at_ms": 1010, "length_ms": 80, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 30}}, "gain": 0.767},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 500, "high_hz": 1900, "grain_ms": 9}, "at_ms": 1510, "length_ms": 80, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 30}}, "gain": 1.55},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[50, 0, 0.22], [57, 0.5, 0.22], [50, 1, 0.22], [57, 1.5, 0.22]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0405}
+      ],
+      "length_ms": 2000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "war_drum.march_end": {
+      "about": "The march stops: tat, tat, boom, and about turn",
+      "seed": 29721,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.278},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.401},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 150, "length_ms": 182, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.278},
+        {"noise": {"colour": "white"}, "at_ms": 150, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.4},
+        {"tone": {"hz": {"points": [[0, 84]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 300, "length_ms": 650, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 100}}, "gain": 0.462},
+        {"noise": {"colour": "white"}, "at_ms": 300, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.686}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.back_off_start": {
+      "about": "Back Off: both arms go up",
+      "seed": 4987,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 330, "filters": [{"pass": "band", "hz": {"points": [[0, 160], [0.85, 800], [1, 160]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.85, "sharp": 1.6}}, "gain": 0.441, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 90], [1, 190]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 330, "envelope": {"swell": {"top": 0.85, "sharp": 1.2}}, "gain": 0.142}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.back_off_hit": {
+      "about": "Back Off: BOOM, and a square of air that pushes everyone out",
+      "seed": 18034,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 56]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 1430, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 220}}, "gain": 0.78},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 1.18},
+        {"tone": {"hz": {"points": [[0, 112]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 585, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 90}}, "gain": 0.314},
+        {"noise": {"colour": "pink"}, "at_ms": 10, "length_ms": 420, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [0.12, 260], [1, 1500]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.12, "sharp": 1.6}}, "gain": 0.345, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "at_ms": 5, "length_ms": 260, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 104}}, "gain": 0.429},
+        {"tone": {"hz": {"points": [[0, 300], [1, 700]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "at_ms": 120, "length_ms": 260, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.0709}
+      ],
+      "drive": 1.5,
+      "room": {"seconds": 0.8, "size": 1.1, "damp": 0.45, "wet": 0.22},
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.drum_roll_start": {
+      "about": "Drum Roll: two sticks find each other",
+      "seed": 7738,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.233},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.238},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 120, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.271},
+        {"noise": {"colour": "white"}, "at_ms": 120, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.51},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 210, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.308},
+        {"noise": {"colour": "white"}, "at_ms": 210, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.517},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 280, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.345},
+        {"noise": {"colour": "white"}, "at_ms": 280, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.358},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 335, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.383},
+        {"noise": {"colour": "white"}, "at_ms": 335, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.378},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 380, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.42},
+        {"noise": {"colour": "white"}, "at_ms": 380, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.53}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.drum_roll_loop": {
+      "about": "Drum Roll: it never quite arrives, and that is the fun of it",
+      "seed": 25818,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.348},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.388},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 62.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 62.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.449},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 125, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.282},
+        {"noise": {"colour": "white"}, "at_ms": 125, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.371},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 187.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 187.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.363},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 250, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.348},
+        {"noise": {"colour": "white"}, "at_ms": 250, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.531},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 312.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 312.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.411},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 375, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.282},
+        {"noise": {"colour": "white"}, "at_ms": 375, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.412},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 437.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 437.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.448},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 500, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.348},
+        {"noise": {"colour": "white"}, "at_ms": 500, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.589},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 562.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 562.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.356},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 625, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.282},
+        {"noise": {"colour": "white"}, "at_ms": 625, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.427},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 687.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 687.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.34},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 750, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.348},
+        {"noise": {"colour": "white"}, "at_ms": 750, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.404},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 812.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 812.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.338},
+        {"tone": {"hz": {"points": [[0, 138]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 875, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.282},
+        {"noise": {"colour": "white"}, "at_ms": 875, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.328},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 937.5, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.28},
+        {"noise": {"colour": "white"}, "at_ms": 937.5, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.379},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "length_ms": 900, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 360}}, "gain": 0.235}
+      ],
+      "length_ms": 1000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "war_drum.drum_roll_hit": {
+      "about": "Drum Roll helps: a friend's skill is a little nearer. Tik",
+      "seed": 54479,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[86, 0, 0], [90, 0.05, 0]], "gain": 0.0947, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[79, 0, 0]], "gain": 0.069, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.drum_roll_end": {
+      "about": "Drum Roll lets go: ta-DAA",
+      "seed": 69914,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 195, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.279},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.416},
+        {"tone": {"hz": {"points": [[0, 76]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 130, "length_ms": 975, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 150}}, "gain": 0.641},
+        {"noise": {"colour": "white"}, "at_ms": 130, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.954},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0, 0.1], [66, 0.13, 0.45], [69, 0.13, 0.45], [74, 0.13, 0.45]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0511},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "at_ms": 130, "length_ms": 220, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 88}}, "gain": 0.356}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.stomp_start": {
+      "about": "Stomp: one leg goes up, and up",
+      "seed": 3986,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 180], [1, 420]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 300, "envelope": {"swell": {"top": 0.8, "sharp": 1}}, "gain": 0.222},
+        {"noise": {"colour": "pink"}, "length_ms": 300, "filters": [{"pass": "band", "hz": {"points": [[0, 200], [0.8, 700], [1, 200]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.8, "sharp": 1.6}}, "gain": 0.281, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.stomp_hit": {
+      "about": "Stomp: the ground jumps, and so do they: boomp... pip-pip-pip",
+      "seed": 38972,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 52]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 1105, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 170}}, "gain": 0.731},
+        {"tone": {"hz": {"points": [[0, 98]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 455, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 70}}, "gain": 0.324},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.438},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 350, "high_hz": 2600, "grain_ms": 11}, "at_ms": 30, "length_ms": 450, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 135}}, "gain": 1.31},
+        {"tone": {"hz": {"points": [[0, 330], [1, 680]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "at_ms": 120, "length_ms": 80, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.152},
+        {"tone": {"hz": {"points": [[0, 389.4], [1, 802.4]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "at_ms": 175, "length_ms": 80, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.15},
+        {"tone": {"hz": {"points": [[0, 459.492], [1, 946.832]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "at_ms": 230, "length_ms": 80, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.153},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 420, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.182},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 465, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.182},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 510, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.182}
+      ],
+      "drive": 1.4,
+      "room": {"seconds": 0.8, "size": 1.1, "damp": 0.45, "wet": 0.22},
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.grand_parade_start": {
+      "about": "Grand Parade: a roll, and the horns stand up",
+      "seed": 12683,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.207},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.261},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 45, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.226},
+        {"noise": {"colour": "white"}, "at_ms": 45, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.292},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 90, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.245},
+        {"noise": {"colour": "white"}, "at_ms": 90, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.464},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 135, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.264},
+        {"noise": {"colour": "white"}, "at_ms": 135, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.349},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 180, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.283},
+        {"noise": {"colour": "white"}, "at_ms": 180, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.307},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 225, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.302},
+        {"noise": {"colour": "white"}, "at_ms": 225, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.453},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 270, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.32},
+        {"noise": {"colour": "white"}, "at_ms": 270, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.41},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 315, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.339},
+        {"noise": {"colour": "white"}, "at_ms": 315, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.416},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 360, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.358},
+        {"noise": {"colour": "white"}, "at_ms": 360, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.517},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 405, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.377},
+        {"noise": {"colour": "white"}, "at_ms": 405, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.503},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[57, 0, 0.22], [62, 0.24, 0.5], [66, 0.24, 0.5], [69, 0.24, 0.5]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0487},
+        {"tone": {"hz": {"points": [[0, 76]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 470, "length_ms": 845, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 130}}, "gain": 0.552},
+        {"noise": {"colour": "white"}, "at_ms": 470, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.839}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.grand_parade_travel": {
+      "about": "Grand Parade goes by: little giants, all on the same foot, very pleased with themselves",
+      "seed": 7528,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.557},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.821},
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 325, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.557},
+        {"noise": {"colour": "white"}, "at_ms": 325, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.764},
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 650, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.557},
+        {"noise": {"colour": "white"}, "at_ms": 650, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.734},
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 975, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.557},
+        {"noise": {"colour": "white"}, "at_ms": 975, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.759},
+        {"struck": {"modes": [[1, 1, 0.07], [2.1, 0.5, 0.05], [3.6, 0.3, 0.03]]}, "notes": [[74, 0, 0]], "at_ms": 160, "gain": 0.0865, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.07], [2.1, 0.5, 0.05], [3.6, 0.3, 0.03]]}, "notes": [[74, 0, 0]], "at_ms": 485, "gain": 0.0857, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.07], [2.1, 0.5, 0.05], [3.6, 0.3, 0.03]]}, "notes": [[74, 0, 0]], "at_ms": 810, "gain": 0.0863, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.07], [2.1, 0.5, 0.05], [3.6, 0.3, 0.03]]}, "notes": [[74, 0, 0]], "at_ms": 1135, "gain": 0.0857, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0, 0.3], [66, 0.325, 0.3], [69, 0.65, 0.3], [66, 0.975, 0.3]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0963},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[86, 0, 0.15], [85, 0.1625, 0.15], [86, 0.325, 0.3], [90, 0.65, 0.15], [88, 0.8125, 0.15], [86, 0.975, 0.3]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.0969},
+        {"recipe": {"name": "music.shaker"}, "notes": [[60, 0, 0], [60, 0.1625, 0], [60, 0.325, 0], [60, 0.4875, 0], [60, 0.65, 0], [60, 0.8125, 0], [60, 0.975, 0], [60, 1.1375, 0]], "gain": 0.2, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 0}}
+      ],
+      "length_ms": 1300,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "war_drum.grand_parade_hit": {
+      "about": "Somebody is in the way of a parade: pardon me, bump",
+      "seed": 67099,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 325, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}}, "gain": 0.548},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "low", "hz": {"points": [[0, 1300], [1, 300]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 10, "decay_ms": 50}}, "gain": 0.173},
+        {"tone": {"hz": {"points": [[0, 420], [0.4, 800], [1, 380]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "at_ms": 60, "length_ms": 260, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.142},
+        {"grains": {"of": "noise", "per_second": 230, "low_hz": 1700, "high_hz": 4300, "grain_ms": 5}, "length_ms": 140, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 56}}, "gain": 0.178}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "war_drum.grand_parade_end": {
+      "about": "The parade turns the corner: tum, tum, tum-tum-tum, and one cymbal that is late",
+      "seed": 42745,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.469},
+        {"noise": {"colour": "white"}, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.8},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 200, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.413},
+        {"noise": {"colour": "white"}, "at_ms": 200, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.503},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 400, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.357},
+        {"noise": {"colour": "white"}, "at_ms": 400, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.37},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 500, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.3},
+        {"noise": {"colour": "white"}, "at_ms": 500, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.455},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 0.8, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 600, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.244},
+        {"noise": {"colour": "white"}, "at_ms": 600, "length_ms": 84, "filters": [{"pass": "band", "hz": 950, "q": 0.8}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 14}}, "gain": 0.315},
+        {"grains": {"of": "noise", "per_second": 300, "low_hz": 3000, "high_hz": 8000, "grain_ms": 60}, "at_ms": 820, "length_ms": 200, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 60}}, "gain": 0.197}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    }
+  }
+}

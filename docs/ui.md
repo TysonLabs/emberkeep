@@ -1621,7 +1621,9 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   dimmed. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
   a gold "Pick one!" pill while a Twist or the mastery waits; a click
-  shows that weapon at the right (the one in hand at first). ABILITIES
+  shows that weapon at the right (the one in hand at first). With a fifth weapon
+  (#469) the cards are rows: picture, name, "Lv n" and a gold dot for a pick that
+  waits. ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
@@ -1750,7 +1752,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
   "Holding" (gold outline) for the one in hand. A locked one has "Not yours
   yet" and "Quest: " with the name of the quest that gives it, or "Its quest
-  is still to come!". Its name is not told: finding it is the quest's. Hold
+  is still to come!". Its name is not told: finding it is the quest's. In the
+  training grounds a locked one that is built has **Try it here!** (Positive), or
+  "Trying it out!" (gold outline) while it is lent (#469). Hold
   it asks the server (SetWeapon); its Progress puts it in hand, and the best
   weapon of that type in the pack is held. Foot: "U / ESC Close · Quests give
   you new weapons · Level each one up on its own!".

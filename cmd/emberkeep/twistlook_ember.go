@@ -18,7 +18,7 @@ import (
 // twistSeen is what the server told of a spot or a shot for its Twist's
 // look.
 type twistSeen struct {
-	id     string     // the Twist's (weapons.json); "" for none
+	id     string     // the Twist's (data/weapons); "" for none
 	from   [3]float64 // where it was put
 	vel    [3]float64
 	follow bool
@@ -452,7 +452,7 @@ func drawFuse(s spotLook, u float64) {
 	})
 }
 
-// fuseRadius is how wide the Fuse's burst is, as weapons.json has it.
+// fuseRadius is how wide the Fuse's burst is, as its file has it.
 var fuseRadius = func() float64 {
 	if s := twistedSkill(progress.FireStaff, 2, 2); s != nil && s.Spot != nil && s.Spot.End != nil && s.Spot.End.Radius > 0 {
 		return s.Spot.End.Radius
@@ -487,7 +487,7 @@ func drawBang(s spotLook, u float64) {
 	})
 }
 
-// snowballRolls is how the Snowball Effect's ball goes, as weapons.json has
+// snowballRolls is how the Snowball Effect's ball goes, as its file has
 // it.
 var snowballRolls = func() combat.Rolls {
 	if s := twistedSkill(progress.FireStaff, 3, 2); s != nil && s.Shot != nil && s.Shot.Rolls != nil {

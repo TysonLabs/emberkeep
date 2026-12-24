@@ -15,7 +15,7 @@ func TestASecondSlamThrowsTheGroundOnce(t *testing.T) {
 		setNow(g, 100)
 		now := g.sclock.server(g.now())
 		at := g.player.Pos
-		g.spots = []proto.Spot{{ID: 4, Who: 2, Family: progress.SwordShield, Skill: 1, Twist: lookAt(progress.SwordShield, "aftershock"),
+		g.spots = []proto.Spot{{ID: 4, Who: 2, Family: progress.SwordShield, Skill: 1, Twist: spotShown(progress.SwordShield, "aftershock"),
 			At: at, Length: 3, Width: 3, Patch: true, From: now - late, Until: now - late + 0.5 + aroundFlash}}
 		g.secondSlams(now)
 		g.secondSlams(now + 0.45)

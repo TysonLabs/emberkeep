@@ -2,9 +2,11 @@ package combat
 
 import (
 	"encoding/json"
+	"io/fs"
 	"math"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -15,7 +17,11 @@ func TestTheBuiltInMixes(t *testing.T) {
 	want := "golden_arrow smoke_ring fire_whirl rolling_fire pop_goes_the_cloud special_delivery flock_of_arrows puddle_jump warm_blanket one_keeper_band"
 	var got []string
 	for _, m := range BuiltMixes() {
-		got = append(got, m.ID)
+		f, ok := progress.TypeByID(m.First.Weapon)
+		o, also := progress.TypeByID(m.Second.Weapon)
+		if ok && also && f < progress.Basics && o < progress.Basics {
+			got = append(got, m.ID)
+		}
 	}
 	if strings.Join(got, " ") != want {
 		t.Errorf("mixes %v", got)
@@ -29,6 +35,9 @@ func TestTheBuiltInMixes(t *testing.T) {
 	}
 	// A Twist keeps its skill's mixes.
 	for _, w := range families {
+		if w.twisted == nil {
+			continue // it has no Twists yet
+		}
 		for _, k := range w.twisted.skills {
 			for i := range w.Skills {
 				if o := &w.Skills[i]; o.ID == k.ID && len(BuiltMixes().With(w.Kind, o)) != len(BuiltMixes().With(w.Kind, &k)) {
@@ -39,25 +48,34 @@ func TestTheBuiltInMixes(t *testing.T) {
 	}
 }
 
-// changedMix gives the built-in file with one mix changed: null takes a
+// changedMix gives the game's own mixes with one changed: null takes a
 // field away.
-func changedMix(t *testing.T, id, change string) []byte {
+func changedMix(t *testing.T, id, change string) fstest.MapFS {
 	t.Helper()
-	b, err := data.Weapons.ReadFile(MixesFile)
+	var c map[string]any
+	if err := json.Unmarshal([]byte("{"+change+"}"), &c); err != nil {
+		t.Fatalf("not JSON: %s", change)
+	}
+	names, err := fs.Glob(data.Weapons, MixesDir+"/*.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var f map[string]any
-	var c map[string]any
-	if json.Unmarshal(b, &f) != nil || json.Unmarshal([]byte("{"+change+"}"), &c) != nil {
-		t.Fatalf("not JSON: %s", change)
-	}
-	for i, m := range f["mixes"].([]any) {
-		if m.(map[string]any)["id"] == id {
-			f["mixes"].([]any)[i] = merged(m.(map[string]any), c)
+	out := fstest.MapFS{}
+	for _, name := range names {
+		b, err := data.Weapons.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
 		}
+		if name == MixesDir+"/"+id+".json" {
+			var f map[string]any
+			if err := json.Unmarshal(b, &f); err != nil {
+				t.Fatal(err)
+			}
+			f["mix"] = merged(f["mix"].(map[string]any), c)
+			b, _ = json.Marshal(f)
+		}
+		out[name] = &fstest.MapFile{Data: b}
 	}
-	out, _ := json.Marshal(f)
 	return out
 }
 
@@ -65,7 +83,7 @@ func TestAWrongMixIsRefused(t *testing.T) {
 	for _, c := range []struct{ id, change, says string }{
 		{"golden_arrow", `"harm": 3`, "unknown field"},
 		{"golden_arrow", `"id": "Gold"`, "is not 3 to 32"},
-		{"golden_arrow", `"id": "smoke_ring"`, "used twice"},
+		{"golden_arrow", `"id": "smoke_ring"`, "named after its mix"},
 		{"golden_arrow", `"name": ""`, "name"},
 		{"golden_arrow", `"line": "` + strings.Repeat("a", 61) + `"`, "one short sentence"},
 		{"golden_arrow", `"burn": null`, "does 0 things"},
@@ -102,12 +120,12 @@ func TestAWrongMixIsRefused(t *testing.T) {
 		{"one_keeper_band", `"second": {"skills": ["raise_shield"]}`, "not a dash"},
 		{"one_keeper_band", `"first": {"weapon": "ember_censer", "skills": ["warm_glow"]}`, "lies on the ground"},
 	} {
-		_, err := ReadMixes("mixes.json", changedMix(t, c.id, c.change), families)
-		if err == nil || !strings.Contains(err.Error(), c.says) {
-			t.Errorf("%s with %s: %v, want %q", c.id, c.change, err, c.says)
+		ms, errs := ReadMixes(changedMix(t, c.id, c.change), families)
+		if len(errs) == 0 || !strings.Contains(errs[0].Error(), c.says) || ms.Of(c.id) != nil {
+			t.Errorf("%s with %s: %v, want %q", c.id, c.change, errs, c.says)
 		}
 	}
-	if _, err := ReadMixes("mixes.json", []byte(`{"$schema_version": 2, "mixes": []}`), families); err == nil {
+	if _, errs := ReadMixes(fstest.MapFS{"weapons/mixes/a.json": {Data: []byte(`{"$schema_version": 1, "mixes": []}`)}}, families); len(errs) != 1 {
 		t.Error("another version was read")
 	}
 }
@@ -115,14 +133,22 @@ func TestAWrongMixIsRefused(t *testing.T) {
 // A mix of a weapon that is planned waits for it: it is checked as far as
 // it can be, and is no mix of the game yet.
 func TestAMixOfAPlannedWeaponWaits(t *testing.T) {
-	ms, err := ReadMixes("mixes.json", changedMix(t, "puddle_jump", `"first": {"weapon": "frost_staff", "skills": ["frost_path"]}`), families)
-	if err != nil {
-		t.Fatal(err)
+	planned := progress.Type(0)
+	for planned < progress.Types && planned.Built() {
+		planned++
+	}
+	if planned == progress.Types {
+		t.Skip("every weapon is built")
+	}
+	first := `"first": {"weapon": "` + planned.ID() + `", "skills": ["its_own"]}`
+	ms, errs := ReadMixes(changedMix(t, "puddle_jump", first), families)
+	if len(errs) > 0 {
+		t.Fatal(errs)
 	}
 	if ms.Of("puddle_jump") != nil || len(ms) != len(BuiltMixes())-1 {
 		t.Errorf("%d mixes, and puddle_jump %v", len(ms), ms.Of("puddle_jump"))
 	}
-	if _, err := ReadMixes("mixes.json", changedMix(t, "puddle_jump", `"first": {"weapon": "frost_staff", "skills": ["frost_path"]}, "more": 1`), families); err == nil {
+	if _, errs := ReadMixes(changedMix(t, "puddle_jump", first+`, "more": 1`), families); len(errs) == 0 {
 		t.Error("its numbers were not checked")
 	}
 }

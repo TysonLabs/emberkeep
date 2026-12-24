@@ -73,6 +73,8 @@ type shotMix struct {
 	left  int
 	by    *player
 	given map[*thing]bool
+	// kick is how high it throws who it hits (#469: Rocket Boot).
+	kick float64
 }
 
 // blanket is a ward that does not run out while its keeper stays on a
@@ -107,7 +109,7 @@ func (s *Server) mixable(m *combat.Mix, k castKey, g *spot, at float64) bool {
 		!g.by.here || g.by.in != g.in || g.skill.Spot.Friendly() != (m.Mend > 0 || m.WardWaits) || k == g.cast() {
 		return false
 	}
-	if m.Burn != nil {
+	if m.Burn != nil || m.Longer > 0 {
 		return true
 	}
 	c := s.mixCastOf(k)
@@ -156,7 +158,7 @@ func (s *Server) mixed(m *combat.Mix, k castKey, g *spot, pos [3]float64, at flo
 	with := k.by
 	if g != nil {
 		with = g.by
-		if m.Burn == nil {
+		if m.Burn == nil && m.Longer == 0 {
 			c.spot, g.mixed = g, k
 		}
 	}
@@ -231,6 +233,9 @@ func (s *Server) giveLeft(by *player, given map[*thing]bool, left int, at float6
 // mixBlow lets a blow that has hit go through what lies on its ground
 // (fight.go's hit). Shots mix as they fly (mixShot).
 func (s *Server) mixBlow(p *player, b blow) {
+	if s.kickBlow(p, b) {
+		return // #469: a Twist's boot, that is no shot
+	}
 	if area, ok := s.blowGround(p, b); ok && s.mixOn(b.cast(p), b.skill, area, b.lands) {
 		return
 	}
@@ -388,6 +393,8 @@ func (s *Server) mixShot(f *shot) bool {
 				f.mix.by = g.by
 				s.retell(f, m, at)
 				s.giveLeft(g.by, f.mix.given, f.mix.left, at, nil)
+			case m.Kick != nil:
+				s.kickOn(m, k, g, f, at) // #469: Rocket Boot (weapon_crossbow.go)
 			case m.Mend > 0:
 				if s.carries(f, m, g, at) {
 					return true
@@ -484,6 +491,9 @@ func (s *Server) mixHits(f *shot, t *thing, at float64) {
 			s.defeat(t, at)
 			return
 		}
+	}
+	if x.kick > 0 {
+		s.toss(t, x.kick, at)
 	}
 	if x.burn == nil || slices.ContainsFunc(s.burns, func(b *burn) bool { return b.t == t && b.mix == x.burnOf && b.left > 0 }) {
 		return

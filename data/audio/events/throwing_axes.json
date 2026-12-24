@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "throwing_axes.toss_start": {"recipe": "throwing_axes.toss_start", "group": "effects", "variations": 4, "gain": 0.35, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.toss_travel": {"recipe": "throwing_axes.toss_travel", "group": "effects", "variations": 1, "gain": 0.2, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "throwing_axes.toss_hit": {"recipe": "throwing_axes.toss_hit", "group": "effects", "variations": 5, "gain": 0.88, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "throwing_axes.toss_end": {"recipe": "throwing_axes.toss_end", "group": "effects", "variations": 4, "gain": 0.64, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.come_back_start": {"recipe": "throwing_axes.come_back_start", "group": "effects", "variations": 3, "gain": 0.14, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.come_back_travel": {"recipe": "throwing_axes.come_back_travel", "group": "effects", "variations": 1, "gain": 0.24, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "throwing_axes.come_back_hit": {"recipe": "throwing_axes.come_back_hit", "group": "effects", "variations": 6, "gain": 0.57, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "throwing_axes.come_back_end": {"recipe": "throwing_axes.come_back_end", "group": "effects", "variations": 3, "gain": 0.37, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.sidestep_toss_start": {"recipe": "throwing_axes.sidestep_toss_start", "group": "effects", "variations": 3, "gain": 0.23, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.chop_chop_start": {"recipe": "throwing_axes.chop_chop_start", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.chop_chop_hit": {"recipe": "throwing_axes.chop_chop_hit", "group": "effects", "variations": 6, "gain": 1.1, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "throwing_axes.bouncer_start": {"recipe": "throwing_axes.bouncer_start", "group": "effects", "variations": 3, "gain": 0.29, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.bouncer_travel": {"recipe": "throwing_axes.bouncer_travel", "group": "effects", "variations": 1, "gain": 0.25, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "throwing_axes.bouncer_hit_1": {"recipe": "throwing_axes.bouncer_hit_1", "group": "effects", "variations": 2, "gain": 0.71, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "throwing_axes.bouncer_hit_2": {"recipe": "throwing_axes.bouncer_hit_2", "group": "effects", "variations": 2, "gain": 0.75, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "throwing_axes.bouncer_hit_3": {"recipe": "throwing_axes.bouncer_hit_3", "group": "effects", "variations": 2, "gain": 0.94, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "throwing_axes.bouncer_hit_4": {"recipe": "throwing_axes.bouncer_hit_4", "group": "effects", "variations": 2, "gain": 0.83, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "throwing_axes.bouncer_end": {"recipe": "throwing_axes.bouncer_end", "group": "effects", "variations": 3, "gain": 0.18, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.kitchen_storm_start": {"recipe": "throwing_axes.kitchen_storm_start", "group": "effects", "variations": 3, "gain": 0.37, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "throwing_axes.kitchen_storm_loop": {"recipe": "throwing_axes.kitchen_storm_loop", "group": "effects", "variations": 1, "gain": 0.44, "distance": {"near": 3, "far": 35}, "loop": true, "most": 6, "priority": 40},
+    "throwing_axes.kitchen_storm_hit": {"recipe": "throwing_axes.kitchen_storm_hit", "group": "effects", "variations": 6, "gain": 0.68, "distance": {"near": 5, "far": 70}, "gap_ms": 60, "priority": 50},
+    "throwing_axes.kitchen_storm_end": {"recipe": "throwing_axes.kitchen_storm_end", "group": "effects", "variations": 3, "gain": 0.86, "distance": {"near": 4, "far": 70}, "priority": 50}
+  }
+}

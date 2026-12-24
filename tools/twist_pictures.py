@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 """Cuts the pictures of the Twists' choice screen (#477) from the combat
 storyboards: one panel for each Twist and mastery, named by its id in
-data/weapons/weapons.json.
+data/weapons/*.json.
 
-    python3 tools/twist_pictures.py
+    python3 tools/twist_pictures.py              every picture
+    python3 tools/twist_pictures.py great-axe    those of one weapon
 
 It needs Pillow, with WebP. It writes cmd/emberkeep/art/twists/*.jpg; the
-same boards give the same pictures. A new board: change PANELS.
+same boards give the same pictures. A later weapon's panels are in a file of
+its own, tools/twists/<weapon>.json, with what the four lists below have for
+the first four (docs/weapons.md):
+
+    {"rows": [184, 592, 1000, 1409],
+     "panels": [["fork", 1, "slosh", 3], …],
+     "mastery": ["the_biggest_spoon", 494]}
 """
+import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -25,7 +34,6 @@ ROWS = {
     "bow": (184, 619, 1052, 1486),
     "fire-staff": (184, 592, 1000, 1409),
     "ember-censer": (184, 592, 1026, 1460),
-    "herb-satchel": (184, 619, 1052, 1486),
 }
 # The panel (from 0) that shows each choice best.
 PANELS = {
@@ -33,7 +41,6 @@ PANELS = {
     "bow": (("following_cloud", 1, "downpour", 3), ("parting_gift", 1, "eagle_hop", 2), ("boomerangs", 0, "fan_of_five", 3), ("ricochet", 1, "light_path", 3)),
     "fire-staff": (("creeping_fire", 1, "popcorn", 3), ("hoop", 1, "rocket", 2), ("fire_curtain", 1, "fuse", 3), ("three_little_fires", 0, "snowball_effect", 3)),
     "ember-censer": (("walking_ring", 1, "late_bloom", 3), ("pass_it_on", 0, "pocket_ember", 3), ("pop", 1, "keep_warm", 3), ("giggle_smoke", 1, "pea_soup", 2)),
-    "herb-satchel": (("one_for_the_road", 0, "walking_teapot", 3), ("two_straws", 1, "hiccups", 2), ("it_clings", 1, "aaa_choo", 3), ("group_hug", 1, "after_you", 3)),
 }
 # The masteries: the right one of the two big panels at the foot of the
 # weapon's second board, and how tall it is there.
@@ -42,8 +49,14 @@ MASTERIES = {
     "bow": ("encore", 600),
     "fire-staff": ("star_family", 494),
     "ember-censer": ("good_morning", 494),
-    "herb-satchel": ("the_whole_garden", 600),
 }
+
+
+def later():
+    """Adds the later weapons' own files to the lists."""
+    for path in sorted((ROOT / "tools" / "twists").glob("*.json")):
+        w = json.loads(path.read_text())
+        ROWS[path.stem], PANELS[path.stem], MASTERIES[path.stem] = w["rows"], w["panels"], w["mastery"]
 
 
 def keep(board, box, name):
@@ -59,7 +72,11 @@ def keep(board, box, name):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    later()
+    only = sys.argv[1:]
     for weapon, rows in PANELS.items():
+        if only and weapon not in only:
+            continue
         with Image.open(BOARDS / f"{weapon}-twists.webp") as f:
             board = f.convert("RGB")
         for top, (a, ap, b, bp) in zip(ROWS[weapon], rows):

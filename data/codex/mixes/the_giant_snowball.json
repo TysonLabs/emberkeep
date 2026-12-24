@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "the_giant_snowball",
+      "name": "The Giant Snowball",
+      "icon": "flame",
+      "chips": ["Frost Staff", "Sling"],
+      "summary": "It picks up snow, and passengers.",
+      "body": "Roll the Giant Marble down a Frost Path. It grows twice as big and carries small enemies along.",
+      "mix": {"first": {"weapon": "frost_staff", "skills": ["frost_path"]}, "second": {"weapon": "sling", "skills": ["giant_marble"]}},
+      "unlock": {"type": "find_mix", "target": "the_giant_snowball"},
+      "locked_hint": "Roll something round where it is cold.",
+      "order": 9
+    }
+  ]
+}

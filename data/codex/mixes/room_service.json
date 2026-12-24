@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "room_service",
+      "name": "Room Service",
+      "icon": "flame",
+      "chips": ["Herb Satchel", "Throwing Axes"],
+      "summary": "Tea for everyone. Please return the lids.",
+      "body": "Start a Kitchen Storm beside the Tea Time teapot. Each lid carries one cup to one friend.",
+      "mix": {"first": {"weapon": "herb_satchel", "skills": ["tea_time"]}, "second": {"weapon": "throwing_axes", "skills": ["kitchen_storm"]}},
+      "unlock": {"type": "find_mix", "target": "room_service"},
+      "locked_hint": "Somebody left the lids by the teapot.",
+      "order": 13
+    }
+  ]
+}

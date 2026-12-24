@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "rolling_fire",
+      "name": "Rolling Fire",
+      "icon": "flame",
+      "chips": ["Fire Staff", "Sword & Shield"],
+      "summary": "A line of fire that got out of bed.",
+      "body": "Shove a Flame Line with Shield Slam. The fire curls up like a wave and rolls on past the end of its line.",
+      "mix": {"first": {"weapon": "fire_staff", "skills": ["flame_line"]}, "second": {"weapon": "sword_shield", "skills": ["shield_slam"]}},
+      "unlock": {"type": "find_mix", "target": "rolling_fire"},
+      "locked_hint": "A line of fire is sleeping. Give it a good shove.",
+      "order": 4
+    }
+  ]
+}

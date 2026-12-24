@@ -11,7 +11,7 @@ A warm lantern that looks after people. It swings, whirls, is hugged, is blown o
 
 ## Skills
 
-Sizes, heals and waits are as built (`data/weapons/weapons.json`). The skills need no new game code, only new clips and stronger effects.
+Sizes, heals and waits are as built (`data/weapons`). The skills need no new game code, only new clips and stronger effects.
 
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
 |---|---|---|---|---|---|---|---|

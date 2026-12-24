@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "war_drum.boom_start": {"recipe": "war_drum.boom_start", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.boom_hit": {"recipe": "war_drum.boom_hit", "group": "effects", "variations": 4, "gain": 0.57, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "war_drum.boom_beat_hit": {"recipe": "war_drum.boom_beat_hit", "group": "effects", "variations": 4, "gain": 0.62, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "war_drum.march_start": {"recipe": "war_drum.march_start", "group": "effects", "variations": 2, "gain": 0.52, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.march_loop": {"recipe": "war_drum.march_loop", "group": "effects", "variations": 1, "gain": 0.58, "distance": {"near": 5, "far": 35}, "loop": true, "most": 6, "priority": 45},
+    "war_drum.march_end": {"recipe": "war_drum.march_end", "group": "effects", "variations": 3, "gain": 0.24, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.back_off_start": {"recipe": "war_drum.back_off_start", "group": "effects", "variations": 3, "gain": 0.31, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.back_off_hit": {"recipe": "war_drum.back_off_hit", "group": "effects", "variations": 3, "gain": 0.71, "distance": {"near": 5, "far": 70}, "priority": 50, "duck": 0.15},
+    "war_drum.drum_roll_start": {"recipe": "war_drum.drum_roll_start", "group": "effects", "variations": 3, "gain": 0.47, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.drum_roll_loop": {"recipe": "war_drum.drum_roll_loop", "group": "effects", "variations": 1, "gain": 0.48, "distance": {"near": 5, "far": 35}, "loop": true, "most": 6, "priority": 45},
+    "war_drum.drum_roll_hit": {"recipe": "war_drum.drum_roll_hit", "group": "effects", "variations": 3, "gain": 0.21, "distance": {"near": 5, "far": 25}, "gap_ms": 200, "priority": 50},
+    "war_drum.drum_roll_end": {"recipe": "war_drum.drum_roll_end", "group": "effects", "variations": 3, "gain": 0.47, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.stomp_start": {"recipe": "war_drum.stomp_start", "group": "effects", "variations": 3, "gain": 0.26, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.stomp_hit": {"recipe": "war_drum.stomp_hit", "group": "effects", "variations": 3, "gain": 0.7, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "war_drum.grand_parade_start": {"recipe": "war_drum.grand_parade_start", "group": "effects", "variations": 2, "gain": 0.65, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "war_drum.grand_parade_travel": {"recipe": "war_drum.grand_parade_travel", "group": "effects", "variations": 1, "gain": 0.83, "distance": {"near": 8, "far": 90}, "loop": true, "most": 3, "priority": 55},
+    "war_drum.grand_parade_hit": {"recipe": "war_drum.grand_parade_hit", "group": "effects", "variations": 5, "gain": 0.76, "distance": {"near": 5, "far": 70}, "gap_ms": 50, "priority": 50},
+    "war_drum.grand_parade_end": {"recipe": "war_drum.grand_parade_end", "group": "effects", "variations": 3, "gain": 0.39, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

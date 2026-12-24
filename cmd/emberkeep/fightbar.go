@@ -101,6 +101,9 @@ func waitSeconds(left float64) int {
 // of shaking the slot.
 func (g *game) skillAction(sl fightSlot, still bool) ui.Action {
 	left, share := g.fight.Waiting(sl.skill)
+	if _, ok := g.fight.Pressing(sl.skill); ok {
+		left, share = 0, 0 // it may be pressed again now (#469)
+	}
 	_, aimed := g.fight.Aimed()
 	flash := g.refused.flashing(sl.skill)
 	return ui.Action{

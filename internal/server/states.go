@@ -138,7 +138,7 @@ func (s *Server) pin(t *thing, until float64) {
 // physics ticks (combat.MoveStep).
 func (s *Server) charge(p *player, b blow) {
 	m := b.skill.Move
-	if m.Back {
+	if m.Back || m.Trap != nil || m.Ready > 0 {
 		s.leapt(p, b) // #481
 	}
 	if m.Back || b.skill.Harm <= 0 {
@@ -151,7 +151,7 @@ func (s *Server) charge(p *player, b blow) {
 	if _, at, blocked := solidBetween(s.blocksOf(p.in), from, to); blocked {
 		length *= at // it stops at a wall
 	}
-	area := s.mixDash(p, b, combat.Area{Form: combat.Strip, At: b.from, Length: length, Width: b.skill.Act.Wide, Facing: b.yaw}) // #484
+	area := s.mixDash(p, b, combat.Area{Form: combat.Strip, At: b.from, Length: length, Width: b.skill.Across(), Facing: b.yaw}) // #484
 	var beaten []*thing
 	for _, t := range s.things {
 		if !s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {

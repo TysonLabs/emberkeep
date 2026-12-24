@@ -15,10 +15,12 @@ func TestSkillWeaponRowsFitEveryBuiltType(t *testing.T) {
 		pane := paneRect(1280, screenTall)
 		roomTall := pane.H - rpgHead - 16 - rpgFoot - 12
 		listTall := roomTall - rpgSecHead - rpgSecPad
-		rh := talentWeaponRowHeight(listTall)
-		bottom := float32(progress.Types)*rh + float32(progress.Types-1)*talentWeaponGap
-		if rh <= 0 || bottom > listTall+0.01 {
-			t.Errorf("at %.0f px tall, %d weapon rows use %.1f of the %.1f panel", screenTall, progress.Types, bottom, listTall)
+		for rows := 1; rows <= int(progress.Types); rows++ {
+			rh := talentWeaponRowHeight(listTall, rows)
+			bottom := float32(rows)*rh + float32(rows-1)*talentGap(rows)
+			if rh < float32(ui.Body)+2 || bottom > listTall+0.01 {
+				t.Errorf("at %.0f px tall, %d weapon rows of %.1f use %.1f of the %.1f panel", screenTall, rows, rh, bottom, listTall)
+			}
 		}
 	}
 }

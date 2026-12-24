@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/audio"
@@ -28,6 +27,8 @@ type showSound struct {
 	ends    string // the event of its end, for a Twist's; an effect of a skill finds its own
 	seen    bool
 	stopped bool
+	later   bool   // a later weapon's (audio_later.go)
+	row     string // what it began with, which may be one of a row
 }
 
 // startsAs says what an effect's first moment is called. Most begin with
@@ -45,8 +46,11 @@ func startsAs(name string) string {
 
 // showSounds hears the effects of the skills: each begins, goes on and ends
 // as it is seen to.
-func (d *director) showSounds(v volley) {
+func (d *director) showSounds(g *game, v volley) {
 	for _, s := range v.shots {
+		if s.mix == "" && d.laterShot(g, s) {
+			continue
+		}
 		name := shotAbility(s.family, s.skill)
 		if lookOf(s.family, s.skill).pin != "" {
 			name = "snare"
@@ -70,6 +74,10 @@ func (d *director) showSounds(v volley) {
 		}
 	}
 	for _, s := range v.spots {
+		if d.laterSpot(g, s) {
+			d.twistSpot(s, "")
+			continue
+		}
 		name := spotAbility(s)
 		if d.twistSpot(s, name) {
 			continue
@@ -118,7 +126,9 @@ func (d *director) showSounds(v volley) {
 			sh.seen = false
 			continue
 		}
-		if sh.ends != "" {
+		if sh.later {
+			d.laterGone(g, sh)
+		} else if sh.ends != "" {
 			d.cue(sh.ends, sh.pos)
 		} else if !k.shot {
 			d.may(ofSkill(k.name, "_end"), sh.pos)
@@ -129,19 +139,7 @@ func (d *director) showSounds(v volley) {
 
 // show keeps an effect and its loop going for this frame.
 func (d *director) show(k showKey, pos [3]float64, loop string, on bool) *showSound {
-	sh := d.shows[k]
-	if sh == nil {
-		sh = &showSound{}
-		if e := ofSkill(k.name, loop); d.out.Has(e) {
-			sh.event, sh.loop = e, fmt.Sprintf("%s %d %v", k.name, k.id, k.shot)
-		}
-		d.shows[k] = sh
-	}
-	sh.pos, sh.seen = pos, true
-	if on && sh.loop != "" {
-		d.out.Loop(sh.loop, sh.event, pos, 1)
-	}
-	return sh
+	return d.showAs(k, ofSkill(k.name, loop), pos, on)
 }
 
 // may plays an event if there is one: a name put together from an effect's.

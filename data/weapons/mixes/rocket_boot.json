@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 14,
+  "mix": {
+    "id": "rocket_boot",
+    "name": "Rocket Boot",
+    "line": "Through the fire and off it goes!",
+    "first": {"weapon": "fire_staff", "skills": ["burning_ground"]},
+    "second": {"weapon": "crossbow", "skills": ["the_other_boot"]},
+    "kick": {"farther": 2, "toss_blocks": 2.5}
+  }
+}

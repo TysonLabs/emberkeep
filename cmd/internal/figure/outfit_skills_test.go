@@ -17,8 +17,8 @@ import (
 )
 
 // The bodies of the skills of the Herb Satchel, the Frost Staff, the Great
-// Axe and the War Drum (#469). Their clips wait in later/ beside the
-// stances. The sheets are drawn by the processor, with no window:
+// Axe and the War Drum (#469). Their clips are in data/animation.
+// The sheets are drawn by the processor, with no window:
 //
 //	OUTFIT_SKILL_SHEETS=/tmp/sheets go test -run TestDrawOutfitSkillSheets ./cmd/internal/figure
 

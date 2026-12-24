@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "the_long_slide",
+      "name": "The Long Slide",
+      "icon": "flame",
+      "chips": ["Frost Staff", "Sword & Shield"],
+      "summary": "Twice as far, and half as much steering.",
+      "body": "Use Shield Charge on a Frost Path. You slide twice as far!",
+      "mix": {"first": {"weapon": "frost_staff", "skills": ["frost_path"]}, "second": {"weapon": "sword_shield", "skills": ["shield_charge"]}},
+      "unlock": {"type": "find_mix", "target": "the_long_slide"},
+      "locked_hint": "Run on the ice behind your shield. Can you stop?",
+      "order": 7
+    }
+  ]
+}

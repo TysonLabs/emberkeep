@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "twin_daggers.quick_cuts_start": {"recipe": "twin_daggers.quick_cuts_start", "group": "effects", "variations": 5, "gain": 0.36, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.quick_cuts_hit": {"recipe": "twin_daggers.quick_cuts_hit", "group": "effects", "variations": 6, "gain": 0.87, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "twin_daggers.behind_you_start": {"recipe": "twin_daggers.behind_you_start", "group": "effects", "variations": 3, "gain": 0.27, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.behind_you_hit": {"recipe": "twin_daggers.behind_you_hit", "group": "effects", "variations": 4, "gain": 0.85, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "twin_daggers.slip_away_start": {"recipe": "twin_daggers.slip_away_start", "group": "effects", "variations": 3, "gain": 0.41, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.slip_away_loop": {"recipe": "twin_daggers.slip_away_loop", "group": "effects", "variations": 1, "gain": 0.09, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "twin_daggers.slip_away_hit": {"recipe": "twin_daggers.slip_away_hit", "group": "effects", "variations": 3, "gain": 0.62, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "twin_daggers.slip_away_end": {"recipe": "twin_daggers.slip_away_end", "group": "effects", "variations": 3, "gain": 0.22, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.little_boo_start": {"recipe": "twin_daggers.little_boo_start", "group": "effects", "variations": 3, "gain": 0.13, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.little_boo_loop": {"recipe": "twin_daggers.little_boo_loop", "group": "effects", "variations": 1, "gain": 0.08, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "twin_daggers.little_boo_hit": {"recipe": "twin_daggers.little_boo_hit", "group": "effects", "variations": 5, "gain": 0.43, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "twin_daggers.little_boo_end": {"recipe": "twin_daggers.little_boo_end", "group": "effects", "variations": 3, "gain": 0.092, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.button_toss_start": {"recipe": "twin_daggers.button_toss_start", "group": "effects", "variations": 3, "gain": 0.33, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.button_toss_hit": {"recipe": "twin_daggers.button_toss_hit", "group": "effects", "variations": 3, "gain": 0.39, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "twin_daggers.button_toss_loop": {"recipe": "twin_daggers.button_toss_loop", "group": "effects", "variations": 1, "gain": 0.15, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "twin_daggers.button_slip_hit": {"recipe": "twin_daggers.button_slip_hit", "group": "effects", "variations": 4, "gain": 0.4, "distance": {"near": 5, "far": 70}, "gap_ms": 80, "priority": 50},
+    "twin_daggers.button_toss_end": {"recipe": "twin_daggers.button_toss_end", "group": "effects", "variations": 3, "gain": 0.2, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.burglars_dance_start": {"recipe": "twin_daggers.burglars_dance_start", "group": "effects", "variations": 3, "gain": 0.45, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "twin_daggers.burglars_dance_hit": {"recipe": "twin_daggers.burglars_dance_hit", "group": "effects", "variations": 5, "gain": 1, "distance": {"near": 5, "far": 70}, "gap_ms": 60, "priority": 50},
+    "twin_daggers.burglars_dance_end": {"recipe": "twin_daggers.burglars_dance_end", "group": "effects", "variations": 3, "gain": 0.53, "distance": {"near": 4, "far": 45}, "priority": 50}
+  }
+}

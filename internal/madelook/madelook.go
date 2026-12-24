@@ -24,14 +24,25 @@ import (
 // across the hand, y along the weapon away from it, z its thickness.
 type Box [3]int
 
-// boxes are the parts of each type's look. New types get theirs when they
-// are built; a type with none has no looks.
+// boxes are the parts of each type's look; a type with none has no looks. A
+// later weapon adds its own from a file named after it (boxesOf, #469).
 var boxes = [progress.AllTypes][]Box{
 	progress.SwordShield: {{26, 40, 12}, {28, 28, 8}}, // the blade, and the shield
 	progress.Bow:         {{14, 84, 6}},
 	progress.FireStaff:   {{20, 28, 20}}, // the head
 	progress.EmberCenser: {{18, 20, 18}}, // the pot
-	progress.HerbSatchel: {{10, 26, 6}},  // the trowel (#468)
+}
+
+// boxesOf gives a later weapon the parts of its look, from its own file
+// internal/madelook/<id>.go:
+//
+//	var _ = boxesOf(progress.GreatAxe, Box{30, 40, 12})
+func boxesOf(t progress.Type, parts ...Box) bool {
+	if boxes[t] != nil || len(parts) == 0 {
+		panic("the boxes of " + t.ID() + " are given once")
+	}
+	boxes[t] = parts
+	return true
 }
 
 // Boxes gives the box of each part of a type's look, none when it has no

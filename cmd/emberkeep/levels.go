@@ -92,7 +92,7 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	for level := old.Level + 1; level <= now.Level; level++ {
 		out = append(out, levelUp{words: fmt.Sprintf("Keeper Level %d!", level), more: keeperLevelGives(t), keeper: true})
 	}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		was, is := old.Weapons[f].Level, now.Weapons[f].Level
 		before := old
 		for level := was + 1; level <= is; level++ {
@@ -195,8 +195,6 @@ func weaponIcon(f progress.Type) ui.Icon {
 		return ui.IconFlame
 	case progress.EmberCenser:
 		return ui.IconFriends
-	case progress.HerbSatchel:
-		return ui.IconSatchel
 	}
 	return ui.IconSword
 }
@@ -242,7 +240,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 	if b.keeper {
 		drawStar(k.Scale(), ix+icon/2, iy+icon/2, icon/2, ink)
 	} else {
-		k.Icon(ix, iy, icon, weaponIcon(b.family), ink)
+		drawWeaponIcon(k, ix, iy, icon, b.family, ink)
 	}
 	if b.more == "" {
 		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Display, ink)
@@ -329,11 +327,22 @@ type skillsView struct {
 
 const talentWeaponGap = 8
 
-// talentWeaponRowHeight fits every built weapon in the left side of Talents
-// & Abilities. The list used to have four weapons; Herb Satchel made the
-// hard-coded four-row division put its fifth row below the panel.
-func talentWeaponRowHeight(tall float32) float32 {
-	return min(92, (tall-float32(progress.Types-1)*talentWeaponGap)/float32(progress.Types))
+// talentDetail is the least height of a row of the list with a weapon's
+// experience in it. Lower rows have its name and its level alone (talentRow).
+const talentDetail = 62
+
+// talentGap is the gap between two rows: a long list has a small one.
+func talentGap(rows int) float32 {
+	if rows > 8 {
+		return 3
+	}
+	return talentWeaponGap
+}
+
+// talentWeaponRowHeight fits so many weapons in the left side of Talents
+// & Abilities, however many a keeper has.
+func talentWeaponRowHeight(tall float32, rows int) float32 {
+	return min(92, (tall-float32(rows-1)*talentGap(rows))/float32(rows))
 }
 
 // drawTalents draws Talents & Abilities (K): the four weapons at the
@@ -370,9 +379,10 @@ func (s *scene) drawTalents(g *game) {
 	// The weapons.
 	lw := min(280, room.W*0.27)
 	list := s.section(ui.Rect{X: room.X, Y: room.Y, W: lw, H: room.H}, "YOUR WEAPONS", "", "Pick one to see")
-	rh := talentWeaponRowHeight(list.H)
-	for f := progress.Type(0); f < progress.Types; f++ {
-		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+talentWeaponGap), W: list.W, H: rh}
+	types := talentTypes(c)
+	rh := talentWeaponRowHeight(list.H, len(types))
+	for i, f := range types {
+		r := ui.Rect{X: list.X, Y: list.Y + float32(i)*(rh+talentGap(len(types))), W: list.W, H: rh}
 		used, over := k.Pressed(r, true)
 		on := f == v.family
 		edge, width := ui.Border, float32(ui.BorderWidth)
@@ -383,9 +393,16 @@ func (s *scene) drawTalents(g *game) {
 			width = 2
 		}
 		k.Box(r, ui.PanelRaised, edge, width)
+		if rh < talentDetail {
+			s.talentRow(r, f, c.Weapons[f].Level, len(combat.Of(f).Due(t, c)) > 0) // #469
+			if used {
+				v.family, v.chosen = f, true
+			}
+			continue
+		}
 		side := min(rh-20, 48)
 		k.Box(ui.Rect{X: r.X + 8, Y: r.Y + (rh-side)/2, W: side, H: side}, ui.Panel, ui.Border, 1)
-		k.Icon(r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, weaponIcon(f), ui.Gold)
+		drawWeaponIcon(k, r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, f, ui.Gold)
 		x := r.X + 8 + side + 10
 		wide := r.X + r.W - 8 - x
 		nameW := wide
@@ -420,6 +437,35 @@ func (s *scene) drawTalents(g *game) {
 	tr := ui.Rect{X: x, Y: ab.Y + ab.H + 12, W: wide}
 	tr.H = room.Y + room.H - tr.Y
 	s.drawTwists(g, tr, f)
+}
+
+// talentTypes gives the weapons the Talents & Abilities list has: the four
+// basic ones, and each later one the keeper has (#469).
+func talentTypes(c progress.Character) (out []progress.Type) {
+	for _, f := range progress.AllBuilt() {
+		if f < progress.Basics || c.Has(f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// talentRow draws a weapon's row where there are many: its shape,
+// its name and its level on one line, and a gold dot while a pick waits.
+func (s *scene) talentRow(r ui.Rect, f progress.Type, level int, due bool) {
+	k := s.hud
+	side := min(r.H-8, 32)
+	drawWeaponIcon(k, r.X+8, r.Y+(r.H-side)/2, side, f, ui.Gold)
+	words := fmt.Sprintf("Lv %d", level)
+	right := r.X + r.W - 10 - k.Measure(words, ui.Small, ui.Strong)
+	k.Label(right, r.Y+(r.H-float32(ui.Small))/2, words, ui.Small, ui.Strong, ui.TextDim)
+	x := r.X + 8 + side + 10
+	wide := right - 10 - x
+	if due {
+		wide -= 16
+		k.Dot(right-16, r.Y+r.H/2-4, 8, ui.WarmGold, ui.WarmGold, 0)
+	}
+	k.Label(x, r.Y+(r.H-float32(ui.Body))/2, fitIn(k, combat.Of(f).Name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
 }
 
 // levelChip draws a Twist row's "Level n": gold while a pick waits there,
@@ -495,7 +541,7 @@ func comingSkill(k *ui.Kit, r ui.Rect, level int) {
 // talentsDue says whether a Twist or a mastery waits to be picked, for any
 // weapon: the Talents & Abilities button shows its gold dot (#337).
 func talentsDue(c progress.Character, t *progress.Tuning) bool {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if len(combat.Of(f).Due(t, c)) > 0 {
 			return true
 		}

@@ -36,7 +36,7 @@ func TestANewKeeperStartsBare(t *testing.T) {
 	ann := join(t, s, "Ann")
 	p := s.at(ann.who)
 	if p.char != progress.New() || weapons(p.kit) != progress.Basics {
-		t.Errorf("a new keeper with AllWeapons has %+v", p.char)
+		t.Errorf("a new keeper with Armed has %+v", p.char)
 	}
 	_, _, q := bare(t)
 	if q.char.Hand != progress.NoWeapon || weapons(q.kit) != 0 || q.kit.Worn[gear.Weapon] != 0 || q.kit.Worn[gear.Head] == 0 || q.char.Has(progress.SwordShield) {

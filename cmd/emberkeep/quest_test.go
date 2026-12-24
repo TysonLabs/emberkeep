@@ -652,7 +652,7 @@ func TestAQuestOnARealServer(t *testing.T) {
 		t.Fatal(errs)
 	}
 	start := func(step int) (g *game, turn func()) {
-		s, err := server.New(server.Config{Seed: 3, Capacity: 1, AllWeapons: true, Quests: book})
+		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true, Quests: book})
 		if err != nil {
 			t.Fatal(err)
 		}

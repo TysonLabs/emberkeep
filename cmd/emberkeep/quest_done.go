@@ -42,7 +42,6 @@ var weaponDoes = map[progress.Type]string{
 	progress.Bow:         "Hit things from far away.",
 	progress.FireStaff:   "Throw fire where you point.",
 	progress.EmberCenser: "Heal your friends and yourself.",
-	progress.HerbSatchel: "Tea for your friends. Very polite weeds for the rest.",
 }
 
 // rewardShown is what the end screen shows as the reward.
@@ -70,8 +69,10 @@ func (g *game) rewardOf(e proto.QuestReward, q *quest.Quest) rewardShown {
 			if out.item = main; main == nil {
 				out.item = off
 			}
-			if t == progress.HerbSatchel {
-				out.item = satchelOf(1).OnShow(figure.HerbSatchelName) // the bag, not the trowel
+			if m, ok := madeFor(t, 1); ok && m.worn != nil {
+				if it := m.worn.OnShow(m.worn.Name); it != nil {
+					out.item = it // the bag, not the trowel
+				}
 			}
 		}
 		return out

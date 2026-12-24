@@ -95,7 +95,7 @@ func Game() (Known, error) {
 	for _, s := range cat.All() {
 		k.Fittings = append(k.Fittings, s.Piece)
 	}
-	for t := progress.Type(0); t < progress.Types; t++ {
+	for _, t := range progress.AllBuilt() {
 		k.Weapons = append(k.Weapons, t.ID())
 	}
 	for _, s := range gear.Keepsakes() {
