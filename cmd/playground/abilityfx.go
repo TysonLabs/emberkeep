@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -16,7 +17,7 @@ import (
 // again and again on the stage as the game plays it: a shot flies from
 // the character to the dummy, a circle lies round the dummy, the boss's
 // glow wraps the dummy. Their speeds, sizes and lives are the weapons'
-// own (data/weapons/weapons.json). -vfx NAME shows one; -data reloads
+// own (data/weapons). -vfx NAME shows one; -data reloads
 // abilities.json while the window is open.
 
 // abilityShow is one ability effect -vfx can show.
@@ -39,7 +40,7 @@ var abilityShows = []abilityShow{
 	{"double-spark", "double_spark", "the ×2 spark of a blow in the weak glow, shown on the dummy: a gold star burst, twice a playing"},
 	{"level-up", "level_up", "a level gained, on the character: a flash of gold light, a gold ring at the feet and gold motes rising round them"},
 	// The weapon skills of levels 2 to 8 (#371 S5), sized and timed from
-	// their skills in weapons.json (skillStages).
+	// their skills in data/weapons (skillStages).
 	{"shield-raise", "shield_raise", "Raise Shield: a gold arc glowing in front of the character and a glint at the shield, while the shield is up"},
 	{"shield-bang", "shield_bang", "Shield Bang: rings of gold sound and a flash round the character at the hit"},
 	{"spin-slash", "spin_slash", "Spin Slash: a steel and gold circle of the blade's sweep round the character, sparks flying out"},
@@ -66,7 +67,7 @@ var abilityShows = []abilityShow{
 // character as a healing circle is; a shot flies from the chest to the
 // dummy; a fall drops from the sky.
 type skillStage struct {
-	skill  string // the skill's id in weapons.json, for its sizes
+	skill  string // the skill's id in data/weapons, for its sizes
 	where  string // "self", "dummy", "front", "shot", "fall" or "dash"
 	radius float64
 	life   float64
@@ -132,6 +133,8 @@ func stageOf(ability string) (skillStage, combat.Shot) {
 			st.radius = sk.Shot.Burst.Radius
 		case sk.Spot != nil && sk.Spot.Radius > 0:
 			st.radius = sk.Spot.Radius
+		case sk.Skips != nil:
+			st.radius = sk.Skips.Radius
 		default:
 			st.radius = 1
 		}
@@ -148,6 +151,8 @@ func stageOf(ability string) (skillStage, combat.Shot) {
 			st.life = sk.Shot.Pin
 		case sk.Move != nil:
 			st.life = sk.Move.Seconds
+		case sk.Held != nil:
+			st.life = sk.Held.Most
 		case ability == "meteor_fall":
 			st.life = sk.Act.HitTime()
 		default:
@@ -203,7 +208,23 @@ func skillStageAt(ability string, t float64, n int) []stagedRun {
 		Tip: hand, Hand: hand, Sockets: true}}}
 }
 
+// weaponShows adds the effects of the weapons' own files
+// (data/effects/weapons, #469), each staged as its file says.
+func weaponShows(names []string, all map[string]impact.WeaponAbility) {
+	for _, name := range names {
+		a := all[name]
+		abilityShows = append(abilityShows, abilityShow{strings.ReplaceAll(name, "_", "-"), name, a.About})
+		skillStages[name] = skillStage{skill: a.Stage.Skill, where: a.Stage.Where, radius: a.Stage.Radius, life: a.Stage.Life}
+		sheetAt[name] = a.Stage.Best
+	}
+}
+
 func init() {
+	if err := impact.UseBuiltIn(); err != nil {
+		panic(err) // the files are built in
+	}
+	names, _, all := impact.WeaponAbilities()
+	weaponShows(names, all)
 	for _, a := range abilityShows {
 		registerEffect(effect{name: a.name, motion: "stand", effects: true, ability: a.ability, about: a.about})
 	}

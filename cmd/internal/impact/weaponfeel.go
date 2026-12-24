@@ -2,9 +2,7 @@ package impact
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
@@ -87,14 +85,33 @@ func WriteWeaponFeel(f WeaponFeelFile) []byte {
 
 func (f *WeaponFeelFile) check() error {
 	var problems []string
+	for _, w := range []struct {
+		id   string
+		feel WeaponFeel
+		burn bool
+	}{{"bow", f.Weapons.Bow, false}, {"fire_staff", f.Weapons.FireStaff, true}, {"ember_censer", f.Weapons.EmberCenser, false}} {
+		at := "weapons." + w.id
+		problems = append(problems, w.feel.check(at)...)
+		switch {
+		case w.burn && w.feel.Burn == nil:
+			problems = append(problems, at+": needs burn (its basic attack burns)")
+		case !w.burn && w.feel.Burn != nil:
+			problems = append(problems, at+": has burn, but its basic attack does not burn")
+		}
+	}
+	return joined(problems)
+}
+
+// check checks a weapon's hits, named at in messages.
+func (w WeaponFeel) check(at string) (problems []string) {
 	hit := func(name string, h HitFeel) {
 		amount := func(field string, x, most float64) {
 			if !(x >= 0 && x <= most) {
 				problems = append(problems, fmt.Sprintf("%s.%s is %v: from 0 to %v", name, field, x, most))
 			}
 		}
-		// At most the Shield Slam's ground hit's limits: a starter
-		// weapon's hit is never felt harder than the heaviest blow.
+		// At most the Shield Slam's ground hit's limits: a weapon's hit is
+		// never felt harder than the heaviest blow.
 		amount("hold_ms", h.HoldMS, 150)
 		amount("shake_px", h.ShakePX, 12)
 		amount("shake_ms", h.ShakeMS, 400)
@@ -102,27 +119,12 @@ func (f *WeaponFeelFile) check() error {
 			problems = append(problems, name+": a shake needs shake_ms")
 		}
 	}
-	for _, w := range []struct {
-		id   string
-		feel WeaponFeel
-		burn bool
-	}{{"bow", f.Weapons.Bow, false}, {"fire_staff", f.Weapons.FireStaff, true}, {"ember_censer", f.Weapons.EmberCenser, false}} {
-		at := "weapons." + w.id
-		hit(at+".basic", w.feel.Basic)
-		hit(at+".skill", w.feel.Skill)
-		switch {
-		case w.burn && w.feel.Burn == nil:
-			problems = append(problems, at+": needs burn (its basic attack burns)")
-		case !w.burn && w.feel.Burn != nil:
-			problems = append(problems, at+": has burn, but its basic attack does not burn")
-		case w.feel.Burn != nil:
-			hit(at+".burn", *w.feel.Burn)
-		}
+	hit(at+".basic", w.Basic)
+	hit(at+".skill", w.Skill)
+	if w.Burn != nil {
+		hit(at+".burn", *w.Burn)
 	}
-	if len(problems) > 0 {
-		return errors.New(strings.Join(problems, "; "))
-	}
-	return nil
+	return problems
 }
 
 // tunedWeaponFeel is the feel.json in use.
@@ -145,7 +147,7 @@ const (
 )
 
 // FeelOf gives how a starter weapon's hit is felt, by the weapon's family
-// id, and false for a weapon this file has no feel for (the Sword &
+// id, and false for a weapon with no feel of its own (the Sword &
 // Shield's are the kinds of impact.json). A burn of a weapon with no burn
 // is felt as its basic hit.
 func FeelOf(family string, hit WeaponHit) (Feel, bool) {
@@ -158,7 +160,11 @@ func FeelOf(family string, hit WeaponHit) (Feel, bool) {
 	case "ember_censer":
 		w = tunedWeaponFeel.Weapons.EmberCenser
 	default:
-		return Feel{}, false
+		own := weaponEffects[family].Feel
+		if own == nil {
+			return Feel{}, false
+		}
+		w = *own
 	}
 	switch {
 	case hit == SkillHit:

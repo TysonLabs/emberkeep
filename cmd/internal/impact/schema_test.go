@@ -29,6 +29,9 @@ func versionCases(t *testing.T, b []byte) map[string][]byte {
 func TestAnEffectFileOfAnotherVersionIsRefused(t *testing.T) {
 	reads := map[string]int{"impact.json": settingsVersion, "vfx.json": vfxVersion, "emitters.json": emittersVersion, "marks.json": marksVersion, "feel.json": weaponFeelVersion, "carve.json": 1, "abilities.json": abilitiesVersion}
 	for _, f := range Files {
+		if strings.HasPrefix(f.Name, weaponsDir) {
+			reads[f.Name] = weaponEffectsVersion
+		}
 		b, err := data.Effects.ReadFile("effects/" + f.Name)
 		if err != nil {
 			t.Fatal(err)

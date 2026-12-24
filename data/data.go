@@ -30,9 +30,10 @@ var Animation embed.FS
 //go:embed blending/*.json
 var Blending embed.FS
 
-// Effects holds the effect settings: how a hit looks and feels.
+// Effects holds the effect settings: how a hit looks and feels. A later
+// weapon's are a file of its own, effects/weapons/ID.json (#469).
 //
-//go:embed effects/*.json
+//go:embed effects
 var Effects embed.FS
 
 // Viewmodel holds where the first-person arms are placed in the view.
