@@ -41,7 +41,7 @@ var _ = lookAs(weaponLook{
 var (
 	shyViolet = rl.NewColor(0x9B, 0x83, 0xC9, 255)
 	shyPaler  = rl.NewColor(0xD9, 0xCD, 0xF2, 255)
-	shyDark   = rl.NewColor(0x6C, 0x58, 0x9C, 255)
+	shyLit    = rl.NewColor(0xEB, 0xE3, 0xFB, 255)
 	shyNight  = rl.NewColor(0x2A, 0x21, 0x40, 255)
 	shyCheek  = rl.NewColor(0xE7, 0xA3, 0xC4, 255)
 	cutGold   = rl.NewColor(0xE6, 0xB8, 0x4C, 255)
@@ -195,9 +195,11 @@ func crossAt(f stand, along, high, r, open float64, edge, body, middle rl.Color)
 			continue
 		}
 		bar := func(from, to, w float64, near float64, col rl.Color) {
-			a, m, b := f.p(along-near, side*from, high+from), f.p(along-near, side*(from+to)/2, high+(from+to)/2), f.p(along-near, side*to, high+to)
-			rl.DrawCylinderEx(m, a, float32(w), 0, 4, col)
-			rl.DrawCylinderEx(m, b, float32(w), 0, 4, col)
+			for _, along := range []float64{along - near, along + near} { // the same from both sides
+				a, m, b := f.p(along, side*from, high+from), f.p(along, side*(from+to)/2, high+(from+to)/2), f.p(along, side*to, high+to)
+				rl.DrawCylinderEx(m, a, float32(w), 0, 4, col)
+				rl.DrawCylinderEx(m, b, float32(w), 0, 4, col)
+			}
 		}
 		to := -r + 2*r*u
 		bar(-r, to, r*0.24, 0, edge)
@@ -209,7 +211,7 @@ func crossAt(f stand, along, high, r, open float64, edge, body, middle rl.Color)
 // drawCross draws the cross at a hit, on the near side of what was hit.
 func drawCross(s spotLook) {
 	u := s.share(0.5)
-	open, r := min(1, u/0.45), s.radius*(1-0.5*max(0, u-0.6)/0.4)
+	open, r := min(1, u/0.3), s.radius*(1-0.5*max(0, u-0.6)/0.4)
 	f := bearing(s.at, s.yaw)
 	solidly(func() {
 		switch s.look {
@@ -502,8 +504,8 @@ func shyGhost(f stand, size, wave float64, hands bool, mouth float64) {
 		f.box(a, b, col)
 	}
 	rl.DrawCylinderEx(p(0, 0, 0.25), p(0, 0, 0.8), float32(0.44*size), float32(0.42*size), 10, shyPaler)
-	rl.DrawCylinderEx(p(0, 0, 0.8), p(0, 0, 1.0), float32(0.42*size), float32(0.32*size), 10, iceWhite)
-	rl.DrawCylinderEx(p(0, 0, 1.0), p(0, 0, 1.12), float32(0.32*size), float32(0.14*size), 10, iceWhite)
+	rl.DrawCylinderEx(p(0, 0, 0.8), p(0, 0, 1.0), float32(0.42*size), float32(0.32*size), 10, shyLit)
+	rl.DrawCylinderEx(p(0, 0, 1.0), p(0, 0, 1.12), float32(0.32*size), float32(0.14*size), 10, shyLit)
 	rl.DrawCylinderEx(p(0, 0, 1.1), p(-0.05, 0, 1.28), float32(0.05*size), float32(0.08*size), 6, shyPaler) // a wisp on top
 	for i := range 6 {
 		a := float64(i) * math.Pi / 3
@@ -532,14 +534,14 @@ func drawLittleBoo(s spotLook) {
 		t = 1
 	}
 	f := bearing(s.at, s.yaw)
-	at := f.p3(0.35, 1.05, 0.55+0.1*math.Sin(2.6*t))
+	at := f.p3(1.3, 1.25, 0.75+0.1*math.Sin(2.6*t))
 	drawRingBand([3]float64{at[0], s.at[1], at[2]}, 0, 0.35, faint(shyViolet, 110))
 	size := 0.95 * grown * left
 	if size <= 0.02 {
 		return
 	}
 	solidly(func() {
-		shyGhost(bearing(at, s.yaw), size, 4*t, t < 0.6, 0)
+		shyGhost(bearing(at, s.yaw-2.6), size, 4*t, t < 0.6, 0) // he looks round at his friend
 		if s.look == "hold_my_hand" { // hand in hand
 			g := bearing(s.at, s.yaw)
 			beam(v3(up(at, 0.55*size)), g.p(0.1, 0.4, 0.95), 0.06, shyPaler)
@@ -561,7 +563,7 @@ func drawBigBoo(s spotLook) {
 		return
 	}
 	solidly(func() {
-		f := bearing(up(s.at, 0.5), s.yaw)
+		f := bearing(up(s.at, 0.5), s.yaw+math.Pi*(0.25+2*u)) // once round: at everybody
 		shyGhost(f, size, 12*u, false, 1)
 		for i := range 10 {
 			a := float64(i) * math.Pi / 5
@@ -611,9 +613,14 @@ func drawButtons(s spotLook) {
 				late := max(0, min(1, s.age/0.22-0.4*emberScatter(i, 1)))
 				drop = 1.6*(1-late) + 0.25*math.Abs(math.Sin(9*s.age+float64(i)))*max(0, 1-s.age/0.6)
 			}
-			r := (0.24 + 0.09*emberScatter(i, 2)) * grown * left
+			r := (0.27 + 0.1*emberScatter(i, 2)) * grown * left
+			stands := i%3 == 0 // on their edge, to be seen in high grass
+			lift := 0.14
+			if stands {
+				lift = r + 0.04
+			}
 			if r > 0.02 {
-				button(bearing(up(at, 0.08+drop), 6.28*emberScatter(i, 3)), r, false, []rl.Color{shyPaler, iceWhite, shyViolet}[i%3], shyViolet)
+				button(bearing(up(at, lift+drop), 6.28*emberScatter(i, 3)), r, stands, []rl.Color{shyPaler, iceWhite, shyViolet}[i%3], shyViolet)
 			}
 		}
 		if s.look != "needle_and_thread" {
@@ -725,7 +732,7 @@ func showDaggers(g *game, s *combat.Skill, place int) bool {
 		g.daggerCross(proto.Hurt{ID: id, By: me, Harm: 10, Health: 50, Cause: cause})
 		if i := len(g.blowSpots) - 1; i >= 0 {
 			b := &g.blowSpots[i]
-			b.from -= 0.45 * (b.until - b.from) // wide open
+			b.from -= 0.7 * (b.until - b.from) // wide open
 		}
 	}
 	circle := func(d, right, r float64) proto.Spot {

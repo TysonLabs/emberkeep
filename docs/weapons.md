@@ -152,6 +152,7 @@ var _ = doesOwn("spring_boot", ownHooks{
 | `Touch` | For each creature the skill's hit reached and did not beat |
 | `LetGo` | A held skill ended |
 | `Struck` | A creature hits any keeper: give back what is left of the harm |
+| `Hurts` | Any keeper's hit took harm from a creature: a copy of it, a count |
 | `Tick` | Each tick |
 | `Drop` | A keeper fell or left: forget them |
 
