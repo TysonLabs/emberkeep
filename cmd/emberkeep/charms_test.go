@@ -34,6 +34,29 @@ func charmGame(t *testing.T, id string) (*game, int, *[]proto.Request) {
 	return g, bo, asked
 }
 
+func TestMenuCharmLampsKeepTheNearestWhenFull(t *testing.T) {
+	g, bo, _ := charmGame(t, "night_light")
+	g.eye = eye(&g.player)
+	near, far := g.player.Pos, g.player.Pos
+	near[0], far[0] = near[0]+2, far[0]+12
+	g.others[bo].shown = far
+	cy := bo + 1
+	g.hear([]proto.Event{
+		proto.Player{Who: cy, Name: "Cy", Pos: near},
+		proto.Outfit{Who: cy, Keepsakes: []string{"night_light"}},
+	})
+	g.others[cy].shown = near
+
+	seen := g.keepersNearFirst()
+	if len(seen) < 3 || seen[1].who != cy || seen[2].who != bo {
+		t.Fatalf("keepers are not nearest first: %+v", seen)
+	}
+	lights := g.charmLamps(make([]glow.Light, glow.Most-1), [3]float32{})
+	if len(lights) != glow.Most || lights[glow.Most-1].At[0] != float32(near[0]) {
+		t.Fatalf("the remaining light slot did not keep the nearest lamp: %+v", lights)
+	}
+}
+
 // Each effect of a friend's keepsake is seen here.
 func TestAFriendsKeepsakesAreSeen(t *testing.T) {
 	use := func(g *game, who int, id string) {
