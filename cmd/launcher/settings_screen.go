@@ -237,18 +237,12 @@ func (u *ui) drawBackups() {
 			u.restoring = name
 		}
 	}
-	hint, bad := u.msg, u.msgBad
-	if hint == "" {
-		switch {
-		case busy != "" && len(list) > 0:
-			hint = busy + " Then a copy can be put back."
-		case len(list) > fits:
-			hint = fmt.Sprintf("%d older copies are in the folder.", len(list)-fits)
-		}
-	}
-	ink := slate.Dim
-	if bad {
-		ink = kit.Danger
+	hint := "" // what last happened is under the title
+	switch {
+	case busy != "" && len(list) > 0:
+		hint = busy + " Then a copy can be put back."
+	case len(list) > fits:
+		hint = fmt.Sprintf("%d older copies are in the folder.", len(list)-fits)
 	}
 	bw := float32(172)
 	if k.Button(kit.Rect{X: x, Y: bottom, W: bw, H: kit.ButtonHeight}, "BACK UP NOW", kit.Quiet, true) {
@@ -262,5 +256,5 @@ func (u *ui) drawBackups() {
 		u.show(u.backTo)
 		return
 	}
-	k.Lines(x+2*bw+36, bottom+12, w-2*bw-36-132, hint, kit.Small, kit.Strong, ink)
+	k.Lines(x+2*bw+36, bottom+12, w-2*bw-36-132, hint, kit.Small, kit.Strong, slate.Dim)
 }

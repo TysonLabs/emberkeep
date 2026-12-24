@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
+)
 
 func threeWorlds(t *testing.T) *ui {
 	t.Helper()
@@ -11,37 +15,28 @@ func threeWorlds(t *testing.T) *ui {
 	return u
 }
 
-func TestTheCardsKeepTheirSize(t *testing.T) {
-	for w, want := range map[float32]int{976: 4, 1100: 4, 744: 3, 400: 2, 480: 2} {
-		if got := worldColumns(w); got != want {
-			t.Errorf("worldColumns(%v) = %d, want %d", w, got, want)
-		}
-	}
-	for _, c := range []struct{ sel, fits, cards, want int }{{0, 4, 7, 0}, {3, 4, 7, 1}, {5, 4, 7, 3}, {6, 4, 7, 3}, {1, 4, 3, 0}} {
-		if got := listStart(c.sel, c.fits, c.cards); got != c.want {
-			t.Errorf("listStart(%d, %d, %d) = %d, want %d", c.sel, c.fits, c.cards, got, c.want)
-		}
-	}
-}
-
-func TestEveryCardCanBeReachedWithThePointer(t *testing.T) {
-	const cards = 7
-	for fits := 3; fits <= cards; fits++ { // the supported 1024x600 window shows at least three
-		selected := 0
-		for selected < cards-1 {
-			first := listStart(selected, fits, cards)
-			next := min(first+fits, cards) - 1 // press the rightmost visible card
-			if next <= selected {
-				t.Fatalf("%d fit: pointer got stuck at card %d in window %d–%d", fits, selected, first, next)
+func TestEveryWorldIsInViewAtEverySize(t *testing.T) {
+	for _, size := range [][2]float32{{1280, 720}, {1024, 600}, {1706, 960}} {
+		x, w := contentOf(size[0])
+		box := kit.Rect{X: x, Y: bodyTop, W: w, H: size[1] - bodyTop - pageFoot}
+		for n := 1; n <= worldsMax; n++ {
+			rects := worldRects(box, n)
+			if len(rects) != n {
+				t.Fatalf("%v: %d cards for %d worlds", size, len(rects), n)
 			}
-			selected = next
-		}
-		for selected > 0 {
-			first := listStart(selected, fits, cards)
-			if first >= selected {
-				t.Fatalf("%d fit: pointer got stuck at card %d in window beginning %d", fits, selected, first)
+			for i, r := range rects {
+				if r.X < box.X || r.Y < box.Y || r.X+r.W > box.X+box.W+0.1 || r.Y+r.H > box.Y+box.H+0.1 {
+					t.Errorf("%v: card %d of %d is out of view: %v", size, i, n, r)
+				}
+				if r.W < 230 || r.H-worldFoot-8 < 80 {
+					t.Errorf("%v: card %d of %d is too small: %v", size, i, n, r)
+				}
+				for j, o := range rects[:i] {
+					if r.X < o.X+o.W && o.X < r.X+r.W && r.Y < o.Y+o.H && o.Y < r.Y+r.H {
+						t.Errorf("%v: cards %d and %d of %d overlap", size, j, i, n)
+					}
+				}
 			}
-			selected = first // press the leftmost visible card
 		}
 	}
 }
@@ -49,21 +44,14 @@ func TestEveryCardCanBeReachedWithThePointer(t *testing.T) {
 func TestTheArrowsChooseAWorld(t *testing.T) {
 	u := threeWorlds(t)
 	u.moveWorld(1)
-	if u.world != "w1" || u.onNewWorld {
+	if u.world != "w1" {
 		t.Fatalf("Right chose %q", u.world)
 	}
 	u.moveWorld(1)
 	u.moveWorld(1)
-	if u.world != "w2" || !u.onNewWorld || u.worldFocus() != 3 {
-		t.Fatalf("Right past the last world: chosen %q, on New world %v", u.world, u.onNewWorld)
-	}
-	u.moveWorld(1) // nothing past New world
-	if u.worldFocus() != 3 {
-		t.Error("the keys went past New world")
-	}
-	u.moveWorld(-1)
-	if u.onNewWorld || u.world != "w2" {
-		t.Error("Left from New world did not come back to the last world")
+	u.moveWorld(worldColumn)
+	if u.world != "w2" {
+		t.Fatalf("Right past the last world: chosen %q", u.world)
 	}
 	if again := newUI(u.f, u.dir); again.world != "w2" {
 		t.Errorf("the world chosen with the keys was not kept: %q", again.world)
@@ -74,6 +62,43 @@ func TestTheArrowsChooseAWorld(t *testing.T) {
 		t.Error("the keys chose another world while the server has this one open")
 	}
 	u.srv = nil
+}
+
+func TestPlayOnACardNeverOpensAnotherWorld(t *testing.T) {
+	t.Setenv(actEnv, "game")
+	u := threeWorlds(t)
+	// This launcher hosts the first world: PLAY on another card plays
+	// nothing, and does not open the hosted world in its place.
+	u.srv = &proc{}
+	u.playWorld("w2")
+	if u.game != nil || u.waiting || u.world != firstWorld {
+		t.Fatalf("PLAY on w2 while %q is open: game %v, waiting %v", u.world, u.game != nil, u.waiting)
+	}
+	u.srv = nil
+	// With nothing open it chooses the world first, then plays it.
+	u.playWorld("w2")
+	if u.world != "w2" || u.game == nil {
+		t.Fatalf("PLAY on w2: chosen %q, game %v (%q)", u.world, u.game != nil, u.msg)
+	}
+	u.settle(t, "the game to end", func() bool { return u.game == nil })
+}
+
+func TestEscClosesTheQuestionThenTheDrawer(t *testing.T) {
+	u := threeWorlds(t)
+	u.chooseWorld("w1")
+	u.drawer, u.removing = true, true
+	u.escape()
+	if u.removing || !u.drawer || u.at != atWorlds {
+		t.Fatalf("the first Esc: asked %v, drawer %v, screen %d", u.removing, u.drawer, u.at)
+	}
+	u.escape()
+	if u.drawer || u.at != atWorlds {
+		t.Fatalf("the second Esc: drawer %v, screen %d", u.drawer, u.at)
+	}
+	u.escape()
+	if u.at != atHome || len(u.worlds) != 3 {
+		t.Errorf("the third Esc: screen %d, %d worlds", u.at, len(u.worlds))
+	}
 }
 
 func TestTheWorldNameScreen(t *testing.T) {

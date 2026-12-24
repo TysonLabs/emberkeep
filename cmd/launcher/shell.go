@@ -53,7 +53,7 @@ func spotOf(at screen) spot {
 func (u *ui) goTo(p spot) {
 	u.say("", false)
 	u.removing, u.restoring, u.ff.stopAsk = false, "", false
-	u.ff.grown = false
+	u.ff.grown, u.drawer = false, false
 	u.closeMove()
 	switch p {
 	case spotHome:
@@ -88,6 +88,8 @@ func (u *ui) escape() {
 		u.closeGrown()
 	case u.removing:
 		u.removing = false
+	case u.drawer && u.at == atWorlds:
+		u.closeDrawer()
 	case u.restoring != "":
 		u.restoring = ""
 	case u.moving:
@@ -248,6 +250,9 @@ func (u *ui) hints() {
 		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
 	case atWorlds:
 		pairs = [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
+		if u.drawer {
+			return // the drawer covers them
+		}
 	case atWorldName:
 		pairs = [][2]string{{"Enter", "OK"}, {"Esc", "Worlds"}}
 	}

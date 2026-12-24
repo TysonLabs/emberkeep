@@ -100,7 +100,7 @@ type ui struct {
 	moving     bool         // Settings shows the row for a new folder of the game
 	folder     kit.Field    // the new folder of the game, as typed or chosen
 	worldCard  kit.Field    // the name on the world's name screen
-	onNewWorld bool         // the keys are on New world, not on the chosen world
+	drawer     bool         // the drawer for grown-ups is open on Worlds
 
 	playedAt map[string]played // when each world was last played
 	begun    bool              // a first world was named in this run
@@ -487,6 +487,13 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.showBackups(u.world)
 			case "worlds":
 				u.show(atWorlds)
+			case "worlds-grownups":
+				u.show(atWorlds)
+				u.drawer = true
+			case "worlds-remove":
+				u.show(atWorlds)
+				u.moveWorld(1)
+				u.drawer, u.removing = true, true
 			case "news":
 				u.openNews()
 			case "hosting":
