@@ -35,6 +35,8 @@ see "The relaxed idle and run".
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
 | `censer-swing.json` | Ember Wave (#343): the censer swung back by 240 ms, forward through the hit sending the wave, and rising past it. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. It has a `first_person` block |
 | `blessing.json` | Ring of Embers (#343): a small dip to gather, the censer lifted ahead in blessing, the other hand raised, held high a moment after. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `herb-satchel-seed-toss.json`, `-tea-time`, `-quick-sip`, `-stinky-cloud`, `-vine-hug`, `-big-bloom`, `-whole-garden` | The Herb Satchel's attacks (#468): a hand to the elbow in the bag, then the throw, the pot put down, the sip with the head right back, the jar held away, a real bow, and up on the toes. Hits at 300, 500, 350, 400, 450, 850 and 1150 ms. The trowel is the main hand's; the hands reach for the bag by `internal/pose/satchel.go` |
+| `herb-satchel-idle.json`, `herb-satchel-ready.json` | Its rest and its Ready (#468) |
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
 | `spin.json` | Spin Slash (#371 S5): the body coils, then turns a whole way round with the sword held out flat (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and settles. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms, three quarters round. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
 | `shield-bang.json` | Shield Bang (#371 S5): the shield raised and the sword's pommel drawn back, then the pommel banged on the shield in front of the chest, the knees dipping. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
@@ -482,9 +484,9 @@ in [the playground](playground.md)).
 
 A starter weapon may have its own idle, run and Ready (#341). They are
 stance files named after the rest: `<rest>-idle.json`, `<rest>-run.json`
-and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
+and `<rest>-ready.json`, where the rest is `bow`, `staff`, `censer` or `herb-satchel`
 (`pose.WeaponRests`). `pose.RestFor` gives the rest of the family in hand
-(`bow`, `fire_staff`, `ember_censer`).
+(`bow`, `fire_staff`, `ember_censer`, `herb_satchel`).
 
 - **Idle**: the body's carry while it stands, in place of the relaxed
   hang of the sword. It loops on the stance's own clock.
@@ -496,7 +498,8 @@ and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
 A weapon with no file for a part uses the relaxed rest or `ready.json`
 for it. The Bow has `bow-idle.json` and `bow-ready.json`; the Fire Staff
 has `staff-idle.json`, `staff-run.json` and `staff-ready.json`; the Ember
-Censer has `censer-idle.json` and `censer-ready.json`.
+Censer has `censer-idle.json` and `censer-ready.json`, and the Herb Satchel
+the same two.
 
 ## Grounded leans and settles
 

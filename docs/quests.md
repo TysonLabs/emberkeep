@@ -101,7 +101,7 @@ may be there:
 | `wear_or_hold` | `weapon` or `keepsake` | It is in hand, or worn |
 | `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
 | `choose` | `who`, `talk` | One of the talk's answers is given |
-| `scene` | `id`, optional `foes` | The set piece is over |
+| `scene` | `id`, optional `foes`, and with foes optional `mends` | The set piece is over: its foes are calmed, or its film has played |
 
 ### A set piece
 
@@ -123,18 +123,44 @@ A place `in` `scene` counts from its lowest corner. A step with such a place
 is in the set piece it names with `in`, else in that of the last `scene` step
 before it, else the next. **All places of a step are in one world**: nobody can
 carry a thing out of a set piece. `Book.CheckStages` and a test hold that, and
-that each set piece named has its file. Two are there:
+that each set piece named has its file. These are there:
 
 - `lesson_ground`: the training grounds as they are new. The middle is
   24.5, 8, 24.5.
 - `hall_supper`: the Great Hall with its doors shut and no creatures. Add
   54, -60, 70 to a place in the Keep.
+- `weed_garden`: the Gardener's corner of the Hearthyard, with nobody else in
+  it. Add 200, 8, 30 to a place in the Keep.
+
+### A foe that is somebody, and a fight won by being kind
+
+A foe's `tough` (0 to 40) is how many times the health of its kind it has.
+Its `name` may be that of one of the cast: the game then draws them, about
+five blocks tall and smaller as their bad mood goes, in place of the creature
+(`cmd/emberkeep/quest_foe.go`). The cast member is not also standing there
+while the fight goes on, and is after it.
+
+A `scene` step's `mends` lets a healing circle win the fight (#468):
+
+| Field | What it is |
+|---|---|
+| `prop` | The things to mend, one at each spot, in the set piece |
+| `share` | How much of its whole health a foe loses for each, above 0 and at most 1. The foe with the most health left loses it |
+| `half` | Optional. A talk said in small bubbles, that nobody has to answer, once half of the foes' health is gone |
+
+A spot that heals (Tea Time, Ring of Embers, Warm Glow, Big Bloom) mends each
+thing inside it once, whoever of the party laid it. Things still to mend have
+the gold marks. Blows work as well. A fight that starts again has everything
+thirsty again. Give the step `lend` with a weapon that heals, and it is in the
+hands of everyone in the party for the step.
 
 ### The cast
 
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
 figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
 have one, `place` (where they are when no quest moves them) and `voice`.
+One with a seat is a cold brazier until a keeper lights it; one without, like
+the weeds, is always awake.
 
 ## Writing a quest
 

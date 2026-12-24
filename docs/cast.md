@@ -38,7 +38,7 @@ x is to the figure's own left, y is up and z is ahead, in voxels.
 | Key | What it is |
 |---|---|
 | `voxels_per_block` | How fine it is: 4.25 for a giant, 40 for Pip |
-| `solid` | true for someone who is there; false for a memory, seen through a little, with embers rising |
+| `solid` | true for someone who is there (Pip, the weeds); false for a memory, seen through a little, with embers rising |
 | `palette`, `glow` | Its colours, and how much of each is its own light (0 to 1) |
 | `joints`, `sizes` | Where this body's joints are when not the skeleton's; a bone made larger with all that hangs from it |
 | `level` | Bones that stay upright whatever the hand does: a lantern, a hod |

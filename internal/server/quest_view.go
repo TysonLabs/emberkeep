@@ -173,9 +173,11 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 		place(v.s.Protect.At)
 	case v.s.Scene != nil && len(v.s.Scene.Foes) > 0:
 		if m := v.s.Scene.Mends; m != nil {
-			things(m.Prop) // the thirsty flowers first (#468)
+			things(m.Prop) // the thirsty flowers, while there are any (#468)
 		}
-		put(s.fightPlace(p, v))
+		if len(m.Marks) == 0 {
+			put(s.fightPlace(p, v))
+		}
 	case v.s.Build != nil:
 		place(quest.Place{In: quest.InOwnLand})
 	case v.s.Follow != nil, v.s.Chase != nil:

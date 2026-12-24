@@ -100,8 +100,8 @@ func TestAFightIsWonByBeingKind(t *testing.T) {
 	pass(s, 0.3)
 	for _, r := range rs {
 		r.hear()
-		if n := len(r.marker.Marks); n != 4 {
-			t.Errorf("%s has %d marks, want three flowers and the weed", r.name, n)
+		if n := len(r.marker.Marks); n != 3 {
+			t.Errorf("%s has %d marks, want the three flowers left", r.name, n)
 		}
 		if f := flowers(r); f[1].State != proto.PropDone || f[2].State != proto.PropHere {
 			t.Errorf("%s sees the flowers as %+v", r.name, f)

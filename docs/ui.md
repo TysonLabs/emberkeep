@@ -484,7 +484,9 @@ December 2026 (design answer on #162): each mock-up size is divided by
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
   Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
-  `iconArt` in `icons.go`, #341). The sixteen skills of levels 2 to 8
+  `iconArt` in `icons.go`, #341). The Herb Satchel's six (#468: seeds off
+  a trowel, a teapot and a cup, each with a sky plus, a green cloud, the
+  weed in vines, a flower) are drawn by `cmd/skillicons` too. The sixteen skills of levels 2 to 8
   (#371 S5) have their own too, drawn by `cmd/skillicons` in the same
   palette and dark outline: each shows what happens (a shield under a
   gold arc, rings of sound round a shield, a sword in a full circle, a
@@ -1601,7 +1603,7 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   every level's second line starts with what it gives: "+8 Health · +1%
   Damage" for the keeper, "+6% Damage · Pick a Twist! Press K" for a
   weapon (the numbers are progress.json's `level_power`). The weapon icons are the menu's: sword, target (Bow), flame
-  (Fire Staff), friends (Ember Censer). With Reduced motion they do not
+  (Fire Staff), friends (Ember Censer), a bag with a leaf (Herb Satchel, #468). With Reduced motion they do not
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
   Progress): "Change Twists for free at a hearth" at the
