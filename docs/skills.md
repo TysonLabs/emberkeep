@@ -494,8 +494,8 @@ Where this differs from the storyboard:
 - He stands beside the party, 9 blocks to the side and at least 4 from every
   keeper, so that he does not hide the fight.
 - Under a low ceiling only his arms, shield and lantern come (`Low`).
-- He is with one party at a time in a world. A second party keeps its full
-  lantern until he is free.
+- He is with one party at a time in one place (the land, or one dungeon run).
+  A second party there keeps its full lantern until he is free.
 - 200 for each builder is still a first guess. No balance test has set it.
 - Not built: sounds and spoken lines.
 
