@@ -65,6 +65,9 @@ type Shot struct {
 	Hops    *Hops  `json:"hops,omitempty"`
 	Sticks  *Stick `json:"sticks,omitempty"`
 	Mend    int    `json:"mend,omitempty"`
+	// #482's (parts_ember.go): what a ball that bursts does besides.
+	Split *Split `json:"split,omitempty"`
+	Rolls *Rolls `json:"rolls,omitempty"`
 }
 
 // Burn is harm taken again after a hit: Harm every Every seconds, Ticks
@@ -117,6 +120,11 @@ type Spot struct {
 	Haste   *Haste  `json:"haste,omitempty"`
 	Hide    float64 `json:"hide_s,omitempty"`
 	Shots   *Shots  `json:"shots,omitempty"`
+	// #482's (parts_ember.go): After lands small spots round it, Glow
+	// gives friends a light that goes with them, and it Leaves an ember.
+	After  *After  `json:"after,omitempty"`
+	Glow   *Glow   `json:"glow,omitempty"`
+	Leaves *Leaves `json:"leaves,omitempty"`
 }
 
 // Ward is a shield of embers round a keeper (#371, S3): it takes the
@@ -124,6 +132,11 @@ type Spot struct {
 type Ward struct {
 	Absorb  int     `json:"absorb"`
 	Seconds float64 `json:"seconds"`
+	// #482's (parts_ember.go): Pop pushes enemies as the last of it is used
+	// up, and Mends is the share of what is left as its time is over that
+	// its wearer is healed by (Keep Warm).
+	Pop   *Pop    `json:"pop,omitempty"`
+	Mends float64 `json:"mends_share,omitempty"`
 }
 
 // Guard is a raised shield (#371, S3: Raise Shield): for Seconds, a hit
@@ -140,7 +153,7 @@ type Guard struct {
 // Friendly says whether a spot mends friends (heal, ward or revive, or a
 // heal at its end) rather than acting on enemies (Harms, rule 9).
 func (s *Spot) Friendly() bool {
-	return s.Heal > 0 || s.Ward != nil || s.Revive || s.End != nil && s.End.Heal > 0
+	return s.Heal > 0 || s.Ward != nil || s.Revive || s.Glow != nil || s.Leaves != nil || s.End != nil && s.End.Heal > 0
 }
 
 // Move is a skill's dash (#371, S4: Shield Charge, Leap Back): the body

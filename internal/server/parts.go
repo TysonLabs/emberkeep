@@ -23,9 +23,10 @@ type parts struct {
 	marks   []*mark
 	parries []*parry
 	solids  []*solid
-	flights []*shot  // shots that start while the shots fly: a hop, a way home
-	shown   []*shown // the Spots the games were told of (parts_told.go)
-	at      float64  // the time the thrown shots of enemies were followed to
+	flights []*shot    // shots that start while the shots fly: a hop, a way home
+	shown   []*shown   // the Spots the games were told of (parts_told.go)
+	ember   emberParts // the Fire Staff's and the Ember Censer's Twists (parts_ember.go, #482)
+	at      float64    // the time the thrown shots of enemies were followed to
 }
 
 // keeperParts is what the shared parts keep of a keeper.
@@ -38,6 +39,7 @@ type keeperParts struct {
 	starIDs           []int        // their Spots
 	starsOf           int
 	starsUntil        float64
+	ward              kept // what their ward does at its end (#482)
 }
 
 // thingParts is what the shared parts keep of a creature.
@@ -50,6 +52,7 @@ type thingParts struct {
 	sleepBy                       int       // the player whose Lullaby it is
 	sleepTold                     bool      // the games were told it sleeps
 	beside                        []*player // who stands against it while it is drowsy or asleep
+	rides                         bool      // a ball carries it along (#482)
 }
 
 // due is something a player's skill does later.
@@ -101,6 +104,7 @@ func (s *Server) tickParts() {
 		d.do()
 	}
 	ps.waves = keepIf(ps.waves, s.moveWave)
+	s.tickEmber() // #482
 	ps.marks = keepIf(ps.marks, func(m *mark) bool {
 		stays := s.holdMark(m)
 		if !stays {
@@ -147,6 +151,7 @@ func (s *Server) dropParts(p *player) {
 		return o.by != p
 	})
 	s.fallen(p)
+	s.dropEmber(p) // #482
 	for _, w := range ps.shown {
 		if w.by == p {
 			s.endShown(w.spot.ID, s.now)
@@ -226,8 +231,8 @@ func (s *Server) moveSpot(g *spot, to float64) {
 	}
 	switch f.Who {
 	case combat.FollowUser:
-		if g.by.here && g.by.in == g.in && !g.by.down {
-			g.at = g.by.pos
+		if p := g.host(); p.here && p.in == g.in && !p.down {
+			g.at = p.pos
 		} else {
 			s.restSpot(g, to)
 		}
@@ -271,6 +276,8 @@ func (s *Server) slideSpot(g *spot, dx, dz float64) bool {
 // endSpot is what a spot does as it ends (combat.End): a heal, a harm, or
 // a ring that travels out.
 func (s *Server) endSpot(g *spot) {
+	s.passOn(g) // #482
+	s.leave(g)
 	e := g.skill.Spot.End
 	if e == nil {
 		return
@@ -279,10 +286,7 @@ func (s *Server) endSpot(g *spot) {
 		s.sendWave(g.by, g.family, g.n, twistLook(g.skill), e.Wave, e.Harm, proto.CauseSpot, e.Knock, 0, g.at, g.yaw, g.until)
 		return
 	}
-	area := g.area()
-	if e.Radius > 0 {
-		area = combat.Area{Form: combat.Circle, At: g.at, Radius: e.Radius}
-	}
+	area := s.endArea(g)
 	if e.Heal > 0 {
 		for _, o := range s.players {
 			if o.here && o.in == g.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
