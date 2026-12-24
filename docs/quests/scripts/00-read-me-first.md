@@ -13,7 +13,7 @@ script into its data file. If a script and the code disagree, change the script 
 | 4 | [The Dummy Is Not Feeling Well](04-poorly_dummy.md) | Pip | Ember Censer |
 | 5 | [Better Together](05-better_together.md) | Pip | A party banner |
 | | **The Household Wakes** (#468, #470) | | |
-| 6 | [The Very Polite Weeds](06-polite_weeds.md) | The Gardener | Herb Satchel, Gardener's Boots |
+| 6 | [The Very Polite Weeds](06-polite_weeds.md) | Pip | Herb Satchel, Gardener's Boots |
 | 7 | [Slightly Overdue](07-slightly_overdue.md) | The Librarian | Frost Staff |
 | 8 | [Hit It Until It's a Spoon](08-until_a_spoon.md) | The Smith | Great Axe |
 | 9 | [Nobody Said Stop](09-nobody_said_stop.md) | The Captain | War Drum, Captain's Whistle |

@@ -160,10 +160,21 @@ func (p *player) locked(r proto.Request) bool {
 	return weapon && !p.char.Has(f)
 }
 
-// unarmed gives the first of some keepers with bare hands, or nil.
+// ownHand gives the weapon type a keeper has of their own: what they hold, or
+// what they held before a quest lent them one. A dungeon and Sparring are
+// played with it.
+func (p *player) ownHand() progress.Type {
+	if p.lent {
+		return p.lentOver
+	}
+	return p.char.Hand
+}
+
+// unarmed gives the first of some keepers with no weapon of their own in
+// hand, or nil.
 func unarmed(keepers []*player) *player {
 	for _, o := range keepers {
-		if !o.char.Hand.Built() {
+		if !o.ownHand().Built() {
 			return o
 		}
 	}

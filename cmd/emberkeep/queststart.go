@@ -98,7 +98,16 @@ const questSceneWait = 20.0
 // keeper on the way in. drawn says that the world is.
 func (g *game) questSceneComes(drawn bool) (waits bool, err error) {
 	q := g.questBook().Quest(startQuest)
-	if q == nil || g.at.realm == proto.Scene || q.SceneOf(startQuestStep-1) == "" {
+	if q == nil || q.SceneOf(startQuestStep-1) == "" {
+		return false, nil
+	}
+	if g.at.realm == proto.Scene {
+		// One who comes to it (hall_seat) is there, and sits, in the picture.
+		if st := g.questBook().Stage(q.SceneOf(startQuestStep - 1)); st != nil {
+			if c, ok := st.Comes(); ok {
+				return g.quests.age-g.quests.came < c.After+arriveSits+2, nil
+			}
+		}
 		return false, nil
 	}
 	if !drawn || g.busy() {

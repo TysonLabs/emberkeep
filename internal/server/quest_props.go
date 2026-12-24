@@ -432,7 +432,7 @@ func (s *Server) questStrike(p *player, b blow) {
 // questShot is a step of a shot's way: the things it passes that want one
 // like it.
 func (s *Server) questShot(f *shot, from, to [3]float64, wide float64) {
-	if f.by.in != f.in || !s.hitting(f.by) {
+	if f.by.in != f.in || f.step != f.by.q.key || !s.hitting(f.by) {
 		return
 	}
 	s.struck(f.by, f.family.ID(), f.n, f.drawn, func(e [3]float64) bool {
@@ -469,7 +469,9 @@ func (s *Server) struck(p *player, weapon string, skill int, drawn float64, on f
 		}
 		for _, e := range s.questProps(p, v) {
 			if e.Prop == v.s.Use.Prop && e.State == proto.PropHere && on(e.Pos) {
+				p.q.drawn = drawn
 				s.credit(p, v, quest.Did{What: quest.DidUse, Prop: e.Prop, Spot: e.Spot})
+				p.q.drawn = 0
 			}
 		}
 	}

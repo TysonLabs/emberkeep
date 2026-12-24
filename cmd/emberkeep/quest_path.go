@@ -44,6 +44,9 @@ type questPath struct {
 	// rest is the way on from the goal, when the search is only for a way
 	// back to one known.
 	rest []pathSpot
+	// next is where it goes on to when to is only a place on the way, and
+	// head is the way so far once it is past one (quest_way.go).
+	next, head []pathSpot
 }
 
 type pathEntry struct {
@@ -97,7 +100,11 @@ func pathFloor(w *world.World, at [3]float64) pathSpot {
 
 // startPath begins a search from one place to another.
 func startPath(w *world.World, from, to [3]float64) *questPath {
-	q := &questPath{from: pathFloor(w, from), to: pathFloor(w, to), cost: map[pathSpot]float64{}, back: map[pathSpot]pathSpot{}, most: pathMost}
+	return newPath(pathFloor(w, from), pathFloor(w, to))
+}
+
+func newPath(from, to pathSpot) *questPath {
+	q := &questPath{from: from, to: to, cost: map[pathSpot]float64{}, back: map[pathSpot]pathSpot{}, most: pathMost}
 	q.best, q.bestFar = q.from, q.far(q.from)
 	q.cost[q.from] = 0
 	heap.Push(&q.open, pathEntry{q.from, 0, q.bestFar})
@@ -127,6 +134,9 @@ func (q *questPath) search(w *world.World, n int) {
 		}
 		if max(abs(e.at[0]-q.to[0]), abs(e.at[2]-q.to[2])) <= pathNear && abs(e.at[1]-q.to[1]) <= 2 {
 			q.finish(e.at, true)
+			if !q.done {
+				continue // on from a place on the way (quest_way.go)
+			}
 			return
 		}
 		for _, s := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
@@ -195,6 +205,13 @@ func (q *questPath) finish(end pathSpot, whole bool) {
 	}
 	for i, j := 0, len(q.way)-1; i < j; i, j = i+1, j-1 {
 		q.way[i], q.way[j] = q.way[j], q.way[i]
+	}
+	if len(q.head) > 0 {
+		q.way = append(q.head[:len(q.head):len(q.head)], q.way[1:]...)
+	}
+	if whole && len(q.next) > 0 {
+		q.onFrom()
+		return
 	}
 	if whole && len(q.rest) > 0 {
 		q.way = append(q.way, q.rest...)

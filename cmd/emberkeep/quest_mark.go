@@ -41,6 +41,8 @@ type questTrail struct {
 	at     int // where on the way the keeper is
 	eyesIn float64
 	since  float64 // since the last search began
+	ready  bool    // it is to one who has a quest to give (quest_ready.go)
+	quiet  bool    // and the keeper said not now: only the star is left
 }
 
 // passTrail keeps the way to the gold mark up to date. It reads the world,
@@ -48,6 +50,12 @@ type questTrail struct {
 func (g *game) passTrail(dt float64) {
 	t := &g.quests.trail
 	marks := g.quests.marker.Marks
+	next, ready := g.pointed() // quest_ready.go
+	if len(marks) == 0 && ready {
+		marks = [][3]float64{next.at}
+	} else {
+		ready = false
+	}
 	if len(marks) == 0 || g.busy() || g.valley == nil {
 		*t = questTrail{}
 		return
@@ -67,6 +75,7 @@ func (g *game) passTrail(dt float64) {
 	if !t.on || best != t.goal {
 		*t = questTrail{on: true, goal: best, since: questAgain}
 	}
+	t.ready, t.quiet = ready, ready && g.hushed()
 	t.since += dt
 	if t.path != nil {
 		t.path.search(g.valley, pathPerFrame)
@@ -77,7 +86,7 @@ func (g *game) passTrail(dt float64) {
 	t.eyesIn = questEyesEvery
 	top := g.markTop(t.goal)
 	t.seen = far <= questSeenFar && (g.sees3(top) || g.sees3([3]float64{t.goal[0], t.goal[1] + 1.2, t.goal[2]}))
-	if t.seen || g.flying {
+	if t.seen || g.flying || t.quiet {
 		t.leads = false
 		return
 	}
@@ -95,13 +104,24 @@ func (g *game) followPath(t *questTrail) {
 	off := math.Inf(1)
 	if t.path != nil {
 		t.at, off = t.path.near(p)
+		from := t.path.from.middle()
+		switch {
+		case t.path.leads(t.goal):
+		case t.path.most == pathShort:
+			off = math.Inf(1) // no short way back to it: all of it anew
+		case math.Hypot(from[0]-p[0], from[2]-p[2]) <= questStray:
+			t.leads = false
+			return // there was no way from here a moment ago
+		default:
+			off = math.Inf(1)
+		}
 	}
 	if off > questOff {
 		if t.since >= questAgain {
 			if old := t.path; old != nil && old.whole && off <= questStray {
 				t.path = old.rejoin(g.valley, p, t.at)
 			} else {
-				t.path = startPath(g.valley, p, t.goal)
+				t.path = questWay(g.valley, g.land, p, t.goal)
 			}
 			t.since = 0
 			t.path.search(g.valley, pathPerFrame)
@@ -127,10 +147,25 @@ func (g *game) sees3(at [3]float64) bool {
 // markTop gives where the pin over a mark's place points: over the head of
 // whoever stands there, else a little over the ground.
 func (g *game) markTop(m [3]float64) [3]float64 {
+	// The one the step is about comes first: two may stand together.
+	about := ""
+	if o, ok := g.objective(); ok {
+		about = talkStep(o)
+	}
+	var top [3]float64
+	found := false
 	for _, c := range g.folk {
-		if math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) <= 5 && math.Abs(c.At[1]-m[1]) <= 4 {
-			return [3]float64{c.At[0], c.At[1] + castHead(c), c.At[2]}
+		if math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > 5 || math.Abs(c.At[1]-m[1]) > 4 || found && c.Key != about {
+			continue
 		}
+		at := c.At
+		if e := g.giant.said; e != nil && c.Key == "old_keeper" {
+			at = e.Pos // he is talked to before his feet, and stands there (giant.go)
+		}
+		top, found = [3]float64{at[0], at[1] + castHead(c), at[2]}, true
+	}
+	if found {
+		return top
 	}
 	return [3]float64{m[0], m[1] + 2.4, m[2]}
 }
@@ -167,10 +202,11 @@ func (g *game) questWorldNow() questShown {
 	if g.busy() {
 		return out
 	}
-	if t := &q.trail; t.on && !t.seen && !g.flying && t.path != nil && t.path.done {
+	if t := &q.trail; t.on && !t.seen && !g.flying && !t.quiet && t.path.leads(t.goal) {
 		out.trail = trailPoints(t.path.way, t.at)
 	}
 	g.questThings(&out) // quest_props.go
+	out.pieces = append(out.pieces, g.bannerPieces()...)
 	out.hall = g.hallNow()
 	return out
 }
@@ -343,7 +379,7 @@ func (s *scene) pinOf(cam *flycam.Camera, at [3]float64) questPin {
 // drawQuestMarks draws the pins over the world.
 func (s *scene) drawQuestMarks(g *game, cam *flycam.Camera) {
 	t := &g.quests.trail
-	if !t.on || g.busy() || g.inMenu() || cam == nil {
+	if !t.on || g.busy() || g.inMenu() || cam == nil || t.quiet && !t.seen {
 		return
 	}
 	art, or := "star", ""
@@ -361,6 +397,10 @@ func (s *scene) drawQuestMarks(g *game, cam *flycam.Camera) {
 		s.drawPin(s.pinOf(cam, g.markTop(t.goal)), art, or, metres, g)
 	case t.path == nil || !t.path.done:
 		// The way is being worked out: no pin that could mislead.
+	case !t.path.leads(t.goal):
+		// No way was found: only where it is, and no lights that end
+		// somewhere else.
+		s.drawPin(s.pinOf(cam, g.markTop(t.goal)), art, or, metres, g)
 	default:
 		// Off the way, or its next bend is out of sight: the trail leads.
 		m := t.path.way[min(t.at+4, len(t.path.way)-1)].middle()
@@ -445,11 +485,8 @@ const (
 // a small burst of light. It gives how much of the top it takes.
 func (s *scene) drawObjective(g *game) {
 	q := &g.quests
-	o, ok := g.objective()
+	o, ok := g.lineNow()
 	done := q.doneLeft > 0
-	if done {
-		o, ok = q.done, true
-	}
 	if !ok || !g.questLineShown() {
 		return
 	}
@@ -459,6 +496,9 @@ func (s *scene) drawObjective(g *game) {
 	r := g.questLineAt(k, o)
 	still := g.settings.ReducedMotion
 	edge, width := ui.Gold, float32(ui.BorderWidth)
+	if o.soft {
+		edge = ui.Border // an offer, and not a task
+	}
 	if done || q.shown && !still && math.Mod(q.age, 1) < 0.5 {
 		edge, width = ui.WarmGold, ui.SelectWidth
 	}
@@ -487,6 +527,7 @@ func (s *scene) drawObjective(g *game) {
 		}
 		k.Label(r.X+r.W-14-k.Measure(words, ui.Heading, ui.Strong), r.Y+(r.H-20)/2, words, ui.Heading, ui.Strong, c)
 	}
+	s.drawCarried(g, r) // quest_hand.go
 }
 
 // questWords gives an objective's words in lines.
@@ -517,10 +558,7 @@ func (g *game) questLineShown() bool {
 // questLineRoom gives how much the lines at the top left move down for the
 // objective, in design units.
 func (g *game) questLineRoom(k *ui.Kit) float32 {
-	o, ok := g.objective()
-	if g.quests.doneLeft > 0 {
-		o, ok = g.quests.done, true
-	}
+	o, ok := g.lineNow()
 	if !ok || !g.questLineShown() {
 		return 0
 	}

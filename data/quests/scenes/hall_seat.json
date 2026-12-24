@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "note": "The Great Hall at supper as the Gardener comes home (#468): the hall of hall_supper, from close by. The keeper starts by the table, before her seat of the hall (cmd/emberkeep/quest_hall.go), with the Old Keeper behind it. Add 54, -60, 70 to a place in the Keep.",
+  "id": "hall_seat",
+  "copy": {"of": "keep", "from": [-54, 60, -70]},
+  "size": [108, 92, 64],
+  "boxes": [
+    {"block": "planks", "from": [46, 4, 57], "to": [61, 36, 58]}
+  ],
+  "start": {"at": [80.5, 4, 33.5], "yaw": 180},
+  "cast": [
+    {"who": "old_keeper", "at": [22.5, 4, 40.5], "yaw": -10},
+    {"who": "gardener", "at": [40.5, 4, 26.5], "yaw": 20, "after": 2.5}
+  ],
+  "seconds": 14
+}

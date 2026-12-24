@@ -388,6 +388,7 @@ const (
 func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 	k := s.hud
 	x, y := float32(16), 16+g.questLineRoom(k)
+	y += s.drawPartyBanner(g, x, y) // quest_banner.go
 	for _, m := range g.party.Members {
 		if m.Who == me {
 			continue

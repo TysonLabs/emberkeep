@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-28",
+    "title": "Better together!",
+    "new": [
+      "Mix your skills with a friend! Shoot an arrow through a friend's fire and see what happens. There are ten mixes to find.",
+      "Look in the Codex for riddles. Each one is a clue to a secret mix or a silly dance.",
+      "Play well together and a lantern fills with light. When it is full, hold G. The Old Keeper comes, as tall as a tower, and he is on your side!",
+      "Echoes! Dodge a monster's move three times and win, and you can copy it. Press Y to bounce like a sprout or roll like a puppy.",
+      "Do an Echo next to your friends, and they can join in. Ten Granny Hugs at once? Yes, please."
+    ],
+    "better": [
+      "In Pip's last lesson you call the Old Keeper with the lantern, just as in a real fight.",
+      "Every mix, every Echo and the Old Keeper have their own sounds."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 2.3.0 is protocol 29, the same as 2.2.0, but please update both the game and the server, so that everybody sees the mixes. Worlds from 2.0 on open and carry forward. Mixes, Echoes and the Old Keeper are extras: a child who plays alone can find them all in the training grounds and in dungeons, and nothing in the game needs them. Echoes are only for fun and give no power. Nobody is told who was late or who missed."
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-26",
     "title": "Pip has a job for you!",

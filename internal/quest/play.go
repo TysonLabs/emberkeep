@@ -67,6 +67,7 @@ const (
 	DidHold             // holds or wears what the step asks for
 	DidBuild            // what they built passes N checks
 	DidScene            // the set piece is over
+	DidDodge            // got out of a danger shape in time
 )
 
 // Did is something a keeper did.
@@ -109,6 +110,8 @@ func (s *Step) Of() int {
 		return len(s.Order.Spots)
 	case s.Match != nil:
 		return len(s.Match.Pairs)
+	case s.Defeat != nil && s.Defeat.Dodges > 0:
+		return s.Defeat.Dodges
 	case s.Defeat != nil:
 		return total(s.Defeat.Foes)
 	case s.Protect != nil:
@@ -167,7 +170,14 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			}
 			return e, Again
 		}
+	case DidDodge:
+		if s.Defeat != nil && s.Defeat.Dodges > 0 {
+			return s.to(e, e.Count+1)
+		}
 	case DidCalm:
+		if s.Defeat != nil && s.Defeat.Dodges > 0 && !helped {
+			return e, Nothing
+		}
 		if s.Defeat != nil || s.Scene != nil && len(s.Scene.Foes) > 0 {
 			return s.to(e, e.Count+max(0, d.N))
 		}

@@ -28,6 +28,10 @@ nobody, and gives nothing. The pictures and the ideas behind each are on the
 What a keeper learned and tried is saved with them (`codex.Known`, save
 form 19), and the world keeps who learned each first (`codex.Firsts`).
 
+Learning one is told once: a banner with its name, and a toast that says it is
+in the Codex and which key does it. It has one sound, and each leaf has a note
+([Sound](audio.md#mixes-the-lantern-and-echoes)).
+
 ## Doing one
 
 - **Y** opens the wheel: ten tiles, those you have not learned dark, with your
@@ -68,7 +72,7 @@ does not exist or a number out of its range is refused, with its place.
 | `creature` | The kind whose move it copies |
 | `clip` | Its movement, `data/animation/<clip>.json` |
 | `word` | The small word over the head, as "Boing!" |
-| `pop_ms` | When its funny moment is: the word, the flowers and the mud come then |
+| `pop_ms` | When its funny moment is: the word, the sound, the flowers and the mud come then |
 | `beat_ms` | The beat a group starts on |
 | `wave_ms` | How much later each of a group starts than the one before, 0 for together |
 
@@ -80,7 +84,8 @@ End on a held silly pose of half a second: that is where friends laugh.
 The body alone hops and rolls; the keeper's place never changes.
 
 The small things round the body (a sprout, a tail, petals) are code:
-`cmd/emberkeep/echoesdraw.go`, by the Echo's id. An id it does not know shows
+`cmd/emberkeep/echoesdraw.go`, by the Echo's id. Its sound is
+`echoes.<id>` in `data/audio`. An id it does not know shows
 its movement and its word only. They are cream, green, pink and mud, never
 the orange of danger nor the blue of healing.
 

@@ -43,7 +43,8 @@ Two whole examples, which the tests read, are in
 | `props` | Its things: `id`, `name`, `model` and `spots`. The id may not end in `_` and a number |
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
-| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things: a shortcut, a look), `seats` (who takes their seat in the Great Hall) |
+| `leads_to` | Optional. The quest its keeper is on as soon as this one is done, if they followed it. That quest must need this one |
+| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, now only `party_banner`. The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
 | `memories` | 1 to 3 Memories: `id`, `name`, `text` |
 
 A prop's **spot** has a `place` and, if it does something, `does`:
@@ -91,10 +92,10 @@ may be there:
 | `go` | `to` | The keeper is there |
 | `find` | `prop`, `count` | That many are found |
 | `carry` | `prop`, `count`, `to` | That many are brought |
-| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow |
+| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow. An arrow counts only for the step it was loosed on. Optional `wakes` (one of the cast): they sleep in this brazier until it is lit. Optional `calls`: true for a lantern that calls the Old Keeper: a keeper holds the lantern's key (`G`) beside it. It is one thing in a set piece, wants no `hit`, and is there once in a quest. Each `use` step with a `hit` before it lights an equal part |
 | `order` | `prop`, `spots` | They are used in that order. A wrong one starts the row again |
 | `match` | `pairs` of `prop` and `to` | Each is in its place |
-| `defeat` | `foes` (`kind`, `count`, optional `name`), `at` | They are calmed |
+| `defeat` | `foes` (`kind`, `count`, optional `name`), `at`, optional `dodges` (1 to 9) | They are calmed. With `dodges`, the keeper was in an attack's shape and out of it as it landed that often; calmed foes come again until then |
 | `protect` | `who`, `at`, `waves` of foes | The waves are calmed. Whoever it is is never harmed |
 | `follow` | `who`, `path` | The keeper walked with them to the end |
 | `chase` | `who` or `prop`, `path`, `catches` | They are caught that often |
@@ -115,7 +116,7 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 | `size` | Its size in blocks: at most 160, 96 high, 160 |
 | `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box |
 | `start` | Where keepers come in: `at`, and `yaw` in degrees |
-| `cast` | Optional. Who is in it: `who`, `at`, `yaw` |
+| `cast` | Optional. Who is in it: `who`, `at`, `yaw`, and `after` (0 to 60): they come that many seconds after the step begins, and the mark is on their place |
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
 | `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
 
@@ -138,6 +139,9 @@ that each set piece named has its file. These are there:
   look at the bramble.
 - `hall_supper`: the Great Hall with its doors shut and no creatures. Add
   54, -60, 70 to a place in the Keep.
+- `hall_seat`: the same hall, for the end of a giant's quest: keepers come in
+  facing the tables, the Old Keeper is there, and the Gardener comes and sits
+  down.
 - `weed_garden`: the Gardener's corner of the Hearthyard, with nobody else in
   it. Add 200, 8, 30 to a place in the Keep.
 
@@ -195,7 +199,11 @@ Each has `id`, `name`, `line` (one line for the Codex), `model` (their
 figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
 have one, `place` (where they are when no quest moves them) and `voice`.
 One with a seat is a cold brazier until a keeper lights it; one without, like
-the weeds, is always awake.
+the weeds, is always awake. Taking a quest wakes its giver, and a step wakes
+the one it is about, unless a step's `wakes` names them: they sleep in that
+brazier until it is lit. So let somebody else give that quest: Pip gives the
+Gardener's. The Great Hall and the quest book count a quest as that of the
+first of its `seats`, and else as its giver's (`Quest.Teller`).
 
 ## Writing a quest
 
@@ -422,7 +430,7 @@ test holds that it is shown here as it is, and passes the checker without one
       "hints": {"nudge": "The bell is next to the Cook.", "show": "Go to the gold mark. Then press the use key."},
       "use": {"prop": "bell", "count": 1}}
   ],
-  "rewards": {"xp": 60, "essence": 10, "opens": ["soup_bowl"]},
+  "rewards": {"xp": 60, "essence": 10, "opens": ["party_banner"]},
   "memories": [
     {"id": "twelve_bowls", "name": "Twelve Bowls", "text": "The Cook still sets out twelve bowls. Nobody has come home yet."}
   ]
@@ -544,12 +552,14 @@ and measurements use it, and so does the game for `-screenshot`, `-bench` and
   four pictures, one for each lesson that gives a weapon and needs nothing.
   It is the game's own talk (`cmd/emberkeep/quest_first.go`), and only the
   choice goes to the server, as `QuestTake`. See [Quests in the
-  interface](ui.md#quests).
+  interface](ui.md#quests). A keeper from before the lessons, with weapons
+  and no quest, is greeted once on a computer, and the lessons are an offer.
 
 - **Bare hands** strike nothing. A dungeon or Sparring start with them is
   answered with a `QuestNote` `NoteQuestRefused`, whose `Quest` is the first
   quest that gives a weapon ("" while there is none) and whose `Who` is the
-  friend with bare hands, 0 for the keeper who asked. In Sparring a friend with
+  friend with bare hands, 0 for the keeper who asked. A weapon a step only lends
+  counts as bare hands. In Sparring a friend with
   bare hands looks on. The game opens Weapons with the offer.
 - **"I know all this!"** is `QuestAct` `QuestKnowAll`: the four basic types and
   their first weapons at once, and `Journal.KnowsAll`. It asks nothing else. A
@@ -636,14 +646,14 @@ both writes and reads it).
 | The Old Keeper (#485) | `HoldKey` | `Lantern`, `KeyHeld`, `OldKeeper` |
 | Sounds (#189, #474) | `Motion`, `Hold` | `Motioned`, `Built`; `Hit`, `Thing` and `Block` on `ShotEnded`, `Cause` on `Hurt`, `Place` on `DungeonNote` |
 
-The row of the Old Keeper is built (#485). For lesson 5 (#467) the server has
-two calls, in `internal/server`:
+The row of the Old Keeper is built (#485). Lesson 5 (#467) uses it through a
+step's `calls` (`internal/server/quest_lantern.go`), with two calls:
 
 - `arrival(p)` plays his short scene for one keeper: he comes, says hello,
   nods and goes. Nothing is harmed. It gives the seconds it takes, or 0 when
   he is with somebody else: then ask again later.
 - `lessonLantern(p, share)` puts light in the keeper's lantern on the land,
-  where it does not fill by itself. When it is full, `HoldKey` calls him.
+  or in their set piece, where it does not fill by itself. When it is full, `HoldKey` calls him.
 
 A quest's messages carry ids and never text: the game has the same files. A
 game turns the bubbles of a talk itself, at its keeper's own speed, and says

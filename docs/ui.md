@@ -1820,7 +1820,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   the pointer or the arrow keys chose has a 3 px gold edge, and the 400 by 156
   panel in the middle says what it does, or the riddle that leads to it. It is
   a menu: the player stands still, and Esc closes it alone.
-- **The leaves** (`drawEchoLeaves`): for 3.5 s after a leaf lights, a small
+- **An Echo learned** is told once: the banner "New Echo! Mud Pie" and a toast
+  with "Press Y to do it."
+- **The leaves** (`drawEchoLeaves`), which stay lit for the whole run: for 3.5 s after a leaf lights, a small
   dark panel with three leaves, the lit ones gold with a cream vein, and "One
   more dodge!" or "Now win!". Over the keeper's head in third person, at the
   top of the view in first. The new leaf pops; not with Reduced motion.
@@ -2213,7 +2215,15 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   each with the weapon's name and the quest's, and **I know all this!**
   (Quiet, or 5) under them. After 25 s Pip says "Pick any picture.", and after
   50 s the first one glows. Skip goes past the words to the pictures, and Esc
-  leaves those; Tab by Pip brings them again.
+  leaves those; Tab by Pip brings them again. A keeper from before the
+  lessons, who has weapons and no quest, gets another hello once on this
+  computer (`seen_pip` in the settings) and the same pictures. Esc there means
+  not now: only the star is left until the next game.
+- **A quest that waits** (`quest_ready.go`): while a keeper is on no quest and
+  one is ready, its giver has the gold star, on the small map too, with the
+  trail to them, and the objective's place has a soft line with a plain edge:
+  "Pip has a lesson for you.", or "Pip needs your help." after the lessons.
+  It is not there for a quest put aside, nor for lessons a keeper knows.
 - **The objective line** is at the top left while a quest is followed, one
   and never more: the step's picture, its words (8 at most) and its count,
   "1 / 3", when there is more than one to count. When a step is done the
@@ -2226,10 +2236,16 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   shown on a wall the place is behind: then the pin is on the way to it, at
   the next stair or door, with the picture of feet, and a **trail** of 26
   gold embers lies on the ground along the way. The way is found over the
-  blocks a keeper can walk, a few of them a frame (`quest_path.go`).
+  blocks a keeper can walk, a few of them a frame (`quest_path.go`). Into the
+  Keep it goes by the foot of the road and the front door (`quest_way.go`), so
+  it leads there from every keeper's land. Where no way is found there are no
+  lights: only the pin over the place. The pin is over the head of the one
+  the step is about.
 - **Things** of a step are made of pieces and stand in the world, with a light
   over the ones wanted now ([How a thing looks](quests.md#how-a-thing-looks)).
-  One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over their head.
+  One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over
+  their head, and in first person it is "In your hands", with its picture and
+  name, beside the objective (`quest_hand.go`).
 - **Tab** beside a thing or a person of the quest does what the prompt says:
   "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
   "Help The Cook" for one who has a quest that is ready ("Wake" while they
@@ -2261,11 +2277,22 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 - **"Quest done!"** comes when the talk is over and nobody fights: the
   weapon, or a picture of what was given, turns slowly in a light, with its name and
   what it does, the XP and Ember Essence, the new Memories, and who came to
-  the Great Hall. "Hooray!" (Enter) closes it.
-- **The Old Keeper arrives** at the end of lesson 5 (`quest_arrive.go`): warm
-  light comes up and he stands behind the wall of the ground, 34 blocks back,
-  so that his face shows over it. He is talked to at the lantern. It stands in
-  for #485.
+  the Great Hall. "Hooray!" (Enter) closes it. The first talk of the quest
+  it leads on to waits for that.
+- **The party banner** (`quest_banner.go`), from lesson 5, stands by the
+  keeper's own hearth from then on. A small one hangs over the party's cards,
+  with a sign for each job: shield, arrow, flame and plus. Those whose weapon
+  somebody in the party holds are bright.
+- **The Old Keeper comes** at the end of lesson 5 as he does to a party
+  ([The party's lantern](#the-partys-lantern)): the lantern shows on the
+  screen and each job lights a pane, `G` is held beside the old lantern, and he
+  kneels to talk. What he says is in the talk, not in captions, and the pin of
+  the gold mark is over him.
+- **The Gardener comes to the table** (`quest_arrive.go`) at the end of The
+  Very Polite Weeds: the
+  gold mark is on the empty place, the Gardener rises there in the same light
+  and then sits down.
+  The three candles of the script are not built.
 - **The Great Hall in the world** fills up: each giant a keeper helped sits
   there from then on, with a brazier whose flame grows with their Memories.
   It is each keeper's own hall: a friend sees theirs. The seats are found in
@@ -2276,7 +2303,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 - Pictures: `-screenshot … -menu quests`, `story` or `greathall`, and
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
-  `weapon`, `hall`, `wakes` or `lessons`. They use quests made for the pictures
+  `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
+  `carried` or `pin`. They use quests made for the pictures
   (`quest_demo.go`), not the game's.
 
 ### Dungeons
@@ -2368,8 +2396,8 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
 The Old Keeper's lantern and visit (#485). Code: `cmd/emberkeep/giant.go` and
 `giantdraw.go`; the rules are in [Weapon skills](skills.md).
 
-- **Lantern**, 50 × 78, left of the health strip, in dungeons and the Keep's
-  wards. Four panes light from the bottom up, and a pane that has just lit
+- **Lantern**, 50 × 78, left of the health strip, in dungeons, the Keep's
+  wards and lesson 5. Four panes light from the bottom up, and a pane that has just lit
   shines for 0.6 s. Full, it glows; with reduced motion the glow is still.
 - **Words** over it: "Play well together and the lantern fills!" the first
   time, then `G` and "Everyone, hold the key!" ("Hold the key!" alone), and

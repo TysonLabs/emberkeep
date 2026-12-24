@@ -120,6 +120,13 @@ func TestAFightIsWonByBeingKind(t *testing.T) {
 		r.talk = nil
 	}
 	s.mendThings(tea(s, ann.p(), flowers(ann)[3].Pos), s.now)
+	pass(s, 0.3)
+	for _, r := range rs {
+		if r.hear(); r.stepIn("polite_weeds") != "rude" {
+			t.Errorf("%s is done after three of the four flowers", r.name)
+		}
+	}
+	s.mendThings(tea(s, bob.p(), flowers(ann)[4].Pos), s.now)
 	pass(s, 1)
 	for _, r := range rs {
 		r.hear()

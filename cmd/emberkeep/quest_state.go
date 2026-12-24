@@ -26,6 +26,9 @@ type questTold struct {
 	journal quest.Journal
 	heard   bool    // a journal has come
 	greeted bool    // Pip has said hello (quest_first.go)
+	heldAt  float64 // when what is in hand came there, 0 for nothing (quest_hand.go)
+	notNow  bool    // an offer of the lessons was put away (quest_ready.go)
+	sample  bool    // a picture of the ready quest: armed keepers have none
 	entered int     // the world the props and marker are of (game.entered)
 	came    float64 // when they came into it, by age
 
@@ -100,6 +103,8 @@ type objective struct {
 	step  *quest.Step
 	// count of of are done; of is 1 when there is nothing to count.
 	count, of int
+	// soft is a quest that waits to be taken, and no objective yet.
+	soft bool
 }
 
 // stepCount gives how many things a step asks for, or 1 when there is
@@ -125,6 +130,16 @@ func (g *game) objectiveOf(id string) (o objective, ok bool) {
 	}
 	o = objective{quest: q, step: &q.Steps[i], of: stepCount(&q.Steps[i])}
 	o.count = max(0, min(e.Count, o.of))
+	if s := o.step.Scene; s != nil && s.Mends != nil && o.step.Defeat == nil {
+		if pr, ok := q.Prop(s.Mends.Prop); ok { // 0 / 4 flowers
+			o.of, o.count = len(pr.Spots), 0
+			for n := range pr.Spots {
+				if g.quests.props[questThing{q.ID, pr.ID, n + 1}].State == proto.PropDone {
+					o.count++
+				}
+			}
+		}
+	}
 	return o, true
 }
 
@@ -470,19 +485,14 @@ func talkStep(o objective) string {
 // gives gives the first quest one of the cast has for this keeper now, or
 // nil.
 func (g *game) gives(who string) *quest.Quest {
-	for _, l := range g.questLines() {
-		if l.quest != nil && l.quest.Giver == who && g.standing(l.quest).state == questReady {
-			return l.quest
-		}
-	}
-	return nil
+	return g.readyOf(func(q *quest.Quest) bool { return q.Giver == who })
 }
 
 // useQuest asks the server for what the prompt offers for a quest, and says
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
-	if ok && g.newHere() {
+	if ok && (g.newHere() || g.oldFriend()) {
 		g.openWake(wakeWhich) // Pip shows the lessons (quest_first.go)
 		return true
 	}

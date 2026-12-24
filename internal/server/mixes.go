@@ -433,7 +433,7 @@ func (s *Server) carries(f *shot, m *combat.Mix, g *spot, at float64) bool {
 	}
 	s.mixed(m, f.mix.cast, g, f.pos, at)
 	k := s.levelled(g.by, &combat.Skill{ID: f.skill.ID, Shot: &combat.Shot{Speed: sh.Speed, Range: reach, Width: sh.Width, Mend: m.Mend}}, g.family)
-	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: at, last: at, said: f.said, mix: shotMix{cast: f.mix.cast}}
+	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: at, last: at, said: f.said, drawn: f.drawn, step: f.step, mix: shotMix{cast: f.mix.cast}}
 	o.said.Mends, o.said.Twist = true, 0 // it flies as no Twist's arrow now
 	s.retell(o, m, at)
 	s.parts.flights = append(s.parts.flights, o)

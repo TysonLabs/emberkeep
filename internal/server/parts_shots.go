@@ -64,7 +64,7 @@ func toward(from, to [3]float64) (dir [3]float64, d float64) {
 // way dir says at most reach blocks, and tells its world. It does not put
 // it with the others: one that starts while they fly waits in flights.
 func (s *Server) startShot(p *player, in int, k *combat.Skill, f progress.Type, n int, from, dir [3]float64, reach, when float64) *shot {
-	o := &shot{in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when}
+	o := &shot{in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when, step: p.q.key}
 	s.tellShot(o, reach)
 	return o
 }
@@ -83,7 +83,7 @@ func (s *Server) tellShot(f *shot, reach float64) {
 // and tells its world how it turned and from which creature. The shot
 // that goes on waits in flights.
 func (s *Server) turnShot(f *shot, how int, t *thing, k *combat.Skill, dir [3]float64, reach, when float64) *shot {
-	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: when, last: when, said: f.said, mix: f.mix}
+	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: when, last: when, said: f.said, mix: f.mix, step: f.step}
 	o.turn = &proto.ShotTurned{ID: f.id, How: how, Pos: f.pos, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when}
 	if t != nil {
 		o.turn.Thing = t.id

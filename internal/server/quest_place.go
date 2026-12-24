@@ -171,6 +171,9 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 	if c := p.q.scene; c != nil {
 		for _, m := range c.stage.Cast {
 			if m.Who == who {
+				if s.now < p.q.stepAt+m.After {
+					return castPlace{}, false // still on the way
+				}
 				return castPlace{in: c.in, pos: m.At, yaw: m.Yaw * math.Pi / 180}, true
 			}
 		}

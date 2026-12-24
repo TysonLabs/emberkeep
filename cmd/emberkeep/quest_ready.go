@@ -1,0 +1,100 @@
+package main
+
+import (
+	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+)
+
+// A quest that waits (#467, docs/ui.md "Quests"): while a keeper is on none
+// and one is ready, the way to its giver shows as the way of a quest does: a
+// gold star over them and on the small map, the trail, and in the place of
+// the objective a soft line. So the end of one quest is never the end of the
+// marks.
+
+// pointedAt is the quest that waits, and where its giver is.
+type pointedAt struct {
+	quest *quest.Quest
+	who   string
+	at    [3]float64
+}
+
+// readyOf gives the first quest a keeper may take now that is one of some, or
+// nil. One who knows all the lessons is offered them last.
+func (g *game) readyOf(some func(*quest.Quest) bool) *quest.Quest {
+	var lesson *quest.Quest
+	for _, l := range g.questLines() {
+		if l.quest == nil || !some(l.quest) || g.standing(l.quest).state != questReady {
+			continue
+		}
+		if !g.quests.journal.KnowsAll || l.quest.Chapter != quest.Chapters[0].ID {
+			return l.quest
+		}
+		if lesson == nil {
+			lesson = l.quest
+		}
+	}
+	return lesson
+}
+
+// pointed gives the quest to point at, and false when there is none: the
+// keeper follows one, put one aside on purpose, is away from the land, or
+// knows all that is left. Pictures and benches, whose keeper starts armed,
+// have none but the one that is of it.
+func (g *game) pointed() (pointedAt, bool) {
+	q := &g.quests
+	if !q.heard || startArmed && !q.sample || g.at.realm != proto.Land || q.doneLeft > 0 || g.spar != nil || g.dungeon != nil || g.ward != nil {
+		return pointedAt{}, false
+	}
+	if q.journal.Following != "" || slices.ContainsFunc(q.journal.Quests, func(e quest.Entry) bool { return !e.Done && g.questBook().Quest(e.ID) != nil }) {
+		return pointedAt{}, false
+	}
+	where := func(who string) int {
+		return slices.IndexFunc(g.folk, func(c castSpot) bool { return c.Key == who })
+	}
+	next := g.readyOf(func(l *quest.Quest) bool { return where(l.Giver) >= 0 })
+	if next == nil || q.journal.KnowsAll && next.Chapter == quest.Chapters[0].ID {
+		return pointedAt{}, false
+	}
+	return pointedAt{quest: next, who: next.Giver, at: g.folk[where(next.Giver)].At}, true
+}
+
+// lineNow gives what the line at the top left says: the objective, the one
+// just done with its tick, or the quest that waits.
+func (g *game) lineNow() (objective, bool) {
+	if g.quests.doneLeft > 0 {
+		return g.quests.done, true
+	}
+	if o, ok := g.objective(); ok {
+		return o, true
+	}
+	p, ok := g.pointed()
+	if !ok || g.hushed() {
+		return objective{}, false
+	}
+	words := g.castName(p.who) + " needs your help."
+	if p.quest.Chapter == quest.Chapters[0].ID {
+		words = g.castName(p.who) + " has a lesson for you."
+	}
+	return objective{quest: p.quest, step: &quest.Step{Objective: words, Icon: p.quest.Icon, Kind: quest.KindTalk}, of: 1, soft: true}, true
+}
+
+// hushed says whether the keeper put Pip's offer away: the star stays, and
+// the line and the trail do not.
+func (g *game) hushed() bool { return g.quests.notNow && g.oldFriend() }
+
+// oldFriend says whether the keeper has weapons from before the lessons, and
+// was never on one: Pip says hello to them too, once, and offers the lessons.
+func (g *game) oldFriend() bool {
+	j := g.quests.journal
+	return g.quests.heard && (!startArmed || g.quests.sample) && len(j.Quests) == 0 && !j.KnowsAll && !g.unarmed() && len(g.firstLessons()) > 0
+}
+
+// seenPip keeps that Pip has said hello, as the Sparring card is kept.
+func (g *game) seenPip() {
+	g.settings.SeenPip = true
+	if err := saveSettings(g.keepAt, g.settings); err != nil {
+		glog.Printf("could not keep the settings: %v", err)
+	}
+}

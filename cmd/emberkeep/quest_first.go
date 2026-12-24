@@ -25,6 +25,8 @@ const (
 	wakeGood   = "good"
 	wakeWhich  = "which" // its answers are the pictures
 	wakeKnows  = "knows"
+	wakeBack   = "back"  // the hello to a keeper from before the lessons
+	wakeKnown  = "known" // and what they hear when they know it all
 	wakeKnowIt = "I know all this!"
 )
 
@@ -41,6 +43,8 @@ var wakeTalks = func() map[string]quest.Talk {
 		wakeGood:  {ID: wakeGood, Lines: []quest.Line{pipSays("Good enough. I had a list, but it burned."), pipSays("I am Pip. I know everything, and I will teach you half."), more}},
 		wakeSpark: {ID: wakeSpark, Lines: []quest.Line{pipSays("I am a spark. Fires are what I do when I grow up."), pipSays("I am Pip. I know everything, and I will teach you half."), more}},
 		wakeWhich: {ID: wakeWhich, Lines: []quest.Line{pipSays("You need something to hold. Which lesson first?")}},
+		wakeBack:  {ID: wakeBack, Lines: []quest.Line{pipSays("There you are! I am Pip, and I look after your fire. I mostly do it by being it."), pipSays("I give lessons now. You may not need one, but I need a pupil.")}},
+		wakeKnown: {ID: wakeKnown, Lines: []quest.Line{pipSays("Good. I would have had to look it up.")}},
 		wakeKnows: {ID: wakeKnows, Lines: []quest.Line{pipSays("Oh. Then take the lot, and act surprised later.")}},
 	}
 }()
@@ -88,7 +92,7 @@ func (g *game) newHere() bool {
 // and nothing else has the screen.
 func (g *game) pipWakes() {
 	q := &g.quests
-	if q.greeted || g.at.realm != proto.Land || q.talk != nil || !g.newHere() || !g.questCalm() || g.flying {
+	if q.greeted || g.at.realm != proto.Land || q.talk != nil || !(g.newHere() || g.oldFriend() && !g.settings.SeenPip) || !g.questCalm() || g.flying {
 		return
 	}
 	i := slices.IndexFunc(g.folk, func(s castSpot) bool { return s.Key == "pip" })
@@ -98,6 +102,11 @@ func (g *game) pipWakes() {
 	q.greeted = true
 	g.folk[i].Clip = castmodel.Wake
 	g.folk[i].Beat++
+	if g.oldFriend() {
+		g.openWake(wakeBack)
+		g.seenPip()
+		return
+	}
 	g.openWake(wakeHello)
 }
 
@@ -114,9 +123,9 @@ func (g *game) wakeAnswer(id string) {
 	switch {
 	case id != "":
 		g.openWake(id)
-	case was == wakeGood || was == wakeSpark:
+	case was == wakeGood || was == wakeSpark || was == wakeBack:
 		g.openWake(wakeWhich)
-	case was == wakeKnows:
+	case was == wakeKnows || was == wakeKnown:
 		g.tell(proto.QuestAct{Act: proto.QuestKnowAll})
 	}
 }
@@ -131,13 +140,19 @@ func (g *game) pickLesson(n int) {
 		g.tell(proto.QuestAct{Act: proto.QuestTake, Quest: all[n-1].ID})
 	case n == len(all)+1:
 		g.closeTalk()
+		if g.oldFriend() {
+			g.openWake(wakeKnown)
+			return
+		}
 		g.openWake(wakeKnows)
 	}
 }
 
 // wakeLine is what Pip says over the pictures, once a while has passed.
-func wakeLine(age float64) string {
+func wakeLine(age float64, friend bool) string {
 	switch {
+	case friend && age < wakeNudge:
+		return "Which lesson first? They are short, and I talk the whole time."
 	case age >= wakeShow:
 		return "Try the sword and shield! Click the first picture."
 	case age >= wakeNudge:
@@ -187,7 +202,7 @@ func (s *scene) drawLessons(g *game) bool {
 	s.drawFace(g, "pip", p.face)
 	k.Label(p.text.X, p.text.Y+4, g.castName("pip"), ui.Dialog, ui.Display, ui.Gold)
 	y := p.text.Y + 38
-	for _, l := range ui.Wrap(wakeLine(t.age), p.text.W, func(w string) float32 { return k.Measure(w, ui.Heading, ui.Plain) }) {
+	for _, l := range ui.Wrap(wakeLine(t.age, g.oldFriend()), p.text.W, func(w string) float32 { return k.Measure(w, ui.Heading, ui.Plain) }) {
 		k.Label(p.text.X, y, l, ui.Heading, ui.Plain, ui.Text)
 		y += talkLine
 	}

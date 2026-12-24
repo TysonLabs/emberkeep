@@ -125,8 +125,13 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 		k.LabelIn(cap, a.Key, SlotKey, Strong, Gold)
 	}
 	if a.Name != "" {
-		w := k.Measure(a.Name, SlotName, Strong)
-		k.outlined(r.X+(r.W-w)/2, r.Y+FightNameDrop, a.Name, SlotName, Strong, l.name, 2, 0)
+		// A long name is a little smaller, so that it never meets the next.
+		size := SlotName
+		for size > SlotName-4 && k.Measure(a.Name, size, Strong) > r.W+BarGap-4 {
+			size--
+		}
+		w := k.Measure(a.Name, size, Strong)
+		k.outlined(r.X+(r.W-w)/2, r.Y+FightNameDrop+float32(SlotName-size)/2, a.Name, size, Strong, l.name, 2, 0)
 	}
 	if l.pointer {
 		// A triangle 12 by 7 pointing down at the slot, 2 above it.

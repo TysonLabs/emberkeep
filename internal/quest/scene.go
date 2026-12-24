@@ -69,6 +69,20 @@ type StageCast struct {
 	Who string     `json:"who"`
 	At  [3]float64 `json:"at"`
 	Yaw float64    `json:"yaw"`
+	// After is how many seconds a keeper is in it before this one comes; 0
+	// is there from the start.
+	After float64 `json:"after,omitempty"`
+}
+
+// Comes gives the first of the cast who comes to a set piece while a keeper
+// is in it, or false.
+func (s *Stage) Comes() (StageCast, bool) {
+	for _, c := range s.Cast {
+		if c.After > 0 {
+			return c, true
+		}
+	}
+	return StageCast{}, false
 }
 
 // ReadStage reads a set piece's file. name is the file's name, for messages:
@@ -134,6 +148,9 @@ func (s *Stage) check() error {
 		seen[c.Who] = true
 		in(at+".at", c.At)
 		turn(at+".yaw", c.Yaw)
+		if !(c.After >= 0 && c.After <= 60) {
+			f.bad(at+".after", "%v is not from 0 to 60", c.After)
+		}
 	}
 	f.count("foes", len(s.Foes), 0, 64)
 	for i, p := range s.Foes {

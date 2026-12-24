@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -199,6 +199,33 @@ func showQuestScreen(g *game, what string) error {
 		g.quests = questTold{heard: true}
 		g.openWake(map[string]string{"wakes": wakeHello, "lessons": wakeWhich}[what])
 		g.quests.talk.age = 1
+	case "ready", "welcome_back": // a quest that waits, and Pip's hello to an old friend (quest_ready.go)
+		j := quest.Journal{}
+		if what == "ready" {
+			j = j.With(quest.Entry{ID: "small_fire", Done: true})
+		}
+		g.quests = questTold{heard: true, sample: true, journal: j}
+		if what == "welcome_back" {
+			g.openWake(wakeBack)
+			g.quests.talk.age = 1
+			break
+		}
+		if !slices.ContainsFunc(g.folk, func(c castSpot) bool { return c.Key == "pip" }) {
+			g.castAt(proto.CastAt{Who: "pip", Shown: true, Awake: true, Pos: ahead(14, 1), Yaw: math.Atan2(-float64(fz), -float64(fx))})
+		}
+		settle()
+	case "banner": // by the hearth, and over the party's cards (quest_banner.go)
+		j := q.journal
+		j.Opens = append(slices.Clone(j.Opens), partyBanner)
+		g.questHears(proto.Journal{Journal: j})
+		g.party.Members = []proto.PartyKeeper{{Who: me, Name: "Ann", Weapon: progress.SwordShield}, {Who: 2, Name: "Bob", Weapon: progress.EmberCenser}, {Who: 3, Name: "Cat", Weapon: progress.Bow}}
+	case "carried":
+		demoJournal(g, "bring", 0)
+		g.questHears(proto.QuestProp{Quest: "missing_ladle", Prop: "herb", Spot: 1, State: proto.PropCarried, Who: me, Pos: p})
+		q.doneLeft = 0
+	case "pin": // no way there: the pin over it, and no lights
+		mark([3]float64{p[0] + 60*float64(fx)/long, p[1] + 60, p[2] + 60*float64(fz)/long})
+		settle()
 	case "done", "weapon":
 		id, t := "sleepy_garden", progress.NoWeapon
 		if what == "weapon" {

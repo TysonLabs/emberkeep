@@ -502,7 +502,7 @@ func (g *game) story() []storyPiece {
 			continue
 		}
 		for _, m := range l.quest.Memories {
-			out = append(out, storyPiece{m, l.quest.Giver, slices.Contains(g.quests.journal.Memories, m.ID)})
+			out = append(out, storyPiece{m, l.quest.Teller(), slices.Contains(g.quests.journal.Memories, m.ID)})
 		}
 	}
 	return out

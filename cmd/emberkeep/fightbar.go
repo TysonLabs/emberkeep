@@ -170,6 +170,15 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 // pillPart is a key and what it does, in the mode pill.
 type pillPart struct{ key, text string }
 
+// pillClear gives how far to the right the mode pill starts: in the middle,
+// or past the keeper strip where a short row has them meet.
+func pillClear(r, strip ui.Rect) float32 {
+	if r.Y < strip.Y+strip.H && strip.Y < r.Y+r.H && r.X < strip.X+strip.W+ui.Grid {
+		return strip.X + strip.W + ui.Grid
+	}
+	return r.X
+}
+
 // drawModePill draws the pill above the fighting bar, with its top at y:
 // the mode, and the key that changes it to build mode, drawn dim where
 // build mode is refused. While a skill is aimed it says how to use it and
@@ -188,6 +197,7 @@ func (s *scene) drawModePill(g *game, y float32) {
 		wide += 2*ui.Grid + k.KeyCapWidthIn(p.key, ui.PillText) + 6 + k.Measure(p.text, ui.PillText, ui.Strong)
 	}
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: y, W: wide, H: ui.FightPillTall}
+	r.X = pillClear(r, g.stripAt(k, k.W(), k.H()))
 	k.Pill(r, ui.Border, 0)
 	text := func(x float32, t string, c color.RGBA) float32 {
 		k.Label(x, y+(r.H-float32(ui.PillText))/2, t, ui.PillText, ui.Strong, c)

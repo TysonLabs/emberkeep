@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id | `polite_weeds` |
-| Chapter, giver | The Household Wakes, the Gardener |
+| Chapter, giver | The Household Wakes, Pip (the Gardener sleeps until step 3; the Memories are theirs) |
 | Needs | Quest 5, or "I know all this!" |
 | Place | The west side of the Hearthyard, the Garden Ward (levels 1 to 3), the south-west tower |
 | Time | 20 minutes |
@@ -164,7 +164,7 @@ All round, knee-high weeds in the grass bow, and murmur "good morning", "after y
 - **Kind:** `scene` · **Icon:** `rude_weed` · **Where:** the same garden, as a scene
 - **Objective:** Mend the 4 flowers round the rude weed.
 - **What happens:** everything grows. So does a weed with its arms folded. It sits on the water. The Gardener lends you the **Herb Satchel**. *Tea Time* (the key cap **1**) mends the flowers round the weed. Each flower that lifts its head
-  takes a third of the weed's bad mood away. Hitting it works too, only slower. It flicks mud (orange circles, two seconds of warning).
+  takes a quarter of the weed's bad mood away. Hitting it works too, only slower. It flicks mud (orange circles, two seconds of warning).
 
 > **The Very Rude Weed:** Oi, this is my sun! Get your own sun.
 > **The Gardener:** Oh dear. That one never said please.
@@ -218,13 +218,13 @@ The answer about the hat is there only for a keeper who has done quest 2.
 
 - **Kind:** `scene` · **Icon:** `seat_taken` · **Where:** the Hall at supper
 - **Objective:** See who comes to the table.
-- **What happens:** the short scene of [every household quest](00-read-me-first.md#places-every-script-shares). The Gardener sits, and sighs so long that three candles go out. The Old Keeper lights them again.
+- **What happens:** the short scene of [every household quest](00-read-me-first.md#places-every-script-shares). The Gardener sits, and sighs so long that three candles go out. The Old Keeper lights them again. (The sigh and the candles are not built.)
 
 > **The Old Keeper:** Mind the wet floor.
 > **Pip:** He means he has missed them terribly.
 > **Pip:** That was not an otter, by the way. We should keep looking.
 
-- **Hint 1:** "Watch the big doors!"
+- **Hint 1:** "Watch the empty seat by the table!" The gold mark is on it, and the Gardener comes there in light and sits.
 - **Hint 2:** The scene plays by itself.
 
 ## Rewards
@@ -238,7 +238,7 @@ The answer about the hat is there only for a keeper who has done quest 2.
 ## For a party
 
 Flowers count for everyone near, so friends may split up within 32 blocks. In step 9 each friend can hold a wheel. In step 10 everyone is lent a satchel, so nobody waits for a turn. There are four flowers for one
-keeper and for four; the weed has more health for more friends, and each flower takes a third of it.
+keeper and for four; the weed has more health for more friends, and each flower takes a quarter of it.
 
 ## Notes for the builder
 

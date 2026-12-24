@@ -666,19 +666,32 @@ first time to both keepers: only then does the name show
 (the Codex's banner, [The Codex](codex.md)). The skills of a mix stand in
 `data/codex/mixes.json` too, and a test of `internal/hints` holds the two
 files together. No count is kept.
-At most two mixes are drawn in full at once; more are their plain shapes.
 
 **The straw keepers** stand in the training grounds, one for each first
 skill that lies on the ground (`internal/server/straw.go`). Tab beside one
 ("Ask for Burning Ground") sends `Touch`, and it does its skill in front of
-itself, as the asker's, so that one player can find every mix. An arrow
+itself, as the asker's, so that one player can find every mix. It is seen as a
+friend's skill is: its half of the mix's hint in the Codex gets its colour. An arrow
 takes one for a hurt friend. They stand aside in a Sparring run.
 
 To see them: `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
 `mix-` and the id with dashes (`mix-fire-whirl`), or `mix-straws`.
 
-**Still open:** the mixes have no sound of their own; Warm Blanket shows only
-the flash that every mix has.
+**In the effects language** ([Effects](#effects-s5-built)): a mix the player
+had either half of shows in full. One of two friends is as faint as their
+other effects and has fewer small pieces, and so has every mix with `-effects
+low`. With reduced motion the pieces hold still where they are full. An
+enemy's warning shows over all of it. At most two of friends' mixes are drawn
+in full at once.
+
+Each mix has [a sound of its own](audio.md#mixes-the-lantern-and-echoes).
+
+**The Herb Satchel** is in none of the ten mixes. The storyboard has three
+with it (The Garden Fence, Room Service, Tucked In), and each needs a weapon
+that is not built. Its hits, its mending and its help up fill the lantern as
+any weapon's do.
+
+**Still open:** Warm Blanket shows only the flash that every mix has.
 
 ## The Old Keeper (#485)
 
@@ -729,7 +742,17 @@ Where this differs from the storyboard:
 - He is with one party at a time in one place (the land, or one dungeon run).
   A second party there keeps its full lantern until he is free.
 - 200 for each builder is still a first guess. No balance test has set it.
-- Not built: sounds and spoken lines.
+- Not built: spoken lines. He has [sounds](audio.md#mixes-the-lantern-and-echoes).
+
+**In lesson 5** (Better Together) it is he who comes, with the same lantern
+and the same key (`internal/server/quest_lantern.go`). Each of the four jobs
+lights one pane, and the step `lantern` ([`calls`](quests.md)) is done by holding
+`G` beside it. He takes no aim there: he waits until everybody has talked to
+him, and then goes home.
+
+**His light** is never as faint as a friend's: he is everyone's. With reduced
+motion his rings show at once how far they reach, and his motes go straight
+to the hats. `-effects low` has half of the small flames.
 
 ## weapons.json version 2
 

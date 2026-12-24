@@ -161,8 +161,15 @@ Echo first (`codex.Firsts`):
   time; only a first time or a better try does something. Both keepers of a mix
   have found it, and the first is kept as "Ann, with Bob".
 - A skill that goes into a mix is seen by who does it and by every keeper
-  within 32 blocks. `Known.Half` holds such skills, as `fire_staff_fireball`,
+  within 32 blocks. A straw keeper's skill in the training grounds counts for
+  who asked and for those near. `Known.Half` holds such skills, as `fire_staff_fireball`,
   not entries: one skill can be half of many mixes.
 - A joining keeper is told `Codex` and `Firsts`; after that a `CodexNote` tells
   each change. The game shows "New mix! Golden Arrow" once, for a note of a new
   mix or Echo; a mix's `line` (`data/weapons/mixes.json`) stands in the toast. Nothing says a try was missed.
+- **One word for a new one.** A mix or an Echo that is found shows one banner
+  and one toast, and has one sound (`codex.found`, `echoes.learned`). The toast
+  of an Echo says who was first, and "Press Y to do it."
+- **Leaves** last for the whole run, and the Codex says so on an Echo's page:
+  "Dodge its move three times, then win. Each dodge lights a leaf. They stay
+  lit for the whole run."

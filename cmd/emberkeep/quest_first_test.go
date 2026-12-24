@@ -77,11 +77,14 @@ func TestIKnowAllThis(t *testing.T) {
 	}
 }
 
-// Nobody else is woken for: not a keeper from an older world, one on a
-// lesson, or one who knows it all.
+// Nobody else is woken for: not one from an older world who had their hello,
+// one on a lesson, or one who knows it all.
 func TestPipLetsOthersBe(t *testing.T) {
 	for name, set := range map[string]func(g *game){
-		"four weapons": func(g *game) { g.progress.Character = progress.New() },
+		"greeted, with four weapons": func(g *game) {
+			g.progress.Character = progress.New()
+			g.settings.SeenPip = true
+		},
 		"on a lesson": func(g *game) {
 			g.questHears(proto.Journal{Journal: quest.Journal{Quests: []quest.Entry{{ID: "hats_off"}}}})
 		},

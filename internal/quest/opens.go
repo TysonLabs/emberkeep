@@ -2,6 +2,11 @@ package quest
 
 import "github.com/TysonLabs/emberkeep/internal/progress"
 
+// Lasting are the ids of the lasting things a quest may give (Rewards.Opens).
+// One is here only when the game shows it (cmd/emberkeep/quest_banner.go):
+// the checker refuses any other, so that nothing is promised and not there.
+var Lasting = []string{"party_banner"}
+
 // Opens gives the quest that unlocks a weapon type, the first in the quest
 // log's order, or nil while none does.
 func (b *Book) Opens(w progress.Type) *Quest {
