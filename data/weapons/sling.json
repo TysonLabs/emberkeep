@@ -1,0 +1,108 @@
+{
+  "$schema_version": 3,
+  "note": "Sling (docs/storyboards/sling.md; docs/weapons.md; every field is in docs/skills.md, and the sling_ parts in internal/combat/weapon_sling.go).",
+  "weapon": {
+    "id": "sling",
+    "name": "Sling",
+    "family": "Ranged",
+    "length_blocks": 1.4,
+    "basic": {
+      "name": "Scoop",
+      "note": "Scoop up the ground and throw it!",
+      "clip": "sling-scoop",
+      "harm": 11,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 16, "width_blocks": 1, "assist_deg": 12}
+    },
+    "skills": [{
+      "id": "splat_pot",
+      "level": 1,
+      "name": "Splat Pot",
+      "note": "Throw a pot high up. It goes splat where it lands!",
+      "clip": "sling-splat-pot",
+      "harm": 0,
+      "wait_s": 6,
+      "spot": {"range_blocks": 18, "radius_blocks": 2.5, "seconds": 0.1, "every_seconds": 0.1, "heal": 0, "first_harm": 20},
+      "own": {"sling_lob": {"air_s": 0.45, "leaves_s": 1.5}}
+    }, {
+      "id": "smoke_pot",
+      "level": 2,
+      "name": "Smoke Pot",
+      "note": "Poof! Nobody can see you in the smoke.",
+      "clip": "sling-smoke-pot",
+      "self": true,
+      "harm": 0,
+      "wait_s": 12,
+      "spot": {"at_self": true, "radius_blocks": 3, "seconds": 3, "every_seconds": 0.1, "heal": 0, "hide_s": 1}
+    }, {
+      "id": "bouncy_ball",
+      "level": 4,
+      "name": "Bouncy Ball",
+      "note": "Boing, boing, boing! It skips like a stone on a pond.",
+      "clip": "sling-bouncy-ball",
+      "harm": 8,
+      "wait_s": 8,
+      "skips": {"count": 3, "apart_blocks": 3, "every_s": 0.3, "radius_blocks": 1.5}
+    }, {
+      "id": "sticky_jam",
+      "level": 6,
+      "name": "Sticky Jam",
+      "note": "Jam on the floor! Their feet get stuck.",
+      "clip": "sling-sticky-jam",
+      "harm": 0,
+      "wait_s": 14,
+      "spot": {"range_blocks": 16, "radius_blocks": 3, "seconds": 4, "every_seconds": 0.5, "heal": 0, "first_harm": 6, "slow": 0.2},
+      "own": {"sling_lob": {"air_s": 0.4}}
+    }, {
+      "id": "giant_marble",
+      "level": 8,
+      "name": "Giant Marble",
+      "note": "A marble bigger than you! Roll it right over them!",
+      "clip": "sling-giant-marble",
+      "harm": 40,
+      "wait_s": 18,
+      "wave": {"length_blocks": 16, "width_blocks": 4, "blocks_s": 12, "thick_blocks": 4, "aside": true},
+      "knock_blocks": 3
+    }],
+    "twists": [
+      [
+        {"id": "pot_in_a_pot", "skill": "splat_pot", "name": "Pot in a Pot",
+        "line": "Three little pots hop out and go splat, splat, splat!",
+        "change": {"spot": {"radius_blocks": 3.5, "first_harm": null, "after": {"count": 3, "harm": 12, "out_blocks": 2, "radius_blocks": 1.5, "delay_s": 0.4, "every_seconds": 0.15}}}},
+        {"id": "whoops_a_daisy", "skill": "splat_pot", "name": "Whoops-a-Daisy",
+        "line": "A daisy on a spring pops up and throws them high!",
+        "change": {"toss_blocks": 5}}
+      ],
+      [
+        {"id": "sneaky_cloud", "skill": "smoke_pot", "name": "Sneaky Cloud",
+        "line": "The cloud walks with you, on its own little boots!",
+        "change": {"spot": {"radius_blocks": 1.5, "seconds": 4, "follow": {"who": "user"}}}},
+        {"id": "cloud_hop", "skill": "smoke_pot", "name": "Cloud Hop",
+        "line": "Pop out of the top and fly over their heads!",
+        "change": {"self": null, "spot": null, "move": {"blocks": 5, "seconds": 0.5, "up_blocks": 3, "to": "aim"},
+          "own": {"sling_cloud": {"radius_blocks": 3, "seconds": 3, "hide_s": 4}}}}
+      ],
+      [
+        {"id": "hop_on", "skill": "bouncy_ball", "name": "Hop On",
+        "line": "Ride the ball! Boing, right over the top of them!",
+        "change": {"harm": 13, "move": {"blocks": 9, "seconds": 0.98, "up_blocks": 2}}},
+        {"id": "puppies", "skill": "bouncy_ball", "name": "Puppies",
+        "line": "Each bounce drops a baby ball that chases an enemy!",
+        "change": {"own": {"sling_puppies": {"harm": 5, "reach_blocks": 7}}}}
+      ],
+      [
+        {"id": "jam_sandwich", "skill": "sticky_jam", "name": "Jam Sandwich",
+        "line": "A giant slice of bread lands on the jam. Slap!",
+        "change": {"spot": {"seconds": 1, "end": {"harm": 10}}}},
+        {"id": "ants_at_the_picnic", "skill": "sticky_jam", "name": "Ants at the Picnic",
+        "line": "Six glowing ants carry one enemy far away!",
+        "change": {"own": {"sling_ants": {"harm": 14, "blocks": 6, "wait_s": 0.6, "carry_s": 1.5}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "help_from_a_friend", "skill": "giant_marble", "name": "Help from a Friend",
+        "line": "The Giant Child flicks a marble as big as a house!",
+        "change": {"clip": "sling-help-from-a-friend", "harm": 48, "wave": {"length_blocks": 20, "width_blocks": 7, "thick_blocks": 7}, "knock_blocks": 4}}
+    ]
+  }
+}
