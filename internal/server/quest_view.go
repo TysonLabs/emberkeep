@@ -38,6 +38,16 @@ func (s *Server) tellQuests(p *player) {
 
 func (s *Server) tellThings(p *player) {
 	now := map[questThing]proto.QuestProp{}
+	tell := func(e proto.QuestProp) {
+		t := questThing{e.Quest, e.Prop, e.Spot}
+		now[t] = e
+		if was, ok := p.q.props[t]; !ok || was != e {
+			p.out = append(p.out, e)
+		}
+	}
+	for _, e := range s.ownSeats(p) { // quest_feast.go
+		tell(e)
+	}
 	said := ""
 	for _, v := range s.views(p) {
 		if v.q.ID == said {
@@ -52,10 +62,7 @@ func (s *Server) tellThings(p *player) {
 					e.Pos = o.Pos
 				}
 			}
-			now[t] = e
-			if p.q.props[t] != e {
-				p.out = append(p.out, e)
-			}
+			tell(e)
 		}
 	}
 	var gone []questThing
@@ -138,6 +145,9 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 			m.Marks = append(m.Marks, at.at)
 			m.Within = max(m.Within, at.reach)
 		}
+	}
+	if p.q.scene != nil && p.q.scene.supper {
+		return m
 	}
 	scene := v.q.SceneOf(v.i)
 	inIt := p.q.scene != nil && p.q.scene.quest == v.q.ID && p.q.scene.id == scene

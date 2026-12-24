@@ -4,8 +4,10 @@ The dragon under the mountain (#473, quests 21 to 25) is big, shy and soft. It l
 egg in the bend of one arm. It has no attack, no roar and no chase. Its colours are cream, gold and warm brown. No
 orange is used: orange is danger.
 
-**State:** the model, the movements, the pictures without a window and the code that draws it in the game are built.
-Nothing in the game uses them yet: the scene of quest 24 does.
+**State:** built and in the game: it is in `warm_way`, the set piece of quest 24. `dragon` in that file says where it lies and how
+it is from step to step ([A set piece](quests.md#a-set-piece)), and `cmd/emberkeep/quest_dragon.go` does it for each keeper. In the
+bad dream the light of the fire goes down. The egg taps back as often as the keeper tapped. Its body in the set piece is
+rock three blocks high that nobody sees, so that nobody walks through it. It has no attack, and nothing a keeper does wakes it.
 
 | Where | What |
 |---|---|

@@ -100,6 +100,7 @@ type dragonView struct {
 	mat        rl.Material
 	loc        map[string]int32
 	begun, bad bool
+	drawn      int // the frames it was drawn in, all of it
 }
 
 // newDragonView puts the dragon, asleep, and its egg at a place. The voxels
@@ -214,6 +215,9 @@ func (v *dragonView) draw(eye, ahead [3]float64, aspect float64, f fog) {
 	mid := [3]float64{v.At[0], v.At[1] + dragon.Top/2, v.At[2]}
 	if v.bad || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, mid, dragon.Reach+3) {
 		return
+	}
+	if v.ready() {
+		v.drawn++
 	}
 	rl.DrawRenderBatchActive()
 	fire := v.matrix(dragon.Placed{Turn: [3][3]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, At: dragon.FireAt}, [3]float64{0, 4, 0})

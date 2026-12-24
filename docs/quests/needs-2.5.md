@@ -26,14 +26,14 @@ The eight files are in `data/quests` and say what their [scripts](scripts/00-rea
 | Shared | State | Owner | Who else needs it |
 |---|---|---|---|
 | `when` on a step, a line, a `says` (`internal/quest/when.go`) | **Built**, on the server and in the game | | A step that is not for a keeper is passed, a line is not heard |
-| `when` on a prop's spot | Read and checked. The thing is there for everybody still | C | |
+| `when` on a prop's spot | **Built** (C). It is there for whoever did it and for the friends with them | | |
 | `scene.seconds`: how long this film is, whatever its set piece says | **Built** | | B (21, 22), C (23, 24, 25): short films in `hall_supper` |
 | `scene.at`: a film in the world, with no set piece | Read and checked. The step never ends | A | |
 | `Entry.At` in the journal: where a build is | Saved and sent. Nobody sets it | A | |
 | `CastAt.Size`, from `people.size` | On the wire. Nobody sets or draws it | A | |
 | `QuestProp.Look`: which of its looks a thing has that grows | On the wire. Nobody sets or draws it | B | C, if the egg needs it |
-| `UseLasting`: a keeper uses a lasting thing | On the wire; the server refuses who has not earned it (`quest_lasting.go`) and calls `useHighLantern` or `goToSupper`, which do nothing | B and C, each its own | |
-| Six `talk` steps in any order in `hall_supper` | **Built** (`any_order`, as quest 11). Robots have not played one in the hall | B (21) | C (23) |
+| `UseLasting`: a keeper uses a lasting thing | On the wire; the server refuses who has not earned it (`quest_lasting.go`) and calls `useHighLantern`, which does nothing yet, or `goToSupper` (**built**) | B | |
+| Six `talk` steps in any order in `hall_supper` | **Built** (`any_order`, as quest 11), and robots play them (`goesIn`) | | B (21) |
 
 ## A. Builds
 
@@ -67,22 +67,17 @@ The eight files are in `data/quests` and say what their [scripts](scripts/00-rea
 
 ## C. The song, the dragon and the feast
 
-First merge `feat/dragon` (`internal/dragon`, `cmd/dragontool`, `docs/dragon.md`): the sleeping dragon is there and in no release branch yet. It adds files only.
+**Built**: `feastLacks` is empty, and robots finish 23, 24 and 25 alone, as two and four, with one who leaves for good, and over a closed game in every step.
+They still stand in `Waiting`, as 23 needs quest 22 and that waits. Whoever takes 22 out takes these three out with it.
 
-| What | Field | Quests |
-|---|---|---|
-| Each line of the song as it is sung, and its picture on the sheet; the candles in the hands; the six sing together | `quest_song_sheet*` | 23 |
-| After the sixth picture the lamps of the well flicker and something hums, with rings of warm light and the seventh picture. It must not frighten: the owner listens to it first | `order` of `song_picture` | 23 |
-| **The set piece**: the passage, the round room, the dark way on. The places are a plan: move them with it | `warm_way` | 24 |
-| The dragon in it: it breathes, stirs, hums and opens its arms. Nobody can wake it or be hurt | `feat/dragon` | 24 |
-| Everybody on tiptoe: no weapon, no jump; who runs hears a pebble, and one ear turns | `go.quiet` | 24 |
-| The Root opens as a curtain with three notes in its bark; the egg taps back as often as it is tapped | made, no step has them | 24 |
-| The true page of the Codex, with the old line crossed out | `opens`: `true_page` | 24 |
-| The tureen is pushed and sloshes; a drop makes a small flower | `held`: `behind` pulls it today | 25 |
-| 23 things at the feast, each there for who did its quest, and hello said to five. They stand on the floor in two rows: put them on the table | `spots.when` | 25 |
-| Scenes in the hall with nobody new at the table; the lantern goes to the middle; the hum in the soup; the otter | `hall_supper` | 23, 24, 25 |
-| A chair in the hall for good, in the keeper's colours, one for each friend | `opens`: `own_seat` | 25 |
-| Up to supper from the stair lantern at any time | `opens`: `supper_any_time`, `UseLasting` | 25 |
+Smaller than their scripts:
+
+- The giants hold no sheet and no candle: the picture of the line shows over each head as it is sung.
+- The dragon's ear does not turn for who runs. A pebble rolls, and Pip says "Shh!".
+- The Root's bark opens at once, and does not slide.
+- The tureen is pulled, not pushed, and slops nothing.
+- A keeper has no sitting pose: they stand at their chair, and the cushion, the ring of light and the sound say that it is theirs.
+- The chairs are at the head of the hall, in a row to both sides of the Old Keeper, who sits there from step 8 on: at the tables they were inside the giants.
 
 ## What differs from the scripts
 

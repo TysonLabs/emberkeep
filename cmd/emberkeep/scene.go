@@ -1204,7 +1204,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		drawKeepChests(s.keepChests, s.keepChestT)
 		rl.DrawRenderBatchActive()
 	}
-	s.drawQuestWorld(lens, s.quest.world) // #464
+	s.drawDragon(s.quest.world, eye, ahead, aspect, f) // #473
+	s.drawQuestWorld(lens, s.quest.world)              // #464
 	s.cast.draw(s, lens, eye, ahead, aspect, f)
 	if mark != nil && mark.copy != nil {
 		s.drawGhost(mark.copy)

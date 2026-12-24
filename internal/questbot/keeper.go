@@ -399,7 +399,7 @@ const near = 2.0
 
 // do does the step.
 func (k *keeper) do(s *quest.Step, e quest.Entry) {
-	if s.WearOrHold == nil && k.away(s) {
+	if s.WearOrHold == nil && k.away(s) || k.goesIn(s) {
 		return
 	}
 	switch s.Kind {

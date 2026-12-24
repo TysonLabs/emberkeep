@@ -24,6 +24,13 @@ beside it (`world.emberkeep.bak-form20`).
 The eight quests that end the story are written, and none is offered yet
 ([what each lacks](quests/needs-2.5.md)). Each adds what to try here as it is.
 
+- **The Lullaby** (`-quest the_lullaby`). Ask the giants in any order. Can a child see who sings, with the sound off? Does the hum
+  from the well frighten anybody? It must not.
+- **The Warm Thing Under the Mountain** (`-quest the_warm_thing`). Let a child play it with the text covered. At the dragon's arms: do they say "egg"?
+  Tap on the egg three times, and wait. Run past the dragon once.
+- **A Seat at the Table** (`-quest seat_at_the_table`). Who sits there? Find what your own quests put on the table. Sit down in your chair, then
+  look for it by day in the Great Hall, and for your friend's. The lantern by the great stair takes you up to supper again.
+
 ## What to try in 2.4.0
 
 2.4.0 is protocol 30: it does not play with 2.2.0 or 2.3.0. Every game and

@@ -81,17 +81,19 @@ func TestEverySetPieceCanBeWalked(t *testing.T) {
 			}
 			near := func(at [3]float64, reach float64) bool {
 				for w := range way {
-					if flat([3]float64{float64(w[0]) + 0.5, 0, float64(w[2]) + 0.5}, at) <= reach && math.Abs(float64(w[1])-at[1]) <= 3 {
+					if flat([3]float64{float64(w[0]) + 0.5, 0, float64(w[2]) + 0.5}, at) <= reach && math.Abs(float64(w[1])-at[1]) <= 4 { // a keeper reaches a table from beside it
 						return true
 					}
 				}
 				return false
 			}
 			var places [][3]float64
+			far := map[[3]float64]float64{}                        // of those that say how near is near
 			if q.Steps[i].Use == nil || q.Steps[i].Use.Aim == "" { // a star is only looked at
 				q.StepPlaces(i, func(pl quest.Place) {
 					if pl.In == quest.InScene && q.Steps[i].Follow == nil {
 						places = append(places, st.At(*pl.At))
+						far[st.At(*pl.At)] = pl.Within
 					}
 				})
 			}
@@ -112,7 +114,7 @@ func TestEverySetPieceCanBeWalked(t *testing.T) {
 				}
 			}
 			for _, at := range places {
-				if !near(at, 2.5) {
+				if !near(at, max(2.5, min(far[at], 5))) {
 					t.Errorf("%s/%s: nobody can walk to %v in %s", q.ID, q.Steps[i].ID, at, id)
 				}
 			}

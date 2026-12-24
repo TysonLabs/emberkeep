@@ -132,3 +132,8 @@ func (s *Server) standAt(p *player, at quest.Place) {
 	body.Free(s.world)
 	p.pos = body.Pos
 }
+
+// PlayBook has the server play the quests of a book and not the game's own:
+// for the robots, and for quests that are not offered yet. Call it before
+// anybody joins.
+func (s *Server) PlayBook(b *quest.Book) { s.quests = b }

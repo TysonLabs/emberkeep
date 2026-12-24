@@ -922,7 +922,7 @@ func (g *game) rest() pose.Rest {
 	if g.model < 0 || g.model >= len(models) {
 		return pose.RestFor("")
 	}
-	return restOf(&models[g.model], g.mode == fighting, g.inHand())
+	return restOf(&models[g.model], g.weaponOut(), g.inHand())
 }
 
 // inHand gives the type of the weapon the player holds, or NoWeapon with

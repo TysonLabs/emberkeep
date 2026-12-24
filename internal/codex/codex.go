@@ -37,9 +37,12 @@ const (
 	// the target is the entry's own id. Only the server finds these.
 	FindMix   = "find_mix"
 	LearnEcho = "learn_echo"
+	// QuestOpens is a lasting thing a quest gave (#473): the target is its id
+	// in quest.Lasting.
+	QuestOpens = "quest_opens"
 )
 
-var unlocks = map[string]bool{Start: true, HoldWeapon: true, EnterPlace: true, HitEnemy: true, PlaceBlock: true, SeeSeason: true, FindSecret: true, FindMix: true, LearnEcho: true}
+var unlocks = map[string]bool{Start: true, HoldWeapon: true, EnterPlace: true, HitEnemy: true, PlaceBlock: true, SeeSeason: true, FindSecret: true, FindMix: true, LearnEcho: true, QuestOpens: true}
 
 var idForm = regexp.MustCompile(`^[a-z0-9]+(_[a-z0-9]+)*$`)
 
@@ -64,13 +67,15 @@ type Unlock struct {
 
 // Entry is one page of the Codex.
 type Entry struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Icon        string   `json:"icon,omitempty"`
-	Art         string   `json:"art,omitempty"`
-	Chips       []string `json:"chips,omitempty"`
-	Summary     string   `json:"summary,omitempty"`
-	Body        string   `json:"body"`
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Icon    string   `json:"icon,omitempty"`
+	Art     string   `json:"art,omitempty"`
+	Chips   []string `json:"chips,omitempty"`
+	Summary string   `json:"summary,omitempty"`
+	Body    string   `json:"body"`
+	// Struck is an old line that somebody crossed out, shown over the body.
+	Struck      string   `json:"struck,omitempty"`
 	Facts       []Fact   `json:"facts,omitempty"`
 	Skills      []Skill  `json:"skills,omitempty"`
 	Unlock      Unlock   `json:"unlock"`

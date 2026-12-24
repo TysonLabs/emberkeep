@@ -67,9 +67,10 @@ type director struct {
 	// the clock of the game.
 	quietUntil float64
 
-	places  placesHeard
-	lasting lastingHeard // quest_lasting.go
-	parts   partsHeard   // audio_twists.go
+	places      placesHeard
+	lasting     lastingHeard // quest_lasting.go
+	dragonHeard              // quest_dragon.go
+	parts       partsHeard   // audio_twists.go
 
 	together togetherHeard // audio_together.go
 	laters   laterHeard    // audio_later.go

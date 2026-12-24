@@ -189,6 +189,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 	if m := questprop.Built()[prop.Model]; m != nil && len(m.Beasts) > 0 {
 		return nil, nil, true // creatures of a parade (quest_march.go)
 	}
+	if g.ofDragon(p.Prop) {
+		return nil, nil, true // drawn with it (quest_dragon.go)
+	}
 	now := g.thingNow(q, p)
 	parts, ok := questprop.Built().Looks(q, prop.Model, now)
 	if !ok {
@@ -202,6 +205,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 	loose := p.State == proto.PropCarried
 	if w != nil && w.ever && p.State != proto.PropDone {
 		base.at, base.turn, loose = w.at, math.Pi/2-w.yaw, true
+	}
+	if _, own := g.ownThing(q, p); own {
+		base.turn, loose = math.Pi/2-p.Yaw, true // quest_table.go
 	}
 	o, on := g.objective()
 	if on && o.quest == q && aimed(o.step, p.Prop) {

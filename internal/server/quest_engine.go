@@ -487,6 +487,10 @@ func (s *Server) questKeeper(p *player, dt float64) {
 	for _, v := range s.views(p) {
 		s.questThings(p, v)
 	}
+	s.goSoftly(p) // quest_feast.go
+	if s.supping(p) {
+		return // no step goes on up there
+	}
 	v, ok := s.current(p)
 	if !ok {
 		p.q.key, p.q.walk = "", nil

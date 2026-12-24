@@ -19,7 +19,15 @@ valley warm and the seasons gentle and regular.
 
 **The dragon.** A dragon came, burrowed into the mountain, and curled around
 the Heartfire to keep its warmth. Since then each winter has been longer and
-darker than the last, and things have crept up from the deep places.
+darker than the last, and things have crept up from the deep places. The keepers
+of that time said that it stole the fire, and that is what everybody tells.
+
+**What really happened** is what the quests find out (quests 21 to 25,
+[The Warm Thing Under the Mountain](quests/scripts/24-the_warm_thing.md)). The
+dragon has an egg, and the egg was cold. It is big and very shy, and did not dare to ask.
+It keeps the egg warm in forty blankets that it borrowed from the Keep, with a
+note for each. Nobody ever went down to ask it either. Nobody is to blame, and
+nobody fights it.
 
 **The embers.** When the dragon took the fire, burning fragments scattered into
 the caves and ruins below the valley. Each ember still gives light and heat.
@@ -29,7 +37,8 @@ The creatures of the deep gather around them.
 
 The players are the last keepers of an old ruined keep by the lake. Its hearth
 is nearly out. Their job is to bring embers home, rebuild the keep, and one day
-take the Heartfire back.
+take the Heartfire back. Since 2.5 they know why it is gone. How the valley gets
+its warmth back, with the egg kept warm too, is open (question 1 below).
 
 ## The core loop
 
@@ -99,7 +108,7 @@ Pictures taken with `-screenshot` leave the fade out.
 | Dark things fear the light | Lanterns make an area safe, so lighting your land is part of play |
 | The seasons are broken | Each season changes the land above. A dungeon keeps the climate of the elemental that rules it |
 | Winters get worse each year | The game gets harder on a clock, so players prepare all year |
-| The dragon sleeps under the peak | The final boss, reachable only at midwinter when the lake freezes |
+| The dragon sleeps under the peak | An early sketch: the final boss, reachable only at midwinter when the lake freezes. It needs another look, as quest 24 shows a shy parent ([open question 1](#open-questions)) |
 
 ## Seasons and weather
 
@@ -1308,6 +1317,7 @@ Open:
 - **Each year:** get the keep ready before winter.
 - **The long game:** grow strong enough to cross the ice and face the dragon.
 - **After the dragon:** it returns stronger, which gives harder versions to chase.
+  This and the line above are from before quest 24, and wait for open question 1.
 
 ## Building
 
@@ -1395,12 +1405,22 @@ Sizes and tools:
 Questions about how the screens look and behave, and the choices still to
 make there, are in [User interface standards](ui.md#open-decisions).
 
-1. Is the dragon simply the villain, or is there a twist, such as it guarding
-   the fire from something worse?
-2. What is the dragon's name, and what does it look like? Fire is expected. A
-   frost dragon that stole the fire because it was cold would be stranger.
-3. Who lived in the valley before, and what happened to them?
-4. Are there friendly characters in the keep? Decided: none of them sells
+1. Decided and built in 2.5 (#473): the dragon is no villain. It took the fire to
+   keep its egg warm, and was too shy to ask ([The story](#the-world)). It has no
+   attack, and in quest 24 nobody can wake it or be hurt. **Still open:** how
+   the fire, or its warmth, comes back upstairs, when the egg hatches, what the
+   giants once went past the dragon for, and what then becomes of the final fight that
+   this document sketches. No quest promises an answer.
+2. What is the dragon's name? Its letters say only "D." What it looks like is
+   built: huge, round and soft, in cream and gold ([The dragon](dragon.md)).
+3. Who lived in the valley before, and what happened to them? Decided for the Keep: the
+   giants of its household did, and they fell asleep as the fire went out.
+   The quests wake them one after another, and in quest 25 all who were helped sit
+   down to one supper with their keeper, who has a seat there for good. Open: the
+   people of the ruins below, and why the giants' old footprints go on past the dragon.
+4. Are there friendly characters in the keep? Yes: Pip, the Old Keeper and
+   the household of giants ([the cast](cast.md)), who sing the dragon's lullaby
+   with the keeper in quest 23. Decided: none of them sells
    or makes gear; the hearth does that. Whether traders of other things
    stand in the Keep's Hearthyard is open ([The Keep](keep.md), "Open").
 5. Decided: the game is first person, with a key to switch to third person.

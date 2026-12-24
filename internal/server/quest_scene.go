@@ -38,6 +38,7 @@ type questScene struct {
 	started   float64 // when this shared scene began; delayed cast use one clock
 	phase     int     // 0 as it is, 1 a fight, 2 over
 	comes     float64 // when whoever takes a seat comes in, 0 for nobody (quest_seats.go)
+	supper    bool    // it is of no quest: they came up for supper (quest_feast.go)
 }
 
 func (s *Server) sceneOf(in int) *questScene {
@@ -83,7 +84,9 @@ func (s *Server) stageWorld(st *quest.Stage) *world.World {
 		for x := b.From[0]; x <= b.To[0]; x++ {
 			for y := b.From[1]; y <= b.To[1]; y++ {
 				for z := b.From[2]; z <= b.To[2]; z++ {
-					w.Set(x, y, z, id)
+					if b.Has(x, y, z) {
+						w.Set(x, y, z, id)
+					}
 				}
 			}
 		}
@@ -142,7 +145,7 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 				s.tellScene(c, s.now, 0)
 			}
 		}
-		if (len(p.q.talks) > 0 || s.giantHere(c) != nil || s.covering(c)) && s.now < p.q.homeAt {
+		if (len(p.q.talks) > 0 || s.giantHere(c) != nil || s.covering(c) || s.now < p.q.homeAt-questWait+c.stage.Stays) && s.now < p.q.homeAt {
 			return false // the Old Keeper's goodbye is seen to its end
 		}
 		s.travel(p, proto.Land)
@@ -211,10 +214,14 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 		}
 		s.questScenesOn = append(s.questScenesOn, c)
 	}
+	s.enterStage(p, c, c.stage.StartFor(v.q, v.i), filmEnd(v, c, s.now))
+}
+
+// enterStage puts a keeper in a set piece.
+func (s *Server) enterStage(p *player, c *questScene, start quest.StageSpot, until float64) {
 	s.dropBlows(p)
 	s.unward(p)
 	s.untaunt(p)
-	start := c.stage.StartFor(v.q, v.i)
 	s.move(p, proto.Scene, c.in, c.w, s.onFloor(c.in, start.At, 4), start.Yaw*math.Pi/180)
 	p.q.scene = c
 	c.players = append(c.players, p)
@@ -230,7 +237,7 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 		}
 	}
 	s.enterDoors(p, c, at) // as they are for this keeper (quest_doors.go)
-	p.out = slices.Insert(p.out, at, proto.Event(s.sceneState(c, s.now, filmEnd(v, c, s.now))))
+	p.out = slices.Insert(p.out, at, proto.Event(s.sceneState(c, s.now, until)))
 }
 
 // filmEnd gives when a scene that is only to be seen is over, or 0.
@@ -273,14 +280,19 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 		s.credit(p, v, quest.Did{What: quest.DidScene})
 		return
 	}
+	if fellOut(p, c) {
+		at := c.stage.StartFor(v.q, v.i)
+		s.putIn(p, c, at.At, at.Yaw*math.Pi/180)
+	}
+}
+
+// fellOut says whether a keeper is no longer in the set piece they are in.
+func fellOut(p *player, c *questScene) bool {
 	out := p.pos[1] < -2
 	for _, k := range [2]int{0, 2} {
 		out = out || p.pos[k] < -2 || p.pos[k] > float64(c.stage.Size[k])+2
 	}
-	if out && !p.settling {
-		at := c.stage.StartFor(v.q, v.i)
-		s.putIn(p, c, at.At, at.Yaw*math.Pi/180)
-	}
+	return out && !p.settling
 }
 
 // questMoves lets go of all a keeper has in the world they leave: what they

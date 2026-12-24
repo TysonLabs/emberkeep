@@ -70,6 +70,10 @@ type questTold struct {
 	keyed  questKeyed  // quest_keys.go
 	moved  questMoved  // quest_props_move.go
 	march  march       // quest_march.go
+
+	dragon dragonTold // quest_dragon.go
+	cues   questCues  // quest_cues.go
+	tiptoe tiptoed    // quest_table.go
 }
 
 // questThing names one of a quest's things.
@@ -339,6 +343,7 @@ func (g *game) passQuests(dt float64) {
 	g.passPeople(dt)
 	g.passTrail(dt)
 	g.passThings(dt)
+	g.passFinale(dt) // quest_table.go
 	// Keep the quest run through the short getting-up animation, then leave
 	// no run behind after its last fallen keeper is standing.
 	if f := q.fight; f != nil && !f.downed && len(f.fallen) == 0 &&
@@ -432,6 +437,7 @@ const (
 type questHere struct {
 	word string
 	ask  []proto.Request
+	do   func() // what the game does by itself, or nil
 }
 
 // questHere gives what the player may do for a quest where they stand: take
@@ -448,7 +454,13 @@ func (g *game) questHere() (questHere, bool) {
 	offer := func(at [3]float64, reach float64, word string, ask ...proto.Request) {
 		d := math.Hypot(at[0]-p[0], at[2]-p[2])
 		if d <= reach && d < best && math.Abs(at[1]-p[1]) <= questHigh {
-			best, found = d, questHere{word, ask}
+			best, found = d, questHere{word: word, ask: ask}
+		}
+	}
+	also := func(at [3]float64, reach float64, h questHere) { // quest_table.go
+		was := best
+		if offer(at, reach, h.word, h.ask...); best < was {
+			found.do = h.do
 		}
 	}
 	o, on := g.objective()
@@ -461,7 +473,7 @@ func (g *game) questHere() (questHere, bool) {
 				continue
 			}
 			if act, words := g.propOffer(g.about(o, t.Prop), t); act.Act != 0 {
-				offer(t.Pos, questThingReach, words, act)
+				offer(t.Pos, g.thingReach(t), words, act)
 			}
 		}
 		if !math.IsInf(best, 1) {
@@ -480,6 +492,10 @@ func (g *game) questHere() (questHere, bool) {
 		if give := g.gives(who); give != nil {
 			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
 		}
+	}
+	if math.IsInf(best, 1) {
+		g.eggOffer(also)
+		g.supperOffer(also)
 	}
 	return found, !math.IsInf(best, 1)
 }
@@ -540,6 +556,9 @@ func (g *game) useQuest() bool {
 	}
 	for _, r := range h.ask {
 		g.tell(r)
+	}
+	if h.do != nil {
+		h.do()
 	}
 	return ok
 }
