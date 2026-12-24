@@ -341,7 +341,7 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 // others.
 func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bool {
 	foe := t.kind != proto.Dummy
-	weak := glowing(t, at)
+	weak, raw := glowing(t, at), harm
 	harm = s.against(p, t, harm)
 	harm = min(weakened(t, harm, at), t.health) // the end boss's glow (#325)
 	if foe && t.brain.shelled(at) {
@@ -349,7 +349,8 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	}
 	t.health -= harm
 	if foe && harm > 0 {
-		s.friendHit(p, t, at) // #469
+		s.friendHit(p, t, at)            // #469
+		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
 	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	if foe && harm > 0 {

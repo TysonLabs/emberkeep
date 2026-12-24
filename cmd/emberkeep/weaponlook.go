@@ -62,6 +62,15 @@ type weaponLook struct {
 	// sounds is what is heard of it in another way than its data says
 	// (audio_later.go).
 	sounds weaponSounds
+	// away says that a body has the weapon out of its hands now: a rod that
+	// is planted. uses gives the word of the Tab prompt and what the key
+	// does for a player who can use something of this weapon's, a friend's
+	// too: a hand held out.
+	away func(a *pose.Animator) bool
+	uses func(g *game) (word string, use func())
+	// steps moves the player's own body as a blow of it begins, for a skill
+	// whose own part does (g.stepping).
+	steps func(g *game, s *combat.Skill)
 	// show stages a skill for a picture (-skill-fx), and says whether it
 	// did: by default the clip plays to its hit and the shapes of the
 	// skill's data are shown (showLater).
@@ -165,7 +174,7 @@ func carried(f progress.Type, level int, a *pose.Animator) (weaponMade, bool) {
 		act, _, _, since := a.Acting()
 		m = lookAt(f).holds(m, act, since)
 	}
-	if m.prop.HidesWeapon() {
+	if m.prop.HidesWeapon() || ok && lookAt(f).away != nil && lookAt(f).away(a) {
 		m.main = nil
 	}
 	return m, ok
@@ -195,6 +204,13 @@ func weaponSwings(f progress.Type, a *pose.Animator) bool {
 	return slices.Contains(l.swings, act.Name)
 }
 
+// weaponSteps lets the weapon in hand move the player as a blow begins.
+func (g *game) weaponSteps(s *combat.Skill) {
+	if l := lookAt(g.inHand()); l != nil && l.steps != nil {
+		l.steps(g, s)
+	}
+}
+
 // weaponHears lets the later weapons take an event.
 func (g *game) weaponHears(e proto.Event) bool {
 	for _, l := range weaponLooks {
@@ -213,6 +229,19 @@ func (g *game) weaponMoves(in physics.Input) physics.Input {
 		}
 	}
 	return in
+}
+
+// weaponUses gives what the Tab key does now with a later weapon's things,
+// nil for nothing.
+func (g *game) weaponUses() (word string, use func()) {
+	for _, l := range weaponLooks {
+		if l != nil && l.uses != nil {
+			if word, use = l.uses(g); use != nil {
+				return word, use
+			}
+		}
+	}
+	return "", nil
 }
 
 // ownerOf gives the later weapon a skill is of, and its place there.

@@ -38,6 +38,16 @@ type ownHooks struct {
 	// Struck gives what is left of a creature's hit on a keeper, before
 	// their ward. It is called for every keeper, whatever they hold.
 	Struck func(s *Server, p *player, by *thing, harm int, at float64) int
+	// Stops is a shot of a skill with the part that stopped. true says that
+	// it flew on (turnShot), and that its world was told so.
+	Stops func(s *Server, f *shot, when float64) bool
+	// Hurts is called when a keeper's hit took harm from a creature, by any
+	// keeper with any weapon: harm is what the hit had before the creature's
+	// level and its glow changed it, and cause is proto's.
+	Hurts func(s *Server, p *player, t *thing, harm int, at float64, cause int)
+	// Asked is a keeper who pressed Use at a thing they were told of by id
+	// (proto.Touch). It is called for every keeper.
+	Asked func(s *Server, p *player, id int)
 	// Tick is called each Tick, after the shared parts and before the
 	// creatures.
 	Tick func(s *Server)
@@ -113,6 +123,31 @@ func (s *Server) ownStruck(p *player, by *thing, harm int, at float64) int {
 		}
 	}
 	return harm
+}
+
+func (s *Server) ownStops(f *shot, when float64) bool {
+	for _, name := range f.skill.OwnNames() {
+		if h := ownHooked[name].Stops; h != nil && h(s, f, when) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Server) ownHurts(p *player, t *thing, harm int, at float64, cause int) {
+	for _, name := range ownOrder() {
+		if h := ownHooked[name].Hurts; h != nil {
+			h(s, p, t, harm, at, cause)
+		}
+	}
+}
+
+func (s *Server) ownAsked(p *player, id int) {
+	for _, name := range ownOrder() {
+		if h := ownHooked[name].Asked; h != nil {
+			h(s, p, id)
+		}
+	}
 }
 
 func (s *Server) ownTick() {

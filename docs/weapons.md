@@ -153,6 +153,9 @@ var _ = doesOwn("spring_boot", ownHooks{
 | `LetGo` | A held skill ended |
 | `Struck` | A creature hits any keeper: give back what is left of the harm |
 | `Strikes` | A blow of any keeper starts: give back the skill as it is to be, a copy of it if it changes (March!) |
+| `Stops` | A shot of a skill with the part stopped: `true` says that it flew on (Leapfrog over water) |
+| `Hurts` | Any keeper's hit took harm from a creature, with the harm and what it came of: a copy of it (Little Boo), a count (Static Socks) |
+| `Asked` | Any keeper pressed the Tab key at a thing they were told of by its id (Take My Hand) |
 | `Tick` | Each tick |
 | `Drop` | A keeper fell or left: forget them |
 
@@ -195,6 +198,8 @@ var _ = lookAs(weaponLook{
 | `drawShot`, `drawSpot`, `drawLaid` | Things whose plain look will do. Say `true` for what you drew |
 | `hears` | A weapon with no state of its own on the screen |
 | `moves` | Nothing of the weapon's changes how the player's own body jumps or walks |
+| `away` | A weapon that is always in the hands. It says that a body's is not: a rod that is planted |
+| `uses` | Nothing of the weapon's that a player can take or use with Tab. It gives the prompt's word and what the key does (Take My Hand) |
 | `show` | A skill whose shapes in the data show it well with `-skill-fx` |
 
 Models: `figure.GreatAxe`, `FrostStaff`, `WarDrum` (an `Outfit`, by `Grown`);
@@ -224,7 +229,8 @@ play by themselves, from what the skill's data says (`cmd/emberkeep/audio_later.
 | `_release` | Its shot leaves |
 | `_stop_hit` | Its spot stops a thrown thing. A `parry` plays its `_hit` |
 
-What only your weapon does goes in `sounds` of its look: `onHurt` (a skill that hits the other way), `shot` and `spot` (other events for one of
+What only your weapon does goes in `sounds` of its look: `onHurt` (a skill that hits the other way), `laid` (what it raises, which is heard as stone without it),
+`turned` (a shot that sticks or is caught), `flies` (skills that take the body somewhere, heard as it lands), `shot` and `spot` (other events for one of
 its shots or grounds), `hears` (what the server says) and `after` (what follows the basic attack: a crank). A Twist goes on with its skill's
 sounds; one in a list of `audio_twists.go` adds to them. `TestEveryLaterWeaponIsHeard` fails for a sound that nothing plays: tell in it
 what your own part's messages are, or put the event on `neverHeard` with the reason.
@@ -262,7 +268,7 @@ sky blue for health and wards; orange and red are the enemies'. Never colour alo
 - `tools/twists/DASH.json`: `{"rows": [184, 592, 1000, 1409], "panels": [["fork", 1, "slosh", 3], …], "mastery": ["biggest_spoon", 494]}`.
   `rows` is the top of each level's row on `art/DASH-twists.webp`, in pixels,
   and the number after an id is its panel, from 0. The last number is how tall the
-  mastery's panel is. **Look at the pictures**: rows differ from board to board,
+  mastery's panel is; a third is its top, when that is not 1053. **Look at the pictures**: rows differ from board to board,
   and no words may show.
 - `internal/madelook/ID.go`: `var _ = boxesOf(progress.GreatAxe, Box{46, 70, 5})`,
   in 32nds of a block. The most colourful look must fit in 20 kB; a test says so.
@@ -362,7 +368,7 @@ What each skill and Twist can be made of. "Own" is for that weapon's own part.
 
 A mix belongs to who builds its `first` weapon, once both weapons are merged: `data/weapons/mixes/<id>.json`, with
 the `order` of its page, which is there already in `data/codex/mixes`.
-A mix of a weapon that is not built is left out of the game.
+A mix of a weapon that is not built, or with no rules in `data/weapons/mixes` yet, is left out of the game.
 
 ## The checklist
 

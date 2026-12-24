@@ -28,6 +28,15 @@ type weaponSounds struct {
 	// ground is heard. stem is <weapon>.<skill>, and m what it would be.
 	shot func(stem string, s shotLook, m moments) moments
 	spot func(stem string, s spotLook, m moments) moments
+	// laid says how one of the things it raises is heard: as it comes, while
+	// it stands and as it goes. Without it, it is heard as stone.
+	laid func(stem string, e proto.Laid) moments
+	// turned gives how one of its shots that sticks, or is caught, is heard.
+	turned map[int]string
+	// flies are its skills that take the body somewhere: _travel is heard on
+	// the way, and _end, after _hit if it has one, as it lands, this many
+	// seconds after the blow's hit.
+	flies map[string]float64
 	// hears takes each event of the server, before the game does.
 	hears func(d *director, g *game, e proto.Event)
 	// after is a sound that follows its basic attack's hit: a crank.
@@ -92,6 +101,8 @@ func (d *director) laterHurts(f progress.Type, n int) bool {
 		s = combat.Of(f).Pick(n)
 	}
 	switch {
+	case n > 0 && s.Recall != nil:
+		return true
 	case s.Shot != nil:
 		return d.out.Has(stem+"_end") && s.Shot.Pin == 0
 	case s.Wave != nil:
@@ -121,6 +132,11 @@ const (
 	sameHit = 0.2
 	// rowOf is how long the next of a row of sounds may take: _hit_1 to _hit_4.
 	rowOf = 1.3
+	// rowOfStarts is the same for a skill that is used again and again: the
+	// three stars of a shape.
+	rowOfStarts = 8.0
+	// settles is how long after its hit a body that landed is heard to end.
+	settles = 0.4
 )
 
 // later plays an event of a later weapon, if there is one: once for all that
@@ -144,8 +160,11 @@ func (d *director) later(g *game, event string, pos [3]float64) {
 	}
 	d.laters.last[event] = now
 	if row {
-		n := 1
-		if before && now >= last && now-last < rowOf && d.out.Has(fmt.Sprintf("%s_%d", event, d.laters.nth[event]+1)) {
+		n, within := 1, rowOf
+		if strings.HasSuffix(event, "_start") {
+			within = rowOfStarts
+		}
+		if before && now >= last && now-last < within && d.out.Has(fmt.Sprintf("%s_%d", event, d.laters.nth[event]+1)) {
 			n = d.laters.nth[event] + 1
 		}
 		d.laters.nth[event] = n
@@ -176,6 +195,10 @@ func (d *director) laterShot(g *game, s shotLook) bool {
 	if l := lookAt(s.family); l != nil && l.sounds.shot != nil {
 		m = l.sounds.shot(stem, s, m)
 	}
+	if n := recallOf(s.family); s.home && n > 0 {
+		stem = laterStem(s.family, n)
+		m = moments{goes: stem + "_travel"}
+	}
 	k := showKey{stem, s.id, true}
 	if d.shows[k] == nil && s.stopped < 0 && !d.first {
 		d.later(g, m.begins, s.at)
@@ -188,6 +211,18 @@ func (d *director) laterShot(g *game, s shotLook) bool {
 		}
 	}
 	return true
+}
+
+// recallOf gives the place of the skill that calls a weapon's shots home, or 0.
+func recallOf(f progress.Type) int {
+	if w := combat.Of(f); w != nil {
+		for i := range w.Skills {
+			if w.Skills[i].Recall != nil {
+				return i + 1
+			}
+		}
+	}
+	return 0
 }
 
 // laterSpot hears what a later weapon puts on the ground, and says whether it
@@ -275,6 +310,11 @@ func (d *director) laterBlow(g *game, who int, s *bodySound, b bodyNow, act bool
 	if stem == "" || !act {
 		return
 	}
+	if l := lookAt(b.weapon); l != nil && b.n > 0 && b.seed == s.seed {
+		if after, ok := l.sounds.flies[stem[len(b.weapon.ID())+1:]]; ok {
+			d.laterFlies(g, who, stem, b, s.since, since, b.hit+after)
+		}
+	}
 	if l := lookAt(b.weapon); s.going && since >= b.hit && b.n < 1 && l != nil && l.sounds.after != "" {
 		s.swing = append(s.swing[:0], d.cue(l.sounds.after, hands))
 	}
@@ -284,6 +324,36 @@ func (d *director) laterBlow(g *game, who int, s *bodySound, b bodyNow, act bool
 	if s.held != "" && d.out.Has(s.held+"_loop") {
 		d.out.Loop(fmt.Sprintf("held %d", who), s.held+"_loop", hands, 1)
 	}
+}
+
+// laterFlies hears a body on its way, and as it lands.
+func (d *director) laterFlies(g *game, who int, stem string, b bodyNow, was, since, lands float64) {
+	if since < lands {
+		if d.out.Has(stem + "_travel") {
+			d.out.Loop(fmt.Sprintf("flies %d", who), stem+"_travel", up(b.pos, 1), 1)
+		}
+		return
+	}
+	if was >= lands {
+		return
+	}
+	end := audio.Cue{Event: stem + "_end", Pos: b.pos}
+	if d.out.Has(stem+"_hit") && !d.laterHurts(b.weapon, b.n) {
+		d.later(g, stem+"_hit", b.pos)
+		end.Delay = settles
+	}
+	d.out.Cue(end)
+}
+
+// laterTurned gives how a later weapon's shot that is turned is heard in its
+// own way, or "".
+func (g *game) laterTurned(e proto.ShotTurned) string {
+	if f := g.flights[e.ID]; f != nil {
+		if l := lookAt(f.shot.Family); l != nil {
+			return l.sounds.turned[e.How]
+		}
+	}
+	return ""
 }
 
 // laterHears hears what the server says of the later weapons.
@@ -372,8 +442,12 @@ func (d *director) lastsOver(g *game, now float64) {
 // blow of the body itself.
 func (d *director) laterStruck(g *game, e proto.Hurt, t *seen, now float64) string {
 	for _, f := range g.flights {
-		if f.shot.Who == e.By && d.laterHurts(f.shot.Family, f.shot.Skill) && shotCouldHit(f, t, now) {
-			return laterStem(f.shot.Family, f.shot.Skill)
+		n := f.shot.Skill
+		if back := recallOf(f.shot.Family); f.home && back > 0 {
+			n = back
+		}
+		if f.shot.Who == e.By && d.laterHurts(f.shot.Family, n) && shotCouldHit(f, t, now) {
+			return laterStem(f.shot.Family, n)
 		}
 	}
 	if e.Cause == proto.CauseSpot {
@@ -387,4 +461,15 @@ func (d *director) laterStruck(g *game, e proto.Hurt, t *seen, now float64) stri
 		return laterStem(b.weapon, b.n)
 	}
 	return ""
+}
+
+// laterLaid gives how a thing that a later weapon raised is heard, if it says
+// so itself.
+func laterLaid(e proto.Laid) (moments, bool) {
+	stem := laterStem(e.Type, e.Skill)
+	l := lookAt(e.Type)
+	if stem == "" || l == nil || l.sounds.laid == nil || e.What != proto.LaidWall && e.What != proto.LaidPillar {
+		return moments{}, false
+	}
+	return l.sounds.laid(stem, e), true
 }

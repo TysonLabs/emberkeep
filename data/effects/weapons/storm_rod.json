@@ -1,0 +1,608 @@
+{
+  "$schema_version": 1,
+  "feel": {
+    "basic": {
+      "hold_ms": 35,
+      "shake_px": 1.2,
+      "shake_ms": 70
+    },
+    "skill": {
+      "hold_ms": 0,
+      "shake_px": 0.5,
+      "shake_ms": 60
+    }
+  },
+  "abilities": {
+    "storm_spark": {
+      "about": "The Spark in flight, and its little zap",
+      "stage": {
+        "where": "shot",
+        "best_s": 0.3
+      },
+      "emitters": [
+        {
+          "kind": "ribbon",
+          "glow_size": 2.6,
+          "glow_share": 0.35,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            260,
+            260
+          ],
+          "size_blocks": [
+            0.13,
+            0.07,
+            0.01
+          ],
+          "alpha": [
+            0.9,
+            0.45,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#E8DDFB",
+            "#B79AF0"
+          ]
+        },
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 40,
+          "jitter_blocks": 0.03,
+          "aim": "back",
+          "spread_degrees": 20,
+          "speed_blocks_s": [
+            0,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 4,
+          "life_ms": [
+            90,
+            150
+          ],
+          "size_blocks": [
+            0.26,
+            0.16
+          ],
+          "alpha": [
+            0.95,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#E8DDFB"
+          ]
+        },
+        {
+          "kind": "spark",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 14,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            2.5,
+            5.5
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2.5,
+          "life_ms": [
+            220,
+            440
+          ],
+          "size_blocks": [
+            0.08,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#B79AF0"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 4,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 70,
+          "speed_blocks_s": [
+            0.4,
+            1.2
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            520
+          ],
+          "size_blocks": [
+            0.32,
+            0.22,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 1.2
+        },
+        {
+          "kind": "ring_wave",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            0.2,
+            1.2
+          ],
+          "alpha": [
+            0.8,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#E6B84C"
+          ],
+          "stretch": 0.2
+        }
+      ]
+    },
+    "storm_hop": {
+      "about": "Leapfrog's lightning in flight",
+      "stage": {
+        "skill": "leapfrog",
+        "where": "shot",
+        "best_s": 0.3
+      },
+      "emitters": [
+        {
+          "kind": "ribbon",
+          "glow_size": 2.6,
+          "glow_share": 0.35,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            260,
+            260
+          ],
+          "size_blocks": [
+            0.13,
+            0.07,
+            0.01
+          ],
+          "alpha": [
+            0.9,
+            0.45,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#E8DDFB",
+            "#B79AF0"
+          ]
+        },
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 40,
+          "jitter_blocks": 0.03,
+          "aim": "back",
+          "spread_degrees": 20,
+          "speed_blocks_s": [
+            0,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 4,
+          "life_ms": [
+            90,
+            150
+          ],
+          "size_blocks": [
+            0.26,
+            0.16
+          ],
+          "alpha": [
+            0.95,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#E8DDFB"
+          ]
+        }
+      ]
+    },
+    "storm_zap": {
+      "about": "The zap where a hop lands",
+      "stage": {
+        "skill": "leapfrog",
+        "where": "dummy",
+        "radius_blocks": 1,
+        "best_s": 0.1
+      },
+      "emitters": [
+        {
+          "kind": "spark",
+          "attach": "area",
+          "when": "cast_start",
+          "count": 14,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            2.5,
+            5.5
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2.5,
+          "life_ms": [
+            220,
+            440
+          ],
+          "size_blocks": [
+            0.08,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#B79AF0"
+          ],
+          "stretch": 5,
+          "area": "circle",
+          "area_share": [
+            0,
+            0.3
+          ],
+          "lift_blocks": [
+            0.7,
+            1.2
+          ]
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "area",
+          "when": "cast_start",
+          "count": 4,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 70,
+          "speed_blocks_s": [
+            0.4,
+            1.2
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            520
+          ],
+          "size_blocks": [
+            0.32,
+            0.22,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 1.2,
+          "area": "circle",
+          "area_share": [
+            0,
+            0.3
+          ],
+          "lift_blocks": [
+            0.7,
+            1.2
+          ]
+        }
+      ]
+    },
+    "storm_pop": {
+      "about": "The stars of the Static Socks, all at once",
+      "stage": {
+        "skill": "static_socks",
+        "where": "dummy",
+        "radius_blocks": 3,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "ring_wave",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            380,
+            380
+          ],
+          "size_blocks": [
+            0.5,
+            3.2
+          ],
+          "alpha": [
+            0.7,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#E6B84C"
+          ],
+          "stretch": 0.35
+        },
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.3
+          ],
+          "when": "cast_start",
+          "count": 20,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.4,
+            1
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            4,
+            8
+          ],
+          "rise_blocks_s2": -5,
+          "drag_s": 2.5,
+          "life_ms": [
+            220,
+            420
+          ],
+          "size_blocks": [
+            0.1,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#B79AF0"
+          ],
+          "stretch": 5
+        }
+      ]
+    },
+    "storm_strike": {
+      "about": "The zap where the vane's lightning lands",
+      "stage": {
+        "skill": "weather_vane",
+        "where": "dummy",
+        "radius_blocks": 1,
+        "best_s": 0.1
+      },
+      "emitters": [
+        {
+          "kind": "spark",
+          "attach": "area",
+          "when": "cast_start",
+          "count": 14,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            2.5,
+            5.5
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2.5,
+          "life_ms": [
+            220,
+            440
+          ],
+          "size_blocks": [
+            0.08,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#B79AF0"
+          ],
+          "stretch": 5,
+          "area": "circle",
+          "area_share": [
+            0,
+            0.3
+          ],
+          "lift_blocks": [
+            0.7,
+            1.2
+          ]
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "area",
+          "when": "cast_start",
+          "count": 4,
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 70,
+          "speed_blocks_s": [
+            0.4,
+            1.2
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            520
+          ],
+          "size_blocks": [
+            0.32,
+            0.22,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 1.2,
+          "area": "circle",
+          "area_share": [
+            0,
+            0.3
+          ],
+          "lift_blocks": [
+            0.7,
+            1.2
+          ]
+        }
+      ]
+    },
+    "storm_blink": {
+      "about": "The line of little stars a Blink leaves",
+      "stage": {
+        "skill": "blink",
+        "where": "self",
+        "best_s": 0.1
+      },
+      "emitters": [
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "area",
+          "when": "loop",
+          "jitter_blocks": 0.35,
+          "aim": "up",
+          "spread_degrees": 70,
+          "speed_blocks_s": [
+            0.4,
+            1.2
+          ],
+          "rise_blocks_s2": 0.6,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            520
+          ],
+          "size_blocks": [
+            0.32,
+            0.22,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFCFF",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 1.2,
+          "area": "circle",
+          "area_share": [
+            0,
+            0.6
+          ],
+          "lift_blocks": [
+            0.3,
+            1.7
+          ],
+          "rate_s": 60
+        }
+      ]
+    }
+  }
+}

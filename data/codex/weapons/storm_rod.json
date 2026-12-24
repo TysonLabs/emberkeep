@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "storm_rod",
+      "name": "Storm Rod",
+      "icon": "flame",
+      "chips": [
+        "Magic",
+        "Weapon"
+      ],
+      "summary": "A telescope with a star stuck in the end.",
+      "body": "The star wants to see its friends, so its lightning always hops to somebody. Blink away, shuffle your socks, and poke!",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Magic"
+        },
+        {
+          "label": "Best at",
+          "value": "Lots of enemies"
+        },
+        {
+          "label": "Spark",
+          "value": "10 harm"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "storm_rod"
+      },
+      "locked_hint": "Somebody looked at a star for so long that it came to look back.",
+      "locked_chips": [
+        "Magic"
+      ],
+      "order": 24
+    }
+  ]
+}

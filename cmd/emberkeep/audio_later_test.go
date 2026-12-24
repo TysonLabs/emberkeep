@@ -182,6 +182,89 @@ func laterPlays(t *testing.T, f progress.Type) map[string]bool {
 			}
 			return out
 		})
+	case progress.TwinDaggers:
+		follows := func(e *proto.Spot) { e.Patch, e.Follow = true, friend }
+		cut := func(now float64) proto.Event {
+			return proto.Hurt{ID: thing, By: friend, Harm: 3, Health: 800, Cause: proto.CauseSpot}
+		}
+		play(4, func(_ *game, now float64) []proto.Event {
+			return []proto.Event{spot(daggersCoat, now, 0, 3, 0.8, patch), spot(daggersCoat, now, 0.5, 0.35, 1.5, patch)}
+		})
+		play(4, func(g *game, now float64) []proto.Event {
+			g.hear([]proto.Event{spot(daggersBoo, now, 0, 3, 0.8, follows)})
+			return []proto.Event{cut(now)}
+		})
+		play(4, func(g *game, now float64) []proto.Event {
+			g.hear([]proto.Event{spot(daggersButtons, now, 0, 3, 3, nil)})
+			return []proto.Event{cut(now)}
+		})
+	case progress.ThrowingAxes:
+		play(2, func(g *game, now float64) []proto.Event {
+			g.hear(shot(0, now, 24)[:1])
+			back := proto.ShotTurned{ID: id, How: proto.ShotReturns, Pos: at, Dir: [3]float64{-1, 0, 0}, Speed: 5, Range: 8, At: now}
+			g.hear([]proto.Event{proto.ShotTurned{ID: id, How: proto.ShotSticks, Pos: at, At: now}, back})
+			return nil
+		})
+		play(1, func(g *game, now float64) []proto.Event {
+			g.hear(shot(0, now, 24)[:1])
+			return []proto.Event{proto.ShotTurned{ID: id, How: proto.ShotCaught, Pos: at, At: now}}
+		})
+		g := fighter()
+		setNow(g, 100)
+		h, frame := listening(t, g)
+		g.things = map[int]*seen{thing: {kind: proto.Dummy, pos: at, health: 900, most: 900}}
+		for range 4 { // from head to head
+			now := g.sclock.server(g.now())
+			s := shot(cleaverPans, now, 40)[0].(proto.Shot)
+			s.From = at
+			g.flights = nil
+			g.hear([]proto.Event{s, proto.Hurt{ID: thing, By: friend, Harm: 5, Health: 800, Cause: proto.CauseShot}})
+			for range 20 {
+				frame(1.0 / 60)
+			}
+		}
+		for _, e := range h.take() {
+			heard[e] = true
+		}
+	case progress.StoneWand:
+		laid := func(n int, now, after float64) proto.Event {
+			id++
+			return proto.Laid{ID: id, Who: friend, What: proto.LaidWall, Type: f, Skill: n, Pos: at, Size: [3]float64{2, 2, 1}, From: now + after, Until: now + after + 1}
+		}
+		play(3, func(_ *game, now float64) []proto.Event {
+			return []proto.Event{spot(wandUp, now, 0, 0.35, 2, patch), laid(wandUp, now, 0), spot(wandWall, now, 0, 0.35, 2, patch), laid(wandWall, now, 0),
+				laid(wandStones, now, 0), laid(wandStones, now, 0.07)}
+		})
+		play(4, func(_ *game, now float64) []proto.Event {
+			fall := func(e *proto.Spot) { e.Length, e.Width, e.Radius = 8, 4, 0 }
+			return []proto.Event{spot(wandTower, now, 0, 1, 1, nil), spot(wandTower, now, 1, 1.5, 0, fall),
+				spot(wandTower, now, 1.5, 0.35, 0, func(e *proto.Spot) { fall(e); e.Patch = true })}
+		})
+	case progress.StormRod:
+		play(4, func(_ *game, now float64) (out []proto.Event) {
+			for i := range 4 {
+				out = append(out, spot(stormLeap, now, 0.4*float64(i), 0.35, 0.6, func(e *proto.Spot) { e.Patch, e.Inner = true, 4 }))
+			}
+			for i := range 5 {
+				out = append(out, spot(stormSocks, now, 0.3*float64(i), 2, 0.6, func(e *proto.Spot) { e.Follow, e.Inner = friend, float64(i) }))
+			}
+			return append(out, spot(stormSocks, now, 2.5, 0.35, 3, patch), spot(stormVane, now, 0, 3, 5, nil), spot(stormVane, now, 1, 0.35, 0.6, patch))
+		})
+		play(8, func(_ *game, now float64) (out []proto.Event) {
+			for i := range 3 {
+				out = append(out, spot(stormJoin, now, 2*float64(i), 6-2*float64(i), 0.5, patch))
+			}
+			star := func(e *proto.Spot) {
+				e.Patch, e.Form = true, proto.Triangle
+				e.Points = [2][3]float64{{at[0] + 4, at[1], at[2]}, {at[0], at[1], at[2] + 4}}
+			}
+			return append(out, spot(stormJoin, now, 4, 0.3, 1, star), spot(stormJoin, now, 4.3, 0.35, 1, star))
+		})
+	case progress.Spear:
+		play(2, func(_ *game, now float64) []proto.Event {
+			id++
+			return []proto.Event{proto.Laid{ID: id, Who: friend, What: proto.LaidWall, Type: f, Skill: spearFence, Pos: at, Size: [3]float64{7, 2, 1}, From: now, Until: now + 1}}
+		})
 	case progress.WarDrum:
 		fan := func(reach float64) func(*proto.Spot) {
 			return func(e *proto.Spot) { e.Form, e.Arc, e.Patch = combat.Sector, 1.2, true; e.Radius = reach }

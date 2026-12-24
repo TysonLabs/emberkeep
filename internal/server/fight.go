@@ -219,6 +219,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	skill = s.ownStrikes(p, r, skill)                     // #469
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
+	skill = s.fromLookout(p, skill)                       // #469: from the top of a Lookout
 	step := ""
 	if v, ok := s.current(p); ok {
 		step = v.key()

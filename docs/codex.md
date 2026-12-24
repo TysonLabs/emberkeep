@@ -18,7 +18,7 @@ are in "Codex" in docs/ui.md.
 |---|---|
 | The entries, one JSON file per category | `data/codex/*.json`, built into the game by `data/data.go` |
 | Loading, checking, finding and search | `internal/codex` |
-| The Codex as this game has it: no mix whose weapon is not built, and which skills go into a mix | `internal/hints` |
+| The Codex as this game has it: no mix that is not built, and which skills go into a mix | `internal/hints` |
 | What each keeper found, kept by the server | `internal/server/codex.go`, `codex.Known` |
 | What the server said, and the Mixes and Echoes pages | `cmd/emberkeep/codexhints.go` (state), `codexhintsdraw.go` (drawing) |
 | What finds an entry in play | `cmd/emberkeep/discover.go` and the places that call `g.meet` |
@@ -127,8 +127,9 @@ happen (#484, #486) name only the entry's id.
   `data/weapons`; `basic` is the basic attack. Any of the skills will do, and
   the first is the one drawn. An Echo has `"echo": {"creature": "sproutling"}`,
   the creature's folder.
-- **A mix whose weapon or skill is not built has no tile**, and is not in the
-  count. It comes by itself when its weapon does. A test fails if the weapon
+- **A mix that is not built has no tile**, and is not in the count: its weapon
+  or a skill is not there, or it has no rules in `data/weapons/mixes`. It comes
+  by itself when they do. A test fails if the weapon
   has another id for the skill.
 - **The riddle** is `locked_hint`, and is needed. Tests hold that it never
   says the name, has only short words, and can be recorded as it is: at most

@@ -1,5 +1,5 @@
 // Package hints is the Codex as the game has it (#483): the data files'
-// entries, but for a mix that needs a weapon or a skill that is not built,
+// entries, but for a mix that is not built, or needs a weapon or a skill that is not,
 // and which skills go into a mix. The game and the server read the same one.
 package hints
 
@@ -13,12 +13,12 @@ import (
 )
 
 // Load reads the game's Codex, with what was wrong in it. A mix that needs
-// what is not built yet is left out without a word: it has no tile until
-// its weapon is there.
+// what is not built yet, or has a page and no rules (data/weapons/mixes), is
+// left out without a word: nobody is told to look for what cannot be found.
 func Load() (*codex.Book, []error) {
 	b, errs := codex.Load(data.Codex, "codex")
 	b.Drop(func(e *codex.Entry) bool {
-		return e.Mix != nil && (Skill(e.Mix.First) == nil || Skill(e.Mix.Second) == nil)
+		return e.Mix != nil && (combat.BuiltMixes().Of(e.ID) == nil || Skill(e.Mix.First) == nil || Skill(e.Mix.Second) == nil)
 	})
 	return b, errs
 }

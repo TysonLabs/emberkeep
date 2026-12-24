@@ -83,5 +83,3 @@ Files: `more_scenes.go`, `scene.go`, `opens.go`; `quest_scene.go`, `quest_fight.
 | Tell the whole server; the Spire's bell can be heard from then on | `tell_all` | 11 |
 | Lasting things, each in `quest.Lasting` once it shows: `map_librarians_key`, `map_smiths_key`, `house_bell`, `two_shadows`, `teapot_family`, `star_map`, `psst_wind` | `opens` | 7, 8, 11, 12, 14, 16, 17 |
 | A first weapon with a mark of its quest (*looks only*) | | 8, 9, 11, 14 |
-
-**Not the engine's:** quests 12, 13, 15, 16 and 17 also wait for their weapons (Twin Daggers, Throwing Axes, Stone Wand, Storm Rod, Spear), which are being built.

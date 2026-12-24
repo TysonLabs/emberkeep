@@ -1,0 +1,52 @@
+{
+  "$schema_version": 3,
+  "note": "Spear (docs/weapons.md; every field is in docs/skills.md, its own parts in internal/combat/weapon_spear.go). Long, straight and patient: it reaches far down a thin line, stands still, and is suddenly somewhere else.",
+  "weapon": {
+    "id": "spear",
+    "name": "Spear",
+    "family": "Melee",
+    "length_blocks": 3.5,
+    "basic": {"name": "Jab", "note": "Poke, poke, and a big long poke!", "clip": "spear-jab",
+      "size": {"length_blocks": 4.5, "width_blocks": 1}, "harm": 11, "wait_s": 0},
+    "combo": [{"clip": "spear-jab-2"}, {"clip": "spear-jab-3", "size": {"length_blocks": 6}, "harm": 17}],
+    "skills": [
+      {"id": "straight_through", "level": 1, "name": "Straight Through", "note": "Run the spear through the whole line!",
+        "clip": "spear-through", "move": {"blocks": 8, "seconds": 0.2, "width_blocks": 1.5}, "harm": 26, "wait_s": 6,
+        "own": {"spear_waits": {"seconds": 0.28}}},
+      {"id": "vault_back", "level": 2, "name": "Vault Back", "note": "Plant it and hop away!",
+        "clip": "spear-vault", "self": true, "move": {"blocks": 6, "seconds": 0.4, "back": true, "up_blocks": 1.4}, "harm": 0, "wait_s": 8,
+        "own": {"spear_waits": {"seconds": 0.16}}},
+      {"id": "hold_the_line", "level": 4, "name": "Hold the Line", "note": "Up goes a fence! Nobody gets past the gate!",
+        "clip": "spear-line", "raise": {"ahead_blocks": 2.5, "width_blocks": 7, "depth_blocks": 1.5, "height_blocks": 2.4, "seconds": 5}, "harm": 6, "wait_s": 14,
+        "own": {"spear_fence": {"knock_blocks": 2, "every_s": 1}}},
+      {"id": "pinwheel", "level": 6, "name": "Pinwheel", "note": "Hold to twirl it, and nothing gets through!",
+        "clip": "spear-pinwheel", "self": true, "fan": {"reach_blocks": 3, "arc_deg": 140},
+        "held": {"most_s": 2.5, "every_s": 0.5, "walk_share": 0.6, "shots": {"does": "stop"}}, "harm": 5, "wait_s": 12},
+      {"id": "sky_drop", "level": 8, "name": "Sky Drop", "note": "Up like a bird, down like a post!",
+        "clip": "spear-skydrop", "move": {"to": "aim", "blocks": 10, "seconds": 0.6, "up_blocks": 3.2}, "around": {"radius_blocks": 3}, "harm": 36, "wait_s": 15,
+        "own": {"spear_waits": {"seconds": 0.25}}}
+    ],
+    "twists": [
+      [{"id": "staring_contest", "skill": "straight_through", "name": "Staring Contest", "line": "The first one you poke cannot look away!",
+        "change": {"own": {"spear_stare": {"seconds": 2, "falls_harm": 12}}}},
+       {"id": "there_and_back", "skill": "straight_through", "name": "There and Back", "line": "Press again, and lunge all the way home!",
+        "change": {"again": {"within_s": 3, "change": {"clip": "spear-through", "move": {"to": "home", "blocks": 16}, "harm": 8, "own": {"spear_waits": {"seconds": 0.28, "walks": false}}}}}}],
+      [{"id": "perch", "skill": "vault_back", "name": "Perch", "line": "Stand on top! You can't reach me up here!",
+        "change": {"clip": "spear-perch", "move": null, "own": {"spear_waits": null, "spear_perch": {"seconds": 2, "height_blocks": 3.2, "thump_blocks": 3, "thump_harm": 11, "knock_blocks": 1}}}},
+       {"id": "slingshot", "skill": "vault_back", "name": "Slingshot", "line": "Bend... and boing! Back at them, boots first!",
+        "change": {"own": {"spear_slings": {"after_s": 0.45, "blocks": 9, "width_blocks": 2, "harm": 12, "knock_blocks": 1}}}}],
+      [{"id": "ring_fence", "skill": "hold_the_line", "name": "Ring Fence", "line": "A fence all the way round, with room for friends!",
+        "change": {"self": true, "raise": {"ring": true, "radius_blocks": 3.5, "depth_blocks": 1, "ahead_blocks": null, "width_blocks": null}}},
+       {"id": "walking_fence", "skill": "hold_the_line", "name": "Walking Fence", "line": "Mind your backs! The fence goes for a walk!",
+        "change": {"harm": 10, "raise": {"walks": {"blocks_s": 2, "blocks": 10}}, "own": {"spear_fence": null}}}],
+      [{"id": "propeller", "skill": "pinwheel", "name": "Propeller", "line": "Twirl it over your head and float away!",
+        "change": {"clip": "spear-propeller", "harm": 4, "fan": null, "around": {"radius_blocks": 3.4}, "held": {"most_s": 2, "walk_share": 0.45},
+          "own": {"spear_floats": {"up_blocks": 2.8, "sink_blocks_s": 0.5}}}},
+       {"id": "big_breeze", "skill": "pinwheel", "name": "Big Breeze", "line": "Whoosh! The wheel blows them all away!",
+        "change": {"own": {"spear_breeze": {"length_blocks": 8, "width_blocks": 3, "blocks_s": 14, "thick_blocks": 1.5, "harm": 3, "knock_blocks": 1}}}}]
+    ],
+    "masteries": [{"id": "first_one_to_blink", "skill": "straight_through", "name": "First One to Blink", "line": "Everyone looks. Nobody moves. Then... ZOOM!",
+      "change": {"clip": "spear-blink", "move": {"blocks": 14, "width_blocks": 3}, "harm": 40,
+        "own": {"spear_waits": {"seconds": 1, "walks": true}, "spear_face": {"seconds": 1.1}}}}]
+  }
+}

@@ -161,6 +161,7 @@ type shotLook struct {
 	id      int     // the server's number, for its embers' flicker
 	skill   int     // the skill's place in the weapon (#371 S5: its own look)
 	stuck   bool    // it stays where it is: no effect of flight (#480)
+	home    bool    // it flies back to who threw it
 	mends   bool    // it heals the friend it meets (#480)
 	mix     string  // the mix it is of (#484, mixes.go), or ""
 	twist   string  // its Twist's id, and little one of its small ones (twistlook_ember.go)
@@ -266,7 +267,7 @@ func (g *game) volleyAt(now float64) volley {
 	for id, f := range g.flights {
 		if at, dir, ok := g.turnedShot(f, now); ok { // #480
 			if !g.homeHid(f) {
-				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: shotWide(f.shot), skill: f.shot.Skill, stuck: f.stuck, mix: f.shot.Mix, look: twistID(f.shot.Family, f.shot.Twist),
+				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: shotWide(f.shot), skill: f.shot.Skill, stuck: f.stuck, home: f.home, mix: f.shot.Mix, look: twistID(f.shot.Family, f.shot.Twist),
 					friend: g.mixFaint(f.shot.Mix, f.shot.Who, f.shot.At), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
 			}
 			continue

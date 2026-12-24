@@ -22,8 +22,8 @@ An older game does not open a world that 2.4.0 has saved, so the server keeps th
 file as it was beside it (`world.emberkeep.bak-form19`).
 
 - **Try a new weapon.** In the training grounds open Weapons and pick "Try it
-  here!" on a locked one: Great Axe, War Drum, Frost Staff, Sling, Warding
-  Bell, Crossbow. Do you hear each skill begin, hit and end? Is one too loud?
+  here!" on a locked one: Great Axe, Spear, Twin Daggers, Crossbow, Throwing
+  Axes, Sling, Frost Staff, Storm Rod, Stone Wand, Warding Bell, War Drum. Do you hear each skill begin, hit and end? Is one too loud?
 - **Pick its Twists.** Open Talents & Abilities. Every weapon you have is in the
   list on the left. Can you find yours at once?
 

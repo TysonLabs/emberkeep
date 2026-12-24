@@ -35,7 +35,7 @@ func hinted(b *codex.Book) (out []*codex.Entry) {
 }
 
 // Every mix of docs/storyboards/mixes.md and every Echo of echoes.md is in
-// the data. A mix is in the game only when both its weapons are, and its
+// the data. A mix is in the game only when it and both its weapons are, and its
 // skills must then be real ones: a weapon that arrives with another id for
 // a skill fails here, not by a tile that never shows.
 func TestTheMixesAndEchoes(t *testing.T) {
@@ -52,7 +52,7 @@ func TestTheMixesAndEchoes(t *testing.T) {
 			continue
 		}
 		mixes++
-		built := true
+		built := combat.BuiltMixes().Of(e.ID) != nil
 		for _, h := range []codex.Half{e.Mix.First, e.Mix.Second} {
 			f, ok := progress.TypeByID(h.Weapon)
 			if !ok {
@@ -72,7 +72,7 @@ func TestTheMixesAndEchoes(t *testing.T) {
 			}
 		}
 		if got := Book().Entry(e.ID) != nil; got != built {
-			t.Errorf("%s: in the game %v, its weapons built %v", e.ID, got, built)
+			t.Errorf("%s: in the game %v, it and its weapons built %v", e.ID, got, built)
 		}
 		if built {
 			shown++

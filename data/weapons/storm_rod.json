@@ -1,0 +1,109 @@
+{
+  "$schema_version": 3,
+  "note": "Storm Rod (docs/weapons.md; every field is in docs/skills.md). Its own parts are in internal/combat/weapon_storm_rod.go.",
+  "weapon": {
+    "id": "storm_rod",
+    "name": "Storm Rod",
+    "family": "Magic",
+    "length_blocks": 0,
+    "basic": {
+      "name": "Spark",
+      "note": "Poke! A little zap.",
+      "clip": "storm-rod-spark",
+      "harm": 10,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 32, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12}
+    },
+    "skills": [{
+      "id": "leapfrog",
+      "level": 1,
+      "name": "Leapfrog",
+      "note": "Lightning that hops from one to the next!",
+      "clip": "storm-rod-leapfrog",
+      "harm": 24,
+      "wait_s": 6,
+      "shot": {"speed_blocks_s": 32, "range_blocks": 16, "width_blocks": 1.2, "assist_deg": 14, "hops": {"count": 3, "reach_blocks": 5}},
+      "own": {"leap_water": {"reach_blocks": 8}}
+    }, {
+      "id": "blink",
+      "level": 2,
+      "name": "Blink",
+      "note": "Gone! And there!",
+      "clip": "storm-rod-blink",
+      "self": true,
+      "harm": 0,
+      "wait_s": 9,
+      "move": {"blocks": 8, "seconds": 0.2}
+    }, {
+      "id": "static_socks",
+      "level": 4,
+      "name": "Static Socks",
+      "note": "Shuffle, shuffle, shuffle... poke!",
+      "clip": "storm-rod-socks",
+      "self": true,
+      "harm": 8,
+      "wait_s": 10,
+      "own": {"static_socks": {"stars": 5, "every_blocks": 2, "seconds": 2.5, "radius_blocks": 3, "keep_s": 6}}
+    }, {
+      "id": "weather_vane",
+      "level": 6,
+      "name": "Weather Vane",
+      "note": "Plant the rod. It points, and lightning goes there!",
+      "clip": "storm-rod-vane",
+      "self": true,
+      "harm": 7,
+      "wait_s": 13,
+      "spot": {"at_self": true, "radius_blocks": 5, "seconds": 6, "every_seconds": 1, "heal": 0},
+      "own": {"vane_strikes": {"first_s": 0.5}}
+    }, {
+      "id": "join_the_stars",
+      "level": 8,
+      "name": "Join the Stars",
+      "note": "Put up three stars. Join them. Light it up!",
+      "clip": "storm-rod-join",
+      "harm": 50,
+      "wait_s": 17,
+      "stars": {"range_blocks": 16, "apart_blocks": 8, "seconds": 8, "delay_s": 0.3},
+      "own": {"star_poke": {"clip": "storm-rod-spark"}}
+    }],
+    "twists": [
+      [
+        {"id": "round_trip", "skill": "leapfrog", "name": "Round Trip",
+        "line": "It hops home to you, and you run like the wind!",
+        "change": {"harm": 27, "own": {"leap_home": {"share": 1.5, "seconds": 3}}}},
+        {"id": "youre_it", "skill": "leapfrog", "name": "You're It",
+        "line": "The last one wears a star. Two seconds... pop!",
+        "change": {"harm": 19, "own": {"leap_star": {"harm": 12, "radius_blocks": 3, "delay_s": 2}}}}
+      ],
+      [
+        {"id": "forgot_something", "skill": "blink", "name": "Forgot Something",
+        "line": "You leave a star behind. Somebody will touch it!",
+        "change": {"move": {"trap": {"harm": 15, "radius_blocks": 0.8, "seconds": 8}}}},
+        {"id": "take_my_hand", "skill": "blink", "name": "Take My Hand",
+        "line": "A friend beside you can press Tab and come too!",
+        "change": {"own": {"take_hand": {"reach_blocks": 2, "seconds": 3}}}}
+      ],
+      [
+        {"id": "hair_raising", "skill": "static_socks", "name": "Hair-Raising",
+        "line": "Up they go! Enemies float and paddle.",
+        "change": {"harm": 7, "own": {"hair_raising": {"seconds": 1.5}}}},
+        {"id": "pass_the_spark", "skill": "static_socks", "name": "Pass the Spark",
+        "line": "Touch a friend, and they get your stars!",
+        "change": {"harm": 7, "own": {"pass_spark": {"reach_blocks": 1.5}}}}
+      ],
+      [
+        {"id": "windy_day", "skill": "weather_vane", "name": "Windy Day",
+        "line": "Each zap blows them the way the arrow points!",
+        "change": {"harm": 11, "own": {"vane_wind": {"blocks": 2}}}},
+        {"id": "catch_it", "skill": "weather_vane", "name": "Catch!",
+        "line": "Gulp! The rod eats shots and zaps bigger.",
+        "change": {"harm": 5, "spot": {"shots": {"does": "catch", "harm": 5, "most": 3}}, "own": {"vane_catch": {"most": 3, "share": 0.5, "wider_blocks": 1}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "the_frog_star", "skill": "leapfrog", "name": "The Frog Star",
+      "line": "A frog made of stars does the hopping!",
+      "change": {"clip": "storm-rod-frogstar", "knock_blocks": 1, "shot": {"hops": {"count": 5}}}}
+    ]
+  }
+}
