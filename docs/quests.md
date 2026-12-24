@@ -418,7 +418,7 @@ A step's `icon` is a picture `art/quest/<icon>_48.png`
 | `step`, `on`, `spot` | When: as the step begins, with `on` `done` as it is done, or as one thing of the prop `on` is done, or only the one at `spot`. For a talk step it is as the talk opens |
 | `after` | Seconds after that |
 | `sound` | A sound event |
-| `who`, `at` | Over whose head, or at which place |
+| `who`, `at` | Over whose head, or at which place. A picture over a head hangs at most 7 blocks from the keeper, so that no other giant hides it |
 | `piece`, `seconds`, `times` | A picture there, how long, and how large |
 | `rings` | Rings of warm light that widen there, one after another: how wide each gets, in blocks |
 | `look` | The camera looks there, if the keeper stands |

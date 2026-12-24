@@ -40,6 +40,7 @@ type questCues struct {
 const (
 	cueRing  = 2.6  // how long a ring takes to widen, in seconds
 	cueApart = 0.9  // between two of them
+	cueNear  = 7.0  // how far off at most a picture over a head hangs, in blocks
 	cueLate  = 0.25 // a sound this late is not heard: the game stood still
 )
 
@@ -201,6 +202,18 @@ func (g *game) addCues(out *questShown) {
 		if u.Piece != "" && t < u.Seconds {
 			times := max(u.Times, 1)
 			p := up(at, 1.2+0.4*times)
+			if u.Who != "" {
+				// The giants sit close and lean over one another: it hangs
+				// before them all, on the line to who sings.
+				p = up(at, 1)
+				if eye := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}; dist(eye, p) > cueNear {
+					k := cueNear / dist(eye, p)
+					times *= k * 1.7
+					for a := range p {
+						p[a] = eye[a] + (p[a]-eye[a])*k
+					}
+				}
+			}
 			if !out.still {
 				times *= min(1, t/0.3, (u.Seconds-t)/0.3)
 				p[1] += 0.12 * math.Sin(q.age*2.2)
