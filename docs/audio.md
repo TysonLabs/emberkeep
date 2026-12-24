@@ -56,8 +56,9 @@ Families of recipes and events, one owner each:
 
 | File | What |
 |---|---|
-| `weapons.json` | Swings, shots and blocks of the four weapons |
-| `skills.json` | The skills, by the effects' names |
+| `weapons.json` | Swings, shots and blocks of the first four weapons |
+| `skills.json` | The skills of the first four weapons, by the effects' names |
+| `herb_satchel.json` | The Herb Satchel's skills. Each weapon built after the first four has a file with its own name |
 | `creatures.json`, `bosses.json` | Creatures; the bosses and their phases |
 | `hits.json` | What a hit lands on, healing, burning, downed and up again |
 | `movement.json` | Steps, jumps, landings, rolls, water |
@@ -78,6 +79,7 @@ file needs no code: the readers read every file there.
 - A skill's effect: `skills.<effect>_<moment>`, with the effect's name in `data/effects/abilities.json` and `start`, `travel`,
   `hit`, `loop` or `end`: `skills.fire_bolt_travel`. `_start` begins with the clip, not at the hit: its peak or release falls on the
   clip's `hit_ms`, so a changed `hit_ms` needs a changed recipe. Shield Slam has no effect name and is `skills.shield_slam_<moment>`.
+  A weapon built after the first four has its own family in place of `skills`: `herb_satchel.tea_time_loop` (`ofSkill` in `audio_twists.go`).
 - A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
@@ -302,6 +304,8 @@ and the end. **The game's code does not call it for each sound.** It watches wha
 | `audio_body.go` | Steps, jumps, landings, water, rolls, blows, the bow's draw, of the player and the others | How each body is drawn: a foot is heard at each half stride |
 | `audio_fight.go` | Skills in the world, creatures, bosses, and the mood | The shots and circles as drawn; the creatures' times |
 | `audio_events.go` | Hits, healing, XP, gear, loot, parties, runs and their waves, clean dodges, secrets, chests, bounties | The server's events |
+| `audio_twists.go` | Twists, masteries and the shared skill parts (below) | The spots as drawn; the blows; the server's events of the parts |
+| `audio_quests.go` | Quests, talks and charms (below) | The server's notes, things and cast; the talk on the screen |
 | `audio_menus.go` | Menus and settings, and building | What is open and what changed; `ui.Kit.Heard`; `tell`; the blocks that friends change |
 | `audio_places.go` | Zones, walls, fires, water, the Keep's things, the bell, animals | Where the ears are, and the blocks round them |
 
@@ -309,6 +313,7 @@ To add a sound: a new block needs a line in `grounds`, a new piece of the Keep t
 `bossAttack`. Tests fail when one is missing or a name is no event. A new skill, creature, ward or dungeon needs only its sounds,
 with names made as above.
 
+- The server also tells of `Motioned` and `Built`. The director does not use them: it hears bodies and blocks as they are drawn.
 - What is there when the player comes is not news: it makes no sound by being there.
 - A blow that is given up before it hits ends its sound.
 - The blocks round the ears (26 each way, 12 up and down) are looked through a little each frame, 40 frames for all of them.
@@ -317,14 +322,57 @@ with names made as above.
   or was struck, and in a fight of a run; `menu` while the land is read and on the Sound page; else `calm`.
 - **What it costs.** `go test ./cmd/emberkeep -run xxx -bench DirectorFrame`: about 0.011 ms a frame in the Hearthyard, and
   `go test ./internal/soundstage -run xxx -bench .` 0.002 ms for the stage (M3 Max, 23 December 2026). In a real game it has not been measured.
-- **The first start** makes all 1500 or so sounds in the background in about 6 s, and a later one reads them in about 0.4 s (M3 Max, busy with other work).
+- **The first start** makes all 1700 or so sounds in the background in about 6 s, and a later one reads them in about 0.4 s (M3 Max, busy with other work).
   Until a sound is made it is silent.
+
+### Twists and shared parts
+
+A skill with a Twist keeps its body clip and all of its own sounds. What the Twist adds is heard over them, with sounds that are there
+already: no Twist has a recipe of its own. Four lists in `audio_twists.go` name every Twist and mastery, and a test fails when one is in none:
+
+| List | How it is heard | For example |
+|---|---|---|
+| `twistLayers` | One more sound with the blow, from its hit | Come Here: a swish as it pulls. Hiccups: three hops, a second apart |
+| `twistShows` | What it leaves on the ground: as it comes, while it is there, as it goes | Fuse: the fire catches and runs. Pocket Ember: a small hum |
+| `twistParts` | What the server says of a shared part | Low Wall: stone goes up and comes down. Ricochet: a ting |
+| `twistKeeps` | Its skill's own sounds, on the move or more often | Walking Ring, Spinning Top, Popcorn |
+
+The shared parts, for any skill that uses them:
+
+| Part | Sound |
+|---|---|
+| A wall or a pillar rises, falls | `building.place_stone`, `break_stone`; a hedge that friends pass, `place_leaves`, `break_leaves` |
+| A parcel is put down, is set off | `building.place_small`, `hits.pin` |
+| A cup is put down, is drunk | `herb_satchel.quick_sip_end`, `quick_sip_start` |
+| A shot flies home, is caught, bounces, is turned back | `weapons.staff_swish`, `building.take_small`, `hits.metal`, `weapons.shield_block` |
+| A thrown seed is turned back, burns up | `weapons.shield_block`, `hits.burn` |
+| A state comes over somebody | `stateSounds`: held, open, hidden, haste, safe, a caught shot kept. A creature that wanders giggles in its own `idle`. The others show and do not sound |
+
+### Quests
+
+| Heard | When |
+|---|---|
+| `quests.taken`, `step_count`, `step_done`, `done` | The server's notes. A friend's help counts too |
+| `quests.note_wrong` | A wrong one of an order or a match. It blames nobody |
+| `quests.prop_take` | One of a quest's things is picked up, or a lesson's weapon is taken from its place |
+| `quests.brazier_lit` | A cold brazier or a lantern catches. Other things that are done sound by their model's name (`propSounds`) |
+| `quests.giant_wakes` | One of the cast who slept wakes, and the Old Keeper comes at the end of the Lessons |
+| `quests.memory_found` | A Memory comes into the journal |
+| `quests.keepsake` | The end of a quest shows a weapon or a keepsake; and "I know all this!" |
+| `menus.open`, `tab`, `confirm`, `close` | A talk opens, turns to its next line, is answered, closes. An answer that leads to another talk does not close and open. A small bubble is a soft `menus.tab` |
+| `quests.charm_boo`, `lullaby_charm`, `charm_whistle` | The Borrowed Boo, the Lullaby (three times in its ten seconds) and the Captain's Whistle, from their keeper |
+
+The rest of `quests.json` waits for its quests: the three notes and the bell, the anvil and the spoon, the four lines of the lullaby and its
+answer, the egg, the feast's seat and toast, and `brazier_loop`. So does the music in `music/quests.json`: the mood `feast` plays
+`quests.feast`, and nothing gives that mood yet. `quests.lullaby` has no state, and `TestTheBuiltInTables` checks that nothing plays it.
+The other eleven later weapons' sounds are on the branch `feat/snd-later`.
 
 ## The director's rules
 
 - **The ears are the character's head**, not the camera, in both views. Left and right follow the way the view looks.
 - **Server moments use the server's clock.** An event the server stamped is heard at that moment (`g.sclock`), with `Cue.Delay`. One more than
   0.25 s old (`audio.Late`) is dropped, so joining a game never plays old events as new.
+  What is told on the way into a world (raised walls, states, spots, the journal, a quest's things, the cast, a charm at work) begins with no sound; its loop goes on.
 - Going to another world stops every sound with a short fade.
 - Settings: everything, effects, voices, music, places; mute; mute in the background. Menus follow the effects slider.
 

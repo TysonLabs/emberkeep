@@ -176,6 +176,12 @@ shows as a floating picture.
 A step's `icon` is a picture `art/quest/<icon>_48.png`
 ([the icons](quests/early-props.md)); without one a plain shape is drawn.
 
+**How a thing sounds.** Picking a thing up, a lantern or a brazier that is lit
+and one of the cast who wakes have sounds without any work. Another thing that
+is done sounds by the end of its model's name (`propSounds` in
+`cmd/emberkeep/audio_quests.go`); one with no line there is heard as the blow
+that did it and the count that goes up. See [Sound](audio.md#quests).
+
 ### The cast
 
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
@@ -568,8 +574,9 @@ An effect is one of five kinds, each with its own fields:
 A keepsake begins with the numbers of the lowest uncommon piece of its slot,
 and Upgrade at the Hearth makes it as strong as the best uncommon one there is
 (`Tuning.Renewable`). To add one, add it to the file: a new `show` or `move`
-also needs its drawing in `cmd/emberkeep/charms.go`. **Cues are not played
-yet**: the sound code is on another branch.
+also needs its drawing in `cmd/emberkeep/charms.go`, and a new `cue` its sound
+in `charmSounds` (`cmd/emberkeep/audio_quests.go`). Every game that is told of
+the charm plays the cue where its keeper is.
 
 ### Twists
 

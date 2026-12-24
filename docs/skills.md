@@ -483,8 +483,10 @@ A weapon of weapons.json may have `twists`, one pair for each of
 - **To build a Twist**, give it a `change`. No code is needed where the shared
   parts do what it says.
 - **Built so far:** all of them: every Twist and mastery of the Sword & Shield
-  and the Bow (#481), and of the Fire Staff and the Ember Censer (#482), both
-  below.
+  and the Bow (#481), of the Fire Staff and the Ember Censer (#482), and of
+  the Herb Satchel (#468).
+- **To hear one**, it must be in a list of `cmd/emberkeep/audio_twists.go`: a
+  test asks for every Twist and mastery ([Sound](audio.md#twists-and-shared-parts)).
 
 ### Sword & Shield and Bow (#481)
 
@@ -751,6 +753,23 @@ colours. The look grows with the weapon at levels 5 and 10; the shape on
 the ground never does. A friend's effect is fainter than the player's
 own, and an enemy's telegraph is drawn over them all. The numbers are in
 `data/effects/beats.json` ("The four beats" in [Clip files](animation.md)).
+
+**The Twists speak the same language** (`cmd/emberkeep/twistlight.go`). Their
+own shapes stay as they are, and:
+
+- A friend's are as faint as their other effects. The line of a reach stays
+  whole, and so do things: a wall, a parcel, a boomerang. A friend's mending
+  shows in full near the player.
+- While an enemy's warning shows, none of them hides it.
+- `-effects low` and off, and a friend's, have half of the small pieces.
+  Reduced motion keeps them still.
+- A second blow has its own hit: Aftershock throws up the ground again,
+  Downpour's and Encore!'s last arrows hit as the rain does, and Late Bloom's
+  flowers open as a Ring of Embers. The server tells of the ground of a spot
+  that heals as it ends, for that.
+- **They do not grow** with the weapon's level: only their skill's own light
+  does. The Herb Satchel's effects have the beats and a gather, but no shape
+  of light at levels 5 and 10 yet.
 
 The server tells every game which skill fired a shot (`Shot.Skill`, the
 skill's place in the weapon; 0 the basic attack) and which enemy a Snare

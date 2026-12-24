@@ -17,7 +17,30 @@ How playtesters report what they see, and what to try in the current build.
 ## What to try in 2.2.0
 
 2.2.0 is protocol 29: it does not play with 2.0.0 or 2.1.0. Every game and
-server must update. Worlds made in 2.0.0 and 2.1.0 open in it.
+server must update. Worlds made in 2.0.0 and 2.1.0 open in it and carry
+forward, with every keeper, weapon, build and chest. 2.1.0 does not open
+a world that 2.2.0 has saved, so the server keeps the file as it was beside it
+(`world.emberkeep.bak-form18`).
+
+- **A new keeper.** Make a new keeper and stand by the hearth. Pip wakes and
+  shows four pictures. Can a 6-year-old pick one and do the lesson with no
+  help? Do all four, then the fifth with Pip. "I know all this!" gives the four
+  weapons at once.
+- **The Very Polite Weeds.** After the lessons, take the Gardener's quest and
+  follow the gold mark. It gives the Herb Satchel: a teapot, a sip, a smelly
+  jar, a hug and a flower. Is any step hard to understand?
+- **Pick a Twist.** At weapon levels 3, 5, 7 and 9, open Talents & Abilities
+  and pick one of two pictures. At level 10, pick the mastery. Do you see and
+  hear what is different? Old perks give you a free new pick.
+- **A friend's Twist.** Use the same Twist side by side. Your own is brighter.
+  When an enemy winds up, can you still see its red shape under it all?
+- **Listen to a quest.** A step done, a thing picked up, a talk, a brazier that
+  catches and the end of a quest each have a sound. Is any too loud, or does
+  one come too often?
+- **Use a charm.** Wear a keepsake with a button and press O. Your friends
+  hear the boo, the hum and the whistle from where you are.
+- **Join late.** Join a friend who is in the middle of a fight. You must not
+  hear anything that was over before you came.
 
 ## What to try in 2.1.0
 
