@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -280,6 +281,48 @@ func TestALaterMixGoesWithItsKeeper(t *testing.T) {
 	if k := r.mixes.later; len(k.rounds)+len(k.rings)+len(k.clouds) != 0 {
 		t.Errorf("left over: %+v", k)
 	}
+}
+
+// Falling ends the continuing harm or movement a later mix made, just as
+// leaving does.
+func TestAFallEndsLaterMixes(t *testing.T) {
+	t.Parallel()
+	t.Run("round", func(t *testing.T) {
+		r := playMix(t)
+		who, with := r.later("ding_a_zap")
+		r.put(with, 0, 0)
+		r.put(who, -8, 0)
+		on := r.spar.foes[1]
+		on.pos = r.at(0, 5)
+		r.lay(with, "big_bell", [3]float64{})
+		r.hit(who, r.blow(who, "", [3]float64{}, 0, r.now))
+		pass(r.Server, 0.12)
+		if len(r.mixes.later.rounds) != 1 {
+			t.Fatal("no spark ran round")
+		}
+		r.knockDown(who, r.now)
+		pass(r.Server, 0.5)
+		if len(r.mixes.later.rounds) != 0 || hurtBy(on) != 0 {
+			t.Errorf("after the keeper fell: %d sparks, %d harm", len(r.mixes.later.rounds), hurtBy(on))
+		}
+	})
+
+	t.Run("grown wave", func(t *testing.T) {
+		r := playMix(t)
+		who, with := r.later("the_giant_snowball")
+		r.put(who, -4, 0)
+		r.put(with, -4, 0)
+		r.lay(with, "frost_path", [3]float64{})
+		r.hit(who, r.blow(who, "giant_marble", [3]float64{}, 0, r.now))
+		pass(r.Server, 0.6)
+		if !r.foe.parts.rides {
+			t.Fatal("the creature did not ride")
+		}
+		r.knockDown(who, r.now)
+		if r.foe.parts.rides || slices.ContainsFunc(r.parts.waves, func(w *sweep) bool { return w.mix != "" }) {
+			t.Error("the fallen keeper's mixed wave carried on")
+		}
+	})
 }
 
 // A straw keeper more moves no creature's ID: it is the way the creature

@@ -103,6 +103,7 @@ func (s *Server) growWave(v *sweep, front float64) bool {
 			w := *v.w
 			w.Width, w.Thick = min(combat.MostGrown, w.Width*m.Grow.Times), w.Thick*m.Grow.Times
 			v.w, v.grown = &w, &growing{most: m.Grow.Carries}
+			v.mix = m.ID
 			v.at, v.start, v.far, v.front = from, v.start+v.front/w.Speed, v.far-v.front, 0
 			way := combat.Area{Form: combat.Strip, At: from, Length: v.far, Width: w.Width, Facing: v.yaw}
 			e := areaSpot(v.by, v.cast.family, v.cast.n, 0, way, s.now, s.now+max(0.05, v.start+v.far/w.Speed-s.now))
@@ -350,10 +351,29 @@ func (s *Server) tickMixesLater() {
 	k.clouds = keepIf(k.clouds, s.rains)
 }
 
-// dropMixes takes away what a player who left has of them.
+// fallMixes takes away the continuing results of a player's mixes. Their
+// ordinary grounds stay and may still mix, as every placed skill did before.
+func (s *Server) fallMixes(p *player) {
+	k := &s.mixes.later
+	k.rounds = keepIf(k.rounds, func(o *rounding) bool { return o.by != p })
+	k.clouds = keepIf(k.clouds, func(c *mixCloud) bool { return c.by != p }) // its Spot goes with their others
+	s.parts.waves = keepIf(s.parts.waves, func(w *sweep) bool {
+		if w.by != p || w.mix == "" {
+			return true
+		}
+		w.letGo()
+		return false
+	})
+	for _, w := range s.parts.shown {
+		if w.by == p && w.spot.Mix != "" {
+			s.endShown(w.spot.ID, s.now)
+		}
+	}
+}
+
+// dropMixes takes away the mix state of a player who left their world.
 func (s *Server) dropMixes(p *player) {
 	k := &s.mixes.later
 	k.rings = keepIf(k.rings, func(g *spot) bool { return g.by != p })
-	k.rounds = keepIf(k.rounds, func(o *rounding) bool { return o.by != p })
-	k.clouds = keepIf(k.clouds, func(c *mixCloud) bool { return c.by != p }) // its Spot goes with their others
+	s.fallMixes(p)
 }
