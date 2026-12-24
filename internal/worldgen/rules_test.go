@@ -221,7 +221,7 @@ func TestMist(t *testing.T) {
 	fx, fz := g.Centre(hexgrid.Place(plotsRing + 1))
 	ux, uz := (fx-hx)/g.Across(), (fz-hz)/g.Across()
 	last := -1.0
-	for _, tc := range []struct{ past, want float64 }{{-1, 0}, {-0.001, 0}, {0.001, MistEdge}, {MistDepth / 2, MistEdge + (1-MistEdge)/2}, {MistDepth, 1}, {MistDepth + 80, 1}} {
+	for _, tc := range []struct{ past, want float64 }{{-1, 0}, {-0.001, 0}, {0.001, 0}, {MistBlend / 2, MistEdge/2 + (1-MistEdge)*MistBlend/2/MistDepth}, {MistDepth / 2, MistEdge + (1-MistEdge)/2}, {MistDepth, 1}, {MistDepth + 80, 1}} {
 		d := g.Across()/2 + tc.past
 		got := l.Mist(hx+ux*d, hz+uz*d)
 		if math.Abs(got-tc.want) > 1e-4 {
@@ -231,6 +231,13 @@ func TestMist(t *testing.T) {
 			t.Errorf("the fog thins going in")
 		}
 		last = got
+	}
+	// No step anywhere on the way in: a step is a hard line down the view.
+	for past := -1.0; past < MistDepth+2; past++ {
+		here, next := g.Across()/2+past, g.Across()/2+past+1
+		if step := l.Mist(hx+ux*next, hz+uz*next) - l.Mist(hx+ux*here, hz+uz*here); step > 0.02 {
+			t.Errorf("the fog thickens by %v in one block, %v blocks past the border", step, past)
+		}
 	}
 	// A place that is fogged for one player clears when a second is placed
 	// there.

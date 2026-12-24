@@ -1633,8 +1633,10 @@ in. This replaces the valley the game began with.
     fogged land, and a strip along each new road. Every other column keeps
     what players built. The client then meshes everything again.
 - **Fog.** `Land.Mist(x, z)` is how much fog lies on a place: none on
-  placed land, 0.3 at once past its border, and complete 110 blocks from
-  it. The block shader works out the same number for every point from the
+  placed land, then more with every block past its border, quickly over the
+  first 48 blocks (`MistBlend`) so that the edge still shows, and complete
+  110 blocks from it. It has no step at the border: that was a hard line
+  down the view from a hearth. The block shader works out the same number for every point from the
   middles of the placed hexagons, the Heart's 37 among them
   (`Land.Placed`, at most `MaxPlaced`; `scene.setLand`), using the measure in
   `hexgrid.Grid.Outside`. The fog is the colour of the sky at the horizon,

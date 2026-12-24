@@ -17,9 +17,13 @@ const (
 	// MistDepth is how far into fogged land, in blocks, the fog becomes
 	// complete.
 	MistDepth = 110.0
-	// MistEdge is how thick the fog is at once past the border, so that the
-	// edge of the placed land shows.
+	// MistEdge is the fog that gathers in the first MistBlend blocks past
+	// the border, on top of the fog that thickens all the way to MistDepth,
+	// so that the edge of the placed land shows.
 	MistEdge = 0.3
+	// MistBlend is how many blocks MistEdge takes to gather. It is not
+	// there at once: from a distance that is a hard line down the view.
+	MistBlend = 48.0
 )
 
 // Open reports whether players may stand at (x, z): in the Heart or on any
@@ -106,8 +110,9 @@ func (l Land) OnHearth(x, z int) bool {
 
 // Mist returns how much fog lies over the land at (x, z), from 0 for none to
 // 1 for land that cannot be seen. Placed land has none. Past its border the
-// fog is MistEdge thick at once, thickens with the distance from the
-// nearest placed hexagon, and is complete MistDepth blocks from it.
+// fog begins at nothing, gathers quickly over the first MistBlend blocks,
+// thickens with the distance from the nearest placed hexagon, and is
+// complete MistDepth blocks from it.
 //
 // The block shader works out the same number for every point it draws.
 func (l Land) Mist(x, z float64) float64 {
@@ -119,7 +124,8 @@ func (l Land) Mist(x, z float64) float64 {
 	if nearest <= 0 {
 		return 0
 	}
-	return MistEdge + (1-MistEdge)*math.Min(1, nearest/MistDepth)
+	t := math.Min(1, nearest/MistBlend)
+	return MistEdge*t*t*(3-2*t) + (1-MistEdge)*math.Min(1, nearest/MistDepth)
 }
 
 // Placed lists the middles of the placed hexagons: the Heart's, the
