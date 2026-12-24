@@ -40,9 +40,9 @@ the keeper, in forty blankets; giants' footprints, each as long as a cart.
 - **Objective:** Tell the giants that you are going.
 - **What happens:** all of them have something to say. When the Smith shows how to tiptoe, one foot goes down and every plate jumps.
 
-> **The Gardener:** Take a scarf. It is a dragon, but it may be draughty.
+> **The Gardener:** Take a scarf. It is a dragon, but it may be windy.
 > **The Smith:** SHALL I COME? I CAN TIPTOE!
-> **The Captain:** You are off to see somebody, not to fight them. Leave the shield on your back.
+> **The Captain:** You are off to see somebody, not to fight them. Leave your weapon on your back.
 > **The Giant Child:** Tell it I am still winning.
 > **You:** "I will be careful." / "I will only be a minute."
 > **The Librarian** *(careful)*: I know. I looked you up.
@@ -68,7 +68,7 @@ the keeper, in forty blankets; giants' footprints, each as long as a cart.
 - **Objective:** Play the lullaby by the Root.
 - **What happens:** the music box plays three notes. Blue square, white circle, gold star light up in the bark, one over the other. The bark draws aside like a curtain. Warm air comes out. It smells of toast.
 
-> **Pip:** Put your sword away. It is rude to visit with a sword.
+> **Pip:** Put that away. It is rude to visit with one of those.
 > **Pip:** Also it would not help.
 
 - **Hint 1:** "What did the Bell-Ringer give you? Try that."
@@ -105,7 +105,7 @@ The keeper walks on tiptoe here by itself. **Whoever runs is not caught.** A peb
 > **Pip** *(shh)*: You shh! No, sorry, you are right, me shh.
 
 **Tell me more**
-> **Pip:** It is not going to wake up. I asked it to stay asleep, in my head, and it was very nice about it.
+> **Pip:** It is not going to wake up. I asked, in my head, and it was very nice about it.
 
 - **Hint 1:** "Slowly. Go round, with one hand on the wall."
 - **Hint 2:** "Follow the little lights on the floor." Embers show the way round, a step at a time.
@@ -172,7 +172,7 @@ The first bubble of that reply is only for a keeper who said "Maybe they were sh
 ### 10. The footprints
 
 - **Kind:** `find` · **Icon:** `footprints_giant` · **Where:** the far side of the room
-- **Objective:** Look at the footprints past the dragon.
+- **Objective:** Look at the big prints past the dragon.
 - **What happens:** six pairs, and then more, each a different size. One is loud. One has a small pair running round all the others. They come in at the door. They stop by the dragon, close together, where a lot of large people stood and looked at an egg. Then they go
   on, past the dragon, down a long dark way with a warm wind in it. They do not come back.
 

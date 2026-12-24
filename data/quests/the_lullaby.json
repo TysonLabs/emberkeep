@@ -80,7 +80,7 @@
     {"id": "well_song", "kind": "order", "objective": "Play the song at the well.", "icon": "well_song", "after": "well_song", "hints": {"nudge": "Start with the Captain's shield.", "show": "That picture next!"}, "order": {"prop": "song_picture", "spots": [1, 2, 3, 4, 5, 6]}},
     {"id": "last_line", "kind": "talk", "objective": "Talk to the Bell-Ringer.", "icon": "song_whole", "marker": {"in": "keep", "at": [137, 0, 84]}, "after": "last_line_end", "hints": {"nudge": "Look who is here! And with no wool.", "show": "Walk to the Bell-Ringer and press the key."}, "talk": {"who": "bell_ringer", "talk": "last_line"}, "people": [{"who": "bell_ringer", "at": {"in": "keep", "at": [125, 0, 77]}}]}
   ],
-  "rewards": {"xp": 150, "keepsake": "lullaby"},
+  "rewards": {"xp": 40, "keepsake": "lullaby"},
   "memories": [
     {"id": "six_candles", "name": "Six Candles", "text": "Everybody had one line of the song. Nobody had thought to ask the others."},
     {"id": "it_hummed_back", "name": "It Hummed Back", "text": "Something far below knows the last line best."}

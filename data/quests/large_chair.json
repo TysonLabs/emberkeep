@@ -61,7 +61,7 @@
     {"id": "beside", "kind": "go", "objective": "Sit down beside the Captain.", "icon": "sit_beside", "after": "beside", "hints": {"nudge": "There is room for two.", "show": "Walk to the big boot and press the key."}, "go": {"to": {"near": "captain", "within": 9}}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}, "size": 1.6}]},
     {"id": "stand", "kind": "talk", "objective": "Talk to the Captain.", "icon": "trophy_stand", "hints": {"nudge": "The Captain has something under the helmet.", "show": "Go to the Captain and press the key."}, "talk": {"who": "captain", "talk": "stand"}, "people": [{"who": "captain", "at": {"in": "build", "id": "seat"}, "size": 1.6}]}
   ],
-  "rewards": {"xp": 80, "opens": ["trophy_stand", "captain_visits"]},
+  "rewards": {"xp": 25, "opens": ["trophy_stand", "captain_visits"]},
   "memories": [
     {"id": "oh", "name": "Oh", "text": "Nothing went wrong."}
   ]

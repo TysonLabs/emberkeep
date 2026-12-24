@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/22-careful_scratches.md. The marks are 20 blocks up, over a keeper's head: the place is where to stand. The way over the roofs is the scene dragons_way; its places are a plan until it is built. Each lamp is lit as the keeper is there, and who slips is back at the last one. The Mason's line is for a keeper whose Mason is awake. What it waits for: docs/quests/needs-2.5.md.",
+  "note": "Script: docs/quests/scripts/22-careful_scratches.md. The marks are 20 blocks up, over a keeper's head: the place is where to stand. The way over the roofs is the scene dragons_way; its places are a plan until it is built. Each lamp is lit as the keeper is there, and who slips is back at the last one. The Mason's line is for a keeper whose Mason is awake.",
   "id": "careful_scratches",
   "name": "The Careful Scratches",
   "chapter": "warm_thing",
@@ -88,7 +88,7 @@
     {"id": "filed", "kind": "talk", "objective": "Tell the Librarian what you found.", "icon": "librarian", "after": "filed_end", "hints": {"nudge": "Back to the tall one, with the news.", "show": "Go to the Librarian and press the key."}, "talk": {"who": "librarian", "talk": "filed"}},
     {"id": "good_manners", "kind": "scene", "objective": "Tell the Old Keeper about the doors.", "icon": "old_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "good_manners", "hints": {"nudge": "He is listening. He has put down his spoon.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 10}}
   ],
-  "rewards": {"xp": 150, "opens": ["high_lantern"]},
+  "rewards": {"xp": 40, "opens": ["high_lantern"]},
   "memories": [
     {"id": "it_wiped_its_feet", "name": "It Wiped Its Feet", "text": "Something enormous came through in the dark. It shut every door behind it."},
     {"id": "overdue", "name": "Overdue", "text": "The marks go down under the mountain. They do not come back."}

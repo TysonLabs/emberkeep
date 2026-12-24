@@ -52,7 +52,7 @@
     {"id": "judging", "kind": "scene", "objective": "Watch the Gardener judge.", "icon": "gardener_nose", "marker": {"in": "build", "id": "window"}, "after": "judging", "hints": {"nudge": "Stand still. The nose is coming.", "show": "The scene plays by itself."}, "scene": {"id": "flower_judging", "at": {"in": "build", "id": "window"}, "seconds": 12}, "people": [{"who": "gardener", "at": {"in": "build", "at": [0, 0, 20], "id": "window"}, "yaw": 270}, {"who": "polite_weed", "at": {"in": "build", "at": [3, 0, 3], "id": "window"}}]},
     {"id": "prize", "kind": "choose", "objective": "Take your ribbon.", "icon": "ribbon_first", "after": "prize_end", "hints": {"nudge": "The big ribbon is for you!", "show": "Click any answer. You have already won."}, "choose": {"who": "gardener", "talk": "prize"}, "marker": {"in": "build", "id": "window"}, "people": [{"who": "gardener", "at": {"in": "build", "at": [0, 0, 20], "id": "window"}, "yaw": 270}, {"who": "polite_weed", "at": {"in": "build", "at": [3, 0, 3], "id": "window"}}]}
   ],
-  "rewards": {"xp": 80, "opens": ["giant_daisy", "giant_tulip", "giant_sunflower", "first_prize_ribbon"]},
+  "rewards": {"xp": 25, "opens": ["giant_daisy", "giant_tulip", "giant_sunflower", "first_prize_ribbon"]},
   "memories": [
     {"id": "there_is_no_second", "name": "There Is No Second", "text": "The Gardener looked for a second prize. Everybody had tried."}
   ]

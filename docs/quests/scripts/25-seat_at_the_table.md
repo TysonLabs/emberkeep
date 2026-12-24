@@ -57,7 +57,7 @@ Only for a keeper who has not done quest 13.
 
 After the talk:
 
-> **The Cook:** Everybody is coming. Help me get it up the stairs, and do not let it look out of the window.
+> **The Cook:** Everybody is coming. Help me get it upstairs, and do not let it look out of windows.
 
 - **Hint 1:** "Follow the smell. I am sorry."
 - **Hint 2:** "Up one floor in the round tower. Press the key at the Cook." The marker stands there.
@@ -65,13 +65,13 @@ After the talk:
 ### 3. Mind the soup
 
 - **Kind:** `carry` · **Icon:** `tureen_wheels` · **Where:** from the tower's door to the stair lantern
-- **Objective:** Push the soup to the great stair.
+- **Objective:** Pull the soup to the great stair.
 - **What happens:** the tureen is on wheels, and it sloshes. Turn slowly and it stays in. Turn fast and one drop goes over the side, and where it lands a small flower grows, or a small stone moves away. Nothing is ever lost: the Cook says there is more.
 
 > **Pip:** It winked at me. The soup winked.
 
-- **Hint 1:** "Push it along the path, nice and slowly."
-- **Hint 2:** "The lantern is that way. Just keep pushing." Embers lead there, and the tureen rolls by itself if you hold the key.
+- **Hint 1:** "Press the key at the soup, then walk. Nice and slowly."
+- **Hint 2:** "The lantern is that way. Just keep pulling." Embers lead there, and the tureen rolls by itself if you hold the key.
 
 ### 4. Everyone
 
@@ -96,7 +96,7 @@ After the talk:
 ### 6. The soup
 
 - **Kind:** `choose` · **Icon:** `soup_bowl` · **Where:** the table
-- **Objective:** Taste the soup with everybody.
+- **Objective:** Taste the soup with your friends.
 - **What happens:** all the spoons go up. All the spoons go down. A very long silence. Somewhere a chair creaks.
 
 > **Pip:** All together. One, two, three!
@@ -173,7 +173,7 @@ Each done quest adds its thing. If it is not done, nothing is empty and nothing 
 | 2 | One small hat on every giant's head | **The Gardener:** Do not shoot mine. It is holding my head on. |
 | 3 | A pot by the fire, with a sad spoon in the smoke | **The Cook:** Who burned this? It has real talent. |
 | 4 | The straw dummy, in a chair, with a scarf | **Pip:** The dummy is much better. It has asked for seconds. |
-| 5 | The party banner on the wall | **The Captain:** Four people, one bramble. I read the report twice. |
+| 5 | The party banner on the wall | **The Captain:** Four jobs, one bramble. I read the report twice. |
 | 6 | The Polite Weed, in a vase | **The Polite Weed:** Would it be all right if I stayed for pudding? |
 | 7 | A book, propping up a dish | **The Librarian:** You still owe me a mountain. Take your time. |
 | 8 | Very, very large spoons | **The Smith:** EVERYBODY HAS ONE! EVEN THE FORKS ARE SPOONS! |

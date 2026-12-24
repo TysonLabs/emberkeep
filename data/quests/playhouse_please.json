@@ -14,12 +14,12 @@
   ],
   "talks": [
     {"id": "boat", "lines": [
-      {"who": "pip", "text": "It is a letter! It says, \"Dear you, please can I have a house where I can touch the ceiling?\""},
+      {"who": "pip", "text": "It is a letter! \"Please can I have a house where I can touch the ceiling?\""},
       {"who": "pip", "text": "\"I am good at being quiet, love from me. P for please, S for also please.\""},
       {"who": "pip", "text": "Press the Library key for doors, lamps and beds. They are all free, and you can never run out.", "more": true},
       {"who": "pip", "text": "It can be a hut, a cave or a castle. The Child is not fussy, only excited.", "more": true}
     ]},
-    {"id": "playhouse_one", "lines": [{"who": "pip", "text": "One done! I can already feel a draught being kept out."}]},
+    {"id": "playhouse_one", "lines": [{"who": "pip", "text": "One done! I can already feel the wind being kept out."}]},
     {"id": "playhouse_two", "lines": [{"who": "pip", "text": "That is nearly a house. I have lived in worse, and it was a lantern."}]},
     {"id": "playhouse", "lines": [{"who": "pip", "text": "Quick, look busy, I can hear skipping!"}]},
     {"id": "visitor_gone", "lines": [{"who": "giant_child", "text": "It was HERE. I am standing in it, and I am wiping my feet."}]},
@@ -52,7 +52,7 @@
     {"id": "tour", "kind": "follow", "objective": "Show the Child round your house.", "icon": "child_ceiling", "after": "tour", "hints": {"nudge": "Walk round. The Child will follow.", "show": "Go and stand by the bed."}, "follow": {"who": "giant_child", "path": [{"in": "build", "id": "door"}, {"in": "build", "id": "light"}, {"in": "build", "id": "bed"}, {"in": "build", "id": "window"}]}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "yaw": 270, "size": 0.3}], "says": [{"talk": "tour_light", "on": "count", "n": 2}, {"talk": "tour_bed", "on": "count", "n": 3}, {"talk": "tour_hole", "on": "count", "n": 4}]},
     {"id": "picture", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "drawing", "after": "picture_end", "hints": {"nudge": "The Child is hiding something behind its back.", "show": "Walk over and press the key."}, "talk": {"who": "giant_child", "talk": "picture"}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "yaw": 270, "size": 0.3}]}
   ],
-  "rewards": {"xp": 80, "opens": ["toy_marble", "toy_paper_boat", "rag_mouse", "childs_drawing", "child_visits"]},
+  "rewards": {"xp": 25, "opens": ["toy_marble", "toy_paper_boat", "rag_mouse", "childs_drawing", "child_visits"]},
   "memories": [
     {"id": "remembering_being_small", "name": "Remembering Being Small", "text": "You have to do your knees first."}
   ]

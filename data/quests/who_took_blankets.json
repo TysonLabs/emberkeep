@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/21-who_took_blankets.md. The brazier is only for a keeper who has not done one_boot. The six alibis are told in the Hall at supper, in any order. The ball of wool leads down the well and grows as it goes: an apple, a pumpkin, a keeper's chin. The letters are read by Pip, in Pip's voice. No fight in this quest, and nothing here says \"egg\". What it waits for: docs/quests/needs-2.5.md.",
+  "note": "Script: docs/quests/scripts/21-who_took_blankets.md. The brazier is only for a keeper who has not done one_boot. The six alibis are told in the Hall at supper, in any order. The ball of wool leads down the well and grows as it goes: an apple, a pumpkin, a keeper's chin. The letters are read by Pip, in Pip's voice. No fight in this quest, and nothing here says \"egg\".",
   "id": "who_took_blankets",
   "name": "Who Took the Blankets?",
   "chapter": "warm_thing",
@@ -109,7 +109,7 @@
     {"id": "report", "kind": "talk", "objective": "Tell the Quartermaster what you found.", "icon": "cape_blanket", "after": "report_end", "hints": {"nudge": "He is by his boxes, sharpening a green pencil.", "show": "Up the steps to the yard, then press the key."}, "talk": {"who": "quartermaster", "talk": "report"}},
     {"id": "warm_enough", "kind": "scene", "objective": "Show the Old Keeper your cape.", "icon": "old_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "warm_enough", "hints": {"nudge": "He would like to see it. Give it a twirl.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 8}}
   ],
-  "rewards": {"xp": 150, "opens": ["blanket_cape"], "seats": ["quartermaster"]},
+  "rewards": {"xp": 40, "opens": ["blanket_cape"], "seats": ["quartermaster"]},
   "memories": [
     {"id": "dear_giants", "name": "Dear Giants", "text": "It tried eleven times to ask. It never sent one letter."},
     {"id": "not_for_me", "name": "Not for Me", "text": "The blankets were for somebody else. A smudge hides who."}

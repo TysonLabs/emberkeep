@@ -36,7 +36,7 @@ A folded paper boat with a letter in it; the Child, shrunk to a little over keep
 - **Objective:** Open the paper boat by your fire.
 - **What happens:** a paper boat as long as a bed is parked on the grass. There is no water. It holds a drawing: a very small house with a very big smile inside.
 
-> **Pip:** It is a letter! It says, "Dear you, please can I have a house where I can touch the ceiling?"
+> **Pip:** It is a letter! "Please can I have a house where I can touch the ceiling?"
 > **Pip:** "I am good at being quiet, love from me. P for please, S for also please."
 
 - **Hint 1:** "Something big and folded is standing by our fire."
@@ -49,7 +49,7 @@ A folded paper boat with a letter in it; the Child, shrunk to a little over keep
 - **What happens:** three pictures wait at the edge of the screen. When the game finds a room with a way in, the door fills. Any light fills the lamp. A bed fills the bed. **A room the keeper built last month counts at once.** Nothing is
   ever said about how it looks.
 
-> **Pip** *(the first one)*: One done! I can already feel a draught being kept out.
+> **Pip** *(the first one)*: One done! I can already feel the wind being kept out.
 > **Pip** *(the second)*: That is nearly a house. I have lived in worse, and it was a lantern.
 > **Pip** *(all three)*: Quick, look busy, I can hear skipping!
 
