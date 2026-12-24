@@ -1,0 +1,109 @@
+{
+  "$schema_version": 3,
+  "note": "Stone Wand (docs/weapons.md; every field is in docs/skills.md). Its own parts are in internal/combat/weapon_stone_wand.go.",
+  "weapon": {
+    "id": "stone_wand",
+    "name": "Stone Wand",
+    "family": "Magic",
+    "length_blocks": 0,
+    "basic": {
+      "name": "Brick",
+      "note": "Bonk! Throw a brick.",
+      "clip": "stone-wand-brick",
+      "harm": 10,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 28, "range_blocks": 20, "width_blocks": 1.0, "assist_deg": 12}
+    },
+    "skills": [{
+      "id": "up_you_go",
+      "level": 1,
+      "name": "Up You Go",
+      "note": "Lift! Up pops a pillar!",
+      "clip": "stone-wand-up",
+      "harm": 34,
+      "toss_blocks": 2,
+      "wait_s": 6,
+      "raise": {"range_blocks": 14, "radius_blocks": 1.8, "height_blocks": 2.5, "seconds": 4},
+      "own": {"wand_dust": {}}
+    }, {
+      "id": "little_wall",
+      "level": 2,
+      "name": "Little Wall",
+      "note": "Quick, a wall! Hide!",
+      "clip": "stone-wand-wall",
+      "harm": 0,
+      "wait_s": 11,
+      "raise": {"ahead_blocks": 1.5, "width_blocks": 4, "depth_blocks": 0.6, "height_blocks": 2, "seconds": 3, "shots": "all"},
+      "own": {"wand_dust": {}}
+    }, {
+      "id": "stepping_stones",
+      "level": 4,
+      "name": "Stepping Stones",
+      "note": "Make stairs in the air!",
+      "clip": "stone-wand-steps",
+      "harm": 0,
+      "wait_s": 14,
+      "own": {"wand_steps": {"count": 6, "length_blocks": 8, "width_blocks": 1.5, "high_blocks": 3, "seconds": 6}}
+    }, {
+      "id": "stone_teeth",
+      "level": 6,
+      "name": "Stone Teeth",
+      "note": "Poke the ground. It pokes back!",
+      "clip": "stone-wand-teeth",
+      "harm": 40,
+      "toss_blocks": 1,
+      "wait_s": 9,
+      "wave": {"length_blocks": 8, "width_blocks": 3, "blocks_s": 20, "thick_blocks": 1.6},
+      "own": {"wand_teeth": {"count": 5, "stands_s": 1.4}}
+    }, {
+      "id": "one_brick_short",
+      "level": 8,
+      "name": "One Brick Short",
+      "note": "Pull the last brick... and run!",
+      "clip": "stone-wand-build",
+      "harm": 88,
+      "wait_s": 20,
+      "own": {"wand_tower": {"ahead_blocks": 2, "length_blocks": 8, "width_blocks": 4, "builds_s": 0.6, "stands_s": 4, "falls_s": 0.5, "towers": 1}},
+      "again": {"within_s": 4, "change": {"clip": "stone-wand-pull", "own": {"wand_tower": {"pull": true}}}}
+    }],
+    "twists": [
+      [
+        {"id": "catapult", "skill": "up_you_go", "name": "Catapult",
+        "line": "Boing! It throws whoever is on it!",
+        "change": {"toss_blocks": null, "raise": {"seconds": 1.2}, "own": {"wand_dust": null, "wand_catapult": {"blocks": 7, "up_blocks": 2.5, "seconds": 0.7, "after_s": 0.35}}}},
+        {"id": "lookout", "skill": "up_you_go", "name": "Lookout",
+        "line": "A wide tower. Shots from the top fly further!",
+        "change": {"raise": {"radius_blocks": 2.4, "seconds": 8}, "own": {"wand_dust": null, "wand_lookout": {"further": 1.5}}}}
+      ],
+      [
+        {"id": "window", "skill": "little_wall", "name": "Window",
+        "line": "You can shoot through it. Enemies cannot!",
+        "change": {"raise": {"height_blocks": 2.8, "shots": "enemy"}}},
+        {"id": "shove", "skill": "little_wall", "name": "Shove",
+        "line": "The wall goes for a walk. Then it falls flat!",
+        "change": {"harm": 3, "raise": {"walks": {"blocks_s": 5, "blocks": 5}}, "own": {"wand_dust": null, "wand_flop": {"harm": 4, "length_blocks": 2}}}}
+      ],
+      [
+        {"id": "follow_me", "skill": "stepping_stones", "name": "Follow Me",
+        "line": "Stones pop up under your feet as you walk!",
+        "change": {"self": true, "own": {"wand_steps": {"count": null, "length_blocks": null, "high_blocks": null, "follow": true, "lasts_s": 3, "bump_harm": 10}}}},
+        {"id": "mind_your_head", "skill": "stepping_stones", "name": "Mind Your Head",
+        "line": "Step off a stone, and it drops. Bonk!",
+        "change": {"own": {"wand_steps": {"drop_harm": 10}}}}
+      ],
+      [
+        {"id": "big_bite", "skill": "stone_teeth", "name": "Big Bite",
+        "line": "Chomp! A big stone mouth holds them still!",
+        "change": {"harm": 30, "toss_blocks": null, "stop_s": 2, "own": {"wand_teeth": {"count": 10, "stands_s": 2}}}},
+        {"id": "round_the_table", "skill": "stone_teeth", "name": "Round the Table",
+        "line": "A ring of teeth keeps your friends safe inside!",
+        "change": {"self": true, "harm": 36, "toss_blocks": null, "wave": null, "raise": {"ring": true, "radius_blocks": 2.6, "depth_blocks": 1.2, "height_blocks": 1.6, "seconds": 3}, "own": {"wand_teeth": {"count": 12, "stands_s": 3}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "domino_day", "skill": "one_brick_short", "name": "Domino Day",
+      "line": "One brick. Three towers!",
+      "change": {"clip": "stone-wand-build-three", "own": {"wand_tower": {"length_blocks": 14, "width_blocks": 5, "towers": 3, "every_s": 0.22}}, "again": {"change": {"clip": "stone-wand-pull-three"}}}}
+    ]
+  }
+}

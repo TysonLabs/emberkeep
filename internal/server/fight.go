@@ -217,6 +217,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	skill = s.levelled(p, skill, w.Kind)                  // #367
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
+	skill = s.fromLookout(p, skill)                       // #469: from the top of a Lookout
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
