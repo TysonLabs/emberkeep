@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -11,6 +12,16 @@ import (
 // visit on the screen, as the server's events would, with the clock held.
 var giantFXNames = []string{"keeper-lantern", "keeper-key", "keeper-comes", "keeper-faint", "keeper-aims", "keeper-hits", "keeper-bye",
 	"keeper-bang", "keeper-shield", "keeper-twang", "keeper-thump", "keeper-light", "keeper-low", "keeper-danger"}
+
+// giantDemoVeil has a picture show him as he is seen through once that has
+// settled.
+func (g *game) giantDemoVeil() {
+	g.giant.veil = map[string]float64{}
+	danger, foes := g.giantMustShow()
+	for _, s := range g.giantFolk(g.sclock.server(g.now())) {
+		g.giant.veil[s.Key] = g.giantVeils(&s, danger, foes)
+	}
+}
 
 // showGiant stages one of them, and says whether the name is one.
 func showGiant(g *game, name string, now float64) bool {
@@ -37,7 +48,7 @@ func showGiant(g *game, name string, now float64) bool {
 			g.hear([]proto.Event{proto.Player{Who: 2 + i, Name: []string{"Bob", "Cy", "Di"}[i], Pos: at(p[0], p[1]), Yaw: yaw}})
 		}
 	}
-	e := proto.OldKeeper{Parts: [progress.Families]int{1, 1, 1, 1}, Pos: at(6, 9), Yaw: yaw - 0.25, Aim: at(15, 0), Radius: 8}
+	e := proto.OldKeeper{Parts: [progress.Families]int{1, 1, 1, 1}, Pos: at(8, 9), Yaw: yaw - 0.25, Aim: at(15, 0), Radius: 8}
 	phase := func(phase int, ago, secs float64) {
 		e.Phase, e.From, e.Until = phase, now-ago, now-ago+secs
 		g.hear([]proto.Event{e})
@@ -81,8 +92,12 @@ func showGiant(g *game, name string, now float64) bool {
 		g.giant.came = now - 5
 		if name == "keeper-danger" {
 			e.Pos = at(9, 1)
-			g.sees(proto.Thing{ID: id + 20, Kind: proto.Cinderhound, Pos: at(15, 1), Yaw: yaw + math.Pi, Health: 60, Most: 60})
-			g.hear([]proto.Event{proto.WindUp{ID: id + 20, Form: proto.Circle, At: at(15, 1), Radius: 6, Start: now - 0.8, WindUp: 1.2}})
+			// Danger right behind him and his shield, from a creature here.
+			for id := range g.things {
+				p := at(13, 1)
+				g.warn(warning{id: id, t: telegraph.Telegraph{Shape: telegraph.Shape{Form: telegraph.Circle, At: [3]float32{float32(p[0]), float32(p[1]), float32(p[2])}, Radius: 5}, Start: now - 0.8, WindUp: 1.2}})
+				break
+			}
 		}
 		phase(proto.OldKeeperMove, 1.3, 2.2)
 		g.giant.came = now - 5
@@ -129,5 +144,6 @@ func showGiant(g *game, name string, now float64) bool {
 	default:
 		return false
 	}
+	g.giantDemoVeil()
 	return true
 }

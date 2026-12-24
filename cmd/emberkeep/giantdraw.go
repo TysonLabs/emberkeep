@@ -239,9 +239,9 @@ func (s *scene) drawGiantLight(lens rl.Camera3D) {
 			edge, fill = faint(friendGold, 130), faint(friendGold, 28)
 		}
 		disc(lift(k.at), 1.1, fill)
-		drawBand(lift(k.at), 1.02, 1.14, 0, 2*math.Pi/3, edge)
-		drawBand(lift(k.at), 1.02, 1.14, 2*math.Pi/3, 4*math.Pi/3, edge)
-		drawBand(lift(k.at), 1.02, 1.14, 4*math.Pi/3, 2*math.Pi, edge)
+		for i := range 24 {
+			drawBand(lift(k.at), 1.02, 1.14, float64(i)*math.Pi/12, float64(i+1)*math.Pi/12, edge)
+		}
 	}
 	if b := l.beam; b != nil {
 		rl.DrawCylinderEx(v3(b[0]), v3(b[1]), 0.6, 1.6, 12, faint(partCream, 46))
@@ -461,12 +461,12 @@ func (s *scene) drawLantern(g *game, cam *flycam.Camera) {
 	says, called := g.giantSays()
 	if called != "" {
 		wide := k.Measure(called, ui.Title, ui.Display)
-		k.Outlined((k.W()-wide)/2, k.H()*0.2, called, ui.Title, ui.Display, ui.Gold)
+		k.Outlined((k.W()-wide)/2, k.H()*0.14, called, ui.Title, ui.Display, ui.Gold)
 	}
 	if says != "" {
 		const name = "The Old Keeper"
 		wide := max(k.Measure(says, ui.Heading, ui.Strong), k.Measure(name, ui.Small, ui.Strong)) + 4*barPad
-		box := ui.Rect{X: (k.W() - wide) / 2, Y: k.H()*0.2 + 56, W: wide, H: 62}
+		box := ui.Rect{X: (k.W() - wide) / 2, Y: k.H() * 0.12, W: wide, H: 62}
 		k.PlainPanel(box)
 		k.Label(box.X+2*barPad, box.Y+9, name, ui.Small, ui.Strong, ui.Gold)
 		k.Label(box.X+2*barPad, box.Y+28, says, ui.Heading, ui.Strong, ui.Cream)

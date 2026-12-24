@@ -2256,6 +2256,33 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   (or `dungeons-open`, with each dungeon cleared) shows the Guide's page,
   and `-dungeon … -menu leave-dungeon` the question.
 
+### The party's lantern
+
+The Old Keeper's lantern and visit (#485). Code: `cmd/emberkeep/giant.go` and
+`giantdraw.go`; the rules are in [Weapon skills](skills.md).
+
+- **Lantern**, 50 × 78, left of the health strip, in dungeons and the Keep's
+  wards. Four panes light from the bottom up, and a pane that has just lit
+  shines for 0.6 s. Full, it glows; with reduced motion the glow is still.
+- **Words** over it: "Play well together and the lantern fills!" the first
+  time, then `G` and "Everyone, hold the key!" ("Hold the key!" alone), and
+  "He is coming!". Never a count, and never who is late.
+- **Keys**: a key of light over each keeper who holds, and a gold ring under
+  them. A friend's ring that is not lit glows softly and says "Come in!".
+- **He is gold and cream**, never the orange of danger. His lines are captions
+  near the top; the great move is named after the place ("Goodnight,
+  Garden!").
+- **Danger stays on top of him.** Telegraphs are drawn after him. When he is
+  between the eye and ground where an enemy will hit, or the keeper, 16% of
+  him is left; before an enemy that does nothing yet, 45% of him or 30% of
+  his shield. Else he is whole.
+- **Camera**: with a party it tips up 15° and draws back 6 blocks as he comes.
+  With reduced motion it stays.
+- Pictures: `-dungeon elementals_garden -arena -dungeon-screen fight -fight
+  -third -skill-fx keeper-aims` (or `keeper-lantern`, `-key`, `-comes`,
+  `-faint`, `-hits`, `-bye`, `-bang`, `-shield`, `-twang`, `-thump`, `-light`,
+  `-low`, `-danger`).
+
 ### Parties
 
 Built from #326 with HearthKeeper's copy. Code:

@@ -36,6 +36,11 @@ const (
 	// something the keeper must see. His cubes lie over each other, so
 	// what shows of him is more than this.
 	giantVeil = 0.16
+	// giantSoft is the same while only an enemy that does nothing yet is
+	// behind his body: he is everyone's, and stays plain to see.
+	giantSoft = 0.45
+	// giantSlab is that for his shield, which stands right before the fight.
+	giantSlab = 0.3
 	// giantSkill is the Skill of his Laid (server/giant.go).
 	giantSkill = 99
 	// giantHush is how long the first words about the lantern show.
@@ -365,14 +370,15 @@ func (g *game) folkNow(dt float64) []castSpot {
 		g.giant.veil = nil
 		return out
 	}
-	see := g.giantMustShow()
+	danger, foes := g.giantMustShow()
 	was := g.giant.veil
 	g.giant.veil = map[string]float64{}
 	for i := range giant {
 		s := &giant[i]
-		veil := max(0, was[s.Key]-dt*2)
-		if g.giantHides(s, see) {
-			veil = min(1, was[s.Key]+dt*5)
+		to := g.giantVeils(s, danger, foes)
+		veil := max(to, was[s.Key]-dt*2)
+		if was[s.Key] < to {
+			veil = min(to, was[s.Key]+dt*5)
 		}
 		g.giant.veil[s.Key] = veil
 		if s.Veiled = veil > 0; s.Veiled {
@@ -384,25 +390,38 @@ func (g *game) folkNow(dt float64) []castSpot {
 	return append(out[:len(out):len(out)], giant...)
 }
 
-// giantMustShow gives what he must not hide from the keeper: themself, the
-// enemies, and the ground where one will hit.
-func (g *game) giantMustShow() [][3]float64 {
-	var see [][3]float64
-	see = append(see, g.player.Pos)
+// giantMustShow gives what he must not hide from the keeper: themself and
+// the ground where an enemy will hit, and then the enemies.
+func (g *game) giantMustShow() (danger, foes [][3]float64) {
+	danger = append(danger, g.player.Pos)
 	for _, t := range g.things {
 		if t.beast != nil {
-			see = append(see, t.beast.shown)
+			foes = append(foes, t.beast.shown)
 		} else {
-			see = append(see, t.pos)
+			foes = append(foes, t.pos)
 		}
 	}
 	now := g.sclock.server(g.now())
 	for i := range g.warnings {
 		if !g.warnings[i].t.Done(now) {
-			see = append(see, shapePoints(g.warnings[i].t.Shape)...)
+			danger = append(danger, shapePoints(g.warnings[i].t.Shape)...)
 		}
 	}
-	return see
+	return danger, foes
+}
+
+// giantVeils gives how far he, or a part of him, is to be seen through: 1 at
+// the most, before danger, and less before an enemy that does nothing yet.
+func (g *game) giantVeils(p *castSpot, danger, foes [][3]float64) float64 {
+	switch {
+	case g.giantHides(p, danger):
+		return 1
+	case p.Pin != nil && g.giantHides(p, foes):
+		return (1 - giantSlab) / (1 - giantVeil)
+	case g.giantHides(p, foes):
+		return (1 - giantSoft) / (1 - giantVeil)
+	}
+	return 0
 }
 
 // giantHides says whether he, or a part of him, stands between the keeper's

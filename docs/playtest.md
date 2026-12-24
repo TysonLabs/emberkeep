@@ -28,6 +28,10 @@ Worlds; for `emberkeep-server`, move `world.emberkeep` and
 them: 1.0.0 still opens them. Worlds made in the next release carry forward
 from then on.
 
+- **Call the Old Keeper.** Fight in a dungeon until the lantern by your health
+  is full, then hold G. Try it alone and with friends, and have one friend
+  join late. Can you always see where an enemy will hit? Is he warm, and never
+  scary? Does the lantern fill too fast or too slowly?
 - **Mix materials in one block.** Take a small brush (T), build with planks,
   then put brick beside them in the same block. Look at it close and from
   far. Save it as a blueprint and stamp it turned.

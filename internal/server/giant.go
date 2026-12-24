@@ -560,7 +560,7 @@ func (s *Server) giantPlace(g *giant, there []*player, aim [3]float64) (at [3]fl
 	w := s.blocksOf(g.in)
 	cos, sin := math.Cos(g.yaw), math.Sin(g.yaw)
 	low = roofed(w, g.at)
-	aside, ahead := 9.0, 5.0
+	aside, ahead := 9.0, 8.0
 	if low {
 		aside, ahead = 5, 4
 	}

@@ -160,6 +160,11 @@ func TestHeNeverHidesDanger(t *testing.T) {
 	if f := g.folkNow(1); f[0].Veiled {
 		t.Error("seen through for nothing")
 	}
+	g.things = map[int]*seen{7: {pos: [3]float64{22, 5, 10}}}
+	soft := g.folkNow(1)[0].Faint["arm_l"]
+	if soft >= 1 || soft < giantSoft-0.01 {
+		t.Errorf("before an enemy that does nothing he is %v there", soft)
+	}
 	g.warnings = append(g.warnings, warning{t: telegraph.Telegraph{Shape: telegraph.Shape{At: [3]float32{22, 5, 10}, Radius: 3}, Start: 100.5, WindUp: 2}})
 	f := g.folkNow(1)
 	if !f[0].Veiled || f[0].Faint["arm_l"] > giantVeil+0.01 {

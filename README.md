@@ -153,6 +153,7 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | A D | Run to the side. With the mouse free: turn |
 | Q E | Run to the side |
 | Left Shift | Dodge roll |
+| Hold G | When the party's lantern is full: call the Old Keeper |
 | Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
 | Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
 | 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once |
