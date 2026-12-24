@@ -1,10 +1,25 @@
 {
   "$schema_version": 1,
   "voices": {
-    "voices.pip": {
-      "gain": 1,
-      "distance": {"near": 5, "far": 50},
-      "duck": 0.5
-    }
+    "voices.pip": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.old_keeper": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.gardener": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.librarian": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.smith": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.captain": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.giant_child": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.bell_ringer": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.cook": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.quartermaster": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.mason": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.stargazer": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.ghost": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.burglar": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.gate_guardian": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.polite_weed": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.rude_weed": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.gate_guardian_beard": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.onion": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
+    "voices.lamplighter": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55}
   }
 }

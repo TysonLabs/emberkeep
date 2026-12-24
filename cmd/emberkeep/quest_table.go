@@ -195,8 +195,11 @@ func (g *game) passTiptoe() {
 	t.next = g.quests.age + shhEvery
 	c := &g.quests.cues
 	c.sounds = append(c.sounds, soundAt{"far.pebble", g.player.Pos})
-	g.quests.bubbles = append(g.quests.bubbles, questBubble{who: "pip", lines: []string{"Shh!"}})
+	g.quests.bubbles = append(g.quests.bubbles, questBubble{who: "pip", lines: []string{shhWord}, voice: "wake-shh-1"})
 }
+
+// shhWord is what Pip says to one who runs on tiptoe.
+const shhWord = "Shh!"
 
 // quietStep says whether the step now is one that is walked on tiptoe: nobody
 // hops there.

@@ -200,6 +200,5 @@ Friends walk through together. In step 3 all of them look, and any of them may c
 ## Notes for the builder
 
 - The Memory says the epic's theme again, in a joke. Do not connect it to the dragon.
-- The ghost's voice must be made again, because it is too like Pip's ([Spoken lines](../../speech.md), "Known limits").
 - "AAAH!" is small and funny. It must not be the loudest sound of the quest. The kettle is.
 - It plays at any hour. Its windows show evening always.

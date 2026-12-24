@@ -137,9 +137,10 @@ var CastModels embed.FS
 
 // Audio holds how the game sounds: audio/recipes, audio/events,
 // audio/places, audio/music and audio/voices, one file per family in each,
-// read by internal/audio and internal/synth. See docs/audio.md.
+// read by internal/audio and internal/synth. See docs/audio.md. It also holds
+// the spoken lines, speech/<who>/<id>.mp3 (docs/speech.md).
 //
-//go:embed audio/*/*.json
+//go:embed audio/*/*.json speech/*/*.mp3
 var Audio embed.FS
 
 // QuestProps holds how the things of the quests look (#467): models of

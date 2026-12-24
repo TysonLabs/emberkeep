@@ -3,6 +3,7 @@ package audio
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math/rand/v2"
 	"os"
 	"runtime"
@@ -305,6 +306,9 @@ func (l *Sounds) finish(h *held, s *synth.Sound, kept bool, err error) {
 	h.wanted = false
 	if err != nil {
 		h.failed = true
+		if h.who != "" && errors.Is(err, fs.ErrNotExist) {
+			return // its speaker has no voice yet: the words are on the screen
+		}
 		name := h.recipe
 		if h.who != "" {
 			name = h.who + "/" + h.id

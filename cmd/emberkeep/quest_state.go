@@ -323,7 +323,7 @@ func (g *game) questNote(e proto.QuestNote) {
 		if e.Note == proto.NoteQuestShow {
 			hint, q.shown = o.step.Hints.Show, true
 		}
-		q.bubbles = append(q.bubbles, questBubble{who: "pip", lines: []string{hint}})
+		q.bubbles = append(q.bubbles, questBubble{who: "pip", lines: []string{hint}, voice: o.quest.HintID(o.step.ID, e.Note == proto.NoteQuestShow)})
 	}
 	// NoteQuestStep and NoteQuestDone show as the journal and the
 	// QuestReward that come with them.

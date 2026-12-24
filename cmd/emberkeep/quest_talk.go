@@ -41,6 +41,7 @@ type questBubble struct {
 	said  []quest.Line // the same lines as the file has them; a hint has none
 	age   float64
 	over  proto.TalkOpened // the small talk it is, to say when it is over
+	voice string           // the id of a hint's recording (audio_voices.go)
 }
 
 // bubbleTime is how long a small bubble shows a line: long enough to read
@@ -210,7 +211,7 @@ func (g *game) passTalk(dt float64) {
 	b := &q.bubbles[0]
 	b.age += dt
 	g.lineBegins(b.line(), b.age-dt, b.age)
-	if b.age < b.line().Wait+bubbleTime(b.lines[0]) {
+	if b.age < b.line().Wait+bubbleTime(b.lines[0]) || g.snd.stillSays(g, b) {
 		return
 	}
 	if b.lines, b.age = b.lines[1:], 0; len(b.lines) > 0 {

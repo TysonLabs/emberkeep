@@ -2,13 +2,16 @@ package sound
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/synth"
 )
@@ -190,6 +193,32 @@ func TestSpokenLinesAreRead(t *testing.T) {
 	for _, id := range []string{"junk", "empty", "../../x"} {
 		if s, err := read("pip", id); err == nil {
 			t.Errorf("%s is read as %d samples", id, len(s.L))
+		}
+	}
+}
+
+// Every recording that the game holds can be read, lasts as long as a
+// bubble's words may, and is loud enough to be heard and no louder than the
+// others.
+func TestEveryRecordingIsAGoodSound(t *testing.T) {
+	files, err := fs.Glob(data.Audio, "speech/*/*.mp3")
+	if err != nil || len(files) == 0 {
+		t.Fatal("there are none", err)
+	}
+	read := Speech(data.Audio)
+	for _, f := range files {
+		p := strings.Split(strings.TrimSuffix(f, ".mp3"), "/")
+		s, err := read(p[1], p[2])
+		if err != nil {
+			t.Errorf("%s: %v", f, err)
+			continue
+		}
+		loudest := 0.0
+		for _, x := range s.L {
+			loudest = max(loudest, math.Abs(float64(x)))
+		}
+		if n := s.Seconds(); n < 0.2 || n > 20 || loudest < 0.05 || loudest > 1 {
+			t.Errorf("%s lasts %.1f s, and its loudest sample is %.2f", f, n, loudest)
 		}
 	}
 }

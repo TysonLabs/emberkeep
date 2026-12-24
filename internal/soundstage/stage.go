@@ -191,6 +191,20 @@ func (s *Stage) say(who, id string, pos [3]float64) audio.Handle {
 	return s.m.Play(audio.Play{Sound: line, Event: e, Pos: pos})
 }
 
+// Speak speaks a line of a talk now, or not at all: a line that is not read
+// yet, or has no recording, gives 0, and is not spoken later. It also gives
+// how many seconds the line lasts.
+func (s *Stage) Speak(who, id string, pos [3]float64) (h audio.Handle, seconds float64) {
+	line := s.l.Line(who, id)
+	if line == nil {
+		return 0, 0
+	}
+	return s.say(who, id, pos), line.Seconds()
+}
+
+// Fetch has a line read, so that Speak finds it.
+func (s *Stage) Fetch(who, id string) { s.l.Line(who, id) }
+
 // Clear ends every sound: the game went to another world.
 func (s *Stage) Clear(over float64) {
 	s.m.StopAll(over)

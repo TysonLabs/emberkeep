@@ -321,3 +321,25 @@ func BenchmarkFrame(b *testing.B) {
 		b.StartTimer()
 	}
 }
+
+// Speak speaks now or not at all: a line that is read too late is not heard
+// under the next one.
+func TestALineThatIsNotReadIsNotSpokenLater(t *testing.T) {
+	s, m, l := stage(t)
+	have := l.short
+	l.short = nil
+	s.Fetch("pip", "hello")
+	if h, sec := s.Speak("pip", "hello", [3]float64{}); h != 0 || sec != 0 {
+		t.Errorf("a line that is not there gives %v and %v s", h, sec)
+	}
+	l.short = have
+	n := len(m.plays)
+	run(s, m, 0.2, Scene{}, nil)
+	if len(m.plays) != n {
+		t.Error("it was spoken by itself afterwards")
+	}
+	h, sec := s.Speak("pip", "hello", [3]float64{})
+	if h == 0 || sec != have.Seconds() {
+		t.Errorf("a line that is there gives %v and %v s", h, sec)
+	}
+}

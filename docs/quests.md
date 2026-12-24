@@ -74,7 +74,8 @@ counts, in blocks (4 when left out, at most 64).
 A talk is its `id`, 1 to 30 `lines` and no `choices`, or 2 to 6. A line is a
 bubble: `who` (one of the cast, or `you`), `text` (at most 160 characters: two
 short sentences), and optional `clip` (a movement: `laugh`, `think`, `point`),
-`more` (only "Tell me more" shows it) and `speech` (the spoken line's id, see
+`more` (only "Tell me more" shows it) and `speech` (the spoken
+line's id, only when it is not the one worked out from the talk, see
 [Spoken lines](speech.md)). A choice is `id`, `text` (at most 48) and
 optional `then`, the talk that follows. No answer is wrong.
 

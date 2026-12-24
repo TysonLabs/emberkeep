@@ -34,84 +34,84 @@
       "who": "captain",
       "text": "Stand up straight. You are on duty now.",
       "seed": 7,
-      "raw_sha256": "1a52662755e8ddc5cb2dfa855cd1c7328ce9d7c26a54f858108f14f57bb70d7a"
+      "raw_sha256": "b5dabb7b1082923d06b749e14f114010d73dc83bbb72415bd14031f44bcf699a"
     },
     {
       "id": "test-captain-2",
       "who": "captain",
       "text": "I have counted this wall every night.",
-      "seed": 8,
-      "raw_sha256": "022708ef0df5e140895d1d1165895e534c188306eb6245d344b5603656dd5443"
+      "seed": 7,
+      "raw_sha256": "3c4a81cd0a6bd48d5da2ae4ac58712fa401e429ba97c8aa9c8c93837a40165e4"
     },
     {
       "id": "test-captain-3",
       "who": "captain",
       "text": "Good work, small soldier. Very good work.",
-      "seed": 9,
-      "raw_sha256": "fa7c42faf1bf2933c9e4f846531a7c4fc80625c7dc061fb99e462fafe9d6cf2e"
+      "seed": 7,
+      "raw_sha256": "378291c44d2bcdee4529bc6fdbe21a6b74acefc4a275e67c8cb44b68f6b3a65b"
     },
     {
       "id": "test-captain-4",
       "who": "captain",
       "text": "Hit the drum when the lights go gold.",
-      "seed": 10,
-      "raw_sha256": "49fd684b26569db00e1c1f4a104c3dedf7cacb9f252a74ea3aa5c6861eece616"
+      "seed": 7,
+      "raw_sha256": "d4a338610c5f605fcd191b4af2bf922254697ce7bf0cdadd608ac26c08f6fa1e"
     },
     {
       "id": "test-librarian-1",
       "who": "librarian",
       "text": "Quiet, please. The books are sleeping.",
       "seed": 7,
-      "raw_sha256": "4904e0218b369164be25e9cd16f235879358000cf7ce00c9f791f89bc79fadae"
+      "raw_sha256": "a8dfdc37016d2dcc6f988fcaf8035d027f36457f628e7bdde0deddef3dbe6f16"
     },
     {
       "id": "test-librarian-2",
       "who": "librarian",
       "text": "Somebody has eaten page forty.",
-      "seed": 8,
-      "raw_sha256": "d6ed2e4cc1f4cc0b4838211751c0d5089040d216f6f215733ce9a0556e319a25"
+      "seed": 7,
+      "raw_sha256": "9c98fd5056b177aa7818d048bd140fcb0100e588d04a47e62927970373d16fa6"
     },
     {
       "id": "test-librarian-3",
       "who": "librarian",
       "text": "I believe you are looking for the tall shelf.",
-      "seed": 9,
-      "raw_sha256": "ebbd255f3378e96e4aaed3e192aafae939a10d21bcf7a152aeb688685883e1db"
+      "seed": 8,
+      "raw_sha256": "af1c5764385f35daf2626db1f2afa68722cf4fd7b31a50f5c6ae69ff314d4f9d"
     },
     {
       "id": "test-librarian-4",
       "who": "librarian",
       "text": "Thank you. That goes under lost and found.",
-      "seed": 10,
-      "raw_sha256": "7c30521bdca34662b9429d3c6056b85a2684cc6fa6578fc4e343dae1588a9291"
+      "seed": 7,
+      "raw_sha256": "04ae7dba142c7e2d2a379ea48931caa80f1b0f503465f6062f2c77de04650744"
     },
     {
       "id": "test-ghost-1",
       "who": "ghost",
       "text": "Did you hear that? It was me. Sorry.",
       "seed": 7,
-      "raw_sha256": "e7d4feb76f0ac2d9be97ae010af227f20a6307c03b270367fa6dbe7b661a0607"
+      "raw_sha256": "eb7b2968610168f97797c745081b196cbee501dd268b5cb00bd512b6146cc1ce"
     },
     {
       "id": "test-ghost-2",
       "who": "ghost",
       "text": "There is somebody in the kitchen.",
-      "seed": 8,
-      "raw_sha256": "7d44f5b0e6b68e6e1964434648a671cef3236f4f6d599bb3b51ba0020a25411b"
+      "seed": 7,
+      "raw_sha256": "ca0236836c9a068c630ff69d33f61d061b81608e231aaa9f6f7158003af12ed6"
     },
     {
       "id": "test-ghost-3",
       "who": "ghost",
       "text": "I would like to be brave. Maybe tomorrow.",
-      "seed": 9,
-      "raw_sha256": "e804bb88292995081a0781ff0054d5b5e23b325f8f084a71eb144d29739a135b"
+      "seed": 7,
+      "raw_sha256": "753519507d5ab473045be07b4ce74c951f764b105b2bce951a4010964f438e55"
     },
     {
       "id": "test-ghost-4",
       "who": "ghost",
       "text": "You can stay, if you do not say boo.",
-      "seed": 10,
-      "raw_sha256": "a342270eb865b27e8eb053f37dfce6170e95e8d5cf2cd020d736a3f978480e4a"
+      "seed": 7,
+      "raw_sha256": "5bdbbebe5211a726781c4aeffeaa46cfb9a23513c5715329762cf9864c5aade3"
     },
     {
       "id": "test-elemental-1",

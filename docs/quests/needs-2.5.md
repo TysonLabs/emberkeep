@@ -46,4 +46,4 @@ Smaller than their scripts:
 
 ## What needs the owner
 
-The new speakers' voices, and every line said by who has none ([Spoken lines](../speech.md)). The hum from the well. The dragon's look.
+The voices of the six who have none: the guardian with the beard, the burglar, the onion, the two weeds and the lamplighter ([Spoken lines](../speech.md)). The hum from the well. The dragon's look.

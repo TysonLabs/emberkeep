@@ -3,7 +3,6 @@ package audio
 import (
 	"io/fs"
 	"math"
-	"os"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -35,14 +34,15 @@ func TestTheBuiltInTables(t *testing.T) {
 	}
 }
 
-// Every voice is a character of the speech tool.
+// Every voice is one of the cast of the quests: tools/speech and the game
+// know them by the same ids (docs/speech.md).
 func TestVoicesAreInTheCast(t *testing.T) {
-	cast, err := os.ReadFile("../../tools/speech/cast.json")
+	cast, err := data.Quests.ReadFile("quests/cast.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for n := range Built().Voices {
-		if who := strings.TrimPrefix(n, "voices."); !strings.Contains(string(cast), `"`+who+`": {`) {
+		if who := strings.TrimPrefix(n, "voices."); !strings.Contains(string(cast), `"id": "`+who+`"`) {
 			t.Errorf("%s: no such character in cast.json", n)
 		}
 	}

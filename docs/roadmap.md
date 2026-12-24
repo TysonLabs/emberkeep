@@ -116,7 +116,7 @@ come from code and data now, not from a voxel editor. Each step can be seen in
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
 | G | A creature that is not a person, with its skeleton described in a file | Done: the Cinderhound and Sproutling have skeletons, voxel parts and attack clips in files built into the programs, and the game draws them in sparring runs |
 | H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Done in the game: every skill, Twist and mix has its effect. The playground shows them with `-vfx` ([The playground](playground.md)) |
-| I | Sound | Built: the synth, the [sound tool](soundtool.md), the mixer, the sounds of everything the game has, music by place and mood, and the director that plays them ([Sound](audio.md)). Spoken lines: see [Spoken lines](speech.md). The owner has not heard most sounds |
+| I | Sound | Built: the synth, the [sound tool](soundtool.md), the mixer, the sounds of everything the game has, music by place and mood, and the director that plays them ([Sound](audio.md)). [Spoken lines](speech.md) are heard in the talks of the quests; six speakers have no voice yet. The owner has not heard most sounds |
 
 ## The look of the world
 

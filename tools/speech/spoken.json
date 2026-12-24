@@ -1,0 +1,73 @@
+{
+  "note": "How a line is said when that is not simply its text (docs/speech.md, \"Where the lines come from\").",
+  "lines": {
+    "forgotten_song-middle_note_after-1": {
+      "text": "I DID NOT LOSE IT! I HIT IT EVERY DAY SO IT WOULD NOT GET LONELY!",
+      "say": "I did not lose it! I hit, it, every day, so it would not get lonely!"
+    },
+    "house_went_boo-they_meet-1": {
+      "text": "AAAH!",
+      "say": "Aah!",
+      "heard": [
+        "Ah!",
+        "Aah!",
+        "Aaah!",
+        "Aaaah!"
+      ],
+      "alike": 0.6
+    },
+    "large_chair-sits-1": {
+      "text": "Oh.",
+      "heard": [
+        "O"
+      ],
+      "alike": 0.6
+    },
+    "playhouse_please-visitor_come_in-1": {
+      "text": "I am in! I am INSIDE a house, and it goes all the way round me!",
+      "heard": [
+        "I am in! I am inside a house, and it goes all the way around me!"
+      ]
+    },
+    "seat_at_the_table-ready_end-2": {
+      "text": "I put your name in it. Not to eat, I only said it into the pot, for luck.",
+      "say": "I put your name in it. Not to eat! I only said it, into the pot, for luck."
+    },
+    "slightly_overdue-on_time_talk-1": {
+      "text": "Ah, D. Returned very slightly burnt, and exactly on time.",
+      "say": "Ah, Dee. Returned very slightly burnt, and exactly on time."
+    },
+    "statue_blinked-only_statues-2": {
+      "text": "Psst.",
+      "heard": [
+        "Pst!",
+        "Pssst!"
+      ],
+      "alike": 0.5
+    },
+    "statue_blinked-you_blinked-1": {
+      "text": "YOU BLINKED!",
+      "alike": 0.6
+    },
+    "the_warm_thing-not_back-2": {
+      "text": "Yet.",
+      "alike": 0.6
+    },
+    "until_a_spoon-spoon_one_before-2": {
+      "text": "NOW!",
+      "alike": 0.6
+    },
+    "until_a_spoon-spoon_one_after-1": {
+      "text": "A TEASPOON! LOOK AT ITS LITTLE FACE!",
+      "say": "A tea spoon! Look at its little face!"
+    },
+    "until_a_spoon-order_tell_the_cook-1": {
+      "text": "NO!",
+      "alike": 0.6
+    },
+    "window_box_wars-judging-1": {
+      "text": "Hm. Hm, hm, hm.",
+      "alike": 0.45
+    }
+  }
+}

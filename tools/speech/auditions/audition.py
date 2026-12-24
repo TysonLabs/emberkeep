@@ -4,7 +4,7 @@
   audition.py pick                              choose the takes that are least like each other; writes auditions.json
   audition.py make OUT                          make every voice, clip and the listening page again from auditions.json
 
-It uses the models, checks and finish of ../speech.py and changes none of its files. Run it with speech.py's own packages.
+Give --book auditions2.json first for the second page. It uses the models, checks and finish of ../speech.py and changes none of its files. Run it with speech.py's own packages.
 """
 import argparse, itertools, json, random, shutil, sys
 from pathlib import Path
@@ -34,11 +34,9 @@ def problems(book):
 
 
 def rivals(name):
-    """Shipped voices this design must not be like. A character's own test voice does not count, for an audition would
-    replace it. The old ghost is the other way round: it goes, so it only holds back the new ghosts, which must be new."""
-    who = name.rsplit("-", 1)[0]
-    skip = "" if who == "ghost" else who
-    return [f for f in sorted(SHIPPED.glob("*.wav")) if f.stem != skip and (f.stem != "ghost" or who == "ghost")]
+    """Shipped voices this design must not be like: everybody's but the character's own, which an audition would replace."""
+    who = name.rsplit("-", 1)[0].replace("-", "_")
+    return [f for f in sorted(SHIPPED.glob("*.wav")) if f.stem != who]
 
 
 def wide(raw, speed):
@@ -199,19 +197,23 @@ def cmd_make(a, book):
     page = [{"id": n, "name": c["name"], "part": c["part"], "lines": c["lines"], "note": {o: c["options"][o]["note"] for o in ("a", "b")}}
             for n, c in book["characters"].items()]
     data = json.dumps(page, ensure_ascii=False).replace("<", "\\u003c")
-    (out / "index.html").write_text((HERE / "page.html").read_text().replace("/*CHARACTERS*/[]", data))
+    (out / "index.html").write_text((HERE / "page.html").read_text().replace("/*CHARACTERS*/[]", data).replace("emberkeep-voice-auditions-1", book["page"]))
     if lost:
         speech.fail("\n  ".join([f"{len(lost)} problems"] + lost))
     print(f"auditions: {len(ds)} voices and {sum(len(r['lines']) for r in report.values())} clips are good: {out / 'index.html'}")
 
 
 def main():
+    global BOOK
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--book", default="auditions.json")
     s = p.add_subparsers(dest="cmd", required=True)
     q = s.add_parser("search"); q.add_argument("names", nargs="*"); q.add_argument("--takes", type=int, default=6); q.add_argument("--seed", type=int, default=1000)
     s.add_parser("pick")
     q = s.add_parser("make"); q.add_argument("out")
-    a, book = p.parse_args(), speech.load_json(BOOK)
+    a = p.parse_args()
+    BOOK = HERE / a.book
+    book = speech.load_json(BOOK)
     if bad := problems(book):
         speech.fail("\n  ".join(bad))
     globals()["cmd_" + a.cmd](a, book)

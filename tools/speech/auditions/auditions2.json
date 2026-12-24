@@ -1,0 +1,179 @@
+{
+  "page": "emberkeep-voice-auditions-2",
+  "characters": {
+    "gate-guardian-beard": {
+      "name": "The Guardian with the Beard",
+      "part": "The other statue at the gate. He tells the jokes. He has heard them all.",
+      "ref_text": "I have stood here a long time. My beard is still not finished.",
+      "lines": [
+        "We are a gate. We have heard them all.",
+        "It looked so worried about being seen. So we agreed not to look."
+      ],
+      "options": {
+        "a": {
+          "note": "A cracked, wheezy old joker.",
+          "about": "A cheeky, wheezy old man with a long beard. High, cracked, creaky, cackling old male voice, giggling at his own jokes, slow comic timing, an old American country accent. Clear speech, for a children's story.",
+          "speed": 0.93,
+          "pitch": [
+            130,
+            290
+          ]
+        },
+        "b": {
+          "note": "A round, rolling, jolly storyteller.",
+          "about": "A stout, jolly storyteller at a feast. Rich, round, booming baritone male voice, a rolling Scottish accent with strong r sounds, hearty, twinkling, about to burst out laughing. Clear speech, for a children's story.",
+          "speed": 0.95,
+          "pitch": [
+            90,
+            200
+          ]
+        }
+      }
+    },
+    "burglar": {
+      "name": "The Polite Burglar",
+      "part": "Broke in years ago and has been too polite to leave. Thinks the house is haunted.",
+      "ref_text": "Do forgive me. I was only borrowing the window.",
+      "lines": [
+        "Good evening. I am a coat.",
+        "But I must warn you, this house is haunted. It says \"boo\", in a tiny, awful voice!"
+      ],
+      "options": {
+        "a": {
+          "note": "A smooth, charming gentleman, very sorry.",
+          "about": "A charming, apologetic gentleman in his thirties. Smooth, light, silky baritone male voice, very posh English accent, quick, embarrassed and beautifully polite. Clear speech, for a children's story.",
+          "speed": 1.02,
+          "pitch": [
+            90,
+            190
+          ]
+        },
+        "b": {
+          "note": "A fluttery, plummy lady, terribly well brought up.",
+          "about": "A plump, flustered, well-bred lady of sixty. Warbling, plummy, fluttering, wobbly female voice, very upper class English accent, breathless and apologetic, comic. Clear speech, for a children's story.",
+          "speed": 1.0,
+          "pitch": [
+            160,
+            320
+          ]
+        }
+      }
+    },
+    "onion": {
+      "name": "The Onion",
+      "part": "Everybody cries when they meet it. It takes this well.",
+      "ref_text": "Oh, please do not cry. I only wanted to say hello.",
+      "lines": [
+        "You have something in your eye. It is me.",
+        "Nobody has ever said that without a burger."
+      ],
+      "options": {
+        "a": {
+          "note": "Small, round and tearful, but hopeful.",
+          "about": "A small round talking vegetable, sweet and tearful. Plump, bubbly, wobbly, nasal young male voice, sniffling, hopeful and sentimental, a soft French accent, comic. Clear speech, for a children's story.",
+          "speed": 1.1,
+          "pitch": [
+            140,
+            330
+          ]
+        },
+        "b": {
+          "note": "A grand old star of the stage.",
+          "about": "A faded, glamorous old actress. Husky, dramatic, tremulous, smoky low female voice, French accent, sighing and grand, full of feeling, comic. Clear speech, for a children's story.",
+          "speed": 1.05,
+          "pitch": [
+            130,
+            270
+          ]
+        }
+      }
+    },
+    "polite-weed": {
+      "name": "The Polite Weed",
+      "part": "After you. No, after you.",
+      "ref_text": "Good morning. Please do mind my roots, if it is no trouble.",
+      "lines": [
+        "Good morning. After you.",
+        "Would it be all right if I stayed for pudding?"
+      ],
+      "options": {
+        "a": {
+          "note": "A thin, reedy, very correct little butler.",
+          "about": "A tiny, elderly butler. Thin, reedy, high, fluting male voice, extremely proper English accent, gentle, careful, bowing with every word. Clear speech, for a children's story.",
+          "speed": 1.15,
+          "pitch": [
+            170,
+            360
+          ]
+        },
+        "b": {
+          "note": "A soft, sweet, careful little lady.",
+          "about": "A tiny, sweet old lady with excellent manners. High, soft, chirping, delicate female voice, a gentle Southern American accent, slow, gracious and pleased with everything. Clear speech, for a children's story.",
+          "speed": 1.12,
+          "pitch": [
+            220,
+            420
+          ]
+        }
+      }
+    },
+    "rude-weed": {
+      "name": "The Very Rude Weed",
+      "part": "Never said please. Nobody ever asked it nicely.",
+      "ref_text": "What are you looking at? Go on, hop it, I am busy growing.",
+      "lines": [
+        "Oi, this is my sun! Get your own sun.",
+        "Stop being nice! I do not know what to do with my face!"
+      ],
+      "options": {
+        "a": {
+          "note": "A small, hoarse, barking little fellow.",
+          "about": "A short, bad-tempered market trader with a good heart. Hoarse, barking, throaty male voice, strong Cockney London accent, loud, quick and indignant, very funny. Clear speech, for a children's story.",
+          "speed": 1.12,
+          "pitch": [
+            120,
+            300
+          ]
+        },
+        "b": {
+          "note": "A sulky boy whose voice is breaking.",
+          "about": "A sulky, stroppy fourteen year old boy whose voice is breaking. Croaky, cracking, flat, nasal male voice, a New York accent, bored and indignant, very funny. Clear speech, for a children's story.",
+          "speed": 1.06,
+          "pitch": [
+            120,
+            320
+          ]
+        }
+      }
+    },
+    "lamplighter": {
+      "name": "The Lamplighter",
+      "part": "Works nights. Thinks his house is a quiet one.",
+      "ref_text": "Mind the step. I have forty lamps to light before my tea.",
+      "lines": [
+        "Ah. Lovely quiet house, this.",
+        "Mind the step. I have forty lamps to light before my tea."
+      ],
+      "options": {
+        "a": {
+          "note": "Sleepy, slow and content.",
+          "about": "A sleepy, contented working man in his forties, just home from a night's work. Low, slow, woolly, yawning male voice, a soft Irish accent, happy and unhurried. Clear speech, for a children's story.",
+          "speed": 0.95,
+          "pitch": [
+            70,
+            150
+          ]
+        },
+        "b": {
+          "note": "A cheerful young man, whistling between his words.",
+          "about": "A cheerful young lamplighter. Bright, open, easy tenor male voice, a warm Australian accent, friendly and lively, a whistle in his step. Clear speech, for a children's story.",
+          "speed": 1.0,
+          "pitch": [
+            100,
+            220
+          ]
+        }
+      }
+    }
+  }
+}

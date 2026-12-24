@@ -1,8 +1,7 @@
 # Spoken lines
 
 Every person and boss in Emberkeep speaks aloud. The lines are made on a Mac by an open voice model, with the tool in
-`tools/speech/`, and kept in the repository. The game does not play them yet: it has no sound layer (roadmap step I,
-#189, #474). This page is how to make a line again, and the rules every line follows.
+`tools/speech/`, and kept in the repository. The game plays them as the bubbles of a talk open ([Sound](audio.md#spoken-lines)). This page is how to make a line again, and the rules every line follows.
 
 ## How a voice stays the same
 
@@ -32,27 +31,61 @@ Run from the repository's root.
 
 | Command | What it does |
 |---|---|
-| `python3 tools/speech/speech.py check` | Checks the rules below, and that every line's file matches its text and voice. No model. CI runs it |
-| `uv run --locked --script tools/speech/speech.py render` | Makes the lines that are new or changed. `--only ID` makes one, `--force` makes all |
-| `uv run --locked --script tools/speech/speech.py reproduce` | Makes the 20 test lines again and compares them, sample for sample. Run it first on a new computer |
+| `python3 tools/speech/speech.py check` | Checks the rules below, and that every line's file matches its text and voice. No model. CI runs it. It names the characters who have no voice yet, and does not fail for them |
+| `uv run --locked --script tools/speech/speech.py render` | Makes the lines that are new or changed, of everyone who has a voice. `--only ID` makes one, `--who NAME` a character's, `--force` makes all. `--turns` works in turns of nine minutes under this Mac's `mac-heavy` lock. It may be stopped and run again: it goes on where it was. A line with no good take is named at the end, and tried again with `--retry` |
+| `python3 tools/speech/speech.py list` | Every line with its id, and whether it is recorded. `--who NAME` lists a character's |
+| `python3 tools/speech/speech.py size` | How large the recordings are, and about how large they will be |
+| `$PY tools/speech/choose.py FILE` (`PY=$(uv python find --script tools/speech/speech.py)`) | Gives characters the voices kept on an audition page, and makes all their lines ("Add a character") |
+| `uv run --locked --script tools/speech/speech.py reproduce` | Makes the 20 test lines again and compares them, sample for sample. Run it first on a new computer. `--renew` keeps the new ones, after a voice has changed |
 | `uv run --locked --script tools/speech/speech.py design NAME` | Makes four tries at a new character's voice in `bin/speech/design/` |
 | `uv run --locked --script tools/speech/speech.py adopt NAME TAKE` | Keeps one of those tries as the character's voice |
 
+## Where the lines come from
+
+**The quests are the script.** Every bubble of every talk in `data/quests` is a line, and so is every hint, which Pip says. Nothing is written down
+twice. The tool and the game (`internal/quest/speech.go`) work out the same id for each:
+
+| Line | Id | For example |
+|---|---|---|
+| Line 2 of the talk `cold` of `small_fire` | `<quest>-<talk>-<line>` | `small_fire-cold-2` |
+| The hints of its step `logs` | `<quest>-<step>-nudge`, `-show` | `small_fire-logs-nudge` |
+| What the game itself has Pip say (`tools/speech/lines/wake.json`) | `wake-…` | `wake-hello-1` |
+
+A line that moves in its talk gets another id. `render` then finds its recording by its words and voice, and does not make it again.
+
+**When a line is not said as it is written**, add it to `tools/speech/spoken.json`, by its id. `text` is the text it was written for: when the quest's words
+change, `check` fails until somebody has looked at it again.
+
+| Field | What it is |
+|---|---|
+| `say` | What the model is given in place of the text: "Ah!" for "AAAH!" |
+| `heard` | What the listener writes for it when that is right too: "I'm" for "I am" |
+| `seed` | Another take, when the acting is wrong |
+| `alike` | The least likeness to the voice, for a line of one word or a hum: the score says little of a sound that short |
+
 ## Add a line
 
-1. Add it to a file in `tools/speech/lines/`, one file for each quest or place: `{"lines": [{"id": "gardener-hello-1", "who": "gardener", "text": "Mind the roots."}]}`.
+1. Write it in its quest. A line that is in no quest goes to a file in `tools/speech/lines/`: `{"lines": [{"id": "gardener-hello-1", "who": "gardener", "text": "Mind the roots."}]}`.
 2. Run `render`. It makes `data/speech/<character>/<id>.mp3` and `data/speech/manifest.json`.
 3. Listen to it. The checks know the words and the voice, not the acting.
-4. If the acting is wrong, set `"seed"` on the line to another number and run `render` again.
+4. If the acting is wrong, give the line another `"seed"` in `spoken.json` and run `render` again.
 5. Commit the line, its MP3 and the manifest together.
 
 ## Add a character
+
+The owner of the game approves each new voice by ear, from two designs on a page ([Voice auditions](../tools/speech/auditions/README.md)). The page gives a text
+such as `The Captain: A`. Save it and run `choose.py` with it: it makes the kept voices again, puts them in `cast.json`, renews the test lines
+and makes every line of those characters. It may be stopped and run again.
+
+A character's name here is their id in `data/quests/cast.json`. `"test": true` in `cast.json` marks a voice that speaks only test lines, because nobody approved it.
+
+By hand, without a page:
 
 1. Add it to `tools/speech/cast.json`: `about` (age, size, pitch, pace, mood; say "for a children's story"), `ref_text` (a sentence of
    about 4 seconds that sounds like them) and `speed`.
 2. Run `design NAME`. It warns when a try is too like a character who already has a voice.
 3. Listen, choose a take whose words are `ok`, and run `adopt NAME TAKE`. `adopt` refuses a take with bad words or one
-   whose WAV changed after it was checked. The owner of the game approves each new voice by ear.
+   whose WAV changed after it was checked.
 
 `speed` moves pitch and pace together, after the voice is made: under 1 sounds larger and slower. The Nature Elemental uses 0.6,
 because the model did not make a voice deep enough by itself.
@@ -75,5 +108,4 @@ because the model did not make a voice deep enough by itself.
 - The same computer and versions gave the same samples twice. Another kind of Mac may give slightly different ones. `reproduce`
   says so; a line that passes its checks is still good.
 - The likeness score compares voices roughly. It is a filter, not a judge.
-- Pip and the ghost are too alike (0.79). The ghost needs a new voice before its real lines are made.
 - English only.
