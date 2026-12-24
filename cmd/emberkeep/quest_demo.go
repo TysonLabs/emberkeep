@@ -180,7 +180,7 @@ func showQuestScreen(g *game, what string) error {
 	case "mark", "prop":
 		mark(ahead(16, 0), ahead(24, 9))
 		if what == "prop" {
-			for i, at := range [][3]float64{ahead(9, -2.5), ahead(8, 1), ahead(10, 4)} {
+			for i, at := range [][3]float64{ahead(14, -1.6), ahead(16, 1.4), ahead(20, -1)} {
 				g.questHears(proto.QuestProp{Quest: "missing_ladle", Prop: "herb", Spot: i + 1, State: proto.PropHere, Pos: at})
 			}
 		}

@@ -2080,12 +2080,13 @@ and `travel.go`.
 - **Layout:** the Codex's frame: a solid panel up to 1100 by 640
   (`codexWide`, `codexTall`), centred, over the scrim. The header has the
   title GAME GUIDE (gold title face) and a Close button. The list at the
-  left uses the Codex's rows (`codexRow`): What should I do? (flag), Your
+  left uses the Codex's rows (`codexRow`): What should I do? (flag), Quests
+  (map, #464), Your
   land, Training grounds, Sparring, Your workshop, Blueprints (book), My
   Blocks (hexagon), Creature Workshop (friends), Dungeons (door), and,
   since #337, Statistics (chart), Codex (book), Achievements (trophy) and
-  Challenges (flag), each with an icon. The rows are 40 high, 4 apart,
-  and shorter where the window is short, so the thirteen rows fit a 1024
+  Challenges (flag), each with an icon. The rows are 40 high, 3 apart,
+  and shorter where the window is short, so the fourteen rows fit a 1024
   by 600 window (`guideRowH`). The row for where
   the player is has the note "Here" (Dungeons in a dungeon); Creature
   Workshop has "Soon" (#296: its row comes before it is made). The
@@ -2171,6 +2172,71 @@ and `travel.go`.
 - `-screenshot … -menu guide` (with `-demo` to show the HUD) takes a
   picture. `-workshop -demo` shows the Guide at Your workshop with its
   blueprint panel.
+
+### Quests
+
+The screens of the quests (#464). What a quest is, and what the server says
+of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
+
+- **The objective line** is at the top left while a quest is followed, one
+  and never more: the step's picture, its words (8 at most) and its count,
+  "1 / 3", when there is more than one to count. When a step is done the
+  words turn green, a tick lands on the picture and a small light bursts
+  from it, for a moment, before the next objective. The Bounties panel and the party move
+  down for it (`questLineRoom`). It stays under a talk.
+- **The mark** is a gold pin over the place, with the step's picture and how
+  far it is. With the place out of the view the pin waits at the edge of the
+  screen and points to it. The small map has a gold star. A mark is never
+  shown on a wall the place is behind: then the pin is on the way to it, at
+  the next stair or door, with the picture of feet, and a **trail** of 26
+  gold embers lies on the ground along the way. The way is found over the
+  blocks a keeper can walk, a few of them a frame (`quest_path.go`).
+- **Things** of a step float and turn slowly over a light, each a picture
+  with depth. What a keeper carries is held up over their head.
+- **Tab** beside a thing or a person of the quest does what the prompt says:
+  "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
+  "Help The Cook" for one who has a quest that is ready ("Wake" while they
+  sleep). It goes before the hearth and the Guide there. What is carried needs
+  no key: beside its place it is there.
+- **A talk** is a panel at the foot of the screen: the face of the one who
+  talks, drawn from their figure, their name, and one line of words at a
+  time. Next (Enter), "Tell me more" (M) when there is more to
+  tell, Skip (Esc), and up to six answers, each a big button with its number
+  key. The mouse is free while it is open, and the next click after it is not
+  a blow. Everyone reads at their own speed: nobody else waits. A talk that
+  opens in a fight waits until the fight is over.
+- **Small talk** and hints (nudge, show) are a small caption with a face over
+  the action bar. It takes no key and goes by itself.
+- **The quest book** is the row Quests of the Game Guide, with three pages.
+  Left and Right turn them, Up and Down choose, Enter does the button, Esc
+  goes back to the Guide.
+  - *Quests:* the quests by chapter. Each is Done (tick), Following or Started
+    (arrow), Ready (star) or Not yet (lock): a shape and a word, not only a
+    colour. The chosen one says who it is for, what to do now, how many steps
+    are done and what it gives; one that is not yet open says plainly what is
+    missing, for example "First do "The Sleepy Garden"." Start and Follow are its
+    button. One quest is followed.
+  - *The story so far:* the Memories in the order of the story, two beside
+    each other, each with the face of who told it. One that is not found is a
+    question mark.
+  - *The Great Hall:* a seat and a brazier for each giant. The seat has their
+    face when they are home, and the flame grows with their Memories.
+- **"Quest done!"** comes when the talk is over and nobody fights: the
+  weapon, or a picture of what was given, turns slowly in a light, with its name and
+  what it does, the XP and Ember Essence, the new Memories, and who came to
+  the Great Hall. "Hooray!" (Enter) closes it.
+- **The Great Hall in the world** fills up: each giant a keeper helped sits
+  there from then on, with a brazier whose flame grows with their Memories.
+  It is each keeper's own hall: a friend sees theirs. The seats are found in
+  the hall's floor, so no giant is in a wall or in another
+  (`quest_hall.go`).
+- **Reduced motion:** nothing turns, bobs or talks with its mouth, and the
+  burst is a glow.
+- Pictures: `-screenshot … -menu quests`, `story` or `greathall`, and
+  `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
+  `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
+  `weapon` or `hall`. They use quests made for the pictures
+  (`quest_demo.go`), not the game's.
 
 ### Dungeons
 
