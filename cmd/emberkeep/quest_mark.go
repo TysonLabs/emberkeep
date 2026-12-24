@@ -25,18 +25,28 @@ func (g *game) sees3(at [3]float64) bool {
 	return g.valley != nil && clearSight(g.valley, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, at)
 }
 
+// standsBy is how far from a mark the one to talk to may stand, in blocks,
+// and standsOn how far anybody else, who is there by chance: a pin for logs is
+// not over Pip beside them.
+const standsBy, standsOn = 5, 1.5
+
 // markTop gives where the pin over a mark's place points: over the head of
 // whoever stands there, else a little over the ground.
 func (g *game) markTop(m [3]float64) [3]float64 {
 	// The one the step is about comes first: two may stand together.
-	about := func(string) bool { return false }
+	about, by := func(string) bool { return false }, float64(standsBy)
 	if o, ok := g.objective(); ok {
+		by = standsOn
 		about = func(who string) bool { return g.talksNow(o, who) }
 	}
 	var top [3]float64
 	found := false
 	for _, c := range g.folk {
-		if c.Asleep || math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > 5 || math.Abs(c.At[1]-m[1]) > 4 || found && !about(c.Key) {
+		far := by
+		if about(c.Key) {
+			far = standsBy
+		}
+		if c.Asleep || math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > far || math.Abs(c.At[1]-m[1]) > 4 || found && !about(c.Key) {
 			continue
 		}
 		at := c.At

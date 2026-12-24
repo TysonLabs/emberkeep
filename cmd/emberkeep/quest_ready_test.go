@@ -179,6 +179,25 @@ func TestThePinIsOverTheRightOne(t *testing.T) {
 	}
 }
 
+// Pip stands beside the logs that are to be chopped: the pin is over the logs.
+func TestThePinIsNotOverOneWhoIsThereByChance(t *testing.T) {
+	g, _ := oldKeeper()
+	j := (quest.Journal{}).With(quest.Entry{ID: "small_fire", Step: "logs"})
+	j.Following = "small_fire"
+	g.questHears(proto.Journal{Journal: j})
+	g.at.realm, g.at.scene = proto.Scene, "lesson_ground"
+	log := [3]float64{20, 8, 20}
+	g.folk = []castSpot{{Key: "pip", Who: "pip", At: [3]float64{log[0] + 3, log[1], log[2]}, Rest: "stand"}}
+	if top := g.markTop(log); top[0] != log[0] || top[2] != log[2] {
+		t.Errorf("the pin for the logs is at %v, over Pip", top)
+	}
+	// And over Pip when they are the one to talk to.
+	g.questHears(proto.Journal{Journal: j.With(quest.Entry{ID: "small_fire", Step: "tell_pip"})})
+	if top := g.markTop(log); top[0] != log[0]+3 {
+		t.Errorf("the pin for a talk with Pip is at %v", top)
+	}
+}
+
 // The banner's signs say which jobs a party has, and it stands by the hearth
 // of one who has it.
 func TestThePartyBanner(t *testing.T) {
