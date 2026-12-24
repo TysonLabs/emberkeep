@@ -1,0 +1,381 @@
+package homecheck
+
+import (
+	"math"
+	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+var (
+	sides = [...]Cell{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}}
+	six   = [...]Cell{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}}
+	rays  = func() (out [rayAll][2]float64) {
+		for i := range out {
+			out[i][1], out[i][0] = math.Sincos((float64(i) + 0.5) * 2 * math.Pi / rayAll)
+		}
+		return out
+	}()
+)
+
+func plus(a, b Cell) Cell { return Cell{a[0] + b[0], a[1] + b[1], a[2] + b[2]} }
+
+// roomsOf looks for rooms from what is in a tile: beside its doors, its beds
+// and its lights, and under the roofs.
+func (k *Look) roomsOf(i int) func(*int) bool {
+	var jobs []func(*int) bool
+	begun := false
+	return func(budget *int) bool {
+		if !begun {
+			begun = true
+			t := &k.tiles[i]
+			for _, list := range [][]Cell{t.doors, t.beds, t.lights} {
+				for _, c := range list[:min(len(list), tileSeeds)] {
+					jobs = append(jobs, k.flood(i, c), k.flood(i, plus(c, Cell{0, 1, 0})))
+					for _, d := range sides {
+						jobs = append(jobs, k.flood(i, plus(c, d)))
+					}
+				}
+			}
+			for _, c := range t.seeds {
+				jobs = append(jobs, k.flood(i, c))
+			}
+		}
+		for len(jobs) > 0 {
+			if !jobs[0](budget) {
+				return false
+			}
+			jobs = jobs[1:]
+		}
+		return true
+	}
+}
+
+// exit is a place where a room ends and the sky begins.
+type exit struct{ in, out Cell }
+
+// flood goes over all the air under one roof from a cell of it, and keeps what
+// it was if it was a room.
+func (k *Look) flood(tile int, from Cell) func(*int) bool {
+	var next []Cell
+	var exits []exit
+	var floor []Cell
+	been, head, begun, capped := 0, 0, false, false
+	roofed := map[Cell]bool{}
+	return func(budget *int) bool {
+		if !begun {
+			begun = true
+			*budget -= 4
+			if k.seen[from] || k.wall(from[0], from[1], from[2]) || !k.land.Mine(from[0], from[2]) || !k.roof(from, roofed, budget) {
+				return true
+			}
+			k.seen[from] = true
+			next = append(next, from)
+		}
+		for head < len(next) {
+			if *budget <= 0 {
+				return false
+			}
+			if been >= roomMost {
+				capped = true
+				break
+			}
+			c := next[head]
+			head++
+			been++
+			*budget -= 8
+			if k.stands(c) {
+				floor = append(floor, c)
+			}
+			for _, d := range six {
+				n := plus(c, d)
+				if k.seen[n] || n[1] < 1 || k.wall(n[0], n[1], n[2]) || !k.land.Mine(n[0], n[2]) {
+					continue
+				}
+				if !k.roof(n, roofed, budget) {
+					if len(exits) < 400 {
+						exits = append(exits, exit{c, n})
+					}
+					continue
+				}
+				k.seen[n] = true
+				next = append(next, n)
+			}
+		}
+		*budget -= 60 * min(len(floor), 60)
+		if r, ok := k.asRoom(floor, exits, capped); ok {
+			k.rooms = append(k.rooms, roomAt{tile, r})
+		}
+		return true
+	}
+}
+
+// roof says whether a cell has a roof: something over it that is not too high.
+func (k *Look) roof(c Cell, known map[Cell]bool, budget *int) bool {
+	is, n := false, 1
+	for ; n <= roomRoof; n++ {
+		u := Cell{c[0], c[1] + n, c[2]}
+		if was, ok := known[u]; ok {
+			is = was
+			break
+		}
+		if k.wall(u[0], u[1], u[2]) {
+			is = true
+			break
+		}
+	}
+	*budget -= n
+	known[c] = is
+	return is
+}
+
+// stands says whether a keeper can stand in a cell.
+func (k *Look) stands(c Cell) bool {
+	if !k.wall(c[0], c[1]-1, c[2]) {
+		return false
+	}
+	for up := range roomBody {
+		if k.wall(c[0], c[1]+up, c[2]) {
+			return false
+		}
+	}
+	return true
+}
+
+// inside says whether there are walls most of the way round a cell: a wall
+// with a window in it is one.
+func (k *Look) inside(c Cell) bool {
+	hits := 0
+	for i, r := range rays {
+		for far := 0.8; far < rayFar; far += 0.8 {
+			x, z := int(math.Floor(float64(c[0])+0.5+r[0]*far)), int(math.Floor(float64(c[2])+0.5+r[1]*far))
+			if k.wall(x, c[1], z) || k.wall(x, c[1]+1, z) || k.wall(x, c[1]+2, z) {
+				hits++
+				break
+			}
+		}
+		if hits+rayAll-1-i < rayEnough {
+			return false
+		}
+	}
+	return hits >= rayEnough
+}
+
+func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool) {
+	if len(floor) == 0 || len(exits) == 0 && !capped {
+		return r, false
+	}
+	// Of a large one some places are enough.
+	every := max(1, len(floor)/60)
+	n := 0
+	var in []Cell
+	for i := 0; i < len(floor); i += every {
+		if c := floor[i]; k.inside(c) {
+			if n == 0 {
+				r.Lo, r.Hi = c, c
+			}
+			in = append(in, c)
+			n += every
+			for a := range c {
+				r.Lo[a], r.Hi[a] = min(r.Lo[a], c[a]), max(r.Hi[a], c[a])
+			}
+		}
+	}
+	if n < 4 || !k.home4(floor) && !slices.Contains(floor, k.at) {
+		return r, false
+	}
+	r.Floor = min(n, len(floor))
+	// Its middle, on the floor that the keeper or the way in is nearest to.
+	mid := Cell{(r.Lo[0] + r.Hi[0]) / 2, in[0][1], (r.Lo[2] + r.Hi[2]) / 2}
+	r.In = slices.MinFunc(in, func(a, b Cell) int {
+		return abs(a[0]-mid[0]) + abs(a[2]-mid[2]) + 3*abs(a[1]-mid[1]) - abs(b[0]-mid[0]) - abs(b[2]-mid[2]) - 3*abs(b[1]-mid[1])
+	})
+	r.bed = k.blockBed(floor)
+	r.Door = Spot{At: r.In, Out: [2]int{0, 1}}
+	// The first way out is the nearest to the middle of the room. One that a
+	// keeper can walk through is better.
+	level := func(c Cell) (Cell, bool) {
+		for _, up := range [...]int{0, 1, -1} {
+			if n := plus(c, Cell{0, up, 0}); k.stands(n) {
+				return n, true
+			}
+		}
+		return c, false
+	}
+	best := -1
+	for i, e := range exits {
+		if e.in[1] != e.out[1] {
+			continue
+		}
+		in, fits := level(e.in)
+		if !fits {
+			if best < 0 {
+				best = i
+			}
+			continue
+		}
+		if out, ok := level(plus(e.out, Cell{0, in[1] - e.in[1], 0})); ok {
+			r.Fits = true
+			r.Door = Spot{At: out, Out: [2]int{e.out[0] - e.in[0], e.out[2] - e.in[2]}}
+			return r, true
+		}
+		if best < 0 {
+			best = i
+		}
+	}
+	if best >= 0 {
+		// Somebody waits on the ground under it.
+		e := exits[best]
+		at := e.out
+		for at[1] > 1 && !k.wall(at[0], at[1]-1, at[2]) {
+			at[1]--
+		}
+		r.Door = Spot{At: at, Out: [2]int{e.out[0] - e.in[0], e.out[2] - e.in[2]}}
+	}
+	return r, true
+}
+
+// home4 says whether somebody built round a floor: the land's own caves and
+// the shade of its trees are no rooms, unless the keeper stands there.
+func (k *Look) home4(floor []Cell) bool {
+	n := 0
+	for i := 0; i < len(floor); i += max(1, len(floor)/200) {
+		c := floor[i]
+		for up := 1; up <= roomRoof; up++ {
+			if k.wall(c[0], c[1]+up, c[2]) {
+				if k.made(c[0], c[1]+up, c[2]) {
+					n++
+				}
+				break
+			}
+		}
+		for _, d := range sides {
+			if w := plus(c, d); k.wall(w[0], w[1], w[2]) && k.made(w[0], w[1], w[2]) {
+				n++
+			}
+		}
+		if n >= madeEnough {
+			return true
+		}
+	}
+	return false
+}
+
+// blockBed finds a bed made of blocks in a room: a flat place of 2 by 4 at the
+// height of a knee, and no larger than a very large bed.
+func (k *Look) blockBed(floor []Cell) *Cell {
+	const least, most = 8, 30
+	on := make(map[Cell]bool, len(floor))
+	for _, c := range floor {
+		on[c] = true
+	}
+	done := map[Cell]bool{}
+	for _, c := range floor {
+		if done[c] {
+			continue
+		}
+		// All of the floor that is as high as this and joined to it.
+		flat := []Cell{c}
+		done[c] = true
+		low := 0 // of its sides that are a step down
+		for i := 0; i < len(flat); i++ {
+			for _, d := range sides {
+				n := plus(flat[i], d)
+				switch {
+				case on[n]:
+					if !done[n] {
+						done[n] = true
+						flat = append(flat, n)
+					}
+				case on[plus(n, Cell{0, -1, 0})], on[plus(n, Cell{0, -2, 0})]:
+					low++
+				}
+			}
+		}
+		if len(flat) < least || len(flat) > most || low < 4 {
+			continue
+		}
+		lo, hi := flat[0], flat[0]
+		own := false
+		for _, f := range flat {
+			for a := range f {
+				lo[a], hi[a] = min(lo[a], f[a]), max(hi[a], f[a])
+			}
+			own = own || k.made(f[0], f[1]-1, f[2])
+		}
+		whole := (hi[0]-lo[0]+1)*(hi[2]-lo[2]+1) == len(flat)
+		if !own && (!whole || len(flat) > 15) {
+			continue // a step in the rock
+		}
+		for _, f := range flat {
+			for _, s := range [2][2]int{{2, 4}, {4, 2}} {
+				fits := true
+				for i := 0; i < s[0] && fits; i++ {
+					for j := 0; j < s[1] && fits; j++ {
+						n := plus(f, Cell{i, 0, j})
+						fits = on[n]
+					}
+				}
+				if fits {
+					at := plus(f, Cell{s[0] / 2, 0, s[1] / 2})
+					return &at
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Way gives how somebody walks from one cell towards another, cell by cell
+// over the floor, at most so far away. When there is no way it ends as near
+// as they can get, and there is false.
+func (l Land) Way(from, to Cell, body int) (way []Cell, there bool) {
+	const reach, most = 40, 5000
+	k := &Look{land: l}
+	stands := func(c Cell) bool {
+		if !k.wall(c[0], c[1]-1, c[2]) {
+			return false
+		}
+		for up := range body {
+			if k.wall(c[0], c[1]+up, c[2]) {
+				return false
+			}
+		}
+		return true
+	}
+	apart := func(c Cell) int {
+		return abs(c[0]-to[0]) + abs(c[2]-to[2]) + 2*max(0, abs(c[1]-to[1])-2)
+	}
+	came := map[Cell]Cell{from: from}
+	next := []Cell{from}
+	best := from
+	for i := 0; i < len(next) && i < most; i++ {
+		c := next[i]
+		if apart(c) < apart(best) {
+			best = c
+		}
+		if apart(best) <= 1 {
+			break
+		}
+		for _, d := range sides {
+			for _, up := range [...]int{0, 1, -1, -2, -3} {
+				n := plus(c, plus(d, Cell{0, up, 0}))
+				if !stands(n) || up > 0 && k.wall(c[0], c[1]+body, c[2]) || up < 0 && k.wall(n[0], n[1]+body, n[2]) {
+					continue
+				}
+				if _, ok := came[n]; !ok && abs(n[0]-from[0]) <= reach && abs(n[2]-from[2]) <= reach && world.InWorld(n[0], n[1], n[2]) {
+					came[n] = c
+					next = append(next, n)
+				}
+				break
+			}
+		}
+	}
+	for c := best; c != from; c = came[c] {
+		way = append(way, c)
+	}
+	slices.Reverse(way)
+	return way, apart(best) <= 3
+}
+
+func abs(v int) int { return max(v, -v) }
