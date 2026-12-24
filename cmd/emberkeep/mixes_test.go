@@ -42,6 +42,20 @@ func TestAMixesSpotsAndShots(t *testing.T) {
 	}
 }
 
+// Recall Arrow can pass through a mix and then turn home. Its server-owned
+// turn changes its path, not the mix look carried by the shot.
+func TestATurnedShotKeepsItsMix(t *testing.T) {
+	g, _ := partGame()
+	g.hear([]proto.Event{
+		proto.Shot{ID: 9, Who: me, Family: progress.Bow, Skill: 3, From: g.player.Pos, Dir: [3]float64{1}, Speed: 30, Range: 20, At: 100, Mix: "golden_arrow"},
+		proto.ShotTurned{ID: 9, How: proto.ShotReturns, Pos: [3]float64{g.player.Pos[0] + 4, g.player.Pos[1], g.player.Pos[2]}, Dir: [3]float64{-1}, Speed: 30, Range: 4, At: 100.1},
+	})
+	v := g.volleyAt(100.1)
+	if len(v.shots) != 1 || v.shots[0].mix != "golden_arrow" {
+		t.Fatalf("turned shots %+v", v.shots)
+	}
+}
+
 // Tab beside a straw keeper asks it for its skill; elsewhere, and in a
 // run, it does not.
 func TestTabAsksAStrawKeeper(t *testing.T) {

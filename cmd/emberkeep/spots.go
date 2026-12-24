@@ -230,7 +230,8 @@ func (g *game) volleyAt(now float64) volley {
 	for id, f := range g.flights {
 		if at, dir, ok := g.turnedShot(f, now); ok { // #480
 			if !g.homeHid(f) {
-				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck})
+				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill,
+					stuck: f.stuck, mix: f.shot.Mix})
 			}
 			continue
 		}
