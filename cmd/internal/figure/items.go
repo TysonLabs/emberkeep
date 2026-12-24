@@ -64,6 +64,9 @@ type Item struct {
 
 	mesh rl.Mesh
 	at   rig.Mat // how it sits in the hand: from the hand's frame to its own
+
+	outfit *Outfit // what else its keeper has with it, or nil (outfit_hold.go)
+	prop   *Prop
 }
 
 // shieldAt is where a shield sits on the hand that carries it, in blocks.

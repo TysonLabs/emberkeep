@@ -43,8 +43,8 @@ const (
 	Bow
 	FireStaff
 	EmberCenser
-	// Planned (#468, #469), in the order of their quests.
-	HerbSatchel
+	HerbSatchel // the first that a quest brings (#468)
+	// Planned (#469), in the order of their quests.
 	FrostStaff
 	GreatAxe
 	WarDrum
@@ -65,7 +65,7 @@ const (
 // one, but no keeper has one. To build the next, move Types past it, and
 // add it to data/progress/progress.json and data/weapons/weapons.json. The
 // saved record needs no new form for it (Character.Append).
-const Types = EmberCenser + 1
+const Types = HerbSatchel + 1
 
 // NoWeapon is the Type of empty hands: a keeper who has no weapon yet
 // (#466). It is never an index.

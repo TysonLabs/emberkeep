@@ -4,6 +4,7 @@ import (
 	"math"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -70,5 +71,27 @@ func TestPlaceLine(t *testing.T) {
 		if got := placeLine(l, realm, [3]float64{916, 372, 856}); got != want {
 			t.Errorf("world %d: %q, want %q", realm, got, want)
 		}
+	}
+}
+
+// Who comes on where a quest takes them into its set piece at once has that
+// world whole: its chunks are not the land's (#468).
+func TestStartingInASetPiece(t *testing.T) {
+	quests, step, y, welcome, seed := startQuest, startQuestStep, startY, startAtWelcome, localKey
+	defer func() { startQuest, startQuestStep, startY, startAtWelcome, localKey = quests, step, y, welcome, seed }()
+	startQuest, startQuestStep, startY, startAtWelcome = "polite_weeds", 10, math.NaN(), true
+	link, w, valley, early, err := enter(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer link.Close()
+	g := &game{link: link, valley: valley, land: worldgen.New(w.Seed, w.Players)}
+	g.hear(early)
+	for i := 0; i < 400 && (g.at.realm != proto.Scene || g.busy()); i++ {
+		time.Sleep(25 * time.Millisecond)
+		g.hear(link.Events())
+	}
+	if g.at.realm != proto.Scene || g.busy() {
+		t.Fatalf("the keeper is in world %d, with %d chunks to come", g.at.realm, g.at.arriving)
 	}
 }

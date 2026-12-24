@@ -59,6 +59,13 @@ var abilityShows = []abilityShow{
 	{"ember-ward", "ember_ward", "a ward: a shell of sky motes round the character, cracking into sparks when it ends"},
 	{"drowsy-smoke", "drowsy_smoke", "Drowsy Smoke: slow violet puffs low over the dummy's circle"},
 	{"rekindle", "rekindle", "Rekindle: a sky burst, a column of light and sparks rising in front of the character"},
+	// The Herb Satchel (#468).
+	{"seed-toss", "seed_toss", "the Herb Satchel's Seed Toss: a seed's cream and gold trail, and its pop on the dummy"},
+	{"tea-time", "tea_time", "Tea Time: cream steam from the middle and sky motes over the circle in front of the character"},
+	{"quick-sip", "quick_sip", "Quick Sip: cream steam curling up round the character while it mends"},
+	{"stinky-cloud", "stinky_cloud", "Stinky Cloud: slow green puffs low over the dummy's circle"},
+	{"vine-hug", "vine_hug", "Vine Hug: green vines and thrown-up earth round the dummy"},
+	{"big-bloom", "big_bloom", "Big Bloom: a sky wave, and cream petals drifting down over the circle in front of the character"},
 }
 
 // skillStage is where and how long a weapon skill's effect plays on the
@@ -95,6 +102,12 @@ var skillStages = map[string]skillStage{
 	"ember_ward":     {skill: "ember_shield", where: "self", radius: 0.9},
 	"drowsy_smoke":   {skill: "drowsy_smoke", where: "dummy"},
 	"rekindle":       {skill: "rekindle", where: "front", life: 1.5},
+	"seed_toss":      {where: "shot"},
+	"tea_time":       {skill: "tea_time", where: "front"},
+	"quick_sip":      {skill: "quick_sip", where: "self", radius: 0.9, life: 5},
+	"stinky_cloud":   {skill: "stinky_cloud", where: "dummy"},
+	"vine_hug":       {skill: "vine_hug", where: "dummy"},
+	"big_bloom":      {skill: "big_bloom", where: "front"},
 }
 
 // skillByID gives a starter weapon's skill by its id, or nil.
@@ -400,6 +413,7 @@ var sheetAt = map[string]float64{
 	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "flame_line": 1.2,
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
+	"seed_toss": 0.3, "tea_time": 1.6, "quick_sip": 1.2, "stinky_cloud": 1.6, "vine_hug": 0.6, "big_bloom": 1.6,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

@@ -37,7 +37,7 @@ type skillLook struct {
 	pin    string // an enemy its shot holds (Pinned)
 }
 
-// skillLooks are the starter weapons' skills' looks, by skill id. A data
+// skillLooks are the weapons' skills' looks, by skill id. A data
 // folder's skill with another id plays its family's effects.
 var skillLooks = map[string]skillLook{
 	"shield_bang":    {around: "shield_bang"},
@@ -55,6 +55,11 @@ var skillLooks = map[string]skillLook{
 	"ember_shield":   {spot: "ember_shield"},
 	"drowsy_smoke":   {spot: "drowsy_smoke"},
 	"rekindle":       {spot: "rekindle"},
+	"tea_time":       {spot: "tea_time"},
+	"quick_sip":      {around: "quick_sip"},
+	"stinky_cloud":   {spot: "stinky_cloud", burst: "stinky_cloud"},
+	"vine_hug":       {spot: "vine_hug"},
+	"big_bloom":      {spot: "big_bloom"},
 }
 
 // lookOf gives the look of the skill at a place in a family's weapon (1

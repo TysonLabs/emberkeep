@@ -20,6 +20,7 @@
     {"id": "sword_shield", "name": "Sword & Shield"},
     {"id": "bow", "name": "Bow"},
     {"id": "fire_staff", "name": "Fire Staff"},
-    {"id": "ember_censer", "name": "Ember Censer"}
+    {"id": "ember_censer", "name": "Ember Censer"},
+    {"id": "herb_satchel", "name": "Herb Satchel"}
   ]
 }

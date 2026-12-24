@@ -118,7 +118,7 @@ func main() {
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
-	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff or ember_censer (#321)")
+	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff, ember_censer or herb_satchel (#321, #468)")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
 	flag.Float64Var(&wardWait, "ward-wait", 0, "with -screenshot: wait until the keeper stands in a ward of the Keep, then this many seconds more, for its creatures to come and fight (#443); start on a ward's ground with -x and -z: a start in no ward gives up after 20 s")
@@ -410,7 +410,9 @@ type game struct {
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
 	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
-	blow   int            // the skill of the player's last blow: 0 the swing
+	// crossFolk are those of them who are a creature now (quest_foe.go).
+	crossFolk []castSpot
+	blow      int // the skill of the player's last blow: 0 the swing
 	// step is the combo step of the last basic attack (#235, #243): 0
 	// slash down, 1 slash up, 2 the shield finisher. chain is the press of
 	// the attack button kept for the next blow, and moveWas the movement
@@ -832,6 +834,7 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model], g.inHand())
+	main = satchelHand(main, g.inHand(), &g.anim, g.weaponLevel()) // #468
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
 	reduced := g.settings.ReducedMotion
 	view := viewmodel.Tuned()
@@ -869,6 +872,7 @@ func (g *game) ownBody() *figure.Figure {
 	}
 	feet := g.eye[1] - physics.EyeHeight
 	main, off := held(&models[g.model], g.mode == fighting, g.inHand())
+	main = satchelHand(main, g.inHand(), &g.anim, g.weaponLevel()) // #468
 	return &figure.Figure{
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
@@ -2280,6 +2284,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
+			loading.far = false // the land's, for who left it before that was made: waiting at a quest's way in (#468)
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
 				loading.far = sc.startKeepFar(valley, g.land)

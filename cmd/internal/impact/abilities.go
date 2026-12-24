@@ -219,6 +219,13 @@ var AbilityNames = []string{
 	"ember_ward",     // a ward: the shell round a warded keeper, cracking at its end
 	"drowsy_smoke",   // Drowsy Smoke: slow violet puffs
 	"rekindle",       // Rekindle: the burst and the rising sparks
+	// The Herb Satchel (#468, docs/storyboards/herb-satchel.md).
+	"seed_toss",    // Seed Toss: a seed's cream trail, and its pop
+	"tea_time",     // Tea Time: steam from the pot, sky motes over its circle
+	"quick_sip",    // Quick Sip: cream steam round the keeper while it mends
+	"stinky_cloud", // Stinky Cloud: slow green puffs
+	"vine_hug",     // Vine Hug: leaves and earth where the vines come up
+	"big_bloom",    // Big Bloom: petals that come down under the flower
 }
 
 // abilitySides gives whose each ability is. Every ability today is the
