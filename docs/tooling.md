@@ -496,8 +496,9 @@ The CI jobs give `go test` 25 minutes and each job 30.
 
 ## The Mac check
 
-GitHub has too few Mac runners, so a pull request's Mac check runs on a
-Mac: `make ci-mac`. It runs `make gate` and the macOS 12 build on the
-pushed commit, in a clean checkout, and posts the "game (Mac, local)"
-status. GitHub runs Windows and Linux on every pull request, and its own
-Mac job only on main. See `scripts/ci-mac.sh`.
+GitHub runs Windows and Linux on every pull request, and those two must
+pass before it merges. GitHub has too few Mac runners, so its Mac job runs
+only on main. Before a release, run `make ci-mac` once on main, on a Mac. It
+runs `make gate` and the macOS 12 build on the pushed commit, in a clean
+checkout, and posts the "game (Mac, local)" status. Do not run it on each
+pull request: it takes 15 to 20 minutes and runs one at a time. See `scripts/ci-mac.sh`.
