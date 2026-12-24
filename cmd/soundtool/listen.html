@@ -83,9 +83,10 @@ async function play(s, which, button) {
   const again = button.classList.contains("on");
   stop();
   if (again) return;
+  const mine = turn;
   if (!ctx) { ctx = new AudioContext({sampleRate: 48000}); out = ctx.createGain(); out.connect(ctx.destination); }
   await ctx.resume();
-  const mine = ++turn;
+  if (mine !== turn) return;
   button.classList.add("on");
   out.gain.value = $("volume").value ** 2;
   const bs = await Promise.all(which.map(i => buffer(s, i)));

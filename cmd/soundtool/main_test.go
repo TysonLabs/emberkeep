@@ -246,6 +246,28 @@ func TestThePageHoldsTheSounds(t *testing.T) {
 	}
 }
 
+// A play gets its ticket before the first await. Otherwise two quick clicks
+// whose AudioContext resumes complete out of order let the older click win.
+func TestASecondPlaySupersedesTheFirstBeforeAudioResumes(t *testing.T) {
+	html := string(page)
+	from := strings.Index(html, "async function play(")
+	if from < 0 {
+		t.Fatal("the page has no play function")
+	}
+	to := strings.Index(html[from:], "\n}\n$(\"volume\")")
+	if to < 0 {
+		t.Fatal("the page's play function has no end")
+	}
+	play := html[from : from+to]
+	ticket := strings.Index(play, "const mine = turn;")
+	resume := strings.Index(play, "await ctx.resume();")
+	guard := strings.Index(play, "if (mine !== turn) return;")
+	active := strings.Index(play, `button.classList.add("on")`)
+	if !(ticket >= 0 && ticket < resume && resume < guard && guard < active) {
+		t.Errorf("the play request is not fenced across AudioContext.resume:\n%s", play)
+	}
+}
+
 func TestWrongCommandsAreRefused(t *testing.T) {
 	for _, c := range []struct {
 		says string

@@ -25,6 +25,7 @@ func (k *Kit) hark(r Rect, can, over, used bool) {
 	if !over || !can {
 		return
 	}
+	k.heardOver = true
 	// A list that moves under the pointer, or a part that sinks a little as
 	// it is pressed, is still the same part.
 	if math.Abs(float64(r.X-k.over.X)) > 6 || math.Abs(float64(r.Y-k.over.Y)) > 6 || r.W != k.over.W {
