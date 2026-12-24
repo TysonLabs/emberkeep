@@ -291,6 +291,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
+		if g.typesHear(e) {
+			continue // charms, and the offer of a first weapon (#466)
+		}
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot

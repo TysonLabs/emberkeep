@@ -1718,24 +1718,38 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   WEAPON (what its level gives at the right, see "What levels give"): a gold-edged card with
   its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
-  Weapons; under it "All 4 starter weapons are yours. Switch any time
-  outside a fight." ACTIVE TWISTS (the weapon's name at the right): a
+  Weapons; under it "Switch any time outside a fight. Quests give you
+  new weapons!". With bare hands the box says "No weapon yet" with **Get a
+  weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a
   gold-edged card with a star for each Twist and the mastery picked, two
   across with their lines; where they do not all fit (a 1024 by 600
   window), three across with their names only. Or "No Twists yet. Reach
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
-  while fighting!" (a Sparring run). Four cards, two by two, one per
-  starter weapon: its name in the gold title face and its tag in a chip
-  ("Guard & Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid
-  Range", "Ranged Wave & Heal"), "Weapon Level n" with a gold bar and its
-  XP, its two skills in tiles (picture, name, [LMB] or [1]), and **Hold
-  it** (Positive). The one in hand has a 2 px gold edge, an "In Hand"
-  pill and "Holding" (gold outline) in place of the button. Hold it asks
-  the server (SetWeapon); its Progress puts it in hand, and the best
-  weapon of that family in the pack is held. Foot: "Every Keeper starts
-  with all 4 weapons · Level each one up to unlock Twists!". A skill's
+  while fighting!" (a Sparring run). At the left, YOUR WEAPONS ("4 of 16
+  found"): a row for each family and a cell for each of its four types,
+  built or planned (#466). A type the keeper has shows its shape in gold
+  with "Lv 6" or "In hand"; one they have not is **the same shape, dark**,
+  with a padlock (`weaponShapes`: thick strokes, no letters, so it reads at
+  any size). A click chooses a cell (gold edge). At the right, the type
+  chosen: its shape, its name in the gold title face, its tag ("Guard &
+  Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid Range", "Ranged
+  Wave & Heal"), "Weapon Level n" with a gold bar and its XP, its two skills
+  in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
+  "Holding" (gold outline) for the one in hand. A locked one has "Not yours
+  yet" and "Quest: " with the name of the quest that gives it, or "Its quest
+  is still to come!". Its name is not told: finding it is the quest's. Hold
+  it asks the server (SetWeapon); its Progress puts it in hand, and the best
+  weapon of that type in the pack is held. Foot: "U / ESC Close · Quests give
+  you new weapons · Level each one up on its own!".
+  **With bare hands** a gold box over both says "You need a weapon first. Pip
+  has one for you!" with **Show me!** (Primary; takes the first quest that
+  gives a weapon) and **I know all this!** (the four basic weapons at once).
+  While no quest gives a weapon only the second is there. A dungeon or
+  Sparring start with bare hands opens this menu; a friend's bare hands say
+  "Bo needs a weapon first! Pip has one.". `-menu weapons-bare` and `-menu
+  weapons-locked` take pictures. A skill's
   picture is the action bar's (`iconArt`): every skill of the four
   starter weapons has one since #371 S5. A skill of a data folder's
   weapon with no picture shows an empty square (#341).
@@ -1766,6 +1780,25 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
+- **Keepsakes** (`charms.go`, #466; the data is in
+  [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
+  does in place of what it gives. Break Down does not list them. A charm that
+  is used has a button over the HUD strip, "Hum  [O]", gold, and dim
+  while it waits; O or a click uses it. All keepers near see the same:
+  - *Flowers* grow every 0.7 blocks, left and right of the way, in four
+    colours, and shrink away after 6 s. Not in water or in the air.
+  - *Ghost*: a sheet over the body with two eyes that are not quite level;
+    the feet and the hands show. It wobbles; still with Reduced motion.
+  - *Night-Light*: a warm light 16 blocks far, from dusk to dawn and in a
+    dungeon. It is a `glow.Light` with `Lamp` set, so it lights the dark,
+    which a hit's flash does not. A hit's flash comes first: four lights fit.
+  - *Hum*: the keeper sways, and animals within 16 blocks turn to them and
+    sit until it ends, and are not frightened (`internal/wildlife/listen.go`).
+    Butterflies, fish and birds in the air go on.
+  - *Warmth*: six small embers circle its wearer.
+  - *Mark*: a gold arrow of blocks, a ring and a column of light at the
+    place, for the party.
+  `-menu charm-lullaby` (any id) takes a picture of a friend with one.
 - **The bar beside the action bar** (`microBoxes`): five 44 square
   buttons, 6 apart, on a dark panel: Character [P] (a keeper), Weapons
   [U] (a sword), Inventory [I] (a pouch), Talents [K] (a star) and Guide

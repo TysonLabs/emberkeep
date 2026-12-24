@@ -339,7 +339,7 @@ func (s *scene) drawTalents(g *game) {
 		return
 	}
 	if !v.chosen {
-		v.family = g.inHand()
+		v.family = max(0, g.inHand())
 	}
 	// The bar and a first Twist are picked where weapons are: anywhere
 	// outside a fight and outside a dungeon (docs/design.md); the server

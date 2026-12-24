@@ -39,3 +39,17 @@ func TestPackLaysTheLightsOutAsTheShaderTakesThem(t *testing.T) {
 		t.Errorf("Pack gave %v %v %v", at, core, edge)
 	}
 }
+
+// A lamp lights what is dark, up to full light, and takes none away; the
+// shader takes it as a strength below 0.
+func TestALampLightsTheDark(t *testing.T) {
+	lamp := Light{Reach: 10, Core: [3]float32{1, 1, 1}, Edge: [3]float32{1, 1, 1}, Strength: 0.5, Lamp: true}
+	for _, c := range []struct{ baked, want float32 }{{0.1, 0.6}, {0.9, 1}, {1.2, 1.2}} {
+		if got := Lit([3]float32{}, [3]float32{c.baked, c.baked, c.baked}, []Light{lamp}); got[0] != c.want {
+			t.Errorf("baked %v is lit to %v, want %v", c.baked, got[0], c.want)
+		}
+	}
+	if _, core, _ := Pack([]Light{lamp}); core[3] != -0.5 {
+		t.Errorf("the shader takes %v", core[3])
+	}
+}

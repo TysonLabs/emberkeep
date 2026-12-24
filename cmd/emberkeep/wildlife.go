@@ -199,6 +199,7 @@ func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
 		return
 	}
 	now := float64(time.Now().UnixNano()) / 1e9
+	w.herd.Hear(g.charmsHeard()) // The Lullaby (#466)
 	w.herd.Update(terrain, cam, k, now, math.Min(dt, 0.1))
 }
 

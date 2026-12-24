@@ -134,6 +134,7 @@ func (g *game) ownDown() (share, sway float64) {
 // ownPose gives the pose of the player's own body: the animator's, with
 // the downed sit over it while down or getting up.
 func (g *game) ownPose(p pose.Pose) pose.Pose {
+	p = g.charmPose(me, p) // #466
 	share, sway := g.ownDown()
 	return downPose(p, share, sway)
 }
@@ -148,6 +149,7 @@ func (g *game) downDrop() float64 {
 // otherPose gives the pose of another player's body: the animator's, with
 // the sit over it while the server says they are down.
 func (g *game) otherPose(who int, p pose.Pose) pose.Pose {
+	p = g.charmPose(who, p) // #466
 	f := g.fightRun().fallenOf(who)
 	if f == nil {
 		return p

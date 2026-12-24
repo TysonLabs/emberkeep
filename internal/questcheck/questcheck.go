@@ -18,6 +18,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -94,6 +95,9 @@ func Game() (Known, error) {
 	}
 	for t := progress.Type(0); t < progress.Types; t++ {
 		k.Weapons = append(k.Weapons, t.ID())
+	}
+	for _, s := range gear.Keepsakes() {
+		k.Keepsakes = append(k.Keepsakes, s.ID)
 	}
 	return k, nil
 }

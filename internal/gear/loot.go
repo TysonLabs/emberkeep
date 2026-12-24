@@ -44,6 +44,15 @@ func dropsFor(hand progress.Type) progress.Type {
 	return hand
 }
 
+// dropSlot rolls the slot of a piece that drops: any, but never a weapon for
+// a keeper with bare hands, who has not learned to hold one yet (#466).
+func dropSlot(bare bool, r Rand) Slot {
+	if bare {
+		return Head + Slot(r.IntN(int(Slots-Head)))
+	}
+	return Slot(r.IntN(int(Slots)))
+}
+
 // Loot rolls what a win of a source gives one keeper with a weapon of
 // hand in their hands, and gives it to them. Each keeper's loot is their
 // own: the server calls it once for each. Loot is for the weapon in hand:
@@ -54,6 +63,7 @@ func dropsFor(hand progress.Type) progress.Type {
 // comes at its chance, and surely after EmberForgedPity defeats without
 // one (Kit.EndBossDry); a piece broken down for a full pack still counts.
 func (k Kit) Loot(t *Tuning, from Source, hand progress.Type, r Rand) (Kit, Found) {
+	bare := !hand.Built()
 	hand = dropsFor(hand)
 	n := k.clone()
 	var f Found
@@ -68,7 +78,7 @@ func (k Kit) Loot(t *Tuning, from Source, hand progress.Type, r Rand) (Kit, Foun
 		}
 	}
 	piece := func(q Quality) {
-		s := Slot(r.IntN(int(Slots)))
+		s := dropSlot(bare, r)
 		p := t.roll(s, q, LineOf(hand), hand, r)
 		if n.packFull(t) {
 			b := t.BreakDownGives(n, p)
