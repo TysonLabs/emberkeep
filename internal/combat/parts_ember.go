@@ -39,11 +39,11 @@ type Rolls struct {
 // (0 to 1) of its way.
 func (r *Rolls) Wide(u float64) float64 { return r.From + (r.To-r.From)*max(0, min(1, u)) }
 
-// After is small spots that land one after the other round a spot (Star
+// SmallSpots is small spots that land one after the other round a spot (Star
 // Family): Count of them Out blocks from its middle, the first Delay after
 // it landed and then one each Every. Each takes Harm once from the enemies
 // within Radius.
-type After struct {
+type SmallSpots struct {
 	Count  int     `json:"count"`
 	Harm   int     `json:"harm"`
 	Out    float64 `json:"out_blocks"`
@@ -54,7 +54,7 @@ type After struct {
 
 // Place gives where the i-th small spot of one at at lands, and how long
 // after it: the first the way the blow faced, and on round.
-func (a *After) Place(i int, at [3]float64, yaw float64) ([3]float64, float64) {
+func (a *SmallSpots) Place(i int, at [3]float64, yaw float64) ([3]float64, float64) {
 	sin, cos := math.Sincos(yaw + 2*math.Pi*float64(i)/float64(a.Count))
 	return [3]float64{at[0] + cos*a.Out, at[1], at[2] + sin*a.Out}, a.Delay + a.Every*float64(i)
 }

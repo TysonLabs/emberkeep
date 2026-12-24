@@ -229,7 +229,7 @@ func (s *Server) rollBall(b *ball) bool {
 }
 
 // starsAfter lets the small spots of one that landed fall round it
-// (combat.After). Each is told from the start as a Patch that lasts until
+// (combat.SmallSpots). Each is told from the start as a Patch that lasts until
 // it lands.
 func (s *Server) starsAfter(g *spot) {
 	a := g.skill.Spot.After

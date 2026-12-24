@@ -122,9 +122,9 @@ type Spot struct {
 	Shots   *Shots  `json:"shots,omitempty"`
 	// #482's (parts_ember.go): After lands small spots round it, Glow
 	// gives friends a light that goes with them, and it Leaves an ember.
-	After  *After  `json:"after,omitempty"`
-	Glow   *Glow   `json:"glow,omitempty"`
-	Leaves *Leaves `json:"leaves,omitempty"`
+	After  *SmallSpots `json:"after,omitempty"`
+	Glow   *Glow       `json:"glow,omitempty"`
+	Leaves *Leaves     `json:"leaves,omitempty"`
 }
 
 // Ward is a shield of embers round a keeper (#371, S3): it takes the

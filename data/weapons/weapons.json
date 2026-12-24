@@ -370,7 +370,7 @@
           "change": {"self": true, "spot": {"range_blocks": null, "at_self": true, "follow": {"who": "user"}}}},
           {"id": "late_bloom", "skill": "ring_of_embers", "name": "Late Bloom",
           "line": "Little heals first, then one great big one!",
-          "change": {"spot": {"heal": 2, "end": {"heal": 20}}}}
+          "change": {"spot": {"heal": 2, "end": {"heal": 22}}}}
         ],
         [
           {"id": "pass_it_on", "skill": "warm_glow", "name": "Pass It On",
