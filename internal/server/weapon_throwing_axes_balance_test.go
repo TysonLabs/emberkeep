@@ -197,7 +197,7 @@ func TestThrowingAxesBalanceInTheRing(t *testing.T) {
 // one of Sidestep Toss with the whistle that calls its cleavers home.
 func TestThrowingAxesBalanceOfTheTwists(t *testing.T) {
 	t.Parallel()
-	bare := bareFights(t, 6)
+	bare := bareFights(t, 48) // with fewer, luck or how a processor rounds decides
 	w := combat.Of(progress.ThrowingAxes)
 	for at := range progress.Perks {
 		t.Run(w.Twists[at][0].ID, func(t *testing.T) {

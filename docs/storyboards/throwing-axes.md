@@ -54,7 +54,7 @@ beat the practice boss, and a ring of small enemies, within 15% of the Bow. The 
 - **Tea Tray** takes 9. A shot that bounces off the tray takes 10 from who threw it. The tray stops shots from all sides.
 - **Butterfingers** takes 16 from each enemy within 2.5 of a dropped cleaver.
 - **Toss the Salad** takes 7 each. **Coat Hooks** takes 5 each.
-- **Dinner Gong** rings where the pan stops, even when it hit nobody. The gong takes 3 more.
+- **Dinner Gong** rings where the pan stops, even when it hit nobody. The gong takes 1 more.
 - **And the Kitchen Sink**: the ring at the end goes from 6 to 9. The sink falls for 0.8 s, 5 blocks ahead of you.
 
 Not built: the pan does not fly home, and the third cleaver is not caught on the hat. The sounds wait for the sound engine.
