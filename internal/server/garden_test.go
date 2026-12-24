@@ -23,7 +23,7 @@ const garden = "elementals_garden"
 // out.
 func arenaServer(t *testing.T) (*Server, *client, *run) {
 	t.Helper()
-	s, err := New(Config{Seed: 7, Capacity: 2, OpenEnd: true, SkipTo: 99})
+	s, err := New(Config{Seed: 7, Capacity: 2, AllWeapons: true, OpenEnd: true, SkipTo: 99})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +219,7 @@ func s0() *dungeon.Tier { return dungeon.Built() }
 
 func TestTheBossComesOutWithItsSeedlings(t *testing.T) {
 	t.Parallel()
-	s, err := New(Config{Seed: 7, Capacity: 1, OpenEnd: true, SkipTo: 99})
+	s, err := New(Config{Seed: 7, Capacity: 1, AllWeapons: true, OpenEnd: true, SkipTo: 99})
 	if err != nil {
 		t.Fatal(err)
 	}

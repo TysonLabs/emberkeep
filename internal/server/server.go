@@ -58,9 +58,10 @@ type Config struct {
 	// server.
 	OpenEnd bool
 	SkipTo  int
-	// Lessons starts new keepers with no weapon, to get their first from
-	// Pip, as LessonsFirst does for every server (unlock.go, #466).
-	Lessons bool
+	// AllWeapons starts new keepers with the four basic weapons, without
+	// Pip's Lessons (unlock.go, #467): for tests, pictures and
+	// measurements. A game or a server for players leaves it false.
+	AllWeapons bool
 	// Quests are the quests to play, nil for the game's (quest.Built, #462):
 	// for tests and tools with quests of their own.
 	Quests *quest.Book
@@ -261,9 +262,9 @@ type Server struct {
 	dungeons    []*run
 	dungeonTier *dungeon.Tier
 	// openEnd and skipTo are Config's.
-	openEnd bool
-	skipTo  int
-	lessons bool // Config's (unlock.go)
+	openEnd    bool
+	skipTo     int
+	allWeapons bool // Config's (unlock.go)
 	// The quests (#462): the book played by, nil for the game's; the fights
 	// and the set pieces that go on now; the set pieces' blocks, by id, once
 	// made; and when the quests were last looked at and are next.
@@ -327,7 +328,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, quests: c.Quests, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil

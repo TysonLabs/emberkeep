@@ -68,7 +68,7 @@ func TestSkipToStepGivesWhatTheQuestsBeforeGive(t *testing.T) {
 		t.Fatal(errs)
 	}
 	book.Quest("late_book").Rewards.Keepsake = "night_light"
-	s, err := New(Config{Seed: 7, Capacity: 1, Lessons: true})
+	s, err := New(Config{Seed: 7, Capacity: 1})
 	if err != nil {
 		t.Fatal(err)
 	}

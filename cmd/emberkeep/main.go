@@ -276,6 +276,7 @@ func main() {
 		os.Exit(2)
 	}
 	startPlayers = *players
+	startArmed = *screenshot != "" || *bench != 0 || *fight
 	if !math.IsNaN(startY) && !(startY >= 0 && startY < world.WorldSizeY) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -y must be from 0 to %d\n", world.WorldSizeY-1)
 		os.Exit(2)
@@ -1815,6 +1816,10 @@ var showPlot bool
 
 // startPlayers is how many players' hexagons are placed at the start.
 var startPlayers = 1
+
+// startArmed gives the keeper of the game's own server the four basic weapons,
+// without Pip's Lessons: for a picture, a measurement and -fight.
+var startArmed bool
 
 // startY, unless it is NaN, is the height the player starts at, in the
 // first free place at or above it: inside a cavern (#368). startFace, if
