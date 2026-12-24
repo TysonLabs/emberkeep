@@ -62,7 +62,7 @@ func table(shapes []shape) ([]byte, error) {
 
 The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: %d pieces of 3 cm voxels in
 `+"`data/pieces`"+`, %d models that are too large or too round for a piece in `+"`models/props`"+`, and %d icons in `+"`cmd/emberkeep/art/quest`"+`. They are
-drawn by code. **Nothing in the game places them or shows them yet.**
+drawn by code. Those of quests 7 to 17 are in the game: `+"`data/questprops`"+` says where each is used.
 
 - A prop's `+"`model`"+` in a quest file ([Quests](../quests.md)) can be a name from this table. Every one starts with `+"`quest_`"+`.
 - **Size** and **anchor** are in voxels, 16 to a block unless the table says other. A front faces south. Every piece is passable.

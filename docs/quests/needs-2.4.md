@@ -43,23 +43,17 @@ What B and C can use, and what A still wants of them:
 
 ## B. Steps, things and places
 
-Files: `more_things.go`, `quest_props.go`, `quest_place.go`, `quest_walk.go` (the chase) in `internal/server`; `quest_props*.go`, `quest_marks*.go` in `cmd/emberkeep`; `data/questprops`.
+Built: the steps, the looks of all things and the robots that play them
+([Quests](../quests.md), "What a thing does by itself", "The key" and "How a thing looks").
 
-| What | Field | Quests |
+Left to A and C, as it is in their files:
+
+| What | Whose | Quests |
 |---|---|---|
-| The Keep's own keys, locks, doors and levers: draw no second one, and one that is found or open is done | `keep` on a prop | 7, 8 |
-| The mark is on the lever or the lock until the way is open | `behind` on a spot | 8 |
-| One glowing spot at a time | `use.one_by_one` | 8, 9, 17 |
-| A ring closes: a press as it closes counts. In 8 a wrong one is a "clonk" and after three the glow waits; in 9 it counts too. It works with the sound off | `use.beat` | 8, 9 |
-| Hold the key, or press it again and again | `use.hold` | 11 |
-| Mirrors that throw a ray on stars, slower near the right place | `use.aim`, `mirrors` | 16 |
-| Each book flies its own way; a carrot that creeps after who does not look; a pepper that sneezes, then sits dizzy | `does` on a spot | 7, 13 |
-| Any of some places; past some places in a row; 5 jumps; stand still | `go.any`, `through`, `jumps`, `still` | 9, 10, 17 |
-| Turn a brick until it fits. Carried asleep on the arm; a boot that is worn, and hops | `carry.turns`, `flip`, `how` | 14, 15 |
-| Hint 2 does something: the next book lands (7), the metal stays bright (8), every press counts (9), all mirrors but one lock (16) | | 7 to 9, 16 |
-| A wrong guess does something small: a book falls and `shelves_wrong` is said, a statue does nothing, very well | `NoteQuestAgain` | 7, 10, 12 |
-| The lamp and the bread of the Causeway stand on its floor, which is not at one height in every land: put a thing on the floor under it | | 17 |
-| How each thing looks, scenery too: `models/props` and 271 pieces are there ([Props](props.md)), and no file in `data/questprops` names them. The big models need a way to be drawn. A look for each spot is there (`spot`) | | 7 to 17 |
+| The onion and the smallest sproutling walk, with the rest of their families | A (`people`) | 13, 14 |
+| The three doors that the levers open: only the levers are props. The portraits, doors, levers, wardrobe and bookcase have their backs to the south wall: they look north | C (`doors`, the scene) | 12 |
+| The ray lamp stands 4 blocks west of the first mirror, and the stars look north to the mirrors | C (the scene) | 16 |
+| The friends' own drum squares: a press counts for the party, and each could have one | C (`own`) | 9 |
 
 ## C. Scenes, fights, order and rewards
 

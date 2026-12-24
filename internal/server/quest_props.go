@@ -24,7 +24,13 @@ const (
 )
 
 // questHand is the thing a keeper carries.
-type questHand struct{ questThing }
+type questHand struct {
+	questThing
+	// turn is how many quarters it is turned, and flip that it is upside
+	// down (quest_turn.go).
+	turn int
+	flip bool
+}
 
 // questHop is a thing that hops away from a keeper.
 type questHop struct {
@@ -42,6 +48,7 @@ const (
 	propTaken           // found, or caught: it is away after
 	propBrought         // carried or matched: it is where it goes after
 	propUsed            // used where it is, and done after
+	propAimed           // a mirror, that is turned (quest_aim.go)
 )
 
 // uses says what a step does with a prop, and for a thing that is brought
@@ -54,6 +61,8 @@ func uses(st *quest.Step, prop string) (stepUse, quest.Place) {
 		return propBrought, st.Carry.To
 	case st.Use != nil && st.Use.Prop == prop, st.Order != nil && st.Order.Prop == prop:
 		return propUsed, quest.Place{}
+	case st.Use != nil && st.Use.Aim == prop && prop != "":
+		return propAimed, quest.Place{}
 	case st.Scene != nil && st.Scene.Mends != nil && st.Scene.Mends.Prop == prop:
 		return propUsed, quest.Place{} // mended where it stands (quest_mends.go)
 	case st.Match != nil:
@@ -73,6 +82,9 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 	var out []proto.QuestProp
 	for i := range v.q.Props {
 		pr := &v.q.Props[i]
+		if pr.Keep != "" {
+			continue // the Keep has one (quest_keep.go)
+		}
 		if moved, is := s.peopleProps(p, v, pr); is {
 			out = append(out, moved...)
 			continue
@@ -112,7 +124,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 					if n > v.q.Steps[k].Of() || v.q.Steps[k].Match != nil && n > 1 {
 						continue
 					}
-					here, ok = s.brought(p, v.q, scene, to, n)
+					here, ok = s.brought(p, v.q, scene, to, n+v.q.Steps[k].Shares(pr.ID))
 					e.State, e.Pos = proto.PropDone, here.at
 				case use == propUsed:
 					if o := v.q.Steps[k].Order; o == nil || slices.Contains(o.Spots, n) {
@@ -126,6 +138,11 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			}
 			done := slices.Contains(v.e.Marks, pr.Mark(n)) || s.isMended(p, v, pr.ID, n)
 			switch {
+			case v.s.Chase != nil && runaways(v):
+				if done || !s.runawayAt(p, v, n, &e) {
+					continue
+				}
+				here.in, ok = p.in, true
 			case v.s.Chase != nil:
 				if n > 1 || p.q.walk == nil || p.q.walk.key != v.key() {
 					continue
@@ -137,13 +154,14 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			case done && use == propTaken:
 				continue
 			case done && use == propBrought:
-				here, ok = s.brought(p, v.q, scene, to, n)
+				here, ok = s.brought(p, v.q, scene, to, n+v.s.Shares(pr.ID))
 				e.State, e.Pos = proto.PropDone, here.at
 			case done:
 				e.State = proto.PropDone
 			case p.q.hand != nil && p.q.hand.questThing == t:
 				here, ok = questSpot{in: p.in}, true
 				e.State, e.Who, e.Pos = proto.PropCarried, p.number, p.pos
+				e.Yaw, e.Flip = float64(p.q.hand.turn)*math.Pi/2, p.q.hand.flip
 			default:
 				if o := s.carrier(p, v, t); o != nil {
 					here, ok = questSpot{in: p.in}, true
@@ -154,6 +172,13 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 				} else if h := p.q.hops[t]; h != nil {
 					here, ok = questSpot{in: p.in}, true
 					e.Pos, e.Yaw = h.at, h.yaw
+				} else if v.s.Match != nil && s.hadBefore(v, pr.ID) {
+					// It came along: it waits by the place it goes to.
+					here, ok = s.brought(p, v.q, scene, to, 2+v.s.Shares(pr.ID))
+					e.Pos = here.at
+				}
+				if !s.moreProp(p, v, pr, n, &e) {
+					continue // quest_more.go
 				}
 			}
 			if ok && here.in == p.in {
@@ -179,6 +204,9 @@ func (s *Server) brought(p *player, q *quest.Quest, scene string, to quest.Place
 // carrier gives the friend who shares a keeper's step and has one of its
 // things in hand, or nil.
 func (s *Server) carrier(p *player, v questView, t questThing) *player {
+	if c := v.s.Carry; c != nil && c.How == "worn" {
+		return nil // there is one for each keeper
+	}
 	for _, o := range partyOf(p) {
 		if o.q.hand != nil && o.q.hand.questThing == t && s.shares(p, o, v) {
 			return o
@@ -213,6 +241,9 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 		return false
 	}
 	t := questThing{r.Quest, r.Prop, r.Spot}
+	if did, ok := s.doMore(p, v, r); ok {
+		return did // quest_more.go
+	}
 	if r.Act == proto.PropPut {
 		return p.q.hand != nil && p.q.hand.questThing == t && isNear(p.pos, r.At, questThrow) && s.putDown(p, v)
 	}
@@ -237,7 +268,7 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 		if p.q.hand != nil {
 			s.dropThing(p) // one thing at a time
 		}
-		p.q.hand = &questHand{t}
+		p.q.hand = &questHand{questThing: t}
 		delete(p.q.dropped, t)
 		delete(p.q.hops, t)
 		if p.q.key == v.key() {
@@ -272,13 +303,17 @@ func (s *Server) putDown(p *player, v questView) bool {
 	if s.deliver(p, v) {
 		return true
 	}
+	if s.offPlace(p, v) {
+		s.wrongGuess(p, v, p.q.hand.prop, p.q.hand.spot) // it wants turning, and stays in hand
+		return true
+	}
 	if v.s.Match != nil {
 		for _, m := range v.s.Match.Pairs {
 			at, ok := s.questPlace(p, v.q, v.q.SceneOf(v.i), m.To)
 			if ok && at.in == p.in && isNear(p.pos, at.at, at.reach) {
-				h := p.q.hand
-				p.q.hand = nil
-				s.wrongOne(p, v, quest.Did{What: quest.DidBring, Prop: h.prop, Spot: h.spot})
+				h := *p.q.hand
+				p.q.hand = nil // it is at its own place again
+				s.wrongGuess(p, v, h.prop, h.spot)
 				return true
 			}
 		}
@@ -300,7 +335,7 @@ func (s *Server) deliver(p *player, v questView) bool {
 	if on, given := s.giveRound(p, v, to); on {
 		return given || len(p.q.talks) > 0 // it stays in hand while one of them speaks
 	}
-	if !s.isAt(p, v, to) {
+	if !s.isAt(p, v, to) || !s.fitsIn(p, v) {
 		return false
 	}
 	p.q.hand = nil

@@ -78,6 +78,7 @@ func TestTheGroundOfTheKeep(t *testing.T) {
 		{"a little high", at(quest.InKeep, -120, 3, 84), "over the floor", true},
 		{"on the sand of the grounds", at(quest.InGrounds, 96.5, 8, 88.5), "", false},
 		{"past the grounds' wall", at(quest.InGrounds, 130, 8, 96), "no keeper can walk", false},
+		{"over the floor of the Causeway", at(quest.InKeep, 0, -98, 288), "", false},
 		{"at the hearth", quest.Place{In: quest.InHearth}, "", false},
 		{"off the keeper's land", at(quest.InHearth, 200, 0, 0), "own land ends", false},
 	} {

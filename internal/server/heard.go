@@ -19,6 +19,9 @@ func (s *Server) motion(p *player, r proto.Motion) {
 	if (r.What != proto.MotionJump && r.What != proto.MotionLand) || !finite(r.Force) || p.down {
 		return
 	}
+	if r.What == proto.MotionJump {
+		s.questJump(p)
+	}
 	s.tell(p, proto.Motioned{Who: p.number, What: r.What, Force: max(0, min(1, r.Force)), Pos: p.pos, At: s.now})
 }
 

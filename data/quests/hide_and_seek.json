@@ -13,7 +13,7 @@
     {"id": "feet_banner", "name": "the banner with feet", "model": "banner_feet", "spots": [{"place": {"in": "keep", "at": [-40, 32, 66]}}]},
     {"id": "giggle_barrel", "name": "the barrel that giggles", "model": "barrel_child", "spots": [{"place": {"in": "keep", "at": [-80, 32, 40]}}]},
     {"id": "bucket_statue", "name": "the statue with a bucket", "model": "statue_child_bucket", "spots": [{"place": {"in": "keep", "at": [-125, 32, -70]}}]},
-    {"id": "stone_statue", "name": "a stone statue", "model": "statue_child", "spots": [{"place": {"in": "keep", "at": [-122, 32, -76]}}, {"place": {"in": "keep", "at": [-127, 32, -66]}}]},
+    {"id": "stone_statue", "name": "a stone statue", "model": "statue_child", "spots": [{"place": {"in": "keep", "at": [-122, 32, -76]}, "does": "does_nothing"}, {"place": {"in": "keep", "at": [-127, 32, -66]}, "does": "does_nothing"}]},
     {"id": "hiding_place", "name": "a place with a painted hand", "model": "hiding_place_hand", "spots": [{"place": {"in": "keep", "at": [-128, 32, -60]}}, {"place": {"in": "keep", "at": [-131, 32, -56]}}, {"place": {"in": "keep", "at": [-132, 32, -63]}}]},
     {"id": "sling_part", "name": "a thing for the sling", "model": "sling_part", "spots": [{"place": {"in": "keep", "at": [-76, 32, -168]}}, {"place": {"in": "keep", "at": [-70, 32, -168]}}, {"place": {"in": "keep", "at": [-73, 32, -170]}}]}
   ],

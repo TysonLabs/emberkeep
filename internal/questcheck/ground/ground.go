@@ -53,6 +53,10 @@ func New() (*Ground, error) {
 	return g, nil
 }
 
+// floorFinds is how far down the server looks for the floor of a thing on the
+// Causeway or a road, in blocks (quest_place.go).
+const floorFinds = 12
+
 // landRound is how much of the land round the Keep the walk has, in blocks.
 const landRound = 16
 
@@ -220,7 +224,11 @@ func (g *Ground) Look(p quest.Place) (wrong string, advice bool) {
 	if !k.near(at, p.Reach()) {
 		return fmt.Sprintf("no keeper can walk to within %g blocks of it", p.Reach()), false
 	}
-	if h := k.hangs(at); h > up {
+	h := k.hangs(at)
+	if p.In == quest.InKeep && h <= floorFinds && math.Hypot(p.At[0], p.At[2]) > float64(keep.MustShipped().Crag.Radius) {
+		return "", false // outside the Crag the server puts it on the floor under it
+	}
+	if h > up {
 		return fmt.Sprintf("it hangs %.0f blocks over the floor", h), true
 	}
 	return "", false

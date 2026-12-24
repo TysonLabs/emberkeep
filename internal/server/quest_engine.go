@@ -76,6 +76,8 @@ type questing struct {
 	leftAt float64
 	homeAt float64
 
+	more questMore // what the steps of 2.4 keep (quest_more.go)
+
 	room    [3]int // a cell of the room they built, as last found
 	checked float64
 }
@@ -218,7 +220,7 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 	case quest.Again, quest.Counted:
 		note.Note, note.Count = proto.NoteQuestCounted, n.Count
 		if out == quest.Again {
-			note.Note = proto.NoteQuestAgain
+			note.Note, note.Prop, note.Spot = proto.NoteQuestAgain, d.Prop, d.Spot
 		}
 		if had, of, ok := v.s.RoundOf(n, p.journal); ok {
 			note.Count, note.Of = had, of
@@ -488,14 +490,13 @@ func (s *Server) questKeeper(p *player, dt float64) {
 // questWatch looks for what a step wants and no request says: that the keeper
 // is somewhere, holds something or has built something.
 func (s *Server) questWatch(p *player, v questView, dt float64) {
+	s.watchMore(p, v, dt) // quest_more.go
 	switch {
 	case v.s.Go != nil:
-		if s.isAt(p, v, v.s.Go.To) {
-			s.credit(p, v, quest.Did{What: quest.DidReach})
-		}
+		s.goes(p, v, dt)
 	case v.s.Follow != nil:
 		s.walkWith(p, v, dt)
-	case v.s.Chase != nil:
+	case v.s.Chase != nil && !runaways(v):
 		s.runAway(p, v, dt)
 	case v.of != p:
 	case v.s.WearOrHold != nil:

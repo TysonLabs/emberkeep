@@ -45,7 +45,7 @@ func (v *validation) quests(files fs.FS, tier *dungeon.Tier) []error {
 }
 
 // questProps checks how the things of the quests look (#467, docs/quests.md):
-// that each piece is the folder's, or the game's.
+// that each piece is the folder's, or the game's, or one of models/props.
 func (v *validation) questProps(files fs.FS) []error {
 	models, err := questprop.Load(files)
 	if err != nil {
@@ -54,9 +54,11 @@ func (v *validation) questProps(files fs.FS) []error {
 	var errs []error
 	for id, m := range models {
 		for _, p := range slices.Concat(m.Here, m.Done) {
-			name := detail.PiecesDir + "/" + p.Piece + ".json"
-			if _, err := fs.Stat(data.Pieces, name); err != nil && !v.has(name) {
-				errs = append(errs, fmt.Errorf("%s: %s: there is no piece %q", questprop.Dir, id, p.Piece))
+			for _, piece := range p.Names() {
+				name := detail.PiecesDir + "/" + piece + ".json"
+				if _, err := fs.Stat(data.Pieces, name); err != nil && !v.has(name) && !questprop.IsShape(piece) {
+					errs = append(errs, fmt.Errorf("%s: %s: there is no piece %q", questprop.Dir, id, piece))
+				}
 			}
 		}
 	}

@@ -1,0 +1,168 @@
+{
+  "$schema_version": 1,
+  "note": "How the things of quests 7 to 11 look (#467, docs/quests.md): names of data/pieces or models/props, at voxels from the thing's own place, 16 to a block. docs/quests/props.md has them all.",
+  "models": {
+    "brazier_giant": {
+      "word": "Light",
+      "here": [
+        {"piece": "weeds_brazier_cold"}
+      ],
+      "done": [
+        {"piece": "weeds_brazier_lit"},
+        {"piece": "weeds_brazier_flames", "at": [0, 40, 0]}
+      ]
+    },
+    "book_flying": {
+      "here": [
+        {"piece": "quest_book_ship", "spot": 1},
+        {"piece": "quest_book_ship_fly_up", "when": "moves", "frames": ["quest_book_ship_fly_down"], "spot": 1},
+        {"piece": "quest_book_pie", "spot": 2},
+        {"piece": "quest_book_pie_fly_up", "when": "moves", "frames": ["quest_book_pie_fly_down"], "spot": 2},
+        {"piece": "quest_book_moon", "spot": 3},
+        {"piece": "quest_book_moon_fly_up", "when": "moves", "frames": ["quest_book_moon_fly_down"], "spot": 3},
+        {"piece": "quest_book_frog", "spot": 4},
+        {"piece": "quest_book_frog_fly_up", "when": "moves", "frames": ["quest_book_frog_fly_down"], "spot": 4},
+        {"piece": "quest_book_crown", "spot": 5},
+        {"piece": "quest_book_crown_fly_up", "when": "moves", "frames": ["quest_book_crown_fly_down"], "spot": 5}
+      ],
+      "done": []
+    },
+    "book_as_big_as_a_door": {
+      "word": "Wake",
+      "here": [
+        {"piece": "quest_book_cat_asleep_in", "frames": ["quest_book_cat_asleep_in", "quest_book_cat_asleep_out", "quest_book_cat_asleep_out"]}
+      ],
+      "done": []
+    },
+    "book_ship": {"here": [{"piece": "quest_book_ship"}], "done": [{"piece": "quest_book_ship", "at": [0, 20, 7]}]},
+    "shelf_ship": {"scenery": true, "here": [{"piece": "quest_shelf_ship"}]},
+    "book_pie": {"here": [{"piece": "quest_book_pie"}], "done": [{"piece": "quest_book_pie", "at": [0, 20, 7]}]},
+    "shelf_pie": {"scenery": true, "here": [{"piece": "quest_shelf_pie"}]},
+    "book_moon": {"here": [{"piece": "quest_book_moon"}], "done": [{"piece": "quest_book_moon", "at": [0, 20, 7]}]},
+    "shelf_moon": {"scenery": true, "here": [{"piece": "quest_shelf_moon"}]},
+    "book_frog": {"here": [{"piece": "quest_book_frog"}], "done": [{"piece": "quest_book_frog", "at": [0, 20, 7]}]},
+    "shelf_frog": {"scenery": true, "here": [{"piece": "quest_shelf_frog"}]},
+    "book_crown": {"here": [{"piece": "quest_book_crown"}], "done": [{"piece": "quest_book_crown", "at": [0, 20, 7]}]},
+    "shelf_crown": {"scenery": true, "here": [{"piece": "quest_shelf_crown"}]},
+    "book_cat": {"here": [{"piece": "quest_book_cat"}], "done": [{"piece": "quest_book_cat", "at": [0, 8, 12]}]},
+    "shelf_cat": {"scenery": true, "here": [{"piece": "quest_shelf_cat"}]},
+    "book_egg_care": {
+      "word": "Open",
+      "here": [
+        {"piece": "quest_book_eggs"}
+      ],
+      "done": [
+        {"piece": "quest_book_eggs_open"},
+        {"piece": "quest_library_card", "at": [0, 8, -14]}
+      ]
+    },
+    "furnace_giant": {"word": "Light", "here": [{"piece": "quest_furnace_cold"}], "done": [{"piece": "quest_furnace_lit"}]},
+    "anvil_giant": {
+      "scenery": true,
+      "here": [
+        {"piece": "quest_anvil_great"},
+        {"piece": "quest_hammer_rope", "at": [-84, 8, 0]},
+        {"piece": "quest_trough_tsss", "at": [112, 0, 24]},
+        {"piece": "quest_order_spike", "at": [52, 48, 0], "from": "an_axe"}
+      ]
+    },
+    "iron_glow": {
+      "word": "Hit",
+      "here": [
+        {"piece": "quest_metal_warm", "at": [0, 48, 0]},
+        {"piece": "quest_metal_gold", "at": [0, 48, 0], "when": "ready"}
+      ],
+      "done": [
+        {"piece": "quest_spoon_one", "at": [-16, 48, 0], "spot": 3, "until": "big_iron"}
+      ]
+    },
+    "iron_glow_big": {
+      "word": "Hit",
+      "here": [
+        {"piece": "quest_metal_warm", "at": [0, 48, 0]},
+        {"piece": "quest_metal_gold", "at": [0, 48, 0], "when": "ready"}
+      ],
+      "done": [
+        {"piece": "quest_spoon_two", "at": [-16, 0, 72], "spot": 3},
+        {"piece": "quest_spoon_three", "at": [-16, 48, 16], "spot": 6}
+      ]
+    },
+    "iron_sledge": {"word": "Pull", "held": "behind", "here": [{"piece": "quest_iron_sledge"}], "done": []},
+    "note_giant": {"here": [{"piece": "quest_note_big"}, {"piece": "quest_note_folded", "when": "held"}], "done": [{"piece": "quest_note_big"}]},
+    "note_giant_signed": {"here": [{"piece": "quest_note_signed_tick"}, {"piece": "quest_note_folded", "when": "held"}], "done": [{"piece": "quest_note_signed_tick"}]},
+    "lantern_giant": {"scenery": true, "here": [{"piece": "weeds_stair_lantern"}]},
+    "square_gold": {"word": "Drum on", "here": [{"piece": "builds_hearth_cushion_gold", "times": 2}], "done": []},
+    "parade_flag": {
+      "scenery": true,
+      "here": [
+        {"piece": "quest_parade_flag_one", "spot": 1},
+        {"piece": "quest_parade_flag_two", "spot": 2},
+        {"piece": "quest_parade_flag_three", "spot": 3}
+      ]
+    },
+    "letter_giant": {
+      "word": "Pull out",
+      "here": [
+        {"piece": "quest_war_drum"},
+        {"piece": "quest_letter_sealed", "at": [0, 30, 0]}
+      ],
+      "done": [
+        {"piece": "quest_war_drum"},
+        {"piece": "quest_letter_captain", "at": [0, 32, 0]}
+      ]
+    },
+    "banner_feet": {
+      "word": "Look behind",
+      "here": [
+        {"piece": "quest_banner_feet_a", "frames": ["quest_banner_feet_a", "quest_banner_feet_a", "quest_banner_feet_b"]}
+      ],
+      "done": [
+        {"piece": "quest_banner_lifted", "at": [0, 38, 0]}
+      ]
+    },
+    "barrel_child": {"word": "Look in", "here": [{"piece": "quest_barrel_giggle"}], "done": [{"piece": "quest_barrel_giant"}]},
+    "statue_child_bucket": {
+      "word": "Tap",
+      "here": [
+        {"piece": "quest_statue_giggle_a", "frames": ["quest_statue_giggle_a", "quest_statue_giggle_a", "quest_statue_giggle_b"]}
+      ],
+      "done": []
+    },
+    "statue_child": {"word": "Tap", "scenery": true, "here": [{"piece": "quest_statue_child_up", "spot": 1}, {"piece": "quest_statue_child_hide", "spot": 2}]},
+    "hiding_place_hand": {"scenery": true, "here": [{"piece": "quest_sign_hide_hand"}]},
+    "sling_part": {
+      "here": [
+        {"piece": "quest_shoelace", "spot": 1},
+        {"piece": "quest_sock_toe", "spot": 2},
+        {"piece": "quest_coat_button", "spot": 3},
+        {"piece": "quest_toy_box_giant", "at": [0, 0, -40], "spot": 2}
+      ],
+      "done": [
+        {"piece": "quest_toy_box_giant", "at": [0, 0, -40], "spot": 2}
+      ]
+    },
+    "note_square_blue": {"word": "Open", "here": [{"piece": "quest_book_pressed_note"}], "done": []},
+    "rag_mouse": {"here": [{"piece": "quest_mister_cheese"}, {"piece": "quest_mister_cheese", "when": "held"}], "done": [{"piece": "quest_mister_cheese"}]},
+    "note_circle_white": {"word": "Hit", "here": [{"piece": "quest_anvil_great"}], "done": [{"piece": "quest_anvil_great"}, {"piece": "quest_note_circle", "at": [0, 60, 0]}]},
+    "bell_sock": {
+      "word": "Pull at",
+      "here": [
+        {"piece": "quest_bell_great", "at": [0, 56, 0]},
+        {"piece": "quest_bell_clapper_sock", "at": [0, 30, 0]}
+      ],
+      "done": [
+        {"piece": "quest_bell_great", "at": [0, 56, 0]},
+        {"piece": "quest_bell_clapper", "at": [0, 30, 0]},
+        {"piece": "quest_sock_giant", "at": [30, 0, 20]}
+      ]
+    },
+    "bell_rope": {
+      "word": "Pull",
+      "here": [
+        {"piece": "quest_bell_rope_square", "at": [0, 14, 0], "spot": 1},
+        {"piece": "quest_bell_rope_circle", "at": [0, 14, 0], "spot": 2},
+        {"piece": "quest_bell_rope_star", "at": [0, 14, 0], "spot": 3}
+      ]
+    }
+  }
+}

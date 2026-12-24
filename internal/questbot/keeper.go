@@ -49,6 +49,8 @@ type keeper struct {
 	built   bool    // its house stands
 	pours   float64 // when it may put its healing circle down again (mend.go)
 
+	clock float64 // the server's time less the robot's, from the last note
+
 	danger   proto.WindUp // the last danger shape, and until when it matters (dodge.go)
 	dangerTo float64
 }
@@ -118,6 +120,7 @@ func (k *keeper) hear() {
 				k.props[thingOf{e.Prop, e.Spot}] = e
 			}
 		case proto.CastAt:
+			k.clock = e.At - k.p.now
 			k.cast[e.Who] = e
 		case proto.TalkOpened:
 			if !e.Small {
@@ -128,6 +131,7 @@ func (k *keeper) hear() {
 				k.rewards++
 			}
 		case proto.QuestNote:
+			k.clock = e.At - k.p.now
 			k.note(e)
 		case proto.Thing:
 			if e.Kind != proto.Dummy {
@@ -357,8 +361,11 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindChoose:
 		k.talkTo(s.Choose.Who)
 	case quest.KindGo:
-		k.toMark(near)
+		k.goes(s.Go)
 	case quest.KindFind:
+		if k.opens(s.Find.Prop) {
+			return
+		}
 		k.touch(s.Find.Prop, 0, proto.PropTake)
 	case quest.KindUse:
 		if s.Use.Hit != nil && k.p.now-k.stepAt < strikeFor {
@@ -369,12 +376,22 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			k.call(s.Use.Prop)
 			return
 		}
+		if s.Use.Aim != "" {
+			k.turnMirrors(s.Use)
+			return
+		}
+		if k.opens(s.Use.Prop) || k.inTime(s.Use) {
+			return // steps.go
+		}
 		k.touch(s.Use.Prop, 0, proto.PropUse)
 	case quest.KindOrder:
 		if n := len(e.Marks); n < len(s.Order.Spots) {
 			k.touch(s.Order.Prop, s.Order.Spots[n], proto.PropUse)
 		}
 	case quest.KindCarry:
+		if k.opens(s.Carry.Prop) || k.leads(s.Carry) || k.turns(s.Carry) {
+			return // steps.go
+		}
 		k.bring(s.Carry.Prop, func() ([3]float64, bool) {
 			if len(k.marks()) > 0 {
 				return k.marks()[0], true
@@ -411,6 +428,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			k.toMark(near)
 		}
 	case quest.KindChase:
+		if k.runsAfter(s.Chase) {
+			return // steps.go
+		}
 		if s.Chase.Prop != "" {
 			k.touch(s.Chase.Prop, 0, proto.PropTake)
 		} else {

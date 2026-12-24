@@ -2198,6 +2198,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.pressTab() // at a secret of the Keep, Tab uses it (#444)
 			}
+			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyTab), float64(rl.GetFrameTime())) // #467
 			// P, I and K open Character, Inventory and Talents & Abilities,
 			// and close them (#337). They do nothing while a name is typed,
 			// with the game menu open, or on a Sparring or dungeon screen.
@@ -2437,7 +2438,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
-		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
+		sc.telegraphs, sc.telegraphNow = append(g.telegraphs(now), g.questDangers()...), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now

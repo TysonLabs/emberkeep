@@ -101,6 +101,8 @@ func total(fs []Foe) int {
 // Of gives how many things a step asks for: 1 for one that is done at once.
 func (s *Step) Of() int {
 	switch {
+	case s.Go != nil:
+		return s.Go.of()
 	case s.Find != nil:
 		return s.Find.Count
 	case s.Carry != nil:
@@ -144,7 +146,15 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 		}
 	case DidReach:
 		if s.Go != nil {
-			return e, StepDone
+			return s.reach(e, d.N)
+		}
+	case DidJump, DidStill:
+		if s.Go != nil {
+			return s.there(e, d.What)
+		}
+	case DidWrong:
+		if s.Match != nil || s.Find != nil || s.Use != nil || s.Carry != nil {
+			return e, Again
 		}
 	case DidTake:
 		if s.Find != nil && d.Prop == s.Find.Prop {
@@ -193,6 +203,9 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			return s.to(e, d.N)
 		}
 	case DidCatch:
+		if s.Chase != nil && d.Spot > 0 {
+			return s.mark(e, d) // each of them is caught once
+		}
 		if s.Chase != nil {
 			return s.to(e, e.Count+1)
 		}
@@ -322,7 +335,7 @@ func (q *Quest) mend(e Entry) Entry {
 	}
 	s := &q.Steps[i]
 	switch {
-	case s.Find != nil, s.Carry != nil, s.Use != nil, s.Order != nil, s.Match != nil:
+	case s.Find != nil, s.Carry != nil, s.Use != nil, s.Order != nil, s.Match != nil, s.Chase != nil && len(e.Marks) > 0:
 		var marks []string
 		for _, m := range e.Marks {
 			if q.wants(s, m, len(marks)) {
@@ -372,6 +385,8 @@ func (q *Quest) wants(s *Step, m string, n int) bool {
 		return any(s.Carry.Prop) || slices.Contains(s.Carry.Round, m)
 	case s.Use != nil:
 		return any(s.Use.Prop)
+	case s.Chase != nil:
+		return any(s.Chase.Prop)
 	case s.Order != nil:
 		return n < len(s.Order.Spots) && is(s.Order.Prop, s.Order.Spots[n])
 	case s.Match != nil:

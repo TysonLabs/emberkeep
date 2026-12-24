@@ -37,6 +37,18 @@ type Part struct {
 	// is gone at. "" is from the start, and to the end.
 	From  string `json:"from,omitempty"`
 	Until string `json:"until,omitempty"`
+	// When is the state it is there in (looks.go), and Nth the only thing of
+	// the step it is there for, as in "look at the third door"; 0 is all.
+	When string `json:"when,omitempty"`
+	Nth  int    `json:"nth,omitempty"`
+	// Frames are further names, shown one after the other after Piece, and
+	// Times how many times as large as it is made; 0 is once.
+	Frames []string `json:"frames,omitempty"`
+	Times  int      `json:"times,omitempty"`
+	// Fixed says that it stays as the thing turns, and Ray that the ray of
+	// the mirrors comes from it.
+	Fixed bool `json:"fixed,omitempty"`
+	Ray   bool `json:"ray,omitempty"`
 }
 
 // Model is how a thing looks: Here while it is still to do, or is scenery,
@@ -48,6 +60,15 @@ type Model struct {
 	// Scenery says that it only stands there: no step asks for it, and the
 	// checker of quests does not wonder at that.
 	Scenery bool `json:"scenery,omitempty"`
+	// Word is what the key says of it, before its name: "Knock on". "" is
+	// the word of the step.
+	Word string `json:"word,omitempty"`
+	// Held is how it goes with who brings it: "" as the step says, or
+	// "behind" them on a rope.
+	Held string `json:"held,omitempty"`
+	// Within says that it is part of what another thing already shows, and
+	// has no look of its own: Here is empty then.
+	Within bool `json:"within,omitempty"`
 }
 
 // Models are the models, by their names.
@@ -92,11 +113,11 @@ func Load(files fs.FS) (Models, error) {
 			if out[id] != nil {
 				return out, fmt.Errorf("%s: there are two models %q", name, id)
 			}
-			if m == nil || len(m.Here) == 0 {
-				return out, fmt.Errorf("%s: %s: here has no piece", name, id)
+			if m == nil || (len(m.Here) == 0) != m.Within {
+				return out, fmt.Errorf("%s: %s: here has no piece, and it is not within another", name, id)
 			}
 			for _, p := range slices.Concat(m.Here, m.Done) {
-				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 {
+				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 || p.Nth < 0 || p.Times < 0 || p.Times > 16 || !slices.Contains(states, p.When) {
 					return out, fmt.Errorf("%s: %s: %+v wants a piece, a turn from 0 to 3 and a spot from 1", name, id, p)
 				}
 			}
@@ -110,15 +131,24 @@ func Load(files fs.FS) (Models, error) {
 // 1, done or not, while the keeper is on step n, from 0. ok is false for a
 // model that is not here: it has a picture instead.
 func (m Models) Parts(q *quest.Quest, model string, spot int, done bool, n int) (parts []Part, ok bool) {
+	return m.Looks(q, model, Now{Spot: spot, Done: done, Step: n})
+}
+
+// Looks gives the pieces of a thing as it is now.
+func (m Models) Looks(q *quest.Quest, model string, now Now) (parts []Part, ok bool) {
 	is := m[model]
 	if is == nil {
 		return nil, false
 	}
-	all := is.Here
-	if done && is.Done != nil {
+	all, spot, n := is.Here, now.Spot, now.Step
+	if now.Done && is.Done != nil {
 		all = is.Done
 	}
+	named := now.State != "" && slices.ContainsFunc(all, func(p Part) bool { return p.When == now.State })
 	for _, p := range all {
+		if named != (p.When == now.State && now.State != "") || p.When != "" && !named || p.Nth != 0 && p.Nth != now.Nth {
+			continue
+		}
 		if p.Spot != 0 && p.Spot != spot || p.From != "" && n < q.Step(p.From) || p.Until != "" && n >= q.Step(p.Until) {
 			continue
 		}

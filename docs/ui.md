@@ -2329,7 +2329,17 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
   `carried`, `pin`, `pause`, `far`, `side` or `glow`. All but the last four use
-  quests made for the pictures (`quest_demo.go`), not the game's.
+  quests made for the pictures (`quest_demo.go`), not the game's. `ring`,
+  `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn` and `rope` show
+  steps of quests 7 to 17, and `looks` or `looks_done` with `-quest-looks QUEST`
+  every thing of a quest (`quest_demo_steps.go`).
+- **Things that want more than one press** (`quest_keys.go`,
+  `quest_marks_ring.go`; [Quests](quests.md#the-key)): a cream ring closes on
+  the thing and is gold and thicker while a press counts; a dark ring fills
+  with gold while the key is held, and the prompt says "(hold)"; the mirrors'
+  ray is cream. A picture to look at (`picture`) hangs under the objective.
+  With reduced motion the rings stay, as they are the rule of the step, and
+  wrong things do not shake.
 
 ### Dungeons
 

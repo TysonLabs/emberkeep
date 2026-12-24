@@ -152,6 +152,9 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 		put(s.wayIn(p, v), true)
 		return m
 	}
+	if s.moreMarks(p, v, put, place) {
+		return m // quest_more.go
+	}
 	if v.s.Marker != nil {
 		if at, ok := s.questPlace(p, v.q, scene, *v.s.Marker); ok && at.in == p.in {
 			place(*v.s.Marker)
