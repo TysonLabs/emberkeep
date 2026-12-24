@@ -815,24 +815,24 @@ func init() {
 // CheckIDs says whether no two weapons have a skill, a Twist or a mastery of
 // the same id.
 func CheckIDs(weapons map[progress.Type]*Weapon) error {
-	skills, twists := map[string]progress.Type{}, map[string]progress.Type{}
+	ids := map[string]progress.Type{}
 	for f := range progress.Types {
 		w := weapons[f]
 		if w == nil {
 			continue
 		}
 		for _, s := range w.Skills {
-			if of, ok := skills[s.ID]; ok {
-				return fmt.Errorf("%s: skill %q is a skill of %s too", WeaponFile(f), s.ID, of.ID())
+			if of, ok := ids[s.ID]; ok {
+				return fmt.Errorf("%s: skill %q is used by %s too", WeaponFile(f), s.ID, of.ID())
 			}
-			skills[s.ID] = f
+			ids[s.ID] = f
 		}
 		for at := range progress.TwistMastery + 1 {
 			for _, tw := range w.Choices(at) {
-				if of, ok := twists[tw.ID]; ok {
-					return fmt.Errorf("%s: twist %q is a twist of %s too", WeaponFile(f), tw.ID, of.ID())
+				if of, ok := ids[tw.ID]; ok {
+					return fmt.Errorf("%s: twist %q is used by %s too", WeaponFile(f), tw.ID, of.ID())
 				}
-				twists[tw.ID] = f
+				ids[tw.ID] = f
 			}
 		}
 	}
