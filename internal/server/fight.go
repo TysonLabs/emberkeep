@@ -365,8 +365,8 @@ func (s *Server) hit(p *player, b blow) {
 	if b.skill.SetsOff {
 		defer s.setOff(p, b.lands) // the marks it leaves too (#469)
 	}
-	if s.ownHit(p, b) {
-		return // a weapon's own part (#469)
+	if s.ownHit(p, b) || b.skill.Around > 0 && b.skill.Harm == 0 {
+		return // a weapon's own part, or a circle that is only for one (#469)
 	}
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)

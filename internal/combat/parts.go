@@ -6,7 +6,7 @@ import (
 )
 
 // The shared skill parts of #480 (docs/skills.md, "Shared parts"): each
-// new kind of skill once, as data in weapons.json, for the Twists and the
+// new kind of skill once, as data in data/weapons, for the Twists and the
 // new weapons to use. The reader checks them here, and the server does
 // them (internal/server/parts*.go). No skill of the built-in file uses one
 // yet.

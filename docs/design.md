@@ -373,7 +373,7 @@ Delver, Wright).
   is the best shot: tapping does about 6 harm a second, full draws
   about 13 (#366). Holding longer adds nothing, and letting go always
   shoots. The walk slows while drawing, as in any attack. The
-  numbers are in `data/weapons/weapons.json` (`draw`), to tune in the
+  numbers are in `data/weapons/bow.json` (`draw`), to tune in the
   playtest.
 - **The fire staff's Burning Ground is cast** (#342). After the spot is
   picked, the staff is raised over a cast bar of 0.7 s (the `staff-cast`

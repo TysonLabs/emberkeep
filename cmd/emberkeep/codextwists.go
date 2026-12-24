@@ -8,7 +8,7 @@ import (
 )
 
 // The Codex says what each Twist and mastery of a weapon does (#482), in the
-// same words as the choice screen: they are read from weapons.json, so the
+// same words as the choice screen: they are read from the weapon's file, so the
 // two never differ.
 
 // codexTwist is one skill with the Twists or masteries that change it.

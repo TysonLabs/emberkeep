@@ -1,6 +1,6 @@
 # Sounds for later releases
 
-Recipes and events for the twelve new weapons (#469) and for quests (#474, but for the voices). **Nothing plays them yet**: they are data that waits
+Recipes and events for the twelve new weapons (#469) and for quests (#474, but for the voices). **Nothing plays or checks them yet**: they are data that waits
 for the weapons, the quest engine and the director. **No person has heard them yet.** The formats are in [Sound](audio.md).
 
 ## The twelve weapons

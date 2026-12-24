@@ -56,7 +56,7 @@ type Weapon struct {
 
 // Twists are a weapon type's Twists (#477): at each of the four pick
 // levels one of two changes to a skill, and at MasteryLevel one mastery.
-// What each does is in weapons.json (combat.Twist). A pick may be changed
+// What each does is in data/weapons (combat.Twist). A pick may be changed
 // for free, at a hearth.
 type Twists struct {
 	// Picks are the picks at each pick level (Tuning.TwistLevels): 0 for

@@ -858,7 +858,7 @@ window.
     or `-frames-out` to see it grow.
   - The ability effects of `abilities.json` (#355), each played again
     and again as the game plays it, at the weapons' own speeds, sizes
-    and lives (`data/weapons/weapons.json`): `arrow` (the Bow's arrow
+    and lives (`data/weapons`): `arrow` (the Bow's arrow
     flies to the dummy and hits it), `bow-draw` (a full draw's star at
     the nock), `rain-of-arrows`, `burning-ground` (each on its circle
     round the dummy, for its whole life), `fire-bolt` (to the dummy),

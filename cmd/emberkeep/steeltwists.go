@@ -14,7 +14,7 @@ import (
 // which look each shape of a skill has. steeldraw.go draws the looks.
 
 // twistID names the Twist or mastery a number of proto.TwistLook is, by its
-// id in weapons.json, or "" for none.
+// id in data/weapons, or "" for none.
 func twistID(f progress.Type, look int) string {
 	if look <= 0 {
 		return ""

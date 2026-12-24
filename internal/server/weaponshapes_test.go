@@ -459,6 +459,18 @@ func TestAWeaponsOwnPart(t *testing.T) {
 	}
 }
 
+// A circle with no harm is there for an own part alone, at each turn of a held
+// skill too (Drum Roll).
+func TestACircleForAnOwnPartAlone(t *testing.T) {
+	t.Parallel()
+	r := playPart(t, `"harm":0,"self":true,"around":{"radius_blocks":5},"held":{"most_s":2,"every_s":0.5,"walk_share":0.6},"own":{"server_test":{"heal":3}}`)
+	r.use(1, [3]float64{})
+	pass(r.Server, 4)
+	if k := keeps[ownTestKeeps](r.Server); k.hits < 5 || k.touched != 0 || hurtBy(r.foe) != 0 {
+		t.Errorf("%+v, and it took %d", *k, hurtBy(r.foe))
+	}
+}
+
 // Each own part of the data has its half on the server, and the other way
 // round.
 func TestEveryOwnPartIsDone(t *testing.T) {

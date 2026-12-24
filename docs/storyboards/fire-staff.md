@@ -11,7 +11,7 @@ Fire that does as it is told. The body moves the fire: arms up, flames up; a sta
 
 ## Skills
 
-Sizes, harm and waits are as built (`data/weapons/weapons.json`). The skills need no new game code, only new clips and stronger effects.
+Sizes, harm and waits are as built (`data/weapons`). The skills need no new game code, only new clips and stronger effects.
 
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
 |---|---|---|---|---|---|---|---|

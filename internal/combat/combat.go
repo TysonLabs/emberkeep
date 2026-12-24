@@ -214,7 +214,7 @@ func (w *Weapon) Reach(s *Skill) float64 {
 // SwordAndShield is the first weapon. Its basic attack, combo and
 // finisher are here; its name, family tag, length (the arming sword: a
 // test in the figure package holds the two together) and skills are read
-// from weapons.json as the program starts (#371, families.go).
+// from data/weapons as the program starts (#371, families.go).
 var SwordAndShield = &Weapon{
 	Kind:     progress.SwordShield,
 	Basic:    Skill{Name: "Swing", Note: "Swing your sword. Three swings make a combo!", Act: pose.Slash, Harm: 10},

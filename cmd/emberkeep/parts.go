@@ -142,7 +142,7 @@ func (g *game) keeperIs(who, what int, now float64) (amount, left float64, on bo
 // keeps gives how many caught shots a keeper keeps.
 func (g *game) keeps(who int) int {
 	if s := g.parts.keepers[who]; s != nil {
-		return int(max(0, min(5, s.amount[proto.StatusKeeps]))) // most, in weapons.json, is at most 5
+		return int(max(0, min(5, s.amount[proto.StatusKeeps]))) // most, in data/weapons, is at most 5
 	}
 	return 0
 }

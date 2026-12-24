@@ -1119,6 +1119,8 @@ in `impact.json` (`lights.most_by_quality`).
 **Adding to the effect data** (for the lanes of #203 to #207). Keep each
 file's shape; add, do not reshape:
 
+- **A later weapon's hits and effects** are its own file,
+  `data/effects/weapons/<id>.json` (#469): [How to build a weapon](weapons.md).
 - **A new area gets its own file** in `data/effects/` (for example
   `lights.json`, `carve.json`, `debris.json`, `breakables.json`), with its
   own `$schema_version`, a strict reader with checks, and one entry in

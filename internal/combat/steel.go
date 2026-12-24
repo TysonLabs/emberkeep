@@ -7,7 +7,7 @@ import (
 )
 
 // What the Twists of the Sword & Shield and the Bow need beside the shared
-// parts (#481, docs/skills.md, "Twists"): each is data of weapons.json,
+// parts (#481, docs/skills.md, "Twists"): each is data of data/weapons,
 // checked here and done by the server (internal/server/steel.go). They are
 // fields of a skill as any other, so a weapon to come may use them too.
 

@@ -28,7 +28,7 @@ const (
 // Movement tuning. Distances are in blocks and times in seconds.
 const (
 	gravity     = 64.0  // downward acceleration in air
-	maxHaste    = 2.0   // the most a haste makes of the speed (Input.Haste), as weapons.json allows
+	maxHaste    = 2.0   // the most a haste makes of the speed (Input.Haste), as data/weapons allows
 	maxHop      = 8.0   // the highest a move throws the body, in blocks (Input.Hop)
 	jumpSpeed   = 18.5  // upward speed at the start of a jump: clears 2 blocks, not 3
 	maxFall     = 110.0 // fastest fall

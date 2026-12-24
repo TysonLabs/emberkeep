@@ -2168,7 +2168,7 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   a change of one picked away from a hearth (`Server.byHearth`).
 - **What they do** (layer 2): `combat.Weapon.Twisted` gives the weapon with
   the picks that count (`Character.TwistsOn`): the same skills, those with
-  a Twist changed as weapons.json says. It is the same pointer each time
+  a Twist changed as the weapon's file says. It is the same pointer each time
   for the same picks, and the weapon itself for none. The server takes a
   blow's skill from it (`Server.held`) as the blow starts, so a pick never
   changes a blow, shot or spot already out. The game holds it
@@ -2237,11 +2237,11 @@ and the reader is strict (`internal/strictjson`).
 |---|---|---|
 | `keeper_xp_to_next`, `weapon_xp_to_next` | XP from each level to the next: 9 numbers, from 1→2 to 9→10 | 1 to 1000000 |
 | `awards` | XP for a dungeon `enemy`, a `chest`, a `dungeon_clear`, the `boss`, a Sparring creature (`spar_enemy`), the most Sparring gives a keeper in a day (`spar_daily_cap`), and the more each dungeon's first clear of a day gives (`daily_first_clear`, #367 part 4) | 0 to 100000 |
-| `skill_levels` | The 4 weapon levels that bring a new skill (#371): every skill in weapons.json after the signature is at one of them (`combat.CheckLevels`, run by `playground -validate` and a test); a level whose skill is not built yet says "Coming soon" | 2 to 10 |
+| `skill_levels` | The 4 weapon levels that bring a new skill (#371): every skill of a weapon after the signature is at one of them (`combat.CheckLevels`, run by `playground -validate` and a test); a level whose skill is not built yet says "Coming soon" | 2 to 10 |
 | `twist_levels` | The 4 weapon levels at which a Twist is picked, in order (#477). Each is above the level of the skill it changes (`combat.CheckLevels`) | 2 to 10 |
 | `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
 | `level_power` | What each level above 1 gives (#367): `weapon_harm`, the harm a weapon level adds to that family's blows, as a fraction (0.06); `keeper_harm`, the harm a keeper level adds whatever the weapon (0.01); `keeper_health`, the most health a keeper level adds (8). And enemy levels' soft gate (#367 part 2): `below_enemy`, the share of harm less for each keeper level below an enemy's (0.15), and `least_harm`, the least share (0.25) | 0 to 0.25; 0 to 0.1; 0 to 50; 0 to 0.5; 0.05 to 1 |
-| `weapons` | The four families in the order `sword_shield`, `bow`, `fire_staff`, `ember_censer`: each an `id` and a `name`. What a type's Twists do is in weapons.json | |
+| `weapons` | Every weapon type, planned ones too: each an `id` and a `name`. What a type's Twists do is in its file in `data/weapons` | |
 
 No level is two things: a skill level, a Twist level and the mastery
 level are all different. The starting curve is tuned toward the 2–4
@@ -2253,8 +2253,8 @@ hours and 10 at about 2 h 15 min (`TestBuiltPacing` keeps the shape).
 
 Each keeper holds the starter weapon of one family: the Sword & Shield,
 the Bow, the Fire Staff or the Ember Censer (`combat.Of`, by
-`progress.Character.Hand`). All four are read from
-`data/weapons/weapons.json` (`internal/combat/families.go`) as the
+`progress.Character.Hand`). Each is read from
+`data/weapons/<id>.json` (`internal/combat/families.go`) as the
 program starts; the Sword & Shield's basic attack, combo and finisher
 stay in code (`combat.SwordAndShield`) and in `fluidity.json`. Each has a
 basic attack and its skills: the signature skill and up to four more at
@@ -2277,9 +2277,16 @@ shared Dodge roll.
   skill, or one the keeper left off. `Strike.Skill` stays the skill's
   place in the weapon (file order).
 
+- **Later weapons (#469)** are sets of files named after them, which put
+  themselves on the lists: `doesOwn` on the server, `combat.OwnPart`, `lookAs`
+  in the game. No list is edited. [How to build a weapon](weapons.md).
+- **Trying a weapon (#469):** in the training grounds a `SetWeapon` for a type not
+  unlocked lends it (`Server.tryOut`) until the keeper picks another, starts
+  Sparring or leaves. `Config.AllWeapons`, the game's `-all-weapons`, gives a new
+  keeper every type at a level.
 - **The shared parts (#480):** spots that move, waves, hopping and
   returning shots, short-lived solid things, creature states and the rest
-  are data in weapons.json (`internal/combat/parts.go`) and are played by
+  are data in the weapons' files (`internal/combat/parts.go`) and are played by
   `internal/server/parts*.go`: `Server.tickParts` runs after the burns and
   before the creatures think. [Weapon skills](skills.md), "Shared parts",
   has the fields, the rules, and what a game is told and shows.
@@ -2352,8 +2359,8 @@ The game side (`cmd/emberkeep`):
   trail (`swinging` in `effects.go`). `-bench -bench-skills`
   (`benchskills.go`) measures frames with them all firing.
 
-`data/weapons/weapons.json` (version 2, #371) lists the Sword & Shield,
-the Bow, the Fire Staff and the Ember Censer, in that order. Each has an
+`data/weapons/<id>.json` (version 3, #469) holds one weapon: the Sword & Shield,
+the Bow, the Fire Staff, the Ember Censer, and later ones as they are built. Each has an
 `id`, a `name`, a `family` tag (Melee, Ranged, Magic, Support) for the
 one-family-per-party check (#326), `length_blocks` (what the weapon adds
 to a melee reach), a `basic` (all but the Sword & Shield, whose basic

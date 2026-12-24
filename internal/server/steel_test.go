@@ -12,7 +12,7 @@ import (
 )
 
 // The Twists of the Sword & Shield and the Bow (#481), each as
-// weapons.json has it.
+// data/weapons has it.
 
 // steelRun is partRun with a weapon of the game and picks.
 func steelRun(t *testing.T, f progress.Type, tw progress.Twists) *partRun {

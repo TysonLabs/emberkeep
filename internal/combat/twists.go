@@ -17,7 +17,7 @@ import (
 
 // Twists (#477). At weapon levels 3, 5, 7 and 9 a keeper picks one of two
 // changes to what one skill does, and at 10 a mastery makes one skill
-// grand (progress.Twists has the picks). Each is in weapons.json, as the
+// grand (progress.Twists has the picks). Each is in data/weapons, as the
 // fields of its skill it changes: a changed skill is read and checked by
 // the same reader as the skill itself, so a Twist may use every part a
 // skill may (parts.go), and a mistake stops the file from loading.

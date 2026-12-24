@@ -99,9 +99,9 @@ and has a target, and that every `see_also` id is in the Codex. A test
 
 A weapon's page says what each of its Twists and masteries does (#482): the
 skill, the name and the choice screen's own sentence
-(`cmd/emberkeep/codextwists.go`). They are read from `weapons.json`, so there
+(`cmd/emberkeep/codextwists.go`). They are read from its file in `data/weapons`, so there
 is nothing to write in the entry. The page is one whose `id` and `unlock`
-target are the weapon's id there: `fire_staff` and `ember_censer`. Holding the
+target are the weapon's id there: `fire_staff`, `ember_censer` and each later weapon (`data/codex/weapons/<id>.json`). Holding the
 weapon finds it. An entry with `skills` of its own has no room for them and
 shows none. That is so for the Sword & Shield and the Bow, whose Twists have
 entries of their own (#481): `twists_of_the_sword` and `twists_of_the_bow`.
@@ -109,7 +109,7 @@ Their text is written in the entry, so change it when a Twist changes.
 
 ## The mixes and the Echoes
 
-`data/codex/mixes.json` has all twenty mixes of
+`data/codex/mixes/<id>.json` has each of the twenty mixes of
 [the storyboards](storyboards/mixes.md), and `echoes.json` all ten
 [Echoes](storyboards/echoes.md) (#483). The parts of the game that make them
 happen (#484, #486) name only the entry's id.
@@ -124,7 +124,7 @@ happen (#484, #486) name only the entry's id.
 ```
 
 - **A mix's halves** name a weapon type and its skills, by their ids in
-  `weapons.json`; `basic` is the basic attack. Any of the skills will do, and
+  `data/weapons`; `basic` is the basic attack. Any of the skills will do, and
   the first is the one drawn. An Echo has `"echo": {"creature": "sproutling"}`,
   the creature's folder.
 - **A mix whose weapon or skill is not built has no tile**, and is not in the
@@ -165,4 +165,4 @@ Echo first (`codex.Firsts`):
   not entries: one skill can be half of many mixes.
 - A joining keeper is told `Codex` and `Firsts`; after that a `CodexNote` tells
   each change. The game shows "New mix! Golden Arrow" once, for a note of a new
-  mix or Echo; a mix's `line` (`data/weapons/mixes.json`) stands in the toast. Nothing says a try was missed.
+  mix or Echo; a mix's `line` (`data/weapons/mixes/<id>.json`) stands in the toast. Nothing says a try was missed.

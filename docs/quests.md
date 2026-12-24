@@ -446,16 +446,20 @@ everything else as it was.
 A **family** is a role: Melee, Ranged, Magic or Support (`progress.Family`).
 A **type** is one weapon: the Bow (`progress.Type`). Until version 29 there was
 one type to a family and one word for both. All sixteen planned types have
-their numbers and ids in `internal/progress/types.go`; `progress.Types` counts
-those that are built (four). To build one: raise `Types`, and give it its data,
-its Twists, and a box in `internal/madelook`. No save or message
-format changes: a record with fewer types reads with the others new.
+their numbers and ids in `internal/progress/types.go`. One is built when its file
+`data/weapons/<id>.json` is there: [How to build a weapon](weapons.md). A
+record holds all sixteen since #469, so building one changes no save and no
+message; one with fewer types reads with the others new. A game from before #469
+refuses the longer record, so the first release with it raises `proto.Version`.
 
 - `progress.Weapon.Unlocked` says a keeper has a type. `Character.Unlock`
   gives one, at half the keeper's level. `Character.Hand` may be `NoWeapon`.
 - **The server refuses a type the keeper has not unlocked** (#466): to hold
   (`SetWeapon`), wear, make or forge one. `quest.Book.Opens` gives the quest
   whose `rewards.weapon` opens a type; the Weapons menu names it.
+- **In the training grounds the Weapons menu has "Try it here!" on a locked type**
+  (#469): the server lends it (`tryOut`) until the keeper picks another, starts
+  Sparring or leaves the grounds. A weapon a quest lent stays.
 - A lent weapon (`lend`) is held unlocked or not. It gains no XP, only the
   skills of its level work, and the keeper cannot put it down.
 - Gear keeps its `Line` (a family's, or cloth); a weapon also has a `Type`.
@@ -521,8 +525,8 @@ that are open; `combat.Weapon.Due` only those with something built to pick,
 which is what the game asks for. `Character.TwistsOn` gives the picks that
 count: a pick whose place is not open counts as none.
 
-**What they do (#477).** Each weapon of
-[weapons.json](../data/weapons/weapons.json) has two `twists` for each place,
+**What they do (#477).** Each weapon's
+file in [data/weapons](../data/weapons) has two `twists` for each place,
 both of one skill, and its `masteries`. A `change` holds the fields of the
 skill that change; the changed skill goes through the skill's own reader, so
 a Twist can use every shared part ([Weapon skills](skills.md#twists-477)), and

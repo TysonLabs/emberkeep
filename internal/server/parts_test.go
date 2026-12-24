@@ -62,7 +62,33 @@ func playPart(t *testing.T, fields ...string) *partRun {
 	tune := *s.tuning()
 	tune.Power.WeaponHarm = 0
 	s.progress = &tune
-	r := &partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: played.Skills}
+	return readyRun(&partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: played.Skills})
+}
+
+// playWeapon is the same fight with a weapon as it is in the game, at its top
+// level and with no Twist picked: for the test of a weapon's own file (#469,
+// docs/weapons.md). twists are the picks of its four places and its mastery.
+func playWeapon(t *testing.T, f progress.Type, twists ...uint8) *partRun {
+	t.Helper()
+	s, ann, bob, foe := pairInRun(t, f)
+	tune := *s.tuning()
+	tune.Power.WeaponHarm = 0
+	s.progress = &tune
+	w := &ann.char.Weapons[f]
+	w.Unlocked, w.Level = true, progress.MaxLevel
+	for i, pick := range twists {
+		if i < len(w.Twists.Picks) {
+			w.Twists.Picks[i] = pick
+		} else {
+			w.Twists.Mastery = pick
+		}
+	}
+	return readyRun(&partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: s.held(ann).Skills})
+}
+
+// readyRun stands everyone where the tests want them.
+func readyRun(r *partRun) *partRun {
+	s, ann, bob, foe := r.Server, r.ann, r.bob, r.foe
 	for i, o := range s.spar.foes {
 		o.health, o.most = 1000, 1000
 		o.brain.speed = 1e-9
@@ -80,6 +106,9 @@ func playPart(t *testing.T, fields ...string) *partRun {
 // and lets time go by to just after its hit.
 func (r *partRun) use(n int, point [3]float64) {
 	r.t.Helper()
+	if f := r.ann.char.Hand; !r.onBar(r.ann, n) {
+		r.ann.char.Loadout[f] = [progress.BarSlots]uint8{uint8(r.skills[n-1].Level)} // the fifth
+	}
 	r.Handle(r.ann.number, proto.Strike{Skill: n, Point: point})
 	if len(r.ann.blows) == 0 {
 		r.t.Fatal("the strike was refused")

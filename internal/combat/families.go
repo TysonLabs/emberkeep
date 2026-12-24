@@ -683,7 +683,7 @@ func (sf skillFile) shapes(at string) error {
 		return fmt.Errorf("%s.around: a skill is around, a shot or a spot, one of them", at)
 	case sf.Around != nil && !(sf.Around.Radius >= 1.5 && sf.Around.Radius <= 8):
 		return fmt.Errorf("%s.around: radius_blocks %v is not from 1.5 to 8 (rule 4)", at, sf.Around.Radius)
-	case sf.Around != nil && sf.Harm < 1:
+	case sf.Around != nil && sf.Harm < 1 && len(sf.Own) == 0: // an own part may need the circle alone (#469)
 		return fmt.Errorf("%s: an around skill needs harm", at)
 	case sf.Burn != nil && sf.Around == nil:
 		return fmt.Errorf("%s.burn: a skill's own burn is for an around hit; a shot's is in the shot", at)
