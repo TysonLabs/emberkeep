@@ -145,10 +145,10 @@ Quests 18 to 20 (#472) look at what a keeper built anywhere on their land. `inte
 - **What people do in it** follows from the file. One with a `size` below 1 comes from 40 blocks off as large as they are, and is
   small at the door. A giant with an `at` in a build lies behind the nearest hill, where nothing is built. One who is at the
   `seat` looks at it, turns round and sits down, with the boots on the ground: a chair that is too low for them has them a little smaller.
-- **`follow` in a build** walks from part to part by the floors and the way in. Whoever does not fit stays outside, waves in, and is happy.
+- **`follow` in a build** walks from part to part by the floors and the way in, while the keeper is within 20 blocks: they may stand in the room and look on. Whoever does not fit stays outside, waves in, and is happy.
 - **They come again.** `child_visits` and `captain_visits` put who the quest's last step has in the build there again: the Child for 75
   seconds every 8 minutes, the Captain from 17:30 to 22:30. Only on the keeper's own land, only while it stands (`quest_visit.go`).
-- **`-quest-step`** past such a build puts up a plain house or chair, for a playtest (`quest_sample.go`). In the game nobody ever gets a block they did not place.
+- **`-quest-step`** past such a build puts up a plain house or chair, for a playtest (`quest_sample.go`), and on the last step what the quest gives to build with stands before it. In the game nobody ever gets a block they did not place.
 
 ### Parts that are new in 2.4
 

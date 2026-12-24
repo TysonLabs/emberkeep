@@ -179,9 +179,10 @@ func (s *Server) onSeat(h *questHome, size float64, part homecheck.Spot, k float
 // --- The tour ---
 
 const (
-	tourStay = 2.6 // how long a visitor tries each thing of a house, in seconds
-	tourBody = 3   // how much room they need to stand, in blocks
-	tourNear = 8.0 // near enough to a thing to try it
+	tourStay = 2.6  // how long a visitor tries each thing of a house, in seconds
+	tourBody = 3    // how much room they need to stand, in blocks
+	tourNear = 8.0  // near enough to a thing to try it
+	tourWith = 20.0 // how far off a keeper may be for them to look round
 )
 
 // questTour is the way of one who is shown a house.

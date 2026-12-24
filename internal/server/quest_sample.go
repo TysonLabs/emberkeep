@@ -28,7 +28,28 @@ func (s *Server) sampleHomes(who int, q *quest.Quest, n int) (at [3]int) {
 			at = s.sampleHouse(who, false)
 		}
 	}
+	if at != ([3]int{}) && n == len(q.Steps)-1 {
+		s.sampleGifts(q, at)
+	}
 	return at
+}
+
+// sampleGifts stands what a quest gives to build with in a row on the grass
+// before what was built, for its last step.
+func (s *Server) sampleGifts(q *quest.Quest, at [3]int) {
+	c, err := fitting.Shipped()
+	if err != nil {
+		return
+	}
+	n := 0
+	for _, k := range c.All() {
+		if k.Earned == "" || k.Mount != fitting.Floor || !slices.Contains(q.Rewards.Opens, k.Earned) {
+			continue
+		}
+		x, z := at[0]-9+n*3, at[2]+11
+		s.sampleThing(k.Piece, [3]int{x, s.land.Ground(x, z) - 1, z}, [3]int{0, 1, 0})
+		n++
+	}
 }
 
 // sampleSite finds a place of so many blocks each way on a keeper's land, far
