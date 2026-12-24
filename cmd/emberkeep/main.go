@@ -143,7 +143,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -276,6 +276,7 @@ func main() {
 		os.Exit(2)
 	}
 	startPlayers = *players
+	startArmed = *screenshot != "" || *bench != 0 || *fight
 	if !math.IsNaN(startY) && !(startY >= 0 && startY < world.WorldSizeY) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -y must be from 0 to %d\n", world.WorldSizeY-1)
 		os.Exit(2)
@@ -497,6 +498,8 @@ type game struct {
 	// wardWaitFrom is when a -ward-wait picture started waiting for a
 	// ward (wardWaitOver).
 	wardWaitFrom float64
+	// questPictureFrom is the same for a picture of -quest (questSceneComes).
+	questPictureFrom float64
 	// party is the keeper's party, as the server last said; partyNote
 	// the party page's last word from it; friends the friends' health in
 	// the run (party.go, #326).
@@ -1821,6 +1824,10 @@ var showPlot bool
 // startPlayers is how many players' hexagons are placed at the start.
 var startPlayers = 1
 
+// startArmed gives the keeper of the game's own server the four basic weapons,
+// without Pip's Lessons: for a picture, a measurement and -fight.
+var startArmed bool
+
 // startY, unless it is NaN, is the height the player starts at, in the
 // first free place at or above it: inside a cavern (#368). startFace, if
 // set, is the column the view looks towards at the start.
@@ -2000,6 +2007,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
 		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
+		sc.quest.pieces = &setPieces{w: valley, lib: pieces} // #467
 	}
 	sc.plot = newPlot()
 	if showPlot {
@@ -2201,6 +2209,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.passQuests(float64(rl.GetFrameTime()))
 		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
 		if loading.done() && screenshot == "" {
+			g.pipWakes() // #467
 			g.stats.played += float64(rl.GetFrameTime())
 		}
 		g.aim()
@@ -2521,7 +2530,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if err := g.wardWaitOver(screenshot != "" && loading.done()); err != nil {
 			return err // -ward-wait from a start that is not in a ward (#451)
 		}
-		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
+		sceneComes, err := g.questSceneComes(screenshot != "" && loading.done())
+		if err != nil {
+			return err
+		}
+		if screenshot != "" && !sceneComes && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
 			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.settled() && !(sc.life != nil && sc.life.waiting)) {
 			if settled == 0 && wantWorkshop && demo {

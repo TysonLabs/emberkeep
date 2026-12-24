@@ -98,3 +98,19 @@ Each friend lights at least one fire. Any friend may turn back a newt. Everybody
 
 - The soup burns at the same moment however fast the keeper is. It is never the keeper's fault, and Pip says so.
 - The missing saucepan is the first planting of the Smith's clue in quest 8. The recipe is the Cook's from quest 13, who keeps five minutes from being finished.
+
+## As built
+
+`data/quests/burn_the_soup.json` (#467). Where it differs from the steps above, this is what the game does.
+
+| Step | Kind | Objective | Icon |
+|---|---|---|---|
+| `take_staff` | `use` | Take the Fire Staff. | `fire_staff` |
+| `pots` | `use` | Shoot fire under 3 small pots. | `pot_small` |
+| `newts` | `defeat` | Keep 3 newts out of the soup. | `newt_towel` |
+| `big_fire` | `use` | Put fire under the giant bucket. | `burning_ground` |
+| `taste` | `use` | Taste the soup. | `spoon_soup` |
+| `tell_pip` | `choose` | Tell Pip how it was. | `pip` |
+
+- The newts of step 3 are Bath Newts that are calmed by fire, as in any fight. They do not get into the pot.
+- Step 5 is two: take the spoon, then tell Pip how it was.

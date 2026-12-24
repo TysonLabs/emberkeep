@@ -141,7 +141,7 @@ func awayFromChunkBorders(l worldgen.Land, x, z int, ok func([3]int) bool) [3]in
 
 func newServer(t *testing.T, capacity int) *Server {
 	t.Helper()
-	s, err := New(Config{Seed: 7, Capacity: capacity})
+	s, err := New(Config{Seed: 7, Capacity: capacity, AllWeapons: true})
 	if err != nil {
 		t.Fatal(err)
 	}

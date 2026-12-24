@@ -45,7 +45,7 @@ type puppet struct {
 
 func newStandIn(t *testing.T, book *quest.Book, id string, keepers int) *standIn {
 	t.Helper()
-	s, err := server.New(server.Config{Seed: 3, Capacity: keepers})
+	s, err := server.New(server.Config{Seed: 3, Capacity: keepers, AllWeapons: true})
 	if err != nil {
 		t.Fatal(err)
 	}

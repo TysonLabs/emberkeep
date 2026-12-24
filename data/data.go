@@ -132,3 +132,10 @@ var Quests embed.FS
 //
 //go:embed castmodel/*.json castmodel/figures/*.json castmodel/clips/*.json
 var CastModels embed.FS
+
+// QuestProps holds how the things of the quests look (#467): models of
+// pieces, one file for each set of quests. Package questprop reads them. See
+// docs/quests.md.
+//
+//go:embed questprops/*.json
+var QuestProps embed.FS

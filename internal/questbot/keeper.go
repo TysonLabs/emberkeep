@@ -354,6 +354,10 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindFind:
 		k.touch(s.Find.Prop, 0, proto.PropTake)
 	case quest.KindUse:
+		if s.Use.Hit != nil && k.p.now-k.stepAt < strikeFor {
+			k.strike(s.Use.Prop, s.Use.Hit)
+			return
+		}
 		k.touch(s.Use.Prop, 0, proto.PropUse)
 	case quest.KindOrder:
 		if n := len(e.Marks); n < len(s.Order.Spots) {

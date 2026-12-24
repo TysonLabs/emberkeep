@@ -163,3 +163,26 @@ Each friend has their own twig to carry. One more sproutling comes in steps 2 an
 
 - Step 8 is the first planting of the epic's story. Do not explain it. Quest 24 uses the same words: "They could have asked."
 - The Sword & Shield also gives the word for danger, orange. Lessons 2, 3 and 4 do not need this one first, so nothing in them attacks.
+
+## As built
+
+`data/quests/small_fire.json` (#467). Where it differs from the steps above, this is what the game does.
+
+| Step | Kind | Objective | Icon |
+|---|---|---|---|
+| `take_sword` | `use` | Take the Sword & Shield. | `sword_and_shield` |
+| `swing` | `defeat` | Hit 3 sproutlings with your sword. | `sproutling_twig` |
+| `logs` | `use` | Chop 3 big logs with your sword. | `sproutling_log` |
+| `slam` | `use` | Slam your shield at the twig wall. | `shield_slam` |
+| `roll` | `defeat` | Roll out of the orange shape. | `dodge_roll` |
+| `last` | `protect` | Keep the sproutlings away from Pip. | `campfire_small` |
+| `follow` | `go` | Follow the trail of little twigs. | `twig_trail` |
+| `share` | `carry` | Carry a burning twig to the nest. | `burning_twig` |
+| `tell_pip` | `choose` | Talk to Pip. | `pip` |
+
+- The three logs of step 3 fall to a blow each: a step cannot count three blows on one thing.
+- The line of sproutlings of step 4 is a twig wall they built. Shield Slam knocks it down.
+- Step 5 is a fight with 2 sproutlings that shows the orange shape. Beating them ends it: a dodge itself cannot be counted.
+- Step 6 is waves of 1, 2 and 2, and no clock.
+- Step 7 walks along the twigs, and "Oh. It is cold." comes there. A last step was added to answer Pip.
+- More sproutlings do not come for each friend.

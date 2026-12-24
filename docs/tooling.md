@@ -58,6 +58,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
+| `questprops/*.json` | 1 | `internal/questprop` | [Quests: how a thing looks](quests.md#how-a-thing-looks) |
 | `quests/scenes/*.json` | 1 | `internal/quest` (`ReadStage`, `CheckStages`) | [Quests: a set piece](quests.md#a-set-piece) |
 | `castmodel/skeletons.json`, `castmodel/figures/*.json`, `castmodel/clips/*.json` | 1 | `internal/castmodel` | [The cast](cast.md). The folder is read as a whole |
 | `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |

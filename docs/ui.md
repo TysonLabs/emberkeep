@@ -1748,7 +1748,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   gives a weapon) and **I know all this!** (the four basic weapons at once).
   While no quest gives a weapon only the second is there. A dungeon or
   Sparring start with bare hands opens this menu; a friend's bare hands say
-  "Bo needs a weapon first! Pip has one.". `-menu weapons-bare` and `-menu
+  "Bo needs a weapon first! Pip has one.". On **Your Party** such a keeper sees
+  "One short lesson with Pip, and you are ready." and **Learn it!** where
+  Start is: the lesson of the first basic weapon nobody in the party holds. `-menu weapons-bare` and `-menu
   weapons-locked` take pictures. A skill's
   picture is the action bar's (`iconArt`): every skill of the four
   starter weapons has one since #371 S5. A skill of a data folder's
@@ -2178,6 +2180,14 @@ and `travel.go`.
 The screens of the quests (#464). What a quest is, and what the server says
 of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 
+- **Pip wakes** (`quest_first.go`, #467) for a keeper with no weapon and no
+  quest who stands by their hearth, once: a hello with two answers, two more
+  bubbles, then **the four lessons**: Pip's face and "You need something to
+  hold. Which lesson first?" over four large pictures (a click, or 1 to 4),
+  each with the weapon's name and the quest's, and **I know all this!**
+  (Quiet, or 5) under them. After 25 s Pip says "Pick any picture.", and after
+  50 s the first one glows. Skip goes past the words to the pictures, and Esc
+  leaves those; Tab by Pip brings them again.
 - **The objective line** is at the top left while a quest is followed, one
   and never more: the step's picture, its words (8 at most) and its count,
   "1 / 3", when there is more than one to count. When a step is done the
@@ -2191,8 +2201,9 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the next stair or door, with the picture of feet, and a **trail** of 26
   gold embers lies on the ground along the way. The way is found over the
   blocks a keeper can walk, a few of them a frame (`quest_path.go`).
-- **Things** of a step float and turn slowly over a light, each a picture
-  with depth. What a keeper carries is held up over their head.
+- **Things** of a step are made of pieces and stand in the world, with a light
+  over the ones wanted now ([How a thing looks](quests.md#how-a-thing-looks)).
+  One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over their head.
 - **Tab** beside a thing or a person of the quest does what the prompt says:
   "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
   "Help The Cook" for one who has a quest that is ready ("Wake" while they
@@ -2225,6 +2236,10 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   weapon, or a picture of what was given, turns slowly in a light, with its name and
   what it does, the XP and Ember Essence, the new Memories, and who came to
   the Great Hall. "Hooray!" (Enter) closes it.
+- **The Old Keeper arrives** at the end of lesson 5 (`quest_arrive.go`): warm
+  light comes up and he stands behind the wall of the ground, 34 blocks back,
+  so that his face shows over it. He is talked to at the lantern. It stands in
+  for #485.
 - **The Great Hall in the world** fills up: each giant a keeper helped sits
   there from then on, with a brazier whose flame grows with their Memories.
   It is each keeper's own hall: a friend sees theirs. The seats are found in
@@ -2235,7 +2250,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 - Pictures: `-screenshot … -menu quests`, `story` or `greathall`, and
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
-  `weapon` or `hall`. They use quests made for the pictures
+  `weapon`, `hall`, `wakes` or `lessons`. They use quests made for the pictures
   (`quest_demo.go`), not the game's.
 
 ### Dungeons
@@ -2395,8 +2410,8 @@ never "wipe".
   arena, where the boss starts again). The server takes the keepers home
   after 120 s.
 - **Pictures:** `-menu party` (three keepers and a friend invited),
-  `party-family` (two melee weapons refused) and `party-invited` (a
-  friend's party asking to join); `-dungeon glasshouse -dungeon-screen
+  `party-family` (two melee weapons refused), `party-invited` (a
+  friend's party asking to join) and `party-lesson` (no weapon yet); `-dungeon glasshouse -dungeon-screen
   party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
   elementals_garden -dungeon-screen fell` for the garden's words.
 - **Not built:** a list of the keepers on the server to invite one by

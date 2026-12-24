@@ -47,7 +47,7 @@ func (c *checker) look(at string, p quest.Place, scene bool) quest.Place {
 		c.in(at+".id", "dungeon", p.ID, c.known.Dungeons)
 	}
 	if p.In == quest.InScene && !scene {
-		c.bad(at, "it is in the quest's scene, and the quest has no scene step")
+		c.bad(at, "it is in the quest's scene, and no step of the quest is in one (scene, or in)")
 	}
 	if c.known.Ground != nil {
 		if wrong, advice := c.known.Ground.Look(p); wrong != "" {
@@ -66,15 +66,18 @@ func (c *checker) places() {
 	q := c.q
 	scene := false
 	for _, s := range q.Steps {
-		scene = scene || s.Scene != nil
+		scene = scene || s.Scene != nil || s.In != ""
 	}
 	look := func(at string, p quest.Place) quest.Place { return c.look(at, p, scene) }
-	who := func(at, id string) {
+	who := func(at, id string, step int) {
+		if step >= 0 && q.SceneOf(step) != "" {
+			return // a set piece shows whoever its step is about
+		}
 		if _, ok := c.book.Cast.Settle(quest.Place{Near: id}); !ok {
 			c.bad(at, "%q has no place in cast.json, so nobody can find them", id)
 		}
 	}
-	who("giver", q.Giver)
+	who("giver", q.Giver, -1)
 	for i, p := range q.Props {
 		for j, s := range p.Spots {
 			at := fmt.Sprintf("props[%d].spots[%d]", i+1, j+1)
@@ -103,9 +106,9 @@ func (c *checker) places() {
 		}
 		switch {
 		case s.Talk != nil:
-			who(at+".talk.who", s.Talk.Who)
+			who(at+".talk.who", s.Talk.Who, i)
 		case s.Choose != nil:
-			who(at+".choose.who", s.Choose.Who)
+			who(at+".choose.who", s.Choose.Who, i)
 		case s.Go != nil:
 			look(at+".go.to", s.Go.To)
 		case s.Carry != nil:
