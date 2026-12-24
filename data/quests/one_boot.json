@@ -35,7 +35,7 @@
       {"who": "quartermaster", "text": "You have come once. If you come again, I will have to start a new page.", "more": true}
     ]},
     {"id": "left_left", "lines": [
-      {"who": "pip", "text": "Left, left, left. Either a very tired giant, or a very big hop."}
+      {"who": "pip", "text": "Left, left, left. Somebody came all this way without ever being right."}
     ]},
     {"id": "doormat", "lines": [
       {"who": "pip", "text": "It has a doormat. I cannot throw out anybody who has a doormat."}
@@ -45,17 +45,17 @@
     ]},
     {"id": "doormat_somebodys", "lines": [
       {"who": "pip", "text": "They say they thought it was a small castle that smelled."},
-      {"who": "pip", "text": "They will move, if we find them something better. They have drawn a picture."}
+      {"who": "pip", "text": "They will move, if we find them something better. They have drawn a picture, and I am not in it."}
     ]},
     {"id": "doormat_lovely", "lines": [
       {"who": "pip", "text": "They say it is a bit dark at the toe end."},
-      {"who": "pip", "text": "They will move, if we find them something better. They have drawn a picture."}
+      {"who": "pip", "text": "They will move, if we find them something better. They have drawn a picture, and I am not in it."}
     ]},
     {"id": "new_house_1", "lines": [
-      {"who": "pip", "text": "They say it has a roof, but no swing. Also, a snail lives there."}
+      {"who": "pip", "text": "They say it has a roof, but no swing. Also, there is a snail, and it was here first."}
     ]},
     {"id": "new_house_2", "lines": [
-      {"who": "pip", "text": "They say it has a swing, but no roof. It rained while we stood there."}
+      {"who": "pip", "text": "They say it has a swing, but no roof. When it rains, the small one calls it a bath."}
     ]},
     {"id": "new_house_3", "lines": [
       {"who": "pip", "text": "A roof, a swing, and a long window! They are measuring for curtains."}
@@ -64,7 +64,7 @@
       {"who": "pip", "text": "It fell asleep on you. You cannot move now, ever, that is the law."}
     ]},
     {"id": "best_plan", "lines": [
-      {"who": "pip", "text": "This is the best plan we have ever had."}
+      {"who": "pip", "text": "This is our best plan ever! If you tread on a broken cup in there, it was like that."}
     ]},
     {"id": "two", "lines": [
       {"who": "quartermaster", "text": "Two boots, after three hundred years! Let me see them together."},

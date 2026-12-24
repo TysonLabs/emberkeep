@@ -25,7 +25,7 @@
       {"id": "talk", "text": "Dummies cannot talk.", "then": "patient"}
     ]},
     {"id": "doctor", "lines": [
-      {"who": "pip", "text": "Exactly. You will be a good doctor.", "clip": "pleased"}
+      {"who": "pip", "text": "Exactly. You be the doctor, and I will be the one who says \"hmm\".", "clip": "pleased"}
     ]},
     {"id": "patient", "lines": [
       {"who": "pip", "text": "That is what makes it such a good patient.", "clip": "think"}
@@ -34,7 +34,7 @@
       {"who": "pip", "text": "I asked how much it hurts, from one to ten. It said four, but it always says four.", "clip": "think"}
     ]},
     {"id": "dust", "lines": [
-      {"who": "pip", "text": "That is three hundred years of dust. Click, and send a warm wave.", "clip": "laugh"}
+      {"who": "pip", "text": "That is three hundred years of dust, and some of it has names. Click, and send a warm wave.", "clip": "laugh"}
     ]},
     {"id": "two_more", "lines": [
       {"who": "pip", "text": "Two more! They have been waiting since spring, and I do not know which spring.", "clip": "point"}
@@ -47,7 +47,7 @@
     ]},
     {"id": "kind", "lines": [
       {"who": "pip", "text": "Nobody ever says anything nice to it. You could be the first.", "clip": "shy"},
-      {"who": "pip", "text": "Forty hooks, forty labels, no blankets. I would call that a mystery, if I were awake earlier.", "clip": "think", "more": true}
+      {"who": "pip", "text": "Forty hooks, forty labels and no blankets. That is either a mystery, or washing day.", "clip": "think", "more": true}
     ], "choices": [
       {"id": "thanks", "text": "Thank you for helping us learn.", "then": "thanks"},
       {"id": "gentle", "text": "I will be gentle.", "then": "gentle"},

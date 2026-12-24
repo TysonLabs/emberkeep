@@ -26,6 +26,7 @@ ROOT = HERE.parents[1]
 OUT = ROOT / "data" / "speech"            # finished lines: OUT/<character>/<id>.mp3
 TRY = ROOT / "bin" / "speech"             # drafts, not in git
 QUESTS = ROOT / "data" / "quests"         # most lines are the bubbles of the quests' talks
+JOKES = ROOT / "data" / "jokes" / "pip.json"   # and what Pip says by himself
 LOST = TRY / "failed.json"                # lines with no good take, so that the next turn does not try them again
 MODELS = {                                # name: (repository, exact revision)
     "copy": ("mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit", "e7dd0585652209fa0d7783659aad4e8a324de11c"),
@@ -81,8 +82,16 @@ def quest_lines(folder=None):
                     yield {"id": f"{q['id']}-{s['id']}-{k}", "who": "pip", "text": s["hints"][k], "hint": True}
 
 
+def joke_lines(path=None):
+    """Pip's jokes (docs/pip.md): joke-<id>-1, and joke-<id>-2 for an answer, as internal/jokebook has them."""
+    for g in load_json(path or JOKES)["groups"]:
+        for j in g["jokes"]:
+            for n, t in enumerate(filter(None, (j["text"], j.get("answer"))), 1):
+                yield {"id": f"joke-{j['id']}-{n}", "who": "pip", "text": t}
+
+
 def lines(folder=None, quests=None, spoken=None):
-    """Every line, id -> line. An id is unique over all the files and the quests. spoken.json adds how a line is said."""
+    """Every line, id -> line. An id is unique over all the files, the quests and the jokes. spoken.json adds how a line is said."""
     out = {}
     def add(l, where, test=False):
         if l["id"] in out:
@@ -94,6 +103,9 @@ def lines(folder=None, quests=None, spoken=None):
             add(l, f.name, d.get("test", False))
     for l in quest_lines(quests):
         add(l, "data/quests")
+    if not quests:
+        for l in joke_lines():
+            add(l, "data/jokes")
     book = spoken or HERE / "spoken.json"
     for i, o in (load_json(book)["lines"] if book.exists() else {}).items():
         if i not in out:

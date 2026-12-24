@@ -25,13 +25,13 @@
       {"who": "pip", "text": "Aim low. Under the pot, not at the pot, and not at me.", "clip": "point"}
     ]},
     {"id": "bath", "lines": [
-      {"who": "pip", "text": "It is not a bath! It is lunch!", "clip": "point"}
+      {"who": "pip", "text": "It is not a bath, it is lunch! Put that towel down!", "clip": "point"}
     ]},
     {"id": "towels", "lines": [
-      {"who": "pip", "text": "They have gone to find a real bath. They left their towels.", "clip": "laugh"}
+      {"who": "pip", "text": "They have gone to find a real bath. They left one towel, and a very bad review.", "clip": "laugh"}
     ]},
     {"id": "big_one", "lines": [
-      {"who": "pip", "text": "This one needs a lot of fire. Press one, and pick a spot.", "clip": "point"},
+      {"who": "pip", "text": "This one needs a lot of fire, and I am busy being in charge. Press one, and pick a spot.", "clip": "point"},
       {"who": "pip", "text": "It should be a saucepan. Somebody borrowed the big one and never brought it back.", "clip": "think"}
     ]},
     {"id": "bloop", "lines": [

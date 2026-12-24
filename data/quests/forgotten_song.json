@@ -23,7 +23,7 @@
   ],
   "talks": [
     {"id": "slightly_deaf_talk", "lines": [
-      {"who": "pip", "text": "Look up. That is the bell, right at the top, not ringing at us."}
+      {"who": "pip", "text": "Look up. That is the bell, at the top, not ringing as loudly as it can."}
     ], "choices": [
       {"id": "hello", "text": "Hello!", "then": "slightly_deaf_hello"},
       {"id": "what_happened", "text": "What happened to the bell?", "then": "slightly_deaf_what_happened"}
@@ -37,7 +37,7 @@
     {"id": "slightly_deaf_after", "lines": [
       {"who": "bell_ringer", "text": "It swings, and nothing comes out. For years I thought it was my ears.", "clip": "point"},
       {"who": "bell_ringer", "text": "Three notes make the song. I gave them to friends, so I would not lose them."},
-      {"who": "pip", "text": "That is a clever plan. Who has them?"},
+      {"who": "pip", "text": "That is so clever that I nearly understood it. Who has them?"},
       {"who": "bell_ringer", "text": "Half past four."},
       {"who": "bell_ringer", "text": "You must listen with your whole face, small one. Ears are only the handles.", "more": true}
     ]},
@@ -62,7 +62,7 @@
       {"who": "pip", "text": "They live next to a bell that never rings. It is the best flat in the Keep."}
     ]},
     {"id": "sock_after", "lines": [
-      {"who": "pip", "text": "Somebody has put a sock on it! Who would do that?", "clip": "point"},
+      {"who": "pip", "text": "Somebody has put a sock on it! Who would do that, and where is the other one?", "clip": "point"},
       {"who": "bell_ringer", "text": "Oh, that was me! I did not want to wake somebody.", "clip": "laugh"},
       {"who": "bell_ringer", "text": "I forget who."}
     ]},

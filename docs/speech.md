@@ -42,13 +42,14 @@ Run from the repository's root.
 
 ## Where the lines come from
 
-**The quests are the script.** Every bubble of every talk in `data/quests` is a line, and so is every hint, which Pip says. Nothing is written down
+**The quests are the script.** Every bubble of every talk in `data/quests` is a line, and so is every hint, which Pip says, and every joke Pip tells. Nothing is written down
 twice. The tool and the game (`internal/quest/speech.go`) work out the same id for each:
 
 | Line | Id | For example |
 |---|---|---|
 | Line 2 of the talk `cold` of `small_fire` | `<quest>-<talk>-<line>` | `small_fire-cold-2` |
 | The hints of its step `logs` | `<quest>-<step>-nudge`, `-show` | `small_fire-logs-nudge` |
+| Pip's jokes (`data/jokes/pip.json`, [Pip](pip.md)), and the answer of a riddle | `joke-<id>-1`, `-2` | `joke-riddle_stick-2` |
 | What the game itself has Pip say (`tools/speech/lines/wake.json`) | `wake-…` | `wake-hello-1` |
 
 A line that moves in its talk gets another id. `render` then finds its recording by its words and voice, and does not make it again.

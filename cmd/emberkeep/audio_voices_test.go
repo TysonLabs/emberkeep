@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"github.com/TysonLabs/emberkeep/internal/jokebook"
 	"io/fs"
 	"os"
 	"slices"
@@ -243,5 +244,28 @@ func TestEveryoneWhoTalksIsHeardAsAVoice(t *testing.T) {
 		if who := strings.Split(f, "/")[1]; audio.Built().Voices["voices."+who] == nil {
 			t.Errorf("%s is of nobody", f)
 		}
+	}
+}
+
+// A joke is of no quest: its lines have ids of their own, and the answer is
+// read ahead while the question shows.
+func TestPipsJokesAreSpoken(t *testing.T) {
+	g := newJokeGame(t)
+	j, ok := jokebook.Built().Joke("riddle_stick")
+	if !ok {
+		t.Fatal("no such joke")
+	}
+	g.tellJoke(j, 0)
+	b := &g.quests.bubbles[0]
+	if got, want := b.recording(g.game), (spokenLine{"pip", "joke-riddle_stick-1"}); got != want {
+		t.Errorf("the question is %v, want %v", got, want)
+	}
+	want := spokenLine{"pip", "joke-riddle_stick-2"}
+	if next := nextLines(g.game); len(next) != 1 || next[0] != want {
+		t.Errorf("read ahead: %v, want %v", next, want)
+	}
+	b.lines = b.lines[1:]
+	if got := b.recording(g.game); got != want {
+		t.Errorf("the answer is %v, want %v", got, want)
 	}
 }

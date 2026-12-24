@@ -64,7 +64,7 @@
       {"who": "gate_guardian", "text": "Would you? I have one spare spear, by my foot."}
     ]},
     {"id": "eyes", "lines": [
-      {"who": "pip", "text": "Their eyes are shut. Both of them have their eyes shut!"}
+      {"who": "pip", "text": "Their eyes are shut! Both of them have been staring at the inside of their own heads!"}
     ], "choices": [
       {"id": "closed", "text": "Your eyes are closed.", "then": "eyes_closed"},
       {"id": "winning", "text": "Who is winning?", "then": "eyes_winning"}

@@ -81,6 +81,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/echo` | The Echoes (#486): reads `data/echoes` strictly (`Read`, `Built`). The server's rules are in `internal/server/echoes.go`, the drawing in `cmd/emberkeep/echoes*.go`. See [Echoes](echoes.md) |
 | `internal/quest` | The quests' formats (#461): reads `data/quests` strictly (`Load`, `Built`) and keeps a keeper's `Journal`. See [Quests: the formats](quests.md) |
+| `internal/jokebook` | Pip's jokes: reads `data/jokes` strictly (`Read`, `Built`) and picks one that was not told (`Pick`). When he tells one is in `cmd/emberkeep/pip_jokes.go`. No graphics library. See [Pip's jokes](pip.md) |
 | `internal/hints` | The Codex as this game has it (#483): `Load` and `Book` leave out a mix whose weapon or skill is not built, and `InMix` and `Seen` say which skills go into a mix. The game and the server both read it. No graphics library dependency. See [The Codex](codex.md) |
 | `internal/questcheck` | The quest checker (#465): names, places that can be walked to (`internal/questcheck/ground`, which makes a server), quests that can be finished, and the reading rules; and the quest map as an SVG. No graphics library. See [Writing a quest](quests.md#writing-a-quest) |
 | `internal/questbot` | The robot player (#465): plays a quest on a server with the messages a game sends, alone or as four, and leaves and comes back in every step. Only tests use it |

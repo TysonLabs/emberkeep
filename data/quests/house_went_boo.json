@@ -41,13 +41,13 @@
       {"who": "pip", "text": "They are staring at me. Is it my hair?"}
     ]},
     {"id": "upside_down", "lines": [
-      {"who": "pip", "text": "That stair is upside down. I know how it feels."}
+      {"who": "pip", "text": "That stair is upside down. Or we are, and nobody has liked to say."}
     ]},
     {"id": "not_a_door", "lines": [
       {"who": "pip", "text": "It is always a book. Nobody ever hides a door behind a turnip."}
     ]},
     {"id": "odd_doors", "lines": [
-      {"who": "pip", "text": "Open one, and another one shuts. This house has a very odd sense of humour."}
+      {"who": "pip", "text": "Open one, and another one shuts. This house was built by a cat."}
     ]},
     {"id": "ghost", "lines": [
       {"who": "ghost", "text": "Oh no, oh no! Are you here to haunt me?"}
@@ -90,7 +90,7 @@
       {"who": "burglar", "text": "Are you the one who folds my socks?"}
     ]},
     {"id": "friends", "lines": [
-      {"who": "pip", "text": "They are both looking at you. Say something kind."}
+      {"who": "pip", "text": "They are both looking at you. Say something kind, or at least something about biscuits."}
     ], "choices": [
       {"id": "share", "text": "You could share the house.", "then": "friends_share"},
       {"id": "not_scary", "text": "Nobody here is scary.", "then": "friends_not_scary"},

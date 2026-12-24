@@ -52,7 +52,8 @@ The staff on a rack; three small pots over cold wood; one bucket as big as a car
 - **What happens:** three mire newts arrive with towels. They think it is a bath. A Fire Bolt near a newt makes it hop back and put its towel on again. Each needs two. If one gets in, it sits, says
   "aah", and gets out. That counts too, and the soup is now newt soup.
 
-> **Pip:** It is not a bath! It is lunch!
+> **Pip:** It is not a bath, it is lunch! Put that towel down!
+> **Pip:** They have gone to find a real bath. They left one towel, and a very bad review.
 
 - **Hint 1:** "Shoot at the ground in front of a newt."
 - **Hint 2:** "Look at the newt with the glow and click." The newts stand still to test the water with a toe.
@@ -63,8 +64,9 @@ The staff on a rack; three small pots over cold wood; one bucket as big as a car
 - **Objective:** Put fire under the giant bucket.
 - **What happens:** the key cap **1** shows. A Burning Ground placed on the ring lights all of it at once.
 
-> **Pip:** This one needs a lot of fire. Press one, and pick a spot.
+> **Pip:** This one needs a lot of fire, and I am busy being in charge. Press one, and pick a spot.
 > **Pip:** It should be a saucepan. Somebody borrowed the big one and never brought it back.
+> **Pip:** Did you hear a bloop? I am sure that is a good bloop.
 
 - **Hint 1:** "Press one, look at the ring of wood, then click."
 - **Hint 2:** "Put the gold circle under the bucket and click." The circle snaps to the ring.

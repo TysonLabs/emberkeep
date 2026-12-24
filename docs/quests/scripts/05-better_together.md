@@ -43,7 +43,7 @@ A rack lends its weapon for this lesson, so a keeper with one weapon can do all 
 - **Objective:** Slam the big branch with your shield.
 - **What happens:** the branch swings slowly, with an orange strip on the ground. One Shield Slam and it sits down, surprised. First pane.
 
-> **Pip:** First, somebody stands in front. That is the shield's job.
+> **Pip:** First, somebody stands in front. That is the shield's job, and I will check it from behind.
 
 - **Hint 1:** "Take the sword and shield from the rack with the shield sign."
 - **Hint 2:** "Stand by the branch and press one." The rack, then the branch, glow in turn.
@@ -54,7 +54,7 @@ A rack lends its weapon for this lesson, so a keeper with one weapon can do all 
 - **Objective:** Shoot the 3 round buds up high.
 - **What happens:** each bud goes *pop* and lets out one butterfly. Second pane.
 
-> **Pip:** Nobody can reach those. Somebody has to be good at far away.
+> **Pip:** I jumped at those buds, and we will not discuss it. Somebody has to be good at far away.
 
 - **Hint 1:** "Take the bow. Hold, aim up, let go."
 - **Hint 2:** "Shoot the bud that glows." The rack, then one bud at a time, glow.
@@ -65,7 +65,7 @@ A rack lends its weapon for this lesson, so a keeper with one weapon can do all 
 - **Objective:** Burn the 3 dry knots.
 - **What happens:** the knots puff into toast-smelling smoke. The bramble looks relieved, as when you take off tight boots. Third pane.
 
-> **Pip:** Those knots have been itching for years. Fire is the only thing for it.
+> **Pip:** Those knots are dry, and I know what to do with dry. Use the Fire Staff, because I have been told not to.
 
 - **Hint 1:** "Take the Fire Staff and click on a knot."
 - **Hint 2:** "Shoot the knot that glows." The rack, then one knot at a time, glow.
@@ -76,7 +76,7 @@ A rack lends its weapon for this lesson, so a keeper with one weapon can do all 
 - **Objective:** Mend the 2 droopy flowers.
 - **What happens:** a Ring of Embers over both. They lift their heads. The bramble lifts its eyebrow. Fourth pane.
 
-> **Pip:** Now the kind job. It is the one everybody forgets, until they fall over.
+> **Pip:** Now the kind job. Everybody forgets it, until they fall over.
 
 - **Hint 1:** "Take the warm lantern and put a ring on the flowers."
 - **Hint 2:** "Press one, look at the flowers, and click." The rack, then the flowers, glow.
@@ -87,7 +87,8 @@ A rack lends its weapon for this lesson, so a keeper with one weapon can do all 
 - **Objective:** Hold the lantern.
 - **What happens:** hold the key for one second. Each friend who holds makes the light bigger, and there are eight seconds to join. Alone it works the same. The bramble opens like a gate.
 
-> **Pip:** It has never been full before. Not since I have been a spark!
+> **Pip:** It has never been full before! I feel like a very small sunrise.
+> **Pip:** Something is coming up out of the light. It is very large, or I am standing too close!
 
 - **Hint 1:** "Go to the lantern and hold the key down."
 - **Hint 2:** "Stand by the lantern. Hold the key until it shines." The lantern lifts a little by itself.
@@ -99,6 +100,7 @@ A rack lends its weapon for this lesson, so a keeper with one weapon can do all 
 - **What happens:** warm light comes up out of the ground, hands first, slowly. A kind old giant with a hat, a beard and a lamp on a crook. He looks for the smallest keeper, and kneels. He picks
   one last thorn off the lantern, as you would pick fluff off a coat. If #485 is built, he comes as he does in fights. If not, this short scene.
 
+> **Pip:** He came! Say something, I have only practised goodbye!
 > **You:** "Hello!" / *(wave)*
 > **The Old Keeper:** The table is still laid.
 
@@ -108,7 +110,7 @@ He nods, stands up, and walks home towards the Keep. His light goes over the hil
 > **You:** "Who was that?" / "I do not think he meant that."
 > **Pip** *(who)*: The Old Keeper. I am a spark from his lantern, so we are practically twins.
 > **Pip** *(did not mean that)*: I have known him for three hundred years. It is always about food.
-> **Pip:** He lives in the Great Hall. There is a lantern by the great stair that takes you up.
+> **Pip:** He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!
 
 **Tell me more**
 > **Pip:** Everybody else went out, and he stayed. He says very little, so I say the rest.

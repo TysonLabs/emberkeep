@@ -41,7 +41,7 @@ shapes carved on them; a stone runnel with three wheels; the Polite Weed (knee-h
 - **Kind:** `go` · **Icon:** `stair_lantern` · **Where:** the stair lantern
 - **Objective:** Touch the lantern by the great stair.
 
-> **Pip:** Those are the great stairs. They are for giants, so we are taking the lantern.
+> **Pip:** Those are the great stairs, and each one is a small cliff. We are taking the lantern, like clever people.
 
 - **Hint 1:** "Go in at the Keep's big gate. Straight on, past the fountain."
 - **Hint 2:** "Follow my little embers to the lantern, then press the key." The trail runs from where the keeper stands.
@@ -182,6 +182,7 @@ Halfway:
 - **Kind:** `choose` · **Icon:** `rude_weed_smile` · **Where:** the rude weed, now as high as your knee
 - **Objective:** Say something to the weed.
 
+> **Pip:** It is quite small when it is not cross, and so am I. Go on, say something nice.
 > **You:** "Would you like some tea, please?" / "You can stay." / "What is wrong?"
 > **The Very Rude Weed** *(tea)*: Nobody ever said please to me first.
 > **The Very Rude Weed** *(stay)*: What, here? With all of them being so polite?

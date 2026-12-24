@@ -39,7 +39,7 @@ Spire's great bell with a knitted sock on its clapper; three bell ropes, each wi
 - **Kind:** `use` · **Icon:** `brazier_cold` · **Where:** the Bell-Ringer's brazier
 - **Objective:** Light the cold brazier behind the Keep.
 
-> **Pip:** Look up. That is the bell, right at the top, not ringing at us.
+> **Pip:** Look up. That is the bell, at the top, not ringing as loudly as it can.
 
 - **Hint 1:** "Go past the library and keep to the outside wall."
 - **Hint 2:** "Put the ember in the bowl. Then speak up." The rim shines.
@@ -54,7 +54,7 @@ Spire's great bell with a knitted sock on its clapper; three bell ropes, each wi
 > **The Bell-Ringer** *(what happened)*: Yes, I am very well. It is the bell I worry about.
 > **The Bell-Ringer:** It swings, and nothing comes out. For years I thought it was my ears.
 > **The Bell-Ringer:** Three notes make the song. I gave them to friends, so I would not lose them.
-> **Pip:** That is a clever plan. Who has them?
+> **Pip:** That is so clever that I nearly understood it. Who has them?
 > **The Bell-Ringer:** Half past four.
 
 The card with three shapes appears: a blue square, a white circle, a gold star. Each shape has a small face beside it: the Librarian, the Smith, the Child.
@@ -130,7 +130,7 @@ The card with three shapes appears: a blue square, a white circle, a gold star. 
 - **Objective:** Pull the sock off the bell.
 - **What happens:** Pip gives the rope a swing first. *Fwump.* There is a knitted sock as big as a cart on the clapper. Pull. It comes off, and covers Pip.
 
-> **Pip:** Somebody has put a sock on it! Who would do that?
+> **Pip:** Somebody has put a sock on it! Who would do that, and where is the other one?
 > **The Bell-Ringer:** Oh, that was me! I did not want to wake somebody.
 > **The Bell-Ringer:** I forget who.
 
