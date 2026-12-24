@@ -25,6 +25,8 @@ const (
 	// The well in the east ward and the cavern under it are in the Keep too:
 	// from the middle to there in the east and in the south, and so deep.
 	wellFrom, wellTo, wellSouth, wellDeep = 90.0, 235.0, 110.0, 160.0
+	// So far from the middle goes the great hall of the cavern, with the Root.
+	hallWide = 205.0
 )
 
 // The places the way goes by, in blocks from the Keep's middle: just inside
@@ -33,6 +35,7 @@ const (
 var (
 	keepDoor = [3]float64{0.5, 0, 186.5}
 	keepFoot = [3]float64{0.5, -96, 282.5}
+	wellFoot = [3]float64{150.5, -148, 60.5} // where the well's stair ends
 )
 
 const (
@@ -54,11 +57,19 @@ func inWell(dx, dy, dz float64) bool {
 	return dx >= wellFrom && dx <= wellTo && dz >= 0 && dz <= wellSouth && dy < 0 && dy >= -wellDeep
 }
 
-// inKeep says whether a place is inside the Keep's wall, in a corner tower, or
-// down its well.
+// inHall says whether a place is in the great hall under the Keep, away from
+// the well: the way there goes down the well first, and then round the lake.
+func inHall(l worldgen.Land, at [3]float64) bool {
+	x, y, z := l.KeepOrigin()
+	dx, dy, dz := at[0]-float64(x), at[1]-float64(y), at[2]-float64(z)
+	return math.Hypot(dx, dz) <= hallWide && dy < -keepUnder && dy >= -wellDeep && !inWell(dx, dy, dz)
+}
+
+// inKeep says whether a place is inside the Keep's wall, in a corner tower,
+// down its well or in the hall under it.
 func inKeep(l worldgen.Land, at [3]float64) bool {
 	x, y, z := l.KeepOrigin()
-	if inWell(at[0]-float64(x), at[1]-float64(y), at[2]-float64(z)) {
+	if inWell(at[0]-float64(x), at[1]-float64(y), at[2]-float64(z)) || inHall(l, at) {
 		return true
 	}
 	dx, dz := math.Abs(at[0]-float64(x)), math.Abs(at[2]-float64(z))
@@ -110,14 +121,24 @@ func questWay(w *world.World, l worldgen.Land, from, to [3]float64) *questPath {
 		by = by[:max(0, len(by)-2)]
 	}
 	switch {
-	case !keep || in == goal && len(by) == 0:
-		return startPath(w, from, to)
-	case in == goal:
+	case !keep || in == goal:
 	case goal:
 		by = keepWay(l, from)
 	default:
 		by = keepWay(l, to)
 		slices.Reverse(by)
+	}
+	if down, up := inHall(l, to), inHall(l, from); keep && down != up {
+		x, y, z := l.KeepOrigin()
+		foot := [3]float64{float64(x) + wellFoot[0], float64(y) + wellFoot[1], float64(z) + wellFoot[2]}
+		if down {
+			by = append(by, foot)
+		} else {
+			by = slices.Insert(by, 0, foot)
+		}
+	}
+	if len(by) == 0 {
+		return startPath(w, from, to)
 	}
 	q := startPath(w, from, by[0])
 	for _, p := range append(by[1:], to) {

@@ -69,10 +69,10 @@ func TestLeapfrogHopsOnceToEach(t *testing.T) {
 			for _, o := range row {
 				switch hurtBy(o) {
 				case 0:
-				case 24:
+				case 20:
 					hit++
 				default:
-					t.Errorf("one took %d, want 24 once", hurtBy(o))
+					t.Errorf("one took %d, want 20 once", hurtBy(o))
 				}
 			}
 			if want := min(tt.reach, n); hit != want {
@@ -220,21 +220,21 @@ func TestStaticSocksAreGatheredByWalking(t *testing.T) {
 		r := playWeapon(t, progress.StormRod)
 		beside := r.other(0, 3.5, 1.5)
 		r.use(staticSocks, [3]float64{})
-		want := 10 + 8 // the poke's own star
+		want := 9 + 7 // the poke's own star
 		if walks {
 			r.shuffle(2.6)
-			want = 10 + 40
+			want = 9 + 5*7
 		} else {
 			pass(r.Server, 2.6)
 		}
 		r.Handle(r.ann.number, proto.Strike{Point: r.foe.pos})
 		pass(r.Server, 0.6)
-		if hurtBy(r.foe) != want || hurtBy(beside) != want-10 {
-			t.Errorf("walking %v: they took %d and %d, want %d and %d", walks, hurtBy(r.foe), hurtBy(beside), want, want-10)
+		if hurtBy(r.foe) != want || hurtBy(beside) != want-9 {
+			t.Errorf("walking %v: they took %d and %d, want %d and %d", walks, hurtBy(r.foe), hurtBy(beside), want, want-9)
 		}
 		r.Handle(r.ann.number, proto.Strike{Point: r.foe.pos})
 		pass(r.Server, 0.6)
-		if hurtBy(r.foe) != want+10 {
+		if hurtBy(r.foe) != want+9 {
 			t.Errorf("walking %v: the stars went twice", walks)
 		}
 	}
@@ -249,7 +249,7 @@ func TestStaticSocksGoOut(t *testing.T) {
 	r.shuffle(2)
 	r.Handle(r.ann.number, proto.Strike{Point: r.foe.pos})
 	pass(r.Server, 0.6)
-	if hurtBy(r.foe) != 10 || len(keeps[stormKept](r.Server).socks) != 0 {
+	if hurtBy(r.foe) != 9 || len(keeps[stormKept](r.Server).socks) != 0 {
 		t.Errorf("cancelled socks hit for %d", hurtBy(r.foe))
 	}
 	r.use(staticSocks, [3]float64{})
@@ -266,8 +266,8 @@ func TestHairRaisingFloats(t *testing.T) {
 	r.shuffle(2.6)
 	r.Handle(r.ann.number, proto.Strike{Point: r.foe.pos})
 	pass(r.Server, 0.5)
-	if hurtBy(r.foe) != 45 {
-		t.Errorf("it took %d, want 10 and 35", hurtBy(r.foe))
+	if hurtBy(r.foe) != 44 {
+		t.Errorf("it took %d, want 9 and 35", hurtBy(r.foe))
 	}
 	if r.lift(r.foe) < 1 {
 		t.Error("it does not float")
@@ -288,7 +288,7 @@ func TestPassTheSpark(t *testing.T) {
 	pass(r.Server, 0.05)
 	r.Handle(r.ann.number, proto.Strike{Point: r.foe.pos})
 	pass(r.Server, 0.6)
-	if hurtBy(r.foe) != 10 {
+	if hurtBy(r.foe) != 9 {
 		t.Errorf("Ann's hit let Bob's stars go: %d", hurtBy(r.foe))
 	}
 	at := r.foe.health

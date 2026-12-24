@@ -129,8 +129,8 @@ func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
 			t.Errorf("the roadmap still says %q", stale)
 		}
 	}
-	if !strings.Contains(roadmap, "Started: combat and Season 1 character progression and gear") {
-		t.Error("the roadmap does not name Season 1 gear as started")
+	if !strings.Contains(roadmap, "It is Season 1: three Spring dungeons, the Nature Elemental, four weapons, levels and gear") {
+		t.Error("the roadmap does not name Season 1's gear")
 	}
 
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
