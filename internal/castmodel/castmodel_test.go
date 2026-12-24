@@ -28,6 +28,7 @@ func TestTheWholeCastIsThere(t *testing.T) {
 		"pip": {0.4, 0.9}, "old_keeper": {23, 26}, "gardener": {22, 28}, "librarian": {22, 28}, "smith": {21, 26},
 		"captain": {22, 28}, "giant_child": {11, 15}, "bell_ringer": {22, 28}, "cook": {22, 28}, "quartermaster": {21, 26},
 		"mason": {21, 26}, "stargazer": {23, 30}, "gate_guardian": {21, 26}, "ghost": {2.8, 4}, "burglar": {2.8, 3.6},
+		"polite_weed": {0.9, 1.4}, "rude_weed": {0.9, 1.4}, // #468
 	}
 	if len(c.Figures) != len(tall) {
 		t.Errorf("%d figures, want %d", len(c.Figures), len(tall))

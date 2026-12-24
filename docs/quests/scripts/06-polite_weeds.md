@@ -27,6 +27,7 @@
 | Flower 2, high on the wall | The wall-walk outside the cooks' tower, (-92, 200), height 60 | Walked, by the tower's stair: door at its foot, then the east door on the fourth room up |
 | Flower 3 | The Garden Ward, from (-170, -30) | Walked |
 | The three beds and the wheels | On the grass by the brazier, (-150, 14) to (-178, 14) | New props on open ground |
+| The Gardener | (-196, 18), on the grass west of the beds, outside the ward | 20 blocks or more from every wheel, bed and the brazier, so a keeper sees more than boots |
 
 ## Props
 
@@ -236,8 +237,8 @@ The answer about the hat is there only for a keeper who has done quest 2.
 
 ## For a party
 
-Flowers count for everyone near, so friends may split up within 32 blocks. In step 9 each friend can hold a wheel. In step 10 there is one more thirsty flower for each friend, and one friend is lent a satchel at a time, in turn, so
-nobody waits long. The others use the weapon in their hand.
+Flowers count for everyone near, so friends may split up within 32 blocks. In step 9 each friend can hold a wheel. In step 10 everyone is lent a satchel, so nobody waits for a turn. There are four flowers for one
+keeper and for four; the weed has more health for more friends, and each flower takes a third of it.
 
 ## Notes for the builder
 

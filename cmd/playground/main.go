@@ -117,6 +117,7 @@ func main() {
 	compareMode := flag.String("compare-mode", "", "with -compare or -compare-data: side (side by side, the default) or overlay (Shift C)")
 	validateDir := flag.String("validate", "", "check every data file in this folder (laid out as the source's data folder) with the game's own readers, print each problem with its file and field, and exit; no window is shown. A part not in the folder is skipped and named")
 	onionSpan := flag.String("onion-range", "", "with -onion paths: draw the paths only from one time to another, in ms from the start, for example 220,410")
+	silhouettes := flag.String("silhouettes", "", "with -out: save the black shape of each skill of a weapon at its hit, with no window (#478): sword_shield, bow, fire_staff or ember_censer")
 	var edits []keyEdit
 	addEditFlags(flag.CommandLine, &edits)
 	if err := parseWithJoints(flag.CommandLine, os.Args[1:], &edits); err != nil {
@@ -171,6 +172,12 @@ func main() {
 	}
 	if flag.NArg() > 0 {
 		fail(fmt.Errorf("unexpected argument %q", flag.Arg(0)))
+	}
+	if *silhouettes != "" {
+		if err := saveSilhouettes(*silhouettes, *out); err != nil {
+			fail(err)
+		}
+		return
 	}
 	if err := checkEditOptions(edits, *dataDir, given); err != nil {
 		fail(err)

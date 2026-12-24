@@ -193,6 +193,7 @@ func (s *Server) tellStanding(p *player) {
 			p.out = append(p.out, o.said)
 		}
 	}
+	p.out = append(p.out, s.standingCups(p.in)...)
 	for _, o := range s.parts.ember.embers {
 		if o.in == p.in && s.now < o.said.Until {
 			p.out = append(p.out, o.said) // #482

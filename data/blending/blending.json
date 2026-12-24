@@ -27,7 +27,9 @@
       "neck": 1,
       "head": 1
     },
-    "combo": {"pelvis": 1}
+    "combo": {"pelvis": 1},
+    "bow-leap": {"root": 1, "pelvis": 1, "thigh_r": 1, "shin_r": 1, "thigh_l": 1, "shin_l": 1, "foot_r": 1, "toe_r": 1, "foot_l": 1, "toe_l": 1},
+    "shield-charge": {"root": 1, "pelvis": 1, "thigh_r": 1, "shin_r": 1, "thigh_l": 1, "shin_l": 1, "foot_r": 1, "toe_r": 1, "foot_l": 1, "toe_l": 1}
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},

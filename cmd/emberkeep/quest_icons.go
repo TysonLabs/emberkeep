@@ -702,12 +702,22 @@ var questAlso = map[string]string{
 	"jar": "pot", "teapot": "pot", "cauldron": "pot", "pepper": "carrot", "shelf": "book", "eye": "eyes", "portrait": "eyes", "furnace": "brazier", "iron": "anvil", "sledge": "axe",
 	"wardrobe": "door", "lock": "key", "rope": "bell", "ropes": "bell", "guard": "shield", "guardian": "statue", "dragon": "ember", "wood": "build",
 	"daggers": "sword", "spear": "sword", "crossbow": "bow", "sling": "bow", "staff": "fire_staff", "rod": "fire_staff", "wand": "fire_staff", "barrel": "gift", "burrow": "home",
+	"thirsty": "flower", "wheel": "water",
 }
 
 // questPicture gives the name of the picture an id asks for: its own, or
 // the one of the first word it has that is known, or that of or, which is
 // a kind of step or a picture that is there.
 func questPicture(id, or string) string {
+	if _, ok := questPainted()[id]; ok {
+		return id // quest_pngs.go (#467)
+	}
+	return questDrawn(id, or)
+}
+
+// questDrawn is questPicture among those of questArt, which can be things in
+// the world too.
+func questDrawn(id, or string) string {
 	try := func(n string) (string, bool) {
 		if a, ok := questAlso[n]; ok {
 			n = a
@@ -741,6 +751,9 @@ type questRow struct {
 
 // questRuns gives a picture's runs, row by row.
 func questRuns(name string) []questRow {
+	if _, ok := questArt[name]; !ok {
+		name = questDrawn(name, "gift") // of a painted one
+	}
 	rows := strings.Split(strings.TrimPrefix(questArt[name], "\n"), "\n")
 	var out []questRow
 	for y, row := range rows {
@@ -763,6 +776,9 @@ func questRuns(name string) []questRow {
 // stay square; turn, 1 for none, is how wide it shows of its whole width,
 // for one that turns.
 func drawQuestPicture(k *ui.Kit, name string, x, y, side, alpha, turn float32) {
+	if drawQuestPainted(k, name, x, y, side, alpha, turn) {
+		return
+	}
 	sc := k.Scale()
 	px := max(1, float32(math.Floor(float64(side*sc/questPixels))))
 	left := float32(math.Round(float64((x+side/2)*sc))) - px*questPixels/2*turn

@@ -195,6 +195,8 @@ func weaponIcon(f progress.Type) ui.Icon {
 		return ui.IconFlame
 	case progress.EmberCenser:
 		return ui.IconFriends
+	case progress.HerbSatchel:
+		return ui.IconSatchel
 	}
 	return ui.IconSword
 }
@@ -325,6 +327,15 @@ type skillsView struct {
 	place    int
 }
 
+const talentWeaponGap = 8
+
+// talentWeaponRowHeight fits every built weapon in the left side of Talents
+// & Abilities. The list used to have four weapons; Herb Satchel made the
+// hard-coded four-row division put its fifth row below the panel.
+func talentWeaponRowHeight(tall float32) float32 {
+	return min(92, (tall-float32(progress.Types-1)*talentWeaponGap)/float32(progress.Types))
+}
+
 // drawTalents draws Talents & Abilities (K): the four weapons at the
 // left, each with its Weapon Level and "Pick one!" while a pick waits; at
 // the right, the chosen weapon's skills, then its Twists (twistpane.go); or
@@ -359,9 +370,9 @@ func (s *scene) drawTalents(g *game) {
 	// The weapons.
 	lw := min(280, room.W*0.27)
 	list := s.section(ui.Rect{X: room.X, Y: room.Y, W: lw, H: room.H}, "YOUR WEAPONS", "", "Pick one to see")
-	rh := min(92, (list.H-3*8)/4)
+	rh := talentWeaponRowHeight(list.H)
 	for f := progress.Type(0); f < progress.Types; f++ {
-		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+8), W: list.W, H: rh}
+		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+talentWeaponGap), W: list.W, H: rh}
 		used, over := k.Pressed(r, true)
 		on := f == v.family
 		edge, width := ui.Border, float32(ui.BorderWidth)

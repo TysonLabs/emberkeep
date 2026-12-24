@@ -28,6 +28,11 @@ type Action struct {
 	// FP is the first-person block's keys, at times of their own on the
 	// same clock: none when the clip has no block (firstperson.go).
 	FP []Key
+	// Sounds are the clip's sound marks, in time order: a sound event each
+	// and when it starts. Only the client plays them (soundmark.go).
+	Sounds []SoundMark
+	// Chain guides the Ember Censer's hanging lantern (chain.go).
+	Chain []ChainKey
 	// Full says the action may set the legs and the hips too. Otherwise it
 	// is laid over the upper body, and the legs carry on under it.
 	Full bool
@@ -60,6 +65,10 @@ type Action struct {
 	// long. A Wide of 0 makes a sector.
 	Reach, Arc, Wide float64
 	Armed            bool
+	// Steps says the clip moves the feet itself, as a lunge or a crouch
+	// does (#478): they are not planted where they were while it plays
+	// (ik.go). It is set in the code, as the hit's shape is.
+	Steps bool
 }
 
 // Phase is a part of an action.
@@ -206,7 +215,7 @@ func (a *Animator) Start(act *Action) bool {
 		a.tucked, a.tuckW, a.tuckFor, a.endTuck = nil, 0, 0, false
 	}
 	a.fadeInto(act)
-	a.act, a.actAt, a.holding = act, 0, false
+	a.act, a.actAt, a.holding, a.heldFor = act, 0, false, 0
 	return true
 }
 
@@ -217,7 +226,7 @@ func (a *Animator) Stop() {
 	if a.act != nil {
 		a.fadeOut(a.act, math.Min(a.actAt, a.act.Length()))
 	}
-	a.act, a.actAt, a.holding = nil, 0, false
+	a.act, a.actAt, a.holding, a.heldFor = nil, 0, false, 0
 }
 
 // StartOver is Start with a crossfade of its own, in seconds, in place of
@@ -251,7 +260,7 @@ func (a *Animator) Continue(act *Action, at, seconds float64) bool {
 		return true
 	}
 	old, was := a.act, a.actAt
-	a.holding = false
+	a.holding, a.heldFor = false, 0
 	if a.tucked == old {
 		a.tucked = act // the roll takes the new clip over as far as the old
 	}
@@ -321,7 +330,11 @@ func (a *Animator) Acting() (act *Action, phase Phase, share, since float64) {
 
 // act moves the action on by a time, and ends it when it is over.
 func (a *Animator) advanceAction(dt float64) {
-	if a.act == nil || a.holding {
+	if a.act == nil {
+		return
+	}
+	if a.holding {
+		a.heldFor += dt
 		return
 	}
 	if a.actAt += dt; a.actAt >= a.act.Length() {
@@ -629,10 +642,20 @@ var (
 	StaffBolt = &Action{Name: "staff-bolt"}
 	StaffCast = &Action{Name: "staff-cast"}
 	// The Ember Censer's own clips (#343). CenserSwing swings the censer
-	// forward and sends the Ember Wave ahead. Blessing lifts it up high
-	// for Ring of Embers.
+	// forward and sends the Ember Wave ahead. Blessing whirls it
+	// once overhead for Ring of Embers.
 	CenserSwing = &Action{Name: "censer-swing"}
 	Blessing    = &Action{Name: "blessing"}
+	// Each other skill of the Ember Censer has a body of its own (#478):
+	// CenserHug holds the lantern close for Warm Glow, CenserSpin turns
+	// once on one toe and opens the arms for Ember Shield, CenserBlow
+	// blows over it for Drowsy Smoke, and CenserSet stands it on the
+	// ground for Rekindle. Their timings are those of the clips the skills
+	// played before: Blessing's, and CenserSwing's for CenserBlow.
+	CenserHug  = &Action{Name: "censer-hug"}
+	CenserSpin = &Action{Name: "censer-spin"}
+	CenserBlow = &Action{Name: "censer-blow"}
+	CenserSet  = &Action{Name: "censer-set"}
 	// The weapon skills' own clips (#371 S5, docs/skills.md). Spin turns
 	// the whole body round with the sword held out, for Spin Slash;
 	// ShieldBang bangs the sword's pommel on the raised shield, for
@@ -645,11 +668,19 @@ var (
 	ShieldBang   = &Action{Name: "shield-bang"}
 	ShieldCharge = &Action{Name: "shield-charge", Reach: 6, Wide: 3}
 	BowLeap      = &Action{Name: "bow-leap"}
+	// A body of its own for each of the Bow's shots (#478): BowTriple sits
+	// wide with the bow laid flat, BowPierce sinks back and lunges,
+	// BowSnare goes down on one knee. They have BowShot's timing.
+	BowTriple = &Action{Name: "bow-triple"}
+	BowPierce = &Action{Name: "bow-pierce"}
+	BowSnare  = &Action{Name: "bow-snare"}
 )
 
 // Actions are the actions by name.
 var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing,
-	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap}
+	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap,
+	"censer-hug": CenserHug, "censer-spin": CenserSpin, "censer-blow": CenserBlow, "censer-set": CenserSet,
+	"bow-triple": BowTriple, "bow-pierce": BowPierce, "bow-snare": BowSnare}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come

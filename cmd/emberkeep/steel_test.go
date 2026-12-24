@@ -49,7 +49,8 @@ func TestASpinningTopTurnsAndWalks(t *testing.T) {
 	g, asked, clock, place := steelGame(t, "spinning-top")
 	sk := g.fight.Weapon().Pick(place)
 	g.tryAim(place)
-	if len(g.blowSpots) != 3 || g.attackShare() != 0 {
+	// Its three circles, and its gather (#479).
+	if len(g.blowSpots) != 4 || g.blowSpots[3].look.ability != "gather_sword_shield" || g.attackShare() != 0 {
 		t.Fatalf("%d circles, walk share %v", len(g.blowSpots), g.attackShare())
 	}
 	hit, turns, was := sk.Act.HitTime(), 0, 0.0

@@ -289,7 +289,12 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 	if isEnd(id) && n == 1 {
 		words = "Brave solo keepers can try this too!"
 	}
-	k.Label(x, y+2, words, ui.Small, ui.Plain, ui.TextDim)
+	by := bottom - ui.ButtonHeight
+	start := ui.Rect{X: x + wide - 150, Y: by, W: 150, H: ui.ButtonHeight}
+	learns := s.drawPartyLesson(g, x, y, wide-120, start) // #467
+	if !learns {
+		k.Label(x, y+2, words, ui.Small, ui.Plain, ui.TextDim)
+	}
 	if g.inParty() {
 		const leave = "Leave party"
 		lw := k.Measure(leave, ui.Small, ui.Strong) + 16
@@ -299,16 +304,17 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 		}
 	}
 	// The buttons, at the foot of the page.
-	by := bottom - ui.ButtonHeight
 	back := ui.Rect{X: x, Y: by, W: 120, H: ui.ButtonHeight}
 	invite := ui.Rect{X: x + 132, Y: by, W: 190, H: ui.ButtonHeight}
-	start := ui.Rect{X: x + wide - 150, Y: by, W: 150, H: ui.ButtonHeight}
 	if k.Button(back, "Back", ui.Quiet, true) {
 		g.guide.party, g.partyNote = "", partyNote{}
 	}
 	friends := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconFriends, ink) }
 	if k.ButtonArt(invite, "Invite friends", ui.Body, ui.Quiet, g.mayInvite() && !g.busy(), 20, friends) {
 		g.inviteFriends()
+	}
+	if learns {
+		return // its button is where Start is
 	}
 	why := g.dungeonWhy()
 	if isEnd(id) {
@@ -660,6 +666,11 @@ func demoParty(g *game, what string) {
 	case "party-family":
 		g.party.Members[2].Weapon = progress.SwordShield
 		g.partyNote = partyNote{note: proto.NoteFamily, who: [2]int{me, me + 2}}
+	case "party-lesson": // with no weapon yet (quest_first.go)
+		g.party.Members[0].Weapon = progress.NoWeapon
+		g.progress.Character = progress.Newcomer()
+		g.wield(progress.NoWeapon)
+		g.quests.heard = true
 	case "party-invited":
 		bo.Invited, di.Invited = false, false
 		g.party = proto.Party{Members: []proto.PartyKeeper{ann}, Invites: []proto.PartyKeeper{bo}, Keepers: []proto.PartyKeeper{bo, cy, di}}

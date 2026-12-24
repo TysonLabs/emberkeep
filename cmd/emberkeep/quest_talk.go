@@ -27,6 +27,7 @@ type questTalk struct {
 	talk quest.Talk
 	at   int     // the line showing
 	age  float64 // how long that line has shown
+	wake bool    // the game's own, as Pip wakes (quest_first.go)
 }
 
 // talkGrace is how long a bubble shows before it takes a key or a click:
@@ -85,7 +86,7 @@ func (g *game) talkOpen() bool {
 
 // questCalm says whether a screen of the quests may take the screen now.
 func (g *game) questCalm() bool {
-	return g.quests.calmIn == 0 && !g.busy() && !g.at.menu && !g.menu.open && g.rpg.open == rpgNone &&
+	return g.quests.calmIn == 0 && !g.downed() && !g.busy() && !g.at.menu && !g.menu.open && g.rpg.open == rpgNone &&
 		!g.sparUI.open() && g.spar == nil && !g.library.open && !g.dungeonModal()
 }
 
@@ -123,15 +124,25 @@ func (g *game) pressTalk(k questKey) {
 		return
 	}
 	answers := t.answers()
+	if t.wake && t.talk.ID == wakeWhich {
+		g.pickLesson(k.answer)
+		return
+	}
 	switch {
 	case k.more && t.more():
 		t.at, t.age = t.at+1, 0
 	case k.answer >= 1 && k.answer <= len(answers):
 		c := answers[k.answer-1]
+		if t.wake {
+			g.wakeAnswer(c.ID)
+			return
+		}
 		g.tell(proto.TalkAct{Act: proto.TalkAnswer, Who: t.of.Who, Quest: t.of.Quest, Talk: t.of.Talk, Choice: c.ID})
 		g.closeTalk() // the server opens the talk it leads to
 	case k.next && t.after() >= 0:
 		t.at, t.age = t.after(), 0
+	case k.next && len(answers) == 0 && t.wake:
+		g.wakeAnswer("")
 	case k.next && len(answers) == 0:
 		g.skipTalk()
 	}
@@ -141,6 +152,17 @@ func (g *game) pressTalk(k questKey) {
 func (g *game) skipTalk() {
 	t := g.quests.talk
 	if t == nil {
+		return
+	}
+	if t.wake {
+		if t.talk.ID == wakeKnows {
+			g.wakeAnswer("") // it was asked for
+			return
+		}
+		g.closeTalk()
+		if t.talk.ID != wakeWhich {
+			g.openWake(wakeWhich) // the words may be skipped, and not the pictures
+		}
 		return
 	}
 	g.tell(proto.TalkAct{Act: proto.TalkEnd, Who: t.of.Who, Quest: t.of.Quest, Talk: t.of.Talk})
@@ -234,6 +256,9 @@ func (s *scene) drawTalk(g *game) {
 	if !g.talkOpen() {
 		return
 	}
+	if s.drawLessons(g) {
+		return
+	}
 	k, t := s.hud, g.quests.talk
 	measure := func(size ui.Size, face ui.Face) func(string) float32 {
 		return func(w string) float32 { return k.Measure(w, size, face) }
@@ -290,6 +315,9 @@ func (s *scene) drawTalk(g *game) {
 		words := "Next"
 		if t.after() < 0 {
 			words = "Bye!"
+		}
+		if t.wake {
+			words = "Next"
 		}
 		if more {
 			if press(b[0], "M", tellMore, ui.Quiet, questKey{more: true}) {

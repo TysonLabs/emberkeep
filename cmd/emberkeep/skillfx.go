@@ -20,9 +20,9 @@ var skillFX string
 // first effects, then each skill of levels 2 to 8 by its id with dashes
 // (#371 S5), and Meteor's cast.
 var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"},
-	slices.Concat(skillFXSkills(), []string{"meteor-cast"}, partsFXNames, emberFXNames, steelFXNames, mixFXNames, giantFXNames)...)
+	slices.Concat(skillFXSkills(), []string{"meteor-cast"}, partsFXNames, emberFXNames, steelFXNames, mixFXNames, giantFXNames, satchelFXNames)...)
 
-// skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
+// skillFXSkills gives the skills of levels 2 to 8 of every weapon, by
 // id with dashes.
 func skillFXSkills() (out []string) {
 	for f := progress.Type(0); f < progress.Types; f++ {
@@ -64,6 +64,9 @@ func skillFXFamily(name string) (progress.Type, error) {
 	if slices.Contains(partsFXNames, name) || slices.Contains(mixFXNames, name) || slices.Contains(giantFXNames, name) {
 		return progress.SwordShield, nil
 	}
+	if slices.Contains(satchelFXNames, name) {
+		return progress.HerbSatchel, nil
+	}
 	switch name {
 	case "draw", "full-draw", "arrow", "rain":
 		return progress.Bow, nil
@@ -89,6 +92,9 @@ func showSkillFX(g *game, name string) {
 	}
 	if showEmber(g, name, now) || showParts(g, name, now) || showTwistFX(g, name, now, ahead) || showGiant(g, name, now) {
 		return // #480, #481, #482, #485
+	}
+	if showSatchel(g, name, now, ahead) {
+		return // #468
 	}
 	if f, place, ok := skillFXSkill(name); ok {
 		showSkillLook(g, f, place, name, now, ahead)
@@ -140,7 +146,7 @@ func showSkillFX(g *game, name string) {
 		}
 		g.learnSpot(proto.Spot{ID: 1<<30 + 2, Who: me, Family: progress.FireStaff, Skill: 1, At: at, Radius: 2.5, From: now - 1.2, Until: now + 2.8})
 	case "swing", "bless":
-		// The censer swung forward, or lifted in blessing, at its hit.
+		// The censer swung forward, or whirled overhead in blessing, at its hit.
 		if name == "bless" && !g.fight.Aim(1) {
 			return
 		}
@@ -184,7 +190,7 @@ func showSkillFX(g *game, name string) {
 // cast stops half way through its cast bar instead.
 func showSkillLook(g *game, f progress.Type, place int, name string, now float64, ahead func(float64) [3]float64) {
 	c := &g.progress.Character
-	c.Weapons[f].Level = progress.MaxLevel
+	c.Weapons[f].Level, c.Weapons[f].Unlocked = progress.MaxLevel, true
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}
 	g.wield(f)
 	w := combat.Of(f)
@@ -277,8 +283,11 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 		}
 		g.learnSpot(proto.Spot{ID: id, Who: me, Family: f, Skill: place, At: ground(8), Radius: sk.Spot.Radius, From: now - 0.5, Until: now + sk.Spot.Seconds - 0.5})
 		g.warmAbilities(0.5)
-	default: // the Ember Censer's circles
+	default: // the Ember Censer's and the Herb Satchel's circles
 		play(sk.Act.HitTime())
+		if sk.Spot == nil {
+			return // Quick Sip
+		}
 		at := ground(5)
 		if sk.Spot.Range == 0 {
 			at = g.player.Pos // round the body
@@ -299,6 +308,7 @@ func (g *game) passShapes(seconds float64) {
 	for i := range g.blowSpots {
 		g.blowSpots[i].from -= seconds
 		g.blowSpots[i].until -= seconds
+		g.blowSpots[i].began -= seconds
 	}
 	if gs, ok := g.guards[me]; ok {
 		gs.from, gs.until = gs.from-seconds, gs.until-seconds

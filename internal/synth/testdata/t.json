@@ -1,0 +1,61 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "t.air": {
+      "about": "noise, a moving filter and a swell",
+      "seed": 1,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 300, "filters": [{"pass": "band", "hz": {"points": [[0, 350], [0.45, 2300], [1, 350]], "share": true, "ratio": true}, "q": 1.5}], "envelope": {"swell": {"top": 0.45, "sharp": 1.6}}, "gain": 1},
+        {"noise": {"colour": "white"}, "at_ms": 20, "length_ms": 200, "filters": [{"pass": "high", "hz": 4000, "q": 0.7}, {"pass": "low", "hz": 9000, "q": 0.7}], "envelope": {"points": {"points": [[0, 0], [50, 1], [200, 0]]}, "waves": [{"hz": 17, "depth": 0.3}]}, "gain": 0.2, "pan": -0.5}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.2}
+    },
+    "t.thing": {
+      "about": "struck material with a twin, a thump and grit, driven",
+      "seed": 2,
+      "layers": [
+        {"struck": {"material": "metal", "ring": 0.3, "twin": 1.01}, "gain": 0.4},
+        {"struck": {"modes": [[1, 1, 0.05], [2.7, 0.5, 0.02]], "hz": 300}, "at_ms": 40, "length_ms": 60, "gain": 0.4, "vary": {"semitones": 2, "gain": 0.3, "at_ms": 20}},
+        {"tone": {"hz": {"points": [[0, 90]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 240, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.8},
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 900, "high_hz": 5200, "grain_ms": 6}, "at_ms": 30, "length_ms": 300, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 100}}, "gain": 0.5}
+      ],
+      "drive": 1.5,
+      "peak": 0.8
+    },
+    "t.beast": {
+      "about": "a voice in a room, and bubbles",
+      "seed": 3,
+      "layers": [
+        {"voice": {"say": "yip mossa", "hz": 420, "semitones": 7, "rate": 1.6, "tract": 1.4, "breath": 0.2, "rough": 1, "wobble": 2}, "gain": 1},
+        {"grains": {"of": "bubbles", "per_second": 20, "low_hz": 400, "high_hz": 2000, "grain_ms": 30}, "length_ms": 500, "gain": 0.3}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.5, "wet": 0.3},
+      "peak": 0.7
+    },
+    "t.tune": {
+      "about": "strings, a flute and another recipe on a beat, as a loop that rings",
+      "seed": 4,
+      "bpm": 120,
+      "layers": [
+        {"string": {"bright": 0.4, "ring_ms": 900}, "notes": [[57, 0, 0], [64, 1, 0], [69, 1.5, 0.5]], "gain": 0.4, "vary": {"at_ms": 8}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 200}]}, "harmonics": [1, 0.22, 0.1]}, "notes": [[76, 0, 1], [74, 1, 1]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.2, "pan": 0.4},
+        {"recipe": {"name": "t.thing", "speed": 1.5}, "notes": [[60, 0.5, 0], [55, 1.5, 0]], "peak": 0.6, "drive": 1.2, "gain": 0.3}
+      ],
+      "length_ms": 1000,
+      "loop": {"ring": true},
+      "peak": 0.6
+    },
+    "t.wind": {
+      "about": "a wide loop that is folded over",
+      "seed": 5,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 1000, "filters": [{"pass": "low", "hz": 400, "q": 0.8}], "gain": 0.5, "pan": -1},
+        {"noise": {"colour": "pink"}, "length_ms": 1000, "filters": [{"pass": "low", "hz": 400, "q": 0.8}], "gain": 0.5, "pan": 1}
+      ],
+      "length_ms": 1000,
+      "loop": {"cross_ms": 200},
+      "peak": 0.5
+    }
+  }
+}

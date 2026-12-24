@@ -110,3 +110,19 @@ Each friend places one ring. In step 5 a friend's ring counts, so two keepers ca
 - Mending is sky blue with a plus, always. The puffs are grey and cream, never orange.
 - The dummy in the real training grounds is not changed. After this lesson it may wear the bandage, for this keeper only, if that is cheap.
 - The forty hooks return in quest 21.
+
+## As built
+
+`data/quests/poorly_dummy.json` (#467). Where it differs from the steps above, this is what the game does.
+
+| Step | Kind | Objective | Icon |
+|---|---|---|---|
+| `take_censer` | `use` | Take the Ember Censer. | `ember_censer` |
+| `warm_ring` | `use` | Put a warm ring round the dummy. | `ring_of_embers` |
+| `dust` | `use` | Blow away 4 dust puffs. | `dust_puff` |
+| `waiting` | `use` | Warm both dummies with one ring. | `dummies_two` |
+| `own_ring` | `use` | Put a warm ring at your feet. | `keeper_in_ring` |
+| `say_kind` | `choose` | Say a kind word to the dummy. | `dummy_smile` |
+
+- Step 5 puts a ring on a mat at the keeper's feet: standing in a ring cannot be counted. A friend's ring on the mat counts.
+- The dummy's arm stays on. Pip says what the script has for it.

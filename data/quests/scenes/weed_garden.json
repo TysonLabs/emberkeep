@@ -1,0 +1,14 @@
+{
+  "$schema_version": 1,
+  "note": "The Gardener's corner of the Hearthyard as everything grows (#468), with nobody else in it. Add 200, 8, 30 to a place in the Keep. The Very Rude Weed sits on the water.",
+  "id": "weed_garden",
+  "copy": {"of": "keep", "from": [-200, -8, -30]},
+  "size": [80, 48, 80],
+  "start": {"at": [40.5, 8, 23.5], "yaw": 90},
+  "cast": [
+    {"who": "gardener", "at": [36.5, 8, 70.5], "yaw": -90},
+    {"who": "polite_weed", "at": [30.5, 8, 41.5], "yaw": 0},
+    {"who": "rude_weed", "at": [40.5, 8, 45.5], "yaw": -90}
+  ],
+  "foes": [[40.5, 8, 45.5]]
+}

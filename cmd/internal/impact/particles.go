@@ -48,6 +48,11 @@ type Hit struct {
 	// telegraph that shows now. There, less is thrown (in_telegraph in
 	// emitters.json). nil is nowhere.
 	Danger func(x, z float64) bool
+	// Level is the level of the weapon that struck, for how much a skill's
+	// hit throws (beats.json, growth); 0 when it is not known.
+	Level int
+	// Friend says another keeper struck: less shows (beats.json, friend).
+	Friend bool
 }
 
 // HitSeed gives the seed of a hit from numbers every game knows of it,
@@ -76,6 +81,20 @@ func (r *rng) next() float64 {
 func (r *rng) between(lo, hi float64) float64 { return lo + (hi-lo)*r.next() }
 
 // The pools things are counted in, each with its own cap.
+// cubeLight gives how bright a face of a thing in the air is, of the light
+// on it. A cube's shaded sides are lifted half way to its own colour: seen
+// from their dark side, small ones read as dark grit and not as the ground
+// they came from (#479). Its faces still differ, so it reads solid.
+func cubeLight(kind string, light float64) float64 {
+	if kind == kindDebris {
+		return (1 + light) / 2
+	}
+	return light
+}
+
+// edgeFrom is the size from which a cube is drawn with an edge, in blocks.
+const edgeFrom = 0.09
+
 const (
 	poolDebris = iota // pieces of the ground
 	poolPuffs         // dust puffs
@@ -145,7 +164,9 @@ func (e *Effects) Emit(h Hit) {
 		at = h.At
 	}
 	ems := m.emitters
+	on := ""
 	if mat := materialOf[blockAt(h.Ground, at[0], at[2])]; mat != nil {
+		on = mat.name
 		switch m.extras {
 		case "swing":
 			ems = append(ems[:len(ems):len(ems)], mat.swing...)
@@ -153,7 +174,46 @@ func (e *Effects) Emit(h Hit) {
 			ems = append(ems[:len(ems):len(ems)], mat.slam...)
 		}
 	}
+	if m.extras != "none" {
+		// A keeper's hit in the ground: the ground answers in its own way
+		// (#479). A skill's grows with its weapon.
+		grown := 1.0
+		if m.extras == "slam" {
+			grown = GrowthAt(h.Level).CubesShare
+		}
+		ems = thrownAt(ems, on, h.Friend, grown)
+	}
 	e.emitFrom(h, at, ems)
+}
+
+// groundCubes throws up the cubes a skill's hit throws where it lands
+// (abilities.json, ground), as the ground there answers, with what its
+// material adds to a slam. With no ground known, or none there, nothing.
+func (e *Effects) groundCubes(g *GroundThrowFile, a Anchor, at [3]float64, seed uint32) {
+	if g == nil || e.Ground == nil {
+		return
+	}
+	if e.Surface != nil {
+		at[1], _ = e.Surface(at[0], at[1], at[2])
+	}
+	ground := func(x, z float64) world.BlockID { return e.Ground(x, at[1], z) }
+	b := ground(at[0], at[2])
+	if b == world.Air {
+		return
+	}
+	cubes := readyEmitter(EmitterFile{
+		Kind: kindDebris, Count: g.Cubes, From: "disc",
+		RadiusBlocks: [2]float64{g.AreaShare[0] * a.Radius, g.AreaShare[1] * a.Radius},
+		Aim:          "away", SpreadDegrees: 25, OutBlocksS: g.OutBlocksS, UpBlocksS: g.UpBlocksS,
+		Gravity: 20, BounceShares: []float64{0.35, 0.2}, LifeMS: [2]float64{1100, 1500}, ShrinkMS: 500,
+		SpinTurnsS: 1.5, SizeBlocks: [3]float64{0.125, 0.125, 0.125}, Colour: "ground", Opacity: 1, BrightnessJitter: 0.08,
+	})
+	ems := []emitter{cubes}
+	if mat := materialOf[b]; mat != nil {
+		ems = append(ems, mat.slam...)
+	}
+	h := Hit{Seed: seed, At: at, From: at, Ground: ground, Danger: e.Danger, Level: a.Level, Friend: a.Friend}
+	e.emitFrom(h, at, thrownAt(ems, groundOf(b), a.Friend, GrowthAt(a.Level).CubesShare))
 }
 
 // emitFrom throws up what a list of emitters throws for a hit, from a
@@ -186,6 +246,9 @@ func (e *Effects) emitFrom(h Hit, at [3]float64, ems []emitter) {
 			keep[i]++
 			given++
 		}
+	}
+	for i, em := range ems {
+		keep[i] = min(keep[i], int(math.Round(float64(em.count)*(1-em.drop))))
 	}
 	rules := tunedEmitters.InTelegraph
 	for i := range ems {
@@ -298,7 +361,13 @@ func (e *Effects) make(r *rng, em *emitter, h Hit, at [3]float64) (p particle, s
 	colour = shaded(colour, bright)
 	colour.A = uint8(math.Round(255 * em.opacity))
 	c, s := math.Cos(aim), math.Sin(aim)
-	half := em.size[1] / 2
+	size := em.size
+	if em.sizeJitter > 0 {
+		// Drawn from a number already drawn, so the others stay as they were.
+		k := 1 + em.sizeJitter*(2*stay-1)
+		size = [3]float64{size[0] * k, size[1] * k, size[2] * k}
+	}
+	half := size[1] / 2
 	if em.kind == kindSpark || em.kind == kindDust || em.kind == kindBlade {
 		half = 0
 	}
@@ -313,7 +382,7 @@ func (e *Effects) make(r *rng, em *emitter, h Hit, at [3]float64) (p particle, s
 		spin:       spin,
 		flutter:    em.flutter,
 		phase:      phase,
-		size:       em.size,
+		size:       size,
 		grow:       em.grow,
 		rise:       em.rise,
 		colour:     colour,
@@ -520,6 +589,9 @@ func (e *Effects) Pieces() []Piece {
 // against what is drawn before them but do not write the depth, so an
 // enemy's telegraph drawn after them always shows over them (spec
 // section 4).
+//
+// A cube smaller than edgeFrom has no darker edge: its lines would cover
+// all of it, and it would no longer be the ground's colour (#479).
 func (e *Effects) drawParts(lens rl.Camera3D, f *Frames) {
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
@@ -547,11 +619,11 @@ func (e *Effects) drawParts(lens rl.Camera3D, f *Frames) {
 			// solid block even against the ground it came from, which is the
 			// same colour (#131: flat faces showed only the edges there).
 			for _, fc := range boxFaces(p.pos, size, p.turn, p.axis) {
-				c := shaded(p.colour, fc.light)
+				c := shaded(p.colour, cubeLight(p.kind, fc.light))
 				rl.DrawTriangle3D(fc.at[0], fc.at[1], fc.at[2], c)
 				rl.DrawTriangle3D(fc.at[0], fc.at[2], fc.at[3], c)
 			}
-			if p.kind == kindDebris {
+			if p.kind == kindDebris && size[0] >= edgeFrom {
 				rl.PushMatrix()
 				rl.Translatef(float32(p.pos[0]), float32(p.pos[1]), float32(p.pos[2]))
 				rl.Rotatef(float32(p.turn), p.axis[0], p.axis[1], p.axis[2])

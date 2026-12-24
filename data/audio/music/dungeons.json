@@ -1,0 +1,50 @@
+{
+  "$schema_version": 1,
+  "pieces": {
+    "dungeons.deep": {"stems": {"calm": "music.deep_calm", "fight": "music.land_fight", "high": "music.land_fight_high"}, "bpm": 96, "beats": 4}
+  },
+  "states": {
+    "dungeons.calm_deep": {
+      "mood": "calm",
+      "places": ["land.cavern", "keep.great_cavern", "dungeons.root_cellar", "dungeons.old_tree_hollow"],
+      "priority": 40,
+      "piece": "dungeons.deep",
+      "stems": {"calm": 0.17},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "dungeons.calm_glass": {
+      "mood": "calm",
+      "places": ["dungeons.glasshouse", "dungeons.elementals_garden"],
+      "priority": 41,
+      "piece": "land.night",
+      "stems": {"calm": 0.17},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "dungeons.fight_deep": {
+      "mood": "fight",
+      "places": ["land.cavern", "keep.great_cavern", "dungeons.root_cellar", "dungeons.old_tree_hollow"],
+      "priority": 40,
+      "piece": "dungeons.deep",
+      "stems": {"calm": 0.12, "fight": 0.24, "high": 0.18},
+      "start": "now",
+      "fade_in_ms": 500,
+      "fade_out_ms": 2500,
+      "hold_ms": 4000
+    },
+    "dungeons.fight_glass": {
+      "mood": "fight",
+      "places": ["dungeons.glasshouse", "dungeons.elementals_garden"],
+      "priority": 41,
+      "piece": "land.night",
+      "stems": {"calm": 0.12, "fight": 0.24, "high": 0.18},
+      "start": "now",
+      "fade_in_ms": 500,
+      "fade_out_ms": 2500,
+      "hold_ms": 4000
+    }
+  }
+}

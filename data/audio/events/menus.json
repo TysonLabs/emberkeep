@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "menus.open": {"recipe": "menus.open", "group": "menus", "variations": 1, "gain": 0.23, "most": 2, "gap_ms": 40, "priority": 90},
+    "menus.close": {"recipe": "menus.close", "group": "menus", "variations": 1, "gain": 0.38, "most": 2, "gap_ms": 40, "priority": 90},
+    "menus.move": {"recipe": "menus.move", "group": "menus", "variations": 4, "gain": 0.52, "most": 2, "gap_ms": 35, "priority": 60},
+    "menus.tab": {"recipe": "menus.tab", "group": "menus", "variations": 4, "gain": 0.16, "most": 2, "gap_ms": 60, "priority": 80},
+    "menus.press": {"recipe": "menus.press", "group": "menus", "variations": 3, "gain": 0.6, "most": 2, "gap_ms": 35, "priority": 80},
+    "menus.confirm": {"recipe": "menus.confirm", "group": "menus", "variations": 1, "gain": 0.23, "most": 2, "gap_ms": 40, "priority": 90},
+    "menus.refuse": {"recipe": "menus.refuse", "group": "menus", "variations": 3, "gain": 0.4, "most": 2, "gap_ms": 150, "priority": 95},
+    "menus.toggle": {"recipe": "menus.toggle", "group": "menus", "variations": 3, "gain": 0.34, "most": 2, "gap_ms": 40, "priority": 80},
+    "menus.slider": {"recipe": "menus.slider", "group": "menus", "variations": 4, "gain": 0.28, "most": 2, "gap_ms": 45, "priority": 60},
+    "menus.equip": {"recipe": "menus.equip", "group": "menus", "variations": 4, "gain": 0.39, "most": 2, "gap_ms": 80, "priority": 90},
+    "menus.unequip": {"recipe": "menus.unequip", "group": "menus", "variations": 4, "gain": 0.31, "most": 2, "gap_ms": 80, "priority": 90},
+    "menus.craft": {"recipe": "menus.craft", "group": "menus", "variations": 3, "gain": 0.37, "most": 2, "gap_ms": 200, "priority": 90, "duck": 0.15},
+    "menus.upgrade": {"recipe": "menus.upgrade", "group": "menus", "variations": 2, "gain": 0.35, "most": 2, "gap_ms": 300, "priority": 92, "duck": 0.2},
+    "menus.forge": {"recipe": "menus.forge", "group": "menus", "variations": 1, "gain": 0.47, "most": 2, "gap_ms": 800, "priority": 95, "duck": 0.35},
+    "menus.gild": {"recipe": "menus.gild", "group": "menus", "variations": 1, "gain": 0.26, "most": 2, "gap_ms": 200, "priority": 90},
+    "menus.break_down": {"recipe": "menus.break_down", "group": "menus", "variations": 3, "gain": 0.36, "most": 2, "gap_ms": 120, "priority": 90},
+    "menus.upgrade_hearth": {"recipe": "menus.upgrade_hearth", "group": "menus", "variations": 1, "gain": 0.36, "most": 2, "gap_ms": 800, "priority": 95, "duck": 0.3},
+    "menus.pick": {"recipe": "menus.pick", "group": "menus", "variations": 2, "gain": 0.26, "most": 2, "gap_ms": 120, "priority": 92}
+  }
+}

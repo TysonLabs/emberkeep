@@ -35,9 +35,9 @@ func TestWrongMarksAreRefused(t *testing.T) {
 		{"a trail that ends before it starts", `"to_ms": 400`, `"to_ms": 100`, "trail.to_ms is 100"},
 		{"a bad colour", `"inner_colour": "#FFF4DC"`, `"inner_colour": "cream"`, "trail.inner_colour"},
 		{"a ring band past the ring", `"radius_blocks": 1.45`, `"radius_blocks": 3`, "crack_ring.rings[3].radius_blocks is 3"},
-		{"a bounce above the lift", `"bounce_blocks": 0.01`, `"bounce_blocks": 0.5`, "ripple.bounce_blocks"},
+		{"a bounce above the lift", `"bounce_blocks": 0.03`, `"bounce_blocks": 0.5`, "ripple.bounce_blocks"},
 		{"a scorch fade past a minute", `"fade_ms": 1000`, `"fade_ms": 90000`, "scorch.fade_ms is 90000"},
-		{"a ripple that ends before a square's own lift", `"end_ms": 258`, `"end_ms": 100`, "ripple.end_ms is 100"},
+		{"a ripple that ends before a square's own lift", `"end_ms": 520`, `"end_ms": 100`, "ripple.end_ms is 100"},
 		{"embers of another kind", `"kind": "ember"`, `"kind": "dust"`, `embers.emitter.kind is "dust"`},
 		{"an ember in the defeat", `"kind": "sparkle"`, `"kind": "ember"`, "an ember rises only"},
 		{"Low above High", `"embers_on_screen": 32`, `"embers_on_screen": 99`, "low keeps more than high"},
@@ -88,33 +88,33 @@ func TestASlamLaysAGrowingCrackRing(t *testing.T) {
 	}
 }
 
-// The ripple lifts each square 0.08 blocks as it passes, out from the
-// middle at 12 blocks a second: up in 40 ms, down in 80, a 0.01 bounce,
+// The ripple lifts each square 0.35 blocks (#479: slabs) as it passes, out from the
+// middle at 12 blocks a second: up in 70 ms, down in 170, a 0.03 bounce,
 // then still. At Off there is no ripple.
 func TestASlamRipplesTheGroundOutward(t *testing.T) {
 	defer SetQuality(High)
-	if got := rippleLift(0.04); math.Abs(got-0.08) > 1e-9 {
-		t.Errorf("40 ms after it reaches a square it is lifted %v, want 0.08", got)
+	if got := rippleLift(0.07); math.Abs(got-0.35) > 1e-9 {
+		t.Errorf("70 ms after it reaches a square it is lifted %v, want 0.35", got)
 	}
-	if got := rippleLift(0.12); math.Abs(got) > 1e-9 {
-		t.Errorf("120 ms after, it is lifted %v, want back down", got)
+	if got := rippleLift(0.24); math.Abs(got) > 1e-9 {
+		t.Errorf("240 ms after, it is lifted %v, want back down", got)
 	}
-	if got := rippleLift(0.15); !(got > 0 && got <= 0.01) {
-		t.Errorf("in the bounce it is lifted %v, want up to 0.01", got)
+	if got := rippleLift(0.285); !(got > 0 && got <= 0.03) {
+		t.Errorf("in the bounce it is lifted %v, want up to 0.03", got)
 	}
 	var e Effects
 	e.Slam(slamAt(1, world.Sand))
 	// The squares by the middle are reached first. The far end, 3 blocks
 	// out, would be reached 250 ms later at 12 blocks a second, too late
 	// to end by end_ms, so the wave goes out faster: it reaches the far
-	// end by 78 ms (258 less the square's own 180 ms).
-	e.Pass(0.02)
+	// end by 190 ms (520 less the square's own 330 ms).
+	e.Pass(0.04)
 	if mid, far := e.LiftAt(3.1, 0.1), e.LiftAt(0.1, 0.1); !(mid > 0.03) || far != 0 {
-		t.Errorf("20 ms in, the middle is lifted %v and the far end %v; want the middle up, the far end not yet", mid, far)
+		t.Errorf("40 ms in, the middle is lifted %v and the far end %v; want the middle up, the far end not yet", mid, far)
 	}
-	e.Pass(0.175)
+	e.Pass(0.32)
 	if mid, far := e.LiftAt(3.1, 0.1), e.LiftAt(0.1, 0.1); mid != 0 || !(far > 0) {
-		t.Errorf("195 ms in, the middle is lifted %v and the far end %v; want the middle still, the far end up", mid, far)
+		t.Errorf("360 ms in, the middle is lifted %v and the far end %v; want the middle still, the far end up", mid, far)
 	}
 	e.Pass(1)
 	if _, w, _, _ := e.Marks(); w != 0 {
@@ -494,12 +494,12 @@ func TestEachPartOfTheScorchStaysThenFades(t *testing.T) {
 	}
 }
 
-// The slam's ripple ends by about 620 ms after the slam starts: the last
-// square finishes its 40 ms up, 80 ms down and bounce by end_ms after
+// The slam's ripple ends by about 880 ms after the slam starts: the last
+// square finishes its 70 ms up, 170 ms down and bounce by end_ms after
 // the 362 ms hit, wherever it lies in the 6 by 3 strip (#204).
-func TestTheRippleEndsBy620ms(t *testing.T) {
+func TestTheRippleEndsBy880ms(t *testing.T) {
 	rp := tunedMarks.Ripple
-	if rp.UpMS != 40 || rp.DownMS != 80 || rp.SpeedBlocksS != 12 {
+	if rp.UpMS != 70 || rp.DownMS != 170 || rp.SpeedBlocksS != 12 {
 		t.Fatalf("ripple %+v: the design's per-square times have changed", rp)
 	}
 	var e Effects

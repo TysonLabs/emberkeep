@@ -41,6 +41,8 @@ type questFight struct {
 	wave   int
 	rest   float64 // nobody comes before this
 	level  int
+	mended map[int]bool // the spots of the scene's thirsty things that are glad (#468)
+	halfTo bool         // half of its creatures' health is gone, and that was said
 }
 
 // foesOf gives the creatures of a step, a wave for each time they come: one
@@ -261,6 +263,7 @@ func (s *Server) fightOn(r *run) {
 		s.endFight(r)
 		return
 	}
+	s.questHalf(r) // #468
 	if len(r.foes) == 0 && f.next >= len(f.list) {
 		// All that came are calm, and somebody has more to do: one who came
 		// late, or the next wave.
@@ -299,7 +302,7 @@ func (s *Server) questFoe(r *run, foe quest.Foe, i int) {
 	n := tier.Enemies[id]
 	more, harm := tier.Band(f.level)
 	party := s.wardRules().PartyHealth
-	health := max(1, int(math.Round(float64(n.Health)*more*party[max(1, min(len(r.players), len(party)))-1])))
+	health := max(1, int(math.Round(float64(n.Health)*more*party[max(1, min(len(r.players), len(party)))-1]*max(1, foe.Tough))))
 	at := s.foeSpot(r, i)
 	s.lastID++
 	t := &thing{

@@ -143,6 +143,10 @@ uniform vec3 hallLight;
 uniform vec4 keepLit;
 uniform vec3 keepFill;
 uniform vec3 keepIn;
+// The Great Hall: its walls from (x, z) to (z, w) of keepHall, and from the
+// first height of keepHallY to the second.
+uniform vec4 keepHall;
+uniform vec2 keepHallY;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
@@ -234,6 +238,11 @@ void main() {
             float inside = (1.0 - smoothstep(keepLit.z - 8.0, keepLit.z + 8.0, length(fragWorld.xz - keepLit.xy))) * step(keepLit.w, fragWorld.y);
             float in_ = 1.0 - smoothstep(0.50, 0.70, fragColor.r); // under a roof: the sky hardly reaches it
             vec3 more = keepFill * fragColor.r * (1.0 - min(fragColor.g / 0.7, 1.0)) * (1.0 - in_) + keepIn * min(fragColor.r / 0.25, 1.0) * in_;
+            // The Great Hall's windows are so tall that the sky reaches all of
+            // it, and by night it would be dark between its fires.
+            if (fragWorld.y > keepHallY.x && fragWorld.y < keepHallY.y && all(greaterThan(fragWorld.xz, keepHall.xy)) && all(lessThan(fragWorld.xz, keepHall.zw))) {
+                more = max(more, keepIn * 1.35 * min(fragColor.r / 0.25, 1.0));
+            }
             baked = min(baked + more * inside, vec3(1.0));
         }
     }
@@ -521,9 +530,6 @@ type scene struct {
 	telegraphNow float64
 	// volley is the arrows, bolts and placed circles to draw (spots.go).
 	volley volley
-	// drawing says the player's bowstring is drawn (#341): it is drawn
-	// pulled back to the hand.
-	drawing bool
 	// beasts are the creatures' bodies to draw this frame, and cues their
 	// stars and spawn rings.
 	beasts []*figure.Figure
@@ -576,7 +582,7 @@ type scene struct {
 	mist    int32
 	chasm   int32
 	chasmY  int32
-	keepLoc [3]int32 // the shader's keepLit, keepFill and keepIn
+	keepLoc [5]int32 // the shader's keepLit, keepFill, keepIn, keepHall and keepHallY
 	hallLoc [3]int32 // the shader's hall, hallBottom and hallLight
 	// keepHall is the Keep's great cavern, for its haze.
 	keepHall keepHall
@@ -684,7 +690,7 @@ func newScene() (*scene, error) {
 		mist:        rl.GetShaderLocation(shader, "mist"),
 		chasm:       rl.GetShaderLocation(shader, "chasm"),
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
-		keepLoc:     [3]int32{rl.GetShaderLocation(shader, "keepLit"), rl.GetShaderLocation(shader, "keepFill"), rl.GetShaderLocation(shader, "keepIn")},
+		keepLoc:     [5]int32{rl.GetShaderLocation(shader, "keepLit"), rl.GetShaderLocation(shader, "keepFill"), rl.GetShaderLocation(shader, "keepIn"), rl.GetShaderLocation(shader, "keepHall"), rl.GetShaderLocation(shader, "keepHallY")},
 		hallLoc:     [3]int32{rl.GetShaderLocation(shader, "hall"), rl.GetShaderLocation(shader, "hallBottom"), rl.GetShaderLocation(shader, "hallLight")},
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		grain:       rl.GetShaderLocation(shader, "grain"),
@@ -889,6 +895,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 		s.props.forget(chunks)
 		s.dpieces.forget(chunks)
 		s.hpieces.forget(chunks)
+		s.quest.pieces.forget(chunks)
 	}
 	s.life.forget(chunks)
 	took := time.Since(began)
@@ -1174,14 +1181,12 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.drawPops()
 	if who != nil {
 		who.Draw()
-		if s.drawing {
-			top, bottom, hand, ok := who.BowString()
-			drawString(stringThird, top, bottom, hand, ok)
+	}
+	parts.run("others", func() {
+		for _, o := range s.others {
+			o.Draw()
 		}
-	}
-	for _, o := range s.others {
-		o.Draw()
-	}
+	})
 	s.drawCharms(s.charms) // #466
 	s.drawEchoes(s.echoes) // #486
 	for _, b := range s.beasts {
@@ -1219,27 +1224,29 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		carving.DrawShimmer(shimmer)
 	}
 	if s.thrown != nil {
-		s.thrown.DrawDecals(&s.frames)
+		parts.run("marks", func() { s.thrown.DrawDecals(&s.frames) })
 	}
 	if s.sparRing {
 		drawRing()
 	}
 	if s.thrown != nil {
-		s.thrown.DrawFlashes()
+		parts.run("flashes", s.thrown.DrawFlashes)
 	}
 	if s.ground != nil {
 		s.ground.Draw()
 	}
-	drawVolley(s.volley)
+	parts.run("spots", func() { drawVolley(s.volley) })
 	s.drawGiantLight(lens) // the key and the light of the Old Keeper (#485)
 	if s.thrown != nil {
-		s.thrown.DrawThrown(lens, &s.frames)
-		s.thrown.DrawAbilities(lens, &s.frames) // the ability effects from data (#353)
+		parts.run("thrown", func() { s.thrown.DrawThrown(lens, &s.frames) })
+		parts.run("abilities", func() { s.thrown.DrawAbilities(lens, &s.frames) }) // the ability effects from data (#353)
 	}
-	for _, t := range s.trails {
-		t.Draw()
-	}
-	telegraph.Draw(s.telegraphs, s.telegraphNow)
+	parts.run("trails", func() {
+		for _, t := range s.trails {
+			t.Draw()
+		}
+	})
+	parts.run("telegraphs", func() { telegraph.Draw(s.telegraphs, s.telegraphNow) })
 	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
 	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
 	// A creature's embers show over its telegraph.
@@ -1299,10 +1306,6 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		rl.ClearBackground(rl.Blank)
 		rl.BeginMode3D(lens)
 		s.arms.Draw()
-		if s.drawing {
-			top, bottom, hand, ok := s.arms.BowString()
-			drawString(stringFirst, top, bottom, hand, ok)
-		}
 		if s.armsTrail != nil {
 			s.armsTrail.Draw()
 		}

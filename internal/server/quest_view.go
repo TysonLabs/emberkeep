@@ -71,9 +71,10 @@ func (s *Server) tellCast(p *player) {
 	for _, m := range s.questBook().Cast.Members {
 		c, ok := s.castAt(p, m.ID)
 		e := proto.CastAt{Who: m.ID}
-		if ok && c.in == p.in {
+		if ok && c.in == p.in && !s.fightsHere(p, m) {
 			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
-			e.Awake = m.ID == firstAwake || slices.Contains(p.journal.Met, m.ID)
+			// Only the giants wait as a cold brazier until somebody lights it.
+			e.Awake = m.ID == firstAwake || m.Seat == 0 || slices.Contains(p.journal.Met, m.ID)
 			if e.Awake && isNear(p.pos, c.pos, castSees) {
 				e.Sees = p.number
 			}
@@ -171,7 +172,12 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 	case v.s.Protect != nil:
 		place(v.s.Protect.At)
 	case v.s.Scene != nil && len(v.s.Scene.Foes) > 0:
-		put(s.fightPlace(p, v))
+		if m := v.s.Scene.Mends; m != nil {
+			things(m.Prop) // the thirsty flowers, while there are any (#468)
+		}
+		if len(m.Marks) == 0 {
+			put(s.fightPlace(p, v))
+		}
 	case v.s.Build != nil:
 		place(quest.Place{In: quest.InOwnLand})
 	case v.s.Follow != nil, v.s.Chase != nil:

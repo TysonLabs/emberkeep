@@ -376,7 +376,7 @@ Delver, Wright).
   numbers are in `data/weapons/weapons.json` (`draw`), to tune in the
   playtest.
 - **The fire staff's Burning Ground is cast** (#342). After the spot is
-  picked, the staff is raised over a cast bar of 0.7 s (the `staff-cast`
+  picked, the staff is lifted from the ground over a cast bar of 0.7 s (the `staff-cast`
   clip's hit), and the flames start when it is full: the server lands
   the spot at the same moment. The walk slows while casting. A dodge
   roll during the cast cancels it, and its wait is given back, as for a
@@ -407,9 +407,9 @@ Delver, Wright).
   Shield Charge dashes 8 blocks and hits everything on the way; Leap
   Back jumps 6 blocks back and ends the keeper's own blow, as a roll
   does; Fireball bursts on its first enemy; Rekindle gets fallen friends
-  in a dungeon up at once. Every skill has its own icon, and Spin
-  Slash, Shield Bang, Shield Charge and Leap Back their own clips, and
-  every skill its own effect, in the player's colours (S5, #415).
+  in a dungeon up at once. Every skill has its own icon and effect in the
+  player's colours (S5, #415), and every starter skill has its own body
+  movement (#478).
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet

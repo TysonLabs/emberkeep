@@ -18,8 +18,8 @@ func (ic Icon) Draw() *image.NRGBA {
 	return c.image()
 }
 
-// Icons are the sixteen, a family a row in level order: Sword & Shield,
-// Bow, Fire Staff, Ember Censer. Each shows what happens, in the colours
+// Icons are the skills of levels 2 to 8, a family a row in level order:
+// Sword & Shield, Bow, Fire Staff, Ember Censer, Herb Satchel. Each shows what happens, in the colours
 // of its family: steel and blue for the shield, wood and cream for the
 // bow, golds for fire (orange and red are the enemies'), and sky blue with a plus for a heal or
 // a ward (docs/ui.md, "Icons").
@@ -40,6 +40,10 @@ var Icons = []Icon{
 	{"ember_shield", "Ember Shield", emberShield},
 	{"drowsy_smoke", "Drowsy Smoke", drowsySmoke},
 	{"rekindle", "Rekindle", rekindle},
+	{"quick_sip", "Quick Sip", quickSip},
+	{"stinky_cloud", "Stinky Cloud", stinkyCloud},
+	{"vine_hug", "Vine Hug", vineHug},
+	{"big_bloom", "Big Bloom", bigBloom},
 }
 
 // shield draws a kite shield centred on (x, y), w wide: a steel rim, a

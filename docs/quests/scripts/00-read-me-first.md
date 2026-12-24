@@ -1,6 +1,7 @@
 # The quest scripts: read me first
 
-These are the words and steps of the 25 quests of #460, one file each. **Nothing here is built.** A quest worker turns a
+These are the words and steps of the 25 quests of #460, one file each. Quests 1 to 5 are built: the
+table "As built" at the end of each says how. The others are not. A quest worker turns a
 script into its data file. If a script and the code disagree, change the script in the same branch.
 
 | # | Script | Giver | Gives |

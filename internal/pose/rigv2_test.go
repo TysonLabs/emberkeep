@@ -114,7 +114,8 @@ func movingWithClip(name string) bool {
 // skillClip says an action is one of the weapon skills' own clips (#371
 // S5) or an Echo's (#486), made after the samples were recorded.
 func skillClip(a *Action) bool {
-	return a == Spin || a == ShieldBang || a == ShieldCharge || a == BowLeap || echoClip(a)
+	return a == Spin || a == ShieldBang || a == ShieldCharge || a == BowLeap ||
+		a == BowTriple || a == BowPierce || a == BowSnare || echoClip(a)
 }
 
 // echoClip says an action is an Echo's (#486): the game lays it over the
@@ -122,9 +123,9 @@ func skillClip(a *Action) bool {
 func echoClip(a *Action) bool { return a != nil && strings.HasPrefix(a.Name, "echo-") }
 
 // rigV2Clip says a sample is of the slash or the slam, which key rig v2
-// joints since #232.
+// joints since #232, or of the block, a clip of the whole body since #478.
 func rigV2Clip(name string) bool {
-	for _, pre := range []string{"slash ", "slam ", "blend slash ", "combo ", "combo-broken "} {
+	for _, pre := range []string{"slash ", "slam ", "blend slash ", "combo ", "combo-broken ", "block "} {
 		if strings.HasPrefix(name, pre) {
 			return true
 		}

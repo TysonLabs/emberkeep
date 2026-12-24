@@ -132,10 +132,16 @@ func TestAnotherKeepersTwistsAreKnown(t *testing.T) {
 	spin := func() float64 {
 		g.blowSpots = nil
 		g.hear([]proto.Event{proto.Blow{Who: 2, Family: progress.SwordShield, Skill: 4, Seed: 1}})
-		if len(g.blowSpots) != 1 {
-			t.Fatalf("a spin lights %d circles", len(g.blowSpots))
+		var rings []float64 // the light it gathers is no ground it hits (#479)
+		for _, s := range g.blowSpots {
+			if !s.look.fxOnly {
+				rings = append(rings, s.look.radius)
+			}
 		}
-		return g.blowSpots[0].look.radius
+		if len(rings) != 1 {
+			t.Fatalf("a spin lights %d circles", len(rings))
+		}
+		return rings[0]
 	}
 	was := spin()
 	tw := progress.Twists{Picks: [progress.Perks]uint8{0, 0, 0, 2}}

@@ -12,19 +12,12 @@ import (
 // may have bare hands (progress.NoWeapon): they walk, build and quest, but
 // strike nothing, and a dungeon or Sparring sends them to Pip first.
 
-// LessonsFirst is the switch of #467: true starts every new keeper with bare
-// hands and no weapon type unlocked, to get their first from Pip's Lessons.
-// While it is false they start with the four basic weapons, as before. It
-// changes no keeper a world has already. Turn it on when the lessons are in
-// data/quests; Config.Lessons does it for one server.
-const LessonsFirst = false
-
-// lessonsFirst says whether a new keeper starts with bare hands here.
-func (s *Server) lessonsFirst() bool { return LessonsFirst || s.lessons }
-
-// newKeeper gives a new keeper their progress and their gear.
+// newKeeper gives a new keeper their progress and their gear: bare hands and
+// no weapon type unlocked, to get their first from Pip's Lessons (#467), or
+// with Config.AllWeapons the four basic types. A keeper that a world has
+// already is never changed by it.
 func (s *Server) newKeeper(p *player) {
-	if s.lessonsFirst() {
+	if !s.allWeapons {
 		p.char, p.kit = progress.Newcomer(), gear.StartBare(s.gearTuning())
 		return
 	}

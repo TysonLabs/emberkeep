@@ -125,8 +125,10 @@ func (s *Server) shelters(o, friend *player) bool {
 		return false
 	}
 	nearer := 0
+	d := flat(friend.pos, o.pos)
 	for _, q := range s.players {
-		if q != friend && behind(q) && flat(q.pos, o.pos) < flat(friend.pos, o.pos) {
+		qd := flat(q.pos, o.pos)
+		if q != friend && behind(q) && (qd < d || qd == d && q.number < friend.number) {
 			nearer++
 		}
 	}

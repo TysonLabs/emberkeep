@@ -123,7 +123,7 @@ func (g *game) twistDash(who int, seed uint32, at [3]float64, yaw float64, s *co
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), look: "eagle_hop", patch: true},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), look: "eagle_hop", patch: true, friend: friend(who), faint: friend(who)},
 		who: who, seed: seed, from: from, until: from + wingTime, follow: true, ride: true})
 }
 

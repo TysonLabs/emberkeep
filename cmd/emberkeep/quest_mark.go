@@ -144,6 +144,8 @@ type questShown struct {
 	trail  [][3]float64
 	bright bool // the answer is being shown
 	things []questThingShown
+	pieces []setPiece   // the things made of pieces (quest_props.go, #467)
+	wanted [][3]float64 // where of those the step wants something
 	hall   []hallSpot
 }
 
@@ -168,25 +170,7 @@ func (g *game) questWorldNow() questShown {
 	if t := &q.trail; t.on && !t.seen && !g.flying && t.path != nil && t.path.done {
 		out.trail = trailPoints(t.path.way, t.at)
 	}
-	for _, p := range q.props {
-		at := p.Pos
-		if p.State == proto.PropCarried {
-			switch o := g.others[p.Who]; {
-			case p.Who == me:
-				at = g.player.Pos
-			case o != nil:
-				at = o.shown
-			}
-			at[1] += 3.4 // held up over the head, for all to see
-		}
-		if math.Hypot(at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z)) > questThingSeen {
-			continue
-		}
-		if p.State == proto.PropCarried && p.Who == me && !g.third {
-			continue // it would be in front of the eyes
-		}
-		out.things = append(out.things, questThingShown{art: g.thingArt(p), at: at, yaw: p.Yaw, done: p.State == proto.PropDone})
-	}
+	g.questThings(&out) // quest_props.go
 	out.hall = g.hallNow()
 	return out
 }
@@ -224,7 +208,8 @@ func trailPoints(way []pathSpot, at int) [][3]float64 {
 // drawQuestWorld draws the trail, the things and the Great Hall's braziers.
 // Call it inside the 3D view.
 func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
-	if len(w.trail)+len(w.things)+len(w.hall) == 0 {
+	s.quest.pieces.draw(w.pieces)
+	if len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted) == 0 {
 		return
 	}
 	at := func(p [3]float64) rl.Vector3 {
@@ -265,6 +250,10 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	}
 	for _, t := range w.things {
 		p := t.at
+		p[1] += 0.9
+		light(p, 3.2, 0.35)
+	}
+	for _, p := range w.wanted {
 		p[1] += 0.9
 		light(p, 3.2, 0.35)
 	}

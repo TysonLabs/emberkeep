@@ -67,9 +67,10 @@ func TestTheKeysChangeTheUISize(t *testing.T) {
 	g := fighter()
 	g.escape()
 	g.choose(rowSettings)
-	g.press(menuKeys{up: true}) // round from the first row to the last
+	g.press(menuKeys{up: true}) // from the first row to the page buttons
+	g.press(menuKeys{up: true}) // and round to the last row
 	if g.menu.set.row != setUISize {
-		t.Fatalf("Up from the first row is on row %d, want UI size", g.menu.set.row)
+		t.Fatalf("Up twice from the first row is on row %d, want UI size", g.menu.set.row)
 	}
 	g.press(menuKeys{right: true})
 	g.press(menuKeys{right: true})
@@ -128,13 +129,19 @@ func wideText(s string, size ui.Size, face ui.Face) float32 {
 // The Settings pane fits whatever the window and the UI size: every row,
 // its buttons and its words are inside the pane, and nothing overlaps.
 func TestTheSettingsPaneFitsEveryWindow(t *testing.T) {
+	for _, page := range settingPages {
+		t.Run(page.name, func(t *testing.T) { paneFitsEveryWindow(t, page.rows) })
+	}
+}
+
+func paneFitsEveryWindow(t *testing.T, rows []settingRow) {
 	for _, win := range [][2]int{{1024, 600}, {1280, 720}, {1366, 768}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3440, 1440}, {1024, 768}, {1280, 1024}} {
 		for z := range uiSizes {
 			sc := ui.AutoScale(win[0], win[1], uiSizeOffsets[z])
 			p := paneRect(float32(win[0])/sc, float32(win[1])/sc)
-			l := layOutSettings(wideText, p, roomySettings)
+			l := layOutSettings(wideText, p, roomySettings, rows)
 			if !l.fits {
-				l = layOutSettings(wideText, p, compactSettings)
+				l = layOutSettings(wideText, p, compactSettings, rows)
 			}
 			if !l.fits {
 				t.Errorf("%dx%d %s (scale %v): the Settings pane does not fit", win[0], win[1], uiSizeWords[z], sc)
@@ -146,6 +153,20 @@ func TestTheSettingsPaneFitsEveryWindow(t *testing.T) {
 			for i, pr := range l.rows {
 				if !inside(pr.box) {
 					t.Errorf("%dx%d %s: %s is outside the pane: %+v", win[0], win[1], uiSizeWords[z], pr.name, pr.box)
+				}
+				for _, o := range l.rows[i+1:] {
+					a, b := pr.box, o.box
+					if a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H {
+						t.Errorf("%dx%d %s: %s and %s overlap", win[0], win[1], uiSizeWords[z], pr.name, o.name)
+					}
+				}
+				if slides(pr.at) {
+					b := slideBox(pr.box)
+					if b.X < pr.box.X+20+wideText(pr.name, ui.Item, ui.Strong)+8 || b.W < 200 || b.Y < pr.box.Y || b.Y+b.H > pr.box.Y+pr.box.H ||
+						b.X+b.W+8 > pr.box.X+pr.box.W-16-wideText("100%", ui.Heading, ui.Strong) {
+						t.Errorf("%dx%d %s: the slider of %s has no room: %+v in %+v", win[0], win[1], uiSizeWords[z], pr.name, b, pr.box)
+					}
+					continue
 				}
 				n := float32(len(choices(pr.at)))
 				used := n*pr.shape.button + (n-1)*8
@@ -162,12 +183,6 @@ func TestTheSettingsPaneFitsEveryWindow(t *testing.T) {
 						t.Errorf("%dx%d %s: %q does not fit its button (%v)", win[0], win[1], uiSizeWords[z], c, pr.shape.button)
 					}
 				}
-				for _, o := range l.rows[i+1:] {
-					a, b := pr.box, o.box
-					if a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H {
-						t.Errorf("%dx%d %s: %s and %s overlap", win[0], win[1], uiSizeWords[z], pr.name, o.name)
-					}
-				}
 			}
 		}
 	}
@@ -176,7 +191,10 @@ func TestTheSettingsPaneFitsEveryWindow(t *testing.T) {
 // At the design's own size the pane keeps the design's spacing, and the
 // buttons stay beside the names where they were.
 func TestTheSettingsPaneKeepsItsLookAt1280By720(t *testing.T) {
-	l := layOutSettings(wideText, paneRect(1280, 720), roomySettings)
+	if !layOutSettings(wideText, paneRect(1280, 720), roomySettings, soundList).fits {
+		t.Error("the Sound page does not fit in the roomy look at 1280x720")
+	}
+	l := layOutSettings(wideText, paneRect(1280, 720), roomySettings, settingList)
 	if !l.fits {
 		t.Fatal("the roomy look does not fit at 1280x720")
 	}

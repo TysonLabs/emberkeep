@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strings"
@@ -339,6 +340,24 @@ var lampColour = [3]float32{1, 0.78, 0.46}
 
 const lampBright = 0.55
 
+// keepersNearFirst gives the bodies nearest the view first. keepersSeen
+// includes map-backed friends, whose iteration order cannot decide which
+// lamp survives the frame's light limit.
+func (g *game) keepersNearFirst() []keeperSeen {
+	out := g.keepersSeen()
+	distance := func(k keeperSeen) float64 {
+		dx, dy, dz := k.at[0]-g.eye[0], k.at[1]-g.eye[1], k.at[2]-g.eye[2]
+		return dx*dx + dy*dy + dz*dz
+	}
+	slices.SortFunc(out, func(a, b keeperSeen) int {
+		if n := cmp.Compare(distance(a), distance(b)); n != 0 {
+			return n
+		}
+		return cmp.Compare(a.who, b.who)
+	})
+	return out
+}
+
 // charmLamps adds the lights of the keepsakes worn to a frame's lights, the
 // nearest first while there is room. dim is the hour's share of the day's
 // light: a lamp is not seen by day.
@@ -350,7 +369,7 @@ func (g *game) charmLamps(lights []glow.Light, dim [3]float32) []glow.Light {
 	if dark <= 0.02 {
 		return lights
 	}
-	for _, who := range g.keepersSeen() {
+	for _, who := range g.keepersNearFirst() {
 		for _, k := range g.keepsakesOf(who.who) {
 			e, ok := k.Effect(gear.EffectLight, "")
 			if !ok || len(lights) >= glow.Most {

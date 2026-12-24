@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -86,4 +87,71 @@ func placeLine(l worldgen.Land, realm int, pos [3]float64) string {
 		return fmt.Sprintf("in the grounds: %.1f, %.1f, %.1f", pos[0], pos[1], pos[2])
 	}
 	return ""
+}
+
+// questSceneWait is how long a picture waits for the set piece its step is
+// in, in seconds.
+const questSceneWait = 20.0
+
+// questSceneComes says whether a picture of a step in a set piece must still
+// wait (#467): it reads the talk before the step to its end, and puts the
+// keeper on the way in. drawn says that the world is.
+func (g *game) questSceneComes(drawn bool) (waits bool, err error) {
+	q := g.questBook().Quest(startQuest)
+	if q == nil || g.at.realm == proto.Scene || q.SceneOf(startQuestStep-1) == "" {
+		return false, nil
+	}
+	if !drawn || g.busy() {
+		return true, nil
+	}
+	if g.questPictureFrom == 0 {
+		g.questPictureFrom = g.now()
+	}
+	if g.now()-g.questPictureFrom > questSceneWait {
+		return true, fmt.Errorf("-quest %s -quest-step %d: its scene did not come in %.0f s", startQuest, startQuestStep, questSceneWait)
+	}
+	if g.talkOpen() {
+		g.skipTalk()
+	} else if m := g.quests.marker; len(m.Marks) > 0 {
+		g.player.Pos = [3]float64{m.Marks[0][0], g.player.Pos[1], m.Marks[0][2] - 3}
+	}
+	return true, nil
+}
+
+// questSceneWaits says whether a -quest run is not yet in the set piece its
+// step is in: a bench of it starts there.
+func (g *game) questSceneWaits() bool {
+	q := g.questBook().Quest(startQuest)
+	return q != nil && q.SceneOf(startQuestStep-1) != "" && (g.at.realm != proto.Scene || g.busy())
+}
+
+// sceneLoad times how long a -bench waits for a set piece: from the word that
+// the keeper is in it until its blocks are drawn, and until all of its fine
+// detail and grass is there too.
+type sceneLoad struct {
+	from           time.Time
+	drawn, settled float64 // seconds; 0 is not yet
+}
+
+func (l *sceneLoad) look(g *game, done, settled bool) {
+	if g.at.realm != proto.Scene {
+		return
+	}
+	if l.from.IsZero() {
+		l.from = time.Now()
+	}
+	since := time.Since(l.from).Seconds()
+	if done && !g.busy() && l.drawn == 0 {
+		l.drawn = since
+	}
+	if l.drawn > 0 && settled && l.settled == 0 {
+		l.settled = since
+	}
+}
+
+func (l *sceneLoad) report() string {
+	if l.from.IsZero() {
+		return ""
+	}
+	return fmt.Sprintf("set piece drawn in %.2f s, with all its detail in %.2f s\n", l.drawn, l.settled)
 }

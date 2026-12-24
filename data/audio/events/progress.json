@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "progress.xp": {"recipe": "progress.xp", "group": "menus", "variations": 4, "gain": 0.15, "most": 3, "gap_ms": 90, "priority": 60},
+    "progress.level_up": {"recipe": "progress.level_up", "group": "menus", "variations": 1, "gain": 0.74, "most": 1, "gap_ms": 1000, "priority": 100, "duck": 0.45},
+    "progress.weapon_level": {"recipe": "progress.weapon_level", "group": "menus", "variations": 1, "gain": 0.7, "most": 1, "gap_ms": 800, "priority": 98, "duck": 0.35},
+    "progress.loot_common": {"recipe": "progress.loot_common", "group": "menus", "variations": 3, "gain": 0.36, "most": 2, "gap_ms": 120, "priority": 75},
+    "progress.loot_uncommon": {"recipe": "progress.loot_uncommon", "group": "menus", "variations": 1, "gain": 0.35, "most": 2, "gap_ms": 150, "priority": 80, "duck": 0.1},
+    "progress.loot_ember_forged": {"recipe": "progress.loot_ember_forged", "group": "menus", "variations": 1, "gain": 0.69, "most": 1, "gap_ms": 800, "priority": 96, "duck": 0.4},
+    "progress.loot_essence": {"recipe": "progress.loot_essence", "group": "menus", "variations": 3, "gain": 0.22, "most": 2, "gap_ms": 100, "priority": 70},
+    "progress.loot_material": {"recipe": "progress.loot_material", "group": "menus", "variations": 4, "gain": 0.43, "most": 2, "gap_ms": 90, "priority": 70},
+    "progress.loot_fragment": {"recipe": "progress.loot_fragment", "group": "menus", "variations": 3, "gain": 0.3, "most": 2, "gap_ms": 120, "priority": 75},
+    "progress.loot_ember": {"recipe": "progress.loot_ember", "group": "menus", "variations": 1, "gain": 0.5, "most": 2, "gap_ms": 300, "priority": 90, "duck": 0.25},
+    "progress.challenge": {"recipe": "progress.challenge", "group": "menus", "variations": 1, "gain": 0.7, "most": 1, "gap_ms": 800, "priority": 96, "duck": 0.35},
+    "progress.achievement": {"recipe": "progress.achievement", "group": "menus", "variations": 1, "gain": 0.69, "most": 1, "gap_ms": 800, "priority": 94, "duck": 0.3},
+    "progress.bounty": {"recipe": "progress.bounty", "group": "menus", "variations": 1, "gain": 0.63, "most": 2, "gap_ms": 400, "priority": 90, "duck": 0.2},
+    "progress.party_invite": {"recipe": "progress.party_invite", "group": "menus", "variations": 1, "gain": 0.81, "most": 2, "gap_ms": 500, "priority": 95, "duck": 0.2},
+    "progress.party_join": {"recipe": "progress.party_join", "group": "menus", "variations": 1, "gain": 0.47, "most": 2, "gap_ms": 300, "priority": 92, "duck": 0.2},
+    "progress.party_leave": {"recipe": "progress.party_leave", "group": "menus", "variations": 1, "gain": 0.22, "most": 2, "gap_ms": 300, "priority": 85},
+    "progress.run_start": {"recipe": "progress.run_start", "group": "menus", "variations": 1, "gain": 0.56, "most": 1, "gap_ms": 800, "priority": 92, "duck": 0.3},
+    "progress.run_won": {"recipe": "progress.run_won", "group": "menus", "variations": 1, "gain": 0.8, "most": 1, "gap_ms": 1000, "priority": 98, "duck": 0.5},
+    "progress.clean_dodge": {"recipe": "progress.clean_dodge", "group": "menus", "variations": 3, "gain": 0.4, "most": 2, "gap_ms": 80, "priority": 88},
+    "progress.nice_moves": {"recipe": "progress.nice_moves", "group": "menus", "variations": 1, "gain": 0.32, "most": 1, "gap_ms": 300, "priority": 92, "duck": 0.15},
+    "progress.wave_clear": {"recipe": "progress.wave_clear", "group": "menus", "variations": 1, "gain": 0.5, "most": 1, "gap_ms": 800, "priority": 92, "duck": 0.2},
+    "progress.wave_next": {"recipe": "progress.wave_next", "group": "menus", "variations": 1, "gain": 0.5, "most": 1, "gap_ms": 800, "priority": 92, "duck": 0.25}
+  }
+}

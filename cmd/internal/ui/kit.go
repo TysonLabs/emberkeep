@@ -38,6 +38,8 @@ type Kit struct {
 	// The pointer, in design units, and what its button is doing.
 	mx, my         float32
 	down, released bool
+	fresh          bool // the button went down this frame
+	grip           grip // the slider the pointer holds
 	activate       bool // Enter or Space was pressed: the part with the keyboard is used
 	typed          []rune
 	erase          bool
@@ -46,6 +48,9 @@ type Kit struct {
 	hoverFor       float32
 	tip            *tip // the tooltip to draw at the end of the frame
 	caretT         float32
+	over           Rect  // the part the pointer was last on, and
+	heard          Heard // what it has done, for the sounds (heard.go)
+	heardOver      bool  // a usable part was under the pointer this frame
 	// forced, when set, is how every part looks, and ringed whether each
 	// has the focus ring: for the sheet, which shows states no still
 	// picture could catch.
@@ -134,6 +139,7 @@ func (k *Kit) Begin() {
 			k.mx, k.my = m.X/k.scale, m.Y/k.scale
 		}
 		k.down, k.released, k.activate, k.erase, k.keys = false, false, false, false, false
+		k.fresh, k.grip = false, grip{}
 		k.typed = k.typed[:0]
 		k.focus.begin(0)
 		k.focus.drop()
@@ -143,7 +149,11 @@ func (k *Kit) Begin() {
 	moved := m.X/k.scale != k.mx || m.Y/k.scale != k.my
 	k.mx, k.my = m.X/k.scale, m.Y/k.scale
 	k.down = rl.IsMouseButtonDown(rl.MouseButtonLeft)
+	k.fresh = rl.IsMouseButtonPressed(rl.MouseButtonLeft)
 	k.released = rl.IsMouseButtonReleased(rl.MouseButtonLeft)
+	if k.grip.begin(k.down) {
+		k.released = false // it let go of a slider, and uses nothing else
+	}
 	move := 0
 	if rl.IsKeyPressed(rl.KeyTab) {
 		move = 1
@@ -172,6 +182,12 @@ func (k *Kit) End() {
 	if k.tip != nil {
 		k.drawTip(*k.tip)
 	}
+	// Leaving every part makes coming back onto the same one a new move.
+	// Keep the last rectangle only across consecutive frames over a part.
+	if !k.heardOver {
+		k.over = Rect{}
+	}
+	k.heardOver = false
 }
 
 func (k *Kit) px(v float32) float32 { return v * k.scale }
@@ -339,6 +355,7 @@ func (k *Kit) part(r Rect, can bool) (s state, focused, used bool) {
 	focused = k.focus.take(can) && k.keys
 	s = look(can, over, k.down)
 	used = can && ((over && k.released) || (focused && k.activate))
+	k.hark(r, can, over, used)
 	return s, focused, used
 }
 

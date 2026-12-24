@@ -2,6 +2,7 @@ package figure
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
@@ -302,7 +303,7 @@ func TestTheBladeEdgeSign(t *testing.T) {
 // leaves BladeEdgeR at 0 at every frame, in third and in first person, so
 // every character draws what it holds with the same item, placed as
 // before (#220). The slash keys the edge since #232, and the combo's clips
-// since #243.
+// since #243. The Herb Satchel's clips turn its trowel (#468).
 func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	models := make([]Model, len(gearSets))
 	for i := range gearSets {
@@ -311,7 +312,7 @@ func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	frames := 0
 	for _, name := range pose.MotionNames() {
 		m := pose.Motions[name]
-		if m.Act == pose.Slash || m.Act == pose.Combo || m.Act == pose.ComboBroken {
+		if m.Act == pose.Slash || m.Act == pose.Combo || m.Act == pose.ComboBroken || strings.Contains(name, "satchel") {
 			continue
 		}
 		n := 120

@@ -226,12 +226,17 @@ func (v *detailView) leave() {
 // enter takes up the recipes of the world the player is now in (a world
 // of the protocol's: proto.Land and the others). Call it when that world
 // has come whole and before it is meshed: the places of a dungeon and of
-// the grounds are found in its blocks.
-func (v *detailView) enter(realm int, l worldgen.Land) {
+// the grounds are found in its blocks. of is what a quest's set piece is a
+// copy of: it has that world's recipes. nil anywhere else.
+func (v *detailView) enter(realm int, l worldgen.Land, of *copyOf) {
 	if v == nil {
 		return
 	}
 	v.unload()
+	if of != nil {
+		v.in.Set = of.set(l)
+		return
+	}
 	v.in.Set = detailSet(realm, v.world, l)
 }
 

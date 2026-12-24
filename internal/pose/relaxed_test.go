@@ -401,7 +401,7 @@ func TestEmptyHanded(t *testing.T) {
 	if RestFor("") != RestRelaxed || RestFor("Arming sword") != RestRelaxed {
 		t.Error("the sword does not rest relaxed")
 	}
-	if RestFor("bow") != RestBow || RestFor("fire_staff") != RestStaff || RestFor("ember_censer") != RestCenser {
+	if RestFor("bow") != RestBow || RestFor("fire_staff") != RestStaff || RestFor("ember_censer") != RestCenser || RestFor("herb_satchel") != RestSatchel {
 		t.Error("a starter weapon does not rest in its own clips (#341)")
 	}
 }

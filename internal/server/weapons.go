@@ -117,7 +117,8 @@ type spot struct {
 	told   [3]float64
 	toldAt float64
 	rests  bool
-	mixed  castKey // the cast it mixed with (#484, mixes.go)
+	mixed  castKey          // the cast it mixed with (#484, mixes.go)
+	helped map[*player]bool // whom a spot that lasts helped up, once each (#468)
 	// on is the keeper a glow goes with and heals alone (#482), and dark
 	// says one that is over before its time.
 	on   *player
@@ -245,9 +246,12 @@ func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	g.told, g.toldAt = g.at, b.lands
 	s.spots = append(s.spots, g)
 	g.id = s.tellSpot(p.in, p, told)
+	s.gather(g, b.lands) // Group Hug (#468)
 	if sp.FirstHarm > 0 {
 		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
 	}
+	s.vines(g, b.lands) // Vine Hug (#468)
+	s.layCups(g, b.lands)
 	s.starsAfter(g) // Star Family (#482)
 }
 
@@ -726,11 +730,12 @@ func (s *Server) spotTick(g *spot, at float64) {
 	sp := g.skill.Spot
 	area := g.area()
 	if sp.Friendly() {
+		s.mendThings(g, at) // the thirsty flowers of a quest (#468)
 		for _, o := range s.players {
 			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) || g.on != nil && o != g.on {
 				continue
 			}
-			if o.down && sp.Revive {
+			if o.down && sp.Revive && g.helps(o) {
 				if o != g.by {
 					s.lanternHelped(o) // #485
 				}

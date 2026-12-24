@@ -74,6 +74,7 @@ type Skill struct {
 	Raise      *Raise
 	Stars      *Stars
 	Recall     *Recall
+	Sip        *Sip // health bit by bit for the user, who may walk (#468, satchel.go)
 	// #481's (steel.go): a blow's own size, a second blow by itself, a
 	// wall it leaves, and how often an around hit turns.
 	Size      *Size

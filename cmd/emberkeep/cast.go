@@ -42,6 +42,13 @@ type castSpot struct {
 	// Asleep keeps it unseen but for its embers: a cold brazier. One that
 	// is asleep and then not wakes up: light runs up it, and it stretches.
 	Asleep bool
+	// Comes has it wake as it first shows: it was not here a moment ago, and
+	// stays facing Faces (quest_arrive.go).
+	Comes bool
+	Faces float64
+	// Back is how far behind At it is drawn: a giant is talked to at At, and
+	// has his boots elsewhere.
+	Back float64
 	// Near has one of the giants who stands kneel, to talk to a keeper.
 	Near bool
 	// Show are its extras (castmodel.Figure.Extras). nil shows the Old
@@ -59,6 +66,16 @@ type castSpot struct {
 	// Veiled is one who is before something the keeper must see: it hides
 	// nothing that is drawn after it.
 	Veiled bool
+	// Scale is how many times its own size it is drawn; 0 is once.
+	Scale float64
+}
+
+// scale gives how many times its own size one is drawn.
+func (s castSpot) scale() float64 {
+	if s.Scale > 0 {
+		return s.Scale
+	}
+	return 1
 }
 
 // castPin is a place on a bone, in blocks from its joint, and where in the
@@ -77,10 +94,17 @@ func (a *castActor) pin() {
 	for i, b := range a.body.Figure.Bones.Bones {
 		if b.Name == p.bone {
 			at := a.pose.Bones[i].To(p.from)
-			s, c := math.Sincos(a.spot.Yaw)
-			a.spot.At = [3]float64{p.to[0] - s*at[0] - c*at[2], p.to[1] - at[1], p.to[2] + c*at[0] - s*at[2]}
+			s, c := a.turned()
+			a.spot.At = [3]float64{p.to[0] - s*at[0] - c*at[2], p.to[1] - at[1]*a.spot.scale(), p.to[2] + c*at[0] - s*at[2]}
 		}
 	}
+}
+
+// turned gives the sine and the cosine of the way it faces, as long as it is
+// drawn large. Heights are scaled by scale.
+func (a *castActor) turned() (sin, cos float64) {
+	sin, cos = math.Sincos(a.spot.Yaw)
+	return sin * a.spot.scale(), cos * a.spot.scale()
 }
 
 // where gives the place in the world of a place on a bone of one who is
@@ -96,9 +120,9 @@ func (v *castView) where(key, bone string, from [3]float64) ([3]float64, bool) {
 		for i, b := range a.body.Figure.Bones.Bones {
 			if b.Name == bone {
 				at := a.pose.Bones[i].To(from)
-				s, c := math.Sincos(a.spot.Yaw)
+				s, c := a.turned()
 				o := a.spot.At
-				return [3]float64{o[0] + s*at[0] + c*at[2], o[1] + at[1], o[2] - c*at[0] + s*at[2]}, true
+				return [3]float64{o[0] + s*at[0] + c*at[2], o[1] + at[1]*a.spot.scale(), o[2] - c*at[0] + s*at[2]}, true
 			}
 		}
 	}
@@ -130,6 +154,21 @@ const (
 	// castThrough is how much of what is behind a memory it hides.
 	castThrough = 0.86
 )
+
+// castLines is how dark the line round each cube of a figure is, by how many
+// cubes it has a block. The line is a pixel or two wide however large the
+// cube is. On cubes of 1 or 2 cm it blurs into a texture, as on Pip and the
+// weeds; on a giant's of 12 cm it stood out as graph paper, so there each
+// cube has its shade and its creases alone, as the stone giants of the Keep.
+func castLines(perBlock float64) float32 {
+	if perBlock < castFine {
+		return 0
+	}
+	return 0.13
+}
+
+// castFine is how many cubes a block a small figure has at least.
+const castFine = 16
 
 const castVertexShader = `#version 330
 in vec3 vertexPosition;
@@ -174,6 +213,7 @@ uniform vec3 light;    // the light where it stands
 uniform vec3 fogCol;
 uniform vec3 fogRange;
 uniform float cubes;   // a block
+uniform float lines;   // how dark the line round each cube is (castLines)
 uniform float solid;   // 1: really there; 0: a memory
 uniform float shine;   // the clip's glow
 uniform float through; // how much is there
@@ -191,11 +231,11 @@ void main() {
     float over = edge - place.y - h * band * 0.8;
     if (over < 0.0) discard;
     vec3 n = normalize(normal), to = normalize(eye - place);
-    // Each cube is a shade of its own, with a fine line round it.
+    // Each cube is a shade of its own, and a small one has a fine line round it.
     vec3 f = abs(fract(own * cubes) - 0.5), w = fwidth(own * cubes);
     vec3 e = smoothstep(vec3(0.5) - w * 1.2, vec3(0.5), f) * (1.0 - abs(ownN)) * (1.0 - smoothstep(0.12, 0.45, w));
     vec3 base = pow(col * (0.965 + 0.07 * h), vec3(1.1));
-    base *= 1.0 - 0.13 * max(e.x, max(e.y, e.z));
+    base *= 1.0 - lines * max(e.x, max(e.y, e.z));
     float soft = 0.62 + 0.38 * crease;
     float up = 0.80 + 0.16 * n.y + 0.08 * n.x + 0.10 * abs(n.z);
     float rim = pow(1.0 - max(dot(n, to), 0.0), 3.0);
@@ -336,7 +376,9 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 			a.spot.Rest = a.rest(s)
 			body.Rest(a.spot.Rest, true)
 			body.Play(s.Clip)
-			if !s.Asleep {
+			if s.Comes {
+				body.Play(castmodel.Wake)
+			} else if !s.Asleep {
 				a.rise = 1
 			}
 			v.actors = append(v.actors, a)
@@ -409,7 +451,8 @@ func (g *game) castAt(e proto.CastAt) {
 	if !ok {
 		return
 	}
-	if i < 0 {
+	first := i < 0
+	if first {
 		s := castSpot{Key: e.Who, Who: who.Model, Rest: castmodel.Stand}
 		if e.Who == "old_keeper" {
 			s.Rest = castmodel.Sit
@@ -419,6 +462,7 @@ func (g *game) castAt(e proto.CastAt) {
 	}
 	s := &g.folk[i]
 	s.At, s.Yaw, s.Asleep, s.Near = e.Pos, e.Yaw, !e.Awake, e.Sees != 0
+	g.castComes(s, first)
 	switch e.Clip {
 	case castmodel.Stand, castmodel.Kneel, castmodel.Sit, castmodel.Seat:
 		s.Rest, s.Clip = e.Clip, ""
@@ -441,10 +485,11 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 		return
 	}
 	v.castDemo(g)
+	stood := append(slices.Clip(stoodBack(folk)), g.crossFolk...)
 	eye := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
-	v.update(folk, eye, g.settings.ReducedMotion, min(dt, 0.1))
+	v.update(stood, eye, g.settings.ReducedMotion, min(dt, 0.1))
 	for ; g.giant.demo > 0; g.giant.demo -= 0.05 {
-		v.update(folk, eye, g.settings.ReducedMotion, 0.05) // a picture (giantdemo.go)
+		v.update(stood, eye, g.settings.ReducedMotion, 0.05) // a picture (giantdemo.go)
 	}
 }
 
@@ -469,7 +514,8 @@ func (a *castActor) look(eye [3]float64) {
 // place is where the figure stands: its z ahead goes to its heading.
 func (a *castActor) place() rl.Matrix {
 	s, c := math.Sincos(a.spot.Yaw)
-	return castMatrix([3][3]float64{{s, 0, -c}, {0, 1, 0}, {c, 0, s}}, a.spot.At)
+	k := a.spot.scale()
+	return castMatrix([3][3]float64{{k * s, 0, -k * c}, {0, k, 0}, {k * c, 0, k * s}}, a.spot.At)
 }
 
 func castMatrix(turn [3][3]float64, at [3]float64) rl.Matrix {
@@ -507,7 +553,7 @@ func (v *castView) make(glow rl.Texture2D) {
 	v.loc = map[string]int32{}
 	if s := rl.LoadShaderFromMemory(castVertexShader, castFragmentShader); !shaderLoadFailed(s.ID, rl.GetShaderIdDefault()) {
 		v.mat.Shader = s
-		for _, n := range []string{"eye", "light", "fogCol", "fogRange", "cubes", "solid", "shine", "through", "edge", "band"} {
+		for _, n := range []string{"eye", "light", "fogCol", "fogRange", "cubes", "lines", "solid", "shine", "through", "edge", "band"} {
 			v.loc[n] = rl.GetShaderLocation(s, n)
 		}
 	}
@@ -581,8 +627,8 @@ func (v *castView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 	}
 	var list []seen
 	for _, a := range v.actors {
-		at, r := a.spot.At, a.body.Figure.Top*0.75+1
-		mid := [3]float64{at[0], at[1] + a.body.Figure.Top/2, at[2]}
+		at, top := a.spot.At, a.body.Figure.Top*a.spot.scale()
+		r, mid := top*0.75+1, [3]float64{at[0], at[1] + top/2, at[2]}
 		d := math.Sqrt(sq(mid[0]-eye[0]) + sq(mid[1]-eye[1]) + sq(mid[2]-eye[2]))
 		if d > castReach || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, mid, r) {
 			continue
@@ -623,7 +669,7 @@ func (v *castView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 
 func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 	fig, at := a.body.Figure, a.spot.At
-	tall := float32(fig.Top)
+	tall := float32(fig.Top * a.spot.scale())
 	light, dark := v.light(s, a)
 	rise := float32(a.rise)
 	pulse := float32(a.pose.Glow)
@@ -665,6 +711,7 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 	if rise > 0 {
 		v.set("light", light[0], light[1], light[2])
 		v.set("cubes", float32(fig.PerBlock))
+		v.set("lines", castLines(fig.PerBlock))
 		solid := float32(0)
 		if fig.Solid {
 			solid = 1

@@ -64,7 +64,7 @@ const worldTime = 3 * time.Minute
 // localServerConfig gives the in-process server's configuration. Picture
 // flags only alter dungeon runs when a starting dungeon was requested.
 func localServerConfig(seed uint32) server.Config {
-	cfg := server.Config{Seed: seed, Capacity: startPlayers}
+	cfg := server.Config{Seed: seed, Capacity: startPlayers, AllWeapons: startArmed && startQuest == ""}
 	if startInArena && startInDungeon != "" {
 		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
 	}
@@ -143,6 +143,12 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 			case proto.Welcome:
 				welcome = e
 			case proto.Chunk:
+				if welcome.You != 0 && got == welcome.Chunks {
+					// Of the next world: who comes on at a quest's way in is
+					// taken in at once (#468).
+					rest = append(rest, e)
+					continue
+				}
 				if err := valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 					link.Close()
 					return nil, none, nil, nil, fmt.Errorf("the server sent a chunk that does not load: %w", err)
@@ -255,6 +261,7 @@ func (o *other) followTrack() {
 
 // tell asks the server for something.
 func (g *game) tell(r proto.Request) {
+	g.snd.told(g, r)
 	if g.link != nil {
 		g.link.Send(r)
 	}
@@ -293,7 +300,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
-		g.codexHears(e) // #483
+		g.codexHears(e)   // #483
+		g.snd.hears(g, e) // before the game takes it
 		if g.typesHear(e) {
 			continue // charms, and the offer of a first weapon (#466)
 		}
@@ -425,6 +433,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.previewCast(e.Who, e.Seed, e.Point, s)
 				g.flashAround(e.Who, e.Seed, o.pos, s)
 				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
+				g.gatherLook(e.Who, e.Seed, o.shown, o.turned, e.Skill, e.Family, s)
+				g.sipLook(e.Who, e.Seed, o.pos, s) // #468
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
@@ -439,6 +449,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			}
 		case proto.Entered:
 			if g.enters(e) {
+				g.quests.enterWorld(g.entered)
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
@@ -548,11 +559,11 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figur
 		if shape == nil {
 			shape = act
 		}
-		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
+		g.slamLands(true, o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
 	case o.step == combat.StepFinisher:
 		// The shield finisher throws nothing up from the ground yet (#243).
 	default:
-		g.swingLands(o.seed, o.shown, o.turned, body())
+		g.swingLands(true, o.seed, o.shown, o.turned, body())
 	}
 }
 
@@ -578,6 +589,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
 		main, off := held(m, o.fighting && !g.echoing(who), o.weapon)
+		main = satchelHand(main, o.weapon, &o.anim, 1) // #468
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,
@@ -592,9 +604,14 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		// Their upper body turns toward their aim in fighting mode (#235).
 		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Rest: restOf(m, o.fighting, o.weapon), Facing: o.turned,
 			Aim: math.Remainder(o.aim-o.turned, 2*math.Pi), Aiming: o.fighting}, dt, body)
+		g.holdGuard(who, &o.anim, o.fighting)
 		f := body()
 		low, tip, ok := f.BladeLine()
 		o.trail.Follow(dt, ok && g.swinging(&o.anim, o.weapon), low, tip)
+		if !ok {
+			tip, ok = f.BowNock()
+		}
+		g.tipAt(who, tip, ok)
 		out = append(out, f)
 	}
 	return out

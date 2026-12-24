@@ -35,8 +35,8 @@ func TestFirstPersonKeysArePosedAndKeyedApart(t *testing.T) {
 			t.Errorf("%s, a leg, is a row in first person", r.name())
 		}
 	}
-	if got := len(rows) - len(placeRows); got != 34 || len(placeRows) != 14 {
-		t.Errorf("%d joint rows and %d placement rows, want 34 and 14", got, len(placeRows))
+	if got := len(rows) - len(placeRows); got != 36 || len(placeRows) != 14 {
+		t.Errorf("%d joint rows and %d placement rows, want 36 and 14", got, len(placeRows))
 	}
 	fwd := rows[posedRow(t, v, "R forward")]
 	elbow := rows[posedRow(t, v, "ElbowR")]

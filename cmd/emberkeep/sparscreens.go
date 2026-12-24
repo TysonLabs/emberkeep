@@ -572,7 +572,7 @@ func (g *game) sparDodged(e proto.Dodged) {
 func (g *game) downed() bool { s := g.fightRun(); return s != nil && s.downed }
 
 // fightRun gives the run the player fights in, for going down and getting
-// up: the Sparring run, or a dungeon run's (#324), which has no waves.
+// up: Sparring, a dungeon, a ward or a quest fight.
 func (g *game) fightRun() *sparring {
 	if g.spar != nil {
 		return g.spar
@@ -582,6 +582,9 @@ func (g *game) fightRun() *sparring {
 	}
 	if g.ward != nil {
 		return &g.ward.body // a ward of the Keep (#443)
+	}
+	if g.quests.fight != nil {
+		return g.quests.fight
 	}
 	return nil
 }

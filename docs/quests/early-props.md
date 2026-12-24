@@ -1,8 +1,8 @@
 # Props and icons of quests 1 to 6
 
 The things that the scripts of [Pip's Lessons and the Gardener's quest](scripts/00-read-me-first.md) need (#460, #467,
-#468): 126 pieces in `data/pieces` (`lesson_`, `weeds_`) and 41 icons. They are drawn, and nothing in the game places
-them or shows them yet.
+#468): 126 pieces in `data/pieces` (`lesson_`, `weeds_`) and 41 icons. The game shows the icons, and `data/questprops` places the
+pieces: `lessons.json` those of the lessons, and `weeds.json` those of quest 6.
 
 A prop's `model` in a quest file ([Quests](../quests.md)) can be a piece's name. **Size** and **anchor** are in voxels, 16 to
 a block, as in [The pieces](../pieces.md); **faces** and **half** are what one costs at level Full and at level Fine. A front
@@ -152,6 +152,8 @@ The bramble is made of parts. One that is 12 blocks wide is 9 tangles in two row
 | `lesson_banner_mark_plus` | 5 east, 27 up, 4 south | 9 x 9 x 1 | 4, 0, 0 | 42 | 38 |
 
 ## 6. The Very Polite Weeds
+
+Which piece stands where in the quest is in `data/questprops/weeds.json`.
 
 The Very Rude Weed is 5 blocks tall and is four parts at one place: the body, the arms 16 up, the head 42 up and the leaves 64 up.
 

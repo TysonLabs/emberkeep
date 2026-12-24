@@ -101,7 +101,7 @@ may be there:
 | `wear_or_hold` | `weapon` or `keepsake` | It is in hand, or worn |
 | `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
 | `choose` | `who`, `talk` | One of the talk's answers is given |
-| `scene` | `id`, optional `foes` | The set piece is over |
+| `scene` | `id`, optional `foes`, and with foes optional `mends` | The set piece is over: its foes are calmed, or its film has played |
 
 ### A set piece
 
@@ -119,22 +119,83 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
 | `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
 
+A set piece with a `copy` looks as the place it is a copy of: its blocks have
+the same fine detail by the same recipes and the same Detail setting, and in a
+copy of the Keep grass and flowers grow, chimneys smoke and the Keep's own
+light falls (`cmd/emberkeep/quest_dress.go`,
+[Fine detail](detail.md#recipes)). A block of `boxes` is dressed as one that a
+player put there. Animals stay out of it.
+
 A place `in` `scene` counts from its lowest corner. A step with such a place
 is in the set piece it names with `in`, else in that of the last `scene` step
 before it, else the next. **All places of a step are in one world**: nobody can
 carry a thing out of a set piece. `Book.CheckStages` and a test hold that, and
-that each set piece named has its file. Two are there:
+that each set piece named has its file. These are there:
 
 - `lesson_ground`: the training grounds as they are new. The middle is
   24.5, 8, 24.5.
+- `bramble_ground`: the same ground for lesson 5: keepers come in at the middle and
+  look at the bramble.
 - `hall_supper`: the Great Hall with its doors shut and no creatures. Add
   54, -60, 70 to a place in the Keep.
+- `weed_garden`: the Gardener's corner of the Hearthyard, with nobody else in
+  it. Add 200, 8, 30 to a place in the Keep.
+
+### A foe that is somebody, and a fight won by being kind
+
+A foe's `tough` (0 to 40) is how many times the health of its kind it has.
+Its `name` may be that of one of the cast: the game then draws them, about
+five blocks tall and smaller as their bad mood goes, in place of the creature
+(`cmd/emberkeep/quest_foe.go`). The cast member is not also standing there
+while the fight goes on, and is after it.
+
+A `scene` step's `mends` lets a healing circle win the fight (#468):
+
+| Field | What it is |
+|---|---|
+| `prop` | The things to mend, one at each spot, in the set piece |
+| `share` | How much of its whole health a foe loses for each, above 0 and at most 1. The foe with the most health left loses it |
+| `half` | Optional. A talk said in small bubbles, that nobody has to answer, once half of the foes' health is gone |
+
+A spot that heals (Tea Time, Ring of Embers, Warm Glow, Big Bloom) mends each
+thing inside it once, whoever of the party laid it. Things still to mend have
+the gold marks. Blows work as well. A fight that starts again has everything
+thirsty again. Give the step `lend` with a weapon that heals, and it is in the
+hands of everyone in the party for the step.
+
+### How a thing looks
+
+A prop's `model` is a name in `data/questprops/*.json`
+(`internal/questprop`): a list of [pieces](pieces.md), each with `piece`, `at`
+(voxels from the thing's own place, 16 to a block) and `turn` (quarter turns).
+A model has `here`, how it looks while it is still to do, and `done`, how it
+looks after: left out it stays the same, and an empty list has it gone. A part
+may have `spot`, to be at that spot of the prop only, and `from` and `until`
+(step ids), to be there from a step or up to it. A model with no such name
+shows as a floating picture.
+
+- A piece's front faces south. A keeper who enters `lesson_ground` looks
+  north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
+- Stand a piece on the ground. Sunk into it, it gets no light and is black.
+- A prop that no step uses only stands there. Its model has `"scenery": true`,
+  or the checker asks whether a step forgot it.
+
+A step's `icon` is a picture `art/quest/<icon>_48.png`
+([the icons](quests/early-props.md)); without one a plain shape is drawn.
+
+**How a thing sounds.** Picking a thing up, a lantern or a brazier that is lit
+and one of the cast who wakes have sounds without any work. Another thing that
+is done sounds by the end of its model's name (`propSounds` in
+`cmd/emberkeep/audio_quests.go`); one with no line there is heard as the blow
+that did it and the count that goes up. See [Sound](audio.md#quests).
 
 ### The cast
 
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
 figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
 have one, `place` (where they are when no quest moves them) and `voice`.
+One with a seat is a cold brazier until a keeper lights it; one without, like
+the weeds, is always awake.
 
 ## Writing a quest
 
@@ -200,6 +261,7 @@ grounds it shows the numbers for `{"in": "grounds"}`. Some to start from:
 |---|---|
 | The Great Hall's floor | x -50 to 50, y 64, z -66 to -10 |
 | The Garden Ward, by the west wall | `[-120, 0, 84]` |
+| The Gardener, on the grass west of the beds | `[-196, 0, 18]` |
 
 - Prefer `{"near": "cook"}` to a number. If the Cook moves, your quest does.
 - `{"in": "hearth"}` and `{"in": "land"}` are the keeper's own. They build
@@ -292,8 +354,13 @@ whether a quest is fun.
 `internal/questbot` has a small stand-in for the quests' server rules, so that
 the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
-step. The test that plays the game's own quests on the
-real rules skips while `data/quests` has none.
+step. `TestRobotsFinishEveryQuest` plays the game's own quests on the
+real rules. It also guesses how long a new reader takes alone, and fails when
+the four lessons that give the basic weapons take over 15 minutes together.
+Only play tells the real time.
+
+At a `use` with `hit`, the robot holds the weapon, stands where its blow or
+skill reaches, and strikes until the server counts it (`strike.go`).
 
 ### A finished example
 
@@ -403,7 +470,8 @@ world, and a request that may not be done changes nothing.
   blocks of them. A room is any closed place, a door counts as shut, and they
   may stand in it or beside its door. Light from the hearth does not count.
 - **Set pieces.** Coming up to the gold mark takes a keeper in, to a friend's
-  if one is in it. Travelling home leaves it. They are in again when they come
+  if one is in it. The game is told which one (`SceneState`) before its blocks
+  come, so it dresses them as it first draws them. Travelling home leaves it. They are in again when they come
   back to the mark, or wait 10 seconds by it. Leaving one that is only to be
   seen counts as having seen it.
 - **Hints** come by themselves: the nudge after 90 seconds without progress,
@@ -465,11 +533,18 @@ format changes: a record with fewer types reads with the others new.
 
 ### A new keeper's first weapon
 
-`LessonsFirst` in `internal/server/unlock.go` is the switch. **It is off
-today**: a new keeper starts with the four basic types, as before. On, they
-start with cloth, bare hands and nothing unlocked (`progress.Newcomer`,
-`gear.StartBare`), and get their first weapon from Pip (#467). It changes no
-keeper a world has. `server.Config.Lessons` does the same for one server.
+A new keeper starts with cloth, bare hands and nothing unlocked
+(`progress.Newcomer`, `gear.StartBare`), and gets their first weapon from Pip
+(#467). A keeper that a world already has keeps every weapon they had.
+`server.Config.AllWeapons` starts new keepers with the four basic types: tests
+and measurements use it, and so does the game for `-screenshot`, `-bench` and
+`-fight` without `-quest`.
+
+- **Pip wakes** when a new keeper stands by their hearth: a short hello, then
+  four pictures, one for each lesson that gives a weapon and needs nothing.
+  It is the game's own talk (`cmd/emberkeep/quest_first.go`), and only the
+  choice goes to the server, as `QuestTake`. See [Quests in the
+  interface](ui.md#quests).
 
 - **Bare hands** strike nothing. A dungeon or Sparring start with them is
   answered with a `QuestNote` `NoteQuestRefused`, whose `Quest` is the first
@@ -508,8 +583,9 @@ An effect is one of five kinds, each with its own fields:
 A keepsake begins with the numbers of the lowest uncommon piece of its slot,
 and Upgrade at the Hearth makes it as strong as the best uncommon one there is
 (`Tuning.Renewable`). To add one, add it to the file: a new `show` or `move`
-also needs its drawing in `cmd/emberkeep/charms.go`. **Cues are not played
-yet**: the sound code is on another branch.
+also needs its drawing in `cmd/emberkeep/charms.go`, and a new `cue` its sound
+in `charmSounds` (`cmd/emberkeep/audio_quests.go`). Every game that is told of
+the charm plays the cue where its keeper is.
 
 ### Twists
 

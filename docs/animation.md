@@ -19,27 +19,40 @@ see "The relaxed idle and run".
 | `slash.json` | The sword's sweep: the basic attack of the sword and shield. Slash v2 (#232): a diagonal forehand cut, hips first. Wind-up 220 ms, strike 140 ms, recovery 300 ms; the hit at 332 ms, back to Ready at 660 ms |
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
-| `block.json` | The shield held up |
+| `block.json` | Raise Shield. A `full` clip from the storyboards (#478): the shield a wall in front of the chest and the body sunk in behind it, the sword out behind. Wind-up 120 ms, strike 500 ms, recovery 200 ms; the hit at 120 ms. The guard lasts longer (2.5 s) than the clip (820 ms), so the game holds the body at the end of the strike until the guard ends, or a blow or a roll takes over (`holdGuard`). In first person the shield stands well up in the view, at the left |
 | `combo.json` | The sword and shield's 1-2-3 combo (#243), all three blows on one clock: slash down (hit 332 ms), slash up (hit 832 ms), a clockwise spin and the shield finisher (hit 1410 ms), back to Ready at 1880 ms. Design's approved `combo_123_slash_slashup_finisher.json`, copied byte for byte with only its `"action"` changed to `combo`. It has a `first_person` block. Its `hit_ms` is slash down's; the later hits are in `movement/fluidity.json` (see [Movement and combat fluidity](movement.md)) |
 | `combo-broken.json` | The combo broken after hit 2 (#243): the same as `combo.json` up to 910 ms, then a recovery to Ready at 1160 ms. Design's approved clip, copied the same way with its `"action"` changed to `combo-broken`. The game plays it when no click comes after slash up |
-| `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
+| `slam.json` | Shield Slam. A `full` clip from the storyboards (#478): the shield goes up over the hat like a lid, slowly, then its edge is driven into the ground and the body stops dead over it. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms. Its `first_person` block does the same: the shield high in the view, then driven down across it |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
-| `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose, the string hand flying back past the cheek. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
-| `volley.json` | Rain of Arrows (#341): a dip, the bow swept up to the sky and loosed, the string hand following through. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised up the left of the view, clear of the middle |
+| `bow-shot.json` | The Bow's basic attack (#341): the archer turns side-on and tall, nocks, draws the string to the cheek, and looses, the string hand flying back past the cheek. An `upper` clip: the feet stay where they are. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block, and keys `StringDraw` (see "The bow's string") |
+| `volley.json` | Rain of Arrows (#341). A `full` clip from the storyboards (#478): a dip with the bow low, then the whole back bends and the arrow goes at the sky; the back stays bent after it. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised at the left of the view |
+| `bow-triple.json` | Triple Shot. A `full` clip from the storyboards (#478): a small hop to a wide, low stand, the bow laid flat with three arrows on the string; only the arms move at the loose. The timing of `bow-shot.json`. It has a `first_person` block |
+| `bow-pierce.json` | Piercing Arrow. A `full` clip from the storyboards (#478): a long stand that sinks onto the back leg over the draw, then all the weight goes to the front leg at the loose and the empty hand flies out behind and stays there. The timing of `bow-shot.json`. It has a `first_person` block |
+| `bow-snare.json` | Snare Arrow. A `full` clip from the storyboards (#478): down on one knee before the string moves, the eye along an arrow aimed a little down, the head still through the loose. The timing of `bow-shot.json`. It has a `first_person` block |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
-| `staff-bolt.json` | Fire Bolt (#342): the staff drawn back, pointed ahead on the hit and a little past it. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
-| `staff-cast.json` | Burning Ground (#342): the staff lifted, raised highest at 600 ms and brought down toward the spot on the hit, settling past it. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms. It has a `first_person` block |
+| `staff-bolt.json` | Fire Bolt (#342, #478), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. This clip and the five below are full layers that move the feet (see "Planted feet"), and each has a `first_person` block, with the staff in the right hand alone |
+| `staff-cast.json` | Burning Ground (#342, #478), a lift: a deep squat with both hands under the staff, slow to 430 ms, then up over the head on the hit. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms |
+| `staff-ring.json` | Fire Ring (#478), a stamp: up on tiptoe with the staff high until 380 ms, then down into a deep squat on the hit and held for 160 ms. Its phases and hit are `staff-bolt.json`'s |
+| `staff-line.json` | Flame Line (#478), a scratch: the staff's head dragged behind, scraped past the feet from 240 ms like a match, then a long low lunge on the hit. One hand holds the staff. Its phases and hit are `staff-bolt.json`'s |
+| `staff-fireball.json` | Fireball (#478), a throw: leaned back on one leg with the staff behind the head, flung over on the hit, then on one leg with the other up behind and a wobble. Its phases and hit are `staff-bolt.json`'s |
+| `staff-meteor.json` | Meteor (#478), a pull: a star hooked on tiptoe, 200 ms of leaning back that does not give, then it gives on the hit and the keeper sits down with a bump and gets up. Its phases and hit are `staff-cast.json`'s |
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
-| `censer-swing.json` | Ember Wave (#343): the censer swung back by 240 ms, forward through the hit sending the wave, and rising past it. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. It has a `first_person` block |
-| `blessing.json` | Ring of Embers (#343): a small dip to gather, the censer lifted ahead in blessing, the other hand raised, held high a moment after. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `censer-swing.json` | Ember Wave (#343, #478): the lantern swung back behind, then low and through on a long lunge. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. Full layer, with a `first_person` and a `chain` block |
+| `blessing.json` | Ring of Embers (#343, #478): the lantern swung back low, then whirled once overhead, the other hand pointing at the spot from the start. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. Full layer, with a `first_person` and a `chain` block |
+| `censer-hug.json` | Warm Glow (#478): the lantern up to the chin, the knees bend and both arms close round it. Timings and blocks as `blessing.json` |
+| `censer-spin.json` | Ember Shield (#478): wound up tight, one spin on one toe, the arms wide open at the hit and for 200 ms after. Timings and blocks as `blessing.json` |
+| `censer-blow.json` | Drowsy Smoke (#478): a huge breath in, then a deep lunge that blows over the lantern. Timings and blocks as `censer-swing.json` |
+| `censer-set.json` | Rekindle (#478): a kneel, the lantern stood on the ground, one breath, both arms up at the hit, then the handle taken again. Timings and blocks as `blessing.json` |
+| `herb-satchel-seed-toss.json`, `-tea-time`, `-quick-sip`, `-stinky-cloud`, `-vine-hug`, `-big-bloom`, `-whole-garden` | The Herb Satchel's attacks (#468): a hand to the elbow in the bag, then the throw, the pot put down, the sip with the head right back, the jar held away, a real bow, and up on the toes. Hits at 300, 500, 350, 400, 450, 850 and 1150 ms. The trowel is the main hand's; the hands reach for the bag by `internal/pose/satchel.go` |
+| `herb-satchel-idle.json`, `herb-satchel-ready.json` | Its rest and its Ready (#468) |
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
-| `spin.json` | Spin Slash (#371 S5): the body coils, then turns a whole way round with the sword held out flat (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and settles. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms, three quarters round. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
-| `shield-bang.json` | Shield Bang (#371 S5): the shield raised and the sword's pommel drawn back, then the pommel banged on the shield in front of the chest, the knees dipping. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
-| `shield-charge.json` | Shield Charge (#371 S5): the body braced low behind the shield, a charging stride while the dash moves it, the shield driven out at the hit. Wind-up 150 ms, strike 250 ms, recovery 300 ms; the hit at 360 ms, near the dash's end (0.4 s). Its shape is the slam's strip, 6 blocks by 3: the dash's width. Its first-person keys are the slam's, retimed to these phases (an attack clip needs them: `TestAttackClipContactIsTheServerHit`) |
-| `bow-leap.json` | Leap Back (#371 S5), a `full` clip: a crouch, a hop back that lifts the hips to 2.25 blocks (about 0.8 block off the ground) with the knees tucked and the bow held forward, a landing crouch and the rise. Wind-up 60 ms, strike 290 ms, recovery 250 ms; the hit at 200 ms, the top of the hop. The move is the skill's (`move`), so the body is not lifted for the physics |
+| `spin.json` | Spin Slash (#371 S5). A `full` clip from the storyboards (#478): the body winds up tight, then turns a whole way round on one toe with the other knee up and both arms out (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and ends in a wobble. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
+| `shield-bang.json` | Shield Bang (#371 S5). A `full` clip from the storyboards (#478): the arms go as wide as they can, then sword and shield meet crossed above the hat. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
+| `shield-charge.json` | Shield Charge (#371 S5). A `full` clip from the storyboards (#478): down like the start of a race, the shield leaves first, and at the hit the body and the back leg are one line behind it; then a long skid. Wind-up 150 ms, strike 250 ms, recovery 300 ms; the hit at 360 ms, near the dash's end (0.4 s). Its shape is the slam's strip, 6 blocks by 3: the dash's width. In first person the shield is held ahead, low in the middle of the view, for the whole dash |
+| `bow-leap.json` | Leap Back (#371 S5). A `full` clip from the storyboards (#478): a squash with both knees folded, the heels kick off, and at the top the toes are up and the bow is overhead, about 1.1 blocks off the ground; then a skidding landing. Wind-up 60 ms, strike 290 ms, recovery 250 ms; the hit at 200 ms, the top of the hop. The move is the skill's (`move`), so the body is not lifted for the physics |
 | `censer-ready.json` | The Ember Censer's Ready (#343): its `first_person` block holds the censer up at the right of the view, the hand high enough that the hanging censer shows (#356) |
 | `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
 
@@ -58,10 +71,10 @@ There is one file for each of these actions and stances. The game will not
 start if one is missing. A folder made before #243 needs `combo.json` and
 `combo-broken.json` added. An old `slash-back.json` in it is no longer a
 built-in clip: it loads as a new movement of its own, so delete it. The
-slash, the slam and Ready are design's final
+slash and Ready are design's final
 melee v2 clips (#232), copied byte for byte from design's review; the
 server's hit moment and the game's come from the same file, so they are the
-same. In these three clips the left hand has no wrist joint: the shield
+same. In these two clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
@@ -129,6 +142,7 @@ its own joints: see "A creature's clips".
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
 | `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every built-in action has it, even one that reaches nothing, such as the block |
 | `hold` | Only in a new movement, and only as `true`: the body stays in the last key's pose after the end (see "Adding a new movement"). Left out, the movement under the clip comes back |
+| `events` | Optional: the sounds the clip starts, `[{"ms": 120, "sound": "weapons.sword_swing"}]`, in time order, at most 32. `ms` is from the start of the clip and not after its end; in a loop it is before the end. `sound` is a sound event's name. Written before `keys`. See "Sounds in a clip" in [Sound](audio.md) |
 | `keys` | The body at chosen moments, in time order. At least two |
 
 Each key has:
@@ -172,6 +186,8 @@ copied from the editor goes straight into a key.
 | `ToeR`, `ToeL` | −20 | 50 | full; in upper, a shift of −50 to 50 |
 | `Tumble` | −360 | 360 | full only |
 | `Hips` | 0 | 2.5 blocks | full only |
+| `StringDraw` | 0 | 1 (a share, not degrees) | upper or full |
+| `ArrowFan` | 0 | 30 | upper or full |
 
 **Legs in an upper layer are added.** In an `upper` layer, `HipTwist`,
 `HipR`, `HipL`, `HipOutR`, `HipOutL`, `KneeR`, `KneeL`, `AnkleR`,
@@ -260,6 +276,23 @@ the walk, the run and every character, and compare each block.
   held across that line swings its aim; to spin a blade about its own
   length, set `BladeEdgeR`.
 
+### The bow's string
+
+The Hunter's bow bends (#478). Its model is a grip, two limbs of four
+pieces each, a string and an arrow (`cmd/internal/figure/bow.go`), and the
+pose draws it:
+
+- `StringDraw` 0 leaves the string straight between the tips. At 1 the
+  string is in the right hand, wherever the clip has put that hand. The
+  limbs bend as far as the string needs to keep its length, up to a limit.
+- An arrow lies on the string while the hand holds it and is behind the
+  bow, and points over the grip. With `ArrowFan` above 0 there are three,
+  that many degrees apart.
+- A shot keys `StringDraw` 1 where the arrow is nocked, 1 at the full draw
+  and 0 at the loose, in its own keys and in its `first_person` block. So
+  every view, every other player's archer and the playground show the same
+  draw, and the game has no drawing of its own for it.
+
 ### Planted feet
 
 The game keeps a foot that stands on the ground from sliding (#202).
@@ -274,10 +307,26 @@ if a foot would be out of reach.
   a short step there (0.16 s, lifted 0.06 blocks), one foot at a time.
 - Walking, running, a jump, swimming and a roll let the feet go at once.
   When the action or the turn ends, they are let go over 0.15 s.
-- A pose whose feet stay where they were is not changed. No shipped
-  clip but the Echoes moves the feet while the body stands, so every one
-  looks the same. A test checks this over every clip and every movement.
-- A clip of the whole body that hits nobody (an Echo) plants no feet: it
+- A pose whose feet stay where they were is not changed. No shipped upper
+  clip moves the feet while the body stands, so each looks the same. A
+  test checks this.
+- **A `full` clip is not planted** (#478): its keys place the legs, so a
+  skill can kneel, lunge and stand on one toe. On foot the legs keep the
+  stride, as under every clip but the two that carry the body along
+  (`data/blending/blending.json`). What puts the feet on the ground:
+  - A clip that keys `Hips` places them itself, so that the feet meet the
+    ground: `TestSkillClipsStandOnTheGround` checks the Bow's and the
+    Sword & Shield's.
+  - A clip that keys the legs and not `Hips`, as the Ember Censer's do,
+    has its hips put where the lowest foot or knee touches the ground
+    (`internal/pose/ground.go`).
+  - The Fire Staff's six set `Action.Steps` in the code
+    (`internal/pose/staffskills.go`): between their keys the hips are
+    lifted as far as needed so that no sole goes into the ground.
+- `STAFF_SHEET=/tmp/staff.png go test -count=1 -v -run TestStaffSheet
+  ./cmd/internal/figure` draws the Fire Staff's silhouettes to a picture,
+  from the side, from ahead and from behind, with no window.
+- A clip of the whole body that hits nobody (an Echo) is one of these: it
   hops, rolls and stands on one toe.
 - Only the drawing changes. The server and the messages do not.
 - The playground marks the planted feet and how far each slides in a
@@ -307,6 +356,8 @@ What + does, as the pose panel says it:
 | `WristRollL` | hand_l | rolls the fist, thumb out |
 | `Wrist` | grip_r | turns the blade up in the fist |
 | `AutoBendOff` | grip_r | 1 turns off the grip's auto-bend |
+| `StringDraw` | hand_r | 1 puts a bow's string in the string hand; 0 lets it go |
+| `ArrowFan` | hand_r | above 0 lays three arrows on the string, this far apart |
 
 - **The chest** is a bone above the belly. It turns about the middle of
   the torso, 8/16 of a block above the waist. `Twist`, `Lean` and `Roll`
@@ -391,6 +442,51 @@ little too, as the fist is then off the forearm's line.
 A weapon sculpted at another raise (`weapon_raise` in a character file)
 is at another angle to the forearm, so the numbers of the re-aiming
 joints change with it. Which joint spins only does not.
+
+## Legs of a clip's own
+
+A `full` clip that keys a thigh and leaves out `Hips` stands on the ground
+by itself (#478, `internal/pose/ground.go`): at every moment the hips sit
+where the lowest foot or knee just touches the ground, and the feet are
+not planted, so a kneel or a lunge keeps its own legs. A clip that keys
+`Hips` places them itself. While the body walks or runs, the layer mask
+gives the legs and the hips back to the stride, as for every clip.
+
+## The Ember Censer's chain
+
+The lantern hangs from the handle on three links that bend
+(`internal/pose/chain.go`, #478). The chain is worked out from the hand's
+own movement in small fixed steps, for any body that rests as the censer's
+does: it hangs, trails a swing by two or three frames, swings on about
+once, keeps off the legs, and lies slack over the lantern while that
+stands on the ground. It is drawn only; no hit reads it. First person shows
+the same swing from its own hand, and hides the lantern while it stands on
+the ground.
+
+A clip guides it with an optional `chain` block after `first_person`:
+
+```json
+"chain": {"keys": [
+  {"ms": 0, "ease": "in-out", "turn": 180, "up": -90, "pull": 0},
+  {"ms": 160, "ease": "in", "up": -35, "pull": 0.8},
+  {"ms": 425, "ease": "out", "turn": 540, "up": 38, "pull": 1}
+]}
+```
+
+| Field | What it is |
+|---|---|
+| `ms` | When: the first key at 0, each after the one before, none after the clip's end. After the last key its values stay |
+| `ease` | `in-out` (when left out), `linear`, `in`, `out` or `hold` |
+| `turn` | The way the lantern is thrown from the hand, in degrees to the right of the way the body faces. It may go past a full turn: a whirl goes the way it is written |
+| `up` | That way's height above level, in degrees: -90 is straight down |
+| `pull` | How hard it is thrown that way: 0, it only hangs, to 1 |
+| `stand` | How far it is stood on the ground, 0 to 1 |
+| `ahead`, `right` | Where it stands, in blocks from the body's middle |
+| `free` | `true`: the fist lets go of the handle from this key to the next, while the lantern stands. A moving body never sets it down |
+
+A number left out keeps the key before's (at first: `up` -90, the others
+0). The playground's editor keeps the block and writes every number, but
+does not edit it.
 
 ## The Ready stance
 
@@ -485,9 +581,9 @@ in [the playground](playground.md)).
 
 A starter weapon may have its own idle, run and Ready (#341). They are
 stance files named after the rest: `<rest>-idle.json`, `<rest>-run.json`
-and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
+and `<rest>-ready.json`, where the rest is `bow`, `staff`, `censer` or `herb-satchel`
 (`pose.WeaponRests`). `pose.RestFor` gives the rest of the family in hand
-(`bow`, `fire_staff`, `ember_censer`).
+(`bow`, `fire_staff`, `ember_censer`, `herb_satchel`).
 
 - **Idle**: the body's carry while it stands, in place of the relaxed
   hang of the sword. It loops on the stance's own clock.
@@ -499,7 +595,8 @@ and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
 A weapon with no file for a part uses the relaxed rest or `ready.json`
 for it. The Bow has `bow-idle.json` and `bow-ready.json`; the Fire Staff
 has `staff-idle.json`, `staff-run.json` and `staff-ready.json`; the Ember
-Censer has `censer-idle.json` and `censer-ready.json`.
+Censer has `censer-idle.json` and `censer-ready.json`, and the Herb Satchel
+the same two.
 
 ## Grounded leans and settles
 
@@ -572,8 +669,11 @@ keyed. 0 is the movement under it.
   the stride, so the hips and the legs turn with the torso through the
   third hit's clockwise spin. The thighs, the shins and the feet keep 0,
   so the legs keep the walk or run cycle. Hits 1 and 2's small hip turns
-  (up to about 24°) show while moving too, as they do standing. Every
-  other clip takes the default mask.
+  (up to about 24°) show while moving too, as they do standing.
+- `bow-leap` and `shield-charge` have masks that give them the root, the
+  pelvis and the legs (#478): the skill itself moves the body, so its legs
+  are the clip's and not the stride's. Every other clip takes the default
+  mask.
 - A dodge roll takes the whole body, arms included (#202). An action
   that is playing when a roll starts crossfades into the roll over the
   `roll` crossfade (80 ms), and is not seen again: after the roll the
@@ -720,6 +820,9 @@ program with a message that names the file and the key:
 - a stance with phases or a hit, without `blend_ms`, or with `loop` not
   `true`; an action with `loop` or `blend_ms`; `ready.json` written as an
   action, or an action's file written as a stance;
+- a sound in `events` out of order, after the clip's end, or with a badly
+  written name; an empty `events`. That the sound exists is checked by a
+  test of `internal/audio` and by `playground -validate`;
 - a missing `ease`, an unknown one, or an `ease` on the last key;
 - anything after the clip.
 
@@ -732,7 +835,7 @@ order above, the keys in time order, each key's joints in the order of the
 table above, and two spaces for each level. Each number is written as
 short as it can be while reading back exactly as it was held. A test
 checks that reading each file and writing it back gives the same bytes.
-The slash, the slam and Ready are the exception: they are design's files
+The slash, the combo and Ready are the exception: they are design's files
 as design wrote them (#232), with design's joint order and no newline at
 the end. A Save in the playground writes them in the order above; what
 they hold does not change.
@@ -780,6 +883,8 @@ The format is a person's clip, with these changes:
   are drawn for a leap as long as their last value, and stretched.
 - **The telegraph rule.** A clip with a `hit` winds up for at least 400
   ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
+- **`events`** are as a person's, written before `keys`. When the game
+  stretches an attack's clip, its sounds stretch with it.
 - What a key leaves out follows what is under the clip, as for a person:
   the creature's gait. The built-in attacks set every joint in every key,
   as the design's key lists did: each key is a whole pose.
@@ -884,6 +989,8 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   what each effects quality keeps of them.
 - `abilities.json` (#353): the effects of the weapons' abilities, see
   "Ability effects" below.
+- `beats.json` (#479): the rules every effect shares, see "The four
+  beats" below.
 - `feel.json` (#356): the hit-stop and the camera shake of the Bow's,
   the Fire Staff's and the Ember Censer's own hits, per weapon and per
   hit (see "How each weapon's hits feel" below). The Sword & Shield's
@@ -972,7 +1079,7 @@ names:
 |---|---|
 | `trail` | The swing's trail: laid from `from_ms` to `to_ms` of the swing (250, 400), each piece lasting `segment_ms` (120); `tip_width_blocks` (0.18) from the tip along the blade, never past `blade_share` (0.6) of the blade; `inner_colour` and `inner_opacity` (`#FFF4DC`, 0.85) by the hand, `outer_colour` and `outer_opacity` (`#D9A441`, 0.5) at the tip |
 | `crack_ring` | The slam's ring: it grows over `grow_ms` from the hit (0 to 60) to `radius_blocks` (1.75); cracks within `stage_2_within_blocks` (1) show the second picture; `rings`, each band's `radius_blocks`, crack `count` and `size_blocks`; `stay_ms` (20000) and `fade_ms` (800) |
-| `ripple` | The slam's ripple: `lift_blocks` (0.08), `speed_blocks_s` outward (12), `up_ms` (40, ease-out), `down_ms` (80, ease-in), `bounce_blocks` (0.01, at most the lift) over `bounce_ms` (60); `end_ms` (258): the last square finishes by this long after the hit, so the wave goes out faster than `speed_blocks_s` when it must. It is at least `up_ms` + `down_ms` + `bounce_ms` + 1 |
+| `ripple` | The slam's ripple: `lift_blocks` (0.35), `speed_blocks_s` outward (12), `up_ms` (70, ease-out), `down_ms` (170, ease-in), `bounce_blocks` (0.03, at most the lift) over `bounce_ms` (90); `end_ms` (520): the last square finishes by this long after the hit, so the wave goes out faster than `speed_blocks_s` when it must. It is at least `up_ms` + `down_ms` + `bounce_ms` + 1 |
 | `scorch` | The Cinderhound's streak: `colour` and `opacity` (`#3A2A22`, 0.45), `width_blocks` (0.9), `speckles` (24) of `speckle_blocks` (0.08) in `speckle_colour` (`#FF8A24`) that cool over `cool_ms` (1000); each part of the streak stays `stay_ms` (6000) at full strength from when it is laid, then fades over `fade_ms` (1000) after that; the fade is not inside the stay, unlike the crack ring's |
 | `embers` | From `from_ms` to `to_ms` after the hound's hit (0, 1400), every `every_ms` (100), its `emitter`, of kind `ember` |
 | `defeat` | `shrink_ms` (200), how long a defeated creature takes to shrink away; its `emitters` start `lift_blocks` (0.3) above its feet: 8 cream dust puffs and 6 pale blue sparkles. No embers |
@@ -996,7 +1103,7 @@ effects" in [playground.md](playground.md)).
 | Part | What it holds |
 |---|---|
 | `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
-| `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0.3) of each sway and spin. Colours and places stay: they tell the player where an ability is |
+| `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0: flames stand still, #479) of each sway and spin. Colours and places stay: they tell the player where an ability is |
 | `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
 
 An ability's emitter:
@@ -1076,13 +1183,56 @@ when it hits and, by no longer telling of it, that it is over; the same
 for the boss's glow and each ×2 spark (`garden.go`) and a full draw
 (`draw.go`). A run's motes are
 scattered from its ability and the server's number of the shot alone,
-so every keeper sees the same effect. Each group of pictures is drawn in
+so every keeper sees the same effect, a friend's with fewer of the same
+motes and cubes (#479). Each group of pictures is drawn in
 one batch. Four keepers fighting (each a Fire Bolt every 0.4 s, a
-Burning Ground and a Ring of Embers) keep at most about 390 motes and
-ribbon points on High and 200 on Low, well under the caps
+Burning Ground and a Ring of Embers) keep at most about 620 motes and
+ribbon points on High and 320 on Low, well under the caps
 (`TestFourKeepersStayUnderTheCaps`, `BenchmarkFourKeepersCasting`). A `-data` folder's
 `abilities.json` is read like the other effect files, and a change to it
 takes effect on effects already showing.
+
+### The four beats
+
+`beats.json` (#479, `cmd/internal/impact/beats.go`; the design is
+[The effects language](storyboards/effects.md)) holds what every effect
+shares, whoever made it.
+
+| Part | What it holds |
+|---|---|
+| `release_ms`, `hit_ms` | A blow's release starts `release_ms` (100) before its hit; all before it is the gather. The hit lasts `hit_ms` (150) at every level; the leave comes after it |
+| `growth` | The stages of the look by the weapon's level: from 1, 5 and 10. Each has `size_share`, `count_share` and `halo_share` for the motes and `cubes_share` for the ground's cubes (1, 2.5, 5). A ring and a decal on the ground never grow: friends have learned the shape |
+| `friend` | What is kept of another keeper's effects: `alpha_share` (0.45), `count_share` (0.5), `cubes_share` (0.5), `glow` and `flash` (`false`: no halo, no star, no weapon shape), `fill_share` (0.25) of a circle's fill, `motes_share` (0.5), the most of the motes on screen friends may take, and `mend_full_within_blocks` (4): a friend's mending this near the player keeps its whole fill |
+| `flashes` | Bright flashes: at most `most_a_second` (3, and no file may ask for more) start in any second, `kept_for_danger` (1) of them only for creatures' attacks; those within `together_ms` (100) count as one |
+| `calm` | What Reduced motion keeps, besides `abilities.json`'s `reduced_motion`: shares of the speed, of the cubes and how high they fly, of the flash's strength, its own most flashes a second (1), and `still`: rings do not run out, cubes do not spin or hop, and the ground does not ripple |
+| `cubes` | The share of the ground's cubes at `high`, `low` and `off` (1, 0.34, 0) |
+| `grounds` | How each material of `emitters.json` answers: shares of the number, speed, fall, spin and life of the cubes, their `size_blocks` with `size_jitter`, and their `bounce_shares`. Sand gives very many tiny ones low and wide, stone few big ones that hop twice, planks the largest, dirt blobs that stay where they fall |
+| `weapons` | The weapon's own shape of light, from level 5 and more from level 10: the Sword & Shield's square plate, the Bow's streak, the Fire Staff's flame, the Ember Censer's curl. Round a wide circle they stand at its edge |
+
+In `abilities.json` each emitter says its `beat` (`gather`, `release`,
+`hit` or `leave`); it may have a `from_level`, and at most one in an
+ability is marked `flash`, its one star. An ability may name its `weapon`
+and a `ground`: the cubes (`cubes`, from `area_share` of its circle, at
+`out_blocks_s` and `up_blocks_s`) it throws where it lands, in the colour
+of the block there. The kind `pool` is a short light on the ground. An
+ability has at most one ribbon.
+
+A skill's blow is told of from its start (`Anchor.Timed`, `Since`,
+`HitAt`), so its effect plays in order: `gather_sword_shield`,
+`gather_bow`, `gather_fire_staff`, `gather_ember_censer` or
+`gather_herb_satchel` at the
+weapon's tip (a bow's where its string is held), then its own. A blow given up before its hit lands nothing, and one heard
+of late starts at its hit. The other effects start as the thing they
+follow does. The game tells whose each effect is and the level of the
+weapon (`cmd/emberkeep/beats.go`). **Not yet:** the protocol does not
+send another keeper's weapon level, so a friend's effect shows at the
+first stage, and it does not say who placed a Snare Arrow's hold, so its
+vines show in full.
+
+The cubes are never blocks: they leave no hole and are gone in about two
+seconds. A cube under 0.09 blocks has no darker edge, and a cube's shaded
+sides are lifted half way to its own colour, so it reads as the ground it
+came from.
 
 **How each weapon's hits feel** (`feel.json`, #356,
 `cmd/internal/impact/weaponfeel.go`). For each of `bow`, `fire_staff`

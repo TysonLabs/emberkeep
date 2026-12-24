@@ -1,6 +1,7 @@
 # Herb Satchel
 
-**Concept, not built.** Names, numbers, Twists and the mastery are proposals.
+**Built (#468)**, with these names and numbers, all eight Twists and the mastery: [Weapon skills](../skills.md), "Herb Satchel". Not built: the four seasons
+(the bag has its spring herbs and the bow tie all year), and a mark on an enemy that carries the smell or on a friend who carries a cup.
 
 From the Gardener, who could not bear to pull up one very polite weed. It lives in the bag now. It wears a bow tie, waves at enemies and
 says sorry for everything. This is the kindest weapon in the game: a teapot, a sip, a hug and a flower with room for everyone. It should

@@ -1,0 +1,119 @@
+{
+  "$schema_version": 1,
+  "note": "Lesson 2 (#467): the draw, aiming far, Rain of Arrows. docs/quests/scripts/02-hats_off.md.",
+  "id": "hats_off",
+  "name": "Hats Off",
+  "chapter": "lessons",
+  "order": 2,
+  "giver": "pip",
+  "icon": "bow",
+  "needs": {},
+  "props": [
+    {"id": "rack", "name": "the bow", "model": "lesson_take_bow", "spots": [{"place": {"in": "scene", "at": [22.0, 8, 19.5]}}]},
+    {"id": "straw", "name": "a straw hat", "model": "lesson_straw_wobbles", "spots": [{"place": {"in": "scene", "at": [27.0, 8, 27.5]}}]},
+    {"id": "straw_again", "name": "the same straw hat", "model": "lesson_straw_flies", "spots": [{"place": {"in": "scene", "at": [27.0, 8, 27.5]}}]},
+    {"id": "hat", "name": "a hat", "model": "lesson_three_hats", "spots": [{"place": {"in": "scene", "at": [17.5, 8, 31.5]}}, {"place": {"in": "scene", "at": [28.5, 8, 35.5]}}, {"place": {"in": "scene", "at": [32.5, 8, 29.5]}}]},
+    {"id": "runner", "name": "the hat that ran away", "model": "lesson_runner_hat", "spots": [{"place": {"in": "scene", "at": [20.5, 8, 39.5]}}]},
+    {"id": "tiny", "name": "tiny hats", "model": "lesson_tiny_hats", "spots": [{"place": {"in": "scene", "at": [23.0, 8, 32.5]}}, {"place": {"in": "scene", "at": [24.5, 8, 32.5]}}, {"place": {"in": "scene", "at": [26.0, 8, 32.5]}}]},
+    {"id": "roof", "name": "the enormous hat", "model": "lesson_giant_hat", "spots": [{"place": {"in": "scene", "at": [19.5, 8, 25.5]}}]},
+    {"id": "yard", "name": "the scarecrows' yard", "model": "lesson_hat_yard", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 24.5]}}]}
+  ],
+  "talks": [
+    {"id": "look", "lines": [
+      {"who": "pip", "text": "Look at them. Six scarecrows, and not one good hat.", "clip": "point"}
+    ], "choices": [
+      {"id": "like", "text": "I like the hats.", "then": "forgive"},
+      {"id": "what", "text": "What do we do?", "then": "help"}
+    ]},
+    {"id": "forgive", "lines": [
+      {"who": "pip", "text": "You are new here. I forgive you.", "clip": "laugh"}
+    ]},
+    {"id": "help", "lines": [
+      {"who": "pip", "text": "We help. From far away, with arrows.", "clip": "pleased"}
+    ]},
+    {"id": "boat", "lines": [
+      {"who": "pip", "text": "That is a hat for a man who talks about his boat.", "clip": "point"}
+    ]},
+    {"id": "wobble", "lines": [
+      {"who": "pip", "text": "It only wobbled. Pull the string all the way back this time.", "clip": "think"}
+    ]},
+    {"id": "ow", "lines": [
+      {"who": "pip", "text": "Somebody far away said ow. Say sorry later!", "clip": "laugh"}
+    ]},
+    {"id": "pot", "lines": [
+      {"who": "pip", "text": "That one is a soup pot. That is not a hat, that is an accident."},
+      {"who": "pip", "text": "A hat with a hat on it. Somebody could not decide.", "clip": "think"}
+    ]},
+    {"id": "heard", "lines": [
+      {"who": "pip", "text": "That one heard about us! It ran as far as it could.", "clip": "laugh"}
+    ]},
+    {"id": "nine", "lines": [
+      {"who": "pip", "text": "Nine at once! Press one, and make it rain.", "clip": "hop"}
+    ]},
+    {"id": "mice", "lines": [
+      {"who": "pip", "text": "They are clapping! Bow quickly, before they stop.", "clip": "pleased"}
+    ]},
+    {"id": "shed", "lines": [
+      {"who": "pip", "text": "Now, that thing over there. I thought it was a shed.", "clip": "think"}
+    ]},
+    {"id": "whose", "lines": [
+      {"who": "pip", "text": "The note says \"Back in a minute.\" It is quite an old note.", "clip": "think"}
+    ], "choices": [
+      {"id": "head", "text": "Whose head is that big?", "then": "giant"},
+      {"id": "live", "text": "Can I live in it?", "then": "live"}
+    ]},
+    {"id": "giant", "lines": [
+      {"who": "pip", "text": "A giant's. They lived in the Keep, but they went out."}
+    ]},
+    {"id": "live", "lines": [
+      {"who": "pip", "text": "You would have to ask a very large gardener.", "clip": "laugh"}
+    ]},
+    {"id": "pick", "lines": [
+      {"who": "pip", "text": "I do not want a hat. Which one would you pick, though?", "clip": "shy"},
+      {"who": "pip", "text": "The first hat was a leaf that fell on somebody. They got compliments, so they kept it.", "clip": "think", "more": true}
+    ], "choices": [
+      {"id": "acorn", "text": "The acorn cup.", "then": "acorn"},
+      {"id": "thimble", "text": "The thimble.", "then": "thimble"},
+      {"id": "crown", "text": "The very small crown.", "then": "crown"}
+    ]},
+    {"id": "acorn", "lines": [
+      {"who": "pip", "text": "It says \"forest\", but also \"breakfast\". I love it.", "clip": "pleased"}
+    ]},
+    {"id": "thimble", "lines": [
+      {"who": "pip", "text": "Practical. If anyone sews at me, I am ready.", "clip": "pleased"}
+    ]},
+    {"id": "crown", "lines": [
+      {"who": "pip", "text": "Finally, somebody has noticed.", "clip": "pleased"}
+    ]}
+  ],
+  "steps": [
+    {"id": "take_bow", "kind": "use", "objective": "Take the bow.", "icon": "bow", "before": "look",
+      "hints": {"nudge": "The bow is the bendy stick with the string.", "show": "Walk to the rack and press the key."},
+      "use": {"prop": "rack", "count": 1}, "in": "lesson_ground"},
+    {"id": "tap", "kind": "use", "objective": "Shoot at the straw hat.", "icon": "hat_straw", "before": "boat",
+      "hints": {"nudge": "Point the mark at the hat and click.", "show": "Put the hat in the middle of your screen, then click."},
+      "lend": "bow", "use": {"prop": "straw", "count": 1, "hit": {"weapon": "bow", "skill": 0}}, "in": "lesson_ground"},
+    {"id": "full_draw", "kind": "use", "objective": "Hold the button, then let go.", "icon": "bow_drawn", "before": "wobble", "after": "ow",
+      "hints": {"nudge": "Press and hold. Let go when it shines.", "show": "Hold the button and count to two, then let go."},
+      "lend": "bow", "use": {"prop": "straw_again", "count": 1, "hit": {"weapon": "bow", "skill": 0, "draw": 0.8}}, "in": "lesson_ground"},
+    {"id": "three", "kind": "use", "objective": "Shoot off 3 more hats.", "icon": "hat_pot", "before": "pot",
+      "hints": {"nudge": "Look for a hat that is still on a head.", "show": "Hold, aim at a hat, and let go."},
+      "lend": "bow", "use": {"prop": "hat", "count": 3, "hit": {"weapon": "bow", "skill": 0}}, "in": "lesson_ground"},
+    {"id": "runner", "kind": "use", "objective": "Shoot the hat that ran away.", "icon": "hat_running", "before": "heard",
+      "hints": {"nudge": "It is by the far wall. Hold, aim, and let go.", "show": "Walk closer, put the hat in the middle, and shoot."},
+      "lend": "bow", "use": {"prop": "runner", "count": 1, "hit": {"weapon": "bow", "skill": 0}}, "in": "lesson_ground"},
+    {"id": "rain", "kind": "use", "objective": "Rain arrows on the tiny hats.", "icon": "rain_of_arrows", "before": "nine", "after": "mice",
+      "hints": {"nudge": "Press one, look at the fence, then click.", "show": "Put the gold circle on the fence and click."},
+      "lend": "bow", "use": {"prop": "tiny", "count": 3, "hit": {"weapon": "bow", "skill": 1}}, "in": "lesson_ground"},
+    {"id": "roof", "kind": "use", "objective": "Look under the enormous hat.", "icon": "hat_giant", "before": "shed", "after": "whose",
+      "hints": {"nudge": "Did you see that roof? Roofs do not have a ribbon.", "show": "Walk to the big straw hat and press the key."},
+      "use": {"prop": "roof", "count": 1}, "in": "lesson_ground"},
+    {"id": "pip_hat", "kind": "choose", "objective": "Pick a hat for Pip.", "icon": "pip_hat",
+      "hints": {"nudge": "Any of them! I have a good head for hats.", "show": "The little crown, perhaps? Come here and pick it."},
+      "choose": {"who": "pip", "talk": "pick"}, "in": "lesson_ground"}
+  ],
+  "rewards": {"xp": 60, "essence": 5, "weapon": "bow"},
+  "memories": [
+    {"id": "back_in_a_minute", "name": "Back in a Minute", "text": "A giant put down a hat and a note. It was a very long minute."}
+  ]
+}

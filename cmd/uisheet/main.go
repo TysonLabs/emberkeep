@@ -27,7 +27,11 @@ func run() error {
 	}
 	s := ui.ClampScale(float32(*scale))
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagVsyncHint | rl.FlagMsaa4xHint)
+	flags := uint32(rl.FlagVsyncHint | rl.FlagMsaa4xHint)
+	if *out != "" {
+		flags |= rl.FlagWindowHidden // a picture shows nobody a window, as the game's -screenshot
+	}
+	rl.SetConfigFlags(flags)
 	rl.InitWindow(int32(ui.SheetW*s), int32(ui.SheetH*s), "Emberkeep UI kit")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {

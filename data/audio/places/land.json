@@ -1,0 +1,91 @@
+{
+  "$schema_version": 1,
+  "places": {
+    "land.meadow": {
+      "zones": ["land"],
+      "beds": [
+        {"recipe": "places.meadow_wind", "gain": 0.28, "hours": {"from": 5, "to": 17.5}},
+        {"recipe": "places.dusk_wind", "gain": 0.28, "hours": {"from": 17.5, "to": 19.75}},
+        {"recipe": "places.night_wind", "gain": 0.3, "hours": {"from": 19.75, "to": 5}}
+      ],
+      "calls": [
+        {"event": "places.bird_a", "every_s": [4, 12], "away": [12, 50], "hours": {"from": 5, "to": 20}},
+        {"event": "places.bird_b", "every_s": [9, 24], "away": [14, 50], "hours": {"from": 6.5, "to": 17}},
+        {"event": "places.bird_c", "every_s": [13, 34], "away": [14, 55], "hours": {"from": 8, "to": 17.5}},
+        {"event": "places.bird_dawn", "every_s": [5, 13], "away": [14, 60], "hours": {"from": 4.5, "to": 7.5}},
+        {"event": "places.bird_dusk", "every_s": [11, 26], "away": [18, 60], "hours": {"from": 17, "to": 19.5}},
+        {"event": "places.leaves", "every_s": [14, 40], "away": [8, 35]},
+        {"event": "wildlife.owl_call", "every_s": [28, 70], "away": [25, 70], "hours": {"from": 20.5, "to": 4.5}},
+        {"event": "wildlife.frog_call", "every_s": [16, 45], "away": [20, 60], "hours": {"from": 19, "to": 3}}
+      ],
+      "sources": [
+        {"event": "places.fire", "blocks": ["embers"]},
+        {"event": "places.torch", "blocks": ["torch"]},
+        {"event": "places.stream", "blocks": ["running water"]},
+        {"event": "places.falls", "blocks": ["falling water"]}
+      ]
+    },
+    "land.shore": {
+      "zones": ["shore"],
+      "beds": [
+        {"recipe": "places.shore", "gain": 0.24},
+        {"recipe": "places.meadow_wind", "gain": 0.168, "hours": {"from": 5, "to": 17.5}},
+        {"recipe": "places.dusk_wind", "gain": 0.168, "hours": {"from": 17.5, "to": 19.75}},
+        {"recipe": "places.night_wind", "gain": 0.18, "hours": {"from": 19.75, "to": 5}}
+      ],
+      "calls": [
+        {"event": "places.bird_a", "every_s": [7.2, 21.6], "away": [12, 50], "hours": {"from": 7, "to": 18}},
+        {"event": "places.bird_b", "every_s": [16.2, 43.2], "away": [14, 50], "hours": {"from": 6.5, "to": 17}},
+        {"event": "places.bird_c", "every_s": [23.4, 61.2], "away": [14, 55], "hours": {"from": 8, "to": 17.5}},
+        {"event": "places.bird_dawn", "every_s": [9.0, 23.4], "away": [14, 60], "hours": {"from": 4.5, "to": 7.5}},
+        {"event": "places.bird_dusk", "every_s": [19.8, 46.8], "away": [18, 60], "hours": {"from": 17, "to": 19.5}},
+        {"event": "wildlife.frog_call", "every_s": [7, 20], "away": [6, 30], "hours": {"from": 17.5, "to": 6}},
+        {"event": "wildlife.fish_call", "every_s": [15, 45], "away": [6, 25]},
+        {"event": "wildlife.owl_call", "every_s": [40, 90], "away": [30, 70], "hours": {"from": 21, "to": 4}}
+      ]
+    },
+    "land.home": {
+      "zones": ["hearth", "friend"],
+      "beds": [
+        {"recipe": "places.meadow_wind", "gain": 0.196, "hours": {"from": 5, "to": 17.5}},
+        {"recipe": "places.dusk_wind", "gain": 0.196, "hours": {"from": 17.5, "to": 19.75}},
+        {"recipe": "places.night_wind", "gain": 0.21, "hours": {"from": 19.75, "to": 5}}
+      ],
+      "calls": [
+        {"event": "places.bird_a", "every_s": [6.0, 18.0], "away": [12, 50], "hours": {"from": 7, "to": 18}},
+        {"event": "places.bird_b", "every_s": [13.5, 36.0], "away": [14, 50], "hours": {"from": 6.5, "to": 17}},
+        {"event": "places.bird_c", "every_s": [19.5, 51.0], "away": [14, 55], "hours": {"from": 8, "to": 17.5}},
+        {"event": "places.bird_dawn", "every_s": [7.5, 19.5], "away": [14, 60], "hours": {"from": 4.5, "to": 7.5}},
+        {"event": "places.bird_dusk", "every_s": [16.5, 39.0], "away": [18, 60], "hours": {"from": 17, "to": 19.5}},
+        {"event": "places.leaves", "every_s": [25, 60], "away": [10, 35]},
+        {"event": "wildlife.owl_call", "every_s": [45, 100], "away": [30, 70], "hours": {"from": 21, "to": 4}}
+      ]
+    },
+    "land.grounds": {
+      "zones": ["grounds"],
+      "beds": [
+        {"recipe": "places.meadow_wind", "gain": 0.224, "hours": {"from": 5, "to": 17.5}},
+        {"recipe": "places.dusk_wind", "gain": 0.224, "hours": {"from": 17.5, "to": 19.75}},
+        {"recipe": "places.night_wind", "gain": 0.24, "hours": {"from": 19.75, "to": 5}}
+      ],
+      "calls": [
+        {"event": "places.bird_a", "every_s": [9, 24], "away": [18, 50], "hours": {"from": 6, "to": 19}},
+        {"event": "places.bird_b", "every_s": [15, 40], "away": [18, 50], "hours": {"from": 6, "to": 18}}
+      ]
+    },
+    "land.workshop": {
+      "zones": ["workshop"],
+      "room": {"seconds": 0.6, "size": 0.8, "damp": 0.6, "wet": 0.15},
+      "beds": [{"recipe": "places.workshop", "gain": 0.16}]
+    },
+    "land.cavern": {
+      "zones": ["cavern"],
+      "room": {"seconds": 2.6, "size": 1.6, "damp": 0.4, "wet": 0.35},
+      "beds": [{"recipe": "places.cavern", "gain": 0.4}],
+      "calls": [
+        {"event": "places.drip", "every_s": [3, 10], "away": [4, 25]},
+        {"event": "places.pebble", "every_s": [25, 70], "away": [8, 30]}
+      ]
+    }
+  }
+}

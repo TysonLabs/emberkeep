@@ -42,6 +42,8 @@ type laidLook struct {
 	look   string  // the Twist it is drawn as (#481)
 	up     float64 // how high it stands now, in blocks
 	ending bool    // it goes within endingTime
+	cup    bool    // a cup of tea to take (#468, satchel.go)
+	hedge  bool    // a hedge with a gate for friends (#468)
 }
 
 // keeperLook is what a keeper's states show round them.
@@ -84,7 +86,7 @@ func (g *game) partsAt(now float64) partsLook {
 			continue // the Old Keeper's own shield (#485, giant.go)
 		}
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
-			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, what: l.What, look: twistID(l.Type, l.Twist), up: up, ending: l.Until-now < endingTime})
+			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, what: l.What, look: twistID(l.Type, l.Twist), up: up, ending: l.Until-now < endingTime, cup: l.What == proto.LaidPickup, hedge: l.pass})
 		}
 	}
 	for who := range g.parts.keepers {
@@ -128,14 +130,6 @@ func v3(p [3]float64) rl.Vector3 {
 	return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2]))
 }
 
-// quad draws a flat four-sided face, both ways round.
-func quad(a, b, c, d rl.Vector3, col rl.Color) {
-	rl.DrawTriangle3D(a, b, c, col)
-	rl.DrawTriangle3D(a, c, d, col)
-	rl.DrawTriangle3D(a, c, b, col)
-	rl.DrawTriangle3D(a, d, c, col)
-}
-
 // shaded gives a colour at a share of its brightness.
 func shaded(c rl.Color, share float64) rl.Color {
 	return rl.NewColor(uint8(float64(c.R)*share), uint8(float64(c.G)*share), uint8(float64(c.B)*share), c.A)
@@ -147,6 +141,14 @@ func faint(c rl.Color, alpha uint8) rl.Color { c.A = alpha; return c }
 // drawRaised draws the raised things.
 func drawRaised(p partsLook) {
 	for _, l := range p.laid {
+		if l.cup {
+			drawCup(l.at, p.now)
+			continue
+		}
+		if l.hedge {
+			drawHedge(l, p.now)
+			continue
+		}
 		if drawTwistLaid(l, p.now) {
 			continue // #481
 		}
@@ -158,7 +160,7 @@ func drawRaised(p partsLook) {
 // that were stopped: all see-through.
 func drawAuras(p partsLook) {
 	for _, k := range p.keepers {
-		drawKeeperStates(k, p.now)
+		asWhose(!k.mine, func() { drawKeeperStates(k, p.now) })
 	}
 	for _, u := range p.puffs {
 		if u.star {
@@ -173,7 +175,7 @@ func drawAuras(p partsLook) {
 		for i := range 5 {
 			sin, cos := math.Sincos(float64(i) * 2 * math.Pi / 5)
 			at := [3]float64{u.pos[0] + p.right[0]*cos*share*0.9, u.pos[1] + sin*share*0.9, u.pos[2] + p.right[2]*cos*share*0.9}
-			rl.DrawSphereEx(v3(at), float32(0.3-0.15*share), 5, 6, faint(col, a))
+			orb(v3(at), float32(0.3-0.15*share), 5, 6, faint(col, a))
 		}
 	}
 }
@@ -272,14 +274,14 @@ func drawKeeperStates(k keeperLook, now float64) {
 		for i := range n {
 			s, c := math.Sincos(float64(i)*2.4 + now*0.7)
 			at := [3]float64{k.at[0] + c*0.8, k.at[1] + 0.25 + tall*float64(i)/float64(n) + 0.08*math.Sin(now*2+float64(i)), k.at[2] + s*0.8}
-			rl.DrawSphereEx(v3(at), float32(0.34+0.08*float64(i%3)), 6, 8, faint(partCream, 80))
+			orb(v3(at), float32(0.34+0.08*float64(i%3)), 6, 8, faint(partCream, 80))
 		}
 	}
 	for i := range k.keeps {
 		s, c := math.Sincos(float64(i)*2*math.Pi/float64(k.keeps) + now*2.5)
 		at := v3([3]float64{k.at[0] + c*0.95, k.at[1] + 1.3, k.at[2] + s*0.95})
-		rl.DrawSphereEx(at, 0.12, 6, 8, partCream)
-		rl.DrawSphereEx(at, 0.2, 6, 8, faint(friendGold, 130))
+		orb(at, 0.12, 6, 8, partCream)
+		orb(at, 0.2, 6, 8, faint(friendGold, 130))
 	}
 }
 
@@ -292,8 +294,8 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 	}
 	line := func(a, b rl.Vector3, thick float32) {
 		// The heart first: the glow round it would hide it.
-		rl.DrawCylinderEx(a, b, thick, thick, 5, partCream)
-		rl.DrawCylinderEx(a, b, thick*1.9, thick*1.9, 5, faint(friendGold, 120))
+		rod(a, b, thick, thick, 5, partCream)
+		rod(a, b, thick*1.9, thick*1.9, 5, faint(friendGold, 120))
 	}
 	if m.asleep || m.drowsy {
 		n := 1
@@ -333,9 +335,9 @@ func drawPlainShot(s shotLook) {
 	if s.stuck {
 		// Long enough to stand out of the middle of a body.
 		back := alongV(at, s.dir, -1.5)
-		rl.DrawCylinderEx(at, back, 0.03, 0.07, 6, friendGold)
-		rl.DrawSphereEx(back, 0.17, 8, 10, partCream)
-		rl.DrawSphereEx(back, 0.27, 8, 10, faint(friendGold, 110))
+		rod(at, back, 0.03, 0.07, 6, friendGold)
+		orb(back, 0.17, 8, 10, partCream)
+		orb(back, 0.27, 8, 10, faint(friendGold, 110))
 		return
 	}
 	col := friendGold
@@ -344,16 +346,16 @@ func drawPlainShot(s shotLook) {
 	}
 	for i := 1; i <= 4; i++ {
 		if d := 0.35 * float64(i); d <= s.gone || s.gone == 0 {
-			rl.DrawSphereEx(alongV(at, s.dir, -d), 0.24-0.045*float32(i), 5, 6, faint(col, uint8(130-25*i)))
+			orb(alongV(at, s.dir, -d), 0.24-0.045*float32(i), 5, 6, faint(col, uint8(130-25*i)))
 		}
 	}
-	rl.DrawSphereEx(at, 0.17, 8, 10, partCream)
+	orb(at, 0.17, 8, 10, partCream)
 	if s.mends {
-		rl.DrawCube(at, 0.7, 0.13, 0.13, col)
-		rl.DrawCube(at, 0.13, 0.7, 0.13, col)
-		rl.DrawCube(at, 0.13, 0.13, 0.7, col)
+		box(at, 0.7, 0.13, 0.13, col)
+		box(at, 0.13, 0.7, 0.13, col)
+		box(at, 0.13, 0.13, 0.7, col)
 	}
-	rl.DrawSphereEx(at, 0.3, 8, 10, faint(col, 110))
+	orb(at, 0.3, 8, 10, faint(col, 110))
 }
 
 // drawPartSpot draws a spot of a form only the shared parts have, and says
@@ -386,8 +388,8 @@ func drawPartSpot(s spotLook) bool {
 		rl.DrawTriangle3D(c[0], c[1], c[2], fill)
 		rl.DrawTriangle3D(c[0], c[2], c[1], fill)
 		for i := range c {
-			rl.DrawCylinderEx(c[i], c[(i+1)%3], 0.07, 0.07, 4, edge)
-			rl.DrawSphereEx(c[i], 0.16, 6, 8, partCream)
+			rl.DrawCylinderEx(c[i], c[(i+1)%3], 0.07, 0.07, 4, edge) // its reach: whole, a friend's too
+			orb(c[i], 0.16, 6, 8, partCream)
 		}
 	default:
 		return false
@@ -399,6 +401,9 @@ func drawPartSpot(s spotLook) bool {
 func drawRingBand(at [3]float64, in, out float64, col rl.Color) {
 	at[1] += spotLift
 	const sides = 48
+	if col.A < 255 {
+		col = dimmed(col) // a line of a shape's reach stays whole
+	}
 	for i := range sides {
 		drawBand(v3(at), float32(max(0, in)), float32(out), 2*math.Pi*float64(i)/sides, 2*math.Pi*float64(i+1)/sides, col)
 	}
@@ -434,7 +439,7 @@ func drawWave(s spotLook, edge rl.Color) {
 		h := s.width / 2
 		quad(corner(back, -h, 0), corner(front, -h, 0.3), corner(front, h, 0.3), corner(back, h, 0), faint(edge, 130))
 		quad(corner(front, -h, 0), corner(front, -h, 0.3), corner(front, h, 0.3), corner(front, h, 0), faint(edge, 210))
-		rl.DrawCylinderEx(corner(front, -h, 0.3), corner(front, h, 0.3), 0.08, 0.08, 5, partCream)
+		rod(corner(front, -h, 0.3), corner(front, h, 0.3), 0.08, 0.08, 5, partCream)
 		return
 	}
 	drawRingBand(s.at, s.inner, s.radius, faint(edge, 24))
@@ -472,10 +477,10 @@ func drawParry(s spotLook) {
 	}
 	for i := range sides {
 		quad(p(i, spotLift), p(i+1, spotLift), p(i+1, parryHigh), p(i, parryHigh), faint(partCream, 46))
-		rl.DrawCylinderEx(p(i, parryHigh), p(i+1, parryHigh), 0.05, 0.05, 4, friendGold)
+		rod(p(i, parryHigh), p(i+1, parryHigh), 0.05, 0.05, 4, friendGold)
 		rl.DrawCylinderEx(p(i, spotLift), p(i+1, spotLift), 0.05, 0.05, 4, friendGold)
 		if i%4 == 0 || i == sides-1 {
-			rl.DrawCylinderEx(p(i, spotLift), p(i, parryHigh), 0.03, 0.03, 4, faint(friendGold, 170))
+			rod(p(i, spotLift), p(i, parryHigh), 0.03, 0.03, 4, faint(friendGold, 170))
 		}
 	}
 }

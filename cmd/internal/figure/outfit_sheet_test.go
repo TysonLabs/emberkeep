@@ -187,12 +187,20 @@ func (p *painter) eyes(f *FirstPerson, o *Outfit) {
 	}
 }
 
-// outfitClip reads a stance of an outfit's. The stances wait in later/
-// until their weapons are built, as the game loads every clip in
-// data/animation.
+// clipPath gives where an outfit's clip is: the Herb Satchel's are in the
+// game (#468), and the others wait in later/ until their weapons are built,
+// as the game loads every clip in data/animation.
+func clipPath(name string) string {
+	if strings.HasPrefix(name, "herb-satchel-") {
+		return filepath.Join("..", "..", "..", "data", "animation", name+".json")
+	}
+	return filepath.Join("later", name+".json")
+}
+
+// outfitClip reads a clip of an outfit's.
 func outfitClip(t testing.TB, name string) (*pose.Action, []byte) {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join("later", name+".json"))
+	b, err := os.ReadFile(clipPath(name))
 	if err != nil {
 		t.Fatal(err)
 	}

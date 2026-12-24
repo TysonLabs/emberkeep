@@ -158,7 +158,7 @@ func TestAFormOneRecordHasTheDefaultBar(t *testing.T) {
 	b := u(nil, 1)
 	b = u(u(u(b, uint64(c.Level)), uint64(c.XP)), uint64(c.Hand))
 	b = u(b, Basics)
-	for f := range c.Weapons {
+	for f := range c.Weapons[:Basics] {
 		w := &c.Weapons[f]
 		w.Unlocked = false // the save's upgrade unlocks them, not the record
 		b = u(u(b, uint64(w.Level)), uint64(w.XP))

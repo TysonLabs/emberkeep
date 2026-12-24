@@ -133,6 +133,20 @@ var Quests embed.FS
 //go:embed castmodel/*.json castmodel/figures/*.json castmodel/clips/*.json
 var CastModels embed.FS
 
+// Audio holds how the game sounds: audio/recipes, audio/events,
+// audio/places, audio/music and audio/voices, one file per family in each,
+// read by internal/audio and internal/synth. See docs/audio.md.
+//
+//go:embed audio/*/*.json
+var Audio embed.FS
+
+// QuestProps holds how the things of the quests look (#467): models of
+// pieces, one file for each set of quests. Package questprop reads them. See
+// docs/quests.md.
+//
+//go:embed questprops/*.json
+var QuestProps embed.FS
+
 // Echoes holds the Echoes, the funny copies of the creatures' moves:
 // echoes/echoes.json, read by internal/echo (#486). See docs/echoes.md.
 //

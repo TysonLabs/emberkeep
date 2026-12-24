@@ -203,6 +203,15 @@ func TestASpotsEnd(t *testing.T) {
 	pass(b.Server, 1.2)
 	// The weapon's level makes heals more (#367): both by the same share.
 	tick, end := b.levelled(b.ann, &b.skills[0], progress.SwordShield).Spot.Heal, b.levelled(b.ann, &b.skills[0], progress.SwordShield).Spot.End.Heal
+	flowers := 0
+	for _, e := range events[proto.Spot](b.Server, b.bob.number) {
+		if e.Patch && e.Heal && e.Radius == 3 {
+			flowers++
+		}
+	}
+	if flowers != 1 {
+		t.Errorf("Bob was told of %d ends of a healing spot, want 1", flowers)
+	}
 	if b.ann.health != 10+2*tick+end || b.bob.health != 10 || hurtBy(b.foe) != 0 {
 		t.Errorf("Ann has %d (want %d), Bob %d, and the enemy took %d", b.ann.health, 10+2*tick+end, b.bob.health, hurtBy(b.foe))
 	}

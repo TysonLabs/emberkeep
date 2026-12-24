@@ -24,11 +24,16 @@ type questTold struct {
 	// pictures put their own.
 	book    *quest.Book
 	journal quest.Journal
-	heard   bool // a journal has come
-	entered int  // the world the props and marker are of (game.entered)
+	heard   bool    // a journal has come
+	greeted bool    // Pip has said hello (quest_first.go)
+	entered int     // the world the props and marker are of (game.entered)
+	came    float64 // when they came into it, by age
 
 	marker proto.QuestMarker
 	props  map[questThing]proto.QuestProp
+	// fight is the downed state of a quest fight. Unlike Sparring, dungeons
+	// and wards, a quest fight has no state event of its own in the land.
+	fight *sparring
 
 	talk    *questTalk    // the talk on the screen, or waiting for a calm moment
 	bubbles []questBubble // small bubbles, one after the other
@@ -59,6 +64,16 @@ type questTold struct {
 type questThing struct {
 	quest, prop string
 	spot        int
+}
+
+// enterWorld forgets what belonged to the world just left. Entered must call
+// this directly: a world with no quest marker, prop or fight may send no
+// quest event after it.
+func (q *questTold) enterWorld(entered int) {
+	q.entered, q.came = entered, q.age
+	q.marker, q.props = proto.QuestMarker{}, nil
+	q.trail = questTrail{}
+	q.fight = nil
 }
 
 const (
@@ -150,10 +165,7 @@ func (g *game) learnJournal(j quest.Journal) {
 func (g *game) questHears(e proto.Event) bool {
 	q := &g.quests
 	if q.entered != g.entered {
-		// Another world: nothing the last one had is here.
-		q.entered = g.entered
-		q.marker, q.props = proto.QuestMarker{}, nil
-		q.trail = questTrail{}
+		q.enterWorld(g.entered)
 	}
 	switch e := e.(type) {
 	case proto.Journal:
@@ -189,7 +201,28 @@ func (g *game) questHears(e proto.Event) bool {
 		e.Marks = marks
 		q.marker = e
 	case proto.SceneState:
-		// A set piece's own screens come with the quest that has one.
+		// A set piece's own screens come with the quest that has one. Which
+		// it is says how it is dressed (quest_dress.go).
+		if g.at.realm == proto.Scene {
+			g.at.scene = e.Scene
+			g.at.copy = g.sceneCopy()
+		}
+	case proto.Downed:
+		// Sparring, dungeons and wards announce their run before anybody can
+		// fall. A quest fight in the land does not, so its first Downed is
+		// what gives the common down/up code somewhere to keep the state.
+		if g.spar == nil && g.dungeon == nil && g.ward == nil && q.fight == nil {
+			q.fight = &sparring{}
+		}
+		return false // the common run code takes it too
+	case proto.Vitals:
+		// Leaving or finishing a quest fight resets the keeper's vitals. It
+		// is the fight's terminal event for this client; keep no friend's
+		// fallen pose after this keeper is no longer sent the run's Up events.
+		if e.Who == me && q.fight != nil {
+			q.fight = nil
+		}
+		return false // the common run code takes it too
 	case proto.PlayerHurt:
 		if e.Who == me {
 			q.calmIn = questCalm
@@ -266,6 +299,12 @@ func (g *game) passQuests(dt float64) {
 	}
 	g.passTalk(dt)
 	g.passTrail(dt)
+	// Keep the quest run through the short getting-up animation, then leave
+	// no run behind after its last fallen keeper is standing.
+	if f := q.fight; f != nil && !f.downed && len(f.fallen) == 0 &&
+		(!f.wasDowned || f.upAt != 0 && g.now() >= f.upAt+downOut) {
+		q.fight = nil
+	}
 	if g.rewardOpen() {
 		q.rewardAge += dt
 	}
@@ -442,6 +481,10 @@ func (g *game) gives(who string) *quest.Quest {
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
+	if ok && g.newHere() {
+		g.openWake(wakeWhich) // Pip shows the lessons (quest_first.go)
+		return true
+	}
 	for _, r := range h.ask {
 		g.tell(r)
 	}

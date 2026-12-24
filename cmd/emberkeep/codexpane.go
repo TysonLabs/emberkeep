@@ -275,13 +275,14 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
-	if what == "party" || what == "party-family" || what == "party-invited" {
+	if what == "party" || what == "party-family" || what == "party-invited" || what == "party-lesson" {
 		// "Your Party" for the Glasshouse (#326): three keepers and a
 		// friend invited; with two melee weapons, the start refused; or a
 		// friend's invitation to join.
 		demoParty(g, what)
 		g.toggleGuide()
 		g.guide.entry, g.guide.party = guideDungeons, "glasshouse"
+		g.guide.board, g.guide.hearth.open = false, false // from beside the hearth too
 		return
 	}
 	if what == "dungeons" || what == "dungeons-open" {
@@ -443,6 +444,9 @@ func showMenu(g *game, what string) {
 	switch what {
 	case "settings":
 		g.choose(rowSettings)
+	case "sound":
+		g.choose(rowSettings)
+		g.menu.set.turnTo(pageSound)
 	case "ask":
 		g.choose(rowExit)
 	case "leave-dungeon":

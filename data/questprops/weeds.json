@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "note": "How the things of the Very Polite Weeds look (#468, docs/quests.md): pieces of data/pieces, at voxels from the thing's own place, 16 to a block. The brazier brings the three beds with it.",
+  "models": {
+    "weeds_stair_lantern": {"here": [{"piece": "weeds_stair_lantern"}]},
+    "weeds_brazier": {
+      "here": [{"piece": "weeds_brazier_cold"}, {"piece": "weeds_ember_pot", "at": [20, 0, 8]}],
+      "done": [
+        {"piece": "weeds_brazier_lit"},
+        {"piece": "weeds_brazier_flames"},
+        {"piece": "weeds_bed_sun", "at": [256, 0, 128], "from": "beds"},
+        {"piece": "weeds_bed_moon", "at": [160, 0, 160], "from": "beds"},
+        {"piece": "weeds_bed_drop", "at": [64, 0, 192], "from": "beds"}
+      ]
+    },
+    "weeds_flower_sun": {"here": [{"piece": "weeds_flower_sun"}], "done": [{"piece": "weeds_flower_sun", "at": [0, 13, 0]}]},
+    "weeds_flower_moon": {"here": [{"piece": "weeds_flower_moon"}], "done": [{"piece": "weeds_flower_moon", "at": [0, 13, 0]}]},
+    "weeds_flower_drop": {"here": [{"piece": "weeds_flower_drop"}], "done": [{"piece": "weeds_flower_drop", "at": [0, 13, 0]}]},
+    "weeds_flower_hops": {"here": [{"piece": "weeds_flower_drop"}]},
+    "weeds_wheel": {
+      "here": [{"piece": "weeds_wheel"}, {"piece": "weeds_runnel_straight_dry", "at": [24, 0, 0]}],
+      "done": [{"piece": "weeds_wheel", "turn": 1}, {"piece": "weeds_runnel_straight_wet", "at": [24, 0, 0]}]
+    },
+    "weeds_thirsty": {"here": [{"piece": "weeds_thirsty"}], "done": [{"piece": "weeds_thirsty_glad"}]}
+  }
+}

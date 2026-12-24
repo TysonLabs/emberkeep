@@ -1,0 +1,1229 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "building.place_grass": {
+      "about": "Placing: a sod is patted down, with a tiny bright note for a thing well put",
+      "seed": 48651,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 204,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 34}},
+          "gain": 0.9,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 110,
+          "filters": [{"pass": "low", "hz": 1000, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 28}},
+          "gain": 1.2
+        },
+        {
+          "grains": {"of": "noise", "per_second": 190, "low_hz": 1600, "high_hz": 6500, "grain_ms": 7},
+          "length_ms": 170,
+          "at_ms": 20,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.35
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_earth": {
+      "about": "Placing: earth is packed down, with a tiny bright note for a thing well put",
+      "seed": 60632,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 80]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 1,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "filters": [{"pass": "low", "hz": 700, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 32}},
+          "gain": 1.8
+        },
+        {
+          "grains": {"of": "noise", "per_second": 80, "low_hz": 600, "high_hz": 2600, "grain_ms": 8},
+          "length_ms": 150,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 60}},
+          "gain": 0.35
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_stone": {
+      "about": "Placing: a stone settles on stone, with a tiny bright note for a thing well put",
+      "seed": 56018,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 85]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 252,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 42}},
+          "gain": 0.7,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {"struck": {"material": "stone", "hz": 560}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 60,
+          "filters": [{"pass": "high", "hz": 2200, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 12}},
+          "gain": 0.4
+        },
+        {"struck": {"material": "stone", "hz": 760}, "at_ms": 46, "gain": 0.25, "vary": {"semitones": 2, "gain": 0.3, "at_ms": 8}},
+        {
+          "grains": {"of": "noise", "per_second": 60, "low_hz": 1200, "high_hz": 4200, "grain_ms": 6},
+          "length_ms": 130,
+          "at_ms": 50,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 50}},
+          "gain": 0.25
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_wood": {
+      "about": "Placing: a plank block knocks home, with a tiny bright note for a thing well put",
+      "seed": 41911,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 105]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 216,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 36}},
+          "gain": 0.55,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {"struck": {"material": "wood", "hz": 205}, "gain": 0.7, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 50,
+          "filters": [{"pass": "band", "hz": 2400, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 10}},
+          "gain": 0.5
+        },
+        {"struck": {"material": "wood", "hz": 262, "ring": 0.8}, "at_ms": 52, "gain": 0.3, "vary": {"semitones": 1.5, "gain": 0.3, "at_ms": 8}},
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_sand": {
+      "about": "Placing: sand slumps into place, with a tiny bright note for a thing well put",
+      "seed": 15691,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 72]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 216,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 36}},
+          "gain": 0.7,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 420, "low_hz": 1700, "high_hz": 5600, "grain_ms": 5},
+          "length_ms": 260,
+          "envelope": {"hit": {"attack_ms": 6, "decay_ms": 80}},
+          "gain": 0.4
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 220,
+          "filters": [{"pass": "band", "hz": 1300, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 8, "decay_ms": 55}},
+          "gain": 0.9
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_snow": {
+      "about": "Placing: snow is pressed firm, with a tiny bright note for a thing well put",
+      "seed": 77065,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 76]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 204,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 34}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 420, "low_hz": 700, "high_hz": 2800, "grain_ms": 9},
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.25, "sharp": 0.9}},
+          "gain": 0.55
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 30,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 800], [130, 1300]], "ratio": true}, "q": 4}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 1.4}},
+          "gain": 0.4
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_leaves": {
+      "about": "Placing: a leafy bough rustles in, with a tiny bright note for a thing well put",
+      "seed": 15032,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 156,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}},
+          "gain": 0.4,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 170, "low_hz": 2200, "high_hz": 8000, "grain_ms": 7},
+          "length_ms": 290,
+          "envelope": {"swell": {"top": 0.25, "sharp": 0.8}},
+          "gain": 0.55
+        },
+        {"struck": {"material": "wood", "hz": 300, "ring": 0.6}, "at_ms": 20, "gain": 0.22, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_metal": {
+      "about": "Placing: iron clanks down, with a tiny bright note for a thing well put",
+      "seed": 57553,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 216,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 36}},
+          "gain": 0.7,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {"modes": [[1, 0.8, 0.13], [2.155, 1, 0.1], [3.577, 0.6, 0.07], [5.247, 0.35, 0.045]], "hz": 440, "ring": 1.5, "twin": 1.007},
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 3200, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}},
+          "gain": 0.4
+        },
+        {
+          "struck": {"modes": [[1, 0.8, 0.13], [2.155, 1, 0.1], [3.577, 0.6, 0.07], [5.247, 0.35, 0.045]], "hz": 590, "ring": 1},
+          "at_ms": 55,
+          "gain": 0.18,
+          "vary": {"semitones": 1, "gain": 0.4, "at_ms": 8}
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_cloth": {
+      "about": "Placing: cloth is laid and smoothed, with a tiny bright note for a thing well put",
+      "seed": 82310,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 260,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1100], [260, 2100]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.2}},
+          "gain": 0.9
+        },
+        {
+          "tone": {"hz": {"points": [[0, 82]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 204,
+          "at_ms": 150,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 34}},
+          "gain": 0.8,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 110,
+          "at_ms": 150,
+          "filters": [{"pass": "low", "hz": 550, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 5, "decay_ms": 28}},
+          "gain": 1.2
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_water": {
+      "about": "Placing: water is poured",
+      "seed": 49218,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 520,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 900], [520, 1700]], "ratio": true}, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1.1}},
+          "gain": 0.8
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 44, "low_hz": 380, "high_hz": 1500, "grain_ms": 50},
+          "length_ms": 520,
+          "envelope": {"swell": {"top": 0.4, "sharp": 0.8}},
+          "gain": 0.6
+        },
+        {
+          "tone": {"hz": {"points": [[0, 330], [420, 780]], "ratio": true}, "harmonics": [1, 0.1]},
+          "length_ms": 440,
+          "envelope": {"swell": {"top": 0.5, "sharp": 1.2}},
+          "gain": 0.2
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_tile": {
+      "about": "Placing: clay clicks onto clay, with a tiny bright note for a thing well put",
+      "seed": 22558,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 168,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.035], [1.52, 0.6, 0.028], [2.61, 0.5, 0.018], [4.2, 0.25, 0.01]], "hz": 760},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.035], [1.52, 0.6, 0.028], [2.61, 0.5, 0.018], [4.2, 0.25, 0.01]], "hz": 960},
+          "at_ms": 44,
+          "gain": 0.35,
+          "vary": {"semitones": 1.5, "gain": 0.3, "at_ms": 8}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 2900, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 9}},
+          "gain": 0.35
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_glass": {
+      "about": "Placing: a pane is set down with care, with a tiny bright note for a thing well put",
+      "seed": 76071,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 168,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 1100, "ring": 0.8},
+          "gain": 0.36,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 1650, "ring": 0.6},
+          "at_ms": 50,
+          "gain": 0.12,
+          "vary": {"semitones": 2, "gain": 0.3, "at_ms": 8}
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.place_ember": {
+      "about": "Placing: a glowing stone is set down, with a tiny bright note for a thing well put",
+      "seed": 67834,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 228,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 38}},
+          "gain": 0.8,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {"struck": {"material": "stone", "hz": 600}, "gain": 0.4, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "grains": {"of": "noise", "per_second": 26, "low_hz": 3200, "high_hz": 9000, "grain_ms": 2.5},
+          "length_ms": 320,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 0.6
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 300,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 420], [300, 1000]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1.2}},
+          "gain": 0.4
+        },
+        {"struck": {"material": "chime", "hz": 1046.5, "ring": 0.11}, "at_ms": 24, "gain": 0.09, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8, "gain": 0.08}
+    },
+    "building.chip_grass": {
+      "about": "One small cube comes off: a pinch of turf",
+      "seed": 85496,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 220, "low_hz": 1400, "high_hz": 6000, "grain_ms": 5},
+          "length_ms": 90,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 35}},
+          "gain": 0.6
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 60,
+          "filters": [{"pass": "band", "hz": 1900, "q": 0.9}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 14}},
+          "gain": 0.6
+        },
+        {
+          "tone": {"hz": {"points": [[0, 125]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 84,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 14}},
+          "gain": 0.3,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_earth": {
+      "about": "One small cube comes off: a small clod",
+      "seed": 34603,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 80,
+          "filters": [{"pass": "low", "hz": 1000, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 1.4
+        },
+        {
+          "grains": {"of": "noise", "per_second": 110, "low_hz": 600, "high_hz": 2800, "grain_ms": 6},
+          "length_ms": 110,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 45}},
+          "gain": 0.6
+        },
+        {
+          "tone": {"hz": {"points": [[0, 115]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 96,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 16}},
+          "gain": 0.4,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_stone": {
+      "about": "One small cube comes off: a mason's tap",
+      "seed": 10849,
+      "layers": [
+        {"struck": {"material": "stone", "hz": 1050, "ring": 0.8}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 80, "low_hz": 2000, "high_hz": 6500, "grain_ms": 4},
+          "length_ms": 140,
+          "at_ms": 18,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 50}},
+          "gain": 0.4
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_wood": {
+      "about": "One small cube comes off: a whittler's tick",
+      "seed": 57158,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 330, "ring": 0.55}, "gain": 0.7, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 45, "low_hz": 1600, "high_hz": 4800, "grain_ms": 5},
+          "length_ms": 100,
+          "at_ms": 15,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 40}},
+          "gain": 0.35
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_sand": {
+      "about": "One small cube comes off: a pinch of sand",
+      "seed": 56666,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 480, "low_hz": 2200, "high_hz": 7000, "grain_ms": 3.5},
+          "length_ms": 120,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}},
+          "gain": 0.5
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 100,
+          "filters": [{"pass": "band", "hz": 2100, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 28}},
+          "gain": 0.6
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_snow": {
+      "about": "One small cube comes off: a flake of crust",
+      "seed": 34552,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 420, "low_hz": 900, "high_hz": 3800, "grain_ms": 7},
+          "length_ms": 110,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}},
+          "gain": 0.6
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 60,
+          "filters": [{"pass": "band", "hz": 1500, "q": 1.5}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 16}},
+          "gain": 0.5
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_leaves": {
+      "about": "One small cube comes off: a snipped twig",
+      "seed": 56743,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 170, "low_hz": 2400, "high_hz": 8500, "grain_ms": 6},
+          "length_ms": 120,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 50}},
+          "gain": 0.6
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 30,
+          "filters": [{"pass": "band", "hz": 3200, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}},
+          "gain": 0.6
+        },
+        {"struck": {"material": "wood", "hz": 520, "ring": 0.4}, "gain": 0.18, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_metal": {
+      "about": "One small cube comes off: a tiny ping",
+      "seed": 31010,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 0.8, 0.13], [2.155, 1, 0.1], [3.577, 0.6, 0.07], [5.247, 0.35, 0.045]], "hz": 1150, "ring": 0.8, "twin": 1.009},
+          "gain": 0.5,
+          "vary": {"semitones": 2.5, "gain": 0.3}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 40, "low_hz": 3500, "high_hz": 8000, "grain_ms": 3},
+          "length_ms": 90,
+          "at_ms": 10,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 40}},
+          "gain": 0.25
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_cloth": {
+      "about": "One small cube comes off: a snip",
+      "seed": 58869,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 70,
+          "filters": [{"pass": "band", "hz": 2600, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 16}},
+          "gain": 1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 60,
+          "at_ms": 52,
+          "filters": [{"pass": "band", "hz": 1700, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 16}},
+          "gain": 0.8,
+          "vary": {"gain": 0.2, "at_ms": 8}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 84,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 14}},
+          "gain": 0.3,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_tile": {
+      "about": "One small cube comes off: a clay tick",
+      "seed": 27663,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 1, 0.035], [1.52, 0.6, 0.028], [2.61, 0.5, 0.018], [4.2, 0.25, 0.01]], "hz": 1350, "ring": 0.8},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 60, "low_hz": 1800, "high_hz": 5200, "grain_ms": 5},
+          "length_ms": 130,
+          "at_ms": 15,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 45}},
+          "gain": 0.4
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_glass": {
+      "about": "One small cube comes off: a small clear tick",
+      "seed": 18900,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 2050, "ring": 0.6},
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 25,
+          "filters": [{"pass": "band", "hz": 5000, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 5}},
+          "gain": 0.35
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 2750, "ring": 0.5},
+          "at_ms": 38,
+          "gain": 0.14,
+          "vary": {"semitones": 3, "gain": 0.4, "at_ms": 12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.chip_ember": {
+      "about": "One small cube comes off: a tick and a spark",
+      "seed": 20329,
+      "layers": [
+        {"struck": {"material": "stone", "hz": 900, "ring": 0.8}, "gain": 0.4, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}},
+          "gain": 0.7
+        },
+        {"struck": {"material": "chime", "hz": 2093, "ring": 0.12}, "at_ms": 22, "gain": 0.1, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "grains": {"of": "noise", "per_second": 30, "low_hz": 3500, "high_hz": 9000, "grain_ms": 2.5},
+          "length_ms": 200,
+          "at_ms": 12,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 80}},
+          "gain": 0.6
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "building.break_grass": {
+      "about": "Breaking: the turf tears and crumbles",
+      "seed": 13174,
+      "layers": [
+        {"recipe": {"name": "building.chip_grass", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 170, "low_hz": 1300, "high_hz": 5500, "grain_ms": 7},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_grass", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_grass", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_earth": {
+      "about": "Breaking: clods fall apart",
+      "seed": 89509,
+      "layers": [
+        {"recipe": {"name": "building.chip_earth", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 78]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 95, "low_hz": 450, "high_hz": 2600, "grain_ms": 10},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_earth", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_earth", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_stone": {
+      "about": "Breaking: a crack, then rubble rolls",
+      "seed": 5071,
+      "layers": [
+        {"recipe": {"name": "building.chip_stone", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 90]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 90, "low_hz": 500, "high_hz": 3800, "grain_ms": 10},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_stone", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_stone", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "drive": 1.4,
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_wood": {
+      "about": "Breaking: a dry snap and splinters",
+      "seed": 44066,
+      "layers": [
+        {"recipe": {"name": "building.chip_wood", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 106]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 70, "low_hz": 900, "high_hz": 4200, "grain_ms": 8},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_wood", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_wood", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 45,
+          "at_ms": 12,
+          "filters": [{"pass": "band", "hz": 1500, "q": 1.2}],
+          "envelope": {"hit": {"attack_ms": 0.3, "decay_ms": 9}},
+          "gain": 0.9
+        }
+      ],
+      "drive": 1.4,
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_sand": {
+      "about": "Breaking: it runs away in a hiss",
+      "seed": 6078,
+      "layers": [
+        {"recipe": {"name": "building.chip_sand", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 74]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 460, "low_hz": 1600, "high_hz": 6000, "grain_ms": 4},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_sand", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_sand", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_snow": {
+      "about": "Breaking: it bursts into powder",
+      "seed": 53468,
+      "layers": [
+        {"recipe": {"name": "building.chip_snow", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 80]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 420, "low_hz": 900, "high_hz": 4500, "grain_ms": 7},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_snow", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_snow", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_leaves": {
+      "about": "Breaking: a big armful of rustle",
+      "seed": 70392,
+      "layers": [
+        {"recipe": {"name": "building.chip_leaves", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 101]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 200, "low_hz": 1900, "high_hz": 8500, "grain_ms": 7},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_leaves", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_leaves", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_metal": {
+      "about": "Breaking: a clank and loose iron",
+      "seed": 25996,
+      "layers": [
+        {"recipe": {"name": "building.chip_metal", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 103]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 45, "low_hz": 1800, "high_hz": 6000, "grain_ms": 6},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_metal", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_metal", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_cloth": {
+      "about": "Breaking: a soft rip and a flop",
+      "seed": 11611,
+      "layers": [
+        {"recipe": {"name": "building.chip_cloth", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 97]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 60, "low_hz": 1500, "high_hz": 4000, "grain_ms": 6},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_cloth", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_cloth", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}},
+        {
+          "grains": {"of": "noise", "per_second": 190, "low_hz": 1500, "high_hz": 4200, "grain_ms": 3},
+          "length_ms": 170,
+          "envelope": {"swell": {"top": 0.6, "sharp": 0.8}},
+          "gain": 0.45
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_water": {
+      "about": "Breaking: it is scooped up with a gulp",
+      "seed": 34079,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 240], [130, 620]], "ratio": true}, "harmonics": [1, 0.2]},
+          "length_ms": 190,
+          "envelope": {"hit": {"attack_ms": 14, "decay_ms": 60}},
+          "gain": 0.8
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 420,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [420, 700]], "ratio": true}, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1.2}},
+          "gain": 0.8
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 40, "low_hz": 420, "high_hz": 1500, "grain_ms": 45},
+          "length_ms": 420,
+          "at_ms": 60,
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.55
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_tile": {
+      "about": "Breaking: clay cracks into sherds",
+      "seed": 60587,
+      "layers": [
+        {"recipe": {"name": "building.chip_tile", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 109]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 75, "low_hz": 1100, "high_hz": 4600, "grain_ms": 8},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_tile", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_tile", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}}
+      ],
+      "drive": 1.4,
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_glass": {
+      "about": "Breaking: a bright tinkle, never a crash",
+      "seed": 27482,
+      "layers": [
+        {"recipe": {"name": "building.chip_glass", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 121]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 45, "low_hz": 3500, "high_hz": 9000, "grain_ms": 6},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_glass", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_glass", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}},
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 2350, "ring": 0.9},
+          "at_ms": 85,
+          "gain": 0.12,
+          "vary": {"semitones": 4, "at_ms": 20}
+        },
+        {
+          "struck": {"modes": [[1, 1, 0.09], [2.32, 0.6, 0.06], [4.25, 0.35, 0.035], [6.6, 0.15, 0.02]], "hz": 3100, "ring": 0.9},
+          "at_ms": 180,
+          "gain": 0.09,
+          "vary": {"semitones": 4, "at_ms": 40}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.break_ember": {
+      "about": "Breaking: a crack and warm crystals fall",
+      "seed": 54919,
+      "layers": [
+        {"recipe": {"name": "building.chip_ember", "speed": 0.62}, "gain": 1},
+        {
+          "tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 240,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}},
+          "gain": 0.42,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 75, "low_hz": 700, "high_hz": 4200, "grain_ms": 8},
+          "length_ms": 430,
+          "at_ms": 30,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}},
+          "gain": 1
+        },
+        {"recipe": {"name": "building.chip_ember", "speed": 0.8}, "at_ms": 130, "gain": 0.34, "vary": {"semitones": 2, "gain": 0.4, "at_ms": 25}},
+        {"recipe": {"name": "building.chip_ember", "speed": 1.05}, "at_ms": 235, "gain": 0.2, "vary": {"semitones": 3, "gain": 0.5, "at_ms": 45}},
+        {"struck": {"material": "chime", "hz": 1568, "ring": 0.3}, "at_ms": 70, "gain": 0.09, "vary": {"semitones": 2, "at_ms": 20}},
+        {"struck": {"material": "chime", "hz": 2349, "ring": 0.25}, "at_ms": 165, "gain": 0.06, "vary": {"semitones": 2, "at_ms": 40}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1, "gain": 0.08}
+    },
+    "building.place_small": {
+      "about": "A small thing is put down: a light wooden tick and a tiny note",
+      "seed": 10891,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 420, "ring": 0.5}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "tone": {"hz": {"points": [[0, 150]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 96,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 16}},
+          "gain": 0.35,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {"struck": {"material": "wood", "hz": 560, "ring": 0.4}, "at_ms": 36, "gain": 0.25, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "hz": 1318.5, "ring": 0.11}, "at_ms": 24, "gain": 0.13, "vary": {"semitones": 0.3, "gain": 0.2}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "building.take_small": {
+      "about": "A small thing is picked up: a tick and a quick lift",
+      "seed": 74438,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 520, "ring": 0.4}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 130,
+          "at_ms": 12,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 900], [130, 2600]], "ratio": true}, "q": 1.4}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.3}},
+          "gain": 0.7
+        },
+        {"struck": {"material": "chime", "hz": 1568, "ring": 0.1}, "at_ms": 60, "gain": 0.08, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "building.turn": {
+      "about": "A quarter turn: two quick wooden clicks, as a peg in its hole",
+      "seed": 67692,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 640, "ring": 0.3}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 20,
+          "filters": [{"pass": "band", "hz": 3000, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.3, "decay_ms": 5}},
+          "gain": 0.4
+        },
+        {"struck": {"material": "wood", "hz": 760, "ring": 0.3}, "at_ms": 62, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "building.paint": {
+      "about": "Paint: a wet brush strokes once across",
+      "seed": 89513,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 230,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [110, 3100], [230, 1900]], "ratio": true}, "q": 1}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.1}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "noise", "per_second": 240, "low_hz": 1800, "high_hz": 5200, "grain_ms": 4},
+          "length_ms": 210,
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.3
+        },
+        {
+          "tone": {"hz": {"points": [[0, 430], [70, 720]], "ratio": true}, "harmonics": [1, 0.1]},
+          "length_ms": 90,
+          "at_ms": 170,
+          "envelope": {"hit": {"attack_ms": 5, "decay_ms": 26}},
+          "gain": 0.22,
+          "vary": {"semitones": 2, "at_ms": 15}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.5}
+    },
+    "building.stamp": {
+      "about": "A whole blueprint comes down at once: many knocks that end in one, and a warm chord",
+      "seed": 25654,
+      "bpm": 60,
+      "layers": [
+        {"recipe": {"name": "building.place_wood", "speed": 1.3}, "gain": 0.4},
+        {"recipe": {"name": "building.place_stone", "speed": 1.2}, "at_ms": 70, "gain": 0.4, "vary": {"at_ms": 12}},
+        {"recipe": {"name": "building.place_wood", "speed": 1.12}, "at_ms": 135, "gain": 0.5, "vary": {"at_ms": 12}},
+        {"recipe": {"name": "building.place_stone", "speed": 1.05}, "at_ms": 205, "gain": 0.5, "vary": {"at_ms": 12}},
+        {"recipe": {"name": "building.place_wood", "speed": 0.85}, "at_ms": 290, "gain": 0.95},
+        {
+          "tone": {"hz": {"points": [[0, 62]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 510,
+          "at_ms": 290,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 85}},
+          "gain": 0.9,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {"struck": {"material": "chime", "ring": 0.8}, "at_ms": 310, "notes": [[74, 0, 0], [78, 0.05, 0], [81, 0.1, 0]], "gain": 0.13}
+      ],
+      "room": {"seconds": 0.7, "size": 1, "damp": 0.5, "wet": 0.2},
+      "length_ms": 2300,
+      "peak": 0.7,
+      "fade_out_ms": 250
+    },
+    "building.box": {
+      "about": "A box is filled or cleared: a quick run of knocks",
+      "seed": 77062,
+      "layers": [
+        {"recipe": {"name": "building.chip_wood", "speed": 0.9}, "gain": 0.5},
+        {"recipe": {"name": "building.chip_stone", "speed": 0.8}, "at_ms": 55, "gain": 0.55},
+        {"recipe": {"name": "building.chip_wood", "speed": 0.75}, "at_ms": 110, "gain": 0.7},
+        {"recipe": {"name": "building.place_stone", "speed": 0.95}, "at_ms": 170, "gain": 0.9}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "building.undo": {
+      "about": "Undo: a soft rush back and two notes down",
+      "seed": 35641,
+      "bpm": 60,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 260,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 600], [210, 2400], [260, 1400]], "ratio": true}, "q": 1.4}],
+          "envelope": {"swell": {"top": 0.75, "sharp": 1.6}},
+          "gain": 0.9
+        },
+        {"struck": {"material": "chime", "ring": 0.2}, "at_ms": 120, "notes": [[81, 0, 0], [76, 0.09, 0]], "gain": 0.4},
+        {"struck": {"material": "wood", "hz": 330, "ring": 0.5}, "at_ms": 215, "gain": 0.35, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.3, "gain": 0.1}
+    },
+    "building.redo": {
+      "about": "Redo: the same rush the other way and two notes up",
+      "seed": 42945,
+      "bpm": 60,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 260,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1400], [60, 2400], [260, 700]], "ratio": true}, "q": 1.4}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1.6}},
+          "gain": 0.9
+        },
+        {"struck": {"material": "chime", "ring": 0.2}, "at_ms": 60, "notes": [[76, 0, 0], [81, 0.09, 0]], "gain": 0.4},
+        {"struck": {"material": "wood", "hz": 390, "ring": 0.5}, "at_ms": 155, "gain": 0.35, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.3, "gain": 0.1}
+    },
+    "building.refused": {
+      "about": "It cannot go there: a soft, dull double knock. Friendly, no buzzer",
+      "seed": 82232,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 250, "ring": 0.8}, "gain": 0.7, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "wood", "hz": 205, "ring": 0.9}, "at_ms": 105, "gain": 0.7, "vary": {"semitones": 1, "at_ms": 8}},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 70,
+          "filters": [{"pass": "low", "hz": 600, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 18}},
+          "gain": 0.5
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 70,
+          "at_ms": 105,
+          "filters": [{"pass": "low", "hz": 500, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 18}},
+          "gain": 0.5
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8}
+    }
+  }
+}

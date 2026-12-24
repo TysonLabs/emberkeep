@@ -1,0 +1,269 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "base.thump": {
+      "about": "A low, soft blow with no ring: the weight under a hit, a step or a drum",
+      "seed": 901,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 85]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 300,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}},
+          "gain": 1
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 40,
+          "filters": [{"pass": "low", "hz": 1500, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 7}},
+          "gain": 0.5
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "base.whoosh": {
+      "about": "Air pushed aside, rising and falling: a swing or a throw",
+      "seed": 902,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 300,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 350], [0.47, 2100], [1, 350]], "share": true, "ratio": true}, "q": 1.5}],
+          "envelope": {"swell": {"top": 0.47, "sharp": 1.6}},
+          "gain": 1
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 300,
+          "filters": [{"pass": "band", "hz": 4600, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.47, "sharp": 1.6}},
+          "gain": 0.12
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.1}
+    },
+    "base.pop": {
+      "about": "A soft pop that bends up: a creature that is gone, a bubble, a small thing picked up",
+      "seed": 903,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 380], [70, 1300]], "ratio": true}, "harmonics": [1, 0.2]},
+          "length_ms": 180,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.1}
+    },
+    "base.knock": {
+      "about": "Knuckles on wood",
+      "seed": 904,
+      "layers": [
+        {"struck": {"material": "wood"}, "gain": 0.6},
+        {
+          "tone": {"hz": {"points": [[0, 105]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 250,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}},
+          "gain": 0.5
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 50,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 10}},
+          "gain": 0.8
+        }
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "base.clank": {
+      "about": "Metal struck once, with a short ring and two parts that beat",
+      "seed": 905,
+      "layers": [
+        {"struck": {"material": "metal", "hz": 324, "ring": 0.6, "twin": 1.011}, "gain": 0.32},
+        {
+          "tone": {"hz": {"points": [[0, 90]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 450,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 90}},
+          "gain": 0.9
+        },
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 80,
+          "filters": [{"pass": "band", "hz": 3000, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 15}},
+          "gain": 0.7
+        }
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1.5, "gain": 0.1}
+    },
+    "base.rustle": {
+      "about": "Leaves or cloth brushed once",
+      "seed": 906,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 210, "low_hz": 1500, "high_hz": 6800, "grain_ms": 7},
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.1}
+    },
+    "base.rubble": {
+      "about": "Small stones that fall and come to rest",
+      "seed": 907,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 90, "low_hz": 500, "high_hz": 3800, "grain_ms": 10},
+          "length_ms": 600,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 150}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.1}
+    },
+    "base.crackle": {
+      "about": "Dry sparks for one second",
+      "seed": 908,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 55, "low_hz": 1500, "high_hz": 7000, "grain_ms": 3},
+          "length_ms": 1000,
+          "envelope": {"swell": {"top": 0.4, "sharp": 0.7}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "base.sparkle": {
+      "about": "Tiny bright glints for a second: magic, a good find",
+      "seed": 909,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 45, "low_hz": 5000, "high_hz": 11000, "grain_ms": 20},
+          "length_ms": 1000,
+          "envelope": {"swell": {"top": 0.5, "sharp": 1}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "base.drips": {
+      "about": "Bubbles and drops: water disturbed",
+      "seed": 910,
+      "layers": [
+        {
+          "grains": {"of": "bubbles", "per_second": 30, "low_hz": 500, "high_hz": 1600, "grain_ms": 22},
+          "length_ms": 350,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 130}},
+          "gain": 1
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 300,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.7, 2400]], "share": true, "ratio": true}, "q": 1}],
+          "envelope": {"swell": {"top": 0.2, "sharp": 1}},
+          "gain": 0.8
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.1}
+    },
+    "base.chime": {
+      "about": "One note of a small glass chime at middle C. As a layer with notes it plays each note",
+      "seed": 911,
+      "layers": [{"struck": {"material": "chime", "hz": 261.63}, "gain": 1}],
+      "peak": 0.8
+    },
+    "base.bell": {
+      "about": "One note of a bell at middle C, with the slow beat of real bells",
+      "seed": 912,
+      "layers": [
+        {"struck": {"material": "bell", "hz": 261.63, "twin": 1.0022}, "gain": 1},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 20,
+          "filters": [{"pass": "band", "hz": 2600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 6}},
+          "gain": 0.6
+        }
+      ],
+      "peak": 0.8
+    },
+    "base.horn": {
+      "about": "One warm note of a horn at middle C, a second and a third long",
+      "seed": 913,
+      "layers": [
+        {
+          "tone": {
+            "hz": {"points": [[0, 261.63]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]},
+            "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]
+          },
+          "length_ms": 1300,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 500], [90, 2640], [1300, 1800]]}, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.12, "sharp": 0.7}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8
+    },
+    "base.creak": {
+      "about": "Old wood that gives a little, faster and then slower",
+      "seed": 914,
+      "layers": [
+        {
+          "struck": {"material": "wood"},
+          "notes": [
+            [58.0, 0, 0],
+            [58.25, 0.055, 0],
+            [58.5, 0.1, 0],
+            [58.75, 0.14, 0],
+            [59.0, 0.172, 0],
+            [59.25, 0.2, 0],
+            [59.5, 0.226, 0],
+            [59.75, 0.25, 0],
+            [60.0, 0.274, 0],
+            [60.25, 0.3, 0],
+            [60.5, 0.33, 0],
+            [60.75, 0.366, 0],
+            [61.0, 0.41, 0],
+            [61.25, 0.465, 0],
+            [61.5, 0.53, 0],
+            [61.75, 0.61, 0]
+          ],
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 6}
+        }
+      ],
+      "bpm": 60,
+      "peak": 0.8
+    },
+    "base.puff": {
+      "about": "Dust or flour let go: soft air with no edge",
+      "seed": 915,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 420,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 1800], [1, 300]], "share": true, "ratio": true}, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 12, "decay_ms": 90}},
+          "gain": 1
+        }
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 2, "gain": 0.1}
+    }
+  }
+}

@@ -35,7 +35,7 @@ func (f stand) p(along, right, up float64) rl.Vector3 {
 
 // beam draws a line of light.
 func beam(a, b rl.Vector3, thick float32, col rl.Color) {
-	rl.DrawCylinderEx(a, b, thick, thick, 5, col)
+	rod(a, b, thick, thick, 5, col)
 }
 
 // share gives how far a look has come, 0 to 1, or still for reduced motion.
@@ -280,8 +280,8 @@ func drawCloud(s spotLook) {
 	at := v3([3]float64{s.at[0], s.at[1] + cloudHigh + bob, s.at[2]})
 	for _, c := range [][6]float32{{0, 0, 0, 1.5, 0.7, 1.1}, {-0.55, 0.12, 0.2, 0.8, 0.7, 0.8}, {0.5, 0.1, -0.25, 0.9, 0.6, 0.8}, {0.05, 0.45, 0, 0.8, 0.5, 0.7}} {
 		p := rl.NewVector3(at.X+c[0]*r, at.Y+c[1], at.Z+c[2]*r)
-		rl.DrawCubeV(p, rl.NewVector3(c[3]*r, c[4], c[5]*r), partCream)
-		rl.DrawCubeV(rl.NewVector3(p.X, p.Y-c[4]/2-0.04, p.Z), rl.NewVector3(c[3]*r*0.96, 0.08, c[5]*r*0.96), friendGold)
+		boxV(p, rl.NewVector3(c[3]*r, c[4], c[5]*r), partCream)
+		boxV(rl.NewVector3(p.X, p.Y-c[4]/2-0.04, p.Z), rl.NewVector3(c[3]*r*0.96, 0.08, c[5]*r*0.96), friendGold)
 	}
 }
 
@@ -299,9 +299,9 @@ func drawUpright(at rl.Vector3, down bool) {
 	}
 	beam(at, rl.NewVector3(at.X, at.Y+long, at.Z), 0.055, friendGold)
 	head := rl.NewVector3(tip.X, tip.Y+d, tip.Z)
-	rl.DrawCylinderEx(tip, head, 0.01, 0.17, 5, partCream)
+	rod(tip, head, 0.01, 0.17, 5, partCream)
 	feather := rl.NewVector3(back.X, back.Y-d*0.7, back.Z)
-	rl.DrawCylinderEx(feather, back, 0.04, 0.16, 4, partCream)
+	rod(feather, back, 0.04, 0.16, 4, partCream)
 }
 
 // scatter gives the place of the i-th of n things spread over a circle.
@@ -314,7 +314,8 @@ func scatter(s spotLook, i, n int) (x, z float64) {
 // drawHanging is the Downpour: every arrow hangs over the circle, and they
 // all drop together at its end.
 func drawHanging(s spotLook) {
-	const n, drop = 16, 0.16
+	const drop = 0.16
+	n := s.some(16)
 	up := cloudHigh
 	if left := s.life - s.age; left < drop && !s.still {
 		up *= max(0, left/drop)
@@ -332,12 +333,13 @@ func drawHanging(s spotLook) {
 // drawStanding is Encore!'s second verse: the arrows that fell stand in the
 // ground, and at the end they all take off again.
 func drawStanding(s spotLook) {
-	const n, leave = 20, 0.3
+	const leave = 0.3
+	n := s.some(20)
 	up := 0.0
 	if left := s.life - s.age; left < leave && !s.still {
 		up = 7 * (1 - max(0, left/leave))
 	}
-	shown := int(math.Ceil(n * s.share(1)))
+	shown := int(math.Ceil(float64(n) * s.share(1)))
 	for i := range shown {
 		x, z := scatter(s, i, n)
 		drawUpright(v3([3]float64{x, s.at[1] + 0.05 + up, z}), up == 0)
@@ -450,7 +452,7 @@ func drawParcel(l laidLook, now float64) {
 		sin, cos := math.Sincos(float64(i)*math.Pi/2 + math.Pi/4)
 		end := f.p(0.34*cos, 0.34*sin, side+0.34)
 		beam(knot, end, 0.06, ribbonGreen)
-		rl.DrawSphereEx(end, 0.12, 5, 6, ribbonGreen)
+		orb(end, 0.12, 5, 6, ribbonGreen)
 	}
 	beam(f.p(0, 0, side), f.p(0, 0, side+0.3), 0.08, partCream)
 }
@@ -487,7 +489,7 @@ func drawTwistShot(s shotLook) bool {
 			beam(a, b, 0.08, arrowWood)
 			beam(b, f.p(0.3-0.6*cos, 0.6*sin, 0), 0.11, []rl.Color{partCream, friendGold}[k])
 		}
-		rl.DrawSphereEx(f.p(0.3, 0, 0), 0.12, 5, 6, arrowTip)
+		orb(f.p(0.3, 0, 0), 0.12, 5, 6, arrowTip)
 		return true
 	case "ricochet":
 		// Its head is a small star.
@@ -498,7 +500,7 @@ func drawTwistShot(s shotLook) bool {
 		for i := 1; i <= 5; i++ {
 			if d := 0.5 * float64(i); d <= s.gone {
 				p := alongV(at, s.dir, -d)
-				rl.DrawCubeV(p, rl.NewVector3(0.16, 0.16, 0.16), partCream)
+				boxV(p, rl.NewVector3(0.16, 0.16, 0.16), partCream)
 			}
 		}
 	}

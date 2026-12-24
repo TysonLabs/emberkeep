@@ -47,6 +47,7 @@ type keeper struct {
 	acted   float64 // when it last asked for something
 	fights  bool    // its weapon is out
 	built   bool    // its house stands
+	pours   float64 // when it may put its healing circle down again (mend.go)
 }
 
 // thingOf names one of a prop's things.
@@ -354,6 +355,10 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindFind:
 		k.touch(s.Find.Prop, 0, proto.PropTake)
 	case quest.KindUse:
+		if s.Use.Hit != nil && k.p.now-k.stepAt < strikeFor {
+			k.strike(s.Use.Prop, s.Use.Hit)
+			return
+		}
 		k.touch(s.Use.Prop, 0, proto.PropUse)
 	case quest.KindOrder:
 		if n := len(e.Marks); n < len(s.Order.Spots) {
@@ -377,6 +382,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindDefeat, quest.KindProtect:
 		k.fight()
 	case quest.KindScene:
+		if len(k.foes) > 0 && k.kind(s.Scene.Mends) {
+			return // it is being nice (mend.go)
+		}
 		if len(s.Scene.Foes) > 0 && len(k.foes) > 0 {
 			k.fight()
 		} else {

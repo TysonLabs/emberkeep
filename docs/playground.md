@@ -564,10 +564,11 @@ front of the character. Every blow of the sword and shield reaches it.
 - **On the hit's frame** the hit lands as the server judges it
   (`combat.Lands`, with the dummy's real girth). The basic attack lands
   light and a skill lands heavy, as in the game. A skill, like the slam, is
-  also felt in the ground: it throws up 30 pieces in the ground's colour
+  also felt in the ground: it throws up pieces in the ground's colour
+  (30, times the ground's own share in `beats.json`: 12 on stone, 54 on sand)
   and the ground's extras (dust, grass blades, sparks or splinters), a
   flash and the crack ring over its shape. A swing's blade tip chips the ground
-  1.6 blocks in front: 8 pieces and the ground's extras. Each piece's
+  1.6 blocks in front: a few pieces and the ground's extras. Each piece's
   faces are lit by the sun as the land is (the top shows the ground's
   colour, the sides are darker), with a darker edge, so a piece reads as
   a solid block against the ground it came from. See "Debris and dust"
@@ -732,6 +733,7 @@ of.
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
+| `-silhouettes WEAPON` | none | With `-out`: save the black shape of the weapon's basic attack and of each skill at its hit, from the side and from in front (#478): `sword_shield`, `bow`, `fire_staff` or `ember_censer`. It opens no window, not even a hidden one. The sheet has no words, so it can test whether the skills can be told apart; the order is printed |
 | `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
 | `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left; the Bow (`"Hunter's bow"`) goes in the left hand alone (#341), on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
@@ -827,7 +829,7 @@ window.
     tip's chip in the ground, a light hit on the dummy, its flash, rock
     and puffs, the hold and the shake.
   - `slam`: the shield slam with the hit preview: a heavy hit, felt in the
-    ground: 30 pieces, the ground's extras, the flash and the crack ring.
+    ground: its pieces, the ground's extras, the flash and the crack ring.
   - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
     end.
   - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph, the
@@ -866,7 +868,9 @@ window.
     front of the character), `weak-glow` (the Nature Elemental's glow,
     shown on the dummy), `double-spark` (its ×2 spark, twice a
     playing) and `level-up` (#367 part 4: the gold burst round the
-    character when a level is gained). The character stands. With `-data`, a change to
+    character when a level is gained). The gathers (#479) are
+    `gather-sword-shield`, `gather-bow`, `gather-fire-staff` and
+    `gather-ember-censer`. The character stands. With `-data`, a change to
     `abilities.json` plays at once. `-cam`, `-quality`, `-reduced`,
     `-at` (ms of a playing), `-snap` and `-frames-out` with `-slow` all
     work with them (`cmd/playground/abilityfx.go`).
@@ -1265,11 +1269,12 @@ game holds the sword and the shield.
 | `fight idle slash`, `fight run slash` | A slash from the fighting idle, or from the fighting run | The arms coming up into the clip over `relaxed.blow_in_ms`; the clip itself is the approved slash |
 | `bow idle`, `bow run`, `bow sprint` | Stands, runs or sprints holding the Bow (#341) | The Bow's own rest: `bow-idle.json`, the bow low in the left hand, angled forward. Use `-hold "Hunter's bow"` |
 | `staff idle`, `staff run`, `staff sprint` | Stands, runs or sprints holding the Fire Staff (#342) | The staff upright at the side standing, carried forward on the run. Use `-hold "Fire staff"` |
-| `staff-bolt`, `staff-cast` | Fire Bolt, and Burning Ground's cast (#342) | The staff pointed ahead; raised high over 700 ms, then brought down at the hit |
+| `staff-bolt`, `staff-cast`, `staff-ring`, `staff-line`, `staff-fireball`, `staff-meteor` | Fire Bolt, Burning Ground, Fire Ring, Flame Line, Fireball and Meteor (#342, #478), from the staff's rest | A push, a lift, a stamp, a scratch and a lunge, a throw, and a pull that ends sitting down. Each can be told from its black shape |
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
-| `censer-swing`, `blessing` | Ember Wave, and Ring of Embers (#343) | The censer swung forward; lifted ahead in blessing |
-| `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn with the sword out flat; the pommel banged on the shield; braced behind the shield, driven out at the hit |
-| `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A crouch, a hop back with the knees tucked, a landing crouch. The body stays in place: the move is the game's |
+| `censer-swing`, `blessing`, `censer-hug`, `censer-spin`, `censer-blow`, `censer-set` | Ember Wave, Ring of Embers, Warm Glow, Ember Shield, Drowsy Smoke and Rekindle (#343, #478) | A swing, a whirl overhead, a hug, a spin with open arms, a blow, and the lantern set down. Use `-hold "Ember censer"` |
+| `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn on one toe with the arms out; sword and shield crossed above the hat; one long line behind the shield at the hit (#478) |
+| `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A squash, a hop with the toes up and the bow overhead, a skidding landing (#478). The body stays in place: the move is the game's |
+| `bow-triple`, `bow-pierce`, `bow-snare` | Triple Shot, Piercing Arrow and Snare Arrow (#478), from the Bow's rest | Sat wide with the bow laid flat; one long lunge; down on one knee. All three have `bow-shot`'s timing |
 | `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready`, `censer-idle`, `censer-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
 | `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose on the hit at 730 ms, the string hand following through to 840 ms. `volley.json`: a dip, then the bow raised to the sky and loosed on the hit at 420 ms |
 
@@ -1524,3 +1529,25 @@ a sparring run (see "Creature cues" in [ui.md](ui.md)).
 - The window sees a change by a file's size and the time it was written. It
   looks about three times a second, and waits for the files to stop changing
   before it reads them.
+
+## The silhouette sheet
+
+A skill has to be told from its shape alone (#478). This saves the Bow's
+and the Sword & Shield's skills as pictures, with no window and no graphics
+card:
+
+```
+SILHOUETTES_OUT=/tmp/shapes go test -run TestSilhouetteSheet ./cmd/internal/figure
+```
+
+- `bow.png`, `sword-shield.png`: each skill in black, the basic attack
+  first, then in level order. The top row is the end of the draw for a
+  shot and the hit for the rest; the row under it is 0.1 s after the hit.
+- `bow-clips.png`, `sword-shield-clips.png`: a row for each skill, nine
+  moments of its clip in colour.
+- `bow-first.png`, `sword-shield-first.png`: the same in first person.
+
+The folder must exist. The sheet draws the built-in clips.
+
+For the black shapes of any one weapon at the hit alone, use
+`-silhouettes WEAPON -out FILE` (above).

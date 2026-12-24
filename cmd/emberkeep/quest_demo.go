@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -193,6 +193,12 @@ func showQuestScreen(g *game, what string) error {
 			mark(at) // beside the fire in the Great Hall
 		}
 		settle()
+	case "wakes", "lessons": // a new keeper (quest_first.go)
+		g.progress.Character = progress.Newcomer()
+		g.wield(progress.NoWeapon)
+		g.quests = questTold{heard: true}
+		g.openWake(map[string]string{"wakes": wakeHello, "lessons": wakeWhich}[what])
+		g.quests.talk.age = 1
 	case "done", "weapon":
 		id, t := "sleepy_garden", progress.NoWeapon
 		if what == "weapon" {
