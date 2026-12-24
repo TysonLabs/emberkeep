@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "codex.found": {
+      "about": "A page of the Codex fills in: a leaf of paper turns, a pen makes a tick, and two bells say so",
+      "seed": 41930,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "length_ms": 200, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.3},
+        {"struck": {"material": "wood"}, "notes": [[81, 0.22, 0], [83, 0.27, 0]], "gain": 0.06, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "bell", "ring": 0.4}, "notes": [[74, 0.32, 0], [81, 0.42, 0]], "gain": 0.12, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.3, 0.1]}, "notes": [[74, 0.32, 0.7], [81, 0.42, 0.7]], "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.066},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[90, 0.44, 0]], "gain": 0.06, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"grains": {"of": "noise", "per_second": 45, "low_hz": 4800, "high_hz": 10000, "grain_ms": 16}, "at_ms": 340, "length_ms": 500, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.07}
+      ],
+      "room": {"seconds": 1, "size": 1, "damp": 0.4, "wet": 0.24},
+      "length_ms": 1700,
+      "peak": 0.8,
+      "fade_out_ms": 350,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "codex.page": {
+      "about": "Something small is new in the Codex: one leaf of paper, and the end of a smile",
+      "seed": 84986,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "length_ms": 190, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.3},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[81, 0.16, 0]], "gain": 0.05, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.6, "size": 0.9, "damp": 0.4, "wet": 0.18},
+      "length_ms": 700,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    }
+  }
+}

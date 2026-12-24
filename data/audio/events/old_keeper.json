@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "old_keeper.pane_1": {"recipe": "old_keeper.pane_1", "group": "effects", "variations": 2, "gain": 0.34, "most": 1, "priority": 70},
+    "old_keeper.pane_2": {"recipe": "old_keeper.pane_2", "group": "effects", "variations": 2, "gain": 0.31, "most": 1, "priority": 70},
+    "old_keeper.pane_3": {"recipe": "old_keeper.pane_3", "group": "effects", "variations": 2, "gain": 0.33, "most": 1, "priority": 70},
+    "old_keeper.pane_4": {"recipe": "old_keeper.pane_4", "group": "effects", "variations": 2, "gain": 0.29, "most": 1, "priority": 70},
+    "old_keeper.lantern_full": {"recipe": "old_keeper.lantern_full", "group": "effects", "variations": 2, "gain": 0.37, "most": 1, "priority": 85, "duck": 0.25},
+    "old_keeper.call": {"recipe": "old_keeper.call", "group": "effects", "variations": 2, "gain": 0.33, "distance": {"near": 15, "far": 120}, "most": 1, "priority": 85, "duck": 0.3},
+    "old_keeper.friend_joins": {"recipe": "old_keeper.friend_joins", "group": "effects", "variations": 3, "gain": 0.29, "distance": {"near": 10, "far": 90}, "most": 4, "gap_ms": 60, "priority": 80},
+    "old_keeper.arrives": {"recipe": "old_keeper.arrives", "group": "effects", "variations": 1, "gain": 0.66, "distance": {"near": 25, "far": 160}, "most": 1, "priority": 95, "duck": 0.5},
+    "old_keeper.part_comes": {"recipe": "old_keeper.part_comes", "group": "effects", "variations": 2, "gain": 0.34, "distance": {"near": 15, "far": 110}, "most": 1, "priority": 90, "duck": 0.3},
+    "old_keeper.shield": {"recipe": "old_keeper.shield", "group": "effects", "variations": 2, "gain": 0.68, "distance": {"near": 20, "far": 130}, "most": 2, "priority": 92, "duck": 0.3},
+    "old_keeper.aims": {"recipe": "old_keeper.aims", "group": "effects", "variations": 1, "gain": 0.26, "distance": {"near": 20, "far": 130}, "most": 1, "priority": 90},
+    "old_keeper.great_arrow": {"recipe": "old_keeper.great_arrow", "group": "effects", "variations": 2, "gain": 0.7, "distance": {"near": 25, "far": 160}, "most": 1, "priority": 95, "duck": 0.4},
+    "old_keeper.twang": {"recipe": "old_keeper.twang", "group": "effects", "variations": 2, "gain": 0.68, "distance": {"near": 18, "far": 120}, "most": 1, "priority": 92, "duck": 0.25},
+    "old_keeper.bang": {"recipe": "old_keeper.bang", "group": "effects", "variations": 2, "gain": 0.96, "distance": {"near": 18, "far": 120}, "most": 1, "priority": 92, "duck": 0.25},
+    "old_keeper.thump": {"recipe": "old_keeper.thump", "group": "effects", "variations": 3, "gain": 0.59, "distance": {"near": 18, "far": 110}, "most": 2, "priority": 92, "duck": 0.2},
+    "old_keeper.light": {"recipe": "old_keeper.light", "group": "effects", "variations": 2, "gain": 0.32, "distance": {"near": 14, "far": 90}, "most": 1, "priority": 85, "duck": 0.2},
+    "old_keeper.light_loop": {"recipe": "old_keeper.light_loop", "group": "effects", "variations": 1, "gain": 0.14, "distance": {"near": 6, "far": 40}, "loop": true, "most": 1, "priority": 55},
+    "old_keeper.leaves": {"recipe": "old_keeper.leaves", "group": "effects", "variations": 1, "gain": 0.46, "distance": {"near": 22, "far": 140}, "most": 1, "priority": 85, "duck": 0.35},
+    "old_keeper.part_goes": {"recipe": "old_keeper.part_goes", "group": "effects", "variations": 2, "gain": 0.34, "distance": {"near": 12, "far": 90}, "most": 1, "priority": 75}
+  }
+}

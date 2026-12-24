@@ -25,6 +25,7 @@ func (d *director) hears(g *game, e proto.Event) {
 	}
 	d.partsHears(g, e)
 	d.questHears(g, e)
+	d.togetherHears(g, e)
 	switch e := e.(type) {
 	case proto.Entered:
 		d.enters()

@@ -1,0 +1,234 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "echoes.sprout_hop": {
+      "about": "Boing: a sprout pops out of a hat on a wobbling spring",
+      "seed": 19307,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 180], [0.18, 520], [1, 330]], "share": true, "ratio": true, "waves": [{"hz": 9, "depth": 0.05}]}, "harmonics": [1, 0.4, 0.2]}, "at_ms": 0, "length_ms": 520, "envelope": {"swell": {"top": 0.08, "sharp": 1}}, "gain": 0.4, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 140, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 35.0}}, "gain": 0.3},
+        {"recipe": {"name": "base.pop", "speed": 1.3}, "at_ms": 40, "gain": 0.4},
+        {"recipe": {"name": "base.rustle", "speed": 1.3}, "at_ms": 60, "gain": 0.3}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.puppy_pounce": {
+      "about": "Woof: a very small dog who is really a keeper, with a tail that beats the floor",
+      "seed": 67836,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 190], [0.3, 420], [1, 170]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.3, 0.2]}, "at_ms": 0, "length_ms": 190, "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.45, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 170, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.25, 1500], [1, 500]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.25, "sharp": 1.4}}, "gain": 0.3, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "wood"}, "notes": [[64, 0.3, 0], [65, 0.42, 0], [64, 0.54, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 120, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30.0}}, "gain": 0.22}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.mud_pie": {
+      "about": "Splat: the mud comes down on your own hat, and one drop is late",
+      "seed": 88789,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 98]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 220, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 55.0}}, "gain": 0.5},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "low", "hz": {"points": [[0, 2100], [1, 420]], "share": true, "ratio": true}, "q": 1.5}, {"pass": "high", "hz": 60, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 75}}, "gain": 0.36},
+        {"grains": {"of": "bubbles", "per_second": 24, "low_hz": 300, "high_hz": 1000, "grain_ms": 30}, "at_ms": 40, "length_ms": 300, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.34},
+        {"tone": {"hz": {"points": [[0, 420], [1, 760]], "share": true, "ratio": true}, "harmonics": [1, 0.2]}, "at_ms": 480, "length_ms": 130, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.18, "vary": {"semitones": 0.6, "gain": 0.1}}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.ptoo": {
+      "about": "Ptoo: a melon seed flies, and where it lands a flower says ting",
+      "seed": 44889,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 130, "filters": [{"pass": "band", "hz": {"points": [[0, 1200], [0.15, 3600], [1, 1200]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.15, "sharp": 1.4}}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"recipe": {"name": "base.pop", "speed": 1.6}, "gain": 0.45},
+        {"tone": {"hz": {"points": [[0, 900], [0.4, 1500], [1, 700]], "share": true, "ratio": true}, "harmonics": [1]}, "at_ms": 60, "length_ms": 300, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.08, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"struck": {"material": "wood"}, "notes": [[76, 0.36, 0]], "gain": 0.1, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[86, 0.44, 0]], "gain": 0.09, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.roly_poly": {
+      "about": "Oops: over you go, bump, and round on your back",
+      "seed": 47572,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 200, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50.0}}, "gain": 0.45},
+        {"struck": {"material": "wood"}, "notes": [[57, 0.0, 0], [60, 0.13, 0], [55, 0.24, 0]], "gain": 0.18, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 330], [0.4, 560], [1, 300]], "share": true, "ratio": true}, "harmonics": [1, 0.5, 0.25]}, "at_ms": 60, "length_ms": 230, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.24, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 300], [0.5, 380], [1, 260]], "share": true, "ratio": true, "waves": [{"hz": 6, "depth": 0.06}]}, "harmonics": [1, 0.4]}, "at_ms": 330, "length_ms": 420, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.12, "vary": {"semitones": 0.6, "gain": 0.1}}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.grow_up": {
+      "about": "Ta-da: up on your toes, as tall as you can be: two notes and a glitter",
+      "seed": 12942,
+      "bpm": 60,
+      "layers": [
+        {"string": {"bright": 0.5, "ring_ms": 900}, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[69, 0, 0], [74, 0.12, 0], [78, 0.12, 0], [81, 0.12, 0]], "gain": 0.36, "vary": {"gain": 0.2, "at_ms": 5}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 333}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [90, 2400], [1300, 1600]]}, "q": 0.8}], "envelope": {"swell": {"top": 0.14, "sharp": 0.7}}, "notes": [[62, 0, 0.1]], "gain": 0.16},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 333}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "filters": [{"pass": "low", "hz": {"points": [[0, 500], [90, 2400], [1300, 1600]]}, "q": 0.8}], "envelope": {"swell": {"top": 0.14, "sharp": 0.7}}, "notes": [[69, 0.12, 0.5], [74, 0.12, 0.5]], "gain": 0.12},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[86, 0.14, 0], [93, 0.22, 0]], "gain": 0.07, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"grains": {"of": "noise", "per_second": 45, "low_hz": 4800, "high_hz": 10000, "grain_ms": 16}, "at_ms": 120, "length_ms": 500, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.12}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 1200,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.watering_time": {
+      "about": "Glug: water on your own head, and up come the flowers one by one",
+      "seed": 39715,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "bubbles", "per_second": 20, "low_hz": 240, "high_hz": 800, "grain_ms": 30}, "at_ms": 0, "length_ms": 520, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.75},
+        {"tone": {"hz": {"points": [[0, 240], [1, 420]], "share": true, "ratio": true}, "harmonics": [1, 0.25]}, "at_ms": 0, "length_ms": 150, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.22, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 260], [1, 470]], "share": true, "ratio": true}, "harmonics": [1, 0.25]}, "at_ms": 170, "length_ms": 150, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.2, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[78, 0.4, 0], [81, 0.5, 0], [86, 0.6, 0]], "gain": 0.08, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 1200,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.petal_twirl": {
+      "about": "Whee: round on one toe in a skirt that swishes three times",
+      "seed": 82354,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 230, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.4, 3600], [1, 900]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.4}}, "gain": 0.3, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 150, "length_ms": 230, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.4, 3900], [1, 900]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.4}}, "gain": 0.3, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 300, "length_ms": 230, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.4, 4200], [1, 900]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.4}}, "gain": 0.3, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 440], [0.5, 880], [1, 660]], "share": true, "ratio": true, "waves": [{"hz": 6, "depth": 0.03}]}, "harmonics": [1, 0.2]}, "at_ms": 0, "length_ms": 560, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.13, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.1, 0], [86, 0.25, 0], [90, 0.4, 0]], "gain": 0.07, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"recipe": {"name": "base.rustle", "speed": 1.5}, "at_ms": 60, "gain": 0.25}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.granny_hug": {
+      "about": "Aww: long arms go round a friend: something woolly and a small warm chord",
+      "seed": 7770,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 392], [0.35, 440], [1, 293.7]], "share": true, "ratio": true, "waves": [{"hz": 5, "depth": 0.015}]}, "harmonics": [1, 0.35, 0.12]}, "at_ms": 0, "length_ms": 620, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.2, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 420, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.4, 900], [1, 300]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.4, "sharp": 1.4}}, "gain": 0.2, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "bell", "ring": 0.4}, "notes": [[62, 0.08, 0], [66, 0.12, 0], [69, 0.16, 0]], "gain": 0.13, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.3, 0.1]}, "notes": [[62, 0.08, 0.7], [66, 0.12, 0.7], [69, 0.16, 0.7]], "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.0715},
+        {"tone": {"hz": 1, "harmonics": [1, 0.4, 0.15]}, "notes": [[62, 0.05, 0.8], [66, 0.05, 0.8], [69, 0.05, 0.8]], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.07}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 1300,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.grumpy_stomp": {
+      "about": "Pop: after a very grumpy stomp, one small daisy",
+      "seed": 80766,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 360, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 90.0}}, "gain": 0.6},
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 260, "filters": [{"pass": "low", "hz": {"points": [[0, 1300], [1, 260]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 15, "decay_ms": 65.0}}, "gain": 0.24},
+        {"tone": {"hz": {"points": [[0, 150], [0.4, 130], [1, 98]], "share": true, "ratio": true}, "harmonics": [1, 0.7, 0.5, 0.35, 0.2]}, "at_ms": 20, "length_ms": 240, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.24, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"recipe": {"name": "base.pop", "speed": 1.35}, "at_ms": 300, "gain": 0.7},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[86, 0.34, 0]], "gain": 0.07, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.5, "size": 0.8, "damp": 0.4, "wet": 0.16},
+      "length_ms": 900,
+      "peak": 0.8,
+      "fade_out_ms": 200,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "echoes.leaf_1": {
+      "about": "A leaf lights over your head, the first of three: a rustle and a note, each a step higher",
+      "seed": 2964,
+      "bpm": 60,
+      "layers": [
+        {"recipe": {"name": "base.rustle", "speed": 1.4}, "gain": 0.35},
+        {"struck": {"material": "chime", "ring": 0.7}, "notes": [[86, 0.02, 0]], "gain": 0.11, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"string": {"bright": 0.5, "ring_ms": 700}, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[74, 0.02, 0]], "gain": 0.3, "vary": {"gain": 0.2, "at_ms": 5}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.2},
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 250,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "echoes.leaf_2": {
+      "about": "A leaf lights over your head, the second of three: a rustle and a note, each a step higher",
+      "seed": 3419,
+      "bpm": 60,
+      "layers": [
+        {"recipe": {"name": "base.rustle", "speed": 1.4}, "gain": 0.35},
+        {"struck": {"material": "chime", "ring": 0.7}, "notes": [[90, 0.02, 0]], "gain": 0.11, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"string": {"bright": 0.5, "ring_ms": 700}, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[78, 0.02, 0]], "gain": 0.3, "vary": {"gain": 0.2, "at_ms": 5}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.2},
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 250,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "echoes.leaf_3": {
+      "about": "A leaf lights over your head, the third of three: a rustle and a note, each a step higher",
+      "seed": 3874,
+      "bpm": 60,
+      "layers": [
+        {"recipe": {"name": "base.rustle", "speed": 1.4}, "gain": 0.35},
+        {"struck": {"material": "chime", "ring": 0.7}, "notes": [[93, 0.02, 0]], "gain": 0.11, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"string": {"bright": 0.5, "ring_ms": 700}, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[81, 0.02, 0]], "gain": 0.3, "vary": {"gain": 0.2, "at_ms": 5}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[98, 0.12, 0]], "gain": 0.05, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.2},
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 250,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "echoes.learned": {
+      "about": "You learned an Echo: a silly little tune that trips over its own feet and lands on them",
+      "seed": 86666,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood"}, "notes": [[62, 0, 0], [66, 0.13, 0], [64, 0.24, 0], [69, 0.42, 0]], "gain": 0.17, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"string": {"bright": 0.7, "ring_ms": 700}, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[74, 0, 0], [78, 0.13, 0], [76, 0.24, 0], [81, 0.42, 0], [86, 0.6, 0]], "gain": 0.4, "vary": {"gain": 0.2, "at_ms": 5}},
+        {"tone": {"hz": {"points": [[0, 440], [0.5, 900], [1, 587.3]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 560, "length_ms": 260, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.12, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[86, 0.6, 0], [90, 0.66, 0], [93, 0.72, 0]], "gain": 0.09, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"struck": {"material": "bell", "ring": 0.4}, "notes": [[62, 0.6, 0], [69, 0.6, 0]], "gain": 0.1, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.3, 0.1]}, "notes": [[62, 0.6, 0.7], [69, 0.6, 0.7]], "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.055},
+        {"grains": {"of": "noise", "per_second": 45, "low_hz": 4800, "high_hz": 10000, "grain_ms": 16}, "at_ms": 600, "length_ms": 800, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.1}
+      ],
+      "room": {"seconds": 1.2, "size": 1.2, "damp": 0.4, "wet": 0.26},
+      "length_ms": 2200,
+      "peak": 0.8,
+      "fade_out_ms": 500,
+      "vary": {"semitones": 0, "gain": 0.1}
+    }
+  }
+}
