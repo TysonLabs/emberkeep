@@ -1,6 +1,6 @@
 # Fire Staff
 
-**Skills and their poses built (#478); the Twists and mastery here are proposed.** Family: Magic. From: Pip.
+**Skills, their poses (#478) and their effects (#479) built; the Twists and mastery here are proposed.** Family: Magic. From: Pip.
 
 Fire that does as it is told. The body moves the fire: arms up, flames up; a stamp, a ring; a scratch, a line. Fire Bolt, Fire Ring, Flame Line and Fireball used to share one clip, and Burning Ground and Meteor another. Since #478 each has a body of its own (`staff-bolt`, `staff-cast`, `staff-ring`, `staff-line`, `staff-fireball` and `staff-meteor` in `data/animation/`), and a child can name the skill from the shadow: **push, lift, stamp, draw, throw, pull**. The shape is a rising tongue of flame with a cream heart. It is always gold, never orange or red.
 

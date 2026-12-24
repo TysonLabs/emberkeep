@@ -247,6 +247,7 @@ func (o *other) followTrack() {
 
 // tell asks the server for something.
 func (g *game) tell(r proto.Request) {
+	g.snd.told(g, r)
 	if g.link != nil {
 		g.link.Send(r)
 	}
@@ -285,6 +286,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
+		g.snd.hears(g, e) // before the game takes it
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot

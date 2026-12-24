@@ -39,6 +39,7 @@ type item struct {
 	variation int
 	recipe    *synth.Recipe // nil for a file
 	use       use
+	about     string // what a scene file says of itself
 	note      string // said beside its name in a picture
 	load      func() (*synth.Sound, error)
 }
@@ -118,6 +119,14 @@ func (b *book) pick(names []string, variations int) ([]item, error) {
 	for _, name := range names {
 		if strings.HasSuffix(name, ".wav") {
 			add(item{name: name, load: func() (*synth.Sound, error) { return readWAV(name) }})
+			continue
+		}
+		if strings.HasSuffix(name, ".json") {
+			it, err := b.sceneItem(name)
+			if err != nil {
+				return nil, err
+			}
+			add(it)
 			continue
 		}
 		pattern, only := name, -1

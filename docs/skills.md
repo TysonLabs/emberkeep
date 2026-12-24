@@ -465,14 +465,25 @@ and red are the enemies' danger colours. The game picks them in
 | Triple Shot | `triple_shot` | Three gold lines that open like a hand, a star where each lands | Each shot (`Shot.Skill`) |
 | Piercing Arrow | `piercing_arrow` | One bright line with gold rings along it; it hangs in the air as a thread for 0.9 s and fades | The shot (`Shot.Skill`) |
 | Snare Arrow | `snare` | The arrow, then pale green vines curl up out of a dark ring round the held enemy's feet | The held enemy (`Pinned`) |
-| Fire Ring | `fire_ring` | Gold flames standing up round the ring's edge, embers, a wave out | The circle round the body, at the hit |
-| Flame Line | `flame_line` | Low gold flames along the strip | Circles along the strip |
-| Fireball | `fireball`, `fireball_burst` | A ball of gold fire twice the bolt's size; a blast of flames and sparks where it bursts | The shot (`Shot.Skill`); the burst's circle |
-| Meteor | `meteor_fall`, `meteor` | A falling star from the sky to the circle through the cast; then a flash, a crack ring, sparks and burning ground | The aimed circle through the cast; the landed circle |
-| Warm Glow | `warm_glow` | A sky and gold glow at the feet, rising motes and sparkles | Its circle |
-| Ember Shield | `ember_shield`, `ember_ward` | A sky flash over the circle; then a shell of sky motes round each warded keeper | Its circle; each ward (`Warded`) |
-| Drowsy Smoke | `drowsy_smoke` | Slow violet puffs drifting low, a few sleepy sparkles | Its circle |
-| Rekindle | `rekindle` | A big sky burst, a column of light, sparks rising | Its circle |
+| Fire Ring | `fire_ring` | Small tongues at the feet as the staff stamps, then a wall of gold tongues with cream hearts at the ring's edge, a wave out to it, the ground's cubes; low flames and a little smoke stay a moment | The circle round the body, at the hit |
+| Flame Line | `flame_line` | Tall tongues all along the strip as it is drawn, then low flames until it ends in puffs of smoke. No rune circles: the strip's own line is its shape | Circles along the strip |
+| Fireball | `fireball`, `fireball_burst` | A big ball with a cream heart and a thick trail; one star and a crown of tongues where it bursts, then a few low flames and smoke | The shot (`Shot.Skill`); the burst's circle |
+| Meteor | `meteor_fall`, `meteor` | A falling star, bigger than a keeper's body, through the cast; then one big star, the tallest tongues, and the ground jumping up in a ring. The star glows in the middle while the circle burns | The aimed circle through the cast; the landed circle |
+| Warm Glow | `warm_glow` | A hoop of cream smoke that climbs round the body like a blanket; then gold embers along the circle's edge, curls of smoke and sky pluses that rise | Its circle |
+| Ember Shield | `ember_shield`, `ember_ward` | A hoop of smoke that opens over the circle, curls and sky pluses; then a warm scarf, hoops of smoke that climb round each warded keeper, which breaks into flying sky plates | Its circle; each ward (`Warded`) |
+| Drowsy Smoke | `drowsy_smoke` | A cloud of violet smoke that rolls out and lies low, with slow curls; its rune circle is gold, as it harms enemies | Its circle |
+| Rekindle | `rekindle` | One tall column of cream light with a smoke hoop that climbs it, a wave and a hoop out to the circle's edge, curls, embers and many sky pluses | Its circle |
+
+The first skills and the basic attacks have the same looks: Burning
+Ground's tongues leap up at the hit and burn low until they go out in
+smoke, and Ring of Embers' hoop of smoke drops round the spot and leaves
+gold embers along its edge. A Fire Bolt lands with one star, sparks and
+three small tongues, and an Ember Wave trails curls of smoke.
+
+What tells the two weapons apart is the shape: the Fire Staff's is a
+tongue of flame, gold with a cream heart, and the Ember Censer's a curl
+or a hoop of cream smoke. A curl means help or sleep, a tongue means
+harm. Sky pluses rise only from what mends or wards.
 
 **The four beats (#479).** Each skill's blow gathers light at the hand,
 lets go, lands with one flash, and leaves cubes of the ground's own

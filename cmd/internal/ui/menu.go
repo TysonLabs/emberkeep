@@ -81,7 +81,9 @@ func (k *Kit) pointed(r Rect, can bool) (s state, used bool) {
 		return *k.forced, false
 	}
 	over := r.Has(k.mx, k.my)
-	return look(can, over, k.down), can && over && k.released
+	used = can && over && k.released
+	k.hark(r, can, over, used)
+	return look(can, over, k.down), used
 }
 
 // MenuRow draws a row and reports whether the pointer chose it.

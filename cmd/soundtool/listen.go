@@ -55,6 +55,9 @@ func listen(items []item, title, file string, w io.Writer) error {
 				}
 			} else {
 				h.Name = filepath.Base(it.name)
+				if it.about != "" {
+					h.About = it.about
+				}
 			}
 			by[it.name] = h
 			all = append(all, h)

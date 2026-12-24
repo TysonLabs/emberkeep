@@ -285,9 +285,9 @@ From the top down:
 
 Subtle and consistent: one sound each for open, close, hover and confirm.
 Nothing loud or cartoonish, unless that becomes a deliberate tone. No
-sound exists in the game yet (roadmap, foundation step I). Named cues
-wait for it in the code (`soundCue` in `cmd/emberkeep/grind.go`):
-`level_up`, at a keeper or weapon level gained (#367 part 4).
+menu calls for its own sound: the sound's director sees what is open and
+what changed ([Sound](audio.md), "The director"), and the kit counts what
+the pointer does (`ui.Kit.Heard`). The sounds are the family `menus`.
 
 ## The game's screens
 
@@ -369,8 +369,8 @@ Build order, as given:
   not aim it: the slot shakes 3 px left and right twice over 200 ms, and
   its countdown flashes white for 150 ms. With reduced motion it does not
   shake: its edge turns `danger` for the 150 ms. No text is shown.
-  Pressing the skill that is aimed still puts it away. The game has no
-  sound yet; the soft "thunk" design asked for comes with UI sound.
+  Pressing the skill that is aimed still puts it away. The press
+  sounds `menus.refuse`, a soft double knock.
 
 **Build mode aim and preview** (#280, design decisions approved by Tyson
 on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
@@ -833,8 +833,9 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   ball that bursts in flames. Snare Arrow's held enemy has green vines
   round its feet while it is held. Meteor's falling star comes down
   from the sky through the cast, then the ground cracks and burns.
-  Warm Glow, Ember Shield, Drowsy Smoke (violet puffs) and Rekindle
-  glow, flash and drift in their circles. All in the player's colours;
+  Warm Glow, Ember Shield and Rekindle send hoops and curls of cream
+  smoke and sky pluses up from their circles, and Drowsy Smoke rolls out
+  violet. All in the player's colours;
   fire is gold. The list: docs/skills.md, "Effects". Code:
   `cmd/emberkeep/skilllook.go`, `data/effects/abilities.json`.
 - **Arrows and fire bolts** (#321) fly from where and when the server
@@ -1071,7 +1072,7 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
 - **Lobbed seeds** (#325): the Mire Newt, the Bloom Spitter and the
   Drowned Gardener throw. A brown seed with an ember edge flies in an arc
   from the creature to the middle of its telegraph and lands as it fills.
-- **Not done yet:** sounds are not built.
+- **Sounds:** each creature has its own ([Sound](audio.md)).
 
 **Not done yet:** a shape is flat at one height. It does not follow steps
 as the gold squares do; the training grounds are flat. The numbers are in
@@ -1216,7 +1217,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
   The fighting bar then shows the slam's wait.
 - **Not built:** the massive hit (nothing makes one yet), the Brambleback
   roll's pieces (its emitter is in the data with 30 pieces, but the game
-  does not emit them yet), and sounds.
+  does not emit them yet).
 - **In the data, not yet in the game** (#206): the swing's tip on stone
   (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
   quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
@@ -1591,8 +1592,7 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   sparkles). In first person, where the keeper cannot see their feet,
   the screen's edges glow gold for as long (22% of the height in from
   each edge, 55% at most, fading); light, so Reduced motion keeps it.
-  The sound cue `level_up` is named and called (`soundCue`); it plays
-  nothing until the game has sound (#189). `-screenshot … -fight -menu
+  It sounds as `progress.level_up`, from the server's event. `-screenshot … -fight -menu
   levelup` (with `-third` for the burst) takes a picture of the moment.
 - **Level-up banners:** a panel at the top middle, gold edge and words,
   for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
@@ -2298,7 +2298,7 @@ never "wipe".
   party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
   elementals_garden -dungeon-screen fell` for the garden's words.
 - **Not built:** a list of the keepers on the server to invite one by
-  one ("Invite friends" asks them all); a sound for being helped up.
+  one ("Invite friends" asks them all).
 
 ### The Elemental's Garden
 
@@ -2342,7 +2342,7 @@ evil, and it is "calmed", never killed.
   shows a keeper's `-20 ×2!` and its spark), and for the
   mini-bosses `-dungeon root_cellar -arena -dungeon-screen lob`,
   `glasshouse … ring`, `old_tree_hollow … rootsweep`.
-- **Not built:** sounds; the boss's own death clip (it fades as other
+- **Not built:** the boss's own death clip (it fades as other
   creatures do). A party's stronger boss is the server's (#326): its bar
   shows the same.
 
@@ -2485,7 +2485,7 @@ of the game menu, with two pages: **Game**, with six settings (Detail is
   window and UI size.
 - **Not built:** every other setting below.
 
-**The Sound page.** What it sets is built; the game plays no sound yet
+**The Sound page.** It is heard at once
 (see [Sound](audio.md)). Its words are for a child who has just learned to
 read: no "volume", "SFX" or "ambience".
 
@@ -2837,7 +2837,7 @@ Not chosen: see "Open decisions".
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
-Neither program has an icon set, gamepad support or a sound. The game's
+Neither program has an icon set or gamepad support, and the launcher is silent. The game's
 HUD and the launcher's shell take their scale from the window.
 
 ## Where the pictures and the game design differ
@@ -2921,13 +2921,13 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
-| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built; the game plays no sound yet |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
 | G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) (S1 to S4 built) |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
-| A2 | **UI sounds** | Sound (foundation I) | No |
+| A2 | **UI sounds** | Sound (foundation I) | **Built in the game.** The launcher is silent |
 
 **Where the kit goes.** `cmd/internal/ui`, beside `cmd/internal/figure`:
 it draws with the graphics library, so it is not under `internal/`, where
