@@ -258,7 +258,7 @@ func (s *Server) muddled(t *thing) bool {
 	s.touched(t)
 	air := k.airUntil > 0
 	sleeps, wanders := t.asleep(s.now), s.now < k.wanderUntil
-	if !air && !sleeps && !wanders {
+	if !air && !sleeps && !wanders && !k.rides {
 		return false
 	}
 	s.interrupt(t, s.now)
@@ -273,7 +273,7 @@ func (s *Server) muddled(t *thing) bool {
 		if s.now >= k.airUntil {
 			k.airFrom, k.airUntil, k.airHigh = 0, 0, 0 // told on the ground
 		}
-	case sleeps:
+	case sleeps, k.rides:
 	case b.attack == nil:
 		s.wander(t)
 	}

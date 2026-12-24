@@ -39,6 +39,7 @@ func (s *Server) lower(p *player) {
 func (s *Server) unward(p *player) {
 	held := p.ward > 0 && s.now < p.wardUntil
 	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
+	p.parts.ward = kept{}
 	if held {
 		s.tellIn(p.in, nil, proto.Warded{Who: p.number, Until: s.now})
 	}
@@ -77,6 +78,9 @@ func (s *Server) warded(p *player, harm int, at float64) int {
 	took := min(p.ward, harm)
 	p.ward -= took
 	s.tellIn(p.in, nil, proto.Warded{Who: p.number, Left: p.ward, Until: p.wardUntil})
+	if p.ward == 0 {
+		s.wardUsed(p, at) // Pop (#482)
+	}
 	return harm - took
 }
 

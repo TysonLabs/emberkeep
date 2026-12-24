@@ -22,6 +22,7 @@ type partsSeen struct {
 	laid    map[int]*laidSeen
 	drifts  map[int]*drift // the spots that were told a place, by ID
 	puffs   []puff
+	embers  map[int]proto.Laid // Pocket Embers on the ground (twistlook_ember.go)
 }
 
 // statesSeen is one body's states: each until a server time, and how much.
@@ -84,6 +85,7 @@ func (g *game) partsHear(e proto.Event) bool {
 		g.learnLaid(e)
 	case proto.LaidGone:
 		delete(g.parts.laid, e.ID)
+		delete(g.parts.embers, e.ID)
 	case proto.SpotMoved:
 		g.learnSpotMoved(e)
 	case proto.SpotEnded:
@@ -148,6 +150,9 @@ func (g *game) haste() float64 {
 }
 
 func (g *game) learnLaid(e proto.Laid) {
+	if g.learnEmber(e) {
+		return
+	}
 	solid := e.What == proto.LaidWall || e.What == proto.LaidPillar
 	if !solid || !finite3(e.Pos) || !finite3(e.Size) || !finite(e.Yaw, e.From, e.Until) || !(e.Until > e.From) ||
 		!(min(e.Size[0], e.Size[1], e.Size[2]) > 0) || max(e.Size[0], e.Size[1], e.Size[2]) > 64 || len(g.parts.laid) >= maxLaid {

@@ -87,6 +87,16 @@ used twice), that `name` and `body` are there, that `unlock.type` is known
 and has a target, and that every `see_also` id is in the Codex. A test
 (`TestTheGamesCodexLoadsWhole`) fails if a shipped file has any of these.
 
+## What the Twists do
+
+A weapon's page says what each of its Twists and masteries does (#482): the
+skill, the name and the choice screen's own sentence
+(`cmd/emberkeep/codextwists.go`). They are read from `weapons.json`, so there
+is nothing to write in the entry. The page is one whose `id` and `unlock`
+target are the weapon's id there: `fire_staff` and `ember_censer`. Holding the
+weapon finds it. An entry with `skills` of its own has no room for them and
+shows none: the Sword & Shield's, for now. The Bow has no entry yet.
+
 ## Found entries are not saved yet
 
 What a player has found lasts for one game. The saved world and the messages

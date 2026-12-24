@@ -870,6 +870,7 @@ func (g *game) wield(f progress.Type) {
 	if !f.Built() {
 		w = nil // bare hands (#466)
 	}
+	g.meetWeapon(f)
 	switch {
 	case held == w:
 	case held != nil && w != nil && held.Kind == w.Kind:

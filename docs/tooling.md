@@ -312,6 +312,7 @@ file from before them lacks the fields too:
 | `effects/impact.json` | 1 | `ground_shape.release_line_blocks`, `release_hold_ms` and `release_fade_ms` | #167 (9427238) |
 | `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
 | `weapons/weapons.json` | 2 | A weapon's optional `twists` and `masteries` ([Weapon skills](skills.md#twists-477)). A file without them reads: that weapon has none to pick | #477 |
+| `weapons/weapons.json` | 2 | Optional parts of a skill: a shot's `split` and `rolls`; a spot's `after`, `glow` and `leaves`, and `at_far_end` in its `end`; a ward's `pop` and `mends_share` ([Shared parts](skills.md#shared-parts-480)) | #482 |
 | `progress/progress.json` | 1 | `level_power`: `weapon_harm`, `keeper_harm` and `keeper_health` | #367 part 1 |
 | `progress/progress.json` | 1 | `level_power.below_enemy` and `least_harm` | #367 part 2 |
 | `progress/progress.json` | 1 | `awards.daily_first_clear` | #367 part 4 |

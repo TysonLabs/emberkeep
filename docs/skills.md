@@ -359,6 +359,13 @@ does them. The tests write each one as a data file would
 | Wander, sleep, no throwing | a spot's `wander_s`, `sleep`: `{"drowsy_s", "slow", "seconds"}` and `no_throw` | One spot makes each creature wander, or sleep, once. A hit wakes a sleeper, and so does a keeper who walks into it |
 | Hidden | a spot's `hide_s` | No creature picks a keeper inside as its target, until so long after they leave |
 | A speed boost | `haste`: `{"share", "seconds"}` on a spot or an around skill | Friends inside run faster. The fastest haste holds; they do not add up |
+| A burst that splits | a bursting shot's `split`: `{"count", "harm", "reach_blocks"}` | Little balls fly slowly from the burst, each to the nearest enemy that no other one goes to; the one the big ball hit comes last. One with no enemy flies 3 blocks and harms nothing |
+| A ball that rolls on | a bursting shot's `rolls`: `{"blocks", "blocks_s", "from_blocks", "to_blocks"}` | Where it lands it rolls on and grows. It hits each enemy once and carries it along (not a steady one), and bursts at the end or at a wall |
+| Small spots after | a still circle's `after`: `{"count", "harm", "out_blocks", "radius_blocks", "delay_s", "every_seconds"}` | They land round it one after the other, each shown on the ground until it lands |
+| A burst at a strip's end | a strip's `end` with `at_far_end` and `radius_blocks` | It goes off at the far end, or at the first solid block |
+| A glow that goes with a friend | a healing spot's `glow`: `{"heal", "seconds", "every_seconds", "reach_blocks"}` | With a reach: as the spot ends it goes to the most hurt friend that near, or to its user. With none: everybody in the spot gets one. A second one of the same skill takes the place of the first |
+| An ember to pick up | a healing spot's `leaves`: `{"heal", "seconds", "reach_blocks"}` | It lies where the spot was. The first keeper who misses half of its heal or more and comes that near takes it; its own user only once they have stepped away. A keeper has one at most |
+| A ward that pops, or soaks in | a ward's `pop`: `{"knock_blocks", "radius_blocks"}`, and `mends_share` (0.1 to 1) | As it is used up it pushes enemies away and harms none; as its time ends, that share of what is left heals its wearer |
 
 Rules that hold for all of them:
 
@@ -417,8 +424,9 @@ creatures. A keeper who leaves takes their own parts with them.
   that does it shows.
 - `Laid` does not say which shots a raised thing stops.
 - `Twist` on `Spot`, `Shot` and `Laid` says which Twist the skill has
-  (`Skill.Twist`, #477), but the shared parts are still drawn the same for
-  each. A thrown shot that a keeper turns back or sends on says none.
+  (`Skill.Twist`, #477). `cmd/emberkeep/twistlook_ember.go` draws the Fire
+  Staff's and the Ember Censer's. `Warded` does not say it, so a shield
+  that will pop looks like any other until it does. A thrown shot that a keeper turns back or sends on says none.
 
 ## Twists (#477)
 
@@ -447,9 +455,57 @@ A weapon of weapons.json may have `twists`, one pair for each of
   parts do what it says.
 - **Built so far:** Boing, Come Here, Hurrah and Giant Swing; Following Cloud,
   Downpour, Eagle Hop (without its ready draw), Boomerangs, Fan of Five and
-  the mastery Encore!; Creeping Fire, Popcorn, Hoop, Rocket and Fire Curtain;
-  Walking Ring, Late Bloom, Giggle Smoke and Pea Soup. Their numbers are a
-  start: balance, their looks and the other seventeen are #481's and #482's.
+  the mastery Encore!, whose balance and looks are #481's; and all of the
+  Fire Staff's and the Ember Censer's, below.
+
+### The Fire Staff and the Ember Censer (#482)
+
+**Built, with their looks and their balance.** The numbers are at level 1,
+as in weapons.json.
+
+| Skill | Twist | What it does | How to tell it |
+|---|---|---|---|
+| Burning Ground | Creeping Fire | Harm 8 a tick (4 without it); the circle crawls 1.5 blocks a second the way you faced | Arrowheads before it, small flames behind it |
+| | Popcorn | Harm 3 a tick, then 11 at once as it ends | Corn that hops higher and higher, then a big pop |
+| Fire Ring | Hoop | Worn for 4 s: harm 4 a tick, and pushes 2 blocks | A thick hoop with flames at the waist |
+| | Rocket | The ring as it is, and you go 3 blocks up | A tall flame under the feet |
+| Flame Line | Fire Curtain | The line as it is, and it stops what enemies throw, a boss too | A wall of fire 3 blocks tall |
+| | Fuse | The line is 6 blocks long and burns nobody. After 0.8 s its end bursts: harm 26, radius 3 | A cord with a spark that runs to a circle, then a star |
+| Fireball | Three Little Fires | The burst sends 3 little balls out, harm 3 each, within 7 blocks | Three small balls that part |
+| | Snowball Effect | Harm 34. The ball rolls 8 blocks, grows from 1 to 3, and takes enemies with it | A ball with cream swirls, as tall as you |
+| Meteor | **Star Family** | Five stars land 5 blocks out: harm 8, radius 1.5, the first after 0.6 s, then every 0.25 s | Five small stars that fall in a row |
+| Ring of Embers | Walking Ring | It lands round you and goes with you | Lights that trot round its rim |
+| | Late Bloom | Heals 2 a tick (4 without it), then 22 at once | Buds, then nine great flowers |
+| Warm Glow | Pass It On | As it ends it goes to the most hurt friend within 8 blocks: 4 health, three times in 1.5 s | A ribbon that hops over, then a loop over their head |
+| | Pocket Ember | Leaves an ember for 20 s that heals 14 | A light in a bowl with a plus over it |
+| Ember Shield | Pop | Stops 40 (25 without it). Used up, it pushes enemies 3 blocks, radius 3 | A ring of cream puffs thrown out |
+| | Keep Warm | Stops 18. At its end a fifth of what is left heals you | Sky rings that close in, and a plus that rises |
+| Drowsy Smoke | Giggle Smoke | Each enemy wanders once, for 2 s | Laughing faces that bounce over it |
+| | Pea Soup | No enemy inside can throw | Thick green fog higher than you |
+| Rekindle | **Good Morning** | Radius 7 (4 without it). Everybody in it gets a sun for 5 s: 4 health a second | A sun that rises, and a small one over each friend |
+
+**Balance.** Neither pick of a pair is more than a tenth better at the
+weapon's job. `TestTwistPairsAreBalanced` (`internal/server/twistbalance_test.go`)
+plays each skill on the real server in eight kinds of fight: one creature,
+throwers, a crowd and a mix, with three keepers who stand or walk, each from
+six starts of 45 seconds at weapon level 10. A pick is worth the harm it does
+and the health the keepers have more than without the skill. A hurt keeper
+steps over to an ember that lies near.
+
+| Pair | Worth | Pair | Worth |
+|---|---|---|---|
+| Creeping Fire, Popcorn | 296, 316 | Walking Ring, Late Bloom | 363, 336 |
+| Hoop, Rocket | 126, 125 | Pass It On, Pocket Ember | 164, 171 |
+| Fire Curtain, Fuse | 230, 234 | Pop, Keep Warm | 134, 139 |
+| Three Little Fires, Snowball Effect | 373, 355 | Giggle Smoke, Pea Soup | 247, 236 |
+
+After a change to one of these numbers, or to a creature, run it with
+`EMBERKEEP_TWIST_TABLE=1 go test ./internal/server -run TestTwistPairsAreBalanced -v`:
+it prints each kind of fight too. Two things it does not measure: going up
+with Rocket (its worth is the ring's alone), and how well a child aims.
+
+To see one: `-screenshot … -fight -third -grounds -hour 12 -skill-fx twist-<id>`,
+with dashes, for example `twist-late-bloom`.
 
 ## weapons.json version 2
 

@@ -88,6 +88,11 @@ type shot struct {
 	said     proto.Shot // as the games were told of it, and how it last turned (parts_told.go)
 	turn     *proto.ShotTurned
 	drawn    float64 // how far it was drawn, 0 to 1 (#462)
+	// A little shot of a ball that split (#482): whom it is meant for, nil
+	// for nobody, and how far it flies.
+	little bool
+	only   *thing
+	reach  float64
 }
 
 // spot is a placed skill on the ground.
@@ -111,6 +116,10 @@ type spot struct {
 	told   [3]float64
 	toldAt float64
 	rests  bool
+	// on is the keeper a glow goes with and heals alone (#482), and dark
+	// says one that is over before its time.
+	on   *player
+	dark bool
 }
 
 // area gives the ground a spot covers: its circle, or its strip (#371).
@@ -213,6 +222,9 @@ func (s *Server) place(p *player, b blow) {
 	if st := sp.Strip; st != nil {
 		g.yaw = b.yaw
 		told.Length, told.Width, told.Yaw = st.Length, st.Width, g.yaw
+		if sp.End != nil && sp.End.Far {
+			told.Length = s.fuseRuns(g) // Fuse (#482)
+		}
 	}
 	if f := sp.Follow; f != nil {
 		switch f.Who { // where one that drifts goes comes as SpotMoved (#480)
@@ -229,6 +241,7 @@ func (s *Server) place(p *player, b blow) {
 	if sp.FirstHarm > 0 {
 		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
 	}
+	s.starsAfter(g) // Star Family (#482)
 }
 
 // around is a self skill's circle round the body (#371: Spin Slash, Fire
@@ -363,7 +376,8 @@ func (s *Server) flyShot(f *shot) bool {
 	case sh.Mend > 0:
 		return s.flyMend(f) // #480
 	}
-	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
+	most := f.farthest()
+	goes := min(most, (s.now-f.at)*sh.Speed)
 	for f.gone < goes {
 		from := f.pos
 		fromGone := f.gone
@@ -380,7 +394,7 @@ func (s *Server) flyShot(f *shot) bool {
 		for _, t := range s.things {
 			at, ok := shotMeets(from, to, t, sh.Width)
 			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
-			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || sh.Hops != nil && slices.Contains(f.hit, t) {
+			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || sh.Hops != nil && slices.Contains(f.hit, t) || f.passes(t) {
 				continue
 			}
 			target, targetAt = t, at
@@ -419,8 +433,8 @@ func (s *Server) flyShot(f *shot) bool {
 		}
 	}
 	f.last = s.now
-	if f.gone >= sh.Range {
-		return s.burst(f, f.at+sh.Range/sh.Speed)
+	if f.gone >= most {
+		return s.burst(f, f.at+most/sh.Speed)
 	}
 	return false
 }
@@ -431,15 +445,21 @@ func (s *Server) flyShot(f *shot) bool {
 // game is shown the circle in gold for a moment, as a circle that harms
 // nothing by itself (a Spot with Patch). Any other shot just ends.
 func (s *Server) burst(f *shot, when float64) bool {
-	sh := f.skill.Shot
-	if sh.Burst == nil {
-		return s.endShot(f)
+	if f.skill.Shot.Burst != nil && !s.rollOn(f, when) { // Snowball Effect rolls on first (#482)
+		s.blast(f, when, nil)
 	}
+	return s.endShot(f)
+}
+
+// blast is a ball bursting where it is at a moment, on every enemy in its
+// circle but those it hit before.
+func (s *Server) blast(f *shot, when float64, but []*thing) {
+	sh := f.skill.Shot
 	area := combat.Area{Form: combat.Circle, At: f.pos, Radius: sh.Burst.Radius}
 	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
+		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) || slices.Contains(but, t) {
 			continue
 		}
 		if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
@@ -454,7 +474,7 @@ func (s *Server) burst(f *shot, when float64) bool {
 	ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
 	s.tellSpot(f.in, nil, proto.Spot{Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
 		From: when, Until: when + burstShown, Patch: true, Twist: twistLook(f.skill)})
-	return s.endShot(f)
+	s.split(f, when) // Three Little Fires (#482)
 }
 
 // burstShown is how long a burst's circle shows, in seconds: as long as
@@ -638,10 +658,13 @@ func (s *Server) tickSpots() {
 			rest = append(rest, g)
 			continue
 		}
-		s.endSpot(g)
+		if !g.dark {
+			s.endSpot(g)
+		}
 	}
 	clear(s.spots[len(rest):])
 	s.spots = rest
+	s.takeLit() // #482
 }
 
 // slowAt gives how fast a creature walks where it stands, the slowest of
@@ -690,7 +713,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 	area := g.area()
 	if sp.Friendly() {
 		for _, o := range s.players {
-			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) {
+			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) || g.on != nil && o != g.on {
 				continue
 			}
 			if o.down && sp.Revive {
@@ -704,6 +727,10 @@ func (s *Server) spotTick(g *spot, at float64) {
 			}
 			if sp.Ward != nil {
 				s.giveWard(o, g.by, sp.Ward, at) // Ember Shield (#371 S3)
+				s.keepWard(o, g, at)             // #482
+			}
+			if sp.Glow != nil && sp.Glow.Reach == 0 {
+				s.light(g, o, at) // Good Morning (#482)
 			}
 		}
 		return

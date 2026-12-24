@@ -157,6 +157,8 @@ type shotLook struct {
 	skill   int     // the skill's place in the weapon (#371 S5: its own look)
 	stuck   bool    // it stays where it is: no effect of flight (#480)
 	mends   bool    // it heals the friend it meets (#480)
+	twist   string  // its Twist's id, and little one of its small ones (twistlook_ember.go)
+	little  bool
 }
 
 type spotLook struct {
@@ -197,6 +199,7 @@ type spotLook struct {
 	points [2][3]float64
 	thick  float64
 	parry  bool
+	tw     twistSeen // its Twist (twistlook_ember.go)
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -240,7 +243,8 @@ func (g *game) volleyAt(now float64) volley {
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
-			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends})
+			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends,
+			twist: emberTwistID(f.shot.Family, f.shot.Twist), little: f.shot.Speed < littleSpeed})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
@@ -275,7 +279,7 @@ func (g *game) volleyAt(now float64) volley {
 			if now >= s.From {
 				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
-					length: s.Length, width: s.Width, yaw: s.Yaw}, now))
+					length: s.Length, width: s.Width, yaw: s.Yaw, tw: g.twistOf(s)}, now))
 			}
 		}
 	}
@@ -283,7 +287,8 @@ func (g *game) volleyAt(now float64) volley {
 	g.partsOver(now)
 	out.parts = g.partsAt(now)
 	out.spots = append(out.spots, g.statesAt(now)...) // raised shields and wards (#371 S3)
-	out.spots = append(out.spots, g.pinsAt(now)...)   // Snare Arrow's holds (#371 S5)
+	out.spots = append(out.spots, g.embersAt(now)...)
+	out.spots = append(out.spots, g.pinsAt(now)...) // Snare Arrow's holds (#371 S5)
 	if s, n := g.fight.Aimed(); s != nil && s.Spot == nil && g.mode == fighting && !g.flying {
 		out.spots = append(out.spots, g.aimedParts(s, n)...) // #480
 	} else if s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
@@ -291,6 +296,7 @@ func (g *game) volleyAt(now float64) volley {
 		if st := s.Spot.Strip; st != nil {
 			// A strip runs from the feet the way the blow will face (#371).
 			out.spots = append(out.spots, spotLook{at: g.player.Pos, length: st.Length, width: st.Width, yaw: g.aimYaw(), aimed: true})
+			out.spots = append(out.spots, aimedEnd(s, g.player.Pos, g.aimYaw())...)
 		} else {
 			out.spots = append(out.spots, spotLook{at: g.spotAt(s.Spot.Range), radius: s.Spot.Radius, heal: s.Spot.Friendly(), aimed: true})
 		}
@@ -331,6 +337,9 @@ func drawVolley(sh volley) {
 const spotLift = 0.06
 
 func drawSpot(s spotLook) {
+	if drawEmberSpot(s) {
+		return // a Twist's own shape (#482)
+	}
 	if drawPartSpot(s) {
 		return // a wave, a ring, a triangle (#480)
 	}
@@ -423,6 +432,7 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 // drawShot draws an arrow: its shaft, its tip and its feathers. A fire
 // bolt and an Ember Wave are all light, from abilities.json.
 func drawShot(s shotLook) {
+	drawEmberShot(s)
 	if s.mends || s.stuck || shotAbility(s.family, s.skill) == "" {
 		drawPlainShot(s) // #480
 		return
@@ -483,6 +493,9 @@ const (
 // that.
 func spotAbility(s spotLook) string {
 	look := lookOf(s.family, s.skill)
+	if name, own := twistAbility(s); own && !s.aimed {
+		return name
+	}
 	switch {
 	case s.ability != "":
 		return s.ability
