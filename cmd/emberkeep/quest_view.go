@@ -14,7 +14,8 @@ import (
 // -quest-talk opens one of the quest's talks for it.
 
 var (
-	questViewFlag = flag.String("quest-view", "", "with -quest and -screenshot: stand at a place of the step and look at another, as x,y,z,x,y,z: in the set piece the step is in, or else from the Keep's middle")
+	questViewFlag = flag.String("quest-view", "", "with -quest and -screenshot: stand at a place of the step and look at another, as x,y,z,x,y,z: in the set piece the step is in, or else from the Keep's middle, or with \"home:\" before it from what the keeper built, and z straight out of its door")
+	questWaitFlag = flag.Float64("quest-wait", questViewFor, "with -quest-view: seconds to stand there before the picture, for a moment of a scene")
 	questTalkFlag = flag.String("quest-talk", "", `with -quest and -screenshot: the talk of the quest to show, and with ":2" after it the line of it, or "none" for no talk`)
 )
 
@@ -60,17 +61,23 @@ func (g *game) questViewed(waits, drawn bool) (bool, error) {
 	if g.questViewFrom == 0 {
 		g.questViewFrom = g.now()
 	}
-	return g.now()-g.questViewFrom < questViewFor, nil
+	return g.now()-g.questViewFrom < *questWaitFlag, nil
 }
 
 // questViewAt reads -quest-view, and gives both places in the world.
 func (g *game) questViewAt(s string) (from, to [3]float64, err error) {
+	s, home := strings.CutPrefix(s, "home:")
 	if n, err := fmt.Sscanf(s, "%f,%f,%f,%f,%f,%f", &from[0], &from[1], &from[2], &to[0], &to[1], &to[2]); n != 6 {
 		return from, to, fmt.Errorf("-quest-view %q is not x,y,z,x,y,z: %v", s, err)
 	}
 	add := [3]float64{}
 	q := g.questBook().Quest(startQuest)
-	if st := g.questBook().Stage(q.SceneOf(startQuestStep - 1)); g.at.realm == proto.Scene && st != nil {
+	if e, _ := g.quests.journal.Quest(startQuest); home {
+		if e.At == ([3]int{}) {
+			return from, to, fmt.Errorf("-quest-view: nothing was built for %s yet", startQuest)
+		}
+		add = [3]float64{float64(e.At[0]) + 0.5, float64(e.At[1]), float64(e.At[2]) + 0.5}
+	} else if st := g.questBook().Stage(q.SceneOf(startQuestStep - 1)); g.at.realm == proto.Scene && st != nil {
 		add = st.At([3]float64{})
 	} else {
 		x, y, z := g.land.KeepOrigin()

@@ -183,6 +183,9 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 				}
 			}
 			if ok && here.in == p.in {
+				if sp := pr.Spots[n-1].Place; sp.In == quest.InBuild && e.Yaw == 0 {
+					e.Yaw = here.yaw
+				}
 				out = append(out, e)
 			}
 		}

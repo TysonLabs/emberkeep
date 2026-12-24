@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // The lasting things quests give (quest.Rewards.Opens, quest.Lasting), each
@@ -34,6 +35,17 @@ var opensWords = map[string][2]string{
 	twoShadows:           {"Two small shadows", "Look at the lamplighter's window at night."},
 	teapotFamily:         {"New neighbours", "The sproutlings live by the teapot now. They wave at you."},
 	psstWind:             {"A small wind", "It says something when you cross the Causeway."},
+	"toy_marble":         {"A marble", "It is in the Library, under Gifts. Put it down anywhere at home."},
+	"toy_paper_boat":     {"A paper boat", "It is in the Library, under Gifts."},
+	"rag_mouse":          {"A rag mouse", "It is in the Library, under Gifts."},
+	"childs_drawing":     {"The Child's drawing", "Hang it on a wall. It is in the Library, under Gifts."},
+	quest.ChildVisits:    {"A small visitor", "The Child comes to play in your house now and then."},
+	"giant_daisy":        {"A giant daisy", "Build with it! It is in the Library, under Gifts."},
+	"giant_tulip":        {"A giant tulip", "Build with it! It is in the Library, under Gifts."},
+	"giant_sunflower":    {"A giant sunflower", "Build with it! It is in the Library, under Gifts."},
+	"first_prize_ribbon": {"A first prize ribbon", "Hang it where you like. It is in the Library, under Gifts."},
+	"trophy_stand":       {"A trophy stand", "Put it down at home, and your keepsakes stand on it."},
+	quest.CaptainVisits:  {"An evening guest", "The Captain sits in your big chair on some evenings."},
 	"map_librarians_key": {"A mark on your map", "The Librarian's Key opens the Smith's Vault."},
 	"map_smiths_key":     {"A mark on your map", "The Smith's Key opens the Captain's Strongroom."},
 }
@@ -128,6 +140,7 @@ func (g *game) addLasting(out *questShown) {
 			}
 		}
 	}
+	g.addKeepsakes(out) // quest_film.go
 	near := func(p [3]float64, far float64) ([3]float64, bool) {
 		at, ok := g.keepSpot(&p)
 		return at, ok && math.Hypot(at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z)) < far

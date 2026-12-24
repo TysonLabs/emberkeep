@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
+	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -281,4 +282,40 @@ func TestTheLargeChair(t *testing.T) {
 	}
 	s.day = daytime.Built().Phase(20)
 	until(t, s, "the Captain drops in", 20, func() bool { return ann.cast["captain"].Clip == castmodel.Ease }, ann)
+}
+
+// What a quest gives to build with is for who has done it.
+func TestGiftsAreForWhoDidTheQuest(t *testing.T) {
+	t.Parallel()
+	s, rs := buildsServer(t, "Ann")
+	ann := rs[0]
+	p := ann.p()
+	c, err := fitting.Shipped()
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(c.All(), func(k fitting.Spec) bool { return k.Earned == "toy_marble" })
+	if i < 0 {
+		t.Fatal("no marble")
+	}
+	x, y, z, _ := s.sampleSite(ann.who, 0, 4, 4)
+	s.world.Set(x, y, z, world.Planks)
+	s.world.Set(x, y+1, z, world.Air)
+	ann.walk([3]float64{float64(x) + 2.5, float64(y) + 1, float64(z) + 0.5})
+	home, f, ok := c.All()[i].Seat(s.world, [3]int{x*world.Voxels + 8, (y + 1) * world.Voxels, z*world.Voxels + 8}, [3]int{0, 1, 0}, 0, false)
+	if !ok {
+		t.Fatal("it does not stand there")
+	}
+	put := func() int {
+		ann.ask(proto.PlaceFitting{Cell: home, Fitting: f})
+		s.Tick(0.1)
+		return len(s.world.Fittings(home[0], home[1], home[2]))
+	}
+	if put() != 0 {
+		t.Error("one who did not do the quest puts a marble down")
+	}
+	p.journal.Opens = append(p.journal.Opens, "toy_marble")
+	if put() != 1 {
+		t.Error("one who did the quest cannot put a marble down")
+	}
 }

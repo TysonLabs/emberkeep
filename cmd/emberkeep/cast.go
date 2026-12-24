@@ -474,6 +474,9 @@ func (g *game) castAt(e proto.CastAt) {
 	}
 	if first {
 		g.castComes(s)
+		if e.Clip == castmodel.Ease {
+			s.eased = helmetOff // they have sat there for a while
+		}
 	}
 	switch e.Clip {
 	case castmodel.Stand, castmodel.Kneel, castmodel.Sit, castmodel.Seat, castmodel.Ease, castmodel.Lie:

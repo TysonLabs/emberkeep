@@ -229,11 +229,17 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		}
 		off := [3]float64{float64(t.At[0]) * propVoxel, float64(t.At[1]) * propVoxel, float64(t.At[2]) * propVoxel}
 		if !loose && t.Times <= 1 && len(t.Frames) == 0 && !questprop.IsShape(name) {
-			at := base.at
+			at, turn := base.at, t.Turn
+			if n := p.Spot - 1; n >= 0 && n < len(prop.Spots) && prop.Spots[n].Place.In == quest.InBuild {
+				// It faces the way the door, the window or the seat does (#472).
+				sin, cos := math.Sincos(p.Yaw)
+				off[0], off[2] = off[0]*cos-off[2]*sin, off[0]*sin+off[2]*cos
+				turn = (turn + int(math.Round(p.Yaw/(math.Pi/2)))%4 + 4) % 4
+			}
 			for a := range at {
 				at[a] += off[a]
 			}
-			still = append(still, setPiece{name: name, at: at, turn: t.Turn})
+			still = append(still, setPiece{name: name, at: at, turn: turn})
 			continue
 		}
 		b := base
