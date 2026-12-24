@@ -1,12 +1,11 @@
 {
   "characters": {
     "pip": {
-      "about": "A tiny, cheerful little fire spirit. Very high, bright, squeaky cartoon voice, quick and excited, curious and full of big opinions.",
+      "about": "A small, brave, cheeky child of about six. High, warm, natural young voice, hilariously serious and self-important, deadpan comic timing, dramatic pauses, like a tiny professor. British accent. Clear speech, for a children's comedy.",
       "ref_text": "Hello! You are very big. Do you like small fires?",
-      "speed": 1.08,
-      "design_seed": 1,
-      "ref_sha256": "636e912f2e72ce4ae3b7dc427ee8b28344a424ca28f5faccc13efccad16b0a4d",
-      "test": true
+      "speed": 1.0,
+      "ref_sha256": "baf8c2063651699381d44c7568f87a431bbb41817a506951c38cef23572163ce",
+      "design_seed": 3005
     },
     "captain": {
       "about": "A giant old castle guard captain. Extremely deep, slow, resonant bass male voice, stiff, formal and proud, gentle underneath, never frightening. Clear speech, for a children's story.",

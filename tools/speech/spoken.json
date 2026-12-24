@@ -68,6 +68,80 @@
     "window_box_wars-judging-1": {
       "text": "Hm. Hm, hm, hm.",
       "alike": 0.45
+    },
+    "joke-riddle_window-2": {
+      "text": "It had panes. The doctor saw right through it.",
+      "heard": [
+        "It had pains. The doctor saw right through it."
+      ]
+    },
+    "the_warm_thing-light_moves-1": {
+      "text": "Oh, look.",
+      "alike": 0.6
+    },
+    "wake-shh-1": {
+      "text": "Shh!",
+      "heard": [
+        "Shhh.",
+        "Shhhh.",
+        "Sh."
+      ],
+      "alike": 0.45
+    },
+    "slightly_overdue-seat_after-2": {
+      "text": "He means shh.",
+      "heard": [
+        "He means shhh.",
+        "He means sh."
+      ],
+      "alike": 0.6
+    },
+    "seat_at_the_table-small_chair-2": {
+      "text": "He means...",
+      "alike": 0.6
+    },
+    "who_took_blankets-letter_five-3": {
+      "text": "The other six are only \"Dear Giants\". It was very good at that bit.",
+      "heard": [
+        "The other six are only deer giants. It was very good at that bit."
+      ]
+    },
+    "burn_the_soup-newts-nudge": {
+      "text": "Point at a newt and click. Shoo!",
+      "heard": [
+        "Point at a newt and click. Shoe!"
+      ]
+    },
+    "moved_the_moon-up_to_stars-show": {
+      "text": "Past the soup, past the socks, up to the paper stars.",
+      "heard": [
+        "Pass the soup, pass the socks, up to the paper stars."
+      ]
+    },
+    "moved_the_moon-star_keeper-nudge": {
+      "text": "Push the mirror round, slowly. Watch the sky.",
+      "heard": [
+        "Push the mirror around, slowly. Watch the sky."
+      ]
+    },
+    "soup_of_the_century-pepper-nudge": {
+      "text": "Stand back and wait for the choo. Then run!",
+      "heard": [
+        "Stand back and wait for the chew. Then run!",
+        "Stand back and wait for the chu. Then run!"
+      ]
+    },
+    "the_warm_thing-footprints-show": {
+      "text": "Past the tail, by the dark way. Press the key.",
+      "heard": [
+        "Pass the tail, by the dark way. Press the key."
+      ]
+    },
+    "joke-animal_deer_hello_deer-1": {
+      "text": "Hello, deer! It does not know that is a joke, it just thinks I am friendly.",
+      "heard": [
+        "Hello, dear! It does not know that is a joke, it just thinks I am friendly."
+      ]
     }
   }
 }

@@ -6,28 +6,28 @@
       "who": "pip",
       "text": "Follow me! I know the way. I think.",
       "seed": 7,
-      "raw_sha256": "4dd6078ee12483aeccde11a603a4e8d6610353e497dfe014ff3f81e0db605ea6"
+      "raw_sha256": "b191ee29a3120142f0d239d3eb8edc1cc2f9648a6cebceda4018c46cbfff0b1f"
     },
     {
       "id": "test-pip-2",
       "who": "pip",
       "text": "That is the biggest door I have ever seen.",
-      "seed": 8,
-      "raw_sha256": "627d6749f21c051388217f99bfef11629f44fb30891b3143dade83f6a065fdf2"
+      "seed": 7,
+      "raw_sha256": "d92fa19657e8eb2dc8c53c048637ee0c59647d9d8977fcca3a919dd6544f948f"
     },
     {
       "id": "test-pip-3",
       "who": "pip",
       "text": "You did it! I helped by watching.",
-      "seed": 9,
-      "raw_sha256": "f7d8070f5fba8095a67c430a0a67a517d876788bb86017d437a7121a9b4f142e"
+      "seed": 7,
+      "raw_sha256": "5303f6d79b19febf42066a6d7dfb4fa901148d7d326288ee443a46077e7c3859"
     },
     {
       "id": "test-pip-4",
       "who": "pip",
       "text": "Bring three blue flowers to the Gardener.",
-      "seed": 10,
-      "raw_sha256": "5c6c7b9e009257c03a24f078eeb9098df950d1169e595ba795f7250c2301b387"
+      "seed": 7,
+      "raw_sha256": "9d2b51083dfd6e91210e41033ae4ff0c856674aeb02676a29f8e48434f7e8653"
     },
     {
       "id": "test-captain-1",
