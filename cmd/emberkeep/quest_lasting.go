@@ -84,9 +84,9 @@ type lastingShown struct {
 	sway    float64
 }
 
-// The lamplighter's lit window beside his door, from the Keep's middle: its
-// lower middle, on the face of the wall to the north.
-var shadowsAt = [3]float64{-83.5, 2, 170}
+// The lamplighter's lit window beside his door, from the Keep's middle: over
+// its flower box, on the face of the wall to the north.
+var shadowsAt = [3]float64{-83.5, 2.4, 170}
 
 // The sproutling family by the teapot, from the Keep's middle, and who hops.
 var (
@@ -125,7 +125,7 @@ func (g *game) addLasting(out *questShown) {
 		if g.night() {
 			for i := range 14 { // the same stars each night
 				u, v := math.Mod(float64(i)*0.618+0.13, 1), math.Mod(float64(i)*0.377+0.31, 1)
-				l.stars = append(l.stars, [3]float64{at[0] + (u-0.5)*3.4, at[1] + arbourHigh - 0.35, at[2] + (v-0.5)*3.4})
+				l.stars = append(l.stars, [3]float64{at[0] + (u-0.5)*3.4, at[1] + arbourHigh - 0.22, at[2] + (v-0.5)*3.4})
 			}
 		}
 	}
@@ -136,7 +136,7 @@ func (g *game) addLasting(out *questShown) {
 	if at, ok := near(shadowsAt, questThingSeen); ok && g.opened(twoShadows) && g.night() {
 		l.window, l.shadows = at, true
 		if !out.still {
-			l.sway = 0.05 * math.Sin(out.t*0.9)
+			l.sway = 0.03 * math.Sin(out.t*0.9)
 		}
 	}
 	if at, ok := near(teapotAt, questThingSeen); ok && g.opened(teapotFamily) {
@@ -175,13 +175,13 @@ func drawLasting(l lastingShown) {
 		rl.DrawCubeV(v([3]float64{l.window[0] + x, l.window[1] + y + tall/2, l.window[2] - 0.02}), v([3]float64{wide, tall, 0.03}), ink)
 	}
 	s := l.sway
-	box(-0.24+s, 0, 0.40, 0.75)
-	box(-0.24+s, 0.75, 0.30, 0.18)
-	box(-0.24+s, 0.93, 0.16, 0.08)
-	box(0.25-s, 0, 0.34, 0.48)
-	box(0.25-s, 0.48, 0.26, 0.24)
-	box(0.25-s, 0.72, 0.18, 0.08)
-	box(0.31-s, 0.80, 0.08, 0.10)
+	box(-0.18+s, 0, 0.30, 0.72)
+	box(-0.18+s, 0.72, 0.22, 0.12)
+	box(-0.18+s, 0.84, 0.12, 0.06)
+	box(0.17-s, 0, 0.18, 0.40)
+	box(0.17-s, 0.40, 0.24, 0.20)
+	box(0.17-s, 0.60, 0.15, 0.08)
+	box(0.23-s, 0.68, 0.07, 0.08)
 }
 
 // --- On the map ---

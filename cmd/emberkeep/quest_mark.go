@@ -303,7 +303,7 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 		if !w.still {
 			glow = 0.6 + 0.3*math.Sin(w.t*1.3+float64(i)*2.1)
 		}
-		light(p, 0.45, glow)
+		light(p, 0.32, glow)
 	}
 	if w.share > 0 {
 		drawGoldRing(w.ring.at, w.wide, w.share)
