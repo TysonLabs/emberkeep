@@ -322,7 +322,7 @@ the weapons.
 | `quest_ribbon_small` | The same ribbon, small: one at every place at the feast | 9 x 14 x 3 | 4, 0, 0 | 78 | 32 |
 | `quest_giant_daisy` | A reward to build with: a daisy as high as a keeper | 34 x 60 x 10 | 16, 0, 4 | 286 | 252 |
 | `quest_giant_tulip` | A reward to build with: a tulip a keeper can stand in | 41 x 61 x 32 | 20, 0, 16 | 419 | 251 |
-| `quest_giant_sunflower` | A reward to build with: a sunflower like a street lamp. Its middle glows | 32 x 64 x 20 | 16, 0, 10 | 235 | 235 |
+| `quest_giant_sunflower` | A reward to build with: a sunflower like a street lamp. Its middle glows | 32 x 64 x 20 | 16, 0, 10 | 247 | 247 |
 
 ## 20. A Reasonably Large Chair
 

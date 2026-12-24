@@ -182,11 +182,11 @@ Each done quest adds its thing. If it is not done, nothing is empty and nothing 
 | 7 | A book, propping up a dish | **The Librarian:** You still owe me a mountain. Take your time. |
 | 8 | Very, very large spoons | **The Smith:** EVERYBODY HAS ONE! EVEN THE FORKS ARE SPOONS! |
 | 9 | The parade creatures, in a line along the wall | **The Captain:** I invited the whole parade. They all wiped their feet. |
-| 10 | Milk, in a small cup and in a bucket | **The Giant Child:** I hid for a whole minute and FOUR people found me! |
+| 10 | Milk, in a small cup and in a bucket | **The Giant Child:** I hid for a whole minute and then EVERYBODY found me! |
 | 11 | A sock, on the bread | **The Bell-Ringer:** The bread is lovely, dear, but it is a little woolly. |
 | 12 | Two shy faces at the window. They come in | **The Ghost:** We brought a cake. He paid for it! |
 | 13 | The carrot, the onion and the pepper, with towels | **The Cook:** They came back to see themselves in it. |
-| 14 | The sproutling family, in a teapot | **The Quartermaster:** Fourteen guests, and fourteen chairs. I may cry. |
+| 14 | The sproutling family, in a teapot | **The Quartermaster:** Every single guest has a chair. I may cry. |
 | 15 | One table leg that no longer wobbles | **The Mason:** Lovely room. It wants knocking through. |
 | 16 | Stars, under the roof | **The Stargazer:** I stayed up for this. I saw the evening! |
 | 17 | Two small stone faces by the door | **The Guardian with the Scarf:** Psst. We are guests, but do not look, we are statues. |
