@@ -61,6 +61,9 @@ type Config struct {
 	// Lessons starts new keepers with no weapon, to get their first from
 	// Pip, as LessonsFirst does for every server (unlock.go, #466).
 	Lessons bool
+	// Quests are the quests to play, nil for the game's (quest.Built, #462):
+	// for tests and tools with quests of their own.
+	Quests *quest.Book
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -134,6 +137,7 @@ type player struct {
 	// Codex (#483) and looks the looks they made (#487). Never changed in
 	// place either.
 	journal quest.Journal
+	q       questing // what is of the moment of their quests (quest_engine.go, #462)
 	known   codex.Known
 	looks   madelook.Shelf
 	// outfitTold is what the others were last told they wear (outfit.go),
@@ -260,6 +264,14 @@ type Server struct {
 	openEnd bool
 	skipTo  int
 	lessons bool // Config's (unlock.go)
+	// The quests (#462): the book played by, nil for the game's; the fights
+	// and the set pieces that go on now; the set pieces' blocks, by id, once
+	// made; and when the quests were last looked at and are next.
+	quests               *quest.Book
+	questFights          []*run
+	questScenesOn        []*questScene
+	questStages          map[string]*world.World
+	questLast, questNext float64
 	// partyNews: a party, an invitation, a keeper here or a weapon
 	// changed, and the keepers here are told (party.go, #326).
 	partyNews bool
@@ -315,7 +327,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -428,6 +440,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.barSeq = 0
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
 	p.ownHands()
+	s.questJoined(p) // #462
 	p.toldProgress(0, p.char.Hand)
 	p.fighting, p.blows = false, nil
 	s.fit(p)
@@ -465,6 +478,7 @@ func (s *Server) Leave(who int) {
 	s.dropOwn(p)
 	s.leaveWard(p) // #443
 	p.charm = proto.CharmUsed{}
+	s.questGone(p) // #462
 	s.unwatch(p)
 	s.leaveRun(p)    // after p.here: they are told nothing more
 	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
@@ -572,6 +586,15 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.PartyAct:
 		s.partyRequest(p, r)
+		return 0
+	case proto.QuestAct:
+		s.questRequest(p, r)
+		return 0
+	case proto.TalkAct:
+		s.talkRequest(p, r)
+		return 0
+	case proto.PropAct:
+		s.propRequest(p, r)
 		return 0
 	case proto.UpgradeHearth:
 		s.upgradeHearth(p)

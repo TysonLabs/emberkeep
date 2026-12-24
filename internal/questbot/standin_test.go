@@ -83,8 +83,8 @@ func (s *standIn) Events(who int) []proto.Event {
 			e = t
 		}
 		switch e := e.(type) {
-		case proto.Journal:
-			continue // the server's own, which is empty
+		case proto.Journal, proto.QuestNote, proto.QuestMarker, proto.QuestProp, proto.CastAt, proto.TalkOpened, proto.QuestReward, proto.SceneState:
+			continue // the server's own, which plays none of the robot's quests
 		case proto.Welcome:
 			p.pos = e.At
 		case proto.Entered:
