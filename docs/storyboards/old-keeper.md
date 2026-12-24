@@ -1,6 +1,6 @@
 # The Old Keeper: the party ultimate
 
-Built in 2.3 (#485), but for the sounds and voices. How it works is in
+Built in 2.3 (#485), with its sounds. How it works is in
 [Weapon skills](../skills.md), "The Old Keeper"; how it looks is in
 [User interface standards](../ui.md), "The party's lantern". Where the build
 differs from this page, those two are right.
