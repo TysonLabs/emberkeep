@@ -654,6 +654,28 @@ func TestJumpsAndStandingStillOnTheCauseway(t *testing.T) {
 	}
 }
 
+// Jumping in place is movement, so it does not advance a step that asks a
+// keeper to stand still.
+func TestQuestStandingStillDoesNotCountJumping(t *testing.T) {
+	t.Parallel()
+	s, rs := stepsAt(t, "still", "Ann")
+	ann := rs[0]
+	settle(s, 0.3, ann)
+	at := ann.marker.Marks[0]
+	ann.walk(at)
+	settle(s, 0.2, ann)
+	was := ann.stepsEntry().Count
+	for i := range 15 {
+		jumping := at
+		jumping[1] += 0.2 * float64(1+i%2)
+		ann.walk(jumping)
+		settle(s, 0.1, ann)
+	}
+	if e := ann.stepsEntry(); e.Count != was {
+		t.Fatalf("jumping advanced stillness from %d to %d: %+v", was, e.Count, e)
+	}
+}
+
 // What came along to the pot waits beside it: three presses of the key at the
 // ladder, and nobody climbs back to the loft for the carrot.
 func TestWhatCameAlongWaitsWhereItGoes(t *testing.T) {

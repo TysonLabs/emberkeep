@@ -246,6 +246,25 @@ func TestCreaturesComeInTurns(t *testing.T) {
 	}
 }
 
+// A quest creature does not keep looking at a friend who has gone on to
+// another floor while somebody it can fight is still beside it.
+func TestAQuestFoeRetargetsOnItsFloor(t *testing.T) {
+	t.Parallel()
+	s := &Server{now: 10}
+	below := &player{pos: [3]float64{0, 0, 0}}
+	beside := &player{pos: [3]float64{5, 30, 0}}
+	r := &run{players: []*player{below, beside}, quest: &questFight{}}
+	b := &brain{target: below, looked: s.now}
+	foe := &thing{pos: [3]float64{0, 30, 0}, brain: b, run: r}
+	r.foes = []*thing{foe}
+
+	s.look(foe)
+
+	if b.target != beside {
+		t.Fatalf("target is %p, want the keeper beside the foe %p", b.target, beside)
+	}
+}
+
 // A closed game keeps the turn, and what was calmed of it.
 func TestATurnSurvivesAClosedGame(t *testing.T) {
 	t.Parallel()
