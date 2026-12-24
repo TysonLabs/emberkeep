@@ -149,6 +149,25 @@ func TestTheLineThatIsAskedForIsSung(t *testing.T) {
 	}
 }
 
+// A cue that asks the camera to look keeps it there long enough to see. Unlike
+// a step's own Look, this begins from the cue when its sound and picture come.
+func TestAQuestCueKeepsTheCameraLooking(t *testing.T) {
+	const id = "the_lullaby"
+	g := inWritten(quest.Entry{ID: id, Step: "all_together"})
+	g.at.realm, g.at.scene = proto.Scene, "hall_supper"
+	g.hear([]proto.Event{proto.CastAt{Who: "captain", Shown: true, Awake: true, Pos: g.player.Pos}})
+
+	g.passQuests(0.1) // begin the step's cues
+	g.passQuests(1.0) // the Captain's cue comes after one second
+	if len(g.quests.people.look) != 1 {
+		t.Fatalf("the cue began %d camera looks", len(g.quests.people.look))
+	}
+	g.passQuests(0.1)
+	if len(g.quests.people.look) != 1 {
+		t.Error("the cue's camera look ended on the next tick")
+	}
+}
+
 // The true page comes to the Codex with what the quest gives, with the old
 // line that somebody crossed out.
 func TestTheTruePage(t *testing.T) {

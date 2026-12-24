@@ -49,11 +49,11 @@ the practice boss within 15% of the Sword & Shield's time, and the two Twists of
   in that time.
 - **Staring Contest**: the enemy that falls over takes 12 more as it does. A boss is only slowed.
 - **There and Back**: press again within 3 s. The way home takes 8, and it leads to where you stood at the first press.
-- **Perch**: the point goes in with a thump: 11 for everyone within 3 blocks, who are pushed 1 back. On top nothing reaches you from
+- **Perch**: the point goes in with a thump: 9 for everyone within 3 blocks, who are pushed 1 back. On top nothing reaches you from
   the ground; a thrown shot still can. Hop off any way, and the spear is in your hands again. Until then they are empty.
 - **Slingshot**: 0.45 s after you left the ground it throws you 9 blocks forward, boots first, through a strip 2 wide, for 12.
 - **Hold the Line** stands 2.5 blocks ahead. Whoever walks into it takes 6 and bounces 2 back, once a second.
-- **Ring Fence** is 3.5 blocks out. Enemies inside are put out as it goes up. **Walking Fence** goes 10 blocks at 2 a second and takes 10,
+- **Ring Fence** is 3.5 blocks out. Enemies inside are put out as it goes up. **Walking Fence** goes 10 blocks at 2 a second and takes 11,
   once from each.
 - **Pinwheel** stops every shot that reaches you, from behind as well: a child need not turn round for it. A batted shot only flies off.
 - **Propeller** goes 2.8 blocks up, circles 3.4 blocks for 4 a turn, and sinks slowly. What an enemy on foot does goes by under you.

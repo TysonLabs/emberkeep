@@ -133,7 +133,7 @@ func (g *game) passCues() {
 				c.sounds = append(c.sounds, soundAt{u.Sound, at})
 			}
 			if u.Look && placed && len(q.people.look) == 0 {
-				q.people.look, q.people.lookAge, q.people.lookFrom = [][3]float64{at}, 0, g.player.Pos
+				q.people.look, q.people.lookAge, q.people.lookEach, q.people.lookFrom = [][3]float64{at}, 0, lookEach, g.player.Pos
 			}
 		}
 		if q.age < u.from+max(u.Seconds, cueRing+cueApart*float64(len(u.Rings))) {

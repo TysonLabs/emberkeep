@@ -27,7 +27,7 @@ go test ./internal/server -run TestWholeCareer -v
 
 ## Alone
 
-Minutes from the first door to the last foe, the mean of five runs. The levels are those a player has there: 1 in the
+Minutes from the first door to the last foe, the mean of five runs; the test takes 24, with dice of its own. The levels are those a player has there: 1 in the
 Cellar, 4 in the Glasshouse, 6 in the Hollow, and 9 with an uncommon weapon at the Elemental. Only the four starters
 can be had at level 1; the others' times in the Cellar are to compare. **Careless** robots miss every fourth
 shape under them. "Down" counts falls in all five runs; "lost" means that at least one run was not won.
@@ -111,11 +111,15 @@ Sixteen parties, in which every two weapons of different families meet once, all
 |---|---|---|---|---|
 | Crossbow | Big Wind-Up, three clicks | 14, 28, 48 | 14, 26, 42 | 19% quicker than the Bow at the boss |
 | Stone Wand | Brick; Up You Go | 10; 34 | 9; 35 | 19% quicker than the Fire Staff in the dungeons |
-| Storm Rod | Spark; Leapfrog; its hops; Static Socks, a star | 10; 24; 5 blocks; 8 | 9; 20; 4 blocks; 7 | 28% quicker in the dungeons |
+| Storm Rod | Spark; Leapfrog; its hops; Static Socks, a star; how far it reaches | 10; 24; 5 blocks; 8; 3 blocks | 9; 20; 4 blocks; 7; 2.5 blocks | 28% quicker in the dungeons |
+| | Pass the Spark, a star; Hair-Raising floats for | 7; 1.5 s | 8; 1.3 s | 18% behind Hair-Raising with the smaller circle |
 | War Drum | Grand Parade | 40 | 34 | 20% quicker than the Ember Censer at the boss |
 | Throwing Axes | Dinner Gong | 3 harm | 1 harm | Worth more than the other of its pair |
 | Twin Daggers | One More Thing; Moth Coat | 11 harm; 2 s | 8 harm; 1.5 s | The same |
 | Sling | Sticky Jam, once | 6 | 12 | 17% slower than the Bow in the dungeons |
+| Spear | Perch, its thump; Walking Fence | 11; 10 | 9; 11 | 10 to 14% from the other of its pair, over 72 fights |
+| Great Axe | Third Helping mends | 10 | 12 | The same |
+| Fire Staff | Popcorn, at its end | 11 | 10 | The same |
 | Herb Satchel | Walking Teapot, its circle | 2.5 | 4.5 | Worth a third of One for the Road |
 | | Two Straws, each half second | 4 | 3 for each of two | Worth three times Hiccups |
 | | Hiccups | 2.5 round, 1 block | 3 round, 2 blocks, and a wait of 9 s, not 14 | The same |

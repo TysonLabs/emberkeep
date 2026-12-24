@@ -54,7 +54,7 @@ func (b *Build) Whole() bool { return slices.ContainsFunc(b.Checks, BuildCheck.W
 // of gives how many pictures a build has: one for each check, or for each
 // thing that is counted.
 func (b *Build) of() int {
-	if b.Counts {
+	if b.Counts && len(b.Checks) == 1 {
 		return b.Checks[0].Count
 	}
 	return len(b.Checks)

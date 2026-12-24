@@ -32,7 +32,7 @@
        {"id": "slosh", "skill": "big_chop", "name": "Slosh", "line": "The wave rolls home, and brings them with it!",
         "change": {"own": {"axe_ground": {"back_after_s": 0.6, "back_harm": 5, "back_to_blocks": 2}}}}],
       [{"id": "third_helping", "skill": "second_helping", "name": "Third Helping", "line": "Scoop up three, and scoop again for free!",
-        "change": {"own": {"axe_bites": {"heal": 10, "again_from": 3, "again_in_s": 0.45}}}},
+        "change": {"own": {"axe_bites": {"heal": 12, "again_from": 3, "again_in_s": 0.45}}}},
        {"id": "pass_the_bowl", "skill": "second_helping", "name": "Pass the Bowl", "line": "A friend gets half of every bite!",
         "change": {"own": {"axe_bites": {"share": 0.5, "near_blocks": 12}}}}],
       [{"id": "over_the_shoulder", "skill": "hook_and_haul", "name": "Over the Shoulder", "line": "Over you they go, and BUMP behind you!",

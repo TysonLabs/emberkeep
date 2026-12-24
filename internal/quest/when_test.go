@@ -123,6 +123,7 @@ func TestThePartsOfTwoFive(t *testing.T) {
 	}{
 		"six flowers":        {Quest{Steps: []Step{{Build: &Build{Checks: []BuildCheck{{What: CheckFlowers, Count: 6}}, Counts: true}}}}, ""},
 		"two that count":     {Quest{Steps: []Step{{Build: &Build{Checks: make([]BuildCheck, 2), Counts: true}}}}, "one check"},
+		"nothing to count":   {Quest{Steps: []Step{{Build: &Build{Counts: true}}}}, "one check"},
 		"a scene at a door":  {Quest{Steps: []Step{room, {Scene: &Scene{ID: "a", At: part, Seconds: 9}}}}, ""},
 		"a door of nothing":  {Quest{Steps: []Step{{Scene: &Scene{ID: "a", At: part}}}}, "no step before"},
 		"a fight in a scene": {Quest{Steps: []Step{{Scene: &Scene{ID: "a", At: at, Foes: make([]Foe, 1)}}}}, "set piece"},

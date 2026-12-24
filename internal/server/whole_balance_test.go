@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"math"
+	"math/rand/v2"
 	"os"
 	"slices"
 	"strings"
@@ -191,9 +192,7 @@ func wholePlay(t testing.TB, id string, arena bool, kit wholeKit) wholeRun {
 		b := s.wholeMake(p, i, kit)
 		bots = append(bots, b)
 	}
-	for range 3 * kit.seed {
-		s.rand().IntN(1 << 62)
-	}
+	s.rolls = rand.New(rand.NewPCG(uint64(kit.seed), 488)) // the clock's dice would play otherwise each time
 	return s.wholeGo(t, id, bots, kit)
 }
 
@@ -687,7 +686,7 @@ func TestEveryWeaponDoesItsJob(t *testing.T) {
 			for i, f := range fam {
 				var took [2]float64
 				for j, at := range wholeWhere[1:] {
-					got := wholeMean(t, at.id, at.arena, wholeKit{fs: []progress.Type{f}, l: at.l, limit: 600}, 6)
+					got := wholeMean(t, at.id, at.arena, wholeKit{fs: []progress.Type{f}, l: at.l, limit: 600}, 24)
 					if !got.won {
 						t.Errorf("%s alone in %s: %v", f.ID(), at.id, got)
 					}

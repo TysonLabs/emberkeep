@@ -105,6 +105,9 @@ func TestNobodyStartsAtAGiantsBoots(t *testing.T) {
 	}
 	for _, q := range b.Quests {
 		for i, s := range q.Steps {
+			if q.SceneOf(i) != "" {
+				continue // it starts in there, where only the set piece's own cast is
+			}
 			at, ok := q.StartsAt(i)
 			if !ok || at.In != quest.InKeep || at.At == nil {
 				continue
@@ -116,8 +119,9 @@ func TestNobodyStartsAtAGiantsBoots(t *testing.T) {
 					continue
 				}
 				if m.Place != nil && m.Place.In == quest.InKeep && m.Place.At != nil && giant(m.ID) {
-					// Nor one who holds what the step finds, as a bell's note.
-					if s.Find != nil && math.Hypot(at.At[0]-m.Place.At[0], at.At[2]-m.Place.At[2]) < 8 {
+					// Nor one who holds what the step finds, as a bell's note, or
+					// works at the wall it is on: one walks up to that.
+					if s.Find != nil && math.Hypot(at.At[0]-m.Place.At[0], at.At[2]-m.Place.At[2]) < 15 {
 						continue
 					}
 					away(q.ID+", step "+s.ID+", with "+m.ID, *at.At, *m.Place.At)

@@ -555,7 +555,7 @@ as in their files.
 | Skill | Twist | What it does | How to tell it |
 |---|---|---|---|
 | Burning Ground | Creeping Fire | Harm 8 a tick (4 without it); the circle crawls 1.5 blocks a second the way you faced | Arrowheads before it, small flames behind it |
-| | Popcorn | Harm 3 a tick, then 11 at once as it ends | Corn that hops higher and higher, then a big pop |
+| | Popcorn | Harm 3 a tick, then 10 at once as it ends | Corn that hops higher and higher, then a big pop |
 | Fire Ring | Hoop | Worn for 4 s: harm 4 a tick, and pushes 2 blocks | A thick hoop with flames at the waist |
 | | Rocket | The ring as it is, and you go 3 blocks up | A tall flame under the feet |
 | Flame Line | Fire Curtain | The line as it is, and it stops what enemies throw, a boss too | A wall of fire 3 blocks tall |

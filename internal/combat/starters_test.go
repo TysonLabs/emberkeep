@@ -19,7 +19,7 @@ import (
 var starterSums = map[progress.Type]string{
 	progress.SwordShield: "00379fa7375ea46b",
 	progress.Bow:         "8cc8d5ae0e05c7c5",
-	progress.FireStaff:   "b939de90898b0042",
+	progress.FireStaff:   "cdec64d25705a57a",
 	progress.EmberCenser: "71aa1c5bfab36be5",
 }
 
