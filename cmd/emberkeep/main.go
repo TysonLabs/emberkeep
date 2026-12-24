@@ -2699,12 +2699,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 
 		help := g.controlHelp()
-		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a slot   R brush size   C chip pieces off   B fighting mode"
+		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
 		if g.third {
-			tools = "Left click break   Right click place   1-8 or wheel pick a slot   R brush size   C chip pieces off   B fighting mode"
+			tools = "Left click break   Right click place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
 		}
 		if g.mode == fighting {
-			tools = "Left click swing   1 aim the shield slam (hold 1 and let go to use it): left click uses it, right click or Esc cancels   B build mode"
+			tools = "Left click attack   1-8 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   B build mode"
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"

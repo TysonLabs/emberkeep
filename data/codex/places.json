@@ -31,7 +31,7 @@
       "icon": "target",
       "chips": ["Arena"],
       "summary": "An arena with a target to practise on.",
-      "body": "A sandy arena with a dummy to practise on. Nothing here can hurt you. Press T to go home.",
+      "body": "A sandy arena with a dummy to practise on. Nothing here can hurt you. Press Tab and click Go home when you are done.",
       "unlock": {"type": "enter_place", "target": "grounds"},
       "locked_hint": "Your hearth can take you there.",
       "see_also": ["training_dummy", "place_hearth"],

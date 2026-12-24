@@ -1874,8 +1874,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   scales with the UI (checked at 100%, 150% and 300%). With the pointer
   free, a click on the Keeper Level opens Character and a click on the
   weapon opens Talents & Abilities; each has a tooltip.
-- **First play:** once on a computer, the line "You have 4 weapons! Press
-  P to open Character and try them." shows above the bar for 8 s
+- **First play:** once on a computer, the line "Your weapon is ready! Press U to
+  see all of your weapons." shows above the bar for 8 s, as soon as the
+  keeper has a weapon
   (`seen_weapons_cue` in settings.json, as the Sparring card is kept).
 - `-screenshot … -menu character`, `weapons`, `inventory` or `talents`
   takes a picture with a sample keeper and kit.

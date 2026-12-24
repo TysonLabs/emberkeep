@@ -523,8 +523,8 @@ func (g *game) openHearthMenu() {
 	}
 }
 
-// weaponsCueText is the first-play cue (#337).
-const weaponsCueText = "You have 4 weapons! Press P to open Character and try them."
+// weaponsCueText is the first-play cue (#337). It waits for the first weapon.
+const weaponsCueText = "Your weapon is ready! Press U to see all of your weapons."
 
 // weaponsCueTime is how long the cue shows, in seconds.
 const weaponsCueTime = 8.0
@@ -532,7 +532,7 @@ const weaponsCueTime = 8.0
 // weaponsCue says the first-play cue once on this computer, in play, and
 // keeps that it was said, as the Sparring card is kept (seenCard).
 func (g *game) weaponsCue() {
-	if g.settings.SeenWeaponsCue {
+	if g.settings.SeenWeaponsCue || g.unarmed() {
 		return
 	}
 	g.settings.SeenWeaponsCue = true

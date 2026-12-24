@@ -9,11 +9,21 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-Early development. You can walk, jump, swim and fly across generated land in
-hexagons, and break and place blocks. Blocks on your land and blueprints you
-save from your workshop are kept with the world; the workshop itself is not.
-There is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
-next.
+The newest release is 1.0.0. This branch is on the way to 2.5.0. One to four
+players on a family's own server can:
+
+- **Build** on their own land with half-metre blocks, down to pieces of 3 cm.
+- **Fight** with 16 weapons, each with its own skills and Twists, and mix their
+  skills with a friend's. A lantern calls the Old Keeper to help.
+- **Play quests:** 17 are in the game, from the first weapon to a whole castle of
+  sleepy giants. Eight more end the story and are being built.
+- **Run dungeons:** three Spring dungeons and the Nature Elemental's garden.
+- **Climb the Keep** in the middle of the world, with its wards, caverns, hidden
+  rooms and daily bounties.
+
+Seasons and the dragon are still to come. See the
+[roadmap](docs/roadmap.md) for what comes next, and
+[A playtest for a family](docs/playtest-family.md) for what to try first.
 
 ![A brick wall with a plank top and two windows, built on the player's own land, with the build bar below](docs/images/milestone-3b.png)
 
@@ -74,7 +84,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-quest-screen NAME` | With `-screenshot`: show a quest screen with quests made for pictures (#464): `objective`, `count`, `tick`, `talk`, `more`, `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`, `weapon`, `hall` (start in the Great Hall: `-x 896 -z 878 -y 376 -face 896,840`), `wakes` (Pip's hello to a new keeper), `lessons` (the four pictures), `any_order` (three steps at once), `lasting` (all that quests give for good: by the hearth, in the yard, and more at night) or `told` (the ring of light over the Keep) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
-| `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` `ember_censer`, or `herb_satchel` (#468). With `-aim 1` the picture shows its skill's aimed circle |
+| `-weapon ID` | With `-fight`: hold another weapon, by its file in `data/weapons`: `bow`, `storm_rod`, `war_drum` and so on. With `-aim 1` the picture shows its skill's aimed circle |
 | `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
@@ -205,9 +215,9 @@ texture. The sun and the shade of the land fall
 on it as they do on the world, and it casts a shadow of its own shape. Armour and weapons are separate sculpted pieces,
 because finding better-looking gear is a large part of the game.
 
-There are no items yet. For now, press M in third person, or while flying,
-to see the same character in three sets of gear: a starter tunic and hat, mid-game
-iron, and end-game ember-forged plate.
+The armour you wear ([Fighting](#fighting), Gear) does not show on your
+character yet; the weapon in your hand does. Press M in third person, or while flying, to see the same character in three sets of gear:
+a starter tunic and hat, mid-game iron, and end-game ember-forged plate.
 
 ![One voxel character in a starter tunic and hat, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 
@@ -408,8 +418,9 @@ change. The game starts in build mode.
   keeper has none: Pip says hello and shows four pictures, one for each
   short lesson. Pick any. **I know all this!** gives you all four at once.
 - **Fighting mode** puts the weapon you hold in your character's hands.
-  There are four starter weapons: the Sword & Shield, the Bow, the Fire
-  Staff and the Ember Censer. Press U for Weapons and press **Hold it**
+  There are 16. Pip's lessons give the four starter weapons: the Sword &
+  Shield, the Bow, the Fire Staff and the Ember Censer. Quests give the
+  other twelve. Press U for Weapons and press **Hold it**
   on one, anywhere outside a fight and outside a dungeon. The
   rest of this list is the Sword & Shield; the others are below it.
 - **Left click swings the sword.** This is the basic attack. It reaches
@@ -440,12 +451,21 @@ change. The game starts in build mode.
 - **The Herb Satchel** is not there from the start: the Gardener gives it to
   you at the end of the quest The Very Polite Weeds. Left click tosses three
   seeds, 10 blocks. 1 aims Tea Time: a teapot that mends everyone near it.
-- **Levels and Twists.** Beating creatures gives XP to you (your Keeper
+- **The others:** the Great Axe, the Spear and the Twin Daggers (melee); the
+  Crossbow, the Throwing Axes and the Sling (ranged); the Frost Staff, the
+  Storm Rod and the Stone Wand (magic); the Warding Bell and the War Drum
+  (support). Weapons (U) shows the shape of each and the quest that gives it.
+  Try any of them in the training grounds before you have it.
+- **Mixes.** Two skills that meet make something new: an arrow through a
+  Burning Ground catches fire. There are 17, to do alone or with a friend.
+- **The Old Keeper.** The lantern by your health fills in a dungeon. When it
+  is full, hold G: a kind old keeper comes to help.
+- **Levels and Twists.** Beating creatures and finishing quests gives XP to you (your Keeper
   Level) and to the weapon in your hand (its Weapon Level), up to level
   10. At weapon levels 3, 5, 7 and 9 you pick one of two Twists: each
   changes what one skill does. At 10 you pick a mastery, which makes one
-  skill grand. A few say "Coming soon!" for now. Levels 2, 4, 6 and 8 will bring new skills (coming
-  soon). Press K for Talents & Abilities: it shows what every level
+  skill grand. Levels 2, 4, 6 and 8 each bring a new skill: you have five,
+  and four of them go on the bar. Press K for Talents & Abilities: it shows what every level
   gives. Each weapon level makes that weapon hit 6% harder (and heal and
   ward 6% more, for the Ember Censer), and each
   Keeper Level gives 8 more health and 1% more damage with any weapon.
@@ -494,11 +514,10 @@ change. The game starts in build mode.
   Aiming a skill does not slow you.
 
 Other players see your sword and shield in fighting mode, and see your
-blows. The server works out what a blow lands on: a swing takes 10 health
-and a shield slam 25.
+blows. The server works out what a blow lands on. [Balance](docs/balance.md)
+says how the 16 weapons compare.
 
-Limits for now: the only thing to hit is the target in the training
-grounds. In first person you do not see your own character, only the
+Limits for now: in first person you do not see your own character, only the
 shapes on the ground. A game and a server of different versions cannot
 play together: update both.
 
@@ -543,6 +562,21 @@ game, and it is the way to the other places. Press Tab or Esc, or click
 - The Creature Workshop is not built yet: its row says "Soon".
 - The Guide does not open during a Sparring run, and a run that starts
   while it is open closes it.
+
+### Quests
+
+A quest is a small story with a gold mark that shows the way. Talk to who has
+the mark over them, and do what the line at the side of the screen says. Pip's
+four lessons come first and give you your weapons. Then Pip's stolen hat, a hungry
+Cook and five sleepy giants need help, and most quests give a new weapon.
+
+- Nobody can fail a quest. If you are stuck, a hint comes by itself.
+- Friends may do one together: a step that one of you does counts for all who
+  are there and on it.
+- The rewards are a weapon, things to build with, a memory of the Keep, and some
+  XP. Most XP comes from dungeons and the Keep.
+
+See [Quests](docs/quests.md).
 
 ### Dungeons
 
@@ -778,6 +812,8 @@ Start at the [documentation index](docs/README.md).
 - [Making a character](docs/models.md): make or change a character in a voxel editor.
 - [The playground](docs/playground.md): see a character on its own, and save sheets of pictures.
 - [Architecture](docs/architecture.md): technical decisions and the reasons for them.
+- [A playtest for a family](docs/playtest-family.md): one page, for an evening.
+- [Balance](docs/balance.md): how the weapons, parties and quests compare.
 - [Roadmap](docs/roadmap.md): milestones in build order.
 
 ## Licence

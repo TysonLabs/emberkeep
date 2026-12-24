@@ -309,6 +309,11 @@ func TestInventoryOpensTheHearth(t *testing.T) {
 func TestTheWeaponsCueShowsOnce(t *testing.T) {
 	g := fighter()
 	g.weaponsCue()
+	if g.said != "" || g.settings.SeenWeaponsCue {
+		t.Fatalf("with no weapon it says %q", g.said)
+	}
+	g.progress.Character.Unlock(progress.Bow)
+	g.weaponsCue()
 	if g.said != weaponsCueText || !g.settings.SeenWeaponsCue {
 		t.Fatalf("said %q, seen %v", g.said, g.settings.SeenWeaponsCue)
 	}

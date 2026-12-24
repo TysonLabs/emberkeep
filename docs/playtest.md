@@ -21,6 +21,17 @@ update. Worlds of 2.0.0 and later open in it and carry forward. An older game
 does not open a world that 2.5.0 has saved, so the server keeps the file as it was
 beside it (`world.emberkeep.bak-form20`).
 
+For an evening with children and adults, take the one-page
+[playtest for a family](playtest-family.md).
+
+- **Play the first quests with a new keeper.** They give far less XP than in 2.4.0
+  (1010 for the first 17, was 4640). Does a level still come often enough? Is there
+  a time when you do not know what makes you stronger?
+- **Take the weapon you like least into a dungeon.** The robots say that each does
+  its job as well as its family's first ([Balance](balance.md)). Do you agree?
+  Changed: Big Wind-Up, Up You Go, Leapfrog, Static Socks, Grand Parade, Sticky Jam, and all
+  of the Herb Satchel's Twists but One for the Road.
+
 The eight quests that end the story are written, and none is offered yet
 ([what each lacks](quests/needs-2.5.md)). Each adds what to try here as it is.
 
@@ -563,8 +574,8 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
   Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
-- **First play.** On a new computer, a line says "You have 4 weapons!
-  Press P to open Character and try them." once.
+- **First play.** On a new computer, a line says "Your weapon is ready!
+  Press U to see all of your weapons." once, when you have your first one.
 - **The Bow's draw** (#341). Pick the Bow. Hold left click to draw: a
   cream and gold bar under the middle of the screen fills, and you walk
   more slowly. Let go to shoot. A quick tap shoots a light arrow; a full
