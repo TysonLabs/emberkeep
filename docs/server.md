@@ -55,7 +55,8 @@ A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),
-all at once (#461). Protocol 28: building in fine detail (#459), with new messages
+all at once (#461). A server refuses a weapon type its keeper has not unlocked,
+and a new keeper still starts with the four basic ones ([the switch](quests.md#a-new-keepers-first-weapon)). Protocol 28: building in fine detail (#459), with new messages
 `PlaceFitting`, `TakeFitting`, `Paint`, `Cell` and `StepAside`, `Mirror` on
 `Stamp`, `Undo` and `Redo` on a player's own land, and chunk forms 5 and 6,
 which an older game cannot read. The server tells an edit of one block as that
@@ -97,10 +98,11 @@ the world's height cannot play together. Protocol 13 added `Weak` on `Hurt` (#34
 boss's glow did double harm. It adds `Draw` on `Strike` (#341): how long,
 in ms, the Bow's arrow was drawn; the server sets the arrow's harm and
 speed from it (`combat.Drawn`) and looses it at the end of the clip's
-wind-up. And it adds `Patch` on `Spot`: a Sticky Rain patch, drawn with
-no rain of arrows. Protocol 12 added `Progress`, `PickPerk` and `PickMastery`
-(#322): the server keeps each keeper's Season 1 levels, XP, perks and
-mastery, and tells them when they join, after a pick and after each gain.
+wind-up. And it adds `Patch` on `Spot`: a bare circle on the ground, drawn
+with no rain of arrows. Protocol 12 added `Progress`, `PickPerk` and `PickMastery`
+(#322): the server keeps each keeper's Season 1 levels, XP and picks,
+and tells them when they join, after a pick and after each gain. The two picks
+are answered and keep nothing since the Twists (`PickTwist`, #477).
 It also adds the starter weapon families (#321): `SetWeapon` and
 `Wielded`, the weapon on `Player`, `Family` and `Point` on `Blow`, `Point`
 on `Strike`, and `Shot`, `ShotEnded`, `Spot` and `Mended` for arrows and
@@ -244,7 +246,7 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - It holds each player's blueprints, with their names, what each player
   has built in their workshop, and each player's own painted blocks (My
   Blocks), each player's build bar, and each keeper's Season 1 progress:
-  keeper and weapon levels, XP, perks and mastery (#322), and each
+  keeper and weapon levels, XP, Twists and mastery (#322, #477), and each
   keeper's gear: what they wear, their backpack, materials, ember
   essence, fragments and embers (#323), and the dungeons each keeper has
   cleared and the challenges they have done (#324), and whether their

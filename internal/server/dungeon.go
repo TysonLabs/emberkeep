@@ -48,7 +48,7 @@ const dungeonBase = 1 << 24
 func dungeonIn(run int) int { return dungeonBase + run }
 
 // inDungeon says whether a world number is a dungeon run's.
-func inDungeon(in int) bool { return in >= dungeonBase }
+func inDungeon(in int) bool { return in >= dungeonBase && !inScene(in) }
 
 // The times of a dungeon run, in seconds.
 const (

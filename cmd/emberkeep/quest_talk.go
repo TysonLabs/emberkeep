@@ -70,15 +70,11 @@ func (g *game) openTalk(e proto.TalkOpened) {
 		q.bubbles = append(q.bubbles, questBubble{who: who, lines: lines, over: e})
 		return
 	}
-	if q.talk != nil {
-		// The game may have gone on to the talk an answer leads to before
-		// the server said so.
-		if q.talk.of.Quest != e.Quest || q.talk.of.Talk != e.Talk {
-			q.waiting = append(q.waiting, e)
-		}
-		return
+	// The server has one talk open at a time: this is the one now. Told of
+	// the one being read, the keeper reads on.
+	if q.talk == nil || q.talk.of != e {
+		q.talk = &questTalk{of: e, talk: t}
 	}
-	q.talk = &questTalk{of: e, talk: t}
 }
 
 // talkOpen says whether a talk has the screen. It waits while the keeper is
@@ -133,7 +129,7 @@ func (g *game) pressTalk(k questKey) {
 	case k.answer >= 1 && k.answer <= len(answers):
 		c := answers[k.answer-1]
 		g.tell(proto.TalkAct{Act: proto.TalkAnswer, Who: t.of.Who, Quest: t.of.Quest, Talk: t.of.Talk, Choice: c.ID})
-		g.nextTalk(c.Then)
+		g.closeTalk() // the server opens the talk it leads to
 	case k.next && t.after() >= 0:
 		t.at, t.age = t.after(), 0
 	case k.next && len(answers) == 0:
@@ -148,28 +144,14 @@ func (g *game) skipTalk() {
 		return
 	}
 	g.tell(proto.TalkAct{Act: proto.TalkEnd, Who: t.of.Who, Quest: t.of.Quest, Talk: t.of.Talk})
-	g.nextTalk("")
+	g.closeTalk()
 }
 
-// nextTalk goes to the talk that follows, then, or to one that waits.
-func (g *game) nextTalk(then string) {
-	q := &g.quests
-	old := q.talk.of
-	q.talk = nil
-	if then != "" {
-		old.Talk = then
-		g.openTalk(old)
-	}
-	for q.talk == nil && len(q.waiting) > 0 {
-		e := q.waiting[0]
-		q.waiting = q.waiting[1:]
-		if e.Quest != old.Quest || e.Talk != old.Talk {
-			g.openTalk(e)
-		}
-	}
-	if q.talk == nil {
-		g.settle() // the click that ended it is not also a blow
-	}
+// closeTalk takes the talk off the screen. The click that ended it is not
+// also a blow.
+func (g *game) closeTalk() {
+	g.quests.talk = nil
+	g.settle()
 }
 
 // passTalk lets dt seconds pass for the talk and the small bubbles.
@@ -392,7 +374,7 @@ func (s *scene) drawQuestBubble(g *game, cam *flycam.Camera) {
 		tail = r.X >= hudMargin && r.X+r.W <= k.W()-hudMargin && r.Y >= hudMargin+questLineTall && r.Y+r.H < fightBandTop(k.H())-40
 	}
 	if !tail {
-		r.X, r.Y = (k.W()-r.W)/2, ui.PromptAbove(fightBandTop(k.H()), r.W, k.W()).Y-12-barGap-r.H-40
+		r.X, r.Y = (k.W()-r.W)/2, ui.PromptAbove(fightBandTop(k.H()), r.W, k.W()).Y-barGap-r.H
 	}
 	body, edge := fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha)
 	k.Box(r, body, edge, ui.BorderWidth)

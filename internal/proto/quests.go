@@ -182,9 +182,10 @@ func (SceneState) event()  {}
 
 // PickTwist asks to pick Twist Choice (1 or 2) of place At of a weapon
 // type, or with At progress.TwistMastery its mastery Choice, in place of
-// the pick before. It is refused as PickPerk is, before the weapon reaches
-// that place's level unless an old perk's free pick is open
-// (progress.Character.TwistOpen). The server answers with a Progress
+// the pick before. It is refused while the keeper fights or is in a
+// Sparring run, before the weapon reaches that place's level unless an old
+// perk's free pick is open (progress.Character.TwistOpen), and, in place of
+// another pick, away from a hearth. The server answers with a Progress
 // either way.
 type PickTwist struct {
 	Type   progress.Type

@@ -83,6 +83,7 @@ type blow struct {
 	yaw    float64
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up
+	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
 }
 
 // The target to practise on.
@@ -130,25 +131,27 @@ func (s *Server) meet(p *player) {
 			if o.fighting {
 				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
 			}
-			tellOutfit(p, o)
+			s.tellOutfit(p, o)
 			s.tellStates(p, o)
 			o.out = append(o.out, p.shown())
 			if p.fighting {
 				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
 			}
-			tellOutfit(o, p)
+			s.tellOutfit(o, p)
 			s.tellStates(o, p)
+			s.tellCharm(p, o)
+			s.tellCharm(o, p)
 		}
 	}
 	for _, t := range s.things {
-		// A ward's creatures are told to the keepers near it (#443).
-		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil) {
+		// A ward's creatures are told to the keepers near it (#443), and a
+		// quest's to those in its fight (#462).
+		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil && t.run.quest == nil) {
 			p.out = append(p.out, t.said())
-			if s.now < t.pinUntil {
-				p.out = append(p.out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
-			}
+			p.out = append(p.out, s.thingStates(t)...)
 		}
 	}
+	s.tellStanding(p)
 }
 
 // tellStates gives dst the timed combat states src has now. Their original
@@ -160,6 +163,7 @@ func (s *Server) tellStates(dst, src *player) {
 	if src.ward > 0 && s.now < src.wardUntil {
 		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
 	}
+	dst.out = append(dst.out, s.partStates(src)...) // #480
 }
 
 // stance takes a player's weapon out, or puts it away.
@@ -176,11 +180,14 @@ func (s *Server) stance(p *player, fighting bool) {
 
 // strike starts a player's blow.
 func (s *Server) strike(p *player, r proto.Strike) {
+	if !p.char.Hand.Built() {
+		return // bare hands strike nothing (#466)
+	}
 	// The combo step (#235, #243) picks the blow: slash up has the basic
 	// attack's harm, reach and shape, and the finisher the finisher
 	// block's (fluidity.json).
 	f := fluidity.Tuned()
-	w := s.weaponOf(p.char.Hand)
+	w := s.held(p)
 	skill := w.Blow(r.Skill, r.Combo, f)
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || !finite(r.Points[0][:]...) || !finite(r.Points[1][:]...) || len(p.blows) >= maxBlows {
 		return
@@ -188,12 +195,10 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if !s.onBar(p, r.Skill) {
 		return // a skill not unlocked, or not on the bar (#371)
 	}
-	_, mastered := p.char.Mastered(s.tuning(), w.Kind)
-	skill = combat.Perked(w, skill, r.Skill, r.Combo, s.bonus(p, w.Kind), mastered) // #322
-	skill = combat.Stronger(skill, s.gearStats(p).Damage)                           // #323
-	skill = s.levelled(p, skill, w.Kind)                                            // #367
-	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
-	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
+	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
+	skill = s.levelled(p, skill, w.Kind)                  // #367
+	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
+	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
 		// spot at_self or a strip is put at the body as it lands (#371).
@@ -253,7 +258,7 @@ func (s *Server) dropBlows(p *player) {
 	s.lower(p)
 	if p.down {
 		s.unward(p)
-		p.parts = keeperParts{} // and what the shared parts gave them (#480)
+		s.fallen(p) // and what the shared parts gave them (#480)
 	}
 }
 
@@ -272,6 +277,7 @@ func (s *Server) Tick(dt float64) {
 	s.dungeonTick()
 	s.wardTick()    // the Keep's wards (#443)
 	s.keepDayTick() // the Keep's day: new bounties, chests full again (#451)
+	s.questTick()   // the quests (#462)
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -290,7 +296,8 @@ func (s *Server) Tick(dt float64) {
 	s.flyShots()
 	s.tickSpots()
 	s.tickBurns()
-	s.tickParts() // the shared skill parts (#480)
+	s.tickParts()  // the shared skill parts (#480)
+	s.tickCharms() // what keepsakes do (#466)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
@@ -306,6 +313,7 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	s.questStrike(p, b) // a quest's things that want a blow (#462)
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}

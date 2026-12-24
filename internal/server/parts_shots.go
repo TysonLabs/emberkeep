@@ -26,11 +26,12 @@ type home struct {
 // mark is where a shot stuck (combat.Stick): in a creature, or in the
 // ground or a wall.
 type mark struct {
-	in    int
-	by    *player
-	at    [3]float64
-	on    *thing
-	until float64
+	shot        *shot // the one that stuck
+	in          int
+	by          *player
+	at          [3]float64
+	on          *thing
+	from, until float64
 }
 
 // homeNear is how near its user a shot is home, in blocks, and homeMost
@@ -63,29 +64,56 @@ func toward(from, to [3]float64) (dir [3]float64, d float64) {
 // way dir says at most reach blocks, and tells its world. It does not put
 // it with the others: one that starts while they fly waits in flights.
 func (s *Server) startShot(p *player, in int, k *combat.Skill, f progress.Type, n int, from, dir [3]float64, reach, when float64) *shot {
+	o := &shot{in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when}
+	s.tellShot(o, reach)
+	return o
+}
+
+// tellShot gives a shot that starts its number, and tells its world.
+func (s *Server) tellShot(f *shot, reach float64) {
+	sh := f.skill.Shot
 	s.lastID++
-	s.tellIn(in, nil, proto.Shot{ID: s.lastID, Who: p.number, Family: f, Skill: n, From: from, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when})
-	return &shot{id: s.lastID, in: in, by: p, skill: k, family: f, n: n, from: from, dir: dir, pos: from, at: when, last: when}
+	f.id = s.lastID
+	f.said = proto.Shot{ID: f.id, Who: f.by.number, Family: f.family, Skill: f.n, From: f.from, Dir: f.dir, Speed: sh.Speed, Range: reach, At: f.at,
+		Mends: sh.Mend > 0, Width: sh.Width, Twist: twistLook(f.skill)}
+	s.tellIn(f.in, nil, f.said)
+}
+
+// turnShot makes a shot go on another way from where it is, as a skill k,
+// and tells its world how it turned and from which creature. The shot
+// that goes on waits in flights.
+func (s *Server) turnShot(f *shot, how int, t *thing, k *combat.Skill, dir [3]float64, reach, when float64) *shot {
+	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: when, last: when, said: f.said}
+	o.turn = &proto.ShotTurned{ID: f.id, How: how, Pos: f.pos, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when}
+	if t != nil {
+		o.turn.Thing = t.id
+	}
+	s.tellIn(f.in, nil, *o.turn)
+	s.parts.flights = append(s.parts.flights, o)
+	return o
 }
 
 // afterShot is what a shot does where it stopped: it hops to the next
-// enemy, turns home, or sticks.
-func (s *Server) afterShot(f *shot) {
+// enemy, turns home, or sticks. It says whether it was one of these, and
+// told its world so.
+func (s *Server) afterShot(f *shot) bool {
 	sh := f.skill.Shot
 	if f.home != nil {
-		return
+		return false
 	}
 	when := min(s.now, f.at+f.gone/sh.Speed)
 	switch {
-	case sh.Hops != nil && f.on != nil && s.hop(f, when):
+	case sh.Hops != nil && f.on != nil:
+		return s.hop(f, when)
 	case sh.Returns:
 		k := *f.skill
 		c := *sh
-		c.Far = 0
 		k.Shot = &c
-		s.turnHome(f.by, f.in, &k, f.family, f.n, f.pos, when, &home{hits: map[*thing]int{}, most: 1})
+		return s.turnHome(f, &k, when, &home{hits: map[*thing]int{}, most: 1})
 	case sh.Sticks != nil:
-		s.parts.marks = append(s.parts.marks, &mark{in: f.in, by: f.by, at: f.pos, on: f.on, until: when + sh.Sticks.Seconds})
+		m := &mark{shot: f, in: f.in, by: f.by, at: f.pos, on: f.on, from: when, until: when + sh.Sticks.Seconds}
+		s.parts.marks = append(s.parts.marks, m)
+		s.tellIn(f.in, nil, m.stuck())
 		// The oldest goes when there are too many.
 		more := -sh.Sticks.Most
 		for _, m := range s.parts.marks {
@@ -96,11 +124,14 @@ func (s *Server) afterShot(f *shot) {
 		s.parts.marks = keepIf(s.parts.marks, func(m *mark) bool {
 			if m.by == f.by && more > 0 {
 				more--
+				s.unmark(m)
 				return false
 			}
 			return true
 		})
+		return true
 	}
+	return false
 }
 
 // hop sends a shot on from the enemy it hit to the nearest one it has not
@@ -127,24 +158,22 @@ func (s *Server) hop(f *shot, when float64) bool {
 	}
 	k := *f.skill
 	c := *k.Shot
-	c.Range, c.Far = h.Reach+next.girth+1, 0
+	c.Range = h.Reach + next.girth + 1
 	k.Shot = &c
 	dir, _ := toward(f.pos, chest(next.pos))
-	o := s.startShot(f.by, f.in, &k, f.family, f.n, f.pos, dir, c.Range, when)
-	o.hit = hit
-	s.parts.flights = append(s.parts.flights, o)
+	s.turnShot(f, proto.ShotHops, f.on, &k, dir, c.Range, when).hit = hit
 	return true
 }
 
-// turnHome starts a shot's way back to its user.
-func (s *Server) turnHome(p *player, in int, k *combat.Skill, f progress.Type, n int, from [3]float64, when float64, h *home) {
-	dir, d := toward(from, chest(p.pos))
-	if d <= homeNear || p.in != in {
-		return
+// turnHome starts a shot's way back to its user from where it is, as a
+// skill k, and says whether there is a way to go.
+func (s *Server) turnHome(f *shot, k *combat.Skill, when float64, h *home) bool {
+	dir, d := toward(f.pos, chest(f.by.pos))
+	if d <= homeNear || f.by.in != f.in {
+		return false
 	}
-	o := s.startShot(p, in, k, f, n, from, dir, d, when)
-	o.home = h
-	s.parts.flights = append(s.parts.flights, o)
+	s.turnShot(f, proto.ShotReturns, f.on, k, dir, d, when).home = h
+	return true
 }
 
 // flyHome moves a shot on its way back to where its user is now, and says
@@ -159,7 +188,8 @@ func (s *Server) flyHome(f *shot) bool {
 		}
 		dir, d := toward(f.pos, chest(f.by.pos))
 		if d <= homeNear {
-			return s.endShot(f)
+			s.tellIn(f.in, nil, proto.ShotTurned{ID: f.id, How: proto.ShotCaught, Pos: f.pos, At: s.now})
+			return true
 		}
 		step := min(left, shotStep, d)
 		from, to, gone := f.pos, f.pos, f.gone
@@ -205,7 +235,11 @@ func (s *Server) recall(p *player, b blow) {
 		if m.by != p || m.in != p.in {
 			return true
 		}
-		s.turnHome(p, m.in, &k, b.family, b.n, m.at, b.lands, h)
+		f := *m.shot
+		f.pos, f.on, f.family, f.n = m.at, m.on, b.family, b.n
+		if !s.turnHome(&f, &k, b.lands, h) {
+			s.unmark(m)
+		}
 		return false
 	})
 	s.takeFlights()
@@ -382,14 +416,14 @@ func (p *player) fronts(t *thing, pos [3]float64, arc, reach float64) bool {
 
 // lobMet ends one thrown shot of a creature's attack, the one onto its
 // i-th further ground (-1 its first), where something met it. When it was
-// the last, the attack is over and its ground fades (Cancelled). Games
-// cannot be told that one of several is gone.
+// the last, the attack is over and its ground fades (Cancelled).
 func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) {
 	b := t.brain
 	area := &b.area
 	if i >= 0 {
 		area = &b.more[i]
 	}
+	s.tellThing(t, proto.LobStopped{Thing: t.id, By: c.by.number, Back: c.shots.Does == combat.ShotTurn, Pos: chest(pos), At: at, Ground: area.At})
 	left := 0
 	for _, a := range append([]combat.Area{b.area}, b.more...) {
 		if a.Form != noGround {
@@ -414,6 +448,7 @@ func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) 
 		}
 		k := &c.by.parts
 		k.caught, k.caughtHarm = min(c.shots.Most, k.caught+1), c.shots.Harm
+		s.status(c.by, proto.StatusKeeps, c.by.number, float64(k.caught), 0)
 	}
 }
 
@@ -438,6 +473,7 @@ func (s *Server) loose(p *player, b blow) {
 	if n == 0 {
 		return
 	}
+	s.status(p, proto.StatusKeeps, p.number, 0, 0)
 	var near []*thing
 	for _, t := range s.things {
 		if s.mayHurt(p, t, b.lands) && flat(t.pos, p.pos) <= sentRange {

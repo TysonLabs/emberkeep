@@ -282,7 +282,12 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 		if !w.still {
 			p[1] += 0.08 * math.Sin(w.t*2.6+float64(i)*1.7)
 		}
-		rl.DrawCube(at(p), 0.14, 0.14, 0.14, questInk['G'])
+		size := float32(0.3)
+		if w.bright {
+			size = 0.42
+		}
+		rl.DrawCubeWires(at(p), size+0.06, size+0.06, size+0.06, questInk['b'])
+		rl.DrawCube(at(p), size, size, size, questInk['G'])
 	}
 	rl.DrawRenderBatchActive()
 }
@@ -352,33 +357,33 @@ func (s *scene) drawQuestMarks(g *game, cam *flycam.Camera) {
 	if !t.on || g.busy() || g.inMenu() || cam == nil {
 		return
 	}
-	art := "star"
+	art, or := "star", ""
 	if o, ok := g.objective(); ok {
-		art = stepPicture(o.step)
+		art, or = o.step.Icon, o.step.Kind
 	}
 	p := g.player.Pos
 	metres := int(math.Hypot(math.Hypot(t.goal[0]-p[0], t.goal[2]-p[2]), t.goal[1]-p[1]) / 2)
 	switch {
 	case t.leads && !t.seen:
-		s.drawPin(s.pinOf(cam, t.lead), "go", metres, g)
+		s.drawPin(s.pinOf(cam, t.lead), "go", "", metres, g)
 	case t.seen || g.flying || t.path != nil && t.path.done && t.at >= len(t.path.way)-4:
 		// In sight; or the way ends here, and the pin shows where the
 		// place is after all.
-		s.drawPin(s.pinOf(cam, g.markTop(t.goal)), art, metres, g)
+		s.drawPin(s.pinOf(cam, g.markTop(t.goal)), art, or, metres, g)
 	case t.path == nil || !t.path.done:
 		// The way is being worked out: no pin that could mislead.
 	default:
 		// Off the way, or its next bend is out of sight: the trail leads.
 		m := t.path.way[min(t.at+4, len(t.path.way)-1)].middle()
 		m[1] += 1.6
-		s.drawPin(s.pinOf(cam, m), "go", metres, g)
+		s.drawPin(s.pinOf(cam, m), "go", "", metres, g)
 	}
 }
 
 // drawPin draws a gold pin with a picture in it: a square with a point down
 // to its place, or at the edge of the screen one that points outwards. Under
 // it stands how far the place is, in metres.
-func (s *scene) drawPin(p questPin, art string, metres int, g *game) {
+func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 	k := s.hud
 	sc := k.Scale()
 	bob := float32(0)
@@ -407,7 +412,7 @@ func (s *scene) drawPin(p questPin, art string, metres int, g *game) {
 	point(0, 14, ui.WarmGold)
 	k.Box(r, ui.WarmGold, ui.Cream, 1)
 	k.Box(r.Inset(4), ui.PanelRaised, ui.PanelRaised, 1)
-	drawQuestPicture(k, art, r.X+4, r.Y+4, pinSide-8, 1, 1)
+	s.drawQuestArt(g, art, or, r.X+4, r.Y+4, pinSide-8, 1)
 	if metres >= 5 {
 		words := fmt.Sprintf("%d m", metres)
 		wx := cx - k.Measure(words, ui.Small, ui.Strong)/2
@@ -475,7 +480,7 @@ func (s *scene) drawObjective(g *game) {
 	}
 	k.Box(r, ui.Panel, edge, width)
 	k.Box(ui.Rect{X: ix, Y: iy, W: questLineIcon, H: questLineIcon}, ui.PanelRaised, ui.PanelRaised, 1)
-	drawQuestPicture(k, stepPicture(o.step), ix+4, iy+4, questLineIcon-8, 1, 1)
+	s.drawQuestArt(g, o.step.Icon, o.step.Kind, ix+4, iy+4, questLineIcon-8, 1)
 	ink := ui.Text
 	if done {
 		ink = ui.Good

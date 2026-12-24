@@ -8,7 +8,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -65,11 +64,13 @@ type rpgView struct {
 	// and the menu it opens. Otherwise that same release can use a control
 	// under the button in the newly drawn menu.
 	waitDraw bool
-	gear     gearView   // Inventory's slot filter and page
-	skills   skillsView // the weapon Talents & Abilities shows
+	gear     gearView    // Inventory's slot filter and page
+	weapons  weaponsView // the type Weapons shows
+	skills   skillsView  // the weapon Talents & Abilities shows
 	// stripKeeper and stripWeapon are the HUD strip's parts as last drawn:
 	// what a click on the strip finds.
 	stripKeeper, stripWeapon ui.Rect
+	stripCharm               ui.Rect // the charm's button beside it (charms.go), empty for none
 }
 
 // rpgDraws says whether the open RPG menu draws this frame. A menu opened
@@ -264,6 +265,9 @@ func (g *game) hudClick(x, y, w, h float32) bool {
 	case keeper.Has(x, y):
 		g.openRPG(rpgCharacter)
 		return true
+	case g.rpg.stripCharm.W > 0 && g.rpg.stripCharm.Has(x, y):
+		g.useCharm() // #466
+		return true
 	case weapon.Has(x, y):
 		g.openRPG(rpgTalents)
 		return true
@@ -274,7 +278,7 @@ func (g *game) hudClick(x, y, w, h float32) bool {
 // drawMicroBar draws the bar's buttons on a dark panel: each its
 // picture, its key in a cap at its foot, and its name under it (in a
 // narrow window, in a tooltip only); a gold edge while its menu is open.
-// A soft gold dot at the top left marks Talents & Abilities while a perk
+// A soft gold dot at the top left marks Talents & Abilities while a Twist
 // or mastery waits, and Inventory after gear was found.
 func (s *scene) drawMicroBar(g *game) {
 	k := s.hud
@@ -398,7 +402,7 @@ const promptStripWide = 160
 
 // stripWeapon is the weapon pill's words: "Bow · Lv 6".
 func stripWeapon(c progress.Character, f progress.Type) string {
-	return fmt.Sprintf("%s · Lv %d", combat.Of(f).Name, c.Weapons[f].Level)
+	return handWords(c, f)
 }
 
 // stripAt gives the HUD strip's box: above the player's health in
@@ -438,6 +442,7 @@ func (s *scene) drawStrip(g *game) {
 	f := g.inHand()
 	r := g.stripAt(k, k.W(), k.H())
 	keeper, weapon := stripParts(k, r, c, f)
+	s.charmPill(g, r)                                     // #466
 	g.rpg.stripKeeper, g.rpg.stripWeapon = keeper, weapon // for hudClick
 	k.Box(r, fadedBy(ui.Panel, 0.85), fadedBy(ui.Border, 0.8), 1)
 	mx, my, _ := k.Pointer()
@@ -464,7 +469,7 @@ func (s *scene) drawStrip(g *game) {
 	pill(k, weapon.X, weapon.Y, stripWeapon(c, f), false)
 	if !g.inMenu() {
 		k.Tooltip(keeper, fmt.Sprintf("Keeper Level %d", c.Level), "Click for your Character (P).")
-		k.Tooltip(weapon, fmt.Sprintf("%s Level %d", combat.Of(f).Name, c.Weapons[f].Level), "Click for Talents & Abilities (K).")
+		k.Tooltip(weapon, handWords(c, f), "Click for Talents & Abilities (K).")
 	}
 }
 

@@ -25,6 +25,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -97,7 +98,11 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		if name == "" {
 			name = "Player"
 		}
-		if link, err = client.Local(s, proto.Hello{Version: proto.Version, Name: name, Key: localKey}); err != nil {
+		hello := proto.Hello{Version: proto.Version, Name: name, Key: localKey}
+		if err := skipToQuest(s, hello, quest.Built()); err != nil { // -quest (queststart.go)
+			return nil, none, nil, nil, err
+		}
+		if link, err = client.Local(s, hello); err != nil {
 			return nil, none, nil, nil, err
 		}
 	} else {
@@ -170,8 +175,9 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 
 // other is another player on the server, as this game shows them.
 type other struct {
-	fighting bool          // their weapon is out
-	weapon   progress.Type // the family of what they hold (#321)
+	fighting bool            // their weapon is out
+	weapon   progress.Type   // the family of what they hold (#321)
+	twists   progress.Twists // on their weapon, from Outfit (#477)
 
 	name   string
 	pos    [3]float64 // where the server last said their feet are
@@ -285,6 +291,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
+		if g.typesHear(e) {
+			continue // charms, and the offer of a first weapon (#466)
+		}
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot
@@ -388,8 +397,13 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o := g.others[e.Who]; o != nil {
 				o.weapon = e.Family
 			}
+		case proto.Outfit:
+			if o := g.others[e.Who]; o != nil {
+				o.twists = e.Twists
+			}
 		case proto.Gone:
 			delete(g.others, e.Who)
+			delete(g.parts.keepers, e.Who)
 		case proto.Stanced:
 			if o := g.others[e.Who]; o != nil {
 				o.fighting = e.Fighting
@@ -397,7 +411,11 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Blow:
 			// The other player's body does the blow. What it lands on is
 			// the server's to say.
-			if o, s := g.others[e.Who], combat.Of(e.Family).Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
+			o := g.others[e.Who]
+			if o == nil {
+				break
+			}
+			if s := combat.Of(e.Family).Twisted(o.twists).Blow(e.Skill, e.Combo, fluidity.Tuned()); s != nil {
 				o.fighting, o.weapon = true, e.Family
 				o.startBlow(e, s)
 				g.previewCast(e.Who, e.Seed, e.Point, s)
@@ -420,7 +438,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				named, differs = nil, false
 				g.sparReset()
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
-				g.guards, g.wards = nil, nil
+				g.guards, g.wards, g.parts = nil, nil, partsSeen{}
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:
@@ -453,7 +471,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
 		default:
-			if !g.questHears(e) && !g.partyHears(e) && !g.dungeonHears(e) {
+			if !g.questHears(e) && !g.partsHear(e) && !g.partyHears(e) && !g.dungeonHears(e) {
 				g.sparHears(e)
 			}
 		}

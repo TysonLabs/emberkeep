@@ -7,7 +7,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -350,8 +349,10 @@ func (s *scene) drawMemberCard(r ui.Rect, m proto.PartyKeeper, same bool) {
 		name += " (you)"
 	}
 	k.Label(nx, r.Y+8, name, ui.Body, ui.Strong, ui.Cream)
-	k.Icon(nx, r.Y+r.H-26, 18, weaponIcon(m.Weapon), ui.Gold)
-	words := combat.Of(m.Weapon).Name
+	if m.Weapon.Built() {
+		k.Icon(nx, r.Y+r.H-26, 18, weaponIcon(m.Weapon), ui.Gold)
+	}
+	words := weaponName(m.Weapon)
 	if l := gear.LineOf(m.Weapon); l >= 0 && l < gear.Cloth {
 		words += " · " + lineWords[l]
 	}
@@ -394,7 +395,9 @@ func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 			ink = ui.TextDim
 		}
 		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, fadedBy(ui.Panel, 0.8), fadedBy(ui.Border, 0.8), 1)
-		k.Icon(x+8, y+6, 20, weaponIcon(m.Weapon), ui.Gold)
+		if m.Weapon.Built() {
+			k.Icon(x+8, y+6, 20, weaponIcon(m.Weapon), ui.Gold)
+		}
 		k.Label(x+36, y+5, m.Name, ui.Body, ui.Strong, ink)
 		bar := ui.Rect{X: x + 36, Y: y + 5 + float32(ui.Body) + 4, W: friendBarWide, H: 8}
 		k.Box(bar, ui.Well, ui.Ground, 1)

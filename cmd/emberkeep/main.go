@@ -143,7 +143,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -177,6 +177,7 @@ func main() {
 	flag.BoolVar(&benchStill, "bench-still", false, "with -bench: keep the camera where it starts (-x, -z, -face, -pitch) instead of flying, for example on a far plot looking at the Keep (#369 K4)")
 	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium, high or ultra, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
+	questFlags()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -189,6 +190,7 @@ func main() {
 			os.Exit(2)
 		}
 	}
+	mustQuestFlags(joinAddr)
 	// With no -x or -z the player stands where the server says.
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
@@ -401,6 +403,7 @@ type game struct {
 	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
 	regrow carving.Regrow // the carved ground growing back (#203)
 	drawn  look           // the look the world is drawn in
+	charms charmsSeen     // what keepsakes do (charms.go, #466)
 	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
 	found  codex.Found    // the Codex entries the player has found, this game
 	stats  stats          // what the player has done, this game
@@ -561,6 +564,7 @@ type game struct {
 	flights   map[int]*flight
 	spots     []proto.Spot
 	blowSpots []blowSpot
+	parts     partsSeen // the shared skill parts (parts.go, #480)
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
@@ -1017,6 +1021,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	if share := g.guardShare(); share > 0 && (in.AttackShare == 0 || share < in.AttackShare) {
 		in.AttackShare = share // and while the shield is raised (#371 S3)
 	}
+	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))
@@ -1047,9 +1052,11 @@ func (g *game) tick(in physics.Input) {
 	g.from = g.to
 	before, rolling := g.player.Pos, g.player.Rolling() > 0
 	if g.stepping.On() {
+		in.Hop = g.stepping.Hop() // a move that goes up (#480)
 		in.Push[0], in.Push[1] = g.stepping.Advance(physics.Tick)
 		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
 	}
+	in.Solids = g.solids() // the raised things a skill put up (#480)
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
@@ -2128,6 +2135,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					}
 				}
 			}
+			if free && rl.IsKeyPressed(charmKey) && !g.inMenu() {
+				g.useCharm() // #466
+			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
@@ -2351,7 +2361,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			seen = g.impact.Shaken(g.cam, fieldOfView)
 		}
 		g.glows.Pass(float64(rl.GetFrameTime()))
-		glow.Shine(g.glows.Shown())
+		glow.Shine(g.charmLamps(g.glows.Shown(), sc.day.tint))
+		sc.charms = g.passCharms(float64(rl.GetFrameTime())) // #466
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
 		sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
@@ -2532,7 +2543,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
 				g.toggleGuide() // -workshop -demo shows the Guide at the workshop
 			}
-			if settled == screenshotFrames-1 && menuDemo != "" {
+			if settled == menuFrame(menuDemo) {
 				showMenu(g, menuDemo)
 				if menuDemo == "smalldone" {
 					sc.settle()
@@ -2610,7 +2621,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
 		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here(), placeLine(g.land, g.at.realm, g.player.Pos)), 12, debugY+96, 18, rl.RayWhite)
 		rl.DrawText(sc.detail.line(), 12, debugY+120, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}

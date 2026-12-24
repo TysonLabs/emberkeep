@@ -8,6 +8,9 @@ import (
 	"strings"
 )
 
+// MaxHitSkill is the last skill a Hit may name: the cast bar's fourth.
+const MaxHitSkill = 4
+
 // faults keeps the first fault found.
 type faults struct{ err error }
 
@@ -50,6 +53,12 @@ func (q *Quest) check() error {
 	f.id("icon", q.Icon)
 	for i, id := range q.Needs.Quests {
 		f.id(fmt.Sprintf("needs.quests[%d]", i+1), id)
+	}
+	for i, id := range q.Needs.Any {
+		f.id(fmt.Sprintf("needs.any[%d]", i+1), id)
+	}
+	if len(q.Needs.Any) == 1 {
+		f.bad("needs.any", "one quest: put it in needs.quests")
 	}
 	f.count("needs.level", q.Needs.Level, 0, 99)
 	f.add(weapon("needs.weapon", q.Needs.Weapon))
@@ -185,6 +194,12 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 	f.add(text(at+".hints.nudge", s.Hints.Nudge, MaxText))
 	f.add(text(at+".hints.show", s.Hints.Show, MaxText))
 	f.add(weapon(at+".lend", s.Lend))
+	if s.In != "" {
+		f.id(at+".in", s.In)
+		if s.Kind == KindScene {
+			f.bad(at+".in", "a scene step is in its own scene")
+		}
+	}
 	for _, t := range []struct{ at, id string }{{"before", s.Before}, {"after", s.After}} {
 		if t.id != "" {
 			q.talk(f, at+"."+t.at, t.id)
@@ -222,6 +237,15 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 		q.some(f, at, s.Carry.Prop, s.Carry.Count)
 	case KindUse:
 		q.some(f, at, s.Use.Prop, s.Use.Count)
+		if h := s.Use.Hit; h != nil {
+			f.add(weapon(at+".hit.weapon", h.Weapon))
+			if h.Skill != nil {
+				f.count(at+".hit.skill", *h.Skill, 0, MaxHitSkill)
+			}
+			if !(h.Draw >= 0 && h.Draw <= 1) {
+				f.bad(at+".hit.draw", "%v is not from 0 to 1", h.Draw)
+			}
+		}
 	case KindOrder:
 		q.some(f, at, s.Order.Prop, len(s.Order.Spots))
 		p, _ := q.Prop(s.Order.Prop)

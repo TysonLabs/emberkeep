@@ -11,10 +11,12 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -146,11 +148,17 @@ func TestATalkIsReadAndAnswered(t *testing.T) {
 	if !reflect.DeepEqual(*asked, []proto.Request{proto.TalkAct{Act: proto.TalkAnswer, Who: "librarian", Quest: "late_book", Talk: "thanks", Choice: "which"}}) {
 		t.Errorf("the answer asked %v", *asked)
 	}
-	if !g.talkOpen() || g.quests.talk.of.Talk != "stones" {
-		t.Fatal("the talk did not go on")
+	if g.talkOpen() {
+		t.Error("the talk is still open after its answer")
 	}
-	// The server says so too: it is not read twice.
-	g.hear([]proto.Event{proto.TalkOpened{Quest: "late_book", Talk: "stones", Who: "librarian"}})
+	// The server goes on, and says it once more: the keeper reads on.
+	stones := proto.TalkOpened{Quest: "late_book", Talk: "stones", Who: "librarian"}
+	g.hear([]proto.Event{stones})
+	g.passQuests(1)
+	g.hear([]proto.Event{stones})
+	if !g.talkOpen() || g.quests.talk.age != 1 {
+		t.Error("the talk began again")
+	}
 	g.escape()
 	if g.talkOpen() || g.menu.open || len(*asked) != 2 {
 		t.Errorf("Esc: a talk open %v, the menu open %v, asked %v", g.talkOpen(), g.menu.open, *asked)
@@ -476,8 +484,8 @@ func TestATalkFitsEveryWindow(t *testing.T) {
 	}
 }
 
-// Tab at a thing of the quest picks it up, at its place puts it down, and at
-// one who waits for the keeper talks.
+// Tab at a thing of the quest picks it up, and at one who waits for the
+// keeper talks.
 func TestTabServesTheQuest(t *testing.T) {
 	g, asked := questGame(t)
 	p := g.player.Pos
@@ -496,15 +504,12 @@ func TestTabServesTheQuest(t *testing.T) {
 	}
 	g.useQuest()
 	g.hear([]proto.Event{proto.QuestProp{Quest: "late_book", Prop: "book", Spot: 1, State: proto.PropCarried, Who: me}})
-	if _, ok := g.questHere(); ok {
-		t.Error("the book may be put down anywhere")
+	if h, ok := g.questHere(); ok {
+		t.Errorf("with the book in hand: %+v", h)
 	}
-	g.hear([]proto.Event{proto.QuestMarker{Quest: "late_book", Step: "bring", Marks: [][3]float64{{p[0] + 4, p[1], p[2]}}, Within: 5}})
-	g.useQuest()
 	want := []proto.Request{
 		proto.TalkAct{Act: proto.TalkStart, Who: "librarian", Quest: "late_book"},
 		proto.PropAct{Act: proto.PropTake, Quest: "late_book", Prop: "book", Spot: 1, At: p},
-		proto.PropAct{Act: proto.PropPut, Quest: "late_book", Prop: "book", Spot: 1, At: p},
 	}
 	if !reflect.DeepEqual(*asked, want) {
 		t.Errorf("asked %+v\nwant %+v", *asked, want)
@@ -589,5 +594,87 @@ func TestTheHallHasRoomForAll(t *testing.T) {
 		if n := castTouches(w, a, b.Figure.Sculpt()); n > 0 {
 			t.Errorf("%s is in the walls or the benches with %d faces", m.ID, n)
 		}
+	}
+}
+
+// A real server's quest is played through its screens alone: the talk, the
+// thing to use, the tick and the end.
+func TestAQuestOnARealServer(t *testing.T) {
+	book, errs := quest.Load(os.DirFS("../../internal/questcheck/testdata"), quest.Dir)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	start := func(step int) (g *game, turn func()) {
+		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Quests: book})
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := proto.Hello{Version: proto.Version, Name: "Ann", Key: localKey}
+		who, err := s.Join(h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.Leave(who)
+		at, err := s.SkipToStep(who, book, "big_spoon", step)
+		if err != nil {
+			t.Fatal(err)
+		}
+		link, err := client.Local(s, h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(link.Close)
+		g = &game{link: link, valley: new(world.World), land: s.Land()}
+		g.quests.book = book
+		g.player.Pos = at
+		turn = func() {
+			for range 10 {
+				s.Tick(0.1)
+				g.hear(link.Events())
+			}
+			g.passQuests(1)
+		}
+		turn()
+		return g, turn
+	}
+
+	g, turn := start(1)
+	if o, ok := g.objective(); !ok || o.step.ID != "hear" {
+		t.Fatalf("the objective is %+v %v", o.step, ok)
+	}
+	if h, ok := g.questHere(); !ok || h.word != "Talk to The Cook" {
+		t.Fatalf("beside the Cook: %+v %v, with %+v", h.word, ok, g.folk)
+	}
+	g.useQuest()
+	turn()
+	if !g.talkOpen() {
+		t.Fatal("no talk opened")
+	}
+	for range 2 {
+		g.passQuests(1)
+		g.pressQuest(questKey{next: true})
+	}
+	turn()
+	if o, _ := g.objective(); o.step == nil || o.step.ID != "bring" {
+		t.Errorf("after the talk the objective is %+v", o.step)
+	}
+	if len(g.quests.marker.Marks) == 0 {
+		t.Error("the spoon has no mark")
+	}
+
+	g, turn = start(3)
+	if h, ok := g.questHere(); !ok || h.word != "Use the soup bell" {
+		t.Fatalf("at the bell: %+v %v, things %+v", h.word, ok, g.quests.props)
+	}
+	g.useQuest()
+	turn()
+	for i := 0; i < 10 && !g.rewardOpen(); i++ {
+		turn()
+		if g.talkOpen() {
+			g.questBack()
+		}
+	}
+	if !g.rewardOpen() || !slices.Contains(g.quests.journal.Memories, "twelve_bowls") {
+		t.Errorf("the quest did not end: %+v", g.quests.journal)
 	}
 }

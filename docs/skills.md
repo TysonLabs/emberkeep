@@ -59,8 +59,8 @@ the data shape, the code each one needs, and the build order.
   700, bow-shot 730.
 - Every attack clip slows the walk to 45% (`attack.move_share`,
   design.md rule 7).
-- Perks and the mastery change the signature skill by its place, `n == 1`
-  (`combat.Perked`, `internal/combat/perks.go:73`).
+- Twists and the mastery change a skill by its id ("Twists" below; when
+  this was written, perks changed the signature by its place).
 
 ## Decisions
 
@@ -77,7 +77,7 @@ the data shape, the code each one needs, and the build order.
    every weapon's way out. Design.md's "the survival skill ... is there
    from level 1" changes to say so.
 3. **The loadout is chosen outside a fight**, on the Talents & Abilities
-   screen (K), under the same rule as perks and weapons
+   screen (K), under the same rule as weapons
    (`Server.mayPick`, `internal/server/progress.go:46`). A new skill goes
    into the first empty slot by itself; at level 8, with no empty slot,
    the level-up says "New skill: Snare Arrow! Press K to put it on your
@@ -101,9 +101,9 @@ the data shape, the code each one needs, and the build order.
    `Tuning.Harm`, and a spot's heal and ward (S3) by `Tuning.Heal`: 1 +
    `weapon_harm` × (weapon level − 1), so Ring of Embers' 4 a tick is 6
    at weapon level 10. Gear's damage does not make heals more.
-6. **Perks and masteries stay on the signature skill** for now (Season 1
-   perks and masteries are unchanged). Perks for new skills and a choice
-   of which skill to master are open (end of this file).
+6. **Perks and masteries stayed on the signature skill** in Season 1.
+   Since #477 Twists take their place, one pair for each of four skills
+   ("Twists" below).
 7. **Every skill keeps the skill-shot rules v1** (design.md): only the six
    shapes, the size floors, ranges up to 32 blocks, player projectiles at
    30 blocks a second, the friendly gold
@@ -343,7 +343,7 @@ does them. The tests write each one as a data file would
 
 | Part | Field | What it does |
 |---|---|---|
-| A spot that moves | a spot's `follow`: `{"who": "user"}`, or `"enemy"` or `"way"` with `blocks_s` (0.5 to 6) | It stays round its user (an `at_self` spot), drifts after the nearest enemy, or crawls the way the blow faced until a solid block |
+| A spot that moves | a spot's `follow`: `{"who": "user"}`, or `"enemy"` or `"way"` with `blocks_s` (0.5 to 6) | It stays round its user (an `at_self` spot; where they go down, it rests), drifts after the nearest enemy, or crawls the way the blow faced until a solid block |
 | A spot that pushes | a spot's `push_blocks` (0.5 to 4) | Each tick pushes the enemies inside away from its middle (Hoop) |
 | Something at a spot's end | a spot's `end`: `{"harm"` or `"heal", "radius_blocks", "knock_blocks", "wave"}` | Once, as its time is over. No `radius_blocks` is the spot's own ground. Downpour is a spot of one second with only an end |
 | A shape that travels | a skill's `wave`: `{"length_blocks", "width_blocks", "aside"}` for a strip (aimed) or `{"from_blocks", "to_blocks"}` for a ring (self), with `blocks_s` and `thick_blocks` | Hits each enemy once as it passes. A strip stops at the first solid block. `knock_blocks` pushes along the way, or with `aside` out to the sides |
@@ -376,23 +376,80 @@ Rules that hold for all of them:
   fields as in the others (`combat.Levelled`, `combat.Stronger`).
 - Nothing here is random, and nothing is saved.
 
-**What games are not told yet.** The server decides all of the above. A
-`Hurt` says what it came of (`Cause`) and a `ShotEnded` what it hit, but
-the server does not send these yet. Protocol 29 has messages for most of
-them (`internal/proto/fight.go`: `Status`, `Laid`, `SpotMoved`,
-`ShotTurned`, `LobStopped` and the others; see
-[the formats](quests.md)); the rest is the game's own code:
+### What a game is told and shows
 
-- a haste (the game moves the body), and that a keeper is hidden;
-- a raised thing's height, so that a keeper meets it and can stand on it;
-  now a game sees its ground only, as a `Spot` with `Patch`;
-- where a spot that follows is now, the front of a wave, and the triangle
-  (`proto.Triangle`, a `Spot`'s form); a wave shows its whole
-  ground, and each star its own small circle;
-- wandering and sleep (their looks), the marks that stick, a parry that
-  is up and the shots a keeper keeps;
-- that one of several thrown shots is gone: the Splash's circle still
-  shows, and does nothing.
+**Built (protocol 29).** The server decides all of the above and tells it
+(`internal/server/parts_told.go`). The game keeps it and lets the body act
+on it (`cmd/emberkeep/parts.go`) and draws it plainly
+(`cmd/emberkeep/partsdraw.go`): gold and cream for friends, sky blue for
+what mends. A Twist or a weapon draws its own look over it. The shapes on
+the ground write no depth, so a creature's telegraph always lies on top.
+
+| Part | Message | What the game shows and does |
+|---|---|---|
+| A spot that moves | `Spot.Follow` (its user), `Spot.Vel` (its way), `SpotMoved` (each 0.1 s after an enemy, and where it rests), `SpotEnded` | The spot goes along. One round a user who goes down stays where it is |
+| A wave | a `Strip` or `Ring` `Spot` with `Thick`: it runs evenly over its ground from `From` to `Until` | The whole ground faint, its front a bright band with a cream crest |
+| A shot that hops, returns or sticks | `ShotTurned` with the shot's own ID | The same shot flies on; it flies to its keeper wherever they are; a gold spike stays in the creature or the ground |
+| A shot that mends | `Shot.Mends` | A sky-blue ball with a plus |
+| A raised solid thing | `Laid` (`Size`: wide, high, deep), `LaidGone` | Cream stones with a gold rim that rise in 0.25 s and blink for the last 0.8 s. The body stops at it, steps up on a low one, stands on it, and is carried up by one that rises under it (`physics.Input.Solids`) |
+| A move that goes up | `Blow`, as before | The body goes up (`physics.Input.Hop`) |
+| Stars and their triangle | a circle for each star; a `Triangle` `Spot` while it charges, and one as it strikes; `SpotEnded` for the stars | The stars, and the triangle that fills. While the third is aimed, the triangle it will make |
+| A parry | a `Sector` `Spot` with `Patch` that follows its keeper | A see-through curtain of light, no ground that harms |
+| A thrown shot stopped | `LobStopped`, with the `Ground` it was thrown at | Its seed and its circle go, the others stay; a cream puff, or a gold one when it is turned back |
+| Shots kept | `Status` `StatusKeeps`, `Amount` how many | Gold sparks round the keeper; "Caught 2" by the player's health |
+| Haste | `Status` `StatusHaste`, `Amount` how many times as fast | Gold arrowheads at the heels; "Fast 3" by the health. The player's own walk is faster (`physics.Input.Haste`) to the same moment as on the server |
+| Hidden | `Status` `StatusHidden` | Cream smoke round the keeper; "Hidden 2" by the health |
+| Wander, drowsy, asleep | `Status` of a creature | A curl, one z, or three over its head |
+
+A keeper who arrives is told all that stands: spots and waves, raised
+things, shots in flight and stuck, and the states of keepers and
+creatures. A keeper who leaves takes their own parts with them.
+
+`-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+`parts-raised`, `parts-waves`, `parts-ground`, `parts-states`,
+`parts-shots` or `parts-danger` takes a picture of each.
+
+**Still open:**
+
+- `Shoved` is not told: a pulled or tossed creature moves to its new place
+  as it always did, and a toss does not show its height.
+- That a creature cannot throw (`no_throw`) is not told; only the spot
+  that does it shows.
+- `Laid` does not say which shots a raised thing stops.
+- `Twist` on `Spot`, `Shot` and `Laid` says which Twist the skill has
+  (`Skill.Twist`, #477), but the shared parts are still drawn the same for
+  each. A thrown shot that a keeper turns back or sends on says none.
+
+## Twists (#477)
+
+A weapon of weapons.json may have `twists`, one pair for each of
+`twist_levels` in progress.json, and then has `masteries` too, 1 to 6
+(`internal/combat/twists.go`).
+
+| Field | What it is |
+|---|---|
+| `id` | Snake-case id, unique in the weapon. The choice screen's picture has its name |
+| `skill` | The id of the skill it changes. The two of a pair change the same skill, two pairs never do, and the skill comes at a lower level than its Twist |
+| `name`, `line` | On-screen words: at most 24 letters, and one short sentence of at most 60 |
+| `change` | The fields of the skill that change, written as in the skill. An object is changed field by field; `null` takes a field away; anything else takes the old value's place. `id`, `level`, `name` and `note` stay. None: not built yet, shown as "Coming soon!" |
+| `with` | Only on a mastery: by a Twist's id, the change in place of `change` for a skill that has that Twist |
+
+```json
+{"id": "fan_of_five", "skill": "triple_shot", "name": "Fan of Five",
+ "line": "Five arrows at once, spread out wide!",
+ "change": {"harm": 6, "shot": {"count": 5, "spread_deg": 14}}}
+```
+
+- **Checked on load:** every skill the Twists and masteries can make is made
+  as the file is read, a mastery over each Twist of its skill too, and each is
+  held to all the rules of a skill. A change that changes nothing is refused.
+- **To build a Twist**, give it a `change`. No code is needed where the shared
+  parts do what it says.
+- **Built so far:** Boing, Come Here, Hurrah and Giant Swing; Following Cloud,
+  Downpour, Eagle Hop (without its ready draw), Boomerangs, Fan of Five and
+  the mastery Encore!; Creeping Fire, Popcorn, Hoop, Rocket and Fire Curtain;
+  Walking Ring, Late Bloom, Giggle Smoke and Pea Soup. Their numbers are a
+  start: balance, their looks and the other seventeen are #481's and #482's.
 
 ## weapons.json version 2
 
@@ -448,14 +505,13 @@ An example, the Bow's level-8 skill:
   empty slot by itself; and a keeper at level 8 or more finds the
   level-8 skill off the bar until they put it on.
 - **Protocol 16:** `proto.Strike.Skill` keeps meaning the skill's place in
-  the weapon (1 to 5, file order), not the bar slot, so `Perked`'s
-  `n == 1` stays the signature. The server refuses a strike of a skill
+  the weapon (1 to 5, file order), not the bar slot. The server refuses a strike of a skill
   that is locked (weapon level below its `level`) or not on the keeper's
   bar (`Server.onBar`). A new message `PickLoadout {Family, Slots
   [4]uint8}`, slots by skill level as saved, sets a loadout under
   `mayPick` when each slot is empty or an unlocked skill and no skill is
   in two (`combat.Weapon.CheckLoadout`); the server answers with the
-  keeper's Progress, as for perks.
+  keeper's Progress, as for Twists.
 - **Waits** stay one for each skill of the weapon (`Fighter.waits`,
   `combat.go:161`); the bar shows the wait of the skill in each slot.
 - **The fighting bar** (`cmd/emberkeep/fightbar.go`, docs/ui.md "The
@@ -553,8 +609,8 @@ frames with the effects firing (docs/playtest.md).
 
 ## Open
 
-- Perks for the new skills, and choosing which skill to master at level 10
-  (today the mastery is the signature's).
+- A choice of which skill to master at level 10: `masteries` takes up to
+  six, and each weapon has one.
 - Whether a skill's harm should scale with the party size in an end
   dungeon (today only enemy health does).
 - The survival skills of the twelve weapon types not built yet.

@@ -305,7 +305,7 @@ func (s *scene) questRow(g *game, r ui.Rect, q *quest.Quest, chosen bool) bool {
 	if st.state == questNotYet {
 		alpha, ink = 0.5, ui.TextDim
 	}
-	drawQuestPicture(k, questPicture(q.Icon, "scroll"), r.X+8, r.Y+6, 28, alpha, 1)
+	s.drawQuestArt(g, q.Icon, "scroll", r.X+8, r.Y+6, 28, alpha)
 	word := questStateWords[st.state]
 	if g.quests.journal.Following == q.ID && st.state == questStarted {
 		word = "Following"
@@ -366,8 +366,8 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 	k.Label(x+28, y+2, questStateWords[st.state], ui.Body, ui.Strong, stateInk(st.state))
 	x, y = r.X, max(y+36, r.Y+112)
 
-	row := func(art, words string, ink rl.Color) {
-		drawQuestPicture(k, art, x, y, 36, 1, 1)
+	row := func(art, or, words string, ink rl.Color) {
+		s.drawQuestArt(g, art, or, x, y, 36, 1)
 		x += 48
 		y += 8
 		say(words, ui.Heading, ui.Strong, ink, 24)
@@ -390,14 +390,14 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 			y += 6
 		}
 	case questReady:
-		row("talk", "Talk to "+g.castName(q.Giver)+" to begin.", ui.Text)
+		row("talk", "", "Talk to "+g.castName(q.Giver)+" to begin.", ui.Text)
 	case questStarted:
 		if o, ok := g.objectiveOf(q.ID); ok {
 			words := o.step.Objective
 			if o.of > 1 {
 				words = fmt.Sprintf("%s  %d / %d", words, o.count, o.of)
 			}
-			row(stepPicture(o.step), words, ui.Text)
+			row(o.step.Icon, o.step.Kind, words, ui.Text)
 			at := q.Step(o.step.ID)
 			for i := range q.Steps {
 				dot := ui.Rect{X: x + float32(i)*20, Y: y, W: 14, H: 14}
@@ -459,7 +459,7 @@ func rewardLine(w quest.Rewards) string {
 		add("The " + name)
 	}
 	if w.Keepsake != "" {
-		add(idWords(w.Keepsake))
+		add(keepsakeName(w.Keepsake))
 	}
 	if w.XP > 0 {
 		add(fmt.Sprintf("+%d XP", w.XP))

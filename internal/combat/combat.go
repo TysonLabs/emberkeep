@@ -41,8 +41,8 @@ type Skill struct {
 	// Burning Ground. The bar fills over the clip's wind-up, to its hit,
 	// where the skill lands; a dodge roll before then cancels it.
 	Cast bool
-	// Knock is how far a creature it hits is pushed away, in blocks: the
-	// Mighty Shield Slam mastery (#322, Perked).
+	// Knock is how far a creature it hits is pushed away, in blocks
+	// (knock_blocks).
 	Knock float64
 	// Self is set for a skill used at once by its key, with no aim
 	// (#371): Spin Slash, Warm Glow. Around is the radius of a circle
@@ -74,6 +74,9 @@ type Skill struct {
 	Raise      *Raise
 	Stars      *Stars
 	Recall     *Recall
+	// Twist is the Twist or the mastery that made it what it is (#477):
+	// the mastery when it has both. The file's own skills have none.
+	Twist Pick
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
@@ -96,6 +99,12 @@ type Weapon struct {
 	// Its harm and shape are in fluidity.json (Blow).
 	Finisher string
 	Skills   []Skill
+	// Twists are the two choices at each pick place, and Masteries those of
+	// the last one (#477, twists.go). twisted holds the weapon with each
+	// set of picks made so far.
+	Twists    [][2]Twist
+	Masteries []Twist
+	twisted   *twistedWeapons
 }
 
 // Blow gives the skill of a blow, by its place (as Pick) and its combo
@@ -212,7 +221,6 @@ type Fighter struct {
 	weapon *Weapon
 	aimed  int       // the skill that is aimed, from 1; 0 for none
 	waits  []float64 // seconds left for each skill
-	shares []float64 // the share of each skill's wait it waits, with perks (#322)
 
 	// stars is the skill whose stars are going down (#480: Stars), how many
 	// are, and the seconds left for the others.
@@ -224,31 +232,20 @@ type Fighter struct {
 
 // Hold gives the fighter a weapon. Nothing is aimed, and nothing waits.
 func (f *Fighter) Hold(w *Weapon) {
-	f.weapon, f.aimed, f.waits, f.shares = w, 0, nil, nil
+	f.weapon, f.aimed, f.waits = w, 0, nil
 	f.stars.n, f.stars.down, f.stars.left = 0, 0, 0
 	if w != nil {
 		f.waits = make([]float64, len(w.Skills))
-		f.shares = make([]float64, len(w.Skills))
-		for i := range f.shares {
-			f.shares[i] = 1
-		}
 	}
 }
 
-// SetWaitShares sets the share of its whole wait each skill (from 1)
-// waits, with the perks (WaitShare). A wait under way keeps its length.
-func (f *Fighter) SetWaitShares(share func(n int) float64) {
-	for i := range f.shares {
-		if s := share(i + 1); s > 0 && s <= 1 {
-			f.shares[i] = s
-		} else {
-			f.shares[i] = 1
-		}
-	}
+// Change gives the fighter the weapon in hand with other Twists: what was
+// aimed is let go, and the waits run on.
+func (f *Fighter) Change(w *Weapon) {
+	waits := f.waits
+	f.Hold(w)
+	copy(f.waits, waits)
 }
-
-// whole gives skill n's wait (from 1) with the perks.
-func (f *Fighter) whole(n int) float64 { return f.weapon.Skills[n-1].Wait * f.shares[n-1] }
 
 // Weapon gives the weapon held, or nil.
 func (f *Fighter) Weapon() *Weapon { return f.weapon }
@@ -330,7 +327,7 @@ func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	if f.aimed == n {
 		f.aimed = 0
 	}
-	f.waits[n-1] = f.whole(n)
+	f.waits[n-1] = f.weapon.Skills[n-1].Wait
 	return &f.weapon.Skills[n-1], n
 }
 
@@ -364,7 +361,7 @@ func (f *Fighter) Waiting(n int) (left, share float64) {
 		return 0, 0
 	}
 	left = f.waits[n-1]
-	if whole := f.whole(n); whole > 0 {
+	if whole := f.weapon.Skills[n-1].Wait; whole > 0 {
 		share = math.Min(1, left/whole)
 	}
 	return left, share

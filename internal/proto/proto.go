@@ -680,12 +680,20 @@ type Spot struct {
 	Inner, Arc float64
 	Points     [2][3]float64
 	// Follow is the player it goes with, and Chase the creature, 0 for
-	// none. Vel is the way it travels by itself, in blocks a second.
+	// none; a fan that goes with a player turns with them (a parry). Vel
+	// is the way it travels by itself, in blocks a second. A SpotMoved
+	// ends all three: from then on it is where the last one says.
 	Follow, Chase int
 	Vel           [3]float64
 	// Twist and Mix are as in Shot.
 	Twist int
 	Mix   string
+	// Thick makes it a wave (#480): the shape is all the ground it will
+	// pass, and it does something only in the Thick blocks behind its
+	// front. The front goes at an even speed from From to Until: along a
+	// strip from its near end to its far one, or out from a ring's Inner
+	// to its Radius. 0 is a spot that lies all over its ground.
+	Thick float64
 }
 
 // Mended says that a player was healed (protocol 12, #321): Heal is how
@@ -1071,21 +1079,17 @@ type Healed struct {
 	Blocks [][3]int
 }
 
-// PickPerk asks to pick perk Choice (1 or 2) of perk level At (0 to
-// progress.Perks-1) for weapon family Family (protocol 12, #322), in
-// place of the pick before. It is refused while the keeper fights or is in
-// a Sparring run, and before the weapon reaches that perk level. The
-// server answers with a Progress either way, so the game shows what is
-// kept.
+// PickPerk asked to pick a perk (protocol 12, #322). The Twists took the
+// perks' place (PickTwist, #477): the server keeps nothing of it now, and
+// answers with a Progress.
 type PickPerk struct {
 	Family progress.Type
 	At     int
 	Choice int
 }
 
-// PickMastery asks to pick mastery Choice (1 to the family's masteries)
-// for weapon family Family at weapon level progress.MaxLevel (protocol
-// 12). It is refused and answered as PickPerk is.
+// PickMastery asked to pick a mastery (protocol 12). PickTwist does that
+// now (#477): this one is answered as PickPerk is.
 type PickMastery struct {
 	Family progress.Type
 	Choice int
@@ -1095,7 +1099,7 @@ type PickMastery struct {
 // weapon family Family (protocol 14, #371): for each slot, keys 1 to 4,
 // the level of the skill there (1 the signature skill, else the weapon
 // level that unlocks it), 0 for empty. It is refused while the keeper
-// fights, as PickPerk is, and when a slot names a skill the weapon does
+// fights, as PickTwist is, and when a slot names a skill the weapon does
 // not have or has not unlocked, or a skill is in two slots
 // (combat.Weapon.CheckLoadout). The server answers with a Progress either
 // way; its Character's Loadout is what is kept.
@@ -1140,7 +1144,7 @@ const (
 )
 
 // Season 1 gear (protocol 12, #323). Each request names pieces by their
-// gear.Piece ID. Every one is refused while the keeper fights, as PickPerk
+// gear.Piece ID. Every one is refused while the keeper fights, as PickTwist
 // is (Server.mayPick), and the server answers each with a Gear either way,
 // with what it did or why not.
 

@@ -1,0 +1,278 @@
+package server
+
+import (
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The set pieces of the quests: worlds of their own, as a dungeon run is,
+// made from a file (quest.Stage). A keeper on a step that has one walks up to
+// its way in and is there; a friend of the party on the same step comes in to
+// the same one, and nobody else. When no step of theirs is in it any more
+// they are home again, where they went in. Nothing of a scene is saved: after
+// a restart they walk in again, with the step as far on as it was.
+
+// sceneBase is above every world number a dungeon run can have.
+const sceneBase = 1 << 28
+
+// sceneAgain is how long a keeper who walked out of a scene may stand at its
+// way in before they are in it again, in seconds. Going off and coming back
+// is quicker; but one who only waits by the gold mark must not wait for ever.
+const sceneAgain = 10.0
+
+func inScene(in int) bool { return in >= sceneBase }
+
+// questScene is one set piece keepers are in.
+type questScene struct {
+	in        int
+	quest, id string
+	stage     *quest.Stage
+	w         *world.World
+	players   []*player
+	phase     int // 0 as it is, 1 a fight, 2 over
+}
+
+func (s *Server) sceneOf(in int) *questScene {
+	for _, c := range s.questScenesOn {
+		if c.in == in {
+			return c
+		}
+	}
+	return nil
+}
+
+// stageWorld gives the blocks of a set piece. They are made once: nobody can
+// change a block in a scene, so every party may stand in the same ones.
+func (s *Server) stageWorld(st *quest.Stage) *world.World {
+	if w := s.questStages[st.ID]; w != nil {
+		return w
+	}
+	w := new(world.World)
+	if c := st.Copy; c != nil {
+		from, off := s.world, c.From
+		if c.Of == quest.InGrounds {
+			from = buildGrounds() // as they are new, with no crater in them
+		} else {
+			x, y, z := s.land.KeepOrigin()
+			off = [3]int{x + off[0], y + off[1], z + off[2]}
+		}
+		for x := range st.Size[0] {
+			for y := range st.Size[1] {
+				for z := range st.Size[2] {
+					at := [3]int{off[0] + x, off[1] + y, off[2] + z}
+					if world.InWorld(at[0], at[1], at[2]) {
+						w.CopyCell([3]int{x, y, z}, from, at, 0, world.NoMirror)
+					}
+				}
+			}
+		}
+	}
+	for _, b := range st.Boxes {
+		id, ok := blockNamed(b.Block)
+		if !ok {
+			continue // a test of the shipped files says so
+		}
+		for x := b.From[0]; x <= b.To[0]; x++ {
+			for y := b.From[1]; y <= b.To[1]; y++ {
+				for z := b.From[2]; z <= b.To[2]; z++ {
+					w.Set(x, y, z, id)
+				}
+			}
+		}
+	}
+	if s.questStages == nil {
+		s.questStages = map[string]*world.World{}
+	}
+	s.questStages[st.ID] = w
+	return w
+}
+
+// slug gives a name as the files write it: "ember ore" is ember_ore.
+func slug(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "_") }
+
+// blockNamed gives a block by its name in a quest's file.
+func blockNamed(name string) (world.BlockID, bool) {
+	for b := world.Air; b.Known(); b++ {
+		if _, _, own := b.CustomOf(); own {
+			break
+		}
+		if slug(b.String()) == name {
+			return b, true
+		}
+	}
+	return world.Air, false
+}
+
+// stageOf gives a step's set piece, a plain one when its file is not there.
+func (s *Server) stageOf(id string) *quest.Stage {
+	if st := s.questBook().Stage(id); st != nil {
+		return st
+	}
+	return quest.Plain(id)
+}
+
+// questScenes takes a keeper into the scene of the step they look at, and out
+// of one that is over. It says whether they went somewhere.
+func (s *Server) questScenes(p *player, v questView, on bool) bool {
+	want := ""
+	if on {
+		want = v.q.SceneOf(v.i)
+	}
+	// A talk that is open is read first; one that was forgotten holds up
+	// nobody.
+	talking := len(p.q.talks) > 0 && s.now < p.q.talkAt+questWait
+	if c := p.q.scene; c != nil {
+		if want == c.id && on && v.q.ID == c.quest {
+			p.q.homeAt = 0
+			s.inTheScene(p, v, c, talking)
+			return false
+		}
+		if p.q.homeAt == 0 {
+			p.q.homeAt = s.now + questWait
+			if c.phase != 2 {
+				c.phase = 2
+				s.tellScene(c, s.now, 0)
+			}
+		}
+		if len(p.q.talks) > 0 && s.now < p.q.homeAt {
+			return false
+		}
+		s.travel(p, proto.Land)
+		p.q.left = ""
+		return true
+	}
+	if want == "" {
+		return false
+	}
+	at, by := s.wayNear(p, v), 0.0
+	if p.q.left == v.key() {
+		by = 3
+	}
+	close := at.in == p.in && isNear(p.pos, at.at, at.reach+by)
+	if p.q.left == v.key() {
+		if v.s.Scene != nil && len(v.s.Scene.Foes) == 0 {
+			// They walked out of a scene that is only to be seen: seen.
+			s.credit(p, v, quest.Did{What: quest.DidScene})
+			return false
+		}
+		if at.in == p.in && !close || s.now >= p.q.leftAt+sceneAgain {
+			p.q.left = ""
+		}
+		return false
+	}
+	if !close || talking || p.down || s.questFightOf(p) != nil || s.sparring(p) {
+		return false
+	}
+	s.enterScene(p, v, want)
+	return true
+}
+
+// wayNear gives the way into a step's scene that is nearest to a keeper:
+// their own, or that of a friend on the same step, who may have gone in by it.
+func (s *Server) wayNear(p *player, v questView) questSpot {
+	best := s.wayIn(p, v)
+	for _, o := range partyOf(p) {
+		e, ok := o.journal.Quest(v.q.ID)
+		if o == p || !ok || e.Done || e.Step != v.s.ID {
+			continue
+		}
+		if at := s.wayIn(o, v); at.in == p.in && (best.in != p.in || flat(p.pos, at.at) < flat(p.pos, best.at)) {
+			best = at
+		}
+	}
+	return best
+}
+
+// enterScene puts a keeper in the scene of their step: a friend's who is in
+// it, or a new one.
+func (s *Server) enterScene(p *player, v questView, id string) {
+	var c *questScene
+	for _, o := range partyOf(p) {
+		if x := o.q.scene; o != p && x != nil && x.quest == v.q.ID && x.id == id && len(x.players) < dungeon.MaxParty {
+			c = x
+			break
+		}
+	}
+	if c == nil {
+		s.runs++
+		st := s.stageOf(id)
+		c = &questScene{in: sceneBase + s.runs, quest: v.q.ID, id: id, stage: st, w: s.stageWorld(st)}
+		s.questScenesOn = append(s.questScenesOn, c)
+	}
+	s.dropBlows(p)
+	s.unward(p)
+	s.untaunt(p)
+	start := c.stage.Start
+	s.move(p, proto.Scene, c.in, c.w, s.onFloor(c.in, start.At, 4), start.Yaw*math.Pi/180)
+	p.q.scene = c
+	c.players = append(c.players, p)
+	p.resetVitals()
+	s.tellIn(c.in, nil, p.vitals())
+	p.q.stepAt, p.q.homeAt = s.now, 0
+	p.out = append(p.out, s.sceneState(c, s.now, filmEnd(v, c, s.now)))
+}
+
+// filmEnd gives when a scene that is only to be seen is over, or 0.
+func filmEnd(v questView, c *questScene, from float64) float64 {
+	if v.s.Scene == nil || len(v.s.Scene.Foes) > 0 || c.stage.Seconds == 0 {
+		return 0
+	}
+	return from + c.stage.Seconds
+}
+
+func (s *Server) sceneState(c *questScene, from, until float64) proto.SceneState {
+	return proto.SceneState{Quest: c.quest, Scene: c.id, Phase: c.phase, From: from, Until: until}
+}
+
+func (s *Server) tellScene(c *questScene, from, until float64) {
+	for _, p := range c.players {
+		p.out = append(p.out, s.sceneState(c, from, until))
+	}
+}
+
+// inTheScene moves a keeper's step on in their scene: one that is only to be
+// seen is over after its time, and a keeper who fell out of it is back at its
+// start.
+func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool) {
+	if v.s.Scene != nil && len(v.s.Scene.Foes) == 0 && !talking && s.now >= p.q.stepAt+c.stage.Seconds {
+		s.credit(p, v, quest.Did{What: quest.DidScene})
+		return
+	}
+	out := p.pos[1] < -2
+	for _, k := range [2]int{0, 2} {
+		out = out || p.pos[k] < -2 || p.pos[k] > float64(c.stage.Size[k])+2
+	}
+	if out && !p.settling {
+		p.pos = s.onFloor(c.in, c.stage.Start.At, 4)
+		p.prev, p.yaw = p.pos, c.stage.Start.Yaw*math.Pi/180
+		p.settling, p.safeUntil = true, s.now+s.revive().Safe
+		s.tellIn(c.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	}
+}
+
+// questMoves lets go of all a keeper has in the world they leave: what they
+// carry is at its place again, the fight goes on without them, and the scene
+// is over when it is empty.
+func (s *Server) questMoves(p *player) {
+	s.leaveFight(p)
+	p.q.hand, p.q.dropped, p.q.hops, p.q.walk = nil, nil, nil, nil
+	p.q.toldIn = -1 // the game forgets it all, also when they are back at once
+	c := p.q.scene
+	if c == nil {
+		return
+	}
+	p.q.scene = nil
+	if v, ok := s.current(p); ok && v.q.ID == c.quest && v.q.SceneOf(v.i) == c.id {
+		p.q.left, p.q.leftAt = v.key(), s.now
+	}
+	c.players = slices.DeleteFunc(c.players, func(o *player) bool { return o == p })
+	if len(c.players) == 0 {
+		s.questScenesOn = slices.DeleteFunc(s.questScenesOn, func(o *questScene) bool { return o == c })
+	}
+}

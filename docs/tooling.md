@@ -51,13 +51,14 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
 | `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
-| `progress/progress.json` | 1 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
+| `progress/progress.json` | 2 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
 | `weapons/weapons.json` | 2 | `internal/combat` (`families.go`); its skill levels are checked against `progress/progress.json` (the folder's, else the built-in one) | "Weapon families" in [Architecture](architecture.md) |
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
-| `quests/*.json` | 1 | `internal/quest` | [Quests: the formats](quests.md) |
+| `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
+| `quests/scenes/*.json` | 1 | `internal/quest` (`ReadStage`, `CheckStages`) | [Quests: a set piece](quests.md#a-set-piece) |
 | `castmodel/skeletons.json`, `castmodel/figures/*.json`, `castmodel/clips/*.json` | 1 | `internal/castmodel` | [The cast](cast.md). The folder is read as a whole |
 | `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |
 | `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
@@ -300,6 +301,7 @@ its ID.**
 | `effects/vfx.json` | 2 → 3 | `crack_depth` went; its `lift_blocks` is now `decals.lift_blocks` | #203 (4964b21) |
 | `keep/keep.json` | 2 → 3 | The optional `caverns` (K7). A version 1 or 2 file still reads; caverns in it are refused | #433 |
 | `keep/keep.json` | 1 → 2 | A part's heights are over its own `base`; the optional `chasm`, `ledges`, `terraces`, `ramps`, `statues` and `hearth`, and `open`, `base` and `foot` on walls, towers and halls. A version 1 file still reads: every new field is optional, and a base of 0 is the Crag's top, as in version 1 | #419 |
+| `progress/progress.json` | 1 → 2 | The Twists took the place of the perks: `perk_levels` became `twist_levels`, and a weapon's `perks` and `masteries` went. To bring a file along: rename the first, take the other two out, and put the choices in weapons.json's `twists` and `masteries` | #477 |
 | `weapons/weapons.json` | 1 → 2 | The Sword & Shield is the first weapon (no `basic`); each weapon's `skill` became `skills`, a list, the signature first, each with an `id` and a `level` | #371 |
 
 Some changes added required fields and kept version 1, so a version 1
@@ -309,6 +311,7 @@ file from before them lacks the fields too:
 |---|---|---|---|
 | `effects/impact.json` | 1 | `ground_shape.release_line_blocks`, `release_hold_ms` and `release_fade_ms` | #167 (9427238) |
 | `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
+| `weapons/weapons.json` | 2 | A weapon's optional `twists` and `masteries` ([Weapon skills](skills.md#twists-477)). A file without them reads: that weapon has none to pick | #477 |
 | `progress/progress.json` | 1 | `level_power`: `weapon_harm`, `keeper_harm` and `keeper_health` | #367 part 1 |
 | `progress/progress.json` | 1 | `level_power.below_enemy` and `least_harm` | #367 part 2 |
 | `progress/progress.json` | 1 | `awards.daily_first_clear` | #367 part 4 |
@@ -421,7 +424,13 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
 - `fittings/fittings.json` is checked with its reader and the folder's
   pieces, or the game's for a piece that the folder does not have.
 - `quests/*.json` are checked with their reader (#461), each file and then
-  against each other.
+  against each other, and with the quest checker (#465, `internal/questcheck`):
+  that every name is there and every quest can be finished. A line `look at:`
+  is advice about the words and fails nothing. That a keeper can walk to every
+  place needs the game's land, which a tool may not reach (above), so
+  `go run ./cmd/questtool check -data DIR` checks it, with the rest; and
+  `go run ./cmd/questtool map -data DIR -out quests.svg` draws which quest
+  opens which. See [Writing a quest](quests.md#writing-a-quest).
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

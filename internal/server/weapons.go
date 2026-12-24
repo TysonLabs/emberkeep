@@ -45,14 +45,19 @@ func (s *Server) blocksOf(in int) *world.World {
 		if r := s.dungeonOf(in); r != nil {
 			return r.delve.w
 		}
+	case inScene(in):
+		if c := s.sceneOf(in); c != nil {
+			return c.w // a quest's set piece (#462)
+		}
 	}
 	return nil
 }
 
-// setWeapon keeps a SetWeapon when the player may change weapons, and
+// setWeapon keeps a SetWeapon when the player may change weapons and has
+// unlocked the type (#466), and
 // tells them their progress either way.
 func (s *Server) setWeapon(p *player, f progress.Type) {
-	if s.mayPick(p) && f >= 0 && f < progress.Types && f != p.char.Hand {
+	if s.mayPick(p) && p.char.Has(f) && !p.lent && f != p.char.Hand {
 		p.char.Hand = f
 		s.dirty = true
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
@@ -75,11 +80,14 @@ type shot struct {
 	from     [3]float64
 	dir      [3]float64
 	pos      [3]float64
-	gone     float64  // how far it has flown, in blocks
-	at, last float64  // when it left, and the time it has been moved to
-	hit      []*thing // what a piercing shot, or one that hops, has hit, each once (#343, #480)
-	on       *thing   // the creature it stopped in, for a hop or a mark (#480)
-	home     *home    // set on its way back to its user (#480)
+	gone     float64    // how far it has flown, in blocks
+	at, last float64    // when it left, and the time it has been moved to
+	hit      []*thing   // what a piercing shot, or one that hops, has hit, each once (#343, #480)
+	on       *thing     // the creature it stopped in, for a hop or a mark (#480)
+	home     *home      // set on its way back to its user (#480)
+	said     proto.Shot // as the games were told of it, and how it last turned (parts_told.go)
+	turn     *proto.ShotTurned
+	drawn    float64 // how far it was drawn, 0 to 1 (#462)
 }
 
 // spot is a placed skill on the ground.
@@ -88,7 +96,7 @@ type spot struct {
 	in          int
 	by          *player
 	skill       *combat.Skill
-	n           int           // the skill's place, for the sticky patch's Spot
+	n           int           // the skill's place
 	family      progress.Type // the striker's weapon's
 	at          [3]float64
 	yaw         float64 // the way a strip runs (#371)
@@ -98,6 +106,11 @@ type spot struct {
 	// the creatures it has muddled (#480).
 	way, moved float64
 	did        map[*thing]bool
+	// told is where a spot that drifts was last said to be, and when; rests
+	// says one that moved goes no further.
+	told   [3]float64
+	toldAt float64
+	rests  bool
 }
 
 // area gives the ground a spot covers: its circle, or its strip (#371).
@@ -106,15 +119,6 @@ func (g *spot) area() combat.Area {
 		return combat.Area{Form: combat.Strip, At: g.at, Length: st.Length, Width: st.Width, Facing: g.yaw}
 	}
 	return combat.Area{Form: combat.Circle, At: g.at, Radius: g.skill.Spot.Radius}
-}
-
-// patch is a sticky patch a Sticky Rain leaves (#322): creatures walk
-// slower in it until it ends.
-type patch struct {
-	in     int
-	at     [3]float64
-	radius float64
-	until  float64
 }
 
 // burn is harm a creature takes again after a burning hit.
@@ -186,14 +190,13 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 			dir = [3]float64{to[0] / d, to[1] / d, to[2] / d}
 		}
 	}
-	s.lastID++
-	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
+	f := &shot{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn}
 	if sh.Mend > 0 {
 		dir = s.leanToFriend(f, yaw, assist) // it looks for friends, not enemies (#480)
 		f.dir = dir
 	}
 	s.shots = append(s.shots, f)
-	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, Skill: b.n, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
+	s.tellShot(f, sh.Range)
 }
 
 // place puts down the spot of a blow whose moment has come: at the point
@@ -202,18 +205,27 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 // first harm takes it from the enemies inside at once.
 func (s *Server) place(p *player, b blow) {
 	sp := b.skill.Spot
-	s.lastID++
-	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, way: b.yaw, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
+	g := &spot{in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, way: b.yaw, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
 	if sp.AtSelf || sp.Strip != nil {
 		g.at = p.pos
 	}
-	told := proto.Spot{ID: g.id, Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly()}
+	told := proto.Spot{Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly(), Twist: twistLook(b.skill)}
 	if st := sp.Strip; st != nil {
 		g.yaw = b.yaw
 		told.Length, told.Width, told.Yaw = st.Length, st.Width, g.yaw
 	}
+	if f := sp.Follow; f != nil {
+		switch f.Who { // where one that drifts goes comes as SpotMoved (#480)
+		case combat.FollowUser:
+			told.Follow = p.number
+		case combat.FollowWay:
+			sin, cos := math.Sincos(g.way)
+			told.Vel = [3]float64{cos * f.Speed, 0, sin * f.Speed}
+		}
+	}
+	g.told, g.toldAt = g.at, b.lands
 	s.spots = append(s.spots, g)
-	s.tellIn(p.in, nil, told)
+	g.id = s.tellSpot(p.in, p, told)
 	if sp.FirstHarm > 0 {
 		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
 	}
@@ -231,7 +243,7 @@ func (s *Server) around(p *player, b blow) {
 	if h := b.skill.Haste; h != nil {
 		for _, o := range s.players {
 			if o.here && o.in == p.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
-				giveHaste(o, h, b.lands) // Hurrah (#480)
+				s.giveHaste(o, p, h, b.lands) // Hurrah (#480)
 			}
 		}
 	}
@@ -362,6 +374,7 @@ func (s *Server) flyShot(f *shot) bool {
 		}
 		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
 		s.shotProps(f, from, to) // a dungeon's panes and lanterns (#324)
+		s.questShot(f, from, to, sh.Width/2)
 		var target *thing
 		targetAt := 2.0
 		for _, t := range s.things {
@@ -423,6 +436,7 @@ func (s *Server) burst(f *shot, when float64) bool {
 		return s.endShot(f)
 	}
 	area := combat.Area{Form: combat.Circle, At: f.pos, Radius: sh.Burst.Radius}
+	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
 		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
@@ -437,10 +451,9 @@ func (s *Server) burst(f *shot, when float64) bool {
 	for _, t := range beaten {
 		s.defeat(t, when)
 	}
-	s.lastID++
 	ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
-	s.tellIn(f.in, nil, proto.Spot{ID: s.lastID, Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
-		From: when, Until: when + burstShown, Patch: true})
+	s.tellSpot(f.in, nil, proto.Spot{Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
+		From: when, Until: when + burstShown, Patch: true, Twist: twistLook(f.skill)})
 	return s.endShot(f)
 }
 
@@ -449,17 +462,13 @@ func (s *Server) burst(f *shot, when float64) bool {
 const burstShown = 0.35
 
 // shotHurts is a shot meeting a thing it may hurt, hitGone blocks along
-// its flight: its harm (Far Shot's more, far out), a defeat, or a burn.
+// its flight: its harm, a defeat, or a burn.
 // Every hit goes through Server.hurt, so the end boss's glow doubles it
 // (#340).
 func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	sh := f.skill.Shot
 	when := f.at + hitGone/sh.Speed
-	harm := f.skill.Harm
-	if far := sh.Far; far > 0 && hitGone >= sh.Range*combat.FarShare {
-		harm = int(math.Round(float64(harm) * (1 + far))) // Far Shot (#322)
-	}
-	if s.hurtBy(f.by, t, harm, when, proto.CauseShot) {
+	if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return
 	}
@@ -602,9 +611,13 @@ func segmentBlock(from, to [3]float64, cell [3]int) (float64, bool) {
 	return enter, true
 }
 
+// endShot is a shot stopping where it is: it hops on, turns home or sticks
+// (#480), or it is over. It gives true.
 func (s *Server) endShot(f *shot) bool {
+	if s.afterShot(f) {
+		return true
+	}
 	s.tellIn(f.in, nil, proto.ShotEnded{ID: f.id, Pos: f.pos, Hit: f.hitOn.Hit, Thing: f.hitOn.Thing, Block: f.hitOn.Block})
-	s.afterShot(f) // it hops on, turns home or sticks (#480)
 	return true
 }
 
@@ -626,38 +639,16 @@ func (s *Server) tickSpots() {
 			continue
 		}
 		s.endSpot(g)
-		if sp := g.skill.Spot; sp.Sticky > 0 {
-			s.stick(g, sp)
-		}
 	}
 	clear(s.spots[len(rest):])
 	s.spots = rest
-	patches := s.patches[:0]
-	for _, c := range s.patches {
-		if c.until > s.now {
-			patches = append(patches, c)
-		}
-	}
-	s.patches = patches
-}
-
-// stick leaves a Sticky Rain's patch where the rain was, and tells the
-// world of it as a circle that harms nothing, from the rain's end.
-func (s *Server) stick(g *spot, sp *combat.Spot) {
-	c := patch{in: g.in, at: g.at, radius: sp.Radius, until: g.until + sp.Sticky}
-	s.patches = append(s.patches, c)
-	s.lastID++
-	s.tellIn(g.in, nil, proto.Spot{ID: s.lastID, Who: g.by.number, Family: g.family, Skill: g.n, At: c.at, Radius: c.radius, From: g.until, Until: c.until, Patch: true})
 }
 
 // slowAt gives how fast a creature walks where it stands, the slowest of
 // what holds it: a Snare Arrow's pin (0, or PinBoss for a rooted creature
-// or a boss, #371 S3), StickySlow in a sticky patch or under a Sticky
-// Rain, a Drowsy Smoke's slow while it lasts (#371 S3), else 1.
+// or a boss, #371 S3), a Drowsy Smoke's slow while it lasts (#371 S3), else
+// 1.
 func (s *Server) slowAt(t *thing) float64 {
-	in := func(at [3]float64, r float64) bool {
-		return combat.Area{Form: combat.Circle, At: at, Radius: r}.Inside(t.pos, t.girth)
-	}
 	share := 1.0
 	if s.now < t.pinUntil {
 		if b := t.brain; b != nil && (b.rooted || b.boss != nil) {
@@ -666,18 +657,10 @@ func (s *Server) slowAt(t *thing) float64 {
 			return 0
 		}
 	}
-	for _, c := range s.patches {
-		if c.in == t.in && in(c.at, c.radius) {
-			share = min(share, combat.StickySlow)
-		}
-	}
 	for _, g := range s.spots {
 		sp := g.skill.Spot
 		if g.in != t.in {
 			continue
-		}
-		if sp.Sticky > 0 && s.now >= g.until-sp.Seconds && in(g.at, sp.Radius) {
-			share = min(share, combat.StickySlow)
 		}
 		if sp.Slow > 0 && s.now >= g.from && s.now <= g.until && g.area().Inside(t.pos, t.girth) {
 			share = min(share, sp.Slow)
@@ -687,7 +670,7 @@ func (s *Server) slowAt(t *thing) float64 {
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand
-// and apart from the others: Mighty Shield Slam (#322).
+// and apart from the others: a skill's knock_blocks.
 func (s *Server) knock(p *player, t *thing, blocks float64) {
 	if t.brain == nil || t.brain.rooted {
 		return // the dummy, a seedling and the end boss stand
@@ -802,6 +785,8 @@ func (s *Server) dropOwn(p *player) {
 	for _, f := range s.shots {
 		if f.by != p {
 			shots = append(shots, f)
+		} else {
+			s.tellIn(f.in, nil, proto.ShotEnded{ID: f.id, Pos: f.pos})
 		}
 	}
 	clear(s.shots[len(shots):])

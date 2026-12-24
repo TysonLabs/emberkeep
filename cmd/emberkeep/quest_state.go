@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -29,9 +30,8 @@ type questTold struct {
 	marker proto.QuestMarker
 	props  map[questThing]proto.QuestProp
 
-	talk    *questTalk         // the talk on the screen, or waiting for a calm moment
-	waiting []proto.TalkOpened // talks that opened while another was
-	bubbles []questBubble      // small bubbles, one after the other
+	talk    *questTalk    // the talk on the screen, or waiting for a calm moment
+	bubbles []questBubble // small bubbles, one after the other
 	rewards []proto.QuestReward
 	// rewardAge is how long the first of rewards has shown.
 	rewardAge float64
@@ -83,39 +83,17 @@ func (g *game) questBook() *quest.Book {
 type objective struct {
 	quest *quest.Quest
 	step  *quest.Step
-	// count of of are done; of is 0 or 1 when there is nothing to count.
+	// count of of are done; of is 1 when there is nothing to count.
 	count, of int
 }
 
-// stepCount gives how many things a step asks for, or 0.
+// stepCount gives how many things a step asks for, or 1 when there is
+// nothing for a keeper to count: the places of a walk are not told.
 func stepCount(s *quest.Step) int {
-	foes := func(l []quest.Foe) (n int) {
-		for _, f := range l {
-			n += f.Count
-		}
-		return n
+	if s.Follow != nil {
+		return 1
 	}
-	switch {
-	case s.Find != nil:
-		return s.Find.Count
-	case s.Carry != nil:
-		return s.Carry.Count
-	case s.Use != nil:
-		return s.Use.Count
-	case s.Order != nil:
-		return len(s.Order.Spots)
-	case s.Match != nil:
-		return len(s.Match.Pairs)
-	case s.Defeat != nil:
-		return foes(s.Defeat.Foes)
-	case s.Protect != nil:
-		return len(s.Protect.Waves)
-	case s.Chase != nil:
-		return s.Chase.Catches
-	case s.Build != nil:
-		return len(s.Build.Checks)
-	}
-	return 0
+	return s.Of()
 }
 
 // objectiveOf gives the objective of a quest the keeper is on; ok is false
@@ -371,104 +349,101 @@ const (
 // it asks the server.
 type questHere struct {
 	word string
-	ask  proto.Request
+	ask  []proto.Request
 }
 
-// questHere gives what the player may do for a quest where they stand: put
-// down what they carry at its place, take or use a thing, or talk to the
-// one the quest wants, or to one who has a quest to give.
+// questHere gives what the player may do for a quest where they stand: take
+// or use a thing of the step, or talk to the one it wants, or to one who has
+// a quest to give. What is carried needs no key: near its place it is there.
 func (g *game) questHere() (questHere, bool) {
 	q := &g.quests
-	if g.busy() || g.flying {
+	if g.busy() || g.flying || g.inMenu() {
 		return questHere{}, false
 	}
 	p := g.player.Pos
-	near := func(at [3]float64, reach float64) (float64, bool) {
+	best, found := math.Inf(1), questHere{}
+	offer := func(at [3]float64, reach float64, word string, ask ...proto.Request) {
 		d := math.Hypot(at[0]-p[0], at[2]-p[2])
-		return d, d <= reach && math.Abs(at[1]-p[1]) <= questHigh
+		if d <= reach && d < best && math.Abs(at[1]-p[1]) <= questHigh {
+			best, found = d, questHere{word, ask}
+		}
 	}
 	o, on := g.objective()
 	if on {
-		best, found := math.Inf(1), questHere{}
 		for _, t := range q.props {
-			if t.Quest != o.quest.ID {
-				continue
-			}
 			prop, ok := o.quest.Prop(t.Prop)
-			if !ok {
-				continue
-			}
-			act := proto.PropAct{Quest: t.Quest, Prop: t.Prop, Spot: t.Spot, At: p}
-			switch {
-			case t.State == proto.PropCarried && t.Who == me:
-				for _, m := range q.marker.Marks {
-					if d, ok := near(m, math.Max(q.marker.Within, questThingReach)); ok && d < best {
-						act.Act = proto.PropPut
-						best, found = d, questHere{"Put down " + prop.Name, act}
-					}
-				}
-			case t.State == proto.PropHere:
-				d, ok := near(t.Pos, questThingReach)
-				if !ok || d >= best {
-					continue
-				}
-				word := "Pick up "
-				act.Act = proto.PropTake
-				if o.step.Kind == quest.KindUse || o.step.Kind == quest.KindOrder {
-					word, act.Act = "Use ", proto.PropUse
-				} else if o.step.Kind == quest.KindChase {
-					word = "Catch "
-				}
-				best, found = d, questHere{word + prop.Name, act}
+			if act, word := stepAct(o.step, t.Prop); ok && t.Quest == o.quest.ID && t.State == proto.PropHere && act != 0 {
+				offer(t.Pos, questThingReach, word+" "+prop.Name, proto.PropAct{Act: act, Quest: t.Quest, Prop: t.Prop, Spot: t.Spot, At: p})
 			}
 		}
 		if !math.IsInf(best, 1) {
 			return found, true
 		}
 	}
-	best, found := math.Inf(1), questHere{}
 	for _, c := range g.folk {
 		who, reach := c.Key, questTalkReach
 		if who == "pip" {
 			reach = questPipReach
 		}
-		if c.Asleep {
+		if s := talkStep(o); on && s == who {
+			offer(c.At, reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
 			continue
 		}
-		d, ok := near(c.At, reach)
-		if !ok || d >= best {
-			continue
-		}
-		if id, wants := g.wantsTalk(who); wants {
-			best, found = d, questHere{"Talk to " + g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: id}}
+		if give := g.gives(who); give != nil {
+			word := "Help "
+			if c.Asleep {
+				word = "Wake " // a cold brazier: they wake as the quest is taken
+			}
+			offer(c.At, reach, word+g.castName(who), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
 		}
 	}
 	return found, !math.IsInf(best, 1)
 }
 
-// wantsTalk says whether one of the cast has something to say to this
-// keeper now, and of which quest: the step waits for them, or they have a
-// quest the keeper may take.
-func (g *game) wantsTalk(who string) (id string, ok bool) {
-	if o, on := g.objective(); on {
-		if s := o.step; s.Talk != nil && s.Talk.Who == who || s.Choose != nil && s.Choose.Who == who {
-			return o.quest.ID, true
+// stepAct gives what a keeper does with a thing at a step, and its word; 0
+// for nothing. A thing that wants a blow is not used by hand.
+func stepAct(s *quest.Step, prop string) (act int, word string) {
+	switch {
+	case s.Find != nil && s.Find.Prop == prop, s.Carry != nil && s.Carry.Prop == prop,
+		s.Match != nil && slices.ContainsFunc(s.Match.Pairs, func(m quest.Pair) bool { return m.Prop == prop }):
+		return proto.PropTake, "Pick up"
+	case s.Chase != nil && s.Chase.Prop == prop:
+		return proto.PropTake, "Catch"
+	case s.Use != nil && s.Use.Prop == prop && s.Use.Hit == nil, s.Order != nil && s.Order.Prop == prop:
+		return proto.PropUse, "Use"
+	}
+	return 0, ""
+}
+
+// talkStep gives who the step of an objective is a talk with, or "".
+func talkStep(o objective) string {
+	switch {
+	case o.step == nil:
+	case o.step.Talk != nil:
+		return o.step.Talk.Who
+	case o.step.Choose != nil:
+		return o.step.Choose.Who
+	}
+	return ""
+}
+
+// gives gives the first quest one of the cast has for this keeper now, or
+// nil.
+func (g *game) gives(who string) *quest.Quest {
+	for _, l := range g.questLines() {
+		if l.quest != nil && l.quest.Giver == who && g.standing(l.quest).state == questReady {
+			return l.quest
 		}
 	}
-	for _, q := range g.questBook().Quests {
-		if q.Giver == who && g.standing(q).state == questReady {
-			return q.ID, true
-		}
-	}
-	return "", false
+	return nil
 }
 
 // useQuest asks the server for what the prompt offers for a quest, and says
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
-	if ok {
-		g.tell(h.ask)
+	for _, r := range h.ask {
+		g.tell(r)
 	}
 	return ok
 }

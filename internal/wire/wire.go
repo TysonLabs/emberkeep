@@ -362,7 +362,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = u(u(u(u(append(dst, tSpot), zig(m.ID)), zig(m.Who)), zig(int(m.Family))), zig(m.Skill))
 		dst = reals(append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal), flag(m.Patch)), m.Length, m.Width, m.Yaw)
 		dst = reals(reals(reals(u(dst, zig(m.Form)), m.Inner, m.Arc), m.Points[0][:]...), m.Points[1][:]...)
-		return id(u(reals(u(u(dst, zig(m.Follow)), zig(m.Chase)), m.Vel[:]...), zig(m.Twist)), m.Mix), nil
+		return reals(id(u(reals(u(u(dst, zig(m.Follow)), zig(m.Chase)), m.Vel[:]...), zig(m.Twist)), m.Mix), m.Thick), nil
 	case proto.Mended:
 		return u(u(u(u(append(dst, tMended), zig(m.Who)), zig(m.By)), zig(m.Heal)), zig(m.Health)), nil
 	case proto.Equip:
@@ -862,7 +862,7 @@ func Parse(b []byte) (any, error) {
 		m = proto.ShotEnded{ID: r.int(), Pos: r.place(), Hit: r.int(), Thing: r.int(), Block: r.block()}
 	case tSpot:
 		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Type(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag(), Patch: r.flag(), Length: r.real(), Width: r.real(), Yaw: r.real(),
-			Form: r.int(), Inner: r.real(), Arc: r.real(), Points: r.points(), Follow: r.int(), Chase: r.int(), Vel: r.place(), Twist: r.int(), Mix: r.id()}
+			Form: r.int(), Inner: r.real(), Arc: r.real(), Points: r.points(), Follow: r.int(), Chase: r.int(), Vel: r.place(), Twist: r.int(), Mix: r.id(), Thick: r.real()}
 	case tMended:
 		m = proto.Mended{Who: r.int(), By: r.int(), Heal: r.int(), Health: r.int()}
 	case tEquip:

@@ -13,7 +13,7 @@ import (
 // what comes later away from the land, such as dungeons. Its ways work
 // from anywhere. It is the Content Guide & Statistics (#337): it also
 // holds Statistics, the Codex, Achievements and Challenges. Weapons, gear
-// and perks are in the Character, Inventory and Talents & Abilities menus
+// and Twists are in the Character, Inventory and Talents & Abilities menus
 // (rpg.go).
 
 // guideEntry is a row of the Guide.
@@ -385,18 +385,6 @@ func (s *scene) drawGuide(g *game) {
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}
 	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)
-}
-
-// weaponChoice is a weapon on the Pick a weapon page (#321): its family
-// and the words under its name (HearthKeeper's copy).
-var weaponChoices = []struct {
-	family progress.Type
-	tag    string
-}{
-	{progress.SwordShield, "Melee"},
-	{progress.Bow, "Ranged"},
-	{progress.FireStaff, "Magic"},
-	{progress.EmberCenser, "Support"},
 }
 
 // weaponWhy says why the weapon cannot be changed now, or "".

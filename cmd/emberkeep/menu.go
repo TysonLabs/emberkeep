@@ -125,7 +125,9 @@ func (g *game) escape() {
 	case g.menu.open:
 		g.closeGameMenu()
 	case g.rpg.open != rpgNone:
-		g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
+		if !g.twistBack() { // the choice screen goes back to Talents (#477)
+			g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
+		}
 	case g.questModal():
 		g.questBack() // a talk, or the end of a quest (#464)
 	case g.sparUI.open():
@@ -339,6 +341,8 @@ func (w where) about(realm int) string {
 		place = "Your workshop"
 	case proto.Dungeon:
 		place = "A dungeon"
+	case proto.Scene:
+		place = "On a quest"
 	}
 	if w == aloneNoSave {
 		place += " · Not saved"

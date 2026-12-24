@@ -164,7 +164,7 @@ func (s *Server) look(t *thing) {
 	// (#326). Sparring's creatures go for the nearest.
 	far := func(p *player) float64 {
 		d := flat(p.pos, t.pos)
-		if r.delve != nil || r.kw != nil {
+		if r.delve != nil || r.kw != nil || r.quest != nil {
 			for _, o := range r.foes {
 				if o != t && o.brain != nil && o.brain.target == p {
 					d += crowd
@@ -205,6 +205,9 @@ func (s *Server) think() {
 		if kw.run != nil {
 			s.thinkRun(kw.run) // the Keep's awake wards (#443)
 		}
+	}
+	for _, r := range s.questFights {
+		s.thinkRun(r) // the quests' creatures (#462)
 	}
 }
 
@@ -367,7 +370,7 @@ func (s *Server) pace(t *thing) float64 {
 	if t.brain.speed > 0 {
 		speed = t.brain.speed
 	}
-	return speed * s.slowAt(t) // Sticky Rain (#322)
+	return speed * s.slowAt(t) // what holds it
 }
 
 // room gives where a creature that wants to go to a place may stand: apart
@@ -416,6 +419,9 @@ func (s *Server) keep(t *thing, to [3]float64) [3]float64 {
 	}
 	if r := t.run; r != nil && r.kw != nil {
 		return s.wardKeep(t, to) // a ward of the Keep (#443)
+	}
+	if r := t.run; r != nil && r.quest != nil {
+		return s.questKeep(t, to) // #462
 	}
 	return keep(to)
 }

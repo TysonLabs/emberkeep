@@ -1,0 +1,11 @@
+{
+  "$schema_version": 1,
+  "note": "Pip's lesson ground: the training grounds as they are new, with nobody else in them. The middle is 24.5, 8, 24.5.",
+  "id": "lesson_ground",
+  "copy": {"of": "grounds", "from": [72, 0, 72]},
+  "size": [49, 24, 49],
+  "start": {"at": [24.5, 8, 16.5], "yaw": 90},
+  "cast": [
+    {"who": "pip", "at": [27.5, 8, 21.5], "yaw": -90}
+  ]
+}

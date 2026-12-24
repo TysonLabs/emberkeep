@@ -108,6 +108,22 @@ func b2f(b bool) float32 {
 	return 0
 }
 
+// drawQuestArt draws the picture an id names, side across: its own, the
+// face of one of the cast, or the nearest there is (questPicture).
+func (s *scene) drawQuestArt(g *game, id, or string, x, y, side, alpha float32) {
+	_, own := questArt[id]
+	if _, also := questAlso[id]; !own && !also {
+		if m, ok := g.questBook().Cast.Member(id); ok {
+			if c := s.facePicture(m.Model, false); c != nil {
+				sc := s.hud.Scale()
+				c.LayTint(rl.NewRectangle(x*sc, y*sc, side*sc, side*sc), fadedBy(rl.White, alpha))
+				return
+			}
+		}
+	}
+	drawQuestPicture(s.hud, questPicture(id, or), x, y, side, alpha, 1)
+}
+
 // drawFace draws the face of one of the cast, or the keeper's own for You,
 // in a gold frame. While they are talking on the screen the mouth moves.
 func (s *scene) drawFace(g *game, who string, r ui.Rect) {

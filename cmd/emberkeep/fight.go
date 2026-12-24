@@ -227,12 +227,9 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	if s.Move != nil {
 		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
 	}
-	if combo {
-		g.stepping.Scale(combat.StepShare(g.inHand(), g.perks())) // Long Step (#322)
-	}
 	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
-	if s.Spot != nil {
-		r.Point = g.spotAt(s.Spot.Range)
+	if most := s.Placed(); most > 0 {
+		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
 		g.blowPoint = r.Point
 	}
 	g.tell(r)
@@ -800,6 +797,9 @@ func (g *game) skillKeys(pressed, down []bool, dt float64) (fire bool) {
 // (#321, figure.StarterItems). A folder of models without them leaves the
 // character its own items.
 func arms(own *figure.Model, f progress.Type) (main, off *figure.Item) {
+	if !f.Built() {
+		return nil, nil // bare hands (#466)
+	}
 	if f != progress.SwordShield {
 		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
 		for _, it := range starters {
@@ -853,29 +853,30 @@ func (g *game) rest() pose.Rest {
 	return restOf(&models[g.model], g.mode == fighting, g.inHand())
 }
 
-// inHand gives the family of the weapon the player holds.
+// inHand gives the type of the weapon the player holds, or NoWeapon with
+// bare hands (#466).
 func (g *game) inHand() progress.Type {
 	if w := g.fight.Weapon(); w != nil {
 		return w.Kind
 	}
-	return progress.SwordShield
+	return progress.NoWeapon
 }
 
 // wield holds the starter weapon of a family, as the server keeps it
-// (Progress, #321). A change puts away the skill that was aimed. The
-// skills' waits follow the perks picked (#322).
+// (Progress, #321), with the keeper's Twists (#477). A change puts away the
+// skill that was aimed; the waits run on when only the Twists change.
 func (g *game) wield(f progress.Type) {
-	if w := combat.Of(f); g.fight.Weapon() != w {
+	w, held := combat.Of(f).Twisted(g.progress.Character.TwistsOn(progress.Built(), f)), g.fight.Weapon()
+	if !f.Built() {
+		w = nil // bare hands (#466)
+	}
+	switch {
+	case held == w:
+	case held != nil && w != nil && held.Kind == w.Kind:
+		g.fight.Change(w)
+	default:
 		g.fight.Hold(w)
 	}
-	bonus := g.perks()
-	g.fight.SetWaitShares(func(n int) float64 { return combat.WaitShare(f, n, bonus) })
-}
-
-// perks gives the bonuses of the perks picked for the weapon in hand.
-func (g *game) perks() combat.Bonus {
-	c, f := g.progress.Character, g.inHand()
-	return func(stat string) float64 { return c.Bonus(progress.Built(), f, stat) }
 }
 
 // The shape of a blow on the ground: how far above and below the feet

@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -72,13 +73,25 @@ func (g *game) rewardOf(e proto.QuestReward, q *quest.Quest) rewardShown {
 		return out
 	}
 	if id := q.Rewards.Keepsake; id != "" {
-		return rewardShown{name: idWords(id), does: "A keepsake to wear. Find it in your Inventory.", art: questPicture(id, "gift")}
+		out := rewardShown{name: keepsakeName(id), does: "A keepsake to wear. Find it in your Inventory.", art: questPicture(id, "gift")}
+		if k, ok := gear.KeepsakeOf(id); ok && k.Words != "" {
+			out.does = k.Words
+		}
+		return out
 	}
 	if len(q.Rewards.Opens) > 0 {
 		id := q.Rewards.Opens[0]
 		return rewardShown{name: idWords(id), does: "It is there for you from now on.", art: questPicture(id, q.Icon)}
 	}
 	return rewardShown{name: "Well done!", does: "You helped, and that is the best part.", art: questPicture(q.Icon, "gift")}
+}
+
+// keepsakeName gives a keepsake's name.
+func keepsakeName(id string) string {
+	if k, ok := gear.KeepsakeOf(id); ok {
+		return k.Name
+	}
+	return idWords(id)
 }
 
 // drawQuestDone draws the end of a quest.

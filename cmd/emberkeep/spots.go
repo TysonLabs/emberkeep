@@ -41,6 +41,11 @@ type flight struct {
 	ended bool
 	end   [3]float64
 	endAt float64 // the server's time it stopped, worked out from where
+	// stuck says it stays in a creature, in, or where it stopped, and home
+	// that it flies back to who threw it (parts.go, #480): then end is
+	// where it is, at endAt.
+	stuck, home bool
+	in          int
 }
 
 // at gives where a flight is at a server time, and whether it is still
@@ -96,7 +101,9 @@ func (g *game) learnShot(e proto.Shot) {
 
 // learnShotEnded keeps where a shot stopped.
 func (g *game) learnShotEnded(e proto.ShotEnded) {
-	if f := g.flights[e.ID]; f != nil && finite3(e.Pos) {
+	if f := g.flights[e.ID]; f != nil && (f.stuck || f.home) {
+		delete(g.flights, e.ID) // its time in the enemy is up (#480)
+	} else if f != nil && finite3(e.Pos) {
 		f.ended, f.end = true, e.Pos
 		f.endAt = f.shot.At + dist(f.shot.From, e.Pos)/f.shot.Speed
 	}
@@ -104,7 +111,7 @@ func (g *game) learnShotEnded(e proto.ShotEnded) {
 
 // learnSpot keeps a placed circle the server tells of.
 func (g *game) learnSpot(e proto.Spot) {
-	circle := e.Radius > 0 && e.Radius < 64 && e.Length == 0
+	circle := e.Length == 0 && spotSound(e)
 	strip := e.Radius == 0 && e.Length > 0 && e.Length < 64 && e.Width > 0 && e.Width < 64 && finite(e.Yaw) // #371
 	if finite3(e.At) && (circle || strip) && finite(e.From) && finite(e.Until) && e.Until > e.From {
 		g.spots = append(g.spots, e)
@@ -130,6 +137,7 @@ type volley struct {
 	shots []shotLook
 	spots []spotLook
 	more  []tracked
+	parts partsLook // the shared skill parts' own shapes (partsdraw.go, #480)
 }
 
 // tracked is one ability effect to show, and where.
@@ -147,6 +155,8 @@ type shotLook struct {
 	width   float64 // how wide it is, in blocks: an Ember Wave's crescent (#343)
 	id      int     // the server's number, for its embers' flicker
 	skill   int     // the skill's place in the weapon (#371 S5: its own look)
+	stuck   bool    // it stays where it is: no effect of flight (#480)
+	mends   bool    // it heals the friend it meets (#480)
 }
 
 type spotLook struct {
@@ -179,6 +189,14 @@ type spotLook struct {
 	// fxOnly says it is an effect alone: no shape is drawn.
 	ability string
 	fxOnly  bool
+	// The shared parts' (#480, partsdraw.go): the form when it is a ring
+	// or a triangle, with its safe middle and its other points; how thick
+	// a wave is; and a parry, a fan that stops thrown shots.
+	form   int
+	inner  float64
+	points [2][3]float64
+	thick  float64
+	parry  bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -208,6 +226,12 @@ func (g *game) volleyNow(more []tracked) volley {
 func (g *game) volleyAt(now float64) volley {
 	var out volley
 	for id, f := range g.flights {
+		if at, dir, ok := g.turnedShot(f, now); ok { // #480
+			if !g.homeHid(f) {
+				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck})
+			}
+			continue
+		}
 		at, ok := f.at(now)
 		if !ok {
 			delete(g.flights, id)
@@ -216,7 +240,7 @@ func (g *game) volleyAt(now float64) volley {
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
-			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill})
+			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
@@ -249,24 +273,26 @@ func (g *game) volleyAt(now float64) volley {
 		if now <= s.Until {
 			keep = append(keep, s)
 			if now >= s.From {
-				out.spots = append(out.spots, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
+				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
-					length: s.Length, width: s.Width, yaw: s.Yaw})
+					length: s.Length, width: s.Width, yaw: s.Yaw}, now))
 			}
 		}
 	}
 	g.spots = keep
+	g.partsOver(now)
+	out.parts = g.partsAt(now)
 	out.spots = append(out.spots, g.statesAt(now)...) // raised shields and wards (#371 S3)
 	out.spots = append(out.spots, g.pinsAt(now)...)   // Snare Arrow's holds (#371 S5)
-	if s, n := g.fight.Aimed(); s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
-		// The circle the server will place: with the perks and mastery (#322).
-		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
-		p := combat.Perked(g.fight.Weapon(), s, n, 0, g.perks(), mastered)
-		if st := p.Spot.Strip; st != nil {
+	if s, n := g.fight.Aimed(); s != nil && s.Spot == nil && g.mode == fighting && !g.flying {
+		out.spots = append(out.spots, g.aimedParts(s, n)...) // #480
+	} else if s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
+		// The circle the server will place: the weapon has the Twists (#477).
+		if st := s.Spot.Strip; st != nil {
 			// A strip runs from the feet the way the blow will face (#371).
 			out.spots = append(out.spots, spotLook{at: g.player.Pos, length: st.Length, width: st.Width, yaw: g.aimYaw(), aimed: true})
 		} else {
-			out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Friendly(), aimed: true})
+			out.spots = append(out.spots, spotLook{at: g.spotAt(s.Spot.Range), radius: s.Spot.Radius, heal: s.Spot.Friendly(), aimed: true})
 		}
 	}
 	return out
@@ -276,14 +302,27 @@ func (g *game) volleyAt(now float64) volley {
 // effect of light on them comes from abilities.json (#355), drawn with
 // the other ability effects (impact.DrawAbilities). The window's 3D mode
 // must be on.
+//
+// The shapes on the ground and all that is see-through write no depth: a
+// creature's telegraph lies a little lower and is drawn later, and was
+// hidden under a friend's circle (#480: danger on top).
 func drawVolley(sh volley) {
+	drawRaised(sh.parts)
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthMask()
 	for _, s := range sh.spots {
 		if !s.fxOnly {
 			drawSpot(s)
 		}
 	}
+	drawAuras(sh.parts)
+	rl.DrawRenderBatchActive()
+	rl.EnableDepthMask()
 	for _, s := range sh.shots {
 		drawShot(s)
+	}
+	for _, m := range sh.parts.minds {
+		drawMind(m, sh.parts.right, sh.parts.now)
 	}
 }
 
@@ -292,6 +331,9 @@ func drawVolley(sh volley) {
 const spotLift = 0.06
 
 func drawSpot(s spotLook) {
+	if drawPartSpot(s) {
+		return // a wave, a ring, a triangle (#480)
+	}
 	if s.length > 0 {
 		drawStrip(s)
 		return
@@ -381,6 +423,10 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 // drawShot draws an arrow: its shaft, its tip and its feathers. A fire
 // bolt and an Ember Wave are all light, from abilities.json.
 func drawShot(s shotLook) {
+	if s.mends || s.stuck || shotAbility(s.family, s.skill) == "" {
+		drawPlainShot(s) // #480
+		return
+	}
 	if s.family != progress.Bow {
 		return
 	}
@@ -482,7 +528,7 @@ func (g *game) trackAbilities(v volley) {
 	slices.SortFunc(v.shots, func(a, b shotLook) int { return cmp.Compare(a.id, b.id) })
 	for _, s := range v.shots {
 		name := shotAbility(s.family, s.skill)
-		if name == "" || !impact.HasAbility(name) {
+		if s.stuck || s.mends || name == "" || !impact.HasAbility(name) {
 			continue
 		}
 		k := impact.AbilityKey{Ability: name, ID: s.id}

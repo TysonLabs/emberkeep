@@ -504,7 +504,8 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
-	quest      questScene // what the quests draw (#464)
+	quest      questScene  // what the quests draw (#464)
+	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	ground     *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
@@ -1177,6 +1178,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	for _, o := range s.others {
 		o.Draw()
 	}
+	s.drawCharms(s.charms) // #466
 	for _, b := range s.beasts {
 		b.Draw()
 	}
