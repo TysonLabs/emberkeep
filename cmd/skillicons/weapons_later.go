@@ -7,8 +7,8 @@ import (
 
 // The pictures of four weapons of a later release (#476, docs/storyboards):
 // the Great Axe, the Frost Staff, the War Drum and the Herb Satchel. Each
-// is the weapon itself, not a skill. Nothing in the game shows them yet:
-// they are kept apart from Icons until their weapons are built.
+// is the weapon itself, not a skill. The Weapons menu shows them;
+// they are kept apart from Icons, which are skills.
 //
 //	WRITE_ICONS=1 go test -run TestTheLaterWeaponsPictures ./cmd/skillicons
 //

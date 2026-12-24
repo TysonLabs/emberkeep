@@ -8,6 +8,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // The Stone Wand in a real fight (docs/storyboards/stone-wand.md): its
@@ -436,5 +438,122 @@ func TestStoneWandLeavesNothing(t *testing.T) {
 		if len(r.parts.solids) != 0 || hurtBy(r.foe) != was && n != stoneTeeth {
 			t.Errorf("skill %d: %d solids stay, and it took %d more", n, len(r.parts.solids), hurtBy(r.foe)-was)
 		}
+	}
+}
+
+// Follow Me up a hill: the stones go up with the keeper, and none is inside
+// the ground.
+func TestStoneWandFollowMeUphill(t *testing.T) {
+	t.Parallel()
+	r := playWand(t, 0, 0, 1)
+	from := r.ann.pos
+	floor := int(math.Floor(from[1]))
+	x0 := int(math.Floor(from[0]))
+	for x := x0 + 3; x < x0+12; x++ { // two steps up
+		for z := int(math.Floor(from[2])) - 3; z <= int(math.Floor(from[2]))+3; z++ {
+			r.grounds.Set(x, floor, z, world.Stone)
+			if x >= x0+6 {
+				r.grounds.Set(x, floor+1, z, world.Stone)
+			}
+		}
+	}
+	r.use(steppingStones, [3]float64{})
+	for i := 1; i <= 35; i++ {
+		at := [3]float64{from[0] + 0.25*float64(i), from[1], from[2]}
+		for r.grounds.At(int(math.Floor(at[0])), int(math.Floor(at[1])), int(math.Floor(at[2]))).Solid() {
+			at[1]++
+		}
+		r.Handle(r.ann.number, proto.Moved{Pos: at})
+		pass(r.Server, 0.05)
+	}
+	if up := r.ann.pos[1] - from[1]; up < 2 {
+		t.Fatalf("she is only %.1f up", up)
+	}
+	under := false
+	for _, o := range r.aloft() {
+		top := o.said.Pos[1] + wandStoneThick
+		under = under || flat(o.said.Pos, r.ann.pos) < wandStoneWide*0.72 && math.Abs(top-r.ann.pos[1]-wandStoneRise) < 1e-6
+		if r.grounds.At(int(math.Floor(o.said.Pos[0])), int(math.Floor(top)), int(math.Floor(o.said.Pos[2]))).Solid() {
+			t.Errorf("a stone is buried at %v", o.said.Pos)
+		}
+	}
+	if !under {
+		t.Error("no stone is at her feet on the hill")
+	}
+}
+
+// Mind Your Head: a stone falls to the ground under it, not to the height of
+// the cast.
+func TestStoneWandStonesFallToTheGround(t *testing.T) {
+	t.Parallel()
+	r := playWand(t, 0, 0, 2)
+	from := r.ann.pos
+	x, y, z := int(math.Floor(from[0]))+7, int(math.Floor(from[1])), int(math.Floor(from[2]))
+	for dx := -1; dx <= 1; dx++ {
+		for dz := -2; dz <= 2; dz++ {
+			r.grounds.Set(x+dx, y, z+dz, world.Stone)
+		}
+	}
+	r.use(steppingStones, [3]float64{})
+	events[proto.Spot](r.Server, r.bob.number)
+	pass(r.Server, 6.6)
+	raised := 0
+	for _, e := range events[proto.Spot](r.Server, r.bob.number) {
+		if e.Skill == steppingStones && int(math.Floor(e.At[0])) == x && math.Abs(e.At[1]-float64(y+1)) < 1e-9 {
+			raised++
+		}
+	}
+	if raised == 0 {
+		t.Error("none falls onto the raised ground")
+	}
+}
+
+// Stones outlive the world they stand in: a scene that closes, and a dungeon
+// done again.
+func TestStoneWandStonesOutliveTheirWorld(t *testing.T) {
+	t.Parallel()
+	for pick := uint8(1); pick <= 2; pick++ {
+		r := playWand(t, 0, 0, pick)
+		st := quest.Plain("plain")
+		c := &questScene{in: sceneBase + 1, id: st.ID, stage: st, w: r.stageWorld(st)}
+		r.questScenesOn = append(r.questScenesOn, c)
+		k := r.held(r.ann).Pick(steppingStones)
+		cast := func() {
+			b := blow{family: progress.StoneWand, n: steppingStones, skill: k, from: r.ann.pos, lands: r.now}
+			r.wandSteps(r.ann, b)
+			if len(keeps[wandKept](r.Server).stairs) == 0 {
+				t.Fatal("no stones")
+			}
+		}
+		was, at := r.ann.in, r.ann.pos
+		r.ann.in, r.ann.pos = c.in, st.Start.At
+		cast()
+		pass(r.Server, 0.2)
+		r.questScenesOn = nil // closed, with her still in it for a moment
+		pass(r.Server, 0.2)
+		if n := len(keeps[wandKept](r.Server).stairs); n != 0 {
+			t.Errorf("Twist %d: %d stairs are left of a world that is gone", pick, n)
+		}
+		r.ann.in, r.ann.pos = was, at
+		pass(r.Server, 8)
+	}
+
+	for pick := uint8(1); pick <= 2; pick++ {
+		s := newServer(t, 1)
+		who := join(t, s, "Ann").who
+		p := s.at(who)
+		p.char.Hand = progress.StoneWand
+		p.char.Weapons[progress.StoneWand].Level = progress.MaxLevel
+		p.char.Weapons[progress.StoneWand].Unlocked = true
+		p.char.Weapons[progress.StoneWand].Twists.Picks[2] = pick
+		old := goDungeon(t, s, who, "root_cellar")
+		clearRun(t, s, old, who)
+		s.wandSteps(p, blow{family: progress.StoneWand, n: steppingStones, skill: s.held(p).Pick(steppingStones), from: p.pos, lands: s.now})
+		pass(s, 0.2)
+		s.Handle(who, proto.DungeonAct{Act: proto.DungeonAgain})
+		if again := s.runOf(p); again == nil || again == old {
+			t.Fatal("no new run")
+		}
+		pass(s, 8)
 	}
 }

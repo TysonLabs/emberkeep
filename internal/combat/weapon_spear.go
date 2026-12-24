@@ -75,6 +75,14 @@ func (v SpearFace) Check(at string) error { return within(at, "seconds", v.Secon
 // Scaled gives it as it is.
 func (v SpearFace) Scaled(_, _ func(int) int) Part { return v }
 
+// SpentAt is the start of the blow: the enemies stand still from then on.
+func (v SpearFace) SpentAt(s *Skill) float64 {
+	if _, stares := SpearFaceOf(s); !stares {
+		return s.Act.HitTime()
+	}
+	return 0
+}
+
 // SpearFaceOf gives the face that stares down a skill's line, and false for
 // one with none. There is none on the way home of There and Back.
 func SpearFaceOf(s *Skill) (SpearFace, bool) {

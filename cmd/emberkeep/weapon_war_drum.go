@@ -141,8 +141,12 @@ func drumStanding(at [3]float64, yaw float64) drumFrame {
 	return drumFrame{at, [3]float64{-sin, 0, cos}, [3]float64{0, 1, 0}, [3]float64{cos, 0, sin}}
 }
 
+// drumCut is where a square's corners are cut, for a half side of 1: so
+// little that it still reads as a square, as the words call it.
+const drumCut = 0.85
+
 // drumCorners are a square's corners, cut, for a half side of 1.
-var drumCorners = [8][2]float64{{1, -0.58}, {1, 0.58}, {0.58, 1}, {-0.58, 1}, {-1, 0.58}, {-1, -0.58}, {-0.58, -1}, {0.58, -1}}
+var drumCorners = [8][2]float64{{1, -drumCut}, {1, drumCut}, {drumCut, 1}, {-drumCut, 1}, {-1, drumCut}, {-1, -drumCut}, {-drumCut, -1}, {drumCut, -1}}
 
 // drumLoop draws a square of light: its half side r, its line w wide, half
 // of it gold and the inner half cream, and deep out of its plane.

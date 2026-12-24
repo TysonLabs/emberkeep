@@ -444,7 +444,10 @@ type game struct {
 	// begins on the combo's clock, #243), and blowShape the ground it
 	// hits: the skill's, the slash's, or the finisher's.
 	blowHit, stepAt float64
-	blowShape       *pose.Action
+	// blowSpent is when the blow going has done something, on the same
+	// clock: given up from then on, it has cost its wait.
+	blowSpent float64
+	blowShape *pose.Action
 	// stepping is the forward step of the blow going, made in the ticks
 	// (#235), and blowYaw the way that blow faces: the yaw sent with it,
 	// the way it steps and the way what it lands is shown.

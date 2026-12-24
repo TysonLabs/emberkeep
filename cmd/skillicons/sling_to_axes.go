@@ -5,8 +5,8 @@ import "math"
 // slingToAxes are the icons of four weapons of later releases: the Sling,
 // the Warding Bell, the Twin Daggers and the Throwing Axes, after their
 // storyboards (docs/storyboards). ID is the picture's file, <id>_48.png in
-// cmd/emberkeep/art. Nothing in the game shows them yet, and the command
-// does not write them: see TestTheSlingToTheAxes.
+// cmd/emberkeep/art. The Weapons menu shows them. The command does not
+// write them: see TestTheSlingToTheAxes.
 var slingToAxes = []Icon{
 	{"weapon_sling", "Sling", slingIcon},
 	{"weapon_warding_bell", "Warding Bell", wardingBellIcon},

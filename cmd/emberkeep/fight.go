@@ -251,7 +251,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	g.blowYaw = g.aimBlow()
 	s = g.slideMove(g.placeMove(s)) // #469, The Long Slide
 	g.blowShape, g.stepAt = s.Shape(), at
-	g.blowHit = s.Act.HitTime()
+	g.blowHit, g.blowSpent = s.Act.HitTime(), s.SpentAt()
 	clip := s.Act
 	combo := g.blow == 0 && g.fight.Weapon().Back.Act != nil // only the Sword & Shield has a combo (#321)
 	if combo {
@@ -390,7 +390,8 @@ func (g *game) moveCancel(now [2]float64) {
 // rollCancels is a dodge roll starting (#202). A blow whose hit has not
 // landed is cancelled: the roll takes the body over before the hit, so
 // the hit lands nothing (main.go, animate), and the server is told so it
-// lands nothing there either. A cancelled skill costs no wait. A blow that
+// lands nothing there either. A cancelled skill costs no wait, unless it had
+// done something before its hit (refundBlow). A blow that
 // has landed stays landed. A raised shield is lowered (#371 S3), and the
 // server is told of the roll for it too.
 func (g *game) rollCancels() {
@@ -422,11 +423,24 @@ func (g *game) rollCancelsBlow() bool {
 	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.mode != fighting {
 		return false
 	}
-	if g.blow > 0 {
-		g.fight.Refund(g.blow)
-	}
+	g.refundBlow(since)
 	g.cancelBlowSpots(me, g.blowSeed)
 	return true
+}
+
+// refundBlow gives the wait back of a blow given up since seconds after it
+// began, before its hit, if it has done nothing yet. Burglar's Dance has
+// tapped somebody by then, and First One to Blink has made a line of enemies
+// stand still (combat.Skill.SpentAt): those keep their wait, and so does the
+// second press of a skill whose first has landed.
+func (g *game) refundBlow(since float64) {
+	switch {
+	case g.blow <= 0 || g.second:
+	case since >= g.blowSpent:
+		g.fight.Forgo(g.blow)
+	default:
+		g.fight.Refund(g.blow)
+	}
 }
 
 // leapCancels is a dash back starting (#371 S4: Leap Back): it frees
@@ -457,9 +471,7 @@ func (g *game) leapCancels() {
 	}
 	g.chain.Clear()
 	g.stepping.Stop()
-	if g.blow > 0 {
-		g.fight.Refund(g.blow)
-	}
+	g.refundBlow(since)
 	g.cancelBlowSpots(me, g.blowSeed)
 	g.anim.Stop()
 	g.tell(proto.Roll{})
@@ -492,9 +504,7 @@ func (g *game) dropBlow() {
 	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.anim.Tucked() {
 		return
 	}
-	if g.blow > 0 {
-		g.fight.Refund(g.blow)
-	}
+	g.refundBlow(since)
 	g.cancelBlowSpots(me, g.blowSeed)
 	g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000)
 }

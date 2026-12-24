@@ -7,6 +7,8 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 // The pictures of the fighting bar's attacks and skills. Each is pixel art drawn for
@@ -109,19 +111,29 @@ const iconNative = 48
 // icons holds the slot pictures, once the window is open.
 type icons struct {
 	byName map[string]rl.Texture2D
+	// weapons are the pictures of the weapon types themselves.
+	weapons map[progress.Type]rl.Texture2D
 }
 
 // loadIcons loads the slot pictures. The window must be open.
 func loadIcons() icons {
-	ic := icons{byName: map[string]rl.Texture2D{}}
+	ic := icons{byName: map[string]rl.Texture2D{}, weapons: map[progress.Type]rl.Texture2D{}}
 	art := laterIcons() // #469
 	maps.Copy(art, iconArt)
-	for name, png := range art {
+	load := func(png []byte) rl.Texture2D {
 		img := rl.LoadImageFromMemory(".png", png, int32(len(png)))
 		t := rl.LoadTextureFromImage(img)
 		rl.UnloadImage(img)
 		rl.SetTextureFilter(t, rl.FilterPoint)
-		ic.byName[name] = t
+		return t
+	}
+	for name, png := range art {
+		ic.byName[name] = load(png)
+	}
+	for f := range progress.AllTypes {
+		if png := weaponArt(f); png != nil {
+			ic.weapons[f] = load(png)
+		}
 	}
 	return ic
 }
@@ -131,13 +143,25 @@ func (ic icons) unload() {
 	for _, t := range ic.byName {
 		rl.UnloadTexture(t)
 	}
+	for _, t := range ic.weapons {
+		rl.UnloadTexture(t)
+	}
 }
 
 // skill gives the drawing of a slot's picture (an attack or a skill), or
 // nil for a slot that has none.
 func (ic icons) skill(name string) func(rl.Rectangle, color.RGBA) {
-	t, ok := ic.byName[name]
-	if !ok || t.ID == 0 {
+	return drawsArt(ic.byName[name])
+}
+
+// weapon gives the drawing of a weapon type's own picture, or nil for a type
+// that has none.
+func (ic icons) weapon(f progress.Type) func(rl.Rectangle, color.RGBA) {
+	return drawsArt(ic.weapons[f])
+}
+
+func drawsArt(t rl.Texture2D) func(rl.Rectangle, color.RGBA) {
+	if t.ID == 0 {
 		return nil
 	}
 	return func(box rl.Rectangle, tint color.RGBA) {

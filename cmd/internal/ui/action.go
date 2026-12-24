@@ -2,6 +2,7 @@ package ui
 
 import (
 	"image/color"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -14,6 +15,7 @@ type Action struct {
 	Aimed     bool    // picked and waiting for the attack button
 	Ready     bool    // the dodge's gold ring
 	New       bool    // newly unlocked: a gold edge and a soft glow
+	Again     bool    // its second press is open: gold, with a small 2 in the corner
 	Wait      float32 // the share of a wait left, from 0 to 1
 	Seconds   int     // the seconds of a wait shown over it; 0 for none
 	Flash     bool    // the seconds are white: a press was refused
@@ -60,10 +62,13 @@ func lookOf(a Action, over bool) actionLook {
 	case over:
 		l.body, l.edge = SlotHover, Gold
 	}
-	if a.Aimed || a.Ready || a.New {
+	if a.Aimed || a.Ready || a.New || a.Again {
 		l.edge, l.width = Gold, SelectWidth
 	}
-	l.glow = a.Ready || a.New
+	l.glow = a.Ready || a.New || a.Again
+	if a.Again {
+		l.name = Gold
+	}
 	if a.Aimed {
 		l.pointer, l.name = true, Gold
 	}
@@ -125,13 +130,21 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 		k.LabelIn(cap, a.Key, SlotKey, Strong, Gold)
 	}
 	if a.Name != "" {
-		// A long name is a little smaller, so that it never meets the next.
-		size := SlotName
-		for size > SlotName-4 && k.Measure(a.Name, size, Strong) > r.W+BarGap-4 {
-			size--
+		lines, size := NameLines(a.Name, func(t string, size Size) float32 { return k.Measure(t, size, Strong) })
+		y := r.Y + FightNameDrop
+		if len(lines) > 1 {
+			y = r.Y + FightNameTwo
 		}
-		w := k.Measure(a.Name, size, Strong)
-		k.outlined(r.X+(r.W-w)/2, r.Y+FightNameDrop+float32(SlotName-size)/2, a.Name, size, Strong, l.name, 2, 0)
+		for i, t := range lines {
+			w := k.Measure(t, size, Strong)
+			k.outlined(r.X+(r.W-w)/2, y+float32(i)*FightNameStep, t, size, Strong, l.name, nameOutline, 0)
+		}
+	}
+	if a.Again {
+		const d = 20
+		x, y := r.X+r.W-5, r.Y+5
+		k.Dot(x, y, d, Gold, Ground, 2)
+		k.LabelIn(Rect{x - d/2, y - d/2, d, d}, "2", PillText, Strong, Ground)
 	}
 	if l.pointer {
 		// A triangle 12 by 7 pointing down at the slot, 2 above it.
@@ -140,6 +153,41 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 		rl.DrawTriangle(a, b, c, Gold)
 	}
 	return over
+}
+
+// nameOutline is how wide the dark outline of a slot's name is.
+const nameOutline = 2
+
+// NameWide is the most a slot's name takes, so that it and its outline stay
+// clear of its neighbours'.
+const NameWide = SlotSize + BarGap - 2*nameOutline
+
+// NameLines gives the lines of a slot's name, whole, and their size: one line
+// where it fits, else two smaller ones, split where they are most alike. A
+// word too long for that makes them smaller still.
+func NameLines(name string, measure func(string, Size) float32) ([]string, Size) {
+	if measure(name, SlotName) <= NameWide {
+		return []string{name}, SlotName
+	}
+	lines, size := []string{name}, Small
+	widest := func() (w float32) {
+		for _, t := range lines {
+			w = max(w, measure(t, size))
+		}
+		return w
+	}
+	words := strings.Fields(name)
+	for i := 1; i < len(words); i++ {
+		was, before := lines, widest()
+		lines = []string{strings.Join(words[:i], " "), strings.Join(words[i:], " ")}
+		if widest() >= before {
+			lines = was
+		}
+	}
+	for size > 8 && widest() > NameWide {
+		size--
+	}
+	return lines, size
 }
 
 // slotShadow is the soft shadow under a slot of the fighting bar: 8 wide,

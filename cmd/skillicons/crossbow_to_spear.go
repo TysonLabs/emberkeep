@@ -6,9 +6,8 @@ import (
 	"math"
 )
 
-// weaponIcon is a whole weapon's picture, made ahead of the weapon itself
-// (docs/storyboards): it is not in Icons, and nothing in the game shows it
-// yet. tint gives some palette places another colour, for what no skill's
+// weaponIcon is a whole weapon's picture, for the Weapons menu: it is not in
+// Icons, which are skills. tint gives some palette places another colour, for what no skill's
 // icon has: brick, and a night sky.
 type weaponIcon struct {
 	Icon

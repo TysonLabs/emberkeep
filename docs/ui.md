@@ -107,7 +107,7 @@ change here, in one place.
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
 | `pillText` | 15 px | The words and keys of the fighting bar's mode pill |
-| `slotName` | 16 px | The name under a fighting bar slot |
+| `slotName` | 16 px | The name under a fighting bar slot. One too wide for its slot takes two lines of `small` |
 | `slotKey` | 19 px | The key on a fighting bar slot's key cap |
 | `waitTime` | 33 px | The seconds of a wait, over a fighting bar slot |
 | `healthText` | 21 px | The player's health, "n / most" |
@@ -371,6 +371,15 @@ Build order, as given:
   shake: its edge turns `danger` for the 150 ms. No text is shown.
   Pressing the skill that is aimed still puts it away. The press
   sounds `menus.refuse`, a soft double knock.
+- **A name never runs into its neighbour's.** The slots are 72 units apart. A
+  skill's name wider than that ("Straight Through") takes two lines of
+  `small`, whole (`ui.NameLines`).
+- **A second press that is open shows.** While a skill may be pressed again
+  (One Brick Short's last brick) its slot has a gold edge and glow, a gold
+  name and a small gold 2 in its corner. Nothing moves, so it is the same with
+  reduced motion.
+- **A slot's tooltip is its Twist's line** when the skill has a Twist or its
+  mastery, for the skill's own line may not hold for it.
 
 **Build mode aim and preview** (#280, design decisions approved by Tyson
 on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
@@ -1742,11 +1751,13 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
   while fighting!" (a Sparring run). At the left, YOUR WEAPONS ("4 of 16
   found"): a row for each family and a cell for each of its four types,
-  built or planned (#466). A type the keeper has shows its shape in gold
-  with "Lv 6" or "In hand"; one they have not is **the same shape, dark**,
-  with a padlock (`weaponShapes`: thick strokes, no letters, so it reads at
-  any size). A click chooses a cell (gold edge). At the right, the type
-  chosen: its shape, its name in the gold title face, its tag ("Guard &
+  built or planned (#466). A type the keeper has shows the picture of the
+  weapon as it is built (`art/weapon_<id>_48.png`, and the quests' pictures of
+  the first four), with "Lv 6" or "In hand"; one they have not is **the same
+  picture, dark**, with a padlock. A child who cannot read chooses by it. The
+  small icons beside a name elsewhere are `weaponShapes`: the same weapons in
+  thick strokes of one colour. A click chooses a cell (gold edge). At the right, the type
+  chosen: its picture, its name in the gold title face, its tag ("Guard &
   Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid Range", "Ranged
   Wave & Heal"), "Weapon Level n" with a gold bar and its XP, its two skills
   in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
