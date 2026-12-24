@@ -631,6 +631,9 @@ func (s *scene) drawSettings(g *game) {
 		}
 	}
 	rows := settingPages[m.set.page].rows
+	if m.set.page == pageSound {
+		rows = g.soundRows()
+	}
 	l := layOutSettings(k.Measure, p, roomySettings, rows)
 	if !l.fits {
 		l = layOutSettings(k.Measure, p, compactSettings, rows)

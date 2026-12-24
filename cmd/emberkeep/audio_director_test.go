@@ -423,6 +423,44 @@ func TestTheServersWordsAreHeard(t *testing.T) {
 	}
 }
 
+// A run in the training grounds says each thing it shows: the waves, and
+// above all the clean dodge it teaches.
+func TestASparringRunIsHeard(t *testing.T) {
+	g := keeperOnTheLand(t)
+	setNow(g, 100)
+	h, frame := listening(t, g)
+	say := func(want string, not ...string) {
+		t.Helper()
+		got := h.take()
+		wants(t, got, want)
+		for _, n := range not {
+			if slices.Contains(got, n) {
+				t.Errorf("%s was heard too: %v", n, got)
+			}
+		}
+	}
+	hear := func(e proto.Event) { g.hear([]proto.Event{e}); frame(1.0 / 60) }
+	at := func() float64 { return g.sclock.server(g.now()) }
+	hear(proto.SparState{Run: 1, Phase: proto.SparBanner, Wave: 1, Waves: 3, From: at(), Until: at() + 2})
+	say("progress.run_start", "progress.wave_next")
+	for n := 1; n <= 6; n++ {
+		hear(proto.Dodged{Who: me, ID: 7, Count: n, At: at()})
+		if n%3 == 0 {
+			say("progress.nice_moves", "progress.clean_dodge")
+		} else {
+			say("progress.clean_dodge", "progress.nice_moves")
+		}
+	}
+	hear(proto.Dodged{Who: me + 1, ID: 7, Count: 1, At: at()})
+	if got := h.take(); len(got) != 0 {
+		t.Errorf("a friend's dodge sounds %v", got)
+	}
+	hear(proto.SparState{Run: 1, Phase: proto.SparClear, Wave: 1, Waves: 3, From: at(), Until: at() + 2})
+	say("progress.wave_clear")
+	hear(proto.SparState{Run: 1, Phase: proto.SparBanner, Wave: 2, Waves: 3, From: at(), Until: at() + 2})
+	say("progress.wave_next", "progress.run_start")
+}
+
 func TestBuildingIsHeardOnce(t *testing.T) {
 	g := fighter()
 	setNow(g, 100)

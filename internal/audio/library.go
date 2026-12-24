@@ -43,7 +43,8 @@ type Options struct {
 // read when they are asked for, and with a cache made before that.
 //
 // What was not asked for lately leaves the memory when it is full, and
-// comes back when it is asked for again.
+// comes back when it is asked for again. The first variation of each event
+// stays, so no event is silent once it was made.
 type Sounds struct {
 	t     *Tables
 	m     synth.Maker
@@ -90,6 +91,9 @@ type held struct {
 	failed bool
 	used   time.Time
 	need   int
+	// first is an event's first variation. Once made it stays in memory,
+	// so an event is never silent when it is needed.
+	first bool
 }
 
 var _ Library = (*Sounds)(nil)
@@ -119,6 +123,9 @@ func OpenLibrary(t *Tables, m synth.Maker, lines Lines, o Options) *Sounds {
 		for v := range max(1, e.Variations) {
 			// Each event's first variation comes before any second one.
 			l.plan(item{recipe: e.Recipe, variation: v}, 1000*(16-v)+e.Priority, false)
+			if v == 0 {
+				l.items[item{recipe: e.Recipe}].first = true
+			}
 		}
 	}
 	for _, n := range names(t.Places) {
@@ -318,19 +325,27 @@ func (l *Sounds) finish(h *held, s *synth.Sound, kept bool, err error) {
 		h.sound = s
 		l.bytes += size(s)
 		l.makeRoom()
+	case h.first:
+		// It is kept even when music that was asked for first fills the
+		// memory: that makes room for it.
+		h.sound = s
+		l.bytes += size(s)
+		l.makeRoom()
 	case !h.long && l.bytes+size(s) <= l.o.Memory:
 		h.sound = s
 		l.bytes += size(s)
 	}
 }
 
-// makeRoom lets go of what was not asked for the longest, until the rest
-// fits. What still plays stays with the mixer.
+// makeRoom lets go of what was not asked for lately, until the rest fits:
+// first the long sounds, then the variations that matter least, and of
+// equals the one asked for the longest ago. An event's first variation
+// always stays. What still plays stays with the mixer.
 func (l *Sounds) makeRoom() {
 	for l.bytes > l.o.Memory {
 		var old *held
 		for _, h := range l.items {
-			if h.sound != nil && time.Since(h.used) > inUse && (old == nil || h.used.Before(old.used)) {
+			if h.sound != nil && !h.first && time.Since(h.used) > inUse && (old == nil || h.goesBefore(old)) {
 				old = h
 			}
 		}
@@ -340,6 +355,17 @@ func (l *Sounds) makeRoom() {
 		l.bytes -= size(old.sound)
 		old.sound = nil
 	}
+}
+
+// goesBefore says whether h leaves the memory before o does.
+func (h *held) goesBefore(o *held) bool {
+	switch {
+	case h.long != o.long:
+		return h.long
+	case h.need != o.need:
+		return h.need < o.need
+	}
+	return h.used.Before(o.used)
 }
 
 // ask says that a sound is needed now.

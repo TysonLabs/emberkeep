@@ -272,7 +272,8 @@ measured yet: `Player.Load()` gives the usual and the worst share while the game
 `internal/audio/library*.go`. `OpenLibrary` makes every variation of every event in the background: what was asked for first, then each
 event's variation 0, then the others, and in each the highest `priority` first. Beds, music and spoken lines are long, so they are only in
 memory after they were asked for: ask with `Recipe` or `Line` until it is not nil. `Take` gives nil until a variation is there. The sounds in memory
-take at most 256 MB; those not asked for the longest go first, and come back when they are asked for.
+take about 256 MB. Above that, those not asked for in the last 30 s go and come back when they are asked for: first the long ones, then the
+variations that matter least. Each event's first variation always stays (157 MB for all of them), so no event is silent when it is first needed.
 
 **The cache.** The player keeps the finished sounds in the user's cache folder: `~/Library/Caches/Emberkeep/sound` on a Mac,
 `%LocalAppData%\Emberkeep\sound` on Windows, `~/.cache/Emberkeep/sound` on Linux. It may be deleted at any time.
@@ -287,7 +288,7 @@ take at most 256 MB; those not asked for the longest go first, and come back whe
 
 `cmd/internal/sound`. `sound.Start(tables, maker, lines, log)` opens the device and the library; `Stop` fades out in about a tenth of a second and closes
 both. `sound.Speech(fsys)` reads `speech/<character>/<id>.mp3`. With no audio device, `Start` gives a mixer and a library that play nothing, so the
-director needs no other path; `Heard()` says which it is. A device that is plugged in later is heard after the next start. In a Go test the real
+director needs no other path; `Heard()` says which it is, and the Sound page says so. A device that is plugged in later is heard after the next start. In a Go test the real
 device never opens.
 
 ## The director
@@ -300,7 +301,7 @@ and the end. **The game's code does not call it for each sound.** It watches wha
 |---|---|---|
 | `audio_body.go` | Steps, jumps, landings, water, rolls, blows, the bow's draw, of the player and the others | How each body is drawn: a foot is heard at each half stride |
 | `audio_fight.go` | Skills in the world, creatures, bosses, and the mood | The shots and circles as drawn; the creatures' times |
-| `audio_events.go` | Hits, healing, XP, gear, loot, parties, runs, secrets, chests, bounties | The server's events |
+| `audio_events.go` | Hits, healing, XP, gear, loot, parties, runs and their waves, clean dodges, secrets, chests, bounties | The server's events |
 | `audio_menus.go` | Menus and settings, and building | What is open and what changed; `ui.Kit.Heard`; `tell`; the blocks that friends change |
 | `audio_places.go` | Zones, walls, fires, water, the Keep's things, the bell, animals | Where the ears are, and the blocks round them |
 
@@ -316,7 +317,7 @@ with names made as above.
   or was struck, and in a fight of a run; `menu` while the land is read and on the Sound page; else `calm`.
 - **What it costs.** `go test ./cmd/emberkeep -run xxx -bench DirectorFrame`: about 0.011 ms a frame in the Hearthyard, and
   `go test ./internal/soundstage -run xxx -bench .` 0.002 ms for the stage (M3 Max, 23 December 2026). In a real game it has not been measured.
-- **The first start** makes all 1509 sounds in the background in about 6 s, and a later one reads them in about 0.4 s (M3 Max, busy with other work).
+- **The first start** makes all 1500 or so sounds in the background in about 6 s, and a later one reads them in about 0.4 s (M3 Max, busy with other work).
   Until a sound is made it is silent.
 
 ## The director's rules

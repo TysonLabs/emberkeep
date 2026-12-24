@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -61,6 +62,43 @@ func (g *game) guarding() bool {
 	gs, ok := g.guards[me]
 	now := g.sclock.server(g.now())
 	return ok && now >= gs.from && now < gs.until
+}
+
+// guardClip is the clip that raises the shield, or nil.
+func guardClip() *pose.Action {
+	for _, s := range combat.Of(progress.SwordShield).Skills {
+		if s.Guard != nil {
+			return s.Act
+		}
+	}
+	return nil
+}
+
+// holdGuard keeps a keeper's body behind the raised shield for as long as
+// it guards them: the clip is shorter than the guard, so it waits at the
+// end of its strike and lowers the shield when the guard ends. out says
+// the shield is in the hand. A blow or a roll takes the body as always.
+func (g *game) holdGuard(who int, a *pose.Animator, out bool) {
+	act, _, _, since := a.Acting()
+	if act == nil || act != guardClip() {
+		return
+	}
+	gs, ok := g.guards[who]
+	if !ok || !out || a.Tucked() || g.sclock.server(g.now()) >= gs.until {
+		a.Let()
+		return
+	}
+	if at := act.WindUp + act.Strike; since >= at {
+		a.Hold(at)
+	}
+}
+
+// guardRested says the player's own shield is held up past the length of
+// its clip: the blow itself is over, so the next one may start, and the
+// body turns freely, as if the clip had ended.
+func (g *game) guardRested() bool {
+	act, _, _, since := g.anim.Acting()
+	return act != nil && act == guardClip() && since+g.anim.HeldFor() >= act.Length()
 }
 
 // guardShare is the share of its speed the body keeps while the shield

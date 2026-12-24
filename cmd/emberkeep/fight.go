@@ -127,7 +127,7 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 // Sparring strikes nothing.
 func (g *game) free() bool {
 	act, _, _, _ := g.anim.Acting()
-	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && act == nil && !g.downed()
+	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && (act == nil || g.guardRested()) && !g.downed()
 }
 
 // attack is a click of the attack button: the skill that is aimed, or the
@@ -145,7 +145,13 @@ func (g *game) attack() bool {
 // combo go on from it on its clock (followTrack).
 func (g *game) strikeBlow(skill int) bool {
 	s, n := g.fight.UseSkill(skill, g.free())
-	if s == nil || !g.anim.Start(s.Act) {
+	if s == nil {
+		return false
+	}
+	if g.guardRested() {
+		g.anim.Stop() // the blow comes from behind the raised shield
+	}
+	if !g.anim.Start(s.Act) {
 		return false
 	}
 	g.blow = n
@@ -251,7 +257,7 @@ func (g *game) going() combat.Going {
 	// A skill whose clip reaches nothing itself (#371 S5: Spin Slash's
 	// spin, Shield Bang's bang) is still a blow going. A basic attack's
 	// shot is not: the combo's windows are the sword's.
-	if act == nil || !(act.Reach > 0 || (g.blow > 0 && act == g.blowShape)) {
+	if act == nil || g.guardRested() || !(act.Reach > 0 || (g.blow > 0 && act == g.blowShape)) {
 		return combat.Going{}
 	}
 	return combat.Going{Act: act, Basic: g.blow == 0, Step: g.step, Since: since}
@@ -311,7 +317,7 @@ func (g *game) followTrack() {
 // ended: a new blow. A press that continues the combo is not kept to the
 // end: its step starts on the combo's clock (followTrack).
 func (g *game) releaseKept() {
-	if act, _, _, _ := g.anim.Acting(); act != nil {
+	if act, _, _, _ := g.anim.Acting(); act != nil && !g.guardRested() {
 		return
 	}
 	if start, _, skill := g.chain.Release(); start && g.mode == fighting {
@@ -324,6 +330,9 @@ func (g *game) releaseKept() {
 // roll takes the attack over at full speed, and the full speed comes back
 // when the clip ends or a move cancel stops it.
 func (g *game) attackShare() float64 {
+	if g.guardRested() {
+		return 0 // the guard has its own share (guardShare)
+	}
 	act, _, _, _ := g.anim.Acting()
 	return combat.MoveShare(act, g.anim.Tucked(), fluidity.Tuned())
 }

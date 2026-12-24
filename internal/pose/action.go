@@ -215,7 +215,7 @@ func (a *Animator) Start(act *Action) bool {
 		a.tucked, a.tuckW, a.tuckFor, a.endTuck = nil, 0, 0, false
 	}
 	a.fadeInto(act)
-	a.act, a.actAt, a.holding = act, 0, false
+	a.act, a.actAt, a.holding, a.heldFor = act, 0, false, 0
 	return true
 }
 
@@ -226,7 +226,7 @@ func (a *Animator) Stop() {
 	if a.act != nil {
 		a.fadeOut(a.act, math.Min(a.actAt, a.act.Length()))
 	}
-	a.act, a.actAt, a.holding = nil, 0, false
+	a.act, a.actAt, a.holding, a.heldFor = nil, 0, false, 0
 }
 
 // StartOver is Start with a crossfade of its own, in seconds, in place of
@@ -260,7 +260,7 @@ func (a *Animator) Continue(act *Action, at, seconds float64) bool {
 		return true
 	}
 	old, was := a.act, a.actAt
-	a.holding = false
+	a.holding, a.heldFor = false, 0
 	if a.tucked == old {
 		a.tucked = act // the roll takes the new clip over as far as the old
 	}
@@ -330,7 +330,11 @@ func (a *Animator) Acting() (act *Action, phase Phase, share, since float64) {
 
 // act moves the action on by a time, and ends it when it is over.
 func (a *Animator) advanceAction(dt float64) {
-	if a.act == nil || a.holding {
+	if a.act == nil {
+		return
+	}
+	if a.holding {
+		a.heldFor += dt
 		return
 	}
 	if a.actAt += dt; a.actAt >= a.act.Length() {

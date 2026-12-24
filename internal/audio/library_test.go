@@ -326,14 +326,15 @@ func TestACacheThatCannotBeWrittenCostsNothingElse(t *testing.T) {
 func TestTheLibraryLetsGoOfWhatIsNotUsed(t *testing.T) {
 	tab, m := fakeTables()
 	one := int64(4 * 1000)
-	l := openLibrary(t, tab, m, nil, Options{Memory: 3 * one, Workers: 1, Cache: t.TempDir()})
+	// The first sounds of both events always stay: three of the four.
+	l := openLibrary(t, tab, m, nil, Options{Memory: 4 * one, Workers: 1, Cache: t.TempDir()})
 	l.Wait()
-	if l.bytes > 3*one {
-		t.Errorf("%d bytes are held of %d", l.bytes, 3*one)
+	if l.bytes > 4*one {
+		t.Errorf("%d bytes are held of %d", l.bytes, 4*one)
 	}
 	l.Recipe("music.calm")
 	l.Wait()
-	if l.Recipe("music.calm") == nil || l.bytes > 3*one {
+	if l.Recipe("music.calm") == nil || l.bytes > 4*one {
 		t.Errorf("what was asked for is not there, or %d bytes are held", l.bytes)
 	}
 	// It comes back when it is asked for.
@@ -351,6 +352,55 @@ func TestTheLibraryLetsGoOfWhatIsNotUsed(t *testing.T) {
 	}
 	if sum != l.bytes {
 		t.Errorf("%d bytes are held and %d are counted", sum, l.bytes)
+	}
+}
+
+// Music and beds that fill the memory never push out an event's first
+// sound, whatever was asked for lately: a level up has to be heard the
+// first time.
+func TestNoEventIsSilentHoweverMuchMusicLoads(t *testing.T) {
+	for _, first := range []string{"events", "music"} {
+		tab, m := fakeTables()
+		for i := range 4 {
+			n := fmt.Sprint("music.more", i)
+			tab.Recipes[n] = tab.Recipes["music.calm"]
+			tab.Pieces["land.calm"].Stems[n] = n
+		}
+		one := int64(4 * 1000)
+		if first == "music" {
+			m.gate = make(chan struct{}) // nothing is made before it was asked for
+		}
+		l := openLibrary(t, tab, m, nil, Options{Memory: 4 * one, Workers: 1, Cache: t.TempDir()})
+		if first == "events" {
+			l.Wait()
+		}
+		ask := func() {
+			l.Recipe("places.wind")
+			l.Recipe("music.calm")
+			for i := range 4 {
+				l.Recipe(fmt.Sprint("music.more", i))
+			}
+		}
+		ask()
+		if m.gate != nil {
+			close(m.gate)
+		}
+		l.Wait()
+		// A minute later other music comes.
+		l.mu.Lock()
+		for _, h := range l.items {
+			if !h.used.IsZero() {
+				h.used = h.used.Add(-time.Minute)
+			}
+		}
+		l.mu.Unlock()
+		ask()
+		l.Wait()
+		for _, n := range []string{"hits.a", "hits.b"} {
+			if l.Take(l.Event(n)) == nil {
+				t.Errorf("%s first: %s is silent the first time it is needed", first, n)
+			}
+		}
 	}
 }
 

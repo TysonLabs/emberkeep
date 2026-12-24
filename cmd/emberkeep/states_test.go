@@ -6,6 +6,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -60,6 +61,72 @@ func TestRaiseShieldSlowsTheWalkAndARollLowersIt(t *testing.T) {
 	g.rollCancels()
 	if len(*asked) != 0 {
 		t.Errorf("a roll with nothing to cancel told %+v", *asked)
+	}
+}
+
+// The body stays behind the raised shield for as long as it guards, and
+// not only for its clip: the player's own and a friend's.
+func TestTheShieldStaysUpAsLongAsItGuards(t *testing.T) {
+	g, _ := comboGame(t)
+	setNow(g, 100)
+	g.progress.Character.Weapons[progress.SwordShield].Level = 2
+	w := g.fight.Weapon()
+	raise := placeOf(t, w, "raise_shield")
+	s := w.Pick(raise)
+	o := &other{fighting: true, weapon: progress.SwordShield, shown: g.player.Pos, pos: g.player.Pos}
+	g.others = map[int]*other{me + 1: o}
+	step := func(seconds float64) {
+		for t := 0.0; t < seconds; t += 1.0 / 60 {
+			*testClocks[g] += 1.0 / 60
+			g.animate(1.0 / 60)
+			g.otherActs(o, pose.Input{Ground: true, Ready: true}, 1.0/60, nil)
+			g.holdGuard(me+1, &o.anim, o.fighting)
+		}
+	}
+	raiseBoth := func() {
+		g.tryAim(raise)
+		now := g.sclock.server(g.now())
+		o.startBlow(proto.Blow{Who: me + 1, Skill: raise}, s)
+		g.learnGuarded(proto.Guarded{Who: me + 1, From: now + s.Act.HitTime(), Until: now + s.Act.HitTime() + s.Guard.Seconds})
+	}
+	behind := func(a *pose.Animator) bool {
+		act, _, _, since := a.Acting()
+		return act == s.Act && since <= act.WindUp+act.Strike+1e-9
+	}
+
+	raiseBoth()
+	step(s.Act.HitTime() + s.Guard.Seconds - 0.1)
+	if !g.guarding() || !behind(&g.anim) || !behind(&o.anim) {
+		t.Fatalf("while the shield guards (%v): own body behind it %v, a friend's %v", g.guarding(), behind(&g.anim), behind(&o.anim))
+	}
+	step(0.5)
+	if a, _, _, _ := g.anim.Acting(); a != nil {
+		t.Error("the shield is still up after the guard")
+	}
+	if a, _, _, _ := o.anim.Acting(); a != nil {
+		t.Error("a friend's shield is still up after the guard")
+	}
+
+	// The next blow does not wait for the guard, only for the clip.
+	step(s.Wait)
+	raiseBoth()
+	step(s.Act.Length() - 0.1)
+	if g.free() {
+		t.Error("a blow may start before the clip's length is over")
+	}
+	step(0.15)
+	if !g.guardRested() || !g.free() || g.attackShare() != 0 || !g.attack() {
+		t.Fatal("no blow starts from behind the raised shield")
+	}
+	if a, _, _, _ := g.anim.Acting(); a == s.Act || a == nil {
+		t.Errorf("the blow plays %v", a)
+	}
+
+	// A friend who rolls lowers it.
+	g.learnGuarded(proto.Guarded{Who: me + 1})
+	step(0.4)
+	if a, _, _, _ := o.anim.Acting(); a != nil {
+		t.Error("a friend's shield that was lowered is still up")
 	}
 }
 

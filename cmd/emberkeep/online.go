@@ -569,6 +569,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		// Their upper body turns toward their aim in fighting mode (#235).
 		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Rest: restOf(m, o.fighting, o.weapon), Facing: o.turned,
 			Aim: math.Remainder(o.aim-o.turned, 2*math.Pi), Aiming: o.fighting}, dt, body)
+		g.holdGuard(who, &o.anim, o.fighting)
 		f := body()
 		low, tip, ok := f.BladeLine()
 		o.trail.Follow(dt, ok && g.swinging(&o.anim, o.weapon), low, tip)

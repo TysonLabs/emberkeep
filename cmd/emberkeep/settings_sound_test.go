@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/sound"
 	"github.com/TysonLabs/emberkeep/internal/audio"
 )
 
@@ -176,6 +177,25 @@ func TestTheMixerIsTuned(t *testing.T) {
 	s.Off = true
 	if s.tune(&h, true); h.master != 0 {
 		t.Errorf("with the sound off it plays at %v", h.master)
+	}
+}
+
+// With no speakers the page says so: Sound On and silence is a puzzle.
+func TestTheSoundPageSaysWhenThereAreNoSpeakers(t *testing.T) {
+	g := onSound(t)
+	if got := g.soundRows()[0].about; got != soundDescription {
+		t.Errorf("a game with sound says %q", got)
+	}
+	g.snd = &director{player: &sound.Player{}} // what sound.Start gives with no device
+	if got := g.soundRows()[0].about; got != noDeviceDescription {
+		t.Errorf("a game with no speakers says %q", got)
+	}
+	if soundList[0].about != soundDescription {
+		t.Error("the page's own words changed")
+	}
+	doc, err := os.ReadFile("../../docs/ui.md")
+	if err != nil || !strings.Contains(string(doc), noDeviceDescription) {
+		t.Errorf("docs/ui.md does not say %q (%v)", noDeviceDescription, err)
 	}
 }
 

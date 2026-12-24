@@ -89,6 +89,8 @@ func (d *director) hears(g *game, e proto.Event) {
 		d.party(g, e)
 	case proto.SparState:
 		d.sparred(g, e)
+	case proto.Dodged:
+		d.dodged(g, e)
 	case proto.DungeonState:
 		d.delved(g, e)
 	case proto.DungeonNote:
@@ -319,10 +321,28 @@ func (d *director) sparred(g *game, e proto.SparState) {
 	switch {
 	case e.Phase == proto.SparBanner && e.Wave == 1:
 		d.stamped(g, "progress.run_start", d.ears, e.From)
+	case e.Phase == proto.SparBanner:
+		d.stamped(g, "progress.wave_next", d.ears, e.From)
+	case e.Phase == proto.SparClear:
+		d.stamped(g, "progress.wave_clear", d.ears, e.From+clearDelay) // with its words
 	case e.Phase == proto.SparWon:
 		d.stamped(g, "progress.run_won", d.ears, e.From)
 		d.won = g.now() + wonFor
 	}
+}
+
+// dodged is the player's own clean dodge, as the "+1" shows it, and each
+// time "Nice moves!" shows a small lift in place of it.
+func (d *director) dodged(g *game, e proto.Dodged) {
+	s := g.fightRun()
+	if e.Who != me || s == nil || !finite(e.At) {
+		return
+	}
+	if (s.streak+1)%niceEvery == 0 {
+		d.stamped(g, "progress.nice_moves", d.ears, e.At)
+		return
+	}
+	d.stamped(g, "progress.clean_dodge", d.ears, e.At)
 }
 
 // delved is a dungeon run.

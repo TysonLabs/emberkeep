@@ -247,6 +247,8 @@ type Animator struct {
 	actAt float64 // seconds since it began
 	// holding keeps act where it is (Hold): the Bow's draw (#341).
 	holding bool
+	// heldFor is how long it was held, in seconds (HeldFor).
+	heldFor float64
 
 	// A dodge roll takes over the whole body (issue #202): an action that
 	// is going when a roll starts crossfades into the roll and is not

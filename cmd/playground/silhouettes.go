@@ -8,6 +8,7 @@ import (
 	"image/draw"
 	"image/png"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -28,6 +29,28 @@ const (
 
 var shapeAngles = [...]float64{90, 35}
 
+// silhouetteItems gives what the hands hold with a weapon in the game: the
+// Sword & Shield is two things, each other weapon one.
+func silhouetteItems(models []figure.Model, fam progress.Family) (main, off *figure.Item, err error) {
+	names := map[progress.Family][]string{progress.SwordShield: {"Arming sword", "Keep shield"}, progress.Bow: {figure.BowName}, progress.FireStaff: {figure.StaffName}, progress.EmberCenser: {figure.CenserName}}[fam]
+	if len(names) == 0 {
+		return nil, nil, fmt.Errorf("no items are named for %s", fam.ID())
+	}
+	items := append(figure.Items(models), figure.StarterItems(false)...)
+	for _, name := range names {
+		i := slices.IndexFunc(items, func(it *figure.Item) bool { return it.Name == name })
+		switch {
+		case i < 0:
+			return nil, nil, fmt.Errorf("there is no %s for the hands", name)
+		case items[i].Slot == figure.OffHand:
+			off = items[i]
+		default:
+			main = items[i]
+		}
+	}
+	return main, off, nil
+}
+
 func saveSilhouettes(weapon, out string) error {
 	fam, ok := progress.Family(0), false
 	var ids []string
@@ -43,15 +66,11 @@ func saveSilhouettes(weapon, out string) error {
 	if out == "" {
 		return errors.New("-silhouettes needs -out")
 	}
-	m := &figure.Shapes()[0]
-	main, off := m.Weapon, m.Shield
-	for _, it := range figure.StarterItems(false) {
-		if name := map[progress.Family]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[fam]; it.Name == name {
-			main, off = it, nil
-			if it.Slot == figure.OffHand {
-				main, off = nil, it
-			}
-		}
+	models := figure.Shapes()
+	m := &models[0]
+	main, off, err := silhouetteItems(models, fam)
+	if err != nil {
+		return err
 	}
 	w := combat.Of(fam)
 	type shape struct {

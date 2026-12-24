@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"math"
+	"slices"
 	"strconv"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -104,10 +105,13 @@ const (
 	soundDescription   = "Off makes the whole game silent. The sliders stay where you put them."
 	overallDescription = "Makes the whole game louder or quieter."
 	awayDescription    = "On makes the game silent while you use another window."
-	effectsLoudAbout   = "Fights, footsteps, building and buttons."
-	voicesDescription  = "People who talk to you."
-	musicDescription   = "The tunes that play."
-	placesDescription  = "Birds, wind, water and fires around you."
+	// noDeviceDescription takes the place of soundDescription when the
+	// game found nothing to play on.
+	noDeviceDescription = "No speakers found. Connect some and start the game again."
+	effectsLoudAbout    = "Fights, footsteps, building and buttons."
+	voicesDescription   = "For later: nobody talks yet."
+	musicDescription    = "The tunes that play."
+	placesDescription   = "Birds, wind, water and fires around you."
 )
 
 // soundList is the rows of the Sound page, top to bottom.
@@ -119,6 +123,17 @@ var soundList = []settingRow{
 	{"", setVoices, "Voices", 0, voicesDescription},
 	{"", setMusic, "Music", 0, musicDescription},
 	{"", setPlaces, "Places", 0, placesDescription},
+}
+
+// soundRows gives the rows of the Sound page as they are now: with no
+// audio device the first says why the game is silent.
+func (g *game) soundRows() []settingRow {
+	if g.snd.audible() {
+		return soundList
+	}
+	rows := slices.Clone(soundList)
+	rows[0].about = noDeviceDescription
+	return rows
 }
 
 // slider gives the slider of a row and where it starts, or nil for a row

@@ -2495,10 +2495,12 @@ read: no "volume", "SFX" or "ambience".
 | **Everything** | A slider | 80% | "Makes the whole game louder or quieter." |
 | **Quiet when away** | Off, On | On | "On makes the game silent while you use another window." |
 | **Effects** | A slider | 100% | "Fights, footsteps, building and buttons." |
-| **Voices** | A slider | 100% | "People who talk to you." |
+| **Voices** | A slider | 100% | "For later: nobody talks yet." It changes with the first spoken line |
 | **Music** | A slider | 100% | "The tunes that play." |
 | **Places** | A slider | 100% | "Birds, wind, water and fires around you." |
 
+- With no audio device when the game started, the Sound row's dim line is
+  "No speakers found. Connect some and start the game again."
 - The first three are under the heading SOUND, in the first column. The
   others are under HOW LOUD IS EACH PART?, in the second.
 - A row with a slider is 64 tall (56 in the compact look): the name, the

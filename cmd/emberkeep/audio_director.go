@@ -83,6 +83,10 @@ func newDirector(out sounder) *director {
 	return d
 }
 
+// audible says false when the game looked for an audio device as it started
+// and found none.
+func (d *director) audible() bool { return d == nil || d.player == nil || d.player.Heard() }
+
 // stop closes the loudspeaker as the game ends.
 func (d *director) stop() {
 	if d == nil || d.player == nil {
