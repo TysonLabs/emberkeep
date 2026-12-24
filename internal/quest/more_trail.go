@@ -52,10 +52,11 @@ func (s *Step) Slipped() string {
 }
 
 // HighLanterns are the two ends of the way the high lantern opens, as places
-// in the Keep: at the foot of the great stair, and on the wall-walk over the
+// in the Keep: at the foot of the great stair beside the notice
+// board, and on the wall-walk over the
 // middle gate. Yaw is the way a keeper looks who comes out there.
 var HighLanterns = [2]StageSpot{
-	{At: [3]float64{16, 0, 131}, Yaw: -90},
+	{At: [3]float64{10.5, 0, 133}, Yaw: -90},
 	{At: [3]float64{3.5, 72, 75.5}, Yaw: 180},
 }
 

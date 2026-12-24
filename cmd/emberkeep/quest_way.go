@@ -21,6 +21,10 @@ const (
 	keepWide  = 231.0
 	keepSlant = 0.58 // how much narrower it is a block to the north or south
 	keepUnder = 16.0 // so far under its ground still counts as in it
+
+	// The well in the east ward and the cavern under it are in the Keep too:
+	// from the middle to there in the east and in the south, and so deep.
+	wellFrom, wellTo, wellSouth, wellDeep = 90.0, 235.0, 110.0, 160.0
 )
 
 // The places the way goes by, in blocks from the Keep's middle: just inside
@@ -45,9 +49,18 @@ const (
 	causeSide, causeFrom, causeTo, causeDeep = 40.0, 260.0, 330.0, 112.0
 )
 
-// inKeep says whether a place is inside the Keep's wall, or in a corner tower.
+// inWell says whether a place is in the Keep's well or the cavern under it.
+func inWell(dx, dy, dz float64) bool {
+	return dx >= wellFrom && dx <= wellTo && dz >= 0 && dz <= wellSouth && dy < 0 && dy >= -wellDeep
+}
+
+// inKeep says whether a place is inside the Keep's wall, in a corner tower, or
+// down its well.
 func inKeep(l worldgen.Land, at [3]float64) bool {
 	x, y, z := l.KeepOrigin()
+	if inWell(at[0]-float64(x), at[1]-float64(y), at[2]-float64(z)) {
+		return true
+	}
 	dx, dz := math.Abs(at[0]-float64(x)), math.Abs(at[2]-float64(z))
 	return at[1] >= float64(y)-keepUnder &&
 		(dz <= keepLong+4 && dx <= keepWide-keepSlant*dz || math.Hypot(dx-towerX, dz-towerZ) <= towerWide)

@@ -241,7 +241,7 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		}
 		b := base
 		b.name = name
-		b.times *= float64(max(1, t.Times))
+		b.times *= max(1, t.Times)
 		b.turn = 0
 		if turned && !t.Fixed {
 			b.turn = base.turn

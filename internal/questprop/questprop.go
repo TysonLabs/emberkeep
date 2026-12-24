@@ -44,7 +44,7 @@ type Part struct {
 	// Frames are further names, shown one after the other after Piece, and
 	// Times how many times as large as it is made; 0 is once.
 	Frames []string `json:"frames,omitempty"`
-	Times  int      `json:"times,omitempty"`
+	Times  float64  `json:"times,omitempty"`
 	// Fixed says that it stays as the thing turns, and Ray that the ray of
 	// the mirrors comes from it.
 	// Look is the only of its looks a thing that changes as its step goes on

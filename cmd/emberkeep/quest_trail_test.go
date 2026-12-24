@@ -185,3 +185,12 @@ func TestTheHighLanternAsks(t *testing.T) {
 		}
 	}
 }
+
+// Each of the two rewards has its own picture on the card, and not a parcel.
+func TestTheTrailsRewardsHaveTheirPictures(t *testing.T) {
+	for id, want := range map[string]string{quest.BlanketCape: "cape_blanket", quest.HighLantern: "stair_lantern"} {
+		if got := questPicture(opensArt(id), "gift"); got != want {
+			t.Errorf("%s is shown as %q", id, got)
+		}
+	}
+}

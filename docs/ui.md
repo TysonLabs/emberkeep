@@ -2346,8 +2346,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
-  `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting` or
-  `told`. `weapon` and `keepsake` are the first and the second page of the end of
+  `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting`,
+  `told` or `cape`. `weapon` and `keepsake` are the first and the second page of the end of
   the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
   and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
   `-quest-looks QUEST` every thing of a quest (`quest_demo_steps.go`). `pause`

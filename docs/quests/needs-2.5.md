@@ -83,7 +83,7 @@ First merge `feat/dragon` (`internal/dragon`, `cmd/dragontool`, `docs/dragon.md`
 - The candles of quest 23 are a `match`, not an `order`: each has its own length and sign. The script says so now.
 - Pip's reply to "shy" in quest 24 is one bubble more for who said it in quest 1, not another one.
 - Two bubbles were cut in two, as three sentences are one too many (21, 25), and so was a line of the table.
-- The third newt is at (165, 44) and the letters are in two rows at x 157 and 159, z 50 to 60, and the hole is at (169.5, 55): the old places were in the rock. The pictures of the song hang along the well's west rim.
+- The third newt is at (165, 44) and the letters are in two rows at x 159 and 162, z 47 to 60, and the hole is at (167.5, 56.5): the old places were in the rock. The pictures of the song hang along the well's west rim.
 
 ## What needs the owner
 

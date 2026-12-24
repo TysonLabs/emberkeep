@@ -25,7 +25,7 @@
 | The east well | (146, 84); the thread starts on its rim, (146, 75) | Walked. A stair 3 wide goes down its wall |
 | The foot of the well | (150, 60), height -148 | Walked, from the yard |
 | Three tangles | (160, 30), (175, 20) and (165, 44), on the shore | Walked |
-| The woolly hole | (169.5, 55), height -148, in the cavern's wall | Walked. The hole itself is a prop on the wall |
+| The woolly hole | (167.5, 56.5), height -148, in the cavern's wall | Walked. The hole itself is a prop on the wall |
 
 No ward is in the caverns today, so no creature walks there. If one is added, keep it off this shore.
 
@@ -120,7 +120,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 
 ### 7. The woolly hole
 
-- **Kind:** `find` · **Icon:** `hole_woolly` · **Where:** (169.5, 55)
+- **Kind:** `find` · **Icon:** `hole_woolly` · **Where:** (167.5, 56.5)
 - **Objective:** Look in the hole at the thread's end.
 - **What happens:** a round hole in the rock, as high as a barn door. It is lined with wool from top to bottom, and swept. There are no blankets in it. There is a very large dent in the wool, where somebody lay down and curled up small. Next to it, eleven
   crumpled letters stand in a tidy row.

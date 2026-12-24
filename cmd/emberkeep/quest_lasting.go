@@ -296,6 +296,18 @@ func (d *director) hearLasting(g *game) {
 	}
 }
 
+// opensArt gives the picture a lasting thing has on its card, where its id is
+// not the picture's.
+func opensArt(id string) string {
+	switch id {
+	case quest.BlanketCape:
+		return "cape_blanket"
+	case quest.HighLantern:
+		return "stair_lantern"
+	}
+	return id
+}
+
 // rewardOpens gives the words of a lasting thing.
 func rewardOpens(id string) (name, does string) {
 	if w, ok := opensWords[id]; ok {
