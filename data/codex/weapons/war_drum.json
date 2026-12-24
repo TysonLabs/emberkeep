@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "war_drum",
+      "name": "War Drum",
+      "icon": "friends",
+      "chips": [
+        "Support",
+        "Weapon"
+      ],
+      "summary": "A square drum that makes everyone march along.",
+      "body": "The Captain was told to drum until told to stop. The order to stop is under the cords, still sealed. It is square because the round one rolled away. Bang as the square meets your feet for a BIG boom!",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Support"
+        },
+        {
+          "label": "Best at",
+          "value": "Making friends faster"
+        },
+        {
+          "label": "Boom",
+          "value": "9 harm, 16 on the beat"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "war_drum"
+      },
+      "locked_hint": "Boom. Boom. Boom. Does the Captain ever stop?",
+      "locked_chips": [
+        "Support"
+      ],
+      "order": 17
+    }
+  ]
+}

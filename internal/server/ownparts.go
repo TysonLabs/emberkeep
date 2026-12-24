@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // What the server does for a part of a skill that only one weapon has
@@ -20,6 +21,10 @@ import (
 // ownHooks are what the server calls for one part. Leave out what the part
 // does not need.
 type ownHooks struct {
+	// Strikes gives a blow as it starts, with what the part makes of it. It
+	// is called for every blow of every keeper, whatever they hold: a friend
+	// who hits harder (March!), a blow in time with the beat.
+	Strikes func(s *Server, p *player, r proto.Strike, k *combat.Skill) *combat.Skill
 	// Hit is the hit moment of a blow whose skill has the part. true says
 	// that this is all the blow does; false lets its shot, its spot, its
 	// circle or its blow happen as well, after it.
@@ -70,6 +75,16 @@ func keeps[T any](s *Server) *T {
 	t := new(T)
 	s.parts.own = append(s.parts.own, t)
 	return t
+}
+
+// ownStrikes gives a blow with what every part makes of it as it starts.
+func (s *Server) ownStrikes(p *player, r proto.Strike, k *combat.Skill) *combat.Skill {
+	for _, name := range ownOrder() {
+		if h := ownHooked[name].Strikes; h != nil {
+			k = h(s, p, r, k)
+		}
+	}
+	return k
 }
 
 // ownHit does the hit of a skill's own parts, and says whether one of them

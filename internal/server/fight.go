@@ -215,6 +215,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
 	skill = s.levelled(p, skill, w.Kind)                  // #367
+	skill = s.ownStrikes(p, r, skill)                     // #469
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
 	skill = s.fromLookout(p, skill)                       // #469: from the top of a Lookout

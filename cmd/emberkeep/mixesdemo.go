@@ -65,6 +65,9 @@ func showMix(g *game, name string, now float64, at, chest func(d, right float64)
 	case "one_keeper_band", "the_long_slide":
 		spot.At, spot.Yaw, spot.Length, spot.Width = at(2, 0), yaw, 8, 3
 		es = append(es, spot)
+	case "rocket_boot":
+		shot.Family, shot.Skill, shot.Speed, shot.Range = progress.Crossbow, 3, 22, 28 // #469
+		es = append(es, shot)
 	case "warm_blanket":
 	default:
 		spot.Radius = combat.BuiltMixes().Of(id).Burst.Radius

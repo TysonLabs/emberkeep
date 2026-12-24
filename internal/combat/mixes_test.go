@@ -17,7 +17,9 @@ func TestTheBuiltInMixes(t *testing.T) {
 	want := "golden_arrow smoke_ring fire_whirl rolling_fire pop_goes_the_cloud special_delivery flock_of_arrows puddle_jump warm_blanket one_keeper_band"
 	var got []string
 	for _, m := range BuiltMixes() {
-		if f, ok := progress.TypeByID(m.First.Weapon); ok && f < progress.Basics {
+		f, ok := progress.TypeByID(m.First.Weapon)
+		o, also := progress.TypeByID(m.Second.Weapon)
+		if ok && also && f < progress.Basics && o < progress.Basics {
 			got = append(got, m.ID)
 		}
 	}
