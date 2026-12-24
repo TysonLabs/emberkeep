@@ -2221,6 +2221,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.useCharm() // #466
 			}
 			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
+			if free && rl.IsKeyPressed(trailKey) && !g.inMenu() {
+				g.pressTrail() // #502
+			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
@@ -2532,11 +2535,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.questModal() {
-				sc.drawObjective(g) // a talk stands where the bar is
+				sc.drawTracker(g) // a talk stands where the bar is
 			} else if g.quests.tiptoe.on {
-				sc.drawObjective(g) // nobody fights here, and nobody is hurt (quest_table.go)
+				sc.drawTracker(g) // nobody fights here, and nobody is hurt (quest_table.go)
 			} else if g.mode == fighting {
-				sc.drawObjective(g) // #464, over what is at the top left
+				sc.drawTracker(g) // #503, under the small map
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
 				if c, ok := g.chargeNow(); ok {
 					sc.drawCharge(c) // the Bow's draw (#341)
@@ -2553,7 +2556,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawBountyTracker(g, float64(rl.GetFrameTime())) // #451
 				}
 			} else if drawsBuildHUD(screenshot, demo) {
-				sc.drawObjective(g)
+				sc.drawTracker(g)
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 					sc.drawSecrets(g)                                   // #444
@@ -2579,7 +2582,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawBurstEdge(g)                                        // #367 part 4
 				sc.drawXPFloats(g.levels, &seen, g.settings.ReducedMotion) // #367 part 4
 				sc.drawLevels(g.levels, g.settings.ReducedMotion)          // #322
-				sc.drawToasts(g.gear, g.settings.ReducedMotion)            // #323
+				sc.drawToasts(g, g.settings.ReducedMotion)                 // #323
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })

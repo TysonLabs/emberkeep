@@ -87,7 +87,8 @@ var guideText = [guideEntries]string{
 	guideCodex:        "Everything you have found: places, creatures, weapons and more.",
 	guideAchievements: "Things you have done, and things still to do.",
 	guideChallenges:   "Special goals for each dungeon tier.",
-	guideQuests:       "Everyone who needs your help, the story so far, and the Great Hall.",
+	guideQuests:       "Everyone who needs your help, the story so far, and the Great Hall. " +
+		"The dot key turns the gold trail on and off.",
 }
 
 // guidePanes are the panes the Guide's Codex, Achievements and Challenges

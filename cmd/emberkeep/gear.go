@@ -23,10 +23,8 @@ const (
 	toastTime     = 4.0  // seconds a loot toast shows: time to read its hint (#338)
 	toastFade     = 0.4  // seconds it fades out at the end
 	toastsShown   = 5    // the most toasts shown at once; the rest wait
-	toastTop      = 150  // design units from the top of the screen
 	toastTall     = 40   // a toast's height
 	toastHint     = 18   // more height for its hint line (#338)
-	toastRight    = 24   // from the right of the screen
 	bigToastTime  = 3.5  // seconds the Ember-Forged banner shows
 	gearSaidTime  = 2.5  // seconds a Hearth or Inventory answer shows
 	fragmentsWide = 10.0 // fragment icons in the Forge tab's row
@@ -41,6 +39,7 @@ type gearTold struct {
 	// toasts are the loot toasts waiting or showing: the first
 	// toastsShown show. big is the Ember-Forged banner, "" for none.
 	toasts []toast
+	fit    int // how many had room when they were drawn last; 0 before that
 	big    string
 	bigAge float64
 }
@@ -218,10 +217,13 @@ func (gt *gearTold) pass(dt float64) {
 			gt.said = ""
 		}
 	}
-	n := 0
+	n, most := 0, toastsShown
+	if gt.fit > 0 {
+		most = gt.fit
+	}
 	keep := gt.toasts[:0]
 	for _, t := range gt.toasts {
-		if n < toastsShown {
+		if n < most {
 			t.age += dt
 		}
 		n++
@@ -268,16 +270,20 @@ func (s *scene) namedWidth(words string, t *gear.Tuning, p gear.Piece, size ui.S
 	return s.hud.Measure(words+t.Name(p), size, face)
 }
 
-// drawToasts draws the loot toasts at the right, under each other, and
+// drawToasts draws the loot toasts at the right, under the quest tracker and
+// the bounties, and
 // the Ember-Forged banner at the top middle.
-func (s *scene) drawToasts(gt gearTold, still bool) {
-	k := s.hud
+func (s *scene) drawToasts(g *game, still bool) {
+	k, gt := s.hud, &g.gear
 	t := gear.Built()
-	y := float32(toastTop)
+	y := max(g.columnUnder(k), g.keepLoot.foot)
+	g.keepLoot.foot = 0 // until they are drawn again
+	gt.fit = 0
 	for i, ts := range gt.toasts {
-		if i >= toastsShown {
-			break
+		if i >= toastsShown || i > 0 && y+ts.tall() > k.H()-questTrackFoot {
+			break // the rest wait
 		}
+		gt.fit = i + 1
 		alpha := 1.0
 		if !still {
 			alpha = math.Min(1, (toastTime-ts.age)/toastFade)
@@ -291,7 +297,7 @@ func (s *scene) drawToasts(gt gearTold, still bool) {
 			w = max(w, k.Measure(ts.hint, ui.Small, ui.Strong))
 		}
 		wide := 16 + 24 + 12 + w + 16
-		r := ui.Rect{X: k.W() - toastRight - wide, Y: y, W: wide, H: ts.tall()}
+		r := ui.Rect{X: k.W() - hudMargin - wide, Y: y, W: wide, H: ts.tall()}
 		y += ts.tall() + 8
 		body, edge := ui.Panel, ui.Border
 		if ts.kind == toastPiece {

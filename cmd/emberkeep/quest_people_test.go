@@ -231,14 +231,14 @@ func TestTheAnswersSideBySide(t *testing.T) {
 
 // The chips are side by side, on the screen, and none over another.
 func TestTheAnswerChips(t *testing.T) {
-	for _, w := range []float32{960, 1920} {
-		r := chipRows(w, 100, []float32{300, 420, 500, 2000})
+	for _, w := range []float32{1280, 1920} {
+		r := chipRows(w, 100, []float32{200, 300, 500, 2000})
 		if len(r) != 4 || r[0].Y != r[1].Y {
 			t.Fatalf("%g wide: %v", w, r)
 		}
 		for i, a := range r {
-			if a.X < 0 || a.X+a.W > w {
-				t.Errorf("%g wide: chip %d is off the screen: %v", w, i, a)
+			if a.X < 0 || a.X+a.W > w-hudMargin-questTrackWide {
+				t.Errorf("%g wide: chip %d is off the screen, or over the tracker: %v", w, i, a)
 			}
 			for _, b := range r[:i] {
 				if a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H {

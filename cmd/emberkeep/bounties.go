@@ -33,6 +33,7 @@ type keepLootTold struct {
 	// little pop; popID is which.
 	pop   float64
 	popID string
+	foot  float32 // where the column at the right goes on under them, 0 for none
 }
 
 // keepLootRules gives the game's loot and board: the files built in.
@@ -379,7 +380,6 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 // chests and bounties"). It stands at the top left, clear of the small
 // map, the secrets tracker beside it and the loot toasts under it.
 const (
-	bountyTrackWide = 208
 	bountyTrackLine = 24
 )
 
@@ -401,10 +401,10 @@ func shortGoal(bt keep.Bounty) string {
 }
 
 // drawBountyTracker draws the bounties taken and not yet claimed at the
-// top left: each one's goal and count, a little bar, and "Claim!" in
+// right, under the quest tracker: each one's goal and count, a little bar, and "Claim!" in
 // gold when it is done.
 func (s *scene) drawBountyTracker(g *game, dt float64) {
-	g.keepLoot.pop += dt
+	g.keepLoot.pop, g.keepLoot.foot = g.keepLoot.pop+dt, 0
 	_, b := keepLootRules()
 	type line struct {
 		bt   keep.Bounty
@@ -424,11 +424,18 @@ func (s *scene) drawBountyTracker(g *game, dt float64) {
 		return
 	}
 	k := s.hud
-	r := ui.Rect{X: hudMargin, Y: hudMargin + g.questLineRoom(k), W: bountyTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
+	y := g.columnUnder(k)
+	// On a low screen only as many as there is room for.
+	lines = lines[:max(0, min(len(lines), int((k.H()-questTrackFoot-y-36)/bountyTrackLine)))]
+	if len(lines) == 0 {
+		return
+	}
+	r := ui.Rect{X: k.W() - hudMargin - questTrackWide, Y: y, W: questTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
+	g.keepLoot.foot = r.Y + r.H + trackerGap
 	k.Panel(r)
 	k.Icon(r.X+12, r.Y+10, 16, ui.IconFlag, ui.Gold)
 	k.Label(r.X+34, r.Y+10, "Bounties", ui.Small, ui.Strong, ui.Gold)
-	y := r.Y + 32
+	y = r.Y + 32
 	for _, l := range lines {
 		ink := ui.Text
 		if l.bt.ID == g.keepLoot.popID && g.keepLoot.pop < 0.4 {

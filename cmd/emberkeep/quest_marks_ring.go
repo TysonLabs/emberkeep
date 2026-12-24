@@ -99,26 +99,6 @@ func (s *scene) drawQuestRings(g *game, cam *flycam.Camera) {
 	}
 }
 
-// stepPictureAt gives where the picture a step says to look at is, under the
-// objective, and whether there is one.
-func (g *game) stepPictureAt(k *ui.Kit) (r ui.Rect, art string, ok bool) {
-	o, on := g.lineNow()
-	if !on || o.soft || o.step.Picture == "" || !g.questLineShown() {
-		return r, "", false
-	}
-	line := g.questLineAt(k, o)
-	return ui.Rect{X: line.X, Y: line.Y + line.H + g.alsoRoom(o) + 8, W: pictureOf, H: pictureOf}, o.step.Picture, true
-}
-
-func (s *scene) drawStepPicture(g *game) {
-	r, art, ok := g.stepPictureAt(s.hud)
-	if !ok {
-		return
-	}
-	s.hud.Box(r, ui.Panel, ui.Gold, ui.SelectWidth)
-	s.drawQuestArt(g, art, "eyes", r.X+10, r.Y+10, r.W-20, 1)
-}
-
 // questRay is one stretch of the mirrors' light.
 type questRay struct{ from, to [3]float64 }
 

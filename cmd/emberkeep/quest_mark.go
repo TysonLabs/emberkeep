@@ -10,7 +10,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/proto"
-	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // The gold marks (#464, docs/ui.md "Quests"): where to go, for a keeper who
@@ -20,125 +19,6 @@ import (
 // of small embers runs along the ground to it: never a pin behind a wall.
 // Off the screen the pin waits at the edge and points. The small map has a
 // gold star.
-
-const (
-	questEyesEvery = 0.15 // how often it is looked whether the place is in sight, in seconds
-	questSeenFar   = 220  // the furthest a place is in sight, in blocks
-	questAgain     = 1.2  // the least time between two searches for the way
-	questOff       = 6.0  // how far off the way a keeper is before it is worked out again
-	questStray     = 40.0 // how far off it is still the way to go back to
-	questTrailLong = 26   // embers, one a block
-	questAhead     = 48   // how far along the way a place in sight is looked for
-)
-
-// questTrail is the way to the nearest gold mark.
-type questTrail struct {
-	on     bool
-	goal   [3]float64
-	seen   bool // the goal is in sight
-	path   *questPath
-	lead   [3]float64 // where the pin stands while the goal is not in sight
-	leads  bool
-	at     int // where on the way the keeper is
-	eyesIn float64
-	since  float64 // since the last search began
-	ready  bool    // it is to one who has a quest to give (quest_ready.go)
-	quiet  bool    // and the keeper said not now: only the star is left
-}
-
-// passTrail keeps the way to the gold mark up to date. It reads the world,
-// so it is called on the frame thread.
-func (g *game) passTrail(dt float64) {
-	t := &g.quests.trail
-	marks := g.quests.marker.Marks
-	next, ready := g.pointed() // quest_ready.go
-	if len(marks) == 0 && ready {
-		marks = [][3]float64{next.at}
-	} else {
-		ready = false
-	}
-	if len(marks) == 0 || g.busy() || g.valley == nil {
-		*t = questTrail{}
-		return
-	}
-	p := g.player.Pos
-	// The nearest mark, and the one already led to while it is as good.
-	best, far := marks[0], math.Inf(1)
-	for _, m := range marks {
-		d := math.Hypot(math.Hypot(m[0]-p[0], m[2]-p[2]), m[1]-p[1])
-		if t.on && m == t.goal {
-			d -= 4
-		}
-		if d < far {
-			best, far = m, d
-		}
-	}
-	if !t.on || best != t.goal {
-		*t = questTrail{on: true, goal: best, since: questAgain}
-	}
-	t.ready, t.quiet = ready, ready && g.hushed()
-	t.since += dt
-	if t.path != nil {
-		t.path.search(g.valley, pathPerFrame)
-	}
-	if t.eyesIn -= dt; t.eyesIn > 0 {
-		return
-	}
-	t.eyesIn = questEyesEvery
-	top := g.markTop(t.goal)
-	t.seen = far <= questSeenFar && (g.sees3(top) || g.sees3([3]float64{t.goal[0], t.goal[1] + 1.2, t.goal[2]}))
-	if t.seen || g.flying || t.quiet {
-		t.leads = false
-		return
-	}
-	g.followPath(t)
-}
-
-// followPath finds where on the way the keeper is, and how far along it
-// they can see. It starts a search when there is none or they have left
-// the way.
-func (g *game) followPath(t *questTrail) {
-	p := g.player.Pos
-	if t.path != nil && !t.path.done {
-		return
-	}
-	off := math.Inf(1)
-	if t.path != nil {
-		t.at, off = t.path.near(p)
-		from := t.path.from.middle()
-		switch {
-		case t.path.leads(t.goal):
-		case t.path.most == pathShort:
-			off = math.Inf(1) // no short way back to it: all of it anew
-		case math.Hypot(from[0]-p[0], from[2]-p[2]) <= questStray:
-			t.leads = false
-			return // there was no way from here a moment ago
-		default:
-			off = math.Inf(1)
-		}
-	}
-	if off > questOff {
-		if t.since >= questAgain {
-			if old := t.path; old != nil && old.whole && off <= questStray {
-				t.path = old.rejoin(g.valley, p, t.at)
-			} else {
-				t.path = questWay(g.valley, g.land, p, t.goal)
-			}
-			t.since = 0
-			t.path.search(g.valley, pathPerFrame)
-		}
-		return
-	}
-	t.leads = false
-	for i := min(len(t.path.way)-1, t.at+questAhead); i > t.at+2; i-- {
-		m := t.path.way[i].middle()
-		m[1] += 1.6
-		if g.sees3(m) {
-			t.lead, t.leads = m, true
-			break
-		}
-	}
-}
 
 // sees3 says whether nothing solid stands between the camera and a point.
 func (g *game) sees3(at [3]float64) bool {
@@ -177,7 +57,7 @@ func (g *game) markTop(m [3]float64) [3]float64 {
 type questShown struct {
 	t      float64
 	still  bool
-	trail  [][3]float64
+	trail  []trailDot
 	bright bool // the answer is being shown
 	things []questThingShown
 	pieces []setPiece   // the things made of pieces (quest_props.go, #467)
@@ -212,12 +92,9 @@ const questThingSeen = 96
 // questWorldNow gives what the quests put in the world now.
 func (g *game) questWorldNow() questShown {
 	q := &g.quests
-	out := questShown{t: q.age, still: g.settings.ReducedMotion, bright: q.shown}
+	out := questShown{t: q.age, still: g.settings.ReducedMotion, bright: q.shown, trail: q.trail.dots} // quest_trail.go
 	if g.busy() {
 		return out
-	}
-	if t := &q.trail; t.on && !t.seen && !g.flying && !t.quiet && t.path.leads(t.goal) {
-		out.trail = trailPoints(t.path.way, t.at)
 	}
 	g.questThings(&out) // quest_props.go
 	out.pieces = append(out.pieces, g.bannerPieces()...)
@@ -238,26 +115,6 @@ func (g *game) thingArt(p proto.QuestProp) string {
 		}
 	}
 	return questPicture(p.Prop, "gift")
-}
-
-// trailPoints gives where the embers of the trail are: a little over the
-// way, which is made smooth, as a way over blocks turns only square.
-func trailPoints(way []pathSpot, at int) [][3]float64 {
-	var out [][3]float64
-	for i := at + 2; i < len(way) && len(out) < questTrailLong; i++ {
-		var sum [3]float64
-		n := 0.0
-		for j := max(0, i-3); j <= min(len(way)-1, i+3); j++ {
-			m := way[j].middle()
-			for a := range sum {
-				sum[a] += m[a]
-			}
-			n++
-		}
-		// The height is the place's own, so that none is in a stair.
-		out = append(out, [3]float64{sum[0] / n, float64(way[i][1]) + 0.35, sum[2] / n})
-	}
-	return out
 }
 
 // drawQuestWorld draws the trail, the things and the Great Hall's braziers.
@@ -297,14 +154,14 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	light := func(p [3]float64, size float32, share float64) {
 		rl.DrawBillboard(lens, tex, at(p), size, rl.NewColor(0xFF, 0xB8, 0x54, uint8(255*math.Max(0, math.Min(1, share)))))
 	}
-	for i, p := range w.trail {
+	for _, d := range w.trail {
 		// A wave of light runs along it, the way to go.
-		wave := 0.75
+		p, wave := d.at, 0.75
 		if !w.still {
-			wave = 0.45 + 0.55*math.Pow(0.5+0.5*math.Sin(w.t*5-float64(i)*0.75), 2)
-			p[1] += 0.08 * math.Sin(w.t*2.6+float64(i)*1.7)
+			wave = 0.45 + 0.55*math.Pow(0.5+0.5*math.Sin(w.t*5-float64(d.n)*0.75), 2)
+			p[1] += 0.08 * math.Sin(w.t*2.6+float64(d.n)*1.7)
 		}
-		fade := 1 - float64(i)/float64(questTrailLong+4)
+		fade := (1 - 0.8*float64(d.ahead)/trailLong) * max(0, d.share)
 		size := float32(1.0)
 		if w.bright {
 			size = 1.7
@@ -364,14 +221,16 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	rl.DrawRenderBatchActive()
 	rl.EndBlendMode()
 	rl.EnableDepthMask()
-	for i, p := range w.trail {
+	for _, d := range w.trail {
+		p := d.at
 		if !w.still {
-			p[1] += 0.08 * math.Sin(w.t*2.6+float64(i)*1.7)
+			p[1] += 0.08 * math.Sin(w.t*2.6+float64(d.n)*1.7)
 		}
 		size := float32(0.3)
 		if w.bright {
 			size = 0.42
 		}
+		size *= float32(max(0, d.share)) // it grows as it comes, and shrinks as it goes
 		rl.DrawCubeWires(at(p), size+0.06, size+0.06, size+0.06, questInk['b'])
 		rl.DrawCube(at(p), size, size, size, questInk['G'])
 	}
@@ -437,37 +296,44 @@ func (s *scene) pinOf(cam *flycam.Camera, at [3]float64) questPin {
 	return placePin(p.X/k.Scale(), p.Y/k.Scale(), k.W(), k.H(), dot(f), dot(r), dot(u))
 }
 
-// drawQuestMarks draws the pins over the world.
+// drawQuestMarks draws the pin over the world, and the stars over those who
+// gave a quest that is not tracked.
 func (s *scene) drawQuestMarks(g *game, cam *flycam.Camera) {
 	t := &g.quests.trail
-	if !t.on || g.busy() || g.inMenu() || cam == nil || t.quiet && !t.seen {
+	if g.busy() || g.inMenu() || cam == nil {
+		return
+	}
+	for _, st := range t.stars {
+		if !st.seen {
+			continue
+		}
+		if p := s.pinOf(cam, st.top); !p.edge {
+			sc := s.hud.Scale()
+			drawStar(sc, p.x, p.y-14, 15, ui.Ground)
+			drawStar(sc, p.x, p.y-14, 11, ui.WarmGold)
+		}
+	}
+	_, way, ok := g.pinTo() // quest_trail.go
+	if !ok {
 		return
 	}
 	art, or := "star", ""
 	if o, ok := g.objective(); ok {
 		art, or = o.step.Icon, o.step.Kind
 	}
-	p := g.player.Pos
-	metres := int(math.Hypot(math.Hypot(t.goal[0]-p[0], t.goal[2]-p[2]), t.goal[1]-p[1]) / 2)
-	switch {
-	case t.leads && !t.seen:
-		s.drawPin(s.pinOf(cam, t.lead), "go", "", metres, g)
-	case t.seen || g.flying || t.path != nil && t.path.done && t.at >= len(t.path.way)-4:
-		// In sight; or the way ends here, and the pin shows where the
-		// place is after all.
-		s.drawPin(s.pinOf(cam, g.markTop(t.goal)), art, or, metres, g)
-	case t.path == nil || !t.path.done:
-		// The way is being worked out: no pin that could mislead.
-	case !t.path.leads(t.goal):
-		// No way was found: only where it is, and no lights that end
-		// somewhere else.
-		s.drawPin(s.pinOf(cam, g.markTop(t.goal)), art, or, metres, g)
-	default:
-		// Off the way, or its next bend is out of sight: the trail leads.
-		m := t.path.way[min(t.at+4, len(t.path.way)-1)].middle()
-		m[1] += 1.6
-		s.drawPin(s.pinOf(cam, m), "go", "", metres, g)
+	if way {
+		art, or = "go", ""
 	}
+	s.drawPin(s.clearPin(g, s.pinOf(cam, t.pin)), art, or, int(dist3(t.goal, g.player.Pos)/2), g)
+}
+
+// clearPin moves a pin off the tracker, to its left: both are to be seen.
+func (s *scene) clearPin(g *game, p questPin) questPin {
+	r := g.planTracker(s.hud).r
+	if r.H > 0 && p.x > r.X-pinSide && p.y > r.Y-10 && p.y-pinSide-30 < r.Y+r.H {
+		p.x = r.X - pinSide
+	}
+	return p
 }
 
 // drawPin draws a gold pin with a picture in it: a square with a point down
@@ -517,11 +383,15 @@ func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 // drawQuestStar draws the gold star of the quest on the small map: at its
 // place, or at the rim towards it.
 func (s *scene) drawQuestStar(g *game, pic ui.Rect) {
-	t := &g.quests.trail
+	t, sc := &g.quests.trail, s.hud.Scale()
+	for _, st := range t.stars {
+		x, y, _ := smallPlace(pic, st.at[0]-g.player.Pos[0], st.at[2]-g.player.Pos[2])
+		drawStar(sc, x, y, 6.5, ui.Ground)
+		drawStar(sc, x, y, 4.5, ui.WarmGold)
+	}
 	if !t.on {
 		return
 	}
-	sc := s.hud.Scale()
 	dx, dz := t.goal[0]-g.player.Pos[0], t.goal[2]-g.player.Pos[2]
 	x, y, out := smallPlace(pic, dx, dz)
 	if out {
@@ -531,108 +401,6 @@ func (s *scene) drawQuestStar(g *game, pic ui.Rect) {
 	}
 	drawStar(sc, x, y, 9, ui.Ground)
 	drawStar(sc, x, y, 6.5, ui.WarmGold)
-}
-
-// --- The objective, always on the screen ---
-
-const (
-	questLineTall = 60 // of one line of words
-	questLineWide = 420
-	questLineIcon = 48
-)
-
-// drawObjective draws the objective at the top left: its picture, at most
-// eight words, and how many are done. One that is just done has a tick and
-// a small burst of light. It gives how much of the top it takes.
-func (s *scene) drawObjective(g *game) {
-	q := &g.quests
-	o, ok := g.lineNow()
-	done := q.doneLeft > 0
-	if !ok || !g.questLineShown() {
-		return
-	}
-	k := s.hud
-	size, line := ui.Heading, float32(24)
-	lines := questWords(k, o.step)
-	r := g.questLineAt(k, o)
-	still := g.settings.ReducedMotion
-	edge, width := ui.Gold, float32(ui.BorderWidth)
-	if o.soft {
-		edge = ui.Border // an offer, and not a task
-	}
-	if done || q.shown && !still && math.Mod(q.age, 1) < 0.5 {
-		edge, width = ui.WarmGold, ui.SelectWidth
-	}
-	ix, iy := r.X+6, r.Y+(r.H-questLineIcon)/2
-	since := questTickTime - q.doneLeft
-	if done {
-		s.drawQuestBurst(ix+questLineIcon/2, iy+questLineIcon/2, since, still)
-	}
-	k.Box(r, ui.Panel, edge, width)
-	k.Box(ui.Rect{X: ix, Y: iy, W: questLineIcon, H: questLineIcon}, ui.PanelRaised, ui.PanelRaised, 1)
-	s.drawQuestArt(g, o.step.Icon, o.step.Kind, ix+4, iy+4, questLineIcon-8, 1)
-	ink := ui.Text
-	if done {
-		ink = ui.Good
-		drawTick(k, ix+questLineIcon-20, iy+questLineIcon-22, 24, tickGrown(since, still))
-	}
-	x, y := ix+questLineIcon+12, r.Y+(r.H-float32(len(lines))*line)/2+1
-	for i, l := range lines {
-		k.Label(x, y+float32(i)*line, l, size, ui.Strong, ink)
-	}
-	if o.of > 1 {
-		words := fmt.Sprintf("%d / %d", o.count, o.of)
-		c := ui.Gold
-		if q.popLeft > 0 {
-			c = ui.Cream
-		}
-		k.Label(r.X+r.W-14-k.Measure(words, ui.Heading, ui.Strong), r.Y+(r.H-20)/2, words, ui.Heading, ui.Strong, c)
-	}
-	s.drawAlso(g, o, r) // quest_group.go
-	if !done {
-		s.drawBuildPictures(g, o, r) // quest_film.go
-	}
-	s.drawCarried(g, r) // quest_hand.go
-	s.drawStepPicture(g)
-}
-
-// questWords gives an objective's words in lines.
-func questWords(k *ui.Kit, st *quest.Step) []string {
-	return ui.Wrap(st.Objective, questLineWide-questLineIcon-32, func(t string) float32 { return k.Measure(t, ui.Heading, ui.Strong) })
-}
-
-// questLineAt gives where the objective's line is.
-func (g *game) questLineAt(k *ui.Kit, o objective) ui.Rect {
-	lines := questWords(k, o.step)
-	wide := float32(0)
-	for _, l := range lines {
-		wide = max(wide, k.Measure(l, ui.Heading, ui.Strong))
-	}
-	wide += questLineIcon + 34
-	if o.of > 1 {
-		wide += k.Measure(fmt.Sprintf("%d / %d", o.of, o.of), ui.Heading, ui.Strong) + 24
-	}
-	return ui.Rect{X: hudMargin, Y: hudMargin, W: wide, H: questLineTall + float32(max(0, len(lines)-2))*24}
-}
-
-// questLineShown says whether the objective shows: in play, in every world
-// a quest may lead to.
-func (g *game) questLineShown() bool {
-	return !g.busy() && !g.menu.open && g.spar == nil && !g.dungeonModal()
-}
-
-// questLineRoom gives how much the lines at the top left move down for the
-// objective, in design units.
-func (g *game) questLineRoom(k *ui.Kit) float32 {
-	o, ok := g.lineNow()
-	if !ok || !g.questLineShown() {
-		return 0
-	}
-	room := g.questLineAt(k, o).H + g.alsoRoom(o) + 8
-	if r, _, ok := g.stepPictureAt(k); ok {
-		room += r.H + 8
-	}
-	return room
 }
 
 // tickGrown gives how much of the tick is drawn, from 0 to 1.

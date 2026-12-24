@@ -228,20 +228,21 @@ func TestATalkWaitsForAFight(t *testing.T) {
 	}
 }
 
-// A small talk and a hint are bubbles that take nothing from the keeper.
+// A small talk is a bubble and a hint a line of the tracker, and they take
+// nothing from the keeper.
 func TestASmallTalkTakesNothing(t *testing.T) {
 	g, asked := questGame(t)
 	g.hear([]proto.Event{following("late_book", on("late_book", "bring", 0)),
 		proto.TalkOpened{Quest: "late_book", Talk: "ask", Who: "librarian", Small: true},
 		proto.QuestNote{Note: proto.NoteQuestNudge, Quest: "late_book", Step: "hear"}, // an old one
 		proto.QuestNote{Note: proto.NoteQuestNudge, Quest: "late_book", Step: "bring"}})
-	if g.inMenu() || len(g.quests.bubbles) != 2 {
-		t.Fatalf("in a menu %v, %d bubbles, want the talk and one hint", g.inMenu(), len(g.quests.bubbles))
+	if g.inMenu() || len(g.quests.bubbles) != 1 || g.quests.tracked.hint == "" {
+		t.Fatalf("in a menu %v, %d bubbles, hint %q", g.inMenu(), len(g.quests.bubbles), g.quests.tracked.hint)
 	}
 	for range 200 {
 		g.passQuests(0.1)
 	}
-	if len(g.quests.bubbles) != 0 || len(*asked) != 1 {
+	if len(g.quests.bubbles) != 0 || g.quests.tracked.hint != "" || len(*asked) != 1 {
 		t.Errorf("%d bubbles left, asked %v", len(g.quests.bubbles), *asked)
 	}
 }
@@ -527,7 +528,8 @@ func TestTheMarkIsNeverBehindAWall(t *testing.T) {
 	if !g.sees3(tr.lead) {
 		t.Errorf("the mark at %v is not in sight", tr.lead)
 	}
-	for _, p := range g.questWorldNow().trail {
+	for _, d := range g.questWorldNow().trail {
+		p := d.at
 		if g.valley.At(int(p[0]), int(p[1]), int(p[2])).Solid() {
 			t.Errorf("an ember of the trail is in a block, at %v", p)
 		}

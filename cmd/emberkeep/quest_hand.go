@@ -3,7 +3,6 @@ package main
 import (
 	"strings"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -41,30 +40,4 @@ func carriedWords(name string) string {
 		return name
 	}
 	return strings.ToUpper(name[:1]) + name[1:]
-}
-
-// drawCarried draws what is carried right of the objective's line, r.
-func (s *scene) drawCarried(g *game, r ui.Rect) {
-	p, pr, ok := g.carried()
-	if !ok {
-		g.quests.heldAt = 0
-		return
-	}
-	if g.quests.heldAt == 0 {
-		g.quests.heldAt = g.quests.age
-	}
-	k := s.hud
-	name, title := carriedWords(pr.Name), g.carriedTitle()
-	wide := max(k.Measure(name, ui.Body, ui.Strong), k.Measure(title, ui.Small, ui.Plain))
-	b := ui.Rect{X: r.X + r.W + ui.Grid, Y: r.Y, W: 6 + questLineIcon + 10 + wide + 14, H: questLineTall}
-	k.Box(b, ui.Panel, ui.Gold, 1)
-	grown := float32(1)
-	if t := (g.quests.age - g.quests.heldAt) / questHandPop; t < 1 && !g.settings.ReducedMotion {
-		grown = float32(1 + 0.35*(1-max(0, t)))
-	}
-	side := questLineIcon * grown
-	drawQuestPicture(k, g.handArt(p), b.X+6+(questLineIcon-side)/2, b.Y+(b.H-side)/2, side, 1, 1)
-	x := b.X + 6 + questLineIcon + 10
-	k.Label(x, b.Y+10, title, ui.Small, ui.Plain, ui.TextDim)
-	k.Label(x, b.Y+28, name, ui.Body, ui.Strong, ui.Text)
 }
