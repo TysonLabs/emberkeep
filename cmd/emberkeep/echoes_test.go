@@ -182,6 +182,19 @@ func TestYJoinsInOrOpensTheWheel(t *testing.T) {
 	}
 }
 
+// The wheel owns the keys until Y or Esc closes it. In particular, Tab and
+// the RPG hotkeys must not open a second menu over it in the main input loop.
+func TestTheEchoWheelKeepsTheOtherKeys(t *testing.T) {
+	g := &game{}
+	if !g.playKeysFree(true) {
+		t.Fatal("play keys are held with no wheel")
+	}
+	g.echoes.wheel = true
+	if g.playKeysFree(true) {
+		t.Error("play keys act through the Echo wheel")
+	}
+}
+
 // The leaves are the player's own, go out when the server says so, and what
 // was learned is said.
 func TestTheLeavesLightAndGoOut(t *testing.T) {
