@@ -564,6 +564,7 @@ type game struct {
 	spots     []proto.Spot
 	blowSpots []blowSpot
 	parts     partsSeen // the shared skill parts (parts.go, #480)
+	giant     giantSeen // the party's lantern and the Old Keeper (giant.go, #485)
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
@@ -2133,6 +2134,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && rl.IsKeyPressed(charmKey) && !g.inMenu() {
 				g.useCharm() // #466
 			}
+			g.giantKeyWork(free && g.mode == fighting && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
@@ -2353,6 +2355,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.shakes() {
 			seen = g.impact.Shaken(g.cam, fieldOfView)
 		}
+		seen = g.giantCamera(seen) // it looks up as the Old Keeper comes (#485)
+		sc.giant = g.giantLook(sc.cast)
 		g.glows.Pass(float64(rl.GetFrameTime()))
 		glow.Shine(g.charmLamps(g.glows.Shown(), sc.day.tint))
 		sc.charms = g.passCharms(float64(rl.GetFrameTime())) // #466
@@ -2464,6 +2468,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				} else {
 					sc.drawDungeonOver(g, &seen)
 					sc.drawWardOver(g, &seen) // the Keep's wards (#443)
+					sc.drawLantern(g, &seen)  // the party's lantern and the Old Keeper's words (#485)
 				}
 				if g.at.realm == proto.Land && !g.inMenu() && !g.busy() {
 					sc.drawHearthWord(g, &seen) // #337: the Hearth's signpost

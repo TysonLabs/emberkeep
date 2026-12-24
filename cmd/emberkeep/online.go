@@ -438,7 +438,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				named, differs = nil, false
 				g.sparReset()
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
-				g.guards, g.wards, g.parts = nil, nil, partsSeen{}
+				g.guards, g.wards, g.parts, g.giant = nil, nil, partsSeen{}, giantSeen{}
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:
@@ -471,7 +471,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
 		default:
-			if !g.partsHear(e) && !g.partyHears(e) && !g.dungeonHears(e) {
+			if !g.partsHear(e) && !g.giantHears(e) && !g.partyHears(e) && !g.dungeonHears(e) {
 				g.sparHears(e)
 			}
 		}

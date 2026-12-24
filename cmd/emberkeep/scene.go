@@ -466,7 +466,8 @@ type scene struct {
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
 	// cast is those who talk (cast.go, #463).
-	cast *castView
+	cast  *castView
+	giant giantLook // the light round the Old Keeper (giantdraw.go, #485)
 	// life is the signs of life and light (life.go, #459).
 	life  *lifeView
 	lifeT int32 // the shader's lifeT: the seconds the lamps breathe by
@@ -1224,6 +1225,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.ground.Draw()
 	}
 	drawVolley(s.volley)
+	s.drawGiantLight(lens) // the key and the light of the Old Keeper (#485)
 	if s.thrown != nil {
 		s.thrown.DrawThrown(lens, &s.frames)
 		s.thrown.DrawAbilities(lens, &s.frames) // the ability effects from data (#353)

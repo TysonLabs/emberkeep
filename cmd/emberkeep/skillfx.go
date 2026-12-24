@@ -20,7 +20,7 @@ var skillFX string
 // first effects, then each skill of levels 2 to 8 by its id with dashes
 // (#371 S5), and Meteor's cast.
 var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"},
-	append(append(skillFXSkills(), "meteor-cast"), partsFXNames...)...)
+	append(append(append(skillFXSkills(), "meteor-cast"), partsFXNames...), giantFXNames...)...)
 
 // skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
 // id with dashes.
@@ -55,7 +55,7 @@ func skillFXFamily(name string) (progress.Type, error) {
 	if f, _, ok := skillFXSkill(name); ok {
 		return f, nil
 	}
-	if slices.Contains(partsFXNames, name) {
+	if slices.Contains(partsFXNames, name) || slices.Contains(giantFXNames, name) {
 		return progress.SwordShield, nil
 	}
 	switch name {
@@ -81,8 +81,8 @@ func showSkillFX(g *game, name string) {
 	ahead := func(d float64) [3]float64 {
 		return [3]float64{g.player.Pos[0] + cos*d, g.player.Pos[1], g.player.Pos[2] + sin*d}
 	}
-	if showParts(g, name, now) {
-		return // #480
+	if showParts(g, name, now) || showGiant(g, name, now) {
+		return // #480, #485
 	}
 	if f, place, ok := skillFXSkill(name); ok {
 		showSkillLook(g, f, place, name, now, ahead)

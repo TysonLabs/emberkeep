@@ -133,6 +133,10 @@ func stampOf(e proto.Event) (float64, bool) {
 		return e.At, true
 	case proto.Laid:
 		return e.From, true
+	case proto.Lantern:
+		return e.At, true
+	case proto.KeyHeld:
+		return e.At, true
 	}
 	return 0, false
 }
