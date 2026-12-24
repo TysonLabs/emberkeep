@@ -46,7 +46,7 @@ game design, the architecture decisions, and the roadmap.
   `-dig` digs a trench from the pond nearest the `-face` column into its bank first and waits for the water
   to run in (#388); `-spring` puts a spring on a pillar at the `-face` column, to look at flowing water, for example
   `-x 896 -z 1498 -y 195 -face 902,1508 -spring`.
-  `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera,
+  `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera, `gallery:fox` that one in each of its poses,
   `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
   `-quest ID -quest-step N` starts on that step of that quest, with the quests before it done (`-quest-all`: every other one too; #465, `docs/quests.md`;
   with `-bench N -bench-still` it measures the step's set piece and how long that takes to load;

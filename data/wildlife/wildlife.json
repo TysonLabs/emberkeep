@@ -7,6 +7,7 @@
  "running_blocks_s": 11,
  "flock_every_s": 45,
  "flock_chance": 0.6,
+ "hearth_blocks": 22,
  "kinds": [
   {
    "id": "rabbit",
@@ -613,6 +614,398 @@
      "slabs": [
       {"box": [-5, 0, 0, -4, 2, 0], "colour": "tint"},
       {"box": [-6, -1, 0, -6, 3, 0], "colour": "tint"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hedgehog",
+   "name": "Hedgehog",
+   "habitats": ["meadow", "woods", "hearthside"],
+   "biomes": [],
+   "when": "hours",
+   "hours": [
+    {"from": 16.5, "to": 10, "share": 1}
+   ],
+   "groups_per_cell": 0.05,
+   "groups_per_cell_by_hearth": 0.32,
+   "group_min": 1,
+   "group_max": 3,
+   "spread_blocks": 1,
+   "move": "run",
+   "speed_blocks_s": 1.1,
+   "flee_speed_blocks_s": 1.1,
+   "shy_blocks": 3.5,
+   "wary_blocks": 9,
+   "fright": "curl",
+   "habits": [
+    {"do": "sniff", "share": 0.7}
+   ],
+   "row": {"gap_blocks": 0.8, "size": 0.62},
+   "wander_blocks": 8,
+   "height_blocks": [0, 0],
+   "glows": false,
+   "scale": 0.9,
+   "tints": ["#6e5440", "#7c6048", "#5e4a3c"],
+   "figure": [
+    {
+     "role": "body",
+     "joint": [0, 0, 0],
+     "slabs": [
+      {"box": [-6, 1, -3, 4, 3, 3], "colour": "#c4a47a"},
+      {"box": [-8, 5, 0, 5, 5, 0], "colour": "tint"},
+      {"box": [-7, 3, -1, 4, 4, 1], "colour": "tint"},
+      {"box": [-7, 4, -2, 4, 6, -2], "colour": "tint"},
+      {"box": [-7, 4, 2, 4, 6, 2], "colour": "tint"},
+      {"box": [-7, 5, -1, 4, 7, -1], "colour": "tint"},
+      {"box": [-7, 5, 1, 4, 7, 1], "colour": "tint"},
+      {"box": [-7, 6, 0, 4, 7, 0], "colour": "tint"},
+      {"box": [-6, 2, -1, 3, 2, 1], "colour": "tint"},
+      {"box": [-6, 3, -3, 3, 7, -3], "colour": "tint"},
+      {"box": [-6, 3, -2, 3, 3, -2], "colour": "tint"},
+      {"box": [-6, 3, 2, 3, 3, 3], "colour": "tint"},
+      {"box": [-6, 4, 3, 3, 7, 3], "colour": "tint"},
+      {"box": [-6, 7, -2, 3, 7, -2], "colour": "tint"},
+      {"box": [-6, 7, 2, 3, 7, 2], "colour": "tint"},
+      {"box": [-6, 8, -1, 3, 8, 1], "colour": "tint"},
+      {"box": [-5, 2, -2, 2, 2, -2], "colour": "tint"},
+      {"box": [-5, 2, 2, 2, 2, 2], "colour": "tint"},
+      {"box": [-5, 4, -4, 2, 6, -4], "colour": "tint"},
+      {"box": [-5, 4, 4, 2, 6, 4], "colour": "tint"},
+      {"box": [-5, 8, -2, 2, 8, -2], "colour": "tint"},
+      {"box": [-5, 8, 2, 2, 8, 2], "colour": "tint"},
+      {"box": [-4, 2, -3, 1, 2, -3], "colour": "tint"},
+      {"box": [-4, 2, 3, 1, 2, 3], "colour": "tint"},
+      {"box": [-4, 3, -4, 1, 3, -4], "colour": "tint"},
+      {"box": [-4, 3, 4, 1, 3, 4], "colour": "tint"},
+      {"box": [-4, 7, -4, 1, 7, -4], "colour": "tint"},
+      {"box": [-4, 7, 4, 1, 7, 4], "colour": "tint"},
+      {"box": [-4, 8, -3, 1, 8, -3], "colour": "tint"},
+      {"box": [-4, 8, 3, 1, 8, 3], "colour": "tint"},
+      {"box": [-4, 9, -1, 1, 9, 1], "colour": "tint"},
+      {"box": [-3, 5, -5, 0, 5, -5], "colour": "tint"},
+      {"box": [-3, 5, 5, 0, 5, 5], "colour": "tint"},
+      {"box": [-3, 9, -2, 0, 9, -2], "colour": "tint"},
+      {"box": [-3, 9, 2, 0, 9, 2], "colour": "tint"},
+      {"box": [-2, 4, -5, -1, 4, -5], "colour": "tint"},
+      {"box": [-2, 4, 5, -1, 4, 5], "colour": "tint"},
+      {"box": [-2, 6, -5, -1, 6, -5], "colour": "tint"},
+      {"box": [-2, 6, 5, -1, 6, 5], "colour": "tint"},
+      {"box": [-8, 6, 0, -8, 6, 0], "colour": "#4a382c"},
+      {"box": [-8, 4, 0, -8, 4, 0], "colour": "#ead9b2"},
+      {"box": [-8, 6, -2, -8, 6, -2], "colour": "#4a382c"},
+      {"box": [-8, 6, 2, -8, 6, 2], "colour": "#4a382c"},
+      {"box": [-6, 6, -4, -6, 6, -4], "colour": "#ead9b2"},
+      {"box": [-6, 6, 4, -6, 6, 4], "colour": "#ead9b2"},
+      {"box": [-6, 8, -2, -6, 8, -2], "colour": "#4a382c"},
+      {"box": [-6, 8, 2, -6, 8, 2], "colour": "#4a382c"},
+      {"box": [-7, 8, 0, -7, 8, 0], "colour": "#ead9b2"},
+      {"box": [-6, 4, -4, -6, 4, -4], "colour": "#ead9b2"},
+      {"box": [-6, 4, 4, -6, 4, 4], "colour": "#ead9b2"},
+      {"box": [-4, 4, -5, -4, 4, -5], "colour": "#4a382c"},
+      {"box": [-4, 4, 5, -4, 4, 5], "colour": "#4a382c"},
+      {"box": [-4, 8, -4, -4, 8, -4], "colour": "#ead9b2"},
+      {"box": [-4, 8, 4, -4, 8, 4], "colour": "#ead9b2"},
+      {"box": [-4, 8, -4, -4, 8, -4], "colour": "#ead9b2"},
+      {"box": [-4, 8, 4, -4, 8, 4], "colour": "#ead9b2"},
+      {"box": [-4, 10, 0, -4, 10, 0], "colour": "#4a382c"},
+      {"box": [-2, 6, -6, -2, 6, -6], "colour": "#4a382c"},
+      {"box": [-2, 6, 6, -2, 6, 6], "colour": "#4a382c"},
+      {"box": [-2, 10, -2, -2, 10, -2], "colour": "#ead9b2"},
+      {"box": [-2, 10, 2, -2, 10, 2], "colour": "#ead9b2"},
+      {"box": [0, 4, -5, 0, 4, -5], "colour": "#4a382c"},
+      {"box": [0, 4, 5, 0, 4, 5], "colour": "#4a382c"},
+      {"box": [0, 8, -4, 0, 8, -4], "colour": "#4a382c"},
+      {"box": [0, 8, 4, 0, 8, 4], "colour": "#4a382c"},
+      {"box": [0, 8, -4, 0, 8, -4], "colour": "#4a382c"},
+      {"box": [0, 8, 4, 0, 8, 4], "colour": "#4a382c"},
+      {"box": [0, 10, 0, 0, 10, 0], "colour": "#ead9b2"},
+      {"box": [3, 4, -4, 3, 4, -4], "colour": "#4a382c"},
+      {"box": [3, 4, 4, 3, 4, 4], "colour": "#4a382c"},
+      {"box": [2, 6, -5, 2, 6, -5], "colour": "#4a382c"},
+      {"box": [2, 6, 5, 2, 6, 5], "colour": "#4a382c"},
+      {"box": [2, 9, -2, 2, 9, -2], "colour": "#ead9b2"},
+      {"box": [2, 9, 2, 2, 9, 2], "colour": "#ead9b2"}
+     ]
+    },
+    {
+     "role": "head",
+     "joint": [4, 4, 0],
+     "slabs": [
+      {"box": [3, 2, -3, 7, 6, 3], "colour": "#d8bc92"},
+      {"box": [3, 7, -3, 6, 8, 3], "colour": "tint"},
+      {"box": [4, 9, -2, 5, 9, 2], "colour": "tint"},
+      {"box": [8, 2, -2, 8, 5, 2], "colour": "#d8bc92"},
+      {"box": [9, 2, -1, 10, 4, 1], "colour": "#d8bc92"},
+      {"box": [11, 3, 0, 11, 4, 0], "colour": "#2a2420"},
+      {"box": [7, 8, -2, 7, 8, -2], "colour": "#ead9b2"},
+      {"box": [7, 8, 0, 7, 8, 0], "colour": "#3e2e24"},
+      {"box": [7, 8, 2, 7, 8, 2], "colour": "#ead9b2"},
+      {"box": [5, 10, -1, 5, 10, -1], "colour": "#3e2e24"},
+      {"box": [5, 10, 1, 5, 10, 1], "colour": "#ead9b2"},
+      {"box": [7, 5, -3, 7, 6, -3], "colour": "#2a2420"},
+      {"box": [7, 5, 3, 7, 6, 3], "colour": "#2a2420"},
+      {"box": [4, 6, -4, 5, 7, -4], "colour": "#a88660"},
+      {"box": [4, 6, 4, 5, 7, 4], "colour": "#a88660"}
+     ]
+    },
+    {
+     "role": "leg_front",
+     "joint": [3, 2, 0],
+     "slabs": [
+      {"box": [2, 0, -3, 3, 1, -2], "colour": "#8a6a4a"}
+     ]
+    },
+    {
+     "role": "leg_front",
+     "joint": [3, 2, 0],
+     "opposite": true,
+     "slabs": [
+      {"box": [2, 0, 2, 3, 1, 3], "colour": "#8a6a4a"}
+     ]
+    },
+    {
+     "role": "leg_back",
+     "joint": [-4, 2, 0],
+     "slabs": [
+      {"box": [-5, 0, -3, -4, 1, -2], "colour": "#8a6a4a"}
+     ]
+    },
+    {
+     "role": "leg_back",
+     "joint": [-4, 2, 0],
+     "opposite": true,
+     "slabs": [
+      {"box": [-5, 0, 2, -4, 1, 3], "colour": "#8a6a4a"}
+     ]
+    },
+    {
+     "role": "ball",
+     "joint": [0, 0, 0],
+     "slabs": [
+      {"box": [-6, 4, 0, 6, 7, 0], "colour": "tint"},
+      {"box": [-6, 5, -1, 6, 6, -1], "colour": "tint"},
+      {"box": [-6, 5, 1, 6, 6, 1], "colour": "tint"},
+      {"box": [-5, 2, 0, 5, 3, 0], "colour": "tint"},
+      {"box": [-5, 3, -2, 5, 8, -2], "colour": "tint"},
+      {"box": [-5, 3, -1, 5, 4, -1], "colour": "tint"},
+      {"box": [-5, 3, 1, 5, 4, 2], "colour": "tint"},
+      {"box": [-5, 4, -3, 5, 7, -3], "colour": "tint"},
+      {"box": [-5, 4, 3, 5, 7, 3], "colour": "tint"},
+      {"box": [-5, 5, 2, 5, 8, 2], "colour": "tint"},
+      {"box": [-5, 7, -1, 5, 8, -1], "colour": "tint"},
+      {"box": [-5, 7, 1, 5, 8, 1], "colour": "tint"},
+      {"box": [-5, 8, 0, 5, 9, 0], "colour": "tint"},
+      {"box": [-4, 2, -2, 4, 2, -1], "colour": "tint"},
+      {"box": [-4, 2, 1, 4, 2, 2], "colour": "tint"},
+      {"box": [-4, 3, -3, 4, 3, -3], "colour": "tint"},
+      {"box": [-4, 3, 3, 4, 3, 3], "colour": "tint"},
+      {"box": [-4, 4, -4, 4, 7, -4], "colour": "tint"},
+      {"box": [-4, 4, 4, 4, 7, 4], "colour": "tint"},
+      {"box": [-4, 8, -3, 4, 8, -3], "colour": "tint"},
+      {"box": [-4, 8, 3, 4, 8, 3], "colour": "tint"},
+      {"box": [-4, 9, -2, 4, 9, -1], "colour": "tint"},
+      {"box": [-4, 9, 1, 4, 9, 2], "colour": "tint"},
+      {"box": [-3, 1, -2, 3, 1, 2], "colour": "tint"},
+      {"box": [-3, 2, -3, 3, 2, -3], "colour": "tint"},
+      {"box": [-3, 2, 3, 3, 2, 3], "colour": "tint"},
+      {"box": [-3, 3, -4, 3, 3, -4], "colour": "tint"},
+      {"box": [-3, 3, 4, 3, 3, 4], "colour": "tint"},
+      {"box": [-3, 4, -5, 3, 7, -5], "colour": "tint"},
+      {"box": [-3, 4, 5, 3, 7, 5], "colour": "tint"},
+      {"box": [-3, 8, -4, 3, 8, -4], "colour": "tint"},
+      {"box": [-3, 8, 4, 3, 8, 4], "colour": "tint"},
+      {"box": [-3, 9, -3, 3, 9, -3], "colour": "tint"},
+      {"box": [-3, 9, 3, 3, 9, 3], "colour": "tint"},
+      {"box": [-3, 10, -2, 3, 10, 2], "colour": "tint"},
+      {"box": [-2, 1, -3, 2, 1, -3], "colour": "tint"},
+      {"box": [-2, 1, 3, 2, 1, 3], "colour": "tint"},
+      {"box": [-2, 2, -4, 2, 2, -4], "colour": "tint"},
+      {"box": [-2, 2, 4, 2, 2, 4], "colour": "tint"},
+      {"box": [-2, 3, -5, 2, 3, -5], "colour": "tint"},
+      {"box": [-2, 3, 5, 2, 3, 5], "colour": "tint"},
+      {"box": [-2, 8, -5, 2, 8, -5], "colour": "tint"},
+      {"box": [-2, 8, 5, 2, 8, 5], "colour": "tint"},
+      {"box": [-2, 9, -4, 2, 9, -4], "colour": "tint"},
+      {"box": [-2, 9, 4, 2, 9, 4], "colour": "tint"},
+      {"box": [-2, 10, -3, 2, 10, -3], "colour": "tint"},
+      {"box": [-2, 10, 3, 2, 10, 3], "colour": "tint"},
+      {"box": [-1, 0, -1, 1, 0, 1], "colour": "tint"},
+      {"box": [-1, 11, -1, 1, 11, 1], "colour": "tint"},
+      {"box": [6, 3, -1, 6, 6, 1], "colour": "#d8bc92"},
+      {"box": [7, 4, 0, 7, 4, 0], "colour": "#2a2420"},
+      {"box": [-7, 4, 0, -7, 4, 0], "colour": "#4a382c"},
+      {"box": [-6, 6, -2, -6, 6, -2], "colour": "#ead9b2"},
+      {"box": [-6, 6, 2, -6, 6, 2], "colour": "#ead9b2"},
+      {"box": [-6, 6, -2, -6, 6, -2], "colour": "#ead9b2"},
+      {"box": [-6, 6, 2, -6, 6, 2], "colour": "#ead9b2"},
+      {"box": [-6, 8, 0, -6, 8, 0], "colour": "#4a382c"},
+      {"box": [-5, 2, -2, -5, 2, -2], "colour": "#ead9b2"},
+      {"box": [-5, 2, 2, -5, 2, 2], "colour": "#ead9b2"},
+      {"box": [-4, 4, -5, -4, 4, -5], "colour": "#4a382c"},
+      {"box": [-4, 4, 5, -4, 4, 5], "colour": "#4a382c"},
+      {"box": [-4, 8, -4, -4, 8, -4], "colour": "#ead9b2"},
+      {"box": [-4, 8, 4, -4, 8, 4], "colour": "#ead9b2"},
+      {"box": [-4, 8, -4, -4, 8, -4], "colour": "#ead9b2"},
+      {"box": [-4, 8, 4, -4, 8, 4], "colour": "#ead9b2"},
+      {"box": [-4, 10, 0, -4, 10, 0], "colour": "#4a382c"},
+      {"box": [-4, 8, -4, -4, 8, -4], "colour": "#ead9b2"},
+      {"box": [-4, 8, 4, -4, 8, 4], "colour": "#ead9b2"},
+      {"box": [-4, 10, -2, -4, 10, -2], "colour": "#4a382c"},
+      {"box": [-4, 10, 2, -4, 10, 2], "colour": "#4a382c"},
+      {"box": [-2, 2, -5, -2, 2, -5], "colour": "#4a382c"},
+      {"box": [-2, 2, 5, -2, 2, 5], "colour": "#4a382c"},
+      {"box": [-2, 6, -6, -2, 6, -6], "colour": "#4a382c"},
+      {"box": [-2, 6, 6, -2, 6, 6], "colour": "#4a382c"},
+      {"box": [-2, 10, -4, -2, 10, -4], "colour": "#ead9b2"},
+      {"box": [-2, 11, -2, -2, 11, -2], "colour": "#4a382c"},
+      {"box": [-2, 11, 2, -2, 11, 2], "colour": "#4a382c"},
+      {"box": [-2, 10, 4, -2, 10, 4], "colour": "#ead9b2"},
+      {"box": [0, 4, -6, 0, 4, -6], "colour": "#4a382c"},
+      {"box": [0, 4, 6, 0, 4, 6], "colour": "#4a382c"},
+      {"box": [0, 8, -6, 0, 8, -6], "colour": "#4a382c"},
+      {"box": [0, 8, 6, 0, 8, 6], "colour": "#4a382c"},
+      {"box": [0, 10, -4, 0, 10, -4], "colour": "#ead9b2"},
+      {"box": [0, 10, 4, 0, 10, 4], "colour": "#ead9b2"},
+      {"box": [0, 12, 0, 0, 12, 0], "colour": "#ead9b2"},
+      {"box": [2, 2, -5, 2, 2, -5], "colour": "#ead9b2"},
+      {"box": [2, 2, 5, 2, 2, 5], "colour": "#ead9b2"},
+      {"box": [2, 6, -6, 2, 6, -6], "colour": "#4a382c"},
+      {"box": [2, 6, 6, 2, 6, 6], "colour": "#4a382c"},
+      {"box": [2, 10, -4, 2, 10, -4], "colour": "#4a382c"},
+      {"box": [2, 11, -2, 2, 11, -2], "colour": "#4a382c"},
+      {"box": [2, 11, 2, 2, 11, 2], "colour": "#4a382c"},
+      {"box": [2, 10, 4, 2, 10, 4], "colour": "#4a382c"},
+      {"box": [4, 8, -4, 4, 8, -4], "colour": "#4a382c"},
+      {"box": [4, 8, 4, 4, 8, 4], "colour": "#4a382c"},
+      {"box": [4, 10, -2, 4, 10, -2], "colour": "#4a382c"},
+      {"box": [4, 10, 2, 4, 10, 2], "colour": "#4a382c"},
+      {"box": [5, 2, -2, 5, 2, -2], "colour": "#ead9b2"},
+      {"box": [5, 2, 2, 5, 2, 2], "colour": "#ead9b2"},
+      {"box": [4, 4, -5, 4, 4, -5], "colour": "#ead9b2"},
+      {"box": [4, 4, 5, 4, 4, 5], "colour": "#ead9b2"},
+      {"box": [4, 8, -4, 4, 8, -4], "colour": "#4a382c"},
+      {"box": [4, 8, 4, 4, 8, 4], "colour": "#4a382c"},
+      {"box": [4, 8, -4, 4, 8, -4], "colour": "#4a382c"},
+      {"box": [4, 8, 4, 4, 8, 4], "colour": "#4a382c"},
+      {"box": [4, 10, 0, 4, 10, 0], "colour": "#4a382c"},
+      {"box": [6, 8, 0, 6, 8, 0], "colour": "#ead9b2"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fox",
+   "name": "Fox",
+   "habitats": ["woods", "woods_edge"],
+   "biomes": [],
+   "when": "hours",
+   "hours": [
+    {"from": 16.5, "to": 20.5, "share": 1},
+    {"from": 4, "to": 9, "share": 1},
+    {"from": 9, "to": 16.5, "share": 0.35}
+   ],
+   "groups_per_cell": 0.05,
+   "groups_per_cell_by_hearth": 0.25,
+   "group_min": 1,
+   "group_max": 1,
+   "spread_blocks": 0,
+   "move": "run",
+   "speed_blocks_s": 3,
+   "flee_speed_blocks_s": 10,
+   "shy_blocks": 5,
+   "wary_blocks": 16,
+   "habits": [
+    {"do": "sit", "share": 0.4},
+    {"do": "pounce", "share": 0.3}
+   ],
+   "wander_blocks": 12,
+   "height_blocks": [0, 0],
+   "glows": false,
+   "scale": 1,
+   "tints": ["#cf6a2c", "#c25a22", "#d98240"],
+   "figure": [
+    {
+     "role": "body",
+     "joint": [0, 0, 0],
+     "slabs": [
+      {"box": [-9, 8, -3, 7, 13, 3], "colour": "tint"},
+      {"box": [-8, 14, -1, 5, 14, 1], "colour": "tint"},
+      {"box": [-7, 7, -2, 4, 7, 2], "colour": "#f4ece0"},
+      {"box": [5, 7, -2, 8, 12, 2], "colour": "#f4ece0"}
+     ]
+    },
+    {
+     "role": "head",
+     "joint": [7, 13, 0],
+     "slabs": [
+      {"box": [6, 11, -2, 10, 14, 2], "colour": "tint"},
+      {"box": [8, 13, -3, 13, 18, 3], "colour": "tint"},
+      {"box": [10, 13, -4, 13, 15, -3], "colour": "#f4ece0"},
+      {"box": [10, 13, 3, 13, 15, 4], "colour": "#f4ece0"},
+      {"box": [14, 13, -1, 17, 14, 1], "colour": "#f4ece0"},
+      {"box": [14, 15, -1, 16, 15, 1], "colour": "tint"},
+      {"box": [17, 15, 0, 18, 15, 0], "colour": "#2e2420"},
+      {"box": [9, 13, -2, 13, 13, 2], "colour": "#f4ece0"},
+      {"box": [13, 16, -3, 13, 17, -2], "colour": "#2e2420"},
+      {"box": [13, 16, 2, 13, 17, 3], "colour": "#2e2420"},
+      {"box": [9, 19, -3, 11, 21, -1], "colour": "tint"},
+      {"box": [9, 19, 1, 11, 21, 3], "colour": "tint"},
+      {"box": [11, 19, -2, 11, 20, -2], "colour": "#e8b8a0"},
+      {"box": [11, 19, 2, 11, 20, 2], "colour": "#e8b8a0"},
+      {"box": [10, 22, -3, 11, 23, -2], "colour": "#2e2420"},
+      {"box": [10, 22, 2, 11, 23, 3], "colour": "#2e2420"}
+     ]
+    },
+    {
+     "role": "leg_front",
+     "joint": [5, 9, 0],
+     "slabs": [
+      {"box": [4, 3, -3, 6, 9, -2], "colour": "tint"},
+      {"box": [4, 0, -3, 6, 2, -2], "colour": "#2e2420"}
+     ]
+    },
+    {
+     "role": "leg_front",
+     "joint": [5, 9, 0],
+     "opposite": true,
+     "slabs": [
+      {"box": [4, 3, 2, 6, 9, 3], "colour": "tint"},
+      {"box": [4, 0, 2, 6, 2, 3], "colour": "#2e2420"}
+     ]
+    },
+    {
+     "role": "leg_back",
+     "joint": [-7, 9, 0],
+     "slabs": [
+      {"box": [-9, 3, -3, -6, 10, -2], "colour": "tint"},
+      {"box": [-8, 0, -3, -6, 2, -2], "colour": "#2e2420"}
+     ]
+    },
+    {
+     "role": "leg_back",
+     "joint": [-7, 9, 0],
+     "opposite": true,
+     "slabs": [
+      {"box": [-9, 3, 2, -6, 10, 3], "colour": "tint"},
+      {"box": [-8, 0, 2, -6, 2, 3], "colour": "#2e2420"}
+     ]
+    },
+    {
+     "role": "tail",
+     "joint": [-9, 12, 0],
+     "slabs": [
+      {"box": [-12, 11, -1, -10, 13, 1], "colour": "tint"},
+      {"box": [-18, 10, -2, -13, 14, 2], "colour": "tint"}
+     ]
+    },
+    {
+     "role": "tail_tip",
+     "joint": [-17, 12, 0],
+     "slabs": [
+      {"box": [-22, 10, -2, -18, 14, 2], "colour": "tint"},
+      {"box": [-25, 10, -2, -23, 14, 2], "colour": "#f4ece0"},
+      {"box": [-27, 11, -1, -26, 13, 1], "colour": "#f4ece0"}
      ]
     }
    ]
