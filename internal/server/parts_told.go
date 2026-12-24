@@ -26,6 +26,9 @@ type shown struct {
 func (s *Server) tellSpot(in int, by *player, e proto.Spot) int {
 	s.lastID++
 	e.ID = s.lastID
+	if s.mixes.now != "" {
+		e.Mix = s.mixes.now // #484
+	}
 	s.parts.shown = append(s.parts.shown, &shown{in: in, by: by, spot: e})
 	s.tellIn(in, nil, e)
 	return e.ID

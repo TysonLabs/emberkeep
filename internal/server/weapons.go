@@ -83,6 +83,7 @@ type shot struct {
 	home     *home      // set on its way back to its user (#480)
 	said     proto.Shot // as the games were told of it, and how it last turned (parts_told.go)
 	turn     *proto.ShotTurned
+	mix      shotMix // what mixes did to it (#484, mixes.go)
 }
 
 // spot is a placed skill on the ground.
@@ -106,6 +107,7 @@ type spot struct {
 	told   [3]float64
 	toldAt float64
 	rests  bool
+	mixed  castKey // the cast it mixed with (#484, mixes.go)
 }
 
 // area gives the ground a spot covers: its circle, or its strip (#371).
@@ -124,6 +126,7 @@ type burn struct {
 	left  int
 	every float64
 	next  float64
+	mix   string // the mix it is of (#484), or ""
 }
 
 // placeAt holds a placed skill's point to its range from the body, along
@@ -360,6 +363,9 @@ func (s *Server) flyShot(f *shot) bool {
 	}
 	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
 	for f.gone < goes {
+		if s.mixShot(f) {
+			return true // it went on as another (#484)
+		}
 		from := f.pos
 		fromGone := f.gone
 		f.gone = min(goes, f.gone+shotStep)
@@ -469,6 +475,7 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	if sh.Pin > 0 {
 		s.pin(t, when+sh.Pin) // Snare Arrow (#371 S3)
 	}
+	s.mixHits(f, t, when) // #484
 }
 
 // met is a thing a shot step meets, at a share of the step.
@@ -697,6 +704,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 			}
 			if sp.Ward != nil {
 				s.giveWard(o, g.by, sp.Ward, at) // Ember Shield (#371 S3)
+				s.mixWard(g, o, at)              // #484
 			}
 		}
 		return

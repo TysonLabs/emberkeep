@@ -38,6 +38,8 @@ type keeperParts struct {
 	starIDs           []int        // their Spots
 	starsOf           int
 	starsUntil        float64
+	didLast           string // the mix that a skill they did at didAt is the first half of (#484)
+	didAt             float64
 }
 
 // thingParts is what the shared parts keep of a creature.
@@ -72,6 +74,7 @@ type sweep struct {
 	start       float64
 	front, far  float64 // how far its front is, and how far it goes
 	hit         map[*thing]bool
+	also        func(*thing, float64) // what a mix does to each it hits and does not beat (#484), or nil
 }
 
 // parry is a fan before a keeper that no enemy's thrown shot passes.
@@ -347,6 +350,9 @@ func (s *Server) moveWave(v *sweep) bool {
 		}
 		if v.toss > 0 {
 			s.toss(t, v.toss, s.now)
+		}
+		if v.also != nil {
+			v.also(t, s.now)
 		}
 	}
 	for _, t := range beaten {

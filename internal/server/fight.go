@@ -294,6 +294,7 @@ func (s *Server) Tick(dt float64) {
 	s.tickSpots()
 	s.tickBurns()
 	s.tickParts()  // the shared skill parts (#480)
+	s.tickMixes()  // #484
 	s.tickCharms() // what keepsakes do (#466)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
@@ -310,6 +311,7 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	defer s.mixBlow(p, b) // what it goes through (#484)
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}

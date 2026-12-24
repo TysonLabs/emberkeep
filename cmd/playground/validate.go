@@ -134,13 +134,19 @@ func validate(dir string) validation {
 		}
 		return err
 	})
+	weapons := combat.BuiltWeapons()
 	v.file(read, combat.WeaponsFile, func(path string, b []byte) error {
 		w, err := combat.ReadWeapons(path, b)
 		if err == nil {
+			weapons = w
 			if err = combat.CheckLevels(w, tuning); err != nil {
 				err = fmt.Errorf("%s: %w", path, err)
 			}
 		}
+		return err
+	})
+	v.file(read, combat.MixesFile, func(path string, b []byte) error {
+		_, err := combat.ReadMixes(path, b, weapons) // #484
 		return err
 	})
 	var gearTuning *gearfile.Tuning
