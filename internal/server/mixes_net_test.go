@@ -51,7 +51,7 @@ func (k *netKeeper) send(rs ...proto.Request) {
 // told of the mix, by whom and with whom, and that it is new to them, once.
 func TestTwoClientsMix(t *testing.T) {
 	t.Parallel()
-	s, err := server.New(server.Config{Seed: 7, Capacity: 2})
+	s, err := server.New(server.Config{Seed: 7, Capacity: 2, AllWeapons: true})
 	if err != nil {
 		t.Fatal(err)
 	}

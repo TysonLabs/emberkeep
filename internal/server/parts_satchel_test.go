@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -185,7 +186,9 @@ func TestACupIsForTheRoad(t *testing.T) {
 	if len(cups) != 4 || cups[0].What != proto.LaidPickup || math.Abs(cups[0].Until-cups[0].From-15) > 1e-9 {
 		t.Fatalf("Bob was told of %+v", cups)
 	}
-	if got := of[proto.Laid](r.arrives()); len(got) != 4 {
+	// The training grounds' straw keepers (#484) are told as he arrives too.
+	got := slices.DeleteFunc(of[proto.Laid](r.arrives()), func(l proto.Laid) bool { return l.What == proto.LaidStandIn })
+	if len(got) != 4 {
 		t.Errorf("arriving, he is told of %d", len(got))
 	}
 	at := cups[0].Pos

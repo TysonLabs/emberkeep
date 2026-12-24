@@ -96,12 +96,22 @@ func TestLoadingABlueprintRemeshesTheWorkshopChunkNeighbours(t *testing.T) {
 	}
 }
 
-// said keeps what a game asks a server, for a test.
+// said keeps what a game asks a server, for a test, and apart from that the
+// entries of the Codex it says its keeper met (#483): a first block or a first
+// weapon says so beside what is asked.
 type said struct {
 	asked []proto.Request
+	met   []proto.CodexMet
 }
 
-func (s *said) Send(r proto.Request)  { s.asked = append(s.asked, r) }
+func (s *said) Send(r proto.Request) {
+	if m, ok := r.(proto.CodexMet); ok {
+		s.met = append(s.met, m)
+		return
+	}
+	s.asked = append(s.asked, r)
+}
+
 func (s *said) Events() []proto.Event { return nil }
 func (s *said) Err() error            { return nil }
 func (s *said) Close()                {}
