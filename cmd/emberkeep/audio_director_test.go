@@ -556,7 +556,7 @@ func TestZonesAndWalls(t *testing.T) {
 func TestTheKeepsThingsAreWhereTheyAreHeard(t *testing.T) {
 	g := newGame(worldgen.New(1, 1), worldgen.New(1, 1).Generate(), 0, 0)
 	setNow(g, 100)
-	site := lifeSite(g.land)
+	site := keepSiteOf(g.land)
 	set := detail.NewSet(site)
 	for _, k := range keepThings {
 		found := false
