@@ -143,6 +143,12 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 			case proto.Welcome:
 				welcome = e
 			case proto.Chunk:
+				if welcome.You != 0 && got == welcome.Chunks {
+					// Of the next world: who comes on at a quest's way in is
+					// taken in at once (#468).
+					rest = append(rest, e)
+					continue
+				}
 				if err := valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 					link.Close()
 					return nil, none, nil, nil, fmt.Errorf("the server sent a chunk that does not load: %w", err)
@@ -426,6 +432,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.flashAround(e.Who, e.Seed, o.pos, s)
 				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
 				g.gatherLook(e.Who, e.Seed, o.shown, o.turned, e.Skill, e.Family, s)
+				g.sipLook(e.Who, e.Seed, o.pos, s) // #468
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
@@ -579,6 +586,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
 		main, off := held(m, o.fighting, o.weapon)
+		main = satchelHand(main, o.weapon, &o.anim, 1) // #468
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,

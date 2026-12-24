@@ -275,7 +275,7 @@ func TestBadWeaponShapesAreRefused(t *testing.T) {
 			}
 			bow["skills"] = skills
 		}, "has 6, want 1 to 5"},
-		"three weapons": {nil, "has 3, want 4"},
+		"a weapon short": {nil, "has 4, want 5"},
 	} {
 		var doc map[string]any
 		if err := json.Unmarshal(b, &doc); err != nil {

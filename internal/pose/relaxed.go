@@ -46,6 +46,8 @@ func RestFor(weapon string) Rest {
 		return RestStaff
 	case "ember_censer":
 		return RestCenser
+	case "herb_satchel":
+		return RestSatchel
 	}
 	return RestRelaxed
 }

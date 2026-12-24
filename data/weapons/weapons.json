@@ -1,6 +1,6 @@
 {
   "$schema_version": 2,
-  "note": "The four starter weapon families (#321, #371), the Sword & Shield first. Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it (and slows them to slow of their speed), or gives heal and a ward to friends inside it (never both, rule 9). A guard is a raised shield: for seconds, hits from within arc_deg of the way the keeper faces take share of their harm. taunt_s makes the creatures an around hit reaches pick the user; knock_blocks pushes the creatures a hit reaches away; a shot's pin_s stops the enemy it hits walking, and its burst makes it burst on its first enemy, a block or its range's end, hitting every enemy in the circle there. A move dashes the body blocks forward (back) over seconds, stopping at walls and drops; a dash forward hits the strip along its path. A spot's revive gets downed friends inside up before its heal. twists are the two changes a keeper picks from at each of twist_levels in progress.json, both to one skill, and masteries what mastery_level offers (#477): change holds the fields of the skill that change (an object field by field; null takes a field away), and the changed skill is checked as every skill is. A mastery's with is its change in place of change over the Twist named. #481's fields: size is a blow's own rectangle in place of its clip's; after a second blow past the first, delay_s later; edge a wall at the far end of a blow's ground, with sides_blocks down each side; an around's turns and every_s make it hit again round where its user is; a guard's shelter shares it with the friends close behind; a move back's trap is a parcel that holds the first enemy to touch it, and its ready_s how long the next drawn shot needs no draw; a shot's bounces is how many walls it goes on off, and its trail a road that speeds friends up. One with no change is not built yet: the game shows it as coming soon, and nobody can pick it.",
+  "note": "The weapons (#321, #371): the four starter types, the Sword & Shield first, then those that quests bring (#468). Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it (and slows them to slow of their speed), or gives heal and a ward to friends inside it (never both, rule 9). A guard is a raised shield: for seconds, hits from within arc_deg of the way the keeper faces take share of their harm. taunt_s makes the creatures an around hit reaches pick the user; knock_blocks pushes the creatures a hit reaches away; a shot's pin_s stops the enemy it hits walking, and its burst makes it burst on its first enemy, a block or its range's end, hitting every enemy in the circle there. A move dashes the body blocks forward (back) over seconds, stopping at walls and drops; a dash forward hits the strip along its path. A spot's revive gets downed friends inside up before its heal. twists are the two changes a keeper picks from at each of twist_levels in progress.json, both to one skill, and masteries what mastery_level offers (#477): change holds the fields of the skill that change (an object field by field; null takes a field away), and the changed skill is checked as every skill is. A mastery's with is its change in place of change over the Twist named. #481's fields: size is a blow's own rectangle in place of its clip's; after a second blow past the first, delay_s later; edge a wall at the far end of a blow's ground, with sides_blocks down each side; an around's turns and every_s make it hit again round where its user is; a guard's shelter shares it with the friends close behind; a move back's trap is a parcel that holds the first enemy to touch it, and its ready_s how long the next drawn shot needs no draw; a shot's bounces is how many walls it goes on off, and its trail a road that speeds friends up. One with no change is not built yet: the game shows it as coming soon, and nobody can pick it. #468's fields: a self skill's sip mends its user as they walk (share_blocks a friend too, hiccups push enemies back); a spot's pin_s holds enemies, gather_blocks pulls them in first, clings has them carry its harm along, and cups are for friends to take; a raise's friends_pass lets keepers through.",
   "weapons": [
     {
       "id": "sword_shield",
@@ -409,6 +409,149 @@
         {"id": "good_morning", "skill": "rekindle", "name": "Good Morning",
           "line": "A small sun wakes everyone, and follows your friends!",
           "change": {"spot": {"radius_blocks": 7, "glow": {"heal": 4, "seconds": 5, "every_seconds": 1}}}}
+      ]
+    },
+    {
+      "id": "herb_satchel",
+      "name": "Herb Satchel",
+      "family": "Support",
+      "length_blocks": 1.0,
+      "basic": {
+        "name": "Seed Toss",
+        "note": "Toss a handful of seeds, three at a time!",
+        "clip": "herb-satchel-seed-toss",
+        "harm": 3,
+        "wait_s": 0,
+        "shot": {"speed_blocks_s": 26, "range_blocks": 10, "width_blocks": 1, "assist_deg": 10, "count": 3, "spread_deg": 7}
+      },
+      "skills": [
+        {
+          "id": "tea_time",
+          "level": 1,
+          "name": "Tea Time",
+          "note": "Put the teapot down. Friends near it get better!",
+          "clip": "herb-satchel-tea-time",
+          "harm": 0,
+          "wait_s": 14,
+          "spot": {"range_blocks": 10, "radius_blocks": 3, "seconds": 6, "every_seconds": 0.5, "heal": 4}
+        },
+        {
+          "id": "quick_sip",
+          "level": 2,
+          "name": "Quick Sip",
+          "note": "A quick sip, and you feel better bit by bit.",
+          "clip": "herb-satchel-quick-sip",
+          "self": true,
+          "harm": 0,
+          "wait_s": 14,
+          "sip": {"heal": 4, "every_seconds": 0.5, "seconds": 5}
+        },
+        {
+          "id": "stinky_cloud",
+          "level": 4,
+          "name": "Stinky Cloud",
+          "note": "Pooh! A smelly cloud that enemies hate.",
+          "clip": "herb-satchel-stinky-cloud",
+          "harm": 3,
+          "wait_s": 12,
+          "spot": {"range_blocks": 12, "radius_blocks": 3.5, "seconds": 6, "every_seconds": 0.5, "heal": 0}
+        },
+        {
+          "id": "vine_hug",
+          "level": 6,
+          "name": "Vine Hug",
+          "note": "A very polite weed hugs them so they can't move. So sorry!",
+          "clip": "herb-satchel-vine-hug",
+          "harm": 0,
+          "wait_s": 14,
+          "spot": {"range_blocks": 12, "radius_blocks": 2.5, "seconds": 2.5, "every_seconds": 2.5, "heal": 0, "first_harm": 4, "pin_s": 2.5}
+        },
+        {
+          "id": "big_bloom",
+          "level": 8,
+          "name": "Big Bloom",
+          "note": "A giant flower opens, and its petals make everyone better!",
+          "clip": "herb-satchel-big-bloom",
+          "cast": true,
+          "harm": 0,
+          "wait_s": 30,
+          "spot": {"range_blocks": 10, "radius_blocks": 5, "seconds": 5, "every_seconds": 0.5, "heal": 6}
+        }
+      ],
+      "twists": [
+        [
+          {
+            "id": "one_for_the_road",
+            "skill": "tea_time",
+            "name": "One for the Road",
+            "line": "Four cups to take along, for when you need one!",
+            "change": {"spot": {"cups": {"count": 4, "heal": 20, "seconds": 15}}}
+          },
+          {
+            "id": "walking_teapot",
+            "skill": "tea_time",
+            "name": "Walking Teapot",
+            "line": "The teapot trots along behind you!",
+            "change": {"self": true, "spot": {"range_blocks": null, "at_self": true, "radius_blocks": 2.5, "follow": {"who": "user"}}}
+          }
+        ],
+        [
+          {
+            "id": "two_straws",
+            "skill": "quick_sip",
+            "name": "Two Straws",
+            "line": "The most hurt friend near you gets a sip too!",
+            "change": {"sip": {"share_blocks": 8}}
+          },
+          {
+            "id": "hiccups",
+            "skill": "quick_sip",
+            "name": "Hiccups",
+            "line": "Three hiccups push enemies back. Hic!",
+            "change": {"sip": {"hiccups": {"count": 3, "every_seconds": 1, "radius_blocks": 2.5, "knock_blocks": 1}}}
+          }
+        ],
+        [
+          {
+            "id": "it_clings",
+            "skill": "stinky_cloud",
+            "name": "It Clings",
+            "line": "The smell goes along with them, and on to a friend!",
+            "change": {"spot": {"clings": {"seconds": 3, "reach_blocks": 1.5}}}
+          },
+          {
+            "id": "aaa_choo",
+            "skill": "stinky_cloud",
+            "name": "Aaa-choo!",
+            "line": "At the end, enemies sneeze themselves backwards!",
+            "change": {"spot": {"end": {"harm": 3, "knock_blocks": 3}}}
+          }
+        ],
+        [
+          {
+            "id": "group_hug",
+            "skill": "vine_hug",
+            "name": "Group Hug",
+            "line": "Pulls enemies into one bunch, then hugs them all!",
+            "change": {"spot": {"gather_blocks": 3.5}}
+          },
+          {
+            "id": "after_you",
+            "skill": "vine_hug",
+            "name": "After You",
+            "line": "A hedge with a gate: friends may pass, enemies not!",
+            "change": {"harm": 4, "spot": null, "raise": {"range_blocks": 12, "width_blocks": 6, "depth_blocks": 1, "height_blocks": 2.5, "seconds": 5, "friends_pass": true}}
+          }
+        ]
+      ],
+      "masteries": [
+        {
+          "id": "the_whole_garden",
+          "skill": "big_bloom",
+          "name": "The Whole Garden",
+          "line": "A flower as big as a house helps fallen friends up!",
+          "change": {"clip": "herb-satchel-whole-garden", "spot": {"radius_blocks": 7, "revive": true}}
+        }
       ]
     }
   ]

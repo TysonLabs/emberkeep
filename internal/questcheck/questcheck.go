@@ -411,6 +411,8 @@ func (c *checker) leftOver() {
 			talks[s.Talk.Talk] = true
 		case s.Choose != nil:
 			talks[s.Choose.Talk] = true
+		case s.Scene != nil && s.Scene.Mends != nil:
+			props[s.Scene.Mends.Prop], talks[s.Scene.Mends.Half] = true, true
 		case s.Find != nil:
 			props[s.Find.Prop] = true
 		case s.Carry != nil:

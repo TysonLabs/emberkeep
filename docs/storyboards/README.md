@@ -1,7 +1,7 @@
 # Combat storyboards
 
-Concept art for every weapon, skill, Twist, mix and shared effect, drawn with the game's own keepers and creatures. **Nothing here is built
-yet**, except the skills of the four starter weapons, which are shown with new poses and stronger effects. Names and numbers are proposals.
+Concept art for every weapon, skill, Twist, mix and shared effect, drawn with the game's own keepers and creatures. **Little of it is
+built**: the skills of the four starter weapons, which are shown with new poses and stronger effects, and the Herb Satchel (#468). Names and numbers are proposals.
 
 - [The brief](BRIEF.md): the rules every board follows, the levels, and all the skills in one place.
 - [The kit](../../tools/storyboard/README.md): how to draw a board again or add one.
@@ -21,7 +21,7 @@ yet**, except the skills of the four starter weapons, which are shown with new p
 
 ## Weapons
 
-"Built" means the weapon and its skills are in the game today. Twists and masteries are proposals for the twelve weapons not built. For the four that are, their names are in the game and some do what they say ([Weapon skills](../skills.md), "Twists"); the choice screen's pictures are cut from these boards (`tools/twist_pictures.py`).
+"Built" means the weapon and its skills are in the game today. Twists and masteries are proposals for the weapons not built. The Herb Satchel has all of its own. For the four starters, their names are in the game and some do what they say ([Weapon skills](../skills.md), "Twists"); the choice screen's pictures are cut from these boards (`tools/twist_pictures.py`).
 
 | Weapon | Family | Today | Boards |
 |---|---|---|---|
@@ -40,4 +40,4 @@ yet**, except the skills of the four starter weapons, which are shown with new p
 | [Ember Censer](ember-censer.md) | Support | Built | [sheet](art/ember-censer.webp), [skills 1](art/ember-censer-skills-1.webp), [skills 2](art/ember-censer-skills-2.webp), [Twists](art/ember-censer-twists.webp) |
 | [Warding Bell](warding-bell.md) | Support | New | [sheet](art/warding-bell.webp), [skills 1](art/warding-bell-skills-1.webp), [skills 2](art/warding-bell-skills-2.webp), [Twists](art/warding-bell-twists.webp) |
 | [War Drum](war-drum.md) | Support | New | [sheet](art/war-drum.webp), [skills 1](art/war-drum-skills-1.webp), [skills 2](art/war-drum-skills-2.webp), [Twists](art/war-drum-twists.webp) |
-| [Herb Satchel](herb-satchel.md) | Support | New | [sheet](art/herb-satchel.webp), [skills 1](art/herb-satchel-skills-1.webp), [skills 2](art/herb-satchel-skills-2.webp), [Twists](art/herb-satchel-twists.webp) |
+| [Herb Satchel](herb-satchel.md) | Support | Built | [sheet](art/herb-satchel.webp), [skills 1](art/herb-satchel-skills-1.webp), [skills 2](art/herb-satchel-skills-2.webp), [Twists](art/herb-satchel-twists.webp) |

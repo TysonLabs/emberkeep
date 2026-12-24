@@ -50,7 +50,8 @@ func (g *game) questPieces(p proto.QuestProp) ([]setPiece, bool) {
 // shines, and not the scenery.
 func questWants(s *quest.Step, prop string) bool {
 	act, _ := stepAct(s, prop)
-	return act != 0 || s.Use != nil && s.Use.Prop == prop
+	return act != 0 || s.Use != nil && s.Use.Prop == prop ||
+		s.Scene != nil && s.Scene.Mends != nil && s.Scene.Mends.Prop == prop // to mend (#468)
 }
 
 // questThings puts the things of the quests in what is shown this frame.

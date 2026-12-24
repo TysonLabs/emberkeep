@@ -4,7 +4,7 @@
   "cast": [
     {"id": "pip", "name": "Pip", "line": "A very small ember with very big opinions.", "model": "pip", "place": {"in": "hearth"}, "seat": 0},
     {"id": "old_keeper", "name": "The Old Keeper", "line": "The giant who stayed behind to keep the last lantern lit.", "model": "old_keeper", "seat": 1},
-    {"id": "gardener", "name": "The Gardener", "line": "Whispers, so the plants don't hear.", "model": "gardener", "seat": 2},
+    {"id": "gardener", "name": "The Gardener", "line": "Whispers, so the plants don't hear.", "model": "gardener", "place": {"in": "keep", "at": [-160, 0, 16]}, "seat": 2},
     {"id": "librarian", "name": "The Librarian", "line": "Files everything, including you.", "model": "librarian", "seat": 3},
     {"id": "smith", "name": "The Smith", "line": "Speaks loudly. Has only heard loud things for 300 years.", "model": "smith", "seat": 4},
     {"id": "captain", "name": "The Captain", "line": "Still on guard duty. Nobody said stop.", "model": "captain", "seat": 5},
@@ -16,6 +16,8 @@
     {"id": "stargazer", "name": "The Stargazer", "line": "Certain that the moon has moved. The moon has always moved.", "model": "stargazer", "seat": 11},
     {"id": "ghost", "name": "The Nervous Ghost", "line": "Thinks a burglar is haunting the house.", "model": "ghost", "seat": 0},
     {"id": "burglar", "name": "The Polite Burglar", "line": "Thinks a ghost is haunting the house.", "model": "burglar", "seat": 0},
-    {"id": "gate_guardian", "name": "The Gate Guardian", "line": "A statue. Officially.", "model": "gate_guardian", "seat": 0}
+    {"id": "gate_guardian", "name": "The Gate Guardian", "line": "A statue. Officially.", "model": "gate_guardian", "seat": 0},
+    {"id": "polite_weed", "name": "The Polite Weed", "line": "After you. No, after you.", "model": "polite_weed", "place": {"in": "keep", "at": [-156, 0, 12]}, "seat": 0},
+    {"id": "rude_weed", "name": "The Very Rude Weed", "line": "Never said please. Nobody ever asked it nicely.", "model": "rude_weed", "seat": 0}
   ]
 }

@@ -333,6 +333,30 @@ a spot either acts on enemies (`harm`, `first_harm` or `slow`) or on
 friends (`heal`, `ward` or `revive`), never both. A spot on friends is
 told to the games with `Heal` set, so it is drawn sky blue with a plus.
 
+### Herb Satchel: heals, and kindly gets in the way
+
+**Built (#468).** The fifth weapon type, from the quest The Very Polite Weeds
+(`data/quests/polite_weeds.json`). The numbers are those of
+[its storyboard](storyboards/herb-satchel.md) and of weapons.json: Seed Toss,
+Tea Time, Quick Sip (2), Stinky Cloud (4), Vine Hug (6), Big Bloom (8), eight
+Twists and the mastery The Whole Garden. By the numbers, with all five skills
+used as soon as each is ready, on one friend and one enemy, it mends 8.3 a
+second against the Ember Censer's 6.4, and its skills harm 3.3 against 1.7.
+It holds enemies; it has no ward, no slowing and, before its mastery, helps
+nobody up, which the Censer does. `TestTheSatchelBesideTheCenser` holds it to
+that. Whether it plays that way is for the playtest.
+
+What it needed is in weapons.json, for any weapon to use
+(`internal/combat/satchel.go`, `internal/server/parts_satchel.go`):
+
+| Part | Field | What it does |
+|---|---|---|
+| Mending as you walk | a self skill's `sip`: `{"heal", "every_seconds", "seconds"}` | Mends the user, wherever they go. `share_blocks` mends the most hurt friend that near too. `hiccups` (`count`, `every_seconds`, `radius_blocks`, `knock_blocks`) push enemies back |
+| Holding on the ground | a spot's `pin_s` | Holds each enemy inside once; a boss walks at half speed. `gather_blocks` first pulls those that near to the middle |
+| A smell that clings | a spot's `clings`: `{"seconds", "reach_blocks"}` | Enemies that leave carry its harm on, and pass it on once |
+| Cups | a healing spot's `cups`: `{"count", "heal", "seconds"}` | A friend who walks up to one takes it, and drinks it by itself when hurt |
+| A gate | a `raise`'s `friends_pass` | Keepers walk through the solid thing; creatures do not |
+
 ## Shared parts (#480)
 
 **Built, and in use by the Twists ("Twists" below).** Each new kind of skill of the

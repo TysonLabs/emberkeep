@@ -25,6 +25,7 @@ ROWS = {
     "bow": (184, 619, 1052, 1486),
     "fire-staff": (184, 592, 1000, 1409),
     "ember-censer": (184, 592, 1026, 1460),
+    "herb-satchel": (184, 619, 1052, 1486),
 }
 # The panel (from 0) that shows each choice best.
 PANELS = {
@@ -32,6 +33,7 @@ PANELS = {
     "bow": (("following_cloud", 1, "downpour", 3), ("parting_gift", 1, "eagle_hop", 2), ("boomerangs", 0, "fan_of_five", 3), ("ricochet", 1, "light_path", 3)),
     "fire-staff": (("creeping_fire", 1, "popcorn", 3), ("hoop", 1, "rocket", 2), ("fire_curtain", 1, "fuse", 3), ("three_little_fires", 0, "snowball_effect", 3)),
     "ember-censer": (("walking_ring", 1, "late_bloom", 3), ("pass_it_on", 0, "pocket_ember", 3), ("pop", 1, "keep_warm", 3), ("giggle_smoke", 1, "pea_soup", 2)),
+    "herb-satchel": (("one_for_the_road", 0, "walking_teapot", 3), ("two_straws", 1, "hiccups", 2), ("it_clings", 1, "aaa_choo", 3), ("group_hug", 1, "after_you", 3)),
 }
 # The masteries: the right one of the two big panels at the foot of the
 # weapon's second board, and how tall it is there.
@@ -40,6 +42,7 @@ MASTERIES = {
     "bow": ("encore", 600),
     "fire-staff": ("star_family", 494),
     "ember-censer": ("good_morning", 494),
+    "herb-satchel": ("the_whole_garden", 600),
 }
 
 

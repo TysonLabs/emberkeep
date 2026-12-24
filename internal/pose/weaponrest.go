@@ -5,7 +5,8 @@ import "math"
 // Each weapon's own rest and hold (#341, #342, #343). The Sword & Shield
 // rests relaxed (#270): the blade hangs from the fist and the shield at
 // the side, and a blow comes up into the Ready guard. The Bow, the Fire
-// Staff and the Ember Censer each have clips of their own, read from
+// Staff, the Ember Censer and the Herb Satchel each have clips of their
+// own, read from
 // data/animation like every clip (docs/animation.md):
 //
 //   - <rest>-idle, a stance: how the third-person body carries the weapon
@@ -25,10 +26,12 @@ const (
 	RestBow    Rest = "bow"
 	RestStaff  Rest = "staff"
 	RestCenser Rest = "censer"
+	// RestSatchel is the Herb Satchel's (#468, satchel.go).
+	RestSatchel Rest = "herb-satchel"
 )
 
 // WeaponRests are the rests that have clips of their own.
-var WeaponRests = []Rest{RestBow, RestStaff, RestCenser}
+var WeaponRests = []Rest{RestBow, RestStaff, RestCenser, RestSatchel}
 
 // clipOf gives a stance of the rest by its part ("idle", "run" or
 // "ready"), or nil when it has none.

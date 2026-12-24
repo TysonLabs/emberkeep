@@ -182,6 +182,9 @@ func foes(f *faults, at string, fs []Foe) {
 		if e.Name != "" {
 			f.add(text(at+".name", e.Name, maxName))
 		}
+		if !(e.Tough >= 0 && e.Tough <= maxTough) {
+			f.bad(at+".tough", "%v is not from 0 to %d", e.Tough, maxTough)
+		}
 	}
 }
 
@@ -322,6 +325,18 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 		f.id(at+".id", s.Scene.ID)
 		if len(s.Scene.Foes) > 0 {
 			foes(f, at+".foes", s.Scene.Foes)
+		}
+		if m := s.Scene.Mends; m != nil {
+			if len(s.Scene.Foes) == 0 {
+				f.bad(at+".mends", "it is for a scene with foes")
+			}
+			q.some(f, at+".mends", m.Prop, 1)
+			if !(m.Share > 0 && m.Share <= 1) {
+				f.bad(at+".mends.share", "%v is not above 0 and at most 1", m.Share)
+			}
+			if m.Half != "" {
+				q.talk(f, at+".mends.half", m.Half)
+			}
 		}
 	}
 }

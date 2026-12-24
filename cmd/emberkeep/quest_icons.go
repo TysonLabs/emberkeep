@@ -702,6 +702,7 @@ var questAlso = map[string]string{
 	"jar": "pot", "teapot": "pot", "cauldron": "pot", "pepper": "carrot", "shelf": "book", "eye": "eyes", "portrait": "eyes", "furnace": "brazier", "iron": "anvil", "sledge": "axe",
 	"wardrobe": "door", "lock": "key", "rope": "bell", "ropes": "bell", "guard": "shield", "guardian": "statue", "dragon": "ember", "wood": "build",
 	"daggers": "sword", "spear": "sword", "crossbow": "bow", "sling": "bow", "staff": "fire_staff", "rod": "fire_staff", "wand": "fire_staff", "barrel": "gift", "burrow": "home",
+	"thirsty": "flower", "wheel": "water",
 }
 
 // questPicture gives the name of the picture an id asks for: its own, or

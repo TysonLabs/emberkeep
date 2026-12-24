@@ -495,6 +495,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		dt = 0
 	}
 	now := g.sclock.server(local)
+	g.crossFolk = g.crossFolk[:0]
 	var bodies []*figure.Figure
 	var cues []cue
 	for id, t := range g.things {
@@ -535,6 +536,9 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		}
 		if c.stars > 0 || c.ring > 0 {
 			cues = append(cues, c)
+		}
+		if g.drawFoeCast(id, t, size) {
+			continue // one of a quest's cast (#468)
 		}
 		if b.kind != nil {
 			s, lift := b.anim.Stance(b.stance)

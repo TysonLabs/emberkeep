@@ -33,6 +33,9 @@ var shapeAngles = [...]float64{90, 35}
 // Sword & Shield is two things, each other weapon one.
 func silhouetteItems(models []figure.Model, fam progress.Type) (main, off *figure.Item, err error) {
 	names := map[progress.Type][]string{progress.SwordShield: {"Arming sword", "Keep shield"}, progress.Bow: {figure.BowName}, progress.FireStaff: {figure.StaffName}, progress.EmberCenser: {figure.CenserName}}[fam]
+	if fam == progress.HerbSatchel {
+		return figure.HerbSatchel(0, figure.SpringHerbs, false).Main, nil, nil // its bag is worn, not held
+	}
 	if len(names) == 0 {
 		return nil, nil, fmt.Errorf("no items are named for %s", fam.ID())
 	}

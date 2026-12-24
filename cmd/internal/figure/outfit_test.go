@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"math"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
@@ -75,7 +74,7 @@ func TestTheOutfitsStances(t *testing.T) {
 			clip, file := outfitClip(t, o.Rest+end)
 			if os.Getenv("WRITE_CLIPS") != "" { // as the playground saves it
 				file = pose.WriteClip(clip)
-				path := filepath.Join("later", o.Rest+end+".json")
+				path := clipPath(o.Rest + end)
 				if err := os.WriteFile(path, file, 0o644); err != nil {
 					t.Fatal(err)
 				}
