@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -35,7 +36,7 @@ func TestTheGroupsHoldEveryKind(t *testing.T) {
 			all = append(all, s.ID)
 		}
 	}
-	if want := []string{"Lights", "Doors", "Garden", "Signs", "Home", "Friends"}; !slices.Equal(names, want) {
+	if want := []string{"Lights", "Doors", "Garden", "Signs", "Home", "Friends", "Gifts"}; !slices.Equal(names, want) {
 		t.Errorf("groups %v, want %v", names, want)
 	}
 	if len(all) != len(c.All()) || len(all) < 60 {
@@ -51,6 +52,8 @@ func TestAnIDIsForGood(t *testing.T) {
 		1: "door_leaf", 2: "hearthfolk_door_teal", 3: "house_shutter_teal", 4: "flower_box_geranium", 5: "ivy_patch",
 		6: "sign_bread", 7: "barrel", 8: "bench", 9: "hearthfolk_stool", 10: "cat_sleeping", 11: "great_hall_rag_bear",
 		3000: "house_lantern", 3001: "road_lamp", 3002: "great_hall_lamp_small", 3003: "sign_candle",
+		87: "quest_toy_marble", 88: "quest_toy_boat", 89: "quest_toy_mouse", 90: "quest_childs_drawing", 91: "quest_giant_daisy",
+		92: "quest_giant_tulip", 93: "quest_ribbon_first", 94: "quest_trophy_stand", 3017: "quest_giant_sunflower",
 	} {
 		if s := c.Spec(id); s == nil || s.Piece != piece {
 			t.Errorf("fitting %d is no longer %s", id, piece)
@@ -179,5 +182,18 @@ func TestAGroupStaysTogetherAndNamesDiffer(t *testing.T) {
 	}
 	if read(entry("1", "A", "G"), entry("2", "a", "G")) == nil {
 		t.Error("two kinds of one name were read")
+	}
+}
+
+// What a quest gives for the Library is of a thing the game knows, and only of
+// that group: nobody looks for one among the others and cannot put it down.
+func TestGiftsAreEarned(t *testing.T) {
+	for _, s := range shippedT(t).All() {
+		if (s.Group == "Gifts") != (s.Earned != "") {
+			t.Errorf("%s is in %s and is earned by %q", s.Name, s.Group, s.Earned)
+		}
+		if s.Earned != "" && !slices.Contains(quest.Lasting, s.Earned) {
+			t.Errorf("%s: there is no lasting thing %q", s.Name, s.Earned)
+		}
 	}
 }

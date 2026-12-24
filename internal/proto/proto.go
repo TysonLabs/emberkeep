@@ -99,10 +99,13 @@ import (
 // types in the progress record; form 2 of the journal (Entry.Did); more on
 // PropAct, QuestNote and QuestProp; and TalkAnswered and QuestTold.
 //
+// Version 31 (#472, #473) is every change of 2.5 at once: form 3 of the journal
+// (Entry.At), Look on QuestProp, Size on CastAt, and UseLasting.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 30
+const Version = 31
 
 const (
 	// MaxName is the most characters a player's name may have.

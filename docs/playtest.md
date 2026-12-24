@@ -14,6 +14,46 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.5.0
+
+2.5.0 is protocol 31: it does not play with 2.4.0. Every game and server must
+update. Worlds of 2.0.0 and later open in it and carry forward. An older game
+does not open a world that 2.5.0 has saved, so the server keeps the file as it was
+beside it (`world.emberkeep.bak-form20`).
+
+For an evening with children and adults, take the one-page
+[playtest for a family](playtest-family.md).
+
+- **Play the first quests with a new keeper.** They give far less XP than in 2.4.0
+  (1010 for the first 17, was 4640). Does a level still come often enough? Is there
+  a time when you do not know what makes you stronger?
+- **Take the weapon you like least into a dungeon.** The robots say that each does
+  its job as well as its family's first ([Balance](balance.md)). Do you agree?
+  Changed: Big Wind-Up, Up You Go, Leapfrog, Static Socks, Grand Parade, Sticky Jam, and all
+  of the Herb Satchel's Twists but One for the Road.
+
+Eight quests end the story, and this version offers them all.
+
+- **Room for One More** ([what a keeper builds](quests.md#what-a-keeper-builds)). Build the playhouse, the window boxes and
+  the large chair in your own way: a hut of dirt, a cave, a tree house, something of small cubes. Does each picture under the
+  objective fill as you expect? If one stays grey, tell us what you built, with a picture of it.
+- **Watch each scene at your own house.** Does the Child come in, and does it stand in a wall? Is the Gardener clear of what
+  you built? Is the Captain's chair large enough? Take the house down before the scene and go back to it.
+- **Build with what they give**: the Library's group Gifts. Put your keepsakes on the trophy stand. Is the Captain in the chair on some evening?
+- **Follow the wool** (Who Took the Blankets?). Can a child who does not read follow
+  the red thread to the well, and the ball down it? Hold the key on a tangled newt.
+  Ask the giants in any order. Which excuse is the silliest?
+- **Walk over the roofs** (The Careful Scratches). Jump on the washing, slide down the roof, and
+  fall off on purpose. Are you back at the last lamp at once? Where did you not see the next one?
+- **Try what you got.** Look at your cape from behind, and at a friend's. Use the high
+  lantern at the foot of the great stair, and the one up on the wall.
+- **The Lullaby** (`-quest the_lullaby`). Ask the giants in any order. Can a child see who sings, with the sound off? Does the hum
+  from the well frighten anybody? It must not.
+- **The Warm Thing Under the Mountain** (`-quest the_warm_thing`). Let a child play it with the text covered. At the dragon's arms: do they say "egg"?
+  Tap on the egg three times, and wait. Run past the dragon once.
+- **A Seat at the Table** (`-quest seat_at_the_table`). Who sits there? Find what your own quests put on the table. Sit down in your chair, then
+  look for it by day in the Great Hall, and for your friend's. The lantern by the great stair takes you up to supper again.
+
 ## What to try in 2.4.0
 
 2.4.0 is protocol 30: it does not play with 2.2.0 or 2.3.0. Every game and
@@ -553,8 +593,8 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
   Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
-- **First play.** On a new computer, a line says "You have 4 weapons!
-  Press P to open Character and try them." once.
+- **First play.** On a new computer, a line says "Your weapon is ready!
+  Press U to see all of your weapons." once, when you have your first one.
 - **The Bow's draw** (#341). Pick the Bow. Hold left click to draw: a
   cream and gold bar under the middle of the screen fills, and you walk
   more slowly. Let go to shoot. A quick tap shoots a light arrow; a full

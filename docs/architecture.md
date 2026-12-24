@@ -1858,7 +1858,8 @@ for every pull request:
   `.bak` are left as they are. Form 18 is upgraded to 19 (#461): every
   keeper has the four basic weapon types, their old perks each leave a free
   Twist pick, and their journal, Codex and made looks start empty. Form 19 is
-  upgraded to 20 (#469): the weapon types built since are locked and at level 1.
+  upgraded to 20 (#469): the weapon types built since are locked and at level 1. Form 20 is
+  upgraded to 21 (#472): no quest says where what was built for it is.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from

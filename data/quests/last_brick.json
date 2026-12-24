@@ -92,7 +92,7 @@
     {"id": "finished", "kind": "carry", "objective": "Put in the last brick.", "icon": "brick_last", "after": "finished", "hints": {"nudge": "This one does not even need to turn.", "show": "Press the key at the hole. Hold your breath!"}, "carry": {"prop": "brick_last", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}}},
     {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Listen for somebody knocking on the pillars.", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 500, "weapon": "stone_wand", "seats": ["mason"]},
+  "rewards": {"xp": 60, "weapon": "stone_wand", "seats": ["mason"]},
   "memories": [
     {"id": "polite_dent", "name": "The Polite Dent", "text": "Something very big leaned on the wall, as softly as it could."}
   ]

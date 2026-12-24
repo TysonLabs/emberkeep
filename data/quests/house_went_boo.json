@@ -130,7 +130,7 @@
     {"id": "tea_for_three", "kind": "choose", "objective": "Help them make friends.", "icon": "teapot", "in": "house_went_boo", "people": [{"who": "ghost", "at": {"in": "scene", "at": [24, 1, 34]}}, {"who": "burglar", "at": {"in": "scene", "at": [26, 1, 36]}}], "hints": {"nudge": "Say something kind. They are both shy.", "show": "Tell them to share the house! Click the first one."}, "choose": {"who": "ghost", "talk": "friends"}},
     {"id": "two_presents", "kind": "talk", "objective": "Talk to the ghost and the burglar.", "icon": "twin_daggers", "in": "house_went_boo", "people": [{"who": "ghost", "at": {"in": "scene", "at": [24, 1, 34]}}, {"who": "burglar", "at": {"in": "scene", "at": [26, 1, 36]}}, {"who": "lamplighter", "at": {"in": "scene", "at": [16, 1, 14]}}], "hints": {"nudge": "They have something for you.", "show": "Walk to the table and press the key."}, "talk": {"who": "ghost", "talk": "presents"}}
   ],
-  "rewards": {"xp": 300, "weapon": "twin_daggers", "keepsake": "borrowed_boo", "opens": ["two_shadows"]},
+  "rewards": {"xp": 60, "weapon": "twin_daggers", "keepsake": "borrowed_boo", "opens": ["two_shadows"]},
   "memories": [
     {"id": "both_were_shy", "name": "Both of Them Were Shy", "text": "Two people were scared of each other for years. They only had to say hello."}
   ]

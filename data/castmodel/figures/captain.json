@@ -7,6 +7,7 @@
   "voxels_per_block": 4.25,
   "solid": false,
   "sizes": {"head": 1.25},
+  "carries": ["drum"],
   "palette": {"cream": "#FFF4DC", "pale": "#FBE3A9", "light": "#F6D27A", "gold": "#E6B84C", "deep": "#C79238", "dark": "#9A6C2C", "eye": "#5E4226", "white": "#FFFFFF", "lamp": "#FFF9E8"},
   "glow": {"lamp": 1, "white": 1},
   "shapes": [
@@ -71,13 +72,13 @@
     {"bone": "hat", "kind": "box", "at": [-13, 82, 5, 13, 86.5, 13], "colour": "none"},
     {"bone": "hat", "kind": "box", "at": [-2, 92, 10, 2, 97, 12], "colour": "lamp"},
     {"bone": "hat", "kind": "box", "at": [-1, 90, 10, 1, 99, 12], "colour": "lamp"},
-    {"bone": "belly", "kind": "tube_y", "at": [-15, 24, 6, 15, 40, 34], "colour": "cream"},
-    {"bone": "belly", "kind": "tube_y", "at": [-15.6, 24, 5.4, 15.6, 27, 34.6], "colour": "deep"},
-    {"bone": "belly", "kind": "tube_y", "at": [-15.6, 37, 5.4, 15.6, 40, 34.6], "colour": "deep"},
+    {"bone": "belly", "kind": "tube_y", "at": [-15, 24, 6, 15, 40, 34], "colour": "cream", "show": "drum"},
+    {"bone": "belly", "kind": "tube_y", "at": [-15.6, 24, 5.4, 15.6, 27, 34.6], "colour": "deep", "show": "drum"},
+    {"bone": "belly", "kind": "tube_y", "at": [-15.6, 37, 5.4, 15.6, 40, 34.6], "colour": "deep", "show": "drum"},
     {"bone": "chest", "kind": "box", "at": [-9, 40, 8, -7, 67, 9.6], "colour": "dark", "mirror": true},
-    {"bone": "held_l", "kind": "box", "at": [16, 27, -3, 18, 29, 20], "colour": "dark"},
-    {"bone": "held_l", "kind": "ball", "at": [14.5, 25.5, 18, 19.5, 30.5, 23], "colour": "cream"},
-    {"bone": "held_r", "kind": "box", "at": [-18, 27, -3, -16, 29, 20], "colour": "dark"},
-    {"bone": "held_r", "kind": "ball", "at": [-19.5, 25.5, 18, -14.5, 30.5, 23], "colour": "cream"}
+    {"bone": "held_l", "kind": "box", "at": [16, 27, -3, 18, 29, 20], "colour": "dark", "show": "drum"},
+    {"bone": "held_l", "kind": "ball", "at": [14.5, 25.5, 18, 19.5, 30.5, 23], "colour": "cream", "show": "drum"},
+    {"bone": "held_r", "kind": "box", "at": [-18, 27, -3, -16, 29, 20], "colour": "dark", "show": "drum"},
+    {"bone": "held_r", "kind": "ball", "at": [-19.5, 25.5, 18, -14.5, 30.5, 23], "colour": "cream", "show": "drum"}
   ]
 }

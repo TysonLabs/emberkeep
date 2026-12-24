@@ -69,7 +69,17 @@ type questTold struct {
 	age    float64     // seconds, for what moves by itself
 	keyed  questKeyed  // quest_keys.go
 	moved  questMoved  // quest_props_move.go
+	bounce bounced     // quest_roofs.go
+	newts  questNewts  // quest_newts.go
+	thread questThread // quest_thread.go
 	march  march       // quest_march.go
+
+	film     worldFilm    // quest_film.go
+	stands   []foundStand // and when they are looked for again
+	standsAt float64
+	dragon   dragonTold // quest_dragon.go
+	cues     questCues  // quest_cues.go
+	tiptoe   tiptoed    // quest_table.go
 }
 
 // questThing names one of a quest's things.
@@ -86,7 +96,7 @@ func (q *questTold) enterWorld(entered int) {
 	q.marker, q.props, q.ring = proto.QuestMarker{}, nil, goldRing{}
 	q.trail = questTrail{}
 	q.people.look, q.people.glides = nil, nil
-	q.fight = nil
+	q.fight, q.film = nil, worldFilm{}
 }
 
 const (
@@ -243,6 +253,8 @@ func (g *game) questHears(e proto.Event) bool {
 		if g.at.realm == proto.Scene {
 			g.at.scene = e.Scene
 			g.at.copy = g.sceneCopy()
+		} else {
+			g.hearFilm(e) // quest_film.go
 		}
 	case proto.Downed:
 		// Sparring, dungeons and wards announce their run before anybody can
@@ -339,6 +351,8 @@ func (g *game) passQuests(dt float64) {
 	g.passPeople(dt)
 	g.passTrail(dt)
 	g.passThings(dt)
+	g.castGrows(dt)
+	g.passFinale(dt) // quest_table.go
 	// Keep the quest run through the short getting-up animation, then leave
 	// no run behind after its last fallen keeper is standing.
 	if f := q.fight; f != nil && !f.downed && len(f.fallen) == 0 &&
@@ -432,6 +446,7 @@ const (
 type questHere struct {
 	word string
 	ask  []proto.Request
+	do   func() // what the game does by itself, or nil
 }
 
 // questHere gives what the player may do for a quest where they stand: take
@@ -448,7 +463,13 @@ func (g *game) questHere() (questHere, bool) {
 	offer := func(at [3]float64, reach float64, word string, ask ...proto.Request) {
 		d := math.Hypot(at[0]-p[0], at[2]-p[2])
 		if d <= reach && d < best && math.Abs(at[1]-p[1]) <= questHigh {
-			best, found = d, questHere{word, ask}
+			best, found = d, questHere{word: word, ask: ask}
+		}
+	}
+	also := func(at [3]float64, reach float64, h questHere) { // quest_table.go
+		was := best
+		if offer(at, reach, h.word, h.ask...); best < was {
+			found.do = h.do
 		}
 	}
 	o, on := g.objective()
@@ -461,7 +482,7 @@ func (g *game) questHere() (questHere, bool) {
 				continue
 			}
 			if act, words := g.propOffer(g.about(o, t.Prop), t); act.Act != 0 {
-				offer(t.Pos, questThingReach, words, act)
+				offer(t.Pos, g.thingReach(t), words, act)
 			}
 		}
 		if !math.IsInf(best, 1) {
@@ -475,11 +496,22 @@ func (g *game) questHere() (questHere, bool) {
 		}
 		if on && g.talksNow(o, who) {
 			offer(c.At, reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
+			if m := q.marker; o.step.Marker != nil && m.Quest == o.quest.ID && m.Step == o.step.ID && len(m.Marks) > 0 {
+				// The mark is where one stands to talk to a giant behind a hill.
+				offer(m.Marks[0], reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
+			}
 			continue
 		}
 		if give := g.gives(who); give != nil {
 			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
 		}
+	}
+	if math.IsInf(best, 1) {
+		if h, ok := g.lanternHere(); ok {
+			return h, true // quest_high_lantern.go
+		}
+		g.eggOffer(also)
+		g.supperOffer(also)
 	}
 	return found, !math.IsInf(best, 1)
 }
@@ -540,6 +572,9 @@ func (g *game) useQuest() bool {
 	}
 	for _, r := range h.ask {
 		g.tell(r)
+	}
+	if h.do != nil {
+		h.do()
 	}
 	return ok
 }

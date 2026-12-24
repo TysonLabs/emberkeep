@@ -95,7 +95,7 @@
       "hints": {"nudge": "Come here! I have something to say, and it is about me.", "show": "Walk to Pip and press the key. Any answer is good."},
       "choose": {"who": "pip", "talk": "share"}, "in": "lesson_ground"}
   ],
-  "rewards": {"xp": 60, "essence": 5, "weapon": "sword_shield"},
+  "rewards": {"xp": 40, "essence": 5, "weapon": "sword_shield"},
   "memories": [
     {"id": "very_small_thief", "name": "The Very Small Thief", "text": "Somebody small was cold, so somebody took a fire. They could have asked."}
   ]

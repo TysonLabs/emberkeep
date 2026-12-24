@@ -6,10 +6,9 @@ import (
 )
 
 // Waiting are the quests that are written and that the game does not offer
-// yet, as the engine lacks something they need: docs/quests/needs-2.4.md says
-// what. Whoever builds the last thing a quest needs takes its line out here,
-// and nothing else: TestAnOfferedQuestCanBePlayed says when it is too early.
-var Waiting = []string{}
+// yet, as the engine lacks something they need. There are none now. Whoever
+// builds the last thing a quest needs takes its line out here, and nothing else: TestAnOfferedQuestCanBePlayed says when it is too early.
+var Waiting []string
 
 // Waits says whether a quest is one of Waiting.
 func Waits(id string) bool { return slices.Contains(Waiting, id) }
@@ -32,7 +31,7 @@ var built = sync.OnceValue(func() *Book { return Written().Offered() })
 func Built() *Book { return built() }
 
 // A lack is something a quest file may say that the engine does not do yet.
-// Each group of docs/quests/needs-2.4.md has its own list, in its own file,
+// Each group of docs/quests/needs-2.5.md has its own list, in its own file,
 // and takes a line out as it builds it.
 type lack struct {
 	name string
@@ -41,7 +40,7 @@ type lack struct {
 
 // Lacks gives what a quest asks for that the engine does not do yet.
 func (q *Quest) Lacks() (out []string) {
-	for _, l := range slices.Concat(peopleLacks, thingsLacks, scenesLacks) {
+	for _, l := range slices.Concat(peopleLacks, thingsLacks, scenesLacks, buildsLacks, trailLacks, feastLacks) {
 		if l.in(q) {
 			out = append(out, l.name)
 		}

@@ -153,7 +153,7 @@
     {"id": "letter", "kind": "use", "objective": "Open the letter under the drum's cords.", "icon": "letter_old", "after": "letter_after", "hints": {"nudge": "Something is stuck in the strings of the drum.", "show": "Press the key at the drum to open the letter."}, "use": {"prop": "letter", "count": 1}},
     {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [89.5, 11, 27.5]}, {"in": "scene", "at": [89.5, 11, 27.5]}, {"in": "scene", "at": [89.5, 11, 27.5]}], "after": "seat_after", "hints": {"nudge": "Stand up straight, here comes the Captain!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 150, "weapon": "war_drum", "keepsake": "captains_whistle", "seats": ["captain"]},
+  "rewards": {"xp": 60, "weapon": "war_drum", "keepsake": "captains_whistle", "seats": ["captain"]},
   "memories": [
     {"id": "a_tick", "name": "A Tick", "text": "Nobody was in charge. Somebody small signed it anyway."},
     {"id": "said_sorry", "name": "Said Sorry", "text": "Dragon came. Said sorry, and wiped its feet."}

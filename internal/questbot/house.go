@@ -24,13 +24,16 @@ const (
 
 // house builds what a build step asks for on the keeper's own land.
 func (k *keeper) house(checks []quest.BuildCheck) error {
+	if slices.ContainsFunc(checks, func(c quest.BuildCheck) bool { return c.What == quest.CheckSeat || c.What == quest.CheckBack }) {
+		return k.chair()
+	}
 	cat, err := fitting.Shipped()
 	if err != nil {
 		return err
 	}
 	var things []*fitting.Spec // to stand or hang inside
 	var blocks []world.BlockID // to lay on the roof
-	floor, doors, torches := 9, 1, 0
+	floor, doors, torches, beds, boxes := 9, 1, 0, 0, 0
 	for _, c := range checks {
 		switch c.What {
 		case "room":
@@ -39,6 +42,11 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 			doors = max(doors, c.Count)
 		case "light":
 			torches = max(torches, c.Count)
+		case quest.CheckBed:
+			beds, floor = 1, max(floor, 64)
+		case quest.CheckFlowers: // under a window each, which has three
+			boxes = (c.Count + 2) / 3
+			floor = max(floor, (5*boxes+1)*(5*boxes+1))
 		case "seat":
 			for range c.Count {
 				things = append(things, specOf(cat, "home_chair"))
@@ -61,10 +69,15 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 	// A thing has two blocks of floor or wall each way, and each door five
 	// of wall.
 	side := max(int(math.Ceil(math.Sqrt(float64(floor)))), int(math.Ceil(2*math.Sqrt(float64(len(things)+torches))))+1, 5*doors, int(math.Ceil(math.Sqrt(float64(len(blocks)))))-2)
-	x0, y0, z0, ok := k.plot(side + 2)
+	yard := 0 // free ground before the windows, for the boxes: a hill may stand there
+	if boxes > 0 {
+		yard = 2
+	}
+	x0, y0, z0, ok := k.plot(side + 2 + yard)
 	if !ok {
 		return errNoRoom
 	}
+	z0 += yard
 	// Out of the way of the walls.
 	for !k.walk([3]float64{float64(x0) - 6, float64(y0) + 12, float64(z0) - 6}, 1) {
 		k.p.turn()
@@ -77,7 +90,7 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 	last := side + 1
 	for y := y0; y <= y0+houseHigh+3; y++ {
 		for x := x0; x <= x0+last; x++ {
-			for z := z0; z <= z0+last; z++ {
+			for z := z0 - yard; z <= z0+last; z++ {
 				k.handle(proto.Break{Cell: [3]int{x, y, z}, Size: 1})
 			}
 		}
@@ -88,11 +101,15 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 		at := (x-x0)%5 - 2
 		return z == z0+last && y > y0 && y <= y0+doorHigh && at >= 0 && at < wide && (x-x0)/5 < doors
 	}
+	window := func(x, y, z int) bool { // in the wall to the north
+		at := (x - x0) % 5
+		return z == z0 && y > y0+1 && y <= y0+3 && at >= 2 && at < 5 && (x-x0)/5 < boxes
+	}
 	for y := y0; y <= y0+houseHigh+1; y++ {
 		for x := x0; x <= x0+last; x++ {
 			for z := z0; z <= z0+last; z++ {
 				wall := x == x0 || z == z0 || x == x0+last || z == z0+last
-				if (y == y0 || y == y0+houseHigh+1 || wall) && !door(x, y, z) {
+				if (y == y0 || y == y0+houseHigh+1 || wall) && !door(x, y, z) && !window(x, y, z) {
 					put(x, y, z, world.Planks)
 				}
 			}
@@ -126,6 +143,16 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 			return err
 		}
 	}
+	for i := range boxes {
+		if err := fit(specOf(cat, "flower_box_geranium"), [3]int{x0 + 5*i + 3, y0 + 1, z0}, [3]int{0, 0, -1}); err != nil {
+			return err
+		}
+	}
+	for range beds {
+		if err := fit(specOf(cat, "home_bed_red"), [3]int{x0 + last - 2, y0, z0 + 3}, up); err != nil {
+			return err
+		}
+	}
 	each := max(1, side/2)
 	for i, s := range things {
 		x, z := x0+1+2*(i%each), z0+1+2*(i/each)
@@ -143,6 +170,30 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 	for i := range torches {
 		n := len(things) + i
 		put(x0+1+2*(n%each), y0+1, z0+1+2*(n/each), world.Torch)
+	}
+	return nil
+}
+
+// chair builds a seat for a giant, with a back: a block of planks as high as a
+// giant's knee, and a wall behind it.
+func (k *keeper) chair() error {
+	const wide, high, back = 9, 8, 5
+	x0, y0, z0, ok := k.plot(wide + 1)
+	if !ok {
+		return errNoRoom
+	}
+	for !k.walk([3]float64{float64(x0) - 6, float64(y0) + 12, float64(z0) - 6}, 1) {
+		k.p.turn()
+	}
+	for y := y0; y < y0+high+back; y++ {
+		for x := x0; x < x0+wide; x++ {
+			for z := z0; z <= z0+wide; z++ {
+				k.handle(proto.Break{Cell: [3]int{x, y, z}, Size: 1}) // a tree
+				if y < y0+high || z == z0 {
+					k.handle(proto.Place{Cell: [3]int{x, y, z}, Size: 1, Block: world.Planks})
+				}
+			}
+		}
 	}
 	return nil
 }

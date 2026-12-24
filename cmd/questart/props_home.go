@@ -156,6 +156,7 @@ func init() {
 		s.rod(0, 48, -4, 0, 52, 2, 2, green)
 		s.ball(-8, 14, -3, 9, 2, 6, leaf)
 		s.ball(8, 26, -4, 9, 2, 6, leaf)
+		s.box(-4, 0, -8, 4, 2, 8, crustDk) // a foot: its head leans out over it
 		for k := range 14 {
 			a := float64(k) * math.Pi / 7
 			c := gold

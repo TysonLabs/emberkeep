@@ -151,6 +151,8 @@ func (c *checker) places() {
 			path(at+".follow", s.Follow.Path)
 		case s.Chase != nil:
 			path(at+".chase", s.Chase.Path)
+		case s.Scene != nil && s.Scene.At != nil:
+			look(at+".scene.at", *s.Scene.At)
 		}
 	}
 }

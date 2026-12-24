@@ -8,7 +8,8 @@
 | Place | The Ember Root's island in the great cavern, then a way down as a scene |
 | Time | 25 minutes |
 | Main activity | Walking on tiptoe |
-| Gives | The **Egg-Warmer** (a charm), a true page in the Codex, 3 Memories |
+| Picture | **Icon:** `ember_root` until it is done, then **Icon:** `egg_blankets`: nothing in the book tells of the egg |
+| Gives | The **Egg-Warmer** (a charm; "A surprise" in the book until it is done), a true page in the Codex, 3 Memories |
 
 **The idea.** You go to see the dragon that stole the fire.
 
@@ -40,9 +41,9 @@ the keeper, in forty blankets; giants' footprints, each as long as a cart.
 - **Objective:** Tell the giants that you are going.
 - **What happens:** all of them have something to say. When the Smith shows how to tiptoe, one foot goes down and every plate jumps.
 
-> **The Gardener:** Take a scarf. It is a dragon, but it may be draughty.
+> **The Gardener:** Take a scarf. It is a dragon, but it may be windy.
 > **The Smith:** SHALL I COME? I CAN TIPTOE!
-> **The Captain:** You are off to see somebody, not to fight them. Leave the shield on your back.
+> **The Captain:** You are off to see somebody, not to fight them. Leave your weapon on your back.
 > **The Giant Child:** Tell it I am still winning.
 > **You:** "I will be careful." / "I will only be a minute."
 > **The Librarian** *(careful)*: I know. I looked you up.
@@ -68,7 +69,7 @@ the keeper, in forty blankets; giants' footprints, each as long as a cart.
 - **Objective:** Play the lullaby by the Root.
 - **What happens:** the music box plays three notes. Blue square, white circle, gold star light up in the bark, one over the other. The bark draws aside like a curtain. Warm air comes out. It smells of toast.
 
-> **Pip:** Put your sword away. It is rude to visit with a sword.
+> **Pip:** Put that away. It is rude to visit with one of those.
 > **Pip:** Also it would not help.
 
 - **Hint 1:** "What did the Bell-Ringer give you? Try that."
@@ -105,7 +106,7 @@ The keeper walks on tiptoe here by itself. **Whoever runs is not caught.** A peb
 > **Pip** *(shh)*: You shh! No, sorry, you are right, me shh.
 
 **Tell me more**
-> **Pip:** It is not going to wake up. I asked it to stay asleep, in my head, and it was very nice about it.
+> **Pip:** It is not going to wake up. I asked, in my head, and it was very nice about it.
 
 - **Hint 1:** "Slowly. Go round, with one hand on the wall."
 - **Hint 2:** "Follow the little lights on the floor." Embers show the way round, a step at a time.
@@ -124,7 +125,7 @@ The keeper walks on tiptoe here by itself. **Whoever runs is not caught.** A peb
 
 ### 7. The light moves
 
-- **Kind:** `scene` · **Icon:** `egg_blankets` · **Where:** the same place
+- **Kind:** `scene` · **Icon:** `eye_open` (the egg shows itself first) · **Where:** the same place
 - **Objective:** Look at what the dragon is holding.
 - **What happens:** the dragon breathes out, and its arms slowly loosen. The light comes out between them: first a line, then all of it. There is the Heartfire, burning quietly. Nobody has taken any of it away. In front of the fire, in the bend of one arm, are forty
   blankets, wound round and round, with one enormous button. From the top looks an egg.
@@ -160,10 +161,11 @@ After five seconds:
 > **You:** "It could have asked." / "Maybe it was shy." / "We could have asked, too." / "I do not know."
 > **Pip** *(could have asked)*: It tried. It tried eleven times, and nobody ever saw one.
 > **Pip** *(shy)*: You said that before, about the small one with the twigs. You were right then, too.
+> **Pip** *(shy)*: Something that big, and shy. I suppose there is just more of you to be shy with.
 > **Pip** *(we could have asked)*: We each had a bit of the answer. All we needed was one short meeting!
 > **Pip** *(do not know)*: Me neither. Usually I would say something anyway.
 
-That reply to "shy" is for a keeper who said "Maybe they were shy" in quest 1. Any other keeper hears: "Something that big, and shy. I suppose there is just more of you to be shy with."
+The first bubble of that reply is only for a keeper who said "Maybe they were shy" in quest 1.
 
 - **Hint 1:** "There is no wrong answer. Not even mine."
 - **Hint 2:** "Say it was shy. That is a good one." That answer glows.
@@ -171,7 +173,7 @@ That reply to "shy" is for a keeper who said "Maybe they were shy" in quest 1. A
 ### 10. The footprints
 
 - **Kind:** `find` · **Icon:** `footprints_giant` · **Where:** the far side of the room
-- **Objective:** Look at the footprints past the dragon.
+- **Objective:** Look at the big prints past the dragon.
 - **What happens:** six pairs, and then more, each a different size. One is loud. One has a small pair running round all the others. They come in at the door. They stop by the dragon, close together, where a lot of large people stood and looked at an egg. Then they go
   on, past the dragon, down a long dark way with a warm wind in it. They do not come back.
 

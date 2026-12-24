@@ -271,7 +271,12 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 		// It is drawn above: shapes and a riddle, or its picture.
 	} else if found {
 		art := ui.Rect{X: card.X + (card.W-120)/2, Y: card.Y + 64, W: 120, H: 120}
-		drawEntryIcon(k, art, e.Icon, ui.Gold)
+		if _, own := questPainted()[e.Art]; own {
+			art = ui.Rect{X: card.X + 24, Y: card.Y + 32, W: card.W - 48, H: card.W - 48}
+			drawQuestPicture(k, e.Art, art.X, art.Y, art.W, 1, 1)
+		} else {
+			drawEntryIcon(k, art, e.Icon, ui.Gold)
+		}
 		fy := card.Y + card.H - 16 - float32(len(e.Facts))*30
 		for _, f := range e.Facts {
 			k.Label(card.X+24, fy+6, f.Label, ui.Small, ui.Plain, ui.TextDim)
@@ -287,6 +292,11 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 		}
 		k.Chip(cx, y, "Found", ui.Good)
 		y += 44
+		if e.Struck != "" {
+			k.Label(x, y, e.Struck, ui.Body, ui.Plain, ui.TextDim)
+			k.Box(ui.Rect{X: x - 4, Y: y + float32(ui.Body)/2, W: k.Measure(e.Struck, ui.Body, ui.Plain) + 8, H: 2}, ui.Gold, ui.Gold, 0)
+			y += 36
+		}
 		y += k.Lines(x, y, wide, e.Body, ui.Body, ui.Plain, ui.Text) + 20
 		if len(e.Skills) > 0 {
 			k.Label(x, y, "SKILLS", ui.Heading, ui.Display, ui.Gold)

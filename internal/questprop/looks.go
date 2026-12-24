@@ -42,6 +42,7 @@ type Now struct {
 	Step  int    // the step its keeper is on, from 0
 	State string // one of the states
 	Nth   int    // which thing of the step is next, from 1: for Part.Nth
+	Look  int    // which of its looks it has, from 0: for Part.Look
 }
 
 // Shown gives the name of what a part shows at a time: its Piece, and then

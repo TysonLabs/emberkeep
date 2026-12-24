@@ -30,7 +30,7 @@ const version = 1
 
 // The faces a figure has: one pair of eyes and one mouth shows at a time.
 // Every other shape of a figure always shows, unless its Show names an
-// extra (Figure.Extras).
+// extra (Figure.Extras) or something it carries (Figure.Carries).
 const (
 	EyesOpen  = "eyes_open"
 	EyesShut  = "eyes_shut" // a happy blink, and asleep
@@ -46,6 +46,8 @@ const (
 	Kneel = "kneel"
 	Sit   = "sit"
 	Seat  = "seat" // on a bench or a throne; not every skeleton has it
+	Ease  = "ease" // leaning back in a chair
+	Lie   = "lie"  // flat on the ground, chin on the hands
 
 	Idle = "idle"
 	Wake = "wake"
@@ -104,6 +106,10 @@ type Figure struct {
 	// Extras are the shapes that show only when they are asked for, by
 	// their Show, for example the Old Keeper's shield.
 	Extras []string `json:"extras,omitempty"`
+	// Carries are shapes it has with it, by their Show, for example the
+	// Captain's drum. They show in every posture but Ease: nobody rests with
+	// their work in their hands.
+	Carries []string `json:"carries,omitempty"`
 	// Level are the bones that stay upright whatever the hand does: a
 	// lantern, a full tray.
 	Level  []string              `json:"level,omitempty"`
@@ -157,6 +163,8 @@ type Movement struct {
 type Posture struct {
 	ID    string                `json:"id"`
 	Bones map[string][3]float64 `json:"bones"`
+	// Seconds is how long it takes to come into it, 0 for as long as any.
+	Seconds float64 `json:"seconds,omitempty"`
 }
 
 // Clip is one movement of the body.
@@ -372,6 +380,11 @@ func (f *Figure) check(s *Skeleton) error {
 			return fmt.Errorf("extras: %q is a face", e)
 		}
 	}
+	for _, e := range f.Carries {
+		if slices.Contains(faces, e) || slices.Contains(f.Extras, e) {
+			return fmt.Errorf("carries: %q is a face or an extra", e)
+		}
+	}
 	shows, used := map[string]bool{}, map[string]bool{}
 	for i, p := range f.Shapes {
 		bad := func(what string, v ...any) error {
@@ -394,8 +407,8 @@ func (f *Figure) check(s *Skeleton) error {
 		if p.Taper < 0 || p.Taper > 4 {
 			return bad("taper: from 0 to 4")
 		}
-		if p.Show != "" && !slices.Contains(faces, p.Show) && !slices.Contains(f.Extras, p.Show) {
-			return bad("show %q: want a face or one of the extras", p.Show)
+		if p.Show != "" && !slices.Contains(faces, p.Show) && !slices.Contains(f.Extras, p.Show) && !slices.Contains(f.Carries, p.Show) {
+			return bad("show %q: want a face, an extra or something it carries", p.Show)
 		}
 		if p.Mirror && strings.HasSuffix(p.Bone, "_r") {
 			return bad("mirror: name the _l bone")
@@ -407,7 +420,7 @@ func (f *Figure) check(s *Skeleton) error {
 			}
 		}
 	}
-	for _, n := range append(slices.Clone(faces), f.Extras...) {
+	for _, n := range slices.Concat(faces, f.Extras, f.Carries) {
 		if !shows[n] {
 			return fmt.Errorf("no shape shows %q", n)
 		}
@@ -447,6 +460,9 @@ func (m *Movement) check(s *Skeleton) error {
 	for _, p := range m.Postures {
 		if err := bones("posture "+p.ID, p.Bones); err != nil {
 			return err
+		}
+		if !(p.Seconds >= 0 && p.Seconds <= 30) {
+			return fmt.Errorf("posture %s: seconds: from 0 to 30", p.ID)
 		}
 	}
 	for _, id := range []string{Stand, Kneel, Sit} {

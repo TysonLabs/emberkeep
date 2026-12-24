@@ -86,7 +86,7 @@
       "hints": {"nudge": "Anything kind will do. I will pass it on.", "show": "Walk to Pip and press the key. Say thank you!"},
       "choose": {"who": "pip", "talk": "kind"}, "in": "lesson_ground"}
   ],
-  "rewards": {"xp": 60, "essence": 5, "weapon": "ember_censer"},
+  "rewards": {"xp": 40, "essence": 5, "weapon": "ember_censer"},
   "memories": [
     {"id": "forty_empty_hooks", "name": "Forty Empty Hooks", "text": "Every blanket in the Keep has gone. Nobody has asked who was cold."}
   ]

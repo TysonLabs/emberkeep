@@ -370,6 +370,9 @@ func (d *director) mood(g *game, now float64) string {
 	case g.menu.open && g.menu.pane == paneSettings && slides(g.menu.set.row):
 		return "menu" // the slider moves something that is heard
 	}
+	if m := g.cueMood(); m != "" {
+		return m // quest_cues.go
+	}
 	return "calm"
 }
 

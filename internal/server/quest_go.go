@@ -19,6 +19,9 @@ const (
 // goes looks whether a keeper is where their step sends them.
 func (s *Server) goes(p *player, v questView, dt float64) {
 	g, m := v.s.Go, p.moreOf(v)
+	if v.q.SceneOf(v.i) == "" && s.slips(p, v) {
+		return // quest_trail.go
+	}
 	n, all := g.Way(v.e)
 	if !all {
 		if s.isAt(p, v, g.Through[n]) {

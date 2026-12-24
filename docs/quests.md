@@ -2,7 +2,7 @@
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
-besides. The formats are built (`internal/quest`, protocol 30, save form 20).
+besides. The formats are built (`internal/quest`, protocol 31, save form 21).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
@@ -39,13 +39,14 @@ Two whole examples, which the tests read, are in
 | `chapter` | `lessons`, `household`, `odd_jobs`, `room` or `warm_thing` |
 | `order` | Its place in its chapter in the quest log, from 1; no two alike |
 | `giver` | Who gives it, by their id in the cast |
-| `icon` | Its picture, by an id |
+| `icon` | Its picture, by an id. The book shows it from the first day, so it tells nothing of the end |
+| `icon_done` | Optional. Its picture once it is done, when that would tell the end: the egg of quest 24 |
 | `needs` | What comes first: `quests` done, `any` of these (2 or more) done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
 | `props` | Its things: `id`, `name`, `model` and `spots`. The id may not end in `_` and a number |
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
 | `leads_to` | Optional. The quest its keeper is on as soon as this one is done, if they followed it. That quest must need this one |
-| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
+| `rewards` | `xp` (little: all quests share [one budget](balance.md#quests-and-xp)), and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `surprise` (true: until the quest is done the book says "A surprise" in place of the keepsake's name), `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
 | `memories` | 1 to 3 Memories: `id`, `name`, `text` |
 
 A prop's **spot** has a `place` and, if it does something, `does`:
@@ -66,6 +67,7 @@ counts, in blocks (4 when left out, at most 64).
 | `grounds` | `at` | The training grounds |
 | `dungeon` | `id` | The start of that dungeon |
 | `scene` | `at` | From the lowest corner of the quest's set piece |
+| `build` | `id`, and perhaps `at` | A part of what the keeper built in a `build` step before: its `room`, `door`, `bed`, `light`, `window` or `seat`. `at` counts from it: z is straight out of the door, the window or the seat, and x is to its side. What is not there any more is passed; the door, the window or the seat is then where the build was |
 
 ### A talk
 
@@ -98,25 +100,72 @@ may be there:
 | `match` | `pairs` of `prop` and `to` | Each is in its place |
 | `defeat` | `foes` (`kind`, `count`, optional `name`), `at`, optional `dodges` (1 to 9) | They are calmed. With `dodges`, the keeper was in an attack's shape and out of it as it landed that often; calmed foes come again until then |
 | `protect` | `who`, `at`, `waves` of foes | The waves are calmed. Whoever it is is never harmed |
-| `follow` | `who`, `path` | The keeper walked with them to the end |
+| `follow` | `who` or `prop`, `path` | The keeper walked with them to the end |
 | `chase` | `who` or `prop`, `path`, `catches` | They are caught that often |
 | `wear_or_hold` | `weapon` or `keepsake` | It is in hand, or worn |
-| `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
+| `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`, and [those of 2.5](#parts-that-are-new-in-25)), `count`, and `of` (names) for `blocks` and `fittings` | The keeper's land passes each |
 | `choose` | `who`, `talk` | One of the talk's answers is given |
 | `scene` | `id`, optional `foes`, and with foes optional `mends` | The set piece is over: its foes are calmed, or its film has played |
+
+### Parts that are new in 2.5
+
+Quests 18 to 25 use these. All eight are offered. A quest that needs something the engine lacks would wait in `quest.Waiting`, which is
+empty now, and the game would not offer it. `questtool check` counts what a waiting quest lacks and stops nothing; `-waiting` shows it.
+[Notes on 2.5](quests/needs-2.5.md) has what is smaller than its script.
+
+| Where | Field | What it is | Built |
+|---|---|---|---|
+| A step, a line of a talk, a `says`, a prop's spot | `when` | For whom it is there: `done` or `not_done` a quest, `awake` one of the cast, `answer` given in the quest `of`. All that it names must be so. A step that is not for a keeper is passed; the last step is for everybody, and one line of each talk | Yes. A spot is there for whoever did it and for the friends with them |
+| `scene` | `seconds` | How long this film is, 0 to 120, whatever its set piece's file says | Yes |
+| `scene` | `at` | A film in the world at this place, with no set piece ([more](#what-a-keeper-builds)) | Yes |
+| `build` | `way_in`, `bed`, `flowers`, `giant_seat`, `giant_back` in `checks` | A room with a gap or a door; a bed; flowers near a window; a flat top 7 to 13 blocks up, and what stands behind it | Yes |
+| `build` | `counts` | The step counts the things of its one check: 3 of 6 flowers | Yes |
+| `says` | `on` `gone` | Said once as a keeper comes to where they built, and it is not there any more | Yes |
+| `people` | `size` | How many times as large as they are, 0 to 4 | Yes |
+| `follow` | `prop` | A thing leads: it goes to the next place of `path` while a keeper of the quest is near, and shines. It has three looks (`look` of a part), one for each third of the way. Its thread lies before it | Yes |
+| `go` | `lights`, `back` | A prop with a lamp for each place of `through` and one for `to`, lit in passing, in turn; it stays lit. With `back`, who is well off the way and below it is back at the last lamp they lit, and loses nothing. With `back` a `says` may be on `slip` | Yes |
+| `go` | `quiet` | Everybody goes on tiptoe: no weapon is out in that set piece, and nobody jumps in the step. Who runs hears a pebble, and Pip says "Shh!". Nothing else happens | Yes |
+
+### What a keeper builds
+
+Quests 18 to 20 (#472) look at what a keeper built anywhere on their land. `internal/homecheck` does the looking,
+`internal/server/quest_home.go` feeds it and `quest_film.go` plays the scenes.
+
+- **It looks a little at a time.** Each keeper's land has one search, whoever asks. Ten times a second it asks for at most
+  about 20,000 blocks (0.4 ms), and never starts over for a friend. It goes over what is round the keeper and what it
+  found, and in turn over the rest of the land, the nearest first: something at the far end counts within a minute or
+  so. A room of more than 40,000 blocks of air is gone over in parts, and the light and the bed of all its parts are its own.
+- **It is forgiving.** A room is what has a roof and a way in: a hut of dirt, a cave with a lamp, a tree house, a palace. Half a
+  wall of small cubes is a wall. A gap is a door, and a hole is a window. The shade of a tree is no room, but leaves on walls or on posts of logs in a wall are a roof.
+  A roof may be of any height; under one more than 48 blocks up there must be walls round the place. A hole may be 8 blocks high and 12 wide. A block that shines counts in a room at any height, and a lamp of the Library too.
+  How it looks is never judged, and nothing is ever changed, taken or used up.
+- **A seat** is a square of 8 by 8, 5 to 14 blocks over the ground before it. A back and arms that stand on it are of the chair: 4 by 4 blocks that are free, open to the front,
+  are enough. So one cube of the biggest brush is a seat, and what is built on it as a back or as arms never makes it none.
+- **Pictures.** `Entry.Marks` has the `what` of each check that passes, and each has its own picture. They fill in any
+  order, and are empty again when a wall is taken away. When a game is opened again nothing is lost while the land is looked over.
+- **Where it is** is kept in the journal as the build is done (`Entry.At`). Its door, bed, light, window and seat are
+  found again there every 2 seconds, so a wall that moved is no trouble. A step waits until they are known, a second or two after a restart.
+- **A film in the world** begins as a keeper is within 26 blocks of `scene.at`, and `scene.seconds` later it is over. They may walk about in
+  it. Who goes farther than 64 blocks sees it from the start again. Friends see one film. The game is told with `SceneState`.
+- **What people do in it** follows from the file. One with a `size` below 1 comes from 40 blocks off as large as they are, and is
+  small at the door. A giant with an `at` in a build lies behind the nearest hill, where nothing is built. One who is at the
+  `seat` looks at it, turns round and sits down, with the boots on the ground: a chair that is too low for them has them a little smaller.
+- **`follow` in a build** walks from part to part by the floors and the way in, while the keeper is within 20 blocks: they may stand in the room and look on. Whoever does not fit stays outside, waves in, and is happy.
+- **They come again.** `child_visits` and `captain_visits` put who the quest's last step has in the build there again: the Child for 75
+  seconds every 8 minutes, the Captain from 17:30 to 22:30. Only on the keeper's own land, only while it stands (`quest_visit.go`).
+- **`-quest-step`** past such a build puts up a plain house or chair, for a playtest (`quest_sample.go`), and on the last step what the quest gives to build with stands before it. In the game nobody ever gets a block they did not place.
 
 ### Parts that are new in 2.4
 
 Quests 7 to 17 use these, and the engine does them all:
-[what is still missing in each quest](quests/needs-2.4.md#what-is-left-by-quest). A new quest that
-needs something the engine lacks waits in `quest.Waiting`, and the game does not offer it. `questtool check` counts what a waiting
-quest lacks and stops nothing; `-waiting` shows it.
+[what is still missing in each quest](quests/needs-2.4.md#what-is-left-by-quest).
 
 | Where | Field | What it is |
 |---|---|---|
 | A step | `says` | Talks in the middle of it: `talk`, and `on` `wrong`, `count` (with `n`), `thing` (with `prop`, `spot`) or `given` (with `who`) |
 | | `people` | Who (`who`), or which prop that walks (`prop`), is `at` another place, `follows` the keeper, or is `gone`, while it lasts |
-| | `look` | Up to 4 places the camera looks at as it starts |
+| | `look` | Up to 4 places the camera looks at as it starts. In a scene that is only to be seen they have the gold mark, when nobody comes |
+| | `look_after`, `look_for` | Seconds into the step before it looks, and seconds for each place in place of 2.2; both at most 20 |
 | | `picture` | An icon that hangs in the corner of the screen |
 | | `own`, `any_order`, `tell_all` | Each friend does their own; steps in a row with one name are done in any order; the whole server hears of it |
 | A line | `wait`, `cue`, `picture` | Seconds before it, a sound event with it, a small icon at the screen's edge |
@@ -146,9 +195,10 @@ How the parts for talk and people work (`internal/quest/more_people.go`,
   shows for 4 seconds, 0.8 seconds into the pause: first nothing, then the crash.
 - **From far off.** When who speaks is more than 48 blocks away, "from far off"
   stands beside their name. Nothing in the file says so.
-- **`look`** turns the camera to each place for 2.2 seconds and back: as the
+- **`look`** turns the camera to each place for 2.2 seconds (or `look_for`) and back: as the
   talk opens in a `talk` or `choose` step, else as the step starts. Whoever
-  walks away has seen enough. With Reduced motion it is a cut.
+  walks away has seen enough. With Reduced motion it is a cut. The dragon hums for 7.5 seconds
+  before its arms begin to open, and they take 4.2: so that look has `look_after` 7 and `look_for` 6.5.
 - **An answer's `if`** hides it from who has not done that quest. Everyone must
   be left with 2. The server tells the friends on the quest what each answered
   (`TalkAnswered`), and the game shows the answers side by side.
@@ -229,17 +279,21 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 | `copy` | Optional. The part of the `keep` or the `grounds` it starts as: `of` and `from`, its lowest corner. Without it the set piece starts empty |
 | `size` | Its size in blocks: at most 160, 160 high, 160 |
 | `under` | Optional. 0 to 16 blocks more under its lowest corner, for a floor or a cellar that is not in the copy. Places still count from the corner, so one down there has a height below 0 |
-| `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box |
+| `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box, and `shape`: `round` is a disc, `dome` the upper half of a ball, which fill the box |
 | `start` | Where keepers come in: `at`, and `yaw` in degrees |
 | `starts` | Optional. The same, each with a `step`: who comes in at that step or a later one starts there, and who falls out comes back there |
 | `cast` | Optional. Who is in it: `who`, `at`, `yaw`, and `after` (0 to 60): they come that many seconds after the step begins, and the mark is on their place |
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
 | `hour` | Optional. Its time of day, 0 to 24, for the light and the sky. Without it, full day |
 | `doors` | Optional. Boxes of blocks (`from`, `to`) that are air for a keeper once thing `spot` of `prop` is done in their journal, or with `turn` in place of both once the first so many turns of the scene's foes are calm |
+| `bounces` | Optional. Boxes (`from`, `to`) that throw up a keeper who jumps in them, `up` blocks (1 to 12): washing on a line. A fall on one gives a little hop, but not with reduced motion |
+| `slides` | Optional. Boxes (`from`, `to`) that carry who stands in them along `way`, [x, z] in blocks a second: a steep roof. Its foot must be out of the box |
 | `links` | Optional. Who walks into the box `in` (its lowest and its highest block) is put at `to`, facing `yaw` |
 | `seats` | Optional. True for the hall at supper: of its `cast`, a keeper sees those they have helped and whoever the quest's `rewards.seats` names, who comes in and sits down |
 | `told` | Optional. What everybody on the server gets as a `tell_all` step in it is done: `line` (at most 80 characters), `cue` (a sound event), `lasts` (the sound that is heard for good since), `at` (a place in the Keep a ring of gold light goes out from) |
 | `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
+| `stays` | Optional. Seconds that keepers stay after their last step in it, 0 to 20, to look about |
+| `dragon` | Optional. [The dragon](dragon.md) lies in it: `at`, `yaw`, the props that are its `egg` and the loose `corner`, and `moves`: from a `step` on it does `move`, and as that step is done it does `done` once |
 
 A set piece with a `copy` looks as the place it is a copy of: its blocks have
 the same fine detail by the same recipes and the same Detail setting, and in a
@@ -270,6 +324,7 @@ that each set piece named has its file. These are there:
   `statue_blinked`: the scenes of quests 9, 10, 11, 12, 16 and 17
   ([the set pieces](quests/household.md#the-set-pieces)). `internal/server/quest_walkable_test.go`
   walks to every place in them, and holds that each door is shut until its lever is pulled or its landing is calm.
+- `warm_way`: under the Ember Root (quest 24): a passage, a stair, the round room with the dragon, and a dark way on.
 
 ### Order, turns and friends
 
@@ -313,6 +368,15 @@ in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, 
 | `two_shadows` | At night, two small shadows at the lamplighter's lit window |
 | `teapot_family` | The sproutling family and their teapot in the Hearthyard, east of the fountain. One after another they hop for a keeper who is near |
 | `psst_wind` | On the Causeway between the guardians a small wind says "Psst." |
+| `toy_marble`, `toy_paper_boat`, `rag_mouse`, `childs_drawing` | Small things in the Library's group Gifts, free and as many as they like ([Fine building](fine-building.md)) |
+| `giant_daisy`, `giant_tulip`, `giant_sunflower`, `first_prize_ribbon` | As those: flowers as high as a house, and a ribbon for a wall |
+| `trophy_stand` | As those: a stand for the keeper's keepsakes |
+| `child_visits`, `captain_visits` | The Child and the Captain drop in at what was built for them |
+| `blanket_cape` | A cape of red wool over whatever the keeper wears, always. Friends see it (it comes with the keepsakes of `proto.Outfit`), each with another button (`cmd/emberkeep/quest_cape.go`) |
+| `high_lantern` | Two lanterns, at the foot of the great stair and on the wall-walk over the middle gate (`quest.HighLanterns`). The use key at one goes to the other. Only who has it sees them (`quest_high_lantern.go`) |
+| `true_page` | A page of the Codex, "The dragon and the fire", with the old line crossed out |
+| `own_seat` | A chair at the head of the Great Hall with a cushion in the keeper's colours. Everybody on the server sees it, at supper and by day, also while its keeper is away |
+| `supper_any_time` | "Go up to supper" at the stair lantern: the hall with all who were helped, and with friends of the party who are up there. "Go home" is at its doors. Who follows a quest whose step is in that hall is in the step as soon as they do, and stays where they stand |
 
 A `weapon` is locked until the quest is done: the server refuses it. Then its type is unlocked for good, a first piece is in the pack, and the end of
 the quest shows it and what it does (`TestAQuestUnlocksItsWeapon`).
@@ -359,6 +423,7 @@ between the places the server tells. A part may say more:
 | `when` | It is there in this state only: `held` (carried), `moves`, `warns` (about to sneeze), `dizzy` or `ready` (a press counts now). With no part for a state, those without `when` are shown |
 | `frames` | More names, shown in turn with `piece`. With reduced motion only `piece` is |
 | `nth` | It is there while the step is at its first, second, … thing: eyes that look at the next door |
+| `look` | It is this one of the looks of a thing that leads the way (`follow.prop`), from 1: the ball of wool as an apple, a pumpkin and a chin |
 | `times` | How many times as large it is; it is seen from farther then |
 | `fixed`, `ray` | It stays as the thing turns; the mirrors' ray starts here |
 
@@ -369,7 +434,11 @@ with an empty `here`, for a part of another thing; `beasts`, one creature of
 `cmd/emberkeep/quest_march.go`): with each press of a step with a `beat` one
 more comes, all of them walk behind the keeper of a step whose `people` has
 them `follows`, and at each flag they bow. What is `worn` is round the
-keeper's feet and hops, what is in the `arms` lies in them.
+keeper's feet and hops, what is in the `arms` lies in them. `wearer` is a
+creature that has the model on: it looks at the keeper, and spins while the key
+is held on it (`use.hold`, `cmd/emberkeep/quest_newts.go`). `thread` is a list of
+places of the Keep: a red thread lies on the floor along them to the thing while
+a step wants it (`cmd/emberkeep/quest_thread.go`).
 
 - A piece's front faces south. A keeper who enters `lesson_ground` looks
   north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
@@ -388,6 +457,22 @@ keeper's feet and hops, what is in the `arms` lies in them.
 
 A step's `icon` is a picture `art/quest/<icon>_48.png`
 ([the icons](quests/early-props.md)); without one a plain shape is drawn.
+
+**What is seen and heard with a step.** Beside `models` a file of `data/questprops` may have `cues`, by the quest's id
+(`internal/questprop/cues.go`). They change nothing in the quest. All that is heard there can be seen too.
+
+| Field | What it is |
+|---|---|
+| `step`, `on`, `spot` | When: as the step begins, with `on` `done` as it is done, or as one thing of the prop `on` is done, or only the one at `spot`. For a talk step it is as the talk opens |
+| `after` | Seconds after that |
+| `sound` | A sound event |
+| `who`, `at` | Over whose head, or at which place. A picture over a head hangs at most 7 blocks from the keeper, so that no other giant hides it |
+| `piece`, `seconds`, `times` | A picture there, how long, and how large |
+| `rings` | Rings of warm light that widen there, one after another: how wide each gets, in blocks |
+| `look` | The camera looks there, if the keeper stands |
+| `mood`, `until` | The music from this step until that one begins |
+
+A model with `"own": true` is each keeper's own: a chair with the cushion of whoever it belongs to.
 
 **How a thing sounds.** Picking a thing up, a lantern or a brazier that is lit
 and one of the cast who wakes have sounds without any work. Another thing that
@@ -450,11 +535,13 @@ This is all you need to add a small quest. You write one file, and no code.
    go run ./cmd/emberkeep -quest big_spoon -quest-step 2
    ```
 
-   A step in a set piece begins by the way into it.
+   A step in a set piece begins by the way into it. `-quest-all` has every other quest done too, also the Odd Jobs that the
+   story does not need: `-quest seat_at_the_table -quest-step 5 -quest-all` is the feast with everybody and everything.
 
    For a picture of one place, `-quest-view x,y,z,x2,y2,z2` stands the keeper at
    the first three and has them look at the last three: of the step's set piece, or
-   else of the Keep. Write it with `=` when it begins with a minus. `-quest-talk ID`
+   else of the Keep. With `home:` before them they count from what the keeper built (`-quest-step` puts up a plain one), and `-quest-wait 12`
+   stands there for 12 seconds first, for a moment of a scene in the world. Write it with `=` when it begins with a minus. `-quest-talk ID`
    opens that talk of the quest, `ID:2` its second line, and `none` opens no talk.
    Both are for `-screenshot` only:
 
@@ -589,7 +676,8 @@ the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
 step, and `scene_tour.json`, which has turns, covering, doors, stairs and steps in any order (`scene.go`). `TestRobotsFinishEveryQuest` plays the game's own quests on the
 real rules, and `household_test.go` plays quests 7 to 11 over a game that is closed and opened from its save (`Config.Again`) and with a friend who leaves
-for good (`Config.Gone`). With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
+for good (`Config.Gone`). `builds_test.go` does the same for quests 18 to 20, for which the robot builds its own house, window boxes and chair (`house.go`). With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
+for good (`Config.Gone`). `warm_thing_test.go` does both with quests 23 to 25, from the book of all that is written. With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
 
@@ -731,12 +819,12 @@ a restart in every step, and by keepers who do whatever comes to mind.
 
 ## What is saved
 
-Save form 20 (`internal/server/save.go`) has for each keeper, besides what
+Save form 21 (`internal/server/save.go`) has for each keeper, besides what
 form 18 had, three records with a form of their own, and one for the world:
 
 | Record | Package | Holds |
 |---|---|---|
-| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers, steps done out of turn), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
+| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers, steps done out of turn, where what was built for it is), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
 | Codex | `codex.Known` | Entries found, the skills seen that go into a mix, the best tries at Echoes (#483, #484, #486) |
 | Made looks | `madelook.Shelf` | Up to 20 looks, the one worn over each weapon type, boss marks (#487) |
 | Firsts (the world's) | `codex.Firsts` | Who found each mix and Echo first |
@@ -748,7 +836,8 @@ gear. So nothing can disagree. All four records share `internal/record`.
 A form 18 world gets empty records, all four basic weapon types unlocked, and
 everything else as it was. Form 20 (#469) changed only what is in the records: all
 sixteen weapon types, and form 2 of the journal. A form 19 world loads with
-the later types locked.
+the later types locked. Form 21 (#472) is form 3 of the journal, with where a build is
+(`Entry.At`); a form 20 world loads with none.
 
 ### Weapon types and families
 
@@ -874,15 +963,16 @@ server answers them with `Progress` and keeps nothing.
 
 ## Messages
 
-Protocol 29 is every change of 2.2 at once, and protocol 30 every change of 2.4: `PropTurn` with `Turn` and `Flip` on
+Protocol 29 is every change of 2.2 at once, protocol 31 every change of 2.5 (`Entry.At` in the journal, `Look` on
+`QuestProp`, `Size` on `CastAt`, and `UseLasting`), and protocol 30 every change of 2.4: `PropTurn` with `Turn` and `Flip` on
 `PropAct`; `Prop` and `Spot` on `QuestNote`; `Flip`, `From` and `Until` on `QuestProp`; `TalkAnswered` and `QuestTold`. `internal/proto/quests.go` and
 `internal/proto/fight.go` say what each message means; the kinds on the wire
-are 113 to 158 (`internal/wire/later.go`, where one function for each message
+are 113 to 159 (`internal/wire/later.go`, where one function for each message
 both writes and reads it).
 
 | For | Asked by a game | Told by the server |
 |---|---|---|
-| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`, `TalkAnswered`, `QuestTold`; the world `Scene` |
+| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct`, `UseLasting` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`, `TalkAnswered`, `QuestTold`; the world `Scene` |
 | Twists, keepsakes (#466, #477) | `PickTwist`, `UseCharm` | `Outfit`, `CharmUsed` |
 | Made looks (#487) | `SaveLook`, `LookAct` | `MadeLook`, `Looks` |
 | Shared skill code (#480) | `Hold`, `Touch`; `Press`, `Held` and `Points` on `Strike` | `Holding`, `SpotMoved`, `SpotEnded`, `ShotTurned`, `LobStopped`, `Status`, `Shoved`, `Laid`, `LaidGone`; more on `Blow`, `Shot` and `Spot` |

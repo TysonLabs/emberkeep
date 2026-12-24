@@ -72,7 +72,7 @@
         "change": {"harm": 8, "spot": {"follow": {"who": "way", "blocks_s": 1.5}}}},
         {"id": "popcorn", "skill": "burning_ground", "name": "Popcorn",
         "line": "The fire goes POP when it ends!",
-        "change": {"harm": 3, "spot": {"end": {"harm": 11}}}}
+        "change": {"harm": 3, "spot": {"end": {"harm": 10}}}}
       ],
       [
         {"id": "hoop", "skill": "fire_ring", "name": "Hoop",

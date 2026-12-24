@@ -43,6 +43,9 @@ func TestTheModelsAreWhole(t *testing.T) {
 					t.Errorf("%s: %s: %s is there from step %q until step %q", q.ID, p.Model, part.Piece, part.From, part.Until)
 				}
 			}
+			if m.Wearer != "" && creature.Named(m.Wearer) == nil {
+				t.Errorf("%s: %s: there is no creature %q", q.ID, p.ID, m.Wearer)
+			}
 			if len(m.Beasts) > 0 {
 				if len(m.Beasts) != len(p.Spots) {
 					t.Errorf("%s: the %s are %d, on %d spots", q.ID, p.ID, len(m.Beasts), len(p.Spots))
@@ -108,6 +111,19 @@ func TestPartsComeAndGo(t *testing.T) {
 	}
 	if _, ok := m.Parts(q, "cup", 1, false, 0); ok {
 		t.Error("a model that is not there is")
+	}
+}
+
+// A thing that grows shows one of its looks at a time.
+func TestALookIsOneOfThem(t *testing.T) {
+	t.Parallel()
+	q := &quest.Quest{Steps: []quest.Step{{ID: "one"}}}
+	m := Models{"ball": {Here: []Part{{Piece: "small", Look: 1}, {Piece: "large", Look: 2}, {Piece: "thread"}}}}
+	for look, want := range []string{"small", "large"} {
+		parts, _ := m.Looks(q, "ball", Now{Spot: 1, Look: look})
+		if len(parts) != 2 || parts[0].Piece != want {
+			t.Errorf("look %d is %+v", look, parts)
+		}
 	}
 }
 

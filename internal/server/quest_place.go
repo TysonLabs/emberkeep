@@ -18,6 +18,7 @@ type questSpot struct {
 	in    int
 	at    [3]float64
 	reach float64
+	yaw   float64 // the way a place in a build looks
 }
 
 // questTall is how far up or down still counts as near, in blocks: a mark on
@@ -83,6 +84,10 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 	case pl.In == quest.InOwnLand:
 		out.at, out.reach = s.hearthOf(p), max(out.reach, 24)
 		return out, true
+	case pl.In == quest.InBuild:
+		var ok bool
+		out.at, out.yaw, ok = s.homePlace(p, q, pl)
+		return out, ok
 	case pl.In == quest.InGrounds && pl.At != nil:
 		out.in, out.at = proto.Grounds, *pl.At
 		return out, true
@@ -141,6 +146,10 @@ type castPlace struct {
 	in  int
 	pos [3]float64
 	yaw float64
+	// size is how many times as large as they are they stand there, 0 for once,
+	// and clip what they do there, "" for what tellCast says.
+	size float64
+	clip string
 }
 
 // castAt finds one of the cast for a keeper: where their step has them, in
@@ -180,7 +189,10 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 				return c, true
 			}
 		case p.q.walk != nil && p.q.walk.key == v.key() && p.q.walk.who == who:
-			return castPlace{in: p.q.walk.in, pos: p.q.walk.pos, yaw: p.q.walk.yaw}, true
+			return s.walkerAt(p, v, who), true
+		}
+		if f := v.s.Follow; f != nil && f.Who == who && p.q.walk == nil && f.Path[0].In == quest.InBuild {
+			return castPlace{}, false // what they are shown is still being found
 		}
 		if c, ok, is := s.personAt(p, v, who, find); is {
 			return c, ok
@@ -215,6 +227,9 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 			return castPlace{in: c.in, pos: s.onFloor(c.in, at, 6)}, true
 		}
 	}
+	if c := &p.q.call; c.who == who && c.on && !s.wanted(p, who) {
+		return c.at, true
+	}
 	if m.Place != nil {
 		if c, ok := find(nil, "", *m.Place); ok {
 			c.yaw = m.Yaw * math.Pi / 180
@@ -233,6 +248,9 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 // or anywhere for a step that has none.
 func (p *player) isWhere(v questView) bool {
 	id, c := v.q.SceneOf(v.i), p.q.scene
+	if c != nil && c.supper {
+		return false
+	}
 	return id == "" || c != nil && c.id == id && c.quest == v.q.ID
 }
 

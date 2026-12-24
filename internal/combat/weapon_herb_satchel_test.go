@@ -60,22 +60,22 @@ func TestTheHerbSatchel(t *testing.T) {
 	if c := of(0, 1).Spot.Cups; c == nil || c.Count != 4 || c.Heal != 20 {
 		t.Errorf("One for the Road: %+v", c)
 	}
-	if s := of(0, 2); !s.Self || s.Spot.Radius != 2.5 || s.Spot.Follow == nil || s.Spot.Follow.Who != FollowUser {
+	if s := of(0, 2); !s.Self || s.Spot.Radius != 4.5 || s.Spot.Follow == nil || s.Spot.Follow.Who != FollowUser {
 		t.Errorf("Walking Teapot: %+v", s.Spot)
 	}
-	if s := of(1, 1).Sip; s.Share != 8 || s.Hiccups != nil || s.Heal != 4 {
+	if s := of(1, 1).Sip; s.Share != 8 || s.Hiccups != nil || s.Heal != 3 {
 		t.Errorf("Two Straws: %+v", s)
 	}
-	if h := of(1, 2).Sip.Hiccups; h == nil || *h != (Hiccups{Count: 3, Every: 1, Radius: 2.5, Knock: 1}) {
+	if h := of(1, 2).Sip.Hiccups; h == nil || *h != (Hiccups{Count: 3, Every: 1, Radius: 3, Knock: 2}) {
 		t.Errorf("Hiccups: %+v", h)
 	}
-	if c := of(2, 1).Spot.Clings; c == nil || c.Seconds != 3 {
+	if c := of(2, 1).Spot.Clings; c == nil || c.Seconds != 1.5 {
 		t.Errorf("It Clings: %+v", c)
 	}
-	if e := of(2, 2).Spot.End; e == nil || e.Knock != 3 {
+	if e := of(2, 2).Spot.End; e == nil || e.Harm != 12 || e.Knock != 3 {
 		t.Errorf("Aaa-choo!: %+v", e)
 	}
-	if sp := of(3, 1).Spot; sp.Gather != 3.5 || sp.Pin != 2.5 {
+	if sp := of(3, 1).Spot; sp.Gather != 3.5 || sp.FirstHarm != 5 || sp.Pin != 2.5 {
 		t.Errorf("Group Hug: %+v", sp)
 	}
 	if s := of(3, 2); s.Spot != nil || s.Raise == nil || !s.Raise.Friends || s.Raise.Width != 6 || s.Raise.Seconds != 5 {

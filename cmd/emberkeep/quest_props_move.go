@@ -140,7 +140,7 @@ func (g *game) carrierAt(p proto.QuestProp) (at [3]float64, yaw float64) {
 
 // thingNow says what a thing is like now, for its look.
 func (g *game) thingNow(q *quest.Quest, p proto.QuestProp) questprop.Now {
-	now := questprop.Now{Spot: p.Spot, Done: p.State == proto.PropDone, Step: len(q.Steps)} // once it is done
+	now := questprop.Now{Look: p.Look, Spot: p.Spot, Done: p.State == proto.PropDone, Step: len(q.Steps)} // once it is done
 	var s *quest.Step
 	if e, ok := g.quests.journal.Quest(q.ID); ok && !e.Done {
 		now.Step, now.Nth = q.Step(e.Step), e.Count+1
@@ -189,6 +189,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 	if m := questprop.Built()[prop.Model]; m != nil && len(m.Beasts) > 0 {
 		return nil, nil, true // creatures of a parade (quest_march.go)
 	}
+	if g.ofDragon(p.Prop) {
+		return nil, nil, true // drawn with it (quest_dragon.go)
+	}
 	now := g.thingNow(q, p)
 	parts, ok := questprop.Built().Looks(q, prop.Model, now)
 	if !ok {
@@ -203,6 +206,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 	if w != nil && w.ever && p.State != proto.PropDone {
 		base.at, base.turn, loose = w.at, math.Pi/2-w.yaw, true
 	}
+	if _, own := g.ownThing(q, p); own {
+		base.turn, loose = math.Pi/2-p.Yaw, true // quest_table.go
+	}
 	o, on := g.objective()
 	if on && o.quest == q && aimed(o.step, p.Prop) {
 		yaw := p.Yaw
@@ -210,6 +216,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 			yaw = w.yaw
 		}
 		base.turn, loose = math.Pi/2-yaw, true
+	}
+	if turn, is := g.quests.newts.turn(key); is {
+		base.turn, loose = turn, true // it goes round with who has it on (quest_newts.go)
 	}
 	if then, is := g.quests.moved.shaken[key]; is && !calm {
 		loose = true
@@ -229,16 +238,22 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		}
 		off := [3]float64{float64(t.At[0]) * propVoxel, float64(t.At[1]) * propVoxel, float64(t.At[2]) * propVoxel}
 		if !loose && t.Times <= 1 && len(t.Frames) == 0 && !questprop.IsShape(name) {
-			at := base.at
+			at, turn := base.at, t.Turn
+			if n := p.Spot - 1; n >= 0 && n < len(prop.Spots) && prop.Spots[n].Place.In == quest.InBuild {
+				// It faces the way the door, the window or the seat does (#472).
+				sin, cos := math.Sincos(p.Yaw)
+				off[0], off[2] = off[0]*cos-off[2]*sin, off[0]*sin+off[2]*cos
+				turn = (turn + int(math.Round(p.Yaw/(math.Pi/2)))%4 + 4) % 4
+			}
 			for a := range at {
 				at[a] += off[a]
 			}
-			still = append(still, setPiece{name: name, at: at, turn: t.Turn})
+			still = append(still, setPiece{name: name, at: at, turn: turn})
 			continue
 		}
 		b := base
 		b.name = name
-		b.times *= float64(max(1, t.Times))
+		b.times *= max(1, t.Times)
 		b.turn = 0
 		if turned && !t.Fixed {
 			b.turn = base.turn

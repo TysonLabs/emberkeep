@@ -127,6 +127,10 @@ func TestTheTrailLeadsFromEveryPlotIntoTheKeep(t *testing.T) {
 	whole("home from the statues", goals["[0 -98 288]"], hearth(12))
 	whole("all of it", hearth(12), goals["[-160 0 10]"])
 	whole("home again", goals["[-160 0 10]"], hearth(12))
+	// To the Ember Root in the hall under the Keep, down the well, and up again.
+	whole("to the Root", hearth(3), goals["[0 -148 -65]"])
+	whole("up from the Root", goals["[0 -148 -65]"], hearth(3))
+	whole("from the Root to the hall's stair", goals["[0 -148 -65]"], goals["[-16 0 131]"])
 	// One who is on the road up is not sent down again.
 	if by := keepWay(l, [3]float64{float64(x) + 47, float64(y) - 15, float64(z) + 221}); len(by) != 1 {
 		t.Errorf("on the road the way goes by %v", by)

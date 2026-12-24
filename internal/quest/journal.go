@@ -46,6 +46,10 @@ type Entry struct {
 	// Did are the ids of steps further on that are done already, in the order
 	// they were: of a group that may be done in any order (Step.AnyOrder).
 	Did []string
+	// At is where the keeper built what a build step of the quest asked for,
+	// as a cell of the land; none is all 0. It stays when the quest is done,
+	// for those who come to visit it.
+	At [3]int
 }
 
 // Limits a record is checked against.
@@ -63,7 +67,7 @@ const (
 
 // same says whether two entries hold the same.
 func (e Entry) same(o Entry) bool {
-	return e.ID == o.ID && e.Done == o.Done && e.Step == o.Step && e.Count == o.Count && slices.Equal(e.Marks, o.Marks) && slices.Equal(e.Choices, o.Choices) && slices.Equal(e.Did, o.Did)
+	return e.ID == o.ID && e.Done == o.Done && e.Step == o.Step && e.Count == o.Count && slices.Equal(e.Marks, o.Marks) && slices.Equal(e.Choices, o.Choices) && slices.Equal(e.Did, o.Did) && e.At == o.At
 }
 
 // Equal says whether two journals hold the same.
@@ -121,15 +125,16 @@ func (j Journal) Meet(id string) (Journal, bool) {
 }
 
 // journalForm is the form of a record Append writes. Form 2 (#470) has each
-// quest's steps done out of turn; a form 1 record has none.
-const journalForm = 2
+// quest's steps done out of turn, and form 3 (#472) where what was built for it
+// is; an older record has none.
+const journalForm = 3
 
 // Append adds the journal as a record, for the saved world and the wire:
 //
 //	the form, 1 if they know it all or 0, the quest followed, then the
 //	quests (how many, then each: its id, 1 if done or 0, its step, its
-//	count, its marks, its choices and
-//	the steps done out of turn), then the Memories, the lasting
+//	count, its marks, its choices,
+//	the steps done out of turn and where it was built), then the Memories, the lasting
 //	things and those met
 func (j Journal) Append(dst []byte) []byte {
 	dst = record.Text(record.Flag(record.Num(dst, journalForm), j.KnowsAll), j.Following)
@@ -137,6 +142,7 @@ func (j Journal) Append(dst []byte) []byte {
 	for _, e := range j.Quests {
 		dst = record.Text(record.Flag(record.Text(dst, e.ID), e.Done), e.Step)
 		dst = record.Texts(record.Texts(record.Texts(record.Num(dst, uint64(e.Count)), e.Marks), e.Choices), e.Did)
+		dst = record.Num(dst, uint64(e.At[0]), uint64(e.At[1]), uint64(e.At[2]))
 	}
 	return record.Texts(record.Texts(record.Texts(dst, j.Memories), j.Opens), j.Met)
 }
@@ -157,6 +163,11 @@ func ReadJournal(b []byte) (Journal, []byte, error) {
 		e.Choices = r.IDs(MaxAnswers, MaxID, false)
 		if form >= 2 {
 			e.Did = r.IDs(MaxSteps, MaxID, false)
+		}
+		if form >= 3 {
+			for k := range e.At {
+				e.At[k] = int(r.Num(maxTally))
+			}
 		}
 		switch {
 		case r.Err != nil:

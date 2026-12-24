@@ -47,7 +47,7 @@ practice boss within 15% of the Sword & Shield's time, and the two Twists of a p
 - **Sweep** takes 17, not 14: its swings are slow, and at 14 the axe was too far behind the sword.
 - **Fork**: each prong is 1.75 wide, 28° apart. A creature is hit by one prong only.
 - **Slosh**: the wave turns round after 0.6 s, takes 5 more and brings enemies to 2 blocks from where you chopped.
-- **Third Helping**: a bite mends 10, not 8, and the second swing comes 0.45 s after the first.
+- **Third Helping**: a bite mends 12, not 8, and the second swing comes 0.45 s after the first.
 - **Pass the Bowl**: the nearest friend within 12 blocks gets half of each bite as well; you keep the whole of yours.
 - **Over the Shoulder**: they land 3 blocks behind you, and everybody within 2 blocks of that takes 4.
 - **Reel Me In** takes 14, not 12, and what it hits stands still for 1.5 s.

@@ -380,13 +380,18 @@ func TestTheLibraryHasEverySmallThingUnderAHeading(t *testing.T) {
 	for _, group := range groups {
 		names = append(names, group.Name)
 	}
-	if want := []string{"Lights", "Doors", "Garden", "Signs", "Home", "Friends"}; !slices.Equal(names, want) {
+	if want := []string{"Lights", "Doors", "Garden", "Signs", "Home", "Friends", "Gifts"}; !slices.Equal(names, want) {
 		t.Fatalf("the headings are %v, want %v", names, want)
 	}
 	g, link := shopGame(t, false)
 	g.at.menu, g.mode = false, building
 	n := 0
 	for i := range groups {
+		for _, s := range groups[i].Kinds {
+			if s.Earned != "" && !g.opened(s.Earned) {
+				n++ // a gift that no quest gave yet: it is not shown
+			}
+		}
 		g.library.group = i
 		items := g.libraryItems(libSmall)
 		n += len(items)

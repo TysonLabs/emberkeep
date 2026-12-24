@@ -73,7 +73,7 @@
         "note": "Call the parade! Little giants march right over them.",
         "clip": "war-drum-grand-parade",
         "wave": {"length_blocks": 14, "width_blocks": 4, "blocks_s": 10.8, "thick_blocks": 2.5, "aside": true},
-        "harm": 40,
+        "harm": 34,
         "knock_blocks": 2,
         "wait_s": 24
       }

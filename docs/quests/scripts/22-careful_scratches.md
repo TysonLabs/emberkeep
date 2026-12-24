@@ -85,7 +85,7 @@ a thumb; the second stair lantern.
 > **Pip:** It climbed over the roofs, so that it would not wake anybody.
 > **Pip:** Well, we are going the same way. I shall be brave, and you can carry me.
 
-If the Mason is awake:
+If the Mason is awake, the Mason speaks first:
 
 > **The Mason:** I saw that chimney. I left it, because whoever did it was so pleased with themselves.
 
@@ -117,12 +117,20 @@ If the Mason is awake:
 > **Pip:** It shut the door. With those hands, it shut that tiny door.
 > **Pip:** That must have taken half the night.
 
-Behind the door is a landing with a lantern on it, the twin of the one at the foot of the great stair. Light it.
+Behind the door is a landing with a lantern on it, the twin of the one at the foot of the great stair.
 
 - **Hint 1:** "What a small latch, for such a big smudge."
-- **Hint 2:** "Press the key at the door, then at the lantern." Both glow in turn.
+- **Hint 2:** "Press the key at the door." The latch glows.
 
-### 7. Filed
+### 7. The twin
+
+- **Kind:** `use` · **Icon:** `stair_lantern` · **Where:** the landing behind the door
+- **Objective:** Light the lantern.
+
+- **Hint 1:** "Behind the door. It is the twin of the one downstairs."
+- **Hint 2:** "Press the key at the lantern." It glows.
+
+### 8. Filed
 
 - **Kind:** `talk` · **Icon:** `librarian` · **Where:** the Librarian's brazier
 - **Objective:** Tell the Librarian what you found.
@@ -141,7 +149,7 @@ Behind the door is a landing with a lantern on it, the twin of the one at the fo
 - **Hint 1:** "Back to the tall one, with the news."
 - **Hint 2:** "Go to the Librarian and press the key." The marker stands there.
 
-### 8. Good manners
+### 9. Good manners
 
 - **Kind:** `scene` · **Icon:** `old_keeper` · **Where:** the Hall at supper
 - **Objective:** Tell the Old Keeper about the doors.
@@ -168,5 +176,5 @@ Each friend's lamps count for all, and a slip only sends back the one who slippe
 - The issue wants "the best climbing in the game". The real sky bridges are not joined to any stair, so the climb is a set piece. If the Keep's walk gets a way on to the bridges later, the first half can move into the world.
 - The way must never need a jump of more than two blocks, and no lamp has a timer.
 - **The shortcut skips no ward's door.** The wall-walk over the middle gate is already reached without a fight.
-- Step 7 is where the story turns from "it stole" to "it is still down there". Say no more than that. No egg.
+- Step 8 is where the story turns from "it stole" to "it is still down there". Say no more than that. No egg.
 - Pip's "It was me, I was upset" pays off "A dragon stole our fire" in the first minutes of the game. The Codex page in quest 24 sets it right.

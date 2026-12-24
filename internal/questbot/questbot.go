@@ -270,6 +270,9 @@ func (p *play) check() error {
 			}
 		}
 		for _, s := range p.q.Steps {
+			if s.Build != nil && s.Build.Whole() {
+				continue // the robot's house comes all at once
+			}
 			for _, y := range s.Says {
 				if y.On == quest.OnCount && !slices.Contains(k.said, y.Talk) {
 					bad("step %s never said %q, at %d done", s.ID, y.Talk, y.N)

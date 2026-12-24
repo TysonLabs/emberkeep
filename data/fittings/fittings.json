@@ -103,6 +103,15 @@
     {"id": 84, "piece": "home_toy_box", "name": "Toy Box", "group": "Friends", "mount": "floor", "words": "ball bear blue"},
     {"id": 85, "piece": "great_hall_letter_blocks", "name": "Letter Blocks", "group": "Friends", "mount": "floor", "words": "toy abc"},
     {"id": 3016, "piece": "great_hall_toy_keep", "name": "Toy Castle", "group": "Friends", "mount": "floor", "words": "keep light"},
-    {"id": 86, "piece": "great_hall_kite", "name": "Kite", "group": "Friends", "mount": "wall", "words": "toy red yellow"}
+    {"id": 86, "piece": "great_hall_kite", "name": "Kite", "group": "Friends", "mount": "wall", "words": "toy red yellow"},
+    {"id": 87, "piece": "quest_toy_marble", "name": "Giant's Marble", "group": "Gifts", "mount": "floor", "words": "toy ball glass", "earned": "toy_marble"},
+    {"id": 88, "piece": "quest_toy_boat", "name": "Paper Boat", "group": "Gifts", "mount": "floor", "words": "toy ship", "earned": "toy_paper_boat"},
+    {"id": 89, "piece": "quest_toy_mouse", "name": "Rag Mouse", "group": "Gifts", "mount": "floor", "words": "toy teddy", "earned": "rag_mouse"},
+    {"id": 90, "piece": "quest_childs_drawing", "name": "The Child's Drawing", "group": "Gifts", "mount": "wall", "words": "picture painting", "earned": "childs_drawing"},
+    {"id": 91, "piece": "quest_giant_daisy", "name": "Giant Daisy", "group": "Gifts", "mount": "floor", "words": "plant flower white", "earned": "giant_daisy"},
+    {"id": 92, "piece": "quest_giant_tulip", "name": "Giant Tulip", "group": "Gifts", "mount": "floor", "words": "plant flower red", "earned": "giant_tulip"},
+    {"id": 3017, "piece": "quest_giant_sunflower", "name": "Sunflower Lamp", "group": "Gifts", "mount": "floor", "words": "plant flower light yellow", "earned": "giant_sunflower"},
+    {"id": 93, "piece": "quest_ribbon_first", "name": "First Prize Ribbon", "group": "Gifts", "mount": "wall", "words": "blue prize", "earned": "first_prize_ribbon"},
+    {"id": 94, "piece": "quest_trophy_stand", "name": "Trophy Stand", "group": "Gifts", "mount": "floor", "words": "keepsake shelf", "earned": "trophy_stand"}
   ]
 }

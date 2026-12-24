@@ -79,13 +79,13 @@ func TestServerGuideNamesTheCurrentProtocol(t *testing.T) {
 
 func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
 	doc := readGuide(t, "playtest.md")
-	current := fmt.Sprintf("2.4.0 is protocol %d", proto.Version)
+	current := fmt.Sprintf("2.5.0 is protocol %d", proto.Version)
 	if !strings.Contains(doc, current) {
 		t.Errorf("the current playtest guide does not say %q", current)
 	}
 	// Released sections are history: a protocol bump for the next build
 	// must not rewrite which protocol the last release spoke.
-	for _, released := range []string{"2.2.0 is protocol 29", "1.0.0 is protocol 27", "0.8.6 is protocol 13", "0.8.5 is protocol 13"} {
+	for _, released := range []string{"2.4.0 is protocol 30", "2.2.0 is protocol 29", "1.0.0 is protocol 27", "0.8.6 is protocol 13", "0.8.5 is protocol 13"} {
 		if !strings.Contains(doc, released) {
 			t.Errorf("the playtest guide does not keep %q", released)
 		}
@@ -129,8 +129,8 @@ func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
 			t.Errorf("the roadmap still says %q", stale)
 		}
 	}
-	if !strings.Contains(roadmap, "Started: combat and Season 1 character progression and gear") {
-		t.Error("the roadmap does not name Season 1 gear as started")
+	if !strings.Contains(roadmap, "It is Season 1: three Spring dungeons, the Nature Elemental, four weapons, levels and gear") {
+		t.Error("the roadmap does not name Season 1's gear")
 	}
 
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")

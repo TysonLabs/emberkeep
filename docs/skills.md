@@ -344,7 +344,7 @@ used as soon as each is ready, on one friend and one enemy, it mends 8.3 a
 second against the Ember Censer's 6.4, and its skills harm 3.3 against 1.7.
 It holds enemies; it has no ward, no slowing and, before its mastery, helps
 nobody up, which the Censer does. `TestTheSatchelBesideTheCenser` holds it to
-that. Whether it plays that way is for the playtest.
+that, and [Balance](balance.md) compares all sixteen in play. Whether it plays that way is for the playtest.
 
 It is a set of files with its name, as every later weapon
 ([How to build a weapon](weapons.md)). What it needed is for any weapon to use
@@ -555,7 +555,7 @@ as in their files.
 | Skill | Twist | What it does | How to tell it |
 |---|---|---|---|
 | Burning Ground | Creeping Fire | Harm 8 a tick (4 without it); the circle crawls 1.5 blocks a second the way you faced | Arrowheads before it, small flames behind it |
-| | Popcorn | Harm 3 a tick, then 11 at once as it ends | Corn that hops higher and higher, then a big pop |
+| | Popcorn | Harm 3 a tick, then 10 at once as it ends | Corn that hops higher and higher, then a big pop |
 | Fire Ring | Hoop | Worn for 4 s: harm 4 a tick, and pushes 2 blocks | A thick hoop with flames at the waist |
 | | Rocket | The ring as it is, and you go 3 blocks up | A tall flame under the feet |
 | Flame Line | Fire Curtain | The line as it is, and it stops what enemies throw, a boss too | A wall of fire 3 blocks tall |

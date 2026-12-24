@@ -4,7 +4,7 @@
 
 The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: 273 pieces of 3 cm voxels in
 `data/pieces`, 60 models that are too large or too round for a piece in `models/props`, and 136 icons in `cmd/emberkeep/art/quest`. They are
-drawn by code. Those of quests 7 to 17 are in the game: `data/questprops` says where each is used.
+drawn by code. A quest's things are in the game as the quest is: `data/questprops` says where each is used.
 
 - A prop's `model` in a quest file ([Quests](../quests.md)) can be a name from this table. Every one starts with `quest_`.
 - **Size** and **anchor** are in voxels, 16 to a block unless the table says other. A front faces south. Every piece is passable.
@@ -322,7 +322,7 @@ the weapons.
 | `quest_ribbon_small` | The same ribbon, small: one at every place at the feast | 9 x 14 x 3 | 4, 0, 0 | 78 | 32 |
 | `quest_giant_daisy` | A reward to build with: a daisy as high as a keeper | 34 x 60 x 10 | 16, 0, 4 | 286 | 252 |
 | `quest_giant_tulip` | A reward to build with: a tulip a keeper can stand in | 41 x 61 x 32 | 20, 0, 16 | 419 | 251 |
-| `quest_giant_sunflower` | A reward to build with: a sunflower like a street lamp. Its middle glows | 32 x 64 x 20 | 16, 0, 10 | 235 | 235 |
+| `quest_giant_sunflower` | A reward to build with: a sunflower like a street lamp. Its middle glows | 32 x 64 x 20 | 16, 0, 10 | 247 | 247 |
 
 ## 20. A Reasonably Large Chair
 
@@ -455,7 +455,7 @@ the weapons.
 
 ## Icons
 
-48 by 48, each file `<id>_48.png`. A step's `icon` is the id. `brazier_cold`, `seat_taken`, `spoon_soup` and `old_keeper`
+48 by 48, each file `<id>_48.png`. A step's `icon` is the id. `brazier_cold`, `seat_taken`, `spoon_soup`, `old_keeper` and `stair_lantern`
 are drawn with the props of quests 1 to 6.
 
 `key_gold`, `librarian`, `book_flying`, `book_asleep`, `book_shelf`, `lock_gold`,

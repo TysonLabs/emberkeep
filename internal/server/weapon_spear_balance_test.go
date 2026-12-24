@@ -258,7 +258,7 @@ func spearWays(k *combat.Skill, now float64, at [3]float64, yaw float64) []spear
 //	EMBERKEEP_TWIST_TABLE=1 go test ./internal/server -run TestSpearTwists -v
 func TestSpearTwistsAreBalanced(t *testing.T) {
 	t.Parallel()
-	const seeds = 12
+	const seeds = 72 // fewer give another answer each time a number changes
 	f := progress.Spear
 	w := combat.Of(f)
 	for at := range progress.Perks {

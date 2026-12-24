@@ -51,6 +51,10 @@ type keeper struct {
 	pours   float64         // when it may put its healing circle down again (mend.go)
 	covers  map[int]float64 // when it last threw at each creature (scene.go)
 
+	fell float64    // when it fell off a way, 0 for not (trail.go)
+	lamp [3]float64 // and where it must be again
+	slid bool       // it did so once
+
 	clock float64 // the server's time less the robot's, from the last note
 
 	danger   proto.WindUp // the last danger shape, and until when it matters (dodge.go)
@@ -399,7 +403,11 @@ const near = 2.0
 
 // do does the step.
 func (k *keeper) do(s *quest.Step, e quest.Entry) {
-	if s.WearOrHold == nil && k.away(s) {
+	if s.WearOrHold == nil && k.away(s) || k.goesIn(s) {
+		return
+	}
+	if s.Talk != nil && k.realm == proto.Land && k.p.q.SceneOf(k.p.q.Step(s.ID)) != "" {
+		k.toMark(near) // whoever it is waits in the set piece, and not at their own place
 		return
 	}
 	switch s.Kind {
@@ -408,7 +416,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindChoose:
 		k.talkTo(s.Choose.Who)
 	case quest.KindGo:
-		if !k.link(s.Go) { // scene.go
+		if s.Go.Back {
+			k.overRoofs(s.Go) // trail.go
+		} else if !k.link(s.Go) { // scene.go
 			k.goes(s.Go) // steps.go
 		}
 	case quest.KindFind:
@@ -481,7 +491,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			k.toMark(1)
 		}
 	case quest.KindFollow:
-		if c, ok := k.cast[s.Follow.Who]; ok && c.Shown {
+		if s.Follow.Prop != "" {
+			k.after(s.Follow.Prop) // trail.go
+		} else if c, ok := k.cast[s.Follow.Who]; ok && c.Shown {
 			k.walk(c.Pos, near)
 		} else {
 			k.toMark(near)

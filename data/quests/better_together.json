@@ -98,7 +98,7 @@
       "hints": {"nudge": "The great stair is in the yard, at the Keep.", "show": "Follow the gold mark up to the Keep."},
       "go": {"to": {"in": "keep", "at": [-16, 0, 131], "within": 8}}}
   ],
-  "rewards": {"xp": 100, "essence": 10, "opens": ["party_banner"]},
+  "rewards": {"xp": 50, "essence": 10, "opens": ["party_banner"]},
   "memories": [
     {"id": "four_panes", "name": "Four Panes", "text": "One stands in front, and one sees far. One brings fire, and one looks after everybody."},
     {"id": "the_one_who_stayed", "name": "The One Who Stayed", "text": "Everybody went out. One giant stayed in, and kept a light on."}

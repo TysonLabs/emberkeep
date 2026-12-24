@@ -4,33 +4,35 @@ Milestones in build order. Each one ends with something you can run.
 
 ## Where we are
 
-As of 20 December 2026:
+As of 24 December 2026:
 
-- **Released:** 0.1.0, the first release. Players get it with the
-  launcher. See [The launcher and releases](launcher.md).
-- **Works:** a world of hexagons with a place for each player; walking,
-  flying and building on your own land; a server a family hosts; joining
-  it from another computer by address; the world saved on the server; the
-  launcher, which updates the game and itself.
-- **Tried between two computers:** a Windows PC joined a server on a Mac
-  on the same network, and a block placed there was kept.
-- **The server split is finished** (the table below).
-- **Built, not yet in a release:** log files for the game, the server and
-  the launcher. See [Logs](logs.md).
-- **Started:** combat and Season 1 character progression and gear, and
-  the Spring dungeons. Four starter weapon families, Sparring, levels,
-  Twists (#477, all built), the Character, Inventory and Talents & Abilities menus (#337), the Hearth, the three Spring solo dungeons
-  (#324), and the Elemental's Garden with the Nature Elemental, the Spring
-  Ember and the hearth's upgrade (#325), and parties of up to four with
-  downed and revive (#326) are built.
-- **Not started:** seasons. General world monsters and voxel item and
-  armour assets are not built yet.
+- **Released:** 1.0.0, on 21 December. It is Season 1: three Spring
+  dungeons, the Nature Elemental, four weapons, levels and gear, and the
+  Keep. Players get it with the launcher. See
+  [The launcher and releases](launcher.md).
+- **Built, waiting for a playtest:** 2.0 to 2.5, one on top of the other. Nothing
+  of them is merged; each waits until the owner has played it.
 
-**What is next is not chosen.** The two candidates are milestone 6 (a
-monster that chases and can be hit) and foundation steps E and F (weapons
-and armour made in a voxel editor). The screens of the game and the new
-look of the launcher are a third track, which can run beside either: see
-"The user interface" below.
+| Release | What is in it |
+|---|---|
+| 2.0 | A world with detail down to 3 cm, for players' builds too ([Fine detail](detail.md)) |
+| 2.1 | Sound and music ([Sound](audio.md)), and a body movement and an effect for each skill |
+| 2.2 | Quests 1 to 6 with Pip, the Herb Satchel, and Twists |
+| 2.3 | Mixes, the Old Keeper and Echoes |
+| 2.4 | 16 weapons, 17 mixes, and quests 7 to 17: the giants and the Odd Jobs |
+| 2.5 | Quests 18 to 25, which end the story ([notes](quests/needs-2.5.md)), and the balance of weapons and XP |
+
+- **Balanced by robots:** the weapons, the parties and the quests' XP
+  ([Balance](balance.md)).
+- **Not started:** seasons, and the dragon's fight.
+
+**What is next:**
+
+1. Play all of it with people: [a playtest for a family](playtest-family.md).
+   Robots cannot say what is fun, or where a child is lost.
+2. Release 2.x after that.
+3. Then choose: seasons (milestone 9) or the dragon (milestone 12). Quests 21 to
+   25 lead up to the dragon.
 
 ## Milestones
 
@@ -41,13 +43,13 @@ look of the launcher are a third track, which can run beside either: see
 | 3 | Walking with collision; placing and breaking blocks | Done |
 | 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
 | 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
-| 6 | Entities: a simple monster that chases and can be hit | Not started. Creatures exist in Sparring and dungeons; open-world monsters are planned in the Keep's wards ([keep.md](keep.md), part K9) |
-| 7 | Characters: health, stats, inventory, and gear, stored in a database | Started for Season 1: each keeper's gear, backpack, materials, ember essence and fragments are saved with the world (#323), not in a database. The Spring dungeons' enemies drop materials and ember essence, and their chests can drop gear (#324); the mini-bosses and the Nature Elemental give boss loot, and the Nature Elemental gives each keeper the Spring Ember, which upgrades the hearth once and is saved (#325) |
-| 8 | A generated dungeon instance with a boss and a loot chest | Started for Season 1 (#324): three Spring solo dungeons, each run a world of its own laid out from data with randomized eligible rooms, props and enemy positions, rooms with doors, a mini-boss in each last room and chests. The Elemental's Garden and its three-phase Nature Elemental are built (#325), and parties of up to four, stronger for more keepers, with downed and revive (#326) |
+| 6 | Entities: a simple monster that chases and can be hit | Done: creatures in Sparring, in the dungeons and in the Keep's wards ([keep.md](keep.md), part K9). None on the players' own land, on purpose |
+| 7 | Characters: health, stats, inventory, and gear, stored in a database | Done for Season 1, but for the database: gear, backpack, materials, ember essence and fragments are saved with the world (#323). Chests give gear, the mini-bosses and the Nature Elemental give boss loot, and the Nature Elemental gives each keeper the Spring Ember (#325). Armour does not show on the body yet (#195) |
+| 8 | A generated dungeon instance with a boss and a loot chest | Done for Season 1: three Spring dungeons laid out from data, with other rooms and props each run (#324), the Elemental's Garden with its three-phase boss (#325), and parties of up to four with downed and revive (#326) |
 | 9 | Seasons and weather | Not started |
-| 10 | Weapons with their own skills and levels, and quests | Started for Season 1 (#327): keeper and weapon levels 1 to 10, XP, Twists (#477) and the mastery are kept on the server, and Talents & Abilities (K, formerly Skills & Perks) is built (#322, #337). All four starter weapon families are built (#321); later skills and quests remain. The skills of levels 2, 4, 6 and 8 are specified in [skills.md](skills.md) (#371), the Keep's daily bounties in [keep.md](keep.md) |
+| 10 | Weapons with their own skills and levels, and quests | Weapons: done. 16 weapons with five skills each, eight Twists and a mastery ([skills.md](skills.md)), 17 mixes, the Old Keeper and Echoes. Quests: all 25 are in the game. The numbers are balanced by robots (#475, #488), not yet by people. The Keep's daily bounties are built |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
-| 12 | The dragon | Not started |
+| 12 | The dragon | Not started. Quests 21 to 25 tell why it took the fire |
 
 **Loading only the land near a player is put off too.** It was part of
 milestone 4, and moves to the server split, where it belongs: the server
@@ -79,11 +81,11 @@ full list of work packages are in
 | Step | What | Status |
 |---|---|---|
 | U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Built. The fonts in use still wait for the owner's confirmation |
-| L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Not started. Recent hosts can start now |
+| L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Built: recent hosts, Settings, the changelog (What's new) and the pictures. Discord waits for a decision |
 | G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
 | G2 | The HUD: the player's health, the dodge, the debug text behind F3, and the small map at the top right (#165) | Built. The old text is still plain text, hidden until F3 |
-| G3, G6 | The full-screen map and a small Settings, drawn with the kit | Not started. The small map at the top right is built (G2) |
-| G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Started: Character (P, the seven slots, the stats and the weapons), Inventory (I, the Backpack) and the Hearth (#323, #337), and Talents & Abilities (K, #322), are built, with a bar of buttons beside the action bar. Waits (cooldowns) show on the fighting bar |
+| G3, G6 | The full-screen map and a small Settings, drawn with the kit | Settings is built, with its Sound page. The full-screen map is not started; the small map at the top right is built (G2) |
+| G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Built: Character (P), Weapons (U), Inventory (I), the Hearth, and Talents & Abilities (K), with a bar of buttons beside the action bar. Waits (cooldowns) show on the fighting bar. Armour on the body is open |
 
 ## Asked for, not built
 
@@ -100,8 +102,8 @@ Smaller things that have been asked for or promised, in no order:
 
 ## The foundation for gear, enemies and combat
 
-Milestones 6, 7 and 10 need things the game cannot yet make or show. These
-are built first, in this order. Each step can be seen in
+Milestones 6, 7 and 10 needed these. E and F are what is left: weapons and armour
+come from code and data now, not from a voxel editor. Each step can be seen in
 [the playground](playground.md).
 
 | # | Step | Status |
@@ -109,12 +111,12 @@ are built first, in this order. Each step can be seen in
 | A | The playground: see a character on its own, in a window or as sheets of pictures | Done |
 | B | A general skeleton, so that a body is a list of bones and not fixed code | Done |
 | C | Weapons and shields as items that any character can hold | Done |
-| D | Actions on top of movement: a swing, a thrust, a block, a cast, each with a wind-up, a hit moment and a recovery. The playground shows the hit moment and the reach | Done in the playground: first drafts of six actions. The game starts two of them in fighting mode, the slash and the shield slam; they hit nothing yet |
+| D | Actions on top of movement: a swing, a thrust, a block, a cast, each with a wind-up, a hit moment and a recovery. The playground shows the hit moment and the reach | Done, for every weapon ([Clip files](animation.md)) |
 | E | Items from files, so a weapon can be made in a voxel editor | Not started |
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
 | G | A creature that is not a person, with its skeleton described in a file | Done: the Cinderhound and Sproutling have skeletons, voxel parts and attack clips in files built into the programs, and the game draws them in sparring runs |
-| H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Not started |
-| I | Sound | Built: the synth, the [sound tool](soundtool.md), the mixer, the sounds of everything the game has, music by place and mood, and the director that plays them ([Sound](audio.md)). Not yet: spoken lines in the game, and the owner's ear on most sounds |
+| H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Done in the game: every skill, Twist and mix has its effect. The playground shows them with `-vfx` ([The playground](playground.md)) |
+| I | Sound | Built: the synth, the [sound tool](soundtool.md), the mixer, the sounds of everything the game has, music by place and mood, and the director that plays them ([Sound](audio.md)). Spoken lines: see [Spoken lines](speech.md). The owner has not heard most sounds |
 
 ## The look of the world
 

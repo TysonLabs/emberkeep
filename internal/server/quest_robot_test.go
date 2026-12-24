@@ -77,6 +77,7 @@ type robot struct {
 	rewards []proto.QuestReward
 	scenes  []proto.SceneState
 	hand    questThing
+	heard   []string // the talks until read
 }
 
 func newRobot(t *testing.T, s *Server, name string) *robot {
@@ -309,6 +310,8 @@ func (r *robot) play() {
 	case st.Follow != nil:
 		if c, ok := r.cast[st.Follow.Who]; ok {
 			r.walk(c.Pos)
+		} else if b, ok := r.props[questThing{q.ID, st.Follow.Prop, 1}]; ok {
+			r.walk(b.Pos)
 		}
 	case st.Chase != nil:
 		if to() {

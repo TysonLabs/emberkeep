@@ -68,7 +68,7 @@ func (s *Server) sayMid(p *player, v questView, id string) {
 // what the step says to it.
 func (s *Server) wrongOne(p *player, v questView, d quest.Did) {
 	n := v.q.Part(v.e, v.i).Count
-	s.sayMid(p, v, v.s.SaysAt(d, n, n, quest.Again))
+	s.sayMid(p, v, v.s.For(p.journal).SaysAt(d, n, n, quest.Again))
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestAgain, Quest: v.q.ID, Step: v.s.ID, Count: n, Of: v.s.Of(), At: s.now, Prop: d.Prop, Spot: d.Spot})
 }
 
@@ -108,11 +108,33 @@ func (s *Server) personAt(p *player, v questView, who string, find func(*quest.Q
 			return castPlace{in: w.in, pos: w.pos, yaw: w.yaw}, true, true
 		}
 		if c, ok := find(v.q, v.q.SceneOf(v.i), *o.At); ok {
-			c.yaw = o.Yaw * math.Pi / 180
+			if c.yaw, c.size = o.Yaw*math.Pi/180, o.Size; o.At.In == quest.InBuild {
+				c, ok = s.inHome(p, v, o, c) // quest_film.go
+				return c, ok, true
+			}
 			return c, true, true
+		}
+		if o.At.In == quest.InBuild {
+			return at, false, true // it is still being found
 		}
 	}
 	return at, false, false
+}
+
+// walkerAt gives where the one who walks with a keeper is, as large as the step
+// has them.
+func (s *Server) walkerAt(p *player, v questView, who string) castPlace {
+	w := p.q.walk
+	c := castPlace{in: w.in, pos: w.pos, yaw: w.yaw}
+	for _, o := range v.s.People {
+		if o.Who == who {
+			c.size = o.Size
+		}
+	}
+	if t := &p.q.tour; t.key == w.key && t.stay > s.now {
+		c.clip = t.clip // quest_film.go
+	}
+	return c
 }
 
 // alongside gives the place of the n-th who walk along with a walker: on their
@@ -138,7 +160,7 @@ func (s *Server) peopleProps(p *player, v questView, pr *quest.Prop) (out []prot
 	}
 	o := v.s.People[i]
 	for n := 1; n <= len(pr.Spots) && !o.Gone; n++ {
-		e := proto.QuestProp{Quest: v.q.ID, Prop: pr.ID, Spot: n}
+		e := proto.QuestProp{Quest: v.q.ID, Prop: pr.ID, Spot: n, Look: grownLook(v, pr.ID)}
 		if o.At != nil {
 			if at, ok := s.brought(p, v.q, v.q.SceneOf(v.i), *o.At, n); ok && at.in == p.in {
 				e.Pos = at.at
@@ -146,6 +168,9 @@ func (s *Server) peopleProps(p *player, v questView, pr *quest.Prop) (out []prot
 			}
 		} else if t := p.q.people.behind[tailKey("", pr.ID, n)]; t != nil && p.q.people.in == p.in {
 			e.Pos, e.Yaw = t.pos, t.yaw
+			out = append(out, e)
+		} else if was, ok := p.q.props[questThing{v.q.ID, pr.ID, n}]; ok && t == nil {
+			e.Pos, e.Yaw = was.Pos, was.Yaw // it sets off after the keeper with the next tick
 			out = append(out, e)
 		}
 	}

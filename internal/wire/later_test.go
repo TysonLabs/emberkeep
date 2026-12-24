@@ -79,7 +79,7 @@ func small(id uint32) madelook.Look {
 // laterMessages are the messages of protocol 29, and those it added to.
 func laterMessages() []any {
 	j := quest.Journal{Following: "late_book", KnowsAll: true, Memories: []string{"warm"}}
-	j = j.With(quest.Entry{ID: "late_book", Step: "bring", Count: 1, Marks: []string{"book_1"}, Choices: []string{"which"}, Did: []string{"stamp"}})
+	j = j.With(quest.Entry{ID: "late_book", Step: "bring", Count: 1, Marks: []string{"book_1"}, Choices: []string{"which"}, Did: []string{"stamp"}, At: [3]int{1700, 260, 41}})
 	s := madelook.Shelf{Next: 3, Looks: []madelook.Look{small(1), small(2)}, Marks: []string{"bloomwarden"}}
 	s.Worn[progress.SwordShield] = 2
 	known, _ := codex.Known{Found: []string{"sword"}, Half: []string{"golden_arrow"}}.Tried("sprout_hop", 2)
@@ -89,7 +89,7 @@ func laterMessages() []any {
 		filled[proto.QuestAct](), filled[proto.TalkAct](), filled[proto.PropAct](), proto.Journal{Journal: j}, proto.Journal{},
 		filled[proto.QuestNote](), filled[proto.TalkOpened](), filled[proto.QuestReward](), filled[proto.QuestProp](),
 		filled[proto.CastAt](), filled[proto.QuestMarker](), proto.QuestMarker{}, filled[proto.SceneState](),
-		filled[proto.TalkAnswered](), filled[proto.QuestTold](),
+		filled[proto.TalkAnswered](), filled[proto.QuestTold](), filled[proto.UseLasting](),
 		filled[proto.PickTwist](), filled[proto.Outfit](), proto.Outfit{Who: 2}, filled[proto.UseCharm](), filled[proto.CharmUsed](),
 		proto.SaveLook{Look: small(0)}, filled[proto.LookAct](), proto.MadeLook{Who: 3, Look: small(9)},
 		proto.Looks{Shelf: s, Refused: true}, proto.Looks{},

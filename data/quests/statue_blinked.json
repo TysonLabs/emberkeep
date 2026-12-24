@@ -109,7 +109,7 @@
     {"id": "stare", "kind": "go", "objective": "Stand still on the star and stare.", "icon": "eye_open", "after": "you_blinked", "hints": {"nudge": "Do not press anything. This is the hard part.", "show": "Stand on the star. Hands off!"}, "go": {"to": {"in": "keep", "at": [0, -98, 288], "within": 2}, "still": 10}},
     {"id": "not_to_see", "kind": "talk", "objective": "Talk to the statue with the scarf.", "icon": "guardian_scarf", "marker": {"in": "keep", "at": [0, -98, 288]}, "hints": {"nudge": "The scarf wants to give you something.", "show": "Press the key on the star."}, "talk": {"who": "gate_guardian", "talk": "not_to_see"}}
   ],
-  "rewards": {"xp": 700, "weapon": "spear", "opens": ["psst_wind"]},
+  "rewards": {"xp": 80, "weapon": "spear", "opens": ["psst_wind"]},
   "memories": [
     {"id": "agreed_not_to_look", "name": "They Agreed Not to Look", "text": "A dragon went by on its toes. It was so worried about being seen that nobody mentioned it."}
   ]

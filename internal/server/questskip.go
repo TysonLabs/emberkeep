@@ -19,6 +19,16 @@ import (
 // in the middle of a quest. It gives where they stand. Step 0 is just before
 // the quest: it can be taken and is not, and they stand where they stood.
 func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
+	return s.skipToStep(who, book, id, n, false)
+}
+
+// SkipToStepOfAll does it for a keeper who did every other quest too, but for
+// those that need this one: the feast of quest 25 has everybody then.
+func (s *Server) SkipToStepOfAll(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
+	return s.skipToStep(who, book, id, n, true)
+}
+
+func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all bool) (at [3]float64, err error) {
 	if who < 1 || who > len(s.players) || s.players[who-1].here {
 		return at, fmt.Errorf("server: keeper %d is not one who is away", who)
 	}
@@ -54,8 +64,15 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 			}
 		}
 	}
+	if all {
+		for _, o := range book.Quests {
+			if o != q && !slices.Contains(before, o) && !slices.Contains(book.Before(o), q) {
+				before = append(before, o)
+			}
+		}
+	}
 	for _, o := range before {
-		j = j.With(quest.Entry{ID: o.ID, Done: true})
+		j = j.With(quest.Entry{ID: o.ID, Done: true, At: s.sampleHomes(who, o, len(o.Steps))})
 		for _, m := range o.Memories {
 			j, _ = j.Remember(m.ID)
 		}
@@ -86,7 +103,7 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 		p.journal, s.dirty = j, true
 		return p.pos, nil
 	}
-	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID})
+	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID, At: s.sampleHomes(who, q, n-1)})
 	j.Following = q.ID
 	p.journal, s.dirty = meetAll(j, &q.Steps[n-1]), true
 	if q.SceneOf(n-1) != "" { // by the way into its set piece
@@ -125,6 +142,21 @@ func (s *Server) standAt(p *player, at quest.Place) {
 	case at.In == quest.InHearth || at.In == quest.InScene || at.In == quest.InOwnLand:
 		x, z := s.home(p.number)
 		pos = physics.Spawn(s.world, x, z).Pos
+	case at.In == quest.InBuild:
+		e, _ := p.journal.Quest(p.journal.Following)
+		if e.At == ([3]int{}) {
+			return
+		}
+		// Before the sample's door or seat, and on the grass: not up a tree.
+		for k := range 13 {
+			at := cellMid(e.At)
+			at[0] += float64((k + 1) / 2 * (1 - 2*(k%2)))
+			at[2] += 18
+			pos = physics.Spawn(s.world, at[0], at[2]).Pos
+			if pos[1] <= float64(s.land.Ground(int(at[0]), int(at[2])))+2 {
+				break
+			}
+		}
 	default:
 		return
 	}
@@ -132,3 +164,8 @@ func (s *Server) standAt(p *player, at quest.Place) {
 	body.Free(s.world)
 	p.pos = body.Pos
 }
+
+// PlayBook has the server play the quests of a book and not the game's own:
+// for the robots, and for quests that are not offered yet. Call it before
+// anybody joins.
+func (s *Server) PlayBook(b *quest.Book) { s.quests = b }

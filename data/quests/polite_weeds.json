@@ -144,7 +144,7 @@
     {"id": "blanket", "kind": "talk", "objective": "Talk to the Gardener.", "icon": "gardener", "after": "keep_a_light", "hints": {"nudge": "The Gardener has something to tell you. Quietly.", "show": "Walk to the Gardener and press the key."}, "talk": {"who": "gardener", "talk": "blanket"}},
     {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "wet_floor", "marker": {"in": "keep", "at": [-160, 0, 10]}, "hints": {"nudge": "Watch the empty seat by the table!", "show": "Just sit and watch. The Gardener is nearly there."}, "scene": {"id": "hall_seat"}}
   ],
-  "rewards": {"xp": 300, "essence": 30, "weapon": "herb_satchel", "keepsake": "gardeners_boots", "seats": ["gardener"]},
+  "rewards": {"xp": 80, "essence": 30, "weapon": "herb_satchel", "keepsake": "gardeners_boots", "seats": ["gardener"]},
   "memories": [
     {"id": "please", "name": "Please", "text": "The weeds asked nicely, so the Gardener let them stay."},
     {"id": "best_blanket", "name": "The Best Blanket", "text": "A dragon came for our fire. It left with a blanket."}

@@ -85,7 +85,7 @@ func (g *game) planCopy() build.Copy {
 // counted, once for each change of the world: the preview asks in every
 // frame, and a full world takes 3 ms.
 func (g *game) rules(count bool) build.Rules {
-	r := build.Rules{May: g.may, KeepOut: g.bodies()}
+	r := build.Rules{May: g.may, KeepOut: g.bodies(), Has: g.opened}
 	if count {
 		if !g.counted {
 			var own func(x, z int) bool // all of a workshop's

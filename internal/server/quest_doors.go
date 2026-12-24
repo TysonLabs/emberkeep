@@ -152,8 +152,13 @@ func (s *Server) takeLink(p *player, c *questScene) {
 
 // putIn puts a keeper somewhere else in the set piece they are in.
 func (s *Server) putIn(p *player, c *questScene, at [3]float64, yaw float64) {
-	p.pos = s.onFloor(c.in, at, 4)
+	s.putAt(p, at, yaw)
+}
+
+// putAt puts a keeper somewhere else in the world they are in.
+func (s *Server) putAt(p *player, at [3]float64, yaw float64) {
+	p.pos = s.onFloor(p.in, at, 4)
 	p.prev, p.yaw = p.pos, yaw
 	p.settling, p.safeUntil = true, s.now+s.revive().Safe
-	s.tellIn(c.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellIn(p.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 }

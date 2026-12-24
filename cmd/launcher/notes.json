@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.5.0",
+    "date": "2027-01-02",
+    "title": "Who is under the mountain?",
+    "new": [
+      "Eight new quests, and the end of the big story! Who took the blankets? Who took the fire? You will find out.",
+      "The Giant Child wants to visit you. Build a house with a door, a light and a bed, and it comes in and touches the ceiling.",
+      "Put flowers by your window. The Gardener comes to judge them, with a very big nose.",
+      "Build a chair for a giant! The Captain has not sat down for three hundred years.",
+      "Follow a red thread down the well. A ball of wool rolls ahead of you and grows and grows.",
+      "Climb over the roofs of the Keep at dusk. Bounce on the washing! They are a giant's pants.",
+      "Help the giants find a lost song, one line each. Then something far below hums back.",
+      "Tiptoe past somebody very big, who is asleep. Shh!",
+      "Come to the feast! Everyone you helped is there, and every quest you did has something on the little tables.",
+      "Win a blanket cape, giant flowers to build with, a trophy stand, and your very own chair in the Great Hall."
+    ],
+    "better": [
+      "Every weapon is as good as the others now, so pick the one you like best.",
+      "The story takes a bit longer to make you strong. Dungeons are the quick way up!",
+      "Lots of words are easier to read."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 2.5.0 is protocol 31, so update both the game and the server. Worlds from 2.0 on open and carry forward. The last eight quests can be played alone or with up to three friends, and a friend may leave, or the game may be closed, at any step. Three of them look at what a player builds on their own land. The check is kind: a mud hut passes, and nothing is taken or changed. Nobody can fail, nobody is hurt and there is no fight in any of the eight. Quests give about a quarter of the experience they gave before; whoever has levels already keeps them. All 25 quests take a new reader about three and a half hours, by our guess."
+  },
+  {
     "version": "2.4.0",
     "date": "2026-12-31",
     "title": "The giants wake up!",

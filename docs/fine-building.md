@@ -58,7 +58,9 @@ bytes).
   `internal/fitting`. An entry says `id`, `piece`, `name`, `group` (its
   heading in the Library) and `mount` (`floor`, `wall`, `ceiling`, or
   `doorway` for what stands on the floor in the middle of an opening), and
-  may say `words`, more words that a search finds it by. No two have the same
+  may say `words`, more words that a search finds it by, and `earned`, the lasting
+  thing of a quest that has it (`quest.Lasting`): the server refuses it from who has not
+  got that yet (`build.NotEarned`), and the Library does not show it. No two have the same
   name, a group's entries stand together, and the file's order is the order
   they are shown in. `Catalogue.Groups` and `Catalogue.Search` give them to
   the Library, and `Spec.PictureTurn` the turn for its picture. The size, the
@@ -367,7 +369,7 @@ Emberkeep that saved it still opens it.
 
 From form 18 on, worlds carry forward again
 ([Architecture](architecture.md), "Saved worlds carry forward"). The save is
-form 20 now (#469), and a form 18 or 19 world is upgraded as it loads.
+form 21 now (#472), and a form 18, 19 or 20 world is upgraded as it loads.
 
 ## Who owns what
 

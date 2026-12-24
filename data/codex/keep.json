@@ -57,7 +57,7 @@
         "Hidden room",
         "Barracks Ward"
       ],
-      "summary": "Where the giants' quartermaster kept spare things for the barracks: chests, barrels and crates, behind a wall of cracked stone..",
+      "summary": "Where the giants' quartermaster kept spare things for the barracks: chests, barrels and crates, behind a wall of cracked stone.",
       "body": "Where the giants' quartermaster kept spare things for the barracks: chests, barrels and crates, behind a wall of cracked stone.",
       "unlock": {
         "type": "find_secret",
@@ -99,7 +99,7 @@
         "Hidden room",
         "Library Ward"
       ],
-      "summary": "A quiet room of giant books behind a cracked wall, where the giants' children learned to read..",
+      "summary": "A quiet room of giant books behind a cracked wall, where the giants' children learned to read.",
       "body": "A quiet room of giant books behind a cracked wall, where the giants' children learned to read.",
       "unlock": {
         "type": "find_secret",
@@ -202,9 +202,9 @@
       "icon": "book",
       "chips": [
         "Hidden room",
-        "the middle ward"
+        "Middle Ward"
       ],
-      "summary": "A scribe's cell of books inside the middle ward's west tower, opened by a lever behind a banner..",
+      "summary": "A scribe's cell of books inside the middle ward's west tower, opened by a lever behind a banner.",
       "body": "A scribe's cell of books inside the middle ward's west tower, opened by a lever behind a banner.",
       "unlock": {
         "type": "find_secret",
@@ -213,7 +213,7 @@
       "locked_hint": "A banner on the middle ward hangs over something.",
       "locked_chips": [
         "Hidden room",
-        "the middle ward"
+        "Middle Ward"
       ],
       "order": 10
     },
@@ -223,7 +223,7 @@
       "icon": "flame",
       "chips": [
         "Hidden room",
-        "the middle ward"
+        "Middle Ward"
       ],
       "summary": "A shrine of embers inside the middle ward's east tower.",
       "body": "A shrine of embers inside the middle ward's east tower. Mist breathes out of its cracked wall, and the embers still glow.",
@@ -234,7 +234,7 @@
       "locked_hint": "Mist breathes from a wall of the middle ward.",
       "locked_chips": [
         "Hidden room",
-        "the middle ward"
+        "Middle Ward"
       ],
       "order": 11
     },
@@ -244,9 +244,9 @@
       "icon": "trophy",
       "chips": [
         "Hidden room",
-        "the middle ward"
+        "Middle Ward"
       ],
-      "summary": "A giant child hid their toy chests here, in the middle ward's north-west tower, behind a wall of cracked stone..",
+      "summary": "A giant child hid their toy chests here, in the middle ward's north-west tower, behind a wall of cracked stone.",
       "body": "A giant child hid their toy chests here, in the middle ward's north-west tower, behind a wall of cracked stone.",
       "unlock": {
         "type": "find_secret",
@@ -255,7 +255,7 @@
       "locked_hint": "Look for cracked stones high on the middle ward.",
       "locked_chips": [
         "Hidden room",
-        "the middle ward"
+        "Middle Ward"
       ],
       "order": 12
     },

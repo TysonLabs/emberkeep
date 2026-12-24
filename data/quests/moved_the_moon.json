@@ -104,7 +104,7 @@
     {"id": "stuck_star", "kind": "talk", "objective": "Talk to the Stargazer.", "icon": "storm_rod", "hints": {"nudge": "Something in that telescope is knocking to get out.", "show": "Go to the slippers and press the key."}, "talk": {"who": "stargazer", "talk": "stuck_star"}},
     {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Mind out, this one does not look where it is going!", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 600, "weapon": "storm_rod", "opens": ["star_map"], "seats": ["stargazer"]},
+  "rewards": {"xp": 70, "weapon": "storm_rod", "opens": ["star_map"], "seats": ["stargazer"]},
   "memories": [
     {"id": "only_one_holding", "name": "The Only One Holding Something", "text": "In the stars there is a dragon. It is holding something small, with great care."}
   ]

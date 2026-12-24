@@ -22,7 +22,7 @@
       {"id": "big_wind_up", "level": 6, "name": "Big Wind-Up", "note": "Hold it for three clicks, then let go!",
         "clip": "crossbow-windup", "self": true, "around": {"radius_blocks": 1.5}, "harm": 0, "wait_s": 12,
         "held": {"most_s": 1.2, "every_s": 0.6, "walk_share": 0.5, "grow_blocks": 0.3, "grow_to_blocks": 2.7},
-        "own": {"wind_up": {"harms": [14, 28, 48], "speed_blocks_s": 34, "range_blocks": 24, "width_blocks": 1.5, "wider_blocks": 0.25, "assist_deg": 14}}},
+        "own": {"wind_up": {"harms": [14, 26, 42], "speed_blocks_s": 34, "range_blocks": 24, "width_blocks": 1.5, "wider_blocks": 0.25, "assist_deg": 14}}},
       {"id": "everything_at_once", "level": 8, "name": "Everything at Once", "note": "Fire the whole cupboard!",
         "clip": "crossbow-cupboard", "harm": 5, "wait_s": 18,
         "spot": {"fan": {"reach_blocks": 10, "arc_deg": 60}, "seconds": 2.2, "every_seconds": 0.2, "heal": 0}}

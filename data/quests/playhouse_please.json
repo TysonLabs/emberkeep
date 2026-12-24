@@ -1,0 +1,59 @@
+{
+  "$schema_version": 1,
+  "note": "Script: docs/quests/scripts/18-playhouse_please.md. A gap is a way in, and so is a door: way_in. The visitor is a scene in the world, at the door of the room that was found. The Child stands there at a small part of its size, for it remembers being small. The tour goes to the light, the bed and the window, and the Child tries each; a room with no window has no such stop.",
+  "id": "playhouse_please",
+  "name": "A Playhouse, Please",
+  "chapter": "room",
+  "order": 1,
+  "giver": "giant_child",
+  "icon": "room_small",
+  "needs": {"quests": ["hide_and_seek"]},
+  "props": [
+    {"id": "paper_boat", "name": "a paper boat", "model": "paper_boat_letter", "spots": [{"place": {"in": "hearth", "at": [8, 0, 4]}}]},
+    {"id": "drawing", "name": "the Child's drawing", "model": "drawing_of_you", "spots": [{"place": {"in": "build", "id": "door", "at": [2, 0, 1]}}]}
+  ],
+  "talks": [
+    {"id": "boat", "lines": [
+      {"who": "pip", "text": "It is a letter! \"Please can I have a house where I can touch the ceiling?\""},
+      {"who": "pip", "text": "\"I am good at being quiet, love from me. P for please, S for also please.\""},
+      {"who": "pip", "text": "Press the Library key for doors, lamps and beds. They are all free, and you can never run out.", "more": true},
+      {"who": "pip", "text": "It can be a hut, a cave or a castle. The Child is not fussy, only excited.", "more": true}
+    ]},
+    {"id": "playhouse_one", "lines": [{"who": "pip", "text": "One done! I can already feel the wind being kept out."}]},
+    {"id": "playhouse_two", "lines": [{"who": "pip", "text": "That is nearly a house. I have lived in worse, and it was a lantern."}]},
+    {"id": "playhouse", "lines": [{"who": "pip", "text": "Quick, look busy, I can hear skipping!"}]},
+    {"id": "visitor_gone", "lines": [{"who": "giant_child", "text": "It was HERE. I am standing in it, and I am wiping my feet."}]},
+    {"id": "visitor", "lines": [
+      {"who": "giant_child", "text": "I am remembering being small. You have to do your knees first."}
+    ], "choices": [
+      {"id": "come_in", "text": "Come in!", "then": "visitor_come_in"},
+      {"id": "wipe_your_feet", "text": "Wipe your feet!", "then": "visitor_wipe_your_feet"}
+    ]},
+    {"id": "visitor_come_in", "lines": [{"who": "giant_child", "text": "I am in! I am INSIDE a house, and it goes all the way round me!"}]},
+    {"id": "visitor_wipe_your_feet", "lines": [{"who": "giant_child", "text": "I wiped them on the way here. On the hill."}]},
+    {"id": "tour_light", "lines": [{"who": "giant_child", "text": "You have a small sun, and you keep it indoors."}]},
+    {"id": "tour_bed", "lines": [{"who": "giant_child", "text": "It is nearly my size! My feet are having a different bed."}]},
+    {"id": "tour_hole", "lines": [{"who": "giant_child", "text": "You have a hole for looking out, and it is also good for soup."}]},
+    {"id": "tour", "lines": [{"who": "giant_child", "text": "I touched the ceiling, and I touched it again! It is still there!"}]},
+    {"id": "picture", "lines": [
+      {"who": "giant_child", "text": "I drew you. That is me, but the paper ran out at my knees."}
+    ], "choices": [
+      {"id": "on_the_wall", "text": "I will put it on the wall.", "then": "picture_on_the_wall"},
+      {"id": "come_again", "text": "Will you come again?", "then": "picture_come_again"}
+    ]},
+    {"id": "picture_on_the_wall", "lines": [{"who": "giant_child", "text": "Put it low down. That is where the best people look."}]},
+    {"id": "picture_come_again", "lines": [{"who": "giant_child", "text": "Yes, tomorrow! Or in a hundred years, I am not good at when."}]},
+    {"id": "picture_end", "lines": [{"who": "pip", "text": "I am in the picture! I am the yellow scribble that looks brave."}]}
+  ],
+  "steps": [
+    {"id": "boat", "kind": "use", "objective": "Open the paper boat by your fire.", "icon": "paper_boat", "after": "boat", "hints": {"nudge": "Something big and folded is standing by our fire.", "show": "Go home to your fire and press the key at the boat."}, "use": {"prop": "paper_boat", "count": 1}},
+    {"id": "playhouse", "kind": "build", "objective": "Build a room: door, light, bed.", "icon": "room_small", "after": "playhouse", "hints": {"nudge": "Look at the pictures. Which one is still empty?", "show": "Four walls, a roof, and a gap to walk in!"}, "build": {"checks": [{"what": "way_in", "count": 4}, {"what": "light", "count": 1}, {"what": "bed", "count": 1}]}, "says": [{"talk": "playhouse_one", "on": "count", "n": 1}, {"talk": "playhouse_two", "on": "count", "n": 2}]},
+    {"id": "visitor", "kind": "scene", "objective": "Say hello to your visitor.", "icon": "child_small", "marker": {"in": "build", "id": "door"}, "after": "visitor", "hints": {"nudge": "Somebody is knocking. Politely, for once.", "show": "Go to the door of your house and press the key."}, "scene": {"id": "child_visits", "at": {"in": "build", "id": "door"}, "seconds": 12}, "says": [{"talk": "visitor_gone", "on": "gone"}], "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "yaw": 270, "size": 0.3}]},
+    {"id": "tour", "kind": "follow", "objective": "Show the Child round your house.", "icon": "child_ceiling", "after": "tour", "hints": {"nudge": "Walk round. The Child will follow.", "show": "Go and stand by the bed."}, "follow": {"who": "giant_child", "path": [{"in": "build", "id": "door"}, {"in": "build", "id": "light"}, {"in": "build", "id": "bed"}, {"in": "build", "id": "window"}]}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "yaw": 270, "size": 0.3}], "says": [{"talk": "tour_light", "on": "count", "n": 2}, {"talk": "tour_bed", "on": "count", "n": 3}, {"talk": "tour_hole", "on": "count", "n": 4}]},
+    {"id": "picture", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "drawing", "after": "picture_end", "hints": {"nudge": "The Child is hiding something behind its back.", "show": "Walk over and press the key."}, "talk": {"who": "giant_child", "talk": "picture"}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "yaw": 270, "size": 0.3}]}
+  ],
+  "rewards": {"xp": 25, "opens": ["toy_marble", "toy_paper_boat", "rag_mouse", "childs_drawing", "child_visits"]},
+  "memories": [
+    {"id": "remembering_being_small", "name": "Remembering Being Small", "text": "You have to do your knees first."}
+  ]
+}

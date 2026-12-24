@@ -182,8 +182,8 @@ func TestGreatAxeThirdHelping(t *testing.T) {
 		t.Errorf("the first scoop took %d, want 10", got)
 	}
 	pass(r.Server, 0.46)
-	if a, b := hurtBy(b), r.axeLacks(r.ann); a != 20 || b != 90-60 {
-		t.Errorf("both scoops took %d and Ann still lacks %d, want 20 and 30", a, b)
+	if a, b := hurtBy(b), r.axeLacks(r.ann); a != 20 || b != 90-72 {
+		t.Errorf("both scoops took %d and Ann still lacks %d, want 20 and 18", a, b)
 	}
 	pass(r.Server, 2)
 	if got := hurtBy(b); got != 20 {

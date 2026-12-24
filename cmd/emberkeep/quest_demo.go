@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake", "cape"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -264,6 +264,15 @@ func showQuestScreen(g *game, what string) error {
 		j.Opens = slices.Clone(quest.Lasting)
 		g.questHears(proto.Journal{Journal: j})
 		q.done, q.doneLeft = objective{}, 0
+	case "cape": // on the player and three friends, one of them seen from behind (quest_cape.go)
+		j := q.journal
+		j.Opens = []string{quest.BlanketCape}
+		g.questHears(proto.Journal{Journal: j})
+		for i, name := range []string{"Bob", "Cy", "Di"} {
+			yaw := math.Atan2(float64(fz), float64(fx)) + []float64{0, math.Pi / 2, math.Pi}[i]
+			g.hear([]proto.Event{proto.Player{Who: me + 1 + i, Name: name, Pos: ahead(5, float64(i-1)*2.5), Yaw: yaw},
+				proto.Outfit{Who: me + 1 + i, Keepsakes: []string{quest.BlanketCape}}})
+		}
 	case "told": // the ring of light over the Keep (quest_told.go)
 		q.book, q.age = quest.Written(), 5
 		g.hearTold(proto.QuestTold{Who: 2, Quest: "forgotten_song", Step: "bell_rings", At: 1})

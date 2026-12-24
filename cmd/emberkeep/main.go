@@ -867,7 +867,7 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if g.flying || g.third {
 		return nil
 	}
-	if g.mode != fighting {
+	if !g.weaponOut() {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model], g.inHand())
@@ -913,12 +913,14 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	main, off := held(&models[g.model], g.mode == fighting && !g.echoing(me), g.inHand())
+	main, off := held(&models[g.model], g.weaponOut() && !g.echoing(me), g.inHand())
 	var made weaponMade
 	if m, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim); own && (main != nil || off != nil) {
 		made, main, off = m, m.main, m.off // #469
 	}
+	cape, lift := g.capeOf(me, math.Hypot(g.player.Vel[0], g.player.Vel[2])) // quest_cape.go
 	return &figure.Figure{
+		Cape: cape, CapeLift: lift,
 		Worn:  made.worn,
 		Prop:  made.prop,
 		Model: &models[g.model],
@@ -971,7 +973,7 @@ func (g *game) controlHelp() string {
 		if g.mode == building {
 			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 		}
-		return "Mouse turn   Left attack   1-8 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
 	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 }
@@ -1060,7 +1062,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Forward: float64(forward),
 		Right:   float64(right),
 		Yaw:     float64(g.facing),
-		Jump:    rl.IsKeyDown(rl.KeySpace),
+		Jump:    rl.IsKeyDown(rl.KeySpace) && !g.quietStep(), // quest_table.go
 		Sprint:  fast,
 		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
 	}
@@ -1116,6 +1118,7 @@ func (g *game) tick(in physics.Input) {
 		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
 	}
 	in.Solids = g.solids() // the raised things a skill put up (#480)
+	in = g.overWay(in)     // washing that bounces, and a roof to slide (quest_roofs.go)
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
@@ -1205,7 +1208,7 @@ func (g *game) animate(dt float64) {
 		Ground:  g.player.OnGround,
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
-		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
+		Ready:   g.weaponOut(), // the weapon is out: the body takes the Ready stance
 		Rest:    g.rest(),
 		Facing:  g.turned, // a turn where it stands keeps the feet planted
 		// The leans follow the body's own change of speed (#235).
@@ -1385,6 +1388,9 @@ func (g *game) reachable() bool {
 // aimed at; in third person a left press on a slot of the build bar picks
 // that block.
 func (g *game) work(sc *scene, captured bool, dt float32) {
+	if g.quests.tiptoe.on {
+		return // nobody fights here (quest_table.go)
+	}
 	if g.mode == fighting {
 		g.fightWork(sc, captured, dt)
 		return
@@ -2404,6 +2410,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(pieceLoad.report())
+				fmt.Print(sc.quest.dragon.report()) // #473
 				fmt.Print(fineTotal.report(sc.detail))
 				fmt.Print(sc.life.report())
 				fmt.Print(worked.report())
@@ -2437,7 +2444,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
-		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...) // quest_march.go
+		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)  // quest_march.go
+		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...) // quest_newts.go
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
@@ -2525,6 +2533,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.questModal() {
 				sc.drawObjective(g) // a talk stands where the bar is
+			} else if g.quests.tiptoe.on {
+				sc.drawObjective(g) // nobody fights here, and nobody is hurt (quest_table.go)
 			} else if g.mode == fighting {
 				sc.drawObjective(g) // #464, over what is at the top left
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
@@ -2699,12 +2709,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 
 		help := g.controlHelp()
-		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a slot   R brush size   C chip pieces off   B fighting mode"
+		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
 		if g.third {
-			tools = "Left click break   Right click place   1-8 or wheel pick a slot   R brush size   C chip pieces off   B fighting mode"
+			tools = "Left click break   Right click place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
 		}
 		if g.mode == fighting {
-			tools = "Left click swing   1 aim the shield slam (hold 1 and let go to use it): left click uses it, right click or Esc cancels   B build mode"
+			tools = "Left click attack   1-4 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   B build mode"
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"

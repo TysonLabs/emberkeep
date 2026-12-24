@@ -21,12 +21,14 @@ import (
 var (
 	startQuest     string
 	startQuestStep int
+	startQuestAll  bool
 )
 
 // questFlags adds the flags.
 func questFlags() {
 	flag.StringVar(&startQuest, "quest", "", "start on this quest (data/quests/<id>.json), with the quests before it done, on the game's own server: for playtests and pictures (#465)")
 	flag.IntVar(&startQuestStep, "quest-step", 1, "with -quest: the step to start on, from 1")
+	flag.BoolVar(&startQuestAll, "quest-all", false, "with -quest: every other quest that can be done by then is done too, for the feast of quest 25 with everybody at the table")
 }
 
 // checkQuestFlags says what is wrong with the flags, before a window opens.
@@ -34,6 +36,9 @@ func checkQuestFlags(join string) error {
 	if startQuest == "" {
 		if startQuestStep != 1 {
 			return errors.New("-quest-step needs -quest")
+		}
+		if startQuestAll {
+			return errors.New("-quest-all needs -quest")
 		}
 		return nil
 	}
@@ -61,7 +66,11 @@ func skipToQuest(s *server.Server, h proto.Hello, book *quest.Book) error {
 		return err
 	}
 	s.Leave(who)
-	at, err := s.SkipToStep(who, book, startQuest, startQuestStep)
+	skip := s.SkipToStep
+	if startQuestAll {
+		skip = s.SkipToStepOfAll
+	}
+	at, err := skip(who, book, startQuest, startQuestStep)
 	if err == nil && startAtWelcome && math.IsNaN(startY) {
 		startY = at[1]
 	}

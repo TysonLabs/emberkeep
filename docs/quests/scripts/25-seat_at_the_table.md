@@ -23,7 +23,7 @@
 | The Cook's brazier | The soup kitchen in the south-west tower, (-112, 204), height 20 | Walked |
 | The stair lantern | (-16, 131) | Walked |
 | The Hall at supper | The Great Hall as a scene, as in every household quest, and now with all of its lights on | The hall is walked, height 64 |
-| The keeper's chair | At the head of the long table, beside the Old Keeper's place | In the scene |
+| The keeper's chair | At the head of the hall, beside the Old Keeper, who has gone to sit there | In the scene |
 
 ## Props
 
@@ -57,7 +57,7 @@ Only for a keeper who has not done quest 13.
 
 After the talk:
 
-> **The Cook:** Everybody is coming. Help me get it up the stairs, and do not let it look out of the window.
+> **The Cook:** Everybody is coming. Help me get it upstairs, and do not let it look out of windows.
 
 - **Hint 1:** "Follow the smell. I am sorry."
 - **Hint 2:** "Up one floor in the round tower. Press the key at the Cook." The marker stands there.
@@ -65,13 +65,13 @@ After the talk:
 ### 3. Mind the soup
 
 - **Kind:** `carry` · **Icon:** `tureen_wheels` · **Where:** from the tower's door to the stair lantern
-- **Objective:** Push the soup to the great stair.
+- **Objective:** Pull the soup to the great stair.
 - **What happens:** the tureen is on wheels, and it sloshes. Turn slowly and it stays in. Turn fast and one drop goes over the side, and where it lands a small flower grows, or a small stone moves away. Nothing is ever lost: the Cook says there is more.
 
 > **Pip:** It winked at me. The soup winked.
 
-- **Hint 1:** "Push it along the path, nice and slowly."
-- **Hint 2:** "The lantern is that way. Just keep pushing." Embers lead there, and the tureen rolls by itself if you hold the key.
+- **Hint 1:** "Press the key at the soup, then walk. Nice and slowly."
+- **Hint 2:** "The lantern is that way. Just keep pulling." Embers lead there, and the tureen rolls by itself if you hold the key.
 
 ### 4. Everyone
 
@@ -86,7 +86,7 @@ After the talk:
 
 ### 5. Round the table
 
-- **Kind:** `go` · **Icon:** `table_round` · **Where:** the long table
+- **Kind:** `use` · **Icon:** `table_round` · **Where:** the long table
 - **Objective:** Say hello to 5 friends.
 - **What happens:** walk along the table, on it or by it. Everyone with a glow has a line. Everything on the table is from something you did (see the list below). Any five are enough, and a keeper who wants to can say hello to all of them.
 
@@ -96,9 +96,10 @@ After the talk:
 ### 6. The soup
 
 - **Kind:** `choose` · **Icon:** `soup_bowl` · **Where:** the table
-- **Objective:** Taste the soup with everybody.
+- **Objective:** Taste the soup with your friends.
 - **What happens:** all the spoons go up. All the spoons go down. A very long silence. Somewhere a chair creaks.
 
+> **Pip:** All together. One, two, three!
 > **You:** "It is still awful." / "It is warm." / "Is there any bread?"
 > **The Cook** *(awful)*: It IS! What a relief, I thought it was only me.
 > **The Cook** *(warm)*: It is, isn't it? I think that is what I was going for.
@@ -119,7 +120,8 @@ Everybody laughs, and passes the bread. The Old Keeper has a second bowl.
 > **The Gardener:** How funny. I asked somebody, too.
 > **The Smith:** SO DID I!
 > **The Captain:** I gave it as an order. I regret the tone.
-> **The Librarian:** I wrote it down. "Asked somebody." I did not write down whom.
+> **The Librarian:** I wrote it down. "Asked somebody."
+> **The Librarian:** I did not write down whom.
 > **The Giant Child:** I asked HIM.
 
 One by one, they all turn to the end of the table. The Old Keeper is looking at his soup. His lantern stands beside him. Its handle is worn quite thin.
@@ -137,7 +139,7 @@ It is quite small, and quite quiet. After a moment the Old Keeper takes his lant
 
 - **Kind:** `use` · **Icon:** `chair_keeper` · **Where:** beside the Old Keeper
 - **Objective:** Sit down.
-- **What happens:** the giants shuffle up. The Quartermaster counts the places again, and gets it exactly right. Between the Old Keeper and the wall is one chair, just your size. It has been dusted every day for three hundred years. A brick stands in front of
+- **What happens:** the giants shuffle up. The Quartermaster counts the places again, and gets it exactly right. The Old Keeper has gone to the head of the hall, and beside him is one chair, just your size. It has been dusted every day for three hundred years. A brick stands in front of
   it for a step. Your own colours are on the cushion.
 
 There is no other marker, and no hurry. The game waits until you sit.
@@ -163,6 +165,10 @@ There is no other marker, and no hurry. The game waits until you sit.
 
 ## What each quest puts on the table
 
+The giants' tables are higher than a keeper, so these things stand on small tables of a keeper's height, in two rows along the
+carpet: quests 1 to 12 on the left from the door, 13 to 23 on the right. A keeper sees all of them from the door. The banner, the parade flag and the
+Guardian stand on the floor between them.
+
 Each done quest adds its thing. If it is not done, nothing is empty and nothing is said about it. The six household giants are always there.
 
 | Quest | On the table, or in the room | A line, for a keeper who goes and looks |
@@ -171,16 +177,16 @@ Each done quest adds its thing. If it is not done, nothing is empty and nothing 
 | 2 | One small hat on every giant's head | **The Gardener:** Do not shoot mine. It is holding my head on. |
 | 3 | A pot by the fire, with a sad spoon in the smoke | **The Cook:** Who burned this? It has real talent. |
 | 4 | The straw dummy, in a chair, with a scarf | **Pip:** The dummy is much better. It has asked for seconds. |
-| 5 | The party banner on the wall | **The Captain:** Four people, one bramble. I read the report twice. |
+| 5 | The party banner on the wall | **The Captain:** Four jobs, one bramble. I read the report twice. |
 | 6 | The Polite Weed, in a vase | **The Polite Weed:** Would it be all right if I stayed for pudding? |
 | 7 | A book, propping up a dish | **The Librarian:** You still owe me a mountain. Take your time. |
 | 8 | Very, very large spoons | **The Smith:** EVERYBODY HAS ONE! EVEN THE FORKS ARE SPOONS! |
 | 9 | The parade creatures, in a line along the wall | **The Captain:** I invited the whole parade. They all wiped their feet. |
-| 10 | Milk, in a small cup and in a bucket | **The Giant Child:** I hid for a whole minute and FOUR people found me! |
+| 10 | Milk, in a small cup and in a bucket | **The Giant Child:** I hid for a whole minute and then EVERYBODY found me! |
 | 11 | A sock, on the bread | **The Bell-Ringer:** The bread is lovely, dear, but it is a little woolly. |
 | 12 | Two shy faces at the window. They come in | **The Ghost:** We brought a cake. He paid for it! |
 | 13 | The carrot, the onion and the pepper, with towels | **The Cook:** They came back to see themselves in it. |
-| 14 | The sproutling family, in a teapot | **The Quartermaster:** Fourteen guests, and fourteen chairs. I may cry. |
+| 14 | The sproutling family, in a teapot | **The Quartermaster:** Every single guest has a chair. I may cry. |
 | 15 | One table leg that no longer wobbles | **The Mason:** Lovely room. It wants knocking through. |
 | 16 | Stars, under the roof | **The Stargazer:** I stayed up for this. I saw the evening! |
 | 17 | Two small stone faces by the door | **The Guardian with the Scarf:** Psst. We are guests, but do not look, we are statues. |

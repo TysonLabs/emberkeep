@@ -99,7 +99,7 @@ func (s *Server) startTalk(p *player, who string) bool {
 		return false
 	}
 	at, ok := s.castAt(p, who)
-	if !ok || !isNear(p.pos, at.pos, questTalkReach) {
+	if !ok || !isNear(p.pos, at.pos, questTalkReach) && !s.atTalk(p, who) {
 		return false
 	}
 	open := func(q *quest.Quest, id string) bool {
@@ -126,6 +126,20 @@ func (s *Server) startTalk(p *player, who string) bool {
 		}
 	}
 	return false
+}
+
+// atTalk says whether a keeper is at the gold mark of a talk step with one who
+// is too large to stand there: a hat on the grass, and its giant behind a hill.
+func (s *Server) atTalk(p *player, who string) bool {
+	v, ok := s.current(p)
+	if !ok {
+		return false
+	}
+	if _, w := stepTalk(v.s); w != who || v.s.Marker == nil || !p.isWhere(v) {
+		return false
+	}
+	at, ok := s.questPlace(p, v.q, v.q.SceneOf(v.i), *v.s.Marker)
+	return ok && at.in == p.in && isNear(p.pos, at.at, questTalkReach)
 }
 
 // endTalk ends the talk that is open, with an answer or without. Anything
@@ -164,6 +178,13 @@ func (s *Server) endTalk(p *player, r proto.TalkAct) {
 		}
 	}
 	if v, ok := s.ownView(p, q.ID); ok {
+		// Of steps in any order it is the one this talk is of (#473).
+		for _, o := range v.open() {
+			if id, _ := stepTalk(o.s); id == t.talk {
+				v = o
+				break
+			}
+		}
 		s.apply(p, p, v, did)
 	}
 }

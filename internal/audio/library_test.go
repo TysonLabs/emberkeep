@@ -120,7 +120,11 @@ func TestTheLibraryMakesWhatMattersFirstAndNeverWaits(t *testing.T) {
 	if got[0] == "hits.b 0" {
 		got = got[1:]
 	}
-	if want := "music.calm 0,hits.a 0,hits.a 1,hits.a 2,hits.b"; !strings.HasPrefix(strings.Join(got, ","), want) {
+	want := "music.calm 0,hits.a 0,hits.a 1,hits.a 2,hits.b"
+	if got[0] == "hits.a 0" { // on its way before the music was asked for
+		want = "hits.a 0,music.calm 0,hits.a 1,hits.a 2,hits.b"
+	}
+	if !strings.HasPrefix(strings.Join(got, ","), want) {
 		t.Errorf("made in the order %v, want %s", m.made, want)
 	}
 	if n := m.count(); n != 7 {

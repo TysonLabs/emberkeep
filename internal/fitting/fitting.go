@@ -52,6 +52,9 @@ type Spec struct {
 	Words []string // what else a player may search for, in small letters
 	// Size and Anchor are the piece's own, in voxels.
 	Size, Anchor [3]int
+	// Earned is the lasting thing (quest.Rewards.Opens) that lets a keeper put
+	// it down, "" for one that everybody has.
+	Earned string
 }
 
 // Catalogue is every kind of fitting, in the Build Library's order.
@@ -95,12 +98,13 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 	var file struct {
 		Version  int `json:"$schema_version"`
 		Fittings []struct {
-			ID    int    `json:"id"`
-			Piece string `json:"piece"`
-			Name  string `json:"name"`
-			Group string `json:"group"`
-			Mount Mount  `json:"mount"`
-			Words string `json:"words,omitempty"`
+			ID     int    `json:"id"`
+			Piece  string `json:"piece"`
+			Name   string `json:"name"`
+			Group  string `json:"group"`
+			Mount  Mount  `json:"mount"`
+			Words  string `json:"words,omitempty"`
+			Earned string `json:"earned,omitempty"`
 		} `json:"fittings"`
 	}
 	if err := strictjson.Decode(b, &file); err != nil {
@@ -115,7 +119,7 @@ func Read(b []byte, piece func(name string) ([]byte, error)) (*Catalogue, error)
 		if f.ID < 1 || f.ID >= int(world.FittingEnd) {
 			return bad("id %d is not 1 to %d", f.ID, world.FittingEnd-1)
 		}
-		s := Spec{ID: world.FittingID(f.ID), Piece: f.Piece, Name: f.Name, Group: f.Group, Mount: f.Mount, Words: strings.Fields(strings.ToLower(f.Words))}
+		s := Spec{ID: world.FittingID(f.ID), Piece: f.Piece, Name: f.Name, Group: f.Group, Mount: f.Mount, Words: strings.Fields(strings.ToLower(f.Words)), Earned: f.Earned}
 		if _, twice := c.byID[s.ID]; twice {
 			return bad("id %d is there twice", f.ID)
 		}

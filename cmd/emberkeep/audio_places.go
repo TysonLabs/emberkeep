@@ -276,6 +276,7 @@ func (d *director) placeSounds(g *game, sc *scene, dt float64) []string {
 		d.bell(g)
 	}
 	d.hearLasting(g)
+	d.hearCues(g) // quest_cues.go
 	if g.guide.board && !p.board && !d.first {
 		d.here("keep.board_open")
 	}

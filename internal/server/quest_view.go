@@ -38,6 +38,16 @@ func (s *Server) tellQuests(p *player) {
 
 func (s *Server) tellThings(p *player) {
 	now := map[questThing]proto.QuestProp{}
+	tell := func(e proto.QuestProp) {
+		t := questThing{e.Quest, e.Prop, e.Spot}
+		now[t] = e
+		if was, ok := p.q.props[t]; !ok || was != e {
+			p.out = append(p.out, e)
+		}
+	}
+	for _, e := range s.ownSeats(p) { // quest_feast.go
+		tell(e)
+	}
 	said := ""
 	for _, v := range s.views(p) {
 		if v.q.ID == said {
@@ -52,10 +62,7 @@ func (s *Server) tellThings(p *player) {
 					e.Pos = o.Pos
 				}
 			}
-			now[t] = e
-			if p.q.props[t] != e {
-				p.out = append(p.out, e)
-			}
+			tell(e)
 		}
 	}
 	var gone []questThing
@@ -78,7 +85,7 @@ func (s *Server) tellCast(p *player) {
 		c, ok := s.castAt(p, m.ID)
 		e := proto.CastAt{Who: m.ID}
 		if ok && c.in == p.in && !s.fightsHere(p, m) {
-			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
+			e.Shown, e.Pos, e.Yaw, e.Size, e.Clip = true, c.pos, c.yaw, c.size, c.clip
 			if scene := p.q.scene; scene != nil && scene.stage.Seats {
 				e.Clip = s.atSupper(p, m) // quest_seats.go
 			} else if scene != nil && m.Seat > 0 {
@@ -134,10 +141,13 @@ func (s *Server) tellCast(p *player) {
 func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 	m := proto.QuestMarker{Quest: v.q.ID, Step: v.e.Step}
 	put := func(at questSpot, ok bool) {
-		if ok && at.in == p.in && len(m.Marks) < proto.MaxMarkers {
+		if ok && at.in == p.in && len(m.Marks) < proto.MaxMarkers && !slices.Contains(m.Marks, at.at) {
 			m.Marks = append(m.Marks, at.at)
 			m.Within = max(m.Within, at.reach)
 		}
+	}
+	if p.q.scene != nil && p.q.scene.supper {
+		return m
 	}
 	scene := v.q.SceneOf(v.i)
 	inIt := p.q.scene != nil && p.q.scene.quest == v.q.ID && p.q.scene.id == scene
@@ -222,6 +232,8 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 		if len(m.Marks) == 0 {
 			put(s.fightPlace(p, v))
 		}
+	case v.s.Scene != nil && v.s.Scene.At != nil:
+		place(*v.s.Scene.At)
 	case v.s.Scene != nil && inIt:
 		if at, ok := s.supperMark(p); ok {
 			put(at, true)
@@ -230,6 +242,14 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 		// Where the one who comes will be, also before they are there.
 		if c, ok := p.q.scene.stage.Comes(); ok {
 			put(questSpot{in: p.in, at: c.At, reach: quest.DefaultWithin}, true)
+			break
+		}
+		// Else what there is to look at.
+		for _, l := range v.s.Look {
+			if at, ok := s.questPlace(p, v.q, scene, l); ok {
+				at.at = s.onFloor(at.in, at.at, 6) // the camera looks over it
+				put(at, true)
+			}
 		}
 	case v.s.Build != nil:
 		place(quest.Place{In: quest.InOwnLand})

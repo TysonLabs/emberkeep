@@ -25,8 +25,9 @@ they name (`internal/worldgen/household_test.go`).
 - **A thing carried on is a new prop**, put where the keeper has it: the note at the Hall's table (`passed_note`), the signed note at the
   stair lantern (`signed_note`), the mouse in its hammock (`found_mouse`). The books are caught as `runaway_book`, then wait by
   the shelves as six props, one for each picture.
-- **Chosen here, not in the scripts, for the playtest and #475:** the XP; where the last two books, the shelves, the painted hands, the stone statues
+- **Chosen here, not in the scripts, for the playtest:** where the last two books, the shelves, the painted hands, the stone statues
   and the sling's parts are; who is on the Spire's stair; the places inside a scene.
+  The XP is chosen by the budget of all quests ([Balance](../balance.md), #475).
 
 ## The set pieces
 

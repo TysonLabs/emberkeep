@@ -101,7 +101,7 @@
     {"id": "worst_player", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "giant_child", "after": "worst_player_after", "hints": {"nudge": "It wants to tell you a secret.", "show": "Go back to the brazier and press the key."}, "talk": {"who": "giant_child", "talk": "worst_player_talk"}},
     {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [20.5, 11, 43.5]}, {"in": "scene", "at": [20.5, 11, 43.5]}, {"in": "scene", "at": [20.5, 11, 43.5]}], "after": "seat_after", "hints": {"nudge": "Here come big feet!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 250, "weapon": "sling", "keepsake": "night_light", "seats": ["giant_child"]},
+  "rewards": {"xp": 70, "weapon": "sling", "keepsake": "night_light", "seats": ["giant_child"]},
   "memories": [
     {"id": "winning_too_much", "name": "Winning Too Much", "text": "Hiding is only fun if somebody is looking."},
     {"id": "terrible_at_hiding", "name": "Terrible at Hiding", "text": "The dragon said please. It kept looking at its tummy."}

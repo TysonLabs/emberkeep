@@ -16,7 +16,8 @@ type questScene struct {
 	faces  questFaces
 	reward figure.Canvas
 	bodies questBodies
-	pieces *setPieces // its things, as a mesh (quest_props.go)
+	dragon dragonScene // quest_dragon.go
+	pieces *setPieces  // its things, as a mesh (quest_props.go)
 }
 
 func (q *questScene) unload() {
@@ -24,6 +25,7 @@ func (q *questScene) unload() {
 	q.reward.Unload()
 	q.pieces.unload()
 	q.bodies.unload()
+	q.dragon.unload()
 	unloadQuestPainted()
 }
 
@@ -49,6 +51,7 @@ func (s *scene) drawQuests(g *game, cam *flycam.Camera) {
 	s.drawQuestRings(g, cam)
 	s.drawQuestBubble(g, cam)
 	s.drawQuestPeople(g)
+	s.drawFilm(g) // quest_film.go
 	if g.talkOpen() {
 		s.drawTalk(g)
 	} else if g.rewardOpen() {
