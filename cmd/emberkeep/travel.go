@@ -29,6 +29,8 @@ import (
 // travel is where the game is in going to another world.
 type travel struct {
 	realm    int     // the world the player is in: proto.Land, proto.Grounds, proto.Workshop or proto.Dungeon
+	scene    string  // the quest's set piece the player is in (proto.SceneState)
+	copy     *copyOf // what that is a copy of
 	menu     bool    // the hearth's menu is open
 	asked    float64 // seconds since the server was asked; 0 when it was not
 	going    int     // the world asked for, while asked is not 0

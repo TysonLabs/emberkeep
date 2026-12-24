@@ -915,7 +915,7 @@ func TestANilViewIsDetailOff(t *testing.T) {
 	v.unload()
 	v.close()
 	v.leave()
-	v.enter(proto.Land, worldgen.New(1, 1))
+	v.enter(proto.Land, worldgen.New(1, 1), nil)
 	if v.dresser(lit) != nil || v.source(detail.Cell{}, true, false) != nil || v.holding() || !v.settled() || v.takeAgain() || v.want([3]float64{}, nil, nil) != nil {
 		t.Fatal("a nil view does something")
 	}
@@ -1228,7 +1228,7 @@ func TestAnotherWorldGetsItsOwnPlaces(t *testing.T) {
 		}
 	}
 	was := testRingMade
-	f.v.enter(proto.Grounds, worldgen.Land{})
+	f.v.enter(proto.Grounds, worldgen.Land{}, nil)
 	if testRingMade != was+1 {
 		t.Fatalf("the grounds' places were made %d times, want once", testRingMade-was)
 	}
@@ -1259,7 +1259,7 @@ func TestAnotherWorldGetsItsOwnPlaces(t *testing.T) {
 	}
 
 	f.v.leave()
-	f.v.enter(proto.Dungeon, worldgen.Land{})
+	f.v.enter(proto.Dungeon, worldgen.Land{}, nil)
 	for _, p := range f.v.in.Set.Places() {
 		if p.Name() == "test_ring" {
 			t.Fatal("a dungeon has the grounds' place")

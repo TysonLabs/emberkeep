@@ -2004,10 +2004,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.setLand(g.land)
 	sc.alive = newKeepAlive(g.land, valley)
 	sc.props = newProps(valley)
-	sc.props.hearth = func(x, z int) bool { return g.land.OnHearth(x, z) }
-	sc.props.grows = func(x, z int) bool {
-		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
-	}
+	sc.props.hearth, sc.props.grows = g.onHearth, g.grows
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
 		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
@@ -2055,9 +2052,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.took = func(c [3]int) { watch.took(c) }
 	var alive pulse
 	stalled := false
-	wantGrounds := false  // -grounds was given: a screenshot waits for the grounds
-	wantWorkshop := false // -workshop was given: a screenshot waits for the workshop
-	wantDungeon := false  // -dungeon was given: a screenshot waits for the dungeon
+	wantGrounds := false    // -grounds was given: a screenshot waits for the grounds
+	wantWorkshop := false   // -workshop was given: a screenshot waits for the workshop
+	wantDungeon := false    // -dungeon was given: a screenshot waits for the dungeon
+	var pieceLoad sceneLoad // of a -bench in a quest's set piece
 	for !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
 		// The Detail setting, or -detail. Between Off and any other the
@@ -2264,8 +2262,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
 			sc.clear()
-			sc.detail.leave()            // its recipes with it: the new world's come when it is whole
-			sc.life.enter(g.land, false) // the old Keep's life goes; the new world's comes with its recipes
+			sc.detail.leave()  // its recipes with it: the new world's come when it is whole
+			sc.life.enter(nil) // the old Keep's life goes; the new world's comes with its recipes
 			if g.at.realm == proto.Land {
 				sc.setLand(g.land)
 			} else {
@@ -2279,8 +2277,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// regrowth in the frame the last chunk came): take it now, so
 			// it does not come after the mesh with them.
 			sc.settle()
-			sc.detail.enter(g.at.realm, g.land)
-			sc.life.enter(g.land, g.at.realm == proto.Land)
+			sc.detail.enter(g.at.realm, g.land, g.at.copy) // a set piece is dressed as what it is a copy of
+			if g.at.realm == proto.Land {
+				sc.life.enter(keepSiteOf(g.land))
+			} else {
+				sc.setKeepLight(g.at.copy.light(g.land))
+				sc.life.enter(g.at.copy.site(g.land))
+			}
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
@@ -2302,7 +2305,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			return lost
 		}
 
-		if benchSeconds > 0 && loading.done() {
+		pieceLoad.look(g, loading.done(), sc.detail.settled() && (sc.props == nil || sc.props.settled()))
+		if benchSeconds > 0 && loading.done() && !g.questSceneWaits() {
 			if loadTime == 0 {
 				loadTime = time.Since(began).Seconds()
 			}
@@ -2331,6 +2335,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
 				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
+				fmt.Print(pieceLoad.report())
 				fmt.Print(fineTotal.report(sc.detail))
 				fmt.Print(sc.life.report())
 				fmt.Print(worked.report())
@@ -2535,7 +2540,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if err := g.wardWaitOver(screenshot != "" && loading.done()); err != nil {
 			return err // -ward-wait from a start that is not in a ward (#451)
 		}
-		sceneComes, err := g.questSceneComes(screenshot != "" && loading.done())
+		sceneComes, err := g.questSceneComes((screenshot != "" || benchSeconds > 0) && loading.done())
 		if err != nil {
 			return err
 		}

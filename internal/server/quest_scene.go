@@ -215,7 +215,15 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 	p.resetVitals()
 	s.tellIn(c.in, nil, p.vitals())
 	p.q.stepAt, p.q.homeAt = s.now, 0
-	p.out = append(p.out, s.sceneState(c, s.now, filmEnd(v, c, s.now)))
+	// It says which set piece it is before its blocks come, so the game draws
+	// them at once as what they are a copy of.
+	at := len(p.out)
+	for i, e := range p.out {
+		if e, ok := e.(proto.Entered); ok && e.World == proto.Scene {
+			at = i + 1
+		}
+	}
+	p.out = slices.Insert(p.out, at, proto.Event(s.sceneState(c, s.now, filmEnd(v, c, s.now))))
 }
 
 // filmEnd gives when a scene that is only to be seen is over, or 0.

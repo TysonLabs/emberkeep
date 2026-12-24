@@ -18,6 +18,12 @@ scenes. The giants a keeper helped sit in the Great Hall
 - A giant is about 24 blocks tall (12 m), the Giant Child half of that, Pip a
   hand high, the ghost and the burglar as tall as a keeper.
 - A giant who talks to a keeper kneels and looks at them.
+- A giant's cubes (12 cm) have a shade each and dark creases, and no line round
+  them: a line looks like graph paper there. The small ones, with 16 cubes a
+  block or more, have a fine line round each (`castLines`).
+- Nobody starts a step at a giant's boots: where a step or a set piece starts,
+  a giant who is there for something else is 19 blocks away or more
+  (`TestNobodyStartsAtAGiantsBoots`). From 45 blocks all of one is in view.
 
 ## The files
 
