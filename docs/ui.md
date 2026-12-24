@@ -2254,7 +2254,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the next stair or door, with the picture of feet, and a **trail** of 26
   gold embers lies on the ground along the way. The way is found over the
   blocks a keeper can walk, a few of them a frame (`quest_path.go`). Into the
-  Keep it goes by the foot of the road and the front door (`quest_way.go`), so
+  Keep it goes by the foot of the road and the front door (`quest_way.go`), to
+  a corner tower too, and to the Causeway it goes round the crag, so
   it leads there from every keeper's land. Where no way is found there are no
   lights: only the pin over the place. The pin is over the head of the one
   the step is about.
