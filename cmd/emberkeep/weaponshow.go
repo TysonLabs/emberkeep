@@ -18,7 +18,7 @@ func showLater(g *game, f progress.Type, place int, now float64) {
 	c.Weapons[f].Level = progress.MaxLevel
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}
 	g.wield(f)
-	s := combat.Of(f).Pick(place)
+	s := combat.Of(f).Twisted(c.Weapons[f].Twists).Pick(place)
 	if l := lookAt(f); l != nil && l.show != nil && l.show(g, s, place) {
 		return
 	}

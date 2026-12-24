@@ -12,7 +12,8 @@ import (
 
 // What the parts only the Frost Staff has do (#469,
 // docs/storyboards/frost-staff.md; their data is combat's
-// weapon_frost_staff.go). No message is new: a stamp on an enemy and the
+// weapon_frost_staff.go). No message is new: a stamp on an enemy is a spot that
+// goes with it and its shatter a Patch, the ice round an enemy and the
 // flake over a hushed one are Patches that go with it, and a ski jump is one
 // that goes with its keeper, whose own game throws the body.
 
@@ -72,7 +73,7 @@ func (s *Server) stampOverdue(p *player, b blow) bool {
 	u := &overdue{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, on: near, until: b.lands + sp.Seconds}
 	tell := func(at [3]float64, chase int) {
 		e := areaSpot(p, b.family, b.n, twistLook(b.skill), combat.Area{Form: combat.Circle, At: at, Radius: o.Burst}, b.lands, u.until)
-		e.Chase = chase
+		e.Chase, e.Patch = chase, false // the shatter is the patch, and has the effect
 		u.at, u.shown = append(u.at, at), append(u.shown, s.tellSpot(p.in, p, e))
 	}
 	for _, t := range near {

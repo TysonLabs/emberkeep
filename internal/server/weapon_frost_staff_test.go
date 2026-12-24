@@ -308,14 +308,14 @@ func TestFrostStaffCatchingCold(t *testing.T) {
 	}
 }
 
-// Bookshelf: a shelf stands there that no seed gets through, and Shush! is
-// what it was.
+// Bookshelf: a shelf stands there that no seed gets through, and the
+// Shush! under it hits a little softer.
 func TestFrostStaffBookshelf(t *testing.T) {
 	t.Parallel()
 	r := playWeapon(t, progress.FrostStaff, 0, 0, 1)
 	r.foe.pos = r.by(6.5, 0)
 	r.use(shush, [3]float64{})
-	if len(r.parts.solids) != 1 || r.parts.solids[0].shots != combat.StopFoes || hurtBy(r.foe) != 18 {
+	if len(r.parts.solids) != 1 || r.parts.solids[0].shots != combat.StopFoes || hurtBy(r.foe) != 16 {
 		t.Fatalf("%d shelves, and it took %d", len(r.parts.solids), hurtBy(r.foe))
 	}
 	r.foe.pos = r.by(10, 0)
