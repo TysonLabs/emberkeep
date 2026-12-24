@@ -290,9 +290,17 @@ func (s *Server) Tick(dt float64) {
 				rest = append(rest, b)
 				continue
 			}
-			s.hit(p, b)
-			if next, ok := b.turnsAgain(); ok {
-				rest = append(rest, next)
+			for {
+				s.hit(p, b)
+				next, ok := b.turnsAgain()
+				if !ok {
+					break
+				}
+				if next.lands > s.now {
+					rest = append(rest, next)
+					break
+				}
+				b = next // a late Tick still lands every turn that came due
 			}
 		}
 		p.blows = rest

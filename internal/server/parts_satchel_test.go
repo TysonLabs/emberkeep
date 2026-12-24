@@ -36,6 +36,20 @@ func TestASipMendsAsYouWalk(t *testing.T) {
 	}
 }
 
+// Quick Sip does not gain Two Straws merely because a friend stands in
+// exactly the same place as its user.
+func TestAQuickSipWithoutTwoStrawsMendsOnlyItsUser(t *testing.T) {
+	t.Parallel()
+	r := playPart(t, sipPart+`}`)
+	r.stand(r.bob, 0, 0)
+	r.ann.health, r.bob.health = 20, 20
+	r.use(1, [3]float64{})
+	pass(r.Server, 1.01)
+	if r.ann.health <= 20 || r.bob.health != 20 {
+		t.Errorf("Ann has %d (want more than 20), Bob %d (want 20)", r.ann.health, r.bob.health)
+	}
+}
+
 // Two Straws gives the same to the most hurt friend within 8 blocks.
 func TestTwoStrawsMendAFriendToo(t *testing.T) {
 	t.Parallel()

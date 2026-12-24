@@ -83,6 +83,9 @@ func (s *Server) sip(p *player, b blow) {
 // mostHurt gives the friend within so many blocks of a keeper who lacks the
 // largest share of their health, or nil when nobody there lacks any.
 func (s *Server) mostHurt(p *player, within float64) (most *player) {
+	if !(within > 0) {
+		return nil // Quick Sip shares only with the Two Straws reach.
+	}
 	best := 1.0
 	for _, o := range s.players {
 		if o == p || !o.here || o.in != p.in || o.down || flat(o.pos, p.pos) > within {
