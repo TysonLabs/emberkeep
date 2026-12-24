@@ -33,6 +33,8 @@ type setPieces struct {
 	made  []setPiece
 	mesh  rl.Mesh
 	stale bool
+	// least is the least lamp light a piece is drawn in, from 0 to 1.
+	least float32
 }
 
 func (s *setPieces) draw(pieces []setPiece) {
@@ -71,7 +73,7 @@ func (s *setPieces) sculpt(pieces []setPiece) (pos []float32, col []uint8) {
 			}
 			at[0], at[2] = at[0]+dx, at[2]+dz
 		}
-		pos, col = addPiece(pos, col, p, at, t.turn, topLight(s.w, x, y-1, z), propAlpha(lamps.At(x, y, z)), 1, t.out)
+		pos, col = addPiece(pos, col, p, at, t.turn, topLight(s.w, x, y-1, z), propAlpha(max(lamps.At(x, y, z), s.least)), 1, t.out)
 	}
 	return pos, col
 }

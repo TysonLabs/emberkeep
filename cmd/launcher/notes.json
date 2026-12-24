@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2026-12-31",
+    "title": "Six very odd jobs!",
+    "new": [
+      "A house goes boo! Find out who is haunting whom, and get two little daggers.",
+      "Help a carrot, an onion and a pepper into the biggest pot of soup in the world. Mind the pepper: it sneezes!",
+      "Somebody lives in a giant boot. Find the family a new home, then hop home in the boot.",
+      "Turn a mirror and draw a keeper, a spoon and a dragon in the stars.",
+      "Fit the last brick, and make a stone giant blink. You may have to dance."
+    ],
+    "better": [
+      "Things you look for in a quest are easier to see in the dark."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: the Odd Jobs are six funny quests of ten to twenty minutes each. Pip offers each one when a keeper is ready, and a gold mark shows the way at every step, so a child who does not read yet can follow it. They can be played alone or with friends. A friend may leave, or the game may be closed, at any step: it goes on where it was. Each quest gives a new weapon that can be used at once."
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-28",
     "title": "Better together!",

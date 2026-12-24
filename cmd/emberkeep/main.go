@@ -524,6 +524,7 @@ type game struct {
 	wardWaitFrom float64
 	// questPictureFrom is the same for a picture of -quest (questSceneComes).
 	questPictureFrom float64
+	questViewFrom    float64 // and since when one stands at its -quest-view (quest_view.go)
 	// party is the keeper's party, as the server last said; partyNote
 	// the party page's last word from it; friends the friends' health in
 	// the run (party.go, #326).
@@ -2062,7 +2063,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
 		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
-		sc.quest.pieces = &setPieces{w: valley, lib: pieces} // #467
+		sc.quest.pieces = &setPieces{w: valley, lib: pieces, least: thingLight} // #467
 	}
 	sc.plot = newPlot()
 	if showPlot {
@@ -2620,6 +2621,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			return err // -ward-wait from a start that is not in a ward (#451)
 		}
 		sceneComes, err := g.questSceneComes((screenshot != "" || benchSeconds > 0) && loading.done())
+		if err == nil && screenshot != "" {
+			sceneComes, err = g.questViewed(sceneComes, loading.done() && !g.busy()) // quest_view.go
+		}
 		if err != nil {
 			return err
 		}

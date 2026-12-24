@@ -568,7 +568,7 @@ func TestWhatCameAlongWaitsWhereItGoes(t *testing.T) {
 		t.Fatal(err)
 	}
 	ann.enter(s)
-	pot := keepAt(s, [3]float64{-114, 20, 203})
+	pot := keepAt(s, *q.Steps[q.Step("in_they_go")].Match.Pairs[0].To.At)
 	ann.walk(pot)
 	for i, prop := range []string{"carrot", "onion", "pepper"} {
 		settle(s, 0.3, ann)

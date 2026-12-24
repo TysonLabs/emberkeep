@@ -60,6 +60,9 @@ type Model struct {
 	// Scenery says that it only stands there: no step asks for it, and the
 	// checker of quests does not wonder at that.
 	Scenery bool `json:"scenery,omitempty"`
+	// Sometimes says that at some steps there is nothing of it, on purpose:
+	// a light that comes and goes. Without it, that is a fault.
+	Sometimes bool `json:"sometimes,omitempty"`
 	// Word is what the key says of it, before its name: "Knock on". "" is
 	// the word of the step.
 	Word string `json:"word,omitempty"`

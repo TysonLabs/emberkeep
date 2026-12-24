@@ -158,7 +158,9 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 	if s.moreMarks(p, v, put, place) {
 		return m // quest_more.go
 	}
-	if v.s.Marker != nil {
+	// The mark of an order is on what tells the answer, and after the Show
+	// hint on the answer itself.
+	if shown := v.s.Order != nil && p.q.helped && p.q.key == v.key(); v.s.Marker != nil && !shown {
 		if at, ok := s.questPlace(p, v.q, scene, *v.s.Marker); ok && at.in == p.in {
 			place(*v.s.Marker)
 			return m

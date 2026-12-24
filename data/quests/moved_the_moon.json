@@ -11,9 +11,10 @@
   "props": [
     {"id": "tower_brazier", "name": "the Stargazer's cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [-112, 80, 206]}}]},
     {"id": "mirror", "name": "a mirror on a turning foot", "model": "mirror", "spots": [{"place": {"in": "scene", "at": [18, 20, 20]}}, {"place": {"in": "scene", "at": [40, 20, 20]}}, {"place": {"in": "scene", "at": [62, 20, 20]}}]},
-    {"id": "keeper_star", "name": "a star of the Keeper", "model": "keeper_star", "spots": [{"place": {"in": "scene", "at": [30, 100, 150]}}, {"place": {"in": "scene", "at": [35, 112, 150]}}, {"place": {"in": "scene", "at": [40, 100, 150]}}]},
-    {"id": "spoon_star", "name": "a star of the Great Spoon", "model": "spoon_star", "spots": [{"place": {"in": "scene", "at": [50, 96, 150]}}, {"place": {"in": "scene", "at": [57, 103, 150]}}, {"place": {"in": "scene", "at": [64, 110, 150]}}, {"place": {"in": "scene", "at": [70, 118, 150]}}]},
-    {"id": "dragon_star", "name": "a star of the Dragon", "model": "dragon_star", "spots": [{"place": {"in": "scene", "at": [20, 120, 150]}}, {"place": {"in": "scene", "at": [32, 134, 150]}}, {"place": {"in": "scene", "at": [50, 138, 150]}}, {"place": {"in": "scene", "at": [66, 130, 150]}}, {"place": {"in": "scene", "at": [48, 124, 150]}}]},
+    {"id": "keeper_star", "name": "a star of the Keeper", "model": "keeper_star", "spots": [{"place": {"in": "scene", "at": [15, 120.5, 150]}}, {"place": {"in": "scene", "at": [2.5, 105.5, 150]}}, {"place": {"in": "scene", "at": [15, 88, 150]}}]},
+    {"id": "spoon_star", "name": "a star of the Great Spoon", "model": "spoon_star", "spots": [{"place": {"in": "scene", "at": [78.5, 69.5, 150]}}, {"place": {"in": "scene", "at": [52.5, 87.5, 150]}}, {"place": {"in": "scene", "at": [38.5, 97.5, 150]}}, {"place": {"in": "scene", "at": [46.5, 92.5, 150]}}]},
+    {"id": "dragon_star", "name": "a star of the Dragon", "model": "dragon_star", "spots": [{"place": {"in": "scene", "at": [51.25, 107, 150]}}, {"place": {"in": "scene", "at": [40, 134.5, 150]}}, {"place": {"in": "scene", "at": [21.25, 138.25, 150]}}, {"place": {"in": "scene", "at": [3.75, 115.75, 150]}}, {"place": {"in": "scene", "at": [21.5, 113, 150]}}]},
+    {"id": "star_picture", "name": "a picture in the stars", "model": "star_picture", "spots": [{"place": {"in": "scene", "at": [14, 74, 151]}}, {"place": {"in": "scene", "at": [58, 68, 151]}}, {"place": {"in": "scene", "at": [27, 99, 151]}}]},
     {"id": "telescope", "name": "the old telescope", "model": "telescope", "spots": [{"place": {"in": "scene", "at": [29, 20, 20]}}]}
   ],
   "talks": [

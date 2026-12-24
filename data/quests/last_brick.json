@@ -15,8 +15,8 @@
     {"id": "brick_t", "name": "the T brick", "model": "brick_t", "spots": [{"place": {"in": "keep", "at": [-3, 72, 76]}}]},
     {"id": "brick_zigzag", "name": "the zigzag brick", "model": "brick_zigzag", "spots": [{"place": {"in": "keep", "at": [-4, 72, 76]}}]},
     {"id": "claw_print", "name": "an old mark in the mortar", "model": "claw_print", "spots": [{"place": {"in": "keep", "at": [3, 72, 76]}}]},
-    {"id": "mason_pocket", "name": "the Mason's apron pocket", "model": "mason_pocket", "spots": [{"place": {"in": "keep", "at": [0, 74, 76]}}]},
-    {"id": "brick_last", "name": "the last brick", "model": "brick_last", "spots": [{"place": {"in": "keep", "at": [0, 74, 76]}}]}
+    {"id": "mason_pocket", "name": "the Mason's apron pocket", "model": "mason_pocket", "spots": [{"place": {"in": "keep", "at": [8, 73, 76]}}]},
+    {"id": "brick_last", "name": "the last brick", "model": "brick_last", "spots": [{"place": {"in": "keep", "at": [8, 73, 76]}}]}
   ],
   "talks": [
     {"id": "view", "lines": [

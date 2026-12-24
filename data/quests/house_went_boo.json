@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/12-house_went_boo.md. Places in the scene are in the quest's own scene, house_went_boo, which a knock on the door opens: pictures and kitchen on the ground floor (y 1), the bedroom over them (y 13), stair head, bookcase, round room and attic at the top (y 25). The eyes of all five portraits look at the next right door of picture_door. Lever 1, 2 and 3 have a round, a square and a pointed door carved on them; each opens its door. Pip passes on what the lamplighter says until he is in the cast.",
+  "note": "Script: docs/quests/scripts/12-house_went_boo.md. Places in the scene are in the quest's own scene, house_went_boo, which a knock on the door opens: pictures and kitchen on the ground floor (y 1), the bedroom over them (y 13), stair head, bookcase, round room and attic at the top (y 25). The eyes of all five portraits look at the next right door of picture_door. Lever 1, 2 and 3 have a round, a square and a pointed door carved on them; each opens its door, and the door in front (carved_doors) shows which lever is next. The mark of pictures is on the portraits, and on the right door only after the Show hint. Pip passes on what the lamplighter says until he is in the cast.",
   "id": "house_went_boo",
   "name": "The House That Went Boo",
   "chapter": "odd_jobs",
@@ -17,7 +17,9 @@
     {"id": "lampshade", "name": "a shivering lampshade", "model": "lampshade", "spots": [{"place": {"in": "scene", "at": [8, 25, 14]}}]},
     {"id": "wardrobe", "name": "the wardrobe", "model": "wardrobe", "spots": [{"place": {"in": "scene", "at": [5, 13, 8]}}]},
     {"id": "teapot", "name": "the teapot", "model": "teapot", "spots": [{"place": {"in": "scene", "at": [24, 1, 31]}}]},
-    {"id": "rent_jar", "name": "a jar of coins, almost full", "model": "rent_jar", "spots": [{"place": {"in": "scene", "at": [25.3, 2.9, 30.3]}}]}
+    {"id": "rent_jar", "name": "a jar of coins, almost full", "model": "rent_jar", "spots": [{"place": {"in": "scene", "at": [25.3, 2.9, 30.3]}}]},
+    {"id": "carved_doors", "name": "a row of small doors", "model": "carved_doors", "spots": [{"place": {"in": "scene", "at": [13, 25, 14]}}]},
+    {"id": "house_things", "name": "the lamplighter's things", "model": "house_things", "spots": [{"place": {"in": "scene", "at": [9, 1, 13]}}, {"place": {"in": "scene", "at": [24, 1, 31]}}, {"place": {"in": "scene", "at": [8, 13, 13]}}, {"place": {"in": "scene", "at": [6, 25, 14]}}, {"place": {"in": "scene", "at": [8, -9, 14]}}]}
   ],
   "talks": [
     {"id": "noisy", "lines": [
@@ -118,8 +120,8 @@
   "steps": [
     {"id": "noisy_house", "kind": "go", "objective": "Go to the house that goes bump.", "icon": "house_wobbly", "after": "noisy", "hints": {"nudge": "Near the big gate, on the west side. Listen for the bump.", "show": "That one! The house that is wobbling."}, "go": {"to": {"in": "keep", "at": [-81, 0, 168]}}},
     {"id": "knock", "kind": "use", "objective": "Knock on the door.", "icon": "door_knock", "after": "creak", "hints": {"nudge": "Be polite. Knock first.", "show": "Press the key at the door."}, "use": {"prop": "front_door", "count": 1}},
-    {"id": "pictures", "kind": "order", "objective": "Go where the pictures are looking.", "icon": "portrait_eyes", "before": "eyes", "in": "house_went_boo", "hints": {"nudge": "Look at their eyes. Where do the eyes go?", "show": "All of them look at that door! Try it."}, "order": {"prop": "picture_door", "spots": [2, 3, 1]}},
-    {"id": "wrong_stair", "kind": "go", "objective": "Walk down the stairs to go up.", "icon": "stair_wrong", "marker": {"in": "scene", "at": [34, 1, 14]}, "before": "upside_down", "in": "house_went_boo", "hints": {"nudge": "It goes the wrong way. So should we.", "show": "Down the stairs! Down is up."}, "go": {"to": {"in": "scene", "at": [34, 25, 20]}}},
+    {"id": "pictures", "kind": "order", "objective": "Go where the pictures are looking.", "icon": "portrait_eyes", "marker": {"in": "scene", "at": [16, 4, 20]}, "before": "eyes", "in": "house_went_boo", "hints": {"nudge": "Look at their eyes. Where do the eyes go?", "show": "All of them look at that door! Try it."}, "order": {"prop": "picture_door", "spots": [2, 3, 1]}},
+    {"id": "wrong_stair", "kind": "go", "objective": "Walk down the stairs to go up.", "icon": "stair_wrong", "marker": {"in": "scene", "at": [34.5, -2, 18.5]}, "before": "upside_down", "in": "house_went_boo", "hints": {"nudge": "It goes the wrong way. So should we.", "show": "Down the stairs! Down is up."}, "go": {"to": {"in": "scene", "at": [34, 25, 20]}}},
     {"id": "bookcase", "kind": "use", "objective": "Pull the book that sticks out.", "icon": "book_sticks_out", "after": "not_a_door", "in": "house_went_boo", "hints": {"nudge": "One of those books is not standing in line.", "show": "That one! Give it a tug."}, "use": {"prop": "odd_book", "count": 1}},
     {"id": "three_doors", "kind": "order", "objective": "Open all 3 doors with the levers.", "icon": "lever_door", "before": "odd_doors", "in": "house_went_boo", "hints": {"nudge": "Look at the little door on each lever.", "show": "Start here, then go round this way."}, "order": {"prop": "door_lever", "spots": [1, 2, 3]}},
     {"id": "boo", "kind": "talk", "objective": "Look under the shaky lamp.", "icon": "ghost_small", "in": "house_went_boo", "people": [{"who": "ghost", "at": {"in": "scene", "at": [8, 25, 14]}}], "hints": {"nudge": "That lampshade is shivering.", "show": "Press the key at the lampshade. Gently."}, "talk": {"who": "ghost", "talk": "ghost"}},

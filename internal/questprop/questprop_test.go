@@ -42,10 +42,10 @@ func TestTheModelsAreWhole(t *testing.T) {
 					t.Errorf("%s: %s: %s is there from step %q until step %q", q.ID, p.Model, part.Piece, part.From, part.Until)
 				}
 			}
-			// Nothing is missing at any step.
+			// Nothing is missing at any step, but for what comes and goes.
 			for n := range q.Steps {
 				for spot := range p.Spots {
-					if all, ok := models.Looks(q, p.Model, Now{Spot: spot + 1, Step: n, Nth: 1}); !ok || len(all) == 0 && !m.Within {
+					if all, ok := models.Looks(q, p.Model, Now{Spot: spot + 1, Step: n, Nth: 1}); !ok || len(all) == 0 && !m.Within && !m.Sometimes {
 						t.Errorf("%s: at step %d there is nothing of the %s, spot %d", q.ID, n+1, p.ID, spot+1)
 					}
 				}

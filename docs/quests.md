@@ -80,7 +80,7 @@ optional `then`, the talk that follows. No answer is wrong.
 
 Every step has `id`, `kind`, `objective` (at most 8 plain words), `icon` and
 `hints`: `nudge` after 90 seconds without progress, `show` after 3 minutes.
-Optional: `marker` (a place, when the mark is not where the step is), `before`
+Optional: `marker` (a place, when the mark is not where the step is; in an `order` step it is on what tells the answer, and after the Show hint the mark is on the next right thing), `before`
 and `after` (talks), `lend` (a weapon type to hold while the step lasts), and
 `in` (the id of a set piece the step takes place in; not for a `scene` step,
 which names its own).
@@ -360,7 +360,13 @@ keeper's feet and hops, what is in the `arms` lies in them.
   north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
 - Stand a piece on the ground. Sunk into it, it gets no light and is black.
 - A prop that no step uses only stands there. Its model has `"scenery": true`,
-  or the checker asks whether a step forgot it.
+  or the checker asks whether a step forgot it. One that is not there at some
+  steps, as the light by a talking statue, says `"sometimes": true` too: without it
+  a step with nothing to show is a fault.
+- What a prop that only a later step wants shows is not there before that step. To have it
+  seen on the way, let a scenery prop show it (the boot of quest 14 is `boot_home`).
+- A thing of a quest is never quite dark: it has a little lamp light of its own
+  (`thingLight`), so that a child finds it in a dim room.
 
 A step's `icon` is a picture `art/quest/<icon>_48.png`
 ([the icons](quests/early-props.md)); without one a plain shape is drawn.
@@ -425,6 +431,19 @@ This is all you need to add a small quest. You write one file, and no code.
    ```
 
    A step in a set piece begins by the way into it.
+
+   For a picture of one place, `-quest-view x,y,z,x2,y2,z2` stands the keeper at
+   the first three and has them look at the last three: of the step's set piece, or
+   else of the Keep. Write it with `=` when it begins with a minus. `-quest-talk ID`
+   opens that talk of the quest, `ID:2` its second line, and `none` opens no talk.
+   Both are for `-screenshot` only:
+
+   ```sh
+   go run ./cmd/emberkeep -screenshot /tmp/ghost.png -hour 12 -quest house_went_boo \
+     -quest-step 7 -quest-view=9,25,18,8,27,13 -quest-talk ghost
+   ```
+
+   `-fight -quest-screen weapon -quest-looks ID` shows the card with that quest's reward.
 
 8. **Let the robots play it:**
 

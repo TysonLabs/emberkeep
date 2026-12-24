@@ -275,6 +275,11 @@ func showQuestScreen(g *game, what string) error {
 		id, t := "sleepy_garden", progress.NoWeapon
 		if what == "weapon" {
 			id, t = "first_spark", progress.SwordShield
+			if l := quest.Written().Quest(*questLooks); *questLooks != questLooksFirst && l != nil {
+				// -quest-looks says whose reward.
+				q.book, id = quest.Written(), l.ID
+				t, _ = progress.TypeByID(l.Rewards.Weapon)
+			}
 		}
 		w := q.book.Quest(id).Rewards
 		g.questHears(proto.QuestReward{Quest: id, XP: w.XP, Essence: w.Essence, Type: t})
