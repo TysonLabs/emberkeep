@@ -30,6 +30,8 @@ const (
 	FightCapTall  = 20
 	FightNameDrop = 78 // from the top of a slot to the top of its name
 	FightNameFoot = 95 // to the foot of the names: 9 above the bottom at 720
+	FightNameTwo  = 76 // to the top of a name on two lines (NameLines)
+	FightNameStep = 12 // from its first line to its second
 	FightPillRise = 36 // from the top of the mode pill to the top of the slots
 	FightPillTall = 24
 	FightSide     = 40 // between the last slot and the group on the right

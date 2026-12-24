@@ -410,6 +410,15 @@ func (f *Fighter) Refund(n int) {
 	}
 }
 
+// Forgo takes back the second press of a skill, by its place from 1, whose
+// blow was given up before its hit but had done something already
+// (Skill.SpentAt): it keeps its wait.
+func (f *Fighter) Forgo(n int) {
+	if f.again.n == n {
+		f.again = again{}
+	}
+}
+
 // Waiting gives how long a skill, by its place from 1, has still to wait,
 // in seconds and as a share of its whole wait from 0 to 1.
 func (f *Fighter) Waiting(n int) (left, share float64) {

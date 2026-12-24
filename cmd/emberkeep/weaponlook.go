@@ -266,6 +266,26 @@ func drawWeaponIcon(k *ui.Kit, x, y, side float32, f progress.Type, ink color.RG
 //go:embed art/*_48.png
 var skillArt embed.FS
 
+// basicArt holds the pictures of the first four weapons: the quests show them
+// too.
+//
+//go:embed art/quest/sword_and_shield_48.png art/quest/bow_48.png art/quest/fire_staff_48.png art/quest/ember_censer_48.png
+var basicArt embed.FS
+
+// weaponArt gives the picture of a weapon type itself, or nil for a type that
+// has none.
+func weaponArt(f progress.Type) []byte {
+	if b, err := skillArt.ReadFile("art/weapon_" + f.ID() + "_48.png"); err == nil {
+		return b
+	}
+	name := f.ID()
+	if f == progress.SwordShield {
+		name = "sword_and_shield"
+	}
+	b, _ := basicArt.ReadFile("art/quest/" + name + "_48.png")
+	return b
+}
+
 // laterIcons gives the pictures of the later weapons' skills by name, as
 // iconArt has the first four's: art/<id>_48.png by a skill's id, and
 // art/<weapon id>_basic_48.png for the basic attack.

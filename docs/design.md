@@ -876,6 +876,10 @@ every game shows the same fight. Putting the weapon away, or going down
 in Sparring, before the hit gives the blow up in the same way (#246):
 the server lands nothing and tells the others (`BlowCancelled`), the
 striker's game stops the blow, and a shield slam's wait is given back.
+**What is done is paid for.** A skill that does something before its clip's
+hit keeps its wait from that moment (`combat.Skill.SpentAt`): Burglar's Dance
+from its first tap, First One to Blink from its start. So does a skill whose
+second press is rolled out of: its first has landed.
 
 **The 1-2-3 combo, the next-blow buffer and late-recovery cancels
 (#235, #243).** The attack button plays three blows of the sword and

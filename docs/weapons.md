@@ -146,6 +146,10 @@ var _ = doesOwn("spring_boot", ownHooks{
 
 (The struct's name then starts with a capital, so that the server can use it.)
 
+**A part that does something before the clip's hit** also has `SpentAt` (`combat.EarlyPart`): the
+moment it does. A dodge roll before the hit gives a skill's wait back, and without this it would be free.
+**End every picture the part drops** (`Drop`: its keeper fell or left) with `endShown`, or friends go on seeing it.
+
 | Hook | When |
 |---|---|
 | `Hit` | At the blow's hit. `true` ends the blow; `false` lets its shapes go on |
@@ -304,8 +308,8 @@ go test ./cmd/emberkeep -run 'LaterWeapon|OwnLook|TwistHasAPicture|SlotIcons|Ico
 
 ## 8. Try it, and look at it
 
-A weapon stays locked until its quest gives it. The Weapons menu shows a locked one as a dark
-shape with a padlock, "Not yours yet" and its quest, or "Its quest is still to
+A weapon stays locked until its quest gives it. The Weapons menu shows a locked one as its picture, dark,
+with a padlock, "Not yours yet" and its quest, or "Its quest is still to
 come!" ([Quests](quests.md)). Until then there are two ways to hold it:
 
 - **The training grounds lend it.** There, the Weapons menu (U) has "Try it here!" on a

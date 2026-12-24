@@ -101,7 +101,8 @@ func waitSeconds(left float64) int {
 // of shaking the slot.
 func (g *game) skillAction(sl fightSlot, still bool) ui.Action {
 	left, share := g.fight.Waiting(sl.skill)
-	if _, ok := g.fight.Pressing(sl.skill); ok {
+	_, again := g.fight.Pressing(sl.skill)
+	if again {
 		left, share = 0, 0 // it may be pressed again now (#469)
 	}
 	_, aimed := g.fight.Aimed()
@@ -109,6 +110,7 @@ func (g *game) skillAction(sl fightSlot, still bool) ui.Action {
 	return ui.Action{
 		Key: sl.key, Name: sl.name,
 		Aimed:   aimed == sl.skill,
+		Again:   again,
 		Wait:    float32(share),
 		Seconds: waitSeconds(left),
 		Flash:   flash,
@@ -231,7 +233,9 @@ func (s *scene) drawSaid(line string) {
 // modes.
 func fightBandTop(h float32) float32 { return ui.FightBand(1, 0, h).Y }
 
-// tip gives a slot's tooltip: one line from the copy (#321).
+// tip gives a slot's tooltip: one line from the copy (#321), or for a skill
+// with a Twist or its mastery the line of that. The skill's own line may not
+// hold for it: a Window lets the keeper's bricks through, a Little Wall not.
 func (sl fightSlot) tip(w *combat.Weapon) string {
 	switch {
 	case sl.kind == dodgeSlot:
@@ -241,7 +245,16 @@ func (sl fightSlot) tip(w *combat.Weapon) string {
 	case sl.kind == basicSlot:
 		return w.Basic.Note
 	case sl.skill >= 1 && sl.skill <= len(w.Skills):
-		return w.Skills[sl.skill-1].Note
+		return skillLine(w, sl.skill)
 	}
 	return ""
+}
+
+// skillLine says in one line what skill n of a weapon does as it is now: its
+// Twist's words, or its mastery's, and its own with none.
+func skillLine(w *combat.Weapon, n int) string {
+	if t := w.Choice(w.Skills[n-1].Twist); t != nil && t.Skill == n {
+		return t.Line
+	}
+	return w.Skills[n-1].Note
 }

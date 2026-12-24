@@ -631,7 +631,12 @@ func (s *Server) lastTap(p *player, b blow) bool {
 // dropDaggers forgets a keeper who fell or left.
 func (s *Server) dropDaggers(p *player) {
 	k := keeps[daggersKept](s)
-	k.tricks = keepIf(k.tricks, func(t *trick) bool { return t.by != p })
+	k.tricks = keepIf(k.tricks, func(t *trick) bool {
+		if t.by == p {
+			s.undone(t)
+		}
+		return t.by != p
+	})
 	k.coats = keepIf(k.coats, func(c *coat) bool {
 		if c.by == p {
 			s.endShown(c.shown, s.now)

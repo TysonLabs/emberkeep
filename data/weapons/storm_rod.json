@@ -38,7 +38,7 @@
       "id": "static_socks",
       "level": 4,
       "name": "Static Socks",
-      "note": "Shuffle, shuffle, shuffle... poke!",
+      "note": "Walk about to gather stars, then poke!",
       "clip": "storm-rod-socks",
       "self": true,
       "harm": 8,

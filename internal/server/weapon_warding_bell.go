@@ -40,11 +40,12 @@ const (
 	bellDrift     = 0.8 // a yawn on its way
 )
 
-// bellSpot tells a world of a ring of a skill of the bell for a while.
-func (s *Server) bellSpot(in int, p *player, b blow, at [3]float64, radius, from, seconds float64, helps bool) {
+// bellSpot tells a world of a ring of a skill of the bell for a while, and
+// gives its Spot's id.
+func (s *Server) bellSpot(in int, p *player, b blow, at [3]float64, radius, from, seconds float64, helps bool) int {
 	e := areaSpot(p, b.family, b.n, twistLook(b.skill), combat.Area{Form: combat.Circle, At: at, Radius: radius}, from, from+seconds)
 	e.Heal = helps
-	s.tellSpot(in, p, e)
+	return s.tellSpot(in, p, e)
 }
 
 // bellHears gives the keepers of a world a ring round a place reaches. down
@@ -144,13 +145,14 @@ type bellDoor struct {
 	at    [3]float64
 	until float64
 	again map[*thing]float64 // when it bumps each enemy again
+	shown int
 }
 
 func (s *Server) bellDoor(p *player, b blow) bool {
 	def, _ := combat.Own[combat.BellDoor](b.skill)
 	k := keeps[bellKept](s)
-	k.doors = append(k.doors, &bellDoor{in: p.in, by: p, b: b, def: def, at: p.pos, until: b.lands + def.Seconds, again: map[*thing]float64{}})
-	s.bellSpot(p.in, p, b, p.pos, def.Radius, b.lands, def.Seconds, false)
+	shown := s.bellSpot(p.in, p, b, p.pos, def.Radius, b.lands, def.Seconds, false)
+	k.doors = append(k.doors, &bellDoor{in: p.in, by: p, b: b, def: def, at: p.pos, until: b.lands + def.Seconds, again: map[*thing]float64{}, shown: shown})
 	return false
 }
 
@@ -159,6 +161,7 @@ func (s *Server) bellDoors() {
 	k := keeps[bellKept](s)
 	k.doors = keepIf(k.doors, func(d *bellDoor) bool {
 		if s.now >= d.until || !d.by.here || d.by.in != d.in {
+			s.endShown(d.shown, s.now)
 			return false
 		}
 		area := combat.Area{Form: combat.Circle, At: d.at, Radius: d.def.Radius}
@@ -178,7 +181,12 @@ func (s *Server) bellDoors() {
 // bellGone takes a Doorbell away with its keeper.
 func (s *Server) bellGone(p *player) {
 	k := keeps[bellKept](s)
-	k.doors = keepIf(k.doors, func(d *bellDoor) bool { return d.by != p })
+	k.doors = keepIf(k.doors, func(d *bellDoor) bool {
+		if d.by == p {
+			s.endShown(d.shown, s.now)
+		}
+		return d.by != p
+	})
 	k.beds = keepIf(k.beds, func(c *bellSleep) bool { return c.by != p })
 	k.yawns = keepIf(k.yawns, func(c *bellSleep) bool { return c.by != p })
 }

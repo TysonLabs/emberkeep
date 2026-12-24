@@ -34,6 +34,27 @@ type Part interface {
 	Scaled(harm, heal func(int) int) Part
 }
 
+// EarlyPart is a Part that does something before its clip's hit. SpentAt gives
+// how long after the blow began that is, in seconds: from then on a blow that
+// is given up has cost its wait (Skill.SpentAt).
+type EarlyPart interface {
+	Part
+	SpentAt(s *Skill) float64
+}
+
+// SpentAt gives how long after a blow began it has done something, in
+// seconds: at its clip's hit, or sooner for a skill with an EarlyPart. A blow
+// given up before that costs no wait.
+func (s *Skill) SpentAt() float64 {
+	at := s.Act.HitTime()
+	for _, o := range s.own {
+		if e, ok := o.part.(EarlyPart); ok {
+			at = min(at, e.SpentAt(s))
+		}
+	}
+	return at
+}
+
 type ownNamed struct {
 	name string
 	part Part

@@ -276,7 +276,10 @@ func (s *Server) wandStone(st *wandStairs, top [3]float64, wide, long, yaw, from
 func (s *Server) tickWandSteps() {
 	k := keeps[wandKept](s)
 	k.stairs = keepIf(k.stairs, func(st *wandStairs) bool {
-		if st.def.Follow && s.now < st.until && st.by.here && st.by.in == st.in && !st.by.down {
+		if !st.by.here || st.by.in != st.in || s.blocksOf(st.in) == nil {
+			return false // the keeper went on, or the world has closed: what stands goes by its own time
+		}
+		if st.def.Follow && s.now < st.until && !st.by.down {
 			s.wandPave(st)
 		}
 		if st.def.Drop > 0 {
@@ -326,9 +329,12 @@ func (s *Server) wandStood(st *wandStairs, n *wandStone) {
 // as a keeper can climb the steps from.
 func (s *Server) wandFloor(in int, at [3]float64) (float64, bool) {
 	b := s.blocksOf(in)
+	if b == nil {
+		return 0, false
+	}
 	x, y, z := int(math.Floor(at[0])), int(math.Floor(at[1])), int(math.Floor(at[2]))
 	for n := range 12 {
-		if b.Solid(x, y-n, z) {
+		if b.At(x, y-n, z).Solid() {
 			return float64(y - n + 1), true
 		}
 	}
@@ -344,8 +350,11 @@ func (s *Server) wandPave(st *wandStairs) {
 		st.was = p.pos
 	}
 	blocks := s.blocksOf(st.in)
+	if blocks == nil {
+		return
+	}
 	solid := func(x, y, z float64) bool {
-		return blocks.Solid(int(math.Floor(x)), int(math.Floor(y)), int(math.Floor(z)))
+		return blocks.At(int(math.Floor(x)), int(math.Floor(y)), int(math.Floor(z))).Solid()
 	}
 	if solid(p.pos[0], p.pos[1]-0.05, p.pos[2]) {
 		st.level = p.pos[1] + wandStoneRise // they walk on the land: up a hill it goes with them

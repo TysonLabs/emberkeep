@@ -34,6 +34,7 @@ type footprint struct {
 	step  combat.InStep
 	haste combat.Haste
 	until float64
+	shown int
 }
 
 type stamp struct {
@@ -42,6 +43,8 @@ type stamp struct {
 	area combat.Area
 	def  combat.Boots
 	at   float64
+	// shown is its picture's id, as that of the others here.
+	shown int
 }
 
 // smallDrum beats by itself round a keeper.
@@ -51,6 +54,7 @@ type smallDrum struct {
 	in          int
 	radius      float64
 	next, until float64
+	shown       int
 }
 
 type softGround struct {
@@ -59,6 +63,7 @@ type softGround struct {
 	area        combat.Area
 	def         combat.SoftGround
 	next, until float64
+	shown       int
 }
 
 func (s *Server) drums() *drums {
@@ -208,10 +213,10 @@ func (s *Server) tickPrints() {
 		if h := g.skill.Spot.Haste; h != nil {
 			f.haste = *h
 		}
-		d.prints = append(d.prints, f)
 		e := areaSpot(g.by, g.family, g.n, twistLook(g.skill), f.area, s.now, f.until)
 		e.Yaw = yaw
-		s.tellSpot(g.in, g.by, e)
+		f.shown = s.tellSpot(g.in, g.by, e)
+		d.prints = append(d.prints, f)
 	}
 	d.prints = keepIf(d.prints, func(f footprint) bool {
 		if s.now >= f.until {
@@ -252,8 +257,8 @@ func (s *Server) tickBoots() {
 			}
 		}
 		b := stamp{in: g.in, by: g.by, def: o, at: at, area: combat.Area{Form: combat.Circle, At: to, Radius: o.Radius}}
+		b.shown = s.showArea(g.in, g.by, g.family, g.n, twistLook(g.skill), b.area, s.now, at+burstShown)
 		d.boots = append(d.boots, b)
-		s.showArea(g.in, g.by, g.family, g.n, twistLook(g.skill), b.area, s.now, at+burstShown)
 	}
 	d.boots = keepIf(d.boots, func(b stamp) bool {
 		if s.now < b.at {
@@ -297,10 +302,9 @@ func (s *Server) giveDrums(p *player, b blow) {
 	}
 	d := s.drums()
 	s.keepersIn(p.in, combat.Area{Form: combat.Circle, At: p.pos, Radius: b.skill.Around}, func(f *player) {
-		d.small = append(d.small, &smallDrum{on: f, by: p, b: b, in: p.in, radius: o.Radius, next: s.now + b.skill.Held.Every, until: s.now + o.Seconds})
 		e := areaSpot(p, b.family, b.n, twistLook(b.skill), combat.Area{Form: combat.Circle, At: f.pos, Radius: o.Radius}, s.now, s.now+o.Seconds)
 		e.Follow = f.number
-		s.tellSpot(p.in, p, e)
+		d.small = append(d.small, &smallDrum{on: f, by: p, b: b, in: p.in, radius: o.Radius, next: s.now + b.skill.Held.Every, until: s.now + o.Seconds, shown: s.tellSpot(p.in, p, e)})
 	})
 }
 
@@ -308,6 +312,7 @@ func (s *Server) tickSmallDrums() {
 	d := s.drums()
 	d.small = keepIf(d.small, func(o *smallDrum) bool {
 		if !o.on.here || o.on.in != o.in || o.on.down {
+			s.endShown(o.shown, s.now)
 			return false
 		}
 		for ; o.next <= min(s.now, o.until+1e-9); o.next += o.b.skill.Held.Every {
@@ -327,7 +332,7 @@ func (s *Server) softens(p *player, b blow) bool {
 	g := &softGround{in: p.in, by: p, def: o, area: combat.Area{Form: combat.Circle, At: p.pos, Radius: b.skill.Around}, next: b.lands + o.Every, until: b.lands + o.Seconds}
 	d := s.drums()
 	d.soft = append(d.soft, g)
-	s.showArea(p.in, p, b.family, b.n, twistLook(b.skill), g.area, b.lands, g.until)
+	g.shown = s.showArea(p.in, p, b.family, b.n, twistLook(b.skill), g.area, b.lands, g.until)
 	return false
 }
 
@@ -351,8 +356,14 @@ func (s *Server) dropDrums(p *player) {
 	delete(d.rounds, p)
 	delete(d.steps, p)
 	delete(d.hurry, p)
-	d.prints = keepIf(d.prints, func(f footprint) bool { return f.by != p })
-	d.boots = keepIf(d.boots, func(b stamp) bool { return b.by != p })
-	d.small = keepIf(d.small, func(o *smallDrum) bool { return o.by != p && o.on != p })
-	d.soft = keepIf(d.soft, func(g *softGround) bool { return g.by != p })
+	stays := func(shown int, theirs bool) bool {
+		if theirs {
+			s.endShown(shown, s.now)
+		}
+		return !theirs
+	}
+	d.prints = keepIf(d.prints, func(f footprint) bool { return stays(f.shown, f.by == p) })
+	d.boots = keepIf(d.boots, func(b stamp) bool { return stays(b.shown, b.by == p) })
+	d.small = keepIf(d.small, func(o *smallDrum) bool { return stays(o.shown, o.by == p || o.on == p) })
+	d.soft = keepIf(d.soft, func(g *softGround) bool { return stays(g.shown, g.by == p) })
 }

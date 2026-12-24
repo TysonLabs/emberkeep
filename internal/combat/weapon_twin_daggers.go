@@ -100,6 +100,9 @@ const (
 // TapsAt gives how long before the clip's hit a tap lands, from 0.
 func (d Dance) TapsAt(i int) float64 { return DanceEvery * float64(d.Taps-1-i) }
 
+// SpentAt is the first tap: a dance that has tapped somebody is not free.
+func (d Dance) SpentAt(s *Skill) float64 { return max(0, s.Act.HitTime()-d.TapsAt(0)) }
+
 // Hop gives a hop of the dance so many blocks far, as a move of the body.
 func (d Dance) Hop(blocks float64) *Move { return &Move{Blocks: blocks, Seconds: 0.16, Up: 0.25} }
 
