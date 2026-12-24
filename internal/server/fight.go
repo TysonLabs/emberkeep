@@ -210,6 +210,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point,
 		Press: r.Press, Held: r.Held, Points: r.Points})
+	s.seesSkill(p, w.Kind, r.Skill) // #483
 }
 
 // hitIn gives how long after its Strike a blow's hit lands, in seconds. A

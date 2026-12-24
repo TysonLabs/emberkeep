@@ -2400,6 +2400,16 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 - **A found page** shows the icon and the facts on the card, the name,
   chips and "Found", the words, the skills and See also. Previous and Next
   step through the category, locked entries too.
+- **Mixes and Echoes** (#483, `codexhintsdraw.go`, after
+  `docs/storyboards/art/codex-hints.webp`): tiles 104 high, so that all ten show
+  at once, each with its shapes in place of the ? and the padlock: black on
+  parchment, in colour with a violet edge when half known, with a gold edge
+  when found. A page not found has the shapes large at the left with a plus
+  (or three grey leaves under an Echo's creature), and at the right ???, "Not
+  found yet", the riddle in Dialog size, and one line of what to try, or the
+  best try so far. A found one has its picture, name, weapons, how to do it and
+  "Found first by"; an Echo also has "Do it now". Never an error, a score or
+  the word "failed". The rules are in docs/codex.md.
 - **Search** looks in the names, chips, summaries and words of found
   entries, whatever the capitals, and lists them under their category.
   Nothing found: "Nothing found. Try another word."
@@ -2412,10 +2422,11 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
   then search text is cleared, then the Game Guide's Codex page (#337).
   The pointer clicks anything.
 - `-screenshot … -menu codex`, `entry`, `locked` or `search` takes a
-  picture.
+  picture; so do `mixes`, `echoes`, `mixlocked`, `mixhalf`, `mixfound`,
+  `mixplain`, `echolocked`, `echotry` and `echofound`, and `newmix` with
+  `-fight` the banner of a mix just found.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
-  (no weapon has levels), saving what was found (it lasts one game; see
-  docs/codex.md), and gamepad keys.
+  (no weapon has levels), "Read it to me" on a riddle, and gamepad keys.
 
 ### Settings
 

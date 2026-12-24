@@ -291,6 +291,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
+		g.codexHears(e) // #483
 		if g.typesHear(e) {
 			continue // charms, and the offer of a first weapon (#466)
 		}

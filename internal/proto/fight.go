@@ -207,7 +207,7 @@ type Firsts struct{ Firsts codex.Firsts }
 // The notes of CodexNote.
 const (
 	CodexFound = 0 // Entry is found
-	CodexHalf  = 1 // half of it is seen
+	CodexHalf  = 1 // a skill of a mix is seen: Entry is the skill, as in codex.Known.Half
 	CodexTry   = 2 // Leaves is the best try at an Echo now
 	CodexLeaf  = 3 // Leaves of an Echo's leaves are lit in this fight; 0 as they go out
 )
