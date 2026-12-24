@@ -77,6 +77,7 @@ type questing struct {
 	homeAt float64
 
 	more  questMore // what the steps of 2.4 keep (quest_more.go)
+	slip  questSlip // how far along a way with slips they are (quest_trail.go)
 	doors []bool    // which doors of the scene they were told are open (quest_doors.go)
 
 	room    [3]int // a cell of the room they built, as last found

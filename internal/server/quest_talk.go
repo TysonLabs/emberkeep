@@ -164,6 +164,13 @@ func (s *Server) endTalk(p *player, r proto.TalkAct) {
 		}
 	}
 	if v, ok := s.ownView(p, q.ID); ok {
+		// Of steps in any order it is the one this talk is of (#473).
+		for _, o := range v.open() {
+			if id, _ := stepTalk(o.s); id == t.talk {
+				v = o
+				break
+			}
+		}
 		s.apply(p, p, v, did)
 	}
 }

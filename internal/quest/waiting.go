@@ -11,7 +11,6 @@ import (
 // and nothing else: TestAnOfferedQuestCanBePlayed says when it is too early.
 var Waiting = []string{
 	"playhouse_please", "window_box_wars", "large_chair", // group A
-	"who_took_blankets", "careful_scratches", // group B
 	"the_lullaby", "the_warm_thing", "seat_at_the_table", // group C
 }
 

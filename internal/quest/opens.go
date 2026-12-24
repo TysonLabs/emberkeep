@@ -10,6 +10,7 @@ var Lasting = []string{
 	"party_banner",
 	"map_librarians_key", "map_smiths_key", // a door on the map
 	"house_bell", "two_shadows", "teapot_family", "star_map", "psst_wind",
+	BlanketCape, HighLantern,
 }
 
 // Opens gives the quest that unlocks a weapon type, the first in the quest

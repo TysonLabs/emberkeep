@@ -56,6 +56,9 @@ type Stage struct {
 	// Doors open and Links lead on as a keeper goes (more_scenes.go).
 	Doors []StageDoor `json:"doors,omitempty"`
 	Links []StageLink `json:"links,omitempty"`
+	// Bounces and Slides are what a body does by itself (more_trail.go).
+	Bounces []StageBounce `json:"bounces,omitempty"`
+	Slides  []StageSlide  `json:"slides,omitempty"`
 	// Seats says that its giants sit at supper: of its cast with a seat in the
 	// Great Hall only those the keeper has helped are there, sitting. In a
 	// scene step whoever is in the quest's rewards.seats comes in and sits
@@ -105,6 +108,7 @@ func (s *Stage) raise() {
 		s.Links[i].In[1][1] += u
 		s.Links[i].To = s.At(s.Links[i].To)
 	}
+	s.raiseTrail(u)
 }
 
 // StartFor gives where a keeper whose quest is on a step comes in.
@@ -249,6 +253,7 @@ func (s *Stage) check() error {
 		f.bad("seconds", "%v is not from 0 to 120", s.Seconds)
 	}
 	s.checkMore(f)
+	s.checkTrail(f)
 	return f.err
 }
 

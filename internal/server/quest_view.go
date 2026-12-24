@@ -134,7 +134,7 @@ func (s *Server) tellCast(p *player) {
 func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 	m := proto.QuestMarker{Quest: v.q.ID, Step: v.e.Step}
 	put := func(at questSpot, ok bool) {
-		if ok && at.in == p.in && len(m.Marks) < proto.MaxMarkers {
+		if ok && at.in == p.in && len(m.Marks) < proto.MaxMarkers && !slices.Contains(m.Marks, at.at) {
 			m.Marks = append(m.Marks, at.at)
 			m.Within = max(m.Within, at.reach)
 		}

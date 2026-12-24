@@ -138,7 +138,7 @@ func (s *Server) peopleProps(p *player, v questView, pr *quest.Prop) (out []prot
 	}
 	o := v.s.People[i]
 	for n := 1; n <= len(pr.Spots) && !o.Gone; n++ {
-		e := proto.QuestProp{Quest: v.q.ID, Prop: pr.ID, Spot: n}
+		e := proto.QuestProp{Quest: v.q.ID, Prop: pr.ID, Spot: n, Look: grownLook(v, pr.ID)}
 		if o.At != nil {
 			if at, ok := s.brought(p, v.q, v.q.SceneOf(v.i), *o.At, n); ok && at.in == p.in {
 				e.Pos = at.at
