@@ -328,6 +328,9 @@ func TestAWeaponsLook(t *testing.T) {
 // of each skill, the effects its look names and its Codex page
 // (docs/weapons.md, "The files").
 func TestEveryLaterWeaponIsWhole(t *testing.T) {
+	if err := impact.UseBuiltIn(); err != nil { // the weapons' own effects
+		t.Fatal(err)
+	}
 	art := laterIcons()
 	for _, f := range progress.AllBuilt() {
 		if f < progress.Basics {
