@@ -131,8 +131,9 @@ func TestDoItNow(t *testing.T) {
 		t.Fatal("an Echo not learned was done")
 	}
 	g.hear([]proto.Event{proto.CodexNote{What: proto.CodexFound, Entry: "sprout_hop"}})
-	if g.gear.big != "New Echo! Sprout Hop" || g.said != "You learned Sprout Hop! Press Y to do it." {
-		t.Errorf("a new Echo: banner %q, said %q", g.gear.big, g.said)
+	// It is told once: the banner, with the key under it, and nothing beside.
+	if ts := g.gear.toasts; g.gear.big != "New Echo! Sprout Hop" || g.said != "" || len(ts) != 1 || ts[0].hint != "Press Y to do it." {
+		t.Errorf("a new Echo: banner %q, said %q, toasts %+v", g.gear.big, g.said, ts)
 	}
 	g.echoNow("sprout_hop")
 	if g.menu.open || g.at.menu || len(asked) != 1 || asked[0] != (proto.Emote{Echo: "sprout_hop"}) || g.echoes.asked == 0 {

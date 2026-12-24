@@ -102,15 +102,9 @@ func (g *game) echoesHear(e proto.Event) {
 		do := echo.Built().Of(e.Entry)
 		switch e.What {
 		case proto.CodexFound:
-			k, fresh := s.known.Find(e.Entry)
-			s.known = k
-			if delete(s.leaves, e.Entry); do != nil && fresh {
-				line := "You learned " + do.Name + "! Press Y to do it."
-				if e.First {
-					line = "First in this world! " + line
-				}
-				g.say(line)
-			}
+			// The Codex names it on the screen (nameHint).
+			s.known, _ = s.known.Find(e.Entry)
+			delete(s.leaves, e.Entry)
 		case proto.CodexTry:
 			s.known, _ = s.known.Tried(e.Entry, e.Leaves)
 		case proto.CodexLeaf:

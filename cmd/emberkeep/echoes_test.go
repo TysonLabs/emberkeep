@@ -200,8 +200,8 @@ func TestTheLeavesLightAndGoOut(t *testing.T) {
 		t.Error("they stay lit")
 	}
 	note(proto.CodexFound, 0)
-	if !g.echoes.known.Has("mud_pie") || g.said != "You learned Mud Pie! Press Y to do it." {
-		t.Errorf("it says %q", g.said)
+	if !g.echoes.known.Has("mud_pie") || g.gear.big != "New Echo! Mud Pie" || g.said != "" {
+		t.Errorf("the banner %q, and it says %q", g.gear.big, g.said)
 	}
 }
 

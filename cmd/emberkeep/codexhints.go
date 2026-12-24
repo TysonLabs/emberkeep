@@ -50,7 +50,7 @@ func (g *game) codexHears(e proto.Event) {
 			}
 			g.found[e.Entry] = true
 			if p := codexBook.Entry(e.Entry); fresh && p != nil && p.Hinted() {
-				g.nameHint(p)
+				g.nameHint(p, e.First)
 			}
 		case proto.CodexHalf:
 			c.known, _ = c.known.Glimpse(e.Entry)
@@ -68,17 +68,21 @@ func (g *game) tellMet(e *codex.Entry) {
 }
 
 // nameHint names a mix or an Echo on the screen, the one time it is new. A
-// mix's line (#484) stands under the words of its toast.
-func (g *game) nameHint(e *codex.Entry) {
-	what, line := "New mix! ", ""
+// mix's line (#484) stands under the words of its toast, and for an Echo its
+// key.
+func (g *game) nameHint(e *codex.Entry, first bool) {
+	what, words, line := "New mix! ", "It is in your Codex now", ""
 	if m := combat.BuiltMixes().Of(e.ID); m != nil {
 		line = m.Line
 	}
 	if e.Echo != nil {
-		what = "New Echo! "
+		what, line = "New Echo! ", "Press Y to do it."
+		if first {
+			words = "The first in this world! " + words
+		}
 	}
 	g.gear.big, g.gear.bigAge = what+e.Name, 0
-	g.gear.toasts = append(g.gear.toasts, toast{kind: toastSecret, words: "It is in your Codex now", hint: line})
+	g.gear.toasts = append(g.gear.toasts, toast{kind: toastSecret, words: words, hint: line})
 }
 
 // echoNow does an Echo from its page: the menu closes and the server is
@@ -104,7 +108,7 @@ func (c *codexKept) first(id string) string {
 	return ""
 }
 
-// tries gives the most leaves lit in one fight for an Echo not learned.
+// tries gives the most leaves lit in one run for an Echo not learned.
 func (c *codexKept) tries(id string) int {
 	for _, t := range c.known.Tries {
 		if t.ID == id {
@@ -118,11 +122,11 @@ func (c *codexKept) tries(id string) int {
 func bestTry(leaves int) string {
 	switch leaves {
 	case 1:
-		return "Your best so far: one leaf in one fight. Two more, then win!"
+		return "Your best so far: one leaf. Two more, then win!"
 	case 2:
-		return "Your best so far: two leaves in one fight. One more, then win!"
+		return "Your best so far: two leaves. One more, then win!"
 	}
-	return "Three leaves in one fight! Now win one like that, and it is yours."
+	return "All three leaves! Now win like that, and it is yours."
 }
 
 // mixWay says how to look for a mix, without giving it away.
@@ -133,7 +137,7 @@ func mixWay(m *codex.Mix) string {
 	return "Put the second one through the first. A friend can help!"
 }
 
-const echoWay = "Dodge its move three times in one fight, then win. Each dodge lights a leaf."
+const echoWay = "Dodge its move three times, then win. Each dodge lights a leaf. They stay lit for the whole run."
 
 // halfWord names a half of a mix that is seen, or gives ???.
 func halfWord(h codex.Half, seen bool) string {
@@ -157,7 +161,7 @@ var hintPictures = map[string]string{
 // some found and some half known. It says whether what is one of them.
 func showHints(g *game, what string) bool {
 	if what == "newmix" {
-		g.nameHint(codexBook.Entry("golden_arrow"))
+		g.nameHint(codexBook.Entry("golden_arrow"), false)
 		g.gear.bigAge = 1 // faded in
 		return true
 	}

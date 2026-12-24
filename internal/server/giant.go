@@ -119,8 +119,11 @@ func (s *Server) giantComes(l *lantern, kind int, parts [progress.Families]int, 
 	l.giant = g
 	middle := middleOf(there)
 	g.said = proto.OldKeeper{Phase: proto.OldKeeperComes, Parts: parts, Alone: len(called) == 1 && kind == giantFights}
-	t := s.giantFoe(l, middle)
-	aim := [3]float64{middle[0] + math.Cos(there[0].yaw)*10, middle[1], middle[2] + math.Sin(there[0].yaw)*10}
+	t, ahead := s.giantFoe(l, middle), there[0].yaw
+	if l.scene != nil {
+		ahead = l.scene.stage.Start.Yaw * math.Pi / 180 // where a set piece happens
+	}
+	aim := [3]float64{middle[0] + math.Cos(ahead)*10, middle[1], middle[2] + math.Sin(ahead)*10}
 	if t != nil {
 		aim = t.pos
 	}
@@ -190,8 +193,11 @@ func (s *Server) tickGiant(l *lantern) {
 			}
 			s.giantStands(l, at)
 		case proto.OldKeeperStands:
-			if s.now < at {
+			if s.now < at || s.listens(l) {
 				return
+			}
+			if l.scene != nil {
+				at = s.now // he waited for them
 			}
 			s.giantPhase(g, proto.OldKeeperLeaves, at, giantBye)
 		case proto.OldKeeperMove:

@@ -2,7 +2,7 @@
 
 **Built (#486): [Echoes](../echoes.md) says how it works; this page is the concept it came from.** The owner's ruling (23 December 2026): an Echo is flavour, not power. No harm, no advantage, like an emote.
 
-Dodge a creature's move three times in one fight, then win, and you learn a keeper-sized, playful copy of it. The creature that chased
+Dodge a creature's move three times in one run, then win, and you learn a keeper-sized, playful copy of it. The creature that chased
 you becomes the thing you do to make your friends laugh. The bigger and grumpier the creature, the sillier the copy. It also teaches
 dodging without saying so: to copy a move you must first watch it properly.
 
@@ -15,8 +15,8 @@ The Codex pages, before and after, are on the [hints board](art/codex-hints.webp
 
 1. Each clean dodge lights one of three leaves over your head. Only you see your leaves.
 2. A clean dodge is today's rule: you were in the shape when it appeared, and out of it when it hit. A step, a roll or a hop all count.
-3. Three leaves of the same creature kind in one fight, then win. In a room of Sproutlings, dodges of any of them count together.
-4. A hit does not take a leaf away. Losing does, but the Codex keeps your best try: "two leaves in one fight".
+3. Three leaves of the same creature kind in one run, then win. In a room of Sproutlings, dodges of any of them count together.
+4. A hit does not take a leaf away. Losing does, but the Codex keeps your best try: "two leaves in one run".
 5. Each player learns their own. Your friend's dodges do not count for you, and never hurt your count.
 6. Dodge the Drowned Gardener's three splashes together and it is one leaf, not three.
 

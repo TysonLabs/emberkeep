@@ -72,3 +72,12 @@ func (k *keeper) nearest(prop string) (proto.QuestProp, bool) {
 	}
 	return best, !math.IsInf(far, 1)
 }
+
+// call holds the lantern's key beside it, until the step is done.
+func (k *keeper) call(prop string) {
+	if t, ok := k.nearest(prop); !ok {
+		k.toMark(near)
+	} else if k.walk(t.Pos, near) {
+		k.ask(proto.HoldKey{On: true})
+	}
+}

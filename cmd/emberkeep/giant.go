@@ -160,8 +160,15 @@ func (g *game) giantAsks() bool {
 	if s.joined[me] {
 		return false
 	}
+	if g.at.realm == proto.Scene && s.said != nil {
+		return false // he is there for everybody, and asks nothing
+	}
 	return s.full >= 1 && s.said == nil || g.giantWaits() || s.said != nil && s.said.Phase < proto.OldKeeperLeaves && len(s.joined) > 0
 }
+
+// giantKeyFree says whether the lantern's key works as the keeper is now: with
+// a weapon out, and in a lesson whatever is in hand (#467).
+func (g *game) giantKeyFree() bool { return g.mode == fighting || g.at.realm == proto.Scene }
 
 // giantKeyWork tells the server that the lantern's key is held, and that it
 // is let go.
@@ -286,6 +293,9 @@ func (g *game) giantFolk(now float64) []castSpot {
 			s.Clip = "wave"
 			if now > e.From+1.8 {
 				s.Clip = "talk"
+				if g.at.realm == proto.Scene { // in a lesson he kneels to listen
+					s.Rest, s.Clip = castmodel.Kneel, ""
+				}
 			}
 		case proto.OldKeeperLeaves:
 			s.Rest = castmodel.Kneel

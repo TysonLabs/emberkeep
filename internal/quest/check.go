@@ -240,6 +240,9 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 		q.some(f, at, s.Carry.Prop, s.Carry.Count)
 	case KindUse:
 		q.some(f, at, s.Use.Prop, s.Use.Count)
+		if s.Use.Calls && (s.Use.Hit != nil || s.Use.Count != 1 || s.In == "" || q.Steps[q.Calls()].ID != s.ID) {
+			f.bad(at+".calls", "a lantern that calls is one thing in a set piece, wants no hit, and is there once in a quest")
+		}
 		if h := s.Use.Hit; h != nil {
 			f.add(weapon(at+".hit.weapon", h.Weapon))
 			if h.Skill != nil {

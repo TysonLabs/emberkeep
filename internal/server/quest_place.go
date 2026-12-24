@@ -174,7 +174,11 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 				return castPlace{in: c.in, pos: m.At, yaw: m.Yaw * math.Pi / 180}, true
 			}
 		}
-		if on && stepWho(v.s) == who && v.q.SceneOf(v.i) == c.id {
+		if who == oldKeeper {
+			if at, ok := s.giantTalks(c); ok {
+				return at, true
+			}
+		} else if on && stepWho(v.s) == who && v.q.SceneOf(v.i) == c.id {
 			at := c.stage.Start.At
 			sin, cos := math.Sincos(c.stage.Start.Yaw * math.Pi / 180)
 			at[0], at[2] = at[0]+cos*4, at[2]+sin*4

@@ -68,7 +68,7 @@ func (s *Server) learnedEcho(p *player, id string) bool {
 }
 
 // triedEcho keeps a keeper's try at an Echo, of so many leaves in one
-// fight, if it is their best yet. It is told as their best, never as a
+// run, if it is their best yet. It is told as their best, never as a
 // miss.
 func (s *Server) triedEcho(p *player, id string, leaves int) {
 	if e := hints.Book().Entry(id); e == nil || e.Echo == nil {

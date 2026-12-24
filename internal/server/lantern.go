@@ -45,11 +45,12 @@ const (
 
 // lantern is a party's.
 type lantern struct {
-	r     *run    // the dungeon run it is of, or nil in the Keep
-	pt    *party  // the party in the Keep
-	solo  *player // the keeper there with no party
-	free  bool    // a lesson's (#467): it works with no fight round it
-	seen  float64 // when one of its keepers was last there
+	r     *run        // the dungeon run it is of, or nil in the Keep
+	pt    *party      // the party in the Keep
+	solo  *player     // the keeper there with no party
+	scene *questScene // the set piece it is in, of a quest (quest_lantern.go)
+	free  bool        // a lesson's (#467): it works with no fight round it
+	seen  float64     // when one of its keepers was last there
 	full  float64
 	flow  float64 // what hits and mending may still fill now
 	at    float64 // when flow was worked out
@@ -77,6 +78,9 @@ func (l *lantern) keepers(s *Server) []*player {
 	if l.r != nil {
 		return l.r.players
 	}
+	if l.scene != nil {
+		return l.scene.players
+	}
 	of := []*player{l.solo}
 	if l.pt != nil {
 		of = l.pt.members
@@ -100,15 +104,19 @@ func (s *Server) lanternIn(p *player, r *run) *lantern {
 	if r != nil && r.delve == nil {
 		r = nil
 	}
+	if r == nil && p.q.scene != nil {
+		return s.sceneLantern(p.q.scene)
+	}
 	if r == nil && p.in != proto.Land {
 		return nil
 	}
 	for _, l := range s.lanterns {
-		if r != nil && l.r == r || r == nil && l.r == nil && (l.pt != nil && l.pt == p.party || l.pt == nil && p.party == nil && l.solo == p) {
+		if r != nil && l.r == r || r == nil && l.r == nil && l.scene == nil && (l.pt != nil && l.pt == p.party || l.pt == nil && p.party == nil && l.solo == p) {
 			return l
 		}
 	}
-	l := &lantern{r: r, seen: s.now, at: s.now, added: map[*player]*added{}, helps: map[*player]float64{}, told: map[*player]float64{}, press: map[*player]float64{}}
+	l := newLantern(s.now)
+	l.r = r
 	if r == nil {
 		if l.pt = p.party; l.pt == nil {
 			l.solo = p
@@ -116,6 +124,10 @@ func (s *Server) lanternIn(p *player, r *run) *lantern {
 	}
 	s.lanterns = append(s.lanterns, l)
 	return l
+}
+
+func newLantern(now float64) *lantern {
+	return &lantern{seen: now, at: now, added: map[*player]*added{}, helps: map[*player]float64{}, told: map[*player]float64{}, press: map[*player]float64{}}
 }
 
 // lanternAdds fills the lantern of a keeper's party by what they did, up to
@@ -302,6 +314,7 @@ func (l *lantern) fightOn(s *Server) bool {
 
 // tickLanterns moves every lantern, its call and the Old Keeper on to now.
 func (s *Server) tickLanterns() {
+	s.tickLessons()
 	for _, l := range slices.Clone(s.lanterns) {
 		there := l.keepers(s)
 		if len(there) > 0 {
@@ -335,6 +348,9 @@ func (s *Server) tickLanterns() {
 		}
 		if l.r != nil {
 			return slices.Contains(s.dungeons, l.r)
+		}
+		if l.scene != nil {
+			return slices.Contains(s.questScenesOn, l.scene)
 		}
 		return s.now < l.seen+lanternKept && (l.pt == nil || len(l.pt.members) > 0)
 	})
@@ -379,6 +395,10 @@ func (s *Server) tickCall(l *lantern, there []*player) {
 	var parts [progress.Families]int
 	for _, p := range in {
 		parts[c.family[p]]++
+	}
+	if l.scene != nil {
+		s.lessonCalled(l, c.keepers, in)
+		return
 	}
 	if l.fightOn(s) {
 		s.giantComes(l, giantFights, parts, c.keepers, in)

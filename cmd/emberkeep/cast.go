@@ -42,13 +42,6 @@ type castSpot struct {
 	// Asleep keeps it unseen but for its embers: a cold brazier. One that
 	// is asleep and then not wakes up: light runs up it, and it stretches.
 	Asleep bool
-	// Comes has it wake as it first shows: it was not here a moment ago, and
-	// stays facing Faces (quest_arrive.go).
-	Comes bool
-	Faces float64
-	// Back is how far behind At it is drawn: a giant is talked to at At, and
-	// has his boots elsewhere.
-	Back float64
 	// Near has one of the giants who stands kneel, to talk to a keeper.
 	Near bool
 	// Show are its extras (castmodel.Figure.Extras). nil shows the Old
@@ -376,9 +369,7 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 			a.spot.Rest = a.rest(s)
 			body.Rest(a.spot.Rest, true)
 			body.Play(s.Clip)
-			if s.Comes {
-				body.Play(castmodel.Wake)
-			} else if !s.Asleep {
+			if !s.Asleep {
 				a.rise = 1
 			}
 			v.actors = append(v.actors, a)
@@ -462,7 +453,6 @@ func (g *game) castAt(e proto.CastAt) {
 	}
 	s := &g.folk[i]
 	s.At, s.Yaw, s.Asleep, s.Near = e.Pos, e.Yaw, !e.Awake, e.Sees != 0
-	g.castComes(s, first)
 	switch e.Clip {
 	case castmodel.Stand, castmodel.Kneel, castmodel.Sit, castmodel.Seat:
 		s.Rest, s.Clip = e.Clip, ""
@@ -485,7 +475,7 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 		return
 	}
 	v.castDemo(g)
-	stood := append(slices.Clip(stoodBack(folk)), g.crossFolk...)
+	stood := append(slices.Clip(folk), g.crossFolk...)
 	eye := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
 	v.update(stood, eye, g.settings.ReducedMotion, min(dt, 0.1))
 	for ; g.giant.demo > 0; g.giant.demo -= 0.05 {

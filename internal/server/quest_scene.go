@@ -140,8 +140,8 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 				s.tellScene(c, s.now, 0)
 			}
 		}
-		if len(p.q.talks) > 0 && s.now < p.q.homeAt {
-			return false
+		if (len(p.q.talks) > 0 || s.giantHere(c) != nil) && s.now < p.q.homeAt {
+			return false // the Old Keeper's goodbye is seen to its end
 		}
 		s.travel(p, proto.Land)
 		p.q.left = ""

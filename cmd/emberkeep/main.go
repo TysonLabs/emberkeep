@@ -2180,7 +2180,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && loading.done() {
 				g.echoKeys() // #486
 			}
-			g.giantKeyWork(free && g.mode == fighting && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
+			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}

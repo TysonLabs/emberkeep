@@ -352,7 +352,7 @@ func (g *game) giantGoodnight() string {
 func (g *game) giantSays() (says, called string) {
 	s := &g.giant
 	e := s.said
-	if e == nil {
+	if e == nil || g.at.realm == proto.Scene { // in a lesson he says it in the quest's talk
 		return "", ""
 	}
 	now := g.sclock.server(g.now())
@@ -389,7 +389,7 @@ func (g *game) giantSays() (says, called string) {
 // lanternShown says whether the lantern is on the screen: in a dungeon and
 // in the wards of the Keep, and anywhere there is something in it.
 func (g *game) lanternShown() bool {
-	return g.mode == fighting && (g.dungeon != nil || g.ward != nil || g.giant.full > 0 || g.giantWaits())
+	return g.giantKeyFree() && (g.dungeon != nil || g.ward != nil || g.giant.full > 0 || g.giantWaits())
 }
 
 // lanternWords gives the line beside the lantern, and whether the key goes

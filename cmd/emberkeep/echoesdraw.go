@@ -471,7 +471,7 @@ func (s *scene) drawEchoWheel(g *game) {
 	k.LabelIn(ui.Rect{X: mid.X, Y: mid.Y + mid.H - 30, W: mid.W, H: 20}, "Just for fun.  Y or Esc closes", ui.Small, ui.Plain, ui.TextDim)
 }
 
-// triedLeaves gives the most leaves the keeper lit for an Echo in one fight.
+// triedLeaves gives the most leaves the keeper lit for an Echo in one run.
 func triedLeaves(k codex.Known, id string) int {
 	for _, t := range k.Tries {
 		if t.ID == id {

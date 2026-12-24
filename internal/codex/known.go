@@ -24,7 +24,7 @@ type Known struct {
 	Tries []Try
 }
 
-// Try is the most leaves a keeper lit in one fight for an Echo (#486).
+// Try is the most leaves a keeper lit in one run for an Echo (#486).
 type Try struct {
 	ID     string
 	Leaves int // 1 to EchoLeaves

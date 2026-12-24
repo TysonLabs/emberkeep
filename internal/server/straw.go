@@ -93,6 +93,7 @@ func (s *Server) askStraw(p *player, id int) {
 		if !o.skill.Spot.AtSelf && o.skill.Spot.Strip == nil {
 			at[0], at[2] = at[0]+cos*strawAhead, at[2]+sin*strawAhead
 		}
+		s.seesSkill(p, o.said.Type, o.said.Skill)
 		s.placeAt(p, blow{skill: o.skill, n: o.said.Skill, family: o.said.Type, point: at, yaw: o.said.Yaw, lands: s.now}, at)
 	}
 }

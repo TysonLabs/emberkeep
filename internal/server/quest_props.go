@@ -241,8 +241,8 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 		}
 		return true
 	case use == propUsed:
-		if v.s.Use != nil && v.s.Use.Hit != nil && !p.q.helped {
-			return false // it wants a blow
+		if v.s.Use != nil && (v.s.Use.Hit != nil && !p.q.helped || v.s.Use.Calls) {
+			return false // it wants a blow, or its key held (quest_lantern.go)
 		}
 		return s.credit(p, v, quest.Did{What: quest.DidUse, Prop: r.Prop, Spot: r.Spot}) != quest.Nothing
 	}

@@ -309,6 +309,10 @@ type Use struct {
 	// Hit is there for a thing that is used by hitting it with a weapon: a
 	// hat that is shot off, a pot that is slammed.
 	Hit *Hit `json:"hit,omitempty"`
+	// Calls is there for a lantern that calls the Old Keeper: it is used by
+	// holding the lantern's key, as in a fight (#485), and each step before
+	// it with a Hit lights an equal part of it.
+	Calls bool `json:"calls,omitempty"`
 }
 
 // Hit is a blow a thing wants. After the Show hint any blow will do, and the

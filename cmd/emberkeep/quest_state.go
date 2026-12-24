@@ -440,7 +440,8 @@ func (g *game) questHere() (questHere, bool) {
 }
 
 // stepAct gives what a keeper does with a thing at a step, and its word; 0
-// for nothing. A thing that wants a blow is not used by hand.
+// for nothing. A thing that wants a blow is not used by hand, and a lantern
+// that calls has its own key (giant.go).
 func stepAct(s *quest.Step, prop string) (act int, word string) {
 	switch {
 	case s.Find != nil && s.Find.Prop == prop, s.Carry != nil && s.Carry.Prop == prop,
@@ -448,7 +449,7 @@ func stepAct(s *quest.Step, prop string) (act int, word string) {
 		return proto.PropTake, "Pick up"
 	case s.Chase != nil && s.Chase.Prop == prop:
 		return proto.PropTake, "Catch"
-	case s.Use != nil && s.Use.Prop == prop && s.Use.Hit == nil, s.Order != nil && s.Order.Prop == prop:
+	case s.Use != nil && s.Use.Prop == prop && s.Use.Hit == nil && !s.Use.Calls, s.Order != nil && s.Order.Prop == prop:
 		return proto.PropUse, "Use"
 	}
 	return 0, ""
