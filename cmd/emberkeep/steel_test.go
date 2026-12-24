@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -197,6 +198,29 @@ func TestAFriendsUmbrellaIsAnUmbrella(t *testing.T) {
 		s := g.volleyAt(100.5).spots
 		if len(s) != 1 || s[0].look != "umbrella" || s[0].still != still {
 			t.Errorf("reduced motion %v: %+v", still, s)
+		}
+	}
+}
+
+// Holding a weapon finds what the Codex says of it and of its Twists, and
+// the Codex names every one of them.
+func TestTheCodexTellsOfTheTwists(t *testing.T) {
+	g := fighter()
+	g.wield(progress.Bow)
+	for f, id := range map[progress.Type]string{progress.SwordShield: "twists_of_the_sword", progress.Bow: "twists_of_the_bow"} {
+		e := codexBook.Entry(id)
+		if e == nil {
+			t.Fatalf("no entry %s", id)
+		}
+		if f == progress.Bow && !g.found[id] {
+			t.Errorf("holding the %s does not find %s", f.ID(), id)
+		}
+		for at := range progress.TwistMastery + 1 {
+			for _, c := range combat.Of(f).Choices(at) {
+				if !strings.Contains(e.Body, c.Name) {
+					t.Errorf("%s does not tell of %s", id, c.Name)
+				}
+			}
 		}
 	}
 }

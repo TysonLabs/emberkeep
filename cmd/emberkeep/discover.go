@@ -4,6 +4,7 @@ import (
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -12,7 +13,7 @@ import (
 var codexBook, codexWrong = codex.Load(data.Codex, "codex")
 
 // weaponCodex gives the Codex id of each weapon.
-var weaponCodex = map[*combat.Weapon]string{combat.SwordAndShield: "sword_and_shield"}
+var weaponCodex = map[*combat.Weapon]string{combat.SwordAndShield: "sword_and_shield", combat.Of(progress.Bow): "bow"}
 
 // placeCodex gives the Codex name of each world.
 var placeCodex = map[int]string{proto.Land: "land", proto.Grounds: "grounds", proto.Workshop: "workshop"}

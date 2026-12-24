@@ -1,6 +1,6 @@
 # Sword & Shield
 
-**Concept, not built:** the skills are built (`docs/skills.md`). The poses, stronger effects, level 5 and 10 looks, Twists and mastery here are proposals.
+**Concept, not built:** the skills are built (`docs/skills.md`), and the Twists and the mastery too (#481, "Twists" there has their numbers as built). The poses, stronger effects and level 5 and 10 looks here are proposals.
 
 The shield does the talking, and the sword agrees. This is the weapon for the child who runs in first and the friend who is glad of it.
 Every shape is a square plate or a pair of crossing bars, and the shield is in a different place in every skill: over the head and down,

@@ -57,9 +57,105 @@
       ],
       "see_also": [
         "family_melee",
-        "place_training_grounds"
+        "place_training_grounds",
+        "twists_of_the_sword"
       ],
       "order": 1
+    },
+    {
+      "id": "bow",
+      "name": "Bow",
+      "icon": "target",
+      "chips": [
+        "Ranged",
+        "Weapon"
+      ],
+      "summary": "Arrows that fly far. Hold to draw, let go to shoot.",
+      "body": "Hold to draw, let go to shoot! A long draw flies faster and hits harder. Stay back, and let your friends with shields stand in front.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Ranged"
+        },
+        {
+          "label": "Best at",
+          "value": "Far shots"
+        },
+        {
+          "label": "Arrow",
+          "value": "12 harm"
+        },
+        {
+          "label": "Rain of Arrows",
+          "value": "6 harm each time, waits 8 s"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Arrow",
+          "note": "Hold to draw, let go to shoot!",
+          "icon": "target"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "bow"
+      },
+      "locked_hint": "Hold a weapon that shoots far.",
+      "locked_chips": [
+        "Ranged"
+      ],
+      "see_also": [
+        "twists_of_the_bow",
+        "place_training_grounds"
+      ],
+      "order": 2
+    },
+    {
+      "id": "twists_of_the_sword",
+      "name": "Twists of the Sword & Shield",
+      "icon": "shield",
+      "chips": [
+        "Melee",
+        "Twists"
+      ],
+      "summary": "What each Twist of the Sword & Shield does.",
+      "body": "Pick one of two. You can't pick wrong!\nLevel 3. Aftershock: a second slam lands past the first. Low Wall: the slam leaves a little wall enemies cannot cross.\nLevel 5. Umbrella: your shield covers two friends close behind you too. Boing: thrown things bounce back at whoever threw them.\nLevel 7. Come Here: the bang pulls enemies in close to you. Hurrah: friends near you run faster.\nLevel 9. Spinning Top: walk about while you spin three times. Giant Swing: one great big swing that reaches much further.\nLevel 10. The Whole Keep: a giant slam that leaves castle walls standing. You are safe behind them.",
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "sword_and_shield"
+      },
+      "locked_hint": "Hold a sword.",
+      "locked_chips": [
+        "Melee"
+      ],
+      "see_also": [
+        "sword_and_shield"
+      ],
+      "order": 3
+    },
+    {
+      "id": "twists_of_the_bow",
+      "name": "Twists of the Bow",
+      "icon": "target",
+      "chips": [
+        "Ranged",
+        "Twists"
+      ],
+      "summary": "What each Twist of the Bow does.",
+      "body": "Pick one of two. You can't pick wrong!\nLevel 3. Following Cloud: the rain cloud trots after the nearest enemy. Downpour: wait for it... every arrow lands at once.\nLevel 5. Parting Gift: leave a parcel that holds the first enemy to touch it. Eagle Hop: leap back and up high, and your next arrow needs no draw.\nLevel 7. Boomerangs: the arrows turn round and hit again on the way home. Fan of Five: five arrows at once, spread out wide.\nLevel 9. Ricochet: the arrow bounces off a wall and hits again. Light Path: the arrow leaves a road that makes friends run faster.\nLevel 10. Encore! A huge rain, and then every arrow hits again.",
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "bow"
+      },
+      "locked_hint": "Hold a weapon that shoots far.",
+      "locked_chips": [
+        "Ranged"
+      ],
+      "see_also": [
+        "bow"
+      ],
+      "order": 4
     }
   ]
 }

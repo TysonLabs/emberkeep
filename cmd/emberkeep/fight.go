@@ -891,6 +891,9 @@ func (g *game) wield(f progress.Type) {
 		g.fight.Change(w)
 	default:
 		g.fight.Hold(w)
+		if name := weaponCodex[combat.Of(f)]; w != nil && name != "" {
+			g.meet(codex.HoldWeapon, name) // its Codex entries, and its Twists' (#481)
+		}
 	}
 }
 
