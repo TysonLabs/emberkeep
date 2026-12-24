@@ -21,7 +21,7 @@ func TestDrumBeat(t *testing.T) {
 		t.Fatalf("the beat of a Boom is %+v", o)
 	}
 	big := o.Bigger(&w.Basic)
-	if !o.Big(big) || o.Big(&w.Basic) || big.Harm != o.Harm || w.Basic.Harm == o.Harm {
+	if big.Fan.Reach != o.Reach || w.Basic.Fan.Reach == o.Reach || big.Harm != o.Harm || w.Basic.Harm == o.Harm {
 		t.Errorf("the big one does %d, the plain one %d", big.Harm, w.Basic.Harm)
 	}
 }
@@ -30,14 +30,14 @@ func TestDrumBeat(t *testing.T) {
 // Louder! takes more.
 func TestDrumHurry(t *testing.T) {
 	w := Of(progress.WarDrum)
-	f := Fighter{weapon: w}
+	f := Fighter{weapon: w, waits: make([]float64, len(w.Skills))}
 	for i := range w.Skills {
 		f.waits[i] = 5
 	}
 	f.waits[0] = 0.1
 	give := DrumGives(0, 0)
 	f.Hurry(give)
-	for i, left := range f.waits[:len(w.Skills)] {
+	for i, left := range f.waits {
 		want := 5 - give
 		switch i {
 		case 0:

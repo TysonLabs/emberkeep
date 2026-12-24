@@ -73,9 +73,6 @@ func (o OnBeat) Bigger(s *Skill) *Skill {
 	return &c
 }
 
-// Big says whether a blow is the bigger one.
-func (o OnBeat) Big(s *Skill) bool { return s.Fan != nil && s.Fan.Reach == o.Reach }
-
 // InStep is what a keeper who marches has: every blow Harder times as hard,
 // for Seconds after they were last in the march. On a spot it is for all
 // inside. On a wave it is for those in its way as it starts, who run Faster

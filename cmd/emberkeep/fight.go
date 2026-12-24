@@ -192,9 +192,11 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 	}
 	for i := range s.Turns() { // more than one is a Spinning Top's, which goes where its keeper goes (#481)
 		at0 := from + float64(i)*s.TurnEvery()
-		g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around,
-			look: skillTwist(s)},
-			who: who, seed: seed, from: at0, until: at0 + aroundFlash, follow: true, ride: turn})
+		look := spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around, look: skillTwist(s)}
+		if skillLooks[s.ID].rounds {
+			look.family, look.skill = ownerOf(s.ID)
+		}
+		g.blowSpots = append(g.blowSpots, blowSpot{look: look, who: who, seed: seed, from: at0, until: at0 + aroundFlash, follow: true, ride: turn})
 	}
 }
 

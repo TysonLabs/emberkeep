@@ -71,7 +71,7 @@ func (s *Server) drums() *drums {
 }
 
 var (
-	_ = doesOwn("on_beat", ownHooks{Strikes: (*Server).drumOnBeat, Hit: (*Server).drumBig, Tick: (*Server).tellBeat})
+	_ = doesOwn("on_beat", ownHooks{Strikes: (*Server).drumOnBeat, Hit: (*Server).drumBoom, Tick: (*Server).tellBeat})
 	_ = doesOwn("in_step", ownHooks{Strikes: (*Server).stepStrikes, Hit: (*Server).paradeSteps, Tick: (*Server).tickMarch, Drop: (*Server).dropDrums})
 	_ = doesOwn("footprints", ownHooks{Tick: (*Server).tickPrints})
 	_ = doesOwn("boot_stamps", ownHooks{Tick: (*Server).tickBoots})
@@ -118,10 +118,11 @@ func (s *Server) drumOnBeat(_ *player, _ proto.Strike, k *combat.Skill) *combat.
 	return k
 }
 
-// drumBig shows everyone a big Boom as it hits.
-func (s *Server) drumBig(p *player, b blow) bool {
-	if o, ok := combat.Own[combat.OnBeat](b.skill); ok && o.Big(b.skill) {
-		s.showArea(p.in, p, b.family, b.n, 0, combat.Area{Form: combat.Sector, At: p.pos, Radius: o.Reach, Arc: b.skill.Fan.Arc, Facing: b.yaw}, b.lands, b.lands+burstShown)
+// drumBoom shows everyone a Boom as it hits, as far as it reaches: that says
+// whether it was a big one.
+func (s *Server) drumBoom(p *player, b blow) bool {
+	if b.skill.Fan != nil {
+		s.showArea(p.in, p, b.family, b.n, 0, combat.Area{Form: combat.Sector, At: p.pos, Radius: b.skill.Fan.Reach, Arc: b.skill.Fan.Arc, Facing: b.yaw}, b.lands, b.lands+burstShown)
 	}
 	return false
 }

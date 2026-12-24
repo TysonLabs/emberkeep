@@ -35,6 +35,9 @@ type skillLook struct {
 	move   string // its dash, from its start to its end
 	fall   string // its cast: what falls on the circle until it lands
 	pin    string // an enemy its shot holds (Pinned)
+	// rounds says that its circle round the body is drawn by its weapon's
+	// drawSpot, which has it by family and skill (#469).
+	rounds bool
 }
 
 // skillLooks are the starter weapons' skills' looks, by skill id. A data

@@ -51,7 +51,7 @@ func TestWarDrumBoomOnTheBeat(t *testing.T) {
 		pass(r.Server, r.held(r.ann).Basic.Act.HitTime()+0.01)
 		big := 0
 		for _, e := range drumSpots(r.Server, r.bob) {
-			if e.Form == combat.Sector {
+			if e.Form == combat.Sector && e.Radius == 6.5 {
 				big++
 			}
 		}
