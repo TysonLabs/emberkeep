@@ -129,6 +129,16 @@ func (g *game) objectiveOf(id string) (o objective, ok bool) {
 	}
 	o = objective{quest: q, step: &q.Steps[i], of: stepCount(&q.Steps[i])}
 	o.count = max(0, min(e.Count, o.of))
+	if s := o.step.Scene; s != nil && s.Mends != nil && o.step.Defeat == nil {
+		if pr, ok := q.Prop(s.Mends.Prop); ok { // 0 / 4 flowers
+			o.of, o.count = len(pr.Spots), 0
+			for n := range pr.Spots {
+				if g.quests.props[questThing{q.ID, pr.ID, n + 1}].State == proto.PropDone {
+					o.count++
+				}
+			}
+		}
+	}
 	return o, true
 }
 

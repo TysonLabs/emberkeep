@@ -54,6 +54,7 @@ type questing struct {
 	idle   float64
 	hinted int
 	helped bool
+	drawn  float64 // how far the blow that is being counted was drawn
 
 	hand    *questHand // the thing in hand
 	dropped map[questThing][3]float64
@@ -250,6 +251,9 @@ func (s *Server) stepDone(p *player, v questView, e quest.Entry, who int) {
 	s.setJournal(p, meetAll(j.Awake(v.q, i), next))
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestStep, Quest: v.q.ID, Step: next.ID, Of: next.Of(), Who: who, At: s.now})
 	s.say(p, v.q, v.s.After, "")
+	if u := next.Use; u != nil && u.Hit != nil && u.Hit.Draw > 0 && p.q.drawn >= u.Hit.Draw {
+		return // they drew it all the way already: nothing "only wobbled"
+	}
 	s.say(p, v.q, next.Before, "")
 }
 

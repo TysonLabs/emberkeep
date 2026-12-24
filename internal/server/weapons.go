@@ -88,6 +88,7 @@ type shot struct {
 	said     proto.Shot // as the games were told of it, and how it last turned (parts_told.go)
 	turn     *proto.ShotTurned
 	drawn    float64 // how far it was drawn, 0 to 1 (#462)
+	step     string  // the quest step it was loosed on: it counts for no later one
 	// A little shot of a ball that split (#482): whom it is meant for, nil
 	// for nobody, and how far it flies.
 	little bool
@@ -200,7 +201,7 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 			dir = [3]float64{to[0] / d, to[1] / d, to[2] / d}
 		}
 	}
-	f := &shot{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn}
+	f := &shot{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn, step: p.q.key}
 	if sh.Mend > 0 {
 		dir = s.leanToFriend(f, yaw, assist) // it looks for friends, not enemies (#480)
 		f.dir = dir
