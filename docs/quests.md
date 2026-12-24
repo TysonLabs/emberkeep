@@ -161,7 +161,7 @@ How the parts for talk and people work (`internal/quest/more_people.go`,
   is the way they face there, in degrees: 0 is east, 90 south.
 - **`carry.round`** gives those the thing goes to before `to`, in order. Who is
   not awake for this keeper is left out, but for the last one. In a set piece
-  with `seats` it is who has no seat there yet (`Book.There`). The keeper walks
+  with `seats` it is who already has a seat there (`Book.There`). The keeper walks
   up to each. The objective counts them. `says` `on` `given` is what each says.
 - **`follow.also`** walk beside the one who leads. Everybody waits for the keeper.
 - **A giant asleep** gives nothing: Pip offers their quest until the keeper has
