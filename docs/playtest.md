@@ -14,6 +14,18 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.6.0
+
+2.6.0 is protocol 32: it does not play with 2.5.0. Every game and
+server must update.
+
+- **Shots go to the reticule (#505).** Shoot up at something on a tower, down
+  from a wall, and level, in first and in third person. Try each weapon that
+  shoots. Does the shot go where you looked? Does the small help toward an enemy
+  still help a young player, and does it ever pull a shot off what you aimed at?
+- **Numbers that changed:** Big Wind-Up, Back in Stock, Sticky Jam, Giant
+  Marble, Help from a Friend and Snowball Effect ([Balance](balance.md)).
+
 ## What to try in 2.5.0
 
 2.5.0 is protocol 31: it does not play with 2.4.0. Every game and server must
