@@ -23,8 +23,12 @@ var (
 	_ = doesOwn("lost_boots", ownHooks{Hit: (*Server).lostBoots})
 )
 
-// boltsKept are the Crossbow's bolts that do something where they end.
-type boltsKept struct{ flying []*shot }
+// boltsKept are the Crossbow's bolts that do something where they end, and
+// the mastery boots which have begun to fall.
+type boltsKept struct {
+	flying []*shot
+	boots  map[*player][]int
+}
 
 // fireWatched fires a skill's shot and keeps an eye on it: at its end the
 // skill's own parts do what they do.
@@ -72,11 +76,12 @@ func (s *Server) tickBolts() {
 }
 
 func (s *Server) dropBolts(p *player) {
-	if p.here && !p.down {
-		return
-	}
 	kept := keeps[boltsKept](s)
 	kept.flying = keepIf(kept.flying, func(f *shot) bool { return f.by != p })
+	for _, id := range kept.boots[p] {
+		s.endShown(id, s.now)
+	}
+	delete(kept.boots, p)
 }
 
 // lineWide is how wide the ground under a washing line is shown, in blocks.
@@ -229,9 +234,19 @@ func (s *Server) lostBoots(p *player, b blow) bool {
 	}
 	in, when := p.in, b.lands+l.After
 	area := combat.Area{Form: combat.Circle, At: l.Middle(b.skill.Spot.Fan, p.pos, b.yaw), Radius: l.Radius}
-	s.showArea(in, p, b.family, b.n, twistLook(b.skill), area, when-bootsFall, when+bootsStand)
+	id := s.showArea(in, p, b.family, b.n, twistLook(b.skill), area, when-bootsFall, when+bootsStand)
+	kept := keeps[boltsKept](s)
+	if kept.boots == nil {
+		kept.boots = map[*player][]int{}
+	}
+	kept.boots[p] = append(kept.boots[p], id)
 	s.parts.dues = append(s.parts.dues, due{by: p, at: when, do: func() {
-		if p.in != in {
+		kept.boots[p] = slices.DeleteFunc(kept.boots[p], func(n int) bool { return n == id })
+		if len(kept.boots[p]) == 0 {
+			delete(kept.boots, p)
+		}
+		if !p.here || p.in != in || p.down {
+			s.endShown(id, s.now)
 			return
 		}
 		s.strikeArea(p, area, l.Harm, when, proto.CauseSpot, func(t *thing) {

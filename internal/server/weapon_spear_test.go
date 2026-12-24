@@ -270,6 +270,23 @@ func TestSpearHoldTheLine(t *testing.T) {
 	}
 }
 
+func TestSpearFenceFallsWithItsKeeper(t *testing.T) {
+	t.Parallel()
+	r := spearRun(t)
+	r.use(spearLineUp, [3]float64{})
+	if len(keeps[spearKept](r.Server).fences) != 1 || len(r.parts.solids) != 1 {
+		t.Fatal("the fence did not stand")
+	}
+	r.Events(r.bob.number)
+	r.knockDown(r.ann, r.now)
+	if len(keeps[spearKept](r.Server).fences) != 0 || len(r.parts.solids) != 0 {
+		t.Fatal("the fallen keeper's fence still stands")
+	}
+	if gone := events[proto.LaidGone](r.Server, r.bob.number); len(gone) != 1 {
+		t.Fatalf("the fence was told gone %d times, want once", len(gone))
+	}
+}
+
 func TestSpearRingFence(t *testing.T) {
 	t.Parallel()
 	r := spearRun(t, 0, 0, 1)

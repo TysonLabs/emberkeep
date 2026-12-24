@@ -174,9 +174,17 @@ func (s *Server) spearDrop(p *player) {
 		return f.by != p
 	})
 	delete(kept.floats, p)
-	if !p.here {
-		kept.fences = keepIf(kept.fences, func(f *spearFenced) bool { return f.by != p })
-	}
+	kept.fences = keepIf(kept.fences, func(f *spearFenced) bool { return f.by != p })
+	kept.poles = keepIf(kept.poles, func(o *solid) bool { return o.by != p })
+	// Leave and travel remove shared solids through dropOwn. A fall calls only
+	// the weapon drops, so take the Spear's standing things down here too.
+	s.parts.solids = keepIf(s.parts.solids, func(o *solid) bool {
+		if o.by != p || o.said.Type != progress.Spear {
+			return true
+		}
+		s.tellIn(o.in, nil, proto.LaidGone{ID: o.said.ID, By: p.number, At: s.now})
+		return false
+	})
 }
 
 // spearPerch stands the spear up under its keeper: a thin pole that rises
