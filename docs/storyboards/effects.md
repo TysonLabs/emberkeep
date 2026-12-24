@@ -1,6 +1,6 @@
 # The effects language
 
-Concept, not built. Some of it is true in the game today, and this page says where.
+The engine is built (#479): the beats, the ground's answers, growth, friends, the cap on flashes and Reduced motion are data in `data/effects/beats.json`. See "The four beats" in [Clip files](../animation.md). Not built: spikes that stand up on enemy shapes, halves of the halos at night, and the dodge's and the ward's new looks.
 
 Every skill, on every weapon, speaks the same language. First the shape on the ground, then the colour, then what the ground does. A child who knows one weapon can read all sixteen.
 
@@ -46,7 +46,7 @@ The ground shape never changes with level, because friends have learned it. The 
 
 | Level | Shape | Cubes | Light |
 |---|---|---|---|
-| 1 | One small wave | about 20 | One star |
+| 1 | One small wave | about 20 (middle ground) | One star |
 | 5 | A longer wave and one shape of light (here a square plate) | about 50 | Star and halo |
 | 10 | Three shapes, each bigger | about 100 | Star, halo, a short light on the ground |
 
@@ -77,7 +77,7 @@ The hit lasts the same time at every level.
 4. **Danger is drawn on top** of all friendly effects, always at full strength.
 5. The Old Keeper is everyone's. He is never drawn faint.
 
-New code: who made an effect must reach the drawing, with one share for a friend's effects. Proposed as data beside `quality` in `data/effects/abilities.json`.
+Built (#479): the game tells who made each effect, and `friend` in `data/effects/beats.json` has the shares.
 
 ## For the animators
 

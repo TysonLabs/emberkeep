@@ -94,6 +94,7 @@ func TestHitSeedIsTheSameForTheSameNumbers(t *testing.T) {
 // The tables of spec sections 5 and 6: how many each move throws, and
 // what each material adds.
 func TestEachMoveAndMaterialThrowsWhatTheTablesSay(t *testing.T) {
+	plainGrounds(t)
 	SetQuality(High)
 	count := func(h Hit) map[string]int {
 		var e Effects
@@ -145,6 +146,7 @@ func TestEachMoveAndMaterialThrowsWhatTheTablesSay(t *testing.T) {
 }
 
 func TestPiecesAreTheGroundsColourAndCubesOfOnePart(t *testing.T) {
+	plainGrounds(t)
 	var e Effects
 	e.Emit(slamAt(5, world.Sand))
 	for _, p := range of(e.Pieces(), kindDebris) {
@@ -202,6 +204,7 @@ func TestPiecesFlyTheWayTheTableSays(t *testing.T) {
 // through the ground, and are gone after 1500 ms; they shrink over the
 // last 500, scale 1 to 0 with ease-in quad.
 func TestSlamPiecesBounceTwiceAndShrinkAway(t *testing.T) {
+	plainGrounds(t)
 	var e Effects
 	e.Emit(slamAt(2, world.Dirt))
 	floor := 8 + 0.125/2
@@ -256,6 +259,7 @@ func TestTheSlamsDustIsAWaveMovingOut(t *testing.T) {
 }
 
 func TestTheQualityCapsWhatIsThrown(t *testing.T) {
+	plainGrounds(t)
 	t.Cleanup(func() { SetQuality(High) })
 	for _, c := range []struct {
 		q                   Quality
@@ -263,7 +267,7 @@ func TestTheQualityCapsWhatIsThrown(t *testing.T) {
 		tenDebris, tenPuffs int
 	}{
 		{High, 30, 10, 0, 300, 64},
-		{Low, 12, 10, 0, 96, 24},
+		{Low, 10, 10, 0, 96, 24}, // a third of the cubes (#479)
 		{EffectsOff, 0, 8, 0, 0, 8},
 	} {
 		SetQuality(c.q)
@@ -291,6 +295,7 @@ func TestTheQualityCapsWhatIsThrown(t *testing.T) {
 
 // Past the cap the oldest shrink away over 300 ms instead of popping.
 func TestPastTheCapTheOldestShrinkAway(t *testing.T) {
+	plainGrounds(t)
 	var e Effects
 	for i := range 10 {
 		e.Emit(slamAt(uint32(i), world.Dirt))
@@ -445,6 +450,7 @@ func BenchmarkFourPlayersSpammingSlams(b *testing.B) {
 // Inside an enemy's telegraph: 60% of the pieces, puffs at most 30%
 // opaque, no sparks and no ground flash there.
 func TestInsideATelegraphLessIsThrown(t *testing.T) {
+	plainGrounds(t)
 	everywhere := func(x, z float64) bool { return true }
 	kept, all := 0, 0
 	for seed := range uint32(50) {

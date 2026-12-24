@@ -144,7 +144,7 @@ func (g *game) aimBlow() float64 {
 // took over lets the facing go again.
 func (g *game) turnBody(dt float64) {
 	if g.aiml.blowHeld {
-		if act, _, _, _ := g.anim.Acting(); act == nil || g.anim.Tucked() || !g.aiming() {
+		if act, _, _, _ := g.anim.Acting(); act == nil || g.anim.Tucked() || g.guardRested() || !g.aiming() {
 			g.aiml.blowHeld, g.aiml.turn = false, pose.BlowTurn{}
 		}
 	}

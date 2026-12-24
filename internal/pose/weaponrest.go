@@ -90,5 +90,9 @@ func (a *Animator) Hold(at float64) bool {
 // Let lets a held action (Hold) move on again from where it is.
 func (a *Animator) Let() { a.holding = false }
 
+// HeldFor is how many seconds the action going has been held (Hold) since
+// it started. Its clock (Acting) stands still over them.
+func (a *Animator) HeldFor() float64 { return a.heldFor }
+
 // Holding says whether an action is held (Hold).
 func (a *Animator) Holding() bool { return a.holding && a.act != nil }

@@ -147,9 +147,10 @@ type Glows struct {
 
 // shining is one light under way.
 type shining struct {
-	kind Kind
-	at   [3]float64
-	age  float64
+	kind  Kind
+	at    [3]float64
+	age   float64
+	share float64 // of its peak: less with Reduced motion (#479)
 }
 
 // Light starts the light of a kind of hit at a place, in blocks: the
@@ -164,7 +165,7 @@ func (g *Glows) Light(k Kind, at [3]float64) {
 	if lk.peak <= 0 || most <= 0 {
 		return
 	}
-	g.lit = append(g.lit, shining{kind: k, at: [3]float64{at[0], at[1] + lk.lift, at[2]}})
+	g.lit = append(g.lit, shining{kind: k, at: [3]float64{at[0], at[1] + lk.lift, at[2]}, share: FlashShare()})
 	if n := len(g.lit); n > most {
 		g.lit = append(g.lit[:0], g.lit[n-most:]...)
 	}
@@ -196,7 +197,7 @@ func (g Glows) Shown() []glow.Light {
 	var out []glow.Light
 	for _, l := range g.lit[from:] {
 		lk := &lightKinds[l.kind]
-		s := lk.peak * LightCurve(l.age, lk.attack, lk.hold, lk.last, lk.power)
+		s := lk.peak * l.share * LightCurve(l.age, lk.attack, lk.hold, lk.last, lk.power)
 		if !(s > 0) {
 			continue
 		}

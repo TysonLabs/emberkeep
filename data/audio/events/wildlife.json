@@ -1,0 +1,205 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "wildlife.rabbit_call": {
+      "recipe": "wildlife.rabbit_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.22,
+      "distance": {"near": 3, "far": 18},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.rabbit_flee": {
+      "recipe": "wildlife.rabbit_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.4,
+      "distance": {"near": 3, "far": 20},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.squirrel_call": {
+      "recipe": "wildlife.squirrel_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.24,
+      "distance": {"near": 3, "far": 30},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.squirrel_flee": {
+      "recipe": "wildlife.squirrel_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.32,
+      "distance": {"near": 3, "far": 25},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.deer_call": {
+      "recipe": "wildlife.deer_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.3,
+      "distance": {"near": 3, "far": 30},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.deer_flee": {
+      "recipe": "wildlife.deer_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.42,
+      "distance": {"near": 3, "far": 40},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.frog_call": {
+      "recipe": "wildlife.frog_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.32,
+      "distance": {"near": 6, "far": 55},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.frog_flee": {
+      "recipe": "wildlife.frog_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.36,
+      "distance": {"near": 3, "far": 26},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.songbird_call": {
+      "recipe": "wildlife.songbird_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.17,
+      "distance": {"near": 6, "far": 80},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.songbird_flee": {
+      "recipe": "wildlife.songbird_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.3,
+      "distance": {"near": 3, "far": 30},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.crow_call": {
+      "recipe": "wildlife.crow_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.28,
+      "distance": {"near": 6, "far": 110},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.crow_flee": {
+      "recipe": "wildlife.crow_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.34,
+      "distance": {"near": 3, "far": 45},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.owl_call": {
+      "recipe": "wildlife.owl_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.24,
+      "distance": {"near": 6, "far": 100},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.owl_flee": {
+      "recipe": "wildlife.owl_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.3,
+      "distance": {"near": 3, "far": 26},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.butterfly_call": {
+      "recipe": "wildlife.butterfly_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.16,
+      "distance": {"near": 1.5, "far": 7},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.butterfly_flee": {
+      "recipe": "wildlife.butterfly_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.16,
+      "distance": {"near": 1.5, "far": 6},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.firefly_call": {
+      "recipe": "wildlife.firefly_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.18,
+      "distance": {"near": 1.5, "far": 9},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.firefly_flee": {
+      "recipe": "wildlife.firefly_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.16,
+      "distance": {"near": 1.5, "far": 6},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.fish_call": {
+      "recipe": "wildlife.fish_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.3,
+      "distance": {"near": 3, "far": 26},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.fish_flee": {
+      "recipe": "wildlife.fish_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.3,
+      "distance": {"near": 3, "far": 18},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    }
+  }
+}

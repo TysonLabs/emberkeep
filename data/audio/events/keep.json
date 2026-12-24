@@ -1,0 +1,266 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "keep.bell": {
+      "recipe": "keep.bell",
+      "group": "places",
+      "variations": 3,
+      "gain": 0.6,
+      "distance": {"near": 40, "far": 400},
+      "most": 4,
+      "priority": 60
+    },
+    "keep.fountain": {
+      "recipe": "keep.fountain",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.45,
+      "distance": {"near": 5, "far": 36},
+      "most": 1,
+      "loop": true,
+      "priority": 25
+    },
+    "keep.great_fire": {
+      "recipe": "keep.great_fire",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.55,
+      "distance": {"near": 6, "far": 45},
+      "most": 2,
+      "loop": true,
+      "priority": 30
+    },
+    "keep.heartfire": {
+      "recipe": "keep.heartfire",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.5,
+      "distance": {"near": 12, "far": 90},
+      "most": 1,
+      "loop": true,
+      "priority": 30
+    },
+    "keep.forge_fire": {
+      "recipe": "keep.forge_fire",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.4,
+      "distance": {"near": 3, "far": 20},
+      "most": 2,
+      "loop": true,
+      "priority": 25
+    },
+    "keep.kettle": {
+      "recipe": "keep.kettle",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.22,
+      "distance": {"near": 1.5, "far": 9},
+      "most": 1,
+      "loop": true,
+      "priority": 10
+    },
+    "keep.clock": {
+      "recipe": "keep.clock",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.4,
+      "distance": {"near": 5, "far": 40},
+      "most": 1,
+      "loop": true,
+      "priority": 20
+    },
+    "keep.bees": {
+      "recipe": "keep.bees",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.15,
+      "distance": {"near": 2, "far": 12},
+      "most": 1,
+      "loop": true,
+      "priority": 5
+    },
+    "keep.arch_hum": {
+      "recipe": "keep.arch_hum",
+      "group": "places",
+      "variations": 1,
+      "gain": 0.3,
+      "distance": {"near": 3, "far": 22},
+      "most": 2,
+      "loop": true,
+      "priority": 20
+    },
+    "keep.banner_flap": {
+      "recipe": "keep.banner_flap",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.3,
+      "distance": {"near": 5, "far": 50},
+      "most": 2,
+      "priority": 0
+    },
+    "keep.rope_creak": {
+      "recipe": "keep.rope_creak",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.22,
+      "distance": {"near": 4, "far": 40},
+      "most": 1,
+      "priority": 0
+    },
+    "keep.practice": {
+      "recipe": "keep.practice",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.3,
+      "distance": {"near": 8, "far": 70},
+      "most": 1,
+      "priority": 0
+    },
+    "keep.pages": {
+      "recipe": "keep.pages",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.24,
+      "distance": {"near": 4, "far": 40},
+      "most": 1,
+      "priority": 0
+    },
+    "keep.chain": {
+      "recipe": "keep.chain",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.2,
+      "distance": {"near": 5, "far": 45},
+      "most": 1,
+      "priority": 0
+    },
+    "keep.iron_tick": {
+      "recipe": "keep.iron_tick",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.18,
+      "distance": {"near": 4, "far": 35},
+      "most": 2,
+      "priority": 0
+    },
+    "keep.spire_chime": {
+      "recipe": "keep.spire_chime",
+      "group": "places",
+      "variations": 5,
+      "gain": 0.22,
+      "distance": {"near": 8, "far": 70},
+      "most": 1,
+      "priority": 0
+    },
+    "keep.hand_bell": {
+      "recipe": "keep.hand_bell",
+      "group": "places",
+      "variations": 3,
+      "gain": 0.2,
+      "distance": {"near": 6, "far": 45},
+      "most": 1,
+      "priority": 0
+    },
+    "keep.chest_open": {
+      "recipe": "keep.chest_open",
+      "group": "effects",
+      "variations": 3,
+      "gain": 0.8,
+      "distance": {"near": 4, "far": 40},
+      "most": 2,
+      "priority": 70
+    },
+    "keep.chest_empty": {
+      "recipe": "keep.chest_empty",
+      "group": "effects",
+      "variations": 3,
+      "gain": 0.6,
+      "distance": {"near": 3, "far": 25},
+      "most": 2,
+      "gap_ms": 300,
+      "priority": 50
+    },
+    "keep.lever": {
+      "recipe": "keep.lever",
+      "group": "effects",
+      "variations": 4,
+      "gain": 0.8,
+      "distance": {"near": 4, "far": 50},
+      "most": 2,
+      "priority": 60
+    },
+    "keep.door_open": {
+      "recipe": "keep.door_open",
+      "group": "effects",
+      "variations": 3,
+      "gain": 0.62,
+      "distance": {"near": 5, "far": 60},
+      "most": 2,
+      "priority": 60
+    },
+    "keep.lock_open": {
+      "recipe": "keep.lock_open",
+      "group": "effects",
+      "variations": 3,
+      "gain": 0.75,
+      "distance": {"near": 4, "far": 45},
+      "most": 2,
+      "priority": 60
+    },
+    "keep.lock_shut": {
+      "recipe": "keep.lock_shut",
+      "group": "effects",
+      "variations": 4,
+      "gain": 0.55,
+      "distance": {"near": 3, "far": 25},
+      "most": 2,
+      "gap_ms": 300,
+      "priority": 50
+    },
+    "keep.key_take": {
+      "recipe": "keep.key_take",
+      "group": "effects",
+      "variations": 1,
+      "gain": 0.55,
+      "distance": {"near": 4, "far": 35},
+      "most": 1,
+      "priority": 70
+    },
+    "keep.secret_found": {
+      "recipe": "keep.secret_found",
+      "group": "effects",
+      "variations": 1,
+      "gain": 0.55,
+      "most": 1,
+      "gap_ms": 1000,
+      "duck": 0.3,
+      "priority": 80
+    },
+    "keep.board_open": {"recipe": "keep.board_open", "group": "effects", "variations": 3, "gain": 0.5, "most": 1, "priority": 50},
+    "keep.bounty_take": {"recipe": "keep.bounty_take", "group": "effects", "variations": 1, "gain": 0.6, "most": 1, "priority": 60},
+    "keep.bounty_count": {"recipe": "keep.bounty_count", "group": "effects", "variations": 3, "gain": 0.4, "most": 1, "gap_ms": 400, "priority": 50},
+    "keep.bounty_done": {"recipe": "keep.bounty_done", "group": "effects", "variations": 1, "gain": 0.6, "most": 1, "priority": 70},
+    "keep.bounty_claim": {"recipe": "keep.bounty_claim", "group": "effects", "variations": 1, "gain": 0.7, "most": 1, "duck": 0.2, "priority": 70},
+    "keep.cat_purr": {
+      "recipe": "keep.cat_purr",
+      "group": "places",
+      "variations": 3,
+      "gain": 0.4,
+      "distance": {"near": 1.5, "far": 9},
+      "most": 1,
+      "gap_ms": 4000,
+      "priority": 20
+    },
+    "keep.hen_cluck": {
+      "recipe": "keep.hen_cluck",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.28,
+      "distance": {"near": 3, "far": 28},
+      "most": 2,
+      "gap_ms": 500,
+      "priority": 5
+    }
+  }
+}

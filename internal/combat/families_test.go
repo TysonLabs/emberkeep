@@ -78,7 +78,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	// Piercing Arrow (#371): the Bow's level-6 skill, a cast shot of 32
 	// blocks that flies through every enemy in a line.
 	pa := bow.Pick(4) // after Leap Back (S4) and Triple Shot
-	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowShot || pa.Harm != 28 || pa.Wait != 10 {
+	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowPierce || pa.Harm != 28 || pa.Wait != 10 {
 		t.Fatalf("piercing arrow: %+v", pa)
 	}
 	if sh := pa.Shot; sh == nil || !sh.Pierce || sh.Range != 32 || sh.Speed != 30 || sh.Width != 1 || math.Abs(sh.Assist-12*math.Pi/180) > 1e-12 {
@@ -209,10 +209,10 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"long ward":     {`"absorb": 25, "seconds": 6`, `"absorb": 25, "seconds": 20`, "seconds 20 is not from 1 to 15"},
 		"ward and harm": {`"name": "Ember Shield",
         "note": "Wrap your friends in a shield of embers!",
-        "clip": "blessing",
+        "clip": "censer-spin",
         "harm": 0,`, `"name": "Ember Shield",
         "note": "Wrap your friends in a shield of embers!",
-        "clip": "blessing",
+        "clip": "censer-spin",
         "harm": 3,`, "rule 9"},
 		// The moves, bursts and revives of S4 (#371).
 		"short move":  {`"move": {"blocks": 8, "seconds": 0.4}`, `"move": {"blocks": 1, "seconds": 0.4}`, "blocks 1 is not from 2 to 10"},
@@ -229,11 +229,11 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"pierce burst": {`"burst": {"radius_blocks": 3}`, `"burst": {"radius_blocks": 3}, "pierce": true`, "no pierce"},
 		"revive harm": {`"name": "Rekindle",
         "note": "Heal everyone in the circle, and help fallen friends up!",
-        "clip": "blessing",
+        "clip": "censer-set",
         "cast": true,
         "harm": 0,`, `"name": "Rekindle",
         "note": "Heal everyone in the circle, and help fallen friends up!",
-        "clip": "blessing",
+        "clip": "censer-set",
         "cast": true,
         "harm": 5,`, "rule 9"},
 		"melee no shape": {`,

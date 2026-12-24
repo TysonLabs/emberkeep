@@ -14,18 +14,40 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in the next build
+## What to try in 2.2.0
 
-This is for 2.0, protocol 28 (#459, players build in fine detail): it does
-not play with 1.0.0. The build after it opens the worlds of 2.0:
-2.2.0 is protocol 29. Every game and server must update.
+2.2.0 is protocol 29: it does not play with 2.0.0 or 2.1.0. Every game and
+server must update. Worlds made in 2.0.0 and 2.1.0 open in it.
 
-**A new world is needed.** The next build cannot open a world saved by 1.0.0
+## What to try in 2.1.0
+
+2.1.0 is protocol 28, as 2.0.0: it plays with 2.0.0, and worlds made in
+2.0.0 open in it. The game has sound now. Nobody talks yet.
+
+- **The Sound page.** Press Esc, open Settings, then Sound. Move each slider
+  and listen. Is anything too loud or too quiet at the start?
+- **Walk to the bell.** Walk from your hearth to the Keep and listen on the
+  way. Be there at 6:00 or 18:00, when the bell rings. Can you tell where
+  you are with your eyes closed?
+- **A run in the training grounds.** A clean dodge has its own bright sound,
+  and every third one a longer one. Each wave starts and ends with a sound.
+- **Watch a friend's skills.** Each skill of the four weapons has its own body
+  movement and its own effect. Let a friend use them one by one. Can you
+  name each skill with no words on the screen? Then try them in your own
+  first-person view.
+- **Raise Shield.** The shield stays up for as long as it protects you.
+
+## What to try in 2.0.0
+
+2.0.0 is protocol 28 (#459, players build in fine detail): it does
+not play with 1.0.0. Every game and server must update.
+
+**A new world is needed.** 2.0.0 cannot open a world saved by 1.0.0
 or older: the world is now built in fine detail. The server says so, stops,
 and leaves the old files as they are. In the launcher, make a New world on
 Worlds; for `emberkeep-server`, move `world.emberkeep` and
 `world.emberkeep.bak` out of its folder. Keep the old files if you want
-them: 1.0.0 still opens them. Worlds made in the next release carry forward
+them: 1.0.0 still opens them. Worlds made in 2.0.0 carry forward
 from then on.
 
 - **Mix materials in one block.** Take a small brush (T), build with planks,
@@ -53,7 +75,7 @@ says so and stops. In the launcher, make a New world on Worlds; for
 of its folder. Keep the old files if you want them: 0.8.6 still opens
 them.
 
-**Worlds carry forward** (#441), but not into the next build (see above).
+**Worlds carry forward** (#441), but not into 2.0.0 (see above).
 A world opens in later versions: the server upgrades it as it loads and
 keeps the file as it was beside it (`world.emberkeep.bak-form16`, for
 example). When the Keep changes, only the Heart is made again; your land,
@@ -372,11 +394,19 @@ and whether each effect shows what its skill did.
   glow, flash and drift in their circles. Tell us any effect you cannot
   see, or that hides an enemy.
 - **With friends.** Play with a friend: each of you should see the
-  other's effects the same as your own, and the vines on an enemy your
-  friend snared.
+  other's effects in the same places as your own but fainter (#479), and
+  the vines on an enemy your friend snared. Their mending is bright when
+  you stand near it. Tell us if a friend's effect is too faint to find,
+  or ever hides an enemy's danger shape.
+- **Growing.** With a weapon at level 5, then 10, its skills throw more
+  of the ground and show its own shape of light. The circle stays as big.
+- **Grounds.** Try a skill on sand, stone, grass and planks: each throws
+  cubes of its own colour in its own way.
 - **Frames.** `emberkeep -bench 30 -bench-skills -fight -third` fires
   every skill's effect round you at once and prints the frame times.
-  Report the "slow 1%" line with your machine.
+  Report the "slow 1%" line with your machine. `emberkeep -bench 30
+  -fight -third -casters 4 -effects low -detail off` measures four
+  players casting at the lowest settings (#479).
 
 Day and night (#400).
 

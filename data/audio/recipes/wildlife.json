@@ -1,0 +1,639 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "wildlife.rabbit_call": {
+      "about": "A rabbit's nose: four small sniffs",
+      "seed": 301,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 45,
+          "filters": [{"pass": "band", "hz": 2300, "q": 1}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"at_ms": 20}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 95,
+          "length_ms": 45,
+          "filters": [{"pass": "band", "hz": 2300, "q": 1}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"at_ms": 20}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 185,
+          "length_ms": 45,
+          "filters": [{"pass": "band", "hz": 2300, "q": 1}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"at_ms": 20}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 330,
+          "length_ms": 45,
+          "filters": [{"pass": "band", "hz": 2300, "q": 1}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"at_ms": 20}
+        }
+      ],
+      "peak": 0.3,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.rabbit_flee": {
+      "about": "A rabbit that goes: a thump of the foot and quick hops in the grass",
+      "seed": 302,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 115]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.8,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 140,
+          "length_ms": 120,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.35
+        },
+        {
+          "tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 170,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 340,
+          "length_ms": 120,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.3
+        },
+        {
+          "tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 370,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.4,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 540,
+          "length_ms": 130,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.22
+        },
+        {
+          "tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 570,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.28,
+          "vary": {"semitones": 2, "at_ms": 15}
+        }
+      ],
+      "peak": 0.5,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.squirrel_call": {
+      "about": "A squirrel that tells somebody off, quietly: tut-tut-tut",
+      "seed": 303,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 1274.0], [55, 980]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]},
+          "length_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1326.0], [55, 1020]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]},
+          "at_ms": 130,
+          "length_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1235.0], [55, 950]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]},
+          "at_ms": 250,
+          "length_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1378.0], [55, 1060]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]},
+          "at_ms": 420,
+          "length_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.4,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 1300.0], [55, 1000]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]},
+          "at_ms": 540,
+          "length_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.35,
+          "vary": {"semitones": 2, "at_ms": 18}
+        }
+      ],
+      "peak": 0.4,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.squirrel_flee": {
+      "about": "A squirrel up a tree: a quick run of small claws on bark",
+      "seed": 304,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 34, "low_hz": 1400, "high_hz": 3400, "grain_ms": 6},
+          "length_ms": 620,
+          "envelope": {"points": {"points": [[0, 1], [450, 0.6], [620, 0]]}},
+          "gain": 0.8
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 420,
+          "length_ms": 420,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.25
+        }
+      ],
+      "peak": 0.45,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.deer_call": {
+      "about": "A deer breathes out through its nose, and listens",
+      "seed": 305,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 330,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 900], [330, 520]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.18, "sharp": 1}},
+          "gain": 1
+        },
+        {
+          "tone": {"hz": {"points": [[0, 190], [260, 150]]}, "harmonics": [1, 0.5, 0.3]},
+          "length_ms": 260,
+          "filters": [{"pass": "low", "hz": 700, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.12
+        }
+      ],
+      "peak": 0.35,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.deer_flee": {
+      "about": "A deer leaps away: light hooves, two by two, and the grass",
+      "seed": 306,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.7,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 10,
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.3
+        },
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 70,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.62,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 330,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.54,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 340,
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.24
+        },
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 400,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.46,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 660,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.38,
+          "vary": {"semitones": 2, "at_ms": 15}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 670,
+          "length_ms": 190,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.18
+        },
+        {
+          "tone": {"hz": {"points": [[0, 88]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]},
+          "at_ms": 730,
+          "length_ms": 100,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.3,
+          "vary": {"semitones": 2, "at_ms": 15}
+        }
+      ],
+      "peak": 0.55,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.frog_call": {
+      "about": "A frog with one word, and it likes it: rib-bit",
+      "seed": 307,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 150], [150, 168.00000000000003]]}, "harmonics": [0.5, 0.8, 1, 0.7, 0.5, 0.3, 0.2]},
+          "length_ms": 150,
+          "filters": [{"pass": "band", "hz": 640, "q": 1.3}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 0.8}, "waves": [{"hz": 38, "depth": 0.7}]},
+          "gain": 0.7,
+          "vary": {"semitones": 1.5, "at_ms": 25}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 185], [190, 207.20000000000002]]}, "harmonics": [0.5, 0.8, 1, 0.7, 0.5, 0.3, 0.2]},
+          "at_ms": 200,
+          "length_ms": 190,
+          "filters": [{"pass": "band", "hz": 640, "q": 1.3}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 0.8}, "waves": [{"hz": 38, "depth": 0.7}]},
+          "gain": 0.8,
+          "vary": {"semitones": 1.5, "at_ms": 25}
+        }
+      ],
+      "peak": 0.5,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.frog_flee": {
+      "about": "A frog jumps in: a small slap and a plop",
+      "seed": 308,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 60,
+          "filters": [{"pass": "band", "hz": 1300, "q": 0.8}],
+          "envelope": {"hit": {"attack_ms": 1, "decay_ms": 14}},
+          "gain": 0.5
+        },
+        {
+          "tone": {"hz": {"points": [[0, 480], [80, 1008.0]], "ratio": true}, "harmonics": [1, 0.1]},
+          "at_ms": 130,
+          "length_ms": 140,
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 38}},
+          "gain": 0.8,
+          "vary": {"semitones": 3}
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 26, "low_hz": 500, "high_hz": 1300, "grain_ms": 24},
+          "at_ms": 200,
+          "length_ms": 300,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 120}},
+          "gain": 0.3
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 130,
+          "length_ms": 200,
+          "filters": [{"pass": "band", "hz": 1600, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 4, "decay_ms": 45}},
+          "gain": 0.4
+        }
+      ],
+      "peak": 0.5,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.songbird_call": {
+      "about": "A songbird on a branch: a short tune with a turn at the end",
+      "seed": 309,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 2600], [0.5, 3100], [1, 2900]], "share": true}, "harmonics": [1, 0.1]},
+          "length_ms": 110,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3100], [1, 3000]], "share": true}, "harmonics": [1, 0.1]},
+          "at_ms": 150,
+          "length_ms": 90,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.45,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 2700], [0.5, 3400], [1, 2900]], "share": true}, "harmonics": [1, 0.1]},
+          "at_ms": 290,
+          "length_ms": 160,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3200], [1, 2800]], "share": true, "waves": [{"hz": 22, "depth": 0.06}]}, "harmonics": [1, 0.06]},
+          "at_ms": 500,
+          "length_ms": 260,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.4
+        }
+      ],
+      "peak": 0.5,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.songbird_flee": {
+      "about": "Small wings, all at once",
+      "seed": 310,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 520,
+          "filters": [{"pass": "low", "hz": 1700, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1}, "waves": [{"hz": 19, "depth": 0.9}]},
+          "gain": 0.8
+        },
+        {
+          "tone": {"hz": {"points": [[0, 3300], [1, 3700]], "share": true}, "harmonics": [1, 0.1]},
+          "at_ms": 30,
+          "length_ms": 60,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.2,
+          "vary": {"semitones": 2, "at_ms": 18}
+        }
+      ],
+      "peak": 0.4,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.crow_call": {
+      "about": "A crow far off, more curious than cross: kah, kah",
+      "seed": 311,
+      "layers": [
+        {
+          "voice": {"say": "kaa", "hz": 330, "semitones": 2, "rate": 0.65, "tract": 1.15, "breath": 0.35, "rough": 5, "wobble": 0.5},
+          "filters": [{"pass": "low", "hz": 2300, "q": 0.7}],
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "at_ms": 40}
+        },
+        {
+          "voice": {"say": "kaa", "hz": 330, "semitones": 2, "rate": 0.65, "tract": 1.15, "breath": 0.35, "rough": 5, "wobble": 0.5},
+          "at_ms": 420,
+          "filters": [{"pass": "low", "hz": 2300, "q": 0.7}],
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "at_ms": 40}
+        }
+      ],
+      "room": {"seconds": 1.2, "size": 1.5, "damp": 0.5, "wet": 0.3},
+      "peak": 0.45,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.crow_flee": {
+      "about": "Broad wings that push off a branch",
+      "seed": 312,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 900,
+          "filters": [{"pass": "low", "hz": 700, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1}, "waves": [{"hz": 7, "depth": 0.9}]},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "length_ms": 200,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.15
+        }
+      ],
+      "peak": 0.45,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.owl_call": {
+      "about": "An owl: hoo, hoo-hoo... hooo. A round and friendly question",
+      "seed": 313,
+      "layers": [
+        {
+          "tone": {
+            "hz": {"points": [[0, 376.32], [0.25, 392], [1, 372.4]], "share": true, "waves": [{"hz": 5.5, "depth": 0.006}]},
+            "harmonics": [1, 0.16, 0.04]
+          },
+          "length_ms": 260,
+          "envelope": {"swell": {"top": 0.35, "sharp": 0.8}},
+          "gain": 0.5,
+          "vary": {"at_ms": 40}
+        },
+        {
+          "tone": {
+            "hz": {"points": [[0, 376.32], [0.25, 392], [1, 372.4]], "share": true, "waves": [{"hz": 5.5, "depth": 0.006}]},
+            "harmonics": [1, 0.16, 0.04]
+          },
+          "at_ms": 430,
+          "length_ms": 160,
+          "envelope": {"swell": {"top": 0.35, "sharp": 0.8}},
+          "gain": 0.4,
+          "vary": {"at_ms": 40}
+        },
+        {
+          "tone": {
+            "hz": {"points": [[0, 376.32], [0.25, 392], [1, 372.4]], "share": true, "waves": [{"hz": 5.5, "depth": 0.006}]},
+            "harmonics": [1, 0.16, 0.04]
+          },
+          "at_ms": 620,
+          "length_ms": 170,
+          "envelope": {"swell": {"top": 0.35, "sharp": 0.8}},
+          "gain": 0.42,
+          "vary": {"at_ms": 40}
+        },
+        {
+          "tone": {
+            "hz": {"points": [[0, 335.03999999999996], [0.25, 349], [1, 331.55]], "share": true, "waves": [{"hz": 5.5, "depth": 0.006}]},
+            "harmonics": [1, 0.16, 0.04]
+          },
+          "at_ms": 1010,
+          "length_ms": 620,
+          "envelope": {"swell": {"top": 0.35, "sharp": 0.8}},
+          "gain": 0.5,
+          "vary": {"at_ms": 40}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 1600,
+          "filters": [{"pass": "band", "hz": 400, "q": 2}],
+          "envelope": {"swell": {"top": 0.5, "sharp": 1}},
+          "gain": 0.05
+        }
+      ],
+      "room": {"seconds": 1.8, "size": 1.5, "damp": 0.5, "wet": 0.4},
+      "peak": 0.5,
+      "vary": {"semitones": 1.5, "gain": 0.2}
+    },
+    "wildlife.owl_flee": {
+      "about": "An owl goes without a sound, almost: two soft pushes of air",
+      "seed": 314,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 380,
+          "filters": [{"pass": "low", "hz": 420, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.4}},
+          "gain": 0.8
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 430,
+          "length_ms": 380,
+          "filters": [{"pass": "low", "hz": 380, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.4}},
+          "gain": 0.6,
+          "vary": {"at_ms": 40}
+        }
+      ],
+      "peak": 0.3,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.butterfly_call": {
+      "about": "A butterfly goes by: a paper flutter you hear only when it is close",
+      "seed": 315,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 700,
+          "filters": [{"pass": "low", "hz": 1500, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1}, "waves": [{"hz": 11, "depth": 0.9}]},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 60, "low_hz": 3200, "high_hz": 6800, "grain_ms": 7},
+          "length_ms": 600,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.06
+        }
+      ],
+      "peak": 0.25,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.butterfly_flee": {
+      "about": "A butterfly up and away",
+      "seed": 316,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 420,
+          "filters": [{"pass": "low", "hz": 1900, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.25, "sharp": 1}, "waves": [{"hz": 16, "depth": 0.9}]},
+          "gain": 0.7
+        }
+      ],
+      "peak": 0.28,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.firefly_call": {
+      "about": "A firefly lights up: one tiny warm glint",
+      "seed": 317,
+      "layers": [
+        {"struck": {"material": "chime", "hz": 1568, "ring": 0.7}, "gain": 0.4},
+        {
+          "tone": {"hz": 784, "harmonics": [1, 0.2]},
+          "length_ms": 420,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1.2}},
+          "gain": 0.12
+        }
+      ],
+      "room": {"seconds": 1.4, "size": 1.2, "damp": 0.3, "wet": 0.4},
+      "peak": 0.28,
+      "vary": {"semitones": 2.5, "gain": 0.3}
+    },
+    "wildlife.firefly_flee": {
+      "about": "A firefly goes out and moves on: the glint, going down",
+      "seed": 318,
+      "layers": [
+        {"struck": {"material": "chime", "hz": 1568, "ring": 0.4}, "gain": 0.3},
+        {"struck": {"material": "chime", "hz": 1174.7, "ring": 0.6}, "at_ms": 110, "gain": 0.26}
+      ],
+      "room": {"seconds": 1.2, "size": 1.2, "damp": 0.3, "wet": 0.35},
+      "peak": 0.26,
+      "vary": {"semitones": 2.5, "gain": 0.3}
+    },
+    "wildlife.fish_call": {
+      "about": "A fish comes up for a look: a plop and a ring of ripples",
+      "seed": 319,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 420], [80, 882.0]], "ratio": true}, "harmonics": [1, 0.1]},
+          "length_ms": 140,
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 38}},
+          "gain": 0.8,
+          "vary": {"semitones": 3}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 620], [80, 1302.0]], "ratio": true}, "harmonics": [1, 0.1]},
+          "at_ms": 110,
+          "length_ms": 140,
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 38}},
+          "gain": 0.35,
+          "vary": {"semitones": 3}
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 14, "low_hz": 500, "high_hz": 1100, "grain_ms": 26},
+          "at_ms": 170,
+          "length_ms": 420,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 160}},
+          "gain": 0.22
+        }
+      ],
+      "peak": 0.45,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.fish_flee": {
+      "about": "A fish turns fast: a swish under the water",
+      "seed": 320,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 340,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 300], [120, 900], [340, 260]], "ratio": true}, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1.2}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 40, "low_hz": 380, "high_hz": 950, "grain_ms": 24},
+          "at_ms": 90,
+          "length_ms": 300,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 110}},
+          "gain": 0.35
+        }
+      ],
+      "peak": 0.4,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    }
+  }
+}

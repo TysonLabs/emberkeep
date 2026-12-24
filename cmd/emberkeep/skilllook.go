@@ -118,7 +118,8 @@ func (g *game) dashLook(who int, seed uint32, at [3]float64, yaw float64, s *com
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: name, fxOnly: true},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: name, fxOnly: true,
+		friend: friend(who), level: g.weaponLevel(who, g.familyOf(who))},
 		who: who, seed: seed, from: from, until: from + s.Move.Seconds, follow: true, ride: true})
 }
 

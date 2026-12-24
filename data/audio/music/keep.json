@@ -1,0 +1,88 @@
+{
+  "$schema_version": 1,
+  "pieces": {
+    "keep.main": {"stems": {"calm": "music.keep_calm", "fight": "music.land_fight", "high": "music.land_fight_high"}, "bpm": 96, "beats": 4}
+  },
+  "states": {
+    "keep.calm": {
+      "mood": "calm",
+      "places": [
+        "keep.grounds", "keep.garden_ward", "keep.barracks_ward", "keep.library_ward", "keep.forge_ward", "keep.middle_ward",
+        "keep.spire_court"
+      ],
+      "hours": {"from": 6, "to": 9.5},
+      "priority": 30,
+      "piece": "keep.main",
+      "stems": {"calm": 0.18},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "keep.calm_noon": {
+      "mood": "calm",
+      "places": [
+        "keep.grounds", "keep.garden_ward", "keep.barracks_ward", "keep.library_ward", "keep.forge_ward", "keep.middle_ward",
+        "keep.spire_court"
+      ],
+      "hours": {"from": 11.5, "to": 14.5},
+      "priority": 31,
+      "piece": "keep.main",
+      "stems": {"calm": 0.17},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "keep.calm_evening": {
+      "mood": "calm",
+      "places": [
+        "keep.grounds", "keep.garden_ward", "keep.barracks_ward", "keep.library_ward", "keep.forge_ward", "keep.middle_ward",
+        "keep.spire_court"
+      ],
+      "hours": {"from": 16.5, "to": 19.5},
+      "priority": 32,
+      "piece": "keep.main",
+      "stems": {"calm": 0.18},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "keep.calm_night": {
+      "mood": "calm",
+      "places": [
+        "keep.grounds", "keep.garden_ward", "keep.barracks_ward", "keep.library_ward", "keep.forge_ward", "keep.middle_ward",
+        "keep.spire_court"
+      ],
+      "hours": {"from": 20.5, "to": 24},
+      "priority": 33,
+      "piece": "land.night",
+      "stems": {"calm": 0.15},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "keep.calm_halls": {
+      "mood": "calm",
+      "places": ["keep.great_hall", "keep.chapel"],
+      "priority": 34,
+      "piece": "keep.main",
+      "stems": {"calm": 0.15},
+      "start": "bar",
+      "fade_in_ms": 2500,
+      "fade_out_ms": 4000
+    },
+    "keep.fight": {
+      "mood": "fight",
+      "places": [
+        "keep.grounds", "keep.garden_ward", "keep.barracks_ward", "keep.library_ward", "keep.forge_ward", "keep.middle_ward",
+        "keep.spire_court", "keep.great_hall", "keep.chapel"
+      ],
+      "priority": 30,
+      "piece": "keep.main",
+      "stems": {"fight": 0.24, "high": 0.2},
+      "start": "now",
+      "fade_in_ms": 500,
+      "fade_out_ms": 2500,
+      "hold_ms": 4000
+    }
+  }
+}

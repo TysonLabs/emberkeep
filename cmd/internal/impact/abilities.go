@@ -73,7 +73,23 @@ type ReducedMotionFile struct {
 
 // AbilityFile is the effect of one ability.
 type AbilityFile struct {
+	// Weapon is the weapon whose shape of light shows at its hit
+	// (beats.json, weapons); left out, none does.
+	Weapon string `json:"weapon,omitempty"`
+	// Ground is the cubes of the ground its hit throws up (#479); left
+	// out, none.
+	Ground   *GroundThrowFile     `json:"ground,omitempty"`
 	Emitters []AbilityEmitterFile `json:"emitters"`
+}
+
+// GroundThrowFile is the cubes of the ground an ability's hit throws up.
+// Their colour is the ground's, and their size and how they fly are the
+// ground's answer to it (beats.json, grounds).
+type GroundThrowFile struct {
+	Cubes      int        `json:"cubes"`        // how many, at the first stage of growth
+	AreaShare  [2]float64 `json:"area_share"`   // where they start, as shares of the circle's radius
+	OutBlocksS [2]float64 `json:"out_blocks_s"` // outward speed, least and most
+	UpBlocksS  [2]float64 `json:"up_blocks_s"`  // upward speed, least and most
 }
 
 // AbilityEmitterFile is one emitter of an ability's effect: what it
@@ -89,6 +105,15 @@ type AbilityEmitterFile struct {
 	// #354) or decal (a picture on the ground under an area, as long as
 	// the area lasts, #354).
 	Kind string `json:"kind"`
+	// Beat is which of the four beats it is of (#479): gather, release,
+	// hit or leave. In a blow with a clock (Anchor.Timed) it shows in that
+	// beat alone. Left out, what it does tells it.
+	Beat string `json:"beat,omitempty"`
+	// FromLevel is the weapon's level it shows from; left out, always.
+	FromLevel int `json:"from_level,omitempty"`
+	// Flash marks a bright flash: the cap on flashes counts it, and a
+	// friend's effect shows none (beats.json).
+	Flash bool `json:"flash,omitempty"`
 	// Sprite is the picture each is drawn with (SpriteNames); left out,
 	// the kind's own. FramesS plays its frames, this many a second;
 	// left out, each keeps one frame, picked at random.
@@ -219,6 +244,12 @@ var AbilityNames = []string{
 	"ember_ward",     // a ward: the shell round a warded keeper, cracking at its end
 	"drowsy_smoke",   // Drowsy Smoke: slow violet puffs
 	"rekindle",       // Rekindle: the burst and the rising sparks
+	// The gather of each weapon's skills (#479): a little light at the hand
+	// while the body winds up.
+	"gather_sword_shield",
+	"gather_bow",
+	"gather_fire_staff",
+	"gather_ember_censer",
 }
 
 // abilitySides gives whose each ability is. Every ability today is the
@@ -239,12 +270,13 @@ const (
 	kindGlyph    = "glyph"
 	kindRibbon   = "ribbon"
 	kindDecal    = "decal"
+	kindPool     = "pool" // a soft pool of light on the ground (#479)
 )
 
-var abilityKinds = []string{kindEmber, kindMote, kindSpark, kindSparkle, kindFlame, kindRingWave, kindGlyph, kindRibbon, kindDecal}
+var abilityKinds = []string{kindEmber, kindMote, kindSpark, kindSparkle, kindFlame, kindRingWave, kindGlyph, kindRibbon, kindDecal, kindPool}
 
 // onGround reports whether a kind lies flat on the ground.
-func onGround(kind string) bool { return kind == kindRingWave || kind == kindGlyph }
+func onGround(kind string) bool { return kind == kindRingWave || kind == kindGlyph || kind == kindPool }
 
 // The moments of an ability.
 const (
@@ -319,6 +351,40 @@ func (f *AbilitiesFile) check() error {
 		if len(a.Emitters) > 16 {
 			say("abilities.%s has %d emitters: at most 16", name, len(a.Emitters))
 		}
+		if a.Weapon != "" && !slices.Contains(WeaponNames, a.Weapon) {
+			say("abilities.%s.weapon is %q: %s", name, a.Weapon, strings.Join(WeaponNames, ", "))
+		}
+		if g := a.Ground; g != nil {
+			n := "abilities." + name + ".ground"
+			if g.Cubes < 1 || g.Cubes > 100 {
+				say("%s.cubes is %d: from 1 to 100", n, g.Cubes)
+			}
+			for _, p := range []struct {
+				name string
+				v    [2]float64
+				most float64
+			}{{"area_share", g.AreaShare, 1.5}, {"out_blocks_s", g.OutBlocksS, 20}, {"up_blocks_s", g.UpBlocksS, 20}} {
+				if !(p.v[0] >= 0 && p.v[0] <= p.v[1] && p.v[1] <= p.most) {
+					say("%s.%s is %v: the least and the most, from 0 to %v", n, p.name, p.v, p.most)
+				}
+			}
+		}
+		// The big picture is one picture: one flash and one thick trail.
+		flashes, ribbons := 0, 0
+		for _, e := range a.Emitters {
+			if e.Flash {
+				flashes++
+			}
+			if e.Kind == kindRibbon {
+				ribbons++
+			}
+		}
+		if flashes > 1 {
+			say("abilities.%s has %d flashes: at most one", name, flashes)
+		}
+		if ribbons > 1 {
+			say("abilities.%s has %d ribbons: at most one trail", name, ribbons)
+		}
 		for i := range a.Emitters {
 			n := fmt.Sprintf("abilities.%s.emitters[%d]", name, i+1)
 			problems = append(problems, a.Emitters[i].check(n, side)...)
@@ -365,6 +431,15 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 	}
 	if !slices.Contains(abilityKinds, e.Kind) {
 		say("%s.kind is %q: %s", n, e.Kind, strings.Join(abilityKinds, ", "))
+	}
+	if e.Beat != "" && !slices.Contains(BeatNames, e.Beat) {
+		say("%s.beat is %q: %s", n, e.Beat, strings.Join(BeatNames, ", "))
+	}
+	if e.FromLevel < 0 || e.FromLevel > 10 {
+		say("%s.from_level is %d: from 1 to 10", n, e.FromLevel)
+	}
+	if e.Flash && (beatOf(*e) != BeatHit || e.When == whenLoop) {
+		say("%s.flash: only the hit flashes, once: light before it would spoil it", n)
 	}
 	switch e.Attach {
 	case "projectile", "socket", "area":
@@ -463,8 +538,8 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 		switch {
 		case !slices.Contains(SpriteNames, e.Sprite):
 			say("%s.sprite is %q: %s", n, e.Sprite, strings.Join(SpriteNames, ", "))
-		case e.Kind == kindSpark || e.Kind == kindRibbon:
-			say("%s.sprite: a %s is a soft streak, drawn with no sprite", n, e.Kind)
+		case e.Kind == kindSpark || e.Kind == kindRibbon || e.Kind == kindPool:
+			say("%s.sprite: a %s is soft light, drawn with no sprite", n, e.Kind)
 		}
 	}
 	amount("frames_s", e.FramesS, 0, 60)
@@ -702,6 +777,9 @@ type abilityEmitter struct {
 	framesS                               float64
 	glowSize, glowShare                   float64
 	pulse, pulseShare                     float64 // seconds, share
+	beat                                  string
+	fromLevel                             int
+	flash                                 bool
 }
 
 func readyAbilityEmitter(f AbilityEmitterFile) *abilityEmitter {
@@ -715,6 +793,7 @@ func readyAbilityEmitter(f AbilityEmitterFile) *abilityEmitter {
 		stretch: f.Stretch, flicker: f.FlickerShare, sway: f.SwayBlocks, spin: f.SpinTurnsS * 2 * math.Pi,
 		sprite: f.Sprite, framesS: f.FramesS, glowSize: f.GlowSize, glowShare: f.GlowShare,
 		pulse: f.PulseMS / 1000, pulseShare: f.PulseShare,
+		beat: beatOf(f), fromLevel: f.FromLevel, flash: f.Flash,
 	}
 	if e.sprite == "" {
 		e.sprite = defaultSprite[f.Kind]
@@ -738,6 +817,7 @@ func readyAbilityEmitter(f AbilityEmitterFile) *abilityEmitter {
 var (
 	tunedAbilities AbilitiesFile
 	abilityUses    = map[string][]*abilityEmitter{}
+	abilityHits    = map[string]string{} // the moment each ability's hit is, when it has no clock
 	reducedMotion  bool
 )
 
@@ -752,6 +832,7 @@ func TunedAbilities() AbilitiesFile { return tunedAbilities }
 func UseAbilities(f AbilitiesFile) {
 	tunedAbilities = f
 	abilityUses = map[string][]*abilityEmitter{}
+	abilityHits = map[string]string{}
 	for name, a := range f.Abilities {
 		ems := make([]*abilityEmitter, len(a.Emitters))
 		for i, e := range a.Emitters {
@@ -763,6 +844,12 @@ func UseAbilities(f AbilitiesFile) {
 			}
 		}
 		abilityUses[name] = ems
+		abilityHits[name] = whenCastStart
+		for _, e := range a.Emitters {
+			if e.Attach == "projectile" && e.When != whenAfter {
+				abilityHits[name] = whenHit // it hits where it stops
+			}
+		}
 	}
 }
 

@@ -440,6 +440,9 @@ func showMenu(g *game, what string) {
 	switch what {
 	case "settings":
 		g.choose(rowSettings)
+	case "sound":
+		g.choose(rowSettings)
+		g.menu.set.turnTo(pageSound)
 	case "ask":
 		g.choose(rowExit)
 	case "leave-dungeon":

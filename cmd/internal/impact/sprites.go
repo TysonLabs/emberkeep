@@ -23,10 +23,14 @@ const (
 	SpriteRune     = "rune"      // a rune in a ring, 3 frames
 	SpriteFlame    = "flame"     // a tongue of flame, taller than wide, 4 frames
 	SpriteRuneRing = "rune_ring" // a circle of runes, for the ground under an area
+	// Each weapon's own shape of light at a hit (#479, beats.json).
+	SpritePlate  = "plate"  // a square plate: the Sword & Shield's
+	SpriteStreak = "streak" // a thin falling line: the Bow's
+	SpriteCurl   = "curl"   // a curl of smoke: the Ember Censer's
 )
 
 // SpriteNames are the sprites an emitter may name.
-var SpriteNames = []string{SpriteDot, SpriteEmber, SpriteStar, SpriteRing, SpriteRune, SpriteFlame, SpriteRuneRing}
+var SpriteNames = []string{SpriteDot, SpriteEmber, SpriteStar, SpriteRing, SpriteRune, SpriteFlame, SpriteRuneRing, SpritePlate, SpriteStreak, SpriteCurl}
 
 // spriteSize is the size of the sheet, in pixels, each way.
 const spriteSize = 128
@@ -46,6 +50,9 @@ var spriteCells = map[string][]spriteCell{
 	SpriteRune:     {{0, 48, 16, 16}, {16, 48, 16, 16}, {32, 48, 16, 16}},
 	SpriteFlame:    {{0, 16, 16, 32}, {16, 16, 16, 32}, {32, 16, 16, 32}, {48, 16, 16, 32}},
 	SpriteRuneRing: {{64, 16, 64, 64}},
+	SpritePlate:    {{0, 80, 16, 16}},
+	SpriteStreak:   {{16, 80, 16, 16}},
+	SpriteCurl:     {{32, 80, 16, 16}},
 }
 
 // defaultSprite is the sprite of each kind when its emitter names none.
@@ -58,6 +65,7 @@ var defaultSprite = map[string]string{
 	kindRingWave: SpriteRing,
 	kindGlyph:    SpriteRune,
 	kindDecal:    SpriteRuneRing,
+	kindPool:     SpriteDot, // drawn with the soft glow picture instead
 }
 
 var (
@@ -245,6 +253,47 @@ func makeSheets() {
 				put(rr, x, y, 1)
 			}
 		}
+	}
+	// plate: a square with a bright rim, a softer face and a boss in its
+	// middle, its corners cut a pixel.
+	plate := spriteCells[SpritePlate][0]
+	for y := range 16 {
+		for x := range 16 {
+			dx, dy := math.Abs(float64(x)-7.5), math.Abs(float64(y)-7.5)
+			switch d := math.Max(dx, dy); {
+			case d > 7 || dx+dy > 13.5:
+			case d > 5:
+				put(plate, x, y, 1)
+			case math.Hypot(dx, dy) < 2.2:
+				put(plate, x, y, 1)
+			default:
+				put(plate, x, y, 0.5)
+			}
+		}
+	}
+	// streak: a thin line, bright at its foot and fading up, with a short
+	// barb each side of its point.
+	streak := spriteCells[SpriteStreak][0]
+	for y := range 16 {
+		for x := range 16 {
+			dx := math.Abs(float64(x) - 7.5)
+			switch {
+			case dx < 1:
+				put(streak, x, y, 0.25+0.75*float64(y)/15)
+			case y >= 10 && math.Abs(dx-float64(15-y)) < 1:
+				put(streak, x, y, 1)
+			}
+		}
+	}
+	// curl: a line that winds in on itself.
+	curl := spriteCells[SpriteCurl][0]
+	for i := range 200 {
+		u := float64(i) / 199
+		a := u * 3.2 * math.Pi
+		r := 6.8 * (1 - 0.8*u)
+		x, y := 7.5+r*math.Cos(a), 7.5+r*math.Sin(a)
+		put(curl, int(math.Round(x)), int(math.Round(y)), 1)
+		put(curl, int(math.Round(x+0.6)), int(math.Round(y)), 0.75)
 	}
 	glowPic = image.NewNRGBA(image.Rect(0, 0, glowSize, glowSize))
 	for y := range glowSize {

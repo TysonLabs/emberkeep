@@ -28,9 +28,9 @@ type abilityShow struct {
 
 // abilityShows are the ability effects, in the order -vfx lists them.
 var abilityShows = []abilityShow{
-	{"arrow", "arrow", "the Bow's arrow: its ribbon of cool white light and motes in flight, and its pop where it hits the dummy"},
+	{"arrow", "arrow", "the Bow's arrow: a thin streak of cream and gold in flight, and its pop where it hits the dummy"},
 	{"bow-draw", "bow_draw", "the Bow's full draw: a little star of light at the nock"},
-	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: streaks of light fall on the dummy's circle, each landing in a puff of cream and gold"},
+	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: gold streaks fall on the dummy's circle, each leaving an arrow of light that stands about a second"},
 	{"fire-bolt", "fire_bolt", "the Fire Staff's Fire Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
 	{"burning-ground", "burning_ground", "Burning Ground: a gold rune circle round the dummy, golden flames and rising embers, for its whole life"},
 	{"ember-wave", "ember_wave", "the Ember Censer's Ember Wave: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
@@ -40,14 +40,14 @@ var abilityShows = []abilityShow{
 	{"level-up", "level_up", "a level gained, on the character: a flash of gold light, a gold ring at the feet and gold motes rising round them"},
 	// The weapon skills of levels 2 to 8 (#371 S5), sized and timed from
 	// their skills in weapons.json (skillStages).
-	{"shield-raise", "shield_raise", "Raise Shield: a gold arc glowing in front of the character and a glint at the shield, while the shield is up"},
-	{"shield-bang", "shield_bang", "Shield Bang: rings of gold sound and a flash round the character at the hit"},
-	{"spin-slash", "spin_slash", "Spin Slash: a steel and gold circle of the blade's sweep round the character, sparks flying out"},
-	{"shield-charge", "shield_charge", "Shield Charge: dust thrown up behind and sparks at the shield along the dash"},
-	{"leap-back", "leap_back", "Leap Back: a puff of dust where the feet leave the ground and where they land"},
-	{"triple-shot", "triple_shot", "Triple Shot: an arrow's gold-tipped trail, and its pop on the dummy"},
-	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: a long, bright white and gold trail with twice the glow"},
-	{"snare", "snare", "Snare Arrow's hold: green vines curling round the dummy's feet"},
+	{"shield-raise", "shield_raise", "Raise Shield: a door of gold light opens out of the shield, stands while it is up and folds small"},
+	{"shield-bang", "shield_bang", "Shield Bang: squares above the hat, a star, and square rings of noise out over the ground"},
+	{"spin-slash", "spin_slash", "Spin Slash: four bars of light turn like a mill round the character, sparks flying off the edge"},
+	{"shield-charge", "shield_charge", "Shield Charge: a plate of light runs ahead, streaks and dust behind; three plates stack at the end"},
+	{"leap-back", "leap_back", "Leap Back: dust where the feet leave the ground, a cream arc behind, and a small skid where they land"},
+	{"triple-shot", "triple_shot", "Triple Shot: an arrow's gold line, and its star on the dummy"},
+	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: one bright line with rings along it, which hangs as a thread and fades"},
+	{"snare", "snare", "Snare Arrow's hold: pale vines curling up out of a dark ring round the dummy's feet"},
 	{"fire-ring", "fire_ring", "Fire Ring: gold flames standing up round the character's circle, and a wave out"},
 	{"flame-line", "flame_line", "Flame Line: low gold flames, one circle of the strip, on the dummy"},
 	{"fireball", "fireball", "Fireball in flight: the fire bolt at twice its size"},
@@ -59,6 +59,11 @@ var abilityShows = []abilityShow{
 	{"ember-ward", "ember_ward", "a ward: a shell of sky motes round the character, cracking into sparks when it ends"},
 	{"drowsy-smoke", "drowsy_smoke", "Drowsy Smoke: slow violet puffs low over the dummy's circle"},
 	{"rekindle", "rekindle", "Rekindle: a sky burst, a column of light and sparks rising in front of the character"},
+	// The gathers (#479): the first of an effect's four beats.
+	{"gather-sword-shield", "gather_sword_shield", "the gather of a Sword & Shield skill: light drawn to the hand while the body winds up"},
+	{"gather-bow", "gather_bow", "the gather of a Bow skill: light drawn to the hand while the body winds up"},
+	{"gather-fire-staff", "gather_fire_staff", "the gather of a Fire Staff skill: small flames drawn to the hand while the body winds up"},
+	{"gather-ember-censer", "gather_ember_censer", "the gather of an Ember Censer skill: light drawn to the hand while the body winds up"},
 }
 
 // skillStage is where and how long a weapon skill's effect plays on the
@@ -67,7 +72,7 @@ var abilityShows = []abilityShow{
 // dummy; a fall drops from the sky.
 type skillStage struct {
 	skill  string // the skill's id in weapons.json, for its sizes
-	where  string // "self", "dummy", "front", "shot", "fall" or "dash"
+	where  string // "self", "dummy", "front", "shot", "fall", "dash" or "gather"
 	radius float64
 	life   float64
 }
@@ -95,6 +100,11 @@ var skillStages = map[string]skillStage{
 	"ember_ward":     {skill: "ember_shield", where: "self", radius: 0.9},
 	"drowsy_smoke":   {skill: "drowsy_smoke", where: "dummy"},
 	"rekindle":       {skill: "rekindle", where: "front", life: 1.5},
+
+	"gather_sword_shield": {skill: "spin_slash", where: "gather", radius: 1},
+	"gather_bow":          {skill: "triple_shot", where: "gather", radius: 1},
+	"gather_fire_staff":   {skill: "meteor", where: "gather", radius: 1},
+	"gather_ember_censer": {skill: "warm_glow", where: "gather", radius: 1},
 }
 
 // skillByID gives a starter weapon's skill by its id, or nil.
@@ -138,6 +148,8 @@ func stageOf(ability string) (skillStage, combat.Shot) {
 	}
 	if st.life == 0 {
 		switch {
+		case st.where == "gather":
+			st.life = sk.Act.HitTime()
 		case sk.Guard != nil:
 			st.life = sk.Guard.Seconds
 		case sk.Spot != nil && sk.Spot.Ward != nil:
@@ -199,8 +211,11 @@ func skillStageAt(ability string, t float64, n int) []stagedRun {
 		return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: [3]float64{6, -24, 0}, Width: 1.5}}}
 	}
 	hand := [3]float64{0.5, 1.2, -0.3}
-	return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: shotDir, Radius: st.radius, Age: age, Life: st.life,
-		Tip: hand, Hand: hand, Sockets: true}}}
+	a := impact.Anchor{At: at, Dir: shotDir, Radius: st.radius, Age: age, Life: st.life, Tip: hand, Hand: hand, Sockets: true}
+	if st.where == "gather" {
+		a.At, a.Timed, a.Since, a.HitAt = [3]float64{}, true, age, st.life
+	}
+	return []stagedRun{{id: n, at: a}}
 }
 
 func init() {
@@ -400,6 +415,7 @@ var sheetAt = map[string]float64{
 	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "flame_line": 1.2,
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
+	"gather_sword_shield": 0.4, "gather_bow": 0.4, "gather_fire_staff": 0.6, "gather_ember_censer": 0.4,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

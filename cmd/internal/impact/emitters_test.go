@@ -22,14 +22,15 @@ func TestEmittersWriteBackTheSame(t *testing.T) {
 	}
 }
 
-// The caps of spec section 10.
+// The caps of spec section 10; a hit may throw as many cubes as a skill at
+// level 10 does (#479).
 func TestTheQualityCapsAreTheSpecs(t *testing.T) {
 	for _, c := range []struct {
 		q    Quality
 		want Caps
 	}{
-		{High, Caps{DebrisPerHit: 30, Debris: 300, Puffs: 64, Bits: 120}},
-		{Low, Caps{DebrisPerHit: 12, Debris: 96, Puffs: 24, Bits: 40}},
+		{High, Caps{DebrisPerHit: 100, Debris: 300, Puffs: 64, Bits: 120}},
+		{Low, Caps{DebrisPerHit: 34, Debris: 96, Puffs: 24, Bits: 40}},
 		{EffectsOff, Caps{DebrisPerHit: 0, Debris: 0, Puffs: 8, Bits: 0}},
 	} {
 		if got := CapsOf(c.q); got != c.want {

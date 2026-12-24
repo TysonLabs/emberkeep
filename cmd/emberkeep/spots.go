@@ -160,6 +160,8 @@ type shotLook struct {
 	twist   string  // its Twist's id, and little one of its small ones (twistlook_ember.go)
 	little  bool
 	look    string // the Twist it is drawn as, by its id (#481)
+	friend  bool    // another keeper shot it: fainter (#479)
+	level   int     // the level of the weapon that shot it; 0 not known
 }
 
 type spotLook struct {
@@ -206,6 +208,19 @@ type spotLook struct {
 	// own says that it is seen from inside, through its keeper's own eyes.
 	look       string
 	still, own bool
+	// friend says another keeper made it: its effect is fainter (#479).
+	// faint says its fill is too, and its line stays whole; a friend's
+	// mending near the player keeps its fill. level is the weapon's, 0
+	// when it is not known.
+	friend, faint bool
+	level         int
+	// timed says it is told of from its blow's start, since seconds after
+	// it, and hits hitAt seconds after it: its effect plays its four beats.
+	timed        bool
+	since, hitAt float64
+	// tip is where the keeper's weapon ends now, when tipped.
+	tip    [3]float64
+	tipped bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -220,6 +235,10 @@ type blowSpot struct {
 	// ride keeps it under its keeper, the way they face, to its end, not
 	// only until its hit: a dash's effect (#371 S5).
 	ride bool
+	// timed says its effect is told of from began, the blow's start,
+	// hitting hitAt seconds after it (#479). Its shape shows from from.
+	timed        bool
+	began, hitAt float64
 }
 
 // volleyNow gives the shots and spots to draw now, and the aimed spot's
@@ -250,7 +269,8 @@ func (g *game) volleyAt(now float64) volley {
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
 			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends,
-			twist: emberTwistID(f.shot.Family, f.shot.Twist), little: f.shot.Speed < littleSpeed, look: twistID(f.shot.Family, f.shot.Twist)})
+			twist: emberTwistID(f.shot.Family, f.shot.Twist), little: f.shot.Speed < littleSpeed, look: twistID(f.shot.Family, f.shot.Twist),
+			friend: friend(f.shot.Who), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
@@ -271,8 +291,14 @@ func (g *game) volleyAt(now float64) volley {
 			}
 		}
 		keepBlows = append(keepBlows, s)
-		if now >= s.from {
+		if now >= s.from || s.timed {
 			look := s.look
+			look.fxOnly = look.fxOnly || now < s.from
+			look.timed, look.since, look.hitAt = s.timed, now-s.began, s.hitAt
+			look.faint = look.friend
+			if s.timed && s.ride {
+				look.tip, look.tipped = g.tips[s.who]
+			}
 			look.age, look.life = now-s.from, s.until-s.from
 			out.spots = append(out.spots, look)
 		}
@@ -285,7 +311,8 @@ func (g *game) volleyAt(now float64) volley {
 			if now >= s.From {
 				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
-					length: s.Length, width: s.Width, yaw: s.Yaw, tw: g.twistOf(s), look: twistID(s.Family, s.Twist)}, now))
+					length: s.Length, width: s.Width, yaw: s.Yaw, tw: g.twistOf(s), look: twistID(s.Family, s.Twist),
+					friend: friend(s.Who), faint: friend(s.Who) && !(s.Heal && g.nearMend(s.At, s.Radius)), level: g.weaponLevel(s.Who, s.Family)}, now))
 			}
 		}
 	}
@@ -425,6 +452,10 @@ func spotColours(s spotLook) (edge, fill rl.Color) {
 	if s.aimed {
 		fill.A = 28
 	}
+	if s.faint {
+		// A friend's: its line stays, its fill nearly goes (#479).
+		fill.A = uint8(float64(fill.A) * impact.TunedBeats().Friend.FillShare)
+	}
 	return edge, fill
 }
 
@@ -550,6 +581,7 @@ func shotAbility(f progress.Type, skill int) string {
 // which hit; those no longer shown end (#353). Every game is told of the
 // same shots by the server, so every keeper sees the same effect.
 func (g *game) trackAbilities(v volley) {
+	g.tellGround()
 	// volleyAt builds shots from a map. Put once emitters in the same
 	// order on every client, so a shared cap keeps the same runs' motes.
 	slices.SortFunc(v.shots, func(a, b shotLook) int { return cmp.Compare(a.id, b.id) })
@@ -559,7 +591,7 @@ func (g *game) trackAbilities(v volley) {
 			continue
 		}
 		k := impact.AbilityKey{Ability: name, ID: s.id}
-		g.thrown.Track(k, impact.Anchor{At: s.at, Dir: s.dir, Width: s.width})
+		g.thrown.Track(k, impact.Anchor{At: s.at, Dir: s.dir, Width: s.width, Level: s.level, Friend: s.friend})
 		if s.stopped >= 0 {
 			g.thrown.Strike(k, s.at)
 		}
@@ -577,7 +609,9 @@ func (g *game) trackAbilities(v volley) {
 			if s.life > 0 {
 				u = s.age / s.life
 			}
-			g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, fallAnchor(s.at, u))
+			a := fallAnchor(s.at, u)
+			a.Level, a.Friend = s.level, s.friend
+			g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, a)
 			continue
 		}
 		if s.length > 0 {
@@ -589,7 +623,7 @@ func (g *game) trackAbilities(v volley) {
 			for i := range n {
 				along := (float64(i) + 0.5) * s.length / float64(n)
 				at := [3]float64{s.at[0] + along*cos, s.at[1], s.at[2] + along*sin}
-				g.thrown.Track(impact.AbilityKey{Ability: name, ID: -(s.id*32 + i + 1)}, impact.Anchor{At: at, Radius: s.width / 2, Age: s.age, Life: s.life})
+				g.thrown.Track(impact.AbilityKey{Ability: name, ID: -(s.id*32 + i + 1)}, impact.Anchor{At: at, Radius: s.width / 2, Age: s.age, Life: s.life, Level: s.level, Friend: s.friend})
 			}
 			continue
 		}
@@ -598,8 +632,12 @@ func (g *game) trackAbilities(v volley) {
 		// its shield hand is near (#371 S5).
 		sin, cos := math.Sincos(s.yaw)
 		hand := handNear(s.at, s.yaw)
+		if s.tipped {
+			hand = s.tip // a gather is at the weapon itself (#479)
+		}
 		g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, impact.Anchor{At: s.at, Radius: s.radius, Age: s.age, Life: s.life,
-			Dir: [3]float64{cos, 0, sin}, Tip: hand, Hand: hand, Sockets: s.ability != ""})
+			Dir: [3]float64{cos, 0, sin}, Tip: hand, Hand: hand, Sockets: s.ability != "",
+			Level: s.level, Friend: s.friend, Timed: s.timed, Since: s.since, HitAt: s.hitAt})
 	}
 	for _, t := range v.more {
 		if impact.HasAbility(t.key.Ability) {

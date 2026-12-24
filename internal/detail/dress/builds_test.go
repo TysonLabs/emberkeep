@@ -434,7 +434,7 @@ func TestTheHearthsAreWhereTheLandLaysThem(t *testing.T) {
 		cushions := ""
 		for x := lo[0]; x < hi[0]; x++ {
 			for z := lo[2]; z < hi[2]; z++ {
-				if _, top, _ := l.Top(l.Grid(), x, z); top == world.Brick {
+				if _, top, _ := l.Top(l.Grid(), x, z); top == world.Flagstone {
 					laid++
 				}
 				for y := lo[1]; y < min(hi[1], w.Ceiling(x, z)); y++ {
@@ -469,7 +469,7 @@ func TestTheHearthsAreWhereTheLandLaysThem(t *testing.T) {
 			t.Errorf("plot %d: its things are %v, want a pot, mugs, a wood pile and two cushions of two colours", i+1, things)
 		}
 		pairs[cushions] = true
-		// A keeper's own brick, let into the ground beside the floor.
+		// A keeper's own flagstone, let into the ground beside the floor.
 		theirs := 0
 		for x := lo[0]; x < hi[0]; x++ {
 			for z := lo[2]; z < hi[2]; z++ {
@@ -477,9 +477,9 @@ func TestTheHearthsAreWhereTheLandLaysThem(t *testing.T) {
 					continue
 				}
 				was := w.At(x, foot-1, z)
-				w.Set(x, foot-1, z, world.Brick)
+				w.Set(x, foot-1, z, world.Flagstone)
 				if r, _ := in.Set.For(w, x, foot-1, z); r != nil && r.Name() == "builds_hearth" {
-					t.Errorf("plot %d: a keeper's brick at %d, %d is taken for the hearth's floor", i+1, x, z)
+					t.Errorf("plot %d: a keeper's flagstone at %d, %d is taken for the hearth's floor", i+1, x, z)
 				}
 				w.Set(x, foot-1, z, was)
 				theirs++
@@ -503,7 +503,7 @@ func buildsHome(w *world.World, n int) (h buildsHearth, y int) {
 		for z := h.z - 12; z <= h.z+12; z++ {
 			top := world.Grass
 			if math.Hypot(float64(x)+0.5-h.cx, float64(z)+0.5-h.cz) <= buildsFloor {
-				top = world.Brick
+				top = world.Flagstone
 			}
 			w.Set(x, y-1, z, top)
 			w.Set(x, y-2, z, world.Dirt)

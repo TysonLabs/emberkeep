@@ -150,8 +150,6 @@ func solidly(draw func()) {
 	rl.DisableDepthMask()
 }
 
-func up(p [3]float64, y float64) [3]float64 { p[1] += y; return p }
-
 // round gives a point at an angle and a distance across the ground.
 func round(p [3]float64, a, r float64) [3]float64 {
 	sin, cos := math.Sincos(a)

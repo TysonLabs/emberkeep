@@ -273,10 +273,11 @@ func TestReadyTiltsOnlyStandingStill(t *testing.T) {
 }
 
 // The left hand gets no wrist in the melee v2 clips (#232): no key of the
-// slash, the slam or Ready turns the left wrist or forearm, so the shield
-// stays square to the forearm.
+// slash or Ready turns the left wrist or forearm, so the shield
+// stays square to the forearm. The slam left this rule in #478: it holds the
+// shield up flat like a lid and drives its edge into the ground.
 func TestTheShieldHandHasNoWrist(t *testing.T) {
-	for _, a := range []*Action{Slash, Slam, Ready} {
+	for _, a := range []*Action{Slash, Ready} {
 		for _, keys := range [][]Key{a.Keys, a.FP} {
 			for i := range keys {
 				for _, j := range []string{"WristBendL", "WristSideL", "WristRollL", "ForearmRollL"} {
@@ -288,7 +289,7 @@ func TestTheShieldHandHasNoWrist(t *testing.T) {
 		}
 	}
 	// And the pose's left wrist stays at 0 through each, in both views.
-	for _, a := range []*Action{Slash, Slam} {
+	for _, a := range []*Action{Slash} {
 		var an Animator
 		in := Input{Ground: true, Ready: true}
 		settle(&an, in, 0.5)

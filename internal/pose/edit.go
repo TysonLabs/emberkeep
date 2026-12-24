@@ -26,11 +26,18 @@ type ClipState struct {
 	Blend                        float64
 	FP                           []Key
 	Hold                         bool
+	Sounds                       []SoundMark
+	Chain                        []ChainKey
 }
 
 // State gives a copy of the action's clip, sharing nothing with it.
 func (a *Action) State() ClipState {
-	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend, append([]Key(nil), a.FP...), a.Hold}
+	return ClipState{
+		WindUp: a.WindUp, Strike: a.Strike, Recover: a.Recover, Hit: a.Hit,
+		Keys: append([]Key(nil), a.Keys...), Full: a.Full, Blend: a.Blend,
+		FP: append([]Key(nil), a.FP...), Hold: a.Hold,
+		Sounds: append([]SoundMark(nil), a.Sounds...), Chain: append([]ChainKey(nil), a.Chain...),
+	}
 }
 
 // SetState puts a clip back, as State gave it.
@@ -39,6 +46,8 @@ func (a *Action) SetState(s ClipState) {
 	a.Keys, a.Full, a.Blend = append([]Key(nil), s.Keys...), s.Full, s.Blend
 	a.FP = append([]Key(nil), s.FP...)
 	a.Hold = s.Hold
+	a.Sounds = append([]SoundMark(nil), s.Sounds...)
+	a.Chain = append([]ChainKey(nil), s.Chain...)
 	a.derive()
 }
 
@@ -453,6 +462,12 @@ func (a *Action) EndStrike(t float64) error {
 func (a *Action) EndAt(t float64) error {
 	t = toMS(t)
 	n := len(a.Keys)
+	if s := len(a.Sounds); s > 0 && (t < a.Sounds[s-1].At || a.Loop && t == a.Sounds[s-1].At) {
+		return fmt.Errorf("a sound starts at %v ms: the clip ends after it", toMS(a.Sounds[s-1].At)*1000)
+	}
+	if c := len(a.Chain); c > 0 && t < a.Chain[c-1].At-keyGap/2 {
+		return fmt.Errorf("the chain block has a key at %v ms: the clip ends after it", toMS(a.Chain[c-1].At)*1000)
+	}
 	// The first-person block ends with the clip, after its own last key
 	// but one.
 	fpLeast := 0.0

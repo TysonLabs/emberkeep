@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root{--ground:#1b1a20;--panel:#26242d;--line:#3b3845;--ink:#f3eee4;--soft:#b3adbb;--ember:#f2a24a;--keep:#7fc98b;--redo:#ef8a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1;background:var(--ground);border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0 0 8px;font-size:20px}
+h2{margin:28px 0 8px;font-size:15px;color:var(--ember)}
+main{max-width:980px;margin:0 auto;padding:0 20px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--soft)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:38px;padding:5px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.play.on{background:var(--ember);border-color:var(--ember);color:#231a10}
+[data-vote=keep][aria-pressed=true]{background:var(--keep);border-color:var(--keep);color:#10240f}
+[data-vote=redo][aria-pressed=true]{background:var(--redo);border-color:var(--redo);color:#2f120d}
+article{display:grid;grid-template-columns:1fr auto;gap:8px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+article.here{border-color:var(--ember)}
+article button{background:var(--ground)}
+.name{font-weight:650}
+.about,.event{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+textarea{grid-column:1/-1;width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--ground);resize:vertical}
+select{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:4px 8px}
+#say{min-height:1.4em}
+@media(max-width:640px){article{grid-template-columns:1fr}}
+</style>
+<header>
+<h1>{{TITLE}}</h1>
+<div class="bar">
+<span id="count" role="status"></span>
+<label>Loudness <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+<label><input id="game" type="checkbox"> as loud as in the game</label>
+<label>Show <select id="show"><option value="all">all</option><option value="open">not voted</option><option value="keep">keep</option><option value="redo">redo</option></select></label>
+<button id="stop">Stop</button>
+<button id="copy">Copy votes</button>
+<button id="save">Save votes</button>
+</div>
+<div class="bar"><small>Keys: P plays the marked sound, K keep, R redo, arrows up and down move, S stops.</small> <small id="say" role="status"></small></div>
+</header>
+<main id="list"></main>
+<script type="application/json" id="sounds">{{SOUNDS}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const sounds = JSON.parse($("sounds").textContent);
+const store = "emberkeep sounds: " + document.title;
+let votes = {};
+try { votes = JSON.parse(localStorage.getItem(store)) || {}; } catch (e) {}
+// A vote is for the take that was heard: a changed sound is asked again.
+const voteOf = s => votes[s.name] && votes[s.name].key === s.key ? votes[s.name] : {vote: "", note: ""};
+const set = (s, change) => {
+  votes[s.name] = {...voteOf(s), ...change, key: s.key};
+  try { localStorage.setItem(store, JSON.stringify(votes)); }
+  catch (e) { $("say").textContent = "This browser does not keep votes here: save them before you close the page."; }
+  count();
+};
+
+let ctx, out, playing = [], turn = 0;
+const buffers = new Map();
+function stop() {
+  turn++;
+  for (const p of playing) { try { p.stop(); } catch (e) {} }
+  playing = [];
+  document.querySelectorAll(".play.on").forEach(b => b.classList.remove("on"));
+}
+async function buffer(s, i) {
+  const k = s.name + " " + i;
+  if (!buffers.has(k)) {
+    const raw = atob(s.wavs[i]), b = new Uint8Array(raw.length);
+    for (let j = 0; j < raw.length; j++) b[j] = raw.charCodeAt(j);
+    buffers.set(k, await ctx.decodeAudioData(b.buffer));
+  }
+  return buffers.get(k);
+}
+// play plays variations one after the other, with a short rest.
+async function play(s, which, button) {
+  const again = button.classList.contains("on");
+  stop();
+  if (again) return;
+  const mine = turn;
+  if (!ctx) { ctx = new AudioContext({sampleRate: 48000}); out = ctx.createGain(); out.connect(ctx.destination); }
+  await ctx.resume();
+  if (mine !== turn) return;
+  button.classList.add("on");
+  out.gain.value = $("volume").value ** 2;
+  const bs = await Promise.all(which.map(i => buffer(s, i)));
+  if (mine !== turn) return;
+  let at = ctx.currentTime + 0.03;
+  for (const b of bs) {
+    const n = ctx.createBufferSource(), g = ctx.createGain();
+    n.buffer = b; n.loop = s.loop && bs.length === 1;
+    g.gain.value = $("game").checked ? s.gain : 1;
+    n.connect(g); g.connect(out); n.start(at);
+    at += b.duration + 0.12;
+    playing.push(n);
+  }
+  playing.at(-1).onended = () => { if (mine === turn) stop(); };
+}
+$("volume").oninput = () => { if (out) out.gain.value = $("volume").value ** 2; };
+$("stop").onclick = stop;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const cards = [];
+let here = 0, family = "", section;
+for (const s of sounds) {
+  const f = s.name.split(".")[0];
+  if (f !== family || !section) { family = f; section = el("section"); section.append(el("h2", "", f)); $("list").append(section); }
+  const a = el("article"), left = el("div"), row = el("div", "row"), v = el("div", "row"), note = el("textarea");
+  left.append(el("div", "name", s.name), el("div", "about", s.about), el("div", "event", (s.event || "") + (s.loop ? " (loops until you stop it)" : "")));
+  const all = s.wavs.map((_, i) => i);
+  s.wavs.forEach((_, i) => {
+    const b = el("button", "play", s.wavs.length > 1 ? "Play " + (i + 1) : "Play");
+    b.onclick = () => { mark(cards.indexOf(card)); play(s, [i], b); };
+    row.append(b);
+  });
+  if (s.wavs.length > 1) {
+    const b = el("button", "play", "All in turn");
+    b.onclick = () => { mark(cards.indexOf(card)); play(s, all, b); };
+    row.append(b);
+  }
+  left.append(row);
+  for (const w of ["keep", "redo"]) {
+    const b = el("button", "", w === "keep" ? "Keep" : "Redo");
+    b.dataset.vote = w;
+    b.onclick = () => { mark(cards.indexOf(card)); set(s, {vote: voteOf(s).vote === w ? "" : w}); draw(card); };
+    v.append(b);
+  }
+  note.placeholder = "What should change?"; note.rows = 1; note.setAttribute("aria-label", "Note for " + s.name);
+  note.oninput = () => set(s, {note: note.value});
+  a.append(left, v, note);
+  section.append(a);
+  const card = {s, a, v, note, row, section};
+  cards.push(card);
+  draw(card);
+}
+function draw(c) {
+  const v = voteOf(c.s);
+  for (const b of c.v.children) b.setAttribute("aria-pressed", b.dataset.vote === v.vote);
+  if (c.note.value !== v.note) c.note.value = v.note;
+}
+function mark(i, move) {
+  if (!cards[i]) return;
+  cards[here].a.classList.remove("here");
+  here = i;
+  cards[i].a.classList.add("here");
+  if (move) cards[i].a.scrollIntoView({block: "center"});
+}
+function count() {
+  const n = {keep: 0, redo: 0};
+  for (const s of sounds) if (voteOf(s).vote) n[voteOf(s).vote]++;
+  $("count").textContent = `${n.keep + n.redo} of ${sounds.length} voted: ${n.keep} keep, ${n.redo} redo`;
+}
+function show() {
+  const w = $("show").value;
+  for (const c of cards) c.a.hidden = !(w === "all" || (voteOf(c.s).vote || "open") === w), c.a.style.display = c.a.hidden ? "none" : "";
+  for (const s of new Set(cards.map(c => c.section))) s.hidden = !cards.some(c => c.section === s && !c.a.hidden);
+}
+$("show").onchange = show;
+const result = () => JSON.stringify({page: document.title, votes: sounds.filter(s => voteOf(s).vote || voteOf(s).note).map(s => ({name: s.name, vote: voteOf(s).vote, note: voteOf(s).note, key: s.key}))}, null, 1);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(result()); $("say").textContent = "Copied. Paste them to whoever made the sounds."; }
+  catch (e) { $("say").textContent = "This browser does not let the page copy: use Save votes."; }
+};
+$("save").onclick = () => {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([result()], {type: "application/json"})); a.download = "sound-votes.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.addEventListener("keydown", e => {
+  if (e.target.matches("textarea, select, input") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const c = cards[here], k = e.key.toLowerCase();
+  const go = d => { let i = here + d; while (cards[i] && cards[i].a.hidden) i += d; mark(i, true); };
+  if (k === "p" && c) c.row.lastElementChild.click();
+  else if (k === "k" && c) c.v.children[0].click();
+  else if (k === "r" && c) c.v.children[1].click();
+  else if (k === "s") stop();
+  else if (k === "arrowdown") go(1);
+  else if (k === "arrowup") go(-1);
+  else return;
+  e.preventDefault();
+});
+if (cards.length) mark(0);
+count();
+</script>
+</html>

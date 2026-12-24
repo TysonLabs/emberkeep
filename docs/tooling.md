@@ -47,6 +47,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `effects/feel.json` | 1 | `cmd/internal/impact` (`weaponfeel.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/carve.json` | 1 | `internal/carve` (`rules.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/abilities.json` | 1 | `cmd/internal/impact` (`abilities.go`) | "Ability effects" in [Clip files](animation.md) |
+| `effects/beats.json` | 1 | `cmd/internal/impact` (`beats.go`) | "The four beats" in [Clip files](animation.md) |
 | `viewmodel/viewmodel.json` | 1 | `cmd/internal/viewmodel` | "The first-person view" in [Clip files](animation.md) |
 | `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
 | `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |
@@ -56,6 +57,8 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
+| `audio/recipes/*.json` | 1 | `internal/synth` (`recipe.go`) | "Recipes" in [Sound](audio.md) |
+| `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
 | `quests/scenes/*.json` | 1 | `internal/quest` (`ReadStage`, `CheckStages`) | [Quests: a set piece](quests.md#a-set-piece) |
@@ -326,6 +329,7 @@ file from before them lacks the fields too:
 | `blending/blending.json` | 1 | The crossfade `build-swing` to `build-swing`, which needs `animation/build-swing.json` | #280 |
 | `effects/abilities.json` | 1 | `quality.*.glow` and `decals`; the kinds `ribbon` and `decal`, `when` `always`; `sprite`, `frames_s`, `glow_size`, `glow_share`, `pulse_ms` and `pulse_share` | #354 |
 | `effects/abilities.json` | 1 | `across_share`, `bow_blocks`, `lift_blocks`, `after` and `when` `after`; `aim` `down`; the ability `bow_draw`; every ability's effect (the game draws none in code) | #355 |
+| `effects/abilities.json` | 1 | `beat` on every emitter; `from_level`, `flash`, `weapon`, `ground`; the kind `pool`; the abilities `gather_sword_shield`, `gather_bow`, `gather_fire_staff` and `gather_ember_censer` | #479 |
 
 There is no migration for these: an older file is refused. For
 `fluidity.json`, copy the fields from `data/movement/fluidity.json`.
@@ -432,6 +436,9 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   `go run ./cmd/questtool check -data DIR` checks it, with the rest; and
   `go run ./cmd/questtool map -data DIR -out quests.svg` draws which quest
   opens which. See [Writing a quest](quests.md#writing-a-quest).
+- `audio/` is checked as a whole, because its files name each other (docs/audio.md):
+  a folder has all of the sound files or none. The sound events that the
+  folder's clips name are looked up in them, or in the built-in ones.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

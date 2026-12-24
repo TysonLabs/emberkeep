@@ -429,6 +429,8 @@ type emitter struct {
 	shrink               float64
 	spin                 float64 // degrees a second, the fastest
 	size                 [3]float64
+	sizeJitter           float64 // each larger or smaller by up to this share (#479)
+	drop                 float64 // the share of them made but not kept (#479)
 	grow                 [2]float64
 	rise                 float64
 	ground               bool // the colour of the ground under it
@@ -473,6 +475,7 @@ type moveUse struct {
 
 // materialUse is a material ready to use.
 type materialUse struct {
+	name        string
 	swing, slam []emitter
 }
 
@@ -505,7 +508,7 @@ func UseEmitters(f EmittersFile) {
 	materialOf = map[world.BlockID]*materialUse{}
 	for _, name := range MaterialNames {
 		mf := f.Materials[name]
-		u := &materialUse{swing: ready(mf.Swing), slam: ready(mf.Slam)}
+		u := &materialUse{name: name, swing: ready(mf.Swing), slam: ready(mf.Slam)}
 		for _, bn := range mf.Blocks {
 			if b, ok := blockNamed(bn); ok {
 				materialOf[b] = u

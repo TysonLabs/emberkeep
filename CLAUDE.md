@@ -52,7 +52,7 @@ game design, the architecture decisions, and the roadmap.
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
-  draws the Settings pane in another window and UI size. `-menu guide` (with `-demo` to show the HUD)
+  draws the Settings pane in another window and UI size, and `-menu sound` its Sound page. `-menu guide` (with `-demo` to show the HUD)
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.
   `-menu quests`, `story` and `greathall` draw the quest book, and `-quest-screen NAME` the other quest screens ([Quests](docs/ui.md#quests)).
   `-menu character`, `-menu weapons`, `-menu inventory` and `-menu talents` draw the Character, Weapons, Inventory and Talents & Abilities

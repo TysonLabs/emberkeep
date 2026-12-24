@@ -54,6 +54,9 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/skillicons` | Draws the sixteen 48 × 48 icons of the weapon skills of levels 2 to 8 (#371 S5) into `cmd/emberkeep/art`: `go run ./cmd/skillicons -sheet sheet.png`. A test checks the committed pictures are what it draws |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
+| `cmd/soundtool` | Renders, draws, checks and compares the game's sounds, plays scene files through the game's mixer to a file, and writes the page on which people vote on them. It opens no window and no audio device. See [The synth and the sound tool](soundtool.md) |
+| `internal/synth` | Makes the samples of a sound from its recipe (`data/audio/recipes`), the same on every computer. No graphics or audio library dependency |
+| `internal/soundstage` | The part of the sound's director that needs no window: loops, beds, bird calls, walls and the music's states over the mixer (`internal/audio`). The game feeds it from `cmd/emberkeep/audio_*.go`, and `cmd/soundtool scene` from a file |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
@@ -2320,7 +2323,9 @@ The game side (`cmd/emberkeep`):
   with `combat.Of(Blow.Family)`.
 - The held models of the Bow, the Fire Staff and the Ember Censer are
   blocky stand-ins sculpted in code (`figure.StarterItems`) until design
-  delivers models; `arms` picks the one of the family in hand.
+  delivers models; `arms` picks the one of the family in hand. The
+  censer's lantern and chain are drawn piece by piece from the pose's
+  chain (`cmd/internal/figure/chain.go`, #478; see animation.md).
 - The Bow's basic attack is drawn (#341, `cmd/emberkeep/draw.go`):
   pressing starts the clip and holds it (`Animator.Hold`) while the
   button is down, moving it through the wind-up with the draw; letting
@@ -2362,7 +2367,11 @@ unique in the weapon), its `level`, a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
 `staff-cast`, `censer-swing`, `blessing`, or the skills' own of #371 S5: `spin`,
-`shield-bang`, `shield-charge` or `bow-leap`: its timing,
+`shield-bang`, `shield-charge` or `bow-leap`, or the Fire Staff's of #478:
+`staff-ring`, `staff-line`, `staff-fireball` or `staff-meteor`, or the
+Ember Censer's of #478: `censer-hug`, `censer-spin`, `censer-blow` or
+`censer-set`, or the Bow's of #478: `bow-triple`, `bow-pierce` or
+`bow-snare`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be

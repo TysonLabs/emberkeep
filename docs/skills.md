@@ -8,7 +8,8 @@ Snare Arrow, Ember Shield, Drowsy Smoke and Fire Ring's push; heals and
 wards grow with the weapon level. S4 built (#402): moves, bursts and
 revives, and Shield Charge, Leap Back, Fireball and Rekindle; every
 family has its five skills. S5 built (#415): the four new clips, the
-sixteen icons and every skill's own effect (protocol 21).** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+sixteen icons and every skill's own effect (protocol 21). Every starter
+skill has its own body movement (#478).** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -56,7 +57,8 @@ the data shape, the code each one needs, and the build order.
 - The clips a skill may play are listed in `families.go:102-109`. Their hit
   moments today: block 120 ms, censer-swing 330, slam 362, volley 420,
   chop 417, cast 446, staff-bolt 446, blessing 446, thrust 290, staff-cast
-  700, bow-shot 730.
+  700, bow-shot 730, and the censer's own (#478): censer-hug, censer-spin
+  and censer-set 446, censer-blow 330.
 - Every attack clip slows the walk to 45% (`attack.move_share`,
   design.md rule 7).
 - Twists and the mastery change a skill by its id ("Twists" below; when
@@ -139,36 +141,36 @@ rooted creature turns to the keeper but does not walk.
 Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 (24), wait 8 s (value 3.0/s, area).
 
-| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Leap Back** (`leap_back`) survival **Built (S4)** | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | **`bow-leap`** (a hop back, 200 ms) | The Dodge's dust puff | `self`, `move` (back) |
-| 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
-| 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
-| 8 | **Snare Arrow** (`snare_arrow`) **Built (S3)** | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
+| 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-triple` (730 ms) | Three `arrow` ribbons | `count`, `spread_deg` |
+| 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-pierce` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
+| 8 | **Snare Arrow** (`snare_arrow`) **Built (S3)** | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-snare` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
 
 ### Fire Staff: burning ground, harm over time
 
 Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 0.5 s for 4 s (32), wait 10 s (value 3.2/s, area).
 
-| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push (S3)** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-bolt` (exists; the old `cast` clip has no first-person keys) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
-| 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
-| 6 | **Fireball** (`fireball`) **Built (S4)** | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
-| 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
+| 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push (S3)** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-ring` (#478, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
+| 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-line` (#478, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
+| 6 | **Fireball** (`fireball`) **Built (S4)** | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-fireball` (#478, 446 ms) | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
+| 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-meteor` (#478, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
 
 ### Ember Censer: mostly heals, and hinders
 
 Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 5 s (40), wait 12 s (value 3.3/s, heal).
 
-| Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+| Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
-| 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
-| 6 | **Drowsy Smoke** (`drowsy_smoke`) **Built (S3)** | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
-| 8 | **Rekindle** (`rekindle`) **Built (S4)** | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
+| 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `censer-hug` (#478, 446 ms) | `ring_of_embers`, smaller | `at_self` |
+| 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `censer-spin` (#478, 446 ms) | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
+| 6 | **Drowsy Smoke** (`drowsy_smoke`) **Built (S3)** | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-blow` (#478, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
+| 8 | **Rekindle** (`rekindle`) **Built (S4)** | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `censer-set` (#478, 446 ms) | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
 
 ### Why these, for a six-year-old
 
@@ -585,7 +587,8 @@ with dashes, for example `twist-late-bloom`.
   `shield-charge` and `bow-leap` joined it in S5, and the four skills
   name them in the file. The other new skills keep the clip of their
   family the table gives (Raise Shield `block`, Triple Shot `bow-shot`,
-  and so on).
+  and so on). Since #478 the Bow's three later shots have clips of their
+  own, `bow-triple`, `bow-pierce` and `bow-snare`, with the same timing.
 - `docs/tooling.md` lists version 2; the design branch's check reads it.
 
 An example, the Bow's level-8 skill:
@@ -690,22 +693,40 @@ and red are the enemies' danger colours. The game picks them in
 
 | Skill | Effect | What it shows | Where the game puts it |
 |---|---|---|---|
-| Raise Shield | `shield_raise` | A glint on the shield, gold motes along the half-circle | The raised shield (`Guarded`) |
-| Shield Bang | `shield_bang` | A gold flash, two rings of sound, a bright flash at the body, sparks | The circle round the body, at the hit |
-| Spin Slash | `spin_slash` | A steel-white and gold flash and ring wave, sparks and sparkles round the circle; the blade's trail all round | The circle round the body, at the hit |
-| Shield Charge | `shield_charge` | Pale dust thrown up behind, a gold glow and sparks at the shield | Rides with the keeper for the dash |
-| Leap Back | `leap_back` | A puff of pale dust and a small gold ring where the feet leave the ground, and where they land | Rides with the keeper for the dash |
-| Triple Shot | `triple_shot` | A thin gold-tipped trail on each of the three arrows | Each shot (`Shot.Skill`) |
-| Piercing Arrow | `piercing_arrow` | A long, bright white-gold trail, motes and sparkles | The shot (`Shot.Skill`) |
-| Snare Arrow | `snare` | The arrow, then green vines curling up round the held enemy's feet | The held enemy (`Pinned`) |
-| Fire Ring | `fire_ring` | Gold flames standing up round the ring's edge, embers, a wave out | The circle round the body, at the hit |
-| Flame Line | `flame_line` | Low gold flames along the strip | Circles along the strip |
-| Fireball | `fireball`, `fireball_burst` | A ball of gold fire twice the bolt's size; a blast of flames and sparks where it bursts | The shot (`Shot.Skill`); the burst's circle |
-| Meteor | `meteor_fall`, `meteor` | A falling star from the sky to the circle through the cast; then a flash, a crack ring, sparks and burning ground | The aimed circle through the cast; the landed circle |
-| Warm Glow | `warm_glow` | A sky and gold glow at the feet, rising motes and sparkles | Its circle |
-| Ember Shield | `ember_shield`, `ember_ward` | A sky flash over the circle; then a shell of sky motes round each warded keeper | Its circle; each ward (`Warded`) |
-| Drowsy Smoke | `drowsy_smoke` | Slow violet puffs drifting low, a few sleepy sparkles | Its circle |
-| Rekindle | `rekindle` | A big sky burst, a column of light, sparks rising | Its circle |
+| Raise Shield | `shield_raise` | A square of gold light opens out of the shield, big as a door, stands ahead while it is up (faint, so the next attack shows through it), and folds up small | The raised shield (`Guarded`) |
+| Shield Bang | `shield_bang` | Two squares open above the hat, a star, then square rings of noise run out over the ground | The circle round the body, at the hit |
+| Spin Slash | `spin_slash` | Four bars of light turn like a mill round the body, sparks fly off the edge; then four small stars over the hat | The circle round the body, at the hit |
+| Shield Charge | `shield_charge` | A plate of light runs ahead of the shield, streaks and dust behind; at the end three plates stack, with a star | Rides with the keeper for the dash |
+| Leap Back | `leap_back` | Dust and cubes where the heels kick off, a cream arc behind the body, a small skid where it lands | Rides with the keeper for the dash |
+| Triple Shot | `triple_shot` | Three gold lines that open like a hand, a star where each lands | Each shot (`Shot.Skill`) |
+| Piercing Arrow | `piercing_arrow` | One bright line with gold rings along it; it hangs in the air as a thread for 0.9 s and fades | The shot (`Shot.Skill`) |
+| Snare Arrow | `snare` | The arrow, then pale green vines curl up out of a dark ring round the held enemy's feet | The held enemy (`Pinned`) |
+| Fire Ring | `fire_ring` | Small tongues at the feet as the staff stamps, then a wall of gold tongues with cream hearts at the ring's edge, a wave out to it, the ground's cubes; low flames and a little smoke stay a moment | The circle round the body, at the hit |
+| Flame Line | `flame_line` | Tall tongues all along the strip as it is drawn, then low flames until it ends in puffs of smoke. No rune circles: the strip's own line is its shape | Circles along the strip |
+| Fireball | `fireball`, `fireball_burst` | A big ball with a cream heart and a thick trail; one star and a crown of tongues where it bursts, then a few low flames and smoke | The shot (`Shot.Skill`); the burst's circle |
+| Meteor | `meteor_fall`, `meteor` | A falling star, bigger than a keeper's body, through the cast; then one big star, the tallest tongues, and the ground jumping up in a ring. The star glows in the middle while the circle burns | The aimed circle through the cast; the landed circle |
+| Warm Glow | `warm_glow` | A hoop of cream smoke that climbs round the body like a blanket; then gold embers along the circle's edge, curls of smoke and sky pluses that rise | Its circle |
+| Ember Shield | `ember_shield`, `ember_ward` | A hoop of smoke that opens over the circle, curls and sky pluses; then a warm scarf, hoops of smoke that climb round each warded keeper, which breaks into flying sky plates | Its circle; each ward (`Warded`) |
+| Drowsy Smoke | `drowsy_smoke` | A cloud of violet smoke that rolls out and lies low, with slow curls; its rune circle is gold, as it harms enemies | Its circle |
+| Rekindle | `rekindle` | One tall column of cream light with a smoke hoop that climbs it, a wave and a hoop out to the circle's edge, curls, embers and many sky pluses | Its circle |
+
+The first skills and the basic attacks have the same looks: Burning
+Ground's tongues leap up at the hit and burn low until they go out in
+smoke, and Ring of Embers' hoop of smoke drops round the spot and leaves
+gold embers along its edge. A Fire Bolt lands with one star, sparks and
+three small tongues, and an Ember Wave trails curls of smoke.
+
+What tells the two weapons apart is the shape: the Fire Staff's is a
+tongue of flame, gold with a cream heart, and the Ember Censer's a curl
+or a hoop of cream smoke. A curl means help or sleep, a tongue means
+harm. Sky pluses rise only from what mends or wards.
+
+**The four beats (#479).** Each skill's blow gathers light at the hand,
+lets go, lands with one flash, and leaves cubes of the ground's own
+colours. The look grows with the weapon at levels 5 and 10; the shape on
+the ground never does. A friend's effect is fainter than the player's
+own, and an enemy's telegraph is drawn over them all. The numbers are in
+`data/effects/beats.json` ("The four beats" in [Clip files](animation.md)).
 
 The server tells every game which skill fired a shot (`Shot.Skill`, the
 skill's place in the weapon; 0 the basic attack) and which enemy a Snare
@@ -717,11 +738,22 @@ from a data folder with another id plays its family's effects.
 
 ![The same at night, on the land (`-hour 21`)](images/skill-effects-night.png)
 
+The Sword & Shield's looks are square plates and crossing bars, the Bow's
+thin lines and falling streaks (#479, after their
+[storyboards](storyboards/README.md)). Their signatures: **Shield Slam**
+throws the ground up in square slabs, row after row (the ripple in
+`marks.json`, docs/ui.md), and **Rain of Arrows** falls in gold streaks,
+each leaving an arrow of light that stands about a second. A shot that
+passes through an enemy tells the game nothing until it stops, so Piercing
+Arrow's rings lie evenly along its line, not at each enemy.
+
 To check them: `-screenshot … -fight -third -skill-fx <skill>` with the
 skill's id in dashes (for example `spin-slash`, and `meteor-cast` for
 Meteor's cast) in the game; `-vfx <name>` and `-vfx-sheet` in the
 playground (docs/playground.md). `-bench S -bench-skills` measures the
-frames with the effects firing (docs/playtest.md).
+frames with the effects firing (docs/playtest.md). `-casters 4` shows or
+measures four players casting at once, and `-cast-level 1`, `5` or `10`
+shows how the look grows (#479).
 
 ## Open
 
@@ -752,8 +784,9 @@ frames with the effects firing (docs/playtest.md).
   Charge's strip runs from where the dash started and ends at the first
   solid block; Fireball's burst is shown as a gold circle for 0.35 s;
   Rekindle gets keepers up in dungeon runs only (Sparring has its own
-  getting up). The new skills play stand-in clips (`slam`, `block`,
-  `staff-bolt`, `blessing`) until S5.
+  getting up). The new skills first played shared clips (`slam`, `block`,
+  `staff-bolt`, `blessing`). S5 gave four of them their own, and #478
+  gave every Bow, Fire Staff and Ember Censer skill its own body movement.
 
 - Codex tiebreak (2026-12-21, S3): a new ward keeps the larger of what
   is left and its own absorb, with the new time — a recast never wastes

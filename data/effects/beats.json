@@ -1,0 +1,676 @@
+{
+  "$schema_version": 1,
+  "release_ms": 100,
+  "hit_ms": 150,
+  "growth": [
+    {
+      "from_level": 1,
+      "size_share": 1,
+      "count_share": 1,
+      "halo_share": 1,
+      "cubes_share": 1
+    },
+    {
+      "from_level": 5,
+      "size_share": 1.15,
+      "count_share": 1.25,
+      "halo_share": 1.2,
+      "cubes_share": 2.5
+    },
+    {
+      "from_level": 10,
+      "size_share": 1.3,
+      "count_share": 1.5,
+      "halo_share": 1.4,
+      "cubes_share": 5
+    }
+  ],
+  "friend": {
+    "alpha_share": 0.45,
+    "count_share": 0.5,
+    "cubes_share": 0.5,
+    "glow": false,
+    "flash": false,
+    "fill_share": 0.25,
+    "motes_share": 0.5,
+    "mend_full_within_blocks": 4
+  },
+  "flashes": {
+    "most_a_second": 3,
+    "kept_for_danger": 1,
+    "together_ms": 100
+  },
+  "calm": {
+    "speed_share": 0.5,
+    "cubes_share": 0.5,
+    "cubes_up_share": 0.5,
+    "flash_share": 0.5,
+    "flashes_most": 1,
+    "still": true
+  },
+  "cubes": {
+    "high": 1,
+    "low": 0.34,
+    "off": 0
+  },
+  "grounds": {
+    "brick": {
+      "cubes_share": 0.5,
+      "size_blocks": [
+        0.22,
+        0.11,
+        0.12
+      ],
+      "size_jitter": 0.15,
+      "up_share": 0.8,
+      "out_share": 0.8,
+      "gravity_share": 1.2,
+      "spin_share": 0.8,
+      "bounce_shares": [
+        0.4,
+        0.25
+      ],
+      "life_share": 1
+    },
+    "dirt": {
+      "cubes_share": 0.6,
+      "size_blocks": [
+        0.19,
+        0.13,
+        0.19
+      ],
+      "size_jitter": 0.35,
+      "up_share": 0.9,
+      "out_share": 0.6,
+      "gravity_share": 0.8,
+      "spin_share": 0.3,
+      "bounce_shares": [],
+      "life_share": 1.3
+    },
+    "grass": {
+      "cubes_share": 1.2,
+      "size_blocks": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "size_jitter": 0.3,
+      "up_share": 1,
+      "out_share": 1,
+      "gravity_share": 1,
+      "spin_share": 1,
+      "bounce_shares": [
+        0.35,
+        0.2
+      ],
+      "life_share": 1
+    },
+    "metal": {
+      "cubes_share": 0.3,
+      "size_blocks": [
+        0.12,
+        0.05,
+        0.12
+      ],
+      "size_jitter": 0.2,
+      "up_share": 0.8,
+      "out_share": 1,
+      "gravity_share": 1.2,
+      "spin_share": 1.5,
+      "bounce_shares": [
+        0.5,
+        0.3
+      ],
+      "life_share": 0.9
+    },
+    "sand": {
+      "cubes_share": 1.8,
+      "size_blocks": [
+        0.065,
+        0.065,
+        0.065
+      ],
+      "size_jitter": 0.2,
+      "up_share": 0.5,
+      "out_share": 1.3,
+      "gravity_share": 1.2,
+      "spin_share": 0.5,
+      "bounce_shares": [],
+      "life_share": 0.8
+    },
+    "snow": {
+      "cubes_share": 1.5,
+      "size_blocks": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "size_jitter": 0.4,
+      "up_share": 1.35,
+      "out_share": 0.8,
+      "gravity_share": 0.55,
+      "spin_share": 0.5,
+      "bounce_shares": [],
+      "life_share": 1.1
+    },
+    "stone": {
+      "cubes_share": 0.4,
+      "size_blocks": [
+        0.22,
+        0.22,
+        0.22
+      ],
+      "size_jitter": 0.25,
+      "up_share": 0.75,
+      "out_share": 0.8,
+      "gravity_share": 1.2,
+      "spin_share": 0.6,
+      "bounce_shares": [
+        0.45,
+        0.3
+      ],
+      "life_share": 1
+    },
+    "wood": {
+      "cubes_share": 0.4,
+      "size_blocks": [
+        0.42,
+        0.06,
+        0.15
+      ],
+      "size_jitter": 0.2,
+      "up_share": 0.75,
+      "out_share": 0.5,
+      "gravity_share": 1.1,
+      "spin_share": 0.5,
+      "bounce_shares": [
+        0.25
+      ],
+      "life_share": 1
+    }
+  },
+  "weapons": {
+    "bow": [
+      {
+        "kind": "flame",
+        "beat": "hit",
+        "from_level": 5,
+        "sprite": "streak",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0.2,
+        "lift_blocks": [
+          1.6,
+          1.8
+        ],
+        "aim": "down",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          4,
+          5
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          260,
+          320
+        ],
+        "size_blocks": [
+          0.35,
+          0.5,
+          0.3
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFFDF5",
+          "#FFF4DC"
+        ],
+        "stretch": 3
+      },
+      {
+        "kind": "flame",
+        "beat": "hit",
+        "from_level": 10,
+        "sprite": "streak",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 2,
+        "jitter_blocks": 0.9,
+        "lift_blocks": [
+          1.8,
+          2.6
+        ],
+        "aim": "down",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          4,
+          5
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          260,
+          320
+        ],
+        "size_blocks": [
+          0.45,
+          0.6,
+          0.35
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFFDF5",
+          "#FFF4DC"
+        ],
+        "stretch": 3.5
+      },
+      {
+        "kind": "pool",
+        "beat": "hit",
+        "from_level": 10,
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0,
+        "lift_blocks": [
+          0.02,
+          0.02
+        ],
+        "aim": "up",
+        "spread_degrees": 0,
+        "speed_blocks_s": [
+          0,
+          0
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          240,
+          240
+        ],
+        "size_blocks": [
+          1.6,
+          2.8
+        ],
+        "alpha": [
+          0.28,
+          0
+        ],
+        "colour": [
+          "#FFF4DC",
+          "#F6D98A"
+        ]
+      }
+    ],
+    "ember_censer": [
+      {
+        "kind": "flame",
+        "beat": "hit",
+        "from_level": 5,
+        "sprite": "curl",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0.2,
+        "lift_blocks": [
+          0.5,
+          0.7
+        ],
+        "aim": "up",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          0.8,
+          1.2
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          520,
+          620
+        ],
+        "size_blocks": [
+          0.4,
+          0.9,
+          1.1
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFFDF5",
+          "#E8D8B8"
+        ],
+        "stretch": 1
+      },
+      {
+        "kind": "flame",
+        "beat": "hit",
+        "from_level": 10,
+        "sprite": "curl",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 2,
+        "jitter_blocks": 1,
+        "lift_blocks": [
+          0.4,
+          0.9
+        ],
+        "aim": "up",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          0.8,
+          1.2
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          560,
+          680
+        ],
+        "size_blocks": [
+          0.5,
+          1.1,
+          1.4
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFFDF5",
+          "#E8D8B8"
+        ],
+        "stretch": 1
+      },
+      {
+        "kind": "pool",
+        "beat": "hit",
+        "from_level": 10,
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0,
+        "lift_blocks": [
+          0.02,
+          0.02
+        ],
+        "aim": "up",
+        "spread_degrees": 0,
+        "speed_blocks_s": [
+          0,
+          0
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          240,
+          240
+        ],
+        "size_blocks": [
+          1.6,
+          2.8
+        ],
+        "alpha": [
+          0.28,
+          0
+        ],
+        "colour": [
+          "#FFF4DC",
+          "#F6D98A"
+        ]
+      }
+    ],
+    "fire_staff": [
+      {
+        "kind": "flame",
+        "beat": "hit",
+        "from_level": 5,
+        "sprite": "flame",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0.2,
+        "lift_blocks": [
+          0,
+          0.1
+        ],
+        "aim": "up",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          0.4,
+          0.8
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          320,
+          380
+        ],
+        "size_blocks": [
+          0.5,
+          0.95,
+          0.5
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFF4DC",
+          "#E6B84C"
+        ],
+        "stretch": 1.9
+      },
+      {
+        "kind": "flame",
+        "beat": "hit",
+        "from_level": 10,
+        "sprite": "flame",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 2,
+        "jitter_blocks": 1.1,
+        "lift_blocks": [
+          0,
+          0.1
+        ],
+        "aim": "up",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          0.4,
+          0.8
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          320,
+          420
+        ],
+        "size_blocks": [
+          0.6,
+          1.2,
+          0.6
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFF4DC",
+          "#E6B84C"
+        ],
+        "stretch": 2.1
+      },
+      {
+        "kind": "pool",
+        "beat": "hit",
+        "from_level": 10,
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0,
+        "lift_blocks": [
+          0.02,
+          0.02
+        ],
+        "aim": "up",
+        "spread_degrees": 0,
+        "speed_blocks_s": [
+          0,
+          0
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          240,
+          240
+        ],
+        "size_blocks": [
+          1.6,
+          2.8
+        ],
+        "alpha": [
+          0.28,
+          0
+        ],
+        "colour": [
+          "#FFF4DC",
+          "#F6D98A"
+        ]
+      }
+    ],
+    "sword_shield": [
+      {
+        "kind": "sparkle",
+        "beat": "hit",
+        "from_level": 5,
+        "sprite": "plate",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0.2,
+        "lift_blocks": [
+          1,
+          1.3
+        ],
+        "aim": "up",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          0.4,
+          0.8
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          260,
+          320
+        ],
+        "size_blocks": [
+          0.3,
+          0.6,
+          0.45
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFFDF5",
+          "#F6D98A"
+        ]
+      },
+      {
+        "kind": "sparkle",
+        "beat": "hit",
+        "from_level": 10,
+        "sprite": "plate",
+        "attach": "projectile",
+        "when": "hit",
+        "count": 2,
+        "jitter_blocks": 1.1,
+        "lift_blocks": [
+          1,
+          1.3
+        ],
+        "aim": "up",
+        "spread_degrees": 20,
+        "speed_blocks_s": [
+          0.4,
+          0.8
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          260,
+          320
+        ],
+        "size_blocks": [
+          0.35,
+          0.75,
+          0.55
+        ],
+        "alpha": [
+          1,
+          0.9,
+          0
+        ],
+        "colour": [
+          "#FFFDF5",
+          "#F6D98A"
+        ]
+      },
+      {
+        "kind": "pool",
+        "beat": "hit",
+        "from_level": 10,
+        "attach": "projectile",
+        "when": "hit",
+        "count": 1,
+        "jitter_blocks": 0,
+        "lift_blocks": [
+          0.02,
+          0.02
+        ],
+        "aim": "up",
+        "spread_degrees": 0,
+        "speed_blocks_s": [
+          0,
+          0
+        ],
+        "rise_blocks_s2": 0,
+        "drag_s": 2,
+        "life_ms": [
+          240,
+          240
+        ],
+        "size_blocks": [
+          1.6,
+          2.8
+        ],
+        "alpha": [
+          0.28,
+          0
+        ],
+        "colour": [
+          "#FFF4DC",
+          "#F6D98A"
+        ]
+      }
+    ]
+  }
+}
