@@ -1,0 +1,44 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_banner_mark_flame",
+  "size": [7, 10, 1],
+  "anchor": [3, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff0b8", "glow": true},
+    {"key": "b", "colour": "#ffd062", "glow": true},
+    {"key": "c", "colour": "#edae3c", "glow": true}
+  ],
+  "layers": [
+    [
+      "..ccc.."
+    ],
+    [
+      ".cbaac."
+    ],
+    [
+      "ccbaabc"
+    ],
+    [
+      "ccbaabc"
+    ],
+    [
+      "ccbbbbc"
+    ],
+    [
+      "cccbbcc"
+    ],
+    [
+      "c.cbbc."
+    ],
+    [
+      "..ccc.."
+    ],
+    [
+      "..cc..."
+    ],
+    [
+      "...c..."
+    ]
+  ]
+}

@@ -4,9 +4,9 @@ The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
 besides. The formats are built (`internal/quest`, protocol 29, save form 19).
 So are the tools (#465): the checker, the quest map, the robot player and
-[the writer's guide](#writing-a-quest). The rules that play a quest (#462) and
-the screens (#464) are not built yet: until then the game has a cast and no
-quests.
+[the writer's guide](#writing-a-quest), and
+[the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
+(#464) are in [the UI document](ui.md#quests).
 
 ## Files
 
@@ -19,6 +19,8 @@ the most is 8`. `Load` also checks the files against each other: each speaker
 is in the cast, each quest needed is there, no quest needs itself through
 others, no Memory is given twice. `go run ./cmd/playground -validate <folder>`
 runs the same reader, and the checker but for the walk to each place.
+
+`data/quests/scenes/<id>.json` is one [set piece](#a-set-piece).
 
 An **id** is 1 to 40 of `a` to `z`, `0` to `9` and `_`, starting with a
 letter. Ids are saved: never change one that was released.
@@ -37,7 +39,7 @@ Two whole examples, which the tests read, are in
 | `order` | Its place in its chapter in the quest log, from 1; no two alike |
 | `giver` | Who gives it, by their id in the cast |
 | `icon` | Its picture, by an id |
-| `needs` | What comes first: `quests` done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
+| `needs` | What comes first: `quests` done, `any` of these (2 or more) done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
 | `props` | Its things: `id`, `name`, `model` and `spots`. The id may not end in `_` and a number |
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
@@ -77,7 +79,9 @@ optional `then`, the talk that follows. No answer is wrong.
 Every step has `id`, `kind`, `objective` (at most 8 plain words), `icon` and
 `hints`: `nudge` after 90 seconds without progress, `show` after 3 minutes.
 Optional: `marker` (a place, when the mark is not where the step is), `before`
-and `after` (talks), and `lend` (a weapon type to hold while the step lasts).
+and `after` (talks), `lend` (a weapon type to hold while the step lasts), and
+`in` (the id of a set piece the step takes place in; not for a `scene` step,
+which names its own).
 What its kind needs is in a field named as the kind, and no other kind's field
 may be there:
 
@@ -87,7 +91,7 @@ may be there:
 | `go` | `to` | The keeper is there |
 | `find` | `prop`, `count` | That many are found |
 | `carry` | `prop`, `count`, `to` | That many are brought |
-| `use` | `prop`, `count` | That many are pulled, lit or rung |
+| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow |
 | `order` | `prop`, `spots` | They are used in that order. A wrong one starts the row again |
 | `match` | `pairs` of `prop` and `to` | Each is in its place |
 | `defeat` | `foes` (`kind`, `count`, optional `name`), `at` | They are calmed |
@@ -98,6 +102,33 @@ may be there:
 | `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
 | `choose` | `who`, `talk` | One of the talk's answers is given |
 | `scene` | `id`, optional `foes` | The set piece is over |
+
+### A set piece
+
+A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
+`quest.Stage`):
+
+| Field | What it is |
+|---|---|
+| `$schema_version`, `id`, `note` | 1, the file's name, and a word for whoever reads the file |
+| `copy` | Optional. The part of the `keep` or the `grounds` it starts as: `of` and `from`, its lowest corner. Without it the set piece starts empty |
+| `size` | Its size in blocks: at most 160, 96 high, 160 |
+| `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box |
+| `start` | Where keepers come in: `at`, and `yaw` in degrees |
+| `cast` | Optional. Who is in it: `who`, `at`, `yaw` |
+| `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
+| `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
+
+A place `in` `scene` counts from its lowest corner. A step with such a place
+is in the set piece it names with `in`, else in that of the last `scene` step
+before it, else the next. **All places of a step are in one world**: nobody can
+carry a thing out of a set piece. `Book.CheckStages` and a test hold that, and
+that each set piece named has its file. Two are there:
+
+- `lesson_ground`: the training grounds as they are new. The middle is
+  24.5, 8, 24.5.
+- `hall_supper`: the Great Hall with its doors shut and no creatures. Add
+  54, -60, 70 to a place in the Keep.
 
 ### The cast
 
@@ -259,7 +290,9 @@ walked to is the checker's part), it sees no pictures, and it cannot say
 whether a quest is fun.
 
 `internal/questbot` has a small stand-in for the quests' server rules, so that
-the robot itself is tested. The test that plays the game's own quests on the
+the robot itself is tested. On the real rules it plays the small sample and
+`internal/server/testdata/quests/grand_tour.json`, which has every kind of
+step. The test that plays the game's own quests on the
 real rules skips while `data/quests` has none.
 
 ### A finished example
@@ -339,6 +372,55 @@ Why it is so:
   same bad idea.
 - `ring` is a loud little end: the child does something, and lunch is served.
 - The Memory is the quiet part: twelve bowls, and nobody home yet.
+
+## How the server plays a quest
+
+`internal/quest` has the rules of a step (`play.go`): what a keeper did goes
+in, and their entry comes out. `internal/server/quest_*.go` feeds them. Only
+the journal lasts. Everything else is of the moment and is made again from the
+journal: after a restart a keeper is on the same step, as far on as they were,
+with every loose thing back at its place. No quest changes a block of the
+world, and a request that may not be done changes nothing.
+
+- **One objective.** A keeper may take many quests and follows one. When it is
+  done the next one they took is followed.
+- **Things** are each keeper's own. What is in hand is brought by coming near
+  where it goes. Put down, it waits there. Whoever leaves the game or the world
+  with it finds it at its place again. A thing that `hops_away` is out of
+  breath after three hops.
+- **The cast.** Someone with no `place` waits by the keeper's hearth while a
+  step wants them, so nobody is looked for in vain.
+- **A party moves together.** What a keeper does counts for each friend on the
+  same step within 32 blocks. A friend's wrong try never counts. A friend may
+  join at the step another is on, and one who has done the quest may help, for
+  no second reward.
+- **Creatures** of a step are seen by the keepers in its fight and by nobody
+  else. They are as strong as the lowest of those keepers can take, give no XP
+  and drop nothing. Who is down gets up by themselves. What is calm stays calm.
+- **Walking and chasing.** Who walks with a keeper waits for them. Who runs
+  from them has breath for three runs. Touching them is catching them.
+- **Building** is looked at once a second, on the keeper's own land within 16
+  blocks of them. A room is any closed place, a door counts as shut, and they
+  may stand in it or beside its door. Light from the hearth does not count.
+- **Set pieces.** Coming up to the gold mark takes a keeper in, to a friend's
+  if one is in it. Travelling home leaves it. They are in again when they come
+  back to the mark, or wait 10 seconds by it. Leaving one that is only to be
+  seen counts as having seen it.
+- **Hints** come by themselves: the nudge after 90 seconds without progress,
+  the answer after 3 minutes. After the answer the engine helps: a wrong one of
+  an `order` does no harm, any blow is right, nothing hops or runs away, and a
+  weapon the keeper does not have is not waited for.
+- **Talks** open one at a time, and the others wait. One that a game never ends
+  is over after 5 minutes. A talk step's talk can always be asked for again.
+- **Rewards** are given in the same moment as the quest is done in the
+  journal, and saved with it: once, whatever the connection does.
+
+A quest whose file changed is put right as the keeper joins (`Book.Mend`): a
+step that is gone starts the quest again, and marks that are gone are left out.
+
+`server.Config.Quests` plays other quests than the game's, for tests and tools.
+`internal/server/quest_engine_test.go` plays all of it: alone, in a party, over
+a restart in every step, and by keepers who do whatever comes to mind.
 
 ## What is saved
 
@@ -448,7 +530,8 @@ a mistake stops the file from loading. `combat.Weapon.Twisted` gives the
 weapon with a keeper's picks: the server fights with it (`Server.held`), and
 the game aims, waits and moves by it (`game.wield`). A Twist with no `change`
 is not built yet: the screens show it as "Coming soon!", and the server
-refuses it. #481 and #482 build the rest.
+refuses it. #482 built the Fire Staff's and the Ember Censer's; #481 builds
+the rest.
 
 **The rules**, kept by the server (`Server.pickTwist`): a first pick is made
 anywhere outside a fight; one in place of another is as free, beside any
@@ -491,8 +574,9 @@ game turns the bubbles of a talk itself, at its keeper's own speed, and says
 only that a talk is over.
 
 **Built today on the server:** it tells a keeper who joins their `Journal`,
-`Codex`, `Firsts` and `Looks`; it keeps a `PickTwist`; it tells others the
-`Outfit` (but no made look); and it does the whole row for sounds. It tells
+`Codex`, `Firsts` and `Looks`; it plays the quests, with every message of
+that row; it keeps a `PickTwist`; it tells others the `Outfit` (but no made
+look); and it does the whole row for sounds. It tells
 all of the shared skill parts (#480) but `Shoved`, and the game shows them,
 but for `Holding` ([Weapon skills](skills.md), "What a game is told and
 shows"). It keeps a `CodexMet` and tells the whole row of the Codex

@@ -6,8 +6,9 @@ memories of warm cream-gold light, and the Old Keeper, who is really there
 `model` is the `id` of a figure here.
 
 **Built:** the fifteen figures, their movement, the code that draws them, and
-the game's answer to the server's `CastAt`. **Not built yet:** nothing on the
-server sends `CastAt`, so today they are seen only with the `-cast` flag.
+the game's answer to the server's `CastAt`, on the land and in the quests'
+scenes. The giants a keeper helped sit in the Great Hall
+([Quests](ui.md#quests)): the game places them itself, from the journal.
 
 ## Rules for the look
 

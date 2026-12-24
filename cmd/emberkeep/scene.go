@@ -505,6 +505,7 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
+	quest      questScene  // what the quests draw (#464)
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
 	echoes     []echoLook  // the Echoes' (echoes.go, #486)
@@ -1198,6 +1199,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		drawKeepChests(s.keepChests, s.keepChestT)
 		rl.DrawRenderBatchActive()
 	}
+	s.drawQuestWorld(lens, s.quest.world) // #464
 	s.cast.draw(s, lens, eye, ahead, aspect, f)
 	if mark != nil && mark.copy != nil {
 		s.drawGhost(mark.copy)

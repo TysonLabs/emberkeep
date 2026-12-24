@@ -1,0 +1,226 @@
+package main
+
+import (
+	"flag"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+)
+
+// The -quest-screen flag (#464): with -screenshot, one of the quests'
+// screens with a sample keeper's journal and sample quests, sent as the
+// server would send them. The quest book is also in -menu.
+
+var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
+
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall"}
+
+// demoQuests are the sample quests: not the game's own.
+func demoQuests() *quest.Book {
+	b := &quest.Book{Cast: quest.Built().Cast}
+	add := func(id, name, chapter, giver, icon string, needs quest.Needs, w quest.Rewards, m ...quest.Memory) *quest.Quest {
+		q := &quest.Quest{ID: id, Name: name, Chapter: chapter, Order: len(b.Quests) + 1, Giver: giver, Icon: icon, Needs: needs, Rewards: w, Memories: m}
+		if w.XP == 0 {
+			q.Rewards.XP, q.Rewards.Essence = 60, 10
+		}
+		q.Steps = []quest.Step{{ID: "ask", Kind: quest.KindTalk, Objective: "Talk to " + demoName(b, giver) + ".", Icon: "talk", Talk: &quest.TalkTo{Who: giver, Talk: "ask"}}}
+		q.Talks = []quest.Talk{{ID: "ask", Lines: []quest.Line{{Who: giver, Text: "Can you help me?"}}}}
+		b.Quests = append(b.Quests, q)
+		return q
+	}
+	after := func(ids ...string) quest.Needs { return quest.Needs{Quests: ids} }
+	seat := func(who string) quest.Rewards {
+		return quest.Rewards{XP: 120, Essence: 15, Seats: []string{who}}
+	}
+	add("first_spark", "The First Spark", "lessons", "pip", "sword", quest.Needs{}, quest.Rewards{XP: 40, Weapon: "sword_shield"},
+		quest.Memory{ID: "small_light", Name: "A Small Light", Text: "Pip was the last ember in the great fire. Pip says it was the best one."})
+	add("straight_arrow", "Straight as an Arrow", "lessons", "pip", "bow", after("first_spark"), quest.Rewards{XP: 40, Weapon: "bow"})
+	add("warm_hands", "Warm Hands", "lessons", "pip", "fire_staff", after("straight_arrow"), quest.Rewards{XP: 40, Weapon: "fire_staff"})
+	add("sleepy_garden", "The Sleepy Garden", "household", "gardener", "flower", after("first_spark"), seat("gardener"),
+		quest.Memory{ID: "last_night", Name: "The Last Night", Text: "The Gardener says everyone left quietly, in the evening, carrying the seeds."},
+		quest.Memory{ID: "tall_flowers", Name: "Tall Flowers", Text: "The flowers grew this tall because someone read to them."})
+	soup := add("missing_ladle", "The Missing Ladle", "household", "cook", "pot", after("first_spark"), seat("cook"),
+		quest.Memory{ID: "loud_night", Name: "The Loud Night", Text: "The Cook says everyone left loudly, at breakfast, carrying the soup."},
+		quest.Memory{ID: "big_spoon", Name: "The Big Spoon", Text: "The spoon was a door once. It is a long story, and it is about soup."})
+	soup.Props = []quest.Prop{{ID: "herb", Name: "the herbs", Model: "herb"}}
+	soup.Talks = []quest.Talk{
+		{ID: "ask", Lines: []quest.Line{
+			{Who: "cook", Text: "My soup is almost ready. It has been almost ready for 300 years."},
+			{Who: "cook", Text: "It needs three herbs. I would go myself, but I am on a break.", Clip: "laugh"},
+			{Who: "cook", Text: "The first soup was only hot water. People were very polite about it.", More: true},
+			{Who: "cook", Text: "Will you help me?"},
+		}, Choices: []quest.Choice{
+			{ID: "yes", Text: "Yes! I like soup.", Then: "off"}, {ID: "how", Text: "How long is your break?", Then: "off"},
+			{ID: "shoe", Text: "Is that a shoe in there?", Then: "off"}, {ID: "no", Text: "I am more of a cake person.", Then: "off"},
+		}},
+		{ID: "off", Lines: []quest.Line{{Who: "cook", Text: "Good answer. The herbs grow in the garden."}}},
+	}
+	soup.Steps = append(soup.Steps,
+		quest.Step{ID: "herbs", Kind: quest.KindFind, Objective: "Find three herbs in the garden.", Icon: "herb", Find: &quest.Find{Prop: "herb", Count: 3},
+			Hints: quest.Hints{Nudge: "I can smell herbs. Or it is my own foot.", Show: "The green herbs are by the gold mark. Follow the lights!"}},
+		quest.Step{ID: "bring", Kind: quest.KindCarry, Objective: "Bring the herbs to the Cook.", Icon: "basket", Carry: &quest.Carry{Prop: "herb", Count: 3}},
+		quest.Step{ID: "taste", Kind: quest.KindTalk, Objective: "Taste the soup.", Icon: "pot", Talk: &quest.TalkTo{Who: "cook", Talk: "off"}})
+	add("late_again", "Slightly Overdue", "household", "librarian", "book", after("first_spark"), seat("librarian"),
+		quest.Memory{ID: "the_fine", Name: "The Fine", Text: "The library never charged anyone. The Librarian only liked the letters."})
+	add("nobody_said", "Nobody Said Stop", "household", "captain", "shield", quest.Needs{Quests: []string{"late_again"}, Level: 9, Weapon: "ember_censer"}, seat("captain"),
+		quest.Memory{ID: "the_order", Name: "The Order", Text: "The Captain was told to wait one minute."})
+	add("hide", "Hide and Seek", "household", "giant_child", "find", after("missing_ladle"), seat("giant_child"),
+		quest.Memory{ID: "best_place", Name: "The Best Place", Text: "Nobody ever looked behind the waterfall."})
+	add("night_light", "The Night Light", "odd_jobs", "ghost", "lantern", after("first_spark"), quest.Rewards{XP: 60, Essence: 10, Opens: []string{"night_light"}},
+		quest.Memory{ID: "who_haunts", Name: "Who Haunts Whom", Text: "The ghost is afraid of the burglar. The burglar is afraid of the ghost."})
+	add("moon", "The Moon Has Moved", "odd_jobs", "stargazer", "star", after("late_again"), seat("stargazer"),
+		quest.Memory{ID: "old_map", Name: "An Old Map of the Sky", Text: "One star on it is a crumb."})
+	add("warm_floor", "A Warm Floor", "warm_thing", "old_keeper", "ember", quest.Needs{Level: 12}, quest.Rewards{XP: 300, Essence: 40},
+		quest.Memory{ID: "under", Name: "Under the Mountain", Text: "Something down there is warm, and it snores."})
+	return b
+}
+
+func demoName(b *quest.Book, id string) string {
+	if m, ok := b.Cast.Member(id); ok {
+		return m.Name
+	}
+	return idWords(id)
+}
+
+// demoJournal gives the game the sample quests and the sample keeper's
+// journal: some done, one on its way at step, some ready.
+func demoJournal(g *game, step string, count int) {
+	g.quests.book = demoQuests()
+	c := sampleKeeper()
+	c.Hand = progress.SwordShield
+	c.Weapons[progress.FireStaff].Unlocked, c.Weapons[progress.EmberCenser].Unlocked = false, false
+	g.progress.Character = c
+	j := quest.Journal{Following: "missing_ladle"}
+	for _, id := range []string{"first_spark", "sleepy_garden", "late_again"} {
+		j = j.With(quest.Entry{ID: id, Done: true})
+		for _, m := range g.quests.book.Quest(id).Memories {
+			j, _ = j.Remember(m.ID)
+		}
+	}
+	j, _ = j.Remember("loud_night")
+	for _, who := range []string{"pip", "gardener", "librarian", "cook"} {
+		j, _ = j.Meet(who)
+	}
+	if step != "" {
+		j = j.With(quest.Entry{ID: "missing_ladle", Step: step, Count: count})
+	}
+	g.questHears(proto.Journal{Journal: j})
+	g.quests.calmIn = 0
+}
+
+// showQuests shows what a -menu picture of the quest book names, and says
+// whether it was one.
+func showQuests(g *game, what string) bool {
+	tab, ok := map[string]int{"quests": bookQuests, "story": bookStory, "greathall": bookHall}[what]
+	if !ok {
+		return false
+	}
+	demoJournal(g, "herbs", 1)
+	g.toggleGuide()
+	g.guide.board, g.guide.hearth.open = false, false
+	g.openQuests()
+	g.quests.log.tab = tab
+	return true
+}
+
+// showQuestScreen shows what the -quest-screen flag names.
+func showQuestScreen(g *game, what string) error {
+	if !slices.Contains(questScreens, what) {
+		return fmt.Errorf("-quest-screen %q: the screens are %s", what, strings.Join(questScreens, ", "))
+	}
+	q := &g.quests
+	p := g.player.Pos
+	fx, _, fz := g.cam.Forward()
+	long := math.Hypot(float64(fx), float64(fz))
+	ahead := func(far, side float64) [3]float64 {
+		x, z := float64(fx)/long, float64(fz)/long
+		at := [3]float64{p[0] + x*far - z*side, 0, p[2] + z*far + x*side}
+		at[1] = floorUnder(g.valley, at[0], p[1]+6, at[2])
+		return at
+	}
+	mark := func(marks ...[3]float64) {
+		g.questHears(proto.QuestMarker{Quest: "missing_ladle", Step: "herbs", Marks: marks, Within: 3})
+	}
+	settle := func() {
+		for range 400 { // the way is worked out a little a frame
+			g.passTrail(questEyesEvery)
+		}
+	}
+	demoJournal(g, "herbs", 1)
+	switch what {
+	case "tick":
+		demoJournal(g, "bring", 0)
+		q.doneLeft = questTickTime - 0.3
+	case "count":
+		g.questHears(proto.QuestNote{Note: proto.NoteQuestCounted, Quest: "missing_ladle", Step: "herbs", Count: 2, Of: 3, Who: me})
+	case "talk", "more", "answers":
+		g.questHears(proto.TalkOpened{Quest: "missing_ladle", Talk: "ask", Who: "cook"})
+		if t := q.talk; what != "talk" {
+			t.at = 1
+			if what == "answers" {
+				t.at = 3
+			}
+		}
+		q.talk.age = 1
+	case "bubble", "hint":
+		note := proto.NoteQuestNudge
+		if what == "bubble" {
+			g.castAt(proto.CastAt{Who: "pip", Shown: true, Awake: true, Pos: ahead(7, 0), Yaw: math.Atan2(-float64(fz), -float64(fx))})
+		} else {
+			note = proto.NoteQuestShow
+		}
+		g.questHears(proto.QuestNote{Note: note, Quest: "missing_ladle", Step: "herbs"})
+		q.bubbles[0].age = 1
+	case "mark", "prop":
+		mark(ahead(16, 0), ahead(24, 9))
+		if what == "prop" {
+			for i, at := range [][3]float64{ahead(14, -1.6), ahead(16, 1.4), ahead(20, -1)} {
+				g.questHears(proto.QuestProp{Quest: "missing_ladle", Prop: "herb", Spot: i + 1, State: proto.PropHere, Pos: at})
+			}
+		}
+		settle()
+	case "edge":
+		mark(ahead(-30, 12))
+		settle()
+	case "trail":
+		if at, _, ok := oldKeepersPlace(g.valley, g.land); ok {
+			mark(at) // beside the fire in the Great Hall
+		}
+		settle()
+	case "done", "weapon":
+		id, t := "sleepy_garden", progress.NoWeapon
+		if what == "weapon" {
+			id, t = "first_spark", progress.SwordShield
+		}
+		w := q.book.Quest(id).Rewards
+		g.questHears(proto.QuestReward{Quest: id, XP: w.XP, Essence: w.Essence, Type: t})
+		q.rewardAge = 0.7
+	case "hall":
+		// Everyone is home but one, to see that all fit.
+		j := q.journal
+		for _, l := range q.book.Quests {
+			j = j.With(quest.Entry{ID: l.ID, Done: true})
+			for _, m := range l.Memories {
+				j, _ = j.Remember(m.ID)
+			}
+		}
+		for _, m := range q.book.Cast.Members {
+			if m.Seat > 1 {
+				l := q.book.Quests[0]
+				l.Rewards.Seats = append(l.Rewards.Seats, m.ID)
+			}
+		}
+		g.questHears(proto.Journal{Journal: j})
+		q.done, q.doneLeft = objective{}, 0
+		if at, yaw, ok := oldKeepersPlace(g.valley, g.land); ok {
+			g.folk = append(g.folk, castSpot{Key: "old_keeper", Who: "old_keeper", At: at, Yaw: yaw, Rest: castmodel.Sit})
+		}
+	}
+	return nil
+}

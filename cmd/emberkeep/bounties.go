@@ -424,7 +424,7 @@ func (s *scene) drawBountyTracker(g *game, dt float64) {
 		return
 	}
 	k := s.hud
-	r := ui.Rect{X: hudMargin, Y: hudMargin, W: bountyTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
+	r := ui.Rect{X: hudMargin, Y: hudMargin + g.questLineRoom(k), W: bountyTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
 	k.Panel(r)
 	k.Icon(r.X+12, r.Y+10, 16, ui.IconFlag, ui.Gold)
 	k.Label(r.X+34, r.Y+10, "Bounties", ui.Small, ui.Strong, ui.Gold)

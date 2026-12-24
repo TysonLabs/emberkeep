@@ -23,6 +23,7 @@ type partsSeen struct {
 	drifts  map[int]*drift // the spots that were told a place, by ID
 	puffs   []puff
 	straws  map[int]proto.Laid // the straw keepers of the training grounds (mixes.go, #484)
+	embers  map[int]proto.Laid // Pocket Embers on the ground (twistlook_ember.go)
 }
 
 // statesSeen is one body's states: each until a server time, and how much.
@@ -48,6 +49,7 @@ type puff struct {
 	pos  [3]float64
 	at   float64
 	back bool // it was turned back, not dropped
+	star bool // a Ricochet turned here (#481)
 }
 
 const (
@@ -85,6 +87,7 @@ func (g *game) partsHear(e proto.Event) bool {
 		g.learnLaid(e)
 	case proto.LaidGone:
 		delete(g.parts.laid, e.ID)
+		delete(g.parts.embers, e.ID)
 	case proto.SpotMoved:
 		g.learnSpotMoved(e)
 	case proto.SpotEnded:
@@ -149,8 +152,11 @@ func (g *game) haste() float64 {
 }
 
 func (g *game) learnLaid(e proto.Laid) {
-	solid := e.What == proto.LaidWall || e.What == proto.LaidPillar
-	if !solid || !finite3(e.Pos) || !finite3(e.Size) || !finite(e.Yaw, e.From, e.Until) || !(e.Until > e.From) ||
+	if g.learnEmber(e) {
+		return
+	}
+	known := e.What == proto.LaidWall || e.What == proto.LaidPillar || e.What == proto.LaidTrap // a parcel (#481)
+	if !known || !finite3(e.Pos) || !finite3(e.Size) || !finite(e.Yaw, e.From, e.Until) || !(e.Until > e.From) ||
 		!(min(e.Size[0], e.Size[1], e.Size[2]) > 0) || max(e.Size[0], e.Size[1], e.Size[2]) > 64 || len(g.parts.laid) >= maxLaid {
 		return // the things that are not solid are drawn as their skills are built
 	}
@@ -171,7 +177,7 @@ func (g *game) solids() []physics.Solid {
 	now := g.sclock.server(g.now())
 	var out []physics.Solid
 	for _, l := range g.parts.laid {
-		if now < l.From || now >= l.Until {
+		if now < l.From || now >= l.Until || l.What == proto.LaidTrap {
 			continue
 		}
 		l.up = min(l.Size[1], l.up+l.Size[1]*physics.Tick/raiseTime)
@@ -299,6 +305,9 @@ func (g *game) learnShotTurned(e proto.ShotTurned) {
 		return
 	}
 	f.shot.From, f.shot.Dir, f.shot.Speed, f.shot.Range, f.shot.At = e.Pos, e.Dir, e.Speed, e.Range, e.At
+	if e.How == proto.ShotBounces && len(g.parts.puffs) < maxPuffs {
+		g.parts.puffs = append(g.parts.puffs, puff{pos: e.Pos, at: e.At, star: true})
+	}
 	if e.How == proto.ShotReturns {
 		f.home, f.end, f.endAt = true, e.Pos, e.At
 	}

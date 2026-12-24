@@ -33,7 +33,7 @@ func emotes(asked []proto.Request) (out []proto.Emote) {
 	return out
 }
 
-var standing = pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight()}
+var standingPose = pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight()}
 
 // A solo Echo can be the first timed event a remote game hears. Its start
 // teaches the game the server's clock; a joined Echo may start on a future
@@ -60,24 +60,24 @@ func TestAFriendsEchoIsSeen(t *testing.T) {
 	g, bo, _, now := echoGame(t)
 	e := echo.Built().Of("sprout_hop")
 	g.others[bo].fighting = true
-	g.otherPose(bo, standing)
+	g.otherPose(bo, standingPose)
 	g.hear([]proto.Event{proto.Emoted{Who: bo, Echo: e.ID, At: 60.5}})
-	if p := g.otherPose(bo, standing); p != standing || !g.echoing(bo) {
+	if p := g.otherPose(bo, standingPose); p != standingPose || !g.echoing(bo) {
 		t.Error("it moves before its beat")
 	}
 	*now = 100.5
-	g.otherPose(bo, standing)
+	g.otherPose(bo, standingPose)
 	*now += 0.45
-	if p := g.otherPose(bo, standing); p.Hips > 0.8 || p.Knee[0] < 1 {
+	if p := g.otherPose(bo, standingPose); p.Hips > 0.8 || p.Knee[0] < 1 {
 		t.Errorf("no squash: hips %.2f knee %.2f", p.Hips, p.Knee[0])
 	}
-	if p := g.ownPose(standing); p != standing {
+	if p := g.ownPose(standingPose); p != standingPose {
 		t.Error("the player hops too")
 	}
 	*now = 100.5 + e.Seconds + 0.01
-	g.otherPose(bo, standing)
+	g.otherPose(bo, standingPose)
 	*now += echoOut + 0.01
-	if p := g.otherPose(bo, standing); p != standing || g.echoing(bo) {
+	if p := g.otherPose(bo, standingPose); p != standingPose || g.echoing(bo) {
 		t.Error("it does not end")
 	}
 }
@@ -88,17 +88,17 @@ func TestAStoppedEchoBlendsOut(t *testing.T) {
 	g, bo, _, now := echoGame(t)
 	g.hear([]proto.Event{proto.Emoted{Who: bo, Echo: "roly_poly", At: 60}})
 	*now += 0.1
-	g.otherPose(bo, standing)
+	g.otherPose(bo, standingPose)
 	*now += 1.5
-	on := g.otherPose(bo, standing)
+	on := g.otherPose(bo, standingPose)
 	g.hear([]proto.Event{proto.Emoted{Who: bo, At: 62}})
-	if p := g.otherPose(bo, standing); math.Abs(math.Remainder(p.Tumble-on.Tumble, 2*math.Pi)) > 1e-6 {
+	if p := g.otherPose(bo, standingPose); math.Abs(math.Remainder(p.Tumble-on.Tumble, 2*math.Pi)) > 1e-6 {
 		t.Errorf("it jumps: %.2f after %.2f", p.Tumble, on.Tumble)
 	}
-	last := g.otherPose(bo, standing)
+	last := g.otherPose(bo, standingPose)
 	for range 30 {
 		*now += 0.01
-		p := g.otherPose(bo, standing)
+		p := g.otherPose(bo, standingPose)
 		if d := math.Abs(math.Remainder(p.Tumble-last.Tumble, 2*math.Pi)); d > 0.2 {
 			t.Fatalf("it turns %.2f in 10 ms", d)
 		}
@@ -218,7 +218,7 @@ func TestWhatEachEchoShows(t *testing.T) {
 		g, bo, _, now := echoGame(t)
 		g.hear([]proto.Event{proto.Emoted{Who: bo, Echo: e.ID, At: 60}})
 		*now += e.Pop() + 0.05
-		g.otherPose(bo, standing)
+		g.otherPose(bo, standingPose)
 		var charms charmsShown
 		looks := g.passEchoes(&charms)
 		if len(looks) != 1 || looks[0].id != e.ID || looks[0].who != bo || len(looks[0].bones) != len(echoBones) {
@@ -246,7 +246,7 @@ func TestFriendsMakeItGrow(t *testing.T) {
 		proto.Emoted{Who: bo, Echo: "petal_twirl", With: bo, At: 60}, proto.Emoted{Who: other, Echo: "petal_twirl", With: bo, At: 60}})
 	*now += 1
 	for _, who := range []int{bo, other} {
-		g.otherPose(who, standing)
+		g.otherPose(who, standingPose)
 	}
 	big := 0
 	for _, l := range g.passEchoes(&charmsShown{}) {

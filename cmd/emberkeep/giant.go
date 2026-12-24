@@ -363,15 +363,15 @@ func (g *game) giantPart(e *proto.OldKeeper, now float64, by func(ahead, aside, 
 }
 
 // folkNow gives who is here for the view of the cast: those who talk, on
-// the land, and the Old Keeper with the party. He is one person: while he is
+// the land and in the quests' scenes, and the Old Keeper with the party. He is one person: while he is
 // with the party he is not at home.
 func (g *game) folkNow(dt float64) []castSpot {
 	var out []castSpot
 	giant := g.giantFolk(g.sclock.server(g.now()))
-	if g.at.realm == proto.Land {
-		out = g.folk
+	if g.at.realm == proto.Land || g.at.realm == proto.Scene {
+		out = g.withHall()
 		if len(giant) > 0 || g.giant.said != nil {
-			out = slices.DeleteFunc(slices.Clone(g.folk), func(s castSpot) bool { return s.Who == "old_keeper" })
+			out = slices.DeleteFunc(slices.Clone(out), func(s castSpot) bool { return s.Who == "old_keeper" })
 		}
 	}
 	if len(giant) == 0 {

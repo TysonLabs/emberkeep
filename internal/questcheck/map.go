@@ -133,6 +133,16 @@ func about(b *quest.Book, q *quest.Quest) []string {
 	if q.Needs.Weapon != "" {
 		out = append(out, "needs the "+title(q.Needs.Weapon))
 	}
+	if len(q.Needs.Any) > 0 {
+		out = append(out, "needs one of:")
+		for _, id := range q.Needs.Any {
+			name := title(id)
+			if o := b.Quest(id); o != nil {
+				name = o.Name
+			}
+			out = append(out, "- "+name)
+		}
+	}
 	r := q.Rewards
 	if r.Weapon != "" {
 		kind := "weapon"

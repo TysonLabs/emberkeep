@@ -43,6 +43,7 @@ func (d *drawing) share() float64 {
 // start.
 func (g *game) startDraw(s *combat.Skill) {
 	g.draw = drawing{on: true, skill: s}
+	g.readyDraw() // #481: Eagle Hop
 	g.anim.Hold(0)
 }
 
@@ -89,7 +90,7 @@ func (g *game) loose() {
 	}
 	g.drawnMS = int(math.Round(d.held * 1000))
 	g.beginStep(combat.StepSlash, 0, d.skill)
-	g.drawnMS = 0
+	g.drawnMS, g.bowReady = 0, 0 // the arrow an Eagle Hop made ready is shot (#481)
 }
 
 // looseForMenu lets a drawn arrow go when a menu takes play away. The

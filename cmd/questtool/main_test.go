@@ -26,6 +26,19 @@ func TestTheTool(t *testing.T) {
 	}
 	copyWith("cast.json", "", "")
 	copyWith("big_spoon.json", `"after": "lunch",`, "")
+	lost := t.TempDir() // a step in a set piece that has no file (#462)
+	if err := os.CopyFS(lost, os.DirFS(sample)); err != nil {
+		t.Fatal(err)
+	}
+	spoon := filepath.Join(lost, "quests", "big_spoon.json")
+	b, err := os.ReadFile(spoon)
+	if err == nil {
+		b = bytes.Replace(b, []byte(`"objective":`), []byte(`"in": "attic", "objective":`), 1)
+		err = os.WriteFile(spoon, b, 0o644)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range []struct {
 		args []string
 		code int
@@ -37,6 +50,7 @@ func TestTheTool(t *testing.T) {
 		{[]string{"check", "-quick"}, 0, "OK: the built-in quests"},
 		{[]string{"check", "-quick", "-data", sample}, 0, "1 quests, 0 things to look at"},
 		{[]string{"check", "-quick", "-data", bad}, 1, `problem: quests/big_spoon.json: talks[5]: nothing opens the talk "lunch"`},
+		{[]string{"check", "-quick", "-data", lost}, 1, "there is no scene scenes/attic.json"},
 		{[]string{"check", "-quick", "-data", t.TempDir()}, 1, "problem: quests: no cast.json"},
 		{[]string{"map", "-data", sample, "-out", out}, 0, "1 quests"},
 	} {

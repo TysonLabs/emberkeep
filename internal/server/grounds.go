@@ -82,14 +82,15 @@ func (s *Server) openGrounds() {
 func (s *Server) Grounds() *world.World { return s.grounds }
 
 // travel takes a player to another world of the server. From a dungeon
-// the only way is home, and it leaves the run (#324).
+// the only way is home, and it leaves the run (#324); so from a
+// quest's scene (#462).
 func (s *Server) travel(p *player, to int) {
 	var w *world.World
 	in, start, yaw := to, GroundsStart, GroundsStartYaw
 	switch to {
 	case proto.Grounds, proto.Workshop:
 		// From anywhere: the land, or the other of the two (protocol 9).
-		if to == proto.Grounds && p.in == proto.Grounds || to == proto.Workshop && p.in == workshopIn(p.number) || inDungeon(p.in) {
+		if to == proto.Grounds && p.in == proto.Grounds || to == proto.Workshop && p.in == workshopIn(p.number) || inDungeon(p.in) || inScene(p.in) {
 			return
 		}
 		w = s.grounds
@@ -121,6 +122,7 @@ func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, y
 	// A player who leaves the grounds leaves the run. Those in the world
 	// the player leaves see them go.
 	s.leaveRun(p)
+	s.questMoves(p) // #462
 	if p.in == proto.Land {
 		s.leaveWard(p) // #443
 		s.unwatch(p)

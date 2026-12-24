@@ -42,6 +42,30 @@ func TestAMixesSpotsAndShots(t *testing.T) {
 	}
 }
 
+// A mix's shape has the mix's look and not the Twist's of the skill it came
+// of (#482); an arrow keeps its Twist's look with the mix's over it (#481).
+func TestAMixOfATwistHasTheMixesLook(t *testing.T) {
+	g, _ := partGame()
+	popcorn, bent := proto.TwistLook(0, 2), proto.TwistLook(2, 1)
+	g.hear([]proto.Event{
+		proto.Spot{ID: 7, Who: me, Family: progress.FireStaff, Skill: 1, Twist: popcorn, At: g.player.Pos, Radius: 2.5, From: 99, Until: 103},
+		proto.Spot{ID: 8, Who: me, Family: progress.FireStaff, Skill: 1, Twist: popcorn, Patch: true, Mix: "fire_whirl", At: g.player.Pos, Radius: 4.5, From: 100, Until: 100.8},
+		proto.Shot{ID: 9, Who: me, Family: progress.Bow, Skill: 3, Twist: bent, From: g.player.Pos, Dir: [3]float64{1}, Speed: 30, Range: 17, At: 100, Mix: "golden_arrow"},
+	})
+	v := g.volleyAt(100.1)
+	if len(v.spots) != 2 || len(v.shots) != 1 {
+		t.Fatalf("%d spots and %d shots", len(v.spots), len(v.shots))
+	}
+	for _, s := range v.spots {
+		if s.mix == "" && s.tw.id != "popcorn" || s.mix != "" && (s.tw.id != "" || s.look != "" || spotAbility(s) != "") {
+			t.Errorf("a spot of %q is drawn as %q, %q and %q", s.mix, s.tw.id, s.look, spotAbility(s))
+		}
+	}
+	if s := v.shots[0]; s.mix != "golden_arrow" || s.look != "boomerangs" {
+		t.Errorf("the arrow is of %q and %q", s.mix, s.look)
+	}
+}
+
 // Recall Arrow can pass through a mix and then turn home. Its server-owned
 // turn changes its path, not the mix look carried by the shot.
 func TestATurnedShotKeepsItsMix(t *testing.T) {

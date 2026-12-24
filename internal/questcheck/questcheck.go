@@ -41,7 +41,8 @@ func (f Finding) String() string {
 
 // Known is what is in the game, for the names in a quest. A nil list is one
 // that has no home in the code yet: names of that kind are not checked, and
-// Unchecked says so.
+// Unchecked says so. The set pieces are files of the book itself:
+// quest.Book.CheckStages checks them.
 type Known struct {
 	Dungeons  []string // the dungeons' ids
 	Creatures []string // the kinds of foes
@@ -49,7 +50,6 @@ type Known struct {
 	Fittings  []string // the fittings' pieces
 	Weapons   []string // the weapon types that are built
 	Keepsakes []string // the keepsakes' ids (#466)
-	Scenes    []string // the set pieces' ids (#462)
 	Models    []string // the props' models
 	Icons     []string // the pictures of steps and quests (#464)
 	Opens     []string // the lasting things a quest may open
@@ -125,7 +125,7 @@ func (k Known) Unchecked() []string {
 		name string
 		list []string
 	}{
-		{"keepsakes", k.Keepsakes}, {"scenes", k.Scenes}, {"prop models", k.Models}, {"icons", k.Icons},
+		{"keepsakes", k.Keepsakes}, {"prop models", k.Models}, {"icons", k.Icons},
 		{"lasting things (opens)", k.Opens},
 	} {
 		if l.list == nil {
@@ -319,7 +319,6 @@ func (c *checker) names() {
 				foes(fmt.Sprintf("%s.protect.waves[%d]", at, j+1), w)
 			}
 		case s.Scene != nil:
-			c.in(at+".scene.id", "scene", s.Scene.ID, k.Scenes)
 			foes(at+".scene.foes", s.Scene.Foes)
 		case s.WearOrHold != nil:
 			built(at+".wear_or_hold.weapon", s.WearOrHold.Weapon)

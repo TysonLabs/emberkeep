@@ -24,6 +24,9 @@ import (
 //   - A shape touches a spot at the moment the shape hits, not when the
 //     Tick sees it: a spot that was over by then does not mix, and one that
 //     ends in the same Tick does.
+//   - A cast is one however often it hits: the turns of a Spinning Top, an
+//     Aftershock, the little balls of a split one and an arrow on its way
+//     home are all of it, and each may be the one that mixes.
 //   - The skill that goes through does all it does without the mix, but for
 //     a shot that carries a mend: that harms no one.
 
@@ -100,7 +103,7 @@ func (s *Server) mixCastOf(k castKey) *mixCast {
 
 // mixable says whether a cast may mix with a spot at a moment by a mix.
 func (s *Server) mixable(m *combat.Mix, k castKey, g *spot, at float64) bool {
-	if !m.First.Is(g.family, g.skill) || m.Within > 0 || g.in != k.by.in || at < g.from || at > g.until+1e-9 ||
+	if !m.First.Is(g.family, g.skill) || m.Within > 0 || g.dark || g.in != k.by.in || at < g.from || at > g.until+1e-9 ||
 		!g.by.here || g.by.in != g.in || g.skill.Spot.Friendly() != (m.Mend > 0 || m.WardWaits) || k == g.cast() {
 		return false
 	}
@@ -113,6 +116,33 @@ func (s *Server) mixable(m *combat.Mix, k castKey, g *spot, at float64) bool {
 
 // cast gives which use of a skill put a spot down.
 func (g *spot) cast() castKey { return castKey{g.by, g.family, g.n, g.from} }
+
+// cast gives which use of a skill a blow is of: every turn of a Spinning
+// Top is of one.
+func (b blow) cast(p *player) castKey {
+	if b.turn > 0 {
+		return castKey{p, b.family, b.n, b.first}
+	}
+	return castKey{p, b.family, b.n, b.lands}
+}
+
+// cast gives which use of a skill a shot is of.
+func (f *shot) cast() castKey {
+	if (f.mix.cast == castKey{}) {
+		f.mix.cast = castKey{f.by, f.family, f.n, f.at}
+	}
+	return f.mix.cast
+}
+
+// mixArea gives the ground a spot has for a mix: its own, or for a Fuse as
+// far as its spark runs.
+func (s *Server) mixArea(g *spot) combat.Area {
+	area := g.area()
+	if e := g.skill.Spot.End; e != nil && e.Far {
+		area.Length = s.fuseRuns(g)
+	}
+	return area
+}
 
 // mixed says that a cast of a player went through a spot (nil for one that
 // needs none) and a mix came of it: neither mixes again, unless the mix
@@ -161,8 +191,8 @@ func (g *spot) left() int {
 }
 
 // useUp takes a spot away at a moment, and gives what was left in it at
-// once to every enemy on its ground. It gives how much that was, and who
-// had it.
+// once to every enemy on its ground, and on the ground of its end (a
+// Fuse's burst). It gives how much that was, and who is to have it.
 func (s *Server) useUp(g *spot, at float64) (left int, given map[*thing]bool) {
 	left, given = g.left(), map[*thing]bool{}
 	s.spots = slices.DeleteFunc(slices.Clone(s.spots), func(o *spot) bool { return o == g })
@@ -172,31 +202,37 @@ func (s *Server) useUp(g *spot, at float64) (left int, given map[*thing]bool) {
 			s.tellIn(w.in, nil, proto.SpotEnded{ID: g.id, Why: proto.SpotUsed, At: at})
 		}
 	}
-	area := g.area()
+	area, end := s.mixArea(g), combat.Area{}
+	if e := g.skill.Spot.End; e != nil && e.Harm > 0 && e.Wave == nil {
+		end = s.endArea(g)
+	}
 	for _, t := range s.things {
-		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) {
+		if s.mayHurt(g.by, t, at) && (area.Inside(t.pos, t.girth) || end.Radius > 0 && end.Inside(t.pos, t.girth)) {
 			given[t] = true
 		}
 	}
 	return left, given
 }
 
+// giveLeft takes from those who stood on a used up spot what was left in
+// it, and does after to each it does not beat.
+func (s *Server) giveLeft(by *player, given map[*thing]bool, left int, at float64, after func(*thing)) {
+	for _, t := range slices.Clone(s.things) {
+		switch {
+		case !given[t]:
+		case left > 0 && s.hurtBy(by, t, left, at, proto.CauseSpot):
+			s.defeat(t, at)
+		case after != nil:
+			after(t)
+		}
+	}
+}
+
 // mixBlow lets a blow that has hit go through what lies on its ground
 // (fight.go's hit). Shots mix as they fly (mixShot).
 func (s *Server) mixBlow(p *player, b blow) {
-	k := castKey{p, b.family, b.n, b.lands}
-	if area, ok := s.blowGround(p, b); ok {
-		for _, m := range s.mixTable().With(b.family, b.skill) {
-			if m.Burst == nil && m.Wave == nil && m.Roll == nil {
-				continue
-			}
-			for _, g := range s.spots {
-				if s.mixable(m, k, g, b.lands) && area.Meets(g.area()) {
-					s.mixGround(m, k, g, b.lands)
-					return
-				}
-			}
-		}
+	if area, ok := s.blowGround(p, b); ok && s.mixOn(b.cast(p), b.skill, area, b.lands) {
+		return
 	}
 	// What a later skill of the same keeper may go with, unless it has
 	// mixed: one cast mixes once.
@@ -205,6 +241,23 @@ func (s *Server) mixBlow(p *player, b blow) {
 			p.parts.didLast, p.parts.didAt = m.ID, b.lands
 		}
 	}
+}
+
+// mixOn lets some ground a cast's skill hits at a moment go through what
+// lies there, and says whether it mixed.
+func (s *Server) mixOn(k castKey, skill *combat.Skill, area combat.Area, at float64) bool {
+	for _, m := range s.mixTable().With(k.family, skill) {
+		if m.Burst == nil && m.Wave == nil && m.Roll == nil {
+			continue
+		}
+		for _, g := range s.spots {
+			if s.mixable(m, k, g, at) && area.Meets(s.mixArea(g)) {
+				s.mixGround(m, k, g, at)
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // blowGround gives the ground a blow that has hit covers, and false for one
@@ -241,8 +294,8 @@ func (s *Server) blowGround(p *player, b blow) (combat.Area, bool) {
 		return combat.Area{Form: combat.Strip, At: b.from, Length: k.Move.Blocks, Width: k.Act.Wide, Facing: b.yaw}, true
 	case k.Shot != nil || k.Guard != nil || k.Move != nil || k.Parry != nil || k.Stars != nil || k.Recall != nil || !(b.reach > 0):
 		return combat.Area{}, false
-	case k.Act.Wide > 0:
-		return combat.Area{Form: combat.Strip, At: p.pos, Length: b.reach, Width: k.Act.Wide, Facing: b.yaw}, true
+	case k.Shape().Wide > 0: // The Whole Keep has a size of its own (#481)
+		return combat.Area{Form: combat.Strip, At: p.pos, Length: b.reach, Width: k.Shape().Wide, Facing: b.yaw}, true
 	}
 	return combat.Area{Form: combat.Sector, At: p.pos, Radius: b.reach, Arc: min(2*math.Pi, 2*k.Act.Arc), Facing: b.yaw}, true
 }
@@ -255,7 +308,7 @@ const mixShown = 0.8
 // round the middle of the spot's ground.
 func (s *Server) mixGround(m *combat.Mix, k castKey, g *spot, at float64) {
 	s.mixed(m, k, g, g.at, at)
-	area := g.area()
+	area := s.mixArea(g)
 	left, given := s.useUp(g, at)
 	s.asMix(m, func() {
 		if m.Burst != nil {
@@ -276,7 +329,7 @@ func (s *Server) mixGround(m *combat.Mix, k castKey, g *spot, at float64) {
 				s.makeDrowsy(t, g.by, d, at)
 			}
 		}
-		s.strikeArea(g.by, area, left, at, proto.CauseSpot, func(t *thing) { also(t, at) })
+		s.giveLeft(g.by, given, left, at, func(t *thing) { also(t, at) })
 		w := m.Wave
 		if r := m.Roll; r != nil {
 			w = &combat.Wave{Length: area.Length + r.Past, Width: area.Width, Speed: r.Speed, Thick: r.Thick}
@@ -306,9 +359,7 @@ func (s *Server) makeDrowsy(t *thing, by *player, d *combat.MixDrowsy, at float6
 // is on its flight. It says whether the shot is over: it went on as
 // another.
 func (s *Server) mixShot(f *shot) bool {
-	if (f.mix.cast == castKey{}) {
-		f.mix.cast = castKey{f.by, f.family, f.n, f.at}
-	}
+	k := f.cast()
 	if len(s.spots) == 0 || !f.by.here || f.by.in != f.in {
 		return false
 	}
@@ -319,7 +370,7 @@ func (s *Server) mixShot(f *shot) bool {
 	feet[1] -= shotRise
 	for _, m := range ms {
 		for _, g := range s.spots {
-			if !s.mixable(m, f.mix.cast, g, at) || !g.area().Inside(feet, sh.Width/2) {
+			if !s.mixable(m, k, g, at) || !s.mixArea(g).Inside(feet, sh.Width/2) {
 				continue
 			}
 			switch {
@@ -327,24 +378,23 @@ func (s *Server) mixShot(f *shot) bool {
 				if f.mix.burnOf == m.ID {
 					continue
 				}
-				k := combat.Stronger(&combat.Skill{Burn: m.Burn}, s.gearStats(f.by).Damage)
-				f.mix.burn, f.mix.burnOf = s.levelled(f.by, k, f.family).Burn, m.ID
-				s.mixed(m, f.mix.cast, g, f.pos, at)
+				small := combat.Stronger(&combat.Skill{Burn: m.Burn}, s.gearStats(f.by).Damage)
+				f.mix.burn, f.mix.burnOf = s.levelled(f.by, small, f.family).Burn, m.ID
+				s.mixed(m, k, g, f.pos, at)
 				s.retell(f, m, at)
 			case m.Follow:
-				s.mixed(m, f.mix.cast, g, f.pos, at)
-				area := g.area()
+				s.mixed(m, k, g, f.pos, at)
 				f.mix.left, f.mix.given = s.useUp(g, at)
 				f.mix.by = g.by
 				s.retell(f, m, at)
-				s.strikeArea(g.by, area, f.mix.left, at, proto.CauseSpot, nil)
+				s.giveLeft(g.by, f.mix.given, f.mix.left, at, nil)
 			case m.Mend > 0:
 				if s.carries(f, m, g, at) {
 					return true
 				}
 				continue
 			default:
-				s.mixGround(m, f.mix.cast, g, at)
+				s.mixGround(m, k, g, at)
 			}
 			break // one spot by this mix; it may still go with another mix
 		}
@@ -353,18 +403,24 @@ func (s *Server) mixShot(f *shot) bool {
 }
 
 // retell tells a shot's world that it goes on as a mix's: the same shot,
-// from where it is.
+// from where it is. One on its way home still is (#481: Boomerangs).
 func (s *Server) retell(f *shot, m *combat.Mix, at float64) {
-	f.said.From, f.said.At, f.said.Range, f.said.Mix = f.pos, at, max(shotStep, f.skill.Shot.Range-f.gone), m.ID
+	f.said.From, f.said.At, f.said.Range, f.said.Mix = f.pos, at, max(shotStep, f.farthest()-f.gone), m.ID
 	f.said.Dir, f.said.Speed = f.dir, f.skill.Shot.Speed
 	f.turn = nil
 	s.tellIn(f.in, nil, f.said)
+	if f.home != nil {
+		dir, d := toward(f.pos, chest(f.by.pos))
+		f.turn = &proto.ShotTurned{ID: f.id, How: proto.ShotReturns, Pos: f.pos, Dir: dir, Speed: f.said.Speed, Range: d, At: at}
+		s.tellIn(f.in, nil, *f.turn)
+	}
 }
 
-// carryAssist is how far a shot turns to a hurt friend ahead, in radians:
-// half of what is between two arrows of Triple Shot, so that one of them
-// turns and the others stay as they are.
-const carryAssist = 6.5 * math.Pi / 180
+// carryAssist gives how far a shot turns to a hurt friend ahead, in
+// radians: a little more than half of what is between two arrows of its
+// fan, so that one of them always turns and the others stay as they are,
+// in a Fan of Five too.
+func carryAssist(sh *combat.Shot) float64 { return sh.Spread/2 + 0.5*math.Pi/180 }
 
 // carries turns a shot into one that takes a mend to a hurt friend ahead
 // of it and harms no one. With no such friend it flies on as it was.
@@ -378,7 +434,7 @@ func (s *Server) carries(f *shot, m *combat.Mix, g *spot, at float64) bool {
 	s.mixed(m, f.mix.cast, g, f.pos, at)
 	k := s.levelled(g.by, &combat.Skill{ID: f.skill.ID, Shot: &combat.Shot{Speed: sh.Speed, Range: reach, Width: sh.Width, Mend: m.Mend}}, g.family)
 	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: at, last: at, said: f.said, mix: shotMix{cast: f.mix.cast}}
-	o.said.Mends = true
+	o.said.Mends, o.said.Twist = true, 0 // it flies as no Twist's arrow now
 	s.retell(o, m, at)
 	s.parts.flights = append(s.parts.flights, o)
 	return true
@@ -388,7 +444,7 @@ func (s *Server) carries(f *shot, m *combat.Mix, g *spot, at float64) bool {
 // within reach blocks and with no solid block between, and whether there is
 // one.
 func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
-	best := carryAssist
+	best := carryAssist(f.skill.Shot)
 	flatWay := math.Hypot(f.dir[0], f.dir[2])
 	var hurt [][3]float64
 	for _, o := range s.players {
@@ -447,6 +503,9 @@ func (s *Server) mixWard(g *spot, p *player, at float64) {
 			continue
 		}
 		for _, on := range s.spots {
+			if on.on != nil && on.on != p { // a glow given to a keeper is theirs alone (#482)
+				continue
+			}
 			if !s.mixable(m, g.cast(), on, at) || !on.area().Inside(p.pos, physics.HalfWidth) {
 				continue
 			}
@@ -488,12 +547,15 @@ func (s *Server) tickMixes() {
 		switch {
 		case !p.here || p.ward <= 0 || p.wardUntil != b.until:
 			return false // used up, taken away, or another ward's now
-		case s.now >= b.on.until:
+		case s.now >= b.on.until && !b.on.dark:
 			return false // the spot ran its time: the ward runs out as was told
 		case p.in == b.on.in && slices.Contains(s.spots, b.on) && b.on.area().Inside(p.pos, physics.HalfWidth):
 			return true
 		}
 		p.wardUntil = s.now + b.seconds
+		if p.parts.ward.by != nil {
+			p.parts.ward.until = p.wardUntil // what it does at its end waits too (#482)
+		}
 		s.tellIn(p.in, nil, proto.Warded{Who: p.number, Left: p.ward, Until: p.wardUntil})
 		return false
 	})

@@ -1,0 +1,62 @@
+{
+  "$schema_version": 1,
+  "action": "herb-satchel-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "trowel to the chest",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 29.1,
+        "ArmOutR": -23.1,
+        "ElbowR": 67.3,
+        "WristBend": -3,
+        "WristSide": -1.8,
+        "WristRoll": -44.5,
+        "Wrist": -33.1,
+        "AutoBendOff": 1,
+        "ArmL": 7.7,
+        "ArmOutL": 11.4,
+        "ElbowL": 12
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "trowel to the chest, breath",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 29.1,
+        "ArmOutR": -23.1,
+        "ElbowR": 69.3,
+        "WristBend": -3,
+        "WristSide": -1.8,
+        "WristRoll": -41.5,
+        "Wrist": -33.1,
+        "AutoBendOff": 1,
+        "ArmL": 7.7,
+        "ArmOutL": 11.4,
+        "ElbowL": 14
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "trowel to the chest",
+      "joints": {
+        "ArmR": 29.1,
+        "ArmOutR": -23.1,
+        "ElbowR": 67.3,
+        "WristBend": -3,
+        "WristSide": -1.8,
+        "WristRoll": -44.5,
+        "Wrist": -33.1,
+        "AutoBendOff": 1,
+        "ArmL": 7.7,
+        "ArmOutL": 11.4,
+        "ElbowL": 12
+      }
+    }
+  ]
+}

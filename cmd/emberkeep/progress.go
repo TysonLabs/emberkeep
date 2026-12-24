@@ -19,6 +19,8 @@ func (g *game) gameFacts(w where) [][2]string {
 		place = "Training grounds"
 	case proto.Workshop:
 		place = "Your workshop"
+	case proto.Scene:
+		place = "On a quest"
 	}
 	weapon := "None"
 	if held := g.fight.Weapon(); held != nil {

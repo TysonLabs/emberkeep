@@ -1,0 +1,53 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_banner_mark_arrow",
+  "size": [9, 13, 1],
+  "anchor": [4, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#c9cdd3"},
+    {"key": "c", "colour": "#a9743f"}
+  ],
+  "layers": [
+    [
+      "..accca.."
+    ],
+    [
+      ".aacccaa."
+    ],
+    [
+      "aa.ccc.aa"
+    ],
+    [
+      "a..ccc..a"
+    ],
+    [
+      "...ccc..."
+    ],
+    [
+      "...ccc..."
+    ],
+    [
+      "...ccc..."
+    ],
+    [
+      "bb.ccc.bb"
+    ],
+    [
+      "bbbcccbbb"
+    ],
+    [
+      ".bbbbbbb."
+    ],
+    [
+      "..bbbbb.."
+    ],
+    [
+      "...bbb..."
+    ],
+    [
+      "....b...."
+    ]
+  ]
+}

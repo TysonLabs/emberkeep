@@ -65,6 +65,13 @@ type Shot struct {
 	Hops    *Hops  `json:"hops,omitempty"`
 	Sticks  *Stick `json:"sticks,omitempty"`
 	Mend    int    `json:"mend,omitempty"`
+	// #482's (parts_ember.go): what a ball that bursts does besides.
+	Split *Split `json:"split,omitempty"`
+	Rolls *Rolls `json:"rolls,omitempty"`
+	// #481's (steel.go): it goes on off so many walls (Ricochet), and it
+	// leaves a road under its flight (Light Path).
+	Bounces int    `json:"bounces,omitempty"`
+	Trail   *Trail `json:"trail,omitempty"`
 }
 
 // Burn is harm taken again after a hit: Harm every Every seconds, Ticks
@@ -117,6 +124,11 @@ type Spot struct {
 	Haste   *Haste  `json:"haste,omitempty"`
 	Hide    float64 `json:"hide_s,omitempty"`
 	Shots   *Shots  `json:"shots,omitempty"`
+	// #482's (parts_ember.go): After lands small spots round it, Glow
+	// gives friends a light that goes with them, and it Leaves an ember.
+	After  *SmallSpots `json:"after,omitempty"`
+	Glow   *Glow       `json:"glow,omitempty"`
+	Leaves *Leaves     `json:"leaves,omitempty"`
 }
 
 // Ward is a shield of embers round a keeper (#371, S3): it takes the
@@ -124,6 +136,11 @@ type Spot struct {
 type Ward struct {
 	Absorb  int     `json:"absorb"`
 	Seconds float64 `json:"seconds"`
+	// #482's (parts_ember.go): Pop pushes enemies as the last of it is used
+	// up, and Mends is the share of what is left as its time is over that
+	// its wearer is healed by (Keep Warm).
+	Pop   *Pop    `json:"pop,omitempty"`
+	Mends float64 `json:"mends_share,omitempty"`
 }
 
 // Guard is a raised shield (#371, S3: Raise Shield): for Seconds, a hit
@@ -135,12 +152,14 @@ type Guard struct {
 	Arc     float64 `json:"arc_deg"` // degrees in the file; radians once read
 	// Shots meets the enemies' thrown shots from the front (#480: Boing).
 	Shots *Shots `json:"shots,omitempty"`
+	// Shelter shares it with the friends behind (#481: Umbrella).
+	Shelter *Shelter `json:"shelter,omitempty"`
 }
 
 // Friendly says whether a spot mends friends (heal, ward or revive, or a
 // heal at its end) rather than acting on enemies (Harms, rule 9).
 func (s *Spot) Friendly() bool {
-	return s.Heal > 0 || s.Ward != nil || s.Revive || s.End != nil && s.End.Heal > 0
+	return s.Heal > 0 || s.Ward != nil || s.Revive || s.Glow != nil || s.Leaves != nil || s.End != nil && s.End.Heal > 0
 }
 
 // Move is a skill's dash (#371, S4: Shield Charge, Leap Back): the body
@@ -155,6 +174,11 @@ type Move struct {
 	// that goes up may go with around, for a leap that lands with a hit,
 	// and may have no Blocks: straight up.
 	Up float64 `json:"up_blocks,omitempty"`
+	// #481's (steel.go): Trap is a parcel left where it began (Parting
+	// Gift), and Ready how long after it the next drawn shot is at its full
+	// draw at once, in seconds (Eagle Hop).
+	Trap  *Trap   `json:"trap,omitempty"`
+	Ready float64 `json:"ready_s,omitempty"`
 }
 
 // StripShape is a placed strip's size (#371): Length blocks from the body
@@ -168,6 +192,10 @@ type StripShape struct {
 // clip's hit (#371): Spin Slash, Fire Ring.
 type Around struct {
 	Radius float64 `json:"radius_blocks"`
+	// Turns is how many times it hits, each Every seconds after the last,
+	// round where its user is by then (#481: Spinning Top). 0 is once.
+	Turns int     `json:"turns,omitempty"`
+	Every float64 `json:"every_s,omitempty"`
 }
 
 // Ticks gives how many times a spot acts: once each Every, the first at
@@ -209,6 +237,10 @@ type skillFile struct {
 	Raise  *Raise  `json:"raise,omitempty"`
 	Stars  *Stars  `json:"stars,omitempty"`
 	Recall *Recall `json:"recall,omitempty"`
+	// #481's (steel.go).
+	Size  *Size  `json:"size,omitempty"`
+	After *After `json:"after,omitempty"`
+	Edge  *Edge  `json:"edge,omitempty"`
 
 	// set names the optional numbers the file wrote, at the skill
 	// ("taunt_s"), in its shot ("shot.count") or in its spot
@@ -406,14 +438,15 @@ func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
 	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast,
 		Self: sf.Self, Burn: sf.Burn, Taunt: sf.Taunt, Knock: sf.Knock, Move: sf.Move,
-		Pull: sf.Pull, Toss: sf.Toss, Haste: sf.Haste, Wave: sf.Wave, Raise: sf.Raise, Stars: sf.Stars, Recall: sf.Recall}
+		Pull: sf.Pull, Toss: sf.Toss, Haste: sf.Haste, Wave: sf.Wave, Raise: sf.Raise, Stars: sf.Stars, Recall: sf.Recall,
+		Size: sf.Size, After: sf.After, Edge: sf.Edge}
 	if sf.Parry != nil {
 		p := *sf.Parry
 		p.Arc *= math.Pi / 180
 		s.Parry = &p
 	}
 	if sf.Around != nil {
-		s.Around = sf.Around.Radius
+		s.Around, s.turns, s.turnEvery = sf.Around.Radius, sf.Around.Turns, sf.Around.Every
 	}
 	if g := sf.Guard; g != nil {
 		c := *g
@@ -444,6 +477,9 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, err
 	}
 	if err := sf.parts(at); err != nil {
+		return s, err
+	}
+	if err := sf.twistParts(at, act); err != nil {
 		return s, err
 	}
 	if sh := sf.Shot; sh != nil {

@@ -102,7 +102,12 @@ func (s *Server) afterShot(f *shot) bool {
 		return false
 	}
 	when := min(s.now, f.at+f.gone/sh.Speed)
+	if sh.Trail != nil {
+		s.leaveTrail(f, when) // #481: Light Path
+	}
 	switch {
+	case sh.Bounces > 0:
+		return s.bounce(f, when) // #481: Ricochet
 	case sh.Hops != nil && f.on != nil:
 		return s.hop(f, when)
 	case sh.Returns:
@@ -190,6 +195,10 @@ func (s *Server) flyHome(f *shot) bool {
 		if d <= homeNear {
 			s.tellIn(f.in, nil, proto.ShotTurned{ID: f.id, How: proto.ShotCaught, Pos: f.pos, At: s.now})
 			return true
+		}
+		f.dir = dir
+		if s.mixShot(f) {
+			return true // it went on as another (#484)
 		}
 		step := min(left, shotStep, d)
 		from, to, gone := f.pos, f.pos, f.gone

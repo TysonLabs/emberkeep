@@ -1,0 +1,90 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_note",
+  "size": [23, 18, 2],
+  "anchor": [11, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#3c6e33"},
+    {"key": "c", "colour": "#4a86e0"},
+    {"key": "d", "colour": "#fff4dc"},
+    {"key": "e", "colour": "#b8443a"},
+    {"key": "f", "colour": "#3a2c24"},
+    {"key": "g", "colour": "#efe4c8"}
+  ],
+  "layers": [
+    [
+      "ggggggggggggggggggg....",
+      "......................."
+    ],
+    [
+      "gggggggggggggggggggdd..",
+      "...................dd.."
+    ],
+    [
+      "gggggggggggggggggggdd..",
+      "...........bb......dd.."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "............b.........."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "...........cac........."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "............c.........."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "...ffffffffffff........"
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "......................."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "......................."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "...fffffffffffffffff..."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "......................."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "......................."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "...ffffffffffffffff...."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "......................."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "......................."
+    ],
+    [
+      "ggggggggggggggggggggggg",
+      "..........eee.........."
+    ],
+    [
+      ".ggggg.................",
+      "..........eee.........."
+    ],
+    [
+      ".......................",
+      "..........eee.........."
+    ]
+  ]
+}

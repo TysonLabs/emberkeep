@@ -205,6 +205,9 @@ type run struct {
 	// for any other run; near is how many keepers came near as it woke.
 	kw   *keepWard
 	near int
+	// quest is what a run of a quest's creatures has (quest_fight.go, #462),
+	// nil for any other.
+	quest *questFight
 }
 
 func (r *run) has(p *player) bool {
@@ -227,6 +230,9 @@ func (s *Server) runOf(p *player) *run {
 	}
 	if p.in == proto.Land && p.inWard != nil && p.inWard.run != nil {
 		return p.inWard.run // a ward of the Keep (#443)
+	}
+	if r := s.questFightOf(p); r != nil {
+		return r // a fight of a quest (#462)
 	}
 	if inDungeon(p.in) {
 		if r := s.dungeonOf(p.in); r != nil && r.has(p) {
@@ -452,6 +458,11 @@ func (s *Server) defeat(t *thing, at float64) {
 		s.telegraphCancelled(t, at)
 	}
 	s.tellThing(t, proto.Vanished{ID: t.id, At: at, Fade: true})
+	if r != nil && r.quest != nil {
+		s.questCalm(r, t) // #462
+		return
+	}
+	s.questCounts(r, t)
 	if r != nil && r.delve != nil {
 		s.delveDefeat(r, t, at)
 		return
@@ -592,6 +603,11 @@ func (s *Server) knockDown(p *player, at float64) {
 	p.down, p.downAt, p.upAt = true, at, at+downTime
 	s.dropBlows(p)
 	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
+	if r.quest != nil {
+		// Each gets up by themselves, where they are (#462).
+		r.calm = max(r.calm, p.upAt)
+		return
+	}
 	s.allDown(r)
 }
 
@@ -620,7 +636,7 @@ func (s *Server) allDown(r *run) {
 // they knelt (delveUp, #326). The server moves them; their game moves its
 // own body when it hears Up.
 func (s *Server) getUp(p *player) {
-	if r := s.runOf(p); r != nil && (r.delve != nil || r.kw != nil) {
+	if r := s.runOf(p); r != nil && (r.delve != nil || r.kw != nil || r.quest != nil) {
 		s.delveUp(r, p)
 		return
 	}

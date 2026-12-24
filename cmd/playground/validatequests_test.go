@@ -52,4 +52,12 @@ func TestTheQuestsAreChecked(t *testing.T) {
 			t.Errorf("%s: problems %q, advice %q", c.name, v.problems, v.advice)
 		}
 	}
+	// A step in a set piece that has no file (#462).
+	in := strings.Replace(string(b), `"objective": "Ring the soup bell.",`, `"in": "attic", "objective": "Ring the soup bell.",`, 1)
+	if err := os.WriteFile(path, []byte(in), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if v := validate(dir); !strings.Contains(strings.Join(v.problems, "\n"), "there is no scene scenes/attic.json") {
+		t.Errorf("a set piece with no file: %q", v.problems)
+	}
 }

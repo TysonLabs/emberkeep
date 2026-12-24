@@ -83,6 +83,9 @@ type blow struct {
 	yaw    float64
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up
+	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
+	turn   int     // how many times it has turned already (#481: Spinning Top)
+	first  float64 // when its first turn landed, once it has turned
 }
 
 // The target to practise on.
@@ -143,8 +146,9 @@ func (s *Server) meet(p *player) {
 		}
 	}
 	for _, t := range s.things {
-		// A ward's creatures are told to the keepers near it (#443).
-		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil) {
+		// A ward's creatures are told to the keepers near it (#443), and a
+		// quest's to those in its fight (#462).
+		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil && t.run.quest == nil) {
 			p.out = append(p.out, t.said())
 			p.out = append(p.out, s.thingStates(t)...)
 		}
@@ -197,8 +201,9 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
 	skill = s.levelled(p, skill, w.Kind)                  // #367
+	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
-	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
+	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
 		// spot at_self or a strip is put at the body as it lands (#371).
@@ -279,6 +284,7 @@ func (s *Server) Tick(dt float64) {
 	s.dungeonTick()
 	s.wardTick()    // the Keep's wards (#443)
 	s.keepDayTick() // the Keep's day: new bounties, chests full again (#451)
+	s.questTick()   // the quests (#462)
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -290,6 +296,9 @@ func (s *Server) Tick(dt float64) {
 				continue
 			}
 			s.hit(p, b)
+			if next, ok := b.turnsAgain(); ok {
+				rest = append(rest, next)
+			}
 		}
 		p.blows = rest
 	}
@@ -305,6 +314,7 @@ func (s *Server) Tick(dt float64) {
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
+	s.tickWards() // Keep Warm (#482)
 	s.tellParties()
 	s.tellOutfits()
 	s.tellBuilt()
@@ -318,6 +328,7 @@ func (s *Server) Tick(dt float64) {
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
 	defer s.mixBlow(p, b) // what it goes through (#484)
+	s.questStrike(p, b)   // a quest's things that want a blow (#462)
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}
@@ -345,7 +356,7 @@ func (s *Server) hit(p *player, b blow) {
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !combat.Lands(b.skill.Act, b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
+		if !combat.Lands(b.skill.Shape(), b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
@@ -360,4 +371,5 @@ func (s *Server) hit(p *player, b blow) {
 	for _, t := range beaten {
 		s.defeat(t, b.lands)
 	}
+	s.afterBlow(p, b) // #481: Aftershock, Low Wall
 }

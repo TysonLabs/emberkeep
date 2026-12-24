@@ -168,7 +168,8 @@ func TestOnlyFoundLinksCanBeFollowed(t *testing.T) {
 			t.Errorf("a link to %s, which is locked, can be followed", e.ID)
 		}
 	}
-	if len(near) != 1 || near[0].ID != "family_melee" {
+	// Its Twists are found with it (#481); the training grounds are not yet.
+	if len(near) != 2 || near[0].ID != "family_melee" || near[1].ID != "twists_of_the_sword" {
 		t.Fatalf("links that can be followed: %v", near)
 	}
 	g.press(menuKeys{next: true})

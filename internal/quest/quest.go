@@ -4,8 +4,8 @@
 // strictly: a mistake stops the read with a message that says where it is.
 // docs/quests.md has the formats.
 //
-// It is the contract of #461. The rules that move a journal on are #462's,
-// and the checks of a whole set of quests (that every place, prop and
+// It is the contract of #461. The rules that move a journal on are in
+// play.go and the set pieces in scene.go (#462). The checks of a whole set of quests (that every place, prop and
 // creature is there, that a quest can be finished) are #465's.
 //
 // It does not use the graphics library.
@@ -91,6 +91,7 @@ type Quest struct {
 // Needs is what a keeper must have before they may take a quest.
 type Needs struct {
 	Quests []string `json:"quests,omitempty"` // quests done
+	Any    []string `json:"any,omitempty"`    // quests of which one is done
 	Level  int      `json:"level,omitempty"`  // the least keeper level
 	Weapon string   `json:"weapon,omitempty"` // a weapon type unlocked, by its id
 }
@@ -223,6 +224,10 @@ type Step struct {
 	Hints  Hints  `json:"hints"`
 	// Lend is a weapon type the keeper may hold while the step lasts.
 	Lend string `json:"lend,omitempty"`
+	// In is the set piece the step takes place in (a file in scenes/), for a
+	// step that is not a scene itself; "" for the world, or for the quest's
+	// nearest scene when a place of the step is in "scene".
+	In string `json:"in,omitempty"`
 
 	Talk       *TalkTo     `json:"talk,omitempty"`
 	Go         *Go         `json:"go,omitempty"`
@@ -300,6 +305,21 @@ type Carry struct {
 type Use struct {
 	Prop  string `json:"prop"`
 	Count int    `json:"count"`
+	// Hit is there for a thing that is used by hitting it with a weapon: a
+	// hat that is shot off, a pot that is slammed.
+	Hit *Hit `json:"hit,omitempty"`
+}
+
+// Hit is a blow a thing wants. After the Show hint any blow will do, and the
+// use key as well.
+type Hit struct {
+	// Weapon is the weapon type, "" for any.
+	Weapon string `json:"weapon,omitempty"`
+	// Skill is the skill's place: 0 for the basic attack, 1 to 4 for the
+	// weapon's first four. Left out, any will do.
+	Skill *int `json:"skill,omitempty"`
+	// Draw is how far a drawn shot must be drawn, from 0 to 1 (the whole way).
+	Draw float64 `json:"draw,omitempty"`
 }
 
 // Order is done when a prop's things are used in the right order: Spots are
@@ -449,6 +469,8 @@ type Book struct {
 	Cast *Cast
 	// Quests are in the quest log's order: by chapter, then by Order.
 	Quests []*Quest
+	// Stages are the set pieces, by their files' names.
+	Stages []*Stage
 }
 
 // Quest gives a quest by its id, or nil.
@@ -489,6 +511,9 @@ func Load(files fs.FS, dir string) (*Book, []error) {
 			errs = append(errs, err)
 		}
 	}
+	var wrong []error
+	book.Stages, wrong = loadStages(files, dir)
+	errs = append(errs, wrong...)
 	if book.Cast == nil && len(errs) == 0 {
 		errs = append(errs, fmt.Errorf("%s: no %s", dir, CastFile))
 	}
@@ -540,6 +565,11 @@ func (b *Book) check(dir string) []error {
 				bad("needs.quests: there is no quest %q", id)
 			}
 		}
+		for _, id := range q.Needs.Any {
+			if b.Quest(id) == nil {
+				bad("needs.any: there is no quest %q", id)
+			}
+		}
 		if i > 0 && b.Quests[i-1].Chapter == q.Chapter && b.Quests[i-1].Order == q.Order {
 			bad("order: %s is %d in the chapter too", b.Quests[i-1].ID, q.Order)
 		}
@@ -557,10 +587,14 @@ func (b *Book) check(dir string) []error {
 	// A quest is free when every quest it needs is; one that never comes
 	// free needs itself.
 	free := map[string]bool{}
+	ready := func(q *Quest) bool {
+		return !slices.ContainsFunc(q.Needs.Quests, func(id string) bool { return !free[id] }) &&
+			(len(q.Needs.Any) == 0 || slices.ContainsFunc(q.Needs.Any, func(id string) bool { return free[id] }))
+	}
 	for changed := true; changed; {
 		changed = false
 		for _, q := range b.Quests {
-			if !free[q.ID] && !slices.ContainsFunc(q.Needs.Quests, func(id string) bool { return !free[id] }) {
+			if !free[q.ID] && ready(q) {
 				free[q.ID], changed = true, true
 			}
 		}

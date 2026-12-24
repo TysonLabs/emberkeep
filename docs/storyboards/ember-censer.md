@@ -1,6 +1,6 @@
 # Ember Censer
 
-**Skills built; the poses, Twists and mastery here are proposed.** Family: Support. From: Pip.
+**Skills, Twists and mastery built ([the numbers and looks as they are](../skills.md#the-fire-staff-and-the-ember-censer-482)); the poses here are proposed.** Family: Support. From: Pip.
 
 A warm lantern that looks after people. It swings, whirls, is hugged, is blown on and is set down. Its smoke draws curling ribbons, and the ribbon always goes to whoever is being helped. Today four of its skills share one clip (`blessing`), and Drowsy Smoke shares `censer-swing` with the basic attack. Here each has a body of its own: **swing, whirl, hug, open arms, blow, set down**.
 

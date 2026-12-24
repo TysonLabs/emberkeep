@@ -300,6 +300,7 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 			}
 			y += 104
 		}
+		y = drawCodexTwists(k, x, y, wide, e)
 		if len(e.SeeAlso) > 0 {
 			k.Label(x, y, "SEE ALSO", ui.Heading, ui.Display, ui.Gold)
 			y += 32

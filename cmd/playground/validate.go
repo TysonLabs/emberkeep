@@ -270,7 +270,13 @@ func validate(dir string) validation {
 		return err
 	})
 	// The quests and their cast (validatequests.go).
-	v.folder(read, quest.Dir, func(files fs.FS) []error { return v.quests(files, tier) })
+	v.folder(read, quest.Dir, func(files fs.FS) []error {
+		scenes, _ := fs.Glob(files, quest.Dir+"/"+quest.ScenesDir+"/*.json") // read with them (#462)
+		for _, n := range scenes {
+			read[n] = true
+		}
+		return v.quests(files, tier)
+	})
 	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
 	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
 		for _, sub := range []string{"figures", "clips"} {

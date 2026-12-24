@@ -429,14 +429,14 @@ func (g *game) castAt(e proto.CastAt) {
 }
 
 // tend is the frame's work: who is here, and what they do. Those who talk
-// are only on the land, once it is drawn; the Old Keeper comes with a party
-// to a dungeon too (giant.go).
+// are only on the land and in the quests' scenes, once it is drawn; the Old
+// Keeper comes with a party to a dungeon too (giant.go).
 func (v *castView) tend(g *game, ready bool, dt float64) {
 	if v == nil {
 		return
 	}
 	folk := g.folkNow(dt)
-	if !ready || g.at.realm != proto.Land && len(folk) == 0 && !v.leaving() {
+	if !ready || g.at.realm != proto.Land && g.at.realm != proto.Scene && len(folk) == 0 && !v.leaving() {
 		v.actors = nil
 		return
 	}

@@ -96,7 +96,3 @@ func (s *Server) askStraw(p *player, id int) {
 		s.placeAt(p, blow{skill: o.skill, n: o.said.Skill, family: o.said.Type, point: at, yaw: o.said.Yaw, lands: s.now}, at)
 	}
 }
-
-func dist3(a, b [3]float64) float64 {
-	return math.Sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]) + (a[2]-b[2])*(a[2]-b[2]))
-}
