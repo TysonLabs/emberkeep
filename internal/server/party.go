@@ -143,7 +143,7 @@ func (s *Server) partyStart(p *player) ([]*player, bool) {
 	}
 	for i, a := range keepers {
 		for _, b := range keepers[i+1:] {
-			if gear.LineOf(a.char.Hand) == gear.LineOf(b.char.Hand) {
+			if gear.LineOf(a.ownHand()) == gear.LineOf(b.ownHand()) {
 				for _, o := range keepers {
 					o.out = append(o.out, proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{a.number, b.number}, At: s.now})
 				}

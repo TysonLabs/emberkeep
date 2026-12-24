@@ -87,6 +87,18 @@ type Quest struct {
 	Rewards Rewards `json:"rewards"`
 	// Memories are the 1 to 3 Memories it gives.
 	Memories []Memory `json:"memories"`
+	// LeadsTo is a quest a keeper who followed this one is on at once when it
+	// is done: the story goes on where they stand. "" is none.
+	LeadsTo string `json:"leads_to,omitempty"`
+}
+
+// Teller is who a quest is about, and who tells its Memories: the one who
+// takes a seat by it, else its giver.
+func (q *Quest) Teller() string {
+	if len(q.Rewards.Seats) > 0 {
+		return q.Rewards.Seats[0]
+	}
+	return q.Giver
 }
 
 // Needs is what a keeper must have before they may take a quest.
@@ -309,6 +321,9 @@ type Use struct {
 	// Hit is there for a thing that is used by hitting it with a weapon: a
 	// hat that is shot off, a pot that is slammed.
 	Hit *Hit `json:"hit,omitempty"`
+	// Wakes is the giant whose cold brazier it is: they wait at this thing,
+	// asleep, and are awake as the step is done, and not before.
+	Wakes string `json:"wakes,omitempty"`
 }
 
 // Hit is a blow a thing wants. After the Show hint any blow will do, and the
@@ -345,6 +360,10 @@ type Pair struct {
 type Defeat struct {
 	Foes []Foe `json:"foes"`
 	At   Place `json:"at"`
+	// Dodges makes it a step about getting out of the way: it is done when
+	// the keeper was that often out of a danger shape that was under them.
+	// The foes come again and do not count, until the answer was shown.
+	Dodges int `json:"dodges,omitempty"`
 }
 
 // Foe is a kind of creature, as in the wards' file, and how many. Name is
@@ -589,6 +608,13 @@ func (b *Book) check(dir string) []error {
 				bad("needs.any: there is no quest %q", id)
 			}
 		}
+		if q.LeadsTo != "" {
+			if o := b.Quest(q.LeadsTo); o == nil {
+				bad("leads_to: there is no quest %q", q.LeadsTo)
+			} else if !slices.Contains(o.Needs.Quests, q.ID) {
+				bad("leads_to: %s does not need this quest, so it may be done already", q.LeadsTo)
+			}
+		}
 		if i > 0 && b.Quests[i-1].Chapter == q.Chapter && b.Quests[i-1].Order == q.Order {
 			bad("order: %s is %d in the chapter too", b.Quests[i-1].ID, q.Order)
 		}
@@ -655,6 +681,8 @@ func (q *Quest) speakers() []string {
 			add(s.Chase.Who)
 		case s.Choose != nil:
 			add(s.Choose.Who)
+		case s.Use != nil:
+			add(s.Use.Wakes)
 		}
 	}
 	return out

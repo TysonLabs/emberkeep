@@ -130,6 +130,9 @@ func (f *questFight) load(count int) {
 	}
 	f.list = oneByOne(waves[0])
 	f.next = min(count, len(f.list))
+	if f.dodging() {
+		f.next = 0 // they come again until they were dodged often enough
+	}
 }
 
 // questFightTick moves the fights of the quests on: who is in them, who comes
@@ -268,6 +271,9 @@ func (s *Server) fightOn(r *run) {
 		// All that came are calm, and somebody has more to do: one who came
 		// late, or the next wave.
 		f.load(count)
+		if f.dodging() {
+			f.rest = s.now + fightRest
+		}
 		if f.next >= len(f.list) {
 			f.next = 0
 		}

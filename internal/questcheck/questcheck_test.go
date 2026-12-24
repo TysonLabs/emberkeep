@@ -311,7 +311,7 @@ func TestTheMap(t *testing.T) {
 			text += string(c) + "\n"
 		}
 	}
-	for _, want := range []string{"A Spoon for Someone Large", "Soup & <Spoons>", "Odd Jobs", "+ opens: soup bowl", "needs keeper level 3"} {
+	for _, want := range []string{"A Spoon for Someone Large", "Soup & <Spoons>", "Odd Jobs", "+ opens: party banner", "needs keeper level 3"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the map does not say %q:\n%s", want, text)
 		}

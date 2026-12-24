@@ -46,6 +46,8 @@ type castSpot struct {
 	// stays facing Faces (quest_arrive.go).
 	Comes bool
 	Faces float64
+	// sits is when one who came sits down, by the quests' age; 0 is never.
+	sits float64
 	// Back is how far behind At it is drawn: a giant is talked to at At, and
 	// has his boots elsewhere.
 	Back float64
@@ -410,6 +412,7 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 		return
 	}
 	v.castDemo(g)
+	g.castSits() // quest_arrive.go
 	v.update(append(slices.Clip(stoodBack(g.withHall())), g.crossFolk...), [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
 }
 

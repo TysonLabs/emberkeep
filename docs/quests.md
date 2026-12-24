@@ -422,7 +422,7 @@ test holds that it is shown here as it is, and passes the checker without one
       "hints": {"nudge": "The bell is next to the Cook.", "show": "Go to the gold mark. Then press the use key."},
       "use": {"prop": "bell", "count": 1}}
   ],
-  "rewards": {"xp": 60, "essence": 10, "opens": ["soup_bowl"]},
+  "rewards": {"xp": 60, "essence": 10, "opens": ["party_banner"]},
   "memories": [
     {"id": "twelve_bowls", "name": "Twelve Bowls", "text": "The Cook still sets out twelve bowls. Nobody has come home yet."}
   ]

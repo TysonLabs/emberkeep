@@ -73,7 +73,7 @@ type Ground interface {
 // Game gives what is in the game as it is built, without the Ground: see
 // internal/questcheck/ground.
 func Game() (Known, error) {
-	k := Known{MaxLevel: progress.MaxLevel}
+	k := Known{MaxLevel: progress.MaxLevel, Opens: quest.Lasting}
 	k.UseTier(dungeon.Built())
 	for b := world.BlockID(1); b.Known(); b++ {
 		if _, _, own := b.CustomOf(); own {

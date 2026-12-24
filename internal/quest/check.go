@@ -51,6 +51,9 @@ func (q *Quest) check() error {
 	f.count("order", q.Order, 1, 99)
 	f.id("giver", q.Giver)
 	f.id("icon", q.Icon)
+	if q.LeadsTo != "" {
+		f.id("leads_to", q.LeadsTo)
+	}
 	for i, id := range q.Needs.Quests {
 		f.id(fmt.Sprintf("needs.quests[%d]", i+1), id)
 	}
@@ -240,6 +243,9 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 		q.some(f, at, s.Carry.Prop, s.Carry.Count)
 	case KindUse:
 		q.some(f, at, s.Use.Prop, s.Use.Count)
+		if s.Use.Wakes != "" {
+			f.id(at+".wakes", s.Use.Wakes)
+		}
 		if h := s.Use.Hit; h != nil {
 			f.add(weapon(at+".hit.weapon", h.Weapon))
 			if h.Skill != nil {
@@ -273,6 +279,7 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 		}
 	case KindDefeat:
 		foes(f, at+".foes", s.Defeat.Foes)
+		f.count(at+".dodges", s.Defeat.Dodges, 0, 9)
 	case KindProtect:
 		f.id(at+".who", s.Protect.Who)
 		f.count(at+".waves", len(s.Protect.Waves), 1, 6)

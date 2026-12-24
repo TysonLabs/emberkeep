@@ -21,7 +21,7 @@ import (
 // objective has had its tick, and no talk waits.
 func (g *game) rewardOpen() bool {
 	q := &g.quests
-	return len(q.rewards) > 0 && q.doneLeft == 0 && q.talk == nil && g.questCalm()
+	return len(q.rewards) > 0 && q.doneLeft == 0 && (q.talk == nil || g.rewardFirst()) && g.questCalm()
 }
 
 // closeReward goes on to the next reward, or back to play.
@@ -85,6 +85,9 @@ func (g *game) rewardOf(e proto.QuestReward, q *quest.Quest) rewardShown {
 	}
 	if len(q.Rewards.Opens) > 0 {
 		id := q.Rewards.Opens[0]
+		if id == partyBanner {
+			return rewardShown{name: "The party banner", does: "It stands by your hearth. Its signs light up for your party.", art: questPicture(id, q.Icon)}
+		}
 		return rewardShown{name: idWords(id), does: "It is there for you from now on.", art: questPicture(id, q.Icon)}
 	}
 	return rewardShown{name: "Well done!", does: "You helped, and that is the best part.", art: questPicture(q.Icon, "gift")}
@@ -189,7 +192,7 @@ func (s *scene) drawQuestDone(g *game) {
 		c := ui.Rect{X: r.X + 32, Y: y, W: r.W - 64, H: min(92, below-y-8)}
 		k.Box(c, ui.PanelRaised, ui.Border, ui.BorderWidth)
 		face := c.H - 16
-		s.drawFace(g, q.Giver, ui.Rect{X: c.X + 8, Y: c.Y + 8, W: face, H: face})
+		s.drawFace(g, q.Teller(), ui.Rect{X: c.X + 8, Y: c.Y + 8, W: face, H: face})
 		x := c.X + face + 22
 		name := "New Memory: " + m.Name
 		if n := len(q.Memories) - 1; n > 0 {

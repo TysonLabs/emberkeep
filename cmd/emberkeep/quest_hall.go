@@ -53,7 +53,7 @@ var hallSeats = []hallSeat{
 type hallGuest struct {
 	who    quest.Member
 	helped bool // a quest that seats them is done
-	// found of of the Memories of the quests they gave are found.
+	// found of of the Memories they tell are found (quest.Teller).
 	found, of int
 }
 
@@ -70,7 +70,7 @@ func (g *game) hallGuests() []hallGuest {
 			if slices.Contains(q.Rewards.Seats, m.ID) && g.quests.journal.Done(q.ID) {
 				h.helped = true
 			}
-			if q.Giver != m.ID {
+			if q.Teller() != m.ID {
 				continue
 			}
 			for _, mem := range q.Memories {

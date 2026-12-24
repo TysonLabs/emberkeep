@@ -26,6 +26,8 @@ type questTold struct {
 	journal quest.Journal
 	heard   bool    // a journal has come
 	greeted bool    // Pip has said hello (quest_first.go)
+	notNow  bool    // an offer of the lessons was put away (quest_ready.go)
+	sample  bool    // a picture of the ready quest: armed keepers have none
 	entered int     // the world the props and marker are of (game.entered)
 	came    float64 // when they came into it, by age
 
@@ -100,6 +102,8 @@ type objective struct {
 	step  *quest.Step
 	// count of of are done; of is 1 when there is nothing to count.
 	count, of int
+	// soft is a quest that waits to be taken, and no objective yet.
+	soft bool
 }
 
 // stepCount gives how many things a step asks for, or 1 when there is
@@ -469,19 +473,14 @@ func talkStep(o objective) string {
 // gives gives the first quest one of the cast has for this keeper now, or
 // nil.
 func (g *game) gives(who string) *quest.Quest {
-	for _, l := range g.questLines() {
-		if l.quest != nil && l.quest.Giver == who && g.standing(l.quest).state == questReady {
-			return l.quest
-		}
-	}
-	return nil
+	return g.readyOf(func(q *quest.Quest) bool { return q.Giver == who })
 }
 
 // useQuest asks the server for what the prompt offers for a quest, and says
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
-	if ok && g.newHere() {
+	if ok && (g.newHere() || g.oldFriend()) {
 		g.openWake(wakeWhich) // Pip shows the lessons (quest_first.go)
 		return true
 	}

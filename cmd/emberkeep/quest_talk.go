@@ -81,7 +81,14 @@ func (g *game) openTalk(e proto.TalkOpened) {
 // talkOpen says whether a talk has the screen. It waits while the keeper is
 // in a fight, on the way, or in a menu, and goes on where it was.
 func (g *game) talkOpen() bool {
-	return g.quests.talk != nil && g.questCalm()
+	return g.quests.talk != nil && g.questCalm() && !g.rewardFirst()
+}
+
+// rewardFirst says whether the end of a quest waits while the talk is
+// already of the next one: what the keeper won comes first.
+func (g *game) rewardFirst() bool {
+	q := &g.quests
+	return len(q.rewards) > 0 && q.talk != nil && !q.talk.wake && q.talk.of.Quest != q.rewards[0].Quest
 }
 
 // questCalm says whether a screen of the quests may take the screen now.
@@ -155,13 +162,15 @@ func (g *game) skipTalk() {
 		return
 	}
 	if t.wake {
-		if t.talk.ID == wakeKnows {
+		if t.talk.ID == wakeKnows || t.talk.ID == wakeKnown {
 			g.wakeAnswer("") // it was asked for
 			return
 		}
 		g.closeTalk()
 		if t.talk.ID != wakeWhich {
 			g.openWake(wakeWhich) // the words may be skipped, and not the pictures
+		} else if g.oldFriend() {
+			g.quests.notNow = true // quest_ready.go
 		}
 		return
 	}

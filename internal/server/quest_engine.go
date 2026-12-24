@@ -247,7 +247,7 @@ func (s *Server) stepDone(p *player, v questView, e quest.Entry, who int) {
 	j := p.journal.With(e)
 	i := v.q.Step(e.Step)
 	next := &v.q.Steps[i]
-	s.setJournal(p, meetAll(j, next))
+	s.setJournal(p, meetAll(j.Awake(v.q, i), next))
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestStep, Quest: v.q.ID, Step: next.ID, Of: next.Of(), Who: who, At: s.now})
 	s.say(p, v.q, v.s.After, "")
 	s.say(p, v.q, next.Before, "")
@@ -270,6 +270,9 @@ func (s *Server) questDone(p *player, q *quest.Quest, e quest.Entry, who int) {
 	got := s.questGive(p, q)
 	s.setJournal(p, j)
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestDone, Quest: q.ID, Who: who, At: s.now}, got)
+	if followed && q.LeadsTo != "" {
+		s.takeQuest(p, q.LeadsTo)
+	}
 }
 
 // stepWho gives the one of the cast a step is about, or "".
@@ -343,10 +346,9 @@ func (s *Server) takeQuest(p *player, id string) bool {
 func (s *Server) beginQuest(p *player, q *quest.Quest, e quest.Entry, note proto.QuestNote) {
 	j := p.journal.With(e)
 	j.Following = q.ID
-	if len(j.Met) < quest.MaxMet {
-		j, _ = j.Meet(q.Giver)
-	}
-	st := &q.Steps[q.Step(e.Step)]
+	i := q.Step(e.Step)
+	j = j.Awake(q, i)
+	st := &q.Steps[i]
 	p.stopHelping()
 	p.q.left = ""
 	s.setJournal(p, meetAll(j, st))

@@ -48,6 +48,9 @@ type keeper struct {
 	fights  bool    // its weapon is out
 	built   bool    // its house stands
 	pours   float64 // when it may put its healing circle down again (mend.go)
+
+	danger   proto.WindUp // the last danger shape, and until when it matters (dodge.go)
+	dangerTo float64
 }
 
 // thingOf names one of a prop's things.
@@ -74,6 +77,7 @@ func (k *keeper) join() error {
 func (k *keeper) forget() {
 	k.mark = proto.QuestMarker{}
 	k.props, k.cast, k.foes = map[thingOf]proto.QuestProp{}, map[string]proto.CastAt{}, map[int]proto.Thing{}
+	k.dangerTo = 0
 }
 
 func (k *keeper) entry() (quest.Entry, bool) { return k.journal.Quest(k.p.q.ID) }
@@ -142,6 +146,8 @@ func (k *keeper) hear() {
 					k.foes[e.ID] = f
 				}
 			}
+		case proto.WindUp:
+			k.danger, k.dangerTo = e, k.p.now+e.WindUp
 		case proto.Vanished:
 			delete(k.foes, e.ID)
 		case proto.Downed:
@@ -380,6 +386,10 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			}
 		}
 	case quest.KindDefeat, quest.KindProtect:
+		if s.Defeat != nil && s.Defeat.Dodges > 0 && k.p.now-k.stepAt < strikeFor {
+			k.dodge()
+			return
+		}
 		k.fight()
 	case quest.KindScene:
 		if len(k.foes) > 0 && k.kind(s.Scene.Mends) {

@@ -7,6 +7,7 @@
   "order": 5,
   "giver": "pip",
   "icon": "lantern_full",
+  "leads_to": "polite_weeds",
   "needs": {"any": ["small_fire", "hats_off", "burn_the_soup", "poorly_dummy"]},
   "props": [
     {"id": "branch", "name": "the big branch", "model": "lesson_branch", "spots": [{"place": {"in": "scene", "at": [19.5, 8, 32.5]}}]},

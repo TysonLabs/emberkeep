@@ -75,6 +75,14 @@ func (s *Server) tellCast(p *player) {
 			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
 			// Only the giants wait as a cold brazier until somebody lights it.
 			e.Awake = m.ID == firstAwake || m.Seat == 0 || slices.Contains(p.journal.Met, m.ID)
+			if !e.Awake {
+				// They are asleep in the brazier that wakes them.
+				if q, pr, ok := s.questBook().ColdOf(m.ID); ok && len(pr.Spots) > 0 && p.in == proto.Land {
+					if at, ok := s.questPlace(p, q, "", pr.Spots[0].Place); ok && at.in == p.in {
+						e.Pos = at.at
+					}
+				}
+			}
 			if e.Awake && isNear(p.pos, c.pos, castSees) {
 				e.Sees = p.number
 			}
@@ -177,6 +185,11 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 		}
 		if len(m.Marks) == 0 {
 			put(s.fightPlace(p, v))
+		}
+	case v.s.Scene != nil && inIt:
+		// Where the one who comes will be, also before they are there.
+		if c, ok := p.q.scene.stage.Comes(); ok {
+			put(questSpot{in: p.in, at: c.At, reach: quest.DefaultWithin}, true)
 		}
 	case v.s.Build != nil:
 		place(quest.Place{In: quest.InOwnLand})
