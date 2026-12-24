@@ -153,6 +153,9 @@ The bramble is made of parts. One that is 12 blocks wide is 9 tangles in two row
 
 ## 6. The Very Polite Weeds
 
+Which piece stands where in the quest is in [props/weeds.json](props/weeds.json), in the format of `data/questprops` (#467). Move it there once
+that reader is merged; until then the quest shows pictures in their place.
+
 The Very Rude Weed is 5 blocks tall and is four parts at one place: the body, the arms 16 up, the head 42 up and the leaves 64 up.
 
 | Piece | What it is, and where | Size | Anchor | Faces | Half |
