@@ -152,6 +152,7 @@ var _ = doesOwn("spring_boot", ownHooks{
 | `Touch` | For each creature the skill's hit reached and did not beat |
 | `LetGo` | A held skill ended |
 | `Struck` | A creature hits any keeper: give back what is left of the harm |
+| `Strikes` | A blow of any keeper starts: give back the skill as it is to be, a copy of it if it changes (March!) |
 | `Tick` | Each tick |
 | `Drop` | A keeper fell or left: forget them |
 
@@ -187,10 +188,11 @@ var _ = lookAs(weaponLook{
 |---|---|
 | `make` | Never. `Outfit` models give `main` and `worn` (the drum, the satchel); the others give items: `weaponMade{main: items[0], off: items[1]}` |
 | `holds` | A weapon that looks the same all the time. It changes what is held while a clip plays: a pot, a second beater, no weapon at all |
-| `skills` | Never. For each skill a `skillLook`: `shot`, `spot`, `burst` (a shot's burst, a held skill's turns and `skips`' circles), `around`, `move`, `fall`, `pin` |
+| `skills` | Never. For each skill a `skillLook`: `shot`, `spot`, `burst` (a shot's burst, a held skill's turns and `skips`' circles), `around`, `move`, `fall`, `pin`; `rounds` lets `drawSpot` draw the circle round the body |
 | `shot`, `spot` | A basic attack that throws nothing |
 | `drawShot`, `drawSpot`, `drawLaid` | Things whose plain look will do. Say `true` for what you drew |
 | `hears` | A weapon with no state of its own on the screen |
+| `moves` | Nothing of the weapon's changes how the player's own body jumps or walks |
 | `show` | A skill whose shapes in the data show it well with `-skill-fx` |
 
 Models: `figure.GreatAxe`, `FrostStaff`, `WarDrum` (an `Outfit`, by `Grown`);
