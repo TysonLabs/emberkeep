@@ -94,7 +94,7 @@ func (g *game) rocketLook(who int, seed uint32, at [3]float64, s *combat.Skill) 
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, id: int(seed), family: progress.FireStaff, tw: twistSeen{id: "rocket", from: at, still: g.settings.ReducedMotion}},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, id: int(seed), family: progress.FireStaff, friend: friend(who), faint: friend(who), tw: twistSeen{id: "rocket", from: at, still: g.settings.ReducedMotion}},
 		who: who, seed: seed, from: from, until: from + max(s.Move.Seconds, rocketTime), follow: true, ride: true})
 }
 
@@ -118,6 +118,11 @@ func twistAbility(s spotLook) (name string, own bool) {
 			return "", true
 		}
 		return fireballBurst, s.patch
+	case "downpour", "encore":
+		// The arrows that all land at once: a hit as the rain's own (#479).
+		return rainOfArrows, s.patch
+	case "late_bloom":
+		return ringOfEmbers, s.patch
 	case "fuse", "popcorn":
 		if s.patch {
 			return fireballBurst, true
@@ -141,8 +146,13 @@ var (
 )
 
 // solidly draws what is not see-through in the middle of the ground's
-// shapes, which write no depth.
+// shapes, which write no depth. While an enemy's warning shows it writes
+// none either: danger is drawn after it and shows over it (#479).
 func solidly(draw func()) {
+	if dangerShows {
+		draw()
+		return
+	}
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
 	draw()
@@ -171,18 +181,18 @@ func emberScatter(i int, salt float64) float64 {
 
 // drawFlame draws a tongue of gold with a cream heart.
 func drawFlame(at [3]float64, high, wide float64) {
-	rl.DrawCylinderEx(v3(at), v3(up(at, high)), float32(wide), 0, 6, friendGold)
-	rl.DrawCylinderEx(v3(up(at, 0.02)), v3(up(at, high*0.6)), float32(wide*0.55), 0, 6, partCream)
+	rod(v3(at), v3(up(at, high)), float32(wide), 0, 6, friendGold)
+	rod(v3(up(at, 0.02)), v3(up(at, high*0.6)), float32(wide*0.55), 0, 6, partCream)
 }
 
-func ball(at [3]float64, r float64, col rl.Color) { rl.DrawSphereEx(v3(at), float32(r), 7, 9, col) }
+func ball(at [3]float64, r float64, col rl.Color) { orb(v3(at), float32(r), 7, 9, col) }
 
 // drawPlus draws a standing sky plus, thick enough to be read from any side.
 func drawPlus(at [3]float64, size float64) {
 	l, w := float32(size), float32(size/3)
-	rl.DrawCube(v3(at), l, w, w, healSky)
-	rl.DrawCube(v3(at), w, l, w, healSky)
-	rl.DrawCube(v3(at), w, w, l, healSky)
+	box(v3(at), l, w, w, healSky)
+	box(v3(at), w, l, w, healSky)
+	box(v3(at), w, w, l, healSky)
 }
 
 // drawRays draws cones out of a ball all round it, in the upright plane that
@@ -191,9 +201,9 @@ func drawRays(at [3]float64, n int, from, to, wide, a float64, col rl.Color) {
 	for i := range n {
 		t := a + 2*math.Pi*float64(i)/float64(n)
 		sin, cos := math.Sincos(t)
-		rl.DrawCylinderEx(v3(round(at, t, from)), v3(round(at, t, to)), float32(wide), 0, 5, col)
-		rl.DrawCylinderEx(v3([3]float64{at[0] + from*cos, at[1] + from*sin, at[2]}), v3([3]float64{at[0] + to*cos, at[1] + to*sin, at[2]}), float32(wide), 0, 5, col)
-		rl.DrawCylinderEx(v3([3]float64{at[0], at[1] + from*sin, at[2] + from*cos}), v3([3]float64{at[0], at[1] + to*sin, at[2] + to*cos}), float32(wide), 0, 5, col)
+		rod(v3(round(at, t, from)), v3(round(at, t, to)), float32(wide), 0, 5, col)
+		rod(v3([3]float64{at[0] + from*cos, at[1] + from*sin, at[2]}), v3([3]float64{at[0] + to*cos, at[1] + to*sin, at[2]}), float32(wide), 0, 5, col)
+		rod(v3([3]float64{at[0], at[1] + from*sin, at[2] + from*cos}), v3([3]float64{at[0], at[1] + to*sin, at[2] + to*cos}), float32(wide), 0, 5, col)
 	}
 }
 
@@ -224,7 +234,7 @@ func drawEmberSpot(s spotLook) bool {
 			return true
 		}
 		solidly(func() {
-			for i := range 14 {
+			for i := range s.some(14) {
 				at := round(s.at, 2*math.Pi*emberScatter(i, 1), s.radius*math.Sqrt(emberScatter(i, 2))*0.9)
 				hop := math.Abs(math.Sin(t*(4+2*emberScatter(i, 3))+6*emberScatter(i, 4))) * (0.4 + 0.9*u)
 				ball(up(at, 0.15+hop), 0.13+0.1*u, partCream)
@@ -296,7 +306,7 @@ func drawEmberSpot(s spotLook) bool {
 		drawGiggles(s, t)
 	case "pea_soup":
 		// Fog in heaps, higher than a head, over all of the ground.
-		for i := range 36 {
+		for i := range s.some(36) {
 			at := round(s.at, 2*math.Pi*emberScatter(i, 1)+t*0.08, (s.radius-0.4)*math.Sqrt(emberScatter(i, 2)))
 			ball(up(at, 0.3+1.9*emberScatter(i, 3)), 0.65+0.35*emberScatter(i, 4), faint(peaSoup, 100))
 		}
@@ -322,7 +332,7 @@ func drawCreeping(s spotLook, t float64) {
 	for i := range 2 {
 		tip := up(round(s.at, way, s.radius+0.9+0.7*float64(i)), spotLift)
 		for _, side := range []float64{-1, 1} {
-			rl.DrawCylinderEx(v3(tip), v3(round(tip, way+side*2.4, 0.9)), 0.09, 0.09, 4, friendGold)
+			rod(v3(tip), v3(round(tip, way+side*2.4, 0.9)), 0.09, 0.09, 4, friendGold)
 		}
 	}
 	gone := dist(s.tw.from, s.at)
@@ -346,7 +356,7 @@ func drawPopped(s spotLook, u float64) {
 	drawRingBand(s.at, 0, s.radius, faint(friendGold, uint8(110*(1-u))))
 	drawRingBand(s.at, s.radius-0.08, s.radius+0.08, friendGold)
 	solidly(func() {
-		for i := range 22 {
+		for i := range s.some(22) {
 			at := up(round(s.at, 2*math.Pi*emberScatter(i, 1), s.radius*(0.25+0.75*u)*(0.35+0.65*emberScatter(i, 2))), 0.3+(1.2+2*emberScatter(i, 3))*math.Sin(math.Pi*(0.2+0.7*u)))
 			r := 0.2 * (1 - 0.3*u)
 			ball(at, r, partCream)
@@ -368,7 +378,7 @@ func drawHoop(s spotLook, t float64) {
 			return up(round(s.at, a, s.radius*0.92), 1+0.16*math.Sin(a+4*t))
 		}
 		for i := range n {
-			rl.DrawCylinderEx(v3(at(i)), v3(at(i+1)), 0.13, 0.13, 6, friendGold)
+			rod(v3(at(i)), v3(at(i+1)), 0.13, 0.13, 6, friendGold)
 			if i%2 == 0 {
 				drawFlame(at(i), 0.55+0.2*math.Sin(7*t+float64(i)*1.7), 0.17)
 			}
@@ -386,8 +396,8 @@ func drawRocket(s spotLook, t, u float64) {
 	long := min(1.6, 0.5+s.at[1]-ground[1]) * (1 - 0.6*u)
 	flick := 1 + 0.12*math.Sin(40*t)
 	solidly(func() {
-		rl.DrawCylinderEx(v3(up(s.at, 0.1)), v3(up(s.at, -long*flick)), 0.38, 0, 8, friendGold)
-		rl.DrawCylinderEx(v3(up(s.at, 0.12)), v3(up(s.at, -long*0.6)), 0.2, 0, 8, partCream)
+		rod(v3(up(s.at, 0.1)), v3(up(s.at, -long*flick)), 0.38, 0, 8, friendGold)
+		rod(v3(up(s.at, 0.12)), v3(up(s.at, -long*0.6)), 0.2, 0, 8, partCream)
 	})
 }
 
@@ -412,7 +422,7 @@ func drawCurtain(s spotLook, t float64) {
 		for i := range n + 1 {
 			drawFlame(at(i, top(i)-0.15), 0.65*grow, 0.2)
 			if i%4 == 0 {
-				rl.DrawCylinderEx(v3(at(i, 0)), v3(at(i, top(i))), 0.05, 0.05, 5, partCream)
+				rod(v3(at(i, 0)), v3(at(i, top(i))), 0.05, 0.05, 5, partCream)
 			}
 		}
 	})
@@ -431,7 +441,7 @@ func drawFuse(s spotLook, u float64) {
 	drawRingBand(end, fuseRadius-0.06, fuseRadius+0.06, friendGold)
 	solidly(func() {
 		for d := s.length * u; d < s.length; d += 0.25 {
-			rl.DrawCylinderEx(v3(at(d)), v3(at(min(s.length, d+0.25))), 0.11, 0.11, 5, fuseCord)
+			rod(v3(at(d)), v3(at(min(s.length, d+0.25))), 0.11, 0.11, 5, fuseCord)
 		}
 		spark := up(at(s.length*u), 0.12)
 		ball(spark, 0.3, partCream)
@@ -494,7 +504,7 @@ func drawSnowball(s spotLook, u float64) {
 	r := snowballRolls.Wide(goes/snowballRolls.Blocks) / 2
 	at := [3]float64{s.at[0] + goes*cos, s.at[1] + r, s.at[2] + goes*sin}
 	solidly(func() {
-		rl.DrawSphereEx(v3(at), float32(r), 12, 16, friendGold)
+		orb(v3(at), float32(r), 12, 16, friendGold)
 		for band := range 3 {
 			across := (float64(band) - 1) * 0.55 * r
 			wide := math.Sqrt(r*r-across*across) * 1.01
@@ -503,7 +513,7 @@ func drawSnowball(s spotLook, u float64) {
 					a := float64(i)*math.Pi/6 - goes/r + float64(band)*0.9
 					return v3([3]float64{at[0] + wide*math.Cos(a)*cos - across*sin, at[1] + wide*math.Sin(a), at[2] + wide*math.Cos(a)*sin + across*cos})
 				}
-				rl.DrawCylinderEx(p(i), p(i+1), float32(0.07+0.05*r), float32(0.07+0.05*r), 5, partCream)
+				rod(p(i), p(i+1), float32(0.07+0.05*r), float32(0.07+0.05*r), 5, partCream)
 			}
 		}
 		// A curl on each side, that turns too.
@@ -514,7 +524,7 @@ func drawSnowball(s spotLook, u float64) {
 				return v3([3]float64{at[0] + out*math.Cos(a)*cos - across*sin, at[1] + out*math.Sin(a), at[2] + out*math.Cos(a)*sin + across*cos})
 			}
 			for i := range 14 {
-				rl.DrawCylinderEx(p(i), p(i+1), float32(0.05+0.05*r), float32(0.05+0.05*r), 5, partCream)
+				rod(p(i), p(i+1), float32(0.05+0.05*r), float32(0.05+0.05*r), 5, partCream)
 			}
 		}
 		for i := range 5 {
@@ -531,7 +541,7 @@ func drawLittleStar(at [3]float64, t float64) {
 	ball(at, 0.3, partCream)
 	drawRays(at, 5, 0.2, 0.75, 0.16, 5*t, friendGold)
 	tail := [3]float64{at[0] + fallFrom[0]*0.12, at[1] + fallFrom[1]*0.12, at[2] + fallFrom[2]*0.12}
-	rl.DrawCylinderEx(v3(at), v3(tail), 0.2, 0, 6, partCream)
+	rod(v3(at), v3(tail), 0.2, 0, 6, partCream)
 }
 
 // drawBloom draws Late Bloom: buds round the ring that fatten, and at the
@@ -543,13 +553,13 @@ func drawBloom(s spotLook, u float64) {
 			foot := round(s.at, 2*math.Pi*float64(i)/n, s.radius*0.85)
 			if !s.patch {
 				top := up(foot, 0.25+0.6*u)
-				rl.DrawCylinderEx(v3(foot), v3(top), 0.05, 0.05, 5, peaSoup)
+				rod(v3(foot), v3(top), 0.05, 0.05, 5, peaSoup)
 				ball(top, 0.1+0.16*u, healSky)
 				ball(up(top, 0.1+0.14*u), 0.05+0.07*u, partCream)
 				continue
 			}
 			top := up(foot, 1.1)
-			rl.DrawCylinderEx(v3(foot), v3(top), 0.06, 0.06, 5, peaSoup)
+			rod(v3(foot), v3(top), 0.06, 0.06, 5, peaSoup)
 			open := 0.3 + 0.7*min(1, 2*u)
 			for p := range 6 {
 				ball(up(round(top, float64(p)*math.Pi/3, 0.42*open), 0.1), 0.24*open, healSky)
@@ -576,7 +586,7 @@ func drawPassed(s spotLook, t float64) {
 		solidly(func() {
 			for i := range 8 {
 				a, b := max(0, k-0.6)+min(0.6, k)*float64(i)/8, max(0, k-0.6)+min(0.6, k)*float64(i+1)/8
-				rl.DrawCylinderEx(v3(arc(a)), v3(arc(b)), float32(0.02+0.015*float64(i)), float32(0.035+0.015*float64(i)), 6, healSky)
+				rod(v3(arc(a)), v3(arc(b)), float32(0.02+0.015*float64(i)), float32(0.035+0.015*float64(i)), 6, healSky)
 			}
 			ball(arc(k), 0.3, partCream)
 		})
@@ -586,7 +596,7 @@ func drawPassed(s spotLook, t float64) {
 		ball(up(over, 0.08*math.Sin(5*t)), 0.2, partCream)
 		for i := range 10 { // a loop of ribbon round it
 			a := 2*t + 2*math.Pi*float64(i)/10
-			rl.DrawCylinderEx(v3(up(round(over, a, 0.5), 0.12*math.Sin(2*a))), v3(up(round(over, a+0.63, 0.5), 0.12*math.Sin(2*a+1.26))), 0.07, 0.07, 5, healSky)
+			rod(v3(up(round(over, a, 0.5), 0.12*math.Sin(2*a))), v3(up(round(over, a+0.63, 0.5), 0.12*math.Sin(2*a+1.26))), 0.07, 0.07, 5, healSky)
 		}
 	})
 }
@@ -601,7 +611,7 @@ func drawPocketEmber(s spotLook, t float64) {
 	}
 	at := up(s.at, 0.5+0.1*math.Sin(3*t))
 	solidly(func() {
-		rl.DrawCylinderEx(v3(up(s.at, 0.05)), v3(up(s.at, 0.3)), 0.2, 0.36, 8, healSky)
+		rod(v3(up(s.at, 0.05)), v3(up(s.at, 0.3)), 0.2, 0.36, 8, healSky)
 		ball(at, 0.27, partCream)
 		drawPlus(up(at, 0.75), 0.5)
 	})
@@ -640,7 +650,7 @@ func drawGiggles(s spotLook, t float64) {
 					b := math.Pi * float64(k) / 6
 					return up(round(at, side, 0.42*math.Cos(b)), -0.34*math.Sin(b))
 				}
-				rl.DrawCylinderEx(v3(p(k)), v3(p(k+1)), 0.075, 0.075, 5, partCream)
+				rod(v3(p(k)), v3(p(k+1)), 0.075, 0.075, 5, partCream)
 			}
 			for _, e := range []float64{-0.2, 0.2} {
 				ball(up(round(at, side, e), 0.24), 0.1, partCream)
@@ -681,9 +691,9 @@ func drawEmberShot(s shotLook) {
 // tail of flame.
 func solidlyShot(s shotLook, r float64) {
 	at := v3(s.at)
-	rl.DrawSphereEx(at, float32(r), 8, 10, friendGold)
-	rl.DrawSphereEx(alongV(at, s.dir, r*0.5), float32(r*0.75), 8, 10, partCream)
-	rl.DrawCylinderEx(at, alongV(at, s.dir, -4*r), float32(r*0.85), 0, 7, friendGold)
+	orb(at, float32(r), 8, 10, friendGold)
+	orb(alongV(at, s.dir, r*0.5), float32(r*0.75), 8, 10, partCream)
+	rod(at, alongV(at, s.dir, -4*r), float32(r*0.85), 0, 7, friendGold)
 }
 
 // littleSpeed is what a small ball flies slower than, in blocks a second:

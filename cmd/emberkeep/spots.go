@@ -137,7 +137,9 @@ type volley struct {
 	shots []shotLook
 	spots []spotLook
 	more  []tracked
-	parts partsLook // the shared skill parts' own shapes (partsdraw.go, #480)
+	// danger says an enemy's warning shows: nothing of a keeper's may hide it.
+	danger bool
+	parts  partsLook // the shared skill parts' own shapes (partsdraw.go, #480)
 }
 
 // tracked is one ability effect to show, and where.
@@ -208,6 +210,7 @@ type spotLook struct {
 	// own says that it is seen from inside, through its keeper's own eyes.
 	look       string
 	still, own bool
+	low        bool // the effects quality is Low or Off: fewer small shapes
 	// friend says another keeper made it: its effect is fainter (#479).
 	// faint says its fill is too, and its line stays whole; a friend's
 	// mending near the player keeps its fill. level is the weapon's, 0
@@ -247,6 +250,7 @@ func (g *game) volleyNow(more []tracked) volley {
 	out := g.volleyAt(g.sclock.server(g.now()))
 	out.more = more
 	g.trackAbilities(out)
+	g.secondSlams(g.sclock.server(g.now()))
 	return out
 }
 
@@ -256,7 +260,8 @@ func (g *game) volleyAt(now float64) volley {
 	for id, f := range g.flights {
 		if at, dir, ok := g.turnedShot(f, now); ok { // #480
 			if !g.homeHid(f) {
-				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck, look: twistID(f.shot.Family, f.shot.Twist)})
+				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck, look: twistID(f.shot.Family, f.shot.Twist),
+					friend: friend(f.shot.Who), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
 			}
 			continue
 		}
@@ -335,8 +340,9 @@ func (g *game) volleyAt(now float64) volley {
 		}
 	}
 	for i := range out.spots {
-		out.spots[i].still = g.settings.ReducedMotion
+		out.spots[i].still, out.spots[i].low = g.settings.ReducedMotion, impact.CurrentQuality() != impact.High
 	}
+	out.danger = g.danger() != nil
 	return out
 }
 
@@ -349,19 +355,20 @@ func (g *game) volleyAt(now float64) volley {
 // creature's telegraph lies a little lower and is drawn later, and was
 // hidden under a friend's circle (#480: danger on top).
 func drawVolley(sh volley) {
+	dangerShows = sh.danger
 	drawRaised(sh.parts)
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
 	for _, s := range sh.spots {
 		if !s.fxOnly {
-			drawSpot(s)
+			asWhose(s.faint, func() { drawSpot(s) })
 		}
 	}
 	drawAuras(sh.parts)
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
 	for _, s := range sh.shots {
-		drawShot(s)
+		asWhose(s.friend && s.look != "boomerangs", func() { drawShot(s) }) // a thing, as an arrow is, and no light
 	}
 	for _, m := range sh.parts.minds {
 		drawMind(m, sh.parts.right, sh.parts.now)

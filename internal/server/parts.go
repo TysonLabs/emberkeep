@@ -297,12 +297,17 @@ func (s *Server) endSpot(g *spot) {
 	}
 	area := s.endArea(g)
 	if e.Heal > 0 {
+		// The ground is told for its look and its sound (Late Bloom's
+		// flowers); each heal is told by its Mended.
+		look := areaSpot(g.by, g.family, g.n, twistLook(g.skill), area, g.until, g.until+burstShown)
+		look.Heal = true
+		s.tellSpot(g.in, g.by, look)
 		for _, o := range s.players {
 			if o.here && o.in == g.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
 				s.mend(o, g.by, e.Heal)
 			}
 		}
-		return // each heal is told by its Mended
+		return
 	}
 	s.showArea(g.in, g.by, g.family, g.n, twistLook(g.skill), area, g.until, g.until+burstShown)
 	s.strikeArea(g.by, area, e.Harm, g.until, proto.CauseSpot, func(t *thing) {

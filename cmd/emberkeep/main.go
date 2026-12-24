@@ -558,6 +558,7 @@ type game struct {
 	// arrow needs no draw (steeltwists.go, #481).
 	turns    turning
 	bowReady float64
+	slammed  float64 // the server time second slams were looked for last (twistlight.go)
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
 	levels levels
 	// The level-up moment (#367 part 4, grind.go): the bursts of gold
