@@ -9,7 +9,7 @@
   "icon": "fire_staff",
   "needs": {},
   "props": [
-    {"id": "rack", "name": "the Fire Staff", "model": "lesson_take_staff", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 19.5]}}]},
+    {"id": "rack", "name": "the Fire Staff", "model": "lesson_take_staff", "spots": [{"place": {"in": "scene", "at": [22.0, 8, 19.5]}}]},
     {"id": "pot", "name": "a small pot", "model": "lesson_light_pot", "spots": [{"place": {"in": "scene", "at": [18.5, 8, 27.5]}}, {"place": {"in": "scene", "at": [24.5, 8, 28.5]}}, {"place": {"in": "scene", "at": [30.5, 8, 27.5]}}]},
     {"id": "bucket", "name": "the giant bucket", "model": "lesson_light_bucket", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 34.5]}}]},
     {"id": "spoon", "name": "a spoon", "model": "lesson_taste_spoon", "spots": [{"place": {"in": "scene", "at": [28.0, 8, 32.5]}}]},

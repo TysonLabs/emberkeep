@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -107,6 +106,16 @@ func (s *said) Events() []proto.Event { return nil }
 func (s *said) Err() error            { return nil }
 func (s *said) Close()                {}
 
+// oneOf gives the first event of a kind among some.
+func oneOf[T proto.Event](all []proto.Event) (e T, ok bool) {
+	for _, a := range all {
+		if e, ok = a.(T); ok {
+			return e, true
+		}
+	}
+	return e, false
+}
+
 func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	oldPlayers, oldJoin := startPlayers, joinAddr
 	startPlayers, joinAddr = 2, ""
@@ -150,14 +159,14 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	if l, ok := rest[6].(proto.KeepLedger); !ok || len(l.Offers) != 3 {
 		t.Errorf("the seventh other event is %#v, want the keeper's ledger", rest[6])
 	}
-	if v, ok := rest[7].(proto.Vitals); !ok || v.Health != v.Most || v.Most < 100 {
-		t.Errorf("the eighth other event is %#v, want whole health", rest[7])
+	if v, ok := oneOf[proto.Vitals](rest); !ok || v.Health != v.Most || v.Most < 100 {
+		t.Errorf("their health is %#v, want whole health", v)
 	}
-	if p, ok := rest[8].(proto.Party); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
-		t.Errorf("the ninth other event is %#v, want a party of one", rest[8])
+	if p, ok := oneOf[proto.Party](rest); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
+		t.Errorf("their party is %#v, want a party of one", p)
 	}
-	if !slices.ContainsFunc(rest[9:], func(e proto.Event) bool { _, ok := e.(proto.Journal); return ok }) {
-		t.Errorf("no journal among %#v", rest[9:])
+	if _, ok := oneOf[proto.Journal](rest); !ok {
+		t.Error("no journal came")
 	}
 	// The copy of the world is the land of that seed, whole.
 	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {

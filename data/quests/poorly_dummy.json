@@ -9,11 +9,11 @@
   "icon": "ember_censer",
   "needs": {},
   "props": [
-    {"id": "hook", "name": "the Ember Censer", "model": "lesson_take_censer", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 19.5]}}]},
+    {"id": "hook", "name": "the Ember Censer", "model": "lesson_take_censer", "spots": [{"place": {"in": "scene", "at": [22.0, 8, 19.5]}}]},
     {"id": "bed", "name": "the poorly dummy", "model": "lesson_sick_bed", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 26.5]}}]},
     {"id": "puff", "name": "a dust puff", "model": "lesson_dust", "spots": [{"place": {"in": "scene", "at": [20.5, 8, 24.5]}}, {"place": {"in": "scene", "at": [28.5, 8, 23.5]}}, {"place": {"in": "scene", "at": [21.5, 8, 30.5]}}, {"place": {"in": "scene", "at": [27.5, 8, 30.5]}}]},
     {"id": "chair", "name": "a dummy who waits", "model": "lesson_waiting_chair", "spots": [{"place": {"in": "scene", "at": [32.5, 8, 27.5]}}, {"place": {"in": "scene", "at": [32.5, 8, 30.5]}}]},
-    {"id": "mat", "name": "a warm place for you", "model": "lesson_own_mat", "spots": [{"place": {"in": "scene", "at": [21.5, 8, 21.5]}}]},
+    {"id": "mat", "name": "a warm place for you", "model": "lesson_own_mat", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 22.5]}}]},
     {"id": "ward", "name": "the sick room", "model": "lesson_sick_room", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 26.5]}}]}
   ],
   "talks": [

@@ -498,6 +498,8 @@ type game struct {
 	// wardWaitFrom is when a -ward-wait picture started waiting for a
 	// ward (wardWaitOver).
 	wardWaitFrom float64
+	// questPictureFrom is the same for a picture of -quest (questSceneComes).
+	questPictureFrom float64
 	// party is the keeper's party, as the server last said; partyNote
 	// the party page's last word from it; friends the friends' health in
 	// the run (party.go, #326).
@@ -2000,6 +2002,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
 		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
+		sc.quest.pieces = &setPieces{w: valley, lib: pieces} // #467
 	}
 	sc.plot = newPlot()
 	if showPlot {
@@ -2521,7 +2524,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if err := g.wardWaitOver(screenshot != "" && loading.done()); err != nil {
 			return err // -ward-wait from a start that is not in a ward (#451)
 		}
-		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
+		sceneComes, err := g.questSceneComes(screenshot != "" && loading.done())
+		if err != nil {
+			return err
+		}
+		if screenshot != "" && !sceneComes && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
 			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.settled() && !(sc.life != nil && sc.life.waiting)) {
 			if settled == 0 && wantWorkshop && demo {

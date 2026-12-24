@@ -78,7 +78,7 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 	}
 	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID})
 	j.Following = q.ID
-	p.journal, s.dirty = j, true
+	p.journal, s.dirty = meetAll(j, &q.Steps[n-1]), true
 	if place, ok := q.StartsAt(n - 1); ok {
 		if place, ok = book.Cast.Settle(place); ok {
 			s.standAt(p, place)
@@ -88,7 +88,8 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 }
 
 // standAt puts a keeper who is away at a place of the Keep or of their own
-// land. Any other place leaves them where they are.
+// land, and for a set piece at their hearth, the way into it. Any other place
+// leaves them where they are.
 func (s *Server) standAt(p *player, at quest.Place) {
 	var pos [3]float64
 	switch {
@@ -101,7 +102,7 @@ func (s *Server) standAt(p *player, at quest.Place) {
 			return
 		}
 		pos = [3]float64{float64(r.Front[0]) + 0.5, float64(r.Front[1]), float64(r.Front[2]) + 0.5}
-	case at.In == quest.InHearth || at.In == quest.InOwnLand:
+	case at.In == quest.InHearth || at.In == quest.InScene || at.In == quest.InOwnLand:
 		x, z := s.home(p.number)
 		pos = physics.Spawn(s.world, x, z).Pos
 	default:

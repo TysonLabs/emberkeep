@@ -15,11 +15,14 @@ type questScene struct {
 	world  questShown // for this frame
 	faces  questFaces
 	reward figure.Canvas
+	pieces *setPieces // its things, as a mesh (quest_props.go)
 }
 
 func (q *questScene) unload() {
 	q.faces.unload()
 	q.reward.Unload()
+	q.pieces.unload()
+	unloadQuestPainted()
 }
 
 // questKeys reads the keys of a talk or of the end of a quest. The keys are

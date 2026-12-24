@@ -9,12 +9,12 @@
   "icon": "lantern_full",
   "needs": {"any": ["small_fire", "hats_off", "burn_the_soup", "poorly_dummy"]},
   "props": [
-    {"id": "branch", "name": "the big branch", "model": "lesson_branch", "spots": [{"place": {"in": "scene", "at": [19.5, 8, 29.5]}}]},
-    {"id": "bud", "name": "a round bud", "model": "lesson_bud", "spots": [{"place": {"in": "scene", "at": [21.5, 10.5, 32.5]}}, {"place": {"in": "scene", "at": [24.5, 10.5, 32.5]}}, {"place": {"in": "scene", "at": [27.5, 10.5, 32.5]}}]},
-    {"id": "knot", "name": "a dry knot", "model": "lesson_knot", "spots": [{"place": {"in": "scene", "at": [21.5, 8, 30.5]}}, {"place": {"in": "scene", "at": [26.0, 8, 30.5]}}, {"place": {"in": "scene", "at": [29.5, 8, 30.5]}}]},
-    {"id": "flower", "name": "a droopy flower", "model": "lesson_flower", "spots": [{"place": {"in": "scene", "at": [29.5, 8, 27.0]}}, {"place": {"in": "scene", "at": [31.0, 8, 28.0]}}]},
-    {"id": "lantern", "name": "the old lantern", "model": "lesson_full_lantern", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 28.5]}}]},
-    {"id": "bramble", "name": "the grumpy bramble", "model": "lesson_bramble", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 33.5]}}]}
+    {"id": "branch", "name": "the big branch", "model": "lesson_branch", "spots": [{"place": {"in": "scene", "at": [19.5, 8, 32.5]}}]},
+    {"id": "bud", "name": "a round bud", "model": "lesson_bud", "spots": [{"place": {"in": "scene", "at": [21.5, 10.5, 34.5]}}, {"place": {"in": "scene", "at": [24.5, 10.5, 34.5]}}, {"place": {"in": "scene", "at": [27.5, 10.5, 34.5]}}]},
+    {"id": "knot", "name": "a dry knot", "model": "lesson_knot", "spots": [{"place": {"in": "scene", "at": [21.5, 8, 33.0]}}, {"place": {"in": "scene", "at": [26.0, 8, 33.0]}}, {"place": {"in": "scene", "at": [29.5, 8, 33.0]}}]},
+    {"id": "flower", "name": "a droopy flower", "model": "lesson_flower", "spots": [{"place": {"in": "scene", "at": [29.5, 8, 30.0]}}, {"place": {"in": "scene", "at": [31.0, 8, 30.5]}}]},
+    {"id": "lantern", "name": "the old lantern", "model": "lesson_full_lantern", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 29.5]}}]},
+    {"id": "bramble", "name": "the grumpy bramble", "model": "lesson_bramble", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 35.5]}}]}
   ],
   "talks": [
     {"id": "mood", "lines": [

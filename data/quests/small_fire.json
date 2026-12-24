@@ -9,7 +9,7 @@
   "icon": "sword_and_shield",
   "needs": {},
   "props": [
-    {"id": "rack", "name": "the Sword & Shield", "model": "lesson_take_sword", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 19.5]}}]},
+    {"id": "rack", "name": "the Sword & Shield", "model": "lesson_take_sword", "spots": [{"place": {"in": "scene", "at": [22.0, 8, 19.5]}}]},
     {"id": "log", "name": "a big log", "model": "lesson_chop_log", "spots": [{"place": {"in": "scene", "at": [29.5, 8, 21.5]}}, {"place": {"in": "scene", "at": [32.0, 8, 24.5]}}, {"place": {"in": "scene", "at": [29.5, 8, 27.5]}}]},
     {"id": "wall", "name": "a wall of twigs", "model": "lesson_twig_wall", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 29.0]}}, {"place": {"in": "scene", "at": [24.5, 8, 30.5]}}, {"place": {"in": "scene", "at": [24.5, 8, 32.0]}}]},
     {"id": "twig", "name": "a burning twig", "model": "lesson_burning_twig", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 22.5]}}]},

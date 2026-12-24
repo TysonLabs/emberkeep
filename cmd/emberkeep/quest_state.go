@@ -24,8 +24,9 @@ type questTold struct {
 	// pictures put their own.
 	book    *quest.Book
 	journal quest.Journal
-	heard   bool // a journal has come
-	entered int  // the world the props and marker are of (game.entered)
+	heard   bool    // a journal has come
+	entered int     // the world the props and marker are of (game.entered)
+	came    float64 // when they came into it, by age
 
 	marker proto.QuestMarker
 	props  map[questThing]proto.QuestProp
@@ -151,7 +152,7 @@ func (g *game) questHears(e proto.Event) bool {
 	q := &g.quests
 	if q.entered != g.entered {
 		// Another world: nothing the last one had is here.
-		q.entered = g.entered
+		q.entered, q.came = g.entered, q.age
 		q.marker, q.props = proto.QuestMarker{}, nil
 		q.trail = questTrail{}
 	}
