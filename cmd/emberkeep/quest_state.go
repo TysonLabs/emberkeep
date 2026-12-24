@@ -77,9 +77,9 @@ type questTold struct {
 	film     worldFilm    // quest_film.go
 	stands   []foundStand // and when they are looked for again
 	standsAt float64
-	dragon dragonTold // quest_dragon.go
-	cues   questCues  // quest_cues.go
-	tiptoe tiptoed    // quest_table.go
+	dragon   dragonTold // quest_dragon.go
+	cues     questCues  // quest_cues.go
+	tiptoe   tiptoed    // quest_table.go
 }
 
 // questThing names one of a quest's things.

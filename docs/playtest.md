@@ -34,6 +34,12 @@ For an evening with children and adults, take the one-page
 
 Eight quests end the story, and this version offers them all.
 
+- **Room for One More** ([what a keeper builds](quests.md#what-a-keeper-builds)). Build the playhouse, the window boxes and
+  the large chair in your own way: a hut of dirt, a cave, a tree house, something of small cubes. Does each picture under the
+  objective fill as you expect? If one stays grey, tell us what you built, with a picture of it.
+- **Watch each scene at your own house.** Does the Child come in, and does it stand in a wall? Is the Gardener clear of what
+  you built? Is the Captain's chair large enough? Take the house down before the scene and go back to it.
+- **Build with what they give**: the Library's group Gifts. Put your keepsakes on the trophy stand. Is the Captain in the chair on some evening?
 - **Follow the wool** (Who Took the Blankets?). Can a child who does not read follow
   the red thread to the well, and the ball down it? Hold the key on a tangled newt.
   Ask the giants in any order. Which excuse is the silliest?
@@ -41,14 +47,6 @@ Eight quests end the story, and this version offers them all.
   fall off on purpose. Are you back at the last lamp at once? Where did you not see the next one?
 - **Try what you got.** Look at your cape from behind, and at a friend's. Use the high
   lantern at the foot of the great stair, and the one up on the wall.
-
-- **Room for One More** ([what a keeper builds](quests.md#what-a-keeper-builds)). Build the playhouse, the window boxes and
-  the large chair in your own way: a hut of dirt, a cave, a tree house, something of small cubes. Does each picture under the
-  objective fill as you expect? If one stays grey, tell us what you built, with a picture of it.
-- **Watch each scene at your own house.** Does the Child come in, and does it stand in a wall? Is the Gardener clear of what
-  you built? Is the Captain's chair large enough? Take the house down before the scene and go back to it.
-- **Build with what they give**: the Library's group Gifts. Put your keepsakes on the trophy stand. Is the Captain in the chair on some evening?
-
 - **The Lullaby** (`-quest the_lullaby`). Ask the giants in any order. Can a child see who sings, with the sound off? Does the hum
   from the well frighten anybody? It must not.
 - **The Warm Thing Under the Mountain** (`-quest the_warm_thing`). Let a child play it with the text covered. At the dragon's arms: do they say "egg"?

@@ -19,6 +19,16 @@ import (
 // in the middle of a quest. It gives where they stand. Step 0 is just before
 // the quest: it can be taken and is not, and they stand where they stood.
 func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
+	return s.skipToStep(who, book, id, n, false)
+}
+
+// SkipToStepOfAll does it for a keeper who did every other quest too, but for
+// those that need this one: the feast of quest 25 has everybody then.
+func (s *Server) SkipToStepOfAll(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
+	return s.skipToStep(who, book, id, n, true)
+}
+
+func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all bool) (at [3]float64, err error) {
 	if who < 1 || who > len(s.players) || s.players[who-1].here {
 		return at, fmt.Errorf("server: keeper %d is not one who is away", who)
 	}
@@ -51,6 +61,13 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 				if !slices.Contains(before, b) {
 					before = append(before, b)
 				}
+			}
+		}
+	}
+	if all {
+		for _, o := range book.Quests {
+			if o != q && !slices.Contains(before, o) && !slices.Contains(book.Before(o), q) {
+				before = append(before, o)
 			}
 		}
 	}

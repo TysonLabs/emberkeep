@@ -2,7 +2,6 @@ package server
 
 import (
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -111,16 +110,17 @@ func said(k quest.Talk) (words int) {
 	return words
 }
 
-// TestWholeCareer prints how keepers grow, one alone and four together, who
+// TestWholeCareer plays the whole game from a new keeper to the feast, one
+// alone and four together, and prints how they grow: they
 // do every quest in order, and go to a dungeon only when the next one needs a
 // level. They play the first weapon of a family each, wear the best they find
 // and pick the first of each Twist.
 //
-//	EMBERKEEP_WHOLE_TABLE=1 go test ./internal/server -run TestWholeCareer -v
+//	go test ./internal/server -run TestWholeCareer -v
 func TestWholeCareer(t *testing.T) {
 	t.Parallel()
-	if os.Getenv("EMBERKEEP_WHOLE_TABLE") == "" {
-		t.Skip("set EMBERKEEP_WHOLE_TABLE=1 to print the tables")
+	if testing.Short() {
+		t.Skip("-short")
 	}
 	for _, n := range []int{1, 4} {
 		t.Run(fmt.Sprint(n), func(t *testing.T) { wholeCareer(t, n) })
@@ -226,6 +226,9 @@ func wholeCareer(t *testing.T, n int) {
 			if p.char.Has(f) {
 				own++
 			}
+		}
+		if !p.journal.Done(q.ID) {
+			t.Fatalf("%s is over, and is not done", q.ID)
 		}
 		t.Logf("| %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %s | %s |", q.Name, q.Rewards.XP, fromQuests, total(p.char), p.char.Level, p.char.Weapons[progress.SwordShield].Level, own,
 			gt.Might(p.kit, p.char, progress.SwordShield, pt).Power(), len(p.journal.Memories), runs, clock(quests), clock(guess))

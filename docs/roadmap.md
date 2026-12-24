@@ -20,7 +20,7 @@ As of 24 December 2026:
 | 2.2 | Quests 1 to 6 with Pip, the Herb Satchel, and Twists |
 | 2.3 | Mixes, the Old Keeper and Echoes |
 | 2.4 | 16 weapons, 17 mixes, and quests 7 to 17: the giants and the Odd Jobs |
-| 2.5 | Quests 18 to 25, which end the story. Their files are written, and what they need is being built ([what each lacks](quests/needs-2.5.md)) |
+| 2.5 | Quests 18 to 25, which end the story ([notes](quests/needs-2.5.md)), and the balance of weapons and XP |
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).
@@ -28,11 +28,10 @@ As of 24 December 2026:
 
 **What is next:**
 
-1. Finish quests 18 to 25, and offer them.
-2. Play all of it with people: [a playtest for a family](playtest-family.md).
+1. Play all of it with people: [a playtest for a family](playtest-family.md).
    Robots cannot say what is fun, or where a child is lost.
-3. Release 2.x after that.
-4. Then choose: seasons (milestone 9) or the dragon (milestone 12). Quests 21 to
+2. Release 2.x after that.
+3. Then choose: seasons (milestone 9) or the dragon (milestone 12). Quests 21 to
    25 lead up to the dragon.
 
 ## Milestones
@@ -48,9 +47,9 @@ As of 24 December 2026:
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Done for Season 1, but for the database: gear, backpack, materials, ember essence and fragments are saved with the world (#323). Armour does not show on the body yet (#195) |
 | 8 | A generated dungeon instance with a boss and a loot chest | Done for Season 1: three Spring dungeons laid out from data, with other rooms and props each run (#324), the Elemental's Garden with its three-phase boss (#325), and parties of up to four with downed and revive (#326) |
 | 9 | Seasons and weather | Not started |
-| 10 | Weapons with their own skills and levels, and quests | Weapons: done. 16 weapons with five skills each, eight Twists and a mastery ([skills.md](skills.md)), 17 mixes, the Old Keeper and Echoes. Quests: 1 to 17 are in the game; 18 to 25 are written and wait for their parts ([2.5](quests/needs-2.5.md)). The numbers are balanced by robots (#475, #488), not yet by people. The Keep's daily bounties are built |
+| 10 | Weapons with their own skills and levels, and quests | Weapons: done. 16 weapons with five skills each, eight Twists and a mastery ([skills.md](skills.md)), 17 mixes, the Old Keeper and Echoes. Quests: all 25 are in the game. The numbers are balanced by robots (#475, #488), not yet by people. The Keep's daily bounties are built |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
-| 12 | The dragon | Not started. Quests 21 to 25 tell why it took the fire, and are being built |
+| 12 | The dragon | Not started. Quests 21 to 25 tell why it took the fire |
 
 **Loading only the land near a player is put off too.** It was part of
 milestone 4, and moves to the server split, where it belongs: the server

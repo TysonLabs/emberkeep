@@ -13,6 +13,7 @@ say which one is fun, or whether a child sees what is going on. [A playtest for 
 | Every party of four different families calms the Elemental, the slowest in at most a quarter more time than the quickest | `TestNoPartyIsTheOnlyOne` |
 | The two Twists of a pair are within 10% of each other at their skill's job, for each of the 16 weapons | `TestTwistPairsAreBalanced` and each weapon's own balance test |
 | All 25 quests give at most a third of the XP to level 10 | `TestQuestsAreNotTheMainRoad` |
+| Robots play all 25 quests in order from a new keeper to the feast, one alone and four together, in one world | `TestWholeCareer` |
 | Who only plays quests does not beat the Elemental | `TestQuestsAloneDoNotBeatTheElemental` |
 | The harm the Codex tells is the harm in the weapon's file | `TestTheCodexTellsTheWeaponsHarm` |
 
@@ -21,7 +22,7 @@ play with are those of `data/weapons`. To print the tables again (5 minutes, the
 
 ```sh
 EMBERKEEP_WHOLE_TABLE=1 go test ./internal/server -run TestWholeTable -v
-EMBERKEEP_WHOLE_TABLE=1 go test ./internal/server -run TestWholeCareer -v
+go test ./internal/server -run TestWholeCareer -v
 ```
 
 ## Alone
@@ -125,8 +126,7 @@ Two Straws is the better with a friend near, and Hiccups alone.
 ## Quests and XP
 
 Level 10 takes 4070 XP. Quests may give a third, 1356. They gave 4640 for the first 17 alone, so a keeper could reach
-level 10 without a dungeon. Now the 17 give **1010**, and **18 to 25 may give 345 in all**. Their files say 1190
-today: the test fails when they are offered with that. A split that fits:
+level 10 without a dungeon. Now the 17 give **1010** and 18 to 25 give **345**, 1355 in all:
 
 | Quest | XP |
 |---|---|
@@ -134,7 +134,7 @@ today: the test fails when they are offered with that. A split that fits:
 | 21 Who Took the Blankets?; 22 The Careful Scratches; 23 The Lullaby | 40 each |
 | 24 The Warm Thing Under the Mountain; 25 A Seat at the Table | 75 each |
 
-A robot played all 17 in order with the Sword & Shield, and went into a dungeon whenever a quest wanted a level it did
+A robot played all 25 in order with the Sword & Shield, and went into a dungeon whenever a quest wanted a level it did
 not have. XP, level, runs and Power are measured, those of the keeper alone. **The time is a guess** in hours: the robot's own time, the
 time a new reader takes for the words, and 12 minutes for a dungeon.
 
@@ -143,24 +143,33 @@ time a new reader takes for the words, and 12 minutes for a dungeon.
 | 4. Pip's lessons | 160 | 160 | 1 | 0 | 4 | 100 | 0:11 | 0:11 |
 | 5. Better Together | 210 | 210 | 1 | 0 | 4 | 100 | 0:14 | 0:14 |
 | 6. The Very Polite Weeds | 290 | 290 | 2 | 0 | 5 | 116 | 0:22 | 0:21 |
-| 7. Slightly Overdue | 350 | 1135 | 4 | 2 | 6 | 176 | 0:51 | 0:50 |
-| 8. Hit It Until It's a Spoon | 410 | 1275 | 4 | 2 | 7 | 176 | 0:57 | 0:56 |
-| 9. Nobody Said Stop | 470 | 1335 | 4 | 2 | 8 | 176 | 1:04 | 1:03 |
-| 10. Hide and Seek Champion | 540 | 1705 | 5 | 3 | 9 | 197 | 1:21 | 1:08 |
-| 11. The Bell That Forgot Its Song | 640 | 3105 | 8 | 7 | 10 | 289 | 2:17 | 1:51 |
-| 12. The House That Went Boo | 700 | 3165 | 8 | 7 | 11 | 289 | 2:23 | 1:57 |
-| 13. Soup of the Century | 750 | 3215 | 8 | 7 | 12 | 289 | 2:28 | 2:03 |
-| 14. One Boot | 800 | 3265 | 8 | 7 | 13 | 289 | 2:34 | 2:08 |
-| 15. The Last Brick | 860 | 3325 | 8 | 7 | 14 | 289 | 2:38 | 2:12 |
-| 16. Somebody Moved the Moon | 930 | 3395 | 8 | 7 | 15 | 289 | 2:42 | 2:17 |
-| 17. The Statue Who Blinked | 1010 | 3475 | 9 | 7 | 16 | 317 | 2:47 | 2:21 |
-| Level 10 | 1010 | 4070 | 10 | 9 | 16 | 346 | 3:11 | 2:45 |
+| 7. Slightly Overdue | 350 | 1135 | 4 | 2 | 6 | 166 | 0:51 | 0:50 |
+| 8. Hit It Until It's a Spoon | 410 | 1275 | 4 | 2 | 7 | 166 | 0:57 | 0:56 |
+| 9. Nobody Said Stop | 470 | 1335 | 4 | 2 | 8 | 166 | 1:04 | 1:03 |
+| 10. Hide and Seek Champion | 540 | 1705 | 5 | 3 | 9 | 196 | 1:21 | 1:08 |
+| 11. The Bell That Forgot Its Song | 640 | 3105 | 8 | 7 | 10 | 270 | 2:17 | 1:51 |
+| 12. The House That Went Boo | 700 | 3165 | 8 | 7 | 11 | 270 | 2:23 | 1:57 |
+| 13. Soup of the Century | 750 | 3215 | 8 | 7 | 12 | 270 | 2:28 | 2:03 |
+| 14. One Boot | 800 | 3265 | 8 | 7 | 13 | 270 | 2:34 | 2:08 |
+| 15. The Last Brick | 860 | 3325 | 8 | 7 | 14 | 270 | 2:38 | 2:12 |
+| 16. Somebody Moved the Moon | 930 | 3395 | 8 | 7 | 15 | 270 | 2:43 | 2:17 |
+| 17. The Statue Who Blinked | 1010 | 3475 | 9 | 7 | 16 | 297 | 2:47 | 2:22 |
+| 18. A Playhouse, Please | 1035 | 3500 | 9 | 7 | 16 | 297 | 2:52 | 2:26 |
+| 19. Window Box Wars | 1060 | 3525 | 9 | 7 | 16 | 297 | 2:55 | 2:29 |
+| 20. A Chair for Someone Large | 1085 | 3550 | 9 | 7 | 16 | 297 | 2:58 | 2:33 |
+| 21. Who Took the Blankets? | 1125 | 3590 | 9 | 7 | 16 | 297 | 3:07 | 2:42 |
+| 22. The Careful Scratches | 1165 | 3630 | 9 | 7 | 16 | 297 | 3:11 | 2:46 |
+| 23. The Lullaby | 1205 | 3670 | 9 | 7 | 16 | 297 | 3:16 | 2:52 |
+| 24. The Warm Thing Under the Mountain | 1280 | 3745 | 9 | 7 | 16 | 297 | 3:21 | 2:57 |
+| 25. A Seat at the Table | 1355 | 3820 | 9 | 7 | 16 | 297 | 3:26 | 3:02 |
+| Level 10 | 1355 | 4070 | 10 | 8 | 16 | 325 | 3:38 | 3:14 |
 
 - As four, two dungeon runs fewer do, for each clear gives more.
 - **The long way is from quest 10 to 11:** level 8 asks for four runs, most of an hour. The Odd Jobs (12 to 17) are open
   from level 3 to 7 and fill it. Does a child know that? Ask in the playtest.
 - A keeper who never enters a dungeon is level 5 at most after all 25, and cannot calm the Elemental in ten minutes (#422).
-- Memories: 24 after quest 17.
+- Memories: 24 after quest 17, and 37 after quest 25.
+- From quest 11 on no quest asks for a dungeon again. The last 14 are 70 minutes of story, by the guess.
 
 ## Not measured
 

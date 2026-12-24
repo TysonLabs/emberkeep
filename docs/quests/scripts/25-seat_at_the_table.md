@@ -165,6 +165,10 @@ There is no other marker, and no hurry. The game waits until you sit.
 
 ## What each quest puts on the table
 
+The giants' tables are higher than a keeper, so these things stand on small tables of a keeper's height, in two rows along the
+carpet: quests 1 to 12 on the left from the door, 13 to 23 on the right. A keeper sees all of them from the door. The banner, the parade flag and the
+Guardian stand on the floor between them.
+
 Each done quest adds its thing. If it is not done, nothing is empty and nothing is said about it. The six household giants are always there.
 
 | Quest | On the table, or in the room | A line, for a keeper who goes and looks |

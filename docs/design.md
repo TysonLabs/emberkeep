@@ -476,8 +476,8 @@ Delver, Wright).
   the same day is still worth its usual XP. The day is the server
   computer's own day, as Sparring's daily cap is.
 - **Quests are not the main road** (#475). All 25 together give at most a
-  third of the XP to level 10 (1356 of 4070). The first 17 give 1010, so 18
-  to 25 may give 345. A keeper who only plays quests is level 5 at most, and
+  third of the XP to level 10 (1356 of 4070). The first 17 give 1010, and 18
+  to 25 give 345. A keeper who only plays quests is level 5 at most, and
   the Nature Elemental does not yield to them. `internal/server/whole_career_test.go`
   holds this; [Balance](balance.md) has the tables.
 - **All 16 weapons do their family's job** (#475): alone, each is within 15% of

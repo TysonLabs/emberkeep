@@ -32,7 +32,8 @@ Smaller than their scripts:
 - The giants hold no sheet and no candle: the picture of the line shows over each head as it is sung.
 - The dragon's ear does not turn for who runs. A pebble rolls, and Pip says "Shh!".
 - The Root's bark opens at once, and does not slide.
-- The tureen is pulled, not pushed, and slops nothing.
+- The tureen is pulled on a rope and slops nothing.
+- The things of the quests at the feast stand on small tables along the carpet, not on the giants' tables, where no keeper could see them.
 - A keeper has no sitting pose: they stand at their chair, and the cushion, the ring of light and the sound say that it is theirs.
 - The chairs are at the head of the hall, in a row to both sides of the Old Keeper, who sits there from step 8 on: at the tables they were inside the giants.
 

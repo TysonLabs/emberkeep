@@ -69,10 +69,15 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 	// A thing has two blocks of floor or wall each way, and each door five
 	// of wall.
 	side := max(int(math.Ceil(math.Sqrt(float64(floor)))), int(math.Ceil(2*math.Sqrt(float64(len(things)+torches))))+1, 5*doors, int(math.Ceil(math.Sqrt(float64(len(blocks)))))-2)
-	x0, y0, z0, ok := k.plot(side + 2)
+	yard := 0 // free ground before the windows, for the boxes: a hill may stand there
+	if boxes > 0 {
+		yard = 2
+	}
+	x0, y0, z0, ok := k.plot(side + 2 + yard)
 	if !ok {
 		return errNoRoom
 	}
+	z0 += yard
 	// Out of the way of the walls.
 	for !k.walk([3]float64{float64(x0) - 6, float64(y0) + 12, float64(z0) - 6}, 1) {
 		k.p.turn()
@@ -85,7 +90,7 @@ func (k *keeper) house(checks []quest.BuildCheck) error {
 	last := side + 1
 	for y := y0; y <= y0+houseHigh+3; y++ {
 		for x := x0; x <= x0+last; x++ {
-			for z := z0; z <= z0+last; z++ {
+			for z := z0 - yard; z <= z0+last; z++ {
 				k.handle(proto.Break{Cell: [3]int{x, y, z}, Size: 1})
 			}
 		}

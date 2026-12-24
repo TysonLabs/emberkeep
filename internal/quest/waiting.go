@@ -6,11 +6,9 @@ import (
 )
 
 // Waiting are the quests that are written and that the game does not offer
-// yet, as the engine lacks something they need: docs/quests/needs-2.5.md says
-// what. Whoever builds the last thing a quest needs takes its line out here,
-// and nothing else: TestAnOfferedQuestCanBePlayed says when it is too early.
-var Waiting = []string{
-}
+// yet, as the engine lacks something they need. There are none now. Whoever
+// builds the last thing a quest needs takes its line out here, and nothing else: TestAnOfferedQuestCanBePlayed says when it is too early.
+var Waiting []string
 
 // Waits says whether a quest is one of Waiting.
 func Waits(id string) bool { return slices.Contains(Waiting, id) }

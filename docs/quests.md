@@ -528,7 +528,8 @@ This is all you need to add a small quest. You write one file, and no code.
    go run ./cmd/emberkeep -quest big_spoon -quest-step 2
    ```
 
-   A step in a set piece begins by the way into it.
+   A step in a set piece begins by the way into it. `-quest-all` has every other quest done too, also the Odd Jobs that the
+   story does not need: `-quest seat_at_the_table -quest-step 5 -quest-all` is the feast with everybody and everything.
 
    For a picture of one place, `-quest-view x,y,z,x2,y2,z2` stands the keeper at
    the first three and has them look at the last three: of the step's set piece, or

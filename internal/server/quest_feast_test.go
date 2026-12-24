@@ -146,3 +146,45 @@ func TestEveryChairHasItsOwnPlace(t *testing.T) {
 		seen[by] = n
 	}
 }
+
+// Who did every quest has all the giants at the table, and a thing for each
+// quest before the story's last two.
+func TestTheFeastHasEverybodyAndEverything(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 1)
+	q := s.questBook().Quest("seat_at_the_table")
+	ann := newRobot(t, s, "Ann")
+	s.Leave(ann.who)
+	if _, err := s.SkipToStepOfAll(ann.who, s.questBook(), q.ID, q.Step("round_table")+1); err != nil {
+		t.Fatal(err)
+	}
+	ann.enter(s)
+	settle(s, 6, ann)
+	if ann.in != proto.Scene {
+		t.Fatalf("she is in world %d", ann.in)
+	}
+	for _, m := range s.hallOf(q).Cast {
+		if _, ok := ann.cast[m.Who]; !ok {
+			t.Errorf("%s is not at the feast", m.Who)
+		}
+	}
+	for _, m := range s.questBook().Cast.Members {
+		if _, ok := ann.cast[m.ID]; m.Seat > 0 && !ok {
+			t.Errorf("%s has a seat in the hall and is not at the feast", m.ID)
+		}
+	}
+	pr, _ := q.Prop("friend_glow")
+	for i, spot := range pr.Spots {
+		if _, ok := ann.props[questThing{q.ID, pr.ID, i + 1}]; !ok {
+			t.Errorf("there is nothing of %s", spot.When.Done)
+		}
+	}
+	for _, o := range s.questBook().Quests {
+		if o.ID == "the_warm_thing" || o == q {
+			continue // nobody comes to the feast without the one, and the other is the feast
+		}
+		if !slices.ContainsFunc(pr.Spots, func(p quest.Spot) bool { return p.When != nil && p.When.Done == o.ID }) {
+			t.Errorf("%s puts nothing on the table", o.ID)
+		}
+	}
+}
