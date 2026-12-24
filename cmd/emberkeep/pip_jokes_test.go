@@ -215,6 +215,7 @@ func TestNoJokeOverTheHintInTheTracker(t *testing.T) {
 	j, _ := jokebook.Built().Joke("riddle_stick")
 	g.tellJoke(j, 0)
 	g.giveHint("Look behind the bush!", "")
+	g.quests.tracked.hintFor = 1000
 	g.passJokes(nil)
 	if b := g.quests.bubbles; len(b) != 0 {
 		t.Fatalf("the joke goes on over the hint: %+v", b)
