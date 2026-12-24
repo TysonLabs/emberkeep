@@ -44,6 +44,9 @@ func (a *Animal) Hold(p *Part) Hold {
 	switch p.Role {
 	case RoleBody:
 		h.Scale = 1 - 0.25*a.Curl
+		if a.Curl >= 1 {
+			h.Scale = 0 // the ball is all round it
+		}
 	case RoleBall:
 		h.Scale = 0
 		if a.Curl > 0.05 {

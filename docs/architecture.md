@@ -1310,10 +1310,10 @@ butterflies and fireflies in the air, and fish in the ponds.
   within `hearth_blocks` (22) of a player's hearth
   (`groups_per_cell_by_hearth`). `TestAFamilyMeetsOneInItsFirstTenMinutes`
   walks a keeper about the hearth for the first ten minutes of 40 worlds:
-  a hedgehog comes within 20 blocks and into view in 37 of them, a fox in
+  a hedgehog comes within 20 blocks and into view in 35 of them, a fox in
   29, and one or the other in all 40. Over the lands of 8 other seeds, with
   20 walks each (`go test ./internal/wildlife -run FamiliesOfManyLands
-  -many-lands 8 -v`), one or the other is met every time, a hedgehog in 95%
+  -many-lands 8 -v`), one or the other is met in 95% to 100%, a hedgehog in 85%
   and a fox in 15% to 75%: a plot with few trees has few foxes.
 - **How they act.** A keeper nearer than a kind's `shy_blocks` frightens
   it. A keeper running faster than `running_blocks_s` (11; a walk is 9, a

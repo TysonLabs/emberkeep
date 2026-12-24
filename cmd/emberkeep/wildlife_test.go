@@ -97,3 +97,44 @@ func TestWildlifeGalleryLeavesWithTheLand(t *testing.T) {
 		t.Fatalf("gallery stayed after travel: %d animals, valley %p", len(w.lineup), w.valley)
 	}
 }
+
+// A hedgehog does not run, so it is heard when it rolls up: once.
+func TestAHedgehogIsHeardToRollUp(t *testing.T) {
+	w := new(world.World)
+	for x := range 96 {
+		for z := range 96 {
+			w.Set(x, 9, z, world.Grass)
+		}
+	}
+	land := wildlife.Terrain{W: w, Hearths: [][2]float64{{48, 48}}}
+	centre := [3]float64{48, 10, 48}
+	var hog *wildlife.Animal
+	var h *wildlife.Herd
+	k := wildlife.Keeper{Pos: [3]float64{1e6, 10, 1e6}}
+	for seed := uint32(1); hog == nil && seed < 50; seed++ {
+		h = wildlife.New(wildlife.Built(), seed)
+		h.SpawnPerFrame = 0
+		h.SetTime(20, true)
+		h.Update(land, centre, k, 0, 0.05)
+		for _, a := range h.Visible(centre, nil) {
+			if a.Kind.ID == "hedgehog" {
+				hog = a
+				break
+			}
+		}
+	}
+	if hog == nil {
+		t.Fatal("no hedgehog by the hearth in 50 worlds")
+	}
+	heard := &heardList{t: t, loops: map[string]string{}}
+	d := newDirector(heard)
+	s := &animalSound{pos: hog.Pos, call: 100}
+	k = wildlife.Keeper{Pos: hog.Pos}
+	for range 40 {
+		h.Update(land, centre, k, 0, 0.05)
+		d.animal(s, hog, 0.05)
+	}
+	if got := heard.take(); !hog.Curled() || len(got) != 1 || got[0] != "wildlife.hedgehog_flee" {
+		t.Fatalf("curled %v, heard %v: want it to roll up, once", hog.Curled(), got)
+	}
+}

@@ -75,7 +75,10 @@ var wildFaces = [6]struct {
 // the slabs coloured "tint".
 func partVertices(p wildlife.Part, scale float64, tint rl.Color) (pos []float32, col []uint8) {
 	size := float32(wildVoxel * scale)
-	for _, s := range p.Slabs {
+	for i, s := range p.Slabs {
+		// Each slab is a hair larger than the one before it: an eye that
+		// lies in the side of a head is seen, and does not flicker.
+		out := float32(i) * 0.005
 		c := tint
 		if r, g, b, ok := wildlife.RGB(s.Colour); ok {
 			c = rgb(r, g, b)
@@ -85,9 +88,9 @@ func partVertices(p wildlife.Part, scale float64, tint rl.Color) (pos []float32,
 		for _, f := range wildFaces {
 			for _, k := range [6]int{0, 1, 2, 0, 2, 3} {
 				for a := 0; a < 3; a++ {
-					v := lo[a]
+					v := lo[a] - out
 					if f.corners[k][a] == 1 {
-						v = hi[a]
+						v = hi[a] + out
 					}
 					// The middle of the figure is the middle of voxel 0.
 					pos = append(pos, (v-0.5-float32(p.Joint[a]))*size)
