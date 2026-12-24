@@ -221,9 +221,11 @@ func (s *Server) drowsing(t *thing) float64 {
 func (t *thing) wake(at float64) {
 	k := &t.parts
 	switch {
-	case !t.asleep(at) || at <= k.tuckAt+1e-9:
+	case !t.asleep(at):
+	case k.tuckOwn && at <= k.tuckAt+1e-9: // the vines that put its blanket on do not use a touch
+		k.tuckOwn = false
 	case k.tuck > 0: // its blanket has this one (#469: Tucked In)
-		k.tuck, k.tuckAt = k.tuck-1, at
+		k.tuck--
 	default:
 		k.sleepUntil = at
 	}

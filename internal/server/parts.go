@@ -61,7 +61,8 @@ type thingParts struct {
 	sleepFrom, sleepUntil, drowsy float64
 	sleepBy                       int       // the player whose Lullaby it is
 	tuck                          int       // how many touches a blanket still keeps off it (#469: Tucked In)
-	tuckAt, tuckedOf              float64   // a touch up to then does not count, and the sleep it was tucked in for (its sleepFrom)
+	tuckOwn                       bool      // its vines' own hit is still to be kept off, at tuckAt and no later
+	tuckAt, tuckedOf              float64   // when they came, and the sleep it was tucked in for (its sleepFrom)
 	sleepTold                     bool      // the games were told it sleeps
 	openFrom, openUntil           float64   // it glows from the Old Keeper's arrow (#485)
 	beside                        []*player // who stands against it while it is drowsy or asleep

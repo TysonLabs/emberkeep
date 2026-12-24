@@ -158,6 +158,24 @@ func TestRoomService(t *testing.T) {
 	}
 }
 
+// Room Service's reach is the whole flight to a friend, not only how far
+// apart they are across the ground: somebody on another floor gets no lid.
+func TestRoomServiceDoesNotReachAnotherFloor(t *testing.T) {
+	t.Parallel()
+	r := playMix(t)
+	who, with := r.later("room_service")
+	r.put(who, 0, 0)
+	r.put(with, 0, -2)
+	r.put(r.ann, 1, 0)
+	r.ann.pos[1] += 13
+	r.ann.health = 20
+	r.lay(with, "tea_time", r.at(0, 0))
+	r.hit(who, r.blow(who, "kitchen_storm", [3]float64{}, 0, r.now))
+	if ids, _ := r.told(r.dan); len(ids) != 0 || len(r.parts.flights) != 0 {
+		t.Errorf("mixed %v and sent %d lids to another floor", ids, len(r.parts.flights))
+	}
+}
+
 // With everybody well the pot keeps its mix, and the lids of who falls or
 // leaves come down.
 func TestRoomServiceWaitsAndEnds(t *testing.T) {
@@ -237,6 +255,22 @@ func TestTuckedIn(t *testing.T) {
 		}
 		r.put(r.ann, -4, 0)
 		pass(r.Server, 0.1)
+	}
+}
+
+// Hits from two friends may land with the same server timestamp. The vine's
+// own hit is free, but only the first of those two is kept off by the blanket.
+func TestTuckedInCountsHitsAtTheSameTime(t *testing.T) {
+	t.Parallel()
+	r := playMix(t)
+	r.tuckIn()
+	r.hurt(r.ann, r.foe, 5, r.now)
+	if !r.foe.asleep(r.now) {
+		t.Fatal("the first friend's hit woke it")
+	}
+	r.hurt(r.cat, r.foe, 5, r.now)
+	if r.foe.asleep(r.now) {
+		t.Error("two friends' hits at the same time were both kept off")
 	}
 }
 
@@ -326,5 +360,38 @@ func TestTheHerbMixesWithAStrawKeeper(t *testing.T) {
 		if ids, _ := r.told(p); !asked || len(ids) != 1 || ids[0] != id {
 			t.Errorf("%s: asked %v, mixes %v", id, asked, ids)
 		}
+	}
+}
+
+// One who is tucked in while only drowsy has the same one touch: the vine's
+// hit before it sleeps leaves nothing over.
+func TestTuckedInWhileDrowsy(t *testing.T) {
+	t.Parallel()
+	r := playMix(t)
+	who, with := r.later("tucked_in")
+	r.lay(with, "lullaby", r.at(0, 0))
+	for range 60 {
+		if r.foe.parts.sleepFrom > r.now {
+			break
+		}
+		pass(r.Server, 0.05)
+	}
+	if r.foe.parts.sleepFrom <= r.now {
+		t.Fatal("it is not drowsy")
+	}
+	r.hit(who, r.blow(who, "vine_hug", r.at(0, 0), 0, r.now))
+	if r.foe.parts.tuck == 0 {
+		t.Fatal("it is not tucked in")
+	}
+	pass(r.Server, 2.2)
+	if !r.foe.asleep(r.now) {
+		t.Fatal("it does not sleep")
+	}
+	for i, sleeps := range []bool{true, false} {
+		r.hurt(r.ann, r.foe, 5, r.now)
+		if r.foe.asleep(r.now) != sleeps {
+			t.Errorf("after hit %d it sleeps: %v", i+1, !sleeps)
+		}
+		pass(r.Server, 0.2)
 	}
 }

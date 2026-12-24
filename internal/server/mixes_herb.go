@@ -159,11 +159,12 @@ type guest struct {
 // guests gives the hurt friends a keeper can see within so many blocks, the
 // most hurt first, and after them the straw keepers, to try it on.
 func (s *Server) guests(p *player, reach float64) (out []guest) {
+	from := chest(p.pos)
 	add := func(g guest) {
-		if flat(g.at, p.pos) > reach {
+		if _, d := toward(from, g.at); d > reach {
 			return
 		}
-		if _, _, blocked := solidBetween(s.blocksOf(p.in), chest(p.pos), g.at); !blocked {
+		if _, _, blocked := solidBetween(s.blocksOf(p.in), from, g.at); !blocked {
 			out = append(out, g)
 		}
 	}
@@ -239,7 +240,7 @@ func (s *Server) tucks(p *player, b blow) {
 				with = by
 				s.mixed(m, b.cast(p), &spot{by: by}, t.pos, b.lands)
 			}
-			k.tuck, k.tuckAt, k.tuckedOf = m.Tuck.Touches, b.lands, k.sleepFrom
+			k.tuck, k.tuckOwn, k.tuckAt, k.tuckedOf = m.Tuck.Touches, true, b.lands, k.sleepFrom
 			e := areaSpot(p, b.family, b.n, 0, combat.Area{Form: combat.Circle, At: t.pos, Radius: t.girth + 0.3}, b.lands, k.sleepUntil)
 			e.Chase, e.Yaw = t.id, t.yaw
 			c := &tucked{by: p, on: t, until: k.sleepUntil}
