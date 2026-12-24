@@ -412,7 +412,7 @@ const presentTime = 1.1
 // server gives its ward to: the nearest one, or the keeper themself.
 func bellGift(g *game, e proto.Event) bool {
 	l, ok := e.(proto.LobStopped)
-	if !ok || l.Back || l.By < me || !finite3(l.Pos) {
+	if !ok || l.Back || !finite3(l.Pos) {
 		return false
 	}
 	from, _, there := g.standsAt(l.By)
@@ -436,7 +436,8 @@ func bellGift(g *game, e proto.Event) bool {
 	}
 	slices.Sort(all)
 	for _, who := range all {
-		if at, _, ok := g.standsAt(who); ok && who != l.By && dist(at, from) < best {
+		fallen := g.spar.fallenOf(who)
+		if at, _, ok := g.standsAt(who); ok && who != l.By && (fallen == nil || fallen.rising) && dist(at, from) < best {
 			to, best = who, dist(at, from)
 		}
 	}

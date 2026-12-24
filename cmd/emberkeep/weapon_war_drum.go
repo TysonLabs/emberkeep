@@ -79,8 +79,9 @@ func drumJump(g *game, in physics.Input) physics.Input {
 	}
 	now := g.sclock.server(g.now())
 	for _, s := range g.spots {
+		area := combat.Area{Form: combat.Circle, At: s.At, Radius: s.Radius}
 		if s.Family != progress.WarDrum || s.Skill != drumStomp || now < s.From || now > s.Until || spotTwist(s) != "bouncy_ground" ||
-			math.Hypot(s.At[0]-g.player.Pos[0], s.At[2]-g.player.Pos[2]) > s.Radius || math.Abs(s.At[1]-g.player.Pos[1]) > 1 {
+			!area.Inside(g.player.Pos, physics.HalfWidth) {
 			continue
 		}
 		k := combat.Of(progress.WarDrum).Twisted(progress.Twists{Picks: [progress.Perks]uint8{3: 2}}).Pick(drumStomp)

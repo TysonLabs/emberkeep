@@ -70,6 +70,19 @@ func TestAFriendsHandIsTakenWithTheKey(t *testing.T) {
 	}
 }
 
+// The server accepts a friend whose body overlaps the edge of the hand's
+// circle, so their game must offer the key there too.
+func TestStormRodSkillOffersAHandAtTheBodyEdge(t *testing.T) {
+	g, _, look := stormGame(t, "take-my-hand")
+	now := g.sclock.server(g.now())
+	hand := proto.Spot{ID: 73, Who: me + 1, Family: progress.StormRod, Skill: stormBlink, Twist: look, At: g.player.Pos, Radius: 2, From: now, Until: now + 3}
+	hand.At[0] += hand.Radius + physics.HalfWidth/2
+	g.hear([]proto.Event{hand})
+	if word, use := g.weaponUses(); word != "Take my hand!" || use == nil {
+		t.Errorf("an overlapping hand offers %q, %v", word, use != nil)
+	}
+}
+
 // Who took a hand is moved by their own game, and nobody else is.
 func TestATakenHandMovesTheFriend(t *testing.T) {
 	g, _, look := stormGame(t, "take-my-hand")
