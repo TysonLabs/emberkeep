@@ -277,8 +277,8 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 	case proto.NoteFamily:
 		a, _ := g.keeperOf(g.partyNote.who[0])
 		b, _ := g.keeperOf(g.partyNote.who[1])
-		k.Icon(x, y, 20, weaponIcon(a.Weapon), ui.Gold)
-		k.Icon(x+24, y, 20, weaponIcon(b.Weapon), ui.Gold)
+		drawWeaponIcon(k, x, y, 20, a.Weapon, ui.Gold)
+		drawWeaponIcon(k, x+24, y, 20, b.Weapon, ui.Gold)
 		k.Label(x+54, y+2, familyRefusal(a.Weapon), ui.Small, ui.Strong, ui.Cream)
 		y += 28
 	case proto.NoteStarted:
@@ -350,7 +350,7 @@ func (s *scene) drawMemberCard(r ui.Rect, m proto.PartyKeeper, same bool) {
 	}
 	k.Label(nx, r.Y+8, name, ui.Body, ui.Strong, ui.Cream)
 	if m.Weapon.Built() {
-		k.Icon(nx, r.Y+r.H-26, 18, weaponIcon(m.Weapon), ui.Gold)
+		drawWeaponIcon(k, nx, r.Y+r.H-26, 18, m.Weapon, ui.Gold)
 	}
 	words := weaponName(m.Weapon)
 	if l := gear.LineOf(m.Weapon); l >= 0 && l < gear.Cloth {
@@ -396,7 +396,7 @@ func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 		}
 		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, fadedBy(ui.Panel, 0.8), fadedBy(ui.Border, 0.8), 1)
 		if m.Weapon.Built() {
-			k.Icon(x+8, y+6, 20, weaponIcon(m.Weapon), ui.Gold)
+			drawWeaponIcon(k, x+8, y+6, 20, m.Weapon, ui.Gold)
 		}
 		k.Label(x+36, y+5, m.Name, ui.Body, ui.Strong, ink)
 		bar := ui.Rect{X: x + 36, Y: y + 5 + float32(ui.Body) + 4, W: friendBarWide, H: 8}

@@ -30,6 +30,10 @@ func (g *game) tryAim(n int) {
 	if w == nil || n < 1 || n > len(w.Skills) || !slices.Contains(bar[:], n) {
 		return // only a skill on the bar is aimed (#371)
 	}
+	if _, ok := g.fight.Pressing(n); ok {
+		g.strikeBlow(n) // a second press needs no aim (#469)
+		return
+	}
 	if _, aimed := g.fight.Aimed(); aimed != n {
 		if left, _ := g.fight.Waiting(n); left > 0 {
 			g.refused = refusal{slot: n}

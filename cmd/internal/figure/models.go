@@ -134,6 +134,10 @@ type Figure struct {
 	// Main and Off are what the character holds in its right hand and its
 	// left. Nil is an empty hand.
 	Main, Off *Item
+	// Worn is what the weapon in hand puts on the body besides, and Prop
+	// what the hands hold for the length of one skill (#469). Nil is none.
+	Worn *Outfit
+	Prop *Prop
 	// Stance and Lift place a creature that is not a person, in place of
 	// Pose: how far each bone of its rig is turned, and how high the rig's
 	// root is above the ground.
@@ -160,6 +164,11 @@ func (f *Figure) Draw() {
 		defer fadeFigure(0)
 	}
 	f.body()
+	f.DrawWorn(f.Worn)
+	if f.Prop != nil && f.Model.Kind == nil {
+		lightFigure(f.Sun)
+		part(f.Prop.mesh, f.Prop.at(f.place()))
+	}
 }
 
 // size gives the Scale and the Squash, 0 taken as 1.

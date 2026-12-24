@@ -26,11 +26,20 @@ var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt",
 // id with dashes.
 func skillFXSkills() (out []string) {
 	for _, f := range progress.AllBuilt() {
-		for _, s := range combat.Of(f).Skills[1:] {
+		for _, s := range combat.Of(f).Skills[skillFXFrom(f):] {
 			out = append(out, strings.ReplaceAll(s.ID, "_", "-"))
 		}
 	}
 	return out
+}
+
+// skillFXFrom is the first skill of a weapon with a name of its id: the first
+// four's signatures have older names.
+func skillFXFrom(f progress.Type) int {
+	if f < progress.Basics {
+		return 1
+	}
+	return 0
 }
 
 // skillFXSkill gives the family and place of the skill a -skill-fx name
@@ -39,7 +48,7 @@ func skillFXSkill(name string) (progress.Type, int, bool) {
 	id := strings.ReplaceAll(strings.TrimSuffix(name, "-cast"), "-", "_")
 	for _, f := range progress.AllBuilt() {
 		for i, s := range combat.Of(f).Skills {
-			if i > 0 && s.ID == id {
+			if i >= skillFXFrom(f) && s.ID == id {
 				return f, i + 1, true
 			}
 		}
@@ -183,6 +192,10 @@ func showSkillFX(g *game, name string) {
 // of it (its shots, its circle or strip, the hold, the ward). Meteor's
 // cast stops half way through its cast bar instead.
 func showSkillLook(g *game, f progress.Type, place int, name string, now float64, ahead func(float64) [3]float64) {
+	if f >= progress.Basics {
+		showLater(g, f, place, now) // #469
+		return
+	}
 	c := &g.progress.Character
 	c.Weapons[f].Level = progress.MaxLevel
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}

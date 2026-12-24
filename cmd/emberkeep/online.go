@@ -196,6 +196,7 @@ type other struct {
 	hit   float64
 	shape *pose.Action
 	turns turning // a Spinning Top's (#481)
+	held1 holding // a held skill's (#469)
 	// trail is the trail of their swing.
 	trail impact.Trail
 }
@@ -212,7 +213,7 @@ func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 	f := fluidity.Tuned()
 	o.skill, o.seed, o.step, o.shape = e.Skill, e.Seed, combat.StepSlash, shapeOf(s)
 	o.hit = s.Act.HitTime()
-	if e.Skill == 0 && e.Combo > combat.StepSlash {
+	if e.Skill == 0 && e.Combo > combat.StepSlash && combat.Of(e.Family).Back.Act != nil { // the sword's one clip
 		o.step, o.hit = e.Combo, f.StepHitMS(e.Combo)/1000
 		at := math.Max(0, math.Min(float64(e.At)/1000, o.hit))
 		if going, _, _, _ := o.anim.Acting(); going != nil && !combat.OnTrack(going) {
@@ -231,7 +232,8 @@ func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 		return
 	}
 	o.anim.Start(s.Act)
-	o.turns = startTurns(s) // Spinning Top (#481)
+	o.turns = startTurns(s)         // Spinning Top (#481)
+	o.held1 = startHold(s, e.Skill) // #469
 }
 
 // followTrack keeps another player's combo on its clock (#243), as the
@@ -420,6 +422,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				break
 			}
 			if s := combat.Of(e.Family).Twisted(o.twists).Blow(e.Skill, e.Combo, fluidity.Tuned()); s != nil {
+				s = pressOf(s, e) // #469
 				o.fighting, o.weapon = true, e.Family
 				o.startBlow(e, s)
 				g.previewCast(e.Who, e.Seed, e.Point, s)
@@ -433,6 +436,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
 				g.cancelBlowSpots(e.Who, e.Seed)
 				o.turns = turning{}
+				o.held1.let(&o.anim)
 				if act, _, _, since := o.anim.Acting(); act != nil && since < o.hit {
 					o.anim.Stop()
 				}
@@ -476,7 +480,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
 		default:
-			if !g.questHears(e) && !g.mixesHear(e) && !g.partsHear(e) && !g.giantHears(e) && !g.partyHears(e) && !g.dungeonHears(e) {
+			if !g.weaponHears(e) && !g.questHears(e) && !g.mixesHear(e) && !g.partsHear(e) && !g.giantHears(e) && !g.partyHears(e) && !g.dungeonHears(e) {
 				g.sparHears(e)
 			}
 		}
@@ -533,6 +537,7 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figur
 	act, _, _, was := o.anim.Acting()
 	o.anim.Advance(in, dt)
 	o.turns.pass(&o.anim)
+	o.held1.pass(&o.anim, dt)
 	now, _, _, at := o.anim.Acting()
 	o.followTrack()
 	if act == nil || now == nil || !(act.Reach > 0) || !(was < o.hit && at >= o.hit) {
@@ -578,8 +583,14 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
 		main, off := held(m, o.fighting && !g.echoing(who), o.weapon)
+		var made weaponMade
+		if c, own := carried(o.weapon, 1, &o.anim); own && (main != nil || off != nil) {
+			made, main, off = c, c.main, c.off // #469
+		}
 		body := func() *figure.Figure {
 			return &figure.Figure{
+				Worn:  made.worn,
+				Prop:  made.prop,
 				Model: m,
 				X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
 				Yaw:  float32(o.turned),

@@ -2,10 +2,12 @@ package figure
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
@@ -302,7 +304,7 @@ func TestTheBladeEdgeSign(t *testing.T) {
 // leaves BladeEdgeR at 0 at every frame, in third and in first person, so
 // every character draws what it holds with the same item, placed as
 // before (#220). The slash keys the edge since #232, and the combo's clips
-// since #243.
+// since #243. The later weapons' clips turn their own edges (#469).
 func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	models := make([]Model, len(gearSets))
 	for i := range gearSets {
@@ -311,7 +313,7 @@ func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	frames := 0
 	for _, name := range pose.MotionNames() {
 		m := pose.Motions[name]
-		if m.Act == pose.Slash || m.Act == pose.Combo || m.Act == pose.ComboBroken {
+		if m.Act == pose.Slash || m.Act == pose.Combo || m.Act == pose.ComboBroken || ofALaterWeapon(name) {
 			continue
 		}
 		n := 120
@@ -338,4 +340,15 @@ func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 		})
 	}
 	t.Logf("%d frames of %d movements, %d characters", frames, len(pose.MotionNames()), len(models))
+}
+
+// ofALaterWeapon says whether a clip or a movement is of a weapon after the
+// first four, by its name.
+func ofALaterWeapon(name string) bool {
+	for t := progress.Type(progress.Basics); t < progress.Types; t++ {
+		if strings.HasPrefix(name, strings.ReplaceAll(t.ID(), "_", "-")+"-") {
+			return true
+		}
+	}
+	return false
 }

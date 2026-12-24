@@ -19,6 +19,10 @@ type FirstPerson struct {
 	Pose      pose.Pose
 	Sun       float32
 	Main, Off *Item // what the right hand and the left hold
+	// Worn and Prop are as a Figure's: what the body wears with the weapon,
+	// where the eye sees it, and what the hands hold for one skill (#469).
+	Worn *Outfit
+	Prop *Prop
 	// The camera: where the eye is in the world, and which way it looks, in
 	// radians, as the game's camera has them (a yaw of 0 looks along +X, a
 	// positive pitch looks up).
@@ -115,6 +119,11 @@ func (f *FirstPerson) Draw() {
 	}
 	lightFigure(f.Sun)
 	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.main(), OffHand: f.gripped()}, f.Drawn)
+	f.DrawWorn(f.Worn)
+	if f.Prop != nil && !f.Build {
+		lightFigure(f.Sun)
+		part(f.Prop.mesh, f.Prop.at(placed))
+	}
 }
 
 // main gives what the right hand holds, as the pose turns it (edged).

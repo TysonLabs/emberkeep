@@ -69,7 +69,7 @@ func (f *flight) at(now float64) ([3]float64, bool) {
 // linger is how long a shot that stopped is seen where it stopped, in
 // seconds: a fire bolt's soft pop (#342) needs a little longer.
 func (f *flight) linger() float64 {
-	if f.shot.Family == progress.FireStaff {
+	if f.shot.Family == progress.FireStaff || lookAt(f.shot.Family) != nil {
 		return boltLinger
 	}
 	return 0.15
@@ -298,7 +298,7 @@ func (g *game) volleyAt(now float64) volley {
 	out.spots = append(out.spots, g.statesAt(now)...) // raised shields and wards (#371 S3)
 	out.spots = append(out.spots, g.embersAt(now)...)
 	out.spots = append(out.spots, g.pinsAt(now)...) // Snare Arrow's holds (#371 S5)
-	if s, n := g.fight.Aimed(); s != nil && s.Spot == nil && g.mode == fighting && !g.flying {
+	if s, n := g.fight.Aimed(); s != nil && (s.Spot == nil || s.Spot.Fan != nil) && g.mode == fighting && !g.flying {
 		out.spots = append(out.spots, g.aimedParts(s, n)...) // #480
 	} else if s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
 		// The circle the server will place: the weapon has the Twists (#477).
@@ -365,6 +365,9 @@ func spotTwist(s proto.Spot) string {
 }
 
 func drawSpot(s spotLook) {
+	if l := lookAt(s.family); l != nil && l.drawSpot != nil && l.drawSpot(s) {
+		return // a later weapon's own (#469)
+	}
 	if drawEmberSpot(s) {
 		return // a Twist's own shape (#482)
 	}
@@ -463,6 +466,9 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 // drawShot draws an arrow: its shaft, its tip and its feathers. A fire
 // bolt and an Ember Wave are all light, from abilities.json.
 func drawShot(s shotLook) {
+	if l := lookAt(s.family); l != nil && l.drawShot != nil && l.drawShot(s) {
+		return // a later weapon's own (#469)
+	}
 	drawEmberShot(s)
 	if s.mends || s.stuck || shotAbility(s.family, s.skill) == "" {
 		drawPlainShot(s) // #480
@@ -545,6 +551,9 @@ func spotAbility(s spotLook) string {
 	case s.family == progress.EmberCenser && s.heal:
 		return ringOfEmbers
 	}
+	if l := lookAt(s.family); l != nil {
+		return l.spot
+	}
 	return ""
 }
 
@@ -561,6 +570,9 @@ func shotAbility(f progress.Type, skill int) string {
 		return fireBolt
 	case progress.EmberCenser:
 		return emberWave
+	}
+	if l := lookAt(f); l != nil {
+		return l.shot
 	}
 	return ""
 }

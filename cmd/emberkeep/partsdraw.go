@@ -7,6 +7,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -38,7 +39,10 @@ type laidLook struct {
 	yaw    float64
 	size   [3]float64
 	pillar bool
-	what   int     // proto's Laid.What
+	what   int           // proto's Laid.What
+	of     progress.Type // whose it is, and the skill's place (#469)
+	skill  int
+	id     int
 	look   string  // the Twist it is drawn as (#481)
 	up     float64 // how high it stands now, in blocks
 	ending bool    // it goes within endingTime
@@ -58,6 +62,7 @@ type keeperLook struct {
 type mindLook struct {
 	over                   [3]float64
 	wander, drowsy, asleep bool
+	stopped                bool // it stands still for a moment (#469)
 }
 
 type puffLook struct {
@@ -84,7 +89,7 @@ func (g *game) partsAt(now float64) partsLook {
 			continue // the Old Keeper's own shield (#485, giant.go)
 		}
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
-			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, what: l.What, look: twistID(l.Type, l.Twist), up: up, ending: l.Until-now < endingTime})
+			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, what: l.What, of: l.Type, skill: l.Skill, id: l.ID, look: twistID(l.Type, l.Twist), up: up, ending: l.Until-now < endingTime})
 		}
 	}
 	for who := range g.parts.keepers {
@@ -104,8 +109,9 @@ func (g *game) partsAt(now float64) partsLook {
 		if t == nil || t.beast != nil && t.beast.fading {
 			continue
 		}
-		m := mindLook{over: t.pos, wander: now < s.until[proto.StatusWander], drowsy: now < s.until[proto.StatusDrowsy], asleep: now < s.until[proto.StatusAsleep]}
-		if !m.wander && !m.drowsy && !m.asleep {
+		m := mindLook{over: t.pos, wander: now < s.until[proto.StatusWander], drowsy: now < s.until[proto.StatusDrowsy], asleep: now < s.until[proto.StatusAsleep],
+			stopped: now < s.until[proto.StatusHeld]}
+		if !m.stopped && !m.wander && !m.drowsy && !m.asleep {
 			continue
 		}
 		tall := physics.Height
@@ -147,6 +153,13 @@ func faint(c rl.Color, alpha uint8) rl.Color { c.A = alpha; return c }
 // drawRaised draws the raised things.
 func drawRaised(p partsLook) {
 	for _, l := range p.laid {
+		if w := lookAt(l.of); w != nil && w.drawLaid != nil && w.drawLaid(l, p.now) {
+			continue // a later weapon's own (#469)
+		}
+		if l.what == proto.LaidPickup {
+			drawPickup(l, p.now)
+			continue
+		}
 		if drawTwistLaid(l, p.now) {
 			continue // #481
 		}
@@ -307,6 +320,16 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 			line(at(x-size, y+size), at(x+size, y+size), 0.05)
 			line(at(x+size, y+size), at(x-size, y-size), 0.05)
 			line(at(x-size, y-size), at(x+size, y-size), 0.05)
+		}
+		return
+	}
+	if m.stopped {
+		// Three little stars that go round over its head.
+		for i := range 3 {
+			s, c := math.Sincos(now*2.5 + float64(i)*2*math.Pi/3)
+			x, y := 0.55*c, 0.3+0.14*s
+			line(at(x-0.12, y), at(x+0.12, y), 0.045)
+			line(at(x, y-0.12), at(x, y+0.12), 0.045)
 		}
 		return
 	}
@@ -496,4 +519,14 @@ func (g *game) stateWords() (out []string) {
 		out = append(out, fmt.Sprintf("Caught %d", n))
 	}
 	return out
+}
+
+// drawPickup draws what a friend may pick up and that has no look of its own:
+// a gold ball that bobs over the ground (#469).
+func drawPickup(l laidLook, now float64) {
+	size := l.size[0] / 2
+	at := l.at
+	at[1] += size + 0.12 + 0.08*math.Sin(now*3)
+	rl.DrawSphereEx(v3(at), float32(size), 6, 8, friendGold)
+	rl.DrawSphereEx(v3([3]float64{at[0], at[1] + size*0.4, at[2]}), float32(size*0.7), 6, 8, partCream)
 }

@@ -14,7 +14,8 @@ import (
 // Drum is a beater in the hand and a drum on the belly; the Herb Satchel is
 // a trowel in the hand and a bag on the hip, with somebody in it. The Great
 // Axe and the Frost Staff are here too, as outfits that wear nothing. They
-// follow docs/storyboards. Nothing in the game refers to them yet.
+// follow docs/storyboards. A weapon's own file in cmd/emberkeep gives them to
+// the game (docs/weapons.md).
 
 // Outfit is a weapon as a keeper has it: what the right hand holds, and
 // what the body wears with it.
@@ -106,14 +107,14 @@ func (o *Outfit) Unload() {
 // wornAt gives where in the world a worn thing is.
 func (f *Figure) wornAt(w *WornItem, placed []rig.Mat) rig.Mat {
 	if !w.Hangs {
-		return placed[w.bone].Then(w.at)
+		return placed[w.bone].Then(w.atIn(&f.Pose))
 	}
 	o := placed[w.bone].Origin()
 	return rig.Shift(o[0], o[1], o[2]).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)})).Then(w.at)
 }
 
 // DrawWorn draws what an outfit adds to the body. Call it after Draw,
-// inside the 3D view.
+// inside the 3D view. Draw does it for Worn.
 func (f *Figure) DrawWorn(o *Outfit) {
 	if o == nil || f.Model.Kind != nil || f.Fade >= 1 {
 		return

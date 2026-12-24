@@ -3,6 +3,7 @@ package main
 import (
 	_ "embed"
 	"image/color"
+	"maps"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -113,7 +114,9 @@ type icons struct {
 // loadIcons loads the slot pictures. The window must be open.
 func loadIcons() icons {
 	ic := icons{byName: map[string]rl.Texture2D{}}
-	for name, png := range iconArt {
+	art := laterIcons() // #469
+	maps.Copy(art, iconArt)
+	for name, png := range art {
 		img := rl.LoadImageFromMemory(".png", png, int32(len(png)))
 		t := rl.LoadTextureFromImage(img)
 		rl.UnloadImage(img)

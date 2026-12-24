@@ -240,7 +240,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 	if b.keeper {
 		drawStar(k.Scale(), ix+icon/2, iy+icon/2, icon/2, ink)
 	} else {
-		k.Icon(ix, iy, icon, weaponIcon(b.family), ink)
+		drawWeaponIcon(k, ix, iy, icon, b.family, ink)
 	}
 	if b.more == "" {
 		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Display, ink)
@@ -374,7 +374,7 @@ func (s *scene) drawTalents(g *game) {
 		k.Box(r, ui.PanelRaised, edge, width)
 		side := min(rh-20, 48)
 		k.Box(ui.Rect{X: r.X + 8, Y: r.Y + (rh-side)/2, W: side, H: side}, ui.Panel, ui.Border, 1)
-		k.Icon(r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, weaponIcon(f), ui.Gold)
+		drawWeaponIcon(k, r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, f, ui.Gold)
 		x := r.X + 8 + side + 10
 		wide := r.X + r.W - 8 - x
 		nameW := wide

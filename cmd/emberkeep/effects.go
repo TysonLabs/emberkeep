@@ -149,6 +149,9 @@ func (g *game) swinging(a *pose.Animator, held progress.Type) bool {
 	w := combat.Of(held)
 	melee := act != nil && w != nil && act == w.Basic.Act && act.Reach > 0
 	spin := act == pose.Spin && held == progress.SwordShield
+	if lookAt(held) != nil {
+		return weaponSwings(held, a) // #469
+	}
 	return (melee || spin) && impact.TrailLays(since) && !a.Tucked()
 }
 
