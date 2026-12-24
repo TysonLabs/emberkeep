@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -66,7 +67,7 @@ func (s *Server) tellCharm(dst, src *player) {
 	if s.now >= src.charm.Until || src.charmIn != src.in {
 		return
 	}
-	if k, ok := gear.KeepsakeOf(src.charm.Keepsake); ok && (k.Use == nil || !k.Use.Party) {
+	if k, ok := gear.KeepsakeOf(src.charm.Keepsake); ok && (k.Use == nil || !k.Use.Party || slices.Contains(partyOf(src), dst)) {
 		dst.out = append(dst.out, src.charm)
 	}
 }

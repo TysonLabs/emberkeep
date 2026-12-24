@@ -94,6 +94,33 @@ func TestTheWhistleIsForTheParty(t *testing.T) {
 	}
 }
 
+// A party member who was in another world when the whistle was used sees
+// its still-live mark when they come back. A keeper outside the party does
+// not.
+func TestPartyMemberArrivingSeesTheWhistle(t *testing.T) {
+	t.Parallel()
+	s, who := partyOfN(t, 2, Config{})
+	cy := join(t, s, "Cy")
+	wear(t, s, who[0], "captains_whistle")
+	s.Handle(who[1], proto.Travel{To: proto.Workshop})
+	s.Events(who[0])
+	s.Events(who[1])
+	s.Events(cy.who)
+
+	at := s.at(who[0]).pos
+	at[0] += 20
+	s.Handle(who[0], proto.UseCharm{Keepsake: "captains_whistle", At: at})
+	s.Events(who[0])
+	s.Handle(who[1], proto.Travel{To: proto.Land})
+
+	if got := events[proto.CharmUsed](s, who[1]); len(got) != 1 || got[0].At != at || got[0].Until <= s.now {
+		t.Errorf("party member arriving heard %+v", got)
+	}
+	if got := events[proto.CharmUsed](s, cy.who); len(got) != 0 {
+		t.Errorf("keeper outside the party heard %+v", got)
+	}
+}
+
 // The Egg-Warmer mends friends near, slowly, not its wearer, and nobody in
 // a fight.
 func TestTheEggWarmerMendsFriendsOutsideAFight(t *testing.T) {
