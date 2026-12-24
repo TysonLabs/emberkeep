@@ -580,6 +580,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.UseSecret:
 		s.useSecret(p, r.ID)
 		return 0
+	case proto.Touch:
+		s.askStraw(p, r.ID) // #484
+		return 0
 	case proto.OpenChest:
 		s.openKeepChest(p, r.ID)
 		return 0

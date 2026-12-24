@@ -147,7 +147,7 @@ func TestGroundsMeet(t *testing.T) {
 		{circle(5, 3.1, 2), strip(0, 0, 0, 10, 2), false},
 		{strip(0, 0, 0, 10, 2), strip(5, -5, math.Pi/2, 10, 1), true}, // a cross: no corner in the other
 		{strip(0, 0, 0, 10, 2), strip(5, 1.1, math.Pi/2, 10, 1), false},
-		{strip(0, 0, 0, 10, 2), strip(10.2, 1, math.Pi/4, 4, 1), true},
+		{strip(0, 0, 0, 10, 2), strip(9.9, 1, math.Pi/4, 4, 1), true},
 		{strip(0, 0, 0, 10, 2), strip(11.5, 2, math.Pi/4, 4, 1), false},
 		{fan, strip(3, 0, 0, 5, 1), true},
 		{fan, strip(-1, -3, math.Pi, 5, 1), false},

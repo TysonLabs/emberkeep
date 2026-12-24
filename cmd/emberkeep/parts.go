@@ -22,6 +22,7 @@ type partsSeen struct {
 	laid    map[int]*laidSeen
 	drifts  map[int]*drift // the spots that were told a place, by ID
 	puffs   []puff
+	straws  map[int]proto.Laid // the straw keepers of the training grounds (mixes.go, #484)
 }
 
 // statesSeen is one body's states: each until a server time, and how much.

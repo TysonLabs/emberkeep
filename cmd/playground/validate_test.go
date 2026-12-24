@@ -332,6 +332,27 @@ func TestTheGearGuideMatchesOptionalNoteAndZeroEssenceCosts(t *testing.T) {
 
 // The weapons file (#321) is checked: a placed circle below the size
 // floor of skill-shot rule 4 names the file and the field.
+// The mixes are checked against the weapons of the same folder (#484).
+func TestTheMixesFileIsChecked(t *testing.T) {
+	good, weapons := shipped(t, "weapons/mixes.json"), shipped(t, "weapons/weapons.json")
+	if v := validate(dataFolder(t, map[string][]byte{"weapons/mixes.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the game's own mixes: %d checked, %q", v.checked, v.problems)
+	}
+	strong := bytes.Replace(good, []byte(`"more": 0.25`), []byte(`"more": 0.5`), 1)
+	other := bytes.Replace(weapons, []byte(`"id": "piercing_arrow"`), []byte(`"id": "big_arrow"`), 1)
+	for _, c := range []struct {
+		files map[string][]byte
+		says  string
+	}{
+		{map[string][]byte{"weapons/mixes.json": strong}, "not the power"},
+		{map[string][]byte{"weapons/mixes.json": good, "weapons/weapons.json": other}, `no skill "piercing_arrow"`},
+	} {
+		if v := validate(dataFolder(t, c.files)); len(v.problems) != 1 || !strings.Contains(v.problems[0], c.says) {
+			t.Errorf("want %q, got %q", c.says, v.problems)
+		}
+	}
+}
+
 func TestTheWeaponsFileIsChecked(t *testing.T) {
 	good := shipped(t, "weapons/weapons.json")
 	if v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": good})); len(v.problems) > 0 || v.checked != 1 {

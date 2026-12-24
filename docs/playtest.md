@@ -835,6 +835,17 @@ Also check, from 0.3.1 and 0.4.0:
   outline on the ground flashes once. Aiming and then cancelling (right
   click or Esc) gives no flash.
 
+## How to try the mixes (#484)
+
+- Go to the training grounds. Straw keepers with wide hats stand in an arc.
+  Beside one the prompt says, for example, "Tab Ask for Burning Ground".
+  Press Tab: it puts its fire down in front of itself.
+- Shoot an arrow over the fire. It comes out gold, and "Golden Arrow!" shows
+  at the top, the first time only.
+- With a friend: one puts Burning Ground down, the other stands in it and
+  uses Spin Slash. The fire winds up into a whirl. Both see the name.
+- Ask any friend who plays without mixes: nothing asked them for one.
+
 ## How to try Sparring
 
 Sparring needs version 0.5.0 or later (protocol 5), for the game and for

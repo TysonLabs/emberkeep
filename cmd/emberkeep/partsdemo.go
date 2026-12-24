@@ -103,7 +103,7 @@ func showParts(g *game, name string, now float64) bool {
 			proto.LobStopped{Thing: t, By: me, Pos: chest(7, 4), Ground: at(6, 5), At: now - 0.4},
 		})
 	default:
-		return false
+		return showMix(g, name, now, at, chest) // #484
 	}
 	return true
 }

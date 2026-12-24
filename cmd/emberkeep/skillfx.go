@@ -20,7 +20,7 @@ var skillFX string
 // first effects, then each skill of levels 2 to 8 by its id with dashes
 // (#371 S5), and Meteor's cast.
 var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"},
-	append(append(skillFXSkills(), "meteor-cast"), partsFXNames...)...)
+	append(append(skillFXSkills(), "meteor-cast"), append(partsFXNames, mixFXNames...)...)...)
 
 // skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
 // id with dashes.
@@ -55,7 +55,7 @@ func skillFXFamily(name string) (progress.Type, error) {
 	if f, _, ok := skillFXSkill(name); ok {
 		return f, nil
 	}
-	if slices.Contains(partsFXNames, name) {
+	if slices.Contains(partsFXNames, name) || slices.Contains(mixFXNames, name) {
 		return progress.SwordShield, nil
 	}
 	switch name {

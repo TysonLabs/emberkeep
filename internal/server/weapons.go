@@ -201,11 +201,15 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 // it was put, or (#371) at the user's feet as it lands, for a spot
 // at_self and a strip, which runs the way the blow faces. A spot with a
 // first harm takes it from the enemies inside at once.
-func (s *Server) place(p *player, b blow) {
+func (s *Server) place(p *player, b blow) { s.placeAt(p, b, p.pos) }
+
+// placeAt is place with the user's feet somewhere: a straw keeper does a
+// skill for a player (#484).
+func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	sp := b.skill.Spot
 	g := &spot{in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, way: b.yaw, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
 	if sp.AtSelf || sp.Strip != nil {
-		g.at = p.pos
+		g.at = feet
 	}
 	told := proto.Spot{Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly(), Twist: twistLook(b.skill)}
 	if st := sp.Strip; st != nil {

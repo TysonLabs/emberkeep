@@ -4,7 +4,6 @@ import (
 	"math"
 	"slices"
 
-	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -34,6 +33,7 @@ type mixing struct {
 	now      string       // the mix whose Spots and Shots are being told
 	casts    []*mixCast   // the casts that mixed lately
 	blankets []*blanket
+	straws   []*straw // straw.go
 }
 
 // castKey says which use of a skill something is of: the shots of one blow
@@ -135,30 +135,7 @@ func (s *Server) mixed(m *combat.Mix, k castKey, g *spot, pos [3]float64, at flo
 	}
 	c.told = append(c.told, m.ID)
 	s.tellIn(k.by.in, nil, proto.Mixed{Mix: m.ID, Who: k.by.number, With: with.number, Pos: pos, At: at})
-	s.findMix(k.by, m.ID, at)
-	if with != k.by {
-		s.findMix(with, m.ID, at)
-	}
-}
-
-// findMix puts a mix in a keeper's Codex, and tells them when it is new.
-// The first in this world to find it is kept too.
-func (s *Server) findMix(p *player, id string, at float64) {
-	k, found := p.known.Find(id)
-	if !found {
-		return
-	}
-	p.known, s.dirty = k, true
-	firsts, first := s.firsts.With(id, p.name)
-	if first = first && len(firsts) <= codex.MaxFirsts; first {
-		s.firsts = firsts
-		for _, o := range s.players {
-			if o.here {
-				o.out = append(o.out, proto.Firsts{Firsts: firsts})
-			}
-		}
-	}
-	p.out = append(p.out, proto.CodexNote{What: proto.CodexFound, Entry: id, First: first, At: at})
+	s.foundMix(k.by, with, m.ID)
 }
 
 // asMix does something whose Spots and Shots say they are a mix's.
@@ -412,17 +389,28 @@ func (s *Server) carries(f *shot, m *combat.Mix, g *spot, at float64) bool {
 func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
 	best := carryAssist
 	flatWay := math.Hypot(f.dir[0], f.dir[2])
+	var hurt [][3]float64
 	for _, o := range s.players {
-		dir, d := toward(f.pos, chest(o.pos))
+		if f.hurtFriend(o) {
+			hurt = append(hurt, chest(o.pos))
+		}
+	}
+	if f.in == proto.Grounds && s.spar == nil {
+		for _, o := range s.mixes.straws {
+			hurt = append(hurt, chest(o.said.Pos)) // a friend to try it on
+		}
+	}
+	for _, to := range hurt {
+		dir, d := toward(f.pos, to)
 		along := math.Hypot(dir[0], dir[2])
-		if !f.hurtFriend(o) || d > reach || along < 1e-9 || flatWay < 1e-9 {
+		if d > reach || along < 1e-9 || flatWay < 1e-9 {
 			continue
 		}
 		angle := math.Acos(max(-1, min(1, (dir[0]*f.dir[0]+dir[2]*f.dir[2])/along/flatWay)))
 		if angle > best {
 			continue
 		}
-		if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, chest(o.pos)); !blocked {
+		if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, to); !blocked {
 			out, best, ok = dir, angle, true
 		}
 	}

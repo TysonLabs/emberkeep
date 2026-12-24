@@ -177,6 +177,7 @@ func (s *Server) tellSleep() {
 // server's time from what it hears: so it is told, with the time, how fast
 // they run, even when that is no faster.
 func (s *Server) tellStanding(p *player) {
+	s.tellStraws(p) // #484
 	was := len(p.out)
 	for _, w := range s.parts.shown {
 		if w.in != p.in || w.spot.Until <= s.now {

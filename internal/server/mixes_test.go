@@ -522,6 +522,15 @@ func TestOneCastMixesOnce(t *testing.T) {
 	if len(r.spots) != 1 {
 		t.Fatalf("%d clouds are left, want 1", len(r.spots))
 	}
+	// Nor does a big arrow through two rains take both along.
+	o := playMix(t)
+	o.lay(o.bob, "rain_of_arrows", o.at(-5, 0))
+	o.lay(o.bob, "rain_of_arrows", o.at(4, 0))
+	o.hit(o.bob, o.blow(o.bob, "piercing_arrow", [3]float64{}, 0, o.now))
+	pass(o.Server, 0.6)
+	if ids, _ := o.told(o.dan); len(ids) != 1 || len(o.spots) != 1 {
+		t.Errorf("a big arrow through two rains: %v, %d rains left", ids, len(o.spots))
+	}
 	// And a bang that made a ring does not start a band.
 	r.strikeWith(r.ann, "shield_charge", [3]float64{})
 	if ids, _ := r.told(r.dan); !slices.Equal(ids, []string{"smoke_ring"}) {
@@ -571,13 +580,13 @@ func TestAMixIsFoundOnce(t *testing.T) {
 		p     *player
 		notes int
 		first bool
-	}{{r.ann, 1, true}, {r.cat, 1, false}, {r.bob, 0, false}} {
+	}{{r.ann, 1, true}, {r.cat, 1, true}, {r.bob, 0, false}} {
 		all := r.Events(c.p.number)
 		n := of[proto.CodexNote](all)
 		if len(n) != c.notes || c.notes > 0 && (n[0].Entry != "fire_whirl" || n[0].First != c.first || n[0].What != proto.CodexFound) {
 			t.Errorf("%s was told %+v", c.p.name, n)
 		}
-		if f := of[proto.Firsts](all); len(f) != 1 || len(f[0].Firsts) != 1 || f[0].Firsts[0].Who != "Ann" {
+		if f := of[proto.Firsts](all); len(f) != 1 || len(f[0].Firsts) != 1 || f[0].Firsts[0].Who != "Ann, with Cat" {
 			t.Errorf("%s was told the firsts %+v", c.p.name, f)
 		}
 	}
@@ -643,5 +652,82 @@ func TestNoMixHealsAndHarms(t *testing.T) {
 		if friendly == harms {
 			t.Errorf("%s: friendly %v, harms %v", m.ID, friendly, harms)
 		}
+	}
+}
+
+// The straw keepers do every first skill that lies on the ground, so one
+// player finds every mix alone; they rest between, listen only to who
+// stands by them, and stand aside in a run.
+func TestStrawKeepers(t *testing.T) {
+	t.Parallel()
+	s, who := sparGrounds(t, 2)
+	ann := s.players[who[0]-1]
+	for _, m := range combat.BuiltMixes() {
+		for _, id := range m.First.Skills {
+			f, _ := progress.TypeByID(m.First.Weapon)
+			if _, n := skillOf(t, f, id); m.Within == 0 && !s.strawHas(f, n) {
+				t.Errorf("no straw keeper does %s", id)
+			}
+		}
+	}
+	for _, o := range s.mixes.straws {
+		was := len(s.spots)
+		s.Handle(ann.number, proto.Touch{ID: o.said.ID})
+		if len(s.spots) != was {
+			t.Fatal("it listened to one who is far away")
+		}
+		sin, cos := math.Sincos(o.said.Yaw)
+		ann.pos = [3]float64{o.said.Pos[0] + 2*cos, o.said.Pos[1], o.said.Pos[2] + 2*sin}
+		for range 5 {
+			s.Handle(ann.number, proto.Touch{ID: o.said.ID})
+		}
+		if len(s.spots) != was+1 {
+			t.Errorf("%s: %d spots more, want 1", o.skill.ID, len(s.spots)-was)
+		}
+	}
+	// A splash alone, with a straw keeper's fire, and a delivery to one.
+	ann.char.Hand = progress.FireStaff
+	s.spots = nil
+	pass(s, strawRest+0.01)
+	r := &mixRun{Server: s, t: t}
+	for _, o := range s.mixes.straws {
+		if o.skill.ID == "burning_ground" {
+			ann.pos = o.said.Pos
+			s.Handle(ann.number, proto.Touch{ID: o.said.ID})
+			ann.pos = s.spots[0].at
+			s.hit(ann, r.blow(ann, "fire_ring", [3]float64{}, 0, s.now))
+		}
+	}
+	ann.char.Hand = progress.Bow
+	for _, o := range s.mixes.straws {
+		if o.skill.ID == "ring_of_embers" {
+			ann.pos = o.said.Pos
+			s.Handle(ann.number, proto.Touch{ID: o.said.ID})
+			ann.pos = s.spots[0].at
+			ann.prev = ann.pos
+			s.hit(ann, r.blow(ann, "triple_shot", [3]float64{}, o.said.Yaw+math.Pi, s.now))
+		}
+	}
+	pass(s, 0.3)
+	if ids, _ := r.told(ann); !slices.Equal(ids, []string{"puddle_jump", "special_delivery"}) {
+		t.Errorf("mixes %v", ids)
+	}
+	pass(s, strawRest+0.01)
+	s.spots = nil
+	s.Handle(who[1], proto.Spar{Act: proto.SparStart})
+	if s.spar == nil {
+		t.Fatal("no run began")
+	}
+	ann.pos = s.mixes.straws[0].said.Pos
+	s.Handle(ann.number, proto.Touch{ID: s.mixes.straws[0].said.ID})
+	if len(s.spots) != 0 {
+		t.Error("it did its skill in a run")
+	}
+	// Who comes in is told of them.
+	s.Events(who[1])
+	s.Handle(who[1], proto.Travel{To: proto.Land})
+	toGrounds(s, who[1], ringSpot(1))
+	if l := of[proto.Laid](s.Events(who[1])); len(l) != len(s.mixes.straws) || l[0].Who != 0 {
+		t.Errorf("told of %d straw keepers", len(l))
 	}
 }

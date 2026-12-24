@@ -53,6 +53,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
 | `progress/progress.json` | 2 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
 | `weapons/weapons.json` | 2 | `internal/combat` (`families.go`); its skill levels are checked against `progress/progress.json` (the folder's, else the built-in one) | "Weapon families" in [Architecture](architecture.md) |
+| `weapons/mixes.json` | 1 | `internal/combat` (`mixes.go`); its skills are checked against `weapons/weapons.json` (the folder's, else the built-in one) | "Mixes" in [Weapon skills](skills.md#mixes-484) |
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
