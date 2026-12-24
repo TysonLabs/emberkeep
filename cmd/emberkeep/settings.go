@@ -41,6 +41,9 @@ type settings struct {
 	// SeenPip says Pip has said hello to a keeper from before the lessons
 	// (#467). It is kept on this computer, as SeenSparringCard is.
 	SeenPip bool `json:"seen_pip,omitempty"`
+	// PipJokes is how often Pip tells a joke (pip_jokes.go): "some" or "off".
+	// It is left out of the file for the default, Lots.
+	PipJokes string `json:"pip_jokes,omitempty"`
 	// Effects is the effects quality: "high", "low" or "off" (#204). It is
 	// left out of the file until it is chosen; a file without it gives
 	// the default, High.
@@ -185,6 +188,8 @@ const (
 	setVoices
 	setMusic
 	setPlaces
+	// The Pip page.
+	setPipJokes
 )
 
 // onPages is where the keys are when they are on the buttons that pick
@@ -195,13 +200,14 @@ const onPages = -1
 const (
 	pageGame = iota
 	pageSound
+	pagePip // pip_jokes.go
 )
 
 // settingPages are the pages: their names and their rows.
 var settingPages = []struct {
 	name string
 	rows []settingRow
-}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}}
+}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}, pagePip: {"Pip", pipList}}
 
 // settingsView is the state of the Settings pane.
 type settingsView struct {
@@ -332,6 +338,8 @@ func choices(row int) []string {
 		return detailNames
 	case setUISize:
 		return uiSizeNames[:]
+	case setPipJokes:
+		return jokeNames
 	}
 	return []string{"Off", "On"}
 }
@@ -359,6 +367,8 @@ func (g *game) pickChoice(row, i int) {
 		g.setDetail(detailOf(i)) // Ultra to Off, as the buttons
 	case setUISize:
 		g.setUISize(uiSize(i))
+	case setPipJokes:
+		g.setJokes(i)
 	case setSound:
 		g.setSoundOn(i == 1)
 	case setAway:
@@ -386,6 +396,8 @@ func (g *game) chosen(row int) int {
 		return detailChoice(g.detailQuality())
 	case setUISize:
 		return int(g.settings.uiSize())
+	case setPipJokes:
+		return g.settings.jokes()
 	case setSound:
 		on = !g.settings.Sound.Off
 	case setAway:

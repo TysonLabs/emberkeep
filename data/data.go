@@ -154,3 +154,8 @@ var QuestProps embed.FS
 //
 //go:embed echoes/*.json
 var Echoes embed.FS
+
+// Jokes holds what Pip says by himself, jokes/pip.json. See docs/pip.md.
+//
+//go:embed jokes/*.json
+var Jokes embed.FS

@@ -1,0 +1,387 @@
+{
+  "$schema_version": 1,
+  "note": "Pip's jokes. docs/pip.md has the format, the groups and how to add one. An id is also the name of the recording: never use one again for other words.",
+  "groups": [
+    {"when": "riddle", "jokes": [
+      {"id": "riddle_stick", "text": "What is brown and sticky?", "answer": "A stick. I ate it before I could finish the joke."},
+      {"id": "riddle_towel", "text": "What gets wetter, the more it dries?", "answer": "A towel. Do not tell the newts, they think they invented it."},
+      {"id": "riddle_sponge", "text": "What is full of holes, and still holds water?", "answer": "A sponge. I have never met one, and I would like to keep it that way."},
+      {"id": "riddle_clock", "text": "What has two hands, and cannot clap?", "answer": "A clock. That is why nobody ever tells it jokes."},
+      {"id": "riddle_age", "text": "What goes up, and never comes down?", "answer": "My age. I am three hundred, and I have still only had one cake."},
+      {"id": "riddle_ajar", "text": "When is a door not a door?", "answer": "When it is a jar. I have knocked on a lot of jars since then, and nobody is ever in."},
+      {"id": "riddle_small_problem", "text": "What did the little spark say to the big fire?", "answer": "When I grow up, I want to be a problem."},
+      {"id": "riddle_root", "text": "Why did the sproutling stop in the middle of the path?", "answer": "It wanted to put down roots. We have all been there."},
+      {"id": "riddle_big_log", "text": "What did the big log say to the little log?", "answer": "Nothing. They are logs, and you need to get out more."},
+      {"id": "riddle_knock_nobody", "text": "Knock, knock. This is the bit where you say, who is there?", "answer": "Nobody! I ran away, because I am very good at this game."},
+      {"id": "riddle_giant_cold", "text": "What do you give a giant with a cold?", "answer": "Plenty of room."},
+      {"id": "riddle_giant_candle", "text": "How many giants does it take to light a candle?", "answer": "Only one. But then somebody has to find the candle."},
+      {"id": "riddle_giant_bath", "text": "What is the difference between a lake and a giant's bath?", "answer": "About four ducks."},
+      {"id": "riddle_giant_sock", "text": "What can you do with a giant's old sock?", "answer": "Put a door in it, and charge rent."},
+      {"id": "riddle_giant_fence", "text": "What time is it when a giant sits on your fence?", "answer": "Time to get a new fence. And a long ladder, so that you can tell him."},
+      {"id": "riddle_giant_top", "text": "What is the quickest way to the top of a giant?", "answer": "Ask nicely, and hold on."},
+      {"id": "riddle_move_wall", "text": "How many keepers does it take to move a wall?", "answer": "One. But it takes forty to agree where it should have gone."},
+      {"id": "riddle_many_twigs", "text": "How many sproutlings does it take to carry a log?", "answer": "Twelve. One carries it, and the others tell it how."},
+      {"id": "riddle_mushroom", "text": "Why does everybody invite the mushroom to the party?", "answer": "Because he is a fun guy. I am told it works better if you are a mushroom."},
+      {"id": "riddle_broom", "text": "Why was the broom late?", "answer": "It over-swept! I laughed so much that I singed it."},
+      {"id": "riddle_bell_stairs", "text": "What did the bell say when it fell down the stairs?", "answer": "The same thing, eleven times."},
+      {"id": "riddle_table_legs", "text": "What has four legs in the morning, and four legs at night?", "answer": "A table. It is not a very exciting life."},
+      {"id": "riddle_river", "text": "What runs all day, and never gets tired?", "answer": "A river. I do not trust it."},
+      {"id": "riddle_hedgehog_hug", "text": "What do hedgehogs say when they hug?", "answer": "Ouch. But they say it very kindly."},
+      {"id": "riddle_frog_rabbit", "text": "What do you get if you cross a frog with a rabbit?", "answer": "I do not know. It has not come down yet."},
+      {"id": "riddle_hoot", "text": "What do you call an owl who tells jokes?", "answer": "A hoot. You may laugh now, that was the end."},
+      {"id": "riddle_crow_road", "text": "Why did the crow cross the road?", "answer": "It did not. It flew over, because it is not silly."},
+      {"id": "riddle_squirrel_shop", "text": "Why does a squirrel never pay for its lunch?", "answer": "It only has acorns, and nobody can give it change."},
+      {"id": "riddle_toadstool", "text": "What does a frog like to sit on?", "answer": "A toadstool. The toad would like it back, please."},
+      {"id": "riddle_sproutling_toast", "text": "What do sproutlings put on their toast?", "answer": "Nothing. They do not have a toaster, they have me, and I said no."},
+      {"id": "riddle_stairs_up", "text": "Why can you never trust the stairs?", "answer": "They are always up to something. And on the way back, they let you down."},
+      {"id": "riddle_sword_point", "text": "What did the wall say to the sword?", "answer": "I can see your point. Now please put it away."},
+      {"id": "riddle_candle_out", "text": "One candle asked another candle, are you going out tonight?", "answer": "And the other one said, do not even joke about that."},
+      {"id": "riddle_put_out", "text": "What is the worst thing you can say to a fire?", "answer": "You look a bit put out."},
+      {"id": "riddle_catch", "text": "What is a fire's favourite game?", "answer": "Catch. Nobody ever plays it with me twice."},
+      {"id": "riddle_stumped", "text": "Why did the firewood not answer me?", "answer": "It was stumped. And then it was lunch."},
+      {"id": "riddle_palm_tree", "text": "What sort of tree fits in your hand?", "answer": "A palm tree. I needed somebody with hands to explain that one."},
+      {"id": "riddle_donkey", "text": "Which key will never open a door?", "answer": "A donkey. I tried three of them, and now I am not allowed in the stable."},
+      {"id": "riddle_comb", "text": "What has a lot of teeth, and never bites?", "answer": "A comb. I have never needed one, I am all hairstyle."},
+      {"id": "riddle_cold", "text": "What can you catch, but never throw?", "answer": "A cold. I have never had one, and you can guess why."},
+      {"id": "riddle_name", "text": "What belongs to you, but other people use it more?", "answer": "Your name. I say \"you there\", so that I do not wear it out."},
+      {"id": "riddle_hole", "text": "What gets bigger, the more you take away?", "answer": "A hole. You have made some lovely ones, and nobody is cross."},
+      {"id": "riddle_breath", "text": "What is as light as a feather, but nobody can hold it for long?", "answer": "Your breath. Please do not let it go near me."},
+      {"id": "riddle_keyhole", "text": "What goes right through a door, and never comes in?", "answer": "A keyhole. It has beautiful manners."},
+      {"id": "riddle_break_first", "text": "What do you have to break before you can use it?", "answer": "An egg. Or, if you are you, a wall."},
+      {"id": "riddle_loud_knight", "text": "What is the loudest thing a knight can wear?", "answer": "All of it."},
+      {"id": "riddle_knight_bed", "text": "Why did the knight sleep in his armour?", "answer": "He had lost the tin opener."},
+      {"id": "riddle_statues", "text": "What is a stone's favourite party game?", "answer": "Statues. They started before I was born, and nobody is out yet."},
+      {"id": "riddle_roof_floor", "text": "What did the roof say to the floor?", "answer": "I have got you covered. But you let everybody walk all over you."},
+      {"id": "riddle_window", "text": "Why did the window go to the doctor?", "answer": "It had panes. The doctor saw right through it."},
+      {"id": "riddle_ladder", "text": "What do you always find at the bottom of a ladder?", "answer": "Somebody saying, be careful."},
+      {"id": "riddle_tomorrow", "text": "What is always coming, and never gets here?", "answer": "Tomorrow. Also supper, when a grown-up says five minutes."},
+      {"id": "riddle_aah", "text": "Why do grown-ups say \"aah\" when they sit down?", "answer": "Nobody knows. I think it is how you start the chair."},
+      {"id": "riddle_otter_house", "text": "How do you know if an otter has been in your house?", "answer": "You do not. That is how good they are."},
+      {"id": "riddle_two_otters", "text": "What do you call two otters?", "answer": "One otter, and the otter. I practised that for a week."},
+      {"id": "riddle_goose_plan", "text": "How many geese does it take to make a plan?", "answer": "One. That is what worries me."},
+      {"id": "riddle_goose_letters", "text": "How do you stop a goose from reading your letters?", "answer": "You cannot. That is why I never write any down."},
+      {"id": "riddle_shovel", "text": "What is the difference between a spoon and a shovel?", "answer": "How hungry you are."},
+      {"id": "riddle_scarecrow_medal", "text": "Why did the scarecrow win a medal?", "answer": "He was outstanding in his field. He is still out there, and nobody has told him."},
+      {"id": "riddle_blue_hat", "text": "What do you get if you drop a blue hat in a red pond?", "answer": "A wet hat. Everybody thinks about it for much too long."},
+      {"id": "riddle_which_hand", "text": "Which hand is best for stirring soup?", "answer": "Neither, use a spoon. I am told that it is a rule now."},
+      {"id": "riddle_ghost_lies", "text": "Why are ghosts so bad at telling lies?", "answer": "You can see right through them. I knew who ate the biscuits."},
+      {"id": "riddle_sandwich_dark", "text": "What is the hardest part of a midnight feast?", "answer": "The crunchy bit. Always choose cheese."},
+      {"id": "riddle_two_fires", "text": "What do you get when two fires fall in love?", "answer": "A very warm wedding. I have met my match, but it did not last."}
+    ]},
+    {"when": "plain", "jokes": [
+      {"id": "plain_staring", "text": "I once had a staring contest with a candle. It melted."},
+      {"id": "plain_taller", "text": "I am much taller when nobody is looking. It is very hard to prove."},
+      {"id": "plain_everything", "text": "I know all the answers. It is the questions that keep changing."},
+      {"id": "plain_plan_you", "text": "My plan for today has three parts. Part one is you, and I have never needed the others."},
+      {"id": "plain_moon_bill", "text": "I think the moon is somebody's lantern, and they have left it on. Somebody is paying for that."},
+      {"id": "plain_secret", "text": "I have a big secret, and I cannot tell you what it is about. It is about otters."},
+      {"id": "plain_diary", "text": "I started to write down my adventures. The paper got very excited, and then there was no paper."},
+      {"id": "plain_mushroom_table", "text": "A mushroom is only a table for somebody we have not met."},
+      {"id": "plain_leap", "text": "Everybody says, look before you leap. Nobody says what to do if you are asking on the way down."},
+      {"id": "plain_puddle", "text": "I had a fight with a puddle once. We have agreed not to talk about it."},
+      {"id": "plain_king", "text": "I would make a good king. I sit down a lot, and I like it when people bring me wood."},
+      {"id": "plain_handful", "text": "Somebody told me that I am a handful. I was so proud, that is nearly a bucket."},
+      {"id": "plain_bossy", "text": "I am not bossy. I just have everybody's good ideas before they do."},
+      {"id": "plain_indoor_voice", "text": "I was told to use my indoor voice. Nobody said how big the indoors was, so I picked a castle."},
+      {"id": "plain_wall_joke", "text": "I had a very good joke about a wall. I still cannot get over it."},
+      {"id": "plain_soup_joke", "text": "I was saving a joke about soup. I left it too long, and now it has a skin on it."},
+      {"id": "plain_cloud", "text": "That cloud is following us. Walk normally, and do not say anything about its hat."},
+      {"id": "plain_money_trees", "text": "They say that money does not grow on trees. I have eaten a lot of trees, and that is true."},
+      {"id": "plain_dark", "text": "I used to be afraid of the dark. Then I noticed that it always leaves when I come in."},
+      {"id": "plain_whistle", "text": "I can whistle. But only by accident, and only when I am damp."},
+      {"id": "plain_sun_clap", "text": "The sun comes up every day, all by itself, and nobody claps. I would want clapping."},
+      {"id": "plain_lava", "text": "I had an uncle who was a volcano. He was lovely, but you never sat in the front."},
+      {"id": "plain_half", "text": "I promised to teach you half of what I know. I have just remembered that I do not know which half."}
+    ]},
+    {"when": "day", "jokes": [
+      {"id": "day_still_on", "text": "There you are! I have been up all night, being on."},
+      {"id": "day_sing", "text": "You are up! I was just about to sing, so that was very close."},
+      {"id": "day_big_day", "text": "Today is going to be a big day. It is the same size as yesterday, and yesterday was enormous."},
+      {"id": "day_left_right", "text": "First steps of the day! It goes left, then right, and after that it is all the same."},
+      {"id": "day_list", "text": "I made a list of jobs for us, and I kept it close to me. So now we have the day off."},
+      {"id": "day_as_tall", "text": "Hello again! You are exactly as tall as I left you."},
+      {"id": "day_bonfire_dream", "text": "I dreamed that I was a bonfire. Everybody had brought chairs."},
+      {"id": "day_snacks", "text": "Yesterday went very well. Today, I would like to do the same, but with snacks."},
+      {"id": "day_remember_me", "text": "Do you remember me? I am the small one with all the good ideas."}
+    ]},
+    {"when": "walk", "jokes": [
+      {"id": "walk_nearly_there", "text": "Are we nearly there? I do not know where we are going, but I would like to be nearly there."},
+      {"id": "walk_no_feet", "text": "We have walked such a long way. My feet would hurt, and that is why I never got any."},
+      {"id": "walk_count_four", "text": "I am counting your steps. We are on four, because I keep starting again."},
+      {"id": "walk_i_spy", "text": "I spy something beginning with G. It is grass, it is always grass, that is the trouble with this game."},
+      {"id": "walk_heavy_one", "text": "You do the walking, and I do the talking. I think I got the heavy one."},
+      {"id": "walk_short_cut", "text": "I know a short cut. It is longer, but it has a much better story."},
+      {"id": "walk_postcard", "text": "I would send a postcard home. But the hearth only eats them."},
+      {"id": "walk_other_side", "text": "If we keep going this way, we will come out on the other side of wherever this is."},
+      {"id": "walk_same_tree", "text": "That tree looks just like the last tree. One of them is copying."},
+      {"id": "walk_hill", "text": "Do not look now, but we are being followed by a hill."},
+      {"id": "walk_carry", "text": "I would carry you for a bit. But then who would carry me?"},
+      {"id": "walk_falling", "text": "Walking is only falling over, and then changing your mind. You are very good at it."},
+      {"id": "walk_song", "text": "I have made up a walking song. It goes on a bit, and so do we."}
+    ]},
+    {"when": "night", "jokes": [
+      {"id": "night_brought_me", "text": "It has gone dark. Do not worry, I brought me."},
+      {"id": "night_stars_spilled", "text": "Somebody has spilled the stars again. Nobody ever tidies up there."},
+      {"id": "night_trees_lean", "text": "At night, all the trees lean in a bit. I think they like my jokes."},
+      {"id": "night_moon_pyjamas", "text": "The moon is only the sun in its pyjamas."},
+      {"id": "night_dark_afraid", "text": "I am not afraid of the dark. The dark is afraid of me, and I try to be nice about it."},
+      {"id": "night_five_minutes", "text": "This is when grown-ups say, five more minutes. In the morning they look so surprised."},
+      {"id": "night_no_bed", "text": "Is it bedtime? I have not got a bed, so for me it is never bedtime."},
+      {"id": "night_wink", "text": "That star winked at me. I winked back, and now it is awkward."},
+      {"id": "night_glow", "text": "I glow in the dark. I glow in the day too, but nobody ever says so."},
+      {"id": "night_stars_out", "text": "Do the stars go out in the day, or do they stay in? I like to ask, because it matters to me."}
+    ]},
+    {"when": "hearth", "jokes": [
+      {"id": "hearth_cousin", "text": "Home! That big fire is my cousin, and she never stops talking."},
+      {"id": "hearth_jealous", "text": "This is a lovely hearth. I am not jealous, I just think that I would be taller."},
+      {"id": "hearth_sit", "text": "Sit down for a minute. A fire feels silly when nobody is looking at it."},
+      {"id": "hearth_left_on", "text": "Somebody has left the fire on! Oh, wait, that is the point of it."},
+      {"id": "hearth_advice", "text": "I asked the hearth for advice. It said crackle, and do you know, it was right."},
+      {"id": "hearth_toast", "text": "You can smell home from here. It smells like toast that somebody forgot."},
+      {"id": "hearth_small_job", "text": "I was a small spark once, and look at me now. I am still small, but I have a job."},
+      {"id": "hearth_no_place", "text": "There is no place like home. I checked all the other places, and they are somewhere else."},
+      {"id": "hearth_swept", "text": "I have swept the floor for you. I set fire to it, but it is the same thing."},
+      {"id": "hearth_good_choice", "text": "I could live here, and I do. I am so good at choosing."}
+    ]},
+    {"when": "build", "jokes": [
+      {"id": "build_wonky", "text": "That block is a bit wonky. I like it, it looks as if it has news."},
+      {"id": "build_pile", "text": "Is it a house, or is it a very careful pile?"},
+      {"id": "build_to_the_left", "text": "A little to the left. I do not know why, but somebody always says it."},
+      {"id": "build_shelf", "text": "When it is finished, can I have a room? I am small, so a shelf with a view will do."},
+      {"id": "build_supposed", "text": "Is it supposed to look like that? Good, then it is perfect."},
+      {"id": "build_two_windows", "text": "Put in a window, and we can see out. Put in two, and we can see out twice."},
+      {"id": "build_candles", "text": "I helped to build a castle once. I was in charge of the candles."},
+      {"id": "build_meant_to", "text": "If anybody asks, we meant to do that."},
+      {"id": "build_roof", "text": "Will it have a roof? I should not be rained on, it is bad for my whole personality."},
+      {"id": "build_say_hm", "text": "Every great builder steps back and says \"hm\". Go on, step back and say \"hm\"."},
+      {"id": "build_missed_a_bit", "text": "You missed a bit. I cannot see it, but there is always a bit."}
+    ]},
+    {"when": "fall", "jokes": [
+      {"id": "fall_four_out_of_ten", "text": "That was a very fast way down. I would give the landing four out of ten."},
+      {"id": "fall_stairs_hurt", "text": "You did not use the stairs. They will be so hurt."},
+      {"id": "fall_last_bit", "text": "Flying is easy. It is only the last bit that needs work."},
+      {"id": "fall_ground_hello", "text": "Did you see that? The ground came all the way up to say hello."},
+      {"id": "fall_eyes_shut", "text": "I had my eyes shut. How did we do?"},
+      {"id": "fall_style", "text": "You fell with such style. I hope the birds were taking notes."},
+      {"id": "fall_bravery", "text": "We are down! I think my bravery is still up there."},
+      {"id": "fall_ladder", "text": "Next time, we could try a ladder. I hear it is the same, but with more middle."},
+      {"id": "fall_ground_checked", "text": "Nothing is broken! I checked the ground as well."}
+    ]},
+    {"when": "won", "jokes": [
+      {"id": "won_shouting", "text": "We won! I was the one shouting, and I think that made the difference."},
+      {"id": "won_behind", "text": "Did you see me? I was behind you, being very dangerous."},
+      {"id": "won_frown", "text": "They have gone. I think it was my frown."},
+      {"id": "won_pocket", "text": "I would have helped. But somebody had to keep your pocket warm."},
+      {"id": "won_ran_out", "text": "I was counting your swings. I got to four, and then I ran out of numbers."},
+      {"id": "won_where_wanted", "text": "I had them exactly where you wanted them."},
+      {"id": "won_my_story", "text": "I am going to tell everybody how I won that fight. You can be in it."},
+      {"id": "won_interrupt", "text": "That is what happens when somebody interrupts my story. Now, where was I?"},
+      {"id": "won_teamwork", "text": "What teamwork! You did the work, and I did the team."},
+      {"id": "won_manners", "text": "They did not even say hello first. That is what I will put in my letter."}
+    ]},
+    {"when": "up", "jokes": [
+      {"id": "up_looking_at_grass", "text": "There you are! I told everybody that you were only looking at the grass."},
+      {"id": "up_second_half", "text": "Falling over is the first half. Getting up is the half with the music."},
+      {"id": "up_lie_down", "text": "You had a lie-down in the middle of a fight! I have never seen anybody so relaxed."},
+      {"id": "up_kept_place", "text": "Welcome back! I kept your place warm, and nobody else sat in it."},
+      {"id": "up_always_this_small", "text": "I was not worried. I am always this small."},
+      {"id": "up_practice", "text": "That one was only for practice. The ground says you are getting better at it."},
+      {"id": "up_sneeze", "text": "Up you get! I was knocked over by a sneeze once, so I know how it feels."},
+      {"id": "up_find_anything", "text": "Did you find anything good down there?"}
+    ]},
+    {"when": "weapon", "jokes": [
+      {"id": "weapon_pointy_end", "text": "A new one! Please keep the pointy end away from Pip."},
+      {"id": "weapon_my_face", "text": "Ooh, shiny! I can see my face in it, and I look magnificent."},
+      {"id": "weapon_from_there", "text": "What does it do? No, do not show me from there!"},
+      {"id": "weapon_jealous", "text": "The old one is going to be so jealous. Put them in different pockets."},
+      {"id": "weapon_instructions", "text": "Did it come with instructions? I am sorry, I was hungry."},
+      {"id": "weapon_good_manners", "text": "It suits you. You look like trouble with good manners."},
+      {"id": "weapon_kevin", "text": "I am going to call it Kevin. You can call it something grand when I am not listening."}
+    ]},
+    {"when": "level", "jokes": [
+      {"id": "level_more_so", "text": "You went up a level! You look exactly the same, but more so."},
+      {"id": "level_heavy", "text": "You are stronger! Quick, pick up something heavy, and look surprised."},
+      {"id": "level_taller_hat", "text": "Another level! If you go on like this, we will need a taller hat."},
+      {"id": "level_me_too", "text": "Well done! I went up a level as well, but I did it quietly."},
+      {"id": "level_the_light", "text": "You got better, and I was there. I will be telling people that it was the light."},
+      {"id": "level_gold_glow", "text": "Gold light suits you. I should know, I have worn it for three hundred years."},
+      {"id": "level_wick", "text": "I felt that one right down in my wick. I do not have a wick, that is how good it was."}
+    ]},
+    {"when": "treasure", "jokes": [
+      {"id": "treasure_act_normal", "text": "Treasure! Act normal, and start carrying."},
+      {"id": "treasure_rescue", "text": "It was in there all alone, in the dark. That is not taking, that is a rescue."},
+      {"id": "treasure_snack", "text": "Is there a snack in it? There is never a snack in it."},
+      {"id": "treasure_second_spoon", "text": "We are rich! What do rich people do, do they buy a second spoon?"},
+      {"id": "treasure_runny", "text": "Let me hold the gold! No, take it back, it has gone all runny."},
+      {"id": "treasure_finders", "text": "Finders, keepers. You are a keeper, so that is just the law."},
+      {"id": "treasure_last_map", "text": "If there is a map in there, pass it to me carefully. We do not talk about the last map."},
+      {"id": "treasure_inside", "text": "I always say, it is what is inside that counts. I was talking about boxes."}
+    ]},
+    {"when": "idle", "jokes": [
+      {"id": "idle_statues", "text": "Are we being statues? I am winning."},
+      {"id": "idle_furniture", "text": "I am only checking that you have not turned into a chair."},
+      {"id": "idle_ages", "text": "Take your time. I am three hundred, I have got ages."},
+      {"id": "idle_wood_snack", "text": "If you have gone for a snack, I would like something made of wood."},
+      {"id": "idle_exercise", "text": "I counted to four while I waited. Then I did it again, for the exercise."},
+      {"id": "idle_standing_well", "text": "You are standing so well. Not everybody could do it for this long."},
+      {"id": "idle_thinking", "text": "Are you thinking? I tried that once, and it all went up in smoke."},
+      {"id": "idle_humming", "text": "I will just hum until you come back. Hm, hm, I do not know the rest."},
+      {"id": "idle_rock", "text": "I told that rock a joke. It is still thinking about it."},
+      {"id": "idle_on_a_map", "text": "If we stay here any longer, somebody will put us on a map."},
+      {"id": "idle_just_us", "text": "This is nice. We never just stand about any more."},
+      {"id": "idle_susan", "text": "I have given all the grass names. That one is Susan, and they are all Susan."},
+      {"id": "idle_wave", "text": "Wave if you can hear me. I will wave too, but I am always doing that."}
+    ]},
+    {"when": "friend", "jokes": [
+      {"id": "friend_look_busy", "text": "Somebody is here! Quick, look as if we were doing something important."},
+      {"id": "friend_three_of_us", "text": "A friend! Now there are three of us, if you count me twice."},
+      {"id": "friend_new_to_them", "text": "Oh good, somebody new! I know a joke, and they have not heard it yet."},
+      {"id": "friend_in_charge", "text": "Welcome! Here, everybody is in charge, but mostly me."},
+      {"id": "friend_gang", "text": "Now we are a gang. Has anybody got a badge, or a bun?"},
+      {"id": "friend_carries_snacks", "text": "I like your friend already. They look like somebody who brings snacks."},
+      {"id": "friend_budget", "text": "Stand closer together, please. I am trying to warm you both, and I am on a budget."},
+      {"id": "friend_made_up", "text": "Hello! I have heard so much about you, and I made up the rest."}
+    ]},
+    {"when": "giant", "jokes": [
+      {"id": "giant_wave_match", "text": "There is our giant! I would wave, but last time they thought I was a match."},
+      {"id": "giant_gently", "text": "Do giants know that they are tall? Somebody should tell them gently."},
+      {"id": "giant_gets_up_there", "text": "Say hello from me. I have said it already, but it takes a while to get up there."},
+      {"id": "giant_cushion", "text": "Always look behind you when a giant sits down. I was very nearly a cushion."},
+      {"id": "giant_look_down", "text": "I do like giants. They look down on everybody, and they are so nice about it."}
+    ]},
+    {"when": "giant", "of": "gardener", "jokes": [
+      {"id": "giant_gardener_love_plants", "text": "I told the Gardener that I love plants. I did not say how, and it went very quiet."},
+      {"id": "giant_gardener_interrupt", "text": "The Gardener talks to the plants. It is when they answer back that I hide."}
+    ]},
+    {"when": "giant", "of": "cook", "jokes": [
+      {"id": "giant_cook_hear_soup", "text": "I can smell the Cook's soup from here. I can also hear it, and that is new."},
+      {"id": "giant_cook_taster", "text": "The Cook is looking for somebody to taste something. Remember, I am a fire, and you are busy."}
+    ]},
+    {"when": "giant", "of": "librarian", "jokes": [
+      {"id": "giant_librarian_bucket", "text": "I am allowed near the Librarian if I sit in a bucket. It is a very nice bucket."},
+      {"id": "giant_librarian_filed", "text": "The Librarian has filed me under Candles. I have written a letter, but it caught fire."}
+    ]},
+    {"when": "giant", "of": "smith", "jokes": [
+      {"id": "giant_smith_which_morning", "text": "The Smith said good morning to me. It was so loud that it was good all week."},
+      {"id": "giant_smith_warm_enough", "text": "The Smith's fire is as big as a barn. I asked it for advice, and it said, eat more."}
+    ]},
+    {"when": "giant", "of": "captain", "jokes": [
+      {"id": "giant_captain_report", "text": "The Captain asked for my report. I shouted, all quiet!"},
+      {"id": "giant_captain_wobbly", "text": "The Captain says, stand up straight. I am a flame, so wobbly is my straight."}
+    ]},
+    {"when": "giant", "of": "giant_child", "jokes": [
+      {"id": "giant_giant_child_hide_in_dark", "text": "The Child wants to play hide-and-seek. This time, I am going to hide in the dark."},
+      {"id": "giant_giant_child_looks_up", "text": "The Child is the only giant who looks up to me. I have to stand on a shelf for it."}
+    ]},
+    {"when": "giant", "of": "bell_ringer", "jokes": [
+      {"id": "giant_bell_ringer_musicians", "text": "The Bell-Ringer has a bell as big as a house. I have a small cough, so we are both musicians."},
+      {"id": "giant_bell_ringer_what_time", "text": "Ask the Bell-Ringer what time it is. Then stand well back."}
+    ]},
+    {"when": "giant", "of": "quartermaster", "jokes": [
+      {"id": "giant_quartermaster_counted_me", "text": "The Quartermaster counted me, twice. It was one both times, and I am very relieved."},
+      {"id": "giant_quartermaster_spare", "text": "The Quartermaster has a spare for everything. I asked about me, and there was a long silence."}
+    ]},
+    {"when": "giant", "of": "mason", "jokes": [
+      {"id": "giant_mason_art", "text": "The Mason looked at a wall for an hour, and then said \"mm\". That is how you know it is good."},
+      {"id": "giant_mason_biscuit", "text": "The Mason says that you must always start with something solid. I agree, so I asked for a biscuit."}
+    ]},
+    {"when": "giant", "of": "stargazer", "jokes": [
+      {"id": "giant_stargazer_my_star", "text": "The Stargazer knows the name of every star. I asked about mine, and it is \"mind the papers\"."},
+      {"id": "giant_stargazer_look_down", "text": "The Stargazer never looks down. I have been waving since spring."}
+    ]},
+    {"when": "giant", "of": "old_keeper", "jokes": [
+      {"id": "giant_old_keeper_one_person", "text": "The Old Keeper says hardly anything. I say nearly everything, so together we are just right."},
+      {"id": "giant_old_keeper_nod", "text": "If the Old Keeper nods, that is a speech. If he nods twice, that is a party."}
+    ]},
+    {"when": "animal", "of": "rabbit", "jokes": [
+      {"id": "animal_rabbit_walking", "text": "Look, a rabbit! It hops, because nobody has told it about walking."},
+      {"id": "animal_rabbit_ears", "text": "Rabbits have such long ears. That is so they can hear the same joke twice."},
+      {"id": "animal_rabbit_carrot", "text": "A rabbit! Do not say carrot, or we will be here all day."}
+    ]},
+    {"when": "animal", "of": "squirrel", "jokes": [
+      {"id": "animal_squirrel_good_news", "text": "A squirrel is only a mouse that has had good news."},
+      {"id": "animal_squirrel_hidden_lunch", "text": "That squirrel has hidden its lunch, and forgotten where. I do that with my temper."},
+      {"id": "animal_squirrel_nut", "text": "It is looking at me as if I were a nut. It is not the first."}
+    ]},
+    {"when": "animal", "of": "deer", "jokes": [
+      {"id": "animal_deer_hello_deer", "text": "Hello, deer! It does not know that is a joke, it just thinks I am friendly."},
+      {"id": "animal_deer_act_natural", "text": "I told that deer to act natural. Look at it go!"},
+      {"id": "animal_deer_tiptoe", "text": "A deer walks about on tiptoe all day long. I think it broke something, and nobody knows yet."}
+    ]},
+    {"when": "animal", "of": "frog", "jokes": [
+      {"id": "animal_frog_jump", "text": "A frog is mostly a jump, with a face on the front."},
+      {"id": "animal_frog_pond", "text": "That frog said ribbit. I said yes, to be polite, and now I think I have bought a pond."},
+      {"id": "animal_frog_race", "text": "Never race a frog. They cheat, they go over the top."}
+    ]},
+    {"when": "animal", "of": "songbird", "jokes": [
+      {"id": "animal_songbird_one_song", "text": "That bird only knows one song. It has decided that one is plenty."},
+      {"id": "animal_songbird_packed", "text": "I sang with a bird once. It packed a bag."},
+      {"id": "animal_songbird_tweet", "text": "Tweet, it says. I could not have put it better."}
+    ]},
+    {"when": "animal", "of": "crow", "jokes": [
+      {"id": "animal_crow_rent", "text": "That crow looks as if it has come about the rent."},
+      {"id": "animal_crow_face", "text": "A crow never forgets a face. That is why I keep changing mine."},
+      {"id": "animal_crow_caw", "text": "It said caw. I said, cause of what, and now neither of us knows."}
+    ]},
+    {"when": "animal", "of": "owl", "jokes": [
+      {"id": "animal_owl_who", "text": "The owl asked me, who? I told it everything, and it only asked again."},
+      {"id": "animal_owl_wise", "text": "Owls look clever because they hardly ever talk. I could do that, but I will not."},
+      {"id": "animal_owl_too_wit", "text": "That owl is awake all night, and looks surprised about it. I know a few parents like that."}
+    ]},
+    {"when": "animal", "of": "butterfly", "jokes": [
+      {"id": "animal_butterfly_question", "text": "That butterfly flies as if somebody keeps changing the question."},
+      {"id": "animal_butterfly_neither", "text": "Butter, and a fly. Neither of them had anything to do with it."},
+      {"id": "animal_butterfly_caterpillar", "text": "That used to be a caterpillar, and I used to be a spark. You never can tell about small people."}
+    ]},
+    {"when": "animal", "of": "firefly", "jokes": [
+      {"id": "animal_firefly_professional", "text": "Fireflies go on, off, on, off. I stay on, because I am a professional."},
+      {"id": "animal_firefly_one_of_us", "text": "A firefly! It is one of us, say something bright."},
+      {"id": "animal_firefly_fly_too", "text": "That one is a fire, and it can fly. I am only a fire, and I am being very grown-up about it."}
+    ]},
+    {"when": "animal", "of": "fish", "jokes": [
+      {"id": "animal_fish_nod", "text": "A fish! We could never be friends, but we can nod."},
+      {"id": "animal_fish_soaking", "text": "Fish never shut the door behind them. Look at it in there, everything is soaking!"},
+      {"id": "animal_fish_dry", "text": "That fish swims all day long, and it is never dry. I would not last a minute."}
+    ]},
+    {"when": "animal", "of": "hedgehog", "jokes": [
+      {"id": "animal_hedgehog_hairbrush", "text": "A hedgehog! That is a hairbrush that went out to see the world."},
+      {"id": "animal_hedgehog_closed", "text": "It has rolled up into a ball. It is not shy, it is closed."},
+      {"id": "animal_hedgehog_over_here", "text": "Always be kind to a hedgehog. And be kind from over here."}
+    ]},
+    {"when": "animal", "of": "fox", "jokes": [
+      {"id": "animal_fox_colour", "text": "A fox! It is the same colour as me, so it must be clever."},
+      {"id": "animal_fox_followed", "text": "That fox has a very big tail. From the front, it looks as if it is being followed."},
+      {"id": "animal_fox_up_to", "text": "That fox is up to something. I would like to be asked."}
+    ]},
+    {"when": "ward", "of": "Garden Ward", "jokes": [
+      {"id": "ward_garden_ward_haircut", "text": "These hedges need a haircut. I could do it, but only once."},
+      {"id": "ward_garden_ward_bee", "text": "The flowers here are as big as houses. I would not like to meet the bee."},
+      {"id": "ward_garden_ward_mow", "text": "Somebody has to cut all this grass. Quick, look like a visitor."}
+    ]},
+    {"when": "ward", "of": "Barracks Ward", "jokes": [
+      {"id": "ward_barracks_ward_crumb", "text": "Everything in here is in a straight line. I feel like a crumb."},
+      {"id": "ward_barracks_ward_teaspoon", "text": "All the soldiers lived here. Ninety beds, and I bet you there was one teaspoon."},
+      {"id": "ward_barracks_ward_bed_made", "text": "Look how neatly the beds are made. Somebody was told twice."}
+    ]},
+    {"when": "ward", "of": "Library Ward", "jokes": [
+      {"id": "ward_library_ward_quiet_crackle", "text": "This is the Library. I am using my quiet crackle."},
+      {"id": "ward_library_ward_good_story", "text": "I love a good book. It never ends well, but it is lovely while it lasts."},
+      {"id": "ward_library_ward_under_p", "text": "So many books, and not one about me! I looked under P, and under Magnificent."}
+    ]},
+    {"when": "ward", "of": "Forge Ward", "jokes": [
+      {"id": "ward_forge_ward_coats", "text": "At last, a place that is warm enough! Everybody else may take off their coats."},
+      {"id": "ward_forge_ward_family", "text": "My whole family worked in the Forge. They were lovely, but a bit hot-headed."},
+      {"id": "ward_forge_ward_do_not_touch", "text": "If it glows in here, do not touch it. That goes for me as well."}
+    ]},
+    {"when": "ward", "of": "Middle Ward", "jokes": [
+      {"id": "ward_middle_ward_stairs_price", "text": "There is more stair than floor in here. Somebody got a very good price on stairs."},
+      {"id": "ward_middle_ward_in_the_middle", "text": "We are in the middle of things! I have always wanted to say that, and be right."},
+      {"id": "ward_middle_ward_lunch", "text": "This is the Middle Ward. It is just as far from lunch as it is from supper."}
+    ]},
+    {"when": "ward", "of": "Spire Court", "jokes": [
+      {"id": "ward_spire_court_forgot_to_stop", "text": "That Spire is so tall. I think they just forgot to stop."},
+      {"id": "ward_spire_court_thursday", "text": "Look how high it is! If you shout up, the answer comes back on Thursday."},
+      {"id": "ward_spire_court_dusting", "text": "Imagine having to dust that. You would start as a child, and finish as a legend."}
+    ]}
+  ]
+}
