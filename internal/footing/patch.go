@@ -408,6 +408,7 @@ func (p *Patch) Cut(shape []Point, lift float64, give func(piece [][3]float64)) 
 			}
 		}
 	}
+	most := alongMost(shape)
 	for i := range p.risers {
 		r := &p.risers[i]
 		a, b := 0, 1 // the way it runs, and across it
@@ -419,7 +420,7 @@ func (p *Patch) Cut(shape []Point, lift float64, give func(piece [][3]float64)) 
 		}
 		from, to, ok := across(shape, a, b, r.at)
 		from, to = max(from, r.from), min(to, r.to)
-		if !ok || from >= to {
+		if !ok || from >= to || to-from > most {
 			continue
 		}
 		at := func(along, off, y float64) [3]float64 {
@@ -432,6 +433,24 @@ func (p *Patch) Cut(shape []Point, lift float64, give func(piece [][3]float64)) 
 		p.out = append(p.out[:0], at(from, foot, r.lo+lift), at(to, foot, r.lo+lift), at(to, 0, r.hi+lift), at(from, 0, r.hi+lift))
 		give(p.out)
 	}
+}
+
+// alongMost gives how much of a step's side a shape may paint. A line, as
+// an outline is, goes down a step that it crosses. One that runs along the
+// step would paint its whole side, so it stays off it: the shape's fill is
+// there.
+func alongMost(shape []Point) float64 {
+	const line = 0.15 // the widest that is a line, in blocks
+	area, round := 0.0, 0.0
+	for i, a := range shape {
+		b := shape[(i+1)%len(shape)]
+		area += a[0]*b[1] - b[0]*a[1]
+		round += math.Hypot(b[0]-a[0], b[1]-a[1])
+	}
+	if wide := math.Abs(area) / round; wide < line {
+		return 4 * wide
+	}
+	return math.Inf(1)
 }
 
 // across gives where a convex shape crosses the line where its b is at:

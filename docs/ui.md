@@ -1128,7 +1128,9 @@ feet are at most 3 blocks above or below the shape's ground under it.
 (`footing.Patch.Cut`) and each is laid on its part, so the fill, stripes,
 edge and signs are the same as on flat ground, seen from above. The side
 of a step is painted when it is at most 1.25 blocks high; the side of a
-higher one stays bare, so a shape does not hang on a wall. Fine detail
+higher one stays bare, so a shape does not hang on a wall. An outline
+goes down a side that it crosses, and stays off one that it runs along,
+where it would paint the whole side as an edge. Fine detail
 (3 cm) stands out of a block by at most an eighth, and is drawn over the
 shape where it does. On ground at one height nothing is cut. The game
 keeps each shape's ground until the land or the shape changes

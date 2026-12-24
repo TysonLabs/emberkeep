@@ -352,3 +352,35 @@ func BenchmarkCutCircle(b *testing.B) {
 		p.Cut(o, 0.05, func([][3]float64) {})
 	}
 }
+
+// An outline goes down a step it crosses as a line. One that runs along a
+// step does not paint its whole side.
+func TestAnOutlineIsALineOnAStep(t *testing.T) {
+	w := land(func(x, z int) int {
+		if x >= 52 {
+			return 11
+		}
+		return 10
+	})
+	p := Lay(w, [3]float64{50.5, 10, 50.5}, Point{45, 45}, Point{56, 56})
+	sides := func(x0, z0, x1, z1 float64) (n int) {
+		p.Cut([]Point{{x0, z0}, {x1, z0}, {x1, z1}, {x0, z1}}, 0.05, func(piece [][3]float64) {
+			for _, q := range piece {
+				if q[1] != piece[0][1] {
+					n++
+					break
+				}
+			}
+		})
+		return n
+	}
+	if n := sides(50, 50, 54, 50.06); n != 1 {
+		t.Errorf("a line over the step has %d pieces on its side, want 1", n)
+	}
+	if n := sides(51.97, 48, 52.03, 53); n != 0 {
+		t.Errorf("a line along the step has %d pieces on its side, want none", n)
+	}
+	if n := sides(50, 48, 54, 53); n == 0 {
+		t.Error("a fill does not go down the step's side")
+	}
+}
