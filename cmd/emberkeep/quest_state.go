@@ -48,6 +48,8 @@ type questTold struct {
 	// calmIn is how long until the keeper has been unhurt long enough for a
 	// talk.
 	calmIn float64
+	// spaceKept says Space is still down from a talk (keepSpace).
+	spaceKept bool
 
 	// done is the objective that was just done, shown with its tick for
 	// doneLeft seconds more, before the next one.
@@ -371,6 +373,7 @@ func (g *game) questModal() bool { return g.talkOpen() || g.rewardOpen() }
 // questKey is what the keys asked of a talk or of the end of a quest.
 type questKey struct {
 	next, more bool
+	space      bool // next was Space, which was a jump until just now
 	hold       bool // take the new weapon in hand
 	answer     int  // 1 to 6, 0 for none
 }
@@ -381,10 +384,21 @@ func (g *game) pressQuest(k questKey) {
 	case g.talkOpen():
 		g.pressTalk(k)
 	case g.rewardOpen() && k.next:
+		if k.space && g.quests.rewardPage == 0 && g.quests.rewardAge < spaceGrace {
+			return // it was to be a jump
+		}
 		g.closeReward()
 	case g.rewardOpen() && k.hold:
 		g.holdReward()
 	}
+}
+
+// keepSpace keeps Space from the body for as long as it is held after it was
+// down in a talk or at the end of a quest: the press that ended the talk is
+// not also a jump, a way up in the air or a stroke in the water. It is asked
+// each frame, before the keys are read.
+func (g *game) keepSpace(down bool) {
+	g.quests.spaceKept = down && (g.quests.spaceKept || g.questModal())
 }
 
 // questBack is Esc in a talk or at the end of a quest.

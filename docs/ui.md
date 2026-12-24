@@ -2341,13 +2341,19 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   no key: beside its place it is there.
 - **A talk** is a panel at the foot of the screen: the face of the one who
   talks, drawn from their figure, their name, and one line of words at a
-  time. Next (Enter), "Tell me more" (M) when there is more to
+  time. Next (Space; Enter does it too, and the button says Space), "Tell me more" (M) when there is more to
   tell, Skip (Esc), and up to six answers, each a big button with its number
   key. The mouse is free while it is open, and the next click after it is not
   a blow. Everyone reads at their own speed: nobody else waits. A talk that
-  opens in a fight waits until the fight is over.
+  opens in a fight waits until the keeper was not hurt for 4 seconds. While one is open
+  the creatures leave them alone ([Quests](quests.md#how-the-server-plays-a-quest)).
+- **Space in a talk** goes on and does nothing else. It never gives an answer: those have
+  their number keys. It does not count for 0.3 seconds after a line, a pause or a page
+  begins, so that a double press skips nothing, nor for 0.7 seconds after a talk or a reward opens, for one who was
+  jumping. The Space that ends a talk is not a jump, a way up in flight or a stroke in water until
+  it was let go (`keepSpace`). The foot of the quest book names the key.
 - **In a talk** (`quest_people.go`): a pause shows gold dots in place of the words
-  and no buttons, and Enter goes on. "from far off" stands beside the name of one who
+  and no buttons, and Space goes on. "from far off" stands beside the name of one who
   calls from the other end of the Keep. A small picture may show at the right
   edge for 4 seconds with a sound from far away. After hint 2 the first answer
   has a bright frame. In a party what each friend answered is a row of chips at
@@ -2374,7 +2380,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   what it does, the XP and Ember Essence, the new Memories, and who came to
   the Great Hall. **Each thing given has a page of its own**: the weapon, then the
   keepsake, by its own picture, with "Press I after this, and wear it!", then what is there for good.
-  "And there is more!" goes on, and "Hooray!" (Enter) closes the last. On a weapon's
+  "And there is more!" goes on, and "Hooray!" closes the last, both with Space (or Enter). On a weapon's
   page "Hold it now" (`U`) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the

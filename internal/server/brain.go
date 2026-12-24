@@ -238,6 +238,11 @@ func (s *Server) thinkRun(r *run) {
 			b.at = s.now
 			continue
 		}
+		if s.waits(r) { // for the talk to be over (#501)
+			s.waitOn(t)
+			b.at = s.now
+			continue
+		}
 		if b.attack != nil {
 			s.follow(t)
 		}

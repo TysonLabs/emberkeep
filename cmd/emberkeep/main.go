@@ -969,6 +969,9 @@ func (g *game) wantsMouse(toggled, altHeld bool) bool {
 
 // controlHelp is the first line of the debug help for the current view.
 func (g *game) controlHelp() string {
+	if g.questModal() {
+		return "Space go on   M tell me more   1-6 answer   Esc skip"
+	}
 	if g.flying {
 		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
@@ -1042,7 +1045,11 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		if fast {
 			step *= fastMultiplier
 		}
-		g.cam.Move(forward*step, right*step, axis(rl.KeySpace, rl.KeyLeftShift)*step)
+		up := axis(rl.KeySpace, rl.KeyLeftShift)
+		if g.quests.spaceKept {
+			up = min(up, 0) // it is still down from a talk
+		}
+		g.cam.Move(forward*step, right*step, up*step)
 		return
 	}
 
@@ -1065,7 +1072,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Forward: float64(forward),
 		Right:   float64(right),
 		Yaw:     float64(g.facing),
-		Jump:    rl.IsKeyDown(rl.KeySpace) && !g.quietStep(), // quest_table.go
+		Jump:    g.spaceDown() && !g.quietStep(), // quest_table.go
 		Sprint:  fast,
 		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
 	}
@@ -2155,6 +2162,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" {
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
+			g.keepSpace(rl.IsKeyDown(rl.KeySpace)) // #500: before a talk reads it
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
 			} else if g.dungeonModal() && !g.menu.open && g.rpg.open == rpgNone {
