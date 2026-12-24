@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 )
 
@@ -315,6 +316,12 @@ func (b *Book) CheckStages(dir string) (errs []error) {
 			}
 			if stage != nil {
 				for _, d := range stage.Doors {
+					if d.Turn > 0 {
+						if !slices.ContainsFunc(q.Steps, func(s Step) bool { return s.Scene != nil && s.Scene.ID == id && len(s.Scene.Turns()) >= d.Turn }) {
+							bad("the scene %s has a door that opens after turn %d, and the quest has fewer", id, d.Turn)
+						}
+						continue
+					}
 					if p, ok := q.Prop(d.Prop); !ok || d.Spot > len(p.Spots) {
 						bad("the scene %s has a door that opens by %s_%d, and the quest has none", id, d.Prop, d.Spot)
 					}

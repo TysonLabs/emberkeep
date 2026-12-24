@@ -204,6 +204,9 @@ func foes(f *faults, at string, fs []Foe) {
 		if !(e.Tough >= 0 && e.Tough <= maxTough) {
 			f.bad(at+".tough", "%v is not from 0 to %d", e.Tough, maxTough)
 		}
+		if !(e.Barks >= 0 && e.Barks <= maxBarks) {
+			f.bad(at+".barks", "%v is not from 0 to %d", e.Barks, maxBarks)
+		}
 	}
 }
 

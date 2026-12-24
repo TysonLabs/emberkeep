@@ -1,6 +1,7 @@
 package server
 
 import (
+	"maps"
 	"math"
 	"slices"
 
@@ -59,6 +60,12 @@ func (s *Server) mirrors(p *player, v questView) {
 	m := p.moreOf(v)
 	if m.aims == nil {
 		m.aims = map[int]float64{}
+		for _, o := range partyOf(p) { // who comes later finds them as they stand
+			if o != p && o.here && o.in == p.in && o.looksAt(v) && o.q.more.key == v.key() && len(o.q.more.aims) > 0 {
+				m.aims = maps.Clone(o.q.more.aims)
+				break
+			}
+		}
 	}
 	for n := 1; n <= v.s.Use.Mirrors; n++ {
 		_, set := m.aims[n]
@@ -149,7 +156,8 @@ func (s *Server) turnMirror(p *player, v questView, r proto.PropAct) bool {
 	p.q.idle = 0
 	for _, o := range partyOf(p) {
 		if s.shares(p, o, v) && o.looksAt(v) {
-			if om := o.moreOf(v); om.aims != nil {
+			// One that passes the ray on for them stays.
+			if om := o.moreOf(v); om.aims != nil && !s.passesOn(o, v, r.Spot) {
 				om.aims[r.Spot] = aim
 			}
 		}

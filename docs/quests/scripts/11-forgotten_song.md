@@ -114,14 +114,15 @@ The card with three shapes appears: a blue square, a white circle, a gold star. 
 ### 7. The Spire
 
 - **Kind:** `scene` · **Icon:** `spire_climb` · **Where:** from the Bell-Ringer's brazier, into the Spire
-- **Objective:** Climb the Spire to the great bell.
+- **Objective:** Calm all 7 beasts on the way up.
 - **What happens:** the Bell-Ringer lifts you to a small door. Inside, a stair winds up round a rope as thick as a tree. Three landings. On each, creatures have hung up a small sign with a sleeping
   face. They have had three hundred quiet years and would like some more. They throw pillows first, and then themselves. Beaten, they go downstairs, dragging a blanket corner.
+  They have put boards round the foot of the next stair, too. The boards are gone as the last of a landing goes, so nobody runs past them.
 
 > **Pip:** They live next to a bell that never rings. It is the best flat in the Keep.
 
-- **Hint 1:** "Keep going round and up."
-- **Hint 2:** "That way! Follow the rope." Embers lie on the steps, and the creatures on the next landing are yawning.
+- **Hint 1:** "The stair opens when this floor is calm."
+- **Hint 2:** "They are up there! Calm them, then climb on." The mark is on the landing of those who are left.
 
 ### 8. The sock
 

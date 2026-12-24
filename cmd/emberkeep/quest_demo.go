@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -271,9 +271,9 @@ func showQuestScreen(g *game, what string) error {
 	case "pin": // no way there: the pin over it, and no lights
 		mark([3]float64{p[0] + 60*float64(fx)/long, p[1] + 60, p[2] + 60*float64(fz)/long})
 		settle()
-	case "done", "weapon":
+	case "done", "weapon", "keepsake":
 		id, t := "sleepy_garden", progress.NoWeapon
-		if what == "weapon" {
+		if what != "done" {
 			id, t = "first_spark", progress.SwordShield
 			if l := quest.Written().Quest(*questLooks); *questLooks != questLooksFirst && l != nil {
 				// -quest-looks says whose reward.
@@ -284,6 +284,15 @@ func showQuestScreen(g *game, what string) error {
 		w := q.book.Quest(id).Rewards
 		g.questHears(proto.QuestReward{Quest: id, XP: w.XP, Essence: w.Essence, Type: t})
 		q.rewardAge = 0.7
+		if what == "weapon" && g.progress.Character.Hand == t {
+			g.progress.Character.Hand = progress.SwordShield // it is new to them
+		}
+		if t.Built() {
+			g.progress.Character.Unlock(t)
+		}
+		if what == "keepsake" { // the second page
+			q.rewardPage = min(1, len(g.rewardPages())-1)
+		}
 	case "hall":
 		// Everyone is home but one, to see that all fit.
 		j := q.journal

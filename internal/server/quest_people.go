@@ -271,11 +271,16 @@ func (s *Server) findKeeper(p *player, v questView, dt float64) {
 func (s *Server) bringTo(v questView, prop string) (stepUse, quest.Place) {
 	use, to := uses(v.s, prop)
 	if v.s.Carry != nil && use == propBrought {
-		if who := v.s.NextStop(v.e, v.of.journal); who != "" {
+		if who := s.nextStop(v); who != "" {
 			return use, quest.Place{Near: who, Within: roundReach}
 		}
 	}
 	return use, to
+}
+
+// nextStop gives who gets what goes round next, "" once all have had it.
+func (s *Server) nextStop(v questView) string {
+	return v.s.NextStop(v.e, s.questBook().There(v.q, v.i, v.of.journal))
 }
 
 // giveRound gives what goes round to the next who gets it, if they are near.
@@ -284,7 +289,7 @@ func (s *Server) bringTo(v questView, prop string) (stepUse, quest.Place) {
 func (s *Server) giveRound(p *player, v questView, to quest.Place) (on, given bool) {
 	who := ""
 	if v.s.Carry != nil {
-		who = v.s.NextStop(v.e, v.of.journal)
+		who = s.nextStop(v)
 	}
 	if who == "" {
 		return false, false
@@ -311,7 +316,7 @@ func (s *Server) clipOf(p *player, who string) string {
 	}
 	_, with := stepTalk(v.s)
 	if with == "" && v.s.Carry != nil {
-		with = v.s.NextStop(v.e, v.of.journal)
+		with = s.nextStop(v)
 	}
 	if with != who || math.Mod(s.now-p.q.people.helpAt, waveEvery) >= waveFor {
 		return ""

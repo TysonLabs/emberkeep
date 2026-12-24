@@ -35,8 +35,10 @@ type Server interface {
 type Config struct {
 	Book *quest.Book
 	// Quest is the quest's id. The first keeper takes it unless they are on
-	// it already, and the others go along (proto.QuestJoin).
+	// it already, and the others go along (proto.QuestJoin), or with Each take
+	// it themselves: that is all a real party can do so far.
 	Quest   string
+	Each    bool
 	Keepers int // 1 to 4: more than one is a party
 	// Hellos are how the keepers join. Left out, they are Robot 1, 2...
 	Hellos []proto.Hello
@@ -172,7 +174,7 @@ func (p *play) take() error {
 			continue
 		}
 		act := proto.QuestAct{Act: proto.QuestTake, Quest: p.q.ID}
-		if i > 0 {
+		if i > 0 && !p.Each {
 			act = proto.QuestAct{Act: proto.QuestJoin, Quest: p.q.ID, Who: p.keepers[0].who}
 		}
 		took := false

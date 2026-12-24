@@ -11,7 +11,9 @@ import (
 // The Keep's own keys, locks and levers as the things of a quest
 // (quest.Prop.Keep; #444). The quest has no second one: a keeper uses the
 // Keep's as ever (secrets.go), and one that is found, open or pulled already
-// is done, whoever did it and however long ago.
+// is done, whoever did it and however long ago. A door is open for everybody,
+// so that counts for the friends near too; a key is in one keeper's pocket, so
+// each takes their own.
 
 // secretBy is how far from a quest's place the secret it means may be.
 const secretBy = 14.0
@@ -70,6 +72,12 @@ func (s *Server) keepsOwn(p *player, v questView) {
 		if v.s.Find != nil {
 			d.What = quest.DidTake
 		}
+		if pr.Keep == "key" {
+			if v.of == p && s.apply(p, p, v, d) != quest.Nothing {
+				return
+			}
+			continue
+		}
 		if s.credit(p, v, d) != quest.Nothing {
 			return // v is of before it
 		}
@@ -90,12 +98,46 @@ func (s *Server) keepOf(v questView) (quest.Prop, bool) {
 	return pr, ok && pr.Keep != ""
 }
 
+// keyWanted gives where the key of the locked door by a place lies, for a
+// keeper who has not got it while the door is shut.
+func (s *Server) keyWanted(p *player, at [3]float64) (rest [3]float64, ok bool) {
+	sec, best, key := s.secretsLaid(), secretBy, ""
+	for _, r := range sec.Rooms {
+		if d := flat([3]float64{float64(r.Front[0]) + 0.5, 0, float64(r.Front[2]) + 0.5}, at); r.Opens == keepplan.OpenKey && d < best && math.Abs(float64(r.Front[1])-at[1]) <= questTall {
+			best, key = d, r.Key
+			if s.open[r.ID] || p.finds.Has(r.Key) {
+				key = ""
+			}
+		}
+	}
+	for _, r := range sec.Rests {
+		if key != "" && r.Key == key {
+			return [3]float64{float64(r.At[0]) + 0.5, float64(r.At[1]), float64(r.At[2]) + 0.5}, true
+		}
+	}
+	return rest, false
+}
+
 // marksKeep puts the marks of a thing of the Keep's own, and of things with a
-// way in that is still shut: there it is the lever or the lock.
+// way in that is still shut: there it is the lever or the lock, and for one who
+// has not got its key, where that lies.
 func (s *Server) marksKeep(p *player, v questView, on func(proto.QuestProp), place func(quest.Place)) bool {
+	shut := func(pl quest.Place) {
+		if at, ok := s.questPlace(p, v.q, "", pl); ok {
+			if rest, ok := s.keyWanted(p, at.at); ok {
+				on(proto.QuestProp{Pos: rest})
+				return
+			}
+		}
+		place(pl)
+	}
 	if pr, ok := s.keepOf(v); ok {
 		for _, sp := range pr.Spots {
-			place(sp.Place)
+			if pr.Keep == "key" {
+				place(sp.Place)
+			} else {
+				shut(sp.Place)
+			}
 		}
 		return true
 	}
@@ -122,7 +164,7 @@ func (s *Server) marksKeep(p *player, v questView, on func(proto.QuestProp), pla
 		if way := pr.Spots[e.Spot-1].Behind; way != nil {
 			if at, ok := s.questPlace(p, v.q, "", *way); ok {
 				if done, is := s.secretDone(p, at.at, false); is && !done {
-					place(*way)
+					shut(*way)
 					continue
 				}
 			}

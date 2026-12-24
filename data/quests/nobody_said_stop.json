@@ -7,7 +7,7 @@
   "order": 4,
   "giver": "captain",
   "icon": "war_drum",
-  "needs": {"quests": ["polite_weeds"], "level": 3},
+  "needs": {"quests": ["slightly_overdue"], "level": 4},
   "props": [
     {"id": "cold_brazier", "name": "the cold brazier", "model": "brazier_giant", "spots": [{"place": {"in": "keep", "at": [166, 0, 10]}}]},
     {"id": "note", "name": "the Captain's note", "model": "note_giant", "spots": [{"place": {"in": "keep", "at": [169, 0, 15]}}]},
@@ -135,6 +135,7 @@
       {"who": "captain", "text": "Supper, I see. I may be a little late."}
     ]},
     {"id": "seat_after", "lines": [
+      {"who": "captain", "text": "My whistle is yours now. It shows your friends where to go."},
       {"who": "old_keeper", "text": "You are just in time."},
       {"who": "pip", "text": "He means three hundred years late."}
     ]}

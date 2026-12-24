@@ -81,7 +81,7 @@ optional `then`, the talk that follows. No answer is wrong.
 Every step has `id`, `kind`, `objective` (at most 8 plain words), `icon` and
 `hints`: `nudge` after 90 seconds without progress, `show` after 3 minutes.
 Optional: `marker` (a place, when the mark is not where the step is; in an `order` step it is on what tells the answer, and after the Show hint the mark is on the next right thing), `before`
-and `after` (talks), `lend` (a weapon type to hold while the step lasts), and
+and `after` (talks), `lend` (a weapon type to hold while the step lasts, in its set piece only if it has one), and
 `in` (the id of a set piece the step takes place in; not for a `scene` step,
 which names its own).
 What its kind needs is in a field named as the kind, and no other kind's field
@@ -127,10 +127,10 @@ quest lacks and stops nothing; `-waiting` shows it.
 | `carry` | `round`, `how`, `turns`, `flip` | Those of the cast it goes to first; in the `arms` or `worn`; quarters to turn it; upside down |
 | `use` | `one_by_one`, `beat`, `hold`, `aim`, `mirrors` | One thing shows at a time; seconds for a ring to close; seconds to hold the key; the prop of the mirrors that light the things, and how many |
 | `follow` | `also` | More who walk along |
-| `defeat`, a foe | `also`; `friends` | More places the foes are shared out over; how many more for each friend |
+| `defeat`, a foe | `also`; `friends`, `barks` | More places the foes are shared out over; how many more for each friend, and how many seconds it only stands and barks first |
 | `order` | `keeps`, `foes` | A wrong one starts again from there; foes between two right ones |
 | `scene` | `waves`, `hit` | The foes come in turns; each is calmed by this hit, and none is harmed |
-| A set piece's file | `hour`, `doors`, `links` | Its time of day; blocks that are air once a thing is done; boxes that put a keeper elsewhere |
+| A set piece's file | `hour`, `doors`, `links` | Its time of day; blocks that are air once a thing is done or a turn of foes is calm; boxes that put a keeper elsewhere |
 
 ### Talk and people
 
@@ -160,7 +160,8 @@ How the parts for talk and people work (`internal/quest/more_people.go`,
   With `prop` in place of `who` it is a thing of the quest that walks. `yaw`
   is the way they face there, in degrees: 0 is east, 90 south.
 - **`carry.round`** gives those the thing goes to before `to`, in order. Who is
-  not awake for this keeper is left out, but for the last one. The keeper walks
+  not awake for this keeper is left out, but for the last one. In a set piece
+  with `seats` it is who has no seat there yet (`Book.There`). The keeper walks
   up to each. The objective counts them. `says` `on` `given` is what each says.
 - **`follow.also`** walk beside the one who leads. Everybody waits for the keeper.
 - **A giant asleep** gives nothing: Pip offers their quest until the keeper has
@@ -203,7 +204,8 @@ Tab uses what is near. Some things want more of it:
   shape it must have shines behind it. It goes in by itself as it fits.
 - **Mirrors (`aim`, `mirrors`).** The key held turns the first mirror that does
   not pass the ray on, slowly near its goal. What the ray passes over is lit.
-  After the hint all mirrors but the last stand right.
+  After the hint all mirrors but the last stand right. A friend who comes later
+  finds them as they stand, and no press puts one out that is right for somebody.
 - **A wrong try** in a `match` or on a `does_nothing` gives
   `NoteQuestAgain` with the thing's `Prop` and `Spot`: it shakes and
   `says` with `on` `wrong` is said.
@@ -212,6 +214,9 @@ Tab uses what is near. Some things want more of it:
 What is of the Keep (`keep` on a prop) is used the Keep's own way. If it was
 done before the quest, the step is done. The gold mark of a spot with
 `behind`, or of a hidden room, is on the lever or the lock until it is open.
+Each friend takes the key themselves, as it is in one keeper's pocket. An open
+lock counts for all. A keeper at a shut lock who has not got its key has the
+mark on the key, and the objective says "First take" and its name.
 
 ### A set piece
 
@@ -230,7 +235,7 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 | `cast` | Optional. Who is in it: `who`, `at`, `yaw`, and `after` (0 to 60): they come that many seconds after the step begins, and the mark is on their place |
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
 | `hour` | Optional. Its time of day, 0 to 24, for the light and the sky. Without it, full day |
-| `doors` | Optional. Boxes of blocks (`from`, `to`) that are air for a keeper once thing `spot` of `prop` is done in their journal |
+| `doors` | Optional. Boxes of blocks (`from`, `to`) that are air for a keeper once thing `spot` of `prop` is done in their journal, or with `turn` in place of both once the first so many turns of the scene's foes are calm |
 | `links` | Optional. Who walks into the box `in` (its lowest and its highest block) is put at `to`, facing `yaw` |
 | `seats` | Optional. True for the hall at supper: of its `cast`, a keeper sees those they have helped and whoever the quest's `rewards.seats` names, who comes in and sits down |
 | `told` | Optional. What everybody on the server gets as a `tell_all` step in it is done: `line` (at most 80 characters), `cue` (a sound event), `lasts` (the sound that is heard for good since), `at` (a place in the Keep a ring of gold light goes out from) |
@@ -264,7 +269,7 @@ that each set piece named has its file. These are there:
 - `parade_ground`, `splat_game`, `spire_climb`, `house_went_boo`, `moved_the_moon` and
   `statue_blinked`: the scenes of quests 9, 10, 11, 12, 16 and 17
   ([the set pieces](quests/household.md#the-set-pieces)). `internal/server/quest_walkable_test.go`
-  walks to every place in them, and holds that each door is shut until its lever is pulled.
+  walks to every place in them, and holds that each door is shut until its lever is pulled or its landing is calm.
 
 ### Order, turns and friends
 
@@ -278,6 +283,9 @@ in `internal/server/testdata/quests` has every one of them.
 - **Turns** (`scene.waves`): as many kinds of foe as turns are a turn each; else they are shared out evenly. Each turn comes up at
   the next places of the set piece's `foes`, stays within 12 blocks of them, and waits until the one before is calm. The mark is on
   this turn's place. A closed game comes back to the turn it was in.
+  A keeper can run past creatures: put a `door` with `turn` in the way on.
+- **Time to read** (`barks` on a foe, 0 to 20 seconds): it stands where it came up and looks at the keeper so long before it may attack. A talk that is open
+  does not count, each next one of the turn waits 1.5 seconds longer, and one that is hit waits no more.
 - **More for more friends** (`friends` on a foe): so many come with each friend who is in the fight. They must be calm too, and do not count.
 - **Two places at once** (`defeat.also`): the foes are shared out over them, and each place has a mark.
 - **Covered, and not harmed** (`scene.hit`): no blow takes any health. Each foe counts once, as that skill lands on it, stands there for 2.5 seconds
@@ -453,7 +461,7 @@ This is all you need to add a small quest. You write one file, and no code.
      -quest-step 7 -quest-view=9,25,18,8,27,13 -quest-talk ghost
    ```
 
-   `-fight -quest-screen weapon -quest-looks ID` shows the card with that quest's reward.
+   `-fight -quest-screen weapon -quest-looks ID` shows the card with that quest's reward, and `keepsake` its second page.
 
 8. **Let the robots play it:**
 
@@ -579,7 +587,7 @@ the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
 step, and `scene_tour.json`, which has turns, covering, doors, stairs and steps in any order (`scene.go`). `TestRobotsFinishEveryQuest` plays the game's own quests on the
 real rules, and `household_test.go` plays quests 7 to 11 over a game that is closed and opened from its save (`Config.Again`) and with a friend who leaves
-for good (`Config.Gone`). It also guesses how long a new reader takes alone, and fails when
+for good (`Config.Gone`). With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
 
@@ -680,11 +688,15 @@ world, and a request that may not be done changes nothing.
   with it finds it at its place again. A thing that `hops_away` is out of
   breath after three hops.
 - **The cast.** Someone with no `place` waits by the keeper's hearth while a
-  step wants them, so nobody is looked for in vain.
+  step wants them, so nobody is looked for in vain. Those of a step in a set
+  piece are in there and nowhere else: outside it only the way in is marked, and
+  nobody has its talk.
 - **A party moves together.** What a keeper does counts for each friend on the
-  same step within 32 blocks. A friend's wrong try never counts. A friend may
-  join at the step another is on, and one who has done the quest may help, for
-  no second reward.
+  same step within 32 blocks. A friend's wrong try never counts. Each friend
+  takes the quest themselves. **Not offered by any screen yet:** the server also
+  has `QuestJoin`, with which a friend joins at the step another is on (on the
+  same step they keep what they did of it), and one who has done the quest helps,
+  for no second reward. Only the robots send it.
 - **Creatures** of a step are seen by the keepers in its fight and by nobody
   else. They are as strong as the lowest of those keepers can take, give no XP
   and drop nothing. Who is down gets up by themselves. What is calm stays calm.
@@ -756,7 +768,8 @@ refuses the longer record, so 2.4 has protocol 30 and save form 20.
   (#469): the server lends it (`tryOut`) until the keeper picks another, starts
   Sparring or leaves the grounds. A weapon a quest lent stays.
 - A lent weapon (`lend`) is held unlocked or not. It gains no XP, only the
-  skills of its level work, and the keeper cannot put it down.
+  skills of its level work, and the keeper cannot put it down. That of a step
+  in a set piece is in hand in there only.
 - Gear keeps its `Line` (a family's, or cloth); a weapon also has a `Type`.
   `Craft` and `Forge` name the type wanted.
 - `gear.Piece.Keepsake` is a keepsake's id: a keeper has one of each, and it

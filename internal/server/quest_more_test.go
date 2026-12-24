@@ -473,6 +473,107 @@ func TestMirrorsPassTheRayOn(t *testing.T) {
 	}
 }
 
+// A friend who comes in late, or again, finds the mirrors as they stand, and a
+// press of theirs never undoes one that passes the ray on for somebody.
+func TestALateFriendUndoesNoMirror(t *testing.T) {
+	t.Parallel()
+	s, rs := stepsAt(t, "mirrors", "Ann", "Ben")
+	ann, ben := rs[0], rs[1]
+	settle(s, 0.5, rs...)
+	turn := func(r *robot, n int) {
+		m, _ := r.see("glass", n)
+		r.walk(m.Pos)
+		r.ask(proto.PropAct{Act: proto.PropTurn, Quest: "steps_day", Prop: "glass", Spot: n, Turn: m.Yaw + 0.4})
+		settle(s, 0.1, rs...)
+	}
+	done := func(r *robot, n int) bool { m, _ := r.see("glass", n); return m.State == proto.PropDone }
+	for i := 0; i < 20 && !done(ann, 1); i++ {
+		turn(ann, 1)
+	}
+	if !done(ann, 1) {
+		t.Fatal("the first mirror never passes the ray on")
+	}
+	ben.p().q.more = questMore{} // he went out, and is back
+	settle(s, 0.3, rs...)
+	if !done(ben, 1) {
+		t.Error("the mirrors start anew for one who comes back")
+	}
+	// Even with mirrors of his own he turns none of hers away.
+	ben.p().q.more.aims[1] -= 0.8
+	settle(s, 0.2, rs...)
+	turn(ben, 1)
+	if !done(ann, 1) {
+		t.Error("his press put her mirror out")
+	}
+}
+
+// Each friend takes the Keep's key themselves: it is in one keeper's pocket,
+// and whoever leaves with it leaves nobody before a lock without one.
+func TestAFriendsKeyIsNotMine(t *testing.T) {
+	t.Parallel()
+	s, rs := stepsAt(t, "key", "Ann", "Ben")
+	ann, ben := rs[0], rs[1]
+	settle(s, 0.5, rs...)
+	rest := ann.marker.Marks[0]
+	ann.walk(rest)
+	ben.walk(rest)
+	ann.ask(proto.UseSecret{ID: "librarians_key"})
+	settle(s, 0.5, rs...)
+	if ann.stepsEntry().Step != "lock" || ben.stepsEntry().Step != "key" {
+		t.Fatalf("Ann is on %q and Ben, who has no key, on %q", ann.stepsEntry().Step, ben.stepsEntry().Step)
+	}
+	s.Leave(ann.who)
+	ben.walk(rest)
+	ben.ask(proto.UseSecret{ID: "librarians_key"})
+	settle(s, 0.5, ben)
+	if ben.stepsEntry().Step != "lock" || !ben.p().finds.Has("librarians_key") {
+		t.Errorf("with his own key Ben is on %+v", ben.stepsEntry())
+	}
+}
+
+// A keeper before a shut lock with no key, from a journal that is wrong
+// already, is shown where the key lies, and then the lock.
+func TestAShutLockWithNoKeyMarksTheKey(t *testing.T) {
+	t.Parallel()
+	s, rs := stepsAt(t, "lock", "Ann")
+	ann := rs[0]
+	ann.p().finds.Keys = nil
+	settle(s, 0.5, ann)
+	lock := ann.marker.Marks
+	var rest [3]float64
+	for _, r := range s.secretsLaid().Rests {
+		if r.Key == "librarians_key" {
+			rest = [3]float64{float64(r.At[0]) + 0.5, float64(r.At[1]), float64(r.At[2]) + 0.5}
+		}
+	}
+	if len(lock) != 1 || dist(lock[0], rest) > 0.1 {
+		t.Fatalf("the mark is at %v, and the key at %v", lock, rest)
+	}
+	ann.walk(lock[0])
+	ann.ask(proto.UseSecret{ID: "librarians_key"})
+	settle(s, 0.3, ann)
+	if m := ann.marker.Marks; len(m) != 1 || dist(m[0], rest) < 5 {
+		t.Errorf("with the key the mark is at %v", m)
+	}
+}
+
+// So it is in the two quests of the game that want a key of the Keep, also for
+// a thing that lies in the locked room.
+func TestTheKeyOfTheGamesOwnLocks(t *testing.T) {
+	t.Parallel()
+	for id, want := range map[string][2]string{"slightly_overdue": {"stacks", "gardeners_key"}, "until_a_spoon": {"big_iron", "librarians_key"}} {
+		s, ann := atStep(t, id, want[0])
+		ann.p().finds.Keys = nil
+		settle(s, 0.5, ann)
+		for _, r := range s.secretsLaid().Rests {
+			rest := [3]float64{float64(r.At[0]) + 0.5, float64(r.At[1]), float64(r.At[2]) + 0.5}
+			if m := ann.marker.Marks; r.Key == want[1] && (len(m) != 1 || dist(m[0], rest) > 0.1) {
+				t.Errorf("%s: the mark is at %v, and the key at %v", id, m, rest)
+			}
+		}
+	}
+}
+
 // The places on the way come one by one, and any of some places will do.
 func TestPastSomePlacesAndToAnyOfSome(t *testing.T) {
 	t.Parallel()

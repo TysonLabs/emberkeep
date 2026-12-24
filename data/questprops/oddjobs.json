@@ -198,7 +198,7 @@
     "brick_t": {"here": [{"piece": "quest_brick_t"}], "done": [{"piece": "quest_brick_t", "at": [-52, 18, -4]}]},
     "brick_zigzag": {"here": [{"piece": "quest_brick_zigzag"}], "done": [{"piece": "quest_brick_zigzag", "at": [-52, 36, -4]}]},
     "brick_last": {"here": [{"piece": "quest_brick_last"}], "done": [{"piece": "quest_brick_last", "at": [0, 14, 0]}]},
-    "claw_print": {"word": "Look at", "here": [{"piece": "quest_claw_mark", "at": [56, 0, 0], "turn": 2}]},
+    "claw_print": {"word": "Look at", "here": [{"piece": "quest_claw_mark"}]},
     "mason_pocket": {"word": "Look in", "here": [{"piece": "quest_mason_pocket", "turn": 1}]},
     "mirror": {
       "word": "Turn",

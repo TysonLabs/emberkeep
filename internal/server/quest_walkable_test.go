@@ -98,8 +98,18 @@ func TestEverySetPieceCanBeWalked(t *testing.T) {
 			if m := q.Steps[i].Marker; m != nil && m.In == quest.InScene {
 				places = append(places, st.At(*m.At))
 			}
-			if q.Steps[i].Scene != nil && len(q.Steps[i].Scene.Foes) > 0 {
-				places = append(places, st.Foes...)
+			if sc := q.Steps[i].Scene; sc != nil && len(sc.Foes) > 0 && len(st.Foes) > 0 {
+				// Each turn is walked to once the turns before it are calm.
+				for n, w := range sc.Turns() {
+					from := sc.TurnDone(n)
+					p.journal = p.journal.With(quest.Entry{ID: q.ID, Step: q.Steps[i].ID, Count: from})
+					withDoors(c, s.doorsOpen(p, c), func() { way = reach(s, c, st.StartFor(q, i).At) })
+					for k := range w {
+						if at := st.Foes[(from+k)%len(st.Foes)]; !near(at, 2.5) {
+							t.Errorf("%s/%s: nobody can walk to %v in turn %d", q.ID, q.Steps[i].ID, at, n+1)
+						}
+					}
+				}
 			}
 			for _, at := range places {
 				if !near(at, 2.5) {
@@ -107,6 +117,45 @@ func TestEverySetPieceCanBeWalked(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// A keeper who runs past the creatures of the Spire comes no further than their
+// landing: the stair opens as they are calm, and then leads on, up to the bell.
+func TestTheSpireOpensLandingByLanding(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 1)
+	b := quest.Written()
+	s.quests = b
+	p := newRobot(t, s, "Ann").p()
+	st, q := b.Stage("spire_climb"), b.Quest("forgotten_song")
+	c := &questScene{in: sceneBase + 1, quest: q.ID, id: st.ID, stage: st, w: s.stageWorld(st)}
+	floors := []int{30, 60, 86, 120}
+	turns := q.Steps[q.Step("spire")].Scene.Turns()
+	for count, turn := 0, 0; turn <= len(turns); turn++ {
+		for k := range 2 { // as the turn begins, and with one of them left
+			if k == 1 {
+				if turn == len(turns) {
+					break
+				}
+				count += len(turns[turn]) - 1
+			}
+			p.journal = quest.Journal{}.With(quest.Entry{ID: q.ID, Step: "spire", Count: count})
+			high := 0
+			withDoors(c, s.doorsOpen(p, c), func() {
+				for w := range reach(s, c, st.Start.At) {
+					high = max(high, w[1])
+				}
+			})
+			if on := floors[min(turn, len(floors)-1)]; high < on || turn < len(turns) && high > on+4 {
+				t.Errorf("with %d calm one comes up to %d, not to the floor at %d", count, high, on)
+			}
+		}
+		count++
+	}
+	p.journal = quest.Journal{}.With(quest.Entry{ID: q.ID, Step: "sock"})
+	if slices.Contains(s.doorsOpen(p, c), false) {
+		t.Error("a stair is shut after the fight")
 	}
 }
 

@@ -10,13 +10,15 @@ import (
 // (#462, #468): group C of docs/quests/needs-2.4.md owns this file.
 
 // StageDoor is a box of a set piece's blocks that is air for a keeper once
-// thing Spot of Prop is done in their journal. Game and server both work it
-// out from the journal, so no message tells of it.
+// thing Spot of Prop is done in their journal, or in place of a thing the first
+// Turn turns of the creatures are calm (Scene.Waves). The server works it out
+// from the journal and tells them the blocks, so no message is about a door.
 type StageDoor struct {
 	From [3]int `json:"from"`
 	To   [3]int `json:"to"`
-	Prop string `json:"prop"`
-	Spot int    `json:"spot"`
+	Prop string `json:"prop,omitempty"`
+	Spot int    `json:"spot,omitempty"`
+	Turn int    `json:"turn,omitempty"`
 }
 
 // StageLink puts a keeper who walks into a box of a set piece at To: a stair
@@ -78,6 +80,15 @@ func (c *Scene) Turns() [][]Foe {
 		out, each = append(out, each[:n:n]), each[n:]
 	}
 	return out
+}
+
+// TurnDone gives how many of a scene's creatures its first turns have.
+func (c *Scene) TurnDone(turns int) (n int) {
+	all := c.Turns()
+	for _, w := range all[:min(turns, len(all))] {
+		n += len(w)
+	}
+	return n
 }
 
 // OneByOne gives a foe as one for each creature. The last has how many more
@@ -172,6 +183,13 @@ func (s *Stage) checkMore(f *faults) {
 	for i, d := range s.Doors {
 		at := fmt.Sprintf("doors[%d]", i+1)
 		box(at, d.From, d.To)
+		if d.Turn != 0 {
+			f.count(at+".turn", d.Turn, 1, 6)
+			if d.Prop != "" || d.Spot != 0 {
+				f.bad(at, "a door opens by a thing or by a turn, not by both")
+			}
+			continue
+		}
 		f.id(at+".prop", d.Prop)
 		f.count(at+".spot", d.Spot, 1, MaxMarks)
 	}

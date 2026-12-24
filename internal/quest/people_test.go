@@ -20,7 +20,7 @@ func TestWhatGoesRound(t *testing.T) {
 	s := Step{ID: "round", Kind: KindCarry, Carry: &Carry{Prop: "note", Count: 1, To: Place{Near: "pip"}, Round: []string{"a", "b", "c", "last"}},
 		Says: []Say{{Talk: "for_c", On: OnGiven, Who: "c"}}}
 	q := &Quest{ID: "q", Props: []Prop{note}, Steps: []Step{s}}
-	j := met("c", "a")
+	j := (&Book{}).There(q, 0, met("c", "a"))
 	e := q.Start()
 	for _, who := range []string{"a", "c", "last"} {
 		if n := s.NextStop(e, j); n != who {
@@ -50,8 +50,24 @@ func TestWhatGoesRound(t *testing.T) {
 	if _, out := s.Do(e, Did{What: DidBring, Prop: "note", Spot: 1}, false); out != StepDone {
 		t.Error("bringing it to its place does not end the step")
 	}
-	if n := s.Stops(Journal{}); !slices.Equal(n, []string{"last"}) {
+	if n := s.Stops((&Book{}).There(q, 0, Journal{})); !slices.Equal(n, []string{"last"}) {
 		t.Errorf("with nobody awake it goes to %v", n)
+	}
+}
+
+// In the Great Hall at supper a round goes to those who sit there: a giant who
+// is awake and has no seat yet has nothing to say from an empty chair.
+func TestARoundInTheHallIsForThoseWhoSitThere(t *testing.T) {
+	b := Written()
+	q := b.Quest("nobody_said_stop")
+	i := q.Step("round_the_table")
+	j := met("gardener", "librarian", "cook").With(Entry{ID: "polite_weeds", Done: true})
+	if n := q.Steps[i].Stops(b.There(q, i, j)); !slices.Equal(n, []string{"gardener", "old_keeper"}) {
+		t.Errorf("the note goes to %v", n)
+	}
+	j = j.With(Entry{ID: "soup_of_the_century", Done: true})
+	if n := q.Steps[i].Stops(b.There(q, i, j)); !slices.Equal(n, []string{"gardener", "cook", "old_keeper"}) {
+		t.Errorf("with the Cook at the table the note goes to %v", n)
 	}
 }
 

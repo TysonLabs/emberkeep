@@ -32,6 +32,7 @@ func (q *questScene) unload() {
 func questKeys(alt, onButton bool) questKey {
 	var k questKey
 	k.more = rl.IsKeyPressed(rl.KeyM)
+	k.hold = rl.IsKeyPressed(rl.KeyU)
 	k.next = !onButton && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter))
 	for i := range int32(6) {
 		if rl.IsKeyPressed(rl.KeyOne+i) || rl.IsKeyPressed(rl.KeyKp1+i) {

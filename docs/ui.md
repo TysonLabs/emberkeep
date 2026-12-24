@@ -1841,6 +1841,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   dark panel with three leaves, the lit ones gold with a cream vein, and "One
   more dodge!" or "Now win!". Over the keeper's head in third person, at the
   top of the view in first. The new leaf pops; not with Reduced motion.
+  While a quest step is followed the leaves have no words, outside Sparring and dungeons: the objective says what to do.
 - **Join in**: while a friend near has just started an Echo, a notice under
   the middle of the view: "Bo does Mud Pie! [Y] Join in". An Echo's word
   ("Splat!") shows over each head for a second from its funny moment.
@@ -2302,7 +2303,10 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 - **"Quest done!"** comes when the talk is over and nobody fights: the
   weapon, or a picture of what was given, turns slowly in a light, with its name and
   what it does, the XP and Ember Essence, the new Memories, and who came to
-  the Great Hall. "Hooray!" (Enter) closes it. The first talk of the quest
+  the Great Hall. **Each thing given has a page of its own**: the weapon, then the
+  keepsake with "Press I after this, and wear it!", then what is there for good.
+  "And there is more!" goes on, and "Hooray!" (Enter) closes the last. On a weapon's
+  page "Hold it now" (`U`) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the
   keeper's own hearth from then on. A small one hangs over the party's cards,
@@ -2337,7 +2341,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
   `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting` or
-  `told`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
+  `told`. `weapon` and `keepsake` are the first and the second page of the end of
+  the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
   and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
   `-quest-looks QUEST` every thing of a quest (`quest_demo_steps.go`). `pause`
   to `glow` use the game's own quests, the others quests made for the pictures

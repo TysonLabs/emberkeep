@@ -99,7 +99,7 @@ A hole in the parapet, in the shape of a brick with two steps; a pile of three b
 
 ### 6. The print in the wall
 
-- **Kind:** `find` · **Icon:** `claw_print` · **Where:** beside the hole, low down
+- **Kind:** `find` · **Icon:** `claw_print` · **Where:** right of the hole, facing the keeper
 - **Objective:** Look at the mark in the wall.
 - **What happens:** with all the bricks out again, an old mark shows in the mortar: a claw as long as a keeper, and pressed no deeper than a thumb in cake.
 
@@ -107,7 +107,7 @@ A hole in the parapet, in the shape of a brick with two steps; a pile of three b
 > **The Mason:** I could have smoothed it over. But it was such a polite dent.
 
 - **Hint 1:** "There is something behind where the bricks were."
-- **Hint 2:** "Low down, on the left. Press the key." The print shines.
+- **Hint 2:** "Just right of the hole. Press the key." The print shines.
 
 ### 7. The pocket
 

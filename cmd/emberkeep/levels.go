@@ -57,6 +57,9 @@ type levels struct {
 	floats  []xpFloat // +XP rising from what gave it (#367 part 4)
 	fill    stripFill // how full the HUD strip's XP bar shows (#367 part 4)
 	banners []levelUp // the first shows; the rest wait
+	// wait holds them until the end of a quest is closed: the level of a
+	// weapon nobody has been shown yet says nothing.
+	wait bool
 }
 
 // learnProgress takes the server's Progress: the weapon in hand and its
@@ -160,7 +163,7 @@ func (lv *levels) pass(dt float64) {
 		}
 	}
 	lv.floats = floats
-	if len(lv.banners) > 0 {
+	if len(lv.banners) > 0 && !lv.wait {
 		if lv.banners[0].age += dt; lv.banners[0].age >= levelBannerTime {
 			lv.banners = lv.banners[1:]
 		}
@@ -180,7 +183,7 @@ func levelBannerHeight(b levelUp) float32 {
 // banner that is actually showing; two-line banners are taller (#338).
 func levelTickTop(lv levels) float32 {
 	h := float32(levelBannerTall)
-	if len(lv.banners) > 0 {
+	if len(lv.banners) > 0 && !lv.wait {
 		h = levelBannerHeight(lv.banners[0])
 	}
 	return levelBannerTop + h + 16
@@ -217,7 +220,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		drawSparkle(k.Scale(), x-18, y+4, 12, c)
 		k.Outlined(x, y, words, ui.Heading, ui.Strong, c)
 	}
-	if len(lv.banners) == 0 {
+	if len(lv.banners) == 0 || lv.wait {
 		return
 	}
 	b := lv.banners[0]

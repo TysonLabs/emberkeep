@@ -73,6 +73,8 @@ type brain struct {
 	tauntUntil float64
 	looked     float64 // when it last looked for a nearer player
 	ready      float64 // when its next wind-up may start
+	barks      float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
+	barkTo     float64 // until when, as it is
 	turn       float64 // the way it circles: 1 or -1
 
 	// The attack under way, if one is.
@@ -325,6 +327,9 @@ func (s *Server) roam(t *thing) {
 	s.look(t)
 	p := b.target
 	if p == nil || !sameFloor(t, p) {
+		return
+	}
+	if s.onlyBarks(t, p) { // quest_turns.go
 		return
 	}
 	m := manners[t.kind]

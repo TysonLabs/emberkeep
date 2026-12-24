@@ -7,7 +7,7 @@ The game offers them all. [What is left](needs-2.4.md#what-is-left-by-quest) say
 |---|---|---|
 | 7. Slightly Overdue | `data/quests/slightly_overdue.json` | Quest 6, level 4 |
 | 8. Hit It Until It's a Spoon | `data/quests/until_a_spoon.json` | Quest 7, level 4 |
-| 9. Nobody Said Stop | `data/quests/nobody_said_stop.json` | Quest 6, level 3 |
+| 9. Nobody Said Stop | `data/quests/nobody_said_stop.json` | Quest 7, level 4 |
 | 10. Hide and Seek Champion | `data/quests/hide_and_seek.json` | Quest 6, level 5 |
 | 11. The Bell That Forgot Its Song | `data/quests/forgotten_song.json` | Quests 7, 8 and 10, level 8 |
 
@@ -41,7 +41,7 @@ they name (`internal/worldgen/household_test.go`).
 | 17 | `barking` | `statue_blinked`, the star on the Causeway, on a wider floor | (-40, -114, 260) |
 | 7 to 11, 13 to 16 | The last | `hall_supper`: who takes a seat comes in and sits down, and those helped before are there | (-54, 60, -70) |
 
-In quest 11 there are three landings, and two or three creatures at the ropes between the notes. One hit and they let go.
+In quest 11 there are three landings. The stair above each is boarded up until its creatures are calm (`turn` on a door). There are two or three creatures at the ropes between the notes. One hit and they let go.
 A closed game puts the keeper back in the scene, at that step.
 
 ## What is there to see

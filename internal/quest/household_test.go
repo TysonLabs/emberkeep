@@ -143,11 +143,17 @@ func TestEveryTalkOfTheHouseholdIsHeard(t *testing.T) {
 	}
 }
 
-// The household comes after the Gardener's quest (#468).
+// The household comes after the Gardener's quest (#468), and the Captain's note
+// goes round when the Librarian is awake too.
 func TestTheHouseholdComesAfterTheGardener(t *testing.T) {
-	for _, id := range []string{"slightly_overdue", "nobody_said_stop", "hide_and_seek"} {
-		if q := Written().Quest(id); !slices.Contains(q.Needs.Quests, "polite_weeds") {
-			t.Errorf("%s: it does not need polite_weeds", id)
+	needs := func(id, first string) {
+		b := Written()
+		if !slices.ContainsFunc(b.Before(b.Quest(id)), func(q *Quest) bool { return q.ID == first }) {
+			t.Errorf("%s: it does not need %s", id, first)
 		}
 	}
+	for _, id := range []string{"slightly_overdue", "nobody_said_stop", "hide_and_seek"} {
+		needs(id, "polite_weeds")
+	}
+	needs("nobody_said_stop", "slightly_overdue")
 }

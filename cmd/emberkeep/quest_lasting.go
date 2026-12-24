@@ -10,7 +10,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
-	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // The lasting things quests give (quest.Rewards.Opens, quest.Lasting), each
@@ -298,14 +297,4 @@ func rewardOpens(id string) (name, does string) {
 		return w[0], w[1]
 	}
 	return idWords(id), "It is there for you from now on."
-}
-
-// alsoOpens gives the line of the lasting thing that comes with a weapon or a
-// keepsake, or "".
-func alsoOpens(q *quest.Quest) string {
-	if len(q.Rewards.Opens) == 0 || q.Rewards.Weapon == "" && q.Rewards.Keepsake == "" {
-		return ""
-	}
-	_, does := rewardOpens(q.Rewards.Opens[0])
-	return does
 }

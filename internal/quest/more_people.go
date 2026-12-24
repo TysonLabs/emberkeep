@@ -74,24 +74,41 @@ const DidGive = 30
 func (s *Step) round() bool { return s.Carry != nil && len(s.Carry.Round) > 0 }
 
 // Stops gives those a carry step's thing goes to for this keeper, in order:
-// each of the Round who is awake, and always the last of them. Its To comes
-// after them.
-func (s *Step) Stops(j Journal) []string {
+// each of the Round who is there (Book.There), and always the last of them.
+// Its To comes after them.
+func (s *Step) Stops(there func(who string) bool) []string {
 	if !s.round() {
 		return nil
 	}
 	var out []string
 	for i, who := range s.Carry.Round {
-		if i == len(s.Carry.Round)-1 || slices.Contains(j.Met, who) {
+		if i == len(s.Carry.Round)-1 || there(who) {
 			out = append(out, who)
 		}
 	}
 	return out
 }
 
+// There says who of the cast is there for the round of a quest's step i: who
+// is awake, or in the Great Hall at supper (Stage.Seats) who sits in it. A
+// giant who is awake and has no seat yet is no voice from an empty chair.
+func (b *Book) There(q *Quest, i int, j Journal) func(who string) bool {
+	if st := b.Stage(q.SceneOf(i)); st != nil && st.Seats {
+		return func(who string) bool { return b.Seated(j, who) }
+	}
+	return func(who string) bool { return slices.Contains(j.Met, who) }
+}
+
+// Seated says whether a keeper has done a quest that seats one of the cast.
+func (b *Book) Seated(j Journal, who string) bool {
+	return slices.ContainsFunc(b.Quests, func(q *Quest) bool {
+		return slices.Contains(q.Rewards.Seats, who) && j.Done(q.ID)
+	})
+}
+
 // NextStop gives who of the Stops is next, "" once all have had it.
-func (s *Step) NextStop(e Entry, j Journal) string {
-	for _, who := range s.Stops(j) {
+func (s *Step) NextStop(e Entry, there func(string) bool) string {
+	for _, who := range s.Stops(there) {
 		if !slices.Contains(e.Marks, who) {
 			return who
 		}
@@ -101,8 +118,8 @@ func (s *Step) NextStop(e Entry, j Journal) string {
 
 // RoundOf gives how many of the stops had it, and how many there are with To.
 // ok is false for a step with no round.
-func (s *Step) RoundOf(e Entry, j Journal) (n, of int, ok bool) {
-	stops := s.Stops(j)
+func (s *Step) RoundOf(e Entry, there func(string) bool) (n, of int, ok bool) {
+	stops := s.Stops(there)
 	for _, who := range stops {
 		if slices.Contains(e.Marks, who) {
 			n++

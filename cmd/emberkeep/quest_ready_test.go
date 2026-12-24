@@ -142,8 +142,10 @@ func TestTheRewardComesBeforeTheNextQuest(t *testing.T) {
 	if !g.rewardOpen() || g.talkOpen() {
 		t.Fatalf("the reward shows: %v, the talk: %v", g.rewardOpen(), g.talkOpen())
 	}
-	g.quests.rewardAge = 1
-	g.closeReward()
+	for range g.rewardPages() {
+		g.quests.rewardAge = 1
+		g.closeReward()
+	}
 	if g.rewardOpen() || !g.talkOpen() {
 		t.Error("the talk does not come after it")
 	}

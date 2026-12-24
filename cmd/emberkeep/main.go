@@ -1179,6 +1179,7 @@ func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
 	g.ageThings(dt)
 	g.vitals.pass(dt)
+	g.levels.wait = len(g.quests.rewards) > 0 // the end of a quest first
 	g.levels.pass(dt)
 	g.passBursts(dt)
 	if t := progress.Built(); g.levels.seen {

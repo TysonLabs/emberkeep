@@ -445,7 +445,14 @@ type Foe struct {
 	Tough float64 `json:"tough,omitempty"`
 	// Friends is how many more come for each friend of the party.
 	Friends int `json:"friends,omitempty"`
+	// Barks is how many seconds it only stands and looks at a keeper before
+	// it may attack, counted from the end of a talk that is open. The next of
+	// its turn waits barkNext longer, and one that is hit waits no more.
+	Barks float64 `json:"barks,omitempty"`
 }
+
+// maxBarks is the longest a creature may wait with its first attack.
+const maxBarks = 20
 
 // Protect is done when the waves that come for someone are calmed. Whoever
 // it is may be upset and never harmed.

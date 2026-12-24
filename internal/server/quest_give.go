@@ -78,11 +78,12 @@ func lending(p *player, st *quest.Step) (progress.Type, bool) {
 }
 
 // questLending puts the weapon a step lends in a keeper's hands while they
-// look at that step, and takes it back after. A dungeon and Sparring are
-// played with one's own.
+// look at that step, and takes it back after. The weapon of a step in a set
+// piece is lent in there only: outside, in a dungeon and in Sparring a keeper
+// plays with their own.
 func (s *Server) questLending(p *player) {
 	want, ok := progress.NoWeapon, false
-	if v, is := s.current(p); is && !inDungeon(p.in) && !s.sparring(p) {
+	if v, is := s.current(p); is && p.isWhere(v) && !inDungeon(p.in) && !s.sparring(p) {
 		want, ok = lending(p, v.s)
 	}
 	switch {

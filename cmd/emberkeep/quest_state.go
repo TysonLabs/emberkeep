@@ -43,6 +43,8 @@ type questTold struct {
 	rewards []proto.QuestReward
 	// rewardAge is how long the first of rewards has shown.
 	rewardAge float64
+	// rewardPage is which of its things shows (quest_done.go).
+	rewardPage int
 	// calmIn is how long until the keeper has been unhurt long enough for a
 	// talk.
 	calmIn float64
@@ -138,7 +140,7 @@ func (g *game) objectiveOf(id string) (o objective, ok bool) {
 	}
 	o = objective{quest: q, step: &q.Steps[i], of: stepCount(&q.Steps[i])}
 	o.count = max(0, min(e.Count, o.of))
-	if n, of, ok := o.step.RoundOf(e, g.quests.journal); ok {
+	if n, of, ok := o.step.RoundOf(e, g.questBook().There(q, i, g.quests.journal)); ok {
 		o.count, o.of = n, of // who has had the note (#470)
 	}
 	if s := o.step.Scene; s != nil && s.Mends != nil && o.step.Defeat == nil {
@@ -355,7 +357,8 @@ func (g *game) questModal() bool { return g.talkOpen() || g.rewardOpen() }
 // questKey is what the keys asked of a talk or of the end of a quest.
 type questKey struct {
 	next, more bool
-	answer     int // 1 to 6, 0 for none
+	hold       bool // take the new weapon in hand
+	answer     int  // 1 to 6, 0 for none
 }
 
 // pressQuest does what a key does in a talk or at the end of a quest.
@@ -365,6 +368,8 @@ func (g *game) pressQuest(k questKey) {
 		g.pressTalk(k)
 	case g.rewardOpen() && k.next:
 		g.closeReward()
+	case g.rewardOpen() && k.hold:
+		g.holdReward()
 	}
 }
 
@@ -508,9 +513,12 @@ func talkStep(o objective) string {
 }
 
 // talksNow says whether an open step of an objective is a talk with one of
-// the cast.
+// the cast, here: one of a step in a set piece is had in there.
 func (g *game) talksNow(o objective, who string) bool {
-	return slices.ContainsFunc(g.openSteps(o), func(s *quest.Step) bool { return talkStep(objective{step: s}) == who })
+	return slices.ContainsFunc(g.openSteps(o), func(s *quest.Step) bool {
+		in := o.quest.SceneOf(o.quest.Step(s.ID))
+		return talkStep(objective{step: s}) == who && (in == "" || g.at.realm == proto.Scene && g.at.scene == in)
+	})
 }
 
 // gives gives the first quest one of the cast has for this keeper now, or

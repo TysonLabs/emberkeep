@@ -231,7 +231,7 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 		if out == quest.Again {
 			note.Note, note.Prop, note.Spot = proto.NoteQuestAgain, d.Prop, d.Spot
 		}
-		if had, of, ok := v.s.RoundOf(n, p.journal); ok {
+		if had, of, ok := v.s.RoundOf(n, s.questBook().There(v.q, v.i, p.journal)); ok {
 			note.Count, note.Of = had, of
 		}
 		s.setJournal(p, p.journal.With(n))
@@ -423,6 +423,9 @@ func (s *Server) joinQuest(p *player, id string, who int) bool {
 	default:
 		e := v.e
 		e.Choices = mine.Choices
+		if has && mine.Step == v.e.Step {
+			e = mine // on the same step what they did of it stays
+		}
 		s.beginQuest(p, v.q, e, proto.QuestNote{Note: proto.NoteQuestJoined, Quest: id, Step: v.s.ID, Who: o.number, At: s.now})
 	}
 	o.out = append(o.out, proto.QuestNote{Note: proto.NoteQuestJoined, Quest: id, Step: v.s.ID, Who: p.number, At: s.now})
@@ -493,8 +496,7 @@ func (s *Server) questKeeper(p *player, dt float64) {
 		return // they went somewhere else
 	}
 	// What a step is about in a scene begins as they are in it.
-	scene := v.q.SceneOf(v.i)
-	if inIt := p.q.scene != nil && p.q.scene.id == scene && p.q.scene.quest == v.q.ID; !p.down && (scene == "" || inIt) {
+	if !p.down && p.isWhere(v) {
 		s.walkPeople(p, v, dt)
 		for _, o := range v.open() {
 			s.questWatch(p, o, dt)

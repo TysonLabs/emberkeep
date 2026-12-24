@@ -11,7 +11,7 @@ import (
 )
 
 // The five quests of the household (#470) are finished by two friends who
-// stay, by four of whom one leaves for good in the middle, and by one and by
+// stay and each take it themselves, by four of whom one leaves for good in the middle, and by one and by
 // two over a game that is closed and opened again in every step.
 func TestTheHouseholdWithFriendsAndOverAClosedGame(t *testing.T) {
 	t.Parallel()
@@ -52,7 +52,7 @@ func TestTheHouseholdWithFriendsAndOverAClosedGame(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				c := questbot.Config{Book: book, Quest: q.id, Keepers: how.n, Hellos: hellos, Stay: how.stay, Gone: how.gone}
+				c := questbot.Config{Book: book, Quest: q.id, Keepers: how.n, Hellos: hellos, Stay: how.stay, Gone: how.gone, Each: how.stay && how.gone == ""}
 				if how.restart {
 					path := filepath.Join(t.TempDir(), "world")
 					c.Again = func() (questbot.Server, error) {

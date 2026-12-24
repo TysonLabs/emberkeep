@@ -29,9 +29,7 @@ func (s *Server) seat(who string) int {
 
 // helped says whether a keeper has done a quest that seats one of the cast.
 func (s *Server) helped(p *player, who string) bool {
-	return slices.ContainsFunc(s.questBook().Quests, func(q *quest.Quest) bool {
-		return slices.Contains(q.Rewards.Seats, who) && p.journal.Done(q.ID)
-	})
+	return s.questBook().Seated(p.journal, who)
 }
 
 // guest says whether one of the cast is who takes a seat in the scene a

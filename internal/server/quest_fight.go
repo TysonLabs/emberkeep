@@ -372,6 +372,10 @@ func (s *Server) questFoe(r *run, foe quest.Foe, i int) {
 		health: health, most: health, girth: foes[kind].girth, since: s.now, run: r, power: harm, level: f.level,
 		brain: &brain{at: s.now + sparCue, turn: float64(1 - 2*(i%2)), harm: n.Harm, speed: n.Speed, reach: n.Range, wait: n.Wait},
 	}
+	if foe.Barks > 0 {
+		t.brain.barks = foe.Barks + barkNext*float64(i-f.before)
+		t.brain.barkTo = s.now + t.brain.barks
+	}
 	s.things = append(s.things, t)
 	r.foes = append(r.foes, t)
 	f.homes[t] = i

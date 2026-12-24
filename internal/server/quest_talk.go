@@ -112,7 +112,9 @@ func (s *Server) startTalk(p *player, who string) bool {
 		s.openTalk(p)
 		return true
 	}
-	all := s.views(p)
+	// The talk of a step in a set piece is had in there, and not with the same
+	// one at home.
+	all := slices.DeleteFunc(s.views(p), func(v questView) bool { return !p.isWhere(v) })
 	for _, v := range all {
 		if id, w := stepTalk(v.s); w == who && v.of == p {
 			return open(v.q, id)

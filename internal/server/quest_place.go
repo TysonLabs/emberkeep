@@ -138,8 +138,10 @@ type castPlace struct {
 
 // castAt finds one of the cast for a keeper: where their step has them, in
 // the scene they are in, or at their own place in cast.json. One who has none
-// waits by the keeper's hearth while a step wants them, so that nobody is
-// ever looked for in vain. ok is false for one who is nowhere.
+// waits by the keeper's hearth while a step of the world wants them, so that
+// nobody is ever looked for in vain. Whoever a step in a set piece is about is
+// in there and nowhere else, and only its way in is marked. ok is false for one
+// who is nowhere.
 func (s *Server) castAt(p *player, who string) (castPlace, bool) {
 	return s.castFrom(p, who, 0)
 }
@@ -220,10 +222,20 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 	return castPlace{}, false
 }
 
+// isWhere says whether a keeper is where a step takes place: in its set piece,
+// or anywhere for a step that has none.
+func (p *player) isWhere(v questView) bool {
+	id, c := v.q.SceneOf(v.i), p.q.scene
+	return id == "" || c != nil && c.id == id && c.quest == v.q.ID
+}
+
 // wanted says whether a step of a keeper's is about one of the cast, or has a
-// place by them.
+// place by them, where the keeper is.
 func (s *Server) wanted(p *player, who string) bool {
 	for _, v := range s.views(p) {
+		if !p.isWhere(v) {
+			continue
+		}
 		if stepWho(v.s) == who || v.q.StepNear(v.i, who) {
 			return true
 		}

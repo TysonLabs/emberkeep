@@ -141,6 +141,29 @@ func (s *Server) fightMarks(p *player, v questView, put func(questSpot, bool)) b
 	return false
 }
 
+// barkNext is how much later than the one before it each creature of a turn
+// attacks for the first time, in seconds: they never leap all at once.
+const barkNext = 1.5
+
+// onlyBarks says whether a creature still stands where it came up, looking at
+// a keeper (quest.Foe.Barks): time to read, and to see how they stand. It
+// waits while its keeper is in a talk, and no more once it is hit.
+func (s *Server) onlyBarks(t *thing, p *player) bool {
+	b := t.brain
+	if b.barks == 0 {
+		return false
+	}
+	if len(p.q.talks) > 0 {
+		b.barkTo = s.now + b.barks
+	}
+	if t.health < t.most || s.now >= b.barkTo {
+		b.barks = 0
+		return false
+	}
+	s.moveTo(t, t.pos, math.Atan2(p.pos[2]-t.pos[2], p.pos[0]-t.pos[0]))
+	return true
+}
+
 // sameFloor says whether a creature can be bothered with a keeper: one of a
 // quest's never is with somebody on another floor.
 func sameFloor(t *thing, p *player) bool {

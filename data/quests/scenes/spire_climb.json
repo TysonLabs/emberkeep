@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The inside of the Spire, with the stair it has not got in the world (#470). Add -24, 66, -114 to a place here for one in the Keep. The floors are at 30, 60, 86 and 120; each turn of creatures waits on the next one, and the bell hangs over the last. A keeper who comes back for the bell starts beside it.",
+  "note": "The inside of the Spire, with the stair it has not got in the world (#470). Add -24, 66, -114 to a place here for one in the Keep. The floors are at 30, 60, 86 and 120; each turn of creatures waits on the next one, behind wooden boards round the foot of the stair (doors) that open once the turn before is calm, and the bell hangs over the last. A keeper who comes back for the bell starts beside it.",
   "id": "spire_climb",
   "copy": {"of": "keep", "from": [-24, 66, -114]},
   "size": [48, 150, 48],
@@ -176,7 +176,27 @@
     {"block": "lantern", "from": [10, 83, 10], "to": [10, 83, 10]},
     {"block": "lantern", "from": [37, 91, 10], "to": [37, 91, 10]},
     {"block": "lantern", "from": [37, 102, 37], "to": [37, 102, 37]},
-    {"block": "lantern", "from": [10, 113, 37], "to": [10, 113, 37]}
+    {"block": "lantern", "from": [10, 113, 37], "to": [10, 113, 37]},
+    {"block": "timber", "from": [14, 30, 28], "to": [14, 33, 38]},
+    {"block": "timber", "from": [9, 30, 28], "to": [9, 33, 38]},
+    {"block": "timber", "from": [10, 30, 38], "to": [13, 33, 38]},
+    {"block": "timber", "from": [28, 60, 33], "to": [38, 63, 33]},
+    {"block": "timber", "from": [28, 60, 38], "to": [38, 63, 38]},
+    {"block": "timber", "from": [38, 60, 34], "to": [38, 63, 37]},
+    {"block": "timber", "from": [25, 86, 9], "to": [25, 89, 14]},
+    {"block": "timber", "from": [26, 86, 9], "to": [33, 89, 9]},
+    {"block": "timber", "from": [26, 86, 14], "to": [33, 89, 14]}
+  ],
+  "doors": [
+    {"from": [14, 30, 28], "to": [14, 33, 38], "turn": 1},
+    {"from": [9, 30, 28], "to": [9, 33, 38], "turn": 1},
+    {"from": [10, 30, 38], "to": [13, 33, 38], "turn": 1},
+    {"from": [28, 60, 33], "to": [38, 63, 33], "turn": 2},
+    {"from": [28, 60, 38], "to": [38, 63, 38], "turn": 2},
+    {"from": [38, 60, 34], "to": [38, 63, 37], "turn": 2},
+    {"from": [25, 86, 9], "to": [25, 89, 14], "turn": 3},
+    {"from": [26, 86, 9], "to": [33, 89, 9], "turn": 3},
+    {"from": [26, 86, 14], "to": [33, 89, 14], "turn": 3}
   ],
   "start": {"at": [24.5, 1, 20.5], "yaw": 90},
   "starts": [

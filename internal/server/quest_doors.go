@@ -12,7 +12,8 @@ import (
 
 // The doors and the odd stairs of a set piece (quest.StageDoor, StageLink,
 // #471). The blocks of a set piece are one world for everybody; a door is a
-// box of them that is air for a keeper whose journal says so. Their game is
+// box of them that is air for a keeper whose journal says so: a lever is
+// pulled, or the creatures of a landing are calm. Their game is
 // told those blocks and nobody else's, so a door is open again after a
 // closed game, and a lever pulled by one friend opens it for all who share
 // the step.
@@ -30,6 +31,12 @@ func (s *Server) doorsOpen(p *player, c *questScene) []bool {
 		case q == nil:
 		case !on:
 			out[i] = p.journal.Done(c.quest)
+		case d.Turn > 0:
+			for k := range q.Steps {
+				if sc := q.Steps[k].Scene; sc != nil && sc.ID == c.id && len(sc.Foes) > 0 {
+					out[i] = out[i] || q.Past(v.e, k) || v.i == k && v.e.Count >= sc.TurnDone(d.Turn)
+				}
+			}
 		default:
 			pr, _ := q.Prop(d.Prop)
 			for k := range q.Steps {

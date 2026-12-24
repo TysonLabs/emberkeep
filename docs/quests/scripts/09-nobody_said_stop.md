@@ -4,7 +4,7 @@
 |---|---|
 | Id | `nobody_said_stop` |
 | Chapter, giver | The Household Wakes, the Captain |
-| Needs | Quest 6, keeper level 3 |
+| Needs | Quest 7, keeper level 4: with fewer giants awake the note has nobody to go to |
 | Place | The east side of the Hearthyard, the Hall at supper, the Barracks Ward as a scene |
 | Time | 20 minutes |
 | Main activity | Passing a note round, then leading a parade with a drum |
@@ -185,6 +185,7 @@ After the fifth marcher:
 - **Objective:** See who comes to the table.
 - **What happens:** the Captain marches in, stops at a chair, and does not know how. The Old Keeper pulls the chair out for the Captain.
 
+> **The Captain:** My whistle is yours now. It shows your friends where to go.
 > **The Old Keeper:** You are just in time.
 > **Pip:** He means three hundred years late.
 
