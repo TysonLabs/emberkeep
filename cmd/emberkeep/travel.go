@@ -234,6 +234,8 @@ func (s *scene) clear() {
 	s.dropFarGlow()
 	if s.props != nil {
 		s.props.unload()
+		s.dpieces.unload()
+		s.hpieces.unload()
 	}
 	if s.plot != nil {
 		s.plot.hide()
@@ -245,6 +247,7 @@ func (s *scene) clear() {
 func (s *scene) noLand() {
 	rl.SetShaderValue(s.material.Shader, s.placedN, []float32{math.Float32frombits(0)}, rl.ShaderUniformInt)
 	s.setFarZone(farZone{}) // no Keep
+	s.setKeepLight(keepLight{})
 }
 
 // promptWord gives the word beside the Tab key cap: "Spar" in the Sparring

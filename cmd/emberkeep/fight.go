@@ -43,6 +43,30 @@ const sayTime = 3.0
 // say shows the player a short line for a few seconds.
 func (g *game) say(line string) { g.said, g.saidFor = line, sayTime }
 
+// passLines lets the line said and the offer over the bar grow older by dt
+// seconds. The main loop calls it once a frame, whether the player walks,
+// flies or has a menu open, so none stays for ever.
+func (g *game) passLines(dt float64) {
+	g.saidFor = math.Max(0, g.saidFor-dt)
+	g.offer.left = math.Max(0, g.offer.left-dt)
+}
+
+// lineShown gives what shows over the bar: the offer to put a save on the
+// bar, or a line, or neither. Why the small thing in hand does not go where
+// it is aimed comes first: it is about now, and what was said is older.
+func (g *game) lineShown(pv *preview) (offer bool, line string) {
+	playing := !g.inMenu() && !g.busy()
+	switch {
+	case playing && pv != nil && pv.why != "":
+		return false, pv.why
+	case playing && g.offer.left > 0 && g.mode == building:
+		return true, ""
+	case g.saidFor > 0:
+		return false, g.said
+	}
+	return false, ""
+}
+
 // ownLand says whether the player stands on their own land.
 func (g *game) ownLand() bool {
 	if g.at.realm != proto.Land {

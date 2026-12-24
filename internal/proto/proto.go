@@ -82,7 +82,11 @@ import (
 // world.GoldLock), which an older game does not know.
 // Version 27 (#451) has the Keep's loot and bounties: OpenChest,
 // BountyAct, KeepChests, KeepLedger, KeepNote and XPBounty.
-const Version = 27
+// Version 28 (#459 part 5) is building in fine detail: PlaceFitting,
+// TakeFitting, Paint, Cell and BarFitting; chunk forms 5 and 6, with blocks
+// of several types and fittings (world.AppendChunk), which an older game
+// cannot read; Undo and Redo on the land; Mirror on Stamp; and StepAside.
+const Version = 28
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -138,6 +142,32 @@ type BreakPiece struct {
 	Size      int
 }
 
+// PlaceFitting asks to put a fitting, a small thing such as a lantern or a
+// sign, in the block Cell (protocol 28). build.CanPlaceFitting has the
+// rules.
+type PlaceFitting struct {
+	Cell    [3]int
+	Fitting world.Fitting
+}
+
+// TakeFitting asks to take that very fitting out of the block Cell
+// (protocol 28).
+type TakeFitting struct {
+	Cell    [3]int
+	Fitting world.Fitting
+}
+
+// Paint asks to make the small cubes that are there of block type Block,
+// and to keep the shape (protocol 28). Size is one of build.Brushes, in
+// small cubes. A brush under a block is lined up as for PlacePiece; for one
+// of whole blocks Cell is the lowest corner of the cube of blocks and Sub
+// is 0 (build.PaintIf).
+type Paint struct {
+	Cell, Sub [3]int
+	Size      int
+	Block     world.BlockID
+}
+
 // SaveBlueprint asks to keep what is built in the player's workshop as
 // the blueprint in Slot, 0 to build.Slots-1, named Name, in place of the
 // one there (protocol 8). A name is as a player's name is (MaxName). It
@@ -174,6 +204,7 @@ const (
 	BarBlock                    // a built-in block: Index is its place in build.Palette
 	BarMyBlock                  // one of the player's own blocks: Index is its slot, 0 to world.CustomSlots-1
 	BarBlueprint                // one of the player's blueprints: Index is its slot, 0 to build.Slots-1
+	BarFitting                  // a fitting: Index is its world.FittingID (protocol 28)
 )
 
 // BarSlot is what one slot of a player's build bar holds. An empty slot
@@ -269,14 +300,15 @@ type CopyBox struct {
 	Lo, Hi [3]int
 }
 
-// EditStep says that the player's next edit in their workshop begins a new
-// step to undo (protocol 10): a game sends it when a button is pressed,
+// EditStep says that the player's next edit begins a new step to undo, in
+// their workshop (protocol 10) or on their land (protocol 28): a game sends it when a button is pressed,
 // not while it repeats, so one press or one held drag is one step.
 type EditStep struct{}
 
 // Undo asks to put the player's workshop back as it was before their last
-// step there (protocol 10). It is asked in the workshop only, and refused
-// while a solid block would come back where a body is.
+// step there (protocol 10), or, on the land, their own land (protocol 28).
+// It is refused, with StepAside, while something solid would come back where
+// a body is. On the land a block that changed since the step is left alone.
 type Undo struct{}
 
 // Redo asks to do again the step that Undo took back (protocol 10). A new
@@ -284,13 +316,15 @@ type Undo struct{}
 type Redo struct{}
 
 // Stamp asks to place a copy of the player's blueprint in Slot at At,
-// turned Turn quarter turns about the vertical (protocol 8): see
-// build.Stamp for where At is in the copy. It fills only the empty cells
-// the player may change, as Place does.
+// turned Turn quarter turns about the vertical (protocol 8), and flipped
+// west to east before that with Mirror (protocol 28): see build.Copy. It
+// fills only the empty cells the player may change, as Place does
+// (build.StampPlan).
 type Stamp struct {
-	Slot int
-	At   [3]int
-	Turn int
+	Slot   int
+	At     [3]int
+	Turn   int
+	Mirror bool
 }
 
 // Chip asks to knock small pieces off whatever a ray first meets: from
@@ -426,6 +460,9 @@ func (Break) request()              {}
 func (Place) request()              {}
 func (Chip) request()               {}
 func (PlacePiece) request()         {}
+func (PlaceFitting) request()       {}
+func (TakeFitting) request()        {}
+func (Paint) request()              {}
 func (SaveBlueprint) request()      {}
 func (LoadBlueprint) request()      {}
 func (DeleteBlueprint) request()    {}
@@ -485,6 +522,21 @@ type Chunk struct {
 	At   [3]int // chunk coordinates
 	Data []byte
 }
+
+// Cell gives one block, with its small cubes and fittings, as
+// world.AppendCell writes it (protocol 28). It replaces what the client had
+// there. The server sends it in place of the block's whole Chunk for an
+// edit of one block. The client works out which chunks to draw again
+// (build.PutCell): a changed light may change others.
+type Cell struct {
+	At   [3]int // the block
+	Data []byte
+}
+
+// StepAside tells a player that what they asked (undo or redo, or in their
+// workshop a blueprint to load or an edit of the whole room) was not done,
+// because something solid would be where a body is (protocol 28).
+type StepAside struct{}
 
 // Player says where another player is.
 type Player struct {
@@ -1511,3 +1563,5 @@ func (BountyAct) request() {}
 func (KeepChests) event()  {}
 func (KeepLedger) event()  {}
 func (KeepNote) event()    {}
+func (Cell) event()        {}
+func (StepAside) event()   {}

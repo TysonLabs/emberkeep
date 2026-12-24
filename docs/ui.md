@@ -250,10 +250,10 @@ mock-ups, are in the comment on #92.
 - The HUD is pinned to the edges and corners, so it follows the window.
 - A wider window shows more to the sides: the view is not capped at 21:9
   (an owner decision, open).
-- Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
-  are the same every time. `-screenshot … -window 1920x1080` (or `-size
-  1920x1080`, the same) takes a picture in another window (1024x600 to
-  3840x2160), and `-ui-size extra_large` (or `small`, `auto`, `large`) at
+- Screenshots and `-bench` use a fixed 1280 by 720 window unless told
+  otherwise, so that they are the same every time. `-screenshot … -window 1920x1080` (or `-size
+  1920x1080`, the same, but to 3840x2160) takes a picture in another window
+  (1024x600 to 5120x2880; `-bench … -window` measures in one), and `-ui-size extra_large` (or `small`, `auto`, `large`) at
   another UI size, to check a screen at another scale.
 
 **Not built yet:**
@@ -404,15 +404,27 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     it one block (away, back, left, right along the ground axis nearest
     the camera's way; at most 32 from the aim), Page Up and Page Down up
     and down; the move ends when the copy is placed or another slot is
-    chosen. The bar's notes: G turn, Arrows move.
-    On the land after a copy is placed the bar also shows "Ctrl+Z undo
-    copy".
+    chosen. The bar's notes: G turn, Arrows move, Ctrl+Z
+    undo, J flip.
+  - With a small thing in hand (#459), its see-through ghost where a right
+    click puts it, with a thin frame; in danger orange when it cannot go
+    there, with one short line over the bar that says why ("Try a wall",
+    "Something is there"). Nothing is placed twice by a held button. G
+    turns it, J flips it, and the arrow keys, Page Up and Page Down move it
+    3 cm, as long as it is in hand.
+  - A small thing pointed at has a frame of its own, and no block behind it
+    has: the left button takes the small thing. A brush's break frames the
+    small things that go with its blocks. A frame closes round a small
+    thing as it is placed, for 0.18 s.
+  - While N is held (paint), the box of what a right click changes, in the
+    colour of the block in hand, and no break. The left button does
+    nothing.
   - With a brush under a block (1/8, 1/4 or 1/2), the preview is one cube
     of that size for each: a frame round the cube a break takes, and a
     ghost of the one a place adds (43% fill). Either is orange when it
     would be refused, also when no small cube of it could go in. The build
     bar shows `[R] brush 1/8` (or 1/4, 1/2).
-  - Nothing shows while C is held, in fighting mode, or with nothing aimed at.
+  - Nothing of a break shows while C is held, and nothing in fighting mode, or with nothing aimed at.
   - The preview stays on while a button is held.
 
 **Fighting mode aim** (#284, owner decision, 18 December 2026). Code:
@@ -650,6 +662,9 @@ centred on the screen.
 - **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
   the middle of the training grounds (96.5, 96.5), just above the sand.
   It is drawn whenever the player is in the grounds, under telegraphs.
+- **The arena** has a dressed wall (banners, a tally slate, practice
+  swords) and a plain floor, which hits carve (#459). See
+  [Fine detail: dungeons and grounds](detail-halls.md).
 - **"Tab Spar":** inside the ring the Tab prompt says "Spar" instead of
   "Guide", in the same place and style. Tab opens the Game Guide at
   Sparring, and its "Ready to spar?" button closes the Guide and opens
@@ -2055,6 +2070,9 @@ and `travel.go`.
   Challenges") that opens that pane over the world in place of the
   Guide. Back or Esc in the pane goes back to the Guide at its page
   (`openFromGuide`, `paneBack`); its key hint says "Back to Guide".
+- **Your land,** at home, ends with "Make it your own" (#459): the keys of
+  fine building (X, T, N, G, Arrows, Ctrl+Z), one line each
+  (`cmd/emberkeep/finehelp.go`).
 - **Your land** has "Hearth" (#323): it opens the Hearth station in the
   Guide's panel (see "Hearth"). In a dungeon it cannot be used, with "Not
   inside a dungeon!" under it.
@@ -2071,8 +2089,8 @@ and `travel.go`.
   high, 8 apart, full width) of ideas, each with a 64 by 64 picture in a
   slot at the left (a small build drawn like a blueprint's thumbnail, or
   an icon in gold), a Heading Strong gold title and a Small line of what
-  to try. Build a tower (a brick tower), Make tiny furniture (a chair of
-  small cubes), Build a house (with Mirror X), Try Sparring (target
+  to try. Light up your house (a lantern, from Small Things), Make tiny
+  furniture (a chair of small cubes of two materials), Build a house (with Mirror X), Try Sparring (target
   icon). Nothing is locked or required. The words are drafts for the
   Player Experience lead (`cmd/emberkeep/ideas.go`).
 - **My Blocks (#297):** the entry's words, then the player's 100 slots
@@ -2180,6 +2198,9 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   on a brick base with log posts.
 - **Danger colours** are only on the enemies and their telegraphs, as
   everywhere.
+- **Fine detail** (#459) dresses the rooms: each dungeon has its own walls,
+  signs and stories, and the floor stays flat and quiet under a warning.
+  See [Fine detail: dungeons and grounds](detail-halls.md).
 - **Pictures:** `-dungeon root_cellar` (or `glasshouse`,
   `old_tree_hollow`, `elementals_garden`) starts a run as soon as the land
   is drawn, and `-arena` starts it in the last room;
@@ -2354,7 +2375,8 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
+of the game menu, with six settings (Detail is #459). Code:
+`cmd/emberkeep/settings.go`.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
@@ -2362,12 +2384,13 @@ of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
 - A row's buttons are 96 wide (150 for the camera view) beside its name,
   at the right. When they do not fit there, they shrink to their words
   (with 12 at each side, at least 72 wide); when even that does not fit,
-  they go on a line of their own under the name, in a row 112 tall. UI
-  size is such a row at every window.
+  they go on a line of their own under the name, in a row 112 tall (96
+  in the compact look). UI size is such a row in a small window, and
+  Detail too.
 - When the design's spacing does not fit in the pane, as in a design
   area of 1024 by 600 (a 1024 by 600 window, or a large UI size in a
   small window), the pane is drawn compact: the dim lines are `small`
-  (13 px), and the gaps are 6 under a row, 14 after its line and 32 under
+  (13 px), and the gaps are 6 under a row, 10 after its line and 32 under
   a heading. At 1280 by 720 with Auto it keeps the design's spacing.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
@@ -2401,15 +2424,26 @@ of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
   is the server's, the same for every player, so the effects quality
   does not change it. It is not picked by itself on a slow computer yet
   (#190).
-- The second row under GRAPHICS is **UI size**, with four buttons,
+- The second row under GRAPHICS is **Detail** (#459), with five
+  buttons, Ultra, High, Medium, Low and Off. High is the default. Its dim
+  line: "How finely the world is drawn. Ultra is for a fast computer, Low
+  for a slow one." Picking one changes how the world is drawn from the
+  next frame: the fine detail of blocks (planks today) is dropped and
+  made again at the new quality, and Off draws every block as before
+  #459. The levels and budgets of each are in [Fine detail](detail.md).
+  `-detail off|low|medium|high|ultra` sets it for one run, shows on the pane,
+  and is not kept; picking a button ends it. It is not picked by itself
+  on a slow computer.
+- The third row under GRAPHICS is **UI size**, with four buttons,
   Small, Auto, Large and Extra large, smallest first, on a line under
   its name. Auto is the default. Its dim line: "How large the menus and the HUD are. A small window has no room to make them larger." Picking
   one draws the menus and the HUD at it from the next frame (see "Window
   and scale").
-- Below the rows: "More settings are coming."
+- Below the rows: "More settings are coming.", when there is room for it
+  above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings. Left and Right step
   to the button before or after the chosen one (Off and On, First person
-  and Third person, High, Low and Off, Small to Extra large), and Enter or Space changes the
+  and Third person, High, Low and Off, Ultra to Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
   Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
@@ -2419,6 +2453,9 @@ of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
   setting, without it, gives the default, On. Effects is kept as
   `effects`: `high`, `low` or `off`. It is left out until the player
   picks one, and a file without it, or with another word, gives High.
+  Detail is kept as `detail`: `ultra`, `high`, `medium`, `low` or `off`. It is
+  left out until the player picks one, and a file without it, or with
+  another word, gives High.
   UI size is kept as `ui_size`: `small`, `large` or `extra_large`. Auto
   (`auto` to `-ui-size`) is left out, and a file without it, or with
   another word, gives Auto.
@@ -2727,9 +2764,9 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8) for a block's slot, `[G] turn  [Arrows] move` for a blueprint's; in the workshop it adds `[Ctrl+Z] undo`; to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 building blocks, the first of the built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
-| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; three Quiet tabs, Blocks, My Blocks and Blueprints (132 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). Blocks holds the 8 building blocks, then the torch, the lantern and the lit window (#400), each shown by its side tile. My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Blueprints. `-workshop -demo -menu library` and `-menu librarymine` take its pictures | `cmd/emberkeep/library.go` |
-| Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a building block or the player's own, chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
+| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a small thing (its picture, #459), or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8), `[Ctrl+Z] undo`, `[N] paint` for a block's slot; G turn, Arrows move, Ctrl+Z undo, J flip for a blueprint's; G turn, Ctrl+Z undo, J flip, Arrows nudge for a small thing's; `[N] painting: right mouse changes the block` while N is held. Keys that do not fit are left out from the end (`barKeys`); to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 building blocks, the first of the built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
+| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; four Quiet tabs, Blocks, My Blocks, Blueprints and Small Things (124 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). Blocks holds the 8 building blocks, then the torch, the lantern and the lit window (#400), each shown by its side tile. My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. Small Things (#459) has a row of headings (Lights, Doors, Garden, Signs, Home, Friends) and pictures 88 a side, 6 to a row, each with its name; a click puts the thing in hand and closes the Library, with "Point at a wall and right click". The line under a grid with more rows ends in "Turn the wheel for more". An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Small Things. `-workshop -demo -menu library`, `-menu librarymine` and `-menu librarysmall` take its pictures; `-menu small`, `smallfloor`, `smalldone` and `paint` take those of the tools | `cmd/emberkeep/library.go`, `smalldraw.go`, `smallthings.go`, `paint.go`, `finedemo.go` |
+| Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. Both count down in every frame, also while flying or in a menu, and why the small thing in hand does not go where it is aimed shows before either (`game.lineShown`). Opening the Build Library takes an older line away. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a small thing, a building block or the player's own (of a mixed block, the small cube aimed at), chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, the four skill slots of the keeper's loadout (#371) and Dodge with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, Settings and Save and Exit, with a question before leaving; Leave sparring in a Sparring run and Leave the dungeon in a dungeon (#337: system options only). See "Game menu" | `cmd/emberkeep/menu.go` |
@@ -2747,7 +2784,7 @@ Not chosen: see "Open decisions".
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
-| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
+| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 

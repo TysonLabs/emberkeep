@@ -78,11 +78,12 @@ func (s *Server) loadBlueprint(p *player, slot int) {
 	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots || p.shapes[slot] == nil {
 		return
 	}
-	if p.shapes[slot].InTheWay(workshop.Chunk, s.bodies(p.in)...) {
-		return
-	}
 	w, c := s.workshops[p.number], workshop.Chunk
 	before := s.roomBytes(p.number)
+	if p.shapes[slot].InTheWay(roomShape(before), c, s.bodies(p.in)...) {
+		p.out = append(p.out, proto.StepAside{})
+		return
+	}
 	if w.LoadChunk(c[0], c[1], c[2], p.blueprints[slot]) != nil {
 		return // a blueprint was read when it was kept: this does not happen
 	}
@@ -156,6 +157,10 @@ func FirstEmpty[T any](slots []*T) int {
 func (s *Server) resendStamp(p *player, w *world.World, shape *build.Shape, at [3]int, turn int) {
 	size := shape.Size(((turn % 4) + 4) % 4)
 	lo := [3]int{at[0] - size[0]/2, at[1], at[2] - size[2]/2}
+	if size == [3]int{1, 1, 1} {
+		s.resend(p, w, lo, 1)
+		return
+	}
 	seen := map[[3]int]bool{}
 	for y := lo[1] - 1; y <= lo[1]+size[1]; y += 1 {
 		for z := lo[2] - 1; z <= lo[2]+size[2]; z++ {

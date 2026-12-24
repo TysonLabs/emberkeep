@@ -47,7 +47,7 @@ var (
 	stoneColor = rgb{0.52, 0.51, 0.52}
 	dirtColour = rgb{0.52, 0.38, 0.24}
 	planks     = rgb{0.62, 0.45, 0.26}
-	brick      = rgb{0.50, 0.48, 0.48}
+	flags      = rgb{0.50, 0.48, 0.48}
 	shallow    = rgb{0.24, 0.52, 0.64}
 	deep       = rgb{0.07, 0.22, 0.38}
 	leaves     = rgb{0.13, 0.36, 0.11}
@@ -138,8 +138,8 @@ func Draw(l worldgen.Land) *image.RGBA {
 				col = dirtColour
 			case c.top == world.Planks:
 				col = planks
-			case c.top == world.Brick:
-				col = brick
+			case c.top == world.Flagstone:
+				col = flags
 			default:
 				col = mix(grassLow, grassHigh, float64(c.height-worldgen.WaterLevel-4)/36)
 			}

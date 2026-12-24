@@ -14,6 +14,33 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.0.0
+
+2.0.0 is protocol 28 (#459, players build in fine detail): it does
+not play with 1.0.0. Every game and server must update.
+
+**A new world is needed.** 2.0.0 cannot open a world saved by 1.0.0
+or older: the world is now built in fine detail. The server says so, stops,
+and leaves the old files as they are. In the launcher, make a New world on
+Worlds; for `emberkeep-server`, move `world.emberkeep` and
+`world.emberkeep.bak` out of its folder. Keep the old files if you want
+them: 1.0.0 still opens them. Worlds made in 2.0.0 carry forward
+from then on.
+
+- **Mix materials in one block.** Take a small brush (T), build with planks,
+  then put brick beside them in the same block. Look at it close and from
+  far. Save it as a blueprint and stamp it turned.
+- **Put a lamp on your house.** Press X, open Small Things and click a
+  lantern. Point at a wall and right click. Try a sign over a door (G turns
+  it), a barrel, and a lamp on the barrel. Left click takes one away: does
+  the wall ever break? Can a 6-year-old do it with no help?
+- **Paint a wall.** Hold N and right click with brick in hand. Try the 1/8
+  brush too. The shape must stay as it was.
+- **Undo on your land.** Ctrl+Z takes back each click, Ctrl+Y does it again.
+- **Undo from half a block.** In the workshop, stand on a block with its top
+  half chipped off and press Ctrl+Z, or use Mirror and Fill. They work now.
+  When a block would come into you, the game says to step out of the way.
+
 ## What to try in 1.0.0
 
 1.0.0 is protocol 27 (#443 added the Keep's ward banner, #444 its secrets, #451 its chests and bounties): it does not play with 0.8.6. Every game and server must update.
@@ -25,8 +52,8 @@ says so and stops. In the launcher, make a New world on Worlds; for
 of its folder. Keep the old files if you want them: 0.8.6 still opens
 them.
 
-**From 1.0, worlds carry forward** (#441). A world made from now on
-opens in every later version: the server upgrades it as it loads and
+**Worlds carry forward** (#441), but not into 2.0.0 (see above).
+A world opens in later versions: the server upgrades it as it loads and
 keeps the file as it was beside it (`world.emberkeep.bak-form16`, for
 example). When the Keep changes, only the Heart is made again; your land,
 builds, blueprints, chests and keeper are as you left them. Report any

@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_crate",
+  "size": [16, 12, 14],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "plank_dark"},
+    {"key": "b", "material": "plank"},
+    {"key": "c", "material": "timber"},
+    {"key": "d", "colour": "#d8b562"},
+    {"key": "e", "colour": "#b5653c"},
+    {"key": "f", "colour": "#c97a4e"}
+  ],
+  "layers": [
+    ["................", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "................"],
+    ["bbbbbbbbbbbbbbbb", "bcaaaaaaaaaaaacb", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "baaaaaaaaaaaaaab", "bcaaaaaaaaaaaacb", "bbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbb", "bc............cb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bc............cb", "bbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbb", "bc............cb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bc............cb", "bbbbbbbbbbbbbbbb"],
+    ["................", ".c............c.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".dddddddddddddd.", ".c............c.", "................"],
+    ["bbbbbbbbbbbbbbbb", "bc............cb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bc............cb", "bbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbb", "bc............cb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bc............cb", "bbbbbbbbbbbbbbbb"],
+    ["bbbbbbbbbbbbbbbb", "bc............cb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bddddddddddddddb", "bc............cb", "bbbbbbbbbbbbbbbb"],
+    ["................", ".c............c.", "...........ddd..", "..dddd.....ddd..", "..dddd.eeeeddd..", "..dddd.eeeeddd..", "..dddeeeeeeeed..", "..dddeeeeeeee...", "..dddeeeeeeee...", "..dddeeeeeeee...", "..dddd.eeee.....", ".......eeee.....", ".c............c.", "................"],
+    ["................", "................", "...........ddd..", "...........ddd..", ".......eeeeddd..", ".......eeeeddd..", ".....eeeeeeeed..", ".....eeeeeeee...", ".....eeeeeeee...", ".....eeeeeeee...", ".......eeee.....", ".......eeee.....", "................", "................"],
+    ["................", "................", "................", "......ffffff....", "......ffffff....", "....ff......ff..", "....ff......ff..", "....ff......ff..", "....ff......ff..", "....ff......ff..", "....ff......ff..", "......ffffff....", "......ffffff....", "................"],
+    ["................", "................", "................", "......ffffff....", "......ffffff....", "....ff......ff..", "....ff......ff..", "....ff......ff..", "....ff......ff..", "....ff......ff..", "....ff......ff..", "......ffffff....", "......ffffff....", "................"]
+  ]
+}

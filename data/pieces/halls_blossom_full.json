@@ -1,0 +1,75 @@
+{
+  "$schema_version": 1,
+  "name": "halls_blossom_full",
+  "size": [12, 12, 3],
+  "anchor": [6, 6, 0],
+  "passable": true,
+  "palette": [
+    {"key": "g", "colour": "#3d8436", "sway": true},
+    {"key": "p", "colour": "#e79ab8", "sway": true},
+    {"key": "w", "colour": "#f7dbe5", "sway": true},
+    {"key": "y", "colour": "#f2d873", "sway": true}
+  ],
+  "layers": [
+    [
+      "ggggpppp....",
+      "....pppp....",
+      "............"
+    ],
+    [
+      "ggggpppp....",
+      "....pppp....",
+      "............"
+    ],
+    [
+      "ggwwwwwwww..",
+      "..wwppppww..",
+      "............"
+    ],
+    [
+      "ggwwwwwwww..",
+      "..wwppppww..",
+      "............"
+    ],
+    [
+      "ppwwwwwwwwpp",
+      "ppppyyyypppp",
+      "....yyyy...."
+    ],
+    [
+      "ppwwwwwwwwpp",
+      "ppppyyyypppp",
+      "....yyyy...."
+    ],
+    [
+      "ppwwwwwwwwpp",
+      "ppppyyyypppp",
+      "....yyyy...."
+    ],
+    [
+      "ppwwwwwwwwpp",
+      "ppppyyyypppp",
+      "....yyyy...."
+    ],
+    [
+      "..wwwwwwwwgg",
+      "..wwppppww..",
+      "............"
+    ],
+    [
+      "ggwwwwwwwwgg",
+      "..wwppppww..",
+      "............"
+    ],
+    [
+      "ggg.ppppgggg",
+      "....pppp....",
+      "............"
+    ],
+    [
+      "....ppppgggg",
+      "....pppp....",
+      "............"
+    ]
+  ]
+}

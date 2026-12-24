@@ -12,7 +12,8 @@ import (
 // it. A step begins with the first edit after an EditStep (the game sends
 // one when a button is pressed), so the edits of one press or one held
 // drag are one step. Loading a blueprint is a step of its own. The history
-// is kept while the server runs and is not saved.
+// is kept while the server runs and is not saved. Undo on a player's own
+// land is in landundo.go.
 
 // maxSteps is the most steps a player can undo.
 const maxSteps = 64
@@ -26,7 +27,8 @@ type history struct {
 // workshopEdit says whether a request edits the world it is asked in.
 func workshopEdit(r proto.Request) bool {
 	switch r.(type) {
-	case proto.Break, proto.Place, proto.PlacePiece, proto.BreakPiece, proto.Stamp, proto.Chip:
+	case proto.Break, proto.Place, proto.PlacePiece, proto.BreakPiece, proto.Stamp, proto.Chip,
+		proto.PlaceFitting, proto.TakeFitting, proto.Paint:
 		return true
 	}
 	return false
@@ -42,6 +44,12 @@ func (h *history) push(before []byte) {
 	h.redo = nil
 }
 
+// roomShape reads a room's own bytes: nil for an empty room.
+func roomShape(room []byte) *build.Shape {
+	s, _ := build.ReadBlueprint(room)
+	return s
+}
+
 // roomBytes gives the bytes of the player's workshop room now.
 func (s *Server) roomBytes(number int) []byte {
 	c := workshop.Chunk
@@ -50,8 +58,8 @@ func (s *Server) roomBytes(number int) []byte {
 
 // undoStep undoes (back) or redoes the player's last step in their own
 // workshop: the room is put back as the step left it, and the step moves
-// to the other list. It is refused while a solid block would come back
-// into a body.
+// to the other list. It is refused, with StepAside, while something solid
+// that is not there now would come back into a body.
 func (s *Server) undoStep(p *player, back bool) {
 	if workshopOwner(p.in) != p.number {
 		return
@@ -68,10 +76,11 @@ func (s *Server) undoStep(p *player, back bool) {
 	if err != nil {
 		return // the room's own bytes: this does not happen
 	}
-	if shape != nil && shape.InTheWay(workshop.Chunk, s.bodies(p.in)...) {
+	now := s.roomBytes(p.number)
+	if shape.InTheWay(roomShape(now), workshop.Chunk, s.bodies(p.in)...) {
+		p.out = append(p.out, proto.StepAside{})
 		return
 	}
-	now := s.roomBytes(p.number)
 	w, c := s.workshops[p.number], workshop.Chunk
 	if w.LoadChunk(c[0], c[1], c[2], room) != nil {
 		return
@@ -86,7 +95,7 @@ func (s *Server) undoStep(p *player, back bool) {
 // roomStep does an edit of the whole room of the player's own workshop,
 // as one step to undo: the toolbar's Clear and Mirror. The player is sent
 // the room. An edit that would leave a solid block in a body is undone at
-// once and nothing is sent.
+// once and answered with StepAside.
 func (s *Server) roomStep(p *player, edit func(w *world.World) build.Edit) {
 	if workshopOwner(p.in) != p.number {
 		return
@@ -98,8 +107,9 @@ func (s *Server) roomStep(p *player, edit func(w *world.World) build.Edit) {
 	}
 	// Nothing solid may end up in a body: then the room is put back.
 	now := s.roomBytes(p.number)
-	if shape, err := build.ReadBlueprint(now); err == nil && shape != nil && shape.InTheWay(c, s.bodies(p.in)...) {
+	if roomShape(now).InTheWay(roomShape(before), c, s.bodies(p.in)...) {
 		w.LoadChunk(c[0], c[1], c[2], before)
+		p.out = append(p.out, proto.StepAside{})
 		return
 	}
 	p.history.push(before)
@@ -123,11 +133,4 @@ func (s *Server) copyBox(p *player, lo, hi [3]int) {
 	if shape, err := build.ReadBlueprint(data); err == nil && shape != nil {
 		p.clipboard = shape
 	}
-}
-
-// lastCopy is the last copy a player placed away from their workshop, in
-// world in, for Undo there: one step back (#296).
-type lastCopy struct {
-	in     int
-	placed build.Placed
 }

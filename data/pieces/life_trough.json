@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "name": "life_trough",
+  "size": [30, 6, 10],
+  "anchor": [15, 0, 5],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#cf9c3a"},
+    {"key": "b", "colour": "#e6bd5a"},
+    {"key": "c", "material": "plank_dark"},
+    {"key": "d", "material": "timber"}
+  ],
+  "layers": [
+    ["..............................", "...ddd..................ddd...", "...ddd..................ddd...", "...ddd..................ddd...", "...ddd..................ddd...", "...ddd..................ddd...", "...ddd..................ddd...", "...ddd..................ddd...", "...ddd..................ddd...", ".............................."],
+    ["cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccc"],
+    ["cccccccccccccccccccccccccccccc", "cbbbbbbaabbbabaabbbbbbbbbbbabc", "cbbabbbbbbbababaababbabbbbbabc", "cbbbbbbbbababbbabbbbababbabbac", "cbbbbabbabaaabbbbbbbbbbbbbaabc", "cabbbbaabbaababbabbabbabbbbbbc", "cbbbbbbbbbbabbbbbbababbbbaabac", "cbabbbabbbbababaabbabbbabbbbbc", "cbabbaabbaabbbabbbbbabbabbabac", "cccccccccccccccccccccccccccccc"],
+    ["cccccccccccccccccccccccccccccc", "cbbbbbbaabbbabaabbbbbbbbbbbabc", "cbbabbbbbbbababaababbabbbbbabc", "cbbbbbbbbababbbabbbbababbabbac", "cbbbbabbabaaabbbbbbbbbbbbbaabc", "cabbbbaabbaababbabbabbabbbbbbc", "cbbbbbbbbbbabbbbbbababbbbaabac", "cbabbbabbbbababaabbabbbabbbbbc", "cbabbaabbaabbbabbbbbabbabbabac", "cccccccccccccccccccccccccccccc"],
+    ["cccccccccccccccccccccccccccccc", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "cccccccccccccccccccccccccccccc"],
+    ["cccccccccccccccccccccccccccccc", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "c............................c", "cccccccccccccccccccccccccccccc"]
+  ]
+}

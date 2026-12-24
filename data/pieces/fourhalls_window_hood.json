@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_window_hood",
+  "size": [20, 6, 4],
+  "anchor": [10, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "stone_light"},
+    {"key": "b", "material": "stone"}
+  ],
+  "layers": [
+    ["aaa..............aaa","aaa..............aaa","aaa..............aaa","...................."],
+    ["aaa..............aaa","aaa..............aaa","aaa..............aaa","...................."],
+    ["aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa"],
+    [".bbbbbbbbbbbbbbbbbb.",".bbbbbbbbbbbbbbbbbb.",".bbbbbbbbbbbbbbbbbb.","...................."]
+  ]
+}

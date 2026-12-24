@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "name": "keepext_bun",
+  "size": [8, 6, 6],
+  "anchor": [4, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "f", "colour": "#f0dcae"},
+    {"key": "o", "colour": "#c98a45"}
+  ],
+  "layers": [
+    ["oooooooo", "oooooooo", "ooooffff", "ooooffff", "oooo....", "oooo...."],
+    ["oooooooo", "oooooooo", "ooooffff", "ooooffff", "oooo....", "oooo...."],
+    ["oooooooo", "oooooooo", "ooooffff", "ooooffff", "oooo....", "oooo...."],
+    ["oooooooo", "oooooooo", "ooooffff", "ooooffff", "oooo....", "oooo...."],
+    ["..oooo..", "..oooo..", "..ooff..", "..ooff..", "..oo....", "..oo...."],
+    ["..oooo..", "..oooo..", "..ooff..", "..ooff..", "..oo....", "..oo...."]
+  ]
+}

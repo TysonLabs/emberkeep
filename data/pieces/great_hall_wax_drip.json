@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_wax_drip",
+  "size": [6, 12, 6],
+  "anchor": [2, 11, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#f0e4c4"}
+  ],
+  "layers": [
+    ["......", ".aa...", ".aa...", "......", "......", "......"],
+    ["......", ".aa...", ".aa...", "......", "......", "......"],
+    ["......", ".aa...", ".aa...", "......", "......", "......"],
+    ["aaaa..", "aaaa..", "aaaa..", "aaaa..", "......", "......"],
+    ["aaaa..", "aaaa..", "aaaa..", "aaaa..", "......", "......"],
+    ["aaaa..", "aaaa..", "aaaa..", "aaaa..", "......", "......"],
+    ["aaaa..", "aaaa..", "aaaa..", "aaaa..", "......", "......"],
+    ["aaaa..", "aaaa..", "aaaa..", "aaaa..", "......", "......"],
+    ["aaaa..", "aaaa..", "aaaa..", "aaaa..", "......", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa"]
+  ]
+}

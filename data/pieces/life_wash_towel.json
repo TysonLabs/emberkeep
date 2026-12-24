@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "life_wash_towel",
+  "size": [12, 14, 1],
+  "anchor": [6, 13, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#94597e"},
+    {"key": "b", "colour": "#f4ecd8"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa"],
+    ["bbbbbbbbbbbb"],
+    ["bbbbbbbbbbbb"],
+    ["aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa"],
+    ["bbbbbbbbbbbb"],
+    ["bbbbbbbbbbbb"],
+    ["aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa"],
+    ["bbbbbbbbbbbb"],
+    ["bbbbbbbbbbbb"],
+    ["aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa"]
+  ]
+}

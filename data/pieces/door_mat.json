@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "door_mat",
+  "size": [28, 1, 8],
+  "anchor": [14, 0, 0],
+  "palette": [
+    {"key": "m", "colour": "#8a6a3c"},
+    {"key": "d", "colour": "#6f5230"},
+    {"key": "l", "colour": "#b08c50"},
+    {"key": "r", "colour": "#a8402e"}
+  ],
+  "layers": [
+    [
+      "ldddddddddddddddddddddddddd.",
+      ".dmmmmmmmmmmmmmmmmmmmmmmmmdl",
+      "ldmllllllllllllllllllllllmd.",
+      ".dmmmrrrlrrrrllrrrrlrrrmmmdl",
+      "ldmmmrrrlrrrrllrrrrlrrrmmmd.",
+      ".dmllllllllllllllllllllllmdl",
+      "ldmmmmmmmmmmmmmmmmmmmmmmmmd.",
+      ".ddddddddddddddddddddddddddl"
+    ]
+  ]
+}

@@ -2,33 +2,27 @@ package main
 
 import "github.com/TysonLabs/emberkeep/internal/proto"
 
-// Undo and redo in the workshop (#296): the server keeps the steps (see
-// internal/server/undo.go) and sends the room back as it was. The game
-// says where a step begins: a press of a mouse button, not its repeats,
-// so one press or one held drag is one step.
+// Undo and redo (#296), in the workshop and on the player's own land (#459
+// part 5): the server keeps the steps (see internal/server/undo.go) and
+// sends the blocks back as they were. The game says where a step begins: a
+// press of a mouse button, not its repeats, so one press or one held drag
+// is one step.
+
+// undoable says whether there is undo in the world the player is in.
+func (g *game) undoable() bool { return g.at.realm == proto.Workshop || g.at.realm == proto.Land }
 
 // markStep tells the server that a new step begins, when a mouse button
-// is pressed in the workshop with the mouse turning the view.
+// is pressed with the mouse turning the view.
 func (g *game) markStep(captured bool, press [2]bool) {
-	if g.at.realm == proto.Workshop && captured && (press[0] || press[1]) {
+	if g.undoable() && captured && (press[0] || press[1]) {
 		g.tell(proto.EditStep{})
 	}
 }
 
-// undoKeys takes Ctrl+Z (undo), and Ctrl+Y or Ctrl+Shift+Z (redo), in the
-// workshop. On the land Ctrl+Z takes back the last copy placed
-// (placing.go).
+// undoKeys takes Ctrl+Z (undo), and Ctrl+Y or Ctrl+Shift+Z (redo).
 func (g *game) undoKeys(ctrl, shift, z, y bool) {
-	if !ctrl {
-		return
-	}
-	if g.at.realm != proto.Workshop {
-		if z && !shift {
-			g.undoCopy()
-		}
-		return
-	}
 	switch {
+	case !ctrl:
 	case z && !shift:
 		g.undo()
 	case y, z && shift:
@@ -36,16 +30,16 @@ func (g *game) undoKeys(ctrl, shift, z, y bool) {
 	}
 }
 
-// undo asks the server to take back the last step in the workshop.
+// undo asks the server to take back the last step.
 func (g *game) undo() {
-	if g.at.realm == proto.Workshop && !g.busy() {
+	if g.undoable() && !g.busy() {
 		g.tell(proto.Undo{})
 	}
 }
 
 // redo asks the server to do again the step undo took back.
 func (g *game) redo() {
-	if g.at.realm == proto.Workshop && !g.busy() {
+	if g.undoable() && !g.busy() {
 		g.tell(proto.Redo{})
 	}
 }

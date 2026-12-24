@@ -1,0 +1,14 @@
+{
+  "$schema_version": 1,
+  "name": "house_doorstep",
+  "size": [16, 2, 12],
+  "anchor": [0, 0, 0],
+  "palette": [
+    {"key": "s", "material": "stone_light"},
+    {"key": "S", "material": "stone"}
+  ],
+  "layers": [
+    ["SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSSS"],
+    [".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", ".ssssssssssssss.", "................", "................"]
+  ]
+}

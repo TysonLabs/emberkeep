@@ -32,6 +32,10 @@ const (
 	// it dark: under a roof, a canopy or a thin ledge it stays light; deep
 	// in a cavern it is dark.
 	coverFrom, coverDark = 8, 24
+	// sideReach is how many blocks light from the side comes in under what
+	// is over a place, and sideFade how many blocks more over it each of
+	// them counts for (besideCover).
+	sideReach, sideFade = 6, 2
 	// caveLight is the share of the sky's light left in the dark.
 	caveLight = 0.3
 )
@@ -145,7 +149,7 @@ func Sun() (dir, sky, direct [3]float32) { return sun, skyLight, sunLight }
 // blocks: 1 in the open and 0 in the shadow of the land or deep under rock.
 func SunAt(w *world.World, x, y, z float64) float32 {
 	bx, by, bz := int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))
-	open := 1 - darkness(overhead(w, bx, by, bz))
+	open := 1 - darkness(pointCover(w, bx, by, bz))
 	if open <= 0 {
 		return 0
 	}
@@ -156,7 +160,7 @@ func SunAt(w *world.World, x, y, z float64) float32 {
 // rock over it: 0 in the open, 1 deep in a cavern. It is for the view's
 // fog and for things that move, so they are lit as the land is.
 func Darkness(w *world.World, x, y, z float64) float32 {
-	return darkness(overhead(w, int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))))
+	return darkness(pointCover(w, int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))))
 }
 
 // overhead counts the opaque blocks in the column at (x, z) from height y
@@ -225,13 +229,60 @@ type corner struct {
 
 // cornerCover is how many opaque blocks are over the grid corner
 // (x, y, z): the least over the four columns that meet at it, so light
-// comes in where any of them is open.
+// comes in where any of them is open, or from the side (besideCover).
 func cornerCover(w *world.World, x, y, z int) int {
 	least := coverDark
 	for _, d := range [4][2]int{{-1, -1}, {0, -1}, {-1, 0}, {0, 0}} {
 		least = min(least, overhead(w, x+d[0], y, z+d[1]))
 	}
+	if least <= coverFrom {
+		return least
+	}
+	return besideCover(w, x, y, z, least, func(x, z int) int { return overhead(w, x, y, z) })
+}
+
+// besideCover is the cover of the grid corner (x, y, z), which has least
+// opaque blocks over it, with the light that comes in from the side
+// counted: a place that is open to a column within sideReach is no darker
+// than that column, but for sideFade blocks of cover for each block of the
+// way. So a wall under a banner that hangs a block out from it, or under a
+// tower's ledge, is lit as the wall beside it, however much cloth or stone
+// is over it; and a tunnel is dark a few blocks in. over gives the cover of
+// a column at the corner's height.
+func besideCover(w *world.World, x, y, z, least int, over func(x, z int) int) int {
+	for _, h := range [2]int{y - 1, y} {
+		for lane := -1; lane <= 0; lane++ {
+			for way := range 4 {
+				for i := 0; i <= sideReach && sideFade*i < least; i++ {
+					cx, cz := x+i, z+lane
+					switch way {
+					case 1:
+						cx = x - 1 - i
+					case 2:
+						cx, cz = x+lane, z+i
+					case 3:
+						cx, cz = x+lane, z-1-i
+					}
+					if cell(w, cx, h, cz).Opaque() {
+						break
+					}
+					least = min(least, over(cx, cz)+sideFade*i)
+				}
+			}
+		}
+	}
 	return least
+}
+
+// pointCover is the cover over a point in a block cell, with light that can
+// reach the cell from beside it. It keeps the exported light for the view and
+// moving figures in step with the corner light baked into blocks and detail.
+func pointCover(w *world.World, x, y, z int) int {
+	least := overhead(w, x, y, z)
+	if least <= coverFrom {
+		return least
+	}
+	return besideCover(w, x, y, z, least, func(x, z int) int { return overhead(w, x, y, z) })
 }
 
 // cornerOf works out the light at the grid corner (x, y, z).
@@ -359,16 +410,21 @@ type lighter struct {
 	w          *world.World
 	ox, oy, oz int
 	corners    []corner
-	// covers holds, for each column from one before the chunk to its far
-	// side, the opaque blocks over each grid height of the chunk, from oy
+	// covers holds, for each column from coverMargin before the chunk to as
+	// far past it, the opaque blocks over each grid height of the chunk, from oy
 	// to oy+ChunkSize; worked out when first wanted.
 	covers [coverColumns * coverColumns]*[cornersPerSide]uint8
-	lamps  *lamps // the light of glowing blocks round the chunk, or nil for none
+	// shut says every column of covers is dark at the chunk's top, so that
+	// no light comes in from the side; shutKnown that this was looked at.
+	shut, shutKnown bool
+
+	lamps *lamps // the light of glowing blocks round the chunk, or nil for none
 }
 
 const (
 	cornersPerSide = world.ChunkSize + 1
-	coverColumns   = world.ChunkSize + 2
+	coverMargin    = sideReach + 1
+	coverColumns   = world.ChunkSize + 2*coverMargin
 )
 
 // at returns the light at a grid corner of the chunk, given in world blocks.
@@ -379,15 +435,36 @@ func (l *lighter) at(x, y, z int) *corner {
 		for _, d := range [4][2]int{{-1, -1}, {0, -1}, {-1, 0}, {0, 0}} {
 			least = min(least, int(l.cover(x+d[0], z+d[1])[y-l.oy]))
 		}
+		if least > coverFrom && !l.deep() {
+			least = besideCover(l.w, x, y, z, least, func(x, z int) int { return int(l.cover(x, z)[y-l.oy]) })
+		}
 		*c = cornerUnder(l.w, x, y, z, least)
 	}
 	return c
 }
 
+// deep reports whether the chunk is dark at its top in every column that
+// light could come in by from the side, as in a cavern deep in the rock.
+func (l *lighter) deep() bool {
+	if !l.shutKnown {
+		l.shutKnown, l.shut = true, true
+	look:
+		for z := l.oz - coverMargin; z < l.oz+world.ChunkSize+coverMargin; z++ {
+			for x := l.ox - coverMargin; x < l.ox+world.ChunkSize+coverMargin; x++ {
+				if overhead(l.w, x, l.oy+world.ChunkSize, z) < coverDark {
+					l.shut = false
+					break look
+				}
+			}
+		}
+	}
+	return l.shut
+}
+
 // cover returns the opaque blocks over each grid height of the chunk in
-// the column at (x, z), one before the chunk to its far side.
+// the column at (x, z), up to coverMargin outside the chunk.
 func (l *lighter) cover(x, z int) *[cornersPerSide]uint8 {
-	i := (z-l.oz+1)*coverColumns + x - l.ox + 1
+	i := (z-l.oz+coverMargin)*coverColumns + x - l.ox + coverMargin
 	if c := l.covers[i]; c != nil {
 		return c
 	}
@@ -410,21 +487,14 @@ func (l *lighter) cover(x, z int) *[cornersPerSide]uint8 {
 // blocks towards the sun. The same rules about reading and writing the world
 // apply.
 func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
-	out := new(ChunkMesh)
-	c := w.Chunk(cx, cy, cz)
-	if c == nil || buried(w, cx, cy, cz) {
-		return out
-	}
-	l := &lighter{
-		w:  w,
-		ox: cx * world.ChunkSize, oy: cy * world.ChunkSize, oz: cz * world.ChunkSize,
-		corners: make([]corner, cornersPerSide*cornersPerSide*cornersPerSide),
-	}
-	l.lamps = findLamps(w, cx, cy, cz)
-	origin := [3]int{l.ox, l.oy, l.oz}
-	addParted(w, c, origin, out, l.shade, l.waterShade)
-	addBlockFaces(w, c, origin, out, l.faceLight, l.waterLight)
-	return out
+	return BuildLitWith(w, cx, cy, cz, nil)
+}
+
+// BuildLitWith is BuildLit, with the faces of the blocks dressed says fine
+// detail is drawn for put in the chunk's Dressed meshes (ChunkMesh), and
+// Split set. A nil dressed is BuildLit.
+func BuildLitWith(w *world.World, cx, cy, cz int, dressed Dresser) *ChunkMesh {
+	return BuildWith(w, cx, cy, cz, Options{Dressed: dressed})
 }
 
 // faceLight lights a whole block's face at each of its corners: cell is the
@@ -502,11 +572,14 @@ func (l *lighter) shade(b world.BlockID, tile world.Tile, s *side, at vec) [3]ui
 		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
 	}
 	k := l.at(near(at[0], l.ox), near(at[1], l.oy), near(at[2], l.oz))
+	// A face that looks away from the sun gets none, so nothing on the way
+	// to it is looked for: half of all faces, and most of the time.
 	var sunShare float32
-	if k.dark < 1 {
+	towards := facing(s.normal)
+	if k.dark < 1 && towards > 0 {
 		sunShare = sunlit(l.w, at)
 	}
-	return lightOf(max(k.sky, hollowDark), sunShare, facing(s.normal), k.dark, l.lamps.atPoint(at, s.normal), at[0], at[2])
+	return lightOf(max(k.sky, hollowDark), sunShare, towards, k.dark, l.lamps.atPoint(at, s.normal), at[0], at[2])
 }
 
 // ToDay turns a lit mesh's codes of light (see code) into the colours of

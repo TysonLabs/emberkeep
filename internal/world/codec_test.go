@@ -100,8 +100,8 @@ func TestLoadingReplacesTheChunk(t *testing.T) {
 	}
 	w.Set(3, 3, 3, Stone)
 	w.Set(31, 3, 0, Stone)
-	if w.PartAt(3, 3, 3) != nil || w.parted[0] != 0 || len(w.parts) != 1 {
-		t.Errorf("after mending, %d blocks of the chunk are parted and %d of the world", w.parted[0], len(w.parts))
+	if w.PartAt(3, 3, 3) != nil || len(w.Chunk(0, 0, 0).parts) != 0 || partsOf(w) != 1 {
+		t.Errorf("after mending, %d blocks of the chunk are parted and %d of the world", len(w.Chunk(0, 0, 0).parts), partsOf(w))
 	}
 }
 
@@ -114,7 +114,7 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		return append(out, parts...)
 	}
 	lost := func(at int, fill byte) []byte {
-		out := []byte{byte(at), byte(at >> 8)}
+		out := []byte{byte(at), byte(at >> 8), 1}
 		for range partBytes {
 			out = append(out, fill)
 		}
@@ -124,6 +124,7 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 	cases := map[string][]byte{
 		"nothing":                      nil,
 		"another form":                 append([]byte{chunkForm + 1}, good[1:]...),
+		"a form from before #459":      append([]byte{3}, good[1:]...),
 		"cut short in the blocks":      good[:10],
 		"cut short in the lost pieces": good[:len(good)-1],
 		"more after the end":           append(append([]byte{}, good...), 0),
@@ -140,6 +141,7 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		"a block with every piece":     whole(append([]byte{1}, lost(5, 0xFF)...)...),
 		"a block with no piece":        whole(append([]byte{1}, lost(5, 0)...)...),
 		"lost pieces out of order":     whole(append(append([]byte{2}, lost(5, 0x0F)...), half...)...),
+		"no count of fittings":         whole(append([]byte{1}, half...)...),
 		"lost pieces past the end":     whole(append([]byte{1}, lost(chunkBlocks, 0x0F)...)...),
 		"air that has lost pieces":     append(append([]byte{runsForm, orderX}, run(Air, chunkBlocks)...), append([]byte{1}, half...)...),
 		"water that has lost pieces":   append(append([]byte{runsForm, orderX}, run(Water, chunkBlocks)...), append([]byte{1}, half...)...),
@@ -161,7 +163,7 @@ func TestBytesThatAreNotAChunkAreRefused(t *testing.T) {
 		}
 	}
 	// The good cases the bad ones were made from do load.
-	if err := w.LoadChunk(1, 1, 1, whole(append([]byte{1}, half...)...)); err != nil || w.PartAt(32+5, 32, 32).Left() != 256 {
+	if err := w.LoadChunk(1, 1, 1, whole(append(append([]byte{1}, half...), 0)...)); err != nil || w.PartAt(32+5, 32, 32).Left() != 256 {
 		t.Errorf("a whole chunk of stone with one parted block: %v", err)
 	}
 }
@@ -170,13 +172,17 @@ func FuzzLoadChunk(f *testing.F) {
 	f.Add(mixed().AppendChunk(nil, 0, 0, 0))
 	f.Add(mixed().AppendChunk(nil, 1, 0, 0))
 	f.Add(new(World).AppendChunk(nil, 0, 0, 0))
+	f.Add(fineWorld().AppendRuns(nil, 0, 0, 0))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		w := new(World)
 		if err := w.LoadChunk(2, 1, 3, data); err != nil {
-			if w.Chunks() != 0 || len(w.parts) != 0 {
+			if w.Chunks() != 0 || partsOf(w) != 0 || len(w.fittings) != 0 {
 				t.Fatal("refused bytes changed the world")
 			}
 			return
+		}
+		if data[0] == runsForm && w.CountFittings([3]int{}, [3]int{WorldSizeX, WorldSizeY, WorldSizeZ}) > 8*MaxFittingsCell {
+			t.Fatal("too many fittings loaded")
 		}
 		// What loads is written back as the same world.
 		again := new(World)
@@ -227,25 +233,6 @@ func TestAChunkIsWrittenInItsShortestOrder(t *testing.T) {
 	}
 }
 
-// Chunks written in forms 1 and 2, before the order, still read: their
-// runs are in the stored order.
-func TestOlderChunkFormsRead(t *testing.T) {
-	run := func(b BlockID, n uint64) []byte { return binary.AppendUvarint([]byte{byte(b)}, n) }
-	half := uint64(chunkBlocks / 2)
-	for _, form := range []byte{1, 2} {
-		// Stone in the lower half of the chunk, air above.
-		data := append(append([]byte{form}, run(Stone, half)...), run(Air, half)...)
-		data = append(data, 0)
-		w := new(World)
-		if err := w.LoadChunk(0, 0, 0, data); err != nil {
-			t.Fatalf("form %d: %v", form, err)
-		}
-		if w.At(31, 15, 31) != Stone || w.At(0, 16, 0) != Air {
-			t.Errorf("form %d read as other blocks", form)
-		}
-	}
-}
-
 // The order chosen takes the fewest runs: the fast count of changes,
 // eight bytes at a time, agrees with counting the runs one block at a time.
 func TestTheChosenOrderTakesTheFewestRuns(t *testing.T) {
@@ -291,9 +278,9 @@ func TestTheChosenOrderTakesTheFewestRuns(t *testing.T) {
 	}
 }
 
-// A chunk with much in it is sent packed (form 4, #429): shorter than its
-// form 3 bytes, and read back as the same blocks. A chunk that is all one
-// block stays in form 3, which is shorter.
+// A chunk with much in it is sent packed (#429): shorter than its
+// plain bytes, and read back as the same blocks. A chunk that is all one
+// block stays plain, which is shorter.
 func TestABusyChunkIsSentPacked(t *testing.T) {
 	w := new(World)
 	for x := range ChunkSize {
@@ -362,7 +349,7 @@ func TestAChunkIsPackedWheneverPackingIsShorter(t *testing.T) {
 		t.Fatalf("test chunk does not pack shorter: %d >= %d", packedLen, len(runs))
 	}
 	if got := w.AppendChunk(nil, 0, 0, 0); got[0] != packedForm || len(got) != packedLen {
-		t.Errorf("got form %d taking %d bytes, want form 4 taking %d", got[0], len(got), packedLen)
+		t.Errorf("got form %d taking %d bytes, want packed, taking %d", got[0], len(got), packedLen)
 	}
 }
 

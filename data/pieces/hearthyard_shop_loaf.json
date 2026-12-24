@@ -1,0 +1,72 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_shop_loaf",
+  "size": [14, 14, 2],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "colour": "#ba8e5a"},
+    {"key": "c", "colour": "#b9772e"},
+    {"key": "d", "colour": "#e0a04a"},
+    {"key": "e", "colour": "#fff0c8"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abccccccccccba",
+      "a............a"
+    ],
+    [
+      "abcddddddddcba",
+      "a............a"
+    ],
+    [
+      "abcddeddeddcba",
+      "a............a"
+    ],
+    [
+      "abcddeddeddcba",
+      "a............a"
+    ],
+    [
+      "abcdeddeddecba",
+      "a............a"
+    ],
+    [
+      "abbcddddddcbba",
+      "a............a"
+    ],
+    [
+      "abbbccccccbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}

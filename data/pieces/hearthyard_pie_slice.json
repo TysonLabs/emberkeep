@@ -1,0 +1,54 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_pie_slice",
+  "size": [8, 4, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e2dac6"},
+    {"key": "b", "colour": "#7a4566"},
+    {"key": "c", "colour": "#e0a04a"}
+  ],
+  "layers": [
+    [
+      "..aaaa..",
+      ".aaaaaa.",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      "aaaaaaaa",
+      ".aaaaaa.",
+      "..aaaa.."
+    ],
+    [
+      "........",
+      ".bbbbb..",
+      ".bbbbb..",
+      ".bbbbb..",
+      ".bbb....",
+      ".bbb....",
+      "........",
+      "........"
+    ],
+    [
+      "........",
+      ".bbbbb..",
+      ".bbbbb..",
+      ".bbbbb..",
+      ".bbb....",
+      ".bbb....",
+      "........",
+      "........"
+    ],
+    [
+      "........",
+      ".ccccc..",
+      ".ccccc..",
+      ".ccccc..",
+      ".ccc....",
+      ".ccc....",
+      "........",
+      "........"
+    ]
+  ]
+}

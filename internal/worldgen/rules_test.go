@@ -174,6 +174,33 @@ func TestMayEdit(t *testing.T) {
 	}
 }
 
+// OnHearth is the floor nobody may build on, and only where a hearth stands.
+func TestOnHearth(t *testing.T) {
+	l := New(testSeed, 2)
+	g := l.Grid()
+	for n := 1; n <= 3; n++ {
+		cx, cz := g.Centre(hexgrid.Place(n))
+		floor := 0
+		for x := int(cx) - 8; x <= int(cx)+8; x++ {
+			for z := int(cz) - 8; z <= int(cz)+8; z++ {
+				on := l.OnHearth(x, z)
+				if on {
+					floor++
+				}
+				if n <= l.Players && on != (l.columnAt(g, x, z).top == world.Flagstone) {
+					t.Fatalf("plot %d: OnHearth(%d, %d) is %v, but the floor there is not", n, x, z, on)
+				}
+				if on && l.MayEdit(n, x, l.Ground(x, z), z) {
+					t.Fatalf("plot %d: (%d, %d) is on the hearth and may be edited", n, x, z)
+				}
+			}
+		}
+		if (floor > 0) != (n <= l.Players) {
+			t.Errorf("plot %d has %d columns of hearth, with %d players", n, floor, l.Players)
+		}
+	}
+}
+
 func TestMist(t *testing.T) {
 	l := New(testSeed, 1)
 	g := l.Grid()

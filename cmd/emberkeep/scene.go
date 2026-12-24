@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"image"
@@ -20,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -135,10 +137,24 @@ uniform vec4 farFog;
 uniform vec4 hall;
 uniform float hallBottom;
 uniform vec3 hallLight;
+// keepLit is where the Keep's own light is (keeplight.go): its middle, how
+// far it reaches, 0 for no Keep, and its floor. keepFill is the light its
+// pale stone throws into shade by day, and keepIn its fires' indoors.
+uniform vec4 keepLit;
+uniform vec3 keepFill;
+uniform vec3 keepIn;
+// The Great Hall: its walls from (x, z) to (z, w) of keepHall, and from the
+// first height of keepHallY to the second.
+uniform vec4 keepHall;
+uniform vec2 keepHallY;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
 uniform float flowTime; // how far flowing water's streaks have moved, in tiles (0 to 1)
+// 1 while fine detail is drawn (#459): the texture is then detail's
+// palette, and its alpha is each material's grain (detail.Grain), not a
+// transparency.
+uniform float grain;
 // The hour's light (#400): the colours of the sky's and the sun's light
 // for a code of 1, the glow's, and a face that glows itself (mesh.LightCode);
 // coded says the colours are codes (a lit chunk); dayTint is what other
@@ -148,10 +164,60 @@ uniform vec3 sunCol;
 uniform vec3 lampCol;
 uniform vec3 faceCol;
 uniform float coded;
+uniform float lifeT; // the seconds the lamps breathe by (life.go); below 0: they are still
 uniform vec3 dayTint;
 // SHADOW
 // GLOW
 out vec4 finalColor;
+// A number from the place of a cell of the world's grid, the same every
+// time and on every card.
+uint grainHash(vec3 c) {
+    uint h = uint(int(c.x)) * 0x9E3779B1u ^ uint(int(c.y)) * 0xC2B2AE3Du ^ uint(int(c.z)) * 0x85EBCA77u;
+    h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15;
+    return h;
+}
+// The grain of a material of fine detail at a point of a face: a little
+// lighter or darker for each 3 cm voxel of the world's grid, in four
+// shades, and again in patches four voxels across; along one axis the
+// voxels are drawn out into streaks, the grain of wood. It costs no faces
+// and never moves, because it is counted on the world's grid. It fades
+// out where a voxel is smaller than a pixel, and the patches a little
+// later. code is detail.Grain: the strength in its low six bits, in
+// 255ths, and over them 0 for speckle or 1, 2 and 3 for streaks along x,
+// y and z.
+float grainOf(int code, vec3 world) {
+    vec3 fn = normalize(cross(dFdx(world), dFdy(world)));
+    vec3 q = world * 16.0 - fn * 0.5; // inside the voxel behind the face
+    float span = max(length(dFdx(world)), length(dFdy(world))) * 16.0; // voxels a pixel
+    float near = 1.0 - smoothstep(0.6, 1.5, span);
+    float far = 1.0 - smoothstep(2.4, 6.0, span);
+    if (far <= 0.0) {
+        return 1.0;
+    }
+    int kind = code / 64;
+    vec3 c = floor(q);
+    vec3 big = floor(q / 4.0);
+    if (kind > 0) {
+        int ax = kind - 1;
+        float along = c[ax];
+        c[ax] = 0.0;
+        float start = float(grainHash(c) >> 9 & 15u);
+        c[ax] = 1.0 + floor((along + start) / 11.0);
+        big = floor(q / 2.0);
+        big[ax] = 0.0;
+    }
+    float fineShade = float(grainHash(c) >> 8 & 3u) / 1.5 - 1.0;
+    float patchShade = float(grainHash(big + vec3(7.0, 3.0, 5.0)) >> 8 & 3u) / 1.5 - 1.0;
+    float strength = float(code - kind * 64) / 255.0;
+    return 1.0 + strength * (fineShade * near + 0.6 * patchShade * far);
+}
+// flick is a lamp's breath: at most a share a either way, one over a few
+// blocks, so that no seam shows.
+float flick(vec3 p, float a) {
+    if (lifeT < 0.0) return 1.0;
+    float h = p.x * 0.9 + p.y * 0.5 + p.z * 1.1;
+    return 1.0 + a * (0.6 * sin(lifeT * 6.1 + h) + 0.4 * sin(lifeT * 9.7 - h * 1.7));
+}
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
@@ -160,7 +226,7 @@ void main() {
     // a hit's flash adds to it (cmd/internal/glow).
     vec3 baked = fragColor.rgb * dayTint;
     if (coded > 0.5) {
-        baked = fragColor.b > 0.998 ? faceCol : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b, vec3(1.0));
+        baked = fragColor.b > 0.998 ? faceCol * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
         if (hall.z > 0.0 && fragColor.b <= 0.998) {
             // The great cavern is filled with the ember's warm light, so its
             // far walls and roof show, at every hour.
@@ -168,13 +234,32 @@ void main() {
             float inside = (1.0 - smoothstep(hall.z - 6.0, hall.z + 6.0, r)) * step(hallBottom, fragWorld.y) * (1.0 - smoothstep(hall.w - 2.0, hall.w + 2.0, fragWorld.y));
             baked = min(baked + hallLight * inside, vec3(1.0));
         }
+        if (keepLit.z > 0.0 && fragColor.b <= 0.998) {
+            float inside = (1.0 - smoothstep(keepLit.z - 8.0, keepLit.z + 8.0, length(fragWorld.xz - keepLit.xy))) * step(keepLit.w, fragWorld.y);
+            float in_ = 1.0 - smoothstep(0.50, 0.70, fragColor.r); // under a roof: the sky hardly reaches it
+            vec3 more = keepFill * fragColor.r * (1.0 - min(fragColor.g / 0.7, 1.0)) * (1.0 - in_) + keepIn * min(fragColor.r / 0.25, 1.0) * in_;
+            // The Great Hall's windows are so tall that the sky reaches all of
+            // it, and by night it would be dark between its fires.
+            if (fragWorld.y > keepHallY.x && fragWorld.y < keepHallY.y && all(greaterThan(fragWorld.xz, keepHall.xy)) && all(lessThan(fragWorld.xz, keepHall.zw))) {
+                more = max(more, keepIn * 1.35 * min(fragColor.r / 0.25, 1.0));
+            }
+            baked = min(baked + more * inside, vec3(1.0));
+        }
     }
     // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
     vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a > 0.99 ? 1.0 : fragColor.a);
     // Back to the face's own tile on a joined face (see blockVertexShader).
     vec2 uv = fragTexCoord - vec2(%s, %s) * floor(fragRepeat);
     // FLOW
-    vec4 color = textureLod(texture0, uv, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
+    vec4 texel = textureLod(texture0, uv, clamp(level, 0.0, %d.0));
+    if (grain > 0.5) {
+        int code = int(floor((1.0 - texel.a) * 255.0 + 0.5));
+        texel.a = 1.0;
+        if (code > 0) {
+            texel.rgb = min(texel.rgb * grainOf(code, fragWorld), vec3(1.0));
+        }
+    }
+    vec4 color = texel * colDiffuse * lit;
     if (shadowTint.a > 0.0) {
         // The character's shadow falls only on faces the sun reaches. The
         // way a face points is found from how the place changes across it.
@@ -260,9 +345,28 @@ func blockFragment() string {
 type drawn struct {
 	at     rl.Matrix
 	middle [3]float64 // the chunk's middle, in blocks
-	opaque rl.Mesh
+	solid  rl.Mesh    // every solid face: opaque, dressed and near are runs of it (solidMesh)
 	water  rl.Mesh
-	faces  int
+	opaque meshRun // the faces of the blocks without detail
+	// dressed is the plain faces of the blocks fine detail is drawn for
+	// (mesh.ChunkMesh.Dressed, #459), one run a cell, and cells the cell
+	// of each that has any (detail_view.go). A cell is drawn either as
+	// its detail or as its part here, never both.
+	//
+	// near is the plain faces of the blocks that are in detail only at
+	// 6 cm and finer (mesh.ChunkMesh.Near): drawn while the cell is plain
+	// and while its detail is the coarse one.
+	dressed   [mesh.DressedParts]meshRun
+	near      [mesh.DressedParts]meshRun
+	cells     [mesh.DressedParts]*detailCell
+	partFaces [mesh.DressedParts]int
+	nearFaces [mesh.DressedParts]int
+	// parted and coarse are the mixed and chipped blocks of each cell, with
+	// every small cube and at half fineness (mesh.ChunkMesh.Parted): one of
+	// the two is drawn, by distance.
+	parted, coarse           [mesh.DressedParts]rl.Mesh
+	partedFaces, coarseFaces [mesh.DressedParts]int
+	faces                    int
 }
 
 // fog is how blocks fade with distance. Distances are in blocks.
@@ -361,8 +465,18 @@ func (k keepRock) hides(eye, middle [3]float64) bool {
 type scene struct {
 	// keepRock is the rock round the Keep's caverns, left out from over it.
 	keepRock keepRock
+	// detail is the fine detail drawn over the chunks' blocks (#459,
+	// detail_view.go); nil when its data could not be read. loaded says
+	// the land has loaded: no detail is made before.
+	detail *detailView
+	// work is the budget of what is made on the frame thread (framework.go).
+	work   frameWork
+	loaded bool
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
+	// life is the signs of life and light (life.go, #459).
+	life  *lifeView
+	lifeT int32 // the shader's lifeT: the seconds the lamps breathe by
 	// alive is the Keep's life (alive.go): its birds, spray, light shafts
 	// and the wind in its banners; nil away from the land.
 	alive *keepAlive
@@ -390,6 +504,9 @@ type scene struct {
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen      // what is in the world besides players
 	dprops map[int]proto.Prop // a dungeon's props (#324)
+	// dpieces and hpieces are the pieces of a dungeon's props and the
+	// hearth's, as meshes.
+	dpieces, hpieces *setPieces
 	// keepChests are the Keep's chests near, as this keeper sees them, and
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
@@ -461,10 +578,12 @@ type scene struct {
 	mist    int32
 	chasm   int32
 	chasmY  int32
+	keepLoc [5]int32 // the shader's keepLit, keepFill, keepIn, keepHall and keepHallY
 	hallLoc [3]int32 // the shader's hall, hallBottom and hallLight
 	// keepHall is the Keep's great cavern, for its haze.
 	keepHall keepHall
 	flowTime int32 // the shader's flowTime (flowShader)
+	grain    int32 // the shader's grain: 1 while fine detail is drawn
 	windLoc  int32 // the shader's wind (alive.go)
 	atlas    rl.Texture2D
 	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
@@ -479,6 +598,7 @@ type scene struct {
 	shown       int            // chunks in view in the last frame drawn
 	drawn       int            // faces drawn in the last frame: chunks and ground cover
 	inView      []int          // their places in chunks; kept to spare the memory
+	runs        []meshRun      // what is drawn of one chunk (plainRuns); kept to spare the memory
 	farWater    []int          // chunks in view a far piece stands for that have water (far.go)
 	// far is what is seen from far away by its outline (far.go), and
 	// farNow the pieces drawn so this frame.
@@ -496,14 +616,20 @@ type scene struct {
 	// glowTex is the soft round glow a beacon is drawn with, made the
 	// first time one is drawn.
 	glowTex rl.Texture2D
+	// puffTex is a puff of spray or smoke (puff).
+	puffTex rl.Texture2D
 	look    look   // how chunks are meshed and the sky is drawn
 	props   *props // what grows on the ground in the lit look; may be nil
 	plot    *plot  // the preview of a player's hexagon; may be nil
 	room    bool   // the player is in their workshop: its room's edges are drawn
 	// slice is how many of the room's layers are drawn, 0 for all; picked
 	// is the box chosen with the toolbar, outlined while shown is true.
-	slice      int
-	ghost      ghost // the copy a place puts down, meshed (ghost.go)
+	slice int
+	ghost ghost // the copy a place puts down, meshed (ghost.go)
+	// placing is the small thing in hand where a click would put it, or nil:
+	// the game sets it each frame, and placingAt is it meshed (ghost.go).
+	placing    *fittingGhost
+	placingAt  fittingGhostMesh
 	picked     [2][3]int
 	pickedShow bool
 	thumbs     thumbs // the blueprints' pictures (thumbs.go)
@@ -560,9 +686,12 @@ func newScene() (*scene, error) {
 		mist:        rl.GetShaderLocation(shader, "mist"),
 		chasm:       rl.GetShaderLocation(shader, "chasm"),
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
+		keepLoc:     [5]int32{rl.GetShaderLocation(shader, "keepLit"), rl.GetShaderLocation(shader, "keepFill"), rl.GetShaderLocation(shader, "keepIn"), rl.GetShaderLocation(shader, "keepHall"), rl.GetShaderLocation(shader, "keepHallY")},
 		hallLoc:     [3]int32{rl.GetShaderLocation(shader, "hall"), rl.GetShaderLocation(shader, "hallBottom"), rl.GetShaderLocation(shader, "hallLight")},
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
+		grain:       rl.GetShaderLocation(shader, "grain"),
 		windLoc:     rl.GetShaderLocation(shader, "wind"),
+		lifeT:       rl.GetShaderLocation(shader, "lifeT"),
 		farZoneLoc:  rl.GetShaderLocation(shader, "farZone"),
 		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
 		atlas:       texture,
@@ -583,6 +712,7 @@ func shaderLoadFailed(id, defaultID uint32) bool {
 
 // unload frees everything the scene put on the graphics card.
 func (s *scene) unload() {
+	s.detail.close() // before the block shader, which its material borrows
 	for i := range s.chunks {
 		s.free(&s.chunks[i])
 	}
@@ -619,6 +749,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
 	rl.SetShaderValue(shader, s.chasmY, []float32{top, floor}, rl.ShaderUniformVec2)
 	s.setFarZone(keepZone(l))
+	s.setKeepLight(keepLightOf(l))
 	var k keepRock
 	k.x, k.z, k.radius, k.top, k.wells, k.ok = l.KeepHidden()
 	s.keepRock = k
@@ -700,9 +831,15 @@ func (s *scene) held() int {
 
 // free takes one chunk's meshes off the graphics card.
 func (s *scene) free(d *drawn) {
-	for _, m := range []*rl.Mesh{&d.opaque, &d.water} {
-		gpumesh.Free(m)
+	gpumesh.Free(&d.solid)
+	gpumesh.Free(&d.water)
+	for i := range d.dressed {
+		gpumesh.Free(&d.parted[i])
+		gpumesh.Free(&d.coarse[i])
+		d.dressed[i], d.near[i] = meshRun{}, meshRun{}
+		d.partFaces[i], d.nearFaces[i], d.partedFaces[i], d.coarseFaces[i] = 0, 0, 0, 0
 	}
+	d.opaque = meshRun{}
 	s.faces -= d.faces
 	d.faces = 0
 }
@@ -721,34 +858,53 @@ func (s *scene) receive(meshes <-chan mesh.Result) uploads {
 }
 
 // remesh builds the given chunks again from the world, at once, and swaps
-// them in. It is for the few chunks an edit touches. Nothing else may be
+// them in. It is for the few chunks an edit touches: they are made side by
+// side on the workers, with the small things the edit put there, and the
+// frame waits for them. Nothing else may be
 // reading the world for meshing at the same time. A chunk a placed
 // block's pop covers keeps its mesh until the pop ends (buildfx.Pops).
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	// Detail learns of the change before the pops hold any chunk back:
+	// the cells at the edit fall to plain at once (docs/detail.md,
+	// "Edits").
+	began := time.Now()
+	s.detail.changedIn(chunks, s.slice)
+	fresh := s.detail.fresh(chunks)
 	if s.pops != nil {
+		all := chunks
 		chunks = s.pops.Hold(chunks)
+		s.detail.hold(heldBack(all, chunks))
 	}
-	if len(chunks) == 0 {
+	if len(chunks) == 0 && len(fresh) == 0 {
 		return
 	}
+	before := s.again.waited // of the game's own settle, before the edit
 	s.settle()
 	s.small.m.Forget(chunks)
-	began := time.Now()
-	for _, c := range chunks {
-		s.put(c, s.builder()(w, c[0], c[1], c[2]))
+	things := s.detail.makeFresh(fresh)
+	for m := range mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder()) {
+		s.put([3]int{m.CX, m.CY, m.CZ}, m.Mesh)
 	}
+	s.detail.takeFresh(things)
 	if s.props != nil {
 		s.props.forget(chunks)
+		s.dpieces.forget(chunks)
+		s.hpieces.forget(chunks)
 	}
-	s.note(time.Since(began))
+	s.life.forget(chunks)
+	took := time.Since(began)
+	s.note(took)
+	s.detail.clicked(before + took)
 }
 
 // put uploads a chunk's meshes. A chunk that is already drawn keeps its place
 // in the drawing order and has its old meshes freed.
 func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
+	s.detail.meshed(c)
 	i, known := s.where[c]
 	if !known {
-		if m.Opaque.VertexCount() == 0 && m.Water.VertexCount() == 0 {
+		if m.Empty() {
+			s.detail.settleChunk(c, m.Split)
 			return
 		}
 		i = len(s.chunks)
@@ -760,9 +916,72 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 	}
 	d := &s.chunks[i]
 	s.free(d)
-	d.opaque, d.water = upload(&m.Opaque), upload(&m.Water)
+	var solid mesh.Mesh
+	solid, d.opaque, d.dressed, d.near = solidMesh(m)
+	d.solid, d.water = upload(&solid), upload(&m.Water)
 	d.faces = (m.Opaque.VertexCount() + m.Water.VertexCount()) / 6
+	// The eight parts of Dressed, and the cell of each. A mesh made
+	// without a Dresser (Split false) has none, so none of its cells is
+	// made or drawn: all its faces are in Opaque.
+	for k, cell := range detail.CellsOf(c) {
+		part, near := &m.Dressed[k], &m.Near[k]
+		d.cells[k] = s.detail.source(cell, m.Split && part.VertexCount() > 0, m.Split && near.VertexCount() > 0)
+		if !m.Split {
+			continue
+		}
+		d.partFaces[k], d.nearFaces[k] = part.VertexCount()/6, near.VertexCount()/6
+		d.faces += d.partFaces[k] + d.nearFaces[k]
+	}
+	for k := range m.Parted {
+		d.parted[k], d.coarse[k] = upload(&m.Parted[k]), upload(&m.Coarse[k])
+		d.partedFaces[k], d.coarseFaces[k] = m.Parted[k].VertexCount()/6, m.Coarse[k].VertexCount()/6
+		d.faces += d.partedFaces[k] + d.coarseFaces[k]
+	}
 	s.faces += d.faces
+	s.detail.settleChunk(c, m.Split)
+}
+
+// cubesReach is how far mixed and chipped blocks are drawn with every small
+// cube (detail.CubesReach).
+func (s *scene) cubesReach() float64 {
+	if s.detail == nil {
+		return float64(detail.CubesReach(detail.Off))
+	}
+	return float64(detail.CubesReach(s.detail.quality))
+}
+
+// partedOf gives the mesh to draw of a cell's mixed and chipped blocks from
+// eye, and its faces.
+func (d *drawn) partedOf(k int, eye [3]float64, reach float64) (*rl.Mesh, int) {
+	if d.partedFaces[k] > 0 && d.cell(k).Distance(eye) <= reach {
+		return &d.parted[k], d.partedFaces[k]
+	}
+	return &d.coarse[k], d.coarseFaces[k]
+}
+
+// cell gives cell k of the chunk (detail.CellsOf).
+func (d *drawn) cell(k int) detail.Cell {
+	const n = world.ChunkSize
+	return detail.CellsOf([3]int{int(d.middle[0]) / n, int(d.middle[1]) / n, int(d.middle[2]) / n})[k]
+}
+
+// heldBack gives the chunks of all that are not in now: those a placed
+// block's pop holds back (buildfx.Pops.Hold).
+func heldBack(all, now [][3]int) [][3]int {
+	if len(all) == len(now) {
+		return nil
+	}
+	meshed := make(map[[3]int]bool, len(now))
+	for _, c := range now {
+		meshed[c] = true
+	}
+	var out [][3]int
+	for _, c := range all {
+		if !meshed[c] {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // upload sends one mesh to the graphics card. An empty mesh gives the zero Mesh.
@@ -780,25 +999,19 @@ func upload(m *mesh.Mesh) rl.Mesh {
 	if len(m.Repeats) > 0 {
 		gpu.Texcoords2 = &m.Repeats[0]
 	}
-	gpumesh.Upload(&gpu) // the graphics card has the only copy now
+	cardUpload(&gpu) // the graphics card has the only copy now
 	return gpu
 }
 
-// builder gives how chunks are meshed: the look's way, and the room from
-// a copy without its hidden layers while some are hidden (the toolbar's
-// slicer, #296). The copy is made where the chunk is meshed, which may be
-// in the background.
+// cardUpload puts a mesh on the graphics card: gpumesh.Upload. Tests,
+// which have no window, put their own in its place.
+var cardUpload = gpumesh.Upload
+
+// builder gives how chunks are meshed now: chunkBuilder with the scene's
+// look, the layers of the workshop's room that are shown, and detail's
+// Dresser. Every place that meshes chunks for the scene uses it.
 func (s *scene) builder() mesh.Builder {
-	b, shown := s.look.build(), s.slice
-	if shown == 0 {
-		return b
-	}
-	return func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh {
-		if [3]int{cx, cy, cz} == workshop.Chunk {
-			w = workshop.Sliced(w, shown)
-		}
-		return b(w, cx, cy, cz)
-	}
+	return chunkBuilder(s.look, s.slice, s.detail.dresser(s.look))
 }
 
 // drawRoom draws a faint outline of the workshop's room to build, so the
@@ -861,6 +1074,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.setFarFog(underwater, cave)
 	_, moved := math.Modf(rl.GetTime() * flowSpeed)
 	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
+	s.work.begin()
+	s.tendDetail(cam)
+	rl.SetShaderValue(shader, s.lifeT, []float32{s.life.flicker()}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
@@ -895,6 +1111,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	s.setCoded(s.look == lit)
 	s.farWater = s.farWater[:0]
+	reach := s.cubesReach()
+	plainCalls := 0 // the calls over one a chunk that plain parts between detail cost, for F3 and the bench
+	pass := startSolid(&s.material)
 	for i := range s.chunks {
 		d := &s.chunks[i]
 		if d.faces == 0 || s.keepRock.deepHides(eye, d.middle) || s.keepRock.hides(eye, d.middle) || s.keepHall.hides(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
@@ -909,11 +1128,31 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			continue
 		}
 		s.inView = append(s.inView, i)
-		s.drawn += d.faces
-		if d.opaque.VertexCount > 0 {
-			rl.DrawMesh(d.opaque, s.material, d.at)
+		// Its mixed and chipped blocks, a cell at a time: every cube near
+		// by, half fineness further off.
+		for k := range d.parted {
+			if d.partedFaces[k]+d.coarseFaces[k] == 0 {
+				continue
+			}
+			m, faces := d.partedOf(k, eye, reach)
+			s.drawn += faces - d.partedFaces[k] - d.coarseFaces[k]
+			if faces > 0 {
+				pass.whole(m, d.at)
+			}
 		}
+		// Each cell that has dressed blocks: its detail, when it holds
+		// any, or else its part of Dressed, today's drawing.
+		runs, hidden := d.plainRuns(s.runs, s.detail)
+		if len(runs) > 0 {
+			pass.draw(&d.solid, d.at, runs...)
+			plainCalls += len(runs) - 1
+		}
+		s.runs = runs
+		s.drawn += d.faces - hidden
 	}
+	pass.end()
+	s.detail.draw(s, float32(moved))
+	s.drawn += s.detail.drew(plainCalls)
 	s.shown = len(s.inView)
 	// The far pieces' outlines are lit by the hour as the lit chunks are,
 	// in either look: their colours are light codes (mesh.Outline.Lit).
@@ -928,6 +1167,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		})
 	}
 	s.wild.draw(eye, ahead, aspect)
+	s.life.draw(s, lens, eye, ahead, aspect, f)
 	if !underwater {
 		s.birds = s.alive.drawBirds(eye, ahead, aspect, s.day.tint, rl.GetTime())
 	}
@@ -951,7 +1191,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		rl.DrawRenderBatchActive() // before the water, as below
 	}
 	if len(s.dprops) > 0 {
-		drawProps(s.dprops)
+		s.drawDungeonProps(lens, s.dprops)
 		rl.DrawRenderBatchActive()
 	}
 	if len(s.keepChests) > 0 {
@@ -960,6 +1200,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	if mark != nil && mark.copy != nil {
 		s.drawGhost(mark.copy)
+	}
+	if s.placing != nil {
+		s.drawFittingGhost(*s.placing)
 	}
 	if mark != nil {
 		mark.draw()
@@ -993,8 +1236,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		t.Draw()
 	}
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
-	drawGarden(s.garden, s.still) // #325: seeds, the weak spot, the mending, the hearth
-	drawHearthProps(s.hearth)     // #337: the Hearth's signpost and anvil
+	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
+	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
 	// A creature's embers show over its telegraph.
 	if s.thrown != nil {
 		s.thrown.DrawCreatureEffects(lens)
@@ -1025,17 +1268,19 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	// Water is see-through, so it is drawn after everything solid.
 	s.setCoded(s.look == lit)
+	pass = startMeshes(&s.material)
 	for _, i := range s.inView {
 		if d := &s.chunks[i]; d.water.VertexCount > 0 {
-			rl.DrawMesh(d.water, s.material, d.at)
+			pass.whole(&d.water, d.at)
 		}
 	}
 	for _, i := range s.farWater {
 		d := &s.chunks[i]
-		rl.DrawMesh(d.water, s.material, d.at)
+		pass.whole(&d.water, d.at)
 	}
+	pass.end()
 	if !underwater {
-		s.alive.drawSpray(lens, s.glow(), s.day.tint, rl.GetTime())
+		s.alive.drawSpray(lens, s.puff(), s.day.tint, rl.GetTime())
 		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444
 		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))
 		s.drawFarLights(eye, ahead, aspect)
@@ -1087,13 +1332,6 @@ const (
 	plain             // every face lit the same and no ground cover: for comparing, and for slow machines
 	looks             // how many there are; keep last
 )
-
-func (l look) build() mesh.Builder {
-	if l == plain {
-		return mesh.Build
-	}
-	return mesh.BuildLit
-}
 
 func (l look) String() string { return [looks]string{"lit", "plain"}[l] }
 

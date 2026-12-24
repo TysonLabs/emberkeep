@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_moggy_head_shut",
+  "size": [9, 10, 8],
+  "anchor": [4, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#2f3238"},
+    {"key": "b", "colour": "#8d8f96"},
+    {"key": "c", "colour": "#d98c88"},
+    {"key": "d", "colour": "#f1ebdc"}
+  ],
+  "layers": [
+    [".........", "..aaaaa..", "..aaaaa..", "..aaaaa..", "..aaaaa..", ".........", ".........", "........."],
+    [".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", "..addda..", "........."],
+    [".aaaaaaa.", ".aaaaaaa.", "aaaaaaaaa", "aaaaaaaaa", "aaaaaaaaa", ".aaaaaaa.", "..addda..", "........."],
+    [".aaaaaaa.", ".aaaaaaa.", "aaaaaaaaa", "aaaaaaaaa", "aaaaaaaaa", ".abbabba.", "....c....", "........."],
+    [".aaaaaaa.", ".aaaaaaa.", "aaaaaaaaa", "aaaaaaaaa", "aaaaaaaaa", ".aaadaaa.", ".........", "........."],
+    [".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaadaaa.", ".........", "........."],
+    [".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaaaaaa.", ".aaadaaa.", ".........", "........."],
+    [".........", ".........", ".aa...aa.", ".ac...ca.", ".........", ".........", ".........", "........."],
+    [".........", ".........", ".aa...aa.", ".aa...aa.", ".........", ".........", ".........", "........."],
+    [".........", ".........", ".a.....a.", ".a.....a.", ".........", ".........", ".........", "........."]
+  ]
+}

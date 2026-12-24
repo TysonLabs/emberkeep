@@ -312,7 +312,8 @@ func (g *game) loadBlueprint(slot int, empty bool) {
 		return
 	}
 	g.shop.ask = askNone
-	if shape.InTheWay(workshop.Chunk, g.body()) {
+	now, _ := build.ReadBlueprint(build.TakeBlueprint(g.valley, workshop.Chunk)) // nil for an empty room
+	if shape.InTheWay(now, workshop.Chunk, g.body()) {
 		g.say("Move out of the way first: the blueprint would be where you are")
 		return
 	}

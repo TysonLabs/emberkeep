@@ -1,0 +1,86 @@
+{
+  "$schema_version": 1,
+  "name": "caverns_wish_cup",
+  "size": [8, 7, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "material": "plank_dark"},
+    {"key": "c", "material": "plank"},
+    {"key": "d", "colour": "#f68c30", "glow": true},
+    {"key": "e", "colour": "#ffce68", "glow": true}
+  ],
+  "layers": [
+    [
+      "........",
+      "........",
+      "........",
+      "...aa...",
+      "...aa...",
+      "........",
+      "........",
+      "........"
+    ],
+    [
+      "........",
+      "..bbbb..",
+      ".bbbbbb.",
+      ".bbbbbb.",
+      ".bbbbbb.",
+      ".bbbbbb.",
+      "..bbbb..",
+      "........"
+    ],
+    [
+      "........",
+      "..bbbb..",
+      ".baaaab.",
+      ".baaaab.",
+      ".baaaab.",
+      ".baaaab.",
+      "..bbbb..",
+      "........"
+    ],
+    [
+      ".cccccc.",
+      "c......c",
+      "c......c",
+      "c..dd..c",
+      "c..dd..c",
+      "c......c",
+      "c......c",
+      ".cccccc."
+    ],
+    [
+      ".cccccc.",
+      "c......c",
+      "c......c",
+      "c..dd..c",
+      "c..dd..c",
+      "c......c",
+      "c......c",
+      ".cccccc."
+    ],
+    [
+      ".cccccc.",
+      "c......c",
+      "c......c",
+      "c..dd..c",
+      "c..dd..c",
+      "c......c",
+      "c......c",
+      ".cccccc."
+    ],
+    [
+      "........",
+      "........",
+      "........",
+      "...ee...",
+      "...ee...",
+      "........",
+      "........",
+      "........"
+    ]
+  ]
+}

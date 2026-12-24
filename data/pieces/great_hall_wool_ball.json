@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_wool_ball",
+  "size": [20, 13, 16],
+  "anchor": [10, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a42c26"},
+    {"key": "b", "colour": "#e49a94"}
+  ],
+  "layers": [
+    ["....................", "....................", "....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa..aaaaaa", "..aaaaaaaaaa..aaaaaa", "..aaaaaaaaaa......aa", "..aaaaaaaaaa......aa", "....aaaaaa........aa", "....aaaaaa........aa", "..................aa", "..................aa", "..................aa", "..................aa"],
+    ["....................", "....................", "....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "....................", "....................", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "...bbbbbbbb.........", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "...bbbbbbbb.........", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "...bbbbbbbb.........", "...................."],
+    ["....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "aaaaaaaaaaaaaa......", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "...................."],
+    ["....................", "....................", "....aaaaaa..........", "....aaaaaa..........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "....................", "....................", "...................."],
+    ["....................", "....................", "....aaaaaa..........", "....aaaaaa..........", "..abbbbbbbba........", "..abbbbbbbba........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "..aaaaaaaaaa........", "....aaaaaa..........", "....aaaaaa..........", "....................", "....................", "....................", "...................."],
+    ["....................", "....................", "....................", "....................", "...bbbbbbbb.........", "...bbbbbbbb.........", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "...................."]
+  ]
+}

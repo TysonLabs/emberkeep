@@ -229,6 +229,8 @@ own blocks, and the grass and trees on its Crag, are no animal's habitat
 and no bird's perch (K3, `world.BlockID.Keep`). The tests
 `TestAnimalsLiveRoundTheKeepAndNeverOnIt` and `TestTheKeepIsNoHabitat`
 hold both.
+The keepers' own hens and cats in the Hearthyard are not wildlife: they
+are drawn only, by the hour ([Signs of life](life.md)).
 
 Built (K11, #432): see "Built so far". The towers' birds fly and never
 land: they circle in the empty air round their towers, so the Keep stays
@@ -264,6 +266,11 @@ The hall is lit to show its size: a warm light fills it at every hour
 (the client's `hallLight`), its haze is warm and far (`hallFog`, to 640
 blocks) instead of the caverns' dark, and the ember in its walls, roof,
 pools and falls glows. A plot's cavern keeps the dark.
+
+With detail on, the client draws rock in beds, ribs and points of ember,
+the Root's winding bark, a timbered gallery in the tunnels and paint on
+the walls over these blocks: [The caverns in fine
+detail](detail-caverns.md).
 
 The hall stays at least 16 blocks inside the Crag's cliff and 16 under
 its top: only the wells come up through it, and only the tunnels go out
@@ -598,9 +605,9 @@ The server is a Mac mini with about 12 keepers.
   just under 511 in every world and gives K2 to K4 fixed heights.
 - `Rev` is a hash of the plan (without its `note`) and of the
   generator's version. The save keeps `worldgen.Land.KeepRev()`: the Rev
-  and which of the Keep's columns are the Heart's (save form 14). When a
-  world is loaded and its Rev is not the game's (a world of form 12 or 13,
-  saved before the Keep, has none), the server makes the Heart again as
+  and which of the Keep's columns are the Heart's. When a
+  world is loaded and its Rev is not the game's (the Keep changed since it
+  was saved), the server makes the Heart again as
   the land makes it now, the Keep included (`worldgen.Land.Restamp`), and
   moves any keeper standing in or overlapping the Heart to where they
   first stood on their own land. Since K5 a keeper who stood in the Heart
@@ -851,8 +858,9 @@ first. K5 found the bytes: chunks are sent packed (below).
   by night it burns at full, with a wide glow in the air over it and a
   faint column of light rising 640 blocks into the sky. The Keep's own
   towers stand in front of the flame from about half the plots (9 of 18
-  starts see the flame itself, seed 7); the glow in the air over it is
-  drawn over what hides it, and the column rises over every tower. A
+  starts see the flame itself, seed 7). The glow in the air over it is
+  hidden with it: drawn over a tree or a roof it was an orange ball with
+  no fire. The column rises over every tower. A
   worldgen test holds that from every one of 18 starts (or a few steps
   aside, past a tree) the Heartfire's light is seen within 160 blocks
   over the flame's foot: at most 110 over it, from player 6.
@@ -901,7 +909,11 @@ far mesh's 238 more triangles cost nothing to measure.
 - **18 timber-frame houses** of the keepers' size, for contrast with the
   giants' stone: plaster between timber posts and braces, an upper storey
   that juts out, lit windows, plank floors, a door, roofs of slate or red
-  tile with plaster gables, some with chimneys. A row stands against the
+  tile with plaster gables, some with chimneys. A chimney stands in the
+  middle of a gable, and never the gable with the door in it
+  (`House.Stack`; generator 9, #459: five chimneys stood in their own
+  doorways before, and a saved world's Heart is stamped again for it).
+  A row stands against the
   curtain either side of the gate, and two streets climb the yard's east
   and west sides.
 - **The old oak**, 19 m tall with a wide crown, west of the plaza, and
@@ -939,7 +951,7 @@ far mesh's 238 more triangles cost nothing to measure.
   below), so the land sends 1.77 MB on join, not 4.37 MB, and the Keep
   is far inside its 25%.
 - The protocol is 24 (chunk form 4 and the new blocks). The save form
-  does not change: saves keep chunk form 3, since the save is gzipped
+  does not change: saves keep the runs unpacked, since the save is gzipped
   whole. The plan's version stays 2 (every new field is optional); the
   plan and the generator (5) changed, so a saved world's Keep Rev differs
   and the server makes the Heart again on its next start.
@@ -982,7 +994,8 @@ five times the time. A chunk under 64 bytes is never packed.
   houses of the yard built of the Keep's stone (a house's `stone`): the
   barracks (bunks, a weapon rack, armour stands), the armoury (a forge
   and anvil, racks, a cauldron), the library (walls of books, a desk, a
-  map table) and the chapel (busts of keepers and a brazier).
+  map table) and the chapel (busts of keepers and a brazier). What fine
+  detail draws on them has [its own page](detail-ward-buildings.md).
 - **Towers to climb**: the curtain's south-east and south-west corner
   towers and the middle ward's two south towers are hollow, with four
   floors and a keeper's stair 3 blocks wide round the inside of the wall
@@ -994,7 +1007,8 @@ five times the time. A chunk under 64 bytes is never packed.
 - **The corridors** (`corridors`): from two keeper doors in the middle
   ward's terrace either side of the great stair, passages of dark mossy
   stone lead to the gallery, 160 blocks long under the middle ward, with
-  torches on its walls and cells behind iron bars either side; every
+  a torch on both walls between every two cells (`Corridor.TorchAt`), and
+  the cells behind iron bars either side; every
   third cell has a chest, as set dressing behind its bars (the Keep's
   loot chests are K10's, drawn by the game).
 - **The first 20 pieces** (`data/keep/pieces/*.bp`, the plan's `pieces`):
@@ -1253,7 +1267,7 @@ keeper moves in the Heart.
 - **The board** (`data/keep/bounties.json`, `keep.ReadBounties`): 16
   bounties in three groups, three offered a day, the same for everyone;
   take, count, claim; friends in a party near count together.
-- **Saved** with each keeper (save form 17) and sent to the game
+- **Saved** with each keeper and sent to the game
   (protocol 27); the server owns every chest, count and reward. How it
   works is "The Keep's loot and bounties" in
   [Architecture](architecture.md).

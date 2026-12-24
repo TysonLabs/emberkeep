@@ -1,0 +1,50 @@
+{
+  "$schema_version": 1,
+  "name": "road_arm_keep",
+  "size": [32, 9, 2],
+  "anchor": [0, 4, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber_dark"},
+    {"key": "b", "colour": "#dea042"},
+    {"key": "c", "colour": "#be4a28"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaa......",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaa......"
+    ],
+    [
+      "aaaaabcbaaaaaaaaaaaaaaaaaaaa....",
+      "aaaaabcbaaaaaaaaaaaaaaaaaaaa...."
+    ],
+    [
+      "aaaabbcbbaaaaaaaaaaaaaaaaaaaaa..",
+      "aaaabbcbbaaaaaaaaaaaaaaaaaaaaa.."
+    ],
+    [
+      "aaaabbcbbaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaabbcbbaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaabbbbbaaabbbbbbbbbbbbbbbbbbaa",
+      "aaaabbbbbaaabbbbbbbbbbbbbbbbbbaa"
+    ],
+    [
+      "aaaaabbbaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaabbbaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaabbaaaaaaaaaaaaaaaaaaaaaa..",
+      "aaaaaabbaaaaaaaaaaaaaaaaaaaaaa.."
+    ],
+    [
+      "aaaaaabaaaaaaaaaaaaaaaaaaaaa....",
+      "aaaaaabaaaaaaaaaaaaaaaaaaaaa...."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaa......",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaa......"
+    ]
+  ]
+}

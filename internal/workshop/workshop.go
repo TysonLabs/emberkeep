@@ -82,6 +82,7 @@ func Sliced(w *world.World, layers int) *world.World {
 	for y := Floor + max(layers, 0); y < Floor+Height; y++ {
 		for z := Min; z < Min+Size; z++ {
 			for x := Min; x < Min+Size; x++ {
+				c.ClearFittings(x, y, z)
 				if c.At(x, y, z) != world.Air {
 					c.Set(x, y, z, world.Air)
 				}

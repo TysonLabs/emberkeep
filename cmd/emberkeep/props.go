@@ -3,6 +3,7 @@ package main
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -123,11 +124,40 @@ const propReach = 3
 
 // props holds the patches near the camera.
 type props struct {
+	// hearth says whether a column is on a hearth's floor. No prop stands
+	// there: its stones are a seat (docs/player-builds.md). It is not part
+	// of grows, which others ask too, about fires. Nil means nowhere.
+	hearth  func(x, z int) bool
 	w       *world.World
 	patches map[[2]int]propPatch // by patch coordinates; an empty patch has no vertices
+	forest  *forest              // the floor of the woods (props_forest.go); nil for none
 	// grows says whether anything stands in a column. Nil means everywhere.
 	// Nothing stands on fogged land: ground cover is not drawn through fog.
 	grows func(x, z int) bool
+	// cover is the fine ground cover of #459 beside the props (cover.go):
+	// nil or empty with Detail off.
+	cover *cover
+	// work is the frame's shared budget (framework.go), and waiting says
+	// the last draw left patches for the next.
+	work    *frameWork
+	waiting bool
+}
+
+// budget has the props, the forest's floor and the ground cover share the
+// frame's budget.
+func (p *props) budget(w *frameWork) {
+	p.work = w
+	if p.cover != nil {
+		p.cover.work = w
+	}
+	if p.forest != nil {
+		p.forest.work = w
+	}
+}
+
+// settled reports whether all of it is there: a picture waits for it.
+func (p *props) settled() bool {
+	return !p.waiting && p.cover.settled() && (p.forest == nil || !p.forest.waiting)
 }
 
 func newProps(w *world.World) *props {
@@ -175,7 +205,8 @@ func propVoxelChance(x, z, voxel int) float32 {
 }
 
 // ground finds the natural block a prop can stand on in a column: the
-// highest one with open air above it, if it has lost no pieces. Leaves and trunks overhead are passed
+// highest one with open air above it, if it has lost no pieces and no
+// small thing of a player's stands on it. Leaves and trunks overhead are passed
 // by; anything built overhead means there is no such place.
 func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 	above := world.Air
@@ -183,7 +214,7 @@ func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 		b := w.At(x, y, z)
 		switch {
 		case b == world.Grass || b == world.Sand || b == world.Stone:
-			return y, b, above == world.Air && w.PartAt(x, y, z) == nil
+			return y, b, above == world.Air && w.PartAt(x, y, z) == nil && len(w.Fittings(x, y+1, z)) == 0
 		case b == world.Air || b == world.Leaves || b == world.Log || b.Liquid():
 		default:
 			return 0, world.Air, false
@@ -223,6 +254,19 @@ func pick(b world.BlockID, x, z int) prop {
 	return nil
 }
 
+// at gives what stands in a column, nil for nothing, and the block it
+// stands on.
+func (p *props) at(x, z int) (y int, kind prop) {
+	if p.grows != nil && !p.grows(x, z) || p.hearth != nil && p.hearth(x, z) {
+		return 0, nil
+	}
+	y, b, ok := ground(p.w, x, z)
+	if !ok {
+		return 0, nil
+	}
+	return y, pick(b, x, z)
+}
+
 // patch sculpts every prop in one patch into a single mesh.
 func (p *props) patch(px, pz int) propPatch {
 	var pos []float32
@@ -240,18 +284,11 @@ func (p *props) patch(px, pz int) propPatch {
 	}
 	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
 		for x := px * propSpan; x < (px+1)*propSpan; x++ {
-			if p.grows != nil && !p.grows(x, z) {
-				continue
-			}
-			y, b, ok := ground(p.w, x, z)
-			if !ok {
-				continue
-			}
-			kind := pick(b, x, z)
+			y, kind := p.at(x, z)
 			if kind == nil {
 				continue
 			}
-			top, light := float32(y+1), mesh.TopLight(p.w, x, y, z)
+			top, light := float32(y+1), topLight(p.w, x, y, z)
 			// The alpha holds the light of torches and lanterns near, which
 			// the prop shader adds at every hour (#400).
 			lamp := lampAt(x, y+1, z)
@@ -304,6 +341,7 @@ func (p *props) patch(px, pz int) propPatch {
 // look, when props are not drawn, so changing looks does not keep distant GPU
 // meshes alive.
 func (p *props) trim(x, z float32) {
+	p.cover.trim(x, z)
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {
@@ -312,6 +350,7 @@ func (p *props) trim(x, z float32) {
 			delete(p.patches, k)
 		}
 	}
+	p.forest.trim(x, z)
 }
 
 // draw renders the patches near a point that seen says are in view,
@@ -319,7 +358,11 @@ func (p *props) trim(x, z float32) {
 // be called inside the 3D view.
 func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) bool) (faces int) {
 	const reach = propReach
+	p.cover.tend(x, z)
+	faces = p.cover.draw(seen)
 	mx, mz := int(x)/propSpan, int(z)/propSpan
+	arriving := len(p.patches) == 0
+	p.waiting = false
 	for pz := mz - reach; pz <= mz+reach; pz++ {
 		for px := mx - reach; px <= mx+reach; px++ {
 			if px < 0 || pz < 0 || px >= world.WorldSizeX/propSpan || pz >= world.WorldSizeZ/propSpan {
@@ -328,8 +371,16 @@ func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) 
 			k := [2]int{px, pz}
 			m, made := p.patches[k]
 			if !made {
+				// On arriving, and beside the eye, at once; the others
+				// as the frame has room.
+				if !arriving && max(abs(px-mx), abs(pz-mz)) > 1 && !p.work.may(workProps) {
+					p.waiting = true
+					continue
+				}
+				began := time.Now()
 				m = p.patch(px, pz)
 				p.patches[k] = m
+				p.work.did1(workProps, began)
 			}
 			if m.VertexCount == 0 || !seen(m.sphere(px, pz)) {
 				continue
@@ -338,12 +389,13 @@ func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) 
 			faces += int(m.TriangleCount) / 2
 		}
 	}
-	return faces
+	return faces + p.forest.draw(x, z, seen)
 }
 
 // forget drops the patches over the given chunks, so they are sculpted again
 // from the world as it now is.
 func (p *props) forget(chunks [][3]int) {
+	p.cover.forget(chunks)
 	for _, c := range chunks {
 		k := [2]int{c[0], c[2]}
 		if m, made := p.patches[k]; made {
@@ -351,14 +403,17 @@ func (p *props) forget(chunks [][3]int) {
 			delete(p.patches, k)
 		}
 	}
+	p.forest.forget(chunks)
 }
 
 // unload frees every patch.
 func (p *props) unload() {
+	p.cover.unload()
 	for k, m := range p.patches {
 		gpumesh.Free(&m.Mesh)
 		delete(p.patches, k)
 	}
+	p.forest.unload()
 }
 
 func abs(v int) int {

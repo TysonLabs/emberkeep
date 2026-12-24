@@ -76,7 +76,7 @@ const (
 	// hearthFlat is the radius of the level ground at the middle of a
 	// placed hexagon, and hearthEase how far beyond it the ground is eased.
 	hearthFlat, hearthEase = 9.0, 18.0
-	// hearthFloor is the radius of the brick floor at the middle.
+	// hearthFloor is the radius of the flagstone floor at the middle.
 	hearthFloor = 4.6
 	// dry is the lowest height a road or a hearth stands at: its surface
 	// is one block above the water.
@@ -411,7 +411,7 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 		c.top = surface(l.Seed, x, z, c.height)
 	}
 	if fromHearth <= hearthFloor {
-		c.top, c.bridge = world.Brick, false
+		c.top, c.bridge = world.Flagstone, false
 	}
 	return c
 }
@@ -561,7 +561,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 // buildHearth stands a hearth with its embers at x, y, z: a ring of
 // stones, with logs laid in it round burning embers that light the land
 // round it at night (#400). At the middle of a placed hexagon it stands
-// on the brick floor.
+// on a floor of flagstones.
 func buildHearth(w *world.World, x, y, z int) {
 	for dx := -2; dx <= 2; dx++ {
 		for dz := -2; dz <= 2; dz++ {

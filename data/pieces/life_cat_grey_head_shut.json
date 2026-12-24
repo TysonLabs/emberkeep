@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_grey_head_shut",
+  "size": [9, 10, 8],
+  "anchor": [4, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#17181b"},
+    {"key": "b", "colour": "#5c5e6a"},
+    {"key": "c", "colour": "#7a7c86"},
+    {"key": "d", "colour": "#d98c88"},
+    {"key": "e", "colour": "#f1ebdc"}
+  ],
+  "layers": [
+    [".........", "..ccccc..", "..ccccc..", "..ccccc..", "..ccccc..", ".........", ".........", "........."],
+    [".ccccccc.", ".ccccccc.", ".ccccccc.", ".ccccccc.", ".ccccccc.", ".ccccccc.", "..ceeec..", "........."],
+    [".ccccccc.", ".ccccccc.", "ccccccccc", "ccccccccc", "ccccccccc", ".ccccccc.", "..ceeec..", "........."],
+    [".ccccccc.", ".ccccccc.", "ccccccccc", "ccccccccc", "ccccccccc", ".caacaac.", "....d....", "........."],
+    [".ccccccc.", ".bbbbbbb.", "ccccccccc", "ccccccccc", "ccccccccc", ".bbbbbbb.", ".........", "........."],
+    [".ccccccc.", ".bbbbbbb.", ".ccccccc.", ".ccccccc.", ".ccccccc.", ".bbbbbbb.", ".........", "........."],
+    [".ccccccc.", ".bbbbbbb.", ".ccccccc.", ".ccccccc.", ".ccccccc.", ".bbbbbbb.", ".........", "........."],
+    [".........", ".........", ".cc...cc.", ".cd...dc.", ".........", ".........", ".........", "........."],
+    [".........", ".........", ".cc...cc.", ".cc...cc.", ".........", ".........", ".........", "........."],
+    [".........", ".........", ".c.....c.", ".c.....c.", ".........", ".........", ".........", "........."]
+  ]
+}

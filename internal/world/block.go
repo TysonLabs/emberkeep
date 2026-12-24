@@ -316,19 +316,18 @@ func barsShape(alongZ bool) *Part {
 
 // shape makes the small cubes of a block's shape.
 func shape(has func(x, y, z int) bool) *Part {
-	p := new(Part)
+	var there [partBytes]byte
 	for y := range Parts {
 		for z := range Parts {
 			for x := range Parts {
 				if has(x, y, z) {
 					i, bit := partIndex(x, y, z)
-					p.bits[i] |= bit
-					p.left++
+					there[i] |= bit
 				}
 			}
 		}
 	}
-	return p
+	return newPart(&there, "")
 }
 
 // flowing is every flowing water block: water, with streaks on its sides.

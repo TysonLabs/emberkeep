@@ -1,0 +1,77 @@
+{
+  "$schema_version": 1,
+  "name": "road_carved_15",
+  "size": [16, 16, 2],
+  "anchor": [8, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "stone_dark"},
+    {"key": "b", "colour": "#b4aea0"}
+  ],
+  "layers": [
+    [
+      ".......aa.......",
+      ".......aa......."
+    ],
+    [
+      "......aaaa......",
+      "......aaaa......"
+    ],
+    [
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaa"
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "..bbbbbbbbbbbb..",
+      "..bbbbbbbbbbbb.."
+    ],
+    [
+      "...bbbbbbbbbb...",
+      "...bbbbbbbbbb..."
+    ],
+    [
+      "....bbbbbbbb....",
+      "....bbbbbbbb...."
+    ],
+    [
+      ".....bbbbbb.....",
+      ".....bbbbbb....."
+    ],
+    [
+      "......aaaa......",
+      "......aaaa......"
+    ],
+    [
+      ".......aa.......",
+      ".......aa......."
+    ]
+  ]
+}

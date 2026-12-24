@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_book_glow",
+  "size": [6, 13, 11],
+  "anchor": [2, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#6a3a60"},
+    {"key": "b", "colour": "#ffe896", "glow": true},
+    {"key": "c", "colour": "#d6a840"}
+  ],
+  "layers": [
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "..cc.."],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "..cc.."],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "..cc.."],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "..cc.."],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    ["aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "baaaab", "......"],
+    [".bbbb.", ".bbbb.", ".bbbb.", ".bbbb.", ".bbbb.", ".bbbb.", ".bbbb.", ".bbbb.", ".bbbb.", "......", "......"]
+  ]
+}

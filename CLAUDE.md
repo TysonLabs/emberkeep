@@ -14,7 +14,8 @@ game design, the architecture decisions, and the roadmap.
   Every test in `internal/server` starts with `t.Parallel()` and changes only its own server (docs/tooling.md, "The server's tests").
 - `make run`: start the client.
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
-  and exit. Use it to check a rendering change. It opens a window briefly.
+  and exit. Use it to check a rendering change. The window stays hidden, for `-bench` too; set `EMBERKEEP_SHOW_WINDOW=1` to see it.
+  The sky follows the real clock, so give `-hour 12` when you compare two pictures or two benches.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
   to start somewhere else, for example `-x 896 -z 896` for the heart's hearth.
   Add `-y N` to start at that height, flying, for example inside a cavern, and `-face X,Z`
@@ -23,7 +24,7 @@ game design, the architecture decisions, and the roadmap.
   `-players 18 -x 940 -z 1540` for the Keep on the horizon from player 1's plot, drawn as its far outline (#431);
   `-hour 23` shows it at night, and `-bench 10 -bench-still` with the same place measures that view's frames. Add
   `-third` for the third-person view. Add `-size 1920x1080` to take the
-  picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
+  picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first (`-demo-wall house` builds it of timber, plaster and roof tile, to check their fine detail)
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
   With `-demo`, `-brush 1/8|1/4|1/2|1|2|3|4|6|8` sets the brush the preview shows, in blocks, and `-point X,Y` (each -1 to 1)
   aims it at another point of the screen, for example `-point 0,-0.55` with `-third` for a place
@@ -35,7 +36,10 @@ game design, the architecture decisions, and the roadmap.
   (or the relaxed rest of #270: build idle, build run, fight idle, fight run and the others),
   and `-orbit` turns the camera round the character in degrees. `-model N`
   picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
-  the camera distance for a closer picture. `-look plain` draws the world without the
+  the camera distance for a closer picture. `-detail off|low|medium|high|ultra` sets how finely
+  the world is drawn for one run (#459, docs/detail.md; the default is the Settings
+  choice, or High), and `-detail off` gives the picture from before #459 to compare. `-life off` leaves out the signs of life (smoke, flames,
+  washing, hens and cats: docs/life.md), and `-life-at SECONDS` holds their motion for a picture. `-look plain` draws the world without the
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
@@ -88,8 +92,11 @@ game design, the architecture decisions, and the roadmap.
   run the same code and get the same result.
 - Add new block types and atlas tiles at the end of their lists, so stored IDs
   stay stable.
-- Saved worlds carry forward (#441): every save form from 12 on must load in
-  every later version. A change of the save form adds, in the same pull
+- Saved worlds carry forward (#441): every save form from 18 on must load in
+  every later version. (Forms 1 to 17 are refused, with a plain message, and
+  their files left as they are: the owner's one hard cut, 23 December 2026,
+  #459. Until form 18 is released it may still change: write its saved world
+  again.) A change of the save form adds, in the same pull
   request, an upgrade step (`upgrades` in `internal/server/save.go`) and a
   saved world of the new form in `internal/server/testdata/saves` (written by
   `TestWriteSaveFixture`, `-tags fixturegen`); never drop a form or raise

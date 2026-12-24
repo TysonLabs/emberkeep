@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_gift_skeins",
+  "size": [14, 10, 12],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c2a046"},
+    {"key": "b", "colour": "#d8b562"},
+    {"key": "c", "colour": "#2a6f66"},
+    {"key": "d", "colour": "#35877c"},
+    {"key": "e", "colour": "#7a4566"},
+    {"key": "f", "colour": "#94597e"},
+    {"key": "g", "colour": "#c98f26"},
+    {"key": "h", "colour": "#dda63e"},
+    {"key": "i", "colour": "#e2dac6"},
+    {"key": "j", "colour": "#f1ebdc"}
+  ],
+  "layers": [
+    ["..............", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".............."],
+    [".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".aaaaaaaaaaaa."],
+    [".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".aaaaaaaaaaaa."],
+    [".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".aaaaaaaaaaaa."],
+    ["bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb"],
+    ["..............", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".............."],
+    ["..............", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".............."],
+    ["..............", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".............."],
+    ["..............", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".ccddcceeffee.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".gghhggiijjii.", ".............."],
+    ["..............", "...dd....ff...", "...dd....ff...", "...dd....ff...", "...dd....ff...", "...dd....ff...", "...hh....jj...", "...hh....jj...", "...hh....jj...", "...hh....jj...", "...hh....jj...", ".............."]
+  ]
+}

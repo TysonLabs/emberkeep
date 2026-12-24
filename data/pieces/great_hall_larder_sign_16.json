@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_larder_sign_16",
+  "size": [20, 20, 2],
+  "anchor": [10, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#80542e"},
+    {"key": "b", "colour": "#ece2ca"},
+    {"key": "c", "colour": "#e0782c"},
+    {"key": "d", "colour": "#603c21"},
+    {"key": "e", "colour": "#2a2230"},
+    {"key": "f", "colour": "#4e803e"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["aabbccccccccccccbbaa", "aabdccccccccccccdbaa"],
+    ["aabbccccccccccccbbaa", "aaddccccccccccccddaa"],
+    ["aacccceeeeeeeeccccaa", "aacccceeeeeeeeccccaa"],
+    ["aacccceeeeeeeeccccaa", "aacccceeeeeeeeccccaa"],
+    ["aacceecccccccceeccaa", "aacceecccccccceeccaa"],
+    ["aacceecccccccceeccaa", "aacceecccccccceeccaa"],
+    ["aaccccccccccccccccaa", "aaccccccccccccccccaa"],
+    ["aaccccccccccccccccaa", "aaccccccccccccccccaa"],
+    ["aacccceecccceeccccaa", "aacccceecccceeccccaa"],
+    ["aacccceecccceeccccaa", "aacccceecccceeccccaa"],
+    ["aabbccccccccccccbbaa", "aaddccccccccccccddaa"],
+    ["aabbccccccccccccbbaa", "aabdccccccccccccdbaa"],
+    ["aabbbbbbffffbbbbbbaa", "aabbddddffffddddbbaa"],
+    ["aabbbbbbffffbbbbbbaa", "aabbbbbdffffdbbbbbaa"],
+    ["aabbbbbbbbffbbbbbbaa", "aabbbbbbddffdbbbbbaa"],
+    ["aabbbbbbbbffbbbbbbaa", "aabbbbbbbdffdbbbbbaa"],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"]
+  ]
+}

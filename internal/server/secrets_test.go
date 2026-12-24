@@ -414,7 +414,7 @@ func TestAHiddenRoomIsFoundByTwoKeepers(t *testing.T) {
 // What the secrets are survives saving and loading, and the Keep made
 // again (a new generator or plan): doors open again by their rooms' ids,
 // levers stay pulled, closed doors stay closed, and each keeper keeps
-// their keys and finds. A form 15 world loads with every door closed.
+// their keys and finds.
 func TestSecretsSurviveSaveLoadAndRestamp(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)
@@ -464,15 +464,6 @@ func TestSecretsSurviveSaveLoadAndRestamp(t *testing.T) {
 	check("saved and loaded", saved(t, s, saveForm, ""))
 	restamped := saved(t, s, saveForm, "an older Keep")
 	check("made again", restamped)
-
-	// A world of form 15 has no secrets: every door closed, nothing found.
-	old := saved(t, s, 15, "")
-	if len(old.open) != 0 || doorIs(t, old, keepRoom(t, old, pushed.ID)) {
-		t.Errorf("a form 15 world has open doors %v", old.open)
-	}
-	if f := old.byKey(key("ann")).finds; len(f.Keys)+len(f.Found) != 0 {
-		t.Errorf("a form 15 world's Ann has finds %+v", f)
-	}
 }
 
 // Ids a saved world has that the Keep no longer has are forgotten: a

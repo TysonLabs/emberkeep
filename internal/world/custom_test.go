@@ -57,28 +57,3 @@ func TestACustomBlockIsStoredAndSentInOneChunk(t *testing.T) {
 		t.Error("replacing a custom block left it behind")
 	}
 }
-
-func TestAChunkInTheFirstFormStillLoads(t *testing.T) {
-	// Form 1: one byte a block. A chunk of air but one run of brick.
-	data := []byte{1, byte(Brick), 2, byte(Air)}
-	data = appendUvarint(data, chunkBlocks-2)
-	data = append(data, 0) // no blocks have lost pieces
-	w := new(World)
-	if err := w.LoadChunk(0, 0, 0, data); err != nil {
-		t.Fatal(err)
-	}
-	if w.At(0, 0, 0) != Brick || w.At(1, 0, 0) != Brick || w.At(2, 0, 0) != Air {
-		t.Error("a form 1 chunk read wrongly")
-	}
-	if err := w.LoadChunk(0, 0, 0, []byte{3}); err == nil {
-		t.Error("a form from the future loaded")
-	}
-}
-
-func appendUvarint(dst []byte, v uint64) []byte {
-	for v >= 0x80 {
-		dst = append(dst, byte(v)|0x80)
-		v >>= 7
-	}
-	return append(dst, byte(v))
-}

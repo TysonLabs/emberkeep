@@ -31,6 +31,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -131,11 +132,18 @@ func main() {
 	plotFlag := flag.Bool("plot", false, "show the border of your hexagon of land from the start")
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
+	flag.Func("demo-wall", "with -demo: build the wall of other blocks: house, for a timber frame with plaster and a course of roof tile, to check their fine detail (#459)", func(v string) error {
+		if v != "house" {
+			return fmt.Errorf("-demo-wall must be house")
+		}
+		demoWall = v
+		return nil
+	})
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -160,13 +168,14 @@ func main() {
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
 	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
 	hideDevFlag()
-	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
+	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
 	flag.BoolVar(&benchStill, "bench-still", false, "with -bench: keep the camera where it starts (-x, -z, -face, -pitch) instead of flying, for example on a far plot looking at the Keep (#369 K4)")
+	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium, high or ultra, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
@@ -194,6 +203,10 @@ func main() {
 			os.Exit(1)
 		}
 		return
+	}
+	if err := parseDetailFlag(*detailFlag); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
 	}
 	switch *style {
 	case "lit":
@@ -223,8 +236,8 @@ func main() {
 	boomLength = *closeUp
 	if *windowFlag != "" {
 		w, h, ok := parseWindow(*windowFlag)
-		if !ok || *screenshot == "" {
-			fmt.Fprintln(os.Stderr, "emberkeep: -window needs -screenshot, and is WxH from 1024x600 to 3840x2160")
+		if !ok || (*screenshot == "" && *bench == 0) {
+			fmt.Fprintln(os.Stderr, "emberkeep: -window needs -screenshot or -bench, and is WxH from 1024x600 to 5120x2880")
 			os.Exit(2)
 		}
 		windowWidth, windowHeight = w, h
@@ -556,10 +569,22 @@ type game struct {
 	myPage           myPage // the Guide's My Blocks page (painter.go)
 	changedBlocks    []world.BlockID
 	chosenPlan, turn int
-	shop             shop     // the workshop menu's blueprints
-	library          library  // the Build Library (library.go, #311)
-	offer            barOffer // "Put on bar" after a toolbar save (pick.go)
-	tools            toolbar  // the workshop's toolbar (toolbar.go)
+	mirror           bool // the copy in hand is flipped (build.Copy)
+	left             leftHold
+	// Small things and paint (smallthings.go, paint.go): how the thing in
+	// hand is turned and moved, the pop of the last one placed, whether N
+	// is held, the world as last aimed at (aimWorld), and how many small
+	// things the plot has, counted again when the world changed.
+	small       smallHold
+	smallPop    smallPop
+	paint       bool
+	aimed       *world.World
+	counted     bool
+	smallOnPlot int
+	shop        shop     // the workshop menu's blueprints
+	library     library  // the Build Library (library.go, #311)
+	offer       barOffer // "Put on bar" after a toolbar save (pick.go)
+	tools       toolbar  // the workshop's toolbar (toolbar.go)
 	// The toolbar's box tools (boxtools.go): the box being chosen, whether
 	// clicks choose it, the player's copy of a box and whether it is being
 	// pasted, and how many of the room's layers are shown (0 for all).
@@ -568,11 +593,9 @@ type game struct {
 	clipboard          *build.Shape
 	slice              int
 	// Placing copies (placing.go): how far the nudge keys have moved the
-	// copy, and whether a copy was placed on the land that Ctrl+Z can take
-	// back.
-	nudge      [3]int
-	copyPlaced bool
-	guide      guide // the Game Guide's state (guide.go)
+	// copy.
+	nudge [3]int
+	guide guide // the Game Guide's state (guide.go)
 	// rpg is the Character, Inventory or Talents & Abilities menu open
 	// (rpg.go, #337), and gearNew says gear was found and Inventory has
 	// not been opened since: its button has a gold dot.
@@ -624,6 +647,9 @@ type target struct {
 	// it, where a place puts a new one. hit and before are their blocks.
 	tiny         bool
 	piece, ahead build.Piece
+	// With a small thing in hand, the world's voxel just outside the side
+	// aimed at (lookSmall).
+	voxel [3]int
 }
 
 // aimed reports whether a block is aimed at, in reach or a little out of it.
@@ -1075,8 +1101,6 @@ const turnRate = 20.0
 // body is doing now.
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
-	g.saidFor = math.Max(0, g.saidFor-dt)
-	g.offer.left = math.Max(0, g.offer.left-dt)
 	g.ageThings(dt)
 	g.vitals.pass(dt)
 	g.levels.pass(dt)
@@ -1188,7 +1212,12 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	// The line begins at the camera. In third person that can be a boom
 	// behind and above the eye, and the orange preview extends farShown past
 	// the arm's reach from the eye.
-	length := armReach + farShown + boomLength + boomLift
+	length := aimLength()
+	w := g.aimWorld()
+	g.aimed = w
+	if g.mode != fighting && !g.chip && g.smallInHand() != nil {
+		return g.lookSmall(w, from, dir)
+	}
 	// A torch or a lantern (#400) is put as a whole block whatever the
 	// brush: it has its own shape.
 	if size := g.brush; build.PieceSize(size) && !g.planning() && g.mode != fighting && !g.chip && g.block().Shape() == nil {
@@ -1196,7 +1225,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		// with a few pieces is aimed through where it is empty. The cube
 		// aimed at lines up on the grid of the brush's size, and the cube
 		// a place adds is the next one out from the face aimed at.
-		hit, before, ok := build.PickPiece(g.aimWorld(), from, dir, length)
+		hit, before, ok := build.PickPiece(w, from, dir, length)
 		if !ok {
 			return target{}
 		}
@@ -1211,7 +1240,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
 		return t
 	}
-	t.hit, t.before, at, found = view.PickPoint(g.aimWorld(), from, dir, length)
+	t.hit, t.before, at, found = view.PickPoint(w, from, dir, length)
 	if !found {
 		return target{}
 	}
@@ -1300,18 +1329,28 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	if rl.IsKeyPressed(rl.KeyT) {
 		g.brush, g.pasting = build.SmallerBrush(g.brush), false
 	}
-	if rl.IsKeyPressed(rl.KeyG) && g.planning() {
-		g.turn = (g.turn + 1) % 4
+	// G turns the copy or the small thing in hand, and J flips it.
+	g.holdSmall()
+	if rl.IsKeyPressed(rl.KeyG) {
+		g.turnHand()
+	}
+	if rl.IsKeyPressed(rl.KeyJ) {
+		g.mirrorHand()
 	}
 	g.chip = chipHeld(rl.IsKeyDown) // chipping lasts while C is held (#280)
+	g.paint = !g.chip && rl.IsKeyDown(rl.KeyN)
+	g.smallPop.left = max(0, g.smallPop.left-float64(dt))
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
 	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	g.undoKeys(ctrl, shift, rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 	if !g.planning() {
 		g.nudge = [3]int{}
 	}
-	g.nudgeKeys(rl.IsKeyPressed(rl.KeyUp), rl.IsKeyPressed(rl.KeyDown), rl.IsKeyPressed(rl.KeyLeft),
-		rl.IsKeyPressed(rl.KeyRight), rl.IsKeyPressed(rl.KeyPageUp), rl.IsKeyPressed(rl.KeyPageDown))
+	// A small thing goes on moving while an arrow is held: 3 cm is little.
+	nudged := func(key int32) bool {
+		return rl.IsKeyPressed(key) || g.smallInHand() != nil && rl.IsKeyPressedRepeat(key)
+	}
+	g.nudgeKeys(nudged(rl.KeyUp), nudged(rl.KeyDown), nudged(rl.KeyLeft), nudged(rl.KeyRight), nudged(rl.KeyPageUp), nudged(rl.KeyPageDown))
 
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
@@ -1331,7 +1370,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 			}
 		}
 	}
-	g.target = target{}
+	g.target, g.rayDir = target{}, [3]float64{} // nothing is pointed at with the mouse free
 	if captured {
 		g.target = g.look(0, 0)
 		// The middle button picks the block aimed at (#311).
@@ -1355,32 +1394,62 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	var e build.Edit
 	switch {
-	case dig && g.chip:
-		if e = g.chipAway(); e.Changed > 0 {
-			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
-			g.stats.chipped++
+	case place && g.paint:
+		e = g.paintSpot()
+	case place && g.smallInHand() != nil:
+		if g.clicks[1] { // one for each click: it does not repeat
+			e = g.placeSmall()
 		}
-	case g.planning() && !g.chip:
-		if place {
-			e = g.stamp()
-		}
-	case (dig || place) && g.target.tiny:
-		kind := buildPlace
-		if dig {
-			kind = buildBreak
-		}
-		e = g.pieceEdit(kind)
+	case place && g.planning() && !g.chip:
+		e = g.stamp()
 	case dig:
-		e = g.edit(buildBreak)
+		e = g.leftClick(g.clicks[0])
+	case place && g.target.tiny:
+		e = g.pieceEdit(buildPlace)
 	case place:
 		e = g.edit(buildPlace)
 	}
 	// edit calls buildFeedback before this remesh: a place's pop holds the
-	// chunks back.
-	sc.remesh(g.valley, e.Chunks)
+	// chunks back. Chunks where only the light may have changed are drawn
+	// again in the background: near a lamp there are up to 8, and all of
+	// them in this frame would be a stop (docs/fine-building.md, "One
+	// click").
+	sc.remesh(g.valley, e.Now())
+	sc.queue(e.Later)
 	if e.Changed > 0 {
+		g.counted = false
 		g.target = g.look(0, 0) // what was aimed at has changed
 	}
+}
+
+// leftClick is one edit of the left button: a press, or a repeat while it
+// is held. What it does is docs/fine-building.md, "The left button":
+// leftHold has the rule.
+func (g *game) leftClick(pressed bool) (e build.Edit) {
+	if g.paint {
+		g.left = leftHold{} // N paints: nothing is broken or taken by mistake
+		return e
+	}
+	_, first := g.smallFirst()
+	switch g.left.next(pressed, g.smallInHand() != nil, g.chip, first) {
+	case leftTakes:
+		return g.takeSmall()
+	case leftNothing:
+		return e
+	}
+	switch {
+	case g.chip:
+		if e = g.chipAway(); e.Changed > 0 {
+			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
+			g.stats.chipped++
+		}
+		return e
+	case g.planning():
+		return e // a copy in hand breaks nothing
+	case g.target.tiny:
+		return g.pieceEdit(buildBreak)
+	}
+	return g.edit(buildBreak)
 }
 
 // buildButtons turns a frame of the mouse buttons into edits: whether to
@@ -1441,12 +1510,16 @@ func (g *game) stamp() build.Edit {
 	if !g.target.aimed() || !g.reachable() {
 		return build.Edit{}
 	}
-	at := g.planAt()
-	e := build.Stamp(g.valley, shape, at, g.turn, g.may, g.bodies()...)
+	c := g.planCopy()
+	plan := build.StampPlan(g.valley, shape, c, g.rules(shape.Fittings > 0))
+	e := plan.Do(g.valley)
+	if plan.Full {
+		g.say("Your land is full of small things")
+	}
 	if e.Changed > 0 {
-		g.tell(proto.Stamp{Slot: slot, At: at, Turn: g.turn})
+		g.tell(proto.Stamp{Slot: slot, At: c.At, Turn: c.Turn, Mirror: c.Mirror})
 		g.nudge = [3]int{}
-		g.copyPlaced = g.at.realm != proto.Workshop
+		g.counted = false
 		g.stats.placed++
 		g.buildSwing()
 	}
@@ -1470,6 +1543,9 @@ func (g *game) pieceEdit(kind buildEdit) build.Edit {
 			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush, Block: block})
 			g.stats.placed++
 			g.meet(codex.PlaceBlock, block.String())
+			if g.valley.PartAt(p.Cell[0], p.Cell[1], p.Cell[2]).Mixed() {
+				g.meet(codex.PlaceBlock, codexMixed)
+			}
 		}
 	} else {
 		p := g.target.piece
@@ -1570,6 +1646,19 @@ func (g *game) showcase(sc *scene) {
 			if row == 3 {
 				block = world.Planks
 			}
+			if demoWall == "house" {
+				// What a player builds a house of: a timber frame, plaster
+				// between its posts, and a course of roof tile on top, to
+				// check their fine detail away from the Keep (#459).
+				switch {
+				case row == 3:
+					block = world.RoofTile
+				case col%3 == 0:
+					block = world.Timber
+				default:
+					block = world.Plaster
+				}
+			}
 			cell := [3]int{
 				int(math.Floor(feet[0] + ax*10 - az*float64(col)*2)),
 				int(math.Floor(feet[1])) + row*2,
@@ -1577,7 +1666,7 @@ func (g *game) showcase(sc *scene) {
 			}
 			chunks = append(chunks, build.Place(g.valley, cell, 2, block, g.body()).Chunks...)
 			tell(proto.Place{Cell: cell, Size: 2, Block: block})
-			if row == 2 && (col == -1 || col == 1) {
+			if demoWall == "" && row == 2 && (col == -1 || col == 1) {
 				chunks = append(chunks, build.Break(g.valley, cell, 2).Chunks...)
 				tell(proto.Break{Cell: cell, Size: 2})
 			}
@@ -1642,13 +1731,13 @@ var sparDemo bool
 var pictureUISize string
 
 // parseWindow reads a window size for -window: WxH, from the least window
-// the game allows up to 3840x2160.
+// the game allows up to 5120x2880.
 func parseWindow(s string) (w, h int32, ok bool) {
 	var x, y int
 	if n, err := fmt.Sscanf(s, "%dx%d", &x, &y); err != nil || n != 2 || fmt.Sprintf("%dx%d", x, y) != s {
 		return 0, 0, false
 	}
-	if x < ui.MinWidth || y < ui.MinHeight || x > 3840 || y > 2160 {
+	if x < ui.MinWidth || y < ui.MinHeight || x > 5120 || y > 2880 {
 		return 0, 0, false
 	}
 	return int32(x), int32(y), true
@@ -1681,6 +1770,11 @@ func showHits(g *game) {
 		g.ageThings(0.02)
 	}
 }
+
+// demoWall is the -demo-wall flag: what the -demo wall is built of. Empty
+// is brick under planks with two blocks broken out; "house" is timber,
+// plaster and roof tile, whole.
+var demoWall string
 
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool
@@ -1734,6 +1828,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
 		return closed // known before any land is made
 	}
+	readPiecesEarly() // while the land is made or comes
 	link, welcome, valley, early, err := enter(seed)
 	if err != nil {
 		if joinAddr != "" {
@@ -1788,7 +1883,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build(), func() {
+	// The fine detail of the world (#459, detail.go). Its recipes say
+	// which faces the first meshing puts in the chunks' Dressed parts, so
+	// it is made before the window is: the graphics card comes later.
+	fine, err := newDetail(valley, land, startDetail(screenshot == "" && benchSeconds == 0))
+	if err != nil {
+		warnDetail(err)
+	}
+	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, chunkBuilder(startLook, 0, fine.dresser(startLook)), func() {
 		if lightsDemo {
 			prepareLightsDemo(valley, g.to)
 		}
@@ -1801,14 +1903,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	// A picture and a measurement are made in the window as it opens, the
 	// same every time. A player's window can be resized.
 	resizable := screenshot == "" && benchSeconds == 0
-	if benchSeconds > 0 {
-		// Measure the frames themselves: do not wait for the screen.
-		rl.SetConfigFlags(rl.FlagMsaa4xHint)
-	} else if resizable {
-		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
-	} else {
-		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
-	}
+	rl.SetConfigFlags(windowFlags(resizable, benchSeconds > 0, os.Getenv(showWindowEnv) != ""))
 	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
 	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	defer rl.CloseWindow()
@@ -1842,6 +1937,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		shownTotal   int
 		drawnTotal   int
 		animalsTotal int // animals drawn, summed over the measured frames
+		fineTotal    detailBench
+		worked       workLog
 	)
 
 	sc, err := newScene()
@@ -1862,6 +1959,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.sparArt = loadSparArt()
 	defer sc.sparArt.unload()
 	sc.look = startLook
+	sc.detail = fine
+	if err := fine.attach(sc.material.Shader); err != nil {
+		return err
+	}
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
 	starters = figure.StarterItems(true)
 	creatureModels = figure.LoadCreatures()
@@ -1870,19 +1971,35 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.setLand(g.land)
 	sc.alive = newKeepAlive(g.land, valley)
 	sc.props = newProps(valley)
+	sc.props.hearth = func(x, z int) bool { return g.land.OnHearth(x, z) }
 	sc.props.grows = func(x, z int) bool {
 		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
+	}
+	if pieces, err := detail.ShippedPieces(); err == nil {
+		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
+		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
 	}
 	sc.plot = newPlot()
 	if showPlot {
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
 	}
 	defer sc.props.unload()
+	defer func() { sc.dpieces.unload(); sc.hpieces.unload() }()
+	if fine != nil {
+		fine.work = &sc.work
+		sc.props.forest = newForest(valley, fine.in.Pieces, g.detailQuality, sc.props.grows)
+	}
 	sc.wild = newWild(g.land.Seed, wildMode)
 	if screenshot != "" {
 		sc.wild.herd.SpawnPerFrame = 0 // a picture shows every animal at once
 	}
 	defer sc.wild.unload()
+	sc.life = newLife(valley, g.land, sc.props.grows)
+	defer sc.life.unload()
+	if sc.life != nil {
+		sc.life.work = &sc.work
+	}
+	sc.props.budget(&sc.work)
 	if design >= len(models) {
 		return fmt.Errorf("-model must be from 1 to %d", len(models))
 	}
@@ -1906,15 +2023,23 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	wantDungeon := false  // -dungeon was given: a screenshot waits for the dungeon
 	for !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
-		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
+		// The Detail setting, or -detail. Between Off and any other the
+		// land is meshed again, as for the look: the faces of dressed
+		// blocks move between the chunks' Opaque and Dressed meshes.
+		sc.detail.setQuality(g.detailQuality())
+		lookKey := screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL)
+		if again := loading.done() && sc.detail.takeAgain(); lookKey || again {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
 			sc.settle() // a chunk being meshed in the old look must not come after
-			sc.look = (sc.look + 1) % looks
-			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
+			if lookKey {
+				sc.look = (sc.look + 1) % looks
+			}
+			sc.detail.reset() // the plain look draws no detail, and the lit look makes it again
+			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
 			watch = newLoadWatch(chunks, time.Now())
-			glog.Printf("the look is now %s: drawing the land again", sc.look)
+			glog.Printf("the look is now %s, detail %s: drawing the land again", sc.look, g.detailQuality())
 		}
 		got := sc.receive(meshes)
 		loading.add(got.taken)
@@ -2039,6 +2164,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.refused.pass(float64(rl.GetFrameTime()))
 				g.sparPass(float64(rl.GetFrameTime()))
 			}
+			g.passLines(float64(rl.GetFrameTime()))
 		}
 		g.wait(float64(rl.GetFrameTime()))
 		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
@@ -2076,8 +2202,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.regrow, g.drawn = &g.regrow, sc.look
 			sc.collect()
 			if !sc.meshing() {
-				sc.queue(g.regrown(g.now()))
-				sc.queue(g.hear(link.Events()))
+				// The jobs of fine detail read the world, and do not
+				// count as meshing: they are called off before a block
+				// is written (docs/detail.md, "Off the frame thread").
+				sc.queue(g.regrownAfter(g.now(), sc.detail.callOff))
+				events := link.Events()
+				if changesBlocks(events) {
+					sc.detail.callOff()
+				}
+				sc.queue(g.hear(events))
 				sc.start(valley, remeshPerFrame())
 			}
 		}
@@ -2086,6 +2219,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
 			sc.clear()
+			sc.detail.leave()            // its recipes with it: the new world's come when it is whole
+			sc.life.enter(g.land, false) // the old Keep's life goes; the new world's comes with its recipes
 			if g.at.realm == proto.Land {
 				sc.setLand(g.land)
 			} else {
@@ -2095,8 +2230,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.at.arrived {
 			// The new world has come whole: draw it, from the player outwards.
 			g.at.arrived = false
+			// A chunk may already be meshing with no recipes (a carve or a
+			// regrowth in the frame the last chunk came): take it now, so
+			// it does not come after the mesh with them.
+			sc.settle()
+			sc.detail.enter(g.at.realm, g.land)
+			sc.life.enter(g.land, g.at.realm == proto.Land)
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
+			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
@@ -2127,6 +2268,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					flightAt = time.Now()
 				} else {
 					frameTimes = append(frameTimes, rl.GetFrameTime())
+					fineTotal.add(sc.detail)
+					if sc.detail != nil {
+						worked.add(&sc.work, sc.detail.stats.last, time.Duration(float64(rl.GetFrameTime())*float64(time.Second)))
+					}
 					shownTotal += sc.shown
 					drawnTotal += sc.drawn
 					animalsTotal += sc.wild.drawn
@@ -2138,7 +2283,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				var mem runtime.MemStats
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
+				fmt.Print(fineTotal.report(sc.detail))
+				fmt.Print(sc.life.report())
+				fmt.Print(worked.report())
 				if benchSkills {
 					fmt.Printf("skill volleys %d, one every %g s (-bench-skills)\n", int(volleyed/benchVolley), benchVolley)
 				}
@@ -2165,6 +2314,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
+		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()
@@ -2197,15 +2347,27 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if shown := g.shownLayers(); sc.slice != shown {
 			sc.slice = shown // the room is meshed again with the layers shown
+			// While a slice is shown the room's cells of detail are not
+			// made or drawn, and changing it forgets them (#459).
+			room := detail.CellsOf(workshop.Chunk)
+			sc.detail.forget(room[:])
 			sc.remesh(g.valley, [][3]int{workshop.Chunk})
 		}
 		lo, hi, picked := g.sel.shown()
 		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
 		sc.paintBlocks(g)
 		sc.preparePreview(g, float64(rl.GetFrameTime()))
-		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
+		sc.askSmall(g)
+		pictures := thumbsPerFrame
+		if screenshot != "" {
+			pictures = math.MaxInt // the picture is of one frame: all are in it
+		}
+		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...), pictures)
 		sc.setDaylight(g.hour(), g.daySeconds())
-		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, g.preview())
+		sc.loaded = loading.done()
+		mark := g.preview()
+		sc.placing = mark.placing()
+		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, mark)
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end
@@ -2249,11 +2411,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawSecrets(g)                                   // #444
 					sc.drawBountyTracker(g, float64(rl.GetFrameTime())) // #451
 				}
-				brush := g.brush
-				if g.chip {
-					brush = 0
-				}
-				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced, g.library.open)
+				sc.drawBuildBar(g.barItems(), g.slot, g.barKeys(), g.at.realm != proto.Workshop, g.library.open)
 				sc.drawPartyHUD(g, ui.Rect{}, false) // #326
 				sc.drawStrip(g)                      // #337
 				sc.drawMicroBar(g)                   // #337
@@ -2264,10 +2422,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
 			}
-			if g.offer.left > 0 && g.mode == building && !g.inMenu() && !g.busy() {
+			if offer, line := g.lineShown(mark); offer {
 				sc.drawOffer(g.offer)
-			} else if g.saidFor > 0 {
-				sc.drawSaid(g.said)
+			} else if line != "" {
+				sc.drawSaid(line)
 			}
 			if !g.menu.open {
 				sc.drawBurstEdge(g)                                        // #367 part 4
@@ -2325,7 +2483,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) &&
-			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) {
+			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.settled() && !(sc.life != nil && sc.life.waiting)) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
@@ -2352,6 +2510,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
 				showMenu(g, menuDemo)
+				if menuDemo == "smalldone" {
+					sc.settle()
+					e := g.placeSmall()
+					sc.remesh(g.valley, e.Chunks) // the light too: the next frame is the picture
+					g.target = g.look(demoAim[0], demoAim[1])
+				}
 			}
 			if settled == screenshotFrames-1 && sparScreen != "" {
 				showSpar(g, sparScreen, sparAt)
@@ -2418,6 +2582,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
 		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
+		rl.DrawText(sc.detail.line(), 12, debugY+120, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

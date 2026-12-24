@@ -20,9 +20,6 @@ func TestAddPieceStartsABlockInTheAir(t *testing.T) {
 	if w.AddPiece(10, 20, 30, 1, 2, 3, Brick) {
 		t.Error("the same piece was added twice")
 	}
-	if w.AddPiece(10, 20, 30, 0, 0, 0, Stone) {
-		t.Error("a stone piece went into a brick block")
-	}
 	if !w.AddPiece(10, 20, 30, 0, 0, 0, Brick) || w.PartAt(10, 20, 30).Left() != 2 {
 		t.Error("a second brick piece was not added")
 	}

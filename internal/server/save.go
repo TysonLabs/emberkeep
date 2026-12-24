@@ -27,14 +27,14 @@ import (
 // A saved world is one file: a line that names it, then, packed with gzip:
 //
 //	the form (a number), the seed, how many hexagons of land there are,
-//	the phase of the day (#400; form 13 on; 8 bytes, a float64)
-//	(form 14 on) the Keep's Rev (worldgen.Land.KeepRev, #383): its
-//	length, then its bytes
-//	(form 16 on) the Keep's hidden rooms whose doors are open (#444), as
+//	the phase of the day (#400; 8 bytes, a float64)
+//	the Keep's Rev (worldgen.Land.KeepRev, #383): its length, then its
+//	bytes
+//	the Keep's hidden rooms whose doors are open (#444), as
 //	keep.AppendIDs writes them: by the rooms' ids, not by blocks
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
-//	build.TakeBlueprint writes them (chunk form 3, world.AppendRuns);
+//	build.TakeBlueprint writes them (world.AppendRuns);
 //	how many bytes their workshop's build has, 0 for none, then those
 //	bytes: the room's chunk (workshop.Chunk) as build.TakeBlueprint
 //	writes it; how many own blocks they have (#297),
@@ -45,13 +45,12 @@ import (
 //	(#322), then the record that progress.Character.Append writes, with
 //	its own form; how many bytes their gear has (#323), then the record
 //	that gear.Kit.Append writes; and how many bytes their dungeon deeds
-//	have (#324), then the record that dungeon.Deeds.Append writes; and
-//	(form 16 on) how many bytes their finds in the Keep have (#444), then
-//	the record that keep.Finds.Append writes; and (form 17 on) how many
-//	bytes their ledger in the Keep has (#451), then the record that
-//	keep.Ledger.Append writes
-//	each chunk that is not all air: where it is, and its blocks as
-//	world.AppendRuns writes them, unpacked, since the save is gzipped
+//	have (#324), then the record that dungeon.Deeds.Append writes; how
+//	many bytes their finds in the Keep have (#444), then the record that
+//	keep.Finds.Append writes; and how many bytes their ledger in the Keep
+//	has (#451), then the record that keep.Ledger.Append writes
+//	each chunk that is not all air, or has a fitting: where it is, and its
+//	blocks, small cubes and fittings as world.AppendRuns writes them, unpacked, since the save is gzipped
 //	whole (a chunk that is all one block, as most of the rock under the
 //	land is, takes a few bytes)
 //	how many cells the water has still to look at (#388), then each: x,
@@ -62,52 +61,29 @@ import (
 // exception (#383): when a saved world's Keep Rev is not the game's, Load
 // makes the Heart again with the game's Keep (worldgen.Land.Restamp).
 // Nobody can change the Heart, so nothing anyone built is lost; a keeper
-// whose body overlaps the Heart is moved to their own land. A world of
-// form 10 has no Rev, so it gets the Keep when it is first loaded.
+// whose body overlaps the Heart is moved to their own land.
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written. Form 17 (#451) is form 16 with each
-	// player's ledger in the Keep (ledgerForm): the chests they opened and
-	// the bounties they took; a form 16 world is read with nothing opened
-	// or taken. Form 16 (#444) is form 15 with the
-	// Keep's open doors and each player's finds in it (secretsForm); a
-	// form 15 world is read with every door closed and nothing found.
-	// Form 15 (#423) is form 14 with its
-	// chunks in chunk form 3 (world.AppendChunk: each in its shortest
-	// order), which an older game cannot read; forms 12 to 14 are read,
-	// their chunks in chunk form 2. Form 14 (#383) is form 13 with the
-	// Keep's Rev (keepForm). Form 13 (#400) is form 12 with the time
-	// of day (dayForm). Form 12 is the world of #368 (form 10: 512 blocks
-	// tall, 56 chunks across, hexagons of 1.25 acres and a Heart of 37 of
-	// them) with flowing water (#388): its waterfalls are falling water,
-	// and the cells the water has still to look at are kept. A form 12
-	// or 13 world is read too: a form 12 world starts at the data's start
-	// hour, and either gets the Keep as it loads. Form 11 was
-	// never shipped. A world of an older form is refused with ErrOldWorld,
-	// and the host starts a new world: forms 1 to 9 had players' plots
-	// where the Heart now is, and earlier forms' waterfalls are still
-	// water, which would pour out sideways once water flows.
+	// saveForm is the form written. Form 18 (#459 part 5) is the first of
+	// the world in fine detail: its chunks are in chunk form 5, with blocks
+	// of several types and fittings, and its bars may hold a fitting.
 	//
-	// Saved worlds carry forward (#441): every form from oldestForm on is
-	// read, by upgrading it one form at a time (upgrades), and each has a
-	// saved world in testdata/saves that a test loads. A change of the
-	// save form adds an upgrade step and a saved world; it never drops a
-	// form (docs/architecture.md, "Saved worlds carry forward").
-	saveForm = 17
-	// oldestForm is the oldest form read: the floor. It never goes up.
-	oldestForm = 12
-	// dayForm is the first form that holds the time of day.
-	dayForm = 13
-	// keepForm is the first form that holds the Keep's Rev.
-	keepForm = 14
-	// secretsForm is the first form that holds the Keep's secrets.
-	secretsForm = 16
+	// Every older form is refused with ErrOldWorld, and its file is left as
+	// it is: the owner's decision of 23 December 2026 (#459), as the land,
+	// the Keep and what players build in changed together. Saved worlds
+	// carry forward again from here (#441): every form from oldestForm on
+	// is read, by upgrading it one form at a time (upgrades), and each has a
+	// saved world in testdata/saves that a test loads. A change of the save
+	// form after form 18 is released adds an upgrade step and a saved world;
+	// it never drops a form (docs/architecture.md, "Saved worlds carry
+	// forward").
+	saveForm = 18
+	// oldestForm is the oldest form read: the floor. It never goes up again.
+	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
 	// far more than full lists need.
 	maxSavedFinds = 1 << 14
-	// ledgerForm is the first form that holds each player's ledger.
-	ledgerForm = 17
 	// maxSavedLedger is the most bytes a player's ledger may take in a
 	// file: far more than full lists need.
 	maxSavedLedger = 1 << 14
@@ -125,18 +101,17 @@ const (
 	// maxSavedGear is the most bytes a player's gear record may take in a
 	// file: far more than a full pack needs.
 	maxSavedGear = 1 << 20
-	// maxSavedChunk is the most bytes one chunk may take in a file. It is
-	// more than a chunk with every block parted.
-	maxSavedChunk = 4 << 20
+	// maxSavedChunk is the most bytes one chunk may take in a file.
+	maxSavedChunk = world.MaxChunkBytes
 )
 
 // ErrSave is wrapped by every error about what a saved world holds.
 var ErrSave = errors.New("server: not a saved world")
 
 // ErrOldWorld is wrapped, with ErrSave, by the error for a world saved by
-// an older Emberkeep, before the land was laid out anew (#368). It
-// cannot be read into the new layout: the host starts a new world.
-var ErrOldWorld = errors.New("it was made by an older Emberkeep, before the land was laid out anew: start a new world")
+// an older Emberkeep, before the world was made in fine detail (#459). It
+// is never loaded nor written over: the host starts a new world.
+var ErrOldWorld = errors.New("it was made by an older Emberkeep, before the world was built in fine detail: start a new world")
 
 // ErrNewWorld is wrapped, with ErrSave, by the error for a world saved by
 // a newer Emberkeep, in a form this one does not know. It is never
@@ -168,7 +143,7 @@ type Snapshot struct {
 	seed    uint32
 	hexes   int
 	day     float64  // the phase of the day
-	form    uint64   // the form it is written in: saveForm, or a test's older one
+	form    uint64   // the form it is written in: saveForm, or a test's other one
 	keepRev string   // the Keep in the Heart (Land.KeepRev)
 	open    []string // the Keep's open doors, by room (Server.open)
 	players []savedPlayer
@@ -213,16 +188,10 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	num(n.form)
 	num(uint64(n.seed))
 	num(uint64(n.hexes))
-	if n.form >= dayForm {
-		real(n.day)
-	}
-	if n.form >= keepForm {
-		num(uint64(len(n.keepRev)))
-		b.WriteString(n.keepRev)
-	}
-	if n.form >= secretsForm {
-		b.Write(keepplan.AppendIDs(nil, n.open))
-	}
+	real(n.day)
+	num(uint64(len(n.keepRev)))
+	b.WriteString(n.keepRev)
+	b.Write(keepplan.AppendIDs(nil, n.open))
 	num(uint64(len(n.players)))
 	for _, p := range n.players {
 		b.Write(p.key[:])
@@ -285,16 +254,12 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		record = p.deeds.Append(nil)
 		num(uint64(len(record)))
 		b.Write(record)
-		if n.form >= secretsForm {
-			record = p.finds.Append(nil)
-			num(uint64(len(record)))
-			b.Write(record)
-		}
-		if n.form >= ledgerForm {
-			record = p.ledger.Append(nil)
-			num(uint64(len(record)))
-			b.Write(record)
-		}
+		record = p.finds.Append(nil)
+		num(uint64(len(record)))
+		b.Write(record)
+		record = p.ledger.Append(nil)
+		num(uint64(len(record)))
+		b.Write(record)
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -359,8 +324,8 @@ func load(r io.Reader, capacity int) (*Server, uint64, error) {
 type loaded struct {
 	form    uint64
 	s       *Server // its land, players and chunks
-	day     float64 // the phase of the day (dayForm on)
-	keepRev string  // the Keep in the Heart (keepForm on)
+	day     float64 // the phase of the day
+	keepRev string  // the Keep in the Heart
 	open    []string
 	waiting [][3]int
 }
@@ -377,24 +342,7 @@ type upgrade struct {
 	step func(*loaded)
 }
 
-var upgrades = []upgrade{
-	{12, "the time of day (#400): the data's start hour", func(l *loaded) { l.day = startPhase() }},
-	{13, "the Keep's Rev (#383): none, so the Heart gets the Keep", func(l *loaded) { l.keepRev = "" }},
-	// world.LoadChunk reads every chunk form, so the chunks stay as read
-	// and are written in chunk form 3 at the next save.
-	{14, "chunk form 3 (#423): chunks read in chunk form 2", func(*loaded) {}},
-	{15, "the Keep's secrets (#444): every door closed, nothing found", func(l *loaded) {
-		l.open = nil
-		for _, p := range l.s.players {
-			p.finds = keepplan.Finds{}
-		}
-	}},
-	{16, "each keeper's ledger (#451): no chest opened, no bounty taken", func(l *loaded) {
-		for _, p := range l.s.players {
-			p.ledger = keepplan.Ledger{}
-		}
-	}},
-}
+var upgrades = []upgrade{}
 
 // upgrade takes the world to the form written now, one step at a time.
 func (l *loaded) upgrade() {
@@ -453,23 +401,15 @@ func decode(r io.Reader) (*loaded, error) {
 	}
 	seed := uint32(num(math.MaxUint32))
 	hexes := int(num(worldgen.MaxPlayers))
-	var day float64 // the upgrade from form 12 gives a world the start hour
-	if form >= dayForm {
-		day = real()
-	}
-	keepRev := "" // a world of form 12 or 13 has no Keep Rev
-	if form >= keepForm {
-		keepRev = string(bytes(num(maxKeepRev)))
-	}
-	var open []string // a world before form 16 has every door closed
-	if form >= secretsForm {
-		for i, n := uint64(0), num(keepplan.MaxSecrets); i < n && failed == nil; i++ {
-			id := string(bytes(num(keepplan.MaxSecretID)))
-			if failed == nil && (!keepplan.SecretIDOK(id) || len(open) > 0 && open[len(open)-1] >= id) {
-				failed = fmt.Errorf("an open door %q is not a room's id, or is out of order", id)
-			}
-			open = append(open, id)
+	day := real()
+	keepRev := string(bytes(num(maxKeepRev)))
+	var open []string
+	for i, n := uint64(0), num(keepplan.MaxSecrets); i < n && failed == nil; i++ {
+		id := string(bytes(num(keepplan.MaxSecretID)))
+		if failed == nil && (!keepplan.SecretIDOK(id) || len(open) > 0 && open[len(open)-1] >= id) {
+			failed = fmt.Errorf("an open door %q is not a room's id, or is out of order", id)
 		}
+		open = append(open, id)
 	}
 	count := int(num(uint64(hexes)))
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
@@ -532,8 +472,8 @@ func decode(r io.Reader) (*loaded, error) {
 		p.bar = proto.DefaultBar()
 		var bar [proto.BarSlots]proto.BarSlot
 		for j := range bar {
-			bar[j].Kind = proto.BarKind(num(uint64(proto.BarBlueprint)))
-			bar[j].Index = int(num(max(build.Slots, world.CustomSlots)))
+			bar[j].Kind = proto.BarKind(num(uint64(proto.BarFitting)))
+			bar[j].Index = int(num(uint64(world.FittingEnd)))
 			if failed == nil && !barSlotOK(bar[j]) {
 				failed = fmt.Errorf("player %d's build bar slot %d is not one", p.number, j+1)
 			}
@@ -572,31 +512,27 @@ func decode(r io.Reader) (*loaded, error) {
 			}
 			p.deeds = d
 		}
-		if form >= secretsForm {
-			record = bytes(num(maxSavedFinds))
-			if failed == nil {
-				f, rest, err := keepplan.ReadFinds(record)
-				if err == nil && len(rest) > 0 {
-					err = fmt.Errorf("%d bytes after the record", len(rest))
-				}
-				if err != nil {
-					failed = fmt.Errorf("player %d's finds: %v", p.number, err)
-				}
-				p.finds = f
+		record = bytes(num(maxSavedFinds))
+		if failed == nil {
+			f, rest, err := keepplan.ReadFinds(record)
+			if err == nil && len(rest) > 0 {
+				err = fmt.Errorf("%d bytes after the record", len(rest))
 			}
+			if err != nil {
+				failed = fmt.Errorf("player %d's finds: %v", p.number, err)
+			}
+			p.finds = f
 		}
-		if form >= ledgerForm {
-			record = bytes(num(maxSavedLedger))
-			if failed == nil {
-				l, rest, err := keepplan.ReadLedger(record)
-				if err == nil && len(rest) > 0 {
-					err = fmt.Errorf("%d bytes after the record", len(rest))
-				}
-				if err != nil {
-					failed = fmt.Errorf("player %d's ledger: %v", p.number, err)
-				}
-				p.ledger = s.keptLedger(l)
+		record = bytes(num(maxSavedLedger))
+		if failed == nil {
+			l, rest, err := keepplan.ReadLedger(record)
+			if err == nil && len(rest) > 0 {
+				err = fmt.Errorf("%d bytes after the record", len(rest))
 			}
+			if err != nil {
+				failed = fmt.Errorf("player %d's ledger: %v", p.number, err)
+			}
+			p.ledger = s.keptLedger(l)
 		}
 		switch {
 		case failed != nil:

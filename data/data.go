@@ -104,3 +104,17 @@ var Daytime embed.FS
 //
 //go:embed keep/*.json keep/pieces
 var Keep embed.FS
+
+// Pieces holds the 3 cm models of the world's fine detail (#459): one
+// piece a file, pieces/NAME.json, read by internal/detail. See "The piece
+// format" in docs/detail.md.
+//
+//go:embed pieces/*.json
+var Pieces embed.FS
+
+// Fittings holds the pieces that players put on their builds (#459):
+// fittings/fittings.json, read by internal/fitting. See
+// "fittings/fittings.json" in docs/tooling.md.
+//
+//go:embed fittings/*.json
+var Fittings embed.FS

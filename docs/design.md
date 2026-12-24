@@ -133,9 +133,12 @@ valley looks and plays differently in each season.
   doors, never through rock. A torch and a lantern are not solid: keepers
   walk through them, and they are put as a whole block whatever the brush.
   A new player's bar keeps the 8 building blocks; the lights go on it from
-  the Library. Every **hearth** burns: its middle block is **embers**,
-  which light the plot round it (new land only: hearths placed before
-  keep their logs).
+  the Library. One hung in the air beside a wall of brick or stone is
+  held by an iron arm. Every **hearth** burns: its middle block is
+  **embers**, which light the plot round it. With fine detail its ring of
+  stones is a bench round the fire, with a pot on, two mugs and a bun, and
+  two cushions, one for a friend, in colours that differ from plot to plot
+  ([What players build with](player-builds.md)).
 
 ### A dungeon for each season
 
@@ -1396,7 +1399,11 @@ Sizes and tools:
   and the largest; #280: 2 stays the default).
 - The brushes under a block place or break a cube of small cubes, 1/8 of a
   block on each side (about 6 cm): 1, 2 by 2 by 2, or 4 by 4 by 4 of them,
-  lined up inside the block. A block holds small cubes of one block type.
+  lined up inside the block. A block holds small cubes of up to 16 block
+  types (#459).
+- Players put small things (lamps, signs, doors, plants, friends) on what
+  they build, made of 3 cm pieces, and paint what is built without changing
+  its shape (#459 part 5, [Fine building](fine-building.md)).
 - Bodies stand on small cubes and bump into them one by one (owner, 18
   December 2026): on chipped or carved ground a body walks at the height
   of what is left.

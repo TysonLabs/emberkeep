@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_frog_china",
+  "size": [12, 10, 14],
+  "anchor": [6, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#4e803e"},
+    {"key": "b", "colour": "#84aa54"},
+    {"key": "c", "colour": "#a42c26"},
+    {"key": "d", "colour": "#2a2230"}
+  ],
+  "layers": [
+    ["...aaaaaa...", "bb.aaaaaa.bb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", ".aaaaaaaaaa.", "...aaaaaa...", "bbbaaaaaabbb", "bbb......bbb", "bbb......bbb", "bbb......bbb"],
+    ["...aaaaaa...", "bb.aaaaaa.bb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", ".aaaaaaaaaa.", "...aaaaaa...", "...aaaaaa...", "...bbbbbb...", "............", "............"],
+    ["...aaaaaa...", "bb.aaaaaa.bb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", "bbaaaaaaaabb", ".aaaaaaaaaa.", "...aaaaaa...", "...aaaaaa...", "...bbbbbb...", "............", "............"],
+    ["...aaaaaa...", "...aaaaaa...", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", "...aaaaaa...", "...aaaaaa...", "...bbbbbb...", "............", "............"],
+    ["...aaaaaa...", "...aaaaaa...", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", ".aaaaaaaaaa.", "...aaaaaa...", "...aaaaaa...", "...bbbbbb...", "............", "............"],
+    ["............", "............", "............", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "...cccccc...", "............", "............"],
+    ["............", "............", "............", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "............", "............", "............"],
+    ["............", "............", "............", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "............", "............", "............"],
+    ["............", "............", "............", "............", "............", "............", "..aaa..aaa..", "..aaa..aaa..", "..aaa..aaa..", "...d....d...", "............", "............", "............", "............"],
+    ["............", "............", "............", "............", "............", "............", "..aaa..aaa..", "..aaa..aaa..", "..aaa..aaa..", "...d....d...", "............", "............", "............", "............"]
+  ]
+}

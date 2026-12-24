@@ -35,6 +35,34 @@ import (
 // owners holds the buffer-name list of each mesh on the card.
 var owners = map[*uint32]bool{}
 
+// uploads, frees and bytes count what Upload and Free did (Count).
+var uploads, frees, bytes int
+
+// Count gives how many meshes were put on the card and taken off it so
+// far, and the bytes of vertices sent: for the measuring flight.
+func Count() (up, freed, sent int) { return uploads, frees, bytes }
+
+// size is what a mesh's vertices take on the card.
+func size(m *rl.Mesh) int {
+	each := 0
+	if m.Vertices != nil {
+		each += 12
+	}
+	if m.Texcoords != nil {
+		each += 8
+	}
+	if m.Texcoords2 != nil {
+		each += 8
+	}
+	if m.Normals != nil {
+		each += 12
+	}
+	if m.Colors != nil {
+		each += 4
+	}
+	return each * int(m.VertexCount)
+}
+
 // release takes a mesh's vertex array and buffers off the card, and frees
 // its list of buffer names. Tests replace it, as they have no window.
 var release = func(vao uint32, vbo *uint32) {
@@ -58,6 +86,7 @@ func Upload(m *rl.Mesh) {
 		*m = rl.Mesh{}
 		return
 	}
+	uploads, bytes = uploads+1, bytes+size(m)
 	upload(m)
 	m.Vertices, m.Texcoords, m.Texcoords2, m.Normals, m.Tangents = nil, nil, nil, nil, nil
 	m.Colors, m.Indices, m.BoneIndices, m.BoneWeights = nil, nil, nil, nil
@@ -73,6 +102,7 @@ func Upload(m *rl.Mesh) {
 func Free(m *rl.Mesh) {
 	if m.VboID != nil && owners[m.VboID] {
 		delete(owners, m.VboID)
+		frees++
 		release(m.VaoID, m.VboID)
 	}
 	*m = rl.Mesh{}

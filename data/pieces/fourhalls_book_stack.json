@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_book_stack",
+  "size": [17, 22, 14],
+  "anchor": [9, 0, 7],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#962e28"},
+    {"key": "b", "colour": "#d6c6a0"},
+    {"key": "c", "colour": "#304e84"},
+    {"key": "d", "colour": "#d6a43c"},
+    {"key": "e", "colour": "#346a46"},
+    {"key": "f", "colour": "#683a6e"}
+  ],
+  "layers": [
+    [".................",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa","................."],
+    ["..bbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".aaaaaaaaaaaaaaaa","................."],
+    ["..bbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".aaaaaaaaaaaaaaaa","................."],
+    ["..bbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".abbbbbbbbbbbbbbb",".aaaaaaaaaaaaaaaa","................."],
+    [".................",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa",".aaaaaaaaaaaaaaaa","................."],
+    [".................",".................","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc.."],
+    [".................",".bbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","ccccccccccccccc.."],
+    [".................",".bbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","cbbbbbbbbbbbbbb..","ccccccccccccccc.."],
+    [".................",".................","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc..","ccccccccccccccc.."],
+    ["..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.",".................","................."],
+    ["..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","...bbbbbbbbbbbbb.","................."],
+    ["..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","...bbbbbbbbbbbbb.","................."],
+    ["..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","..dbbbbbbbbbbbbb.","...bbbbbbbbbbbbb.","................."],
+    ["..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.","..dddddddddddddd.",".................","................."],
+    [".................",".................","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..",".................","................."],
+    [".................",".................","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..",".................","................."],
+    [".................",".................","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..","...eeeeeeeeeeee..",".................","................."],
+    [".................",".................",".................","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","................."],
+    [".................",".................",".....bbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fffffffffffff","................."],
+    [".................",".................",".....bbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fffffffffffff","................."],
+    [".................",".................",".....bbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fbbbbbbbbbbbb","....fffffffffffff","................."],
+    [".................",".................",".................","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","....fffffffffffff","................."]
+  ]
+}

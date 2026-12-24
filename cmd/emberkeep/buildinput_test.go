@@ -4,6 +4,7 @@ import (
 	"math"
 	"reflect"
 	"sort"
+	"sync"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -191,6 +192,9 @@ func TestBuildModeCapturesTheMouseInThirdPerson(t *testing.T) {
 	}
 }
 
+// buildLand is the land of buildGame, made once: it takes seconds.
+var buildLand = sync.OnceValue(func() *world.World { return worldgen.New(1, 2).Generate() })
+
 // buildGame is a game on player 1's own land, standing on the ground with
 // a floor of stone in front of it.
 func buildGame(t *testing.T) (*game, [3]int) {
@@ -199,7 +203,7 @@ func buildGame(t *testing.T) (*game, [3]int) {
 	me = 1
 	t.Cleanup(func() { me = old })
 	l := worldgen.New(1, 2)
-	w := l.Generate()
+	w := buildLand().Clone()
 	x, z := l.Grid().Centre(hexgrid.Place(1))
 	g := newGame(l, w, x, z)
 	ground := [3]int{int(x) + 30, 0, int(z) + 50}
@@ -412,5 +416,31 @@ func TestAnEditGivesItsFeedbackOnce(t *testing.T) {
 	g.target = aimAt([3]int{ground[0], ground[1] + 8, ground[2]}, [3]int{ground[0], ground[1] + 9, ground[2]}) // air: nothing to break
 	if e := g.edit(buildBreak); e.Changed != 0 || g.builds != 1 {
 		t.Errorf("a break of nothing gave feedback: %d", g.builds)
+	}
+}
+
+// One press of the left button does one kind of thing
+// (docs/fine-building.md, "The left button").
+func TestThePressThatTakesASmallThingBreaksNothing(t *testing.T) {
+	type edit struct{ pressed, small, chip, first bool }
+	for _, r := range []struct {
+		name  string
+		edits []edit
+		want  []leftAct
+	}{
+		{"a block in hand, held on the lamp and then the wall behind", []edit{{true, false, false, true}, {}, {}}, []leftAct{leftTakes, leftNothing, leftNothing}},
+		{"held along a wall over a lamp", []edit{{pressed: true}, {}, {first: true}, {}}, []leftAct{leftBreaks, leftBreaks, leftNothing, leftBreaks}},
+		{"a small thing in hand, at the lamp", []edit{{true, true, false, true}, {small: true}}, []leftAct{leftTakes, leftNothing}},
+		{"a small thing in hand, at the wall", []edit{{pressed: true, small: true}, {small: true}}, []leftAct{leftNothing, leftNothing}},
+		{"a small thing in hand never chips", []edit{{pressed: true, small: true, chip: true}, {small: true, chip: true, first: true}}, []leftAct{leftNothing, leftNothing}},
+		{"C chips through a lamp", []edit{{true, false, true, true}, {false, false, true, true}}, []leftAct{leftBreaks, leftBreaks}},
+		{"another press", []edit{{pressed: true, first: true}, {}, {pressed: true}}, []leftAct{leftTakes, leftNothing, leftBreaks}},
+	} {
+		var h leftHold
+		for i, e := range r.edits {
+			if got := h.next(e.pressed, e.small, e.chip, e.first); got != r.want[i] {
+				t.Errorf("%s: edit %d is %d, want %d", r.name, i, got, r.want[i])
+			}
+		}
 	}
 }

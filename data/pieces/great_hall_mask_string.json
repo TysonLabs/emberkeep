@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_mask_string",
+  "size": [60, 20, 3],
+  "anchor": [30, 19, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e0782c"},
+    {"key": "b", "colour": "#f6f2e6"},
+    {"key": "c", "colour": "#80542e"},
+    {"key": "d", "colour": "#2a2230"},
+    {"key": "e", "colour": "#e49a94"},
+    {"key": "f", "colour": "#ce9834"},
+    {"key": "g", "colour": "#a87c4a"},
+    {"key": "h", "colour": "#b08c3c"}
+  ],
+  "layers": [
+    [".....aaaaaaaaaa..........bbbbbbbbbb..........cccccccccc.....", ".....aaaaaaaaaa..........bbbbbbbbbb..........cccccccccc.....", "............................................................"],
+    [".....aaaaaaaaaa..........bbbbbbbbbb..........cccccccccc.....", ".....aaaaaaaaaa..........bbbbbbbbbb..........cccccccccc.....", "............................................................"],
+    [".....aaaaaaaaaa..........bbbbbbbbbb..........cccccccccc.....", ".....aaaaaaaaaa..........bbbbbbbbbb..........cccccccccc.....", "............................................................"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "....bbbb....bbbb............................................"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "....bbbbddddbbbb............eeee................ffff........"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "....bbbbddddbbbb............eeee................ffff........"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "........dddd................eeee................ffff........"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "............................................................"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", ".....ddd....ddd..........ddd....ddd..........ddd....ddd....."],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", ".....ddd....ddd..........ddd....ddd..........ddd....ddd....."],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", ".....ddd....ddd..........ddd....ddd..........ddd....ddd....."],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "............................................................"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "............................................................"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "............................................................"],
+    ["..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "..aaaaaaaaaaaaaaaa....bbbbbbbbbbbbbbbb....cccccccccccccccc..", "............................................................"],
+    ["..aaaa........aaaa....eeee........eeee....gggg........gggg..", "..aaaa........aaaa....eeee........eeee....gggg........gggg..", "............................................................"],
+    ["..aaaa........aaaa....eeee........eeee....gggg........gggg..", "..aaaa........aaaa....eeee........eeee....gggg........gggg..", "............................................................"],
+    ["..aaaa........aaaa....eeee........eeee....gggg........gggg..", "..aaaa........aaaa....eeee........eeee....gggg........gggg..", "............................................................"],
+    ["hhaaaahhhhhhhhaaaahhhheeeehhhhhhhheeeehhhhgggghhhhhhhhgggghh", "..aaaa........aaaa....eeee........eeee....gggg........gggg..", "............................................................"],
+    ["..aaaa........aaaa....eeee........eeee....gggg........gggg..", "..aaaa........aaaa....eeee........eeee....gggg........gggg..", "............................................................"]
+  ]
+}

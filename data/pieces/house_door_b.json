@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "house_door_b",
+  "size": [2, 16, 14],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "p", "material": "plank"},
+    {"key": "q", "material": "plank_dark"},
+    {"key": "i", "material": "iron"},
+    {"key": "e", "colour": "#e0a04a"}
+  ],
+  "layers": [
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "ee", "ee", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "ii", "ii", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "ii", "ii", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "ee", "ee", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"],
+    ["pp", "pp", "pp", "pp", "qq", "qq", "qq", "pp", "pp", "pp", "pp", "qq", "qq", "qq"]
+  ]
+}

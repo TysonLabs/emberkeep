@@ -1,0 +1,148 @@
+{
+  "$schema_version": 1,
+  "name": "halls_pot_shelf",
+  "size": [32, 26, 3],
+  "anchor": [16, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "w", "colour": "#7a5230"},
+    {"key": "t", "colour": "#a85a3c"},
+    {"key": "d", "colour": "#8a4630"},
+    {"key": "g", "colour": "#4c8a34"},
+    {"key": "l", "colour": "#7dbb52"},
+    {"key": "b", "colour": "#7f8fd0"},
+    {"key": "p", "colour": "#e79ab8"}
+  ],
+  "layers": [
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      "..wwtttt....tttt....tttttt..ww..",
+      "....tttt....tttt....tttttt......",
+      "....tttt....tttt....tttttt......"
+    ],
+    [
+      "..wwtttt....tttt....tttttt..ww..",
+      "....tttt....tttt....tttttt......",
+      "....tttt....tttt....tttttt......"
+    ],
+    [
+      "..dddddddd..tttt....tttttt..ww..",
+      "..dddddddd..tttt....tttttt......",
+      "..dddddddd..tttt....tttttt......"
+    ],
+    [
+      "..dddddddd..tttt....tttttt..ww..",
+      "..dddddddd..tttt....tttttt......",
+      "..dddddddd..tttt....tttttt......"
+    ],
+    [
+      "..wwgggg.....gg.....gggggg..ww..",
+      "....gggg.....gg.....gggggg......",
+      "................................"
+    ],
+    [
+      "..wwgggg.....gllll..gggggg..ww..",
+      "....gggg.....gllll..gggggg......",
+      "................................"
+    ],
+    [
+      "..wwgggg..llllllll..bb..bb..ww..",
+      "....gggg..llllllll..bb..bb......",
+      "................................"
+    ],
+    [
+      "..wwgggg..llll......bb..bb..ww..",
+      "....gggg..llll......bb..bb......",
+      "................................"
+    ],
+    [
+      "..ww........................ww..",
+      "................................",
+      "................................"
+    ],
+    [
+      "..ww........................ww..",
+      "................................",
+      "................................"
+    ],
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+    ],
+    [
+      "..lltttttt....tttt....tttttt....",
+      "..lltttttt....tttt....tttttt....",
+      "..lltttttt....tttt....tttttt...."
+    ],
+    [
+      "..lltttttt....tttt....tttttt....",
+      "..lltttttt....tttt....tttttt....",
+      "..lltttttt....tttt....tttttt...."
+    ],
+    [
+      "..lltttttt....dddddd..tttttt....",
+      "..lltttttt....dddddd..tttttt....",
+      "..lltttttt....dddddd..tttttt...."
+    ],
+    [
+      "..lltttttt....dddddd..tttttt....",
+      "..lltttttt....dddddd..tttttt....",
+      "..lltttttt....dddddd..tttttt...."
+    ],
+    [
+      "..llllllllll..tttt......gggggg..",
+      "..llllllllll..tttt......gggggg..",
+      "..............tttt.............."
+    ],
+    [
+      "..llllllllll..tttt......gggggg..",
+      "..llllllllll..tttt......gggggg..",
+      "..............tttt.............."
+    ],
+    [
+      "....llllll..........gggggg..gg..",
+      "....llllll..........gggggg..gg..",
+      "................................"
+    ],
+    [
+      "....llllll..........gggggg..gg..",
+      "....llllll..........gggggg..gg..",
+      "................................"
+    ],
+    [
+      "....................gg..gg......",
+      "....................gg..gg......",
+      "................................"
+    ],
+    [
+      "....................gg..gg......",
+      "....................gg..gg......",
+      "................................"
+    ],
+    [
+      "........................pp......",
+      "........................pp......",
+      "................................"
+    ],
+    [
+      "........................pp......",
+      "........................pp......",
+      "................................"
+    ]
+  ]
+}

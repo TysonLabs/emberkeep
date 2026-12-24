@@ -31,6 +31,11 @@ func messages() []any {
 		proto.Break{Cell: [3]int{-1, 0, -2147483648}, Size: -5},
 		proto.Place{Cell: [3]int{2239, 127, 0}, Size: 4, Block: world.Brick},
 		proto.PlacePiece{Cell: [3]int{2239, 127, 0}, Sub: [3]int{0, 7, 3}, Size: 4, Block: world.Stone},
+		proto.PlaceFitting{Cell: [3]int{2239, 127, 0}, Fitting: world.Fitting{ID: world.LitFitting, At: [3]uint8{15, 0, 9}, Turn: 3, Mirror: true}},
+		proto.TakeFitting{Cell: [3]int{-1, 0, 4}, Fitting: world.Fitting{ID: 1}},
+		proto.Paint{Cell: [3]int{2239, 127, 0}, Sub: [3]int{0, 7, 3}, Size: 64, Block: world.CustomBase + 3},
+		proto.Cell{At: [3]int{7, 8, 9}, Data: new(world.World).AppendCell(nil, 7, 8, 9)},
+		proto.SetBar{Seq: 1, Slots: [proto.BarSlots]proto.BarSlot{{Kind: proto.BarFitting, Index: 3001}}},
 		proto.PlacePiece{Cell: [3]int{-1, 0, -2147483648}, Sub: [3]int{-9, 8, 2147483647}},
 		proto.BreakPiece{Cell: [3]int{5, 6, 7}, Sub: [3]int{7, 0, 1}, Size: 2},
 		proto.SaveBlueprint{Slot: 7, Name: "Tall stairs"},
@@ -48,7 +53,7 @@ func messages() []any {
 		proto.ReplaceBox{Lo: [3]int{32, 32, 33}, Hi: [3]int{40, 41, 42}, From: world.Brick, To: world.Planks},
 		proto.CopyBox{Lo: [3]int{-1, 32, 33}, Hi: [3]int{40, 41, 42}},
 		proto.Stamp{Slot: -1, At: [3]int{1, 2, 3}, Turn: 1},
-		proto.Stamp{Slot: 2, At: [3]int{1120, 40, -3}, Turn: 3},
+		proto.Stamp{Slot: 2, At: [3]int{1120, 40, -3}, Turn: 3, Mirror: true},
 		proto.Blueprint{Slot: 1, Name: "Gate", Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Blueprint{Slot: 0, Data: []byte{}},
 		proto.PaintBlock{Slot: 99, Block: myblock.Block{Name: "Lava", Size: myblock.Large, Finish: myblock.Outlined, Pixels: bytes.Repeat([]byte{myblock.Orange}, 3*32*32)}},
@@ -194,6 +199,7 @@ func messages() []any {
 			Bounties: []keep.Taken{{ID: "garden_sweep", Count: 8, Claimed: true}}, Chests: []keep.Opened{{ID: "garden_chest_west", Day: 20441}}}},
 		proto.KeepLedger{Day: -2},
 		proto.KeepNote{Note: proto.NoteDone, ID: "garden_sweep", Count: 8},
+		proto.StepAside{},
 		proto.DungeonState{Run: 4, Dungeon: "glasshouse", Phase: proto.DungeonFell, Room: 1, Rooms: 4, From: 9, Until: 129, Winds: 1, WindsMost: 2},
 		proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{1, 4}, At: 3},
 		proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{2, 0}, Name: "Cy", At: 3},
@@ -227,10 +233,12 @@ func TestEveryMessageGoesToBytesAndBack(t *testing.T) {
 		}
 		// Cut short anywhere, or with a byte more, it is not a message.
 		_, isChunk := m.(proto.Chunk)
+		_, isCell := m.(proto.Cell)
+		isChunk = isChunk || isCell
 		bp, isBlueprint := m.(proto.Blueprint)
 		for n := 0; n < len(b); n++ {
 			if isChunk && n >= 4 || isBlueprint && n >= len(b)-len(bp.Data) {
-				break // the rest of a chunk or a blueprint is its blocks, of any length
+				break // the rest of a chunk, a block or a blueprint is its blocks, of any length
 			}
 			if _, err := Parse(b[:n]); !errors.Is(err, ErrMessage) {
 				t.Errorf("%T cut to %d of %d bytes was read: %v", m, n, len(b), err)
@@ -402,4 +410,23 @@ func grown() progress.Character {
 		panic(err)
 	}
 	return c
+}
+
+// The largest chunk there can be fits in one message, and a wrong fitting
+// is no message.
+func TestTheLargestChunkFits(t *testing.T) {
+	if world.MaxChunkBytes+64 > MaxEvent {
+		t.Errorf("a chunk may take %d bytes, a message %d", world.MaxChunkBytes, MaxEvent)
+	}
+	good, err := Append(nil, proto.PlaceFitting{Fitting: world.Fitting{ID: 7, Turn: 3}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []struct{ back, to int }{{2, 4}, {1, 2}, {3, 16}, {5, 16}} {
+		bad := append([]byte(nil), good...)
+		bad[len(bad)-change.back] = byte(change.to)
+		if _, err := Parse(bad); err == nil {
+			t.Errorf("a fitting with byte %d from the end %d was read", change.back, change.to)
+		}
+	}
 }

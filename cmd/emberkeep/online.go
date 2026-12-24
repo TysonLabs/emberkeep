@@ -285,6 +285,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
+		switch e.(type) {
+		case proto.Chunk, proto.Cell, proto.Entered:
+			g.counted = false // the small things on the plot
+		}
 		switch e := e.(type) {
 		case proto.Clock:
 			g.hearClock(e)
@@ -340,6 +344,18 @@ func (g *game) hear(events []proto.Event) [][3]int {
 					}
 				}
 			}
+		case proto.Cell:
+			// One block, as the server has it. While a world is still
+			// arriving, its chunks bring every block.
+			x, y, z := e.At[0], e.At[1], e.At[2]
+			if g.at.arriving > 0 || !world.InWorld(x, y, z) {
+				continue
+			}
+			if ed := build.PutCell(g.valley, e.At, e.Data); ed.Changed > 0 {
+				named, differs = append(named, ed.Chunks...), true
+			}
+		case proto.StepAside:
+			g.say("Step out of the way first")
 		case proto.Player:
 			if e.Who == me || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) {
 				continue

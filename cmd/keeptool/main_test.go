@@ -84,8 +84,8 @@ func TestExportTakesAWorkshopRoomAsAPiece(t *testing.T) {
 	if err != nil || shape == nil || shape.World().At(at[0]-workshop.Min, at[1]-workshop.Floor+workshop.Floor%world.ChunkSize, at[2]-workshop.Min) != world.Brick {
 		t.Fatalf("the piece is %v (%v); report %q", shape, err, report.String())
 	}
-	if b[0] != 3 {
-		t.Errorf("the piece is in chunk form %d, want 3", b[0])
+	if b[0] != 5 {
+		t.Errorf("the piece is in chunk form %d, want 5", b[0])
 	}
 	if err := exportFrom(s, "Bo", out, io.Discard); err == nil || !strings.Contains(err.Error(), "Bo") {
 		t.Errorf("a keeper the world does not have: %v", err)

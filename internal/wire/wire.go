@@ -35,9 +35,9 @@ import (
 
 // The most bytes a message may have, by who sends it and when.
 const (
-	MaxJoin    = 512     // a client's answer to the challenge
-	MaxRequest = 4096    // a client's request: a painted 32 by 32 block with three faces fits (#297)
-	MaxEvent   = 4 << 20 // anything from a server: a chunk with every block parted fits
+	MaxJoin    = 512      // a client's answer to the challenge
+	MaxRequest = 4096     // a client's request: a painted 32 by 32 block with three faces fits (#297)
+	MaxEvent   = 12 << 20 // anything from a server: a chunk with every block of many types fits (world.MaxChunkBytes)
 )
 
 // The first byte of each message.
@@ -161,6 +161,12 @@ const (
 	tKeepChests = 105
 	tKeepLedger = 106
 	tKeepNote   = 107
+	// Building in fine detail (#459).
+	tPlaceFitting = 108
+	tTakeFitting  = 109
+	tPaint        = 110
+	tCell         = 111
+	tStepAside    = 112
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -263,6 +269,17 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.BreakPiece:
 		dst = u(u(u(append(dst, tBreakPiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
 		return u(u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), zig(m.Size)), nil
+	case proto.PlaceFitting:
+		return fitting(append(dst, tPlaceFitting), m.Cell, m.Fitting), nil
+	case proto.TakeFitting:
+		return fitting(append(dst, tTakeFitting), m.Cell, m.Fitting), nil
+	case proto.Paint:
+		dst = u(u(u(append(dst, tPaint), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
+		dst = u(u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), zig(m.Size))
+		return u(dst, uint64(m.Block)), nil
+	case proto.Cell:
+		dst = u(u(u(append(dst, tCell), zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
+		return append(dst, m.Data...), nil
 	case proto.SaveBlueprint:
 		dst = u(u(append(dst, tSaveBlueprint), zig(m.Slot)), uint64(len(m.Name)))
 		return append(dst, m.Name...), nil
@@ -273,7 +290,9 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Stamp:
 		dst = u(append(dst, tStamp), zig(m.Slot))
 		dst = u(u(u(dst, zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
-		return u(dst, zig(m.Turn)), nil
+		return append(u(dst, zig(m.Turn)), flag(m.Mirror)), nil
+	case proto.StepAside:
+		return append(dst, tStepAside), nil
 	case proto.Blueprint:
 		dst = u(u(append(dst, tBlueprint), zig(m.Slot)), uint64(len(m.Name)))
 		return append(append(dst, m.Name...), m.Data...), nil
@@ -622,6 +641,31 @@ func (r *reader) count(least int) int {
 	return int(n)
 }
 
+// fitting appends a fitting in the block cell. Reading one checks its form
+// (world.Fitting.OK); package build says which may be placed.
+func fitting(dst []byte, cell [3]int, f world.Fitting) []byte {
+	for _, v := range cell {
+		dst = binary.AppendUvarint(dst, zig(v))
+	}
+	mirror := byte(0)
+	if f.Mirror {
+		mirror = 1
+	}
+	return append(binary.AppendUvarint(dst, uint64(f.ID)), f.At[0], f.At[1], f.At[2], f.Turn, mirror)
+}
+
+func (r *reader) fitting() world.Fitting {
+	id := r.uint()
+	f := world.Fitting{At: [3]uint8{r.byte(), r.byte(), r.byte()}, Turn: r.byte(), Mirror: r.flag()}
+	if id >= uint64(world.FittingEnd) {
+		r.bad = true
+		return world.Fitting{}
+	}
+	f.ID = world.FittingID(id)
+	r.bad = r.bad || !f.OK()
+	return f
+}
+
 // flag reads a yes or a no. Any byte but 0 and 1 is not a message.
 // barSlots appends a build bar: each slot's kind and index. Package
 // proto, not this one, says which are allowed.
@@ -719,6 +763,14 @@ func Parse(b []byte) (any, error) {
 		m = proto.PlacePiece{Cell: r.cell(), Sub: r.cell(), Size: r.int(), Block: r.block()}
 	case tBreakPiece:
 		m = proto.BreakPiece{Cell: r.cell(), Sub: r.cell(), Size: r.int()}
+	case tPlaceFitting:
+		m = proto.PlaceFitting{Cell: r.cell(), Fitting: r.fitting()}
+	case tTakeFitting:
+		m = proto.TakeFitting{Cell: r.cell(), Fitting: r.fitting()}
+	case tPaint:
+		m = proto.Paint{Cell: r.cell(), Sub: r.cell(), Size: r.int(), Block: r.block()}
+	case tCell:
+		m = proto.Cell{At: r.cell(), Data: r.rest()}
 	case tSaveBlueprint:
 		m = proto.SaveBlueprint{Slot: r.int(), Name: r.name()}
 	case tLoadBlueprint:
@@ -726,7 +778,9 @@ func Parse(b []byte) (any, error) {
 	case tDeleteBlueprint:
 		m = proto.DeleteBlueprint{Slot: r.int()}
 	case tStamp:
-		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int()}
+		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int(), Mirror: r.flag()}
+	case tStepAside:
+		m = proto.StepAside{}
 	case tBlueprint:
 		m = proto.Blueprint{Slot: r.int(), Name: r.name(), Data: r.rest()}
 	case tPaintBlock:

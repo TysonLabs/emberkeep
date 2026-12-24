@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "name": "road_arm_ring",
+  "size": [24, 7, 2],
+  "anchor": [0, 3, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "plank_dark"},
+    {"key": "b", "colour": "#aca89e"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaaaaaa......",
+      "aaaaaaaaaaaaaaaaaa......"
+    ],
+    [
+      "aaaaaabbbbbaaaaaaaaa....",
+      "aaaaaabbbbbaaaaaaaaa...."
+    ],
+    [
+      "aaaaaabaaabaaaaaaaaaaa..",
+      "aaaaaabaaabaaaaaaaaaaa.."
+    ],
+    [
+      "aaaaaabaaabaaaaaaaaaaaaa",
+      "aaaaaabaaabaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaabaaabaaaaaaaaaaa..",
+      "aaaaaabaaabaaaaaaaaaaa.."
+    ],
+    [
+      "aaaaaabbbbbaaaaaaaaa....",
+      "aaaaaabbbbbaaaaaaaaa...."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaa......",
+      "aaaaaaaaaaaaaaaaaa......"
+    ]
+  ]
+}

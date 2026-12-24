@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/binary"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -62,8 +61,8 @@ func TestOpeningAWorld(t *testing.T) {
 	}
 }
 
-// A world saved by an older Emberkeep (form 9, before the land was laid
-// out anew) is not opened and not written over: the host is told to
+// A world saved by an older Emberkeep (form 17, before the world
+// was made in fine detail) is not opened and not written over: the host is told to
 // start a new world, on the last line, which the launcher shows.
 func TestAnOldWorldIsNotOpened(t *testing.T) {
 	dir := t.TempDir()
@@ -71,7 +70,7 @@ func TestAnOldWorldIsNotOpened(t *testing.T) {
 	var old bytes.Buffer
 	old.WriteString("EMBERKEEP-WORLD\n")
 	z := gzip.NewWriter(&old)
-	for _, v := range []uint64{9, 7, 1, 0, 0} {
+	for _, v := range []uint64{17, 7, 1, 0, 0} {
 		z.Write(binary.AppendUvarint(nil, v))
 	}
 	z.Close()
@@ -113,28 +112,5 @@ func TestANewerWorldIsNotOpened(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(path); !bytes.Equal(data, newer.Bytes()) {
 		t.Error("a newer world was written over")
-	}
-}
-
-// A world of an older form opens, upgraded, and the log says where the
-// file as it was is kept (#441).
-func TestAnOlderFormIsUpgraded(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, worldFile)
-	old, err := os.ReadFile(filepath.Join("..", "..", "internal", "server", "testdata", "saves", "form-12.emberkeep"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	os.WriteFile(path, old, 0o644)
-	var logged []string
-	s, _, err := open(dir, 7, 0, func(f string, a ...any) { logged = append(logged, fmt.Sprintf(f, a...)) })
-	if err != nil {
-		t.Fatal(err)
-	}
-	if s.UpgradedFrom() != 12 || len(logged) != 2 || !strings.Contains(logged[1], worldFile+".bak-form12") {
-		t.Errorf("upgraded from %d, logged %q", s.UpgradedFrom(), logged)
-	}
-	if data, _ := os.ReadFile(path + ".bak-form12"); !bytes.Equal(data, old) {
-		t.Error("the form 12 file was not kept")
 	}
 }

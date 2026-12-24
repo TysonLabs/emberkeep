@@ -68,7 +68,7 @@ func TestASaveFromBeforeTheKeepGetsIt(t *testing.T) {
 	want.Set(bx, by+2, bz, world.Brick)
 	p.pos = [3]float64{float64(hx) + 0.5, float64(ground), float64(hz) + 0.5}
 
-	loaded := saved(t, s, keepForm-1, "")
+	loaded := saved(t, s, saveForm, "no Keep")
 	if !loaded.world.Same(want) {
 		t.Error("the loaded world is not the world with the Keep and Ann's brick")
 	}
@@ -160,7 +160,7 @@ func TestRestampingMovesAKeeperWhoOverlapsTheHeart(t *testing.T) {
 			}
 		}
 	}
-	loaded := saved(t, s, keepForm-1, "")
+	loaded := saved(t, s, saveForm, "no Keep")
 	if loaded.players[0].pos == p.pos {
 		t.Errorf("Ann was left overlapping the restamped Crag at %v", p.pos)
 	}

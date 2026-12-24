@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"math"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -31,10 +32,11 @@ func TestGeneratedWaterIsAtRest(t *testing.T) {
 			if b == world.Falling {
 				falls++
 			}
-			f.wakeAround(cell{at[0]*n + lx, at[1]*n + ly, at[2]*n + lz}, false)
+			f.touched = append(f.touched, change{at: cell{at[0]*n + lx, at[1]*n + ly, at[2]*n + lz}})
 			woken++
 		}
 	}
+	f.spread(math.MaxInt, math.MaxInt)
 	if falls == 0 {
 		t.Fatal("the land has no waterfalls: the test does not reach them")
 	}

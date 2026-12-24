@@ -1,0 +1,78 @@
+{
+  "$schema_version": 1,
+  "name": "road_arm",
+  "size": [36, 16, 2],
+  "anchor": [0, 8, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "plank"},
+    {"key": "b", "material": "plaster_worn"},
+    {"key": "c", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
+    ],
+    [
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
+    ],
+    [
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa..",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaa.."
+    ],
+    [
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
+    ],
+    [
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa....",
+      "aaccaaaabbbbbbbbbbbbbbbbbbaaaaaa...."
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
+    ],
+    [
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......",
+      "aaaaaaaabbbbbbbbbbbbbbbbbbaaaa......"
+    ]
+  ]
+}

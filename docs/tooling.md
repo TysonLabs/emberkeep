@@ -57,7 +57,9 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
+| `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |
 | `keep/keep.json` | 3 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
+| `pieces/*.json` | 1 | `internal/detail` (`piece.go`) | "The piece format" in [Fine detail](detail.md). Each file is one piece and is read on its own. A palette entry may also say `"sway": true`: its voxels move in the wind (leaves, flowers, a hanging board); it goes with a material or a colour and does not change the material. Limits, each refused with its reason: the file at most 256 KB; the name at most 40 letters; at most 16,384 voxels filled; at most 1,024 faces after joining; a palette letter that no voxel uses; a piece that is not `passable` more than 3 voxels thick along its thinnest side (one small cube of recess and one voxel proud of it). A file that is refused defines no colour. To look at every piece: `go test ./internal/detail -run TestThePiecesContactSheet -sheet /tmp/pieces.png` (`-sheet-only a,b`, `-sheet-scale 12`, `-sheet-cols 3`) draws each from the front, from behind and at half fineness, with its anchor voxel in pink, its size, its anchor and its faces |
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
 | `keep/loot.json` | 1 | `internal/keep` (`loot.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | "The Keep's loot and bounties" below, and in [Architecture](architecture.md) |
@@ -135,7 +137,7 @@ Whether the plan fits the Heart is checked against the land's own Heart
 To make a piece: build it in your workshop room (one chunk), then run
 `go run ./cmd/keeptool export -save world.emberkeep -keeper NAME -out
 data/keep/pieces/NAME.bp` on the saved world. It writes the room as a
-blueprint in chunk form 3 and prints its box; name it in `pieces[]`.
+blueprint in chunk form 5 and prints its box; name it in `pieces[]`.
 It refuses a room with a player's own block (it needs that world's
 painted-block table) or a chipped block (a piece keeps whole blocks); the
 plan's reader refuses such a piece too.
@@ -262,10 +264,29 @@ The same pull request:
 A change that only adds an optional field keeps the version.
 
 These are the data files. The saved world (`world.emberkeep`) has its own
-rule: every save form from 12 on loads in every later version, with an
+rule: every save form from 18 on loads in every later version, with an
 upgrade step and a saved world in `internal/server/testdata/saves` for
 each form (see "Saved worlds carry forward" in
 [Architecture](architecture.md)).
+
+### fittings/fittings.json
+
+The small things players put on their builds, in the Build Library's order.
+Each entry of `fittings` has `id` (1 to 2999, or 3000 to 3999 for a piece
+that glows: `world.LitFitting`), `piece` (a file in `data/pieces`, at most
+64 voxels a side), `name` (at most 24 letters), `group` (its heading) and
+`mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
+middle of the opening it is put in. A wall piece has its back at z 0.
+`words` is optional: more words that find it in a search ("dog" for the
+Puppy), beside its name and its group. No two kinds have the same name.
+The entries of a group stand together, and the groups are shown in the order
+they are in the file, so a new kind goes where a player should see it, with the
+next free ID. A piece glows when its palette says `"glow": true` or names the
+material `glass_lit`. The tests of `internal/fitting` seat every kind on its
+mount, in the open and in a corner, and refuse one that would tip over or does
+not touch its wall or ceiling. Look at its picture first (`-sheet-only`, above).
+**An ID is in saves for good: add entries, and never take one out or change
+its ID.**
 
 ### Version history
 
@@ -393,6 +414,10 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   misspelt or unknown field, or a value of the wrong type, is named
   first and alone: a misspelling is often the cause of a field left out.
 - `keep/keep.json` is checked with the Keep's reader (#383).
+- `pieces/*.json` are checked with the pieces' reader (#459), each file
+  on its own.
+- `fittings/fittings.json` is checked with its reader and the folder's
+  pieces, or the game's for a piece that the folder does not have.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

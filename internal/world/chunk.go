@@ -1,6 +1,9 @@
 package world
 
-import "maps"
+import (
+	"maps"
+	"sync/atomic"
+)
 
 // ChunkSize is the number of blocks along each side of a chunk (16 m).
 const ChunkSize = 32
@@ -20,6 +23,42 @@ type Chunk struct {
 	fill   uint8              // every block, while blocks is nil; never customMarker
 	custom map[uint16]BlockID // by index, the blocks stored as customMarker
 	glows  int32              // how many blocks glow (BlockID.Glows), while blocks is not nil
+
+	// parts holds the Parts of the chunk's blocks by index: those that have
+	// lost pieces or are of several types (part.go). nil or empty in most
+	// chunks, which then cost nothing to ask about. A Part is never changed
+	// once it is here, so a clone shares it.
+	parts map[uint16]*Part
+
+	// written is the chunk as it was last written (codec.go), or nil when it
+	// has changed since: an autosave and a join write every chunk there is,
+	// and between two of them few change.
+	written atomic.Pointer[written]
+}
+
+// written is a chunk's bytes, which are never changed: runs as AppendRuns
+// gives them, and sent as AppendChunk does, or nil when only runs was asked
+// for yet.
+type written struct{ runs, sent []byte }
+
+// touch forgets the chunk's bytes, before it changes.
+func (c *Chunk) touch() {
+	if c.written.Load() != nil { // cheaper than a store, and most are nil
+		c.written.Store(nil)
+	}
+}
+
+// setPart stores the Part of the block at an index, or none for nil.
+func (c *Chunk) setPart(i int, p *Part) {
+	c.touch()
+	if p == nil {
+		delete(c.parts, uint16(i))
+		return
+	}
+	if c.parts == nil {
+		c.parts = make(map[uint16]*Part)
+	}
+	c.parts[uint16(i)] = p
 }
 
 // Glowing returns how many of the chunk's blocks glow. A mesher looks for
@@ -97,6 +136,7 @@ func (c *Chunk) get(i int) BlockID {
 
 // put stores a block at an index.
 func (c *Chunk) put(i int, b BlockID) {
+	c.touch()
 	if c.blocks == nil {
 		if b == BlockID(c.fill) {
 			return
@@ -140,8 +180,12 @@ func (c *Chunk) Set(x, y, z int, b BlockID) bool {
 	return true
 }
 
-// same reports whether two chunks hold the same blocks.
+// same reports whether two chunks hold the same blocks, with the same
+// small cubes.
 func (c *Chunk) same(d *Chunk) bool {
+	if !maps.EqualFunc(c.parts, d.parts, (*Part).Equal) {
+		return false
+	}
 	if c.blocks != nil && d.blocks != nil {
 		return *c.blocks == *d.blocks && maps.Equal(c.custom, d.custom)
 	}

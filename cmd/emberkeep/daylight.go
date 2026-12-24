@@ -103,6 +103,8 @@ func (s *scene) setDaylight(hour, daySeconds float64) {
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.skyCol, sky[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.sunCol, sun[:], rl.ShaderUniformVec3)
+	fill := keepFillAt(l)
+	rl.SetShaderValue(shader, s.keepLoc[1], fill[:], rl.ShaderUniformVec3)
 	tint := s.day.tint // a copy: the library may not be handed a pointer into the scene
 	rl.SetShaderValue(shader, s.dayTint, tint[:], rl.ShaderUniformVec3)
 	figure.Daylight(l.SkyLight, l.SunLight)
@@ -153,11 +155,47 @@ var stars = func() [][4]float32 {
 	return out
 }()
 
+// puffSide is the pixels across a puff of mist or smoke: each is a small
+// cube of it.
+const puffSide = 12
+
+// puffAt is how thick a puff is at a pixel: a loose heap of cubes, thick in
+// its middle and broken at its edge.
+func puffAt(x, y int) uint8 {
+	dx, dy := float64(2*x+1-puffSide)/puffSide, float64(2*y+1-puffSide)/puffSide
+	h := uint32(x/2)*0x9e3779b1 ^ uint32(y/2)*0x85ebca6b
+	h ^= h >> 15
+	h *= 0x2c1b3c6d
+	h ^= h >> 13
+	k := 1 - math.Hypot(dx, dy) - 0.45*float64(h%256)/255
+	if k <= 0 {
+		return 0
+	}
+	return uint8(255 * min(1, 0.35+k))
+}
+
+// puff gives the picture spray and smoke are drawn with, in cubes as the
+// land is, made the first time it is wanted.
+func (s *scene) puff() rl.Texture2D {
+	if s.puffTex.ID == 0 {
+		img := rl.GenImageColor(puffSide, puffSide, rl.NewColor(255, 255, 255, 0))
+		for y := range puffSide {
+			for x := range puffSide {
+				rl.ImageDrawPixel(img, int32(x), int32(y), rl.NewColor(255, 255, 255, puffAt(x, y)))
+			}
+		}
+		s.puffTex = rl.LoadTextureFromImage(img)
+		rl.UnloadImage(img)
+		rl.SetTextureFilter(s.puffTex, rl.FilterPoint)
+	}
+	return s.puffTex
+}
+
 // glow gives the soft round glow beacons, the sun and the stars are drawn
 // with, made the first time it is wanted.
 func (s *scene) glow() rl.Texture2D {
 	if s.glowTex.ID == 0 {
-		img := rl.GenImageGradientRadial(64, 64, 0, rl.White, rl.Blank)
+		img := rl.GenImageGradientRadial(64, 64, 0, rl.White, rl.NewColor(255, 255, 255, 0)) // to clear white: to rl.Blank, clear black, it has a grey rim
 		s.glowTex = rl.LoadTextureFromImage(img)
 		rl.UnloadImage(img)
 	}

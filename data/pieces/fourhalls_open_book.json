@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_open_book",
+  "size": [34, 6, 18],
+  "anchor": [17, 0, 9],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#962e28"},
+    {"key": "b", "colour": "#d6a43c"},
+    {"key": "c", "colour": "#d6c6a0"},
+    {"key": "d", "colour": "#78482c"},
+    {"key": "e", "colour": "#304e84"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["................bb................",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.","................bb................"],
+    ["................bb................",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.",".cccccccccccccccbbccccccccccccccc.","................bb................"],
+    ["..................................",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccc..ccccccccccccccc.",".ccccccccccccccaa.ccccccccccccccc.",".ccccccccccccccaa.ccccccccccccccc.",".ccccccccccccccaa.ccccccccccccccc.","...............aa................."],
+    ["..................................","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....ccccccccccc....ccccccccccc....","....cccccccccccaa..ccccccccccc....","....cccccccccccaa..ccccccccccc....","....cccccccccccaa..ccccccccccc....","...............aa................."],
+    ["..................................","..................................","..................................",".....dddddddd.......eeeeeeee......","....................eeeeeeee......","....................eeeeeeee......",".....dddddddd.......eeeeeeee......","....................eeeeeeee......","....................eeeeeeee......",".....dddddddd.....................","..................................","....................dddddddd......",".....dddddddd.....................","..................................","...............aa...dddddd........","...............aa.................","...............aa.................","...............aa................."]
+  ]
+}

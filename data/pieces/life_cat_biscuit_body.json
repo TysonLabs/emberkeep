@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "life_cat_biscuit_body",
+  "size": [7, 7, 17],
+  "anchor": [3, 0, 8],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#cf8d45"},
+    {"key": "b", "colour": "#e9cf9f"}
+  ],
+  "layers": [
+    [".......", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", ".bbbbb.", "......."],
+    ["bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb"],
+    ["bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb"],
+    ["aaaaabb", "aaaaabb", "aaaaabb", "aaaaabb", "aaaaabb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "bbbbbbb", "bbbbbbb"],
+    ["aaaaabb", "aaaaabb", "aaaaabb", "aaaaabb", "aaaaabb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "bbbbbbb", "bbbbbbb"],
+    ["aaaaabb", "aaaaabb", "aaaaabb", "aaaaabb", "aaaaabb", "aaaabbb", "aaaabbb", "aaaabbb", "aaaabbb", "aaaabbb", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaaaaa", "aaaabbb", "aaaabbb"],
+    [".......", ".aaaab.", ".aaaab.", ".aaaab.", ".aaaab.", ".aaabb.", ".aaabb.", ".aaabb.", ".aaabb.", ".aaabb.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaaaa.", ".aaabb.", "......."]
+  ]
+}

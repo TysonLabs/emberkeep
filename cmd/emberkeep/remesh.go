@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -29,7 +30,15 @@ type remesher struct {
 	waiting []([3]int)
 	queued  map[[3]int]bool
 	job     <-chan mesh.Result
-	stale   bool // the job's meshes are of a world the scene forgot
+	// doing is the chunks of the job whose meshes have not come, and stop
+	// calls it off: the player's own edit does not wait for them (settle).
+	// off is how often each was called off running.
+	doing map[[3]int]bool
+	stop  *atomic.Bool
+	off   map[[3]int]int
+	// waited is the time this frame spent in settle.
+	waited time.Duration
+	stale  bool // the job's meshes are of a world the scene forgot
 	// spent is the time the main thread spent this frame on chunks
 	// meshed again: taking their meshes and sending them to the graphics
 	// card, or meshing them itself for the player's own building. most is
@@ -51,6 +60,10 @@ func remeshPerFrame() int {
 // queue notes chunks to mesh again from the world. A chunk already
 // waiting keeps its place.
 func (s *scene) queue(chunks [][3]int) {
+	// The world has changed in these chunks: the cells of detail at the
+	// change fall to plain at once, and the others whose light may be
+	// old are made again (docs/detail.md, "Edits").
+	s.detail.changedIn(chunks, s.slice)
 	s.small.m.Forget(chunks)
 	r := &s.again
 	for _, c := range chunks {
@@ -66,8 +79,11 @@ func (s *scene) queue(chunks [][3]int) {
 }
 
 // meshing reports whether chunks are being meshed in the background.
-// Nothing may write to the world while they are.
-func (s *scene) meshing() bool { return s.again.job != nil }
+// Nothing may write to the world while they are. A job of fine detail
+// does not count: it is called off instead (detailView.callOff), so
+// detail never holds the game back. Only a held one does, of a cell
+// that was called off again and again (docs/detail.md, "No starving").
+func (s *scene) meshing() bool { return s.again.job != nil || s.detail.holding() }
 
 // waiting gives how many chunks wait to be meshed again.
 func (s *scene) waiting() int { return len(s.again.waiting) }
@@ -87,6 +103,7 @@ func (s *scene) start(w *world.World, n int) {
 	if s.pops != nil && len(r.waiting) > 0 {
 		waiting := r.waiting
 		r.waiting = s.pops.Hold(waiting)
+		s.detail.hold(heldBack(waiting, r.waiting))
 		if len(r.waiting) != len(waiting) {
 			ready := make(map[[3]int]bool, len(r.waiting))
 			for _, c := range r.waiting {
@@ -108,7 +125,12 @@ func (s *scene) start(w *world.World, n int) {
 	for _, c := range chunks {
 		delete(r.queued, c)
 	}
-	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder())
+	s.detail.callOff() // chunks go first
+	r.stop, r.doing = new(atomic.Bool), map[[3]int]bool{}
+	for _, c := range chunks {
+		r.doing[c] = true
+	}
+	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), stoppedBuilder(s.look, s.slice, s.detail.dresser(s.look), r.stop.Load))
 }
 
 // collect takes the meshes the workers have finished and sends them to
@@ -131,17 +153,53 @@ func (s *scene) collect() {
 	}
 }
 
-// settle waits for the chunks being meshed and takes their meshes: the
-// game is about to change the world itself.
+// remeshHeldAfter is how often a chunk is called off running before settle
+// waits for it: a chunk must come some time, however fast the player builds.
+const remeshHeldAfter = 2
+
+// settle stops the meshing in the background, and calls the jobs of fine
+// detail off: the game is about to change the world itself. It takes the
+// meshes that are done. The other chunks go back to the front of the queue,
+// and their old meshes stay drawn: a click does not wait for a chunk that
+// another player changed (docs/fine-building.md, "One click").
 func (s *scene) settle() {
+	began := time.Now()
+	s.detail.callOff() // its jobs read the world too
 	r := &s.again
+	defer func() { r.waited += time.Since(began) }()
 	if r.job == nil {
 		return
+	}
+	hold := false
+	for c := range r.doing {
+		hold = hold || r.off[c] >= remeshHeldAfter
+	}
+	if !hold {
+		r.stop.Store(true)
 	}
 	for m := range r.job {
 		s.took1(m)
 	}
-	r.job, r.stale = nil, false
+	var again [][3]int
+	for c := range r.doing {
+		if r.stale {
+			break
+		}
+		if r.off == nil {
+			r.off = map[[3]int]int{}
+		}
+		r.off[c]++
+		if r.queued[c] {
+			continue
+		}
+		if r.queued == nil {
+			r.queued = map[[3]int]bool{}
+		}
+		r.queued[c] = true
+		again = append(again, c)
+	}
+	r.waiting = append(again, r.waiting...)
+	r.job, r.stale, r.doing = nil, false, nil
 }
 
 // took1 takes one chunk's new mesh.
@@ -150,10 +208,15 @@ func (s *scene) took1(m mesh.Result) {
 		return
 	}
 	c := [3]int{m.CX, m.CY, m.CZ}
+	delete(s.again.doing, c)
+	delete(s.again.off, c)
 	s.put(c, m.Mesh)
 	if s.props != nil {
 		s.props.forget([][3]int{c})
+		s.dpieces.forget([][3]int{c})
+		s.hpieces.forget([][3]int{c})
 	}
+	s.life.forget([][3]int{c})
 	if s.regrow != nil {
 		s.regrow.Drawn(c)
 	}
@@ -171,7 +234,7 @@ func (s *scene) note(d time.Duration) {
 func (s *scene) remeshTime(now time.Time) (last, most time.Duration) {
 	r := &s.again
 	last, most = r.spent, r.most
-	r.spent = 0
+	r.spent, r.waited = 0, 0
 	if now.Sub(r.mostSince) > 3*time.Second {
 		r.most, r.mostSince = 0, now
 	}
@@ -182,10 +245,11 @@ func (s *scene) remeshTime(now time.Time) (last, most time.Duration) {
 // meshed when they come: the scene is forgetting the world.
 func (s *scene) forgetMeshing() {
 	r := &s.again
-	r.waiting, r.queued = nil, nil
+	r.waiting, r.queued, r.off = nil, nil, nil
 	if r.job != nil {
 		r.stale = true
 	}
+	s.detail.unload() // the detail was of the world that is gone
 	s.overlay.Unload()
 	s.popOverlay.Unload()
 }
@@ -216,10 +280,18 @@ func (g *game) regrowLight(l look) carving.Light {
 // regrown makes whole, in the game's copy of the world, the blocks that
 // have finished growing back at now, and gives the chunks to mesh again.
 // Nothing may be meshing the world.
-func (g *game) regrown(now float64) [][3]int {
+func (g *game) regrown(now float64) [][3]int { return g.regrownAfter(now, nil) }
+
+// regrownAfter is regrown. before, if not nil, is called first when there
+// are blocks to make whole: it calls the jobs of fine detail off, which
+// read the world.
+func (g *game) regrownAfter(now float64, before func()) [][3]int {
 	due := g.regrow.Due(now)
 	if len(due) == 0 {
 		return nil
+	}
+	if before != nil {
+		before()
 	}
 	carve.Heal(g.valley, due)
 	// Each block's own chunk is meshed again even if nothing changed, so

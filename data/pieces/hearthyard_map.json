@@ -1,0 +1,51 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_map",
+  "size": [18, 2, 14],
+  "anchor": [8, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d2c5a2"},
+    {"key": "b", "colour": "#e9dfc4"},
+    {"key": "c", "colour": "#96548c"},
+    {"key": "d", "colour": "#78b0a8"},
+    {"key": "e", "colour": "#ba7c3e"},
+    {"key": "f", "colour": "#e4782c"},
+    {"key": "g", "colour": "#be5240"},
+    {"key": "h", "colour": "#4a86b8"}
+  ],
+  "layers": [
+    [
+      "aabbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbaa",
+      "aabccbddbbeebffbaa",
+      "aabccbddbbeebffbaa",
+      "aabbbbbbggbbbbbbaa",
+      "aabbbbbbggbbbbbbaa",
+      "aabbbbbbbbbbbbbbaa",
+      "aabbbbbhhhhbbbbbaa",
+      "aabbbbhbbbbhbbbbaa",
+      "aabbbbhbbbbhbbbbaa",
+      "aabbbbbhhhhbbbbbaa",
+      "aabbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbaa",
+      "aabbbbbbbbbbbbbbaa"
+    ],
+    [
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa",
+      "aa..............aa"
+    ]
+  ]
+}

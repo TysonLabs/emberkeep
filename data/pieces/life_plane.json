@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "life_plane",
+  "size": [12, 6, 5],
+  "anchor": [6, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8f949c"},
+    {"key": "b", "material": "plank_dark"},
+    {"key": "c", "material": "timber"}
+  ],
+  "layers": [
+    ["bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb"],
+    ["bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb"],
+    ["bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb"],
+    ["............", "..cc..aa.cc.", "..cc..aa.cc.", "..cc..aa.cc.", "............"],
+    ["............", "..cc..aa....", "..cc..aa....", "..cc..aa....", "............"],
+    ["............", "..cc........", "..cc........", "..cc........", "............"]
+  ]
+}

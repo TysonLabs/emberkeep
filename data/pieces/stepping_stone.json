@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "name": "stepping_stone",
+  "size": [14, 2, 12],
+  "anchor": [7, 0, 6],
+  "palette": [
+    {"key": "s", "material": "stone"},
+    {"key": "l", "material": "stone_light"},
+    {"key": "d", "material": "stone_dark"},
+    {"key": "g", "colour": "#5f8f3a"},
+    {"key": "G", "colour": "#7aa84a"}
+  ],
+  "layers": [
+    [
+      "...ssssssss...",
+      ".ssssssssssss.",
+      ".ssssssssssss.",
+      ".sssssssssssss",
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "sssssssssssss.",
+      ".ssssssssssss.",
+      ".ssssssssssss.",
+      "...ssssssss..."
+    ],
+    [
+      "..............",
+      "....llllll....",
+      "..llllllldll..",
+      ".lllsssssdll..",
+      ".lllsssssldll.",
+      ".lllsssssldll.",
+      ".lllssssslldl.",
+      ".lGllsssllldl.",
+      ".lgglllllllll.",
+      "..gggllllllg..",
+      "....llllll....",
+      ".............."
+    ]
+  ]
+}

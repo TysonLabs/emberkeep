@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_ridge_rope",
+  "size": [16, 10, 16],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8f7440"},
+    {"key": "b", "colour": "#c2a46a"}
+  ],
+  "layers": [
+    ["aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb"],
+    ["aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb"],
+    ["aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb"],
+    ["aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb"],
+    ["bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa"],
+    ["bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa"],
+    ["................", "................", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "................", "................"],
+    ["................", "................", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "bbaaaabbbbaaaabb", "bbaaaabbbbaaaabb", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "................", "................"],
+    ["................", "................", "................", "................", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "................", "................", "................", "................"],
+    ["................", "................", "................", "................", "bbbbaaaabbbbaaaa", "bbbbaaaabbbbaaaa", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "aaaabbbbaaaabbbb", "aaaabbbbaaaabbbb", "aabbbbaaaabbbbaa", "aabbbbaaaabbbbaa", "................", "................", "................", "................"]
+  ]
+}

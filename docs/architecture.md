@@ -47,6 +47,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/world` | Block types (16-bit IDs, with each player's custom blocks from 256: `custom.go`), the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads, hearths and the caverns in the rock |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
+| `internal/detail` | The fine detail drawn over blocks (#459, [Fine detail](detail.md)): the grid of small cubes with several materials, the material table, recipes and their registry, pieces of 3 cm voxels (`data/pieces`), levels by distance, the background job of one chunk's cells (`BuildChunk`), and the meshers of the shell and of pieces, which join faces. The recipes are in `internal/detail/dress`, one a file. No graphics library dependency. The client draws it (`cmd/emberkeep/detail*.go`). `dress/life*.go` is no recipe but the pure half of the signs of life, smoke, flames, washing, hens and cats, which `cmd/emberkeep/life.go` draws ([Signs of life](life.md)) |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
@@ -252,7 +253,7 @@ when the program starts: a built-in file with a mistake stops it.
   the seed for the whole world, so land placed later meets land placed
   earlier.
 - **Hearths.** The ground at the middle of each plot is
-  level, at least one block above the water, with a brick floor, a ring of
+  level, at least one block above the water, with a floor of flagstones, a ring of
   stones and logs (`Land.Hearths`). The Heart's hearth stands on the
   Keep's stone in the Hearthyard (`Land.KeepHearth`, the plan's
   `hearth`). The Heart's rings and fogged hexagons have none.
@@ -315,7 +316,7 @@ when the program starts: a built-in file with a mistake stops it.
   shapes are whole-number maths on half blocks round the Heart's middle,
   so the same plan gives the same blocks. The save keeps the Keep's Rev
   (`Land.KeepRev`: the plan's hash, the generator's version and which of
-  the Keep's columns are the Heart's; save form 14); `server.Load` calls
+  the Keep's columns are the Heart's); `server.Load` calls
   `Land.Restamp` when it differs, which makes every Heart column again
   from a fresh fill of the Heart and the hexagons round it, and moves a
   keeper standing in or overlapping the Heart to their start on their
@@ -327,7 +328,7 @@ when the program starts: a built-in file with a mistake stops it.
   every door closed (`Room.DoorCells`). `worldgen.Land.KeepSecrets` gives
   them in world cells. The server owns their state
   (`internal/server/secrets.go`): the open doors by id (`Server.open`,
-  saved in form 16 after the Keep's Rev), and each keeper's keys and
+  saved after the Keep's Rev), and each keeper's keys and
   found rooms (`keep.Finds`, saved with the keeper). `UseSecret{ID}`
   asks to use a lever, a door's front or a key's rest; the server checks
   the keeper is within `SecretReach` (5 blocks), sets the blocks, sends
@@ -368,6 +369,7 @@ when the program starts: a built-in file with a mistake stops it.
   Under the surface block are 3 m of dirt (or sand), then stone; a pond's
   bed is sand over the rock.
 - Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
+  How they are drawn near the eye is in [Trees](trees.md).
   Leaves never grow within 3 m of the ground under them
   (`worldgen.LeafClearance`), so a canopy never stops a player, even where
   the ground rises under it.
@@ -420,6 +422,12 @@ blocks it is sent.
   nothing: nothing waits. A step looks at no more than 4096 cells
   (`flow.MaxCells`, about 3 ms on an M3 in `BenchmarkFloodStep`); the rest
   wait, so a flood is slower, never a stall.
+  It looks for water round no more than 4096 changed blocks
+  (`flow.MaxBlocks`) and about 16,384 cells (`flow.MaxAround`), each cell
+  once; the blocks after those wait too. So a whole room stamped on the land,
+  or its undo, never holds up a tick
+  (`TestABigStampAndItsUndoDoNotStallTheTick`). A save looks round all that
+  wait, as it keeps cells and not blocks.
 - **Where.** Only the land's water flows. The grounds, the workshops and the
   dungeons keep theirs still: a dungeon's flood water lies in strips along
   its walls and goes down all at once. Water does not need anyone's leave
@@ -429,7 +437,7 @@ blocks it is sent.
   counts as rock).
 - **Sent.** The server sends the chunks a step changed to everyone on the
   land, each once a step (`build.ChunksOf`, `sendChunk`).
-- **Saved.** Form 12 of a saved world keeps the cells still waiting, so
+- **Saved.** A saved world keeps the cells still waiting, so
   water half way through filling a hole goes on after a restart.
 
 ## Movement today
@@ -740,10 +748,11 @@ In the client:
 - Reach is 12 blocks from the eye to the nearest part of the block
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.
-- After an edit the client meshes the listed chunks again at once, on the
-  main thread, and swaps them in (`scene.remesh`). It first waits for a
-  background carving remesh to end (`scene.settle`), as the edit writes
-  the world. A chunk keeps its place in
+- After an edit the client meshes the listed chunks again at once, side by
+  side on the workers, and swaps them in in the same frame
+  (`scene.remesh`). It first calls the background remesh off
+  (`scene.settle`), as the edit writes the world; those chunks go back to
+  the front of the queue. A chunk keeps its place in
   the drawing order.
 - Editing is off until every chunk has loaded, because the loading workers
   read the world and it has no locking.
@@ -754,6 +763,113 @@ In the client:
 - The client generates the land at start, then meshes every chunk on
   background workers, one fewer than the number of processor cores. Chunks
   nearest the camera go first.
+- A chunk's mesh has a third part, `Dressed` (`mesh.ChunkMesh`,
+  `mesh.BuildLitWith`): the faces of the whole blocks a `mesh.Dresser`
+  says fine detail is drawn for (#459, [Fine detail](detail.md)), in
+  eight meshes, one for each cell of 16 blocks, so detail can take their
+  place cell by cell with no chunk meshed again. A fourth part, `Near`,
+  holds in the same eight meshes the faces of blocks that are in detail
+  only up to 6 cm (`mesh.DressedNear`: stone, roof tile, slate, lit
+  windows), which the client draws while their cell is plain or at
+  12 cm. `Parted` and `Coarse` hold the mixed and chipped blocks of each
+  cell, with every small cube and at half fineness; the client draws one of
+  the two, by distance. `ChunkMesh.Split` says a Dresser was given. `mesh.NewLighter` gives the packed light of a point
+  for that detail.
+- **Fine detail is drawn (#459, the engine).** Code:
+  `cmd/emberkeep/detail.go` (the Dresser, the one builder, the setting
+  and the flag), `detail_view.go` (which cells hold detail),
+  `detail_jobs.go` (the workers and the uploads), `detail_fittings.go`
+  (the pieces players put on their builds) and `detail_draw.go`
+  (drawing, F3 and `-bench`). The contract is [Fine detail](detail.md).
+  - The game gives the Dresser of the registered recipes
+    (`detail.NewSet`) to every way a chunk is meshed, through one
+    function, `chunkBuilder`: the loading at start, a re-mesh after a
+    change, a chunk a server sends, the workshop's slice and the L key.
+    In the plain look, or with Detail off, it gives none and `Dressed`
+    is empty.
+  - `scene` keeps a chunk's eight `Dressed` parts as eight meshes on the
+    card, and its eight `Near` parts as eight more. Each frame a cell is
+    drawn either as its detail (shell and pieces) or as its `Dressed`
+    part, never both and never neither; its `Near` part is drawn with the
+    `Dressed` part, and also under a cell at 12 cm, whose detail leaves
+    those blocks out. A cell with only a `Near` part is never made at
+    12 cm. A cell is known only when its chunk was meshed with `Split`
+    and one of its parts has faces.
+  - A cell's sheets (the faces that close a recess at the cell's border)
+    are meshes of their own, by side, drawn only towards a cell that is
+    not shown in detail with the same shell.
+  - The block shader draws a material's grain over detail (`grainOf`,
+    uniform `grain`): the palette texture's alpha holds it.
+  - `detailView.tend` runs once a frame. It takes what the jobs made,
+    frees detail past the budget, picks each cell's level by distance
+    (`Policy.LevelAt`, so a cell at an edge does not flicker), and starts
+    jobs nearest first: up to `Policy.Jobs` goroutines, one chunk each
+    (`detail.BuildChunk`). No job starts while the land loads, while a
+    chunk waits to be meshed or sent, or for a chunk that is held back
+    (a pop under way) or blocked (the workshop's slice).
+  - A finished cell goes to the card within `Policy.UploadBytes` a frame
+    (a cell larger than the budget goes alone, in a frame of its own),
+    then takes the place of what was drawn in one frame. A cell whose
+    level or light changed keeps its old mesh until the new one is on
+    the card.
+  - **A change to blocks.** `scene.remesh` and `scene.queue` call
+    `detailView.changed` with the chunks that changed. Each made cell in
+    those chunks, and in the ring of cells round them, has kept a
+    signature of the blocks and parts it was made from (the cell and
+    `detail.EditReach` blocks round it); a cell whose signature differs
+    now is forgotten in that frame and its `Dressed` part is drawn, and
+    it is made again by a job like any other. A cell of a changed chunk
+    whose signature is the same (only its light changed) is made again
+    with its old mesh drawn until then. This is how the client meets
+    "an edited block falls back at once": the contract's
+    `CellsNear(blocks)` needs the changed blocks, and `build.Edit` and a
+    server's chunk carry chunks only.
+  - **The world lock.** A job reads the world on its own goroutine, so
+    every job is called off (cancelled and waited for) before the world
+    is written: in `changed`, before a re-mesh job starts or is settled,
+    before the events of a frame that change blocks are applied, and
+    before a carved block regrows. A chunk called off twice is made one
+    cell at a time on a held job, and that job counts as `scene.meshing`,
+    so edits wait for it as they wait for a re-mesh.
+  - **The budget.** `Policy.MaxQuads` caps the quads on the card. Past
+    it the farthest cells are freed down to `Policy.Refill`, and a cell
+    farther than every cell held is not made while it would go past the
+    cap, so the edge does not make and free the same cells.
+  - Detail is drawn with the block shader and a second material whose
+    texture is the detail palette (`detail.Palette`), after the chunks
+    and before water, so the sun, shadows, lamps, fog and the hour light
+    it as its neighbours. `flowTime` is 0 for that pass, so no palette
+    texel moves as water does.
+  - Another world (a dungeon, Sparring, a new land), the L key and a
+    change of the Detail setting drop every cell and its meshes;
+    `scene.unload` frees the palette too. The recipes go with the world:
+    `detailView.leave` when the player leaves it, and
+    `detailView.enter(realm, land)` when the new one is whole and before
+    it is meshed, so a dungeon's or the grounds' places
+    (`detail.RegisterRealm`) are found in its own blocks.
+  - **`-detail off|low|medium|high|ultra`** sets the quality for one run and
+    does not change the setting; without it the Settings choice is used,
+    and High when there is none. A picture (`-screenshot`) waits until
+    every cell in reach holds its detail.
+  - **Counting.** F3 has a line for detail: the quality, cells and quads
+    held and drawn, draw calls of detail and those plain parts add, the last
+    and the longest job, jobs called off, and the frame thread's last
+    and longest time on detail. "Faces drawn" counts a cell's detail quads in place
+    of its part's faces. `-bench` prints the same and more after its
+    frame times: cells and quads a frame, the most held, draw calls of
+    detail and of plain parts, jobs and their times, the frame thread's
+    time on detail, the most bytes sent in a frame, the longest a write
+    to the world waited, and how long after loading every cell was there.
+  - **Measured** (Apple M3 Max, lit look, `-bench 10 -hour 12`, two
+    rounds, with the one recipe that exists, planks): Detail off 5.35 and
+    5.95 ms mean a frame; High 5.54 and 6.08 ms, with 8 cells and about
+    37,500 quads drawn a frame, 478,928 quads held at most (65.8 MB), 15
+    draw calls of detail, 0.026 ms a frame on the frame thread and 0.29
+    ms at most, and every cell there 0.3 s after loading. Medium 6.14 ms
+    and Low 5.87 ms, one round each. The two rounds differ by more than
+    Off and High do, so these do not show a cost; they show none larger
+    than the noise. Not measured: the slow laptop the budgets are for,
+    and the full set of recipes.
 - Each frame of loading, the main thread uploads finished meshes to the
   graphics card for 12 ms after the first one (`uploadBudget`,
   `cmd/emberkeep/upload.go`), so loading does not freeze the camera. The
@@ -957,7 +1073,8 @@ storage and the server; the game's painter is described in
 - A chunk still keeps one byte a block. A custom block is stored as the
   byte 0xFF, with its ID in a small map on the chunk, so the world uses no
   more memory until custom blocks are placed.
-- Chunk bytes are form 3 (#423): after the form, one byte says the order
+- Chunk bytes are form 5 (#459; the ordered runs began in form 3, #423):
+  after the form, one byte says the order
   the runs go in, and each chunk is written in whichever of three orders
   takes the fewest runs: along X (the stored order, best for flat
   layers), up each column (best for walls and towers) or along Z. A
@@ -965,23 +1082,22 @@ storage and the server; the game's painter is described in
   chunk, but a few runs going up. The encoder counts the changes in each
   order eight bytes at a time; encoding every chunk of a world for one
   player takes about 0.16 s on an M3 Max (0.12 s in form 2), and the
-  chunks sent on joining are 3.46 MB, not 4.97 MB (seed 1, with the
-  Keep of K1). Each run's block is a uvarint (form 2, #297). Forms 1
-  (one byte a block) and 2 still load, in the stored order, so saves and
-  blueprints from before keep working.
-- Chunks are sent in chunk form 4 when it is shorter (#429,
+  chunks sent on joining were 3.46 MB, not 4.97 MB (seed 1, with the
+  Keep of K1). Each run's block is a uvarint (introduced in form 2,
+  #297). `World.LoadChunk` reads only forms 5 and 6; the pre-fine-detail
+  chunk forms 1 to 4 are refused.
+- Chunks are sent in chunk form 6 when it is shorter (#429,
   `world.AppendChunk`): after the form, a uvarint gives the length of the
-  chunk's form 3 bytes, then those bytes packed with deflate at its
+  chunk's form 5 bytes, then those bytes packed with deflate at its
   fastest level, each chunk on its own. A chunk under 64 bytes, or one
-  that packing does not shorten, is sent in form 3. The reader refuses a
+  that packing does not shorten, is sent in form 5. The reader refuses a
   length over the most a chunk's runs can take, a stream that gives more
   or fewer bytes than its length, and bytes after the stream. The land
   for one player sends 1.77 MB on joining, not 4.37 MB (seed 1, with the
   Keep of K5), and packing every chunk takes about 65 ms on an M3 Max.
-  The save keeps chunk form 3 (`world.AppendRuns`), and so do blueprints
+  The save keeps chunk form 5 (`world.AppendRuns`), and so do blueprints
   and the workshop rooms in it (`build.TakeBlueprint`): the save is
-  gzipped whole, packed chunks would not gzip, and the save form stays
-  15.
+  gzipped whole, packed chunks would not gzip, and the save is form 18.
   The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
   blocks as uvarints too.
 - A painted block is a `myblock.Block` (`internal/myblock`): a name, a
@@ -1085,6 +1201,10 @@ storage and the server; the game's painter is described in
   camera comes within three patches and freed when it leaves. A patch is
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.
+  Under leaves the floor of the wood is laid too, with Detail at Medium or
+  finer (`props_forest.go`, [Trees](trees.md)).
+  With Detail on, a meadow and the ponds' shores stand beside the props
+  (`cover*.go`, [ground-water.md](ground-water.md)), in the same light.
 
 ## Day and night (#400)
 
@@ -1094,7 +1214,7 @@ stars at night, and the light on the land follows it.
 
 - **The server owns the time.** It counts the phase of the day, 0 at
   sunrise to 1 at the next, on with `Tick` (`internal/server/daytime.go`),
-  keeps it in the saved world (form 13), and tells every player
+  keeps it in the saved world and tells every player
   (`proto.Clock`, protocol 20) when they join and every 30 seconds
   (`proto.ClockEvery`). A game runs the clock on itself between
   (`daytime.Clock`), so every player sees the same hour. Nothing the
@@ -1200,12 +1320,18 @@ body. `playground -validate` checks it.
 
 ## Parted blocks
 
+A block can also hold small cubes of several types, and small things made
+of 3 cm voxels: see [Building in fine detail](fine-building.md).
+
 A block can lose pieces (`internal/world/part.go`).
 
 - A parted block is a grid of `world.Parts` = 8 small cubes along each side,
-  stored as 64 bytes of bits. Only blocks that have lost something store a
-  grid, in a map on the world, with a count per chunk so that a chunk with
-  none costs nothing to ask about. `Set` makes a block whole again.
+  stored as 64 bytes of bits, and for a block of several types also its list
+  of types and 1, 2 or 4 bits a cube (`world.Part`, `mix`). Only blocks that
+  have lost something, or are of several types, store one, in a map on their
+  chunk, so a chunk with none costs nothing to ask about. A Part is never
+  changed: an edit stores a new one, and a clone of the world shares them.
+  `Set` makes a block whole again.
 - `World.Carve` takes small cubes out. A block with none left becomes air.
   `World.Covers` reports whether a block hides what is behind it: a parted
   block does not.
@@ -1223,8 +1349,8 @@ A block can lose pieces (`internal/world/part.go`).
   brush as its size in small cubes) build with small cubes
   (`internal/world/piece.go`, `internal/build/piece.go`). `World.AddPiece` puts one small cube into air
   (the block takes the cube's type and holds only that cube) or into a
-  parted block of the same type; a block that is full again forgets its
-  grid. `World.TakePiece` takes one out. A block holds one type only.
+  parted block of any type; a block of one type that is full again forgets
+  its grid. `World.TakePiece` takes one out.
   `build.PickPiece` walks the line through the grid of small cubes, at 8
   times the scale of the block walk, and gives the cube hit and the one
   before it. `build.CanPlacePiece` is the rule the preview and the edit
@@ -1233,14 +1359,27 @@ A block can lose pieces (`internal/world/part.go`).
   a cube lined up on that grid inside the block (`Piece.Align`,
   `build.PlacePiecesIf`, `build.BreakPiecesIf`). The server refuses any
   other size, checks the land and bodies as for `Place`, and sends the
-  true chunk back when it refuses or adds only part of the cube.
+  true block back when it refuses or adds only part of the cube.
 - Physics meets small cubes one by one (`physics.blocked`): a body
   stands on chipped and carved ground at the height of what is left, and
   bumps into built small cubes. `World.Firm` (a solid block with at least
   half of its small cubes) is still what the camera and `physics.Spawn`
   use. Nothing solid, even one small cube, may be placed or stamped into
-  a body.
+  a body. A body walks up a step of up to a block; where there is no
+  headroom to rise a whole block it tries lower rises, a small cube at a
+  time, so a low doorstep under a low lintel can be walked over
+  (`Player.walk`).
 - Parted blocks are saved with their chunk.
+- **A chunk keeps the bytes it was last written as** until it changes
+  (`Chunk.written`), as the save has them and, once sent, as a player gets
+  them. So an autosave and a join write only the chunks that changed since
+  the last, and copy the rest. `BenchmarkTwelveMixedPlots` and
+  `BenchmarkSnapshotOfAFullServer` (`internal/world`) measure it: with 12
+  plots of 11,060 blocks of 4 types, packing the plots' chunks takes 13 ms
+  for a save and 46 ms for a join with nothing kept, and
+  `Server.Snapshot` takes 163 ms the first time and 7 ms after an edit of
+  one block (M3 Max, 23 December 2026, with the land of 12 players, 12,806
+  chunks).
 - **Not done.** Block picking
   for the whole-block brushes treats a parted block as whole. Parted blocks
   let sunlight through, and chips drop nothing.
@@ -1273,12 +1412,12 @@ A workshop is a player's own place to build (`internal/workshop`,
   room's edges as thin gold lines (`drawRoom`).
 - Undo and redo (protocol 10, `internal/server/undo.go`): a step is the
   room chunk's bytes from before it. The game sends `proto.EditStep`
-  when a mouse button is pressed in the workshop (`markStep`), not while
+  when a mouse button is pressed, here or on the land (`markStep`), not while
   it repeats; the first edit after it that changes something pushes the
   room's bytes, and later edits join that step. `LoadBlueprint` is a step
   of its own. `proto.Undo` and `proto.Redo` put the room back and send
-  the chunk; they are refused while a solid block would come back into a
-  body. A new step clears the redo list. At most 64 steps (`maxSteps`);
+  the chunk; they are refused, and answered with `proto.StepAside`, while a
+  small cube that is not there now would come back into a body. A new step clears the redo list. At most 64 steps (`maxSteps`);
   the history is not saved.
 - The toolbar (`cmd/emberkeep/toolbar.go`) is drawn at the top of the
   screen in the workshop and used with the mouse free. Save, Save as new
@@ -1286,8 +1425,8 @@ A workshop is a player's own place to build (`internal/workshop`,
   blueprint. `proto.ClearRoom` and `proto.MirrorRoom{Axis}` (protocol 10)
   edit the whole room as one step (`Server.roomStep`, with
   `build.ClearBox` and `build.MirrorBox`, which mirrors small cubes in
-  their block too). An edit that would leave a solid block in a body is
-  put back at once.
+  their block too). An edit that would put a new small cube in a body is
+  put back at once and answered with `proto.StepAside`.
 - The toolbar's second row (`cmd/emberkeep/boxtools.go`) works on a box
   chosen with two clicks. `proto.FillBox`, `proto.ReplaceBox` (one undo
   step each, through `roomStep`; `build.FillBox`, `build.ReplaceBox`) and
@@ -1299,14 +1438,22 @@ A workshop is a player's own place to build (`internal/workshop`,
   `workshop.Sliced`, a copy without the hidden layers (`scene.builder`),
   and the pointer aims at the same copy (`game.aimWorld`), so hidden
   blocks are neither drawn nor clicked. It ends on leaving the workshop.
-- Undo away from the workshop: a stamp there records what it placed
-  (`build.StampPlaced`: each filled cell, what it held before and the
-  block put there) as `player.lastCopy`. `proto.Undo` outside the
-  workshop runs `build.Unplace` once, through the normal edit path, so
-  everyone in that world is sent the chunks; cells changed since are
-  kept. The game's nudge offset (`game.nudge`, `placing.go`) moves the
-  copy's place before it is sent as `Stamp.At`; the server sees only the
-  final place.
+- Undo on the land (protocol 28, `internal/server/landundo.go`): a step is
+  the blocks that the edits after one `proto.EditStep` changed, each as it was
+  and as it became (`build.Step`), so what friends and water did to the land
+  round them stays. Every edit asks `build.May` of a block before it changes
+  it; the `recorder` is that May, and keeps the block as it was. `Undo` and
+  `Redo` go through the normal edit path, so everyone on the land is told. A
+  block that changed since is left alone. While something solid would come
+  back into a body the whole step waits, and the player is told
+  `proto.StepAside`. A player has 16 steps (`maxLandSteps`) of 65,536 blocks
+  in all (`maxLandBlocks`), forgotten when they leave.
+- The game's nudge offset (`game.nudge`, `placing.go`) moves a copy's place
+  before it is sent as `Stamp.At`; the server sees only the final place.
+- What an edit tells (protocol 28): an edit of one block, and a refused
+  request for one, tell that block (`proto.Cell`, `sendCell`); larger ones
+  tell the chunks. A block whose chunk still waits to be sent joins it, so
+  a brush asked as several cubes never shows a chunk half done.
 
 ## Blueprints (protocol 8)
 
@@ -1319,10 +1466,11 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   takes them (nil for an empty room); `build.ReadBlueprint` reads them
   into a `Shape`: the blocks in a world of their own and the box they
   fill.
-- `build.Stamp` places a shape. `at` is the middle of its bottom, and
-  `turn` is quarter turns about the vertical. A cell is filled only when
-  it is empty, may be changed, and, for a solid block, overlaps no body.
-  `build.StampPlan` gives the same cells for the preview. Small cubes turn
+- `build.Stamp` places a shape as a `build.Copy` says: `At` is the middle of
+  its bottom, `Mirror` flips it west to east, and then `Turn` is quarter
+  turns about the vertical. A cell is filled only when it is empty (no
+  fitting either), may be changed, and, for a solid block, overlaps no body.
+  `build.StampPlan` works it out for the preview and for the stamp. Small cubes turn
   with their block (`turnXZ` for both). `World.PutPieces` writes a block
   with its small cubes.
 - `proto.SaveBlueprint{Slot, Name}` in the player's own workshop keeps
@@ -1347,9 +1495,10 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   `barPlan`). The Guide's panel still shows the 100 slots a page of 8 at
   a time (`pagePlan`).
   `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
-  (`World.LoadChunk`) and sends the chunk; it is refused while a solid
-  block of it would be in the player's body (`Shape.InTheWay`).
-  `proto.Stamp{Slot, At, Turn}` places a copy where the player may build:
+  (`World.LoadChunk`) and sends the chunk; it is refused, with
+  `proto.StepAside`, while a small cube of it that is not there now would be
+  in a body (`Shape.InTheWay`).
+  `proto.Stamp{Slot, At, Turn, Mirror}` places a copy where the player may build:
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
@@ -1678,22 +1827,22 @@ stop cheating: it is there so that everyone in a world sees the same one.
 
 ## Saved worlds carry forward (#441)
 
-From 1.0, an update never costs a family their world. The rule, for every
-pull request:
+From save form 18, an update never costs a family their world. The rule,
+for every pull request:
 
-- **Every save form from 12 on loads, for good.** `oldestForm` (12) is
-  the floor and never goes up. Forms 12 to 16 were written only by builds
-  of main before 1.0; 1.0 writes form 17, and every later form loads too. Forms 1 to
-  11 had another world (the land before #368, players' plots where the
-  Heart now is, still waterfalls): they cannot become a 1.0 world, and
-  `server.Load` refuses them with `ErrOldWorld`, whose message says to
-  start a new world. The file is left as it is.
+- **Every save form from 18 on loads, for good.** `oldestForm` (18) is
+  the floor and never goes up again. It went up once: on 23 December 2026
+  the owner decided that the world built in fine detail (#459) starts anew,
+  as the land, the Keep and what players build in changed together. Forms 1
+  to 17, with those of 1.0, are refused by `server.Load` with
+  `ErrOldWorld`, whose message says to start a new world. The file and its
+  `.bak` are left as they are. No form is upgraded today: `upgrades` is
+  empty until form 19.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
   form N to N+1 (`loaded.upgrade`): a step gives what form N+1 adds the
-  value an older world has (the start hour, no Keep Rev, every door
-  closed, an empty ledger). Only then is the world made a running server
+  value an older world has (an empty list, a default). Only then is the world made a running server
   (`loaded.finish`).
 - **A change of the save form adds, in the same pull request,** a step in
   `upgrades` and a saved world of the new form in
@@ -1701,10 +1850,8 @@ pull request:
   `form-NN.json`), written by
   `go test -tags fixturegen -run TestWriteSaveFixture ./internal/server/ -args -fixture-commit <commit>`
   (`savefixture_gen_test.go`; a new form's data goes in
-  `fixtureExtras`). The saved worlds of older forms are never written
-  again: each was written by the last build of main that wrote its form
-  (forms 12 to 16 at the commits before 13, 14, 15, 16 and 17 came in,
-  17 at ed08651); the commit is in each manifest.
+  `fixtureExtras`). The saved world of a form that is
+  released is never written again; the commit is in each manifest.
   `TestTheSaveFormHasAnUpgradeAndAWorldForEachForm` fails when either is
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
@@ -1911,8 +2058,9 @@ design branch. Every number below is in `data/effects/carve.json`.
   mesh workers (`mesh.BuildAsyncWith`). The main thread only uploads what
   is done. The world has no locking, so nothing writes it while a build
   runs: new `Carved` and `Healed` events wait in the link, grown blocks
-  wait in the regrow, and a dig, a place or the look toggle first waits
-  for the build to end (`scene.settle`). A travel drops the build's
+  wait in the regrow, and a dig, a place or the look toggle first
+  calls the build off (`scene.settle`): its chunks go to the front of the
+  queue, and one called off twice running is waited for. A travel drops the build's
   result (`forgetMeshing`). F3 shows the last and the most main-thread
   remesh time and the chunks waiting.
 - **Exposed faces** (spec §3.3). A face that a carve or a chip lays bare
@@ -2782,7 +2930,7 @@ and reward is each keeper's own.
 - **The ledger.** `keep.Ledger` is a keeper's own: the day, the bounties
   taken (id, count, claimed) and the chests opened (id, last day), each
   list in id order. A new day takes the bounties away (`Ledger.Today`);
-  the chests stay. It is saved with the keeper (save form 17, its own
+  the chests stay. It is saved with the keeper (its own
   record form 1) and sent in `KeepLedger` with the day's offers; on
   loading, a chest (of `loot.json` or a hidden room) or bounty the data no longer has is forgotten
   (`keptLedger`). The record's reader trusts nothing: lists over their

@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "name": "road_arrow",
+  "size": [7, 5, 1],
+  "anchor": [4, 2, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#be4a28"}
+  ],
+  "layers": [
+    [
+      "....a.."
+    ],
+    [
+      "....aa."
+    ],
+    [
+      "aaaaaaa"
+    ],
+    [
+      "....aa."
+    ],
+    [
+      "....a.."
+    ]
+  ]
+}

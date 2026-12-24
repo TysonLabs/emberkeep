@@ -1,0 +1,72 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_shop_lantern",
+  "size": [14, 14, 2],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber"},
+    {"key": "b", "colour": "#ba8e5a"},
+    {"key": "c", "colour": "#26221f"},
+    {"key": "d", "colour": "#ffc850", "glow": true},
+    {"key": "e", "colour": "#fff0a8", "glow": true}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "abbbbbbbbbbbba",
+      "a............a"
+    ],
+    [
+      "abbccccccccbba",
+      "a............a"
+    ],
+    [
+      "abbbccccccbbba",
+      "a............a"
+    ],
+    [
+      "abbbcddddcbbba",
+      "a............a"
+    ],
+    [
+      "abbbcdeedcbbba",
+      "a............a"
+    ],
+    [
+      "abbbcdeedcbbba",
+      "a............a"
+    ],
+    [
+      "abbbcdeedcbbba",
+      "a............a"
+    ],
+    [
+      "abbbcddddcbbba",
+      "a............a"
+    ],
+    [
+      "abbbccccccbbba",
+      "a............a"
+    ],
+    [
+      "abbbbccccbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbcbbcbbbba",
+      "a............a"
+    ],
+    [
+      "abbbbbccbbbbba",
+      "a............a"
+    ],
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}

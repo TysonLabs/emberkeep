@@ -1,0 +1,109 @@
+{
+  "$schema_version": 1,
+  "name": "road_lamp",
+  "size": [6, 12, 6],
+  "anchor": [2, 11, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "iron"},
+    {"key": "b", "colour": "#ffe28c", "glow": true}
+  ],
+  "layers": [
+    [
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa"
+    ],
+    [
+      "a....a",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      "a....a"
+    ],
+    [
+      "a....a",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      "a....a"
+    ],
+    [
+      "a....a",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      "a....a"
+    ],
+    [
+      "a....a",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      "a....a"
+    ],
+    [
+      "a....a",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      ".bbbb.",
+      "a....a"
+    ],
+    [
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa",
+      "aaaaaa"
+    ],
+    [
+      "......",
+      ".aaaa.",
+      ".aaaa.",
+      ".aaaa.",
+      ".aaaa.",
+      "......"
+    ],
+    [
+      "......",
+      "......",
+      "..aa..",
+      "..aa..",
+      "......",
+      "......"
+    ],
+    [
+      "......",
+      "......",
+      "..aa..",
+      "..aa..",
+      "......",
+      "......"
+    ],
+    [
+      "......",
+      "......",
+      "..aa..",
+      "..aa..",
+      "......",
+      "......"
+    ],
+    [
+      "......",
+      "......",
+      "..aa..",
+      "..aa..",
+      "......",
+      "......"
+    ]
+  ]
+}

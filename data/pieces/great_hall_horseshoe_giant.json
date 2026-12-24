@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_horseshoe_giant",
+  "size": [24, 26, 3],
+  "anchor": [12, 25, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#848a92"},
+    {"key": "b", "colour": "#2a2230"}
+  ],
+  "layers": [
+    [".aaaaaaa........aaaaaaa.", ".aaaaaaa........aaaaaaa.", "........................"],
+    [".aaaaaaa........aaaaaaa.", ".aaaaaaa........aaaaaaa.", "........................"],
+    [".aaaaaaa........aaaaaaa.", ".aaaaaaa........aaaaaaa.", "........................"],
+    [".aaaaaaa........aaaaaaa.", ".aaaaaaa........aaaaaaa.", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "..bb................bb.."],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "..bb................bb.."],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "..bb................bb.."],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "..bb................bb.."],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaa............aaaaaa", "aaaaaa............aaaaaa", "........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaa", "........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaa", "........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaa", "........................"],
+    ["...aaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaa...", "........bb....bb........"],
+    ["...aaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaa...", "........bb....bb........"],
+    ["...aaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaa...", "........................"],
+    ["...aaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaa...", "........................"]
+  ]
+}

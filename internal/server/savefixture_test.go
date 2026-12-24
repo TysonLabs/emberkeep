@@ -11,7 +11,6 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -21,9 +20,10 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-// floorForm is the oldest save form that loads (#441). It never goes up:
-// a world that loads in one release loads in every later one.
-const floorForm = 12
+// floorForm is the oldest save form that loads (#441). It went up once, to
+// the world in fine detail (#459), and never goes up again: a world that
+// loads in one release from then on loads in every later one.
+const floorForm = 18
 
 // fixturePath names the saved world of a form in testdata/saves, and its
 // manifest.
@@ -80,7 +80,7 @@ func plotsSame(l worldgen.Land, read, got *world.World) (diff [3]int, ok bool) {
 					continue
 				}
 				for y := c[1] * n; y < (c[1]+1)*n; y++ {
-					if read.At(x, y, z) != got.At(x, y, z) || !reflect.DeepEqual(read.PartAt(x, y, z), got.PartAt(x, y, z)) {
+					if read.At(x, y, z) != got.At(x, y, z) || !read.PartAt(x, y, z).Equal(got.PartAt(x, y, z)) || !slices.Equal(read.Fittings(x, y, z), got.Fittings(x, y, z)) {
 						return [3]int{x, y, z}, false
 					}
 				}
@@ -169,6 +169,16 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 	for _, c := range m.Cells {
 		if got := s.world.At(c[0], c[1], c[2]); got != world.BlockID(c[3]) {
 			t.Errorf("the block at %v is %v, not %v", c[:3], got, c[3])
+		}
+	}
+	for _, c := range m.Fine {
+		if got := s.world.CubeAt(c[0], c[1], c[2], c[3], c[4], c[5]); got != world.BlockID(c[6]) {
+			t.Errorf("the small cube %v is %v, not %v", c[:6], got, c[6])
+		}
+	}
+	for _, f := range m.Fittings {
+		if !slices.Contains(s.world.Fittings(f.In[0], f.In[1], f.In[2]), f.Fitting) {
+			t.Errorf("the fitting %+v is not there", f)
 		}
 	}
 	if !slices.Equal(s.openRooms(), m.Open) {
@@ -301,53 +311,52 @@ func TestARestampNeverTouchesPlayersLand(t *testing.T) {
 	}
 }
 
-// A world of an older form is copied beside its file before it is
-// upgraded, and the copy is kept through later saves (#441); a world of
-// the form written now is not copied.
-func TestAnUpgradedWorldKeepsItsOldFile(t *testing.T) {
+// A world file really saved by an older Emberkeep (form 17, 1.0) is refused
+// with ErrOldWorld, and neither it nor its .bak is changed, copied or
+// removed (#459).
+func TestAWorldFromBeforeFineDetailIsLeftAsItIs(t *testing.T) {
 	t.Parallel()
-	old, _ := readFixture(t, 15)
-	dir := t.TempDir()
-	path := filepath.Join(dir, "world.emberkeep")
-	if err := os.WriteFile(path, old, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	s, err := LoadFile(path, 0)
+	old, err := os.ReadFile(filepath.Join("testdata", "old", "form-17.emberkeep"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	backup := OldFormBackup(path, 15)
-	if s.UpgradedFrom() != 15 || filepath.Base(backup) != "world.emberkeep.bak-form15" {
-		t.Fatalf("upgraded from %d, kept as %s", s.UpgradedFrom(), backup)
-	}
-	// Saved twice: the .bak of the last save is form 16 by then, but the
-	// copy of the form 15 file is as it was.
-	for range 2 {
-		if err := s.Snapshot().SaveFile(path); err != nil {
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	for _, p := range []string{path, path + ".bak"} {
+		if err := os.WriteFile(p, old, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if got, _ := os.ReadFile(backup); !bytes.Equal(got, old) {
-		t.Error("the copy of the form 15 file is not the file as it was")
+	if _, err := LoadFile(path, 0); !errors.Is(err, ErrOldWorld) || !strings.Contains(err.Error(), "start a new world") {
+		t.Errorf("an old world: %v", err)
 	}
-	again, err := LoadFile(path, 0)
-	if err != nil || again.UpgradedFrom() != 0 {
-		t.Fatalf("the saved world loads upgraded from %d: %v", again.UpgradedFrom(), err)
-	}
-	// A copy already there is kept: it is the first file of that form.
-	os.WriteFile(path, old, 0o644)
-	os.WriteFile(backup, []byte("the first copy"), 0o644)
-	if _, err := LoadFile(path, 0); err != nil {
-		t.Fatal(err)
-	}
-	if got, _ := os.ReadFile(backup); string(got) != "the first copy" {
-		t.Error("a copy already there was written over")
-	}
-	entries, _ := os.ReadDir(dir)
-	for _, e := range entries {
-		if e.Name()[0] == '.' {
-			t.Errorf("%s was left in the folder", e.Name())
+	for _, p := range []string{path, path + ".bak"} {
+		if got, _ := os.ReadFile(p); !bytes.Equal(got, old) {
+			t.Errorf("%s was changed", p)
 		}
+	}
+	if entries, _ := os.ReadDir(filepath.Dir(path)); len(entries) != 2 {
+		t.Errorf("the folder has %d files, not the world and its .bak", len(entries))
+	}
+}
+
+// The copy LoadFile keeps of an older form's file, before the upgraded
+// world is written over it, is that file, and one already there is kept
+// (#441). No form is upgraded today; the next one is.
+func TestTheCopyOfAnOlderFormIsMadeOnce(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	backup := OldFormBackup(path, saveForm)
+	for _, body := range []string{"first", "second"} {
+		os.WriteFile(path, []byte(body), 0o644)
+		if err := copyOnce(path, backup); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, _ := os.ReadFile(backup); string(got) != "first" || filepath.Base(backup) != "world.emberkeep.bak-form18" {
+		t.Errorf("%s holds %q", backup, got)
+	}
+	if entries, _ := os.ReadDir(filepath.Dir(path)); len(entries) != 2 {
+		t.Errorf("the folder has %d files", len(entries))
 	}
 }
 

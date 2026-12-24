@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_letter",
+  "size": [22, 2, 14],
+  "anchor": [10, 0, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ece2ca"},
+    {"key": "b", "colour": "#d2c5a8"},
+    {"key": "c", "colour": "#a42c26"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"],
+    ["bbbb..............bbbb", "bbbb..............bbbb", "....bbbb......bbbb....", "....bbbb......bbbb....", "........bbbbbb........", "........bbbbbb........", "..........cc..........", ".........cccc.........", ".........cccc.........", "..........cc..........", "......................", "......................", "......................", "......................"]
+  ]
+}

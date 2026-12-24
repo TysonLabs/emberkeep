@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "name": "fourhalls_shield_oak",
+  "size": [24, 24, 5],
+  "anchor": [12, 12, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "timber_dark"},
+    {"key": "b", "colour": "#d6c6a0"},
+    {"key": "c", "material": "timber"},
+    {"key": "d", "colour": "#346a46"},
+    {"key": "e", "colour": "#d6a43c"}
+  ],
+  "layers": [
+    ["......aaaaaaaaaaaa......","......aaaaaaaaaaaa......","........................","........................","........................"],
+    ["......aaaaaaaaaaaa......","......aaaaaaaaaaaa......","........................","........................","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","......bbbbbbbbbbbb......","........................","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","......bbbbbbbbbbbb......","........................","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","....bbbbbbccccbbbbbb....","..........cccc..........","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","....bbbbbbccccbbbbbb....","..........cccc..........","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbbbbbccccbbbbbbbb..","..........cccc..........","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbbbbbccccbbbbbbbb..","..........cccc..........","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbbbbbccccbbbbbbbb..","..........cccc..........","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbbbbbccccbbbbbbbb..","..........cccc..........","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbddddddddddddbbbb..","......dddddddddddd......","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbddddddddddddbbbb..","......dddddddddddd......","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbddeeddddddddbbbb..","......ddeedddddddd......","........ee.............."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbddeeddddddddbbbb..","......ddeedddddddd......","........ee.............."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbddddddddeeddbbbb..","......ddddddddeedd......","..............ee........"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbddddddddeeddbbbb..","......ddddddddeedd......","..............ee........"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbbbddddddddbbbbbb..","........dddddddd........","........................"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","..bbbbbbddddddddbbbbbb..","........dddddddd........","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","....bbbbddddddddbbbb....","........dddddddd........","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","....bbbbddddddddbbbb....","........dddddddd........","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","......bbbbbbbbbbbb......","........................","........................"],
+    ["..aaaaaaaaaaaaaaaaaaaa..","..aaaaaaaaaaaaaaaaaaaa..","......bbbbbbbbbbbb......","........................","........................"],
+    ["......aaaaaaaaaaaa......","......aaaaaaaaaaaa......","........................","........................","........................"],
+    ["......aaaaaaaaaaaa......","......aaaaaaaaaaaa......","........................","........................","........................"]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "keepext_crest",
+  "size": [32, 14, 4],
+  "anchor": [0, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "g", "colour": "#d6a441"},
+    {"key": "b", "colour": "#568e7e"},
+    {"key": "c", "colour": "#3c6a60"}
+  ],
+  "layers": [
+    ["cccccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccccc"],
+    ["cccccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccccc", "cccccccccccccccccccccccccccccccc"],
+    ["..bbbb....gggg....bbbb....gggg..", "..bbbb....gggg....bbbb....gggg..", "..bbbb....gggg....bbbb....gggg..", "..bbbb....gggg....bbbb....gggg.."],
+    ["..bbbb....gggg....bbbb....gggg..", "..bbbb....gggg....bbbb....gggg..", "..bbbb....gggg....bbbb....gggg..", "..bbbb....gggg....bbbb....gggg.."],
+    ["bbbbbbbb..gggg..bbbbbbbb..gggg..", "bbbbbbbb..gggg..bbbbbbbb..gggg..", "bbbbbbbb..gggg..bbbbbbbb..gggg..", "bbbbbbbb..gggg..bbbbbbbb..gggg.."],
+    ["bbbbbbbb..gggg..bbbbbbbb..gggg..", "bbbbbbbb..gggg..bbbbbbbb..gggg..", "bbbbbbbb..gggg..bbbbbbbb..gggg..", "bbbbbbbb..gggg..bbbbbbbb..gggg.."],
+    ["bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........"],
+    ["bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........"],
+    ["bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........"],
+    ["bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........", "bbbbbbbb........bbbbbbbb........"],
+    ["..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb.........."],
+    ["..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb.........."],
+    ["..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb.........."],
+    ["..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb..........", "..bbbb............bbbb.........."]
+  ]
+}

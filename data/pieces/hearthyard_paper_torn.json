@@ -1,0 +1,59 @@
+{
+  "$schema_version": 1,
+  "name": "hearthyard_paper_torn",
+  "size": [14, 15, 1],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#e2dac6"},
+    {"key": "b", "colour": "#a88850"},
+    {"key": "c", "material": "iron"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaa......"
+    ],
+    [
+      "aaaaaaaa......"
+    ],
+    [
+      "aaaaaaaaaa...."
+    ],
+    [
+      "aaaaaaaaaa...."
+    ],
+    [
+      "aaaaaaaaaaaa.."
+    ],
+    [
+      "aabbbbbaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aabbbbbbbbbaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aabbbbbbbaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaccaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}

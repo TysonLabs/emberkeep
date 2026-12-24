@@ -1,0 +1,22 @@
+{
+  "$schema_version": 1,
+  "name": "shore_seat",
+  "size": [14, 8, 14],
+  "anchor": [7, 0, 7],
+  "passable": true,
+  "palette": [
+    {"key": "k", "colour": "#8a6e4c"},
+    {"key": "K", "colour": "#cfae7c"},
+    {"key": "1", "colour": "#a88a62"}
+  ],
+  "layers": [
+    ["....kkkkkk....", "..kkkkkkkkkk..", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "..kkkkkkkkkk..", "....kkkkkk...."],
+    ["....kkkkkk....", "..kkkkkkkkkk..", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "..kkkkkkkkkk..", "....kkkkkk...."],
+    ["....kkkkkk....", "..kkkkkkkkkk..", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "..kkkkkkkkkk..", "....kkkkkk...."],
+    ["....kkkkkk....", "..kkkkkkkkkk..", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "..kkkkkkkkkk..", "....kkkkkk...."],
+    ["....kkkkkk....", "..kkkkkkkkkk..", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "..kkkkkkkkkk..", "....kkkkkk...."],
+    ["....kkkkkk....", "..kkkkkkkkkk..", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", "kkkkkkkkkkkkkk", ".kkkkkkkkkkkk.", ".kkkkkkkkkkkk.", "..kkkkkkkkkk..", "....kkkkkk...."],
+    ["..............", "....KKKKKK....", "..KKKKKKKKKK..", "..KKKKKKKKKK..", ".KKK111111KKK.", ".KKK1KKKK1KKK.", ".KKK1K11K1KKK.", ".KKK1K11K1KKK.", ".KKK1KKKK1KKK.", ".KKK111111KKK.", "..KKKKKKKKKK..", "..KKKKKKKKKK..", "....KKKKKK....", ".............."],
+    ["..............", "....KKKKKK....", "..KKKKKKKKKK..", "..KKKKKKKKKK..", ".KKK111111KKK.", ".KKK1KKKK1KKK.", ".KKK1K11K1KKK.", ".KKK1K11K1KKK.", ".KKK1KKKK1KKK.", ".KKK111111KKK.", "..KKKKKKKKKK..", "..KKKKKKKKKK..", "....KKKKKK....", ".............."]
+  ]
+}

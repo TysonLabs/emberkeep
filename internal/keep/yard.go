@@ -286,9 +286,61 @@ func (f Fountain) spans(out emit) {
 	}
 }
 
+// houseJetty is how far a house's upper storey stands out over its
+// ground storey, in blocks.
+const houseJetty = 1
+
+// DoorAt reports whether a column of the plan is in a house's doorway:
+// two blocks wide in the middle of its door's side, four high.
+func (h House) DoorAt(x, z int) bool {
+	switch h.Door {
+	case "north":
+		return z == h.Min[1] && abs(2*x+1-(h.Min[0]+h.Max[0])) <= 2
+	case "south":
+		return z == h.Max[1]-1 && abs(2*x+1-(h.Min[0]+h.Max[0])) <= 2
+	case "west":
+		return x == h.Min[0] && abs(2*z+1-(h.Min[1]+h.Max[1])) <= 2
+	}
+	return x == h.Max[0]-1 && abs(2*z+1-(h.Min[1]+h.Max[1])) <= 2
+}
+
+// BesideDoor reports whether the column is next to the doorway along its
+// wall. A timber house has no window there: its frame would run into the
+// doorway's, and the open door has nowhere to stand.
+func (h House) BesideDoor(x, z int) bool {
+	if h.Stone || h.DoorAt(x, z) {
+		return false
+	}
+	if h.Door == "north" || h.Door == "south" {
+		return h.DoorAt(x-1, z) || h.DoorAt(x+1, z)
+	}
+	return h.DoorAt(x, z-1) || h.DoorAt(x, z+1)
+}
+
+// Stack gives the lowest column of a house's chimney, which is two
+// blocks square: in the middle of a gable, against the upper storey. It
+// is the west gable of a house whose ridge runs east, and the north
+// gable of one whose ridge runs south; but the other gable, east or
+// south, when the house's door is in that one. A door and a chimney in
+// the middle of one wall would be one in the other.
+func (h House) Stack() (x, z int) {
+	if h.Max[0]-h.Min[0] >= h.Max[1]-h.Min[1] {
+		x, z = h.Min[0]-houseJetty, (h.Min[1]+h.Max[1])/2-1
+		if h.Door == "west" {
+			x = h.Max[0] + houseJetty - 2
+		}
+		return x, z
+	}
+	x, z = (h.Min[0]+h.Max[0])/2-1, h.Min[1]-houseJetty
+	if h.Door == "north" {
+		z = h.Max[1] + houseJetty - 2
+	}
+	return x, z
+}
+
 // spans lays a house.
 func (h House) spans(out emit) {
-	jetty := 1
+	jetty := houseJetty
 	wide, deep := h.Max[0]-h.Min[0], h.Max[1]-h.Min[1]
 	alongX := wide >= deep // the ridge runs along x
 	// The roof's footprint: the upper storey's and a block of eaves.
@@ -310,18 +362,7 @@ func (h House) spans(out emit) {
 	corner := func(x, z, grow int) bool {
 		return (x == h.Min[0]-grow || x == h.Max[0]+grow-1) && (z == h.Min[1]-grow || z == h.Max[1]+grow-1)
 	}
-	// The door: two blocks wide in the middle of its side, four high.
-	door := func(x, z int) bool {
-		switch h.Door {
-		case "north":
-			return z == h.Min[1] && abs(2*x+1-(h.Min[0]+h.Max[0])) <= 2
-		case "south":
-			return z == h.Max[1]-1 && abs(2*x+1-(h.Min[0]+h.Max[0])) <= 2
-		case "west":
-			return x == h.Min[0] && abs(2*z+1-(h.Min[1]+h.Max[1])) <= 2
-		}
-		return x == h.Max[0]-1 && abs(2*z+1-(h.Min[1]+h.Max[1])) <= 2
-	}
+	door := h.DoorAt
 	// wall lays a column of timber-frame wall from y0 to y1: a post every
 	// four blocks, beams at the foot and the top, lit windows in the
 	// panels, and on the upper storey braces across the panels between
@@ -341,7 +382,7 @@ func (h House) spans(out emit) {
 				b = frame
 			case !upper && k == 0:
 				b = world.KeepStoneDark // the stone sill
-			case !upper && a%4 == 2 && k >= 2 && k < 4:
+			case !upper && a%4 == 2 && k >= 2 && k < 4 && !h.BesideDoor(x, z):
 				b = world.LitWindow
 			case upper && (a/4)%2 == 0 && a%4 == 2 && k >= 2 && k < 4:
 				b = world.LitWindow
@@ -406,11 +447,8 @@ func (h House) spans(out emit) {
 		}
 	}
 	if h.Chimney {
-		// A stone chimney at the west or north gable, through the ridge.
-		cx, cz := h.Min[0]-jetty, (h.Min[1]+h.Max[1])/2-1
-		if !alongX {
-			cx, cz = (h.Min[0]+h.Max[0])/2-1, h.Min[1]-jetty
-		}
+		// A stone chimney at a gable, through the ridge.
+		cx, cz := h.Stack()
 		ridge := h.Walls + ((rz1-rz0)*3+1)/4
 		if !alongX {
 			ridge = h.Walls + ((rx1-rx0)*3+1)/4

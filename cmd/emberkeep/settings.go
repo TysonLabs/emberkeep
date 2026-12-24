@@ -46,6 +46,10 @@ type settings struct {
 	// It is left out of the file for Auto; a file without it, or with
 	// another word, gives Auto.
 	UISize string `json:"ui_size,omitempty"`
+	// Detail is how finely the world is drawn (#459, docs/detail.md):
+	// "ultra", "high", "medium", "low" or "off". It is left out of the
+	// file until it is chosen; a file without it gives the default, High.
+	Detail string `json:"detail,omitempty"`
 }
 
 // A UI size, in the order of its buttons: smallest first, so Left makes
@@ -164,6 +168,7 @@ const (
 	setScreenShake
 	setCameraView
 	setEffects
+	setDetail
 	setUISize
 	settingRows
 )
@@ -273,6 +278,8 @@ func choices(row int) []string {
 		return []string{"First person", "Third person"}
 	case setEffects:
 		return []string{"High", "Low", "Off"}
+	case setDetail:
+		return detailNames
 	case setUISize:
 		return uiSizeNames[:]
 	}
@@ -298,6 +305,8 @@ func (g *game) pickChoice(row, i int) {
 		g.setScreenShake(i == 1)
 	case setEffects:
 		g.setEffects(impact.Quality(i)) // High, Low, Off, as the buttons
+	case setDetail:
+		g.setDetail(detailOf(i)) // Ultra to Off, as the buttons
 	case setUISize:
 		g.setUISize(uiSize(i))
 	default:
@@ -319,6 +328,8 @@ func (g *game) chosen(row int) int {
 		on = g.shakes()
 	case setEffects:
 		return int(g.settings.quality())
+	case setDetail:
+		return detailChoice(g.detailQuality())
 	case setUISize:
 		return int(g.settings.uiSize())
 	default:
@@ -420,6 +431,7 @@ var settingList = []settingRow{
 	{"", setScreenShake, "Screen shake", settingButton, screenShakeDescription},
 	{"CAMERA", setCameraView, "Camera view", viewButton, cameraViewDescription},
 	{"GRAPHICS", setEffects, "Effects", settingButton, effectsDescription},
+	{"", setDetail, "Detail", settingButton, detailDescription},
 	{"", setUISize, "UI size", settingButton, uiSizeDescription},
 }
 
@@ -433,11 +445,17 @@ type settingLook struct {
 	aboutGap  float32 // from a row to its words
 	afterGap  float32 // from the words to what comes next
 	comingGap float32 // the height of "More settings are coming."
+	// underTall is the height of a row whose buttons go on a line under
+	// its name, and underAt how far down that line starts.
+	underTall, underAt float32
 }
 
 var (
-	roomySettings   = settingLook{about: ui.Body, headGap: 36, aboutGap: 10, afterGap: 24, comingGap: 24}
-	compactSettings = settingLook{about: ui.Small, headGap: 32, aboutGap: 6, afterGap: 14, comingGap: 20}
+	roomySettings = settingLook{about: ui.Body, headGap: 36, aboutGap: 10, afterGap: 24, comingGap: 24, underTall: settingTallUnder, underAt: settingUnderAt}
+	// The compact look also has lower rows with the buttons under the
+	// name: GRAPHICS has two of them in a small window (Detail, #459,
+	// and UI size).
+	compactSettings = settingLook{about: ui.Small, headGap: 32, aboutGap: 6, afterGap: 10, comingGap: 20, underTall: 96, underAt: 40}
 )
 
 // spot is a place on the pane, in design units.
@@ -458,7 +476,10 @@ type settingsLayout struct {
 	wide   float32 // the width of a column
 	rows   []placedRow
 	coming spot // where "More settings are coming." is
-	fits   bool // everything is inside the pane
+	// comingFits says that line has room above the pane's foot: it is
+	// drawn only then.
+	comingFits bool
+	fits       bool // every row and its words are inside the pane
 }
 
 // layOutSettings places the rows of the Settings pane p in two columns, in
@@ -473,6 +494,14 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 		n := len(ui.Wrap(about, l.wide-8, func(t string) float32 { return measure(t, look.about, ui.Plain) }))
 		return float32(n) * float32(look.about) * 1.35
 	}
+	// shape lays out a row in this look.
+	shape := func(r settingRow) rowShape {
+		s := shapeRow(measure, r.name, choices(r.at), r.least, l.wide)
+		if s.under {
+			s.tall = look.underTall
+		}
+		return s
+	}
 	// tall gives the height of a group from row i: its rows down to the
 	// next heading.
 	tall := func(i int) float32 {
@@ -482,7 +511,7 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 			if r.heading != "" {
 				h += look.headGap
 			}
-			h += shapeRow(measure, r.name, choices(r.at), r.least, l.wide).tall + look.aboutGap + lines(r.about) + look.afterGap
+			h += shape(r).tall + look.aboutGap + lines(r.about) + look.afterGap
 		}
 		return h
 	}
@@ -491,7 +520,7 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 		if r.heading != "" && y > top && y+tall(i) > foot {
 			left, y = left+l.wide+settingColumnGap, top
 		}
-		pr := placedRow{settingRow: r, shape: shapeRow(measure, r.name, choices(r.at), r.least, l.wide)}
+		pr := placedRow{settingRow: r, shape: shape(r)}
 		if r.heading != "" {
 			pr.headAt = spot{X: left, Y: y}
 			y += look.headGap
@@ -503,7 +532,7 @@ func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayou
 		l.rows = append(l.rows, pr)
 	}
 	l.coming = spot{X: left + 4, Y: y}
-	l.fits = l.fits && y+look.comingGap <= foot
+	l.comingFits = y+look.comingGap <= foot
 	return l
 }
 
@@ -542,7 +571,7 @@ func (s *scene) drawSettings(g *game) {
 		b := ui.Rect{X: r.X + r.W - 16 - n*shape.button - (n-1)*8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: shape.button, H: ui.ButtonHeight}
 		nameY := r.Y + (r.H-float32(ui.Item))/2 - 2
 		if shape.under {
-			b.X, b.Y = r.X+20, r.Y+settingUnderAt
+			b.X, b.Y = r.X+20, r.Y+l.look.underAt
 			nameY = r.Y + 14
 		}
 		k.Label(r.X+20, nameY, pr.name, ui.Item, ui.Strong, words)
@@ -556,7 +585,9 @@ func (s *scene) drawSettings(g *game) {
 		}
 		k.Lines(r.X+4, pr.aboutY, l.wide-8, pr.about, l.look.about, ui.Plain, ui.TextDim)
 	}
-	k.Label(l.coming.X, l.coming.Y, "More settings are coming.", l.look.about, ui.Plain, ui.TextDim)
+	if l.comingFits {
+		k.Label(l.coming.X, l.coming.Y, "More settings are coming.", l.look.about, ui.Plain, ui.TextDim)
+	}
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
 }
 

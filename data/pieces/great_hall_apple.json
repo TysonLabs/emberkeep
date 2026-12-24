@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_apple",
+  "size": [8, 9, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a42c26"},
+    {"key": "b", "colour": "#e49a94"},
+    {"key": "c", "colour": "#603c21"},
+    {"key": "d", "colour": "#4e803e"}
+  ],
+  "layers": [
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaab.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaab.."],
+    ["..aaaa..", "..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa..", "..aaaa.."],
+    ["........", "........", "........", "........", "...c....", "........", "........", "........"],
+    ["........", "........", "........", "........", "...cdd..", "........", "........", "........"]
+  ]
+}

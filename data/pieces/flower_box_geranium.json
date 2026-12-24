@@ -1,0 +1,199 @@
+{
+  "$schema_version": 1,
+  "name": "flower_box_geranium",
+  "size": [28, 16, 9],
+  "anchor": [1, 3, 0],
+  "passable": true,
+  "palette": [
+    {"key": "i", "material": "iron"},
+    {"key": "b", "colour": "#7a5230"},
+    {"key": "d", "colour": "#6b4526"},
+    {"key": "t", "material": "timber"},
+    {"key": "s", "colour": "#3a2a1c"},
+    {"key": "0", "colour": "#2f6b2c", "sway": true},
+    {"key": "1", "colour": "#3d8436", "sway": true},
+    {"key": "2", "colour": "#58a043", "sway": true},
+    {"key": "3", "colour": "#285a28", "sway": true},
+    {"key": "R", "colour": "#e2463e", "sway": true},
+    {"key": "W", "colour": "#f4ecf0", "sway": true},
+    {"key": "K", "colour": "#f07fa8", "sway": true}
+  ],
+  "layers": [
+    [
+      "....ii................ii....",
+      "....ii................ii....",
+      "............................",
+      "............................",
+      "............................",
+      "............................",
+      "............................",
+      "............................",
+      "............................"
+    ],
+    [
+      "....ii................ii....",
+      "....ii................ii....",
+      "....ii................ii....",
+      "....ii................ii....",
+      "............................",
+      "............................",
+      "............................",
+      "............................",
+      "............................"
+    ],
+    [
+      "....ii................ii....",
+      "....ii................ii....",
+      "....ii................ii....",
+      "....ii................ii....",
+      "....ii................ii....",
+      "....ii................ii....",
+      "............................",
+      "............................",
+      "............................"
+    ],
+    [
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      "............................"
+    ],
+    [
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbddddddddddddddddddddddbb.",
+      "............................"
+    ],
+    [
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbddddddddddddddddddddddbb.",
+      "............................"
+    ],
+    [
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbddddddddddddddddddddddbb.",
+      "............................"
+    ],
+    [
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      "............................"
+    ],
+    [
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt",
+      "tttttttttttttttttttttttttttt"
+    ],
+    [
+      "tttttttttttttttttttttttttttt",
+      "tsssssssssssssssssssssssssst",
+      "tsssssssssssssssssssssssssst",
+      "tsssssssssssssssssssssssssst",
+      "tsssssssssssssssssssssssssst",
+      "tsssssssssssssssssssssssssst",
+      "tsssssssssssssssssssssssssst",
+      "tsssssssssssssssssssssssssst",
+      "tttttttttttttttttttttttttttt"
+    ],
+    [
+      "............................",
+      "............................",
+      "..000.............000.111...",
+      "..000.111.222.333.000.111...",
+      "..000.111.222.333.000.111...",
+      ".111..111.222.333111.222....",
+      ".111.222.333..00.111.222....",
+      ".....222.333..00............",
+      "............................"
+    ],
+    [
+      "............................",
+      "............................",
+      "..000.............000.111...",
+      "..000.111.222.333.000.111...",
+      "..000.111.222.333.000.111...",
+      ".111..111.222.333111WW......",
+      ".111..........00.111WW......",
+      "..............00............",
+      "............................"
+    ],
+    [
+      "............................",
+      "............................",
+      "..000.............RRR.111...",
+      "..000.111.222.333.RRR.111...",
+      "..000.111.222.333.RRR.111...",
+      "......111.222.333...........",
+      "............KK..............",
+      "............KK..............",
+      "............................"
+    ],
+    [
+      "............................",
+      "............................",
+      "..000.................111...",
+      "..000.111.RRR.333..R..111...",
+      "..000.111.RRR.333.....111...",
+      "....WW111.RRR.333...........",
+      "....WW......................",
+      "............................",
+      "............................"
+    ],
+    [
+      "............................",
+      "............................",
+      "..RRR.................WWW...",
+      "..RRR.WWW.....KKK.....WWW...",
+      "..RRR.WWW..R..KKK.....WWW...",
+      "......WWW.....KKK...........",
+      "............................",
+      "............................",
+      "............................"
+    ],
+    [
+      "............................",
+      "............................",
+      "............................",
+      "...R...................W....",
+      ".......W.......K............",
+      "............................",
+      "............................",
+      "............................",
+      "............................"
+    ]
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "name": "hearthfolk_panes_round",
+  "size": [12, 28, 1],
+  "anchor": [0, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "material": "iron"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaa"],
+    ["aaaa....aaaa"],
+    ["aa........aa"],
+    ["aa........aa"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["aa........aa"],
+    ["aa........aa"],
+    ["aaaa....aaaa"],
+    ["aaaaaaaaaaaa"],
+    ["aaaaaaaaaaaa"],
+    ["aaaa....aaaa"],
+    ["aa........aa"],
+    ["aa........aa"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["a..........a"],
+    ["aa........aa"],
+    ["aa........aa"],
+    ["aaaa....aaaa"],
+    ["aaaaaaaaaaaa"]
+  ]
+}

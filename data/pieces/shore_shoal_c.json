@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "name": "shore_shoal_c",
+  "size": [16, 3, 7],
+  "anchor": [0, 2, 0],
+  "passable": true,
+  "palette": [
+    {"key": "s", "colour": "#ceb87a"},
+    {"key": "d", "colour": "#b09a62"}
+  ],
+  "layers": [
+    ["ssssssssssssssss", "ssssssssssssssss", "ssssssssssssssss", "sssssdddddddd...", "sssssdddddddd...", ".....dddddddd...", "................"],
+    ["ssssssssssssssss", "ssssssssssssssss", "ssssssssssssssss", "sssssdddddddd...", "sssssdddddddd...", ".....dddddddd...", "................"],
+    ["ssssssssssssssss", "ssssssssssssssss", "ssssssssssssssss", "sssss...........", "sssss...........", "................", "................"]
+  ]
+}

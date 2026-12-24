@@ -1,0 +1,25 @@
+{
+  "$schema_version": 1,
+  "name": "great_hall_gift_8",
+  "size": [14, 9, 5],
+  "anchor": [6, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#80542e"},
+    {"key": "b", "colour": "#ece2ca"},
+    {"key": "c", "colour": "#3e64ac"},
+    {"key": "d", "colour": "#d2c5a8"},
+    {"key": "e", "colour": "#a42c26"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "..............", ".............."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "...........cc.", ".............."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "...........cc.", ".............."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "....dddddd....", ".....eeee....."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "....dddddd....", ".....eeee....."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "..dddddddddd..", ".....eeee....."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "..dddddddddd..", ".............."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "dddddddddddddd", ".............."],
+    ["..............", "..............", "bbbbbbbbbbbbbb", "dddddddddddddd", ".............."]
+  ]
+}
