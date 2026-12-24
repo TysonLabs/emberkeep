@@ -1682,6 +1682,12 @@ of the rounds:
 | High flight (the usual), `-wildlife off` | 3.67 ms | 3.31 ms | 7.60 ms | 0 |
 | High flight, animals on | 3.70 ms (+1%) | 3.35 ms | 7.81 ms | 0.3 |
 
+With the hedgehog and the fox (#504), standing by a hearth at dusk (`-hour
+18.2 -seed 3 -x 906 -z 1500 -face 901,1502 -pitch -22 -bench 8
+-bench-still`), in turns, on a busy Mac: 13.5 animals a frame, median 4.13 and
+3.88 ms with them, 3.99 and 3.86 ms without. To move the whole herd takes
+0.01 ms a frame (`BenchmarkAFrame`).
+
 **Joined faces** (#191), the land for one player, seed 1. Faces on the
 graphics card are every chunk's; faces drawn are the mean a frame of
 `-bench 10`. `go test -run - -bench StartingLand -benchtime 1x
