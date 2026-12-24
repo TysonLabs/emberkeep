@@ -139,6 +139,13 @@ func (g *game) echoHeard(e proto.Emoted) {
 	s := &g.echoes
 	do := echo.Built().Of(e.Echo)
 	b := s.bodies[e.Who]
+	// A solo start is sent at the server's present time, and can be the
+	// first timed event a remote game hears. Once the clock is known, only
+	// our own pending solo reply can improve its estimate. Joined Echoes may
+	// name a future beat, so they cannot teach the clock this way.
+	if e.With == 0 && (!g.sclock.known || e.Who == me && s.asked > 0) {
+		g.sclock.hear(g.now(), e.At)
+	}
 	if e.Who == me {
 		s.asked = 0
 	}

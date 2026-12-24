@@ -35,6 +35,25 @@ func emotes(asked []proto.Request) (out []proto.Emote) {
 
 var standing = pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight()}
 
+// A solo Echo can be the first timed event a remote game hears. Its start
+// teaches the game the server's clock; a joined Echo may start on a future
+// beat, so it cannot.
+func TestASoloEchoTeachesTheServerClock(t *testing.T) {
+	g, bo, _, now := echoGame(t)
+	g.sclock = serverClock{}
+	g.hear([]proto.Event{proto.Emoted{Who: bo, Echo: "sprout_hop", At: 10}})
+	b := g.echoes.bodies[bo]
+	if !g.sclock.known || g.sclock.offset != 90 || b == nil || b.at != *now || !g.echoing(bo) {
+		t.Fatalf("clock %+v, body %+v", g.sclock, b)
+	}
+	g.sclock = serverClock{}
+	g.echoes.asked = *now
+	g.hear([]proto.Event{proto.Emoted{Who: me, Echo: "sprout_hop", With: me + 1, At: 11}})
+	if g.sclock.known {
+		t.Error("a future joined beat taught the clock")
+	}
+}
+
 // A friend's Echo moves their body from its start on the server's clock to
 // its end, puts their weapon away for as long, and touches nobody else's.
 func TestAFriendsEchoIsSeen(t *testing.T) {

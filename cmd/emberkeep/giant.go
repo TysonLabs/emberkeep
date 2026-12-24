@@ -67,6 +67,9 @@ type giantSeen struct {
 	since float64    // when anything first filled it, on this game's clock
 	lit   [4]float64 // when each pane lit
 	held  map[int]float64
+	// joined remembers whose part is in him after the visible keys go away,
+	// so somebody late is still invited while he is here.
+	joined map[int]bool
 	// waits is until when the friends may come in, on the server's clock,
 	// and called whether anybody holds the key now.
 	waits   float64
@@ -110,11 +113,16 @@ func (g *game) giantHears(e proto.Event) bool {
 		}
 		if !e.On {
 			delete(s.held, e.Who)
+			delete(s.joined, e.Who)
 			return true
 		}
 		if _, ok := s.held[e.Who]; !ok && len(s.held) < 16 {
 			s.held[e.Who] = g.now()
 		}
+		if s.joined == nil {
+			s.joined = map[int]bool{}
+		}
+		s.joined[e.Who] = true
 		s.waits = e.Until
 	case proto.OldKeeper:
 		if !finite3(e.Pos) || !finite3(e.Aim) || !finite(e.Yaw, e.Radius, e.From, e.Until) || e.Phase < 0 || e.Phase > proto.OldKeeperGone {
@@ -122,7 +130,7 @@ func (g *game) giantHears(e proto.Event) bool {
 		}
 		s.waits = 0
 		if e.Phase == proto.OldKeeperGone {
-			s.said, s.held = nil, nil
+			s.said, s.held, s.joined = nil, nil, nil
 			return true
 		}
 		if s.said == nil || e.Phase == proto.OldKeeperComes {
@@ -149,10 +157,10 @@ func (g *game) giantWaits() bool { return g.sclock.server(g.now()) < g.giant.wai
 // full, a friend holds it, or he is here and this keeper's part is not.
 func (g *game) giantAsks() bool {
 	s := &g.giant
-	if _, in := s.held[me]; in {
+	if s.joined[me] {
 		return false
 	}
-	return s.full >= 1 && s.said == nil || g.giantWaits() || s.said != nil && s.said.Phase < proto.OldKeeperLeaves && len(s.held) > 0
+	return s.full >= 1 && s.said == nil || g.giantWaits() || s.said != nil && s.said.Phase < proto.OldKeeperLeaves && len(s.joined) > 0
 }
 
 // giantKeyWork tells the server that the lantern's key is held, and that it

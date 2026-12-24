@@ -135,6 +135,26 @@ func TestThereIsOneOldKeeper(t *testing.T) {
 	}
 }
 
+// In a dungeon his last spot goes away before his farewell motes do. The
+// cast view must start its ordinary fade instead of clearing him at once.
+func TestTheOldKeeperFadesAsHeLeavesADungeon(t *testing.T) {
+	at := 100.0
+	g := giantGame(&at)
+	g.at.realm = proto.Dungeon
+	g.hear([]proto.Event{theKeeper(proto.OldKeeperComes, 100, 102.4)})
+	v := newCastView(new(world.World))
+	v.tend(g, true, 0.1)
+	if len(v.actors) != 1 {
+		t.Fatalf("he did not arrive: %d actors", len(v.actors))
+	}
+	g.hear([]proto.Event{theKeeper(proto.OldKeeperLeaves, 100, 104)})
+	at = 102.5 // his figure is gone; its 1.6 second cast fade begins
+	v.tend(g, true, 0.1)
+	if len(v.actors) != 1 || !v.actors[0].going || !(v.actors[0].rise > 0) {
+		t.Fatalf("the farewell was cleared: %+v", v.actors)
+	}
+}
+
 // A part put down by a place on it stands there, whatever its movement is.
 func TestAPinnedPartStandsWhereItIsPut(t *testing.T) {
 	v := newCastView(new(world.World))
@@ -196,6 +216,29 @@ func TestTheKeyAsksOnlyWhenItDoesSomething(t *testing.T) {
 	g.giant.held = nil
 	if line, key := g.lanternWords(); !key || line != "Everyone, hold the key!" {
 		t.Errorf("it says %q", line)
+	}
+}
+
+// A keeper who missed the countdown may still bring their part until the
+// goodbye, including after the great move has begun.
+func TestALateKeeperIsStillInvited(t *testing.T) {
+	at := 100.0
+	g := giantGame(&at)
+	g.hear([]proto.Event{
+		proto.KeyHeld{Who: 2, On: true, From: 90, Until: 98, At: 90},
+		theKeeper(proto.OldKeeperMove, 100, 102.2),
+	})
+	if line, key := g.lanternWords(); !key || line != "Come in!" || !g.giantAsks() {
+		t.Fatalf("late keeper sees %q, key %v", line, key)
+	}
+	// The server accepts the late key and repeats the current phase with the
+	// new part. That keeper must not be invited twice.
+	g.hear([]proto.Event{
+		proto.KeyHeld{Who: me, On: true, At: at},
+		theKeeper(proto.OldKeeperMove, 100, 102.2),
+	})
+	if line, key := g.lanternWords(); key || line != "" || g.giantAsks() {
+		t.Errorf("joined keeper sees %q, key %v", line, key)
 	}
 }
 

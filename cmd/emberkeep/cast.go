@@ -448,9 +448,10 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 	}
 }
 
-// leaving says whether a part of the Old Keeper is still going.
+// leaving says whether a part of the Old Keeper is still here or going. The
+// first frame without its spot must reach update so that it can begin going.
 func (v *castView) leaving() bool {
-	return slices.ContainsFunc(v.actors, func(a *castActor) bool { return a.going && a.spot.Who == "old_keeper" })
+	return slices.ContainsFunc(v.actors, func(a *castActor) bool { return a.spot.Who == "old_keeper" })
 }
 
 // look has it look at the keeper, when the keeper is near.
