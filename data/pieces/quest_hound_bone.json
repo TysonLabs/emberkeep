@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "quest_hound_bone",
+  "size": [20, 5, 9],
+  "anchor": [10, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fffdf5"},
+    {"key": "b", "colour": "#fff4dc"}
+  ],
+  "layers": [
+    ["....................", "....................", "..aa............aa..", "..aa............aa..", "....................", "..aa............aa..", "..aa............aa..", "..aa............aa..", "...................."],
+    ["....................", ".aaaa..........aaaa.", ".aaaa..........aaaa.", ".aaaabbbbbbbbbbaaaa.", "..aabbbbbbbbbbbbaa..", ".aaaabbbbbbbbbbaaaa.", ".aaaa..........aaaa.", ".aaaa..........aaaa.", "..aa............aa.."],
+    ["..aa............aa..", ".aaaa..........aaaa.", "aaaaaa........aaaaaa", ".aaaabbbbbbbbbbaaaa.", ".aaaabbbbbbbbbbaaaa.", ".aaaabbbbbbbbbbaaaa.", "aaaaaa........aaaaaa", ".aaaa..........aaaa.", "..aa............aa.."],
+    ["....................", ".aaaa..........aaaa.", ".aaaa..........aaaa.", ".aaaabbbbbbbbbbaaaa.", "..aabbbbbbbbbbbbaa..", ".aaaabbbbbbbbbbaaaa.", ".aaaa..........aaaa.", ".aaaa..........aaaa.", "..aa............aa.."],
+    ["....................", "....................", "..aa............aa..", "..aa............aa..", "....................", "..aa............aa..", "..aa............aa..", "..aa............aa..", "...................."]
+  ]
+}

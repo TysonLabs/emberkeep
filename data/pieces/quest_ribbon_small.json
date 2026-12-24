@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "quest_ribbon_small",
+  "size": [9, 14, 3],
+  "anchor": [4, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3e66a0"},
+    {"key": "b", "colour": "#f6d98a"},
+    {"key": "c", "colour": "#2b4672"}
+  ],
+  "layers": [
+    [".ccc.ccc.", ".........", "........."],
+    [".ccc.ccc.", ".........", "........."],
+    [".ccc.ccc.", ".........", "........."],
+    [".ccc.ccc.", ".........", "........."],
+    [".ccc.ccc.", ".........", "........."],
+    [".caaaaac.", "..aaaaa..", "........."],
+    [".aaaaaaa.", ".aaabaaa.", "....b...."],
+    ["aaaaaaaaa", "aabbbbbaa", "..bbbbb.."],
+    ["aaaaaaaaa", "aabbbbbaa", "..bbbbb.."],
+    ["aaaaaaaaa", "abbbbbbba", ".bbbbbbb."],
+    ["aaaaaaaaa", "aabbbbbaa", "..bbbbb.."],
+    ["aaaaaaaaa", "aabbbbbaa", "..bbbbb.."],
+    [".aaaaaaa.", ".aaabaaa.", "....b...."],
+    ["..aaaaa..", "..aaaaa..", "........."]
+  ]
+}

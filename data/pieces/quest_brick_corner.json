@@ -1,0 +1,31 @@
+{
+  "$schema_version": 1,
+  "name": "quest_brick_corner",
+  "size": [18, 18, 12],
+  "anchor": [9, 9, 6],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#b99a78"},
+    {"key": "b", "colour": "#bdb9ae"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "baaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "aaaaaaaaabbbbbbbbb", "baaaaaaaabbbbbbbbb"],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "aaaaaaaaa.........", "baaaaaaaa........."],
+    ["bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb.........", "bbbbbbbbb........."]
+  ]
+}

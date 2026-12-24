@@ -1,0 +1,37 @@
+{
+  "$schema_version": 1,
+  "name": "quest_sprout_girl",
+  "size": [16, 20, 14],
+  "anchor": [8, 0, 7],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#9ccb62"},
+    {"key": "b", "colour": "#80542e"},
+    {"key": "c", "colour": "#9f88c0"},
+    {"key": "d", "colour": "#2a2230"},
+    {"key": "e", "colour": "#5e9440", "sway": true},
+    {"key": "f", "colour": "#3c6e33"}
+  ],
+  "layers": [
+    ["................", "................", "................", "................", "................", "...bbbb..bbbb...", "...bbbb..bbbb...", "...bbbb..bbbb...", "...bbbb..bbbb...", "...bbbb..bbbb...", "................", "................", "................", "................"],
+    ["................", "................", "....aaaaaaaa....", "...aaaaaaaaaa...", "...aaaaaaaaaa...", "...bbbbaabbbb...", "...bbbbaabbbb...", "...bbbbaabbbb...", "...bbbbaabbbb...", "...bbbbaabbbb...", "................", "................", "................", "................"],
+    [".....aaaaaa.....", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", ".....aaaaaa.....", "................", "................"],
+    ["...aaaaaaaaaa...", "..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "...aaaaaaaaaa...", "................", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "................", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "................", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", ".......ddd......", ".......ddd......"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "................", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "................", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaddaaaddaaa.", "..aaaddaaaddaa..", ".....dd...dd....", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaddaaaddaaa.", "..aaaddaaaddaa..", ".....dd...dd....", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaddaaaddaaa.", "..aaaddaaaddaa..", ".....dd...dd....", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "................", "................"],
+    ["..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "................", "................"],
+    ["....aaaaaaaa....", "..aaaaaaaaaaaa..", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", "..aaaaaaaaaaaa..", "....aaaaaaaa....", "................", "................"],
+    ["................", "....aaaaaaaa....", "...aaaaaaaaaa...", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaffaaaaa..", "..aaaaaffaaaaa..", "..accccaacccca..", "..accccaacccca..", "...aaaaaaaaaa...", "....aaaaaaaa....", "................", "................", "................"],
+    ["................", "................", "................", "................", "................", ".......ff.......", ".......ff.......", "...cccc..cccc...", "...cccc..cccc...", "................", "................", "................", "................", "................"],
+    ["................", "................", "................", "................", "................", "....eeeff.......", "....eeeff.......", "...cccc..cccc...", "...cccc..cccc...", "................", "................", "................", "................", "................"],
+    ["................", "................", "................", "................", ".....e..........", "....eeeeeeee....", "....eeeeeeee....", "...cccc..cccc...", "...cccc..cccc...", "................", "................", "................", "................", "................"],
+    ["................", "................", "................", "................", "................", "........eeeee...", "........eeeee...", "................", "................", "................", "................", "................", "................", "................"]
+  ]
+}

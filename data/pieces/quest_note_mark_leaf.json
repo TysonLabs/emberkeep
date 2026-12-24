@@ -1,0 +1,20 @@
+{
+  "$schema_version": 1,
+  "name": "quest_note_mark_leaf",
+  "size": [5, 6, 1],
+  "anchor": [2, 3, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5e9440"},
+    {"key": "b", "colour": "#9ccb62"},
+    {"key": "c", "colour": "#80542e"}
+  ],
+  "layers": [
+    ["c...."],
+    ["baa.."],
+    ["abaa."],
+    [".abaa"],
+    ["..aab"],
+    ["...aa"]
+  ]
+}

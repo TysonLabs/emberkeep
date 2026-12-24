@@ -1,0 +1,28 @@
+{
+  "$schema_version": 1,
+  "name": "quest_star_lit",
+  "size": [16, 15, 4],
+  "anchor": [8, 7, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff2c0", "glow": true},
+    {"key": "b", "colour": "#fffdf5"}
+  ],
+  "layers": [
+    ["...a........a...", "...a........a...", "...a........a...", "...a........a..."],
+    ["...aaa....aaa...", "...aaa....aaa...", "...aaa....aaa...", "...aaa....aaa..."],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", "...aaaaaaaaaa...", "...aaaaaaaaaa..."],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", "...aaaaaaaaaa...", "...aaaaaaaaaa..."],
+    ["....aaabbaaa....", "....aabbbbaa....", "....aabbbbaa....", "....aaabbaaa...."],
+    ["....aabbbbaa....", "....abbbbbba....", "....abbbbbba....", "....aabbbbaa...."],
+    ["...aabbbbbbaa...", "...aabbbbbbaa...", "...aabbbbbbaa...", "...aabbbbbbaa..."],
+    ["..aaabbbbbbaaa..", "..aaabbbbbbaaa..", "..aaabbbbbbaaa..", "..aaabbbbbbaaa.."],
+    [".aaaaabbbbaaaaa.", ".aaaabbbbbbaaaa.", ".aaaabbbbbbaaaa.", ".aaaaabbbbaaaaa."],
+    ["aaaaaaabbaaaaaaa", "aaaaaabbbbaaaaaa", "aaaaaabbbbaaaaaa", "aaaaaaabbaaaaaaa"],
+    ["....aaaaaaaa....", "....aaaaaaaa....", "....aaaaaaaa....", "....aaaaaaaa...."],
+    ["......aaaa......", "......aaaa......", "......aaaa......", "......aaaa......"],
+    ["......aaaa......", "......aaaa......", "......aaaa......", "......aaaa......"],
+    [".......aa.......", ".......aa.......", ".......aa.......", ".......aa......."],
+    [".......aa.......", ".......aa.......", ".......aa.......", ".......aa......."]
+  ]
+}

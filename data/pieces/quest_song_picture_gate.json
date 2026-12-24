@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "name": "quest_song_picture_gate",
+  "size": [24, 24, 3],
+  "anchor": [12, 12, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#232b4a"},
+    {"key": "b", "colour": "#ffd070", "glow": true},
+    {"key": "c", "colour": "#80542e"},
+    {"key": "d", "colour": "#9c9992"},
+    {"key": "e", "colour": "#2a2230"},
+    {"key": "f", "colour": "#d9a441"}
+  ],
+  "layers": [
+    [".bbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbb."],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b......................b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b......................b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddccccffeeffccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddccccffeeffccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddcccccceeccccccdd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddddccccccccccdddd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b..ddddccccccccccdddd..b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b....ddddccccccdddd....b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b....ddddccccccdddd....b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b......dddddddddd......b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b......dddddddddd......b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b......................b"],
+    ["baaaaaaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaaaaaab", "b......................b"],
+    [".bbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbb.", ".bbbbbbbbbbbbbbbbbbbbbb."]
+  ]
+}

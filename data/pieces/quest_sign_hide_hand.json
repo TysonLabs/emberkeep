@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "name": "quest_sign_hide_hand",
+  "size": [18, 26, 4],
+  "anchor": [9, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#80542e"},
+    {"key": "b", "colour": "#5c381f"},
+    {"key": "c", "colour": "#fff4dc"}
+  ],
+  "layers": [
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["..................", "........bb........", "........bb........", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".......ccccc......"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".......ccccc......"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "......ccccccc....."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "......cccccccc...."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".....ccccccc.c...."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".....c.c.c.c......"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".....c.c.c.c......"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".......c.c.c......"],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."],
+    ["aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaa", ".................."]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "name": "quest_date_stamp",
+  "size": [14, 18, 10],
+  "anchor": [7, 0, 5],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5c381f"},
+    {"key": "b", "colour": "#a8764a"},
+    {"key": "c", "colour": "#b5382f"},
+    {"key": "d", "colour": "#d9a441"},
+    {"key": "e", "colour": "#80542e"}
+  ],
+  "layers": [
+    ["..............", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".............."],
+    ["..............", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".cccccccccccc.", ".............."],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa"],
+    ["dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd", "dddddddddddddd"],
+    ["..............", "..............", "..............", "......ee......", ".....eeee.....", ".....eeee.....", "......ee......", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", "......ee......", ".....eeee.....", ".....eeee.....", "......ee......", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", "......ee......", ".....eeee.....", ".....eeee.....", "......ee......", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", "......ee......", ".....eeee.....", ".....eeee.....", "......ee......", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", "......ee......", ".....eeee.....", ".....eeee.....", "......ee......", "..............", "..............", ".............."],
+    ["..............", "..............", "..............", ".....bbbb.....", ".....bbbb.....", ".....bbbb.....", ".....bbbb.....", "..............", "..............", ".............."],
+    ["..............", "..............", ".....bbbb.....", "....bbbbbb....", "....bbbbbb....", "....bbbbbb....", "....bbbbbb....", ".....bbbb.....", "..............", ".............."],
+    ["..............", ".....bbbb.....", "....bbbbbb....", "...bbbbbbbb...", "...bbbbbbbb...", "...bbbbbbbb...", "...bbbbbbbb...", "....bbbbbb....", ".....bbbb.....", ".............."],
+    ["..............", ".....bbbb.....", "....bbbbbb....", "...bbbbbbbb...", "...bbbbbbbb...", "...bbbbbbbb...", "...bbbbbbbb...", "....bbbbbb....", ".....bbbb.....", ".............."],
+    ["..............", ".....bbbb.....", "....bbbbbb....", "...bbbbbbbb...", "...bbbbbbbb...", "...bbbbbbbb...", "...bbbbbbbb...", "....bbbbbb....", ".....bbbb.....", ".............."],
+    ["..............", "..............", ".....bbbb.....", "....bbbbbb....", "....bbbbbb....", "....bbbbbb....", "....bbbbbb....", ".....bbbb.....", "..............", ".............."],
+    ["..............", "..............", "..............", ".....bbbb.....", ".....bbbb.....", ".....bbbb.....", ".....bbbb.....", "..............", "..............", ".............."]
+  ]
+}

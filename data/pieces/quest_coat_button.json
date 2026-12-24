@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "quest_coat_button",
+  "size": [16, 16, 4],
+  "anchor": [8, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#6a4c86"},
+    {"key": "b", "colour": "#9f88c0"}
+  ],
+  "layers": [
+    [".....aaaaaa.....", ".....aaaaaa.....", ".....aaaaaa.....", ".....bbbbbb....."],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", "...aaaaaaaaaa...", "...bbbbbbbbbb..."],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..bbbb....bbbb.."],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".bbb........bbb."],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".bb..........bb."],
+    ["aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "bbb..........bbb"],
+    ["aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "bb............bb"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "bb............bb"],
+    ["aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "bb............bb"],
+    ["aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "bb............bb"],
+    ["aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "aaaaa..aa..aaaaa", "bbb..........bbb"],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".bb..........bb."],
+    [".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaa.", ".bbb........bbb."],
+    ["..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..aaaaaaaaaaaa..", "..bbbb....bbbb.."],
+    ["...aaaaaaaaaa...", "...aaaaaaaaaa...", "...aaaaaaaaaa...", "...bbbbbbbbbb..."],
+    [".....aaaaaa.....", ".....aaaaaa.....", ".....aaaaaa.....", ".....bbbbbb....."]
+  ]
+}

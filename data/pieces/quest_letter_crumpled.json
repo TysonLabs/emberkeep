@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "quest_letter_crumpled",
+  "size": [14, 10, 10],
+  "anchor": [7, 0, 5],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#efe0bc"},
+    {"key": "b", "colour": "#cbb488"},
+    {"key": "c", "colour": "#fff4dc"}
+  ],
+  "layers": [
+    ["..............", "..............", "..............", "....aaaa......", "...aaaaaa.....", "...aaaaaa.....", "....aaaa......", "..............", "..............", ".............."],
+    ["..............", "....aaaa......", "...aaaaaa.....", "..aaaaaaaa....", "..aaaaaaaa....", "..aaaaaaaa....", "..aaaaaaaa....", "...aaaaaa.....", "....aaaa......", ".............."],
+    [".....aa.......", "...aaaaaa.....", "..aaaaaaaa....", ".aaaaaaaaaa...", ".aaaaaaaaaa...", ".aaaaaaaaaa...", ".aaaaaaaaaa...", "..aaaaaaaa....", "...aaaaaa.....", ".....aa......."],
+    ["...aaaaaa.....", "..aaaaaaaa....", ".aaaaaaaaaa...", ".aaaaaaaaaa...", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", ".aaaaaaaaaa...", ".aaaaaaaaaa...", "..aaaaaaab....", "...abbbaa....."],
+    ["...aaaaaa.....", ".aaaaaaaaaa...", ".aaaaaaaaaa...", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", ".aaaaaaaaaa...", ".aaabbaaaaa...", "...abbaaa....."],
+    ["...aaaaaa.....", ".aaaaaaaaaa...", ".aaaaaaaaaa...", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", ".aaaaaaaaaa...", ".abbbbaaaaa...", "...bbbaaa....."],
+    ["...aaaaaa.....", "..aaaaaaaa....", ".aaaaaaaaaa...", ".aaaaaaaaaa...", "aaaaaaaaaaaa..", "aaaaaaaaaaaa..", ".aaaaaaaaaa...", ".bbbaaaaaaa...", "..bbbaaaaa....", "...aaaaaa....."],
+    [".....aa.......", "...aaaaaa.....", "..aaaaaaaa....", ".aaaaaaaaaa...", ".aaaaaaaaaa...", ".aaaaaaaaacccc", ".aaaaaaaabcccc", "..baaaaaaacccc", "...aaaaaa.....", ".....aa......."],
+    ["..............", "....aaaa......", "...aaaaaa.....", "..aaaaaaaa....", "..aaaaaaaa....", "..aaaaaabbcccc", "..aaaaaabbcccc", "...aaaaaa.cccc", "....aaaa......", ".............."],
+    ["..............", "..............", "..............", "....aaaa......", "...aaaaaa.....", "...aaaaab.....", "....aaaa......", "..............", "..............", ".............."]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema_version": 1,
+  "name": "quest_bunting_flags",
+  "size": [64, 18, 2],
+  "anchor": [32, 17, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ddbb62"},
+    {"key": "b", "colour": "#fff4dc"},
+    {"key": "c", "colour": "#f6d98a"},
+    {"key": "d", "colour": "#d8675a"},
+    {"key": "e", "colour": "#79a5d6"},
+    {"key": "f", "colour": "#9ccb62"},
+    {"key": "g", "colour": "#9f88c0"}
+  ],
+  "layers": [
+    ["..........................b..........f..........................", "..........................b..........f.........................."],
+    ["...............e..........b..........f..........g...............", "...............e..........b..........f..........g..............."],
+    ["...............e.........bbb........fff.........g...............", "...............e.........bbb........fff.........g..............."],
+    ["...............ee........bbb........fff........gg...............", "...............ee........bbb........fff........gg..............."],
+    ["....d.........eee.......bbbbb......fffff.......ggg.........c....", "....d.........eee.......bbbbb......fffff.......ggg.........c...."],
+    ["....d.........eeee......bbbbb......fffff......gggg.........c....", "....d.........eeee......bbbbb......fffff......gggg.........c...."],
+    ["....dd.......eeeee.....bbbbbbb....fffffff.....ggggg.......cc....", "....dd.......eeeee.....bbbbbbb....fffffff.....ggggg.......cc...."],
+    ["...ddd.......eeeeee....bbbbbbb....fffffff....gggggg.......ccc...", "...ddd.......eeeeee....bbbbbbb....fffffff....gggggg.......ccc..."],
+    ["...dddd.....eeeeeee...bbbbbbbbb..fffffffff...ggggggg.....cccc...", "...dddd.....eeeeeee...bbbbbbbbb..fffffffff...ggggggg.....cccc..."],
+    ["..dddddd....eeeeeeee..bbbbbbbbb..fffffffff..gggggggg....cccccc..", "..dddddd....eeeeeeee..bbbbbbbbb..fffffffff..gggggggg....cccccc.."],
+    ["..dddddd...eeeeeeeee..bbbbbbbbb..fffffffff..ggggggggg...cccccc..", "..dddddd...eeeeeeeee..bbbbbbbbb..fffffffff..ggggggggg...cccccc.."],
+    [".dddddddd..eeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaggggggggg..cccccccc.", ".dddddddd..eeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaggggggggg..cccccccc."],
+    [".dddddddd..eeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaagggg..cccccccc.", ".dddddddd..eeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaagggg..cccccccc."],
+    ["ddddddddd..aaaaaaaaa........................aaaaaaaaa..ccccccccc", "ddddddddd..aaaaaaaaa........................aaaaaaaaa..ccccccccc"],
+    ["dddddddaaaaaaaa..................................aaaaaaaaccccccc", "dddddddaaaaaaaa..................................aaaaaaaaccccccc"],
+    ["ddddaaaaaaa..........................................aaaaaaacccc", "ddddaaaaaaa..........................................aaaaaaacccc"],
+    ["aaaaaaa..................................................aaaaaaa", "aaaaaaa..................................................aaaaaaa"],
+    ["aaaa........................................................aaaa", "aaaa........................................................aaaa"]
+  ]
+}
