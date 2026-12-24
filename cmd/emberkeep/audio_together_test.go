@@ -76,7 +76,7 @@ func TestAMixIsHeard(t *testing.T) {
 // lantern that has them lit.
 func TestThePanesRing(t *testing.T) {
 	g := fighter()
-	h, frame := listening(t, g)
+	h, _ := listening(t, g)
 	light := func(full float64) { g.hear([]proto.Event{proto.Lantern{Full: full, At: g.sclock.server(g.now())}}) }
 	light(0.6)
 	heardOnly(t, h, "coming to one that is half full")
@@ -91,7 +91,7 @@ func TestThePanesRing(t *testing.T) {
 
 	// A lesson's first pane comes with no word before it.
 	g = fighter()
-	h, frame = listening(t, g)
+	h, frame := listening(t, g)
 	for range 20 {
 		frame(0.1)
 	}
@@ -158,7 +158,7 @@ func TestTheOldKeeperIsHeard(t *testing.T) {
 
 	// Somebody who comes now is told how far he is, and hears none of it.
 	g = fighter()
-	h, frame = listening(t, g)
+	h, _ = listening(t, g)
 	leaves.From = now() - 1
 	g.hear([]proto.Event{leaves})
 	heardOnly(t, h, "coming in the middle")
@@ -166,7 +166,6 @@ func TestTheOldKeeperIsHeard(t *testing.T) {
 	leaves.From = now()
 	g.hear([]proto.Event{leaves})
 	heardOnly(t, h, "told on the way in")
-	_ = frame
 }
 
 // An Echo is heard at its funny moment, by everyone near, and not when it is
