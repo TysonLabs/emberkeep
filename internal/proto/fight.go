@@ -31,7 +31,9 @@ type Holding struct {
 }
 
 // SpotMoved says where a Spot that travels is now, for one whose way is not
-// told by its Vel and Follow.
+// told by its Vel and Follow: it drifts after an enemy, it crawled against
+// a wall, or the player it went with is down or gone. It ends the Vel, the
+// Follow and the Chase of the Spot.
 type SpotMoved struct {
 	ID   int
 	Pos  [3]float64
@@ -65,7 +67,11 @@ const (
 )
 
 // ShotTurned says that a Shot goes on another way, from Pos at At: as a new
-// Shot with the same ID.
+// Shot with the same ID. It comes in place of a ShotEnded. One that returns
+// flies at Speed to where its thrower is now, through everything, until a
+// ShotTurned with ShotCaught. One that sticks stays in Thing, or at Pos,
+// until it is called home (ShotReturns) or a ShotEnded says it is gone. Only
+// ID, How, Thing, Pos and At mean something for ShotSticks and ShotCaught.
 type ShotTurned struct {
 	ID, How int
 	Thing   int // what it hopped from or sticks in, 0 for none
@@ -78,12 +84,15 @@ type ShotTurned struct {
 
 // LobStopped says that a creature's lobbed seed (WindUp.Lob) was stopped in
 // the air at Pos: its attack lands nothing. With Back it flies back to the
-// creature.
+// creature, as a Shot of its own. Ground is the middle of the ground it was
+// thrown at, as the At of its WindUp: the others of the same attack still
+// land. With the last of them stopped a Cancelled comes too.
 type LobStopped struct {
 	Thing, By int
 	Back      bool
 	Pos       [3]float64
 	At        float64
+	Ground    [3]float64
 }
 
 // The states of Status.
@@ -99,7 +108,8 @@ const (
 	StatusHidden   = 8 // of a keeper: creatures do not see them
 	StatusHaste    = 9 // of a keeper: they walk faster
 	StatusSafe     = 10
-	Statuses       = 11
+	StatusKeeps    = 11 // of a keeper: Amount caught shots go with their next basic attack; Until is always 0, and Amount 0 is none
+	Statuses       = 12
 )
 
 // Status says that a keeper or a creature is in a state until Until, or
@@ -111,6 +121,7 @@ type Status struct {
 	By         int     // the player whose skill it is
 	Amount     float64 // how much: a speed's factor; 0 where there is none
 	Until      float64
+	At         float64 // when it was told
 }
 
 // How a Shoved moves.
@@ -149,10 +160,10 @@ type Laid struct {
 	What        int
 	Type        progress.Type
 	Skill       int
-	Twist       int // as in Spot
-	Pos         [3]float64
+	Twist       int        // as in Spot
+	Pos         [3]float64 // the middle of its ground
 	Yaw         float64
-	Size        [3]float64 // wide, high and deep, in blocks
+	Size        [3]float64 // wide (across Yaw), high and deep (along it), in blocks; a pillar's width is across its circle
 	Count       int        // how many Touches are left, 0 for any
 	From, Until float64
 }

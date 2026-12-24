@@ -38,7 +38,7 @@ func (a *Animal) listen(dt float64) (ok bool) {
 	a.Yaw = turnTo(a.Yaw, math.Atan2(a.to[2]-a.Pos[2], a.to[0]-a.Pos[0]), 4*dt)
 	a.Pos[1] += (a.ground - a.Pos[1]) * math.Min(1, 14*dt)
 	a.hop, a.lift = 0, 0
-	a.Legs += (0.9 - a.Legs) * share // its front legs before it, its back legs under it
+	a.Legs += (-sitTilt - a.Legs) * share // its front legs upright, its back legs folded under it
 	a.Pitch += (sitTilt - a.Pitch) * share
 	a.Head = 0.12 * math.Sin(a.Clock*2.2)
 	a.Tail = 0.2 * math.Sin(a.Clock*1.1)

@@ -122,10 +122,13 @@ func (s *Server) spotStates(g *spot, at float64) {
 				continue
 			}
 			if sp.Haste != nil {
-				giveHaste(o, sp.Haste, at)
+				s.giveHaste(o, g.by, sp.Haste, at)
 			}
 			if sp.Hide > 0 {
-				o.parts.hiddenUntil = max(o.parts.hiddenUntil, at+sp.Hide)
+				if until := at + sp.Hide; until > o.parts.hiddenUntil {
+					o.parts.hiddenUntil = until
+					s.status(o, proto.StatusHidden, g.by.number, 0, until)
+				}
 			}
 		}
 	}
@@ -149,28 +152,34 @@ func (s *Server) spotStates(g *spot, at float64) {
 		if sp.Wander > 0 && !t.steady() {
 			s.interrupt(t, at)
 			t.parts.wanderUntil = max(t.parts.wanderUntil, at+sp.Wander)
+			s.thingStatus(t, proto.StatusWander, g.by.number, 0, t.parts.wanderUntil)
 		}
 		if sl := sp.Sleep; sl != nil {
 			k := &t.parts
 			k.sleepFrom, k.drowsy = at+sl.Drowsy, sl.Slow
-			k.sleepUntil = k.sleepFrom + sl.Seconds
+			k.sleepUntil, k.sleepBy = k.sleepFrom+sl.Seconds, g.by.number
+			s.thingStatus(t, proto.StatusDrowsy, k.sleepBy, k.drowsy, s.drowsyUntil(t))
 		}
 	}
 }
 
 // giveHaste makes a player run faster from a moment. A faster haste they
-// still have stays, with the longer time.
-func giveHaste(p *player, h *combat.Haste, at float64) {
+// still have stays, with the longer time. by is whose skill it is.
+func (s *Server) giveHaste(p, by *player, h *combat.Haste, at float64) {
 	k := &p.parts
+	was, until := k.haste, k.hasteUntil
 	if at >= k.hasteUntil {
 		k.haste = 0
 	}
 	k.haste = max(k.haste, h.Share)
 	k.hasteUntil = max(k.hasteUntil, at+h.Seconds)
+	if k.haste != was || k.hasteUntil != until {
+		s.status(p, proto.StatusHaste, by.number, k.haste, k.hasteUntil)
+	}
 }
 
 // hasteOf gives how many times their speed a player runs at a moment. The
-// player's game moves the body, and no event tells it of a haste yet.
+// player's game moves the body, and is told the same (Status).
 func (p *player) hasteOf(at float64) float64 {
 	if at < p.parts.hasteUntil && !p.down {
 		return p.parts.haste

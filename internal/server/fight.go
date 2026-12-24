@@ -148,11 +148,10 @@ func (s *Server) meet(p *player) {
 		// quest's to those in its fight (#462).
 		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil && t.run.quest == nil) {
 			p.out = append(p.out, t.said())
-			if s.now < t.pinUntil {
-				p.out = append(p.out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
-			}
+			p.out = append(p.out, s.thingStates(t)...)
 		}
 	}
+	s.tellStanding(p)
 }
 
 // tellStates gives dst the timed combat states src has now. Their original
@@ -164,6 +163,7 @@ func (s *Server) tellStates(dst, src *player) {
 	if src.ward > 0 && s.now < src.wardUntil {
 		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
 	}
+	dst.out = append(dst.out, s.partStates(src)...) // #480
 }
 
 // stance takes a player's weapon out, or puts it away.
@@ -258,7 +258,7 @@ func (s *Server) dropBlows(p *player) {
 	s.lower(p)
 	if p.down {
 		s.unward(p)
-		p.parts = keeperParts{} // and what the shared parts gave them (#480)
+		s.fallen(p) // and what the shared parts gave them (#480)
 	}
 }
 

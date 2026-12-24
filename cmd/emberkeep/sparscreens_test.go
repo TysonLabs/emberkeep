@@ -382,7 +382,7 @@ func TestADownedPlayerStaysAndGetsUpWhereTheServerSays(t *testing.T) {
 		t.Fatalf("downed: %v, free %v, health %d", g.downed(), g.free(), g.vitals.health)
 	}
 	in := g.held(physics.Input{Forward: 1, Right: 1, Jump: true, Roll: true, Sprint: true, Yaw: 2})
-	if in != (physics.Input{Yaw: 2}) {
+	if !reflect.DeepEqual(in, physics.Input{Yaw: 2}) {
 		t.Errorf("a downed body takes %+v", in)
 	}
 	if a := upLook(g.now()+0.2, g.spar.downAt, g.spar.upAt); a != 1 {

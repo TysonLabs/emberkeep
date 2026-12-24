@@ -14,9 +14,7 @@ import (
 // their turn in each Tick, and the parts of spots, waves and stars; the
 // others are in parts_shots.go, parts_states.go and parts_solids.go.
 //
-// Games are told of a part only where an event of today says it (a Spot, a
-// Shot, a ThingMoved, a Cancelled); docs/skills.md lists what needs more.
-// Protocol 29 has the messages for it (proto's fight.go), not sent yet.
+// What the games are told of them is in parts_told.go.
 
 // parts is what the shared parts keep on the server. None of it is saved.
 type parts struct {
@@ -25,8 +23,9 @@ type parts struct {
 	marks   []*mark
 	parries []*parry
 	solids  []*solid
-	flights []*shot // shots that start while the shots fly: a hop, a way home
-	at      float64 // the time the thrown shots of enemies were followed to
+	flights []*shot  // shots that start while the shots fly: a hop, a way home
+	shown   []*shown // the Spots the games were told of (parts_told.go)
+	at      float64  // the time the thrown shots of enemies were followed to
 }
 
 // keeperParts is what the shared parts keep of a keeper.
@@ -36,6 +35,7 @@ type keeperParts struct {
 	caught            int     // the thrown shots they keep, and the harm of each
 	caughtHarm        int
 	stars             [][3]float64 // Join the Stars: those down, of skill starsOf, until starsUntil
+	starIDs           []int        // their Spots
 	starsOf           int
 	starsUntil        float64
 }
@@ -47,6 +47,8 @@ type thingParts struct {
 	// It is drowsy, at drowsy of its speed, until sleepFrom, and sleeps
 	// from then until sleepUntil.
 	sleepFrom, sleepUntil, drowsy float64
+	sleepBy                       int       // the player whose Lullaby it is
+	sleepTold                     bool      // the games were told it sleeps
 	beside                        []*player // who stands against it while it is drowsy or asleep
 }
 
@@ -74,6 +76,7 @@ type sweep struct {
 
 // parry is a fan before a keeper that no enemy's thrown shot passes.
 type parry struct {
+	id          int // its Spot's
 	in          int
 	by          *player
 	def         *combat.Parry
@@ -98,8 +101,16 @@ func (s *Server) tickParts() {
 		d.do()
 	}
 	ps.waves = keepIf(ps.waves, s.moveWave)
-	ps.marks = keepIf(ps.marks, s.holdMark)
+	ps.marks = keepIf(ps.marks, func(m *mark) bool {
+		stays := s.holdMark(m)
+		if !stays {
+			s.unmark(m)
+		}
+		return stays
+	})
 	s.meetLobs()
+	s.tellSleep()
+	ps.shown = keepIf(ps.shown, func(w *shown) bool { return w.spot.Until > s.now })
 	ps.parries = keepIf(ps.parries, func(y *parry) bool { return y.until > s.now })
 	ps.solids = keepIf(ps.solids, func(o *solid) bool { return o.until > s.now })
 	ps.at = s.now
@@ -123,10 +134,24 @@ func (s *Server) dropParts(p *player) {
 	ps := &s.parts
 	ps.waves = keepIf(ps.waves, func(w *sweep) bool { return w.by != p })
 	ps.dues = keepIf(ps.dues, func(d due) bool { return d.by != p })
-	ps.marks = keepIf(ps.marks, func(m *mark) bool { return m.by != p })
-	ps.parries = keepIf(ps.parries, func(y *parry) bool { return y.by != p })
-	ps.solids = keepIf(ps.solids, func(o *solid) bool { return o.by != p })
-	p.parts = keeperParts{}
+	ps.marks = keepIf(ps.marks, func(m *mark) bool {
+		if m.by == p {
+			s.unmark(m)
+		}
+		return m.by != p
+	})
+	ps.solids = keepIf(ps.solids, func(o *solid) bool {
+		if o.by == p {
+			s.tellIn(o.in, nil, proto.LaidGone{ID: o.said.ID, At: s.now})
+		}
+		return o.by != p
+	})
+	s.fallen(p)
+	for _, w := range ps.shown {
+		if w.by == p {
+			s.endShown(w.spot.ID, s.now)
+		}
+	}
 }
 
 // hitPart does the hit of a blow whose skill is one of the parts that are
@@ -135,9 +160,9 @@ func (s *Server) hitPart(p *player, b blow) bool {
 	k := b.skill
 	switch {
 	case k.Wave != nil:
-		s.sendWave(p, b.family, b.n, k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
+		s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
 	case k.Parry != nil:
-		s.parts.parries = append(s.parts.parries, &parry{in: p.in, by: p, def: k.Parry, family: b.family, n: b.n, from: b.lands, until: b.lands + k.Parry.Seconds})
+		s.startParry(p, b)
 	case k.Raise != nil:
 		s.raiseSolid(p, b)
 	case k.Stars != nil:
@@ -148,6 +173,21 @@ func (s *Server) hitPart(p *player, b blow) bool {
 		return false
 	}
 	return true
+}
+
+// startParry puts a parry up, and shows it as a fan that turns with its
+// user, or as a circle when it is all round.
+func (s *Server) startParry(p *player, b blow) {
+	def := b.skill.Parry
+	y := &parry{in: p.in, by: p, def: def, family: b.family, n: b.n, from: b.lands, until: b.lands + def.Seconds}
+	area := combat.Area{Form: combat.Sector, At: p.pos, Radius: def.Radius, Arc: def.Arc, Facing: p.yaw}
+	if def.Arc >= 2*math.Pi-1e-6 {
+		area = combat.Area{Form: combat.Circle, At: p.pos, Radius: def.Radius}
+	}
+	e := areaSpot(p, b.family, b.n, twistLook(b.skill), area, y.from, y.until)
+	e.Follow = p.number
+	y.id = s.tellSpot(p.in, p, e)
+	s.parts.parries = append(s.parts.parries, y)
 }
 
 // strikeArea takes harm from every enemy a player may hurt on some ground
@@ -174,34 +214,23 @@ func (s *Server) strikeArea(p *player, area combat.Area, harm int, at float64, c
 	}
 }
 
-// showArea tells a world of the ground of a player's skill that does
-// nothing more by itself, as a Spot with Patch.
-func (s *Server) showArea(in int, p *player, f progress.Type, n int, a combat.Area, from, until float64) {
-	e := proto.Spot{Who: p.number, Family: f, Skill: n, At: a.At, Radius: a.Radius, From: from, Until: until, Patch: true, Twist: twistLook(s.held(p).Pick(n))}
-	if a.Form == combat.Strip {
-		e.Length, e.Width, e.Yaw, e.Radius = a.Length, a.Width, a.Facing, 0
-	}
-	s.lastID++
-	e.ID = s.lastID
-	s.tellIn(in, nil, e)
-}
-
 // moveSpot moves a spot that follows (combat.Follow) on to a moment: to
-// its user while they are up in its world, towards the nearest enemy, or
-// on along its way until a solid block.
+// its user until they go down or leave its world, towards the nearest
+// enemy, or on along its way until a solid block.
 func (s *Server) moveSpot(g *spot, to float64) {
 	f := g.skill.Spot.Follow
 	dt := to - max(g.moved, g.from)
 	g.moved = to
-	if f == nil {
+	if f == nil || g.rests {
 		return
 	}
 	switch f.Who {
 	case combat.FollowUser:
 		if g.by.here && g.by.in == g.in && !g.by.down {
 			g.at = g.by.pos
+		} else {
+			s.restSpot(g, to)
 		}
-		return
 	case combat.FollowEnemy:
 		var near *thing
 		for _, t := range s.things {
@@ -210,28 +239,33 @@ func (s *Server) moveSpot(g *spot, to float64) {
 			}
 		}
 		if near == nil || !(dt > 0) {
-			return
+			break
 		}
 		if d := flat(near.pos, g.at); d > 1e-9 {
 			k := min(1, f.Speed*dt/d)
 			s.slideSpot(g, (near.pos[0]-g.at[0])*k, (near.pos[2]-g.at[2])*k)
 		}
+		s.tellDrift(g, to)
 	case combat.FollowWay:
 		if dt > 0 {
 			sin, cos := math.Sincos(g.way)
-			s.slideSpot(g, cos*f.Speed*dt, sin*f.Speed*dt)
+			if !s.slideSpot(g, cos*f.Speed*dt, sin*f.Speed*dt) {
+				s.restSpot(g, to)
+			}
 		}
 	}
 }
 
 // slideSpot moves a spot along the ground, unless a solid block is in the
-// way at the height of a body's middle.
-func (s *Server) slideSpot(g *spot, dx, dz float64) {
+// way at the height of a body's middle, and says whether it moved.
+func (s *Server) slideSpot(g *spot, dx, dz float64) bool {
 	from := [3]float64{g.at[0], g.at[1] + shotRise, g.at[2]}
 	to := [3]float64{from[0] + dx, from[1], from[2] + dz}
-	if _, _, blocked := solidBetween(s.blocksOf(g.in), from, to); !blocked {
+	_, _, blocked := solidBetween(s.blocksOf(g.in), from, to)
+	if !blocked {
 		g.at[0], g.at[2] = to[0], to[2]
 	}
+	return !blocked
 }
 
 // endSpot is what a spot does as it ends (combat.End): a heal, a harm, or
@@ -242,7 +276,7 @@ func (s *Server) endSpot(g *spot) {
 		return
 	}
 	if e.Wave != nil {
-		s.sendWave(g.by, g.family, g.n, e.Wave, e.Harm, proto.CauseSpot, e.Knock, 0, g.at, g.yaw, g.until)
+		s.sendWave(g.by, g.family, g.n, twistLook(g.skill), e.Wave, e.Harm, proto.CauseSpot, e.Knock, 0, g.at, g.yaw, g.until)
 		return
 	}
 	area := g.area()
@@ -257,7 +291,7 @@ func (s *Server) endSpot(g *spot) {
 		}
 		return // each heal is told by its Mended
 	}
-	s.showArea(g.in, g.by, g.family, g.n, area, g.until, g.until+burstShown)
+	s.showArea(g.in, g.by, g.family, g.n, twistLook(g.skill), area, g.until, g.until+burstShown)
 	s.strikeArea(g.by, area, e.Harm, g.until, proto.CauseSpot, func(t *thing) {
 		if e.Knock > 0 {
 			s.shove(t, g.at, e.Knock)
@@ -268,10 +302,10 @@ func (s *Server) endSpot(g *spot) {
 // sendWave starts a travelling shape from a place, the way yaw faces. A
 // strip goes no farther than the first solid block on its middle line.
 // The whole ground it will pass is told at its start, as a Spot with
-// Patch.
-func (s *Server) sendWave(p *player, f progress.Type, n int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
+// Patch and Thick.
+func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
 	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
-	area := combat.Area{Form: combat.Circle, At: at, Radius: w.To}
+	area := combat.Area{Form: combat.Ring, At: at, Inner: w.From, Radius: w.To}
 	if !w.Ring() {
 		sin, cos := math.Sincos(yaw)
 		from := [3]float64{at[0], at[1] + shotRise, at[2]}
@@ -283,7 +317,9 @@ func (s *Server) sendWave(p *player, f progress.Type, n int, w *combat.Wave, har
 	if v.far-v.front < 0.1 {
 		return // a wall right in front of it
 	}
-	s.showArea(p.in, p, f, n, area, when, when+(v.far-v.front)/w.Speed)
+	e := areaSpot(p, f, n, look, area, when, when+(v.far-v.front)/w.Speed)
+	e.Thick = w.Thick
+	s.tellSpot(p.in, p, e)
 	s.parts.waves = append(s.parts.waves, v)
 }
 
@@ -345,9 +381,12 @@ const starShown = 0.5
 // the shape, and its harm comes Delay later. A star too long after the
 // first, or of another skill, starts a new shape.
 func (s *Server) putStar(p *player, b blow) {
-	st, k := b.skill.Stars, &p.parts
+	st, k, look := b.skill.Stars, &p.parts, twistLook(b.skill)
 	if len(k.stars) == 0 || k.starsOf != b.n || b.lands > k.starsUntil {
-		k.stars, k.starsOf, k.starsUntil = nil, b.n, b.lands+st.Seconds
+		for _, id := range k.starIDs {
+			s.endShown(id, b.lands)
+		}
+		k.stars, k.starIDs, k.starsOf, k.starsUntil = nil, nil, b.n, b.lands+st.Seconds
 	}
 	at := st.Place(k.stars, b.point)
 	k.stars = append(k.stars, at)
@@ -355,15 +394,20 @@ func (s *Server) putStar(p *player, b blow) {
 	if len(k.stars) < combat.StarCount {
 		when = k.starsUntil
 	}
-	s.showArea(p.in, p, b.family, b.n, combat.Area{Form: combat.Circle, At: at, Radius: starShown}, b.lands, when)
+	k.starIDs = append(k.starIDs, s.showArea(p.in, p, b.family, b.n, look, combat.Area{Form: combat.Circle, At: at, Radius: starShown}, b.lands, when))
 	if len(k.stars) < combat.StarCount {
 		return
 	}
 	area := combat.Area{Form: combat.Triangle, At: k.stars[0], B: [2]float64{k.stars[1][0], k.stars[1][2]}, C: [2]float64{at[0], at[2]}}
-	k.stars = nil
+	for _, id := range k.starIDs {
+		s.endShown(id, when)
+	}
+	k.stars, k.starIDs = nil, nil
 	in, harm := p.in, b.skill.Harm
+	s.showArea(in, p, b.family, b.n, look, area, b.lands, when)
 	s.parts.dues = append(s.parts.dues, due{by: p, at: when, do: func() {
 		if p.in == in {
+			s.showArea(in, p, b.family, b.n, look, area, when, when+burstShown)
 			s.strikeArea(p, area, harm, when, proto.CauseSpot, nil)
 		}
 	}})

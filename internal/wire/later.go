@@ -131,8 +131,12 @@ var later = kinds(
 	kind(tShotTurned, func(c *codec, m *proto.ShotTurned) {
 		c.int(&m.ID, &m.How, &m.Thing).place(&m.Pos).place(&m.Dir).real(&m.Speed, &m.Range, &m.At)
 	}),
-	kind(tLobStopped, func(c *codec, m *proto.LobStopped) { c.int(&m.Thing, &m.By).flag(&m.Back).place(&m.Pos).real(&m.At) }),
-	kind(tStatus, func(c *codec, m *proto.Status) { c.int(&m.Who, &m.Thing, &m.What, &m.By).real(&m.Amount, &m.Until) }),
+	kind(tLobStopped, func(c *codec, m *proto.LobStopped) {
+		c.int(&m.Thing, &m.By).flag(&m.Back).place(&m.Pos).real(&m.At).place(&m.Ground)
+	}),
+	kind(tStatus, func(c *codec, m *proto.Status) {
+		c.int(&m.Who, &m.Thing, &m.What, &m.By).real(&m.Amount, &m.Until, &m.At)
+	}),
 	kind(tShoved, func(c *codec, m *proto.Shoved) {
 		c.int(&m.Who, &m.Thing, &m.How).place(&m.To).real(&m.Rise, &m.From, &m.Until)
 	}),

@@ -10,7 +10,7 @@ import (
 
 // SkipToStep puts keeper who on step n, from 1, of a quest of book, as if
 // they had played there: every quest before it is done, with its Memories,
-// what it opens and its weapons, their level is high enough, and they stand
+// what it opens, its weapons and its keepsakes, their level is high enough, and they stand
 // where the step starts, when that is on the land. It is for playtests,
 // pictures and the robot player (#465), never for a request. The keeper must
 // be away: they hear all of it as they join, as anyone does who comes back
@@ -29,8 +29,15 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 	}
 	j := quest.Journal{}
 	unlock := func(id string) {
-		if t, ok := progress.TypeByID(id); ok {
-			p.char.Unlock(t)
+		t, ok := progress.TypeByID(id)
+		if !ok || !p.char.Unlock(t) {
+			return
+		}
+		// Its first weapon too, and in bare hands, as giveWeapon does (#466).
+		// Nothing is told: they are away.
+		p.kit, _ = p.kit.FirstWeapon(s.gearTuning(), t)
+		if !p.char.Hand.Built() {
+			p.char.Hand, p.kit = t, p.kit.HoldType(s.gearTuning(), t)
 		}
 	}
 	level := q.Needs.Level
@@ -46,6 +53,7 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 		level = max(level, o.Needs.Level)
 		unlock(o.Needs.Weapon)
 		unlock(o.Rewards.Weapon)
+		p.kit, _, _ = p.kit.GiveKeepsake(s.gearTuning(), o.Rewards.Keepsake)
 	}
 	p.char.Level = max(p.char.Level, min(level, progress.MaxLevel))
 	unlock(q.Needs.Weapon)

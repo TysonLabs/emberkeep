@@ -563,6 +563,7 @@ type game struct {
 	flights   map[int]*flight
 	spots     []proto.Spot
 	blowSpots []blowSpot
+	parts     partsSeen // the shared skill parts (parts.go, #480)
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
@@ -1019,6 +1020,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	if share := g.guardShare(); share > 0 && (in.AttackShare == 0 || share < in.AttackShare) {
 		in.AttackShare = share // and while the shield is raised (#371 S3)
 	}
+	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))
@@ -1049,9 +1051,11 @@ func (g *game) tick(in physics.Input) {
 	g.from = g.to
 	before, rolling := g.player.Pos, g.player.Rolling() > 0
 	if g.stepping.On() {
+		in.Hop = g.stepping.Hop() // a move that goes up (#480)
 		in.Push[0], in.Push[1] = g.stepping.Advance(physics.Tick)
 		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
 	}
+	in.Solids = g.solids() // the raised things a skill put up (#480)
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
@@ -2527,7 +2531,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
 				g.toggleGuide() // -workshop -demo shows the Guide at the workshop
 			}
-			if settled == screenshotFrames-1 && menuDemo != "" {
+			if settled == menuFrame(menuDemo) {
 				showMenu(g, menuDemo)
 				if menuDemo == "smalldone" {
 					sc.settle()

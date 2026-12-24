@@ -279,9 +279,7 @@ func (s *Server) setWatch(kw *keepWard, watch []*player) {
 		if !slices.Contains(kw.watch, p) {
 			for _, t := range r.foes {
 				p.out = append(p.out, t.said())
-				if s.now < t.pinUntil {
-					p.out = append(p.out, proto.Pinned{Thing: t.id, Until: t.pinUntil})
-				}
+				p.out = append(p.out, s.thingStates(t)...)
 			}
 		}
 	}

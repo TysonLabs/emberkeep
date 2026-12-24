@@ -130,9 +130,10 @@ func (g *game) wardLeft(who int, now float64) int {
 }
 
 // shownVitals gives the player's health as the HUD shows it, with their
-// ward now.
+// ward and the states the shared parts gave them now.
 func (g *game) shownVitals() vitals {
 	v := g.vitals
+	v.states = g.stateWords()
 	v.ward = g.wardLeft(me, g.sclock.server(g.now()))
 	return v
 }

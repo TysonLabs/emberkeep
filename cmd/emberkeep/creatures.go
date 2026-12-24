@@ -123,6 +123,16 @@ func stampOf(e proto.Event) (float64, bool) {
 		return e.At, true
 	case proto.Dodged:
 		return e.At, true
+	case proto.Status:
+		return e.At, true
+	case proto.SpotMoved:
+		return e.Time, true
+	case proto.ShotTurned:
+		return e.At, true
+	case proto.LobStopped:
+		return e.At, true
+	case proto.Laid:
+		return e.From, true
 	}
 	return 0, false
 }

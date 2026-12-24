@@ -477,6 +477,10 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - A move that goes up (`Input.Hop`, #480) throws the body so many blocks
   up from the ground. Until it lands, `Input.Push` moves it in the air
   too, with the drop measured from where it left the ground.
+- `Input.Haste` (#480) makes walking and sprinting faster, at most twice as
+  fast. `Input.Solids` are the short-lived solid things a skill raised
+  (`internal/physics/solid.go`): a body stops at one, steps up on one of a
+  block or less, stands on it, and is carried up as it rises.
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
@@ -2170,7 +2174,7 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   friend's blow from theirs (`other.twists`, from `Outfit`). A pick the
   data no longer offers counts as none, so taking a Twist out of the data
   never stops a world loading. `Skill.Twist` says which it is, for
-  `Shot.Twist` and `Spot.Twist`. See
+  `Shot.Twist`, `Spot.Twist` and `Laid.Twist`. See
   [Weapon skills](skills.md#twists-477).
 - **What levels give** (#367 part 1): `level_power` in progress.json.
   `Tuning.Harm(c, family)` is 1 + `weapon_harm` × (the family's level −
@@ -2276,7 +2280,7 @@ shared Dodge roll.
   are data in weapons.json (`internal/combat/parts.go`) and are played by
   `internal/server/parts*.go`: `Server.tickParts` runs after the burns and
   before the creatures think. [Weapon skills](skills.md), "Shared parts",
-  has the fields, the rules and what games are not told yet.
+  has the fields, the rules, and what a game is told and shows.
 
 - `proto.SetWeapon` changes the family in hand outside a fight
   (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's
@@ -2500,6 +2504,10 @@ pieces, materials, ember essence, fragments and embers
   kept or not: `Act` is the request, `Piece` what it made or changed,
   and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
   `PackFull`, `NotThat`, and `NotAgain` for a hearth already upgraded).
+  `NotThat` is also the answer for a weapon type not unlocked (#466,
+  `internal/server/unlock.go`). `UpgradePiece` renews a keepsake too: its
+  numbers go up to the best uncommon ones. What keepsakes do is in
+  `internal/server/charms.go` and `data/gear/keepsakes.json`.
   `UpgradeHearth` (`ActHearth`) spends one Spring Ember and raises the
   keeper's hearth (`Deeds.Hearth`) once; the server sends the new
   `Deeds` after its `Gear`. It also sends `Gear` on joining (then `Vitals`, as worn health raises the

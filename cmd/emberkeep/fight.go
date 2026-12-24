@@ -228,8 +228,8 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
 	}
 	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
-	if s.Spot != nil {
-		r.Point = g.spotAt(s.Spot.Range)
+	if most := s.Placed(); most > 0 {
+		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
 		g.blowPoint = r.Point
 	}
 	g.tell(r)
@@ -866,10 +866,9 @@ func (g *game) inHand() progress.Type {
 // (Progress, #321), with the keeper's Twists (#477). A change puts away the
 // skill that was aimed; the waits run on when only the Twists change.
 func (g *game) wield(f progress.Type) {
-	held := g.fight.Weapon()
-	var w *combat.Weapon // nil is bare hands (#466)
-	if f.Built() {
-		w = combat.Of(f).Twisted(g.progress.Character.TwistsOn(progress.Built(), f))
+	w, held := combat.Of(f).Twisted(g.progress.Character.TwistsOn(progress.Built(), f)), g.fight.Weapon()
+	if !f.Built() {
+		w = nil // bare hands (#466)
 	}
 	switch {
 	case held == w:
