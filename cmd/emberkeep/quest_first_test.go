@@ -3,9 +3,12 @@ package main
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // newcomer is the game of a keeper who has just come, by the hearth.
@@ -136,6 +139,70 @@ func TestTheLessonsArePainted(t *testing.T) {
 			if questPainted()[s.Icon] == nil {
 				t.Errorf("%s: %s has no picture %q", q.ID, s.ID, s.Icon)
 			}
+		}
+	}
+}
+
+// The first minute on a real server: a new keeper joins, Pip is near enough
+// to wake, a picture is picked, and the server starts that lesson. It is the
+// same for "I know all this!", which gives the four weapons.
+func TestTheFirstMinuteOnAServer(t *testing.T) {
+	for _, pick := range []int{2, 5} {
+		s, err := server.New(server.Config{Seed: 3, Capacity: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		link, err := client.Local(s, proto.Hello{Version: proto.Version, Name: "Ann", Key: localKey})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer link.Close()
+		g := &game{valley: new(world.World), land: s.Land(), link: link}
+		old := me
+		defer func() { me = old }()
+		take := func() {
+			for _, e := range link.Events() {
+				switch e := e.(type) {
+				case proto.Welcome:
+					me, g.player.Pos = e.You, e.At
+				case proto.Chunk: // the land is not needed
+				default:
+					g.hear([]proto.Event{e})
+				}
+			}
+			g.passQuests(0.1)
+		}
+		take()
+		for range 40 { // the server tells of the cast in time
+			if g.pipWakes(); g.quests.talk != nil {
+				break
+			}
+			s.Tick(0.1)
+			take()
+		}
+		if g.quests.talk == nil {
+			t.Fatalf("Pip does not wake: the cast is %+v, the keeper at %v", g.folk, g.player.Pos)
+		}
+		g.skipTalk()
+		g.pickLesson(pick)
+		if pick == 5 {
+			g.quests.talk.age = 1
+			g.pressTalk(questKey{next: true})
+		}
+		for range 10 {
+			s.Tick(0.1)
+			take()
+		}
+		if pick == 5 {
+			for f := range progress.Type(progress.Basics) {
+				if !g.progress.Character.Has(f) {
+					t.Errorf("no %s", weaponName(f))
+				}
+			}
+			continue
+		}
+		if q, ok := g.quests.journal.Quest("hats_off"); !ok || q.Step != "take_bow" || !g.unarmed() {
+			t.Errorf("the journal is %+v", g.quests.journal)
 		}
 	}
 }
