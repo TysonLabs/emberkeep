@@ -6,7 +6,7 @@ besides. The formats are built (`internal/quest`, protocol 29, save form 19).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
-(#464) are not built yet: until then the game has a cast and no quests.
+(#464) are in [the UI document](ui.md#quests).
 
 ## Files
 

@@ -381,7 +381,7 @@ const (
 // health when it shows.
 func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 	k := s.hud
-	x, y := float32(16), float32(16)
+	x, y := float32(16), 16+g.questLineRoom(k)
 	for _, m := range g.party.Members {
 		if m.Who == me {
 			continue

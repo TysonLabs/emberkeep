@@ -304,6 +304,9 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if showQuests(g, what) {
+		return
+	}
 	if showKeepLoot(g, what) {
 		return // #451
 	}

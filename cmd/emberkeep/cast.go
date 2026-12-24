@@ -363,17 +363,17 @@ func (g *game) castAt(e proto.CastAt) {
 }
 
 // tend is the frame's work: who is here, and what they do. They are only on
-// the land, once it is drawn.
+// the land and in the quests' scenes, once it is drawn.
 func (v *castView) tend(g *game, ready bool, dt float64) {
 	if v == nil {
 		return
 	}
-	if !ready || g.at.realm != proto.Land {
+	if !ready || g.at.realm != proto.Land && g.at.realm != proto.Scene {
 		v.actors = nil
 		return
 	}
 	v.castDemo(g)
-	v.update(g.folk, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
+	v.update(g.withHall(), [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
 }
 
 // look has it look at the keeper, when the keeper is near.
