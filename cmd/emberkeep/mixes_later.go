@@ -68,7 +68,7 @@ var snowModel = slingRound(marbleCells, func(x, y, z float64) rl.Color {
 // shape: a skill's own drawing would stand inside it, a marble in its snow.
 func underMix(s spotLook) spotLook {
 	switch s.mix {
-	case "bowling", "the_giant_snowball", "the_ghost_parade", "ding_a_zap", "little_thundercloud":
+	case "bowling", "the_giant_snowball", "the_ghost_parade", "ding_a_zap", "little_thundercloud", "the_garden_fence", "tucked_in":
 		s.family, s.skill, s.look = progress.SwordShield, 0, ""
 	}
 	return s
@@ -100,6 +100,8 @@ func drawMixLater(s spotLook, age, fade float64) {
 		drawRound(s, age, fade)
 	case "little_thundercloud":
 		drawThundercloud(s, age, fade)
+	default:
+		drawMixHerb(s, age, fade)
 	}
 }
 

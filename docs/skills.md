@@ -599,14 +599,13 @@ with dashes, for example `twist-late-bloom`.
 ## Mixes (#484)
 
 Put your skill through a friend's (or your own) and something new comes of
-it. The design is [Mixes](storyboards/mixes.md). Seventeen of its twenty are
-built: the ten of the four starter weapons (#484), and seven with the weapons
-of #469. The other three are all with the Herb Satchel and have no rules yet.
-Nothing in the game needs one.
+it. The design is [Mixes](storyboards/mixes.md). All its twenty are
+built: the ten of the four starter weapons (#484), and ten with the later
+weapons (#469). Nothing in the game needs one.
 
 `data/weapons/mixes/<id>.json` holds one each, with its `order` in the list (#469), and `internal/combat/mixes.go` reads
 and checks them. A mix has an `id` (its Codex entry's too), a `name`, a
-`line`, a `first` that lies on the ground (or a raised pillar), a `second` that goes through it
+`line`, a `first` that lies on the ground (or a raised pillar or fence), a `second` that goes through it
 (each a `weapon` and its `skills`; `basic` is the basic attack), and one
 thing it does:
 
@@ -627,6 +626,9 @@ thing it does:
 | `parade` with `more` | So many ghosts walk behind the drummer (2 to 6) while the called ghost stays, and it copies `more` of a cut (at most 0.25; The Ghost Parade) | No, but the first mixes once |
 | `round` with `still_s` | The shot flies on, and one like it runs once round the ring's edge, `blocks_s` fast and `thick_blocks` wide. Each creature takes the shot's harm once, from either. `still_s` is how long the ring counts after it has faded (at most 5): a bell rings for a moment, and a mix is no timing test. Its ring hums on the ground meanwhile (Ding-a-Zap) | No, but the first mixes once |
 | `cloud` | A small cloud follows the nearest enemy in `reach_blocks`, and `harm`s it `ticks` times, `every_seconds`: together at most a quarter of the second skill's harm. Who hid in the smoke stays hidden for as long as it would have lain. With nobody near, nothing happens and the smoke stays (Little Thundercloud) | Yes |
+| `flower` | The first is a raised fence. It stays, and holds each enemy that bumps into it for `hold_s` (0.5 to 5), once each. Being held already does not count. It takes no more harm than the fence does (The Garden Fence) | No, but a fence flowers once |
+| `lids` | A storm that begins on a teapot's ground sends out lids with a cup each: to the hurt friends in sight within `reach_blocks`, the most hurt first, at most `most`, and at `blocks_s`. A lid flies after its guest, touches nobody else and mends them for `mend`: at most a quarter of what the pot gives. The pot and the storm go on. With nobody hurt nothing happens, and the pot may mix another time (Room Service) | No, but the first mixes once |
+| `tuck` | The first is a sleep, not the ground: each sleeper, or one that is drowsy on its way to it, that the vines reach gets a blanket. The vines' own harm does not wake it, nor do the first `touches` hits or bumps (1 to 3); then the blanket is gone. The sleep gets no longer. A boss never sleeps (Tucked In) | No, but one sleep is tucked in once |
 
 The reader refuses a file in which a mix does two things, heals with a
 skill that harms or the other way round (rule 9), adds more than a quarter,
@@ -636,7 +638,7 @@ stand in the file: its mix is checked as far as it can be, and is part of
 the game once its weapon is. A result none of these fields gives needs new
 code.
 
-The server decides (`internal/server/mixes.go` and `mixes_later.go`):
+The server decides (`internal/server/mixes.go`, `mixes_later.go` and `mixes_herb.go`):
 
 - A skill meets a spot when its shape touches the spot's ground
   (`Area.Meets`) at the moment it hits; a shot, when it flies over it. A
@@ -682,7 +684,7 @@ skill that lies or stands on the ground (`internal/server/straw.go`). Tab beside
 ("Ask for Burning Ground") sends `Touch`, and it does its skill in front of
 itself, as the asker's, so that one player can find every mix. It is seen as a
 friend's skill is: its half of the mix's hint in the Codex gets its colour. An arrow
-takes one for a hurt friend. They stand aside in a Sparring run.
+takes one for a hurt friend, and so does a lid with a cup. The Lullaby one rings its bell over the dummy, which nods. They stand aside in a Sparring run.
 
 To see them: `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
 `mix-` and the id with dashes (`mix-fire-whirl`), or `mix-straws`.
@@ -696,10 +698,11 @@ in full at once.
 
 Each mix has [a sound of its own](audio.md#mixes-the-lantern-and-echoes).
 
-**The Herb Satchel** is in none of the mixes that are built. The storyboard has
-three with it (The Garden Fence, Room Service, Tucked In); they have Codex
-entries and no rules yet. Its hits, its mending and its help up fill the lantern as
-any weapon's do.
+**The three with the Herb Satchel** (The Garden Fence, Room Service and Tucked
+In) are in `mixes_herb.go`, of combat, the server and the game. What each makes
+ends when the keeper who made it falls, leaves or travels: the flowers fade,
+the lids come down, the blanket slides off. The fence and the sleep are the
+other keeper's, and stay for as long as theirs do.
 
 The five of two later weapons (#469: Bowling to Ding-a-Zap, and Little
 Thundercloud) are in `mixes_later.go`, of the server and of the game.

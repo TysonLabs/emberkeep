@@ -26,7 +26,7 @@ file as it was beside it (`world.emberkeep.bak-form19`).
   Axes, Sling, Frost Staff, Storm Rod, Stone Wand, Warding Bell, War Drum. Do you hear each skill begin, hit and end? Is one too loud?
 - **Pick its Twists.** Open Talents & Abilities. Every weapon you have is in the
   list on the left. Can you find yours at once?
-- **Find a new mix.** Seven are made with the new weapons, seventeen in all. Ask the
+- **Find a new mix.** Ten are made with the later weapons, twenty in all. Ask the
   straw keepers of the training grounds, alone, or bring a friend.
 - **Wake the giants, and do the six Odd Jobs** ([Quests](quests.md)). Can a child who does not read
   follow the gold mark through one? Where did you stop and look about? Play the

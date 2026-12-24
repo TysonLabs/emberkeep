@@ -137,7 +137,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 		return
 	}
 	for _, t := range s.things {
-		if t.in != g.in || t.brain == nil || !s.mayHurt(g.by, t, at) || !area.Inside(t.pos, t.girth) {
+		if t.in != g.in || t.brain == nil && sp.Sleep == nil || !s.mayHurt(g.by, t, at) || !area.Inside(t.pos, t.girth) {
 			continue
 		}
 		if sp.Push > 0 {
@@ -155,7 +155,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 			t.parts.wanderUntil = max(t.parts.wanderUntil, at+sp.Wander)
 			s.thingStatus(t, proto.StatusWander, g.by.number, 0, t.parts.wanderUntil)
 		}
-		if sl := sp.Sleep; sl != nil {
+		if sl := sp.Sleep; sl != nil { // a dummy only nods: it is steady
 			k := &t.parts
 			k.sleepFrom, k.drowsy = at+sl.Drowsy, sl.Slow
 			k.sleepUntil, k.sleepBy = k.sleepFrom+sl.Seconds, g.by.number
@@ -219,8 +219,13 @@ func (s *Server) drowsing(t *thing) float64 {
 
 // wake ends a creature's sleep, if it sleeps at a moment: a hit or a touch.
 func (t *thing) wake(at float64) {
-	if t.asleep(at) {
-		t.parts.sleepUntil = at
+	k := &t.parts
+	switch {
+	case !t.asleep(at) || at <= k.tuckAt+1e-9:
+	case k.tuck > 0: // its blanket has this one (#469: Tucked In)
+		k.tuck, k.tuckAt = k.tuck-1, at
+	default:
+		k.sleepUntil = at
 	}
 }
 

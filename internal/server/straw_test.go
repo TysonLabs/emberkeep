@@ -35,8 +35,7 @@ func TestAStrawKeepersSkillIsSeen(t *testing.T) {
 }
 
 // The Herb Satchel fills the lantern as every weapon does: with a hit, with
-// a friend mended and with a friend helped up. Its three mixes want a weapon
-// that is not built yet (docs/storyboards/mixes.md).
+// a friend mended and with a friend helped up.
 func TestTheHerbSatchelFillsTheLantern(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {

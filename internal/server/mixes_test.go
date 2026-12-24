@@ -666,8 +666,8 @@ func TestTwistsMix(t *testing.T) {
 func TestNoMixHealsAndHarms(t *testing.T) {
 	t.Parallel()
 	for _, m := range combat.BuiltMixes() {
-		friendly := m.Mend > 0 || m.WardWaits
-		harms := m.Burn != nil || m.UsesUp() || m.Wider > 0 || m.Longer > 0 || m.Kick != nil || m.Grow != nil || m.Parade > 0 || m.Round != nil || m.Toss > 0 || m.More > 0 || m.Drowsy != nil
+		friendly := m.Mend > 0 || m.WardWaits || m.Lids != nil
+		harms := m.Burn != nil || m.UsesUp() || m.Wider > 0 || m.Longer > 0 || m.Kick != nil || m.Grow != nil || m.Parade > 0 || m.Round != nil || m.Toss > 0 || m.More > 0 || m.Drowsy != nil || m.Flower != nil || m.Tuck != nil // the last two only hold
 		if friendly == harms {
 			t.Errorf("%s: friendly %v, harms %v", m.ID, friendly, harms)
 		}
@@ -691,6 +691,7 @@ func TestStrawKeepers(t *testing.T) {
 	}
 	for _, o := range s.mixes.straws {
 		was := len(s.spots) + len(s.parts.solids)
+		ann.pos = groundsDummy // the straw keepers stand in reach of each other
 		s.Handle(ann.number, proto.Touch{ID: o.said.ID})
 		if len(s.spots)+len(s.parts.solids) != was {
 			t.Fatal("it listened to one who is far away")

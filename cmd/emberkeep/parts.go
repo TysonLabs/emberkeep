@@ -275,6 +275,9 @@ func (g *game) standsAt(who int) ([3]float64, float64, bool) {
 func (g *game) partForm(s proto.Spot, look spotLook, now float64) spotLook {
 	look.at, look.yaw = g.spotNow(s, now)
 	look.thick, look.inner = s.Thick, s.Inner
+	if t := g.things[s.Chase]; s.Mix != "" && s.Chase > 0 && t != nil && t.beast != nil {
+		look.tall = t.beast.top
+	}
 	if s.Length > 0 {
 		return look
 	}

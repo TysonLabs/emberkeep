@@ -380,6 +380,7 @@ func (s *Server) Tick(dt float64) {
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
 	defer s.mixBlow(p, b) // what it goes through (#484)
+	s.tucks(p, b)         // #469: before it wakes them
 	if _, up := combat.Own[combat.SlingLob](b.skill); !up {
 		s.questStrike(p, b) // a quest's things that want a blow (#462); a pot is in the air
 	}

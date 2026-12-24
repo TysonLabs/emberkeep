@@ -98,6 +98,7 @@ type shot struct {
 	little bool
 	only   *thing
 	reach  float64
+	guest  *player // whom a lid with a cup is for (#469: Room Service), or nil
 }
 
 // spot is a placed skill on the ground.
