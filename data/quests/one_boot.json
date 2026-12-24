@@ -1,13 +1,13 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/14-one_boot.md. Spots 1, 2 and 3 of new_house are a giant helmet, a giant bucket and a cracked teapot, and the talks new_house_1 to new_house_3 are said as that one is knocked on. The picture hangs in the corner of the screen during right_house. The family walks behind the keeper from their door to the teapot. In hop_home the keeper stands in the boot: each step is drawn as a hop, and the body still walks. The scene hall_at_supper is the Great Hall at supper, shared by every quest that fills a seat; its talk belongs inside it.",
+  "note": "Script: docs/quests/scripts/14-one_boot.md. Spots 1, 2 and 3 of new_house are a giant helmet, a giant bucket and a cracked teapot, and the talks new_house_1 to new_house_3 are said as that one is knocked on. The picture hangs in the corner of the screen during right_house. The family walks behind the keeper from their door to the teapot. In hop_home the keeper stands in the boot: each step is drawn as a hop, and the body still walks. The scene hall_supper is the Great Hall at supper, shared by every quest that fills a seat; its talk belongs inside it.",
   "id": "one_boot",
   "name": "One Boot",
   "chapter": "odd_jobs",
   "order": 3,
   "giver": "quartermaster",
   "icon": "boots_two",
-  "needs": {"level": 3},
+  "needs": {"quests": ["polite_weeds"], "level": 3},
   "props": [
     {"id": "store_brazier", "name": "the Quartermaster's cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [150, 0, 108]}}]},
     {"id": "footprint", "name": "the print of a giant left foot", "model": "footprint", "spots": [{"place": {"in": "keep", "at": [150, 0, 104]}}, {"place": {"in": "keep", "at": [157, 0, 88]}}, {"place": {"in": "keep", "at": [160, 0, 70]}}, {"place": {"in": "keep", "at": [160, 0, 50]}}, {"place": {"in": "keep", "at": [168, 0, 32]}}, {"place": {"in": "keep", "at": [182, 0, 16]}}, {"place": {"in": "keep", "at": [197, 0, 2]}}]},
@@ -90,15 +90,15 @@
     ]}
   ],
   "steps": [
-    {"id": "counter", "kind": "use", "objective": "Light the cold brazier near the east well.", "icon": "brazier_cold", "hints": {"nudge": "East side of the yard, by the wall. Look for boxes, in rows.", "show": "Put the ember in the bowl. It has been counted."}, "use": {"prop": "store_brazier", "count": 1}},
+    {"id": "counter", "kind": "use", "objective": "Light the cold brazier near the east well.", "icon": "brazier_cold", "hints": {"nudge": "East side of the yard, by the wall. Look for boxes, in rows.", "show": "Put the ember in the bowl. It has been counted."}, "use": {"prop": "store_brazier", "count": 1, "wakes": "quartermaster"}},
     {"id": "one", "kind": "talk", "objective": "Talk to the Quartermaster.", "icon": "quartermaster", "marker": {"in": "keep", "at": [150, 0, 108]}, "hints": {"nudge": "The one counting his own fingers. He is on eleven.", "show": "Walk over and press the key."}, "talk": {"who": "quartermaster", "talk": "one"}},
     {"id": "trail", "kind": "follow", "objective": "Follow the giant footprints.", "icon": "footprint_left", "before": "left_left", "hints": {"nudge": "There is one! A big foot, over there.", "show": "Keep to the wall and go north. Hop if you like."}, "follow": {"who": "pip", "path": [{"in": "keep", "at": [150, 0, 104]}, {"in": "keep", "at": [157, 0, 88]}, {"in": "keep", "at": [160, 0, 70]}, {"in": "keep", "at": [160, 0, 50]}, {"in": "keep", "at": [168, 0, 32]}, {"in": "keep", "at": [182, 0, 16]}, {"in": "keep", "at": [197, 0, 2]}]}},
     {"id": "somebody_home", "kind": "use", "objective": "Knock on the boot's little door.", "icon": "boot_house", "after": "doormat", "hints": {"nudge": "Smoke, curtains, and a very small doorbell.", "show": "Press the key at the little door."}, "use": {"prop": "boot_door", "count": 1}},
-    {"id": "right_house", "kind": "order", "objective": "Find the house in the picture.", "icon": "picture_house", "after": "new_house_3", "hints": {"nudge": "Look at the picture. Which one has a knob on top?", "show": "The teapot! It is that way."}, "order": {"prop": "new_house", "spots": [3]}},
-    {"id": "moving_day", "kind": "carry", "objective": "Carry the small one to the teapot.", "icon": "sproutling_boxes", "before": "asleep", "hints": {"nudge": "Walk gently. It is dreaming.", "show": "The teapot is this way. Tiptoe!"}, "carry": {"prop": "small_one", "count": 1, "to": {"in": "keep", "at": [100, 0, 110]}}},
-    {"id": "hop_home", "kind": "carry", "objective": "Hop home in the giant boot.", "icon": "boot_hop", "before": "best_plan", "hints": {"nudge": "Hold the walking key. The boot does the rest.", "show": "Go that way! Big hop!"}, "carry": {"prop": "giant_boot", "count": 1, "to": {"in": "keep", "at": [150, 0, 108]}}},
+    {"id": "right_house", "kind": "order", "objective": "Find the house in the picture.", "icon": "picture_house", "after": "new_house_3", "picture": "picture_house", "says": [{"talk": "new_house_1", "on": "thing", "prop": "new_house", "spot": 1}, {"talk": "new_house_2", "on": "thing", "prop": "new_house", "spot": 2}], "people": [{"prop": "small_one", "follows": true}], "hints": {"nudge": "Look at the picture. Which one has a knob on top?", "show": "The teapot! It is that way."}, "order": {"prop": "new_house", "spots": [3]}},
+    {"id": "moving_day", "kind": "carry", "objective": "Carry the small one to the teapot.", "icon": "sproutling_boxes", "before": "asleep", "hints": {"nudge": "Walk gently. It is dreaming.", "show": "The teapot is this way. Tiptoe!"}, "carry": {"prop": "small_one", "count": 1, "to": {"in": "keep", "at": [100, 0, 110]}, "how": "arms"}},
+    {"id": "hop_home", "kind": "carry", "objective": "Hop home in the giant boot.", "icon": "boot_hop", "before": "best_plan", "hints": {"nudge": "Hold the walking key. The boot does the rest.", "show": "Go that way! Big hop!"}, "carry": {"prop": "giant_boot", "count": 1, "to": {"in": "keep", "at": [150, 0, 108]}, "how": "worn"}},
     {"id": "two", "kind": "talk", "objective": "Give the boot to the Quartermaster.", "icon": "boots_two", "marker": {"in": "keep", "at": [150, 0, 108]}, "hints": {"nudge": "Stop hopping and show him!", "show": "Go to him and press the key."}, "talk": {"who": "quartermaster", "talk": "two"}},
-    {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Thud, tap, thud, tap. Guess who!", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_at_supper"}}
+    {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Thud, tap, thud, tap. Guess who!", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_supper"}}
   ],
   "rewards": {"xp": 400, "weapon": "crossbow", "opens": ["teapot_family"], "seats": ["quartermaster"]},
   "memories": [

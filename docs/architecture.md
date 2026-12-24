@@ -1857,7 +1857,8 @@ for every pull request:
   `ErrOldWorld`, whose message says to start a new world. The file and its
   `.bak` are left as they are. Form 18 is upgraded to 19 (#461): every
   keeper has the four basic weapon types, their old perks each leave a free
-  Twist pick, and their journal, Codex and made looks start empty.
+  Twist pick, and their journal, Codex and made looks start empty. Form 19 is
+  upgraded to 20 (#469): the weapon types built since are locked and at level 1.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -2226,7 +2227,7 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   the dungeons cleared on it are kept in the deeds (`Deeds.Day`,
   `Deeds.Today`), so a restart does not give it twice.
 - The record (`Character.Append`, `progress.ReadRecord`) has a form of
-  its own, now 2; form 1 still reads with the default skill loadout, so
+  its own, now 3; form 1 still reads with the default skill loadout, and form 2 with no Twists, so
   later progress can be added without a new world form. Gear has a
   record of its own (see "Season 1 gear"). The saved
   world (form 6 and later) stores each player's record after their

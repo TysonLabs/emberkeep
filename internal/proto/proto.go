@@ -95,10 +95,14 @@ import (
 // of the progress record (types unlocked, no weapon in hand, Twists) and
 // of the gear record (weapon types, keepsakes).
 //
+// Version 30 (#469, #470) is every change of 2.4 at once: all sixteen weapon
+// types in the progress record; form 2 of the journal (Entry.Did); more on
+// PropAct, QuestNote and QuestProp; and TalkAnswered and QuestTold.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 29
+const Version = 30
 
 const (
 	// MaxName is the most characters a player's name may have.

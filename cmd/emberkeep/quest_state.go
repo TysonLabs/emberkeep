@@ -94,7 +94,7 @@ func (g *game) questBook() *quest.Book {
 	if g.quests.book != nil {
 		return g.quests.book
 	}
-	return quest.Built()
+	return startBook()
 }
 
 // objective is what a keeper is to do now.

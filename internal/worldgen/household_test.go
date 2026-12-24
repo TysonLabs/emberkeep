@@ -53,7 +53,7 @@ func TestTheHouseholdsPlacesAreWalkedTo(t *testing.T) {
 	}
 
 	for _, id := range []string{"slightly_overdue", "until_a_spoon", "nobody_said_stop", "hide_and_seek", "forgotten_song"} {
-		q := quest.Built().Quest(id)
+		q := quest.Written().Quest(id)
 		if q == nil {
 			t.Fatalf("there is no quest %s", id)
 		}

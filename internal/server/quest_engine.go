@@ -209,6 +209,9 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 			return quest.Nothing // a friend's slip is no slip of theirs
 		}
 	}
+	if id := v.s.SaysAt(d, n.Count, out); id != "" {
+		s.say(p, v.q, id, "")
+	}
 	note := proto.QuestNote{Quest: v.q.ID, Step: v.s.ID, Of: v.s.Of(), Who: who, At: s.now}
 	switch out {
 	case quest.Nothing:

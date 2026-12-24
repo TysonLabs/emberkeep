@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 2.2.0, protocol 29
+emberkeep-server 2.4.0, protocol 30
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -53,7 +53,8 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 29: what quests, new weapon types, Twists, keepsakes, made
+version is protocol 30: sixteen weapon types in each keeper's record (#469) and the
+quests that come after the Gardener's (#470). Protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),
 all at once (#461). A server refuses a weapon type its keeper has not unlocked,
 and a new keeper still starts with the four basic ones ([the switch](quests.md#a-new-keepers-first-weapon)). Protocol 28: building in fine detail (#459), with new messages
@@ -255,14 +256,15 @@ The world is one file, `world.emberkeep`, in the server's folder.
   From form 19 (#461) it also holds each keeper's journal of the quests,
   what they found of the Codex and their made looks, and who in the world
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
-  The file is form 19. Form 18 (#459) brought the land in fine detail, with blocks of
+  The file is form 20: from it on (#469) a keeper's record has all sixteen weapon
+  types. Form 18 (#459) brought the land in fine detail, with blocks of
   several materials and the small things players put on their builds, the
   water still to flow, the time of day, the Keep's Rev, its open secret
   doors, and each keeper's keys, finds and ledger.
-- **This server opens worlds of form 18 and 19, and every later version opens
-  them too** (#441). It upgrades a form 18 world as it loads, with everything
+- **This server opens worlds of form 18, 19 and 20, and every later version opens
+  them too** (#441). It upgrades an older one as it loads, with everything
   in it kept, and first copies the file as it was to
-  `world.emberkeep.bak-form18` beside it, once.
+  `world.emberkeep.bak-form18` or `.bak-form19` beside it, once.
   When a world's Keep is not this version's, the server makes the Heart
   again with this version's Keep as it starts, and saves the world at once.
   Nobody can build in the Heart, so nothing is lost; a keeper who stood in

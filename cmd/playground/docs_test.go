@@ -79,13 +79,13 @@ func TestServerGuideNamesTheCurrentProtocol(t *testing.T) {
 
 func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
 	doc := readGuide(t, "playtest.md")
-	current := fmt.Sprintf("2.2.0 is protocol %d", proto.Version)
+	current := fmt.Sprintf("2.4.0 is protocol %d", proto.Version)
 	if !strings.Contains(doc, current) {
 		t.Errorf("the current playtest guide does not say %q", current)
 	}
 	// Released sections are history: a protocol bump for the next build
 	// must not rewrite which protocol the last release spoke.
-	for _, released := range []string{"1.0.0 is protocol 27", "0.8.6 is protocol 13", "0.8.5 is protocol 13"} {
+	for _, released := range []string{"2.2.0 is protocol 29", "1.0.0 is protocol 27", "0.8.6 is protocol 13", "0.8.5 is protocol 13"} {
 		if !strings.Contains(doc, released) {
 			t.Errorf("the playtest guide does not keep %q", released)
 		}
@@ -97,7 +97,7 @@ func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
 // when progress.Character gains another saved field (#371).
 func TestArchitectureGuideNamesTheCurrentCharacterRecord(t *testing.T) {
 	doc := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
-	if want := "its own, now 2; form 1 still reads with the default skill loadout"; !strings.Contains(doc, want) {
+	if want := "its own, now 3; form 1 still reads with the default skill loadout"; !strings.Contains(doc, want) {
 		t.Errorf("the architecture guide does not say %q", want)
 	}
 }

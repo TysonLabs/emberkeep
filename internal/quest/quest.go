@@ -114,6 +114,8 @@ type Prop struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Model string `json:"model"`
+	// Keep is what of the Keep's own it is, one of keepThings.
+	Keep  string `json:"keep,omitempty"`
 	Spots []Spot `json:"spots"`
 }
 
@@ -127,9 +129,10 @@ type Spot struct {
 	// Does is something it does, "" for nothing: "hops_away" as a keeper
 	// comes near, until it is caught.
 	Does string `json:"does,omitempty"`
+	// Behind is the lever or the lock that opens the way to it: the mark is
+	// there until that is open.
+	Behind *Place `json:"behind,omitempty"`
 }
-
-var propDoes = []string{"hops_away"}
 
 // Place is a place in the world: a point In somewhere, or Near someone or
 // something. Within is how near counts, in blocks.
@@ -188,6 +191,11 @@ type Line struct {
 	More bool `json:"more,omitempty"`
 	// Speech is the spoken line's id (docs/speech.md), once it is recorded.
 	Speech string `json:"speech,omitempty"`
+	// Wait is a pause before it, in seconds. Cue is a sound event with it,
+	// and Picture an icon at the edge of the screen.
+	Wait    float64 `json:"wait,omitempty"`
+	Cue     string  `json:"cue,omitempty"`
+	Picture string  `json:"picture,omitempty"`
 }
 
 // Choice is an answer. None is wrong.
@@ -196,6 +204,8 @@ type Choice struct {
 	Text string `json:"text"`
 	// Then is the talk that follows, "" for none.
 	Then string `json:"then,omitempty"`
+	// If is a quest the keeper must have done to be offered it.
+	If string `json:"if,omitempty"`
 }
 
 // Memory is a memory of a giant's: a part of the story.
@@ -241,6 +251,23 @@ type Step struct {
 	// step that is not a scene itself; "" for the world, or for the quest's
 	// nearest scene when a place of the step is in "scene".
 	In string `json:"in,omitempty"`
+
+	// Says are talks in the middle of the step, People those who are
+	// elsewhere while it lasts, and Look where the camera looks as it starts,
+	// one after the other (more_people.go).
+	Says   []Say    `json:"says,omitempty"`
+	People []Person `json:"people,omitempty"`
+	Look   []Place  `json:"look,omitempty"`
+	// Picture is an icon that hangs in the corner of the screen while it
+	// lasts: the house to find, the order of the ropes (more_things.go).
+	Picture string `json:"picture,omitempty"`
+	// Own says that each friend does their own: nothing of it is shared.
+	// AnyOrder is a name that steps in a row share when they may be done in
+	// any order (Entry.Did). TellAll tells the whole server as it is done
+	// (more_scenes.go).
+	Own      bool   `json:"own,omitempty"`
+	AnyOrder string `json:"any_order,omitempty"`
+	TellAll  bool   `json:"tell_all,omitempty"`
 
 	Talk       *TalkTo     `json:"talk,omitempty"`
 	Go         *Go         `json:"go,omitempty"`
@@ -298,6 +325,14 @@ type TalkTo struct {
 // Go is done when the keeper is at a place.
 type Go struct {
 	To Place `json:"to"`
+	// Any are other places that do as well, and Through those to pass before
+	// it, in order: each counts.
+	Any     []Place `json:"any,omitempty"`
+	Through []Place `json:"through,omitempty"`
+	// Jumps is how often to jump there, and Still how many seconds to stand
+	// there without moving.
+	Jumps int     `json:"jumps,omitempty"`
+	Still float64 `json:"still,omitempty"`
 }
 
 // Find is done when Count of a prop's things are found.
@@ -311,6 +346,16 @@ type Carry struct {
 	Prop  string `json:"prop"`
 	Count int    `json:"count"`
 	To    Place  `json:"to"`
+	// Round are those of the cast it goes to one after the other before To:
+	// each who is awake for the keeper, and the last three at the least.
+	Round []string `json:"round,omitempty"`
+	// How is how it is carried, one of carryHows: asleep on the arm, or worn,
+	// with the keeper in it.
+	How string `json:"how,omitempty"`
+	// Turns is how many quarters it must be turned to fit, and Flip that it
+	// must be turned over too.
+	Turns int  `json:"turns,omitempty"`
+	Flip  bool `json:"flip,omitempty"`
 }
 
 // Use is done when Count of a prop's things are used: a lever pulled, a
@@ -328,6 +373,18 @@ type Use struct {
 	// Wakes is the giant whose cold brazier it is: they wait at this thing,
 	// asleep, and are awake as the step is done, and not before.
 	Wakes string `json:"wakes,omitempty"`
+	// OneByOne shows one of the things at a time.
+	OneByOne bool `json:"one_by_one,omitempty"`
+	// Beat is how many seconds a ring takes to close on it: a press counts
+	// as it closes, and after the Show hint at any time.
+	Beat float64 `json:"beat,omitempty"`
+	// Hold is how many seconds the key is held. Pressing it again and again
+	// does too.
+	Hold float64 `json:"hold,omitempty"`
+	// Aim is the prop of the mirrors that throw a ray on the things: one the
+	// ray touches is used. Mirrors is how many of them, from the first.
+	Aim     string `json:"aim,omitempty"`
+	Mirrors int    `json:"mirrors,omitempty"`
 }
 
 // Hit is a blow a thing wants. After the Show hint any blow will do, and the
@@ -347,6 +404,10 @@ type Hit struct {
 type Order struct {
 	Prop  string `json:"prop"`
 	Spots []int  `json:"spots"`
+	// Keeps says that a wrong one starts again from there and not from the
+	// first. Foes come between two right ones, a turn of them each time.
+	Keeps bool  `json:"keeps,omitempty"`
+	Foes  []Foe `json:"foes,omitempty"`
 }
 
 // Match is done when each prop's thing is in its right place.
@@ -368,6 +429,8 @@ type Defeat struct {
 	// the keeper was that often out of a danger shape that was under them.
 	// The foes come again and do not count, until the answer was shown.
 	Dodges int `json:"dodges,omitempty"`
+	// Also are more places: the foes are shared out over At and these.
+	Also []Place `json:"also,omitempty"`
 }
 
 // Foe is a kind of creature, as in the wards' file, and how many. Name is
@@ -380,6 +443,8 @@ type Foe struct {
 	Name string `json:"name,omitempty"`
 	// Tough is how many times the health of its kind it has, 0 for once.
 	Tough float64 `json:"tough,omitempty"`
+	// Friends is how many more come for each friend of the party.
+	Friends int `json:"friends,omitempty"`
 }
 
 // Protect is done when the waves that come for someone are calmed. Whoever
@@ -395,6 +460,8 @@ type Protect struct {
 type Follow struct {
 	Who  string  `json:"who"`
 	Path []Place `json:"path"`
+	// Also are more who walk along.
+	Also []string `json:"also,omitempty"`
 }
 
 // Chase is done when the keeper has caught someone or something Catches
@@ -446,6 +513,11 @@ type Scene struct {
 	Foes []Foe `json:"foes,omitempty"`
 	// Mends are things a fight can be won by being kind to (#468).
 	Mends *Mends `json:"mends,omitempty"`
+	// Waves is in how many turns the foes come up, 0 for all at once.
+	Waves int `json:"waves,omitempty"`
+	// Hit is there for a fight that harms nobody: each foe counts once, as
+	// this hits it.
+	Hit *Hit `json:"hit,omitempty"`
 }
 
 // Mends are a prop's things that a healing circle mends, in a scene with
@@ -574,17 +646,13 @@ func Load(files fs.FS, dir string) (*Book, []error) {
 	return book, nil
 }
 
-var built = sync.OnceValue(func() *Book {
+var written = sync.OnceValue(func() *Book {
 	b, errs := Load(data.Quests, Dir)
 	if len(errs) > 0 {
 		panic(errors.Join(errs...))
 	}
 	return b
 })
-
-// Built gives the quests built into the program. A built-in file that does
-// not read is a mistake in the program: a test reads them.
-func Built() *Book { return built() }
 
 func chapterAt(id string) int {
 	return slices.IndexFunc(Chapters, func(c Chapter) bool { return c.ID == id })
@@ -605,6 +673,13 @@ func (b *Book) check(dir string) []error {
 		for _, id := range q.Needs.Quests {
 			if b.Quest(id) == nil {
 				bad("needs.quests: there is no quest %q", id)
+			}
+		}
+		for _, t := range q.Talks {
+			for _, c := range t.Choices {
+				if c.If != "" && b.Quest(c.If) == nil {
+					bad("talk %s: there is no quest %q", t.ID, c.If)
+				}
 			}
 		}
 		for _, id := range q.Needs.Any {
@@ -674,6 +749,17 @@ func (q *Quest) speakers() []string {
 	}
 	q.places(func(_ string, p *Place) { add(p.Near) })
 	for _, s := range q.Steps {
+		for _, y := range s.Says {
+			add(y.Who)
+		}
+		for _, p := range s.People {
+			add(p.Who)
+		}
+		if s.Carry != nil {
+			for _, who := range s.Carry.Round {
+				add(who)
+			}
+		}
 		switch {
 		case s.Talk != nil:
 			add(s.Talk.Who)
@@ -681,6 +767,9 @@ func (q *Quest) speakers() []string {
 			add(s.Protect.Who)
 		case s.Follow != nil:
 			add(s.Follow.Who)
+			for _, who := range s.Follow.Also {
+				add(who)
+			}
 		case s.Chase != nil:
 			add(s.Chase.Who)
 		case s.Choose != nil:

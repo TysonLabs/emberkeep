@@ -40,7 +40,7 @@ func checkQuestFlags(join string) error {
 	if join != "" {
 		return errors.New("-quest is for the game's own server, not with -join")
 	}
-	q := quest.Built().Quest(startQuest)
+	q := startBook().Quest(startQuest)
 	if q == nil {
 		return errors.New("-quest: there is no quest " + startQuest + " in data/quests")
 	}
@@ -66,6 +66,15 @@ func skipToQuest(s *server.Server, h proto.Hello, book *quest.Book) error {
 		startY = at[1]
 	}
 	return err
+}
+
+// startBook gives the quests of this run: those the game offers, and every one
+// that is written when -quest names one that waits (quest.Waiting).
+func startBook() *quest.Book {
+	if quest.Waits(startQuest) {
+		return quest.Written()
+	}
+	return quest.Built()
 }
 
 // mustQuestFlags stops the game when the flags are wrong.

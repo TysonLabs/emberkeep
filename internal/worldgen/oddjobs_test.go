@@ -41,7 +41,7 @@ func TestTheOddJobsPlacesAreWalkedTo(t *testing.T) {
 		return false
 	}
 	places := 0
-	for _, q := range quest.Built().Quests {
+	for _, q := range quest.Written().Quests {
 		if q.Chapter != "odd_jobs" {
 			continue
 		}

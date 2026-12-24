@@ -43,6 +43,9 @@ type Entry struct {
 	// Choices are the answers given in the quest's talks, in the order they
 	// were, for later talks to remember.
 	Choices []string
+	// Did are the ids of steps further on that are done already, in the order
+	// they were: of a group that may be done in any order (Step.AnyOrder).
+	Did []string
 }
 
 // Limits a record is checked against.
@@ -60,7 +63,7 @@ const (
 
 // same says whether two entries hold the same.
 func (e Entry) same(o Entry) bool {
-	return e.ID == o.ID && e.Done == o.Done && e.Step == o.Step && e.Count == o.Count && slices.Equal(e.Marks, o.Marks) && slices.Equal(e.Choices, o.Choices)
+	return e.ID == o.ID && e.Done == o.Done && e.Step == o.Step && e.Count == o.Count && slices.Equal(e.Marks, o.Marks) && slices.Equal(e.Choices, o.Choices) && slices.Equal(e.Did, o.Did)
 }
 
 // Equal says whether two journals hold the same.
@@ -117,21 +120,23 @@ func (j Journal) Meet(id string) (Journal, bool) {
 	return j, ok
 }
 
-// journalForm is the form of a record Append writes.
-const journalForm = 1
+// journalForm is the form of a record Append writes. Form 2 (#470) has each
+// quest's steps done out of turn; a form 1 record has none.
+const journalForm = 2
 
 // Append adds the journal as a record, for the saved world and the wire:
 //
 //	the form, 1 if they know it all or 0, the quest followed, then the
 //	quests (how many, then each: its id, 1 if done or 0, its step, its
-//	count, its marks and its choices), then the Memories, the lasting
+//	count, its marks, its choices and
+//	the steps done out of turn), then the Memories, the lasting
 //	things and those met
 func (j Journal) Append(dst []byte) []byte {
 	dst = record.Text(record.Flag(record.Num(dst, journalForm), j.KnowsAll), j.Following)
 	dst = record.Num(dst, uint64(len(j.Quests)))
 	for _, e := range j.Quests {
 		dst = record.Text(record.Flag(record.Text(dst, e.ID), e.Done), e.Step)
-		dst = record.Texts(record.Texts(record.Num(dst, uint64(e.Count)), e.Marks), e.Choices)
+		dst = record.Texts(record.Texts(record.Texts(record.Num(dst, uint64(e.Count)), e.Marks), e.Choices), e.Did)
 	}
 	return record.Texts(record.Texts(record.Texts(dst, j.Memories), j.Opens), j.Met)
 }
@@ -144,12 +149,15 @@ var ErrJournal = errors.New("quest: not a record of a journal")
 // rules leave it alone, and it is there again when its file is.
 func ReadJournal(b []byte) (Journal, []byte, error) {
 	r := &record.Reader{B: b, Kind: ErrJournal}
-	r.Form(journalForm)
+	form := r.Form(journalForm)
 	j := Journal{KnowsAll: r.Flag(), Following: r.ID(MaxID, true)}
 	for i, n := uint64(0), r.Num(MaxQuests); i < n && r.Err == nil; i++ {
 		e := Entry{ID: r.ID(MaxID, false), Done: r.Flag(), Step: r.ID(MaxID, true), Count: int(r.Num(maxTally))}
 		e.Marks = r.IDs(MaxMarks, maxMark, false)
 		e.Choices = r.IDs(MaxAnswers, MaxID, false)
+		if form >= 2 {
+			e.Did = r.IDs(MaxSteps, MaxID, false)
+		}
 		switch {
 		case r.Err != nil:
 		case i > 0 && j.Quests[i-1].ID >= e.ID:

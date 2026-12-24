@@ -42,6 +42,11 @@ type Stage struct {
 	// Seconds is how long a scene step with no foes plays: 0 is over as the
 	// keeper is in, for a step whose talk is all there is.
 	Seconds float64 `json:"seconds,omitempty"`
+	// Hour is the time of day in it, 0 to 24; none is the server's.
+	Hour *float64 `json:"hour,omitempty"`
+	// Doors open and Links lead on as a keeper goes (more_scenes.go).
+	Doors []StageDoor `json:"doors,omitempty"`
+	Links []StageLink `json:"links,omitempty"`
 }
 
 // StageCopy is a box of a world: From is its lowest corner, in the
@@ -164,6 +169,7 @@ func (s *Stage) check() error {
 	if !(s.Seconds >= 0 && s.Seconds <= 120) {
 		f.bad("seconds", "%v is not from 0 to 120", s.Seconds)
 	}
+	s.checkMore(f)
 	return f.err
 }
 
@@ -213,6 +219,9 @@ func Plain(id string) *Stage {
 // places in it, as nobody can carry a thing from one world to another.
 func (b *Book) CheckStages(dir string) (errs []error) {
 	for _, s := range b.Stages {
+		if s.Hour != nil || len(s.Doors)+len(s.Links) > 0 {
+			errs = append(errs, fmt.Errorf("%s/%s/%s.json: hour, doors and links are not built yet", dir, ScenesDir, s.ID))
+		}
 		for _, c := range s.Cast {
 			if _, ok := b.Cast.Member(c.Who); !ok {
 				errs = append(errs, fmt.Errorf("%s/%s/%s.json: %q is not in the cast", dir, ScenesDir, s.ID, c.Who))

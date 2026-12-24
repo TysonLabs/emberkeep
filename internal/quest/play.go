@@ -446,6 +446,8 @@ func (q *Quest) stepPlaces(s *Step, do func(Place)) {
 	switch {
 	case s.Go != nil:
 		do(s.Go.To)
+		all(s.Go.Any)
+		all(s.Go.Through)
 	case s.Find != nil:
 		prop(s.Find.Prop)
 	case s.Carry != nil:
@@ -462,6 +464,7 @@ func (q *Quest) stepPlaces(s *Step, do func(Place)) {
 		}
 	case s.Defeat != nil:
 		do(s.Defeat.At)
+		all(s.Defeat.Also)
 	case s.Protect != nil:
 		do(s.Protect.At)
 	case s.Follow != nil:

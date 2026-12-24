@@ -18,15 +18,6 @@ var household = []struct{ id, script string }{
 	{"forgotten_song", "11"},
 }
 
-// midTalks are the talks no step names, as a step has a talk only at its
-// start and its end: docs/quests/household.md says when each is said.
-var midTalks = map[string][]string{
-	"slightly_overdue": {"shelves_wrong"},
-	"until_a_spoon":    {"more_spoons_second"},
-	"nobody_said_stop": {"note_gardener", "note_librarian", "note_smith", "note_giant_child", "note_bell_ringer",
-		"note_cook", "note_quartermaster", "note_mason", "note_stargazer"},
-}
-
 var (
 	scriptKind   = regexp.MustCompile(`(?m)^- \*\*Kind:\*\* ` + "`(\\w+)`" + ` · \*\*Icon:\*\* ` + "`(\\w+)`")
 	scriptAim    = regexp.MustCompile(`(?m)^- \*\*Objective:\*\* (.+)$`)
@@ -40,7 +31,7 @@ var (
 // Memory. When the two differ, one of them was changed alone.
 func TestTheHouseholdQuestsSayWhatTheirScriptsSay(t *testing.T) {
 	for _, h := range household {
-		q := Built().Quest(h.id)
+		q := Written().Quest(h.id)
 		if q == nil {
 			t.Fatalf("there is no quest %s", h.id)
 		}
@@ -77,7 +68,7 @@ func TestTheHouseholdQuestsSayWhatTheirScriptsSay(t *testing.T) {
 		}
 		for _, talk := range q.Talks {
 			for _, l := range talk.Lines {
-				who, _ := Built().Cast.Member(l.Who)
+				who, _ := Written().Cast.Member(l.Who)
 				got = append(got, who.Name+": "+l.Text)
 			}
 			for _, c := range talk.Choices {
@@ -113,13 +104,16 @@ func TestTheHouseholdQuestsSayWhatTheirScriptsSay(t *testing.T) {
 }
 
 // Every talk is heard: a step names it, or an answer leads to it, or it is
-// one of midTalks. Talk has no digits, so that it can be spoken as it is.
+// said in the middle of one. Talk has no digits, so that it can be spoken as it is.
 func TestEveryTalkOfTheHouseholdIsHeard(t *testing.T) {
 	for _, h := range household {
-		q := Built().Quest(h.id)
+		q := Written().Quest(h.id)
 		heard := map[string]bool{}
 		for _, s := range q.Steps {
 			heard[s.Before], heard[s.After] = true, true
+			for _, y := range s.Says {
+				heard[y.Talk] = true
+			}
 			if s.Talk != nil {
 				heard[s.Talk.Talk] = true
 			}
@@ -143,25 +137,17 @@ func TestEveryTalkOfTheHouseholdIsHeard(t *testing.T) {
 				}
 			}
 		}
-		if !slices.Equal(silent, midTalks[h.id]) {
-			t.Errorf("%s: no step names the talks %v, want %v", h.id, silent, midTalks[h.id])
+		if len(silent) > 0 {
+			t.Errorf("%s: no step names the talks %v", h.id, silent)
 		}
 	}
 }
 
-// The household comes after the Gardener's quest (#468). That file is
-// another branch's, and a quest may not need one that is not there. The day
-// it is there, this test asks for the need: add "polite_weeds" to
-// needs.quests of the three quests that do not need another of these.
+// The household comes after the Gardener's quest (#468).
 func TestTheHouseholdComesAfterTheGardener(t *testing.T) {
-	const first = "polite_weeds"
-	if Built().Quest(first) == nil {
-		t.Logf("%s is not here yet, so no quest needs it", first)
-		return
-	}
 	for _, id := range []string{"slightly_overdue", "nobody_said_stop", "hide_and_seek"} {
-		if q := Built().Quest(id); !slices.Contains(q.Needs.Quests, first) {
-			t.Errorf("%s: needs.quests has no %q", id, first)
+		if q := Written().Quest(id); !slices.Contains(q.Needs.Quests, "polite_weeds") {
+			t.Errorf("%s: it does not need polite_weeds", id)
 		}
 	}
 }

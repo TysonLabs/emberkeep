@@ -23,7 +23,7 @@ func (v *validation) quests(files fs.FS, tier *dungeon.Tier) []error {
 	if len(errs) > 0 || len(book.Quests) == 0 {
 		return errs
 	}
-	errs = append(errs, book.CheckStages(quest.Dir)...) // the set pieces (#462)
+	errs = append(errs, book.Offered().CheckStages(quest.Dir)...) // the set pieces (#462)
 	known, err := questcheck.Game()
 	if err != nil {
 		return []error{fmt.Errorf("%s: %w", quest.Dir, err)}
@@ -32,6 +32,9 @@ func (v *validation) quests(files fs.FS, tier *dungeon.Tier) []error {
 		known.UseTier(tier)
 	}
 	for _, f := range questcheck.Check(book, known) {
+		if quest.Waits(f.Quest) {
+			continue // cmd/questtool says what a quest that is not offered yet lacks
+		}
 		if f.Advice {
 			v.advice = append(v.advice, f.String())
 		} else {

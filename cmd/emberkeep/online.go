@@ -25,7 +25,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
-	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -64,7 +63,7 @@ const worldTime = 3 * time.Minute
 // localServerConfig gives the in-process server's configuration. Picture
 // flags only alter dungeon runs when a starting dungeon was requested.
 func localServerConfig(seed uint32) server.Config {
-	cfg := server.Config{Seed: seed, Capacity: startPlayers, Armed: startArmed && startQuest == "", AllWeapons: allWeapons}
+	cfg := server.Config{Seed: seed, Capacity: startPlayers, Armed: startArmed && startQuest == "", AllWeapons: allWeapons, Quests: startBook()}
 	if startInArena && startInDungeon != "" {
 		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
 	}
@@ -99,7 +98,7 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 			name = "Player"
 		}
 		hello := proto.Hello{Version: proto.Version, Name: name, Key: localKey}
-		if err := skipToQuest(s, hello, quest.Built()); err != nil { // -quest (queststart.go)
+		if err := skipToQuest(s, hello, startBook()); err != nil { // -quest (queststart.go)
 			return nil, none, nil, nil, err
 		}
 		if link, err = client.Local(s, hello); err != nil {

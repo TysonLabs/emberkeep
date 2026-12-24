@@ -166,6 +166,7 @@ func Check(b *quest.Book, k Known) []Finding {
 	c.wholeSet()
 	for _, q := range b.Quests {
 		c.q = q
+		c.offer()
 		c.names()
 		c.canFinish()
 		c.places()
@@ -173,6 +174,22 @@ func Check(b *quest.Book, k Known) []Finding {
 	}
 	slices.SortStableFunc(c.out, func(a, b Finding) int { return cmp.Compare(rank(a), rank(b)) })
 	return c.out
+}
+
+// offer checks that a quest the game offers asks for nothing that is not
+// built, and needs no quest that is not offered.
+func (c *checker) offer() {
+	if quest.Waits(c.q.ID) {
+		return
+	}
+	for _, l := range c.q.Lacks() {
+		c.bad("steps", "%s: the engine does not do that yet (docs/quests/needs-2.4.md)", l)
+	}
+	for i, id := range c.q.Needs.Quests {
+		if quest.Waits(id) {
+			c.bad(fmt.Sprintf("needs.quests[%d]", i+1), "%s is not offered yet (quest.Waiting)", id)
+		}
+	}
 }
 
 func rank(f Finding) int {
@@ -399,13 +416,17 @@ func basic(id string) bool {
 	return ok && t < progress.Basics
 }
 
-// leftOver finds the talks nobody says and the props no step has: a wrong
-// id in a step shows here.
-func (c *checker) leftOver() {
-	q := c.q
-	talks, props := map[string]bool{}, map[string]bool{}
+// wanted gives the talks and the props the steps of a quest name.
+func wanted(q *quest.Quest) (talks, props map[string]bool) {
+	talks, props = map[string]bool{}, map[string]bool{}
 	for _, s := range q.Steps {
 		talks[s.Before], talks[s.After] = true, true
+		for _, y := range s.Says {
+			talks[y.Talk] = true
+		}
+		for _, p := range s.People {
+			props[p.Prop] = true
+		}
 		switch {
 		case s.Talk != nil:
 			talks[s.Talk.Talk] = true
@@ -418,7 +439,7 @@ func (c *checker) leftOver() {
 		case s.Carry != nil:
 			props[s.Carry.Prop] = true
 		case s.Use != nil:
-			props[s.Use.Prop] = true
+			props[s.Use.Prop], props[s.Use.Aim] = true, true
 		case s.Order != nil:
 			props[s.Order.Prop] = true
 		case s.Chase != nil:
@@ -429,6 +450,14 @@ func (c *checker) leftOver() {
 			}
 		}
 	}
+	return talks, props
+}
+
+// leftOver finds the talks nobody says and the props no step has: a wrong
+// id in a step shows here.
+func (c *checker) leftOver() {
+	q := c.q
+	talks, props := wanted(q)
 	for more := true; more; {
 		more = false
 		for _, t := range q.Talks {

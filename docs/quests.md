@@ -2,7 +2,7 @@
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
-besides. The formats are built (`internal/quest`, protocol 29, save form 19).
+besides. The formats are built (`internal/quest`, protocol 30, save form 20).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
@@ -12,7 +12,8 @@ So are the tools (#465): the checker, the quest map, the robot player and
 
 `data/quests/cast.json` is everyone who talks. Every other
 `data/quests/<id>.json` is one quest, named by its id. `internal/quest` reads
-them (`Read`, `ReadCast`, `Load`, `Built`), strictly: a field missing or
+them (`Read`, `ReadCast`, `Load`; `Written` is every quest, and `Built` those
+the game offers), strictly: a field missing or
 unknown, or a value out of range, stops the read with a message that says
 where, for example `quests/late_book.json: steps[2].objective: 9 words, and
 the most is 8`. `Load` also checks the files against each other: each speaker
@@ -103,6 +104,33 @@ may be there:
 | `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
 | `choose` | `who`, `talk` | One of the talk's answers is given |
 | `scene` | `id`, optional `foes`, and with foes optional `mends` | The set piece is over: its foes are calmed, or its film has played |
+
+### Parts that are new in 2.4
+
+Quests 7 to 17 use these. A quest that needs one the engine does not do yet
+waits in `quest.Waiting` and the game does not offer it:
+[what is still to build](quests/needs-2.4.md). `questtool check` counts what a waiting
+quest lacks and stops nothing; `-waiting` shows it.
+
+| Where | Field | What it is |
+|---|---|---|
+| A step | `says` | Talks in the middle of it: `talk`, and `on` `wrong`, `count` (with `n`), `thing` (with `prop`, `spot`) or `given` (with `who`) |
+| | `people` | Who (`who`), or which prop that walks (`prop`), is `at` another place, `follows` the keeper, or is `gone`, while it lasts |
+| | `look` | Up to 4 places the camera looks at as it starts |
+| | `picture` | An icon that hangs in the corner of the screen |
+| | `own`, `any_order`, `tell_all` | Each friend does their own; steps in a row with one name are done in any order; the whole server hears of it |
+| A line | `wait`, `cue`, `picture` | Seconds before it, a sound event with it, a small icon at the screen's edge |
+| An answer | `if` | The quest that must be done for it to be offered |
+| A prop | `keep` | It is the Keep's own `key`, `lock`, `lever` or `bars` |
+| A spot | `behind` | The lever or lock to mark until the way is open |
+| `go` | `any`, `through`, `jumps`, `still` | Places that do as well; places to pass first, in order; how many jumps; seconds without moving |
+| `carry` | `round`, `how`, `turns`, `flip` | Those of the cast it goes to first; in the `arms` or `worn`; quarters to turn it; upside down |
+| `use` | `one_by_one`, `beat`, `hold`, `aim`, `mirrors` | One thing shows at a time; seconds for a ring to close; seconds to hold the key; the prop of the mirrors that light the things, and how many |
+| `follow` | `also` | More who walk along |
+| `defeat`, a foe | `also`; `friends` | More places the foes are shared out over; how many more for each friend |
+| `order` | `keeps`, `foes` | A wrong one starts again from there; foes between two right ones |
+| `scene` | `waves`, `hit` | The foes come in turns; each is calmed by this hit, and none is harmed |
+| A set piece's file | `hour`, `doors`, `links` | Its time of day; blocks that are air once a thing is done; boxes that put a keeper elsewhere |
 
 ### A set piece
 
@@ -227,7 +255,8 @@ This is all you need to add a small quest. You write one file, and no code.
 
    A line `problem:` must be put right. A line `look at:` is advice: read the
    sentence again, and keep it if you still like it. `-quick` leaves out the
-   walk to every place, which takes a few seconds.
+   walk to every place, which takes a few seconds. A new quest that needs what the
+   engine lacks goes in `quest.Waiting`.
 6. **Look at the whole set.** The map shows which quest opens which, and what
    each gives:
 
@@ -500,12 +529,12 @@ a restart in every step, and by keepers who do whatever comes to mind.
 
 ## What is saved
 
-Save form 19 (`internal/server/save.go`) has for each keeper, besides what
+Save form 20 (`internal/server/save.go`) has for each keeper, besides what
 form 18 had, three records with a form of their own, and one for the world:
 
 | Record | Package | Holds |
 |---|---|---|
-| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
+| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers, steps done out of turn), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
 | Codex | `codex.Known` | Entries found, the skills seen that go into a mix, the best tries at Echoes (#483, #484, #486) |
 | Made looks | `madelook.Shelf` | Up to 20 looks, the one worn over each weapon type, boss marks (#487) |
 | Firsts (the world's) | `codex.Firsts` | Who found each mix and Echo first |
@@ -514,8 +543,10 @@ Two things are kept where they belong, not in the journal: the weapon types a
 keeper has unlocked are in their progress, and keepsakes are pieces in their
 gear. So nothing can disagree. All four records share `internal/record`.
 
-An older world gets empty records, all four basic weapon types unlocked, and
-everything else as it was.
+A form 18 world gets empty records, all four basic weapon types unlocked, and
+everything else as it was. Form 20 (#469) changed only what is in the records: all
+sixteen weapon types, and form 2 of the journal. A form 19 world loads with
+the later types locked.
 
 ### Weapon types and families
 
@@ -526,7 +557,7 @@ their numbers and ids in `internal/progress/types.go`. One is built when its fil
 `data/weapons/<id>.json` is there: [How to build a weapon](weapons.md). A
 record holds all sixteen since #469, so building one changes no save and no
 message; one with fewer types reads with the others new. A game from before #469
-refuses the longer record, so the first release with it raises `proto.Version`.
+refuses the longer record, so 2.4 has protocol 30 and save form 20.
 
 - `progress.Weapon.Unlocked` says a keeper has a type. `Character.Unlock`
   gives one, at half the keeper's level. `Character.Hand` may be `NoWeapon`.
@@ -635,14 +666,15 @@ server answers them with `Progress` and keeps nothing.
 
 ## Messages
 
-Protocol 29 is every change of 2.2 at once. `internal/proto/quests.go` and
+Protocol 29 is every change of 2.2 at once, and protocol 30 every change of 2.4: `PropTurn` with `Turn` and `Flip` on
+`PropAct`; `Prop` and `Spot` on `QuestNote`; `Flip`, `From` and `Until` on `QuestProp`; `TalkAnswered` and `QuestTold`. `internal/proto/quests.go` and
 `internal/proto/fight.go` say what each message means; the kinds on the wire
-are 113 to 156 (`internal/wire/later.go`, where one function for each message
+are 113 to 158 (`internal/wire/later.go`, where one function for each message
 both writes and reads it).
 
 | For | Asked by a game | Told by the server |
 |---|---|---|
-| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`; the world `Scene` |
+| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`, `TalkAnswered`, `QuestTold`; the world `Scene` |
 | Twists, keepsakes (#466, #477) | `PickTwist`, `UseCharm` | `Outfit`, `CharmUsed` |
 | Made looks (#487) | `SaveLook`, `LookAct` | `MadeLook`, `Looks` |
 | Shared skill code (#480) | `Hold`, `Touch`; `Press`, `Held` and `Points` on `Strike` | `Holding`, `SpotMoved`, `SpotEnded`, `ShotTurned`, `LobStopped`, `Status`, `Shoved`, `Laid`, `LaidGone`; more on `Blow`, `Shot` and `Spot` |

@@ -22,30 +22,28 @@ var oddJobs = []struct{ id, script, weapon, after string }{
 
 func oddJob(t *testing.T, id string) *Quest {
 	t.Helper()
-	q := Built().Quest(id)
+	q := Written().Quest(id)
 	if q == nil {
 		t.Fatalf("there is no quest %q", id)
 	}
 	return q
 }
 
-// The six Odd Jobs are there, in order, each with its weapon. A quest that
-// must come first is asked for as soon as it is in the folder too: until
-// then the reader would refuse the need.
+// The six Odd Jobs are there, in order, each with its weapon, after the
+// quest that must come first.
 func TestTheOddJobs(t *testing.T) {
 	for i, o := range oddJobs {
 		q := oddJob(t, o.id)
 		if q.Chapter != "odd_jobs" || q.Order != i+1 || q.Rewards.Weapon != o.weapon {
 			t.Errorf("%s: chapter %s, order %d, weapon %q; want odd_jobs, %d, %q", o.id, q.Chapter, q.Order, q.Rewards.Weapon, i+1, o.weapon)
 		}
-		if Built().Quest(o.after) != nil && !slices.Contains(q.Needs.Quests, o.after) {
-			t.Errorf("%s: %s is built now, so add it to needs.quests", o.id, o.after)
+		if !slices.Contains(q.Needs.Quests, o.after) {
+			t.Errorf("%s: it does not need %s", o.id, o.after)
 		}
 	}
 }
 
-// Every talk of an Odd Job is reached, from a step, an answer, or a prop's
-// thing (a talk named as Prop.Mark names it is said as that thing is used).
+// Every talk of an Odd Job is reached, from a step or an answer.
 // No talk goes round for ever, and none has a digit, so it can be recorded.
 func TestTheOddJobsTalksAreReached(t *testing.T) {
 	for _, o := range oddJobs {
@@ -67,6 +65,9 @@ func TestTheOddJobsTalksAreReached(t *testing.T) {
 			}
 		}
 		for _, s := range q.Steps {
+			for _, y := range s.Says {
+				walk(y.Talk, nil)
+			}
 			walk(s.Before, nil)
 			walk(s.After, nil)
 			if s.Talk != nil {
@@ -74,13 +75,6 @@ func TestTheOddJobsTalksAreReached(t *testing.T) {
 			}
 			if s.Choose != nil {
 				walk(s.Choose.Talk, nil)
-			}
-		}
-		for _, p := range q.Props {
-			for i := range p.Spots {
-				if _, ok := q.Talk(p.Mark(i + 1)); ok {
-					walk(p.Mark(i+1), nil)
-				}
 			}
 		}
 		for _, talk := range q.Talks {
@@ -107,7 +101,7 @@ var passedOn = []struct{ name, id, says string }{
 // Once one of them is in the cast, they say their own lines.
 func TestTheOddJobsLinesGoToTheirSpeakers(t *testing.T) {
 	for _, p := range passedOn {
-		if _, ok := Built().Cast.Member(p.id); !ok {
+		if _, ok := Written().Cast.Member(p.id); !ok {
 			continue
 		}
 		for _, o := range oddJobs {
@@ -189,13 +183,13 @@ func TestTheOddJobsSayWhatTheirScriptsSay(t *testing.T) {
 				continue
 			}
 			who := ""
-			for _, c := range Built().Cast.Members {
+			for _, c := range Written().Cast.Members {
 				if c.Name == name || c.Name == "The Nervous "+strings.TrimPrefix(name, "The ") || c.ID == "gate_guardian" && name == "The Guardian with the Scarf" {
 					who = c.ID
 				}
 			}
 			for _, p := range passedOn {
-				if _, ok := Built().Cast.Member(p.id); name == p.name && ok {
+				if _, ok := Written().Cast.Member(p.id); name == p.name && ok {
 					who = p.id
 				} else if name == p.name {
 					who, text = "pip", p.says+`"`+strings.ReplaceAll(text, `"`, "'")+`"`

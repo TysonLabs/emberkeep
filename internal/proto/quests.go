@@ -53,6 +53,9 @@ const (
 	PropTake = 1 // pick the thing up, or catch it
 	PropPut  = 2 // put the thing in hand down At
 	PropUse  = 3 // use it where it is: pull, light, ring
+	// PropTurn turns it to Turn: a mirror, or a brick in hand (quest.Use.Aim,
+	// quest.Carry.Turns).
+	PropTurn = 4
 )
 
 // PropAct asks to do something with one of a quest's things: the one at
@@ -62,6 +65,10 @@ type PropAct struct {
 	Quest, Prop string
 	Spot        int
 	At          [3]float64
+	// Turn is the way it is turned, in radians, and Flip whether it is
+	// upside down, for PropTurn.
+	Turn float64
+	Flip bool
 }
 
 // Journal tells a keeper their journal: when they join, and when it
@@ -90,6 +97,10 @@ type QuestNote struct {
 	Count, Of   int
 	Who         int     // the friend whose doing it was, 0 for their own
 	At          float64 // in server seconds
+	// Prop and Spot are the thing it is about: the wrong one of
+	// NoteQuestAgain. "" is none.
+	Prop string
+	Spot int
 }
 
 // TalkOpened opens a talk for a keeper: Talk of Quest, said by Who.
@@ -128,6 +139,26 @@ type QuestProp struct {
 	Pos         [3]float64
 	Yaw         float64
 	Who         int // the carrier, 0 for none
+	// Flip says it is upside down. From and Until are its moment, in server
+	// seconds: the ring on it closes at Until, or it is dizzy until then. 0
+	// is none.
+	Flip        bool
+	From, Until float64
+}
+
+// TalkAnswered tells the friends on a quest what keeper Who answered, so that
+// all the answers can be shown side by side.
+type TalkAnswered struct {
+	Who                 int
+	Quest, Talk, Choice string
+}
+
+// QuestTold tells the whole server that keeper Who's party did a step that
+// everyone sees or hears (quest.Step.TellAll).
+type QuestTold struct {
+	Who         int
+	Quest, Step string
+	At          float64 // in server seconds
 }
 
 // CastAt says where one of the cast is for this keeper, and what they do.
@@ -177,6 +208,9 @@ func (QuestProp) event()   {}
 func (CastAt) event()      {}
 func (QuestMarker) event() {}
 func (SceneState) event()  {}
+
+func (TalkAnswered) event() {}
+func (QuestTold) event()    {}
 
 // What a keeper wears and holds (protocol 29, #466, #477, #487).
 
