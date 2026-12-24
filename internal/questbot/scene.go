@@ -20,15 +20,19 @@ func (k *keeper) choose(e quest.Entry) (*quest.Step, quest.Entry) {
 	return &k.p.q.Steps[i], k.p.q.Part(e, i)
 }
 
-// link walks into the stair that comes out at the gold mark, if the set piece
-// has one, and says whether it does.
-func (k *keeper) link() bool {
+// link walks into the stair that comes out where a step goes, if the set piece
+// has one, and says whether it does. The gold mark may be on the stair.
+func (k *keeper) link(g *quest.Go) bool {
 	st := k.p.Book.Stage(k.p.q.SceneOf(k.p.q.Step(k.step)))
 	if st == nil || k.realm != proto.Scene || len(k.marks()) == 0 {
 		return false
 	}
+	to := k.marks()[0]
+	if at, ok := k.at(g.To); ok {
+		to = at
+	}
 	for _, l := range st.Links {
-		if apart(l.To, k.marks()[0]) > 3 {
+		if apart(l.To, to) > 3 {
 			continue
 		}
 		in := [3]float64{}

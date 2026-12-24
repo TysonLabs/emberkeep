@@ -39,6 +39,7 @@ type keeper struct {
 	rewards int
 	notes   []string // the last few, for the message of a robot that is stuck
 	fault   error
+	said    []string // every talk of the quest they were told
 
 	step    string          // the step it is on
 	stepAt  float64         // since when
@@ -124,6 +125,9 @@ func (k *keeper) hear() {
 			k.clock = e.At - k.p.now
 			k.cast[e.Who] = e
 		case proto.TalkOpened:
+			if e.Quest == k.p.q.ID {
+				k.said = append(k.said, e.Talk)
+			}
 			if !e.Small {
 				k.talks = append(k.talks, e)
 			}
@@ -202,7 +206,7 @@ func (k *keeper) saw() string {
 	e, _ := k.entry()
 	var props, cast []string
 	for t, p := range k.props {
-		props = append(props, fmt.Sprintf("%s_%d in state %d at %.0f", t.prop, t.spot, p.State, p.Pos))
+		props = append(props, fmt.Sprintf("%s_%d in state %d of %d at %.0f", t.prop, t.spot, p.State, p.Who, p.Pos))
 	}
 	for who, c := range k.cast {
 		if c.Shown {
@@ -364,7 +368,7 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindChoose:
 		k.talkTo(s.Choose.Who)
 	case quest.KindGo:
-		if !k.link() { // scene.go
+		if !k.link(s.Go) { // scene.go
 			k.goes(s.Go) // steps.go
 		}
 	case quest.KindFind:
@@ -398,7 +402,7 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			k.touch(s.Order.Prop, s.Order.Spots[n], proto.PropUse)
 		}
 	case quest.KindCarry:
-		if k.opens(s.Carry.Prop) || k.leads(s.Carry) || k.turns(s.Carry) {
+		if !k.holds(s.Carry.Prop) && k.opens(s.Carry.Prop) || k.leads(s.Carry) || k.turns(s.Carry) {
 			return // steps.go
 		}
 		k.bring(s.Carry.Prop, func() ([3]float64, bool) {
@@ -422,6 +426,10 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		}
 		k.fight()
 	case quest.KindScene:
+		if k.realm != proto.Scene {
+			k.toMark(1) // the creatures out here are none of the step's
+			return
+		}
 		if len(k.foes) > 0 && k.kind(s.Scene.Mends) {
 			return // it is being nice (mend.go)
 		}
@@ -522,6 +530,10 @@ func (k *keeper) at(p quest.Place) ([3]float64, bool) {
 		at = *p.At
 	}
 	switch p.In {
+	case quest.InScene:
+		if st := k.p.Book.Stage(k.p.q.SceneOf(k.p.q.Step(k.step))); st != nil {
+			at = st.At(at)
+		}
 	case quest.InKeep:
 		if p.ID != "" {
 			r, ok := k.land.KeepSecrets().Room(p.ID)
@@ -580,6 +592,16 @@ func (k *keeper) touch(prop string, spot, act int) {
 	if k.walk(best.Pos, near) {
 		k.ask(proto.PropAct{Act: act, Quest: k.p.q.ID, Prop: prop, Spot: best.Spot, At: best.Pos})
 	}
+}
+
+// holds says whether the keeper carries one of a prop's things.
+func (k *keeper) holds(prop string) bool {
+	for t, p := range k.props {
+		if t.prop == prop && p.State == proto.PropCarried && p.Who == k.who {
+			return true
+		}
+	}
+	return false
 }
 
 // bring picks up one of a prop's things and puts it down at a place.

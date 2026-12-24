@@ -357,8 +357,14 @@ func TestSceneryIsNoAdvice(t *testing.T) {
 		t.Errorf("%s", f)
 	}
 	known.Scenery = nil
-	if n := len(Check(quest.Built(), known)); n != 5 {
-		t.Errorf("with no scenery there are %d things to say, want 5: one for each lesson", n)
+	n := 0
+	for _, f := range Check(quest.Built(), known) {
+		if q := quest.Built().Quest(f.Quest); q != nil && q.Chapter == quest.Chapters[0].ID {
+			n++
+		}
+	}
+	if n != 5 {
+		t.Errorf("with no scenery there are %d things to say of the lessons, want 5: one for each", n)
 	}
 }
 

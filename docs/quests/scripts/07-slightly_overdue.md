@@ -37,7 +37,7 @@ shelf places with the same six pictures; the glowing book in the Locked Stacks; 
 ### 1. The gold key
 
 - **Kind:** `find` · **Icon:** `key_gold` · **Where:** (-140, 130)
-- **Objective:** Take the gold key by the herbalist's house.
+- **Objective:** Take the gold key by the herb house.
 - **What happens:** the Gardener left it there. A keeper who carries it already skips this step.
 
 > **Pip:** The Gardener says that key is not for the garden. It is for the library.
@@ -146,7 +146,7 @@ After the second book:
 > **You:** "Who is D?" / "On time? Really?"
 > **The Librarian** *(who is D)*: I only saw a shadow at the window. It filled all the windows.
 > **The Librarian** *(on time)*: The only one, ever. I nearly wrote to the family.
-> **The Librarian:** The fire burned low that night. I took a lamp to see why, and asked somebody to keep a light on.
+> **The Librarian:** The fire burned low that night. I took a lamp, and asked somebody to keep a light on.
 > **The Librarian:** Take my reading staff. You have paid one small stone of your mountain.
 
 **Tell me more**

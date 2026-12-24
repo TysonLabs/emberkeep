@@ -87,7 +87,7 @@ From somewhere, a giggle.
 - **Objective:** Talk to the Giant Child.
 - **What happens:** the Child sits down with a bump, so the two of you are nose to nose. Everything comes out in one breath.
 
-> **The Giant Child:** You found me and I have been hiding for three hundred years and I WON!
+> **The Giant Child:** You found me and I have been hiding for three hundred years! I WON!
 > **You:** "You did win!" / "Were you lonely?"
 > **The Giant Child** *(win)*: I know! I kept thinking somebody would come and tell me.
 > **The Giant Child** *(lonely)*: No! Only in the day, and at night.
@@ -134,7 +134,7 @@ From somewhere, a giggle.
 
 After the fourth:
 
-> **The Giant Child:** That is four to you and nine to me and I am not even playing!
+> **The Giant Child:** That is four to you and nine to me! I am not even playing!
 
 - **Hint 1:** "Press one, look at a spitter, then click."
 - **Hint 2:** "Put the gold circle on that one and click!" One spitter puts its tongue out and stands still.

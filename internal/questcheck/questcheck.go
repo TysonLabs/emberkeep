@@ -402,7 +402,8 @@ func (c *checker) canFinish() {
 			}
 		}
 		if o := s.Order; o != nil {
-			if len(o.Spots) == 1 {
+			if pr, ok := c.q.Prop(o.Prop); len(o.Spots) == 1 && (!ok || len(pr.Spots) < 2) {
+				// With wrong ones beside it, it is one to pick.
 				c.advise(at+".order.spots", "one thing is no order: a use step does the same")
 			}
 		}

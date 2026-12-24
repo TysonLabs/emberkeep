@@ -9,8 +9,8 @@ import (
 )
 
 // A quest that waits is not to be had in the game, whoever asks. In a
-// playtest of it (-quest) a keeper stands on any of its steps, and what a
-// step says in its middle is heard: which giant house somebody knocks on.
+// playtest (-quest) a keeper stands on any step of the later quests, and what
+// a step says in its middle is heard: which giant house somebody knocks on.
 func TestAQuestThatWaits(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)
@@ -30,8 +30,11 @@ func TestAQuestThatWaits(t *testing.T) {
 		t.Fatal(err)
 	}
 	ann = newRobot(t, s, "Ann")
-	for _, id := range quest.Waiting {
-		q := quest.Written().Quest(id)
+	for _, q := range quest.Written().Quests {
+		if q.Chapter == quest.Chapters[0].ID {
+			continue // the lessons
+		}
+		id := q.ID
 		for n := range q.Steps {
 			s.Leave(ann.who)
 			if _, err := s.SkipToStep(ann.who, quest.Written(), id, n+1); err != nil {

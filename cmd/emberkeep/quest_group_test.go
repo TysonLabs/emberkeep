@@ -97,10 +97,12 @@ func TestEverybodyIsTold(t *testing.T) {
 			t.Error("the ring stays")
 		}
 	}
-	// A game that does not have the quest yet has its bell.
+	// A game without the quest has its bell.
 	g := inWritten(quest.Entry{ID: told.Quest, Step: told.Step})
-	g.quests.book = quest.Built()
-	if quest.Waits(told.Quest) && g.stillMute(bell) {
+	without := *quest.Built()
+	without.Quests = slices.DeleteFunc(slices.Clone(without.Quests), func(q *quest.Quest) bool { return q.ID == told.Quest })
+	g.quests.book = &without
+	if g.stillMute(bell) {
 		t.Error("the bell is mute, and no quest gives it back")
 	}
 }
@@ -150,8 +152,8 @@ func TestEveryLastingThingShows(t *testing.T) {
 	if day, night := show(starMap, home, 12), show(starMap, home, 23); len(day.pieces) != 1 || len(day.lasting.stars) != 0 || len(night.lasting.stars) == 0 {
 		t.Errorf("the star map is %+v by day and %+v at night", day, night)
 	}
-	if s := show(teapotFamily, yard, 12); len(s.pieces) != len(teapotFolk) {
-		t.Errorf("the family is %+v", s.pieces)
+	if s := show(teapotFamily, yard, 12); len(s.pieces) != len(teapotFolk) || len(s.bodies) != 1 {
+		t.Errorf("the family is %+v in %+v", s.pieces, s.bodies)
 	}
 	if show(twoShadows, window, 12).lasting.shadows || !show(twoShadows, window, 23).lasting.shadows {
 		t.Error("the shadows are not there at night alone")

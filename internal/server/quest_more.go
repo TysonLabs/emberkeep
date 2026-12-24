@@ -154,12 +154,12 @@ func (s *Server) wrongGuess(p *player, v questView, prop string, spot int) {
 }
 
 // hadBefore says whether an earlier step of the quest got hold of a prop, or
-// had it walk along.
+// had it walk along, as a thing or as one of the cast of the same name.
 func (s *Server) hadBefore(v questView, prop string) bool {
 	return slices.ContainsFunc(v.q.Steps[:v.i], func(st quest.Step) bool {
 		use, _ := uses(&st, prop)
 		return use == propTaken || use == propBrought ||
-			slices.ContainsFunc(st.People, func(w quest.Person) bool { return w.Prop == prop && w.Follows })
+			slices.ContainsFunc(st.People, func(w quest.Person) bool { return w.Follows && (w.Prop == prop || w.Who == prop) })
 	})
 }
 

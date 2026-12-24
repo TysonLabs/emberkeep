@@ -38,7 +38,12 @@ func (s *Server) tellQuests(p *player) {
 
 func (s *Server) tellThings(p *player) {
 	now := map[questThing]proto.QuestProp{}
+	said := ""
 	for _, v := range s.views(p) {
+		if v.q.ID == said {
+			continue // another open step of the same quest (quest_order.go)
+		}
+		said = v.q.ID
 		for _, e := range s.questProps(p, v) {
 			t := questThing{e.Quest, e.Prop, e.Spot}
 			if e.State == proto.PropCarried {

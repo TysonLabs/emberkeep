@@ -34,7 +34,7 @@
       {"who": "pip", "text": "One of these is trying not to laugh. It is me, but it is also one of them."}
     ]},
     {"id": "found_talk", "lines": [
-      {"who": "giant_child", "text": "You found me and I have been hiding for three hundred years and I WON!", "clip": "laugh"}
+      {"who": "giant_child", "text": "You found me and I have been hiding for three hundred years! I WON!", "clip": "laugh"}
     ], "choices": [
       {"id": "you_won", "text": "You did win!", "then": "found_you_won"},
       {"id": "were_you_lonely", "text": "Were you lonely?", "then": "found_were_you_lonely"}
@@ -61,7 +61,7 @@
       {"who": "giant_child", "text": "I am going to make you a thing. It throws other things."}
     ]},
     {"id": "splat_after", "lines": [
-      {"who": "giant_child", "text": "That is four to you and nine to me and I am not even playing!"}
+      {"who": "giant_child", "text": "That is four to you and nine to me! I am not even playing!"}
     ]},
     {"id": "worst_player_talk", "lines": [
       {"who": "giant_child", "text": "The dragon played hide and seek too. It was TERRIBLE.", "clip": "laugh"},

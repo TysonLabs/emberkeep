@@ -262,6 +262,13 @@ func (p *play) check() error {
 				bad("what it opens, %q, is not in the journal", id)
 			}
 		}
+		for _, s := range p.q.Steps {
+			for _, y := range s.Says {
+				if y.On == quest.OnCount && !slices.Contains(k.said, y.Talk) {
+					bad("step %s never said %q, at %d done", s.ID, y.Talk, y.N)
+				}
+			}
+		}
 		if w := p.q.Rewards.Weapon; w != "" && !k.has(w) {
 			bad("the %s is not unlocked", w)
 		}

@@ -31,6 +31,10 @@ func TestAReadyQuestIsPointedAt(t *testing.T) {
 	followed := on
 	followed.Following = "hats_off"
 	all := []string{"small_fire", "hats_off", "burn_the_soup", "poorly_dummy", "better_together"}
+	var every []string
+	for _, q := range quest.Built().Quests {
+		every = append(every, q.ID)
+	}
 	for name, c := range map[string]struct {
 		j     quest.Journal
 		quest string
@@ -42,7 +46,7 @@ func TestAReadyQuestIsPointedAt(t *testing.T) {
 		"knows them all":   {quest.Journal{KnowsAll: true}, "polite_weeds", "Pip needs your help."},
 		"on one":           {followed, "", "Take the bow."},
 		"put one aside":    {on, "", ""},
-		"nothing left":     {done(append(all, "polite_weeds")...), "", ""},
+		"nothing left":     {done(every...), "", ""},
 	} {
 		g, _ := newcomer()
 		if len(c.j.Quests) > 0 || c.j.KnowsAll {

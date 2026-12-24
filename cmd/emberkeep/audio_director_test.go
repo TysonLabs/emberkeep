@@ -604,7 +604,9 @@ func TestTheKeepsThingsAreWhereTheyAreHeard(t *testing.T) {
 			t.Errorf("at %v there is no %s: %v", c.at, c.heard, h.loops)
 		}
 	}
-	// The bell: six tolls as the clock passes six, and none for a jump.
+	// The bell, once a quest gave it its song back: six tolls as the clock
+	// passes six, and none for a jump.
+	g.quests.lasts = map[string]bool{"keep.bell": true}
 	was := fixedHour
 	defer func() { fixedHour = was }()
 	fixedHour = 5.99

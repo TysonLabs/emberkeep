@@ -9,19 +9,7 @@ import (
 // yet, as the engine lacks something they need: docs/quests/needs-2.4.md says
 // what. Whoever builds the last thing a quest needs takes its line out here,
 // and nothing else: TestAnOfferedQuestCanBePlayed says when it is too early.
-var Waiting = []string{
-	"slightly_overdue",
-	"until_a_spoon",
-	"nobody_said_stop",
-	"hide_and_seek",
-	"forgotten_song",
-	"house_went_boo",
-	"soup_of_the_century",
-	"one_boot",
-	"last_brick",
-	"moved_the_moon",
-	"statue_blinked",
-}
+var Waiting = []string{}
 
 // Waits says whether a quest is one of Waiting.
 func Waits(id string) bool { return slices.Contains(Waiting, id) }

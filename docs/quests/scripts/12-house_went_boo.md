@@ -108,7 +108,7 @@ coins, almost full.
 ### 7. Boo
 
 - **Kind:** `talk` · **Icon:** `ghost_small` · **Where:** the attic, under a lampshade
-- **Objective:** Look under the lampshade.
+- **Objective:** Look under the shaky lamp.
 - **What happens:** the lampshade shakes. Under it is the smallest ghost in the world, holding a saucepan lid as a shield.
 
 > **The Ghost:** Oh no, oh no! Are you here to haunt me?

@@ -140,6 +140,9 @@ func (g *game) addLasting(out *questShown) {
 		}
 	}
 	if at, ok := near(teapotAt, questThingSeen); ok && g.opened(teapotFamily) {
+		pot := at
+		pot[1] = floorUnder(g.valley, pot[0], at[1]+3, pot[2])
+		out.bodies = append(out.bodies, questBody{name: "quest_house_teapot", at: pot, times: 1})
 		p := g.player.Pos
 		hops := -1
 		if !out.still && math.Hypot(p[0]-at[0], p[2]-at[2]) < waveNear {

@@ -300,7 +300,7 @@ in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, 
 | `house_bell` | Three small bells on a post by the hearth. They ring the three notes for a keeper who walks past |
 | `star_map` | The roof of an arbour by the hearth. It glows at night |
 | `two_shadows` | At night, two small shadows at the lamplighter's lit window |
-| `teapot_family` | The sproutling family in the Hearthyard, east of the fountain. One after another they hop for a keeper who is near |
+| `teapot_family` | The sproutling family and their teapot in the Hearthyard, east of the fountain. One after another they hop for a keeper who is near |
 | `psst_wind` | On the Causeway between the guardians a small wind says "Psst." |
 
 A `weapon` is locked until the quest is done: the server refuses it. Then its type is unlocked for good, a first piece is in the pack, and the end of

@@ -82,7 +82,7 @@
       {"who": "pip", "text": "Three hundred years, and it is a draw. I am so proud, and so tired."}
     ]},
     {"id": "not_to_see", "lines": [
-      {"who": "gate_guardian", "text": "Keep the spear. I put a small face on it, so that you are never short of company."},
+      {"who": "gate_guardian", "text": "Keep the spear. I put a small face on it, so you are never short of company."},
       {"who": "gate_guardian_beard", "text": "We have not had such a night since the dragon came."}
     ], "choices": [
       {"id": "you_saw", "text": "You saw the dragon?", "then": "not_to_see_you_saw"},

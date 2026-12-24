@@ -86,7 +86,7 @@
       {"who": "librarian", "text": "The only one, ever. I nearly wrote to the family."}
     ]},
     {"id": "on_time_after", "lines": [
-      {"who": "librarian", "text": "The fire burned low that night. I took a lamp to see why, and asked somebody to keep a light on."},
+      {"who": "librarian", "text": "The fire burned low that night. I took a lamp, and asked somebody to keep a light on."},
       {"who": "librarian", "text": "Take my reading staff. You have paid one small stone of your mountain."},
       {"who": "pip", "text": "Do you have a book about otters?", "more": true},
       {"who": "librarian", "text": "It is out. It has been out since you started asking.", "more": true}
@@ -97,7 +97,7 @@
     ]}
   ],
   "steps": [
-    {"id": "key", "kind": "find", "objective": "Take the gold key by the herbalist's house.", "icon": "key_gold", "before": "key_before", "hints": {"nudge": "Something gold is shining, over on the west side.", "show": "It is on the pale stone. Press the key to take the key!"}, "find": {"prop": "gold_key", "count": 1}},
+    {"id": "key", "kind": "find", "objective": "Take the gold key by the herb house.", "icon": "key_gold", "before": "key_before", "hints": {"nudge": "Something gold is shining, over on the west side.", "show": "It is on the pale stone. Press the key to take the key!"}, "find": {"prop": "gold_key", "count": 1}},
     {"id": "brazier", "kind": "use", "objective": "Light the cold brazier near the library.", "icon": "brazier_cold", "hints": {"nudge": "Go through the garden and keep going north.", "show": "Put the ember in the bowl. Press the key!"}, "use": {"prop": "cold_brazier", "count": 1, "wakes": "librarian"}},
     {"id": "fine", "kind": "talk", "objective": "Give the book to the Librarian.", "icon": "librarian", "after": "fine_after", "hints": {"nudge": "The tall one. Mind the books.", "show": "Walk up and press the key to give the book back."}, "talk": {"who": "librarian", "talk": "fine_talk"}},
     {"id": "runaways", "kind": "chase", "objective": "Catch 5 flying books.", "icon": "book_flying", "says": [{"talk": "runaways_before", "on": "count", "n": 2}], "hints": {"nudge": "Run under it and press the key when it dips.", "show": "That one is tired. Look, it is walking."}, "chase": {"prop": "runaway_book", "path": [{"in": "keep", "at": [-138, 0, -124]}, {"in": "keep", "at": [-130, 0, -140]}, {"in": "keep", "at": [-112, 0, -156]}], "catches": 5}},
