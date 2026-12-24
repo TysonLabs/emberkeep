@@ -1,6 +1,8 @@
 # Mixes
 
-**Partly built.** The ten mixes of the four starter weapons and the straw keepers are built (#484, "Mixes" in [Weapon skills](../skills.md#mixes-484)). Those with a weapon of 2.4 are proposed, and their numbers are starting points.
+**Built, but for three.** Seventeen mixes and the straw keepers are in the game ("Mixes" in [Weapon skills](../skills.md#mixes-484)): the ten of
+the four starter weapons (#484) and seven with the weapons of #469. **Not built:** 12 The Garden Fence, 13 Room Service and 20 Tucked In. They
+wait for the Herb Satchel. The numbers in `data/weapons/mixes` win where they differ from this page.
 
 Put your skill through a friend's skill and something new happens. An arrow through fire comes out gold. A shield banged in smoke
 blows a smoke ring. There is no element chart to learn: each mix is made by hand, has a name, and is a small joke you can say in one
@@ -47,24 +49,32 @@ we recommend a straw keeper in the training grounds who casts any first skill yo
 | 9 | The Giant Snowball | Frost Path + Giant Marble | The marble doubles in size and carries small enemies along | "Roll something round where it is cold." | straw | touch, moving strip |
 | 10 | The Ghost Parade | March! + Little Boo | Four ghosts march behind the drum and copy your next cuts between them | "One shy ghost. One loud drum. Who else comes?" | straw | touch |
 | 11 | Ding-a-Zap | Big Bell + Spark | The spark runs once round the bell's ring | "Lightning loves metal. What if the metal is singing?" | straw | touch, moving ring |
-| 12 | The Garden Fence | Hold the Line + Vine Hug | The spears flower; whoever bumps them is held for 2 s | "Plant some spears. Now, who does the garden?" | straw | touch |
-| 13 | Room Service | Tea Time + Kitchen Storm | Each lid carries one cup to one friend; those lids harm no one | "Somebody left the lids by the teapot." | straw | touch, mending shot |
+| 12 | The Garden Fence (not built) | Hold the Line + Vine Hug | The spears flower; whoever bumps them is held for 2 s | "Plant some spears. Now, who does the garden?" | straw | touch |
+| 13 | Room Service (not built) | Tea Time + Kitchen Storm | Each lid carries one cup to one friend; those lids harm no one | "Somebody left the lids by the teapot." | straw | touch, mending shot |
 | 14 | Rocket Boot | Burning Ground + The Other Boot | The boot flies twice as far and kicks up, not back | "A boot, a fire, and three, two, one…" | straw | touch |
 | 15 | Flock of Arrows | Rain of Arrows + Piercing Arrow | The falling arrows turn and follow the big one down its line | "The rain saw a big arrow go by. It wanted to come too." | yes | touch, use up |
 | 16 | Puddle Jump | Burning Ground + Fire Ring | Jump in: the fire splashes out to 5 blocks | "What do you do with a puddle? Even a hot one?" | yes | touch, use up |
 | 17 | Warm Blanket | Warm Glow + Ember Shield | Wards given in the glow do not run out until you leave it | "Wrap up warm, then stay by the fire." | yes | touch |
 | 18 | One-Keeper Band | Shield Bang + Shield Charge in 2 s | The bang rides ahead of the shield; the charge is half as wide again | "Bang it, then run with it. Louder!" | yes | touch |
 | 19 | Little Thundercloud | Smoke Pot + Weather Vane | The smoke turns to a small cloud that follows one enemy about | "Smoke goes up. What comes down?" | straw | touch |
-| 20 | Tucked In | Lullaby + Vine Hug | The vine tucks a leaf blanket round the sleeper; the first touch does not wake it | "It is asleep. Would the polite weed fetch a blanket?" | straw | touch |
+| 20 | Tucked In (not built) | Lullaby + Vine Hug | The vine tucks a leaf blanket round the sleeper; the first touch does not wake it | "It is asleep. Would the polite weed fetch a blanket?" | straw | touch |
 
-**The code parts**, checked against "New primitives" in skills.md; none is there today:
+**What came out differently:**
+
+- 8 Bowling: a pillar has no harm to give on, so it has its own, 16: a quarter of the Big Chop. It knocks who it meets to the side.
+- 9 The Giant Snowball: it carries the first three it hits, and grows from where it touches the ice.
+- 10 The Ghost Parade: it is called on the march's ground. Little Boo copies a quarter more, and the four are its show.
+- 11 Ding-a-Zap: the bell rings for a moment only, so its ring counts, and hums on the ground, for 3 s more. The spark itself flies on.
+- 19 Little Thundercloud: 2 harm, 5 times. Who hid in the smoke stays hidden.
+
+**The code parts** the page asked for. All are built:
 
 - **touch**: a file of mixes (first skill, second skill, result) and a check on the server when a shot flies, or when a circle, strip or
-  spot lands: does it touch a live spot of the first skill? A `Spot` must say which skill made it, as `Shot.Skill` does. Mixes with no live spot
-  (10, 18, 20) need a state on the keeper or enemy instead.
+  spot lands: does it touch a live spot of the first skill? A mix with no live spot
+  (18, and 20 when it comes) needs a state on the keeper or enemy instead.
 - **use up**: end a spot early and give what was left through the circle code (`around`, `burst`).
-- **moving ring / moving strip**: a shape that travels and hits each enemy once. War Drum and Sling skills want this too.
-- **mending shot**: a shot that hits friends. Today a shot only looks for enemies.
+- **moving ring / moving strip**: a shape that travels and hits each enemy once. War Drum and Sling skills have it too.
+- **mending shot**: a shot that hits friends.
 
 ## The Codex
 

@@ -50,13 +50,17 @@ func twistsOf(f progress.Type, skill string) []string {
 }
 
 // keeperOf gives who holds a weapon type. A later one (#469) is lent to Dan
-// until the next clean.
+// until the next clean, and a second one to Bob.
 func (r *mixRun) keeperOf(f progress.Type) *player {
 	if f >= progress.Basics {
-		r.dan.char.Hand = f
-		w := &r.dan.char.Weapons[f]
-		w.Unlocked, w.Level = true, progress.MaxLevel
-		return r.dan
+		p := r.dan
+		if p.char.Hand >= progress.Basics && p.char.Hand != f {
+			p = r.bob
+		}
+		p.char.Hand = f
+		w := &p.char.Weapons[f]
+		w.Unlocked, w.Level, w.Twists = true, progress.MaxLevel, progress.Twists{}
+		return p
 	}
 	return []*player{r.ann, r.bob, r.cat, r.dan}[f]
 }
@@ -64,6 +68,7 @@ func (r *mixRun) keeperOf(f progress.Type) *player {
 // clean takes away all that was cast, and puts everyone back.
 func (r *mixRun) clean() {
 	r.spots, r.shots, r.burns, r.parts, r.mixes.casts, r.mixes.blankets = nil, nil, nil, parts{at: r.now}, nil, nil
+	r.mixes.later = mixesLater{}
 	for i, p := range []*player{r.ann, r.bob, r.cat, r.dan} {
 		p.char.Weapons[p.char.Hand].Twists = progress.Twists{}
 		p.char.Hand = progress.Type(i)
@@ -106,7 +111,7 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 						if hit.skill.Shot != nil {
 							at = -8
 						}
-						if sp := r.blow(with, first, r.at(0, 0), 0, 0).skill.Spot; sp != nil && sp.Strip != nil {
+						if sp := r.blow(with, first, r.at(0, 0), 0, 0).skill.Spot; sp != nil && (sp.Strip != nil || sp.AtSelf) {
 							r.put(with, 0, 0)
 						}
 						if m.Mend > 0 {
@@ -132,6 +137,9 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 							t.Errorf("%s with %q and %q: mixes %v", m.ID, a, b, ids)
 						}
 						used := slices.ContainsFunc(of[proto.SpotEnded](all), func(e proto.SpotEnded) bool { return e.Why == proto.SpotUsed })
+						if m.Roll != nil && m.Roll.Harm > 0 { // a pillar is no Spot
+							used = len(of[proto.LaidGone](all)) == 1
+						}
 						if used != m.UsesUp() {
 							t.Errorf("%s with %q and %q: used up %v", m.ID, a, b, used)
 						}

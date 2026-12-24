@@ -9,19 +9,27 @@ import (
 )
 
 // The straw keepers (#484): a row of friends made of straw in the training
-// grounds, one for each skill that lies on the ground and is the first of
-// a mix. Whoever stands by one asks with Touch, and it does its skill in
+// grounds, one for each skill that lies or stands on the ground and is the
+// first of a mix. Whoever stands by one asks with Touch, and it does its skill in
 // front of itself, as theirs, so that one player can find every mix. A
 // straw keeper is also a hurt friend for an arrow that carries a mend.
 // They stand aside while a Sparring run goes on.
 
 const (
 	strawFar   = 10.5 // how far from the middle they stand, in blocks
-	strawApart = 24 * math.Pi / 180
+	strawApart = 15 * math.Pi / 180
 	strawAhead = 4.5 // how far in front of it a straw keeper puts a circle, in blocks
 	// StrawReach is how near a player stands to ask one, in blocks.
 	StrawReach = 3.0
 	strawRest  = 3.0 // seconds before one does its skill again
+	// strawIDs is the first one's ID, far above what a world counts to. How
+	// many there are then never moves the ID of a creature, which says the
+	// way it wanders: one more mix changes no fight.
+	strawIDs = 1 << 30
+	// strawIDsOnce is how many IDs they took when they were counted with the
+	// rest. They are still left out: the Twists' balance was measured so
+	// (TestThrowingAxesBalanceOfTheTwists).
+	strawIDsOnce = 7
 )
 
 // strawSize is how big one is: across, high and deep.
@@ -38,6 +46,7 @@ type straw struct {
 // beside where a player arrives, each facing the middle.
 func (s *Server) openStraws() {
 	s.mixes.straws = nil
+	s.lastID += strawIDsOnce
 	for _, m := range s.mixTable() {
 		if m.Within > 0 {
 			continue
@@ -46,8 +55,7 @@ func (s *Server) openStraws() {
 		w := combat.Of(f)
 		for n := 1; n <= len(w.Skills); n++ {
 			if k := &w.Skills[n-1]; m.First.Is(f, k) && !s.strawHas(f, n) {
-				s.lastID++
-				s.mixes.straws = append(s.mixes.straws, &straw{skill: k, said: proto.Laid{ID: s.lastID, What: proto.LaidStandIn, Type: f, Skill: n, Size: strawSize, Until: math.MaxFloat32}})
+				s.mixes.straws = append(s.mixes.straws, &straw{skill: k, said: proto.Laid{ID: strawIDs + len(s.mixes.straws), What: proto.LaidStandIn, Type: f, Skill: n, Size: strawSize, Until: math.MaxFloat32}})
 			}
 		}
 	}
@@ -90,9 +98,14 @@ func (s *Server) askStraw(p *player, id int) {
 		o.next = s.now + strawRest
 		sin, cos := math.Sincos(o.said.Yaw)
 		at := o.said.Pos
-		if !o.skill.Spot.AtSelf && o.skill.Spot.Strip == nil {
+		if sp := o.skill.Spot; sp == nil || !sp.AtSelf && sp.Strip == nil {
 			at[0], at[2] = at[0]+cos*strawAhead, at[2]+sin*strawAhead
 		}
-		s.placeAt(p, blow{skill: o.skill, n: o.said.Skill, family: o.said.Type, point: at, yaw: o.said.Yaw, lands: s.now}, at)
+		b := blow{skill: o.skill, n: o.said.Skill, family: o.said.Type, point: at, yaw: o.said.Yaw, lands: s.now}
+		if o.skill.Raise != nil {
+			s.raiseSolid(p, b) // #469: Up You Go
+			continue
+		}
+		s.placeAt(p, b, at)
 	}
 }

@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 19,
+  "mix": {
+    "id": "little_thundercloud",
+    "name": "Little Thundercloud",
+    "line": "Smoke goes up. Rain comes down!",
+    "first": {"weapon": "sling", "skills": ["smoke_pot"]},
+    "second": {"weapon": "storm_rod", "skills": ["weather_vane"]},
+    "cloud": {"reach_blocks": 12, "radius_blocks": 1.2, "harm": 2, "ticks": 5, "every_seconds": 1}
+  }
+}

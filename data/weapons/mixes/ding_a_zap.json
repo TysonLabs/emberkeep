@@ -1,0 +1,13 @@
+{
+  "$schema_version": 2,
+  "order": 11,
+  "mix": {
+    "id": "ding_a_zap",
+    "name": "Ding-a-Zap",
+    "line": "Zap the ringing bell. Round it goes!",
+    "first": {"weapon": "warding_bell", "skills": ["big_bell"]},
+    "second": {"weapon": "storm_rod", "skills": ["basic"]},
+    "round": {"blocks_s": 26, "thick_blocks": 1.5},
+    "still_s": 3
+  }
+}

@@ -255,6 +255,7 @@ func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	}
 	g.told, g.toldAt = g.at, b.lands
 	s.spots = append(s.spots, g)
+	s.ringsOn(g) // #469
 	g.id = s.tellSpot(p.in, p, told)
 	if sp.FirstHarm > 0 {
 		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
@@ -521,6 +522,11 @@ const burstShown = 0.35
 func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	sh := f.skill.Shot
 	when := f.at + hitGone/sh.Speed
+	if f.mix.round[t] {
+		return // the spark that ran round the ring was here before it (#469)
+	} else if f.mix.round != nil {
+		f.mix.round[t] = true
+	}
 	if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return

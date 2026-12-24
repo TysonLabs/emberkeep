@@ -54,8 +54,20 @@ const MostMore = 0.25
 //     times as far. It leaves the ground as it is, for the next one.
 //   - Kick: the shot flies so many times as far and throws who it hits up,
 //     not back (#469: Rocket Boot). The ground stays.
+//   - Grow: a strip that travels is so many times as big from where it
+//     touches the ground on, and carries enemies along (The Giant Snowball).
+//     The ground stays.
+//   - Parade: the ghost called on the ground brings friends, and they copy
+//     the cuts in turn, with More. The ground stays.
+//   - Round: the shot flies on, and a spark of it runs once round the edge
+//     of the ground: who is on it takes the shot's harm, nobody twice. With
+//     Still, a ground that is over counts for so many seconds more.
+//   - Cloud: the ground turns to a small cloud that follows one enemy.
 //
-// Follow, Burst, Wave and Roll use the ground up.
+// Roll may also be of a First that stands: a raised pillar falls and rolls
+// the way of the blow (Bowling).
+//
+// Follow, Burst, Wave, Roll and Cloud use the First up.
 type Mix struct {
 	ID     string  `json:"id"` // its Codex entry's id too
 	Name   string  `json:"name"`
@@ -75,8 +87,16 @@ type Mix struct {
 	Longer    float64  `json:"longer,omitempty"` // #469: The Long Slide
 	Kick      *MixKick `json:"kick,omitempty"`
 
+	// Those of two later weapons (#469).
+	Grow   *MixGrow  `json:"grow,omitempty"`
+	Parade int       `json:"parade,omitempty"` // how many ghosts there are
+	Round  *MixRound `json:"round,omitempty"`
+	Still  float64   `json:"still_s,omitempty"`
+	Cloud  *MixCloud `json:"cloud,omitempty"`
+
 	// Toss throws the enemies of a Burst up, More is the share a Burst adds
-	// to what was left, and Drowsy slows whoever a Wave passes.
+	// to what was left, or a Parade to what one ghost copies, and Drowsy
+	// slows whoever a Wave passes.
 	Toss   float64    `json:"toss_blocks,omitempty"`
 	More   float64    `json:"more,omitempty"`
 	Drowsy *MixDrowsy `json:"drowsy,omitempty"`
@@ -101,11 +121,42 @@ func mixID(k *Skill) string {
 	return k.ID
 }
 
-// MixRoll is how a strip rolls: Past blocks on from its end.
+// MixRoll is how a strip rolls: Past blocks on from its end. A pillar rolls
+// Past blocks from where it stood, with nothing left in it to give: it has
+// Harm of its own, and knocks who it hits Knock blocks to the side.
 type MixRoll struct {
 	Past  float64 `json:"past_blocks"`
 	Speed float64 `json:"blocks_s"`
 	Thick float64 `json:"thick_blocks"`
+	Harm  int     `json:"harm,omitempty"`
+	Knock float64 `json:"knock_blocks,omitempty"`
+}
+
+// MixGrow makes a travelling strip Times as wide and as thick, which then
+// carries the first Carries enemies it hits along, but for a steady one.
+type MixGrow struct {
+	Times   float64 `json:"times"`
+	Carries int     `json:"carries"`
+}
+
+// MostGrown is the widest a strip grows, in blocks.
+const MostGrown = 10.0
+
+// MixRound is a spark on its way round a circle's edge.
+type MixRound struct {
+	Speed float64 `json:"blocks_s"`
+	Thick float64 `json:"thick_blocks"`
+}
+
+// MixCloud is a small cloud over the enemy nearest the ground's middle, at
+// the most Reach blocks from it. It takes Harm from that one enemy every
+// Every seconds, Ticks times.
+type MixCloud struct {
+	Reach  float64 `json:"reach_blocks"`
+	Radius float64 `json:"radius_blocks"`
+	Harm   int     `json:"harm"`
+	Ticks  int     `json:"ticks"`
+	Every  float64 `json:"every_seconds"`
 }
 
 // MixDrowsy makes an enemy walk at Slow of its speed for Seconds.
@@ -121,7 +172,16 @@ type MixKick struct {
 }
 
 // UsesUp says whether a mix uses the ground up.
-func (m *Mix) UsesUp() bool { return m.Follow || m.Burst != nil || m.Wave != nil || m.Roll != nil }
+func (m *Mix) UsesUp() bool {
+	return m.Follow || m.Burst != nil || m.Wave != nil || m.Roll != nil || m.Cloud != nil
+}
+
+// Suits says whether what a mix does goes with a First that helps friends,
+// or with one that does not (rule 9). A Round takes nothing from the ground,
+// so either will do.
+func (m *Mix) Suits(friendly bool) bool {
+	return m.Round != nil || friendly == (m.Mend > 0 || m.WardWaits)
+}
 
 // Mixes are the mixes whose weapons are built, in their order.
 type Mixes []*Mix
@@ -294,7 +354,8 @@ func (d MixSide) skills(at string, weapons map[progress.Type]*Weapon) ([]*Skill,
 // numbers checks what a mix does by itself.
 func (m *Mix) numbers(at string) error {
 	does := 0
-	for _, on := range []bool{m.Burn != nil, m.Mend != 0, m.Follow, m.Burst != nil, m.Wave != nil, m.Roll != nil, m.WardWaits, m.Wider != 0, m.Longer != 0, m.Kick != nil} {
+	for _, on := range []bool{m.Burn != nil, m.Mend != 0, m.Follow, m.Burst != nil, m.Wave != nil, m.Roll != nil, m.WardWaits, m.Wider != 0, m.Longer != 0, m.Kick != nil,
+		m.Grow != nil, m.Parade != 0, m.Round != nil, m.Cloud != nil} {
 		if on {
 			does++
 		}
@@ -302,7 +363,7 @@ func (m *Mix) numbers(at string) error {
 	in := func(v, lo, hi float64) bool { return v >= lo && v <= hi }
 	switch {
 	case does != 1:
-		return fmt.Errorf("%s: does %d things, want one of burn, mend, follow, burst, wave, roll, ward_waits, wider, longer and kick (a mix never both heals and harms: rule 9)", at, does)
+		return fmt.Errorf("%s: does %d things, want one of burn, mend, follow, burst, wave, roll, ward_waits, wider, longer, kick, grow, parade, round and cloud (a mix never both heals and harms: rule 9)", at, does)
 	case (m.Within != 0) != (m.Wider != 0):
 		return fmt.Errorf("%s: within_s and wider go together", at)
 	case m.Within != 0 && !in(m.Within, 0.5, 10):
@@ -315,8 +376,14 @@ func (m *Mix) numbers(at string) error {
 		return fmt.Errorf("%s: mend %d is not from 1 to 100", at, m.Mend)
 	case m.Burst != nil && !in(m.Burst.Radius, 1.5, 8):
 		return fmt.Errorf("%s.burst: radius_blocks %v is not from 1.5 to 8 (rule 4)", at, m.Burst.Radius)
-	case (m.Toss != 0 || m.More != 0) && m.Burst == nil:
-		return fmt.Errorf("%s: toss_blocks and more go with a burst", at)
+	case m.Toss != 0 && m.Burst == nil, m.More != 0 && m.Burst == nil && m.Parade == 0:
+		return fmt.Errorf("%s: toss_blocks and more go with a burst, and more with a parade too", at)
+	case m.Parade != 0 && !in(float64(m.Parade), 2, 6):
+		return fmt.Errorf("%s: parade %d is not from 2 to 6", at, m.Parade)
+	case (m.Still != 0) && m.Round == nil:
+		return fmt.Errorf("%s: still_s goes with round", at)
+	case m.Still != 0 && !in(m.Still, 0.5, 5):
+		return fmt.Errorf("%s: still_s %v is not from 0.5 to 5", at, m.Still)
 	case m.Toss != 0 && !in(m.Toss, 0.5, 5):
 		return fmt.Errorf("%s: toss_blocks %v is not from 0.5 to 5", at, m.Toss)
 	case !in(m.More, 0, MostMore):
@@ -335,6 +402,18 @@ func (m *Mix) numbers(at string) error {
 	if w := m.Wave; w != nil && !(w.Length == 0 && w.Width == 0 && !w.Aside && w.From == 0 && in(w.To, 1.5, 12) && in(w.Speed, 2, 30) && in(w.Thick, 0.5, 4)) {
 		return fmt.Errorf("%s.wave: a ring: to_blocks 1.5 to 12, blocks_s 2 to 30, thick_blocks 0.5 to 4, and nothing else", at)
 	}
+	if g := m.Grow; g != nil && !(in(g.Times, 1.1, 2) && in(float64(g.Carries), 1, 5)) {
+		return fmt.Errorf("%s.grow: times 1.1 to 2, carries 1 to 5", at)
+	}
+	if r := m.Round; r != nil && !(in(r.Speed, 2, 40) && in(r.Thick, 0.5, 4)) {
+		return fmt.Errorf("%s.round: blocks_s 2 to 40, thick_blocks 0.5 to 4", at)
+	}
+	if c := m.Cloud; c != nil && !(in(c.Reach, 2, 16) && in(c.Radius, 0.5, 3) && in(float64(c.Harm), 1, 100) && in(float64(c.Ticks), 1, 20) && in(c.Every, 0.1, 5)) {
+		return fmt.Errorf("%s.cloud: reach_blocks 2 to 16, radius_blocks 0.5 to 3, harm 1 to 100, ticks 1 to 20, every_seconds 0.1 to 5", at)
+	}
+	if r := m.Roll; r != nil && !(in(float64(r.Harm), 0, 100) && in(r.Knock, 0, 5)) {
+		return fmt.Errorf("%s.roll: harm 0 to 100, knock_blocks 0 to 5", at)
+	}
 	if r := m.Roll; r != nil && !(in(r.Past, 1, 16) && in(r.Speed, 2, 30) && in(r.Thick, 0.5, 4)) {
 		return fmt.Errorf("%s.roll: past_blocks 1 to 16, blocks_s 2 to 30, thick_blocks 0.5 to 4", at)
 	}
@@ -351,15 +430,25 @@ func (m *Mix) fits(at string, first, second []*Skill) error {
 			}
 			continue
 		}
+		if r := k.Raise; m.Roll != nil && r != nil && r.Radius > 0 && !r.Ring {
+			if m.Roll.Harm == 0 {
+				return fmt.Errorf("%s.roll: %s stands and has nothing left to give: it needs harm", at, id)
+			}
+			continue
+		}
 		if sp == nil {
 			return fmt.Errorf("%s.first: %s leaves nothing on the ground to go through", at, id)
 		}
-		if friendly := m.Mend > 0 || m.WardWaits; friendly != sp.Friendly() {
+		if !m.Suits(sp.Friendly()) {
 			return fmt.Errorf("%s: %s and what the mix does: one heals and the other harms (rule 9)", at, id)
 		}
 		switch {
 		case m.Roll != nil && sp.Strip == nil:
 			return fmt.Errorf("%s.roll: %s is not a strip", at, id)
+		case m.Roll != nil && (m.Roll.Harm != 0 || m.Roll.Knock != 0):
+			return fmt.Errorf("%s.roll: harm and knock_blocks are a pillar's: %s gives what was left in it", at, id)
+		case (m.Round != nil || m.Cloud != nil) && (sp.Strip != nil || sp.Fan != nil):
+			return fmt.Errorf("%s: %s is not a circle", at, id)
 		case m.Burst != nil && !(sp.Strip == nil && m.Burst.Radius >= sp.Radius), m.Wave != nil && !(sp.Strip == nil && m.Wave.To >= sp.Radius):
 			return fmt.Errorf("%s: it is smaller than %s, whose ground it is given on", at, id)
 		}
@@ -368,25 +457,40 @@ func (m *Mix) fits(at string, first, second []*Skill) error {
 		sh, id := k.Shot, mixID(k)
 		flies := sh != nil && sh.Mend == 0 && sh.Burst == nil
 		switch {
-		case (m.Burn != nil || m.Mend > 0 || m.Follow || m.Kick != nil) && !flies:
+		case (m.Burn != nil || m.Mend > 0 || m.Follow || m.Kick != nil || m.Round != nil) && !flies:
 			return fmt.Errorf("%s.second: %s is not a shot that flies and hits", at, id)
 		case m.WardWaits && !(k.Spot != nil && k.Spot.Ward != nil):
 			return fmt.Errorf("%s.second: %s gives no ward", at, id)
 		case (m.Wider > 0 || m.Longer > 0) && !(k.Move != nil && !k.Move.Back && k.Harm > 0):
 			return fmt.Errorf("%s.second: %s is not a dash that harms", at, id)
+		case m.Grow != nil && (k.Wave == nil || k.Wave.Ring()):
+			return fmt.Errorf("%s.second: %s is not a strip that travels", at, id)
+		case m.Cloud != nil && k.Spot == nil:
+			return fmt.Errorf("%s.second: %s stays nowhere for a cloud to come of", at, id)
 		}
-		if b := m.Burn; b != nil {
-			for _, f := range first {
-				if most := MostMore * float64(f.Whole()+k.Harm); float64(b.Harm*b.Ticks) > most {
-					return fmt.Errorf("%s.burn: %d harm is more than a quarter of %s and %s (%v)", at, b.Harm*b.Ticks, mixID(f), id, most)
-				}
+		if _, boo := Own[LittleBoo](k); m.Parade > 0 && !boo {
+			return fmt.Errorf("%s.second: %s calls no ghost", at, id)
+		}
+		what, adds, whole := "", 0, k.Harm
+		switch {
+		case m.Burn != nil:
+			what, adds = "burn", m.Burn.Harm*m.Burn.Ticks
+		case m.Roll != nil:
+			what, adds = "roll", m.Roll.Harm
+		case m.Cloud != nil:
+			what, adds, whole = "cloud", m.Cloud.Harm*m.Cloud.Ticks, k.Whole()
+		}
+		for _, f := range first {
+			if most := MostMore * float64(f.Whole()+whole); float64(adds) > most {
+				return fmt.Errorf("%s.%s: %d harm is more than a quarter of %s and %s (%v)", at, what, adds, mixID(f), id, most)
 			}
 		}
 	}
 	return nil
 }
 
-// Whole gives the harm a spot takes from an enemy that stays in it.
+// Whole gives the harm a skill takes from an enemy: a spot, from one that
+// stays in it.
 func (k *Skill) Whole() int {
 	sp := k.Spot
 	if sp == nil {

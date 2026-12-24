@@ -1,6 +1,6 @@
 {
   "$schema_version": 2,
-  "order": 10,
+  "order": 18,
   "mix": {
     "id": "one_keeper_band",
     "name": "One-Keeper Band",
