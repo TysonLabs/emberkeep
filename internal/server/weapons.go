@@ -462,6 +462,7 @@ func (s *Server) flyShot(f *shot) bool {
 			hitGone := fromGone + (f.gone-fromGone)*targetAt
 			f.ends(proto.HitThing, target.id, world.Air)
 			if sh.Burst != nil {
+				f.on = target
 				return s.burst(f, f.at+hitGone/sh.Speed) // Fireball bursts on it (#371 S4)
 			}
 			s.shotHurts(f, target, hitGone)
@@ -491,14 +492,15 @@ func (s *Server) burst(f *shot, when float64) bool {
 }
 
 // blast is a ball bursting where it is at a moment, on every enemy in its
-// circle but those it hit before.
+// circle but those it hit before. What it touched (f.on) is always hurt.
 func (s *Server) blast(f *shot, when float64, but []*thing) {
 	sh := f.skill.Shot
-	area := combat.Area{Form: combat.Circle, At: f.pos, Radius: sh.Burst.Radius}
+	ground := f.ground(s, combat.Tall)
+	area := combat.Area{Form: combat.Circle, At: ground, Radius: sh.Burst.Radius}
 	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(f.by, t, when) || !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
+		if !s.mayHurt(f.by, t, when) || t != f.on && !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
 			continue
 		}
 		if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
@@ -514,7 +516,6 @@ func (s *Server) blast(f *shot, when float64, but []*thing) {
 	for _, t := range beaten {
 		s.defeat(t, when)
 	}
-	ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
 	s.tellSpot(f.in, nil, proto.Spot{Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
 		From: when, Until: when + burstShown, Patch: true, Twist: twistLook(f.skill)})
 	s.split(f, when) // Three Little Fires (#482)

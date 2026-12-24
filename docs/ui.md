@@ -1118,8 +1118,13 @@ a straight line:
 - With the middle in a wall or just over an edge, the ground within
   **4 blocks** up or down is taken. With none, the shape is flat at its
   own height, as it was before.
-- A skill put down past a cliff's edge falls on the ground up to
-  **24 blocks** below (`footing.Put`).
+- A skill put down past a cliff's edge, or by one who is falling, falls on
+  the ground up to **24 blocks** below (`footing.Put`). The server looks
+  from the player's place, as the aimed circle does: under a bridge both
+  are on the lower floor.
+- A shot's burst lies on the ground under the place where it stopped, at
+  most 3 blocks down, and under the feet of what it touched. What it
+  touched is always hurt.
 
 **A body is hit** when the shape, seen from above, reaches it, and its
 feet are at most 3 blocks above or below the shape's ground under it.
@@ -1134,7 +1139,8 @@ where it would paint the whole side as an edge. Fine detail
 (3 cm) stands out of a block by at most an eighth, and is drawn over the
 shape where it does. On ground at one height nothing is cut. The game
 keeps each shape's ground until the land or the shape changes
-(`cmd/emberkeep/onground.go`). What stands up from a spot, such as a
+(`cmd/emberkeep/onground.go`). A block that is growing back counts as
+whole for the drawing, so its rising sand does not cover a shape. What stands up from a spot, such as a
 post or a stone at its edge, stands on its own ground; a tall thing in
 the middle stays whole.
 

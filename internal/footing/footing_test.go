@@ -384,3 +384,15 @@ func TestAnOutlineIsALineOnAStep(t *testing.T) {
 		t.Error("a fill does not go down the step's side")
 	}
 }
+
+// One who falls, too high for the ground under them to be near, puts a
+// skill down on it, and not at the bottom of the world.
+func TestASkillPutDownInAFallLandsBelow(t *testing.T) {
+	w := land(func(_, _ int) int { return 20 })
+	for up, want := range map[float64]bool{6: true, lowest + 2: false} {
+		at, ok := Put(w, [3]float64{50.5, 20 + up, 50.5}, 53.5, 50.5)
+		if ok != want || ok && at != [3]float64{53.5, 20, 50.5} {
+			t.Errorf("from %v up: %v %v", up, at, ok)
+		}
+	}
+}

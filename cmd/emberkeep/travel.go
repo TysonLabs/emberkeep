@@ -162,10 +162,10 @@ func (g *game) enters(e proto.Entered) bool {
 	g.regrow.Clear()
 	g.pops.Clear() // the new world is meshed whole
 	g.others, g.things, g.folk = nil, nil, nil
-	g.sclock, g.warnings = serverClock{}, nil     // the clock is learnt again from the new world's events
-	g.thrown = impact.Effects{Surface: g.surface} // what was thrown up stays in the old world
-	g.trail.Clear()                               // so does the player's last blade ribbon
-	g.glows = impact.Glows{}                      // its flashes of light stay there too
+	g.sclock, g.warnings = serverClock{}, nil                      // the clock is learnt again from the new world's events
+	g.thrown = impact.Effects{Surface: g.surface, Lay: g.layRound} // what was thrown up stays in the old world
+	g.trail.Clear()                                                // so does the player's last blade ribbon
+	g.glows = impact.Glows{}                                       // its flashes of light stay there too
 	g.target = target{}
 	g.dungeon, g.props = nil, nil    // a run's state comes after Entered (#324)
 	g.ward, g.wardBanners = nil, nil // and a ward's state and overlays (#443)
@@ -215,6 +215,7 @@ func (g *game) arrives(c proto.Chunk) bool {
 		return false
 	}
 	if world.InWorld(c.At[0]*world.ChunkSize, c.At[1]*world.ChunkSize, c.At[2]*world.ChunkSize) {
+		landChanges.Add(1)
 		_ = g.valley.LoadChunk(c.At[0], c.At[1], c.At[2], c.Data) // a chunk that is none is left as air
 	}
 	if g.at.arriving--; g.at.arriving == 0 {

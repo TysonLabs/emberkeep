@@ -25,14 +25,11 @@ func (s *Server) blowLands(p *player, b blow, yaw float64, t *thing) bool {
 		combat.Lands(b.skill.Shape(), b.far(), p.pos, yaw, footing.Over(s.blocksOf(p.in), p.pos, t.pos, t.girth), t.girth)
 }
 
-// onGround puts the point of a player's placed skill on the ground there.
-// The game says how high it is; one that is not at any ground, as on the
-// far side of a slope, is put where a shape round the player finds it.
+// onGround puts the point of a player's placed skill on the ground there:
+// where a shape round the player finds it, as the game's aimed circle does
+// (spotAt), so it is on the floor that the player saw. One in a wall stays.
 func (s *Server) onGround(p *player, point [3]float64) [3]float64 {
 	w := s.blocksOf(p.in)
-	if at, ok := footing.Put(w, point, point[0], point[2]); ok && at[1] >= point[1]-footing.Step {
-		return at
-	}
 	if at, ok := footing.Put(w, p.pos, point[0], point[2]); ok {
 		return at
 	}

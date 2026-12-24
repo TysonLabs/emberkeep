@@ -55,7 +55,12 @@ type Patch struct {
 
 // Lay works out the ground of a shape with its middle at a place, over
 // all the columns from lo to hi, x and z in blocks.
-func Lay(w *world.World, at [3]float64, lo, hi Point) *Patch {
+func Lay(w *world.World, at [3]float64, lo, hi Point) *Patch { return LayOver(w, at, lo, hi, nil) }
+
+// LayOver is Lay over ground that is drawn higher than it is: the blocks
+// for which whole is true, if it is not nil, lie under the shape as if
+// nothing were carved out of them. Which columns are ground stays as it is.
+func LayOver(w *world.World, at [3]float64, lo, hi Point, whole func(block [3]int) bool) *Patch {
 	p := &Patch{walk: From(w, at)}
 	if !p.walk.on {
 		return p
@@ -67,6 +72,9 @@ func Lay(w *world.World, at [3]float64, lo, hi Point) *Patch {
 	p.nx, p.nz = high(hi[0], mid[0])-p.x0+1, high(hi[1], mid[1])-p.z0+1
 	p.cells = make([]cell, p.nx*p.nz)
 	p.columns()
+	if whole != nil {
+		p.fill(whole)
+	}
 	p.join()
 	p.steps()
 	p.seen = make([]uint32, len(p.rects))
@@ -119,6 +127,16 @@ func (p *Patch) columns() {
 				visit(-r, i)
 				visit(r, i)
 			}
+		}
+	}
+}
+
+// fill takes the columns whose top block is whole as high as that block.
+func (p *Patch) fill(whole func(block [3]int) bool) {
+	for i := range p.cells {
+		c := &p.cells[i]
+		if top := math.Ceil(c.h); c.on && whole([3]int{p.x0 + i%p.nx, int(top) - 1, p.z0 + i/p.nx}) {
+			c.h, c.fine = top, -1
 		}
 	}
 }

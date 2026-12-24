@@ -228,6 +228,7 @@ func (s *Server) rollBall(b *ball) bool {
 	}
 	if over {
 		f.pos = [3]float64{b.at[0] + b.dir[0]*b.far, b.at[1] + shotRise, b.at[2] + b.dir[2]*b.far}
+		f.on = nil // it has rolled away from what it hit
 		s.blast(f, b.start+b.far/r.Speed, b.hit)
 	}
 	return !over

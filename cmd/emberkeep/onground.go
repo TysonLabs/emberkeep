@@ -22,6 +22,14 @@ import (
 // landChanges counts the changes to the blocks the game shows.
 var landChanges atomic.Uint64
 
+// landChanged notes that these chunks have changed, if there are any: the
+// shapes on the ground look at it again.
+func landChanged(chunks [][3]int) {
+	if len(chunks) > 0 {
+		landChanges.Add(1)
+	}
+}
+
 // groundsKept is the most grounds kept at once: a fight has some tens.
 const groundsKept = 192
 
@@ -38,8 +46,9 @@ type shapeGrounds struct {
 }
 
 // under gives the ground of a shape with its middle at a place, over the
-// land from lo to hi, x and z.
-func (g *shapeGrounds) under(w *world.World, at [3]float64, lo, hi footing.Point) *footing.Patch {
+// land from lo to hi, x and z. A block that grows back counts as whole from
+// the start: its sand, drawn over the crater, would cover the shape.
+func (g *shapeGrounds) under(w *world.World, growing func([3]int) bool, at [3]float64, lo, hi footing.Point) *footing.Patch {
 	if w == nil || !finite3(at) || !finite(lo[0], lo[1], hi[0], hi[1]) {
 		return nil
 	}
@@ -50,24 +59,26 @@ func (g *shapeGrounds) under(w *world.World, at [3]float64, lo, hi footing.Point
 	k := groundKey{cell(footing.Point{at[0], at[2]}), cell(lo), cell(hi), at[1]}
 	p := g.kept[k]
 	if p == nil {
-		p = footing.Lay(w, at, lo, hi)
+		p = footing.LayOver(w, at, lo, hi, growing)
 		g.kept[k] = p
 	}
 	return p
 }
 
 // round gives the ground of a shape that reaches so far round a place.
-func (g *shapeGrounds) round(w *world.World, at [3]float64, reach float64) *footing.Patch {
-	return g.under(w, at, footing.Point{at[0] - reach, at[2] - reach}, footing.Point{at[0] + reach, at[2] + reach})
+func (g *shapeGrounds) round(w *world.World, growing func([3]int) bool, at [3]float64, reach float64) *footing.Patch {
+	return g.under(w, growing, at, footing.Point{at[0] - reach, at[2] - reach}, footing.Point{at[0] + reach, at[2] + reach})
 }
 
 // spotMore is how far past its own size a spot may draw, in blocks: its
 // edge, and what a Twist adds round it.
 const spotMore = 1.5
 
-// underSpot gives the ground of a spot, or nil where flat is right.
+// underSpot gives the ground of a spot, or nil where flat is right. An
+// effect alone has none, but for a mix's, such as the ring that a bell
+// leaves (drawRingsOn).
 func (g *game) underSpot(s spotLook) *footing.Patch {
-	if s.fxOnly {
+	if s.fxOnly && s.mix == "" {
 		return nil
 	}
 	var p *footing.Patch
@@ -79,7 +90,7 @@ func (g *game) underSpot(s spotLook) *footing.Patch {
 			x, z := s.at[0]+c[0]*cos-c[1]*sin, s.at[2]+c[0]*sin+c[1]*cos
 			lo, hi = footing.Point{min(lo[0], x), min(lo[1], z)}, footing.Point{max(hi[0], x), max(hi[1], z)}
 		}
-		p = g.laid.under(g.valley, s.at, lo, hi)
+		p = g.laid.under(g.valley, g.regrow.Growing, s.at, lo, hi)
 	} else {
 		reach := s.radius
 		if s.form == proto.Triangle {
@@ -87,7 +98,7 @@ func (g *game) underSpot(s spotLook) *footing.Patch {
 				reach = max(reach, math.Hypot(c[0]-s.at[0], c[2]-s.at[2]))
 			}
 		}
-		p = g.laid.round(g.valley, s.at, reach+spotMore)
+		p = g.laid.round(g.valley, g.regrow.Growing, s.at, reach+spotMore)
 	}
 	if p == nil || p.Plain(s.at[1]) {
 		return nil
@@ -98,7 +109,7 @@ func (g *game) underSpot(s spotLook) *footing.Patch {
 // layRound gives the ground round a place, for the pictures the skills'
 // effects lay on it, or nil where flat is right.
 func (g *game) layRound(at [3]float64, reach float64) *footing.Patch {
-	if p := g.laid.round(g.valley, at, reach); p != nil && !p.Plain(at[1]) {
+	if p := g.laid.round(g.valley, g.regrow.Growing, at, reach); p != nil && !p.Plain(at[1]) {
 		return p
 	}
 	return nil
@@ -109,7 +120,7 @@ func (g *game) warned(ts []telegraph.Telegraph) []telegraph.Telegraph {
 	for i := range ts {
 		at := [3]float64{float64(ts[i].At[0]), float64(ts[i].At[1]), float64(ts[i].At[2])}
 		lo, hi := ts[i].Bounds()
-		if p := g.laid.under(g.valley, at, lo, hi); p != nil && !p.Plain(at[1]) {
+		if p := g.laid.under(g.valley, g.regrow.Growing, at, lo, hi); p != nil && !p.Plain(at[1]) {
 			ts[i].On = p
 		}
 	}
@@ -127,7 +138,7 @@ func (g *game) squaresOn(from [3]float64, middles []footing.Point) *impact.Shape
 		reach = max(reach, math.Abs(m[0]-from[0]), math.Abs(m[1]-from[2]))
 	}
 	// Looked at anew each time: it turns with the camera, and it is small.
-	p := footing.Lay(g.valley, from, footing.Point{from[0] - reach - 1, from[2] - reach - 1}, footing.Point{from[0] + reach + 1, from[2] + reach + 1})
+	p := footing.LayOver(g.valley, from, footing.Point{from[0] - reach - 1, from[2] - reach - 1}, footing.Point{from[0] + reach + 1, from[2] + reach + 1}, g.regrow.Growing)
 	for _, m := range middles {
 		if y, ok := p.Column(int(math.Floor(m[0])), int(math.Floor(m[1]))); ok {
 			out.Squares = append(out.Squares, [3]float32{float32(m[0] - half), float32(y), float32(m[1] - half)})

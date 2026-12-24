@@ -235,6 +235,9 @@ func Put(w *world.World, from [3]float64, x, z float64) ([3]float64, bool) {
 	k := From(w, from)
 	bx, bz := int(math.Floor(x)), int(math.Floor(z))
 	h, ok := k.Column(bx, bz)
+	if !k.on {
+		h = from[1] // in the air, far over the ground: it falls from there
+	}
 	if !ok {
 		y := int(math.Floor(min(h, world.WorldSizeY) + loose))
 		if ground(w.At(bx, y, bz)) {
