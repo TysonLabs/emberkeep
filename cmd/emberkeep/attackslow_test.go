@@ -25,6 +25,9 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			g.tick(physics.Input{}) // on the ground
 			g.progress.Character.Weapons[fam].Level = progress.MaxLevel
 			self := n > 0 && w.Skills[n-1].Self
+			if self { // on the bar, for its key: a fifth is not by itself
+				g.progress.Character.Loadout[fam] = [progress.BarSlots]uint8{uint8(w.Skills[n-1].Level)}
+			}
 			if n > 0 && !self {
 				if !g.fight.Aim(n) {
 					t.Fatalf("%s skill %d: not aimed", w.Name, n)
