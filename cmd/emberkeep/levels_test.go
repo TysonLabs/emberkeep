@@ -25,8 +25,7 @@ func TestTheLevelUpBanners(t *testing.T) {
 	now.Weapons[progress.Bow].Level = 10
 	now.Weapons[progress.FireStaff].Level = 3
 	got := levelUps(old, now, tu)
-	// Shield Slam's Twists are still to be built: its banner asks for none.
-	want := []string{"Keeper Level 4! +8 Health · +1% Damage", "Sword & Shield Level 3! +6% Damage",
+	want := []string{"Keeper Level 4! +8 Health · +1% Damage", "Sword & Shield Level 3! +6% Damage · Pick a Twist! Press K",
 		"Bow Level 10! +6% Damage · Pick your mastery! Press K", "Fire Staff Level 3! +6% Damage · Pick a Twist! Press K"}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
