@@ -22,7 +22,7 @@ The basic attack, *Heavy Bolt*, is one shot 1 block wide that flies 24 blocks: h
 | 1 | **Skewer** | "One big bolt goes through the whole line!" | Shot 1.5 wide, flies 32 | Goes through every enemy in the line | 30 each | 8 s | None (`pierce`) |
 | 2 | **Pin Down** (survival) | "Pin its shadow to the floor and it can't come after you!" | Shot 1 wide, flies 20 | The enemy cannot walk for 3 s. A boss walks at half speed | 8 | 10 s | None (`pin_s`) |
 | 4 | **The Other Boot** | "Fire a giant boot and kick it far away!" | Shot 2.5 wide, flies 14 | Pushes the enemy 4 blocks | 22 | 9 s | `knock_blocks` on a shot |
-| 6 | **Big Wind-Up** | "Hold it for three clicks, then let go!" | Shot 1.5 to 2 wide, a little wider with each click, flies 24 | One click each 0.6 s, up to three. You may walk slowly while you wind | 14, 28 or 48 | 12 s | The Bow's draw, on a skill and in three steps |
+| 6 | **Big Wind-Up** | "Hold it for three clicks, then let go!" | Shot 1.5 to 2 wide, a little wider with each click, flies 24 | One click each 0.6 s, up to three. You may walk slowly while you wind | 14, 26 or 42 | 12 s | The Bow's draw, on a skill and in three steps |
 | 8 | **Everything at Once** | "Fire the whole cupboard!" | Sector 10 blocks, 60°, for 2.2 s | Eleven things rain down: spoons, buckets, cushions, one boot | 5 a thing | 18 s | New: a sector that hits over time |
 
 ## Twists and mastery

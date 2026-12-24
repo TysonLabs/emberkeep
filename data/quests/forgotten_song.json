@@ -108,9 +108,9 @@
     {"id": "song", "kind": "order", "objective": "Ring blue, then white, then gold.", "icon": "three_ropes", "before": "song_before", "in": "spire_climb", "picture": "three_ropes", "hints": {"nudge": "Look at the card. Which shape is next?", "show": "That rope! Pull!"}, "order": {"prop": "bell_rope", "spots": [1, 2, 3], "keeps": true, "foes": [{"kind": "cinderhound", "count": 2, "friends": 1, "tough": 0.01}]}},
     {"id": "bell_rings", "kind": "scene", "objective": "Listen to the bell.", "icon": "bell_ringing", "after": "bell_rings_after", "tell_all": true, "hints": {"nudge": "Shh. Listen.", "show": "The scene plays by itself."}, "scene": {"id": "spire_climb"}},
     {"id": "who_for", "kind": "talk", "objective": "Talk to the Bell-Ringer.", "icon": "bell_ringer", "after": "who_for_after", "hints": {"nudge": "The Bell-Ringer has a present for you.", "show": "Walk over and press the key."}, "talk": {"who": "bell_ringer", "talk": "who_for_talk"}},
-    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [32.5, 11, 43.5]}, {"in": "scene", "at": [32.5, 11, 43.5]}, {"in": "scene", "at": [32.5, 11, 43.5]}], "after": "seat_after", "hints": {"nudge": "Six chairs! It is nearly a party.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [32.5, 11, 43.5]}, {"in": "scene", "at": [32.5, 11, 43.5]}, {"in": "scene", "at": [32.5, 11, 43.5]}], "after": "seat_after", "hints": {"nudge": "Look at all those chairs! It is nearly a party.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 300, "weapon": "warding_bell", "opens": ["house_bell"], "seats": ["bell_ringer"]},
+  "rewards": {"xp": 100, "weapon": "warding_bell", "opens": ["house_bell"], "seats": ["bell_ringer"]},
   "memories": [
     {"id": "sock_on_the_bell", "name": "A Sock on the Bell", "text": "The Bell-Ringer did not want to wake somebody. The Bell-Ringer forgets who."},
     {"id": "somebody_at_the_window", "name": "Somebody at the Window", "text": "A very large somebody asked for a lullaby, very quietly."}

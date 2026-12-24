@@ -140,7 +140,7 @@
     {"id": "empty_hook", "kind": "talk", "objective": "Talk to the Cook.", "icon": "saucepan_missing", "hints": {"nudge": "The Cook is looking at that empty hook again.", "show": "Walk to the Cook and press the key."}, "talk": {"who": "cook", "talk": "empty_hook"}},
     {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Quick, hide the bowls!", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 400, "weapon": "throwing_axes", "seats": ["cook"]},
+  "rewards": {"xp": 50, "weapon": "throwing_axes", "seats": ["cook"]},
   "memories": [
     {"id": "i_will_wash_it", "name": "I Will Wash It", "text": "Somebody borrowed the big saucepan. They left a note, and one burnt corner."}
   ]

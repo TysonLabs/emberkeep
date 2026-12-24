@@ -10,7 +10,7 @@ arches, the Great Hall's furnishings, towers to climb, the gallery and the
 first pieces, the caverns, 12 hidden rooms with levers, doors and keys,
 the monsters of its wards, each keeper's chests, drops and the daily
 bounties of the quest board, and its life (birds, the bell, sun shafts,
-spray, banners in the wind); the rest is a design spec, not built.** Issue
+spray, banners in the wind). Not built: what "Later" lists.** Issue
 #372, part 1 of the Keep epic #369. See "Built so far" below for what K1
 to K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
@@ -408,6 +408,15 @@ A bounty gives XP, ember essence, a material and a piece; a high one a
 sure uncommon weapon. The pool, the amounts and the reset time are in the
 data. They reset at 04:00 server time. Finding a hidden room, ringing the
 bell and the towers' top rooms come with those parts.
+
+### Quests
+
+Most [quests](quests.md) play in the Keep, and lead a new player round it. Its
+giants sleep until a keeper's own quest wakes them. Those a keeper has helped sit
+in the Great Hall ([The cast](cast.md)).
+
+Quests give at most a third of the XP to level 10 ([Balance](balance.md)). The
+dungeons, the wards and the bounties are the main road, as before.
 
 ### Later
 
@@ -1321,7 +1330,6 @@ Each part updates this file (its section says "Built"), design.md, and
 
 ## Open
 
-- The lore words for the giants and the Heartfire (content lead).
 - Whether traders live in the Hearthyard, and what they sell.
 - The look of the Keep: K3 chose the stone colours, plain red banners and
   the statues' pale stone; the banners' sign and any change are the

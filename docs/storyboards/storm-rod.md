@@ -17,13 +17,13 @@ lilac white with a dark violet edge, so it reads at noon as well as at night.
 
 ## Skills
 
-The basic attack is **Spark**: "Poke! A little zap." A shot, 14 blocks, 1 wide, harm 10, no wait.
+The basic attack is **Spark**: "Poke! A little zap." A shot, 14 blocks, 1 wide, harm 9, no wait.
 
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | How it is built |
 |---|---|---|---|---|---|---|---|
-| 1 | **Leapfrog** (signature) | "Lightning that hops from one to the next!" | A shot, 16 blocks, then hops of 5 blocks (8 over water) | Hits up to 4 enemies, each once | 24 each | 6 s | A shot with `hops`, and the own part `leap_water` |
+| 1 | **Leapfrog** (signature) | "Lightning that hops from one to the next!" | A shot, 16 blocks, then hops of 4 blocks (8 over water) | Hits up to 4 enemies, each once | 20 each | 6 s | A shot with `hops`, and the own part `leap_water` |
 | 2 | **Blink** (survival) | "Gone! And there!" | Moves you up to 8 blocks the way you look | Goes through enemies, never through walls or over big drops | none | 9 s | A `move` of 0.2 s with `self` |
-| 4 | **Static Socks** | "Shuffle, shuffle, shuffle… poke!" | Self, then a circle of 3 round the enemy you touch | Walk for up to 2.5 s to gather 5 stars. The next hit lets them go | 8 a star (40) | 10 s | The own part `static_socks` |
+| 4 | **Static Socks** | "Shuffle, shuffle, shuffle… poke!" | Self, then a circle of 3 round the enemy you touch | Walk for up to 2.5 s to gather 5 stars. The next hit lets them go | 7 a star (35) | 10 s | The own part `static_socks` |
 | 6 | **Weather Vane** | "Plant the rod. It points, and lightning goes there!" | Circle 5 round the planted rod, 6 s | One strike a second on the nearest enemy | 7 a strike (42) | 13 s | An `at_self` spot with the own part `vane_strikes` |
 | 8 | **Join the Stars** | "Put up three stars. Join them. Light it up!" | Three points up to 16 away, at most 8 apart | The lines meet 0.3 s after the third star. All inside are hit | 50 | 17 s | `stars`, and the own part `star_poke` for the two short pokes |
 

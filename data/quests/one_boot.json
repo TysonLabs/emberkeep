@@ -38,7 +38,7 @@
       {"who": "pip", "text": "Left, left, left. Either a very tired giant, or a very big hop."}
     ]},
     {"id": "doormat", "lines": [
-      {"who": "pip", "text": "It has a doormat. I cannot evict anybody who has a doormat."}
+      {"who": "pip", "text": "It has a doormat. I cannot throw out anybody who has a doormat."}
     ], "choices": [
       {"id": "somebodys", "text": "Sorry, this is somebody's boot.", "then": "doormat_somebodys"},
       {"id": "lovely", "text": "What a lovely house!", "then": "doormat_lovely"}
@@ -101,7 +101,7 @@
     {"id": "two", "kind": "talk", "objective": "Give the boot to the Quartermaster.", "icon": "boots_two", "hints": {"nudge": "Stop hopping and show him!", "show": "Go to him and press the key."}, "talk": {"who": "quartermaster", "talk": "two"}},
     {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Thud, tap, thud, tap. Guess who!", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 400, "weapon": "crossbow", "opens": ["teapot_family"], "seats": ["quartermaster"]},
+  "rewards": {"xp": 50, "weapon": "crossbow", "opens": ["teapot_family"], "seats": ["quartermaster"]},
   "memories": [
     {"id": "forty_then_none", "name": "Forty, Then None", "text": "Every blanket in the Keep went in one night. The count was right both times."}
   ]

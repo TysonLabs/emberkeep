@@ -45,7 +45,7 @@ Two whole examples, which the tests read, are in
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
 | `leads_to` | Optional. The quest its keeper is on as soon as this one is done, if they followed it. That quest must need this one |
-| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
+| `rewards` | `xp` (little: all quests share [one budget](balance.md#quests-and-xp)), and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
 | `memories` | 1 to 3 Memories: `id`, `name`, `text` |
 
 A prop's **spot** has a `place` and, if it does something, `does`:

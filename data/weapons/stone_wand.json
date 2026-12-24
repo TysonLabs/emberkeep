@@ -10,7 +10,7 @@
       "name": "Brick",
       "note": "Bonk! Throw a brick.",
       "clip": "stone-wand-brick",
-      "harm": 10,
+      "harm": 9,
       "wait_s": 0,
       "shot": {"speed_blocks_s": 28, "range_blocks": 20, "width_blocks": 1.0, "assist_deg": 12}
     },
@@ -20,7 +20,7 @@
       "name": "Up You Go",
       "note": "Lift! Up pops a pillar!",
       "clip": "stone-wand-up",
-      "harm": 34,
+      "harm": 35,
       "toss_blocks": 2,
       "wait_s": 6,
       "raise": {"range_blocks": 14, "radius_blocks": 1.8, "height_blocks": 2.5, "seconds": 4},

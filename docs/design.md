@@ -455,7 +455,7 @@ Delver, Wright).
   and a bigger one from a dungeon's clear. The XP bar on the HUD strip
   fills while the keeper watches, and shines when it fills a level. A
   level gained bursts gold light round the keeper, with the banner and a
-  sound cue that plays once the game has sound. Character's first stat
+  sound. Character's first stat
   is **Power**: one number for how strong a keeper is, their harm times
   the harm they can take (health and armour), from the same sum the
   server plays by (`gear.Tuning.Might`). A new keeper has 100; each
@@ -466,6 +466,15 @@ Delver, Wright).
   of the clear's 100: a reason to come back each day, and a second run
   the same day is still worth its usual XP. The day is the server
   computer's own day, as Sparring's daily cap is.
+- **Quests are not the main road** (#475). All 25 together give at most a
+  third of the XP to level 10 (1356 of 4070). The first 17 give 1010, so 18
+  to 25 may give 345. A keeper who only plays quests is level 5 at most, and
+  the Nature Elemental does not yield to them. `internal/server/whole_career_test.go`
+  holds this; [Balance](balance.md) has the tables.
+- **All 16 weapons do their family's job** (#475): alone, each is within 15% of
+  the first weapon of its family, in the dungeons and at the end boss, and
+  every party of four calms the Elemental in about the same time
+  ([Balance](balance.md)).
 - **The Keep is a grind of its own** (#451, built, part K10 of
   [The Keep](keep.md)). Each ward's creatures drop loot by their level,
   for every keeper in the ward; two chests in each ward open once a day

@@ -113,7 +113,7 @@
     {"id": "order", "kind": "talk", "objective": "Show the old order to the Smith.", "icon": "order_slip", "after": "order_after", "hints": {"nudge": "There is a bit of paper stuck to the iron. Show it!", "show": "Walk to the Smith and press the key."}, "talk": {"who": "smith", "talk": "order_talk"}},
     {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [77.5, 11, 27.5]}, {"in": "scene", "at": [77.5, 11, 27.5]}, {"in": "scene", "at": [77.5, 11, 27.5]}], "after": "seat_after", "hints": {"nudge": "Hold on to the table.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 200, "weapon": "great_axe", "opens": ["map_smiths_key"], "seats": ["smith"]},
+  "rewards": {"xp": 60, "weapon": "great_axe", "opens": ["map_smiths_key"], "seats": ["smith"]},
   "memories": [
     {"id": "third_try", "name": "Third Try", "text": "It was meant to be a spoon. It is still trying."},
     {"id": "one_saucepan", "name": "One Saucepan, Egg-Sized", "text": "Somebody needed a pan for a very large egg. They said sorry for asking."}

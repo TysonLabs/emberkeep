@@ -185,14 +185,14 @@ The card with three shapes appears: a blue square, a white circle, a gold star. 
 
 - **Kind:** `scene` · **Icon:** `seat_taken` · **Where:** the Hall at supper
 - **Objective:** See who comes to the table.
-- **What happens:** the Bell-Ringer sits by the Child, who shows Mister Cheese. Six seats are full. The whole table hums the three notes without noticing.
+- **What happens:** the Bell-Ringer sits by the Child, who shows Mister Cheese. Five seats are full, or six when the Captain has come. The whole table hums the three notes without noticing.
 
 > **The Old Keeper:** I could hear that from here.
 > **Pip:** He means turn it down.
 
 When the humming stops, the Old Keeper goes on for one note more, as if the song were longer. Then he stops too.
 
-- **Hint 1:** "Six chairs! It is nearly a party."
+- **Hint 1:** "Look at all those chairs! It is nearly a party."
 - **Hint 2:** The scene plays by itself.
 
 ## Rewards

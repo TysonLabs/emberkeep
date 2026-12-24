@@ -66,7 +66,7 @@ func TestStoneWandUpYouGo(t *testing.T) {
 	r.foe.pos = r.by(8, 0.5)
 	far := r.other(0, 8, 4)
 	r.use(upYouGo, r.by(8, 0))
-	if hurtBy(r.foe) != 34 || r.foe.parts.airHigh != 2 || hurtBy(far) != 0 {
+	if hurtBy(r.foe) != 35 || r.foe.parts.airHigh != 2 || hurtBy(far) != 0 {
 		t.Errorf("it took %d and flies %v high; the far one took %d", hurtBy(r.foe), r.foe.parts.airHigh, hurtBy(far))
 	}
 	if flat(r.foe.pos, r.by(8, 0)) < 1.8 {
@@ -96,8 +96,8 @@ func TestStoneWandCatapult(t *testing.T) {
 	stays := boss.pos
 	r.stand(r.bob, 5.4, 0)
 	r.use(upYouGo, r.by(6, 0))
-	if hurtBy(r.foe) != 34 || hurtBy(boss) != 34 {
-		t.Errorf("they took %d and %d, want 34", hurtBy(r.foe), hurtBy(boss))
+	if hurtBy(r.foe) != 35 || hurtBy(boss) != 35 {
+		t.Errorf("they took %d and %d, want 35", hurtBy(r.foe), hurtBy(boss))
 	}
 	r.up(r.bob, 5.4, 0, 2.5)
 	events[proto.Spot](r.Server, r.bob.number)
