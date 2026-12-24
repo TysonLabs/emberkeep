@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -41,7 +42,18 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 		}
 	}
 	level := q.Needs.Level
-	for _, o := range book.Before(q) {
+	before := book.Before(q)
+	if any := q.Needs.Any; len(any) > 0 && !slices.ContainsFunc(before, func(o *quest.Quest) bool { return slices.Contains(any, o.ID) }) {
+		// One of them, and what it needs itself (#467).
+		if o := book.Quest(any[0]); o != nil {
+			for _, b := range append(book.Before(o), o) {
+				if !slices.Contains(before, b) {
+					before = append(before, b)
+				}
+			}
+		}
+	}
+	for _, o := range before {
 		j = j.With(quest.Entry{ID: o.ID, Done: true})
 		for _, m := range o.Memories {
 			j, _ = j.Remember(m.ID)

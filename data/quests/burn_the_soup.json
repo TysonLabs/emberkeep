@@ -1,0 +1,84 @@
+{
+  "$schema_version": 1,
+  "note": "Lesson 3 (#467): Fire Bolt, Burning Ground. docs/quests/scripts/03-burn_the_soup.md. The soup burns whatever the keeper does.",
+  "id": "burn_the_soup",
+  "name": "Do Not Burn the Soup",
+  "chapter": "lessons",
+  "order": 3,
+  "giver": "pip",
+  "icon": "fire_staff",
+  "needs": {},
+  "props": [
+    {"id": "rack", "name": "the Fire Staff", "model": "lesson_take_staff", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 19.5]}}]},
+    {"id": "pot", "name": "a small pot", "model": "lesson_light_pot", "spots": [{"place": {"in": "scene", "at": [18.5, 8, 27.5]}}, {"place": {"in": "scene", "at": [24.5, 8, 28.5]}}, {"place": {"in": "scene", "at": [30.5, 8, 27.5]}}]},
+    {"id": "bucket", "name": "the giant bucket", "model": "lesson_light_bucket", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 34.5]}}]},
+    {"id": "spoon", "name": "a spoon", "model": "lesson_taste_spoon", "spots": [{"place": {"in": "scene", "at": [28.0, 8, 32.5]}}]},
+    {"id": "kitchen", "name": "Pip's kitchen", "model": "lesson_kitchen", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 24.5]}}]}
+  ],
+  "talks": [
+    {"id": "cook", "lines": [
+      {"who": "pip", "text": "Today we cook! I have a recipe and no hands.", "clip": "hop"},
+      {"who": "pip", "text": "It says, \"Do not burn the soup.\" How hard can it be?", "clip": "think"},
+      {"who": "pip", "text": "It is the Cook's own recipe. It feeds one giant, or a town with good manners.", "clip": "think", "more": true}
+    ]},
+    {"id": "aim_low", "lines": [
+      {"who": "pip", "text": "Aim low. Under the pot, not at the pot, and not at me.", "clip": "point"}
+    ]},
+    {"id": "bath", "lines": [
+      {"who": "pip", "text": "It is not a bath! It is lunch!", "clip": "point"}
+    ]},
+    {"id": "towels", "lines": [
+      {"who": "pip", "text": "They have gone to find a real bath. They left their towels.", "clip": "laugh"}
+    ]},
+    {"id": "big_one", "lines": [
+      {"who": "pip", "text": "This one needs a lot of fire. Press one, and pick a spot.", "clip": "point"},
+      {"who": "pip", "text": "It should be a saucepan. Somebody borrowed the big one and never brought it back.", "clip": "think"}
+    ]},
+    {"id": "bloop", "lines": [
+      {"who": "pip", "text": "Did you hear a bloop? I am sure that is a good bloop.", "clip": "think"}
+    ]},
+    {"id": "smoky", "lines": [
+      {"who": "pip", "text": "It is not burnt. It is smoky.", "clip": "shy"}
+    ], "choices": [
+      {"id": "crunchy", "text": "It is crunchy.", "then": "crunchy"},
+      {"id": "smoky", "text": "It is very smoky.", "then": "very"},
+      {"id": "more", "text": "May I have more?", "then": "more"}
+    ]},
+    {"id": "crunchy", "lines": [
+      {"who": "pip", "text": "That is the soup telling you it is finished.", "clip": "laugh"},
+      {"who": "pip", "text": "The recipe only had one rule. We broke it, and nobody minded.", "clip": "pleased"}
+    ]},
+    {"id": "very", "lines": [
+      {"who": "pip", "text": "Thank you. I put a lot of myself into it.", "clip": "pleased"},
+      {"who": "pip", "text": "The recipe only had one rule. We broke it, and nobody minded.", "clip": "pleased"}
+    ]},
+    {"id": "more", "lines": [
+      {"who": "pip", "text": "You are the best liar I have ever met. Here is a big bowl.", "clip": "laugh"},
+      {"who": "pip", "text": "The recipe only had one rule. We broke it, and nobody minded.", "clip": "pleased"}
+    ]}
+  ],
+  "steps": [
+    {"id": "take_staff", "kind": "use", "objective": "Take the Fire Staff.", "icon": "fire_staff", "before": "cook",
+      "hints": {"nudge": "The staff has a crystal on top. It is right there.", "show": "Walk to the rack and press the key."},
+      "use": {"prop": "rack", "count": 1}, "in": "lesson_ground"},
+    {"id": "pots", "kind": "use", "objective": "Shoot fire under 3 small pots.", "icon": "pot_small", "before": "aim_low",
+      "hints": {"nudge": "Look at the wood under a pot, then click.", "show": "Put the mark on the cold wood and click."},
+      "lend": "fire_staff", "use": {"prop": "pot", "count": 3, "hit": {"weapon": "fire_staff", "skill": 0}}, "in": "lesson_ground"},
+    {"id": "newts", "kind": "defeat", "objective": "Keep 3 newts out of the soup.", "icon": "newt_towel", "before": "bath", "after": "towels",
+      "hints": {"nudge": "Point at a newt and click. Shoo!", "show": "Look at the nearest newt and keep clicking."},
+      "lend": "fire_staff", "defeat": {"foes": [{"kind": "mire_newt", "count": 3, "name": "Bath Newt"}], "at": {"in": "scene", "at": [24.5, 8, 26.5], "within": 9}}, "in": "lesson_ground"},
+    {"id": "big_fire", "kind": "use", "objective": "Put fire under the giant bucket.", "icon": "burning_ground", "before": "big_one", "after": "bloop",
+      "hints": {"nudge": "Press one, look at the ring of wood, then click.", "show": "Put the gold circle under the bucket and click."},
+      "lend": "fire_staff", "use": {"prop": "bucket", "count": 1, "hit": {"weapon": "fire_staff", "skill": 1}}, "in": "lesson_ground"},
+    {"id": "taste", "kind": "use", "objective": "Taste the soup.", "icon": "spoon_soup",
+      "hints": {"nudge": "Be brave! It is only soup.", "show": "Walk to the spoon by the bucket and press the key."},
+      "use": {"prop": "spoon", "count": 1}, "in": "lesson_ground"},
+    {"id": "tell_pip", "kind": "choose", "objective": "Tell Pip how it was.", "icon": "pip",
+      "hints": {"nudge": "How was it? I can take it.", "show": "Walk to Pip and press the key. Any answer is kind."},
+      "choose": {"who": "pip", "talk": "smoky"}, "in": "lesson_ground"}
+  ],
+  "rewards": {"xp": 60, "essence": 5, "weapon": "fire_staff"},
+  "memories": [
+    {"id": "missing_saucepan", "name": "The Missing Saucepan", "text": "Somebody borrowed the biggest saucepan in the Keep. It was not for soup."}
+  ]
+}

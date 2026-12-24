@@ -1,0 +1,102 @@
+{
+  "$schema_version": 1,
+  "note": "Lesson 1 (#467): swing, slam, roll. docs/quests/scripts/01-small_fire.md. The middle of the ground is 24.5, 8, 24.5.",
+  "id": "small_fire",
+  "name": "A Very Small Fire",
+  "chapter": "lessons",
+  "order": 1,
+  "giver": "pip",
+  "icon": "sword_and_shield",
+  "needs": {},
+  "props": [
+    {"id": "rack", "name": "the Sword & Shield", "model": "lesson_take_sword", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 19.5]}}]},
+    {"id": "log", "name": "a big log", "model": "lesson_chop_log", "spots": [{"place": {"in": "scene", "at": [29.5, 8, 21.5]}}, {"place": {"in": "scene", "at": [32.0, 8, 24.5]}}, {"place": {"in": "scene", "at": [29.5, 8, 27.5]}}]},
+    {"id": "wall", "name": "a wall of twigs", "model": "lesson_twig_wall", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 29.0]}}, {"place": {"in": "scene", "at": [24.5, 8, 30.5]}}, {"place": {"in": "scene", "at": [24.5, 8, 32.0]}}]},
+    {"id": "twig", "name": "a burning twig", "model": "lesson_burning_twig", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 22.5]}}]},
+    {"id": "camp", "name": "Pip's little camp", "model": "lesson_fire_camp", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 24.5]}}]}
+  ],
+  "talks": [
+    {"id": "army", "lines": [
+      {"who": "pip", "text": "Help! My firewood is being stolen by an army!", "clip": "point"}
+    ], "choices": [
+      {"id": "twig", "text": "That is one twig.", "then": "one_twig"},
+      {"id": "save", "text": "I will save you!", "then": "save_you"}
+    ]},
+    {"id": "one_twig", "lines": [
+      {"who": "pip", "text": "Today a twig. Tomorrow, two twigs.", "clip": "think"}
+    ]},
+    {"id": "save_you", "lines": [
+      {"who": "pip", "text": "At last, a hero with arms!", "clip": "pleased"}
+    ]},
+    {"id": "pointy", "lines": [
+      {"who": "pip", "text": "The pointy one is the sword. The flat one is the door you carry about.", "clip": "point"}
+    ]},
+    {"id": "songs", "lines": [
+      {"who": "pip", "text": "They dropped the big logs! Songs will be sung about these logs.", "clip": "hop"}
+    ]},
+    {"id": "polite_wall", "lines": [
+      {"who": "pip", "text": "They have built a wall, and a very neat one. Finally, a tidy army."}
+    ]},
+    {"id": "orange", "lines": [
+      {"who": "pip", "text": "Orange on the floor means move your feet. I only have two small ones, and I manage.", "clip": "point"}
+    ]},
+    {"id": "last_battle", "lines": [
+      {"who": "pip", "text": "This is it. If I go out, tell everyone I was taller.", "clip": "shy"}
+    ]},
+    {"id": "trail", "lines": [
+      {"who": "pip", "text": "They have all gone. There is a trail of twigs!", "clip": "think"}
+    ]},
+    {"id": "cold", "lines": [
+      {"who": "pip", "text": "Oh. It is cold.", "clip": "shy"},
+      {"who": "pip", "text": "They only wanted to keep the small one warm."}
+    ]},
+    {"id": "share", "lines": [
+      {"who": "pip", "text": "They could have asked!"},
+      {"who": "pip", "text": "I counted. It was the biggest battle ever fought in under four minutes.", "clip": "think", "more": true}
+    ], "choices": [
+      {"id": "shy", "text": "Maybe they were shy.", "then": "shy"},
+      {"id": "army", "text": "You called them an army.", "then": "brave"}
+    ]},
+    {"id": "shy", "lines": [
+      {"who": "pip", "text": "Shy? They stole a log!", "clip": "laugh"},
+      {"who": "pip", "text": "Well, now there are two very small fires. That is twice as many.", "clip": "pleased"}
+    ]},
+    {"id": "brave", "lines": [
+      {"who": "pip", "text": "I was being brave at the time.", "clip": "shy"},
+      {"who": "pip", "text": "Well, now there are two very small fires. That is twice as many.", "clip": "pleased"}
+    ]}
+  ],
+  "steps": [
+    {"id": "take_sword", "kind": "use", "objective": "Take the Sword & Shield.", "icon": "sword_and_shield", "before": "army",
+      "hints": {"nudge": "The shiny things on the rack are for you.", "show": "Walk to the rack and press the key."},
+      "use": {"prop": "rack", "count": 1}, "in": "lesson_ground"},
+    {"id": "swing", "kind": "defeat", "objective": "Hit 3 sproutlings with your sword.", "icon": "sproutling_twig", "before": "pointy",
+      "hints": {"nudge": "Stand close and click. Swish!", "show": "Look at the sproutling, step close, and click."},
+      "lend": "sword_shield", "defeat": {"foes": [{"kind": "sproutling", "count": 3}], "at": {"in": "scene", "at": [24.5, 8, 25.5], "within": 8}}, "in": "lesson_ground"},
+    {"id": "logs", "kind": "use", "objective": "Chop 3 big logs with your sword.", "icon": "sproutling_log", "before": "songs",
+      "hints": {"nudge": "Click, click, click. Do not stop for a rest.", "show": "Stand close to a log and click."},
+      "lend": "sword_shield", "use": {"prop": "log", "count": 3, "hit": {"weapon": "sword_shield", "skill": 0}}, "in": "lesson_ground"},
+    {"id": "slam", "kind": "use", "objective": "Slam your shield at the twig wall.", "icon": "shield_slam", "before": "polite_wall",
+      "hints": {"nudge": "Press one. Big slam!", "show": "Stand by the wall, look at it, then press one."},
+      "lend": "sword_shield", "use": {"prop": "wall", "count": 3, "hit": {"weapon": "sword_shield", "skill": 1}}, "in": "lesson_ground"},
+    {"id": "roll", "kind": "defeat", "objective": "Roll out of the orange shape.", "icon": "dodge_roll", "before": "orange",
+      "hints": {"nudge": "When it goes orange, press Shift and roll. Then swing!", "show": "Hold a walking key and press Shift. Then step close and click."},
+      "lend": "sword_shield", "defeat": {"foes": [{"kind": "sproutling", "count": 2}], "at": {"in": "scene", "at": [24.5, 8, 24.5], "within": 8}}, "in": "lesson_ground"},
+    {"id": "last", "kind": "protect", "objective": "Keep the sproutlings away from Pip.", "icon": "campfire_small", "before": "last_battle",
+      "hints": {"nudge": "Stay near me and swing at the close ones.", "show": "Stand on my pebbles, look at one, and click."},
+      "lend": "sword_shield", "protect": {"who": "pip", "at": {"in": "scene", "at": [24.5, 8, 24.5], "within": 8}, "waves": [[{"kind": "sproutling", "count": 1}], [{"kind": "sproutling", "count": 2}], [{"kind": "sproutling", "count": 2}]]}, "in": "lesson_ground"},
+    {"id": "follow", "kind": "go", "objective": "Follow the trail of little twigs.", "icon": "twig_trail", "before": "trail", "after": "cold",
+      "hints": {"nudge": "There are twigs on the ground. Where do they go?", "show": "Look behind the bush!"},
+      "go": {"to": {"in": "scene", "at": [32.5, 8, 30.5], "within": 3.5}}, "in": "lesson_ground"},
+    {"id": "share", "kind": "carry", "objective": "Carry a burning twig to the nest.", "icon": "burning_twig",
+      "hints": {"nudge": "Take a twig from my fire. Go on, I will grow back.", "show": "Press the key at my fire, then walk to the nest."},
+      "carry": {"prop": "twig", "count": 1, "to": {"in": "scene", "at": [32.5, 8, 30.5], "within": 3.5}}, "in": "lesson_ground"},
+    {"id": "tell_pip", "kind": "choose", "objective": "Talk to Pip.", "icon": "pip",
+      "hints": {"nudge": "Come here! I have something to say, and it is about me.", "show": "Walk to Pip and press the key. Any answer is good."},
+      "choose": {"who": "pip", "talk": "share"}, "in": "lesson_ground"}
+  ],
+  "rewards": {"xp": 60, "essence": 5, "weapon": "sword_shield"},
+  "memories": [
+    {"id": "very_small_thief", "name": "The Very Small Thief", "text": "Somebody small was cold, so somebody took a fire. They could have asked."}
+  ]
+}

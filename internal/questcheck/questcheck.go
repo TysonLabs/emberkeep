@@ -437,7 +437,7 @@ func (c *checker) leftOver() {
 	}
 	for i, p := range q.Props {
 		if !props[p.ID] {
-			c.bad(fmt.Sprintf("props[%d]", i+1), "no step has the prop %q", p.ID)
+			c.advise(fmt.Sprintf("props[%d]", i+1), "no step has the prop %q, so it only stands there: is it scenery?", p.ID)
 		}
 	}
 }

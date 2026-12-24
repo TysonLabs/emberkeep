@@ -181,7 +181,7 @@ func TestWhatIsFound(t *testing.T) {
 			as(q, 2, "build", m{"checks": []any{m{"what": "fittings", "count": 1, "of": []any{"home_chairs"}}}})
 		}, "steps[3].build.checks[1].of[1]", `is it "home_chair"?`, false},
 		{"a dungeon that is not one", func(q, _ m) { as(q, 2, "go", m{"to": m{"in": "dungeon", "id": "root_cellars"}}) }, "steps[3].go.to.id", "root_cellar", false},
-		{"a prop nobody needs", func(q, _ m) { as(q, 2, "go", m{"to": garden}) }, "props[2]", `no step has the prop "bell"`, false},
+		{"a prop nobody needs", func(q, _ m) { as(q, 2, "go", m{"to": garden}) }, "props[2]", `no step has the prop "bell"`, true},
 		{"a talk nobody opens", func(q, _ m) { delete(step(q, 2), "after") }, "talks[5]", `nothing opens the talk "lunch"`, false},
 		{"answers in a circle", func(q, _ m) {
 			for _, a := range at(q, "talks", 1, "choices").([]any) {
@@ -195,7 +195,7 @@ func TestWhatIsFound(t *testing.T) {
 			p := at(q, "props", 0).(m)
 			p["spots"] = append(p["spots"].([]any), p["spots"].([]any)[0])
 		}, "props[1].spots[2]", "same place as spot 1", false},
-		{"a scene with no scene step", func(q, _ m) { as(q, 2, "go", m{"to": m{"in": "scene", "at": []any{1, 1, 1}}}) }, "steps[3].go.to", "no scene step", false},
+		{"a scene with no scene step", func(q, _ m) { as(q, 2, "go", m{"to": m{"in": "scene", "at": []any{1, 1, 1}}}) }, "steps[3].go.to", "no step of the quest is in one", false},
 		{"a path between worlds", func(q, _ m) {
 			as(q, 2, "follow", m{"who": "pip", "path": []any{garden, m{"in": "grounds", "at": []any{96.5, 8, 88.5}}}})
 		}, "steps[3].follow.path[2]", "nobody walks between", false},
