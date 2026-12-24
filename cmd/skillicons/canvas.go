@@ -76,9 +76,12 @@ type canvas [Size][Size]uint8
 
 // fill sets every pixel whose centre is inside.
 func (c *canvas) fill(col uint8, inside func(x, y float64) bool) {
+	// A hair off the middle of the pixel: an edge drawn right through it is
+	// else on one side or the other as the processor rounds.
+	const hairX, hairY = 1.0e-6, 1.7e-6
 	for py := 0; py < Size; py++ {
 		for px := 0; px < Size; px++ {
-			if inside(float64(px)+0.5, float64(py)+0.5) {
+			if inside(float64(px)+0.5+hairX, float64(py)+0.5+hairY) {
 				c[py][px] = col
 			}
 		}

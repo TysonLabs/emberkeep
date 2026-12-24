@@ -32,8 +32,8 @@ their targets as they always do. Only the Sword & Shield calls enemies to it.
 | Level | Pick | What changes | What you see |
 |---|---|---|---|
 | 3 | **Calling Card** | The tap leaves a mark for 4 s. The next friend to hit that enemy sets it off for 16 more harm | A cross floats over its head, then pops very large |
-| 3 | **One More Thing** | Press again within 2 s to run back to where you began and tap again (11 harm) | Two crosses, one on each side |
-| 5 | **Moth Coat** | The coat bursts when it is hit. Enemies within 2.5 blocks wander for 2 s and take 2 harm | A cloud of violet and gold moths |
+| 3 | **One More Thing** | Press again within 2 s to run back to where you began and tap again (8 harm) | Two crosses, one on each side |
+| 5 | **Moth Coat** | The coat bursts when it is hit. Enemies within 2.5 blocks wander for 1.5 s and take 2 harm | A cloud of violet and gold moths |
 | 5 | **Forgot My Hat** | Press again within 3 s and you jump back into the coat, which takes the next two blows for you within 3 s | A violet arc, and the coat fills with you |
 | 7 | **Boo!** | Before it goes, Little Boo startles enemies within 3 blocks. They take 20 harm and run for 1.2 s | The smallest ghost, for one second, twice as big |
 | 7 | **Hold My Hand** | Little Boo goes to the friend you face, up to 16 blocks away, and copies any hit of theirs, at 63% | A big friend with a tiny echo |

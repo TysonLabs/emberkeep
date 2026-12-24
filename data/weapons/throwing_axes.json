@@ -46,7 +46,7 @@
       [{"id": "sunny_side_up", "skill": "bouncer", "name": "Sunny Side Up", "line": "An egg for a hat! Now where was I going?",
         "change": {"wander_s": 2, "own": {"cleaver_pan": {"egg": true}}}},
        {"id": "dinner_gong", "skill": "bouncer", "name": "Dinner Gong", "line": "The last bounce is a big one. BONG! Dinner!",
-        "change": {"own": {"cleaver_pan": {"gong_blocks": 4, "push_blocks": 2, "gong_harm": 3}}}}]
+        "change": {"own": {"cleaver_pan": {"gong_blocks": 4, "push_blocks": 2, "gong_harm": 1}}}}]
     ],
     "masteries": [{"id": "and_the_kitchen_sink", "skill": "kitchen_storm", "name": "And the Kitchen Sink", "line": "Everything goes round. Even the sink!",
       "change": {"clip": "throwing-axes-and-the-kitchen-sink",
