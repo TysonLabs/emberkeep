@@ -567,6 +567,9 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   is always whole. A ward (#371 S3: Ember Shield) shows as "+n", what it
   still takes, in sky `#58C4FF` 21 px strong with the same outline, one
   grid step after "n / most", until it is used up or over.
+  What a friend's skill gave the player (#480) stands under the bar in
+  gold: "Fast 3" and "Hidden 2" with the seconds left, "Caught 2" with
+  the shots kept.
 - **The dodge,** in fighting mode: the last slot of the fighting bar row.
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at

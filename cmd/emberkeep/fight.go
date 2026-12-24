@@ -228,8 +228,8 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
 	}
 	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
-	if s.Spot != nil {
-		r.Point = g.spotAt(s.Spot.Range)
+	if most := s.Placed(); most > 0 {
+		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
 		g.blowPoint = r.Point
 	}
 	g.tell(r)

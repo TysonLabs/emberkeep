@@ -10,9 +10,9 @@ import (
 // The short-lived solid things of #480 (combat.Raise: Little Wall, Up You
 // Go, Low Wall). They are in the server's fight only, never in a world's
 // blocks, so nothing saves them, nobody builds on them and nothing is left
-// when they go. They stop creatures and shots. A keeper's own body is
-// moved by their game, which no event tells of a solid thing yet, so a
-// keeper walks through one and cannot stand on it.
+// when they go. Here they stop creatures and shots. A keeper's own body is
+// moved by their game, which is told of each as a Laid and lets it stop
+// and carry the body (physics.Solid).
 
 // solid is one that is up.
 type solid struct {
@@ -22,6 +22,7 @@ type solid struct {
 	height      float64
 	shots       string // combat.PassAll, StopFoes or StopAll
 	from, until float64
+	said        proto.Laid // as the games were told
 }
 
 // coverHeight is how tall a raised thing must be for a creature not to hit
@@ -57,8 +58,9 @@ func (s *Server) raiseSolid(p *player, b blow) {
 			s.toss(t, b.skill.Toss, b.lands)
 		}
 	})
-	s.parts.solids = append(s.parts.solids, &solid{in: p.in, by: p, area: area, height: r.Height, shots: r.Shots, from: b.lands, until: b.lands + r.Seconds})
-	s.showArea(p.in, p, b.family, b.n, area, b.lands, b.lands+r.Seconds)
+	o := &solid{in: p.in, by: p, area: area, height: r.Height, shots: r.Shots, from: b.lands, until: b.lands + r.Seconds}
+	s.parts.solids = append(s.parts.solids, o)
+	s.raised(o, b.family, b.n, twistLook(b.skill))
 }
 
 // barred gives where a creature that goes to a place gets to with the
