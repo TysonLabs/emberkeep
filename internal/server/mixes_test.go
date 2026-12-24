@@ -649,7 +649,7 @@ func TestTwistsMix(t *testing.T) {
 		}
 	}
 	r.lay(r.cat, "burning_ground", r.at(0, 0))
-	if e := r.spots[0].skill.Spot.End; e == nil || e.Harm != 11 {
+	if e := r.spots[0].skill.Spot.End; e == nil || e.Harm != 10 {
 		t.Fatalf("Popcorn is not on: %+v", e)
 	}
 	r.hit(r.cat, r.blow(r.cat, "fire_ring", [3]float64{}, 0, r.now))

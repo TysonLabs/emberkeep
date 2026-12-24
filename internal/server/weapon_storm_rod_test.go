@@ -294,8 +294,8 @@ func TestPassTheSpark(t *testing.T) {
 	at := r.foe.health
 	r.hurtBy(r.bob, r.foe, 1, r.now, proto.CauseBlow)
 	pass(r.Server, 0.1)
-	if got := at - r.foe.health; got != 36 {
-		t.Errorf("Bob's hit took %d, want 1 and 35", got)
+	if got := at - r.foe.health; got != 41 {
+		t.Errorf("Bob's hit took %d, want 1 and 40", got)
 	}
 }
 

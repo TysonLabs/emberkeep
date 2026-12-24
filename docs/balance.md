@@ -117,7 +117,7 @@ Sixteen parties, in which every two weapons of different families meet once, all
 | Throwing Axes | Dinner Gong | 3 harm | 1 harm | Worth more than the other of its pair |
 | Twin Daggers | One More Thing; Moth Coat | 11 harm; 2 s | 8 harm; 1.5 s | The same |
 | Sling | Sticky Jam, once | 6 | 12 | 17% slower than the Bow in the dungeons |
-| Spear | Perch, its thump; Walking Fence | 11; 10 | 9; 11 | 10 to 14% from the other of its pair, over 72 fights |
+| Spear | Perch, its thump; Walking Fence | 11; 10 | 10; 11 | 10 to 14% from the other of its pair, over 72 fights |
 | Great Axe | Third Helping mends | 10 | 12 | The same |
 | Fire Staff | Popcorn, at its end | 11 | 10 | The same |
 | Herb Satchel | Walking Teapot, its circle | 2.5 | 4.5 | Worth a third of One for the Road |

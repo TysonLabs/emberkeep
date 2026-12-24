@@ -32,7 +32,7 @@
        {"id": "there_and_back", "skill": "straight_through", "name": "There and Back", "line": "Press again, and lunge all the way home!",
         "change": {"again": {"within_s": 3, "change": {"clip": "spear-through", "move": {"to": "home", "blocks": 16}, "harm": 8, "own": {"spear_waits": {"seconds": 0.28, "walks": false}}}}}}],
       [{"id": "perch", "skill": "vault_back", "name": "Perch", "line": "Stand on top! You can't reach me up here!",
-        "change": {"clip": "spear-perch", "move": null, "own": {"spear_waits": null, "spear_perch": {"seconds": 2, "height_blocks": 3.2, "thump_blocks": 3, "thump_harm": 9, "knock_blocks": 1}}}},
+        "change": {"clip": "spear-perch", "move": null, "own": {"spear_waits": null, "spear_perch": {"seconds": 2, "height_blocks": 3.2, "thump_blocks": 3, "thump_harm": 10, "knock_blocks": 1}}}},
        {"id": "slingshot", "skill": "vault_back", "name": "Slingshot", "line": "Bend... and boing! Back at them, boots first!",
         "change": {"own": {"spear_slings": {"after_s": 0.45, "blocks": 9, "width_blocks": 2, "harm": 12, "knock_blocks": 1}}}}],
       [{"id": "ring_fence", "skill": "hold_the_line", "name": "Ring Fence", "line": "A fence all the way round, with room for friends!",
