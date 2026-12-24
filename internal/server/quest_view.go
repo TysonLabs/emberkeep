@@ -74,7 +74,9 @@ func (s *Server) tellCast(p *player) {
 		e := proto.CastAt{Who: m.ID}
 		if ok && c.in == p.in && !s.fightsHere(p, m) {
 			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
-			if scene := p.q.scene; scene != nil && m.Seat > 0 {
+			if scene := p.q.scene; scene != nil && scene.stage.Seats {
+				e.Clip = s.atSupper(p, m) // quest_seats.go
+			} else if scene != nil && m.Seat > 0 {
 				for _, guest := range scene.stage.Cast {
 					if guest.Who != m.ID || guest.After <= 0 {
 						continue
@@ -111,14 +113,10 @@ func (s *Server) tellCast(p *player) {
 	}
 }
 
-// marker gives where the gold marks of the step a keeper looks at are, in the
-// world they are in.
-func (s *Server) marker(p *player) proto.QuestMarker {
-	v, ok := s.current(p)
-	if !ok {
-		return proto.QuestMarker{}
-	}
-	m := proto.QuestMarker{Quest: v.q.ID, Step: v.s.ID}
+// markerOf gives where the gold marks of a step are, in the world its keeper
+// is in.
+func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
+	m := proto.QuestMarker{Quest: v.q.ID, Step: v.e.Step}
 	put := func(at questSpot, ok bool) {
 		if ok && at.in == p.in && len(m.Marks) < proto.MaxMarkers {
 			m.Marks = append(m.Marks, at.at)
@@ -174,6 +172,8 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 		}
 	}
 	switch {
+	case s.fightMarks(p, v, put):
+		// Where the creatures are, or come (quest_fight.go).
 	case v.s.Go != nil:
 		place(v.s.Go.To)
 	case v.s.Find != nil:
@@ -200,6 +200,10 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 			put(s.fightPlace(p, v))
 		}
 	case v.s.Scene != nil && inIt:
+		if at, ok := s.supperMark(p); ok {
+			put(at, true)
+			break
+		}
 		// Where the one who comes will be, also before they are there.
 		if c, ok := p.q.scene.stage.Comes(); ok {
 			put(questSpot{in: p.in, at: c.At, reach: quest.DefaultWithin}, true)

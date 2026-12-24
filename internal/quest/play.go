@@ -165,7 +165,7 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			if n := len(e.Marks); n < len(s.Order.Spots) && s.Order.Spots[n] == d.Spot {
 				return s.mark(e, d)
 			}
-			if !helped {
+			if !helped && !s.Order.Keeps {
 				e.Marks, e.Count = nil, 0
 			}
 			return e, Again
@@ -242,18 +242,6 @@ func (s *Step) to(e Entry, n int) (Entry, Outcome) {
 	return e, Counted
 }
 
-// Next moves an entry on from its step: to the next one, or to Done.
-func (q *Quest) Next(e Entry) Entry {
-	i := q.Step(e.Step)
-	e.Count, e.Marks = 0, nil
-	if i+1 >= len(q.Steps) {
-		e.Step, e.Done = "", true
-		return e
-	}
-	e.Step = q.Steps[i+1].ID
-	return e
-}
-
 // Start gives the entry of a quest just taken.
 func (q *Quest) Start() Entry { return Entry{ID: q.ID, Step: q.Steps[0].ID} }
 
@@ -318,8 +306,12 @@ func (q *Quest) mend(e Entry) Entry {
 		return e
 	}
 	s := &q.Steps[i]
+	if s.AnyOrder != "" {
+		return q.mendGroup(e, i)
+	}
+	e.Did = nil
 	switch {
-	case s.Find != nil, s.Carry != nil, s.Use != nil, s.Order != nil, s.Match != nil:
+	case s.marks():
 		var marks []string
 		for _, m := range e.Marks {
 			if q.wants(s, m, len(marks)) {

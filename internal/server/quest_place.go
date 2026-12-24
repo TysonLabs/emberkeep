@@ -170,6 +170,12 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 	}
 	if c := p.q.scene; c != nil {
 		for _, m := range c.stage.Cast {
+			if m.Who == who && c.stage.Seats && s.seat(who) > 0 {
+				if !s.supper(p, who) {
+					return castPlace{}, false // an empty chair (quest_seats.go)
+				}
+				return castPlace{in: c.in, pos: m.At, yaw: m.Yaw * math.Pi / 180}, true
+			}
 			if m.Who == who {
 				if s.now < c.started+m.After {
 					return castPlace{}, false // still on the way
@@ -234,6 +240,9 @@ func (s *Server) wayIn(p *player, v questView) questSpot {
 		})
 		if w := stepWho(&v.q.Steps[i]); w != "" && !found {
 			last, found = quest.Place{Near: w}, true
+		}
+		if m := v.q.Steps[i].Marker; m != nil && m.In != quest.InScene && m.In != quest.InDungeon {
+			last, found = *m, true
 		}
 		if v.q.SceneOf(i) != "" {
 			found = false // that place is inside a scene as well

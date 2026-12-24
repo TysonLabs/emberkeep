@@ -81,7 +81,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			u, t := uses(&v.q.Steps[j], pr.ID)
 			switch {
 			case u == propIdle:
-			case j <= v.i:
+			case j <= v.i || v.q.Past(v.e, j) || opened(v.q, v.e, j):
 				k, use, to = j, u, t
 			default:
 				later = true
@@ -99,7 +99,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			e := proto.QuestProp{Quest: t.quest, Prop: t.prop, Spot: n}
 			here, ok := s.questPlace(p, v.q, scene, pr.Spots[n-1].Place)
 			e.Pos = here.at
-			if use == propIdle || k < v.i {
+			if use == propIdle || v.over(k) {
 				// Scenery, or what an earlier step left.
 				switch {
 				case use == propTaken:
@@ -208,6 +208,7 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 	if !ok || p.down {
 		return false
 	}
+	v = v.about(r.Prop) // of steps in any order, the one that wants it
 	t := questThing{r.Quest, r.Prop, r.Spot}
 	if r.Act == proto.PropPut {
 		return p.q.hand != nil && p.q.hand.questThing == t && isNear(p.pos, r.At, questThrow) && s.putDown(p, v)
@@ -243,6 +244,9 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 	case use == propUsed:
 		if v.s.Use != nil && (v.s.Use.Hit != nil && !p.q.helped || v.s.Use.Calls) {
 			return false // it wants a blow, or its key held (quest_lantern.go)
+		}
+		if s.heldFast(p, v) {
+			return false // somebody holds on to it (quest_fight.go)
 		}
 		return s.credit(p, v, quest.Did{What: quest.DidUse, Prop: r.Prop, Spot: r.Spot}) != quest.Nothing
 	}
@@ -300,6 +304,7 @@ func (s *Server) deliver(p *player, v questView) bool {
 // carry gets where it goes, and what hops hops.
 func (s *Server) questThings(p *player, v questView) {
 	if h := p.q.hand; h != nil && h.quest == v.q.ID {
+		v := v.about(h.prop)
 		use, _ := uses(v.s, h.prop)
 		pr, _ := v.q.Prop(h.prop)
 		if use != propBrought || slices.Contains(v.e.Marks, pr.Mark(h.spot)) {
@@ -453,18 +458,19 @@ func (s *Server) hitting(p *player) bool {
 			return true
 		}
 	}
-	return false
+	return s.questFightOf(p).covers() != nil
 }
 
 // struck uses each thing a blow of a weapon's skill is on, if it is the blow
 // the step wants. After the answer was shown any blow is.
 func (s *Server) struck(p *player, weapon string, skill int, drawn float64, on func([3]float64) bool) {
+	s.coverFoes(p, weapon, skill, drawn, on) // quest_cover.go
 	for _, v := range s.views(p) {
 		if v.s.Use == nil || v.s.Use.Hit == nil {
 			continue
 		}
 		h := v.s.Use.Hit
-		if !p.q.helped && (h.Weapon != "" && h.Weapon != weapon || h.Skill != nil && *h.Skill != skill || drawn < h.Draw-1e-9) {
+		if !p.q.helped && !h.Is(weapon, skill, drawn) {
 			continue
 		}
 		for _, e := range s.questProps(p, v) {

@@ -37,6 +37,7 @@ type questScene struct {
 	players   []*player
 	started   float64 // when this shared scene began; delayed cast use one clock
 	phase     int     // 0 as it is, 1 a fight, 2 over
+	comes     float64 // when whoever takes a seat comes in, 0 for nobody (quest_seats.go)
 }
 
 func (s *Server) sceneOf(in int) *questScene {
@@ -141,7 +142,7 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 				s.tellScene(c, s.now, 0)
 			}
 		}
-		if (len(p.q.talks) > 0 || s.giantHere(c) != nil) && s.now < p.q.homeAt {
+		if (len(p.q.talks) > 0 || s.giantHere(c) != nil || s.covering(c)) && s.now < p.q.homeAt {
 			return false // the Old Keeper's goodbye is seen to its end
 		}
 		s.travel(p, proto.Land)
@@ -194,8 +195,9 @@ func (s *Server) wayNear(p *player, v questView) questSpot {
 // it, or a new one.
 func (s *Server) enterScene(p *player, v questView, id string) {
 	var c *questScene
+	guest := s.stageOf(id).Seats && v.s.Scene != nil
 	for _, o := range partyOf(p) {
-		if x := o.q.scene; o != p && x != nil && x.quest == v.q.ID && x.id == id && len(x.players) < dungeon.MaxParty {
+		if x := o.q.scene; o != p && x != nil && x.quest == v.q.ID && x.id == id && (x.comes > 0) == guest && len(x.players) < dungeon.MaxParty {
 			c = x
 			break
 		}
@@ -204,6 +206,9 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 		s.runs++
 		st := s.stageOf(id)
 		c = &questScene{in: sceneBase + s.runs, quest: v.q.ID, id: id, stage: st, w: s.stageWorld(st), started: s.now}
+		if guest {
+			c.comes = s.now + guestAfter
+		}
 		s.questScenesOn = append(s.questScenesOn, c)
 	}
 	s.dropBlows(p)
@@ -224,6 +229,7 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 			at = i + 1
 		}
 	}
+	s.enterDoors(p, c, at) // as they are for this keeper (quest_doors.go)
 	p.out = slices.Insert(p.out, at, proto.Event(s.sceneState(c, s.now, filmEnd(v, c, s.now))))
 }
 
@@ -249,6 +255,11 @@ func (s *Server) tellScene(c *questScene, from, until float64) {
 // seen is over after its time, and a keeper who fell out of it is back at its
 // start.
 func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool) {
+	s.moveDoors(p, c)
+	s.takeLink(p, c)
+	if c.stage.Seats && c.comes == 0 && v.s.Scene != nil {
+		c.comes, p.q.stepAt = s.now+guestAfter, s.now // the step before was in the same hall
+	}
 	if v.s.Scene != nil && len(v.s.Scene.Foes) == 0 && !talking && s.now >= p.q.stepAt+c.stage.Seconds {
 		s.credit(p, v, quest.Did{What: quest.DidScene})
 		return
@@ -258,10 +269,7 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 		out = out || p.pos[k] < -2 || p.pos[k] > float64(c.stage.Size[k])+2
 	}
 	if out && !p.settling {
-		p.pos = s.onFloor(c.in, c.stage.Start.At, 4)
-		p.prev, p.yaw = p.pos, c.stage.Start.Yaw*math.Pi/180
-		p.settling, p.safeUntil = true, s.now+s.revive().Safe
-		s.tellIn(c.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+		s.putIn(p, c, c.stage.Start.At, c.stage.Start.Yaw*math.Pi/180)
 	}
 }
 
@@ -276,7 +284,7 @@ func (s *Server) questMoves(p *player) {
 	if c == nil {
 		return
 	}
-	p.q.scene = nil
+	p.q.scene, p.q.doors = nil, nil
 	if v, ok := s.current(p); ok && v.q.ID == c.quest && v.q.SceneOf(v.i) == c.id {
 		p.q.left, p.q.leftAt = v.key(), s.now
 	}

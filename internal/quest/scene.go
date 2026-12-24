@@ -13,7 +13,7 @@ const ScenesDir = "scenes"
 // Limits of a set piece: it is made anew for each party that goes in.
 const (
 	MaxSceneSide   = 160 // blocks across
-	MaxSceneHeight = 96
+	MaxSceneHeight = 160 // the Spire's inside, and a sky of stars
 	maxBoxes       = 400
 )
 
@@ -47,6 +47,13 @@ type Stage struct {
 	// Doors open and Links lead on as a keeper goes (more_scenes.go).
 	Doors []StageDoor `json:"doors,omitempty"`
 	Links []StageLink `json:"links,omitempty"`
+	// Seats says that its giants sit at supper: of its cast with a seat in the
+	// Great Hall only those the keeper has helped are there, sitting. In a
+	// scene step whoever is in the quest's rewards.seats comes in and sits
+	// down.
+	Seats bool `json:"seats,omitempty"`
+	// Told is for a step in it that tells the whole server.
+	Told *StageTold `json:"told,omitempty"`
 }
 
 // StageCopy is a box of a world: From is its lowest corner, in the
@@ -219,9 +226,6 @@ func Plain(id string) *Stage {
 // places in it, as nobody can carry a thing from one world to another.
 func (b *Book) CheckStages(dir string) (errs []error) {
 	for _, s := range b.Stages {
-		if s.Hour != nil || len(s.Doors)+len(s.Links) > 0 {
-			errs = append(errs, fmt.Errorf("%s/%s/%s.json: hour, doors and links are not built yet", dir, ScenesDir, s.ID))
-		}
 		for _, c := range s.Cast {
 			if _, ok := b.Cast.Member(c.Who); !ok {
 				errs = append(errs, fmt.Errorf("%s/%s/%s.json: %q is not in the cast", dir, ScenesDir, s.ID, c.Who))
@@ -235,6 +239,19 @@ func (b *Book) CheckStages(dir string) (errs []error) {
 			}
 			id := q.SceneOf(i)
 			stage := b.Stage(id)
+			if s := q.Steps[i]; s.AnyOrder != "" && i > 0 && q.Steps[i-1].AnyOrder == s.AnyOrder && q.SceneOf(i-1) != id {
+				bad("any_order: a step of %q is in another world", s.AnyOrder)
+			}
+			if stage != nil {
+				for _, d := range stage.Doors {
+					if p, ok := q.Prop(d.Prop); !ok || d.Spot > len(p.Spots) {
+						bad("the scene %s has a door that opens by %s_%d, and the quest has none", id, d.Prop, d.Spot)
+					}
+				}
+			}
+			if q.Steps[i].TellAll && (stage == nil || stage.Told == nil) {
+				bad("tell_all: its scene has no told, which is what everybody hears")
+			}
 			if id != "" && stage == nil {
 				bad("there is no scene %s/%s.json", ScenesDir, id)
 			}

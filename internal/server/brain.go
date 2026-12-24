@@ -283,7 +283,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 	b.landed = true
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
 	for _, p := range t.run.players {
-		if !t.run.up(p) {
+		if !t.run.up(p) || !sameFloor(t, p) {
 			continue
 		}
 		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) {
@@ -324,7 +324,7 @@ func (s *Server) roam(t *thing) {
 	}
 	s.look(t)
 	p := b.target
-	if p == nil {
+	if p == nil || !sameFloor(t, p) {
 		return
 	}
 	m := manners[t.kind]

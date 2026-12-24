@@ -1,6 +1,10 @@
 package quest
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+	"unicode/utf8"
+)
 
 // What a quest file says about scenes, fights, order and rewards since 2.4
 // (#462, #468): group C of docs/quests/needs-2.4.md owns this file.
@@ -23,24 +27,71 @@ type StageLink struct {
 	Yaw float64    `json:"yaw,omitempty"`
 }
 
-// scenesLacks is what group C has still to build.
-var scenesLacks = []lack{
-	{"own", step(func(s *Step) bool { return s.Own })},
-	{"any_order", step(func(s *Step) bool { return s.AnyOrder != "" })},
-	{"tell_all", step(func(s *Step) bool { return s.TellAll })},
-	{"defeat.also", step(func(s *Step) bool { return s.Defeat != nil && len(s.Defeat.Also) > 0 })},
-	{"order.keeps", step(func(s *Step) bool { return s.Order != nil && s.Order.Keeps })},
-	{"order.foes", step(func(s *Step) bool { return s.Order != nil && len(s.Order.Foes) > 0 })},
-	{"scene.waves", step(func(s *Step) bool { return s.Scene != nil && s.Scene.Waves > 0 })},
-	{"scene.hit", step(func(s *Step) bool { return s.Scene != nil && s.Scene.Hit != nil })},
-	{"a foe's friends", step(func(s *Step) bool {
-		for _, e := range s.foes() {
-			if e.Friends > 0 {
-				return true
-			}
+// StageTold is what the whole server sees and hears as a step that takes
+// place in the set piece, and has tell_all, is done (Step.TellAll).
+type StageTold struct {
+	// Line is what every keeper reads.
+	Line string `json:"line"`
+	// Cue is a sound event of the game, heard from At, and Lasts the sound
+	// that place has from then on, which nobody heard before.
+	Cue   string `json:"cue,omitempty"`
+	Lasts string `json:"lasts,omitempty"`
+	// At is where a ring of gold light goes out from, as a place in the Keep.
+	At *[3]float64 `json:"at,omitempty"`
+}
+
+// maxTold is the most characters of a StageTold's Line.
+const maxTold = 80
+
+// scenesLacks is what group C has still to build: nothing.
+var scenesLacks []lack
+
+// Turns gives the creatures of a set piece in the turns they come up in
+// (Scene.Waves), one for each creature. As many kinds as turns are a turn
+// each; else they are shared out in their order, the first turns having one
+// more. How many more come for a friend is on the last of its kind.
+func (c *Scene) Turns() [][]Foe {
+	var each []Foe
+	var groups [][]Foe
+	for _, f := range c.Foes {
+		one := OneByOne(f)
+		each, groups = append(each, one...), append(groups, one)
+	}
+	switch {
+	case len(each) == 0:
+		return nil
+	case c.Waves <= 1:
+		return [][]Foe{each}
+	case len(groups) == c.Waves:
+		return groups
+	}
+	var out [][]Foe
+	for left := min(c.Waves, len(each)); left > 0; left-- {
+		n := (len(each) + left - 1) / left
+		out, each = append(out, each[:n:n]), each[n:]
+	}
+	return out
+}
+
+// OneByOne gives a foe as one for each creature. The last has how many more
+// come for a friend.
+func OneByOne(f Foe) []Foe {
+	out := make([]Foe, 0, f.Count)
+	for i := range f.Count {
+		one := f
+		one.Count, one.Friends = 1, 0
+		if i == f.Count-1 {
+			one.Friends = f.Friends
 		}
-		return false
-	})},
+		out = append(out, one)
+	}
+	return out
+}
+
+// Is says whether a blow of a weapon's skill, drawn so far, is the one that is
+// asked for.
+func (h *Hit) Is(weapon string, skill int, drawn float64) bool {
+	return (h.Weapon == "" || h.Weapon == weapon) && (h.Skill == nil || *h.Skill == skill) && drawn >= h.Draw-1e-9
 }
 
 // foes gives the creatures of a step.
@@ -63,6 +114,12 @@ func (q *Quest) checkScenes(f *faults, at string, i int) {
 		if (i == 0 || q.Steps[i-1].AnyOrder != s.AnyOrder) && (i+1 == len(q.Steps) || q.Steps[i+1].AnyOrder != s.AnyOrder) {
 			f.bad(at+".any_order", "%q is one step only, and the steps of a group follow each other", s.AnyOrder)
 		}
+		if !slices.Contains(anyKinds, s.Kind) {
+			f.bad(at+".any_order", "a %s step cannot be half done while another is: one of %v can", s.Kind, anyKinds)
+		}
+	}
+	if s.Own && len(s.foes()) > 0 {
+		f.bad(at+".own", "a fight is everybody's")
 	}
 	if d := s.Defeat; d != nil {
 		f.count(at+".defeat.also", len(d.Also), 0, 4)
@@ -82,6 +139,11 @@ func (q *Quest) checkScenes(f *faults, at string, i int) {
 }
 
 func (s *Stage) checkMore(f *faults) {
+	if t := s.Told; t != nil {
+		if n := utf8.RuneCountInString(t.Line); n < 1 || n > maxTold {
+			f.bad("told.line", "%d characters are not from 1 to %d", n, maxTold)
+		}
+	}
 	box := func(at string, from, to [3]int) {
 		for k := range 3 {
 			f.count(fmt.Sprintf("%s: from[%d]", at, k+1), from[k], 0, s.Size[k]-1)
