@@ -21,8 +21,16 @@ update. Worlds of 2.0.0 and later open in it and carry forward. An older game
 does not open a world that 2.5.0 has saved, so the server keeps the file as it was
 beside it (`world.emberkeep.bak-form20`).
 
-The eight quests that end the story are written, and none is offered yet
-([what each lacks](quests/needs-2.5.md)). Each adds what to try here as it is.
+The eight quests that end the story are written. Two are offered so far
+([what the others lack](quests/needs-2.5.md)). Each adds what to try here as it is.
+
+- **Follow the wool** (Who Took the Blankets?). Can a child who does not read follow
+  the red thread to the well, and the ball down it? Hold the key on a tangled newt.
+  Ask the giants in any order. Which excuse is the silliest?
+- **Walk over the roofs** (The Careful Scratches). Jump on the washing, slide down the roof, and
+  fall off on purpose. Are you back at the last lamp at once? Where did you not see the next one?
+- **Try what you got.** Look at your cape from behind, and at a friend's. Use the high
+  lantern at the foot of the great stair, and the one up on the wall.
 
 ## What to try in 2.4.0
 

@@ -1808,6 +1808,12 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
+- **Blanket cape** (`quest_cape.go`, #473; reward of quest 21): red wool with a large
+  button, over whatever a keeper wears. It hangs from the shoulders and lifts off the back with
+  the speed; with Reduced motion it does not flutter. Eight buttons, by the keeper's
+  number.
+- **High lantern** (`quest_high_lantern.go`, #473; reward of quest 22): within 3 blocks of
+  one of the two the use key's word is "Up to the wall" or "Down to the stair".
 - **Keepsakes** (`charms.go`, #466; the data is in
   [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
   does in place of what it gives. Break Down does not list them. A charm that

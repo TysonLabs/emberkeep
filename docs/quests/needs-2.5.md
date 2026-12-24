@@ -31,9 +31,9 @@ The eight files are in `data/quests` and say what their [scripts](scripts/00-rea
 | `scene.at`: a film in the world, with no set piece | Read and checked. The step never ends | A | |
 | `Entry.At` in the journal: where a build is | Saved and sent. Nobody sets it | A | |
 | `CastAt.Size`, from `people.size` | On the wire. Nobody sets or draws it | A | |
-| `QuestProp.Look`: which of its looks a thing has that grows | On the wire. Nobody sets or draws it | B | C, if the egg needs it |
-| `UseLasting`: a keeper uses a lasting thing | On the wire; the server refuses who has not earned it (`quest_lasting.go`) and calls `useHighLantern` or `goToSupper`, which do nothing | B and C, each its own | |
-| Six `talk` steps in any order in `hall_supper` | **Built** (`any_order`, as quest 11). Robots have not played one in the hall | B (21) | C (23) |
+| `QuestProp.Look`: which of its looks a thing has that grows | **Built** for a thing that leads the way; a part's `look` draws it | | C, if the egg needs it |
+| `UseLasting`: a keeper uses a lasting thing | On the wire; the server refuses who has not earned it (`quest_lasting.go`) and calls `useHighLantern`, which is **built**, or `goToSupper`, which does nothing | C | |
+| Six `talk` steps in any order in `hall_supper` | **Built** (`any_order`, as quest 11), and robots play it | | C (23) |
 
 ## A. Builds
 
@@ -53,17 +53,11 @@ The eight files are in `data/quests` and say what their [scripts](scripts/00-rea
 
 ## B. The trail and the marks
 
-| What | Field | Quests |
-|---|---|---|
-| The ball leads down the well and grows: apple, pumpkin, chin (the pumpkin is not in `trail.json` yet); its thread glows ahead. The path has the well's 21 corners | `follow.prop`, `QuestProp.Look` | 21 |
-| The mire newts in the wool, which spin and sit down: only their clothes are there | `use.hold` | 21 |
-| The six empty letters, the labels, Pip's notebook and the thread out of the hall's door | made, no step has them | 21 |
-| The cape as a look for the wardrobe, each friend's with another button | `opens`: `blanket_cape` | 21 |
-| The card that glows near a mark; the bow on the banner's pole; the wrong chimney | made, no step has them | 22 |
-| **The set piece**: washing that bounces, a roof to slide, a sky bridge, the nest, the stone lion, the last arch, in the evening. No jump of more than two blocks. The places of lamps, door and lantern are a plan: move them with it | `dragons_way` | 22 |
-| A lamp is lit as its place is passed, and stays | `go.lights` | 22 |
-| Who falls is back at the last lamp in a bubble of light, and Pip says so | `go.back`, `says` on `slip` | 22 |
-| The two lanterns, at the foot of the great stair and at (0, 76), height 72, and the way between them | `opens`: `high_lantern`, `UseLasting` | 22 |
+**All of it is built, and 21 and 22 are offered.** [Quests](../quests.md) says how each field works.
+
+- The way over the roofs is walked by a test, step by step (`TestTheDragonsWayIsWalked`): no jump of more than one block, and the washing that bounces is only for fun.
+- Its boxes are laid over a copy of the Keep. When the Keep changes there, that test says where the way is broken.
+- The cape is always on. A way to take it off is not made.
 
 ## C. The song, the dragon and the feast
 
@@ -89,7 +83,7 @@ First merge `feat/dragon` (`internal/dragon`, `cmd/dragontool`, `docs/dragon.md`
 - The candles of quest 23 are a `match`, not an `order`: each has its own length and sign. The script says so now.
 - Pip's reply to "shy" in quest 24 is one bubble more for who said it in quest 1, not another one.
 - Two bubbles were cut in two, as three sentences are one too many (21, 25), and so was a line of the table.
-- The third newt is at (165, 44) and the letters are a row at (160 to 168, 56): the old places were in the rock. The pictures of the song hang along the well's west rim.
+- The third newt is at (165, 44) and the letters are in two rows at x 157 and 159, z 50 to 60, and the hole is at (169.5, 55): the old places were in the rock. The pictures of the song hang along the well's west rim.
 
 ## What needs the owner
 
