@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 
@@ -68,6 +67,7 @@ type validation struct {
 	checked   int      // data files read
 	skipped   []string // parts not in the folder
 	unchecked []string // .json files that are not a data file of the game
+	advice    []string // what to look at in the quests' text: no problem
 }
 
 // validate checks the data folder dir.
@@ -129,9 +129,6 @@ func validate(dir string) validation {
 	tuning := progress.Built()
 	v.file(read, progress.File, func(path string, b []byte) error {
 		t, err := progress.Read(path, b)
-		if err == nil {
-			err = perkStats(path, t)
-		}
 		if err == nil {
 			tuning = t
 		}
@@ -261,10 +258,13 @@ func validate(dir string) validation {
 		}
 		return err
 	})
-	// The quests and their cast (#461, docs/quests.md).
+	// The quests and their cast (validatequests.go).
 	v.folder(read, quest.Dir, func(files fs.FS) []error {
-		_, errs := quest.Load(files, quest.Dir)
-		return errs
+		scenes, _ := fs.Glob(files, quest.Dir+"/"+quest.ScenesDir+"/*.json") // read with them (#462)
+		for _, n := range scenes {
+			read[n] = true
+		}
+		return v.quests(files, tier)
 	})
 	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
 	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
@@ -474,6 +474,9 @@ func (v validation) print(w io.Writer) {
 	for _, p := range v.problems {
 		fmt.Fprintln(w, "problem:", p)
 	}
+	for _, a := range v.advice {
+		fmt.Fprintln(w, "look at:", a)
+	}
 	if len(v.unchecked) > 0 {
 		fmt.Fprintf(w, "not checked (not a data file of the game): %s\n", strings.Join(v.unchecked, ", "))
 	}
@@ -486,19 +489,4 @@ func (v validation) print(w io.Writer) {
 		return
 	}
 	fmt.Fprintf(w, "OK: %s: %d data files checked%s\n", v.dir, v.checked, skipped)
-}
-
-// perkStats holds every perk of progress.json to a stat the game applies
-// (combat.Stats, #322): a perk with another stat would change nothing.
-func perkStats(path string, t *progress.Tuning) error {
-	for f := progress.Type(0); f < progress.Types; f++ {
-		for at, pair := range t.Weapons[f].Perks {
-			for _, p := range pair {
-				if !slices.Contains(combat.Stats[f], p.Stat) {
-					return fmt.Errorf("%s: %s perk %d %q: stat %q is not one the game applies to it (%v)", path, f.ID(), at+1, p.ID, p.Stat, combat.Stats[f])
-				}
-			}
-		}
-	}
-	return nil
 }

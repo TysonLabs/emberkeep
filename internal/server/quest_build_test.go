@@ -37,6 +37,9 @@ func TestWhatAQuestWantsBuilt(t *testing.T) {
 	}
 	want("on the bare land", false, false, false, false, false, false)
 	hutAt(s.world, at)
+	ann.walk([3]float64{in[0], in[1], in[2] - 6})
+	want("beside a hut they were never in", true, true, true, true, true, false)
+	ann.walk(in)
 	want("in the hut", true, true, true, true, true, false)
 	ann.walk([3]float64{in[0], in[1], in[2] - 6})
 	want("beside the hut", true, true, true, true, true, false)

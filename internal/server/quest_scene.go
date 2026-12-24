@@ -21,6 +21,11 @@ import (
 // sceneBase is above every world number a dungeon run can have.
 const sceneBase = 1 << 28
 
+// sceneAgain is how long a keeper who walked out of a scene may stand at its
+// way in before they are in it again, in seconds. Going off and coming back
+// is quicker; but one who only waits by the gold mark must not wait for ever.
+const sceneAgain = 10.0
+
 func inScene(in int) bool { return in >= sceneBase }
 
 // questScene is one set piece keepers are in.
@@ -156,7 +161,7 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 			s.credit(p, v, quest.Did{What: quest.DidScene})
 			return false
 		}
-		if at.in == p.in && !close {
+		if at.in == p.in && !close || s.now >= p.q.leftAt+sceneAgain {
 			p.q.left = ""
 		}
 		return false
@@ -264,7 +269,7 @@ func (s *Server) questMoves(p *player) {
 	}
 	p.q.scene = nil
 	if v, ok := s.current(p); ok && v.q.ID == c.quest && v.q.SceneOf(v.i) == c.id {
-		p.q.left = v.key()
+		p.q.left, p.q.leftAt = v.key(), s.now
 	}
 	c.players = slices.DeleteFunc(c.players, func(o *player) bool { return o == p })
 	if len(c.players) == 0 {

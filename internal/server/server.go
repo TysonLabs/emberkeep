@@ -61,6 +61,9 @@ type Config struct {
 	// Lessons starts new keepers with no weapon, to get their first from
 	// Pip, as LessonsFirst does for every server (unlock.go, #466).
 	Lessons bool
+	// Quests are the quests to play, nil for the game's (quest.Built, #462):
+	// for tests and tools with quests of their own.
+	Quests *quest.Book
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -243,11 +246,10 @@ type Server struct {
 
 	// shots, spots and burns are the starter weapons' arrows and bolts in
 	// flight, placed skills on the ground, and burning hits (weapons.go).
-	shots   []*shot
-	spots   []*spot
-	burns   []*burn
-	patches []patch // Sticky Rain's (#322)
-	parts   parts   // the shared skill parts (#480, parts.go)
+	shots []*shot
+	spots []*spot
+	burns []*burn
+	parts parts // the shared skill parts (#480, parts.go)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -325,7 +327,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -707,11 +709,8 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.SetBar:
 		s.setBar(p, r.Seq, r.Slots)
 		return 0
-	case proto.PickPerk:
-		s.pickPerk(p, r)
-		return 0
-	case proto.PickMastery:
-		s.pickMastery(p, r)
+	case proto.PickPerk, proto.PickMastery:
+		p.toldProgress(0, p.char.Hand) // the Twists took their place (#477): nothing is kept
 		return 0
 	case proto.UseCharm:
 		s.useCharm(p, r)

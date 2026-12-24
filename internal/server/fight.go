@@ -131,13 +131,13 @@ func (s *Server) meet(p *player) {
 			if o.fighting {
 				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
 			}
-			tellOutfit(p, o)
+			s.tellOutfit(p, o)
 			s.tellStates(p, o)
 			o.out = append(o.out, p.shown())
 			if p.fighting {
 				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
 			}
-			tellOutfit(o, p)
+			s.tellOutfit(o, p)
 			s.tellStates(o, p)
 			s.tellCharm(p, o)
 			s.tellCharm(o, p)
@@ -187,7 +187,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	// attack's harm, reach and shape, and the finisher the finisher
 	// block's (fluidity.json).
 	f := fluidity.Tuned()
-	w := s.weaponOf(p.char.Hand)
+	w := s.held(p)
 	skill := w.Blow(r.Skill, r.Combo, f)
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || !finite(r.Points[0][:]...) || !finite(r.Points[1][:]...) || len(p.blows) >= maxBlows {
 		return
@@ -195,11 +195,9 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if !s.onBar(p, r.Skill) {
 		return // a skill not unlocked, or not on the bar (#371)
 	}
-	_, mastered := p.char.Mastered(s.tuning(), w.Kind)
-	skill = combat.Perked(w, skill, r.Skill, r.Combo, s.bonus(p, w.Kind), mastered) // #322
-	skill = combat.Stronger(skill, s.gearStats(p).Damage)                           // #323
-	skill = s.levelled(p, skill, w.Kind)                                            // #367
-	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
+	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
+	skill = s.levelled(p, skill, w.Kind)                  // #367
+	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A

@@ -115,10 +115,10 @@ and your hexagon, and cross ponds on plank bridges.
 | Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop | The same |
 | B | Change between build mode and fighting mode | The same |
 | Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Beside your hearth it opens the Hearth. Not during a Sparring run | The same |
-| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its perks | The same |
+| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists | The same |
 | U | Open or close **Weapons**: your four weapons, their levels and skills; **Hold it** changes the weapon in your hand | The same |
 | I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
-| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, perks and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
+| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
@@ -423,16 +423,17 @@ change. The game starts in build mode.
   warm embers ahead, 12 blocks. It goes through every enemy in its path. 1
   aims Ring of Embers: a sky-blue circle with a plus in the middle. You
   and your friends inside it heal, and +n shows by your health.
-- **Levels and perks.** Beating creatures gives XP to you (your Keeper
+- **Levels and Twists.** Beating creatures gives XP to you (your Keeper
   Level) and to the weapon in your hand (its Weapon Level), up to level
-  10. At weapon levels 3, 5, 7 and 9 you pick one of two perks, and at
-  10 a mastery. Levels 2, 4, 6 and 8 will bring new skills (coming
+  10. At weapon levels 3, 5, 7 and 9 you pick one of two Twists: each
+  changes what one skill does. At 10 you pick a mastery, which makes one
+  skill grand. A few say "Coming soon!" for now. Levels 2, 4, 6 and 8 will bring new skills (coming
   soon). Press K for Talents & Abilities: it shows what every level
   gives. Each weapon level makes that weapon hit 6% harder (and heal and
   ward 6% more, for the Ember Censer), and each
   Keeper Level gives 8 more health and 1% more damage with any weapon.
-  You can swap a
-  perk any time outside a fight. A gold dot on its button says a pick
+  You can change a Twist for free, as often as you like, beside any
+  hearth. A gold dot on its button says a pick
   waits. The strip above your health (or the build bar) shows your
   Keeper Level and the weapon in your hand with its level, and its XP
   bar fills as you gain. "+10 XP" rises from each enemy and chest you

@@ -132,6 +132,11 @@ func TestAJournalIsMended(t *testing.T) {
 		}
 	}
 	if j := b.Mend(Journal{Following: "gone"}); j.Following != "" {
-		t.Error("a quest that is gone is still followed")
+		t.Error("a quest that was never taken is still followed")
+	}
+	j := Journal{}.With(Entry{ID: "old", Step: "x"})
+	j.Following = "old"
+	if !b.Mend(j).Equal(j) {
+		t.Error("a quest that is not in this book was changed")
 	}
 }

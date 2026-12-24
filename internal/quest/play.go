@@ -282,7 +282,7 @@ func (j Journal) Finish(q *Quest) Journal {
 // Mend puts a saved journal right for the quests as they are now: a quest
 // may have been changed since. A step that is gone starts the quest's first
 // one, and marks and counts that a step cannot have are left out. A quest
-// that is not in the book is left alone.
+// that is not in the book is left alone: it may come back.
 func (b *Book) Mend(j Journal) Journal {
 	for _, e := range j.Quests {
 		q := b.Quest(e.ID)
@@ -293,7 +293,7 @@ func (b *Book) Mend(j Journal) Journal {
 			j = j.With(n)
 		}
 	}
-	if e, ok := j.Quest(j.Following); j.Following != "" && (!ok || e.Done || b.Quest(j.Following) == nil) {
+	if e, ok := j.Quest(j.Following); j.Following != "" && (!ok || e.Done) {
 		j.Following = ""
 	}
 	return j

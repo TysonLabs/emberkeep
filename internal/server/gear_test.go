@@ -217,7 +217,7 @@ func TestGearInPlay(t *testing.T) {
 	if len(p.blows) != 1 {
 		t.Fatal("no blow")
 	}
-	base := combat.Perked(p.weapon(), p.weapon().Blow(1, 0, fluidity.Tuned()), 1, 0, s.bonus(p, p.char.Hand), false).Harm
+	base := p.weapon().Blow(1, 0, fluidity.Tuned()).Harm
 	if got := p.blows[0].skill.Harm; got != gear.Harm(base, 50) || got <= base {
 		t.Errorf("a slam with +50%% damage harms %d, without %d", got, base)
 	}

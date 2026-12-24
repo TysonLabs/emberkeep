@@ -200,7 +200,7 @@ func skillsOf(f progress.Type) (out []struct {
 // --- Character ---
 
 // drawCharacter draws Character (P): the gear worn round a figure, the
-// keeper's stats, the weapon in hand, and its perks.
+// keeper's stats, the weapon in hand, and its Twists.
 func (s *scene) drawCharacter(g *game) {
 	k := s.hud
 	t, kit := gear.Built(), g.kit()
@@ -283,17 +283,17 @@ func (s *scene) drawCharacter(g *game) {
 		return
 	}
 	k.Label(in.X, card.Y+card.H+8, "Switch any time outside a fight. Quests give you new weapons!", ui.Small, ui.Plain, ui.TextDim)
-	// The perks picked for it.
+	// The Twists picked for it.
 	y = wb.Y + wb.H + 12
 	pb := ui.Rect{X: x, Y: y, W: right, H: room.Y + room.H - y}
-	in = s.section(pb, "ACTIVE PERKS", "", combat.Of(f).Name)
-	picked := activePerks(pt, c, f)
+	in = s.section(pb, "ACTIVE TWISTS", "", combat.Of(f).Name)
+	picked := activeTwists(pt, c, f)
 	if len(picked) == 0 {
-		k.Label(in.X, in.Y+4, "No perks yet. Reach Weapon Level 3 to pick one!", ui.Small, ui.Plain, ui.TextDim)
+		k.Label(in.X, in.Y+4, "No Twists yet. Reach Weapon Level 3 to pick one!", ui.Small, ui.Plain, ui.TextDim)
 		return
 	}
 	// Two across with their lines while all fit; else three across, names
-	// only, shorter, so every perk and the mastery show in a small window.
+	// only, shorter, so every Twist and the mastery show in a small window.
 	cols, gap := 2, float32(8)
 	ch := float32(44)
 	rows := (len(picked) + cols - 1) / cols
@@ -317,19 +317,14 @@ func (s *scene) drawCharacter(g *game) {
 	}
 }
 
-// activePerks gives the perks and the mastery picked for a weapon: each
-// its name and line.
-func activePerks(t *progress.Tuning, c progress.Character, f progress.Type) [][2]string {
+// activeTwists gives the Twists and the mastery on for a weapon: each its
+// name and line.
+func activeTwists(t *progress.Tuning, c progress.Character, f progress.Type) [][2]string {
 	var out [][2]string
-	w := c.Weapons[f]
-	for at, pick := range w.Perks {
-		if pick > 0 && int(pick) <= len(t.Weapons[f].Perks[at]) {
-			p := t.Weapons[f].Perks[at][pick-1]
-			out = append(out, [2]string{p.Name, p.Line})
+	for _, r := range twistRows(t, c, f) {
+		if r.picked != nil {
+			out = append(out, [2]string{r.picked.Name, r.picked.Line})
 		}
-	}
-	if m, ok := c.Mastered(t, f); ok {
-		out = append(out, [2]string{m.Name, m.Line})
 	}
 	return out
 }

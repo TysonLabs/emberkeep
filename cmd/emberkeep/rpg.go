@@ -278,7 +278,7 @@ func (g *game) hudClick(x, y, w, h float32) bool {
 // drawMicroBar draws the bar's buttons on a dark panel: each its
 // picture, its key in a cap at its foot, and its name under it (in a
 // narrow window, in a tooltip only); a gold edge while its menu is open.
-// A soft gold dot at the top left marks Talents & Abilities while a perk
+// A soft gold dot at the top left marks Talents & Abilities while a Twist
 // or mastery waits, and Inventory after gear was found.
 func (s *scene) drawMicroBar(g *game) {
 	k := s.hud

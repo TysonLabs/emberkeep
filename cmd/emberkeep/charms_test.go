@@ -191,7 +191,6 @@ func (g *game) fightWorkNothing() {
 	g.skillBar()
 	g.cover()
 	g.guardSkill(me)
-	g.perks()("x")
 	keeperStats(gear.Built(), progress.Built(), g.kit(), g.progress.Character, g.inHand())
 	powerOf(gear.Built(), progress.Built(), g.kit(), g.progress.Character, g.inHand())
 }

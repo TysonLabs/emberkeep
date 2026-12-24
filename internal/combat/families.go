@@ -57,9 +57,6 @@ type Shot struct {
 	// circle there takes the skill's harm and the shot's burn; the shot
 	// itself hits nothing else. nil is none.
 	Burst *Around `json:"burst,omitempty"`
-	// Far is the share of harm Far Shot adds on the far half of the range
-	// (#322, Perked); never in the file.
-	Far float64 `json:"-"`
 	// #480's (parts.go): Returns turns the shot round where it stops, back
 	// to its user, hitting every enemy on the way home once more; Hops
 	// takes it on to the next enemy, Sticks leaves a mark where it stops,
@@ -104,10 +101,6 @@ type Spot struct {
 	// Revive gets every downed friend inside up at once, as a friend's
 	// help does, before its heal (#371, S4: Rekindle).
 	Revive bool `json:"revive,omitempty"`
-	// Sticky is how long, in seconds, the circle stays as a sticky patch
-	// after it ends, slowing creatures in it: the Sticky Rain mastery
-	// (#322, Perked); never in the file.
-	Sticky float64 `json:"-"`
 	// #480's (parts.go): Follow moves it, End acts as it ends, and Push
 	// pushes the enemies inside out of its middle at each tick. Wander
 	// makes each enemy that is inside at a tick wander about for so many
@@ -222,6 +215,8 @@ type skillFile struct {
 	// ("spot.first_harm"). It tells an omitted one (the old shape) from an
 	// explicit zero, which is outside the field's range.
 	set map[string]bool
+	// raw is the skill as the file wrote it, for a Twist to change.
+	raw json.RawMessage
 }
 
 // UnmarshalJSON remembers whether S2's optional numeric fields were
@@ -238,6 +233,7 @@ func (sf *skillFile) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*sf = skillFile(v)
+	sf.raw = slices.Clone(b)
 	sf.set = map[string]bool{}
 	for k := range raw {
 		sf.set[k] = true
@@ -262,6 +258,10 @@ type weaponFile struct {
 	// which is in code.
 	Basic  *skillFile  `json:"basic,omitempty"`
 	Skills []skillFile `json:"skills"`
+	// Twists are the two choices at each of progress's twist_levels, and
+	// Masteries those at its mastery_level (#477, twists.go).
+	Twists    [][2]twistFile `json:"twists,omitempty"`
+	Masteries []twistFile    `json:"masteries,omitempty"`
 }
 
 type weaponsFile struct {
@@ -370,13 +370,17 @@ func readWeapons(b []byte) (map[progress.Type]*Weapon, error) {
 			}
 			w.Skills = append(w.Skills, skill)
 		}
+		if err := w.readTwists(wf, at); err != nil {
+			return nil, err
+		}
 		out[fam] = w
 	}
 	return out, nil
 }
 
 // CheckLevels says whether every skill after the signature is at one of
-// the tuning's skill levels (#371): weapons.json and progress.json are
+// the tuning's skill levels (#371), and every Twist is picked at a level
+// that has its skill already (#477): weapons.json and progress.json are
 // read apart, so a data check holds the two together.
 func CheckLevels(weapons map[progress.Type]*Weapon, t *progress.Tuning) error {
 	for f := progress.Type(0); f < progress.Types; f++ {
@@ -388,6 +392,9 @@ func CheckLevels(weapons map[progress.Type]*Weapon, t *progress.Tuning) error {
 			if !slices.Contains(t.SkillLevels[:], s.Level) {
 				return fmt.Errorf("%s skills[%d] %s: level %d is not one of skill_levels %v", f.ID(), j+2, s.ID, s.Level, t.SkillLevels)
 			}
+		}
+		if err := w.checkTwistLevels(t); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -652,6 +659,7 @@ func init() {
 	// (the Codex's) still finds it.
 	ss := families[progress.SwordShield]
 	SwordAndShield.Name, SwordAndShield.Family, SwordAndShield.Length, SwordAndShield.Skills = ss.Name, ss.Family, ss.Length, ss.Skills
+	SwordAndShield.Twists, SwordAndShield.Masteries, SwordAndShield.twisted = ss.Twists, ss.Masteries, ss.twisted
 	families[progress.SwordShield] = SwordAndShield
 }
 

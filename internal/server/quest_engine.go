@@ -68,9 +68,10 @@ type questing struct {
 
 	scene *questScene // the set piece they are in
 	// left is the step whose scene they walked out of: they come in again
-	// when they come up to the way in anew. homeAt is when the engine takes
+	// when they come up to the way in anew, or a while after leftAt. homeAt is when the engine takes
 	// them home from a scene that is over at the latest.
 	left   string
+	leftAt float64
 	homeAt float64
 
 	room    [3]int // a cell of the room they built, as last found

@@ -20,6 +20,7 @@ const (
 	buildReach = 16   // how far from the keeper things count, in blocks
 	buildHigh  = 10   // and how far up or down
 	roomMost   = 1500 // a closed place with more cells than this is no room
+	roomLooks  = 40   // how many places a room is looked for from
 	hearthGlow = 4    // a light this near the hearth is the hearth's own
 )
 
@@ -114,6 +115,7 @@ func (s *Server) lookRound(p *player, mid [3]int) surroundings {
 		}
 	}
 	shut := map[[3]int]bool{} // the cells a door stands in
+	var doors [][3]int        // one of them for each door
 	w.EachFitting(lo, [3]int{hi[0] + 1, hi[1] + 1, hi[2] + 1}, func(x, y, z int, f world.Fitting) {
 		sp := cat.Spec(f.ID)
 		if sp == nil || !mine(x, z) {
@@ -123,6 +125,7 @@ func (s *Server) lookRound(p *player, mid [3]int) surroundings {
 		if sp.Group == doorsGroup {
 			out.doors++
 			a, b := sp.Box([3]int{x, y, z}, f)
+			doors = append(doors, [3]int{(a[0] + b[0]) / 2 / world.Voxels, (a[1] + b[1]) / 2 / world.Voxels, (a[2] + b[2]) / 2 / world.Voxels})
 			for i := a[0] / world.Voxels; i <= (b[0]-1)/world.Voxels; i++ {
 				for j := a[1] / world.Voxels; j <= (b[1]-1)/world.Voxels; j++ {
 					for k := a[2] / world.Voxels; k <= (b[2]-1)/world.Voxels; k++ {
@@ -138,35 +141,42 @@ func (s *Server) lookRound(p *player, mid [3]int) surroundings {
 			out.seats++
 		}
 	})
-	// The room round the keeper, else the one they were last found in: they
-	// may step out to look at it.
-	for _, from := range [][3]int{mid, {mid[0], mid[1] + 1, mid[2]}, p.q.room} {
-		if from == ([3]int{}) || from[0] < lo[0] || from[0] > hi[0] || from[2] < lo[2] || from[2] > hi[2] {
-			continue
+	// The room round the keeper, the one they were last found in, and those
+	// behind the doors near them: they may stand beside it and look at it.
+	from := [][3]int{mid, {mid[0], mid[1] + 1, mid[2]}}
+	if r := p.q.room; r != ([3]int{}) && r[0] >= lo[0] && r[0] <= hi[0] && r[2] >= lo[2] && r[2] <= hi[2] {
+		from = append(from, r)
+	}
+	for _, d := range doors {
+		for _, side := range [...][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}} {
+			from = append(from, [3]int{d[0] + side[0], d[1], d[2] + side[2]})
 		}
-		if n := s.roomAt(from, shut, mine); n > 0 {
-			out.room, p.q.room = n, from
-			break
+	}
+	seen := map[[3]int]bool{}
+	for _, at := range from[:min(len(from), roomLooks)] {
+		if n := s.roomAt(at, shut, seen, mine); n > out.room {
+			out.room, p.q.room = n, at
 		}
 	}
 	return out
 }
 
 // roomAt gives how many blocks of floor the closed room round a cell has, or
-// 0 for a place that is open to outside.
-func (s *Server) roomAt(from [3]int, shut map[[3]int]bool, mine func(x, z int) bool) int {
+// 0 for a place that is open to outside. seen are the cells looked at before.
+func (s *Server) roomAt(from [3]int, shut, seen map[[3]int]bool, mine func(x, z int) bool) int {
 	w := s.world
 	open := func(c [3]int) bool { return !w.At(c[0], c[1], c[2]).Solid() && !shut[c] }
-	if !open(from) {
+	if seen[from] || !open(from) {
 		return 0
 	}
-	seen := map[[3]int]bool{from: true}
+	seen[from] = true
+	been := 0
 	next := [][3]int{from}
 	floor := 0
 	for len(next) > 0 {
 		c := next[len(next)-1]
 		next = next[:len(next)-1]
-		if len(seen) > roomMost || !mine(c[0], c[2]) {
+		if been++; been > roomMost || !mine(c[0], c[2]) {
 			return 0
 		}
 		if w.At(c[0], c[1]-1, c[2]).Solid() {

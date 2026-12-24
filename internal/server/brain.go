@@ -370,7 +370,7 @@ func (s *Server) pace(t *thing) float64 {
 	if t.brain.speed > 0 {
 		speed = t.brain.speed
 	}
-	return speed * s.slowAt(t) // Sticky Rain (#322)
+	return speed * s.slowAt(t) // what holds it
 }
 
 // room gives where a creature that wants to go to a place may stand: apart

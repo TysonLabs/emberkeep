@@ -1,11 +1,12 @@
-# Quests: the formats
+# Quests: the formats, and how to write one
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
 besides. The formats are built (`internal/quest`, protocol 29, save form 19).
-The rules that play a quest (#462), the characters (#463), the screens (#464)
-and the whole-set checker, robot player and writer's guide (#465) are not
-built yet: until then the game has a cast and no quests.
+So are the tools (#465): the checker, the quest map, the robot player and
+[the writer's guide](#writing-a-quest), and
+[the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
+(#464) are not built yet: until then the game has a cast and no quests.
 
 ## Files
 
@@ -17,7 +18,9 @@ where, for example `quests/late_book.json: steps[2].objective: 9 words, and
 the most is 8`. `Load` also checks the files against each other: each speaker
 is in the cast, each quest needed is there, no quest needs itself through
 others, no Memory is given twice. `go run ./cmd/playground -validate <folder>`
-runs the same reader.
+runs the same reader, and the checker but for the walk to each place.
+
+`data/quests/scenes/<id>.json` is one [set piece](#a-set-piece).
 
 An **id** is 1 to 40 of `a` to `z`, `0` to `9` and `_`, starting with a
 letter. Ids are saved: never change one that was released.
@@ -36,7 +39,7 @@ Two whole examples, which the tests read, are in
 | `order` | Its place in its chapter in the quest log, from 1; no two alike |
 | `giver` | Who gives it, by their id in the cast |
 | `icon` | Its picture, by an id |
-| `needs` | What comes first: `quests` done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
+| `needs` | What comes first: `quests` done, `any` of these (2 or more) done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
 | `props` | Its things: `id`, `name`, `model` and `spots`. The id may not end in `_` and a number |
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
@@ -76,7 +79,9 @@ optional `then`, the talk that follows. No answer is wrong.
 Every step has `id`, `kind`, `objective` (at most 8 plain words), `icon` and
 `hints`: `nudge` after 90 seconds without progress, `show` after 3 minutes.
 Optional: `marker` (a place, when the mark is not where the step is), `before`
-and `after` (talks), and `lend` (a weapon type to hold while the step lasts).
+and `after` (talks), `lend` (a weapon type to hold while the step lasts), and
+`in` (the id of a set piece the step takes place in; not for a `scene` step,
+which names its own).
 What its kind needs is in a field named as the kind, and no other kind's field
 may be there:
 
@@ -86,7 +91,7 @@ may be there:
 | `go` | `to` | The keeper is there |
 | `find` | `prop`, `count` | That many are found |
 | `carry` | `prop`, `count`, `to` | That many are brought |
-| `use` | `prop`, `count` | That many are pulled, lit or rung |
+| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow |
 | `order` | `prop`, `spots` | They are used in that order. A wrong one starts the row again |
 | `match` | `pairs` of `prop` and `to` | Each is in its place |
 | `defeat` | `foes` (`kind`, `count`, optional `name`), `at` | They are calmed |
@@ -98,11 +103,324 @@ may be there:
 | `choose` | `who`, `talk` | One of the talk's answers is given |
 | `scene` | `id`, optional `foes` | The set piece is over |
 
+### A set piece
+
+A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
+`quest.Stage`):
+
+| Field | What it is |
+|---|---|
+| `$schema_version`, `id`, `note` | 1, the file's name, and a word for whoever reads the file |
+| `copy` | Optional. The part of the `keep` or the `grounds` it starts as: `of` and `from`, its lowest corner. Without it the set piece starts empty |
+| `size` | Its size in blocks: at most 160, 96 high, 160 |
+| `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box |
+| `start` | Where keepers come in: `at`, and `yaw` in degrees |
+| `cast` | Optional. Who is in it: `who`, `at`, `yaw` |
+| `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
+| `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
+
+A place `in` `scene` counts from its lowest corner. A step with such a place
+is in the set piece it names with `in`, else in that of the last `scene` step
+before it, else the next. **All places of a step are in one world**: nobody can
+carry a thing out of a set piece. `Book.CheckStages` and a test hold that, and
+that each set piece named has its file. Two are there:
+
+- `lesson_ground`: the training grounds as they are new. The middle is
+  24.5, 8, 24.5.
+- `hall_supper`: the Great Hall with its doors shut and no creatures. Add
+  54, -60, 70 to a place in the Keep.
+
 ### The cast
 
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
 figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
 have one, `place` (where they are when no quest moves them) and `voice`.
+
+## Writing a quest
+
+This is all you need to add a small quest. You write one file, and no code.
+
+### From an idea to the game
+
+1. **Say it in one line.** "The Cook needs his small spoon, which is as big as
+   you are." If the line is not fun, the quest will not be.
+2. **Copy the example** at the end of this page to
+   `data/quests/<your_id>.json`, and give it your id, name and `order`. An id
+   is for ever, so pick a plain one.
+3. **Write the steps first**, then the talks. Three to six steps are a small
+   quest. Use at least two kinds of step.
+4. **Find your places** (below).
+5. **Check it.** Run this until it says `OK`:
+
+   ```sh
+   go run ./cmd/questtool check
+   ```
+
+   A line `problem:` must be put right. A line `look at:` is advice: read the
+   sentence again, and keep it if you still like it. `-quick` leaves out the
+   walk to every place, which takes a few seconds.
+6. **Look at the whole set.** The map shows which quest opens which, and what
+   each gives:
+
+   ```sh
+   go run ./cmd/questtool map -out /tmp/quests.svg
+   ```
+
+7. **Play it**, from any step, with every quest before it done:
+
+   ```sh
+   go run ./cmd/emberkeep -quest big_spoon -quest-step 2
+   ```
+
+8. **Let the robots play it:**
+
+   ```sh
+   go test ./internal/questbot -run 'TestRobotsFinishEveryQuest/big_spoon' -v
+   ```
+
+9. **Read it aloud** to someone, and have someone else play it who has not
+   read the file. Then open a pull request. It checks and plays every quest
+   again.
+
+### Finding a place
+
+A place in the Keep is counted from the Keep's middle at the Crag's top: x to
+the east, y up, z to the south. The game's `-x`, `-y` and `-z` count from the
+corner of the world, so add 896, 308 and 896. The Cook at `[20, 64, -40]` is:
+
+```sh
+go run ./cmd/emberkeep -x 916 -y 372 -z 856 -hour 12
+```
+
+Walk or fly until you like a spot and press F3. The debug text ends with "in
+the Keep's numbers: 20.0, 64.0, -40.0": those three go in `at`. In the training
+grounds it shows the numbers for `{"in": "grounds"}`. Some to start from:
+
+| Where | `at` |
+|---|---|
+| The Great Hall's floor | x -50 to 50, y 64, z -66 to -10 |
+| The Garden Ward, by the west wall | `[-120, 0, 84]` |
+
+- Prefer `{"near": "cook"}` to a number. If the Cook moves, your quest does.
+- `{"in": "hearth"}` and `{"in": "land"}` are the keeper's own. They build
+  there, so put nothing there that must stand in one exact spot.
+- The checker walks from the keeper's hearth to each place. "Nobody can walk
+  there" means a wall, a drop or a closed room. "Inside a block" means the y
+  is too low.
+- Keep one step's place under a minute's walk from the last. A quest is
+  not a walk.
+
+### Writing for two readers at once
+
+A child of six and the grown-up beside them read the same words. Give each
+their own joke, in the same sentence. Never write one line for the child and
+then one for the grown-up.
+
+The way that works: **the words are plain, and the thing they say is odd.**
+
+> My soup has gone lumpy. I turned my back for 300 years.
+
+The child laughs at lumpy soup. The grown-up laughs at the 300 years. Nobody
+had a word explained.
+
+- **The objective is for the child.** It says what to do, in at most 8 words,
+  with no joke in it: "Bring the spoon to the Cook." Someone who reads slowly
+  must be able to play from the objectives and the icons alone.
+- **The jokes are in the talks**, which nobody must read to go on.
+- **Put the long version behind "Tell me more"** (`"more": true`): old tales,
+  second jokes.
+- **People are funny because they are serious.** The Cook does not know that
+  he is funny. No winks, no puns explained, no "haha".
+- **Nobody is mean, and nobody is stupid.** A joke is never on the reader, on
+  how somebody looks, or on who did it wrong.
+- **Nothing is scary.** Foes are cross, lost or in the way. They are calmed,
+  never killed. Nobody dies, and nobody is left alone in the dark.
+- **Nobody is blamed**, not even for the Old Keeper's hall.
+- **No answer is wrong.** Each answer is what a different child would say, and
+  each gets its own reply.
+- **A Memory may be quiet.** It is the one place for something a little sad.
+  It ends kindly.
+- Take no names, characters or lines from other games, films or books.
+
+### The reading rules
+
+The checker holds these:
+
+| Rule | If not |
+|---|---|
+| A bubble, a hint and a Memory have at most two sentences | `problem` |
+| An objective is one sentence of at most 8 words | `problem` |
+| Sentences of at most 14 words | `look at` |
+| Words of at most 8 letters, but for names | `look at` |
+| A plain word where there is one: "use", not "utilise" | `look at` |
+| No dark words | `look at` |
+| Fewer than ten of one foe in a step | `look at` |
+| The two hints say different things | `look at` |
+
+`nudge` is a push: "It lies in the garden, by the west wall." `show` is the
+answer, whole: which mark, and which key. By their second hint nobody is ever
+stuck.
+
+### What goes wrong most
+
+- **A prop with too few spots.** A step that finds three needs three spots.
+- **A talk that nobody opens.** Every talk is in a step, or in the `then` of an
+  answer.
+- **A weapon the keeper does not have.** Lend it (`"lend": "bow"`), or put it
+  in `needs`.
+- **A reward given twice.** A weapon, a keepsake, a shortcut and a seat are
+  each in one quest only.
+- **A foe that is not there.** The checker lists a name near
+  yours if there is one. The kinds are the `enemies` of
+  `data/dungeons/spring.json`.
+- **Two things in one spot**, so that the use key picks the wrong one.
+- **A puzzle with its answer only in the talk.** Put it in the hint too.
+
+### What the robots prove
+
+The robot player (`internal/questbot`) joins a real server as a game does, and
+sends only the messages a game sends. It finds its way by the gold marks, the
+things and the cast that the server tells it of. From the file it takes only a
+puzzle's answer. It plays each quest alone and as a party of four. In every
+step one keeper leaves the game and comes back. Then it checks that nothing
+was lost, that the quest never went back, and that each reward came once.
+
+It does not prove everything. It walks through walls (that a place can be
+walked to is the checker's part), it sees no pictures, and it cannot say
+whether a quest is fun.
+
+`internal/questbot` has a small stand-in for the quests' server rules, so that
+the robot itself is tested. On the real rules it plays the small sample and
+`internal/server/testdata/quests/grand_tour.json`, which has every kind of
+step. The test that plays the game's own quests on the
+real rules skips while `data/quests` has none.
+
+### A finished example
+
+"A Spoon for Someone Large" is a whole small quest: a talk, a thing to carry
+and a bell to ring. It is a test's file
+(`internal/questcheck/testdata/quests/big_spoon.json`) and not in the game. A
+test holds that it is shown here as it is, and passes the checker without one
+`look at`.
+
+```json
+{
+  "$schema_version": 1,
+  "note": "The finished example of the writer's guide (docs/quests.md). It is no quest for the game.",
+  "id": "big_spoon",
+  "name": "A Spoon for Someone Large",
+  "chapter": "odd_jobs",
+  "order": 1,
+  "giver": "cook",
+  "icon": "spoon",
+  "needs": {},
+  "props": [
+    {"id": "spoon", "name": "the big spoon", "model": "big_spoon", "spots": [
+      {"place": {"in": "keep", "at": [-120, 0, 84]}}
+    ]},
+    {"id": "bell", "name": "the soup bell", "model": "small_bell", "spots": [
+      {"place": {"in": "keep", "at": [26, 64, -40], "within": 3}}
+    ]}
+  ],
+  "talks": [
+    {"id": "ask", "lines": [
+      {"who": "cook", "text": "My soup has gone lumpy. I turned my back for 300 years.", "clip": "think"},
+      {"who": "cook", "text": "I need my small spoon. You may need both arms."},
+      {"who": "cook", "text": "The big spoon is out on loan. Somebody lives in it.", "more": true}
+    ]},
+    {"id": "thanks", "lines": [
+      {"who": "cook", "text": "There it is! Did you wash it?", "clip": "laugh"}
+    ], "choices": [
+      {"id": "yes", "text": "Yes.", "then": "clean"},
+      {"id": "sat", "text": "I sat in it.", "then": "sat_in"}
+    ]},
+    {"id": "clean", "lines": [
+      {"who": "cook", "text": "Oh. That was where the taste was."}
+    ]},
+    {"id": "sat_in", "lines": [
+      {"who": "cook", "text": "Everybody does. It is a very good spoon."}
+    ]},
+    {"id": "lunch", "lines": [
+      {"who": "cook", "text": "Lunch! It is only 300 years late."}
+    ]}
+  ],
+  "steps": [
+    {"id": "hear", "kind": "talk", "objective": "Talk to the Cook.", "icon": "talk",
+      "hints": {"nudge": "The Cook is in the Great Hall.", "show": "Follow the gold mark. Then press the talk key."},
+      "talk": {"who": "cook", "talk": "ask"}},
+    {"id": "bring", "kind": "carry", "objective": "Bring the spoon to the Cook.", "icon": "spoon", "after": "thanks",
+      "hints": {"nudge": "It lies in the garden, by the west wall.", "show": "Pick up the spoon at the gold mark. Then go back to the Cook."},
+      "carry": {"prop": "spoon", "count": 1, "to": {"near": "cook", "within": 6}}},
+    {"id": "ring", "kind": "use", "objective": "Ring the soup bell.", "icon": "bell", "after": "lunch",
+      "hints": {"nudge": "The bell is next to the Cook.", "show": "Go to the gold mark. Then press the use key."},
+      "use": {"prop": "bell", "count": 1}}
+  ],
+  "rewards": {"xp": 60, "essence": 10, "opens": ["soup_bowl"]},
+  "memories": [
+    {"id": "twelve_bowls", "name": "Twelve Bowls", "text": "The Cook still sets out twelve bowls. Nobody has come home yet."}
+  ]
+}
+```
+
+Why it is so:
+
+- `hear` says at once who wants what. Its third bubble is only for those who
+  ask for more.
+- `bring` ends by the Cook (`"near": "cook"`), so nobody walks back for the
+  `after` talk.
+- `thanks` asks a question. Both answers are right, and both are about the
+  same bad idea.
+- `ring` is a loud little end: the child does something, and lunch is served.
+- The Memory is the quiet part: twelve bowls, and nobody home yet.
+
+## How the server plays a quest
+
+`internal/quest` has the rules of a step (`play.go`): what a keeper did goes
+in, and their entry comes out. `internal/server/quest_*.go` feeds them. Only
+the journal lasts. Everything else is of the moment and is made again from the
+journal: after a restart a keeper is on the same step, as far on as they were,
+with every loose thing back at its place. No quest changes a block of the
+world, and a request that may not be done changes nothing.
+
+- **One objective.** A keeper may take many quests and follows one. When it is
+  done the next one they took is followed.
+- **Things** are each keeper's own. What is in hand is brought by coming near
+  where it goes. Put down, it waits there. Whoever leaves the game or the world
+  with it finds it at its place again. A thing that `hops_away` is out of
+  breath after three hops.
+- **The cast.** Someone with no `place` waits by the keeper's hearth while a
+  step wants them, so nobody is looked for in vain.
+- **A party moves together.** What a keeper does counts for each friend on the
+  same step within 32 blocks. A friend's wrong try never counts. A friend may
+  join at the step another is on, and one who has done the quest may help, for
+  no second reward.
+- **Creatures** of a step are seen by the keepers in its fight and by nobody
+  else. They are as strong as the lowest of those keepers can take, give no XP
+  and drop nothing. Who is down gets up by themselves. What is calm stays calm.
+- **Walking and chasing.** Who walks with a keeper waits for them. Who runs
+  from them has breath for three runs. Touching them is catching them.
+- **Building** is looked at once a second, on the keeper's own land within 16
+  blocks of them. A room is any closed place, a door counts as shut, and they
+  may stand in it or beside its door. Light from the hearth does not count.
+- **Set pieces.** Coming up to the gold mark takes a keeper in, to a friend's
+  if one is in it. Travelling home leaves it. They are in again when they come
+  back to the mark, or wait 10 seconds by it. Leaving one that is only to be
+  seen counts as having seen it.
+- **Hints** come by themselves: the nudge after 90 seconds without progress,
+  the answer after 3 minutes. After the answer the engine helps: a wrong one of
+  an `order` does no harm, any blow is right, nothing hops or runs away, and a
+  weapon the keeper does not have is not waited for.
+- **Talks** open one at a time, and the others wait. One that a game never ends
+  is over after 5 minutes. A talk step's talk can always be asked for again.
+- **Rewards** are given in the same moment as the quest is done in the
+  journal, and saved with it: once, whatever the connection does.
+
+A quest whose file changed is put right as the keeper joins (`Book.Mend`): a
+step that is gone starts the quest again, and marks that are gone are left out.
+
+`server.Config.Quests` plays other quests than the game's, for tests and tools.
+`internal/server/quest_engine_test.go` plays all of it: alone, in a party, over
+a restart in every step, and by keepers who do whatever comes to mind.
 
 ## What is saved
 
@@ -130,7 +448,7 @@ A **type** is one weapon: the Bow (`progress.Type`). Until version 29 there was
 one type to a family and one word for both. All sixteen planned types have
 their numbers and ids in `internal/progress/types.go`; `progress.Types` counts
 those that are built (four). To build one: raise `Types`, and give it its data,
-its perks and Twists, and a box in `internal/madelook`. No save or message
+its Twists, and a box in `internal/madelook`. No save or message
 format changes: a record with fewer types reads with the others new.
 
 - `progress.Weapon.Unlocked` says a keeper has a type. `Character.Unlock`
@@ -148,8 +466,30 @@ format changes: a record with fewer types reads with the others new.
 Twist places of a type, and its mastery. `PickTwist` picks one when the weapon
 has reached that place's level, or at once where the keeper had picked an old
 15% perk or mastery: the free new pick. `Character.TwistsDue` counts the picks
-that are open. The old perks stay saved and still work, until #477 takes them
-away. What a Twist does is #477's.
+that are open; `combat.Weapon.Due` only those with something built to pick,
+which is what the game asks for. `Character.TwistsOn` gives the picks that
+count: a pick whose place is not open counts as none.
+
+**What they do (#477).** Each weapon of
+[weapons.json](../data/weapons/weapons.json) has two `twists` for each place,
+both of one skill, and its `masteries`. A `change` holds the fields of the
+skill that change; the changed skill goes through the skill's own reader, so
+a Twist can use every shared part ([Weapon skills](skills.md#twists-477)), and
+a mistake stops the file from loading. `combat.Weapon.Twisted` gives the
+weapon with a keeper's picks: the server fights with it (`Server.held`), and
+the game aims, waits and moves by it (`game.wield`). A Twist with no `change`
+is not built yet: the screens show it as "Coming soon!", and the server
+refuses it. #481 and #482 build the rest.
+
+**The rules**, kept by the server (`Server.pickTwist`): a first pick is made
+anywhere outside a fight; one in place of another is as free, beside any
+hearth of the land (`server.HearthReach`). A friend is told of the picks by
+`Outfit`, and which Twist a shot or a circle has by `Shot.Twist` and
+`Spot.Twist` (`proto.TwistLook`).
+
+**The old perks do nothing any more.** They stay in the record, as each
+leaves its free pick. `PickPerk` and `PickMastery` stay in the format; the
+server answers them with `Progress` and keeps nothing.
 
 ## Messages
 
@@ -173,8 +513,9 @@ game turns the bubbles of a talk itself, at its keeper's own speed, and says
 only that a talk is over.
 
 **Built today on the server:** it tells a keeper who joins their `Journal`,
-`Codex`, `Firsts` and `Looks`; it keeps a `PickTwist`; it tells others the
-`Outfit` (but no made look); and it does the whole row for sounds. The shared skill parts (#480) say what a
+`Codex`, `Firsts` and `Looks`; it plays the quests, with every message of
+that row; it keeps a `PickTwist`; it tells others the `Outfit` (but no made
+look); and it does the whole row for sounds. The shared skill parts (#480) say what a
 `Hurt` came of and what a `ShotEnded` hit, but none of their own messages. Every other
 request is read and ignored until its issue is built, and the game sends and
 shows none of them yet.

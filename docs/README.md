@@ -20,7 +20,7 @@
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
 | [Signs of life and light](life.md) | Smoke, flames, fireflies, washing, blinds, hens and cats (#459): how they move without a mesh made again, what each quality draws, their hours, and the calls that draw them |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the shared parts for Twists and new weapons (#480), the data format and the build order |
-| [Quests: the formats](quests.md) | The quest file and the cast file field by field, the kinds of steps, what a keeper's journal saves, weapon types and Twists, and the messages of protocol 29 |
+| [Quests](quests.md) | How to write a quest, with a finished example, the checker and the robot player; the quest file and the cast file field by field, the kinds of steps, what a keeper's journal saves, weapon types and Twists, and the messages of protocol 29 |
 | [Combat storyboards](storyboards/README.md) | Concept art, not built: every weapon's skills in four beats, their Twists and masteries, mixes, the Old Keeper, Echoes and the effects language, and the kit that draws them |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |

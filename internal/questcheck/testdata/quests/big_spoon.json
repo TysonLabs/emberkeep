@@ -1,0 +1,56 @@
+{
+  "$schema_version": 1,
+  "note": "The finished example of the writer's guide (docs/quests.md). It is no quest for the game.",
+  "id": "big_spoon",
+  "name": "A Spoon for Someone Large",
+  "chapter": "odd_jobs",
+  "order": 1,
+  "giver": "cook",
+  "icon": "spoon",
+  "needs": {},
+  "props": [
+    {"id": "spoon", "name": "the big spoon", "model": "big_spoon", "spots": [
+      {"place": {"in": "keep", "at": [-120, 0, 84]}}
+    ]},
+    {"id": "bell", "name": "the soup bell", "model": "small_bell", "spots": [
+      {"place": {"in": "keep", "at": [26, 64, -40], "within": 3}}
+    ]}
+  ],
+  "talks": [
+    {"id": "ask", "lines": [
+      {"who": "cook", "text": "My soup has gone lumpy. I turned my back for 300 years.", "clip": "think"},
+      {"who": "cook", "text": "I need my small spoon. You may need both arms."},
+      {"who": "cook", "text": "The big spoon is out on loan. Somebody lives in it.", "more": true}
+    ]},
+    {"id": "thanks", "lines": [
+      {"who": "cook", "text": "There it is! Did you wash it?", "clip": "laugh"}
+    ], "choices": [
+      {"id": "yes", "text": "Yes.", "then": "clean"},
+      {"id": "sat", "text": "I sat in it.", "then": "sat_in"}
+    ]},
+    {"id": "clean", "lines": [
+      {"who": "cook", "text": "Oh. That was where the taste was."}
+    ]},
+    {"id": "sat_in", "lines": [
+      {"who": "cook", "text": "Everybody does. It is a very good spoon."}
+    ]},
+    {"id": "lunch", "lines": [
+      {"who": "cook", "text": "Lunch! It is only 300 years late."}
+    ]}
+  ],
+  "steps": [
+    {"id": "hear", "kind": "talk", "objective": "Talk to the Cook.", "icon": "talk",
+      "hints": {"nudge": "The Cook is in the Great Hall.", "show": "Follow the gold mark. Then press the talk key."},
+      "talk": {"who": "cook", "talk": "ask"}},
+    {"id": "bring", "kind": "carry", "objective": "Bring the spoon to the Cook.", "icon": "spoon", "after": "thanks",
+      "hints": {"nudge": "It lies in the garden, by the west wall.", "show": "Pick up the spoon at the gold mark. Then go back to the Cook."},
+      "carry": {"prop": "spoon", "count": 1, "to": {"near": "cook", "within": 6}}},
+    {"id": "ring", "kind": "use", "objective": "Ring the soup bell.", "icon": "bell", "after": "lunch",
+      "hints": {"nudge": "The bell is next to the Cook.", "show": "Go to the gold mark. Then press the use key."},
+      "use": {"prop": "bell", "count": 1}}
+  ],
+  "rewards": {"xp": 60, "essence": 10, "opens": ["soup_bowl"]},
+  "memories": [
+    {"id": "twelve_bowls", "name": "Twelve Bowls", "text": "The Cook still sets out twelve bowls. Nobody has come home yet."}
+  ]
+}

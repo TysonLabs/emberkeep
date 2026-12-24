@@ -125,7 +125,9 @@ func (g *game) escape() {
 	case g.menu.open:
 		g.closeGameMenu()
 	case g.rpg.open != rpgNone:
-		g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
+		if !g.twistBack() { // the choice screen goes back to Talents (#477)
+			g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
+		}
 	case g.sparUI.open():
 		g.sparBack()
 	case g.library.open:

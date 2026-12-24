@@ -584,6 +584,18 @@ func TestASetPiece(t *testing.T) {
 	if ann.p().in != bob.p().in {
 		t.Errorf("Ann came back to %d, and Bob is in %d", ann.p().in, bob.p().in)
 	}
+	// Or by only waiting at the gold mark, for they may know no better.
+	ann.ask(proto.Travel{To: proto.Land})
+	ann.walk(home[0])
+	pass(s, sceneAgain-1)
+	if ann.p().q.scene != nil {
+		t.Error("Ann was taken in again at once")
+	}
+	pass(s, 2)
+	ann.hear()
+	if ann.p().in != bob.p().in {
+		t.Errorf("Ann waits at the way in, in %d", ann.p().in)
+	}
 	// Bob finds the key: Ann, who is there, has it as well, and both are taken
 	// to what is next.
 	bob.play()
@@ -604,7 +616,7 @@ func TestASetPiece(t *testing.T) {
 		t.Fatalf("Ann is not in the hall: %v, marks %v", c, ann.marker)
 	}
 	last := ann.scenes[len(ann.scenes)-1]
-	if last.Until-last.From != 12 {
+	if math.Abs(last.Until-last.From-12) > 1e-6 {
 		t.Errorf("the film is told as %+v", last)
 	}
 	ann.ask(proto.Travel{To: proto.Land})
