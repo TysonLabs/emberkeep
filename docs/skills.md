@@ -457,14 +457,14 @@ and red are the enemies' danger colours. The game picks them in
 
 | Skill | Effect | What it shows | Where the game puts it |
 |---|---|---|---|
-| Raise Shield | `shield_raise` | A glint on the shield, gold motes along the half-circle | The raised shield (`Guarded`) |
-| Shield Bang | `shield_bang` | A gold flash, two rings of sound, a bright flash at the body, sparks | The circle round the body, at the hit |
-| Spin Slash | `spin_slash` | A steel-white and gold flash and ring wave, sparks and sparkles round the circle; the blade's trail all round | The circle round the body, at the hit |
-| Shield Charge | `shield_charge` | Pale dust thrown up behind, a gold glow and sparks at the shield | Rides with the keeper for the dash |
-| Leap Back | `leap_back` | A puff of pale dust and a small gold ring where the feet leave the ground, and where they land | Rides with the keeper for the dash |
-| Triple Shot | `triple_shot` | A thin gold-tipped trail on each of the three arrows | Each shot (`Shot.Skill`) |
-| Piercing Arrow | `piercing_arrow` | A long, bright white-gold trail, motes and sparkles | The shot (`Shot.Skill`) |
-| Snare Arrow | `snare` | The arrow, then green vines curling up round the held enemy's feet | The held enemy (`Pinned`) |
+| Raise Shield | `shield_raise` | A square of gold light opens out of the shield, big as a door, stands ahead while it is up (faint, so the next attack shows through it), and folds up small | The raised shield (`Guarded`) |
+| Shield Bang | `shield_bang` | Two squares open above the hat, a star, then square rings of noise run out over the ground | The circle round the body, at the hit |
+| Spin Slash | `spin_slash` | Four bars of light turn like a mill round the body, sparks fly off the edge; then four small stars over the hat | The circle round the body, at the hit |
+| Shield Charge | `shield_charge` | A plate of light runs ahead of the shield, streaks and dust behind; at the end three plates stack, with a star | Rides with the keeper for the dash |
+| Leap Back | `leap_back` | Dust and cubes where the heels kick off, a cream arc behind the body, a small skid where it lands | Rides with the keeper for the dash |
+| Triple Shot | `triple_shot` | Three gold lines that open like a hand, a star where each lands | Each shot (`Shot.Skill`) |
+| Piercing Arrow | `piercing_arrow` | One bright line with gold rings along it; it hangs in the air as a thread for 0.9 s and fades | The shot (`Shot.Skill`) |
+| Snare Arrow | `snare` | The arrow, then pale green vines curl up out of a dark ring round the held enemy's feet | The held enemy (`Pinned`) |
 | Fire Ring | `fire_ring` | Gold flames standing up round the ring's edge, embers, a wave out | The circle round the body, at the hit |
 | Flame Line | `flame_line` | Low gold flames along the strip | Circles along the strip |
 | Fireball | `fireball`, `fireball_burst` | A ball of gold fire twice the bolt's size; a blast of flames and sparks where it bursts | The shot (`Shot.Skill`); the burst's circle |
@@ -490,6 +490,15 @@ from a data folder with another id plays its family's effects.
 ![Each skill's effect a moment after its hit, in the training grounds (`-grounds -orbit 15`)](images/skill-effects-day.png)
 
 ![The same at night, on the land (`-hour 21`)](images/skill-effects-night.png)
+
+The Sword & Shield's looks are square plates and crossing bars, the Bow's
+thin lines and falling streaks (#479, after their
+[storyboards](storyboards/README.md)). Their signatures: **Shield Slam**
+throws the ground up in square slabs, row after row (the ripple in
+`marks.json`, docs/ui.md), and **Rain of Arrows** falls in gold streaks,
+each leaving an arrow of light that stands about a second. A shot that
+passes through an enemy tells the game nothing until it stops, so Piercing
+Arrow's rings lie evenly along its line, not at each enemy.
 
 To check them: `-screenshot … -fight -third -skill-fx <skill>` with the
 skill's id in dashes (for example `spin-slash`, and `meteor-cast` for

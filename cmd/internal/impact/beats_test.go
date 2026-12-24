@@ -210,8 +210,14 @@ func TestTheLookGrowsAtLevels5And10(t *testing.T) {
 // A friend's effect is fainter, half as many, with no halo, flash or
 // weapon's shape.
 func TestAFriendsEffectIsFainterThanYourOwn(t *testing.T) {
+	for _, ability := range []string{"spin_slash", "shield_bang"} {
+		t.Run(ability, func(t *testing.T) { friendsFainter(t, ability) })
+	}
+}
+
+func friendsFainter(t *testing.T, ability string) {
 	show := func(friend bool) (e Effects) {
-		e.Track(AbilityKey{"shield_bang", 3}, Anchor{Radius: 5, Age: 0.1, Life: 0.35, Level: 10, Friend: friend})
+		e.Track(AbilityKey{ability, 3}, Anchor{Radius: 5, Age: 0.1, Life: 0.35, Level: 10, Friend: friend})
 		e.Sweep()
 		return e
 	}
@@ -222,8 +228,13 @@ func TestAFriendsEffectIsFainterThanYourOwn(t *testing.T) {
 	brightest := func(e *Effects) (a uint8) {
 		for _, m := range e.Motes() {
 			a = max(a, m.Colour.A)
-			if e == &theirs && (m.Halo > 0 || m.Kind == kindPool || m.Sprite == SpritePlate) {
-				t.Errorf("a friend's shows a halo, a pool or a plate: %+v", m)
+			if e == &theirs && (m.Halo > 0 || m.Kind == kindPool || m.Sprite == SpriteStar) {
+				t.Errorf("a friend's shows a halo, a pool or a star: %+v", m)
+			}
+			// Shield Bang's own rings are plates; Spin Slash has none, so
+			// one there is the weapon's shape.
+			if e == &theirs && ability == "spin_slash" && m.Sprite == SpritePlate {
+				t.Errorf("a friend's shows the weapon's shape: %+v", m)
 			}
 		}
 		return a
@@ -231,8 +242,14 @@ func TestAFriendsEffectIsFainterThanYourOwn(t *testing.T) {
 	if a, b := brightest(&own), brightest(&theirs); float64(b) > 0.46*float64(a) {
 		t.Errorf("a friend's is %d opaque, your own %d: want 45%%", b, a)
 	}
-	if a, b := own.Decals()[0].Colour.A, theirs.Decals()[0].Colour.A; float64(b) > 0.46*float64(a) {
-		t.Errorf("a friend's decal is %d opaque, your own %d", b, a)
+	ownDecals, theirDecals := own.Decals(), theirs.Decals()
+	if ability == "spin_slash" && len(ownDecals) == 0 {
+		t.Fatal("Spin Slash has no bars of light")
+	}
+	for i := range ownDecals {
+		if a, b := ownDecals[i].Colour.A, theirDecals[i].Colour.A; float64(b) > 0.46*float64(a) {
+			t.Errorf("a friend's decal is %d opaque, your own %d", b, a)
+		}
 	}
 }
 
