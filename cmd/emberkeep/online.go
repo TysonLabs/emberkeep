@@ -247,6 +247,7 @@ func (o *other) followTrack() {
 
 // tell asks the server for something.
 func (g *game) tell(r proto.Request) {
+	g.snd.told(g, r)
 	if g.link != nil {
 		g.link.Send(r)
 	}
@@ -285,6 +286,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)
 		}
+		g.snd.hears(g, e) // before the game takes it
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot
@@ -403,6 +405,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.previewCast(e.Who, e.Seed, e.Point, s)
 				g.flashAround(e.Who, e.Seed, o.pos, s)
 				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
+				g.gatherLook(e.Who, e.Seed, o.shown, o.turned, e.Skill, e.Family, s)
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
@@ -522,11 +525,11 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figur
 		if shape == nil {
 			shape = act
 		}
-		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
+		g.slamLands(true, o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
 	case o.step == combat.StepFinisher:
 		// The shield finisher throws nothing up from the ground yet (#243).
 	default:
-		g.swingLands(o.seed, o.shown, o.turned, body())
+		g.swingLands(true, o.seed, o.shown, o.turned, body())
 	}
 }
 
@@ -566,9 +569,14 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		// Their upper body turns toward their aim in fighting mode (#235).
 		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Rest: restOf(m, o.fighting, o.weapon), Facing: o.turned,
 			Aim: math.Remainder(o.aim-o.turned, 2*math.Pi), Aiming: o.fighting}, dt, body)
+		g.holdGuard(who, &o.anim, o.fighting)
 		f := body()
 		low, tip, ok := f.BladeLine()
 		o.trail.Follow(dt, ok && g.swinging(&o.anim, o.weapon), low, tip)
+		if !ok {
+			tip, ok = f.BowNock()
+		}
+		g.tipAt(who, tip, ok)
 		out = append(out, f)
 	}
 	return out

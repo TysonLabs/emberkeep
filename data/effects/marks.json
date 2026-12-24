@@ -39,13 +39,13 @@
     "fade_ms": 800
   },
   "ripple": {
-    "lift_blocks": 0.08,
+    "lift_blocks": 0.35,
     "speed_blocks_s": 12,
-    "up_ms": 40,
-    "down_ms": 80,
-    "bounce_blocks": 0.01,
-    "bounce_ms": 60,
-    "end_ms": 258
+    "up_ms": 70,
+    "down_ms": 170,
+    "bounce_blocks": 0.03,
+    "bounce_ms": 90,
+    "end_ms": 520
   },
   "scorch": {
     "colour": "#3A2A22",

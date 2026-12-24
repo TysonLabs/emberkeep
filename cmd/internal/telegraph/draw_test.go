@@ -358,3 +358,22 @@ func TestAFanAndARing(t *testing.T) {
 		}
 	}
 }
+
+// Every pass is a flush to the graphics card, and flushes are what a fight
+// costs there (docs/skills.md, "What effects cost"). Many telegraphs share
+// the passes of one.
+func TestManyTelegraphsTakeNoMorePasses(t *testing.T) {
+	const most = 8
+	var ts []Telegraph
+	for i := range 12 {
+		ts = append(ts,
+			Telegraph{Shape: Shape{Form: Circle, At: [3]float32{float32(i), 0, 0}, Radius: 2.5}, WindUp: 1},
+			Telegraph{Shape: Shape{Form: Rect, At: [3]float32{float32(i), 0, 5}, Length: 14, Width: 2}, WindUp: 1})
+	}
+	for _, now := range []float64{0.3, 0.6, 0.95} {
+		one, many := len(plan(ts[:1], now)), len(plan(ts, now))
+		if one == 0 || many != one || many > most {
+			t.Errorf("at %g s: %d passes for one telegraph, %d for %d; want the same, at most %d", now, one, many, len(ts), most)
+		}
+	}
+}

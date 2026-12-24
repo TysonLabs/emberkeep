@@ -1,0 +1,10 @@
+{
+  "$schema_version": 1,
+  "voices": {
+    "voices.pip": {
+      "gain": 1,
+      "distance": {"near": 5, "far": 50},
+      "duck": 0.5
+    }
+  }
+}

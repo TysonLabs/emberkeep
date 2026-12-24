@@ -127,7 +127,7 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 // Sparring strikes nothing.
 func (g *game) free() bool {
 	act, _, _, _ := g.anim.Acting()
-	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && act == nil && !g.downed()
+	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && (act == nil || g.guardRested()) && !g.downed()
 }
 
 // attack is a click of the attack button: the skill that is aimed, or the
@@ -145,7 +145,13 @@ func (g *game) attack() bool {
 // combo go on from it on its clock (followTrack).
 func (g *game) strikeBlow(skill int) bool {
 	s, n := g.fight.UseSkill(skill, g.free())
-	if s == nil || !g.anim.Start(s.Act) {
+	if s == nil {
+		return false
+	}
+	if g.guardRested() {
+		g.anim.Stop() // the blow comes from behind the raised shield
+	}
+	if !g.anim.Start(s.Act) {
 		return false
 	}
 	g.blow = n
@@ -161,7 +167,8 @@ func (g *game) strikeBlow(skill int) bool {
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
 	g.dashLook(me, g.blowSeed, g.player.Pos, g.blowYaw, s) // #371 S5
-	g.raiseGuard(s)                                        // Raise Shield (#371 S3)
+	g.gatherLook(me, g.blowSeed, g.player.Pos, g.blowYaw, g.blow, g.inHand(), s)
+	g.raiseGuard(s) // Raise Shield (#371 S3)
 	return true
 }
 
@@ -176,9 +183,12 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 	if s == nil || !(s.Around > 0) {
 		return
 	}
-	from := g.sclock.server(g.now()) + s.Act.HitTime()
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true, id: int(seed), ability: skillLooks[s.ID].around},
-		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true})
+	began := g.sclock.server(g.now())
+	from := began + s.Act.HitTime()
+	f := g.familyOf(who)
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true, id: int(seed), ability: skillLooks[s.ID].around,
+		friend: friend(who), level: g.weaponLevel(who, f)},
+		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true, timed: true, began: began, hitAt: s.Act.HitTime()})
 }
 
 // previewCast keeps Meteor's target circle visible from the start of its
@@ -188,7 +198,8 @@ func (g *game) previewCast(who int, seed uint32, at [3]float64, s *combat.Skill)
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true, id: int(seed), ability: skillLooks[s.ID].fall},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true, id: int(seed), ability: skillLooks[s.ID].fall,
+		friend: friend(who), level: g.weaponLevel(who, progress.FireStaff)},
 		who: who, seed: seed, from: from, until: from + s.Act.HitTime()})
 }
 
@@ -246,7 +257,7 @@ func (g *game) going() combat.Going {
 	// A skill whose clip reaches nothing itself (#371 S5: Spin Slash's
 	// spin, Shield Bang's bang) is still a blow going. A basic attack's
 	// shot is not: the combo's windows are the sword's.
-	if act == nil || !(act.Reach > 0 || (g.blow > 0 && act == g.blowShape)) {
+	if act == nil || g.guardRested() || !(act.Reach > 0 || (g.blow > 0 && act == g.blowShape)) {
 		return combat.Going{}
 	}
 	return combat.Going{Act: act, Basic: g.blow == 0, Step: g.step, Since: since}
@@ -306,7 +317,7 @@ func (g *game) followTrack() {
 // ended: a new blow. A press that continues the combo is not kept to the
 // end: its step starts on the combo's clock (followTrack).
 func (g *game) releaseKept() {
-	if act, _, _, _ := g.anim.Acting(); act != nil {
+	if act, _, _, _ := g.anim.Acting(); act != nil && !g.guardRested() {
 		return
 	}
 	if start, _, skill := g.chain.Release(); start && g.mode == fighting {
@@ -319,6 +330,9 @@ func (g *game) releaseKept() {
 // roll takes the attack over at full speed, and the full speed comes back
 // when the clip ends or a move cancel stops it.
 func (g *game) attackShare() float64 {
+	if g.guardRested() {
+		return 0 // the guard has its own share (guardShare)
+	}
 	act, _, _, _ := g.anim.Acting()
 	return combat.MoveShare(act, g.anim.Tucked(), fluidity.Tuned())
 }

@@ -251,7 +251,8 @@ func (f *Figure) body() {
 		f.Model.vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
 		return
 	}
-	f.Model.vox.draw(f.place(), [slotCount]*Item{MainHand: f.main(), OffHand: f.Off})
+	placed := f.place()
+	f.Model.vox.draw(placed, [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.off(placed)})
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {

@@ -1,0 +1,137 @@
+{
+  "$schema_version": 1,
+  "action": "censer-blow",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 300,
+    "strike_ms": 130,
+    "recover_ms": 380
+  },
+  "hit_ms": 330,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 180,
+      "name": "a huge breath in",
+      "ease": "in",
+      "joints": {
+        "Twist": 15,
+        "Lean": -18,
+        "ChestLean": -14,
+        "NeckNod": 6,
+        "ShoulderFwdR": 25,
+        "ArmR": 84.1,
+        "ArmOutR": 0.2,
+        "ElbowR": 2.8,
+        "ForearmRoll": 3,
+        "WristBend": -3,
+        "WristSide": 4,
+        "WristRoll": 5,
+        "Wrist": -24.1,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": -50.6,
+        "ArmOutL": 32.6,
+        "ElbowL": 64.9,
+        "HipR": -4,
+        "HipOutR": 8,
+        "KneeR": 26,
+        "HipL": 26,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    },
+    {
+      "ms": 330,
+      "name": "hit: phoooo",
+      "ease": "out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 40,
+        "ChestLean": 12,
+        "NeckNod": -25,
+        "ShoulderFwdR": -15,
+        "ArmR": 180,
+        "ArmOutR": 10.2,
+        "ElbowR": 1.4,
+        "ForearmRoll": 3,
+        "WristBend": 10.2,
+        "WristSide": -20,
+        "WristRoll": 48.6,
+        "Wrist": -47.7,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 19.1,
+        "ArmL": 123.5,
+        "ArmOutL": 13.6,
+        "ElbowL": 128.1,
+        "HipR": -48,
+        "HipOutR": 8,
+        "KneeR": 6,
+        "AnkleR": -20,
+        "HipL": 46,
+        "HipOutL": 10,
+        "KneeL": 48
+      }
+    },
+    {
+      "ms": 500,
+      "name": "still blowing",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 36,
+        "ChestLean": 12,
+        "NeckNod": -25,
+        "ShoulderFwdR": -15,
+        "ArmR": 180,
+        "ArmOutR": 10.2,
+        "ElbowR": 1.4,
+        "ForearmRoll": 3,
+        "WristBend": 10.2,
+        "WristSide": -20,
+        "WristRoll": 48.6,
+        "Wrist": -47.7,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 19.1,
+        "ArmL": 123.5,
+        "ArmOutL": 13.6,
+        "ElbowL": 128.1,
+        "HipR": -48,
+        "HipOutR": 8,
+        "KneeR": 6,
+        "AnkleR": -20,
+        "HipL": 46,
+        "HipOutL": 10,
+        "KneeL": 48
+      }
+    },
+    {
+      "ms": 810,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "held ready", "ease": "in-out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 90, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.25, "up": 0.3, "out": 0.12}},
+      {"ms": 180, "name": "a huge breath in", "ease": "in", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 66, "ArmOutR": 10, "ElbowR": 95, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.12, "up": 0.45, "out": 0}},
+      {"ms": 330, "name": "hit: phoooo", "ease": "out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 74, "ArmOutR": 10, "ElbowR": 66, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.42, "up": 0.52, "out": -0.12}},
+      {"ms": 500, "name": "still blowing", "ease": "in-out", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 74, "ArmOutR": 10, "ElbowR": 66, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.44, "up": 0.52, "out": -0.12}},
+      {"ms": 810, "name": "held ready", "joints": {"Twist": 0, "Lean": 0, "ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 0, "ArmR": 60, "ArmOutR": 10, "ElbowR": 90, "ForearmRoll": 0, "WristBend": 0, "WristSide": 0, "WristRoll": 0, "Wrist": 0, "AutoBendOff": 0, "ShoulderFwdL": 0, "ArmL": 0, "ArmOutL": 0, "ElbowL": 0}, "right": {"forward": 0.25, "up": 0.3, "out": 0.12}}
+    ]
+  },
+  "chain": {
+    "keys": [
+      {"ms": 0, "ease": "in-out", "turn": 0, "up": -90, "pull": 0, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 180, "ease": "in-out", "turn": 0, "up": -75, "pull": 0.2, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 330, "ease": "in-out", "turn": 0, "up": -78, "pull": 0.4, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 500, "ease": "in-out", "turn": 0, "up": -78, "pull": 0.3, "stand": 0, "ahead": 0, "right": 0},
+      {"ms": 700, "ease": "in-out", "turn": 0, "up": -78, "pull": 0, "stand": 0, "ahead": 0, "right": 0}
+    ]
+  }
+}

@@ -40,7 +40,7 @@ func TestASelfSkillIsUsedAtOnce(t *testing.T) {
 	if left, _ := g.fight.Waiting(spin); left <= 0 {
 		t.Error("Spin Slash does not wait after its use")
 	}
-	if len(g.blowSpots) != 1 || g.blowSpots[0].look.radius != w.Skills[spin-1].Around || !g.blowSpots[0].look.patch {
+	if len(g.blowSpots) != 2 || g.blowSpots[1].look.ability != "gather_sword_shield" || g.blowSpots[0].look.radius != w.Skills[spin-1].Around || !g.blowSpots[0].look.patch {
 		t.Errorf("the circle shown: %+v", g.blowSpots)
 	}
 }
@@ -65,6 +65,7 @@ func TestMeteorTargetShowsThroughItsCast(t *testing.T) {
 	g.hear([]proto.Event{proto.Blow{Who: me + 1, Family: progress.FireStaff, Skill: meteor, Seed: 41, Point: at}})
 	now := g.sclock.server(g.now())
 	v := g.volleyAt(now)
+	v.spots = shapesOnly(v.spots)
 	if len(v.spots) != 1 || v.spots[0].at != at || v.spots[0].radius != w.Skills[meteor-1].Spot.Radius || !v.spots[0].aimed {
 		t.Fatalf("Meteor's cast target: %+v", v.spots)
 	}
@@ -88,12 +89,13 @@ func TestAroundFlashFollowsTheHitAndIsCancelledWithIt(t *testing.T) {
 	o := &other{pos: [3]float64{1, 2, 3}, shown: [3]float64{1, 2, 3}}
 	g.others = map[int]*other{who: o}
 	g.hear([]proto.Event{proto.Blow{Who: who, Family: progress.SwordShield, Skill: spin, Seed: 42}})
-	if len(g.blowSpots) != 1 {
+	if len(g.blowSpots) != 2 || g.blowSpots[1].look.ability != "gather_sword_shield" { // its circle and its gather (#479)
 		t.Fatalf("around previews %+v", g.blowSpots)
 	}
 	land := g.blowSpots[0].from
 	o.pos = [3]float64{5, 2, 6}
 	v := g.volleyAt(land)
+	v.spots = shapesOnly(v.spots)
 	if len(v.spots) != 1 || v.spots[0].at != o.pos || math.Abs(v.spots[0].radius-w.Skills[spin-1].Around) > 1e-9 {
 		t.Fatalf("around flash at the hit: %+v", v.spots)
 	}
@@ -127,4 +129,15 @@ func TestAStripSpotIsKept(t *testing.T) {
 	if got := spotAbility(v.spots[0]); got != "flame_line" {
 		t.Errorf("the strip plays %q, want Flame Line's own fire (#371 S5)", got)
 	}
+}
+
+// shapesOnly gives the spots drawn as shapes, without those that only play
+// an effect.
+func shapesOnly(spots []spotLook) (out []spotLook) {
+	for _, s := range spots {
+		if !s.fxOnly {
+			out = append(out, s)
+		}
+	}
+	return out
 }

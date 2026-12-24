@@ -1,0 +1,531 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "menus.open": {
+      "about": "A menu opens: a wooden lid lifts and two notes rise",
+      "seed": 68906,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 300, "ring": 0.6}, "gain": 0.4},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 220,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 500], [220, 1900]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.4}},
+          "gain": 0.6
+        },
+        {"struck": {"material": "chime", "ring": 0.24}, "at_ms": 40, "notes": [[74, 0, 0], [81, 0.07, 0]], "gain": 0.24}
+      ],
+      "peak": 0.7
+    },
+    "menus.close": {
+      "about": "A menu closes: two notes fall and the lid comes down",
+      "seed": 85740,
+      "bpm": 60,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 200,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1700], [200, 500]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.4}},
+          "gain": 0.5
+        },
+        {"struck": {"material": "chime", "ring": 0.2}, "notes": [[81, 0, 0], [74, 0.07, 0]], "gain": 0.22},
+        {"struck": {"material": "wood", "hz": 250, "ring": 0.7}, "at_ms": 125, "gain": 0.5},
+        {
+          "tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 132,
+          "at_ms": 125,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}},
+          "gain": 0.35
+        }
+      ],
+      "peak": 0.7
+    },
+    "menus.move": {
+      "about": "On to the next thing: a tiny wooden tick",
+      "seed": 98646,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 900, "ring": 0.18}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 12,
+          "filters": [{"pass": "band", "hz": 3600, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.3, "decay_ms": 3}},
+          "gain": 0.25
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.8, "gain": 0.1}
+    },
+    "menus.tab": {
+      "about": "Another page: paper turns",
+      "seed": 60708,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 170,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1700], [90, 4200], [170, 2600]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1.1}},
+          "gain": 0.9
+        },
+        {
+          "grains": {"of": "noise", "per_second": 120, "low_hz": 2600, "high_hz": 8000, "grain_ms": 3},
+          "length_ms": 140,
+          "at_ms": 20,
+          "envelope": {"swell": {"top": 0.5, "sharp": 1}},
+          "gain": 0.3
+        },
+        {"struck": {"material": "wood", "hz": 620, "ring": 0.3}, "at_ms": 135, "gain": 0.2, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1}
+    },
+    "menus.press": {
+      "about": "A button goes down: a soft wooden press",
+      "seed": 96533,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 420, "ring": 0.4}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "tone": {"hz": {"points": [[0, 160]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 84,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 14}},
+          "gain": 0.35,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {"struck": {"material": "chime", "ring": 0.06}, "notes": [[88, 0, 0]], "gain": 0.08}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.4, "gain": 0.08}
+    },
+    "menus.confirm": {
+      "about": "Yes: two bright notes, a fifth apart",
+      "seed": 8054,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 420, "ring": 0.4}, "gain": 0.3},
+        {"struck": {"material": "chime", "ring": 0.18}, "notes": [[81, 0, 0]], "gain": 0.4},
+        {"struck": {"material": "chime", "ring": 0.26}, "notes": [[88, 0.07, 0]], "gain": 0.4}
+      ],
+      "peak": 0.7
+    },
+    "menus.refuse": {
+      "about": "Not now: a soft double knock, lower the second time",
+      "seed": 94185,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 336, "ring": 0.9}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "wood", "hz": 273, "ring": 0.9}, "at_ms": 90, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 60,
+          "filters": [{"pass": "low", "hz": 700, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 16}},
+          "gain": 0.35
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.4}
+    },
+    "menus.toggle": {
+      "about": "A switch: click-clack",
+      "seed": 99376,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 560, "ring": 0.3}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 15,
+          "filters": [{"pass": "band", "hz": 2800, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.3, "decay_ms": 4}},
+          "gain": 0.4
+        },
+        {"struck": {"material": "wood", "hz": 740, "ring": 0.25}, "at_ms": 48, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.6}
+    },
+    "menus.slider": {
+      "about": "One notch of a slider: the smallest tick",
+      "seed": 37436,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 1250, "ring": 0.14}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "noise": {"colour": "white"},
+          "length_ms": 8,
+          "filters": [{"pass": "band", "hz": 4200, "q": 1}],
+          "envelope": {"hit": {"attack_ms": 0.3, "decay_ms": 2}},
+          "gain": 0.2
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 1.6}
+    },
+    "menus.equip": {
+      "about": "Gear goes on: a swish of leather, a pat and a buckle",
+      "seed": 83000,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 200,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 700], [200, 1600]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.2}},
+          "gain": 0.9
+        },
+        {
+          "tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 180,
+          "at_ms": 140,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}},
+          "gain": 0.8,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 90,
+          "at_ms": 140,
+          "filters": [{"pass": "low", "hz": 900, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"hit": {"attack_ms": 3, "decay_ms": 22}},
+          "gain": 1
+        },
+        {
+          "struck": {"modes": [[1, 0.8, 0.13], [2.155, 1, 0.1], [3.577, 0.6, 0.07], [5.247, 0.35, 0.045]], "hz": 1650, "ring": 0.9, "twin": 1.01},
+          "at_ms": 205,
+          "gain": 0.22,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {"struck": {"material": "wood", "hz": 480, "ring": 0.4}, "at_ms": 205, "gain": 0.2, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8}
+    },
+    "menus.unequip": {
+      "about": "Gear comes off: the buckle first, then cloth",
+      "seed": 21063,
+      "layers": [
+        {
+          "struck": {"modes": [[1, 0.8, 0.13], [2.155, 1, 0.1], [3.577, 0.6, 0.07], [5.247, 0.35, 0.045]], "hz": 1450, "ring": 0.7, "twin": 1.01},
+          "gain": 0.2,
+          "vary": {"semitones": 1.5, "gain": 0.15}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 230,
+          "at_ms": 45,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [230, 600]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1.2}},
+          "gain": 0.9
+        },
+        {
+          "tone": {"hz": {"points": [[0, 90]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "at_ms": 205,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.4,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        }
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.8}
+    },
+    "menus.craft": {
+      "about": "Something is made: two taps of a hammer and a bright note",
+      "seed": 22636,
+      "bpm": 60,
+      "layers": [
+        {
+          "struck": {
+            "modes": [[1, 0.8, 0.35], [2.155, 1, 0.28], [3.577, 0.6, 0.2], [5.247, 0.35, 0.13], [7.478, 0.2, 0.08]],
+            "hz": 784,
+            "ring": 1,
+            "twin": 1.006
+          },
+          "gain": 0.3,
+          "vary": {"semitones": 0.3, "gain": 0.1}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {
+            "modes": [[1, 0.8, 0.35], [2.155, 1, 0.28], [3.577, 0.6, 0.2], [5.247, 0.35, 0.13], [7.478, 0.2, 0.08]],
+            "hz": 880,
+            "ring": 1,
+            "twin": 1.006
+          },
+          "at_ms": 170,
+          "gain": 0.38,
+          "vary": {"semitones": 0.3, "gain": 0.1}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 115]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 156,
+          "at_ms": 170,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}},
+          "gain": 0.7,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 45, "low_hz": 3200, "high_hz": 8500, "grain_ms": 3},
+          "length_ms": 240,
+          "at_ms": 175,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 90}},
+          "gain": 0.35
+        },
+        {"struck": {"material": "chime", "ring": 0.55}, "at_ms": 330, "notes": [[81, 0, 0], [86, 0.08, 0]], "gain": 0.28}
+      ],
+      "room": {"seconds": 0.6, "size": 0.8, "damp": 0.45, "wet": 0.18},
+      "length_ms": 2000,
+      "peak": 0.7,
+      "fade_out_ms": 250,
+      "vary": {"gain": 0.05}
+    },
+    "menus.upgrade": {
+      "about": "A piece gets better: three taps, each higher, and a small run up",
+      "seed": 52424,
+      "bpm": 60,
+      "layers": [
+        {
+          "struck": {
+            "modes": [[1, 0.8, 0.35], [2.155, 1, 0.28], [3.577, 0.6, 0.2], [5.247, 0.35, 0.13], [7.478, 0.2, 0.08]],
+            "hz": 587.3,
+            "ring": 1,
+            "twin": 1.006
+          },
+          "gain": 0.26,
+          "vary": {"semitones": 0.3, "gain": 0.1}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 105]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.5,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {
+            "modes": [[1, 0.8, 0.35], [2.155, 1, 0.28], [3.577, 0.6, 0.2], [5.247, 0.35, 0.13], [7.478, 0.2, 0.08]],
+            "hz": 740,
+            "ring": 1,
+            "twin": 1.006
+          },
+          "at_ms": 150,
+          "gain": 0.3,
+          "vary": {"semitones": 0.3, "gain": 0.1}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 112]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 144,
+          "at_ms": 150,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}},
+          "gain": 0.55,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "struck": {
+            "modes": [[1, 0.8, 0.35], [2.155, 1, 0.28], [3.577, 0.6, 0.2], [5.247, 0.35, 0.13], [7.478, 0.2, 0.08]],
+            "hz": 880,
+            "ring": 1,
+            "twin": 1.006
+          },
+          "at_ms": 300,
+          "gain": 0.36,
+          "vary": {"semitones": 0.3, "gain": 0.1}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 168,
+          "at_ms": 300,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}},
+          "gain": 0.65,
+          "vary": {"semitones": 1.5, "gain": 0.12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 50, "low_hz": 3500, "high_hz": 9500, "grain_ms": 4},
+          "length_ms": 420,
+          "at_ms": 305,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 160}},
+          "gain": 0.35
+        },
+        {"struck": {"material": "chime", "ring": 0.8}, "at_ms": 440, "notes": [[74, 0, 0], [78, 0.07, 0], [81, 0.14, 0], [86, 0.21, 0]], "gain": 0.26}
+      ],
+      "room": {"seconds": 0.9, "size": 1, "damp": 0.4, "wet": 0.25},
+      "length_ms": 2700,
+      "peak": 0.7,
+      "fade_out_ms": 250
+    },
+    "menus.forge": {
+      "about": "Ember-forged: the forge breathes in, one great warm blow, and a chord that glows",
+      "seed": 72772,
+      "bpm": 60,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 620,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 260], [560, 1300]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.85, "sharp": 1.6}},
+          "gain": 0.9
+        },
+        {
+          "tone": {"hz": {"points": [[0, 58]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 720,
+          "at_ms": 560,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 120}},
+          "gain": 1.2
+        },
+        {
+          "struck": {
+            "modes": [[1, 0.8, 0.35], [2.155, 1, 0.28], [3.577, 0.6, 0.2], [5.247, 0.35, 0.13], [7.478, 0.2, 0.08]],
+            "hz": 587.3,
+            "ring": 1,
+            "twin": 1.006
+          },
+          "at_ms": 560,
+          "gain": 0.42,
+          "vary": {"semitones": 0.3, "gain": 0.1}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 70, "low_hz": 2200, "high_hz": 8500, "grain_ms": 4},
+          "length_ms": 800,
+          "at_ms": 570,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 260}},
+          "gain": 0.5
+        },
+        {
+          "struck": {"material": "chime", "ring": 2},
+          "at_ms": 620,
+          "notes": [[62, 0, 0], [69, 0.03, 0], [74, 0.06, 0], [78, 0.1, 0], [81, 0.14, 0]],
+          "gain": 0.2
+        },
+        {
+          "string": {"bright": 0.6, "ring_ms": 1600},
+          "at_ms": 600,
+          "envelope": {"points": {"points": [[0, 0], [2, 1]]}},
+          "notes": [[50, 0, 0], [57, 0.02, 0], [62, 0.04, 0]],
+          "gain": 0.3
+        }
+      ],
+      "room": {"seconds": 1.4, "size": 1.2, "damp": 0.4, "wet": 0.3},
+      "length_ms": 5500,
+      "peak": 0.7,
+      "fade_out_ms": 250
+    },
+    "menus.gild": {
+      "about": "Gold is laid on: a shimmer that settles",
+      "seed": 77357,
+      "bpm": 60,
+      "layers": [
+        {
+          "grains": {"of": "noise", "per_second": 60, "low_hz": 4500, "high_hz": 11000, "grain_ms": 14},
+          "length_ms": 700,
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.5
+        },
+        {"struck": {"material": "chime", "ring": 0.7}, "at_ms": 60, "notes": [[86, 0, 0], [90, 0.06, 0], [93, 0.12, 0], [98, 0.2, 0]], "gain": 0.24},
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 500,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [500, 4200]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.4, "sharp": 1.4}},
+          "gain": 0.25
+        }
+      ],
+      "room": {"seconds": 1, "size": 1, "damp": 0.3, "wet": 0.3},
+      "length_ms": 2400,
+      "peak": 0.7,
+      "fade_out_ms": 250
+    },
+    "menus.break_down": {
+      "about": "A piece is taken apart: it crumbles, and essence bubbles up",
+      "seed": 4604,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 260, "ring": 0.7}, "gain": 0.45, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {
+          "grains": {"of": "noise", "per_second": 80, "low_hz": 700, "high_hz": 3800, "grain_ms": 9},
+          "length_ms": 320,
+          "envelope": {"hit": {"attack_ms": 0, "decay_ms": 120}},
+          "gain": 0.6
+        },
+        {
+          "grains": {"of": "bubbles", "per_second": 26, "low_hz": 600, "high_hz": 1700, "grain_ms": 40},
+          "length_ms": 420,
+          "at_ms": 170,
+          "envelope": {"swell": {"top": 0.5, "sharp": 1}},
+          "gain": 0.4
+        },
+        {"struck": {"material": "chime", "ring": 0.4}, "at_ms": 330, "notes": [[76, 0, 0], [81, 0.08, 0]], "gain": 0.16}
+      ],
+      "peak": 0.7,
+      "vary": {"semitones": 0.4}
+    },
+    "menus.upgrade_hearth": {
+      "about": "The hearth grows: a warm whoomp of fire, a crackle, and a deep friendly chord",
+      "seed": 34185,
+      "bpm": 60,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 900,
+          "filters": [{"pass": "low", "hz": {"points": [[0, 240], [220, 1500], [900, 300]], "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 45, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.22, "sharp": 1.2}},
+          "gain": 1.6
+        },
+        {
+          "tone": {"hz": {"points": [[0, 55]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]},
+          "length_ms": 840,
+          "at_ms": 90,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 140}},
+          "gain": 1
+        },
+        {
+          "grains": {"of": "noise", "per_second": 28, "low_hz": 1300, "high_hz": 6500, "grain_ms": 3},
+          "length_ms": 1100,
+          "at_ms": 200,
+          "envelope": {"swell": {"top": 0.4, "sharp": 0.7}},
+          "gain": 0.7
+        },
+        {
+          "string": {"bright": 0.45, "ring_ms": 1900},
+          "at_ms": 260,
+          "envelope": {"points": {"points": [[0, 0], [2, 1]]}},
+          "notes": [[50, 0, 0], [57, 0.09, 0], [62, 0.18, 0], [66, 0.27, 0], [69, 0.36, 0]],
+          "gain": 0.4
+        },
+        {"struck": {"material": "chime", "ring": 1.6}, "at_ms": 260, "notes": [[74, 0.36, 0], [81, 0.45, 0]], "gain": 0.14}
+      ],
+      "room": {"seconds": 1.3, "size": 1.2, "damp": 0.5, "wet": 0.25},
+      "length_ms": 3300,
+      "peak": 0.7,
+      "fade_out_ms": 250
+    },
+    "menus.pick": {
+      "about": "A choice is made, a perk or a skill: a strummed chord and a sparkle",
+      "seed": 55765,
+      "bpm": 60,
+      "layers": [
+        {
+          "string": {"bright": 0.6, "ring_ms": 1200},
+          "envelope": {"points": {"points": [[0, 0], [2, 1]]}},
+          "notes": [[62, 0, 0], [69, 0.03, 0], [74, 0.06, 0], [78, 0.09, 0]],
+          "gain": 0.45
+        },
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[86, 0.1, 0], [90, 0.16, 0]], "gain": 0.16},
+        {
+          "grains": {"of": "noise", "per_second": 35, "low_hz": 5000, "high_hz": 11000, "grain_ms": 14},
+          "length_ms": 450,
+          "at_ms": 90,
+          "envelope": {"swell": {"top": 0.4, "sharp": 1}},
+          "gain": 0.3
+        }
+      ],
+      "room": {"seconds": 1, "size": 1, "damp": 0.4, "wet": 0.25},
+      "length_ms": 1800,
+      "peak": 0.7,
+      "fade_out_ms": 250
+    }
+  }
+}

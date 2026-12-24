@@ -203,6 +203,13 @@ new scaling, sliding or sweeping.
 | Disabled | 40–50% opacity |
 | Pressed | The hover look, moved down 1 px |
 
+- **A slider** (`Kit.Slider`) is a line filled with gold up to a knob, in a
+  box at least 44 tall that all takes the pointer. A press moves the knob
+  there and a drag keeps hold of it until the button comes up, wherever the
+  pointer goes; letting go uses nothing else. Hovered or held, the knob is
+  white with a gold edge. The screen moves it by the keys, with `ui.Slide`,
+  and marks it with the focus ring. There are no gamepad keys yet, as for
+  every part of the kit.
 - **Tooltips** come quickly (`tooltipDelay`): a dark panel with a clear
   title and a short description.
 - **Keyboard and gamepad.** Every major panel is fully usable without a
@@ -278,9 +285,9 @@ From the top down:
 
 Subtle and consistent: one sound each for open, close, hover and confirm.
 Nothing loud or cartoonish, unless that becomes a deliberate tone. No
-sound exists in the game yet (roadmap, foundation step I). Named cues
-wait for it in the code (`soundCue` in `cmd/emberkeep/grind.go`):
-`level_up`, at a keeper or weapon level gained (#367 part 4).
+menu calls for its own sound: the sound's director sees what is open and
+what changed ([Sound](audio.md), "The director"), and the kit counts what
+the pointer does (`ui.Kit.Heard`). The sounds are the family `menus`.
 
 ## The game's screens
 
@@ -362,8 +369,8 @@ Build order, as given:
   not aim it: the slot shakes 3 px left and right twice over 200 ms, and
   its countdown flashes white for 150 ms. With reduced motion it does not
   shake: its edge turns `danger` for the 150 ms. No text is shown.
-  Pressing the skill that is aimed still puts it away. The game has no
-  sound yet; the soft "thunk" design asked for comes with UI sound.
+  Pressing the skill that is aimed still puts it away. The press
+  sounds `menus.refuse`, a soft double knock.
 
 **Build mode aim and preview** (#280, design decisions approved by Tyson
 on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
@@ -826,8 +833,9 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   ball that bursts in flames. Snare Arrow's held enemy has green vines
   round its feet while it is held. Meteor's falling star comes down
   from the sky through the cast, then the ground cracks and burns.
-  Warm Glow, Ember Shield, Drowsy Smoke (violet puffs) and Rekindle
-  glow, flash and drift in their circles. All in the player's colours;
+  Warm Glow, Ember Shield and Rekindle send hoops and curls of cream
+  smoke and sky pluses up from their circles, and Drowsy Smoke rolls out
+  violet. All in the player's colours;
   fire is gold. The list: docs/skills.md, "Effects". Code:
   `cmd/emberkeep/skilllook.go`, `data/effects/abilities.json`.
 - **Arrows and fire bolts** (#321) fly from where and when the server
@@ -859,9 +867,10 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     ring. Where they fall is the same in every game (from the Spot's ID).
     It reads apart from Burning Ground: light from above, not fire from
     the ground. A Sticky Rain patch (Spot.Patch) has none.
-  - While the player draws, the bow's string is drawn as two cream
-    lines from its ends to the drawing hand, in both views. The string is
-    the bow's own, not an effect.
+  - While the player draws, the bow bends and its string goes to
+    the drawing hand, with the arrow on it, in both views and on every
+    archer (#478; `docs/animation.md`, "The bow's string"). They are the
+    bow's own, not an effect.
 - **The Fire Staff's effects** (#342, #353, #354):
   - `fire_bolt`: a soft ribbon that narrows and fades to its tail, small
     pixel-art embers that twinkle and cool from cream to amber gold
@@ -1063,7 +1072,7 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
 - **Lobbed seeds** (#325): the Mire Newt, the Bloom Spitter and the
   Drowned Gardener throw. A brown seed with an ember edge flies in an arc
   from the creature to the middle of its telegraph and lands as it fills.
-- **Not done yet:** sounds are not built.
+- **Sounds:** each creature has its own ([Sound](audio.md)).
 
 **Not done yet:** a shape is flat at one height. It does not follow steps
 as the gold squares do; the training grounds are flat. The numbers are in
@@ -1208,7 +1217,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
   The fighting bar then shows the slam's wait.
 - **Not built:** the massive hit (nothing makes one yet), the Brambleback
   roll's pieces (its emitter is in the data with 30 pieces, but the game
-  does not emit them yet), and sounds.
+  does not emit them yet).
 - **In the data, not yet in the game** (#206): the swing's tip on stone
   (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
   quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
@@ -1343,16 +1352,17 @@ from `data/effects/marks.json` (`marks.go`).
   ground at its middle is still carved it does not start to fade: it
   stays with the crater until the ground grows back. Its cracks are laid
   from the hit's seed, so every game shows the same ring.
-- **The slam's ripple.** From the hit, the tops of the slam's squares
-  lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
-  40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
-  60 ms, each after the wave reaches it. The last square finishes by
-  258 ms after the hit, so by about 620 ms after the slam starts (its
-  hit is at 362 ms): a wave that would reach the farthest square too
-  late goes out faster. The slam's 6 by 3 strip reaches its far corners
-  about 3 blocks out by 78 ms, about 39 b/s (#204). It is only drawn:
-  nothing in the world moves, and the cracks and the flash lift with
-  it. Off draws no ripple.
+- **The slam's ripple.** From the hit, the ground of the slam jumps up in
+  square slabs, row after row (#479): the tops of its squares lift 0.35
+  blocks as a wave goes out from the middle at 12 b/s, up in 70 ms
+  (ease-out), down in 170 ms (ease-in), then a 0.03 bounce over 90 ms,
+  each after the wave reaches it. The last square finishes by 520 ms
+  after the hit, so by about 880 ms after the slam starts (its hit is at
+  362 ms): a wave that would reach the farthest square too late goes out
+  faster: the slam's 6 by 3 strip reaches its far corners, about 3 blocks
+  out, by 190 ms (#204). It is only drawn: nothing in the world moves, and the
+  cracks and the flash lift with it. Off and Reduced motion draw no
+  ripple.
 - **The Cinderhound's scorch.** From the start of its travel (550 ms) to
   its hit (800 ms) a `#3A2A22` streak at 45%, 0.9 blocks wide, grows
   along its strip behind it. 24 `#FF8A24` speckles in it cool to the
@@ -1582,8 +1592,7 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   sparkles). In first person, where the keeper cannot see their feet,
   the screen's edges glow gold for as long (22% of the height in from
   each edge, 55% at most, fading); light, so Reduced motion keeps it.
-  The sound cue `level_up` is named and called (`soundCue`); it plays
-  nothing until the game has sound (#189). `-screenshot … -fight -menu
+  It sounds as `progress.level_up`, from the server's event. `-screenshot … -fight -menu
   levelup` (with `-third` for the burst) takes a picture of the moment.
 - **Level-up banners:** a panel at the top middle, gold edge and words,
   for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
@@ -2289,7 +2298,7 @@ never "wipe".
   party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
   elementals_garden -dungeon-screen fell` for the garden's words.
 - **Not built:** a list of the keepers on the server to invite one by
-  one ("Invite friends" asks them all); a sound for being helped up.
+  one ("Invite friends" asks them all).
 
 ### The Elemental's Garden
 
@@ -2333,7 +2342,7 @@ evil, and it is "calmed", never killed.
   shows a keeper's `-20 ×2!` and its spark), and for the
   mini-bosses `-dungeon root_cellar -arena -dungeon-screen lob`,
   `glasshouse … ring`, `old_tree_hollow … rootsweep`.
-- **Not built:** sounds; the boss's own death clip (it fades as other
+- **Not built:** the boss's own death clip (it fades as other
   creatures do). A party's stronger boss is the server's (#326): its bar
   shows the same.
 
@@ -2375,8 +2384,12 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with six settings (Detail is #459). Code:
-`cmd/emberkeep/settings.go`.
+of the game menu, with two pages: **Game**, with six settings (Detail is
+#459), and **Sound** (below, "The Sound page"). Code:
+`cmd/emberkeep/settings.go` and `settings_sound.go`.
+
+- Two buttons at the right of the pane's head, 112 by 44, pick the page.
+  The open one is gold. Settings opens on Game.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
@@ -2416,7 +2429,7 @@ of the game menu, with six settings (Detail is #459). Code:
   much dust, debris and sparks the hits throw up. Low or Off can help a
   slow computer." Picking it sets the effects quality at once (see
   "Debris and dust" under "Combat impact" for what each one keeps).
-  Low keeps 12 pieces a hit, 96 on screen, 24 dust puffs and 40 sparks,
+  Low keeps a third of the pieces and at most 34 a hit, 96 on screen, 24 dust puffs and 40 sparks,
   blades and splinters, 2 lights and 1 chunk rebuilt a frame; Off keeps
   8 dust puffs and 1 chunk rebuilt a frame (#188, `quality` in
   `data/effects/emitters.json`). How many blocks may be carved at once
@@ -2439,9 +2452,12 @@ of the game menu, with six settings (Detail is #459). Code:
   its name. Auto is the default. Its dim line: "How large the menus and the HUD are. A small window has no room to make them larger." Picking
   one draws the menus and the HUD at it from the next frame (see "Window
   and scale").
-- Below the rows: "More settings are coming.", when there is room for it
+- Below the rows of Game: "More settings are coming.", when there is room for it
   above the pane's foot.
-- **Keys:** Up, Down and Tab move between settings. Left and Right step
+- **Keys:** Up, Down and Tab move between settings, and to the buttons
+  that pick the page: they are above the first setting, so Up from it (or
+  Down from the last) goes there. Left and Right then turn the page, as
+  Enter and Space do. On a setting, Left and Right step
   to the button before or after the chosen one (Off and On, First person
   and Third person, High, Low and Off, Ultra to Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
@@ -2459,14 +2475,49 @@ of the game menu, with six settings (Detail is #459). Code:
   UI size is kept as `ui_size`: `small`, `large` or `extra_large`. Auto
   (`auto` to `-ui-size`) is left out, and a file without it, or with
   another word, gives Auto.
+  The Sound page is kept as `sound` (see below).
   `seen_sparring_card` is not a setting on the pane: it keeps that the
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
-- `-screenshot … -menu settings` takes a picture. Add `-window 1024x600`
+- `-screenshot … -menu settings` takes a picture of Game, and `-menu sound` of Sound. Add `-window 1024x600`
   or `-window 1920x1080 -ui-size extra_large` to check it at another
   window and UI size.
 - **Not built:** every other setting below.
+
+**The Sound page.** It is heard at once
+(see [Sound](audio.md)). Its words are for a child who has just learned to
+read: no "volume", "SFX" or "ambience".
+
+| Row | What it is | At first | Its dim line |
+|---|---|---|---|
+| **Sound** | Off, On | On | "Off makes the whole game silent. The sliders stay where you put them." |
+| **Everything** | A slider | 80% | "Makes the whole game louder or quieter." |
+| **Quiet when away** | Off, On | On | "On makes the game silent while you use another window." |
+| **Effects** | A slider | 100% | "Fights, footsteps, building and buttons." |
+| **Voices** | A slider | 100% | "For later: nobody talks yet." It changes with the first spoken line |
+| **Music** | A slider | 100% | "The tunes that play." |
+| **Places** | A slider | 100% | "Birds, wind, water and fires around you." |
+
+- With no audio device when the game started, the Sound row's dim line is
+  "No speakers found. Connect some and start the game again."
+- The first three are under the heading SOUND, in the first column. The
+  others are under HOW LOUD IS EACH PART?, in the second.
+- A row with a slider is 64 tall (56 in the compact look): the name, the
+  slider, and at the right where it is, such as "80%", or "Silent" at 0.
+- A slider goes in steps of 5%. Left and Right move it a step, and held
+  they keep it moving. Enter and Space do nothing on it. The pointer drags the
+  knob, or presses anywhere on the line.
+- While Sound is Off the other rows are greyed, and the keys pass over
+  them, as with Screen shake.
+- A change is heard at once: each frame the sound's director calls
+  `g.settings.Sound.tune(mixer, focused)`, with whether the game's window
+  is the one in use. The gain is the square of the slider's share, because
+  the ear hears that as even steps. Menus follow the Effects slider.
+- It is kept in `settings.json` as `sound`, for example
+  `"sound":{"off":true,"play_away":true,"overall":35,"music":0}`: the
+  sliders are `overall`, `effects`, `voices`, `music` and `places`, from 0 to 100.
+  Only what the player has changed is in the file. A number past an end is at that end.
 
 **The plan:**
 
@@ -2783,12 +2834,12 @@ Not chosen: see "Open decisions".
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
-| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
+| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
-Neither program has an icon set, gamepad support or a sound. The game's
+Neither program has an icon set or gamepad support, and the launcher is silent. The game's
 HUD and the launcher's shell take their scale from the window.
 
 ## Where the pictures and the game design differ
@@ -2872,13 +2923,13 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
-| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. Sound levels wait for sound |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
 | G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) (S1 to S4 built) |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
-| A2 | **UI sounds** | Sound (foundation I) | No |
+| A2 | **UI sounds** | Sound (foundation I) | **Built in the game.** The launcher is silent |
 
 **Where the kit goes.** `cmd/internal/ui`, beside `cmd/internal/figure`:
 it draws with the graphics library, so it is not under `internal/`, where

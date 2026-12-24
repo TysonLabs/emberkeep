@@ -111,7 +111,7 @@ func TestTheCountsOverlaySaysEachCap(t *testing.T) {
 	c := newClipWith(pose.Motions["slam"], pose.Standard, preview{on: true, block: world.Sand})
 	mo := c.at(pose.Slam.HitTime() + 0.2)
 	got := strings.Join(countLines(&mo.thrown, mo.glows), "\n")
-	for _, want := range []string{"effects high: 30 pieces a hit at most", "pieces 30 / 300", "puffs 12 / 64", "sparks, blades, splinters, sparkles 0 / 120", "embers 0 / 64", "ability motes and ribbon points 0 / 1200", "lights 0 / 4"} {
+	for _, want := range []string{"effects high: 100 pieces a hit at most", "pieces 54 / 300", "puffs 12 / 64", "sparks, blades, splinters, sparkles 0 / 120", "embers 0 / 64", "ability motes and ribbon points 0 / 1200", "lights 0 / 4"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the overlay says %q; no %q", got, want)
 		}
@@ -119,7 +119,7 @@ func TestTheCountsOverlaySaysEachCap(t *testing.T) {
 	impact.SetQuality(impact.Low)
 	mo = newClipWith(pose.Motions["slam"], pose.Standard, preview{on: true, block: world.Sand}).at(pose.Slam.HitTime() + 0.01)
 	got = strings.Join(countLines(&mo.thrown, mo.glows), "\n")
-	for _, want := range []string{"effects low: 12", "pieces 12 / 96", "lights 1 / 2"} {
+	for _, want := range []string{"effects low: 34", "pieces 18 / 96", "lights 1 / 2"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("at Low the overlay says %q; no %q", got, want)
 		}

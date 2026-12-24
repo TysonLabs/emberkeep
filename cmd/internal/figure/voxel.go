@@ -1302,7 +1302,7 @@ func (v *voxParts) drawSome(placed []rig.Mat, holds [slotCount]*Item, keep func(
 		// What a hand holds is drawn after the fist that holds it.
 		for slot, arm := range [slotCount]int{MainHand: pose.BoneHandR, OffHand: pose.BoneHandL} {
 			if it := holds[slot]; it != nil && bone == arm {
-				part(it.mesh, placed[Slot(slot).bone()].Then(it.at))
+				it.draw(placed[Slot(slot).bone()].Then(it.at))
 			}
 		}
 	}

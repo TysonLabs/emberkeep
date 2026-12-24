@@ -22,6 +22,9 @@ type trailPoint struct {
 type Trail struct {
 	points []trailPoint
 	laid   int // points offered while laying, kept or not
+	// Friend says the blade is another keeper's: its trail is fainter
+	// (beats.json, friend).
+	Friend bool
 }
 
 // TrailLays reports whether a swing lays its trail since seconds after
@@ -72,7 +75,7 @@ func (t Trail) Pieces() int { return len(t.points) }
 
 // Clone gives a copy of the trail that shares nothing with it.
 func (t *Trail) Clone() Trail {
-	return Trail{points: append([]trailPoint(nil), t.points...), laid: t.laid}
+	return Trail{points: append([]trailPoint(nil), t.points...), laid: t.laid, Friend: t.Friend}
 }
 
 // Clear takes the trail away.
@@ -86,6 +89,10 @@ func (t *Trail) Draw() {
 	}
 	tr := tunedMarks.Trail
 	life := tr.SegmentMS / 1000
+	if t.Friend {
+		tr.InnerOpacity *= tunedBeats.Friend.AlphaShare
+		tr.OuterOpacity *= tunedBeats.Friend.AlphaShare
+	}
 	in, _ := HexColour(tr.InnerColour)
 	out, _ := HexColour(tr.OuterColour)
 	rl.DrawRenderBatchActive()

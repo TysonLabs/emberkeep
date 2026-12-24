@@ -523,9 +523,6 @@ type scene struct {
 	telegraphNow float64
 	// volley is the arrows, bolts and placed circles to draw (spots.go).
 	volley volley
-	// drawing says the player's bowstring is drawn (#341): it is drawn
-	// pulled back to the hand.
-	drawing bool
 	// beasts are the creatures' bodies to draw this frame, and cues their
 	// stars and spawn rings.
 	beasts []*figure.Figure
@@ -1175,14 +1172,12 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.drawPops()
 	if who != nil {
 		who.Draw()
-		if s.drawing {
-			top, bottom, hand, ok := who.BowString()
-			drawString(stringThird, top, bottom, hand, ok)
+	}
+	parts.run("others", func() {
+		for _, o := range s.others {
+			o.Draw()
 		}
-	}
-	for _, o := range s.others {
-		o.Draw()
-	}
+	})
 	for _, b := range s.beasts {
 		b.Draw()
 	}
@@ -1216,26 +1211,28 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		carving.DrawShimmer(shimmer)
 	}
 	if s.thrown != nil {
-		s.thrown.DrawDecals(&s.frames)
+		parts.run("marks", func() { s.thrown.DrawDecals(&s.frames) })
 	}
 	if s.sparRing {
 		drawRing()
 	}
 	if s.thrown != nil {
-		s.thrown.DrawFlashes()
+		parts.run("flashes", s.thrown.DrawFlashes)
 	}
 	if s.ground != nil {
 		s.ground.Draw()
 	}
-	drawVolley(s.volley)
+	parts.run("spots", func() { drawVolley(s.volley) })
 	if s.thrown != nil {
-		s.thrown.DrawThrown(lens, &s.frames)
-		s.thrown.DrawAbilities(lens, &s.frames) // the ability effects from data (#353)
+		parts.run("thrown", func() { s.thrown.DrawThrown(lens, &s.frames) })
+		parts.run("abilities", func() { s.thrown.DrawAbilities(lens, &s.frames) }) // the ability effects from data (#353)
 	}
-	for _, t := range s.trails {
-		t.Draw()
-	}
-	telegraph.Draw(s.telegraphs, s.telegraphNow)
+	parts.run("trails", func() {
+		for _, t := range s.trails {
+			t.Draw()
+		}
+	})
+	parts.run("telegraphs", func() { telegraph.Draw(s.telegraphs, s.telegraphNow) })
 	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
 	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
 	// A creature's embers show over its telegraph.
@@ -1295,10 +1292,6 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		rl.ClearBackground(rl.Blank)
 		rl.BeginMode3D(lens)
 		s.arms.Draw()
-		if s.drawing {
-			top, bottom, hand, ok := s.arms.BowString()
-			drawString(stringFirst, top, bottom, hand, ok)
-		}
 		if s.armsTrail != nil {
 			s.armsTrail.Draw()
 		}

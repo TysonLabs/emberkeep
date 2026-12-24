@@ -1,0 +1,6 @@
+{
+  "name": "emberkeep-storyboard",
+  "private": true,
+  "description": "Draws the combat storyboards (docs/storyboards)",
+  "dependencies": { "three": "0.160.1", "playwright-core": "1.57.0" }
+}

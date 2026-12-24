@@ -3,6 +3,8 @@ package main
 import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -62,6 +64,43 @@ func (g *game) guarding() bool {
 	return ok && now >= gs.from && now < gs.until
 }
 
+// guardClip is the clip that raises the shield, or nil.
+func guardClip() *pose.Action {
+	for _, s := range combat.Of(progress.SwordShield).Skills {
+		if s.Guard != nil {
+			return s.Act
+		}
+	}
+	return nil
+}
+
+// holdGuard keeps a keeper's body behind the raised shield for as long as
+// it guards them: the clip is shorter than the guard, so it waits at the
+// end of its strike and lowers the shield when the guard ends. out says
+// the shield is in the hand. A blow or a roll takes the body as always.
+func (g *game) holdGuard(who int, a *pose.Animator, out bool) {
+	act, _, _, since := a.Acting()
+	if act == nil || act != guardClip() {
+		return
+	}
+	gs, ok := g.guards[who]
+	if !ok || !out || a.Tucked() || g.sclock.server(g.now()) >= gs.until {
+		a.Let()
+		return
+	}
+	if at := act.WindUp + act.Strike; since >= at {
+		a.Hold(at)
+	}
+}
+
+// guardRested says the player's own shield is held up past the length of
+// its clip: the blow itself is over, so the next one may start, and the
+// body turns freely, as if the clip had ended.
+func (g *game) guardRested() bool {
+	act, _, _, since := g.anim.Acting()
+	return act != nil && act == guardClip() && since+g.anim.HeldFor() >= act.Length()
+}
+
 // guardShare is the share of its speed the body keeps while the shield
 // is up: the attack share, as for a blow (docs/skills.md, Raise Shield).
 func (g *game) guardShare() float64 {
@@ -91,15 +130,10 @@ func (g *game) learnGuarded(e proto.Guarded) {
 // guardSkill gives the skill with a guard of the weapon a keeper holds,
 // for the width of its half-circle.
 func (g *game) guardSkill(who int) *combat.Skill {
-	f := g.inHand()
-	if who != me {
-		o := g.others[who]
-		if o == nil {
-			return nil
-		}
-		f = o.weapon
+	if who != me && g.others[who] == nil {
+		return nil
 	}
-	w := combat.Of(f)
+	w := combat.Of(g.familyOf(who))
 	for i := range w.Skills {
 		if w.Skills[i].Guard != nil {
 			return &w.Skills[i]
@@ -160,7 +194,8 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise})
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise,
+			friend: friend(who), faint: friend(who), level: g.weaponLevel(who, progress.SwordShield)})
 	}
 	for who, w := range g.wards {
 		if now >= w.until {
@@ -168,7 +203,8 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		if at, _, ok := where(who); ok {
-			out = append(out, spotLook{at: at, radius: wardRadius, heal: true, patch: true, ward: true, id: who, ability: emberWard})
+			out = append(out, spotLook{at: at, radius: wardRadius, heal: true, patch: true, ward: true, id: who, ability: emberWard,
+				friend: friend(who), faint: friend(who) && !g.nearMend(at, wardRadius)})
 		}
 	}
 	return out

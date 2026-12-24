@@ -14,6 +14,24 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.1.0
+
+2.1.0 is protocol 28, as 2.0.0: it plays with 2.0.0, and worlds made in
+2.0.0 open in it. The game has sound now. Nobody talks yet.
+
+- **The Sound page.** Press Esc, open Settings, then Sound. Move each slider
+  and listen. Is anything too loud or too quiet at the start?
+- **Walk to the bell.** Walk from your hearth to the Keep and listen on the
+  way. Be there at 6:00 or 18:00, when the bell rings. Can you tell where
+  you are with your eyes closed?
+- **A run in the training grounds.** A clean dodge has its own bright sound,
+  and every third one a longer one. Each wave starts and ends with a sound.
+- **Watch a friend's skills.** Each skill of the four weapons has its own body
+  movement and its own effect. Let a friend use them one by one. Can you
+  name each skill with no words on the screen? Then try them in your own
+  first-person view.
+- **Raise Shield.** The shield stays up for as long as it protects you.
+
 ## What to try in 2.0.0
 
 2.0.0 is protocol 28 (#459, players build in fine detail): it does
@@ -371,11 +389,19 @@ and whether each effect shows what its skill did.
   glow, flash and drift in their circles. Tell us any effect you cannot
   see, or that hides an enemy.
 - **With friends.** Play with a friend: each of you should see the
-  other's effects the same as your own, and the vines on an enemy your
-  friend snared.
+  other's effects in the same places as your own but fainter (#479), and
+  the vines on an enemy your friend snared. Their mending is bright when
+  you stand near it. Tell us if a friend's effect is too faint to find,
+  or ever hides an enemy's danger shape.
+- **Growing.** With a weapon at level 5, then 10, its skills throw more
+  of the ground and show its own shape of light. The circle stays as big.
+- **Grounds.** Try a skill on sand, stone, grass and planks: each throws
+  cubes of its own colour in its own way.
 - **Frames.** `emberkeep -bench 30 -bench-skills -fight -third` fires
   every skill's effect round you at once and prints the frame times.
-  Report the "slow 1%" line with your machine.
+  Report the "slow 1%" line with your machine. `emberkeep -bench 30
+  -fight -third -casters 4 -effects low -detail off` measures four
+  players casting at the lowest settings (#479).
 
 Day and night (#400).
 
