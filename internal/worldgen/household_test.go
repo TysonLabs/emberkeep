@@ -67,7 +67,7 @@ func TestTheHouseholdsPlacesAreWalkedTo(t *testing.T) {
 				if !stands(*pl.At, by) {
 					t.Errorf("%s: %s: no way to %v", id, what, *pl.At)
 				}
-			case pl.In == quest.InScene && id == "nobody_said_stop" && what != "passed_note_1":
+			case pl.In == quest.InScene && id == "nobody_said_stop" && what != "passed_note_1" && what != "ink_pot_1": // those are on the table in the hall
 				at := [3]float64{parade[0] + pl.At[0], parade[1] + pl.At[1], parade[2] + pl.At[2]}
 				if !stands(at, by) {
 					t.Errorf("%s: %s: no way to %v in the Barracks Ward", id, what, at)

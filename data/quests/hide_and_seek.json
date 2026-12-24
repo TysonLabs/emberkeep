@@ -15,7 +15,9 @@
     {"id": "bucket_statue", "name": "the statue with a bucket", "model": "statue_child_bucket", "spots": [{"place": {"in": "keep", "at": [-125, 32, -70]}}]},
     {"id": "stone_statue", "name": "a stone statue", "model": "statue_child", "spots": [{"place": {"in": "keep", "at": [-122, 32, -76]}, "does": "does_nothing"}, {"place": {"in": "keep", "at": [-127, 32, -66]}, "does": "does_nothing"}]},
     {"id": "hiding_place", "name": "a place with a painted hand", "model": "hiding_place_hand", "spots": [{"place": {"in": "keep", "at": [-128, 32, -60]}}, {"place": {"in": "keep", "at": [-131, 32, -56]}}, {"place": {"in": "keep", "at": [-132, 32, -63]}}]},
-    {"id": "sling_part", "name": "a thing for the sling", "model": "sling_part", "spots": [{"place": {"in": "keep", "at": [-76, 32, -168]}}, {"place": {"in": "keep", "at": [-70, 32, -168]}}, {"place": {"in": "keep", "at": [-73, 32, -170]}}]}
+    {"id": "sling_part", "name": "a thing for the sling", "model": "sling_part", "spots": [{"place": {"in": "keep", "at": [-76, 32, -168]}}, {"place": {"in": "keep", "at": [-70, 32, -168]}}, {"place": {"in": "keep", "at": [-73, 32, -170]}}]},
+    {"id": "paint_pots", "name": "a pot of paint", "model": "paint_pots", "spots": [{"place": {"in": "scene", "at": [18.5, 1, 10.5]}}, {"place": {"in": "scene", "at": [26.5, 1, 10.5]}}, {"place": {"in": "scene", "at": [28.5, 1, 36.5]}}]},
+    {"id": "milk", "name": "a small cup of milk", "model": "cups_of_milk", "spots": [{"place": {"in": "scene", "at": [15.5, 8, 39.5]}}, {"place": {"in": "scene", "at": [20.5, 8, 39.5]}}]}
   ],
   "talks": [
     {"id": "brazier_after", "lines": [
@@ -97,7 +99,7 @@
     {"id": "toy_box", "kind": "find", "objective": "Find 3 things to make a sling.", "icon": "sling_parts", "marker": {"in": "keep", "at": [-73, 32, -162]}, "before": "toy_box_before", "hints": {"nudge": "Somewhere in there is a very long shoelace.", "show": "The bear has the button. Give it a hug!"}, "find": {"prop": "sling_part", "count": 3}},
     {"id": "splat", "kind": "scene", "objective": "Splat 5 bloom spitters with mud.", "icon": "splat", "marker": {"in": "keep", "at": [-73, 32, -158]}, "says": [{"talk": "splat_after", "on": "count", "n": 4}], "hints": {"nudge": "Press one, look at a spitter, then click.", "show": "Put the gold circle on that one and click!"}, "lend": "sling", "scene": {"id": "splat_game", "foes": [{"kind": "bloom_spitter", "count": 5, "friends": 1}], "hit": {"weapon": "sling", "skill": 1}}},
     {"id": "worst_player", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "giant_child", "after": "worst_player_after", "hints": {"nudge": "It wants to tell you a secret.", "show": "Go back to the brazier and press the key."}, "talk": {"who": "giant_child", "talk": "worst_player_talk"}},
-    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "seat_after", "hints": {"nudge": "Here come big feet!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [20.5, 11, 43.5]}, {"in": "scene", "at": [20.5, 11, 43.5]}, {"in": "scene", "at": [20.5, 11, 43.5]}], "after": "seat_after", "hints": {"nudge": "Here come big feet!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
   "rewards": {"xp": 250, "weapon": "sling", "keepsake": "night_light", "seats": ["giant_child"]},
   "memories": [

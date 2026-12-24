@@ -157,7 +157,8 @@ How the parts for talk and people work (`internal/quest/more_people.go`,
   there, `follows` has them walk behind that keeper, `gone` hides them. `wakes`
   says that this step wakes them, and not their brazier. `finds` is for a `go`
   step: once its answer is shown they come to the keeper, and the step is done.
-  With `prop` in place of `who` it is a thing of the quest that walks.
+  With `prop` in place of `who` it is a thing of the quest that walks. `yaw`
+  is the way they face there, in degrees: 0 is east, 90 south.
 - **`carry.round`** gives those the thing goes to before `to`, in order. Who is
   not awake for this keeper is left out, but for the last one. The keeper walks
   up to each. The objective counts them. `says` `on` `given` is what each says.
@@ -281,7 +282,7 @@ in `internal/server/testdata/quests` has every one of them.
 - **Two places at once** (`defeat.also`): the foes are shared out over them, and each place has a mark.
 - **Covered, and not harmed** (`scene.hit`): no blow takes any health. Each foe counts once, as that skill lands on it, stands there for 2.5 seconds
   and trots off. After the answer was shown any blow will do.
-- **An `order` that `keeps`** loses nothing to a wrong one: what was right stays, and the next right one is asked for again from there. Its `foes` come up between two right ones and hold on to the
+- **An `order` that `keeps`** loses nothing to a wrong one: what was right stays, and the next right one is asked for again from there. Only that one has the mark, from the start. Its `foes` come up between two right ones and hold on to the
   things until they are calm.
 - **Each their own** (`own`): what a friend does does not count for the others.
 - **The whole server** (`tell_all`): every keeper who is on gets `QuestTold` once for a party. Who joins later is told without a time: they
@@ -353,14 +354,21 @@ between the places the server tells. A part may say more:
 
 And a model: `word`, what the key says before the thing's name ("Knock on");
 `held` with `behind`, for what slides after its keeper on a rope; `within`,
-with an empty `here`, for a part of another thing. What is `worn` is round the
+with an empty `here`, for a part of another thing; `beasts`, one creature of
+`models/creatures` for each spot, for a parade (quest 9,
+`cmd/emberkeep/quest_march.go`): with each press of a step with a `beat` one
+more comes, all of them walk behind the keeper of a step whose `people` has
+them `follows`, and at each flag they bow. What is `worn` is round the
 keeper's feet and hops, what is in the `arms` lies in them.
 
 - A piece's front faces south. A keeper who enters `lesson_ground` looks
   north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
 - Stand a piece on the ground. Sunk into it, it gets no light and is black.
 - A prop that no step uses only stands there. Its model has `"scenery": true`,
-  or the checker asks whether a step forgot it.
+  or the checker asks whether a step forgot it. A spot of it in a `scene` is in
+  the set piece of every step that has one, so its parts say `from` and `until`.
+- Never put a thing `near` a giant: it stands inside them. Give it its own place
+  beside them. `near` is for where something is brought to.
 
 A step's `icon` is a picture `art/quest/<icon>_48.png`
 ([the icons](quests/early-props.md)); without one a plain shape is drawn.
@@ -375,7 +383,9 @@ that did it and the count that goes up. See [Sound](audio.md#quests).
 
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
 figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
-have one, `place` (where they are when no quest moves them) and `voice`.
+have one, `place` (where they are when no quest moves them) and `voice`. Optional
+`yaw`: the way they face there, in degrees (0 is east, 90 south), so that a
+giant looks at who comes.
 Optional `rest`: `sit` or `kneel`, how they are at their place where the room is
 low (the Cook, the Stargazer). Optional `carved`: they are a part of the Keep (the
 two gate guardians), so they are there to talk to and no body is drawn. Someone
@@ -549,7 +559,8 @@ whether a quest is fun.
 the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
 step, and `scene_tour.json`, which has turns, covering, doors, stairs and steps in any order (`scene.go`). `TestRobotsFinishEveryQuest` plays the game's own quests on the
-real rules. It also guesses how long a new reader takes alone, and fails when
+real rules, and `household_test.go` plays quests 7 to 11 over a game that is closed and opened from its save (`Config.Again`) and with a friend who leaves
+for good (`Config.Gone`). It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
 

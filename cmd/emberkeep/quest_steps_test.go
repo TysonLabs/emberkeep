@@ -290,7 +290,7 @@ func TestHowAThingIsCarried(t *testing.T) {
 	if _, b, _ := g.questParts(g.quests.props[questThing{"one_boot", "giant_boot", 1}]); len(b) != 1 || b[0].name != "quest_boot_hop" {
 		t.Errorf("from behind they wear %+v", b)
 	}
-	if g, b := held("until_a_spoon", "big_iron", "big_iron"); len(b) != 1 || math.Abs(g.player.Pos[0]-b[0].at[0]-ropeLong) > 0.1 {
+	if g, b := held("until_a_spoon", "big_iron", "big_iron"); len(b) != 2 || b[1].name != "quest_order_slip" || math.Abs(g.player.Pos[0]-b[0].at[0]-ropeLong) > 0.1 {
 		t.Errorf("on the rope: %+v behind %v", b, g.player.Pos)
 	}
 }

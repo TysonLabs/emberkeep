@@ -2,8 +2,8 @@
 
 <!-- Written by "go run ./cmd/questart". Change cmd/questart, not this file. -->
 
-The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: 271 pieces of 3 cm voxels in
-`data/pieces`, 59 models that are too large or too round for a piece in `models/props`, and 136 icons in `cmd/emberkeep/art/quest`. They are
+The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: 273 pieces of 3 cm voxels in
+`data/pieces`, 60 models that are too large or too round for a piece in `models/props`, and 136 icons in `cmd/emberkeep/art/quest`. They are
 drawn by code. Those of quests 7 to 17 are in the game: `data/questprops` says where each is used.
 
 - A prop's `model` in a quest file ([Quests](../quests.md)) can be a name from this table. Every one starts with `quest_`.
@@ -97,6 +97,7 @@ the weapons.
 | `quest_note_folded` | The note folded, to carry | 28 x 20 x 5 | 14, 10, 2 | 65 | 42 |
 | `quest_ink_pot` | The ink pot and a goose quill | 19 x 31 x 14 | 9, 0, 7 | 158 | 79 |
 | `quest_war_drum` | The square drum, with a letter tucked under its cords | 44 x 30 x 45 | 22, 0, 22 | 346 | 157 |
+| `quest_drum_square` | The gold square on the grass of the parade ground: drum when the ring meets it | 40 x 3 x 40 | 20, 0, 20 | 101 | 75 |
 | `quest_letter_sealed` | The letter under the cords, sealed for three hundred years | 26 x 18 x 5 | 13, 9, 2 | 138 | 42 |
 | `quest_letter_captain` | The letter open: a giant sitting down, a bowl of soup, and a small flame for a name | 34 x 40 x 3 | 17, 20, 1 | 115 | 6 |
 | `quest_guard_log` | The guard log on its chain, open at the night the dragon came | 46 x 58 x 6 | 23, 0, 0 | 203 | 65 |
@@ -143,7 +144,7 @@ the weapons.
 | `quest_song_card_all` | The song card, with all three | 44 x 20 x 5 | 22, 0, 0 | 176 | 40 |
 | `quest_book_pressed_note` | A very flat book, with the blue note pressed in it like a flower | 52 x 4 x 30 | 26, 0, 15 | 123 | 16 |
 | `quest_mister_cheese` | Mister Cheese, the Giant Child's rag mouse | 20 x 30 x 13 | 10, 0, 6 | 548 | 279 |
-| `quest_mister_cheese_asleep` | Mister Cheese asleep in a hammock, under a very small blanket made of a sock | 64 x 27 x 18 | 32, 26, 9 | model | - |
+| `quest_mister_cheese_asleep` | Mister Cheese asleep in a hammock, under a very small blanket made of a sock, with a night light | 64 x 35 x 18 | 32, 34, 9 | model | - |
 | `quest_bell_great` | The Spire's great bell | 84 x 81 x 84 | 42, 80, 42 | model | - |
 | `quest_bell_clapper` | Its clapper, bare | 24 x 64 x 24 | 12, 62, 12 | 222 | 222 |
 | `quest_bell_clapper_sock` | Its clapper in the knitted sock that made it say fwump | 30 x 64 x 40 | 15, 63, 20 | model | - |
@@ -151,6 +152,8 @@ the weapons.
 | `quest_bell_rope_square` | The bell rope with the square: low, a blue square | 14 x 64 x 10 | 7, 63, 5 | 252 | 159 |
 | `quest_bell_rope_circle` | The bell rope with the circle: middle, a white circle | 18 x 64 x 10 | 9, 63, 5 | 298 | 200 |
 | `quest_bell_rope_star` | The bell rope with the star: high, a gold star | 18 x 64 x 10 | 9, 63, 5 | 341 | 206 |
+| `quest_spire_rope` | Eight blocks of the bell's rope, as thick as a tree. One stands on the next | 16 x 64 x 16 | 8, 0, 8 | model, 8 to a block | - |
+| `quest_nap_corner` | Where the creatures of the Spire sleep: three pillows and a blanket | 52 x 16 x 38 | 26, 0, 18 | 252 | 210 |
 | `quest_sign_asleep` | The creatures' sign on each landing: a sleeping moon | 24 x 28 x 4 | 12, 27, 2 | 183 | 59 |
 | `quest_house_bell` | A reward: three small bells for a house, which ring the three notes | 48 x 34 x 12 | 24, 32, 6 | 368 | 280 |
 

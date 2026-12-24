@@ -208,6 +208,7 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 	}
 	if m.Place != nil {
 		if c, ok := find(nil, "", *m.Place); ok {
+			c.yaw = m.Yaw * math.Pi / 180
 			return c, true
 		}
 	}

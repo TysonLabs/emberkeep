@@ -26,7 +26,9 @@
     {"id": "crown_shelf", "name": "the crown shelf", "model": "shelf_crown", "spots": [{"place": {"in": "keep", "at": [-146, 0, -94]}}]},
     {"id": "cat_shelf", "name": "the cat shelf", "model": "shelf_cat", "spots": [{"place": {"in": "keep", "at": [-143, 0, -94]}}]},
     {"id": "gold_lock", "name": "the gold lock", "model": "lock_gold", "keep": "lock", "spots": [{"place": {"in": "keep", "at": [-115, 0, -172]}}]},
-    {"id": "glowing_book", "name": "the book that glows", "model": "book_egg_care", "spots": [{"place": {"in": "keep", "id": "locked_stacks"}}]}
+    {"id": "glowing_book", "name": "the book that glows", "model": "book_egg_care", "spots": [{"place": {"in": "keep", "id": "locked_stacks"}}]},
+    {"id": "weeding_book", "name": "Weeding for Beginners", "model": "book_weeding", "spots": [{"place": {"in": "keep", "at": [-140, 0, -98]}}]},
+    {"id": "shh_sign", "name": "the small sign", "model": "sign_shh", "spots": [{"place": {"in": "scene", "at": [29.5, 8, 30]}}]}
   ],
   "talks": [
     {"id": "key_before", "lines": [
@@ -106,7 +108,7 @@
     {"id": "stacks", "kind": "use", "objective": "Open the gold lock with your key.", "icon": "lock_gold", "before": "stacks_before", "hints": {"nudge": "The iron bars in the big round tower. That is our lock!", "show": "Stand at the bars and press the key."}, "use": {"prop": "gold_lock", "count": 1}},
     {"id": "egg_book", "kind": "find", "objective": "Look at the book that glows.", "icon": "book_glowing", "after": "egg_book_after", "hints": {"nudge": "One of these books is shining at us.", "show": "Press the key at the shining book."}, "find": {"prop": "glowing_book", "count": 1}},
     {"id": "on_time", "kind": "talk", "objective": "Show the book to the Librarian.", "icon": "librarian", "after": "on_time_after", "hints": {"nudge": "The tall one will want to see that burnt corner.", "show": "Walk back to the tall one and press the key."}, "talk": {"who": "librarian", "talk": "on_time_talk"}},
-    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "seat_after", "hints": {"nudge": "Watch the doors. Quietly.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [26.5, 11, 27.5]}, {"in": "scene", "at": [26.5, 11, 27.5]}, {"in": "scene", "at": [26.5, 11, 27.5]}], "after": "seat_after", "hints": {"nudge": "Watch the doors. Quietly.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
   "rewards": {"xp": 200, "weapon": "frost_staff", "opens": ["map_librarians_key"], "seats": ["librarian"]},
   "memories": [

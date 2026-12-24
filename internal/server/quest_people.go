@@ -108,6 +108,7 @@ func (s *Server) personAt(p *player, v questView, who string, find func(*quest.Q
 			return castPlace{in: w.in, pos: w.pos, yaw: w.yaw}, true, true
 		}
 		if c, ok := find(v.q, v.q.SceneOf(v.i), *o.At); ok {
+			c.yaw = o.Yaw * math.Pi / 180
 			return c, true, true
 		}
 	}

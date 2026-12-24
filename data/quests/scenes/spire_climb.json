@@ -165,7 +165,18 @@
     {"block": "lantern", "from": [6, 120, 24], "to": [6, 120, 24]},
     {"block": "lantern", "from": [41, 120, 24], "to": [41, 120, 24]},
     {"block": "lantern", "from": [24, 120, 6], "to": [24, 120, 6]},
-    {"block": "lantern", "from": [24, 120, 41], "to": [24, 120, 41]}
+    {"block": "lantern", "from": [24, 120, 41], "to": [24, 120, 41]},
+    {"block": "lantern", "from": [37, 12, 10], "to": [37, 12, 10]},
+    {"block": "lantern", "from": [37, 23, 37], "to": [37, 23, 37]},
+    {"block": "lantern", "from": [10, 31, 37], "to": [10, 31, 37]},
+    {"block": "lantern", "from": [10, 42, 10], "to": [10, 42, 10]},
+    {"block": "lantern", "from": [37, 53, 10], "to": [37, 53, 10]},
+    {"block": "lantern", "from": [37, 61, 37], "to": [37, 61, 37]},
+    {"block": "lantern", "from": [10, 72, 37], "to": [10, 72, 37]},
+    {"block": "lantern", "from": [10, 83, 10], "to": [10, 83, 10]},
+    {"block": "lantern", "from": [37, 91, 10], "to": [37, 91, 10]},
+    {"block": "lantern", "from": [37, 102, 37], "to": [37, 102, 37]},
+    {"block": "lantern", "from": [10, 113, 37], "to": [10, 113, 37]}
   ],
   "start": {"at": [24.5, 1, 20.5], "yaw": 90},
   "starts": [

@@ -23,6 +23,8 @@ type Member struct {
 	// Place is where they are when no quest moves them; left out until the
 	// quest that brings them has one.
 	Place *Place `json:"place,omitempty"`
+	// Yaw is the way they face there, in degrees: 0 is east, 90 south.
+	Yaw float64 `json:"yaw,omitempty"`
 	// Voice is their voice, by its id in tools/speech; left out until they
 	// have one.
 	Voice string `json:"voice,omitempty"`

@@ -184,8 +184,10 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 			if e.Prop != prop || e.State != proto.PropHere {
 				continue
 			}
-			if o := v.s.Order; o != nil && p.q.helped && p.q.key == v.key() && o.Spots[min(len(v.e.Marks), len(o.Spots)-1)] != e.Spot {
-				continue // the answer: the next one only
+			// The answer: the next one only. One that keeps what was right shows
+			// it from the start, as its card does (quest 11).
+			if o := v.s.Order; o != nil && (o.Keeps || p.q.helped && p.q.key == v.key()) && o.Spots[min(len(v.e.Marks), len(o.Spots)-1)] != e.Spot {
+				continue
 			}
 			put(questSpot{in: p.in, at: e.Pos, reach: quest.DefaultWithin}, true)
 		}

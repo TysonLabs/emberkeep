@@ -318,6 +318,37 @@ func (k *keeper) outAndBack() error {
 	return k.fault
 }
 
+// again closes the game and opens it again (Config.Again): every keeper is
+// where they were in the quest.
+func (p *play) again() error {
+	for _, k := range p.keepers {
+		k.hear() // what was on its way
+	}
+	s, err := p.Again()
+	if err != nil {
+		return err
+	}
+	p.s = s
+	p.report.Left++
+	for _, k := range p.keepers {
+		e, _ := k.entry()
+		was := k.journal
+		if err := k.join(); err != nil {
+			return err
+		}
+		if now, _ := k.entry(); now.Step != e.Step || now.Count != e.Count || !slices.Equal(now.Marks, e.Marks) || !slices.Equal(now.Did, e.Did) || !slices.Equal(now.Choices, e.Choices) {
+			k.wrong("the game closed on %+v and opened on %+v", e, now)
+		} else if !slices.Equal(was.Memories, k.journal.Memories) || !slices.Equal(was.Opens, k.journal.Opens) {
+			k.wrong("Memories or what was opened are not the same after the game was closed")
+		}
+		if k.fault != nil {
+			return k.fault
+		}
+	}
+	p.party()
+	return nil
+}
+
 // settling is how long after a step starts the keeper leaves, in seconds:
 // the server has told them all of the step by then.
 const settling = 0.5
@@ -331,6 +362,12 @@ func (k *keeper) play() error {
 	if e.Step != k.step {
 		k.step, k.stepAt, k.outs, k.counted, k.built = e.Step, k.p.now, 0, false, false
 	}
+	if k.p.Gone == e.Step && k.n > 0 && k.n == k.p.Keepers-1 {
+		k.p.s.Leave(k.who)
+		k.p.keepers, k.p.Keepers = k.p.keepers[:k.n], k.n
+		k.p.Gone = "" // only one of them
+		return nil
+	}
 	// The last keeper leaves as a step starts, and again when some of it is
 	// done.
 	if !k.p.Stay && k.n == k.p.Keepers-1 {
@@ -340,6 +377,9 @@ func (k *keeper) play() error {
 		case k.outs == 0, !k.counted && e.Count > 0:
 			k.outs++
 			k.counted = e.Count > 0
+			if k.p.Again != nil {
+				return k.p.again()
+			}
 			return k.outAndBack()
 		}
 	}

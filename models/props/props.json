@@ -202,12 +202,12 @@
       "voxels_per_block": 16,
       "size": [
         64,
-        27,
+        35,
         18
       ],
       "anchor": [
         32,
-        26,
+        34,
         9
       ]
     },
@@ -237,6 +237,20 @@
         15,
         63,
         20
+      ]
+    },
+    {
+      "name": "quest_spire_rope",
+      "voxels_per_block": 8,
+      "size": [
+        16,
+        64,
+        16
+      ],
+      "anchor": [
+        8,
+        0,
+        8
       ]
     },
     {

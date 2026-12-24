@@ -6,6 +6,7 @@ import (
 	"testing/fstest"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -42,12 +43,31 @@ func TestTheModelsAreWhole(t *testing.T) {
 					t.Errorf("%s: %s: %s is there from step %q until step %q", q.ID, p.Model, part.Piece, part.From, part.Until)
 				}
 			}
-			// Nothing is missing at any step.
-			for n := range q.Steps {
-				for spot := range p.Spots {
-					if all, ok := models.Looks(q, p.Model, Now{Spot: spot + 1, Step: n, Nth: 1}); !ok || len(all) == 0 && !m.Within {
-						t.Errorf("%s: at step %d there is nothing of the %s, spot %d", q.ID, n+1, p.ID, spot+1)
+			if len(m.Beasts) > 0 {
+				if len(m.Beasts) != len(p.Spots) {
+					t.Errorf("%s: the %s are %d, on %d spots", q.ID, p.ID, len(m.Beasts), len(p.Spots))
+				}
+				for _, kind := range m.Beasts {
+					if creature.Named(kind) == nil {
+						t.Errorf("%s: %s: there is no creature %q", q.ID, p.ID, kind)
 					}
+				}
+				continue
+			}
+			// Nothing is missing at any step. Scenery may come and go with
+			// its steps, but each of it is there at some step.
+			for spot := range p.Spots {
+				none := 0
+				for n := range q.Steps {
+					if all, ok := models.Looks(q, p.Model, Now{Spot: spot + 1, Step: n, Nth: 1}); !ok || len(all) == 0 && !m.Within {
+						none++
+						if !m.Scenery {
+							t.Errorf("%s: at step %d there is nothing of the %s, spot %d", q.ID, n+1, p.ID, spot+1)
+						}
+					}
+				}
+				if none == len(q.Steps) {
+					t.Errorf("%s: there is never anything of the %s, spot %d", q.ID, p.ID, spot+1)
 				}
 			}
 		}

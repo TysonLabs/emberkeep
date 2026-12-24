@@ -186,6 +186,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 	if !has {
 		return nil, nil, false
 	}
+	if m := questprop.Built()[prop.Model]; m != nil && len(m.Beasts) > 0 {
+		return nil, nil, true // creatures of a parade (quest_march.go)
+	}
 	now := g.thingNow(q, p)
 	parts, ok := questprop.Built().Looks(q, prop.Model, now)
 	if !ok {

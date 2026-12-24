@@ -69,6 +69,10 @@ type Model struct {
 	// Within says that it is part of what another thing already shows, and
 	// has no look of its own: Here is empty then.
 	Within bool `json:"within,omitempty"`
+	// Beasts makes the things creatures that march for the keeper (quest 9):
+	// one kind for each spot of the prop, by its folder in models/creatures.
+	// Here is empty then too.
+	Beasts []string `json:"beasts,omitempty"`
 }
 
 // Models are the models, by their names.
@@ -113,7 +117,7 @@ func Load(files fs.FS) (Models, error) {
 			if out[id] != nil {
 				return out, fmt.Errorf("%s: there are two models %q", name, id)
 			}
-			if m == nil || (len(m.Here) == 0) != m.Within {
+			if m == nil || (len(m.Here) == 0) != (m.Within || len(m.Beasts) > 0) {
 				return out, fmt.Errorf("%s: %s: here has no piece, and it is not within another", name, id)
 			}
 			for _, p := range slices.Concat(m.Here, m.Done) {
