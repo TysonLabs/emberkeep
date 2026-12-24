@@ -2,6 +2,7 @@
 
 | Document | What it covers |
 |---|---|
+| [2.6.0 game assessment](reviews/2.6.0-game-assessment.md) | Release snapshot, playtest questions, priorities and proposed releases |
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
 | [The Keep](keep.md) | All its parts K1 to K11 are built: the giants' castle in the Heart, its scale in blocks and metres, the map of wards, towers and caverns, the reveal, the Heartfire, what is inside, how it is generated from data with authored pieces, the far view, performance limits and the build order |
 | [Fine detail](detail.md) | The contract of #459, a world with detail down to 3 cm: how detail is derived from blocks by recipes, meshed, lit, drawn by distance, made again after an edit, freed, budgeted and configured; the piece format of `data/pieces`; who owns which file. Wave 1 is built: the game draws it, and the Keep's houses stand in it |

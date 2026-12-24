@@ -112,7 +112,7 @@ Pictures taken with `-screenshot` leave the fade out.
 | Dark things fear the light | Lanterns make an area safe, so lighting your land is part of play |
 | The seasons are broken | Each season changes the land above. A dungeon keeps the climate of the elemental that rules it |
 | Winters get worse each year | The game gets harder on a clock, so players prepare all year |
-| The dragon sleeps under the peak | An early sketch: the final boss, reachable only at midwinter when the lake freezes. It needs another look, as quest 24 shows a shy parent ([open question 1](#open-questions)) |
+| The dragon sleeps under the peak | Quest 24 reveals a shy parent. Its future role remains open ([open question 1](#open-questions)) |
 
 ## Seasons and weather
 
@@ -730,7 +730,7 @@ plan of tab targeting with some ground skills.
   whoever stands in it is hit. There is no selected target.
 - **Enemies fight the same way.** A monster's attack shows its shape on the
   ground first. Reading the shape and stepping out of it is the first
-  lesson the game teaches. The dragon's breath is a cone that sweeps.
+  lesson the game teaches.
 - **Soft aim assist.** A shot goes to the place under the reticule, up,
   down or level (#505). It leans towards the enemy nearest the reticule's
   line, so a new or young player lands hits without exact aim. It never
@@ -1311,7 +1311,7 @@ Open:
 - Who plays on one server: family and friends, or strangers too?
 - Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
-- Can monsters, weather or the dragon damage a player's land?
+- Can monsters or weather damage a player's land?
 - Does anything live in the fogged land? Harmless wildlife (#387) does
   not: it lives only on placed land. Tyson's lean, 15 December 2026:
   no fighting is needed outside dungeons for now; monsters in the open
@@ -1333,9 +1333,8 @@ Open:
 
 - **Each session:** run a dungeon, bring back embers and materials, improve something.
 - **Each year:** get the keep ready before winter.
-- **The long game:** grow strong enough to cross the ice and face the dragon.
-- **After the dragon:** it returns stronger, which gives harder versions to chase.
-  This and the line above are from before quest 24, and wait for open question 1.
+- **The story** leads keepers to the dragon and a shared feast.
+- **After the feast** the dragon remains a friend. See [open question 1](#open-questions) and the [proposed roadmap](roadmap.md).
 
 ## Building
 
@@ -1427,8 +1426,7 @@ make there, are in [User interface standards](ui.md#open-decisions).
    keep its egg warm, and was too shy to ask ([The story](#the-world)). It has no
    attack, and in quest 24 nobody can wake it or be hurt. **Still open:** how
    the fire, or its warmth, comes back upstairs, when the egg hatches, what the
-   giants once went past the dragon for, and what then becomes of the final fight that
-   this document sketches. No quest promises an answer.
+   giants once went past the dragon for, and how the dragon might help the keepers after the feast. No quest promises an answer.
 2. What is the dragon's name? Its letters say only "D." What it looks like is
    built: huge, round and soft, in cream and gold ([The dragon](dragon.md)).
 3. Who lived in the valley before, and what happened to them? Decided for the Keep: the
@@ -1483,7 +1481,7 @@ make there, are in [User interface standards](ui.md#open-decisions).
     Hits carve the top 2/8 of the floor in the training grounds and
     dungeons, carves drop nothing, and they grow back (see "Shapes can
     mark the world"). Creatures' attacks carve too. Still open: whether
-    tools or the dragon chip blocks. Aiming treats a carved or chipped
+    tools chip blocks. Aiming treats a carved or chipped
     block as whole. Movement does not (owner, 18 December 2026): a body
     walks at the height of the small cubes that are left.
 11. How does a player earn more land, for example a second hexagon?
