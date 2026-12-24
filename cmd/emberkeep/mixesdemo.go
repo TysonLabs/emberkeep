@@ -62,7 +62,7 @@ func showMix(g *game, name string, now float64, at, chest func(d, right float64)
 	case "rolling_fire":
 		spot.At, spot.Yaw, spot.Radius, spot.Length, spot.Width, spot.Thick = at(3, -6), yaw+0.5, 0, 16, 2, 1.5
 		es = append(es, spot)
-	case "one_keeper_band":
+	case "one_keeper_band", "the_long_slide":
 		spot.At, spot.Yaw, spot.Length, spot.Width = at(2, 0), yaw, 8, 3
 		es = append(es, spot)
 	case "warm_blanket":

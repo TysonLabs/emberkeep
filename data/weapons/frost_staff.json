@@ -1,0 +1,108 @@
+{
+  "$schema_version": 3,
+  "note": "Frost Staff (docs/weapons.md; every field is in docs/skills.md). Its own parts are in internal/combat/weapon_frost_staff.go.",
+  "weapon": {
+    "id": "frost_staff",
+    "name": "Frost Staff",
+    "family": "Magic",
+    "length_blocks": 0,
+    "basic": {
+      "name": "Ice Shard",
+      "note": "Poke! A spike of ice.",
+      "clip": "frost-staff-ice-shard",
+      "harm": 11,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12}
+    },
+    "skills": [{
+      "id": "frost_path",
+      "level": 1,
+      "name": "Frost Path",
+      "note": "Paint an icy road! Friends slide, enemies slip.",
+      "clip": "frost-staff-frost-path",
+      "harm": 0,
+      "stop_s": 1,
+      "wait_s": 7,
+      "spot": {"strip": {"length_blocks": 10, "width_blocks": 3}, "first_harm": 28, "seconds": 4, "every_seconds": 0.25, "heal": 0, "haste": {"share": 1.4, "seconds": 0.5}}
+    }, {
+      "id": "cold_snap",
+      "level": 2,
+      "name": "Cold Snap",
+      "note": "Stamp once, and everyone near you freezes!",
+      "clip": "frost-staff-cold-snap",
+      "self": true,
+      "around": {"radius_blocks": 3.5},
+      "own": {"ice_blocks": {"ground": true}},
+      "harm": 8,
+      "stop_s": 2,
+      "wait_s": 12
+    }, {
+      "id": "shush",
+      "level": 4,
+      "name": "Shush!",
+      "note": "Shh! Even flying things stop.",
+      "clip": "frost-staff-shush",
+      "harm": 0,
+      "wait_s": 9,
+      "spot": {"fan": {"reach_blocks": 7, "arc_deg": 70}, "first_harm": 18, "seconds": 1.5, "every_seconds": 0.25, "heal": 0, "slow": 0.5, "shots": {"does": "stop"}}
+    }, {
+      "id": "snow_globe",
+      "level": 6,
+      "name": "Snow Globe",
+      "note": "Shake up a snowstorm in a bubble!",
+      "clip": "frost-staff-snow-globe",
+      "harm": 3,
+      "wait_s": 11,
+      "spot": {"range_blocks": 16, "radius_blocks": 3.5, "seconds": 5, "every_seconds": 0.5, "heal": 0, "slow": 0.5}
+    }, {
+      "id": "overdue",
+      "level": 8,
+      "name": "Overdue",
+      "note": "Stamp! Three... two... one... time's up!",
+      "clip": "frost-staff-overdue",
+      "harm": 55,
+      "wait_s": 16,
+      "spot": {"range_blocks": 16, "radius_blocks": 4, "seconds": 3, "every_seconds": 3, "heal": 0},
+      "own": {"overdue_stamp": {"marks": 1, "burst_blocks": 4}}
+    }],
+    "twists": [
+      [
+        {"id": "ski_jump", "skill": "frost_path", "name": "Ski Jump",
+        "line": "A ramp at the end throws you up and over!",
+        "change": {"spot": {"strip": {"length_blocks": 7}}, "own": {"ski_ramp": {"up_blocks": 2.5, "blocks": 6, "seconds": 0.6}}}},
+        {"id": "thin_ice", "skill": "frost_path", "name": "Thin Ice",
+        "line": "Crack! Enemies get stuck in it. Plop!",
+        "change": {"stop_s": 2, "own": {"ice_blocks": {}}}}
+      ],
+      [
+        {"id": "snowman", "skill": "cold_snap", "name": "Snowman",
+        "line": "Stand still! You are only a snowman.",
+        "change": {"own": {"snowman": {"hide_s": 2}}}},
+        {"id": "catching_cold", "skill": "cold_snap", "name": "Catching Cold",
+        "line": "Who bumps a frozen one freezes too!",
+        "change": {"harm": 12, "own": {"catching_cold": {"times": 3, "stop_s": 2}}}}
+      ],
+      [
+        {"id": "bookshelf", "skill": "shush", "name": "Bookshelf",
+        "line": "Your shush builds a shelf that stops shots!",
+        "change": {"spot": {"first_harm": 16}, "own": {"ice_shelf": {"ahead_blocks": 4, "width_blocks": 4, "height_blocks": 2.2, "seconds": 3}}}},
+        {"id": "indoor_voices", "skill": "shush", "name": "Indoor Voices",
+        "line": "Shh! Enemies forget how to attack.",
+        "change": {"spot": {"slow": null}, "own": {"indoor_voices": {"seconds": 3}}}}
+      ],
+      [
+        {"id": "shake_it", "skill": "snow_globe", "name": "Shake It",
+        "line": "Press again to shake the globe!",
+        "change": {"again": {"within_s": 4, "change": {"own": {"globe_shake": {"toss_blocks": 2}}}}}},
+        {"id": "roll_away", "skill": "snow_globe", "name": "Roll Away",
+        "line": "The globe rolls off with enemies inside!",
+        "change": {"harm": 7, "spot": {"radius_blocks": 2.3, "follow": {"who": "way", "blocks_s": 2}}, "own": {"globe_rolls": {"carries": 8}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "final_notice", "skill": "overdue", "name": "Final Notice",
+      "line": "The biggest stamp in the library!",
+      "change": {"clip": "frost-staff-final-notice", "spot": {"radius_blocks": 5}, "own": {"overdue_stamp": {"marks": 12, "burst_blocks": 4}}}}
+    ]
+  }
+}

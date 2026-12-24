@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 7,
+  "mix": {
+    "id": "the_long_slide",
+    "name": "The Long Slide",
+    "line": "Charge on the ice. Wheee!",
+    "first": {"weapon": "frost_staff", "skills": ["frost_path"]},
+    "second": {"weapon": "sword_shield", "skills": ["shield_charge"]},
+    "longer": 2
+  }
+}
