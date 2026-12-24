@@ -113,7 +113,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Key | First person | Flying |
 |---|---|---|
 | W A S D | Walk | Fly |
-| Space | Jump. In water, swim up | Up |
+| Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) | Up |
 | Left Shift | Dodge roll | Down |
 | Left Ctrl | Sprint | Five times faster |
 | V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |

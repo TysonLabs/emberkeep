@@ -226,7 +226,7 @@ func (s *scene) drawQuestBook(g *game, p ui.Rect) {
 	default:
 		s.drawHallPage(g, body)
 	}
-	k.Label(p.X+codexEdge, foot, "Arrow keys choose. Esc goes back. Tab closes.", ui.Small, ui.Plain, ui.TextDim)
+	k.Label(p.X+codexEdge, foot, bookKeys, ui.Small, ui.Plain, ui.TextDim)
 }
 
 // wheelTurns gives how many rows the wheel turned over a part.

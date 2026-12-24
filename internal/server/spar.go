@@ -208,6 +208,7 @@ type run struct {
 	// quest is what a run of a quest's creatures has (quest_fight.go, #462),
 	// nil for any other.
 	quest *questFight
+	peace peaceful // those who read in it (quest_peace.go, #501)
 }
 
 func (r *run) has(p *player) bool {
@@ -572,6 +573,9 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	}
 	if s.behindGiant(p, at) {
 		return false // the Old Keeper's shield (#485)
+	}
+	if s.inPeace(r, p) {
+		return false // they read (#501)
 	}
 	s.echoStopAt(p, at)                 // being hit ends an Echo (#486)
 	harm = s.armoured(p, harm)          // #323

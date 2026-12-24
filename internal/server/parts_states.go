@@ -190,7 +190,9 @@ func (p *player) hasteOf(at float64) float64 {
 
 // sees says whether the creatures of a run may pick a player: up in it,
 // and not hidden in smoke.
-func (s *Server) sees(r *run, p *player) bool { return r.up(p) && s.now >= p.parts.hiddenUntil }
+func (s *Server) sees(r *run, p *player) bool {
+	return r.up(p) && s.now >= p.parts.hiddenUntil && !s.inPeace(r, p)
+}
 
 // hushed says whether a creature stands in a spot where no enemy throws.
 func (s *Server) hushed(t *thing) bool {

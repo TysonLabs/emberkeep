@@ -35,6 +35,8 @@ func (g *game) closeReward() {
 	if q.rewardPage++; q.rewardPage < len(g.rewardPages()) {
 		return
 	}
+	// The server keeps the creatures off for as long as the pages show (#501).
+	g.tell(proto.TalkAct{Act: proto.TalkEnd, Quest: q.rewards[0].Quest})
 	q.rewards, q.rewardPage = q.rewards[1:], 0
 	if len(q.rewards) == 0 {
 		g.settle()
@@ -282,7 +284,7 @@ func (s *scene) drawQuestDone(g *game) {
 	if show.weapon.Built() && (may || g.progress.Character.Hand == show.weapon) {
 		// Beside each other: the new weapon in hand, and on.
 		b := ui.Rect{X: r.X + 32, Y: button.Y, W: 220, H: button.H}
-		button.X = r.X + r.W - 32 - 72 - button.W
+		button.X = r.X + r.W - 32 - 76 - button.W
 		if may {
 			if k.ButtonArt(b, "Hold it now", ui.Heading, ui.Primary, true, 0, nil) {
 				g.holdReward()
@@ -297,7 +299,7 @@ func (s *scene) drawQuestDone(g *game) {
 		word = "And there is more!"
 	}
 	used := k.ButtonArt(button, word, ui.Heading, ui.Positive, true, 0, nil)
-	k.KeyCap(button.X+button.W+12, button.Y+(button.H-24)/2, "Enter")
+	k.KeyCap(button.X+button.W+12, button.Y+(button.H-24)/2, "Space")
 	if used {
 		g.closeReward()
 	}
