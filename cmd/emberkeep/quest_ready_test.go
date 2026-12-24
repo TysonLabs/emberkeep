@@ -164,6 +164,7 @@ func TestThePinIsOverTheRightOne(t *testing.T) {
 	j := (quest.Journal{}).With(quest.Entry{ID: "better_together", Step: "large"})
 	j.Following = "better_together"
 	g.questHears(proto.Journal{Journal: j})
+	g.at.realm, g.at.scene = proto.Scene, "bramble_ground" // where the step is
 	at := [3]float64{2, 8, 6}
 	g.folk = append(g.folk, castSpot{Key: "old_keeper", Who: "old_keeper", At: at, Rest: "stand"})
 	g.giant.said = &proto.OldKeeper{Pos: [3]float64{at[0] - 4.5, at[1], at[2]}}
@@ -186,8 +187,8 @@ func TestThePartyBanner(t *testing.T) {
 		t.Errorf("a sword and a censer are %v", has)
 	}
 	for _, id := range quest.Lasting {
-		if id != partyBanner {
-			t.Errorf("the game shows nothing of %q", id)
+		if w, ok := opensWords[id]; !ok || w[0] == "" || w[1] == "" {
+			t.Errorf("the end of a quest says nothing of %q", id)
 		}
 	}
 	for _, art := range bannerSigns {

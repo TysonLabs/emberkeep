@@ -116,6 +116,10 @@ func TestNobodyStartsAtAGiantsBoots(t *testing.T) {
 					continue
 				}
 				if m.Place != nil && m.Place.In == quest.InKeep && m.Place.At != nil && giant(m.ID) {
+					// Nor one who holds what the step finds, as a bell's note.
+					if s.Find != nil && math.Hypot(at.At[0]-m.Place.At[0], at.At[2]-m.Place.At[2]) < 8 {
+						continue
+					}
 					away(q.ID+", step "+s.ID+", with "+m.ID, *at.At, *m.Place.At)
 				}
 			}
