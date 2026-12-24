@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_banner_mark_plus",
+  "size": [9, 9, 1],
+  "anchor": [4, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#9ad8ff", "glow": true},
+    {"key": "b", "colour": "#2b7bb9"}
+  ],
+  "layers": [
+    [
+      "...bbb..."
+    ],
+    [
+      "...bab..."
+    ],
+    [
+      "...bab..."
+    ],
+    [
+      "bbbbabbbb"
+    ],
+    [
+      "baaaaaaab"
+    ],
+    [
+      "bbbbabbbb"
+    ],
+    [
+      "...bab..."
+    ],
+    [
+      "...bab..."
+    ],
+    [
+      "...bbb..."
+    ]
+  ]
+}

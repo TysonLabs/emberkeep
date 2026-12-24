@@ -1,0 +1,51 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_butterfly",
+  "size": [17, 12, 1],
+  "anchor": [8, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff4dc"},
+    {"key": "b", "colour": "#86b4f4"},
+    {"key": "c", "colour": "#d9a441"},
+    {"key": "d", "colour": "#3a2c24"}
+  ],
+  "layers": [
+    [
+      "........d........"
+    ],
+    [
+      "..dddd.ddd.dddd.."
+    ],
+    [
+      ".dbbbbdddddbbbbd."
+    ],
+    [
+      ".dbbbbcdddcbbbbd."
+    ],
+    [
+      ".dbbdccdddccdbbd."
+    ],
+    [
+      "..ddcccdddcccdd.."
+    ],
+    [
+      ".dcccccdddcccccd."
+    ],
+    [
+      "dccaccd.d.dccaccd"
+    ],
+    [
+      "dccccd.d.d.dccccd"
+    ],
+    [
+      "dcccd.d...d.dcccd"
+    ],
+    [
+      ".ddd.d.....d.ddd."
+    ],
+    [
+      "....d.......d...."
+    ]
+  ]
+}
