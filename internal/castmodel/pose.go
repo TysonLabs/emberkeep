@@ -66,6 +66,7 @@ type Pose struct {
 	Glow  float64  // 1 as it is
 	Eyes  string
 	Mouth string
+	Holds []string // what it carries, when it has that with it
 	// Eye is the middle of the eyes.
 	Eye [3]float64
 }
@@ -73,7 +74,7 @@ type Pose struct {
 // Shows says whether a part shows in this pose, by its Show. The extras are
 // the caller's choice.
 func (p *Pose) Shows(show string) bool {
-	return show == "" || show == p.Eyes || show == p.Mouth
+	return show == "" || show == p.Eyes || show == p.Mouth || slices.Contains(p.Holds, show)
 }
 
 // what a track moves
@@ -499,9 +500,17 @@ func (a *Actor) gazeWanted() (yaw, nod float64) {
 	return min(max(yaw, -s.Turn), s.Turn), min(max(nod, -s.Nod), s.Nod)
 }
 
+// putsBy is how far a figure has come into Ease when it puts by what it
+// carries.
+const putsBy = 0.15
+
 // Pose gives the body as it is now.
 func (a *Actor) Pose() Pose {
 	l := a.local()
 	b := a.put(&l, true)
-	return Pose{Bones: b, Glow: l.glow, Eyes: l.eyes, Mouth: l.mouth, Eye: b[a.Figure.Bones.index[a.Figure.Bones.Gaze]].To(a.eyeFrom())}
+	holds := a.Figure.Carries
+	if a.to.ID == Ease && a.share > putsBy {
+		holds = nil
+	}
+	return Pose{Holds: holds, Bones: b, Glow: l.glow, Eyes: l.eyes, Mouth: l.mouth, Eye: b[a.Figure.Bones.index[a.Figure.Bones.Gaze]].To(a.eyeFrom())}
 }

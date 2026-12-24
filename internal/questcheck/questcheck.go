@@ -308,6 +308,9 @@ func (c *checker) names() {
 	built("rewards.weapon", q.Rewards.Weapon)
 	c.in("rewards.keepsake", "keepsake", q.Rewards.Keepsake, k.Keepsakes)
 	c.in("icon", "icon", q.Icon, k.Icons)
+	if q.IconDone != "" {
+		c.in("icon_done", "icon", q.IconDone, k.Icons)
+	}
 	for i, id := range q.Rewards.Opens {
 		c.in(fmt.Sprintf("rewards.opens[%d]", i+1), "lasting thing", id, k.Opens)
 	}

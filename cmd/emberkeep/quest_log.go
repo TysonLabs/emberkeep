@@ -319,7 +319,7 @@ func (s *scene) questRow(g *game, r ui.Rect, q *quest.Quest, chosen bool) bool {
 	if st.state == questNotYet {
 		alpha, ink = 0.5, ui.TextDim
 	}
-	s.drawQuestArt(g, q.Icon, "scroll", r.X+8, r.Y+6, 28, alpha)
+	s.drawQuestArt(g, q.Picture(st.state == questDone), "scroll", r.X+8, r.Y+6, 28, alpha)
 	word := questStateWords[st.state]
 	if g.quests.journal.Following == q.ID && st.state == questStarted {
 		word = "Following"
@@ -456,7 +456,7 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 	}
 }
 
-// rewardLine gives what a quest gives, in a line.
+// rewardLine gives what a quest that is not done gives, in a line.
 func rewardLine(w quest.Rewards) string {
 	words := ""
 	add := func(s string) {
@@ -472,7 +472,10 @@ func rewardLine(w quest.Rewards) string {
 		}
 		add("The " + name)
 	}
-	if w.Keepsake != "" {
+	switch {
+	case w.Keepsake != "" && w.Surprise:
+		add("A surprise")
+	case w.Keepsake != "":
 		add(keepsakeName(w.Keepsake))
 	}
 	if w.XP > 0 {

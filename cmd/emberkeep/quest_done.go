@@ -146,10 +146,10 @@ func (g *game) rewardsOf(e proto.QuestReward, q *quest.Quest) (out []rewardShown
 	}
 	for _, id := range q.Rewards.Opens {
 		name, does := rewardOpens(id) // quest_lasting.go
-		out = append(out, rewardShown{name: name, does: does, art: questPicture(opensArt(id), q.Icon), weapon: progress.NoWeapon})
+		out = append(out, rewardShown{name: name, does: does, art: questPicture(opensArt(id), q.Picture(true)), weapon: progress.NoWeapon})
 	}
 	if len(out) == 0 {
-		out = append(out, rewardShown{name: "Well done!", does: "You helped, and that is the best part.", art: questPicture(q.Icon, "gift"), weapon: progress.NoWeapon})
+		out = append(out, rewardShown{name: "Well done!", does: "You helped, and that is the best part.", art: questPicture(q.Picture(true), "gift"), weapon: progress.NoWeapon})
 	}
 	return out
 }

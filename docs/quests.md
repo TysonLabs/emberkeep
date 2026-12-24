@@ -39,13 +39,14 @@ Two whole examples, which the tests read, are in
 | `chapter` | `lessons`, `household`, `odd_jobs`, `room` or `warm_thing` |
 | `order` | Its place in its chapter in the quest log, from 1; no two alike |
 | `giver` | Who gives it, by their id in the cast |
-| `icon` | Its picture, by an id |
+| `icon` | Its picture, by an id. The book shows it from the first day, so it tells nothing of the end |
+| `icon_done` | Optional. Its picture once it is done, when that would tell the end: the egg of quest 24 |
 | `needs` | What comes first: `quests` done, `any` of these (2 or more) done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
 | `props` | Its things: `id`, `name`, `model` and `spots`. The id may not end in `_` and a number |
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
 | `leads_to` | Optional. The quest its keeper is on as soon as this one is done, if they followed it. That quest must need this one |
-| `rewards` | `xp` (little: all quests share [one budget](balance.md#quests-and-xp)), and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
+| `rewards` | `xp` (little: all quests share [one budget](balance.md#quests-and-xp)), and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `surprise` (true: until the quest is done the book says "A surprise" in place of the keepsake's name), `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
 | `memories` | 1 to 3 Memories: `id`, `name`, `text` |
 
 A prop's **spot** has a `place` and, if it does something, `does`:
@@ -163,7 +164,8 @@ Quests 7 to 17 use these, and the engine does them all:
 |---|---|---|
 | A step | `says` | Talks in the middle of it: `talk`, and `on` `wrong`, `count` (with `n`), `thing` (with `prop`, `spot`) or `given` (with `who`) |
 | | `people` | Who (`who`), or which prop that walks (`prop`), is `at` another place, `follows` the keeper, or is `gone`, while it lasts |
-| | `look` | Up to 4 places the camera looks at as it starts |
+| | `look` | Up to 4 places the camera looks at as it starts. In a scene that is only to be seen they have the gold mark, when nobody comes |
+| | `look_after`, `look_for` | Seconds into the step before it looks, and seconds for each place in place of 2.2; both at most 20 |
 | | `picture` | An icon that hangs in the corner of the screen |
 | | `own`, `any_order`, `tell_all` | Each friend does their own; steps in a row with one name are done in any order; the whole server hears of it |
 | A line | `wait`, `cue`, `picture` | Seconds before it, a sound event with it, a small icon at the screen's edge |
@@ -193,9 +195,10 @@ How the parts for talk and people work (`internal/quest/more_people.go`,
   shows for 4 seconds, 0.8 seconds into the pause: first nothing, then the crash.
 - **From far off.** When who speaks is more than 48 blocks away, "from far off"
   stands beside their name. Nothing in the file says so.
-- **`look`** turns the camera to each place for 2.2 seconds and back: as the
+- **`look`** turns the camera to each place for 2.2 seconds (or `look_for`) and back: as the
   talk opens in a `talk` or `choose` step, else as the step starts. Whoever
-  walks away has seen enough. With Reduced motion it is a cut.
+  walks away has seen enough. With Reduced motion it is a cut. The dragon hums for 7.5 seconds
+  before its arms begin to open, and they take 4.2: so that look has `look_after` 7 and `look_for` 6.5.
 - **An answer's `if`** hides it from who has not done that quest. Everyone must
   be left with 2. The server tells the friends on the quest what each answered
   (`TalkAnswered`), and the game shows the answers side by side.
@@ -373,7 +376,7 @@ in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, 
 | `high_lantern` | Two lanterns, at the foot of the great stair and on the wall-walk over the middle gate (`quest.HighLanterns`). The use key at one goes to the other. Only who has it sees them (`quest_high_lantern.go`) |
 | `true_page` | A page of the Codex, "The dragon and the fire", with the old line crossed out |
 | `own_seat` | A chair at the head of the Great Hall with a cushion in the keeper's colours. Everybody on the server sees it, at supper and by day, also while its keeper is away |
-| `supper_any_time` | "Go up to supper" at the stair lantern: the hall with all who were helped, and with friends of the party who are up there. "Go home" is at its doors |
+| `supper_any_time` | "Go up to supper" at the stair lantern: the hall with all who were helped, and with friends of the party who are up there. "Go home" is at its doors. Who follows a quest whose step is in that hall is in the step as soon as they do, and stays where they stand |
 
 A `weapon` is locked until the quest is done: the server refuses it. Then its type is unlocked for good, a first piece is in the pack, and the end of
 the quest shows it and what it does (`TestAQuestUnlocksItsWeapon`).

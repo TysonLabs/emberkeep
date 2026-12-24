@@ -219,10 +219,19 @@ func (s *Server) goToSupper(p *player) bool {
 }
 
 // supping says whether a keeper is up at supper, and keeps them in the hall.
-// They go home as from any set piece.
+// They go home as from any set piece. Who follows a quest whose step is there is
+// in that step's scene instead.
 func (s *Server) supping(p *player) bool {
 	c := p.q.scene
 	if c == nil || !c.supper {
+		return false
+	}
+	if v, ok := s.current(p); ok && v.q.SceneOf(v.i) == c.id && len(p.q.talks) == 0 {
+		// The step they follow is in this very hall: it goes on, and they stay
+		// where they stand.
+		at, yaw := p.pos, p.yaw
+		s.enterScene(p, v, c.id)
+		s.putIn(p, p.q.scene, at, yaw)
 		return false
 	}
 	p.q.key, p.q.walk = "", nil

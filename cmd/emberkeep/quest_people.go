@@ -26,14 +26,17 @@ type questPeople struct {
 	edge     string
 	edgeLeft float64
 	// looked is the step whose places the camera looked at, look where they
-	// are, lookAge how long it has looked, and lookFrom where the keeper
-	// stood.
-	looked   string
-	look     [][3]float64
-	lookAge  float64
-	lookFrom [3]float64
-	answers  []friendAnswer
-	glides   map[questThing]glide
+	// are, lookEach how long it looks at each, lookAge how long it has looked,
+	// and lookFrom where the keeper stood. lookStep is the step they are on,
+	// and lookStepAge how long.
+	looked, lookStep string
+	lookStepAge      float64
+	lookEach         float64
+	look             [][3]float64
+	lookAge          float64
+	lookFrom         [3]float64
+	answers          []friendAnswer
+	glides           map[questThing]glide
 }
 
 // friendAnswer is what a keeper on the same quest answered in a talk.
@@ -51,8 +54,8 @@ const (
 	edgeTime = 4.0
 	// farVoice is from how far a voice is one from far off, in blocks.
 	farVoice = 48.0
-	// lookEach is how long the camera looks at each place, and lookTurn how
-	// long it takes to turn there and back.
+	// lookEach is how long the camera looks at each place when the step does
+	// not say, and lookTurn how long it takes to turn there and back.
 	lookEach, lookTurn = 2.2, 0.6
 	// answersFor is how long the answers of the friends show after the last.
 	answersFor = 8.0
@@ -131,18 +134,25 @@ func (g *game) passPeople(dt float64) {
 // has seen enough.
 func (g *game) passLook(dt float64) {
 	p := &g.quests.people
+	o, ok := g.objective()
+	step := ""
+	if ok {
+		step = o.quest.ID + " " + o.step.ID
+	}
+	if p.lookStep != step {
+		p.lookStep, p.lookStepAge = step, 0
+	}
+	p.lookStepAge += dt
 	if len(p.look) > 0 {
 		p.lookAge += dt
-		if p.lookAge >= float64(len(p.look))*lookEach || dist3(p.lookFrom, g.player.Pos) > 1 {
+		if p.lookAge >= float64(len(p.look))*p.lookEach || dist3(p.lookFrom, g.player.Pos) > 1 {
 			p.look = nil
 		}
 		return
 	}
-	o, ok := g.objective()
-	if !ok || len(o.step.Look) == 0 || g.quests.doneLeft > 0 || g.busy() {
+	if !ok || len(o.step.Look) == 0 || p.lookStepAge < o.step.LookAfter || g.quests.doneLeft > 0 || g.busy() {
 		return
 	}
-	step := o.quest.ID + " " + o.step.ID
 	if p.looked == step {
 		return
 	}
@@ -157,6 +167,9 @@ func (g *game) passLook(dt float64) {
 	}
 	if len(at) > 0 { // else they are not in that world yet
 		p.looked, p.look, p.lookAge, p.lookFrom = step, at, 0, g.player.Pos
+		if p.lookEach = o.step.LookFor; p.lookEach == 0 {
+			p.lookEach = lookEach
+		}
 	}
 }
 
@@ -209,9 +222,9 @@ func (g *game) questCamera(cam flycam.Camera) flycam.Camera {
 	}
 	for i, at := range p.look {
 		y, x := to(at)
-		towards(y, x, eased((p.lookAge-float64(i)*lookEach)/turn))
+		towards(y, x, eased((p.lookAge-float64(i)*p.lookEach)/turn))
 	}
-	towards(float64(cam.Yaw), float64(cam.Pitch), eased((p.lookAge-float64(n)*lookEach+turn)/turn))
+	towards(float64(cam.Yaw), float64(cam.Pitch), eased((p.lookAge-float64(n)*p.lookEach+turn)/turn))
 	cam.Yaw = float32(yaw)
 	cam.Look(0, float32(pitch)-cam.Pitch)
 	return cam

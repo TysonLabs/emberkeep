@@ -2305,7 +2305,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   - *Quests:* the quests by chapter. Each is Done (tick), Following or Started
     (arrow), Ready (star) or Not yet (lock): a shape and a word, not only a
     colour. The chosen one says who it is for, what to do now, how many steps
-    are done and what it gives; one that is not yet open says plainly what is
+    are done and what it gives ("A surprise" where the name would tell the end); one that is not yet open says plainly what is
     missing, for example: First do "The Sleepy Garden". Start and Follow are its
     button. One quest is followed.
   - *The story so far:* the Memories in the order of the story, two beside

@@ -188,3 +188,59 @@ func TestTheFeastHasEverybodyAndEverything(t *testing.T) {
 		}
 	}
 }
+
+// The gold mark is on what the dragon holds for as long as the scene plays.
+func TestTheEggHasTheMark(t *testing.T) {
+	t.Parallel()
+	s, q, rs := feastAt(t, "the_warm_thing", "light_moves", "Ann")
+	ann := rs[0]
+	settle(s, 2, ann)
+	if ann.in != proto.Scene {
+		t.Fatalf("she is in world %d", ann.in)
+	}
+	egg, _ := q.Prop("egg")
+	if m := ann.marker; m.Step != "light_moves" || len(m.Marks) != 1 || flat(m.Marks[0], *egg.Spots[0].Place.At) > 1 {
+		t.Errorf("the marks are %+v", m)
+	}
+}
+
+// Who is up at supper and follows a quest whose step is in the same hall is
+// in that step: it goes on, and they stay where they stand.
+func TestAStepInTheHallGoesOnFromSupper(t *testing.T) {
+	t.Parallel()
+	s, _, rs := feastAt(t, "moved_the_moon", "", "Ann")
+	ann := rs[0]
+	settle(s, 1, ann)
+	q := s.questBook().Quest("moved_the_moon")
+	j := ann.p().journal.With(quest.Entry{ID: "seat_at_the_table", Done: true})
+	j.Opens = append(slices.Clone(j.Opens), "supper_any_time")
+	j.Following = ""
+	s.setJournal(ann.p(), j)
+	at, hall := s.supperWay(ann.p())
+	if hall == nil {
+		t.Fatal("there is no way up")
+	}
+	ann.p().pos = at.at
+	ann.ask(proto.UseLasting{ID: "supper_any_time"})
+	settle(s, 1, ann)
+	if c := ann.p().q.scene; c == nil || !c.supper {
+		t.Fatalf("she is not at supper: %+v", c)
+	}
+	step := q.Steps[len(q.Steps)-1]
+	if q.SceneOf(len(q.Steps)-1) != hall.ID {
+		t.Fatalf("%s is not in the hall", step.ID)
+	}
+	ann.p().pos[0]++
+	stood := ann.p().pos
+	j = ann.p().journal.With(quest.Entry{ID: q.ID, Step: step.ID})
+	j.Following = q.ID
+	s.setJournal(ann.p(), j)
+	settle(s, 0.5, ann)
+	if c := ann.p().q.scene; c == nil || c.supper || c.quest != q.ID {
+		t.Fatalf("she is in %+v", c)
+	}
+	if flat(ann.p().pos, stood) > 1 {
+		t.Errorf("she stood at %v, and is at %v", stood, ann.p().pos)
+	}
+	until(t, s, "the step", 60, func() bool { e, _ := ann.p().journal.Quest(q.ID); return e.Done }, ann)
+}

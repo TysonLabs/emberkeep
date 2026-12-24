@@ -190,3 +190,41 @@ func TestSupperIsOffered(t *testing.T) {
 		t.Error("the way home is not offered up there")
 	}
 }
+
+// The camera is on the egg from before the dragon's arms begin to open until a
+// while after they are open, for who played it the song and for who comes in
+// again as the scene plays.
+func TestTheCameraStaysForTheReveal(t *testing.T) {
+	const opens = 4.2 // SleepOpen's fade: how long the arms take (internal/dragon/move.go)
+	for _, song := range []bool{true, false} {
+		g := byDragon("bad_dream")
+		if g.passQuests(0.1); !song {
+			g = byDragon("light_moves")
+		}
+		g.dragonStep("light_moves")
+		var began, seen float64 // since the arms began to open, and looked at since they were open
+		looks := false
+		_, scene := g.objective()
+		if !scene {
+			t.Fatal("she is on no step")
+		}
+		for at := 0.0; at < 16; at += 0.05 {
+			g.passQuests(0.05)
+			if g.quests.dragon.move() == dragon.SleepOpen {
+				began += 0.05
+			}
+			if len(g.quests.people.look) == 0 {
+				continue
+			}
+			if !looks && song && began > 0.5 {
+				t.Errorf("the arms open for %.1f s before it looks", began)
+			}
+			if looks = true; began > opens {
+				seen += 0.05
+			}
+		}
+		if seen < 1.2 {
+			t.Errorf("with the song %v: it looks at the egg for %.1f s once it is free", song, seen)
+		}
+	}
+}

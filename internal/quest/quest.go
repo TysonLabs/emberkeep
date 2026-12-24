@@ -78,7 +78,10 @@ type Quest struct {
 	// Giver is who in the cast gives it.
 	Giver string `json:"giver"`
 	Icon  string `json:"icon"`
-	Needs Needs  `json:"needs"`
+	// IconDone is its picture once it is done, for one whose picture would
+	// tell the end of it; "" for Icon.
+	IconDone string `json:"icon_done,omitempty"`
+	Needs    Needs  `json:"needs"`
 	// Props are the things of the quest, seen by the keepers on it only.
 	Props []Prop `json:"props,omitempty"`
 	Talks []Talk `json:"talks"`
@@ -228,6 +231,9 @@ type Rewards struct {
 	Weapon string `json:"weapon,omitempty"`
 	// Keepsake is a keepsake's id (#466).
 	Keepsake string `json:"keepsake,omitempty"`
+	// Surprise says that the keepsake is not named before the quest is done:
+	// its name would tell the end of it.
+	Surprise bool `json:"surprise,omitempty"`
 	// Opens are the ids of lasting things: a shortcut, a look, a decoration.
 	Opens []string `json:"opens,omitempty"`
 	// Seats are those of the cast who take their seat in the Great Hall.
@@ -263,6 +269,10 @@ type Step struct {
 	Says   []Say    `json:"says,omitempty"`
 	People []Person `json:"people,omitempty"`
 	Look   []Place  `json:"look,omitempty"`
+	// LookAfter is how many seconds into the step the camera begins to look,
+	// and LookFor how long it looks at each place, 0 for the time any takes.
+	LookAfter float64 `json:"look_after,omitempty"`
+	LookFor   float64 `json:"look_for,omitempty"`
 	// Picture is an icon that hangs in the corner of the screen while it
 	// lasts: the house to find, the order of the ropes (more_things.go).
 	Picture string `json:"picture,omitempty"`
@@ -291,6 +301,14 @@ type Step struct {
 	Build      *Build      `json:"build,omitempty"`
 	Choose     *Choose     `json:"choose,omitempty"`
 	Scene      *Scene      `json:"scene,omitempty"`
+}
+
+// Picture gives the quest's picture for who has done it, or not yet.
+func (q *Quest) Picture(done bool) string {
+	if done && q.IconDone != "" {
+		return q.IconDone
+	}
+	return q.Icon
 }
 
 // Hints come by themselves: Nudge after 90 seconds without progress, and

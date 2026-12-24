@@ -51,6 +51,12 @@ func (q *Quest) check() error {
 	f.count("order", q.Order, 1, 99)
 	f.id("giver", q.Giver)
 	f.id("icon", q.Icon)
+	if q.IconDone != "" {
+		f.id("icon_done", q.IconDone)
+	}
+	if q.Rewards.Surprise && q.Rewards.Keepsake == "" {
+		f.bad("rewards.surprise", "it is for a keepsake")
+	}
 	if q.LeadsTo != "" {
 		f.id("leads_to", q.LeadsTo)
 	}

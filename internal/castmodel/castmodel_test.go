@@ -295,3 +295,40 @@ func BenchmarkActor(b *testing.B) {
 		_ = a.Pose()
 	}
 }
+
+// Who leans back at ease has put by what they carry, and their hands lie on
+// their knees; on their feet again they have it with them (#472).
+func TestNobodyDrumsAtEase(t *testing.T) {
+	c := shipped(t)
+	f := c.Figure("captain")
+	drum := 0
+	for _, p := range f.Sculpt() {
+		if p.Show == "drum" {
+			drum++
+		}
+	}
+	if drum != 3 {
+		t.Fatalf("the drum and its two sticks are %d parts", drum)
+	}
+	a := c.New("captain", 1)
+	for _, r := range []string{Stand, Sit, Ease, Stand} {
+		a.Rest(r, false)
+		for range 100 {
+			a.Update(0.1)
+		}
+		p := a.Pose()
+		if p.Shows("drum") != (r != Ease) {
+			t.Errorf("%s: the drum shows: %v", r, p.Shows("drum"))
+		}
+		if r != Ease {
+			continue
+		}
+		for _, side := range []string{"_l", "_r"} {
+			hand, knee := p.Bones[f.Bones.index["hand"+side]], p.Bones[f.Bones.index["shin"+side]]
+			palm := hand.To([3]float64{0, -4 / f.PerBlock, 0})
+			if d := math.Hypot(palm[0]-knee.At[0], palm[2]-knee.At[2]); d > 2 || palm[1] < knee.At[1] || palm[1] > knee.At[1]+3 {
+				t.Errorf("hand%s is at %.1f, and the knee at %.1f", side, palm, knee.At)
+			}
+		}
+	}
+}

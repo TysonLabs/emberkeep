@@ -242,6 +242,14 @@ func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
 		// Where the one who comes will be, also before they are there.
 		if c, ok := p.q.scene.stage.Comes(); ok {
 			put(questSpot{in: p.in, at: c.At, reach: quest.DefaultWithin}, true)
+			break
+		}
+		// Else what there is to look at.
+		for _, l := range v.s.Look {
+			if at, ok := s.questPlace(p, v.q, scene, l); ok {
+				at.at = s.onFloor(at.in, at.at, 6) // the camera looks over it
+				put(at, true)
+			}
 		}
 	case v.s.Build != nil:
 		place(quest.Place{In: quest.InOwnLand})

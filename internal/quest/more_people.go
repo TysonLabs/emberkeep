@@ -255,6 +255,14 @@ func (q *Quest) checkPeople(f *faults, at string, s Step) {
 		}
 	}
 	f.count(at+".look", len(s.Look), 0, 4)
+	for _, t := range [...]struct {
+		name string
+		s    float64
+	}{{".look_after", s.LookAfter}, {".look_for", s.LookFor}} {
+		if !(t.s >= 0 && t.s <= 20) || t.s > 0 && len(s.Look) == 0 {
+			f.bad(at+t.name, "%v: from 0 to 20 seconds, with a look", t.s)
+		}
+	}
 	if c := s.Carry; c != nil && len(c.Round) > 0 {
 		if c.Count != 1 {
 			f.bad(at+".carry.round", "it is for one thing that goes round")

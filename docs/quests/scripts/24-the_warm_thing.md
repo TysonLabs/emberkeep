@@ -8,7 +8,8 @@
 | Place | The Ember Root's island in the great cavern, then a way down as a scene |
 | Time | 25 minutes |
 | Main activity | Walking on tiptoe |
-| Gives | The **Egg-Warmer** (a charm), a true page in the Codex, 3 Memories |
+| Picture | `ember_root` until it is done, then `egg_blankets`: nothing in the book tells of the egg |
+| Gives | The **Egg-Warmer** (a charm; "A surprise" in the book until it is done), a true page in the Codex, 3 Memories |
 
 **The idea.** You go to see the dragon that stole the fire.
 
