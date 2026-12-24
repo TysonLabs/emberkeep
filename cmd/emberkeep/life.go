@@ -12,7 +12,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/detail/dress"
-	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
@@ -249,31 +248,19 @@ func newLife(w *world.World, l worldgen.Land, grows func(x, z int) bool) *lifeVi
 		v.partsN[name] = b.Quads()
 		v.parts[name] = lifeUpload(b)
 	}
-	v.enter(l, true)
+	v.enter(keepSiteOf(l))
 	return v
 }
 
-// enter takes up a world: the land and its Keep, or, when land is false,
-// another world, where only fire is left.
-func (v *lifeView) enter(l worldgen.Land, land bool) {
+// enter takes up a world: site is where the Keep stands in it, on the land or
+// in a quest's copy of a part of the Keep. nil is another world, where only
+// fire is left.
+func (v *lifeView) enter(site *detail.Site) {
 	if v == nil {
 		return
 	}
 	v.clear()
-	var site *detail.Site
-	if land {
-		site = lifeSite(l)
-	}
 	v.life = dress.LifeNew(site, v.lib)
-}
-
-// lifeSite gives the land's Keep, or nil: as detailInputs has it.
-func lifeSite(l worldgen.Land) *detail.Site {
-	if _, _, _, _, ok := l.KeepFar(); !ok {
-		return nil
-	}
-	x, y, z := l.KeepOrigin()
-	return &detail.Site{Plan: keep.MustShipped(), X: x, Y: y, Z: z}
 }
 
 func lifeUpload(b *dress.LifeBuf) rl.Mesh {
@@ -490,8 +477,8 @@ func (v *lifeView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 			v.calls++
 		}
 	}
+	smokes = append(smokes, v.life.Smokes(v.w, v.hour)...) // none where there is no Keep
 	if v.land {
-		smokes = append(smokes, v.life.Smokes(v.w, v.hour)...)
 		v.drawAnimals(s, eye, sees, float64(figure))
 	}
 	v.drawSmokes(s, smokes, eye, sees, float64(smoke), chimneys)

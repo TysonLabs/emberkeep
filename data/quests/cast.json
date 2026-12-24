@@ -4,7 +4,7 @@
   "cast": [
     {"id": "pip", "name": "Pip", "line": "A very small ember with very big opinions.", "model": "pip", "place": {"in": "hearth"}, "seat": 0},
     {"id": "old_keeper", "name": "The Old Keeper", "line": "The giant who stayed behind to keep the last lantern lit.", "model": "old_keeper", "seat": 1},
-    {"id": "gardener", "name": "The Gardener", "line": "Whispers, so the plants don't hear.", "model": "gardener", "place": {"in": "keep", "at": [-160, 0, 16]}, "seat": 2},
+    {"id": "gardener", "name": "The Gardener", "line": "Whispers, so the plants don't hear.", "model": "gardener", "place": {"in": "keep", "at": [-196, 0, 18]}, "seat": 2},
     {"id": "librarian", "name": "The Librarian", "line": "Files everything, including you.", "model": "librarian", "seat": 3},
     {"id": "smith", "name": "The Smith", "line": "Speaks loudly. Has only heard loud things for 300 years.", "model": "smith", "seat": 4},
     {"id": "captain", "name": "The Captain", "line": "Still on guard duty. Nobody said stop.", "model": "captain", "seat": 5},

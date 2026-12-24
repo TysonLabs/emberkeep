@@ -191,7 +191,12 @@ func (g *game) questHears(e proto.Event) bool {
 		e.Marks = marks
 		q.marker = e
 	case proto.SceneState:
-		// A set piece's own screens come with the quest that has one.
+		// A set piece's own screens come with the quest that has one. Which
+		// it is says how it is dressed (quest_dress.go).
+		if g.at.realm == proto.Scene {
+			g.at.scene = e.Scene
+			g.at.copy = g.sceneCopy()
+		}
 	case proto.PlayerHurt:
 		if e.Who == me {
 			q.calmIn = questCalm

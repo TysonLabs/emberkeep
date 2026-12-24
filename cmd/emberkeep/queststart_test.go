@@ -94,4 +94,7 @@ func TestStartingInASetPiece(t *testing.T) {
 	if g.at.realm != proto.Scene || g.busy() {
 		t.Fatalf("the keeper is in world %d, with %d chunks to come", g.at.realm, g.at.arriving)
 	}
+	if c := g.sceneCopy(); c == nil || c.realm != proto.Land {
+		t.Errorf("the set piece is whole, and it is not known to be a copy of the land: %q, %v", g.at.scene, c)
+	}
 }

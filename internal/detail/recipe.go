@@ -24,7 +24,11 @@ const EditReach = Reach + 1
 // and on any goroutine.
 type Context struct {
 	w *world.World
-	// X, Y and Z are the block's place in the world.
+	// from is what X, Y and Z are more than the block's place in w: not 0
+	// only in a copy of a part of a world (NewSetCopy).
+	from [3]int
+	// X, Y and Z are the block's place in the world, or in the world it was
+	// copied from.
 	X, Y, Z int
 	// Block is the block there: opaque, whole, not water's neighbour, and
 	// with at least one side that can be seen (Set.For).
@@ -49,7 +53,12 @@ func (c *Context) At(dx, dy, dz int) world.BlockID {
 	if c.claiming && dx*dx+dy*dy+dz*dz > 1 {
 		panic("detail: Claims read a block that does not touch a side of its own (only Dress may)")
 	}
-	return c.w.At(c.X+dx, c.Y+dy, c.Z+dz)
+	return c.w.At(c.near(dx, dy, dz))
+}
+
+// near gives the place in w of the block (dx, dy, dz) from this one.
+func (c *Context) near(dx, dy, dz int) (x, y, z int) {
+	return c.X - c.from[0] + dx, c.Y - c.from[1] + dy, c.Z - c.from[2] + dz
 }
 
 // Open reports whether the block (dx, dy, dz) from this one hides nothing:
@@ -57,13 +66,14 @@ func (c *Context) At(dx, dy, dz int) world.BlockID {
 // Open can be seen, and a piece may stand in an Open block of air.
 func (c *Context) Open(dx, dy, dz int) bool {
 	c.At(dx, dy, dz) // the Reach check
-	return !covers(c.w, c.X+dx, c.Y+dy, c.Z+dz)
+	x, y, z := c.near(dx, dy, dz)
+	return !covers(c.w, x, y, z)
 }
 
 // Same reports whether the block (dx, dy, dz) from this one is of the
 // same type, and whole.
 func (c *Context) Same(dx, dy, dz int) bool {
-	return c.At(dx, dy, dz) == c.Block && c.w.PartAt(c.X+dx, c.Y+dy, c.Z+dz) == nil
+	return c.At(dx, dy, dz) == c.Block && c.w.PartAt(c.near(dx, dy, dz)) == nil
 }
 
 // Hash mixes the block's place and a salt into 32 bits, the same every
