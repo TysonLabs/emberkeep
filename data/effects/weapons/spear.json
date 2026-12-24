@@ -1,0 +1,536 @@
+{
+  "$schema_version": 1,
+  "feel": {
+    "basic": {
+      "hold_ms": 55,
+      "shake_px": 3,
+      "shake_ms": 110
+    },
+    "skill": {
+      "hold_ms": 90,
+      "shake_px": 6,
+      "shake_ms": 190
+    }
+  },
+  "abilities": {
+    "spear_through": {
+      "about": "Sparks down the line of a Straight Through",
+      "stage": {
+        "where": "front",
+        "radius_blocks": 0.75,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.4
+          ],
+          "when": "cast_start",
+          "count": 9,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.3,
+            1
+          ],
+          "aim": "up",
+          "spread_degrees": 50,
+          "speed_blocks_s": [
+            2,
+            5
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2,
+          "life_ms": [
+            260,
+            480
+          ],
+          "size_blocks": [
+            0.12,
+            0.04
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 6
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            1
+          ],
+          "when": "cast_start",
+          "count": 3,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
+    "spear_hop": {
+      "about": "Puffs where a Vault Back leaves the ground",
+      "stage": {
+        "where": "self",
+        "radius_blocks": 1,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0.1,
+            0.9
+          ],
+          "when": "cast_start",
+          "count": 9,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.1,
+            0.4
+          ],
+          "aim": "up",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            0.8,
+            2
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            400,
+            700
+          ],
+          "size_blocks": [
+            0.25,
+            0.5,
+            0.7
+          ],
+          "alpha": [
+            0.6,
+            0.35,
+            0
+          ],
+          "colour": [
+            "#E8D8B8",
+            "#C8B08A",
+            "#C8B08A"
+          ]
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.4,
+            0.95
+          ],
+          "when": "cast_start",
+          "count": 4,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
+    "spear_line": {
+      "about": "The fence of a Hold the Line comes up",
+      "stage": {
+        "where": "front",
+        "radius_blocks": 3.5,
+        "best_s": 0.2
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            1
+          ],
+          "when": "cast_start",
+          "count": 12,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.1,
+            0.4
+          ],
+          "aim": "up",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            0.8,
+            2
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            400,
+            700
+          ],
+          "size_blocks": [
+            0.25,
+            0.5,
+            0.7
+          ],
+          "alpha": [
+            0.6,
+            0.35,
+            0
+          ],
+          "colour": [
+            "#E8D8B8",
+            "#C8B08A",
+            "#C8B08A"
+          ]
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            1
+          ],
+          "when": "cast_start",
+          "count": 12,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
+    "spear_wheel": {
+      "about": "What flies off a Pinwheel",
+      "stage": {
+        "where": "self",
+        "radius_blocks": 3,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.75,
+            1
+          ],
+          "when": "cast_start",
+          "count": 12,
+          "jitter_blocks": 0.1,
+          "lift_blocks": [
+            0.8,
+            1.4
+          ],
+          "aim": "out",
+          "spread_degrees": 25,
+          "speed_blocks_s": [
+            3,
+            6
+          ],
+          "rise_blocks_s2": -2,
+          "drag_s": 3,
+          "life_ms": [
+            180,
+            320
+          ],
+          "size_blocks": [
+            0.128,
+            0.048
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.4,
+            0.95
+          ],
+          "when": "cast_start",
+          "count": 4,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.6,
+            1.6
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            480
+          ],
+          "size_blocks": [
+            0.448,
+            0.308,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
+    "spear_drop": {
+      "about": "The landing of a Sky Drop",
+      "stage": {
+        "where": "self",
+        "radius_blocks": 3,
+        "best_s": 0.15
+      },
+      "emitters": [
+        {
+          "kind": "ring_wave",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            460,
+            460
+          ],
+          "size_blocks": [
+            0.8,
+            7.4
+          ],
+          "alpha": [
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 0.35
+        },
+        {
+          "kind": "mote",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.3,
+            0.9
+          ],
+          "when": "cast_start",
+          "count": 18,
+          "jitter_blocks": 0.2,
+          "aim": "out",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            1,
+            2.5
+          ],
+          "rise_blocks_s2": 0.5,
+          "drag_s": 2,
+          "life_ms": [
+            500,
+            900
+          ],
+          "size_blocks": [
+            0.35,
+            0.75,
+            1.0
+          ],
+          "alpha": [
+            0.7,
+            0.4,
+            0
+          ],
+          "colour": [
+            "#E8D8B8",
+            "#C8B08A",
+            "#C8B08A"
+          ]
+        },
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.4
+          ],
+          "when": "cast_start",
+          "count": 22,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.3,
+            1
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            4,
+            9
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 2,
+          "life_ms": [
+            260,
+            480
+          ],
+          "size_blocks": [
+            0.12,
+            0.04
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 6
+        }
+      ]
+    }
+  }
+}

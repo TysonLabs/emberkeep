@@ -59,6 +59,8 @@ var crossbowToSpearClips = []heldClip{
 	{weapon: "spear", skill: "Pinwheel", clip: "spear-pinwheel", hit: 300, shown: 300},
 	{weapon: "spear", skill: "Sky Drop", clip: "spear-skydrop", hit: 900, shown: 900, hops: true},
 	{weapon: "spear", skill: "First One to Blink", clip: "spear-blink", hit: 1080, shown: 1100},
+	{weapon: "spear", skill: "Perch", clip: "spear-perch", hit: 260, shown: 980, planted: 160},
+	{weapon: "spear", skill: "Propeller", clip: "spear-propeller", hit: 300, shown: 300, hops: true},
 }
 
 // heldClipOf reads a skill's clip.
@@ -245,7 +247,7 @@ func TestTheClipsOfTheCrossbowToTheSpearStandOnTheGround(t *testing.T) {
 		var last [3]float64
 		// The far hand holds the long weapons too when they strike, but for
 		// the mastery of the Spear, whose arm flies back.
-		if (s.weapon == "crossbow" || s.weapon == "spear") && s.clip != "spear-blink" {
+		if (s.weapon == "crossbow" || s.weapon == "spear") && s.clip != "spear-blink" && s.planted == 0 {
 			when := s.hit
 			if s.clip == "crossbow-windup" {
 				when = s.shown // its hit is the first click; it shoots as it is let go
