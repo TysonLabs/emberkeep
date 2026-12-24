@@ -9,6 +9,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 )
@@ -79,14 +80,14 @@ const (
 
 // uiSizeWords are the UI sizes as settings.json keeps them and -ui-size
 // takes them; Auto is "auto" there and left out of the file.
-var uiSizeWords = [uiSizes]string{"small", "auto", "large", "extra_large"}
+var uiSizeWords = prefs.SizeWords
 
 // uiSizeNames are the UI sizes as their buttons say them.
-var uiSizeNames = [uiSizes]string{"Small", "Auto", "Large", "Extra large"}
+var uiSizeNames = prefs.SizeNames
 
 // uiSizeOffsets are what each UI size adds to the scale the window gives.
 // ui.AutoScale keeps the sum within what the window can show.
-var uiSizeOffsets = [uiSizes]float32{-0.5, 0, 0.5, 1}
+var uiSizeOffsets = prefs.SizeOffsets
 
 // parseUISize reads a UI size from its word.
 func parseUISize(word string) (uiSize, bool) {
@@ -129,7 +130,7 @@ const uiSizeDescription = "How large the menus and the HUD are. A small window h
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
 // settingsFile is the file the settings are kept in, beside the window's.
-const settingsFile = "settings.json"
+const settingsFile = prefs.File
 
 // settingsPath gives the file the settings are kept in, or "" if there is
 // no folder for it.
