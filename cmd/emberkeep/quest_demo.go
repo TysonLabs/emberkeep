@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -134,6 +134,9 @@ func showQuestScreen(g *game, what string) error {
 	if !slices.Contains(questScreens, what) {
 		return fmt.Errorf("-quest-screen %q: the screens are %s", what, strings.Join(questScreens, ", "))
 	}
+	if showStepScreen(g, what) {
+		return nil // quest_demo_steps.go
+	}
 	q := &g.quests
 	p := g.player.Pos
 	fx, _, fz := g.cam.Forward()
@@ -168,6 +171,35 @@ func showQuestScreen(g *game, what string) error {
 			}
 		}
 		q.talk.age = 1
+	case "pause", "far", "side", "glow": // quest_people.go, with a real quest
+		q.book = quest.Written()
+		demoTalk := func(id, step, talk, who string) {
+			j := quest.Journal{Following: id}.With(quest.Entry{ID: id, Step: step})
+			g.questHears(proto.Journal{Journal: j})
+			g.questHears(proto.TalkOpened{Quest: id, Talk: talk, Who: who})
+			q.doneLeft = 0
+		}
+		switch what {
+		case "pause":
+			demoTalk("last_brick", "zigzag", "cow", "pip")
+			g.passQuests(1.4)
+		case "far":
+			demoTalk("last_brick", "corner", "shelf", "mason")
+			g.passQuests(1.4)
+			g.castAt(proto.CastAt{Who: "librarian", Shown: true, Awake: true, Pos: ahead(-120, 0)})
+			q.talk.at, q.talk.age = 1, 2
+		case "side", "glow":
+			demoTalk("soup_of_the_century", "taste", "taste", "cook")
+			t := q.talk
+			t.at, t.age = len(t.talk.Lines)-1, 60
+			q.shown = what == "glow"
+			if what == "side" {
+				g.others = map[int]*other{2: {name: "Bob"}, 3: {name: "Cat"}, 4: {name: "Dan"}}
+				for i := range 3 {
+					g.questHears(proto.TalkAnswered{Who: i + 2, Quest: t.of.Quest, Talk: t.of.Talk, Choice: t.talk.Choices[i%len(t.talk.Choices)].ID})
+				}
+			}
+		}
 	case "bubble", "hint":
 		note := proto.NoteQuestNudge
 		if what == "bubble" {
@@ -223,17 +255,44 @@ func showQuestScreen(g *game, what string) error {
 		demoJournal(g, "bring", 0)
 		g.questHears(proto.QuestProp{Quest: "missing_ladle", Prop: "herb", Spot: 1, State: proto.PropCarried, Who: me, Pos: p})
 		q.doneLeft = 0
+	case "any_order": // three steps at once (quest_group.go)
+		q.book = quest.Written()
+		g.questHears(proto.Journal{Journal: quest.Journal{Following: "forgotten_song"}.With(quest.Entry{ID: "forgotten_song", Step: "low_note"})})
+		q.done, q.doneLeft = objective{}, 0
+	case "lasting": // all that quests give for good (quest_lasting.go)
+		j := q.journal
+		j.Opens = slices.Clone(quest.Lasting)
+		g.questHears(proto.Journal{Journal: j})
+		q.done, q.doneLeft = objective{}, 0
+	case "told": // the ring of light over the Keep (quest_told.go)
+		q.book, q.age = quest.Written(), 5
+		g.hearTold(proto.QuestTold{Who: 2, Quest: "forgotten_song", Step: "bell_rings", At: 1})
+		q.ring.from = q.age - ringTime*0.25
 	case "pin": // no way there: the pin over it, and no lights
 		mark([3]float64{p[0] + 60*float64(fx)/long, p[1] + 60, p[2] + 60*float64(fz)/long})
 		settle()
-	case "done", "weapon":
+	case "done", "weapon", "keepsake":
 		id, t := "sleepy_garden", progress.NoWeapon
-		if what == "weapon" {
+		if what != "done" {
 			id, t = "first_spark", progress.SwordShield
+			if l := quest.Written().Quest(*questLooks); *questLooks != questLooksFirst && l != nil {
+				// -quest-looks says whose reward.
+				q.book, id = quest.Written(), l.ID
+				t, _ = progress.TypeByID(l.Rewards.Weapon)
+			}
 		}
 		w := q.book.Quest(id).Rewards
 		g.questHears(proto.QuestReward{Quest: id, XP: w.XP, Essence: w.Essence, Type: t})
 		q.rewardAge = 0.7
+		if what == "weapon" && g.progress.Character.Hand == t {
+			g.progress.Character.Hand = progress.SwordShield // it is new to them
+		}
+		if t.Built() {
+			g.progress.Character.Unlock(t)
+		}
+		if what == "keepsake" { // the second page
+			q.rewardPage = min(1, len(g.rewardPages())-1)
+		}
 	case "hall":
 		// Everyone is home but one, to see that all fit.
 		j := q.journal

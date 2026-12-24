@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 13,
+  "mix": {
+    "id": "room_service",
+    "name": "Room Service",
+    "line": "My lids bring your tea. Ding dong!",
+    "first": {"weapon": "herb_satchel", "skills": ["tea_time"]},
+    "second": {"weapon": "throwing_axes", "skills": ["kitchen_storm"]},
+    "lids": {"most": 4, "reach_blocks": 12, "blocks_s": 14, "mend": 12}
+  }
+}

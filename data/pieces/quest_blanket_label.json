@@ -1,0 +1,35 @@
+{
+  "$schema_version": 1,
+  "name": "quest_blanket_label",
+  "size": [20, 21, 3],
+  "anchor": [10, 10, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff4dc"},
+    {"key": "b", "colour": "#d8675a"},
+    {"key": "c", "colour": "#5fb3a6"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...................."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...................."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...bbbbbbbbbb..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...bbbbbbbbbb..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...aaaaaaaaaa..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...bbbbbbbbbb..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...bbbbbbbbbb..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...bbbbbbbbbb..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...bbbbbbbbbb..cc..."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...................."],
+    ["aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa", "...................."],
+    ["aaaaaaaa...aaaaaaaaa", "aaaaaaaa...aaaaaaaaa", "...................."],
+    ["aaaaaaaabb.aaaaaaaaa", "aaaaaaaabb.aaaaaaaaa", "...................."],
+    ["aaaaaaaabbaaaaaaaaaa", "aaaaaaaabbaaaaaaaaaa", "...................."],
+    [".........bb.........", ".........bb.........", "...................."],
+    [".........bb.........", ".........bb.........", "...................."],
+    ["..........b.........", "..........b.........", "...................."],
+    ["..........bb........", "..........bb........", "...................."],
+    ["..........bb........", "..........bb........", "...................."],
+    ["...........bb.......", "...........bb.......", "...................."],
+    ["...........bb.......", "...........bb.......", "...................."]
+  ]
+}

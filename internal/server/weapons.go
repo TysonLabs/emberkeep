@@ -57,6 +57,9 @@ func (s *Server) blocksOf(in int) *world.World {
 // unlocked the type (#466), and
 // tells them their progress either way.
 func (s *Server) setWeapon(p *player, f progress.Type) {
+	if s.mayPick(p) && s.tryOut(p, f) {
+		return // lent, and told (#469)
+	}
 	if s.mayPick(p) && p.char.Has(f) && !p.lent && f != p.char.Hand {
 		p.char.Hand = f
 		s.dirty = true
@@ -95,6 +98,7 @@ type shot struct {
 	little bool
 	only   *thing
 	reach  float64
+	guest  *player // whom a lid with a cup is for (#469: Room Service), or nil
 }
 
 // spot is a placed skill on the ground.
@@ -113,6 +117,7 @@ type spot struct {
 	// the creatures it has muddled (#480).
 	way, moved float64
 	did        map[*thing]bool
+	touched    map[*thing]bool // and those its skill touched (#469)
 	// told is where a spot that drifts was last said to be, and when; rests
 	// says one that moved goes no further.
 	told   [3]float64
@@ -130,6 +135,9 @@ type spot struct {
 func (g *spot) area() combat.Area {
 	if st := g.skill.Spot.Strip; st != nil {
 		return combat.Area{Form: combat.Strip, At: g.at, Length: st.Length, Width: st.Width, Facing: g.yaw}
+	}
+	if f := g.skill.Spot.Fan; f != nil {
+		return combat.Area{Form: combat.Sector, At: g.at, Radius: f.Reach, Arc: f.Arc, Facing: g.yaw}
 	}
 	return combat.Area{Form: combat.Circle, At: g.at, Radius: g.skill.Spot.Radius}
 }
@@ -224,7 +232,7 @@ func (s *Server) place(p *player, b blow) { s.placeAt(p, b, p.pos) }
 func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	sp := b.skill.Spot
 	g := &spot{in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, way: b.yaw, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
-	if sp.AtSelf || sp.Strip != nil {
+	if sp.AtSelf || sp.Strip != nil || sp.Fan != nil {
 		g.at = feet
 	}
 	told := proto.Spot{Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly(), Twist: twistLook(b.skill)}
@@ -234,6 +242,10 @@ func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 		if sp.End != nil && sp.End.Far {
 			told.Length = s.fuseRuns(g) // Fuse (#482)
 		}
+	}
+	if f := sp.Fan; f != nil {
+		g.yaw = b.yaw // #469
+		told.Form, told.Radius, told.Arc, told.Yaw = proto.Sector, f.Reach, f.Arc, g.yaw
 	}
 	if f := sp.Follow; f != nil {
 		switch f.Who { // where one that drifts goes comes as SpotMoved (#480)
@@ -246,10 +258,12 @@ func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	}
 	g.told, g.toldAt = g.at, b.lands
 	s.spots = append(s.spots, g)
+	s.ringsOn(g) // #469
 	g.id = s.tellSpot(p.in, p, told)
 	s.gather(g, b.lands) // Group Hug (#468)
 	if sp.FirstHarm > 0 {
 		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
+		s.spotTouches(g, b.lands)            // #469
 	}
 	s.vines(g, b.lands) // Vine Hug (#468)
 	s.layCups(g, b.lands)
@@ -329,13 +343,20 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 // others.
 func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bool {
 	foe := t.kind != proto.Dummy
-	weak := glowing(t, at)
+	weak, raw := glowing(t, at), harm
 	harm = s.against(p, t, harm)
 	harm = min(weakened(t, harm, at), t.health) // the end boss's glow (#325)
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
 	}
+	if t.run.covers() != nil {
+		harm = 0 // it is won by covering them (quest_cover.go)
+	}
 	t.health -= harm
+	if foe && harm > 0 {
+		s.friendHit(p, t, at)            // #469
+		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
+	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	if foe && harm > 0 {
 		s.lanternWorks(p) // #485
@@ -451,7 +472,7 @@ func (s *Server) flyShot(f *shot) bool {
 		}
 	}
 	f.last = s.now
-	if f.gone >= most {
+	if most = f.farthest(); f.gone >= most { // a mix may have sent it on (#469)
 		return s.burst(f, f.at+most/sh.Speed)
 	}
 	return false
@@ -484,6 +505,10 @@ func (s *Server) blast(f *shot, when float64, but []*thing) {
 			beaten = append(beaten, t)
 		} else {
 			s.ignite(f.by, t, sh.Burn, when)
+			if f.skill.Knock > 0 {
+				s.shove(t, f.pos, f.skill.Knock) // #469
+			}
+			s.touches(f.by, t, f.skill, when)
 		}
 	}
 	for _, t := range beaten {
@@ -506,6 +531,11 @@ const burstShown = 0.35
 func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	sh := f.skill.Shot
 	when := f.at + hitGone/sh.Speed
+	if f.mix.round[t] {
+		return // the spark that ran round the ring was here before it (#469)
+	} else if f.mix.round != nil {
+		f.mix.round[t] = true
+	}
 	if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return
@@ -514,6 +544,10 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	if sh.Pin > 0 {
 		s.pin(t, when+sh.Pin) // Snare Arrow (#371 S3)
 	}
+	if f.skill.Knock > 0 { // the way it flies (#469)
+		s.shove(t, [3]float64{t.pos[0] - f.dir[0], t.pos[1], t.pos[2] - f.dir[2]}, f.skill.Knock)
+	}
+	s.touches(f.by, t, f.skill, when)
 	s.mixHits(f, t, when) // #484
 }
 
@@ -669,6 +703,7 @@ func (s *Server) tickSpots() {
 		for g.next <= s.now+1e-9 && g.next <= g.until+1e-9 {
 			s.moveSpot(g, g.next)
 			s.spotTick(g, g.next)
+			s.spotTouches(g, g.next) // #469
 			s.spotStates(g, g.next)
 			g.next += g.skill.Spot.Every
 		}
@@ -708,7 +743,7 @@ func (s *Server) slowAt(t *thing) float64 {
 			share = min(share, sp.Slow)
 		}
 	}
-	return min(share, s.drowsing(t), s.giantSlows(t)) // a Lullaby (#480), the Old Keeper's lantern (#485)
+	return min(share, s.stopped(t), s.drowsing(t), s.giantSlows(t)) // a Lullaby (#480), the Old Keeper's lantern (#485)
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand

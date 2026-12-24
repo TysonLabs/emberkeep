@@ -49,6 +49,14 @@ func (g *game) sceneCopy() *copyOf {
 	return copyOfStage(g.questBook().Stage(g.at.scene), g.land)
 }
 
+// sceneHour gives the time of day of the set piece the keeper is in, or -1.
+func (g *game) sceneHour() float64 {
+	if st := g.questBook().Stage(g.at.scene); st != nil && st.Hour != nil {
+		return *st.Hour
+	}
+	return -1
+}
+
 // set gives the recipes of the copy.
 func (c *copyOf) set(l worldgen.Land) *detail.Set {
 	return detail.NewSetCopy(detailRealm(c.realm), keepSiteOf(l), c.from)

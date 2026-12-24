@@ -112,7 +112,9 @@ func (s *Server) startTalk(p *player, who string) bool {
 		s.openTalk(p)
 		return true
 	}
-	all := s.views(p)
+	// The talk of a step in a set piece is had in there, and not with the same
+	// one at home.
+	all := slices.DeleteFunc(s.views(p), func(v questView) bool { return !p.isWhere(v) })
 	for _, v := range all {
 		if id, w := stepTalk(v.s); w == who && v.of == p {
 			return open(v.q, id)
@@ -143,11 +145,13 @@ func (s *Server) endTalk(p *player, r proto.TalkAct) {
 	did := quest.Did{What: quest.DidTalk, Talk: t.talk}
 	then := ""
 	if r.Act == proto.TalkAnswer {
-		i := slices.IndexFunc(talk.Choices, func(c quest.Choice) bool { return c.ID == r.Choice })
+		choices := talk.Offered(p.journal)
+		i := slices.IndexFunc(choices, func(c quest.Choice) bool { return c.ID == r.Choice })
 		if i < 0 {
-			return // no such answer: the talk stays open
+			return // no such answer, or not for them: the talk stays open
 		}
-		did.Choice, then = r.Choice, talk.Choices[i].Then
+		did.Choice, then = r.Choice, choices[i].Then
+		s.tellAnswer(p, q.ID, t.talk, r.Choice)
 	}
 	p.q.talks = p.q.talks[1:]
 	if _, ok := q.Talk(then); ok {

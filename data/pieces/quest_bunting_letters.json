@@ -1,0 +1,35 @@
+{
+  "$schema_version": 1,
+  "name": "quest_bunting_letters",
+  "size": [64, 18, 3],
+  "anchor": [32, 17, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff4dc"},
+    {"key": "b", "colour": "#efe0bc"},
+    {"key": "c", "colour": "#ddbb62"},
+    {"key": "d", "colour": "#a8764a"},
+    {"key": "e", "colour": "#d9a441"},
+    {"key": "f", "colour": "#2a2230"}
+  ],
+  "layers": [
+    [".......................bbbbbbbb...aaaaaaaa......................", ".......................bbbbbbbb...aaaaaaaa......................", "................................................................"],
+    ["............aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...........", "............aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...........", "................................................................"],
+    ["............aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...........", "............aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...........", ".........................eeee.......ee.........................."],
+    ["............aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...........", "............aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...........", "..............eee........eeee.......ee.........eee.............."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", "..............eee........eeee.......ee.........eee.............."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", "..............eee..............................eee.............."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", "...ee.....................................................eeee.."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", "...ee.....................................................eeee.."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", "...ee...................fffff......fffff..................eeee.."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".............fffff............................fffff............."],
+    [".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa...bbbbbbbb...aaaaaaaa", "................................................................"],
+    [".bbbbbbbb...aaaaaaaacccbbbddbbbcccaaaddaaacccbbbbbbbb...aaaaaaaa", ".bbbbbbbb...aaaaaaaacccbbbddbbbcccaaaddaaacccbbbbbbbb...aaaaaaaa", "..........................dd.........dd........................."],
+    [".bbbbbbbb...aaaddaaaccccccddcccccccccddccccccbbbddbbb...aaaaaaaa", ".bbbbbbbb...aaaddaaaccccccddcccccccccddccccccbbbddbbb...aaaaaaaa", "..fffff........dd.........dd.........dd.........dd.......fffff.."],
+    [".bbbbbbbbccccccddcc.......dd.........dd......cccddccccc.aaaaaaaa", ".bbbbbbbbccccccddcc.......dd.........dd......cccddccccc.aaaaaaaa", "...............dd.........dd.........dd.........dd.............."],
+    [".bbbbbbbbcccc..dd...............................dd.cccccaaaaaaaa", ".bbbbbbbbcccc..dd...............................dd.cccccaaaaaaaa", "...............dd...............................dd.............."],
+    ["cbbbddbbb..............................................caaaddaaa", "cbbbddbbb..............................................caaaddaaa", "....dd.....................................................dd..."],
+    ["ccccdd.....................................................ddccc", "ccccdd.....................................................ddccc", "....dd.....................................................dd..."],
+    ["....dd.....................................................dd...", "....dd.....................................................dd...", "....dd.....................................................dd..."]
+  ]
+}

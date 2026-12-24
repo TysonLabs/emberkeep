@@ -67,10 +67,12 @@ type director struct {
 	// the clock of the game.
 	quietUntil float64
 
-	places placesHeard
-	parts  partsHeard // audio_twists.go
+	places  placesHeard
+	lasting lastingHeard // quest_lasting.go
+	parts   partsHeard   // audio_twists.go
 
 	together togetherHeard // audio_together.go
+	laters   laterHeard    // audio_later.go
 }
 
 // startSound opens the loudspeaker and gives the director of a game that is
@@ -112,7 +114,11 @@ func (d *director) forget() {
 	d.bodies, d.beasts, d.shows = map[int]*bodySound{}, map[int]*beastSound{}, map[showKey]*showSound{}
 	d.cells, d.fought, d.won, d.boss, d.phase = nil, math.Inf(-1), 0, 0, 0
 	d.places.leave()
-	d.parts, d.together = partsHeard{}, togetherHeard{}
+	// Arriving beside a lasting thing is not walking past it. Forget any
+	// notes still queued in the old world, and wait until the keeper leaves
+	// before either of the new world's proximity sounds may begin.
+	d.lasting = lastingHeard{bell: true, wind: true}
+	d.parts, d.together, d.laters = partsHeard{}, togetherHeard{}, laterHeard{}
 }
 
 // frame is one frame of sound. shots are the shots and circles as drawn,
@@ -146,8 +152,9 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	d.ears = d.head(g)
 	d.bodySounds(g, dt)
 	d.beastSounds(g, now, dt)
-	d.showSounds(shots)
+	d.showSounds(g, shots)
 	d.partsOver(now)
+	d.lastsOver(g, now)
 	d.togetherSounds(g, now)
 	d.bossSounds(g, now)
 	d.buildSounds(g)

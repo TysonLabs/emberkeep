@@ -1,0 +1,27 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "frost_staff.ice_shard_start": {"recipe": "frost_staff.ice_shard_start", "group": "effects", "variations": 4, "gain": 0.35, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.ice_shard_travel": {"recipe": "frost_staff.ice_shard_travel", "group": "effects", "variations": 1, "gain": 0.14, "distance": {"near": 3, "far": 30}, "loop": true, "most": 8, "priority": 45},
+    "frost_staff.ice_shard_hit": {"recipe": "frost_staff.ice_shard_hit", "group": "effects", "variations": 5, "gain": 0.66, "distance": {"near": 5, "far": 70}, "gap_ms": 30, "priority": 50},
+    "frost_staff.frost_path_start": {"recipe": "frost_staff.frost_path_start", "group": "effects", "variations": 3, "gain": 0.29, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.frost_path_hit": {"recipe": "frost_staff.frost_path_hit", "group": "effects", "variations": 3, "gain": 0.46, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "frost_staff.frost_path_loop": {"recipe": "frost_staff.frost_path_loop", "group": "effects", "variations": 1, "gain": 0.097, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "frost_staff.frost_slip_hit": {"recipe": "frost_staff.frost_slip_hit", "group": "effects", "variations": 4, "gain": 0.39, "distance": {"near": 5, "far": 70}, "gap_ms": 80, "priority": 50},
+    "frost_staff.frost_path_end": {"recipe": "frost_staff.frost_path_end", "group": "effects", "variations": 3, "gain": 0.19, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.cold_snap_start": {"recipe": "frost_staff.cold_snap_start", "group": "effects", "variations": 3, "gain": 0.26, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.cold_snap_hit": {"recipe": "frost_staff.cold_snap_hit", "group": "effects", "variations": 3, "gain": 0.76, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "frost_staff.cold_snap_end": {"recipe": "frost_staff.cold_snap_end", "group": "effects", "variations": 3, "gain": 0.2, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.shush_start": {"recipe": "frost_staff.shush_start", "group": "effects", "variations": 3, "gain": 0.18, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.shush_hit": {"recipe": "frost_staff.shush_hit", "group": "effects", "variations": 3, "gain": 0.27, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "frost_staff.shush_stop_hit": {"recipe": "frost_staff.shush_stop_hit", "group": "effects", "variations": 4, "gain": 0.32, "distance": {"near": 5, "far": 70}, "gap_ms": 40, "priority": 50},
+    "frost_staff.snow_globe_start": {"recipe": "frost_staff.snow_globe_start", "group": "effects", "variations": 3, "gain": 0.3, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.snow_globe_hit": {"recipe": "frost_staff.snow_globe_hit", "group": "effects", "variations": 2, "gain": 0.55, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "frost_staff.snow_globe_loop": {"recipe": "frost_staff.snow_globe_loop", "group": "effects", "variations": 1, "gain": 0.18, "distance": {"near": 3, "far": 20}, "loop": true, "most": 6, "priority": 40},
+    "frost_staff.snow_globe_end": {"recipe": "frost_staff.snow_globe_end", "group": "effects", "variations": 3, "gain": 0.19, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.overdue_start": {"recipe": "frost_staff.overdue_start", "group": "effects", "variations": 3, "gain": 0.35, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "frost_staff.overdue_hit": {"recipe": "frost_staff.overdue_hit", "group": "effects", "variations": 3, "gain": 0.86, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "frost_staff.overdue_travel": {"recipe": "frost_staff.overdue_travel", "group": "effects", "variations": 1, "gain": 0.81, "distance": {"near": 3, "far": 45}, "loop": true, "most": 8, "priority": 45},
+    "frost_staff.overdue_burst_hit": {"recipe": "frost_staff.overdue_burst_hit", "group": "effects", "variations": 2, "gain": 0.99, "distance": {"near": 5, "far": 70}, "priority": 50, "duck": 0.12}
+  }
+}

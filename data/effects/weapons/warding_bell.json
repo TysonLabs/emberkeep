@@ -1,0 +1,460 @@
+{
+  "$schema_version": 1,
+  "feel": {
+    "basic": {
+      "hold_ms": 40,
+      "shake_px": 2,
+      "shake_ms": 90
+    },
+    "skill": {
+      "hold_ms": 60,
+      "shake_px": 3,
+      "shake_ms": 140
+    }
+  },
+  "abilities": {
+    "bell_ding": {
+      "about": "Ding's ring and its echo, and where they stop",
+      "stage": {
+        "where": "shot",
+        "best_s": 0.25
+      },
+      "emitters": [
+        {
+          "kind": "ember",
+          "frames_s": 10,
+          "glow_size": 2,
+          "glow_share": 0.3,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 24,
+          "jitter_blocks": 0.1,
+          "back_blocks": [
+            0.1,
+            0.4
+          ],
+          "across_share": [
+            -1,
+            1
+          ],
+          "bow_blocks": 0.6,
+          "aim": "up",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            0.4,
+            1
+          ],
+          "rise_blocks_s2": 1,
+          "drag_s": 2,
+          "life_ms": [
+            400,
+            800
+          ],
+          "size_blocks": [
+            0.14,
+            0.1,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0.7,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A",
+            "#E6B84C"
+          ],
+          "flicker_share": 0.35
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 8,
+          "attach": "projectile",
+          "when": "cast_end",
+          "count": 8,
+          "jitter_blocks": 0.5,
+          "aim": "up",
+          "spread_degrees": 60,
+          "speed_blocks_s": [
+            0.3,
+            0.9
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 2,
+          "life_ms": [
+            300,
+            500
+          ],
+          "size_blocks": [
+            0.24,
+            0.16,
+            0
+          ],
+          "alpha": [
+            1,
+            0.8,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 1.2
+        }
+      ]
+    },
+    "bell_ring": {
+      "about": "A ring for friends: Big Bell, its echo and the Evening Song",
+      "stage": {
+        "where": "self",
+        "best_s": 0.3,
+        "radius_blocks": 5,
+        "seconds": 1
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.95,
+            1.05
+          ],
+          "when": "loop",
+          "rate_s": 36,
+          "jitter_blocks": 0.05,
+          "lift_blocks": [
+            0.1,
+            2.4
+          ],
+          "aim": "up",
+          "spread_degrees": 5,
+          "speed_blocks_s": [
+            0.1,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 1,
+          "life_ms": [
+            500,
+            800
+          ],
+          "size_blocks": [
+            0.09,
+            0.195,
+            0.045
+          ],
+          "alpha": [
+            0.3,
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#BFE6FF",
+            "#58C4FF"
+          ]
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 6,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.7,
+            1.0
+          ],
+          "when": "loop",
+          "rate_s": 14,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 10,
+          "speed_blocks_s": [
+            0.4,
+            0.8
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 1,
+          "life_ms": [
+            700,
+            1000
+          ],
+          "size_blocks": [
+            0.1,
+            0.26,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#BFE6FF",
+            "#58C4FF"
+          ],
+          "spin_turns_s": 0.8
+        }
+      ]
+    },
+    "bell_light": {
+      "about": "My Own Bell: a bell of light over a keeper",
+      "stage": {
+        "where": "self",
+        "best_s": 0.6,
+        "radius_blocks": 1.1,
+        "seconds": 3
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.95,
+            1.05
+          ],
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0.05,
+          "lift_blocks": [
+            0.1,
+            2.4
+          ],
+          "aim": "up",
+          "spread_degrees": 5,
+          "speed_blocks_s": [
+            0.1,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 1,
+          "life_ms": [
+            500,
+            800
+          ],
+          "size_blocks": [
+            0.09,
+            0.195,
+            0.045
+          ],
+          "alpha": [
+            0.3,
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#BFE6FF",
+            "#58C4FF"
+          ]
+        },
+        {
+          "kind": "spark",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.9,
+            1.1
+          ],
+          "when": "cast_end",
+          "count": 18,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.4,
+            2
+          ],
+          "aim": "out",
+          "spread_degrees": 40,
+          "speed_blocks_s": [
+            1.5,
+            3.5
+          ],
+          "rise_blocks_s2": -3,
+          "drag_s": 3,
+          "life_ms": [
+            200,
+            360
+          ],
+          "size_blocks": [
+            0.07,
+            0.02
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#BFE6FF",
+            "#58C4FF"
+          ],
+          "stretch": 4
+        }
+      ]
+    },
+    "bell_back": {
+      "about": "Ring Back: the ground in front that sends shots home",
+      "stage": {
+        "where": "self",
+        "best_s": 0.6,
+        "radius_blocks": 5,
+        "seconds": 1.5
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "glow_size": 2.4,
+          "glow_share": 0.45,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.95,
+            1.05
+          ],
+          "when": "loop",
+          "rate_s": 14,
+          "jitter_blocks": 0.05,
+          "lift_blocks": [
+            0.1,
+            2.4
+          ],
+          "aim": "up",
+          "spread_degrees": 5,
+          "speed_blocks_s": [
+            0.1,
+            0.3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 1,
+          "life_ms": [
+            500,
+            800
+          ],
+          "size_blocks": [
+            0.09,
+            0.195,
+            0.045
+          ],
+          "alpha": [
+            0.3,
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A",
+            "#E6B84C"
+          ]
+        }
+      ]
+    },
+    "bell_lullaby": {
+      "about": "Lullaby: slow violet rings and small stars",
+      "stage": {
+        "where": "dummy",
+        "best_s": 0.4,
+        "radius_blocks": 2.5,
+        "seconds": 1.5
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "glow_size": 1.4,
+          "glow_share": 0.15,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.9
+          ],
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.2,
+            0.8
+          ],
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.1,
+            0.35
+          ],
+          "rise_blocks_s2": 0.1,
+          "drag_s": 1,
+          "life_ms": [
+            1600,
+            2400
+          ],
+          "size_blocks": [
+            0.7,
+            1.54,
+            1.82
+          ],
+          "alpha": [
+            0,
+            0.95,
+            0
+          ],
+          "colour": [
+            "#CFC8E6",
+            "#B8AEDB",
+            "#8F84BF"
+          ]
+        },
+        {
+          "kind": "sparkle",
+          "frames_s": 4,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.8
+          ],
+          "when": "loop",
+          "rate_s": 16,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.6,
+            1.4
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.2,
+            0.4
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 1,
+          "life_ms": [
+            900,
+            1300
+          ],
+          "size_blocks": [
+            0.1,
+            0.24,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#CFC8E6",
+            "#B8AEDB"
+          ],
+          "spin_turns_s": 0.4
+        }
+      ]
+    }
+  }
+}

@@ -27,8 +27,11 @@ type parts struct {
 	flights      []*shot    // shots that start while the shots fly: a hop, a way home
 	shown        []*shown   // the Spots the games were told of (parts_told.go)
 	ember        emberParts // the Fire Staff's and the Ember Censer's Twists (parts_ember.go, #482)
-	at           float64    // the time the thrown shots of enemies were followed to
-	satchelParts            // the Herb Satchel's (parts_satchel.go, #468)
+	tags         []*tag     // weaponshapes.go (#469)
+	pickups      []*pickup
+	satchelParts         // shapes the Herb Satchel brought (weapon_herb_satchel.go, #468)
+	own          []any   // what each weapon's own part keeps (ownparts.go)
+	at           float64 // the time the thrown shots of enemies were followed to
 }
 
 // keeperParts is what the shared parts keep of a keeper.
@@ -44,17 +47,22 @@ type keeperParts struct {
 	didLast           string // the mix that a skill they did at didAt is the first half of (#484)
 	didAt             float64
 	ward              kept    // what their ward does at its end (#482)
+	pressed           pressed // the first press of a skill that has a second (#469)
 	readyUntil        float64 // the next drawn shot is at its full draw until then (#481)
 }
 
 // thingParts is what the shared parts keep of a creature.
 type thingParts struct {
+	stopUntil                  float64 // it stands still until then (#469)
 	airFrom, airUntil, airHigh float64 // a toss: from when, until when, how high
 	wanderUntil                float64
 	// It is drowsy, at drowsy of its speed, until sleepFrom, and sleeps
 	// from then until sleepUntil.
 	sleepFrom, sleepUntil, drowsy float64
 	sleepBy                       int       // the player whose Lullaby it is
+	tuck                          int       // how many touches a blanket still keeps off it (#469: Tucked In)
+	tuckOwn                       bool      // its vines' own hit is still to be kept off, at tuckAt and no later
+	tuckAt, tuckedOf              float64   // when they came, and the sleep it was tucked in for (its sleepFrom)
 	sleepTold                     bool      // the games were told it sleeps
 	openFrom, openUntil           float64   // it glows from the Old Keeper's arrow (#485)
 	beside                        []*player // who stands against it while it is drowsy or asleep
@@ -81,7 +89,12 @@ type sweep struct {
 	start       float64
 	front, far  float64 // how far its front is, and how far it goes
 	hit         map[*thing]bool
+	skill       *combat.Skill         // whose touches it leaves (#469), or nil
 	also        func(*thing, float64) // what a mix does to each it hits and does not beat (#484), or nil
+	cast        castKey               // the use of a skill it is of, with skill
+	shown       int                   // its Spot
+	mix         string                // the mix that made it, or ""
+	grown       *growing              // what a mix made of it (#469: mixes_later.go), or nil
 }
 
 // parry is a fan before a keeper that no enemy's thrown shot passes.
@@ -111,7 +124,9 @@ func (s *Server) tickParts() {
 		d.do()
 	}
 	ps.waves = keepIf(ps.waves, s.moveWave)
-	s.tickEmber() // #482
+	s.tickEmber()   // #482
+	s.tickFlowers() // #469: mixes_herb.go, before the fences push
+	s.tickShapes()  // #469
 	ps.marks = keepIf(ps.marks, func(m *mark) bool {
 		stays := s.holdMark(m)
 		if !stays {
@@ -145,7 +160,13 @@ func keepIf[T any](all []T, keep func(T) bool) []T {
 // left.
 func (s *Server) dropParts(p *player) {
 	ps := &s.parts
-	ps.waves = keepIf(ps.waves, func(w *sweep) bool { return w.by != p })
+	ps.waves = keepIf(ps.waves, func(w *sweep) bool {
+		if w.by == p {
+			w.letGo()
+		}
+		return w.by != p
+	})
+	s.dropMixes(p) // #469
 	ps.dues = keepIf(ps.dues, func(d due) bool { return d.by != p })
 	ps.marks = keepIf(ps.marks, func(m *mark) bool {
 		if m.by == p {
@@ -166,8 +187,9 @@ func (s *Server) dropParts(p *player) {
 		return t.by != p
 	})
 	s.fallen(p)
+	s.dropEmber(p)  // #482
+	s.dropShapes(p) // #469
 	s.dropSatchel(p)
-	s.dropEmber(p) // #482
 	for _, w := range ps.shown {
 		if w.by == p {
 			s.endShown(w.spot.ID, s.now)
@@ -181,7 +203,9 @@ func (s *Server) hitPart(p *player, b blow) bool {
 	k := b.skill
 	switch {
 	case k.Wave != nil:
-		s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
+		if v := s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands); v != nil {
+			v.skill, v.cast = k, b.cast(p)
+		}
 	case k.Parry != nil:
 		s.startParry(p, b)
 	case k.Raise != nil:
@@ -200,8 +224,9 @@ func (s *Server) hitPart(p *player, b blow) bool {
 
 // startParry puts a parry up, and shows it as a fan that turns with its
 // user, or as a circle when it is all round.
-func (s *Server) startParry(p *player, b blow) {
-	def := b.skill.Parry
+func (s *Server) startParry(p *player, b blow) { s.putParry(p, b, b.skill.Parry) }
+
+func (s *Server) putParry(p *player, b blow, def *combat.Parry) {
 	y := &parry{in: p.in, by: p, def: def, family: b.family, n: b.n, from: b.lands, until: b.lands + def.Seconds}
 	area := combat.Area{Form: combat.Sector, At: p.pos, Radius: def.Radius, Arc: def.Arc, Facing: p.yaw}
 	if def.Arc >= 2*math.Pi-1e-6 {
@@ -330,8 +355,8 @@ func (s *Server) endSpot(g *spot) {
 // strip goes no farther than the first solid block on its middle line.
 // The whole ground it will pass is told at its start, as a Spot with
 // Patch and Thick.
-func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
-	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
+func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) *sweep {
+	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}, mix: s.mixes.now}
 	area := combat.Area{Form: combat.Ring, At: at, Inner: w.From, Radius: w.To}
 	if !w.Ring() {
 		sin, cos := math.Sincos(yaw)
@@ -342,12 +367,13 @@ func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wav
 		area = combat.Area{Form: combat.Strip, At: at, Length: v.far, Width: w.Width, Facing: yaw}
 	}
 	if v.far-v.front < 0.1 {
-		return // a wall right in front of it
+		return nil // a wall right in front of it
 	}
 	e := areaSpot(p, f, n, look, area, when, when+(v.far-v.front)/w.Speed)
 	e.Thick = w.Thick
-	s.tellSpot(p.in, p, e)
+	v.shown = s.tellSpot(p.in, p, e)
 	s.parts.waves = append(s.parts.waves, v)
+	return v
 }
 
 // moveWave moves a wave on to now, hits each enemy it passes once, and
@@ -356,6 +382,9 @@ func (s *Server) moveWave(v *sweep) bool {
 	front := min(v.far, v.w.From+(s.now-v.start)*v.w.Speed)
 	if front <= v.front {
 		return true
+	}
+	if s.growWave(v, front) { // #469: The Giant Snowball
+		front = min(v.far, (s.now-v.start)*v.w.Speed)
 	}
 	area := v.w.Swept(v.at, v.yaw, v.front, front)
 	v.front = front
@@ -369,11 +398,16 @@ func (s *Server) moveWave(v *sweep) bool {
 			beaten = append(beaten, t)
 			continue
 		}
-		if v.knock > 0 {
+		if v.takesUp(t) {
+			// a grown one carries it along (#469)
+		} else if v.knock > 0 {
 			s.shove(t, v.pushFrom(t), v.knock)
 		}
 		if v.toss > 0 {
 			s.toss(t, v.toss, s.now)
+		}
+		if v.skill != nil {
+			s.touches(v.by, t, v.skill, s.now)
 		}
 		if v.also != nil {
 			v.also(t, s.now)
@@ -382,6 +416,7 @@ func (s *Server) moveWave(v *sweep) bool {
 	for _, t := range beaten {
 		s.defeat(t, s.now)
 	}
+	s.carryOn(v)
 	return front < v.far
 }
 

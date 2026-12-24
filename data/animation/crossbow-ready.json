@@ -1,0 +1,109 @@
+{
+  "$schema_version": 1,
+  "action": "crossbow-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "stock to the shoulder",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 24,
+        "Lean": 6,
+        "HeadYaw": -22,
+        "ShoulderFwdR": 15.4,
+        "ArmR": 96.5,
+        "ArmOutR": 120,
+        "ElbowR": 58.8,
+        "ForearmRoll": 3,
+        "WristBend": -50,
+        "WristSide": 25,
+        "WristRoll": 12.9,
+        "Wrist": -98.5,
+        "BladeEdgeR": -146,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 79.6,
+        "ArmOutL": 47.6,
+        "ElbowL": 0.9,
+        "HipR": -30,
+        "HipOutR": 8,
+        "KneeR": 14,
+        "HipL": 34,
+        "HipOutL": 10,
+        "KneeL": 32
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "stock to the shoulder, breath",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 24,
+        "Lean": 6,
+        "ChestLean": -1,
+        "HeadYaw": -22,
+        "ShoulderFwdR": 15.4,
+        "ArmR": 96.5,
+        "ArmOutR": 120,
+        "ElbowR": 58.8,
+        "ForearmRoll": 3,
+        "WristBend": -50,
+        "WristSide": 25,
+        "WristRoll": 12.9,
+        "Wrist": -98.5,
+        "BladeEdgeR": -146,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 79.6,
+        "ArmOutL": 47.6,
+        "ElbowL": 0.9,
+        "HipR": -30,
+        "HipOutR": 8,
+        "KneeR": 14,
+        "HipL": 34,
+        "HipOutL": 10,
+        "KneeL": 32
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "stock to the shoulder",
+      "joints": {
+        "Twist": 24,
+        "Lean": 6,
+        "HeadYaw": -22,
+        "ShoulderFwdR": 15.4,
+        "ArmR": 96.5,
+        "ArmOutR": 120,
+        "ElbowR": 58.8,
+        "ForearmRoll": 3,
+        "WristBend": -50,
+        "WristSide": 25,
+        "WristRoll": 12.9,
+        "Wrist": -98.5,
+        "BladeEdgeR": -146,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 79.6,
+        "ArmOutL": 47.6,
+        "ElbowL": 0.9,
+        "HipR": -30,
+        "HipOutR": 8,
+        "KneeR": 14,
+        "HipL": 34,
+        "HipOutL": 10,
+        "KneeL": 32
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "stock to the shoulder", "ease": "in-out", "joints": {"ArmR": 33, "ArmOutR": -5, "ElbowR": 66, "ForearmRoll": -8, "WristBend": -4, "WristSide": 1, "WristRoll": -11, "Wrist": -74, "BladeEdgeR": -12, "AutoBendOff": 1, "ArmL": 115, "ArmOutL": 40, "ElbowL": 5, "WristBendL": -1, "WristSideL": -1, "WristRollL": -1}, "right": {"forward": -0.16, "up": 0.198, "out": -0.28}, "left": {"forward": -0.32, "up": -0.252, "out": -1.51, "yaw": -50.3, "pitch": -19, "roll": -10.5}},
+      {"ms": 1200, "name": "breath", "ease": "in-out", "joints": {"ArmR": 34, "ArmOutR": -5, "ElbowR": 66, "ForearmRoll": -8, "WristBend": -4, "WristSide": 1, "WristRoll": -11, "Wrist": -74, "BladeEdgeR": -12, "AutoBendOff": 1, "ArmL": 116, "ArmOutL": 40, "ElbowL": 5, "WristBendL": -1, "WristSideL": -1, "WristRollL": -1}, "right": {"forward": -0.16, "up": 0.198, "out": -0.28}, "left": {"forward": -0.32, "up": -0.252, "out": -1.51, "yaw": -50.3, "pitch": -19, "roll": -10.5}},
+      {"ms": 2400, "name": "stock to the shoulder", "joints": {"ArmR": 33, "ArmOutR": -5, "ElbowR": 66, "ForearmRoll": -8, "WristBend": -4, "WristSide": 1, "WristRoll": -11, "Wrist": -74, "BladeEdgeR": -12, "AutoBendOff": 1, "ArmL": 115, "ArmOutL": 40, "ElbowL": 5, "WristBendL": -1, "WristSideL": -1, "WristRollL": -1}, "right": {"forward": -0.16, "up": 0.198, "out": -0.28}, "left": {"forward": -0.32, "up": -0.252, "out": -1.51, "yaw": -50.3, "pitch": -19, "roll": -10.5}}
+    ]
+  }
+}

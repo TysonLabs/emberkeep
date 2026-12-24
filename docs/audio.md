@@ -58,7 +58,7 @@ Families of recipes and events, one owner each:
 |---|---|
 | `weapons.json` | Swings, shots and blocks of the first four weapons |
 | `skills.json` | The skills of the first four weapons, by the effects' names |
-| `herb_satchel.json` | The Herb Satchel's skills. Each weapon built after the first four has a file with its own name |
+| `herb_satchel.json`, `great_axe.json`, … | A weapon built after the first four: its basic attack and its skills |
 | `creatures.json`, `bosses.json` | Creatures; the bosses and their phases |
 | `hits.json` | What a hit lands on, healing, burning, downed and up again |
 | `movement.json` | Steps, jumps, landings, rolls, water |
@@ -70,6 +70,7 @@ Families of recipes and events, one owner each:
 | `old_keeper.json` | The party's lantern, the call, and the Old Keeper's visit |
 | `echoes.json` | Each Echo's funny moment, by its id; the three leaves; an Echo learned |
 | `codex.json` | A new mix for the Codex, and a new page |
+| `far.json` | What is heard from the other end of the Keep in a talk: a crash, a splash, a cow, a pebble |
 | `music.json` | The stems of the pieces |
 | `base.json` | Recipes that several families use as layers. The synth's owner has this file |
 
@@ -83,7 +84,8 @@ file needs no code: the readers read every file there.
 - A skill's effect: `skills.<effect>_<moment>`, with the effect's name in `data/effects/abilities.json` and `start`, `travel`,
   `hit`, `loop` or `end`: `skills.fire_bolt_travel`. `_start` begins with the clip, not at the hit: its peak or release falls on the
   clip's `hit_ms`, so a changed `hit_ms` needs a changed recipe. Shield Slam has no effect name and is `skills.shield_slam_<moment>`.
-  A weapon built after the first four has its own family in place of `skills`: `herb_satchel.tea_time_loop` (`ofSkill` in `audio_twists.go`).
+  A weapon built after the first four has its own family in place of `skills`: `herb_satchel.tea_time_loop`, for its basic attack too
+  (`laterStem` in `audio_later.go`; the moments are in [How to build a weapon](weapons.md), "The sounds").
 - A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
@@ -333,7 +335,8 @@ with names made as above.
 ### Twists and shared parts
 
 A skill with a Twist keeps its body clip and all of its own sounds. What the Twist adds is heard over them, with sounds that are there
-already: no Twist has a recipe of its own. Four lists in `audio_twists.go` name every Twist and mastery, and a test fails when one is in none:
+already: no Twist has a recipe of its own. Four lists in `audio_twists.go` name every Twist and mastery of the first four weapons, and a test fails
+when one is in none. A later weapon's Twist may be in them; else it goes on with its skill's sounds:
 
 | List | How it is heard | For example |
 |---|---|---|
@@ -388,6 +391,7 @@ its id; `TestEveryMixAndEchoHasASound` fails without them. Nobody has judged the
 | `quests.memory_found` | A Memory comes into the journal |
 | `quests.keepsake` | The end of a quest shows a weapon or a keepsake; and "I know all this!" |
 | `menus.open`, `tab`, `confirm`, `close` | A talk opens, turns to its next line, is answered, closes. An answer that leads to another talk does not close and open. A small bubble is a soft `menus.tab` |
+| `far.crash`, `far.splash`, `far.cow`, `far.pebble` | The `cue` of a quest's line, 0.8 seconds into the pause before it ([Talk and people](quests.md#talk-and-people)). Any event may be one |
 | `quests.charm_boo`, `lullaby_charm`, `charm_whistle` | The Borrowed Boo, the Lullaby (three times in its ten seconds) and the Captain's Whistle, from their keeper |
 
 The rest of `quests.json` waits for its quests: the three notes and the bell, the anvil and the spoon, the four lines of the lullaby and its

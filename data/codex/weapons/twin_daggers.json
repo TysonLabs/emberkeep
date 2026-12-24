@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "twin_daggers",
+      "name": "Twin Daggers",
+      "icon": "flame",
+      "chips": [
+        "Melee",
+        "Weapon"
+      ],
+      "summary": "One from a burglar, one from a very shy ghost.",
+      "body": "Cut twice, run right through, and be gone! Little Boo copies you, a bit late. Hit an enemy with a friend and your Calling Card pops.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Melee"
+        },
+        {
+          "label": "Best at",
+          "value": "Hitting fast and slipping away"
+        },
+        {
+          "label": "Quick Cuts",
+          "value": "6 and 6 harm"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "twin_daggers"
+      },
+      "locked_hint": "Two small daggers. One wears a mask. One hides its eyes. Neither wants to be seen!",
+      "locked_chips": [
+        "Melee"
+      ],
+      "order": 20
+    }
+  ]
+}

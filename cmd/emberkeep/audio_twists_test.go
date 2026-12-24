@@ -39,10 +39,13 @@ func TestEveryTwistHasASound(t *testing.T) {
 		listed[id]++
 	}
 	n := 0
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
 		for at := range progress.TwistMastery + 1 {
 			for _, c := range w.Choices(at) {
+				if f >= progress.Basics && listed[c.ID] == 0 {
+					continue // it goes on with its skill's own sounds (audio_later.go)
+				}
 				n++
 				if listed[c.ID] == 0 {
 					t.Errorf("%s of %s has no sound", c.ID, f.ID())
@@ -112,7 +115,7 @@ func TestATwistIsHeardOverItsSkill(t *testing.T) {
 	}
 }
 
-func lookAt(f progress.Type, id string) int {
+func spotShown(f progress.Type, id string) int {
 	for at := range progress.TwistMastery + 1 {
 		for i, c := range combat.Of(f).Choices(at) {
 			if c.ID == id {
@@ -144,7 +147,7 @@ func TestWhatATwistLeavesIsHeard(t *testing.T) {
 		h, frame := listening(t, g)
 		now := g.sclock.server(g.now())
 		s := c.spot
-		s.ID, s.Who, s.Family, s.Twist, s.At, s.From, s.Until = 3, 9, c.f, lookAt(c.f, c.id), [3]float64{ownX, 11, ownZ + 4}, now, now+0.8
+		s.ID, s.Who, s.Family, s.Twist, s.At, s.From, s.Until = 3, 9, c.f, spotShown(c.f, c.id), [3]float64{ownX, 11, ownZ + 4}, now, now+0.8
 		g.spots = append(g.spots, s)
 		frame(1.0 / 60)
 		if got := h.take(); c.begins != "" {
@@ -211,8 +214,8 @@ func TestJoiningLatePlaysNothingOld(t *testing.T) {
 	h, frame := listening(t, g)
 	now := g.sclock.server(g.now())
 	at := g.player.Pos
-	spot := proto.Spot{ID: 7, Who: 2, Family: progress.EmberCenser, Skill: 4, Twist: lookAt(progress.EmberCenser, "pea_soup"), At: at, Radius: 3, From: now - 2, Until: now + 4}
-	slam := proto.Spot{ID: 8, Who: 2, Family: progress.SwordShield, Skill: 1, Twist: lookAt(progress.SwordShield, "aftershock"), At: at, Length: 3, Width: 3, Patch: true, From: now - 1, Until: now + 0.05}
+	spot := proto.Spot{ID: 7, Who: 2, Family: progress.EmberCenser, Skill: 4, Twist: spotShown(progress.EmberCenser, "pea_soup"), At: at, Radius: 3, From: now - 2, Until: now + 4}
+	slam := proto.Spot{ID: 8, Who: 2, Family: progress.SwordShield, Skill: 1, Twist: spotShown(progress.SwordShield, "aftershock"), At: at, Length: 3, Width: 3, Patch: true, From: now - 1, Until: now + 0.05}
 	told := func(entered bool) (out []proto.Event) {
 		if entered {
 			out = append(out, proto.Entered{World: g.at.realm})
@@ -247,7 +250,7 @@ func TestTwistsSpeakTheEffectsLanguage(t *testing.T) {
 	setNow(g, 100)
 	now := g.sclock.server(g.now())
 	see := func(who int, at [3]float64, heal bool) spotLook {
-		g.spots = []proto.Spot{{ID: 3, Who: who, Family: progress.EmberCenser, Skill: 4, Twist: lookAt(progress.EmberCenser, "pea_soup"), At: at, Radius: 3, Heal: heal, From: now - 1, Until: now + 4}}
+		g.spots = []proto.Spot{{ID: 3, Who: who, Family: progress.EmberCenser, Skill: 4, Twist: spotShown(progress.EmberCenser, "pea_soup"), At: at, Radius: 3, Heal: heal, From: now - 1, Until: now + 4}}
 		return g.volleyNow(nil).spots[0]
 	}
 	far := g.player.Pos
@@ -273,9 +276,9 @@ func TestTwistsSpeakTheEffectsLanguage(t *testing.T) {
 }
 
 // A skill's body clip plays with every Twist too; only a mastery may have a
-// clip of its own.
+// clip of its own, and a Twist of a later weapon whose data names one.
 func TestATwistKeepsItsSkillsClip(t *testing.T) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
 		for at := range progress.TwistMastery {
 			for i := range w.Choices(at) {
@@ -283,7 +286,7 @@ func TestATwistKeepsItsSkillsClip(t *testing.T) {
 				tw.Picks[at] = uint8(i + 1)
 				place := w.Choice(combat.Pick{At: at, Choice: i + 1}).Skill
 				plain, with := w.Pick(place), w.Twisted(tw).Pick(place)
-				if with.Act != plain.Act || with.Act == nil || with.Twist.Choice != i+1 {
+				if with.Act != plain.Act && f < progress.Basics || with.Act == nil || with.Twist.Choice != i+1 {
 					t.Errorf("%s with Twist %d of place %d: the clip is %v, want %v", plain.ID, i+1, at, with.Act, plain.Act)
 				}
 			}

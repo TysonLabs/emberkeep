@@ -43,6 +43,8 @@ type questTold struct {
 	rewards []proto.QuestReward
 	// rewardAge is how long the first of rewards has shown.
 	rewardAge float64
+	// rewardPage is which of its things shows (quest_done.go).
+	rewardPage int
 	// calmIn is how long until the keeper has been unhurt long enough for a
 	// talk.
 	calmIn float64
@@ -58,9 +60,16 @@ type questTold struct {
 	// brighter, until the step is done.
 	shown bool
 
-	log   questLog
-	trail questTrail
-	age   float64 // seconds, for what moves by itself
+	ring  goldRing        // of a step everybody sees (quest_told.go)
+	lasts map[string]bool // the sounds that are heard for good since one
+
+	log    questLog
+	trail  questTrail
+	people questPeople // quest_people.go
+	age    float64     // seconds, for what moves by itself
+	keyed  questKeyed  // quest_keys.go
+	moved  questMoved  // quest_props_move.go
+	march  march       // quest_march.go
 }
 
 // questThing names one of a quest's things.
@@ -74,8 +83,9 @@ type questThing struct {
 // quest event after it.
 func (q *questTold) enterWorld(entered int) {
 	q.entered, q.came = entered, q.age
-	q.marker, q.props = proto.QuestMarker{}, nil
+	q.marker, q.props, q.ring = proto.QuestMarker{}, nil, goldRing{}
 	q.trail = questTrail{}
+	q.people.look, q.people.glides = nil, nil
 	q.fight = nil
 }
 
@@ -94,7 +104,7 @@ func (g *game) questBook() *quest.Book {
 	if g.quests.book != nil {
 		return g.quests.book
 	}
-	return quest.Built()
+	return startBook()
 }
 
 // objective is what a keeper is to do now.
@@ -130,6 +140,9 @@ func (g *game) objectiveOf(id string) (o objective, ok bool) {
 	}
 	o = objective{quest: q, step: &q.Steps[i], of: stepCount(&q.Steps[i])}
 	o.count = max(0, min(e.Count, o.of))
+	if n, of, ok := o.step.RoundOf(e, g.questBook().There(q, i, g.quests.journal)); ok {
+		o.count, o.of = n, of // who has had the note (#470)
+	}
 	if s := o.step.Scene; s != nil && s.Mends != nil && o.step.Defeat == nil {
 		if pr, ok := q.Prop(s.Mends.Prop); ok { // 0 / 4 flowers
 			o.of, o.count = len(pr.Spots), 0
@@ -162,7 +175,12 @@ func (g *game) learnJournal(j quest.Journal) {
 	if first || !had {
 		return
 	}
-	if same {
+	if e, _ := j.Quest(was.quest.ID); same {
+		// Another step of its group is done (quest_group.go).
+		before, _ := old.Quest(was.quest.ID)
+		if s := justDid(was.quest, before, e); s != nil {
+			q.done, q.doneLeft = objective{quest: was.quest, step: s, of: 1}, questTickTime
+		}
 		if now.count > was.count {
 			q.popLeft = questPopTime
 		}
@@ -189,6 +207,8 @@ func (g *game) questHears(e proto.Event) bool {
 		g.questNote(e)
 	case proto.TalkOpened:
 		g.openTalk(e)
+	case proto.TalkAnswered:
+		g.answerOf(e)
 	case proto.QuestReward:
 		if g.questBook().Quest(e.Quest) != nil {
 			if len(q.rewards) == 0 {
@@ -215,6 +235,8 @@ func (g *game) questHears(e proto.Event) bool {
 		}
 		e.Marks = marks
 		q.marker = e
+	case proto.QuestTold:
+		g.hearTold(e)
 	case proto.SceneState:
 		// A set piece's own screens come with the quest that has one. Which
 		// it is says how it is dressed (quest_dress.go).
@@ -276,7 +298,8 @@ func (g *game) questNote(e proto.QuestNote) {
 	case proto.NoteQuestRefused:
 		g.say("Not yet. Follow the gold mark!")
 	case proto.NoteQuestAgain:
-		g.say("Almost! Try again.")
+		q.moved.shake(questThing{e.Quest, e.Prop, e.Spot}, q.age)
+		g.say(g.againWords(e))
 	case proto.NoteQuestJoined:
 		toast(who+" is on this quest too!", name)
 	case proto.NoteQuestNudge, proto.NoteQuestShow:
@@ -313,7 +336,9 @@ func (g *game) passQuests(dt float64) {
 		q.stepAge += dt
 	}
 	g.passTalk(dt)
+	g.passPeople(dt)
 	g.passTrail(dt)
+	g.passThings(dt)
 	// Keep the quest run through the short getting-up animation, then leave
 	// no run behind after its last fallen keeper is standing.
 	if f := q.fight; f != nil && !f.downed && len(f.fallen) == 0 &&
@@ -332,7 +357,8 @@ func (g *game) questModal() bool { return g.talkOpen() || g.rewardOpen() }
 // questKey is what the keys asked of a talk or of the end of a quest.
 type questKey struct {
 	next, more bool
-	answer     int // 1 to 6, 0 for none
+	hold       bool // take the new weapon in hand
+	answer     int  // 1 to 6, 0 for none
 }
 
 // pressQuest does what a key does in a talk or at the end of a quest.
@@ -342,6 +368,8 @@ func (g *game) pressQuest(k questKey) {
 		g.pressTalk(k)
 	case g.rewardOpen() && k.next:
 		g.closeReward()
+	case g.rewardOpen() && k.hold:
+		g.holdReward()
 	}
 }
 
@@ -408,7 +436,8 @@ type questHere struct {
 
 // questHere gives what the player may do for a quest where they stand: take
 // or use a thing of the step, or talk to the one it wants, or to one who has
-// a quest to give. What is carried needs no key: near its place it is there.
+// a quest to give. What is carried needs no key, near
+// its place it is there, unless it must be turned to fit.
 func (g *game) questHere() (questHere, bool) {
 	q := &g.quests
 	if g.busy() || g.flying || g.inMenu() {
@@ -424,10 +453,15 @@ func (g *game) questHere() (questHere, bool) {
 	}
 	o, on := g.objective()
 	if on {
+		if h, ok := g.turnOffer(o); ok {
+			return h, true // quest_keys.go
+		}
 		for _, t := range q.props {
-			prop, ok := o.quest.Prop(t.Prop)
-			if act, word := stepAct(o.step, t.Prop); ok && t.Quest == o.quest.ID && t.State == proto.PropHere && act != 0 {
-				offer(t.Pos, questThingReach, word+" "+prop.Name, proto.PropAct{Act: act, Quest: t.Quest, Prop: t.Prop, Spot: t.Spot, At: p})
+			if t.Quest != o.quest.ID {
+				continue
+			}
+			if act, words := g.propOffer(g.about(o, t.Prop), t); act.Act != 0 {
+				offer(t.Pos, questThingReach, words, act)
 			}
 		}
 		if !math.IsInf(best, 1) {
@@ -439,16 +473,12 @@ func (g *game) questHere() (questHere, bool) {
 		if who == "pip" {
 			reach = questPipReach
 		}
-		if s := talkStep(o); on && s == who {
+		if on && g.talksNow(o, who) {
 			offer(c.At, reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
 			continue
 		}
 		if give := g.gives(who); give != nil {
-			word := "Help "
-			if c.Asleep {
-				word = "Wake " // a cold brazier: they wake as the quest is taken
-			}
-			offer(c.At, reach, word+g.castName(who), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
+			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
 		}
 	}
 	return found, !math.IsInf(best, 1)
@@ -482,16 +512,28 @@ func talkStep(o objective) string {
 	return ""
 }
 
+// talksNow says whether an open step of an objective is a talk with one of
+// the cast, here: one of a step in a set piece is had in there.
+func (g *game) talksNow(o objective, who string) bool {
+	return slices.ContainsFunc(g.openSteps(o), func(s *quest.Step) bool {
+		in := o.quest.SceneOf(o.quest.Step(s.ID))
+		return talkStep(objective{step: s}) == who && (in == "" || g.at.realm == proto.Scene && g.at.scene == in)
+	})
+}
+
 // gives gives the first quest one of the cast has for this keeper now, or
-// nil.
+// nil. Pip has those of the giants who still sleep.
 func (g *game) gives(who string) *quest.Quest {
-	return g.readyOf(func(q *quest.Quest) bool { return q.Giver == who })
+	return g.readyOf(func(q *quest.Quest) bool { return q.OfferedBy(g.quests.journal) == who })
 }
 
 // useQuest asks the server for what the prompt offers for a quest, and says
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
+	if g.pressedQuest(h, ok) {
+		return true
+	}
 	if ok && (g.newHere() || g.oldFriend()) {
 		g.openWake(wakeWhich) // Pip shows the lessons (quest_first.go)
 		return true

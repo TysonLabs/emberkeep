@@ -38,7 +38,12 @@ func (s *Server) tellQuests(p *player) {
 
 func (s *Server) tellThings(p *player) {
 	now := map[questThing]proto.QuestProp{}
+	said := ""
 	for _, v := range s.views(p) {
+		if v.q.ID == said {
+			continue // another open step of the same quest (quest_order.go)
+		}
+		said = v.q.ID
 		for _, e := range s.questProps(p, v) {
 			t := questThing{e.Quest, e.Prop, e.Spot}
 			if e.State == proto.PropCarried {
@@ -74,7 +79,9 @@ func (s *Server) tellCast(p *player) {
 		e := proto.CastAt{Who: m.ID}
 		if ok && c.in == p.in && !s.fightsHere(p, m) {
 			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
-			if scene := p.q.scene; scene != nil && m.Seat > 0 {
+			if scene := p.q.scene; scene != nil && scene.stage.Seats {
+				e.Clip = s.atSupper(p, m) // quest_seats.go
+			} else if scene != nil && m.Seat > 0 {
 				for _, guest := range scene.stage.Cast {
 					if guest.Who != m.ID || guest.After <= 0 {
 						continue
@@ -90,14 +97,25 @@ func (s *Server) tellCast(p *player) {
 			e.Awake = m.ID == firstAwake || m.Seat == 0 || slices.Contains(p.journal.Met, m.ID)
 			if !e.Awake {
 				// They are asleep in the brazier that wakes them.
-				if q, pr, ok := s.questBook().ColdOf(m.ID); ok && len(pr.Spots) > 0 && p.in == proto.Land {
+				q, pr, ok := s.questBook().ColdOf(m.ID)
+				if ok && len(pr.Spots) > 0 && p.in == proto.Land {
 					if at, ok := s.questPlace(p, q, "", pr.Spots[0].Place); ok && at.in == p.in {
 						e.Pos = at.at
 					}
+				} else if !ok && p.in == proto.Land && m.Place != nil && !s.wanted(p, m.ID) {
+					e = proto.CastAt{Who: m.ID} // no quest that wakes them is there yet
 				}
 			}
 			if e.Awake && isNear(p.pos, c.pos, castSees) {
 				e.Sees = p.number
+			}
+			if e.Clip == "" && m.Rest != "" && m.Place != nil && p.in == proto.Land {
+				if at, ok := s.questPlace(p, nil, "", *m.Place); ok && at.at == c.pos {
+					e.Clip = m.Rest // the room is low
+				}
+			}
+			if clip := s.clipOf(p, m.ID); clip != "" && e.Awake && e.Clip == "" {
+				e.Clip = clip
 			}
 		}
 		was, told := p.q.cast[m.ID]
@@ -111,14 +129,10 @@ func (s *Server) tellCast(p *player) {
 	}
 }
 
-// marker gives where the gold marks of the step a keeper looks at are, in the
-// world they are in.
-func (s *Server) marker(p *player) proto.QuestMarker {
-	v, ok := s.current(p)
-	if !ok {
-		return proto.QuestMarker{}
-	}
-	m := proto.QuestMarker{Quest: v.q.ID, Step: v.s.ID}
+// markerOf gives where the gold marks of a step are, in the world its keeper
+// is in.
+func (s *Server) markerOf(p *player, v questView) proto.QuestMarker {
+	m := proto.QuestMarker{Quest: v.q.ID, Step: v.e.Step}
 	put := func(at questSpot, ok bool) {
 		if ok && at.in == p.in && len(m.Marks) < proto.MaxMarkers {
 			m.Marks = append(m.Marks, at.at)
@@ -141,7 +155,12 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 		put(s.wayIn(p, v), true)
 		return m
 	}
-	if v.s.Marker != nil {
+	if s.moreMarks(p, v, put, place) {
+		return m // quest_more.go
+	}
+	// The mark of an order is on what tells the answer, and after the Show
+	// hint on the answer itself.
+	if shown := v.s.Order != nil && p.q.helped && p.q.key == v.key(); v.s.Marker != nil && !shown {
 		if at, ok := s.questPlace(p, v.q, scene, *v.s.Marker); ok && at.in == p.in {
 			place(*v.s.Marker)
 			return m
@@ -156,7 +175,7 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 	// in hand.
 	things := func(prop string) {
 		if h := p.q.hand; h != nil && h.quest == v.q.ID {
-			if use, to := uses(v.s, h.prop); use == propBrought {
+			if use, to := s.bringTo(v, h.prop); use == propBrought {
 				if len(m.Marks) == 0 {
 					place(to)
 				}
@@ -167,13 +186,17 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 			if e.Prop != prop || e.State != proto.PropHere {
 				continue
 			}
-			if o := v.s.Order; o != nil && p.q.helped && p.q.key == v.key() && o.Spots[min(len(v.e.Marks), len(o.Spots)-1)] != e.Spot {
-				continue // the answer: the next one only
+			// The answer: the next one only. One that keeps what was right shows
+			// it from the start, as its card does (quest 11).
+			if o := v.s.Order; o != nil && (o.Keeps || p.q.helped && p.q.key == v.key()) && o.Spots[min(len(v.e.Marks), len(o.Spots)-1)] != e.Spot {
+				continue
 			}
 			put(questSpot{in: p.in, at: e.Pos, reach: quest.DefaultWithin}, true)
 		}
 	}
 	switch {
+	case s.fightMarks(p, v, put):
+		// Where the creatures are, or come (quest_fight.go).
 	case v.s.Go != nil:
 		place(v.s.Go.To)
 	case v.s.Find != nil:
@@ -200,6 +223,10 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 			put(s.fightPlace(p, v))
 		}
 	case v.s.Scene != nil && inIt:
+		if at, ok := s.supperMark(p); ok {
+			put(at, true)
+			break
+		}
 		// Where the one who comes will be, also before they are there.
 		if c, ok := p.q.scene.stage.Comes(); ok {
 			put(questSpot{in: p.in, at: c.At, reach: quest.DefaultWithin}, true)

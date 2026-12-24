@@ -13,7 +13,8 @@ import (
 // the objective a soft line. So the end of one quest is never the end of the
 // marks.
 
-// pointedAt is the quest that waits, and where its giver is.
+// pointedAt is the quest that waits, and who offers it, where: its giver, or
+// Pip while the giver sleeps.
 type pointedAt struct {
 	quest *quest.Quest
 	who   string
@@ -53,11 +54,12 @@ func (g *game) pointed() (pointedAt, bool) {
 	where := func(who string) int {
 		return slices.IndexFunc(g.folk, func(c castSpot) bool { return c.Key == who })
 	}
-	next := g.readyOf(func(l *quest.Quest) bool { return where(l.Giver) >= 0 })
+	next := g.readyOf(func(l *quest.Quest) bool { return where(l.OfferedBy(q.journal)) >= 0 })
 	if next == nil || q.journal.KnowsAll && next.Chapter == quest.Chapters[0].ID {
 		return pointedAt{}, false
 	}
-	return pointedAt{quest: next, who: next.Giver, at: g.folk[where(next.Giver)].At}, true
+	who := next.OfferedBy(q.journal)
+	return pointedAt{quest: next, who: who, at: g.folk[where(who)].At}, true
 }
 
 // lineNow gives what the line at the top left says: the objective, the one
@@ -67,6 +69,11 @@ func (g *game) lineNow() (objective, bool) {
 		return g.quests.done, true
 	}
 	if o, ok := g.objective(); ok {
+		if key, ok := g.keyFirst(o); ok {
+			st := *o.step
+			st.Objective, st.Icon = "First take "+key+".", "key_gold"
+			o.step, o.count, o.of = &st, 0, 1
+		}
 		return o, true
 	}
 	p, ok := g.pointed()
@@ -74,10 +81,36 @@ func (g *game) lineNow() (objective, bool) {
 		return objective{}, false
 	}
 	words := g.castName(p.who) + " needs your help."
+	if p.who != p.quest.Giver {
+		words = g.castName(p.who) + " knows who needs your help."
+	}
 	if p.quest.Chapter == quest.Chapters[0].ID {
 		words = g.castName(p.who) + " has a lesson for you."
 	}
 	return objective{quest: p.quest, step: &quest.Step{Objective: words, Icon: p.quest.Icon, Kind: quest.KindTalk}, of: 1, soft: true}, true
+}
+
+// keyFirst gives the name of the key a keeper has yet to take before their
+// objective can be done: the server marks where it lies in place of the shut
+// lock (quest_keep.go there).
+func (g *game) keyFirst(o objective) (string, bool) {
+	m := g.quests.marker
+	if g.at.realm != proto.Land || len(m.Marks) == 0 || m.Quest != o.quest.ID || m.Step != o.step.ID {
+		return "", false
+	}
+	if f := o.step.Find; f != nil {
+		if pr, _ := o.quest.Prop(f.Prop); pr.Keep == "key" {
+			return "", false // that is the objective itself
+		}
+	}
+	sec := g.keepSecrets()
+	for _, r := range sec.Rests {
+		at := [3]float64{float64(r.At[0]) + 0.5, float64(r.At[1]), float64(r.At[2]) + 0.5}
+		if k, ok := sec.Key(r.Key); ok && !g.secrets.finds.Has(r.Key) && slices.Contains(m.Marks, at) {
+			return k.Name, true
+		}
+	}
+	return "", false
 }
 
 // hushed says whether the keeper put Pip's offer away: the star stays, and

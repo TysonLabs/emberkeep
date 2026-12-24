@@ -21,7 +21,7 @@ func TestEveryTwistHasAPicture(t *testing.T) {
 		t.Fatal(err)
 	}
 	n := 0
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		for at := range progress.TwistMastery + 1 {
 			for _, tw := range combat.Of(f).Choices(at) {
 				n++

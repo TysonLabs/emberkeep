@@ -126,6 +126,9 @@ func (s *Server) partStates(p *player) (out []proto.Event) {
 // thingStates gives the states of a creature that still hold, for a
 // keeper who sees it only now.
 func (s *Server) thingStates(t *thing) (out []proto.Event) {
+	if s.now < t.parts.stopUntil {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusHeld, Until: t.parts.stopUntil, At: s.now}) // #469
+	}
 	if s.now < t.pinUntil {
 		out = append(out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
 	}
@@ -204,6 +207,11 @@ func (s *Server) tellStanding(p *player) {
 			p.out = append(p.out, t.said)
 		}
 	}
+	for _, o := range s.parts.pickups {
+		if o.in == p.in && s.now < o.said.Until {
+			p.out = append(p.out, o.said)
+		}
+	}
 	for _, f := range s.shots {
 		if f.in == p.in {
 			p.out = append(p.out, f.saidAll()...)
@@ -261,6 +269,7 @@ func (s *Server) raised(o *solid, f progress.Type, n, look int) {
 // them: their haste and hiding, the shots they keep, their parries and the
 // stars of a shape not closed.
 func (s *Server) fallen(p *player) {
+	s.fallMixes(p) // a mix's travelling or ticking result ends with its keeper (#469)
 	k := p.parts
 	if s.now < k.hasteUntil {
 		s.status(p, proto.StatusHaste, 0, 0, 0)
@@ -281,4 +290,5 @@ func (s *Server) fallen(p *player) {
 		return y.by != p
 	})
 	p.parts = keeperParts{}
+	s.ownDrop(p) // #469
 }

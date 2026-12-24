@@ -87,7 +87,7 @@ From somewhere, a giggle.
 - **Objective:** Talk to the Giant Child.
 - **What happens:** the Child sits down with a bump, so the two of you are nose to nose. Everything comes out in one breath.
 
-> **The Giant Child:** You found me and I have been hiding for three hundred years and I WON!
+> **The Giant Child:** You found me and I have been hiding for three hundred years! I WON!
 > **You:** "You did win!" / "Were you lonely?"
 > **The Giant Child** *(win)*: I know! I kept thinking somebody would come and tell me.
 > **The Giant Child** *(lonely)*: No! Only in the day, and at night.
@@ -132,7 +132,9 @@ From somewhere, a giggle.
 - **What happens:** the bloom spitters have been spitting at everybody for years. Nobody ever spat back. You are lent the **Sling**. *Splat Pot* (the key cap **1**) covers one in mud. It blinks, looks at its
   friends, and is delighted. It is a mud fight now. Orange circles still mean move your feet. The Child keeps score, wrongly.
 
-> **The Giant Child:** That is four to you and nine to me and I am not even playing!
+After the fourth:
+
+> **The Giant Child:** That is four to you and nine to me! I am not even playing!
 
 - **Hint 1:** "Press one, look at a spitter, then click."
 - **Hint 2:** "Put the gold circle on that one and click!" One spitter puts its tongue out and stands still.

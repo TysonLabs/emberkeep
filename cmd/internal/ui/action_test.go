@@ -2,7 +2,13 @@ package ui
 
 import (
 	"image/color"
+	"strings"
 	"testing"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 func TestTheFightingBarIsCentredAtTheBottom(t *testing.T) {
@@ -125,5 +131,76 @@ func TestTheFightingBarTypeMatchesTheMockUps(t *testing.T) {
 	// The shared key hints elsewhere keep the small size.
 	if Small != 13 {
 		t.Errorf("small is %v", Small)
+	}
+}
+
+// barMeasure measures the strong face as Kit.Measure does, with no window.
+func barMeasure(t *testing.T) func(string, Size) float32 {
+	t.Helper()
+	const px = 64
+	g := glyphs()
+	info := rl.LoadFontData(strongFace, px, g, int32(len(g)), 0)
+	if len(info) != len(g) {
+		t.Fatalf("%d letters of %d", len(info), len(g))
+	}
+	wide := map[rune]float32{}
+	for _, l := range info {
+		wide[rune(l.Value)] = float32(l.AdvanceX)
+	}
+	return func(text string, size Size) (w float32) {
+		for _, r := range text {
+			w += wide[r]
+		}
+		return w * float32(size) / px
+	}
+}
+
+// No name on the bar reaches its neighbour's, whichever skills are beside each
+// other: each stays in its own slot's pitch, whole and no smaller than need be.
+func TestSlotNamesKeepClearOfEachOther(t *testing.T) {
+	measure := barMeasure(t)
+	pitch := FightRow(2, 1280, 720)
+	apart := pitch[1].X - pitch[0].X
+	long := 0
+	for _, f := range progress.AllBuilt() {
+		w := combat.Of(f)
+		names := []string{w.Basic.Name, "Dodge"}
+		for _, s := range w.Skills {
+			names = append(names, s.Name)
+		}
+		for _, n := range names {
+			lines, size := NameLines(n, measure)
+			if strings.Join(lines, " ") != n {
+				t.Errorf("%q is set as %q", n, lines)
+			}
+			if size < Small { // docs/ui.md: nothing is smaller
+				t.Errorf("%q is only %v px", n, size)
+			}
+			for _, l := range lines {
+				if got := measure(l, size) + 2*nameOutline; got > apart {
+					t.Errorf("%q of %q is %.1f wide, and the slots are %v apart", l, n, got, apart)
+				}
+			}
+			if len(lines) > 2 {
+				t.Errorf("%q takes %d lines", n, len(lines))
+			}
+			if len(lines) == 2 {
+				long++
+			}
+		}
+	}
+	if long == 0 {
+		t.Error("no name is long: is this test measuring anything?")
+	}
+	if FightNameTwo < FightCapDrop+FightCapTall || FightNameTwo+FightNameStep+float32(Small)+nameOutline > FightFoot {
+		t.Error("two lines run under the key cap or off the screen")
+	}
+}
+
+// A slot whose second press is open does not look like one that is ready.
+func TestAnOpenSecondPressShows(t *testing.T) {
+	l := lookOf(Action{Again: true}, false)
+	if l.edge != Gold || l.width != SelectWidth || !l.glow || l.name != Gold || l.pointer {
+		t.Errorf("%+v", l)
 	}
 }

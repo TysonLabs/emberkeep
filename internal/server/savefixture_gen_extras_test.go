@@ -75,6 +75,7 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 		}
 	}
 	form19(t, s, m)
+	form20(s)
 }
 
 // form19 is what form 19 added (#461).
@@ -117,6 +118,20 @@ func form19(t *testing.T, s *Server, m *fixtureManifest) {
 	}
 	q.char.Unlock(progress.FireStaff)
 	q.char.Hand = progress.NoWeapon
+}
+
+// form20 is what form 20 added (#469, #470): the later weapon types, and a step
+// done out of turn.
+func form20(s *Server) {
+	p := s.players[0]
+	last := progress.Type(progress.Types - 1)
+	p.char.Unlock(progress.HerbSatchel)
+	p.char.Weapons[progress.HerbSatchel].Level = 4
+	p.char.Weapons[progress.HerbSatchel].Twists.Picks[0] = 2
+	p.char.Weapons[last].Level, p.char.Weapons[last].XP = 3, 12
+	e, _ := p.journal.Quest("late_book")
+	e.Did = []string{"stamp"}
+	p.journal = p.journal.With(e)
 }
 
 func fixturePlayerExtras(p *player, fp *fixturePlayer) {

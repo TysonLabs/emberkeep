@@ -734,3 +734,20 @@ func whatever(r *rand.Rand, s *Server, o *robot, rs []*robot) proto.Request {
 	}
 	return proto.Stance{Fighting: r.IntN(3) > 0}
 }
+
+// One who goes along on the step they are on already keeps what they did of it.
+func TestGoingAlongLosesNothing(t *testing.T) {
+	t.Parallel()
+	s := questServer(t, 2)
+	ann, bob := newRobot(t, s, "Ann"), newRobot(t, s, "Bob")
+	befriend(ann, bob)
+	ann.onStep("grand_tour", "t_find")
+	bob.onStep("grand_tour", "t_find")
+	e, _ := bob.p().journal.Quest("grand_tour")
+	e.Count, e.Marks = 1, []string{"sock_2"}
+	bob.p().journal = bob.p().journal.With(e)
+	bob.ask(proto.QuestAct{Act: proto.QuestJoin, Quest: "grand_tour", Who: ann.who})
+	if got, _ := bob.p().journal.Quest("grand_tour"); got.Count != 1 || bob.noted(proto.NoteQuestJoined) != 1 {
+		t.Errorf("Bob is on %+v, and joined %d times", got, bob.noted(proto.NoteQuestJoined))
+	}
+}

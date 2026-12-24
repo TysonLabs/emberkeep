@@ -1,0 +1,84 @@
+{
+  "$schema_version": 1,
+  "action": "war-drum-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "beater up, waiting for the beat",
+      "ease": "in-out",
+      "joints": {
+        "ChestTwist": 8,
+        "ShoulderFwdR": -15,
+        "ArmR": 69,
+        "ArmOutR": 1,
+        "ElbowR": 83,
+        "ForearmRoll": -54,
+        "WristBend": -12,
+        "WristSide": 25,
+        "WristRoll": 41,
+        "Wrist": -58,
+        "BladeEdgeR": -154,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": 35,
+        "ArmOutL": -2,
+        "ElbowL": 96
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "beater up, waiting for the beat, breath",
+      "ease": "in-out",
+      "joints": {
+        "ChestTwist": 8,
+        "ShoulderFwdR": -15,
+        "ArmR": 66,
+        "ArmOutR": 1,
+        "ElbowR": 86,
+        "ForearmRoll": -54,
+        "WristBend": -12,
+        "WristSide": 25,
+        "WristRoll": 41,
+        "Wrist": -58,
+        "BladeEdgeR": -154,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": 35,
+        "ArmOutL": -2,
+        "ElbowL": 96
+      }
+    },
+    {
+      "ms": 2000,
+      "name": "beater up, waiting for the beat",
+      "joints": {
+        "ChestTwist": 8,
+        "ShoulderFwdR": -15,
+        "ArmR": 69,
+        "ArmOutR": 1,
+        "ElbowR": 83,
+        "ForearmRoll": -54,
+        "WristBend": -12,
+        "WristSide": 25,
+        "WristRoll": 41,
+        "Wrist": -58,
+        "BladeEdgeR": -154,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": 35,
+        "ArmOutL": -2,
+        "ElbowL": 96
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "beater up, waiting for the beat", "ease": "in-out", "joints": {"ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 17, "ArmR": 80, "ArmOutR": -3, "ElbowR": 62, "ForearmRoll": -5, "WristBend": -14, "WristSide": -25, "WristRoll": 18, "Wrist": -59, "BladeEdgeR": -27, "AutoBendOff": 1, "ShoulderFwdL": 7, "ArmL": 38, "ArmOutL": -1, "ElbowL": 122}, "right": {"forward": 0.225, "up": -0.033, "out": 0.059, "scale": 0.9}, "left": {"forward": 0.007, "up": 0.118, "out": -0.713, "scale": 0.9}},
+      {"ms": 1000, "name": "beater up, waiting for the beat, breath", "ease": "in-out", "joints": {"ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 17, "ArmR": 80, "ArmOutR": -3, "ElbowR": 65, "ForearmRoll": -5, "WristBend": -14, "WristSide": -25, "WristRoll": 18, "Wrist": -59, "BladeEdgeR": -27, "AutoBendOff": 1, "ShoulderFwdL": 7, "ArmL": 38, "ArmOutL": -1, "ElbowL": 122}, "right": {"forward": 0.225, "up": -0.033, "out": 0.059, "scale": 0.9}, "left": {"forward": 0.007, "up": 0.118, "out": -0.713, "scale": 0.9}},
+      {"ms": 2000, "name": "beater up, waiting for the beat", "joints": {"ChestTwist": 0, "ChestLean": 0, "ShoulderFwdR": 17, "ArmR": 80, "ArmOutR": -3, "ElbowR": 62, "ForearmRoll": -5, "WristBend": -14, "WristSide": -25, "WristRoll": 18, "Wrist": -59, "BladeEdgeR": -27, "AutoBendOff": 1, "ShoulderFwdL": 7, "ArmL": 38, "ArmOutL": -1, "ElbowL": 122}, "right": {"forward": 0.225, "up": -0.033, "out": 0.059, "scale": 0.9}, "left": {"forward": 0.007, "up": 0.118, "out": -0.713, "scale": 0.9}}
+    ]
+  }
+}

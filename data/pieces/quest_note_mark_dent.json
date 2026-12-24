@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "name": "quest_note_mark_dent",
+  "size": [8, 6, 1],
+  "anchor": [4, 3, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#555c68"},
+    {"key": "b", "colour": "#6c6c72"}
+  ],
+  "layers": [
+    ["..bbbb.."],
+    [".baaaab."],
+    ["baaaaaab"],
+    ["baaaaaab"],
+    [".baaaab."],
+    ["..bbbb.."]
+  ]
+}

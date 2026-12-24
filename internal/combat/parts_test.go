@@ -6,39 +6,27 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
-// partSkill reads a weapons.json whose Sword & Shield has a skill of its
+// partSkill reads a file whose Sword & Shield has a skill of its
 // own as its signature: the given fields, over a name, a note, a clip and
 // a wait.
 func partSkill(t *testing.T, fields string) (*Skill, error) {
 	t.Helper()
-	b, err := data.Weapons.ReadFile(WeaponsFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var f map[string]any
-	if err := json.Unmarshal(b, &f); err != nil {
-		t.Fatal(err)
-	}
 	skill := map[string]any{"id": "part", "level": 1, "name": "Part", "note": "A part.", "clip": "slam", "harm": 0, "wait_s": 5}
 	if err := json.Unmarshal([]byte("{"+fields+"}"), &skill); err != nil {
 		t.Fatalf("%s: %v", fields, err)
 	}
-	w0 := f["weapons"].([]any)[0].(map[string]any)
-	w0["skills"] = []any{skill}
-	delete(w0, "twists")
-	delete(w0, "masteries")
-	if b, err = json.Marshal(f); err != nil {
-		t.Fatal(err)
-	}
-	w, err := ReadWeapons("weapons.json", b)
+	w, err := changedWeapon(t, progress.SwordShield, func(w map[string]any) {
+		w["skills"] = []any{skill}
+		delete(w, "twists")
+		delete(w, "masteries")
+	})
 	if err != nil {
 		return nil, err
 	}
-	return &w[progress.SwordShield].Skills[0], nil
+	return &w.Skills[0], nil
 }
 
 const (

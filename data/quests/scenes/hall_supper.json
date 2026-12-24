@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Great Hall at supper: the hall of the Keep, with its doors shut and no creatures. Add 54, -60, 70 to a place in the Keep. A giant whose brazier is not lit yet waits as a cold one.",
+  "note": "The Great Hall at supper: the hall of the Keep, with its doors shut and no creatures. Add 54, -60, 70 to a place in the Keep. Everybody has their chair: a keeper sees those they have helped, and in a scene step the one who takes a seat by that quest comes in and sits down.",
   "id": "hall_supper",
   "copy": {"of": "keep", "from": [-54, 60, -70]},
   "size": [108, 92, 64],
@@ -21,5 +21,6 @@
     {"who": "mason", "at": [38.5, 4, 34.5], "yaw": 0},
     {"who": "stargazer", "at": [69.5, 4, 34.5], "yaw": 180}
   ],
+  "seats": true,
   "seconds": 12
 }

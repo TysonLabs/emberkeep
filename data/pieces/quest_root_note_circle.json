@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "name": "quest_root_note_circle",
+  "size": [27, 27, 2],
+  "anchor": [13, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fff2c0", "glow": true}
+  ],
+  "layers": [
+    [".........aaaaaaaaa.........", ".........aaaaaaaaa........."],
+    [".........aaaaaaaaa.........", ".........aaaaaaaaa........."],
+    [".........aaaaaaaaa.........", ".........aaaaaaaaa........."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    ["...aaaaaaaaaaaaaaaaaaaaa...", "...aaaaaaaaaaaaaaaaaaaaa..."],
+    [".........aaaaaaaaa.........", ".........aaaaaaaaa........."],
+    [".........aaaaaaaaa.........", ".........aaaaaaaaa........."],
+    [".........aaaaaaaaa.........", ".........aaaaaaaaa........."]
+  ]
+}

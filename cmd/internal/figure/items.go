@@ -67,13 +67,10 @@ type Item struct {
 	hungIn   bool
 	loose    *rig.Mat
 
-	shape *grid // what mesh was made from (Silhouette)
+	shape *grid // what mesh was made from (Silhouette, Covers)
 	mesh  rl.Mesh
 	bow   *bow    // for a bow, its limbs, its string and its arrow (#478)
 	at    rig.Mat // how it sits in the hand: from the hand's frame to its own
-
-	outfit *Outfit // what else its keeper has with it, or nil (outfit_hold.go)
-	prop   *Prop
 }
 
 // shieldAt is where a shield sits on the hand that carries it, in blocks.

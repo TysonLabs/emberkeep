@@ -105,7 +105,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 - **Kind:** `scene` · **Icon:** `cinderhound_bark` · **Where:** the lower gate terrace, as a scene
 - **Objective:** Chase away 5 barking cinderhounds.
 - **What happens:** five cinderhounds have come to bark at the statues, because the statues never throw anything. Neither guardian can think. The Scarf lends you the **Spear**. *Straight Through* (the key cap **1**) goes along the whole line of
-  them. They run off with their tails up. They have had a lovely time.
+  them. They come two and then three, in a line in front of the keeper, and only bark for the first seconds, so there is time to read. They run off with their tails up. They have had a lovely time.
 
 > **The Guardian with the Scarf:** Would you? I have one spare spear, by my foot.
 
@@ -145,7 +145,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 - **Kind:** `talk` · **Icon:** `guardian_scarf` · **Where:** the star
 - **Objective:** Talk to the statue with the scarf.
 
-> **The Guardian with the Scarf:** Keep the spear. I put a small face on it, so that you are never short of company.
+> **The Guardian with the Scarf:** Keep the spear. I put a small face on it, so you are never short of company.
 > **The Guardian with the Beard:** We have not had such a night since the dragon came.
 > **You:** "You saw the dragon?" / "Did you stop it?"
 > **The Guardian with the Beard** *(you saw)*: It went between us on its toes. It said "excuse me", to our feet.

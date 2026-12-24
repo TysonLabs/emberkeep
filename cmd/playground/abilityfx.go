@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -16,7 +17,7 @@ import (
 // again and again on the stage as the game plays it: a shot flies from
 // the character to the dummy, a circle lies round the dummy, the boss's
 // glow wraps the dummy. Their speeds, sizes and lives are the weapons'
-// own (data/weapons/weapons.json). -vfx NAME shows one; -data reloads
+// own (data/weapons). -vfx NAME shows one; -data reloads
 // abilities.json while the window is open.
 
 // abilityShow is one ability effect -vfx can show.
@@ -39,7 +40,7 @@ var abilityShows = []abilityShow{
 	{"double-spark", "double_spark", "the ×2 spark of a blow in the weak glow, shown on the dummy: a gold star burst, twice a playing"},
 	{"level-up", "level_up", "a level gained, on the character: a flash of gold light, a gold ring at the feet and gold motes rising round them"},
 	// The weapon skills of levels 2 to 8 (#371 S5), sized and timed from
-	// their skills in weapons.json (skillStages).
+	// their skills in data/weapons (skillStages).
 	{"shield-raise", "shield_raise", "Raise Shield: a door of gold light opens out of the shield, stands while it is up and folds small"},
 	{"shield-bang", "shield_bang", "Shield Bang: squares above the hat, a star, and square rings of noise out over the ground"},
 	{"spin-slash", "spin_slash", "Spin Slash: four bars of light turn like a mill round the character, sparks flying off the edge"},
@@ -64,14 +65,6 @@ var abilityShows = []abilityShow{
 	{"gather-bow", "gather_bow", "the gather of a Bow skill: light drawn to the hand while the body winds up"},
 	{"gather-fire-staff", "gather_fire_staff", "the gather of a Fire Staff skill: small flames drawn to the hand while the body winds up"},
 	{"gather-ember-censer", "gather_ember_censer", "the gather of an Ember Censer skill: light drawn to the hand while the body winds up"},
-	// The Herb Satchel (#468).
-	{"seed-toss", "seed_toss", "the Herb Satchel's Seed Toss: a seed's cream and gold trail, and its pop on the dummy"},
-	{"tea-time", "tea_time", "Tea Time: cream steam from the middle and sky motes over the circle in front of the character"},
-	{"quick-sip", "quick_sip", "Quick Sip: cream steam curling up round the character while it mends"},
-	{"stinky-cloud", "stinky_cloud", "Stinky Cloud: slow green puffs low over the dummy's circle"},
-	{"vine-hug", "vine_hug", "Vine Hug: green vines and thrown-up earth round the dummy"},
-	{"big-bloom", "big_bloom", "Big Bloom: a sky wave, and cream petals drifting down over the circle in front of the character"},
-	{"gather-herb-satchel", "gather_herb_satchel", "the gather of a Herb Satchel skill: green leaves rising from the hand while the body winds up"},
 }
 
 // skillStage is where and how long a weapon skill's effect plays on the
@@ -79,7 +72,7 @@ var abilityShows = []abilityShow{
 // character as a healing circle is; a shot flies from the chest to the
 // dummy; a fall drops from the sky.
 type skillStage struct {
-	skill  string // the skill's id in weapons.json, for its sizes
+	skill  string // the skill's id in data/weapons, for its sizes
 	where  string // "self", "dummy", "front", "shot", "fall", "dash" or "gather"
 	radius float64
 	life   float64
@@ -113,18 +106,11 @@ var skillStages = map[string]skillStage{
 	"gather_bow":          {skill: "triple_shot", where: "gather", radius: 1},
 	"gather_fire_staff":   {skill: "meteor", where: "gather", radius: 1},
 	"gather_ember_censer": {skill: "warm_glow", where: "gather", radius: 1},
-	"seed_toss":           {where: "shot"},
-	"tea_time":            {skill: "tea_time", where: "front"},
-	"quick_sip":           {skill: "quick_sip", where: "self", radius: 0.9, life: 5},
-	"stinky_cloud":        {skill: "stinky_cloud", where: "dummy"},
-	"vine_hug":            {skill: "vine_hug", where: "dummy"},
-	"big_bloom":           {skill: "big_bloom", where: "front"},
-	"gather_herb_satchel": {skill: "tea_time", where: "gather", radius: 1},
 }
 
 // skillByID gives a starter weapon's skill by its id, or nil.
 func skillByID(id string) *combat.Skill {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if w := combat.Of(f); w != nil {
 			for i := range w.Skills {
 				if w.Skills[i].ID == id {
@@ -157,6 +143,8 @@ func stageOf(ability string) (skillStage, combat.Shot) {
 			st.radius = sk.Shot.Burst.Radius
 		case sk.Spot != nil && sk.Spot.Radius > 0:
 			st.radius = sk.Spot.Radius
+		case sk.Skips != nil:
+			st.radius = sk.Skips.Radius
 		default:
 			st.radius = 1
 		}
@@ -175,6 +163,8 @@ func stageOf(ability string) (skillStage, combat.Shot) {
 			st.life = sk.Shot.Pin
 		case sk.Move != nil:
 			st.life = sk.Move.Seconds
+		case sk.Held != nil:
+			st.life = sk.Held.Most
 		case ability == "meteor_fall":
 			st.life = sk.Act.HitTime()
 		default:
@@ -233,7 +223,23 @@ func skillStageAt(ability string, t float64, n int) []stagedRun {
 	return []stagedRun{{id: n, at: a}}
 }
 
+// weaponShows adds the effects of the weapons' own files
+// (data/effects/weapons, #469), each staged as its file says.
+func weaponShows(names []string, all map[string]impact.WeaponAbility) {
+	for _, name := range names {
+		a := all[name]
+		abilityShows = append(abilityShows, abilityShow{strings.ReplaceAll(name, "_", "-"), name, a.About})
+		skillStages[name] = skillStage{skill: a.Stage.Skill, where: a.Stage.Where, radius: a.Stage.Radius, life: a.Stage.Life}
+		sheetAt[name] = a.Stage.Best
+	}
+}
+
 func init() {
+	if err := impact.UseBuiltIn(); err != nil {
+		panic(err) // the files are built in
+	}
+	names, _, all := impact.WeaponAbilities()
+	weaponShows(names, all)
 	for _, a := range abilityShows {
 		registerEffect(effect{name: a.name, motion: "stand", effects: true, ability: a.ability, about: a.about})
 	}
@@ -431,7 +437,6 @@ var sheetAt = map[string]float64{
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
 	"gather_sword_shield": 0.4, "gather_bow": 0.4, "gather_fire_staff": 0.6, "gather_ember_censer": 0.4,
-	"seed_toss": 0.3, "tea_time": 1.6, "quick_sip": 1.2, "stinky_cloud": 1.6, "vine_hug": 0.6, "big_bloom": 1.6, "gather_herb_satchel": 0.4,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

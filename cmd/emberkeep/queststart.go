@@ -40,7 +40,7 @@ func checkQuestFlags(join string) error {
 	if join != "" {
 		return errors.New("-quest is for the game's own server, not with -join")
 	}
-	q := quest.Built().Quest(startQuest)
+	q := startBook().Quest(startQuest)
 	if q == nil {
 		return errors.New("-quest: there is no quest " + startQuest + " in data/quests")
 	}
@@ -68,6 +68,15 @@ func skipToQuest(s *server.Server, h proto.Hello, book *quest.Book) error {
 	return err
 }
 
+// startBook gives the quests of this run: those the game offers, and every one
+// that is written when -quest names one that waits (quest.Waiting).
+func startBook() *quest.Book {
+	if quest.Waits(startQuest) {
+		return quest.Written()
+	}
+	return quest.Built()
+}
+
 // mustQuestFlags stops the game when the flags are wrong.
 func mustQuestFlags(join string) {
 	if err := checkQuestFlags(join); err != nil {
@@ -93,6 +102,10 @@ func placeLine(l worldgen.Land, realm int, pos [3]float64) string {
 // in, in seconds.
 const questSceneWait = 20.0
 
+// supperFills is when the one who comes to the hall at supper is there, in
+// seconds after the keeper (guestAfter in internal/server).
+const supperFills = 2.5
+
 // questSceneComes says whether a picture of a step in a set piece must still
 // wait (#467): it reads the talk before the step to its end, and puts the
 // keeper on the way in. drawn says that the world is.
@@ -104,6 +117,9 @@ func (g *game) questSceneComes(drawn bool) (waits bool, err error) {
 	if g.at.realm == proto.Scene {
 		// One who comes to it (hall_seat) is there, and sits, in the picture.
 		if st := g.questBook().Stage(q.SceneOf(startQuestStep - 1)); st != nil {
+			if st.Seats {
+				return g.quests.age-g.quests.came < supperFills+arriveSits+2, nil
+			}
 			if c, ok := st.Comes(); ok {
 				return g.quests.age-g.quests.came < c.After+arriveSits+2, nil
 			}

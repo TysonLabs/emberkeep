@@ -258,13 +258,119 @@ func TestTheEndOfAQuestShowsItsReward(t *testing.T) {
 	if !g.rewardOpen() || !g.inMenu() {
 		t.Fatal("no end of the quest")
 	}
-	if r := g.rewardOf(g.quests.rewards[0], g.quests.book.Quest("late_book")); r.name != "Reading Lamp" {
+	if r := g.rewardPages()[0]; r.name != "Reading Lamp" {
 		t.Errorf("the reward is %q", r.name)
 	}
 	g.passQuests(1)
 	g.pressQuest(questKey{next: true})
 	if g.rewardOpen() || g.inMenu() {
 		t.Error("the end does not close")
+	}
+}
+
+// Every thing a quest gives has its page at the end, with its name and what it
+// does: a keepsake that comes with a weapon too.
+func TestEveryRewardIsShownAtTheEnd(t *testing.T) {
+	for _, q := range quest.Written().Quests {
+		g, link := newcomer()
+		g.quests.book = quest.Written()
+		ty := progress.NoWeapon
+		var want []string
+		if id := q.Rewards.Weapon; id != "" {
+			ty, _ = progress.TypeByID(id)
+			g.progress.Character = progress.New()
+			g.progress.Character.Hand = progress.SwordShield
+			g.progress.Character.Unlock(ty)
+			want = append(want, typeName(ty))
+		}
+		if id := q.Rewards.Keepsake; id != "" {
+			want = append(want, keepsakeName(id))
+		}
+		for _, id := range q.Rewards.Opens {
+			name, _ := rewardOpens(id)
+			want = append(want, name)
+		}
+		g.questHears(proto.QuestReward{Quest: q.ID, XP: 10, Type: ty})
+		var got []string
+		for g.rewardOpen() && len(got) < 9 {
+			r := g.rewardPages()[g.quests.rewardPage]
+			if r.does == "" {
+				t.Errorf("%s: %s says nothing", q.ID, r.name)
+			}
+			g.quests.rewardAge = 1
+			got = append(got, r.name)
+			link.asked = nil
+			g.pressQuest(questKey{hold: true})
+			if may := r.weapon.Built() && r.weapon != progress.SwordShield; may != (len(link.asked) == 1 && link.asked[0] == (proto.SetWeapon{Family: ty})) {
+				t.Errorf("%s: holding %s asks %v", q.ID, r.name, link.asked)
+			}
+			g.pressQuest(questKey{next: true})
+		}
+		if len(want) > 0 && !slices.Equal(got, want) {
+			t.Errorf("%s shows %v, and gives %v", q.ID, got, want)
+		}
+	}
+}
+
+// A level's banner waits until the end of the quest that gave it is closed.
+func TestALevelWaitsForTheEndOfTheQuest(t *testing.T) {
+	g, _ := oldKeeper()
+	g.levels.seen = true
+	up := g.progress.Character
+	up.Weapons[progress.FrostStaff].Level = 2
+	g.learnProgress(proto.Progress{Character: up})
+	g.questHears(proto.QuestReward{Quest: "slightly_overdue", XP: 200, Type: progress.FrostStaff})
+	for range 100 {
+		g.levels.wait = len(g.quests.rewards) > 0
+		g.levels.pass(0.1)
+	}
+	if len(g.levels.banners) != 1 || g.levels.banners[0].age != 0 {
+		t.Fatalf("the banner did not wait: %+v", g.levels.banners)
+	}
+	g.levels.wait = false
+	g.levels.pass(0.1)
+	if g.levels.banners[0].age == 0 {
+		t.Error("the banner never comes")
+	}
+}
+
+// In the fight of a quest step the leaves of an Echo have no words.
+func TestLeavesAreWordlessInAQuestStep(t *testing.T) {
+	g, _ := questGame(t)
+	if g.leavesHush() {
+		t.Error("no words without a quest")
+	}
+	g.hear([]proto.Event{following("late_book", on("late_book", "bring", 0))})
+	if !g.leavesHush() {
+		t.Error("words over a quest step")
+	}
+	g.at.realm = proto.Dungeon
+	if g.leavesHush() {
+		t.Error("no words in a dungeon")
+	}
+}
+
+// A mark on a key in place of its lock says so in the objective.
+func TestTheKeyIsTheObjectiveBeforeItsLock(t *testing.T) {
+	g, _ := oldKeeper()
+	g.quests.book = quest.Written()
+	g.hear([]proto.Event{following("slightly_overdue", on("slightly_overdue", "stacks", 0))})
+	var rest [3]float64
+	for _, r := range g.keepSecrets().Rests {
+		if r.Key == "gardeners_key" {
+			rest = [3]float64{float64(r.At[0]) + 0.5, float64(r.At[1]), float64(r.At[2]) + 0.5}
+		}
+	}
+	says := func(at [3]float64) string {
+		g.questHears(proto.QuestMarker{Quest: "slightly_overdue", Step: "stacks", Marks: [][3]float64{at}})
+		o, _ := g.lineNow()
+		return o.step.Objective
+	}
+	if got := says(rest); got != "First take the Gardener's Key." {
+		t.Errorf("at the key the line says %q", got)
+	}
+	if got := says([3]float64{1, 2, 3}); got != "Open the gold lock with your key." {
+		t.Errorf("at the lock the line says %q", got)
 	}
 }
 
@@ -652,7 +758,7 @@ func TestAQuestOnARealServer(t *testing.T) {
 		t.Fatal(errs)
 	}
 	start := func(step int) (g *game, turn func()) {
-		s, err := server.New(server.Config{Seed: 3, Capacity: 1, AllWeapons: true, Quests: book})
+		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true, Quests: book})
 		if err != nil {
 			t.Fatal(err)
 		}

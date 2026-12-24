@@ -96,8 +96,7 @@ func reachAnkle(p *Pose, side int, hip, target [3]float64) {
 }
 
 // planted says whether the feet are to be planted now: the body stands on
-// the ground, and acts or turns. An emote that moves the whole body, such as
-// an Echo (#486), hops and rolls: its feet are its own.
+// the ground, and acts or turns.
 func (a *Animator) planting() (on, standing bool) {
 	standing = a.layerMove == 0 && a.air < 0.01 && a.swim < 0.01 && a.dodge == 0 && a.speed < 0.05
 	if a.act != nil && (a.act.Steps || a.act.Full) {

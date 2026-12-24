@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/echo"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // How the Echoes look (#486): the small things round a body, all of cream
@@ -363,6 +364,14 @@ func (s *scene) onScreen(cam *flycam.Camera, at [3]float64) (x, y float32, ok bo
 	return p.X / s.hud.Scale(), p.Y / s.hud.Scale(), true
 }
 
+// leavesHush says whether the leaves show without their words: in a fight of
+// the quest step a keeper follows its objective says what to do, and "Now win!"
+// is not it. Sparring and dungeons keep them.
+func (g *game) leavesHush() bool {
+	_, on := g.objective()
+	return on && g.spar == nil && g.at.realm != proto.Dungeon
+}
+
 // drawEchoLeaves shows the player the leaf that was just lit, with the
 // others of its Echo: over their head, or above the middle of the view in
 // first person. Nobody else sees them.
@@ -382,8 +391,11 @@ func (s *scene) drawEchoLeaves(g *game, cam *flycam.Camera) {
 		}
 	}
 	words := []string{"Two more dodges!", "One more dodge!", "Now win!"}[n-1]
-	w := max(124, k.Measure(words, ui.Body, ui.Strong)+24)
-	k.Box(ui.Rect{X: x - w/2, Y: y - 24, W: w, H: 74}, fadedBy(ui.Panel, 0.85), fadedBy(ui.Border, 0.85), 1)
+	w, tall := max(124, k.Measure(words, ui.Body, ui.Strong)+24), float32(74)
+	if g.leavesHush() {
+		words, w, tall = "", 124, 48
+	}
+	k.Box(ui.Rect{X: x - w/2, Y: y - 24, W: w, H: tall}, fadedBy(ui.Panel, 0.85), fadedBy(ui.Border, 0.85), 1)
 	for i := range codex.EchoLeaves {
 		size := float32(13)
 		if i == n-1 && !g.settings.ReducedMotion {

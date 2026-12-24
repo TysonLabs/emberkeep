@@ -10,6 +10,16 @@
     "mixes.flock_of_arrows": {"recipe": "mixes.flock_of_arrows", "group": "effects", "variations": 3, "gain": 0.35, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
     "mixes.puddle_jump": {"recipe": "mixes.puddle_jump", "group": "effects", "variations": 3, "gain": 0.41, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
     "mixes.warm_blanket": {"recipe": "mixes.warm_blanket", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
-    "mixes.one_keeper_band": {"recipe": "mixes.one_keeper_band", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12}
+    "mixes.one_keeper_band": {"recipe": "mixes.one_keeper_band", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.the_long_slide": {"recipe": "mixes.the_long_slide", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.rocket_boot": {"recipe": "mixes.rocket_boot", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.bowling": {"recipe": "mixes.bowling", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.the_giant_snowball": {"recipe": "mixes.the_giant_snowball", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.the_ghost_parade": {"recipe": "mixes.the_ghost_parade", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.ding_a_zap": {"recipe": "mixes.ding_a_zap", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.little_thundercloud": {"recipe": "mixes.little_thundercloud", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.the_garden_fence": {"recipe": "mixes.the_garden_fence", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.room_service": {"recipe": "mixes.room_service", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.tucked_in": {"recipe": "mixes.tucked_in", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12}
   }
 }

@@ -36,7 +36,9 @@ type mixing struct {
 	now      string       // the mix whose Spots and Shots are being told
 	casts    []*mixCast   // the casts that mixed lately
 	blankets []*blanket
-	straws   []*straw // straw.go
+	straws   []*straw   // straw.go
+	later    mixesLater // mixes_later.go (#469)
+	herb     mixesHerb  // mixes_herb.go (#469)
 }
 
 // castKey says which use of a skill something is of: the shots of one blow
@@ -73,6 +75,11 @@ type shotMix struct {
 	left  int
 	by    *player
 	given map[*thing]bool
+	// kick is how high it throws who it hits (#469: Rocket Boot).
+	kick float64
+	// round is whom a spark of it that runs round a ring has hit, or it: each
+	// once (#469: Ding-a-Zap). nil for a shot with none.
+	round map[*thing]bool
 }
 
 // blanket is a ward that does not run out while its keeper stays on a
@@ -103,11 +110,11 @@ func (s *Server) mixCastOf(k castKey) *mixCast {
 
 // mixable says whether a cast may mix with a spot at a moment by a mix.
 func (s *Server) mixable(m *combat.Mix, k castKey, g *spot, at float64) bool {
-	if !m.First.Is(g.family, g.skill) || m.Within > 0 || g.dark || g.in != k.by.in || at < g.from || at > g.until+1e-9 ||
-		!g.by.here || g.by.in != g.in || g.skill.Spot.Friendly() != (m.Mend > 0 || m.WardWaits) || k == g.cast() {
+	if !m.First.Is(g.family, g.skill) || m.Within > 0 || g.dark || g.in != k.by.in || at < g.from || at > g.until+m.Still+1e-9 ||
+		!g.by.here || g.by.in != g.in || !m.Suits(g.skill.Spot.Friendly()) || k == g.cast() {
 		return false
 	}
-	if m.Burn != nil {
+	if m.Burn != nil || m.Longer > 0 {
 		return true
 	}
 	c := s.mixCastOf(k)
@@ -156,7 +163,7 @@ func (s *Server) mixed(m *combat.Mix, k castKey, g *spot, pos [3]float64, at flo
 	with := k.by
 	if g != nil {
 		with = g.by
-		if m.Burn == nil {
+		if m.Burn == nil && m.Longer == 0 {
 			c.spot, g.mixed = g, k
 		}
 	}
@@ -231,6 +238,12 @@ func (s *Server) giveLeft(by *player, given map[*thing]bool, left int, at float6
 // mixBlow lets a blow that has hit go through what lies on its ground
 // (fight.go's hit). Shots mix as they fly (mixShot).
 func (s *Server) mixBlow(p *player, b blow) {
+	if s.kickBlow(p, b) {
+		return // #469: a Twist's boot, that is no shot
+	}
+	if s.mixLater(p, b) {
+		return // #469: mixes_later.go
+	}
 	if area, ok := s.blowGround(p, b); ok && s.mixOn(b.cast(p), b.skill, area, b.lands) {
 		return
 	}
@@ -360,7 +373,7 @@ func (s *Server) makeDrowsy(t *thing, by *player, d *combat.MixDrowsy, at float6
 // another.
 func (s *Server) mixShot(f *shot) bool {
 	k := f.cast()
-	if len(s.spots) == 0 || !f.by.here || f.by.in != f.in {
+	if len(s.spots)+len(s.mixes.later.rings) == 0 || !f.by.here || f.by.in != f.in {
 		return false
 	}
 	ms := s.mixTable().With(f.family, f.skill)
@@ -369,8 +382,8 @@ func (s *Server) mixShot(f *shot) bool {
 	feet := f.pos
 	feet[1] -= shotRise
 	for _, m := range ms {
-		for _, g := range s.spots {
-			if !s.mixable(m, k, g, at) || !s.mixArea(g).Inside(feet, sh.Width/2) {
+		for _, g := range s.mixGrounds(m) {
+			if !s.mixable(m, k, g, at) || !s.shotOver(m, g, feet, sh.Width) {
 				continue
 			}
 			switch {
@@ -388,6 +401,12 @@ func (s *Server) mixShot(f *shot) bool {
 				f.mix.by = g.by
 				s.retell(f, m, at)
 				s.giveLeft(g.by, f.mix.given, f.mix.left, at, nil)
+			case m.Kick != nil:
+				s.kickOn(m, k, g, f, at) // #469: Rocket Boot (weapon_crossbow.go)
+			case m.Round != nil:
+				if f.mix.round == nil {
+					s.runRound(m, g, f, at) // #469: Ding-a-Zap
+				}
 			case m.Mend > 0:
 				if s.carries(f, m, g, at) {
 					return true
@@ -485,6 +504,9 @@ func (s *Server) mixHits(f *shot, t *thing, at float64) {
 			return
 		}
 	}
+	if x.kick > 0 {
+		s.toss(t, x.kick, at)
+	}
 	if x.burn == nil || slices.ContainsFunc(s.burns, func(b *burn) bool { return b.t == t && b.mix == x.burnOf && b.left > 0 }) {
 		return
 	}
@@ -541,6 +563,7 @@ func (s *Server) mixDash(p *player, b blow, area combat.Area) combat.Area {
 // tickMixes moves the mixes on to now: the wards that wait, and what is
 // remembered.
 func (s *Server) tickMixes() {
+	s.tickMixesLater() // #469
 	s.mixes.casts = keepIf(s.mixes.casts, func(c *mixCast) bool { return s.now-c.at < castKept })
 	s.mixes.blankets = keepIf(s.mixes.blankets, func(b *blanket) bool {
 		p := b.who

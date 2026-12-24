@@ -18,7 +18,7 @@ are in "Codex" in docs/ui.md.
 |---|---|
 | The entries, one JSON file per category | `data/codex/*.json`, built into the game by `data/data.go` |
 | Loading, checking, finding and search | `internal/codex` |
-| The Codex as this game has it: no mix whose weapon is not built, and which skills go into a mix | `internal/hints` |
+| The Codex as this game has it: no mix that is not built, and which skills go into a mix | `internal/hints` |
 | What each keeper found, kept by the server | `internal/server/codex.go`, `codex.Known` |
 | What the server said, and the Mixes and Echoes pages | `cmd/emberkeep/codexhints.go` (state), `codexhintsdraw.go` (drawing) |
 | What finds an entry in play | `cmd/emberkeep/discover.go` and the places that call `g.meet` |
@@ -99,9 +99,9 @@ and has a target, and that every `see_also` id is in the Codex. A test
 
 A weapon's page says what each of its Twists and masteries does (#482): the
 skill, the name and the choice screen's own sentence
-(`cmd/emberkeep/codextwists.go`). They are read from `weapons.json`, so there
+(`cmd/emberkeep/codextwists.go`). They are read from its file in `data/weapons`, so there
 is nothing to write in the entry. The page is one whose `id` and `unlock`
-target are the weapon's id there: `fire_staff` and `ember_censer`. Holding the
+target are the weapon's id there: `fire_staff`, `ember_censer` and each later weapon (`data/codex/weapons/<id>.json`). Holding the
 weapon finds it. An entry with `skills` of its own has no room for them and
 shows none. That is so for the Sword & Shield and the Bow, whose Twists have
 entries of their own (#481): `twists_of_the_sword` and `twists_of_the_bow`.
@@ -109,7 +109,7 @@ Their text is written in the entry, so change it when a Twist changes.
 
 ## The mixes and the Echoes
 
-`data/codex/mixes.json` has all twenty mixes of
+`data/codex/mixes/<id>.json` has each of the twenty mixes of
 [the storyboards](storyboards/mixes.md), and `echoes.json` all ten
 [Echoes](storyboards/echoes.md) (#483). The parts of the game that make them
 happen (#484, #486) name only the entry's id.
@@ -124,11 +124,12 @@ happen (#484, #486) name only the entry's id.
 ```
 
 - **A mix's halves** name a weapon type and its skills, by their ids in
-  `weapons.json`; `basic` is the basic attack. Any of the skills will do, and
+  `data/weapons`; `basic` is the basic attack. Any of the skills will do, and
   the first is the one drawn. An Echo has `"echo": {"creature": "sproutling"}`,
   the creature's folder.
-- **A mix whose weapon or skill is not built has no tile**, and is not in the
-  count. It comes by itself when its weapon does. A test fails if the weapon
+- **A mix that is not built has no tile**, and is not in the count: its weapon
+  or a skill is not there, or it has no rules in `data/weapons/mixes`. It comes
+  by itself when they do. A test fails if the weapon
   has another id for the skill.
 - **The riddle** is `locked_hint`, and is needed. Tests hold that it never
   says the name, has only short words, and can be recorded as it is: at most
@@ -143,7 +144,7 @@ happen (#484, #486) name only the entry's id.
 - **The pictures** of found ones are in `cmd/emberkeep/art/codex`, by the
   entry's id, cut from the storyboards by `tools/codex_pictures.py`. A mix
   with none shows its two skills large: Flock of Arrows, Puddle Jump, Warm
-  Blanket and One-Keeper Band today.
+  Blanket, One-Keeper Band, Little Thundercloud and Tucked In today.
 - **Not built:** "Read it to me". It needs the recorded lines and the game's
   sound layer.
 
@@ -166,7 +167,7 @@ Echo first (`codex.Firsts`):
   not entries: one skill can be half of many mixes.
 - A joining keeper is told `Codex` and `Firsts`; after that a `CodexNote` tells
   each change. The game shows "New mix! Golden Arrow" once, for a note of a new
-  mix or Echo; a mix's `line` (`data/weapons/mixes.json`) stands in the toast. Nothing says a try was missed.
+  mix or Echo; a mix's `line` (`data/weapons/mixes/<id>.json`) stands in the toast. Nothing says a try was missed.
 - **One word for a new one.** A mix or an Echo that is found shows one banner
   and one toast, and has one sound (`codex.found`, `echoes.learned`). The toast
   of an Echo says who was first, and "Press Y to do it."

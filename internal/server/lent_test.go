@@ -3,24 +3,29 @@ package server
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// lentTo puts a keeper of a server on the third step of the first lesson,
-// which puts a sword in hands that own none.
+// lentTo puts a keeper of a server on a step of the land that wants a fight,
+// which puts a sword in hands that own none. (The lessons lend theirs in their
+// own ground only.)
 func lentTo(t *testing.T, s *Server, c *client) *player {
 	t.Helper()
 	s.Leave(c.who)
-	b := s.questBook()
-	if _, err := s.SkipToStep(c.who, b, "small_fire", b.Quest("small_fire").Step("logs")+1); err != nil {
+	s.quests = testBook(t)
+	if _, err := s.SkipToStep(c.who, s.quests, "grand_tour", s.quests.Quest("grand_tour").Step("t_defeat")+1); err != nil {
 		t.Fatal(err)
 	}
+	p := s.players[c.who-1]
+	x, z := s.home(p.number)
+	p.pos = physics.Spawn(s.world, x, z).Pos // on their land, and not in the fight
 	if who, err := s.Join(hello(s.players[c.who-1].name)); err != nil || who != c.who {
 		t.Fatal(who, err)
 	}
 	pass(s, 0.5)
-	p := s.at(c.who)
+	p = s.at(c.who)
 	if !p.lent || p.char.Hand != progress.SwordShield || p.char.Has(progress.SwordShield) {
 		t.Fatalf("no sword was lent: %+v", p.char)
 	}

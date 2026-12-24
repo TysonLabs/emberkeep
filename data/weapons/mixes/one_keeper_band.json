@@ -1,0 +1,13 @@
+{
+  "$schema_version": 2,
+  "order": 18,
+  "mix": {
+    "id": "one_keeper_band",
+    "name": "One-Keeper Band",
+    "line": "Bang it, then run with it!",
+    "first": {"weapon": "sword_shield", "skills": ["shield_bang"]},
+    "second": {"weapon": "sword_shield", "skills": ["shield_charge"]},
+    "within_s": 2,
+    "wider": 1.5
+  }
+}

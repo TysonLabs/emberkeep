@@ -113,11 +113,18 @@ func TestTheTrailLeadsFromEveryPlotIntoTheKeep(t *testing.T) {
 		}
 	}
 	for name, to := range goals {
-		if !inKeep(l, to) {
-			t.Errorf("%s at %v is not in the Keep", name, to)
+		if !inKeep(l, to) && !onCauseway(l, to) {
+			t.Errorf("%s at %v is not in the Keep, nor on the Causeway", name, to)
 		}
 		whole("from the door to "+name, door, to)
 	}
+	// The statues and the lamp are at the foot of the road: from every plot.
+	for n := 1; n <= 18; n++ {
+		for _, name := range []string{"[0 -98 288]", "[-8 -106 310]"} {
+			whole(fmt.Sprintf("from plot %d to %s", n, name), hearth(n), goals[name])
+		}
+	}
+	whole("home from the statues", goals["[0 -98 288]"], hearth(12))
 	whole("all of it", hearth(12), goals["[-160 0 10]"])
 	whole("home again", goals["[-160 0 10]"], hearth(12))
 	// One who is on the road up is not sent down again.

@@ -1,0 +1,845 @@
+{
+  "$schema_version": 1,
+  "props": [
+    {
+      "name": "quest_book_cat_asleep_out",
+      "voxels_per_block": 16,
+      "size": [
+        52,
+        29,
+        37
+      ],
+      "anchor": [
+        26,
+        0,
+        18
+      ]
+    },
+    {
+      "name": "quest_shelf_cat",
+      "voxels_per_block": 16,
+      "size": [
+        36,
+        86,
+        25
+      ],
+      "anchor": [
+        18,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_furnace_cold",
+      "voxels_per_block": 16,
+      "size": [
+        48,
+        62,
+        34
+      ],
+      "anchor": [
+        24,
+        0,
+        17
+      ]
+    },
+    {
+      "name": "quest_furnace_lit",
+      "voxels_per_block": 16,
+      "size": [
+        48,
+        62,
+        34
+      ],
+      "anchor": [
+        24,
+        0,
+        17
+      ]
+    },
+    {
+      "name": "quest_anvil_great",
+      "voxels_per_block": 16,
+      "size": [
+        136,
+        48,
+        40
+      ],
+      "anchor": [
+        68,
+        0,
+        20
+      ]
+    },
+    {
+      "name": "quest_spoon_two",
+      "voxels_per_block": 16,
+      "size": [
+        129,
+        20,
+        44
+      ],
+      "anchor": [
+        64,
+        0,
+        22
+      ]
+    },
+    {
+      "name": "quest_spoon_three",
+      "voxels_per_block": 16,
+      "size": [
+        130,
+        15,
+        92
+      ],
+      "anchor": [
+        65,
+        0,
+        46
+      ]
+    },
+    {
+      "name": "quest_iron_sledge",
+      "voxels_per_block": 16,
+      "size": [
+        38,
+        32,
+        61
+      ],
+      "anchor": [
+        19,
+        0,
+        30
+      ]
+    },
+    {
+      "name": "quest_banner_feet_a",
+      "voxels_per_block": 16,
+      "size": [
+        62,
+        64,
+        34
+      ],
+      "anchor": [
+        31,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_banner_feet_b",
+      "voxels_per_block": 16,
+      "size": [
+        62,
+        64,
+        34
+      ],
+      "anchor": [
+        31,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_barrel_giant",
+      "voxels_per_block": 16,
+      "size": [
+        46,
+        47,
+        46
+      ],
+      "anchor": [
+        23,
+        0,
+        23
+      ]
+    },
+    {
+      "name": "quest_barrel_giggle",
+      "voxels_per_block": 16,
+      "size": [
+        46,
+        65,
+        46
+      ],
+      "anchor": [
+        23,
+        0,
+        23
+      ]
+    },
+    {
+      "name": "quest_toy_box_giant",
+      "voxels_per_block": 16,
+      "size": [
+        60,
+        56,
+        46
+      ],
+      "anchor": [
+        30,
+        0,
+        23
+      ]
+    },
+    {
+      "name": "quest_milk_cups",
+      "voxels_per_block": 16,
+      "size": [
+        62,
+        8,
+        30
+      ],
+      "anchor": [
+        31,
+        0,
+        15
+      ]
+    },
+    {
+      "name": "quest_mister_cheese_asleep",
+      "voxels_per_block": 16,
+      "size": [
+        64,
+        35,
+        18
+      ],
+      "anchor": [
+        32,
+        34,
+        9
+      ]
+    },
+    {
+      "name": "quest_bell_great",
+      "voxels_per_block": 16,
+      "size": [
+        84,
+        81,
+        84
+      ],
+      "anchor": [
+        42,
+        80,
+        42
+      ]
+    },
+    {
+      "name": "quest_bell_clapper_sock",
+      "voxels_per_block": 16,
+      "size": [
+        30,
+        64,
+        40
+      ],
+      "anchor": [
+        15,
+        63,
+        20
+      ]
+    },
+    {
+      "name": "quest_spire_rope",
+      "voxels_per_block": 8,
+      "size": [
+        16,
+        64,
+        16
+      ],
+      "anchor": [
+        8,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "quest_stair_wrong",
+      "voxels_per_block": 16,
+      "size": [
+        46,
+        63,
+        57
+      ],
+      "anchor": [
+        23,
+        0,
+        28
+      ]
+    },
+    {
+      "name": "quest_bookcase",
+      "voxels_per_block": 16,
+      "size": [
+        50,
+        63,
+        22
+      ],
+      "anchor": [
+        25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_lampshade",
+      "voxels_per_block": 16,
+      "size": [
+        30,
+        28,
+        30
+      ],
+      "anchor": [
+        15,
+        0,
+        15
+      ]
+    },
+    {
+      "name": "quest_lampshade_peek",
+      "voxels_per_block": 16,
+      "size": [
+        30,
+        33,
+        30
+      ],
+      "anchor": [
+        15,
+        0,
+        15
+      ]
+    },
+    {
+      "name": "quest_wardrobe_shut",
+      "voxels_per_block": 16,
+      "size": [
+        48,
+        62,
+        25
+      ],
+      "anchor": [
+        24,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_wardrobe_open",
+      "voxels_per_block": 16,
+      "size": [
+        56,
+        62,
+        41
+      ],
+      "anchor": [
+        28,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_footprint_left",
+      "voxels_per_block": 16,
+      "size": [
+        100,
+        2,
+        44
+      ],
+      "anchor": [
+        50,
+        0,
+        22
+      ]
+    },
+    {
+      "name": "quest_boot_house",
+      "voxels_per_block": 16,
+      "size": [
+        96,
+        88,
+        51
+      ],
+      "anchor": [
+        48,
+        0,
+        25
+      ]
+    },
+    {
+      "name": "quest_boot_giant",
+      "voxels_per_block": 16,
+      "size": [
+        96,
+        88,
+        42
+      ],
+      "anchor": [
+        48,
+        0,
+        21
+      ]
+    },
+    {
+      "name": "quest_house_helmet",
+      "voxels_per_block": 16,
+      "size": [
+        72,
+        73,
+        78
+      ],
+      "anchor": [
+        36,
+        0,
+        39
+      ]
+    },
+    {
+      "name": "quest_house_bucket",
+      "voxels_per_block": 16,
+      "size": [
+        74,
+        94,
+        70
+      ],
+      "anchor": [
+        37,
+        0,
+        35
+      ]
+    },
+    {
+      "name": "quest_house_teapot",
+      "voxels_per_block": 16,
+      "size": [
+        122,
+        80,
+        68
+      ],
+      "anchor": [
+        61,
+        0,
+        34
+      ]
+    },
+    {
+      "name": "quest_parapet_hole",
+      "voxels_per_block": 16,
+      "size": [
+        62,
+        50,
+        16
+      ],
+      "anchor": [
+        31,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "quest_telescope",
+      "voxels_per_block": 16,
+      "size": [
+        30,
+        54,
+        59
+      ],
+      "anchor": [
+        15,
+        0,
+        29
+      ]
+    },
+    {
+      "name": "quest_stars_keeper",
+      "voxels_per_block": 4,
+      "size": [
+        53,
+        97,
+        3
+      ],
+      "anchor": [
+        26,
+        48,
+        1
+      ]
+    },
+    {
+      "name": "quest_stars_spoon",
+      "voxels_per_block": 4,
+      "size": [
+        88,
+        64,
+        3
+      ],
+      "anchor": [
+        44,
+        32,
+        1
+      ]
+    },
+    {
+      "name": "quest_stars_dragon",
+      "voxels_per_block": 4,
+      "size": [
+        105,
+        85,
+        3
+      ],
+      "anchor": [
+        52,
+        42,
+        1
+      ]
+    },
+    {
+      "name": "quest_paper_boat",
+      "voxels_per_block": 16,
+      "size": [
+        60,
+        37,
+        24
+      ],
+      "anchor": [
+        30,
+        0,
+        12
+      ]
+    },
+    {
+      "name": "quest_gardener_hat",
+      "voxels_per_block": 16,
+      "size": [
+        124,
+        41,
+        124
+      ],
+      "anchor": [
+        62,
+        0,
+        62
+      ]
+    },
+    {
+      "name": "quest_wool_ball_pumpkin",
+      "voxels_per_block": 16,
+      "size": [
+        27,
+        22,
+        25
+      ],
+      "anchor": [
+        13,
+        0,
+        12
+      ]
+    },
+    {
+      "name": "quest_wool_ball_chin",
+      "voxels_per_block": 16,
+      "size": [
+        45,
+        40,
+        43
+      ],
+      "anchor": [
+        22,
+        0,
+        21
+      ]
+    },
+    {
+      "name": "quest_newt_jumper",
+      "voxels_per_block": 16,
+      "size": [
+        42,
+        20,
+        16
+      ],
+      "anchor": [
+        21,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "quest_newt_hat",
+      "voxels_per_block": 16,
+      "size": [
+        20,
+        22,
+        20
+      ],
+      "anchor": [
+        10,
+        0,
+        10
+      ]
+    },
+    {
+      "name": "quest_newt_sleeves",
+      "voxels_per_block": 16,
+      "size": [
+        41,
+        23,
+        42
+      ],
+      "anchor": [
+        20,
+        0,
+        21
+      ]
+    },
+    {
+      "name": "quest_hole_woolly",
+      "voxels_per_block": 16,
+      "size": [
+        128,
+        118,
+        32
+      ],
+      "anchor": [
+        64,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_cape_blanket",
+      "voxels_per_block": 16,
+      "size": [
+        40,
+        50,
+        28
+      ],
+      "anchor": [
+        20,
+        0,
+        14
+      ]
+    },
+    {
+      "name": "quest_doormat_giant",
+      "voxels_per_block": 16,
+      "size": [
+        160,
+        4,
+        84
+      ],
+      "anchor": [
+        80,
+        0,
+        42
+      ]
+    },
+    {
+      "name": "quest_chimney_wrong",
+      "voxels_per_block": 16,
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "anchor": [
+        18,
+        0,
+        18
+      ]
+    },
+    {
+      "name": "quest_chimney_nest",
+      "voxels_per_block": 16,
+      "size": [
+        29,
+        11,
+        29
+      ],
+      "anchor": [
+        14,
+        0,
+        14
+      ]
+    },
+    {
+      "name": "quest_candles_lit",
+      "voxels_per_block": 16,
+      "size": [
+        64,
+        52,
+        20
+      ],
+      "anchor": [
+        32,
+        0,
+        10
+      ]
+    },
+    {
+      "name": "quest_borrowed_pile",
+      "voxels_per_block": 16,
+      "size": [
+        71,
+        36,
+        36
+      ],
+      "anchor": [
+        35,
+        0,
+        18
+      ]
+    },
+    {
+      "name": "quest_egg",
+      "voxels_per_block": 16,
+      "size": [
+        34,
+        47,
+        34
+      ],
+      "anchor": [
+        17,
+        0,
+        17
+      ]
+    },
+    {
+      "name": "quest_egg_blankets",
+      "voxels_per_block": 16,
+      "size": [
+        54,
+        51,
+        55
+      ],
+      "anchor": [
+        27,
+        0,
+        27
+      ]
+    },
+    {
+      "name": "quest_egg_blankets_slipped",
+      "voxels_per_block": 16,
+      "size": [
+        57,
+        51,
+        55
+      ],
+      "anchor": [
+        28,
+        0,
+        27
+      ]
+    },
+    {
+      "name": "quest_heartfire",
+      "voxels_per_block": 16,
+      "size": [
+        43,
+        60,
+        38
+      ],
+      "anchor": [
+        21,
+        0,
+        19
+      ]
+    },
+    {
+      "name": "quest_tureen_wheels",
+      "voxels_per_block": 16,
+      "size": [
+        68,
+        45,
+        38
+      ],
+      "anchor": [
+        34,
+        0,
+        19
+      ]
+    },
+    {
+      "name": "quest_table_milk",
+      "voxels_per_block": 16,
+      "size": [
+        38,
+        34,
+        24
+      ],
+      "anchor": [
+        19,
+        0,
+        12
+      ]
+    },
+    {
+      "name": "quest_table_moss_teapot",
+      "voxels_per_block": 16,
+      "size": [
+        48,
+        34,
+        24
+      ],
+      "anchor": [
+        24,
+        0,
+        12
+      ]
+    },
+    {
+      "name": "quest_guardian_face_scarf",
+      "voxels_per_block": 16,
+      "size": [
+        26,
+        39,
+        16
+      ],
+      "anchor": [
+        13,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_guardian_face_beard",
+      "voxels_per_block": 16,
+      "size": [
+        26,
+        35,
+        16
+      ],
+      "anchor": [
+        13,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "quest_otter_seat",
+      "voxels_per_block": 16,
+      "size": [
+        28,
+        49,
+        29
+      ],
+      "anchor": [
+        14,
+        0,
+        14
+      ]
+    },
+    {
+      "name": "quest_otter_seat_spoon",
+      "voxels_per_block": 16,
+      "size": [
+        28,
+        50,
+        29
+      ],
+      "anchor": [
+        14,
+        0,
+        14
+      ]
+    }
+  ]
+}

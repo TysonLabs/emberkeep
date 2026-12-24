@@ -463,10 +463,46 @@ func TestAFormEighteenWorldIsUpgraded(t *testing.T) {
 	}
 }
 
+// A form 19 world, of 2.2 and 2.3, had the first five weapon types in its
+// records (#469). It loads with each as it was, the others locked and at level
+// 1, and its journal; the file as it was is kept as .bak-form19.
+func TestAFormNineteenWorldIsUpgraded(t *testing.T) {
+	t.Parallel()
+	data, m := readWorld(t, 19, "")
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := LoadFile(path, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.UpgradedFrom() != 19 {
+		t.Errorf("upgraded from %d", s.UpgradedFrom())
+	}
+	if kept, _ := os.ReadFile(path + ".bak-form19"); !bytes.Equal(kept, data) {
+		t.Error("the file as it was is not kept")
+	}
+	checkFixture(t, s, m, 19)
+	for _, p := range s.players {
+		for f := progress.HerbSatchel; f < progress.Types; f++ {
+			if w := p.char.Weapons[f]; w.Unlocked || w.Level != 1 || w.XP != 0 {
+				t.Errorf("%s has %s: %+v", p.name, f.ID(), w)
+			}
+		}
+	}
+	if err := s.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := LoadFile(path, 0); err != nil || again.UpgradedFrom() != 0 || again.named("Ann").char != s.named("Ann").char || !again.named("Ann").journal.Equal(s.named("Ann").journal) {
+		t.Errorf("saved as form %d it is not the same: %v", saveForm, err)
+	}
+}
+
 // FuzzDecode: no file stops the reader of saved worlds. What is packed in
 // it is fuzzed, not the packing.
 func FuzzDecode(f *testing.F) {
-	for _, name := range []string{"form-18", "form-18-picks", "form-19"} {
+	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20"} {
 		file, err := os.ReadFile(filepath.Join("testdata", "saves", name+".emberkeep"))
 		if err != nil {
 			f.Fatal(err)

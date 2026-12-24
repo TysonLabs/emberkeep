@@ -23,6 +23,8 @@ type solid struct {
 	shots       string // combat.PassAll, StopFoes or StopAll
 	from, until float64
 	said        proto.Laid // as the games were told
+	walks       *walking   // a wall that goes forward (#469), or nil
+	flowers     bool       // a mix has made it flower (#469): once
 }
 
 // coverHeight is how tall a raised thing must be for a creature not to hit
@@ -43,12 +45,18 @@ func (s *Server) raiseSolid(p *player, b blow) {
 	if r.Ahead > 0 {
 		at = [3]float64{p.pos[0] + cos*r.Ahead, p.pos[1], p.pos[2] + sin*r.Ahead}
 	}
+	if r.Ring {
+		at = p.pos
+	}
 	area := r.Ground(at, b.yaw)
 	s.strikeArea(p, area, b.skill.Harm, b.lands, proto.CauseBlow, func(t *thing) {
 		if t.steady() {
+			s.touches(p, t, b.skill, b.lands)
 			return
 		}
-		if r.Radius > 0 {
+		if r.Ring {
+			s.shove(t, at, area.Radius+t.girth+solidStep-flat(t.pos, at))
+		} else if r.Radius > 0 {
 			s.shove(t, at, r.Radius+t.girth+solidStep-flat(t.pos, at))
 		} else {
 			ahead := (t.pos[0]-area.At[0])*cos + (t.pos[2]-area.At[2])*sin
@@ -57,8 +65,20 @@ func (s *Server) raiseSolid(p *player, b blow) {
 		if b.skill.Toss > 0 {
 			s.toss(t, b.skill.Toss, b.lands)
 		}
+		s.touches(p, t, b.skill, b.lands)
 	})
+	if r.Ring {
+		for _, a := range fence(r, at) {
+			o := &solid{in: p.in, by: p, area: a, height: r.Height, shots: r.Shots, from: b.lands, until: b.lands + r.Seconds}
+			s.parts.solids = append(s.parts.solids, o)
+			s.raised(o, b.family, b.n, twistLook(b.skill))
+		}
+		return
+	}
 	o := &solid{in: p.in, by: p, area: area, height: r.Height, shots: r.Shots, from: b.lands, until: b.lands + r.Seconds}
+	if w := r.Walks; w != nil {
+		o.walks = &walking{by: p, skill: b.skill, yaw: b.yaw, left: w.Blocks, pushed: map[*thing]bool{}}
+	}
 	s.parts.solids = append(s.parts.solids, o)
 	s.raised(o, b.family, b.n, twistLook(b.skill))
 }

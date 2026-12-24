@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "quest_pebble_rolls",
+  "size": [8, 6, 8],
+  "anchor": [4, 0, 4],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#bdb9ae"}
+  ],
+  "layers": [
+    ["........", ".aaaaaa.", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".aaaaaa.", "........"],
+    ["..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa.."],
+    [".aaaaaa.", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".aaaaaa."],
+    [".aaaaaa.", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".aaaaaa."],
+    ["..aaaa..", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "..aaaa.."],
+    ["........", ".aaaaaa.", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa", ".aaaaaa.", "........"]
+  ]
+}

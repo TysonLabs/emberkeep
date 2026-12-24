@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -32,9 +33,16 @@ func isNear(a, b [3]float64, reach float64) bool {
 // hearthOf gives the middle of a keeper's own hearth, on the ground beside
 // it: the ring itself is stone.
 func (s *Server) hearthOf(p *player) [3]float64 {
+	if at, ok := s.hearths[p.number]; ok {
+		return at // asked many times a tick, and the land is made once
+	}
 	x, z := s.land.Grid().Centre(hexgrid.Place(p.number))
 	at := [3]float64{math.Floor(x) + 0.5, 0, math.Floor(z) + 0.5}
 	at[1] = float64(s.land.Ground(int(math.Floor(at[0])), int(math.Floor(at[2]))) + 1)
+	if s.hearths == nil {
+		s.hearths = map[int][3]float64{}
+	}
+	s.hearths[p.number] = at
 	return at
 }
 
@@ -55,6 +63,11 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 	case pl.In == quest.InKeep && pl.At != nil:
 		x, y, z := s.land.KeepOrigin()
 		out.at = [3]float64{float64(x) + pl.At[0], float64(y) + pl.At[1], float64(z) + pl.At[2]}
+		if math.Hypot(pl.At[0], pl.At[2]) > float64(keepplan.MustShipped().Crag.Radius) {
+			// The Causeway and the roads go down to the land, which is not
+			// at one height everywhere: what is there stands on the floor.
+			out.at = s.onFloor(out.in, out.at, 12)
+		}
 		return out, true
 	case pl.In == quest.InHearth:
 		out.at = s.hearthOf(p)
@@ -78,7 +91,7 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 		if c == nil || q == nil || c.quest != q.ID || c.id != scene {
 			return out, false
 		}
-		out.in, out.at = c.in, *pl.At
+		out.in, out.at = c.in, c.stage.At(*pl.At)
 		return out, true
 	}
 	return out, false
@@ -132,8 +145,10 @@ type castPlace struct {
 
 // castAt finds one of the cast for a keeper: where their step has them, in
 // the scene they are in, or at their own place in cast.json. One who has none
-// waits by the keeper's hearth while a step wants them, so that nobody is
-// ever looked for in vain. ok is false for one who is nowhere.
+// waits by the keeper's hearth while a step of the world wants them, so that
+// nobody is ever looked for in vain. Whoever a step in a set piece is about is
+// in there and nowhere else, and only its way in is marked. ok is false for one
+// who is nowhere.
 func (s *Server) castAt(p *player, who string) (castPlace, bool) {
 	return s.castFrom(p, who, 0)
 }
@@ -167,9 +182,18 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 		case p.q.walk != nil && p.q.walk.key == v.key() && p.q.walk.who == who:
 			return castPlace{in: p.q.walk.in, pos: p.q.walk.pos, yaw: p.q.walk.yaw}, true
 		}
+		if c, ok, is := s.personAt(p, v, who, find); is {
+			return c, ok
+		}
 	}
 	if c := p.q.scene; c != nil {
 		for _, m := range c.stage.Cast {
+			if m.Who == who && c.stage.Seats && s.seat(who) > 0 {
+				if !s.supper(p, who) {
+					return castPlace{}, false // an empty chair (quest_seats.go)
+				}
+				return castPlace{in: c.in, pos: m.At, yaw: m.Yaw * math.Pi / 180}, true
+			}
 			if m.Who == who {
 				if s.now < c.started+m.After {
 					return castPlace{}, false // still on the way
@@ -193,6 +217,7 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 	}
 	if m.Place != nil {
 		if c, ok := find(nil, "", *m.Place); ok {
+			c.yaw = m.Yaw * math.Pi / 180
 			return c, true
 		}
 	}
@@ -204,10 +229,20 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 	return castPlace{}, false
 }
 
+// isWhere says whether a keeper is where a step takes place: in its set piece,
+// or anywhere for a step that has none.
+func (p *player) isWhere(v questView) bool {
+	id, c := v.q.SceneOf(v.i), p.q.scene
+	return id == "" || c != nil && c.id == id && c.quest == v.q.ID
+}
+
 // wanted says whether a step of a keeper's is about one of the cast, or has a
-// place by them.
+// place by them, where the keeper is.
 func (s *Server) wanted(p *player, who string) bool {
 	for _, v := range s.views(p) {
+		if !p.isWhere(v) {
+			continue
+		}
 		if stepWho(v.s) == who || v.q.StepNear(v.i, who) {
 			return true
 		}
@@ -234,6 +269,9 @@ func (s *Server) wayIn(p *player, v questView) questSpot {
 		})
 		if w := stepWho(&v.q.Steps[i]); w != "" && !found {
 			last, found = quest.Place{Near: w}, true
+		}
+		if m := v.q.Steps[i].Marker; m != nil && m.In != quest.InScene && m.In != quest.InDungeon {
+			last, found = *m, true
 		}
 		if v.q.SceneOf(i) != "" {
 			found = false // that place is inside a scene as well

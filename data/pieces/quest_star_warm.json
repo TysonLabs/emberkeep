@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "name": "quest_star_warm",
+  "size": [12, 11, 4],
+  "anchor": [6, 5, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#ffd070", "glow": true},
+    {"key": "b", "colour": "#fff2c0", "glow": true}
+  ],
+  "layers": [
+    ["..aa....aa..", "..aa....aa..", "..aa....aa..", "..aa....aa.."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["...abbbba...", "...abbbba...", "...abbbba...", "...abbbba..."],
+    ["..aabbbbaa..", "..aabbbbaa..", "..aabbbbaa..", "..aabbbbaa.."],
+    [".aaabbbbaaa.", ".aaabbbbaaa.", ".aaabbbbaaa.", ".aaabbbbaaa."],
+    ["aaaabbbbaaaa", "aaaabbbbaaaa", "aaaabbbbaaaa", "aaaabbbbaaaa"],
+    ["..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa..", "..aaaaaaaa.."],
+    ["....aaaa....", "....aaaa....", "....aaaa....", "....aaaa...."],
+    [".....aa.....", ".....aa.....", ".....aa.....", ".....aa....."],
+    [".....aa.....", ".....aa.....", ".....aa.....", ".....aa....."]
+  ]
+}

@@ -31,6 +31,10 @@ func TestAReadyQuestIsPointedAt(t *testing.T) {
 	followed := on
 	followed.Following = "hats_off"
 	all := []string{"small_fire", "hats_off", "burn_the_soup", "poorly_dummy", "better_together"}
+	var every []string
+	for _, q := range quest.Built().Quests {
+		every = append(every, q.ID)
+	}
 	for name, c := range map[string]struct {
 		j     quest.Journal
 		quest string
@@ -42,7 +46,7 @@ func TestAReadyQuestIsPointedAt(t *testing.T) {
 		"knows them all":   {quest.Journal{KnowsAll: true}, "polite_weeds", "Pip needs your help."},
 		"on one":           {followed, "", "Take the bow."},
 		"put one aside":    {on, "", ""},
-		"nothing left":     {done(append(all, "polite_weeds")...), "", ""},
+		"nothing left":     {done(every...), "", ""},
 	} {
 		g, _ := newcomer()
 		if len(c.j.Quests) > 0 || c.j.KnowsAll {
@@ -138,8 +142,10 @@ func TestTheRewardComesBeforeTheNextQuest(t *testing.T) {
 	if !g.rewardOpen() || g.talkOpen() {
 		t.Fatalf("the reward shows: %v, the talk: %v", g.rewardOpen(), g.talkOpen())
 	}
-	g.quests.rewardAge = 1
-	g.closeReward()
+	for range g.rewardPages() {
+		g.quests.rewardAge = 1
+		g.closeReward()
+	}
 	if g.rewardOpen() || !g.talkOpen() {
 		t.Error("the talk does not come after it")
 	}
@@ -158,6 +164,7 @@ func TestThePinIsOverTheRightOne(t *testing.T) {
 	j := (quest.Journal{}).With(quest.Entry{ID: "better_together", Step: "large"})
 	j.Following = "better_together"
 	g.questHears(proto.Journal{Journal: j})
+	g.at.realm, g.at.scene = proto.Scene, "bramble_ground" // where the step is
 	at := [3]float64{2, 8, 6}
 	g.folk = append(g.folk, castSpot{Key: "old_keeper", Who: "old_keeper", At: at, Rest: "stand"})
 	g.giant.said = &proto.OldKeeper{Pos: [3]float64{at[0] - 4.5, at[1], at[2]}}
@@ -180,8 +187,8 @@ func TestThePartyBanner(t *testing.T) {
 		t.Errorf("a sword and a censer are %v", has)
 	}
 	for _, id := range quest.Lasting {
-		if id != partyBanner {
-			t.Errorf("the game shows nothing of %q", id)
+		if w, ok := opensWords[id]; !ok || w[0] == "" || w[1] == "" {
+			t.Errorf("the end of a quest says nothing of %q", id)
 		}
 	}
 	for _, art := range bannerSigns {

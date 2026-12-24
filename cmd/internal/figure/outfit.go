@@ -14,17 +14,16 @@ import (
 // Drum is a beater in the hand and a drum on the belly; the Herb Satchel is
 // a trowel in the hand and a bag on the hip, with somebody in it. The Great
 // Axe and the Frost Staff are here too, as outfits that wear nothing. They
-// follow docs/storyboards. The game has the Herb Satchel (#468,
-// outfit_hold.go); nothing refers to the others yet.
+// follow docs/storyboards. A weapon's own file in cmd/emberkeep gives them to
+// the game (docs/weapons.md).
 
 // Outfit is a weapon as a keeper has it: what the right hand holds, and
 // what the body wears with it.
 type Outfit struct {
 	Name string
 	// Rest is the first part of its stances' names: <rest>-idle and
-	// <rest>-ready, and <rest>-run when it has one. Those of a weapon that
-	// is not built wait in later/ beside this file, as the game loads all
-	// of data/animation.
+	// <rest>-ready, and <rest>-run when it has one. They are
+	// in data/animation.
 	Rest string
 	Main *Item
 	Worn []*WornItem
@@ -108,10 +107,25 @@ func (o *Outfit) Unload() {
 // wornAt gives where in the world a worn thing is.
 func (f *Figure) wornAt(w *WornItem, placed []rig.Mat) rig.Mat {
 	if !w.Hangs {
-		return placed[w.bone].Then(w.at)
+		return placed[w.bone].Then(w.atIn(&f.Pose))
 	}
 	o := placed[w.bone].Origin()
 	return rig.Shift(o[0], o[1], o[2]).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)})).Then(w.at)
+}
+
+// DrawWorn draws the worn things the eye sees in first person. Call it
+// after Draw, inside the same 3D view.
+func (f *FirstPerson) DrawWorn(o *Outfit) {
+	if o == nil || f.Build {
+		return
+	}
+	lightFigure(f.Sun)
+	cam := f.Camera()
+	for _, w := range o.Worn {
+		if w.View != nil {
+			part(w.mesh, cam.Then(*w.View))
+		}
+	}
 }
 
 // inView places a worn thing in the camera's frame, tipped and sized.

@@ -116,6 +116,9 @@ func (s *Step) Stop() { s.on = false }
 // start of a move that goes up (#480: Move.Up), for physics.Input.Hop.
 // Any other tick and any other step gives 0.
 func (s *Step) Hop() float64 {
+	if s.Waits() {
+		return 0 // it stands still first (#469)
+	}
 	h := s.hop
 	s.hop = 0
 	if !s.on {

@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 9,
+  "mix": {
+    "id": "the_giant_snowball",
+    "name": "The Giant Snowball",
+    "line": "Roll it on the ice. It grows and grows!",
+    "first": {"weapon": "frost_staff", "skills": ["frost_path"]},
+    "second": {"weapon": "sling", "skills": ["giant_marble"]},
+    "grow": {"times": 2, "carries": 3}
+  }
+}

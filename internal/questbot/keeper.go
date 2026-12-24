@@ -39,15 +39,19 @@ type keeper struct {
 	rewards int
 	notes   []string // the last few, for the message of a robot that is stuck
 	fault   error
+	said    []string // every talk of the quest they were told
 
-	step    string  // the step it is on
-	stepAt  float64 // since when
-	outs    int     // how often it has left the game on this step
-	counted bool    // the step had some of it done when it last left
-	acted   float64 // when it last asked for something
-	fights  bool    // its weapon is out
-	built   bool    // its house stands
-	pours   float64 // when it may put its healing circle down again (mend.go)
+	step    string          // the step it is on
+	stepAt  float64         // since when
+	outs    int             // how often it has left the game on this step
+	counted bool            // the step had some of it done when it last left
+	acted   float64         // when it last asked for something
+	fights  bool            // its weapon is out
+	built   bool            // its house stands
+	pours   float64         // when it may put its healing circle down again (mend.go)
+	covers  map[int]float64 // when it last threw at each creature (scene.go)
+
+	clock float64 // the server's time less the robot's, from the last note
 
 	danger   proto.WindUp // the last danger shape, and until when it matters (dodge.go)
 	dangerTo float64
@@ -118,8 +122,12 @@ func (k *keeper) hear() {
 				k.props[thingOf{e.Prop, e.Spot}] = e
 			}
 		case proto.CastAt:
+			k.clock = e.At - k.p.now
 			k.cast[e.Who] = e
 		case proto.TalkOpened:
+			if e.Quest == k.p.q.ID {
+				k.said = append(k.said, e.Talk)
+			}
 			if !e.Small {
 				k.talks = append(k.talks, e)
 			}
@@ -128,6 +136,7 @@ func (k *keeper) hear() {
 				k.rewards++
 			}
 		case proto.QuestNote:
+			k.clock = e.At - k.p.now
 			k.note(e)
 		case proto.Thing:
 			if e.Kind != proto.Dummy {
@@ -155,6 +164,8 @@ func (k *keeper) hear() {
 		case proto.Up:
 			if e.Who == k.who {
 				k.down, k.pos, k.fights = false, e.Pos, false
+				// The server heeds no step until it hears they are there.
+				k.handle(proto.Moved{Pos: k.pos, Yaw: k.yaw, Aim: k.yaw})
 			}
 		}
 	}
@@ -195,7 +206,7 @@ func (k *keeper) saw() string {
 	e, _ := k.entry()
 	var props, cast []string
 	for t, p := range k.props {
-		props = append(props, fmt.Sprintf("%s_%d in state %d at %.0f", t.prop, t.spot, p.State, p.Pos))
+		props = append(props, fmt.Sprintf("%s_%d in state %d of %d at %.0f", t.prop, t.spot, p.State, p.Who, p.Pos))
 	}
 	for who, c := range k.cast {
 		if c.Shown {
@@ -266,8 +277,8 @@ func (k *keeper) talkOn() {
 			continue
 		}
 		act := proto.TalkAct{Act: proto.TalkEnd, Who: o.Who, Quest: o.Quest, Talk: o.Talk}
-		if n := len(t.Choices); n > 0 {
-			act.Act, act.Choice = proto.TalkAnswer, t.Choices[(k.p.Answer%n+n)%n].ID
+		if c := t.Offered(k.journal); len(c) > 0 {
+			act.Act, act.Choice = proto.TalkAnswer, c[(k.p.Answer%len(c)+len(c))%len(c)].ID
 		}
 		k.handle(act)
 	}
@@ -299,12 +310,43 @@ func (k *keeper) outAndBack() error {
 		p.party()
 		return k.fault
 	}
-	if now, _ := k.entry(); now.Step != e.Step || now.Count != e.Count || !slices.Equal(now.Marks, e.Marks) || !slices.Equal(now.Choices, e.Choices) {
+	if now, _ := k.entry(); now.Step != e.Step || now.Count != e.Count || !slices.Equal(now.Marks, e.Marks) || !slices.Equal(now.Did, e.Did) || !slices.Equal(now.Choices, e.Choices) {
 		k.wrong("they left with %+v and came back to %+v", e, now)
 	} else if !slices.Equal(was.Memories, k.journal.Memories) || !slices.Equal(was.Opens, k.journal.Opens) {
 		k.wrong("Memories or what was opened are not the same after they came back")
 	}
 	return k.fault
+}
+
+// again closes the game and opens it again (Config.Again): every keeper is
+// where they were in the quest.
+func (p *play) again() error {
+	for _, k := range p.keepers {
+		k.hear() // what was on its way
+	}
+	s, err := p.Again()
+	if err != nil {
+		return err
+	}
+	p.s = s
+	p.report.Left++
+	for _, k := range p.keepers {
+		e, _ := k.entry()
+		was := k.journal
+		if err := k.join(); err != nil {
+			return err
+		}
+		if now, _ := k.entry(); now.Step != e.Step || now.Count != e.Count || !slices.Equal(now.Marks, e.Marks) || !slices.Equal(now.Did, e.Did) || !slices.Equal(now.Choices, e.Choices) {
+			k.wrong("the game closed on %+v and opened on %+v", e, now)
+		} else if !slices.Equal(was.Memories, k.journal.Memories) || !slices.Equal(was.Opens, k.journal.Opens) {
+			k.wrong("Memories or what was opened are not the same after the game was closed")
+		}
+		if k.fault != nil {
+			return k.fault
+		}
+	}
+	p.party()
+	return nil
 }
 
 // settling is how long after a step starts the keeper leaves, in seconds:
@@ -320,6 +362,12 @@ func (k *keeper) play() error {
 	if e.Step != k.step {
 		k.step, k.stepAt, k.outs, k.counted, k.built = e.Step, k.p.now, 0, false, false
 	}
+	if k.p.Gone == e.Step && k.n > 0 && k.n == k.p.Keepers-1 {
+		k.p.s.Leave(k.who)
+		k.p.keepers, k.p.Keepers = k.p.keepers[:k.n], k.n
+		k.p.Gone = "" // only one of them
+		return nil
+	}
 	// The last keeper leaves as a step starts, and again when some of it is
 	// done.
 	if !k.p.Stay && k.n == k.p.Keepers-1 {
@@ -329,6 +377,9 @@ func (k *keeper) play() error {
 		case k.outs == 0, !k.counted && e.Count > 0:
 			k.outs++
 			k.counted = e.Count > 0
+			if k.p.Again != nil {
+				return k.p.again()
+			}
 			return k.outAndBack()
 		}
 	}
@@ -339,7 +390,7 @@ func (k *keeper) play() error {
 		k.talkOn()
 		return k.fault
 	}
-	k.do(&k.p.q.Steps[k.p.q.Step(e.Step)], e)
+	k.do(k.choose(e))
 	return k.fault
 }
 
@@ -357,8 +408,13 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindChoose:
 		k.talkTo(s.Choose.Who)
 	case quest.KindGo:
-		k.toMark(near)
+		if !k.link(s.Go) { // scene.go
+			k.goes(s.Go) // steps.go
+		}
 	case quest.KindFind:
+		if k.opens(s.Find.Prop) {
+			return
+		}
 		k.touch(s.Find.Prop, 0, proto.PropTake)
 	case quest.KindUse:
 		if s.Use.Hit != nil && k.p.now-k.stepAt < strikeFor {
@@ -369,14 +425,28 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			k.call(s.Use.Prop)
 			return
 		}
+		if s.Use.Aim != "" {
+			k.turnMirrors(s.Use)
+			return
+		}
+		if k.opens(s.Use.Prop) || k.inTime(s.Use) {
+			return // steps.go
+		}
 		k.touch(s.Use.Prop, 0, proto.PropUse)
 	case quest.KindOrder:
+		if len(s.Order.Foes) > 0 && len(k.foes) > 0 {
+			k.fight() // they hold on to it
+			return
+		}
 		if n := len(e.Marks); n < len(s.Order.Spots) {
 			k.touch(s.Order.Prop, s.Order.Spots[n], proto.PropUse)
 		}
 	case quest.KindCarry:
+		if !k.holds(s.Carry.Prop) && k.opens(s.Carry.Prop) || k.leads(s.Carry) || k.turns(s.Carry) {
+			return // steps.go
+		}
 		k.bring(s.Carry.Prop, func() ([3]float64, bool) {
-			if len(k.marks()) > 0 {
+			if len(k.marks()) > 0 && s.AnyOrder == "" {
 				return k.marks()[0], true
 			}
 			return k.at(s.Carry.To)
@@ -396,10 +466,16 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		}
 		k.fight()
 	case quest.KindScene:
+		if k.realm != proto.Scene {
+			k.toMark(1) // the creatures out here are none of the step's
+			return
+		}
 		if len(k.foes) > 0 && k.kind(s.Scene.Mends) {
 			return // it is being nice (mend.go)
 		}
-		if len(s.Scene.Foes) > 0 && len(k.foes) > 0 {
+		if len(k.foes) > 0 && s.Scene.Hit != nil {
+			k.cover(s.Scene.Hit)
+		} else if len(s.Scene.Foes) > 0 && len(k.foes) > 0 {
 			k.fight()
 		} else {
 			k.toMark(1)
@@ -411,6 +487,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 			k.toMark(near)
 		}
 	case quest.KindChase:
+		if k.runsAfter(s.Chase) {
+			return // steps.go
+		}
 		if s.Chase.Prop != "" {
 			k.touch(s.Chase.Prop, 0, proto.PropTake)
 		} else {
@@ -491,6 +570,10 @@ func (k *keeper) at(p quest.Place) ([3]float64, bool) {
 		at = *p.At
 	}
 	switch p.In {
+	case quest.InScene:
+		if st := k.p.Book.Stage(k.p.q.SceneOf(k.p.q.Step(k.step))); st != nil {
+			at = st.At(at)
+		}
 	case quest.InKeep:
 		if p.ID != "" {
 			r, ok := k.land.KeepSecrets().Room(p.ID)
@@ -551,6 +634,16 @@ func (k *keeper) touch(prop string, spot, act int) {
 	}
 }
 
+// holds says whether the keeper carries one of a prop's things.
+func (k *keeper) holds(prop string) bool {
+	for t, p := range k.props {
+		if t.prop == prop && p.State == proto.PropCarried && p.Who == k.who {
+			return true
+		}
+	}
+	return false
+}
+
 // bring picks up one of a prop's things and puts it down at a place.
 func (k *keeper) bring(prop string, to func() ([3]float64, bool)) {
 	for t, p := range k.props {
@@ -604,7 +697,7 @@ func (k *keeper) fight() {
 		return
 	}
 	if !k.char.Hand.Built() {
-		for t := range progress.Types {
+		for _, t := range progress.AllBuilt() {
 			if k.char.Has(t) {
 				k.sheathe()
 				k.ask(proto.SetWeapon{Family: t})

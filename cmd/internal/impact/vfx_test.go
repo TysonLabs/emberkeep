@@ -90,6 +90,11 @@ func TestEveryEffectFileIsRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	weapons, err := fs.Glob(data.Effects, "effects/weapons/*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names = append(names, weapons...)
 	var known []string
 	for _, f := range Files {
 		known = append(known, "effects/"+f.Name)

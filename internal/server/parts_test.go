@@ -13,7 +13,7 @@ import (
 )
 
 // The shared skill parts of #480 (docs/skills.md, "Shared parts"), each
-// played from a weapons.json as a Twist or a new weapon will write it.
+// played from a weapon's file as a Twist or a new weapon will write it.
 
 // partRun is a Sparring fight whose Sword & Shield has the skills given,
 // as the fields of the file over a name, a note, a clip and a wait. Ann
@@ -30,7 +30,7 @@ type partRun struct {
 
 func playPart(t *testing.T, fields ...string) *partRun {
 	t.Helper()
-	b, err := data.Weapons.ReadFile(combat.WeaponsFile)
+	b, err := data.Weapons.ReadFile(combat.WeaponFile(progress.SwordShield))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,23 +46,49 @@ func playPart(t *testing.T, fields ...string) *partRun {
 		}
 		skills = append(skills, k)
 	}
-	sword := file["weapons"].([]any)[0].(map[string]any)
+	sword := file["weapon"].(map[string]any)
 	sword["skills"] = skills
 	delete(sword, "twists")
 	delete(sword, "masteries")
 	if b, err = json.Marshal(file); err != nil {
 		t.Fatal(err)
 	}
-	weapons, err := combat.ReadWeapons("weapons.json", b)
+	played, err := combat.ReadWeapon(combat.WeaponFile(progress.SwordShield), b)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s, ann, bob, foe := pairInRun(t, progress.SwordShield)
-	s.weapons = weapons
+	s.weapons = map[progress.Type]*combat.Weapon{progress.SwordShield: played}
 	tune := *s.tuning()
 	tune.Power.WeaponHarm = 0
 	s.progress = &tune
-	r := &partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: weapons[progress.SwordShield].Skills}
+	return readyRun(&partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: played.Skills})
+}
+
+// playWeapon is the same fight with a weapon as it is in the game, at its top
+// level and with no Twist picked: for the test of a weapon's own file (#469,
+// docs/weapons.md). twists are the picks of its four places and its mastery.
+func playWeapon(t *testing.T, f progress.Type, twists ...uint8) *partRun {
+	t.Helper()
+	s, ann, bob, foe := pairInRun(t, f)
+	tune := *s.tuning()
+	tune.Power.WeaponHarm = 0
+	s.progress = &tune
+	w := &ann.char.Weapons[f]
+	w.Unlocked, w.Level = true, progress.MaxLevel
+	for i, pick := range twists {
+		if i < len(w.Twists.Picks) {
+			w.Twists.Picks[i] = pick
+		} else {
+			w.Twists.Mastery = pick
+		}
+	}
+	return readyRun(&partRun{Server: s, t: t, ann: ann, bob: bob, foe: foe, skills: s.held(ann).Skills})
+}
+
+// readyRun stands everyone where the tests want them.
+func readyRun(r *partRun) *partRun {
+	s, ann, bob, foe := r.Server, r.ann, r.bob, r.foe
 	for i, o := range s.spar.foes {
 		o.health, o.most = 1000, 1000
 		o.brain.speed = 1e-9
@@ -80,6 +106,9 @@ func playPart(t *testing.T, fields ...string) *partRun {
 // and lets time go by to just after its hit.
 func (r *partRun) use(n int, point [3]float64) {
 	r.t.Helper()
+	if f := r.ann.char.Hand; !r.onBar(r.ann, n) {
+		r.ann.char.Loadout[f] = [progress.BarSlots]uint8{uint8(r.skills[n-1].Level)} // the fifth
+	}
 	r.Handle(r.ann.number, proto.Strike{Skill: n, Point: point})
 	if len(r.ann.blows) == 0 {
 		r.t.Fatal("the strike was refused")

@@ -517,6 +517,7 @@ func useMoves(clips map[string]*Action) {
 			delete(Motions, name)
 		}
 	}
+	defer useWeaponClips() // from the rest of the weapon each is of
 	for name, c := range clips {
 		if builtIn[name] != nil || codeMotions[name] {
 			continue
@@ -528,6 +529,7 @@ func useMoves(clips map[string]*Action) {
 		}
 		*a = *c
 		a.Name = name
+		a.Steps = a.Full && !a.Loop && !a.NoHit // a weapon's skill (weaponclips.go)
 		Motions[name] = moveMotion(a)
 	}
 }

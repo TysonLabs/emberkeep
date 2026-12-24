@@ -29,6 +29,7 @@ func TestTheWholeCastIsThere(t *testing.T) {
 		"captain": {22, 28}, "giant_child": {11, 15}, "bell_ringer": {22, 28}, "cook": {22, 28}, "quartermaster": {21, 26},
 		"mason": {21, 26}, "stargazer": {23, 30}, "gate_guardian": {21, 26}, "ghost": {2.8, 4}, "burglar": {2.8, 3.6},
 		"polite_weed": {0.9, 1.4}, "rude_weed": {0.9, 1.4}, // #468
+		"onion": {0.9, 1.5}, "lamplighter": {2.8, 4}, "gate_guardian_beard": {21, 26}, // #471
 	}
 	if len(c.Figures) != len(tall) {
 		t.Errorf("%d figures, want %d", len(c.Figures), len(tall))
@@ -46,6 +47,28 @@ func TestTheWholeCastIsThere(t *testing.T) {
 	// He is really there; the household are memories.
 	if !c.Figure("old_keeper").Solid || c.Figure("gardener").Solid {
 		t.Error("the Old Keeper is solid and the Gardener is light")
+	}
+}
+
+// The two statues at the gate have their eyes shut whatever they do, and
+// never move their lips (#471): what they show is one face.
+func TestTheStatuesNeverOpenTheirEyes(t *testing.T) {
+	for _, id := range []string{"gate_guardian", "gate_guardian_beard"} {
+		var by = map[string][]Shape{}
+		for _, s := range shipped(t).Figure(id).Shapes {
+			by[s.Show] = append(by[s.Show], s)
+		}
+		for _, p := range [][2]string{{EyesOpen, EyesShut}, {MouthOpen, MouthShut}} {
+			if a, b := by[p[0]], by[p[1]]; len(a) == 0 || len(a) != len(b) {
+				t.Errorf("%s: %d shapes of %s and %d of %s", id, len(a), p[0], len(b), p[1])
+			} else {
+				for i := range a {
+					if a[i].At != b[i].At || a[i].Colour != b[i].Colour {
+						t.Errorf("%s: %s is not %s", id, p[0], p[1])
+					}
+				}
+			}
+		}
 	}
 }
 

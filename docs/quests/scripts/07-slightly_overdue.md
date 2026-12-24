@@ -37,7 +37,7 @@ shelf places with the same six pictures; the glowing book in the Locked Stacks; 
 ### 1. The gold key
 
 - **Kind:** `find` · **Icon:** `key_gold` · **Where:** (-140, 130)
-- **Objective:** Take the gold key by the herbalist's house.
+- **Objective:** Take the gold key by the herb house.
 - **What happens:** the Gardener left it there. A keeper who carries it already skips this step.
 
 > **Pip:** The Gardener says that key is not for the garden. It is for the library.
@@ -81,6 +81,8 @@ Behind the Librarian, a book opens itself, flaps twice, and flies off.
 - **Objective:** Catch 5 flying books.
 - **What happens:** each book flies in its own way. The ship book goes furthest. The pie book is slow and heavy. The moon book only comes down when you look away. The frog book hops. The crown book waits to be
   asked, so just walk up to it. Creatures of the ward are about, and any weapon will do.
+
+After the second book:
 
 > **Pip:** It says one of them is a love story. Nobody can catch that one.
 
@@ -129,7 +131,8 @@ Behind the Librarian, a book opens itself, flaps twice, and flies off.
   to the name is a claw print, pressed very lightly, like somebody trying not to make a mark.
 
 > **Pip:** "Keeping Eggs Warm, a book for the worried." It has been read a lot.
-> **Pip:** Borrowed by "D." Who is D? I do not know a D.
+> **Pip:** Borrowed by "D." Who is D?
+> **Pip:** I do not know a D.
 
 - **Hint 1:** "One of these books is shining at us."
 - **Hint 2:** "Press the key at the shining book." It wobbles on its shelf.
@@ -143,7 +146,7 @@ Behind the Librarian, a book opens itself, flaps twice, and flies off.
 > **You:** "Who is D?" / "On time? Really?"
 > **The Librarian** *(who is D)*: I only saw a shadow at the window. It filled all the windows.
 > **The Librarian** *(on time)*: The only one, ever. I nearly wrote to the family.
-> **The Librarian:** The fire burned low that night. I took a lamp to see why, and asked somebody to keep a light on.
+> **The Librarian:** The fire burned low that night. I took a lamp, and asked somebody to keep a light on.
 > **The Librarian:** Take my reading staff. You have paid one small stone of your mountain.
 
 **Tell me more**

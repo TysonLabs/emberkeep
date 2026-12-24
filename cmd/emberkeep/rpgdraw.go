@@ -175,7 +175,6 @@ var weaponTags = [progress.Types]string{
 	progress.Bow:         "Hold to Draw · Long Range",
 	progress.FireStaff:   "Cast & Burn · Mid Range",
 	progress.EmberCenser: "Ranged Wave & Heal",
-	progress.HerbSatchel: "Tea, Weeds & Heal",
 }
 
 // skillsOf gives a weapon's two skills on the bar, with their keys: the

@@ -1,0 +1,113 @@
+{
+  "$schema_version": 3,
+  "note": "Warding Bell (docs/weapons.md; its board is docs/storyboards/warding-bell.md; every field is in docs/skills.md; own parts in internal/combat/weapon_warding_bell.go).",
+  "weapon": {
+    "id": "warding_bell",
+    "name": "Warding Bell",
+    "family": "Support",
+    "length_blocks": 1.0,
+    "basic": {
+      "name": "Ding",
+      "note": "Ding... ding! Every ring rings twice!",
+      "clip": "warding-bell-ding",
+      "harm": 8,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 28, "range_blocks": 14, "width_blocks": 1.5, "assist_deg": 6},
+      "own": {"bell_echo": {"harm": 6, "delay_s": 0.3, "width_blocks": 3, "speed_blocks_s": 14}}
+    },
+    "skills": [{
+      "id": "big_bell",
+      "level": 1,
+      "name": "Big Bell",
+      "note": "Ring it high! Then hear it again!",
+      "clip": "warding-bell-big-bell",
+      "self": true,
+      "harm": 0,
+      "wait_s": 11,
+      "spot": {"at_self": true, "radius_blocks": 5, "seconds": 0.3, "every_seconds": 0.3, "heal": 0, "ward": {"absorb": 18, "seconds": 10}},
+      "own": {"bell_swell": {"absorb": 10, "delay_s": 1}}
+    }, {
+      "id": "my_own_bell",
+      "level": 2,
+      "name": "My Own Bell",
+      "note": "Hide under your very own bell!",
+      "clip": "warding-bell-my-own-bell",
+      "self": true,
+      "harm": 0,
+      "wait_s": 12,
+      "spot": {"at_self": true, "radius_blocks": 1.8, "seconds": 0.1, "every_seconds": 0.1, "heal": 0, "ward": {"absorb": 30, "seconds": 8}},
+      "own": {"bell_cover": {"absorb": 30, "seconds": 8}}
+    }, {
+      "id": "ring_back",
+      "level": 4,
+      "name": "Ring Back",
+      "note": "No, thank you! Send it back!",
+      "clip": "warding-bell-ring-back",
+      "self": true,
+      "harm": 0,
+      "wait_s": 8,
+      "parry": {"does": "turn", "harm": 18, "arc_deg": 120, "radius_blocks": 5, "seconds": 1.5}
+    }, {
+      "id": "lullaby",
+      "level": 6,
+      "name": "Lullaby",
+      "note": "Shhh. Tiptoe. Night night.",
+      "clip": "warding-bell-lullaby",
+      "cast": true,
+      "harm": 0,
+      "wait_s": 16,
+      "spot": {"range_blocks": 12, "radius_blocks": 2.5, "seconds": 0.5, "every_seconds": 0.5, "heal": 0, "sleep": {"drowsy_s": 1.5, "slow": 0.5, "seconds": 7}}
+    }, {
+      "id": "evening_song",
+      "level": 8,
+      "name": "Evening Song",
+      "note": "One, two, three. Chins up!",
+      "clip": "warding-bell-evening-song",
+      "self": true,
+      "harm": 0,
+      "wait_s": 40,
+      "own": {"bell_song": {"every_s": 0.5, "seconds": 15, "rings": [
+        {"radius_blocks": 3, "absorb": 10}, {"radius_blocks": 5, "absorb": 15}, {"radius_blocks": 8, "absorb": 40}]}}
+    }],
+    "twists": [
+      [
+        {"id": "sing_along", "skill": "big_bell", "name": "Sing Along",
+        "line": "Every friend rings the echo on!",
+        "change": {"own": {"bell_swell": {"absorb": 14, "sing_blocks": 4}}}},
+        {"id": "doorbell", "skill": "big_bell", "name": "Doorbell",
+        "line": "The bell stays, and bumps enemies out! Ding-dong!",
+        "change": {"own": {"bell_door": {"seconds": 4, "radius_blocks": 4, "knock_blocks": 3, "every_s": 1}}}}
+      ],
+      [
+        {"id": "room_for_two", "skill": "my_own_bell", "name": "Room for Two",
+        "line": "Your nearest friend gets a bell too!",
+        "change": {"own": {"bell_cover": {"reach_blocks": 8}}}},
+        {"id": "hop_along", "skill": "my_own_bell", "name": "Hop Along",
+        "line": "Three big hops inside the bell! Mind your toes!",
+        "change": {"spot": null, "harm": 10, "stop_s": 1, "move": {"blocks": 9, "seconds": 1.2, "up_blocks": 2}, "skips": {"count": 3, "apart_blocks": 3, "every_s": 0.4, "radius_blocks": 1.8}}}
+      ],
+      [
+        {"id": "finders_keepers", "skill": "ring_back", "name": "Finders Keepers",
+        "line": "Catch their shots! Your next Ding sends them all!",
+        "change": {"parry": {"does": "catch", "harm": 10, "most": 5}}},
+        {"id": "gift_wrap", "skill": "ring_back", "name": "Gift Wrap",
+        "line": "Each shot you catch is a shield for a friend!",
+        "change": {"parry": {"does": "catch", "harm": null, "ward": {"absorb": 20, "seconds": 12}}}}
+      ],
+      [
+        {"id": "off_to_bed", "skill": "lullaby", "name": "Off to Bed",
+        "line": "Sleepers shuffle off to where you point!",
+        "change": {"own": {"bell_bed": {"blocks_s": 1.6, "ahead_blocks": 10}}}},
+        {"id": "pass_the_yawn", "skill": "lullaby", "name": "Pass the Yawn",
+        "line": "One yawns, and then the next one yawns too!",
+        "change": {"own": {"bell_yawn": {"most": 3, "reach_blocks": 5}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "the_whole_spire_sings", "skill": "evening_song", "name": "The Whole Spire Sings",
+        "line": "The biggest bell of all, and every friend rings along!",
+        "change": {"clip": "warding-bell-whole-spire-sings", "own": {"bell_song": {"again": true, "rings": [
+          {"radius_blocks": 4, "absorb": 10}, {"radius_blocks": 8, "absorb": 15}, {"radius_blocks": 12, "absorb": 40}]}}}}
+    ]
+  }
+}

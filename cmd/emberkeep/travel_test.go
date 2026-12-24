@@ -20,7 +20,7 @@ import (
 // copy of the world made from what the server sent.
 func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 	t.Helper()
-	s, err := server.New(server.Config{Seed: 3, Capacity: 1, AllWeapons: true})
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true})
 	if err != nil {
 		t.Fatal(err)
 	}

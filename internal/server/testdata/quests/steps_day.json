@@ -1,0 +1,57 @@
+{
+  "$schema_version": 1,
+  "note": "The steps of 2.4 (group B of docs/quests/needs-2.4.md) for the robots and the server's tests. It is no quest for the game.",
+  "id": "steps_day",
+  "name": "A Day of Steps",
+  "chapter": "odd_jobs",
+  "order": 2,
+  "giver": "pip",
+  "icon": "ember",
+  "needs": {},
+  "props": [
+    {"id": "rest_key", "name": "the gold key", "model": "key", "keep": "key", "spots": [{"place": {"in": "keep", "at": [-150, 0, -125]}}]},
+    {"id": "vault_lock", "name": "the gold lock", "model": "lock", "keep": "lock", "spots": [{"place": {"in": "keep", "at": [115, 0, -172]}}]},
+    {"id": "fire", "name": "a cold fire", "model": "fire", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}}, {"place": {"in": "keep", "id": "cold_furnace"}, "behind": {"in": "keep", "at": [160, 0, -107]}}]},
+    {"id": "spark", "name": "a spark", "model": "spark", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}}, {"place": {"in": "keep", "at": [-118, 0, 84]}}, {"place": {"in": "keep", "at": [-116, 0, 84]}}]},
+    {"id": "beat", "name": "a square", "model": "square", "spots": [{"place": {"in": "keep", "at": [-120, 0, 88]}, "does": "any_beat"}, {"place": {"in": "keep", "at": [-118, 0, 88]}, "does": "any_beat"}, {"place": {"in": "keep", "at": [-116, 0, 88]}, "does": "any_beat"}, {"place": {"in": "keep", "at": [-114, 0, 88]}, "does": "any_beat"}]},
+    {"id": "sock", "name": "a long sock", "model": "sock", "spots": [{"place": {"in": "keep", "at": [-120, 0, 90]}}]},
+    {"id": "glass", "name": "a mirror", "model": "mirror", "spots": [{"place": {"in": "keep", "at": [-126, 0, 80]}}, {"place": {"in": "keep", "at": [-116, 0, 80]}}, {"place": {"in": "keep", "at": [-106, 0, 80]}}]},
+    {"id": "star", "name": "a star", "model": "star", "spots": [{"place": {"in": "keep", "at": [-126, 60, 180]}}, {"place": {"in": "keep", "at": [-110, 64, 180]}}, {"place": {"in": "keep", "at": [-96, 58, 180]}}]},
+    {"id": "book", "name": "a runaway book", "model": "book", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}, "does": "flies_far"}, {"place": {"in": "keep", "at": [-110, 0, 90]}, "does": "flies_slow"}, {"place": {"in": "keep", "at": [-126, 0, 74]}, "does": "lands_unseen"}, {"place": {"in": "keep", "at": [-112, 0, 76]}, "does": "hops_away"}, {"place": {"in": "keep", "at": [-104, 0, 84]}, "does": "waits"}]},
+    {"id": "puff", "name": "a puffball", "model": "puff", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}, "does": "sneezes"}]},
+    {"id": "duckling", "name": "a shy duckling", "model": "duck", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}, "does": "creeps_after"}]},
+    {"id": "brick", "name": "a brick", "model": "brick", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}}]},
+    {"id": "hat", "name": "a big hat", "model": "hat", "spots": [{"place": {"in": "keep", "at": [-104, 0, 84]}}]},
+    {"id": "cat", "name": "a stone cat", "model": "cat", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}}]},
+    {"id": "dull_cat", "name": "a stone cat", "model": "cat", "spots": [{"place": {"in": "keep", "at": [-117, 0, 84]}, "does": "does_nothing"}]},
+    {"id": "round_book", "name": "a round book", "model": "book", "spots": [{"place": {"in": "keep", "at": [-120, 0, 84]}}]},
+    {"id": "square_book", "name": "a square book", "model": "book", "spots": [{"place": {"in": "keep", "at": [-118, 0, 84]}}]}
+  ],
+  "talks": [
+    {"id": "wrong", "lines": [{"who": "pip", "text": "It fell off on purpose."}]}
+  ],
+  "steps": [
+    {"id": "key", "kind": "find", "objective": "Take the gold key.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "find": {"prop": "rest_key", "count": 1}},
+    {"id": "lock", "kind": "use", "objective": "Open the gold lock.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "vault_lock", "count": 1}},
+    {"id": "fires", "kind": "use", "objective": "Light two cold fires.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "fire", "count": 2}},
+    {"id": "sparks", "kind": "use", "objective": "Press as it glows.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "spark", "count": 3, "one_by_one": true, "beat": 1.5}},
+    {"id": "drum", "kind": "use", "objective": "Press on the beat.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "beat", "count": 4, "one_by_one": true, "beat": 1.2}},
+    {"id": "pull", "kind": "use", "objective": "Hold on and pull.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "sock", "count": 1, "hold": 2}},
+    {"id": "mirrors", "kind": "use", "objective": "Turn three mirrors.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "star", "count": 3, "aim": "glass", "mirrors": 3}},
+    {"id": "books", "kind": "chase", "objective": "Catch five flying books.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "chase": {"prop": "book", "path": [{"in": "keep", "at": [-120, 0, 84]}, {"in": "keep", "at": [-104, 0, 70]}, {"in": "keep", "at": [-130, 0, 70]}], "catches": 5}},
+    {"id": "puffs", "kind": "chase", "objective": "Catch the puffball.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "chase": {"prop": "puff", "path": [{"in": "keep", "at": [-120, 0, 84]}, {"in": "keep", "at": [-110, 0, 84]}], "catches": 1}},
+    {"id": "creep", "kind": "carry", "objective": "Walk, and it will come.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "marker": {"in": "keep", "at": [-120, 0, 84]}, "carry": {"prop": "duckling", "count": 1, "to": {"in": "keep", "at": [-100, 0, 70]}}},
+    {"id": "turn", "kind": "carry", "objective": "Turn the brick.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "carry": {"prop": "brick", "count": 1, "to": {"in": "keep", "at": [-110, 0, 84]}, "turns": 1, "flip": true}},
+    {"id": "wear", "kind": "carry", "objective": "Walk home in the hat.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "carry": {"prop": "hat", "count": 1, "to": {"in": "keep", "at": [-120, 0, 70]}, "how": "worn"}},
+    {"id": "statue", "kind": "find", "objective": "Find the cat that blinks.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "find": {"prop": "cat", "count": 1}},
+    {"id": "shelve", "kind": "match", "objective": "Put each book away.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "match": {"pairs": [{"prop": "round_book", "to": {"in": "keep", "at": [-124, 0, 76], "within": 1.4}}, {"prop": "square_book", "to": {"in": "keep", "at": [-120, 0, 76], "within": 1.4}}]}, "says": [{"talk": "wrong", "on": "wrong"}]},
+    {"id": "flags", "kind": "go", "objective": "Walk past the flags.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "go": {"through": [{"in": "keep", "at": [-120, 0, 84]}, {"in": "keep", "at": [-104, 0, 84]}], "to": {"in": "keep", "at": [-104, 0, 70]}}},
+    {"id": "any", "kind": "go", "objective": "Hide somewhere.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "keep", "at": [-120, 0, 84], "within": 2}, "any": [{"in": "keep", "at": [-110, 0, 84], "within": 2}]}},
+    {"id": "jump", "kind": "go", "objective": "Jump five times.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "keep", "at": [0, -98, 288], "within": 2}, "jumps": 5}},
+    {"id": "still", "kind": "go", "objective": "Stand very still.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "keep", "at": [0, -98, 288], "within": 2}, "still": 4}}
+  ],
+  "rewards": {"xp": 1},
+  "memories": [
+    {"id": "steps", "name": "Steps", "text": "There were many steps."}
+  ]
+}

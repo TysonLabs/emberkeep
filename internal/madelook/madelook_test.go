@@ -38,7 +38,7 @@ func TestEveryLookFits(t *testing.T) {
 	if len(myblock.Palette) >= runs {
 		t.Fatal("a colour is taken for a run")
 	}
-	for f := range progress.Types {
+	for _, f := range progress.AllBuilt() {
 		if len(Boxes(f)) == 0 {
 			t.Errorf("a %s has no box", f.ID())
 		}

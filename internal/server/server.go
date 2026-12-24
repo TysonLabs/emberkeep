@@ -58,13 +58,20 @@ type Config struct {
 	// server.
 	OpenEnd bool
 	SkipTo  int
-	// AllWeapons starts new keepers with the four basic weapons, without
+	// Armed starts new keepers with the four basic weapons, without
 	// Pip's Lessons (unlock.go, #467): for tests, pictures and
 	// measurements. A game or a server for players leaves it false.
-	AllWeapons bool
+	Armed bool
+	// AllWeapons, over 0, gives every new keeper all the weapon types that
+	// are built, each at this level (#469): to try a weapon that no quest
+	// gives yet, never a real server.
+	AllWeapons int
 	// Quests are the quests to play, nil for the game's (quest.Built, #462):
 	// for tests and tools with quests of their own.
 	Quests *quest.Book
+	// Generate makes the world of a land, nil for the usual way: for tests
+	// of other packages that make many servers with the same land.
+	Generate func(worldgen.Land) *world.World
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -120,6 +127,9 @@ type player struct {
 	// lentOver, which they held before. Not saved.
 	lent     bool
 	lentOver progress.Type
+	// trying says that the lent weapon is one tried in the training grounds
+	// (#469, tryOut).
+	trying bool
 	// charm is the last keepsake they used, in world charmIn, charmAgain when
 	// they may use one again, and helpAt when one they wear helps next (charms.go).
 	charm              proto.CharmUsed
@@ -199,6 +209,7 @@ func (p *player) onLand() ([3]float64, float64) {
 type Server struct {
 	capacity int
 	land     worldgen.Land
+	hearths  map[int][3]float64 // where each keeper's is, once asked (hearthOf)
 	world    *world.World
 	water    *flow.Water // moves the land's water (water.go, #388)
 	players  []*player   // by number, less one
@@ -213,6 +224,7 @@ type Server struct {
 	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
 	// secrets are in this land, worked out once.
 	open    map[string]bool
+	pulled  leverPull // secrets_pull.go
 	secrets *worldgen.KeepSecrets
 
 	now float64 // seconds the server has run, as Tick has counted them
@@ -269,7 +281,8 @@ type Server struct {
 	// openEnd and skipTo are Config's.
 	openEnd    bool
 	skipTo     int
-	allWeapons bool // Config's (unlock.go)
+	armed      bool // Config's (unlock.go)
+	allWeapons int  // Config's
 	// The quests (#462): the book played by, nil for the game's; the fights
 	// and the set pieces that go on now; the set pieces' blocks, by id, once
 	// made; and when the quests were last looked at and are next.
@@ -278,6 +291,7 @@ type Server struct {
 	questScenesOn        []*questScene
 	questStages          map[string]*world.World
 	questLast, questNext float64
+	questTold            []toldAll // what the whole server was told of lately (quest_told.go)
 	// partyNews: a party, an invitation, a keeper here or a weapon
 	// changed, and the keepers here are told (party.go, #326).
 	partyNews bool
@@ -332,8 +346,11 @@ func New(c Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
+	land, fresh := worldgen.New(c.Seed, c.Capacity), generate
+	if c.Generate != nil {
+		fresh = c.Generate
+	}
+	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -614,6 +631,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Touch:
 		s.askStraw(p, r.ID) // #484
+		s.ownAsked(p, r.ID) // #469
 		return 0
 	case proto.OpenChest:
 		s.openKeepChest(p, r.ID)

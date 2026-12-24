@@ -250,14 +250,6 @@ var AbilityNames = []string{
 	"gather_bow",
 	"gather_fire_staff",
 	"gather_ember_censer",
-	// The Herb Satchel (#468, docs/storyboards/herb-satchel.md).
-	"seed_toss",    // Seed Toss: a seed's cream trail, and its pop
-	"tea_time",     // Tea Time: steam from the pot, sky motes over its circle
-	"quick_sip",    // Quick Sip: cream steam round the keeper while it mends
-	"stinky_cloud", // Stinky Cloud: slow green puffs
-	"vine_hug",     // Vine Hug: leaves and earth where the vines come up
-	"big_bloom",    // Big Bloom: petals that come down under the flower
-	"gather_herb_satchel",
 }
 
 // abilitySides gives whose each ability is. Every ability today is the
@@ -350,12 +342,29 @@ func (f *AbilitiesFile) check() error {
 			say("reduced_motion.%s is %v: from 0 to 1", s.name, s.v)
 		}
 	}
-	for name, a := range f.Abilities {
-		side, known := abilitySides[name]
-		if !known {
+	for name := range f.Abilities {
+		if _, known := abilitySides[name]; !known {
 			say("abilities has %q: the abilities are %s", name, strings.Join(AbilityNames, ", "))
-			continue
 		}
+	}
+	return joined(append(problems, checkAbilities(f.Abilities)...))
+}
+
+// joined gives the problems as one error, or nil for none.
+func joined(problems []string) error {
+	if len(problems) == 0 {
+		return nil
+	}
+	sort.Strings(problems)
+	return errors.New(strings.Join(problems, "; "))
+}
+
+// checkAbilities checks the emitters of abilities. One that abilitySides does
+// not have is the player's.
+func checkAbilities(abilities map[string]AbilityFile) []string {
+	var problems []string
+	say := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
+	for name, a := range abilities {
 		if len(a.Emitters) > 16 {
 			say("abilities.%s has %d emitters: at most 16", name, len(a.Emitters))
 		}
@@ -395,7 +404,7 @@ func (f *AbilitiesFile) check() error {
 		}
 		for i := range a.Emitters {
 			n := fmt.Sprintf("abilities.%s.emitters[%d]", name, i+1)
-			problems = append(problems, a.Emitters[i].check(n, side)...)
+			problems = append(problems, a.Emitters[i].check(n, abilitySides[name])...)
 			if a.Emitters[i].When != whenAfter {
 				continue
 			}
@@ -409,11 +418,7 @@ func (f *AbilitiesFile) check() error {
 			}
 		}
 	}
-	if len(problems) > 0 {
-		sort.Strings(problems)
-		return errors.New(strings.Join(problems, "; "))
-	}
-	return nil
+	return problems
 }
 
 // check checks one emitter, named n in messages, of an ability of a side.
@@ -839,24 +844,39 @@ func TunedAbilities() AbilitiesFile { return tunedAbilities }
 // goroutine.
 func UseAbilities(f AbilitiesFile) {
 	tunedAbilities = f
+	readyAbilities()
+}
+
+// readyAbilities makes ready the emitters of abilities.json and of each
+// weapon's own file (weaponfiles.go).
+func readyAbilities() {
 	abilityUses = map[string][]*abilityEmitter{}
 	abilityHits = map[string]string{}
-	for name, a := range f.Abilities {
-		ems := make([]*abilityEmitter, len(a.Emitters))
-		for i, e := range a.Emitters {
-			ems[i] = readyAbilityEmitter(e)
+	for name, a := range tunedAbilities.Abilities {
+		readyAbility(name, a)
+	}
+	for _, f := range weaponEffects {
+		for name, a := range f.Abilities {
+			readyAbility(name, a.AbilityFile)
 		}
-		for i, e := range a.Emitters {
-			if e.When == whenAfter {
-				ems[e.After-1].followers = append(ems[e.After-1].followers, ems[i])
-			}
+	}
+}
+
+func readyAbility(name string, a AbilityFile) {
+	ems := make([]*abilityEmitter, len(a.Emitters))
+	for i, e := range a.Emitters {
+		ems[i] = readyAbilityEmitter(e)
+	}
+	for i, e := range a.Emitters {
+		if e.When == whenAfter {
+			ems[e.After-1].followers = append(ems[e.After-1].followers, ems[i])
 		}
-		abilityUses[name] = ems
-		abilityHits[name] = whenCastStart
-		for _, e := range a.Emitters {
-			if e.Attach == "projectile" && e.When != whenAfter {
-				abilityHits[name] = whenHit // it hits where it stops
-			}
+	}
+	abilityUses[name] = ems
+	abilityHits[name] = whenCastStart
+	for _, e := range a.Emitters {
+		if e.Attach == "projectile" && e.When != whenAfter {
+			abilityHits[name] = whenHit // it hits where it stops
 		}
 	}
 }

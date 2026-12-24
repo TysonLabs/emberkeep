@@ -1,13 +1,15 @@
 // Command questtool is for those who write quests (docs/quests.md). It
 // draws nothing on the screen and needs no graphics library.
 //
-//	questtool check [-data DIR] [-quick]
+//	questtool check [-data DIR] [-quick] [-waiting]
 //
 // checks every quest of a data folder: the form of each file, that each
 // quest can be taken and finished, that every place, creature and reward is
 // in the game, that a keeper can walk to each place, and the text. A
 // "problem" is a broken quest, and the exit code is 1. "look at" is advice.
-// -quick leaves out the walk, which takes a few seconds.
+// -quick leaves out the walk, which takes a few seconds. A quest the game does
+// not offer yet (quest.Waiting) is checked too, and what is wrong with it is
+// only counted, or shown with -waiting.
 //
 //	questtool map [-data DIR] -out quests.svg
 //
@@ -33,7 +35,7 @@ import (
 )
 
 const usage = `usage:
-  questtool check [-data DIR] [-quick]
+  questtool check [-data DIR] [-quick] [-waiting]
   questtool map [-data DIR] -out quests.svg`
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -48,11 +50,12 @@ func run(args []string, out, errs io.Writer) int {
 	set := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	set.SetOutput(errs)
 	dir := set.String("data", "", "the data folder, with quests/ in it")
-	quick := false
+	quick, waiting := false, false
 	file := ""
 	switch args[0] {
 	case "check":
 		set.BoolVar(&quick, "quick", false, "leave out the walk to every place")
+		set.BoolVar(&waiting, "waiting", false, "show what the quests that are not offered yet still need")
 	case "map":
 		set.StringVar(&file, "out", "", "the picture to write, an .svg")
 	default:
@@ -89,26 +92,51 @@ func run(args []string, out, errs io.Writer) int {
 		return 1
 	}
 	found := questcheck.Check(book, known)
-	bad := len(questcheck.Faults(found))
-	for _, err := range book.CheckStages(quest.Dir) { // the set pieces (#462)
+	offered := book.Offered()
+	bad, advice, later := 0, 0, 0
+	stages := map[string]bool{}
+	for _, err := range offered.CheckStages(quest.Dir) { // the set pieces (#462)
+		stages[err.Error()] = true
 		fmt.Fprintln(out, "problem:", err)
 		bad++
 	}
+	for _, err := range book.CheckStages(quest.Dir) {
+		if stages[err.Error()] {
+			continue
+		}
+		if later++; waiting {
+			fmt.Fprintln(out, "waits:", err)
+		}
+	}
 	for _, f := range found {
 		word := "problem:"
-		if f.Advice {
+		switch {
+		case quest.Waits(f.Quest):
+			if !f.Advice {
+				later++
+			}
+			if word = "waits:"; !waiting {
+				continue
+			}
+		case f.Advice:
 			word = "look at:"
+			advice++
+		default:
+			bad++
 		}
 		fmt.Fprintln(out, word, f)
+	}
+	if n := len(book.Quests) - len(offered.Quests); n > 0 {
+		fmt.Fprintf(out, "%d more quests are written and not offered yet (quest.Waiting), with %d things to do in their files: -waiting shows them\n", n, later)
 	}
 	for _, l := range known.Unchecked() {
 		fmt.Fprintf(out, "not checked: %s: the game has no list of them yet\n", l)
 	}
 	if bad > 0 {
-		fmt.Fprintf(out, "FAIL: %s: %d problems in %d quests\n", where, bad, len(book.Quests))
+		fmt.Fprintf(out, "FAIL: %s: %d problems in %d quests\n", where, bad, len(offered.Quests))
 		return 1
 	}
-	fmt.Fprintf(out, "OK: %s: %d quests, %d things to look at\n", where, len(book.Quests), len(found))
+	fmt.Fprintf(out, "OK: %s: %d quests, %d things to look at\n", where, len(offered.Quests), advice)
 	return 0
 }
 

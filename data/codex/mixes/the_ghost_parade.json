@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "the_ghost_parade",
+      "name": "The Ghost Parade",
+      "icon": "flame",
+      "chips": ["War Drum", "Twin Daggers"],
+      "summary": "Little Boo told its friends.",
+      "body": "Call Little Boo while March! is playing. Four ghosts march behind the drum, in step, and copy your next cuts.",
+      "mix": {"first": {"weapon": "war_drum", "skills": ["march"]}, "second": {"weapon": "twin_daggers", "skills": ["little_boo"]}},
+      "unlock": {"type": "find_mix", "target": "the_ghost_parade"},
+      "locked_hint": "One shy ghost. One loud drum. Who else comes?",
+      "order": 10
+    }
+  ]
+}

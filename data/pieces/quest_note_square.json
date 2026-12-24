@@ -1,0 +1,35 @@
+{
+  "$schema_version": 1,
+  "name": "quest_note_square",
+  "size": [22, 22, 6],
+  "anchor": [10, 10, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3e66a0"},
+    {"key": "b", "colour": "#7cc4f2", "glow": true}
+  ],
+  "layers": [
+    ["..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa"],
+    ["..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa", "..aaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaabbbbbbbbbbbbbbaa", "aaaaaabbbbbbbbbbbbbbaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaa"]
+  ]
+}

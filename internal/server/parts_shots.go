@@ -106,6 +106,12 @@ func (s *Server) afterShot(f *shot) bool {
 		s.leaveTrail(f, when) // #481: Light Path
 	}
 	switch {
+	case s.ownStops(f, when):
+		return true // #469
+	case sh.Trap != nil:
+		ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
+		s.parcelAt(f.by, f.in, f.skill, f.family, f.n, sh.Trap, ground, math.Atan2(f.dir[2], f.dir[0]), when) // #469
+		return false
 	case sh.Bounces > 0:
 		return s.bounce(f, when) // #481: Ricochet
 	case sh.Hops != nil && f.on != nil:
@@ -261,9 +267,9 @@ func (s *Server) takeFlights() {
 }
 
 // hurtFriend says whether a shot that mends may mend a player: a friend
-// who is up in its world and not whole.
+// who is up in its world and not whole. A lid with a cup is for its guest only.
 func (f *shot) hurtFriend(o *player) bool {
-	return o != f.by && o.here && o.in == f.in && !o.down && o.health < o.most()
+	return o != f.by && (f.guest == nil || f.guest == o) && o.here && o.in == f.in && !o.down && o.health < o.most()
 }
 
 // leanToFriend gives the way a shot that mends flies: yaw's, leant toward

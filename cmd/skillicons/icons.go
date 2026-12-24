@@ -2,12 +2,26 @@ package main
 
 import "image"
 
-// Icon is one skill's picture: its id in data/weapons/weapons.json (the
-// file is <id>_48.png) and how it is drawn.
+// Icon is one skill's picture: its id in data/weapons (the file is
+// <id>_48.png) and how it is drawn.
 type Icon struct {
 	ID   string
 	Name string // the skill's name, the key of iconArt in cmd/emberkeep
 	draw func(c *canvas)
+}
+
+// laterIcons are the pictures of the later weapons' skills, by weapon id.
+var laterIcons = map[string][]weaponIcon{}
+
+// iconsOf gives the pictures of a later weapon, from its own file
+// weapon_<id>.go (#469, docs/weapons.md): of its basic attack, whose ID is
+// <weapon id>_basic, and of each skill, whose ID is the skill's.
+func iconsOf(weapon string, icons ...weaponIcon) bool {
+	if laterIcons[weapon] != nil {
+		panic("the icons of " + weapon + " are given twice")
+	}
+	laterIcons[weapon] = icons
+	return true
 }
 
 // Draw gives the icon's picture, outlined.
@@ -19,7 +33,7 @@ func (ic Icon) Draw() *image.NRGBA {
 }
 
 // Icons are the skills of levels 2 to 8, a family a row in level order:
-// Sword & Shield, Bow, Fire Staff, Ember Censer, Herb Satchel. Each shows what happens, in the colours
+// Sword & Shield, Bow, Fire Staff, Ember Censer. Each shows what happens, in the colours
 // of its family: steel and blue for the shield, wood and cream for the
 // bow, golds for fire (orange and red are the enemies'), and sky blue with a plus for a heal or
 // a ward (docs/ui.md, "Icons").
@@ -40,10 +54,6 @@ var Icons = []Icon{
 	{"ember_shield", "Ember Shield", emberShield},
 	{"drowsy_smoke", "Drowsy Smoke", drowsySmoke},
 	{"rekindle", "Rekindle", rekindle},
-	{"quick_sip", "Quick Sip", quickSip},
-	{"stinky_cloud", "Stinky Cloud", stinkyCloud},
-	{"vine_hug", "Vine Hug", vineHug},
-	{"big_bloom", "Big Bloom", bigBloom},
 }
 
 // shield draws a kite shield centred on (x, y), w wide: a steel rim, a

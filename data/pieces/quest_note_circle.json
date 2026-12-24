@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "name": "quest_note_circle",
+  "size": [28, 28, 6],
+  "anchor": [14, 14, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#fffdf5"}
+  ],
+  "layers": [
+    ["........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa.........."],
+    ["........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa.........."],
+    ["....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa...."],
+    ["....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa....", "....aaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa.."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa..", "aaaaaaaaaaaaaaaaaaaaaaaaaa.."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa....", "..aaaaaaaaaaaaaaaaaaaaaa...."],
+    ["........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa.........."],
+    ["........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa..........", "........aaaaaaaaaa.........."],
+    ["..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa.........."],
+    ["..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa..........", "..........aaaaaaaa.........."]
+  ]
+}

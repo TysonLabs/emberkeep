@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "bowling",
+      "name": "Bowling",
+      "icon": "flame",
+      "chips": ["Stone Wand", "Great Axe"],
+      "summary": "Strike!",
+      "body": "Make a pillar with Up You Go, then knock it down with Big Chop. It falls over and rolls away.",
+      "mix": {"first": {"weapon": "stone_wand", "skills": ["up_you_go"]}, "second": {"weapon": "great_axe", "skills": ["big_chop"]}},
+      "unlock": {"type": "find_mix", "target": "bowling"},
+      "locked_hint": "Chop down a tower. Which way does it roll?",
+      "order": 8
+    }
+  ]
+}

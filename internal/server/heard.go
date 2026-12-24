@@ -19,13 +19,20 @@ func (s *Server) motion(p *player, r proto.Motion) {
 	if (r.What != proto.MotionJump && r.What != proto.MotionLand) || !finite(r.Force) || p.down {
 		return
 	}
+	if r.What == proto.MotionJump {
+		s.questJump(p)
+	}
 	s.tell(p, proto.Motioned{Who: p.number, What: r.What, Force: max(0, min(1, r.Force)), Pos: p.pos, At: s.now})
 }
 
-// hold tells the others that a player holds a skill's button, or lets go.
+// hold tells the others that a player holds a skill's button, or lets go,
+// which ends a held skill (#469: combat.Held).
 func (s *Server) hold(p *player, r proto.Hold) {
 	if r.On && (!p.fighting || p.down || !p.char.Hand.Built() || s.weaponOf(p.char.Hand).Blow(r.Skill, 0, fluidity.Tuned()) == nil || !s.onBar(p, r.Skill)) {
 		return
+	}
+	if !r.On {
+		s.letGo(p, r.Skill)
 	}
 	s.tell(p, proto.Holding{Who: p.number, Skill: r.Skill, On: r.On, At: s.now})
 }

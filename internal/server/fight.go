@@ -87,6 +87,15 @@ type blow struct {
 	step   string  // the quest step on which the blow was accepted
 	turn   int     // how many times it has turned already (#481: Spinning Top)
 	first  float64 // when its first turn landed, once it has turned
+	let    bool    // its button was let go before its first hit (#469: combat.Held)
+}
+
+// far gives how far a blow reaches: a held fan grows (#469).
+func (b blow) far() float64 {
+	if f := b.skill.Fan; f != nil {
+		return f.Reach
+	}
+	return b.reach
 }
 
 // The target to practise on.
@@ -200,10 +209,17 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if !s.onBar(p, r.Skill) {
 		return // a skill not unlocked, or not on the bar (#371)
 	}
+	if r.Press > 0 {
+		if skill = s.secondPress(p, r.Skill, skill); skill == nil {
+			return
+		}
+	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
 	skill = s.levelled(p, skill, w.Kind)                  // #367
+	skill = s.ownStrikes(p, r, skill)                     // #469
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
+	skill = s.fromLookout(p, skill)                       // #469: from the top of a Lookout
 	step := ""
 	if v, ok := s.current(p); ok {
 		step = v.key()
@@ -217,6 +233,11 @@ func (s *Server) strike(p *player, r proto.Strike) {
 			return
 		}
 		b.point = point
+	}
+	b = p.goesTo(b)    // #469
+	b = s.slides(p, b) // The Long Slide
+	if a := skill.Again; a != nil {
+		p.parts.pressed = pressed{n: r.Skill, from: p.pos, until: b.lands + a.Within}
 	}
 	p.blows = append(p.blows, b)
 	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
@@ -263,8 +284,17 @@ func (s *Server) roll(p *player) {
 func (s *Server) dropBlows(p *player) {
 	for _, b := range p.blows {
 		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
+		if b.n == p.parts.pressed.n {
+			p.parts.pressed = pressed{} // no second press after a first that never landed (#469)
+		}
 	}
+	was := p.blows
 	p.blows = nil
+	for _, b := range was {
+		if b.skill.Held != nil && b.turn > 0 {
+			s.heldOver(p, b) // #469
+		}
+	}
 	// The same moments lower a raised shield; a keeper who went down
 	// loses their ward too (#371 S3).
 	s.lower(p)
@@ -298,6 +328,15 @@ func (s *Server) Tick(dt float64) {
 		for _, b := range p.blows {
 			if b.lands > s.now {
 				rest = append(rest, b)
+				continue
+			}
+			if b.skill.Held != nil {
+				s.hit(p, s.heldTurn(p, b))
+				if next, ok := b.holdsAgain(); ok {
+					rest = append(rest, next)
+				} else {
+					s.heldOver(p, b)
+				}
 				continue
 			}
 			for {
@@ -341,7 +380,16 @@ func (s *Server) Tick(dt float64) {
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
 	defer s.mixBlow(p, b) // what it goes through (#484)
-	s.questStrike(p, b)   // a quest's things that want a blow (#462)
+	s.tucks(p, b)         // #469: before it wakes them
+	if _, up := combat.Own[combat.SlingLob](b.skill); !up {
+		s.questStrike(p, b) // a quest's things that want a blow (#462); a pot is in the air
+	}
+	if b.skill.SetsOff {
+		defer s.setOff(p, b.lands) // the marks it leaves too (#469)
+	}
+	if s.ownHit(p, b) || b.skill.Around > 0 && b.skill.Harm == 0 {
+		return // a weapon's own part, or a circle that is only for one (#469)
+	}
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}
@@ -352,6 +400,9 @@ func (s *Server) hit(p *player, b blow) {
 		return
 	case b.skill.Spot != nil:
 		s.place(p, b)
+		return
+	case b.skill.Skips != nil:
+		s.skip(p, b) // #469
 		return
 	case b.skill.Around > 0:
 		s.around(p, b)
@@ -369,7 +420,7 @@ func (s *Server) hit(p *player, b blow) {
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !combat.Lands(b.skill.Shape(), b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
+		if !combat.Lands(b.skill.Shape(), b.far(), p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {

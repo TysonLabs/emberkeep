@@ -17,7 +17,7 @@ import (
 
 // Twists (#477). At weapon levels 3, 5, 7 and 9 a keeper picks one of two
 // changes to what one skill does, and at 10 a mastery makes one skill
-// grand (progress.Twists has the picks). Each is in weapons.json, as the
+// grand (progress.Twists has the picks). Each is in data/weapons, as the
 // fields of its skill it changes: a changed skill is read and checked by
 // the same reader as the skill itself, so a Twist may use every part a
 // skill may (parts.go), and a mistake stops the file from loading.
@@ -236,8 +236,11 @@ func numbers(b []byte, v any) error {
 }
 
 // merged gives an object with a change over it (twistFile.Change). Neither
-// is changed.
-func merged(old, change map[string]any) map[string]any {
+// is changed. The change of a second press (againFile.Change) is itself a
+// change, for later: a null in it is kept, to take the field away then.
+func merged(old, change map[string]any) map[string]any { return mergedOver(old, change, false) }
+
+func mergedOver(old, change map[string]any, later bool) map[string]any {
 	out := maps.Clone(old)
 	if out == nil {
 		out = map[string]any{}
@@ -245,10 +248,14 @@ func merged(old, change map[string]any) map[string]any {
 	for k, v := range change {
 		switch v := v.(type) {
 		case nil:
-			delete(out, k)
+			if later {
+				out[k] = nil
+			} else {
+				delete(out, k)
+			}
 		case map[string]any:
 			was, _ := out[k].(map[string]any)
-			out[k] = merged(was, v)
+			out[k] = mergedOver(was, v, later || k == "change")
 		default:
 			out[k] = v
 		}

@@ -1,6 +1,7 @@
 # Mixes
 
-**Partly built.** The ten mixes of the four starter weapons and the straw keepers are built (#484, "Mixes" in [Weapon skills](../skills.md#mixes-484)). Those with a weapon of 2.4 are proposed, and their numbers are starting points.
+**Built.** All twenty mixes and the straw keepers are in the game ("Mixes" in [Weapon skills](../skills.md#mixes-484)): the ten of
+the four starter weapons (#484) and ten with the later weapons (#469). The numbers in `data/weapons/mixes` win where they differ from this page.
 
 Put your skill through a friend's skill and something new happens. An arrow through fire comes out gold. A shield banged in smoke
 blows a smoke ring. There is no element chart to learn: each mix is made by hand, has a name, and is a small joke you can say in one
@@ -57,14 +58,25 @@ we recommend a straw keeper in the training grounds who casts any first skill yo
 | 19 | Little Thundercloud | Smoke Pot + Weather Vane | The smoke turns to a small cloud that follows one enemy about | "Smoke goes up. What comes down?" | straw | touch |
 | 20 | Tucked In | Lullaby + Vine Hug | The vine tucks a leaf blanket round the sleeper; the first touch does not wake it | "It is asleep. Would the polite weed fetch a blanket?" | straw | touch |
 
-**The code parts**, checked against "New primitives" in skills.md; none is there today:
+**What came out differently:**
+
+- 8 Bowling: a pillar has no harm to give on, so it has its own, 16: a quarter of the Big Chop. It knocks who it meets to the side.
+- 9 The Giant Snowball: it carries the first three it hits, and grows from where it touches the ice.
+- 10 The Ghost Parade: it is called on the march's ground. Little Boo copies a quarter more, and the four are its show.
+- 11 Ding-a-Zap: the bell rings for a moment only, so its ring counts, and hums on the ground, for 3 s more. The spark itself flies on.
+- 12 The Garden Fence: each enemy is held once by one fence. Longer would shut it out for good.
+- 13 Room Service: the lids are more than the storm has, so the storm hurts as ever. At most four go, 12 each, to friends who are hurt.
+- 19 Little Thundercloud: 2 harm, 5 times. Who hid in the smoke stays hidden.
+- 20 Tucked In: one that is drowsy counts too, once the bell has rung (half a second).
+
+**The code parts** the page asked for. All are built:
 
 - **touch**: a file of mixes (first skill, second skill, result) and a check on the server when a shot flies, or when a circle, strip or
-  spot lands: does it touch a live spot of the first skill? A `Spot` must say which skill made it, as `Shot.Skill` does. Mixes with no live spot
-  (10, 18, 20) need a state on the keeper or enemy instead.
+  spot lands: does it touch a live spot of the first skill? A mix with no live spot
+  (18 and 20) needs a state on the keeper or enemy instead.
 - **use up**: end a spot early and give what was left through the circle code (`around`, `burst`).
-- **moving ring / moving strip**: a shape that travels and hits each enemy once. War Drum and Sling skills want this too.
-- **mending shot**: a shot that hits friends. Today a shot only looks for enemies.
+- **moving ring / moving strip**: a shape that travels and hits each enemy once. War Drum and Sling skills have it too.
+- **mending shot**: a shot that hits friends.
 
 ## The Codex
 

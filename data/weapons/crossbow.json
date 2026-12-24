@@ -1,0 +1,63 @@
+{
+  "$schema_version": 3,
+  "note": "Crossbow (docs/weapons.md; every field is in docs/skills.md). Its own parts are in internal/combat/weapon_crossbow.go.",
+  "weapon": {
+    "id": "crossbow",
+    "name": "Crossbow",
+    "family": "Ranged",
+    "length_blocks": 0,
+    "basic": {"name": "Heavy Bolt", "note": "Crank, click, THUNK! Slow and very strong.", "clip": "crossbow-bolt", "harm": 17, "wait_s": 0,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1, "assist_deg": 12}},
+    "skills": [
+      {"id": "skewer", "level": 1, "name": "Skewer", "note": "One big bolt goes through the whole line!",
+        "clip": "crossbow-skewer", "cast": true, "harm": 30, "wait_s": 8,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 32, "width_blocks": 1.5, "assist_deg": 12, "pierce": true}},
+      {"id": "pin_down", "level": 2, "name": "Pin Down", "note": "Pin its shadow to the floor and it can't come after you!",
+        "clip": "crossbow-pin", "harm": 8, "wait_s": 10,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 20, "width_blocks": 1, "assist_deg": 12, "pin_s": 3},
+        "own": {"lace_pegs": {"count": 1}}},
+      {"id": "the_other_boot", "level": 4, "name": "The Other Boot", "note": "Fire a giant boot and kick it far away!",
+        "clip": "crossbow-boot", "harm": 22, "knock_blocks": 4, "wait_s": 9,
+        "shot": {"speed_blocks_s": 22, "range_blocks": 14, "width_blocks": 2.5, "assist_deg": 12}},
+      {"id": "big_wind_up", "level": 6, "name": "Big Wind-Up", "note": "Hold it for three clicks, then let go!",
+        "clip": "crossbow-windup", "self": true, "around": {"radius_blocks": 1.5}, "harm": 0, "wait_s": 12,
+        "held": {"most_s": 1.2, "every_s": 0.6, "walk_share": 0.5, "grow_blocks": 0.3, "grow_to_blocks": 2.7},
+        "own": {"wind_up": {"harms": [14, 28, 48], "speed_blocks_s": 34, "range_blocks": 24, "width_blocks": 1.5, "wider_blocks": 0.25, "assist_deg": 14}}},
+      {"id": "everything_at_once", "level": 8, "name": "Everything at Once", "note": "Fire the whole cupboard!",
+        "clip": "crossbow-cupboard", "harm": 5, "wait_s": 18,
+        "spot": {"fan": {"reach_blocks": 10, "arc_deg": 60}, "seconds": 2.2, "every_seconds": 0.2, "heal": 0}}
+    ],
+    "twists": [
+      [
+        {"id": "washing_line", "skill": "skewer", "name": "Washing Line", "line": "Peg them all out to dry!",
+          "change": {"own": {"washing_line": {"seconds": 1.5, "harm": 10}}}},
+        {"id": "back_in_stock", "skill": "skewer", "name": "Back in Stock", "line": "Go and get your bolt, and fire it again!",
+          "change": {"harm": 23, "own": {"back_in_stock": {"seconds": 8, "past_blocks": 3}}}}
+      ],
+      [
+        {"id": "tent_pegs", "skill": "pin_down", "name": "Tent Pegs", "line": "One bolt, three pegs. Nobody move!",
+          "change": {"shot": {"pin_s": 1.5}, "own": {"lace_pegs": {"count": 3, "reach_blocks": 6}}}},
+        {"id": "lost_property", "skill": "pin_down", "name": "Lost Property", "line": "A crate drops on it. Hello in there!",
+          "change": {"own": {"lace_pegs": null, "lost_property": {"after_s": 0.35, "harm": 8, "seconds": 2.65}}}}
+      ],
+      [
+        {"id": "hop_hop_hop", "skill": "the_other_boot", "name": "Hop, Hop, Hop", "line": "The boot hops off on its own. Stomp, stomp, stomp!",
+          "change": {"harm": 11, "knock_blocks": null, "shot": null, "skips": {"count": 3, "apart_blocks": 4, "every_s": 0.45, "radius_blocks": 2, "seeks": true}}},
+        {"id": "hitch_a_ride", "skill": "the_other_boot", "name": "Hitch a Ride", "line": "Hop on the boot and fly!",
+          "change": {"harm": 30, "shot": null, "move": {"blocks": 8, "seconds": 0.5, "width_blocks": 2.5, "up_blocks": 1}}}
+      ],
+      [
+        {"id": "jack_in_the_box", "skill": "big_wind_up", "name": "Jack-in-the-Box", "line": "Leave a crate. Wait for it... BOING!",
+          "change": {"clip": "crossbow-boot", "self": null, "around": null, "held": null, "own": null, "harm": 10,
+            "shot": {"speed_blocks_s": 22, "range_blocks": 12, "width_blocks": 1, "assist_deg": 12,
+              "trap": {"harm": 42, "radius_blocks": 2.5, "blast_blocks": 3, "knock_blocks": 3, "seconds": 10}}}},
+        {"id": "all_hands", "skill": "big_wind_up", "name": "All Hands", "line": "Everybody on the crank! More friends, more clicks!",
+          "change": {"own": {"wind_up": {"harms": [16, 32, 52, 64, 76], "friends_blocks": 4, "width_blocks": 2, "wider_blocks": 0.4}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "the_lost_boot", "skill": "everything_at_once", "name": "The Lost Boot", "line": "Both boots, together at last!",
+        "change": {"clip": "crossbow-lostboot", "own": {"lost_boots": {"after_s": 2.22, "harm": 40, "radius_blocks": 4, "knock_blocks": 2}}}}
+    ]
+  }
+}

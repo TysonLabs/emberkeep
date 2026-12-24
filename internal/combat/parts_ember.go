@@ -7,7 +7,7 @@ import (
 
 // The skill parts of the Twists and masteries of the Fire Staff and the
 // Ember Censer (#482, docs/skills.md, "Shared parts"), as data in
-// weapons.json for any skill to use. They are checked on load here, and
+// data/weapons for any skill to use. They are checked on load here, and
 // internal/server/parts_ember.go does them. Rule 9 holds for each: a spot
 // gives health or acts on enemies, never both. (A ward that pops pushes
 // enemies and harms nobody.)

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/questcheck/ground"
 )
@@ -154,14 +155,14 @@ func TestWhatIsFound(t *testing.T) {
 	}
 	foes := []any{m{"kind": "sproutling", "count": 2}}
 	garden := m{"in": "keep", "at": []any{-120, 0, 84}}
-	for _, c := range []struct {
+	type wrong struct {
 		name   string
 		change func(q, cast m)
 		at     string
 		want   string
 		advice bool
-	}{
-		{"a planned weapon", func(q, _ m) { at(q, "rewards").(m)["weapon"] = "great_axe" }, "rewards.weapon", "not built", false},
+	}
+	all := []wrong{
 		{"no seat", func(q, _ m) { at(q, "rewards").(m)["seats"] = []any{"pip"} }, "rewards.seats[1]", "no seat", false},
 		{"a level nobody has", func(q, _ m) { q["needs"] = m{"level": 11} }, "needs.level", "highest", false},
 		{"a weapon no quest gives", func(q, _ m) { q["needs"] = m{"weapon": "spear"} }, "needs.weapon", "never be taken", false},
@@ -215,7 +216,14 @@ func TestWhatIsFound(t *testing.T) {
 			step(q, 2)["lend"] = "bow"
 		}, "steps[3].defeat.foes[1].count", "quest board", true},
 		{"the answer twice", func(q, _ m) { h := step(q, 0)["hints"].(m); h["show"] = h["nudge"] }, "steps[1].hints", "answer", true},
-	} {
+	}
+	for f := range progress.Types {
+		if !f.Built() { // the first weapon still to be built, while there is one
+			all = append(all, wrong{"a planned weapon", func(q, _ m) { at(q, "rewards").(m)["weapon"] = f.ID() }, "rewards.weapon", "not built", false})
+			break
+		}
+	}
+	for _, c := range all {
 		k := game(t)
 		k.Ground = walked(t)
 		found := Check(changed(t, c.change), k)
@@ -349,7 +357,30 @@ func TestSceneryIsNoAdvice(t *testing.T) {
 		t.Errorf("%s", f)
 	}
 	known.Scenery = nil
-	if n := len(Check(quest.Built(), known)); n != 5 {
-		t.Errorf("with no scenery there are %d things to say, want 5: one for each lesson", n)
+	n := 0
+	for _, f := range Check(quest.Built(), known) {
+		if q := quest.Built().Quest(f.Quest); q != nil && q.Chapter == quest.Chapters[0].ID {
+			n++
+		}
+	}
+	if n != 5 {
+		t.Errorf("with no scenery there are %d things to say of the lessons, want 5: one for each", n)
+	}
+}
+
+// Someone with no place of their own can be found where the step puts them.
+func TestSomeoneAStepPlaces(t *testing.T) {
+	k := game(t)
+	k.Ground = walked(t)
+	b := changed(t, func(q, cast m) {
+		delete(at(cast, "cast", 1).(m), "place")
+		for i := range q["steps"].([]any) {
+			at(q, "steps", i).(m)["people"] = []any{m{"who": "cook", "at": m{"in": "keep", "at": []any{-120, 0, 84}}}}
+		}
+	})
+	for _, f := range Check(b, k) {
+		if strings.Contains(f.At, "talk.who") {
+			t.Error(f)
+		}
 	}
 }

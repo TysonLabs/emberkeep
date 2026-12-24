@@ -1,6 +1,8 @@
 # Throwing Axes
 
-**Concept, not built.** Names and numbers are proposals. From the Cook: "Cleavers, technically."
+**Built** (#469): `data/weapons/throwing_axes.json` has the numbers, and `weapon_throwing_axes.go` in `internal/combat`,
+`internal/server` and `cmd/emberkeep` has its own parts. See "As built" below for what changed from the board. From the Cook:
+"Cleavers, technically."
 
 A pair of square kitchen cleavers with tea towel grips and a slice of leek nobody wiped off. They spin out as gold discs, stick
 where they land, and fly home when you whistle. The fun is in where you leave them: throw past an enemy, step aside, then call them back
@@ -38,6 +40,25 @@ a stuck cleaver is a mark of light, and your hands fill again at once.
 | 9 | **Dinner Gong** | The last bounce swells to a gong: a circle of 4 that pushes 2 blocks and stops wind-ups | A pan as tall as you, and rings |
 | 10 | **And the Kitchen Sink** (Kitchen Storm) | The circle grows to 6, and the storm ends with the sink landing ahead: a circle of 4, harm 24 | Two rings of kitchen, then BONK |
 
+## As built
+
+The numbers were tuned in a simulated fight (`internal/server/weapon_throwing_axes_balance_test.go`), at equal level and gear. The axes
+beat the practice boss, and a ring of small enemies, within 15% of the Bow. The two Twists of a pair are worth the same within 10%.
+
+- **Come Back!** takes 10, not 9, in lines 1 wide, not 1.5. With nothing out, the whistle does nothing.
+- **Sidestep Toss** slides to the right when you stand still. The cleaver goes to the enemy you aimed at when the slide began.
+- **Chop Chop** takes 5 each, not 8: the three come 0.06 s apart, and most of them hit.
+- **Bouncer** takes 6 each, not 12. **Kitchen Storm** takes 3 each half second and 8 at the end, not 5 and 12.
+- A cleaver that hits nobody lies on the ground at the end of its way, so every cleaver can be seen and called.
+- **Long Way Home** takes 13 and swings 4 out. **Out Again** goes 12 out the way you face; the second trip takes 3.
+- **Tea Tray** takes 9. A shot that bounces off the tray takes 10 from who threw it. The tray stops shots from all sides.
+- **Butterfingers** takes 16 from each enemy within 2.5 of a dropped cleaver.
+- **Toss the Salad** takes 7 each. **Coat Hooks** takes 5 each.
+- **Dinner Gong** rings where the pan stops, even when it hit nobody. The gong takes 1 more.
+- **And the Kitchen Sink**: the ring at the end goes from 6 to 9. The sink falls for 0.8 s, 5 blocks ahead of you.
+
+Not built: the pan does not fly home, and the third cleaver is not caught on the hat. The sounds wait for the sound engine.
+
 ## For the animators
 
 - The body throws, not the wrist. On Toss the back heel leaves the ground and the arm ends long and low, past the knee.
@@ -50,5 +71,6 @@ a stuck cleaver is a mark of light, and your hands fill again at once.
 ## Open questions
 
 - Up to four stuck cleavers for each keeper means up to sixteen lights in a fight. Do friends see them faint?
-- Sunny Side Up needs a "wander" state. The Censer's Giggle Smoke needs the same one: build it once.
+  **Built so:** everybody sees them the same.
+- Sunny Side Up needs a "wander" state. The Censer's Giggle Smoke needs the same one: build it once. **Built:** `wander_s`.
 - Copper is close to the enemy's orange. It stays on things you can hold, never on an effect.

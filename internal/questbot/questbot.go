@@ -35,8 +35,10 @@ type Server interface {
 type Config struct {
 	Book *quest.Book
 	// Quest is the quest's id. The first keeper takes it unless they are on
-	// it already, and the others go along (proto.QuestJoin).
+	// it already, and the others go along (proto.QuestJoin), or with Each take
+	// it themselves: that is all a real party can do so far.
 	Quest   string
+	Each    bool
 	Keepers int // 1 to 4: more than one is a party
 	// Hellos are how the keepers join. Left out, they are Robot 1, 2...
 	Hellos []proto.Hello
@@ -44,6 +46,11 @@ type Config struct {
 	Answer int
 	// Stay is for a robot that never leaves in the middle of a step.
 	Stay bool
+	// Again closes the game in the middle of each step, where one would leave
+	// else, and gives it opened again: from its save. Everybody joins anew.
+	Again func() (Server, error)
+	// Gone is the step on which the last keeper of a party leaves for good.
+	Gone string
 	// StepSeconds is the most a step may take, in the server's seconds: 0
 	// for DefaultStepSeconds.
 	StepSeconds float64
@@ -167,13 +174,13 @@ func (p *play) take() error {
 			continue
 		}
 		act := proto.QuestAct{Act: proto.QuestTake, Quest: p.q.ID}
-		if i > 0 {
+		if i > 0 && !p.Each {
 			act = proto.QuestAct{Act: proto.QuestJoin, Quest: p.q.ID, Who: p.keepers[0].who}
 		}
 		took := false
-		// A quest is taken from its giver, so go to them as well.
+		// A quest is taken from who offers it, so go to them as well.
 		for wait := 0.0; wait < 20 && !took; wait += tick {
-			if at, ok := k.cast[p.q.Giver]; ok && at.Shown {
+			if at, ok := k.cast[p.q.OfferedBy(k.journal)]; ok && at.Shown {
 				k.walk(at.Pos, 2)
 			}
 			if every(wait, 1) {
@@ -260,6 +267,13 @@ func (p *play) check() error {
 		for _, id := range p.q.Rewards.Opens {
 			if !slices.Contains(k.journal.Opens, id) {
 				bad("what it opens, %q, is not in the journal", id)
+			}
+		}
+		for _, s := range p.q.Steps {
+			for _, y := range s.Says {
+				if y.On == quest.OnCount && !slices.Contains(k.said, y.Talk) {
+					bad("step %s never said %q, at %d done", s.ID, y.Talk, y.N)
+				}
 			}
 		}
 		if w := p.q.Rewards.Weapon; w != "" && !k.has(w) {

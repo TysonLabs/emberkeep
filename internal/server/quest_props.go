@@ -24,7 +24,13 @@ const (
 )
 
 // questHand is the thing a keeper carries.
-type questHand struct{ questThing }
+type questHand struct {
+	questThing
+	// turn is how many quarters it is turned, and flip that it is upside
+	// down (quest_turn.go).
+	turn int
+	flip bool
+}
 
 // questHop is a thing that hops away from a keeper.
 type questHop struct {
@@ -42,6 +48,7 @@ const (
 	propTaken           // found, or caught: it is away after
 	propBrought         // carried or matched: it is where it goes after
 	propUsed            // used where it is, and done after
+	propAimed           // a mirror, that is turned (quest_aim.go)
 )
 
 // uses says what a step does with a prop, and for a thing that is brought
@@ -54,6 +61,8 @@ func uses(st *quest.Step, prop string) (stepUse, quest.Place) {
 		return propBrought, st.Carry.To
 	case st.Use != nil && st.Use.Prop == prop, st.Order != nil && st.Order.Prop == prop:
 		return propUsed, quest.Place{}
+	case st.Use != nil && st.Use.Aim == prop && prop != "":
+		return propAimed, quest.Place{}
 	case st.Scene != nil && st.Scene.Mends != nil && st.Scene.Mends.Prop == prop:
 		return propUsed, quest.Place{} // mended where it stands (quest_mends.go)
 	case st.Match != nil:
@@ -73,6 +82,14 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 	var out []proto.QuestProp
 	for i := range v.q.Props {
 		pr := &v.q.Props[i]
+		v := v.about(pr.ID) // of steps in any order, the one that wants it
+		if pr.Keep != "" {
+			continue // the Keep has one (quest_keep.go)
+		}
+		if moved, is := s.peopleProps(p, v, pr); is {
+			out = append(out, moved...)
+			continue
+		}
 		// The step that says how it is: this one, else the last before it
 		// that did something with it.
 		k, use, to := -1, propIdle, quest.Place{}
@@ -81,7 +98,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			u, t := uses(&v.q.Steps[j], pr.ID)
 			switch {
 			case u == propIdle:
-			case j <= v.i:
+			case v.s.AnyOrder == "" && j <= v.i || v.q.Past(v.e, j) || opened(v.q, v.e, j):
 				k, use, to = j, u, t
 			default:
 				later = true
@@ -99,7 +116,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			e := proto.QuestProp{Quest: t.quest, Prop: t.prop, Spot: n}
 			here, ok := s.questPlace(p, v.q, scene, pr.Spots[n-1].Place)
 			e.Pos = here.at
-			if use == propIdle || k < v.i {
+			if use == propIdle || v.over(k) {
 				// Scenery, or what an earlier step left.
 				switch {
 				case use == propTaken:
@@ -108,7 +125,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 					if n > v.q.Steps[k].Of() || v.q.Steps[k].Match != nil && n > 1 {
 						continue
 					}
-					here, ok = s.brought(p, v.q, scene, to, n)
+					here, ok = s.brought(p, v.q, scene, to, n+v.q.Steps[k].Shares(pr.ID))
 					e.State, e.Pos = proto.PropDone, here.at
 				case use == propUsed:
 					if o := v.q.Steps[k].Order; o == nil || slices.Contains(o.Spots, n) {
@@ -122,6 +139,11 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			}
 			done := slices.Contains(v.e.Marks, pr.Mark(n)) || s.isMended(p, v, pr.ID, n)
 			switch {
+			case v.s.Chase != nil && runaways(v):
+				if done || !s.runawayAt(p, v, n, &e) {
+					continue
+				}
+				here.in, ok = p.in, true
 			case v.s.Chase != nil:
 				if n > 1 || p.q.walk == nil || p.q.walk.key != v.key() {
 					continue
@@ -133,13 +155,14 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			case done && use == propTaken:
 				continue
 			case done && use == propBrought:
-				here, ok = s.brought(p, v.q, scene, to, n)
+				here, ok = s.brought(p, v.q, scene, to, n+v.s.Shares(pr.ID))
 				e.State, e.Pos = proto.PropDone, here.at
 			case done:
 				e.State = proto.PropDone
 			case p.q.hand != nil && p.q.hand.questThing == t:
 				here, ok = questSpot{in: p.in}, true
 				e.State, e.Who, e.Pos = proto.PropCarried, p.number, p.pos
+				e.Yaw, e.Flip = float64(p.q.hand.turn)*math.Pi/2, p.q.hand.flip
 			default:
 				if o := s.carrier(p, v, t); o != nil {
 					here, ok = questSpot{in: p.in}, true
@@ -150,6 +173,13 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 				} else if h := p.q.hops[t]; h != nil {
 					here, ok = questSpot{in: p.in}, true
 					e.Pos, e.Yaw = h.at, h.yaw
+				} else if v.s.Match != nil && s.hadBefore(v, pr.ID) {
+					// It came along: it waits by the place it goes to.
+					here, ok = s.brought(p, v.q, scene, to, 2+v.s.Shares(pr.ID))
+					e.Pos = here.at
+				}
+				if !s.moreProp(p, v, pr, n, &e) {
+					continue // quest_more.go
 				}
 			}
 			if ok && here.in == p.in {
@@ -175,6 +205,9 @@ func (s *Server) brought(p *player, q *quest.Quest, scene string, to quest.Place
 // carrier gives the friend who shares a keeper's step and has one of its
 // things in hand, or nil.
 func (s *Server) carrier(p *player, v questView, t questThing) *player {
+	if c := v.s.Carry; c != nil && c.How == "worn" {
+		return nil // there is one for each keeper
+	}
 	for _, o := range partyOf(p) {
 		if o.q.hand != nil && o.q.hand.questThing == t && s.shares(p, o, v) {
 			return o
@@ -208,7 +241,11 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 	if !ok || p.down {
 		return false
 	}
+	v = v.about(r.Prop) // of steps in any order, the one that wants it
 	t := questThing{r.Quest, r.Prop, r.Spot}
+	if did, ok := s.doMore(p, v, r); ok {
+		return did // quest_more.go
+	}
 	if r.Act == proto.PropPut {
 		return p.q.hand != nil && p.q.hand.questThing == t && isNear(p.pos, r.At, questThrow) && s.putDown(p, v)
 	}
@@ -233,7 +270,7 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 		if p.q.hand != nil {
 			s.dropThing(p) // one thing at a time
 		}
-		p.q.hand = &questHand{t}
+		p.q.hand = &questHand{questThing: t}
 		delete(p.q.dropped, t)
 		delete(p.q.hops, t)
 		if p.q.key == v.key() {
@@ -243,6 +280,9 @@ func (s *Server) doProp(p *player, r proto.PropAct) bool {
 	case use == propUsed:
 		if v.s.Use != nil && (v.s.Use.Hit != nil && !p.q.helped || v.s.Use.Calls) {
 			return false // it wants a blow, or its key held (quest_lantern.go)
+		}
+		if s.heldFast(p, v) {
+			return false // somebody holds on to it (quest_fight.go)
 		}
 		return s.credit(p, v, quest.Did{What: quest.DidUse, Prop: r.Prop, Spot: r.Spot}) != quest.Nothing
 	}
@@ -268,12 +308,17 @@ func (s *Server) putDown(p *player, v questView) bool {
 	if s.deliver(p, v) {
 		return true
 	}
+	if s.offPlace(p, v) {
+		s.wrongGuess(p, v, p.q.hand.prop, p.q.hand.spot) // it wants turning, and stays in hand
+		return true
+	}
 	if v.s.Match != nil {
 		for _, m := range v.s.Match.Pairs {
 			at, ok := s.questPlace(p, v.q, v.q.SceneOf(v.i), m.To)
 			if ok && at.in == p.in && isNear(p.pos, at.at, at.reach) {
-				p.q.hand = nil
-				p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestAgain, Quest: v.q.ID, Step: v.s.ID, Count: v.e.Count, Of: v.s.Of(), At: s.now})
+				h := *p.q.hand
+				p.q.hand = nil // it is at its own place again
+				s.wrongGuess(p, v, h.prop, h.spot)
 				return true
 			}
 		}
@@ -288,8 +333,14 @@ func (s *Server) deliver(p *player, v questView) bool {
 	if h == nil || h.quest != v.q.ID {
 		return false
 	}
-	use, to := uses(v.s, h.prop)
-	if use != propBrought || !s.isAt(p, v, to) {
+	use, to := s.bringTo(v, h.prop)
+	if use != propBrought {
+		return false
+	}
+	if on, given := s.giveRound(p, v, to); on {
+		return given || len(p.q.talks) > 0 // it stays in hand while one of them speaks
+	}
+	if !s.isAt(p, v, to) || !s.fitsIn(p, v) {
 		return false
 	}
 	p.q.hand = nil
@@ -300,6 +351,7 @@ func (s *Server) deliver(p *player, v questView) bool {
 // carry gets where it goes, and what hops hops.
 func (s *Server) questThings(p *player, v questView) {
 	if h := p.q.hand; h != nil && h.quest == v.q.ID {
+		v := v.about(h.prop)
 		use, _ := uses(v.s, h.prop)
 		pr, _ := v.q.Prop(h.prop)
 		if use != propBrought || slices.Contains(v.e.Marks, pr.Mark(h.spot)) {
@@ -453,18 +505,19 @@ func (s *Server) hitting(p *player) bool {
 			return true
 		}
 	}
-	return false
+	return s.questFightOf(p).covers() != nil
 }
 
 // struck uses each thing a blow of a weapon's skill is on, if it is the blow
 // the step wants. After the answer was shown any blow is.
 func (s *Server) struck(p *player, weapon string, skill int, drawn float64, on func([3]float64) bool) {
+	s.coverFoes(p, weapon, skill, drawn, on) // quest_cover.go
 	for _, v := range s.views(p) {
 		if v.s.Use == nil || v.s.Use.Hit == nil {
 			continue
 		}
 		h := v.s.Use.Hit
-		if !p.q.helped && (h.Weapon != "" && h.Weapon != weapon || h.Skill != nil && *h.Skill != skill || drawn < h.Draw-1e-9) {
+		if !p.q.helped && !h.Is(weapon, skill, drawn) {
 			continue
 		}
 		for _, e := range s.questProps(p, v) {

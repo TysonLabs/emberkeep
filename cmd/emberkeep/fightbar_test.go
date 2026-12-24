@@ -132,7 +132,7 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 	// the Herb Satchel's since #468); the Dodge keeps its drawn roll mark. The bars hold every skill:
 	// the first four, then the fifth.
 	var row []fightSlot
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
 		if len(w.Skills) != 5 {
 			t.Fatalf("%s has %d skills, want 5", w.Name, len(w.Skills))
@@ -140,11 +140,15 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 		row = append(row, fightRow(w, [progress.BarSlots]int{1, 2, 3, 4})...)
 		row = append(row, fightRow(w, [progress.BarSlots]int{5})...)
 	}
-	if len(row) != int(progress.Types)*(6+3) {
+	if len(row) != len(progress.AllBuilt())*(6+3) {
 		t.Fatalf("%d slots, want every weapon's attack, five skills and dodge twice", len(row))
 	}
+	later := laterIcons() // #469
 	for _, sl := range row {
 		art, ok := iconArt[sl.name]
+		if !ok {
+			art, ok = later[sl.name]
+		}
 		if ok == (sl.kind == dodgeSlot) {
 			t.Errorf("%s: has a picture %v", sl.name, ok)
 		}

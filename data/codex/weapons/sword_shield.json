@@ -1,0 +1,83 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "sword_and_shield",
+      "name": "Sword & Shield",
+      "icon": "shield",
+      "chips": [
+        "Melee",
+        "Weapon"
+      ],
+      "summary": "A sword to swing and a shield to hide behind.",
+      "body": "Swing your sword to hit, and slam your shield to knock things back. Your shield helps keep you safe, even when you play alone.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Melee"
+        },
+        {
+          "label": "Best at",
+          "value": "Guarding"
+        },
+        {
+          "label": "Swing",
+          "value": "10 harm"
+        },
+        {
+          "label": "Shield slam",
+          "value": "25 harm, waits 6 s"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Swing",
+          "note": "Swing your sword at what is in front of you.",
+          "icon": "sword"
+        },
+        {
+          "name": "Shield slam",
+          "note": "Bash with your shield! It hits hard.",
+          "icon": "shield"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "sword_and_shield"
+      },
+      "locked_hint": "Every player starts with one.",
+      "locked_chips": [
+        "Melee"
+      ],
+      "see_also": [
+        "family_melee",
+        "place_training_grounds",
+        "twists_of_the_sword"
+      ],
+      "order": 1
+    },
+    {
+      "id": "twists_of_the_sword",
+      "name": "Twists of the Sword & Shield",
+      "icon": "shield",
+      "chips": [
+        "Melee",
+        "Twists"
+      ],
+      "summary": "What each Twist of the Sword & Shield does.",
+      "body": "Pick one of two. You can't pick wrong!\nLevel 3. Aftershock: a second slam lands past the first. Low Wall: the slam leaves a little wall enemies cannot cross.\nLevel 5. Umbrella: your shield covers two friends close behind you too. Boing: thrown things bounce back at whoever threw them.\nLevel 7. Come Here: the bang pulls enemies in close to you. Hurrah: friends near you run faster.\nLevel 9. Spinning Top: walk about while you spin three times. Giant Swing: one great big swing that reaches much further.\nLevel 10. The Whole Keep: a giant slam that leaves castle walls standing. You are safe behind them.",
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "sword_and_shield"
+      },
+      "locked_hint": "Hold a sword.",
+      "locked_chips": [
+        "Melee"
+      ],
+      "see_also": [
+        "sword_and_shield"
+      ],
+      "order": 5
+    }
+  ]
+}

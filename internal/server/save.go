@@ -91,7 +91,11 @@ const (
 	// player's journal, Codex and made looks; and in the records of the
 	// progress and the gear, the weapon types unlocked, no weapon in hand,
 	// the Twists, a weapon's type and the keepsakes (their form 3).
-	saveForm = 19
+	//
+	// Form 20 (#469, #470) is every change of 2.4 at once, all in the records:
+	// a progress record of sixteen weapon types, and form 2 of the journal. A
+	// game of 2.2 or 2.3 says of it that the world is newer.
+	saveForm = 20
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -368,6 +372,10 @@ var upgrades = []upgrade{
 		for _, p := range l.s.players {
 			p.char.UnlockBasics()
 		}
+	}},
+	{19, "the weapon types built since are locked and at level 1; no quest has a step done out of turn", func(*loaded) {
+		// progress.Read and quest.ReadJournal give what an older record has
+		// not (TestAFormNineteenWorldIsUpgraded).
 	}},
 }
 

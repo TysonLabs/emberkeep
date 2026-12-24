@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "great_axe.sweep_start": {"recipe": "great_axe.sweep_start", "group": "effects", "variations": 4, "gain": 0.32, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.sweep_hit": {"recipe": "great_axe.sweep_hit", "group": "effects", "variations": 4, "gain": 0.62, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "great_axe.big_chop_start": {"recipe": "great_axe.big_chop_start", "group": "effects", "variations": 3, "gain": 0.3, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.big_chop_hit": {"recipe": "great_axe.big_chop_hit", "group": "effects", "variations": 3, "gain": 0.85, "distance": {"near": 5, "far": 70}, "priority": 50, "duck": 0.15},
+    "great_axe.second_helping_start": {"recipe": "great_axe.second_helping_start", "group": "effects", "variations": 3, "gain": 0.32, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.second_helping_hit": {"recipe": "great_axe.second_helping_hit", "group": "effects", "variations": 4, "gain": 0.59, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "great_axe.hook_and_haul_start": {"recipe": "great_axe.hook_and_haul_start", "group": "effects", "variations": 3, "gain": 0.38, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.hook_and_haul_hit": {"recipe": "great_axe.hook_and_haul_hit", "group": "effects", "variations": 3, "gain": 0.65, "distance": {"near": 5, "far": 70}, "priority": 50},
+    "great_axe.round_and_round_start": {"recipe": "great_axe.round_and_round_start", "group": "effects", "variations": 3, "gain": 0.29, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.round_and_round_loop": {"recipe": "great_axe.round_and_round_loop", "group": "effects", "variations": 1, "gain": 0.58, "distance": {"near": 3, "far": 35}, "loop": true, "most": 6, "priority": 40},
+    "great_axe.round_and_round_hit": {"recipe": "great_axe.round_and_round_hit", "group": "effects", "variations": 5, "gain": 0.76, "distance": {"near": 5, "far": 70}, "gap_ms": 60, "priority": 50},
+    "great_axe.round_and_round_end": {"recipe": "great_axe.round_and_round_end", "group": "effects", "variations": 3, "gain": 0.32, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.ground_breaker_start": {"recipe": "great_axe.ground_breaker_start", "group": "effects", "variations": 3, "gain": 0.28, "distance": {"near": 4, "far": 45}, "priority": 50},
+    "great_axe.ground_breaker_hit": {"recipe": "great_axe.ground_breaker_hit", "group": "effects", "variations": 2, "gain": 0.83, "distance": {"near": 5, "far": 90}, "priority": 55, "duck": 0.2}
+  }
+}

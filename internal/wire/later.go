@@ -70,22 +70,27 @@ const (
 	tMotion   = 154
 	tMotioned = 155
 	tBuilt    = 156
+	// The quests of 2.4 (#470, #471).
+	tTalkAnswered = 157
+	tQuestTold    = 158
 )
 
 var later = kinds(
 	kind(tQuestAct, func(c *codec, m *proto.QuestAct) { c.int(&m.Act).id(&m.Quest).int(&m.Who) }),
 	kind(tTalkAct, func(c *codec, m *proto.TalkAct) { c.int(&m.Act).id(&m.Who, &m.Quest, &m.Talk, &m.Choice) }),
-	kind(tPropAct, func(c *codec, m *proto.PropAct) { c.int(&m.Act).id(&m.Quest, &m.Prop).int(&m.Spot).place(&m.At) }),
+	kind(tPropAct, func(c *codec, m *proto.PropAct) {
+		c.int(&m.Act).id(&m.Quest, &m.Prop).int(&m.Spot).place(&m.At).real(&m.Turn).flag(&m.Flip)
+	}),
 	kind(tJournal, func(c *codec, m *proto.Journal) { record(c, &m.Journal, quest.Journal.Append, quest.ReadJournal) }),
 	kind(tQuestNote, func(c *codec, m *proto.QuestNote) {
-		c.int(&m.Note).id(&m.Quest, &m.Step).int(&m.Count, &m.Of, &m.Who).real(&m.At)
+		c.int(&m.Note).id(&m.Quest, &m.Step).int(&m.Count, &m.Of, &m.Who).real(&m.At).id(&m.Prop).int(&m.Spot)
 	}),
 	kind(tTalkOpened, func(c *codec, m *proto.TalkOpened) { c.id(&m.Quest, &m.Talk, &m.Who).flag(&m.Small) }),
 	kind(tQuestReward, func(c *codec, m *proto.QuestReward) {
 		c.id(&m.Quest).int(&m.XP, &m.Essence).piece(&m.Piece).weapon(&m.Type)
 	}),
 	kind(tQuestProp, func(c *codec, m *proto.QuestProp) {
-		c.id(&m.Quest, &m.Prop).int(&m.Spot, &m.State).place(&m.Pos).real(&m.Yaw).int(&m.Who)
+		c.id(&m.Quest, &m.Prop).int(&m.Spot, &m.State).place(&m.Pos).real(&m.Yaw).int(&m.Who).flag(&m.Flip).real(&m.From, &m.Until)
 	}),
 	kind(tCastAt, func(c *codec, m *proto.CastAt) {
 		c.id(&m.Who).flag(&m.Shown, &m.Awake).place(&m.Pos).real(&m.Yaw).id(&m.Clip).int(&m.Sees).real(&m.At)
@@ -99,6 +104,8 @@ var later = kinds(
 		c.id(&m.Quest, &m.Scene).int(&m.Phase).real(&m.From, &m.Until)
 	}),
 
+	kind(tTalkAnswered, func(c *codec, m *proto.TalkAnswered) { c.int(&m.Who).id(&m.Quest, &m.Talk, &m.Choice) }),
+	kind(tQuestTold, func(c *codec, m *proto.QuestTold) { c.int(&m.Who).id(&m.Quest, &m.Step).real(&m.At) }),
 	kind(tPickTwist, func(c *codec, m *proto.PickTwist) { c.weapon(&m.Type).int(&m.At, &m.Choice) }),
 	kind(tOutfit, func(c *codec, m *proto.Outfit) {
 		c.int(&m.Who)

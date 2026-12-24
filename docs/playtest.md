@@ -14,6 +14,24 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.4.0
+
+2.4.0 is protocol 30: it does not play with 2.2.0 or 2.3.0. Every game and
+server must update. Worlds of 2.0.0 and later open in it and carry forward.
+An older game does not open a world that 2.4.0 has saved, so the server keeps the
+file as it was beside it (`world.emberkeep.bak-form19`).
+
+- **Try a new weapon.** In the training grounds open Weapons and pick "Try it
+  here!" on a locked one: Great Axe, Spear, Twin Daggers, Crossbow, Throwing
+  Axes, Sling, Frost Staff, Storm Rod, Stone Wand, Warding Bell, War Drum. Do you hear each skill begin, hit and end? Is one too loud?
+- **Pick its Twists.** Open Talents & Abilities. Every weapon you have is in the
+  list on the left. Can you find yours at once?
+- **Find a new mix.** Ten are made with the later weapons, twenty in all. Ask the
+  straw keepers of the training grounds, alone, or bring a friend.
+- **Wake the giants, and do the six Odd Jobs** ([Quests](quests.md)). Can a child who does not read
+  follow the gold mark through one? Where did you stop and look about? Play the
+  parade with the drum by hand, and quests with a friend.
+
 ## What to try in 2.3.0
 
 2.3.0 is protocol 29, as 2.2.0. Update every game and server all the same: an

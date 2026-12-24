@@ -73,6 +73,8 @@ type brain struct {
 	tauntUntil float64
 	looked     float64 // when it last looked for a nearer player
 	ready      float64 // when its next wind-up may start
+	barks      float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
+	barkTo     float64 // until when, as it is
 	turn       float64 // the way it circles: 1 or -1
 
 	// The attack under way, if one is.
@@ -152,11 +154,12 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 // recheck seconds, but at once when it has no target who is up.
 func (s *Server) look(t *thing) {
 	b, r := t.brain, t.run
-	if p := s.taunted(t); p != nil {
+	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) }
+	if p := s.taunted(t); p != nil && canSee(p) {
 		b.target = p // Shield Bang (#371 S3)
 		return
 	}
-	if b.target != nil && s.sees(r, b.target) && s.now < b.looked+recheck {
+	if b.target != nil && canSee(b.target) && s.now < b.looked+recheck {
 		return
 	}
 	// How far a keeper seems: in a dungeon run, farther for each other
@@ -175,7 +178,7 @@ func (s *Server) look(t *thing) {
 	}
 	var best *player
 	for _, p := range r.players {
-		if s.sees(r, p) && (best == nil || far(p) < far(best)) {
+		if canSee(p) && (best == nil || far(p) < far(best)) {
 			best = p
 		}
 	}
@@ -183,7 +186,7 @@ func (s *Server) look(t *thing) {
 	switch {
 	case best == nil:
 		b.target = nil
-	case b.target == nil || !s.sees(r, b.target):
+	case b.target == nil || !canSee(b.target):
 		b.target = best
 	case best != b.target && far(best) <= far(b.target)-switchGap:
 		b.target = best
@@ -283,7 +286,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 	b.landed = true
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
 	for _, p := range t.run.players {
-		if !t.run.up(p) {
+		if !t.run.up(p) || !sameFloor(t, p) {
 			continue
 		}
 		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) {
@@ -324,7 +327,10 @@ func (s *Server) roam(t *thing) {
 	}
 	s.look(t)
 	p := b.target
-	if p == nil {
+	if p == nil || !sameFloor(t, p) {
+		return
+	}
+	if s.onlyBarks(t, p) { // quest_turns.go
 		return
 	}
 	m := manners[t.kind]

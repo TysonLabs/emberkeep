@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "puddle_jump",
+      "name": "Puddle Jump",
+      "icon": "flame",
+      "chips": ["Fire Staff"],
+      "summary": "Wellies are a good idea.",
+      "body": "Jump into your own Burning Ground with Fire Ring. The fire splashes out all round you.",
+      "mix": {"first": {"weapon": "fire_staff", "skills": ["burning_ground"]}, "second": {"weapon": "fire_staff", "skills": ["fire_ring"]}},
+      "unlock": {"type": "find_mix", "target": "puddle_jump"},
+      "locked_hint": "What do you do with a puddle? Even a hot one?",
+      "order": 16
+    }
+  ]
+}

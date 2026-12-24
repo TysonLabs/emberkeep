@@ -15,7 +15,7 @@ import (
 // behind by a renamed skill would never play.
 func TestEverySkillHasItsOwnLook(t *testing.T) {
 	ids := map[string]bool{}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
 		for i, s := range w.Skills {
 			ids[s.ID] = true

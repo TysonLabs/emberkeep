@@ -58,12 +58,19 @@ func lending(p *player, st *quest.Step) (progress.Type, bool) {
 	if f, ok := progress.TypeByID(st.Lend); ok && f.Built() {
 		return f, true
 	}
-	if st.Use != nil && st.Use.Hit != nil {
-		if f, ok := progress.TypeByID(st.Use.Hit.Weapon); ok && f.Built() && !p.char.Has(f) {
+	var h *quest.Hit
+	switch {
+	case st.Use != nil:
+		h = st.Use.Hit
+	case st.Scene != nil:
+		h = st.Scene.Hit
+	}
+	if h != nil {
+		if f, ok := progress.TypeByID(h.Weapon); ok && f.Built() && !p.char.Has(f) {
 			return f, true
 		}
 	}
-	fight := st.Defeat != nil || st.Protect != nil || st.Scene != nil && len(st.Scene.Foes) > 0 || st.Use != nil && st.Use.Hit != nil
+	fight := st.Defeat != nil || st.Protect != nil || st.Scene != nil && len(st.Scene.Foes) > 0 || st.Order != nil && len(st.Order.Foes) > 0 || h != nil
 	if fight && (p.lent && !p.lentOver.Built() || !p.char.Hand.Built()) {
 		return progress.SwordShield, true
 	}
@@ -71,18 +78,19 @@ func lending(p *player, st *quest.Step) (progress.Type, bool) {
 }
 
 // questLending puts the weapon a step lends in a keeper's hands while they
-// look at that step, and takes it back after. A dungeon and Sparring are
-// played with one's own.
+// look at that step, and takes it back after. The weapon of a step in a set
+// piece is lent in there only: outside, in a dungeon and in Sparring a keeper
+// plays with their own.
 func (s *Server) questLending(p *player) {
 	want, ok := progress.NoWeapon, false
-	if v, is := s.current(p); is && !inDungeon(p.in) && !s.sparring(p) {
+	if v, is := s.current(p); is && p.isWhere(v) && !inDungeon(p.in) && !s.sparring(p) {
 		want, ok = lending(p, v.s)
 	}
 	switch {
 	case p.down:
 	case ok && !(p.lent && p.char.Hand == want):
 		s.lend(p, want)
-	case !ok && p.lent:
+	case !ok && p.lent && !p.trying: // #469: tried in the training grounds
 		s.takeBack(p)
 	}
 }

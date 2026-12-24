@@ -175,3 +175,18 @@ func TestTheVFXSheetShowsEveryAbilityInBothViews(t *testing.T) {
 		t.Errorf("-vfx-sheet with -vfx: %v", err)
 	}
 }
+
+// An effect of a weapon's own file (#469) is on the list and staged as its
+// file says, with its skill's sizes.
+func TestAWeaponsOwnEffectIsStaged(t *testing.T) {
+	was := abilityShows
+	t.Cleanup(func() { abilityShows = was; delete(skillStages, "a_test_ring"); delete(sheetAt, "a_test_ring") })
+	weaponShows([]string{"a_test_ring"}, map[string]impact.WeaponAbility{"a_test_ring": {About: "a ring",
+		Stage: impact.AbilityStage{Skill: "spin_slash", Where: "self", Life: 0.4, Best: 0.3}}})
+	if last := abilityShows[len(abilityShows)-1]; last.name != "a-test-ring" || last.about != "a ring" {
+		t.Errorf("the list ends with %+v", last)
+	}
+	if runs, _ := abilityStage("a_test_ring", spotFrom+0.1, 0); len(runs) != 1 || runs[0].at.Radius != skillByID("spin_slash").Around {
+		t.Errorf("it is staged as %+v", runs)
+	}
+}

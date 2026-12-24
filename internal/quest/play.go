@@ -73,6 +73,7 @@ const (
 // Did is something a keeper did.
 type Did struct {
 	What         int
+	Who          string // who was given what goes round (DidGive)
 	Talk, Choice string
 	Prop         string
 	Spot         int
@@ -100,6 +101,8 @@ func total(fs []Foe) int {
 // Of gives how many things a step asks for: 1 for one that is done at once.
 func (s *Step) Of() int {
 	switch {
+	case s.Go != nil:
+		return s.Go.of()
 	case s.Find != nil:
 		return s.Find.Count
 	case s.Carry != nil:
@@ -143,12 +146,22 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 		}
 	case DidReach:
 		if s.Go != nil {
-			return e, StepDone
+			return s.reach(e, d.N)
+		}
+	case DidJump, DidStill:
+		if s.Go != nil {
+			return s.there(e, d.What)
+		}
+	case DidWrong:
+		if s.Match != nil || s.Find != nil || s.Use != nil || s.Carry != nil {
+			return e, Again
 		}
 	case DidTake:
 		if s.Find != nil && d.Prop == s.Find.Prop {
 			return s.mark(e, d)
 		}
+	case DidGive:
+		return s.give(e, d.Who)
 	case DidBring:
 		if s.Carry != nil && d.Prop == s.Carry.Prop || s.Match != nil && d.Spot == 1 && s.pair(d.Prop) >= 0 {
 			return s.mark(e, d)
@@ -165,7 +178,11 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			if n := len(e.Marks); n < len(s.Order.Spots) && s.Order.Spots[n] == d.Spot {
 				return s.mark(e, d)
 			}
-			if !helped {
+			switch n := len(e.Marks); {
+			case helped || s.Order.Keeps || n == 0:
+			case s.Order.Back:
+				e.Marks, e.Count = slices.Clone(e.Marks[:n-1]), n-1
+			default:
 				e.Marks, e.Count = nil, 0
 			}
 			return e, Again
@@ -190,6 +207,9 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			return s.to(e, d.N)
 		}
 	case DidCatch:
+		if s.Chase != nil && d.Spot > 0 {
+			return s.mark(e, d) // each of them is caught once
+		}
 		if s.Chase != nil {
 			return s.to(e, e.Count+1)
 		}
@@ -240,18 +260,6 @@ func (s *Step) to(e Entry, n int) (Entry, Outcome) {
 		return e, StepDone
 	}
 	return e, Counted
-}
-
-// Next moves an entry on from its step: to the next one, or to Done.
-func (q *Quest) Next(e Entry) Entry {
-	i := q.Step(e.Step)
-	e.Count, e.Marks = 0, nil
-	if i+1 >= len(q.Steps) {
-		e.Step, e.Done = "", true
-		return e
-	}
-	e.Step = q.Steps[i+1].ID
-	return e
 }
 
 // Start gives the entry of a quest just taken.
@@ -318,8 +326,12 @@ func (q *Quest) mend(e Entry) Entry {
 		return e
 	}
 	s := &q.Steps[i]
+	if s.AnyOrder != "" {
+		return q.mendGroup(e, i)
+	}
+	e.Did = nil
 	switch {
-	case s.Find != nil, s.Carry != nil, s.Use != nil, s.Order != nil, s.Match != nil:
+	case s.marks(), s.Chase != nil && len(e.Marks) > 0:
 		var marks []string
 		for _, m := range e.Marks {
 			if q.wants(s, m, len(marks)) {
@@ -330,6 +342,9 @@ func (q *Quest) mend(e Entry) Entry {
 			e.Marks = marks
 		}
 		e.Count = len(marks)
+		if s.round() {
+			e.Count = 0
+		}
 	default:
 		e.Marks = nil
 	}
@@ -363,9 +378,11 @@ func (q *Quest) wants(s *Step, m string, n int) bool {
 	case s.Find != nil:
 		return any(s.Find.Prop)
 	case s.Carry != nil:
-		return any(s.Carry.Prop)
+		return any(s.Carry.Prop) || slices.Contains(s.Carry.Round, m)
 	case s.Use != nil:
 		return any(s.Use.Prop)
+	case s.Chase != nil:
+		return any(s.Chase.Prop)
 	case s.Order != nil:
 		return n < len(s.Order.Spots) && is(s.Order.Prop, s.Order.Spots[n])
 	case s.Match != nil:
@@ -446,6 +463,8 @@ func (q *Quest) stepPlaces(s *Step, do func(Place)) {
 	switch {
 	case s.Go != nil:
 		do(s.Go.To)
+		all(s.Go.Any)
+		all(s.Go.Through)
 	case s.Find != nil:
 		prop(s.Find.Prop)
 	case s.Carry != nil:
@@ -462,6 +481,7 @@ func (q *Quest) stepPlaces(s *Step, do func(Place)) {
 		}
 	case s.Defeat != nil:
 		do(s.Defeat.At)
+		all(s.Defeat.Also)
 	case s.Protect != nil:
 		do(s.Protect.At)
 	case s.Follow != nil:

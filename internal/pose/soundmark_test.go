@@ -40,9 +40,7 @@ func TestAClipsSoundsAreReadAndWrittenBack(t *testing.T) {
 	if err := a.EndAt(0.3); err == nil {
 		t.Error("the clip was cut before its last sound")
 	}
-	before := Slash.State()
-	defer Slash.SetState(before)
-	UseClips(map[string]*Action{"slash": a})
+	useMovesFor(t, map[string]*Action{"slash": a}) // the built-in clips come back after
 	if len(Slash.Sounds) != 2 {
 		t.Error("the clip in use has no sounds")
 	}

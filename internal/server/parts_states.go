@@ -110,6 +110,7 @@ func (s *Server) moved(p *player, t *thing, k *combat.Skill, at float64) {
 	if k.Toss > 0 {
 		s.toss(t, k.Toss, at)
 	}
+	s.touches(p, t, k, at) // #469
 }
 
 // spotStates gives the states of a spot's tick: haste and hiding to the
@@ -136,7 +137,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 		return
 	}
 	for _, t := range s.things {
-		if t.in != g.in || t.brain == nil || !s.mayHurt(g.by, t, at) || !area.Inside(t.pos, t.girth) {
+		if t.in != g.in || t.brain == nil && sp.Sleep == nil || !s.mayHurt(g.by, t, at) || !area.Inside(t.pos, t.girth) {
 			continue
 		}
 		if sp.Push > 0 {
@@ -154,7 +155,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 			t.parts.wanderUntil = max(t.parts.wanderUntil, at+sp.Wander)
 			s.thingStatus(t, proto.StatusWander, g.by.number, 0, t.parts.wanderUntil)
 		}
-		if sl := sp.Sleep; sl != nil {
+		if sl := sp.Sleep; sl != nil { // a dummy only nods: it is steady
 			k := &t.parts
 			k.sleepFrom, k.drowsy = at+sl.Drowsy, sl.Slow
 			k.sleepUntil, k.sleepBy = k.sleepFrom+sl.Seconds, g.by.number
@@ -218,8 +219,15 @@ func (s *Server) drowsing(t *thing) float64 {
 
 // wake ends a creature's sleep, if it sleeps at a moment: a hit or a touch.
 func (t *thing) wake(at float64) {
-	if t.asleep(at) {
-		t.parts.sleepUntil = at
+	k := &t.parts
+	switch {
+	case !t.asleep(at):
+	case k.tuckOwn && at <= k.tuckAt+1e-9: // the vines that put its blanket on do not use a touch
+		k.tuckOwn = false
+	case k.tuck > 0: // its blanket has this one (#469: Tucked In)
+		k.tuck--
+	default:
+		k.sleepUntil = at
 	}
 }
 
@@ -257,8 +265,9 @@ func (s *Server) muddled(t *thing) bool {
 	}
 	s.touched(t)
 	air := k.airUntil > 0
+	stands := s.now < k.stopUntil // #469
 	sleeps, wanders := t.asleep(s.now), s.now < k.wanderUntil
-	if !air && !sleeps && !wanders && !k.rides {
+	if !air && !stands && !sleeps && !wanders && !k.rides {
 		return false
 	}
 	s.interrupt(t, s.now)
@@ -273,7 +282,7 @@ func (s *Server) muddled(t *thing) bool {
 		if s.now >= k.airUntil {
 			k.airFrom, k.airUntil, k.airHigh = 0, 0, 0 // told on the ground
 		}
-	case sleeps, k.rides:
+	case stands, sleeps, k.rides:
 	case b.attack == nil:
 		s.wander(t)
 	}

@@ -7,7 +7,7 @@ import (
 )
 
 // What the Twists of the Sword & Shield and the Bow need beside the shared
-// parts (#481, docs/skills.md, "Twists"): each is data of weapons.json,
+// parts (#481, docs/skills.md, "Twists"): each is data of data/weapons,
 // checked here and done by the server (internal/server/steel.go). They are
 // fields of a skill as any other, so a weapon to come may use them too.
 
@@ -53,9 +53,14 @@ type Shelter struct {
 // Trap is a parcel left where a move began (Parting Gift): the first enemy
 // that comes within Radius of it in Seconds is held for Pin seconds.
 type Trap struct {
-	Pin     float64 `json:"pin_s"`
+	Pin     float64 `json:"pin_s,omitempty"`
 	Radius  float64 `json:"radius_blocks"`
 	Seconds float64 `json:"seconds"`
+	// Harm is what it takes as it goes off (#469), from that enemy, or
+	// from every one within Blast of it, pushed Knock away.
+	Harm  int     `json:"harm,omitempty"`
+	Blast float64 `json:"blast_blocks,omitempty"`
+	Knock float64 `json:"knock_blocks,omitempty"`
 }
 
 // Trail is the road a shot leaves on the ground under its flight (Light
@@ -86,10 +91,10 @@ func (s *Skill) sized() *pose.Action {
 // twistParts checks the fields of this file.
 func (sf skillFile) twistParts(at string, act *pose.Action) error {
 	// A blow of the shield or the blade where the body stands.
-	blow := sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0 && sf.Harm > 0
+	blow := sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0 && sf.Skips == nil && sf.Harm > 0
 	if z := sf.Size; z != nil {
-		if !blow || !(act.Wide > 0) {
-			return fmt.Errorf("%s.size: it is for a blow with a clip that has a width", at)
+		if !blow {
+			return fmt.Errorf("%s.size: it is for a blow where the body stands", at)
 		}
 		if err := first(within(at+".size", "length_blocks", z.Length, 2, 10), within(at+".size", "width_blocks", z.Width, 1, 8)); err != nil {
 			return err
@@ -151,10 +156,7 @@ func (sf skillFile) twistParts(at string, act *pose.Action) error {
 	if m := sf.Move; m != nil {
 		at := at + ".move"
 		if t := m.Trap; t != nil {
-			if !m.Back {
-				return fmt.Errorf("%s.trap: it is left by a move back", at)
-			}
-			if err := first(within(at+".trap", "pin_s", t.Pin, 0.5, 4), within(at+".trap", "radius_blocks", t.Radius, 0.5, 3), within(at+".trap", "seconds", t.Seconds, 1, 15)); err != nil {
+			if err := t.check(at + ".trap"); err != nil {
 				return err
 			}
 		}
@@ -166,6 +168,14 @@ func (sf skillFile) twistParts(at string, act *pose.Action) error {
 	}
 	if sh := sf.Shot; sh != nil {
 		at := at + ".shot"
+		if t := sh.Trap; t != nil {
+			if sh.Burst != nil || sh.Returns || sh.Hops != nil || sh.Sticks != nil || sh.Mend > 0 || sh.Bounces > 0 || sh.Trail != nil {
+				return fmt.Errorf("%s.trap: the shot stops and waits: no burst, returns, hops, sticks, mend, bounces or trail", at)
+			}
+			if err := t.check(at + ".trap"); err != nil {
+				return err
+			}
+		}
 		switch {
 		case sh.Bounces < 0 || sh.Bounces > 3:
 			return fmt.Errorf("%s: bounces %d is not from 1 to 3", at, sh.Bounces)

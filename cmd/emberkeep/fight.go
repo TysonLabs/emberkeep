@@ -144,7 +144,12 @@ func (g *game) attack() bool {
 // attack's slash down, the combo's first step. The later steps of the
 // combo go on from it on its clock (followTrack).
 func (g *game) strikeBlow(skill int) bool {
+	_, second := g.fight.Pressing(skill)
 	s, n := g.fight.UseSkill(skill, g.free())
+	step := combat.StepSlash
+	if s != nil && n == 0 {
+		step, s = g.ownStep(s) // #469
+	}
 	if s == nil {
 		return false
 	}
@@ -154,7 +159,7 @@ func (g *game) strikeBlow(skill int) bool {
 	if !g.anim.Start(s.Act) {
 		return false
 	}
-	g.blow = n
+	g.blow, g.second = n, second
 	g.cast = nil
 	if s.Cast {
 		g.cast = s // a cast bar fills to its hit (#342, chargebar.go)
@@ -163,15 +168,16 @@ func (g *game) strikeBlow(skill int) bool {
 		g.startDraw(s) // the Bow: the button held draws (#341, draw.go)
 		return true
 	}
-	g.beginStep(combat.StepSlash, 0, s)
-	g.turns = startTurns(s) // Spinning Top (#481)
-	g.readyBow(s)           // Eagle Hop
+	g.beginStep(step, 0, s)
+	g.turns = startTurns(s)   // Spinning Top (#481)
+	g.held1 = startHold(s, n) // #469
+	g.readyBow(s)             // Eagle Hop
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
 	g.dashLook(me, g.blowSeed, g.player.Pos, g.blowYaw, s) // #371 S5
 	g.gatherLook(me, g.blowSeed, g.player.Pos, g.blowYaw, g.blow, g.inHand(), s)
-	g.sipLook(me, g.blowSeed, g.player.Pos, s) // #468
-	g.raiseGuard(s)                            // Raise Shield (#371 S3)
+	g.sipLook(me, g.blowSeed, g.player.Pos, s)
+	g.raiseGuard(s) // Raise Shield (#371 S3)
 	return true
 }
 
@@ -183,7 +189,7 @@ const aroundFlash = 0.35
 // Spin Slash, Shield Bang, Fire Ring), gold on the ground for a moment
 // from its hit, with the skill's own effect (S5: skillLooks).
 func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill) {
-	if s == nil || !(s.Around > 0) {
+	if s == nil || !(s.Around > 0) || s.Held != nil { // the server shows each turn of a held one (#469)
 		return
 	}
 	began := g.sclock.server(g.now())
@@ -196,10 +202,14 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 	f := g.familyOf(who)
 	for i := range s.Turns() { // more than one is a Spinning Top's, which goes where its keeper goes (#481)
 		at0 := from + float64(i)*s.TurnEvery()
+		look := spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around,
+			look: skillTwist(s), friend: friend(who), level: g.weaponLevel(who, f)}
+		if skillLooks[s.ID].rounds {
+			look.family, look.skill = ownerOf(s.ID)
+		}
 		// Only the first turn gathers light and lets go (#479): the others
 		// are the same blow, going on.
-		g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around,
-			look: skillTwist(s), friend: friend(who), level: g.weaponLevel(who, f)},
+		g.blowSpots = append(g.blowSpots, blowSpot{look: look,
 			who: who, seed: seed, from: at0, until: at0 + aroundFlash, follow: true, ride: turn, timed: i == 0, began: began, hitAt: s.Act.HitTime()})
 	}
 }
@@ -239,19 +249,26 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, g.blow, g.strikes)
 	g.blowYaw = g.aimBlow()
+	s = g.slideMove(g.placeMove(s)) // #469, The Long Slide
 	g.blowShape, g.stepAt = s.Shape(), at
-	g.blowHit = s.Act.HitTime()
+	g.blowHit, g.blowSpent = s.Act.HitTime(), s.SpentAt()
 	clip := s.Act
 	combo := g.blow == 0 && g.fight.Weapon().Back.Act != nil // only the Sword & Shield has a combo (#321)
 	if combo {
 		g.step, g.blowHit = step, f.StepHitMS(step)/1000
 		clip, _, _, _ = g.anim.Acting()
+	} else {
+		g.step = combat.StepSlash
 	}
 	g.stepping = combat.StepFor(f, clip, combo, step, at, g.blowYaw)
 	if s.Move != nil {
 		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
 	}
+	g.weaponSteps(s) // #469
 	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
+	if g.second {
+		r.Press = 1 // #469
+	}
 	if most := s.Placed(); most > 0 {
 		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
 		g.blowPoint = r.Point
@@ -267,10 +284,11 @@ func (g *game) going() combat.Going {
 	// A skill whose clip reaches nothing itself (#371 S5: Spin Slash's
 	// spin, Shield Bang's bang) is still a blow going. A basic attack's
 	// shot is not: the combo's windows are the sword's.
-	if act == nil || g.guardRested() || !(act.Reach > 0 || (g.blow > 0 && act == g.blowShape)) {
+	if act == nil || g.guardRested() || !(act.Reach > 0 || (g.blow > 0 && g.ofBlow(act))) || g.held1.on(&g.anim) {
 		return combat.Going{}
 	}
-	return combat.Going{Act: act, Basic: g.blow == 0, Step: g.step, Since: since}
+	combo := g.fight.Weapon() != nil && g.fight.Weapon().Back.Act != nil // the combo's windows are the sword's
+	return combat.Going{Act: act, Basic: g.blow == 0 && combo, Step: g.step, Since: since}
 }
 
 // click is a press of the attack button in fighting mode. With no blow
@@ -346,6 +364,9 @@ func (g *game) attackShare() float64 {
 	if g.guardRested() {
 		return 0 // the guard has its own share (guardShare)
 	}
+	if share, on := g.heldShare(); on {
+		return share // #469
+	}
 	act, _, _, _ := g.anim.Acting()
 	return combat.MoveShare(act, g.anim.Tucked(), fluidity.Tuned())
 }
@@ -369,12 +390,14 @@ func (g *game) moveCancel(now [2]float64) {
 // rollCancels is a dodge roll starting (#202). A blow whose hit has not
 // landed is cancelled: the roll takes the body over before the hit, so
 // the hit lands nothing (main.go, animate), and the server is told so it
-// lands nothing there either. A cancelled skill costs no wait. A blow that
+// lands nothing there either. A cancelled skill costs no wait, unless it had
+// done something before its hit (refundBlow). A blow that
 // has landed stays landed. A raised shield is lowered (#371 S3), and the
 // server is told of the roll for it too.
 func (g *game) rollCancels() {
 	lowered := g.lowerGuard()
-	stopped := g.stopTurns() // Spinning Top (#481)
+	stopped := g.stopTurns()          // Spinning Top (#481)
+	stopped = g.stopHold() || stopped // #469
 	if g.rollCancelsBlow() || lowered || stopped {
 		g.tell(proto.Roll{})
 	}
@@ -400,11 +423,24 @@ func (g *game) rollCancelsBlow() bool {
 	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.mode != fighting {
 		return false
 	}
-	if g.blow > 0 {
-		g.fight.Refund(g.blow)
-	}
+	g.refundBlow(since)
 	g.cancelBlowSpots(me, g.blowSeed)
 	return true
+}
+
+// refundBlow gives the wait back of a blow given up since seconds after it
+// began, before its hit, if it has done nothing yet. Burglar's Dance has
+// tapped somebody by then, and First One to Blink has made a line of enemies
+// stand still (combat.Skill.SpentAt): those keep their wait, and so does the
+// second press of a skill whose first has landed.
+func (g *game) refundBlow(since float64) {
+	switch {
+	case g.blow <= 0 || g.second:
+	case since >= g.blowSpent:
+		g.fight.Forgo(g.blow)
+	default:
+		g.fight.Refund(g.blow)
+	}
 }
 
 // leapCancels is a dash back starting (#371 S4: Leap Back): it frees
@@ -435,9 +471,7 @@ func (g *game) leapCancels() {
 	}
 	g.chain.Clear()
 	g.stepping.Stop()
-	if g.blow > 0 {
-		g.fight.Refund(g.blow)
-	}
+	g.refundBlow(since)
 	g.cancelBlowSpots(me, g.blowSeed)
 	g.anim.Stop()
 	g.tell(proto.Roll{})
@@ -448,7 +482,7 @@ func (g *game) leapCancels() {
 // Burning Ground while its cast bar fills (#342). Codex tiebreak: a dodge
 // cancels a cast and refunds its wait, as for a melee blow (#202).
 func (g *game) cancellable(act *pose.Action) bool {
-	return act.Reach > 0 || act == g.blowShape
+	return act.Reach > 0 || g.ofBlow(act)
 }
 
 // dropBlow ends the player's blow whose hit has not landed, when the
@@ -462,13 +496,15 @@ func (g *game) dropBlow() {
 		g.dropDraw() // a draw not let go shoots nothing (#341)
 		return
 	}
+	if g.stopHold() {
+		g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000) // #469
+		return
+	}
 	act, _, _, since := g.anim.Acting()
 	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.anim.Tucked() {
 		return
 	}
-	if g.blow > 0 {
-		g.fight.Refund(g.blow)
-	}
+	g.refundBlow(since)
 	g.cancelBlowSpots(me, g.blowSeed)
 	g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000)
 }
@@ -724,7 +760,7 @@ func (g *game) ageThings(dt float64) {
 // slot of the fighting bar aims that skill, and a click on the world does
 // nothing.
 func (g *game) fightWork(sc *scene, captured bool, dt float32) {
-	var fire bool
+	var fire, skillDown bool
 	if w := g.fight.Weapon(); w != nil {
 		// Keys 1 to 4 are the bar's slots (#371); skillKeys takes them by
 		// the place of the skill in each.
@@ -735,9 +771,11 @@ func (g *game) fightWork(sc *scene, captured bool, dt float32) {
 			}
 		}
 		fire = g.skillKeys(pressed, down, float64(dt))
+		skillDown = g.held1.n > 0 && g.held1.n <= len(down) && down[g.held1.n-1]
 	}
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	g.drawWork(down[0] || fxHold, float64(dt)) // the Bow's draw, held or let go (#341)
+	g.holdWork(down[0] || skillDown || fxHold) // a held skill (#469)
 	hit, away := g.fightButtons(captured, g.clicks, down, func() int {
 		return sc.slotUnder(rl.GetMousePosition(), fighting, g.fightSlots())
 	})
@@ -831,8 +869,11 @@ func arms(own *figure.Model, f progress.Type) (main, off *figure.Item) {
 	if !f.Built() {
 		return nil, nil // bare hands (#466)
 	}
+	if m, ok := madeFor(f, 1); ok {
+		return m.main, m.off // #469
+	}
 	if f != progress.SwordShield {
-		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName, progress.HerbSatchel: figure.HerbSatchelName}[f]
+		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
 		for _, it := range starters {
 			if it.Name == name && it.Slot == figure.OffHand {
 				return nil, it // the bow, in the off hand (#341)
@@ -950,7 +991,7 @@ func (g *game) cover() *impact.Shape {
 	var colour rl.Color
 	pale := float32(impact.EdgeWidth) // the normal line while a skill is aimed
 	yaw := g.aimYaw()                 // an aimed skill faces the aim (#235), else the body's way
-	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 && !g.anim.Tucked() {
+	if act, _, _, since := g.anim.Acting(); act != nil && (act.Reach > 0 || g.ofBlow(act) && g.blowShape.Reach > 0) && !g.anim.Tucked() {
 		// A blow a dodge roll cancelled shows no shape (#202).
 		// The blow starts when the skill is released: its pale line
 		// flashes then (issue #167).

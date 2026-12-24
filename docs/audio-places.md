@@ -30,7 +30,7 @@ ovens, kettles, bees and the giants' clock, by their pieces (`keep.grounds`).
 
 | Event | When |
 |---|---|
-| `keep.bell` | One toll of the great bell. The director plays it once for each toll of `data/keep/alive.json`, at the Spire |
+| `keep.bell` | One toll of the great bell. The director plays it once for each toll of `data/keep/alive.json`, at the Spire. While a quest that the game offers has still to give it back (`told.lasts`), `quests.bell_silent` plays in its place |
 | `keep.heartfire`, `keep.arch_hum` | Loops: at the Heartfire; in a dungeon's arch |
 | `keep.lever`, `keep.door_open`, `keep.lock_open`, `keep.lock_shut` | A lever goes over; a hidden door slides; a gold lock opens, or has no key |
 | `keep.key_take`, `keep.secret_found` | A key is taken; a hidden room is found |

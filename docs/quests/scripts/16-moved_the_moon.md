@@ -112,7 +112,7 @@ something in its arms**; a sleeping cap.
 ### 7. The moon again
 
 - **Kind:** `use` · **Icon:** `telescope_moon` · **Where:** the telescope
-- **Objective:** Watch the moon through the telescope.
+- **Objective:** Take a close look at the moon.
 - **What happens:** look, and the night runs quickly. The moon slides over the bakery, over the oak, over the Spire. The Stargazer watches with an open mouth. This is the first time the Stargazer has ever stayed up.
 
 > **The Stargazer:** It moves by itself, every night? And nobody told me?

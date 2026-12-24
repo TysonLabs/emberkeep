@@ -1,0 +1,42 @@
+{
+  "$schema_version": 1,
+  "name": "quest_claw_card_glow",
+  "size": [20, 26, 3],
+  "anchor": [10, 13, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#efe0bc"},
+    {"key": "b", "colour": "#ffd070", "glow": true},
+    {"key": "c", "colour": "#33261e"},
+    {"key": "d", "colour": "#2e7870"},
+    {"key": "e", "colour": "#cbb488"}
+  ],
+  "layers": [
+    ["bbbbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbbbb", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", ".........ccc........"],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "........ccccc......."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "........ccccc......."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", ".........ccc........"],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", ".......c.ccc.c......"],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "......cc..c..cc....."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "......c...c...c....."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "......c...c...c....."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...eeeeeeeeeee......"],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...eeeeeeeeeee......"],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...dddddddddddddd..."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...dddddddddddddd..."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["baaaaaaaaaaaaaaaaaab", "baaaaaaaaaaaaaaaaaab", "...................."],
+    ["bbbbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbbbb", "...................."]
+  ]
+}

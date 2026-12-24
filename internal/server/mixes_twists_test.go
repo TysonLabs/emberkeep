@@ -49,15 +49,29 @@ func twistsOf(f progress.Type, skill string) []string {
 	return out
 }
 
+// keeperOf gives who holds a weapon type. A later one (#469) is lent to Dan
+// until the next clean, and a second one to Bob.
 func (r *mixRun) keeperOf(f progress.Type) *player {
+	if f >= progress.Basics {
+		p := r.dan
+		if p.char.Hand >= progress.Basics && p.char.Hand != f {
+			p = r.bob
+		}
+		p.char.Hand = f
+		w := &p.char.Weapons[f]
+		w.Unlocked, w.Level, w.Twists = true, progress.MaxLevel, progress.Twists{}
+		return p
+	}
 	return []*player{r.ann, r.bob, r.cat, r.dan}[f]
 }
 
 // clean takes away all that was cast, and puts everyone back.
 func (r *mixRun) clean() {
 	r.spots, r.shots, r.burns, r.parts, r.mixes.casts, r.mixes.blankets = nil, nil, nil, parts{at: r.now}, nil, nil
+	r.mixes.later, r.mixes.herb = mixesLater{}, mixesHerb{}
 	for i, p := range []*player{r.ann, r.bob, r.cat, r.dan} {
 		p.char.Weapons[p.char.Hand].Twists = progress.Twists{}
+		p.char.Hand = progress.Type(i)
 		p.parts, p.blows, p.ward, p.wardUntil, p.health = keeperParts{}, nil, 0, 0, p.most()
 		r.put(p, -8, -3+2*float64(i))
 	}
@@ -97,10 +111,13 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 						if hit.skill.Shot != nil {
 							at = -8
 						}
-						if first == "flame_line" {
+						if sp := r.blow(with, first, r.at(0, 0), 0, 0).skill.Spot; sp != nil && (sp.Strip != nil || sp.AtSelf) {
 							r.put(with, 0, 0)
 						}
-						if m.Mend > 0 {
+						if m.Tuck != nil {
+							r.foe.pos = r.at(0.5, 0)
+						}
+						if m.Mend > 0 || m.Lids != nil {
 							r.put(r.cat, 6, 0)
 							r.cat.health = 10
 						}
@@ -109,8 +126,19 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 							r.hit(with, r.blow(with, first, r.at(0, 0), 0, r.now))
 							pass(r.Server, 0.5)
 							r.strikeWith(who, second, r.at(0, 0))
-						} else {
+						} else if m.Longer > 0 { // decided as the key is pressed
 							r.lay(with, first, r.at(0, 0))
+							r.strikeWith(who, second, r.at(0, 0))
+						} else {
+							if sk := r.blow(with, first, r.at(0, 0), 0, 0).skill; sk.Raise != nil && sk.Raise.Ahead > 0 {
+								r.put(with, -sk.Raise.Ahead, 0)
+							} else if sk.Raise != nil && sk.Raise.Ring {
+								r.put(with, -sk.Raise.Radius, 0)
+							}
+							r.lay(with, first, r.at(0, 0))
+							if m.Tuck != nil {
+								pass(r.Server, 0.6) // the bell has rung
+							}
 							hit = r.blow(who, id, r.at(0, 0), 0, r.now)
 							r.hit(who, hit)
 						}
@@ -120,8 +148,14 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 							t.Errorf("%s with %q and %q: mixes %v", m.ID, a, b, ids)
 						}
 						used := slices.ContainsFunc(of[proto.SpotEnded](all), func(e proto.SpotEnded) bool { return e.Why == proto.SpotUsed })
+						if m.Roll != nil && m.Roll.Harm > 0 { // a pillar is no Spot
+							used = len(of[proto.LaidGone](all)) == 1
+						}
 						if used != m.UsesUp() {
 							t.Errorf("%s with %q and %q: used up %v", m.ID, a, b, used)
+						}
+						if l := m.Lids; l != nil && r.cat.health < 10+l.Mend {
+							t.Errorf("%s with %q and %q: Cat has %d", m.ID, a, b, r.cat.health)
 						}
 						if m.Mend > 0 && r.cat.health < 10+m.Mend {
 							t.Errorf("%s with %q and %q: Cat has %d", m.ID, a, b, r.cat.health)

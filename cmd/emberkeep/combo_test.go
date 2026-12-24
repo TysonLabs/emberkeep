@@ -656,7 +656,7 @@ func (l serverLink) Close()                {}
 // through it to the finisher, the server passes each step and its time
 // on, and Bob's game plays her combo on the same clip and clock.
 func TestTwoGamesAgreeOnTheCombo(t *testing.T) {
-	s, err := server.New(server.Config{Seed: 3, Capacity: 2, AllWeapons: true})
+	s, err := server.New(server.Config{Seed: 3, Capacity: 2, Armed: true})
 	if err != nil {
 		t.Fatal(err)
 	}

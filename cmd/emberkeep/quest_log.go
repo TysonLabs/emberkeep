@@ -404,7 +404,7 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 			y += 6
 		}
 	case questReady:
-		row("talk", "", "Talk to "+g.castName(q.Giver)+" to begin.", ui.Text)
+		row("talk", "", "Talk to "+g.castName(q.OfferedBy(g.quests.journal))+" to begin.", ui.Text)
 	case questStarted:
 		if o, ok := g.objectiveOf(q.ID); ok {
 			words := o.step.Objective

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -66,7 +67,7 @@ func madeType(c progress.Character, l gear.Line) progress.Type {
 	if c.Has(c.Hand) && gear.LineOf(c.Hand) == l {
 		return c.Hand
 	}
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if c.Has(f) && gear.LineOf(f) == l {
 			return f
 		}
@@ -137,7 +138,7 @@ func (s *scene) drawWeapons(g *game) {
 		beside = why
 	}
 	have := 0
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if c.Has(f) {
 			have++
 		}
@@ -180,7 +181,7 @@ func (s *scene) drawWeapons(g *game) {
 }
 
 // weaponCell draws a type's place in the menu, and reports whether it was
-// used: its shape and level, or its shape alone, dark, with a padlock.
+// used: its picture and level, or its picture alone, dark, with a padlock.
 func (s *scene) weaponCell(r ui.Rect, c progress.Character, f progress.Type, on, hand bool) bool {
 	k := s.hud
 	used, over := k.Pressed(r, true)
@@ -192,13 +193,13 @@ func (s *scene) weaponCell(r ui.Rect, c progress.Character, f progress.Type, on,
 		width = ui.SelectWidth
 	}
 	has := c.Has(f)
-	body, ink := ui.Well, ui.Border
+	body := ui.Well
 	if has {
-		body, ink = ui.PanelRaised, ui.Gold
+		body = ui.PanelRaised
 	}
 	k.Box(r, body, edge, width)
 	side := min(r.H-30, r.W-16, 64)
-	drawWeaponShape(k, r.X+(r.W-side)/2, r.Y+7, side, f, ink)
+	s.drawWeapon(r.X+(r.W-side)/2, r.Y+7, side, f, has)
 	foot := r.Y + r.H - 20
 	if !has {
 		k.Icon(r.X+(r.W-14)/2, foot, 14, ui.IconLock, ui.TextDim)
@@ -210,6 +211,24 @@ func (s *scene) weaponCell(r ui.Rect, c progress.Character, f progress.Type, on,
 	}
 	k.Label(r.X+(r.W-k.Measure(words, ui.Small, ui.Strong))/2, foot, words, ui.Small, ui.Strong, ui.Text)
 	return used
+}
+
+// lockedTint darkens the picture of a weapon type the keeper has not found.
+var lockedTint = color.RGBA{0x5C, 0x54, 0x4A, 0xFF}
+
+// drawWeapon draws a weapon type in the menu, in a square of side from x, y:
+// the picture of the weapon as it is built, dark for one the keeper has not
+// found. A type with no picture yet has its shape.
+func (s *scene) drawWeapon(x, y, side float32, f progress.Type, has bool) {
+	tint, ink := lockedTint, ui.Border
+	if has {
+		tint, ink = ui.White, ui.Gold
+	}
+	if draw := s.icons.weapon(f); draw != nil {
+		draw(pixels(s.hud, ui.Rect{X: x, Y: y, W: side, H: side}), tint)
+		return
+	}
+	drawWeaponShape(s.hud, x, y, side, f, ink)
 }
 
 // drawWeaponCard draws the chosen type at the right of the menu.
@@ -225,13 +244,14 @@ func (s *scene) drawWeaponCard(g *game, r ui.Rect, f progress.Type, why string) 
 	x, wide := r.X+20, r.W-40
 	side := min(r.H*0.3, 120)
 	if !c.Has(f) {
-		drawWeaponShape(k, r.X+(r.W-side)/2, r.Y+24, side, f, ui.Border)
+		s.drawWeapon(r.X+(r.W-side)/2, r.Y+24, side, f, false)
 		y := r.Y + 24 + side + 20
 		k.LabelIn(ui.Rect{X: x, Y: y, W: wide, H: 28}, "Not yours yet", ui.Heading, ui.Display, ui.Cream)
 		k.LabelIn(ui.Rect{X: x, Y: y + 36, W: wide, H: 22}, fitIn(k, lockedWords(quest.Built(), f), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
+		s.drawTryOut(g, ui.Rect{X: x, Y: r.Y + r.H - 16 - 40, W: wide, H: 40}, f, why)
 		return
 	}
-	drawWeaponShape(k, x, r.Y+16, 56, f, ui.Gold)
+	s.drawWeapon(x, r.Y+16, 56, f, true)
 	k.Label(x+70, r.Y+18, fitIn(k, weaponName(f), ui.Heading, ui.Display, wide-70), ui.Heading, ui.Display, ui.Gold)
 	k.Label(x+70, r.Y+48, fitIn(k, weaponTags[f], ui.Small, ui.Plain, wide-70), ui.Small, ui.Plain, ui.TextDim)
 	y := r.Y + 86
@@ -249,6 +269,26 @@ func (s *scene) drawWeaponCard(g *game, r ui.Rect, f progress.Type, why string) 
 		k.Box(btn, fadedBy(ui.Gold, 0.12), ui.Gold, ui.BorderWidth)
 		k.LabelIn(btn, "Holding", ui.Body, ui.Strong, ui.Gold)
 	} else if k.ButtonArt(btn, "Hold it", ui.Body, ui.Positive, why == "", 0, nil) && why == "" {
+		g.pickWeapon(f)
+	}
+}
+
+// mayTry says whether the training grounds lend a type the keeper has not
+// found (#469): one that is built.
+func (g *game) mayTry(f progress.Type) bool {
+	return f.Built() && g.at.realm == proto.Grounds && !g.progress.Character.Has(f)
+}
+
+// drawTryOut draws, in the training grounds, the button that lends a weapon
+// not found yet, to try it on the dummy.
+func (s *scene) drawTryOut(g *game, r ui.Rect, f progress.Type, why string) {
+	k := s.hud
+	switch {
+	case !g.mayTry(f):
+	case g.inHand() == f:
+		k.Box(r, fadedBy(ui.Gold, 0.12), ui.Gold, ui.BorderWidth)
+		k.LabelIn(r, "Trying it out!", ui.Body, ui.Strong, ui.Gold)
+	case k.ButtonArt(r, "Try it here!", ui.Body, ui.Positive, why == "", 0, nil) && why == "":
 		g.pickWeapon(f)
 	}
 }

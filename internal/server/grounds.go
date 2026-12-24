@@ -122,7 +122,9 @@ func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, y
 	// A player who leaves the grounds leaves the run. Those in the world
 	// the player leaves see them go.
 	s.leaveRun(p)
+	s.tryOver(p)    // #469
 	s.questMoves(p) // #462
+	s.dropOwn(p)    // every placed or standing thing ends in the world left
 	if p.in == proto.Land {
 		s.leaveWard(p) // #443
 		s.unwatch(p)

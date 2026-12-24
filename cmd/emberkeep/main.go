@@ -119,7 +119,8 @@ func main() {
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
-	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff, ember_censer or herb_satchel (#321, #468)")
+	flag.IntVar(&allWeapons, "all-weapons", 0, "playing alone: have every weapon there is, each at this level from 1 to 10, also those no quest gives yet (docs/weapons.md)")
+	weapon := flag.String("weapon", "", "with -fight: hold another weapon, one of "+weaponIDs)
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
 	flag.Float64Var(&wardWait, "ward-wait", 0, "with -screenshot: wait until the keeper stands in a ward of the Keep, then this many seconds more, for its creatures to come and fight (#443); start on a ward's ground with -x and -z: a start in no ward gives up after 20 s")
@@ -144,7 +145,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory; inventory-keepsakes with every keepsake) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -360,7 +361,7 @@ func main() {
 	if *weapon != "" {
 		f, ok := familyNamed(*weapon)
 		if !*fight || !ok {
-			fmt.Fprintln(os.Stderr, "emberkeep: -weapon needs -fight, and is sword_shield, bow, fire_staff or ember_censer")
+			fmt.Fprintln(os.Stderr, "emberkeep: -weapon needs -fight, and is one of", weaponIDs)
 			os.Exit(2)
 		}
 		held = f
@@ -372,6 +373,13 @@ func main() {
 			os.Exit(2)
 		}
 		held = f
+	}
+	if allWeapons < 0 || allWeapons > progress.MaxLevel || allWeapons > 0 && joinAddr != "" {
+		fmt.Fprintf(os.Stderr, "emberkeep: -all-weapons is a level from 1 to %d, playing alone\n", progress.MaxLevel)
+		os.Exit(2)
+	}
+	if held >= progress.Basics && allWeapons == 0 {
+		allWeapons = progress.MaxLevel // no quest gives it yet (#469)
 	}
 	if *aim != 0 && (!*fight || *aim < 1 || *aim > len(combat.SwordAndShield.Skills)) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))
@@ -436,7 +444,10 @@ type game struct {
 	// begins on the combo's clock, #243), and blowShape the ground it
 	// hits: the skill's, the slash's, or the finisher's.
 	blowHit, stepAt float64
-	blowShape       *pose.Action
+	// blowSpent is when the blow going has done something, on the same
+	// clock: given up from then on, it has cost its wait.
+	blowSpent float64
+	blowShape *pose.Action
 	// stepping is the forward step of the blow going, made in the ticks
 	// (#235), and blowYaw the way that blow faces: the yaw sent with it,
 	// the way it steps and the way what it lands is shown.
@@ -513,6 +524,7 @@ type game struct {
 	wardWaitFrom float64
 	// questPictureFrom is the same for a picture of -quest (questSceneComes).
 	questPictureFrom float64
+	questViewFrom    float64 // and since when one stands at its -quest-view (quest_view.go)
 	// party is the keeper's party, as the server last said; partyNote
 	// the party page's last word from it; friends the friends' health in
 	// the run (party.go, #326).
@@ -648,6 +660,13 @@ type game struct {
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
+	// The shapes the later weapons share (#469, weaponplay.go): the skill
+	// held, whether the blow is a skill's second press and where its first
+	// began, and when the last blow of a weapon's own combo ends.
+	held1     holding
+	second    bool
+	pressFrom [3]float64
+	comboEnds float64
 	// hold repeats a held button's edits in build mode, for the left and
 	// right buttons (buildinput.go).
 	hold [2]holdRepeat
@@ -852,7 +871,6 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model], g.inHand())
-	main = satchelHand(main, g.inHand(), &g.anim, g.handLevel()) // #468
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
 	reduced := g.settings.ReducedMotion
 	view := viewmodel.Tuned()
@@ -860,7 +878,13 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if reduced {
 		p, moved = g.anim.FirstPersonTravel(view.Motion.ReducedTravel)
 	}
+	made, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim) // #469
+	if own {
+		main, off = made.main, made.off
+	}
 	return &figure.FirstPerson{
+		Worn:  made.worn,
+		Prop:  made.prop,
 		Model: &models[g.model],
 		Pose:  p,
 		Sun:   g.sun,
@@ -890,8 +914,13 @@ func (g *game) ownBody() *figure.Figure {
 	}
 	feet := g.eye[1] - physics.EyeHeight
 	main, off := held(&models[g.model], g.mode == fighting && !g.echoing(me), g.inHand())
-	main = satchelHand(main, g.inHand(), &g.anim, g.handLevel()) // #468
+	var made weaponMade
+	if m, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim); own && (main != nil || off != nil) {
+		made, main, off = m, m.main, m.off // #469
+	}
 	return &figure.Figure{
+		Worn:  made.worn,
+		Prop:  made.prop,
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
 		Y:     float32(feet),
@@ -1051,6 +1080,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		in.AttackShare = share // and while the shield is raised (#371 S3)
 	}
 	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
+	in = g.weaponMoves(in)
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))
@@ -1149,6 +1179,7 @@ func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
 	g.ageThings(dt)
 	g.vitals.pass(dt)
+	g.levels.wait = len(g.quests.rewards) > 0 // the end of a quest first
 	g.levels.pass(dt)
 	g.passBursts(dt)
 	if t := progress.Built(); g.levels.seen {
@@ -1198,10 +1229,11 @@ func (g *game) animate(dt float64) {
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
-	g.turns.pass(&g.anim) // #481
 	g.holdGuard(me, &g.anim, g.mode == fighting && !g.player.Swimming)
+	g.turns.pass(&g.anim)     // #481
+	g.held1.pass(&g.anim, dt) // #469
 	g.advanceHand(dt)
-	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
+	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && strikesGround(g.inHand(), act, g.blowShape) && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		switch {
 		case g.blow > 0:
@@ -2021,7 +2053,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
-	starters = figure.StarterItems(true)
+	starters, withGPU = figure.StarterItems(true), true
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
 	propMaterial = loadPropMaterial()
@@ -2032,7 +2064,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
 		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
-		sc.quest.pieces = &setPieces{w: valley, lib: pieces} // #467
+		sc.quest.pieces = &setPieces{w: valley, lib: pieces, least: thingLight} // #467
 	}
 	sc.plot = newPlot()
 	if showPlot {
@@ -2168,6 +2200,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.pressTab() // at a secret of the Keep, Tab uses it (#444)
 			}
+			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyTab), float64(rl.GetFrameTime())) // #467
 			// P, I and K open Character, Inventory and Talents & Abilities,
 			// and close them (#337). They do nothing while a name is typed,
 			// with the game menu open, or on a Sparring or dungeon screen.
@@ -2324,7 +2357,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
 		}
-		g.looseForMenu() // menus pause animate and fightWork; a drawn arrow still looses (#341)
+		g.looseForMenu() // menus pause animate and fightWork; a draw or hold still lets go (#341, #469)
 		g.report(float64(rl.GetFrameTime()))
 		if err := link.Err(); err != nil {
 			lost := fmt.Errorf("the game lost its server: %w", err)
@@ -2404,10 +2437,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
+		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...) // quest_march.go
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
-		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
+		sc.telegraphs, sc.telegraphNow = append(g.telegraphs(now), g.questDangers()...), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now
@@ -2423,7 +2457,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.shakes() {
 			seen = g.impact.Shaken(g.cam, fieldOfView)
 		}
-		seen = g.giantCamera(seen) // it looks up as the Old Keeper comes (#485)
+		seen = g.questCamera(g.giantCamera(seen)) // it looks up as the Old Keeper comes (#485), and where a step looks (#470)
 		sc.giant = g.giantLook(sc.cast)
 		g.glows.Pass(float64(rl.GetFrameTime()))
 		parts.run("lights", func() { glow.Shine(g.charmLamps(g.glows.Shown(), sc.day.tint)) })
@@ -2589,6 +2623,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			return err // -ward-wait from a start that is not in a ward (#451)
 		}
 		sceneComes, err := g.questSceneComes((screenshot != "" || benchSeconds > 0) && loading.done())
+		if err == nil && screenshot != "" {
+			sceneComes, err = g.questViewed(sceneComes, loading.done() && !g.busy()) // quest_view.go
+		}
 		if err != nil {
 			return err
 		}
@@ -2732,7 +2769,7 @@ func drawsBuildHUD(screenshot string, demo bool) bool {
 
 // familyNamed gives the weapon family a data file id names.
 func familyNamed(id string) (progress.Type, bool) {
-	for f := progress.Type(0); f < progress.Types; f++ {
+	for _, f := range progress.AllBuilt() {
 		if f.ID() == id {
 			return f, true
 		}

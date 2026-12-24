@@ -1,0 +1,321 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "throwing_axes.toss_start": {
+      "about": "Toss: a cleaver goes, turning",
+      "seed": 13514,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 220, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.4, 2100], [1, 500]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.4, "sharp": 1.6}}, "gain": 0.507, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.6}, "notes": [[81, 0, 0]], "at_ms": 60, "gain": 0.0435, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 170, "length_ms": 110, "filters": [{"pass": "band", "hz": {"points": [[0, 600], [0.5, 1700], [1, 600]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.218, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 900, "high_hz": 2600, "grain_ms": 7}, "length_ms": 90, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.354}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.toss_travel": {
+      "about": "A cleaver in the air: three slow turns a second, fup-fup-fup",
+      "seed": 22568,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 533.3333, "filters": [{"pass": "band", "hz": {"points": [[0, 420], [0.5, 1500], [1, 420]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.336, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 333.3333, "length_ms": 533.3333, "filters": [{"pass": "band", "hz": {"points": [[0, 420], [0.5, 1500], [1, 420]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.358, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 666.6667, "length_ms": 533.3333, "filters": [{"pass": "band", "hz": {"points": [[0, 420], [0.5, 1500], [1, 420]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.406, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.6}, "notes": [[88, 0.1, 0], [88, 0.433, 0], [88, 0.767, 0]], "gain": 0.0153, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "throwing_axes.toss_hit": {
+      "about": "A cleaver bops an enemy: tock and a kitchen ring",
+      "seed": 82835,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 125]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 247, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 38}}, "gain": 0.452},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]]}, "notes": [[74, 0, 0]], "gain": 0.174, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "white"}, "length_ms": 48, "filters": [{"pass": "band", "hz": 2400, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}}, "gain": 0.504}
+      ],
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 440,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.toss_end": {
+      "about": "A cleaver sticks where it lands: tunk, and it hums",
+      "seed": 50469,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 208, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.413},
+        {"struck": {"material": "wood"}, "notes": [[62, 0, 0]], "gain": 0.19, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 1.4}, "notes": [[79, 0, 0]], "gain": 0.0738, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 440,
+      "vary": {"semitones": 2.4, "gain": 0.2}
+    },
+    "throwing_axes.come_back_start": {
+      "about": "Come Back: two fingers and a whistle, and the cleavers rattle in answer",
+      "seed": 34432,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1250], [0.35, 1900], [0.5, 1500], [1, 2350]], "share": true, "ratio": true}, "harmonics": [1, 0.05]}, "length_ms": 380, "envelope": {"points": {"points": [[0, 0], [0.06, 1], [0.42, 0.8], [0.5, 0.3], [0.58, 1], [0.92, 0.9], [1, 0]], "share": true}}, "gain": 0.299},
+        {"noise": {"colour": "pink"}, "length_ms": 380, "filters": [{"pass": "band", "hz": {"points": [[0, 1800], [0.5, 2400], [1, 1800]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.0575, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.3}, "notes": [[79, 0, 0], [79, 0.045, 0], [79, 0.09, 0], [79, 0.135, 0], [79, 0.18, 0], [79, 0.225, 0], [79, 0.27, 0]], "at_ms": 330, "gain": 0.103, "vary": {"gain": 0.25, "at_ms": 10}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.come_back_travel": {
+      "about": "Cleavers fly home, faster than they left",
+      "seed": 19306,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 240, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.458, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 150, "length_ms": 240, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.427, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 300, "length_ms": 240, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.455, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 450, "length_ms": 240, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.328, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": 293.7, "harmonics": [1, 0.35, 0.12]}, "length_ms": 600, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0509},
+        {"tone": {"hz": 440, "harmonics": [1, 0.35, 0.12]}, "at_ms": 300, "length_ms": 600, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0509}
+      ],
+      "length_ms": 600,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "throwing_axes.come_back_hit": {
+      "about": "A cleaver passes through on its way: excuse me",
+      "seed": 53055,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 170, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.5, 2900], [1, 900]], "share": true, "ratio": true}, "q": 1.6}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.353, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.7}, "notes": [[79, 0, 0]], "at_ms": 25, "gain": 0.152, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 20, "length_ms": 169, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 26}}, "gain": 0.358}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.come_back_end": {
+      "about": "Caught: one, two... and the third lands on the hat",
+      "seed": 23606,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood"}, "notes": [[69, 0, 0], [72, 0.13, 0]], "gain": 0.151, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.5}, "notes": [[81, 0, 0], [84, 0.13, 0]], "gain": 0.0766, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 330, "length_ms": 240, "filters": [{"pass": "low", "hz": {"points": [[0, 1300], [1, 300]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 10, "decay_ms": 45}}, "gain": 0.266},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.8}, "notes": [[88, 0, 0]], "at_ms": 330, "gain": 0.064, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.sidestep_toss_start": {
+      "about": "Sidestep Toss: a slide to one side, and a throw out of the slide",
+      "seed": 62694,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 700, "high_hz": 2600, "grain_ms": 8}, "length_ms": 260, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 1.16},
+        {"noise": {"colour": "pink"}, "length_ms": 280, "filters": [{"pass": "band", "hz": {"points": [[0, 400], [0.5, 1300], [1, 400]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.231, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 170, "length_ms": 200, "filters": [{"pass": "band", "hz": {"points": [[0, 600], [0.4, 2500], [1, 600]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.4, "sharp": 1.6}}, "gain": 0.445, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.6}, "notes": [[83, 0, 0]], "at_ms": 210, "gain": 0.0433, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.chop_chop_start": {
+      "about": "Chop Chop: one, two, three, as quick as carrots",
+      "seed": 5659,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood"}, "notes": [[70, 0, 0]], "gain": 0.182, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[72, 0, 0]], "at_ms": 110, "gain": 0.178, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[74, 0, 0]], "at_ms": 220, "gain": 0.178, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 2700, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.737},
+        {"noise": {"colour": "white"}, "at_ms": 110, "length_ms": 42, "filters": [{"pass": "band", "hz": 2700, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.727},
+        {"noise": {"colour": "white"}, "at_ms": 220, "length_ms": 42, "filters": [{"pass": "band", "hz": 2700, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.563},
+        {"noise": {"colour": "pink"}, "at_ms": 20, "length_ms": 140, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.292, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 130, "length_ms": 140, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.293, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 240, "length_ms": 140, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2600], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.289, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 80, "low_hz": 1500, "high_hz": 3800, "grain_ms": 9}, "at_ms": 260, "length_ms": 200, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.327}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.chop_chop_hit": {
+      "about": "Chop Chop lands: chop",
+      "seed": 16437,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 195, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 30}}, "gain": 0.405},
+        {"struck": {"material": "wood"}, "notes": [[76, 0, 0]], "gain": 0.155, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.26], [1.57, 0.6, 0.18], [2.9, 0.35, 0.1]], "ring": 0.6}, "notes": [[77, 0, 0]], "gain": 0.11, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 2900, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.488}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.bouncer_start": {
+      "about": "Bouncer: a whole turn on one heel, and the pan leaves",
+      "seed": 28394,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 480, "filters": [{"pass": "band", "hz": {"points": [[0, 220], [0.8, 1300], [1, 220]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.8, "sharp": 1.6}}, "gain": 0.407, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.5}, "notes": [[57, 0, 0]], "at_ms": 380, "gain": 0.0475, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1500,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.bouncer_travel": {
+      "about": "The pan flies: a wide wobbling hum",
+      "seed": 5149,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 320, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 900], [1, 300]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.397, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 200, "length_ms": 320, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 900], [1, 300]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.323, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 400, "length_ms": 320, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 900], [1, 300]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.417, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 600, "length_ms": 320, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [0.5, 900], [1, 300]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.458, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": 220, "harmonics": [1, 0.35, 0.12]}, "length_ms": 800, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.17},
+        {"tone": {"hz": 330, "harmonics": [1, 0.35, 0.12]}, "at_ms": 400, "length_ms": 800, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.17}
+      ],
+      "length_ms": 800,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "throwing_axes.bouncer_hit_1": {
+      "about": "Bouncer: bong number 1. Each head is one note higher",
+      "seed": 25197,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "twin": 1.004}, "notes": [[62, 0, 0]], "gain": 0.163, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 208, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.361},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 1900, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.364}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "throwing_axes.bouncer_hit_2": {
+      "about": "Bouncer: bong number 2. Each head is one note higher",
+      "seed": 42366,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "twin": 1.004}, "notes": [[66, 0, 0]], "gain": 0.161, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 144]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 208, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.359},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 1900, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.473}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "throwing_axes.bouncer_hit_3": {
+      "about": "Bouncer: bong number 3. Each head is one note higher",
+      "seed": 14418,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "twin": 1.004}, "notes": [[69, 0, 0]], "gain": 0.164, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 158]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 208, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.356},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 1900, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.487}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "throwing_axes.bouncer_hit_4": {
+      "about": "Bouncer: bong number 4. Each head is one note higher",
+      "seed": 30928,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "twin": 1.004}, "notes": [[74, 0, 0]], "gain": 0.163, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 172]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 208, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.363},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 1900, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.314}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 0.15, "gain": 0.1}
+    },
+    "throwing_axes.bouncer_end": {
+      "about": "The pan rolls round and round on its rim, and lies down",
+      "seed": 79061,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.12}, "notes": [[74, 0, 0], [74, 0.19, 0], [74, 0.35, 0], [74, 0.485, 0], [74, 0.6, 0], [74, 0.695, 0], [74, 0.775, 0], [74, 0.84, 0], [74, 0.89, 0], [74, 0.93, 0], [74, 0.965, 0], [74, 0.99, 0]], "gain": 0.165, "vary": {"gain": 0.25, "at_ms": 3}},
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.4}, "notes": [[57, 0, 0]], "at_ms": 1000, "gain": 0.0582, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "white"}, "at_ms": 1010, "length_ms": 54, "filters": [{"pass": "band", "hz": 1500, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 9}}, "gain": 0.448}
+      ],
+      "length_ms": 2100,
+      "peak": 0.8,
+      "fade_out_ms": 840,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.kitchen_storm_start": {
+      "about": "Kitchen Storm: every drawer opens at once",
+      "seed": 46405,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 900, "high_hz": 4000, "grain_ms": 18}, "length_ms": 420, "envelope": {"swell": {"top": 0.8, "sharp": 1}}, "gain": 0.728},
+        {"struck": {"modes": [[1, 1, 0.28], [2.76, 0.45, 0.18], [5.4, 0.22, 0.1]], "ring": 0.5}, "notes": [[84, 0.05, 0], [88, 0.17, 0], [81, 0.26, 0], [91, 0.36, 0]], "gain": 0.0811, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "length_ms": 480, "filters": [{"pass": "band", "hz": {"points": [[0, 200], [0.85, 1100], [1, 200]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.85, "sharp": 1.6}}, "gain": 0.463, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "wood"}, "notes": [[60, 0, 0], [64, 0.12, 0], [57, 0.22, 0]], "gain": 0.112, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    },
+    "throwing_axes.kitchen_storm_loop": {
+      "about": "The kitchen goes round you: pans, lids, ladles, in time",
+      "seed": 23823,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 480, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.5, 1200], [1, 260]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.3, "pan": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 250, "length_ms": 480, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.5, 1200], [1, 260]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.259, "pan": -0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 500, "length_ms": 480, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.5, 1200], [1, 260]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.266, "pan": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 750, "length_ms": 480, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.5, 1200], [1, 260]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.274, "pan": -0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.4}, "notes": [[62, 0.1, 0], [69, 0.6, 0]], "gain": 0.0625, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.28], [2.76, 0.45, 0.18], [5.4, 0.22, 0.1]], "ring": 0.5}, "notes": [[86, 0.23, 0], [89, 0.48, 0], [84, 0.86, 0]], "gain": 0.0937, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[67, 0.35, 0], [64, 0.74, 0]], "gain": 0.0736, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "length_ms": 1000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "throwing_axes.kitchen_storm_hit": {
+      "about": "Kitchen Storm: a ladle, a lid or a pan says hello",
+      "seed": 28888,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.5}, "notes": [[71, 0, 0]], "gain": 0.143, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[69, 0, 0]], "gain": 0.115, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 130]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 208, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 32}}, "gain": 0.361}
+      ],
+      "length_ms": 1100,
+      "peak": 0.8,
+      "fade_out_ms": 440,
+      "vary": {"semitones": 4, "gain": 0.15}
+    },
+    "throwing_axes.kitchen_storm_end": {
+      "about": "Everything flies out: crash, clatter, and one lid that takes its time",
+      "seed": 11600,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 68]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.594},
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.7}, "notes": [[57, 0, 0], [64, 0.03, 0]], "gain": 0.0905, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 110, "low_hz": 900, "high_hz": 3800, "grain_ms": 16}, "at_ms": 10, "length_ms": 500, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 170}}, "gain": 0.793},
+        {"struck": {"modes": [[1, 1, 0.28], [2.76, 0.45, 0.18], [5.4, 0.22, 0.1]], "ring": 0.5}, "notes": [[86, 0.12, 0], [91, 0.24, 0], [83, 0.33, 0], [88, 0.5, 0]], "gain": 0.1, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "length_ms": 420, "filters": [{"pass": "band", "hz": {"points": [[0, 1700], [0.12, 300], [1, 1700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.12, "sharp": 1.6}}, "gain": 0.524, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"modes": [[1, 1, 0.75], [1.006, 0.5, 0.7], [2.38, 0.42, 0.4], [3.85, 0.22, 0.22], [5.6, 0.1, 0.12]], "ring": 0.1}, "notes": [[76, 0.6, 0], [76, 0.74, 0], [76, 0.85, 0], [76, 0.94, 0], [76, 1.01, 0], [76, 1.06, 0], [76, 1.1, 0]], "gain": 0.037, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 0.4, "size": 0.8, "damp": 0.5, "wet": 0.18},
+      "length_ms": 1700,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 1.6, "gain": 0.14}
+    }
+  }
+}

@@ -62,7 +62,7 @@ a string; a giant helmet, a giant bucket, and a cracked giant teapot.
 ### 3. The hopping trail
 
 - **Kind:** `follow` · **Icon:** `footprint_left` · **Where:** from the store to (200, 0)
-- **Objective:** Follow the giant footprints.
+- **Objective:** Follow the giant foot marks.
 - **What happens:** huge prints in the grass, twenty blocks apart. Left foot. Left foot. Left foot. Somebody hopped all the way.
 
 > **Pip:** Left, left, left. Either a very tired giant, or a very big hop.

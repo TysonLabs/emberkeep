@@ -64,6 +64,9 @@ type castSpot struct {
 	// Veiled is one who is before something the keeper must see: it hides
 	// nothing that is drawn after it.
 	Veiled bool
+	// Carved is one who is a part of the Keep, as its statues are: here to
+	// talk to, and not drawn.
+	Carved bool
 	// Scale is how many times its own size it is drawn; 0 is once.
 	Scale float64
 }
@@ -385,6 +388,9 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 		a := v.actors[i]
 		was := a.spot
 		s.Rest = a.rest(s)
+		if s.Pin == nil {
+			s.At = walked(was.At, s.At, dt) // quest_people.go
+		}
 		a.spot = s
 		if s.Rest != was.Rest {
 			a.body.Rest(s.Rest, false)
@@ -451,7 +457,7 @@ func (g *game) castAt(e proto.CastAt) {
 	}
 	first := i < 0
 	if first {
-		s := castSpot{Key: e.Who, Who: who.Model, Rest: castmodel.Stand}
+		s := castSpot{Key: e.Who, Who: who.Model, Rest: castmodel.Stand, Carved: who.Carved}
 		if e.Who == "old_keeper" {
 			s.Rest = castmodel.Sit
 		}
@@ -486,7 +492,7 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 	}
 	v.castDemo(g)
 	g.castSits() // quest_arrive.go
-	stood := append(slices.Clip(folk), g.crossFolk...)
+	stood := slices.DeleteFunc(append(slices.Clone(folk), g.crossFolk...), func(s castSpot) bool { return s.Carved })
 	eye := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
 	v.update(stood, eye, g.settings.ReducedMotion, min(dt, 0.1))
 	for ; g.giant.demo > 0; g.giant.demo -= 0.05 {

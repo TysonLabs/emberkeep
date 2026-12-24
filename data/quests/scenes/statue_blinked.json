@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "note": "The star on the Causeway between the two guardians (#471), with a floor laid out to them, so there is room for five hounds and a spear. They come in two turns, each in a line in front of the keeper: one lunge goes through them all. Add -40, -114, 260 to a place here for one in the Keep.",
+  "id": "statue_blinked",
+  "copy": {"of": "keep", "from": [-40, -114, 260]},
+  "size": [80, 120, 70],
+  "boxes": [
+    {"block": "air", "from": [26, 16, 26], "to": [53, 30, 44]},
+    {"block": "flagstone", "from": [26, 14, 26], "to": [53, 15, 44]},
+    {"block": "keep_stone", "from": [26, 16, 44], "to": [53, 17, 44]},
+    {"block": "keep_stone", "from": [26, 16, 26], "to": [26, 17, 44]},
+    {"block": "keep_stone", "from": [53, 16, 26], "to": [53, 17, 44]},
+    {"block": "keep_stone", "from": [26, 16, 26], "to": [34, 17, 26]},
+    {"block": "keep_stone", "from": [45, 16, 26], "to": [53, 17, 26]}
+  ],
+  "start": {"at": [40.5, 16, 29.5], "yaw": 90},
+  "foes": [[40.5, 16, 35], [40.5, 16, 38], [40.5, 16, 37], [40.5, 16, 39.5], [40.5, 16, 42]]
+}

@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
+	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -121,27 +123,16 @@ type raised struct {
 	at    [3]float64
 	until float64
 	ends  string
+	loop  string // what is heard while it stands, once for all of a keeper's
+	key   string
 }
 
-// skillSounds are the skills whose sounds are in the family of their own
-// weapon and not in skills: those built since the first four.
-var skillSounds = func() map[string]string {
-	out := map[string]string{seedToss: progress.HerbSatchel.ID()}
-	for f := progress.EmberCenser + 1; f < progress.Types; f++ {
-		if w := combat.Of(f); w != nil {
-			for i := range w.Skills {
-				out[w.Skills[i].ID] = f.ID()
-			}
-		}
-	}
-	return out
-}()
-
 // ofSkill gives the event of a moment of a skill or its effect: _start,
-// _hit, _loop, _travel or _end.
+// _hit, _loop, _travel or _end. A later weapon's name has its family in it
+// (laterStem).
 func ofSkill(name, moment string) string {
-	if f := skillSounds[name]; f != "" {
-		return f + "." + name + moment
+	if strings.Contains(name, ".") {
+		return name + moment
 	}
 	return "skills." + name + moment
 }
@@ -213,6 +204,9 @@ func (d *director) slamAgain(s spotLook) {
 // raisedSound gives how a laid thing is heard as it comes, as someone takes
 // it or sets it off, and as it goes by itself; "" for not at all.
 func raisedSound(e proto.Laid) (comes, taken, goes string) {
+	if m, ok := laterLaid(e); ok {
+		return m.begins, "", m.ends
+	}
 	switch e.What {
 	case proto.LaidWall, proto.LaidPillar:
 		if friendsPass(e) {
@@ -246,7 +240,11 @@ func (d *director) partsHears(g *game, e proto.Event) {
 			d.parts.laid = map[int]raised{}
 		}
 		if goes != "" && len(d.parts.laid) < maxLaid {
-			d.parts.laid[e.ID] = raised{at: up(e.Pos, 0.5), until: e.Until, ends: goes}
+			r := raised{at: up(e.Pos, 0.5), until: e.Until, ends: goes}
+			if m, ok := laterLaid(e); ok && d.out.Has(m.goes) {
+				r.loop, r.key = m.goes, fmt.Sprintf("laid %d %s", e.Who, m.goes)
+			}
+			d.parts.laid[e.ID] = r
 		}
 	case proto.LaidGone:
 		delete(d.parts.laid, e.ID)
@@ -267,7 +265,11 @@ func (d *director) partsHears(g *game, e proto.Event) {
 	case proto.Status:
 		d.stateComes(g, e)
 	case proto.ShotTurned:
-		if n := turned(e.How); n != "" && !d.first {
+		n := g.laterTurned(e)
+		if n == "" {
+			n = turned(e.How)
+		}
+		if n != "" && !d.first {
 			d.stamped(g, n, e.Pos, e.At)
 		}
 	case proto.LobStopped:
@@ -348,12 +350,17 @@ func (d *director) stateComes(g *game, e proto.Status) {
 
 // partsOver hears the raised things whose time is up.
 func (d *director) partsOver(now float64) {
+	var gone []string // a fence's pieces go as one
 	for id, l := range d.parts.laid {
 		if now < l.until {
+			if l.loop != "" {
+				d.out.Loop(l.key, l.loop, l.at, 1)
+			}
 			continue
 		}
-		if d.passed(l.until, now) {
+		if d.passed(l.until, now) && !slices.Contains(gone, l.ends) {
 			d.cue(l.ends, l.at)
+			gone = append(gone, l.ends)
 		}
 		delete(d.parts.laid, id)
 	}

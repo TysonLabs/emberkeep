@@ -2,6 +2,7 @@ package questcheck
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -73,15 +74,26 @@ func (c *checker) places() {
 		if step >= 0 && q.SceneOf(step) != "" {
 			return // a set piece shows whoever its step is about
 		}
+		if step >= 0 && slices.ContainsFunc(q.Steps[step].People, func(p quest.Person) bool { return p.Who == id && p.At != nil }) {
+			return // the step says where
+		}
 		if _, ok := c.book.Cast.Settle(quest.Place{Near: id}); !ok {
 			c.bad(at, "%q has no place in cast.json, so nobody can find them", id)
 		}
 	}
-	who("giver", q.Giver, -1)
+	who("giver", q.OfferedBy(quest.Journal{}), -1)
+	_, used := wanted(q)
 	for i, p := range q.Props {
 		for j, s := range p.Spots {
 			at := fmt.Sprintf("props[%d].spots[%d]", i+1, j+1)
-			look(at+".place", s.Place)
+			// The Keep's own things are where they are, on a stand or in a
+			// wall, and nobody walks to what is only to be seen.
+			if p.Keep == "" && used[p.ID] {
+				look(at+".place", s.Place)
+			}
+			if s.Behind != nil {
+				look(at+".behind", *s.Behind)
+			}
 			for n, o := range p.Spots[:j] {
 				if same(o.Place, s.Place) {
 					c.bad(at, "it is in the same place as spot %d", n+1)
@@ -93,6 +105,11 @@ func (c *checker) places() {
 		at := fmt.Sprintf("steps[%d]", i+1)
 		if s.Marker != nil {
 			look(at+".marker", *s.Marker)
+		}
+		for j, p := range s.People {
+			if p.At != nil {
+				look(fmt.Sprintf("%s.people[%d].at", at, j+1), *p.At)
+			}
 		}
 		path := func(at string, ps []quest.Place) {
 			for j, p := range ps {
@@ -111,6 +128,12 @@ func (c *checker) places() {
 			who(at+".choose.who", s.Choose.Who, i)
 		case s.Go != nil:
 			look(at+".go.to", s.Go.To)
+			for j, p := range s.Go.Any {
+				look(fmt.Sprintf("%s.go.any[%d]", at, j+1), p)
+			}
+			for j, p := range s.Go.Through {
+				look(fmt.Sprintf("%s.go.through[%d]", at, j+1), p)
+			}
 		case s.Carry != nil:
 			look(at+".carry.to", s.Carry.To)
 		case s.Match != nil:
@@ -119,6 +142,9 @@ func (c *checker) places() {
 			}
 		case s.Defeat != nil:
 			look(at+".defeat.at", s.Defeat.At)
+			for j, p := range s.Defeat.Also {
+				look(fmt.Sprintf("%s.defeat.also[%d]", at, j+1), p)
+			}
 		case s.Protect != nil:
 			look(at+".protect.at", s.Protect.At)
 		case s.Follow != nil:

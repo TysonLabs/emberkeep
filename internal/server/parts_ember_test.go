@@ -11,7 +11,7 @@ import (
 )
 
 // The Twists and masteries of the Fire Staff and the Ember Censer (#482),
-// each played as weapons.json has it.
+// each played as data/weapons has it.
 
 // twistRun is a Sparring fight (partRun) with a weapon of the game's own
 // file and some picks.

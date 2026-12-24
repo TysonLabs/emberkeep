@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "little_thundercloud",
+      "name": "Little Thundercloud",
+      "icon": "flame",
+      "chips": ["Sling", "Storm Rod"],
+      "summary": "Light showers, mostly over one enemy.",
+      "body": "Plant the Weather Vane in the smoke of a Smoke Pot. The smoke turns into a small cloud that follows one enemy about.",
+      "mix": {"first": {"weapon": "sling", "skills": ["smoke_pot"]}, "second": {"weapon": "storm_rod", "skills": ["weather_vane"]}},
+      "unlock": {"type": "find_mix", "target": "little_thundercloud"},
+      "locked_hint": "Smoke goes up. What comes down?",
+      "order": 19
+    }
+  ]
+}

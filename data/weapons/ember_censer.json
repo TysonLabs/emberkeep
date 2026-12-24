@@ -1,0 +1,105 @@
+{
+  "$schema_version": 3,
+  "note": "Ember Censer (docs/weapons.md; every field is in docs/skills.md).",
+  "weapon": {
+    "id": "ember_censer",
+    "name": "Ember Censer",
+    "family": "Support",
+    "length_blocks": 1.0,
+    "basic": {
+      "name": "Ember Wave",
+      "note": "Send a wave of warm embers ahead!",
+      "clip": "censer-swing",
+      "harm": 9,
+      "wait_s": 0,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}
+    },
+    "skills": [{
+      "id": "ring_of_embers",
+      "level": 1,
+      "name": "Ring of Embers",
+      "note": "Pick a spot. Friends inside the ring heal!",
+      "clip": "blessing",
+      "harm": 0,
+      "wait_s": 12,
+      "spot": {"range_blocks": 12, "radius_blocks": 3, "seconds": 5, "every_seconds": 0.5, "heal": 4}
+    }, {
+      "id": "warm_glow",
+      "level": 2,
+      "name": "Warm Glow",
+      "note": "Stand in the warm glow to heal!",
+      "clip": "censer-hug",
+      "self": true,
+      "harm": 0,
+      "wait_s": 14,
+      "spot": {"at_self": true, "radius_blocks": 2, "seconds": 3, "every_seconds": 0.5, "heal": 5}
+    }, {
+      "id": "ember_shield",
+      "level": 4,
+      "name": "Ember Shield",
+      "note": "Wrap your friends in a shield of embers!",
+      "clip": "censer-spin",
+      "harm": 0,
+      "wait_s": 16,
+      "spot": {"range_blocks": 12, "radius_blocks": 3, "seconds": 0.5, "every_seconds": 0.5, "heal": 0, "ward": {"absorb": 25, "seconds": 6}}
+    }, {
+      "id": "drowsy_smoke",
+      "level": 6,
+      "name": "Drowsy Smoke",
+      "note": "A sleepy cloud that slows enemies down!",
+      "clip": "censer-blow",
+      "harm": 2,
+      "wait_s": 12,
+      "spot": {"range_blocks": 14, "radius_blocks": 3.5, "seconds": 5, "every_seconds": 0.5, "heal": 0, "slow": 0.5}
+    }, {
+      "id": "rekindle",
+      "level": 8,
+      "name": "Rekindle",
+      "note": "Heal everyone in the circle, and help fallen friends up!",
+      "clip": "censer-set",
+      "cast": true,
+      "harm": 0,
+      "wait_s": 40,
+      "spot": {"range_blocks": 12, "radius_blocks": 4, "seconds": 0.5, "every_seconds": 0.5, "heal": 35, "revive": true}
+    }],
+    "twists": [
+      [
+        {"id": "walking_ring", "skill": "ring_of_embers", "name": "Walking Ring",
+        "line": "The healing ring walks along with you!",
+        "change": {"self": true, "spot": {"range_blocks": null, "at_self": true, "follow": {"who": "user"}}}},
+        {"id": "late_bloom", "skill": "ring_of_embers", "name": "Late Bloom",
+        "line": "Little heals first, then one great big one!",
+        "change": {"spot": {"heal": 2, "end": {"heal": 22}}}}
+      ],
+      [
+        {"id": "pass_it_on", "skill": "warm_glow", "name": "Pass It On",
+        "line": "Your glow hops to the friend who needs it most!",
+        "change": {"spot": {"glow": {"heal": 4, "seconds": 1.5, "every_seconds": 0.5, "reach_blocks": 8}}}},
+        {"id": "pocket_ember", "skill": "warm_glow", "name": "Pocket Ember",
+        "line": "Leave a warm ember for a friend to pick up!",
+        "change": {"spot": {"leaves": {"heal": 14, "seconds": 20, "reach_blocks": 1.2}}}}
+      ],
+      [
+        {"id": "pop", "skill": "ember_shield", "name": "Pop",
+        "line": "A shield that is used up pushes enemies away!",
+        "change": {"spot": {"ward": {"absorb": 40, "pop": {"knock_blocks": 3, "radius_blocks": 3}}}}},
+        {"id": "keep_warm", "skill": "ember_shield", "name": "Keep Warm",
+        "line": "What is left of the shield turns into health!",
+        "change": {"spot": {"ward": {"absorb": 18, "mends_share": 0.2}}}}
+      ],
+      [
+        {"id": "giggle_smoke", "skill": "drowsy_smoke", "name": "Giggle Smoke",
+        "line": "Enemies giggle and forget to fight!",
+        "change": {"spot": {"wander_s": 2}}},
+        {"id": "pea_soup", "skill": "drowsy_smoke", "name": "Pea Soup",
+        "line": "Fog so thick that enemies cannot throw!",
+        "change": {"spot": {"no_throw": true}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "good_morning", "skill": "rekindle", "name": "Good Morning",
+        "line": "A small sun wakes everyone, and follows your friends!",
+        "change": {"spot": {"radius_blocks": 7, "glow": {"heal": 4, "seconds": 5, "every_seconds": 1}}}}
+    ]
+  }
+}

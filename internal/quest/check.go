@@ -82,6 +82,9 @@ func (q *Quest) check() error {
 		}
 		f.add(text(at+".name", p.Name, maxName))
 		f.id(at+".model", p.Model)
+		if p.Keep != "" && !slices.Contains(keepThings, p.Keep) {
+			f.bad(at+".keep", "%q is not one of %v", p.Keep, keepThings)
+		}
 		f.count(at+".spots", len(p.Spots), 1, MaxMarks)
 		for j, s := range p.Spots {
 			if s.Does != "" && !slices.Contains(propDoes, s.Does) {
@@ -101,6 +104,9 @@ func (q *Quest) check() error {
 		at := fmt.Sprintf("steps[%d]", i+1)
 		once(at, s.ID)
 		q.checkStep(f, at, s)
+		q.checkPeople(f, at, s)
+		q.checkThings(f, at, s)
+		q.checkScenes(f, at, i)
 	}
 	q.places(func(at string, p *Place) { p.check(f, at) })
 	r := q.Rewards
@@ -139,7 +145,14 @@ func (q *Quest) checkTalk(f *faults, at string, t Talk) {
 		if l.Speech != "" {
 			f.id(at+".speech", l.Speech)
 		}
+		if !(l.Wait >= 0 && l.Wait <= 10) {
+			f.bad(at+".wait", "%v is not from 0 to 10", l.Wait)
+		}
+		if l.Picture != "" {
+			f.id(at+".picture", l.Picture)
+		}
 	}
+	t.checkOffered(f, at)
 	if len(t.Choices) == 1 || len(t.Choices) > MaxChoices {
 		f.bad(at+".choices", "%d, and a talk has none, or 2 to %d", len(t.Choices), MaxChoices)
 	}
@@ -154,6 +167,9 @@ func (q *Quest) checkTalk(f *faults, at string, t Talk) {
 		f.add(text(at+".text", c.Text, MaxAnswer))
 		if c.Then != "" {
 			q.talk(f, at+".then", c.Then)
+		}
+		if c.If != "" {
+			f.id(at+".if", c.If)
 		}
 	}
 }
@@ -187,6 +203,9 @@ func foes(f *faults, at string, fs []Foe) {
 		}
 		if !(e.Tough >= 0 && e.Tough <= maxTough) {
 			f.bad(at+".tough", "%v is not from 0 to %d", e.Tough, maxTough)
+		}
+		if !(e.Barks >= 0 && e.Barks <= maxBarks) {
+			f.bad(at+".barks", "%v is not from 0 to %d", e.Barks, maxBarks)
 		}
 	}
 }
@@ -250,17 +269,14 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 			f.id(at+".wakes", s.Use.Wakes)
 		}
 		if h := s.Use.Hit; h != nil {
-			f.add(weapon(at+".hit.weapon", h.Weapon))
-			if h.Skill != nil {
-				f.count(at+".hit.skill", *h.Skill, 0, MaxHitSkill)
-			}
-			if !(h.Draw >= 0 && h.Draw <= 1) {
-				f.bad(at+".hit.draw", "%v is not from 0 to 1", h.Draw)
-			}
+			h.check(f, at+".hit")
 		}
 	case KindOrder:
 		q.some(f, at, s.Order.Prop, len(s.Order.Spots))
 		p, _ := q.Prop(s.Order.Prop)
+		if s.Order.Keeps && s.Order.Back {
+			f.bad(at+".back", "a wrong one undoes one, or none (keeps): not both")
+		}
 		seen := map[int]bool{}
 		for i, n := range s.Order.Spots {
 			f.count(fmt.Sprintf("%s.spots[%d]", at, i+1), n, 1, len(p.Spots))
@@ -351,11 +367,24 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 	}
 }
 
+func (h *Hit) check(f *faults, at string) {
+	f.add(weapon(at+".weapon", h.Weapon))
+	if h.Skill != nil {
+		f.count(at+".skill", *h.Skill, 0, MaxHitSkill)
+	}
+	if !(h.Draw >= 0 && h.Draw <= 1) {
+		f.bad(at+".draw", "%v is not from 0 to 1", h.Draw)
+	}
+}
+
 // places calls do with every place the file has.
 func (q *Quest) places(do func(at string, p *Place)) {
 	for i := range q.Props {
 		for j := range q.Props[i].Spots {
 			do(fmt.Sprintf("props[%d].spots[%d].place", i+1, j+1), &q.Props[i].Spots[j].Place)
+			if p := q.Props[i].Spots[j].Behind; p != nil {
+				do(fmt.Sprintf("props[%d].spots[%d].behind", i+1, j+1), p)
+			}
 		}
 	}
 	for i := range q.Steps {
@@ -365,12 +394,20 @@ func (q *Quest) places(do func(at string, p *Place)) {
 		}
 		path := func(at string, ps []Place) {
 			for j := range ps {
-				do(fmt.Sprintf("%s.path[%d]", at, j+1), &ps[j])
+				do(fmt.Sprintf("%s[%d]", at, j+1), &ps[j])
+			}
+		}
+		path(at+".look", s.Look)
+		for j, p := range s.People {
+			if p.At != nil {
+				do(fmt.Sprintf("%s.people[%d].at", at, j+1), p.At)
 			}
 		}
 		switch {
 		case s.Go != nil:
 			do(at+".go.to", &s.Go.To)
+			path(at+".go.any", s.Go.Any)
+			path(at+".go.through", s.Go.Through)
 		case s.Carry != nil:
 			do(at+".carry.to", &s.Carry.To)
 		case s.Match != nil:
@@ -379,12 +416,13 @@ func (q *Quest) places(do func(at string, p *Place)) {
 			}
 		case s.Defeat != nil:
 			do(at+".defeat.at", &s.Defeat.At)
+			path(at+".defeat.also", s.Defeat.Also)
 		case s.Protect != nil:
 			do(at+".protect.at", &s.Protect.At)
 		case s.Follow != nil:
-			path(at+".follow", s.Follow.Path)
+			path(at+".follow.path", s.Follow.Path)
 		case s.Chase != nil:
-			path(at+".chase", s.Chase.Path)
+			path(at+".chase.path", s.Chase.Path)
 		}
 	}
 }

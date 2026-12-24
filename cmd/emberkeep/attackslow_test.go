@@ -16,7 +16,7 @@ import (
 // speed comes back when the clip ends.
 func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 	share := fluidity.Tuned().Attack.MoveShare
-	for fam := progress.Type(0); fam < progress.Types; fam++ {
+	for _, fam := range progress.AllBuilt() {
 		w := combat.Of(fam)
 		for n := 0; n <= len(w.Skills); n++ {
 			g := fighter()
@@ -25,6 +25,9 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			g.tick(physics.Input{}) // on the ground
 			g.progress.Character.Weapons[fam].Level = progress.MaxLevel
 			self := n > 0 && w.Skills[n-1].Self
+			if n > progress.BarSlots {
+				g.progress.Character.Loadout[fam] = [progress.BarSlots]uint8{uint8(w.Skills[n-1].Level)} // a fifth skill is put on the bar
+			}
 			if n > 0 && !self {
 				if !g.fight.Aim(n) {
 					t.Fatalf("%s skill %d: not aimed", w.Name, n)
@@ -44,8 +47,12 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			if g.draw.on {
 				g.drawWork(false, 0) // a tap: the Bow's arrow is let go (#341)
 			}
-			if got := g.attackShare(); got != share {
-				t.Errorf("%s skill %d attacking: share %v, want %v", w.Name, n, got, share)
+			want := share
+			if n > 0 && w.Skills[n-1].Held != nil {
+				want = w.Skills[n-1].Held.Walk // a held skill has its own (#469)
+			}
+			if got := g.attackShare(); got != want {
+				t.Errorf("%s skill %d attacking: share %v, want %v", w.Name, n, got, want)
 			}
 			act, _, _, _ := g.anim.Acting()
 			g.pass(act.Length() + 0.05)

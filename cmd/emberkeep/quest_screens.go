@@ -15,6 +15,7 @@ type questScene struct {
 	world  questShown // for this frame
 	faces  questFaces
 	reward figure.Canvas
+	bodies questBodies
 	pieces *setPieces // its things, as a mesh (quest_props.go)
 }
 
@@ -22,6 +23,7 @@ func (q *questScene) unload() {
 	q.faces.unload()
 	q.reward.Unload()
 	q.pieces.unload()
+	q.bodies.unload()
 	unloadQuestPainted()
 }
 
@@ -30,6 +32,7 @@ func (q *questScene) unload() {
 func questKeys(alt, onButton bool) questKey {
 	var k questKey
 	k.more = rl.IsKeyPressed(rl.KeyM)
+	k.hold = rl.IsKeyPressed(rl.KeyU)
 	k.next = !onButton && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter))
 	for i := range int32(6) {
 		if rl.IsKeyPressed(rl.KeyOne+i) || rl.IsKeyPressed(rl.KeyKp1+i) {
@@ -43,7 +46,9 @@ func questKeys(alt, onButton bool) questKey {
 // bubble, a talk or the end of a quest.
 func (s *scene) drawQuests(g *game, cam *flycam.Camera) {
 	s.drawQuestMarks(g, cam)
+	s.drawQuestRings(g, cam)
 	s.drawQuestBubble(g, cam)
+	s.drawQuestPeople(g)
 	if g.talkOpen() {
 		s.drawTalk(g)
 	} else if g.rewardOpen() {

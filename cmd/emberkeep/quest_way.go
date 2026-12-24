@@ -35,13 +35,30 @@ const (
 	keepSide = 340.0
 	keepCrag = 265.0 // the crag's half-width
 	keepRoad = 95.0  // no place on the road is further under the Keep
+
+	// The round towers at the four corners stand outside the hexagon: the
+	// middle of each, and how far it reaches. The Cook and the Stargazer live
+	// in one.
+	towerX, towerZ, towerWide = 118.0, 200.0, 26.0
+	// The Causeway, between the guardians, is at the foot of the road: so
+	// far to a side, from here to there in the south, and so deep.
+	causeSide, causeFrom, causeTo, causeDeep = 40.0, 260.0, 330.0, 112.0
 )
 
-// inKeep says whether a place is inside the Keep's wall.
+// inKeep says whether a place is inside the Keep's wall, or in a corner tower.
 func inKeep(l worldgen.Land, at [3]float64) bool {
 	x, y, z := l.KeepOrigin()
 	dx, dz := math.Abs(at[0]-float64(x)), math.Abs(at[2]-float64(z))
-	return at[1] >= float64(y)-keepUnder && dz <= keepLong+4 && dx <= keepWide-keepSlant*dz
+	return at[1] >= float64(y)-keepUnder &&
+		(dz <= keepLong+4 && dx <= keepWide-keepSlant*dz || math.Hypot(dx-towerX, dz-towerZ) <= towerWide)
+}
+
+// onCauseway says whether a place is on the Causeway, where the statues are:
+// it is not in the Keep, and who comes from behind the crag goes round it.
+func onCauseway(l worldgen.Land, at [3]float64) bool {
+	x, y, z := l.KeepOrigin()
+	dz := at[2] - float64(z)
+	return math.Abs(at[0]-float64(x)) <= causeSide && dz >= causeFrom && dz <= causeTo && at[1] >= float64(y)-causeDeep && !inKeep(l, at)
 }
 
 // keepWay gives the places by which a keeper at a place outside the Keep comes
@@ -69,13 +86,23 @@ func keepWay(l worldgen.Land, from [3]float64) [][3]float64 {
 func questWay(w *world.World, l worldgen.Land, from, to [3]float64) *questPath {
 	_, _, _, _, keep := l.KeepFar()
 	in, goal := inKeep(l, from), inKeep(l, to)
-	if !keep || in == goal {
-		return startPath(w, from, to)
-	}
 	var by [][3]float64
-	if goal {
+	if road, back := onCauseway(l, to), onCauseway(l, from); keep && !in && !goal && road != back {
+		// Round the crag, and not up to the door.
+		if road {
+			by = keepWay(l, from)
+		} else {
+			by = keepWay(l, to)
+		}
+		by = by[:max(0, len(by)-2)]
+	}
+	switch {
+	case !keep || in == goal && len(by) == 0:
+		return startPath(w, from, to)
+	case in == goal:
+	case goal:
 		by = keepWay(l, from)
-	} else {
+	default:
 		by = keepWay(l, to)
 		slices.Reverse(by)
 	}

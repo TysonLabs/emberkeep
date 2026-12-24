@@ -108,7 +108,7 @@ func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Type, why string) {
 		if tw := twistNames(w, on, a.n); tw != "" { // its Twist, with a star (#477)
 			drawStar(k.Scale(), box.X+15, box.Y+76, 7, ui.Gold)
 			k.Label(box.X+28, box.Y+68, fitIn(k, tw, ui.Small, ui.Strong, box.W-36), ui.Small, ui.Strong, ui.Gold)
-			k.Tooltip(box, a.sk.Name+" · "+tw, a.sk.Note)
+			k.Tooltip(box, a.sk.Name+" · "+tw, skillLine(w.Twisted(on), a.n))
 		} else {
 			k.Label(box.X+8, box.Y+68, fitIn(k, a.sk.Note, ui.Small, ui.Plain, box.W-16), ui.Small, ui.Plain, ui.TextDim)
 			k.Tooltip(box, a.sk.Name, a.sk.Note)

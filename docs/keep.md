@@ -1060,6 +1060,8 @@ and the protocol and the save form do not change.
 - **The bell at dawn and dusk.** At 6:00 and 18:00 on the land's clock
   the Spire's bell tolls 6 times, one every 2.5 seconds: the flocks wheel
   1.6 times as wide and 18 blocks higher, then settle over three tolls.
+  From release 2.4 a sock is on it, and it only thuds, until any keeper of the
+  server has done "The Bell That Forgot Its Song" ([Quests](quests.md#order-turns-and-friends)).
 - **Sun shafts in the Great Hall.** By day the sun shines through the
   Great Hall's windows on its side: a beam from each window slants down
   across the hall along the sun's light, bright at the window and fading
@@ -1200,7 +1202,8 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
   - **Lever**: a plain stone door, its lever near it (two under a blue
     banner). Tab at the lever opens the door; Tab again closes it. The
     lever does not close the door while a keeper is inside, in the
-    passage or in the doorway.
+    passage or in the doorway. When two friends pull it within 2 seconds of
+    each other, the second pull does not close it again.
   - **Key**: iron bars with a gold lock. Tab with the right key opens it
     for good; without it, the game says which key opens it.
   - Three doors breathe a draught of mist while they are closed (`mist`).

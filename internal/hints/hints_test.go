@@ -35,7 +35,7 @@ func hinted(b *codex.Book) (out []*codex.Entry) {
 }
 
 // Every mix of docs/storyboards/mixes.md and every Echo of echoes.md is in
-// the data. A mix is in the game only when both its weapons are, and its
+// the data. A mix is in the game only when it and both its weapons are, and its
 // skills must then be real ones: a weapon that arrives with another id for
 // a skill fails here, not by a tile that never shows.
 func TestTheMixesAndEchoes(t *testing.T) {
@@ -52,7 +52,7 @@ func TestTheMixesAndEchoes(t *testing.T) {
 			continue
 		}
 		mixes++
-		built := true
+		built := combat.BuiltMixes().Of(e.ID) != nil
 		for _, h := range []codex.Half{e.Mix.First, e.Mix.Second} {
 			f, ok := progress.TypeByID(h.Weapon)
 			if !ok {
@@ -72,7 +72,7 @@ func TestTheMixesAndEchoes(t *testing.T) {
 			}
 		}
 		if got := Book().Entry(e.ID) != nil; got != built {
-			t.Errorf("%s: in the game %v, its weapons built %v", e.ID, got, built)
+			t.Errorf("%s: in the game %v, it and its weapons built %v", e.ID, got, built)
 		}
 		if built {
 			shown++
@@ -137,7 +137,7 @@ func TestWhatIsSeenOfAMix(t *testing.T) {
 		t.Errorf("no such skill is %q", id)
 	}
 	// No entry's id is a skill's: finding an entry would forget the skill.
-	for f := range progress.Types {
+	for _, f := range progress.AllBuilt() {
 		for n := range combat.Of(f).Skills {
 			if id := SkillID(f, n+1); whole(t).Entry(id) != nil {
 				t.Errorf("%s is an entry and a skill", id)
@@ -162,6 +162,11 @@ func TestTheEchoesAreTheCodexs(t *testing.T) {
 // entry, and its page must say how it is done.
 func TestTheMixesAreTheCodexs(t *testing.T) {
 	built := combat.BuiltMixes()
+	for i, m := range built {
+		if i > 0 && Book().Entry(m.ID).Order <= Book().Entry(built[i-1].ID).Order {
+			t.Errorf("%s is after %s in the game, and before it in the Codex", m.ID, built[i-1].ID)
+		}
+	}
 	for _, m := range built {
 		c := Book().Entry(m.ID)
 		if c == nil || c.Mix == nil || c.Name != m.Name || !reflect.DeepEqual(c.Mix.First, codex.Half(m.First)) || !reflect.DeepEqual(c.Mix.Second, codex.Half(m.Second)) {

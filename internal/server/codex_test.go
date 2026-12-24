@@ -66,8 +66,8 @@ func TestAMixIsFoundByBoth(t *testing.T) {
 	if !s.foundMix(r, nil, "golden_arrow") || s.firsts[0].Who != "Ann, with Bob" {
 		t.Errorf("Cy's: %+v", s.firsts)
 	}
-	// A mix with a weapon that is not built, an Echo, or nothing.
-	for _, id := range []string{"bowling", "sprout_hop", "training_dummy", "nothing"} {
+	// A mix that is in no file, an Echo, or nothing.
+	for _, id := range []string{"a_mix_to_come", "sprout_hop", "training_dummy", "nothing"} {
 		if s.foundMix(p, nil, id) {
 			t.Errorf("%s is a mix found", id)
 		}

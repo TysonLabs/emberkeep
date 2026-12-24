@@ -406,6 +406,9 @@ func drawMaterial(scale, x, y, d float32, c color.RGBA) {
 // charm's ring.
 func (s *scene) drawSlotIcon(slot gear.Slot, r ui.Rect, piece gear.Piece, c color.RGBA) {
 	k := s.hud
+	if piece.Keepsake != "" && drawQuestPainted(k, piece.Keepsake, r.X-2, r.Y-2, r.W+4, 1, 1) {
+		return // a keepsake has a picture of its own (#466)
+	}
 	sc := k.Scale()
 	p := func(fx, fy float32) rl.Vector2 { return rl.NewVector2((r.X+fx*r.W)*sc, (r.Y+fy*r.H)*sc) }
 	box := func(fx, fy, fw, fh float32) {
@@ -414,7 +417,7 @@ func (s *scene) drawSlotIcon(slot gear.Slot, r ui.Rect, piece gear.Piece, c colo
 	switch slot {
 	case gear.Weapon:
 		f, _ := piece.WeaponType()
-		k.Icon(r.X+r.W*0.15, r.Y+r.H*0.15, r.W*0.7, weaponIcon(f), c)
+		drawWeaponIcon(k, r.X+r.W*0.15, r.Y+r.H*0.15, r.W*0.7, f, c)
 	case gear.Head:
 		rl.DrawCircleV(p(0.5, 0.55), 0.3*r.W*sc, c)
 		rl.DrawTriangle(p(0.5, 0.12), p(0.2, 0.5), p(0.8, 0.5), c)

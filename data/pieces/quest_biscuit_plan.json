@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "quest_biscuit_plan",
+  "size": [26, 4, 22],
+  "anchor": [13, 0, 11],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#c48a4a"},
+    {"key": "b", "colour": "#fff4dc"}
+  ],
+  "layers": [
+    ["...aa..aa..aa..aa..aa.....", "..aaaaaaaaaaaaaaaaaaaaaa..", ".aaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaa.......", ".aaaaaaaaaaaaaaaaaa.......", "..aaaaaaaaaaaaaaaaa.......", "...aa..aa..aa..aa........."],
+    ["...aa..aa..aa..aa..aa.....", "..aaaaaaaaaaaaaaaaaaaaaa..", ".aaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaa.......", ".aaaaaaaaaaaaaaaaaa.......", "..aaaaaaaaaaaaaaaaa.......", "...aa..aa..aa..aa........."],
+    ["...aa..aa..aa..aa..aa.....", "..aaaaaaaaaaaaaaaaaaaaaa..", ".aaaaaaaaaaaaaaaaaaaaaaaa.", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaaaa.....", "aaaaaaaaaaaaaaaaaaa.......", ".aaaaaaaaaaaaaaaaaa.......", "..aaaaaaaaaaaaaaaaa.......", "...aa..aa..aa..aa........."],
+    ["..........................", "..........................", "..........................", ".....b......bb......b.....", ".....bbbbbbbbbbbbbbbb.....", ".....b..............b.....", ".....b..b..bb..b....b.....", ".....b..bbbbbbbb....b.....", ".....b..b......b....b.....", ".....b..b..bb..b....b.....", ".....b..b..bb..b....b.....", ".....b..b......b....b.....", ".....b..bbbbbbbb....b.....", ".....b..............b.....", ".....b..............b.....", ".....bbbbbbb..bbbbbbb.....", ".....b.....b..b.....b.....", "..........................", "..........................", "..........................", "..........................", ".........................."]
+  ]
+}

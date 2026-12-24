@@ -1,0 +1,26 @@
+{
+  "$schema_version": 1,
+  "name": "quest_move_thimble",
+  "size": [14, 12, 14],
+  "anchor": [7, 0, 7],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a9b0ba"},
+    {"key": "b", "colour": "#dde2e8"},
+    {"key": "c", "colour": "#7c848f"}
+  ],
+  "layers": [
+    [".....bbbb.....", "...bbbbbbbb...", "..bbbbbbbbbb..", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "..bbbbbbbbbb..", "...bbbbbbbb...", ".....bbbb....."],
+    [".....bbbb.....", "...bbbbbbbb...", "..bbbbbbbbbb..", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", "bbbbbbbbbbbbbb", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", "..bbbbbbbbbb..", "...bbbbbbbb...", ".....bbbb....."],
+    [".....aaaa.....", "...aaaaaaaa...", "..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..aaaaaaaaaa..", "...aaaaaaaa...", ".....aaaa....."],
+    ["......aa......", "...aaaaaaaa...", "..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "aaaaaaaaaaaaaa", "aaaaaaaaaaaaaa", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..aaaaaaaaaa..", "...aaaaaaaa...", "......aa......"],
+    ["..............", "....aaaccc....", "..aaaaaaaaaa..", "..aaaaaaaaaa..", ".aaaaaacccccc.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".caacaacccccc.", ".caacaacaacaa.", ".caacaacaacaa.", "..aacaaccccc..", "..aacaacaaca..", "....caacaa....", ".............."],
+    ["..............", "....aaaaaa....", "...aaaaaaaa...", "..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..aaaaaaaaaa..", "...aaaaaaaa...", "....aaaaaa....", ".............."],
+    ["..............", "....aaaaaa....", "...aaaaaaaa...", "..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..aaaaaaaaaa..", "...aaaaaaaa...", "....aaaaaa....", ".............."],
+    ["..............", "....aaaccc....", "...aaaaaaaa...", "..aaaaaaaaaa..", ".aaaaaacccccc.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".caacaacccccc.", ".caacaacaacaa.", ".caacaacaacaa.", "..aacaaccccc..", "...acaacaac...", "....caacaa....", ".............."],
+    ["..............", ".....aaaa.....", "...aaaaaaaa...", "..aaaaaaaaaa..", "..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..aaaaaaaaaa..", "..aaaaaaaaaa..", "...aaaaaaaa...", ".....aaaa.....", ".............."],
+    ["..............", ".....aaaa.....", "...aaaaaaaa...", "..aaa....aaa..", "..aa......aa..", ".aa........aa.", ".aa........aa.", ".aa........aa.", ".aa........aa.", "..aa......aa..", "..aaa....aaa..", "...aaaaaaaa...", ".....aaaa.....", ".............."],
+    ["..............", "......aa......", "....aaaaaa....", "...aa....aa...", "..aa......aa..", "..a........a..", ".aa........aa.", ".aa........aa.", "..a........a..", "..aa......aa..", "...aa....aa...", "....aaaaaa....", "......aa......", ".............."],
+    ["..............", "......aa......", "....aaaaaa....", "...aa....aa...", "..aa......aa..", "..a........a..", ".aa........aa.", ".aa........aa.", "..a........a..", "..aa......aa..", "...aa....aa...", "....aaaaaa....", "......aa......", ".............."]
+  ]
+}

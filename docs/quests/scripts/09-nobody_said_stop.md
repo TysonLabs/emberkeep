@@ -4,7 +4,7 @@
 |---|---|
 | Id | `nobody_said_stop` |
 | Chapter, giver | The Household Wakes, the Captain |
-| Needs | Quest 6, keeper level 3 |
+| Needs | Quest 7, keeper level 4: with fewer giants awake the note has nobody to go to |
 | Place | The east side of the Hearthyard, the Hall at supper, the Barracks Ward as a scene |
 | Time | 20 minutes |
 | Main activity | Passing a note round, then leading a parade with a drum |
@@ -130,6 +130,8 @@ The Old Keeper reads it for a long time. He looks at the keeper, and gives the n
   cinderhounds, then a brambleback who takes it very seriously. A press off the beat still goes boom, and still brings one. Eight marchers make a parade.
 
 > **The Captain:** Drum, and they will come. Everybody secretly wants to be in a parade.
+After the fifth marcher:
+
 > **Pip:** That one bit me on Monday. Look at it now, it is doing knees!
 
 - **Hint 1:** "Watch the square on the ground. Press when it touches you."
@@ -152,7 +154,8 @@ The Old Keeper reads it for a long time. He looks at the keeper, and gives the n
 - **Objective:** Talk to the Captain.
 
 > **The Captain:** I hand over the drum. And this is the guard log, which must be true.
-> **The Captain:** "Night. Dragon came. Said sorry. Wiped its feet."
+> **The Captain:** "Night. Dragon came."
+> **The Captain:** "Said sorry. Wiped its feet."
 > **You:** "It said sorry?" / "You let it in?"
 > **The Captain** *(said sorry)*: Twice. Once to me, and once to the door.
 > **The Captain** *(let it in)*: It asked if this was a bad time. I said that it was only supper.
@@ -182,6 +185,7 @@ The Old Keeper reads it for a long time. He looks at the keeper, and gives the n
 - **Objective:** See who comes to the table.
 - **What happens:** the Captain marches in, stops at a chair, and does not know how. The Old Keeper pulls the chair out for the Captain.
 
+> **The Captain:** My whistle is yours now. It shows your friends where to go.
 > **The Old Keeper:** You are just in time.
 > **Pip:** He means three hundred years late.
 
@@ -195,7 +199,7 @@ The Captain sits on the front edge, very straight, with a hand on the bread, gua
 - **War Drum**, unlocked for good, with a first one at half your level (at least 1). The letter stays under its cords.
 - **Captain's Whistle** (keepsake): marks a place for your party.
 - **Memory, "A Tick":** *Nobody was in charge. Somebody small signed it anyway.*
-- **Memory, "Said Sorry":** *Dragon came. Said sorry. Wiped its feet.*
+- **Memory, "Said Sorry":** *Dragon came. Said sorry, and wiped its feet.*
 - The Captain has a seat in the Great Hall.
 
 ## For a party

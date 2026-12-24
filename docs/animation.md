@@ -581,9 +581,9 @@ in [the playground](playground.md)).
 
 A starter weapon may have its own idle, run and Ready (#341). They are
 stance files named after the rest: `<rest>-idle.json`, `<rest>-run.json`
-and `<rest>-ready.json`, where the rest is `bow`, `staff`, `censer` or `herb-satchel`
-(`pose.WeaponRests`). `pose.RestFor` gives the rest of the family in hand
-(`bow`, `fire_staff`, `ember_censer`, `herb_satchel`).
+and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
+(`pose.WeaponRests`), or a later weapon's id with dashes, as `herb-satchel`.
+`pose.RestFor` gives the rest of the weapon in hand by its id.
 
 - **Idle**: the body's carry while it stands, in place of the relaxed
   hang of the sword. It loops on the stance's own clock.
@@ -1269,6 +1269,8 @@ in `impact.json` (`lights.most_by_quality`).
 **Adding to the effect data** (for the lanes of #203 to #207). Keep each
 file's shape; add, do not reshape:
 
+- **A later weapon's hits and effects** are its own file,
+  `data/effects/weapons/<id>.json` (#469): [How to build a weapon](weapons.md).
 - **A new area gets its own file** in `data/effects/` (for example
   `lights.json`, `carve.json`, `debris.json`, `breakables.json`), with its
   own `$schema_version`, a strict reader with checks, and one entry in

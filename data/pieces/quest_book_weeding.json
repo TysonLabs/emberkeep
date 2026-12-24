@@ -1,0 +1,38 @@
+{
+  "$schema_version": 1,
+  "name": "quest_book_weeding",
+  "size": [13, 22, 19],
+  "anchor": [6, 0, 9],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#efe0bc"},
+    {"key": "b", "colour": "#5e9440"},
+    {"key": "c", "colour": "#f6d98a"},
+    {"key": "d", "colour": "#d8675a"},
+    {"key": "e", "colour": "#d9a441"}
+  ],
+  "layers": [
+    ["bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "ccccccccccccc", "ccccccccccccc"],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "ccccccccccccc", "ccccccccccccc"],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "....bbbbb...."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "...bb.b.bb..."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "....d.b.d...."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "...dddbddd..."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "....ddedd...."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "...ddeeedd..."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "....ddedd...."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "...ddddddd..."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "....dd.dd...."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "ccccccccccccc", "ccccccccccccc"],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "ccccccccccccc", "ccccccccccccc"],
+    ["bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbaaaaaaaaabb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."],
+    ["bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bb.........bb", "bbbbbbbbbbbbb", "bbbbbbbbbbbbb", "............."]
+  ]
+}

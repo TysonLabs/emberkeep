@@ -1,0 +1,147 @@
+{
+  "$schema_version": 1,
+  "note": "Script: docs/quests/scripts/13-soup_of_the_century.md. The carrot creeps after a keeper who is not looking at it and runs from one who is; the onion and the pepper walk with the keeper once they are won, and all three wait by the pot. The pepper sneezes in an orange circle, then sits dizzy for 3 seconds. Pip passes on what the onion says until it is in the cast. The scene hall_supper is the Great Hall at supper, shared by every quest that fills a seat; its talk belongs inside it.",
+  "id": "soup_of_the_century",
+  "name": "Soup of the Century",
+  "chapter": "odd_jobs",
+  "order": 2,
+  "giver": "cook",
+  "icon": "cauldron_splash",
+  "needs": {"quests": ["polite_weeds"], "level": 3},
+  "props": [
+    {"id": "cook_brazier", "name": "the Cook's cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [-112, 20, 204]}}]},
+    {"id": "carrot", "name": "the carrot", "model": "carrot", "spots": [{"place": {"in": "keep", "at": [-112, 40, 204]}, "does": "creeps_after"}]},
+    {"id": "onion", "name": "the onion", "model": "onion", "spots": [{"place": {"in": "keep", "at": [-108, 20, 201]}}]},
+    {"id": "pepper", "name": "the pepper", "model": "pepper", "spots": [{"place": {"in": "keep", "at": [170, 0, -30]}, "does": "sneezes"}]},
+    {"id": "spoon_hook", "name": "a very large empty hook", "model": "spoon_hook", "spots": [{"place": {"in": "keep", "at": [-100, 28, 194.5]}}]},
+    {"id": "pot_side", "name": "a small ladder and three towels", "model": "pot_side", "spots": [{"place": {"in": "keep", "at": [-112, 20, 199]}}]}
+  ],
+  "talks": [
+    {"id": "smell", "lines": [
+      {"who": "pip", "text": "Can you smell that? It smells like Tuesday."}
+    ]},
+    {"id": "recipe", "lines": [
+      {"who": "cook", "text": "Do not touch it! It has been on for three hundred years, and it needs five more minutes."}
+    ], "choices": [
+      {"id": "what", "text": "What is in it?", "then": "recipe_what"},
+      {"id": "strong", "text": "It smells strong.", "then": "recipe_strong"}
+    ]},
+    {"id": "recipe_what", "lines": [
+      {"who": "cook", "text": "Everything. Also a boot, but only for a week."},
+      {"who": "cook", "text": "I need a carrot, an onion and a pepper. They heard me say so, and left."},
+      {"who": "cook", "text": "If you are sad, have soup. If you have too much soup, get a bigger bowl.", "more": true}
+    ]},
+    {"id": "recipe_strong", "lines": [
+      {"who": "cook", "text": "Thank you! You are standing well back, like an expert."},
+      {"who": "cook", "text": "I need a carrot, an onion and a pepper. They heard me say so, and left."},
+      {"who": "cook", "text": "If you are sad, have soup. If you have too much soup, get a bigger bowl.", "more": true}
+    ]},
+    {"id": "be_boring", "lines": [
+      {"who": "pip", "text": "It runs when you chase it. Try being boring."}
+    ]},
+    {"id": "onion", "lines": [
+      {"who": "onion", "text": "Everybody cries when they meet me!"}
+    ], "choices": [
+      {"id": "happy", "text": "They are happy tears.", "then": "onion_happy"},
+      {"id": "like", "text": "I like onions.", "then": "onion_like"},
+      {"id": "not_crying", "text": "I am not crying. You are.", "then": "onion_not_crying"}
+    ]},
+    {"id": "onion_happy", "lines": [
+      {"who": "onion", "text": "Really? All of them?"}
+    ], "choices": [
+      {"id": "like", "text": "I like onions.", "then": "again_like"},
+      {"id": "not_crying", "text": "I am not crying. You are.", "then": "again_not_crying"}
+    ]},
+    {"id": "onion_like", "lines": [
+      {"who": "onion", "text": "Nobody has ever said that without a burger."}
+    ], "choices": [
+      {"id": "happy", "text": "They are happy tears.", "then": "again_happy"},
+      {"id": "not_crying", "text": "I am not crying. You are.", "then": "again_not_crying"}
+    ]},
+    {"id": "onion_not_crying", "lines": [
+      {"who": "onion", "text": "You have something in your eye. It is me."}
+    ], "choices": [
+      {"id": "happy", "text": "They are happy tears.", "then": "again_happy"},
+      {"id": "like", "text": "I like onions.", "then": "again_like"}
+    ]},
+    {"id": "again_happy", "lines": [
+      {"who": "onion", "text": "Really? All of them?"},
+      {"who": "pip", "text": "I am not sad. I am just leaking."}
+    ]},
+    {"id": "again_like", "lines": [
+      {"who": "onion", "text": "Nobody has ever said that without a burger."},
+      {"who": "pip", "text": "I am not sad. I am just leaking."}
+    ]},
+    {"id": "again_not_crying", "lines": [
+      {"who": "onion", "text": "You have something in your eye. It is me."},
+      {"who": "pip", "text": "I am not sad. I am just leaking."}
+    ]},
+    {"id": "allergic", "lines": [
+      {"who": "pip", "text": "It is allergic to itself. That must be very hard."}
+    ]},
+    {"id": "in_you_go", "lines": [
+      {"who": "cook", "text": "In you go, my darlings! Mind the deep end, there is a potato."}
+    ]},
+    {"id": "taste", "lines": [
+      {"who": "pip", "text": "It is a slightly different brown now. You first."}
+    ], "choices": [
+      {"id": "never_had", "text": "I have never had soup like it.", "then": "taste_never_had"},
+      {"id": "worked_hard", "text": "You worked so hard on this.", "then": "taste_worked_hard"},
+      {"id": "horrible", "text": "It is horrible, and I love you.", "then": "taste_horrible"}
+    ]},
+    {"id": "taste_never_had", "lines": [
+      {"who": "cook", "text": "Nobody has! They all say so, with the same face."},
+      {"who": "cook", "text": "Five more minutes, then."}
+    ]},
+    {"id": "taste_worked_hard", "lines": [
+      {"who": "cook", "text": "I did. Thank you for noticing the work, and not the soup."},
+      {"who": "cook", "text": "Five more minutes, then."}
+    ]},
+    {"id": "taste_horrible", "lines": [
+      {"who": "cook", "text": "That is the first honest thing anybody has said in here! Come and have a hug.", "clip": "laugh"},
+      {"who": "cook", "text": "Five more minutes, then."}
+    ]},
+    {"id": "empty_hook", "lines": [
+      {"who": "cook", "text": "It would be better in my big saucepan. Somebody took it, and left a thank-you note!"}
+    ], "choices": [
+      {"id": "note", "text": "What did the note say?", "then": "empty_hook_note"},
+      {"id": "who", "text": "Who took it?", "then": "empty_hook_who"},
+      {"id": "smith", "text": "The Smith left it out for somebody.", "then": "empty_hook_smith", "if": "until_a_spoon"}
+    ]},
+    {"id": "empty_hook_note", "lines": [
+      {"who": "cook", "text": "\"Thank you. I will wash it.\""},
+      {"who": "cook", "text": "It was burnt at one corner."},
+      {"who": "cook", "text": "Then the fire went low, under my soup! I took a lamp and went to complain to it."},
+      {"who": "cook", "text": "Here, take my throwing axes. They are cleavers, technically."}
+    ]},
+    {"id": "empty_hook_smith", "lines": [
+      {"who": "cook", "text": "The SMITH? Well, somebody is getting the small potatoes tonight."},
+      {"who": "cook", "text": "Then the fire went low, under my soup! I took a lamp and went to complain to it."},
+      {"who": "cook", "text": "Here, take my throwing axes. They are cleavers, technically."}
+    ]},
+    {"id": "empty_hook_who", "lines": [
+      {"who": "cook", "text": "I never found out. They had lovely manners, and very large handwriting."},
+      {"who": "cook", "text": "Then the fire went low, under my soup! I took a lamp and went to complain to it."},
+      {"who": "cook", "text": "Here, take my throwing axes. They are cleavers, technically."}
+    ]},
+    {"id": "supper", "lines": [
+      {"who": "old_keeper", "text": "Is there any bread?"},
+      {"who": "pip", "text": "He means he would like some more."}
+    ]}
+  ],
+  "steps": [
+    {"id": "kitchen", "kind": "use", "objective": "Light the cold brazier in the soup kitchen.", "icon": "brazier_cold", "before": "smell", "hints": {"nudge": "The round tower on the west side. Go in and up one floor.", "show": "Up the stairs, by the big black pot."}, "use": {"prop": "cook_brazier", "count": 1, "wakes": "cook"}},
+    {"id": "three_things", "kind": "talk", "objective": "Talk to the Cook.", "icon": "cook", "hints": {"nudge": "The one in the tall hat, guarding a pot.", "show": "Walk to the Cook and press the key."}, "talk": {"who": "cook", "talk": "recipe"}},
+    {"id": "carrot", "kind": "carry", "objective": "Walk away, and the carrot will follow.", "icon": "carrot_running", "marker": {"in": "keep", "at": [-112, 40, 204]}, "before": "be_boring", "hints": {"nudge": "Turn round. Do not look at it!", "show": "Walk down to the pot. It is right behind you."}, "carry": {"prop": "carrot", "count": 1, "to": {"in": "keep", "at": [-110, 20, 199]}}},
+    {"id": "onion", "kind": "choose", "objective": "Cheer up the crying onion.", "icon": "onion_crying", "hints": {"nudge": "It only wants somebody to be nice.", "show": "Say you like onions! Click any answer."}, "people": [{"who": "onion", "at": {"in": "keep", "at": [148, 0, 98]}}], "choose": {"who": "onion", "talk": "onion"}},
+    {"id": "pepper", "kind": "chase", "objective": "Grab the pepper after it sneezes.", "icon": "pepper_sneeze", "before": "allergic", "people": [{"who": "onion", "follows": true}], "hints": {"nudge": "Stand back and wait for the choo. Then run!", "show": "It is dizzy. Grab it now!"}, "chase": {"prop": "pepper", "path": [{"in": "keep", "at": [170, 0, -30]}, {"in": "keep", "at": [164, 0, -36]}, {"in": "keep", "at": [160, 0, -20]}, {"in": "keep", "at": [172, 0, -40]}, {"in": "keep", "at": [176, 0, -24]}], "catches": 1}},
+    {"id": "in_they_go", "kind": "match", "objective": "Help all 3 into the big pot.", "icon": "cauldron_splash", "after": "in_you_go", "hints": {"nudge": "Go to the ladder by the pot.", "show": "Press the key at the ladder, three times."}, "match": {"pairs": [{"prop": "carrot", "to": {"in": "keep", "at": [-110, 20, 199]}}, {"prop": "onion", "to": {"in": "keep", "at": [-110, 20, 199]}}, {"prop": "pepper", "to": {"in": "keep", "at": [-110, 20, 199]}}]}},
+    {"id": "taste", "kind": "choose", "objective": "Taste the soup, and be kind.", "icon": "spoon_soup", "marker": {"in": "keep", "at": [-110, 20, 199]}, "own": true, "hints": {"nudge": "Any answer. Smile with your whole face.", "show": "Say you never had soup like it. That is true!"}, "choose": {"who": "cook", "talk": "taste"}},
+    {"id": "empty_hook", "kind": "talk", "objective": "Talk to the Cook.", "icon": "saucepan_missing", "hints": {"nudge": "The Cook is looking at that empty hook again.", "show": "Walk to the Cook and press the key."}, "talk": {"who": "cook", "talk": "empty_hook"}},
+    {"id": "supper", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "supper", "hints": {"nudge": "Quick, hide the bowls!", "show": "It plays by itself. Just watch."}, "scene": {"id": "hall_supper"}}
+  ],
+  "rewards": {"xp": 400, "weapon": "throwing_axes", "seats": ["cook"]},
+  "memories": [
+    {"id": "i_will_wash_it", "name": "I Will Wash It", "text": "Somebody borrowed the big saucepan. They left a note, and one burnt corner."}
+  ]
+}

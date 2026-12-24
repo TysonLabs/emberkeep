@@ -164,8 +164,8 @@ func WriteBeats(f BeatsFile) []byte {
 }
 
 // WeaponNames are the weapons that may have a shape of light, by family
-// id. A new weapon goes at the end.
-var WeaponNames = []string{"sword_shield", "bow", "fire_staff", "ember_censer", "herb_satchel"}
+// id. A later weapon's is in its own effects file.
+var WeaponNames = []string{"sword_shield", "bow", "fire_staff", "ember_censer"}
 
 func (f *BeatsFile) check() error {
 	var problems []string

@@ -1,0 +1,42 @@
+{
+  "$schema_version": 1,
+  "name": "quest_fell_fountain",
+  "size": [26, 26, 4],
+  "anchor": [13, 13, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#232b4a"},
+    {"key": "c", "colour": "#9c9992"},
+    {"key": "d", "colour": "#a6dcea"},
+    {"key": "e", "colour": "#4f9cc0"}
+  ],
+  "layers": [
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..........................", ".........................."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..........................", ".........................."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".........................."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".....cccccccccccccccc....."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".....cccccccccccccccc....."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...cceeeeddeeeeddeeeecc..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...cceeeeddeeeeddeeeecc..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...cccccccccccccccccccc..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...cccccccccccccccccccc..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...........cccc..........."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...........cccc..........."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...dd..cccccccccccc..dd..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...dd..cccccccccccc..dd..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...dd......cccc......dd..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...dd......cccc......dd..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".........eeddddee........."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".........eeddddee........."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...dd....dddddddd....dd..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", "...dd....dddddddd....dd..."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".....dd..dd....dd..dd....."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".....dd..dd....dd..dd....."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".......dd........dd......."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".......dd........dd......."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..bbbbbbbbbbbbbbbbbbbbbb..", ".........................."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..........................", ".........................."],
+    ["aaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaa", "..........................", ".........................."]
+  ]
+}

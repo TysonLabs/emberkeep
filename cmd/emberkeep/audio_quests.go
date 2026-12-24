@@ -89,6 +89,8 @@ func (d *director) questHears(g *game, e proto.Event) {
 				d.cue("quests.giant_wakes", up(e.Pos, 3))
 			}
 		}
+	case proto.QuestTold:
+		d.toldHeard(g, e) // quest_told.go
 	case proto.CharmUsed:
 		d.charmed(g, e)
 	}
@@ -200,8 +202,8 @@ func leadsTo(g *game) (out []string) {
 
 // bubbleNow names the small bubble that shows, or gives "".
 func bubbleNow(g *game) string {
-	if b := g.quests.bubbles; len(b) > 0 && !g.questModal() && !g.busy() {
-		return b[0].who + " " + strings.Join(b[0].lines[len(b[0].lines)-1:], "")
+	if b := g.quests.bubbles; len(b) > 0 && !g.questModal() && !g.busy() && !b[0].waiting() {
+		return b[0].speaker() + " " + strings.Join(b[0].lines[len(b[0].lines)-1:], "")
 	}
 	return ""
 }

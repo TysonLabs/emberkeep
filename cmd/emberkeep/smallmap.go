@@ -129,6 +129,7 @@ func (s *scene) drawSmallMap(g *game, dt float64) {
 			rl.DrawCircleV(rl.NewVector2(px*sc, py*sc), smallDot*sc, ui.Cream)
 		}
 	}
+	s.drawMapDoors(g, pic)  // quest_lasting.go
 	s.drawQuestStar(g, pic) // #464
 	sin, cos := math.Sincos(g.turned)
 	smallPointer(sc, pic.X+pic.W/2, pic.Y+pic.H/2, float32(cos), float32(sin), smallArrow, ui.Gold)

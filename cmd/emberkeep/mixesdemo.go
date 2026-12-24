@@ -62,10 +62,17 @@ func showMix(g *game, name string, now float64, at, chest func(d, right float64)
 	case "rolling_fire":
 		spot.At, spot.Yaw, spot.Radius, spot.Length, spot.Width, spot.Thick = at(3, -6), yaw+0.5, 0, 16, 2, 1.5
 		es = append(es, spot)
-	case "one_keeper_band":
+	case "one_keeper_band", "the_long_slide":
 		spot.At, spot.Yaw, spot.Length, spot.Width = at(2, 0), yaw, 8, 3
 		es = append(es, spot)
+	case "rocket_boot":
+		shot.Family, shot.Skill, shot.Speed, shot.Range = progress.Crossbow, 3, 22, 28 // #469
+		es = append(es, shot)
 	case "warm_blanket":
+	case "bowling", "the_giant_snowball", "the_ghost_parade", "ding_a_zap", "little_thundercloud":
+		stageLater(g, spot, now, yaw, at) // mixes_later.go
+	case "the_garden_fence", "room_service", "tucked_in":
+		stageHerb(g, spot, now, yaw, at) // mixes_herb.go
 	default:
 		spot.Radius = combat.BuiltMixes().Of(id).Burst.Radius
 		es = append(es, spot)

@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "the_garden_fence",
+      "name": "The Garden Fence",
+      "icon": "flame",
+      "chips": ["Spear", "Herb Satchel"],
+      "summary": "Mind the flowers. They mind you.",
+      "body": "Use Vine Hug on the fence of Hold the Line. The spears flower, and whoever bumps them gets a hug.",
+      "mix": {"first": {"weapon": "spear", "skills": ["hold_the_line"]}, "second": {"weapon": "herb_satchel", "skills": ["vine_hug"]}},
+      "unlock": {"type": "find_mix", "target": "the_garden_fence"},
+      "locked_hint": "Plant some spears. Now, who does the garden?",
+      "order": 12
+    }
+  ]
+}

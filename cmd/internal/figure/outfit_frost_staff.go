@@ -20,10 +20,13 @@ func inHex(x, y, r float64) bool {
 }
 
 // flake is a snowflake standing up, r voxels from its middle to a point:
-// six white arms, each with two pairs of barbs, on a thin plate of deeper
-// ice, with a white rim.
+// six pale arms on a thin plate of deeper ice, with a rim. A great one has a
+// pair of barbs on each arm; on a small one they would run together. Its ice
+// glows softly, brightest along the arms and dimmer inside, so that its
+// drawing shows by day, at night and from the side.
 func (s *sculpture) flake(cx, cy int, r float64) {
-	ice, pane := glow(255, 255, 255), rgb(126, 196, 174)
+	ice, pane := glow(236, 250, 244), rgb(84, 148, 130)
+	rime, core := dimmed(ice, 0.84), dimmed(ice, 0.6)
 	n := int(math.Ceil(r))
 	for x := -n; x <= n; x++ {
 		for y := -n; y <= n; y++ {
@@ -31,19 +34,24 @@ func (s *sculpture) flake(cx, cy int, r float64) {
 			if !inHex(fx, fy, r) {
 				continue
 			}
-			white := !inHex(fx, fy, r-1.6)
+			rim, drawn := !inHex(fx, fy, r-1.6), false
 			for q := 30; q < 390; q += 60 {
 				si, co := math.Sincos(float64(q) * math.Pi / 180)
 				u, v := fx*co+fy*si, math.Abs(-fx*si+fy*co)
 				arm := u > 0 && v < 1.05
-				barb := u > 0 && v < r*0.26 && math.Abs(u-v-r*0.42) < 0.75
-				white = white || arm || barb
+				barb := r > 10 && u > 0 && v < r*0.26 && math.Abs(u-v-r*0.42) < 0.75
+				drawn = drawn || arm || barb
 			}
-			if white {
-				s.box(cx+x, cy+y, -1, cx+x+1, cy+y+1, 2, ice)
-			} else {
+			if !rim && !drawn {
 				s.set(cx+x, cy+y, 0, pane)
+				continue
 			}
+			face := ice
+			if rim {
+				face = rime
+			}
+			s.box(cx+x, cy+y, -1, cx+x+1, cy+y+1, 2, face)
+			s.set(cx+x, cy+y, 0, core)
 		}
 	}
 }

@@ -1,0 +1,29 @@
+{
+  "$schema_version": 1,
+  "name": "quest_candle_bell",
+  "size": [18, 12, 19],
+  "anchor": [9, 0, 9],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#d9a441"},
+    {"key": "b", "colour": "#a8782a"},
+    {"key": "c", "colour": "#9f88c0"},
+    {"key": "d", "colour": "#fff4dc"},
+    {"key": "e", "colour": "#f6d98a"},
+    {"key": "f", "colour": "#2a2230"}
+  ],
+  "layers": [
+    ["..................", "..................", ".....aaaaaaaa.....", "....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa...", "....aaaaaaaaaa....", ".....aaaaaaaa.....", "..aaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaaa."],
+    ["..................", ".....aaaaaaaa.....", "....aaaaaaaaaa....", "...aaaaaaaaaaaa...", "..aaaaaaaaaaaaaa..", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", ".aaaaaaaaaaaaaaaa.", "..aaaaaaaaaaaaaa..", "...aaaaaaaaaaaa...", "....aaaaaaaaaa....", "...ddddddddddddd..", "...ddddddddddddd..", ".................."],
+    [".....aaaaaaaa.....", "...aaabbbbbbaaa...", "..aabbbbbbbbbbaa..", ".aabbbbbbbbbbbbaa.", ".abbbbbbbbbbbbbba.", "aabbbbbbbbbbbbbbaa", "abbbbbbbbbbbbbbbba", "abbbbbbbbbbbbbbbba", "abbbbbbbbbbbbbbbba", "abbbbbbbbbbbbbbbba", "abbbbbbbbbbbbbbbba", "abbbbbbbbbbbbbbbba", "aabbbbbbbbbbbbbbaa", ".abbbbbbbbbbbbbba.", ".aabbbbbbbbbbbbaa.", "..aabbbbbbbbbbaa..", "...ddddddddddddd..", "...ddddddddddddd..", ".........f........"],
+    [".....aaaaaaaa.....", "...aaabbbbbbaaa...", "..aabbbbbbbbbbaa..", ".aabbbbbbbbbbbbaa.", ".abbbbccccccbbbba.", "aabbbccccccccbbbaa", "abbbbccccccccbbbba", "abbbbccccccccbbbba", "abbbbccccccccbbbba", "abbbbccccccccbbbba", "abbbbccccccccbbbba", "abbbbbccccccbbbbba", "aabbbbbbbbbbbbbbaa", ".abbbbbbbbbbbbbba.", ".aabbbbbbbbbbbbaa.", "..aabbbbbbbbbbaa..", "...ddddddddddddd..", "...ddddddddddddd..", ".....bbbbbbbbb...."],
+    ["..................", "..................", "..................", "..................", "......cccccc......", ".....cccccccc.....", ".....cccccccc.....", ".....cccccccc.....", "....ccccccccc.....", "....ccccccccc.....", ".....cccccccc.....", "......cccccc......", "..................", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", "......aaaaaaa....."],
+    ["..................", "..................", "..................", "..................", "......cccccc......", ".....cccccccc.....", ".....cccccccc.....", ".....cccccccc.....", "....ccccccccc.....", "....ccccccccc.....", ".....cccccccc.....", "......ccccccc.....", "...........cc.....", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", "......aeaaaaa....."],
+    ["..................", "..................", "..................", "..................", "......cccccc......", ".....cccccccc.....", ".....cccccccc.....", ".....cccccccc.....", "....ccccccccc.....", "....ccccccccc.....", ".....cccccccc.....", "......ccccccc.....", "...........cc.....", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", ".......aeaaa......"],
+    ["..................", "..................", "..................", "..................", "......cccccc......", ".....cccccccc.....", ".....cccccccc.....", ".....cccccccc.....", "....ccccccccc.....", "....ccccccccc.....", ".....cccccccc.....", "......ccccccc.....", "...........cc.....", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", ".......aeaaa......"],
+    ["..................", "..................", "..................", "..................", "......cccccc......", ".....ccddddcc.....", ".....cddddddc.....", ".....cddddddc.....", "....ccddddddc.....", "....ccddddddc.....", ".....ccddddcc.....", "......cccccc......", "..................", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", ".......aeaaa......"],
+    ["..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", ".........f........", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", "........aaa......."],
+    ["..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", ".........f........", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", ".........a........"],
+    ["..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "..................", "...ddddddddddddd..", "...ddddddddddddd..", ".................."]
+  ]
+}

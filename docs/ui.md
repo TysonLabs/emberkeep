@@ -107,7 +107,7 @@ change here, in one place.
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
 | `pillText` | 15 px | The words and keys of the fighting bar's mode pill |
-| `slotName` | 16 px | The name under a fighting bar slot |
+| `slotName` | 16 px | The name under a fighting bar slot. One too wide for its slot takes two lines of `small` |
 | `slotKey` | 19 px | The key on a fighting bar slot's key cap |
 | `waitTime` | 33 px | The seconds of a wait, over a fighting bar slot |
 | `healthText` | 21 px | The player's health, "n / most" |
@@ -371,6 +371,15 @@ Build order, as given:
   shake: its edge turns `danger` for the 150 ms. No text is shown.
   Pressing the skill that is aimed still puts it away. The press
   sounds `menus.refuse`, a soft double knock.
+- **A name never runs into its neighbour's.** The slots are 72 units apart. A
+  skill's name wider than that ("Straight Through") takes two lines of
+  `small`, whole (`ui.NameLines`).
+- **A second press that is open shows.** While a skill may be pressed again
+  (One Brick Short's last brick) its slot has a gold edge and glow, a gold
+  name and a small gold 2 in its corner. Nothing moves, so it is the same with
+  reduced motion.
+- **A slot's tooltip is its Twist's line** when the skill has a Twist or its
+  mastery, for the skill's own line may not hold for it.
 
 **Build mode aim and preview** (#280, design decisions approved by Tyson
 on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
@@ -1621,7 +1630,9 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   dimmed. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
   a gold "Pick one!" pill while a Twist or the mastery waits; a click
-  shows that weapon at the right (the one in hand at first). ABILITIES
+  shows that weapon at the right (the one in hand at first). With a fifth weapon
+  (#469) the cards are rows: picture, name, "Lv n" and a gold dot for a pick that
+  waits. ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
@@ -1740,17 +1751,21 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
   while fighting!" (a Sparring run). At the left, YOUR WEAPONS ("4 of 16
   found"): a row for each family and a cell for each of its four types,
-  built or planned (#466). A type the keeper has shows its shape in gold
-  with "Lv 6" or "In hand"; one they have not is **the same shape, dark**,
-  with a padlock (`weaponShapes`: thick strokes, no letters, so it reads at
-  any size). A click chooses a cell (gold edge). At the right, the type
-  chosen: its shape, its name in the gold title face, its tag ("Guard &
+  built or planned (#466). A type the keeper has shows the picture of the
+  weapon as it is built (`art/weapon_<id>_48.png`, and the quests' pictures of
+  the first four), with "Lv 6" or "In hand"; one they have not is **the same
+  picture, dark**, with a padlock. A child who cannot read chooses by it. The
+  small icons beside a name elsewhere are `weaponShapes`: the same weapons in
+  thick strokes of one colour. A click chooses a cell (gold edge). At the right, the type
+  chosen: its picture, its name in the gold title face, its tag ("Guard &
   Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid Range", "Ranged
   Wave & Heal"), "Weapon Level n" with a gold bar and its XP, its two skills
   in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
   "Holding" (gold outline) for the one in hand. A locked one has "Not yours
   yet" and "Quest: " with the name of the quest that gives it, or "Its quest
-  is still to come!". Its name is not told: finding it is the quest's. Hold
+  is still to come!". Its name is not told: finding it is the quest's. In the
+  training grounds a locked one that is built has **Try it here!** (Positive), or
+  "Trying it out!" (gold outline) while it is lent (#469). Hold
   it asks the server (SetWeapon); its Progress puts it in hand, and the best
   weapon of that type in the pack is held. Foot: "U / ESC Close · Quests give
   you new weapons · Level each one up on its own!".
@@ -1793,6 +1808,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
+- **Pictures of keepsakes**: each has its own, 48 × 48, on its card, in the slot it is worn in
+  and at the end of its quest (`-menu inventory-keepsakes` shows them).
 - **Keepsakes** (`charms.go`, #466; the data is in
   [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
   does in place of what it gives. Break Down does not list them. A charm that
@@ -1826,6 +1843,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   dark panel with three leaves, the lit ones gold with a cream vein, and "One
   more dodge!" or "Now win!". Over the keeper's head in third person, at the
   top of the view in first. The new leaf pops; not with Reduced motion.
+  While a quest step is followed the leaves have no words, outside Sparring and dungeons: the objective says what to do.
 - **Join in**: while a friend near has just started an Echo, a notice under
   the middle of the view: "Bo does Mud Pie! [Y] Join in". An Echo's word
   ("Splat!") shows over each head for a second from its funny moment.
@@ -2223,6 +2241,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   one is ready, its giver has the gold star, on the small map too, with the
   trail to them, and the objective's place has a soft line with a plain edge:
   "Pip has a lesson for you.", or "Pip needs your help." after the lessons.
+  While the one who needs help still sleeps Pip has the star, and the line is
+  "Pip knows who needs your help."
   It is not there for a quest put aside, nor for lessons a keeper knows.
 - **The objective line** is at the top left while a quest is followed, one
   and never more: the step's picture, its words (8 at most) and its count,
@@ -2237,7 +2257,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the next stair or door, with the picture of feet, and a **trail** of 26
   gold embers lies on the ground along the way. The way is found over the
   blocks a keeper can walk, a few of them a frame (`quest_path.go`). Into the
-  Keep it goes by the foot of the road and the front door (`quest_way.go`), so
+  Keep it goes by the foot of the road and the front door (`quest_way.go`), to
+  a corner tower too, and to the Causeway it goes round the crag, so
   it leads there from every keeper's land. Where no way is found there are no
   lights: only the pin over the place. The pin is over the head of the one
   the step is about.
@@ -2248,8 +2269,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   name, beside the objective (`quest_hand.go`).
 - **Tab** beside a thing or a person of the quest does what the prompt says:
   "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
-  "Help The Cook" for one who has a quest that is ready ("Wake" while they
-  sleep). It goes before the hearth and the Guide there. What is carried needs
+  "Help The Cook" beside one who has a quest that is ready: the Cook, or Pip while
+  the Cook sleeps. It goes before the hearth and the Guide there. What is carried needs
   no key: beside its place it is there.
 - **A talk** is a panel at the foot of the screen: the face of the one who
   talks, drawn from their figure, their name, and one line of words at a
@@ -2258,6 +2279,13 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   key. The mouse is free while it is open, and the next click after it is not
   a blow. Everyone reads at their own speed: nobody else waits. A talk that
   opens in a fight waits until the fight is over.
+- **In a talk** (`quest_people.go`): a pause shows gold dots in place of the words
+  and no buttons, and Enter goes on. "from far off" stands beside the name of one who
+  calls from the other end of the Keep. A small picture may show at the right
+  edge for 4 seconds with a sound from far away. After hint 2 the first answer
+  has a bright frame. In a party what each friend answered is a row of chips at
+  the top of the screen, with your own, until 8 seconds after the last. A step
+  may turn the camera up to a face and back.
 - **Small talk** and hints (nudge, show) are a small caption with a face over
   the action bar. It takes no key and goes by itself.
 - **The quest book** is the row Quests of the Game Guide, with three pages.
@@ -2275,14 +2303,24 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   - *The Great Hall:* a seat and a brazier for each giant. The seat has their
     face when they are home, and the flame grows with their Memories.
 - **"Quest done!"** comes when the talk is over and nobody fights: the
-  weapon, or a picture of what was given, turns slowly in a light, with its name and
+  weapon (the Twin Daggers as a pair), or a picture of what was given, turns slowly in a light, with its name and
   what it does, the XP and Ember Essence, the new Memories, and who came to
-  the Great Hall. "Hooray!" (Enter) closes it. The first talk of the quest
+  the Great Hall. **Each thing given has a page of its own**: the weapon, then the
+  keepsake, by its own picture, with "Press I after this, and wear it!", then what is there for good.
+  "And there is more!" goes on, and "Hooray!" (Enter) closes the last. On a weapon's
+  page "Hold it now" (`U`) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the
   keeper's own hearth from then on. A small one hangs over the party's cards,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
+- **Steps in any order** (`quest_group.go`) show under the objective, a line each with
+  its picture. `Tab` serves the things and the talks of all of them, and each has its tick as it is done.
+- **What everybody is told** (`quest_told.go`): as a party gives the Spire's bell its song back, every keeper reads
+  one line and hears the bell, and a ring of gold light goes out over the Keep for those on the land. Until then the bell
+  only thuds at dawn and dusk, once the game offers that quest.
+- **The other lasting things** (`quest_lasting.go`): the bells and the star map by the hearth, the shadows at the lamplighter's window, the family
+  in the yard, the wind on the Causeway, and gold keyholes on the small map ([Quests](quests.md#what-a-quest-gives-for-good)).
 - **The Old Keeper comes** at the end of lesson 5 as he does to a party
   ([The party's lantern](#the-partys-lantern)): the lantern shows on the
   screen and each job lights a pane, `G` is held beside the old lantern, and he
@@ -2292,7 +2330,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   Very Polite Weeds: the
   gold mark is on the empty place, the Gardener rises there in the same light
   and then sits down.
-  The three candles of the script are not built.
+  The three candles of the script are not built. At `hall_supper` it is so for every giant.
 - **The Great Hall in the world** fills up: each giant a keeper helped sits
   there from then on, with a brazier whose flame grows with their Memories.
   It is each keeper's own hall: a friend sees theirs. The seats are found in
@@ -2304,8 +2342,20 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
-  `carried` or `pin`. They use quests made for the pictures
-  (`quest_demo.go`), not the game's.
+  `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting` or
+  `told`. `weapon` and `keepsake` are the first and the second page of the end of
+  the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
+  and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
+  `-quest-looks QUEST` every thing of a quest (`quest_demo_steps.go`). `pause`
+  to `glow` use the game's own quests, the others quests made for the pictures
+  (`quest_demo.go`).
+- **Things that want more than one press** (`quest_keys.go`,
+  `quest_marks_ring.go`; [Quests](quests.md#the-key)): a cream ring closes on
+  the thing and is gold and thicker while a press counts; a dark ring fills
+  with gold while the key is held, and the prompt says "(hold)"; the mirrors'
+  ray is cream. A picture to look at (`picture`) hangs under the objective.
+  With reduced motion the rings stay, as they are the rule of the step, and
+  wrong things do not shake.
 
 ### Dungeons
 

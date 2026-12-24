@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -123,6 +124,10 @@ func validate(dir string) validation {
 		return err
 	})
 	v.folder(read, "codex", func(files fs.FS) []error {
+		pages, _ := fs.Glob(files, "codex/*/*.json") // read with them (#469)
+		for _, n := range pages {
+			read[n] = true
+		}
 		_, errs := codex.Load(files, "codex")
 		return errs
 	})
@@ -140,20 +145,27 @@ func validate(dir string) validation {
 		}
 		return err
 	})
-	weapons := combat.BuiltWeapons()
-	v.file(read, combat.WeaponsFile, func(path string, b []byte) error {
-		w, err := combat.ReadWeapons(path, b)
-		if err == nil {
-			weapons = w
-			if err = combat.CheckLevels(w, tuning); err != nil {
-				err = fmt.Errorf("%s: %w", path, err)
+	// A folder's weapons and mixes are one file each (#469): the mixes are
+	// checked against the folder's weapons, and the game's own for the rest.
+	weapons := maps.Clone(combat.BuiltWeapons())
+	v.folder(read, combat.WeaponsDir, func(files fs.FS) []error {
+		got, errs := combat.ReadWeapons(files)
+		maps.Copy(weapons, got)
+		for f := range progress.Types {
+			if w := got[f]; w != nil {
+				if err := combat.CheckLevels(map[progress.Type]*combat.Weapon{f: w}, tuning); err != nil {
+					errs = append(errs, fmt.Errorf("%s: %w", combat.WeaponFile(f), err))
+				}
 			}
 		}
-		return err
+		if err := combat.CheckIDs(weapons); err != nil {
+			errs = append(errs, err)
+		}
+		return errs
 	})
-	v.file(read, combat.MixesFile, func(path string, b []byte) error {
-		_, err := combat.ReadMixes(path, b, weapons) // #484
-		return err
+	v.folder(read, combat.MixesDir, func(files fs.FS) []error {
+		_, errs := combat.ReadMixes(files, weapons) // #484
+		return errs
 	})
 	var gearTuning *gearfile.Tuning
 	v.file(read, gearfile.File, func(path string, b []byte) error {
