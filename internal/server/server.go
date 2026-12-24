@@ -169,6 +169,8 @@ type player struct {
 	wardFrom, wardUntil   float64
 	parts                 keeperParts // the shared skill parts' (#480, parts.go)
 
+	echo echoes // the Echoes (#486, echoes.go)
+
 	// party is their party (party.go, #326), or nil for none.
 	party *party
 
@@ -465,6 +467,7 @@ func (s *Server) Leave(who int) {
 	s.dropOwn(p)
 	s.leaveWard(p) // #443
 	p.charm = proto.CharmUsed{}
+	p.echo = echoes{}
 	s.unwatch(p)
 	s.leaveRun(p)    // after p.here: they are told nothing more
 	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
@@ -557,6 +560,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Roll:
 		s.roll(p)
+		return 0
+	case proto.Emote:
+		s.emote(p, r)
 		return 0
 	case proto.Motion:
 		s.motion(p, r)

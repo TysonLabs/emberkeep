@@ -1,0 +1,71 @@
+{
+  "$schema_version": 1,
+  "note": "Echoes (#486): the funny, harmless copies of the creatures' moves that a keeper learns by dodging a creature's move three times and winning. An Echo is flavour, never power: nothing here can harm, heal, push or carry. 'creature' is the kind it is learned from (data/dungeons), and seedling is learned on the Nature Elemental's moves while a seedling stands within seedling_blocks. 'clip' is its movement (data/animation), which is also how long it lasts; 'pop_ms' is the moment its small thing happens, and its word is said. A friend within reach_blocks may join in for join_seconds, learned or not; all of them start together on the next beat, each wave_ms after the one before. What an Echo leaves on the ground fades in fade_seconds. docs/echoes.md has the format.",
+  "reach_blocks": 8,
+  "join_seconds": 3,
+  "again_seconds": 0.5,
+  "fade_seconds": 5,
+  "seedling_blocks": 6,
+  "echoes": [
+    {
+      "id": "sprout_hop", "name": "Sprout Hop", "creature": "sproutling", "clip": "echo-sprout-hop",
+      "does": "Squash, pop up, wobble. A sprout grows on your hat!",
+      "hint": "It sits down before it jumps. Step away three times, win, and copy it!",
+      "word": "Boing!", "pop_ms": 1050, "beat_ms": 500, "wave_ms": 220
+    },
+    {
+      "id": "puppy_pounce", "name": "Puppy Pounce", "creature": "cinderhound", "clip": "echo-puppy-pounce",
+      "does": "Paws down, bottom up, and wag a tail of light.",
+      "hint": "When its tummy touches the floor, step to the side.",
+      "word": "Woof!", "pop_ms": 1500, "beat_ms": 500, "wave_ms": 0
+    },
+    {
+      "id": "mud_pie", "name": "Mud Pie", "creature": "mire_newt", "clip": "echo-mud-pie",
+      "does": "Throw mud straight up. It lands on your own hat.",
+      "hint": "It looks up before it throws. You should look up too.",
+      "word": "Splat!", "pop_ms": 1500, "beat_ms": 500, "wave_ms": 0
+    },
+    {
+      "id": "ptoo", "name": "Ptoo!", "creature": "bloom_spitter", "clip": "echo-ptoo",
+      "does": "Lean back, spit a melon seed, and grow a flower.",
+      "hint": "It leans back, back, back… now move!",
+      "word": "Ptoo!", "pop_ms": 1400, "beat_ms": 500, "wave_ms": 150
+    },
+    {
+      "id": "roly_poly", "name": "Roly-Poly", "creature": "brambleback", "clip": "echo-roly-poly",
+      "does": "Roll over once, then paddle on your back.",
+      "hint": "It tucks in its head. Do not stand in front of a ball.",
+      "word": "Oops!", "pop_ms": 1100, "beat_ms": 500, "wave_ms": 350
+    },
+    {
+      "id": "grow_up", "name": "Grow Up", "creature": "seedling", "clip": "echo-grow-up",
+      "does": "Curl up small, then stretch up on your toes.",
+      "hint": "Be near a little one while the big one is cross.",
+      "word": "Ta-da!", "pop_ms": 2500, "beat_ms": 500, "wave_ms": 0
+    },
+    {
+      "id": "watering_time", "name": "Watering Time", "creature": "drowned_gardener", "clip": "echo-watering-time",
+      "does": "Water your own head. Flowers come up round your boots.",
+      "hint": "Up goes the can. Where is it dry?",
+      "word": "Glug!", "pop_ms": 900, "beat_ms": 500, "wave_ms": 0
+    },
+    {
+      "id": "petal_twirl", "name": "Petal Twirl", "creature": "bloomwarden", "clip": "echo-petal-twirl",
+      "does": "Spin on one toe in a skirt of petals.",
+      "hint": "The safest place is very, very close.",
+      "word": "Whee!", "pop_ms": 700, "beat_ms": 500, "wave_ms": 0
+    },
+    {
+      "id": "granny_hug", "name": "Granny Hug", "creature": "old_rootmother", "clip": "echo-granny-hug",
+      "does": "Long arms of light wrap round a friend.",
+      "hint": "Her arms are long, but they cannot reach behind her.",
+      "word": "Aww!", "pop_ms": 1500, "beat_ms": 500, "wave_ms": 0
+    },
+    {
+      "id": "grumpy_stomp", "name": "Grumpy Stomp", "creature": "nature_elemental", "clip": "echo-grumpy-stomp",
+      "does": "Arms up, grumpy face, stomp. One daisy pops out.",
+      "hint": "It is only grumpy. Watch its arms go up.",
+      "word": "Pop!", "pop_ms": 2100, "beat_ms": 500, "wave_ms": 0
+    }
+  ]
+}
