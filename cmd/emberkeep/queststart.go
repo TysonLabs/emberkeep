@@ -87,3 +87,32 @@ func placeLine(l worldgen.Land, realm int, pos [3]float64) string {
 	}
 	return ""
 }
+
+// questSceneWait is how long a picture waits for the set piece its step is
+// in, in seconds.
+const questSceneWait = 20.0
+
+// questSceneComes says whether a picture of a step in a set piece must still
+// wait (#467): it reads the talk before the step to its end, and puts the
+// keeper on the way in. drawn says that the world is.
+func (g *game) questSceneComes(drawn bool) (waits bool, err error) {
+	q := g.questBook().Quest(startQuest)
+	if q == nil || g.at.realm == proto.Scene || q.SceneOf(startQuestStep-1) == "" {
+		return false, nil
+	}
+	if !drawn || g.busy() {
+		return true, nil
+	}
+	if g.questPictureFrom == 0 {
+		g.questPictureFrom = g.now()
+	}
+	if g.now()-g.questPictureFrom > questSceneWait {
+		return true, fmt.Errorf("-quest %s -quest-step %d: its scene did not come in %.0f s", startQuest, startQuestStep, questSceneWait)
+	}
+	if g.talkOpen() {
+		g.skipTalk()
+	} else if m := g.quests.marker; len(m.Marks) > 0 {
+		g.player.Pos = [3]float64{m.Marks[0][0], g.player.Pos[1], m.Marks[0][2] - 3}
+	}
+	return true, nil
+}

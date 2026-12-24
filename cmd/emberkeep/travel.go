@@ -236,6 +236,7 @@ func (s *scene) clear() {
 		s.props.unload()
 		s.dpieces.unload()
 		s.hpieces.unload()
+		s.quest.pieces.unload()
 	}
 	if s.plot != nil {
 		s.plot.hide()

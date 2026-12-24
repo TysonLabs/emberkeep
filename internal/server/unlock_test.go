@@ -11,7 +11,7 @@ import (
 // bare gives a server where new keepers start with no weapon, and Ann.
 func bare(t *testing.T) (*Server, *client, *player) {
 	t.Helper()
-	s, err := New(Config{Seed: 7, Capacity: 4, Lessons: true})
+	s, err := New(Config{Seed: 7, Capacity: 4})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,17 +28,15 @@ func weapons(k gear.Kit) (n int) {
 	return n
 }
 
-// The switch keeps today's start until the lessons are there.
-func TestTheSwitchOfTheLessons(t *testing.T) {
+// A new keeper starts with bare hands, and only a server for tests and
+// pictures gives them the four basic weapons.
+func TestANewKeeperStartsBare(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	p := s.at(ann.who)
-	if s.lessonsFirst() != LessonsFirst {
-		t.Fatal("the switch does nothing")
-	}
-	if !LessonsFirst && (p.char != progress.New() || weapons(p.kit) != progress.Basics) {
-		t.Errorf("a new keeper has %+v", p.char)
+	if p.char != progress.New() || weapons(p.kit) != progress.Basics {
+		t.Errorf("a new keeper with AllWeapons has %+v", p.char)
 	}
 	_, _, q := bare(t)
 	if q.char.Hand != progress.NoWeapon || weapons(q.kit) != 0 || q.kit.Worn[gear.Weapon] != 0 || q.kit.Worn[gear.Head] == 0 || q.char.Has(progress.SwordShield) {

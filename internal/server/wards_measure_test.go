@@ -34,7 +34,7 @@ func TestMeasureWards(t *testing.T) {
 }
 
 func measureWards(t *testing.T, awake int, tellAll bool) string {
-	s, err := New(Config{Seed: 1, Capacity: 18})
+	s, err := New(Config{Seed: 1, Capacity: 18, AllWeapons: true})
 	if err != nil {
 		t.Fatal(err)
 	}

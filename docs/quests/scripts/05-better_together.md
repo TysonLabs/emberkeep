@@ -134,3 +134,25 @@ bramble takes about a minute. Then the party page says "Ready for a dungeon".
 - The Old Keeper says one sentence here, and it is the last scene of the epic too. In quest 25 the keeper sits at that table.
 - A keeper who chose "I know all this!" may skip this. Then the hello plays in quest 6, step 2.
 - The bramble is grumpy, not wicked. It is the same family as the Polite Weed, and ends as a garden gate.
+
+## As built
+
+`data/quests/better_together.json` (#467). Where it differs from the steps above, this is what the game does.
+
+| Step | Kind | Objective | Icon |
+|---|---|---|---|
+| `meet` | `talk` | Talk to Pip. | `pip` |
+| `guard` | `use` | Slam the big branch with your shield. | `job_shield` |
+| `archer` | `use` | Shoot the 3 round buds up high. | `job_arrow` |
+| `fire` | `use` | Burn the 3 dry knots. | `job_flame` |
+| `mend` | `use` | Mend the 2 droopy flowers. | `job_plus` |
+| `lantern` | `use` | Hold the lantern. | `lantern_full` |
+| `large` | `choose` | Say hello to the Old Keeper. | `old_keeper` |
+| `stair` | `go` | Go to the great stair. | `old_keeper` |
+
+- The four jobs come one after another, for a party too: steps cannot be open together. Any friend may do any of them, and each step lends its weapon, so the racks are scenery.
+- The buds are 2.5 blocks over the ground and not 8: a shot flies level.
+- Step 6 is one press of the key.
+- Step 7 is a talk with him. He stands behind the wall, because he is as tall as a tower, and does not pick off the thorn.
+- A last step leads to the foot of the great stair. The stair lantern is quest 6's.
+- The party banner is in the rewards (`opens`), and nothing in the game shows it yet.

@@ -130,6 +130,29 @@ that each set piece named has its file. Two are there:
 - `hall_supper`: the Great Hall with its doors shut and no creatures. Add
   54, -60, 70 to a place in the Keep.
 
+- `bramble_ground`: the same ground for lesson 5: keepers come in at the middle and
+  look at the bramble.
+
+### How a thing looks
+
+A prop's `model` is a name in `data/questprops/*.json`
+(`internal/questprop`): a list of [pieces](pieces.md), each with `piece`, `at`
+(voxels from the thing's own place, 16 to a block) and `turn` (quarter turns).
+A model has `here`, how it looks while it is still to do, and `done`, how it
+looks after: left out it stays the same, and an empty list has it gone. A part
+may have `spot`, to be at that spot of the prop only, and `from` and `until`
+(step ids), to be there from a step or up to it. A model with no such name
+shows as a floating picture.
+
+- A piece's front faces south. A keeper who enters `lesson_ground` looks
+  north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
+- Stand a piece on the ground. Sunk into it, it gets no light and is black.
+- A prop that no step uses only stands there. Its model has `"scenery": true`,
+  or the checker asks whether a step forgot it.
+
+A step's `icon` is a picture `art/quest/<icon>_48.png`
+([the icons](quests/early-props.md)); without one a plain shape is drawn.
+
 ### The cast
 
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
@@ -292,8 +315,13 @@ whether a quest is fun.
 `internal/questbot` has a small stand-in for the quests' server rules, so that
 the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
-step. The test that plays the game's own quests on the
-real rules skips while `data/quests` has none.
+step. `TestRobotsFinishEveryQuest` plays the game's own quests on the
+real rules. It also guesses how long a new reader takes alone, and fails when
+the four lessons that give the basic weapons take over 15 minutes together.
+Only play tells the real time.
+
+At a `use` with `hit`, the robot holds the weapon, stands where its blow or
+skill reaches, and strikes until the server counts it (`strike.go`).
 
 ### A finished example
 
@@ -465,11 +493,18 @@ format changes: a record with fewer types reads with the others new.
 
 ### A new keeper's first weapon
 
-`LessonsFirst` in `internal/server/unlock.go` is the switch. **It is off
-today**: a new keeper starts with the four basic types, as before. On, they
-start with cloth, bare hands and nothing unlocked (`progress.Newcomer`,
-`gear.StartBare`), and get their first weapon from Pip (#467). It changes no
-keeper a world has. `server.Config.Lessons` does the same for one server.
+A new keeper starts with cloth, bare hands and nothing unlocked
+(`progress.Newcomer`, `gear.StartBare`), and gets their first weapon from Pip
+(#467). A keeper that a world already has keeps every weapon they had.
+`server.Config.AllWeapons` starts new keepers with the four basic types: tests
+and measurements use it, and so does the game for `-screenshot`, `-bench` and
+`-fight` without `-quest`.
+
+- **Pip wakes** when a new keeper stands by their hearth: a short hello, then
+  four pictures, one for each lesson that gives a weapon and needs nothing.
+  It is the game's own talk (`cmd/emberkeep/quest_first.go`), and only the
+  choice goes to the server, as `QuestTake`. See [Quests in the
+  interface](ui.md#quests).
 
 - **Bare hands** strike nothing. A dungeon or Sparring start with them is
   answered with a `QuestNote` `NoteQuestRefused`, whose `Quest` is the first

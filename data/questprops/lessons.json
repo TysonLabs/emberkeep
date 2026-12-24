@@ -1,0 +1,427 @@
+{
+  "$schema_version": 1,
+  "note": "How the things of Pip's Lessons look (#467, docs/quests.md): pieces of data/pieces, at voxels from the thing's own place, 16 to a block.",
+  "models": {
+    "lesson_take_sword": {
+      "here": [
+        {"piece": "lesson_rack_sword", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_rack_empty", "turn": 2}
+      ]
+    },
+    "lesson_take_bow": {
+      "here": [
+        {"piece": "lesson_rack_bow", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_rack_empty", "turn": 2}
+      ]
+    },
+    "lesson_take_staff": {
+      "here": [
+        {"piece": "lesson_rack_staff", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_rack_empty", "turn": 2}
+      ]
+    },
+    "lesson_take_censer": {
+      "here": [
+        {"piece": "lesson_hook_censer", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_hook_empty", "turn": 2}
+      ]
+    },
+    "lesson_fire_camp": {
+      "scenery": true,
+      "here": [
+        {"piece": "lesson_fire_small", "until": "last"},
+        {"piece": "lesson_fire_tiny", "from": "last"},
+        {"piece": "lesson_twig_stack", "at": [-40, 0, 8], "until": "logs"},
+        {"piece": "lesson_twig_stack", "at": [-40, 0, 8], "from": "slam", "until": "follow"},
+        {"piece": "lesson_twig_stack", "at": [-40, 14, 8], "from": "slam", "until": "follow"},
+        {"piece": "lesson_twig", "at": [22, 0, 18], "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_twig", "at": [40, 0, 24], "turn": 1, "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_twig", "at": [58, 0, 42], "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_twig", "at": [76, 0, 50], "turn": 1, "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_twig", "at": [92, 0, 66], "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_twig", "at": [106, 0, 84], "turn": 1, "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_bush", "at": [112, 0, 78], "until": "share"},
+        {"piece": "lesson_bush", "at": [84, 0, 112], "from": "share"},
+        {"piece": "lesson_nest_cold", "at": [132, 0, 104], "from": "follow", "until": "tell_pip"},
+        {"piece": "lesson_nest_warm", "at": [132, 0, 104], "from": "tell_pip"},
+        {"piece": "lesson_best_leaf", "at": [108, 0, 108], "from": "tell_pip"}
+      ]
+    },
+    "lesson_chop_log": {
+      "here": [
+        {"piece": "lesson_log", "turn": 1}
+      ],
+      "done": [
+        {"piece": "lesson_twig_stack"}
+      ]
+    },
+    "lesson_twig_wall": {
+      "here": [
+        {"piece": "lesson_twig_stack", "at": [-19, 0, 0]},
+        {"piece": "lesson_twig_stack"},
+        {"piece": "lesson_twig_stack", "at": [19, 0, 0]},
+        {"piece": "lesson_twig_stack", "at": [-10, 14, 0]},
+        {"piece": "lesson_twig_stack", "at": [10, 14, 0]}
+      ],
+      "done": [
+        {"piece": "lesson_twig", "at": [-18, 0, 4], "turn": 1},
+        {"piece": "lesson_twig", "at": [2, 0, -8]},
+        {"piece": "lesson_twig", "at": [20, 0, 6], "turn": 1}
+      ]
+    },
+    "lesson_burning_twig": {
+      "here": [
+        {"piece": "lesson_twig_burning", "at": [0, 6, 0]}
+      ],
+      "done": []
+    },
+    "lesson_straw_wobbles": {
+      "here": [
+        {"piece": "lesson_scarecrow", "turn": 2},
+        {"piece": "lesson_hat_straw", "at": [0, 43, 0], "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_scarecrow_hold", "turn": 2, "until": "full_draw"},
+        {"piece": "lesson_hat_straw", "at": [0, 43, 0], "turn": 2, "until": "full_draw"}
+      ]
+    },
+    "lesson_straw_flies": {
+      "here": [
+        {"piece": "lesson_scarecrow_hold", "turn": 2},
+        {"piece": "lesson_hat_straw", "at": [0, 43, 0], "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_scarecrow", "turn": 2}
+      ]
+    },
+    "lesson_three_hats": {
+      "here": [
+        {"piece": "lesson_scarecrow", "turn": 2},
+        {"piece": "lesson_hat_pot", "at": [0, 43, 0], "turn": 2, "spot": 1},
+        {"piece": "lesson_hat_bobble", "at": [0, 43, 0], "turn": 2, "spot": 2},
+        {"piece": "lesson_hat_double", "at": [0, 43, 0], "turn": 2, "spot": 3}
+      ],
+      "done": [
+        {"piece": "lesson_scarecrow", "turn": 2},
+        {"piece": "lesson_hat_pot", "at": [-24, 0, -14], "turn": 2, "spot": 1},
+        {"piece": "lesson_hat_bobble", "at": [-22, 0, -16], "turn": 2, "spot": 2},
+        {"piece": "lesson_hat_double", "at": [22, 0, -18], "turn": 2, "spot": 3}
+      ]
+    },
+    "lesson_runner_hat": {
+      "here": [
+        {"piece": "lesson_rail", "turn": 2},
+        {"piece": "lesson_cart", "at": [0, 3, 0], "turn": 2},
+        {"piece": "lesson_scarecrow", "at": [0, 8, 0], "turn": 2},
+        {"piece": "lesson_hat_runner", "at": [0, 51, 0], "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_rail", "turn": 2},
+        {"piece": "lesson_cart", "at": [0, 3, 0], "turn": 2},
+        {"piece": "lesson_scarecrow", "at": [0, 8, 0], "turn": 2},
+        {"piece": "lesson_hat_runner", "at": [-30, 0, -20], "turn": 2}
+      ]
+    },
+    "lesson_tiny_hats": {
+      "here": [
+        {"piece": "lesson_hat_mouse_a", "at": [-8, 19, 0]},
+        {"piece": "lesson_hat_mouse_b", "at": [0, 19, 0]},
+        {"piece": "lesson_hat_mouse_c", "at": [8, 19, 0]}
+      ],
+      "done": [
+        {"piece": "lesson_mouse_clap", "at": [5, 3, 10], "turn": 2},
+        {"piece": "lesson_mouse_cheer", "at": [-9, 3, 12], "turn": 2},
+        {"piece": "lesson_hat_mouse_a", "at": [5, 19, 10], "turn": 2},
+        {"piece": "lesson_hat_mouse_b", "at": [-9, 19, 12], "turn": 2}
+      ]
+    },
+    "lesson_giant_hat": {
+      "here": [
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0], "turn": 3},
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0]},
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0], "turn": 1},
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0], "turn": 2},
+        {"piece": "lesson_hat_giant_bow", "at": [-12, 10, 0], "turn": 3},
+        {"piece": "lesson_hat_giant_daisy", "at": [-14, 20, -22], "turn": 3}
+      ],
+      "done": [
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0], "turn": 3},
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0]},
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0], "turn": 1},
+        {"piece": "lesson_hat_giant_quarter", "at": [-48, 0, 0], "turn": 2},
+        {"piece": "lesson_hat_giant_bow", "at": [-12, 10, 0], "turn": 3},
+        {"piece": "lesson_hat_giant_daisy", "at": [-14, 20, -22], "turn": 3},
+        {"piece": "lesson_trowel_giant", "at": [20, 0, 26], "turn": 3},
+        {"piece": "lesson_note", "at": [22, 0, -22], "turn": 3}
+      ]
+    },
+    "lesson_hat_yard": {
+      "scenery": true,
+      "here": [
+        {"piece": "lesson_fence", "at": [0, 0, 128]},
+        {"piece": "lesson_scarecrow", "at": [40, 0, 48], "turn": 2, "until": "tap"},
+        {"piece": "lesson_hat_straw", "at": [40, 43, 48], "turn": 2, "until": "tap"},
+        {"piece": "lesson_scarecrow", "at": [-112, 0, 112], "turn": 2, "until": "three"},
+        {"piece": "lesson_hat_pot", "at": [-112, 43, 112], "turn": 2, "until": "three"},
+        {"piece": "lesson_scarecrow", "at": [64, 0, 176], "turn": 2, "until": "three"},
+        {"piece": "lesson_hat_bobble", "at": [64, 43, 176], "turn": 2, "until": "three"},
+        {"piece": "lesson_scarecrow", "at": [128, 0, 80], "turn": 2, "until": "three"},
+        {"piece": "lesson_hat_double", "at": [128, 43, 80], "turn": 2, "until": "three"},
+        {"piece": "lesson_scarecrow", "at": [-48, 0, 176], "turn": 2, "until": "runner"},
+        {"piece": "lesson_hat_runner", "at": [-48, 43, 176], "turn": 2, "until": "runner"},
+        {"piece": "lesson_scarecrow", "at": [160, 0, -32], "turn": 2},
+        {"piece": "lesson_hat_nightcap", "at": [160, 43, -32], "turn": 2},
+        {"piece": "lesson_hat_mouse_a", "at": [-32, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_b", "at": [-24, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_c", "at": [-16, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_a", "at": [-8, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_b", "at": [0, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_c", "at": [8, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_a", "at": [16, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_b", "at": [24, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_mouse_c", "at": [32, 19, 128], "until": "rain"},
+        {"piece": "lesson_hat_giant_quarter", "at": [-128, 0, 16], "turn": 3, "until": "roof"},
+        {"piece": "lesson_hat_giant_quarter", "at": [-128, 0, 16], "until": "roof"},
+        {"piece": "lesson_hat_giant_quarter", "at": [-128, 0, 16], "turn": 1, "until": "roof"},
+        {"piece": "lesson_hat_giant_quarter", "at": [-128, 0, 16], "turn": 2, "until": "roof"},
+        {"piece": "lesson_hat_giant_bow", "at": [-92, 10, 16], "turn": 3, "until": "roof"},
+        {"piece": "lesson_hat_giant_daisy", "at": [-94, 20, -6], "turn": 3, "until": "roof"},
+        {"piece": "lesson_pip_hat_acorn", "at": [32, 0, -26], "from": "pip_hat"},
+        {"piece": "lesson_pip_hat_thimble", "at": [48, 0, -26], "from": "pip_hat"},
+        {"piece": "lesson_pip_hat_crown", "at": [64, 0, -26], "from": "pip_hat"}
+      ]
+    },
+    "lesson_light_pot": {
+      "here": [
+        {"piece": "lesson_pot_small", "turn": 2},
+        {"piece": "lesson_wood_cold"}
+      ],
+      "done": [
+        {"piece": "lesson_pot_small_bubbling", "turn": 2},
+        {"piece": "lesson_wood_lit"}
+      ]
+    },
+    "lesson_light_bucket": {
+      "here": [
+        {"piece": "lesson_stone", "at": [-16, 0, -16]},
+        {"piece": "lesson_stone", "at": [-16, 0, 16]},
+        {"piece": "lesson_stone", "at": [16, 0, -16]},
+        {"piece": "lesson_stone", "at": [16, 0, 16]},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0]},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0], "turn": 1},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0], "turn": 2},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0], "turn": 3},
+        {"piece": "lesson_bucket_giant_handle", "at": [29, 36, 0], "turn": 3},
+        {"piece": "lesson_bucket_giant_handle", "at": [-29, 36, 0], "turn": 1},
+        {"piece": "lesson_wood_ring_quarter_cold"},
+        {"piece": "lesson_wood_ring_quarter_cold", "turn": 1},
+        {"piece": "lesson_wood_ring_quarter_cold", "turn": 2},
+        {"piece": "lesson_wood_ring_quarter_cold", "turn": 3},
+        {"piece": "lesson_soup_good", "at": [0, 42, 0]}
+      ],
+      "done": [
+        {"piece": "lesson_stone", "at": [-16, 0, -16]},
+        {"piece": "lesson_stone", "at": [-16, 0, 16]},
+        {"piece": "lesson_stone", "at": [16, 0, -16]},
+        {"piece": "lesson_stone", "at": [16, 0, 16]},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0]},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0], "turn": 1},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0], "turn": 2},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 0], "turn": 3},
+        {"piece": "lesson_bucket_giant_handle", "at": [29, 36, 0], "turn": 3},
+        {"piece": "lesson_bucket_giant_handle", "at": [-29, 36, 0], "turn": 1},
+        {"piece": "lesson_wood_ring_quarter_lit"},
+        {"piece": "lesson_wood_ring_quarter_lit", "turn": 1},
+        {"piece": "lesson_wood_ring_quarter_lit", "turn": 2},
+        {"piece": "lesson_wood_ring_quarter_lit", "turn": 3},
+        {"piece": "lesson_soup_good", "at": [0, 42, 0], "until": "taste"},
+        {"piece": "lesson_soup_burnt", "at": [0, 42, 0], "from": "taste"},
+        {"piece": "lesson_smoke_spoon", "at": [0, 84, 0], "turn": 2, "from": "taste"}
+      ]
+    },
+    "lesson_taste_spoon": {
+      "here": [
+        {"piece": "lesson_spoon", "at": [-10, 2, 0], "turn": 2},
+        {"piece": "lesson_bowl", "at": [6, 0, 0]}
+      ],
+      "done": [
+        {"piece": "lesson_bowl", "at": [6, 0, 0]}
+      ]
+    },
+    "lesson_kitchen": {
+      "scenery": true,
+      "here": [
+        {"piece": "lesson_recipe_card", "at": [-96, 0, -64], "turn": 2},
+        {"piece": "lesson_pot_small", "at": [-96, 0, 48], "turn": 2, "until": "pots"},
+        {"piece": "lesson_wood_cold", "at": [-96, 0, 48], "until": "pots"},
+        {"piece": "lesson_pot_small", "at": [0, 0, 64], "turn": 2, "until": "pots"},
+        {"piece": "lesson_wood_cold", "at": [0, 0, 64], "until": "pots"},
+        {"piece": "lesson_pot_small", "at": [96, 0, 48], "turn": 2, "until": "pots"},
+        {"piece": "lesson_wood_cold", "at": [96, 0, 48], "until": "pots"},
+        {"piece": "lesson_stone", "at": [-16, 0, 144], "until": "big_fire"},
+        {"piece": "lesson_stone", "at": [-16, 0, 176], "until": "big_fire"},
+        {"piece": "lesson_stone", "at": [16, 0, 144], "until": "big_fire"},
+        {"piece": "lesson_stone", "at": [16, 0, 176], "until": "big_fire"},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 160], "until": "big_fire"},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 160], "turn": 1, "until": "big_fire"},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 160], "turn": 2, "until": "big_fire"},
+        {"piece": "lesson_bucket_giant_quarter", "at": [0, 8, 160], "turn": 3, "until": "big_fire"},
+        {"piece": "lesson_bucket_giant_handle", "at": [29, 36, 160], "turn": 3, "until": "big_fire"},
+        {"piece": "lesson_bucket_giant_handle", "at": [-29, 36, 160], "turn": 1, "until": "big_fire"},
+        {"piece": "lesson_wood_ring_quarter_cold", "at": [0, 0, 160], "until": "big_fire"},
+        {"piece": "lesson_wood_ring_quarter_cold", "at": [0, 0, 160], "turn": 1, "until": "big_fire"},
+        {"piece": "lesson_wood_ring_quarter_cold", "at": [0, 0, 160], "turn": 2, "until": "big_fire"},
+        {"piece": "lesson_wood_ring_quarter_cold", "at": [0, 0, 160], "turn": 3, "until": "big_fire"},
+        {"piece": "lesson_soup_good", "at": [0, 42, 160], "until": "big_fire"},
+        {"piece": "lesson_newt_towel", "at": [-60, 0, 20], "from": "big_fire"},
+        {"piece": "lesson_newt_towel", "at": [40, 0, 30], "turn": 1, "from": "big_fire"},
+        {"piece": "lesson_newt_towel_hat", "at": [-10, 0, 104], "from": "big_fire"}
+      ]
+    },
+    "lesson_sick_bed": {
+      "here": [
+        {"piece": "hearthfolk_cot", "at": [-14, 0, -28]},
+        {"piece": "lesson_dummy_in_bed", "at": [0, 11, -8]}
+      ],
+      "done": [
+        {"piece": "hearthfolk_cot", "at": [-14, 0, -28]},
+        {"piece": "lesson_dummy_standing", "at": [34, 0, -6], "turn": 2, "until": "say_kind"},
+        {"piece": "lesson_dummy_no_arm", "at": [34, 0, -6], "turn": 2, "from": "say_kind"},
+        {"piece": "lesson_dummy_arm", "at": [52, 0, -22], "from": "say_kind"}
+      ]
+    },
+    "lesson_dust": {
+      "here": [
+        {"piece": "lesson_dust_puff", "at": [0, 16, 0], "turn": 2}
+      ],
+      "done": []
+    },
+    "lesson_waiting_chair": {
+      "here": [
+        {"piece": "home_chair", "turn": 1, "spot": 1},
+        {"piece": "lesson_dummy_reading", "at": [-7, 12, 0], "turn": 1, "spot": 1},
+        {"piece": "home_chair", "turn": 1, "spot": 2},
+        {"piece": "lesson_dummy_waiting", "at": [-7, 12, 0], "turn": 1, "spot": 2}
+      ],
+      "done": [
+        {"piece": "home_chair", "turn": 1},
+        {"piece": "lesson_dummy_standing", "at": [-20, 0, 0], "turn": 1},
+        {"piece": "lesson_magazine", "at": [-12, 0, 22], "turn": 1, "spot": 1}
+      ]
+    },
+    "lesson_own_mat": {
+      "here": [
+        {"piece": "lesson_hot_water_bottle", "turn": 2}
+      ]
+    },
+    "lesson_sick_room": {
+      "scenery": true,
+      "here": [
+        {"piece": "lesson_card_get_well", "at": [-26, 0, -22], "turn": 2},
+        {"piece": "lesson_sign_waiting", "at": [132, 0, 112], "turn": 1},
+        {"piece": "home_chair", "at": [128, 0, 16], "turn": 1, "until": "waiting"},
+        {"piece": "lesson_dummy_reading", "at": [121, 12, 16], "turn": 1, "until": "waiting"},
+        {"piece": "home_chair", "at": [128, 0, 64], "turn": 1, "until": "waiting"},
+        {"piece": "lesson_dummy_waiting", "at": [121, 12, 64], "turn": 1, "until": "waiting"}
+      ]
+    },
+    "lesson_branch": {
+      "here": [
+        {"piece": "lesson_bramble_branch", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_bramble_branch", "turn": 3}
+      ]
+    },
+    "lesson_bud": {
+      "here": [
+        {"piece": "lesson_bramble_bud"}
+      ],
+      "done": [
+        {"piece": "lesson_bramble_bud_open", "turn": 2},
+        {"piece": "lesson_butterfly", "at": [6, 16, -8]}
+      ]
+    },
+    "lesson_knot": {
+      "here": [
+        {"piece": "lesson_bramble_knot", "turn": 2}
+      ],
+      "done": []
+    },
+    "lesson_flower": {
+      "here": [
+        {"piece": "lesson_bramble_flower_droopy", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_bramble_flower_glad", "turn": 2}
+      ]
+    },
+    "lesson_full_lantern": {
+      "here": [
+        {"piece": "lesson_lantern_4", "turn": 2}
+      ],
+      "done": [
+        {"piece": "lesson_lantern_4", "turn": 2}
+      ]
+    },
+    "lesson_bramble": {
+      "scenery": true,
+      "here": [
+        {"piece": "lesson_bramble_tangle_a", "at": [-76, 0, 20], "until": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [-92, 0, 20], "from": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [-28, 0, 26], "turn": 1, "until": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [-68, 0, 26], "turn": 1, "from": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [20, 0, 22], "turn": 2, "until": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [60, 0, 22], "turn": 2, "from": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [66, 0, 24], "turn": 3, "until": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [86, 0, 24], "turn": 3, "from": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [-90, 0, -6], "turn": 1, "until": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [-102, 0, -6], "turn": 1, "from": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [-46, 0, -4], "turn": 3, "until": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [-80, 0, -4], "turn": 3, "from": "large"},
+        {"piece": "lesson_bramble_tangle_b", "turn": 2, "until": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [60, 0, 0], "turn": 2, "from": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [46, 0, -2], "turn": 1, "until": "large"},
+        {"piece": "lesson_bramble_tangle_a", "at": [82, 0, -2], "turn": 1, "from": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [88, 0, -6], "until": "large"},
+        {"piece": "lesson_bramble_tangle_b", "at": [102, 0, -6], "from": "large"},
+        {"piece": "lesson_bramble_face", "at": [0, 24, -24], "turn": 2, "until": "lantern"},
+        {"piece": "lesson_bramble_face_glad", "at": [0, 24, -24], "turn": 2, "from": "lantern", "until": "large"},
+        {"piece": "lesson_bramble_face_glad", "at": [-88, 20, -30], "turn": 2, "from": "large"},
+        {"piece": "lesson_lantern_0", "at": [0, 0, -96], "turn": 2, "until": "archer"},
+        {"piece": "lesson_lantern_1", "at": [0, 0, -96], "turn": 2, "from": "archer", "until": "fire"},
+        {"piece": "lesson_lantern_2", "at": [0, 0, -96], "turn": 2, "from": "fire", "until": "mend"},
+        {"piece": "lesson_lantern_3", "at": [0, 0, -96], "turn": 2, "from": "mend", "until": "lantern"},
+        {"piece": "lesson_rack_sword", "at": [-184, 0, -128], "turn": 2, "until": "guard"},
+        {"piece": "lesson_rack_empty", "at": [-184, 0, -128], "turn": 2, "from": "guard", "until": "archer"},
+        {"piece": "lesson_rack_sword", "at": [-184, 0, -128], "turn": 2, "from": "archer"},
+        {"piece": "lesson_sign_shield", "at": [-152, 0, -128], "turn": 2},
+        {"piece": "lesson_rack_bow", "at": [-128, 0, -128], "turn": 2, "until": "archer"},
+        {"piece": "lesson_rack_empty", "at": [-128, 0, -128], "turn": 2, "from": "archer", "until": "fire"},
+        {"piece": "lesson_rack_bow", "at": [-128, 0, -128], "turn": 2, "from": "fire"},
+        {"piece": "lesson_sign_arrow", "at": [-96, 0, -128], "turn": 2},
+        {"piece": "lesson_rack_staff", "at": [128, 0, -128], "turn": 2, "until": "fire"},
+        {"piece": "lesson_rack_empty", "at": [128, 0, -128], "turn": 2, "from": "fire", "until": "mend"},
+        {"piece": "lesson_rack_staff", "at": [128, 0, -128], "turn": 2, "from": "mend"},
+        {"piece": "lesson_sign_flame", "at": [160, 0, -128], "turn": 2},
+        {"piece": "lesson_hook_censer", "at": [184, 0, -128], "turn": 2, "until": "mend"},
+        {"piece": "lesson_hook_empty", "at": [184, 0, -128], "turn": 2, "from": "mend", "until": "lantern"},
+        {"piece": "lesson_hook_censer", "at": [184, 0, -128], "turn": 2, "from": "lantern"},
+        {"piece": "lesson_sign_plus", "at": [216, 0, -128], "turn": 2},
+        {"piece": "lesson_party_banner", "at": [64, 0, -144], "turn": 2, "from": "lantern"},
+        {"piece": "lesson_banner_mark_shield", "at": [71, 42, -148], "turn": 2, "from": "lantern"},
+        {"piece": "lesson_banner_mark_arrow", "at": [59, 39, -148], "turn": 2, "from": "lantern"},
+        {"piece": "lesson_banner_mark_flame", "at": [71, 26, -148], "turn": 2, "from": "lantern"},
+        {"piece": "lesson_banner_mark_plus", "at": [59, 27, -148], "turn": 2, "from": "lantern"}
+      ]
+    }
+  }
+}

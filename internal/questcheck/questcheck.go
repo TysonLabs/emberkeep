@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/questprop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -51,6 +52,7 @@ type Known struct {
 	Weapons   []string // the weapon types that are built
 	Keepsakes []string // the keepsakes' ids (#466)
 	Models    []string // the props' models
+	Scenery   []string // the models that only stand there (#467)
 	Icons     []string // the pictures of steps and quests (#464)
 	Opens     []string // the lasting things a quest may open
 	MaxLevel  int      // the highest keeper level
@@ -98,6 +100,11 @@ func Game() (Known, error) {
 	}
 	for _, s := range gear.Keepsakes() {
 		k.Keepsakes = append(k.Keepsakes, s.ID)
+	}
+	for id, m := range questprop.Built() {
+		if m.Scenery {
+			k.Scenery = append(k.Scenery, id)
+		}
 	}
 	return k, nil
 }
@@ -436,8 +443,8 @@ func (c *checker) leftOver() {
 		}
 	}
 	for i, p := range q.Props {
-		if !props[p.ID] {
-			c.bad(fmt.Sprintf("props[%d]", i+1), "no step has the prop %q", p.ID)
+		if !props[p.ID] && !slices.Contains(c.known.Scenery, p.Model) {
+			c.advise(fmt.Sprintf("props[%d]", i+1), "no step has the prop %q, so it only stands there: is it scenery?", p.ID)
 		}
 	}
 }

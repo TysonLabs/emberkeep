@@ -891,6 +891,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 		s.props.forget(chunks)
 		s.dpieces.forget(chunks)
 		s.hpieces.forget(chunks)
+		s.quest.pieces.forget(chunks)
 	}
 	s.life.forget(chunks)
 	took := time.Since(began)
