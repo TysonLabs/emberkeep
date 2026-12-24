@@ -113,6 +113,8 @@ Sixteen parties, in which every two weapons of different families meet once, all
 | Stone Wand | Brick; Up You Go | 10; 34 | 9; 35 | 19% quicker than the Fire Staff in the dungeons |
 | Storm Rod | Spark; Leapfrog; its hops; Static Socks, a star | 10; 24; 5 blocks; 8 | 9; 20; 4 blocks; 7 | 28% quicker in the dungeons |
 | War Drum | Grand Parade | 40 | 34 | 20% quicker than the Ember Censer at the boss |
+| Throwing Axes | Dinner Gong | 3 harm | 1 harm | Worth more than the other of its pair |
+| Twin Daggers | One More Thing; Moth Coat | 11 harm; 2 s | 8 harm; 1.5 s | The same |
 | Sling | Sticky Jam, once | 6 | 12 | 17% slower than the Bow in the dungeons |
 | Herb Satchel | Walking Teapot, its circle | 2.5 | 4.5 | Worth a third of One for the Road |
 | | Two Straws, each half second | 4 | 3 for each of two | Worth three times Hiccups |
@@ -176,4 +178,8 @@ time a new reader takes for the words, and 12 minutes for a dungeon.
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.
 - The Old Keeper and mixes in these tables: the robots do neither. Their own tests hold their strength.
 - Any party with two weapons of one family: the game does not let one into a dungeon.
-- Frame time and join size with quests running.
+- Join size with quests running.
+
+**Frame time** (24 December 2026, one Mac, 1920x1080, High, a still view, one run each; median / slowest 1%): the feast with everybody 1.9 / 2.3 ms,
+the way over the roofs 1.1 / 1.5 ms, the well with the wool 8.7 / 11.8 ms. By the hearth it is 10.3 / 11.5 ms with no quest and 10.5 / 12.9 ms with a
+large chair and the Captain.
