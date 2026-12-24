@@ -79,9 +79,9 @@
   ],
   "first_person": {
     "keys": [
-      {"ms": 0, "name": "both up", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 80, "Wrist": -60, "AutoBendOff": 1, "ArmL": 60, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.25, "up": 0.04, "out": 0}, "left": {"forward": 0.25, "up": 0.04, "out": 0}},
-      {"ms": 600, "name": "a small bounce", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 84, "Wrist": -60, "AutoBendOff": 1, "ArmL": 60, "ElbowL": 84, "GripL": -60}, "right": {"forward": 0.25, "up": 0.04, "out": 0}, "left": {"forward": 0.25, "up": 0.04, "out": 0}},
-      {"ms": 1200, "name": "both up", "joints": {"ArmR": 60, "ElbowR": 80, "Wrist": -60, "AutoBendOff": 1, "ArmL": 60, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.25, "up": 0.04, "out": 0}, "left": {"forward": 0.25, "up": 0.04, "out": 0}}
+      {"ms": 0, "name": "both up", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 80, "Wrist": -60, "AutoBendOff": 1, "ArmL": 60, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.323, "up": 0.036, "out": -0.004, "scale": 0.86}, "left": {"forward": 0.253, "up": 0.016, "out": -0.074, "scale": 0.86}},
+      {"ms": 600, "name": "a small bounce", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 84, "Wrist": -60, "AutoBendOff": 1, "ArmL": 60, "ElbowL": 84, "GripL": -60}, "right": {"forward": 0.323, "up": 0.036, "out": -0.004, "scale": 0.86}, "left": {"forward": 0.253, "up": 0.016, "out": -0.074, "scale": 0.86}},
+      {"ms": 1200, "name": "both up", "joints": {"ArmR": 60, "ElbowR": 80, "Wrist": -60, "AutoBendOff": 1, "ArmL": 60, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.323, "up": 0.036, "out": -0.004, "scale": 0.86}, "left": {"forward": 0.253, "up": 0.016, "out": -0.074, "scale": 0.86}}
     ]
   }
 }

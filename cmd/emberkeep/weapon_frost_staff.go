@@ -107,7 +107,7 @@ func drawIceShard(s shotLook) bool {
 	}
 	tip := v3(s.at)
 	waist, back := alongV(tip, s.dir, -0.55), alongV(tip, s.dir, -0.95)
-	rl.DrawCylinderEx(waist, tip, 0.13, 0, 6, iceWhite)
+	cutSpike(waist, tip, 0.13, 0, iceWhite, iceShade)
 	rl.DrawCylinderEx(back, waist, 0.02, 0.13, 6, icePale)
 	return true
 }
@@ -228,7 +228,7 @@ func drawFrostPath(s spotLook) bool {
 				along := 0.4 + float64(i)*0.8
 				if big := s.here(along/s.length, 1); big > 0 {
 					high := (0.22 + 0.2*emberScatter(i, side)) * big
-					rl.DrawCylinderEx(f.p(along, side*s.width/2, 0), f.p(along+0.05, side*(s.width/2+0.06), high), 0.09, 0, 6, iceWhite)
+					cutSpike(f.p(along, side*s.width/2, 0), f.p(along+0.05, side*(s.width/2+0.06), high), 0.09, 0, iceWhite, iceShade)
 				}
 			}
 		}
@@ -318,7 +318,7 @@ func drawFrozen(s spotLook) bool {
 			a := float64(i) * math.Pi / 10
 			if big := s.here(1, 1); big > 0 {
 				at := round(s.at, a, s.radius)
-				rl.DrawCylinderEx(v3(at), v3(up(round(at, a, 0.15), (0.35+0.4*emberScatter(i, 1))*big)), 0.13, 0, 6, iceWhite)
+				cutSpike(v3(at), v3(up(round(at, a, 0.15), (0.35+0.4*emberScatter(i, 1))*big)), 0.13, 0, iceWhite, iceShade)
 			}
 		}
 	})
@@ -352,7 +352,7 @@ func drawSnowman(s spotLook) {
 	f := bearing(s.at, s.yaw)
 	solidly(func() {
 		for _, b := range [][2]float64{{0.45, 0.68}, {1.25, 0.52}, {1.9, 0.4}} {
-			rl.DrawSphereEx(f.p(0, 0, b[0]*big), float32(b[1]*big), 12, 16, iceWhite)
+			paleBall(f.p(0, 0, b[0]*big), float32(b[1]*big), iceWhite, iceShade)
 		}
 		for _, side := range []float64{-0.15, 0.15} {
 			rl.DrawSphereEx(f.p(0.34, side, 2.02*big), 0.055, 6, 8, snowCoal)
@@ -546,7 +546,7 @@ func drawShatter(s spotLook, final bool) {
 			a, out := float64(i)*math.Pi/9, s.radius*(0.25+0.6*emberScatter(i, 1))
 			high := (0.9 + 1.5*emberScatter(i, 2)) * math.Sin(math.Pi*min(1, 0.25+0.75*u))
 			from := round(s.at, a, out)
-			rl.DrawCylinderEx(v3(from), v3(up(round(from, a, 0.5), high)), 0.2, 0, 6, []rl.Color{iceWhite, icePale}[i%2])
+			cutSpike(v3(from), v3(up(round(from, a, 0.5), high)), 0.2, 0, []rl.Color{iceWhite, icePale}[i%2], iceShade)
 		}
 		for i := range pages {
 			a := 6.28 * emberScatter(i, 3)

@@ -101,7 +101,8 @@ func bellGrid(s Stage) *grid {
 						// always shows as the bell hangs at the side.
 						u := math.Remainder(a-(90+120*float64(k))*math.Pi/180, 2*math.Pi) * wide
 						if noteCut(k, u, float64(i)-mid, r/11) {
-							c = laterCream
+							// Dimmer to its foot, so that it is not one blank patch.
+							c = dimmed(laterCream, float32(0.8+0.2*math.Tanh((float64(i)-mid)/3)))
 						}
 					}
 				}

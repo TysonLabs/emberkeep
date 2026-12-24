@@ -55,7 +55,12 @@ func stormRodGrid() *grid {
 		for y := -10; y <= 10; y++ {
 			switch {
 			case fivePointed(float64(x), float64(y), star-3.2):
-				g.box(x, middle+y, -2, x+1, middle+y+1, 3, white)
+				// Each point is cut like a gem, one half of it dimmer.
+				c, half := white, math.Pi/5
+				if math.Mod(math.Atan2(float64(x), float64(y))+4*math.Pi, 2*half) > half {
+					c = dimmed(white, 0.8)
+				}
+				g.box(x, middle+y, -2, x+1, middle+y+1, 3, c)
 			case fivePointed(float64(x), float64(y), star):
 				g.box(x, middle+y, -1, x+1, middle+y+1, 2, edge)
 			}

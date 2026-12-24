@@ -76,9 +76,9 @@
   ],
   "first_person": {
     "keys": [
-      {"ms": 0, "name": "sock swinging, the other hand aims", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 90, "Wrist": -50, "BladeEdgeR": 90, "AutoBendOff": 1}, "right": {"forward": 0.25, "up": -0.02, "out": 0.08}},
-      {"ms": 900, "name": "a little swing", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 90, "Wrist": -62, "BladeEdgeR": 90, "AutoBendOff": 1}, "right": {"forward": 0.25, "up": -0.02, "out": 0.08}},
-      {"ms": 1800, "name": "sock swinging, the other hand aims", "joints": {"ArmR": 60, "ElbowR": 90, "Wrist": -50, "BladeEdgeR": 90, "AutoBendOff": 1}, "right": {"forward": 0.25, "up": -0.02, "out": 0.08}}
+      {"ms": 0, "name": "sock swinging, the other hand aims", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 90, "Wrist": -50, "BladeEdgeR": 90, "AutoBendOff": 1}, "right": {"forward": 0.25, "up": -0.035, "out": 0.13}},
+      {"ms": 900, "name": "a little swing", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 90, "Wrist": -62, "BladeEdgeR": 90, "AutoBendOff": 1}, "right": {"forward": 0.25, "up": -0.035, "out": 0.13}},
+      {"ms": 1800, "name": "sock swinging, the other hand aims", "joints": {"ArmR": 60, "ElbowR": 90, "Wrist": -50, "BladeEdgeR": 90, "AutoBendOff": 1}, "right": {"forward": 0.25, "up": -0.035, "out": 0.13}}
     ]
   }
 }
