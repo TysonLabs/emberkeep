@@ -12,6 +12,7 @@
     {"id": "store_brazier", "name": "the Quartermaster's cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [150, 0, 108]}}]},
     {"id": "footprint", "name": "the print of a giant left foot", "model": "footprint", "spots": [{"place": {"in": "keep", "at": [150, 0, 104]}}, {"place": {"in": "keep", "at": [157, 0, 88]}}, {"place": {"in": "keep", "at": [160, 0, 70]}}, {"place": {"in": "keep", "at": [160, 0, 50]}}, {"place": {"in": "keep", "at": [168, 0, 32]}}, {"place": {"in": "keep", "at": [182, 0, 16]}}, {"place": {"in": "keep", "at": [197, 0, 2]}}]},
     {"id": "boot_door", "name": "the boot's little door", "model": "boot_door", "spots": [{"place": {"in": "keep", "at": [200, 0, 0]}}]},
+    {"id": "boot_home", "name": "a boot with a chimney", "model": "boot_home", "spots": [{"place": {"in": "keep", "at": [200, 0, 0]}}]},
     {"id": "giant_boot", "name": "the giant boot", "model": "giant_boot", "spots": [{"place": {"in": "keep", "at": [200, 0, 0]}}]},
     {"id": "new_house", "name": "a house to try", "model": "new_house", "spots": [{"place": {"in": "keep", "at": [170, 0, -30]}}, {"place": {"in": "keep", "at": [137, 0, 84]}}, {"place": {"in": "keep", "at": [100, 0, 110]}}]},
     {"id": "small_one", "name": "the smallest sproutling", "model": "small_one", "spots": [{"place": {"in": "keep", "at": [200, 0, 0]}}]}

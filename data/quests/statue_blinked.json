@@ -11,6 +11,7 @@
   "props": [
     {"id": "stone_lamp", "name": "the stone lamp by the bridge", "model": "stone_lamp", "spots": [{"place": {"in": "keep", "at": [-8, -106, 310]}}]},
     {"id": "painted_star", "name": "a painted star", "model": "painted_star", "spots": [{"place": {"in": "keep", "at": [0, -98, 288]}}]},
+    {"id": "hood_light", "name": "a warm light round a hood", "model": "hood_light", "spots": [{"place": {"in": "keep", "at": [0, -98, 288]}}]},
     {"id": "bread", "name": "a piece of bread from the bag", "model": "bread", "spots": [{"place": {"in": "keep", "at": [4, -98, 290]}}, {"place": {"in": "keep", "at": [4, -98, 291]}}, {"place": {"in": "keep", "at": [4, -99, 292]}}]}
   ],
   "talks": [

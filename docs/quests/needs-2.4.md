@@ -74,12 +74,12 @@ No robot stops in any quest. Robots walk through walls, see no pictures and hear
 | 9. Nobody Said Stop | A press on a drum square counts for the party, not for each friend; the first weapon has no mark |
 | 10. Hide and Seek Champion | Nothing known |
 | 11. The Bell That Forgot Its Song | The house bell stands by the hearth and cannot be carried into one's own house; the first weapon has no mark. The Spire's bell is mute in a world until somebody gives its song back |
-| 12. The House That Went Boo | A lever opens its door and does not shut the one to its left, as the script wants |
-| 13. Soup of the Century | A sneeze does nothing to a creature that stands near; the script wants it knocked over |
+| 12. The House That Went Boo | The doors stand one behind the other, and the front one shows whose lever is next. A wrong lever shuts them all and the row begins again; it does not shut only the one to its left, as the script wants |
+| 13. Soup of the Century | A sneeze blows the creatures near it back three blocks; they do not fall over, for want of a fall |
 | 14. One Boot | Friends do not see the giant boot that another one wears hop; the first weapon has no mark |
 | 15. The Last Brick | Nothing known |
-| 16. Somebody Moved the Moon | The star map stands by the hearth and cannot be carried into one's own house |
-| 17. The Statue Who Blinked | The wind rustles as leaves do, and its "Psst" is on the screen only |
+| 16. Somebody Moved the Moon | The star map stands by the hearth and cannot be carried into one's own house. Two stars that stand one over the other are lit together |
+| 17. The Statue Who Blinked | The wind rustles as leaves do, and its "Psst" is on the screen only. A hood cannot be seen from the star, so the warm light of who talks is on their robe; the birds come to the bread, and not to the nose |
 
 In all of them: the ghost, the burglar, the lamplighter, the onion and the guardians have no voice, which needs the owner's ear
 ([Spoken lines](../speech.md)); nobody has listened to the `far.` sounds; and nobody has played the quests by hand, so the guesses of how

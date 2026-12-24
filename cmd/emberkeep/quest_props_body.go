@@ -41,6 +41,10 @@ type questMesh struct {
 // and the blocks change.
 const lightsKept = 1.5
 
+// thingLight is the least lamp light a thing of a quest is seen in, from 0 to
+// 1: what a child looks for is never black in a dark room.
+const thingLight = 0.35
+
 func (b *questBodies) unload() {
 	for _, m := range b.made {
 		if m.mesh.VertexCount > 0 {
@@ -111,7 +115,7 @@ func (b *questBodies) tint(w *world.World, at [3]float64, hour rl.Color) rl.Colo
 		lamp := float32(0)
 		if propLamps {
 			lamps := mesh.LampsNear(w, floorDiv(x, world.ChunkSize), floorDiv(y, world.ChunkSize), floorDiv(z, world.ChunkSize))
-			lamp = lamps.At(x, y, z)
+			lamp = max(lamps.At(x, y, z), thingLight)
 		}
 		c = rl.NewColor(light[0], light[1], light[2], uint8(255*min(max(lamp, 0), 1)))
 		b.lights[[3]int{x, y, z}] = c

@@ -54,14 +54,14 @@ func TestTheModelsAreWhole(t *testing.T) {
 				}
 				continue
 			}
-			// Nothing is missing at any step. Scenery may come and go with
-			// its steps, but each of it is there at some step.
+			// Nothing is missing at any step, but for what comes and goes
+			// ("sometimes"), and that is there at some step.
 			for spot := range p.Spots {
 				none := 0
 				for n := range q.Steps {
 					if all, ok := models.Looks(q, p.Model, Now{Spot: spot + 1, Step: n, Nth: 1}); !ok || len(all) == 0 && !m.Within {
 						none++
-						if !m.Scenery {
+						if !m.Sometimes {
 							t.Errorf("%s: at step %d there is nothing of the %s, spot %d", q.ID, n+1, p.ID, spot+1)
 						}
 					}

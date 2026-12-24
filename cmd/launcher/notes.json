@@ -1,7 +1,7 @@
 [
   {
     "version": "2.4.0",
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "title": "The giants wake up!",
     "new": [
       "Five sleepy giants need your help! Light a cold brazier in the Keep and see who wakes up.",
@@ -9,16 +9,23 @@
       "The Smith needs a spoon. A very big spoon! Light the furnaces, hit the anvil and get the Great Axe.",
       "Drum for the Captain! With every beat one more monster comes to march with you. Watch them bow. The War Drum is yours after that.",
       "Play hide and seek with the Giant Child, and make a sling out of a sock.",
-      "Climb the Spire, pull a sock off the great bell and ring its song. Then you get the Warding Bell."
+      "Climb the Spire, pull a sock off the great bell and ring its song. Then you get the Warding Bell.",
+      "Six very odd jobs, too! A house goes boo! Find out who is haunting whom, and get two little daggers.",
+      "Help a carrot, an onion and a pepper into the biggest pot of soup in the world. Mind the pepper: it sneezes!",
+      "Somebody lives in a giant boot. Find the family a new home, then hop home in the boot.",
+      "Turn a mirror and draw a keeper, a spoon and a dragon in the stars.",
+      "Fit the last brick, and make a stone giant blink. You may have to dance."
     ],
     "better": [
       "Gold marks and lit pipes show you the way, so you do not have to read to know where to go.",
-      "When somebody new sits down at the big table, you see them come."
+      "When somebody new sits down at the big table, you see them come.",
+      "Things you look for in a quest are easier to see in the dark."
     ],
     "fixed": [
-      "When two friends pull a lever at the same time, the door stays open."
+      "When two friends pull a lever at the same time, the door stays open.",
+      "Lots of little fixes."
     ],
-    "grown_ups": "For grown-ups: 2.4.0 is protocol 30, so update both the game and the server. Worlds from 2.0 on open and carry forward. The new quests can be played alone or with up to three friends. You can close the game in the middle of any step, and it goes on from there. Nobody can fail a quest."
+    "grown_ups": "For grown-ups: 2.4.0 is protocol 30, so update both the game and the server. Worlds from 2.0 on open and carry forward. The five giants' quests and the six Odd Jobs, of ten to twenty minutes each, can be played alone or with up to three friends. Pip offers each Odd Job when a keeper is ready, and a gold mark shows the way at every step, so a child who does not read yet can follow it. A friend may leave, or the game may be closed, at any step: it goes on from there. Nobody can fail a quest. Each quest gives a new weapon that can be used at once."
   },
   {
     "version": "2.3.0",

@@ -12,7 +12,9 @@ import (
 // 17 (#467): "looks" stands every thing of the quest -quest-looks names in
 // rows, "looks_done" as they are after, and the others show what a step wants.
 
-var questLooks = flag.String("quest-looks", "slightly_overdue", "with -quest-screen looks or looks_done: the quest whose things to show")
+const questLooksFirst = "slightly_overdue"
+
+var questLooks = flag.String("quest-looks", questLooksFirst, "with -quest-screen looks, looks_done or weapon: the quest whose things or reward to show")
 
 // demoStep puts the keeper on a step of a written quest.
 func demoStep(g *game, id, step string) *quest.Quest {

@@ -28,6 +28,8 @@ const (
 	sneezeWarn = 1.6 // seconds of "ah, ah" before the choo
 	sneezeFar  = 6.0 // blocks it flies back
 	sneezeRest = 1.0
+	sneezeWide = 3.0 // creatures so near are blown back (cmd/emberkeep draws the circle)
+	sneezeBlow = 3.0 // by so many blocks
 
 	creepNear  = 12.0 // how near a keeper must have been for it to come along
 	creepLooks = 11.0 // from how far a look stops it
@@ -184,7 +186,7 @@ func (s *Server) fliesFar(p *player, v questView, w *runaway, dt float64) {
 }
 
 // sneezes goes "ah, ah" as a keeper comes near, flies back with the choo and
-// sits dizzy for a while. It hurts nobody.
+// sits dizzy for a while. It hurts nobody: a creature near it is blown back.
 func (s *Server) sneezes(p *player, w *runaway) {
 	switch {
 	case w.dizzy > 0:
@@ -194,6 +196,11 @@ func (s *Server) sneezes(p *player, w *runaway) {
 	case w.ahBy > 0:
 		if s.now < w.ahBy {
 			return
+		}
+		for _, t := range s.things {
+			if t.in == p.in && isNear(t.pos, w.at, sneezeWide) {
+				s.shove(t, w.at, sneezeBlow)
+			}
 		}
 		away := math.Atan2(w.at[2]-p.pos[2], w.at[0]-p.pos[0])
 		for _, turn := range [...]float64{0, 0.7, -0.7, 1.4, -1.4, 2.4, -2.4, math.Pi} {
