@@ -52,6 +52,8 @@ const MostMore = 0.25
 //   - Wider: the dash is so many times as wide.
 //   - Longer: a dash that starts on the ground, or reaches it, goes so many
 //     times as far. It leaves the ground as it is, for the next one.
+//   - Kick: the shot flies so many times as far and throws who it hits up,
+//     not back (#469: Rocket Boot). The ground stays.
 //
 // Follow, Burst, Wave and Roll use the ground up.
 type Mix struct {
@@ -71,6 +73,7 @@ type Mix struct {
 	WardWaits bool     `json:"ward_waits,omitempty"`
 	Wider     float64  `json:"wider,omitempty"`
 	Longer    float64  `json:"longer,omitempty"` // #469: The Long Slide
+	Kick      *MixKick `json:"kick,omitempty"`
 
 	// Toss throws the enemies of a Burst up, More is the share a Burst adds
 	// to what was left, and Drowsy slows whoever a Wave passes.
@@ -109,6 +112,12 @@ type MixRoll struct {
 type MixDrowsy struct {
 	Slow    float64 `json:"slow"`
 	Seconds float64 `json:"seconds"`
+}
+
+// MixKick sends a shot Farther times its range, and throws who it hits up.
+type MixKick struct {
+	Farther float64 `json:"farther"`
+	Toss    float64 `json:"toss_blocks"`
 }
 
 // UsesUp says whether a mix uses the ground up.
@@ -285,7 +294,7 @@ func (d MixSide) skills(at string, weapons map[progress.Type]*Weapon) ([]*Skill,
 // numbers checks what a mix does by itself.
 func (m *Mix) numbers(at string) error {
 	does := 0
-	for _, on := range []bool{m.Burn != nil, m.Mend != 0, m.Follow, m.Burst != nil, m.Wave != nil, m.Roll != nil, m.WardWaits, m.Wider != 0, m.Longer != 0} {
+	for _, on := range []bool{m.Burn != nil, m.Mend != 0, m.Follow, m.Burst != nil, m.Wave != nil, m.Roll != nil, m.WardWaits, m.Wider != 0, m.Longer != 0, m.Kick != nil} {
 		if on {
 			does++
 		}
@@ -293,7 +302,7 @@ func (m *Mix) numbers(at string) error {
 	in := func(v, lo, hi float64) bool { return v >= lo && v <= hi }
 	switch {
 	case does != 1:
-		return fmt.Errorf("%s: does %d things, want one of burn, mend, follow, burst, wave, roll, ward_waits, wider and longer (a mix never both heals and harms: rule 9)", at, does)
+		return fmt.Errorf("%s: does %d things, want one of burn, mend, follow, burst, wave, roll, ward_waits, wider, longer and kick (a mix never both heals and harms: rule 9)", at, does)
 	case (m.Within != 0) != (m.Wider != 0):
 		return fmt.Errorf("%s: within_s and wider go together", at)
 	case m.Within != 0 && !in(m.Within, 0.5, 10):
@@ -316,6 +325,9 @@ func (m *Mix) numbers(at string) error {
 		return fmt.Errorf("%s: drowsy goes with a wave", at)
 	case m.Drowsy != nil && !(in(m.Drowsy.Slow, 0.2, 0.9) && in(m.Drowsy.Seconds, 0.5, 10)):
 		return fmt.Errorf("%s.drowsy: slow 0.2 to 0.9, seconds 0.5 to 10", at)
+	}
+	if k := m.Kick; k != nil && !(in(k.Farther, 1.1, 3) && in(k.Toss, 0.5, 5)) {
+		return fmt.Errorf("%s.kick: farther 1.1 to 3, toss_blocks 0.5 to 5", at)
 	}
 	if b := m.Burn; b != nil && !(in(float64(b.Harm), 1, 100) && in(float64(b.Ticks), 1, 20) && in(b.Every, 0.1, 5)) {
 		return fmt.Errorf("%s.burn: harm 1 to 100, ticks 1 to 20, every_seconds 0.1 to 5", at)
@@ -356,7 +368,7 @@ func (m *Mix) fits(at string, first, second []*Skill) error {
 		sh, id := k.Shot, mixID(k)
 		flies := sh != nil && sh.Mend == 0 && sh.Burst == nil
 		switch {
-		case (m.Burn != nil || m.Mend > 0 || m.Follow) && !flies:
+		case (m.Burn != nil || m.Mend > 0 || m.Follow || m.Kick != nil) && !flies:
 			return fmt.Errorf("%s.second: %s is not a shot that flies and hits", at, id)
 		case m.WardWaits && !(k.Spot != nil && k.Spot.Ward != nil):
 			return fmt.Errorf("%s.second: %s gives no ward", at, id)

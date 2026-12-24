@@ -33,7 +33,7 @@ var crossbowToSpearClips = []heldClip{
 	{weapon: "crossbow", skill: "Skewer", clip: "crossbow-skewer", hit: 730, shown: 715},
 	{weapon: "crossbow", skill: "Pin Down", clip: "crossbow-pin", hit: 300, shown: 290},
 	{weapon: "crossbow", skill: "The Other Boot", clip: "crossbow-boot", hit: 420, shown: 460},
-	{weapon: "crossbow", skill: "Big Wind-Up", clip: "crossbow-windup", hit: 1940, shown: 1960},
+	{weapon: "crossbow", skill: "Big Wind-Up", clip: "crossbow-windup", hit: 600, shown: 1960},
 	{weapon: "crossbow", skill: "Everything at Once", clip: "crossbow-cupboard", hit: 400, shown: 560},
 	{weapon: "crossbow", skill: "The Lost Boot", clip: "crossbow-lostboot", hit: 400, shown: 2850},
 	{weapon: "stone_wand", skill: "Brick", clip: "stone-wand-brick", hit: 300, shown: 300},
@@ -246,7 +246,11 @@ func TestTheClipsOfTheCrossbowToTheSpearStandOnTheGround(t *testing.T) {
 		// The far hand holds the long weapons too when they strike, but for
 		// the mastery of the Spear, whose arm flies back.
 		if (s.weapon == "crossbow" || s.weapon == "spear") && s.clip != "spear-blink" {
-			b, w := k.at(t, s, act, s.hit)
+			when := s.hit
+			if s.clip == "crossbow-windup" {
+				when = s.shown // its hit is the first click; it shoots as it is let go
+			}
+			b, w := k.at(t, s, act, when)
 			at := func(y float64) [3]float64 { return w.Apply([3]float64{0, y, 0}) }
 			if d := offLine(b[pose.BoneGripL].Origin(), at(k.it.Lo[1]), at(k.it.Hi[1])); d > 0.35 {
 				t.Errorf("%s: the left fist is %.2f blocks from the weapon at the hit", s.clip, d)

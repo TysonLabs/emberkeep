@@ -54,7 +54,8 @@ func twistsOf(f progress.Type, skill string) []string {
 func (r *mixRun) keeperOf(f progress.Type) *player {
 	if f >= progress.Basics {
 		r.dan.char.Hand = f
-		r.dan.char.Weapons[f].Level = progress.MaxLevel
+		w := &r.dan.char.Weapons[f]
+		w.Unlocked, w.Level = true, progress.MaxLevel
 		return r.dan
 	}
 	return []*player{r.ann, r.bob, r.cat, r.dan}[f]

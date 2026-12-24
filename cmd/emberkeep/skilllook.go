@@ -38,6 +38,9 @@ type skillLook struct {
 	// rounds says that its circle round the body is drawn by its weapon's
 	// drawSpot, which has it by family and skill (#469).
 	rounds bool
+	// ride says that its dash is drawn too, by its weapon's drawSpot: what
+	// the keeper rides on (#469).
+	ride bool
 }
 
 // skillLooks are the starter weapons' skills' looks, by skill id. A data
@@ -98,6 +101,9 @@ func (g *game) pinsAt(now float64) []spotLook {
 			delete(g.pins, id)
 			continue
 		}
+		if g.ownPeg(id) {
+			continue // a later weapon shows the hold its own way (#469)
+		}
 		out = append(out, spotLook{at: t.pos, radius: snareRadius, id: id, ability: snareVines, fxOnly: true})
 	}
 	return out
@@ -121,7 +127,11 @@ func (g *game) dashLook(who int, seed uint32, at [3]float64, yaw float64, s *com
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: name, fxOnly: true},
+	look := spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: name, fxOnly: true}
+	if skillLooks[s.ID].ride {
+		look.family, look.fxOnly, look.patch = laterFamily(s.ID), false, true
+	}
+	g.blowSpots = append(g.blowSpots, blowSpot{look: look,
 		who: who, seed: seed, from: from, until: from + s.Move.Seconds, follow: true, ride: true})
 }
 
