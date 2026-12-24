@@ -4,10 +4,24 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
+
+func TestSkillWeaponRowsFitEveryBuiltType(t *testing.T) {
+	for _, screenTall := range []float32{ui.MinHeight, 720, 1080} {
+		pane := paneRect(1280, screenTall)
+		roomTall := pane.H - rpgHead - 16 - rpgFoot - 12
+		listTall := roomTall - rpgSecHead - rpgSecPad
+		rh := talentWeaponRowHeight(listTall)
+		bottom := float32(progress.Types)*rh + float32(progress.Types-1)*talentWeaponGap
+		if rh <= 0 || bottom > listTall+0.01 {
+			t.Errorf("at %.0f px tall, %d weapon rows use %.1f of the %.1f panel", screenTall, progress.Types, bottom, listTall)
+		}
+	}
+}
 
 // The banners say what the copy on #322 says, and what each weapon level
 // gives and where to pick it (#338).
