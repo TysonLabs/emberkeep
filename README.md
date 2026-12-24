@@ -86,6 +86,9 @@ and your hexagon, and cross ponds on plank bridges.
 | `-key FILE` | With `-join`: the file that holds your player's key. Default: `player.key` in the `Emberkeep` folder. It is made if it is not there |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-bench-skills` | With `-bench`: stay with the player instead of flying, and fire every weapon skill's effect round them, many at once, every 0.5 s (#415). Use it with `-fight -third` to measure frames in a busy fight |
+| `-bench-parts` | With `-bench`: also print the processor's time a frame in each part of the drawing of a fight |
+| `-bench-skip A,B` | With `-bench`: leave these parts out, by the names `-bench-parts` prints. The difference is what they cost in all, the graphics card with it |
+| `-bench-cpu FILE` | With `-bench`: write a processor profile of the measured frames, for `go tool pprof` |
 | `-casters N` | With `-bench` or `-screenshot`, and `-fight`: N players (1 to 4) cast skills round the player at once, over two enemy telegraphs (#479) |
 | `-effects NAME` | With `-bench` or `-screenshot`: how much the effects throw up: `high`, `low` or `off` |
 | `-calm` | With `-bench` or `-screenshot`: play with Reduced motion on |

@@ -18,6 +18,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/batchring"
 	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -316,6 +317,10 @@ func main() {
 		os.Exit(2)
 	}
 	if err := effectFlagsOK(*bench > 0 || *screenshot != "", *fight); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
+	if err := partFlagsOK(*bench > 0); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
 	}
@@ -1921,6 +1926,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
+	ring := batchring.Use() // no flush writes a buffer still being drawn from
+	defer ring.Close()
 	rl.SetExitKey(0) // Esc opens the game menu; the menu or the close button ends the game
 	var win winkeep.Watch
 	if resizable {
@@ -2279,6 +2286,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if settled++; settled > benchWarmUp {
 				if flightAt.IsZero() {
 					flightAt = time.Now()
+					ring.Flushes() // those before are not counted
+					if err := parts.begin(); err != nil {
+						return fmt.Errorf("-bench-cpu: %w", err)
+					}
 				} else {
 					frameTimes = append(frameTimes, rl.GetFrameTime())
 					fineTotal.add(sc.detail)
@@ -2290,12 +2301,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					animalsTotal += sc.wild.drawn
 				}
 				flown = time.Since(flightAt).Seconds()
+				parts.flushed(ring.Flushes())
 			}
 			if flown >= benchSeconds && len(frameTimes) > 0 {
 				st := measure(frameTimes)
 				var mem runtime.MemStats
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				fmt.Print(parts.report(len(frameTimes)))
 				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(fineTotal.report(sc.detail))
@@ -2328,7 +2341,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// screenshot leaves it out, so the picture is of the valley alone.
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
 		g.lightFigure(rl.GetFrameTime())
-		sc.others = g.crowd(float64(rl.GetFrameTime()))
+		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
@@ -2349,11 +2362,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			seen = g.impact.Shaken(g.cam, fieldOfView)
 		}
 		g.glows.Pass(float64(rl.GetFrameTime()))
-		glow.Shine(g.glows.Shown())
+		parts.run("lights", func() { glow.Shine(g.glows.Shown()) })
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
 		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
-		sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
+		parts.run("follow", func() {
+			sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
+		})
 		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {
