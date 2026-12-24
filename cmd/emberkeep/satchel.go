@@ -256,7 +256,7 @@ func drawSatchelGround(spots []spotLook, now float64) {
 		case "vine_hug":
 			drawHug(s, now)
 		case "big_bloom":
-			drawBloom(s, s.radius > sk.Spot.Radius+0.01)
+			drawBigFlower(s, s.radius > sk.Spot.Radius+0.01)
 		}
 	}
 }
@@ -326,9 +326,9 @@ func drawHug(s spotLook, now float64) {
 	weed.Draw(at, s.yaw+math.Pi, size, 1)
 }
 
-// drawBloom draws the flower of Big Bloom. The Whole Garden's is taller, and
+// drawBigFlower draws the flower of Big Bloom. The Whole Garden's is taller, and
 // four small ones stand round it.
-func drawBloom(s spotLook, whole bool) {
+func drawBigFlower(s spotLook, whole bool) {
 	up := grownShare(s.age, s.life, 0.45)
 	open := math.Max(0, math.Min(1, (s.age-0.25)/0.35)) * math.Min(1, up)
 	stands := func(at [3]float64, tall int, size, yaw float64) {

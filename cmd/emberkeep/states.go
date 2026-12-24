@@ -99,7 +99,7 @@ func (g *game) guardSkill(who int) *combat.Skill {
 		}
 		f = o.weapon
 	}
-	w := combat.Of(f)
+	w := combat.Of(f).Twisted(g.twistsOf(who, f)) // an Umbrella is another shield (#481)
 	for i := range w.Skills {
 		if w.Skills[i].Guard != nil {
 			return &w.Skills[i]
@@ -161,7 +161,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise})
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise, look: g.guardLook(who), own: who == me && !g.third})
 	}
 	for who, w := range g.wards {
 		if now >= w.until {

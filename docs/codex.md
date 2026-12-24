@@ -67,7 +67,7 @@ are in "Codex" in docs/ui.md.
 | `unlock.type` | `target` | Found when |
 |---|---|---|
 | `start` | none | The game starts |
-| `hold_weapon` | the weapon: `sword_and_shield` | The player holds it (every game starts holding the sword and shield) |
+| `hold_weapon` | the weapon: `sword_and_shield`, `bow`, `fire_staff` or `ember_censer` | The player holds it (every game starts holding the sword and shield). It finds the entry of its Twists too |
 | `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough for the "Tab Guide" prompt) |
 | `hit_enemy` | `dummy` | The player's own blow lands on it |
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
@@ -86,6 +86,18 @@ each. Checked: the JSON, the version, the category, ids (snake_case, not
 used twice), that `name` and `body` are there, that `unlock.type` is known
 and has a target, and that every `see_also` id is in the Codex. A test
 (`TestTheGamesCodexLoadsWhole`) fails if a shipped file has any of these.
+
+## What the Twists do
+
+A weapon's page says what each of its Twists and masteries does (#482): the
+skill, the name and the choice screen's own sentence
+(`cmd/emberkeep/codextwists.go`). They are read from `weapons.json`, so there
+is nothing to write in the entry. The page is one whose `id` and `unlock`
+target are the weapon's id there: `fire_staff` and `ember_censer`. Holding the
+weapon finds it. An entry with `skills` of its own has no room for them and
+shows none. That is so for the Sword & Shield and the Bow, whose Twists have
+entries of their own (#481): `twists_of_the_sword` and `twists_of_the_bow`.
+Their text is written in the entry, so change it when a Twist changes.
 
 ## Found entries are not saved yet
 

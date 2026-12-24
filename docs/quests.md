@@ -556,7 +556,8 @@ a mistake stops the file from loading. `combat.Weapon.Twisted` gives the
 weapon with a keeper's picks: the server fights with it (`Server.held`), and
 the game aims, waits and moves by it (`game.wield`). A Twist with no `change`
 is not built yet: the screens show it as "Coming soon!", and the server
-refuses it. #481 and #482 build the rest.
+refuses it. #482 built the Fire Staff's and the Ember Censer's; #481 builds
+the rest.
 
 **The rules**, kept by the server (`Server.pickTwist`): a first pick is made
 anywhere outside a fight; one in place of another is as free, beside any

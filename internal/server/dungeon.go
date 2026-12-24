@@ -693,7 +693,7 @@ func (s *Server) strikeProps(p *player, b blow) {
 	}
 	for _, pr := range r.delve.props {
 		foot := [3]float64{pr.Pos[0], dungeon.Floor, pr.Pos[2]}
-		if touchable(pr) && combat.Lands(b.skill.Act, b.reach, p.pos, b.yaw, foot, propGirth) {
+		if touchable(pr) && combat.Lands(b.skill.Shape(), b.reach, p.pos, b.yaw, foot, propGirth) {
 			s.touch(r, pr)
 		}
 	}

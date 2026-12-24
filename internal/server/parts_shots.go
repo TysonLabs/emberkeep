@@ -102,7 +102,12 @@ func (s *Server) afterShot(f *shot) bool {
 		return false
 	}
 	when := min(s.now, f.at+f.gone/sh.Speed)
+	if sh.Trail != nil {
+		s.leaveTrail(f, when) // #481: Light Path
+	}
 	switch {
+	case sh.Bounces > 0:
+		return s.bounce(f, when) // #481: Ricochet
 	case sh.Hops != nil && f.on != nil:
 		return s.hop(f, when)
 	case sh.Returns:

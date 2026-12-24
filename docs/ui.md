@@ -2479,8 +2479,10 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
   Esc and Back go back one level: a page to where it was opened from,
   then search text is cleared, then the Game Guide's Codex page (#337).
   The pointer clicks anything.
-- `-screenshot … -menu codex`, `entry`, `locked` or `search` takes a
-  picture.
+- A weapon's page has TWISTS (#482): a row for each skill they change, with
+  each one's name in gold and its sentence.
+- `-screenshot … -menu codex`, `entry`, `entry-fire_staff`,
+  `entry-ember_censer`, `locked` or `search` takes a picture.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
   (no weapon has levels), saving what was found (it lasts one game; see
   docs/codex.md), and gamepad keys.

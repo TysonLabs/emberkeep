@@ -39,6 +39,7 @@ func (s *Server) lower(p *player) {
 func (s *Server) unward(p *player) {
 	held := p.ward > 0 && s.now < p.wardUntil
 	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
+	p.parts.ward = kept{}
 	if held {
 		s.tellIn(p.in, nil, proto.Warded{Who: p.number, Until: s.now})
 	}
@@ -47,22 +48,16 @@ func (s *Server) unward(p *player) {
 // guarded gives the harm a hit from a creature takes from a player with
 // their shield raised at a moment: the guard's share of it, at least 1,
 // for a hit from within the guard's arc of the way they face, else all
-// of it.
+// of it. A friend's Umbrella does the same for those behind it.
 func (s *Server) guarded(p *player, by *thing, harm int, at float64) int {
-	g := p.guard
-	if g == nil || harm <= 0 || at < p.guardFrom || at >= p.guardUntil {
+	if harm <= 0 {
 		return harm
 	}
-	dx, dz := by.pos[0]-p.pos[0], by.pos[2]-p.pos[2]
-	if math.Hypot(dx, dz) > 1e-9 {
-		off := math.Abs(math.Remainder(math.Atan2(dz, dx)-p.yaw, 2*math.Pi))
-		if off > g.Arc/2+1e-9 {
-			return harm // from the side or behind
+	taken := p.guards(by, harm, at)
+	for _, o := range s.players {
+		if s.shelters(o, p) {
+			taken = min(taken, o.guards(by, harm, at)) // Umbrella (#481)
 		}
-	}
-	taken := int(math.Round(float64(harm) * g.Share))
-	if g.Share > 0 {
-		taken = max(1, taken)
 	}
 	return taken
 }
@@ -77,6 +72,9 @@ func (s *Server) warded(p *player, harm int, at float64) int {
 	took := min(p.ward, harm)
 	p.ward -= took
 	s.tellIn(p.in, nil, proto.Warded{Who: p.number, Left: p.ward, Until: p.wardUntil})
+	if p.ward == 0 {
+		s.wardUsed(p, at) // Pop (#482)
+	}
 	return harm - took
 }
 
@@ -140,6 +138,9 @@ func (s *Server) pin(t *thing, until float64) {
 // physics ticks (combat.MoveStep).
 func (s *Server) charge(p *player, b blow) {
 	m := b.skill.Move
+	if m.Back {
+		s.leapt(p, b) // #481
+	}
 	if m.Back || b.skill.Harm <= 0 {
 		return
 	}

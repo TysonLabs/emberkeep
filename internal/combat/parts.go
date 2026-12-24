@@ -41,6 +41,9 @@ type End struct {
 	Radius float64 `json:"radius_blocks,omitempty"`
 	Knock  float64 `json:"knock_blocks,omitempty"`
 	Wave   *Wave   `json:"wave,omitempty"`
+	// Far puts it at a strip's far end, or at the first solid block on the
+	// strip's middle line (Fuse, #482).
+	Far bool `json:"at_far_end,omitempty"`
 }
 
 // Wave is a shape that travels and hits each enemy once as it passes: a
@@ -251,7 +254,7 @@ func (s *Skill) Placed() float64 {
 // With Friendly it is rule 9: a spot is never both.
 func (s *Spot) Harms(harm int) bool {
 	e := s.End
-	return harm > 0 || s.FirstHarm > 0 || s.Slow > 0 || s.Push > 0 || s.Wander > 0 || s.Sleep != nil || s.NoThrow || s.Pin > 0 || s.Clings != nil || e != nil && (e.Harm > 0 || e.Knock > 0)
+	return harm > 0 || s.FirstHarm > 0 || s.Slow > 0 || s.Push > 0 || s.Wander > 0 || s.Sleep != nil || s.NoThrow || s.After != nil || s.Pin > 0 || s.Clings != nil || e != nil && (e.Harm > 0 || e.Knock > 0)
 }
 
 // neutral says whether a spot does something that neither heals nor harms.
@@ -274,6 +277,11 @@ func (c *Skill) scaled(harm, heal func(int) int) {
 			o.Ward = &w
 		}
 		return &o
+	}
+	if c.After != nil {
+		a := *c.After
+		a.Harm = harm(a.Harm)
+		c.After = &a
 	}
 	if c.Shot != nil && c.Shot.Mend > 0 {
 		sh := *c.Shot
@@ -300,6 +308,7 @@ func (c *Skill) scaled(harm, heal func(int) int) {
 		p.Shots = *shots(&p.Shots)
 		c.Parry = &p
 	}
+	c.emberScaled(harm, heal) // #482
 }
 
 // within gives an error for a number outside lo to hi (NaN too).
@@ -348,7 +357,7 @@ func (sf skillFile) parts(at string) error {
 			return fmt.Errorf("%s.parry: the harm of a shot it turns or keeps is in the parry: harm 0", at)
 		}
 	}
-	return first(sf.bodies(at), sf.shotParts(at), sf.spotParts(at), sf.lone(at), sf.satchel(at))
+	return first(sf.bodies(at), sf.shotParts(at), sf.spotParts(at), sf.lone(at), sf.emberParts(at), sf.satchel(at))
 }
 
 // bodies checks what a blow does to the bodies it reaches: a pull, a toss

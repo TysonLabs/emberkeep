@@ -201,6 +201,7 @@ type other struct {
 	step  int
 	hit   float64
 	shape *pose.Action
+	turns turning // a Spinning Top's (#481)
 	// trail is the trail of their swing.
 	trail impact.Trail
 }
@@ -215,7 +216,7 @@ type other struct {
 // combo.crossfade_ms, and the hit lands at the step's moment.
 func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 	f := fluidity.Tuned()
-	o.skill, o.seed, o.step, o.shape = e.Skill, e.Seed, combat.StepSlash, s.Act
+	o.skill, o.seed, o.step, o.shape = e.Skill, e.Seed, combat.StepSlash, shapeOf(s)
 	o.hit = s.Act.HitTime()
 	if e.Skill == 0 && e.Combo > combat.StepSlash {
 		o.step, o.hit = e.Combo, f.StepHitMS(e.Combo)/1000
@@ -236,6 +237,7 @@ func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 		return
 	}
 	o.anim.Start(s.Act)
+	o.turns = startTurns(s) // Spinning Top (#481)
 }
 
 // followTrack keeps another player's combo on its clock (#243), as the
@@ -435,6 +437,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			// ends here, and lands nothing in this game either.
 			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
 				g.cancelBlowSpots(e.Who, e.Seed)
+				o.turns = turning{}
 				if act, _, _, since := o.anim.Acting(); act != nil && since < o.hit {
 					o.anim.Stop()
 				}
@@ -534,6 +537,7 @@ func (g *game) bodies() []build.Box {
 func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figure.Figure) {
 	act, _, _, was := o.anim.Acting()
 	o.anim.Advance(in, dt)
+	o.turns.pass(&o.anim)
 	now, _, _, at := o.anim.Acting()
 	o.followTrack()
 	if act == nil || now == nil || !(act.Reach > 0) || !(was < o.hit && at >= o.hit) {

@@ -1,6 +1,6 @@
 # Bow
 
-**Concept, not built:** the skills are built (`docs/skills.md`). The poses, stronger effects, level 5 and 10 looks, Twists and mastery here are proposals.
+**Concept, not built:** the skills are built (`docs/skills.md`), and the Twists and the mastery too (#481, "Twists" there has their numbers as built). The poses, stronger effects and level 5 and 10 looks here are proposals.
 
 Thin lines and falling streaks. The body draws the shape first, and the arrow finishes it. Today the basic Arrow, Triple Shot, Piercing Arrow
 and Snare Arrow share one clip. Here each has a body of its own: tall and square, sat wide with the bow laid flat, one long lunge, down on one knee.

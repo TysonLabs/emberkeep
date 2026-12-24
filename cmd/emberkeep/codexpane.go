@@ -418,6 +418,11 @@ func showMenu(g *game, what string) {
 			if e := codexBook.Entry("sword_and_shield"); e != nil {
 				v.open(e)
 			}
+		case "entry-fire_staff", "entry-ember_censer":
+			if e := codexBook.Entry(strings.TrimPrefix(what, "entry-")); e != nil {
+				g.meet(e.Unlock.Type, e.Unlock.Target)
+				v.open(e)
+			}
 		case "locked":
 			if e := codexBook.Entry("place_training_grounds"); e != nil {
 				// This picture promises the locked treatment even when another
@@ -455,7 +460,7 @@ var rpgPictures = map[string]rpgPane{
 // guidePaneEntry gives the Guide's page whose pane a -menu name shows.
 func guidePaneEntry(what string) (guideEntry, bool) {
 	switch what {
-	case "codex", "entry", "locked", "search":
+	case "codex", "entry", "entry-fire_staff", "entry-ember_censer", "locked", "search":
 		return guideCodex, true
 	case "achievements":
 		return guideAchievements, true

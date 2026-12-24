@@ -75,6 +75,13 @@ type Skill struct {
 	Stars      *Stars
 	Recall     *Recall
 	Sip        *Sip // health bit by bit for the user, who may walk (#468, satchel.go)
+	// #481's (steel.go): a blow's own size, a second blow by itself, a
+	// wall it leaves, and how often an around hit turns.
+	Size      *Size
+	After     *After
+	Edge      *Edge
+	turns     int
+	turnEvery float64
 	// Twist is the Twist or the mastery that made it what it is (#477):
 	// the mastery when it has both. The file's own skills have none.
 	Twist Pick
@@ -161,16 +168,24 @@ func (w *Weapon) Heals() bool {
 
 // Shape gives the ground a skill's blow covers, for a game to show: a
 // dash forward's strip along its path, as wide as its clip's shape (#371
-// S4: Shield Charge), or its clip's own.
+// S4: Shield Charge), a blow's own size, or its clip's.
 func (s *Skill) Shape() *pose.Action {
 	if m := s.Move; m != nil && !m.Back && s.Act != nil && s.Act.Wide > 0 {
 		return &pose.Action{Name: s.Act.Name, Reach: m.Blocks, Wide: s.Act.Wide}
+	}
+	if z := s.sized(); z != nil {
+		return z // The Whole Keep (#481)
 	}
 	return s.Act
 }
 
 // Reach gives how far a skill of this weapon reaches, in blocks.
-func (w *Weapon) Reach(s *Skill) float64 { return s.Act.ReachWith(w.Length) }
+func (w *Weapon) Reach(s *Skill) float64 {
+	if s.Size != nil {
+		return s.Size.Length
+	}
+	return s.Act.ReachWith(w.Length)
+}
 
 // SwordAndShield is the first weapon. Its basic attack, combo and
 // finisher are here; its name, family tag, length (the arming sword: a
