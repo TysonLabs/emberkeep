@@ -59,8 +59,10 @@ func TestAPartIsSculptedFromItsSlabs(t *testing.T) {
 	for i := 0; i < len(pos); i += 3 {
 		lo, hi = min(lo, pos[i]), max(hi, pos[i])
 	}
-	if lo != -1.0/16 || hi != 3.0/16 {
-		t.Fatalf("x from %v to %v, want -1/16 to 3/16", lo, hi)
+	// The second slab is a hair larger, so that it is seen in the side of
+	// the first.
+	if lo >= -1.0/16 || lo < -1.0/16-0.001 || hi != 3.0/16 {
+		t.Fatalf("x from %v to %v, want a hair under -1/16, to 3/16", lo, hi)
 	}
 	if col[0] == 0 || col[2] != 0 || col[len(col)-2] == 0 || col[len(col)-4] != 0 {
 		t.Fatalf("colours %v...%v: the first slab red, the tinted one blue", col[:4], col[len(col)-4:])

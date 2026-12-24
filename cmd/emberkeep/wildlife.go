@@ -248,16 +248,17 @@ func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
 	}
 	if w.gallery {
 		w.herd.Clear()
-		// A row across the view, 7 blocks ahead of the camera.
+		// A row across the view, 9 blocks ahead of the camera and a little
+		// to the left: the hand hides the right.
 		fx, _, fz := g.cam.Forward()
 		yaw := math.Atan2(float64(fz), float64(fx))
-		cx, cz := cam[0]+7*float64(fx), cam[2]+7*float64(fz)
+		cx, cz := cam[0]+9*float64(fx), cam[2]+9*float64(fz)
 		across := yaw + math.Pi/2
 		step, n := 1.3, len(wildlife.Built().Kinds)
 		if w.only != "" {
 			step, n = 1.9, wildlife.Poses
 		}
-		half := step * float64(n-1) / 2
+		half := step*float64(n-1)/2 + 2
 		x, z := cx-half*math.Cos(across), cz-half*math.Sin(across)
 		w.lineup = wildlife.Lineup(wildlife.Built(), w.only, x, float64(g.land.Ground(int(cx), int(cz))), z, across, step)
 		return
