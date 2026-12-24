@@ -1,6 +1,7 @@
 package quest
 
 import (
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -68,6 +69,19 @@ func TestARoundInTheHallIsForThoseWhoSitThere(t *testing.T) {
 	j = j.With(Entry{ID: "soup_of_the_century", Done: true})
 	if n := q.Steps[i].Stops(b.There(q, i, j)); !slices.Equal(n, []string{"gardener", "cook", "old_keeper"}) {
 		t.Errorf("with the Cook at the table the note goes to %v", n)
+	}
+}
+
+// The writer's guide agrees with Book.There: supper has the giants whose
+// seat-granting quests are done, not giants whose chairs are still empty.
+func TestTheQuestGuideSaysWhoIsAtSupper(t *testing.T) {
+	b, err := os.ReadFile("../../docs/quests.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "with `seats` it is who already has a seat there (`Book.There`)"
+	if !strings.Contains(string(b), want) {
+		t.Errorf("docs/quests.md does not say %q", want)
 	}
 }
 
