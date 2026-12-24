@@ -499,7 +499,8 @@ This is all you need to add a small quest. You write one file, and no code.
 
    For a picture of one place, `-quest-view x,y,z,x2,y2,z2` stands the keeper at
    the first three and has them look at the last three: of the step's set piece, or
-   else of the Keep. Write it with `=` when it begins with a minus. `-quest-talk ID`
+   else of the Keep. With `home:` before them they count from what the keeper built (`-quest-step` puts up a plain one), and `-quest-wait 12`
+   stands there for 12 seconds first, for a moment of a scene in the world. Write it with `=` when it begins with a minus. `-quest-talk ID`
    opens that talk of the quest, `ID:2` its second line, and `none` opens no talk.
    Both are for `-screenshot` only:
 

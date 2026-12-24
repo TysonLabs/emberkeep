@@ -2265,6 +2265,10 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over
   their head, and in first person it is "In your hands", with its picture and
   name, beside the objective (`quest_hand.go`).
+- **What a build still lacks** (`quest_film.go`, #472): under the objective of a step that looks at the whole land
+  stands a picture for each thing it asks for, or for each that is counted (six flowers, each another colour). What is
+  there is bright, with a gold edge and a tick. What is not is a grey shape. The Show hint draws a plain one beside the
+  hearth, in lines of pale blue light. A scene that plays in the world has a slim bar over the foot of the screen, with an eye.
 - **Tab** beside a thing or a person of the quest does what the prompt says:
   "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
   "Help The Cook" beside one who has a quest that is ready: the Cook, or Pip while
