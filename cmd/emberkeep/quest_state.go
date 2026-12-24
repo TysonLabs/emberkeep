@@ -25,6 +25,7 @@ type questTold struct {
 	book    *quest.Book
 	journal quest.Journal
 	heard   bool    // a journal has come
+	greeted bool    // Pip has said hello (quest_first.go)
 	entered int     // the world the props and marker are of (game.entered)
 	came    float64 // when they came into it, by age
 
@@ -443,6 +444,10 @@ func (g *game) gives(who string) *quest.Quest {
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
+	if ok && g.newHere() {
+		g.openWake(wakeWhich) // Pip shows the lessons (quest_first.go)
+		return true
+	}
 	for _, r := range h.ask {
 		g.tell(r)
 	}
