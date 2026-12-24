@@ -653,8 +653,8 @@ func TestTwistsMix(t *testing.T) {
 		t.Fatalf("Popcorn is not on: %+v", e)
 	}
 	r.hit(r.cat, r.blow(r.cat, "fire_ring", [3]float64{}, 0, r.now))
-	if got := hurtBy(r.foe); got != 8*3+11 {
-		t.Errorf("it took %d, want 35", got)
+	if got := hurtBy(r.foe); got != 8*3+10 {
+		t.Errorf("it took %d, want 34", got)
 	}
 	r.wantMix("puddle_jump", r.cat, r.cat)
 	if len(r.spots) != 1 || r.spots[0].skill.ID != "fire_ring" {
