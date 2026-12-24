@@ -1,0 +1,51 @@
+{
+  "$schema_version": 3,
+  "note": "Great Axe (docs/weapons.md; every field is in docs/skills.md, its own parts in internal/combat/weapon_great_axe.go). Slow, wide and heavy: few big blows, and enemies go where the axe wants them.",
+  "weapon": {
+    "id": "great_axe",
+    "name": "Great Axe",
+    "family": "Melee",
+    "length_blocks": 1.7,
+    "basic": {"name": "Sweep", "note": "Swing it wide!", "clip": "great-axe-sweep",
+      "fan": {"reach_blocks": 4.5, "arc_deg": 140}, "harm": 17, "wait_s": 0},
+    "combo": [{"clip": "great-axe-sweep-back"}],
+    "skills": [
+      {"id": "big_chop", "level": 1, "name": "Big Chop", "note": "Lift it high and bring it down!",
+        "clip": "great-axe-big-chop", "size": {"length_blocks": 5, "width_blocks": 2.5}, "harm": 30, "wait_s": 7,
+        "own": {"axe_ground": {"prongs": 1}}},
+      {"id": "second_helping", "level": 2, "name": "Second Helping", "note": "Scoop them up! Every bite makes you better.",
+        "clip": "great-axe-second-helping", "fan": {"reach_blocks": 4, "arc_deg": 120}, "harm": 10, "wait_s": 10,
+        "own": {"axe_bites": {"heal": 8}}},
+      {"id": "hook_and_haul", "level": 4, "name": "Hook and Haul", "note": "Get over here for dinner!",
+        "clip": "great-axe-hook-and-haul", "size": {"length_blocks": 7, "width_blocks": 1.5}, "pull_to_blocks": 2, "harm": 12, "wait_s": 10,
+        "own": {"axe_hook": {}}},
+      {"id": "round_and_round", "level": 6, "name": "Round and Round", "note": "Hold on and spin! Wider and wider!",
+        "clip": "great-axe-round-and-round", "self": true, "around": {"radius_blocks": 3},
+        "held": {"most_s": 3, "every_s": 0.5, "walk_share": 0.6, "grow_blocks": 0.4, "grow_to_blocks": 5}, "harm": 7, "wait_s": 12},
+      {"id": "ground_breaker", "level": 8, "name": "Ground Breaker", "note": "Run, jump and make the ground jump too!",
+        "clip": "great-axe-ground-breaker", "move": {"to": "aim", "blocks": 6, "seconds": 0.45, "up_blocks": 1}, "around": {"radius_blocks": 4},
+        "knock_blocks": 2, "harm": 34, "wait_s": 16, "own": {"axe_ground": {"prongs": 1}}}
+    ],
+    "twists": [
+      [{"id": "fork", "skill": "big_chop", "name": "Fork", "line": "Three waves at once, like the prongs of a fork!",
+        "change": {"size": {"width_blocks": 1.75}, "own": {"axe_ground": {"prongs": 3, "apart_deg": 28}}}},
+       {"id": "slosh", "skill": "big_chop", "name": "Slosh", "line": "The wave rolls home, and brings them with it!",
+        "change": {"own": {"axe_ground": {"back_after_s": 0.6, "back_harm": 5, "back_to_blocks": 2}}}}],
+      [{"id": "third_helping", "skill": "second_helping", "name": "Third Helping", "line": "Scoop up three, and scoop again for free!",
+        "change": {"own": {"axe_bites": {"heal": 10, "again_from": 3, "again_in_s": 0.45}}}},
+       {"id": "pass_the_bowl", "skill": "second_helping", "name": "Pass the Bowl", "line": "A friend gets half of every bite!",
+        "change": {"own": {"axe_bites": {"share": 0.5, "near_blocks": 12}}}}],
+      [{"id": "over_the_shoulder", "skill": "hook_and_haul", "name": "Over the Shoulder", "line": "Over you they go, and BUMP behind you!",
+        "change": {"pull_to_blocks": null, "own": {"axe_hook": {"behind_blocks": 3, "land_blocks": 2, "land_harm": 4}}}},
+       {"id": "reel_me_in", "skill": "hook_and_haul", "name": "Reel Me In", "line": "Too big to pull? Then it pulls you!",
+        "change": {"stop_s": 1.5, "harm": 14, "own": {"axe_hook": {"reel": true}}}}],
+      [{"id": "stir_the_pot", "skill": "round_and_round", "name": "Stir the Pot", "line": "Your spin pulls everybody into one dizzy heap!",
+        "change": {"pull_to_blocks": 2, "stop_s": 0.3, "harm": 8}},
+       {"id": "let_go", "skill": "round_and_round", "name": "Let Go!", "line": "At the end the axe flies out, and comes back!",
+        "change": {"clip": "great-axe-let-go", "own": {"axe_flies": {"harm": 7, "blocks": 8, "speed_blocks_s": 20, "width_blocks": 2.5}}}}]
+    ],
+    "masteries": [{"id": "biggest_spoon", "skill": "big_chop", "name": "The Biggest Spoon", "line": "A spoon as tall as a house! Up they go!",
+      "change": {"clip": "great-axe-biggest-spoon", "size": {"length_blocks": 10, "width_blocks": 4}, "toss_blocks": 3},
+      "with": {"fork": {"clip": "great-axe-biggest-spoon", "size": {"length_blocks": 10, "width_blocks": 2.8}, "toss_blocks": 3}}}]
+  }
+}

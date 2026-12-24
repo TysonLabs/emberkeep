@@ -62,6 +62,9 @@ var twistFights = []twistFight{
 type twistRing struct {
 	*Server
 	ks []*player
+	// close is how far from the nearest creature the one with the skill
+	// stands, for a melee weapon (#469); 0 is behind the friends.
+	close float64
 }
 
 func newTwistRing(t *testing.T) *twistRing {
@@ -126,6 +129,10 @@ func (s *twistRing) score(f progress.Type, tw progress.Twists, place int, how tw
 	stand := func(i int) [3]float64 {
 		want := at(i)
 		k := ks[i]
+		if o := nearestThing(r.foes, k.pos); i == 0 && s.close > 0 && s.now > start {
+			dir, _ := toward(o.pos, k.pos)
+			want = [3]float64{o.pos[0] + dir[0]*s.close, groundsFloor, o.pos[2] + dir[2]*s.close}
+		}
 		for _, o := range s.parts.ember.embers {
 			if 4*k.health < 3*k.most() && (o.by != k || o.apart) && flat(o.said.Pos, want) < 6 {
 				want = o.said.Pos

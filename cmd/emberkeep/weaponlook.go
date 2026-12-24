@@ -46,6 +46,8 @@ type weaponLook struct {
 	drawShot func(s shotLook) bool
 	drawSpot func(s spotLook) bool
 	drawLaid func(l laidLook, now float64) bool
+	// aims adds the ground of an aimed skill that only its own part knows.
+	aims func(g *game, s *combat.Skill, add func(combat.Area))
 	// hears takes each event of the server first, and says whether nothing
 	// else is to have it.
 	hears func(g *game, e proto.Event) bool
