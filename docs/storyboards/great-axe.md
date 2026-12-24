@@ -1,6 +1,7 @@
 # Great Axe
 
-**Concept, not built.** Names, numbers, Twists and the mastery are proposals.
+**Built** (#469): `data/weapons/great_axe.json` has the numbers, and `weapon_great_axe.go` in `internal/combat`, `internal/server` and
+`cmd/emberkeep` has its own parts. See "As built" below for what changed from the board.
 
 The Smith set out to forge a spoon. This is the third try. The bowl is still there, between two sharp crescents, and three brass rings
 on the neck count the tries. The axe is slow, heavy and cheerful. It leads and the keeper follows: every swing starts slow, ends fast
@@ -14,16 +15,15 @@ up in its own colours. Only the mending is sky blue.
 
 ## Skills
 
-Basic: **Sweep**. A sector of 140°, 4.5 blocks long, harm 14. First wide to the left, then wide to the right. New code: none, two new
-clips.
+Basic: **Sweep**. A sector of 140°, 4.5 blocks long, harm 17. First wide to the left, then wide to the right.
 
-| Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
+| Level | Skill | Key line | Shape and size | Effect | Harm | Wait | Its part in the data |
 |---|---|---|---|---|---|---|---|
-| 1 | **Big Chop** | "Lift it high and bring it down!" | Strip 5 × 2.5 ahead | A wave of ground cubes runs down the strip (looks only) | 30 | 7 s | none (melee rectangle) |
-| 2 | **Second Helping** | "Scoop them up! Every bite makes you better." | Sector 4 × 120° | Mends you 8 for each enemy hit | 10 | 10 s | mend for each enemy hit |
-| 4 | **Hook and Haul** | "Get over here for dinner!" | Strip 7 × 1.5 ahead | Drags enemies to 2 blocks from you | 12 | 10 s | a pull (knock the other way, stopping short of you) |
-| 6 | **Round and Round** | "Hold on and spin! Wider and wider!" | Circle of 3 round you, growing to 5 | Hold for up to 3 s; you can walk while you spin | 7 every 0.5 s | 12 s | a held skill; a circle that follows you, ticks and grows |
-| 8 | **Ground Breaker** | "Run, jump and make the ground jump too!" | Leap of 6 ahead, then a circle of 4 | Pushes 2 blocks | 34 | 16 s | `move` that ends in `around` (today they cannot go together) |
+| 1 | **Big Chop** | "Lift it high and bring it down!" | Strip 5 × 2.5 ahead | A wave of ground cubes runs down the strip (looks only) | 30 | 7 s | `size`, `own.axe_ground` |
+| 2 | **Second Helping** | "Scoop them up! Every bite makes you better." | Sector 4 × 120° | Mends you 8 for each enemy hit | 10 | 10 s | `fan`, `own.axe_bites` |
+| 4 | **Hook and Haul** | "Get over here for dinner!" | Strip 7 × 1.5 ahead | Drags enemies to 2 blocks from you | 12 | 10 s | `pull_to_blocks`, `own.axe_hook` |
+| 6 | **Round and Round** | "Hold on and spin! Wider and wider!" | Circle of 3 round you, growing to 5 | Hold for up to 3 s; you can walk while you spin | 7 every 0.5 s | 12 s | `held` with `grow_blocks` |
+| 8 | **Ground Breaker** | "Run, jump and make the ground jump too!" | Leap of up to 6 to where you aim, then a circle of 4 | Pushes 2 blocks | 34 | 16 s | `move` to `aim`, `around`, `own.axe_ground` |
 
 ## Twists and mastery
 
@@ -39,8 +39,20 @@ clips.
 | 9 | Round and Round | **Let Go!** | At the end the axe flies out and comes back | It goes round on its own; you catch it in both hands |
 | 10 | Big Chop | **The Biggest Spoon** (mastery) | Strip 10 × 4, and enemies are tossed 3 blocks up | A spoon-axe of light as tall as a house falls with yours |
 
-New code for these: a fan of strips, a pull toward a line or a point, a mend for a friend, a throw over the user, a dash to what was
-hit, an axe that flies out and returns, and a toss upward.
+## As built
+
+The numbers were tuned in a simulated fight (`internal/server/weapon_great_axe_test.go`), at equal level and gear. The axe beats the
+practice boss within 15% of the Sword & Shield's time, and the two Twists of a pair are worth the same within 10%.
+
+- **Sweep** takes 17, not 14: its swings are slow, and at 14 the axe was too far behind the sword.
+- **Fork**: each prong is 1.75 wide, 28° apart. A creature is hit by one prong only.
+- **Slosh**: the wave turns round after 0.6 s, takes 5 more and brings enemies to 2 blocks from where you chopped.
+- **Third Helping**: a bite mends 10, not 8, and the second swing comes 0.45 s after the first.
+- **Pass the Bowl**: the nearest friend within 12 blocks gets half of each bite as well; you keep the whole of yours.
+- **Over the Shoulder**: they land 3 blocks behind you, and everybody within 2 blocks of that takes 4.
+- **Reel Me In** takes 14, not 12, and what it hits stands still for 1.5 s.
+- **Stir the Pot** pulls to 2 blocks from you and takes 8 a turn. **Let Go!** throws the axe 8 blocks out; it takes 7 each way.
+- **The Biggest Spoon** works with both picks. With Fork, each of its three prongs is 2.8 wide.
 
 ## For the animators
 
@@ -56,4 +68,5 @@ hit, an axe that flies out and returns, and a toss upward.
 - `docs/skills.md` says no skill holds the keeper still for more than 300 ms. The mastery's lift is 500 ms, so the keeper walks
   slowly through it. **Decided:** yes (Tyson, 23 December 2026).
 - Ground cubes jump and settle. They are looks only and never change the land. The same goes for the ring of Ground Breaker.
-- Should bosses and rooted creatures ignore Hook and Haul, or should it always act as Reel Me In on them?
+- Should bosses and rooted creatures ignore Hook and Haul? **Built so:** the hook hurts them and does not move them. Only Reel Me In
+  takes you to them.
