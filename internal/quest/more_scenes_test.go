@@ -94,6 +94,22 @@ func TestAGroupOfFightsIsRefused(t *testing.T) {
 	}
 }
 
+// Those who hold on to the ropes let go at one hit.
+func TestThoseAtTheRopesLetGo(t *testing.T) {
+	if n := (Foe{}).HealthTimes(); n != 1 {
+		t.Errorf("a foe has %v times its health", n)
+	}
+	for _, q := range Written().Quests {
+		for _, s := range q.Steps {
+			for _, f := range s.foes() {
+				if s.Order != nil && f.HealthTimes() > 0.05 {
+					t.Errorf("%s, %s: a %s holds on for %v of its health", q.ID, s.ID, f.Kind, f.HealthTimes())
+				}
+			}
+		}
+	}
+}
+
 // The creatures of a scene come in as many turns as it says.
 func TestTheTurnsOfAScene(t *testing.T) {
 	foe := func(kind string, n, friends int) Foe { return Foe{Kind: kind, Count: n, Friends: friends} }

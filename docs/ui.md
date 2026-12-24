@@ -2298,6 +2298,13 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   keeper's own hearth from then on. A small one hangs over the party's cards,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
+- **Steps in any order** (`quest_group.go`) show under the objective, a line each with
+  its picture. `Tab` serves the things and the talks of all of them, and each has its tick as it is done.
+- **What everybody is told** (`quest_told.go`): as a party gives the Spire's bell its song back, every keeper reads
+  one line and hears the bell, and a ring of gold light goes out over the Keep for those on the land. Until then the bell
+  only thuds at dawn and dusk, once the game offers that quest.
+- **The other lasting things** (`quest_lasting.go`): the bells and the star map by the hearth, the shadows at the lamplighter's window, the family
+  in the yard, the wind on the Causeway, and gold keyholes on the small map ([Quests](quests.md#what-a-quest-gives-for-good)).
 - **The Old Keeper comes** at the end of lesson 5 as he does to a party
   ([The party's lantern](#the-partys-lantern)): the lantern shows on the
   screen and each job lights a pane, `G` is held beside the old lantern, and he
@@ -2307,7 +2314,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   Very Polite Weeds: the
   gold mark is on the empty place, the Gardener rises there in the same light
   and then sits down.
-  The three candles of the script are not built.
+  The three candles of the script are not built. At `hall_supper` it is so for every giant.
 - **The Great Hall in the world** fills up: each giant a keeper helped sits
   there from then on, with a brazier whose flame grows with their Memories.
   It is each keeper's own hall: a friend sees theirs. The seats are found in
@@ -2319,7 +2326,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
-  `carried` or `pin`. They use quests made for the pictures
+  `carried`, `pin`, `any_order`, `lasting` or `told`. They use quests made for the pictures
   (`quest_demo.go`), not the game's.
 
 ### Dungeons

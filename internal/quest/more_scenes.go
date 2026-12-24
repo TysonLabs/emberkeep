@@ -101,6 +101,15 @@ func (h *Hit) Is(weapon string, skill int, drawn float64) bool {
 	return (h.Weapon == "" || h.Weapon == weapon) && (h.Skill == nil || *h.Skill == skill) && drawn >= h.Draw-1e-9
 }
 
+// HealthTimes gives how many times the health of its kind a foe has: under 1
+// for one that lets go at a touch.
+func (f Foe) HealthTimes() float64 {
+	if f.Tough == 0 {
+		return 1
+	}
+	return f.Tough
+}
+
 // foes gives the creatures of a step.
 func (s *Step) foes() []Foe {
 	switch {

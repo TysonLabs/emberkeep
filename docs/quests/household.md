@@ -36,7 +36,11 @@ they name (`internal/worldgen/household_test.go`).
 | 9 | `round_the_table`, `sign` | `hall_supper`, by the stair lantern | (-54, 60, -70) |
 | 9 | `drum`, `parade` | `parade_ground`, a copy of the Barracks Ward | (130, 0, -78) |
 | 10 | `splat` | `splat_game`, the Child's game | The scene's own |
-| 11 | `spire` to `bell_rings` | `spire_climb`, the Spire's inside, with a stair | (-24, 64, -114) |
+| 11 | `spire` to `bell_rings` | `spire_climb`, the Spire's inside, with a stair. Its floors are at 30, 60, 86 and 120 | (-24, 66, -114) |
+| 12 | `pictures` to `two_presents` | `house_went_boo`, bigger inside than out: 7 doors, 3 odd stairs | The scene's own |
+| 16 | `star_keeper` to `telescope` | `moved_the_moon`, the wall-walk outside the Stargazer's tower, at 22:00 | (-110, 40, 180) |
+| 17 | `barking` | `statue_blinked`, the star on the Causeway, on a wider floor | (-40, -114, 260) |
+| 7 to 11, 13 to 16 | The last | `hall_supper`: who takes a seat comes in and sits down, and those helped before are there | (-54, 60, -70) |
 
 In quest 11 there are three landings, and two or three creatures at the ropes between the notes. One hit and they let go.
 A closed game puts the keeper back in the scene, at that step.

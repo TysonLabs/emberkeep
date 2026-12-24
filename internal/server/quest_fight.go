@@ -360,7 +360,7 @@ func (s *Server) questFoe(r *run, foe quest.Foe, i int) {
 	n := tier.Enemies[id]
 	more, harm := tier.Band(f.level)
 	party := s.wardRules().PartyHealth
-	health := max(1, int(math.Round(float64(n.Health)*more*party[max(1, min(len(r.players), len(party)))-1]*max(1, foe.Tough))))
+	health := max(1, int(math.Round(float64(n.Health)*more*party[max(1, min(len(r.players), len(party)))-1]*foe.HealthTimes())))
 	if f.step.Order != nil {
 		health = 1 // it only holds on: one hit lets go
 	}
