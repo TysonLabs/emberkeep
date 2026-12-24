@@ -46,7 +46,8 @@
       {"who": "pip", "text": "I am helping. I am being warm near it."}
     ]},
     {"id": "spoon_one_before", "lines": [
-      {"who": "smith", "text": "WAIT FOR IT, WAIT FOR IT! NOW!"}
+      {"who": "smith", "text": "WAIT FOR IT, WAIT FOR IT!"},
+      {"who": "smith", "text": "NOW!", "wait": 1.5}
     ]},
     {"id": "spoon_one_after", "lines": [
       {"who": "smith", "text": "A TEASPOON! LOOK AT ITS LITTLE FACE!", "clip": "laugh"}
@@ -74,14 +75,16 @@
       {"who": "smith", "text": "THAT IS WHAT I TOLD IT!"}
     ]},
     {"id": "order_talk", "lines": [
-      {"who": "pip", "text": "\"Please may I have one saucepan, egg-sized. It is a very large egg. So sorry to bother you.\""},
+      {"who": "pip", "text": "\"Please may I have one saucepan, egg-sized.\""},
+      {"who": "pip", "text": "\"It is a very large egg. So sorry to bother you.\""},
       {"who": "smith", "text": "I REMEMBER! I ONLY DO SPOONS, SO I LEFT OUT THE COOK'S BIG SAUCEPAN!", "clip": "laugh"}
     ], "choices": [
       {"id": "tell_the_cook", "text": "Did you tell the Cook?", "then": "order_tell_the_cook"},
       {"id": "who_wanted_it", "text": "Who wanted it?", "then": "order_who_wanted_it"}
     ]},
     {"id": "order_tell_the_cook", "lines": [
-      {"who": "smith", "text": "NO! SHOULD I HAVE?", "clip": "think"}
+      {"who": "smith", "text": "NO!"},
+      {"who": "smith", "text": "SHOULD I HAVE?", "clip": "think", "wait": 2}
     ]},
     {"id": "order_who_wanted_it", "lines": [
       {"who": "smith", "text": "SOMEBODY SHY! THEY KNOCKED WITH ONE CLAW!"}

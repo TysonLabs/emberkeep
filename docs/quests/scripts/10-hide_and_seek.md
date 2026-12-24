@@ -132,6 +132,8 @@ From somewhere, a giggle.
 - **What happens:** the bloom spitters have been spitting at everybody for years. Nobody ever spat back. You are lent the **Sling**. *Splat Pot* (the key cap **1**) covers one in mud. It blinks, looks at its
   friends, and is delighted. It is a mud fight now. Orange circles still mean move your feet. The Child keeps score, wrongly.
 
+After the fourth:
+
 > **The Giant Child:** That is four to you and nine to me and I am not even playing!
 
 - **Hint 1:** "Press one, look at a spitter, then click."

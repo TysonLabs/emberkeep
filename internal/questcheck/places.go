@@ -2,6 +2,7 @@ package questcheck
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -73,11 +74,14 @@ func (c *checker) places() {
 		if step >= 0 && q.SceneOf(step) != "" {
 			return // a set piece shows whoever its step is about
 		}
+		if step >= 0 && slices.ContainsFunc(q.Steps[step].People, func(p quest.Person) bool { return p.Who == id && p.At != nil }) {
+			return // the step says where
+		}
 		if _, ok := c.book.Cast.Settle(quest.Place{Near: id}); !ok {
 			c.bad(at, "%q has no place in cast.json, so nobody can find them", id)
 		}
 	}
-	who("giver", q.Giver, -1)
+	who("giver", q.OfferedBy(quest.Journal{}), -1)
 	_, used := wanted(q)
 	for i, p := range q.Props {
 		for j, s := range p.Spots {

@@ -79,7 +79,7 @@ func TestGiantsHaveNoLinesRoundTheirCubes(t *testing.T) {
 // enough away to be seen, and not only his boots.
 func TestNobodyStartsAtAGiantsBoots(t *testing.T) {
 	const least = 19.0
-	b := quest.Built()
+	b := quest.Written()
 	c, err := castmodel.Shipped()
 	if err != nil {
 		t.Fatal(err)
@@ -89,6 +89,9 @@ func TestNobodyStartsAtAGiantsBoots(t *testing.T) {
 		return ok && c.Figure(m.Model) != nil && c.Figure(m.Model).Top > castTall
 	}
 	away := func(what string, from, at [3]float64) {
+		if math.Abs(from[1]-at[1]) > 30 {
+			return // on another floor
+		}
 		if d := math.Hypot(from[0]-at[0], from[2]-at[2]); d < least {
 			t.Errorf("%s starts %.1f blocks from a giant, want %.0f", what, d, least)
 		}
@@ -107,6 +110,11 @@ func TestNobodyStartsAtAGiantsBoots(t *testing.T) {
 				continue
 			}
 			for _, m := range b.Cast.Members {
+				// The one a quest is about is what one looks for there, and
+				// who is carved is part of the Keep.
+				if m.ID == q.Teller() || m.Carved {
+					continue
+				}
 				if m.Place != nil && m.Place.In == quest.InKeep && m.Place.At != nil && giant(m.ID) {
 					away(q.ID+", step "+s.ID+", with "+m.ID, *at.At, *m.Place.At)
 				}

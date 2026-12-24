@@ -39,17 +39,17 @@
       {"who": "mason", "text": "You cannot get the stone now. You cannot get the mortar, either, and do not ask me about giants.", "more": true}
     ]},
     {"id": "shelf", "lines": [
-      {"who": "mason", "text": "Lovely. That is a lovely job."},
-      {"who": "librarian", "text": "That was my nice shelf."},
+      {"who": "mason", "text": "Lovely. That is a lovely job.", "wait": 2.2, "cue": "far.crash", "picture": "far_shelf"},
+      {"who": "librarian", "text": "That was my nice shelf.", "wait": 1.2},
       {"who": "mason", "text": "Ah. That will be the wrong brick, then."}
     ]},
     {"id": "fountain", "lines": [
-      {"who": "mason", "text": "That was the fountain, or it was next to the fountain."},
+      {"who": "mason", "text": "That was the fountain, or it was next to the fountain.", "wait": 2.6, "cue": "far.splash", "picture": "far_fountain"},
       {"who": "pip", "text": "Somebody down there said a word I am not allowed to say."}
     ]},
     {"id": "cow", "lines": [
-      {"who": "pip", "text": "We do not have a cow."},
-      {"who": "mason", "text": "We do now."}
+      {"who": "pip", "text": "We do not have a cow.", "wait": 5, "cue": "far.cow", "picture": "far_cow"},
+      {"who": "mason", "text": "We do now.", "wait": 1}
     ]},
     {"id": "dent", "lines": [
       {"who": "mason", "text": "Somebody leaned there while it was wet. Something very big, being very careful."},
@@ -63,7 +63,7 @@
     ]},
     {"id": "finished", "lines": [
       {"who": "mason", "text": "Well. That is that, then."},
-      {"who": "mason", "text": "Oh, good! I will get my tools.", "clip": "laugh"}
+      {"who": "mason", "wait": 2, "cue": "far.pebble", "text": "Oh, good! I will get my tools.", "clip": "laugh"}
     ], "choices": [
       {"id": "not_sad", "text": "You are not sad that it broke?", "then": "finished_not_sad"},
       {"id": "ever_done", "text": "Will it ever be done?", "then": "finished_ever_done"}
@@ -83,7 +83,7 @@
   ],
   "steps": [
     {"id": "up_the_wall", "kind": "use", "objective": "Light the cold brazier on the wall.", "icon": "brazier_cold", "after": "view", "hints": {"nudge": "Up the great stair, then into the tower on the left.", "show": "Climb two floors, and go out of the small door."}, "use": {"prop": "mason_brazier", "count": 1, "wakes": "mason"}},
-    {"id": "who_built", "kind": "talk", "objective": "Talk to the Mason.", "icon": "mason", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "The one with the pencil behind the ear. It is a tree.", "show": "Walk over and press the key."}, "talk": {"who": "mason", "talk": "who_built"}},
+    {"id": "who_built", "kind": "talk", "objective": "Talk to the Mason.", "icon": "mason", "hints": {"nudge": "The one with the pencil behind the ear. It is a tree.", "show": "Walk over and press the key."}, "talk": {"who": "mason", "talk": "who_built"}},
     {"id": "corner", "kind": "carry", "objective": "Turn the brick until it fits.", "icon": "brick_corner", "after": "shelf", "hints": {"nudge": "Turn it, and look at the shadow.", "show": "One more turn. There!"}, "carry": {"prop": "brick_corner", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}, "turns": 1}},
     {"id": "tee", "kind": "carry", "objective": "Try the next brick.", "icon": "brick_t", "after": "fountain", "hints": {"nudge": "This one has two ways up. Turn it and see.", "show": "Turn it so the long bit is on top."}, "carry": {"prop": "brick_t", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}, "turns": 2}},
     {"id": "zigzag", "kind": "carry", "objective": "Try the last brick in the pile.", "icon": "brick_zigzag", "after": "cow", "hints": {"nudge": "It needs to turn over, like a pancake.", "show": "Flip it! Now it fits."}, "carry": {"prop": "brick_zigzag", "count": 1, "to": {"in": "keep", "at": [3, 72, 76]}, "turns": 1, "flip": true}},

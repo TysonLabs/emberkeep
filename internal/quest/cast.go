@@ -29,6 +29,9 @@ type Member struct {
 	// Carved says that their body is there already, in the Keep's own stone
 	// or on a prop: nobody is drawn for them, they talk from their place.
 	Carved bool `json:"carved,omitempty"`
+	// Rest is how they are at their own place: "sit" or "kneel" where the
+	// room is low. Left out, they stand.
+	Rest string `json:"rest,omitempty"`
 	// Seat is their seat in the Great Hall, from 1; 0 for none.
 	Seat int `json:"seat"`
 }
@@ -71,6 +74,9 @@ func (c *Cast) check() error {
 		f.id(at+".model", m.Model)
 		if m.Voice != "" {
 			f.id(at+".voice", m.Voice)
+		}
+		if m.Rest != "" && m.Rest != "sit" && m.Rest != "kneel" {
+			f.bad(at+".rest", "%q is not sit or kneel", m.Rest)
 		}
 		f.count(at+".seat", m.Seat, 0, MaxMet)
 		if m.Seat > 0 && seats[m.Seat] {

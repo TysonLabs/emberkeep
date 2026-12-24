@@ -102,6 +102,11 @@ func (s *Server) tellCast(p *player) {
 			if e.Awake && isNear(p.pos, c.pos, castSees) {
 				e.Sees = p.number
 			}
+			if e.Clip == "" && m.Rest != "" && m.Place != nil && p.in == proto.Land {
+				if at, ok := s.questPlace(p, nil, "", *m.Place); ok && at.at == c.pos {
+					e.Clip = m.Rest // the room is low
+				}
+			}
 			if clip := s.clipOf(p, m.ID); clip != "" && e.Awake && e.Clip == "" {
 				e.Clip = clip
 			}

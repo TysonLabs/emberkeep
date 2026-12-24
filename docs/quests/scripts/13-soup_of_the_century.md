@@ -133,7 +133,8 @@ The great cauldron, bubbling; a carrot as long as a keeper, an onion like a foot
 
 > **The Cook:** It would be better in my big saucepan. Somebody took it, and left a thank-you note!
 > **You:** "What did the note say?" / "The Smith left it out for somebody."
-> **The Cook** *(the note)*: "Thank you. I will wash it." It was burnt at one corner.
+> **The Cook** *(the note)*: "Thank you. I will wash it."
+> **The Cook** *(the note)*: It was burnt at one corner.
 > **The Cook** *(the Smith)*: The SMITH? Well, somebody is getting the small potatoes tonight.
 > **The Cook:** Then the fire went low, under my soup! I took a lamp and went to complain to it.
 > **The Cook:** Here, take my throwing axes. They are cleavers, technically.

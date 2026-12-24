@@ -16,7 +16,7 @@
   "talks": [
     {"id": "only_statues", "lines": [
       {"who": "pip", "text": "They are only statues. You could say anything you like in front of them."},
-      {"who": "gate_guardian", "text": "Psst."}
+      {"who": "gate_guardian", "text": "Psst.", "wait": 1.5}
     ]},
     {"id": "psst", "lines": [
       {"who": "gate_guardian", "text": "Do not look at me. I am a statue."}
@@ -37,11 +37,11 @@
       {"who": "gate_guardian", "text": "You get a prize if you win. Nobody has thought about what it is.", "more": true}
     ]},
     {"id": "better_knees", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"I have seen better knees.\""}
+      {"who": "gate_guardian_beard", "text": "I have seen better knees."}
     ]},
     {"id": "ah_ah", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"Ah, ah, ah!\""},
-      {"who": "pip", "text": "The one with the beard says, \"No, it has gone.\""}
+      {"who": "gate_guardian_beard", "text": "Ah, ah, ah!"},
+      {"who": "gate_guardian_beard", "text": "No, it has gone."}
     ]},
     {"id": "joke", "lines": [
       {"who": "pip", "text": "Quick, a joke! The worse, the better."}
@@ -51,13 +51,13 @@
       {"id": "knock", "text": "Knock, knock.", "then": "joke_knock"}
     ]},
     {"id": "joke_hat", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"Because his house was too small for a roof! I told that to the man who made me.\""}
+      {"who": "gate_guardian_beard", "text": "Because his house was too small for a roof! I told that to the man who made me."}
     ]},
     {"id": "joke_wall", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"'Meet you at the corner.' My own feet told me that one.\""}
+      {"who": "gate_guardian_beard", "text": "\"Meet you at the corner.\" My own feet told me that one."}
     ]},
     {"id": "joke_knock", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"We are a gate. We have heard them all.\""}
+      {"who": "gate_guardian_beard", "text": "We are a gate. We have heard them all."}
     ]},
     {"id": "spare_spear", "lines": [
       {"who": "gate_guardian", "text": "Would you? I have one spare spear, by my foot."}
@@ -70,30 +70,30 @@
     ]},
     {"id": "eyes_closed", "lines": [
       {"who": "gate_guardian", "text": "They are not. It has been dark for a while, that is all."},
-      {"who": "pip", "text": "The one with the beard says, \"I closed mine for a moment, in the first week. Do not tell him.\""}
+      {"who": "gate_guardian_beard", "text": "I closed mine for a moment, in the first week. Do not tell him."}
     ]},
     {"id": "eyes_winning", "lines": [
       {"who": "gate_guardian", "text": "I am. He is so frightened that he has not moved."},
-      {"who": "pip", "text": "The one with the beard says, \"I closed mine for a moment, in the first week. Do not tell him.\""}
+      {"who": "gate_guardian_beard", "text": "I closed mine for a moment, in the first week. Do not tell him."}
     ]},
     {"id": "you_blinked", "lines": [
       {"who": "gate_guardian", "text": "YOU BLINKED!"},
-      {"who": "pip", "text": "The one with the beard says, \"THE SMALL ONE BLINKED! We both win!\""},
+      {"who": "gate_guardian_beard", "text": "THE SMALL ONE BLINKED! We both win!"},
       {"who": "pip", "text": "Three hundred years, and it is a draw. I am so proud, and so tired."}
     ]},
     {"id": "not_to_see", "lines": [
       {"who": "gate_guardian", "text": "Keep the spear. I put a small face on it, so that you are never short of company."},
-      {"who": "pip", "text": "The one with the beard says, \"We have not had such a night since the dragon came.\""}
+      {"who": "gate_guardian_beard", "text": "We have not had such a night since the dragon came."}
     ], "choices": [
       {"id": "you_saw", "text": "You saw the dragon?", "then": "not_to_see_you_saw"},
       {"id": "stop_it", "text": "Did you stop it?", "then": "not_to_see_stop_it"}
     ]},
     {"id": "not_to_see_you_saw", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"It went between us on its toes. It said 'excuse me', to our feet.\""},
+      {"who": "gate_guardian_beard", "text": "It went between us on its toes. It said \"excuse me\", to our feet."},
       {"who": "gate_guardian", "text": "Best of three?"}
     ]},
     {"id": "not_to_see_stop_it", "lines": [
-      {"who": "pip", "text": "The one with the beard says, \"It looked so worried about being seen. So we agreed not to look.\""},
+      {"who": "gate_guardian_beard", "text": "It looked so worried about being seen. So we agreed not to look."},
       {"who": "gate_guardian", "text": "Best of three?"}
     ]}
   ],
@@ -102,7 +102,7 @@
     {"id": "psst", "kind": "talk", "objective": "Talk to the statue with the scarf.", "icon": "guardian_scarf", "marker": {"in": "keep", "at": [0, -98, 288]}, "look": [{"in": "keep", "at": [-28, -20, 288]}], "hints": {"nudge": "Stand on the star on the bridge. Look up.", "show": "Go to the painted star and press the key."}, "talk": {"who": "gate_guardian", "talk": "psst"}},
     {"id": "silly_dance", "kind": "go", "objective": "Jump 5 times in front of the beard.", "icon": "silly_dance", "after": "better_knees", "hints": {"nudge": "Jump, jump, jump! Do something with your arms!", "show": "Stand on the star and jump. Any jump will do."}, "go": {"to": {"in": "keep", "at": [0, -98, 288], "within": 2}, "jumps": 5}},
     {"id": "birds", "kind": "use", "objective": "Throw bread to the birds, 3 times.", "icon": "bird_nose", "after": "ah_ah", "hints": {"nudge": "The bread is in the bag, on the wall of the bridge.", "show": "Press the key at the bag. Three times!"}, "use": {"prop": "bread", "count": 3, "one_by_one": true}},
-    {"id": "joke", "kind": "choose", "objective": "Tell the beard a joke.", "icon": "joke", "marker": {"in": "keep", "at": [0, -98, 288]}, "hints": {"nudge": "Any joke. The worse, the better.", "show": "Do the knock-knock one! Click it."}, "choose": {"who": "gate_guardian", "talk": "joke"}},
+    {"id": "joke", "kind": "choose", "objective": "Tell the beard a joke.", "icon": "joke", "marker": {"in": "keep", "at": [0, -98, 288]}, "hints": {"nudge": "Any joke. The worse, the better.", "show": "Do the knock-knock one! Click it."}, "choose": {"who": "gate_guardian_beard", "talk": "joke"}},
     {"id": "barking", "kind": "scene", "objective": "Chase away 5 barking cinderhounds.", "icon": "cinderhound_bark", "before": "spare_spear", "lend": "spear", "hints": {"nudge": "Press one when two of them are in a line.", "show": "That one! It is barking at a wall."}, "scene": {"id": "statue_blinked", "foes": [{"kind": "cinderhound", "count": 5}]}},
     {"id": "eyes", "kind": "talk", "objective": "Look at both statues' eyes.", "icon": "eyes_closed", "marker": {"in": "keep", "at": [0, -98, 288]}, "look": [{"in": "keep", "at": [-28, -20, 288]}, {"in": "keep", "at": [28, -20, 288]}], "hints": {"nudge": "Look at their faces. Look closely.", "show": "Press the key on the star, and look up."}, "talk": {"who": "gate_guardian", "talk": "eyes"}},
     {"id": "stare", "kind": "go", "objective": "Stand still on the star and stare.", "icon": "eye_open", "after": "you_blinked", "hints": {"nudge": "Do not press anything. This is the hard part.", "show": "Stand on the star. Hands off!"}, "go": {"to": {"in": "keep", "at": [0, -98, 288], "within": 2}, "still": 10}},

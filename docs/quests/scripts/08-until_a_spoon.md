@@ -102,7 +102,8 @@ a spike full of old order slips; a water trough that says *tsss*.
 - **What happens:** the metal fades up from grey to bright gold, slowly, and a ring closes on it. Press when they meet: CLANG. Three good hits make a spoon. A press at the wrong moment goes *clonk* and costs
   nothing. After three clonks the glow waits for you.
 
-> **The Smith:** WAIT FOR IT, WAIT FOR IT! NOW!
+> **The Smith:** WAIT FOR IT, WAIT FOR IT!
+> **The Smith:** NOW!
 > **The Smith** *(three hits)*: A TEASPOON! LOOK AT ITS LITTLE FACE!
 
 It is as long as a door.
@@ -154,10 +155,12 @@ This is the only time the Smith is quiet.
 - **Objective:** Show the old order to the Smith.
 - **What happens:** the slip has pictures, for a Smith who does not like reading: one pan, one egg, and the egg is bigger than the pan. At the bottom is a claw print, pressed very lightly.
 
-> **Pip:** "Please may I have one saucepan, egg-sized. It is a very large egg. So sorry to bother you."
+> **Pip:** "Please may I have one saucepan, egg-sized."
+> **Pip:** "It is a very large egg. So sorry to bother you."
 > **The Smith:** I REMEMBER! I ONLY DO SPOONS, SO I LEFT OUT THE COOK'S BIG SAUCEPAN!
 > **You:** "Did you tell the Cook?" / "Who wanted it?"
-> **The Smith** *(tell the Cook)*: NO! SHOULD I HAVE?
+> **The Smith** *(tell the Cook)*: NO!
+> **The Smith** *(tell the Cook)*: SHOULD I HAVE?
 > **The Smith** *(who wanted it)*: SOMEBODY SHY! THEY KNOCKED WITH ONE CLAW!
 > **The Smith:** MY FIRE WENT LOW, SO I TOOK A LAMP TO SEE! I ASKED SOMEBODY TO KEEP A LIGHT ON!
 

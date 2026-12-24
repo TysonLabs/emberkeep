@@ -82,6 +82,8 @@ Behind the Librarian, a book opens itself, flaps twice, and flies off.
 - **What happens:** each book flies in its own way. The ship book goes furthest. The pie book is slow and heavy. The moon book only comes down when you look away. The frog book hops. The crown book waits to be
   asked, so just walk up to it. Creatures of the ward are about, and any weapon will do.
 
+After the second book:
+
 > **Pip:** It says one of them is a love story. Nobody can catch that one.
 
 - **Hint 1:** "Run under it and press the key when it dips."
@@ -129,7 +131,8 @@ Behind the Librarian, a book opens itself, flaps twice, and flies off.
   to the name is a claw print, pressed very lightly, like somebody trying not to make a mark.
 
 > **Pip:** "Keeping Eggs Warm, a book for the worried." It has been read a lot.
-> **Pip:** Borrowed by "D." Who is D? I do not know a D.
+> **Pip:** Borrowed by "D." Who is D?
+> **Pip:** I do not know a D.
 
 - **Hint 1:** "One of these books is shining at us."
 - **Hint 2:** "Press the key at the shining book." It wobbles on its shelf.

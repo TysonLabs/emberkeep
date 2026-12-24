@@ -104,3 +104,80 @@ func TestTheLessonsLeadOn(t *testing.T) {
 		t.Errorf("done was note %d, and the next one taken %d", done, taken)
 	}
 }
+
+// Each giant of a written quest sleeps in the cold brazier that a step lights,
+// Pip offers their quest until then, and they are awake at their own place
+// after. The Child was hiding: it wakes as it is found, and not before.
+func TestEveryGiantWakesByTheirBrazier(t *testing.T) {
+	t.Parallel()
+	b := quest.Written()
+	s, err := New(Config{Seed: 7, Capacity: 1, Quests: b})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := newRobot(t, s, "Ann")
+	at := func(q *quest.Quest, step int) {
+		s.Leave(r.who)
+		if _, err := s.SkipToStep(r.who, b, q.ID, step); err != nil {
+			t.Fatal(err)
+		}
+		r.enter(s)
+		pass(s, 0.5)
+		r.hear()
+	}
+	n := 0
+	for _, m := range b.Cast.Members {
+		q, bowl, ok := b.ColdOf(m.ID)
+		if !ok {
+			continue
+		}
+		n++
+		at(q, 0)
+		if by := q.OfferedBy(r.journal); by != "pip" {
+			t.Errorf("%s: %s offers it asleep", q.ID, by)
+		}
+		fire, _ := s.questPlace(r.p(), q, "", bowl.Spots[0].Place)
+		if c := r.cast[m.ID]; !c.Shown || c.Awake || dist(c.Pos, fire.at) > 0.5 {
+			t.Errorf("before %s: %s is %+v", q.ID, m.ID, c)
+		}
+		s.Leave(r.who)
+		at(q, len(q.Steps))
+		if by := q.OfferedBy(r.journal); by != q.Giver {
+			t.Errorf("%s: %s offers it to one who woke %s", q.ID, by, q.Giver)
+		}
+		p := r.p()
+		p.journal = quest.Journal{}.With(quest.Entry{ID: q.ID, Done: true})
+		p.journal, _ = p.journal.Meet(m.ID)
+		pass(s, 0.5)
+		r.hear()
+		home, ok := s.questPlace(p, nil, "", *m.Place)
+		if c := r.cast[m.ID]; r.in == proto.Land && (!ok || !c.Shown || !c.Awake || dist(c.Pos, home.at) > 0.1 || c.Clip != m.Rest) {
+			t.Errorf("after %s: %s is %+v, and lives at %v", q.ID, m.ID, c, home.at)
+		}
+	}
+	if n < 10 {
+		t.Errorf("%d giants have a cold brazier", n)
+	}
+	q := b.Quest("hide_and_seek")
+	for i, st := range q.Steps {
+		at(q, i+1)
+		if awake := slices.Contains(r.journal.Met, "giant_child"); awake != (i >= q.Step("found")) {
+			t.Errorf("on step %s the Child is awake: %v", st.ID, awake)
+		}
+		if c := r.cast["giant_child"]; i > 0 && i < q.Step("found") && c.Shown {
+			t.Errorf("on step %s the Child is seen: %+v", st.ID, c)
+		}
+	}
+}
+
+// Until a quest that wakes a giant is in the game, no cold brazier of theirs
+// stands about.
+func TestAGiantNobodyCanWakeIsNotThere(t *testing.T) {
+	t.Parallel()
+	_, r := atStep(t, "polite_weeds", "gardener")
+	for _, m := range quest.Built().Cast.Members {
+		if _, _, ok := quest.Built().ColdOf(m.ID); !ok && m.Seat > 1 && r.cast[m.ID].Shown {
+			t.Errorf("%s is there: %+v", m.ID, r.cast[m.ID])
+		}
+	}
+}
