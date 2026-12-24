@@ -102,7 +102,8 @@ func handHeldOut(g *game) (string, func()) {
 	}
 	now := g.sclock.server(g.now())
 	for _, s := range g.spots {
-		if s.Family == progress.StormRod && s.Skill == stormBlink && !s.Patch && s.Follow == 0 && s.Who != me && now >= s.From && now < s.Until && dist(s.At, g.player.Pos) <= s.Radius {
+		near := math.Hypot(s.At[0]-g.player.Pos[0], s.At[2]-g.player.Pos[2]) <= s.Radius+physics.HalfWidth && math.Abs(s.At[1]-g.player.Pos[1]) <= physics.Height
+		if s.Family == progress.StormRod && s.Skill == stormBlink && !s.Patch && s.Follow == 0 && s.Who != me && now >= s.From && now < s.Until && near {
 			return "Take my hand!", func() {
 				g.tell(proto.Touch{ID: s.ID})
 				for i := range g.spots {

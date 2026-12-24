@@ -58,3 +58,28 @@ func TestWardingBellPresentGoesToTheNearestFriend(t *testing.T) {
 		t.Errorf("it starts %.1f from where the shot stopped", d)
 	}
 }
+
+// Player numbers are join order, not visibility or authority. Every client
+// sees a Gift Wrap caught by an earlier keeper, and its present goes to the
+// nearest friend who is up, as the server's nearestFriend does.
+func TestWeaponWardingBellPresentMatchesTheServer(t *testing.T) {
+	oldMe := me
+	me = 3
+	t.Cleanup(func() { me = oldMe })
+
+	g := fighter()
+	from := g.player.Pos
+	from[0] += 6
+	twists := progress.Twists{}
+	twists.Picks[2] = 2 // Gift Wrap
+	g.others = map[int]*other{
+		1: {shown: from, weapon: progress.WardingBell, twists: twists},
+		2: {shown: [3]float64{from[0] - 1, from[1], from[2]}},
+	}
+	g.spar = &sparring{fallen: map[int]*fall{2: {}}}
+
+	bellGift(g, proto.LobStopped{Thing: 9, By: 1, Pos: up(from, 1)})
+	if len(g.blowSpots) != 1 || g.blowSpots[0].who != me {
+		t.Fatalf("the presents are %+v, want one for the nearest friend who is up (%d)", g.blowSpots, me)
+	}
+}
