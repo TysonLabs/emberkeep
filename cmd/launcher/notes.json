@@ -9,7 +9,7 @@
       "Decorate your home. Press X, open Small Things and pick a lantern, a sign or a chair. There are more than 100!",
       "Listen! Birds sing, water splashes and monsters grumble. There is music too.",
       "The giants of the Keep talk out loud, each in their own voice.",
-      "Meet Pip, a very small spark with a lot of jokes. Pip has nearly 300!",
+      "Meet Pip, a very small spark who talks all the time. Pip has nearly 300 jokes!",
       "Pip's lessons teach you to fight, and give you your first weapons.",
       "Go on 25 quests! Wake sleepy giants, chase flying books, and cook the biggest soup in the world.",
       "A dragon took the fire. But why? Follow the clues under the mountain. Tiptoe. Shh!",
@@ -31,7 +31,7 @@
     "fixed": [
       "Lots of little fixes."
     ],
-    "grown_ups": "For grown-ups: we said in 1.0 that worlds would carry forward. The new, finer world changed how land is saved, and we could not keep that promise. We are sorry. Builds, blueprints, painted blocks, levels and gear start again, so please tell your children before they play. To begin, open Worlds in this launcher, press New world, give it a name and press PLAY. Worlds made in 2.6.0 are made to carry forward. Update every game and every server: 2.6.0 is protocol 32 and does not play with 1.0.0. This launcher updates itself and the game; a server program that you run by hand is updated by hand. A new keeper gets the four first weapons from Pip's short lessons, or all at once with \"I know all this!\". Nobody can fail a quest, and all of them can be played alone or with friends. F was the key for flying; it now uses what is near. If the game feels slow, choose Low for Detail in Settings. Sounds, voices and music each have a slider in Settings, Sound."
+    "grown_ups": "For grown-ups: we said in 1.0 that worlds would carry forward. The new, finer world changed how land is saved, and we could not keep that promise. We are sorry. Builds, blueprints, painted blocks, levels and gear start again, so please tell your children before they play. To begin, open Worlds in this launcher, press New world, give it a name and press PLAY. Update every game and every server: 2.6.0 is protocol 32 and does not play with 1.0.0. This launcher updates itself and the game; a server program that you run by hand is updated by hand. A new keeper gets the four first weapons from Pip's short lessons, or all at once with \"I know all this!\". Nobody can fail a quest, and all of them can be played alone or with friends. F was the key for flying; it now uses what is near. If the game feels slow, choose Low for Detail in Settings. Sounds, voices and music each have a slider in Settings, Sound."
   },
   {
     "version": "1.0.0",
