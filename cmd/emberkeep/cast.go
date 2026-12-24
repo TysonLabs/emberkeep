@@ -50,6 +50,16 @@ type castSpot struct {
 	// Faint is how much of a bone is there, 0 to 1, for the parts of the
 	// Old Keeper that nobody has brought yet (#485). A bone not named is 1.
 	Faint map[string]float32
+	// Scale is how many times its own size it is drawn; 0 is once.
+	Scale float64
+}
+
+// scale gives how many times its own size one is drawn.
+func (s castSpot) scale() float64 {
+	if s.Scale > 0 {
+		return s.Scale
+	}
+	return 1
 }
 
 const (
@@ -373,7 +383,7 @@ func (v *castView) tend(g *game, ready bool, dt float64) {
 		return
 	}
 	v.castDemo(g)
-	v.update(g.withHall(), [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
+	v.update(append(slices.Clip(g.withHall()), g.crossFolk...), [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
 }
 
 // look has it look at the keeper, when the keeper is near.
@@ -391,7 +401,8 @@ func (a *castActor) look(eye [3]float64) {
 // place is where the figure stands: its z ahead goes to its heading.
 func (a *castActor) place() rl.Matrix {
 	s, c := math.Sincos(a.spot.Yaw)
-	return castMatrix([3][3]float64{{s, 0, -c}, {0, 1, 0}, {c, 0, s}}, a.spot.At)
+	k := a.spot.scale()
+	return castMatrix([3][3]float64{{k * s, 0, -k * c}, {0, k, 0}, {k * c, 0, k * s}}, a.spot.At)
 }
 
 func castMatrix(turn [3][3]float64, at [3]float64) rl.Matrix {
@@ -503,8 +514,8 @@ func (v *castView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 	}
 	var list []seen
 	for _, a := range v.actors {
-		at, r := a.spot.At, a.body.Figure.Top*0.75+1
-		mid := [3]float64{at[0], at[1] + a.body.Figure.Top/2, at[2]}
+		at, top := a.spot.At, a.body.Figure.Top*a.spot.scale()
+		r, mid := top*0.75+1, [3]float64{at[0], at[1] + top/2, at[2]}
 		d := math.Sqrt(sq(mid[0]-eye[0]) + sq(mid[1]-eye[1]) + sq(mid[2]-eye[2]))
 		if d > castReach || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, mid, r) {
 			continue
@@ -545,7 +556,7 @@ func (v *castView) draw(s *scene, lens rl.Camera3D, eye, ahead [3]float64, aspec
 
 func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 	fig, at := a.body.Figure, a.spot.At
-	tall := float32(fig.Top)
+	tall := float32(fig.Top * a.spot.scale())
 	light, dark := v.light(s, a)
 	rise := float32(a.rise)
 	pulse := float32(a.pose.Glow)

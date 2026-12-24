@@ -409,7 +409,9 @@ type game struct {
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
 	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
-	blow   int            // the skill of the player's last blow: 0 the swing
+	// crossFolk are those of them who are a creature now (quest_foe.go).
+	crossFolk []castSpot
+	blow      int // the skill of the player's last blow: 0 the swing
 	// step is the combo step of the last basic attack (#235, #243): 0
 	// slash down, 1 slash up, 2 the shield finisher. chain is the press of
 	// the attack button kept for the next blow, and moveWas the movement
