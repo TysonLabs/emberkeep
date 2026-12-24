@@ -108,6 +108,11 @@ func (g *game) questSceneComes(drawn bool) (waits bool, err error) {
 				return g.quests.age-g.quests.came < c.After+arriveSits+2, nil
 			}
 		}
+		// The Old Keeper of a lesson has come, and kneels (#485).
+		if c := q.Steps[startQuestStep-1].Choose; c != nil && c.Who == "old_keeper" && g.quests.age-g.quests.came < questSceneWait {
+			e := g.giant.said
+			return e == nil || e.Phase != proto.OldKeeperStands || g.sclock.server(g.now()) < e.From+4, nil
+		}
 		return false, nil
 	}
 	if !drawn || g.busy() {

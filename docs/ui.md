@@ -2286,7 +2286,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 - **The Old Keeper comes** at the end of lesson 5 as he does to a party
   ([The party's lantern](#the-partys-lantern)): the lantern shows on the
   screen and each job lights a pane, `G` is held beside the old lantern, and he
-  kneels to talk. What he says is in the talk, not in captions, and the pin of
+  kneels behind the wall, 30 blocks away, so that all of his face shows. What he says is in the talk, not in captions, and the pin of
   the gold mark is over him.
 - **The Gardener comes to the table** (`quest_arrive.go`) at the end of The
   Very Polite Weeds: the

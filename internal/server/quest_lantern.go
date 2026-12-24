@@ -17,8 +17,23 @@ import (
 // step, so nothing of it is saved, and a keeper who comes back finds it as
 // full as it was.
 
-// giantSpeaks is how far before his feet a keeper talks to him, in blocks.
-const giantSpeaks = 4.5
+// A lesson's keepers see all of him, face and hat: he is as tall as a tower,
+// so he kneels lessonFar blocks from where they came in, the way they looked,
+// and looks over the wall. They talk to him giantSpeaks blocks from there.
+const (
+	lessonFar   = 30.0
+	giantSpeaks = 3.0
+)
+
+// before gives the place so many blocks before where keepers come into a set
+// piece.
+func before(c *questScene, blocks float64) [3]float64 {
+	sin, cos := math.Sincos(c.stage.Start.Yaw * math.Pi / 180)
+	at := c.stage.Start.At
+	return [3]float64{at[0] + cos*blocks, at[1], at[2] + sin*blocks}
+}
+
+func lessonPlace(c *questScene) [3]float64 { return before(c, lessonFar) }
 
 // sceneLantern gives the lantern of a set piece, made if it has none yet, or
 // nil for one whose quest calls nobody.
@@ -142,14 +157,12 @@ func (s *Server) giantHere(c *questScene) *giant {
 	return nil
 }
 
-// giantTalks gives where he is talked to in a set piece: before his feet,
-// once all of him is there.
+// giantTalks gives where he is talked to in a set piece: by the lantern that
+// called him, once all of him is there.
 func (s *Server) giantTalks(c *questScene) (castPlace, bool) {
 	g := s.giantHere(c)
 	if g == nil || !g.stood || g.said.Phase != proto.OldKeeperStands {
 		return castPlace{}, false
 	}
-	sin, cos := math.Sincos(g.said.Yaw)
-	at := [3]float64{g.said.Pos[0] + cos*giantSpeaks, g.said.Pos[1], g.said.Pos[2] + sin*giantSpeaks}
-	return castPlace{in: c.in, pos: s.onFloor(c.in, at, 6), yaw: g.said.Yaw}, true
+	return castPlace{in: c.in, pos: s.onFloor(c.in, before(c, giantSpeaks), 6), yaw: g.said.Yaw}, true
 }

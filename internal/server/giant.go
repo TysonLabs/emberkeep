@@ -129,6 +129,9 @@ func (s *Server) giantComes(l *lantern, kind int, parts [progress.Families]int, 
 	}
 	g.at, g.yaw = middle, math.Atan2(aim[2]-middle[2], aim[0]-middle[0])
 	g.said.Pos, g.said.Yaw, g.said.Low = s.giantPlace(g, there, aim)
+	if l.scene != nil { // far enough away for all of his face
+		g.said.Pos, g.said.Low = lessonPlace(l.scene), false
+	}
 	if kind != giantFights { // he faces them
 		g.said.Yaw = math.Atan2(middle[2]-g.said.Pos[2], middle[0]-g.said.Pos[0])
 	}

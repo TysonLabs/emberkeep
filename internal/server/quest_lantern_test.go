@@ -89,7 +89,7 @@ func TestTheLessonCallsTheOldKeeper(t *testing.T) {
 	}
 	pass(s, giantComing+0.2)
 	at, ok := s.castAt(p, oldKeeper)
-	if !ok || at.in != p.in || math.Abs(flat(at.pos, g.said.Pos)-giantSpeaks) > 0.01 {
+	if !ok || at.in != p.in || math.Abs(flat(at.pos, c.stage.Start.At)-giantSpeaks) > 0.01 || flat(at.pos, g.said.Pos) < 20 {
 		t.Fatalf("he is spoken to at %+v (%v), and stands at %v", at, ok, g.said.Pos)
 	}
 	// He has all the time in the world.

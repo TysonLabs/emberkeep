@@ -7,6 +7,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -160,7 +161,7 @@ func (g *game) markTop(m [3]float64) [3]float64 {
 		}
 		at := c.At
 		if e := g.giant.said; e != nil && c.Key == "old_keeper" {
-			at = e.Pos // he is talked to before his feet, and stands there (giant.go)
+			at, c.Rest = e.Pos, castmodel.Kneel // he is talked to by the lantern, and kneels far behind it
 		}
 		top, found = [3]float64{at[0], at[1] + castHead(c), at[2]}, true
 	}
