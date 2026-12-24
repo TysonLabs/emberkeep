@@ -157,7 +157,7 @@ func (f *shot) farthest() float64 {
 }
 
 // rollOn starts a ball that rolls on from where a shot landed (combat.Rolls),
-// and says whether there was room for one.
+// and says whether there was ground and room for one.
 func (s *Server) rollOn(f *shot, when float64) bool {
 	r := f.skill.Shot.Rolls
 	level := math.Hypot(f.dir[0], f.dir[2])
@@ -165,6 +165,9 @@ func (s *Server) rollOn(f *shot, when float64) bool {
 		return false
 	}
 	at := f.ground(s, combat.Tall)
+	if _, _, floor := solidBetween(s.blocksOf(f.in), along(at, [3]float64{0, 1, 0}, shotOff), along(at, [3]float64{0, -1, 0}, shotOff)); !floor {
+		return false // up in the air
+	}
 	b := &ball{shot: f, in: f.in, at: at, dir: [3]float64{f.dir[0] / level, 0, f.dir[2] / level}, start: when, far: r.Blocks}
 	if _, share, blocked := solidBetween(s.blocksOf(f.in), chest(at), along(chest(at), b.dir, b.far)); blocked {
 		b.far *= share

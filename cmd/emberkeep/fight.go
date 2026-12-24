@@ -351,6 +351,7 @@ func (g *game) releaseKept() {
 		return
 	}
 	if start, _, skill := g.chain.Release(); start && g.mode == fighting {
+		g.aim() // the view has turned since the last frame was drawn (#505)
 		g.strikeBlow(skill)
 	}
 }

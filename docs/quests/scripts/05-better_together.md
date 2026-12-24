@@ -151,7 +151,7 @@ bramble takes about a minute. Then the party page says "Ready for a dungeon".
 | `stair` | `go` | Go to the great stair. | `old_keeper` |
 
 - The four jobs come one after another, for a party too: steps cannot be open together. Any friend may do any of them, and each step lends its weapon, so the racks are scenery.
-- The buds are 2.5 blocks over the ground and not 8: a shot flies level.
+- The buds are 2.5 blocks over the ground and not 8. A shot goes to the place under the reticle, so the player aims up at them.
 - Step 6 is the party's lantern of a fight: each job lights a pane, and `G` is held beside it for a second. Friends who are there may hold too. The use key does nothing there.
 - The Old Keeper comes as he does in fights (#485): the four parts of light, his own model. He takes no aim. He kneels behind the wall, because he is as tall as a tower, so that his face shows. He is talked to by the lantern, does not pick off the thorn, and goes home when everybody has talked to him.
 - A keeper who comes back in the middle of the talk finds him there again.

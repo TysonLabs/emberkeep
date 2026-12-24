@@ -273,12 +273,12 @@ func (s *Server) axeLetGo(p *player, b blow) {
 	s.axeLater(p, s.now, func() { p.blows = append(p.blows, b) }) // not while Tick goes through them
 }
 
-// axeThrow is the moment it leaves the hands, the way the keeper faces now.
+// axeThrow is the moment it leaves the hands, the way the keeper aims now.
 func (s *Server) axeThrow(p *player, b blow) bool {
 	if b.skill.Shot == nil {
 		return false // a turn of the spin
 	}
-	b = p.aimsNow(b, p.yaw)
+	b = p.aimsNow(b)
 	s.fire(p, b)
 	return true
 }

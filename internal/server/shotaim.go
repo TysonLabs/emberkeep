@@ -53,8 +53,8 @@ const aimLeast = 0.05
 
 // aimsNow turns a blow to where its keeper aims by now: a shot that leaves at
 // the end of a held skill.
-func (p *player) aimsNow(b blow, yaw float64) blow {
-	b.yaw, b.rise, b.target = yaw, p.rise, nil
+func (p *player) aimsNow(b blow) blow {
+	b.yaw, b.rise, b.target = p.aim, p.rise, nil
 	return b
 }
 
