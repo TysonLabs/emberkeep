@@ -256,7 +256,7 @@ func TestDrawTheCrossbowToTheSpear(t *testing.T) {
 func iconCell(t *testing.T, id string) image.Image {
 	cell := image.NewNRGBA(image.Rect(0, 0, sheetW, sheetH))
 	draw.Draw(cell, cell.Bounds(), image.NewUniform(color.NRGBA{0x2A, 0x26, 0x30, 0xFF}), image.Point{}, draw.Src)
-	f, err := os.Open(filepath.Join("..", "..", "emberkeep", "art", id+"_48.png"))
+	f, err := os.Open(filepath.Join("..", "..", "emberkeep", "art", "weapon_"+id+"_48.png"))
 	if err != nil {
 		t.Fatal(err)
 	}

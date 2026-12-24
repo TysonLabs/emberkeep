@@ -36,13 +36,13 @@ func (ic weaponIcon) Draw() *image.NRGBA {
 //
 //	WRITE_WEAPON_ICONS=1 go test ./cmd/skillicons -run TestTheCrossbowToTheSpear
 var crossbowToSpear = []weaponIcon{
-	{Icon{"crossbow", "Crossbow", crossbowIcon}, map[uint8]color.NRGBA{
+	{Icon{"weapon_crossbow", "Crossbow", crossbowIcon}, map[uint8]color.NRGBA{
 		leaf: {0x7C, 0x48, 0x2A, 0xFF}, leafDark: {0x52, 0x2F, 0x1E, 0xFF}}},
-	{Icon{"stone_wand", "Stone Wand", stoneWandIcon}, map[uint8]color.NRGBA{
+	{Icon{"weapon_stone_wand", "Stone Wand", stoneWandIcon}, map[uint8]color.NRGBA{
 		leaf: {0xB8, 0x5C, 0x3E, 0xFF}, leafDark: {0x93, 0x45, 0x2F, 0xFF}, leafLight: {0xD2, 0x7C, 0x58, 0xFF}}},
-	{Icon{"storm_rod", "Storm Rod", stormRodIcon}, map[uint8]color.NRGBA{
+	{Icon{"weapon_storm_rod", "Storm Rod", stormRodIcon}, map[uint8]color.NRGBA{
 		blue: {0x5A, 0x54, 0x9C, 0xFF}, blueDark: {0x3E, 0x3A, 0x6C, 0xFF}, smoke: {0x92, 0x74, 0xDC, 0xFF}}},
-	{Icon{"spear", "Spear", spearIcon}, nil},
+	{Icon{"weapon_spear", "Spear", spearIcon}, nil},
 }
 
 // tilted gives a drawing frame leaning to the right: u goes up the weapon

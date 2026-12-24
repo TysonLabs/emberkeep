@@ -8,10 +8,10 @@ import "math"
 // cmd/emberkeep/art. Nothing in the game shows them yet, and the command
 // does not write them: see TestTheSlingToTheAxes.
 var slingToAxes = []Icon{
-	{"sling", "Sling", slingIcon},
-	{"warding_bell", "Warding Bell", wardingBellIcon},
-	{"twin_daggers", "Twin Daggers", twinDaggersIcon},
-	{"throwing_axes", "Throwing Axes", throwingAxesIcon},
+	{"weapon_sling", "Sling", slingIcon},
+	{"weapon_warding_bell", "Warding Bell", wardingBellIcon},
+	{"weapon_twin_daggers", "Twin Daggers", twinDaggersIcon},
+	{"weapon_throwing_axes", "Throwing Axes", throwingAxesIcon},
 }
 
 // leaning gives points placed along a line that leans a degrees from
