@@ -140,11 +140,15 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 		row = append(row, fightRow(w, [progress.BarSlots]int{1, 2, 3, 4})...)
 		row = append(row, fightRow(w, [progress.BarSlots]int{5})...)
 	}
-	if len(row) != 4*(6+3) {
+	if len(row) != len(progress.AllBuilt())*(6+3) {
 		t.Fatalf("%d slots, want every weapon's attack, five skills and dodge twice", len(row))
 	}
+	later := laterIcons() // #469
 	for _, sl := range row {
 		art, ok := iconArt[sl.name]
+		if !ok {
+			art, ok = later[sl.name]
+		}
 		if ok == (sl.kind == dodgeSlot) {
 			t.Errorf("%s: has a picture %v", sl.name, ok)
 		}

@@ -29,7 +29,7 @@ type WeaponEffectsFile struct {
 	// the kinds of impact.json, as the Sword & Shield's.
 	Feel *WeaponFeel `json:"feel,omitempty"`
 	// Abilities are its effects, by a name no other weapon has.
-	Abilities map[string]WeaponAbility `json:"abilities"`
+	Abilities map[string]WeaponAbility `json:"abilities,omitempty"`
 }
 
 // WeaponAbility is one effect, and how the playground stages it
@@ -124,7 +124,10 @@ func (f *WeaponEffectsFile) check(id string) error {
 		}
 		plain[name] = a.AbilityFile
 	}
-	return joined(append(problems, checkAbilities(plain)...))
+	if len(plain) > 0 { // a weapon may have the shared effects alone
+		problems = append(problems, checkAbilities(plain)...)
+	}
+	return joined(problems)
 }
 
 // UseWeaponEffects puts a weapon's effects in use, as UseAbilities does.

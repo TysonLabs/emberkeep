@@ -44,8 +44,12 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			if g.draw.on {
 				g.drawWork(false, 0) // a tap: the Bow's arrow is let go (#341)
 			}
-			if got := g.attackShare(); got != share {
-				t.Errorf("%s skill %d attacking: share %v, want %v", w.Name, n, got, share)
+			want := share
+			if n > 0 && w.Skills[n-1].Held != nil {
+				want = w.Skills[n-1].Held.Walk // a held skill has its own (#469)
+			}
+			if got := g.attackShare(); got != want {
+				t.Errorf("%s skill %d attacking: share %v, want %v", w.Name, n, got, want)
 			}
 			act, _, _, _ := g.anim.Acting()
 			g.pass(act.Length() + 0.05)

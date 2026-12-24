@@ -149,8 +149,10 @@ func weaponSwings(f progress.Type, a *pose.Animator) bool {
 	if l == nil || w == nil || act == nil || phase != pose.Striking || a.Tucked() {
 		return false
 	}
-	if act.Reach > 0 && (act == w.Basic.Act || slices.ContainsFunc(w.Steps, func(s combat.Skill) bool { return s.Act == act })) {
-		return true
+	for _, s := range append([]combat.Skill{w.Basic}, w.Steps...) {
+		if act == s.Act && s.Shot == nil && s.Shape().Reach > 0 {
+			return true
+		}
 	}
 	return slices.Contains(l.swings, act.Name)
 }

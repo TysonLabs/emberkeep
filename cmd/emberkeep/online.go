@@ -540,7 +540,7 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figur
 	o.held1.pass(&o.anim, dt)
 	now, _, _, at := o.anim.Acting()
 	o.followTrack()
-	if act == nil || now == nil || !(act.Reach > 0) || !(was < o.hit && at >= o.hit) {
+	if act == nil || now == nil || !strikesGround(o.weapon, act, o.shape) || !(was < o.hit && at >= o.hit) {
 		return
 	}
 	switch {

@@ -1206,7 +1206,7 @@ func (g *game) animate(dt float64) {
 	g.turns.pass(&g.anim)     // #481
 	g.held1.pass(&g.anim, dt) // #469
 	g.advanceHand(dt)
-	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
+	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && strikesGround(g.inHand(), act, g.blowShape) && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		switch {
 		case g.blow > 0:

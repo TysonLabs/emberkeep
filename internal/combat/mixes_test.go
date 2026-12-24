@@ -17,7 +17,9 @@ func TestTheBuiltInMixes(t *testing.T) {
 	want := "golden_arrow smoke_ring fire_whirl rolling_fire pop_goes_the_cloud special_delivery flock_of_arrows puddle_jump warm_blanket one_keeper_band"
 	var got []string
 	for _, m := range BuiltMixes() {
-		got = append(got, m.ID)
+		if f, ok := progress.TypeByID(m.First.Weapon); ok && f < progress.Basics {
+			got = append(got, m.ID)
+		}
 	}
 	if strings.Join(got, " ") != want {
 		t.Errorf("mixes %v", got)
@@ -31,6 +33,9 @@ func TestTheBuiltInMixes(t *testing.T) {
 	}
 	// A Twist keeps its skill's mixes.
 	for _, w := range families {
+		if w.twisted == nil {
+			continue // it has no Twists yet
+		}
 		for _, k := range w.twisted.skills {
 			for i := range w.Skills {
 				if o := &w.Skills[i]; o.ID == k.ID && len(BuiltMixes().With(w.Kind, o)) != len(BuiltMixes().With(w.Kind, &k)) {

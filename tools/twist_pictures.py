@@ -3,11 +3,20 @@
 storyboards: one panel for each Twist and mastery, named by its id in
 data/weapons/*.json.
 
-    python3 tools/twist_pictures.py
+    python3 tools/twist_pictures.py              every picture
+    python3 tools/twist_pictures.py great-axe    those of one weapon
 
 It needs Pillow, with WebP. It writes cmd/emberkeep/art/twists/*.jpg; the
-same boards give the same pictures. A new board: change PANELS.
+same boards give the same pictures. A later weapon's panels are in a file of
+its own, tools/twists/<weapon>.json, with what the four lists below have for
+the first four (docs/weapons.md):
+
+    {"rows": [184, 592, 1000, 1409],
+     "panels": [["fork", 1, "slosh", 3], …],
+     "mastery": ["the_biggest_spoon", 494]}
 """
+import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -43,6 +52,13 @@ MASTERIES = {
 }
 
 
+def later():
+    """Adds the later weapons' own files to the lists."""
+    for path in sorted((ROOT / "tools" / "twists").glob("*.json")):
+        w = json.loads(path.read_text())
+        ROWS[path.stem], PANELS[path.stem], MASTERIES[path.stem] = w["rows"], w["panels"], w["mastery"]
+
+
 def keep(board, box, name):
     """Writes the middle of a box of a board, in SIZE's shape."""
     x, y, w, h = box
@@ -56,7 +72,11 @@ def keep(board, box, name):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    later()
+    only = sys.argv[1:]
     for weapon, rows in PANELS.items():
+        if only and weapon not in only:
+            continue
         with Image.open(BOARDS / f"{weapon}-twists.webp") as f:
             board = f.convert("RGB")
         for top, (a, ap, b, bp) in zip(ROWS[weapon], rows):

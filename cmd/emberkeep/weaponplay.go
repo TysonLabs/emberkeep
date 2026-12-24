@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -132,6 +133,13 @@ func (g *game) placeMove(s *combat.Skill) *combat.Skill {
 // blow that has a ground of its own keeps its clip's name.
 func (g *game) ofBlow(act *pose.Action) bool {
 	return act != nil && g.blowShape != nil && (act == g.blowShape || act.Name == g.blowShape.Name)
+}
+
+// strikesGround says whether a body's clip is a blow that lands on a ground of
+// its own: by its clip's reach, or by its skill's data for a later weapon,
+// whose clips have none.
+func strikesGround(f progress.Type, act, shape *pose.Action) bool {
+	return act.Reach > 0 || lookAt(f) != nil && shape != nil && shape.Reach > 0 && act.Name == shape.Name
 }
 
 // pressOf gives the skill another keeper's blow is: its second press has a

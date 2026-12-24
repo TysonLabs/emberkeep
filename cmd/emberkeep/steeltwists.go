@@ -130,7 +130,7 @@ func (g *game) twistDash(who int, seed uint32, at [3]float64, yaw float64, s *co
 // shapeOf gives the ground another keeper's blow hits as it lands: its
 // clip's, or its own size (The Whole Keep).
 func shapeOf(s *combat.Skill) *pose.Action {
-	if s.Size != nil {
+	if s.Size != nil || s.Act.Reach == 0 { // a later weapon's clip has no reach of its own (#469)
 		return s.Shape()
 	}
 	return s.Act

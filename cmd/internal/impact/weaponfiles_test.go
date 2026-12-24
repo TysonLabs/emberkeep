@@ -30,7 +30,10 @@ func TestAWeaponsOwnEffects(t *testing.T) {
 	if err := UseBuiltIn(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { delete(weaponEffects, "great_axe"); readyAbilities() })
+	was := weaponEffects
+	weaponEffects = map[string]WeaponEffectsFile{} // whatever the weapons have by now
+	readyAbilities()
+	t.Cleanup(func() { weaponEffects = was; readyAbilities() })
 	files, err := weaponFiles(fstest.MapFS{"effects/weapons/great_axe.json": {}, "effects/abilities.json": {}})
 	if err != nil || len(files) != 1 || files[0].Name != "weapons/great_axe.json" {
 		t.Fatalf("found %+v, %v", files, err)
