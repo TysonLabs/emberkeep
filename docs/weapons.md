@@ -312,6 +312,7 @@ the usual place in `data/viewmodel/viewmodel.json`. Leave that file alone: the s
 **Glows.** Light does not change a colour made with `glow`, and nothing shades it, so a large pale one is
 a blank patch. Draw in it with two or three tones: `dimmed(ice, 0.84)` for a rim, `dimmed(ice, 0.6)` for the sides.
 Keep pure white out. `TestPaleGlowsKeepTheirDrawing` allows no square of more than 3 voxels of one pale glow.
+Effects have no shading either: draw a pale spike with `cutSpike` and a pale ball with `paleBall` (`cmd/emberkeep/paledraw.go`).
 
 ## 7. The tests
 

@@ -568,7 +568,7 @@ func drawCupboard(s spotLook) {
 				t.boot()
 			case kind == 0:
 				beam(t.p(0, 0, 0.45), t.p(0, 0.12, 1.5), 0.07, friendGold)
-				rl.DrawSphereEx(t.p(0, 0, 0.28), 0.26, 6, 8, partCream)
+				paleBall(t.p(0, 0, 0.28), 0.26, partCream, shaded(partCream, 0.72))
 			case kind == 1:
 				rl.DrawCylinderEx(t.p(0, 0, 0), t.p(0, 0, 0.8), 0.34, 0.48, 10, boltSteel)
 				rl.DrawCylinderEx(t.p(0, 0, 0.72), t.p(0, 0, 0.84), 0.52, 0.52, 10, friendGold)
