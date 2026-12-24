@@ -4,8 +4,7 @@ import (
 	"math"
 )
 
-// StormRodName is the Storm Rod's name (docs/storyboards/storm-rod.md). The
-// game does not refer to it yet.
+// StormRodName is the Storm Rod's name (docs/storyboards/storm-rod.md).
 const StormRodName = "Storm rod"
 
 // StormRodItem makes the Storm Rod, held in the main hand, and puts it on

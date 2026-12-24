@@ -82,9 +82,9 @@ def main():
         for top, (a, ap, b, bp) in zip(ROWS[weapon], rows):
             keep(board, (COLUMNS[ap], top, WIDE, TALL), a)
             keep(board, (COLUMNS[bp], top, WIDE, TALL), b)
-        name, tall = MASTERIES[weapon]
+        name, tall, *top = MASTERIES[weapon]  # its top, when it is not 1053: a board with one row more
         with Image.open(BOARDS / f"{weapon}-skills-2.webp") as f:
-            keep(f.convert("RGB"), (968, 1053, 914, tall), name)
+            keep(f.convert("RGB"), (968, top[0] if top else 1053, 914, tall), name)
 
 
 if __name__ == "__main__":
