@@ -1,0 +1,121 @@
+{
+  "$schema_version": 3,
+  "note": "War Drum (docs/weapons.md; its own parts are in internal/combat/weapon_war_drum.go, and what it all does in docs/storyboards/war-drum.md). The beat is a round of 2 s for every drum alike: a Boom begun as the square meets the feet is on_beat.",
+  "weapon": {
+    "id": "war_drum",
+    "name": "War Drum",
+    "family": "Support",
+    "length_blocks": 1.0,
+    "basic": {
+      "name": "Boom",
+      "note": "Bang the drum! Press as the square meets your feet for a BIG one.",
+      "clip": "war-drum-boom",
+      "fan": {"reach_blocks": 5, "arc_deg": 70},
+      "harm": 9,
+      "wait_s": 0,
+      "own": {"on_beat": {"harm": 16, "reach_blocks": 6.5, "early_s": 0.15, "late_s": 0.25}}
+    },
+    "skills": [
+      {
+        "id": "march",
+        "level": 1,
+        "name": "March!",
+        "note": "Drum a marching beat, and everyone near you goes faster!",
+        "clip": "war-drum-march",
+        "self": true,
+        "harm": 0,
+        "wait_s": 18,
+        "spot": {"at_self": true, "radius_blocks": 5, "seconds": 8, "every_seconds": 0.5, "heal": 0, "follow": {"who": "user"}, "haste": {"share": 1.2, "seconds": 0.6}},
+        "own": {"in_step": {"harder": 1.15, "seconds": 0.6}}
+      },
+      {
+        "id": "back_off",
+        "level": 2,
+        "name": "Back Off!",
+        "note": "One big bang, and everyone has to back off!",
+        "clip": "war-drum-back-off",
+        "self": true,
+        "around": {"radius_blocks": 4},
+        "harm": 12,
+        "knock_blocks": 4,
+        "wait_s": 12
+      },
+      {
+        "id": "drum_roll",
+        "level": 4,
+        "name": "Drum Roll",
+        "note": "Hold it! While you roll, everyone's skills come back sooner.",
+        "clip": "war-drum-drum-roll",
+        "self": true,
+        "around": {"radius_blocks": 5},
+        "held": {"most_s": 4, "every_s": 0.5, "walk_share": 0.4},
+        "harm": 0,
+        "wait_s": 20,
+        "own": {"hurry": {"times": 2.5}}
+      },
+      {
+        "id": "stomp",
+        "level": 6,
+        "name": "Stomp",
+        "note": "Stomp! The ground jumps, and so do they.",
+        "clip": "war-drum-stomp",
+        "self": true,
+        "around": {"radius_blocks": 4.5},
+        "harm": 16,
+        "toss_blocks": 1,
+        "stop_s": 0.7,
+        "wait_s": 10
+      },
+      {
+        "id": "grand_parade",
+        "level": 8,
+        "name": "Grand Parade",
+        "note": "Call the parade! Little giants march right over them.",
+        "clip": "war-drum-grand-parade",
+        "wave": {"length_blocks": 14, "width_blocks": 4, "blocks_s": 10.8, "thick_blocks": 2.5, "aside": true},
+        "harm": 40,
+        "knock_blocks": 2,
+        "wait_s": 24
+      }
+    ],
+    "twists": [
+      [
+        {"id": "lay_a_trail", "skill": "march", "name": "Lay a Trail",
+          "line": "Leave gold footprints that friends can run on!",
+          "change": {"own": {"footprints": {"apart_blocks": 1.8, "radius_blocks": 1.5, "seconds": 10}}}},
+        {"id": "big_boots", "skill": "march", "name": "Big Boots",
+          "line": "A giant boot stamps along with every fourth beat!",
+          "change": {"own": {"boot_stamps": {"harm": 3, "radius_blocks": 2.5, "within_blocks": 5, "toss_blocks": 1}}}}
+      ],
+      [
+        {"id": "i_said_back_off", "skill": "back_off", "name": "I Said Back Off!",
+          "line": "A second later the drum says it again, by itself!",
+          "change": {"around": {"radius_blocks": 4, "turns": 2, "every_s": 1}}},
+        {"id": "make_way", "skill": "back_off", "name": "Make Way!",
+          "line": "The bang goes ahead and opens a path for everyone!",
+          "change": {"self": null, "around": null, "harm": 23, "knock_blocks": 3, "wave": {"length_blocks": 8, "width_blocks": 3, "blocks_s": 16, "thick_blocks": 2, "aside": true}}}
+      ],
+      [
+        {"id": "louder_louder", "skill": "drum_roll", "name": "Louder, Louder!",
+          "line": "The longer you hold it, the bigger it gets!",
+          "change": {"around": {"radius_blocks": 3}, "held": {"grow_blocks": 0.8, "grow_to_blocks": 8}, "own": {"hurry": {"times": 3}}}},
+        {"id": "everybody_drum", "skill": "drum_roll", "name": "Everybody Drum",
+          "line": "Let go, and every friend gets a little drum!",
+          "change": {"held": {"most_s": 3}, "own": {"small_drums": {"radius_blocks": 2, "seconds": 3}}}}
+      ],
+      [
+        {"id": "hopscotch", "skill": "stomp", "name": "Hopscotch",
+          "line": "Hop, hop, hop! Three stomps in a row!",
+          "change": {"self": null, "around": null, "harm": 22, "skips": {"count": 3, "apart_blocks": 3, "every_s": 0.3, "radius_blocks": 2}, "move": {"blocks": 9, "seconds": 1}}},
+        {"id": "bouncy_ground", "skill": "stomp", "name": "Bouncy Ground",
+          "line": "The ground stays bouncy. Jump on it!",
+          "change": {"own": {"soft_ground": {"seconds": 4, "every_s": 1.2, "harm": 1, "toss_blocks": 1, "jump_blocks": 5}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "the_whole_parade", "skill": "grand_parade", "name": "The Whole Parade",
+        "line": "This time, everybody came!",
+        "change": {"clip": "war-drum-whole-parade", "harm": 50, "wave": {"length_blocks": 18, "width_blocks": 6, "blocks_s": 11, "thick_blocks": 3.5}, "own": {"in_step": {"harder": 1.15, "faster": 1.2, "seconds": 5}}}}
+    ]
+  }
+}

@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -51,6 +52,10 @@ type weaponLook struct {
 	// hears takes each event of the server first, and says whether nothing
 	// else is to have it.
 	hears func(g *game, e proto.Event) bool
+	// moves changes what the player's own body is asked to do in a frame:
+	// ground that throws it up when it jumps. It is called whatever they
+	// hold.
+	moves func(g *game, in physics.Input) physics.Input
 	// show stages a skill for a picture (-skill-fx), and says whether it
 	// did: by default the clip plays to its hit and the shapes of the
 	// skill's data are shown (showLater).
@@ -167,6 +172,29 @@ func (g *game) weaponHears(e proto.Event) bool {
 		}
 	}
 	return false
+}
+
+// weaponMoves lets the later weapons change how the player's body moves.
+func (g *game) weaponMoves(in physics.Input) physics.Input {
+	for _, l := range weaponLooks {
+		if l != nil && l.moves != nil {
+			in = l.moves(g, in)
+		}
+	}
+	return in
+}
+
+// ownerOf gives the later weapon a skill is of, and its place there.
+func ownerOf(skill string) (progress.Type, int) {
+	for _, f := range progress.AllBuilt() {
+		if f < progress.Basics {
+			continue
+		}
+		if i := slices.IndexFunc(combat.Of(f).Skills, func(s combat.Skill) bool { return s.ID == skill }); i >= 0 {
+			return f, i + 1
+		}
+	}
+	return progress.NoWeapon, 0
 }
 
 // drawWeaponIcon draws the small icon of a weapon type: the first four have
