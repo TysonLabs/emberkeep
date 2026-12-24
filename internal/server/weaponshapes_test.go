@@ -247,6 +247,31 @@ func TestASecondPressOnTheServer(t *testing.T) {
 	}
 }
 
+// Giving up the first blow gives up the second press it would have allowed.
+func TestWeaponSecondPressIsCancelledWithItsFirst(t *testing.T) {
+	t.Parallel()
+	r := playPart(t, `"harm":10,"self":true,"around":{"radius_blocks":3},"again":{"within_s":2,"change":{"harm":7}}`)
+	r.Handle(r.ann.number, proto.Strike{Skill: 1})
+	r.Handle(r.ann.number, proto.Roll{})
+	r.press(1)
+	if got := hurtBy(r.foe); got != 0 {
+		t.Errorf("a second press after its first was cancelled took %d", got)
+	}
+}
+
+// A dodge after the first press has landed keeps the second.
+func TestWeaponSecondPressOutlivesADodge(t *testing.T) {
+	t.Parallel()
+	r := playPart(t, `"harm":10,"self":true,"around":{"radius_blocks":3},"again":{"within_s":2,"change":{"harm":7}}`)
+	r.use(1, [3]float64{})
+	r.Handle(r.ann.number, proto.Roll{})
+	was := hurtBy(r.foe)
+	r.press(1)
+	if hurtBy(r.foe) <= was {
+		t.Error("the second press did nothing after a dodge")
+	}
+}
+
 // There and Back: the strip of the way home runs from where the keeper is
 // to where the first press began.
 func TestAMoveHome(t *testing.T) {
@@ -450,6 +475,7 @@ func TestAWeaponsOwnPart(t *testing.T) {
 	if hurtBy(r.foe) != 10 {
 		t.Error("a part that is all the blow does let the blow happen too")
 	}
+	k.dropped = 0 // pairInRun travelled to the grounds during setup
 	r.dropOwn(r.ann)
 	if k.dropped != 1 {
 		t.Errorf("dropped %d times", k.dropped)

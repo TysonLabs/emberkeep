@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -212,6 +213,41 @@ func TestCrossbowBackInStock(t *testing.T) {
 	gone := of[proto.LaidGone](r.Events(r.ann.number))
 	if len(r.parts.pickups) != 0 || len(gone) != 1 || gone[0].By == 0 {
 		t.Errorf("picked up: %d left, told %+v", len(r.parts.pickups), gone)
+	}
+}
+
+func TestCrossbowPickupIsToldToALateArrival(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.Crossbow, 2)
+	r.foe.pos = r.by(4, 0)
+	r.use(1, [3]float64{})
+	pass(r.Server, 1.2)
+	if len(r.parts.pickups) != 1 {
+		t.Fatalf("%d bolts lie there, want 1", len(r.parts.pickups))
+	}
+	id := r.parts.pickups[0].said.ID
+	if laid := of[proto.Laid](r.arrives()); !slices.ContainsFunc(laid, func(e proto.Laid) bool { return e.ID == id }) {
+		t.Errorf("a late arrival was not told of pickup %d: %+v", id, laid)
+	}
+}
+
+func TestCrossbowPickupEndsWhenItsKeeperTravels(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.Crossbow, 2)
+	r.foe.pos = r.by(4, 0)
+	r.use(1, [3]float64{})
+	pass(r.Server, 1.2)
+	if len(r.parts.pickups) != 1 {
+		t.Fatalf("%d bolts lie there, want 1", len(r.parts.pickups))
+	}
+	id := r.parts.pickups[0].said.ID
+	r.Events(r.bob.number)
+	r.Handle(r.ann.number, proto.Travel{To: proto.Land})
+	if len(r.parts.pickups) != 0 {
+		t.Fatalf("%d pickups remain after their keeper travelled", len(r.parts.pickups))
+	}
+	if gone := of[proto.LaidGone](r.Events(r.bob.number)); !slices.ContainsFunc(gone, func(e proto.LaidGone) bool { return e.ID == id }) {
+		t.Errorf("the old world was not told pickup %d ended: %+v", id, gone)
 	}
 }
 
