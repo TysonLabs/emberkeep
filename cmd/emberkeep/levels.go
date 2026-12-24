@@ -551,9 +551,15 @@ func talentsDue(c progress.Character, t *progress.Tuning) bool {
 
 // sampleKeeper is a keeper part way through Season 1, for pictures of the
 // Character and Talents & Abilities menus: keeper level 4, the Bow at level 6
-// with one Twist picked and one to pick.
+// with one Twist picked and one to pick. With -all-weapons they have the later
+// weapons too.
 func sampleKeeper() progress.Character {
 	c := progress.New()
+	for f := progress.Type(progress.Basics); allWeapons > 0 && f < progress.Types; f++ {
+		if c.Unlock(f) {
+			c.Weapons[f].Level = allWeapons
+		}
+	}
 	c.Level, c.XP, c.Hand = 4, 120, progress.Bow
 	c.Weapons[progress.SwordShield].Level, c.Weapons[progress.SwordShield].XP = 3, 40
 	c.Weapons[progress.Bow].Level, c.Weapons[progress.Bow].XP = 6, 210
