@@ -1,0 +1,55 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 19 (#472), from docs/quests/scripts/19-window_box_wars.md. Said while a step goes on, which no step names yet: flower_one and flower_three as the first and the third flower count.",
+  "id": "window_box_wars",
+  "name": "Window Box Wars",
+  "chapter": "room",
+  "order": 2,
+  "giver": "gardener",
+  "icon": "flowers_window",
+  "needs": {"quests": ["polite_weeds"]},
+  "props": [
+    {"id": "straw_hat", "name": "an enormous straw hat", "model": "hat_gardener_giant", "spots": [{"place": {"in": "hearth", "at": [12, 0, 8]}}]}
+  ],
+  "talks": [
+    {"id": "hat", "lines": [
+      {"who": "gardener", "text": "Shh, I am judging the window boxes. Yours are better than next door's."}
+    ], "choices": [
+      {"id": "no_boxes", "text": "I have no window boxes.", "then": "hat_no_boxes"},
+      {"id": "next_door", "text": "Did you tell next door that too?", "then": "hat_next_door"}
+    ]},
+    {"id": "hat_no_boxes", "lines": [{"who": "gardener", "text": "Then you have not made a single mistake. A wonderful start."}]},
+    {"id": "hat_next_door", "lines": [{"who": "gardener", "text": "I tell everybody that. It makes the flowers stand up straight."}]},
+    {"id": "hat_end", "lines": [
+      {"who": "polite_weed", "text": "I am the clipboard. It is an honour."},
+      {"who": "gardener", "text": "The rules are very strict. There must be flowers, and somebody must like them.", "more": true},
+      {"who": "pip", "text": "Press the Library key and look for Garden. Flower Box is the quick way.", "more": true},
+      {"who": "pip", "text": "No window yet? A hole in a wall is a window that has not met glass.", "more": true}
+    ]},
+    {"id": "flower_one", "lines": [{"who": "polite_weed", "text": "That is one. Please, take your time."}]},
+    {"id": "flower_three", "lines": [{"who": "gardener", "text": "Oh, look at that one. It thinks it is a sunrise."}]},
+    {"id": "flowers", "lines": [{"who": "pip", "text": "Six! I have been watering them with my eyes."}]},
+    {"id": "judging", "lines": [{"who": "gardener", "text": "Hm. Hm, hm, hm."}, {"who": "polite_weed", "text": "Three hums. Nobody has ever had three hums."}]},
+    {"id": "prize", "lines": [
+      {"who": "gardener", "text": "First prize! The best I have seen all day."}
+    ], "choices": [
+      {"id": "did_next_door_win", "text": "Did next door win too?", "then": "prize_did_next_door_win"},
+      {"id": "thank_you", "text": "Thank you!", "then": "prize_thank_you"},
+      {"id": "what_second", "text": "What was second?", "then": "prize_what_second"}
+    ]},
+    {"id": "prize_did_next_door_win", "lines": [{"who": "gardener", "text": "Yes. First prize as well, it was very close."}]},
+    {"id": "prize_thank_you", "lines": [{"who": "gardener", "text": "Thank the flowers. I only ever hold the watering can."}]},
+    {"id": "prize_what_second", "lines": [{"who": "gardener", "text": "There is no second. I looked for one, and everybody had tried."}]},
+    {"id": "prize_end", "lines": [{"who": "gardener", "text": "You may have some of my own seeds. Stand well back from them."}]}
+  ],
+  "steps": [
+    {"id": "hat", "kind": "talk", "objective": "Talk to the hat by your fire.", "icon": "gardener_hat", "marker": {"in": "hearth", "at": [12, 0, 8]}, "after": "hat_end", "hints": {"nudge": "That was not a tent on our grass.", "show": "Go home to your fire and press the key at the hat."}, "talk": {"who": "gardener", "talk": "hat"}},
+    {"id": "flowers", "kind": "build", "objective": "Put 6 flowers by a window.", "icon": "flowers_window", "after": "flowers", "hints": {"nudge": "Look for a window. Now put flowers next to it.", "show": "Pick the Flower Box, point under the window, and click. Two will do it!"}, "build": {"checks": [{"what": "fittings", "count": 6, "of": ["flower_box_geranium", "flower_box_meadow", "flower_box_trailing", "hearthfolk_roseclimb", "great_hall_hang_basket", "home_pot_red", "home_pot_orange", "home_pot_yellow", "home_pot_green", "home_pot_blue", "home_pot_purple", "home_pot_pink", "home_pot_white", "hearthfolk_bed_tulip", "hearthfolk_bed_sunflower"]}]}},
+    {"id": "judging", "kind": "scene", "objective": "Watch the Gardener judge.", "icon": "gardener_nose", "marker": {"in": "land"}, "after": "judging", "hints": {"nudge": "Stand still. The nose is coming.", "show": "The scene plays by itself."}, "scene": {"id": "flower_judging"}},
+    {"id": "prize", "kind": "choose", "objective": "Take your ribbon.", "icon": "ribbon_first", "after": "prize_end", "hints": {"nudge": "The big ribbon is for you!", "show": "Click any answer. You have already won."}, "choose": {"who": "gardener", "talk": "prize"}}
+  ],
+  "rewards": {"xp": 80, "opens": ["giant_daisy", "giant_tulip", "giant_sunflower", "first_prize_ribbon"]},
+  "memories": [
+    {"id": "there_is_no_second", "name": "There Is No Second", "text": "The Gardener looked for a second prize. Everybody had tried."}
+  ]
+}
