@@ -9,14 +9,14 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-The newest release is 1.0.0. This branch is on the way to 2.5.0. One to four
-players on a family's own server can:
+The newest release is 2.6.0. A world made in 1.0.0 does not open in it: start a
+new world. One to four players on a family's own server can:
 
 - **Build** on their own land with half-metre blocks, down to pieces of 3 cm.
 - **Fight** with 16 weapons, each with its own skills and Twists, and mix their
   skills with a friend's. A lantern calls the Old Keeper to help.
-- **Play quests:** 17 are in the game, from the first weapon to a whole castle of
-  sleepy giants. Eight more end the story and are being built.
+- **Play quests:** 25 are in the game, from the first weapon, through a whole
+  castle of sleepy giants, to the end of the story.
 - **Run dungeons:** three Spring dungeons and the Nature Elemental's garden.
 - **Climb the Keep** in the middle of the world, with its wards, caverns, hidden
   rooms and daily bounties.
@@ -332,7 +332,7 @@ The world is made of cubes and stays that way. Three things make it richer.
 Limits for now: you still stand on whole cubes, so you cannot walk into a
 hole smaller than a block. A block with fewer than half of its small cubes
 left is passed through. Chips drop nothing.
-The sun does not move yet.
+The sun moves: a day and a night take 20 minutes.
 
 ### Building
 
@@ -460,7 +460,7 @@ change. The game starts in build mode.
   (support). Weapons (U) shows the shape of each and the quest that gives it.
   Try any of them in the training grounds before you have it.
 - **Mixes.** Two skills that meet make something new: an arrow through a
-  Burning Ground catches fire. There are 17, to do alone or with a friend.
+  Burning Ground catches fire. There are 20, to do alone or with a friend.
 - **The Old Keeper.** The lantern by your health fills in a dungeon. When it
   is full, hold G: a kind old keeper comes to help.
 - **Levels and Twists.** Beating creatures and finishing quests gives XP to you (your Keeper
@@ -824,7 +824,8 @@ Start at the [documentation index](docs/README.md).
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The fonts and libraries in the programs have their
+own licences: see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 
 Emberkeep is an original game. It borrows genre ideas from voxel sandbox games
 and dungeon RPGs, and uses none of their names, characters, art, or text.

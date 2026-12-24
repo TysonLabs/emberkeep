@@ -1,7 +1,7 @@
 # Combat storyboards
 
 Concept art for every weapon, skill, Twist, mix and shared effect, drawn with the game's own keepers and creatures. Most
-of it is built: every weapon, 17 of the 20 mixes, the Old Keeper and the Echoes. What the game does is in its data
+of it is built: every weapon, all 20 mixes, the Old Keeper and the Echoes. What the game does is in its data
 (`data/weapons`), which wins where a page here differs. What is not built is a proposal, and so are its names and numbers.
 
 - [The brief](BRIEF.md): the rules every board follows, the levels, and all the skills in one place.

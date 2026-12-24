@@ -21,7 +21,8 @@ jobs:
   build:
     name: build (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    # The tests alone took up to 27 minutes on GitHub in December 2026.
+    timeout-minutes: 90
     strategy:
       fail-fast: true
       matrix:
@@ -151,4 +152,5 @@ jobs:
         run: |
           ls -l dist
           gh release create "$GITHUB_REF_NAME" dist/* \
+            THIRD_PARTY_NOTICES.txt \
             --verify-tag --title "Emberkeep ${GITHUB_REF_NAME#v}" --generate-notes
