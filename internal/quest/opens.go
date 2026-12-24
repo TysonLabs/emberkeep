@@ -10,6 +10,11 @@ var Lasting = []string{
 	"party_banner",
 	"map_librarians_key", "map_smiths_key", // a door on the map
 	"house_bell", "two_shadows", "teapot_family", "star_map", "psst_wind",
+	// Quests 18 to 20 (#472). Those of the Build Library are in
+	// data/fittings/fittings.json by the same name ("earned").
+	"toy_marble", "toy_paper_boat", "rag_mouse", "childs_drawing", ChildVisits,
+	"giant_daisy", "giant_tulip", "giant_sunflower", "first_prize_ribbon",
+	"trophy_stand", CaptainVisits,
 }
 
 // Opens gives the quest that unlocks a weapon type, the first in the quest

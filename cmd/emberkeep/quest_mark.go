@@ -187,6 +187,7 @@ type questShown struct {
 	hall   []hallSpot
 
 	lasting lastingShown // quest_lasting.go
+	outline []lineBox    // quest_film.go
 	ring    goldRing     // quest_told.go, and how wide and bright it is
 	wide    float64
 	share   float64
@@ -216,6 +217,7 @@ func (g *game) questWorldNow() questShown {
 	g.questThings(&out) // quest_props.go
 	out.pieces = append(out.pieces, g.bannerPieces()...)
 	g.addLasting(&out) // quest_lasting.go
+	out.outline = g.buildOutline()
 	out.ring.at, out.wide, out.share = q.ringNow()
 	out.hall = g.hallNow()
 	return out
@@ -258,6 +260,7 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	s.quest.bodies.draw(s.quest.pieces, w.bodies, w.t)
 	s.drawQuestRays(w.rays)
 	drawLasting(w.lasting)
+	drawOutline(w.outline, w.t, w.still)
 	if len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted)+len(w.lasting.stars) == 0 && w.share == 0 {
 		return
 	}
@@ -551,6 +554,9 @@ func (s *scene) drawObjective(g *game) {
 		k.Label(r.X+r.W-14-k.Measure(words, ui.Heading, ui.Strong), r.Y+(r.H-20)/2, words, ui.Heading, ui.Strong, c)
 	}
 	s.drawAlso(g, o, r) // quest_group.go
+	if !done {
+		s.drawBuildPictures(g, o, r) // quest_film.go
+	}
 	s.drawCarried(g, r) // quest_hand.go
 	s.drawStepPicture(g)
 }

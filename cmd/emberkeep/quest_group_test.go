@@ -107,11 +107,11 @@ func TestEverybodyIsTold(t *testing.T) {
 	}
 }
 
-// Every lasting thing a written quest gives has its words, and shows: a piece
+// Every lasting thing a quest of the game gives has its words, and shows: a piece
 // that is there, a door on the map, or a sound.
 func TestEveryLastingThingShows(t *testing.T) {
 	defer func(was float64) { fixedHour = was }(fixedHour)
-	for _, q := range quest.Written().Quests {
+	for _, q := range quest.Built().Quests {
 		for _, id := range q.Rewards.Opens {
 			if !slices.Contains(quest.Lasting, id) {
 				t.Errorf("%s gives %s, which is not in quest.Lasting", q.ID, id)

@@ -49,6 +49,7 @@ func (s *scene) drawQuests(g *game, cam *flycam.Camera) {
 	s.drawQuestRings(g, cam)
 	s.drawQuestBubble(g, cam)
 	s.drawQuestPeople(g)
+	s.drawFilm(g) // quest_film.go
 	if g.talkOpen() {
 		s.drawTalk(g)
 	} else if g.rewardOpen() {

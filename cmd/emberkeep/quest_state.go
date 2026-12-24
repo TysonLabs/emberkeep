@@ -70,6 +70,10 @@ type questTold struct {
 	keyed  questKeyed  // quest_keys.go
 	moved  questMoved  // quest_props_move.go
 	march  march       // quest_march.go
+
+	film     worldFilm    // quest_film.go
+	stands   []foundStand // and when they are looked for again
+	standsAt float64
 }
 
 // questThing names one of a quest's things.
@@ -86,7 +90,7 @@ func (q *questTold) enterWorld(entered int) {
 	q.marker, q.props, q.ring = proto.QuestMarker{}, nil, goldRing{}
 	q.trail = questTrail{}
 	q.people.look, q.people.glides = nil, nil
-	q.fight = nil
+	q.fight, q.film = nil, worldFilm{}
 }
 
 const (
@@ -243,6 +247,8 @@ func (g *game) questHears(e proto.Event) bool {
 		if g.at.realm == proto.Scene {
 			g.at.scene = e.Scene
 			g.at.copy = g.sceneCopy()
+		} else {
+			g.hearFilm(e) // quest_film.go
 		}
 	case proto.Downed:
 		// Sparring, dungeons and wards announce their run before anybody can
@@ -339,6 +345,7 @@ func (g *game) passQuests(dt float64) {
 	g.passPeople(dt)
 	g.passTrail(dt)
 	g.passThings(dt)
+	g.castGrows(dt)
 	// Keep the quest run through the short getting-up animation, then leave
 	// no run behind after its last fallen keeper is standing.
 	if f := q.fight; f != nil && !f.downed && len(f.fallen) == 0 &&
@@ -475,6 +482,10 @@ func (g *game) questHere() (questHere, bool) {
 		}
 		if on && g.talksNow(o, who) {
 			offer(c.At, reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
+			if m := q.marker; o.step.Marker != nil && m.Quest == o.quest.ID && m.Step == o.step.ID && len(m.Marks) > 0 {
+				// The mark is where one stands to talk to a giant behind a hill.
+				offer(m.Marks[0], reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
+			}
 			continue
 		}
 		if give := g.gives(who); give != nil {

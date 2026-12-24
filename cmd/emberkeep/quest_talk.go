@@ -411,7 +411,7 @@ func castHead(c castSpot) float64 {
 	if c.Rest != castmodel.Stand || c.Near && tall > castTall {
 		tall *= 0.8
 	}
-	return tall + 0.6
+	return tall*c.scale() + 0.6
 }
 
 // drawQuestBubble draws the small bubble that shows: over its speaker when

@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/19-window_box_wars.md. The build counts its flowers, and not its one check, so that six pictures fill. Flowers near any window of the land count, those that were there before too. The judging is a scene in the world, at the window. What it waits for: docs/quests/needs-2.5.md.",
+  "note": "Script: docs/quests/scripts/19-window_box_wars.md. The build counts its flowers, and not its one check, so that six pictures fill. Flowers near any window of the land count, those that were there before too. The judging is a scene in the world, at the window.",
   "id": "window_box_wars",
   "name": "Window Box Wars",
   "chapter": "room",

@@ -309,7 +309,11 @@ func (a *Actor) Update(dt float64) {
 		return
 	}
 	a.now += dt
-	a.share = min(1, a.share+dt/a.moves.PostureS)
+	slow := a.moves.PostureS
+	if a.to.Seconds > 0 {
+		slow = a.to.Seconds
+	}
+	a.share = min(1, a.share+dt/slow)
 	keep := a.play[:0]
 	for _, p := range a.play {
 		p.t += dt

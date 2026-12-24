@@ -79,6 +79,11 @@ type questing struct {
 	more  questMore // what the steps of 2.4 keep (quest_more.go)
 	doors []bool    // which doors of the scene they were told are open (quest_doors.go)
 
+	home questHome // what they built for the quest (quest_home.go)
+	film questFilm // the scene in the world they see (quest_film.go)
+	tour questTour
+	call questCall // who drops in (quest_visit.go)
+
 	room    [3]int // a cell of the room they built, as last found
 	checked float64
 }
@@ -221,7 +226,9 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 			return quest.Nothing // a friend's slip is no slip of theirs
 		}
 	}
-	s.sayMid(p, v, v.s.For(p.journal).SaysAt(d, v.q.Part(e, v.i).Count, count, out))
+	if !d.Quiet {
+		s.sayMid(p, v, v.s.For(p.journal).SaysAt(d, v.q.Part(e, v.i).Count, count, out))
+	}
 	note := proto.QuestNote{Quest: v.q.ID, Step: v.s.ID, Of: v.s.Of(), Who: who, At: s.now}
 	switch out {
 	case quest.Nothing:
@@ -468,6 +475,7 @@ func (s *Server) questTick() {
 		}
 	}
 	s.questFightTick()
+	s.forgetLands()
 	for _, p := range s.players {
 		if p.here {
 			s.tellQuests(p)
@@ -484,6 +492,7 @@ func (s *Server) questKeeper(p *player, dt float64) {
 	}
 	s.questLending(p)
 	s.staleTalk(p)
+	s.dropIn(p)
 	for _, v := range s.views(p) {
 		s.questThings(p, v)
 	}
@@ -496,6 +505,9 @@ func (s *Server) questKeeper(p *player, dt float64) {
 	if k := v.key(); p.q.key != k {
 		p.q.key, p.q.stepAt, p.q.idle, p.q.hinted, p.q.helped, p.q.walk = k, s.now, 0, 0, false, nil
 		p.q.checked = 0
+	}
+	if !s.watchHome(p, v) {
+		return // what they built is still being found
 	}
 	if s.questScenes(p, v, true) {
 		return // they went somewhere else
@@ -514,7 +526,10 @@ func (s *Server) questKeeper(p *player, dt float64) {
 // is somewhere, holds something or has built something.
 func (s *Server) questWatch(p *player, v questView, dt float64) {
 	s.watchMore(p, v, dt) // quest_more.go
+	s.sayGone(p, v)
 	switch {
+	case v.s.Scene != nil && v.s.Scene.At != nil:
+		s.film(p, v)
 	case v.s.Go != nil:
 		s.goes(p, v, dt)
 	case v.s.Follow != nil:
@@ -526,6 +541,8 @@ func (s *Server) questWatch(p *player, v questView, dt float64) {
 		if s.holdsIt(p, v.s.WearOrHold) {
 			s.apply(p, p, v, quest.Did{What: quest.DidHold})
 		}
+	case v.s.Build != nil && v.s.Build.Whole():
+		s.watchBuild(p, v)
 	case v.s.Build != nil:
 		if s.now >= p.q.checked+1 {
 			p.q.checked = s.now

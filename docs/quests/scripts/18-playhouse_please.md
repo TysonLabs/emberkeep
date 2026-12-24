@@ -26,7 +26,7 @@
 
 ## Props
 
-A folded paper boat with a letter in it; the Child, shrunk to keeper size, still glowing; a drawing. The three pictures at the edge of the screen: **a door, a lamp, a bed**, which fill in as the room gets them.
+A folded paper boat with a letter in it; the Child, shrunk to a little over keeper size, still glowing; a drawing. The three pictures at the edge of the screen: **a door, a lamp, a bed**, which fill in as the room gets them.
 
 ## Steps
 
@@ -71,6 +71,7 @@ A folded paper boat with a letter in it; the Child, shrunk to keeper size, still
 > **You:** "Come in!" / "Wipe your feet!"
 > **The Giant Child** *(come in)*: I am in! I am INSIDE a house, and it goes all the way round me!
 > **The Giant Child** *(wipe your feet)*: I wiped them on the way here. On the hill.
+> **The Giant Child** *(the house was taken down again)*: It was HERE. I am standing in it, and I am wiping my feet.
 
 - **Hint 1:** "Somebody is knocking. Politely, for once."
 - **Hint 2:** "Go to the door of your house and press the key." The marker stands there.
@@ -121,6 +122,6 @@ Friends on the same land build one room together, and the check counts for all o
 - **The check.** A room is a place a keeper can stand in, with something over it, walls most of the way round, and one way in of any shape. A gap counts as a door, and so does a door from Small Things. Any light counts: a torch, a
   lantern, a lit window, a lamp, a hearth. A bed is a Red Bed, a Blue Bed, **or** a flat place of 2 by 4 blocks at knee height, for people who build their own. It says only which picture is empty.
 - The builds to test: a dirt hut, a cave, a palace, a tree house, a boat, a glass box, an igloo, a room of 3 cm cubes, a tower, and a house with no roof but a tarpaulin of cloth blocks.
-- Nothing built is changed or used up. If it is taken down later, nothing is lost. The Child looks round and says "It was HERE", with great respect.
+- Nothing built is changed or used up. If it is taken down later, nothing is lost. The Child comes to the place all the same, and says so with great respect. The tour leaves out what is not there.
 - "Low down is where the best people look" is for the grown-up, who has a fridge.
 - "P for please, S for also please" is said by Pip, who cannot spell.

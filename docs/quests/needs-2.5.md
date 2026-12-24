@@ -1,6 +1,6 @@
-# What the engine must still learn for quests 18 to 25
+# What the engine must still learn for quests 21 to 25
 
-The eight files are in `data/quests` and say what their [scripts](scripts/00-read-me-first.md) say (`TestTheFinaleSaysWhatItsScriptsSay`). `quest.Waiting`
+Quests 18 to 20 (group A) are built and offered. The eight files are in `data/quests` and say what their [scripts](scripts/00-read-me-first.md) say (`TestTheFinaleSaysWhatItsScriptsSay`). `quest.Waiting`
 (`internal/quest/waiting.go`) holds them back until each can be finished. Start one at any step with `go run ./cmd/emberkeep -quest the_lullaby -quest-step 3`.
 
 **The rules between A, B and C**
@@ -28,28 +28,17 @@ The eight files are in `data/quests` and say what their [scripts](scripts/00-rea
 | `when` on a step, a line, a `says` (`internal/quest/when.go`) | **Built**, on the server and in the game | | A step that is not for a keeper is passed, a line is not heard |
 | `when` on a prop's spot | Read and checked. The thing is there for everybody still | C | |
 | `scene.seconds`: how long this film is, whatever its set piece says | **Built** | | B (21, 22), C (23, 24, 25): short films in `hall_supper` |
-| `scene.at`: a film in the world, with no set piece | Read and checked. The step never ends | A | |
-| `Entry.At` in the journal: where a build is | Saved and sent. Nobody sets it | A | |
-| `CastAt.Size`, from `people.size` | On the wire. Nobody sets or draws it | A | |
+| `scene.at`: a film in the world, with no set piece | **Built** (`quest_film.go`) | | |
+| `Entry.At` in the journal: where a build is | **Built** (`quest_home.go`) | | |
+| `CastAt.Size`, from `people.size`, and `CastAt.Clip` for what they do there | **Built** | | |
 | `QuestProp.Look`: which of its looks a thing has that grows | On the wire. Nobody sets or draws it | B | C, if the egg needs it |
 | `UseLasting`: a keeper uses a lasting thing | On the wire; the server refuses who has not earned it (`quest_lasting.go`) and calls `useHighLantern` or `goToSupper`, which do nothing | B and C, each its own | |
 | Six `talk` steps in any order in `hall_supper` | **Built** (`any_order`, as quest 11). Robots have not played one in the hall | B (21) | C (23) |
 
 ## A. Builds
 
-| What | Field | Quests |
-|---|---|---|
-| A room with a way in of any shape, a bed or a flat place of 2 by 4 at knee height, flowers within 3 blocks of a window (a box is three), a giant's seat, and its back. The tests of each script's "Notes for the builder" | `build.checks`: `way_in`, `bed`, `flowers`, `giant_seat`, `giant_back` | 18, 19, 20 |
-| The count is the things of the one check: 3 of 6, and the `says` on `count` go by it | `build.counts` | 19 |
-| Keep where the build was found, and find its door, light, bed, window or seat near there; what is gone is passed, so a tour with no window ends | `Entry.At`, a place in `build` | 18, 19, 20 |
-| The film in the world: who is in it, the bar at the foot of the screen, and its end | `scene.at` | 18, 19, 20 |
-| The Child comes over the hill and shrinks with each step; the size of one of the cast, on the server and drawn | `people.size` | 18 |
-| `follow` in a build: the Child tries the light, the bed and the window | `follow.path` | 18 |
-| The Gardener lies behind the hill, only head and hands above it; the finger and the nose; the bee | | 19 |
-| The Captain sits (15 seconds, no music, no joke), the helmet comes off and the bird flies out; a keeper sits beside | | 20 |
-| Pictures of what is still empty; six flowers; the chalk line on open ground; the outline as the Show hint | `quest_count_flower_*`, `quest_chalk_knee` | 18, 19, 20 |
-| Things to build with: marble, paper boat, rag mouse, daisy, tulip, sunflower, ribbon, the drawing in the keeper's own colours, the trophy stand with their keepsakes | `opens`; `quest_toy_*`, `quest_giant_*`, `quest_trophy_stand` | 18, 19, 20 |
-| The Child and the Captain come by now and then | `opens`: `child_visits`, `captain_visits` | 18, 20 |
+**Built** (#472): the checks, the count, `Entry.At` and places in a build, films in the world, `people.size`, `follow` in a build, the visits and what the
+three quests give. [How it works](../quests.md#what-a-keeper-builds).
 
 ## B. The trail and the marks
 

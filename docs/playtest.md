@@ -32,8 +32,15 @@ For an evening with children and adults, take the one-page
   Changed: Big Wind-Up, Up You Go, Leapfrog, Static Socks, Grand Parade, Sticky Jam, and all
   of the Herb Satchel's Twists but One for the Road.
 
-The eight quests that end the story are written, and none is offered yet
+Eight quests end the story. Those that are not offered yet wait for something
 ([what each lacks](quests/needs-2.5.md)). Each adds what to try here as it is.
+
+- **Room for One More** ([what a keeper builds](quests.md#what-a-keeper-builds)). Build the playhouse, the window boxes and
+  the large chair in your own way: a hut of dirt, a cave, a tree house, something of small cubes. Does each picture under the
+  objective fill as you expect? If one stays grey, tell us what you built, with a picture of it.
+- **Watch each scene at your own house.** Does the Child come in, and does it stand in a wall? Is the Gardener clear of what
+  you built? Is the Captain's chair large enough? Take the house down before the scene and go back to it.
+- **Build with what they give**: the Library's group Gifts. Put your keepsakes on the trophy stand. Is the Captain in the chair on some evening?
 
 ## What to try in 2.4.0
 

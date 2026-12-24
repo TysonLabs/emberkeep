@@ -10,8 +10,8 @@ import (
 // The time of day on the land (#400). The server owns it: it counts the
 // phase of the day on with Tick, keeps it in the saved world, and tells
 // every player (proto.Clock) when they join and every proto.ClockEvery
-// seconds, so all of them see the same hour. Nothing the server decides
-// depends on it.
+// seconds, so all of them see the same hour. All the server decides
+// by it is which evenings somebody drops in at a keeper's land (quest_visit.go).
 
 // startPhase is the phase of the day a new world starts at.
 func startPhase() float64 { return daytime.Built().Phase(daytime.Built().StartHour) }

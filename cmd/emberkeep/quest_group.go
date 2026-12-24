@@ -57,7 +57,7 @@ const (
 // alsoRoom gives how much more room the objective takes for the other steps
 // that are open.
 func (g *game) alsoRoom(o objective) float32 {
-	return float32(len(g.openSteps(o))-1) * alsoTall
+	return float32(len(g.openSteps(o))-1)*alsoTall + g.buildRoom(o)
 }
 
 // drawAlso draws the other steps that are open, under the objective in r.

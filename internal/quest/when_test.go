@@ -143,7 +143,7 @@ func TestThePartsOfTwoFive(t *testing.T) {
 		if c.want == "" && got != "" || !strings.Contains(got, c.want) {
 			t.Errorf("%s: %q, want %q", name, got, c.want)
 		}
-		if c.want == "" && len(c.q.Lacks()) == 0 {
+		if name == "lamps" && len(c.q.Lacks()) == 0 {
 			t.Errorf("%s: it lacks nothing, so it would be offered", name)
 		}
 	}

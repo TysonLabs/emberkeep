@@ -77,6 +77,7 @@ type robot struct {
 	rewards []proto.QuestReward
 	scenes  []proto.SceneState
 	hand    questThing
+	heard   []string // the talks until read
 }
 
 func newRobot(t *testing.T, s *Server, name string) *robot {

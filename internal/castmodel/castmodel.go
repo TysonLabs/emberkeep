@@ -46,6 +46,8 @@ const (
 	Kneel = "kneel"
 	Sit   = "sit"
 	Seat  = "seat" // on a bench or a throne; not every skeleton has it
+	Ease  = "ease" // leaning back in a chair
+	Lie   = "lie"  // flat on the ground, chin on the hands
 
 	Idle = "idle"
 	Wake = "wake"
@@ -157,6 +159,8 @@ type Movement struct {
 type Posture struct {
 	ID    string                `json:"id"`
 	Bones map[string][3]float64 `json:"bones"`
+	// Seconds is how long it takes to come into it, 0 for as long as any.
+	Seconds float64 `json:"seconds,omitempty"`
 }
 
 // Clip is one movement of the body.
@@ -447,6 +451,9 @@ func (m *Movement) check(s *Skeleton) error {
 	for _, p := range m.Postures {
 		if err := bones("posture "+p.ID, p.Bones); err != nil {
 			return err
+		}
+		if !(p.Seconds >= 0 && p.Seconds <= 30) {
+			return fmt.Errorf("posture %s: seconds: from 0 to 30", p.ID)
 		}
 	}
 	for _, id := range []string{Stand, Kneel, Sit} {

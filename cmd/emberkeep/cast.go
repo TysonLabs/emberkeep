@@ -69,6 +69,9 @@ type castSpot struct {
 	Carved bool
 	// Scale is how many times its own size it is drawn; 0 is once.
 	Scale float64
+	// grown is the Scale it is coming to, and eased how long it has leaned back
+	// in a chair, in seconds (quest_film.go).
+	grown, eased float64
 }
 
 // scale gives how many times its own size one is drawn.
@@ -466,11 +469,17 @@ func (g *game) castAt(e proto.CastAt) {
 	}
 	s := &g.folk[i]
 	s.At, s.Yaw, s.Asleep, s.Near = e.Pos, e.Yaw, !e.Awake, e.Sees != 0
+	if s.grown = min(max(e.Size, 0), 8); first || s.Scale == 0 {
+		s.Scale = s.grown // else it grows or shrinks to it (quest_film.go)
+	}
 	if first {
 		g.castComes(s)
+		if e.Clip == castmodel.Ease {
+			s.eased = helmetOff // they have sat there for a while
+		}
 	}
 	switch e.Clip {
-	case castmodel.Stand, castmodel.Kneel, castmodel.Sit, castmodel.Seat:
+	case castmodel.Stand, castmodel.Kneel, castmodel.Sit, castmodel.Seat, castmodel.Ease, castmodel.Lie:
 		s.Rest, s.Clip = e.Clip, ""
 	default:
 		s.Clip = e.Clip

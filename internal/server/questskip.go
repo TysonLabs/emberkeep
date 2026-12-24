@@ -55,7 +55,7 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 		}
 	}
 	for _, o := range before {
-		j = j.With(quest.Entry{ID: o.ID, Done: true})
+		j = j.With(quest.Entry{ID: o.ID, Done: true, At: s.sampleHomes(who, o, len(o.Steps))})
 		for _, m := range o.Memories {
 			j, _ = j.Remember(m.ID)
 		}
@@ -86,7 +86,7 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 		p.journal, s.dirty = j, true
 		return p.pos, nil
 	}
-	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID})
+	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID, At: s.sampleHomes(who, q, n-1)})
 	j.Following = q.ID
 	p.journal, s.dirty = meetAll(j, &q.Steps[n-1]), true
 	if q.SceneOf(n-1) != "" { // by the way into its set piece
@@ -125,6 +125,21 @@ func (s *Server) standAt(p *player, at quest.Place) {
 	case at.In == quest.InHearth || at.In == quest.InScene || at.In == quest.InOwnLand:
 		x, z := s.home(p.number)
 		pos = physics.Spawn(s.world, x, z).Pos
+	case at.In == quest.InBuild:
+		e, _ := p.journal.Quest(p.journal.Following)
+		if e.At == ([3]int{}) {
+			return
+		}
+		// Before the sample's door or seat, and on the grass: not up a tree.
+		for k := range 13 {
+			at := cellMid(e.At)
+			at[0] += float64((k + 1) / 2 * (1 - 2*(k%2)))
+			at[2] += 18
+			pos = physics.Spawn(s.world, at[0], at[2]).Pos
+			if pos[1] <= float64(s.land.Ground(int(at[0]), int(at[2])))+2 {
+				break
+			}
+		}
 	default:
 		return
 	}

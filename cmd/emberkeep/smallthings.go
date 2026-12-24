@@ -236,6 +236,7 @@ var smallLines = map[build.Refusal]string{
 	build.AlreadyIn: "Something is there",
 	build.TooClose:  "Too many things here",
 	build.PlotFull:  "Your land is full of small things",
+	build.NotEarned: "A quest gives you this one",
 }
 
 // wrongSide is the line for a thing aimed at a side it does not go on.
