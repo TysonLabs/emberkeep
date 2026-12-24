@@ -88,12 +88,12 @@ const (
 
 // part says what a block is. It is a part only while it is the type
 // buildHearth lays at that offset, and inside the floor's circle: a
-// player's own brick beside the floor is theirs.
+// player's own flagstone beside the floor is theirs.
 func (h buildsHearth) part(c *detail.Context) buildsPart {
 	if math.Hypot(float64(c.X)+0.5-h.cx, float64(c.Z)+0.5-h.cz) > buildsFloor {
 		return buildsNone
 	}
-	if c.Block == world.Brick {
+	if c.Block == world.Flagstone {
 		return buildsIsFloor
 	}
 	dx, dz := c.X-h.x, c.Z-h.z
@@ -106,7 +106,7 @@ func (h buildsHearth) part(c *detail.Context) buildsPart {
 	case (d == 4 || d == 5) && c.Block == world.Stone:
 		p = buildsIsRing
 	}
-	if p != buildsNone && c.At(0, -1, 0) != world.Brick {
+	if p != buildsNone && c.At(0, -1, 0) != world.Flagstone {
 		return buildsNone
 	}
 	return p
@@ -149,7 +149,7 @@ func (h buildsHearth) things(out *detail.Block, dx, dz int, b world.BlockID) {
 		out.Place("builds_hearth_cushion_"+buildsHomeColours[theirs], 8, top, 8, 0, false)
 	case b == world.Stone && at == [2]int{-2, -1}:
 		out.Place("builds_hearth_mugs", 8, top, 8, int(home>>8%4), false)
-	case b == world.Brick && at == [2]int{1, 3}:
+	case b == world.Flagstone && at == [2]int{1, 3}:
 		out.Place("builds_hearth_woodpile", 16, top, 8, 0, false)
 	}
 }

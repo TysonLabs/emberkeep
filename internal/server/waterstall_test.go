@@ -15,6 +15,7 @@ import (
 // a whole workshop's room of blocks. All players wait for a tick.
 const maxWaterTick = 50 * time.Millisecond
 
+// It runs alone (parallel_test.go), as it takes the time of a tick.
 // A stamp of a full workshop's room on the land, and Ctrl+Z of it, do not
 // stop the server while the water looks round them: each step looks round
 // some of the blocks, and the rest wait.

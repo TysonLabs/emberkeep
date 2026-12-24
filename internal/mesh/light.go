@@ -149,7 +149,7 @@ func Sun() (dir, sky, direct [3]float32) { return sun, skyLight, sunLight }
 // blocks: 1 in the open and 0 in the shadow of the land or deep under rock.
 func SunAt(w *world.World, x, y, z float64) float32 {
 	bx, by, bz := int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))
-	open := 1 - darkness(overhead(w, bx, by, bz))
+	open := 1 - darkness(pointCover(w, bx, by, bz))
 	if open <= 0 {
 		return 0
 	}
@@ -160,7 +160,7 @@ func SunAt(w *world.World, x, y, z float64) float32 {
 // rock over it: 0 in the open, 1 deep in a cavern. It is for the view's
 // fog and for things that move, so they are lit as the land is.
 func Darkness(w *world.World, x, y, z float64) float32 {
-	return darkness(overhead(w, int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))))
+	return darkness(pointCover(w, int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))))
 }
 
 // overhead counts the opaque blocks in the column at (x, z) from height y
@@ -272,6 +272,17 @@ func besideCover(w *world.World, x, y, z, least int, over func(x, z int) int) in
 		}
 	}
 	return least
+}
+
+// pointCover is the cover over a point in a block cell, with light that can
+// reach the cell from beside it. It keeps the exported light for the view and
+// moving figures in step with the corner light baked into blocks and detail.
+func pointCover(w *world.World, x, y, z int) int {
+	least := overhead(w, x, y, z)
+	if least <= coverFrom {
+		return least
+	}
+	return besideCover(w, x, y, z, least, func(x, z int) int { return overhead(w, x, y, z) })
 }
 
 // cornerOf works out the light at the grid corner (x, y, z).

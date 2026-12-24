@@ -33,6 +33,31 @@ func TestAWallUnderABannerIsNotDark(t *testing.T) {
 	}
 }
 
+// The view and a moving figure use Darkness and SunAt rather than a chunk's
+// cached corner light. They must take the same light from beside a banner as
+// the wall and its detail do, or walking under it turns on cave fog and makes
+// the player's figure dark against a lit wall.
+func TestMovingThingsTakeLightFromBesideABanner(t *testing.T) {
+	w := new(world.World)
+	for x := 20; x < 60; x++ {
+		for y := range 100 {
+			w.Set(x, y, 40, world.KeepStone)
+		}
+	}
+	for x := 36; x < 44; x++ {
+		for y := 60; y < 95; y++ {
+			w.Set(x, y, 41, world.Banner)
+			w.Set(x, y, 42, world.Banner)
+		}
+	}
+	if d := Darkness(w, 40.5, 5, 41.5); d != 0 {
+		t.Errorf("the view under the banner is %g dark, want 0", d)
+	}
+	if s := SunAt(w, 40.5, 5, 41.5); s != 1 {
+		t.Errorf("a moving figure under the banner has %g of the sun, want 1", s)
+	}
+}
+
 // Light from the side fades in a tunnel: at its mouth it is light, and a
 // dozen blocks in it is as dark as ever.
 func TestLightFromTheSideFadesInATunnel(t *testing.T) {

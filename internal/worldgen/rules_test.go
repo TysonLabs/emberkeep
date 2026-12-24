@@ -187,7 +187,7 @@ func TestOnHearth(t *testing.T) {
 				if on {
 					floor++
 				}
-				if n <= l.Players && on != (l.columnAt(g, x, z).top == world.Brick) {
+				if n <= l.Players && on != (l.columnAt(g, x, z).top == world.Flagstone) {
 					t.Fatalf("plot %d: OnHearth(%d, %d) is %v, but the floor there is not", n, x, z, on)
 				}
 				if on && l.MayEdit(n, x, l.Ground(x, z), z) {

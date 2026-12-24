@@ -14,17 +14,17 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in the next build
+## What to try in 2.0.0
 
-The next build is protocol 28 (#459, players build in fine detail): it does
+2.0.0 is protocol 28 (#459, players build in fine detail): it does
 not play with 1.0.0. Every game and server must update.
 
-**A new world is needed.** The next build cannot open a world saved by 1.0.0
+**A new world is needed.** 2.0.0 cannot open a world saved by 1.0.0
 or older: the world is now built in fine detail. The server says so, stops,
 and leaves the old files as they are. In the launcher, make a New world on
 Worlds; for `emberkeep-server`, move `world.emberkeep` and
 `world.emberkeep.bak` out of its folder. Keep the old files if you want
-them: 1.0.0 still opens them. Worlds made in the next release carry forward
+them: 1.0.0 still opens them. Worlds made in 2.0.0 carry forward
 from then on.
 
 - **Mix materials in one block.** Take a small brush (T), build with planks,
@@ -52,7 +52,7 @@ says so and stops. In the launcher, make a New world on Worlds; for
 of its folder. Keep the old files if you want them: 0.8.6 still opens
 them.
 
-**Worlds carry forward** (#441), but not into the next build (see above).
+**Worlds carry forward** (#441), but not into 2.0.0 (see above).
 A world opens in later versions: the server upgrades it as it loads and
 keeps the file as it was beside it (`world.emberkeep.bak-form16`, for
 example). When the Keep changes, only the Heart is made again; your land,
