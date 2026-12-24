@@ -150,6 +150,7 @@ func (s *Server) meet(p *player) {
 		}
 	}
 	s.tellStanding(p)
+	s.tellGiant(p) // #485
 }
 
 // tellStates gives dst the timed combat states src has now. Their original
@@ -295,10 +296,11 @@ func (s *Server) Tick(dt float64) {
 	s.flyShots()
 	s.tickSpots()
 	s.tickBurns()
-	s.tickParts()  // the shared skill parts (#480)
-	s.tickMixes()  // #484
-	s.tickCharms() // what keepsakes do (#466)
-	s.tickEchoes() // #486
+	s.tickParts()    // the shared skill parts (#480)
+	s.tickMixes()    // #484
+	s.tickCharms()   // what keepsakes do (#466)
+	s.tickEchoes()   // #486
+	s.tickLanterns() // the party's lantern and the Old Keeper (#485)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()

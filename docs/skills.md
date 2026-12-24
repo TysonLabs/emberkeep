@@ -519,6 +519,55 @@ To see them: `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
 **Still open:** the mixes have no sound of their own; Warm Blanket shows only
 the flash that every mix has.
 
+## The Old Keeper (#485)
+
+The party's one great move, after
+[its storyboard](storyboards/old-keeper.md). Code: `internal/server/lantern.go`
+(the lantern and the key), `internal/server/giant.go` (his visit),
+`cmd/emberkeep/giant.go`, `giantdraw.go` and `giantdemo.go`. Messages:
+`HoldKey`; `Lantern`, `KeyHeld`, `OldKeeper`. His shield, circles and strips
+are the shared parts' `Laid` and `Spot` with `Who` 0 and `Skill` 99.
+
+**The lantern** belongs to a party in a dungeon run or in the Keep's wards,
+or to one keeper there. Nothing in the game needs it.
+
+| What fills it | How much |
+|---|---|
+| Help a friend up | 12%, once a minute for the same friend |
+| A mix of two keepers' skills | 6%, half for each |
+| Dodge just in time | 4% |
+| Hits and mending | 1% a second for the party, 0.7% a second alone |
+
+Each keeper fills at most 5% in 10 seconds besides helping up, or 9% when
+alone. It never drains in a run, and it is kept for 60 seconds after a keeper
+leaves. In a test, hits alone fill it in 143 s for one keeper and about 100 s
+for two or four. The server tells how full it is and never who filled it.
+A mix (#484) of two keepers fills it through `s.lanternMixed(a, b)`; a mix with
+your own skill does not.
+
+**The key.** Hold `G` for 1 s when it is full. Friends have 8 s to hold too;
+he comes when all do, or when the time ends. A fallen friend and one whose
+connection is lost count as holding. A friend may still join while he is
+here. If the fight ends before he comes, the lantern stays full; if a boss is
+beaten first, he nods at the feast.
+
+**With a party** the great move is one blow of 200 for each keeper who built
+him, in a circle of radius 8, and what it hits glows for 5 s and takes double
+harm. Shots and enemies stop at his shield, and nothing harms a keeper in his
+light (radius 6, 6 s), which mends 15 each half second and stands the fallen
+up. **Alone**, the part of the weapon in hand does its own move from the
+storyboard's table.
+
+Where this differs from the storyboard:
+
+- He stands beside the party, 9 blocks to the side and at least 4 from every
+  keeper, so that he does not hide the fight.
+- Under a low ceiling only his arms, shield and lantern come (`Low`).
+- He is with one party at a time in one place (the land, or one dungeon run).
+  A second party there keeps its full lantern until he is free.
+- 200 for each builder is still a first guess. No balance test has set it.
+- Not built: sounds and spoken lines.
+
 ## weapons.json version 2
 
 **Built (S1).**

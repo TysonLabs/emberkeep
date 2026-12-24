@@ -314,6 +314,9 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	}
 	t.health -= harm
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
+	if foe && harm > 0 {
+		s.lanternWorks(p) // #485
+	}
 	// Weak tells the games the blow counted double, for its ×2! (#340).
 	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0, Cause: cause})
 	switch {
@@ -670,7 +673,7 @@ func (s *Server) slowAt(t *thing) float64 {
 			share = min(share, sp.Slow)
 		}
 	}
-	return min(share, s.drowsing(t)) // a Lullaby (#480)
+	return min(share, s.drowsing(t), s.giantSlows(t)) // a Lullaby (#480), the Old Keeper's lantern (#485)
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand
@@ -698,6 +701,9 @@ func (s *Server) spotTick(g *spot, at float64) {
 				continue
 			}
 			if o.down && sp.Revive {
+				if o != g.by {
+					s.lanternHelped(o) // #485
+				}
 				s.rekindle(o, at) // Rekindle (#371 S4), then its heal
 			}
 			if o.down {
@@ -741,6 +747,9 @@ func (s *Server) mend(p, by *player, heal int) {
 		return
 	}
 	p.health += heal
+	if by != p {
+		s.lanternWorks(by) // #485
+	}
 	s.tellIn(p.in, nil, proto.Mended{Who: p.number, By: by.number, Heal: heal, Health: p.health})
 }
 

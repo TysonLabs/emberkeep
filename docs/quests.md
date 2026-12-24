@@ -477,6 +477,15 @@ both writes and reads it).
 | The Old Keeper (#485) | `HoldKey` | `Lantern`, `KeyHeld`, `OldKeeper` |
 | Sounds (#189, #474) | `Motion`, `Hold` | `Motioned`, `Built`; `Hit`, `Thing` and `Block` on `ShotEnded`, `Cause` on `Hurt`, `Place` on `DungeonNote` |
 
+The row of the Old Keeper is built (#485). For lesson 5 (#467) the server has
+two calls, in `internal/server`:
+
+- `arrival(p)` plays his short scene for one keeper: he comes, says hello,
+  nods and goes. Nothing is harmed. It gives the seconds it takes, or 0 when
+  he is with somebody else: then ask again later.
+- `lessonLantern(p, share)` puts light in the keeper's lantern on the land,
+  where it does not fill by itself. When it is full, `HoldKey` calls him.
+
 A quest's messages carry ids and never text: the game has the same files. A
 game turns the bubbles of a talk itself, at its keeper's own speed, and says
 only that a talk is over.

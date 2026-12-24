@@ -296,6 +296,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 		for _, q := range b.in {
 			if q == p {
 				p.dodges++
+				s.lanternAdds(p, lanternDodge) // #485
 				s.tellThing(t, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
 				s.echoDodged(p, t, at) // #486
 			}

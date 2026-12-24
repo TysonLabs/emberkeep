@@ -549,6 +549,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 	}
 	s.clearSeedlings(r)
 	s.enterPhase(r, proto.DungeonWon, dv.room, at, at+dungeonWon)
+	s.giantFeast(r) // #485
 }
 
 // challengesDone gives the challenges a run cleared at a moment kept to,

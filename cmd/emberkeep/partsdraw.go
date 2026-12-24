@@ -77,6 +77,9 @@ func (g *game) partsAt(now float64) partsLook {
 	}
 	out.straws = g.strawsAt()
 	for _, l := range g.parts.laid {
+		if l.Who == 0 && l.Skill == giantSkill {
+			continue // the Old Keeper's own shield (#485, giant.go)
+		}
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
 			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, up: up, ending: l.Until-now < endingTime})
 		}

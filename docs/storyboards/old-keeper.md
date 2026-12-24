@@ -1,6 +1,9 @@
 # The Old Keeper: the party ultimate
 
-Concept, not built.
+Built in 2.3 (#485), but for the sounds and voices. How it works is in
+[Weapon skills](../skills.md), "The Old Keeper"; how it looks is in
+[User interface standards](../ui.md), "The party's lantern". Where the build
+differs from this page, those two are right.
 
 Playing well together fills one lantern. When it is full, everyone holds one key, and the party builds the Old Keeper out of warm light. He is always the same person: the one who helps the keepers restore the ember and order (Tyson, 23 December 2026). He is 24 blocks tall. He is a kind old keeper with a hat, a beard and a lamp on a crook. He does one great thing, kneels, nods and goes home. A small child should gasp, then wave.
 

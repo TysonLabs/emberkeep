@@ -49,7 +49,71 @@ type castSpot struct {
 	Show []string
 	// Faint is how much of a bone is there, 0 to 1, for the parts of the
 	// Old Keeper that nobody has brought yet (#485). A bone not named is 1.
+	// An extra after a colon, as ":shield", goes before its bone.
 	Faint map[string]float32
+	// Pin has a place on one of its bones stand somewhere in the world,
+	// whatever At and its movement are; Bare draws no shadow under it. Both
+	// are for one part of the Old Keeper by itself.
+	Pin  *castPin
+	Bare bool
+	// Veiled is one who is before something the keeper must see: it hides
+	// nothing that is drawn after it.
+	Veiled bool
+}
+
+// castPin is a place on a bone, in blocks from its joint, and where in the
+// world it is.
+type castPin struct {
+	bone     string
+	from, to [3]float64
+}
+
+// pin moves a figure so that its Pin's place on it is where it must be.
+func (a *castActor) pin() {
+	p := a.spot.Pin
+	if p == nil {
+		return
+	}
+	for i, b := range a.body.Figure.Bones.Bones {
+		if b.Name == p.bone {
+			at := a.pose.Bones[i].To(p.from)
+			s, c := math.Sincos(a.spot.Yaw)
+			a.spot.At = [3]float64{p.to[0] - s*at[0] - c*at[2], p.to[1] - at[1], p.to[2] + c*at[0] - s*at[2]}
+		}
+	}
+}
+
+// where gives the place in the world of a place on a bone of one who is
+// here, in blocks from the bone's joint.
+func (v *castView) where(key, bone string, from [3]float64) ([3]float64, bool) {
+	if v == nil {
+		return [3]float64{}, false
+	}
+	for _, a := range v.actors {
+		if a.spot.Key != key || len(a.pose.Bones) == 0 {
+			continue
+		}
+		for i, b := range a.body.Figure.Bones.Bones {
+			if b.Name == bone {
+				at := a.pose.Bones[i].To(from)
+				s, c := math.Sincos(a.spot.Yaw)
+				o := a.spot.At
+				return [3]float64{o[0] + s*at[0] + c*at[2], o[1] + at[1], o[2] - c*at[0] + s*at[2]}, true
+			}
+		}
+	}
+	return [3]float64{}, false
+}
+
+// there gives how much of a part is there.
+func (a *castActor) there(bone, show string) float32 {
+	if k, ok := a.spot.Faint[":"+show]; ok && show != "" {
+		return k
+	}
+	if k, ok := a.spot.Faint[bone]; ok {
+		return k
+	}
+	return 1
 }
 
 const (
@@ -296,6 +360,7 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 	for _, a := range v.actors {
 		if a.held {
 			a.pose = a.body.Pose()
+			a.pin()
 			keep = append(keep, a)
 			continue
 		}
@@ -311,6 +376,7 @@ func (v *castView) update(spots []castSpot, eye [3]float64, calm bool, dt float6
 		a.look(eye)
 		a.body.Update(dt)
 		a.pose = a.body.Pose()
+		a.pin()
 		keep = append(keep, a)
 	}
 	v.actors = keep
@@ -362,18 +428,29 @@ func (g *game) castAt(e proto.CastAt) {
 	s.Beat++
 }
 
-// tend is the frame's work: who is here, and what they do. They are only on
-// the land, once it is drawn.
+// tend is the frame's work: who is here, and what they do. Those who talk
+// are only on the land, once it is drawn; the Old Keeper comes with a party
+// to a dungeon too (giant.go).
 func (v *castView) tend(g *game, ready bool, dt float64) {
 	if v == nil {
 		return
 	}
-	if !ready || g.at.realm != proto.Land {
+	folk := g.folkNow(dt)
+	if !ready || g.at.realm != proto.Land && len(folk) == 0 && !v.leaving() {
 		v.actors = nil
 		return
 	}
 	v.castDemo(g)
-	v.update(g.folk, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, g.settings.ReducedMotion, min(dt, 0.1))
+	eye := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
+	v.update(folk, eye, g.settings.ReducedMotion, min(dt, 0.1))
+	for ; g.giant.demo > 0; g.giant.demo -= 0.05 {
+		v.update(folk, eye, g.settings.ReducedMotion, 0.05) // a picture (giantdemo.go)
+	}
+}
+
+// leaving says whether a part of the Old Keeper is still going.
+func (v *castView) leaving() bool {
+	return slices.ContainsFunc(v.actors, func(a *castActor) bool { return a.going && a.spot.Who == "old_keeper" })
 }
 
 // look has it look at the keeper, when the keeper is near.
@@ -568,7 +645,9 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 		}
 		rl.EnableDepthMask()
 	}
-	if fig.Solid {
+	if a.spot.Bare {
+		// only a part of him, off the ground
+	} else if fig.Solid {
 		flat(tall*0.62, 0.10, rl.NewColor(30, 18, 8, uint8(150*rise)), false)
 	} else {
 		flat(tall*1.5, 0.12, rl.Fade(rl.NewColor(255, 214, 140, 255), (0.16+0.26*dark)*(0.3+0.7*air)*rise*min(pulse, 1.5)), true)
@@ -606,10 +685,7 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 					continue
 				}
 				b := a.pose.Bones[p.bone]
-				t := float32(1)
-				if k, ok := a.spot.Faint[fig.Bones.Bones[p.bone].Name]; ok {
-					t = k
-				}
+				t := a.there(fig.Bones.Bones[p.bone].Name, p.show)
 				if t <= 0 || faint != (t < 1) {
 					continue
 				}
@@ -628,12 +704,17 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 			rl.ColorMask(true, true, true, true)
 			pass(faint)
 		}
-		if fig.Solid {
+		if a.spot.Veiled {
+			rl.DisableDepthMask()
+			pass(false)
+			pass(true)
+			rl.EnableDepthMask()
+		} else if fig.Solid {
 			pass(false)
 		} else {
 			through(false)
 		}
-		if len(a.spot.Faint) > 0 {
+		if len(a.spot.Faint) > 0 && !a.spot.Veiled {
 			through(true)
 		}
 	}
@@ -663,7 +744,7 @@ func (v *castView) lanterns(s *scene, lens rl.Camera3D, a *castActor, dark float
 		return
 	}
 	glow := func(show, bone string, from [3]float64, size float32) {
-		if !a.shows(show) || !slices.Contains(fig.Extras, show) {
+		if !a.shows(show) || !slices.Contains(fig.Extras, show) || a.there(bone, show) < 0.9 && !a.spot.Veiled || a.there(bone, show) == 0 {
 			return
 		}
 		for i, b := range fig.Bones.Bones {

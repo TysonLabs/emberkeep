@@ -249,6 +249,8 @@ type Server struct {
 	burns []*burn
 	parts parts  // the shared skill parts (#480, parts.go)
 	mixes mixing // a skill through a friend's (#484, mixes.go)
+	// lanterns are the parties' (#485, lantern.go).
+	lanterns []*lantern
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -704,6 +706,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.CodexMet:
 		s.codexMet(p, r.Entry) // #483
+		return 0
+	case proto.HoldKey:
+		s.holdKey(p, r.On) // the lantern's key (#485)
 		return 0
 	case proto.PickTwist:
 		s.pickTwist(p, r)

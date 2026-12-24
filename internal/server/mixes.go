@@ -136,6 +136,7 @@ func (s *Server) mixed(m *combat.Mix, k castKey, g *spot, pos [3]float64, at flo
 	c.told = append(c.told, m.ID)
 	s.tellIn(k.by.in, nil, proto.Mixed{Mix: m.ID, Who: k.by.number, With: with.number, Pos: pos, At: at})
 	s.foundMix(k.by, with, m.ID)
+	s.lanternMixed(k.by, with) // the party's lantern (#485)
 }
 
 // asMix does something whose Spots and Shots say they are a mix's.
