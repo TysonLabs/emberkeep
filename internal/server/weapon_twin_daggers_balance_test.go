@@ -359,7 +359,7 @@ func TestTwinDaggersBalanceInTheRing(t *testing.T) {
 // to copy, and are worth what they add to it.
 func TestTwinDaggersBalanceOfTheTwists(t *testing.T) {
 	t.Parallel()
-	still, cutting := besideFriends(t, 48, false), besideFriends(t, 48, true) // with fewer, luck or how a processor rounds decides
+	still, cutting := besideFriends(t, 72, false), besideFriends(t, 72, true) // with fewer, luck or how a processor rounds decides
 	w := combat.Of(progress.TwinDaggers)
 	for at := range progress.Perks {
 		t.Run(w.Twists[at][0].ID, func(t *testing.T) {
