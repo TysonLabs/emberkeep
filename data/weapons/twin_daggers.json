@@ -1,0 +1,111 @@
+{
+  "$schema_version": 3,
+  "note": "Twin Daggers (docs/weapons.md; every field is in docs/skills.md). Their own parts are in internal/combat/weapon_twin_daggers.go.",
+  "weapon": {
+    "id": "twin_daggers",
+    "name": "Twin Daggers",
+    "family": "Melee",
+    "length_blocks": 0.9,
+    "basic": {
+      "name": "Quick Cuts",
+      "note": "Snip, snap! Two quick cuts.",
+      "clip": "twin-daggers-quick-cuts",
+      "fan": {"reach_blocks": 3, "arc_deg": 90},
+      "harm": 6,
+      "own": {"second_cut": {"harm": 6, "delay_s": 0.13}},
+      "wait_s": 0
+    },
+    "skills": [{
+      "id": "behind_you",
+      "level": 1,
+      "name": "Behind You",
+      "note": "Run right through and tap it on the back!",
+      "clip": "twin-daggers-behind-you",
+      "move": {"blocks": 6, "seconds": 0.26, "width_blocks": 2},
+      "own": {"after_images": {}},
+      "harm": 24,
+      "wait_s": 6
+    }, {
+      "id": "slip_away",
+      "level": 2,
+      "name": "Slip Away",
+      "note": "Slip out of your coat and let them hit that!",
+      "clip": "twin-daggers-slip-away",
+      "self": true,
+      "move": {"blocks": 4, "seconds": 0.25, "back": true},
+      "own": {"empty_coat": {"seconds": 3, "blows": 3}},
+      "harm": 0,
+      "wait_s": 10
+    }, {
+      "id": "little_boo",
+      "level": 4,
+      "name": "Little Boo",
+      "note": "Your shy friend copies every cut you make!",
+      "clip": "twin-daggers-little-boo",
+      "self": true,
+      "own": {"little_boo": {"seconds": 5, "late_s": 0.4, "share": 0.5}},
+      "harm": 0,
+      "wait_s": 14
+    }, {
+      "id": "button_toss",
+      "level": 6,
+      "name": "Button Toss",
+      "note": "Throw down your buttons and watch them slip!",
+      "clip": "twin-daggers-button-toss",
+      "harm": 0,
+      "stop_s": 1,
+      "spot": {"range_blocks": 8, "radius_blocks": 3, "first_harm": 6, "seconds": 5, "every_seconds": 0.25, "heal": 0},
+      "own": {"buttons": {}},
+      "wait_s": 12
+    }, {
+      "id": "burglars_dance",
+      "level": 8,
+      "name": "Burglar's Dance",
+      "note": "Hop from one to the next, then take a bow!",
+      "clip": "twin-daggers-burglars-dance",
+      "self": true,
+      "own": {"burglars_dance": {"taps": 4, "within_blocks": 8}},
+      "harm": 14,
+      "wait_s": 18
+    }],
+    "twists": [
+      [
+        {"id": "calling_card", "skill": "behind_you", "name": "Calling Card",
+        "line": "Your tap sticks. A friend's hit makes it pop!",
+        "change": {"mark": {"seconds": 4, "harm": 16, "friend_hit": true}}},
+        {"id": "one_more_thing", "skill": "behind_you", "name": "One More Thing",
+        "line": "Press again to run back through!",
+        "change": {"again": {"within_s": 2, "change": {"harm": 14, "move": {"to": "home", "blocks": 8}}}}}
+      ],
+      [
+        {"id": "moth_coat", "skill": "slip_away", "name": "Moth Coat",
+        "line": "Hit the empty coat, and out fly the moths!",
+        "change": {"own": {"empty_coat": {"moths": {"radius_blocks": 2.5, "wander_s": 2}}}}},
+        {"id": "forgot_my_hat", "skill": "slip_away", "name": "Forgot My Hat",
+        "line": "Press again to jump back into your coat!",
+        "change": {"again": {"within_s": 3, "change": {"clip": "twin-daggers-behind-you", "move": {"to": "home", "back": false, "blocks": 12, "seconds": 0.35, "up_blocks": 1}, "own": {"coat_on": {"seconds": 3, "blows": 1}}}}}}
+      ],
+      [
+        {"id": "boo", "skill": "little_boo", "name": "Boo!",
+        "line": "Before it goes, it says Boo! They all run.",
+        "change": {"own": {"little_boo": {"startle": {"radius_blocks": 3, "seconds": 2}}}}},
+        {"id": "hold_my_hand", "skill": "little_boo", "name": "Hold My Hand",
+        "line": "Face a friend, and Boo copies them!",
+        "change": {"own": {"little_boo": {"lend_blocks": 16}}}}
+      ],
+      [
+        {"id": "needle_and_thread", "skill": "button_toss", "name": "Needle and Thread",
+        "line": "A thread pulls them together. All sewn up!",
+        "change": {"own": {"needle": {"after_s": 0.6, "hold_s": 2}}}},
+        {"id": "lucky_button", "skill": "button_toss", "name": "Lucky Button",
+        "line": "Four are gold. Pick one up and run fast!",
+        "change": {"own": {"gold_buttons": {"count": 4, "haste": {"share": 1.4, "seconds": 3}}}}}
+      ]
+    ],
+    "masteries": [
+      {"id": "the_whole_gang", "skill": "burglars_dance", "name": "The Whole Gang",
+      "line": "Everyone you left behind comes back for the bow!",
+      "change": {"clip": "twin-daggers-whole-gang", "own": {"burglars_dance": {"encore_s": 0.19}}}}
+    ]
+  }
+}
