@@ -2460,8 +2460,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
   `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting`,
-  `told`, `cape` or `tracker` (all of the tracker at once). `trail` with `-quest-walk N`
-  stands N blocks along the trail. `weapon` and `keepsake` are the first and the second page of the end of
+  `told`, `cape` or `tracker` (all of the tracker at once). With `-x`, `-z`,
+  `-y` and `-face`, `trail` shows any place on the way to the Great Hall. `weapon` and `keepsake` are the first and the second page of the end of
   the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
   and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
   `-quest-looks QUEST` every thing of a quest (`quest_demo_steps.go`). `pause`
