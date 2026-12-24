@@ -118,6 +118,7 @@ func main() {
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
+	flag.IntVar(&allWeapons, "all-weapons", 0, "playing alone: have every weapon there is, each at this level from 1 to 10, also those no quest gives yet (docs/weapons.md)")
 	weapon := flag.String("weapon", "", "with -fight: hold another weapon, one of "+weaponIDs)
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
@@ -362,6 +363,13 @@ func main() {
 			os.Exit(2)
 		}
 		held = f
+	}
+	if allWeapons < 0 || allWeapons > progress.MaxLevel || allWeapons > 0 && joinAddr != "" {
+		fmt.Fprintf(os.Stderr, "emberkeep: -all-weapons is a level from 1 to %d, playing alone\n", progress.MaxLevel)
+		os.Exit(2)
+	}
+	if held >= progress.Basics && allWeapons == 0 {
+		allWeapons = progress.MaxLevel // no quest gives it yet (#469)
 	}
 	if *aim != 0 && (!*fight || *aim < 1 || *aim > len(combat.SwordAndShield.Skills)) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))

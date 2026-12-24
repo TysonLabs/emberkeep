@@ -5,6 +5,7 @@
 // code so a change is a reviewed diff and the art can be made again.
 //
 //	go run ./cmd/skillicons                 (writes cmd/emberkeep/art/<id>_48.png)
+//	                                        and those of each later weapon's skills, #469
 //	go run ./cmd/skillicons -out DIR        (writes them to DIR)
 //	go run ./cmd/skillicons -sheet s.png    (also a sheet of all sixteen at 4×)
 //
@@ -18,8 +19,10 @@ import (
 	"image/color"
 	"image/draw"
 	"image/png"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 func run() error {
@@ -32,6 +35,13 @@ func run() error {
 	for _, ic := range Icons {
 		if err := writePNG(filepath.Join(*out, ic.ID+"_48.png"), ic.Draw()); err != nil {
 			return err
+		}
+	}
+	for _, weapon := range slices.Sorted(maps.Keys(laterIcons)) {
+		for _, ic := range laterIcons[weapon] {
+			if err := writePNG(filepath.Join(*out, ic.ID+"_48.png"), ic.Draw()); err != nil {
+				return err
+			}
 		}
 	}
 	if *sheet != "" {

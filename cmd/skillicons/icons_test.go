@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"image"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -14,7 +15,20 @@ import (
 // The committed icons are what this command draws, so the art can be
 // made again and a change to it is a change to the code.
 func TestTheCommittedIconsAreWhatItDraws(t *testing.T) {
+	type drawn struct {
+		ID   string
+		Draw func() *image.NRGBA
+	}
+	var all []drawn
 	for _, ic := range Icons {
+		all = append(all, drawn{ic.ID, ic.Draw})
+	}
+	for _, icons := range laterIcons {
+		for _, ic := range icons {
+			all = append(all, drawn{ic.ID, ic.Draw})
+		}
+	}
+	for _, ic := range all {
 		path := filepath.Join("..", "emberkeep", "art", ic.ID+"_48.png")
 		b, err := os.ReadFile(path)
 		if err != nil {
@@ -43,21 +57,42 @@ func TestTheCommittedIconsAreWhatItDraws(t *testing.T) {
 	}
 }
 
-// There is one icon for each skill of levels 2 to 8 of the four weapons,
-// by its id and name in data/weapons/weapons.json, in the same order.
+// There is one icon for each skill of levels 2 to 8 of the first four
+// weapons, by its id and name in data/weapons, in the same order. A later
+// weapon has one for its basic attack and one for every skill, from its own
+// file (iconsOf).
 func TestAnIconForEachSkill(t *testing.T) {
 	var want []Icon
 	for _, f := range progress.AllBuilt() {
-		for _, s := range combat.Of(f).Skills[1:] {
-			want = append(want, Icon{ID: s.ID, Name: s.Name})
+		w := combat.Of(f)
+		if f < progress.Basics {
+			for _, s := range w.Skills[1:] {
+				want = append(want, Icon{ID: s.ID, Name: s.Name})
+			}
+			continue
 		}
+		mine := []Icon{{ID: f.ID() + "_basic", Name: w.Basic.Name}}
+		for _, s := range w.Skills {
+			mine = append(mine, Icon{ID: s.ID, Name: s.Name})
+		}
+		var have []Icon
+		for _, ic := range laterIcons[f.ID()] {
+			have = append(have, ic.Icon)
+		}
+		theSame(t, f.ID(), have, mine)
 	}
-	if len(want) != len(Icons) {
-		t.Fatalf("%d skills, %d icons", len(want), len(Icons))
+	theSame(t, "the first four", Icons, want)
+}
+
+func theSame(t *testing.T, of string, have, want []Icon) {
+	t.Helper()
+	if len(want) != len(have) {
+		t.Errorf("%s: %d skills, %d icons", of, len(want), len(have))
+		return
 	}
-	for i, ic := range Icons {
+	for i, ic := range have {
 		if ic.ID != want[i].ID || ic.Name != want[i].Name {
-			t.Errorf("icon %d is %s (%s), want %s (%s)", i, ic.ID, ic.Name, want[i].ID, want[i].Name)
+			t.Errorf("%s: icon %d is %s (%s), want %s (%s)", of, i, ic.ID, ic.Name, want[i].ID, want[i].Name)
 		}
 	}
 }

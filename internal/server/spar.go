@@ -270,6 +270,9 @@ func (s *Server) sparRequest(p *player, act int) {
 		if s.spar != nil || p.in != proto.Grounds || math.Hypot(p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ) > proto.SparReach {
 			return
 		}
+		for _, o := range s.players {
+			s.tryOver(o) // Sparring is played with one's own (#469)
+		}
 		if !p.char.Hand.Built() {
 			s.offerLesson(p, p) // #466; a friend with bare hands looks on
 			return

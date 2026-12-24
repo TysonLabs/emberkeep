@@ -359,9 +359,10 @@ func (s *scene) drawTalents(g *game) {
 	// The weapons.
 	lw := min(280, room.W*0.27)
 	list := s.section(ui.Rect{X: room.X, Y: room.Y, W: lw, H: room.H}, "YOUR WEAPONS", "", "Pick one to see")
-	rh := min(92, (list.H-3*8)/4)
-	for _, f := range progress.AllBuilt() {
-		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+8), W: list.W, H: rh}
+	types := talentTypes(c)
+	rh := min(92, (list.H-float32(len(types)-1)*8)/float32(len(types)))
+	for i, f := range types {
+		r := ui.Rect{X: list.X, Y: list.Y + float32(i)*(rh+8), W: list.W, H: rh}
 		used, over := k.Pressed(r, true)
 		on := f == v.family
 		edge, width := ui.Border, float32(ui.BorderWidth)
@@ -372,6 +373,13 @@ func (s *scene) drawTalents(g *game) {
 			width = 2
 		}
 		k.Box(r, ui.PanelRaised, edge, width)
+		if len(types) > progress.Basics {
+			s.talentRow(r, f, c.Weapons[f].Level, len(combat.Of(f).Due(t, c)) > 0) // #469
+			if used {
+				v.family, v.chosen = f, true
+			}
+			continue
+		}
 		side := min(rh-20, 48)
 		k.Box(ui.Rect{X: r.X + 8, Y: r.Y + (rh-side)/2, W: side, H: side}, ui.Panel, ui.Border, 1)
 		drawWeaponIcon(k, r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, f, ui.Gold)
@@ -409,6 +417,35 @@ func (s *scene) drawTalents(g *game) {
 	tr := ui.Rect{X: x, Y: ab.Y + ab.H + 12, W: wide}
 	tr.H = room.Y + room.H - tr.Y
 	s.drawTwists(g, tr, f)
+}
+
+// talentTypes gives the weapons the Talents & Abilities list has: the four
+// basic ones, and each later one the keeper has (#469).
+func talentTypes(c progress.Character) (out []progress.Type) {
+	for _, f := range progress.AllBuilt() {
+		if f < progress.Basics || c.Has(f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// talentRow draws a weapon's row where there are more than four: its shape,
+// its name and its level on one line, and a gold dot while a pick waits.
+func (s *scene) talentRow(r ui.Rect, f progress.Type, level int, due bool) {
+	k := s.hud
+	side := min(r.H-8, 32)
+	drawWeaponIcon(k, r.X+8, r.Y+(r.H-side)/2, side, f, ui.Gold)
+	words := fmt.Sprintf("Lv %d", level)
+	right := r.X + r.W - 10 - k.Measure(words, ui.Small, ui.Strong)
+	k.Label(right, r.Y+(r.H-float32(ui.Small))/2, words, ui.Small, ui.Strong, ui.TextDim)
+	x := r.X + 8 + side + 10
+	wide := right - 10 - x
+	if due {
+		wide -= 16
+		k.Dot(right-16, r.Y+r.H/2-4, 8, ui.WarmGold, ui.WarmGold, 0)
+	}
+	k.Label(x, r.Y+(r.H-float32(ui.Body))/2, fitIn(k, combat.Of(f).Name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
 }
 
 // levelChip draws a Twist row's "Level n": gold while a pick waits there,

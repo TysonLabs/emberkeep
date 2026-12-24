@@ -2,12 +2,26 @@ package main
 
 import "image"
 
-// Icon is one skill's picture: its id in data/weapons/weapons.json (the
-// file is <id>_48.png) and how it is drawn.
+// Icon is one skill's picture: its id in data/weapons (the file is
+// <id>_48.png) and how it is drawn.
 type Icon struct {
 	ID   string
 	Name string // the skill's name, the key of iconArt in cmd/emberkeep
 	draw func(c *canvas)
+}
+
+// laterIcons are the pictures of the later weapons' skills, by weapon id.
+var laterIcons = map[string][]weaponIcon{}
+
+// iconsOf gives the pictures of a later weapon, from its own file
+// weapon_<id>.go (#469, docs/weapons.md): of its basic attack, whose ID is
+// <weapon id>_basic, and of each skill, whose ID is the skill's.
+func iconsOf(weapon string, icons ...weaponIcon) bool {
+	if laterIcons[weapon] != nil {
+		panic("the icons of " + weapon + " are given twice")
+	}
+	laterIcons[weapon] = icons
+	return true
 }
 
 // Draw gives the icon's picture, outlined.

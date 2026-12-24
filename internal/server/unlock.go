@@ -24,6 +24,7 @@ func (s *Server) lessonsFirst() bool { return LessonsFirst || s.lessons }
 
 // newKeeper gives a new keeper their progress and their gear.
 func (s *Server) newKeeper(p *player) {
+	defer s.armAll(p)
 	if s.lessonsFirst() {
 		p.char, p.kit = progress.Newcomer(), gear.StartBare(s.gearTuning())
 		return
@@ -47,7 +48,7 @@ func (s *Server) giveWeapon(p *player, f progress.Type) (piece uint32, ok bool) 
 	p.kit = kit
 	switch {
 	case p.lent && p.char.Hand == f:
-		p.lent = false // it is theirs now
+		p.lent, p.trying = false, false // it is theirs now
 		s.takeUp(p, f)
 	case p.lent && !p.lentOver.Built():
 		p.lentOver = f
@@ -96,6 +97,7 @@ func (s *Server) lend(p *player, f progress.Type) {
 	if !f.Built() || p.lent && p.char.Hand == f {
 		return
 	}
+	p.trying = false
 	if !p.lent {
 		p.lent, p.lentOver = true, p.char.Hand
 	}
@@ -109,10 +111,53 @@ func (s *Server) takeBack(p *player) {
 	if !p.lent {
 		return
 	}
-	p.lent = false
+	p.lent, p.trying = false, false
 	s.dropBlows(p)
 	s.takeUp(p, p.lentOver)
 	p.toldProgress(0, p.char.Hand)
+}
+
+// tryOut lets a keeper in the training grounds try a weapon type they have not
+// unlocked (#469): it is lent, as for a quest's step, with its first skills
+// and nothing gained, until they pick another, start Sparring or leave the
+// grounds. It says whether that is what a SetWeapon was.
+func (s *Server) tryOut(p *player, f progress.Type) bool {
+	switch {
+	case p.in != proto.Grounds || p.lent && !p.trying:
+		return false // a weapon a quest lent stays
+	case p.char.Has(f):
+		if p.trying {
+			s.takeBack(p)
+		}
+		return false // their own: they take it up as anywhere
+	case !f.Built():
+		return false
+	}
+	s.lend(p, f)
+	p.trying = true
+	return true
+}
+
+// tryOver takes back a weapon a keeper was trying.
+func (s *Server) tryOver(p *player) {
+	if p.trying {
+		s.takeBack(p)
+	}
+}
+
+// armAll gives a keeper every weapon type there is, each at the level of
+// Config.AllWeapons.
+func (s *Server) armAll(p *player) {
+	if s.allWeapons <= 0 {
+		return
+	}
+	for f := range progress.Types {
+		s.giveWeapon(p, f)
+		if f.Built() {
+			p.char.Weapons[f].Level = min(s.allWeapons, progress.MaxLevel)
+		}
+	}
+	p.out = nil // they are told as they join
 }
 
 // takeUp changes the weapon type in a keeper's hands: the others see it, the

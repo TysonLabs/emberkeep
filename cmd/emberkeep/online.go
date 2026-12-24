@@ -64,7 +64,7 @@ const worldTime = 3 * time.Minute
 // localServerConfig gives the in-process server's configuration. Picture
 // flags only alter dungeon runs when a starting dungeon was requested.
 func localServerConfig(seed uint32) server.Config {
-	cfg := server.Config{Seed: seed, Capacity: startPlayers}
+	cfg := server.Config{Seed: seed, Capacity: startPlayers, AllWeapons: allWeapons}
 	if startInArena && startInDungeon != "" {
 		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
 	}

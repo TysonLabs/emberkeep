@@ -207,6 +207,9 @@ func iconFile(f progress.Type, s combat.Skill) string {
 	return f.ID() + "_basic"
 }
 
+// allWeapons is -all-weapons: the level every weapon starts at, playing alone.
+var allWeapons int
+
 // weaponIDs names the weapons there are, for the flags' help.
 var weaponIDs = func() string {
 	var ids []string

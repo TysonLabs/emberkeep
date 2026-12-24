@@ -229,6 +229,7 @@ func (s *scene) drawWeaponCard(g *game, r ui.Rect, f progress.Type, why string) 
 		y := r.Y + 24 + side + 20
 		k.LabelIn(ui.Rect{X: x, Y: y, W: wide, H: 28}, "Not yours yet", ui.Heading, ui.Display, ui.Cream)
 		k.LabelIn(ui.Rect{X: x, Y: y + 36, W: wide, H: 22}, fitIn(k, lockedWords(quest.Built(), f), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
+		s.drawTryOut(g, ui.Rect{X: x, Y: r.Y + r.H - 16 - 40, W: wide, H: 40}, f, why)
 		return
 	}
 	drawWeaponShape(k, x, r.Y+16, 56, f, ui.Gold)
@@ -249,6 +250,26 @@ func (s *scene) drawWeaponCard(g *game, r ui.Rect, f progress.Type, why string) 
 		k.Box(btn, fadedBy(ui.Gold, 0.12), ui.Gold, ui.BorderWidth)
 		k.LabelIn(btn, "Holding", ui.Body, ui.Strong, ui.Gold)
 	} else if k.ButtonArt(btn, "Hold it", ui.Body, ui.Positive, why == "", 0, nil) && why == "" {
+		g.pickWeapon(f)
+	}
+}
+
+// mayTry says whether the training grounds lend a type the keeper has not
+// found (#469): one that is built.
+func (g *game) mayTry(f progress.Type) bool {
+	return f.Built() && g.at.realm == proto.Grounds && !g.progress.Character.Has(f)
+}
+
+// drawTryOut draws, in the training grounds, the button that lends a weapon
+// not found yet, to try it on the dummy.
+func (s *scene) drawTryOut(g *game, r ui.Rect, f progress.Type, why string) {
+	k := s.hud
+	switch {
+	case !g.mayTry(f):
+	case g.inHand() == f:
+		k.Box(r, fadedBy(ui.Gold, 0.12), ui.Gold, ui.BorderWidth)
+		k.LabelIn(r, "Trying it out!", ui.Body, ui.Strong, ui.Gold)
+	case k.ButtonArt(r, "Try it here!", ui.Body, ui.Positive, why == "", 0, nil) && why == "":
 		g.pickWeapon(f)
 	}
 }

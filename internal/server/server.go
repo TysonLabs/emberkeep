@@ -58,6 +58,10 @@ type Config struct {
 	// server.
 	OpenEnd bool
 	SkipTo  int
+	// AllWeapons, over 0, gives every new keeper all the weapon types that
+	// are built, each at this level (#469): to try a weapon that no quest
+	// gives yet, never a real server.
+	AllWeapons int
 	// Lessons starts new keepers with no weapon, to get their first from
 	// Pip, as LessonsFirst does for every server (unlock.go, #466).
 	Lessons bool
@@ -119,6 +123,9 @@ type player struct {
 	// lentOver, which they held before. Not saved.
 	lent     bool
 	lentOver progress.Type
+	// trying says that the lent weapon is one tried in the training grounds
+	// (#469, tryOut).
+	trying bool
 	// charm is the last keepsake they used, in world charmIn, charmAgain when
 	// they may use one again, and helpAt when one they wear helps next (charms.go).
 	charm              proto.CharmUsed
@@ -266,9 +273,10 @@ type Server struct {
 	dungeons    []*run
 	dungeonTier *dungeon.Tier
 	// openEnd and skipTo are Config's.
-	openEnd bool
-	skipTo  int
-	lessons bool // Config's (unlock.go)
+	openEnd    bool
+	skipTo     int
+	allWeapons int  // Config's
+	lessons    bool // Config's (unlock.go)
 	// The quests (#462): the book played by, nil for the game's; the fights
 	// and the set pieces that go on now; the set pieces' blocks, by id, once
 	// made; and when the quests were last looked at and are next.
@@ -332,7 +340,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), lessons: c.Lessons, quests: c.Quests, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), allWeapons: c.AllWeapons, lessons: c.Lessons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
