@@ -160,6 +160,10 @@ const discLean, discTurn = 25.0, 50.0
 // drawCleaver draws a cleaver or the pan in flight, and a cleaver that stays
 // where it landed until it is whistled home.
 func drawCleaver(s shotLook) bool {
+	if s.mix == "room_service" {
+		drawLidCup(s) // mixes_herb.go
+		return true
+	}
 	head := math.Atan2(s.dir[2], s.dir[0]) + discTurn*math.Pi/180
 	at := v3(s.at)
 	if s.stuck {

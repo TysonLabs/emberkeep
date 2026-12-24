@@ -144,7 +144,7 @@ happen (#484, #486) name only the entry's id.
 - **The pictures** of found ones are in `cmd/emberkeep/art/codex`, by the
   entry's id, cut from the storyboards by `tools/codex_pictures.py`. A mix
   with none shows its two skills large: Flock of Arrows, Puddle Jump, Warm
-  Blanket, One-Keeper Band and Little Thundercloud today.
+  Blanket, One-Keeper Band, Little Thundercloud and Tucked In today.
 - **Not built:** "Read it to me". It needs the recorded lines and the game's
   sound layer.
 

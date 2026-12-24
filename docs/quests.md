@@ -145,7 +145,7 @@ Quests 7 to 17 use these, and the engine does them all:
 | `use` | `one_by_one`, `beat`, `hold`, `aim`, `mirrors` | One thing shows at a time; seconds for a ring to close; seconds to hold the key; the prop of the mirrors that light the things, and how many |
 | `follow` | `also` | More who walk along |
 | `defeat`, a foe | `also`; `friends`, `barks` | More places the foes are shared out over; how many more for each friend, and how many seconds it only stands and barks first |
-| `order` | `keeps`, `foes` | A wrong one starts again from there; foes between two right ones |
+| `order` | `keeps`, `back`, `foes` | A wrong one starts again from there; a wrong one undoes only the last right one; foes between two right ones |
 | `scene` | `waves`, `hit` | The foes come in turns; each is calmed by this hit, and none is harmed |
 | A set piece's file | `hour`, `doors`, `links` | Its time of day; blocks that are air once a thing is done or a turn of foes is calm; boxes that put a keeper elsewhere |
 
@@ -309,6 +309,8 @@ in `internal/server/testdata/quests` has every one of them.
   and trots off. After the answer was shown any blow will do.
 - **An `order` that `keeps`** loses nothing to a wrong one: what was right stays, and the next right one is asked for again from there. Only that one has the mark, from the start. Its `foes` come up between two right ones and hold on to the
   things until they are calm.
+- **An `order` that goes `back`** loses one to a wrong one, and not the whole row: the door opened last shuts again (quest 12). After the answer was
+  shown nothing shuts. `keeps` and `back` do not go together.
 - **Each their own** (`own`): what a friend does does not count for the others.
 - **The whole server** (`tell_all`): every keeper who is on gets `QuestTold` once for a party. Who joins later is told without a time: they
   see nothing, and what `lasts` is so for them. It is in no save: it is worked out from the journals.
@@ -843,6 +845,11 @@ An effect is one of five kinds, each with its own fields:
 | `light` | `blocks` | It lights that far round the keeper in the dark |
 | `sound` | `cue`, `listen_blocks` | The cue is heard; animals that near sit down to listen |
 | `help` | `heal`, `every_seconds`, `blocks` | The server mends friends that near, hurt and not in a fight. Never the wearer |
+
+**A keepsake has its own picture**, `cmd/emberkeep/art/quest/<id>_48.png`: the
+end of its quest, the inventory and the slot it is worn in show it. They are
+drawn in `cmd/skillicons/keepsakes.go`; `go test ./cmd/skillicons -run
+TestTheKeepsakePictures -write-keepsakes` writes them.
 
 A keepsake begins with the numbers of the lowest uncommon piece of its slot,
 and Upgrade at the Hearth makes it as strong as the best uncommon one there is

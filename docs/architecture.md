@@ -52,7 +52,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
-| `cmd/skillicons` | Draws the sixteen 48 × 48 icons of the weapon skills of levels 2 to 8 (#371 S5), and the Herb Satchel's six (#468), into `cmd/emberkeep/art`: `go run ./cmd/skillicons -sheet sheet.png`. A test checks the committed pictures are what it draws |
+| `cmd/skillicons` | Draws the sixteen 48 × 48 icons of the weapon skills of levels 2 to 8 (#371 S5), the Herb Satchel's six (#468) and the keepsakes', into `cmd/emberkeep/art`: `go run ./cmd/skillicons -sheet sheet.png`. A test checks the committed pictures are what it draws |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/soundtool` | Renders, draws, checks and compares the game's sounds, plays scene files through the game's mixer to a file, and writes the page on which people vote on them. It opens no window and no audio device. See [The synth and the sound tool](soundtool.md) |
 | `internal/synth` | Makes the samples of a sound from its recipe (`data/audio/recipes`), the same on every computer. No graphics or audio library dependency |

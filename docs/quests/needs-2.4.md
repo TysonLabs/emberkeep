@@ -59,7 +59,6 @@ Left to A and C, as it is in their files:
 
 | What | Field | Quests |
 |---|---|---|
-| A first weapon with a mark of its quest (*looks only*) | | 8, 9, 11, 14 |
 | The house bell and the star map stand by the hearth. To carry them into one's own house they must become things to build with | `opens` | 11, 16 |
 | The wind on the Causeway rustles and its word is on the screen: no voice says "Psst" yet | `opens` | 17 |
 
@@ -70,16 +69,19 @@ No robot stops in any quest. Robots walk through walls, see no pictures and hear
 | Quest | Left |
 |---|---|
 | 7. Slightly Overdue | Nothing known |
-| 8. Hit It Until It's a Spoon | The first weapon has no mark of its quest (*looks only*) |
-| 9. Nobody Said Stop | A press on a drum square counts for the party, not for each friend; the first weapon has no mark |
+| 8. Hit It Until It's a Spoon | Nothing known |
+| 9. Nobody Said Stop | A press on a drum square counts for the party, not for each friend |
 | 10. Hide and Seek Champion | Nothing known |
-| 11. The Bell That Forgot Its Song | The house bell stands by the hearth and cannot be carried into one's own house; the first weapon has no mark. The Spire's bell is mute in a world until somebody gives its song back |
-| 12. The House That Went Boo | The doors stand one behind the other, and the front one shows whose lever is next. A wrong lever shuts them all and the row begins again; it does not shut only the one to its left, as the script wants |
+| 11. The Bell That Forgot Its Song | The house bell stands by the hearth and cannot be carried into one's own house. The Spire's bell is mute in a world until somebody gives its song back |
+| 12. The House That Went Boo | The doors stand one behind the other, and the front one shows whose lever is next. A wrong lever shuts the one opened last, which stands beside it (`order.back`) |
 | 13. Soup of the Century | A sneeze blows the creatures near it back three blocks; they do not fall over, for want of a fall |
-| 14. One Boot | Friends do not see the giant boot that another one wears hop; the first weapon has no mark |
+| 14. One Boot | Friends do not see the giant boot that another one wears hop |
 | 15. The Last Brick | Nothing known |
 | 16. Somebody Moved the Moon | The star map stands by the hearth and cannot be carried into one's own house. Two stars that stand one over the other are lit together |
 | 17. The Statue Who Blinked | The wind rustles as leaves do, and its "Psst" is on the screen only. A hood cannot be seen from the star, so the warm light of who talks is on their robe; the birds come to the bread, and not to the nose |
+
+**The marks of the quests on their weapons** (8, 9, 11, 14) are in the weapons' own models, so every one has them and not only the first: the bowl
+between the axe's blades, the sealed letter under the drum's cords, the sock on the bell's clapper, and the boot that is the crossbow's stock.
 
 In all of them: the ghost, the burglar, the lamplighter, the onion and the guardians have no voice, which needs the owner's ear
 ([Spoken lines](../speech.md)); nobody has listened to the `far.` sounds; and nobody has played the quests by hand, so the guesses of how

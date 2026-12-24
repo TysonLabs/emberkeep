@@ -51,7 +51,7 @@ func (c *closing) Leave(who int) {
 // ready makes a server where each keeper may take the quest.
 func ready(t *testing.T, book *quest.Book, id string, hellos []proto.Hello) *server.Server {
 	t.Helper()
-	s, err := server.New(server.Config{Seed: 3, Capacity: 4})
+	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 4})
 	if err != nil {
 		t.Fatal(err)
 	}

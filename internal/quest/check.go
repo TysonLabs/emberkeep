@@ -278,6 +278,9 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 	case KindOrder:
 		q.some(f, at, s.Order.Prop, len(s.Order.Spots))
 		p, _ := q.Prop(s.Order.Prop)
+		if s.Order.Keeps && s.Order.Back {
+			f.bad(at+".back", "a wrong one undoes one, or none (keeps): not both")
+		}
 		seen := map[int]bool{}
 		for i, n := range s.Order.Spots {
 			f.count(fmt.Sprintf("%s.spots[%d]", at, i+1), n, 1, len(p.Spots))

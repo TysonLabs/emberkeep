@@ -63,6 +63,8 @@ const MostMore = 0.25
 //     of the ground: who is on it takes the shot's harm, nobody twice. With
 //     Still, a ground that is over counts for so many seconds more.
 //   - Cloud: the ground turns to a small cloud that follows one enemy.
+//   - Flower, Lids and Tuck are the Herb Satchel's (mixes_herb.go): the First
+//     stays.
 //
 // Roll may also be of a First that stands: a raised pillar falls and rolls
 // the way of the blow (Bowling).
@@ -93,6 +95,11 @@ type Mix struct {
 	Round  *MixRound `json:"round,omitempty"`
 	Still  float64   `json:"still_s,omitempty"`
 	Cloud  *MixCloud `json:"cloud,omitempty"`
+
+	// Those with the Herb Satchel (#469, mixes_herb.go).
+	Flower *MixFlower `json:"flower,omitempty"`
+	Lids   *MixLids   `json:"lids,omitempty"`
+	Tuck   *MixTuck   `json:"tuck,omitempty"`
 
 	// Toss throws the enemies of a Burst up, More is the share a Burst adds
 	// to what was left, or a Parade to what one ghost copies, and Drowsy
@@ -180,7 +187,7 @@ func (m *Mix) UsesUp() bool {
 // or with one that does not (rule 9). A Round takes nothing from the ground,
 // so either will do.
 func (m *Mix) Suits(friendly bool) bool {
-	return m.Round != nil || friendly == (m.Mend > 0 || m.WardWaits)
+	return m.Round != nil || friendly == (m.Mend > 0 || m.WardWaits || m.Lids != nil)
 }
 
 // Mixes are the mixes whose weapons are built, in their order.
@@ -355,7 +362,7 @@ func (d MixSide) skills(at string, weapons map[progress.Type]*Weapon) ([]*Skill,
 func (m *Mix) numbers(at string) error {
 	does := 0
 	for _, on := range []bool{m.Burn != nil, m.Mend != 0, m.Follow, m.Burst != nil, m.Wave != nil, m.Roll != nil, m.WardWaits, m.Wider != 0, m.Longer != 0, m.Kick != nil,
-		m.Grow != nil, m.Parade != 0, m.Round != nil, m.Cloud != nil} {
+		m.Grow != nil, m.Parade != 0, m.Round != nil, m.Cloud != nil, m.Flower != nil, m.Lids != nil, m.Tuck != nil} {
 		if on {
 			does++
 		}
@@ -363,7 +370,7 @@ func (m *Mix) numbers(at string) error {
 	in := func(v, lo, hi float64) bool { return v >= lo && v <= hi }
 	switch {
 	case does != 1:
-		return fmt.Errorf("%s: does %d things, want one of burn, mend, follow, burst, wave, roll, ward_waits, wider, longer, kick, grow, parade, round and cloud (a mix never both heals and harms: rule 9)", at, does)
+		return fmt.Errorf("%s: does %d things, want one of burn, mend, follow, burst, wave, roll, ward_waits, wider, longer, kick, grow, parade, round, cloud, flower, lids and tuck (a mix never both heals and harms: rule 9)", at, does)
 	case (m.Within != 0) != (m.Wider != 0):
 		return fmt.Errorf("%s: within_s and wider go together", at)
 	case m.Within != 0 && !in(m.Within, 0.5, 10):
@@ -417,13 +424,19 @@ func (m *Mix) numbers(at string) error {
 	if r := m.Roll; r != nil && !(in(r.Past, 1, 16) && in(r.Speed, 2, 30) && in(r.Thick, 0.5, 4)) {
 		return fmt.Errorf("%s.roll: past_blocks 1 to 16, blocks_s 2 to 30, thick_blocks 0.5 to 4", at)
 	}
-	return nil
+	return m.herbNumbers(at)
 }
 
 // fits checks what a mix does against its skills.
 func (m *Mix) fits(at string, first, second []*Skill) error {
 	for _, k := range first {
 		sp, id := k.Spot, mixID(k)
+		if err := m.herbFits(at, k, true); err != nil {
+			return err
+		}
+		if m.Flower != nil {
+			continue // a fence stands
+		}
 		if m.Within > 0 {
 			if sp != nil {
 				return fmt.Errorf("%s.first: %s lies on the ground: no within_s", at, id)
@@ -455,6 +468,9 @@ func (m *Mix) fits(at string, first, second []*Skill) error {
 	}
 	for _, k := range second {
 		sh, id := k.Shot, mixID(k)
+		if err := m.herbFits(at, k, false); err != nil {
+			return err
+		}
 		flies := sh != nil && sh.Mend == 0 && sh.Burst == nil
 		switch {
 		case (m.Burn != nil || m.Mend > 0 || m.Follow || m.Kick != nil || m.Round != nil) && !flies:

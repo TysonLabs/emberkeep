@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 12,
+  "mix": {
+    "id": "the_garden_fence",
+    "name": "The Garden Fence",
+    "line": "The fence has flowers. They like hugs!",
+    "first": {"weapon": "spear", "skills": ["hold_the_line"]},
+    "second": {"weapon": "herb_satchel", "skills": ["vine_hug"]},
+    "flower": {"hold_s": 2}
+  }
+}

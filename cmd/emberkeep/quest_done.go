@@ -67,6 +67,7 @@ type rewardShown struct {
 	name, does string
 	art        string       // its picture
 	item       *figure.Item // the thing itself, when there is one
+	other      *figure.Item // and the one for the other hand: a pair of daggers
 
 	weapon progress.Type // NoWeapon for any other thing
 	how    string        // how it is put on
@@ -124,6 +125,8 @@ func (g *game) rewardsOf(e proto.QuestReward, q *quest.Quest) (out []rewardShown
 			main, off := arms(&models[0], t)
 			if r.item = main; main == nil {
 				r.item = off
+			} else if t == progress.TwinDaggers {
+				r.other = off
 			}
 			if m, ok := madeFor(t, 1); ok && m.worn != nil {
 				if it := m.worn.OnShow(m.worn.Name); it != nil {
@@ -199,7 +202,7 @@ func (s *scene) drawQuestDone(g *game) {
 		turn = 0.5
 	}
 	if show.item != nil {
-		s.drawTurning(show.item, box, turn)
+		s.drawTurning(show.item, show.other, box, turn)
 	} else {
 		wide := math.Cos(turn)
 		if math.Abs(wide) < 0.08 {
@@ -300,8 +303,9 @@ func (s *scene) drawQuestDone(g *game) {
 	}
 }
 
-// drawTurning draws a thing standing on its end and turning, in a box.
-func (s *scene) drawTurning(it *figure.Item, box ui.Rect, turn float64) {
+// drawTurning draws a thing standing on its end and turning, in a box; with
+// the other of a pair, the two cross over each other as they turn.
+func (s *scene) drawTurning(it, other *figure.Item, box ui.Rect, turn float64) {
 	sc := s.hud.Scale()
 	px := int32(box.W * sc * 2) // twice as fine: its edges are smooth
 	c := &s.quest.reward
@@ -313,7 +317,16 @@ func (s *scene) drawTurning(it *figure.Item, box ui.Rect, turn float64) {
 	far := tall * 0.62 / float32(math.Tan(lens/2*math.Pi/180))
 	mid := rl.NewVector3(0, float32(it.Hi[1]-it.Lo[1])/2, 0)
 	rl.BeginMode3D(rl.Camera3D{Position: rl.NewVector3(far*0.25, mid.Y+far*0.15, far), Target: mid, Up: rl.NewVector3(0, 1, 0), Fovy: lens})
-	(&figure.Display{Item: it, Yaw: float32(turn), Sun: 1}).Draw()
+	if other == nil {
+		(&figure.Display{Item: it, Yaw: float32(turn), Sun: 1}).Draw()
+	} else {
+		sin, cos := math.Sincos(turn)
+		apart := float64(wide) * 0.75
+		for i, one := range []*figure.Item{it, other} {
+			e := float64(1 - 2*i)
+			(&figure.Display{Item: one, X: float32(e * apart * cos), Z: float32(-e * apart * sin), Yaw: float32(turn), Sun: 1}).Draw()
+		}
+	}
 	rl.EndMode3D()
 	c.End()
 	c.Lay(rl.NewRectangle(box.X*sc, box.Y*sc, box.W*sc, box.H*sc))

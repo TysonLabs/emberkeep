@@ -394,6 +394,9 @@ func showMenu(g *game, what string) {
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
 		demoWeapons(g, what)
+		if what == "inventory-keepsakes" {
+			demoKeepsakes(g)
+		}
 		return
 	}
 	if what == "stats" {
@@ -461,7 +464,9 @@ var rpgPictures = map[string]rpgPane{
 	"weapons-bare":   rpgWeapons,
 	"weapons-locked": rpgWeapons,
 	"inventory":      rpgInventory,
-	"talents":        rpgTalents,
+
+	"inventory-keepsakes": rpgInventory,
+	"talents":             rpgTalents,
 }
 
 // guidePaneEntry gives the Guide's page whose pane a -menu name shows.

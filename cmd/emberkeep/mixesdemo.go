@@ -71,6 +71,8 @@ func showMix(g *game, name string, now float64, at, chest func(d, right float64)
 	case "warm_blanket":
 	case "bowling", "the_giant_snowball", "the_ghost_parade", "ding_a_zap", "little_thundercloud":
 		stageLater(g, spot, now, yaw, at) // mixes_later.go
+	case "the_garden_fence", "room_service", "tucked_in":
+		stageHerb(g, spot, now, yaw, at) // mixes_herb.go
 	default:
 		spot.Radius = combat.BuiltMixes().Of(id).Burst.Radius
 		es = append(es, spot)

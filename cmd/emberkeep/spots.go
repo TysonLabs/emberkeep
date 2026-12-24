@@ -211,6 +211,7 @@ type spotLook struct {
 	points [2][3]float64
 	thick  float64
 	parry  bool
+	tall   float64   // how tall the creature is that a mix's goes with (#469: Tucked In), or 0
 	mix    string    // the mix it is of (#484, mixes.go), or ""
 	tw     twistSeen // its Twist (twistlook_ember.go)
 	// look is the Twist it is drawn as, by its id (#481, steeldraw.go),

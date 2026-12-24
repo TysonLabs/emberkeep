@@ -421,8 +421,11 @@ type Order struct {
 	Spots []int  `json:"spots"`
 	// Keeps says that a wrong one starts again from there and not from the
 	// first. Foes come between two right ones, a turn of them each time.
-	Keeps bool  `json:"keeps,omitempty"`
-	Foes  []Foe `json:"foes,omitempty"`
+	Keeps bool `json:"keeps,omitempty"`
+	// Back says that a wrong one undoes only the last right one, as a door
+	// that shuts beside the one a keeper tries.
+	Back bool  `json:"back,omitempty"`
+	Foes []Foe `json:"foes,omitempty"`
 }
 
 // Match is done when each prop's thing is in its right place.

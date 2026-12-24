@@ -65,12 +65,17 @@ func doesOwn(name string, h ownHooks) bool {
 		panic("server: own part " + name + " is there twice")
 	}
 	ownHooked[name] = h
+	ownOrdered = slices.Sorted(maps.Keys(ownHooked))
 	return true
 }
 
 // ownOrder gives the parts in the order the server calls them: by name, so
 // that a fight goes the same way every time.
-func ownOrder() []string { return slices.Sorted(maps.Keys(ownHooked)) }
+func ownOrder() []string { return ownOrdered }
+
+// ownOrdered is sorted as the parts say what they are, before any server
+// runs: it is asked many times a tick.
+var ownOrdered []string
 
 // keeps gives what a part keeps on a server, a new T the first time. Two
 // parts keep different types, or one shares its type with another. None of

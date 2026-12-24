@@ -435,12 +435,12 @@ The own parts there are (`internal/combat/weapon_ID.go`):
 A mix belongs to who builds its `first` weapon, once both weapons are merged: `data/weapons/mixes/<id>.json`, with
 the `order` of its page, which is there already in `data/codex/mixes`.
 A mix of a weapon that is not built, or with no rules in `data/weapons/mixes` yet, is left out of the game. The fields of a mix are in
-[Weapon skills](skills.md#mixes-484); `longer`, `kick`, `grow`, `parade`, `round`, `cloud` and a pillar's `roll` came with these weapons.
-Its picture goes in `cmd/emberkeep/mixes.go` or `mixes_later.go`, with a stage for `-skill-fx mix-NAME`.
+[Weapon skills](skills.md#mixes-484); `longer`, `kick`, `grow`, `parade`, `round`, `cloud`, `flower`, `lids`, `tuck` and a pillar's `roll` came with these weapons.
+Its picture goes in `cmd/emberkeep/mixes.go`, `mixes_later.go` or `mixes_herb.go`, with a stage for `-skill-fx mix-NAME`.
 
 - **Built with a weapon of #469:** The Long Slide, Bowling, The Giant Snowball, The Ghost Parade, Ding-a-Zap, Rocket Boot and Little Thundercloud.
-- **With no rules yet, all three with the Herb Satchel:** The Garden Fence (Hold the Line + Vine Hug), Room Service (Tea Time + Kitchen Storm)
-  and Tucked In (Lullaby + Vine Hug). Their Codex entries are written.
+- **Built with the Herb Satchel:** The Garden Fence (Hold the Line + Vine Hug), Room Service (Tea Time + Kitchen Storm)
+  and Tucked In (Lullaby + Vine Hug).
 
 ## The checklist
 

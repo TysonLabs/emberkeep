@@ -24,6 +24,7 @@ type solid struct {
 	from, until float64
 	said        proto.Laid // as the games were told
 	walks       *walking   // a wall that goes forward (#469), or nil
+	flowers     bool       // a mix has made it flower (#469): once
 }
 
 // coverHeight is how tall a raised thing must be for a creature not to hit

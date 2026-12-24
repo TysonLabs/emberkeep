@@ -31,10 +31,15 @@ func sparGrounds(t *testing.T, n int) (*Server, []int) {
 	s := newServer(t, 4)
 	var who []int
 	for i := 0; i < n; i++ {
-		c := join(t, s, sparNames[i])
-		toGrounds(s, c.who, ringSpot(i))
-		s.Handle(c.who, proto.Stance{Fighting: true})
-		who = append(who, c.who)
+		// No copy of the world, as join makes: nothing here asks for it, and
+		// it is most of the time of a short fight.
+		w, err := s.Join(hello(sparNames[i]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		toGrounds(s, w, ringSpot(i))
+		s.Handle(w, proto.Stance{Fighting: true})
+		who = append(who, w)
 	}
 	for _, w := range who {
 		s.Events(w)

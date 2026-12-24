@@ -13,6 +13,7 @@ func TestTheRulesOfAStep(t *testing.T) {
 	t.Parallel()
 	find := &Step{Find: &Find{Prop: "sock", Count: 2}}
 	order := &Step{Order: &Order{Prop: "lamp", Spots: []int{2, 1, 3}}}
+	doors := &Step{Order: &Order{Prop: "lamp", Spots: []int{2, 1, 3}, Back: true}}
 	defeat := &Step{Defeat: &Defeat{Foes: []Foe{{Kind: "wolf", Count: 2}, {Kind: "wisp", Count: 1}}}}
 	build := &Step{Build: &Build{Checks: []BuildCheck{{What: "door", Count: 1}, {What: "light", Count: 1}}}}
 	choose := &Step{Choose: &Choose{Who: "pip", Talk: "which"}}
@@ -37,6 +38,9 @@ func TestTheRulesOfAStep(t *testing.T) {
 		{"a wrong lamp", order, Entry{Count: 1, Marks: []string{"lamp_2"}}, Did{What: DidUse, Prop: "lamp", Spot: 3}, false, Again, 0, nil},
 		{"a wrong lamp after the answer", order, Entry{Count: 1, Marks: []string{"lamp_2"}}, Did{What: DidUse, Prop: "lamp", Spot: 3}, true, Again, 1, []string{"lamp_2"}},
 		{"a lamp that burns", order, Entry{Count: 1, Marks: []string{"lamp_2"}}, Did{What: DidUse, Prop: "lamp", Spot: 2}, false, Nothing, 1, []string{"lamp_2"}},
+		{"a wrong door shuts one", doors, Entry{Count: 2, Marks: []string{"lamp_2", "lamp_1"}}, Did{What: DidUse, Prop: "lamp", Spot: 4}, false, Again, 1, []string{"lamp_2"}},
+		{"a wrong door with none open", doors, Entry{}, Did{What: DidUse, Prop: "lamp", Spot: 3}, false, Again, 0, nil},
+		{"a tired door stays open", doors, Entry{Count: 1, Marks: []string{"lamp_2"}}, Did{What: DidUse, Prop: "lamp", Spot: 3}, true, Again, 1, []string{"lamp_2"}},
 		{"two foes", defeat, Entry{}, Did{What: DidCalm, N: 2}, false, Counted, 2, nil},
 		{"more foes than there are", defeat, Entry{Count: 2}, Did{What: DidCalm, N: 9}, false, StepDone, 3, nil},
 		{"less than no foes", defeat, Entry{Count: 2}, Did{What: DidCalm, N: -5}, false, Nothing, 2, nil},

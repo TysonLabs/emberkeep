@@ -97,7 +97,7 @@ coins, almost full.
 
 - **Kind:** `order` · **Icon:** `lever_door` · **Where:** a round room
 - **Objective:** Open all 3 doors with the levers.
-- **What happens:** three levers, three doors: a **round** one, a **square** one and a **pointed** one. Each lever opens the door carved on it, and shuts the one to its left. Going round the room to the right opens them all. After any two wrong
+- **What happens:** three levers, three doors: a **round** one, a **square** one and a **pointed** one. Each lever opens the door carved on it, and one pulled out of turn shuts the door beside it, the one opened last. Going round the room to the right opens them all. After any two wrong
   tries, one door gets tired and stays open.
 
 > **Pip:** Open one, and another one shuts. This house has a very odd sense of humour.

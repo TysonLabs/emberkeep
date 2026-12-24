@@ -60,6 +60,9 @@ type thingParts struct {
 	// from then until sleepUntil.
 	sleepFrom, sleepUntil, drowsy float64
 	sleepBy                       int       // the player whose Lullaby it is
+	tuck                          int       // how many touches a blanket still keeps off it (#469: Tucked In)
+	tuckOwn                       bool      // its vines' own hit is still to be kept off, at tuckAt and no later
+	tuckAt, tuckedOf              float64   // when they came, and the sleep it was tucked in for (its sleepFrom)
 	sleepTold                     bool      // the games were told it sleeps
 	openFrom, openUntil           float64   // it glows from the Old Keeper's arrow (#485)
 	beside                        []*player // who stands against it while it is drowsy or asleep
@@ -121,8 +124,9 @@ func (s *Server) tickParts() {
 		d.do()
 	}
 	ps.waves = keepIf(ps.waves, s.moveWave)
-	s.tickEmber()  // #482
-	s.tickShapes() // #469
+	s.tickEmber()   // #482
+	s.tickFlowers() // #469: mixes_herb.go, before the fences push
+	s.tickShapes()  // #469
 	ps.marks = keepIf(ps.marks, func(m *mark) bool {
 		stays := s.holdMark(m)
 		if !stays {

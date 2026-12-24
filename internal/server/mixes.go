@@ -38,6 +38,7 @@ type mixing struct {
 	blankets []*blanket
 	straws   []*straw   // straw.go
 	later    mixesLater // mixes_later.go (#469)
+	herb     mixesHerb  // mixes_herb.go (#469)
 }
 
 // castKey says which use of a skill something is of: the shots of one blow
