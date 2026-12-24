@@ -69,6 +69,9 @@ type Config struct {
 	// Quests are the quests to play, nil for the game's (quest.Built, #462):
 	// for tests and tools with quests of their own.
 	Quests *quest.Book
+	// Generate makes the world of a land, nil for the usual way: for tests
+	// of other packages that make many servers with the same land.
+	Generate func(worldgen.Land) *world.World
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -206,6 +209,7 @@ func (p *player) onLand() ([3]float64, float64) {
 type Server struct {
 	capacity int
 	land     worldgen.Land
+	hearths  map[int][3]float64 // where each keeper's is, once asked (hearthOf)
 	world    *world.World
 	water    *flow.Water // moves the land's water (water.go, #388)
 	players  []*player   // by number, less one
@@ -342,8 +346,11 @@ func New(c Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
+	land, fresh := worldgen.New(c.Seed, c.Capacity), generate
+	if c.Generate != nil {
+		fresh = c.Generate
+	}
+	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil

@@ -35,7 +35,7 @@ func TestRobotsPlayTheStepsOfTheHousehold(t *testing.T) {
 	for _, n := range []int{1, 4} {
 		t.Run(fmt.Sprint(n), func(t *testing.T) {
 			t.Parallel()
-			s, err := server.New(server.Config{Seed: 3, Capacity: n, Armed: true, Quests: book})
+			s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: n, Armed: true, Quests: book})
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -37,7 +37,7 @@ func TestTheHouseholdWithFriendsAndOverAClosedGame(t *testing.T) {
 				if testing.Short() {
 					t.Skip("-short")
 				}
-				s, err := server.New(server.Config{Seed: 3, Capacity: 4})
+				s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 4})
 				if err != nil {
 					t.Fatal(err)
 				}
