@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# The Mac check for a pull request, run on a Mac.
+# The Mac check before a release, run once on main, on a Mac.
 #
 # GitHub has too few Apple Silicon Mac runners: in December 2026 about a
 # third of the "game (Mac)" jobs waited 15 minutes for a Mac and were
-# cancelled without running. So pull requests get their Mac check here, and
-# GitHub runs its Mac job only on main (see .github/workflows/build.yml).
+# cancelled without running. So GitHub runs its Mac job only on main (see
+# .github/workflows/build.yml), and this check runs there before a release.
+# A pull request does not need it: it merges on Windows and Linux.
 #
 # Usage: make ci-mac, or bash scripts/ci-mac.sh [REF]
 #        REF defaults to HEAD; it must be pushed.

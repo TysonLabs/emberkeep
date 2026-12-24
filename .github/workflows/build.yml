@@ -1,5 +1,5 @@
 # Builds and tests the game on every pull request, and on main. The Mac job
-# runs only on main; a pull request's Mac check is `make ci-mac`, run on a Mac.
+# runs only on main; before a release, `make ci-mac` also checks main on a Mac.
 #
 # The game is played on Windows and hosted on a Mac, and is written on a
 # Mac. Without this, a change that breaks Windows is found when a family
@@ -54,8 +54,8 @@ jobs:
   mac:
     name: game (Mac)
     # Only on main. GitHub has too few Apple Silicon Mac runners, so a pull
-    # request gets its Mac check on a Mac instead: `make ci-mac` posts the
-    # "game (Mac, local)" status (see scripts/ci-mac.sh).
+    # request merges on Windows and Linux. Before a release, `make ci-mac`
+    # checks main on a Mac (see scripts/ci-mac.sh).
     if: github.event_name == 'push'
     runs-on: macos-latest
     timeout-minutes: 75

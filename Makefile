@@ -23,7 +23,7 @@ fmt-check:
 # The full check to run before a pull request.
 gate: fmt-check vet test build
 
-# A pull request's Mac check: runs the gate and the macOS 12 build on the
+# The Mac check before a release, on main: runs the gate and the macOS 12 build on the
 # pushed HEAD in a clean checkout, and posts "game (Mac, local)" on the commit.
 ci-mac:
 	bash scripts/ci-mac.sh
