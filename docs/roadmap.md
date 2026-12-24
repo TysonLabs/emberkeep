@@ -25,15 +25,23 @@ As of 24 December 2026:
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).
-- **Not started:** seasons, and the dragon's fight.
+- **Quest 24** brings the keepers to the [dragon](dragon.md). Quest 25 ends at the feast.
 
-**What is next:**
+## Proposed releases after 2.6.0
 
-1. Play all of it with people: [a playtest for a family](playtest-family.md).
-   Robots cannot say what is fun, or where a child is lost.
-2. Release 2.x after that.
-3. Then choose: seasons (milestone 9) or the dragon (milestone 12). Quests 21 to
-   25 lead up to the dragon.
+The [assessment](reviews/2.6.0-game-assessment.md) explains these suggestions.
+[Tracker #516](https://github.com/TysonLabs/emberkeep/issues/516) records scope and progress.
+These versions have no committed dates or scope.
+
+Start with the [family playtest](playtest-family.md). Observe a child leading,
+a parent joining late and a family returning three days later.
+
+| Proposal | Player goal | Candidates |
+|---|---|---|
+| 2.7 — Better Together | Join an adventure already in progress | Quest help, building permissions, casual parties, pacing, accessible guidance, save recovery and performance checks |
+| 2.8 — Home Sweet Home | Bring adventures home | Trophies, furniture, armour, controllers, companions, gardens and shared projects |
+| 2.9 — A Living Valley | Discover something different on each visit | Weather, giant routines, events, wildlife and dungeon variations |
+| 3.0 — The Long Winter | Prepare the valley for winter together | Seasons, celebrations, restoration, a cooperative encounter and a new chapter with the friendly dragon |
 
 ## Milestones
 
@@ -43,14 +51,14 @@ As of 24 December 2026:
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
 | 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
-| 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
+| 5 | Saving the world to disk | Done on a server: see step 4 of the server split. Launcher PLAY saves solo worlds through a local server. A standalone client without a server does not save |
 | 6 | Entities: a simple monster that chases and can be hit | Done: creatures in Sparring, in the dungeons and in the Keep's wards ([keep.md](keep.md), part K9). None on the players' own land, on purpose |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Done for Season 1, but for the database: gear, backpack, materials, ember essence and fragments are saved with the world (#323). Chests give gear, the mini-bosses and the Nature Elemental give boss loot, and the Nature Elemental gives each keeper the Spring Ember (#325). Armour does not show on the body yet (#195) |
 | 8 | A generated dungeon instance with a boss and a loot chest | Done for Season 1: three Spring dungeons laid out from data, with other rooms and props each run (#324), the Elemental's Garden with its three-phase boss (#325), and parties of up to four with downed and revive (#326) |
 | 9 | Seasons and weather | Not started |
 | 10 | Weapons with their own skills and levels, and quests | Weapons: done. 16 weapons with five skills each, eight Twists and a mastery ([skills.md](skills.md)), 20 mixes, the Old Keeper and Echoes. Quests: all 25 are in the game. The numbers are balanced by robots (#475, #488), not yet by people. The Keep's daily bounties are built |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
-| 12 | The dragon | Not started. Quests 21 to 25 tell why it took the fire |
+| 12 | The dragon | Quest 24 includes the dragon. Its role after the feast remains open (#514) |
 
 **Loading only the land near a player is put off too.** It was part of
 milestone 4, and moves to the server split, where it belongs: the server

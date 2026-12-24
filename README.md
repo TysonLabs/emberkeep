@@ -2,10 +2,9 @@
 
 A co-op voxel dungeon RPG, written in Go.
 
-A dragon stole the fire that kept the valley warm. You and your friends are the
-last keepers of a ruined keep by the lake. Run dungeons to bring back embers
-and rare materials, rebuild the keep, survive each longer winter, and one day
-cross the ice to take the Heartfire back.
+A dragon took the fire that kept the valley warm. You and your friends
+are the last keepers of a castle by the lake. Build a home, explore
+Spring dungeons and help the sleepy giants uncover why the fire vanished.
 
 ## Status
 
@@ -21,7 +20,7 @@ new world. One to four players on a family's own server can:
 - **Climb the Keep** in the middle of the world, with its wards, caverns, hidden
   rooms and daily bounties.
 
-Seasons and the dragon are still to come. See the
+The story reaches the dragon in 2.6.0. Seasons remain a proposal. See the
 [roadmap](docs/roadmap.md) for what comes next, and
 [A playtest for a family](docs/playtest-family.md) for what to try first.
 

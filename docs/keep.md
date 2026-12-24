@@ -420,7 +420,7 @@ dungeons, the wards and the bounties are the main road, as before.
 
 ### Later
 
-A world boss on the Spire's battlements round the Heartfire; the dragon.
+Two proposals in [#514](https://github.com/TysonLabs/emberkeep/issues/514) cover a battlements boss and the friendly dragon’s role after the feast.
 
 ## How it is built: a generator with authored pieces
 
@@ -1323,7 +1323,7 @@ besides. A test holds it (`TestADayOfTheKeepFitsTheBossBand`).
 | K9 | **Built (#443).** **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling, interest management | K6, #367 part 2 |
 | K10 | **Built (#451).** **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
 | K11 | **Built (#432).** **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
-| Later | The world boss on the battlements; the dragon | K9 |
+| Later | A battlements boss and the dragon’s role as a friend | K9 |
 
 Each part updates this file (its section says "Built"), design.md, and
 `docs/playtest.md` with what to try.
