@@ -43,7 +43,7 @@
       "note": "Your shy friend copies every cut you make!",
       "clip": "twin-daggers-little-boo",
       "self": true,
-      "own": {"little_boo": {"seconds": 5, "late_s": 0.4, "share": 0.5}},
+      "own": {"little_boo": {"seconds": 6, "late_s": 0.4, "share": 0.5}},
       "harm": 0,
       "wait_s": 14
     }, {
@@ -54,7 +54,7 @@
       "clip": "twin-daggers-button-toss",
       "harm": 0,
       "stop_s": 1,
-      "spot": {"range_blocks": 8, "radius_blocks": 3, "first_harm": 6, "seconds": 5, "every_seconds": 0.25, "heal": 0},
+      "spot": {"range_blocks": 8, "radius_blocks": 3, "first_harm": 10, "seconds": 5, "every_seconds": 0.25, "heal": 0},
       "own": {"buttons": {}},
       "wait_s": 12
     }, {
@@ -75,23 +75,23 @@
         "change": {"mark": {"seconds": 4, "harm": 16, "friend_hit": true}}},
         {"id": "one_more_thing", "skill": "behind_you", "name": "One More Thing",
         "line": "Press again to run back through!",
-        "change": {"again": {"within_s": 2, "change": {"harm": 14, "move": {"to": "home", "blocks": 8}}}}}
+        "change": {"again": {"within_s": 2, "change": {"harm": 11, "move": {"to": "home", "blocks": 8}}}}}
       ],
       [
         {"id": "moth_coat", "skill": "slip_away", "name": "Moth Coat",
         "line": "Hit the empty coat, and out fly the moths!",
-        "change": {"own": {"empty_coat": {"moths": {"radius_blocks": 2.5, "wander_s": 2}}}}},
+        "change": {"own": {"empty_coat": {"moths": {"radius_blocks": 2.5, "wander_s": 2, "harm": 2}}}}},
         {"id": "forgot_my_hat", "skill": "slip_away", "name": "Forgot My Hat",
         "line": "Press again to jump back into your coat!",
-        "change": {"again": {"within_s": 3, "change": {"clip": "twin-daggers-behind-you", "move": {"to": "home", "back": false, "blocks": 12, "seconds": 0.35, "up_blocks": 1}, "own": {"coat_on": {"seconds": 3, "blows": 1}}}}}}
+        "change": {"again": {"within_s": 3, "change": {"clip": "twin-daggers-behind-you", "move": {"to": "home", "back": false, "blocks": 12, "seconds": 0.35, "up_blocks": 1}, "own": {"coat_on": {"seconds": 3, "blows": 2}}}}}}
       ],
       [
         {"id": "boo", "skill": "little_boo", "name": "Boo!",
         "line": "Before it goes, it says Boo! They all run.",
-        "change": {"own": {"little_boo": {"startle": {"radius_blocks": 3, "seconds": 2}}}}},
+        "change": {"own": {"little_boo": {"startle": {"radius_blocks": 3, "seconds": 1.2, "harm": 20}}}}},
         {"id": "hold_my_hand", "skill": "little_boo", "name": "Hold My Hand",
         "line": "Face a friend, and Boo copies them!",
-        "change": {"own": {"little_boo": {"lend_blocks": 16}}}}
+        "change": {"own": {"little_boo": {"lend_blocks": 16, "share": 0.63}}}}
       ],
       [
         {"id": "needle_and_thread", "skill": "button_toss", "name": "Needle and Thread",
@@ -99,7 +99,7 @@
         "change": {"own": {"needle": {"after_s": 0.6, "hold_s": 2}}}},
         {"id": "lucky_button", "skill": "button_toss", "name": "Lucky Button",
         "line": "Four are gold. Pick one up and run fast!",
-        "change": {"own": {"gold_buttons": {"count": 4, "haste": {"share": 1.4, "seconds": 3}}}}}
+        "change": {"spot": {"first_harm": 12}, "own": {"gold_buttons": {"count": 4, "haste": {"share": 1.4, "seconds": 3}}}}}
       ]
     ],
     "masteries": [

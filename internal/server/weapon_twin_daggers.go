@@ -438,7 +438,7 @@ func (s *Server) startle(o *boo) {
 	area := circleAt(o.host.pos, d.Radius)
 	s.daggerGround(o.by, o.skill, o.n, area, o.until, o.until+booShown)
 	scare := &combat.Skill{Twist: o.skill.Twist, Shapes: combat.Shapes{Wander: d.Seconds}}
-	s.strikeArea(o.by, area, 0, s.now, proto.CauseSpot, func(t *thing) {
+	s.strikeArea(o.by, area, d.Harm, s.now, proto.CauseSpot, func(t *thing) {
 		if t.steady() {
 			s.stop(t, o.by, d.Seconds, s.now)
 			return

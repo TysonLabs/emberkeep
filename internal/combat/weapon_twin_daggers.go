@@ -54,10 +54,12 @@ type LittleBoo struct {
 	Lend    float64  `json:"lend_blocks,omitempty"`
 }
 
-// Startle makes the enemies within Radius run away for so many seconds.
+// Startle makes the enemies within Radius take Harm and run away for so many
+// seconds.
 type Startle struct {
 	Radius  float64 `json:"radius_blocks"`
 	Seconds float64 `json:"seconds"`
+	Harm    int     `json:"harm,omitempty"`
 }
 
 // Buttons lets an enemy that steps into the spot later slip as those did
@@ -124,7 +126,7 @@ func (b LittleBoo) Check(at string) error {
 	case b.Lend != 0 && !(b.Lend >= 2 && b.Lend <= 32):
 		return fmt.Errorf("%s: lend_blocks %v is not from 2 to 32", at, b.Lend)
 	case b.Startle != nil:
-		return first(within(at+".startle", "radius_blocks", b.Startle.Radius, 1.5, 6), within(at+".startle", "seconds", b.Startle.Seconds, 0.5, 4))
+		return first(within(at+".startle", "radius_blocks", b.Startle.Radius, 1.5, 6), within(at+".startle", "seconds", b.Startle.Seconds, 0.5, 4), within(at+".startle", "harm", float64(b.Startle.Harm), 0, 100))
 	}
 	return nil
 }
@@ -155,9 +157,16 @@ func (c EmptyCoat) Scaled(harm, heal func(int) int) Part {
 	}
 	return c
 }
+func (b LittleBoo) Scaled(harm, heal func(int) int) Part {
+	if b.Startle != nil && b.Startle.Harm > 0 {
+		v := *b.Startle
+		v.Harm = harm(v.Harm)
+		b.Startle = &v
+	}
+	return b
+}
 func (a AfterImages) Scaled(harm, heal func(int) int) Part { return a }
 func (c CoatOn) Scaled(harm, heal func(int) int) Part      { return c }
-func (b LittleBoo) Scaled(harm, heal func(int) int) Part   { return b }
 func (b Buttons) Scaled(harm, heal func(int) int) Part     { return b }
 func (n Needle) Scaled(harm, heal func(int) int) Part      { return n }
 func (g GoldButtons) Scaled(harm, heal func(int) int) Part { return g }
