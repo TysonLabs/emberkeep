@@ -137,7 +137,7 @@ func (w WandTower) Check(at string) error {
 	if w.Towers != 1 && !(w.Every >= 0.1 && w.Every <= 1) {
 		return fmt.Errorf("%s: more towers than one need every_s, from 0.1 to 1", at)
 	}
-	return first(within(at, "ahead_blocks", w.Ahead, 1, 4), within(at, "length_blocks", w.Length, 2, 16), within(at, "width_blocks", w.Width, 1, 4),
+	return first(within(at, "ahead_blocks", w.Ahead, 1, 4), within(at, "length_blocks", w.Length, 2, 16), within(at, "width_blocks", w.Width, 1, 5),
 		within(at, "builds_s", w.Builds, 0.2, 2), within(at, "stands_s", w.Stands, 1, 8), within(at, "falls_s", w.Falls, 0.2, 1), within(at, "towers", float64(w.Towers), 1, 4))
 }
 

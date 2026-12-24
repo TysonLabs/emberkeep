@@ -62,8 +62,10 @@ func wandGroundOf(p *player, b blow) combat.Area {
 // keepers on it when it has lifted them.
 func (s *Server) wandCatapult(p *player, b blow) bool {
 	c, _ := combat.Own[combat.WandCatapult](b.skill)
-	s.wandPuff(p, b)
 	r, area := b.skill.Raise, wandGroundOf(p, b)
+	e := areaSpot(p, b.family, b.n, twistLook(b.skill), area, b.lands, b.lands+r.Seconds)
+	e.Yaw = b.yaw // the games draw it as it bends
+	s.tellSpot(p.in, p, e)
 	k := keeps[wandKept](s)
 	sin, cos := math.Sincos(b.yaw)
 	s.strikeArea(p, area, b.skill.Harm, b.lands, proto.CauseBlow, func(t *thing) {
@@ -421,7 +423,7 @@ func (s *Server) wandTower(p *player, b blow) bool {
 	area := d.Ground(p.pos, b.yaw)
 	t := &wandStands{in: p.in, by: p, b: b, def: d, at: area.At, yaw: b.yaw, until: b.lands + d.Builds + d.Stands}
 	e := areaSpot(p, b.family, b.n, twistLook(b.skill), combat.Area{Form: combat.Circle, At: area.At, Radius: 1}, b.lands, t.until)
-	e.Yaw = b.yaw
+	e.Yaw, e.Patch = b.yaw, false // where it lands is the patch, and has the effect
 	t.shown = s.tellSpot(p.in, p, e)
 	k.towers = append(k.towers, t)
 	return true
@@ -453,14 +455,19 @@ func (s *Server) wandFall(t *wandStands, at float64) {
 	d, n := t.def, float64(t.def.Towers)
 	last := at + d.Falls + d.Every*(n-1)
 	area := combat.Area{Form: combat.Strip, At: t.at, Length: d.Length, Width: d.Width, Facing: t.yaw}
-	s.showArea(t.in, t.by, t.b.family, t.b.n, twistLook(t.b.skill), area, at, last+wandHeap)
+	e := areaSpot(t.by, t.b.family, t.b.n, twistLook(t.b.skill), area, at, last+wandHeap)
+	e.Patch = false
+	s.tellSpot(t.in, t.by, e)
 	sin, cos := math.Sincos(t.yaw)
 	for i := range d.Towers {
 		piece, lands := area, at+d.Falls+d.Every*float64(i)
 		piece.Length /= n
 		piece.At[0] += cos * piece.Length * float64(i)
 		piece.At[2] += sin * piece.Length * float64(i)
-		s.wandLater(t.by, t.in, lands, func() { s.strikeArea(t.by, piece, t.b.skill.Harm, lands, proto.CauseSpot, nil) })
+		s.wandLater(t.by, t.in, lands, func() {
+			s.showArea(t.in, t.by, t.b.family, t.b.n, twistLook(t.b.skill), piece, lands, lands+burstShown)
+			s.strikeArea(t.by, piece, t.b.skill.Harm, lands, proto.CauseSpot, nil)
+		})
 	}
 }
 

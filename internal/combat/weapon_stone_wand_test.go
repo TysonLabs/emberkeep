@@ -43,7 +43,7 @@ func TestWandGroundIsWhereItFalls(t *testing.T) {
 	at := [3]float64{10, 4, 20}
 	tower := w.Pick(5)
 	a, ok := WandGround(tower, at, math.Pi/2)
-	if want := [3]float64{10, 4, 22}; !ok || math.Abs(a.At[0]-want[0]) > 1e-9 || a.At[1] != 4 || math.Abs(a.At[2]-want[2]) > 1e-9 || a.Length != 8 || a.Width != 4 {
+	if want := [3]float64{10, 4, 23}; !ok || math.Abs(a.At[0]-want[0]) > 1e-9 || a.At[1] != 4 || math.Abs(a.At[2]-want[2]) > 1e-9 || a.Length != 8 || a.Width != 4 {
 		t.Errorf("the tower falls on %+v, %v", a, ok)
 	}
 	if tower.Again == nil {

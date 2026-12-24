@@ -401,13 +401,14 @@ func TestStoneWandOneBrickShort(t *testing.T) {
 	}
 }
 
-// Domino Day: three towers, one after the other, and the far one reaches 16
+// Domino Day: three towers, one after the other, and the far one reaches 17
 // blocks.
 func TestStoneWandDominoDay(t *testing.T) {
 	t.Parallel()
 	r := playWand(t, 0, 0, 0, 0, 1)
-	first, last := r.foe, r.other(0, 14.5, 1)
-	first.pos = r.by(4, 0)
+	r.stand(r.ann, -6, 0) // the ring is no longer than the row
+	first, last := r.foe, r.other(0, 15.5, 1)
+	first.pos = r.by(5, 0)
 	r.use(oneBrickShort, [3]float64{})
 	pass(r.Server, 0.7)
 	r.press(oneBrickShort)

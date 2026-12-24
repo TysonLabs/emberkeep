@@ -63,7 +63,7 @@
       "clip": "stone-wand-build",
       "harm": 88,
       "wait_s": 20,
-      "own": {"wand_tower": {"ahead_blocks": 2, "length_blocks": 8, "width_blocks": 4, "builds_s": 0.6, "stands_s": 4, "falls_s": 0.5, "towers": 1}},
+      "own": {"wand_tower": {"ahead_blocks": 3, "length_blocks": 8, "width_blocks": 4, "builds_s": 0.6, "stands_s": 4, "falls_s": 0.5, "towers": 1}},
       "again": {"within_s": 4, "change": {"clip": "stone-wand-pull", "own": {"wand_tower": {"pull": true}}}}
     }],
     "twists": [
