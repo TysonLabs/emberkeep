@@ -48,8 +48,7 @@ within 15% with friends against one, throwers and a crowd. The two Twists of a p
 
 | What | Drawn | Built |
 |---|---|---|
-| Brick | 9 | 10 |
-| Up You Go | Radius 1.5, harm 24 | Radius 1.8, harm 34. Enemies are tossed 2 blocks, off its side |
+| Up You Go | Radius 1.5, harm 24 | Radius 1.8, harm 35. Enemies are tossed 2 blocks, off its side |
 | Catapult | No numbers | 7 blocks far, 2.5 up. Enemies go at once, keepers on it 0.35 s later. A boss stays |
 | Lookout | "Further" | Radius 2.4. Shots of every keeper on top, whatever their weapon, fly half as far again |
 | Little Wall | Stops shots | Stops everybody's shots, yours too: that is what Window is for |

@@ -12,7 +12,7 @@
         {"label": "Family", "value": "Ranged"},
         {"label": "Best at", "value": "One big hit"},
         {"label": "Heavy Bolt", "value": "17 harm"},
-        {"label": "Big Wind-Up", "value": "Three clicks, 48 harm"}
+        {"label": "Big Wind-Up", "value": "Three clicks, 42 harm"}
       ],
       "unlock": {"type": "hold_weapon", "target": "crossbow"},
       "locked_hint": "It goes crank, click, THUNK. And it wears a boot.",

@@ -35,7 +35,7 @@ Basic: **Boom**. A fan of 70°, 5 blocks long, harm 9. On the beat: 6.5 blocks, 
 | 2 | **Back Off!** | "One big bang, and everyone has to back off!" | Circle of 4 round you | Pushes 4 blocks | 12 | 12 s | |
 | 4 | **Drum Roll** | "Hold it! While you roll, everyone's skills come back sooner." | Circle of 5 round you, held up to 4 s | The waits of everyone in it run 2.5 times as fast | none | 20 s | `hurry` |
 | 6 | **Stomp** | "Stomp! The ground jumps, and so do they." | Circle of 4.5 round you | Enemies hop, lose their wind-up and stand still for 0.7 s | 16 | 10 s | |
-| 8 | **Grand Parade** | "Call the parade! Little giants march right over them." | Strip 14 × 4 ahead, crossed in 1.3 s | Pushes enemies out to the sides, 2 blocks | 40 | 24 s | |
+| 8 | **Grand Parade** | "Call the parade! Little giants march right over them." | Strip 14 × 4 ahead, crossed in 1.3 s | Pushes enemies out to the sides, 2 blocks | 34 | 24 s | |
 
 - **Drum Roll** beats every half second. A beat is a small square clock over each keeper in the circle, and their own game takes it off
   their waits. It does nothing for another Drum Roll, and two drums do not add up: a keeper has one beat each half second at the most.

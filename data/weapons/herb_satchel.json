@@ -82,7 +82,7 @@
           "skill": "tea_time",
           "name": "Walking Teapot",
           "line": "The teapot trots along behind you!",
-          "change": {"self": true, "spot": {"range_blocks": null, "at_self": true, "radius_blocks": 2.5, "follow": {"who": "user"}}}
+          "change": {"self": true, "spot": {"range_blocks": null, "at_self": true, "radius_blocks": 4.5, "follow": {"who": "user"}}}
         }
       ],
       [
@@ -91,14 +91,14 @@
           "skill": "quick_sip",
           "name": "Two Straws",
           "line": "The most hurt friend near you gets a sip too!",
-          "change": {"sip": {"share_blocks": 8}}
+          "change": {"sip": {"share_blocks": 8, "heal": 3}}
         },
         {
           "id": "hiccups",
           "skill": "quick_sip",
           "name": "Hiccups",
           "line": "Three hiccups push enemies back. Hic!",
-          "change": {"sip": {"hiccups": {"count": 3, "every_seconds": 1, "radius_blocks": 2.5, "knock_blocks": 1}}}
+          "change": {"wait_s": 9, "sip": {"hiccups": {"count": 3, "every_seconds": 1, "radius_blocks": 3, "knock_blocks": 2}}}
         }
       ],
       [
@@ -107,14 +107,14 @@
           "skill": "stinky_cloud",
           "name": "It Clings",
           "line": "The smell goes along with them, and on to a friend!",
-          "change": {"spot": {"clings": {"seconds": 3, "reach_blocks": 1.5}}}
+          "change": {"spot": {"clings": {"seconds": 1.5, "reach_blocks": 1.5}}}
         },
         {
           "id": "aaa_choo",
           "skill": "stinky_cloud",
           "name": "Aaa-choo!",
           "line": "At the end, enemies sneeze themselves backwards!",
-          "change": {"spot": {"end": {"harm": 3, "knock_blocks": 3}}}
+          "change": {"spot": {"end": {"harm": 12, "knock_blocks": 3}}}
         }
       ],
       [
@@ -123,7 +123,7 @@
           "skill": "vine_hug",
           "name": "Group Hug",
           "line": "Pulls enemies into one bunch, then hugs them all!",
-          "change": {"spot": {"gather_blocks": 3.5}}
+          "change": {"spot": {"gather_blocks": 3.5, "first_harm": 5}}
         },
         {
           "id": "after_you",

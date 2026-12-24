@@ -10,7 +10,7 @@
       "name": "Spark",
       "note": "Poke! A little zap.",
       "clip": "storm-rod-spark",
-      "harm": 10,
+      "harm": 9,
       "wait_s": 0,
       "shot": {"speed_blocks_s": 32, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12}
     },
@@ -20,9 +20,9 @@
       "name": "Leapfrog",
       "note": "Lightning that hops from one to the next!",
       "clip": "storm-rod-leapfrog",
-      "harm": 24,
+      "harm": 20,
       "wait_s": 6,
-      "shot": {"speed_blocks_s": 32, "range_blocks": 16, "width_blocks": 1.2, "assist_deg": 14, "hops": {"count": 3, "reach_blocks": 5}},
+      "shot": {"speed_blocks_s": 32, "range_blocks": 16, "width_blocks": 1.2, "assist_deg": 14, "hops": {"count": 3, "reach_blocks": 4}},
       "own": {"leap_water": {"reach_blocks": 8}}
     }, {
       "id": "blink",
@@ -41,7 +41,7 @@
       "note": "Walk about to gather stars, then poke!",
       "clip": "storm-rod-socks",
       "self": true,
-      "harm": 8,
+      "harm": 7,
       "wait_s": 10,
       "own": {"static_socks": {"stars": 5, "every_blocks": 2, "seconds": 2.5, "radius_blocks": 3, "keep_s": 6}}
     }, {

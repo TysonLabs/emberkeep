@@ -40,14 +40,17 @@ Basic: **Seed Toss**. Three seeds in a fan off the trowel, 10 blocks, harm 3 eac
 | Level | Skill | Pick | What changes | What you see |
 |---|---|---|---|---|
 | 3 | Tea Time | **One for the Road** | The pot fills four cups. Each friend may carry one and drink it later (mends 20) | Cups round the pot, then a friend drinking |
-| 3 | Tea Time | **Walking Teapot** | The pot follows you. Its circle is 2.5 | A teapot on two short legs |
-| 5 | Quick Sip | **Two Straws** | The most hurt friend within 8 blocks mends too | A curl of steam between you |
-| 5 | Quick Sip | **Hiccups** | Three hiccups, one a second, push enemies within 2.5 back 1 block | A bubble, a hop, a ring |
-| 7 | Stinky Cloud | **It Clings** | Enemies carry the smell out for 3 s and pass it on once | A small cloud on each enemy |
-| 7 | Stinky Cloud | **Aaa-choo!** | When it ends, enemies inside sneeze themselves back 3 blocks | A breath in, then a tumble |
-| 9 | Vine Hug | **Group Hug** | Pulls enemies within 3.5 to the middle, then holds them | One bunch, tied with a bow |
+| 3 | Tea Time | **Walking Teapot** | The pot follows you. Its circle is 4.5 | A teapot on two short legs |
+| 5 | Quick Sip | **Two Straws** | The most hurt friend within 8 blocks mends too: 3 every half second each | A curl of steam between you |
+| 5 | Quick Sip | **Hiccups** | Three hiccups, one a second, push enemies within 3 back 2 blocks. The next sip is ready after 9 s | A bubble, a hop, a ring |
+| 7 | Stinky Cloud | **It Clings** | Enemies carry the smell out for 1.5 s and pass it on once | A small cloud on each enemy |
+| 7 | Stinky Cloud | **Aaa-choo!** | When it ends, enemies inside sneeze themselves back 3 blocks: harm 12 | A breath in, then a tumble |
+| 9 | Vine Hug | **Group Hug** | Pulls enemies within 3.5 to the middle, then holds them: harm 5 | One bunch, tied with a bow |
 | 9 | Vine Hug | **After You** | A hedge 6 blocks wide for 5 s. Friends pass the gate, enemies do not | The weed holds the gate open |
 | 10 | Big Bloom | **The Whole Garden** | Circle of 7. A fallen friend inside is helped up once | A flower as tall as a house. A petal lifts the friend |
+
+`TestHerbSatchelTwistsAreBalanced` holds the two picks of each pair within 10% of each other (#475). Two Straws is the better with a friend, and
+Hiccups alone.
 
 ## For the animators
 

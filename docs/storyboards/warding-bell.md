@@ -19,11 +19,11 @@ Basic attack, *Ding*: "Ding… ding!" A ring flies 14 blocks, width 1.5, harm 5;
 
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
 |---|---|---|---|---|---|---|---|
-| 1 | **Big Bell** | "Ring it high! Then hear it again!" | Circle round you, radius 5 | Friends get a ward of 18 for 6 s. The echo 1 s later adds 10 | 0 | 13 s | An echo that adds to a ward (`ward` keeps the larger today) |
+| 1 | **Big Bell** | "Ring it high! It keeps your friends safe, twice!" | Circle round you, radius 5 | Friends get a ward of 18 for 6 s. The echo 1 s later adds 10 | 0 | 13 s | An echo that adds to a ward (`ward` keeps the larger today) |
 | 2 | **My Own Bell** (survival) | "Hide under your very own bell!" | On you, radius 1.8 | A ward of 30 for 5 s | 0 | 12 s | None (`at_self`, `ward`); a friend within 1.8 blocks shares it |
 | 4 | **Ring Back** | "No, thank you! Send it back!" | Sector 120°, radius 5, for 1.5 s | Thrown shots turn round and fly back | 12 a shot | 10 s | Turning enemy shots |
-| 6 | **Lullaby** | "Shhh. Tiptoe. Night night." | Circle, radius 2.5, within 12 blocks | Enemies slow for 1.5 s, sit, then sleep for 5 s. Any hit or touch wakes them | 0 | 16 s | Sleep: a pin that also stops attacks and ends on a touch. A boss is only slowed |
-| 8 | **Evening Song** | "One, two, three. Chins up!" | Three rings round you, radius 3, 5 and 8, half a second apart | Wards of 10, 15 and 40 for 8 s. The largest counts. Fallen friends are warded too | 0 | 40 s | Three spots in a row; a ward on a fallen friend |
+| 6 | **Lullaby** | "Shhh. It sings enemies to sleep. Night night!" | Circle, radius 2.5, within 12 blocks | Enemies slow for 1.5 s, sit, then sleep for 5 s. Any hit or touch wakes them | 0 | 16 s | Sleep: a pin that also stops attacks and ends on a touch. A boss is only slowed |
+| 8 | **Evening Song** | "One, two, three rings! The last one keeps everybody safe." | Three rings round you, radius 3, 5 and 8, half a second apart | Wards of 10, 15 and 40 for 8 s. The largest counts. Fallen friends are warded too | 0 | 40 s | Three spots in a row; a ward on a fallen friend |
 
 ## Twists and mastery
 

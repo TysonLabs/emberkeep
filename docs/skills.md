@@ -344,7 +344,7 @@ used as soon as each is ready, on one friend and one enemy, it mends 8.3 a
 second against the Ember Censer's 6.4, and its skills harm 3.3 against 1.7.
 It holds enemies; it has no ward, no slowing and, before its mastery, helps
 nobody up, which the Censer does. `TestTheSatchelBesideTheCenser` holds it to
-that. Whether it plays that way is for the playtest.
+that, and [Balance](balance.md) compares all sixteen in play. Whether it plays that way is for the playtest.
 
 It is a set of files with its name, as every later weapon
 ([How to build a weapon](weapons.md)). What it needed is for any weapon to use

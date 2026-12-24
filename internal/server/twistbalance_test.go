@@ -65,6 +65,8 @@ type twistRing struct {
 	// close is how far from the nearest creature the one with the skill
 	// stands, for a melee weapon (#469); 0 is behind the friends.
 	close float64
+	// alone has the friends stand far off: nobody to share with (#475).
+	alone bool
 }
 
 func newTwistRing(t *testing.T) *twistRing {
@@ -121,6 +123,8 @@ func (s *twistRing) score(f progress.Type, tw progress.Twists, place int, how tw
 		d := 2.0
 		if i == 0 {
 			a, d = a+math.Pi, 3.5
+		} else if s.alone {
+			d = 18
 		}
 		return [3]float64{proto.SparX + d*math.Cos(a), groundsFloor, proto.SparZ + d*math.Sin(a)}
 	}

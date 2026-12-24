@@ -3,7 +3,7 @@
 | Document | What it covers |
 |---|---|
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
-| [The Keep](keep.md) | Parts K1 to K6 and K11 built (the format, the structure, the look, the far view and the Heartfire, the Hearthyard, the insides and the first pieces, its life: birds, the bell, sun shafts, spray, banners in the wind), the rest a spec: the giants' castle in the Heart, its scale in blocks and metres, the map of wards, towers and caverns, the reveal, the Heartfire, what is inside, how it is generated from data with authored pieces, the far view, performance limits and the build order |
+| [The Keep](keep.md) | All its parts K1 to K11 are built: the giants' castle in the Heart, its scale in blocks and metres, the map of wards, towers and caverns, the reveal, the Heartfire, what is inside, how it is generated from data with authored pieces, the far view, performance limits and the build order |
 | [Fine detail](detail.md) | The contract of #459, a world with detail down to 3 cm: how detail is derived from blocks by recipes, meshed, lit, drawn by distance, made again after an edit, freed, budgeted and configured; the piece format of `data/pieces`; who owns which file. Wave 1 is built: the game draws it, and the Keep's houses stand in it |
 | [Building in fine detail](fine-building.md) | The contract of part 5 of #459: blocks of several materials and small 3 cm things on players' builds: how they are stored, sent, saved, drawn and edited, with measured sizes and the limits; the player's tools; why older worlds are refused; who owns which file. The base is built |
 | [What players build with](player-builds.md) | How brick, stone and the hearth of a plot are dressed (#459): walls that finish themselves, the rules no build may break, the arm that holds a torch, what stands on a hearth, and the budget |
@@ -21,6 +21,7 @@
 | [Signs of life and light](life.md) | Smoke, flames, fireflies, washing, blinds, hens and cats (#459): how they move without a mesh made again, what each quality draws, their hours, and the calls that draw them |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the shared parts for Twists and new weapons (#480), the data format and the build order |
 | [How to build a weapon](weapons.md) | File by file, for who builds one of the later weapons (#469): the data, the shared shapes, a part of its own, the look, icons, tests, how to try one that is locked, which board needs what, and a checklist |
+| [Balance](balance.md) | How the 16 weapons, the parties, the Twists and the quests' XP compare, by robots: the tables, what was tuned, the tests that hold it, and what only people can say |
 | [Echoes](echoes.md) | The funny copies of creatures' moves (#486): how a keeper learns one, does one and joins in with a friend, the data field by field, and how to look at one |
 | [Quests](quests.md) | How to write a quest, with a finished example, the checker and the robot player; the quest file and the cast file field by field, the kinds of steps, what a keeper's journal saves, weapon types and Twists, and the messages of protocol 31; what [quests 18 to 25](quests/needs-2.5.md) and [quests 7 to 17](quests/needs-2.4.md) still need |
 | [Combat storyboards](storyboards/README.md) | Concept art: every weapon's skills in four beats, their Twists and masteries, mixes, the Old Keeper, [Echoes](echoes.md) and the effects language, and the kit that draws them |
@@ -39,6 +40,7 @@
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
 | [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, how an update upgrades it, and how to back it up |
 | [Playtesting](playtest.md) | How playtesters report what they see (the Playtest report form), and what to try in the current build |
+| [A playtest for a family](playtest-family.md) | One page for an evening: what to try, what to watch and what to ask |
 | [Logs](logs.md) | The log each program keeps, where the files are, what is and is not written in them, and what to send when something goes wrong |
 | [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan, and how saved worlds carry forward from one version to the next |
 | [Roadmap](roadmap.md) | Milestones in build order, with the current status of each |

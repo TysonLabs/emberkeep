@@ -198,11 +198,11 @@ func TestWarDrumParades(t *testing.T) {
 	far := r.other(0, 12, -0.8)
 	r.use(5, [3]float64{})
 	pass(r.Server, 0.6)
-	if hurtBy(r.foe) != 40 || hurtBy(far) != 0 || r.foe.pos[2] < r.ann.pos[2]+2.5 {
+	if hurtBy(r.foe) != 34 || hurtBy(far) != 0 || r.foe.pos[2] < r.ann.pos[2]+2.5 {
 		t.Errorf("halfway: %d and %d harm, at %.1f across", hurtBy(r.foe), hurtBy(far), r.foe.pos[2]-r.ann.pos[2])
 	}
 	pass(r.Server, 0.9)
-	if hurtBy(far) != 40 || far.pos[2] > r.ann.pos[2]-2.5 {
+	if hurtBy(far) != 34 || far.pos[2] > r.ann.pos[2]-2.5 {
 		t.Errorf("at its end: %d harm, at %.1f across", hurtBy(far), far.pos[2]-r.ann.pos[2])
 	}
 	r = playWeapon(t, progress.WarDrum, 0, 0, 0, 0, 1)

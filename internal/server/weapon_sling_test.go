@@ -170,8 +170,8 @@ func TestSlingStickyJamSlows(t *testing.T) {
 	r.foe.pos = r.by(8, 0)
 	r.use(slingJam, r.by(8, 0))
 	pass(r.Server, 1)
-	if got := hurtBy(r.foe); got != 6 {
-		t.Errorf("it took %d, want 6 once", got)
+	if got := hurtBy(r.foe); got != 12 {
+		t.Errorf("it took %d, want 12 once", got)
 	}
 	if got := r.slowAt(r.foe); math.Abs(got-0.2) > 1e-9 {
 		t.Errorf("it walks at %v of its pace, want 0.2", got)

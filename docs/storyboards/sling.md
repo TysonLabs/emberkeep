@@ -32,7 +32,7 @@ Basic attack, **Scoop**: a shot, 16 long and 1 wide, harm 11.
 | 1 | **Splat Pot** | "Throw a pot high up. It goes splat where it lands!" | Circle 2.5, up to 18 away | One burst, in the colour of the floor | 20, when it comes down 0.45 s after the throw | 6 s | `sling_lob`: the pot is in the air first, and its circle shows |
 | 2 | **Smoke Pot** | "Poof! Nobody can see you in the smoke." | Circle 3 round you, for 3 s | Enemies forget you while you are inside, and for 1 s after | none | 12 s | None (`hide_s`) |
 | 4 | **Bouncy Ball** | "Boing, boing, boing! It skips like a stone on a pond." | 3 bounces, 3 apart, a circle of 1.5 each | Each landing bonks | 8 each | 8 s | None (`skips`) |
-| 6 | **Sticky Jam** | "Jam on the floor! Their feet get stuck." | Circle 3, up to 16 away, for 4 s | Enemies walk at a fifth of their speed | 6 once | 14 s | `first_harm` and `slow`, with `sling_lob` (0.4 s) |
+| 6 | **Sticky Jam** | "Jam on the floor! Their feet get stuck." | Circle 3, up to 16 away, for 4 s | Enemies walk at a fifth of their speed | 12 once | 14 s | `first_harm` and `slow`, with `sling_lob` (0.4 s) |
 | 8 | **Giant Marble** | "A marble bigger than you! Roll it right over them!" | Strip 16 × 4; the marble is 4 high and rolls 12 a second | Bowls enemies 3 blocks aside. It stops at a wall | 40 | 18 s | None (`wave`) |
 
 ## Twists and mastery
