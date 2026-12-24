@@ -55,7 +55,7 @@ func (g *game) mixesHear(e proto.Event) bool {
 }
 
 // strawAt gives the straw keeper the player stands by, the nearest, and
-// the words of the Tab prompt there.
+// the words of the prompt there.
 func (g *game) strawAt() (id int, word string, ok bool) {
 	if g.at.realm != proto.Grounds || g.flying || g.busy() || g.spar != nil {
 		return 0, "", false

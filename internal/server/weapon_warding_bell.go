@@ -53,7 +53,7 @@ func (s *Server) bellSpot(in int, p *player, b blow, at [3]float64, radius, from
 func (s *Server) bellHears(in int, at [3]float64, radius float64, down bool) (out []*player) {
 	area := combat.Area{Form: combat.Circle, At: at, Radius: radius}
 	for _, o := range s.players {
-		if o.here && o.in == in && (down || !o.down) && area.Inside(o.pos, physics.HalfWidth) {
+		if o.here && o.in == in && (down || !o.down) && s.inside(o.in, area, o.pos, physics.HalfWidth) {
 			out = append(out, o)
 		}
 	}
@@ -166,7 +166,7 @@ func (s *Server) bellDoors() {
 		}
 		area := combat.Area{Form: combat.Circle, At: d.at, Radius: d.def.Radius}
 		for _, t := range s.things {
-			if t.steady() || s.now < d.again[t] || !s.mayHurt(d.by, t, s.now) || !area.Inside(t.pos, 0) {
+			if t.steady() || s.now < d.again[t] || !s.mayHurt(d.by, t, s.now) || !s.inside(t.in, area, t.pos, 0) {
 				continue
 			}
 			d.again[t] = s.now + d.def.Every

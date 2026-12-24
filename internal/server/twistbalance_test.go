@@ -169,7 +169,7 @@ func (s *twistRing) score(f progress.Type, tw progress.Twists, place int, how tw
 		if place > 0 && s.now >= ready {
 			k := w.Pick(place)
 			yaw, point := s.twistAim(p, ks, k)
-			s.Handle(p.number, proto.Strike{Skill: place, Yaw: yaw, Point: point})
+			s.robotStrikes(p.number, proto.Strike{Skill: place, Yaw: yaw, Point: point})
 			ready = s.now + k.Wait + 0.5
 		}
 		s.Tick(simStep)

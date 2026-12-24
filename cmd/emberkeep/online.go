@@ -470,6 +470,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 					blocks[i] = c.Block
 				}
 				g.regrow.Cancel(blocks)
+				landChanges.Add(1) // the shapes lie in the crater again
 				if changed := carve.Apply(g.valley, e.Cells); len(changed) > 0 {
 					named, differs = append(named, carve.Chunks(changed)...), true
 				}
@@ -479,6 +480,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			// they are made whole in the world when they have grown.
 			if e.World == g.at.realm {
 				g.regrow.Start(g.valley, e.Blocks, g.now(), g.regrowLight(g.drawn))
+				landChanges.Add(1) // the shapes lie over what grows
 			}
 		case proto.Thing:
 			g.sees(e)
@@ -523,9 +525,9 @@ func (g *game) report(dt float64) {
 	if g.sinceReport += dt; g.sinceReport < reportEvery {
 		return
 	}
-	if pos, yaw, aim := g.player.Pos, g.turned, g.aimYaw(); pos != g.reported || yaw != g.reportedYaw || aim != g.reportedAim {
-		g.tell(proto.Moved{Pos: pos, Yaw: yaw, Aim: aim}) // the aim: the cursor's in fighting mode in third person (#235)
-		g.reported, g.reportedYaw, g.reportedAim, g.sinceReport = pos, yaw, aim, 0
+	if pos, yaw, aim, rise := g.player.Pos, g.turned, g.aimYaw(), g.riseNow(); pos != g.reported || yaw != g.reportedYaw || aim != g.reportedAim || rise != g.reportedRise {
+		g.tell(proto.Moved{Pos: pos, Yaw: yaw, Aim: aim, Rise: rise}) // the aim: the cursor's in fighting mode in third person (#235)
+		g.reported, g.reportedYaw, g.reportedAim, g.reportedRise, g.sinceReport = pos, yaw, aim, rise, 0
 	}
 }
 

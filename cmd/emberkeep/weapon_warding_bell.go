@@ -126,7 +126,7 @@ func bellHoop(at [3]float64, r float64, n int, dashed bool, thick float64, col r
 		}
 		for k := range pieces {
 			from, to := a+wide*float64(k)/float64(pieces), a+wide*float64(k+1)/float64(pieces)
-			rl.DrawCylinderEx(v3(round(at, from, r)), v3(round(at, to, r)), float32(thick), float32(thick), 5, col)
+			bar(v3(round(at, from, r)), v3(round(at, to, r)), float32(thick), float32(thick), 5, col)
 		}
 	}
 }
@@ -136,7 +136,7 @@ func bellHoopArc(at [3]float64, r, from, to, thick float64, col rl.Color) {
 	const n = 20
 	for i := range n {
 		a, b := from+(to-from)*float64(i)/n, from+(to-from)*float64(i+1)/n
-		rl.DrawCylinderEx(v3(round(at, a, r)), v3(round(at, b, r)), float32(thick), float32(thick), 5, col)
+		bar(v3(round(at, a, r)), v3(round(at, b, r)), float32(thick), float32(thick), 5, col)
 	}
 }
 
@@ -148,7 +148,7 @@ func bellBeads(at [3]float64, r, size float64, col rl.Color) {
 		if i%2 == 1 {
 			s *= 0.75
 		}
-		rl.DrawCube(v3(round(at, 2*math.Pi*float64(i)/float64(n), r)), s, s, s, col)
+		rl.DrawCube(standsLow(v3(round(at, 2*math.Pi*float64(i)/float64(n), r))), s, s, s, col)
 	}
 }
 

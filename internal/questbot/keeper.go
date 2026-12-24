@@ -9,6 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -725,8 +726,13 @@ func (k *keeper) fight() {
 		k.yaw = math.Atan2(foe.Pos[2]-k.pos[2], foe.Pos[0]-k.pos[0])
 		k.handle(proto.Moved{Pos: k.pos, Yaw: k.yaw, Aim: k.yaw})
 		// A long draw is a full one; a weapon that is not drawn leaves it.
-		k.ask(proto.Strike{Yaw: k.yaw, Draw: 2000, Point: foe.Pos, Seed: uint32(foe.ID)})
+		k.ask(proto.Strike{Yaw: k.yaw, Draw: 2000, Point: foe.Pos, Target: middle(foe.Pos), Seed: uint32(foe.ID)})
 	}
+}
+
+// middle gives the middle of a body that stands at a place, to aim at.
+func middle(feet [3]float64) [3]float64 {
+	return [3]float64{feet[0], feet[1] + physics.Height/2, feet[2]}
 }
 
 var errNoRoom = errors.New("no room for the robot's house")

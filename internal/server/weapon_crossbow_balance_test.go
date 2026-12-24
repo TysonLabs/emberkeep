@@ -25,23 +25,36 @@ import (
 const xbowBand = 0.15
 
 // xbowBoss gives how long one keeper with a weapon needs for the end boss,
-// or ok false when they do not win.
+// or ok false when they do not win: the mean of a few places to stand.
 func xbowBoss(t *testing.T, f progress.Type, l loadout, limit float64) (seconds float64, ok bool) {
 	t.Helper()
+	ok = true
+	for _, turn := range bossPlaces {
+		took, won := xbowBossFrom(t, turn, f, l, limit)
+		seconds, ok = seconds+took/float64(len(bossPlaces)), ok && won
+	}
+	return seconds, ok
+}
+
+func xbowBossFrom(t *testing.T, turn float64, f progress.Type, l loadout, limit float64) (seconds float64, ok bool) {
+	t.Helper()
 	if f != progress.Crossbow {
-		r := fightBoss(t, crew(1, l), []progress.Type{f}, false, limit)
+		r := fightBossFrom(t, turn, crew(1, l), []progress.Type{f}, false, limit)
 		return r.seconds, r.won
 	}
 	s, who := partyOfN(t, 1, Config{OpenEnd: true, SkipTo: 99})
 	p := s.at(who[0])
 	p.char.Hand, p.char.Level = f, l.keeper
 	p.char.Weapons[f].Unlocked, p.char.Weapons[f].Level = true, l.weapon
+	// The four that harm the most, as slingBars: with the first four on the bar
+	// it would go without its mastery, and the Bow has its own on its first.
+	p.char.Loadout[f] = [progress.BarSlots]uint8{1, 4, 6, 8}
 	if l.damage > 0 {
 		p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.LineOf(f), Damage: l.damage})
 		p.kit.Worn[gear.Weapon] = 9000
 	}
 	s.levelHealth(p)
-	k := &simKeeper{who: who[0], p: p, f: f, angle: -math.Pi / 2, from: -1}
+	k := &simKeeper{who: who[0], p: p, f: f, angle: -math.Pi/2 + turn, from: -1}
 	r := goDungeon(t, s, who[0], garden)
 	pass(s, dungeonBanner+sparCue+0.1)
 	bf := r.delve.boss
@@ -54,7 +67,7 @@ func xbowBoss(t *testing.T, f progress.Type, l loadout, limit float64) (seconds 
 		if s.now >= k.busy && s.now >= k.ready[4] && l.weapon >= wind.Level {
 			// They wind three clicks, and it goes by itself.
 			before := len(p.blows)
-			s.Handle(k.who, proto.Strike{Skill: 4, Yaw: p.yaw})
+			s.robotStrikes(k.who, proto.Strike{Skill: 4, Yaw: p.yaw})
 			if len(p.blows) > before {
 				k.ready[4] = s.now + wind.Wait
 				k.busy = s.now + (wind.Act.HitTime()+wind.Held.Most+windUpRest)/kidPace
@@ -156,7 +169,7 @@ func (s *twistRing) xbowScore(tw progress.Twists, place int, how twistFight, see
 		if place > 0 && s.now >= ready {
 			k := w.Pick(place)
 			yaw, point := s.twistAim(p, ks, k)
-			s.Handle(p.number, proto.Strike{Skill: place, Yaw: yaw, Point: point})
+			s.robotStrikes(p.number, proto.Strike{Skill: place, Yaw: yaw, Point: point})
 			ready = s.now + k.Wait + 0.5
 		}
 		lay := len(s.parts.pickups)

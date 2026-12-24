@@ -84,10 +84,17 @@ func (d *director) hush() {
 // It asks the bubble's own time and not the mixer, so a sound that hangs
 // holds nothing.
 func (d *director) stillSays(g *game, b *questBubble) bool {
-	if d == nil || d.voice.h == 0 {
-		return false
-	}
-	return d.voice.line == b.recording(g) && b.age < d.voice.ends+voiceRest
+	return d != nil && d.voice.h != 0 && d.says(b.recording(g), b.age)
+}
+
+// stillHints says the same of Pip's hint in the tracker.
+func (d *director) stillHints(g *game) bool {
+	t := &g.quests.tracked
+	return d != nil && d.voice.h != 0 && d.says(spokenLine{"pip", t.hintVoice}, t.hintAge)
+}
+
+func (d *director) says(l spokenLine, age float64) bool {
+	return d.voice.line == l && age < d.voice.ends+voiceRest
 }
 
 // mouth gives where a speaker is heard from.
@@ -110,6 +117,9 @@ func bubbleLine(g *game) (spokenLine, float64) {
 	}
 	if g.inMenu() || bubbleNow(g) == "" {
 		return spokenLine{}, 0
+	}
+	if !bubbleShows(g) { // it is Pip's hint, in the tracker
+		return spokenLine{"pip", g.quests.tracked.hintVoice}, g.quests.tracked.hintAge
 	}
 	b := &g.quests.bubbles[0]
 	return b.recording(g), b.age

@@ -48,6 +48,8 @@ type questTold struct {
 	// calmIn is how long until the keeper has been unhurt long enough for a
 	// talk.
 	calmIn float64
+	// spaceKept says Space is still down from a talk (keepSpace).
+	spaceKept bool
 
 	// done is the objective that was just done, shown with its tick for
 	// doneLeft seconds more, before the next one.
@@ -63,16 +65,17 @@ type questTold struct {
 	ring  goldRing        // of a step everybody sees (quest_told.go)
 	lasts map[string]bool // the sounds that are heard for good since one
 
-	log    questLog
-	trail  questTrail
-	people questPeople // quest_people.go
-	age    float64     // seconds, for what moves by itself
-	keyed  questKeyed  // quest_keys.go
-	moved  questMoved  // quest_props_move.go
-	bounce bounced     // quest_roofs.go
-	newts  questNewts  // quest_newts.go
-	thread questThread // quest_thread.go
-	march  march       // quest_march.go
+	log     questLog
+	trail   questTrail
+	tracked questTracked // quest_tracker.go
+	people  questPeople  // quest_people.go
+	age     float64      // seconds, for what moves by itself
+	keyed   questKeyed   // quest_keys.go
+	moved   questMoved   // quest_props_move.go
+	bounce  bounced      // quest_roofs.go
+	newts   questNewts   // quest_newts.go
+	thread  questThread  // quest_thread.go
+	march   march        // quest_march.go
 
 	film     worldFilm    // quest_film.go
 	stands   []foundStand // and when they are looked for again
@@ -181,6 +184,7 @@ func (g *game) learnJournal(j quest.Journal) {
 	same := had && has && was.quest == now.quest && was.step == now.step
 	if !same {
 		q.stepAge, q.shown = 0, false
+		q.tracked.hint, q.tracked.hintVoice, q.tracked.hintFor = "", "", 0 // it was of the other step
 	}
 	if first || !had {
 		return
@@ -200,7 +204,7 @@ func (g *game) learnJournal(j quest.Journal) {
 	if e, _ := j.Quest(was.quest.ID); e.Done || e.Step != was.step.ID && old.Following == j.Following {
 		was.count = was.of
 		q.done, q.doneLeft = was, questTickTime
-		q.bubbles = nil // hints of a step that is over
+		q.bubbles = nil // of a step that is over
 	}
 }
 
@@ -287,17 +291,10 @@ func (g *game) questHears(e proto.Event) bool {
 func (g *game) questNote(e proto.QuestNote) {
 	q := &g.quests
 	who := q.friendName(g, e.Who)
-	name := ""
 	book := g.questBook().Quest(e.Quest)
-	if book != nil {
-		name = book.Name
-	}
-	toast := func(words, hint string) {
-		g.gear.toasts = append(g.gear.toasts, toast{kind: toastBounty, words: words, hint: hint})
-	}
 	switch e.Note {
 	case proto.NoteQuestTaken:
-		toast("New quest!", name)
+		g.addNews(book, "New quest!")
 	case proto.NoteQuestCounted:
 		if j, ok := q.journal.Quest(e.Quest); ok && !j.Done && j.Step == e.Step && e.Count != j.Count {
 			j.Count = e.Count
@@ -313,7 +310,7 @@ func (g *game) questNote(e proto.QuestNote) {
 		q.moved.shake(questThing{e.Quest, e.Prop, e.Spot}, q.age)
 		g.say(g.againWords(e))
 	case proto.NoteQuestJoined:
-		toast(who+" is on this quest too!", name)
+		g.addNews(book, who+" is on it too!")
 	case proto.NoteQuestNudge, proto.NoteQuestShow:
 		o, ok := g.objective()
 		if !ok || o.quest.ID != e.Quest || o.step.ID != e.Step {
@@ -323,7 +320,7 @@ func (g *game) questNote(e proto.QuestNote) {
 		if e.Note == proto.NoteQuestShow {
 			hint, q.shown = o.step.Hints.Show, true
 		}
-		q.bubbles = append(q.bubbles, questBubble{who: "pip", lines: []string{hint}, voice: o.quest.HintID(o.step.ID, e.Note == proto.NoteQuestShow)})
+		g.giveHint(hint, o.quest.HintID(o.step.ID, e.Note == proto.NoteQuestShow))
 	}
 	// NoteQuestStep and NoteQuestDone show as the journal and the
 	// QuestReward that come with them.
@@ -350,6 +347,7 @@ func (g *game) passQuests(dt float64) {
 	g.passTalk(dt)
 	g.passPeople(dt)
 	g.passTrail(dt)
+	g.passTracker(dt)
 	g.passThings(dt)
 	g.castGrows(dt)
 	g.passFinale(dt) // quest_table.go
@@ -371,6 +369,7 @@ func (g *game) questModal() bool { return g.talkOpen() || g.rewardOpen() }
 // questKey is what the keys asked of a talk or of the end of a quest.
 type questKey struct {
 	next, more bool
+	space      bool // next was Space, which was a jump until just now
 	hold       bool // take the new weapon in hand
 	answer     int  // 1 to 6, 0 for none
 }
@@ -381,10 +380,21 @@ func (g *game) pressQuest(k questKey) {
 	case g.talkOpen():
 		g.pressTalk(k)
 	case g.rewardOpen() && k.next:
+		if k.space && g.quests.rewardPage == 0 && g.quests.rewardAge < spaceGrace {
+			return // it was to be a jump
+		}
 		g.closeReward()
 	case g.rewardOpen() && k.hold:
 		g.holdReward()
 	}
+}
+
+// keepSpace keeps Space from the body for as long as it is held after it was
+// down in a talk or at the end of a quest: the press that ended the talk is
+// not also a jump, a way up in the air or a stroke in the water. It is asked
+// each frame, before the keys are read.
+func (g *game) keepSpace(down bool) {
+	g.quests.spaceKept = down && (g.quests.spaceKept || g.questModal())
 }
 
 // questBack is Esc in a talk or at the end of a quest.
@@ -441,7 +451,7 @@ const (
 	questHigh       = 4.0 // up or down
 )
 
-// questHere is what the Tab prompt offers for a quest: its words, and what
+// questHere is what the prompt offers for a quest: its words, and what
 // it asks the server.
 type questHere struct {
 	word string
@@ -504,6 +514,8 @@ func (g *game) questHere() (questHere, bool) {
 		}
 		if give := g.gives(who); give != nil {
 			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
+		} else if mine := g.untracked(who); mine != nil {
+			offer(c.At, reach, "Help "+g.castName(who), proto.QuestAct{Act: proto.QuestFollow, Quest: mine.ID}) // it is tracked again
 		}
 	}
 	if math.IsInf(best, 1) {

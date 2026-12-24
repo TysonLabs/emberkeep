@@ -38,8 +38,13 @@ type Habitat string
 const (
 	// Meadow is open grass with no tree over it.
 	Meadow Habitat = "meadow"
+	// WoodsEdge is open grass with a tree a few blocks away.
+	WoodsEdge Habitat = "woods_edge"
 	// Woods is grass under the crown of a tree.
 	Woods Habitat = "woods"
+	// Hearthside is any ground of the land by a player's hearth, sand and
+	// rock too (Tuning.HearthBlocks).
+	Hearthside Habitat = "hearthside"
 	// Shore is dry grass or sand with water a few blocks away.
 	Shore Habitat = "shore"
 	// Water is a pond or a lake at least 2 blocks deep.
@@ -52,7 +57,7 @@ const (
 	Sky Habitat = "sky"
 )
 
-var habitats = []Habitat{Meadow, Woods, Shore, Water, Perch, Sky}
+var habitats = []Habitat{Meadow, Woods, WoodsEdge, Hearthside, Shore, Water, Perch, Sky}
 
 // Move is how an animal gets about.
 type Move string
@@ -74,12 +79,14 @@ const (
 	Day   When = "day"
 	Night When = "night"
 	Any   When = "any"
+	// ByHours is an animal that keeps its own hours: Kind.Hours says when.
+	ByHours When = "hours"
 )
 
 // Out says whether an animal of this time is out by day (night false) or
-// by night.
+// by night. One that keeps its own hours is asked by Kind.Share.
 func (w When) Out(night bool) bool {
-	return w == Any || (w == Night) == night
+	return w == Any || w == Night && night || w == Day && !night
 }
 
 // The roles a part of a figure can have. The drawing moves each part by
@@ -93,9 +100,15 @@ const (
 	RoleWingLeft  = "wing_left"
 	RoleWingRight = "wing_right"
 	RoleTail      = "tail"
+	// RoleTailTip is the far half of a long tail: it bends further than
+	// the tail it is on.
+	RoleTailTip = "tail_tip"
+	// RoleBall is the whole animal rolled up. It is drawn only while the
+	// animal curls.
+	RoleBall = "ball"
 )
 
-var roles = []string{RoleBody, RoleHead, RoleLegFront, RoleLegBack, RoleWingLeft, RoleWingRight, RoleTail}
+var roles = []string{RoleBody, RoleHead, RoleLegFront, RoleLegBack, RoleWingLeft, RoleWingRight, RoleTail, RoleTailTip, RoleBall}
 
 // Tint is the colour name a slab uses for the animal's own colour: one of
 // its kind's tints, chosen for each animal.
@@ -123,7 +136,10 @@ type Tuning struct {
 	// how likely one does each time.
 	FlockEveryS float64 `json:"flock_every_s"`
 	FlockChance float64 `json:"flock_chance"`
-	Kinds       []Kind  `json:"kinds"`
+	// HearthBlocks is how near a player's hearth a cell of land is by it
+	// (Kind.GroupsByHearth).
+	HearthBlocks float64 `json:"hearth_blocks"`
+	Kinds        []Kind  `json:"kinds"`
 }
 
 // Kind is one kind of animal.
@@ -137,14 +153,19 @@ type Kind struct {
 	// in every biome until they are.
 	Biomes []string `json:"biomes"`
 	When   When     `json:"when"`
+	// Hours are when a kind whose When is ByHours is out.
+	Hours []Hours `json:"hours,omitempty"`
 	// GroupsPerCell is the chance that a cell of land holds a group of it,
 	// where the cell has its habitat. A group is GroupMin to GroupMax
 	// animals, within SpreadBlocks of each other.
 	GroupsPerCell float64 `json:"groups_per_cell"`
-	GroupMin      int     `json:"group_min"`
-	GroupMax      int     `json:"group_max"`
-	SpreadBlocks  float64 `json:"spread_blocks"`
-	Move          Move    `json:"move"`
+	// GroupsByHearth is that chance in a cell by a player's hearth, where
+	// it is the greater. 0: a hearth makes no difference.
+	GroupsByHearth float64 `json:"groups_per_cell_by_hearth,omitempty"`
+	GroupMin       int     `json:"group_min"`
+	GroupMax       int     `json:"group_max"`
+	SpreadBlocks   float64 `json:"spread_blocks"`
+	Move           Move    `json:"move"`
 	// It goes about at SpeedBlocksS, and flees at FleeSpeedBlocksS.
 	SpeedBlocksS     float64 `json:"speed_blocks_s"`
 	FleeSpeedBlocksS float64 `json:"flee_speed_blocks_s"`
@@ -153,6 +174,14 @@ type Kind struct {
 	// ShyBlocks. 0 for both: it does not flee.
 	ShyBlocks  float64 `json:"shy_blocks"`
 	WaryBlocks float64 `json:"wary_blocks"`
+	// Fright is what a frightened one does: FleeAway, as most do, or CurlUp.
+	Fright Fright `json:"fright,omitempty"`
+	// Habits are what one on the ground may do each time it stops, instead
+	// of grazing.
+	Habits []Habit `json:"habits,omitempty"`
+	// Row, for a kind that walks in a row: the first of a group is grown
+	// up and the others are its young, one behind the other.
+	Row *Row `json:"row,omitempty"`
 	// WanderBlocks is how far from where it was placed it goes about.
 	WanderBlocks float64 `json:"wander_blocks"`
 	// HeightBlocks is the lowest and highest it flies or drifts above the
@@ -167,6 +196,72 @@ type Kind struct {
 	// the slabs coloured "tint" take one of them.
 	Tints  []string `json:"tints"`
 	Figure []Part   `json:"figure"`
+}
+
+// Hours is a part of the land's day, on its clock of 24 hours. To may be
+// less than From: the hours over midnight.
+type Hours struct {
+	From float64 `json:"from"`
+	To   float64 `json:"to"`
+	// Share is how many of the kind's groups are out then, from 0 to 1.
+	Share float64 `json:"share"`
+}
+
+// Fright is what an animal on the ground does when a keeper frightens it.
+type Fright string
+
+const (
+	FleeAway Fright = "flee" // it runs away
+	// CurlUp: it rolls up and waits, peeks out, and goes on, though the
+	// keeper stays. Only one who runs makes it curl again at once.
+	CurlUp Fright = "curl"
+)
+
+// The habits.
+const (
+	Sit    = "sit"    // sits with its tail round its feet, and looks about or at a keeper
+	Pounce = "pounce" // creeps, and leaps on nothing in the grass
+	Sniff  = "sniff"  // its nose goes along the ground from side to side
+)
+
+// Habit is something an animal on the ground does, and how often: its share
+// of the times it stops.
+type Habit struct {
+	Do    string  `json:"do"`
+	Share float64 `json:"share"`
+}
+
+// Row is how the young of a kind follow.
+type Row struct {
+	GapBlocks float64 `json:"gap_blocks"` // from one to the next
+	Size      float64 `json:"size"`       // of a young one: 1 is grown up
+}
+
+// Share is how many of the kind's groups are out at an hour, from 0 to 1.
+func (k *Kind) Share(hour float64, night bool) float64 {
+	if k.When != ByHours {
+		if k.When.Out(night) {
+			return 1
+		}
+		return 0
+	}
+	most := 0.0
+	for _, h := range k.Hours {
+		if h.From <= h.To && hour >= h.From && hour < h.To || h.From > h.To && (hour >= h.From || hour < h.To) {
+			most = max(most, h.Share)
+		}
+	}
+	return most
+}
+
+// habit says whether the kind has a habit.
+func (k *Kind) habit(do string) bool {
+	for _, h := range k.Habits {
+		if h.Do == do {
+			return true
+		}
+	}
+	return false
 }
 
 // Has says whether the kind lives in a habitat.
@@ -198,7 +293,10 @@ type Part struct {
 	// Joint is the point it turns about, in voxels of 1/16 block from the
 	// figure's middle at the ground: x forwards, y up, z to its right.
 	Joint [3]float64 `json:"joint"`
-	Slabs []Slab     `json:"slabs"`
+	// Opposite, for a leg: it swings against the others of its role, so a
+	// figure whose left and right legs are parts of their own trots.
+	Opposite bool   `json:"opposite,omitempty"`
+	Slabs    []Slab `json:"slabs"`
 }
 
 // Slab is a box of voxels: both corners are included.
@@ -262,6 +360,8 @@ func (t *Tuning) check() error {
 		return fmt.Errorf("flock_every_s %g: want 5 to 3600", t.FlockEveryS)
 	case !between(t.FlockChance, 0, 1):
 		return fmt.Errorf("flock_chance %g: want 0 to 1", t.FlockChance)
+	case !between(t.HearthBlocks, 0, 96):
+		return fmt.Errorf("hearth_blocks %g: want 0 to 96", t.HearthBlocks)
 	case len(t.Kinds) == 0:
 		return fmt.Errorf("kinds: none")
 	}
@@ -285,8 +385,12 @@ func (k *Kind) check() error {
 		return fmt.Errorf("an id and a name are needed")
 	case len(k.Habitats) == 0:
 		return fmt.Errorf("habitats: none")
-	case k.When != Day && k.When != Night && k.When != Any:
-		return fmt.Errorf("when %q: want day, night or any", k.When)
+	case k.When != Day && k.When != Night && k.When != Any && k.When != ByHours:
+		return fmt.Errorf("when %q: want day, night, any or hours", k.When)
+	case (k.When == ByHours) != (len(k.Hours) > 0):
+		return fmt.Errorf("hours: give them for a kind whose when is \"hours\", and for no other")
+	case !between(k.GroupsByHearth, 0, 1):
+		return fmt.Errorf("groups_per_cell_by_hearth %g: want 0 to 1", k.GroupsByHearth)
 	case !between(k.GroupsPerCell, 0, 1):
 		return fmt.Errorf("groups_per_cell %g: want 0 to 1", k.GroupsPerCell)
 	case k.GroupMin < 1 || k.GroupMax < k.GroupMin || k.GroupMax > 12:
@@ -327,6 +431,9 @@ func (k *Kind) check() error {
 		if (h == Water) != (k.Move == Swim) {
 			return fmt.Errorf("habitat %q with move %q: the water is for swimming animals, and swimming animals live only there", h, k.Move)
 		}
+	}
+	if err := k.checkHabits(); err != nil {
+		return err
 	}
 	for _, b := range k.Biomes {
 		if b == "" {
@@ -376,6 +483,45 @@ func (k *Kind) check() error {
 	}
 	if bodies != 1 {
 		return fmt.Errorf("figure: %d parts are the body: want one", bodies)
+	}
+	return nil
+}
+
+// checkHabits checks the hours of a kind and what it does on the ground.
+func (k *Kind) checkHabits() error {
+	for i, h := range k.Hours {
+		if !between(h.From, 0, 24) || !between(h.To, 0, 24) || h.From == h.To || !between(h.Share, 0, 1) {
+			return fmt.Errorf("hours[%d]: from %g to %g, share %g: want hours of 0 to 24 that are not the same, and a share of 0 to 1", i+1, h.From, h.To, h.Share)
+		}
+	}
+	ground := k.Move == Hop || k.Move == Run
+	switch {
+	case k.Fright != "" && k.Fright != FleeAway && k.Fright != CurlUp:
+		return fmt.Errorf("fright %q: want flee or curl", k.Fright)
+	case (k.Fright == CurlUp || len(k.Habits) > 0 || k.Row != nil) && !ground:
+		return fmt.Errorf("move %q: fright \"curl\", habits and a row are for animals that hop or run", k.Move)
+	case k.Row != nil && (!between(k.Row.GapBlocks, 0.2, 4) || !between(k.Row.Size, 0.25, 1)):
+		return fmt.Errorf("row: gap_blocks %g and size %g: want 0.2 to 4 and 0.25 to 1", k.Row.GapBlocks, k.Row.Size)
+	}
+	all := 0.0
+	for i, h := range k.Habits {
+		if h.Do != Sit && h.Do != Pounce && h.Do != Sniff {
+			return fmt.Errorf("habits[%d]: do %q: want sit, pounce or sniff", i+1, h.Do)
+		}
+		if !between(h.Share, 0, 1) {
+			return fmt.Errorf("habits[%d] (%s): share %g: want 0 to 1", i+1, h.Do, h.Share)
+		}
+		all += h.Share
+	}
+	if all > 1 {
+		return fmt.Errorf("habits: their shares make %g: want at most 1", all)
+	}
+	ball := false
+	for _, p := range k.Figure {
+		ball = ball || p.Role == RoleBall
+	}
+	if ball != (k.Fright == CurlUp) {
+		return fmt.Errorf("figure: a part \"ball\" goes with fright \"curl\", and that needs one")
 	}
 	return nil
 }

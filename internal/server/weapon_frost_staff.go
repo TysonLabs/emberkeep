@@ -59,7 +59,7 @@ func (s *Server) stampOverdue(p *player, b blow) bool {
 	area := combat.Area{Form: combat.Circle, At: b.point, Radius: sp.Radius}
 	var near []*thing
 	for _, t := range s.things {
-		if t.brain != nil && s.mayHurt(p, t, b.lands) && area.Inside(t.pos, t.girth) {
+		if t.brain != nil && s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) {
 			near = append(near, t)
 		}
 	}
@@ -125,7 +125,7 @@ func (s *Server) shatter(u *overdue) {
 		s.showArea(u.in, u.by, u.family, u.n, twistLook(u.skill), a, u.until, u.until+burstShown)
 	}
 	for _, t := range slices.Clone(s.things) {
-		hit := slices.ContainsFunc(areas, func(a combat.Area) bool { return a.Inside(t.pos, t.girth) })
+		hit := slices.ContainsFunc(areas, func(a combat.Area) bool { return s.inside(t.in, a, t.pos, t.girth) })
 		if hit && s.mayHurt(u.by, t, u.until) && s.hurtBy(u.by, t, u.skill.Harm, u.until, proto.CauseSpot) {
 			s.defeat(t, u.until)
 		}
@@ -179,7 +179,7 @@ func (s *Server) tickRamps() {
 				w.went = s.now
 			}
 			w.along = along
-			if w.jumped || along < g.skill.Spot.Strip.Length-rampLong || s.now-w.went > stillGoing || !g.area().Inside(p.pos, physics.HalfWidth) {
+			if w.jumped || along < g.skill.Spot.Strip.Length-rampLong || s.now-w.went > stillGoing || !s.inside(p.in, g.area(), p.pos, physics.HalfWidth) {
 				continue
 			}
 			w.jumped = true
@@ -369,7 +369,7 @@ func (s *Server) shakeGlobe(p *player, b blow) bool {
 		}
 		s.showArea(g.in, p, b.family, b.n, twistLook(b.skill), g.area(), b.lands, b.lands+shakeShown)
 		for _, t := range s.things {
-			if t.brain != nil && s.mayHurt(p, t, b.lands) && g.area().Inside(t.pos, t.girth) {
+			if t.brain != nil && s.mayHurt(p, t, b.lands) && s.inside(t.in, g.area(), t.pos, t.girth) {
 				s.toss(t, d.Toss, b.lands)
 			}
 		}
@@ -408,7 +408,7 @@ func (s *Server) tickGlobes() {
 			if n == d.Carries {
 				break
 			}
-			if t.brain != nil && !t.steady() && s.mayHurt(g.by, t, s.now) && area.Inside(t.pos, t.girth) {
+			if t.brain != nil && !t.steady() && s.mayHurt(g.by, t, s.now) && s.inside(t.in, area, t.pos, t.girth) {
 				n++
 				s.shift(t, [3]float64{t.pos[0] + g.at[0] - was[0], t.pos[1], t.pos[2] + g.at[2] - was[2]})
 			}

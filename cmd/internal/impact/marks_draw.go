@@ -510,6 +510,9 @@ func (e *Effects) drawMarks(f *Frames) {
 			if e.Surface != nil {
 				y, _ = e.Surface(c.x, r.y, c.z) // down in the crater
 			}
+			if on := e.ground([3]float64{r.x, r.y, r.z}, 8); on != nil {
+				y = r.y + on.Rise(c.x, c.z, r.y) // and up the hill (#506)
+			}
 			y += float64(decalLift) + e.LiftAt(c.x, c.z)
 			flatTurned(t, c.x, y, c.z, c.size, c.size, c.turn, rl.NewColor(255, 255, 255, a))
 		}
@@ -524,10 +527,12 @@ func (e *Effects) drawMarks(f *Frames) {
 		}
 		y := s.from[1] + float64(decalLift)*1.5
 		turn := math.Atan2(s.dirZ, s.dirX)
+		on := e.ground(s.from, 16)
+		high := func(x, z float64) float64 { return y + on.Rise(x, z, s.from[1]) } // #506
 		// Each part fades on its own clock, from when it was laid.
 		s.pieces(func(from, to, share float64) {
 			mid := (from + to) / 2
-			flatTurned(rl.Texture2D{}, s.from[0]+s.dirX*mid, y, s.from[2]+s.dirZ*mid, to-from, sc.WidthBlocks, turn, WithShare(base, sc.Opacity*share))
+			flatTurned(rl.Texture2D{}, s.from[0]+s.dirX*mid, high(s.from[0]+s.dirX*mid, s.from[2]+s.dirZ*mid), s.from[2]+s.dirZ*mid, to-from, sc.WidthBlocks, turn, WithShare(base, sc.Opacity*share))
 		})
 		for _, sp := range s.speckles {
 			along := sp[0] * s.length
@@ -543,7 +548,7 @@ func (e *Effects) drawMarks(f *Frames) {
 			sc2 := speckleColour(s, sp[0])
 			sc2.A = uint8(math.Round(255 * share))
 			w := sc.SpeckleBlocks * sp[2]
-			flatTurned(rl.Texture2D{}, x, y+0.002, z, w, w, turn, sc2)
+			flatTurned(rl.Texture2D{}, x, high(x, z)+0.002, z, w, w, turn, sc2)
 		}
 	}
 }

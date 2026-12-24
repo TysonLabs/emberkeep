@@ -95,7 +95,7 @@ func (k *keeper) cover(h *quest.Hit) {
 	}
 	k.yaw = math.Atan2(foe.Pos[2]-k.pos[2], foe.Pos[0]-k.pos[0])
 	k.handle(proto.Moved{Pos: k.pos, Yaw: k.yaw, Aim: k.yaw})
-	s := proto.Strike{Yaw: k.yaw, Point: foe.Pos, Seed: uint32(foe.ID)}
+	s := proto.Strike{Yaw: k.yaw, Point: foe.Pos, Target: middle(foe.Pos), Seed: uint32(foe.ID)}
 	if h.Skill != nil {
 		s.Skill = *h.Skill
 	}

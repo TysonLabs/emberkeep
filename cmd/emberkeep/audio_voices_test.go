@@ -135,6 +135,33 @@ func TestASmallBubbleWaitsForItsLine(t *testing.T) {
 	}
 }
 
+// Pip's hint is in the tracker and not in a bubble: it is heard once, and
+// stays until it was said.
+func TestAHintInTheTrackerIsHeard(t *testing.T) {
+	g := keeperOnTheLand(t)
+	h, frame := listening(t, g)
+	g.quests.bubbles = nil
+	g.giveHint("Hop!", "small_fire-army-nudge")
+	g.quests.tracked.hintFor = 1
+	s := 0.0
+	for g.quests.tracked.hint != "" && s < 30 {
+		g.passTracker(1.0 / 60)
+		frame(1.0 / 60)
+		s += 1.0 / 60
+	}
+	if got := h.said(); !slices.Equal(got, []string{"small_fire-army-nudge"}) {
+		t.Errorf("%v was said, want the hint once", got)
+	}
+	if s < 6 || s > 7 { // the test's lines last 6 seconds
+		t.Errorf("it shows for %v s, and its line lasts 6", s)
+	}
+	g.giveHint("Hop!", "small_fire-army-nudge")
+	frame(1.0 / 60)
+	if got := h.said(); len(got) != 1 {
+		t.Errorf("given again, %v was said", got)
+	}
+}
+
 // A speaker is heard from where they stand, and as if beside the keeper when
 // they are far off or not there.
 func TestASpeakerIsHeardFromWhereTheyStand(t *testing.T) {

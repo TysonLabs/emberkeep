@@ -10,6 +10,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -65,6 +66,10 @@ type Effects struct {
 	// at y, and whether the ground is carved there: a slam's crack ring
 	// lies in its crater and stays as long as the crater (#203).
 	Surface func(x, y, z float64) (top float64, carved bool)
+	// Lay, if set, gives the ground within reach of a place, or nil where
+	// it is flat at the place's own height (#506): what lies on the ground
+	// follows its slopes and steps.
+	Lay func(at [3]float64, reach float64) *footing.Patch
 	// Ground, if set, gives the block whose top is under (x, z) near a
 	// height: the colour and the manner of the cubes a skill's hit throws
 	// (#479). Danger, if set, says whether an enemy's telegraph shows
@@ -85,8 +90,8 @@ type Effects struct {
 func (e *Effects) Clone() Effects {
 	c := Effects{
 		flashes: append([]flash(nil), e.flashes...),
-		Surface: e.Surface,
-		Ground:  e.Ground, Danger: e.Danger,
+		Surface: e.Surface, Lay: e.Lay,
+		Ground: e.Ground, Danger: e.Danger,
 		clock: e.clock, gate: flashGate{at: append([]float64(nil), e.gate.at...)}, friendMotes: e.friendMotes,
 		// The marks' own slices are never changed in place, only
 		// replaced, so a copy of the list is a copy of them.
@@ -135,7 +140,7 @@ func (e *Effects) FlashOver(s *Shape, last float64, danger func(x, z float64) bo
 		return
 	}
 	if danger != nil && !tunedEmitters.InTelegraph.GroundFlash {
-		kept := &Shape{Side: s.Side, Colour: s.Colour, Pale: s.Pale}
+		kept := &Shape{Side: s.Side, Colour: s.Colour, Pale: s.Pale, On: s.On}
 		for _, q := range s.Squares {
 			if !danger(float64(q[0]+s.Side/2), float64(q[2]+s.Side/2)) {
 				kept.Squares = append(kept.Squares, q)
@@ -274,7 +279,7 @@ func (e *Effects) DrawFlashes() {
 		c := WithShare(flashColour, flashShare*fl.share*(1-fl.age/fl.last))
 		for _, q := range fl.shape.Squares {
 			lift := float32(e.LiftAt(float64(q[0]+fl.shape.Side/2), float64(q[2]+fl.shape.Side/2)))
-			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+flashLift+lift, c)
+			fl.shape.flat([4]float32{q[0], q[2], q[0] + fl.shape.Side, q[2] + fl.shape.Side}, q[1], flashLift+lift, c)
 		}
 	}
 }
@@ -307,4 +312,13 @@ func textureOf(img *image.NRGBA) rl.Texture2D {
 	}
 	im := rl.NewImage(pix, int32(b.Dx()), int32(b.Dy()), 1, rl.UncompressedR8g8b8a8)
 	return rl.LoadTextureFromImage(im) // the bytes are Go's: nothing to unload
+}
+
+// ground gives the ground within reach of a place, or nil for flat ground
+// at its own height.
+func (e *Effects) ground(at [3]float64, reach float64) *footing.Patch {
+	if e.Lay == nil {
+		return nil
+	}
+	return e.Lay(at, reach)
 }

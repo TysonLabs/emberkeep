@@ -413,7 +413,7 @@ func (s *Server) wholeStrike(b *wholeBot, r *run, foe *thing) {
 	if b.press > 0 && s.now >= b.again {
 		n := b.press
 		b.press = 0
-		s.Handle(p.number, proto.Strike{Skill: n, Press: 1, Yaw: yaw, Point: foe.pos})
+		s.robotStrikes(p.number, proto.Strike{Skill: n, Press: 1, Yaw: yaw, Point: foe.pos})
 		if a := w.Pick(n).Again; a != nil {
 			b.busy = s.now + a.Skill.Act.Length()/kidPace
 		}
@@ -433,7 +433,7 @@ func (s *Server) wholeStrike(b *wholeBot, r *run, foe *thing) {
 				continue
 			}
 			before := len(p.blows)
-			s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+			s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 			if len(p.blows) == before {
 				continue
 			}
@@ -456,14 +456,14 @@ func (s *Server) wholeStrike(b *wholeBot, r *run, foe *thing) {
 		if b.step == 0 {
 			b.t0 = s.now
 		}
-		s.Handle(p.number, proto.Strike{Combo: b.step, At: int(f.StepStartMS(b.step)), Yaw: yaw})
+		s.robotStrikes(p.number, proto.Strike{Combo: b.step, At: int(f.StepStartMS(b.step)), Yaw: yaw})
 		if b.step++; b.step < 3 {
 			b.busy = b.t0 + f.StepStartMS(b.step)/1000
 			return
 		}
 		b.step, b.busy = 0, b.t0+pose.Combo.Length()/kidPace
 	case len(w.Steps) > 0:
-		s.Handle(p.number, proto.Strike{Combo: b.step, Yaw: yaw})
+		s.robotStrikes(p.number, proto.Strike{Combo: b.step, Yaw: yaw})
 		k := w.Basic
 		if b.step > 0 {
 			k = w.Steps[b.step-1]
@@ -472,7 +472,7 @@ func (s *Server) wholeStrike(b *wholeBot, r *run, foe *thing) {
 		b.busy = s.now + k.Act.Length()/kidPace
 	case w.Basic.Draw != nil:
 		d := w.Basic.Draw.Full
-		s.Handle(p.number, proto.Strike{Yaw: yaw, Draw: int(d * 1000)})
+		s.robotStrikes(p.number, proto.Strike{Yaw: yaw, Draw: int(d * 1000)})
 		b.busy = s.now + (d+w.Basic.Act.Length()-w.Basic.Act.WindUp)/kidPace
 	default:
 		if b.f == progress.WarDrum {
@@ -480,7 +480,7 @@ func (s *Server) wholeStrike(b *wholeBot, r *run, foe *thing) {
 				return // it waits for the beat
 			}
 		}
-		s.Handle(p.number, proto.Strike{Yaw: yaw})
+		s.robotStrikes(p.number, proto.Strike{Yaw: yaw})
 		b.busy = s.now + w.Basic.Act.Length()/kidPace
 	}
 }

@@ -75,7 +75,7 @@ are in "Codex" in docs/ui.md.
 |---|---|---|
 | `start` | none | The game starts |
 | `hold_weapon` | the weapon: `sword_and_shield`, `bow`, `fire_staff` or `ember_censer` | The player holds it (every game starts holding the sword and shield). It finds the entry of its Twists too |
-| `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough for the "Tab Guide" prompt) |
+| `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough for the "F Hearth" prompt) |
 | `hit_enemy` | `dummy` | The player's own blow lands on it |
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
 | `place_block` | `small_thing`, `mixed_block`, `paint` | The player places any small thing, puts two kinds of block in one, or paints (#459) |

@@ -128,7 +128,7 @@ func (r cleaverRing) score(f progress.Type, tw progress.Twists, bar []int, basic
 					b.Draw = int(d.Full * 1000)
 					rest += d.Full - k.Act.WindUp
 				}
-				s.Handle(p.number, b)
+				s.robotStrikes(p.number, b)
 				ready[n], busy = s.now+k.Wait+0.5, s.now+rest/kidPace
 				if c, ok := combat.Own[combat.CleaverSlide](k); ok {
 					slides, slideUntil, slideYaw, side = c, s.now+c.Seconds, c.Side(yaw, side), -side

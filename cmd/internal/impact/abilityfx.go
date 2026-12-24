@@ -683,6 +683,7 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 		}
 		mid = a.At
 		start = [3]float64{a.At[0] + d*math.Cos(t), a.At[1], a.At[2] + d*math.Sin(t)}
+		start[1] += e.ground(a.At, a.Radius+1).Rise(start[0], start[2], a.At[1]) // #506
 	}
 	start[1] += lift
 	if em.jitter > 0 {

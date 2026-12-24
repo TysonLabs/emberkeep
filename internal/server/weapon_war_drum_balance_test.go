@@ -181,7 +181,7 @@ func (s *twistRing) drumAct(b *drumBot, yaw float64, near *thing) {
 		if sk.Spot != nil && sk.Spot.Friendly() {
 			_, point = s.twistAim(p, s.ks, sk)
 		}
-		s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+		s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 		b.ready[n] = s.now + sk.Wait + 0.5
 		b.busy = s.now + sk.Act.Length()/kidPace + b.slow()
 		if sk.Held != nil {
@@ -200,7 +200,7 @@ func (s *twistRing) drumAct(b *drumBot, yaw float64, near *thing) {
 	if sw := k.Back.Act; sw != nil && p.char.Hand == progress.SwordShield && flat(near.pos, p.pos)-near.girth > 2.5 {
 		return
 	}
-	s.Handle(p.number, proto.Strike{Yaw: yaw})
+	s.robotStrikes(p.number, proto.Strike{Yaw: yaw})
 	b.busy = s.now + max(0.5, k.Basic.Act.Length())/kidPace + b.slow()
 }
 

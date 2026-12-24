@@ -50,7 +50,11 @@ func (b blend) apply(src, dst pixel) pixel {
 }
 
 // inside reports whether a point is in a triangle, either way round.
-func inside(p pt, t [3]pt) bool {
+func inside(p pt, v [3][3]float32) bool {
+	var t [3]pt
+	for i, q := range v {
+		t[i] = pt{float64(q[0]), float64(q[2])}
+	}
 	side := func(a, b pt) float64 { return (b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]) }
 	d1, d2, d3 := side(t[0], t[1]), side(t[1], t[2]), side(t[2], t[0])
 	neg := d1 < 0 || d2 < 0 || d3 < 0

@@ -141,7 +141,7 @@ func (b *fighter) play(s *Server, bots []*fighter) {
 	w := s.held(p)
 	use := func(n int, point [3]float64, yaw float64) {
 		k := w.Skills[n-1]
-		s.Handle(p.number, proto.Strike{Skill: n, Point: point, Yaw: yaw})
+		s.robotStrikes(p.number, proto.Strike{Skill: n, Point: point, Yaw: yaw})
 		b.ready[n] = s.now + k.Wait
 		b.busy = s.now + k.Act.HitTime() + 0.15
 		if k.Turns() > 1 {
@@ -235,13 +235,13 @@ func (b *fighter) play(s *Server, bots []*fighter) {
 		switch {
 		case b.bow && best < 20:
 			draw := combat.Of(progress.Bow).Basic.Draw.Full
-			s.Handle(p.number, proto.Strike{Yaw: aim, Draw: int(draw * 1000)})
+			s.robotStrikes(p.number, proto.Strike{Yaw: aim, Draw: int(draw * 1000)})
 			b.basic = s.now + draw + 0.2
 			if s.now < p.parts.readyUntil {
 				b.basic = s.now + 0.3
 			}
 		case !b.bow && best-near.girth < 2.2:
-			s.Handle(p.number, proto.Strike{Yaw: aim})
+			s.robotStrikes(p.number, proto.Strike{Yaw: aim})
 			b.basic = s.now + combat.SwordAndShield.Basic.Act.HitTime() + 0.25
 		}
 	}

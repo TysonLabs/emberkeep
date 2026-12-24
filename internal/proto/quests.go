@@ -34,7 +34,7 @@ type QuestAct struct {
 // The acts of TalkAct.
 const (
 	TalkStart  = 1 // talk to Who, who is near
-	TalkEnd    = 2 // Talk was read to its end, or skipped
+	TalkEnd    = 2 // Talk was read to its end, or skipped; with no Talk, the pages of Quest's reward were
 	TalkAnswer = 3 // Talk's Choice was given
 )
 

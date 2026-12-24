@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake", "cape"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake", "cape", "tracker"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -201,14 +201,24 @@ func showQuestScreen(g *game, what string) error {
 			}
 		}
 	case "bubble", "hint":
-		note := proto.NoteQuestNudge
-		if what == "bubble" {
+		if what == "bubble" { // a small talk; a hint is in the tracker
 			g.castAt(proto.CastAt{Who: "pip", Shown: true, Awake: true, Pos: ahead(7, 0), Yaw: math.Atan2(-float64(fz), -float64(fx))})
+			q.bubbles = append(q.bubbles, questBubble{who: "pip", lines: []string{"I can smell herbs. Or it is my own foot."}, age: 1})
 		} else {
-			note = proto.NoteQuestShow
+			g.questHears(proto.QuestNote{Note: proto.NoteQuestShow, Quest: "missing_ladle", Step: "herbs"})
 		}
-		g.questHears(proto.QuestNote{Note: note, Quest: "missing_ladle", Step: "herbs"})
-		q.bubbles[0].age = 1
+	case "tracker": // all that can come up at once (quest_tracker.go)
+		demoStep(g, "large_chair", "chair")
+		g.quests.journal = g.quests.journal.With(quest.Entry{ID: "large_chair", Step: "chair", Count: 1, Marks: []string{"giant_seat"}})
+		mark(ahead(16, 0))
+		q := g.questBook().Quest("large_chair")
+		g.giveHint(q.Steps[0].Hints.Nudge, q.HintID(q.Steps[0].ID, false))
+		g.addNews(g.questBook().Quest("slightly_overdue"), "New quest!")
+		g.party.Members = []proto.PartyKeeper{{Who: me, Name: "Ann", Weapon: progress.SwordShield}, {Who: 2, Name: "Bob", Weapon: progress.EmberCenser}, {Who: 3, Name: "Cat", Weapon: progress.Bow}}
+		settle()
+		for range 6 { // the arrow that says "look here" is there
+			g.passTracker(0.1)
+		}
 	case "mark", "prop":
 		mark(ahead(16, 0), ahead(24, 9))
 		if what == "prop" {

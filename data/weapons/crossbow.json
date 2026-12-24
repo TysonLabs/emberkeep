@@ -22,7 +22,7 @@
       {"id": "big_wind_up", "level": 6, "name": "Big Wind-Up", "note": "Hold it for three clicks, then let go!",
         "clip": "crossbow-windup", "self": true, "around": {"radius_blocks": 1.5}, "harm": 0, "wait_s": 12,
         "held": {"most_s": 1.2, "every_s": 0.6, "walk_share": 0.5, "grow_blocks": 0.3, "grow_to_blocks": 2.7},
-        "own": {"wind_up": {"harms": [14, 26, 42], "speed_blocks_s": 34, "range_blocks": 24, "width_blocks": 1.5, "wider_blocks": 0.25, "assist_deg": 14}}},
+        "own": {"wind_up": {"harms": [14, 26, 40], "speed_blocks_s": 34, "range_blocks": 24, "width_blocks": 1.5, "wider_blocks": 0.25, "assist_deg": 14}}},
       {"id": "everything_at_once", "level": 8, "name": "Everything at Once", "note": "Fire the whole cupboard!",
         "clip": "crossbow-cupboard", "harm": 5, "wait_s": 18,
         "spot": {"fan": {"reach_blocks": 10, "arc_deg": 60}, "seconds": 2.2, "every_seconds": 0.2, "heal": 0}}
@@ -32,7 +32,7 @@
         {"id": "washing_line", "skill": "skewer", "name": "Washing Line", "line": "Peg them all out to dry!",
           "change": {"own": {"washing_line": {"seconds": 1.5, "harm": 10}}}},
         {"id": "back_in_stock", "skill": "skewer", "name": "Back in Stock", "line": "Go and get your bolt, and fire it again!",
-          "change": {"harm": 23, "own": {"back_in_stock": {"seconds": 8, "past_blocks": 3}}}}
+          "change": {"harm": 19, "own": {"back_in_stock": {"seconds": 8, "past_blocks": 3}}}}
       ],
       [
         {"id": "tent_pegs", "skill": "pin_down", "name": "Tent Pegs", "line": "One bolt, three pegs. Nobody move!",

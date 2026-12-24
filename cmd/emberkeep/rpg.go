@@ -397,7 +397,7 @@ func stripParts(k *ui.Kit, r ui.Rect, c progress.Character, f progress.Type) (ke
 	return keeper, weapon
 }
 
-// promptStripWide is the widest the Tab prompt is ("Tab Hearth").
+// promptStripWide is the widest the prompt is ("Tab Guide").
 const promptStripWide = 160
 
 // stripWeapon is the weapon pill's words: "Bow · Lv 6".
@@ -421,7 +421,7 @@ func (g *game) stripAt(k *ui.Kit, w, h float32) ui.Rect {
 	}
 	keeper, weapon := stripParts(k, ui.Rect{X: x, Y: y}, c, g.inHand())
 	r := ui.Rect{X: x, Y: y, W: weapon.X + weapon.W + stripPad - keeper.X + stripPad, H: stripTall}
-	// In build mode it sits clear of the Tab prompt in the middle, above it
+	// In build mode it sits clear of the prompt in the middle, above it
 	// when they would meet (promptStripWide is room for the prompt's words).
 	if g.mode != fighting {
 		pr := ui.PromptAbove(fightBandTop(h), promptStripWide, w)

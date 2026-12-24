@@ -80,8 +80,11 @@ func TestAnOldWorldIsNotOpened(t *testing.T) {
 		t.Fatal("an old world was opened")
 	}
 	lines := strings.Split(err.Error(), "\n")
-	if last := lines[len(lines)-1]; !strings.Contains(last, "New world") || !strings.Contains(last, worldFile) {
-		t.Errorf("the last line does not say how to start a new world: %q", last)
+	if last := lines[len(lines)-1]; !strings.Contains(last, "New world") || !strings.Contains(last, "safe") || len(last) > 200 {
+		t.Errorf("the last line does not say, in 200 letters, that the world is safe and how to start a new one: %q", last)
+	}
+	if !strings.Contains(err.Error(), worldFile+".bak out of "+dir) {
+		t.Errorf("a host with no launcher is not told what to move: %q", err)
 	}
 	if data, _ := os.ReadFile(path); !bytes.Equal(data, old.Bytes()) {
 		t.Error("an old world was written over")

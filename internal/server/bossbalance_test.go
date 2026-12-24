@@ -101,6 +101,16 @@ func clock(secs float64) string {
 // else they leave them.
 func fightBoss(t *testing.T, kits []loadout, families []progress.Type, roots bool, limit float64) fightResult {
 	t.Helper()
+	return fightBossFrom(t, 0, kits, families, roots, limit)
+}
+
+// bossPlaces are how far round the boss one keeper starts, in the tests that
+// take the mean of a few fights: one fight alone hangs on where they stand.
+var bossPlaces = []float64{-0.4, 0, 0.4}
+
+// fightBossFrom is fightBoss with everybody so far round the boss.
+func fightBossFrom(t *testing.T, turn float64, kits []loadout, families []progress.Type, roots bool, limit float64) fightResult {
+	t.Helper()
 	s, who := partyOfN(t, len(kits), Config{OpenEnd: true, SkipTo: 99})
 	var ks []*simKeeper
 	for i, w := range who {
@@ -116,7 +126,7 @@ func fightBoss(t *testing.T, kits []loadout, families []progress.Type, roots boo
 		s.levelHealth(p)
 		// Spread round the front of the boss: the way in is to its -z.
 		off := []float64{0, -0.7, 0.7, 1.4}[i]
-		ks = append(ks, &simKeeper{who: w, p: p, f: f, angle: -math.Pi/2 + off, from: -1})
+		ks = append(ks, &simKeeper{who: w, p: p, f: f, angle: -math.Pi/2 + off + turn, from: -1})
 	}
 	r := goDungeon(t, s, who[0], garden)
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -255,7 +265,7 @@ func simStrike(s *Server, k *simKeeper, target *thing) {
 			case sk.Around > 0 && flat(target.pos, p.pos) > sk.Around+target.girth:
 				continue
 			}
-			s.Handle(k.who, proto.Strike{Skill: n, Yaw: yaw, Point: target.pos})
+			s.robotStrikes(k.who, proto.Strike{Skill: n, Yaw: yaw, Point: target.pos})
 			k.ready[n] = s.now + sk.Wait
 			k.busy = s.now + sk.Act.Length()*slow
 			return
@@ -267,7 +277,7 @@ func simStrike(s *Server, k *simKeeper, target *thing) {
 		if k.step == 0 {
 			k.t0 = s.now
 		}
-		s.Handle(k.who, proto.Strike{Skill: 0, Combo: k.step, At: int(f.StepStartMS(k.step)), Yaw: yaw})
+		s.robotStrikes(k.who, proto.Strike{Skill: 0, Combo: k.step, At: int(f.StepStartMS(k.step)), Yaw: yaw})
 		k.step++
 		if k.step < 3 {
 			k.busy = k.t0 + f.StepStartMS(k.step)/1000
@@ -277,10 +287,10 @@ func simStrike(s *Server, k *simKeeper, target *thing) {
 		k.busy = k.t0 + pose.Combo.Length()*slow
 	case w.Basic.Draw != nil: // the Bow: a full draw, then loose
 		d := w.Basic.Draw.Full
-		s.Handle(k.who, proto.Strike{Skill: 0, Yaw: yaw, Draw: int(d * 1000)})
+		s.robotStrikes(k.who, proto.Strike{Skill: 0, Yaw: yaw, Draw: int(d * 1000)})
 		k.busy = s.now + (d+w.Basic.Act.Length()-w.Basic.Act.WindUp)*slow
 	default:
-		s.Handle(k.who, proto.Strike{Skill: 0, Yaw: yaw})
+		s.robotStrikes(k.who, proto.Strike{Skill: 0, Yaw: yaw})
 		k.busy = s.now + w.Basic.Act.Length()*slow
 	}
 }
@@ -390,4 +400,24 @@ func TestBossBalanceTable(t *testing.T) {
 	}
 	t.Logf("a level 9 keeper with a level 1 sword: %v", fightBoss(t, crew(1, swapped), starters[:1], true, 15*60))
 	t.Logf("one levelled keeper and three fresh: %v", fightBoss(t, []loadout{expected, fresh, fresh, fresh}, starters, true, 15*60))
+}
+
+// robotStrikes is a robot's Strike with the reticle on the middle of the foe
+// it faces most nearly, as a player who aims (#505), or level ahead with none.
+func (s *Server) robotStrikes(who int, r proto.Strike) {
+	p := s.players[who-1]
+	from := chest(p.pos)
+	r.Target = along(from, combat.WayTo(r.Yaw, 0), 20)
+	best := math.Inf(1)
+	for _, t := range s.things {
+		if !s.mayHurt(p, t, s.now) {
+			continue
+		}
+		off := math.Abs(math.Remainder(math.Atan2(t.pos[2]-from[2], t.pos[0]-from[0])-r.Yaw, 2*math.Pi))
+		// Of two in one line it is the nearer.
+		if off += flat(t.pos, from) * 1e-6; off < min(best, 20*math.Pi/180) {
+			r.Target, best = chest(t.pos), off
+		}
+	}
+	s.Handle(who, r)
 }

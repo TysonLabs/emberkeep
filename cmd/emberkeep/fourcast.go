@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -99,11 +100,8 @@ func castRoundOf(g *game, casters, n int, ago float64) {
 	now := g.sclock.server(g.now()) - ago
 	sin, cos := math.Sincos(g.turned)
 	at := func(ahead, right float64) [3]float64 {
-		p := [3]float64{g.player.Pos[0] + cos*ahead - sin*right, g.player.Pos[1], g.player.Pos[2] + sin*ahead + cos*right}
-		if top, ok := floorNear(g.valley, int(math.Floor(p[0])), int(math.Floor(p[2])), p[1]); ok && math.Abs(float64(top)-p[1]) < 3 {
-			p[1] = float64(top)
-		}
-		return p
+		p, _ := footing.Put(g.valley, g.player.Pos, g.player.Pos[0]+cos*ahead-sin*right, g.player.Pos[2]+sin*ahead+cos*right)
+		return p // on the ground, as the server puts them
 	}
 	stand := [4][3]float64{g.player.Pos, at(5, -4), at(5, 4), at(8.5, 0)}
 	for k := range casters {

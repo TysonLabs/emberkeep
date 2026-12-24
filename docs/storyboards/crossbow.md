@@ -22,7 +22,7 @@ The basic attack, *Heavy Bolt*, is one shot 1 block wide that flies 24 blocks: h
 | 1 | **Skewer** | "One big bolt goes through the whole line!" | Shot 1.5 wide, flies 32 | Goes through every enemy in the line | 30 each | 8 s | None (`pierce`) |
 | 2 | **Pin Down** (survival) | "Pin its shadow to the floor and it can't come after you!" | Shot 1 wide, flies 20 | The enemy cannot walk for 3 s. A boss walks at half speed | 8 | 10 s | None (`pin_s`) |
 | 4 | **The Other Boot** | "Fire a giant boot and kick it far away!" | Shot 2.5 wide, flies 14 | Pushes the enemy 4 blocks | 22 | 9 s | `knock_blocks` on a shot |
-| 6 | **Big Wind-Up** | "Hold it for three clicks, then let go!" | Shot 1.5 to 2 wide, a little wider with each click, flies 24 | One click each 0.6 s, up to three. You may walk slowly while you wind | 14, 26 or 42 | 12 s | The Bow's draw, on a skill and in three steps |
+| 6 | **Big Wind-Up** | "Hold it for three clicks, then let go!" | Shot 1.5 to 2 wide, a little wider with each click, flies 24 | One click each 0.6 s, up to three. You may walk slowly while you wind | 14, 26 or 40 | 12 s | The Bow's draw, on a skill and in three steps |
 | 8 | **Everything at Once** | "Fire the whole cupboard!" | Sector 10 blocks, 60°, for 2.2 s | Eleven things rain down: spoons, buckets, cushions, one boot | 5 a thing | 18 s | New: a sector that hits over time |
 
 ## Twists and mastery
@@ -30,7 +30,7 @@ The basic attack, *Heavy Bolt*, is one shot 1 block wide that flies 24 blocks: h
 | Level | Pick | What changes | What you see |
 |---|---|---|---|
 | 3 | **Washing Line** | A lace follows the bolt, then snaps tight. Enemies on it hang there for 1.5 s, and take 10 more | Enemies pegged out to dry |
-| 3 | **Back in Stock** | The bolt waits 8 s, at most 3 blocks behind the last enemy it hit. Pick it up and *Skewer* is ready at once. Harm 23 | A shining bolt standing in the ground |
+| 3 | **Back in Stock** | The bolt waits 8 s, at most 3 blocks behind the last enemy it hit. Pick it up and *Skewer* is ready at once. Harm 19 | A shining bolt standing in the ground |
 | 5 | **Tent Pegs** | The bolt splits and pins up to three enemies, for 1.5 s | Three small pegged squares |
 | 5 | **Lost Property** | A crate drops on the pinned enemy, harm 8. It cannot throw while it is inside | A crate with two eyes in it |
 | 7 | **Hop, Hop, Hop** | The boot does not push. It hops three times, on whoever is nearest, harm 11 a hop | Three stomps in a row |
@@ -47,7 +47,7 @@ The basic attack, *Heavy Bolt*, is one shot 1 block wide that flies 24 blocks: h
   so nobody loses what they wound; to put the weapon away does not fire it.
 - The bolt of *Back in Stock* does not wait at the end of its 32 blocks, but close behind the last enemy it hit.
 - The two Twists of each pair are within 10% of each other, over many fights with one enemy, a crowd and throwers. That is where harm 10,
-  23, 11, 30, 42 and the clicks of *All Hands* come from. *All Hands* counts two friends there; alone it is hardly more than the plain
+  19, 11, 30, 42 and the clicks of *All Hands* come from. *All Hands* counts two friends there; alone it is hardly more than the plain
   skill.
 - Every shot shoves its keeper back, from 0.2 blocks (*Pin Down*) to 1.35 (three clicks). It never pushes them over an edge or in the air.
 - **Rocket Boot** (Burning Ground + *The Other Boot*, [mixes.md](mixes.md)): the boot flies 28 blocks and kicks 2.5 blocks up, not back.

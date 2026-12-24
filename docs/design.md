@@ -59,6 +59,10 @@ Game Guide wherever the player is: anywhere on the land, or straight from
 one to the other. Going home returns the player to where they left the
 land. The hearth stays the place a game starts and the Guide's hint.
 
+**F is the action key** (decided by the owner, 24 December 2026, #507): it
+talks, uses, opens and takes what is near, and the prompt names it. Tab is only
+the Game Guide. Flying is a debug tool, not something players do.
+
 **Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
 one all-in-one menu of what there is to do in the game: ideas of what to
 try, Your land, the training grounds, Sparring, the workshop, Blueprints,
@@ -727,8 +731,10 @@ plan of tab targeting with some ground skills.
 - **Enemies fight the same way.** A monster's attack shows its shape on the
   ground first. Reading the shape and stepping out of it is the first
   lesson the game teaches. The dragon's breath is a cone that sweeps.
-- **Soft aim assist.** A basic attack leans towards the enemy nearest the
-  aim, so a new or young player lands hits without exact aim.
+- **Soft aim assist.** A shot goes to the place under the reticule, up,
+  down or level (#505). It leans towards the enemy nearest the reticule's
+  line, so a new or young player lands hits without exact aim. It never
+  leans off an enemy the reticule is on, and never past a wall.
 - **Few skills, big shapes.** Each weapon type has about six skills, and a
   player uses four at a time. Enemy shapes
   are slow and easy to read. This keeps the ground clear and long sessions
@@ -975,7 +981,7 @@ work, not decisions to reopen.
 
 | Rule | Today | |
 |---|---|---|
-| 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`), and reaches a body at its nearest part (`combat.Lands`) | Matches |
+| 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`) of its ground under the body ("Shapes lie on the ground" in [ui.md](ui.md)), and reaches a body at its nearest part (`combat.Lands`) | Matches |
 | 3. Swing (Slash) | A sector of 4.5 blocks (3.0 + the sword's 1.5), 130° | Matches |
 | 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
@@ -1234,7 +1240,7 @@ settled.
   land, and the heart's hearth comes back in the Hearthyard (K2). Since
   K5 (#429) the Hearthyard has its fountain and giant's statue, keepers'
   houses, an old oak, market stalls and lamps; four arches into the
-  middle ward's terrace are the ways to the dungeons (walk in, then Tab),
+  middle ward's terrace are the ways to the dungeons (walk in, then F),
   and the quest board stands at the great stair's foot (its bounties are
   K10). K6 (#430) opened the insides: the furnished Great Hall, four ward
   buildings, four towers to climb and the gallery under the middle ward.
@@ -1271,7 +1277,10 @@ settled.
   heart included: rabbits and deer in the open, squirrels and deer in the
   woods, frogs on the shores of ponds, fish in them, songbirds and crows
   on trees, roofs and walls and in flocks crossing the sky, and
-  butterflies over the grass. By night fireflies and owls come out and
+  butterflies over the grass. A hedgehog and a fox are out at dusk and in
+  the early morning, often near a player's hearth (#504): the hedgehog rolls
+  into a ball and peeks out again, and the fox sits, looks back and leaps on
+  nothing in the grass. By night fireflies and owls come out and
   the day's animals rest. They react to keepers: a
   keeper who walks can come close, one who sprints sends them off, and
   birds take off together. They never block building, fighting or

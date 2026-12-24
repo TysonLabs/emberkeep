@@ -88,7 +88,7 @@ var (
 // keepersIn calls do for every keeper up in a world whose body is on some ground.
 func (s *Server) keepersIn(in int, area combat.Area, do func(*player)) {
 	for _, p := range s.players {
-		if p.here && p.in == in && !p.down && area.Inside(p.pos, physics.HalfWidth) {
+		if p.here && p.in == in && !p.down && s.inside(p.in, area, p.pos, physics.HalfWidth) {
 			do(p)
 		}
 	}

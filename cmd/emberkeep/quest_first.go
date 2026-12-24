@@ -15,7 +15,7 @@ import (
 // first weapon"): Pip wakes by the hearth, says hello, and holds up a
 // picture for each of the four lessons that give a weapon. Under them is "I
 // know all this!". It is the game's own talk: the server hears only which
-// lesson was picked. It comes by itself once, and Tab by Pip brings the
+// lesson was picked. It comes by itself once, and F by Pip brings the
 // pictures again for as long as the keeper has no weapon and no quest.
 
 // The talks of the wake, by what an answer leads to.

@@ -93,6 +93,7 @@ type player struct {
 	pos    [3]float64
 	yaw    float64
 	aim    float64       // the way they aim (protocol 6); not saved
+	rise   float64       // and how far up, in radians (protocol 32)
 	out    []proto.Event // what has not been sent to them yet
 
 	fighting bool   // the weapon is out
@@ -580,10 +581,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	}
 	switch r := r.(type) {
 	case proto.Moved:
-		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !s.heed(p, r.Pos) {
+		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !(math.Abs(r.Rise) <= math.Pi/2) || !s.heed(p, r.Pos) {
 			return 0
 		}
-		p.prev, p.pos, p.yaw, p.aim = p.pos, r.Pos, r.Yaw, r.Aim
+		p.prev, p.pos, p.yaw, p.aim, p.rise = p.pos, r.Pos, r.Yaw, r.Aim, r.Rise
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, p.shown())
 		s.findRooms(p)

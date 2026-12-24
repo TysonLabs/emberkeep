@@ -27,12 +27,18 @@ type questTalk struct {
 	talk quest.Talk
 	at   int     // the line showing
 	age  float64 // how long that line has shown
+	open float64 // how long the talk has
 	wake bool    // the game's own, as Pip wakes (quest_first.go)
 }
 
 // talkGrace is how long a bubble shows before it takes a key or a click:
 // the click that was a blow is not an answer.
 const talkGrace = 0.3
+
+// spaceGrace is how long a talk or the end of a quest shows before Space goes
+// on for the first time: until then it was the key to jump, and a player who
+// was jumping has not read a word yet. From line to line it is talkGrace.
+const spaceGrace = 0.7
 
 // questBubble is a small bubble: what it says, a line at a time, by whom.
 type questBubble struct {
@@ -133,6 +139,9 @@ func (g *game) answers() []quest.Choice {
 // pressTalk does what a key or a button does in a talk.
 func (g *game) pressTalk(k questKey) {
 	t := g.quests.talk
+	if k.space && t.open < spaceGrace {
+		return
+	}
 	if t.waiting() {
 		if t.age >= talkGrace && k != (questKey{}) {
 			g.skipWait() // quest_people.go
@@ -203,6 +212,7 @@ func (g *game) passTalk(dt float64) {
 	q := &g.quests
 	if g.talkOpen() {
 		q.talk.age += dt
+		q.talk.open += dt
 		g.lineBegins(q.talk.line(), q.talk.age-dt, q.talk.age)
 	}
 	if len(q.bubbles) == 0 || g.questModal() || g.busy() {
@@ -335,7 +345,7 @@ func (s *scene) drawTalk(g *game) {
 	k.Label(p.skip.X+p.skip.W-16-cap-k.Measure("Skip", ui.Body, ui.Plain), p.skip.Y+(32-float32(ui.Body))/2-1, "Skip", ui.Body, ui.Plain, ui.TextDim)
 
 	if t.waiting() {
-		return // Enter goes on
+		return // Space goes on
 	}
 
 	press := func(r ui.Rect, key, words string, kind ui.Kind, do questKey) bool {
@@ -364,7 +374,7 @@ func (s *scene) drawTalk(g *game) {
 			}
 			b = b[1:]
 		}
-		press(b[0], "Enter", words, ui.Positive, questKey{next: true})
+		press(b[0], "Space", words, ui.Positive, questKey{next: true})
 		return
 	}
 	for i, a := range answers {
@@ -382,6 +392,10 @@ func (s *scene) drawTalk(g *game) {
 
 // tellMore are the words of the button for the extra lore.
 const tellMore = "Tell me more"
+
+// bookKeys is the line of keys at the foot of the quest book, with the one
+// that a talk wants.
+const bookKeys = "Arrow keys choose. Esc goes back. Tab closes. In play the dot key turns the trail on and off. In a talk Space goes on."
 
 // fromFar stands beside the name of one who calls from far off.
 const fromFar = "from far off"

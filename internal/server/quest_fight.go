@@ -330,7 +330,7 @@ func (s *Server) fightOn(r *run) {
 			f.next = 0
 		}
 	}
-	if s.now < f.rest || s.now < r.calm {
+	if s.now < f.rest || s.now < r.calm || s.waits(r) {
 		return
 	}
 	for f.next < len(f.list) && len(r.foes) < fightMost {

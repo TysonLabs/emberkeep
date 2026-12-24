@@ -200,10 +200,19 @@ func leadsTo(g *game) (out []string) {
 	return out
 }
 
+// bubbleShows says whether a small bubble shows over a speaker.
+func bubbleShows(g *game) bool {
+	b := g.quests.bubbles
+	return len(b) > 0 && !g.questModal() && !g.busy() && !b[0].waiting()
+}
+
 // bubbleNow names the small bubble that shows, or gives "".
 func bubbleNow(g *game) string {
-	if b := g.quests.bubbles; len(b) > 0 && !g.questModal() && !g.busy() && !b[0].waiting() {
+	if b := g.quests.bubbles; bubbleShows(g) {
 		return b[0].speaker() + " " + strings.Join(b[0].lines[len(b[0].lines)-1:], "")
+	}
+	if h := g.quests.tracked.hint; h != "" && g.questLineShown() && !g.questModal() {
+		return "pip " + h // his hint, in the tracker
 	}
 	return ""
 }

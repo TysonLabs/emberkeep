@@ -47,6 +47,12 @@ type questPath struct {
 	// next is where it goes on to when to is only a place on the way, and
 	// head is the way so far once it is past one (quest_way.go).
 	next, head []pathSpot
+
+	// For the trail (quest_trail.go): the place the way was looked for to,
+	// the number of its first place, and how many blocks of it are ways back.
+	goal   [3]float64
+	base   int
+	mended int
 }
 
 type pathEntry struct {
@@ -214,6 +220,12 @@ func (q *questPath) finish(end pathSpot, whole bool) {
 		return
 	}
 	if whole && len(q.rest) > 0 {
+		q.mended += len(q.way)
+		// The places of the old way keep their numbers.
+		if q.base -= len(q.way); q.way[len(q.way)-1] == q.rest[0] {
+			q.base++
+			q.way = q.way[:len(q.way)-1]
+		}
 		q.way = append(q.way, q.rest...)
 	}
 	q.open, q.cost, q.back, q.rest = nil, nil, nil, nil
@@ -226,6 +238,7 @@ func (q *questPath) rejoin(w *world.World, from [3]float64, at int) *questPath {
 	r := startPath(w, from, q.way[i].middle())
 	r.most = pathShort
 	r.rest = q.way[i:]
+	r.goal, r.base, r.mended = q.goal, q.base+i, q.mended
 	return r
 }
 

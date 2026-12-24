@@ -104,6 +104,28 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 	return reach
 }
 
+// Sight gives how far a line gets from a point along a direction before it
+// comes to anything solid, up to length: 0 when it starts in something solid.
+// The direction must be a unit vector.
+func Sight(w *world.World, from, dir [3]float64, length float64) float64 {
+	if !finite(from[0], from[1], from[2], dir[0], dir[1], dir[2], length) {
+		return 0
+	}
+	start := cellOf(from)
+	if length <= 0 || !open(w, start[0], start[1], start[2]) {
+		return 0
+	}
+	far := length
+	cells(from, dir, length, func(c [3]int, at float64) bool {
+		if open(w, c[0], c[1], c[2]) {
+			return true
+		}
+		far = at
+		return false
+	})
+	return far
+}
+
 // Pick finds the block a line points at: the first block on it that is not
 // air or water, and that the line enters before it has gone length. hit is that block's cell, and
 // before is the cell the line was in just before it, which is where a new

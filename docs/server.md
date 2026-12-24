@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 2.5.0, protocol 31
+emberkeep-server 2.6.0, protocol 32
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -53,7 +53,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
+version is protocol 32: where a shot is aimed (`Strike.Target`, `Moved.Rise`, #505). Protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
 quests that come after the Gardener's (#470). Protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),
 all at once (#461). A server refuses a weapon type its keeper has not unlocked,

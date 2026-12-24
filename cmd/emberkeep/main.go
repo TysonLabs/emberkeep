@@ -172,7 +172,7 @@ func main() {
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
-	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
+	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
@@ -418,6 +418,7 @@ type game struct {
 	player physics.Player
 	vitals vitals         // the player's own health, as the HUD shows it
 	impact impact.Felt    // the hit-stop and shake of the player's own hits
+	laid   shapeGrounds   // the ground under each shape that shows (#506, onground.go)
 	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
 	regrow carving.Regrow // the carved ground growing back (#203)
 	drawn  look           // the look the world is drawn in
@@ -689,10 +690,11 @@ type game struct {
 	tips map[int][3]float64
 
 	// What the server was last told of this player, and how long ago.
-	reported    [3]float64
-	reportedYaw float64
-	reportedAim float64
-	sinceReport float64
+	reported     [3]float64
+	reportedYaw  float64
+	reportedAim  float64
+	reportedRise float64 // how far up the reticle is (#505)
+	sinceReport  float64
 }
 
 // target is the block being aimed at, and the empty cell in front of it.
@@ -787,6 +789,7 @@ func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 		g.cam.Look(0, float32(startPitch*math.Pi/180))
 	}
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.thrown.Lay = g.layRound
 	g.thrown.Surface = g.surface // a slam's crack ring lies in its crater
 	return g
 }
@@ -966,16 +969,19 @@ func (g *game) wantsMouse(toggled, altHeld bool) bool {
 
 // controlHelp is the first line of the debug help for the current view.
 func (g *game) controlHelp() string {
+	if g.questModal() {
+		return "Space go on   M tell me more   1-6 answer   Esc skip"
+	}
 	if g.flying {
-		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "WASD fly   Space/Shift up/down   Ctrl fast   Z walk   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
 	if g.third {
 		if g.mode == building {
-			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
 		}
-		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
-	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
 }
 
 // controls reads the third-person steering for this frame. captured says
@@ -1039,7 +1045,11 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		if fast {
 			step *= fastMultiplier
 		}
-		g.cam.Move(forward*step, right*step, axis(rl.KeySpace, rl.KeyLeftShift)*step)
+		up := axis(rl.KeySpace, rl.KeyLeftShift)
+		if g.quests.spaceKept {
+			up = min(up, 0) // it is still down from a talk
+		}
+		g.cam.Move(forward*step, right*step, up*step)
 		return
 	}
 
@@ -1062,7 +1072,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Forward: float64(forward),
 		Right:   float64(right),
 		Yaw:     float64(g.facing),
-		Jump:    rl.IsKeyDown(rl.KeySpace) && !g.quietStep(), // quest_table.go
+		Jump:    g.spaceDown() && !g.quietStep(), // quest_table.go
 		Sprint:  fast,
 		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
 	}
@@ -2152,6 +2162,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" {
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
+			g.keepSpace(rl.IsKeyDown(rl.KeySpace)) // #500: before a talk reads it
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
 			} else if g.dungeonModal() && !g.menu.open && g.rpg.open == rpgNone {
@@ -2201,12 +2212,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.dungeonModal() && (g.library.open || !g.at.menu) {
 				g.toggleLibrary()
 			}
-			// Tab opens the Game Guide (guide.go), and closes it. At a
-			// secret or a chest of the Keep it uses that (#444, #451).
-			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
-				g.pressTab() // at a secret of the Keep, Tab uses it (#444)
+			// Tab opens the Game Guide and closes it (guide.go), and F uses
+			// what is near (usekey.go, #507).
+			if free && !g.sparUI.open() && !g.dungeonModal() && loading.done() {
+				if rl.IsKeyPressed(rl.KeyTab) {
+					g.toggleGuide()
+				} else if rl.IsKeyPressed(rl.KeyF) {
+					g.pressUse()
+				}
 			}
-			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyTab), float64(rl.GetFrameTime())) // #467
+			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyF), float64(rl.GetFrameTime())) // #467
 			// P, I and K open Character, Inventory and Talents & Abilities,
 			// and close them (#337). They do nothing while a name is typed,
 			// with the game menu open, or on a Sparring or dungeon screen.
@@ -2221,8 +2236,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.useCharm() // #466
 			}
 			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
-			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
-				g.toggleFlying()
+			if free && rl.IsKeyPressed(trailKey) && !g.inMenu() {
+				g.pressTrail() // #502
+			}
+			if free && rl.IsKeyPressed(rl.KeyZ) {
+				g.pressFly(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), showDebug)
 			}
 			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.pressV()
@@ -2449,7 +2467,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
-		sc.telegraphs, sc.telegraphNow = append(g.telegraphs(now), g.questDangers()...), now
+		sc.telegraphs, sc.telegraphNow = g.warned(append(g.telegraphs(now), g.questDangers()...)), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now
@@ -2532,11 +2550,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.questModal() {
-				sc.drawObjective(g) // a talk stands where the bar is
+				sc.drawTracker(g) // a talk stands where the bar is
 			} else if g.quests.tiptoe.on {
-				sc.drawObjective(g) // nobody fights here, and nobody is hurt (quest_table.go)
+				sc.drawTracker(g) // nobody fights here, and nobody is hurt (quest_table.go)
 			} else if g.mode == fighting {
-				sc.drawObjective(g) // #464, over what is at the top left
+				sc.drawTracker(g) // #503, under the small map
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
 				if c, ok := g.chargeNow(); ok {
 					sc.drawCharge(c) // the Bow's draw (#341)
@@ -2553,7 +2571,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawBountyTracker(g, float64(rl.GetFrameTime())) // #451
 				}
 			} else if drawsBuildHUD(screenshot, demo) {
-				sc.drawObjective(g)
+				sc.drawTracker(g)
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 					sc.drawSecrets(g)                                   // #444
@@ -2579,7 +2597,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawBurstEdge(g)                                        // #367 part 4
 				sc.drawXPFloats(g.levels, &seen, g.settings.ReducedMotion) // #367 part 4
 				sc.drawLevels(g.levels, g.settings.ReducedMotion)          // #322
-				sc.drawToasts(g.gear, g.settings.ReducedMotion)            // #323
+				sc.drawToasts(g, g.settings.ReducedMotion)                 // #323
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })

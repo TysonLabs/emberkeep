@@ -170,8 +170,8 @@ func TestSlingStickyJamSlows(t *testing.T) {
 	r.foe.pos = r.by(8, 0)
 	r.use(slingJam, r.by(8, 0))
 	pass(r.Server, 1)
-	if got := hurtBy(r.foe); got != 12 {
-		t.Errorf("it took %d, want 12 once", got)
+	if got := hurtBy(r.foe); got != 14 {
+		t.Errorf("it took %d, want 14 once", got)
 	}
 	if got := r.slowAt(r.foe); math.Abs(got-0.2) > 1e-9 {
 		t.Errorf("it walks at %v of its pace, want 0.2", got)
@@ -236,7 +236,7 @@ func TestSlingGiantMarbleRollsOverThem(t *testing.T) {
 		picks []uint8
 		z     float64
 		harm  int
-	}{"marble": {nil, 1, 40}, "from a friend": {[]uint8{0, 0, 0, 0, 1}, 3, 48}} {
+	}{"marble": {nil, 1, 44}, "from a friend": {[]uint8{0, 0, 0, 0, 1}, 3, 52}} {
 		r := playWeapon(t, progress.Sling, c.picks...)
 		r.foe.pos = r.by(4, c.z)
 		far := r.other(0, 14, -c.z)
@@ -257,8 +257,20 @@ func TestSlingGiantMarbleRollsOverThem(t *testing.T) {
 
 // slingFight is one keeper with a weapon against the end boss (fightBoss's
 // fight), who also throws what harms only where it lands: simStrike leaves
-// those out.
+// those out. It is the mean of a few places to stand.
 func slingFight(t *testing.T, f progress.Type, l loadout) fightResult {
+	t.Helper()
+	all := fightResult{won: true}
+	for _, turn := range bossPlaces {
+		got := slingFightFrom(t, turn, f, l)
+		all.won = all.won && got.won
+		all.seconds += got.seconds / float64(len(bossPlaces))
+		all.left = max(all.left, got.left)
+	}
+	return all
+}
+
+func slingFightFrom(t *testing.T, turn float64, f progress.Type, l loadout) fightResult {
 	t.Helper()
 	s, who := partyOfN(t, 1, Config{OpenEnd: true, SkipTo: 99})
 	p := s.at(who[0])
@@ -270,7 +282,7 @@ func slingFight(t *testing.T, f progress.Type, l loadout) fightResult {
 		p.kit.Worn[gear.Weapon] = 9000
 	}
 	p.char.Loadout[f] = slingBars[f]
-	k := &simKeeper{who: who[0], p: p, f: f, angle: -math.Pi / 2, from: -1}
+	k := &simKeeper{who: who[0], p: p, f: f, angle: -math.Pi/2 + turn, from: -1}
 	r := goDungeon(t, s, who[0], garden)
 	pass(s, dungeonBanner+sparCue+0.1)
 	bf := r.delve.boss

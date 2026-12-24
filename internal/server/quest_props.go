@@ -506,14 +506,43 @@ func (s *Server) questShot(f *shot, from, to [3]float64, wide float64) {
 	if f.by.in != f.in || f.step != f.by.q.key || !s.hitting(f.by) {
 		return
 	}
-	s.struck(f.by, f.family.ID(), f.n, f.drawn, func(e [3]float64) bool {
-		dx, dz := to[0]-from[0], to[2]-from[2]
-		k := 0.0
-		if l := dx*dx + dz*dz; l > 0 {
-			k = max(0, min(1, ((e[0]-from[0])*dx+(e[2]-from[2])*dz)/l))
+	s.struck(f.by, f.family.ID(), f.n, f.drawn, func(e [3]float64) bool { _, ok := shotPasses(from, to, e, wide); return ok })
+}
+
+// shotPasses gives where a shot's way comes nearest to a quest's thing, as a
+// share of it, and whether it hits the thing there: forgiving, up and down
+// most of all.
+func shotPasses(from, to, e [3]float64, wide float64) (float64, bool) {
+	dx, dz := to[0]-from[0], to[2]-from[2]
+	k := 0.0
+	if l := dx*dx + dz*dz; l > 1e-12 {
+		k = max(0, min(1, ((e[0]-from[0])*dx+(e[2]-from[2])*dz)/l))
+	} else if dy := to[1] - from[1]; dy != 0 {
+		k = max(0, min(1, (e[1]-from[1])/dy))
+	}
+	return k, math.Hypot(from[0]+dx*k-e[0], from[2]+dz*k-e[2]) <= questGirth+wide && math.Abs(e[1]-from[1]-(to[1]-from[1])*k) <= questTall/2
+}
+
+// questMet gives where a shot's way first comes to a thing the keeper's step
+// wants shot, as a share of it, and changes nothing (#505).
+func (s *Server) questMet(f *shot, from, to [3]float64) (first float64, ok bool) {
+	if !s.hitting(f.by) {
+		return 0, false
+	}
+	for _, v := range s.views(f.by) {
+		if v.s.Use == nil || v.s.Use.Hit == nil || !f.by.q.helped && !v.s.Use.Hit.Is(f.family.ID(), f.n, f.drawn) {
+			continue
 		}
-		return math.Hypot(from[0]+dx*k-e[0], from[2]+dz*k-e[2]) <= questGirth+wide && math.Abs(e[1]-from[1]) <= questTall/2
-	})
+		for _, e := range s.questProps(f.by, v) {
+			if e.Prop != v.s.Use.Prop || e.State != proto.PropHere {
+				continue
+			}
+			if at, met := shotPasses(from, to, e.Pos, f.skill.Shot.Width/2); met && (!ok || at < first) {
+				first, ok = at, true
+			}
+		}
+	}
+	return first, ok
 }
 
 // hitting says whether a keeper is on a step that wants blows: the quick way
