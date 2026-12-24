@@ -133,10 +133,11 @@ func TestEveryAbilityTheGameShowsIsInTheData(t *testing.T) {
 	}
 	// And every skill's own (#371 S5), with the shield's, the ward's and
 	// the hold's.
+	_, _, later := impact.WeaponAbilities() // a later weapon's are in its own file (#469)
 	for id, l := range skillLooks {
 		for _, name := range []string{l.shot, l.spot, l.burst, l.around, l.move, l.fall, l.pin} {
-			if name != "" && len(built.Abilities[name].Emitters) == 0 {
-				t.Errorf("abilities.json has no effect %s for %s", name, id)
+			if name != "" && len(built.Abilities[name].Emitters) == 0 && len(later[name].Emitters) == 0 {
+				t.Errorf("no effects file has %s for %s", name, id)
 			}
 		}
 	}
