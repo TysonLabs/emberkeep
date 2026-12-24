@@ -24,7 +24,7 @@
 | The stair lantern and the Hall at supper | (-16, 131) | Walked |
 | The east well | (146, 84); the thread starts on its rim, (146, 75) | Walked. A stair 3 wide goes down its wall |
 | The foot of the well | (150, 60), height -148 | Walked, from the yard |
-| Three tangles | (160, 30), (175, 20) and (185, 40), on the shore | Walked |
+| Three tangles | (160, 30), (175, 20) and (165, 44), on the shore | Walked |
 | The woolly hole | (175, 60), height -145, in the cavern's wall | Walked. The hole itself is a prop on the wall |
 
 No ward is in the caverns today, so no creature walks there. If one is added, keep it off this shore.
@@ -63,8 +63,8 @@ Only for a keeper who has not done quest 14.
 
 ### 3. Six alibis
 
-- **Kind:** `talk` · **Icon:** `suspects` · **Where:** the Hall at supper
-- **Objective:** Ask the 6 giants about the blankets.
+- **Kind:** six `talk` steps, in any order. The icon of each is its giant · **Where:** the Hall at supper
+- **Objectives:** "Ask the Gardener about the blankets." And so on, one for each giant.
 - **What happens:** the lantern takes you up. Every giant has a glow. Ask in any order. Pip has a notebook, and draws a face for each: a tick, a tick, a tick with a moustache.
 
 > **The Gardener:** I was in bed. A flower bed, with eleven witnesses, and they are all daisies.
@@ -108,7 +108,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 
 ### 6. Three tangles
 
-- **Kind:** `use` · **Icon:** `newt_tangled` · **Where:** (160, 30), (175, 20) and (185, 40)
+- **Kind:** `use` · **Icon:** `newt_tangled` · **Where:** (160, 30), (175, 20) and (165, 44)
 - **Objective:** Untangle 3 newts from the wool.
 - **What happens:** three mire newts found the wool long before you. They have made themselves a jumper, a hat, and something with nine sleeves. Hold the key and turn round them: the wool comes off, and the newt spins like a top, says "wheee", and
   sits down. Now and then one goes round again for fun.
@@ -140,8 +140,10 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 > **Pip:** "Dear Giants. You do not know me."
 > **Pip:** "Dear Giants. Sorry to bother you at this time of night."
 > **Pip:** "Dear Giants. It is not for me, it is for" and then there is a big smudge.
-> **Pip:** "Dear Giants. Is it all right if I." That is where it stops.
-> **Pip:** "Dear Giants. Never mind." And then a D.
+> **Pip:** "Dear Giants. Is it all right if I."
+> **Pip:** That is where it stops.
+> **Pip:** "Dear Giants. Never mind."
+> **Pip:** And then a D.
 
 **Tell me more**
 > **Pip:** The other six are only "Dear Giants". It was very good at that bit.
@@ -154,6 +156,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 - **Kind:** `choose` · **Icon:** `question_kind` · **Where:** the hole
 - **Objective:** Tell Pip what you think.
 
+> **Pip:** What do you think?
 > **You:** "It was too shy to ask." / "It was cold." / "It was the dragon!"
 > **Pip** *(too shy)*: All it had to do was knock! I suppose that is the hard bit.
 > **Pip** *(cold)*: It says it was not for itself. So who was cold?

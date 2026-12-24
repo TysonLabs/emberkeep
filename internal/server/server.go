@@ -616,6 +616,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.PropAct:
 		s.propRequest(p, r)
 		return 0
+	case proto.UseLasting:
+		s.useLasting(p, r.ID)
+		return 0
 	case proto.UpgradeHearth:
 		s.upgradeHearth(p)
 		return 0

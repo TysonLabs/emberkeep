@@ -4,7 +4,7 @@
 
 The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: 273 pieces of 3 cm voxels in
 `data/pieces`, 60 models that are too large or too round for a piece in `models/props`, and 136 icons in `cmd/emberkeep/art/quest`. They are
-drawn by code. Those of quests 7 to 17 are in the game: `data/questprops` says where each is used.
+drawn by code. A quest's things are in the game as the quest is: `data/questprops` says where each is used.
 
 - A prop's `model` in a quest file ([Quests](../quests.md)) can be a name from this table. Every one starts with `quest_`.
 - **Size** and **anchor** are in voxels, 16 to a block unless the table says other. A front faces south. Every piece is passable.

@@ -73,6 +73,8 @@ const (
 	// The quests of 2.4 (#470, #471).
 	tTalkAnswered = 157
 	tQuestTold    = 158
+	// The quests of 2.5 (#472, #473).
+	tUseLasting = 159
 )
 
 var later = kinds(
@@ -90,10 +92,10 @@ var later = kinds(
 		c.id(&m.Quest).int(&m.XP, &m.Essence).piece(&m.Piece).weapon(&m.Type)
 	}),
 	kind(tQuestProp, func(c *codec, m *proto.QuestProp) {
-		c.id(&m.Quest, &m.Prop).int(&m.Spot, &m.State).place(&m.Pos).real(&m.Yaw).int(&m.Who).flag(&m.Flip).real(&m.From, &m.Until)
+		c.id(&m.Quest, &m.Prop).int(&m.Spot, &m.State).place(&m.Pos).real(&m.Yaw).int(&m.Who).flag(&m.Flip).real(&m.From, &m.Until).int(&m.Look)
 	}),
 	kind(tCastAt, func(c *codec, m *proto.CastAt) {
-		c.id(&m.Who).flag(&m.Shown, &m.Awake).place(&m.Pos).real(&m.Yaw).id(&m.Clip).int(&m.Sees).real(&m.At)
+		c.id(&m.Who).flag(&m.Shown, &m.Awake).place(&m.Pos).real(&m.Yaw).id(&m.Clip).int(&m.Sees).real(&m.At, &m.Size)
 	}),
 	kind(tQuestMarker, func(c *codec, m *proto.QuestMarker) {
 		c.id(&m.Quest, &m.Step)
@@ -106,6 +108,7 @@ var later = kinds(
 
 	kind(tTalkAnswered, func(c *codec, m *proto.TalkAnswered) { c.int(&m.Who).id(&m.Quest, &m.Talk, &m.Choice) }),
 	kind(tQuestTold, func(c *codec, m *proto.QuestTold) { c.int(&m.Who).id(&m.Quest, &m.Step).real(&m.At) }),
+	kind(tUseLasting, func(c *codec, m *proto.UseLasting) { c.id(&m.ID) }),
 	kind(tPickTwist, func(c *codec, m *proto.PickTwist) { c.weapon(&m.Type).int(&m.At, &m.Choice) }),
 	kind(tOutfit, func(c *codec, m *proto.Outfit) {
 		c.int(&m.Who)

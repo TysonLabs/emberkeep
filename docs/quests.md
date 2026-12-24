@@ -2,7 +2,7 @@
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
-besides. The formats are built (`internal/quest`, protocol 30, save form 20).
+besides. The formats are built (`internal/quest`, protocol 31, save form 21).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
@@ -66,6 +66,7 @@ counts, in blocks (4 when left out, at most 64).
 | `grounds` | `at` | The training grounds |
 | `dungeon` | `id` | The start of that dungeon |
 | `scene` | `at` | From the lowest corner of the quest's set piece |
+| `build` | `id`, and perhaps `at` | A part of what the keeper built in a `build` step before: its `room`, `door`, `bed`, `light`, `window` or `seat`. `at` counts from it. Not built yet ([2.5](quests/needs-2.5.md)) |
 
 ### A talk
 
@@ -98,19 +99,35 @@ may be there:
 | `match` | `pairs` of `prop` and `to` | Each is in its place |
 | `defeat` | `foes` (`kind`, `count`, optional `name`), `at`, optional `dodges` (1 to 9) | They are calmed. With `dodges`, the keeper was in an attack's shape and out of it as it landed that often; calmed foes come again until then |
 | `protect` | `who`, `at`, `waves` of foes | The waves are calmed. Whoever it is is never harmed |
-| `follow` | `who`, `path` | The keeper walked with them to the end |
+| `follow` | `who` or `prop`, `path` | The keeper walked with them to the end |
 | `chase` | `who` or `prop`, `path`, `catches` | They are caught that often |
 | `wear_or_hold` | `weapon` or `keepsake` | It is in hand, or worn |
-| `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
+| `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`, and [those of 2.5](#parts-that-are-new-in-25)), `count`, and `of` (names) for `blocks` and `fittings` | The keeper's land passes each |
 | `choose` | `who`, `talk` | One of the talk's answers is given |
 | `scene` | `id`, optional `foes`, and with foes optional `mends` | The set piece is over: its foes are calmed, or its film has played |
+
+### Parts that are new in 2.5
+
+Quests 18 to 25 use these. A quest that needs something the engine lacks waits in `quest.Waiting`, and the game does not
+offer it: all eight wait now, and [what each lacks](quests/needs-2.5.md) says who builds it. `questtool check` counts what a waiting
+quest lacks and stops nothing; `-waiting` shows it.
+
+| Where | Field | What it is | Built |
+|---|---|---|---|
+| A step, a line of a talk, a `says`, a prop's spot | `when` | For whom it is there: `done` or `not_done` a quest, `awake` one of the cast, `answer` given in the quest `of`. All that it names must be so. A step that is not for a keeper is passed; the last step is for everybody, and one line of each talk | All but the spot |
+| `scene` | `seconds` | How long this film is, 0 to 120, whatever its set piece's file says | Yes |
+| `scene` | `at` | A film in the world at this place, with no set piece | No |
+| `build` | `way_in`, `bed`, `flowers`, `giant_seat`, `giant_back` in `checks` | A room with a gap or a door; a bed; flowers near a window; a flat top 7 to 13 blocks up, and what stands behind it | No |
+| `build` | `counts` | The step counts the things of its one check: 3 of 6 flowers | No |
+| `people` | `size` | How many times as large as they are, 0 to 4 | No |
+| `follow` | `prop` | A thing leads, and grows on the way | No |
+| `go` | `lights`, `back` | A prop with a lamp for each place of `through` and one for `to`, lit in passing; who falls is back at the last place. With `back` a `says` may be on `slip` | No |
+| `go` | `quiet` | Everybody goes on tiptoe, with no weapon | No |
 
 ### Parts that are new in 2.4
 
 Quests 7 to 17 use these, and the engine does them all:
-[what is still missing in each quest](quests/needs-2.4.md#what-is-left-by-quest). A new quest that
-needs something the engine lacks waits in `quest.Waiting`, and the game does not offer it. `questtool check` counts what a waiting
-quest lacks and stops nothing; `-waiting` shows it.
+[what is still missing in each quest](quests/needs-2.4.md#what-is-left-by-quest).
 
 | Where | Field | What it is |
 |---|---|---|
@@ -729,12 +746,12 @@ a restart in every step, and by keepers who do whatever comes to mind.
 
 ## What is saved
 
-Save form 20 (`internal/server/save.go`) has for each keeper, besides what
+Save form 21 (`internal/server/save.go`) has for each keeper, besides what
 form 18 had, three records with a form of their own, and one for the world:
 
 | Record | Package | Holds |
 |---|---|---|
-| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers, steps done out of turn), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
+| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers, steps done out of turn, where what was built for it is), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
 | Codex | `codex.Known` | Entries found, the skills seen that go into a mix, the best tries at Echoes (#483, #484, #486) |
 | Made looks | `madelook.Shelf` | Up to 20 looks, the one worn over each weapon type, boss marks (#487) |
 | Firsts (the world's) | `codex.Firsts` | Who found each mix and Echo first |
@@ -746,7 +763,8 @@ gear. So nothing can disagree. All four records share `internal/record`.
 A form 18 world gets empty records, all four basic weapon types unlocked, and
 everything else as it was. Form 20 (#469) changed only what is in the records: all
 sixteen weapon types, and form 2 of the journal. A form 19 world loads with
-the later types locked.
+the later types locked. Form 21 (#472) is form 3 of the journal, with where a build is
+(`Entry.At`); a form 20 world loads with none.
 
 ### Weapon types and families
 
@@ -867,15 +885,16 @@ server answers them with `Progress` and keeps nothing.
 
 ## Messages
 
-Protocol 29 is every change of 2.2 at once, and protocol 30 every change of 2.4: `PropTurn` with `Turn` and `Flip` on
+Protocol 29 is every change of 2.2 at once, protocol 31 every change of 2.5 (`Entry.At` in the journal, `Look` on
+`QuestProp`, `Size` on `CastAt`, and `UseLasting`), and protocol 30 every change of 2.4: `PropTurn` with `Turn` and `Flip` on
 `PropAct`; `Prop` and `Spot` on `QuestNote`; `Flip`, `From` and `Until` on `QuestProp`; `TalkAnswered` and `QuestTold`. `internal/proto/quests.go` and
 `internal/proto/fight.go` say what each message means; the kinds on the wire
-are 113 to 158 (`internal/wire/later.go`, where one function for each message
+are 113 to 159 (`internal/wire/later.go`, where one function for each message
 both writes and reads it).
 
 | For | Asked by a game | Told by the server |
 |---|---|---|
-| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`, `TalkAnswered`, `QuestTold`; the world `Scene` |
+| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct`, `UseLasting` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`, `TalkAnswered`, `QuestTold`; the world `Scene` |
 | Twists, keepsakes (#466, #477) | `PickTwist`, `UseCharm` | `Outfit`, `CharmUsed` |
 | Made looks (#487) | `SaveLook`, `LookAct` | `MadeLook`, `Looks` |
 | Shared skill code (#480) | `Hold`, `Touch`; `Press`, `Held` and `Points` on `Strike` | `Holding`, `SpotMoved`, `SpotEnded`, `ShotTurned`, `LobStopped`, `Status`, `Shoved`, `Laid`, `LaidGone`; more on `Blow`, `Shot` and `Spot` |

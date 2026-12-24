@@ -95,7 +95,10 @@ const (
 	// Form 20 (#469, #470) is every change of 2.4 at once, all in the records:
 	// a progress record of sixteen weapon types, and form 2 of the journal. A
 	// game of 2.2 or 2.3 says of it that the world is newer.
-	saveForm = 20
+	//
+	// Form 21 (#472) is every change of 2.5 at once: form 3 of the journal, with
+	// where what a keeper built for a quest is.
+	saveForm = 21
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -376,6 +379,10 @@ var upgrades = []upgrade{
 	{19, "the weapon types built since are locked and at level 1; no quest has a step done out of turn", func(*loaded) {
 		// progress.Read and quest.ReadJournal give what an older record has
 		// not (TestAFormNineteenWorldIsUpgraded).
+	}},
+	{20, "nothing is built for a quest yet", func(*loaded) {
+		// quest.ReadJournal gives an older record no place
+		// (TestAFormTwentyWorldIsUpgraded).
 	}},
 }
 

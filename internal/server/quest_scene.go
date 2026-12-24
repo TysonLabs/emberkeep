@@ -235,10 +235,19 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 
 // filmEnd gives when a scene that is only to be seen is over, or 0.
 func filmEnd(v questView, c *questScene, from float64) float64 {
-	if v.s.Scene == nil || len(v.s.Scene.Foes) > 0 || c.stage.Seconds == 0 {
+	if v.s.Scene == nil || len(v.s.Scene.Foes) > 0 || filmTime(v, c) == 0 {
 		return 0
 	}
-	return from + c.stage.Seconds
+	return from + filmTime(v, c)
+}
+
+// filmTime gives how long a scene that is only to be seen plays, in seconds:
+// as the step says, or as its set piece does. One set piece may have several.
+func filmTime(v questView, c *questScene) float64 {
+	if v.s.Scene != nil && v.s.Scene.Seconds > 0 {
+		return v.s.Scene.Seconds
+	}
+	return c.stage.Seconds
 }
 
 func (s *Server) sceneState(c *questScene, from, until float64) proto.SceneState {
@@ -260,7 +269,7 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 	if c.stage.Seats && c.comes == 0 && v.s.Scene != nil {
 		c.comes, p.q.stepAt = s.now+guestAfter, s.now // the step before was in the same hall
 	}
-	if v.s.Scene != nil && len(v.s.Scene.Foes) == 0 && !talking && s.now >= p.q.stepAt+c.stage.Seconds {
+	if v.s.Scene != nil && len(v.s.Scene.Foes) == 0 && !talking && s.now >= p.q.stepAt+filmTime(v, c) {
 		s.credit(p, v, quest.Did{What: quest.DidScene})
 		return
 	}

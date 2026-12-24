@@ -499,10 +499,46 @@ func TestAFormNineteenWorldIsUpgraded(t *testing.T) {
 	}
 }
 
+// A form 20 world, of 2.4, did not say where what a keeper built for a quest
+// is (#472). It loads with its journals as they were and no place in them; the
+// file as it was is kept as .bak-form20.
+func TestAFormTwentyWorldIsUpgraded(t *testing.T) {
+	t.Parallel()
+	data, m := readWorld(t, 20, "")
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := LoadFile(path, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.UpgradedFrom() != 20 {
+		t.Errorf("upgraded from %d", s.UpgradedFrom())
+	}
+	if kept, _ := os.ReadFile(path + ".bak-form20"); !bytes.Equal(kept, data) {
+		t.Error("the file as it was is not kept")
+	}
+	checkFixture(t, s, m, 20)
+	ann := s.named("Ann")
+	e, ok := ann.journal.Quest("first_lesson")
+	if !ok || !e.Done || e.At != [3]int{} {
+		t.Errorf("her first lesson is %+v", e)
+	}
+	e.At = [3]int{1700, 260, 41}
+	ann.journal = ann.journal.With(e)
+	if err := s.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := LoadFile(path, 0); err != nil || again.UpgradedFrom() != 0 || !again.named("Ann").journal.Equal(ann.journal) {
+		t.Errorf("saved as form %d it is not the same: %v", saveForm, err)
+	}
+}
+
 // FuzzDecode: no file stops the reader of saved worlds. What is packed in
 // it is fuzzed, not the packing.
 func FuzzDecode(f *testing.F) {
-	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20"} {
+	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21"} {
 		file, err := os.ReadFile(filepath.Join("testdata", "saves", name+".emberkeep"))
 		if err != nil {
 			f.Fatal(err)

@@ -221,7 +221,7 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 			return quest.Nothing // a friend's slip is no slip of theirs
 		}
 	}
-	s.sayMid(p, v, v.s.SaysAt(d, v.q.Part(e, v.i).Count, count, out))
+	s.sayMid(p, v, v.s.For(p.journal).SaysAt(d, v.q.Part(e, v.i).Count, count, out))
 	note := proto.QuestNote{Quest: v.q.ID, Step: v.s.ID, Of: v.s.Of(), Who: who, At: s.now}
 	switch out {
 	case quest.Nothing:
@@ -256,7 +256,7 @@ func (s *Server) setJournal(p *player, j quest.Journal) {
 // connection that drops gives neither twice, and loses neither.
 func (s *Server) stepDone(p *player, v questView, e quest.Entry, who int) {
 	was := v.q.Opened(e)
-	e = v.q.After(e, v.i)
+	e = v.q.Pass(v.q.After(e, v.i), p.journal)
 	if v.s.TellAll {
 		s.tellAll(p, v)
 	}
@@ -291,6 +291,7 @@ func (s *Server) questDone(p *player, q *quest.Quest, e quest.Entry, who int) {
 			}
 		}
 	}
+	j = s.questBook().Mend(j) // a step of another may not be theirs any more (quest.When)
 	got := s.questGive(p, q)
 	s.setJournal(p, j)
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestDone, Quest: q.ID, Who: who, At: s.now}, got)
@@ -368,6 +369,10 @@ func (s *Server) takeQuest(p *player, id string) bool {
 
 // beginQuest puts a keeper on a quest at an entry's step.
 func (s *Server) beginQuest(p *player, q *quest.Quest, e quest.Entry, note proto.QuestNote) {
+	e = q.Pass(e, p.journal)
+	if note.Step != "" {
+		note.Step = e.Step
+	}
 	j := p.journal.With(e)
 	j.Following = q.ID
 	i := q.Step(e.Step)

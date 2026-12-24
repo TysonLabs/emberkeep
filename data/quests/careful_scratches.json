@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Quest 22 (#473), from docs/quests/scripts/22-careful_scratches.md. roofs, small_door and high_lantern play in the scene dragons_way; their places are a plan until it is built, and their marker is the way in. Said while a step goes on, which no step names yet: roof_washing and roof_bridge as the keeper gets there, roof_slip after a slip, wall_mason with wall for a keeper whose Mason is awake.",
+  "note": "Script: docs/quests/scripts/22-careful_scratches.md. The marks are 20 blocks up, over a keeper's head: the place is where to stand. The way over the roofs is the scene dragons_way; its places are a plan until it is built. Each lamp is lit as the keeper is there, and who slips is back at the last one. The Mason's line is for a keeper whose Mason is awake. What it waits for: docs/quests/needs-2.5.md.",
   "id": "careful_scratches",
   "name": "The Careful Scratches",
   "chapter": "warm_thing",
@@ -9,13 +9,13 @@
   "icon": "claw_card",
   "needs": {"quests": ["who_took_blankets"]},
   "props": [
-    {"id": "mark_gate", "name": "three thin lines on the arch", "model": "claw_marks", "spots": [{"place": {"in": "keep", "at": [0, 0, 204], "within": 6}}]},
-    {"id": "doormat", "name": "the giants' doormat", "model": "doormat_giant", "spots": [{"place": {"in": "keep", "at": [0, 0, 204]}}]},
-    {"id": "mark_stair", "name": "three thin lines by the banner", "model": "claw_marks", "spots": [{"place": {"in": "keep", "at": [0, 32, 66], "within": 6}}]},
-    {"id": "mark_wall", "name": "three thin lines going up", "model": "claw_marks", "spots": [{"place": {"in": "keep", "at": [0, 72, 76], "within": 6}}]},
-    {"id": "roof_lamp", "name": "a roof lamp", "model": "roof_lamp", "spots": [{"place": {"in": "scene", "at": [10, 2, 150]}}, {"place": {"in": "scene", "at": [34, 8, 132]}}, {"place": {"in": "scene", "at": [60, 12, 110]}}, {"place": {"in": "scene", "at": [92, 10, 92]}}, {"place": {"in": "scene", "at": [118, 18, 70]}}, {"place": {"in": "scene", "at": [142, 26, 44]}}, {"place": {"in": "scene", "at": [160, 30, 20]}}]},
-    {"id": "small_door", "name": "the door with the tiny latch", "model": "door_tiny_latch", "spots": [{"place": {"in": "scene", "at": [170, 30, 10]}}]},
-    {"id": "stair_lantern", "name": "the high lantern", "model": "stair_lantern", "spots": [{"place": {"in": "scene", "at": [174, 30, 6]}}]}
+    {"id": "mark_gate", "name": "three thin lines on the arch", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 0, 204], "within": 6}}]},
+    {"id": "doormat", "name": "the giants' doormat", "model": "doormat", "spots": [{"place": {"in": "keep", "at": [0, 0, 204]}}]},
+    {"id": "mark_stair", "name": "three thin lines by the banner", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 32, 66], "within": 6}}]},
+    {"id": "mark_wall", "name": "three thin lines going up", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 72, 76], "within": 6}}]},
+    {"id": "roof_lamp", "name": "a roof lamp", "model": "roof_lamp", "spots": [{"place": {"in": "scene", "at": [10, 2, 150]}}, {"place": {"in": "scene", "at": [34, 8, 132]}}, {"place": {"in": "scene", "at": [60, 12, 110]}}, {"place": {"in": "scene", "at": [88, 10, 92]}}, {"place": {"in": "scene", "at": [110, 18, 70]}}, {"place": {"in": "scene", "at": [130, 26, 44]}}, {"place": {"in": "scene", "at": [144, 30, 20]}}]},
+    {"id": "small_door", "name": "the door with the tiny latch", "model": "door_tiny_latch", "spots": [{"place": {"in": "scene", "at": [150, 30, 10]}}]},
+    {"id": "stair_lantern", "name": "the high lantern", "model": "high_lantern", "spots": [{"place": {"in": "scene", "at": [154, 30, 6]}}]}
   ],
   "talks": [
     {"id": "card", "lines": [
@@ -26,7 +26,10 @@
     ]},
     {"id": "card_the_dragon", "lines": [{"who": "librarian", "text": "I never guess. I only raise one eyebrow, and this is it."}]},
     {"id": "card_measure", "lines": [{"who": "librarian", "text": "Quietly. Look for marks like this one, high up, and count the broken things."}]},
-    {"id": "card_end", "lines": [{"who": "pip", "text": "What if nothing is broken?"}, {"who": "librarian", "text": "Then that is the most interesting part."}]},
+    {"id": "card_end", "lines": [
+      {"who": "pip", "text": "What if nothing is broken?"},
+      {"who": "librarian", "text": "Then that is the most interesting part."}
+    ]},
     {"id": "doormat", "lines": [
       {"who": "pip", "text": "It wiped its feet! What kind of monster wipes its feet?"}
     ], "choices": [
@@ -39,8 +42,8 @@
       {"who": "pip", "text": "It bumped the flag. Then it mended the flag, and then it tied a bow on it."},
       {"who": "pip", "text": "I broke a cup once, and I hid it in a boot."}
     ]},
-    {"id": "wall_mason", "lines": [{"who": "mason", "text": "I saw that chimney. I left it, because whoever did it was so pleased with themselves."}]},
     {"id": "wall", "lines": [
+      {"who": "mason", "text": "I saw that chimney. I left it, because whoever did it was so pleased with themselves.", "when": {"awake": "mason"}},
       {"who": "pip", "text": "It climbed over the roofs, so that it would not wake anybody."},
       {"who": "pip", "text": "Well, we are going the same way. I shall be brave, and you can carry me."}
     ]},
@@ -65,18 +68,21 @@
       {"who": "librarian", "text": "We told everybody that a dragon stole our fire. I would like to see who wrote that down first.", "more": true},
       {"who": "pip", "text": "It was me. I was upset.", "more": true}
     ]},
-    {"id": "good_manners", "lines": [{"who": "old_keeper", "text": "Good manners."}, {"who": "pip", "text": "He means me."}]}
+    {"id": "good_manners", "lines": [
+      {"who": "old_keeper", "text": "Good manners."},
+      {"who": "pip", "text": "He means me."}
+    ]}
   ],
   "steps": [
     {"id": "card", "kind": "talk", "objective": "Talk to the Librarian.", "icon": "claw_card", "after": "card_end", "hints": {"nudge": "The tall one is waiting, very quietly, with a card.", "show": "Walk to the Librarian and press the key."}, "talk": {"who": "librarian", "talk": "card"}},
     {"id": "doormat", "kind": "find", "objective": "Find the mark by the big gate.", "icon": "doormat_giant", "after": "doormat", "hints": {"nudge": "Go to the gate we came in by, and look up.", "show": "Stand under the arch and press the key."}, "find": {"prop": "mark_gate", "count": 1}},
     {"id": "banner", "kind": "find", "objective": "Find the mark at the great stair's top.", "icon": "claw_high", "after": "banner", "hints": {"nudge": "Up the great stair. It went the same way as us.", "show": "Look at the top of the arch, next to the flag."}, "find": {"prop": "mark_stair", "count": 1}},
     {"id": "wall", "kind": "find", "objective": "Find the mark up on the wall.", "icon": "chimney_wrong", "after": "wall", "hints": {"nudge": "Into the tower on the left, and up two floors.", "show": "Out of the small door, then along the wall."}, "find": {"prop": "mark_wall", "count": 1}},
-    {"id": "roofs", "kind": "find", "objective": "Climb across the roofs to 7 lamps.", "icon": "roof_lamps", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Look for the next lamp. The marks go towards it.", "show": "That lamp! I will show you."}, "find": {"prop": "roof_lamp", "count": 7}},
-    {"id": "small_door", "kind": "use", "objective": "Open the door with the tiny latch.", "icon": "door_latch", "marker": {"in": "keep", "at": [0, 72, 76]}, "after": "small_door", "hints": {"nudge": "What a small latch, for such a big smudge.", "show": "Press the key at the door."}, "use": {"prop": "small_door", "count": 1}},
-    {"id": "high_lantern", "kind": "use", "objective": "Light the lantern.", "icon": "stair_lantern", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Behind the door. It is the twin of the one downstairs.", "show": "Press the key at the lantern."}, "use": {"prop": "stair_lantern", "count": 1}},
+    {"id": "roofs", "kind": "go", "objective": "Climb across the roofs to 7 lamps.", "icon": "roof_lamps", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Look for the next lamp. The marks go towards it.", "show": "That lamp! I will show you."}, "in": "dragons_way", "go": {"to": {"in": "scene", "at": [144, 30, 20], "within": 3}, "through": [{"in": "scene", "at": [10, 2, 150], "within": 3}, {"in": "scene", "at": [34, 8, 132], "within": 3}, {"in": "scene", "at": [60, 12, 110], "within": 3}, {"in": "scene", "at": [88, 10, 92], "within": 3}, {"in": "scene", "at": [110, 18, 70], "within": 3}, {"in": "scene", "at": [130, 26, 44], "within": 3}], "lights": "roof_lamp", "back": true}, "says": [{"talk": "roof_washing", "on": "count", "n": 2}, {"talk": "roof_bridge", "on": "count", "n": 4}, {"talk": "roof_slip", "on": "slip"}]},
+    {"id": "small_door", "kind": "use", "objective": "Open the door with the tiny latch.", "icon": "door_latch", "marker": {"in": "keep", "at": [0, 72, 76]}, "after": "small_door", "hints": {"nudge": "What a small latch, for such a big smudge.", "show": "Press the key at the door."}, "use": {"prop": "small_door", "count": 1}, "in": "dragons_way"},
+    {"id": "high_lantern", "kind": "use", "objective": "Light the lantern.", "icon": "stair_lantern", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Behind the door. It is the twin of the one downstairs.", "show": "Press the key at the lantern."}, "use": {"prop": "stair_lantern", "count": 1}, "in": "dragons_way"},
     {"id": "filed", "kind": "talk", "objective": "Tell the Librarian what you found.", "icon": "librarian", "after": "filed_end", "hints": {"nudge": "Back to the tall one, with the news.", "show": "Go to the Librarian and press the key."}, "talk": {"who": "librarian", "talk": "filed"}},
-    {"id": "good_manners", "kind": "scene", "objective": "Tell the Old Keeper about the doors.", "icon": "old_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "good_manners", "hints": {"nudge": "He is listening. He has put down his spoon.", "show": "The scene plays by itself."}, "scene": {"id": "good_manners"}}
+    {"id": "good_manners", "kind": "scene", "objective": "Tell the Old Keeper about the doors.", "icon": "old_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "good_manners", "hints": {"nudge": "He is listening. He has put down his spoon.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 10}}
   ],
   "rewards": {"xp": 150, "opens": ["high_lantern"]},
   "memories": [

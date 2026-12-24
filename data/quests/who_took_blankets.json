@@ -1,0 +1,114 @@
+{
+  "$schema_version": 1,
+  "note": "Script: docs/quests/scripts/21-who_took_blankets.md. The brazier is only for a keeper who has not done one_boot. The six alibis are told in the Hall at supper, in any order. The ball of wool leads down the well and grows as it goes: an apple, a pumpkin, a keeper's chin. The letters are read by Pip, in Pip's voice. No fight in this quest, and nothing here says \"egg\". What it waits for: docs/quests/needs-2.5.md.",
+  "id": "who_took_blankets",
+  "name": "Who Took the Blankets?",
+  "chapter": "warm_thing",
+  "order": 1,
+  "giver": "quartermaster",
+  "icon": "blanket_missing",
+  "needs": {"quests": ["polite_weeds", "slightly_overdue", "until_a_spoon", "nobody_said_stop", "hide_and_seek", "forgotten_song"]},
+  "props": [
+    {"id": "cold_brazier", "name": "a cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [150, 0, 108]}}]},
+    {"id": "red_thread", "name": "a red thread", "model": "red_thread", "spots": [{"place": {"in": "keep", "at": [146, 0, 75]}}]},
+    {"id": "wool_ball", "name": "a ball of wool", "model": "wool_ball", "spots": [{"place": {"in": "keep", "at": [146, 0, 75]}}]},
+    {"id": "tangle", "name": "a tangled newt", "model": "tangled_newt", "spots": [{"place": {"in": "keep", "at": [160, -148, 30]}}, {"place": {"in": "keep", "at": [175, -148, 20]}}, {"place": {"in": "keep", "at": [165, -148, 44]}}]},
+    {"id": "woolly_hole", "name": "a hole lined with wool", "model": "woolly_hole", "spots": [{"place": {"in": "keep", "at": [175, -145, 60], "within": 6}}]},
+    {"id": "letter", "name": "a crumpled letter", "model": "letter_dear_giants", "spots": [{"place": {"in": "keep", "at": [160, -148, 56], "within": 1}}, {"place": {"in": "keep", "at": [162, -148, 56], "within": 1}}, {"place": {"in": "keep", "at": [164, -148, 56], "within": 1}}, {"place": {"in": "keep", "at": [166, -148, 56], "within": 1}}, {"place": {"in": "keep", "at": [168, -148, 56], "within": 1}}]}
+  ],
+  "talks": [
+    {"id": "brazier", "lines": [{"who": "quartermaster", "text": "One keeper! I have been waiting to count one of those."}]},
+    {"id": "forty", "lines": [
+      {"who": "quartermaster", "text": "Blankets! There were forty on the hooks, and now there are forty hooks on the hooks."}
+    ], "choices": [
+      {"id": "cold", "text": "Maybe somebody was cold.", "then": "forty_cold"},
+      {"id": "who", "text": "Who took them?", "then": "forty_who"}
+    ]},
+    {"id": "forty_cold", "lines": [{"who": "quartermaster", "text": "Then they should have filled in a form. It is a warm form."}]},
+    {"id": "forty_who", "lines": [{"who": "quartermaster", "text": "Everybody says it was not them. That makes everybody very suspicious."}]},
+    {"id": "forty_end", "lines": [{"who": "pip", "text": "A mystery! I will be the clever one, and you do the walking."}]},
+    {"id": "alibi_gardener", "lines": [{"who": "gardener", "text": "I was in bed. A flower bed, with eleven witnesses, and they are all daisies."}]},
+    {"id": "alibi_librarian", "lines": [{"who": "librarian", "text": "I was reading a book about blankets. I see now how that looks."}]},
+    {"id": "alibi_smith", "lines": [{"who": "smith", "text": "IT WAS NOT ME! I MADE A BLANKET ONCE, AND IT WAS A SPOON!"}]},
+    {"id": "alibi_captain", "lines": [{"who": "captain", "text": "I was on guard. I saw a blanket go by, and I saluted it."}]},
+    {"id": "alibi_giant_child", "lines": [{"who": "giant_child", "text": "I was hiding under one! Then I was hiding under nothing, and I STILL won!"}]},
+    {"id": "alibi_bell_ringer", "lines": [{"who": "bell_ringer", "text": "Pancakes? No, dear, but thank you for asking."}]},
+    {"id": "nobody_did_it", "lines": [{"who": "pip", "text": "So nobody did it. I would like to arrest the hooks."}]},
+    {"id": "thread", "lines": [{"who": "pip", "text": "It goes down. Clues always go down, never to a cake shop."}]},
+    {"id": "wind_up", "lines": [
+      {"who": "pip", "text": "It is getting bigger. Should we give it a name?"}
+    ], "choices": [
+      {"id": "woolly", "text": "Woolly.", "then": "wind_up_woolly"},
+      {"id": "steve", "text": "Steve.", "then": "wind_up_steve"},
+      {"id": "no", "text": "No.", "then": "wind_up_no"}
+    ]},
+    {"id": "wind_up_woolly", "lines": [{"who": "pip", "text": "Woolly it is. Come on, Woolly."}]},
+    {"id": "wind_up_steve", "lines": [{"who": "pip", "text": "He looks like a Steve. He has the shoulders for it."}]},
+    {"id": "wind_up_no", "lines": [{"who": "pip", "text": "You are right. We would only get fond of it."}]},
+    {"id": "tangles", "lines": [{"who": "pip", "text": "That is not a crime. That is knitwear."}]},
+    {"id": "hole", "lines": [
+      {"who": "pip", "text": "It is a nest! Or a very big sock."},
+      {"who": "pip", "text": "Whoever it was, they slept here first. They were working up to something."}
+    ]},
+    {"id": "letter_one", "lines": [{"who": "pip", "text": "\"Dear Giants. You do not know me.\""}]},
+    {"id": "letter_two", "lines": [{"who": "pip", "text": "\"Dear Giants. Sorry to bother you at this time of night.\""}]},
+    {"id": "letter_three", "lines": [{"who": "pip", "text": "\"Dear Giants. It is not for me, it is for\" and then there is a big smudge."}]},
+    {"id": "letter_four", "lines": [
+      {"who": "pip", "text": "\"Dear Giants. Is it all right if I.\""},
+      {"who": "pip", "text": "That is where it stops."}
+    ]},
+    {"id": "letter_five", "lines": [
+      {"who": "pip", "text": "\"Dear Giants. Never mind.\""},
+      {"who": "pip", "text": "And then a D."},
+      {"who": "pip", "text": "The other six are only \"Dear Giants\". It was very good at that bit.", "more": true}
+    ]},
+    {"id": "thief", "lines": [
+      {"who": "pip", "text": "What do you think?"}
+    ], "choices": [
+      {"id": "too_shy", "text": "It was too shy to ask.", "then": "thief_too_shy"},
+      {"id": "it_was_cold", "text": "It was cold.", "then": "thief_it_was_cold"},
+      {"id": "the_dragon", "text": "It was the dragon!", "then": "thief_the_dragon"}
+    ]},
+    {"id": "thief_too_shy", "lines": [{"who": "pip", "text": "All it had to do was knock! I suppose that is the hard bit."}]},
+    {"id": "thief_it_was_cold", "lines": [{"who": "pip", "text": "It says it was not for itself. So who was cold?"}]},
+    {"id": "thief_the_dragon", "lines": [{"who": "pip", "text": "A dragon, with letters and a duster? Dragons do not dust!"}]},
+    {"id": "thief_end", "lines": [{"who": "pip", "text": "It says D, so it could be Doris. I will write down Doris."}]},
+    {"id": "report", "lines": [
+      {"who": "quartermaster", "text": "So they were not stolen. They were borrowed, by somebody very bad at asking."},
+      {"who": "quartermaster", "text": "That is a different page altogether. I shall need the green pen."}
+    ], "choices": [
+      {"id": "cross", "text": "Are you cross?", "then": "report_cross"},
+      {"id": "your_wool", "text": "Here is your wool.", "then": "report_your_wool"}
+    ]},
+    {"id": "report_cross", "lines": [{"who": "quartermaster", "text": "I was, a bit. Then I counted how many of us had a door, and never once said \"come in\"."}]},
+    {"id": "report_your_wool", "lines": [{"who": "quartermaster", "text": "That is one blanket's worth. I had better make it into something."}]},
+    {"id": "report_end", "lines": [{"who": "quartermaster", "text": "There, a cape. Blankets: one, and it is on you."}]},
+    {"id": "warm_enough", "lines": [
+      {"who": "old_keeper", "text": "Was it warm enough?"},
+      {"who": "pip", "text": "He means the soup."}
+    ]}
+  ],
+  "steps": [
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier near the east well.", "icon": "brazier_cold", "after": "brazier", "hints": {"nudge": "East side of the yard, by the boxes in rows.", "show": "Put the ember in the bowl."}, "use": {"prop": "cold_brazier", "count": 1, "wakes": "quartermaster"}, "when": {"not_done": "one_boot"}},
+    {"id": "forty", "kind": "talk", "objective": "Talk to the Quartermaster.", "icon": "blanket_missing", "after": "forty_end", "hints": {"nudge": "The one who counts. He has dropped his pencil.", "show": "Walk to him and press the key."}, "talk": {"who": "quartermaster", "talk": "forty"}},
+    {"id": "alibi_gardener", "kind": "talk", "objective": "Ask the Gardener about the blankets.", "icon": "gardener", "marker": {"in": "keep", "at": [-16, 0, 131]}, "in": "hall_supper", "any_order": "alibis", "hints": {"nudge": "Who have we not asked? Look for a glow.", "show": "Ask that one! Press the key."}, "talk": {"who": "gardener", "talk": "alibi_gardener"}},
+    {"id": "alibi_librarian", "kind": "talk", "objective": "Ask the Librarian about the blankets.", "icon": "librarian", "marker": {"in": "keep", "at": [-16, 0, 131]}, "in": "hall_supper", "any_order": "alibis", "hints": {"nudge": "Who have we not asked? Look for a glow.", "show": "Ask that one! Press the key."}, "talk": {"who": "librarian", "talk": "alibi_librarian"}},
+    {"id": "alibi_smith", "kind": "talk", "objective": "Ask the Smith about the blankets.", "icon": "smith", "marker": {"in": "keep", "at": [-16, 0, 131]}, "in": "hall_supper", "any_order": "alibis", "hints": {"nudge": "Who have we not asked? Look for a glow.", "show": "Ask that one! Press the key."}, "talk": {"who": "smith", "talk": "alibi_smith"}},
+    {"id": "alibi_captain", "kind": "talk", "objective": "Ask the Captain about the blankets.", "icon": "captain", "marker": {"in": "keep", "at": [-16, 0, 131]}, "in": "hall_supper", "any_order": "alibis", "hints": {"nudge": "Who have we not asked? Look for a glow.", "show": "Ask that one! Press the key."}, "talk": {"who": "captain", "talk": "alibi_captain"}},
+    {"id": "alibi_giant_child", "kind": "talk", "objective": "Ask the Giant Child about the blankets.", "icon": "giant_child", "marker": {"in": "keep", "at": [-16, 0, 131]}, "in": "hall_supper", "any_order": "alibis", "hints": {"nudge": "Who have we not asked? Look for a glow.", "show": "Ask that one! Press the key."}, "talk": {"who": "giant_child", "talk": "alibi_giant_child"}},
+    {"id": "alibi_bell_ringer", "kind": "talk", "objective": "Ask the Bell-Ringer about the blankets.", "icon": "bell_ringer", "marker": {"in": "keep", "at": [-16, 0, 131]}, "in": "hall_supper", "any_order": "alibis", "hints": {"nudge": "Who have we not asked? Look for a glow.", "show": "Ask that one! Press the key."}, "talk": {"who": "bell_ringer", "talk": "alibi_bell_ringer"}},
+    {"id": "thread", "kind": "find", "objective": "Find the red thread by the well.", "icon": "wool_thread", "after": "thread", "hints": {"nudge": "The big square well on the east side.", "show": "On top of the wall, something red. Press the key!"}, "find": {"prop": "red_thread", "count": 1}, "before": "nobody_did_it"},
+    {"id": "wind_up", "kind": "follow", "objective": "Follow the thread down the well.", "icon": "wool_ball", "after": "wind_up", "hints": {"nudge": "Walk down the steps. The ball knows the way.", "show": "Keep going down, next to the wall."}, "follow": {"prop": "wool_ball", "path": [{"in": "keep", "at": [146, 0, 75]}, {"in": "keep", "at": [142, 0, 78]}, {"in": "keep", "at": [150, -7, 79]}, {"in": "keep", "at": [150, -14, 88]}, {"in": "keep", "at": [141, -21, 88]}, {"in": "keep", "at": [141, -28, 79]}, {"in": "keep", "at": [150, -35, 79]}, {"in": "keep", "at": [150, -42, 88]}, {"in": "keep", "at": [141, -49, 88]}, {"in": "keep", "at": [141, -56, 79]}, {"in": "keep", "at": [150, -63, 79]}, {"in": "keep", "at": [150, -70, 88]}, {"in": "keep", "at": [141, -77, 88]}, {"in": "keep", "at": [141, -84, 79]}, {"in": "keep", "at": [150, -91, 79]}, {"in": "keep", "at": [150, -98, 88]}, {"in": "keep", "at": [141, -105, 88]}, {"in": "keep", "at": [141, -112, 79]}, {"in": "keep", "at": [150, -119, 79]}, {"in": "keep", "at": [150, -126, 88]}, {"in": "keep", "at": [141, -133, 88]}, {"in": "keep", "at": [141, -140, 79]}, {"in": "keep", "at": [150, -147, 79]}, {"in": "keep", "at": [150, -148, 60]}]}},
+    {"id": "tangles", "kind": "use", "objective": "Untangle 3 newts from the wool.", "icon": "newt_tangled", "after": "tangles", "hints": {"nudge": "Hold the key and walk round the newt.", "show": "That one! Round and round."}, "use": {"prop": "tangle", "count": 3, "hold": 3}},
+    {"id": "hole", "kind": "find", "objective": "Look in the hole at the thread's end.", "icon": "hole_woolly", "after": "hole", "hints": {"nudge": "The ball has stopped. What is it looking at?", "show": "The big round hole in the wall. Press the key."}, "find": {"prop": "woolly_hole", "count": 1}},
+    {"id": "letters", "kind": "order", "objective": "Open the letters, one by one.", "icon": "letters_eleven", "hints": {"nudge": "Start with the letter at this end.", "show": "That one next!"}, "order": {"prop": "letter", "spots": [1, 2, 3, 4, 5]}, "says": [{"talk": "letter_one", "on": "thing", "prop": "letter", "spot": 1}, {"talk": "letter_two", "on": "thing", "prop": "letter", "spot": 2}, {"talk": "letter_three", "on": "thing", "prop": "letter", "spot": 3}, {"talk": "letter_four", "on": "thing", "prop": "letter", "spot": 4}, {"talk": "letter_five", "on": "thing", "prop": "letter", "spot": 5}]},
+    {"id": "thief", "kind": "choose", "objective": "Tell Pip what you think.", "icon": "question_kind", "marker": {"in": "keep", "at": [175, -145, 60], "within": 6}, "after": "thief_end", "hints": {"nudge": "There is no wrong answer. Doris is wrong, but that was me.", "show": "Say it was shy! Click the first one."}, "choose": {"who": "pip", "talk": "thief"}},
+    {"id": "report", "kind": "talk", "objective": "Tell the Quartermaster what you found.", "icon": "cape_blanket", "after": "report_end", "hints": {"nudge": "He is by his boxes, sharpening a green pencil.", "show": "Up the steps to the yard, then press the key."}, "talk": {"who": "quartermaster", "talk": "report"}},
+    {"id": "warm_enough", "kind": "scene", "objective": "Show the Old Keeper your cape.", "icon": "old_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "warm_enough", "hints": {"nudge": "He would like to see it. Give it a twirl.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 8}}
+  ],
+  "rewards": {"xp": 150, "opens": ["blanket_cape"], "seats": ["quartermaster"]},
+  "memories": [
+    {"id": "dear_giants", "name": "Dear Giants", "text": "It tried eleven times to ask. It never sent one letter."},
+    {"id": "not_for_me", "name": "Not for Me", "text": "The blankets were for somebody else. A smudge hides who."}
+  ]
+}

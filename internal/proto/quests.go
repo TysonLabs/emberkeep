@@ -144,6 +144,9 @@ type QuestProp struct {
 	// is none.
 	Flip        bool
 	From, Until float64
+	// Look is which of its looks a thing has that changes as its step goes
+	// on, from 0: a ball of wool that grows.
+	Look int
 }
 
 // TalkAnswered tells the friends on a quest what keeper Who answered, so that
@@ -171,6 +174,15 @@ type CastAt struct {
 	Clip  string  // the movement they make from At, "" for their own idle
 	Sees  int     // the keeper they lean to and look at, 0 for none
 	At    float64 // in server seconds
+	Size  float64 // how many times as large as they are, 0 for once
+}
+
+// UseLasting asks to use a lasting thing the keeper has earned
+// (quest.Rewards.Opens), by its id: the high lantern, or the way up to supper.
+// A keeper who has not, or who is not where it works, gets a QuestNote
+// NoteQuestRefused.
+type UseLasting struct {
+	ID string
 }
 
 // MaxMarkers is the most places a QuestMarker has.
@@ -199,6 +211,8 @@ type SceneState struct {
 func (QuestAct) request() {}
 func (TalkAct) request()  {}
 func (PropAct) request()  {}
+
+func (UseLasting) request() {}
 
 func (Journal) event()     {}
 func (QuestNote) event()   {}

@@ -76,6 +76,7 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	}
 	form19(t, s, m)
 	form20(s)
+	form21(s)
 }
 
 // form19 is what form 19 added (#461).
@@ -132,6 +133,12 @@ func form20(s *Server) {
 	e, _ := p.journal.Quest("late_book")
 	e.Did = []string{"stamp"}
 	p.journal = p.journal.With(e)
+}
+
+// form21 is what form 21 added (#472): where what was built for a quest is.
+func form21(s *Server) {
+	p := s.players[0]
+	p.journal = p.journal.With(quest.Entry{ID: "first_lesson", Done: true, At: [3]int{1700, 260, 41}})
 }
 
 func fixturePlayerExtras(p *player, fp *fixturePlayer) {

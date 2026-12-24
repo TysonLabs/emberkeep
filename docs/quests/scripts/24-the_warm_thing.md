@@ -160,10 +160,11 @@ After five seconds:
 > **You:** "It could have asked." / "Maybe it was shy." / "We could have asked, too." / "I do not know."
 > **Pip** *(could have asked)*: It tried. It tried eleven times, and nobody ever saw one.
 > **Pip** *(shy)*: You said that before, about the small one with the twigs. You were right then, too.
+> **Pip** *(shy)*: Something that big, and shy. I suppose there is just more of you to be shy with.
 > **Pip** *(we could have asked)*: We each had a bit of the answer. All we needed was one short meeting!
 > **Pip** *(do not know)*: Me neither. Usually I would say something anyway.
 
-That reply to "shy" is for a keeper who said "Maybe they were shy" in quest 1. Any other keeper hears: "Something that big, and shy. I suppose there is just more of you to be shy with."
+The first bubble of that reply is only for a keeper who said "Maybe they were shy" in quest 1.
 
 - **Hint 1:** "There is no wrong answer. Not even mine."
 - **Hint 2:** "Say it was shy. That is a good one." That answer glows.

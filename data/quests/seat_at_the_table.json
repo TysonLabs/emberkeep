@@ -1,0 +1,101 @@
+{
+  "$schema_version": 1,
+  "note": "Script: docs/quests/scripts/25-seat_at_the_table.md. The brazier is only for a keeper who has not done soup_of_the_century. friend_glow has one place for each quest, in the order of the quest log, and it is there for who did that quest: any five are enough. small_chair is what the 25 quests are for: the game waits until the keeper sits, and then three seconds more. What it waits for: docs/quests/needs-2.5.md.",
+  "id": "seat_at_the_table",
+  "name": "A Seat at the Table",
+  "chapter": "warm_thing",
+  "order": 5,
+  "giver": "cook",
+  "icon": "soup_bowl",
+  "needs": {"quests": ["the_warm_thing"]},
+  "props": [
+    {"id": "cold_brazier", "name": "a cold brazier", "model": "cold_brazier", "spots": [{"place": {"in": "keep", "at": [-112, 20, 204]}}]},
+    {"id": "tureen", "name": "the soup", "model": "soup_tureen", "spots": [{"place": {"in": "keep", "at": [-115, 0, 176]}}]},
+    {"id": "friend_glow", "name": "a friend with a glow", "model": "feast_things", "spots": [{"place": {"in": "scene", "at": [16.0, 4, 24], "within": 2}, "when": {"done": "small_fire"}}, {"place": {"in": "scene", "at": [22.5, 4, 24], "within": 2}, "when": {"done": "hats_off"}}, {"place": {"in": "scene", "at": [29.0, 4, 24], "within": 2}, "when": {"done": "burn_the_soup"}}, {"place": {"in": "scene", "at": [35.5, 4, 24], "within": 2}, "when": {"done": "poorly_dummy"}}, {"place": {"in": "scene", "at": [42.0, 4, 24], "within": 2}, "when": {"done": "better_together"}}, {"place": {"in": "scene", "at": [48.5, 4, 24], "within": 2}, "when": {"done": "polite_weeds"}}, {"place": {"in": "scene", "at": [55.0, 4, 24], "within": 2}, "when": {"done": "slightly_overdue"}}, {"place": {"in": "scene", "at": [61.5, 4, 24], "within": 2}, "when": {"done": "until_a_spoon"}}, {"place": {"in": "scene", "at": [68.0, 4, 24], "within": 2}, "when": {"done": "nobody_said_stop"}}, {"place": {"in": "scene", "at": [74.5, 4, 24], "within": 2}, "when": {"done": "hide_and_seek"}}, {"place": {"in": "scene", "at": [81.0, 4, 24], "within": 2}, "when": {"done": "forgotten_song"}}, {"place": {"in": "scene", "at": [87.5, 4, 24], "within": 2}, "when": {"done": "house_went_boo"}}, {"place": {"in": "scene", "at": [16.0, 4, 47], "within": 2}, "when": {"done": "soup_of_the_century"}}, {"place": {"in": "scene", "at": [22.5, 4, 47], "within": 2}, "when": {"done": "one_boot"}}, {"place": {"in": "scene", "at": [29.0, 4, 47], "within": 2}, "when": {"done": "last_brick"}}, {"place": {"in": "scene", "at": [35.5, 4, 47], "within": 2}, "when": {"done": "moved_the_moon"}}, {"place": {"in": "scene", "at": [42.0, 4, 47], "within": 2}, "when": {"done": "statue_blinked"}}, {"place": {"in": "scene", "at": [48.5, 4, 47], "within": 2}, "when": {"done": "playhouse_please"}}, {"place": {"in": "scene", "at": [55.0, 4, 47], "within": 2}, "when": {"done": "window_box_wars"}}, {"place": {"in": "scene", "at": [61.5, 4, 47], "within": 2}, "when": {"done": "large_chair"}}, {"place": {"in": "scene", "at": [68.0, 4, 47], "within": 2}, "when": {"done": "who_took_blankets"}}, {"place": {"in": "scene", "at": [74.5, 4, 47], "within": 2}, "when": {"done": "careful_scratches"}}, {"place": {"in": "scene", "at": [81.0, 4, 47], "within": 2}, "when": {"done": "the_lullaby"}}]},
+    {"id": "keeper_chair", "name": "a small chair", "model": "keeper_chair", "spots": [{"place": {"in": "scene", "at": [10, 4, 36]}}]}
+  ],
+  "talks": [
+    {"id": "brazier", "lines": [{"who": "cook", "text": "Oh, a person! Are you hungry, and please say yes?"}]},
+    {"id": "ready", "lines": [
+      {"who": "cook", "text": "Do not taste it, only look at it! It is READY."}
+    ], "choices": [
+      {"id": "three_hundred_years", "text": "After three hundred years!", "then": "ready_three_hundred_years"},
+      {"id": "are_you_sure", "text": "Are you sure?", "then": "ready_are_you_sure"}
+    ]},
+    {"id": "ready_three_hundred_years", "lines": [{"who": "cook", "text": "And five minutes. I did tell everybody."}]},
+    {"id": "ready_are_you_sure", "lines": [{"who": "cook", "text": "No! That is why we must eat it now, quickly, while I am brave."}]},
+    {"id": "ready_end", "lines": [
+      {"who": "cook", "text": "Everybody is coming. Help me get it up the stairs, and do not let it look out of the window."},
+      {"who": "cook", "text": "I put your name in it. Not to eat, I only said it into the pot, for luck.", "more": true}
+    ]},
+    {"id": "mind_soup", "lines": [{"who": "pip", "text": "It winked at me. The soup winked."}]},
+    {"id": "everyone", "lines": [{"who": "giant_child", "text": "THEY ARE HERE THEY ARE HERE I SAW THEM FIRST!"}]},
+    {"id": "soup", "lines": [
+      {"who": "pip", "text": "All together. One, two, three!"}
+    ], "choices": [
+      {"id": "awful", "text": "It is still awful.", "then": "soup_awful"},
+      {"id": "warm", "text": "It is warm.", "then": "soup_warm"},
+      {"id": "bread", "text": "Is there any bread?", "then": "soup_bread"}
+    ]},
+    {"id": "soup_awful", "lines": [{"who": "cook", "text": "It IS! What a relief, I thought it was only me."}]},
+    {"id": "soup_warm", "lines": [{"who": "cook", "text": "It is, isn't it? I think that is what I was going for."}]},
+    {"id": "soup_bread", "lines": [{"who": "cook", "text": "That is what he always says! Pass the bread, everybody!"}]},
+    {"id": "light_on", "lines": [
+      {"who": "bell_ringer", "text": "I asked somebody to keep a light on. I never said thank you."},
+      {"who": "gardener", "text": "How funny. I asked somebody, too."},
+      {"who": "smith", "text": "SO DID I!"},
+      {"who": "captain", "text": "I gave it as an order. I regret the tone."},
+      {"who": "librarian", "text": "I wrote it down. \"Asked somebody.\""},
+      {"who": "librarian", "text": "I did not write down whom."},
+      {"who": "giant_child", "text": "I asked HIM."},
+      {"who": "smith", "text": "Thank you."}
+    ]},
+    {"id": "small_chair", "lines": [
+      {"who": "old_keeper", "text": "You kept a light on, too.", "wait": 3},
+      {"who": "pip", "text": "He means..."},
+      {"who": "pip", "text": "No. He just means that."}
+    ]},
+    {"id": "late_guest", "lines": [{"who": "pip", "text": "There! Did I not SAY otters?"}]},
+    {"id": "table_small_fire", "lines": [{"who": "pip", "text": "They asked first! I taught them that."}]},
+    {"id": "table_hats_off", "lines": [{"who": "gardener", "text": "Do not shoot mine. It is holding my head on."}]},
+    {"id": "table_burn_the_soup", "lines": [{"who": "cook", "text": "Who burned this? It has real talent."}]},
+    {"id": "table_poorly_dummy", "lines": [{"who": "pip", "text": "The dummy is much better. It has asked for seconds."}]},
+    {"id": "table_better_together", "lines": [{"who": "captain", "text": "Four people, one bramble. I read the report twice."}]},
+    {"id": "table_polite_weeds", "lines": [{"who": "polite_weed", "text": "Would it be all right if I stayed for pudding?"}]},
+    {"id": "table_slightly_overdue", "lines": [{"who": "librarian", "text": "You still owe me a mountain. Take your time."}]},
+    {"id": "table_until_a_spoon", "lines": [{"who": "smith", "text": "EVERYBODY HAS ONE! EVEN THE FORKS ARE SPOONS!"}]},
+    {"id": "table_nobody_said_stop", "lines": [{"who": "captain", "text": "I invited the whole parade. They all wiped their feet."}]},
+    {"id": "table_hide_and_seek", "lines": [{"who": "giant_child", "text": "I hid for a whole minute and FOUR people found me!"}]},
+    {"id": "table_forgotten_song", "lines": [{"who": "bell_ringer", "text": "The bread is lovely, dear, but it is a little woolly."}]},
+    {"id": "table_house_went_boo", "lines": [{"who": "ghost", "text": "We brought a cake. He paid for it!"}]},
+    {"id": "table_soup_of_the_century", "lines": [{"who": "cook", "text": "They came back to see themselves in it."}]},
+    {"id": "table_one_boot", "lines": [{"who": "quartermaster", "text": "Fourteen guests, and fourteen chairs. I may cry."}]},
+    {"id": "table_last_brick", "lines": [{"who": "mason", "text": "Lovely room. It wants knocking through."}]},
+    {"id": "table_moved_the_moon", "lines": [{"who": "stargazer", "text": "I stayed up for this. I saw the evening!"}]},
+    {"id": "table_statue_blinked", "lines": [{"who": "gate_guardian", "text": "Psst. We are guests, but do not look, we are statues."}]},
+    {"id": "table_playhouse_please", "lines": [{"who": "giant_child", "text": "Look, there is your nose!"}]},
+    {"id": "table_window_box_wars", "lines": [{"who": "gardener", "text": "They have all come first."}]},
+    {"id": "table_large_chair", "lines": [{"who": "captain", "text": "I am using the whole chair."}]},
+    {"id": "table_who_took_blankets", "lines": [
+      {"who": "quartermaster", "text": "I have written back."},
+      {"who": "quartermaster", "text": "\"Dear D. Come in.\""}
+    ]},
+    {"id": "table_careful_scratches", "lines": [{"who": "librarian", "text": "I have made a new label. It says \"Guest\"."}]},
+    {"id": "table_the_lullaby", "lines": [{"who": "bell_ringer", "text": "Nobody is to blow these out before the pudding."}]}
+  ],
+  "steps": [
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier in the soup kitchen.", "icon": "brazier_cold", "after": "brazier", "hints": {"nudge": "The round tower on the west side, one floor up.", "show": "By the big black pot. Embers show the way."}, "use": {"prop": "cold_brazier", "count": 1, "wakes": "cook"}, "when": {"not_done": "soup_of_the_century"}},
+    {"id": "ready", "kind": "talk", "objective": "Talk to the Cook.", "icon": "soup_ready", "after": "ready_end", "hints": {"nudge": "Follow the smell. I am sorry.", "show": "Up one floor in the round tower. Press the key at the Cook."}, "talk": {"who": "cook", "talk": "ready"}},
+    {"id": "mind_soup", "kind": "carry", "objective": "Push the soup to the great stair.", "icon": "tureen_wheels", "after": "mind_soup", "hints": {"nudge": "Push it along the path, nice and slowly.", "show": "The lantern is that way. Just keep pushing."}, "carry": {"prop": "tureen", "count": 1, "to": {"in": "keep", "at": [-16, 0, 131]}}},
+    {"id": "everyone", "kind": "scene", "objective": "Go in to the feast.", "icon": "feast_doors", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "everyone", "hints": {"nudge": "I can hear them all. Come on!", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 6}},
+    {"id": "round_table", "kind": "use", "objective": "Say hello to 5 friends.", "icon": "table_round", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "Look for a glow. Somebody wants to say hello.", "show": "Say hello to that one!"}, "use": {"prop": "friend_glow", "count": 5}, "in": "hall_supper", "says": [{"talk": "table_small_fire", "on": "thing", "prop": "friend_glow", "spot": 1}, {"talk": "table_hats_off", "on": "thing", "prop": "friend_glow", "spot": 2}, {"talk": "table_burn_the_soup", "on": "thing", "prop": "friend_glow", "spot": 3}, {"talk": "table_poorly_dummy", "on": "thing", "prop": "friend_glow", "spot": 4}, {"talk": "table_better_together", "on": "thing", "prop": "friend_glow", "spot": 5}, {"talk": "table_polite_weeds", "on": "thing", "prop": "friend_glow", "spot": 6}, {"talk": "table_slightly_overdue", "on": "thing", "prop": "friend_glow", "spot": 7}, {"talk": "table_until_a_spoon", "on": "thing", "prop": "friend_glow", "spot": 8}, {"talk": "table_nobody_said_stop", "on": "thing", "prop": "friend_glow", "spot": 9}, {"talk": "table_hide_and_seek", "on": "thing", "prop": "friend_glow", "spot": 10}, {"talk": "table_forgotten_song", "on": "thing", "prop": "friend_glow", "spot": 11}, {"talk": "table_house_went_boo", "on": "thing", "prop": "friend_glow", "spot": 12}, {"talk": "table_soup_of_the_century", "on": "thing", "prop": "friend_glow", "spot": 13}, {"talk": "table_one_boot", "on": "thing", "prop": "friend_glow", "spot": 14}, {"talk": "table_last_brick", "on": "thing", "prop": "friend_glow", "spot": 15}, {"talk": "table_moved_the_moon", "on": "thing", "prop": "friend_glow", "spot": 16}, {"talk": "table_statue_blinked", "on": "thing", "prop": "friend_glow", "spot": 17}, {"talk": "table_playhouse_please", "on": "thing", "prop": "friend_glow", "spot": 18}, {"talk": "table_window_box_wars", "on": "thing", "prop": "friend_glow", "spot": 19}, {"talk": "table_large_chair", "on": "thing", "prop": "friend_glow", "spot": 20}, {"talk": "table_who_took_blankets", "on": "thing", "prop": "friend_glow", "spot": 21}, {"talk": "table_careful_scratches", "on": "thing", "prop": "friend_glow", "spot": 22}, {"talk": "table_the_lullaby", "on": "thing", "prop": "friend_glow", "spot": 23}]},
+    {"id": "soup", "kind": "choose", "objective": "Taste the soup with everybody.", "icon": "soup_bowl", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "All together. One, two, three!", "show": "Press the key at your bowl. Be brave."}, "choose": {"who": "cook", "talk": "soup"}, "in": "hall_supper"},
+    {"id": "light_on", "kind": "talk", "objective": "Listen to the Bell-Ringer.", "icon": "lantern_table", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "Listen. This is a good bit.", "show": "The talk goes on by itself."}, "talk": {"who": "bell_ringer", "talk": "light_on"}, "in": "hall_supper"},
+    {"id": "small_chair", "kind": "use", "objective": "Sit down.", "icon": "chair_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "small_chair", "hints": {"nudge": "I think that one is for you.", "show": "The small chair. Press the key."}, "use": {"prop": "keeper_chair", "count": 1}, "in": "hall_supper"},
+    {"id": "late_guest", "kind": "scene", "objective": "Enjoy the feast.", "icon": "otter", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "late_guest", "hints": {"nudge": "Stay as long as you like.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 20}}
+  ],
+  "rewards": {"xp": 250, "opens": ["own_seat", "supper_any_time"], "seats": ["cook"]},
+  "memories": [
+    {"id": "you_kept_a_light_on_too", "name": "You Kept a Light On, Too", "text": "There was a small chair beside the Old Keeper. It was yours all along."}
+  ]
+}

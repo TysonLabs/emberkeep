@@ -68,7 +68,7 @@ func (s *Server) sayMid(p *player, v questView, id string) {
 // what the step says to it.
 func (s *Server) wrongOne(p *player, v questView, d quest.Did) {
 	n := v.q.Part(v.e, v.i).Count
-	s.sayMid(p, v, v.s.SaysAt(d, n, n, quest.Again))
+	s.sayMid(p, v, v.s.For(p.journal).SaysAt(d, n, n, quest.Again))
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestAgain, Quest: v.q.ID, Step: v.s.ID, Count: n, Of: v.s.Of(), At: s.now, Prop: d.Prop, Spot: d.Spot})
 }
 

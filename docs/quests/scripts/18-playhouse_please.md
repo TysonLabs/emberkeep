@@ -79,7 +79,7 @@ A folded paper boat with a letter in it; the Child, shrunk to keeper size, still
 
 - **Kind:** `follow` · **Icon:** `child_ceiling` · **Where:** the room
 - **Objective:** Show the Child round your house.
-- **What happens:** the Child tries everything in the room, one after the other. It jumps, and touches the ceiling with one finger. It turns to look at the lamp. It lies on the bed and its feet stick out. For anything else you
+- **What happens:** the Child tries everything in the room, one after the other: the light, the bed, and the window if there is one. It jumps, and touches the ceiling with one finger. It turns to look at the lamp. It lies on the bed and its feet stick out. For anything else you
   put there, it has one line.
 
 > **The Giant Child:** I touched the ceiling, and I touched it again! It is still there!

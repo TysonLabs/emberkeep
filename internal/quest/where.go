@@ -94,6 +94,8 @@ func (q *Quest) StartsAt(n int) (p Place, ok bool) {
 		return s.Follow.Path[0], true
 	case s.Chase != nil:
 		return s.Chase.Path[0], true
+	case s.Scene != nil && s.Scene.At != nil:
+		return *s.Scene.At, true
 	case s.Build != nil:
 		return Place{In: InOwnLand}, true
 	}

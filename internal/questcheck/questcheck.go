@@ -183,7 +183,7 @@ func (c *checker) offer() {
 		return
 	}
 	for _, l := range c.q.Lacks() {
-		c.bad("steps", "%s: the engine does not do that yet (docs/quests/needs-2.4.md)", l)
+		c.bad("steps", "%s: the engine does not do that yet (docs/quests/needs-2.5.md)", l)
 	}
 	for i, id := range c.q.Needs.Quests {
 		if quest.Waits(id) {
@@ -445,6 +445,10 @@ func wanted(q *quest.Quest) (talks, props map[string]bool) {
 			props[s.Order.Prop] = true
 		case s.Chase != nil:
 			props[s.Chase.Prop] = true
+		case s.Follow != nil:
+			props[s.Follow.Prop] = true
+		case s.Go != nil:
+			props[s.Go.Lights] = true
 		case s.Match != nil:
 			for _, p := range s.Match.Pairs {
 				props[p.Prop] = true

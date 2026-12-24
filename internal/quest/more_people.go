@@ -16,7 +16,7 @@ const (
 	OnGiven = "given" // what is carried reached Who
 )
 
-var onSay = []string{OnWrong, OnCount, OnThing, OnGiven}
+var onSay = []string{OnWrong, OnCount, OnThing, OnGiven, OnSlip}
 
 // Say is a talk in the middle of a step (Step.SaysAt).
 type Say struct {
@@ -26,6 +26,8 @@ type Say struct {
 	Prop string `json:"prop,omitempty"`
 	Spot int    `json:"spot,omitempty"`
 	Who  string `json:"who,omitempty"`
+	// When says who hears it (when.go).
+	When *When `json:"when,omitempty"`
 }
 
 // SaysAt gives the talk to say as something the keeper did came to out. The
@@ -183,6 +185,9 @@ type Person struct {
 	// shown, and that the step is done as they are there: nobody can hide too
 	// well.
 	Finds bool `json:"finds,omitempty"`
+	// Size is how many times as large as they are they stand there, 0 for
+	// once: a giant who remembers being small (more_builds.go).
+	Size float64 `json:"size,omitempty"`
 }
 
 // peopleLacks is what group A has still to build: nothing.

@@ -58,6 +58,7 @@ func (g *game) openTalk(e proto.TalkOpened) {
 	if !ok {
 		return
 	}
+	t = t.For(g.quests.journal) // quest.Line.When
 	if e.Small {
 		var lines []string
 		var said []quest.Line

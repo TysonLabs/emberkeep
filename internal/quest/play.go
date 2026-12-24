@@ -296,14 +296,15 @@ func (j Journal) Finish(q *Quest) Journal {
 // Mend puts a saved journal right for the quests as they are now: a quest
 // may have been changed since. A step that is gone starts the quest's first
 // one, and marks and counts that a step cannot have are left out. A quest
-// that is not in the book is left alone: it may come back.
+// that is not in the book is left alone: it may come back. A step that is not
+// for the keeper (Step.When) is passed.
 func (b *Book) Mend(j Journal) Journal {
 	for _, e := range j.Quests {
 		q := b.Quest(e.ID)
 		if q == nil || e.Done {
 			continue
 		}
-		if n := q.mend(e); !n.same(e) {
+		if n := q.Pass(q.mend(e), j); !n.same(e) {
 			j = j.With(n)
 		}
 	}
@@ -316,9 +317,9 @@ func (b *Book) Mend(j Journal) Journal {
 func (q *Quest) mend(e Entry) Entry {
 	i := q.Step(e.Step)
 	if i < 0 {
-		choices := e.Choices
+		choices, at := e.Choices, e.At
 		e = q.Start()
-		e.Choices = choices
+		e.Choices, e.At = choices, at
 		return e
 	}
 	s := &q.Steps[i]
@@ -402,7 +403,7 @@ func (q *Quest) SceneOf(i int) string {
 	}
 	s := &q.Steps[i]
 	if s.Scene != nil {
-		return s.Scene.ID
+		return s.Scene.stage()
 	}
 	if s.In != "" {
 		return s.In
@@ -414,7 +415,7 @@ func (q *Quest) SceneOf(i int) string {
 	}
 	id := func(o *Step) string {
 		if o.Scene != nil {
-			return o.Scene.ID
+			return o.Scene.stage()
 		}
 		return o.In
 	}
@@ -429,6 +430,14 @@ func (q *Quest) SceneOf(i int) string {
 		}
 	}
 	return ""
+}
+
+// stage gives the set piece of a scene, "" for one that plays in the world.
+func (c *Scene) stage() string {
+	if c.At != nil {
+		return ""
+	}
+	return c.ID
 }
 
 // StepPlaces calls do with every place step i is about: where its things
@@ -487,5 +496,7 @@ func (q *Quest) stepPlaces(s *Step, do func(Place)) {
 		if s.Chase.Prop != "" {
 			prop(s.Chase.Prop)
 		}
+	case s.Scene != nil && s.Scene.At != nil:
+		do(*s.Scene.At)
 	}
 }

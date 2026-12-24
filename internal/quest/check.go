@@ -107,7 +107,11 @@ func (q *Quest) check() error {
 		q.checkPeople(f, at, s)
 		q.checkThings(f, at, s)
 		q.checkScenes(f, at, i)
+		q.checkBuilds(f, at, i)
+		q.checkTrail(f, at, &q.Steps[i])
+		q.checkFeast(f, at, &q.Steps[i])
 	}
+	q.checkWhens(f)
 	q.places(func(at string, p *Place) { p.check(f, at) })
 	r := q.Rewards
 	f.count("rewards.xp", r.XP, 0, 1e5)
@@ -303,7 +307,14 @@ func (q *Quest) checkStep(f *faults, at string, s Step) {
 			foes(f, fmt.Sprintf("%s.waves[%d]", at, i+1), w)
 		}
 	case KindFollow:
-		f.id(at+".who", s.Follow.Who)
+		switch {
+		case (s.Follow.Who == "") == (s.Follow.Prop == ""):
+			f.bad(at, "it needs who or prop, one of them")
+		case s.Follow.Prop != "":
+			q.some(f, at, s.Follow.Prop, 1)
+		default:
+			f.id(at+".who", s.Follow.Who)
+		}
 		f.count(at+".path", len(s.Follow.Path), 1, 32)
 	case KindChase:
 		f.count(at+".path", len(s.Chase.Path), 2, 32)
@@ -420,6 +431,8 @@ func (q *Quest) places(do func(at string, p *Place)) {
 			path(at+".follow.path", s.Follow.Path)
 		case s.Chase != nil:
 			path(at+".chase.path", s.Chase.Path)
+		case s.Scene != nil && s.Scene.At != nil:
+			do(at+".scene.at", s.Scene.At)
 		}
 	}
 }
@@ -460,8 +473,12 @@ func (p *Place) check(f *faults, at string) {
 		ok = !id && !point
 	case InDungeon:
 		ok = id && !point
+	case InBuild:
+		if ok = slices.Contains(buildParts, p.ID); !ok {
+			f.bad(at+".id", "%q is not one of %v", p.ID, buildParts)
+		}
 	default:
-		f.bad(at+".in", "%q is not keep, hearth, land, scene, grounds or dungeon, and it is near nobody", p.In)
+		f.bad(at+".in", "%q is not keep, hearth, land, scene, grounds, dungeon or build, and it is near nobody", p.In)
 		return
 	}
 	if !ok {

@@ -132,6 +132,8 @@ type Spot struct {
 	// Behind is the lever or the lock that opens the way to it: the mark is
 	// there until that is open.
 	Behind *Place `json:"behind,omitempty"`
+	// When says for whom it is there (when.go).
+	When *When `json:"when,omitempty"`
 }
 
 // Place is a place in the world: a point In somewhere, or Near someone or
@@ -139,8 +141,8 @@ type Spot struct {
 type Place struct {
 	// In says from where At is counted, or what the place is as a whole.
 	In string `json:"in,omitempty"`
-	// ID is the dungeon, with InDungeon, or a hidden room of the Keep, with
-	// InKeep, in place of At.
+	// ID is the dungeon, with InDungeon, a hidden room of the Keep, with
+	// InKeep, in place of At, or a part of a build, with InBuild.
 	ID string `json:"id,omitempty"`
 	// At is the point, in blocks.
 	At *[3]float64 `json:"at,omitempty"`
@@ -157,6 +159,7 @@ const (
 	InScene   = "scene"   // At is from the lowest corner of the quest's scene
 	InGrounds = "grounds" // At is a place in the training grounds
 	InDungeon = "dungeon" // the start of the dungeon ID: no At
+	InBuild   = "build"   // part ID of what the keeper built for the quest; At is from there, and may be left out
 )
 
 // DefaultWithin is how near a Place counts when its file does not say.
@@ -196,6 +199,8 @@ type Line struct {
 	Wait    float64 `json:"wait,omitempty"`
 	Cue     string  `json:"cue,omitempty"`
 	Picture string  `json:"picture,omitempty"`
+	// When says who hears it (when.go).
+	When *When `json:"when,omitempty"`
 }
 
 // Choice is an answer. None is wrong.
@@ -268,6 +273,8 @@ type Step struct {
 	Own      bool   `json:"own,omitempty"`
 	AnyOrder string `json:"any_order,omitempty"`
 	TellAll  bool   `json:"tell_all,omitempty"`
+	// When says who has it to do: the others go on to the next (when.go).
+	When *When `json:"when,omitempty"`
 
 	Talk       *TalkTo     `json:"talk,omitempty"`
 	Go         *Go         `json:"go,omitempty"`
@@ -333,6 +340,14 @@ type Go struct {
 	// there without moving.
 	Jumps int     `json:"jumps,omitempty"`
 	Still float64 `json:"still,omitempty"`
+	// Lights is the prop of the lamps on the way: one for each of Through and
+	// the last for To, lit as the keeper is there. Back says that who falls is
+	// at once back at the last of these places (more_trail.go).
+	Lights string `json:"lights,omitempty"`
+	Back   bool   `json:"back,omitempty"`
+	// Quiet says that everybody goes on tiptoe, and holds no weapon
+	// (more_feast.go).
+	Quiet bool `json:"quiet,omitempty"`
 }
 
 // Find is done when Count of a prop's things are found.
@@ -465,7 +480,10 @@ type Protect struct {
 // Follow is done when the keeper has walked with someone to the end of
 // their path.
 type Follow struct {
-	Who  string  `json:"who"`
+	Who string `json:"who,omitempty"`
+	// Prop is a thing that leads the way in place of Who: a ball that rolls,
+	// and grows on the way (more_trail.go).
+	Prop string  `json:"prop,omitempty"`
 	Path []Place `json:"path"`
 	// Also are more who walk along.
 	Also []string `json:"also,omitempty"`
@@ -490,6 +508,9 @@ type WearOrHold struct {
 // Build is done when what is on the keeper's own land passes every check.
 type Build struct {
 	Checks []BuildCheck `json:"checks"`
+	// Counts says that the step counts the things of its one check, and not
+	// the checks: 3 of 6 flowers (more_builds.go).
+	Counts bool `json:"counts,omitempty"`
 }
 
 // BuildCheck is one thing a build needs. It is forgiving on purpose.
@@ -504,7 +525,7 @@ type BuildCheck struct {
 }
 
 // BuildWhat are the things a build may be asked for.
-var BuildWhat = []string{"room", "door", "light", "seat", "blocks", "fittings"}
+var BuildWhat = []string{"room", "door", "light", "seat", "blocks", "fittings", CheckWayIn, CheckBed, CheckFlowers, CheckSeat, CheckBack}
 
 // Choose is done when the keeper has given one of a talk's answers.
 type Choose struct {
@@ -516,6 +537,11 @@ type Choose struct {
 // dungeon run is, that only the keepers on the quest are in.
 type Scene struct {
 	ID string `json:"id"`
+	// At is there for a scene that is no set piece: it plays in the world, at
+	// this place, and the keeper stays where they are (more_builds.go).
+	At *Place `json:"at,omitempty"`
+	// Seconds is how long it plays, 0 for as long as its set piece's file says.
+	Seconds float64 `json:"seconds,omitempty"`
 	// Foes are who is in it, for a set piece that is a fight.
 	Foes []Foe `json:"foes,omitempty"`
 	// Mends are things a fight can be won by being kind to (#468).
@@ -689,6 +715,7 @@ func (b *Book) check(dir string) []error {
 				}
 			}
 		}
+		b.checkWhens(q, bad)
 		for _, id := range q.Needs.Any {
 			if b.Quest(id) == nil {
 				bad("needs.any: there is no quest %q", id)
@@ -754,6 +781,7 @@ func (q *Quest) speakers() []string {
 	for _, who := range q.Rewards.Seats {
 		add(who)
 	}
+	q.whens(func(_ string, w *When) { add(w.Awake) })
 	q.places(func(_ string, p *Place) { add(p.Near) })
 	for _, s := range q.Steps {
 		for _, y := range s.Says {

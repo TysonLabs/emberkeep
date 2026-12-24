@@ -1,130 +1,133 @@
 package quest
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
-	"testing/fstest"
 
 	"github.com/TysonLabs/emberkeep/internal/fitting"
 )
 
-// finale are quests 18 to 25 (#472, #473), in the order they are told.
-var finale = []string{"playhouse_please", "window_box_wars", "large_chair",
-	"who_took_blankets", "careful_scratches", "the_lullaby", "the_warm_thing", "seat_at_the_table"}
-
-// withFinale loads the game's quests with the finale's. Until quests 1 to 17
-// are in the game too, the finale waits in testdata/finale: its files only
-// have to move to data/quests, and this test goes on as it is. A quest it needs that is not there yet has a
-// stand-in, and so has the Polite Weed in the cast.
-func withFinale(t *testing.T) *Book {
-	t.Helper()
-	files := fstest.MapFS{}
-	for _, dir := range []string{"../../data/quests", "testdata/finale"} {
-		names, err := filepath.Glob(dir + "/*.json")
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, name := range names {
-			b, err := os.ReadFile(name)
-			if err != nil {
-				t.Fatal(err)
-			}
-			files["quests/"+filepath.Base(name)] = &fstest.MapFile{Data: b}
-		}
-	}
-	put := func(id string, v any) {
-		b, err := json.Marshal(v)
-		if err != nil {
-			t.Fatal(err)
-		}
-		files["quests/"+id+".json"] = &fstest.MapFile{Data: b}
-	}
-	cast, err := ReadCast(CastFile, files["quests/"+CastFile].Data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := cast.Member("polite_weed"); !ok {
-		cast.Members = append(cast.Members, Member{ID: "polite_weed", Name: "The Polite Weed", Line: "A stand-in.", Model: "polite_weed"})
-		put("cast", cast)
-	}
-	n := 0
-	for _, id := range finale {
-		f := files["quests/"+id+".json"]
-		if f == nil {
-			t.Fatalf("there is no %s.json", id)
-		}
-		q, err := Read(id+".json", f.Data)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, need := range q.Needs.Quests {
-			if files["quests/"+need+".json"] != nil {
-				continue
-			}
-			n++
-			s := sample(t, "late_book")
-			s["id"], s["chapter"], s["order"] = need, "odd_jobs", 80+n
-			s["memories"].([]any)[0].(map[string]any)["id"] = "stand_in_" + need
-			put(need, s)
-		}
-	}
-	book, errs := Load(files, Dir)
-	if len(errs) > 0 {
-		t.Fatal(errs)
-	}
-	return book
+// finale are quests 18 to 25 (#472, #473), in the order they are told, with
+// their scripts.
+var finale = []struct{ id, script string }{
+	{"playhouse_please", "18"}, {"window_box_wars", "19"}, {"large_chair", "20"},
+	{"who_took_blankets", "21"}, {"careful_scratches", "22"}, {"the_lullaby", "23"}, {"the_warm_thing", "24"}, {"seat_at_the_table", "25"},
 }
 
-func TestTheFinaleReads(t *testing.T) {
-	book := withFinale(t)
-	var got []string
-	for _, q := range book.Quests {
+func TestTheFinaleIsInItsOrder(t *testing.T) {
+	var got, want []string
+	for _, q := range Written().Quests {
 		if q.Chapter == "room" || q.Chapter == "warm_thing" {
 			got = append(got, q.ID)
 		}
 	}
-	if !slices.Equal(got, finale) {
-		t.Errorf("the last two chapters are %v, want %v", got, finale)
+	for _, f := range finale {
+		want = append(want, f.id)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("the last two chapters are %v, want %v", got, want)
 	}
 }
 
-// A talk that no step and no answer leads to is one the format has no place
-// for yet, such as what is said as the first of three things is found. The
-// quest's note says when it is said, so that none is forgotten.
-func TestEveryTalkOfTheFinaleHasItsMoment(t *testing.T) {
-	book := withFinale(t)
-	for _, id := range finale {
-		q, used := book.Quest(id), map[string]bool{}
+// scriptTable is a line of what each quest puts on the table (quest 25).
+var scriptTable = regexp.MustCompile(`(?m)^\| \d+ \| [^|]+ \| \*\*([^*:]+):\*\* (.+) \|$`)
+
+// The words of the finale are the scripts': every step but those of a group,
+// which its script tells as one, every bubble and answer, and every Memory.
+func TestTheFinaleSaysWhatItsScriptsSay(t *testing.T) {
+	for _, f := range finale {
+		q := Written().Quest(f.id)
+		b, err := os.ReadFile(filepath.Join("..", "..", "docs", "quests", "scripts", f.script+"-"+f.id+".md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		script := strings.ReplaceAll(string(b), "\r\n", "\n")
+
+		var steps, scripted []string
 		for _, s := range q.Steps {
-			used[s.Before], used[s.After] = true, true
-			if s.Talk != nil {
-				used[s.Talk.Talk] = true
+			if s.AnyOrder == "" {
+				steps = append(steps, s.Kind+", "+s.Icon+": "+s.Objective)
 			}
-			if s.Choose != nil {
-				used[s.Choose.Talk] = true
-			}
-		}
-		for _, k := range q.Talks {
-			for _, c := range k.Choices {
-				used[c.Then] = true
+			for _, hint := range []string{s.Hints.Nudge, s.Hints.Show} {
+				if !strings.Contains(script, hint) {
+					t.Errorf("%s: step %s: the script has no hint %q", f.id, s.ID, hint)
+				}
 			}
 		}
-		words := strings.FieldsFunc(q.Note, func(r rune) bool { return !strings.ContainsRune("abcdefghijklmnopqrstuvwxyz0123456789_", r) })
-		for _, k := range q.Talks {
-			if !used[k.ID] && !slices.Contains(words, k.ID) {
-				t.Errorf("%s: no step has the talk %q, and the note does not say when it is said", id, k.ID)
+		kinds, aims := scriptKind.FindAllStringSubmatch(script, -1), scriptAim.FindAllStringSubmatch(script, -1)
+		if len(kinds) != len(aims) {
+			t.Fatalf("%s: the script has %d kinds and %d objectives", f.id, len(kinds), len(aims))
+		}
+		for i, k := range kinds {
+			scripted = append(scripted, k[1]+", "+k[2]+": "+aims[i][1])
+		}
+		if !slices.Equal(steps, scripted) {
+			t.Errorf("%s: the steps are\n%s\nand the script's\n%s", f.id, strings.Join(steps, "\n"), strings.Join(scripted, "\n"))
+		}
+
+		var got, want []string
+		for _, m := range scriptBubble.FindAllStringSubmatch(script, -1) {
+			if m[1] != "You" {
+				want = append(want, m[1]+": "+strings.ReplaceAll(m[2], "**", ""))
+				continue
+			}
+			for _, a := range scriptAnswer.FindAllStringSubmatch(m[2], -1) {
+				want = append(want, "You: "+a[1])
+			}
+		}
+		for _, m := range scriptTable.FindAllStringSubmatch(script, -1) {
+			want = append(want, strings.Replace(m[1], "The Ghost", "The Nervous Ghost", 1)+": "+m[2])
+		}
+		for _, talk := range q.Talks {
+			all := ""
+			for _, l := range talk.Lines {
+				who, _ := Written().Cast.Member(l.Who)
+				if strings.HasPrefix(talk.ID, "table_") {
+					all = strings.TrimPrefix(all+" "+l.Text, " ")
+					if all != l.Text {
+						got = got[:len(got)-1] // one line of the table, in two bubbles
+					}
+					got = append(got, who.Name+": "+all)
+					continue
+				}
+				got = append(got, who.Name+": "+l.Text)
+			}
+			for _, c := range talk.Choices {
+				got = append(got, "You: "+c.Text)
+			}
+		}
+		slices.Sort(got)
+		slices.Sort(want)
+		for _, l := range got {
+			if !slices.Contains(want, l) {
+				t.Errorf("%s: the script does not have: %s", f.id, l)
+			}
+		}
+		for _, l := range want {
+			if !slices.Contains(got, l) {
+				t.Errorf("%s: only the script has: %s", f.id, l)
+			}
+		}
+
+		memories := scriptMemory.FindAllStringSubmatch(script, -1)
+		if len(memories) != len(q.Memories) {
+			t.Fatalf("%s: %d Memories, and the script has %d", f.id, len(q.Memories), len(memories))
+		}
+		for i, m := range q.Memories {
+			if m.Name != memories[i][1] || m.Text != memories[i][2] {
+				t.Errorf("%s: the Memory %s is %q, %q; the script has %q", f.id, m.ID, m.Name, m.Text, memories[i][1:])
 			}
 		}
 	}
 }
 
-// What a build of the finale asks for by name is in the Library.
-func TestTheFinaleAsksForThingsThatAreThere(t *testing.T) {
-	book, pieces := withFinale(t), map[string]bool{}
+// What a build asks for by name is in the Library.
+func TestABuildAsksForThingsThatAreThere(t *testing.T) {
+	pieces := map[string]bool{}
 	library, err := fitting.Shipped()
 	if err != nil {
 		t.Fatal(err)
@@ -132,23 +135,44 @@ func TestTheFinaleAsksForThingsThatAreThere(t *testing.T) {
 	for _, k := range library.All() {
 		pieces[k.Piece] = true
 	}
-	asked := 0
-	for _, id := range finale {
-		for i, s := range book.Quest(id).Steps {
+	for _, q := range Written().Quests {
+		for i, s := range q.Steps {
 			if s.Build == nil {
 				continue
 			}
 			for _, c := range s.Build.Checks {
 				for _, of := range c.Of {
-					asked++
 					if c.What == "fittings" && !pieces[of] {
-						t.Errorf("%s: steps[%d]: there is no fitting %q", id, i+1, of)
+						t.Errorf("%s: steps[%d]: there is no fitting %q", q.ID, i+1, of)
 					}
 				}
 			}
 		}
 	}
-	if asked == 0 {
-		t.Error("no build asks for anything by name")
+}
+
+// The feast has a thing for each quest before it, there for who did that
+// quest, and what is said at it is that quest's. Nothing at the table tells of
+// the egg.
+func TestTheFeastRemembersEveryQuest(t *testing.T) {
+	q := Written().Quest("seat_at_the_table")
+	p, _ := q.Prop("friend_glow")
+	s := q.Steps[q.Step("round_table")]
+	n := 0
+	for i, o := range Written().Quests {
+		if o.ID == q.ID || o.ID == "the_warm_thing" {
+			continue
+		}
+		n++
+		if i >= len(p.Spots) || p.Spots[i].When == nil || p.Spots[i].When.Done != o.ID {
+			t.Errorf("place %d of the feast is not that of %s", i+1, o.ID)
+			continue
+		}
+		if got := s.SaysAt(Did{What: DidUse, Prop: p.ID, Spot: i + 1}, 0, 1, Counted); got != "table_"+o.ID {
+			t.Errorf("at the thing of %s it says %q", o.ID, got)
+		}
+	}
+	if n != len(p.Spots) {
+		t.Errorf("%d things at the feast, for %d quests", len(p.Spots), n)
 	}
 }

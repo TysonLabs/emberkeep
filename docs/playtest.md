@@ -14,6 +14,16 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.5.0
+
+2.5.0 is protocol 31: it does not play with 2.4.0. Every game and server must
+update. Worlds of 2.0.0 and later open in it and carry forward. An older game
+does not open a world that 2.5.0 has saved, so the server keeps the file as it was
+beside it (`world.emberkeep.bak-form20`).
+
+The eight quests that end the story are written, and none is offered yet
+([what each lacks](quests/needs-2.5.md)). Each adds what to try here as it is.
+
 ## What to try in 2.4.0
 
 2.4.0 is protocol 30: it does not play with 2.2.0 or 2.3.0. Every game and

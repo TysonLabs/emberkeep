@@ -48,8 +48,8 @@ one blank; a music box as big as an acorn.
 
 ### 2. Six lines
 
-- **Kind:** `talk` · **Icon:** `song_line` · **Where:** the Hall at supper
-- **Objective:** Ask 6 giants for their song line.
+- **Kind:** six `talk` steps, in any order. The icon of each is its giant · **Where:** the Hall at supper
+- **Objectives:** "Ask the Smith for a song line." And so on, one for each giant.
 - **What happens:** each giant stops eating, goes a little pink, and sings one line very softly. Then each gives you a candle end. Every line fits what that giant did last thing at night. Every line becomes a picture on the song sheet.
 
 > **The Smith:** Let the fire burn low and deep.
@@ -65,7 +65,7 @@ one blank; a music box as big as an acorn.
 
 ### 3. Tall to short
 
-- **Kind:** `order` · **Icon:** `candles_six` · **Where:** the table, at the candle rack
+- **Kind:** `match` · **Icon:** `candles_six` · **Where:** the table, at the candle rack
 - **Objective:** Put the candles from tall to short.
 - **What happens:** the candles were all lit together, and each was blown out at bedtime. So the tallest one was blown out first. The six places on the rack get lower like a stair, so a candle that fits is right. Each right one sings its
   line. The order: **shield, spoon, flower, book, hiding face, bell.**

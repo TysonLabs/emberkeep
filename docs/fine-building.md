@@ -367,7 +367,7 @@ Emberkeep that saved it still opens it.
 
 From form 18 on, worlds carry forward again
 ([Architecture](architecture.md), "Saved worlds carry forward"). The save is
-form 20 now (#469), and a form 18 or 19 world is upgraded as it loads.
+form 21 now (#472), and a form 18, 19 or 20 world is upgraded as it loads.
 
 ## Who owns what
 

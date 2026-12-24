@@ -86,7 +86,7 @@ After the talk:
 
 ### 5. Round the table
 
-- **Kind:** `go` · **Icon:** `table_round` · **Where:** the long table
+- **Kind:** `use` · **Icon:** `table_round` · **Where:** the long table
 - **Objective:** Say hello to 5 friends.
 - **What happens:** walk along the table, on it or by it. Everyone with a glow has a line. Everything on the table is from something you did (see the list below). Any five are enough, and a keeper who wants to can say hello to all of them.
 
@@ -99,6 +99,7 @@ After the talk:
 - **Objective:** Taste the soup with everybody.
 - **What happens:** all the spoons go up. All the spoons go down. A very long silence. Somewhere a chair creaks.
 
+> **Pip:** All together. One, two, three!
 > **You:** "It is still awful." / "It is warm." / "Is there any bread?"
 > **The Cook** *(awful)*: It IS! What a relief, I thought it was only me.
 > **The Cook** *(warm)*: It is, isn't it? I think that is what I was going for.
@@ -119,7 +120,8 @@ Everybody laughs, and passes the bread. The Old Keeper has a second bowl.
 > **The Gardener:** How funny. I asked somebody, too.
 > **The Smith:** SO DID I!
 > **The Captain:** I gave it as an order. I regret the tone.
-> **The Librarian:** I wrote it down. "Asked somebody." I did not write down whom.
+> **The Librarian:** I wrote it down. "Asked somebody."
+> **The Librarian:** I did not write down whom.
 > **The Giant Child:** I asked HIM.
 
 One by one, they all turn to the end of the table. The Old Keeper is looking at his soup. His lantern stands beside him. Its handle is worn quite thin.

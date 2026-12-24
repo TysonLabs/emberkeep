@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Quest 18 (#472), from docs/quests/scripts/18-playhouse_please.md. Said while a step goes on, which no step names yet: playhouse_one and playhouse_two as the first and the second picture fill, tour_light, tour_bed and tour_hole as the Child tries each.",
+  "note": "Script: docs/quests/scripts/18-playhouse_please.md. A gap is a way in, and so is a door: way_in. The visitor is a scene in the world, at the door of the room that was found. The Child stands there at a small part of its size, for it remembers being small. The tour goes to the light, the bed and the window, and the Child tries each; a room with no window has no such stop. What it waits for: docs/quests/needs-2.5.md.",
   "id": "playhouse_please",
   "name": "A Playhouse, Please",
   "chapter": "room",
@@ -9,7 +9,8 @@
   "icon": "room_small",
   "needs": {"quests": ["hide_and_seek"]},
   "props": [
-    {"id": "paper_boat", "name": "a paper boat", "model": "paper_boat", "spots": [{"place": {"in": "hearth", "at": [8, 0, 4]}}]}
+    {"id": "paper_boat", "name": "a paper boat", "model": "paper_boat_letter", "spots": [{"place": {"in": "hearth", "at": [8, 0, 4]}}]},
+    {"id": "drawing", "name": "the Child's drawing", "model": "drawing_of_you", "spots": [{"place": {"in": "build", "id": "door", "at": [2, 0, 0]}}]}
   ],
   "talks": [
     {"id": "boat", "lines": [
@@ -45,10 +46,10 @@
   ],
   "steps": [
     {"id": "boat", "kind": "use", "objective": "Open the paper boat by your fire.", "icon": "paper_boat", "after": "boat", "hints": {"nudge": "Something big and folded is standing by our fire.", "show": "Go home to your fire and press the key at the boat."}, "use": {"prop": "paper_boat", "count": 1}},
-    {"id": "playhouse", "kind": "build", "objective": "Build a room: door, light, bed.", "icon": "room_small", "after": "playhouse", "hints": {"nudge": "Look at the pictures. Which one is still empty?", "show": "Four walls, a roof, and a gap to walk in!"}, "build": {"checks": [{"what": "room", "count": 4}, {"what": "door", "count": 1}, {"what": "light", "count": 1}, {"what": "fittings", "count": 1, "of": ["home_bed_red", "home_bed_blue"]}]}},
-    {"id": "visitor", "kind": "scene", "objective": "Say hello to your visitor.", "icon": "child_small", "marker": {"in": "land"}, "after": "visitor", "hints": {"nudge": "Somebody is knocking. Politely, for once.", "show": "Go to the door of your house and press the key."}, "scene": {"id": "child_visits"}},
-    {"id": "tour", "kind": "follow", "objective": "Show the Child round your house.", "icon": "child_ceiling", "after": "tour", "hints": {"nudge": "Walk round. The Child will follow.", "show": "Go and stand by the bed."}, "follow": {"who": "giant_child", "path": [{"in": "land"}]}},
-    {"id": "picture", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "drawing", "after": "picture_end", "hints": {"nudge": "The Child is hiding something behind its back.", "show": "Walk over and press the key."}, "talk": {"who": "giant_child", "talk": "picture"}}
+    {"id": "playhouse", "kind": "build", "objective": "Build a room: door, light, bed.", "icon": "room_small", "after": "playhouse", "hints": {"nudge": "Look at the pictures. Which one is still empty?", "show": "Four walls, a roof, and a gap to walk in!"}, "build": {"checks": [{"what": "way_in", "count": 4}, {"what": "light", "count": 1}, {"what": "bed", "count": 1}]}, "says": [{"talk": "playhouse_one", "on": "count", "n": 1}, {"talk": "playhouse_two", "on": "count", "n": 2}]},
+    {"id": "visitor", "kind": "scene", "objective": "Say hello to your visitor.", "icon": "child_small", "marker": {"in": "build", "id": "door"}, "after": "visitor", "hints": {"nudge": "Somebody is knocking. Politely, for once.", "show": "Go to the door of your house and press the key."}, "scene": {"id": "child_visits", "at": {"in": "build", "id": "door"}, "seconds": 12}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "size": 0.15}]},
+    {"id": "tour", "kind": "follow", "objective": "Show the Child round your house.", "icon": "child_ceiling", "after": "tour", "hints": {"nudge": "Walk round. The Child will follow.", "show": "Go and stand by the bed."}, "follow": {"who": "giant_child", "path": [{"in": "build", "id": "door"}, {"in": "build", "id": "light"}, {"in": "build", "id": "bed"}, {"in": "build", "id": "window"}]}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "size": 0.15}], "says": [{"talk": "tour_light", "on": "count", "n": 2}, {"talk": "tour_bed", "on": "count", "n": 3}, {"talk": "tour_hole", "on": "count", "n": 4}]},
+    {"id": "picture", "kind": "talk", "objective": "Talk to the Giant Child.", "icon": "drawing", "after": "picture_end", "hints": {"nudge": "The Child is hiding something behind its back.", "show": "Walk over and press the key."}, "talk": {"who": "giant_child", "talk": "picture"}, "people": [{"who": "giant_child", "at": {"in": "build", "id": "door"}, "size": 0.15}]}
   ],
   "rewards": {"xp": 80, "opens": ["toy_marble", "toy_paper_boat", "rag_mouse", "childs_drawing", "child_visits"]},
   "memories": [
