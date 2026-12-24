@@ -38,6 +38,7 @@ const talkGrace = 0.3
 type questBubble struct {
 	who   string
 	lines []string
+	said  []quest.Line // the same lines as the file has them; a hint has none
 	age   float64
 	over  proto.TalkOpened // the small talk it is, to say when it is over
 }
@@ -59,16 +60,17 @@ func (g *game) openTalk(e proto.TalkOpened) {
 	}
 	if e.Small {
 		var lines []string
+		var said []quest.Line
 		for _, l := range t.Lines {
 			if !l.More {
-				lines = append(lines, l.Text)
+				lines, said = append(lines, l.Text), append(said, l)
 			}
 		}
 		who := e.Who
 		if who == "" {
 			who = t.Lines[0].Who
 		}
-		q.bubbles = append(q.bubbles, questBubble{who: who, lines: lines, over: e})
+		q.bubbles = append(q.bubbles, questBubble{who: who, lines: lines, said: said, over: e})
 		return
 	}
 	// The server has one talk open at a time: this is the one now. Told of
@@ -116,21 +118,29 @@ func (t *questTalk) after() int {
 	return -1
 }
 
-// answers gives the answers showing: a talk's, at its last line.
-func (t *questTalk) answers() []quest.Choice {
+// answers gives the answers showing: a talk's, at its last line, that this
+// keeper may give.
+func (g *game) answers() []quest.Choice {
+	t := g.quests.talk
 	if t.after() >= 0 {
 		return nil
 	}
-	return t.talk.Choices
+	return t.talk.Offered(g.quests.journal)
 }
 
 // pressTalk does what a key or a button does in a talk.
 func (g *game) pressTalk(k questKey) {
 	t := g.quests.talk
-	if t.age < talkGrace {
+	if t.waiting() {
+		if t.age >= talkGrace && k != (questKey{}) {
+			g.skipWait() // quest_people.go
+		}
 		return
 	}
-	answers := t.answers()
+	if t.age < t.line().Wait+talkGrace {
+		return
+	}
+	answers := g.answers()
 	if t.wake && t.talk.ID == wakeWhich {
 		g.pickLesson(k.answer)
 		return
@@ -145,6 +155,7 @@ func (g *game) pressTalk(k questKey) {
 			return
 		}
 		g.tell(proto.TalkAct{Act: proto.TalkAnswer, Who: t.of.Who, Quest: t.of.Quest, Talk: t.of.Talk, Choice: c.ID})
+		g.answerOf(proto.TalkAnswered{Who: me, Quest: t.of.Quest, Talk: t.of.Talk, Choice: c.ID})
 		g.closeTalk() // the server opens the talk it leads to
 	case k.next && t.after() >= 0:
 		t.at, t.age = t.after(), 0
@@ -190,12 +201,15 @@ func (g *game) passTalk(dt float64) {
 	q := &g.quests
 	if g.talkOpen() {
 		q.talk.age += dt
+		g.lineBegins(q.talk.line(), q.talk.age-dt, q.talk.age)
 	}
 	if len(q.bubbles) == 0 || g.questModal() || g.busy() {
 		return // a hint waits until it can be read
 	}
 	b := &q.bubbles[0]
-	if b.age += dt; b.age < bubbleTime(b.lines[0]) {
+	b.age += dt
+	g.lineBegins(b.line(), b.age-dt, b.age)
+	if b.age < b.line().Wait+bubbleTime(b.lines[0]) {
 		return
 	}
 	if b.lines, b.age = b.lines[1:], 0; len(b.lines) > 0 {
@@ -274,7 +288,7 @@ func (s *scene) drawTalk(g *game) {
 	}
 	room := min(talkWide, k.W()-2*hudMargin) - 3*talkPad - talkFace
 	lines := ui.Wrap(t.line().Text, room, measure(ui.Heading, ui.Plain))
-	answers := t.answers()
+	answers := g.answers()
 	n, widest := len(answers), float32(0)
 	for _, a := range answers {
 		widest = max(widest, k.Measure(a.Text, ui.Body, ui.Strong)+72)
@@ -291,8 +305,18 @@ func (s *scene) drawTalk(g *game) {
 	p := planTalk(k.W(), k.H(), len(lines), n, len(answers) > 0, max(widest, k.Measure(tellMore, ui.Body, ui.Strong)+72))
 	k.SolidFrame(p.panel)
 	s.drawFace(g, t.line().Who, p.face)
-	k.Label(p.name.X, p.name.Y, g.castName(t.line().Who), ui.Dialog, ui.Display, ui.Gold)
+	name := g.castName(t.line().Who)
+	k.Label(p.name.X, p.name.Y, name, ui.Dialog, ui.Display, ui.Gold)
+	if g.farOff(t.line().Who) {
+		k.Label(p.name.X+k.Measure(name, ui.Dialog, ui.Display)+14, p.name.Y+7, fromFar, ui.Body, ui.Plain, ui.TextDim)
+	}
 	y := p.text.Y
+	if t.waiting() { // a dot more each part of a second, as someone who thinks
+		for i := range 1 + int(t.age/0.4)%3 {
+			k.Box(ui.Rect{X: p.text.X + float32(i)*20, Y: p.text.Y + 8, W: 10, H: 10}, ui.Gold, ui.Gold, 0)
+		}
+		lines = nil
+	}
 	for _, l := range lines {
 		k.Label(p.text.X, y, l, ui.Heading, ui.Plain, ui.Text)
 		y += talkLine
@@ -307,6 +331,10 @@ func (s *scene) drawTalk(g *game) {
 	}
 	k.KeyCap(p.skip.X+p.skip.W-8-cap, p.skip.Y+4, "Esc")
 	k.Label(p.skip.X+p.skip.W-16-cap-k.Measure("Skip", ui.Body, ui.Plain), p.skip.Y+(32-float32(ui.Body))/2-1, "Skip", ui.Body, ui.Plain, ui.TextDim)
+
+	if t.waiting() {
+		return // Enter goes on
+	}
 
 	press := func(r ui.Rect, key, words string, kind ui.Kind, do questKey) bool {
 		used := k.ButtonArt(r, words, ui.Heading, kind, true, 0, nil)
@@ -338,6 +366,9 @@ func (s *scene) drawTalk(g *game) {
 		return
 	}
 	for i, a := range answers {
+		if i == 0 && g.glowsFirst() {
+			k.Box(b[i].Inset(-6), ui.Cream, ui.Cream, ui.SelectWidth)
+		}
 		if press(b[i], fmt.Sprint(i+1), fitIn(k, a.Text, ui.Heading, ui.Strong, b[i].W-88), ui.Positive, questKey{answer: i + 1}) {
 			return
 		}
@@ -349,6 +380,9 @@ func (s *scene) drawTalk(g *game) {
 
 // tellMore are the words of the button for the extra lore.
 const tellMore = "Tell me more"
+
+// fromFar stands beside the name of one who calls from far off.
+const fromFar = "from far off"
 
 // bubbleAt gives where in the world a small bubble's tail points: over the
 // head of its speaker. ok is false when they are not here.
@@ -388,8 +422,11 @@ func (s *scene) drawQuestBubble(g *game, cam *flycam.Camera) {
 		return
 	}
 	b := q.bubbles[0]
-	k := s.hud
-	alpha := float32(math.Min(1, b.age/0.15))
+	if b.waiting() {
+		return
+	}
+	k, who := s.hud, b.speaker()
+	alpha := float32(math.Min(1, (b.age-b.line().Wait)/0.15))
 	if g.settings.ReducedMotion {
 		alpha = 1
 	}
@@ -399,11 +436,15 @@ func (s *scene) drawQuestBubble(g *game, cam *flycam.Camera) {
 	for _, l := range lines {
 		wide = max(wide, k.Measure(l, ui.Body, ui.Strong))
 	}
-	wide = max(wide, k.Measure(g.castName(b.who), ui.Small, ui.Strong))
+	name := g.castName(who)
+	if g.farOff(who) {
+		name += ", " + fromFar
+	}
+	wide = max(wide, k.Measure(name, ui.Small, ui.Strong))
 	tall := max(face, 20+float32(len(lines))*line) + 2*pad
 	r := ui.Rect{W: pad + face + pad + wide + pad, H: tall}
 	tail := false
-	if at, ok := g.bubbleAt(b.who); ok && cam != nil && fallenMark(cam, at) && g.sees3(at) {
+	if at, ok := g.bubbleAt(who); ok && cam != nil && fallenMark(cam, at) && g.sees3(at) {
 		p := rl.GetWorldToScreen(rl.NewVector3(float32(at[0]), float32(at[1]), float32(at[2])), sparLens(cam))
 		r.X, r.Y = p.X/k.Scale()-r.W/2, p.Y/k.Scale()-r.H-10
 		// It hangs on to its speaker only while it is whole on the screen,
@@ -419,9 +460,9 @@ func (s *scene) drawQuestBubble(g *game, cam *flycam.Camera) {
 		x, y, sc := r.X+r.W/2, r.Y+r.H, k.Scale()
 		rl.DrawTriangle(rl.NewVector2((x-9)*sc, y*sc), rl.NewVector2(x*sc, (y+10)*sc), rl.NewVector2((x+9)*sc, y*sc), edge)
 	}
-	s.drawFace(g, b.who, ui.Rect{X: r.X + pad, Y: r.Y + (r.H-face)/2, W: face, H: face})
+	s.drawFace(g, who, ui.Rect{X: r.X + pad, Y: r.Y + (r.H-face)/2, W: face, H: face})
 	x, y := r.X+pad+face+pad, r.Y+(r.H-20-float32(len(lines))*line)/2
-	k.Label(x, y, g.castName(b.who), ui.Small, ui.Strong, fadedBy(ui.Gold, alpha))
+	k.Label(x, y, name, ui.Small, ui.Strong, fadedBy(ui.Gold, alpha))
 	for i, l := range lines {
 		k.Label(x, y+20+float32(i)*line, l, ui.Body, ui.Strong, fadedBy(ui.Text, alpha))
 	}

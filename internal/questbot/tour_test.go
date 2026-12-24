@@ -17,7 +17,7 @@ import (
 func TestRobotsPlayEveryKindOfStep(t *testing.T) {
 	t.Parallel()
 	book := &quest.Book{Cast: quest.Built().Cast, Stages: quest.Built().Stages}
-	for _, name := range []string{"../quest/testdata/quests/late_book.json", "../server/testdata/quests/grand_tour.json"} {
+	for _, name := range []string{"../quest/testdata/quests/late_book.json", "../server/testdata/quests/grand_tour.json", "../server/testdata/quests/people_day.json"} {
 		raw, err := os.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)

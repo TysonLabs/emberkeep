@@ -2238,6 +2238,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   one is ready, its giver has the gold star, on the small map too, with the
   trail to them, and the objective's place has a soft line with a plain edge:
   "Pip has a lesson for you.", or "Pip needs your help." after the lessons.
+  While the one who needs help still sleeps Pip has the star, and the line is
+  "Pip knows who needs your help."
   It is not there for a quest put aside, nor for lessons a keeper knows.
 - **The objective line** is at the top left while a quest is followed, one
   and never more: the step's picture, its words (8 at most) and its count,
@@ -2263,8 +2265,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   name, beside the objective (`quest_hand.go`).
 - **Tab** beside a thing or a person of the quest does what the prompt says:
   "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
-  "Help The Cook" for one who has a quest that is ready ("Wake" while they
-  sleep). It goes before the hearth and the Guide there. What is carried needs
+  "Help The Cook" beside one who has a quest that is ready: the Cook, or Pip while
+  the Cook sleeps. It goes before the hearth and the Guide there. What is carried needs
   no key: beside its place it is there.
 - **A talk** is a panel at the foot of the screen: the face of the one who
   talks, drawn from their figure, their name, and one line of words at a
@@ -2273,6 +2275,13 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   key. The mouse is free while it is open, and the next click after it is not
   a blow. Everyone reads at their own speed: nobody else waits. A talk that
   opens in a fight waits until the fight is over.
+- **In a talk** (`quest_people.go`): a pause shows gold dots in place of the words
+  and no buttons, and Enter goes on. "from far off" stands beside the name of one who
+  calls from the other end of the Keep. A small picture may show at the right
+  edge for 4 seconds with a sound from far away. After hint 2 the first answer
+  has a bright frame. In a party what each friend answered is a row of chips at
+  the top of the screen, with your own, until 8 seconds after the last. A step
+  may turn the camera up to a face and back.
 - **Small talk** and hints (nudge, show) are a small caption with a face over
   the action bar. It takes no key and goes by itself.
 - **The quest book** is the row Quests of the Game Guide, with three pages.
@@ -2319,8 +2328,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
-  `carried` or `pin`. They use quests made for the pictures
-  (`quest_demo.go`), not the game's.
+  `carried`, `pin`, `pause`, `far`, `side` or `glow`. All but the last four use
+  quests made for the pictures (`quest_demo.go`), not the game's.
 
 ### Dungeons
 

@@ -56,6 +56,17 @@ func (q *Quest) StartsAt(n int) (p Place, ok bool) {
 		}
 		return p.Spots[spot-1].Place, true
 	}
+	with := ""
+	if s.Talk != nil {
+		with = s.Talk.Who
+	} else if s.Choose != nil {
+		with = s.Choose.Who
+	}
+	for _, o := range s.People {
+		if s.Marker == nil && with != "" && o.Who == with && o.At != nil {
+			return *o.At, true // they are elsewhere while it lasts
+		}
+	}
 	switch {
 	case s.Marker != nil:
 		return *s.Marker, true

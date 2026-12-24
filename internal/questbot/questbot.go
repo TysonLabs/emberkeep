@@ -171,9 +171,9 @@ func (p *play) take() error {
 			act = proto.QuestAct{Act: proto.QuestJoin, Quest: p.q.ID, Who: p.keepers[0].who}
 		}
 		took := false
-		// A quest is taken from its giver, so go to them as well.
+		// A quest is taken from who offers it, so go to them as well.
 		for wait := 0.0; wait < 20 && !took; wait += tick {
-			if at, ok := k.cast[p.q.Giver]; ok && at.Shown {
+			if at, ok := k.cast[p.q.OfferedBy(k.journal)]; ok && at.Shown {
 				k.walk(at.Pos, 2)
 			}
 			if every(wait, 1) {

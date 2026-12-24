@@ -361,3 +361,20 @@ func TestSceneryIsNoAdvice(t *testing.T) {
 		t.Errorf("with no scenery there are %d things to say, want 5: one for each lesson", n)
 	}
 }
+
+// Someone with no place of their own can be found where the step puts them.
+func TestSomeoneAStepPlaces(t *testing.T) {
+	k := game(t)
+	k.Ground = walked(t)
+	b := changed(t, func(q, cast m) {
+		delete(at(cast, "cast", 1).(m), "place")
+		for i := range q["steps"].([]any) {
+			at(q, "steps", i).(m)["people"] = []any{m{"who": "cook", "at": m{"in": "keep", "at": []any{-120, 0, 84}}}}
+		}
+	})
+	for _, f := range Check(b, k) {
+		if strings.Contains(f.At, "talk.who") {
+			t.Error(f)
+		}
+	}
+}

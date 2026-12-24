@@ -73,6 +73,7 @@ const (
 // Did is something a keeper did.
 type Did struct {
 	What         int
+	Who          string // who was given what goes round (DidGive)
 	Talk, Choice string
 	Prop         string
 	Spot         int
@@ -149,6 +150,8 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 		if s.Find != nil && d.Prop == s.Find.Prop {
 			return s.mark(e, d)
 		}
+	case DidGive:
+		return s.give(e, d.Who)
 	case DidBring:
 		if s.Carry != nil && d.Prop == s.Carry.Prop || s.Match != nil && d.Spot == 1 && s.pair(d.Prop) >= 0 {
 			return s.mark(e, d)
@@ -330,6 +333,9 @@ func (q *Quest) mend(e Entry) Entry {
 			e.Marks = marks
 		}
 		e.Count = len(marks)
+		if s.round() {
+			e.Count = 0
+		}
 	default:
 		e.Marks = nil
 	}
@@ -363,7 +369,7 @@ func (q *Quest) wants(s *Step, m string, n int) bool {
 	case s.Find != nil:
 		return any(s.Find.Prop)
 	case s.Carry != nil:
-		return any(s.Carry.Prop)
+		return any(s.Carry.Prop) || slices.Contains(s.Carry.Round, m)
 	case s.Use != nil:
 		return any(s.Use.Prop)
 	case s.Order != nil:

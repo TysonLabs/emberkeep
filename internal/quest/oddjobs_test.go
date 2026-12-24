@@ -126,10 +126,6 @@ var (
 // The words are the scripts' (docs/quests/scripts): every bubble, answer,
 // objective and hint.
 func TestTheOddJobsSayWhatTheirScriptsSay(t *testing.T) {
-	// Only a keeper who has done the Smith's quest may be offered this
-	// answer, and a choice cannot say so.
-	const smith = "The Smith left it out for somebody."
-	const smithReply = "The SMITH? Well, somebody is getting the small potatoes tonight."
 	for _, o := range oddJobs {
 		q := oddJob(t, o.id)
 		file := "../../docs/quests/scripts/" + o.script + "-" + o.id + ".md"
@@ -176,7 +172,7 @@ func TestTheOddJobsSayWhatTheirScriptsSay(t *testing.T) {
 			name, text := m[1], m[2]
 			if name == "You" {
 				for _, a := range answer.FindAllStringSubmatch(text, -1) {
-					if a[1] != smith && !answers[a[1]] {
+					if !answers[a[1]] {
 						t.Errorf("%s: no answer %q", o.id, a[1])
 					}
 				}
@@ -184,7 +180,7 @@ func TestTheOddJobsSayWhatTheirScriptsSay(t *testing.T) {
 			}
 			who := ""
 			for _, c := range Written().Cast.Members {
-				if c.Name == name || c.Name == "The Nervous "+strings.TrimPrefix(name, "The ") || c.ID == "gate_guardian" && name == "The Guardian with the Scarf" {
+				if c.Name == name || c.Name == "The Nervous "+strings.TrimPrefix(name, "The ") {
 					who = c.ID
 				}
 			}
@@ -195,7 +191,7 @@ func TestTheOddJobsSayWhatTheirScriptsSay(t *testing.T) {
 					who, text = "pip", p.says+`"`+strings.ReplaceAll(text, `"`, "'")+`"`
 				}
 			}
-			if text != smithReply && !said[who+": "+text] {
+			if !said[who+": "+text] {
 				t.Errorf("%s: %s (%s) does not say %q", o.id, name, who, text)
 			}
 		}

@@ -44,6 +44,7 @@ func questKeys(alt, onButton bool) questKey {
 func (s *scene) drawQuests(g *game, cam *flycam.Camera) {
 	s.drawQuestMarks(g, cam)
 	s.drawQuestBubble(g, cam)
+	s.drawQuestPeople(g)
 	if g.talkOpen() {
 		s.drawTalk(g)
 	} else if g.rewardOpen() {

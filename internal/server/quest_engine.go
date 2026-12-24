@@ -60,6 +60,7 @@ type questing struct {
 	dropped map[questThing][3]float64
 	hops    map[questThing]*questHop
 	walk    *questWalk
+	people  questPeople // quest_people.go
 
 	// What they were told, in world toldIn: only a change is told.
 	toldIn int
@@ -209,9 +210,7 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 			return quest.Nothing // a friend's slip is no slip of theirs
 		}
 	}
-	if id := v.s.SaysAt(d, n.Count, out); id != "" {
-		s.say(p, v.q, id, "")
-	}
+	s.sayMid(p, v, v.s.SaysAt(d, e.Count, n.Count, out))
 	note := proto.QuestNote{Quest: v.q.ID, Step: v.s.ID, Of: v.s.Of(), Who: who, At: s.now}
 	switch out {
 	case quest.Nothing:
@@ -220,6 +219,9 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 		note.Note, note.Count = proto.NoteQuestCounted, n.Count
 		if out == quest.Again {
 			note.Note = proto.NoteQuestAgain
+		}
+		if had, of, ok := v.s.RoundOf(n, p.journal); ok {
+			note.Count, note.Of = had, of
 		}
 		s.setJournal(p, p.journal.With(n))
 		p.out = append(p.out, note)
@@ -477,6 +479,7 @@ func (s *Server) questKeeper(p *player, dt float64) {
 	// What a step is about in a scene begins as they are in it.
 	scene := v.q.SceneOf(v.i)
 	if inIt := p.q.scene != nil && p.q.scene.id == scene && p.q.scene.quest == v.q.ID; !p.down && (scene == "" || inIt) {
+		s.walkPeople(p, v, dt)
 		s.questWatch(p, v, dt)
 	}
 	s.questHints(p, v, dt)

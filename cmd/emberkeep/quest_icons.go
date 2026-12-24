@@ -687,6 +687,46 @@ cbccccdcdccc
 cccccccccccc
 ccc.cccc.ccc
 ............`,
+	// What is heard from far off (#471).
+	"far_shelf": `
+b..........b
+bB.........b
+.bBB.....e.b
+..bbBB..ee..
+.w..bbBB.L..
+.ww...bbBB..
+..w.g...bbBb
+...gg.L....b
+.......LL...
+.e..w.....g.
+ee.www.L.gg.
+bbbbbbbbbbbb`,
+	"far_fountain": `
+.....W..W...
+.W..WW.....W
+...W.WW..W..
+W..WWWWW....
+..W..Ww..W.W
+.....ww.....
+....SssS....
+.....ss.....
+.S...ss...S.
+.sWWWWWWWWs.
+.sswwwwwwss.
+..kkkkkkkk..`,
+	"far_cow": `
+............
+.g......g...
+.gccccccg...
+pccccccccp..
+..cdccdc....
+..cccccc.cc.
+..ppppppcddc
+..pdppdpcddc
+..pppppp.ccc
+...cdccddccc
+...cc.cc.cc.
+...dd.dd.dd.`,
 }
 
 // questAlso are other names of the pictures, so that a quest may say what

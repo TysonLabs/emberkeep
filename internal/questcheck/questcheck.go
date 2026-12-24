@@ -487,7 +487,7 @@ func (c *checker) talksEnd() {
 	for more := true; more; {
 		more = false
 		for _, t := range c.q.Talks {
-			if !ends[t.ID] && (len(t.Choices) == 0 || slices.ContainsFunc(t.Choices, func(ch quest.Choice) bool { return ends[ch.Then] })) {
+			if !ends[t.ID] && (len(t.Choices) == 0 || slices.ContainsFunc(t.Offered(quest.Journal{}), func(ch quest.Choice) bool { return ends[ch.Then] })) {
 				ends[t.ID], more = true, true
 			}
 		}

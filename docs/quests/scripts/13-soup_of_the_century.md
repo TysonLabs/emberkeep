@@ -24,7 +24,7 @@
 |---|---|---|
 | The Cook's cold brazier | The soup kitchen, second room of the south-west tower, (-112, 204), height 20 | Walked. The cauldron is there today, at (-118, 197) |
 | The carrot | The larder loft, the room above, height 40 | Walked |
-| The onion | The orchard by the east well, (146, 96) | Walked, in the safe yard |
+| The onion | The orchard by the east well, (148, 98) | Walked, in the safe yard |
 | The pepper | The Barracks Ward, near (170, -30) | Walked |
 
 The room is 18 blocks high, so the Cook sits with knees up, and the hat goes through the ceiling. A memory's hat may do that.
@@ -133,7 +133,8 @@ The great cauldron, bubbling; a carrot as long as a keeper, an onion like a foot
 
 > **The Cook:** It would be better in my big saucepan. Somebody took it, and left a thank-you note!
 > **You:** "What did the note say?" / "The Smith left it out for somebody."
-> **The Cook** *(the note)*: "Thank you. I will wash it." It was burnt at one corner.
+> **The Cook** *(the note)*: "Thank you. I will wash it."
+> **The Cook** *(the note)*: It was burnt at one corner.
 > **The Cook** *(the Smith)*: The SMITH? Well, somebody is getting the small potatoes tonight.
 > **The Cook:** Then the fire went low, under my soup! I took a lamp and went to complain to it.
 > **The Cook:** Here, take my throwing axes. They are cleavers, technically.
