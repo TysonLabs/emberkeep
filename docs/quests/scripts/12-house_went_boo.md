@@ -77,7 +77,7 @@ coins, almost full.
 - **Objective:** Walk down the stairs to go up.
 - **What happens:** climb the stair, and you come out in the cellar. Go down it, and you come out in the attic. The cellar has one tin of biscuits, for anyone who tries it the wrong way first.
 
-> **Pip:** That stair is upside down. I know how it feels.
+> **Pip:** That stair is upside down. Or we are, and nobody has liked to say.
 
 - **Hint 1:** "It goes the wrong way. So should we."
 - **Hint 2:** "Down the stairs! Down is up." Embers lead down.
@@ -100,7 +100,7 @@ coins, almost full.
 - **What happens:** three levers, three doors: a **round** one, a **square** one and a **pointed** one. Each lever opens the door carved on it, and one pulled out of turn shuts the door beside it, the one opened last. Going round the room to the right opens them all. After any two wrong
   tries, one door gets tired and stays open.
 
-> **Pip:** Open one, and another one shuts. This house has a very odd sense of humour.
+> **Pip:** Open one, and another one shuts. This house was built by a cat.
 
 - **Hint 1:** "Look at the little door on each lever."
 - **Hint 2:** "Start here, then go round this way." Pip sits on the right lever each time.
@@ -161,6 +161,7 @@ coins, almost full.
 - **Kind:** `choose` · **Icon:** `teapot` · **Where:** the kitchen table
 - **Objective:** Help them make friends.
 
+> **Pip:** They are both looking at you. Say something kind, or at least something about biscuits.
 > **You:** "You could share the house." / "Nobody here is scary." / "Who wants tea?"
 > **The Ghost** *(share)*: Could we? I could do the nights, and you could do the shopping!
 > **The Ghost** *(nobody scary)*: I am a little bit scary. On Thursdays.

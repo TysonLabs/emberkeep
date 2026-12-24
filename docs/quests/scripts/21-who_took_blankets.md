@@ -97,9 +97,9 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 - **Objective:** Follow the thread down the well.
 - **What happens:** the wool winds itself up as you walk. The ball grows: an apple, a pumpkin, then as high as your chin. Halfway down it is too big to carry, and it rolls along in front of you like a proud dog. Lamps hang all the way down.
 
-> **Pip:** It is getting bigger. Should we give it a name?
+> **Pip:** It is getting bigger, and I think it likes us. Should we give it a name?
 > **You:** "Woolly." / "Steve." / "No."
-> **Pip** *(Woolly)*: Woolly it is. Come on, Woolly.
+> **Pip** *(Woolly)*: Woolly! It has your eyes, or it will, when we find some buttons.
 > **Pip** *(Steve)*: He looks like a Steve. He has the shoulders for it.
 > **Pip** *(no)*: You are right. We would only get fond of it.
 
@@ -156,7 +156,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 - **Kind:** `choose` · **Icon:** `question_kind` · **Where:** the hole
 - **Objective:** Tell Pip what you think.
 
-> **Pip:** What do you think?
+> **Pip:** I have a theory, but it is mostly about geese. What do you think?
 > **You:** "It was too shy to ask." / "It was cold." / "It was the dragon!"
 > **Pip** *(too shy)*: All it had to do was knock! I suppose that is the hard bit.
 > **Pip** *(cold)*: It says it was not for itself. So who was cold?

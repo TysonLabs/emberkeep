@@ -32,25 +32,25 @@
       {"who": "pip", "text": "That is the whole lesson. We could go home now.", "clip": "pleased"}
     ]},
     {"id": "guard", "lines": [
-      {"who": "pip", "text": "First, somebody stands in front. That is the shield's job.", "clip": "point"}
+      {"who": "pip", "text": "First, somebody stands in front. That is the shield's job, and I will check it from behind.", "clip": "point"}
     ]},
     {"id": "archer", "lines": [
-      {"who": "pip", "text": "Nobody can reach those buds. Somebody has to be good at far away.", "clip": "point"}
+      {"who": "pip", "text": "I jumped at those buds, and we will not discuss it. Somebody has to be good at far away.", "clip": "point"}
     ]},
     {"id": "fire", "lines": [
-      {"who": "pip", "text": "Those knots have been itching for years. Fire is the only thing for it.", "clip": "think"}
+      {"who": "pip", "text": "Those knots are dry, and I know what to do with dry. Use the Fire Staff, because I have been told not to.", "clip": "think"}
     ]},
     {"id": "kind", "lines": [
       {"who": "pip", "text": "Now the kind job. Everybody forgets it, until they fall over."}
     ]},
     {"id": "full", "lines": [
-      {"who": "pip", "text": "It has never been full before. Not since I have been a spark!", "clip": "hop"}
+      {"who": "pip", "text": "It has never been full before! I feel like a very small sunrise.", "clip": "hop"}
     ]},
     {"id": "light", "lines": [
-      {"who": "pip", "text": "Something is coming up out of the light. Something very large!", "clip": "hop"}
+      {"who": "pip", "text": "Something is coming up out of the light. It is very large, or I am standing too close!", "clip": "hop"}
     ]},
     {"id": "hello", "lines": [
-      {"who": "pip", "text": "He came! Say something!", "clip": "hop"}
+      {"who": "pip", "text": "He came! Say something, I have only practised goodbye!", "clip": "hop"}
     ], "choices": [
       {"id": "hello", "text": "Hello!", "then": "table"},
       {"id": "wave", "text": "(Wave at him.)", "then": "table"}
@@ -65,11 +65,11 @@
     {"id": "who", "lines": [
       {"who": "pip", "text": "The Old Keeper. I am a spark from his lantern, so we are practically twins.", "clip": "pleased"},
       {"who": "pip", "text": "Everybody else went out, and he stayed. He says very little, so I say the rest.", "clip": "think", "more": true},
-      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at the stair!", "clip": "point"}
+      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!", "clip": "point"}
     ]},
     {"id": "food", "lines": [
       {"who": "pip", "text": "I have known him for three hundred years. It is always about food.", "clip": "laugh"},
-      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at the stair!", "clip": "point"}
+      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!", "clip": "point"}
     ]}
   ],
   "steps": [

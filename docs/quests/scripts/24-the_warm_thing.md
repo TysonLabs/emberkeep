@@ -102,7 +102,7 @@ The keeper walks on tiptoe here by itself. **Whoever runs is not caught.** A peb
 > **Pip:** It has eyelashes. Nobody told me it had eyelashes.
 > **You:** "It is beautiful." / "It is huge." / "Shh!"
 > **Pip** *(beautiful)*: I have been cross with it for three hundred years. I wish I had looked first.
-> **Pip** *(huge)*: How does it even sneeze? No, do not tell me.
+> **Pip** *(huge)*: That is a great deal of Doris. How does it even sneeze?
 > **Pip** *(shh)*: You shh! No, sorry, you are right, me shh.
 
 **Tell me more**
@@ -178,7 +178,7 @@ The first bubble of that reply is only for a keeper who said "Maybe they were sh
   on, past the dragon, down a long dark way with a warm wind in it. They do not come back.
 
 > **Pip:** They did not leave us. They saw the egg, and they went to fetch something for it.
-> **Pip:** They are not back. They are not back **yet**.
+> **Pip:** They are not back. They are not back yet.
 > **You:** "Shall we go after them?" / "They will only be a minute."
 > **Pip** *(go after them)*: Not today. That way is very long, and you have not had supper.
 > **Pip** *(a minute)*: That is what I am going to tell him. In exactly those words.

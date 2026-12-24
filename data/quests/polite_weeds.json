@@ -22,7 +22,7 @@
   ],
   "talks": [
     {"id": "stairs", "lines": [
-      {"who": "pip", "text": "Those are the great stairs. They are for giants, so we are taking the lantern."}
+      {"who": "pip", "text": "Those are the great stairs, and each one is a small cliff. We are taking the lantern, like clever people."}
     ]},
     {"id": "otters", "lines": [
       {"who": "old_keeper", "text": "Wake the others.", "clip": "point"},
@@ -86,7 +86,7 @@
       {"who": "rude_weed", "text": "Stop being nice! I do not know what to do with my face!"}
     ]},
     {"id": "ask_nicely", "lines": [
-      {"who": "pip", "text": "It is quite small when it is not cross. Go on, say something."}
+      {"who": "pip", "text": "It is quite small when it is not cross, and so am I. Go on, say something nice."}
     ], "choices": [
       {"id": "tea", "text": "Would you like some tea, please?", "then": "nicely_tea"},
       {"id": "stay", "text": "You can stay.", "then": "nicely_stay"},

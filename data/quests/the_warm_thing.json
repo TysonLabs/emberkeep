@@ -52,7 +52,7 @@
       {"id": "shh", "text": "Shh!", "then": "tiptoe_shh"}
     ]},
     {"id": "tiptoe_beautiful", "lines": [{"who": "pip", "text": "I have been cross with it for three hundred years. I wish I had looked first."}]},
-    {"id": "tiptoe_huge", "lines": [{"who": "pip", "text": "How does it even sneeze? No, do not tell me."}]},
+    {"id": "tiptoe_huge", "lines": [{"who": "pip", "text": "That is a great deal of Doris. How does it even sneeze?"}]},
     {"id": "tiptoe_shh", "lines": [{"who": "pip", "text": "You shh! No, sorry, you are right, me shh."}]},
     {"id": "bad_dream_start", "lines": [{"who": "pip", "text": "It is having a bad dream. Quick, the song!"}]},
     {"id": "light_moves", "lines": [

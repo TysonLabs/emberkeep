@@ -48,7 +48,7 @@
     ]},
     {"id": "wall", "lines": [
       {"who": "mason", "text": "I saw that chimney. I left it, because whoever did it was so pleased with themselves.", "when": {"awake": "mason"}},
-      {"who": "pip", "text": "It climbed over the roofs, so that it would not wake anybody."},
+      {"who": "pip", "text": "It climbed over the roofs, so that it would not wake anybody. That rules out the geese."},
       {"who": "pip", "text": "Well, we are going the same way. I shall be brave, and you can carry me."}
     ]},
     {"id": "roof_washing", "lines": [{"who": "pip", "text": "Those are pants! We are bouncing on a giant's pants!"}]},

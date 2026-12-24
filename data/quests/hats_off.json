@@ -35,26 +35,26 @@
       {"who": "pip", "text": "That is a hat for a man who talks about his boat.", "clip": "point"}
     ]},
     {"id": "wobble", "lines": [
-      {"who": "pip", "text": "It only wobbled. Pull the string all the way back this time.", "clip": "think"}
+      {"who": "pip", "text": "It only wobbled, and now it thinks it has won. Pull the string all the way back this time.", "clip": "think"}
     ]},
     {"id": "ow", "lines": [
-      {"who": "pip", "text": "Somebody far away said ow. Say sorry later!", "clip": "laugh"}
+      {"who": "pip", "text": "Somebody far away said \"ow\". Then they said \"ooh, a hat\".", "clip": "laugh"}
     ]},
     {"id": "pot", "lines": [
       {"who": "pip", "text": "That one is a soup pot. That is not a hat, that is an accident."},
       {"who": "pip", "text": "A hat with a hat on it. Somebody could not decide.", "clip": "think"}
     ]},
     {"id": "heard", "lines": [
-      {"who": "pip", "text": "That one heard about us! It ran as far as it could.", "clip": "laugh"}
+      {"who": "pip", "text": "That one heard about us and ran for it! It has one leg, so I am impressed.", "clip": "laugh"}
     ]},
     {"id": "nine", "lines": [
-      {"who": "pip", "text": "Nine at once! Press one, and make it rain.", "clip": "hop"}
+      {"who": "pip", "text": "Nine hats, and you have only got two hands! Press one, and make it rain.", "clip": "hop"}
     ]},
     {"id": "mice", "lines": [
       {"who": "pip", "text": "They are clapping! Bow quickly, before they stop.", "clip": "pleased"}
     ]},
     {"id": "shed", "lines": [
-      {"who": "pip", "text": "Now, that thing over there. I thought it was a shed.", "clip": "think"}
+      {"who": "pip", "text": "Now, that thing over there. I thought it was a shed, and I have been paying it rent.", "clip": "think"}
     ]},
     {"id": "whose", "lines": [
       {"who": "pip", "text": "The note says \"Back in a minute.\" It is quite an old note.", "clip": "think"}
@@ -63,7 +63,7 @@
       {"id": "live", "text": "Can I live in it?", "then": "live"}
     ]},
     {"id": "giant", "lines": [
-      {"who": "pip", "text": "A giant's. They lived in the Keep, but they went out."}
+      {"who": "pip", "text": "A giant's, from the Keep. They went out, and I do not mean like a candle."}
     ]},
     {"id": "live", "lines": [
       {"who": "pip", "text": "You would have to ask a very large gardener.", "clip": "laugh"}

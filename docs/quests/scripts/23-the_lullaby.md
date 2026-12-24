@@ -72,7 +72,7 @@ one blank; a music box as big as an acorn.
 
 > **Pip:** The tall one went out first. So the Captain went to bed first!
 > **The Captain:** I lay down first. I did not say that I slept.
-> **Pip:** And the Bell-Ringer was last, because of the bell.
+> **Pip:** And the Bell-Ringer was last. You cannot ring a bell from under a pillow, I have tried.
 > **The Giant Child:** I was meant to be second.
 
 - **Hint 1:** "Find the tallest candle. That one goes first."

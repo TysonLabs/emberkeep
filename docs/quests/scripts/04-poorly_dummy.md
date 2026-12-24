@@ -29,7 +29,7 @@ puffs; a "Get Well Soon" card signed with one straw.
 > **Pip:** Shh. The dummy is not feeling well.
 > **Pip:** It has been hit by everybody who ever learned to hit. It never said a word.
 > **You:** "Poor dummy." / "Dummies cannot talk."
-> **Pip** *(poor dummy)*: Exactly. You will be a good doctor.
+> **Pip** *(poor dummy)*: Exactly. You be the doctor, and I will be the one who says "hmm".
 > **Pip** *(cannot talk)*: That is what makes it such a good patient.
 
 - **Hint 1:** "The warm lantern on the hook. Mind the smoke."
@@ -52,7 +52,7 @@ puffs; a "Get Well Soon" card signed with one straw.
 - **Objective:** Blow away 4 dust puffs.
 - **What happens:** the dummy sneezes four grey puffs with sleepy faces. A wave of embers (a click) sends each one tumbling over the wall. They do nothing but float and get up noses.
 
-> **Pip:** That is three hundred years of dust. Click, and send a warm wave.
+> **Pip:** That is three hundred years of dust, and some of it has names. Click, and send a warm wave.
 
 - **Hint 1:** "Turn to a puff and click."
 - **Hint 2:** "Look at the glowing puff and click." The puffs come closer.
@@ -74,6 +74,7 @@ puffs; a "Get Well Soon" card signed with one straw.
 - **Objective:** Stand in your own warm ring.
 
 > **Pip:** Now put one down for you, and stand in it. Doctors forget that part.
+> **Pip:** Look, its arm fell off. That is how it laughs.
 
 - **Hint 1:** "Press one, put the ring at your feet, and stay in."
 - **Hint 2:** "Look at the ground by your boots and click." The ring stays longer. Standing in Pip's own warm patch counts.
@@ -84,14 +85,15 @@ puffs; a "Get Well Soon" card signed with one straw.
 - **Objective:** Say something kind to the dummy.
 - **What happens:** the dummy thinks. It lifts one thumb. The arm falls off. It puts it back on, and waves with it.
 
+> **Pip:** Nobody ever says anything nice to it. You could be the first.
 > **You:** "Thank you for helping us learn." / "I will be gentle." / "You look very well."
 > **Pip** *(thank you)*: Nobody ever said that before! Look, it is standing up straight.
 > **Pip** *(gentle)*: It says you need not be. It likes to be useful.
-> **Pip** *(very well)*: Its arm fell off. That is how it laughs.
+> **Pip** *(very well)*: It says you look well too. It has not seen you, but it means it.
 > **Pip:** I went to get it a blanket. There is not one blanket in the whole Keep!
 
 **Tell me more**
-> **Pip:** Forty hooks, forty labels, no blankets. I would call that a mystery, if I were awake earlier.
+> **Pip:** Forty hooks, forty labels and no blankets. That is either a mystery, or washing day.
 
 - **Hint 1:** "Anything kind will do."
 - **Hint 2:** "Say thank you! Click the first one." The first answer glows.

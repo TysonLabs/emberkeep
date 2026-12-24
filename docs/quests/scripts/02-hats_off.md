@@ -51,7 +51,8 @@ mouse-sized hats; one giant straw hat, 8 blocks wide. Scarecrows giggle when a h
 - **Objective:** Hold the button, then let go.
 - **What happens:** a full draw sends the hat over the wall. A far-off voice says "ow". The scarecrow is bald, and delighted.
 
-> **Pip:** It only wobbled. Pull the string all the way back this time.
+> **Pip:** It only wobbled, and now it thinks it has won. Pull the string all the way back this time.
+> **Pip:** Somebody far away said "ow". Then they said "ooh, a hat".
 
 - **Hint 1:** "Press and hold. Let go when it shines."
 - **Hint 2:** "Hold the button and count to two, then let go." The ring round the mark fills slowly.
@@ -74,7 +75,7 @@ mouse-sized hats; one giant straw hat, 8 blocks wide. Scarecrows giggle when a h
 - **Objective:** Shoot the hat off the running scarecrow.
 - **What happens:** the sixth scarecrow slides along on a little cart. After each miss it goes slower, and in the end it stops for a rest.
 
-> **Pip:** That one has heard about us!
+> **Pip:** That one heard about us and ran for it! It has one leg, so I am impressed.
 
 - **Hint 1:** "Aim a little in front of it."
 - **Hint 2:** "It is tired now. Hold, aim and let go." The cart stops.
@@ -85,7 +86,8 @@ mouse-sized hats; one giant straw hat, 8 blocks wide. Scarecrows giggle when a h
 - **Objective:** Rain arrows on the tiny hats.
 - **What happens:** the key cap **1** shows. One Rain of Arrows clears all nine. Nine mice stand up behind the fence, clap, and put their own hats back on.
 
-> **Pip:** Nine at once! Press one, and make it rain.
+> **Pip:** Nine hats, and you have only got two hands! Press one, and make it rain.
+> **Pip:** They are clapping! Bow quickly, before they stop.
 
 - **Hint 1:** "Press one, look at the fence, then click."
 - **Hint 2:** "Put the gold circle on the fence and click." The circle snaps to the fence.
@@ -96,10 +98,10 @@ mouse-sized hats; one giant straw hat, 8 blocks wide. Scarecrows giggle when a h
 - **Objective:** Look under the enormous hat.
 - **What happens:** a straw hat as big as a cart has been there the whole time. Everybody thought it was a roof. Under it are a trowel as long as a door and a note.
 
-> **Pip:** I thought that was a shed.
+> **Pip:** Now, that thing over there. I thought it was a shed, and I have been paying it rent.
 > **You:** "Whose head is that big?" / "Can I live in it?"
-> **Pip** *(whose head)*: A giant's. They lived in the Keep, but they went out.
-> **Pip** *(live in it)*: You would need permission from a very large gardener.
+> **Pip** *(whose head)*: A giant's, from the Keep. They went out, and I do not mean like a candle.
+> **Pip** *(live in it)*: You would have to ask a very large gardener.
 > **Pip:** The note says "Back in a minute." It is quite an old note.
 
 - **Hint 1:** "Did you see that roof? Roofs do not have a ribbon."

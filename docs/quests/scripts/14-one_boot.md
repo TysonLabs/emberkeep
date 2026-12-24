@@ -65,7 +65,7 @@ a string; a giant helmet, a giant bucket, and a cracked giant teapot.
 - **Objective:** Follow the giant foot marks.
 - **What happens:** huge prints in the grass, twenty blocks apart. Left foot. Left foot. Left foot. Somebody hopped all the way.
 
-> **Pip:** Left, left, left. Either a very tired giant, or a very big hop.
+> **Pip:** Left, left, left. Somebody came all this way without ever being right.
 
 - **Hint 1:** "There is one! A big foot, over there."
 - **Hint 2:** "Keep to the wall and go north. Hop if you like." The next print glows.
@@ -80,7 +80,7 @@ a string; a giant helmet, a giant bucket, and a cracked giant teapot.
 > **You:** "Sorry, this is somebody's boot." / "What a lovely house!"
 > **Pip** *(somebody's boot)*: They say they thought it was a small castle that smelled.
 > **Pip** *(lovely house)*: They say it is a bit dark at the toe end.
-> **Pip:** They will move, if we find them something better. They have drawn a picture.
+> **Pip:** They will move, if we find them something better. They have drawn a picture, and I am not in it.
 
 - **Hint 1:** "Smoke, curtains, and a very small doorbell."
 - **Hint 2:** "Press the key at the little door." The door glows.
@@ -92,8 +92,8 @@ a string; a giant helmet, a giant bucket, and a cracked giant teapot.
 - **What happens:** the picture hangs in the corner of the screen. The house in it has a **round roof with a knob**, a **handle for a swing** and a **long window that pours**. Walk to each house and knock. The family comes along in a line
   behind you, and judges.
 
-> **Pip** *(the helmet)*: They say it has a roof, but no swing. Also, a snail lives there.
-> **Pip** *(the bucket)*: They say it has a swing, but no roof. It rained while we stood there.
+> **Pip** *(the helmet)*: They say it has a roof, but no swing. Also, there is a snail, and it was here first.
+> **Pip** *(the bucket)*: They say it has a swing, but no roof. When it rains, the small one calls it a bath.
 > **Pip** *(the teapot)*: A roof, a swing, and a long window! They are measuring for curtains.
 
 - **Hint 1:** "Look at the picture. Which one has a knob on top?"
@@ -116,7 +116,7 @@ a string; a giant helmet, a giant bucket, and a cracked giant teapot.
 - **Objective:** Hop home in the giant boot.
 - **What happens:** climb in, and only your eyes show. Every step is now a hop, and every landing goes *thud*. Any creature you land near bounces. The camera pulls back, so you can see yourself.
 
-> **Pip:** This is the best plan we have ever had.
+> **Pip:** This is our best plan ever! If you tread on a broken cup in there, it was like that.
 
 - **Hint 1:** "Hold the walking key. The boot does the rest."
 - **Hint 2:** "Go that way! Big hop!" Hops get longer, and the marker is on the brazier.

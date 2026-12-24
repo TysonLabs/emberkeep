@@ -99,7 +99,7 @@ After the talk:
 - **Objective:** Taste the soup with your friends.
 - **What happens:** all the spoons go up. All the spoons go down. A very long silence. Somewhere a chair creaks.
 
-> **Pip:** All together. One, two, three!
+> **Pip:** All together, and if I go out, tell everyone I was taller. One, two, three!
 > **You:** "It is still awful." / "It is warm." / "Is there any bread?"
 > **The Cook** *(awful)*: It IS! What a relief, I thought it was only me.
 > **The Cook** *(warm)*: It is, isn't it? I think that is what I was going for.
