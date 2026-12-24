@@ -28,6 +28,7 @@ const mixesFull = 2
 func (g *game) mixesHear(e proto.Event) bool {
 	switch e := e.(type) {
 	case proto.Mixed:
+		g.ringUsed(e)
 		if finite3(e.Pos) && finite(e.At) && len(g.parts.puffs) < maxPuffs {
 			at := e.Pos
 			at[1]++
@@ -210,6 +211,8 @@ func drawMixSpot(s spotLook, still bool) {
 				ball(along*cos-z*sin, y, along*sin+z*cos, 0.2, []rl.Color{friendGold, partCream}[i%2], 0.9)
 			}
 		}
+	default:
+		drawMixLater(s, age, float64(fade)/255) // #469
 	}
 }
 

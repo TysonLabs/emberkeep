@@ -1,0 +1,13 @@
+{
+  "$schema_version": 2,
+  "order": 10,
+  "mix": {
+    "id": "the_ghost_parade",
+    "name": "The Ghost Parade",
+    "line": "Little Boo brought friends. Left, right!",
+    "first": {"weapon": "war_drum", "skills": ["march"]},
+    "second": {"weapon": "twin_daggers", "skills": ["little_boo"]},
+    "parade": 4,
+    "more": 0.25
+  }
+}

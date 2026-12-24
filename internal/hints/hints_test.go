@@ -162,6 +162,11 @@ func TestTheEchoesAreTheCodexs(t *testing.T) {
 // entry, and its page must say how it is done.
 func TestTheMixesAreTheCodexs(t *testing.T) {
 	built := combat.BuiltMixes()
+	for i, m := range built {
+		if i > 0 && Book().Entry(m.ID).Order <= Book().Entry(built[i-1].ID).Order {
+			t.Errorf("%s is after %s in the game, and before it in the Codex", m.ID, built[i-1].ID)
+		}
+	}
 	for _, m := range built {
 		c := Book().Entry(m.ID)
 		if c == nil || c.Mix == nil || c.Name != m.Name || !reflect.DeepEqual(c.Mix.First, codex.Half(m.First)) || !reflect.DeepEqual(c.Mix.Second, codex.Half(m.Second)) {

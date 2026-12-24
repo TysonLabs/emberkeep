@@ -87,6 +87,9 @@ type sweep struct {
 	hit         map[*thing]bool
 	skill       *combat.Skill         // whose touches it leaves (#469), or nil
 	also        func(*thing, float64) // what a mix does to each it hits and does not beat (#484), or nil
+	cast        castKey               // the use of a skill it is of, with skill
+	shown       int                   // its Spot
+	grown       *growing              // what a mix made of it (#469: mixes_later.go), or nil
 }
 
 // parry is a fan before a keeper that no enemy's thrown shot passes.
@@ -150,7 +153,13 @@ func keepIf[T any](all []T, keep func(T) bool) []T {
 // left.
 func (s *Server) dropParts(p *player) {
 	ps := &s.parts
-	ps.waves = keepIf(ps.waves, func(w *sweep) bool { return w.by != p })
+	ps.waves = keepIf(ps.waves, func(w *sweep) bool {
+		if w.by == p {
+			w.letGo()
+		}
+		return w.by != p
+	})
+	s.dropMixes(p) // #469
 	ps.dues = keepIf(ps.dues, func(d due) bool { return d.by != p })
 	ps.marks = keepIf(ps.marks, func(m *mark) bool {
 		if m.by == p {
@@ -187,7 +196,7 @@ func (s *Server) hitPart(p *player, b blow) bool {
 	switch {
 	case k.Wave != nil:
 		if v := s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands); v != nil {
-			v.skill = k
+			v.skill, v.cast = k, b.cast(p)
 		}
 	case k.Parry != nil:
 		s.startParry(p, b)
@@ -347,7 +356,7 @@ func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wav
 	}
 	e := areaSpot(p, f, n, look, area, when, when+(v.far-v.front)/w.Speed)
 	e.Thick = w.Thick
-	s.tellSpot(p.in, p, e)
+	v.shown = s.tellSpot(p.in, p, e)
 	s.parts.waves = append(s.parts.waves, v)
 	return v
 }
@@ -358,6 +367,9 @@ func (s *Server) moveWave(v *sweep) bool {
 	front := min(v.far, v.w.From+(s.now-v.start)*v.w.Speed)
 	if front <= v.front {
 		return true
+	}
+	if s.growWave(v, front) { // #469: The Giant Snowball
+		front = min(v.far, (s.now-v.start)*v.w.Speed)
 	}
 	area := v.w.Swept(v.at, v.yaw, v.front, front)
 	v.front = front
@@ -371,7 +383,9 @@ func (s *Server) moveWave(v *sweep) bool {
 			beaten = append(beaten, t)
 			continue
 		}
-		if v.knock > 0 {
+		if v.takesUp(t) {
+			// a grown one carries it along (#469)
+		} else if v.knock > 0 {
 			s.shove(t, v.pushFrom(t), v.knock)
 		}
 		if v.toss > 0 {
@@ -387,6 +401,7 @@ func (s *Server) moveWave(v *sweep) bool {
 	for _, t := range beaten {
 		s.defeat(t, s.now)
 	}
+	s.carryOn(v)
 	return front < v.far
 }
 

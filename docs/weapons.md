@@ -10,6 +10,10 @@ no file that another weapon edits**, so many weapons can be built at once.
 - What the weapon does is on its board, `docs/storyboards/DASH.md`. The words
   and numbers there are the start; the rules are in `docs/storyboards/BRIEF.md`.
 
+**Built:** the first four, and eleven of #469: Great Axe, Spear, Twin Daggers, Crossbow, Throwing Axes, Sling,
+Frost Staff, Storm Rod, Stone Wand, Warding Bell and War Drum, each with its five skills, eight Twists and mastery.
+**Not built:** the Herb Satchel.
+
 A weapon is **built** when `data/weapons/ID.json` is there. Nothing else turns
 it on: the menus, the bar, the server, gear and the Codex all follow that file.
 
@@ -269,6 +273,8 @@ moves its own feet, so no foot is planted.
 
 - `great-axe-round-and-round` goes round from 561 to 1061 ms, and
   `war-drum-drum-roll` from 250 to 750 ms. A held skill's clip needs both keys.
+- A held skill that ends in a blow has a key `let go`: the clip goes on from there when the button is let go
+  (`crossbow-windup`, `pose.Action.LetsGo`). It comes after "loop to". A clip with none runs on from where it is.
 - `great-axe-sweep` and `great-axe-sweep-back` take turns (`combo`), as `spear-jab`, `-2` and `-3`.
 - The Herb Satchel's props (`figure.NewProp`): the teapot from 330 to 560 ms of `tea-time`, the cup all of
   `quick-sip`, the jar from 130 to 400 ms of `stinky-cloud`. The drum's second
@@ -330,7 +336,8 @@ effect alone ([The playground](playground.md)).
 
 ## Which board needs what
 
-What each skill and Twist can be made of. "Own" is for that weapon's own part.
+What each skill and Twist can be made of. "Own" is for that weapon's own part. This was the plan; the parts
+that were built are in the list under it, and the data says which skill has which.
 
 | Weapon | With the shared shapes | Own |
 |---|---|---|
@@ -346,9 +353,33 @@ What each skill and Twist can be made of. "Own" is for that weapon's own part.
 | Warding Bell | Big Bell, Evening Song `ward`; My Own Bell `at_self`+`ward`; Ring Back `parry`; Lullaby `sleep` | The echo (a second Ding, more ward), Sing Along, Room for Two, Finders Keepers, Off to Bed |
 | War Drum | March! `follow`+`haste`; Back Off! `around`+`knock_blocks`; Drum Roll `held`+`around` with no harm; Stomp `stop_s`, `toss_blocks`; Grand Parade `wave`+`aside`; Hopscotch `skips`+`move`; Louder, Louder! `grow_blocks` | `on_beat` for Boom, friends' waits that run faster (Drum Roll), Lay a Trail, Big Boots, Everybody Drum |
 
+The own parts there are (`internal/combat/weapon_ID.go`):
+
+| Weapon | Own parts |
+|---|---|
+| Great Axe | `axe_ground`, `axe_bites`, `axe_hook`, `axe_flies` |
+| Spear | `spear_waits`, `spear_stare`, `spear_face`, `spear_perch`, `spear_slings`, `spear_fence`, `spear_floats`, `spear_breeze` |
+| Twin Daggers | `second_cut`, `after_images`, `empty_coat`, `coat_on`, `little_boo`, `buttons`, `needle`, `gold_buttons`, `burglars_dance` |
+| Crossbow | `washing_line`, `back_in_stock`, `lace_pegs`, `lost_property`, `wind_up`, `lost_boots` |
+| Throwing Axes | `cleaver_way`, `cleaver_slide`, `cleaver_chop`, `cleaver_pan`, `cleaver_sink` |
+| Sling | `sling_lob`, `sling_puppies`, `sling_ants`, `sling_cloud` |
+| Frost Staff | `overdue_stamp`, `ski_ramp`, `snowman`, `catching_cold`, `ice_shelf`, `indoor_voices`, `ice_blocks`, `globe_shake`, `globe_rolls` |
+| Storm Rod | `leap_water`, `leap_home`, `leap_star`, `take_hand`, `static_socks`, `hair_raising`, `pass_spark`, `vane_strikes`, `vane_wind`, `vane_catch`, `star_poke` |
+| Stone Wand | `wand_dust`, `wand_catapult`, `wand_lookout`, `wand_flop`, `wand_steps`, `wand_teeth`, `wand_tower` |
+| Warding Bell | `bell_echo`, `bell_swell`, `bell_door`, `bell_cover`, `bell_bed`, `bell_yawn`, `bell_song` |
+| War Drum | `on_beat`, `in_step`, `footprints`, `boot_stamps`, `hurry`, `small_drums`, `soft_ground` |
+
+## Mixes
+
 A mix belongs to who builds its `first` weapon, once both weapons are merged: `data/weapons/mixes/<id>.json`, with
 the `order` of its page, which is there already in `data/codex/mixes`.
-A mix of a weapon that is not built is left out of the game.
+A mix of a weapon that is not built is left out of the game. The fields of a mix are in
+[Weapon skills](skills.md#mixes-484); `longer`, `kick`, `grow`, `parade`, `round`, `cloud` and a pillar's `roll` came with these weapons.
+Its picture goes in `cmd/emberkeep/mixes.go` or `mixes_later.go`, with a stage for `-skill-fx mix-NAME`.
+
+- **Built with a weapon of #469:** The Long Slide, Bowling, The Giant Snowball, The Ghost Parade, Ding-a-Zap, Rocket Boot and Little Thundercloud.
+- **Waiting for the Herb Satchel:** The Garden Fence (Hold the Line + Vine Hug), Room Service (Tea Time + Kitchen Storm)
+  and Tucked In (Lullaby + Vine Hug). Their Codex entries are written.
 
 ## The checklist
 

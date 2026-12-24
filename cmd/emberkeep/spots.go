@@ -115,6 +115,7 @@ func (g *game) learnSpot(e proto.Spot) {
 	strip := e.Radius == 0 && e.Length > 0 && e.Length < 64 && e.Width > 0 && e.Width < 64 && finite(e.Yaw) // #371
 	if finite3(e.At) && (circle || strip) && finite(e.From) && finite(e.Until) && e.Until > e.From {
 		g.spots = append(g.spots, e)
+		g.hearsRing(e) // a mix's (#469)
 	}
 }
 
@@ -331,9 +332,11 @@ func drawVolley(sh volley) {
 	mixed := 0
 	for _, s := range sh.spots {
 		if !s.fxOnly {
-			drawSpot(s)
+			drawSpot(underMix(s))
 		}
-		if s.mix != "" && mixed < mixesFull {
+		if s.mix == ringsOn {
+			drawRingsOn(s) // no mix yet (#469)
+		} else if s.mix != "" && mixed < mixesFull {
 			mixed++
 			drawMixSpot(s, sh.parts.now == 0) // #484
 		}

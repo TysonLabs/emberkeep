@@ -94,6 +94,8 @@ type boo struct {
 	n        int
 	until    float64
 	shown    int
+	parade   int     // the Spot of its friends (#469: The Ghost Parade), or 0
+	more     float64 // and the share they add to what it copies
 }
 
 // booCut is a hit that lands again.
@@ -351,7 +353,7 @@ func (s *Server) callBoo(p *player, b blow) bool {
 	k := keeps[daggersKept](s)
 	k.boos = keepIf(k.boos, func(o *boo) bool {
 		if o.by == p {
-			s.endShown(o.shown, b.lands)
+			s.booGoes(o, b.lands)
 		}
 		return o.by != p
 	})
@@ -361,6 +363,12 @@ func (s *Server) callBoo(p *player, b blow) bool {
 	o.shown = s.tellSpot(p.in, p, e)
 	k.boos = append(k.boos, o)
 	return true
+}
+
+// booGoes ends the Spots of a Little Boo, and of the friends it brought.
+func (s *Server) booGoes(o *boo, at float64) {
+	s.endShown(o.shown, at)
+	s.endShown(o.parade, at)
 }
 
 // lendTurn is how far to the side of the way they face a keeper still points
@@ -381,7 +389,7 @@ func (s *Server) booSaw(p *player, t *thing, harm int, at float64, cause int) {
 		if o.host == o.by && (cause != proto.CauseBlow || p.char.Hand != progress.TwinDaggers) || cause == proto.CauseBurn || cause == proto.CauseThorns {
 			continue
 		}
-		k.copies = append(k.copies, booCut{by: o.by, on: t, harm: max(1, int(math.Round(float64(harm)*o.def.Share))), at: at + o.def.Late})
+		k.copies = append(k.copies, booCut{by: o.by, on: t, harm: max(1, int(math.Round(float64(harm)*o.def.Share*(1+o.more)))), at: at + o.def.Late})
 	}
 }
 
@@ -418,7 +426,7 @@ func (s *Server) tickBoo() {
 	}
 	k.boos = keepIf(k.boos, func(o *boo) bool {
 		if !o.host.here || o.host.in != o.in || o.host.down {
-			s.endShown(o.shown, s.now)
+			s.booGoes(o, s.now)
 			return false
 		}
 		if s.now < o.until {
@@ -650,7 +658,7 @@ func (s *Server) dropDaggers(p *player) {
 	k.boos = keepIf(k.boos, func(o *boo) bool {
 		gone := o.by == p || o.host == p
 		if gone {
-			s.endShown(o.shown, s.now)
+			s.booGoes(o, s.now)
 		}
 		return !gone
 	})
