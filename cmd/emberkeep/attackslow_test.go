@@ -34,7 +34,8 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 				}
 			}
 			if self {
-				g.tryAim(n) // a self skill's key uses it at once (#371)
+				g.progress.Character.Loadout[fam] = [progress.BarSlots]uint8{uint8(w.Skills[n-1].Level)} // on the bar
+				g.tryAim(n)                                                                              // a self skill's key uses it at once (#371)
 			} else if !g.attack() {
 				t.Fatalf("%s skill %d: the attack did not start", w.Name, n)
 			}
