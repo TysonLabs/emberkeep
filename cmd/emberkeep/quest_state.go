@@ -26,6 +26,7 @@ type questTold struct {
 	journal quest.Journal
 	heard   bool    // a journal has come
 	greeted bool    // Pip has said hello (quest_first.go)
+	heldAt  float64 // when what is in hand came there, 0 for nothing (quest_hand.go)
 	notNow  bool    // an offer of the lessons was put away (quest_ready.go)
 	sample  bool    // a picture of the ready quest: armed keepers have none
 	entered int     // the world the props and marker are of (game.entered)

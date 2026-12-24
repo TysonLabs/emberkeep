@@ -62,6 +62,9 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 			j, _ = j.Open(id)
 		}
 		j = j.Awake(o, len(o.Steps))
+		for k := range o.Steps {
+			j = meetAll(j, &o.Steps[k])
+		}
 		for _, id := range o.Rewards.Seats {
 			j, _ = j.Meet(id)
 		}
@@ -74,6 +77,9 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 	unlock(q.Needs.Weapon)
 	if n > 1 {
 		j = j.Awake(q, n-1)
+		for k := range n - 1 {
+			j = meetAll(j, &q.Steps[k])
+		}
 	}
 	if n == 0 {
 		p.journal, s.dirty = j, true

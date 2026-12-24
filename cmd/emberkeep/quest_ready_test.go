@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -180,5 +181,38 @@ func TestThePartyBanner(t *testing.T) {
 		if questPainted()[art] == nil {
 			t.Errorf("no picture %q", art)
 		}
+	}
+}
+
+// What is in a keeper's own hands has its name beside the objective, and what
+// a friend carries has not.
+func TestWhatIsInHandIsShown(t *testing.T) {
+	g, _ := oldKeeper()
+	j := (quest.Journal{}).With(quest.Entry{ID: "polite_weeds", Step: "beds"})
+	j.Following = "polite_weeds"
+	g.questHears(proto.Journal{Journal: j})
+	carry := func(who int) {
+		g.questHears(proto.QuestProp{Quest: "polite_weeds", Prop: "sun_flower", Spot: 1, State: proto.PropCarried, Who: who})
+	}
+	if carry(2); true {
+		if _, _, ok := g.carried(); ok {
+			t.Error("a friend's flower is in the keeper's hands")
+		}
+	}
+	carry(me)
+	if _, pr, ok := g.carried(); !ok || carriedWords(pr.Name) != "Sun flower" {
+		t.Errorf("in hand: %v %q", ok, carriedWords(pr.Name))
+	}
+}
+
+// The pill of the mode is never under the keeper strip: with bare hands the
+// bar is so short that the two meet.
+func TestTheModePillIsClearOfTheStrip(t *testing.T) {
+	strip := ui.Rect{X: 283, Y: 588, W: 310, H: 40}
+	if x := pillClear(ui.Rect{X: 545, Y: 580, W: 190, H: 24}, strip); x < strip.X+strip.W {
+		t.Errorf("the pill starts at %v, under the strip", x)
+	}
+	if x := pillClear(ui.Rect{X: 700, Y: 580, W: 190, H: 24}, strip); x != 700 {
+		t.Errorf("a pill with room moves to %v", x)
 	}
 }

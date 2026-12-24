@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id | `polite_weeds` |
-| Chapter, giver | The Household Wakes, the Gardener |
+| Chapter, giver | The Household Wakes, Pip (the Gardener sleeps until step 3; the Memories are theirs) |
 | Needs | Quest 5, or "I know all this!" |
 | Place | The west side of the Hearthyard, the Garden Ward (levels 1 to 3), the south-west tower |
 | Time | 20 minutes |
@@ -218,13 +218,13 @@ The answer about the hat is there only for a keeper who has done quest 2.
 
 - **Kind:** `scene` · **Icon:** `seat_taken` · **Where:** the Hall at supper
 - **Objective:** See who comes to the table.
-- **What happens:** the short scene of [every household quest](00-read-me-first.md#places-every-script-shares). The Gardener sits, and sighs so long that three candles go out. The Old Keeper lights them again.
+- **What happens:** the short scene of [every household quest](00-read-me-first.md#places-every-script-shares). The Gardener sits, and sighs so long that three candles go out. The Old Keeper lights them again. (The sigh and the candles are not built.)
 
 > **The Old Keeper:** Mind the wet floor.
 > **Pip:** He means he has missed them terribly.
 > **Pip:** That was not an otter, by the way. We should keep looking.
 
-- **Hint 1:** "Watch the big doors!"
+- **Hint 1:** "Watch the empty seat by the table!" The gold mark is on it, and the Gardener comes there in light and sits.
 - **Hint 2:** The scene plays by itself.
 
 ## Rewards

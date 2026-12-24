@@ -524,6 +524,7 @@ func (s *scene) drawObjective(g *game) {
 		}
 		k.Label(r.X+r.W-14-k.Measure(words, ui.Heading, ui.Strong), r.Y+(r.H-20)/2, words, ui.Heading, ui.Strong, c)
 	}
+	s.drawCarried(g, r) // quest_hand.go
 }
 
 // questWords gives an objective's words in lines.

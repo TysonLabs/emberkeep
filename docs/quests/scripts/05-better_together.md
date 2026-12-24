@@ -155,4 +155,5 @@ bramble takes about a minute. Then the party page says "Ready for a dungeon".
 - Step 6 is one press of the key.
 - Step 7 is a talk with him. He stands behind the wall, because he is as tall as a tower, and does not pick off the thorn.
 - A last step leads to the foot of the great stair. The stair lantern is quest 6's.
-- The party banner is in the rewards (`opens`), and nothing in the game shows it yet.
+- The party banner stands by the hearth, and a small one hangs over the party's cards with its four signs. It cannot be carried to a dungeon.
+- The Very Polite Weeds begins as this quest ends.

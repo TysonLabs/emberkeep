@@ -182,7 +182,7 @@ Each friend has their own twig to carry. One more sproutling comes in steps 2 an
 
 - The three logs of step 3 fall to a blow each: a step cannot count three blows on one thing.
 - The line of sproutlings of step 4 is a twig wall they built. Shield Slam knocks it down.
-- Step 5 is a fight with 2 sproutlings that shows the orange shape. Beating them ends it: a dodge itself cannot be counted.
+- Step 5 wants two dodges: in the orange shape, and out of it as it lands, by roll or by walking. Its 2 sproutlings come again until then.
 - Step 6 is waves of 1, 2 and 2, and no clock.
 - Step 7 walks along the twigs, and "Oh. It is cold." comes there. A last step was added to answer Pip.
 - More sproutlings do not come for each friend.

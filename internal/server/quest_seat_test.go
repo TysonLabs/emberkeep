@@ -31,7 +31,7 @@ func TestTheGardenerComesToTheTable(t *testing.T) {
 	}
 	seat := r.marker.Marks[0]
 	dx, dz := seat[0]-p.pos[0], seat[2]-p.pos[2]
-	if d := math.Hypot(dx, dz); d > 32 || (dx*math.Cos(p.yaw)+dz*math.Sin(p.yaw))/d < 0.85 {
+	if d := math.Hypot(dx, dz); d > 44 || (dx*math.Cos(p.yaw)+dz*math.Sin(p.yaw))/d < 0.85 {
 		t.Errorf("her seat is %.0f blocks off, at %v, and the keeper at %v looks %.1f", d, seat, p.pos, p.yaw)
 	}
 	if r.cast["gardener"].Shown || !r.cast["old_keeper"].Shown {

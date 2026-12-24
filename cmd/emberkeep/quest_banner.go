@@ -22,8 +22,8 @@ const partyBanner = "party_banner"
 // bannerSigns are the pictures of the four jobs, by gear.Line from Melee.
 var bannerSigns = [...]string{"job_shield", "job_arrow", "job_flame", "job_plus"}
 
-// bannerCloth is the purple of its cloth: no weapon's own colour.
-var bannerCloth = rl.NewColor(0x5B, 0x3A, 0x7A, 0xE6)
+// bannerCloth is the red of the banner's edge, darker: the signs shine on it.
+var bannerCloth = rl.NewColor(0x6E, 0x2A, 0x24, 0xE6)
 
 // bannerAt is where it stands, from the middle of the hearth, in blocks:
 // clear of the signpost and the anvil.
