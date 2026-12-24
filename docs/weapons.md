@@ -278,6 +278,41 @@ moves its own feet, so no foot is planted.
 `OUTFIT_SKILL_SHEETS=/tmp/sheets go test -run TestDrawOutfitSkillSheets ./cmd/internal/figure`
 draws the clips of four weapons with no window.
 
+### The view through its keeper's eyes
+
+In first person a weapon may not stand in the way of the game. These are the limits, for a weapon and its
+arms at level 1 and at level 10. They lie a little above the starters, whose largest is the sword and shield.
+
+| | Limit | Sword and shield |
+|---|---|---|
+| Of the view, at rest (`DASH-ready`) | 12% | 11.0% |
+| Of the view, at any moment of any clip | 24% | 23.0% (Shield Bang) |
+| Of an enemy straight ahead, at rest | 10%, and never the aim point | 0% |
+| The aim point, or half that enemy, hidden without a break | 0.2 s | 0 s |
+
+`TestWeaponsLeaveTheView` measures them for every built weapon, with no window. It says which clip is above
+a limit, and when. It counts the arms and what they hold or wear, not effects. To look at every clip, a small picture each 0.1 seconds, make the folder first:
+
+```
+WEAPON_VIEWS=/tmp/views ONLY=great_axe go test ./cmd/emberkeep -run WeaponsLeaveTheView -v
+```
+
+**To set the view of your weapon**, change only your own clips. Each key of a clip's `first_person` block can
+have a place for each arm: `"right": {"forward": 0.37, "up": 0.08, "out": 0.01, "scale": 0.71}`, in blocks from
+the usual place in `data/viewmodel/viewmodel.json`. Leave that file alone: the starters use it too.
+
+- **Start with `DASH-ready`.** A key at the start or the end of a clip with no joints and no place takes its place from there.
+- **`scale` makes the arm and the weapon smaller** about the shoulder. So that the hand stays where it is, move
+  the shoulder toward it as well: by 1 minus the scale, of the way from shoulder to hand.
+- Two hands on one weapon need the same `scale`, and to move together.
+- Do not go below about 0.6 for long: the hand looks like a doll's. If the weapon hides the aim point, move it `out` first.
+- The cut end of an arm must stay outside the view: look at the strips.
+- A thing worn on the front (the War Drum) has its view in its outfit: `drum.View = inView(ahead, up, right, yaw, tip, size)`.
+
+**Glows.** Light does not change a colour made with `glow`, and nothing shades it, so a large pale one is
+a blank patch. Draw in it with two or three tones: `dimmed(ice, 0.84)` for a rim, `dimmed(ice, 0.6)` for the sides.
+Keep pure white out. `TestPaleGlowsKeepTheirDrawing` allows no square of more than 3 voxels of one pale glow.
+
 ## 7. The tests
 
 `internal/server/weapon_ID_test.go` plays the weapon as it is in the game:
@@ -303,7 +338,7 @@ go build ./... && go vet ./cmd/emberkeep ./internal/server ./internal/combat
 go run ./cmd/playground -validate data
 go test ./internal/combat ./internal/madelook ./internal/codex ./cmd/skillicons ./cmd/internal/impact
 go test ./internal/server -run 'GreatAxe|EverySkill|OwnPart'
-go test ./cmd/emberkeep -run 'LaterWeapon|OwnLook|TwistHasAPicture|SlotIcons|IconInTheCodex|AttackSlows'
+go test ./cmd/emberkeep -run 'LaterWeapon|OwnLook|TwistHasAPicture|SlotIcons|IconInTheCodex|AttackSlows|LeaveTheView|PaleGlows'
 ```
 
 ## 8. Try it, and look at it
@@ -361,4 +396,5 @@ A mix of a weapon that is not built is left out of the game.
 - [ ] A test in a real fight for each skill, Twist and own part; `t.Parallel()` first
 - [ ] `go build ./...`, `go vet`, `playground -validate data` and the tests of part 7 pass
 - [ ] A picture of each skill in third and first person, looked at
+- [ ] In first person it is under the limits of part 6, and its pale glows keep their drawing
 - [ ] Reported: numbers you changed, shapes left out, what needs a message or a saved field

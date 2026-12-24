@@ -62,6 +62,7 @@ type Item struct {
 	// string pulled back to the drawing hand (BowString).
 	String *[2][3]float64
 
+	of   *grid // what it was sculpted as, for Covers
 	mesh rl.Mesh
 	at   rig.Mat // how it sits in the hand: from the hand's frame to its own
 }
@@ -98,7 +99,7 @@ func held(slot Slot, raise float64) rig.Mat {
 func newItem(name string, slot Slot, g *grid, raise float64) *Item {
 	v := float64(g.voxel())
 	return &Item{
-		Name: name, Slot: slot, at: held(slot, raise),
+		Name: name, Slot: slot, of: g, at: held(slot, raise),
 		Lo: [3]float64{-float64(g.px) * v, -float64(g.py) * v, -float64(g.pz) * v},
 		Hi: [3]float64{(float64(g.nx) - float64(g.px)) * v, (float64(g.ny) - float64(g.py)) * v, (float64(g.nz) - float64(g.pz)) * v},
 	}

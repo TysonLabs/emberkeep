@@ -143,8 +143,9 @@ func shyGrid(s Stage) *grid {
 	if s == StageGold { // two wisps of light beside the ghost
 		for i := range 9 {
 			x := 11 + int(math.Round(3*math.Sin(float64(i)/2.5)))
-			p.box(x-1, 10+i, -1, x+1, 11+i, 1, glow(239, 232, 255))
-			p.box(-x-1, 10+i, -1, -x+1, 11+i, 1, glow(239, 232, 255))
+			c := dimmed(glow(239, 232, 255), 0.6+0.045*float32(i)) // brighter to the tip
+			p.box(x-1, 10+i, -1, x+1, 11+i, 1, c)
+			p.box(-x-1, 10+i, -1, -x+1, 11+i, 1, c)
 		}
 	}
 	return p.grid()
