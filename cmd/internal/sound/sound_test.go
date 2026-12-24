@@ -98,7 +98,25 @@ func TestSoundIsPlayedAndEndsSoftly(t *testing.T) {
 	if !loud || d.heard[len(d.heard)-1] != 0 {
 		t.Errorf("loud %v, and the last sample is %v", loud, d.heard[len(d.heard)-1])
 	}
-	if l := p.Load(); !(l.Usual > 0 && l.Worst >= l.Usual) {
+	// Windows' clock is too coarse for one block, so the load may be 0 here;
+	// TestTheLoadIsCounted has times of its own.
+	if l := p.Load(); !(l.Usual >= 0 && l.Worst >= l.Usual) {
+		t.Errorf("load %+v", l)
+	}
+}
+
+func TestTheLoadIsCounted(t *testing.T) {
+	p := &Player{}
+	p.load.add(time.Second, 0) // no samples, no share
+	if l := p.Load(); l != (Load{}) {
+		t.Errorf("a block of nothing counts: %+v", l)
+	}
+	for range 1000 {
+		p.load.add(time.Millisecond, synth.Rate/100) // a tenth of its time
+	}
+	p.load.add(20*time.Millisecond, synth.Rate/100) // twice its time
+	l := p.Load()
+	if math.Abs(l.Usual-(0.1+1.9/64)) > 1e-3 || math.Abs(l.Worst-2) > 1e-9 || l.Late != 1 {
 		t.Errorf("load %+v", l)
 	}
 }
