@@ -215,6 +215,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
 	skill = s.levelled(p, skill, w.Kind)                  // #367
+	skill = s.ownStrikes(p, r, skill)                     // #469
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
