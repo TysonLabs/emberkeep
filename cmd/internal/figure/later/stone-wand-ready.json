@@ -1,0 +1,87 @@
+{
+  "$schema_version": 1,
+  "action": "stone-wand-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "wall up",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 12,
+        "Lean": 4,
+        "ArmR": 58,
+        "ArmOutR": 28,
+        "ElbowR": 52,
+        "Wrist": -22,
+        "AutoBendOff": 1,
+        "ArmL": 14,
+        "ArmOutL": 22,
+        "ElbowL": 46,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 16,
+        "HipOutL": 10,
+        "KneeL": 14
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "wall up, breath",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 12,
+        "Lean": 4,
+        "ChestLean": -1,
+        "ShoulderUpR": 1.5,
+        "ArmR": 58,
+        "ArmOutR": 28,
+        "ElbowR": 52,
+        "Wrist": -22,
+        "AutoBendOff": 1,
+        "ShoulderUpL": 1.5,
+        "ArmL": 14,
+        "ArmOutL": 22,
+        "ElbowL": 46,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 16,
+        "HipOutL": 10,
+        "KneeL": 14
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "wall up",
+      "joints": {
+        "Twist": 12,
+        "Lean": 4,
+        "ArmR": 58,
+        "ArmOutR": 28,
+        "ElbowR": 52,
+        "Wrist": -22,
+        "AutoBendOff": 1,
+        "ArmL": 14,
+        "ArmOutL": 22,
+        "ElbowL": 46,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 16,
+        "HipOutL": 10,
+        "KneeL": 14
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "wall up", "ease": "in-out", "joints": {"ArmR": 57, "ArmOutR": 10, "ElbowR": 66, "ForearmRoll": 2, "WristBend": -3, "WristSide": 3, "WristRoll": 2, "Wrist": -56, "BladeEdgeR": 119, "AutoBendOff": 1}, "right": {"forward": -0.18, "up": 0.12, "out": -0.25}},
+      {"ms": 1200, "name": "breath", "ease": "in-out", "joints": {"ArmR": 57, "ArmOutR": 10, "ElbowR": 67.5, "ForearmRoll": 2, "WristBend": -3, "WristSide": 3, "WristRoll": 2, "Wrist": -56, "BladeEdgeR": 119, "AutoBendOff": 1}, "right": {"forward": -0.18, "up": 0.12, "out": -0.25}},
+      {"ms": 2400, "name": "wall up", "joints": {"ArmR": 57, "ArmOutR": 10, "ElbowR": 66, "ForearmRoll": 2, "WristBend": -3, "WristSide": 3, "WristRoll": 2, "Wrist": -56, "BladeEdgeR": 119, "AutoBendOff": 1}, "right": {"forward": -0.18, "up": 0.12, "out": -0.25}}
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema_version": 1,
+  "action": "storm-rod-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "star out ahead",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 14,
+        "Lean": 4,
+        "ArmR": 62,
+        "ArmOutR": 10,
+        "ElbowR": 38,
+        "Wrist": -40,
+        "AutoBendOff": 1,
+        "ArmL": -14,
+        "ArmOutL": 26,
+        "ElbowL": 50,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 16,
+        "HipOutL": 10,
+        "KneeL": 14
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "star out ahead, breath",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 14,
+        "Lean": 4,
+        "ChestLean": -1,
+        "ShoulderUpR": 1.5,
+        "ArmR": 62,
+        "ArmOutR": 10,
+        "ElbowR": 38,
+        "Wrist": -40,
+        "AutoBendOff": 1,
+        "ShoulderUpL": 1.5,
+        "ArmL": -14,
+        "ArmOutL": 26,
+        "ElbowL": 50,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 16,
+        "HipOutL": 10,
+        "KneeL": 14
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "star out ahead",
+      "joints": {
+        "Twist": 14,
+        "Lean": 4,
+        "ArmR": 62,
+        "ArmOutR": 10,
+        "ElbowR": 38,
+        "Wrist": -40,
+        "AutoBendOff": 1,
+        "ArmL": -14,
+        "ArmOutL": 26,
+        "ElbowL": 50,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 16,
+        "HipOutL": 10,
+        "KneeL": 14
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "star out ahead", "ease": "in-out", "joints": {"ArmR": 53, "ArmOutR": 18, "ElbowR": 69, "ForearmRoll": 10, "WristBend": -7, "WristSide": 6, "WristRoll": 10, "Wrist": -59, "BladeEdgeR": 122, "AutoBendOff": 1}, "right": {"forward": -0.23, "up": 0.12, "out": -0.27}},
+      {"ms": 1200, "name": "breath", "ease": "in-out", "joints": {"ArmR": 53, "ArmOutR": 18, "ElbowR": 70.5, "ForearmRoll": 10, "WristBend": -7, "WristSide": 6, "WristRoll": 10, "Wrist": -59, "BladeEdgeR": 122, "AutoBendOff": 1}, "right": {"forward": -0.23, "up": 0.12, "out": -0.27}},
+      {"ms": 2400, "name": "star out ahead", "joints": {"ArmR": 53, "ArmOutR": 18, "ElbowR": 69, "ForearmRoll": 10, "WristBend": -7, "WristSide": 6, "WristRoll": 10, "Wrist": -59, "BladeEdgeR": 122, "AutoBendOff": 1}, "right": {"forward": -0.23, "up": 0.12, "out": -0.27}}
+    ]
+  }
+}
