@@ -84,6 +84,7 @@ type blow struct {
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up
 	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
+	step   string  // the quest step on which the blow was accepted
 	turn   int     // how many times it has turned already (#481: Spinning Top)
 }
 
@@ -200,7 +201,11 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	skill = s.levelled(p, skill, w.Kind)                  // #367
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
-	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
+	step := ""
+	if v, ok := s.current(p); ok {
+		step = v.key()
+	}
+	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw)), step: step}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
 		// spot at_self or a strip is put at the body as it lands (#371).
