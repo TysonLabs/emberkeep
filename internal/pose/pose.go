@@ -833,6 +833,10 @@ func (a *Animator) poseFK() Pose {
 		a.aimTwist(&p) // the aim twist is drawn in third person only
 	}
 
+	if third {
+		a.standOnFeet(&p, move)
+	}
+
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends
 	// in whatever pose the body would have anyway.

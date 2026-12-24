@@ -242,6 +242,7 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 			if form >= 19 {
 				got.kept(p)
 			}
+			want = want.sinceBuilt(got)
 			same = same && got.Hand == want.Hand && reflect.DeepEqual(got.Weapons, want.Weapons) && slices.Equal(got.Kit, want.Kit) &&
 				slices.Equal(got.Worn, want.Worn) && maps.Equal(got.Types, want.Types) && maps.Equal(got.Keepsakes, want.Keepsakes) &&
 				reflect.DeepEqual(got.Journal, want.Journal) && reflect.DeepEqual(got.Known, want.Known) && bytes.Equal(got.Looks, want.Looks)

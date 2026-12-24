@@ -74,6 +74,7 @@ type Skill struct {
 	Raise      *Raise
 	Stars      *Stars
 	Recall     *Recall
+	Sip        *Sip // health bit by bit for the user, who may walk (#468, satchel.go)
 	// Twist is the Twist or the mastery that made it what it is (#477):
 	// the mastery when it has both. The file's own skills have none.
 	Twist Pick

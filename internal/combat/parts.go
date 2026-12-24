@@ -183,6 +183,9 @@ type Raise struct {
 	Height  float64 `json:"height_blocks"`
 	Seconds float64 `json:"seconds"`
 	Shots   string  `json:"shots,omitempty"`
+	// Friends says keepers walk through it, and creatures do not (#468:
+	// After You).
+	Friends bool `json:"friends_pass,omitempty"`
 }
 
 // Ground gives the ground a raised thing stands on, its middle at at, for
@@ -248,7 +251,7 @@ func (s *Skill) Placed() float64 {
 // With Friendly it is rule 9: a spot is never both.
 func (s *Spot) Harms(harm int) bool {
 	e := s.End
-	return harm > 0 || s.FirstHarm > 0 || s.Slow > 0 || s.Push > 0 || s.Wander > 0 || s.Sleep != nil || s.NoThrow || e != nil && (e.Harm > 0 || e.Knock > 0)
+	return harm > 0 || s.FirstHarm > 0 || s.Slow > 0 || s.Push > 0 || s.Wander > 0 || s.Sleep != nil || s.NoThrow || s.Pin > 0 || s.Clings != nil || e != nil && (e.Harm > 0 || e.Knock > 0)
 }
 
 // neutral says whether a spot does something that neither heals nor harms.
@@ -258,6 +261,7 @@ func (s *Spot) neutral() bool { return s.Haste != nil || s.Hide > 0 || s.Shots !
 // heals changed (Stronger, Levelled): c shares what it does not change
 // with the weapon's skill.
 func (c *Skill) scaled(harm, heal func(int) int) {
+	c.scaledSatchel(heal)
 	shots := func(s *Shots) *Shots {
 		if s == nil {
 			return nil
@@ -319,7 +323,7 @@ func first(errs ...error) error {
 // alone gives the names of the parts of a skill that are a whole skill by
 // themselves.
 func (sf skillFile) alone() (names []string) {
-	for name, has := range map[string]bool{"wave": sf.Wave != nil, "parry": sf.Parry != nil, "raise": sf.Raise != nil, "stars": sf.Stars != nil, "recall": sf.Recall != nil} {
+	for name, has := range map[string]bool{"wave": sf.Wave != nil, "parry": sf.Parry != nil, "raise": sf.Raise != nil, "stars": sf.Stars != nil, "recall": sf.Recall != nil, "sip": sf.Sip != nil} {
 		if has {
 			names = append(names, name)
 		}
@@ -344,7 +348,7 @@ func (sf skillFile) parts(at string) error {
 			return fmt.Errorf("%s.parry: the harm of a shot it turns or keeps is in the parry: harm 0", at)
 		}
 	}
-	return first(sf.bodies(at), sf.shotParts(at), sf.spotParts(at), sf.lone(at))
+	return first(sf.bodies(at), sf.shotParts(at), sf.spotParts(at), sf.lone(at), sf.satchel(at))
 }
 
 // bodies checks what a blow does to the bodies it reaches: a pull, a toss

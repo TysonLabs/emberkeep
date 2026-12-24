@@ -189,6 +189,7 @@ func (s *Server) tellStanding(p *player) {
 			p.out = append(p.out, o.said)
 		}
 	}
+	p.out = append(p.out, s.standingCups(p.in)...)
 	for _, f := range s.shots {
 		if f.in == p.in {
 			p.out = append(p.out, f.saidAll()...)

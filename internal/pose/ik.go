@@ -20,8 +20,9 @@ import (
 // body walks, jumps, swims or rolls, the feet are let go at once. When the
 // action and the turn are over, they are let go over planting time.
 //
-// A pose whose feet stay where they were, as every shipped clip's do
-// standing, is not changed at all.
+// A pose whose feet stay where they were is not changed at all. A full
+// clip is not planted: its keys place the legs and the hips themselves, so
+// a skill can kneel, lunge and stand on one toe (#478).
 
 // Tuning of the planting.
 const (
@@ -30,6 +31,8 @@ const (
 	stepAt     = 0.18 // blocks a planted ankle may fall from where the pose puts it before it steps
 	stepTime   = 0.16 // seconds a step takes
 	stepLift   = 0.06 // blocks a stepping foot lifts at the middle of the step
+	soleBack   = 0.1  // blocks from the ankle back to the heel, on the Standard body
+	soleFront  = 0.25 // blocks from the toe's joint to its tip, on the Standard body
 	ikTooClose = 1e-9 // blocks: a planted ankle this close to the pose's is left as it is
 )
 
@@ -96,6 +99,9 @@ func reachAnkle(p *Pose, side int, hip, target [3]float64) {
 // the ground, and acts or turns.
 func (a *Animator) planting() (on, standing bool) {
 	standing = a.layerMove == 0 && a.air < 0.01 && a.swim < 0.01 && a.dodge == 0 && a.speed < 0.05
+	if a.act != nil && (a.act.Steps || a.act.Full) {
+		return false, standing // a full clip's keys place the feet (#478)
+	}
 	return standing && (a.act != nil || a.turnFor > 0), standing
 }
 
@@ -254,6 +260,37 @@ func (a *Animator) plantLegs(p *Pose) {
 			p.Ankle[side] = fk.Ankle[side] + (p.Ankle[side]-fk.Ankle[side])*w
 		}
 	}
+}
+
+// standOnFeet lifts the hips of a clip that moves its own feet
+// (Action.Steps, #478) so that no sole goes into the ground between two of
+// its keys: the legs and the hips each move there on their own. It gives
+// way as the body moves on foot or leaves the ground.
+func (a *Animator) standOnFeet(p *Pose, move float64) {
+	steps := a.act != nil && a.act.Steps || a.fade.on && a.fade.from != nil && a.fade.from.Steps
+	if !steps || move >= 1 {
+		return
+	}
+	if low := lowestSole(p); low < 0 {
+		p.Hips -= low * (1 - move)
+	}
+}
+
+// lowestSole gives how high the lowest part of both soles is over the
+// ground, in blocks; below 0 it is in the ground.
+func lowestSole(p *Pose) float64 {
+	b := p.Body
+	at := rigOf(b).Place(p.Stance(nil), rig.Shift(0, p.Hips, 0), nil)
+	size := b.scale() / Standard.scale()
+	low := math.Inf(1)
+	for _, foot := range [2][2]int{{BoneFootR, BoneToeR}, {BoneFootL, BoneToeL}} {
+		ankle, toe := &at[foot[0]], &at[foot[1]]
+		low = min(low,
+			ankle.Apply([3]float64{-soleBack * size, -b.Foot, 0})[1],
+			ankle.Apply([3]float64{0, -b.Foot, 0})[1],
+			toe.Apply([3]float64{soleFront * size, 0, 0})[1])
+	}
+	return low
 }
 
 // Feet gives each foot's planting now, right then left, for a tool's

@@ -111,6 +111,7 @@ type spot struct {
 	told   [3]float64
 	toldAt float64
 	rests  bool
+	helped map[*player]bool // whom a spot that lasts helped up, once each (#468)
 }
 
 // area gives the ground a spot covers: its circle, or its strip (#371).
@@ -226,9 +227,12 @@ func (s *Server) place(p *player, b blow) {
 	g.told, g.toldAt = g.at, b.lands
 	s.spots = append(s.spots, g)
 	g.id = s.tellSpot(p.in, p, told)
+	s.gather(g, b.lands) // Group Hug (#468)
 	if sp.FirstHarm > 0 {
 		s.spotHarm(g, sp.FirstHarm, b.lands) // Meteor's landing (#371)
 	}
+	s.vines(g, b.lands) // Vine Hug (#468)
+	s.layCups(g, b.lands)
 }
 
 // around is a self skill's circle round the body (#371: Spin Slash, Fire
@@ -693,7 +697,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) {
 				continue
 			}
-			if o.down && sp.Revive {
+			if o.down && sp.Revive && g.helps(o) {
 				s.rekindle(o, at) // Rekindle (#371 S4), then its heal
 			}
 			if o.down {

@@ -92,7 +92,7 @@ func TestStart(t *testing.T) {
 			got[f] = true
 		}
 	}
-	if len(got) != int(progress.Types) || len(k.Pack()) != 3 {
+	if len(got) != progress.Basics || len(k.Pack()) != 3 {
 		t.Errorf("weapons %v, pack %d", got, len(k.Pack()))
 	}
 	if tn.Name(w) != "Common Bow" {

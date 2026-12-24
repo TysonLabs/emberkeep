@@ -31,6 +31,7 @@ var boxes = [progress.AllTypes][]Box{
 	progress.Bow:         {{14, 84, 6}},
 	progress.FireStaff:   {{20, 28, 20}}, // the head
 	progress.EmberCenser: {{18, 20, 18}}, // the pot
+	progress.HerbSatchel: {{10, 26, 6}},  // the trowel (#468)
 }
 
 // Boxes gives the box of each part of a type's look, none when it has no

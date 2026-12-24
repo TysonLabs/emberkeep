@@ -13,7 +13,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
-// The four starter weapon families (#321, #371). Their numbers are in
+// The weapons: the four starter types (#321, #371), and those that quests
+// bring (#468). Their numbers are in
 // data/weapons/weapons.json (WeaponsFile), version 2: each weapon's
 // skills, the signature first, each with its id and the weapon level that
 // unlocks it. The Sword & Shield's basic attack, its combo and its
@@ -117,6 +118,9 @@ type Spot struct {
 	Haste   *Haste  `json:"haste,omitempty"`
 	Hide    float64 `json:"hide_s,omitempty"`
 	Shots   *Shots  `json:"shots,omitempty"`
+	SpotVines
+	Clings *Clings `json:"clings,omitempty"`
+	Cups   *Cups   `json:"cups,omitempty"`
 }
 
 // Ward is a shield of embers round a keeper (#371, S3): it takes the
@@ -209,6 +213,7 @@ type skillFile struct {
 	Raise  *Raise  `json:"raise,omitempty"`
 	Stars  *Stars  `json:"stars,omitempty"`
 	Recall *Recall `json:"recall,omitempty"`
+	Sip    *Sip    `json:"sip,omitempty"` // #468's (satchel.go)
 
 	// set names the optional numbers the file wrote, at the skill
 	// ("taunt_s"), in its shot ("shot.count") or in its spot
@@ -280,8 +285,8 @@ var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrus
 // clipNames lists the clips a skill may play, for messages.
 const clipNames = "cast, chop, thrust, slash, slam, block, bow-shot, volley, staff-bolt, staff-cast, censer-swing, blessing, spin, shield-bang, shield-charge or bow-leap"
 
-// ReadWeapons reads a weapons.json. It gives the four starter weapons, by
-// family: the Sword & Shield with its basic attack, combo and finisher
+// ReadWeapons reads a weapons.json. It gives the weapons, by
+// type: the Sword & Shield with its basic attack, combo and finisher
 // from code (SwordAndShield) and its skills from the file. name is the
 // file's name, for messages.
 func ReadWeapons(name string, b []byte) (map[progress.Type]*Weapon, error) {
@@ -307,9 +312,9 @@ func readWeapons(b []byte) (map[progress.Type]*Weapon, error) {
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
-	want := []progress.Type{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
+	want := []progress.Type{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser, progress.HerbSatchel}
 	if len(f.Weapons) != len(want) {
-		return nil, fmt.Errorf("weapons: has %d, want %d: sword_shield, bow, fire_staff and ember_censer", len(f.Weapons), len(want))
+		return nil, fmt.Errorf("weapons: has %d, want %d: sword_shield, bow, fire_staff, ember_censer and herb_satchel", len(f.Weapons), len(want))
 	}
 	out := map[progress.Type]*Weapon{}
 	for i, wf := range f.Weapons {
@@ -406,7 +411,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
 	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast,
 		Self: sf.Self, Burn: sf.Burn, Taunt: sf.Taunt, Knock: sf.Knock, Move: sf.Move,
-		Pull: sf.Pull, Toss: sf.Toss, Haste: sf.Haste, Wave: sf.Wave, Raise: sf.Raise, Stars: sf.Stars, Recall: sf.Recall}
+		Pull: sf.Pull, Toss: sf.Toss, Haste: sf.Haste, Wave: sf.Wave, Raise: sf.Raise, Stars: sf.Stars, Recall: sf.Recall, Sip: sf.Sip}
 	if sf.Parry != nil {
 		p := *sf.Parry
 		p.Arc *= math.Pi / 180
