@@ -160,8 +160,8 @@ type shotLook struct {
 	twist   string  // its Twist's id, and little one of its small ones (twistlook_ember.go)
 	little  bool
 	look    string // the Twist it is drawn as, by its id (#481)
-	friend  bool    // another keeper shot it: fainter (#479)
-	level   int     // the level of the weapon that shot it; 0 not known
+	friend  bool   // another keeper shot it: fainter (#479)
+	level   int    // the level of the weapon that shot it; 0 not known
 }
 
 type spotLook struct {
