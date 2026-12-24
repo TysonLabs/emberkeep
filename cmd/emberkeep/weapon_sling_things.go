@@ -260,6 +260,12 @@ var slingLight = [3]float64{0.36, 0.84, 0.40}
 // drawSlingModel draws a model with its middle at a place, its little blocks so
 // big, seen through at an alpha below 255.
 func drawSlingModel(m []slingFace, at [3]float64, cell float64, t slingTurn, alpha uint8) {
+	drawSlingShaded(m, at, cell, t, alpha, 0.5)
+}
+
+// drawSlingShaded is drawSlingModel with the light its dark side has, from 0
+// to 1: snow has much.
+func drawSlingShaded(m []slingFace, at [3]float64, cell float64, t slingTurn, alpha uint8, dark float64) {
 	if cell <= 0.002 {
 		return
 	}
@@ -272,7 +278,7 @@ func drawSlingModel(m []slingFace, at [3]float64, cell float64, t slingTurn, alp
 			mid[i] = at[i] + cell*(t[0][i]*f.at[0]+t[1][i]*f.at[1]+t[2][i]*f.at[2]) + n[i]*cell/2
 		}
 		lit := n[0]*slingLight[0] + n[1]*slingLight[1] + n[2]*slingLight[2]
-		col := shaded(f.col, 0.5+0.5*max(0, (lit+0.5)/1.5))
+		col := shaded(f.col, dark+(1-dark)*max(0, (lit+0.5)/1.5))
 		col.A = alpha
 		p := func(s, w float64) rl.Vector3 {
 			return rl.NewVector3(float32(mid[0]+s*u[0]+w*v[0]), float32(mid[1]+s*u[1]+w*v[1]), float32(mid[2]+s*u[2]+w*v[2]))

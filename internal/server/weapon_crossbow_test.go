@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -215,6 +216,41 @@ func TestCrossbowBackInStock(t *testing.T) {
 	}
 }
 
+func TestCrossbowPickupIsToldToALateArrival(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.Crossbow, 2)
+	r.foe.pos = r.by(4, 0)
+	r.use(1, [3]float64{})
+	pass(r.Server, 1.2)
+	if len(r.parts.pickups) != 1 {
+		t.Fatalf("%d bolts lie there, want 1", len(r.parts.pickups))
+	}
+	id := r.parts.pickups[0].said.ID
+	if laid := of[proto.Laid](r.arrives()); !slices.ContainsFunc(laid, func(e proto.Laid) bool { return e.ID == id }) {
+		t.Errorf("a late arrival was not told of pickup %d: %+v", id, laid)
+	}
+}
+
+func TestCrossbowPickupEndsWhenItsKeeperTravels(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.Crossbow, 2)
+	r.foe.pos = r.by(4, 0)
+	r.use(1, [3]float64{})
+	pass(r.Server, 1.2)
+	if len(r.parts.pickups) != 1 {
+		t.Fatalf("%d bolts lie there, want 1", len(r.parts.pickups))
+	}
+	id := r.parts.pickups[0].said.ID
+	r.Events(r.bob.number)
+	r.Handle(r.ann.number, proto.Travel{To: proto.Land})
+	if len(r.parts.pickups) != 0 {
+		t.Fatalf("%d pickups remain after their keeper travelled", len(r.parts.pickups))
+	}
+	if gone := of[proto.LaidGone](r.Events(r.bob.number)); !slices.ContainsFunc(gone, func(e proto.LaidGone) bool { return e.ID == id }) {
+		t.Errorf("the old world was not told pickup %d ended: %+v", id, gone)
+	}
+}
+
 func TestCrossbowTentPegs(t *testing.T) {
 	t.Parallel()
 	r := playWeapon(t, progress.Crossbow, 0, 1)
@@ -381,6 +417,33 @@ func TestCrossbowLostBoot(t *testing.T) {
 	}
 	if hurtBy(edge) < l.Harm || hurtBy(behind) != 0 {
 		t.Errorf("under a boot %d, behind the keeper %d", hurtBy(edge), hurtBy(behind))
+	}
+}
+
+func TestCrossbowLostBootsEndWhenKeeperFalls(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.Crossbow, 0, 0, 0, 0, 1)
+	r.foe.pos = r.by(6, 0)
+	r.use(5, [3]float64{})
+	pass(r.Server, 2.1)
+	was := hurtBy(r.foe)
+	ids := keeps[boltsKept](r.Server).boots[r.ann]
+	if len(ids) != 1 {
+		t.Fatal("the boots were not shown falling")
+	}
+	id := ids[0]
+	r.Events(r.bob.number)
+	r.knockDown(r.ann, r.now)
+	ended := false
+	for _, e := range events[proto.SpotEnded](r.Server, r.bob.number) {
+		ended = ended || e.ID == id
+	}
+	if !ended {
+		t.Fatal("the fallen keeper's boots are still shown")
+	}
+	pass(r.Server, 0.7)
+	if got := hurtBy(r.foe); got-was > r.skills[4].Harm {
+		t.Fatalf("the fallen keeper's boots took %d more harm", got-was)
 	}
 }
 

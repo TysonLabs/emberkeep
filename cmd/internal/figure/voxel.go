@@ -358,6 +358,14 @@ func shadeByte(v uint8, k float32) uint8 {
 
 func glow(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, alphaGlow) }
 
+// dimmed is a glowing colour at a share of its light. The light of the hour
+// does not touch a cell that glows, so that nothing shades it: a large pale
+// part of one glow is a flat patch with no drawing in it. Give its sides,
+// hollows and lower half a dimmer one.
+func dimmed(c rl.Color, k float32) rl.Color {
+	return rl.NewColor(shadeByte(c.R, k), shadeByte(c.G, k), shadeByte(c.B, k), c.A)
+}
+
 // gear is one set of things to wear and carry: its colours and how heavy it is.
 type gear struct {
 	name, note string

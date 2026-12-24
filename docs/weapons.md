@@ -10,6 +10,9 @@ no file that another weapon edits**, so many weapons can be built at once.
 - What the weapon does is on its board, `docs/storyboards/DASH.md`. The words
   and numbers there are the start; the rules are in `docs/storyboards/BRIEF.md`.
 
+**Built:** the first four, the Herb Satchel (#468), and eleven of #469: Great Axe, Spear, Twin Daggers, Crossbow, Throwing Axes, Sling,
+Frost Staff, Storm Rod, Stone Wand, Warding Bell and War Drum, each with its five skills, eight Twists and mastery.
+
 A weapon is **built** when `data/weapons/ID.json` is there. Nothing else turns
 it on: the menus, the bar, the server, gear and the Codex all follow that file.
 
@@ -293,6 +296,8 @@ moves its own feet, so no foot is planted.
 
 - `great-axe-round-and-round` goes round from 561 to 1061 ms, and
   `war-drum-drum-roll` from 250 to 750 ms. A held skill's clip needs both keys.
+- A held skill that ends in a blow has a key `let go`: the clip goes on from there when the button is let go
+  (`crossbow-windup`, `pose.Action.LetsGo`). It comes after "loop to". A clip with none runs on from where it is.
 - `great-axe-sweep` and `great-axe-sweep-back` take turns (`combo`), as `spear-jab`, `-2` and `-3`.
 - The Herb Satchel's props (`figure.NewProp`): the teapot from 330 to 560 ms of `tea-time`, the cup all of
   `quick-sip`, the jar from 130 to 400 ms of `stinky-cloud`. The drum's second
@@ -301,6 +306,44 @@ moves its own feet, so no foot is planted.
 
 `OUTFIT_SKILL_SHEETS=/tmp/sheets go test -run TestDrawOutfitSkillSheets ./cmd/internal/figure`
 draws the clips of four weapons with no window.
+
+### The view through its keeper's eyes
+
+In first person a weapon may not stand in the way of the game. These are the limits, for a weapon and its
+arms at level 1 and at level 10. They lie a little above the starters, whose largest is the sword and shield.
+
+| | Limit | Sword and shield |
+|---|---|---|
+| Of the view, at rest (`DASH-ready`) | 12% | 11.0% |
+| Of the view, at any moment of any clip | 24% | 23.2% (Shield Bang) |
+| Of an enemy straight ahead, at rest | 10%, and never the aim point | 0% |
+| The aim point, or half that enemy, hidden without a break | 0.2 s | 0 s |
+
+`TestWeaponsLeaveTheView` measures them for every built weapon, with no window. It says which clip is above
+a limit, and when. It counts the arms and what they hold or wear, with a bow's
+limbs and arrow and the censer's chain and lantern, not effects. One thing is let off: a drawn bow is aimed over the hand
+that draws it, which hides an enemy below the aim point for up to 0.6 s. To look at every clip, a small picture each 0.1 seconds, make the folder first:
+
+```
+WEAPON_VIEWS=/tmp/views ONLY=great_axe go test ./cmd/emberkeep -run WeaponsLeaveTheView -v
+```
+
+**To set the view of your weapon**, change only your own clips. Each key of a clip's `first_person` block can
+have a place for each arm: `"right": {"forward": 0.37, "up": 0.08, "out": 0.01, "scale": 0.71}`, in blocks from
+the usual place in `data/viewmodel/viewmodel.json`. Leave that file alone: the starters use it too.
+
+- **Start with `DASH-ready`.** A key at the start or the end of a clip with no joints and no place takes its place from there.
+- **`scale` makes the arm and the weapon smaller** about the shoulder. So that the hand stays where it is, move
+  the shoulder toward it as well: by 1 minus the scale, of the way from shoulder to hand.
+- Two hands on one weapon need the same `scale`, and to move together.
+- Do not go below about 0.6 for long: the hand looks like a doll's. If the weapon hides the aim point, move it `out` first.
+- The cut end of an arm must stay outside the view: look at the strips.
+- A thing worn on the front (the War Drum) has its view in its outfit: `drum.View = inView(ahead, up, right, yaw, tip, size)`.
+
+**Glows.** Light does not change a colour made with `glow`, and nothing shades it, so a large pale one is
+a blank patch. Draw in it with two or three tones: `dimmed(ice, 0.84)` for a rim, `dimmed(ice, 0.6)` for the sides.
+Keep pure white out. `TestPaleGlowsKeepTheirDrawing` allows no square of more than 3 voxels of one pale glow.
+Effects have no shading either: draw a pale spike with `cutSpike` and a pale ball with `paleBall` (`cmd/emberkeep/paledraw.go`).
 
 ## 7. The tests
 
@@ -327,7 +370,7 @@ go build ./... && go vet ./cmd/emberkeep ./internal/server ./internal/combat
 go run ./cmd/playground -validate data
 go test ./internal/combat ./internal/madelook ./internal/codex ./cmd/skillicons ./cmd/internal/impact
 go test ./internal/server -run 'GreatAxe|EverySkill|OwnPart'
-go test ./cmd/emberkeep -run 'LaterWeapon|OwnLook|TwistHasAPicture|SlotIcons|IconInTheCodex|AttackSlows'
+go test ./cmd/emberkeep -run 'LaterWeapon|OwnLook|TwistHasAPicture|SlotIcons|IconInTheCodex|AttackSlows|LeaveTheView|PaleGlows'
 ```
 
 ## 8. Try it, and look at it
@@ -354,7 +397,8 @@ effect alone ([The playground](playground.md)).
 
 ## Which board needs what
 
-What each skill and Twist can be made of. "Own" is for that weapon's own part.
+What each skill and Twist can be made of. "Own" is for that weapon's own part. This was the plan; the parts
+that were built are in the list under it, and the data says which skill has which.
 
 | Weapon | With the shared shapes | Own |
 |---|---|---|
@@ -370,9 +414,33 @@ What each skill and Twist can be made of. "Own" is for that weapon's own part.
 | Warding Bell | Big Bell, Evening Song `ward`; My Own Bell `at_self`+`ward`; Ring Back `parry`; Lullaby `sleep` | The echo (a second Ding, more ward), Sing Along, Room for Two, Finders Keepers, Off to Bed |
 | War Drum | March! `follow`+`haste`; Back Off! `around`+`knock_blocks`; Drum Roll `held`+`around` with no harm; Stomp `stop_s`, `toss_blocks`; Grand Parade `wave`+`aside`; Hopscotch `skips`+`move`; Louder, Louder! `grow_blocks` | `on_beat` for Boom, friends' waits that run faster (Drum Roll), Lay a Trail, Big Boots, Everybody Drum |
 
+The own parts there are (`internal/combat/weapon_ID.go`):
+
+| Weapon | Own parts |
+|---|---|
+| Great Axe | `axe_ground`, `axe_bites`, `axe_hook`, `axe_flies` |
+| Spear | `spear_waits`, `spear_stare`, `spear_face`, `spear_perch`, `spear_slings`, `spear_fence`, `spear_floats`, `spear_breeze` |
+| Twin Daggers | `second_cut`, `after_images`, `empty_coat`, `coat_on`, `little_boo`, `buttons`, `needle`, `gold_buttons`, `burglars_dance` |
+| Crossbow | `washing_line`, `back_in_stock`, `lace_pegs`, `lost_property`, `wind_up`, `lost_boots` |
+| Throwing Axes | `cleaver_way`, `cleaver_slide`, `cleaver_chop`, `cleaver_pan`, `cleaver_sink` |
+| Sling | `sling_lob`, `sling_puppies`, `sling_ants`, `sling_cloud` |
+| Frost Staff | `overdue_stamp`, `ski_ramp`, `snowman`, `catching_cold`, `ice_shelf`, `indoor_voices`, `ice_blocks`, `globe_shake`, `globe_rolls` |
+| Storm Rod | `leap_water`, `leap_home`, `leap_star`, `take_hand`, `static_socks`, `hair_raising`, `pass_spark`, `vane_strikes`, `vane_wind`, `vane_catch`, `star_poke` |
+| Stone Wand | `wand_dust`, `wand_catapult`, `wand_lookout`, `wand_flop`, `wand_steps`, `wand_teeth`, `wand_tower` |
+| Warding Bell | `bell_echo`, `bell_swell`, `bell_door`, `bell_cover`, `bell_bed`, `bell_yawn`, `bell_song` |
+| War Drum | `on_beat`, `in_step`, `footprints`, `boot_stamps`, `hurry`, `small_drums`, `soft_ground` |
+
+## Mixes
+
 A mix belongs to who builds its `first` weapon, once both weapons are merged: `data/weapons/mixes/<id>.json`, with
 the `order` of its page, which is there already in `data/codex/mixes`.
-A mix of a weapon that is not built, or with no rules in `data/weapons/mixes` yet, is left out of the game.
+A mix of a weapon that is not built, or with no rules in `data/weapons/mixes` yet, is left out of the game. The fields of a mix are in
+[Weapon skills](skills.md#mixes-484); `longer`, `kick`, `grow`, `parade`, `round`, `cloud` and a pillar's `roll` came with these weapons.
+Its picture goes in `cmd/emberkeep/mixes.go` or `mixes_later.go`, with a stage for `-skill-fx mix-NAME`.
+
+- **Built with a weapon of #469:** The Long Slide, Bowling, The Giant Snowball, The Ghost Parade, Ding-a-Zap, Rocket Boot and Little Thundercloud.
+- **With no rules yet, all three with the Herb Satchel:** The Garden Fence (Hold the Line + Vine Hug), Room Service (Tea Time + Kitchen Storm)
+  and Tucked In (Lullaby + Vine Hug). Their Codex entries are written.
 
 ## The checklist
 
@@ -385,4 +453,5 @@ A mix of a weapon that is not built, or with no rules in `data/weapons/mixes` ye
 - [ ] A test in a real fight for each skill, Twist and own part; `t.Parallel()` first
 - [ ] `go build ./...`, `go vet`, `playground -validate data` and the tests of part 7 pass
 - [ ] A picture of each skill in third and first person, looked at
+- [ ] In first person it is under the limits of part 6, and its pale glows keep their drawing
 - [ ] Reported: numbers you changed, shapes left out, what needs a message or a saved field

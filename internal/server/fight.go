@@ -284,6 +284,9 @@ func (s *Server) roll(p *player) {
 func (s *Server) dropBlows(p *player) {
 	for _, b := range p.blows {
 		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
+		if b.n == p.parts.pressed.n {
+			p.parts.pressed = pressed{} // no second press after a first that never landed (#469)
+		}
 	}
 	was := p.blows
 	p.blows = nil

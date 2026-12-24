@@ -118,6 +118,7 @@ func (g *game) learnSpot(e proto.Spot) {
 			g.facesFrom(&e)
 		}
 		g.spots = append(g.spots, e)
+		g.hearsRing(e) // a mix's (#469)
 	}
 }
 
@@ -372,9 +373,11 @@ func drawVolley(sh volley) {
 	mixed := 0
 	for _, s := range sh.spots {
 		if !s.fxOnly {
-			asWhose(s.faint, func() { drawSpot(s) })
+			asWhose(s.faint, func() { drawSpot(underMix(s)) })
 		}
-		if s.mix != "" && (!s.faint || mixed < mixesFull) { // #484
+		if s.mix == ringsOn {
+			asWhose(s.faint, func() { drawRingsOn(s) }) // no mix yet (#469)
+		} else if s.mix != "" && (!s.faint || mixed < mixesFull) { // #484
 			if s.faint {
 				mixed++
 			}

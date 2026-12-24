@@ -47,3 +47,16 @@ func TestBouncyGroundThrowsAJumpUp(t *testing.T) {
 		t.Errorf("beside it: %+v", in)
 	}
 }
+
+// A keeper whose body overlaps the bouncy circle is on it by the same rule
+// the server uses to apply the ground's pulses.
+func TestWarDrumSkillBouncesAtTheGroundEdge(t *testing.T) {
+	g := &game{}
+	g.player.OnGround = true
+	now := g.sclock.server(g.now())
+	g.spots = []proto.Spot{{ID: 1, Family: progress.WarDrum, Skill: drumStomp, Twist: proto.TwistLook(3, 2), Radius: 4.5, From: now - 1, Until: now + 3, Patch: true}}
+	g.player.Pos[0] = g.spots[0].Radius + physics.HalfWidth/2
+	if in := g.weaponMoves(physics.Input{Jump: true}); in.Jump || in.Hop <= 2 {
+		t.Errorf("overlapping its edge: %+v", in)
+	}
+}

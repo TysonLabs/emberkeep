@@ -67,7 +67,7 @@ type Item struct {
 	hungIn   bool
 	loose    *rig.Mat
 
-	shape *grid // what mesh was made from (Silhouette)
+	shape *grid // what mesh was made from (Silhouette, Covers)
 	mesh  rl.Mesh
 	bow   *bow    // for a bow, its limbs, its string and its arrow (#478)
 	at    rig.Mat // how it sits in the hand: from the hand's frame to its own

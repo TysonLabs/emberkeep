@@ -210,6 +210,94 @@
       "peak": 0.8,
       "fade_out_ms": 300,
       "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.bowling": {
+      "about": "Bowling: a stone pillar tips, rolls away over the ground, and knocks the pins over",
+      "seed": 27644,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 74]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 90}}, "gain": 0.5},
+        {"noise": {"colour": "pink"}, "at_ms": 40, "length_ms": 560, "filters": [{"pass": "band", "hz": {"points": [[0, 160], [0.6, 420], [1, 240]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.6, "sharp": 1.4}}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 38, "low_hz": 300, "high_hz": 1300, "grain_ms": 16}, "at_ms": 60, "length_ms": 520, "envelope": {"swell": {"top": 0.6, "sharp": 1}}, "gain": 0.6},
+        {"struck": {"material": "wood"}, "notes": [[62, 0.5, 0], [69, 0.54, 0], [65, 0.59, 0], [72, 0.65, 0]], "gain": 0.14, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.72, 0], [86, 0.81, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1600,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.the_giant_snowball": {
+      "about": "The Giant Snowball: a marble rolls through snow and is fat and soft before it stops",
+      "seed": 63018,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 900, "high_hz": 3800, "grain_ms": 10}, "at_ms": 0, "length_ms": 700, "envelope": {"swell": {"top": 0.7, "sharp": 1}}, "gain": 0.75},
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 720, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [1, 220]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.75, "sharp": 1.4}}, "gain": 0.45, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 62]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 640, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.5},
+        {"struck": {"material": "bell", "ring": 0.5}, "notes": [[86, 0.02, 0], [83, 0.12, 0], [78, 0.24, 0], [74, 0.38, 0]], "gain": 0.07, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.76, 0], [86, 0.85, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1600,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.the_ghost_parade": {
+      "about": "The Ghost Parade: four small ghosts in step behind a drum, oo-oo, the smallest one late",
+      "seed": 35907,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 96]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 0, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 70}}, "gain": 0.42},
+        {"tone": {"hz": {"points": [[0, 96]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 180, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 70}}, "gain": 0.36},
+        {"tone": {"hz": {"points": [[0, 96]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 360, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 70}}, "gain": 0.42},
+        {"tone": {"hz": {"points": [[0, 392], [0.4, 523], [1, 440]], "share": true, "ratio": true}, "harmonics": [1, 0.18, 0.05]}, "at_ms": 20, "length_ms": 260, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.15, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 440], [0.4, 587], [1, 494]], "share": true, "ratio": true}, "harmonics": [1, 0.18, 0.05]}, "at_ms": 220, "length_ms": 260, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.14, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 784], [0.4, 1047], [1, 880]], "share": true, "ratio": true}, "harmonics": [1, 0.12]}, "at_ms": 480, "length_ms": 240, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.09, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.7, 0], [86, 0.79, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1600,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.ding_a_zap": {
+      "about": "Ding-a-Zap: a bell is rung, and a spark runs once round it",
+      "seed": 88213,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "ring": 0.8}, "notes": [[74, 0, 0]], "gain": 0.2, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 210, "low_hz": 2600, "high_hz": 8200, "grain_ms": 4}, "at_ms": 60, "length_ms": 520, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.75},
+        {"tone": {"hz": {"points": [[0, 620], [0.5, 1500], [1, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.5, 0.33, 0.25]}, "at_ms": 60, "length_ms": 480, "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.05, "vary": {"semitones": 0.6, "gain": 0.1}},
+        {"struck": {"material": "chime", "ring": 0.7}, "notes": [[78, 0.12, 0], [81, 0.22, 0], [86, 0.32, 0], [90, 0.42, 0]], "gain": 0.1, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.56, 0], [86, 0.65, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1600,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
+    },
+    "mixes.little_thundercloud": {
+      "about": "Little Thundercloud: a small cloud grumbles, drizzles, and lets one spark go",
+      "seed": 14479,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "at_ms": 0, "length_ms": 620, "filters": [{"pass": "band", "hz": {"points": [[0, 110], [0.4, 190], [1, 90]], "share": true, "ratio": true}, "q": 0.7}], "envelope": {"swell": {"top": 0.35, "sharp": 1.4}}, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 58]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 60, "length_ms": 320, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 140}}, "gain": 0.4},
+        {"grains": {"of": "bubbles", "per_second": 26, "low_hz": 700, "high_hz": 2100, "grain_ms": 22}, "at_ms": 120, "length_ms": 560, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.4},
+        {"grains": {"of": "noise", "per_second": 320, "low_hz": 2400, "high_hz": 8000, "grain_ms": 3}, "at_ms": 420, "length_ms": 130, "envelope": {"swell": {"top": 0.1, "sharp": 1}}, "gain": 0.9},
+        {"struck": {"material": "wood"}, "notes": [[74, 0.42, 0]], "gain": 0.08, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.9}, "notes": [[81, 0.6, 0], [86, 0.69, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 8}}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.22},
+      "length_ms": 1600,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"semitones": 0.6, "gain": 0.1}
     }
   }
 }

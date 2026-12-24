@@ -469,7 +469,7 @@ A weapon's file may have `twists`, one pair for each of
 | `id` | Snake-case id, unique in the weapon. The choice screen's picture has its name |
 | `skill` | The id of the skill it changes. The two of a pair change the same skill, two pairs never do, and the skill comes at a lower level than its Twist |
 | `name`, `line` | On-screen words: at most 24 letters, and one short sentence of at most 60 |
-| `change` | The fields of the skill that change, written as in the skill. An object is changed field by field; `null` takes a field away; anything else takes the old value's place. `id`, `level`, `name` and `note` stay. None: not built yet, shown as "Coming soon!" |
+| `change` | The fields of the skill that change, written as in the skill. An object is changed field by field; `null` takes a field away (inside the `change` of a second press, `again`, it takes it away from that press); anything else takes the old value's place. `id`, `level`, `name` and `note` stay. None: not built yet, shown as "Coming soon!" |
 | `with` | Only on a mastery: by a Twist's id, the change in place of `change` for a skill that has that Twist |
 
 ```json
@@ -599,12 +599,14 @@ with dashes, for example `twist-late-bloom`.
 ## Mixes (#484)
 
 Put your skill through a friend's (or your own) and something new comes of
-it. The design is [Mixes](storyboards/mixes.md); the ten mixes of the four
-starter weapons are built. Nothing in the game needs one.
+it. The design is [Mixes](storyboards/mixes.md). Seventeen of its twenty are
+built: the ten of the four starter weapons (#484), and seven with the weapons
+of #469. The other three are all with the Herb Satchel and have no rules yet.
+Nothing in the game needs one.
 
 `data/weapons/mixes/<id>.json` holds one each, with its `order` in the list (#469), and `internal/combat/mixes.go` reads
 and checks them. A mix has an `id` (its Codex entry's too), a `name`, a
-`line`, a `first` that lies on the ground, a `second` that goes through it
+`line`, a `first` that lies on the ground (or a raised pillar), a `second` that goes through it
 (each a `weapon` and its `skills`; `basic` is the basic attack), and one
 thing it does:
 
@@ -619,6 +621,12 @@ thing it does:
 | `ward_waits` | A ward given on it runs only from when its keeper leaves it, or it ends | No |
 | `wider` with `within_s` | A dash so soon after the first is so many times as wide | The first leaves nothing |
 | `longer` | A dash that starts on it, or reaches it, goes so many times as far (1.1 to 2, 16 blocks at the most) | No, and both are free to mix again |
+| `kick` | The shot flies `farther` times as far (1.1 to 3), and throws who it hits up by `toss_blocks`, not back (Rocket Boot) | No, but the first mixes once |
+| `roll` with `harm`, `knock_blocks`, `blocks_s`, `thick_blocks` | The first is a pillar. It falls and rolls `past_blocks` the way of the blow that hit it, and knocks who it meets aside. `harm` is the first keeper's, at most a quarter of the second skill's: a pillar has none of its own (Bowling) | Yes: the pillar goes |
+| `grow` | A strip that travels is `times` as wide (1.1 to 2, 10 blocks at the most) from where it touches, takes the first `carries` it hits along, and sets them down at its end. Its harm is the same, and it never carries a boss or one with roots (The Giant Snowball) | No, but the first mixes once |
+| `parade` with `more` | So many ghosts walk behind the drummer (2 to 6) while the called ghost stays, and it copies `more` of a cut (at most 0.25; The Ghost Parade) | No, but the first mixes once |
+| `round` with `still_s` | The shot flies on, and one like it runs once round the ring's edge, `blocks_s` fast and `thick_blocks` wide. Each creature takes the shot's harm once, from either. `still_s` is how long the ring counts after it has faded (at most 5): a bell rings for a moment, and a mix is no timing test. Its ring hums on the ground meanwhile (Ding-a-Zap) | No, but the first mixes once |
+| `cloud` | A small cloud follows the nearest enemy in `reach_blocks`, and `harm`s it `ticks` times, `every_seconds`: together at most a quarter of the second skill's harm. Who hid in the smoke stays hidden for as long as it would have lain. With nobody near, nothing happens and the smoke stays (Little Thundercloud) | Yes |
 
 The reader refuses a file in which a mix does two things, heals with a
 skill that harms or the other way round (rule 9), adds more than a quarter,
@@ -628,7 +636,7 @@ stand in the file: its mix is checked as far as it can be, and is part of
 the game once its weapon is. A result none of these fields gives needs new
 code.
 
-The server decides (`internal/server/mixes.go`):
+The server decides (`internal/server/mixes.go` and `mixes_later.go`):
 
 - A skill meets a spot when its shape touches the spot's ground
   (`Area.Meets`) at the moment it hits; a shot, when it flies over it. A
@@ -670,7 +678,7 @@ first time to both keepers: only then does the name show
 files together. No count is kept.
 
 **The straw keepers** stand in the training grounds, one for each first
-skill that lies on the ground (`internal/server/straw.go`). Tab beside one
+skill that lies or stands on the ground (`internal/server/straw.go`). Tab beside one
 ("Ask for Burning Ground") sends `Touch`, and it does its skill in front of
 itself, as the asker's, so that one player can find every mix. It is seen as a
 friend's skill is: its half of the mix's hint in the Codex gets its colour. An arrow
@@ -688,10 +696,13 @@ in full at once.
 
 Each mix has [a sound of its own](audio.md#mixes-the-lantern-and-echoes).
 
-**The Herb Satchel** is in none of the ten mixes. The storyboard has three
-with it (The Garden Fence, Room Service, Tucked In), and each needs a weapon
-that is not built. Its hits, its mending and its help up fill the lantern as
+**The Herb Satchel** is in none of the mixes that are built. The storyboard has
+three with it (The Garden Fence, Room Service, Tucked In); they have Codex
+entries and no rules yet. Its hits, its mending and its help up fill the lantern as
 any weapon's do.
+
+The five of two later weapons (#469: Bowling to Ding-a-Zap, and Little
+Thundercloud) are in `mixes_later.go`, of the server and of the game.
 
 **Still open:** Warm Blanket shows only the flash that every mix has.
 
@@ -989,7 +1000,6 @@ Measured on an M3 Max with four casters over two telegraphs (`-casters 4`):
   six, and each weapon has one.
 - Whether a skill's harm should scale with the party size in an end
   dungeon (today only enemy health does).
-- The survival skills of the twelve weapon types not built yet.
 
 ## Decision log
 

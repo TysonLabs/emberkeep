@@ -240,8 +240,8 @@ func (g *game) spotNow(s proto.Spot, now float64) ([3]float64, float64) {
 	}
 	if s.Follow > 0 {
 		if at, yaw, ok := g.standsAt(s.Follow); ok {
-			if s.Arc == 0 {
-				yaw = s.Yaw // only a fan turns with its keeper
+			if s.Arc == 0 && s.Mix == "" {
+				yaw = s.Yaw // only a fan turns with its keeper, and a parade (#469)
 			}
 			return at, yaw
 		}
@@ -284,7 +284,7 @@ func (g *game) partForm(s proto.Spot, look spotLook, now float64) spotLook {
 		look.arc = s.Arc / 2
 		look.parry = s.Patch && s.Follow > 0
 	case proto.Circle:
-		look.parry = s.Patch && s.Follow > 0
+		look.parry = s.Patch && s.Follow > 0 && s.Mix == ""
 	}
 	return look
 }

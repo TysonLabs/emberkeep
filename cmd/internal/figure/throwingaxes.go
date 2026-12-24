@@ -62,8 +62,8 @@ func cleaverGrid(s Stage) *grid {
 			switch {
 			case x > w-4:
 				c, z0, z1 = cleaverEdge, 0, 1
-				if s == StageGold {
-					c = laterCream
+				if s == StageGold && x == w-1 {
+					c = laterCream // a line of light: all of it would be a blank bar
 				}
 			case hole(x, y) < 3.4:
 				c = cleaverBack
@@ -95,13 +95,18 @@ func cleaverGrid(s Stage) *grid {
 	if s == StageGold { // a chef's hat of light: a tall pleated band, then a puff
 		p.boxBy(3, top, -2, 13, top+7, 3, func(x, _, _ int) rl.Color {
 			if x%3 == 0 {
-				return laterWool
+				return dimmed(laterCream, 0.62)
 			}
-			return laterCream
+			return dimmed(laterCream, 0.88)
 		})
 		p.box(3, top, -2, 13, top+2, 3, laterBrass)
 		for _, puff := range [][3]float64{{3.5, 9, 3.6}, {8, 11, 4.6}, {12.5, 9, 3.6}} {
-			p.ball(puff[0], float64(top)+puff[1], 0.5, puff[2], puff[2], 3.4, flat(laterCream))
+			// Each puff is dimmer below and round its rim: three, not one patch.
+			cx, cy, r := puff[0], float64(top)+puff[1], puff[2]
+			p.ball(cx, cy, 0.5, r, r, 3.4, func(x, y, _ int) rl.Color {
+				u, v := (float64(x)+0.5-cx)/r, (float64(y)+0.5-cy)/r
+				return dimmed(laterCream, float32(min(1, max(0.62, 1.04+0.2*v-0.38*(u*u+v*v)))))
+			})
 		}
 	}
 	// The string to hang it by, through the hole.

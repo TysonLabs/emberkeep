@@ -119,6 +119,22 @@ func TestAWrongMixIsRefused(t *testing.T) {
 		{"one_keeper_band", `"wider": 3`, "wider"},
 		{"one_keeper_band", `"second": {"skills": ["raise_shield"]}`, "not a dash"},
 		{"one_keeper_band", `"first": {"weapon": "ember_censer", "skills": ["warm_glow"]}`, "lies on the ground"},
+		{"bowling", `"roll": {"harm": 17}`, "more than a quarter"},
+		{"bowling", `"roll": {"harm": null}`, "needs harm"},
+		{"bowling", `"first": {"skills": ["shove_wall"]}`, "has no skill"},
+		{"rolling_fire", `"roll": {"harm": 5}`, "are a pillar's"},
+		{"the_giant_snowball", `"grow": {"times": 3}`, "times 1.1 to 2"},
+		{"the_giant_snowball", `"second": {"skills": ["smoke_pot"]}`, "not a strip that travels"},
+		{"the_ghost_parade", `"parade": 9`, "from 2 to 6"},
+		{"the_ghost_parade", `"more": 0.3`, "not the power"},
+		{"the_ghost_parade", `"second": {"skills": ["basic"]}`, "calls no ghost"},
+		{"ding_a_zap", `"still_s": 9`, "still_s"},
+		{"ding_a_zap", `"round": {"blocks_s": 0}`, "blocks_s"},
+		{"ding_a_zap", `"second": {"skills": ["weather_vane"]}`, "not a shot"},
+		{"golden_arrow", `"still_s": 2`, "goes with round"},
+		{"little_thundercloud", `"cloud": {"harm": 3}`, "more than a quarter"},
+		{"little_thundercloud", `"cloud": {"reach_blocks": 0}`, "reach_blocks"},
+		{"little_thundercloud", `"second": {"skills": ["basic"]}`, "stays nowhere"},
 	} {
 		ms, errs := ReadMixes(changedMix(t, c.id, c.change), families)
 		if len(errs) == 0 || !strings.Contains(errs[0].Error(), c.says) || ms.Of(c.id) != nil {

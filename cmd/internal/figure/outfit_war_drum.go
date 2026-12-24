@@ -22,7 +22,7 @@ func WarDrum(n Grown, upload bool) *Outfit {
 	// Tipped a little to the drummer, and to whoever is looking.
 	at := rig.Shift(0.92, 0.1, 0).Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -14 * math.Pi / 180}))
 	drum := o.wear(WarDrumName, wornBack, at, warDrumSculpture(n), upload)
-	drum.View = inView(1.15, -1.08, 0, 0, 6, 0.9)
+	drum.View = inView(1.35, -1.32, 0, 0, 4, 0.8)
 	return o
 }
 

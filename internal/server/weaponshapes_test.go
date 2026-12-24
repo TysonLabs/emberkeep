@@ -138,7 +138,9 @@ func TestAHitStopsACreature(t *testing.T) {
 	} {
 		r := playPart(t, fields)
 		r.windUp(r.foe, creature.MudLob, r.ann)
-		r.foe.brain.attack.WindUp = 9 // long enough for each to come first
+		slow := *r.foe.brain.attack // a copy: the attack itself is every test's
+		slow.WindUp = 9             // long enough for each to come first
+		r.foe.brain.attack = &slow
 		r.use(1, r.foe.pos)
 		pass(r.Server, 0.55)
 		if hurtBy(r.foe) == 0 || r.now >= r.foe.parts.stopUntil || r.foe.brain.attack != nil || r.pace(r.foe) != 0 {
@@ -244,6 +246,31 @@ func TestASecondPressOnTheServer(t *testing.T) {
 	r.press(1)
 	if got := hurtBy(r.foe); got != 27 {
 		t.Errorf("a late press took it to %d, want 27", got)
+	}
+}
+
+// Giving up the first blow gives up the second press it would have allowed.
+func TestWeaponSecondPressIsCancelledWithItsFirst(t *testing.T) {
+	t.Parallel()
+	r := playPart(t, `"harm":10,"self":true,"around":{"radius_blocks":3},"again":{"within_s":2,"change":{"harm":7}}`)
+	r.Handle(r.ann.number, proto.Strike{Skill: 1})
+	r.Handle(r.ann.number, proto.Roll{})
+	r.press(1)
+	if got := hurtBy(r.foe); got != 0 {
+		t.Errorf("a second press after its first was cancelled took %d", got)
+	}
+}
+
+// A dodge after the first press has landed keeps the second.
+func TestWeaponSecondPressOutlivesADodge(t *testing.T) {
+	t.Parallel()
+	r := playPart(t, `"harm":10,"self":true,"around":{"radius_blocks":3},"again":{"within_s":2,"change":{"harm":7}}`)
+	r.use(1, [3]float64{})
+	r.Handle(r.ann.number, proto.Roll{})
+	was := hurtBy(r.foe)
+	r.press(1)
+	if hurtBy(r.foe) <= was {
+		t.Error("the second press did nothing after a dodge")
 	}
 }
 
@@ -450,6 +477,7 @@ func TestAWeaponsOwnPart(t *testing.T) {
 	if hurtBy(r.foe) != 10 {
 		t.Error("a part that is all the blow does let the blow happen too")
 	}
+	k.dropped = 0 // pairInRun travelled to the grounds during setup
 	r.dropOwn(r.ann)
 	if k.dropped != 1 {
 		t.Errorf("dropped %d times", k.dropped)

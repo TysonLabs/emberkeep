@@ -26,6 +26,10 @@ type EmptyCoat struct {
 	Moths   *Moths  `json:"moths,omitempty"`
 }
 
+// SpentAt is when the coat is left: at once, before the hit. It may take an
+// enemy's blow from then on, so giving this blow up never gives its wait back.
+func (c EmptyCoat) SpentAt(*Skill) float64 { return 0 }
+
 // Moths fly out of a Moth Coat: enemies within Radius take Harm, and forget
 // whom they were after for Wander seconds.
 type Moths struct {

@@ -257,6 +257,7 @@ func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	}
 	g.told, g.toldAt = g.at, b.lands
 	s.spots = append(s.spots, g)
+	s.ringsOn(g) // #469
 	g.id = s.tellSpot(p.in, p, told)
 	s.gather(g, b.lands) // Group Hug (#468)
 	if sp.FirstHarm > 0 {
@@ -529,6 +530,11 @@ const burstShown = 0.35
 func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	sh := f.skill.Shot
 	when := f.at + hitGone/sh.Speed
+	if f.mix.round[t] {
+		return // the spark that ran round the ring was here before it (#469)
+	} else if f.mix.round != nil {
+		f.mix.round[t] = true
+	}
 	if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return

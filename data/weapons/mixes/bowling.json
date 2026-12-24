@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "order": 8,
+  "mix": {
+    "id": "bowling",
+    "name": "Bowling",
+    "line": "Chop the tower down. Strike!",
+    "first": {"weapon": "stone_wand", "skills": ["up_you_go"]},
+    "second": {"weapon": "great_axe", "skills": ["big_chop"]},
+    "roll": {"past_blocks": 8, "blocks_s": 10, "thick_blocks": 2, "harm": 16, "knock_blocks": 2}
+  }
+}

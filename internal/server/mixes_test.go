@@ -91,6 +91,9 @@ func (r *mixRun) blow(p *player, id string, point [3]float64, yaw, lands float64
 func (r *mixRun) lay(p *player, id string, point [3]float64) *spot {
 	r.t.Helper()
 	r.hit(p, r.blow(p, id, point, 0, r.now))
+	if len(r.spots) == 0 {
+		return nil // a pillar stands (#469)
+	}
 	return r.spots[len(r.spots)-1]
 }
 
@@ -664,7 +667,7 @@ func TestNoMixHealsAndHarms(t *testing.T) {
 	t.Parallel()
 	for _, m := range combat.BuiltMixes() {
 		friendly := m.Mend > 0 || m.WardWaits
-		harms := m.Burn != nil || m.UsesUp() || m.Wider > 0 || m.Longer > 0 || m.Kick != nil || m.Toss > 0 || m.More > 0 || m.Drowsy != nil
+		harms := m.Burn != nil || m.UsesUp() || m.Wider > 0 || m.Longer > 0 || m.Kick != nil || m.Grow != nil || m.Parade > 0 || m.Round != nil || m.Toss > 0 || m.More > 0 || m.Drowsy != nil
 		if friendly == harms {
 			t.Errorf("%s: friendly %v, harms %v", m.ID, friendly, harms)
 		}
@@ -687,9 +690,9 @@ func TestStrawKeepers(t *testing.T) {
 		}
 	}
 	for _, o := range s.mixes.straws {
-		was := len(s.spots)
+		was := len(s.spots) + len(s.parts.solids)
 		s.Handle(ann.number, proto.Touch{ID: o.said.ID})
-		if len(s.spots) != was {
+		if len(s.spots)+len(s.parts.solids) != was {
 			t.Fatal("it listened to one who is far away")
 		}
 		sin, cos := math.Sincos(o.said.Yaw)
@@ -697,8 +700,8 @@ func TestStrawKeepers(t *testing.T) {
 		for range 5 {
 			s.Handle(ann.number, proto.Touch{ID: o.said.ID})
 		}
-		if len(s.spots) != was+1 {
-			t.Errorf("%s: %d spots more, want 1", o.skill.ID, len(s.spots)-was)
+		if n := len(s.spots) + len(s.parts.solids) - was; n != 1 {
+			t.Errorf("%s: %d spots or pillars more, want 1", o.skill.ID, n)
 		}
 	}
 	// A splash alone, with a straw keeper's fire, and a delivery to one.

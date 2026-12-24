@@ -321,6 +321,14 @@ func TestAFolderOfWeapons(t *testing.T) {
 	if err := CheckIDs(map[progress.Type]*Weapon{progress.Bow: Of(progress.Bow), progress.Spear: &w}); err == nil || !strings.Contains(err.Error(), "rain_of_arrows") {
 		t.Errorf("two weapons with one skill: %v", err)
 	}
+	w = *Of(progress.Bow)
+	w.Twists = slices.Clone(w.Twists)
+	pair := w.Twists[0]
+	pair[0].ID = w.Skills[0].ID
+	w.Twists[0] = pair
+	if err := CheckIDs(map[progress.Type]*Weapon{progress.Bow: &w}); err == nil || !strings.Contains(err.Error(), w.Skills[0].ID) {
+		t.Errorf("a skill and a Twist with one id: %v", err)
+	}
 	for f := range progress.Types {
 		if f.Built() != (families[f] != nil) {
 			t.Errorf("%s: built %v, and read %v", f.ID(), f.Built(), families[f] != nil)

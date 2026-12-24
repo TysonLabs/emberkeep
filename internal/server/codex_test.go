@@ -67,7 +67,7 @@ func TestAMixIsFoundByBoth(t *testing.T) {
 		t.Errorf("Cy's: %+v", s.firsts)
 	}
 	// A mix that is not built, an Echo, or nothing.
-	for _, id := range []string{"bowling", "sprout_hop", "training_dummy", "nothing"} {
+	for _, id := range []string{"tucked_in", "sprout_hop", "training_dummy", "nothing"} {
 		if s.foundMix(p, nil, id) {
 			t.Errorf("%s is a mix found", id)
 		}
