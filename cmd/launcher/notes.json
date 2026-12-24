@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-25",
+    "title": "The world makes a sound!",
+    "new": [
+      "Listen! Birds sing, water splashes, fires crackle and your boots sound different on grass, wood and stone.",
+      "There is music, for quiet walks and for big fights.",
+      "Every monster has its own noises. Listen for the sound it makes just before it strikes, then dodge!",
+      "The great bell of the Keep rings at sunrise and at sunset. Can you hear it from your home?",
+      "Every skill of all four weapons has its own move and its own bright effect."
+    ],
+    "better": [
+      "Raise Shield keeps your shield up for as long as it protects you.",
+      "A clean dodge has its own happy sound."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: turn the sound down or off in Settings, Sound. There is a slider for effects, for music and for the sounds of places. Voices come later. 2.1.0 is protocol 28, the same as 2.0.0, so the two can play together and your worlds open as before."
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-24",
     "title": "A world full of little things!",
