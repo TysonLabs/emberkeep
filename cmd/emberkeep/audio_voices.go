@@ -164,6 +164,9 @@ func (b *questBubble) recordingOf(g *game, l quest.Line) spokenLine {
 	if b.voice != "" {
 		return spokenLine{b.who, b.voice}
 	}
+	if l.Speech != "" {
+		return spokenLine{b.who, l.Speech} // one of Pip's jokes, which is of no quest
+	}
 	q := g.questBook().Quest(b.over.Quest)
 	if q == nil || l.Who == quest.You {
 		return spokenLine{}
