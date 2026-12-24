@@ -455,7 +455,7 @@ the weapons.
 
 ## Icons
 
-48 by 48, each file `<id>_48.png`. A step's `icon` is the id. `brazier_cold`, `seat_taken`, `spoon_soup` and `old_keeper`
+48 by 48, each file `<id>_48.png`. A step's `icon` is the id. `brazier_cold`, `seat_taken`, `spoon_soup`, `old_keeper` and `stair_lantern`
 are drawn with the props of quests 1 to 6.
 
 `key_gold`, `librarian`, `book_flying`, `book_asleep`, `book_shelf`, `lock_gold`,

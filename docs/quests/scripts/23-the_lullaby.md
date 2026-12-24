@@ -48,7 +48,7 @@ one blank; a music box as big as an acorn.
 
 ### 2. Six lines
 
-- **Kind:** six `talk` steps, in any order. The icon of each is its giant · **Where:** the Hall at supper
+- **Kind:** six `talk` steps, in any order. The icon of each is its giant. In the corner: **Icon:** `song_line` · **Where:** the Hall at supper
 - **Objectives:** "Ask the Smith for a song line." And so on, one for each giant.
 - **What happens:** each giant stops eating, goes a little pink, and sings one line very softly. Then each gives you a candle end. Every line fits what that giant did last thing at night. Every line becomes a picture on the song sheet.
 

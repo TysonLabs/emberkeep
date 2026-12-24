@@ -45,7 +45,7 @@ var questNames = map[int]string{
 
 // sharedIcons are the pictures that the quests before these need too: they
 // are drawn with those.
-var sharedIcons = map[string]bool{"brazier_cold": true, "seat_taken": true, "spoon_soup": true, "old_keeper": true}
+var sharedIcons = map[string]bool{"brazier_cold": true, "seat_taken": true, "spoon_soup": true, "old_keeper": true, "stair_lantern": true}
 
 // table writes docs/quests/props.md.
 func table(shapes []shape) ([]byte, error) {
@@ -102,7 +102,7 @@ the weapons.
 		fmt.Fprintf(&b, "| `%s` | %s | %d x %d x %d | %d, %d, %d | %s | %s |\n", h.name, h.what,
 			h.size[0], h.size[1], h.size[2], h.anchor[0], h.anchor[1], h.anchor[2], full, half)
 	}
-	b.WriteString("\n## Icons\n\n48 by 48, each file `<id>_48.png`. A step's `icon` is the id. `brazier_cold`, `seat_taken`, `spoon_soup` and `old_keeper`\nare drawn with the props of quests 1 to 6.\n\n")
+	b.WriteString("\n## Icons\n\n48 by 48, each file `<id>_48.png`. A step's `icon` is the id. `brazier_cold`, `seat_taken`, `spoon_soup`, `old_keeper` and `stair_lantern`\nare drawn with the props of quests 1 to 6.\n\n")
 	ids := make([]string, len(icons))
 	for i, ic := range icons {
 		ids[i] = "`" + ic.id + "`"

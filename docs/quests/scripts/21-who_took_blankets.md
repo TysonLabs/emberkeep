@@ -63,7 +63,7 @@ Only for a keeper who has not done quest 14.
 
 ### 3. Six alibis
 
-- **Kind:** six `talk` steps, in any order. The icon of each is its giant · **Where:** the Hall at supper
+- **Kind:** six `talk` steps, in any order. The icon of each is its giant. In the corner: **Icon:** `suspects` · **Where:** the Hall at supper
 - **Objectives:** "Ask the Gardener about the blankets." And so on, one for each giant.
 - **What happens:** the lantern takes you up. Every giant has a glow. Ask in any order. Pip has a notebook, and draws a face for each: a tick, a tick, a tick with a moustache.
 
