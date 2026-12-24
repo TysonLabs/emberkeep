@@ -1,8 +1,8 @@
 # Props and icons of quests 1 to 6
 
 The things that the scripts of [Pip's Lessons and the Gardener's quest](scripts/00-read-me-first.md) need (#460, #467,
-#468): 126 pieces in `data/pieces` (`lesson_`, `weeds_`) and 41 icons. They are drawn, and nothing in the game places
-them or shows them yet.
+#468): 126 pieces in `data/pieces` (`lesson_`, `weeds_`) and 41 icons. The lessons use theirs: `data/questprops/lessons.json` places the
+pieces, and the game shows the icons. Quest 6's wait for its file.
 
 A prop's `model` in a quest file ([Quests](../quests.md)) can be a piece's name. **Size** and **anchor** are in voxels, 16 to
 a block, as in [The pieces](../pieces.md); **faces** and **half** are what one costs at level Full and at level Fine. A front

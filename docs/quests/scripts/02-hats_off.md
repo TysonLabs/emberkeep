@@ -135,3 +135,23 @@ Hats are shared: any friend's arrow counts. Each friend does their own full draw
 
 - The enormous hat is the Gardener's gardening hat. In quest 6 the Gardener asks about it.
 - "Back in a minute" is the first planting of "I will only be a minute". Keep the words.
+
+## As built
+
+`data/quests/hats_off.json` (#467). Where it differs from the steps above, this is what the game does.
+
+| Step | Kind | Objective | Icon |
+|---|---|---|---|
+| `take_bow` | `use` | Take the bow. | `bow` |
+| `tap` | `use` | Shoot at the straw hat. | `hat_straw` |
+| `full_draw` | `use` | Hold the button, then let go. | `bow_drawn` |
+| `three` | `use` | Shoot off 3 more hats. | `hat_pot` |
+| `runner` | `use` | Shoot the hat that ran away. | `hat_running` |
+| `rain` | `use` | Rain arrows on the tiny hats. | `rain_of_arrows` |
+| `roof` | `use` | Look under the enormous hat. | `hat_giant` |
+| `pip_hat` | `choose` | Pick a hat for Pip. | `pip_hat` |
+
+- Step 5: the scarecrow does not slide. It has run far away and stands still, because a thing cannot move under a shot.
+- Step 6 wants Rain of Arrows on three rows of three hats. One or two rains do it.
+- Pip does not yet wear the hat that was picked.
+- The scarecrow with the straw hat is two things in one place, for the tap and for the full draw.

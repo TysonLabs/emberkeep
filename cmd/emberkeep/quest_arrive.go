@@ -20,7 +20,7 @@ const arriveAfter = 1.0
 
 // arriveBack is how far behind the place a keeper talks to him at he stands,
 // in blocks: he is as tall as a tower, so he looks over the wall.
-const arriveBack = 24.0
+const arriveBack = 34.0
 
 // castComes sets how the Old Keeper is in a set piece: on his feet, facing the
 // keeper he came to, and if he was not there a moment ago, just coming.
