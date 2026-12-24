@@ -542,7 +542,7 @@ func drawLittleBoo(s spotLook) {
 	}
 	solidly(func() {
 		shyGhost(bearing(at, s.yaw-2.6), size, 4*t, t < 0.6, 0) // he looks round at his friend
-		if s.look == "hold_my_hand" { // hand in hand
+		if s.look == "hold_my_hand" {                           // hand in hand
 			g := bearing(s.at, s.yaw)
 			beam(v3(up(at, 0.55*size)), g.p(0.1, 0.4, 0.95), 0.06, shyPaler)
 		}
