@@ -77,7 +77,7 @@ func TestAReadyQuestIsPointedAt(t *testing.T) {
 		if tr := g.quests.trail; tr.on != ok || ok && tr.goal != p.at {
 			t.Errorf("%s: the way is %+v", name, tr)
 		}
-		// Tab by Pip takes the very quest that is pointed at.
+		// F by Pip takes the very quest that is pointed at.
 		if ok {
 			if give := g.gives("pip"); give == nil || give.ID != c.quest {
 				t.Errorf("%s: Pip gives %+v", name, give)
@@ -124,7 +124,7 @@ func TestPipGreetsAnOldFriendOnce(t *testing.T) {
 	}
 	next.player.Pos = [3]float64{0, 8, 5}
 	if !next.useQuest() || next.quests.talk == nil || next.quests.talk.talk.ID != wakeWhich {
-		t.Fatal("Tab by Pip does not bring the lessons")
+		t.Fatal("F by Pip does not bring the lessons")
 	}
 	next.pickLesson(5)
 	next.quests.talk.age = 1
@@ -176,6 +176,25 @@ func TestThePinIsOverTheRightOne(t *testing.T) {
 	g.folk = append(g.folk, castSpot{Key: "gardener", Who: "gardener", At: bowl, Rest: "stand", Asleep: true})
 	if top := g.markTop(bowl); top[1] > bowl[1]+4 {
 		t.Errorf("the pin of a cold brazier is at %v", top)
+	}
+}
+
+// Pip stands beside the logs that are to be chopped: the pin is over the logs.
+func TestThePinIsNotOverOneWhoIsThereByChance(t *testing.T) {
+	g, _ := oldKeeper()
+	j := (quest.Journal{}).With(quest.Entry{ID: "small_fire", Step: "logs"})
+	j.Following = "small_fire"
+	g.questHears(proto.Journal{Journal: j})
+	g.at.realm, g.at.scene = proto.Scene, "lesson_ground"
+	log := [3]float64{20, 8, 20}
+	g.folk = []castSpot{{Key: "pip", Who: "pip", At: [3]float64{log[0] + 3, log[1], log[2]}, Rest: "stand"}}
+	if top := g.markTop(log); top[0] != log[0] || top[2] != log[2] {
+		t.Errorf("the pin for the logs is at %v, over Pip", top)
+	}
+	// And over Pip when they are the one to talk to.
+	g.questHears(proto.Journal{Journal: j.With(quest.Entry{ID: "small_fire", Step: "tell_pip"})})
+	if top := g.markTop(log); top[0] != log[0]+3 {
+		t.Errorf("the pin for a talk with Pip is at %v", top)
 	}
 }
 

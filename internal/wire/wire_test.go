@@ -69,7 +69,9 @@ func messages() []any {
 		proto.SetWeapon{Family: progress.FireStaff},
 		proto.Wielded{Who: 3, Family: progress.EmberCenser},
 		proto.Strike{Skill: 1, Yaw: 0.5, Seed: 9, Point: [3]float64{10.5, 33, -4.25}},
-		proto.Strike{Skill: 0, Yaw: 0.5, Seed: 11, Draw: 640}, // the Bow's draw (#341)
+		proto.Strike{Skill: 0, Yaw: 0.5, Seed: 11, Draw: 640},                    // the Bow's draw (#341)
+		proto.Strike{Yaw: 0.5, Seed: 12, Target: [3]float64{10.5, 41.25, -4.25}}, // up at a tower (#505)
+		proto.Moved{Pos: [3]float64{1, 2, 3}, Yaw: 0.5, Aim: 0.25, Rise: -0.75},
 		proto.Blow{Who: 2, Skill: 1, Seed: 9, Family: progress.Bow, Point: [3]float64{1, 2, 3}},
 		proto.Player{Who: 4, Name: "Dot", Pos: [3]float64{1, 2, 3}, Yaw: 1, Aim: 0.25, Weapon: progress.Bow},
 		proto.Shot{ID: 41, Who: 2, Family: progress.Bow, Skill: 3, From: [3]float64{1, 40.5, 2}, Dir: [3]float64{0.6, 0, 0.8}, Speed: 30, Range: 24, At: 12.5},

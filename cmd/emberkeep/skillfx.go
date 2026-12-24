@@ -94,6 +94,10 @@ var fxHold bool
 // of the way or to the full, an arrow in flight, or Rain of Arrows on its
 // circle in front of the player, as a server would tell of them.
 func showSkillFX(g *game, name string) {
+	if startPitch != 0 {
+		g.cam.Pitch = float32(startPitch * math.Pi / 180) // -pitch again: arriving somewhere levels the view (#505)
+		g.aim()
+	}
 	now := g.sclock.server(g.now())
 	sin, cos := math.Sincos(g.turned) // the way the body faces
 	ahead := func(d float64) [3]float64 {
@@ -124,20 +128,18 @@ func showSkillFX(g *game, name string) {
 			g.animate(1.0 / 60)
 		}
 	case "arrow":
-		from := ahead(1.5)
-		from[1] += 1.6
-		g.learnShot(proto.Shot{ID: 1 << 30, Who: me, Family: progress.Bow, From: from, Dir: [3]float64{cos, 0, sin}, Speed: 30, Range: 24, At: now - 0.12})
+		g.learnShot(g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.Bow, Speed: 30, Range: 24, At: now - 0.17}, 0))
 	case "bolt", "bolt-hit":
-		from := ahead(1.5)
-		from[1] += 1.6
-		shot := proto.Shot{ID: 1 << 30, Who: me, Family: progress.FireStaff, From: from, Dir: [3]float64{cos, 0, sin}, Speed: 30, Range: 14, At: now - 0.1}
+		shot := g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.FireStaff, Speed: 30, Range: 14, At: now - 0.15}, 0)
 		g.learnShot(shot)
 		if name == "bolt-hit" {
 			// It hit something 5 blocks away a moment ago.
 			shot.At = now - 5.0/30 - 0.08
 			g.flights[shot.ID].shot = shot
-			hit := ahead(6.5)
-			hit[1] = from[1]
+			hit := shot.From
+			for i := range hit {
+				hit[i] += shot.Dir[i] * 6.5
+			}
 			g.learnShotEnded(proto.ShotEnded{ID: shot.ID, Pos: hit})
 		}
 	case "cast":
@@ -166,9 +168,7 @@ func showSkillFX(g *game, name string) {
 			g.animate(1.0 / 60)
 		}
 	case "wave":
-		from := ahead(1)
-		from[1] += 0.9
-		g.learnShot(proto.Shot{ID: 1<<30 + 3, Who: me, Family: progress.EmberCenser, From: from, Dir: [3]float64{cos, 0, sin}, Speed: 30, Range: 12, At: now - 0.15})
+		g.learnShot(g.atReticle(proto.Shot{ID: 1<<30 + 3, Who: me, Family: progress.EmberCenser, Speed: 30, Range: 12, At: now - 0.18}, 0))
 	case "ring":
 		at := ahead(5)
 		if top, ok := floorNear(g.valley, int(math.Floor(at[0])), int(math.Floor(at[2])), at[1]); ok {
@@ -217,11 +217,6 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 		}
 		return at
 	}
-	chest := func(d float64) [3]float64 {
-		at := ahead(d)
-		at[1] += 1.4
-		return at
-	}
 	// play starts the skill as its key does and lets its clip run for
 	// some seconds; the shapes it leaves are moved back by as much, as
 	// if that time had passed on the clock too.
@@ -253,9 +248,8 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 			yaws = []float64{-sk.Shot.Spread, 0, sk.Shot.Spread}
 		}
 		for i, off := range yaws {
-			s, c := math.Sincos(g.turned + off)
-			g.learnShot(proto.Shot{ID: id + i, Who: me, Family: f, Skill: place, From: chest(1), Dir: [3]float64{c, 0, s},
-				Speed: sk.Shot.Speed, Range: sk.Shot.Range, At: now - 0.2})
+			g.learnShot(g.atReticle(proto.Shot{ID: id + i, Who: me, Family: f, Skill: place,
+				Speed: sk.Shot.Speed, Range: sk.Shot.Range, At: now - 0.23}, off))
 		}
 		if b := sk.Shot.Burst; b != nil {
 			g.learnSpot(proto.Spot{ID: id + 5, Who: me, Family: f, Skill: place, At: ground(9), Radius: b.Radius, From: now - 0.12, Until: now + 0.23, Patch: true})
@@ -328,4 +322,21 @@ func (g *game) passShapes(seconds float64) {
 		g.guards[me] = gs
 	}
 	g.warmAbilities(seconds)
+}
+
+// atReticle gives a staged shot its way, as the server would (#505): from the
+// middle of the body to the place under the reticle, and so far aside of it.
+func (g *game) atReticle(e proto.Shot, aside float64) proto.Shot {
+	was := g.cam
+	g.cam.Yaw = float32(g.turned) // -orbit turns only the picture's camera
+	g.aim()
+	e.From = g.chestNow()
+	way := minus(g.reticle(e.Range, false), e.From)
+	g.cam = was
+	far := math.Sqrt(dot3(way, way))
+	for i := range way {
+		way[i] /= far
+	}
+	e.Dir = combat.Aside(way, aside)
+	return e
 }

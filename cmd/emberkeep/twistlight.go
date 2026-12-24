@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -54,7 +55,7 @@ func (g *game) secondSlams(now float64) {
 			continue
 		}
 		area := combat.Area{Form: combat.Strip, At: s.At, Length: s.Length, Width: s.Width, Facing: s.Yaw}
-		shape := &impact.Shape{Side: impact.Step}
+		var middles []footing.Point
 		n := int(math.Ceil((s.Length + s.Width) / impact.Step))
 		for i := -n; i <= n; i++ {
 			for j := -n; j <= n; j++ {
@@ -62,12 +63,10 @@ func (g *game) secondSlams(now float64) {
 				if !area.Inside([3]float64{x, s.At[1], z}, 0) {
 					continue
 				}
-				if y, ok := floorNear(g.valley, int(math.Floor(x)), int(math.Floor(z)), s.At[1]); ok {
-					shape.Squares = append(shape.Squares, [3]float32{float32(x - impact.Step/2), y, float32(z - impact.Step/2)})
-				}
+				middles = append(middles, footing.Point{x, z})
 			}
 		}
-		g.slamLands(friend(s.Who), impact.HitSeed(int64(g.at.realm), int64(s.ID)), shape, s.At, s.Yaw)
+		g.slamLands(friend(s.Who), impact.HitSeed(int64(g.at.realm), int64(s.ID)), g.squaresOn(s.At, middles), s.At, s.Yaw)
 	}
 }
 
@@ -94,6 +93,9 @@ func fewer(n int, faint, low bool) int {
 // quad draws a flat four-sided face, both ways round.
 func quad(a, b, c, d rl.Vector3, col rl.Color) {
 	col = dimmed(col)
+	if layFlat(col, a, b, c, d) {
+		return // #506
+	}
 	rl.DrawTriangle3D(a, b, c, col)
 	rl.DrawTriangle3D(a, c, d, col)
 	rl.DrawTriangle3D(a, c, b, col)
@@ -102,13 +104,15 @@ func quad(a, b, c, d rl.Vector3, col rl.Color) {
 
 // rod draws a round bar, or a cone.
 func rod(from, to rl.Vector3, wide, wideTo float32, sides int32, col rl.Color) {
-	rl.DrawCylinderEx(from, to, wide, wideTo, sides, dimmed(col))
+	bar(from, to, wide, wideTo, sides, dimmed(col))
 }
 
 func orb(at rl.Vector3, r float32, rings, slices int32, col rl.Color) {
-	rl.DrawSphereEx(at, r, rings, slices, dimmed(col))
+	rl.DrawSphereEx(standsLow(at), r, rings, slices, dimmed(col))
 }
 
-func box(at rl.Vector3, w, h, d float32, col rl.Color) { rl.DrawCube(at, w, h, d, dimmed(col)) }
+func box(at rl.Vector3, w, h, d float32, col rl.Color) {
+	rl.DrawCube(standsLow(at), w, h, d, dimmed(col))
+}
 
-func boxV(at, size rl.Vector3, col rl.Color) { rl.DrawCubeV(at, size, dimmed(col)) }
+func boxV(at, size rl.Vector3, col rl.Color) { rl.DrawCubeV(standsLow(at), size, dimmed(col)) }

@@ -1,0 +1,171 @@
+{
+  "note": "How a line is said when that is not simply its text (docs/speech.md, \"Where the lines come from\"). \"Hit it\" and \"hid it\", or \"said it\" and \"set it\", sound the same when they are said fast.",
+  "lines": {
+    "forgotten_song-middle_note_after-1": {
+      "text": "I DID NOT LOSE IT! I HIT IT EVERY DAY SO IT WOULD NOT GET LONELY!",
+      "heard": [
+        "I did not lose it! I hid it every day so it would not get lonely!"
+      ]
+    },
+    "house_went_boo-they_meet-1": {
+      "text": "AAAH!",
+      "say": "Aah!",
+      "heard": [
+        "Ah!",
+        "Aah!",
+        "Aaah!",
+        "Aaaah!"
+      ],
+      "alike": 0.6
+    },
+    "large_chair-sits-1": {
+      "text": "Oh.",
+      "heard": [
+        "O"
+      ],
+      "alike": 0.6
+    },
+    "playhouse_please-visitor_come_in-1": {
+      "text": "I am in! I am INSIDE a house, and it goes all the way round me!",
+      "heard": [
+        "I am in! I am inside a house, and it goes all the way around me!"
+      ]
+    },
+    "seat_at_the_table-ready_end-2": {
+      "text": "I put your name in it. Not to eat, I only said it into the pot, for luck.",
+      "heard": [
+        "I put your name in it. Not to eat, I only set it into the pot, for luck."
+      ]
+    },
+    "slightly_overdue-on_time_talk-1": {
+      "text": "Ah, D. Returned very slightly burnt, and exactly on time.",
+      "say": "Ah, Dee. Returned very slightly burnt, and exactly on time."
+    },
+    "statue_blinked-only_statues-2": {
+      "text": "Psst.",
+      "heard": [
+        "Pst!",
+        "Pssst!"
+      ],
+      "alike": 0.5
+    },
+    "statue_blinked-you_blinked-1": {
+      "text": "YOU BLINKED!",
+      "alike": 0.6
+    },
+    "the_warm_thing-not_back-2": {
+      "text": "Yet.",
+      "alike": 0.6
+    },
+    "until_a_spoon-spoon_one_before-2": {
+      "text": "NOW!",
+      "alike": 0.6
+    },
+    "until_a_spoon-spoon_one_after-1": {
+      "text": "A TEASPOON! LOOK AT ITS LITTLE FACE!",
+      "say": "A tea spoon! Look at its little face!"
+    },
+    "until_a_spoon-order_tell_the_cook-1": {
+      "text": "NO!",
+      "alike": 0.6
+    },
+    "window_box_wars-judging-1": {
+      "text": "Hm. Hm, hm, hm.",
+      "alike": 0.45
+    },
+    "joke-riddle_window-2": {
+      "text": "It had panes. The doctor saw right through it.",
+      "heard": [
+        "It had pains. The doctor saw right through it."
+      ]
+    },
+    "the_warm_thing-light_moves-1": {
+      "text": "Oh, look.",
+      "alike": 0.6
+    },
+    "wake-shh-1": {
+      "text": "Shh!",
+      "heard": [
+        "Shhh.",
+        "Shhhh.",
+        "Sh."
+      ],
+      "alike": 0.45
+    },
+    "slightly_overdue-seat_after-2": {
+      "text": "He means shh.",
+      "heard": [
+        "He means shhh.",
+        "He means sh."
+      ],
+      "alike": 0.6
+    },
+    "seat_at_the_table-small_chair-2": {
+      "text": "He means...",
+      "alike": 0.6
+    },
+    "who_took_blankets-letter_five-3": {
+      "text": "The other six are only \"Dear Giants\". It was very good at that bit.",
+      "heard": [
+        "The other six are only deer giants. It was very good at that bit."
+      ]
+    },
+    "burn_the_soup-newts-nudge": {
+      "text": "Point at a newt and click. Shoo!",
+      "heard": [
+        "Point at a newt and click. Shoe!"
+      ]
+    },
+    "moved_the_moon-up_to_stars-show": {
+      "text": "Past the soup, past the socks, up to the paper stars.",
+      "heard": [
+        "Pass the soup, pass the socks, up to the paper stars."
+      ]
+    },
+    "moved_the_moon-star_keeper-nudge": {
+      "text": "Push the mirror round, slowly. Watch the sky.",
+      "heard": [
+        "Push the mirror around, slowly. Watch the sky."
+      ]
+    },
+    "soup_of_the_century-pepper-nudge": {
+      "text": "Stand back and wait for the choo. Then run!",
+      "heard": [
+        "Stand back and wait for the chew. Then run!",
+        "Stand back and wait for the chu. Then run!"
+      ]
+    },
+    "the_warm_thing-footprints-show": {
+      "text": "Past the tail, by the dark way. Press the key.",
+      "heard": [
+        "Pass the tail, by the dark way. Press the key."
+      ]
+    },
+    "joke-animal_deer_hello_deer-1": {
+      "text": "Hello, deer! It does not know that is a joke, it just thinks I am friendly.",
+      "heard": [
+        "Hello, dear! It does not know that is a joke, it just thinks I am friendly."
+      ]
+    },
+    "polite_weeds-my_sun-1": {
+      "text": "Oi, this is my sun! Get your own sun.",
+      "heard": [
+        "Oi, this is my son! Get your own son.",
+        "Oy, this is my son! Get your own son.",
+        "Oy, this is my sun! Get your own sun."
+      ]
+    },
+    "house_went_boo-they_meet-2": {
+      "text": "AAAAH! Oh, I do beg your pardon.",
+      "say": "Aaah! Oh, I do beg your pardon.",
+      "heard": [
+        "Ah! Oh, I do beg your pardon.",
+        "Aah! Oh, I do beg your pardon.",
+        "Aaah! Oh, I do beg your pardon.",
+        "Aaaah! Oh, I do beg your pardon.",
+        "Aaaaah! Oh, I do beg your pardon.",
+        "Argh! Oh, I do beg your pardon."
+      ]
+    }
+  }
+}

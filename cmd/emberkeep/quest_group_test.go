@@ -22,7 +22,7 @@ func inWritten(e quest.Entry) *game {
 	return g
 }
 
-// All steps of a group are open at once: Tab serves the things of each, and
+// All steps of a group are open at once: F serves the things of each, and
 // the one that is done has its tick while the rest stay.
 func TestStepsInAnyOrderAreAllThere(t *testing.T) {
 	const id = "forgotten_song"
@@ -42,8 +42,8 @@ func TestStepsInAnyOrderAreAllThere(t *testing.T) {
 	if got := ids(); !slices.Equal(got, want) || len(got) < 2 {
 		t.Fatalf("open are %v, want %v", got, want)
 	}
-	if o, _ := g.objective(); g.alsoRoom(o) != float32(len(want)-1)*alsoTall {
-		t.Errorf("the others have %v", g.alsoRoom(o))
+	if p := g.planTrackerIn(1280, 720, asWide); p.also.H != float32(len(want)-1)*questTrackAlso {
+		t.Errorf("the others have %v", p.also.H)
 	}
 	// The mouse belongs to the second of them.
 	p := g.player.Pos

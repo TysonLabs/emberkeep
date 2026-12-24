@@ -19,7 +19,7 @@
       {"who": "pip", "text": "Press the Library key for doors, lamps and beds. They are all free, and you can never run out.", "more": true},
       {"who": "pip", "text": "It can be a hut, a cave or a castle. The Child is not fussy, only excited.", "more": true}
     ]},
-    {"id": "playhouse_one", "lines": [{"who": "pip", "text": "One done! I can already feel the wind being kept out."}]},
+    {"id": "playhouse_one", "lines": [{"who": "pip", "text": "One done! I am already telling the wind that we are full."}]},
     {"id": "playhouse_two", "lines": [{"who": "pip", "text": "That is nearly a house. I have lived in worse, and it was a lantern."}]},
     {"id": "playhouse", "lines": [{"who": "pip", "text": "Quick, look busy, I can hear skipping!"}]},
     {"id": "visitor_gone", "lines": [{"who": "giant_child", "text": "It was HERE. I am standing in it, and I am wiping my feet."}]},

@@ -35,7 +35,9 @@ func questKeys(alt, onButton bool) questKey {
 	var k questKey
 	k.more = rl.IsKeyPressed(rl.KeyM)
 	k.hold = rl.IsKeyPressed(rl.KeyU)
-	k.next = !onButton && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter))
+	// Space goes on also with a button marked: it never uses one.
+	k.space = rl.IsKeyPressed(rl.KeySpace)
+	k.next = k.space || !onButton && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter))
 	for i := range int32(6) {
 		if rl.IsKeyPressed(rl.KeyOne+i) || rl.IsKeyPressed(rl.KeyKp1+i) {
 			k.answer = int(i) + 1
@@ -43,6 +45,10 @@ func questKeys(alt, onButton bool) questKey {
 	}
 	return k
 }
+
+// spaceDown says whether Space is held to jump or to swim up, and not from the
+// talk it has just ended.
+func (g *game) spaceDown() bool { return rl.IsKeyDown(rl.KeySpace) && !g.quests.spaceKept }
 
 // drawQuests draws what the quests put over the world: the pins, a small
 // bubble, a talk or the end of a quest.

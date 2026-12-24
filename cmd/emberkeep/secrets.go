@@ -19,7 +19,7 @@ import (
 )
 
 // The Keep's secrets (#444, docs/keep.md "Secrets"). The server owns them:
-// the game offers what the player stands at on the Tab prompt (pull the
+// the game offers what the player stands at on the prompt (pull the
 // lever, push the cracked stone, unlock the door, take the key), asks the
 // server with UseSecret, and shows what it says: toasts and a banner, the
 // Codex entries found, and the tracker beside the small map in the Keep.
@@ -48,7 +48,7 @@ func (g *game) keepSecrets() worldgen.KeepSecrets {
 }
 
 // secretAt gives the secret the player stands at and may use, the nearest
-// if more than one: its id for UseSecret and the Tab prompt's words.
+// if more than one: its id for UseSecret and the prompt's words.
 func (g *game) secretAt() (id, word string, ok bool) {
 	if g.at.realm != proto.Land || g.flying || g.busy() || g.valley == nil {
 		return "", "", false

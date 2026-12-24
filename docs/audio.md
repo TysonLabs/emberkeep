@@ -5,7 +5,7 @@ recordings, and no AI model for effects or music. People speak by [Spoken lines]
 
 **Built now:** the file formats, their readers and checks, the types and interfaces below, the synth and the sound tool
 ([The synth and the sound tool](soundtool.md)), the mixer, the library, the player and the director. The game plays sound.
-**Not built yet:** spoken lines in the game, and marks in the clips: no clip has `events` yet, so a swing follows the blow's
+**Not built yet:** marks in the clips: no clip has `events` yet, so a swing follows the blow's
 hit time. Nobody has judged most of the sounds by ear.
 
 ## The parts
@@ -226,7 +226,7 @@ the next over half an hour of the game (`Hours.Share`).
 
 ## Voices
 
-`data/audio/voices/voices.json`: `voices.<character>`, with the character's name in `tools/speech/cast.json`: `gain`, `duck`, optional `distance` and
+`data/audio/voices/voices.json`: `voices.<character>`, with the character's id in `data/quests/cast.json`: `gain`, `duck`, optional `distance` and
 `room` (its own echo: a ghost). The lines themselves are `data/speech/<character>/<id>.mp3`, made by [Spoken lines](speech.md). Creatures have recipes, not
 voices.
 
@@ -314,6 +314,7 @@ and the end. **The game's code does not call it for each sound.** It watches wha
 | `audio_together.go` | Mixes, the lantern, the Old Keeper, Echoes and the Codex (below) | The server's events; the Echoes as they are drawn |
 | `audio_quests.go` | Quests, talks and charms (below) | The server's notes, things and cast; the talk on the screen |
 | `audio_menus.go` | Menus and settings, and building | What is open and what changed; `ui.Kit.Heard`; `tell`; the blocks that friends change |
+| `audio_voices.go` | The spoken lines (below) | The bubble on the screen |
 | `audio_places.go` | Zones, walls, fires, water, the Keep's things, the bell, animals | Where the ears are, and the blocks round them |
 
 To add a sound: a new block needs a line in `grounds`, a new piece of the Keep that is heard one in `keepThings`, a new boss's attack one in
@@ -403,6 +404,21 @@ last guest until the soup is over. `quests.dragon_breath` is heard with each bre
 
 The rest of `quests.json` waits for its quests: the anvil and the spoon, and `brazier_loop`. `quests.lullaby` has no state, and `TestTheBuiltInTables` checks that nothing plays it.
 The other eleven later weapons' sounds are on the branch `feat/snd-later`.
+
+### Spoken lines
+
+As a bubble of a talk opens, its line is heard (`audio_voices.go`). So are the small bubbles: small talk and Pip's hints.
+
+- **One voice at a time.** Only the bubble on the screen speaks. The next bubble, Skip, an answer, a menu or the end of the talk stops
+  the line in 0.06 s. A talk that waited for a menu or a fight says its line again when it is back.
+- **Where from.** From the speaker's head, up to 20 blocks away. Farther, or when they are not in sight of the game, as if beside the keeper:
+  the words must be clear.
+- **Loudness.** Every line is made as loud as every other, and follows the voices slider. Music and places step back (`duck` in `voices.json`).
+- **Read ahead.** As a bubble opens, the library reads the lines that may come next: the next bubble, "Tell me more", and the first line after
+  each answer. Nothing is read in a frame. A line that is not there after a second is not spoken.
+- **Nothing waits for sound.** A line with no recording is silent, and is not logged. A bubble of a talk stays until the player goes on. A small bubble
+  turns by itself, and stays until its line was said when that takes longer than reading it; it goes by its own clock, not the mixer's.
+- The ids of the recordings are worked out from the quest, the talk and the line ([Spoken lines](speech.md#where-the-lines-come-from)).
 
 ## The director's rules
 

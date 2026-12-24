@@ -5,8 +5,10 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // What the creatures of a sparring run do: pick a player, move, and attack.
@@ -101,6 +103,8 @@ type brain struct {
 	// A dungeon enemy's numbers (#325), from the dungeon's file: 0 is its
 	// manner's speed, its attack's range and its attack's cooldown.
 	speed, reach, wait float64
+	// land is the world its attack's shapes lie in (#506).
+	land *world.World
 	// rooted never moves: the end boss, which a blow cannot push either.
 	rooted bool
 	// boss is the end boss's fight; nil for any other creature.
@@ -124,11 +128,11 @@ func (b *brain) cooldown(a *creature.Attack) float64 {
 // inside says whether a body is in any of the shapes of the attack under
 // way.
 func (b *brain) inside(pos [3]float64, girth float64) bool {
-	if b.area.Inside(pos, girth) {
+	if footing.Inside(b.land, b.area, pos, girth) {
 		return true
 	}
 	for _, a := range b.more {
-		if a.Inside(pos, girth) {
+		if footing.Inside(b.land, a, pos, girth) {
 			return true
 		}
 	}
@@ -231,6 +235,11 @@ func (s *Server) thinkRun(r *run) {
 			b.at = t.since + sparCue
 		}
 		if s.muddled(t) { // in the air, asleep or wandering (#480)
+			b.at = s.now
+			continue
+		}
+		if s.waits(r) { // for the talk to be over (#501)
+			s.waitOn(t)
 			b.at = s.now
 			continue
 		}
@@ -506,6 +515,8 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 // with the same Start.
 func (s *Server) startAttack(t *thing, a *creature.Attack, facing float64, areas []combat.Area, shift float64, harm int) {
 	b := t.brain
+	s.settle(t, areas) // #506
+	b.land = s.blocksOf(t.in)
 	b.attack, b.start, b.from, b.area, b.more = a, s.now, t.pos, areas[0], areas[1:]
 	b.shift, b.harm = shift, harm
 	b.landed, b.closed, b.carves, b.in = false, false, 0, nil

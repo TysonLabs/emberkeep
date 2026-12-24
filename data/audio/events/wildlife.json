@@ -200,6 +200,46 @@
       "most": 2,
       "gap_ms": 120,
       "priority": 5
+    },
+    "wildlife.hedgehog_call": {
+      "recipe": "wildlife.hedgehog_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.26,
+      "distance": {"near": 3, "far": 20},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.hedgehog_flee": {
+      "recipe": "wildlife.hedgehog_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.34,
+      "distance": {"near": 3, "far": 18},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
+    },
+    "wildlife.fox_call": {
+      "recipe": "wildlife.fox_call",
+      "group": "places",
+      "variations": 6,
+      "gain": 0.24,
+      "distance": {"near": 5, "far": 45},
+      "most": 2,
+      "gap_ms": 400,
+      "priority": 0
+    },
+    "wildlife.fox_flee": {
+      "recipe": "wildlife.fox_flee",
+      "group": "places",
+      "variations": 4,
+      "gain": 0.36,
+      "distance": {"near": 3, "far": 28},
+      "most": 2,
+      "gap_ms": 120,
+      "priority": 5
     }
   }
 }

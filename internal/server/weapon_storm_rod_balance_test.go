@@ -240,7 +240,7 @@ func (r stormRing) score(tw progress.Twists, bar []int, basic bool, how twistFig
 					sin, cos := math.Sincos(float64(up) * 2 * math.Pi / 3)
 					point[0], point[2] = point[0]+3.5*cos, point[2]+3.5*sin
 					if up < combat.StarCount-1 {
-						s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+						s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 						busy = s.now + k.Poked().Act.Length()/kidPace
 						return
 					}
@@ -248,7 +248,7 @@ func (r stormRing) score(tw progress.Twists, bar []int, basic bool, how twistFig
 					yaw += math.Pi
 					left, blinked = p.pos, s.now+0.25
 				}
-				s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+				s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 				ready[n], busy = s.now+k.Wait+0.5, s.now+k.Act.Length()/kidPace
 			}
 			used := false

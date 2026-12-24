@@ -49,7 +49,7 @@ func (k *keeper) strike(prop string, h *quest.Hit) {
 	}
 	k.yaw = math.Atan2(t.Pos[2]-k.pos[2], t.Pos[0]-k.pos[0])
 	k.handle(proto.Moved{Pos: k.pos, Yaw: k.yaw, Aim: k.yaw})
-	s := proto.Strike{Yaw: k.yaw, Point: t.Pos, Seed: uint32(t.Spot)}
+	s := proto.Strike{Yaw: k.yaw, Point: t.Pos, Target: t.Pos, Seed: uint32(t.Spot)}
 	if h.Skill != nil {
 		s.Skill = *h.Skill
 	}

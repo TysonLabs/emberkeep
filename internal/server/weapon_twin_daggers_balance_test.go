@@ -56,7 +56,7 @@ func (h *closeHand) next(s *Server, p *player, w *combat.Weapon, yaw float64, po
 	if h.press > 0 && s.now >= h.again {
 		n := h.press
 		h.press = 0
-		s.Handle(p.number, proto.Strike{Skill: n, Press: 1, Yaw: yaw, Point: point})
+		s.robotStrikes(p.number, proto.Strike{Skill: n, Press: 1, Yaw: yaw, Point: point})
 		if a := w.Pick(n).Again; a != nil {
 			h.busy = s.now + a.Skill.Act.Length()/kidPace
 			return a.Skill
@@ -71,7 +71,7 @@ func (h *closeHand) next(s *Server, p *player, w *combat.Weapon, yaw float64, po
 			if s.now < h.ready[n] || held(k) {
 				continue
 			}
-			s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+			s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 			h.ready[n], h.busy = s.now+k.Wait+0.3, s.now+k.Act.Length()/kidPace
 			if k.Again != nil {
 				h.press, h.again = n, s.now+k.Act.Length()+0.3
@@ -84,7 +84,7 @@ func (h *closeHand) next(s *Server, p *player, w *combat.Weapon, yaw float64, po
 		return nil
 	}
 	if w.Back.Act == nil {
-		s.Handle(p.number, proto.Strike{Yaw: yaw})
+		s.robotStrikes(p.number, proto.Strike{Yaw: yaw})
 		h.busy = s.now + w.Basic.Act.Length()/kidPace
 		return &w.Basic
 	}
@@ -92,7 +92,7 @@ func (h *closeHand) next(s *Server, p *player, w *combat.Weapon, yaw float64, po
 	if h.step == 0 {
 		h.t0 = s.now
 	}
-	s.Handle(p.number, proto.Strike{Combo: h.step, At: int(f.StepStartMS(h.step)), Yaw: yaw})
+	s.robotStrikes(p.number, proto.Strike{Combo: h.step, At: int(f.StepStartMS(h.step)), Yaw: yaw})
 	if h.step++; h.step < 3 {
 		h.busy = h.t0 + f.StepStartMS(h.step)/1000
 	} else {

@@ -5,6 +5,8 @@ import (
 	"sort"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/footing"
 )
 
 // The colours and opacities of an enemy telegraph, from the design (issue
@@ -78,10 +80,9 @@ var (
 	restore = blend{glZero, glOne, glOne, glZero, glAdd, glAdd}
 )
 
-// tri is a flat triangle on the ground.
+// tri is a triangle on the ground.
 type tri struct {
-	p [3]pt
-	y float32
+	p [3][3]float32
 	c rl.Color
 }
 
@@ -129,40 +130,41 @@ func plan(ts []Telegraph, now float64) []pass {
 	)
 	for _, s := range on {
 		t, l := s.t, s.look
-		y := t.At[1]
+		g := &laid{on: t.On, y: t.At[1]}
 		wash := mix(Ember, Ember, 0, lerp(washShare, washFlashShare, l.Flash)*l.Fade)
 		stripe := mix(Ember, Ember, 0, lerp(stripeShare, stripeFlashShare, l.Flash)*l.Fade)
 		for _, o := range t.pieces(0) {
-			areas = fan(areas, o, y+FillLift, rl.Blank)
-			washes = fan(washes, o, y+FillLift, wash)
+			areas = g.fan(areas, o, FillLift, rl.Blank)
+			washes = g.fan(washes, o, FillLift, wash)
 			for _, st := range stripes(o) {
-				washes = fan(washes, st, y+FillLift, stripe)
+				washes = g.fan(washes, st, FillLift, stripe)
 			}
 		}
 		if l.Fill > 0 {
 			for _, o := range t.fill(l.Fill) {
-				fills = fan(fills, o, y+FillLift, s.fillColour())
+				fills = g.fan(fills, o, FillLift, s.fillColour())
 			}
 		}
 		if in, out, ps, ok := t.lead(l.Fill); ok {
 			c := mix(Pale, Pale, 0, leadShare*l.Fade)
-			leads = band(leads, in, out, y+FillLift, c)
+			leads = g.band(leads, in, out, FillLift, c)
 			for _, o := range ps {
-				leads = fan(leads, o, y+FillLift, c)
+				leads = g.fan(leads, o, FillLift, c)
 			}
 		}
 		pale := lerp(PaleWidth, PaleFlash, l.Flash)
 		line := mix(Ember, Hot, l.Flash, edgeShare*l.Fade)
 		for _, e := range t.loops() {
-			edges = band(edges, e.moved(EmberOut+pale), e.moved(EmberOut+pale+DarkWidth), y+EdgeLift, mix(Dark, Dark, 0, darkShare*l.Fade))
-			edges = band(edges, e.moved(EmberOut), e.moved(EmberOut+pale), y+EdgeLift, mix(Pale, Pale, 0, edgeShare*l.Fade))
-			edges = band(edges, e.moved(-EmberIn), e.moved(EmberOut), y+EdgeLift, line)
+			edges = g.band(edges, e.moved(EmberOut+pale), e.moved(EmberOut+pale+DarkWidth), EdgeLift, mix(Dark, Dark, 0, darkShare*l.Fade))
+			edges = g.band(edges, e.moved(EmberOut), e.moved(EmberOut+pale), EdgeLift, mix(Pale, Pale, 0, edgeShare*l.Fade))
+			edges = g.band(edges, e.moved(-EmberIn), e.moved(EmberOut), EdgeLift, line)
 		}
 		for _, k := range t.spikes() {
-			edges = append(edges, tri{p: k.corners(), y: y + EdgeLift, c: line})
+			c := k.corners()
+			edges = g.fan(edges, c[:], EdgeLift, line)
 		}
 		for _, o := range t.pieces(EmberOut + pale + DarkWidth) {
-			whole = fan(whole, o, y+EdgeLift, rl.White)
+			whole = g.fan(whole, o, EdgeLift, rl.White)
 		}
 	}
 	return []pass{
@@ -193,6 +195,7 @@ func Draw(ts []Telegraph, now float64) {
 	}
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
+	rl.DisableBackfaceCulling() // seen from above and from below
 	for _, p := range passes {
 		if len(p.tris) == 0 {
 			continue
@@ -201,35 +204,49 @@ func Draw(ts []Telegraph, now float64) {
 		rl.SetBlendFactorsSeparate(b.srcRGB, b.dstRGB, b.srcA, b.dstA, b.eqRGB, b.eqA)
 		rl.BeginBlendMode(rl.BlendCustomSeparate)
 		for _, t := range p.tris {
-			a := rl.NewVector3(float32(t.p[0][0]), t.y, float32(t.p[0][1]))
-			b := rl.NewVector3(float32(t.p[1][0]), t.y, float32(t.p[1][1]))
-			c := rl.NewVector3(float32(t.p[2][0]), t.y, float32(t.p[2][1]))
-			// Both ways round: only the side that faces the camera is
-			// drawn, as the gold shape's squares are.
-			rl.DrawTriangle3D(a, b, c, t.c)
-			rl.DrawTriangle3D(a, c, b, t.c)
+			rl.DrawTriangle3D(rl.Vector3{X: t.p[0][0], Y: t.p[0][1], Z: t.p[0][2]},
+				rl.Vector3{X: t.p[1][0], Y: t.p[1][1], Z: t.p[1][2]}, rl.Vector3{X: t.p[2][0], Y: t.p[2][1], Z: t.p[2][2]}, t.c)
 		}
 		rl.EndBlendMode()
 	}
 	rl.DrawRenderBatchActive()
+	rl.EnableBackfaceCulling()
 	rl.EnableDepthMask()
 }
 
-// fan adds a convex outline as triangles.
-func fan(to []tri, o []pt, y float32, c rl.Color) []tri {
-	for i := 1; i+1 < len(o); i++ {
-		to = append(to, tri{p: [3]pt{o[0], o[i], o[i+1]}, y: y, c: c})
+// laid puts flat shapes on the ground of one telegraph.
+type laid struct {
+	on   *footing.Patch // the ground, or nil for flat ground at y
+	y    float32
+	quad [4]pt
+}
+
+// fan adds a convex outline as triangles, lift above the ground.
+func (g *laid) fan(to []tri, o []pt, lift float32, c rl.Color) []tri {
+	if g.on == nil {
+		at := func(p pt) [3]float32 { return [3]float32{float32(p[0]), g.y + lift, float32(p[1])} }
+		for i := 1; i+1 < len(o); i++ {
+			to = append(to, tri{p: [3][3]float32{at(o[0]), at(o[i]), at(o[i+1])}, c: c})
+		}
+		return to
 	}
+	at := func(p [3]float64) [3]float32 { return [3]float32{float32(p[0]), float32(p[1]), float32(p[2])} }
+	g.on.Cut(o, float64(lift), func(piece [][3]float64) {
+		for i := 1; i+1 < len(piece); i++ {
+			to = append(to, tri{p: [3][3]float32{at(piece[0]), at(piece[i]), at(piece[i+1])}, c: c})
+		}
+	})
 	return to
 }
 
 // band adds the strip between two outlines with the same number of
 // corners as triangles.
-func band(to []tri, in, out []pt, y float32, c rl.Color) []tri {
+func (g *laid) band(to []tri, in, out []pt, lift float32, c rl.Color) []tri {
 	n := len(in)
 	for i := 0; i < n && n == len(out); i++ {
 		j := (i + 1) % n
-		to = append(to, tri{p: [3]pt{in[i], in[j], out[j]}, y: y, c: c}, tri{p: [3]pt{in[i], out[j], out[i]}, y: y, c: c})
+		g.quad = [4]pt{in[i], in[j], out[j], out[i]}
+		to = g.fan(to, g.quad[:], lift, c)
 	}
 	return to
 }

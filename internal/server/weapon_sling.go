@@ -62,7 +62,7 @@ func (s *Server) slingPuppies(p *player, b blow) bool {
 	small.Harm, small.Knock, small.Shapes, small.Skips = pup.Harm, 0, combat.Shapes{}, nil
 	small.Shot = &combat.Shot{Speed: puppySpeed, Range: pup.Reach + 1, Width: 1}
 	for i := range k.Count {
-		next := [3]float64{at[0] + cos*k.Apart, at[1], at[2] + sin*k.Apart}
+		next := s.hopsTo(in, at, cos*k.Apart, sin*k.Apart)
 		if _, _, blocked := solidBetween(s.blocksOf(in), chest(at), chest(next)); blocked {
 			break // the ball goes no farther
 		}

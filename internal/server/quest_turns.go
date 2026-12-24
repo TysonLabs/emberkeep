@@ -147,14 +147,11 @@ const barkNext = 1.5
 
 // onlyBarks says whether a creature still stands where it came up, looking at
 // a keeper (quest.Foe.Barks): time to read, and to see how they stand. It
-// waits while its keeper is in a talk, and no more once it is hit.
+// waits while its keeper is in a talk (waitOn), and no more once it is hit.
 func (s *Server) onlyBarks(t *thing, p *player) bool {
 	b := t.brain
 	if b.barks == 0 {
 		return false
-	}
-	if len(p.q.talks) > 0 {
-		b.barkTo = s.now + b.barks
 	}
 	if t.health < t.most || s.now >= b.barkTo {
 		b.barks = 0

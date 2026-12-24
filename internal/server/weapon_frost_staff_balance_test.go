@@ -114,13 +114,13 @@ func (r frostRing) score(f progress.Type, tw progress.Twists, bar []int, basic b
 			}
 		}
 		if len(run.foes) > 0 && s.now >= again {
-			s.Handle(p.number, proto.Strike{Skill: snowGlobe, Press: 1, Point: p.pos})
+			s.robotStrikes(p.number, proto.Strike{Skill: snowGlobe, Press: 1, Point: p.pos})
 			again = math.Inf(1)
 		}
 		if s.now >= busy {
 			use := func(n int, k *combat.Skill) {
 				yaw, point := s.twistAim(p, ks, k)
-				s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+				s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 				ready[n], busy = s.now+k.Wait+0.5, s.now+k.Act.Length()/kidPace
 				if k.Again != nil {
 					again = s.now + k.Act.Length() + 0.6

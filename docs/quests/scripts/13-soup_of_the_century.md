@@ -68,7 +68,7 @@ The great cauldron, bubbling; a carrot as long as a keeper, an onion like a foot
 - **Objective:** Walk away, and the carrot will follow.
 - **What happens:** run at the carrot, and it runs. Turn your back, and it creeps after you, because it cannot bear to be left out. Walk down the stair to the pot without looking at it for long.
 
-> **Pip:** It runs when you chase it. Try being boring.
+> **Pip:** It runs when you chase it. Try being boring, and think about gravel.
 
 - **Hint 1:** "Turn round. Do not look at it!"
 - **Hint 2:** "Walk down to the pot. It is right behind you." The carrot follows even if you look.
@@ -96,7 +96,7 @@ The great cauldron, bubbling; a carrot as long as a keeper, an onion like a foot
 - **What happens:** the pepper has a red nose. It goes "ah, ah", and an orange circle shows. Step out of it. "CHOO!" It flies backwards six blocks, lands sitting down, and sees stars for three seconds. That is the moment. The sneeze also
   knocks over any creature near it, so a clever keeper lets them come.
 
-> **Pip:** It is allergic to itself. That must be very hard.
+> **Pip:** It is allergic to itself. It has tried leaving the room, and it came too.
 
 - **Hint 1:** "Stand back and wait for the choo. Then run!"
 - **Hint 2:** "It is dizzy. Grab it now!" The pepper stays dizzy until you come.
@@ -117,6 +117,7 @@ The great cauldron, bubbling; a carrot as long as a keeper, an onion like a foot
 - **Kind:** `choose` · **Icon:** `spoon_soup` · **Where:** the cauldron
 - **Objective:** Taste the soup, and be kind.
 
+> **Pip:** It is a slightly different brown now. You first.
 > **You:** "I have never had soup like it." / "You worked so hard on this." / "It is horrible, and I love you."
 > **The Cook** *(never had)*: Nobody has! They all say so, with the same face.
 > **The Cook** *(worked so hard)*: I did. Thank you for noticing the work, and not the soup.

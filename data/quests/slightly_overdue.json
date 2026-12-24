@@ -32,8 +32,8 @@
   ],
   "talks": [
     {"id": "key_before", "lines": [
-      {"who": "pip", "text": "The Gardener says that key is not for the garden. It is for the library."},
-      {"who": "pip", "text": "Giants look after the key to somebody else's door. It stops them being talked into things."}
+      {"who": "pip", "text": "The Gardener says that key is not for the garden. It is for the library, which also has a lot of leaves."},
+      {"who": "pip", "text": "Every giant keeps the key to somebody else's door. That way, nobody can talk themselves into pudding."}
     ]},
     {"id": "fine_talk", "lines": [
       {"who": "librarian", "text": "This book is three hundred years late. The fine is one mountain.", "clip": "point"}
@@ -73,7 +73,7 @@
     {"id": "egg_book_after", "lines": [
       {"who": "pip", "text": "\"Keeping Eggs Warm, a book for the worried.\" It has been read a lot."},
       {"who": "pip", "text": "Borrowed by \"D.\" Who is D?"},
-      {"who": "pip", "text": "I do not know a D."}
+      {"who": "pip", "text": "I do not know a D. I know a B, and it stung."}
     ]},
     {"id": "on_time_talk", "lines": [
       {"who": "librarian", "text": "Ah, D. Returned very slightly burnt, and exactly on time.", "clip": "nod"}

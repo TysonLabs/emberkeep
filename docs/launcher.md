@@ -210,6 +210,11 @@ which is built into the launcher. They are not a file of the release:
   date. Only the first entry can be `next`.
 - A launcher of a release shows `next` as its own version. A launcher
   built by hand shows it as "Coming next", "Not released yet".
+- Every entry shows as a version a player could get. A version that was never
+  published has no entry: what was new in it goes in the next one that is. So
+  2.0 to 2.5 are in the notes of 2.6.0.
+- Home shows the start of the first item in `new`, and `grown_ups` is drawn
+  last. What everybody must know before they play goes in that first item.
 - The content lead writes the `next` entry. Before a release, a pull
   request gives it its version and date: see "Making a release".
 - A test checks that the file reads, and that every entry follows these
@@ -357,7 +362,7 @@ A release is made by pushing a version tag. Nothing else publishes one.
 
 **Before the tag**, merge a pull request that renames the `"next"`
 entry of `cmd/launcher/notes.json` to the new version, and adds the
-day. What's new then shows the right version and day. If there is no
+day. A day before the one of the note below it fails a test, and so the release. What's new then shows the right version and day. If there is no
 `next` entry, add one for the release.
 
 ```sh
@@ -375,7 +380,11 @@ git push origin v0.4.2
    Linux machine: tests and builds the server alone.
 3. On a third machine: writes the list of files and signs it, checks the
    result as a launcher will (`mkrelease -verify`), and publishes the files
-   as a release on GitHub.
+   as a release on GitHub, with `THIRD_PARTY_NOTICES.txt` beside them. That file
+   is not in the signed list, so a launcher does not fetch it.
+
+The tests take most of the time: 15 to 30 minutes, and more when GitHub has no
+free Mac. A build job is stopped after 90 minutes.
 
 If any step fails, nothing is published. Fix the cause and push the next
 version number; a version is never published twice.
@@ -551,7 +560,8 @@ launcher needs neither the game nor a server to make one.
 - **Channels.** There is one line of releases, not `stable` and `test`.
 - **Signing for Windows and macOS.** The programs are not signed with a
   certificate from Microsoft or Apple. Windows shows "Windows protected your
-  PC" the first time the launcher runs; a Mac needs a right-click and Open.
+  PC" the first time the launcher runs; a Mac needs
+  the steps in "Getting the game".
   The game itself, which the launcher downloads, is not stopped this way.
 - **A folder window on every Linux desktop.** CHOOSE… needs
   `zenity` or `kdialog` on Linux. Without them the folder is typed or pasted,

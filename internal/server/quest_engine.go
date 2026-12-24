@@ -45,6 +45,11 @@ type questing struct {
 	}
 	talks  []questTalk // the first is open
 	talkAt float64     // when it opened
+	// prize is the quest whose end is on their screen, until prizeTo at the
+	// latest, and breathTo when the breath after a talk is over
+	// (quest_peace.go).
+	prize             string
+	prizeTo, breathTo float64
 
 	// key is the step looked at last, stepAt when it began, idle the seconds
 	// since anything of it was done, hinted the last hint shown for that
@@ -301,6 +306,7 @@ func (s *Server) questDone(p *player, q *quest.Quest, e quest.Entry, who int) {
 	}
 	j = s.questBook().Mend(j) // a step of another may not be theirs any more (quest.When)
 	got := s.questGive(p, q)
+	s.prizeShown(p, q.ID)
 	s.setJournal(p, j)
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestDone, Quest: q.ID, Who: who, At: s.now}, got)
 	if followed && q.LeadsTo != "" {
@@ -475,6 +481,7 @@ func (s *Server) questTick() {
 			s.questKeeper(p, dt)
 		}
 	}
+	s.passPeace(dt)
 	s.questFightTick()
 	s.forgetLands()
 	for _, p := range s.players {

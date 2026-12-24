@@ -40,8 +40,8 @@ shelf places with the same six pictures; the glowing book in the Locked Stacks; 
 - **Objective:** Take the gold key by the herb house.
 - **What happens:** the Gardener left it there. A keeper who carries it already skips this step.
 
-> **Pip:** The Gardener says that key is not for the garden. It is for the library.
-> **Pip:** Giants look after the key to somebody else's door. It stops them being talked into things.
+> **Pip:** The Gardener says that key is not for the garden. It is for the library, which also has a lot of leaves.
+> **Pip:** Every giant keeps the key to somebody else's door. That way, nobody can talk themselves into pudding.
 
 - **Hint 1:** "Something gold is shining, over on the west side."
 - **Hint 2:** "It is on the pale stone. Press the key to take the key!" The stone glows.
@@ -132,7 +132,7 @@ After the second book:
 
 > **Pip:** "Keeping Eggs Warm, a book for the worried." It has been read a lot.
 > **Pip:** Borrowed by "D." Who is D?
-> **Pip:** I do not know a D.
+> **Pip:** I do not know a D. I know a B, and it stung.
 
 - **Hint 1:** "One of these books is shining at us."
 - **Hint 2:** "Press the key at the shining book." It wobbles on its shelf.

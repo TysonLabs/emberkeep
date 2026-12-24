@@ -81,6 +81,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/echo` | The Echoes (#486): reads `data/echoes` strictly (`Read`, `Built`). The server's rules are in `internal/server/echoes.go`, the drawing in `cmd/emberkeep/echoes*.go`. See [Echoes](echoes.md) |
 | `internal/quest` | The quests' formats (#461): reads `data/quests` strictly (`Load`, `Built`) and keeps a keeper's `Journal`. See [Quests: the formats](quests.md) |
+| `internal/jokebook` | Pip's jokes: reads `data/jokes` strictly (`Read`, `Built`) and picks one that was not told (`Pick`). When he tells one is in `cmd/emberkeep/pip_jokes.go`. No graphics library. See [Pip's jokes](pip.md) |
 | `internal/hints` | The Codex as this game has it (#483): `Load` and `Book` leave out a mix whose weapon or skill is not built, and `InMix` and `Seen` say which skills go into a mix. The game and the server both read it. No graphics library dependency. See [The Codex](codex.md) |
 | `internal/questcheck` | The quest checker (#465): names, places that can be walked to (`internal/questcheck/ground`, which makes a server), quests that can be finished, and the reading rules; and the quest map as an SVG. No graphics library. See [Writing a quest](quests.md#writing-a-quest) |
 | `internal/questbot` | The robot player (#465): plays a quest on a server with the messages a game sends, alone or as four, and leaves and comes back in every step. Only tests use it |
@@ -98,9 +99,10 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |
 | `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
+| `internal/footing` | Which ground a shape on the ground lies on: the slopes, steps and edges round its middle, whom it reaches there, and the shape cut to lie on it ("Shapes lie on the ground" in [ui.md](ui.md)). The server judges harm with it and the game draws with it. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
-| `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts and swims. No graphics library dependency. See "Wildlife" |
+| `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -505,7 +507,8 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - The world's floor and four outer walls are solid, so nobody can leave. The
   top is open.
 - Input that is not a finite number counts as no movement.
-- The fly camera is a debug tool. It ignores collision. Switching back puts
+- The fly camera is a debug tool: Z starts it only while the F3 text shows, and
+  lands at any time (`pressFly`, #507). It ignores collision. Switching back puts
   the body at the camera, or at the nearest place to it where a body fits.
 
 Not yet: fall damage, ladders, crouching, and any limit on swimming.
@@ -530,7 +533,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     character at half a turn a second. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
 - First person and the fly camera keep ordinary mouse-look; holding Left
-  Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`).
+  Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`),
+  and F uses what is near (`usekey.go`).
 - Switching view, or coming back from flying, turns the character to face
   where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and
@@ -1266,8 +1270,8 @@ stars at night, and the light on the land follows it.
 
 ## Wildlife (#387)
 
-Harmless animals make the land feel alive: rabbits, squirrels, deer and
-frogs on the ground, songbirds, crows and owls on perches and in the sky,
+Harmless animals make the land feel alive: rabbits, squirrels, deer,
+frogs, hedgehogs and foxes on the ground, songbirds, crows and owls on perches and in the sky,
 butterflies and fireflies in the air, and fish in the ponds.
 
 - **On each computer only.** Nothing is sent and the server knows nothing
@@ -1281,7 +1285,9 @@ butterflies and fireflies in the air, and fish in the ponds.
   see it at the same time.
 - **Where.** A column's habitat is read from the world as it is now, with
   what players built (`Terrain.Column`): meadow (grass in the open), woods
-  (grass under a crown), shore (grass or sand with water 3 blocks away or
+  (grass under a crown), woods_edge (grass in the open with a tree 6
+  blocks away or nearer), hearthside (any ground of the land by a player's
+  hearth, sand and rock too), shore (grass or sand with water 3 blocks away or
   nearer), water (2 blocks deep or more), and perch (the top of a crown, or
   of something built 2 blocks tall or more: a wall or a roof). No animal is
   placed in the fogged land, in a dungeon, the grounds or a workshop, nor
@@ -1295,6 +1301,28 @@ butterflies and fireflies in the air, and fish in the ponds.
   calls `Herd.SetNight` each frame. `-wildlife night` shows the night's at
   any hour, for pictures. An animal takes the hour's share of the day's
   light on top of the light of the ground under it.
+- **Their own hours (#504).** The hedgehog (16:30 to 10:00) and the fox
+  (at dusk and dawn, and about a third of them by day) have `when` "hours".
+  Their groups are the cell's visits (`visits.go`), from the seed and the
+  cell alone, apart from the day's animals and the night's: they stay when
+  those change over. Nobody sees one appear or vanish. A group whose hour
+  comes while its place may be seen walks in from past `draw_blocks` (60),
+  or from 33 blocks off behind the camera; with no ground there it tries
+  again 5 seconds later. One whose hours are over walks off, and is gone
+  once it is past `draw_blocks`, or 30 blocks off behind the camera. The game
+  gives the hour (`Herd.SetTime`) and the way the camera looks (`Herd.Ahead`)
+  each frame. These kinds stand and step on natural ground only, never on
+  what a player built.
+- **By the hearth (#504).** A new world starts at 8:00, and a family stays
+  by its hearth at first. So a kind may have a greater chance in the cells
+  within `hearth_blocks` (22) of a player's hearth
+  (`groups_per_cell_by_hearth`). `TestAFamilyMeetsOneInItsFirstTenMinutes`
+  walks a keeper about the hearth for the first ten minutes of 40 worlds:
+  a hedgehog comes within 20 blocks and into view in 35 of them, a fox in
+  29, and one or the other in all 40. Over the lands of 8 other seeds, with
+  20 walks each (`go test ./internal/wildlife -run FamiliesOfManyLands
+  -many-lands 8 -v`), one or the other is met in 95% to 100%, a hedgehog in 85%
+  and a fox in 15% to 75%: a plot with few trees has few foxes.
 - **How they act.** A keeper nearer than a kind's `shy_blocks` frightens
   it. A keeper running faster than `running_blocks_s` (11; a walk is 9, a
   sprint 14) frightens it from `wary_blocks`. So a keeper who walks can
@@ -1304,7 +1332,16 @@ butterflies and fireflies in the air, and fish in the ponds.
   most; a frog that flees into a pond dives and is gone. A perched bird
   takes off with its whole group when frightened or when its perch is
   broken, climbs, and is gone once far away. Butterflies drift away; fish
-  dart away inside their pond. The free camera frightens nothing.
+  dart away inside their pond. A hedgehog does not flee (`fright` "curl"):
+  it rolls into a prickly ball, waits, peeks out and goes on, though the
+  keeper stays; only one who runs makes it curl again at once. When it stops
+  it sniffs along the ground, and its young walk behind it in a `row`. It waits
+  12 seconds for one that is held up, then goes on; the young one follows
+  again when it can. A fox
+  sits with its tail round its feet and watches whoever is near, or creeps
+  and leaps on nothing in the grass, where the ground is level. It runs off
+  with its tail out, and sits and looks back. It hunts nothing. These are
+  general (`habits.go`): any kind that hops or runs may have them. The free camera frightens nothing.
 - **Never in the way.** Animals are only drawn. Nothing collides with
   them, a click never aims at them, and nothing can harm them.
 - **Cost.** Animals live within `reach_blocks` (72) of the camera, and at
@@ -1315,17 +1352,22 @@ butterflies and fireflies in the air, and fish in the ponds.
   once at the start; an animal is one draw call per part, lit by
   `mesh.TopLight` of the ground under it, as ground cover is.
 - **Figures.** Each kind's figure is boxes of small voxels on parts
-  (body, head, front and back legs, wings, tail) in the data file. The
+  (body, head, front and back legs, wings, tail, the tip of a tail, and the
+  ball of one that curls up) in the data file. The
   drawing turns each part about its joint by its role: legs swing, wings
-  flap, a tail sways and a head dips. `scale` sizes a figure;
+  flap, a tail sways and a head dips. `Animal.Hold` (`pose.go`) says how
+  each part is held, for the poses too: sitting, creeping and rolled up.
+  `scale` sizes a figure;
   `-wildlife gallery` with `-screenshot` draws one of each in a row in
-  front of the camera.
+  front of the camera, and `-wildlife gallery:fox` (or `gallery:hedgehog`)
+  that one in each of its poses.
 
 `data/wildlife/wildlife.json` (version 1) holds every number and figure.
 Top level: `visible_cap`, `reach_blocks`, `draw_blocks`, `cell_blocks`,
-`running_blocks_s`, `flock_every_s`, `flock_chance` and `kinds`. Each kind:
-`id`, `name`, `habitats` (meadow, woods, shore, water, perch, sky),
-`biomes` (empty: every biome), `when` (day, night or any),
+`running_blocks_s`, `flock_every_s`, `flock_chance`, `hearth_blocks` and `kinds`. Each kind:
+`id`, `name`, `habitats` (meadow, woods, shore, water, perch, sky,
+woods_edge, hearthside),
+`biomes` (empty: every biome), `when` (day, night, any or hours),
 `groups_per_cell`, `group_min`, `group_max`, `spread_blocks`, `move` (hop,
 run, fly, flutter or swim), `speed_blocks_s`, `flee_speed_blocks_s`,
 `shy_blocks`, `wary_blocks`, `wander_blocks`, `height_blocks` (the low and
@@ -1333,7 +1375,13 @@ high height of a flier over the ground, or a fish's depth), `glows`,
 `scale`, `tints` (#rrggbb) and `figure`: parts, each a `role`, a `joint`
 in voxels and `slabs`, each a `box` (x0, y0, z0, x1, y1, z1, both corners
 in, x forwards, y up, z to the right) and a `colour` (#rrggbb, or `tint`
-for the animal's own). The reader checks every range, that perches and
+for the animal's own). A kind may also have: `hours`, with `when` "hours",
+each `from`, `to` (over midnight too) and the `share` of its groups that are
+out; `groups_per_cell_by_hearth`; `fright` (flee, the default, or curl, which
+needs a part `ball`); `habits`, each a `do` (sit, pounce or sniff) and the
+`share` of the times it stops; `row` (`gap_blocks`, and the `size` of the
+young); and on a leg `opposite`, so it swings against the others of its
+role. The reader checks every range, that perches and
 the sky are for fliers and water for swimmers, and that a figure has one
 body. `playground -validate` checks it.
 
@@ -1586,8 +1634,10 @@ in. This replaces the valley the game began with.
     fogged land, and a strip along each new road. Every other column keeps
     what players built. The client then meshes everything again.
 - **Fog.** `Land.Mist(x, z)` is how much fog lies on a place: none on
-  placed land, 0.3 at once past its border, and complete 110 blocks from
-  it. The block shader works out the same number for every point from the
+  placed land, then more with every block past its border, quickly over the
+  first 48 blocks (`MistBlend`) so that the edge still shows, and complete
+  110 blocks from it. It has no step at the border: that was a hard line
+  down the view from a hearth. The block shader works out the same number for every point from the
   middles of the placed hexagons, the Heart's 37 among them
   (`Land.Placed`, at most `MaxPlaced`; `scene.setLand`), using the measure in
   `hexgrid.Grid.Outside`. The fog is the colour of the sky at the horizon,
@@ -1643,6 +1693,12 @@ of the rounds:
 | Low flight, animals on | 3.20 ms (+5%) | 2.83 ms | 6.58 ms | 11.6 |
 | High flight (the usual), `-wildlife off` | 3.67 ms | 3.31 ms | 7.60 ms | 0 |
 | High flight, animals on | 3.70 ms (+1%) | 3.35 ms | 7.81 ms | 0.3 |
+
+With the hedgehog and the fox (#504), standing by a hearth at dusk (`-hour
+18.2 -seed 3 -x 906 -z 1500 -face 901,1502 -pitch -22 -bench 8
+-bench-still`), in turns, on a busy Mac: 13.5 animals a frame, median 4.13 and
+3.88 ms with them, 3.99 and 3.86 ms without. To move the whole herd takes
+0.01 ms a frame (`BenchmarkAFrame`).
 
 **Joined faces** (#191), the land for one player, seed 1. Faces on the
 graphics card are every chunk's; faces drawn are the mean a frame of
@@ -1725,7 +1781,8 @@ stop cheating: it is there so that everyone in a world sees the same one.
   the step's moment and other games play the step on the same clock).
   `Moved` and `Player` carry the aim since protocol 6: other games turn
   that player's upper body toward it in fighting mode, and a `Strike`'s
-  yaw is the aim. The server tells the other players (`Stanced`, `Blow`, with
+  yaw is the aim. Since protocol 32 a `Strike` that shoots carries the place
+  under the reticule (`Target`), and `Moved` how far up the aim is (`Rise`). The server tells the other players (`Stanced`, `Blow`, with
   the seed), and their games play the blow on that player's body and
   throw up the same pieces. As with
   where a player stands, the server takes a player's word for when a blow
@@ -2095,7 +2152,7 @@ design branch. Every number below is in `data/effects/carve.json`.
   it meets an opaque block that lost pieces (the wall of a cut, and the
   face of a whole block beside it). A face that meets air or water keeps
   the block's own tile. There is no decal: it is the tile alone, so the
-  joined faces, the light and the telegraphs (flat over it) are as they
+  joined faces, the light and the telegraphs (which lie on it) are as they
   were. The rising parts of a regrow show the same tile below the old top.
   With `-data`, a changed `exposed_percent` paints the atlas again on the
   next frame (`carving.Tint`); the meshes do not change.
@@ -2305,9 +2362,11 @@ shared Dodge roll.
   plays another player's blow with that player's weapon.
 - A skill is one of three kinds. A melee skill (no `shot`, no `spot`)
   lands where the body stands, as the sword does. A **shot** (`Skill.Shot`)
-  leaves the middle of the body at the blow's hit moment, along the
-  blow's yaw. It leans toward the enemy nearest that way within
-  `assist_deg` and its range, the soft aim of the kid-friendly rules.
+  leaves the middle of the body at the blow's hit moment, toward the
+  place under the reticule (`Strike.Target`, protocol 32, #505): up, down
+  or level. See "Where a shot goes" below. It leans toward the enemy
+  nearest that line within `assist_deg` and its range, the soft aim of the
+  kid-friendly rules. Its range is measured along its way.
   The server moves it in steps of a quarter block (`Server.flyShots`). It
   stops on a solid block, on the first thing it may hurt, or at its range,
   and the server sends `Shot` when it leaves and `ShotEnded` where it
@@ -2318,6 +2377,27 @@ shared Dodge roll.
   `seconds` it takes the skill's harm from enemies inside it, or gives
   `heal` to every player inside it, its user too (`Server.tickSpots`).
   The server sends `Spot` with its time and whether it heals.
+- **Where a shot goes** (#505; `internal/server/shotaim.go`,
+  `internal/combat/shotaim.go`, `cmd/emberkeep/reticle.go`). The camera and
+  the hand are not in one place, so the game sends a place and not an
+  angle. `game.reticle` follows the line of sight from beside the body (in
+  first person from the eyes), so that nothing between the camera and the
+  body counts, to the first block, creature or other thing to hit, at most the shot's range away. For a
+  creature less than a block before the body it takes a place far off along
+  the same line; a block that near is aimed at. The server refuses a
+  `Target` that is not finite or more than `proto.MaxTarget` (128 blocks) away, and a `Moved.Rise` steeper than
+  straight up. A `Target` of all zeros is none: the shot flies level along
+  the yaw. The shot leaves toward the place from where the keeper stands by
+  then. One that leaves long after its key (Big Wind-Up, Round and Round,
+  Come Back! out again) goes by `Moved.Aim` and `Moved.Rise` at that moment.
+- The help (`Server.lean`) first looks at what the shot would meet with no
+  help. If the reticule is on an enemy, the shot goes to the middle of that
+  one, at the height aimed at. If it is on a pane, a lantern or a quest's
+  thing, the shot is left alone. Else it leans to the enemy with the least
+  angle off the line (`combat.OffWay`; what is over the line counts half,
+  for children aim at the ground in front of an enemy), when no wall is
+  between. The body of a creature taller than a keeper is as tall as it is
+  drawn, so a shot at the boss's head hits.
 - Healing (`Server.mend`) raises a player's health up to their most and
   sends `Mended` with the amount, for the game's +n. No player skill
   harms a player (skill-shot rule 9), and a healing spot never harms.

@@ -48,7 +48,7 @@ func (s *Server) axeGround(p *player, b blow) bool {
 		return false
 	}
 	lands := func(yaw float64, t *thing) bool {
-		return combat.Lands(b.skill.Shape(), b.far(), p.pos, yaw, t.pos, t.girth)
+		return s.blowLands(p, b, yaw, t)
 	}
 	ways := g.Ways(b.yaw)
 	for _, yaw := range ways {
@@ -106,7 +106,7 @@ func (s *Server) axeBites(p *player, b blow) bool {
 	s.tellSpot(p.in, p, e)
 	bites := 0
 	for _, t := range s.things {
-		if t.kind != proto.Dummy && s.mayHurt(p, t, b.lands) && combat.Lands(b.skill.Shape(), b.far(), p.pos, b.yaw, t.pos, t.girth) {
+		if t.kind != proto.Dummy && s.mayHurt(p, t, b.lands) && s.blowLands(p, b, b.yaw, t) {
 			bites++
 		}
 	}
@@ -153,7 +153,7 @@ func (s *Server) axeHook(p *player, b blow) bool {
 func (s *Server) axeReel(p *player, b blow) float64 {
 	near := math.Inf(1)
 	for _, t := range s.things {
-		if t.steady() && s.mayHurt(p, t, b.lands) && combat.Lands(b.skill.Shape(), b.far(), p.pos, b.yaw, t.pos, t.girth) {
+		if t.steady() && s.mayHurt(p, t, b.lands) && s.blowLands(p, b, b.yaw, t) {
 			near = min(near, flat(t.pos, p.pos)-t.girth)
 		}
 	}
@@ -273,12 +273,12 @@ func (s *Server) axeLetGo(p *player, b blow) {
 	s.axeLater(p, s.now, func() { p.blows = append(p.blows, b) }) // not while Tick goes through them
 }
 
-// axeThrow is the moment it leaves the hands, the way the keeper faces now.
+// axeThrow is the moment it leaves the hands, the way the keeper aims now.
 func (s *Server) axeThrow(p *player, b blow) bool {
 	if b.skill.Shot == nil {
 		return false // a turn of the spin
 	}
-	b.yaw = p.yaw
+	b = p.aimsNow(b)
 	s.fire(p, b)
 	return true
 }

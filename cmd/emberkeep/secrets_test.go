@@ -27,20 +27,20 @@ func keepRoomOf(t *testing.T, g *game, id string) worldgen.KeepRoom {
 	return r
 }
 
-// At a cracked wall of the Keep the Tab prompt offers to push it, and Tab
+// At a cracked wall of the Keep the prompt offers to push it, and F
 // pushes it open (the Guide stays shut); the door opens in the game's own
 // world from the server's chunks, a toast says so, and the prompt goes.
 // Walking in finds the room: its Codex entry and the banner.
-func TestTabPushesACrackedWallOpen(t *testing.T) {
+func TestFPushesACrackedWallOpen(t *testing.T) {
 	g, _, _ := joined(t)
 	r := keepRoomOf(t, g, "herb_nook")
 	standAtSecret(g, r.Front)
 	if w := g.promptWord(); w != "Push the cracked stone" {
 		t.Fatalf("at the cracked wall the prompt says %q", w)
 	}
-	g.pressTab()
+	g.pressUse()
 	if g.at.menu {
-		t.Fatal("Tab at the cracked wall opened the Guide")
+		t.Fatal("F at the cracked wall opened the Guide")
 	}
 	g.hear(g.link.Events())
 	for _, c := range r.Door {
@@ -66,21 +66,21 @@ func TestTabPushesACrackedWallOpen(t *testing.T) {
 	}
 }
 
-// At a key's rest the prompt offers the key; Tab takes it, a toast says
+// At a key's rest the prompt offers the key; F takes it, a toast says
 // so, its Codex entry is found and the prompt goes. At its locked door,
-// without the key the prompt says Locked and Tab tells which key; with it,
+// without the key the prompt says Locked and F tells which key; with it,
 // Unlock.
-func TestTabTakesAKeyAndUnlocks(t *testing.T) {
+func TestFTakesAKeyAndUnlocks(t *testing.T) {
 	g, _, _ := joined(t)
 	r := keepRoomOf(t, g, "captains_strongroom")
 	standAtSecret(g, r.Front)
 	if w := g.promptWord(); w != "Locked" {
 		t.Fatalf("at the locked door without its key the prompt says %q", w)
 	}
-	g.pressTab()
+	g.pressUse()
 	g.hear(g.link.Events())
 	if !strings.Contains(g.said, "the Smith's Key opens it") && !strings.Contains(g.said, "The Smith's Key opens it") {
-		t.Errorf("Tab at the locked door says %q", g.said)
+		t.Errorf("F at the locked door says %q", g.said)
 	}
 	var rest worldgen.KeepRest
 	for _, k := range g.keepSecrets().Rests {
@@ -92,10 +92,10 @@ func TestTabTakesAKeyAndUnlocks(t *testing.T) {
 	if w := g.promptWord(); w != "Take the Smith's Key" {
 		t.Fatalf("at the key's rest the prompt says %q", w)
 	}
-	g.pressTab()
+	g.pressUse()
 	g.hear(g.link.Events())
 	if !g.secrets.finds.Has(r.Key) || !g.found["key_"+r.Key] {
-		t.Fatal("Tab at the rest did not take the key and find its Codex entry")
+		t.Fatal("F at the rest did not take the key and find its Codex entry")
 	}
 	if n := len(g.gear.toasts); n == 0 || g.gear.toasts[n-1].kind != toastKey {
 		t.Errorf("the toasts are %+v", g.gear.toasts)
@@ -118,7 +118,7 @@ func TestTheCodexFindsSecrets(t *testing.T) {
 	}
 }
 
-// The Guide button opens the Guide even at a secret: only the Tab key
+// The Guide button opens the Guide even at a secret: only F
 // uses a secret, so a click never opens a door (Codex F2).
 func TestTheGuideButtonAtASecretOpensTheGuide(t *testing.T) {
 	g, _, _ := joined(t)
@@ -141,7 +141,8 @@ func TestTabFromInventoryAtASecretOpensTheGuide(t *testing.T) {
 	r := keepRoomOf(t, g, "herb_nook")
 	standAtSecret(g, r.Front)
 	g.openRPG(rpgInventory)
-	g.pressTab()
+	g.pressUse() // nothing: a menu is open
+	g.toggleGuide()
 	if !g.at.menu || g.rpg.open != rpgNone {
 		t.Fatalf("Tab from Inventory opened Guide %v and left RPG pane %d open", g.at.menu, g.rpg.open)
 	}

@@ -2,7 +2,7 @@
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
-besides. The formats are built (`internal/quest`, protocol 31, save form 21).
+besides. The formats are built (`internal/quest`, protocol 32, save form 21).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
@@ -74,7 +74,8 @@ counts, in blocks (4 when left out, at most 64).
 A talk is its `id`, 1 to 30 `lines` and no `choices`, or 2 to 6. A line is a
 bubble: `who` (one of the cast, or `you`), `text` (at most 160 characters: two
 short sentences), and optional `clip` (a movement: `laugh`, `think`, `point`),
-`more` (only "Tell me more" shows it) and `speech` (the spoken line's id, see
+`more` (only "Tell me more" shows it) and `speech` (the spoken
+line's id, only when it is not the one worked out from the talk, see
 [Spoken lines](speech.md)). A choice is `id`, `text` (at most 48) and
 optional `then`, the talk that follows. No answer is wrong.
 
@@ -191,7 +192,7 @@ How the parts for talk and people work (`internal/quest/more_people.go`,
   a fight, a run, a beat or a set piece it is a small bubble that stops nobody;
   elsewhere it opens as any talk.
 - **A line's `wait`** is a pause before its words, in seconds. The game shows
-  dots; a key goes on at once. The line's `cue` is heard, and its `picture`
+  dots; Space goes on at once. The line's `cue` is heard, and its `picture`
   shows for 4 seconds, 0.8 seconds into the pause: first nothing, then the crash.
 - **From far off.** When who speaks is more than 48 blocks away, "from far off"
   stands beside their name. Nothing in the file says so.
@@ -242,7 +243,7 @@ In a `chase` with these, each spot of the prop is a runaway, caught once.
 
 ### The key
 
-Tab uses what is near. Some things want more of it:
+F uses what is near. Some things want more of it:
 
 - **In time (`beat`).** A ring closes on the thing and is gold while a press
   counts, so it works with the sound off. Too soon is a "clonk", costs nothing,
@@ -259,7 +260,7 @@ Tab uses what is near. Some things want more of it:
 - **A wrong try** in a `match` or on a `does_nothing` gives
   `NoteQuestAgain` with the thing's `Prop` and `Spot`: it shakes and
   `says` with `on` `wrong` is said.
-- A press just after the last of many opens no Guide.
+- A press just after the last of many uses nothing else that is near.
 
 What is of the Keep (`keep` on a prop) is used the Keep's own way. If it was
 done before the quest, the step is done. The gold mark of a spot with
@@ -339,8 +340,8 @@ in `internal/server/testdata/quests` has every one of them.
   the next places of the set piece's `foes`, stays within 12 blocks of them, and waits until the one before is calm. The mark is on
   this turn's place. A closed game comes back to the turn it was in.
   A keeper can run past creatures: put a `door` with `turn` in the way on.
-- **Time to read** (`barks` on a foe, 0 to 20 seconds): it stands where it came up and looks at the keeper so long before it may attack. A talk that is open
-  does not count, each next one of the turn waits 1.5 seconds longer, and one that is hit waits no more.
+- **Time to read** (`barks` on a foe, 0 to 20 seconds): it stands where it came up and looks at the keeper so long before it may attack. While everybody in the fight reads a talk the time
+  does not run, each next one of the turn waits 1.5 seconds longer, and one that is hit waits no more.
 - **More for more friends** (`friends` on a foe): so many come with each friend who is in the fight. They must be calm too, and do not count.
 - **Two places at once** (`defeat.also`): the foes are shared out over them, and each place has a mark.
 - **Covered, and not harmed** (`scene.hit`): no blow takes any health. Each foe counts once, as that skill lands on it, stands there for 2.5 seconds
@@ -572,7 +573,7 @@ corner of the world, so add 896, 308 and 896. The Cook at `[20, 64, -40]` is:
 go run ./cmd/emberkeep -x 916 -y 372 -z 856 -hour 12
 ```
 
-Walk or fly until you like a spot and press F3. The debug text ends with "in
+Press F3, and walk or fly (Z, while the debug text shows) until you like a spot. The text ends with "in
 the Keep's numbers: 20.0, 64.0, -40.0": those three go in `at`. In the training
 grounds it shows the numbers for `{"in": "grounds"}`. Some to start from:
 
@@ -790,6 +791,14 @@ world, and a request that may not be done changes nothing.
 - **Creatures** of a step are seen by the keepers in its fight and by nobody
   else. They are as strong as the lowest of those keepers can take, give no XP
   and drop nothing. Who is down gets up by themselves. What is calm stays calm.
+- **Creatures wait for who reads** (`internal/server/quest_peace.go`, #501). A keeper reads while a talk is open, with its
+  pauses and its answers, while the pages of a reward show, and for 1.5 seconds after either. While everybody in a quest's fight reads, no
+  creature comes up, comes nearer or strikes, and an attack that was winding up is called off. While only some read, the fight goes
+  on for the others: nobody goes for those who read, and nothing hurts them. In a ward of the Keep the creatures go
+  on too, for the ward is everybody's and a talk may be about something else, and those who read are not gone for and not hurt.
+  Nothing else on the land attacks anybody. A talk is no shield for ever: it holds a fight up for 5 minutes, and spares one keeper
+  while others fight for 60 seconds. A second of it comes back for every 5 without a talk. The pages of a reward count for 60 seconds at most.
+  Sparring and dungeons know nothing of it.
 - **Walking and chasing.** Who walks with a keeper waits for them. Who runs
   from them has breath for three runs. Touching them is catching them.
 - **Building** is looked at once a second, on the keeper's own land within 16
@@ -991,7 +1000,7 @@ step's `calls` (`internal/server/quest_lantern.go`), with two calls:
 
 A quest's messages carry ids and never text: the game has the same files. A
 game turns the bubbles of a talk itself, at its keeper's own speed, and says
-only that a talk is over.
+only that a talk is over. A `TalkAct` with `TalkEnd`, a quest and no talk says that the pages of that quest's reward are over.
 
 **Built today on the server:** it tells a keeper who joins their `Journal`,
 `Codex`, `Firsts` and `Looks`; it plays the quests, with every message of

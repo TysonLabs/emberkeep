@@ -6,7 +6,7 @@ import (
 )
 
 // The Keep's dungeon arches (#429): a player who walks into an arch's
-// passage in the Hearthyard is offered its dungeon. Tab there opens the
+// passage in the Hearthyard is offered its dungeon. F there opens the
 // Guide's party page for it ("Your Party" first, as the Dungeons page's
 // Go does, #326), or, for the end dungeon while it is locked, the
 // Dungeons page, where its card says what opens it.

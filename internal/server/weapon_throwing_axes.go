@@ -238,17 +238,14 @@ func (s *Server) cleaverThere(c *cleaver, when float64) bool {
 // cleaverApart is how far apart cleavers go out again, in radians.
 const cleaverApart = 12 * math.Pi / 180
 
-// cleaverOut sends one out a second time, the way its keeper faces now, and
+// cleaverOut sends one out a second time, the way its keeper aims now, and
 // it sticks where it lands.
 func (s *Server) cleaverOut(c *cleaver, w combat.CleaverWay, when float64) {
 	k := *c.k
 	k.Harm = w.OutHarm
 	k.Shot = &combat.Shot{Speed: c.k.Shot.Speed, Range: w.Out, Width: c.k.Shot.Width, Pierce: true, Sticks: cleaverSticks(s.weaponOf(progress.ThrowingAxes))}
-	sin, cos := math.Sincos(c.shot.by.yaw + (float64(c.i)-float64(c.n-1)/2)*cleaverApart)
-	to := chest(c.shot.by.pos)
-	to[0] += cos * w.Out
-	to[2] += sin * w.Out
-	dir, _ := toward(c.shot.pos, to) // from the keeper's side to the line before them
+	way := combat.Aside(combat.WayTo(c.shot.by.aim, c.shot.by.rise), (float64(c.i)-float64(c.n-1)/2)*cleaverApart)
+	dir, _ := toward(c.shot.pos, along(chest(c.shot.by.pos), way, w.Out)) // from the keeper's side to the line before them
 	s.turnShot(c.shot, proto.ShotHops, nil, &k, dir, w.Out, when)
 }
 
@@ -328,6 +325,8 @@ func (s *Server) cleaverSlide(p *player, b blow) bool {
 		// It goes to what they aimed at, wherever the slide has taken them.
 		if t := s.cleaverTarget(p, b, b.from, 2*b.skill.Shot.Assist); t != nil {
 			b.yaw = math.Atan2(t.pos[2]-p.pos[2], t.pos[0]-p.pos[0])
+			at := chest(t.pos)
+			b.rise, b.target = math.Atan2(at[1]-p.pos[1]-shotRise, flat(at, p.pos)), &at
 		}
 		s.fire(p, b)
 		s.loose(p, b)
@@ -391,7 +390,7 @@ func (s *Server) cleaverChop(p *player, b blow) bool {
 				s.cleaverHook(p, one, target, off/max(spread, 1e-9))
 				return
 			}
-			s.fireOne(p, one, b.yaw+off, assist)
+			s.fireOne(p, one, off, assist)
 		}
 		if i == 0 {
 			throw()
@@ -404,11 +403,13 @@ func (s *Server) cleaverChop(p *player, b blow) bool {
 }
 
 // cleaverTarget gives the enemy a blow was aimed at from a place: the one
-// nearest to the way it faces, within an angle and its shot's range, or nil.
+// nearest to the reticle's line, within an angle and its shot's range, or nil.
 func (s *Server) cleaverTarget(p *player, b blow, from [3]float64, most float64) (best *thing) {
+	from = chest(from)
+	way := b.way(from)
 	for _, t := range s.things {
-		off := math.Abs(math.Remainder(math.Atan2(t.pos[2]-from[2], t.pos[0]-from[0])-b.yaw, 2*math.Pi))
-		if off <= most && flat(t.pos, from) <= b.skill.Shot.Range+t.girth && s.mayHurt(p, t, b.lands) {
+		to, _ := toward(from, onBody(t, from, way))
+		if off := combat.OffWay(way, to); off <= most && offBody(from, t) <= b.skill.Shot.Range+t.girth && s.mayHurt(p, t, b.lands) {
 			best, most = t, off
 		}
 	}
@@ -420,9 +421,9 @@ func (s *Server) cleaverTarget(p *player, b blow, from [3]float64, most float64)
 func (s *Server) cleaverHook(p *player, b blow, t *thing, side float64) {
 	sin, cos := math.Sincos(b.yaw)
 	from := chest(p.pos)
+	dir := b.way(from) // beside one another, all the same way
 	from[0] -= sin * side * 0.7
 	from[2] += cos * side * 0.7
-	dir := [3]float64{cos, 0, sin}
 	if t != nil && s.has(t) {
 		dir, _ = toward(from, chest(t.pos))
 	}
@@ -481,7 +482,7 @@ func (s *Server) cleaverGongs(kept *cleaversKept) {
 			continue
 		}
 		c, _ := combat.Own[combat.CleaverPan](f.skill)
-		area := combat.Area{Form: combat.Circle, At: [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}, Radius: c.Gong}
+		area := combat.Area{Form: combat.Circle, At: f.ground(s, combat.Tall), Radius: c.Gong}
 		s.showArea(f.in, f.by, f.family, f.n, twistLook(f.skill), area, s.now, s.now+gongRings)
 		s.strikeArea(f.by, area, c.Harm, s.now, proto.CauseShot, func(t *thing) {
 			if !t.steady() {

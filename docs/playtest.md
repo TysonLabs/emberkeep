@@ -14,6 +14,46 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.6.0
+
+2.6.0 is protocol 32: it does not play with 1.0.0. Every game and
+server must update.
+
+**A new world is needed.** 2.6.0 cannot open a world of 1.0.0 or older. It says
+so, and leaves the old files as they are. In the launcher, make a New world on
+Worlds. See [2.0.0](#what-to-try-in-200) for a server run by hand.
+
+**2.0 to 2.5 were never published.** All that is in them comes with 2.6.0, so
+their lists below are part of what to try. Where a list names an older key or
+place, this one is right.
+
+- **Shots go to the reticule (#505).** Shoot up at something on a tower, down
+  from a wall, and level, in first and in third person. Try each weapon that
+  shoots. Does the shot go where you looked? Does the small help toward an enemy
+  still help a young player, and does it ever pull a shot off what you aimed at?
+- **Shapes lie on the ground (#506).** Aim a skill over a step, up a hill and at
+  the edge of a pit. Is it clear what it will reach?
+- **F does things, Tab opens the Guide (#507).** Talk to Pip, open a chest and pull a
+  lever with F. Does the hint above the bar name the right thing? Does anyone still
+  press Tab?
+- **Space goes on in a talk (#500).** Press it twice fast. Do you miss a line?
+- **Read slowly in a fight (#501).** Let a talk of a quest stay open. The creatures
+  must wait for you.
+- **One place for a quest (#503).** All of it is at the right, under the small map. Does
+  a child look there without being told?
+- **The gold trail (#502).** It must stay while you follow a quest. Turn it off and on
+  with the dot key, and track another quest in the Guide, Quests.
+- **Voices (#499).** The people of the Keep say their lines aloud. Is anyone hard to
+  understand, or too loud? The Voices slider is in Settings, Sound.
+- **The hedgehog and the fox (#504).** Look near your hearth early in the
+  morning and at dusk. Walk up to a hedgehog: it rolls into a ball. Stand
+  still: it peeks out and goes on. Some have little ones behind them in a
+  row. A fox sits and looks at you, and leaps on nothing in the grass; run
+  at it, and it runs off, sits down and looks back. Tell us if ten minutes
+  pass and you see neither, or if there are too many.
+- **Numbers that changed:** Big Wind-Up, Back in Stock, Sticky Jam, Giant
+  Marble, Help from a Friend and Snowball Effect ([Balance](balance.md)).
+
 ## What to try in 2.5.0
 
 2.5.0 is protocol 31: it does not play with 2.4.0. Every game and server must
@@ -278,13 +318,13 @@ A taller world with smaller hexagons and a big Heart (#368).
   a lower frame rate in a ward.
 - **Chests, drops and bounties in the Keep (#451).** Each ward has two
   chests on its ground, with a soft gold glow while they are yours to
-  open. Stand beside one: the prompt says "Tab Open chest". Tab opens it,
+  open. Stand beside one: the prompt says "F Open chest". F opens it,
   with XP and loot toasts; it then stays open for you ("Opened today")
   until 4:00 the next morning, while a friend still finds it shut. Ward
   creatures drop Ember Essence, materials and now and then a piece, for
   every keeper in the ward. In the Hearthyard, stand at the quest board:
-  "Tab Bounties" opens the day's three bounties. Take one ("Take it!"),
-  do it (its count shows at the top left), and come back to press
+  "F Bounties" opens the day's three bounties. Take one ("Take it!"),
+  do it (its count shows at the right, under the quest tracker), and come back to press
   "Claim!". With a friend in your party near you, their defeats count for
   you too. Check: a family can reach weapon level 8 or 9 and an uncommon
   weapon by doing the Keep for two or three days; a chest never gives
@@ -297,7 +337,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   an old oak, stalls and lamps, and the great stair of giant steps with
   small stairs at each side for keepers. Walk into one of the four
   arches in the wall either side of the stair: the prompt says "Enter"
-  and the dungeon's name, and Tab opens its party page. Try the
+  and the dungeon's name, and F opens its party page. Try the
   Elemental's Garden arch before and after you have cleared the other
   three. Come back at night. Report a part that looks wrong, a stair
   you cannot climb, an arch that does not offer its dungeon, or a lower
@@ -316,7 +356,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   panel beside the small map counts the ones you found. Look for the
   tells: a wall of cracked stone, a lever under a blue banner or near a
   plain door, iron bars with a gold lock, mist drifting out of a wall.
-  Stand close and press Tab: push the stone, pull the lever, take a gold
+  Stand close and press F: push the stone, pull the lever, take a gold
   key from its stone in a ward building, unlock the bars. Walk into a room
   to find it (a banner, 25 XP and a Codex entry). Play with a friend: you
   both see a door move and who moved it, and a lever will not shut a door
@@ -524,8 +564,9 @@ Day and night (#400).
   it never feels scary. Tell us if it is too dark or not dark enough.
 - **Everyone sees the same hour.** With a friend on the same server,
   compare the sky: it should be the same.
-- **Night animals.** At night fireflies blink over the grass and owls sit
-  on the trees. At sunrise the rabbits and birds come back.
+- **Night animals.** At night fireflies blink over the grass, owls
+  sit on the trees and hedgehogs snuffle about. At sunrise the rabbits and
+  birds come back.
 - **Other places stay light.** The workshop, the training grounds and
   the dungeons keep the day's light at any hour.
 - **Torches, lanterns and lit windows.** Press X for the Build Library.
@@ -592,7 +633,7 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   on a piece. A gold dot on the Inventory button shows after you find gear,
   and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
-  Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
+  Press F there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "Your weapon is ready!
   Press U to see all of your weapons." once, when you have your first one.
 - **The Bow's draw** (#341). Pick the Bow. Hold left click to draw: a
@@ -727,8 +768,8 @@ too easy or unclear, with your keeper level and weapon.
   the blueprint slots that were in the T menu.
 - **Free the mouse.** Hold Left Alt to free the mouse and click a slot
   of the bar. Let go of Alt to go back to aiming.
-- **The prompt.** Above the bar, a Tab key shows with "Guide", or with
-  "Spar" in the gold ring.
+- **The prompt.** Above the bar, a Tab key shows with "Guide", or an F
+  key with "Spar" in the gold ring.
 
 ## What to try in 0.7.0
 
@@ -926,8 +967,11 @@ in 0.5.0; only the look changed.
   grows back after about 20 seconds, with a blue shimmer, but never under
   a creature's orange warning shape. Everything grows back when a run
   starts or ends.
-- **Telegraphs over dug ground.** The orange warning shapes stay flat and
-  easy to read over craters, flying bits and dust.
+- **Shapes lie on the ground.** The orange warning shapes, the gold aimed
+  shape and a skill's circles follow slopes, stairs and craters, and stay
+  easy to read over flying bits and dust. No part is hidden in the ground
+  or floats over it. A shape does not climb a wall or go up to a roof.
+  What is inside it is hit, also up a stair.
 - **Two players.** Both players should see the same craters and the same
   flying bits. A player who joins mid-run should see the craters already
   there.
@@ -973,8 +1017,8 @@ Also check, from 0.3.1 and 0.4.0:
 ## How to try the mixes (#484)
 
 - Go to the training grounds. Straw keepers with wide hats stand in an arc.
-  Beside one the prompt says, for example, "Tab Ask for Burning Ground".
-  Press Tab: it puts its fire down in front of itself.
+  Beside one the prompt says, for example, "F Ask for Burning Ground".
+  Press F: it puts its fire down in front of itself.
 - Shoot an arrow over the fire. It comes out gold, and "New mix! Golden
   Arrow" shows at the top, the first time only. The Codex has its page then.
 - With a friend: one puts Burning Ground down, the other stands in it and
@@ -987,17 +1031,17 @@ Sparring needs version 0.5.0 or later (protocol 5), for the game and for
 any server it joins. The screens can also be checked as pictures without
 a server (see "Sparring" in [the UI standards](ui.md)).
 
-- Go to the training grounds: press Tab beside your hearth, click
+- Go to the training grounds: press Tab, click
   Training grounds, then "Go to the training grounds".
-- Walk into the gold ring round the dummy. The prompt says "Tab Spar".
+- Walk into the gold ring round the dummy. The prompt says "F Spar".
   Outside the ring it says "Tab Guide".
-- Press Tab. The Game Guide opens at Sparring. Click "Ready to spar?":
+- Press F. The Game Guide opens at Sparring. Click "Ready to spar?":
   the Guide closes and "Ready to spar?" opens. The first time, Start shows the
   teaching card, and Go! starts wave 1. Later, Start begins wave 1 at
   once, and "How to play" shows the card again. Back to hearth or Esc
   closes it.
 - During the run: check the "Wave N" banners, the wave dots, the
-  clean-dodge counter with its "+1" and "Nice moves!", and that no Tab
+  clean-dodge counter with its "+1" and "Nice moves!", and that no
   prompt shows and Tab does not open the Guide.
 - The creatures: Sproutlings hop at you (a circle fills on the ground
   where they will land), and the Cinderhound circles, crouches and lunges

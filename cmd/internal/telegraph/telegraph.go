@@ -12,6 +12,8 @@ package telegraph
 
 import (
 	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/footing"
 )
 
 // Timing of a telegraph, in seconds, from the design (issue #163).
@@ -32,6 +34,9 @@ type Telegraph struct {
 	// nothing: the hit has landed.
 	Cancelled bool
 	CancelAt  float64
+	// On is the ground the shape lies on, over the shape's Bounds: its
+	// slopes, steps and edges (#506). Nil is flat ground at At[1].
+	On *footing.Patch
 }
 
 // Look is how a telegraph shows at a moment.

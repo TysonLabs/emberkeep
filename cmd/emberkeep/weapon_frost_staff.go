@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -74,7 +75,8 @@ func frostSlips(d *director, g *game, e proto.Event) {
 		if s.Family != progress.FrostStaff || s.Skill != frostPath || s.Who != st.By || now > s.Until {
 			continue
 		}
-		if (combat.Area{Form: combat.Strip, At: s.At, Length: s.Length, Width: s.Width, Facing: s.Yaw}).Inside(at, spotMargin) {
+		area := combat.Area{Form: combat.Strip, At: s.At, Length: s.Length, Width: s.Width, Facing: s.Yaw}
+		if footing.Inside(g.valley, area, at, spotMargin) {
 			d.later(g, progress.FrostStaff.ID()+".frost_slip_hit", at)
 			return
 		}
@@ -181,8 +183,7 @@ func drawPlate(at [3]float64, r, a float64, col rl.Color) {
 	at[1] += spotLift
 	for i := range 6 {
 		p, q := round(at, a+float64(i)*math.Pi/3, r), round(at, a+float64(i+1)*math.Pi/3, r)
-		rl.DrawTriangle3D(v3(at), v3(q), v3(p), col)
-		rl.DrawTriangle3D(v3(at), v3(p), v3(q), col)
+		tri(v3(at), v3(q), v3(p), col)
 		in, on := midway(at, p, 0.84), midway(at, q, 0.84)
 		lift := func(v [3]float64) rl.Vector3 { return v3(up(v, 0.004)) }
 		quad(lift(in), lift(on), lift(q), lift(p), faint(iceWhite, 245))

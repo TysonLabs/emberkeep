@@ -533,8 +533,7 @@ func slingBlob(at [3]float64, r float64, seed int, col rl.Color, alpha uint8, ov
 	}
 	for i := range sides {
 		a, b := edge(i), edge(i+1)
-		rl.DrawTriangle3D(v3(at), b, a, faint(col, alpha))
-		rl.DrawTriangle3D(v3(at), a, b, faint(col, alpha))
+		tri(v3(at), b, a, faint(col, alpha))
 	}
 }
 

@@ -9,14 +9,14 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-The newest release is 1.0.0. This branch is on the way to 2.5.0. One to four
-players on a family's own server can:
+The newest release is 2.6.0. A world made in 1.0.0 does not open in it: start a
+new world. One to four players on a family's own server can:
 
 - **Build** on their own land with half-metre blocks, down to pieces of 3 cm.
 - **Fight** with 16 weapons, each with its own skills and Twists, and mix their
   skills with a friend's. A lantern calls the Old Keeper to help.
-- **Play quests:** 17 are in the game, from the first weapon to a whole castle of
-  sleepy giants. Eight more end the story and are being built.
+- **Play quests:** 25 are in the game, from the first weapon, through a whole
+  castle of sleepy giants, to the end of the story.
 - **Run dungeons:** three Spring dungeons and the Nature Elemental's garden.
 - **Climb the Keep** in the middle of the world, with its wards, caverns, hidden
   rooms and daily bounties.
@@ -80,9 +80,10 @@ and your hexagon, and cross ponds on plank bridges.
 | `-ward-wait SECONDS` | With `-screenshot`: wait until the keeper stands in a ward of the Keep, then this many seconds more, so its creatures come out and fight (#443). Start on a ward's ground with `-x` and `-z`, for example `-x 736 -z 861` in the Garden Ward of seed 1; a start on a roof or a wall top is in no ward, and the picture gives up with an error after 20 s |
 | `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; for parties (#326) `party` (friends' names and health), `hangon` (down, a friend helping), `windwait` (down alone, a second wind coming), `wind` ("Second wind!" and the hearth embers), `revive` (a friend down, the revive ring), `up` ("Up you get!"), `fell` ("Try again?"; the garden's with `-dungeon elementals_garden`), `home` ("Keep going?") or `back`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (its gold glow, and a blow's gold `×2!`), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `stats`, `character`, `weapons`, `weapons-bare`, `weapons-locked`, `charm-` and a keepsake's id, `echo-` and an Echo's id, `echo-wheel`, `echo-leaves`, `inventory`, `inventory-keepsakes`, `talents`, `achievements`, `challenges`, `settings`, `sound`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `party-lesson`, `leave-dungeon`, `challenges-done`, `board`, `chestopen`, `keepdrop`, `quests`, `story` or `greathall` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, Achievements, Challenges or Statistics (opened from the Game Guide), the Character, Weapons, Inventory or Talents & Abilities menu with a sample keeper and kit (`weapons-bare`: bare hands; `weapons-locked`: a weapon not found yet), a friend with a keepsake at work (`charm-lullaby`), friends at an Echo ([Echoes](docs/echoes.md)), Settings (`sound`: its Sound page), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join; `party-lesson`: no weapon yet, and the lesson for one), the question to leave a dungeon (with `-dungeon`), Challenges with one done, the Keep's quest board with a bounty done and one on its way (`board`), the Keep chest beside the start opened by the server (`chestopen`; start beside one with `-x` and `-z`, for example `-x 735.5 -z 861.5 -face 737.5,863.5` in seed 1's Garden Ward), or a ward creature's drop and a bounty done (`keepdrop`; add `-demo`) |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `stats`, `character`, `weapons`, `weapons-bare`, `weapons-locked`, `charm-` and a keepsake's id, `echo-` and an Echo's id, `echo-wheel`, `echo-leaves`, `inventory`, `inventory-keepsakes`, `talents`, `achievements`, `challenges`, `settings`, `sound`, `pip`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `party-lesson`, `leave-dungeon`, `challenges-done`, `board`, `chestopen`, `keepdrop`, `quests`, `story` or `greathall` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, Achievements, Challenges or Statistics (opened from the Game Guide), the Character, Weapons, Inventory or Talents & Abilities menu with a sample keeper and kit (`weapons-bare`: bare hands; `weapons-locked`: a weapon not found yet), a friend with a keepsake at work (`charm-lullaby`), friends at an Echo ([Echoes](docs/echoes.md)), Settings (`sound`: its Sound page; `pip`: its Pip page), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join; `party-lesson`: no weapon yet, and the lesson for one), the question to leave a dungeon (with `-dungeon`), Challenges with one done, the Keep's quest board with a bounty done and one on its way (`board`), the Keep chest beside the start opened by the server (`chestopen`; start beside one with `-x` and `-z`, for example `-x 735.5 -z 861.5 -face 737.5,863.5` in seed 1's Garden Ward), or a ward creature's drop and a bounty done (`keepdrop`; add `-demo`) |
 | `-quest-screen NAME` | With `-screenshot`: show a quest screen with quests made for pictures (#464): `objective`, `count`, `tick`, `talk`, `more`, `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`, `weapon`, `hall` (start in the Great Hall: `-x 896 -z 878 -y 376 -face 896,840`), `wakes` (Pip's hello to a new keeper), `lessons` (the four pictures), `any_order` (three steps at once), `lasting` (all that quests give for good: by the hearth, in the yard, and more at night) or `told` (the ring of light over the Keep) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
+| `-joke any` or a joke's id | Pip tells this joke first, about 2 seconds after it is calm. With `-screenshot -fight` it is in the picture, and `-joke riddle_stick:answer` shows its answer ([Pip's jokes](docs/pip.md)) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another weapon, by its file in `data/weapons`: `bow`, `storm_rod`, `war_drum` and so on. With `-aim 1` the picture shows its skill's aimed circle |
 | `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
@@ -108,49 +109,48 @@ and your hexagon, and cross ponds on plank bridges.
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, the first-person hold of the weapon in hand |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
-### First-person and flying controls
+### First-person controls
 
-| Key | First person | Flying |
-|---|---|---|
-| W A S D | Walk | Fly |
-| Space | Jump. In water, swim up | Up |
-| Left Shift | Dodge roll | Down |
-| Left Ctrl | Sprint | Five times faster |
-| V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |
-| F | Start flying | Drop back into your body where the camera is |
-| Mouse | Look | Look |
-| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
-| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
-| Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
-| Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once | Pick a slot of the build bar |
-| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) | The same |
-| R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
-| X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
-| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J) | The same |
-| Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm | The same |
-| Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays | The same |
-| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop | The same |
-| B | Change between build mode and fighting mode | The same |
-| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Beside your hearth it opens the Hearth. Not during a Sparring run | The same |
-| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists | The same |
-| U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand | The same |
-| O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle | The same |
-| Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in | The same |
-| I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
-| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
-| Hold Left Alt | Free the mouse. Let go to capture it again | The same |
-| F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
-| F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits | The same |
+| Key | What it does |
+|---|---|
+| W A S D | Walk |
+| Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) |
+| Left Shift | Dodge roll |
+| Left Ctrl | Sprint |
+| V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it |
+| F | Use what is near: talk, open a chest, pull a lever, take, open the Hearth beside your hearth, enter a dungeon arch. The hint above the action bar names it (**F Open chest**). Hold it where the hint says "(hold)". With nothing near, F does nothing. F also closes the page it opened |
+| Mouse | Look |
+| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed |
+| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed |
+| Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks |
+| Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once |
+| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) |
+| R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks |
+| X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same |
+| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J) |
+| Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm |
+| Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays |
+| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop |
+| B | Change between build mode and fighting mode |
+| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Not during a Sparring run |
+| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists |
+| U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand |
+| O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle |
+| Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in |
+| . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer |
+| I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth |
+| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide |
+| Hold Left Alt | Free the mouse. Let go to capture it again |
+| F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start |
+| F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window; its Pip page sets how often Pip tells a joke: Lots, Some or Off), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
 and moves closer when a wall or a tree is in the way. A
-reticule marks the middle of the screen. In first person and while flying,
-that is where you aim.
-
-While flying you can see your character standing where you left it.
+reticule marks the middle of the screen. In first person that is where you
+aim.
 
 ### Third-person controls
 
@@ -186,8 +186,9 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Hold C | Chip instead of breaking whole blocks |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
+| F | Use what is near, as on foot in first person |
 | Tab | Open or close the Game Guide |
-| Space, Left Ctrl, V, F, Esc | As on foot in first person |
+| Space, Left Ctrl, V, Esc | As on foot in first person |
 
 Standing still in fighting mode, a small turn of the mouse turns only your
 character's chest and head toward the reticule. Past 45° the hips turn
@@ -216,7 +217,7 @@ on it as they do on the world, and it casts a shadow of its own shape. Armour an
 because finding better-looking gear is a large part of the game.
 
 The armour you wear ([Fighting](#fighting), Gear) does not show on your
-character yet; the weapon in your hand does. Press M in third person, or while flying, to see the same character in three sets of gear:
+character yet; the weapon in your hand does. Press M in third person to see the same character in three sets of gear:
 a starter tunic and hat, mid-game iron, and end-game ember-forged plate.
 
 ![One voxel character in a starter tunic and hat, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
@@ -272,10 +273,13 @@ The world is made of hexagons of land, 1.25 acres each (see
 Animals live on the land: rabbits, squirrels and deer, frogs by the
 ponds and fish in them, birds on trees, roofs and walls and in flocks
 overhead, and butterflies over the grass. Walk and you can come close;
-sprint and they run, hop or fly off. They are harmless and never in the
+sprint and they run, hop or fly off. At dusk and in the early morning look
+for a hedgehog, which rolls into a ball and peeks out again, and a fox,
+which sits and looks at you. They are harmless and never in the
 way. Start with `-wildlife off` to leave them out, `-wildlife night` to see
-the night's animals (fireflies and owls), or `-screenshot out.png
--wildlife gallery` for a picture of one of each.
+the night's animals (fireflies, owls and hedgehogs), or `-screenshot out.png
+-wildlife gallery` for a picture of one of each (`gallery:fox` for a fox in
+each of its poses).
 
 Press H to show the border of your own land as a low fence of light, and H
 again to hide it. While it shows, a label at the top of the screen says so
@@ -326,10 +330,9 @@ The world is made of cubes and stays that way. Three things make it richer.
 
 ![A chipped wall and chipped ground in sunlight, and a view from a tree top](docs/images/world-chips.png)
 
-Limits for now: you still stand on whole cubes, so you cannot walk into a
-hole smaller than a block. A block with fewer than half of its small cubes
-left is passed through. Chips drop nothing.
-The sun does not move yet.
+You stand on what is left of a chipped block, and can walk into a hole that is
+large enough for your body. Chips drop nothing.
+The sun moves: a day and a night take 20 minutes.
 
 ### Building
 
@@ -433,6 +436,8 @@ change. The game starts in build mode.
 - The fighting bar at the bottom shows three slots: Swing (left mouse),
   Shield Slam (1) and Dodge (Shift), with your health to their left.
   Hold Left Alt and rest the pointer on a slot to read what it does.
+- **Shots go to the reticule,** up and down too, and lean a little towards an
+  enemy close to it.
 - **The Bow:** hold left click to draw an arrow, and let go to shoot it
   far away. A bar under the middle of the screen fills as you draw; a
   quick tap shoots a light arrow, and a full draw a harder, faster one.
@@ -457,7 +462,7 @@ change. The game starts in build mode.
   (support). Weapons (U) shows the shape of each and the quest that gives it.
   Try any of them in the training grounds before you have it.
 - **Mixes.** Two skills that meet make something new: an arrow through a
-  Burning Ground catches fire. There are 17, to do alone or with a friend.
+  Burning Ground catches fire. There are 20, to do alone or with a friend.
 - **The Old Keeper.** The lantern by your health fills in a dungeon. When it
   is full, hold G: a kind old keeper comes to help.
 - **Levels and Twists.** Beating creatures and finishing quests gives XP to you (your Keeper
@@ -488,7 +493,7 @@ change. The game starts in build mode.
   without one: Character counts down. Press I for Inventory to see the gear
   you found, what each piece gives over yours ("+2 Health, +4 Armour"),
   and wear it with one click. Not while fighting.
-- **The Hearth.** Press Tab beside your hearth (it has a signpost), or
+- **The Hearth.** Press F beside your hearth (it has a signpost), or
   Visit Hearth in Inventory (I), or Tab for the Game Guide, then Your land,
   then Hearth. Craft a common piece from materials and ember essence, upgrade
   a common piece to Uncommon, forge an Ember-Forged piece from 10
@@ -540,8 +545,9 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   your land, and straight from the training grounds to your workshop or
   back. The page of the place you are in has **Go home**, which takes you
   back to where you left your land.
-- Beside your hearth, in the training grounds and in your workshop, the
-  **Tab Guide** hint shows above the action bar.
+- In the training grounds and in your workshop the **Tab Guide** hint shows
+  above the action bar. Beside something you can use the hint has the F key
+  instead (**F Hearth**); Tab opens the Guide there too.
 - **My Blocks** shows your 100 own blocks. Choose one and click **Paint
   it** (or click it again) to open the painter; **Make a copy** paints a
   copy in your first empty slot; **Forget** (it asks first) empties the
@@ -566,10 +572,14 @@ game, and it is the way to the other places. Press Tab or Esc, or click
 ### Quests
 
 A quest is a small story with a gold mark that shows the way. Talk to who has
-the mark over them, and do what the line at the side of the screen says. Pip's
+the mark over them, and do what the panel at the right of the screen says. Pip's
 four lessons come first and give you your weapons. Then Pip's stolen hat, a hungry
 Cook and five sleepy giants need help, and most quests give a new weapon.
 
+- All of it shows in one place: at the right, under the small map. The dot key
+  turns the gold trail on the ground off and on.
+- The people of the Keep say their lines aloud. Space goes on. Creatures of the
+  quest wait while you read.
 - Nobody can fail a quest. If you are stuck, a hint comes by itself.
 - Friends may do one together: a step that one of you does counts for all who
   are there and on it.
@@ -664,14 +674,16 @@ there, and nothing else happens there.
 
 1. Press Tab, anywhere.
 2. In the Game Guide, click **Your workshop**, then **Go to your workshop**.
-3. You arrive flying above a stone floor 16 m on each side, looking into
+3. You arrive in the air above a stone floor 16 m on each side, looking into
    the room: your first right click places a block. A thin gold line
    marks the edges of the room you can build in. Lines of sand
-   every 2 m help you measure. Fly with W, A, S and D. Press F to drop
-   into your body, and F again to fly.
+   every 2 m help you measure. Move with W, A, S and D, up with
+   Space and down with Left Shift. Z sets you down on your feet, to walk
+   through what you build. To see it from the air again, go home and come
+   back.
 4. Build as on your land, with every brush, the 1/8 brush too. You can
    build anywhere above the floor, up to 16 m high. The floor and the sand
-   rim outside it cannot be changed. While flying, hold Left Alt to click
+   rim outside it cannot be changed. Hold Left Alt to click
    a block on the build bar.
 5. Press **Ctrl+Z** to undo your last step, and **Ctrl+Y** (or
    Ctrl+Shift+Z) to redo it. One click, or one held drag, is one step.
@@ -751,7 +763,7 @@ click **Load**. It is put back in the workshop where you built it, in
 place of what is there. Over a build, the button asks **Replace your
 build?** first. Change it, then save it again, to the same slot or
 another, with the same name or a new one. It does not load while it would
-be where you are: fly out of the way first.
+be where you are: move out of the way first.
 
 - Blueprints are saved with the world, for each player. They are yours
   alone: they cannot be shared yet.
@@ -769,7 +781,7 @@ The training grounds are a small arena with a target dummy to practise
 on. They are the first place of the game that is not the land.
 
 1. Press Tab, anywhere. The Game Guide opens. (Beside your hearth, where a
-   game starts, the **Tab Guide** hint shows above the action bar.)
+   game starts, the **F Hearth** hint is for the Hearth.)
 2. Click **Training grounds**, then **Go to the training grounds**.
 3. Walk up to the dummy and hit it. Its health shows above it, and each
    hit shows the health it took.
@@ -786,7 +798,7 @@ on. They are the first place of the game that is not the land.
 - `-grounds` starts a game and goes to the grounds as soon as the land is
   drawn.
 - **Sparring:** a gold ring is drawn on the sand round the dummy. Inside
-  it, the hint says **Tab Spar**. Tab opens the Game Guide at
+  it, the hint says **F Spar**. F opens the Game Guide at
   **Sparring**, and its **Ready to spar?** button opens "Ready to spar?". Sparring
   needs a server that runs it; see "How to try Sparring" in
   [Playtesting](docs/playtest.md).
@@ -818,7 +830,8 @@ Start at the [documentation index](docs/README.md).
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The fonts and libraries in the programs have their
+own licences: see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 
 Emberkeep is an original game. It borrows genre ideas from voxel sandbox games
 and dungeon RPGs, and uses none of their names, characters, art, or text.

@@ -9,7 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/questprop"
 )
 
-// What the Tab key does with a quest's things besides taking and using them
+// What F, the action key, does with a quest's things besides taking and using them
 // once (#467; docs/quests.md, "The key"): turning a thing in hand until it
 // fits, turning a mirror and holding on while the key is down, and trying a
 // wrong one. The server decides what counts.
@@ -19,7 +19,7 @@ const (
 	turnSlow = 0.3 // near a star, or the next mirror
 	turnNear = 0.25
 	keyEvery = 0.1  // how often a held key is told to the server, in seconds
-	keyAfter = 0.8  // a press so soon after the last one of a thing that wants many opens no Guide
+	keyAfter = 0.8  // a press so soon after the last one of a thing that wants many finds nothing else to use
 	fitReach = 5.0  // how near its place a thing in hand can be turned
 	putReach = 2.5  // how near a wrong place it can be tried
 	tapWorth = 0.12 // radians a tap turns a mirror
@@ -155,7 +155,7 @@ func (g *game) wantsMany(r proto.Request) bool {
 }
 
 // pressedQuest notes a press, and says whether one that finds nothing is only
-// the last of many: it must not open the Guide.
+// the last of many: it must not use something else that is near.
 func (g *game) pressedQuest(h questHere, ok bool) (late bool) {
 	k := &g.quests.keyed
 	if ok {
@@ -163,13 +163,17 @@ func (g *game) pressedQuest(h questHere, ok bool) (late bool) {
 			if g.wantsMany(r) {
 				k.last = g.quests.age
 			}
+			if a, turn := r.(proto.PropAct); turn && a.Act == proto.PropTurn {
+				// The press is one turn, and a held key goes on from there.
+				k.turns, k.thing, k.yaw, k.told = true, questThing{a.Quest, a.Prop, a.Spot}, a.Turn, g.quests.age
+			}
 		}
 		return false
 	}
 	return k.last > 0 && g.quests.age-k.last <= keyAfter
 }
 
-// holdQuestKey is the Tab key held down for dt seconds more: a mirror turns
+// holdQuestKey is F held down for dt seconds more: a mirror turns
 // on, and a thing that wants the key held feels it.
 func (g *game) holdQuestKey(down bool, dt float64) {
 	q := &g.quests

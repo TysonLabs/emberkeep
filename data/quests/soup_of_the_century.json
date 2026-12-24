@@ -37,7 +37,7 @@
       {"who": "cook", "text": "If you are sad, have soup. If you have too much soup, get a bigger bowl.", "more": true}
     ]},
     {"id": "be_boring", "lines": [
-      {"who": "pip", "text": "It runs when you chase it. Try being boring."}
+      {"who": "pip", "text": "It runs when you chase it. Try being boring, and think about gravel."}
     ]},
     {"id": "onion", "lines": [
       {"who": "onion", "text": "Everybody cries when they meet me!"}
@@ -77,7 +77,7 @@
       {"who": "pip", "text": "I am not sad. I am just leaking."}
     ]},
     {"id": "allergic", "lines": [
-      {"who": "pip", "text": "It is allergic to itself. That must be very hard."}
+      {"who": "pip", "text": "It is allergic to itself. It has tried leaving the room, and it came too."}
     ]},
     {"id": "in_you_go", "lines": [
       {"who": "cook", "text": "In you go, my darlings! Mind the deep end, there is a potato."}

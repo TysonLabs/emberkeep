@@ -94,8 +94,7 @@ func (s *Server) hangOut(f *shot, l combat.WashingLine, when float64) {
 	if len(f.hit) == 0 || long < 1 {
 		return // nothing to hang out
 	}
-	at := [3]float64{f.from[0], f.from[1] - shotRise, f.from[2]}
-	area := combat.Area{Form: combat.Strip, At: at, Length: long, Width: lineWide, Facing: math.Atan2(f.dir[2], f.dir[0])}
+	area := combat.Area{Form: combat.Strip, At: s.underFlight(f), Length: long, Width: lineWide, Facing: math.Atan2(f.dir[2], f.dir[0])}
 	s.showArea(f.in, f.by, f.family, f.n, twistLook(f.skill), area, when, when+l.Seconds)
 	for _, t := range f.hit {
 		if !s.has(t) || !s.mayHurt(f.by, t, when) {
@@ -115,9 +114,9 @@ func (s *Server) hangOut(f *shot, l combat.WashingLine, when float64) {
 func (s *Server) putInStock(f *shot, o combat.BackInStock, when float64) {
 	d := f.gone - boltBack
 	if n := len(f.hit); n > 0 {
-		d = min(d, flat(f.from, f.hit[n-1].pos)+o.Past)
+		d = min(d, dist3(f.from, chest(f.hit[n-1].pos))+o.Past)
 	}
-	at := [3]float64{f.from[0] + f.dir[0]*d, f.from[1] + f.dir[1]*d - shotRise, f.from[2] + f.dir[2]*d}
+	at := s.groundUnder(f.in, along(f.from, f.dir, max(0, d)), fallsFar) // where a body can get it
 	s.leavePickup(f.by, f.skill, f.family, f.n, at, when, o.Seconds, func(q *player) bool { return q == f.by }, func(*player) {})
 }
 
@@ -143,7 +142,7 @@ func (s *Server) pegDown(f *shot, l combat.LacePegs, when float64) {
 	}
 	var near []*thing
 	for _, t := range s.things {
-		if t != f.on && t.brain != nil && s.mayHurt(f.by, t, when) && flat(t.pos, f.pos) <= l.Reach+t.girth {
+		if t != f.on && t.brain != nil && s.mayHurt(f.by, t, when) && offBody(f.pos, t) <= l.Reach+t.girth {
 			if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, chest(t.pos)); !blocked {
 				near = append(near, t)
 			}
@@ -213,15 +212,12 @@ func (s *Server) letWindUpGo(p *player, b blow) {
 	}
 	b.skill = w.Shoots(b.skill, clicks)
 	b.lands = s.now + windUpLate
-	in, turned := p.in, b.turn > 0
+	in := p.in
 	s.parts.dues = append(s.parts.dues, due{by: p, at: b.lands, do: func() {
 		if p.in != in || p.down || !p.fighting {
 			return
 		}
-		if turned {
-			b.yaw = p.aim // they turned while they wound
-		}
-		s.fire(p, b)
+		s.fire(p, p.aimsNow(b)) // they may have turned while they wound
 	}})
 }
 
@@ -307,7 +303,7 @@ func (s *Server) kickBlow(p *player, b blow) bool {
 			s.mixed(m, b.cast(p), g, g.at, b.lands)
 			s.asMix(m, func() { s.showArea(p.in, p, b.family, b.n, twistLook(k), area, b.lands, b.lands+mixShown) })
 			for _, t := range slices.Clone(s.things) {
-				if s.mayHurt(p, t, b.lands) && area.Inside(t.pos, t.girth) {
+				if s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) {
 					s.toss(t, m.Kick.Toss, b.lands)
 				}
 			}

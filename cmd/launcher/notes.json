@@ -1,142 +1,37 @@
 [
   {
-    "version": "2.5.0",
-    "date": "2027-01-02",
-    "title": "Who is under the mountain?",
-    "new": [
-      "Eight new quests, and the end of the big story! Who took the blankets? Who took the fire? You will find out.",
-      "The Giant Child wants to visit you. Build a house with a door, a light and a bed, and it comes in and touches the ceiling.",
-      "Put flowers by your window. The Gardener comes to judge them, with a very big nose.",
-      "Build a chair for a giant! The Captain has not sat down for three hundred years.",
-      "Follow a red thread down the well. A ball of wool rolls ahead of you and grows and grows.",
-      "Climb over the roofs of the Keep at dusk. Bounce on the washing! They are a giant's pants.",
-      "Help the giants find a lost song, one line each. Then something far below hums back.",
-      "Tiptoe past somebody very big, who is asleep. Shh!",
-      "Come to the feast! Everyone you helped is there, and every quest you did has something on the little tables.",
-      "Win a blanket cape, giant flowers to build with, a trophy stand, and your very own chair in the Great Hall."
-    ],
-    "better": [
-      "Every weapon is as good as the others now, so pick the one you like best.",
-      "The story takes a bit longer to make you strong. Dungeons are the quick way up!",
-      "Lots of words are easier to read."
-    ],
-    "fixed": [
-      "Lots of little fixes."
-    ],
-    "grown_ups": "For grown-ups: 2.5.0 is protocol 31, so update both the game and the server. Worlds from 2.0 on open and carry forward. The last eight quests can be played alone or with up to three friends, and a friend may leave, or the game may be closed, at any step. Three of them look at what a player builds on their own land. The check is kind: a mud hut passes, and nothing is taken or changed. Nobody can fail, nobody is hurt and there is no fight in any of the eight. Quests give about a quarter of the experience they gave before; whoever has levels already keeps them. All 25 quests take a new reader about three and a half hours, by our guess."
-  },
-  {
-    "version": "2.4.0",
-    "date": "2026-12-31",
-    "title": "The giants wake up!",
-    "new": [
-      "Five sleepy giants need your help! Light a cold brazier in the Keep and see who wakes up.",
-      "The Librarian's books have flown away. Catch them, put them by their pictures and get the Frost Staff.",
-      "The Smith needs a spoon. A very big spoon! Light the furnaces, hit the anvil and get the Great Axe.",
-      "Drum for the Captain! With every beat one more monster comes to march with you. Watch them bow. The War Drum is yours after that.",
-      "Play hide and seek with the Giant Child, and make a sling out of a sock.",
-      "Climb the Spire, pull a sock off the great bell and ring its song. Then you get the Warding Bell.",
-      "Six very odd jobs, too! A house goes boo! Find out who is haunting whom, and get two little daggers.",
-      "Help a carrot, an onion and a pepper into the biggest pot of soup in the world. Mind the pepper: it sneezes!",
-      "Somebody lives in a giant boot. Find the family a new home, then hop home in the boot.",
-      "Turn a mirror and draw a keeper, a spoon and a dragon in the stars.",
-      "Fit the last brick, and make a stone giant blink. You may have to dance.",
-      "Seven new mixes for the new weapons. Can you go bowling with a stone pillar?"
-    ],
-    "better": [
-      "Gold marks and lit pipes show you the way, so you do not have to read to know where to go.",
-      "When somebody new sits down at the big table, you see them come.",
-      "Things you look for in a quest are easier to see in the dark."
-    ],
-    "fixed": [
-      "When two friends pull a lever at the same time, the door stays open.",
-      "Lots of little fixes."
-    ],
-    "grown_ups": "For grown-ups: 2.4.0 is protocol 30, so update both the game and the server. Worlds from 2.0 on open and carry forward. The five giants' quests and the six Odd Jobs, of ten to twenty minutes each, can be played alone or with up to three friends. Pip offers each Odd Job when a keeper is ready, and a gold mark shows the way at every step, so a child who does not read yet can follow it. A friend may leave, or the game may be closed, at any step: it goes on from there. Nobody can fail a quest. Each quest gives a new weapon that can be used at once."
-  },
-  {
-    "version": "2.3.0",
-    "date": "2026-12-28",
-    "title": "Better together!",
-    "new": [
-      "Mix your skills with a friend! Shoot an arrow through a friend's fire and see what happens. There are ten mixes to find.",
-      "Look in the Codex for riddles. Each one is a clue to a secret mix or a silly dance.",
-      "Play well together and a lantern fills with light. When it is full, hold G. The Old Keeper comes, as tall as a tower, and he is on your side!",
-      "Echoes! Dodge a monster's move three times and win, and you can copy it. Press Y to bounce like a sprout or roll like a puppy.",
-      "Do an Echo next to your friends, and they can join in. Ten Granny Hugs at once? Yes, please."
-    ],
-    "better": [
-      "In Pip's last lesson you call the Old Keeper with the lantern, just as in a real fight.",
-      "Every mix, every Echo and the Old Keeper have their own sounds."
-    ],
-    "fixed": [
-      "Lots of little fixes."
-    ],
-    "grown_ups": "For grown-ups: 2.3.0 is protocol 29, the same as 2.2.0, but please update both the game and the server, so that everybody sees the mixes. Worlds from 2.0 on open and carry forward. Mixes, Echoes and the Old Keeper are extras: a child who plays alone can find them all in the training grounds and in dungeons, and nothing in the game needs them. Echoes are only for fun and give no power. Nobody is told who was late or who missed."
-  },
-  {
-    "version": "2.2.0",
-    "date": "2026-12-26",
-    "title": "Pip has a job for you!",
-    "new": [
-      "Meet Pip, a very small spark who knows everything. Pip teaches new keepers with sword, bow, fire staff and ember censer.",
-      "There are quests now! Follow the gold mark, talk to new friends and see what they give you.",
-      "The Gardener has some very polite weeds. Help them, and you get the Herb Satchel, with a teapot, a stinky jar and a giant flower.",
-      "Twists! When your weapon levels up, pick one of two ways to change a skill. Make your arrows fly home, or make your fire go POP.",
-      "Charms do funny things. Press O to say boo, hum a song or blow a whistle."
-    ],
-    "better": [
-      "Every Twist has its own look and its own sounds.",
-      "Quests have sounds too. Listen for the happy one when you finish a step."
-    ],
-    "fixed": [
-      "Lots of little fixes."
-    ],
-    "grown_ups": "For grown-ups: 2.2.0 is protocol 29, so update both the game and the server. It does not play with 2.0.0 or 2.1.0. Worlds from 2.0 and 2.1 open and carry forward: every keeper, weapon and build stays. Older versions cannot open a world again once 2.2.0 has saved it. Perks from before are now Twists, and each old perk gives a free new pick."
-  },
-  {
-    "version": "2.1.0",
-    "date": "2026-12-25",
-    "title": "The world makes a sound!",
-    "new": [
-      "Listen! Birds sing, water splashes, fires crackle and your boots sound different on grass, wood and stone.",
-      "There is music, for quiet walks and for big fights.",
-      "Every monster has its own noises. Listen for the sound it makes just before it strikes, then dodge!",
-      "The great bell of the Keep rings at sunrise and at sunset. Can you hear it from your home?",
-      "Every skill of all four weapons has its own move and its own bright effect."
-    ],
-    "better": [
-      "Raise Shield keeps your shield up for as long as it protects you.",
-      "A clean dodge has its own happy sound."
-    ],
-    "fixed": [
-      "Lots of little fixes."
-    ],
-    "grown_ups": "For grown-ups: turn the sound down or off in Settings, Sound. There is a slider for effects, for music and for the sounds of places. Voices come later. 2.1.0 is protocol 28, the same as 2.0.0, so the two can play together and your worlds open as before."
-  },
-  {
-    "version": "2.0.0",
+    "version": "2.6.0",
     "date": "2026-12-24",
-    "title": "A world full of little things!",
+    "title": "A whole new world!",
     "new": [
-      "Look closely! The whole world is now made of tiny pieces: doors with handles, flower boxes, market stalls, moss and mushrooms.",
-      "Walk round the Hearthyard and peek at the houses. Somebody lives in each one!",
-      "Decorate your home! Press X, open Small Things and pick a lantern, a sign, a barrel or a chair. There are more than 100.",
-      "Paint your blocks. Hold N and right click to change what a wall is made of.",
-      "Mix wood, brick and stone in one block with the small brushes.",
-      "Your hearth is a real home now, with a cooking pot, cushions, mugs and a wood pile."
+      "Grown-ups first: worlds from 1.0 do not open in 2.6. We are sorry! Everyone starts a new world. Your old one is not deleted: it stays safe on your computer. How to begin is at the end of this page.",
+      "Look closely! The world is full of little things now, some only 3 cm big: door handles, flower boxes, moss and mushrooms.",
+      "Decorate your home. Press X, open Small Things and pick a lantern, a sign or a chair. There are more than 100!",
+      "Listen! Birds sing, water splashes and monsters grumble. There is music too.",
+      "The giants of the Keep talk out loud, each in their own voice.",
+      "Meet Pip, a very small spark who talks all the time. Pip has nearly 300 jokes!",
+      "Pip's lessons teach you to fight, and give you your first weapons.",
+      "Go on 25 quests! Wake sleepy giants, chase flying books, and cook the biggest soup in the world.",
+      "A dragon took the fire. But why? Follow the clues under the mountain. Tiptoe. Shh!",
+      "Get twelve new weapons from quests: an axe that is really a spoon, a drum, a sling made from a sock, and more.",
+      "Twists! When your weapon grows, pick one of two ways to change a skill.",
+      "Mix two skills and see what happens. Shoot an arrow through a fire! There are 20 mixes to find.",
+      "Fill your lantern in a dungeon, then hold G. The kind Old Keeper comes to help, as tall as a tower.",
+      "Learn silly moves from the monsters. Press Y to hop like a sprout.",
+      "Look for a hedgehog and a fox at dusk and early in the morning. The hedgehog rolls into a ball!"
     ],
     "better": [
-      "Oops? Press Ctrl+Z to undo on your own land too.",
-      "The first giant has a kind new face.",
-      "The Keep is warmer and brighter inside, by day and by night.",
-      "New Detail setting, from Off to Ultra. If the game feels slow, pick Low."
+      "Press F to do things: talk, open, take. Press Tab for the Game Guide. Press Space to go on in a talk.",
+      "Your quest is always in one place: on the right, under the small map. Follow the gold trail on the ground!",
+      "Shots go where you point, up and down too.",
+      "The shape of a skill lies on the ground, over hills and steps.",
+      "Monsters in a quest wait while you read.",
+      "Oops? Ctrl+Z takes back what you built on your land."
     ],
     "fixed": [
-      "Walking under the Keep's tall banners no longer makes everything dark.",
       "Lots of little fixes."
     ],
-    "grown_ups": "For grown-ups: 2.0.0 is protocol 28, so update both the game and the server. Please tell your children first: 1.0 worlds cannot be opened in 2.0.0, so everyone starts a new world, and builds, gear and levels start again. We said in 1.0 that worlds would carry forward. Building in fine detail changed how the world is made, and we could not keep that promise this time. Your old world files are left as they are, and 1.0.0 still opens them. Worlds you start in 2.0.0 are made to carry forward."
+    "grown_ups": "For grown-ups: we said in 1.0 that worlds would carry forward. The new, finer world changed how land is saved, and we could not keep that promise. We are sorry. Builds, blueprints, painted blocks, levels and gear start again, so please tell your children before they play. To begin, open Worlds in this launcher, press New world, give it a name and press PLAY. Update every game and every server: 2.6.0 is protocol 32 and does not play with 1.0.0. This launcher updates itself and the game; a server program that you run by hand is updated by hand. A new keeper gets the four first weapons from Pip's short lessons, or all at once with \"I know all this!\". Nobody can fail a quest, and all of them can be played alone or with friends. F was the key for flying; it now uses what is near. If the game feels slow, choose Low for Detail in Settings. Sounds, voices and music each have a slider in Settings, Sound."
   },
   {
     "version": "1.0.0",
@@ -167,7 +62,7 @@
       "Joining a game sends less, so the land loads faster.",
       "Lots of little fixes."
     ],
-    "grown_ups": "For grown-ups: 1.0.0 is protocol 27 and does not play with 0.8.x players or servers, so update both the game and the server. 0.8.x worlds cannot be opened, because the world got bigger: start a new world. From 1.0 on, saved worlds carry forward to later versions; on an upgrade the server keeps a copy of the old file (world.emberkeep.bak-formN)."
+    "grown_ups": "For grown-ups: 1.0.0 is protocol 27 and does not play with 0.8.x players or servers, so update both the game and the server. 0.8.x worlds cannot be opened, because the world got bigger: start a new world. We said here that saved worlds carry forward from 1.0 on. That did not hold for 2.6.0: see its notes. On an upgrade the server keeps a copy of the old file (world.emberkeep.bak-formN)."
   },
   {
     "version": "0.8.6",

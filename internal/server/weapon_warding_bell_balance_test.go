@@ -128,11 +128,11 @@ func (s *twistRing) bellScore(how twistFight, seed int, play bellPlay) (harm, he
 				if !(k.Spot != nil && k.Spot.Friendly()) {
 					point = near.pos
 				}
-				s.Handle(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
+				s.robotStrikes(p.number, proto.Strike{Skill: n, Yaw: yaw, Point: point})
 				ready[n] = s.now + k.Wait + 0.5
 				busy = s.now + k.Act.Length()/kidPace
 			case n == 0:
-				s.Handle(p.number, proto.Strike{Yaw: yaw})
+				s.robotStrikes(p.number, proto.Strike{Yaw: yaw})
 				busy = s.now + w.Basic.Act.Length()/kidPace
 			}
 		}

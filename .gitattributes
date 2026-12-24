@@ -5,3 +5,7 @@
 
 # Saved worlds (internal/server/testdata/saves) are gzip: never touch their bytes.
 *.emberkeep binary
+
+# The recorded lines and the voices they are copied from.
+*.mp3 binary
+*.wav binary

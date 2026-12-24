@@ -28,6 +28,7 @@ import (
 //	audio_events.go    what the server says, and what the player asks of it
 //	audio_places.go    zones, walls, fires and water, the Keep, animals
 //	audio_menus.go     the menus and the settings
+//	audio_voices.go    the spoken lines of the talks
 
 // sounder is what the director plays on: a soundstage.Stage, or a test's
 // list of what it was told.
@@ -35,6 +36,8 @@ type sounder interface {
 	audio.Cues
 	Has(event string) bool
 	Loop(key, event string, pos [3]float64, gain float64)
+	Speak(who, id string, pos [3]float64) (h audio.Handle, seconds float64)
+	Fetch(who, id string)
 	Frame(dt float64, sc soundstage.Scene)
 	Clear(over float64)
 }
@@ -74,6 +77,7 @@ type director struct {
 
 	together togetherHeard // audio_together.go
 	laters   laterHeard    // audio_later.go
+	voice    voiceHeard    // audio_voices.go
 }
 
 // startSound opens the loudspeaker and gives the director of a game that is
@@ -119,7 +123,7 @@ func (d *director) forget() {
 	// notes still queued in the old world, and wait until the keeper leaves
 	// before either of the new world's proximity sounds may begin.
 	d.lasting = lastingHeard{bell: true, wind: true}
-	d.parts, d.together, d.laters = partsHeard{}, togetherHeard{}, laterHeard{}
+	d.parts, d.together, d.laters, d.voice = partsHeard{}, togetherHeard{}, laterHeard{}, voiceHeard{}
 }
 
 // frame is one frame of sound. shots are the shots and circles as drawn,
@@ -139,6 +143,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	d.menuSounds(g, sc)
 	if !ready || g.busy() {
 		d.built, d.cells = "", nil
+		d.hush()
 		mood := "menu" // the theme, while the land is read
 		if ready {
 			mood = "calm" // on the way to another world: with no zone, nothing
@@ -151,6 +156,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 		d.was = now
 	}
 	d.ears = d.head(g)
+	d.voiceSounds(g, dt)
 	d.bodySounds(g, dt)
 	d.beastSounds(g, now, dt)
 	d.showSounds(g, shots)

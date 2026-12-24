@@ -80,7 +80,7 @@
         "line": "You leave a star behind. Somebody will touch it!",
         "change": {"move": {"trap": {"harm": 15, "radius_blocks": 0.8, "seconds": 8}}}},
         {"id": "take_my_hand", "skill": "blink", "name": "Take My Hand",
-        "line": "A friend beside you can press Tab and come too!",
+        "line": "A friend beside you can press F and come too!",
         "change": {"own": {"take_hand": {"reach_blocks": 2, "seconds": 3}}}}
       ],
       [

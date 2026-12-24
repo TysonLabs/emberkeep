@@ -10,10 +10,14 @@ import (
 type state uint8
 
 const (
-	idle    state = iota // grazing, perched or resting
-	going                // going somewhere at its own pace
-	fleeing              // getting away from a keeper
-	flying               // a bird in the air
+	idle     state = iota // grazing, perched or resting
+	going                 // going somewhere at its own pace
+	fleeing               // getting away from a keeper
+	flying                // a bird in the air
+	curled                // rolled up, waiting
+	sitting               // on its haunches, looking about
+	pouncing              // creeping up on nothing, leaping, and looking for it
+	sniffing              // its nose along the ground
 )
 
 // Animal is one animal. The drawing reads its place, its heading and the
@@ -31,6 +35,12 @@ type Animal struct {
 	// front legs forwards and the back legs back, Wings lifts both wings,
 	// Tail sways it to one side and Head dips it.
 	Legs, Wings, Tail, Head float64
+	// How far it is in each pose, from 0 to 1 (pose.go): rolled up,
+	// sitting, and creeping low. Look turns its head to one side: above 0
+	// is to its right.
+	Curl, Sit, Low, Look float64
+	// Size is 1 for a grown animal, and less for a young one.
+	Size float64
 	// Shine is how brightly it glows, from 0 to 1, for a kind that glows.
 	Shine float64
 	// Clock is its own time in seconds, for its animation.
@@ -52,11 +62,14 @@ type Animal struct {
 	hears  bool       // it listens to a hum (listen.go), at to
 	to     [3]float64
 	check  float64 // seconds until a perched bird looks at its perch again
+	lead   *Animal // in a row: the one it follows
+	haste  float64 // from 0 to 1, how much it is running for it: its tail
+	trust  float64 // seconds it goes on, though a keeper stands by
 }
 
 // newAnimal places an animal of a kind in a column.
 func newAnimal(k *Kind, index int, c Column, x, z int, seed uint64) *Animal {
-	a := &Animal{Kind: k, KindIndex: index, rng: rnd{seed}}
+	a := &Animal{Kind: k, KindIndex: index, Size: 1, rng: rnd{seed}}
 	a.Tint = a.rng.intn(len(k.Tints))
 	a.Pos = [3]float64{float64(x) + a.rng.in(0.25, 0.75), float64(c.Ground), float64(z) + a.rng.in(0.25, 0.75)}
 	a.Yaw = a.rng.in(0, 2*math.Pi)
@@ -136,12 +149,20 @@ const hopTime, hopHeight = 0.34, 0.35
 // flees.
 func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 	kind := a.Kind
-	if a.frightened(k, running) && a.st != fleeing {
-		a.st = fleeing
-		a.Yaw = a.away(k)
+	a.trust = math.Max(0, a.trust-dt)
+	if a.st != fleeing && a.st != curled && (running || a.trust == 0) && a.frightened(k, running) {
+		if kind.Fright == CurlUp {
+			a.curlUp()
+		} else {
+			a.st = fleeing
+			a.Yaw = a.away(k)
+		}
 	}
-	speed := 0.0
+	speed := a.follow(dt)
+	var p posture
 	switch a.st {
+	case curled, sitting, pouncing, sniffing:
+		p = a.act(land, k, running, dt)
 	case idle:
 		a.timer -= dt
 		// Grazing: the head goes down and up now and then.
@@ -154,8 +175,12 @@ func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 		}
 	case going:
 		dx, dz := a.target[0]-a.Pos[0], a.target[2]-a.Pos[2]
+		if speed > 0 {
+			break // it follows another
+		}
 		if math.Hypot(dx, dz) < 0.3 {
 			a.rest()
+			a.pickHabit(land)
 			break
 		}
 		a.Yaw = turnTo(a.Yaw, math.Atan2(dz, dx), 6*dt)
@@ -165,6 +190,9 @@ func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 		if math.Hypot(a.Pos[0]-k.Pos[0], a.Pos[2]-k.Pos[2]) > far {
 			a.home = [2]float64{a.Pos[0], a.Pos[2]}
 			a.rest()
+			if kind.habit(Sit) {
+				a.sitDown() // and looks back at who that was
+			}
 			break
 		}
 		a.Yaw = turnTo(a.Yaw, a.away(k), 3*dt)
@@ -176,7 +204,7 @@ func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 	if a.Gone {
 		return
 	}
-	a.Head *= boolTo(a.st == idle)
+	a.Head *= boolTo(a.st == idle || a.st >= curled)
 	if kind.Move == Hop {
 		// A hop, once started, is finished, so it never stops in the air.
 		if speed > 0 || a.hop > 0 {
@@ -192,17 +220,25 @@ func (a *Animal) walk(land Terrain, k Keeper, running bool, dt float64) {
 		a.Legs = 0.6 * math.Sin(2*math.Pi*a.hop)
 		a.Pitch = -0.25 * math.Cos(math.Pi*a.hop) * boolTo(a.hop > 0)
 	} else {
-		a.lift = 0
+		a.lift = p.lift
 		gait := speed / 0.9 * 2 * math.Pi // a stride of about 0.9 blocks
 		a.hop += gait * dt / (2 * math.Pi)
 		a.Legs = 0.55 * math.Sin(2*math.Pi*a.hop) * math.Min(1, speed/math.Max(kind.SpeedBlocksS, 0.1))
 	}
 	a.Tail = 0.3 * math.Sin(a.Clock*3)
+	a.ease(p, dt)
 	want := a.ground + a.lift
 	a.Pos[1] += (want - a.Pos[1]) * math.Min(1, dt*14)
 	if math.Abs(want-a.Pos[1]) < 0.02 {
 		a.Pos[1] = want
 	}
+}
+
+// mayStand says whether the animal may step into a column from height y. One
+// that keeps its own hours goes on natural ground only, never on what
+// somebody built.
+func (a *Animal) mayStand(c Column, y float64) bool {
+	return walkable(c, y) && (a.Kind.When != ByHours || natural(c.Surface))
 }
 
 // step moves a ground animal forwards by d blocks, if the ground lets it.
@@ -221,7 +257,7 @@ func (a *Animal) step(land Terrain, d float64) {
 				a.Gone = true // a frog dives into the pond
 				return
 			}
-			if !walkable(c, a.ground) || !land.allowed(cx, cz) {
+			if !a.mayStand(c, a.ground) || !land.allowed(cx, cz) {
 				// Blocked: turn and try another way.
 				if a.rng.float() < 0.5 {
 					a.Yaw += math.Pi / 2

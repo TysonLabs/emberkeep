@@ -119,7 +119,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 	sp, area := g.skill.Spot, g.area()
 	if sp.Haste != nil || sp.Hide > 0 {
 		for _, o := range s.players {
-			if !o.here || o.in != g.in || o.down || !area.Inside(o.pos, physics.HalfWidth) {
+			if !o.here || o.in != g.in || o.down || !s.inside(o.in, area, o.pos, physics.HalfWidth) {
 				continue
 			}
 			if sp.Haste != nil {
@@ -137,7 +137,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 		return
 	}
 	for _, t := range s.things {
-		if t.in != g.in || t.brain == nil && sp.Sleep == nil || !s.mayHurt(g.by, t, at) || !area.Inside(t.pos, t.girth) {
+		if t.in != g.in || t.brain == nil && sp.Sleep == nil || !s.mayHurt(g.by, t, at) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
 		if sp.Push > 0 {
@@ -190,12 +190,14 @@ func (p *player) hasteOf(at float64) float64 {
 
 // sees says whether the creatures of a run may pick a player: up in it,
 // and not hidden in smoke.
-func (s *Server) sees(r *run, p *player) bool { return r.up(p) && s.now >= p.parts.hiddenUntil }
+func (s *Server) sees(r *run, p *player) bool {
+	return r.up(p) && s.now >= p.parts.hiddenUntil && !s.inPeace(r, p)
+}
 
 // hushed says whether a creature stands in a spot where no enemy throws.
 func (s *Server) hushed(t *thing) bool {
 	for _, g := range s.spots {
-		if g.in == t.in && g.skill.Spot.NoThrow && s.now >= g.from && s.now <= g.until && g.area().Inside(t.pos, t.girth) {
+		if g.in == t.in && g.skill.Spot.NoThrow && s.now >= g.from && s.now <= g.until && s.inside(t.in, g.area(), t.pos, t.girth) {
 			return true
 		}
 	}

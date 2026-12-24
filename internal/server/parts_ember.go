@@ -91,13 +91,15 @@ func (s *Server) split(f *shot, when float64) {
 	if sp == nil {
 		return
 	}
-	from := f.pos // a little back from the wall it may have hit
-	for i := range from {
-		from[i] -= f.dir[i] * 0.1
+	from := along(f.pos, f.dir, -0.1) // a little back from the wall it may have hit
+	if low := f.ground(s, combat.Tall)[1] + shotRise; from[1] < low {
+		if up := [3]float64{from[0], low, from[2]}; s.clear(f.in, from, up) {
+			from = up // off the ground it burst on, to where shots fly
+		}
 	}
 	var near []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(f.by, t, when) || flat(t.pos, from) > sp.Reach+t.girth {
+		if !s.mayHurt(f.by, t, when) || offBody(from, t) > sp.Reach+t.girth {
 			continue
 		}
 		if _, _, blocked := solidBetween(s.blocksOf(f.in), from, chest(t.pos)); !blocked {
@@ -111,7 +113,7 @@ func (s *Server) split(f *shot, when float64) {
 			}
 			return -1
 		}
-		return cmp.Compare(flat(a.pos, from), flat(b.pos, from))
+		return cmp.Compare(offBody(from, a), offBody(from, b))
 	})
 	k := *f.skill
 	k.Harm = sp.Harm
@@ -155,15 +157,19 @@ func (f *shot) farthest() float64 {
 }
 
 // rollOn starts a ball that rolls on from where a shot landed (combat.Rolls),
-// and says whether there was room for one.
+// and says whether there was ground and room for one.
 func (s *Server) rollOn(f *shot, when float64) bool {
 	r := f.skill.Shot.Rolls
-	along := math.Hypot(f.dir[0], f.dir[2])
-	if r == nil || along < 1e-9 {
+	level := math.Hypot(f.dir[0], f.dir[2])
+	if r == nil || level < 1e-9 {
 		return false
 	}
-	b := &ball{shot: f, in: f.in, at: [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}, dir: [3]float64{f.dir[0] / along, 0, f.dir[2] / along}, start: when, far: r.Blocks}
-	if _, share, blocked := solidBetween(s.blocksOf(f.in), f.pos, [3]float64{f.pos[0] + b.dir[0]*b.far, f.pos[1], f.pos[2] + b.dir[2]*b.far}); blocked {
+	at := f.ground(s, combat.Tall)
+	if _, _, floor := solidBetween(s.blocksOf(f.in), along(at, [3]float64{0, 1, 0}, shotOff), along(at, [3]float64{0, -1, 0}, shotOff)); !floor {
+		return false // up in the air
+	}
+	b := &ball{shot: f, in: f.in, at: at, dir: [3]float64{f.dir[0] / level, 0, f.dir[2] / level}, start: when, far: r.Blocks}
+	if _, share, blocked := solidBetween(s.blocksOf(f.in), chest(at), along(chest(at), b.dir, b.far)); blocked {
 		b.far *= share
 	}
 	if b.far < rollLeast {
@@ -191,7 +197,7 @@ func (s *Server) rollBall(b *ball) bool {
 		when := b.start + b.was/r.Speed
 		area := combat.Area{Form: combat.Circle, At: centre, Radius: r.Wide(b.was/r.Blocks) / 2}
 		for _, t := range s.things {
-			if t.in != b.in || slices.Contains(b.hit, t) || !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
+			if t.in != b.in || slices.Contains(b.hit, t) || !s.mayHurt(f.by, t, when) || !s.inside(t.in, area, t.pos, t.girth) {
 				continue
 			}
 			b.hit = append(b.hit, t)
@@ -228,6 +234,7 @@ func (s *Server) rollBall(b *ball) bool {
 	}
 	if over {
 		f.pos = [3]float64{b.at[0] + b.dir[0]*b.far, b.at[1] + shotRise, b.at[2] + b.dir[2]*b.far}
+		f.on = nil // it has rolled away from what it hit
 		s.blast(f, b.start+b.far/r.Speed, b.hit)
 	}
 	return !over
@@ -310,7 +317,7 @@ func (s *Server) passOn(g *spot) {
 	}
 	reach := combat.Area{Form: combat.Circle, At: g.at, Radius: d.Reach}
 	hurt := func(o *player) bool {
-		return o.here && o.in == g.in && !o.down && o.health < o.most() && reach.Inside(o.pos, physics.HalfWidth)
+		return o.here && o.in == g.in && !o.down && o.health < o.most() && s.inside(o.in, reach, o.pos, physics.HalfWidth)
 	}
 	var to *player
 	share := func(o *player) float64 { return float64(o.health) / float64(o.most()) }
@@ -358,12 +365,12 @@ func (s *Server) holdEmber(o *ember) bool {
 		return false // the games know when
 	}
 	near := combat.Area{Form: combat.Circle, At: o.said.Pos, Radius: o.def.Reach}
-	if !near.Inside(o.by.pos, 0) || o.by.in != o.in {
+	if !s.inside(o.by.in, near, o.by.pos, 0) || o.by.in != o.in {
 		o.apart = true
 	}
 	var to *player
 	for _, p := range s.players {
-		if p.here && p.in == o.in && !p.down && 2*(p.most()-p.health) >= o.def.Heal && near.Inside(p.pos, 0) && (p != o.by || o.apart) &&
+		if p.here && p.in == o.in && !p.down && 2*(p.most()-p.health) >= o.def.Heal && s.inside(p.in, near, p.pos, 0) && (p != o.by || o.apart) &&
 			(to == nil || flat(p.pos, o.said.Pos) < flat(to.pos, o.said.Pos)) {
 			to = p
 		}
@@ -399,7 +406,7 @@ func (s *Server) wardUsed(p *player, at float64) {
 	area := combat.Area{Form: combat.Circle, At: p.pos, Radius: k.def.Pop.Radius}
 	s.showArea(p.in, k.by, k.family, k.n, k.look, area, at, at+popShown)
 	for _, t := range s.things {
-		if s.mayHurt(p, t, at) && area.Inside(t.pos, t.girth) {
+		if s.mayHurt(p, t, at) && s.inside(t.in, area, t.pos, t.girth) {
 			s.shove(t, p.pos, k.def.Pop.Knock)
 		}
 	}

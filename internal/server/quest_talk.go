@@ -65,6 +65,7 @@ func (s *Server) openTalk(p *player) {
 func (s *Server) staleTalk(p *player) {
 	if len(p.q.talks) > 0 && s.now >= p.q.talkAt+questAnswer {
 		p.q.talks = p.q.talks[1:]
+		s.talkOver(p)
 		s.openTalk(p)
 	}
 }
@@ -145,6 +146,9 @@ func (s *Server) atTalk(p *player, who string) bool {
 // endTalk ends the talk that is open, with an answer or without. Anything
 // else said of a talk is from a game that is behind, or a strange one.
 func (s *Server) endTalk(p *player, r proto.TalkAct) {
+	if s.prizeRead(p, r) {
+		return // quest_peace.go
+	}
 	if len(p.q.talks) == 0 || p.q.talks[0].quest != r.Quest || p.q.talks[0].talk != r.Talk {
 		return
 	}
@@ -168,6 +172,7 @@ func (s *Server) endTalk(p *player, r proto.TalkAct) {
 		s.tellAnswer(p, q.ID, t.talk, r.Choice)
 	}
 	p.q.talks = p.q.talks[1:]
+	s.talkOver(p)
 	if _, ok := q.Talk(then); ok {
 		p.q.talks = slices.Insert(slices.Clone(p.q.talks), 0, questTalk{q.ID, then, speaker(q, then)})
 	}

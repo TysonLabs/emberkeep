@@ -6,6 +6,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -168,7 +169,7 @@ func (d *director) howHit(g *game, e proto.Hurt, t *seen, now float64) (name, ho
 		inside := math.Hypot(t.pos[0]-s.At[0], t.pos[2]-s.At[2]) <= s.Radius+spotMargin
 		if s.Length > 0 {
 			area := combat.Area{Form: combat.Strip, At: s.At, Length: s.Length, Width: s.Width, Facing: s.Yaw}
-			inside = area.Inside(t.pos, spotMargin)
+			inside = footing.Inside(g.valley, area, t.pos, spotMargin)
 		}
 		if !inside {
 			continue

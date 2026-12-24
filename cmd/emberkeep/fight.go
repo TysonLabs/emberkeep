@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -273,6 +274,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
 		g.blowPoint = r.Point
 	}
+	r.Target = g.aimsAt(s) // #505
 	g.tell(r)
 }
 
@@ -349,6 +351,7 @@ func (g *game) releaseKept() {
 		return
 	}
 	if start, _, skill := g.chain.Release(); start && g.mode == fighting {
+		g.aim() // the view has turned since the last frame was drawn (#505)
 		g.strikeBlow(skill)
 	}
 }
@@ -1014,27 +1017,20 @@ func (g *game) cover() *impact.Shape {
 }
 
 // coverAt gives the ground a blow reaches from feet facing yaw, with a
-// weapon long blocks long: the squares on the floor near the feet's
-// height.
+// weapon long blocks long: the squares of the ground round the feet
+// (internal/footing).
 func (g *game) coverAt(feet [3]float64, yaw float64, act *pose.Action, long float64) *impact.Shape {
-	out := &impact.Shape{Side: impact.Step}
+	var middles []footing.Point
 	for _, c := range combat.Cover(feet[0], feet[2], yaw, act, act.ReachWith(long), impact.Step) {
-		x, z := int(math.Floor(c[0]+impact.Step/2)), int(math.Floor(c[1]+impact.Step/2))
-		if y, ok := floorNear(g.valley, x, z, feet[1]); ok {
-			out.Squares = append(out.Squares, [3]float32{float32(c[0]), y, float32(c[1])})
-		}
+		middles = append(middles, footing.Point{c[0] + impact.Step/2, c[1] + impact.Step/2})
 	}
-	return out
+	return g.squaresOn(feet, middles)
 }
 
 // spotAt gives where a placed skill lands (placedAt), on the top of the
 // ground there near the feet's height, or at the feet's height.
 func (g *game) spotAt(most float64) [3]float64 {
 	x, z := g.placedAt(most)
-	feet := g.player.Pos[1]
-	y := feet
-	if top, ok := floorNear(g.valley, int(math.Floor(x)), int(math.Floor(z)), feet); ok {
-		y = float64(top)
-	}
-	return [3]float64{x, y, z}
+	at, _ := footing.Put(g.valley, g.player.Pos, x, z)
+	return at
 }

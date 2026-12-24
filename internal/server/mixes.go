@@ -214,7 +214,7 @@ func (s *Server) useUp(g *spot, at float64) (left int, given map[*thing]bool) {
 		end = s.endArea(g)
 	}
 	for _, t := range s.things {
-		if s.mayHurt(g.by, t, at) && (area.Inside(t.pos, t.girth) || end.Radius > 0 && end.Inside(t.pos, t.girth)) {
+		if s.mayHurt(g.by, t, at) && (s.inside(t.in, area, t.pos, t.girth) || end.Radius > 0 && s.inside(t.in, end, t.pos, t.girth)) {
 			given[t] = true
 		}
 	}
@@ -464,7 +464,6 @@ func (s *Server) carries(f *shot, m *combat.Mix, g *spot, at float64) bool {
 // one.
 func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
 	best := carryAssist(f.skill.Shot)
-	flatWay := math.Hypot(f.dir[0], f.dir[2])
 	var hurt [][3]float64
 	for _, o := range s.players {
 		if f.hurtFriend(o) {
@@ -478,12 +477,8 @@ func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
 	}
 	for _, to := range hurt {
 		dir, d := toward(f.pos, to)
-		along := math.Hypot(dir[0], dir[2])
-		if d > reach || along < 1e-9 || flatWay < 1e-9 {
-			continue
-		}
-		angle := math.Acos(max(-1, min(1, (dir[0]*f.dir[0]+dir[2]*f.dir[2])/along/flatWay)))
-		if angle > best {
+		angle := combat.OffWay(f.dir, dir)
+		if d > reach || angle > best {
 			continue
 		}
 		if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, to); !blocked {
@@ -528,7 +523,7 @@ func (s *Server) mixWard(g *spot, p *player, at float64) {
 			if on.on != nil && on.on != p { // a glow given to a keeper is theirs alone (#482)
 				continue
 			}
-			if !s.mixable(m, g.cast(), on, at) || !on.area().Inside(p.pos, physics.HalfWidth) {
+			if !s.mixable(m, g.cast(), on, at) || !s.inside(p.in, on.area(), p.pos, physics.HalfWidth) {
 				continue
 			}
 			s.mixed(m, g.cast(), on, on.at, at)
@@ -572,7 +567,7 @@ func (s *Server) tickMixes() {
 			return false // used up, taken away, or another ward's now
 		case s.now >= b.on.until && !b.on.dark:
 			return false // the spot ran its time: the ward runs out as was told
-		case p.in == b.on.in && slices.Contains(s.spots, b.on) && b.on.area().Inside(p.pos, physics.HalfWidth):
+		case p.in == b.on.in && slices.Contains(s.spots, b.on) && s.inside(p.in, b.on.area(), p.pos, physics.HalfWidth):
 			return true
 		}
 		p.wardUntil = s.now + b.seconds

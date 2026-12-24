@@ -17,8 +17,8 @@ import (
 // The Keep's loot and bounties (#451, docs/keep.md "Loot for each keeper"
 // and "Daily bounties"; docs/ui.md "Bounties"). The server owns them: the
 // game draws each of the Keep's chests shut or open for this keeper alone,
-// offers "Open chest" on the Tab prompt beside one, and asks with
-// OpenChest; beside the quest board Tab opens the Guide's Bounties page,
+// offers "Open chest" on the prompt beside one, and asks with
+// OpenChest; beside the quest board F opens the Guide's Bounties page,
 // whose Take it! and Claim! ask with BountyAct. What the server says shows
 // as toasts, and the bounties taken as a tracker at the top left.
 
@@ -33,6 +33,7 @@ type keepLootTold struct {
 	// little pop; popID is which.
 	pop   float64
 	popID string
+	foot  float32 // where the column at the right goes on under them, 0 for none
 }
 
 // keepLootRules gives the game's loot and board: the files built in.
@@ -84,7 +85,7 @@ func (g *game) chestAt() (proto.ChestSpot, bool) {
 	return found, !math.IsInf(best, 1)
 }
 
-// chestWord is the Tab prompt at a chest.
+// chestWord is the prompt at a chest.
 func (g *game) chestWord(c proto.ChestSpot) string {
 	switch {
 	case g.keepLoot.shut(c):
@@ -110,9 +111,9 @@ func (g *game) atBoard() bool {
 	return math.Hypot(p[0]-float64(x)-0.5, p[2]-float64(z)-0.5) <= reach && math.Abs(p[1]-float64(y)) <= reach
 }
 
-// pressKeep does what Tab does at a chest of the Keep, and says whether
-// there was one: it asks the server to open it. At the quest board Tab
-// opens the board in the Guide's frame (toggleGuide).
+// pressKeep does what F does at a chest of the Keep, and says whether
+// there was one: it asks the server to open it. At the quest board F
+// opens the board in the Guide's frame (openPlace).
 func (g *game) pressKeep() bool {
 	c, ok := g.chestAt()
 	if ok {
@@ -254,7 +255,7 @@ func (s *scene) drawBoard(g *game, p ui.Rect) {
 	x, y := p.X+codexEdge, p.Y+codexHead+24
 	k.Label(x, y, "Take a bounty, do it, then come back and claim your reward!", ui.Body, ui.Plain, ui.Text)
 	s.drawBountiesPage(g, x, y+36, min(p.W-2*codexEdge, 880))
-	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the board", ui.Small, ui.Plain, ui.TextDim)
+	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), g.closeKeys()+" closes the board", ui.Small, ui.Plain, ui.TextDim)
 }
 
 // bountyGroups are the words over each group's bounty on the board.
@@ -379,7 +380,6 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 // chests and bounties"). It stands at the top left, clear of the small
 // map, the secrets tracker beside it and the loot toasts under it.
 const (
-	bountyTrackWide = 208
 	bountyTrackLine = 24
 )
 
@@ -401,10 +401,10 @@ func shortGoal(bt keep.Bounty) string {
 }
 
 // drawBountyTracker draws the bounties taken and not yet claimed at the
-// top left: each one's goal and count, a little bar, and "Claim!" in
+// right, under the quest tracker: each one's goal and count, a little bar, and "Claim!" in
 // gold when it is done.
 func (s *scene) drawBountyTracker(g *game, dt float64) {
-	g.keepLoot.pop += dt
+	g.keepLoot.pop, g.keepLoot.foot = g.keepLoot.pop+dt, 0
 	_, b := keepLootRules()
 	type line struct {
 		bt   keep.Bounty
@@ -424,11 +424,18 @@ func (s *scene) drawBountyTracker(g *game, dt float64) {
 		return
 	}
 	k := s.hud
-	r := ui.Rect{X: hudMargin, Y: hudMargin + g.questLineRoom(k), W: bountyTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
+	y := g.columnUnder(k)
+	// On a low screen only as many as there is room for.
+	lines = lines[:max(0, min(len(lines), int((k.H()-questTrackFoot-y-36)/bountyTrackLine)))]
+	if len(lines) == 0 {
+		return
+	}
+	r := ui.Rect{X: k.W() - hudMargin - questTrackWide, Y: y, W: questTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
+	g.keepLoot.foot = r.Y + r.H + trackerGap
 	k.Panel(r)
 	k.Icon(r.X+12, r.Y+10, 16, ui.IconFlag, ui.Gold)
 	k.Label(r.X+34, r.Y+10, "Bounties", ui.Small, ui.Strong, ui.Gold)
-	y := r.Y + 32
+	y = r.Y + 32
 	for _, l := range lines {
 		ink := ui.Text
 		if l.bt.ID == g.keepLoot.popID && g.keepLoot.pop < 0.4 {

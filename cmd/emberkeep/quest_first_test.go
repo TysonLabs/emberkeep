@@ -64,7 +64,7 @@ func TestIKnowAllThis(t *testing.T) {
 	if len(link.asked) != 1 || link.asked[0] != (proto.QuestAct{Act: proto.QuestKnowAll}) {
 		t.Fatalf("it asks %+v", link.asked)
 	}
-	// Esc on the pictures leaves them, and Tab by Pip brings them again.
+	// Esc on the pictures leaves them, and F by Pip brings them again.
 	g, link = newcomer()
 	g.openWake(wakeWhich)
 	g.skipTalk()

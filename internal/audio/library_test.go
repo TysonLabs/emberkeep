@@ -3,6 +3,7 @@ package audio
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -174,6 +175,21 @@ func TestWhatTheLibraryDoesNotHaveIsLoggedOnce(t *testing.T) {
 	nan := &synth.Sound{L: []float32{0, float32(math.NaN())}}
 	if usable(nan) == nil || usable(&synth.Sound{L: []float32{0}, R: []float32{}}) == nil || usable(nil) == nil {
 		t.Error("a spoiled sound is taken")
+	}
+}
+
+// Many lines have no recording until their speaker has a voice: that is no
+// fault, and the log does not name each of them.
+func TestALineWithNoRecordingIsNotLogged(t *testing.T) {
+	tab, m := fakeTables()
+	var log lines
+	l := openLibrary(t, tab, m, func(who, id string) (*synth.Sound, error) {
+		return nil, &fs.PathError{Op: "open", Path: id, Err: fs.ErrNotExist}
+	}, Options{Log: log.log})
+	l.Line("pip", "nobody_said_this")
+	l.Wait()
+	if l.Line("pip", "nobody_said_this") != nil || strings.Contains(log.all(), "nobody_said_this") {
+		t.Errorf("the log says\n%s", log.all())
 	}
 }
 

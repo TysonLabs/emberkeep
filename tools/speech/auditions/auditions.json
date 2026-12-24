@@ -1,0 +1,430 @@
+{
+  "page": "emberkeep-voice-auditions-1",
+  "characters": {
+    "old-keeper": {
+      "name": "The Old Keeper",
+      "part": "He kept a light on for three hundred years. One short sentence at a time.",
+      "ref_text": "Come in, and sit by the fire. There is no hurry.",
+      "lines": [
+        "The table is still laid.",
+        "You kept a light on, too."
+      ],
+      "options": {
+        "a": {
+          "note": "Very old, low, dry and warm. Slow.",
+          "about": "A very old man. Low, dry, slightly gravelly voice, quiet and warm, slow and unhurried, says very little. Clear speech, for a children's story.",
+          "speed": 0.95,
+          "pitch": [
+            60,
+            115
+          ],
+          "design_seed": 1012,
+          "ref_sha256": "968fef9b62c90b0ce51e6a2c5f13a63e7cb2ab8c7eee9627bc6cdd8bc59f6e90"
+        },
+        "b": {
+          "note": "Old, light and soft, with a smile in it.",
+          "about": "An old man with a light, soft, slightly hoarse tenor voice, close and gentle, a small smile in it, a soft Scottish accent, unhurried. Clear speech, for a children's story.",
+          "speed": 1,
+          "pitch": [
+            95,
+            170
+          ],
+          "design_seed": 1000,
+          "ref_sha256": "e81c21dced11af44f55957f689ee32ecccbe3c2beeceac5d717f59b06d75407c"
+        }
+      }
+    },
+    "captain": {
+      "name": "The Captain",
+      "part": "A giant. Slow and formal. Always on duty.",
+      "ref_text": "Nobody told me to stop. So I am still guarding.",
+      "lines": [
+        "I have been on guard for three hundred years. Nobody said stop.",
+        "I am relaxed. This is what it looks like."
+      ],
+      "options": {
+        "a": {
+          "note": "A very deep man, slow and proud.",
+          "about": "A giant old castle guard captain. Extremely deep, slow, resonant bass male voice, stiff, formal and proud, gentle underneath, never frightening. Clear speech, for a children's story.",
+          "speed": 0.86,
+          "pitch": [
+            45,
+            95
+          ],
+          "design_seed": 1015,
+          "ref_sha256": "3e76065817cb8aeedca0849f35e3ba9b751159b3ee291d86af5d575231def92f"
+        },
+        "b": {
+          "note": "A deep-voiced woman, crisp and correct.",
+          "about": "A tall elderly woman, a castle guard commander. Deep, firm contralto female voice, crisp, formal British accent, measured and dignified, kind underneath. Clear speech, for a children's story.",
+          "speed": 0.9,
+          "pitch": [
+            95,
+            190
+          ],
+          "design_seed": 1008,
+          "ref_sha256": "5904a44a6b8dd3a3e37089d66bf5a9357854e0dcf3eb79521cee7824a9ad6ec6"
+        }
+      }
+    },
+    "smith": {
+      "name": "The Smith",
+      "part": "A giant. Loud and happy. It is meant to be a spoon.",
+      "ref_text": "Good morning! I made it myself! It is a very good spoon!",
+      "lines": [
+        "HELLO! WOULD YOU LIKE A SPOON?",
+        "NO! THIS IS MY INSIDE VOICE!"
+      ],
+      "options": {
+        "a": {
+          "note": "A booming, jolly man.",
+          "about": "A huge jolly blacksmith. Deep, booming, loud, barrel-chested male bass voice, calling out cheerfully across a big room, a deep chuckle in it, never screaming. Clear speech, for a children's story.",
+          "speed": 0.88,
+          "pitch": [
+            75,
+            220
+          ],
+          "design_seed": 1044,
+          "ref_sha256": "7d231755b93d21ec9e85a56312295928042471a1daca7866371f2a5d4491d651"
+        },
+        "b": {
+          "note": "A big, hearty, laughing woman.",
+          "about": "A big, strong woman blacksmith, sixty years old. Deep, powerful, chesty, rough contralto female voice, loud and hearty, calling across a noisy room, a low laugh in every word. Clear speech, for a children's story.",
+          "speed": 0.86,
+          "pitch": [
+            140,
+            300
+          ],
+          "design_seed": 1005,
+          "ref_sha256": "4fedcf7f5ddc781236c1fd9700500e3575fe16d5490001b2caadc8c610dbbec5"
+        }
+      }
+    },
+    "gardener": {
+      "name": "The Gardener",
+      "part": "A giant. Whispers, because plants are gossips.",
+      "ref_text": "Step softly, please. The roses have only just gone to sleep.",
+      "lines": [
+        "The roses say it tiptoed. I told you, terrible gossips.",
+        "What lovely manners! You must be new."
+      ],
+      "options": {
+        "a": {
+          "note": "An old woman's happy whisper.",
+          "about": "A kindly old woman telling a secret. Whispering, breathy, airy female voice, delighted and gossipy, very soft. Clear speech, for a children's story.",
+          "speed": 0.94,
+          "design_seed": 1015,
+          "ref_sha256": "bb2b85c97146432acb10e7b9314573be169c6d945e4861e1632f6c0016f7474a"
+        },
+        "b": {
+          "note": "A big man's soft, low hush.",
+          "about": "A big, gentle man speaking under his breath. Low, husky, breathy male whisper, tender and careful, a soft West Country accent. Clear speech, for a children's story.",
+          "speed": 0.9,
+          "pitch": [
+            50,
+            130
+          ],
+          "design_seed": 1009,
+          "ref_sha256": "6a94785c58de554136f288307744a14bde7994957d5cc391a558623c9033cdb6"
+        }
+      }
+    },
+    "librarian": {
+      "name": "The Librarian",
+      "part": "A giant. Hushed, exact and dry. Files everything, including you.",
+      "ref_text": "Your book is a little late. Eight hundred years, in fact.",
+      "lines": [
+        "This book is three hundred years late. The fine is one mountain.",
+        "It is not a thief, then. It is overdue."
+      ],
+      "options": {
+        "a": {
+          "note": "An ancient, quiet, precise lady.",
+          "about": "An ancient, very tall woman librarian. Thin, hushed, precise older female voice, refined British accent, polite and drily amused. Clear speech, for a children's story.",
+          "speed": 0.95,
+          "pitch": [
+            130,
+            230
+          ],
+          "design_seed": 1002,
+          "ref_sha256": "d9b0bfe783b7b0089c8c6b2af33d0c5dea176af7c774bd7ac1082f7809fef498"
+        },
+        "b": {
+          "note": "A thin, dry old gentleman.",
+          "about": "A thin, elderly, scholarly man. Dry, nasal, papery, quiet male voice, very exact consonants, refined British accent, faintly amused. Clear speech, for a children's story.",
+          "speed": 0.95,
+          "pitch": [
+            80,
+            180
+          ],
+          "design_seed": 1018,
+          "ref_sha256": "3bdf38c1d2821327abc6627b80e030d9a9d9a4ca38327b0b0b6616894d5f3698"
+        }
+      }
+    },
+    "giant-child": {
+      "name": "The Giant Child",
+      "part": "A giant, and small for one. One breath, no stops. Has won.",
+      "ref_text": "I am the biggest one, and I found the best place to hide.",
+      "lines": [
+        "You found me and I have been hiding for three hundred years and I WON!",
+        "I touched the ceiling, and I touched it again! It is still there!"
+      ],
+      "options": {
+        "a": {
+          "note": "A clear, very proud girl.",
+          "about": "A calm but very proud ten year old girl, clear alto voice, matter of fact, long sentences in one breath, British accent. Clear speech, for a children's story.",
+          "speed": 0.86,
+          "pitch": [
+            200,
+            360
+          ],
+          "design_seed": 1040,
+          "ref_sha256": "e383fbdfee9341c77fc7cc3a16938de17c9e6a7e199ebb19fe00e6d4cb06592a"
+        },
+        "b": {
+          "note": "A husky little boy with a blocked nose.",
+          "about": "An eight year old boy with a husky, stuffy, adenoidal child's voice, slow to stop talking, cheerful, boastful and sweet. Clear speech, for a children's story.",
+          "speed": 0.82,
+          "pitch": [
+            200,
+            360
+          ],
+          "design_seed": 1002,
+          "ref_sha256": "44e422bb9d3572afbe4ecf04bb46329d707295e76f81ead0df2624137dc2e21b"
+        }
+      }
+    },
+    "bell-ringer": {
+      "name": "The Bell-Ringer",
+      "part": "A giant. Calm, kind and slightly deaf. Answers the question next to yours.",
+      "ref_text": "Good evening, dear. Yes, the soup is very tall today.",
+      "lines": [
+        "You must listen with your whole face, small one. Ears are only the handles.",
+        "Pancakes? No, dear, but thank you for asking."
+      ],
+      "options": {
+        "a": {
+          "note": "A round, warm grandmother.",
+          "about": "A plump, calm grandmother, a little deaf. Warm, round, mellow, rather low female voice, a gentle Irish accent, slow and sing-song, very kind. Clear speech, for a children's story.",
+          "speed": 0.92,
+          "pitch": [
+            130,
+            220
+          ],
+          "design_seed": 1007,
+          "ref_sha256": "eea24ea772eeb74ed9136ffe3152c4f0775c9a0c1a504ebd406ffcc2d3bd5930"
+        },
+        "b": {
+          "note": "A gentle, ringing old man.",
+          "about": "A calm, kind grandfather, a little deaf. Mellow, ringing, musical male voice, a gentle Welsh accent, slow and rising and falling like a song, speaks a little too loudly. Clear speech, for a children's story.",
+          "speed": 0.93,
+          "pitch": [
+            90,
+            180
+          ],
+          "design_seed": 1016,
+          "ref_sha256": "6e27efd8729bc94c9ab11e87e68abd743726bd464907eff5afb5d8af2f37d74d"
+        }
+      }
+    },
+    "cook": {
+      "name": "The Cook",
+      "part": "A giant. Every problem is a soup problem.",
+      "ref_text": "Stand back, everybody! The soup is doing something new!",
+      "lines": [
+        "Do not touch it! It has been on for three hundred years, and it needs five more minutes.",
+        "If you are sad, have soup. If you have too much soup, get a bigger bowl."
+      ],
+      "options": {
+        "a": {
+          "note": "A big-hearted, dramatic woman.",
+          "about": "A big-hearted woman cook in her fifties. Low, rich, throaty female voice, fast and theatrical, bossy and loving, rolling her words. Clear speech, for a children's story.",
+          "speed": 0.87,
+          "pitch": [
+            140,
+            290
+          ],
+          "design_seed": 1005,
+          "ref_sha256": "6286a1371c16d81071862e9b6f41ff5336cdc66903c1565ac719cf00d2499b3c"
+        },
+        "b": {
+          "note": "A flustered, theatrical man.",
+          "about": "A flustered, dramatic male chef. Quick, bright, high tenor male voice, theatrical and panicky, always on the edge of despair, very lovable. Clear speech, for a children's story.",
+          "speed": 0.92,
+          "pitch": [
+            150,
+            300
+          ],
+          "design_seed": 1007,
+          "ref_sha256": "a4e31e2c7de2458c2fadca8def3dbb249bc176d4daf304ee23a35c9b5a80fcdf"
+        }
+      }
+    },
+    "quartermaster": {
+      "name": "The Quartermaster",
+      "part": "A giant. He counts everything, twice.",
+      "ref_text": "One, two, three spoons. I will count them again, to be sure.",
+      "lines": [
+        "One boot, and one boot. That makes one boot.",
+        "One keeper! I have been waiting to count one of those."
+      ],
+      "options": {
+        "a": {
+          "note": "Fussy, nasal and quick.",
+          "about": "A fussy, neat middle-aged male clerk. Pinched, nasal, reedy male voice, quick and clipped, worried about details, comic. Clear speech, for a children's story.",
+          "speed": 0.93,
+          "pitch": [
+            110,
+            220
+          ],
+          "design_seed": 1011,
+          "ref_sha256": "c70192245215e80a0cb501eac49a2b49c283d350abb91f8feab38b40544d6e4b"
+        },
+        "b": {
+          "note": "Gruff, gravelly and patient.",
+          "about": "A stout old army storekeeper. Rough, gravelly, throaty male voice, a London accent, patient and matter of fact, gruff but fond. Clear speech, for a children's story.",
+          "speed": 0.92,
+          "pitch": [
+            80,
+            160
+          ],
+          "design_seed": 1000,
+          "ref_sha256": "27e5f07ea39a11242cd764088faef1ba02172aa28447214c55ab4c08c3c6a3a9"
+        }
+      }
+    },
+    "mason": {
+      "name": "The Mason",
+      "part": "A giant. Sighs like a builder. Who built this? It was the Mason.",
+      "ref_text": "Well, I would not have done it like that. It will cost you.",
+      "lines": [
+        "Oh dear, oh dear, oh dear. Who built this?",
+        "That is what they all say, and then it rains."
+      ],
+      "options": {
+        "a": {
+          "note": "A weary builder, all sighs.",
+          "about": "A tired, middle-aged builder. Flat, heavy, weary male voice, a Yorkshire accent, sighing before he speaks, gloomy and very funny. Clear speech, for a children's story.",
+          "speed": 0.9,
+          "pitch": [
+            60,
+            130
+          ],
+          "design_seed": 1009,
+          "ref_sha256": "f0316683efa6916a283be5d2ca9404e42111d2ed2b3578a15a8f5982813c32bd"
+        },
+        "b": {
+          "note": "A husky, deadpan woman.",
+          "about": "A tired, middle-aged woman builder. Husky, smoky, flat female voice, a northern English accent, deadpan, sighing, never surprised. Clear speech, for a children's story.",
+          "speed": 0.9,
+          "pitch": [
+            105,
+            200
+          ],
+          "design_seed": 1011,
+          "ref_sha256": "e426373e1b19aebf843770564243b7c6b94142750ef570d3bdcee65ac24820e0"
+        }
+      }
+    },
+    "stargazer": {
+      "name": "The Stargazer",
+      "part": "A giant. Dreamy and very certain. The moon has moved.",
+      "ref_text": "Every star has a name. Some of them have told me theirs.",
+      "lines": [
+        "Somebody has moved the moon. I left it over the bakery.",
+        "The moon is in charge. That is why it moved."
+      ],
+      "options": {
+        "a": {
+          "note": "An airy, floating young woman.",
+          "about": "A dreamy young woman looking at the sky. Clear, airy, floating, silvery female voice, slow and full of wonder, completely certain. Clear speech, for a children's story.",
+          "speed": 0.93,
+          "pitch": [
+            170,
+            280
+          ],
+          "design_seed": 1011,
+          "ref_sha256": "a1e8e4dd58d1378e380988da31e83af978430a86eb5e04dde4bc174cd6e57bf3"
+        },
+        "b": {
+          "note": "A velvety, faraway man.",
+          "about": "A dreamy man in his thirties looking at the sky. Smooth, velvety, soft male voice, slow and faraway, full of wonder, completely certain. Clear speech, for a children's story.",
+          "speed": 0.92,
+          "pitch": [
+            70,
+            160
+          ],
+          "design_seed": 1005,
+          "ref_sha256": "ba732eb3bf43deb84fbc8c5ad8e368dba330e6bac11125d6fcb8e3d3a9e93d97"
+        }
+      }
+    },
+    "gate-guardian": {
+      "name": "The Gate Guardian (with the scarf)",
+      "part": "A statue, officially. Does not move the lips.",
+      "ref_text": "Please walk on. There is nobody here but stone.",
+      "lines": [
+        "Do not look at me. I am a statue.",
+        "Make him blink. I would do it, but I am busy winning."
+      ],
+      "options": {
+        "a": {
+          "note": "Deep stone, talking with a shut mouth.",
+          "about": "An enormous stone statue trying to talk without moving its lips. Deep, muffled, mumbling, hollow male voice, secretive, sly and comic. Clear speech, for a children's story.",
+          "speed": 0.78,
+          "pitch": [
+            45,
+            100
+          ],
+          "design_seed": 1003,
+          "ref_sha256": "2bc81523b7bd48740b6fb59a0cfc984dce07c7e800ddb73a8f938351143405f6"
+        },
+        "b": {
+          "note": "Grand, haughty and secretive.",
+          "about": "A grand stone statue, vain and haughty. Low, rich, theatrical female voice with an aristocratic accent, speaking out of the corner of the mouth, secretive and smug. Clear speech, for a children's story.",
+          "speed": 0.84,
+          "pitch": [
+            100,
+            210
+          ],
+          "design_seed": 1007,
+          "ref_sha256": "df973fa584a95857c234f3cb6e340ea1b7b9ccae4ae14fed0cdbcf092a80ff3a"
+        }
+      }
+    },
+    "ghost": {
+      "name": "The Ghost",
+      "part": "The smallest ghost in the world. Scared of ghosts.",
+      "ref_text": "Who is there? Please do not be a ghost. I cannot bear them.",
+      "lines": [
+        "Oh no, oh no! Are you here to haunt me?",
+        "You can borrow my boo, too. It is not very good, but it is my only one."
+      ],
+      "options": {
+        "a": {
+          "note": "A tiny, wavering old gentleman.",
+          "about": "A frail, tiny, very nervous old gentleman ghost. Thin, quavering, papery male voice, polite, jumpy and easily startled, comic. Clear speech, for a children's story.",
+          "speed": 1.08,
+          "pitch": [
+            130,
+            290
+          ],
+          "design_seed": 1010,
+          "ref_sha256": "013ad0d2a90142cdc778810b1e722e6b25bda68eb87a6a76a9fb2b407fc3d8e9"
+        },
+        "b": {
+          "note": "A low, mournful, wobbling lady.",
+          "about": "A timid, shy, elderly lady ghost. Low, hollow, wobbling contralto female voice, hesitant, gulping with worry, mournful, sweet and comic. Clear speech, for a children's story.",
+          "speed": 1.0,
+          "pitch": [
+            130,
+            300
+          ],
+          "design_seed": 1008,
+          "ref_sha256": "7de2714feb696dc782a299c5e7105d9c96394b4acdf284285256f6ebc81abd4c"
+        }
+      }
+    }
+  }
+}

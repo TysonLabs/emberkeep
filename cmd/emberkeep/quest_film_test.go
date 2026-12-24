@@ -26,8 +26,8 @@ func TestTheBuildPictures(t *testing.T) {
 		for _, p := range g.buildPictures(o) {
 			out = append(out, p.filled)
 		}
-		if (len(out) > 0) != (g.buildRoom(o) > 0) {
-			t.Error("the lines below do not move down for them")
+		if (len(out) > 0) != (g.planTrackerIn(1280, 720, asWide).build.H > 0) {
+			t.Error("the tracker has no room for them")
 		}
 		return out
 	}

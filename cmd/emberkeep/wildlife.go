@@ -3,15 +3,18 @@ package main
 import (
 	"fmt"
 	"math"
+	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // Wildlife (#387): the harmless animals of the land, placed and moved by
@@ -26,6 +29,8 @@ const (
 	wildNight = "night" // the night's animals at any hour, for pictures
 	// wildGallery is one of each animal in a row in front of the camera,
 	// standing still, to check their figures in a picture.
+	// wildGallery + ":" + an animal's id is that animal in each of its
+	// poses.
 	wildGallery = "gallery"
 )
 
@@ -38,7 +43,14 @@ func checkWildMode(s string) error {
 	case wildOn, wildOff, wildNight, wildGallery:
 		return nil
 	}
-	return fmt.Errorf("-wildlife must be on, off, night or gallery, not %q", s)
+	if id, ok := strings.CutPrefix(s, wildGallery+":"); ok {
+		for _, k := range wildlife.Built().Kinds {
+			if k.ID == id {
+				return nil
+			}
+		}
+	}
+	return fmt.Errorf("-wildlife must be on, off, night, gallery or gallery:ANIMAL (fox, hedgehog), not %q", s)
 }
 
 // wildVoxel is the side of one voxel of an animal, in blocks.
@@ -63,7 +75,10 @@ var wildFaces = [6]struct {
 // the slabs coloured "tint".
 func partVertices(p wildlife.Part, scale float64, tint rl.Color) (pos []float32, col []uint8) {
 	size := float32(wildVoxel * scale)
-	for _, s := range p.Slabs {
+	for i, s := range p.Slabs {
+		// Each slab is a hair larger than the one before it: an eye that
+		// lies in the side of a head is seen, and does not flicker.
+		out := float32(i) * 0.005
 		c := tint
 		if r, g, b, ok := wildlife.RGB(s.Colour); ok {
 			c = rgb(r, g, b)
@@ -73,9 +88,9 @@ func partVertices(p wildlife.Part, scale float64, tint rl.Color) (pos []float32,
 		for _, f := range wildFaces {
 			for _, k := range [6]int{0, 1, 2, 0, 2, 3} {
 				for a := 0; a < 3; a++ {
-					v := lo[a]
+					v := lo[a] - out
 					if f.corners[k][a] == 1 {
-						v = hi[a]
+						v = hi[a] + out
 					}
 					// The middle of the figure is the middle of voxel 0.
 					pos = append(pos, (v-0.5-float32(p.Joint[a]))*size)
@@ -87,40 +102,66 @@ func partVertices(p wildlife.Part, scale float64, tint rl.Color) (pos []float32,
 	return pos, col
 }
 
-// partAngle gives how a part of an animal is turned now, about its joint,
-// by its role.
-func partAngle(role string, a *wildlife.Animal) rl.Matrix {
-	switch role {
-	case wildlife.RoleHead:
-		return rl.MatrixRotateZ(float32(-a.Head))
-	case wildlife.RoleLegFront:
-		return rl.MatrixRotateZ(float32(a.Legs))
-	case wildlife.RoleLegBack:
-		return rl.MatrixRotateZ(float32(-a.Legs))
-	case wildlife.RoleTail:
-		return rl.MatrixRotateY(float32(a.Tail))
-	case wildlife.RoleWingLeft:
-		return rl.MatrixRotateX(float32(a.Wings))
-	case wildlife.RoleWingRight:
-		return rl.MatrixRotateX(float32(-a.Wings))
+// partTurn gives how a part of an animal is held now, about its joint: how
+// large, and how it is turned. Most parts turn one way only, so the others
+// cost nothing.
+func partTurn(h wildlife.Hold) rl.Matrix {
+	m := rl.MatrixScale(float32(h.Scale), float32(h.Scale*h.Tall), float32(h.Scale))
+	if h.X != 0 {
+		m = rl.MatrixMultiply(m, rl.MatrixRotateX(float32(h.X)))
 	}
-	return rl.MatrixIdentity()
+	if h.Z != 0 {
+		m = rl.MatrixMultiply(m, rl.MatrixRotateZ(float32(h.Z)))
+	}
+	if h.Y != 0 {
+		m = rl.MatrixMultiply(m, rl.MatrixRotateY(float32(h.Y)))
+	}
+	if h.Tilt != 0 {
+		m = rl.MatrixMultiply(m, rl.MatrixRotateZ(float32(h.Tilt)))
+	}
+	return m
 }
 
-// animalAt places an animal's figure: its pitch, then its heading, then
-// where it is. A figure looks along +x; a heading turns it towards +z.
+// animalAt places an animal's figure: its size, its pitch, then its heading,
+// then where it is. A figure looks along +x; a heading turns it towards +z.
 func animalAt(a *wildlife.Animal) rl.Matrix {
 	m := rl.MatrixRotateZ(float32(a.Pitch))
+	down := 0.0
+	if a.Kind != nil {
+		down = a.Sunk() * wildVoxel * a.Kind.Scale * a.Grown()
+	}
+	if s := float32(a.Grown()); s != 1 {
+		m = rl.MatrixMultiply(rl.MatrixScale(s, s, s), m)
+	}
 	m = rl.MatrixMultiply(m, rl.MatrixRotateY(float32(-a.Yaw)))
-	return rl.MatrixMultiply(m, rl.MatrixTranslate(float32(a.Pos[0]), float32(a.Pos[1]), float32(a.Pos[2])))
+	return rl.MatrixMultiply(m, rl.MatrixTranslate(float32(a.Pos[0]), float32(a.Pos[1]-down), float32(a.Pos[2])))
 }
 
-// partAt places one part: turned about its joint, then with the animal.
-func partAt(p wildlife.Part, a *wildlife.Animal, body rl.Matrix) rl.Matrix {
+// partAt places part n of an animal: turned about its joint, then with the
+// animal. The tip of a tail goes with the tail it is on. ok is false for a
+// part that is not seen now.
+func partAt(n int, a *wildlife.Animal, body rl.Matrix) (m rl.Matrix, ok bool) {
 	size := wildVoxel * a.Kind.Scale
-	m := rl.MatrixMultiply(partAngle(p.Role, a), rl.MatrixTranslate(
-		float32(p.Joint[0]*size), float32(p.Joint[1]*size), float32(p.Joint[2]*size)))
-	return rl.MatrixMultiply(m, body)
+	p := &a.Kind.Figure[n]
+	h := a.Hold(p)
+	if h.Scale <= 0 {
+		return m, false
+	}
+	about := p.Joint
+	if p.Role == wildlife.RoleTailTip {
+		for i := range a.Kind.Figure {
+			if t := &a.Kind.Figure[i]; t.Role == wildlife.RoleTail {
+				body, _ = partAt(i, a, body)
+				for j := range about {
+					about[j] -= t.Joint[j]
+				}
+				break
+			}
+		}
+	}
+	m = rl.MatrixMultiply(partTurn(h), rl.MatrixTranslate(
+		float32(about[0]*size), float32(about[1]*size), float32(about[2]*size)))
+	return rl.MatrixMultiply(m, body), true
 }
 
 // wild is the herd and the meshes it is drawn with.
@@ -135,15 +176,18 @@ type wild struct {
 	night    bool         // -wildlife night: the night's animals at any hour
 	dim      [3]float32   // the hour's share of the day's light (daylight.go)
 	gallery  bool         // -wildlife gallery: lineup is drawn, and no herd
+	only     string       // -wildlife gallery:ID: that animal's poses
 	lineup   []*wildlife.Animal
+	hearths  [][2]float64  // the players' hearths, for hearthsOf
+	hearthOf worldgen.Land // the land they are of
 }
 
 // newWild makes the herd for a world seed and puts every figure on the
 // graphics card. The window must be open.
 func newWild(seed uint32, mode string) *wild {
 	t := wildlife.Built()
-	w := &wild{herd: wildlife.New(t, seed), on: mode != wildOff, gallery: mode == wildGallery, night: mode == wildNight, dim: [3]float32{1, 1, 1}, material: rl.LoadMaterialDefault()}
-	w.herd.SetNight(mode == wildNight)
+	base, only, _ := strings.Cut(mode, ":")
+	w := &wild{herd: wildlife.New(t, seed), on: mode != wildOff, gallery: base == wildGallery, only: only, night: mode == wildNight, dim: [3]float32{1, 1, 1}, material: rl.LoadMaterialDefault()}
 	w.meshes = make([][][]rl.Mesh, len(t.Kinds))
 	for i, k := range t.Kinds {
 		w.meshes[i] = make([][]rl.Mesh, len(k.Tints))
@@ -161,6 +205,19 @@ func newWild(seed uint32, mode string) *wild {
 	return w
 }
 
+// nightHour is the hour of -wildlife night.
+const nightHour = 22
+
+// playersHearths gives the middles of the players' hearths: every placed
+// hexagon's but the Heart's.
+func (w *wild) playersHearths(land worldgen.Land) [][2]float64 {
+	if w.hearths == nil || w.hearthOf != land {
+		w.hearthOf = land
+		w.hearths = land.Placed()[hexgrid.HeartHexes:]
+	}
+	return w.hearths
+}
+
 // update moves the animals on. They live only on the land, once it is
 // drawn: in another world they leave, and come back from the seed.
 func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
@@ -174,9 +231,13 @@ func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
 		return
 	}
 	w.valley = g.valley
-	w.herd.SetNight(w.night || g.night())
+	if w.night {
+		w.herd.SetTime(nightHour, true)
+	} else {
+		w.herd.SetTime(g.hour(), g.night())
+	}
 	land := g.land
-	terrain := wildlife.Terrain{W: g.valley, Allowed: func(x, z int) bool {
+	terrain := wildlife.Terrain{W: g.valley, Hearths: w.playersHearths(land), Allowed: func(x, z int) bool {
 		return land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
 	}}
 	p := g.player
@@ -187,19 +248,25 @@ func (w *wild) update(g *game, cam [3]float64, ready bool, dt float64) {
 	}
 	if w.gallery {
 		w.herd.Clear()
-		// A row across the view, 7 blocks ahead of the camera.
+		// A row across the view, 9 blocks ahead of the camera and a little
+		// to the left: the hand hides the right.
 		fx, _, fz := g.cam.Forward()
 		yaw := math.Atan2(float64(fz), float64(fx))
-		cx, cz := cam[0]+7*float64(fx), cam[2]+7*float64(fz)
+		cx, cz := cam[0]+9*float64(fx), cam[2]+9*float64(fz)
 		across := yaw + math.Pi/2
-		const step = 1.4
-		half := step * float64(len(wildlife.Built().Kinds)-1) / 2
+		step, n := 1.3, len(wildlife.Built().Kinds)
+		if w.only != "" {
+			step, n = 1.9, wildlife.Poses
+		}
+		half := step*float64(n-1)/2 + 2
 		x, z := cx-half*math.Cos(across), cz-half*math.Sin(across)
-		w.lineup = wildlife.Lineup(wildlife.Built(), x, float64(g.land.Ground(int(cx), int(cz))), z, across, step)
+		w.lineup = wildlife.Lineup(wildlife.Built(), w.only, x, float64(g.land.Ground(int(cx), int(cz))), z, across, step)
 		return
 	}
 	now := float64(time.Now().UnixNano()) / 1e9
 	w.herd.Hear(g.charmsHeard()) // The Lullaby (#466)
+	ax, ay, az := g.cam.Forward()
+	w.herd.Ahead = [3]float64{float64(ax), float64(ay), float64(az)}
 	w.herd.Update(terrain, cam, k, now, math.Min(dt, 0.1))
 }
 
@@ -241,8 +308,10 @@ func (w *wild) draw(eye, ahead [3]float64, aspect float64) {
 		map0.Color = tint
 		body := animalAt(a)
 		parts := w.meshes[a.KindIndex][a.Tint]
-		for n, p := range a.Kind.Figure {
-			rl.DrawMesh(parts[n], w.material, partAt(p, a, body))
+		for n := range parts {
+			if m, ok := partAt(n, a, body); ok {
+				rl.DrawMesh(parts[n], w.material, m)
+			}
 		}
 	}
 	map0.Color = rl.White

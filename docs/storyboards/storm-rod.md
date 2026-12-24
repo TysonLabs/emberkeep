@@ -36,7 +36,7 @@ The triangle is the sixth ground shape, added for this skill (Tyson, 23 December
 | 3 | **Round Trip** | It harms 27. After the last hop it comes back to you. You run half as fast again for 3 s | A long arc home, then zigzags behind your heels |
 | 3 | **You're It** | It harms 19. The last enemy wears a star. 2 s later it pops: harm 12 in a circle of 3 | A star and three lights over one enemy's head |
 | 5 | **Forgot Something** | You leave a star where you stood. The first enemy to touch it in 8 s takes 15 harm | A star that looks tasty, then a pop |
-| 5 | **Take My Hand** | A friend within 2 blocks of where you stood has 3 s to press Tab, and lands beside you | Two keepers land together, arms up |
+| 5 | **Take My Hand** | A friend within 2 blocks of where you stood has 3 s to press F, and lands beside you | Two keepers land together, arms up |
 | 7 | **Hair-Raising** | 7 a star, and everyone in the circle floats for 1.3 s and cannot act | Enemies in the air, paddling |
 | 7 | **Pass the Spark** | 8 a star. Touch a friend, and their next hit lets the stars go | Your five stars circle your friend |
 | 9 | **Windy Day** | 11 a strike. Each strike also blows its enemy 2 blocks the way the arrow points | The vane turns, and white ribbons follow |
@@ -65,7 +65,7 @@ No mix of the Storm Rod is with one of the four starters (`mixes.md`).
 ## Answers to the open questions
 
 - The stars wait 8 s from the first one, and no fourth press is needed.
-- Take My Hand moves a friend only when they press Tab. Their screen says "Take my hand!". Standing near does nothing.
+- Take My Hand moves a friend only when they press F. Their screen says "Take my hand!". Standing near does nothing.
 - Lightning dims once and never goes dark before it fades, so nothing flashes. With reduced motion it does not dim at all.
 
 ## Still open

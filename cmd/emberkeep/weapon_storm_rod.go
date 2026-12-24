@@ -354,7 +354,12 @@ func drawStorm(s spotLook) bool {
 }
 
 // boltFrom gives where a spot's lightning came from.
-func boltFrom(s spotLook) [3]float64 { return round(s.at, s.yaw, -s.inner) }
+func boltFrom(s spotLook) [3]float64 {
+	if s.points[0] != [3]float64{} {
+		return s.points[0] // higher or lower than where it hit (#505)
+	}
+	return round(s.at, s.yaw, -s.inner)
+}
 
 // drawLeapHop draws a hop: a leap of lightning from one enemy to the next.
 func drawLeapHop(s spotLook) {
@@ -527,8 +532,7 @@ func drawJoin(s spotLook) {
 	if burst {
 		fill = faint(boltRim, uint8(120*lit))
 	}
-	rl.DrawTriangle3D(a, b, d, fill)
-	rl.DrawTriangle3D(a, d, b, fill)
+	tri(a, b, d, fill)
 	for i, p := range pts {
 		q := pts[(i+1)%3]
 		beam(v3(up(p, spotLift)), v3(up(q, spotLift)), 0.06, faint(friendGold, uint8(255*max(lit, 0.3))))

@@ -32,8 +32,8 @@ Basic attack, **Scoop**: a shot, 16 long and 1 wide, harm 11.
 | 1 | **Splat Pot** | "Throw a pot high up. It goes splat where it lands!" | Circle 2.5, up to 18 away | One burst, in the colour of the floor | 20, when it comes down 0.45 s after the throw | 6 s | `sling_lob`: the pot is in the air first, and its circle shows |
 | 2 | **Smoke Pot** | "Poof! Nobody can see you in the smoke." | Circle 3 round you, for 3 s | Enemies forget you while you are inside, and for 1 s after | none | 12 s | None (`hide_s`) |
 | 4 | **Bouncy Ball** | "Boing, boing, boing! It skips like a stone on a pond." | 3 bounces, 3 apart, a circle of 1.5 each | Each landing bonks | 8 each | 8 s | None (`skips`) |
-| 6 | **Sticky Jam** | "Jam on the floor! Their feet get stuck." | Circle 3, up to 16 away, for 4 s | Enemies walk at a fifth of their speed | 12 once | 14 s | `first_harm` and `slow`, with `sling_lob` (0.4 s) |
-| 8 | **Giant Marble** | "A marble bigger than you! Roll it right over them!" | Strip 16 × 4; the marble is 4 high and rolls 12 a second | Bowls enemies 3 blocks aside. It stops at a wall | 40 | 18 s | None (`wave`) |
+| 6 | **Sticky Jam** | "Jam on the floor! Their feet get stuck." | Circle 3, up to 16 away, for 4 s | Enemies walk at a fifth of their speed | 14 once | 14 s | `first_harm` and `slow`, with `sling_lob` (0.4 s) |
+| 8 | **Giant Marble** | "A marble bigger than you! Roll it right over them!" | Strip 16 × 4; the marble is 4 high and rolls 12 a second | Bowls enemies 3 blocks aside. It stops at a wall | 44 | 18 s | None (`wave`) |
 
 ## Twists and mastery
 
@@ -47,7 +47,7 @@ Basic attack, **Scoop**: a shot, 16 long and 1 wide, harm 11.
 | 7 | **Puppies** | Each skip drops a small ball that hops to its own enemy, for harm 5 | One big ball and its little ones |
 | 9 | **Jam Sandwich** | After 1 s a slice of bread lands on the jam: harm 10, and the jam ends | SLAP |
 | 9 | **Ants at the Picnic** | Six ants of light carry one stuck enemy 6 blocks away and put it down with a bump, harm 14 (a boss is only tickled: it stays, walks slower and takes the harm) | Legs in the air, a tidy line of ants |
-| 10 | **Help from a Friend** (Giant Marble) | The strip is 20 × 7, harm 48, pushed 4 blocks | The Giant Child's mitten flicks a marble 7 blocks high |
+| 10 | **Help from a Friend** (Giant Marble) | The strip is 20 × 7, harm 52, pushed 4 blocks | The Giant Child's mitten flicks a marble 7 blocks high |
 
 ## For the animators
 
@@ -69,7 +69,7 @@ the Bow, on three creatures at every level a skill opens and against the end bos
 | Scoop | 10 | 11 | It has no draw to add to it, as the Bow has |
 | Splat Pot | 24 | 20 | At level 1 it was too far ahead of the Bow |
 | Bouncy Ball | 10 | 8 | The same at level 4 |
-| Giant Marble, and from a friend | 30, 36 | 40, 48 | Behind the Bow at 9 and 10 |
+| Giant Marble, and from a friend | 30, 36 | 44, 52 | Behind the Bow at 9 and 10 |
 | Help from a Friend pushes | 5 | 4 | 4 blocks is the most a skill may push |
 | Jam Sandwich | 12 | 10 | To match the ants, who had no harm and now have 14 |
 

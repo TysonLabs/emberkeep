@@ -24,6 +24,7 @@
 | [Balance](balance.md) | How the 16 weapons, the parties, the Twists and the quests' XP compare, by robots: the tables, what was tuned, the tests that hold it, and what only people can say |
 | [Echoes](echoes.md) | The funny copies of creatures' moves (#486): how a keeper learns one, does one and joins in with a friend, the data field by field, and how to look at one |
 | [Quests](quests.md) | How to write a quest, with a finished example, the checker and the robot player; the quest file and the cast file field by field, the kinds of steps, what a keeper's journal saves, weapon types and Twists, and the messages of protocol 31; notes on [quests 18 to 25](quests/needs-2.5.md) and [quests 7 to 17](quests/needs-2.4.md) |
+| [Pip's jokes](pip.md) | When Pip tells a joke by himself and when he never does, the joke file field by field, and how to write one and look at it |
 | [Combat storyboards](storyboards/README.md) | Concept art: every weapon's skills in four beats, their Twists and masteries, mixes, the Old Keeper, [Echoes](echoes.md) and the effects language, and the kit that draws them |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |

@@ -46,14 +46,16 @@ game design, the architecture decisions, and the roadmap.
   `-dig` digs a trench from the pond nearest the `-face` column into its bank first and waits for the water
   to run in (#388); `-spring` puts a spring on a pillar at the `-face` column, to look at flowing water, for example
   `-x 896 -z 1498 -y 195 -face 902,1508 -spring`.
-  `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera,
+  `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera, `gallery:fox` that one in each of its poses,
   `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
   `-quest ID -quest-step N` starts on that step of that quest, with the quests before it done (`-quest-all`: every other one too; #465, `docs/quests.md`;
   with `-bench N -bench-still` it measures the step's set piece and how long that takes to load;
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
-  draws the Settings pane in another window and UI size, and `-menu sound` its Sound page. `-menu guide` (with `-demo` to show the HUD)
+  draws the Settings pane in another window and UI size, and `-menu sound` and `-menu pip` its other pages.
+  `-fight -joke riddle_stick` (or `riddle_stick:answer`) has Pip tell that joke; without `-screenshot`, it is the first he tells (`docs/pip.md`).
+  `-menu guide` (with `-demo` to show the HUD)
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.
   `-menu quests`, `story` and `greathall` draw the quest book, and `-quest-screen NAME` the other quest screens ([Quests](docs/ui.md#quests)).
   `-menu character`, `-menu weapons`, `-menu inventory` and `-menu talents` draw the Character, Weapons, Inventory and Talents & Abilities

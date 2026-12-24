@@ -49,7 +49,7 @@ func drawRingsOn(s spotLook) {
 		if !s.still {
 			y += 0.09 * math.Sin(22*s.age+2.4*float64(i))
 		}
-		rl.DrawSphereEx(v3(up(round(s.at, 2*math.Pi*float64(i)/n, s.radius), y)), 0.09, 5, 6, faint([]rl.Color{healSky, friendGold}[i%2], uint8(190*left)))
+		rl.DrawSphereEx(standsLow(v3(up(round(s.at, 2*math.Pi*float64(i)/n, s.radius), y))), 0.09, 5, 6, faint([]rl.Color{healSky, friendGold}[i%2], uint8(190*left)))
 	}
 }
 

@@ -1,40 +1,152 @@
 {
   "characters": {
     "pip": {
-      "about": "A tiny, cheerful little fire spirit. Very high, bright, squeaky cartoon voice, quick and excited, curious and full of big opinions.",
+      "about": "A small, brave, cheeky child of about six. High, warm, natural young voice, hilariously serious and self-important, deadpan comic timing, dramatic pauses, like a tiny professor. British accent. Clear speech, for a children's comedy.",
       "ref_text": "Hello! You are very big. Do you like small fires?",
-      "speed": 1.08,
-      "design_seed": 1,
-      "ref_sha256": "636e912f2e72ce4ae3b7dc427ee8b28344a424ca28f5faccc13efccad16b0a4d"
+      "speed": 1.0,
+      "ref_sha256": "baf8c2063651699381d44c7568f87a431bbb41817a506951c38cef23572163ce",
+      "design_seed": 3005
     },
     "captain": {
-      "about": "A giant old castle guard captain. Very deep, slow, rumbling male voice, serious and proud, dry and gentle, never frightening.",
+      "about": "A giant old castle guard captain. Extremely deep, slow, resonant bass male voice, stiff, formal and proud, gentle underneath, never frightening. Clear speech, for a children's story.",
       "ref_text": "Nobody told me to stop. So I am still guarding.",
-      "speed": 0.87,
-      "design_seed": 101,
-      "ref_sha256": "80a774f4bc7140fae59d0abffc6c57ed9333976d67f7040ba4312bbc97dba990"
+      "speed": 0.86,
+      "ref_sha256": "3e76065817cb8aeedca0849f35e3ba9b751159b3ee291d86af5d575231def92f",
+      "design_seed": 1015
     },
     "librarian": {
-      "about": "An ancient, very tall librarian. Soft, hushed, precise older female voice, British accent, polite and drily amused.",
+      "about": "An ancient, very tall woman librarian. Thin, hushed, precise older female voice, refined British accent, polite and drily amused. Clear speech, for a children's story.",
       "ref_text": "Your book is a little late. Eight hundred years, in fact.",
-      "speed": 1,
-      "design_seed": 200,
-      "ref_sha256": "e4f2c4bd2f4800f0bff10db40f9eaf52381e654d264a1d71b61c27b9c71b48de"
+      "speed": 0.95,
+      "ref_sha256": "d9b0bfe783b7b0089c8c6b2af33d0c5dea176af7c774bd7ac1082f7809fef498",
+      "design_seed": 1002
     },
     "ghost": {
-      "about": "A very nervous, friendly ghost. Light, trembling, breathy voice, startled and worried, comic, for a children's story.",
-      "ref_text": "Oh! Oh no. Are you here to haunt me?",
-      "speed": 1,
-      "design_seed": 301,
-      "ref_sha256": "65311e20ae3c37516ead7d76a204f84b5549e6d06cb02eadbcc54d7cc3dc380f",
-      "todo": "Too like Pip (0.79). Design a new voice before its real lines are made."
+      "about": "A timid, shy, elderly lady ghost. Low, hollow, wobbling contralto female voice, hesitant, gulping with worry, mournful, sweet and comic. Clear speech, for a children's story.",
+      "ref_text": "Who is there? Please do not be a ghost. I cannot bear them.",
+      "speed": 1.0,
+      "ref_sha256": "7de2714feb696dc782a299c5e7105d9c96394b4acdf284285256f6ebc81abd4c",
+      "design_seed": 1008
     },
     "elemental": {
       "about": "A huge old tree spirit waking from sleep. Extremely deep, slow, creaky, grumpy male voice, grand and rumbling, not evil, for a children's story.",
       "ref_text": "Who is stepping on my flowers?",
       "speed": 0.6,
       "design_seed": 400,
-      "ref_sha256": "8925bbbec9dffc03ad0674a832c273262796399fbaa0ae6a4e005fde15b2b9da"
+      "ref_sha256": "8925bbbec9dffc03ad0674a832c273262796399fbaa0ae6a4e005fde15b2b9da",
+      "test": true
+    },
+    "old_keeper": {
+      "about": "An old man with a light, soft, slightly hoarse tenor voice, close and gentle, a small smile in it, a soft Scottish accent, unhurried. Clear speech, for a children's story.",
+      "ref_text": "Come in, and sit by the fire. There is no hurry.",
+      "speed": 1,
+      "ref_sha256": "e81c21dced11af44f55957f689ee32ecccbe3c2beeceac5d717f59b06d75407c",
+      "design_seed": 1000
+    },
+    "smith": {
+      "about": "A big, strong woman blacksmith, sixty years old. Deep, powerful, chesty, rough contralto female voice, loud and hearty, calling across a noisy room, a low laugh in every word. Clear speech, for a children's story.",
+      "ref_text": "Good morning! I made it myself! It is a very good spoon!",
+      "speed": 0.86,
+      "ref_sha256": "4fedcf7f5ddc781236c1fd9700500e3575fe16d5490001b2caadc8c610dbbec5",
+      "design_seed": 1005
+    },
+    "gardener": {
+      "about": "A big, gentle man speaking under his breath. Low, husky, breathy male whisper, tender and careful, a soft West Country accent. Clear speech, for a children's story.",
+      "ref_text": "Step softly, please. The roses have only just gone to sleep.",
+      "speed": 0.9,
+      "ref_sha256": "6a94785c58de554136f288307744a14bde7994957d5cc391a558623c9033cdb6",
+      "design_seed": 1009
+    },
+    "giant_child": {
+      "about": "A calm but very proud ten year old girl, clear alto voice, matter of fact, long sentences in one breath, British accent. Clear speech, for a children's story.",
+      "ref_text": "I am the biggest one, and I found the best place to hide.",
+      "speed": 0.86,
+      "ref_sha256": "e383fbdfee9341c77fc7cc3a16938de17c9e6a7e199ebb19fe00e6d4cb06592a",
+      "design_seed": 1040
+    },
+    "bell_ringer": {
+      "about": "A calm, kind grandfather, a little deaf. Mellow, ringing, musical male voice, a gentle Welsh accent, slow and rising and falling like a song, speaks a little too loudly. Clear speech, for a children's story.",
+      "ref_text": "Good evening, dear. Yes, the soup is very tall today.",
+      "speed": 0.93,
+      "ref_sha256": "6e27efd8729bc94c9ab11e87e68abd743726bd464907eff5afb5d8af2f37d74d",
+      "design_seed": 1016
+    },
+    "cook": {
+      "about": "A flustered, dramatic male chef. Quick, bright, high tenor male voice, theatrical and panicky, always on the edge of despair, very lovable. Clear speech, for a children's story.",
+      "ref_text": "Stand back, everybody! The soup is doing something new!",
+      "speed": 0.92,
+      "ref_sha256": "a4e31e2c7de2458c2fadca8def3dbb249bc176d4daf304ee23a35c9b5a80fcdf",
+      "design_seed": 1007
+    },
+    "quartermaster": {
+      "about": "A fussy, neat middle-aged male clerk. Pinched, nasal, reedy male voice, quick and clipped, worried about details, comic. Clear speech, for a children's story.",
+      "ref_text": "One, two, three spoons. I will count them again, to be sure.",
+      "speed": 0.93,
+      "ref_sha256": "c70192245215e80a0cb501eac49a2b49c283d350abb91f8feab38b40544d6e4b",
+      "design_seed": 1011
+    },
+    "mason": {
+      "about": "A tired, middle-aged builder. Flat, heavy, weary male voice, a Yorkshire accent, sighing before he speaks, gloomy and very funny. Clear speech, for a children's story.",
+      "ref_text": "Well, I would not have done it like that. It will cost you.",
+      "speed": 0.9,
+      "ref_sha256": "f0316683efa6916a283be5d2ca9404e42111d2ed2b3578a15a8f5982813c32bd",
+      "design_seed": 1009
+    },
+    "stargazer": {
+      "about": "A dreamy young woman looking at the sky. Clear, airy, floating, silvery female voice, slow and full of wonder, completely certain. Clear speech, for a children's story.",
+      "ref_text": "Every star has a name. Some of them have told me theirs.",
+      "speed": 0.93,
+      "ref_sha256": "a1e8e4dd58d1378e380988da31e83af978430a86eb5e04dde4bc174cd6e57bf3",
+      "design_seed": 1011
+    },
+    "gate_guardian": {
+      "about": "An enormous stone statue trying to talk without moving its lips. Deep, muffled, mumbling, hollow male voice, secretive, sly and comic. Clear speech, for a children's story.",
+      "ref_text": "Please walk on. There is nobody here but stone.",
+      "speed": 0.78,
+      "ref_sha256": "2bc81523b7bd48740b6fb59a0cfc984dce07c7e800ddb73a8f938351143405f6",
+      "design_seed": 1003
+    },
+    "gate_guardian_beard": {
+      "about": "A cheeky, wheezy old man with a long beard. High, cracked, creaky, cackling old male voice, giggling at his own jokes, slow comic timing, an old American country accent. Clear speech, for a children's story.",
+      "ref_text": "I have stood here a long time. My beard is still not finished.",
+      "speed": 0.93,
+      "design_seed": 1007,
+      "ref_sha256": "9b4ad4df28ec27c4735405fce02d4f264529db116e95366df9b20df2fa99a80d"
+    },
+    "burglar": {
+      "about": "A plump, flustered, well-bred lady of sixty. Warbling, plummy, fluttering, wobbly female voice, very upper class English accent, breathless and apologetic, comic. Clear speech, for a children's story.",
+      "ref_text": "Do forgive me. I was only borrowing the window.",
+      "speed": 1.0,
+      "design_seed": 1001,
+      "ref_sha256": "f33fc4c21731dbdda5c29eac6b5de4c090a626bb8cd25b62b468543f0b03eee4"
+    },
+    "onion": {
+      "about": "A faded, grand old stage actor. Tremulous, velvety, throbbing tenor male voice, a strong French accent, sighing and sobbing with feeling, magnificent and comic. Clear speech, for a children's story.",
+      "ref_text": "Oh, please do not cry. I only wanted to say hello.",
+      "speed": 1.0,
+      "design_seed": 5000,
+      "ref_sha256": "f55a7493c8239690a10b68d39890dcc881e52853ee25690c99a4e1fd38c89d4a"
+    },
+    "polite_weed": {
+      "about": "A tiny, elderly butler. Thin, reedy, high, fluting male voice, extremely proper English accent, gentle, careful, bowing with every word. Clear speech, for a children's story.",
+      "ref_text": "Good morning. Please do mind my roots, if it is no trouble.",
+      "speed": 1.15,
+      "design_seed": 1003,
+      "ref_sha256": "193c9bee3ca9b8ae055fe7d87c211b88771680214be400be6d7cda4765788dad"
+    },
+    "rude_weed": {
+      "about": "A sulky, stroppy fourteen year old boy whose voice is breaking. Croaky, cracking, flat, nasal male voice, a New York accent, bored and indignant, very funny. Clear speech, for a children's story.",
+      "ref_text": "What are you looking at? Go on, hop it, I am busy growing.",
+      "speed": 1.06,
+      "design_seed": 1011,
+      "ref_sha256": "0a7b06789a9f51eb4889a0816525880354f11c9b0126ed6cdb3a71db1c7bd8e7"
+    },
+    "lamplighter": {
+      "about": "A cheerful young lamplighter. Bright, open, easy tenor male voice, a warm Australian accent, friendly and lively, a whistle in his step. Clear speech, for a children's story.",
+      "ref_text": "Mind the step. I have forty lamps to light before my tea.",
+      "speed": 1.0,
+      "design_seed": 1002,
+      "ref_sha256": "9dc4297e66d5553d1a81dbd7d60deb108e2b8ffe5d6d8df68badcfae758a9176"
     }
   }
 }

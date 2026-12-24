@@ -115,7 +115,7 @@ A hole in the parapet, in the shape of a brick with two steps; a pile of three b
 - **Objective:** Look in the Mason's pocket.
 - **What happens:** the Mason's apron pocket is at your height, and it is square. Inside: a biscuit, a ball of string, and one brick with two steps.
 
-> **Pip:** Try the pocket. It is brick-shaped.
+> **Pip:** Try the pocket. It is brick-shaped, or that is a very old sandwich.
 > **The Mason:** I looked there. I looked there first, and then I put my hand in the other one.
 
 - **Hint 1:** "What is that square bump in the apron?"

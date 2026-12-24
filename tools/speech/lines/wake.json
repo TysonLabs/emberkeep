@@ -1,0 +1,21 @@
+{
+  "note": "What Pip says as they wake, and over the pictures of the lessons. The game has these words in cmd/emberkeep/quest_first.go and quest_table.go; TestTheGamesOwnLinesAreTheOnesRecorded holds the two together.",
+  "lines": [
+    {"id": "wake-hello-1", "who": "pip", "text": "Hello, very big person! Are you my keeper?"},
+    {"id": "wake-good-1", "who": "pip", "text": "Good enough. I had a list, but it burned."},
+    {"id": "wake-good-2", "who": "pip", "text": "I am Pip. I know everything, and I will teach you half."},
+    {"id": "wake-good-3", "who": "pip", "text": "I fell out of a very old lantern. I was not pushed, I was leaning."},
+    {"id": "wake-spark-1", "who": "pip", "text": "I am a spark. Fires are what I do when I grow up."},
+    {"id": "wake-spark-2", "who": "pip", "text": "I am Pip. I know everything, and I will teach you half."},
+    {"id": "wake-spark-3", "who": "pip", "text": "I fell out of a very old lantern. I was not pushed, I was leaning."},
+    {"id": "wake-which-1", "who": "pip", "text": "You need something to hold. Which lesson first?"},
+    {"id": "wake-friend-1", "who": "pip", "text": "Which lesson first? They are short, and I talk the whole time."},
+    {"id": "wake-nudge-1", "who": "pip", "text": "Pick any picture. They are all my best one."},
+    {"id": "wake-show-1", "who": "pip", "text": "Try the sword and shield! Click the first picture."},
+    {"id": "wake-back-1", "who": "pip", "text": "There you are! I am Pip, and I look after your fire. I mostly do it by being it."},
+    {"id": "wake-back-2", "who": "pip", "text": "I give lessons now. You may not need one, but I need a pupil."},
+    {"id": "wake-known-1", "who": "pip", "text": "Good. I would have had to look it up."},
+    {"id": "wake-knows-1", "who": "pip", "text": "Oh. Then take the lot, and act surprised later."},
+    {"id": "wake-shh-1", "who": "pip", "text": "Shh!"}
+  ]
+}

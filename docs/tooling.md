@@ -63,6 +63,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
+| `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
 | `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
 | `questprops/*.json` | 1 | `internal/questprop` | [Quests: how a thing looks](quests.md#how-a-thing-looks) |
 | `quests/scenes/*.json` | 1 | `internal/quest` (`ReadStage`, `CheckStages`) | [Quests: a set piece](quests.md#a-set-piece) |

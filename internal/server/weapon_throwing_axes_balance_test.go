@@ -111,7 +111,7 @@ func (r cleaverRing) score(f progress.Type, tw progress.Twists, bar []int, basic
 				to = [3]float64{k.pos[0] + step*math.Cos(slideYaw), groundsFloor, k.pos[2] + step*math.Sin(slideYaw)}
 			}
 			for range 2 {
-				s.Handle(k.number, proto.Moved{Pos: to, Yaw: k.yaw})
+				s.Handle(k.number, proto.Moved{Pos: to, Yaw: k.yaw, Aim: k.yaw})
 			}
 			health += float64(k.health - was[i])
 			if was[i] = k.health; 3*k.health < k.most() {
@@ -121,14 +121,14 @@ func (r cleaverRing) score(f progress.Type, tw progress.Twists, bar []int, basic
 		if s.now >= busy {
 			use := func(n int, k *combat.Skill) {
 				yaw, point := s.twistAim(p, ks, k)
-				s.Handle(p.number, proto.Moved{Pos: p.pos, Yaw: yaw}) // they look at what they aim at
+				s.Handle(p.number, proto.Moved{Pos: p.pos, Yaw: yaw, Aim: yaw}) // they look at what they aim at
 				b := proto.Strike{Skill: n, Yaw: yaw, Point: point}
 				rest := k.Act.Length()
 				if d := w.Basic.Draw; n == 0 && d != nil {
 					b.Draw = int(d.Full * 1000)
 					rest += d.Full - k.Act.WindUp
 				}
-				s.Handle(p.number, b)
+				s.robotStrikes(p.number, b)
 				ready[n], busy = s.now+k.Wait+0.5, s.now+rest/kidPace
 				if c, ok := combat.Own[combat.CleaverSlide](k); ok {
 					slides, slideUntil, slideYaw, side = c, s.now+c.Seconds, c.Side(yaw, side), -side

@@ -29,7 +29,18 @@ type heardList struct {
 	loops map[string]string // by key, in this frame
 	ended []audio.Handle
 	last  soundstage.Scene
-	clear int
+
+	// What was said and read ahead; unread are the lines not read yet, and
+	// silent those with no recording.
+	spoken         []spokenAt
+	fetched        []string
+	unread, silent map[string]bool
+	clear          int
+}
+
+type spokenAt struct {
+	who, id string
+	pos     [3]float64
 }
 
 func (h *heardList) known(event string) {
@@ -50,8 +61,16 @@ func (h *heardList) Cue(c audio.Cue) audio.Handle {
 func (h *heardList) Move(audio.Handle, [3]float64)               {}
 func (h *heardList) End(a audio.Handle, _ float64)               { h.ended = append(h.ended, a) }
 func (h *heardList) Say(string, string, [3]float64) audio.Handle { return 0 }
-func (h *heardList) Has(event string) bool                       { return audio.Built().Events[event] != nil }
-func (h *heardList) Clear(float64)                               { h.clear++ }
+func (h *heardList) Speak(who, id string, pos [3]float64) (audio.Handle, float64) {
+	if h.unread[id] || h.silent[id] {
+		return 0, 0
+	}
+	h.spoken = append(h.spoken, spokenAt{who, id, pos})
+	return audio.Handle(1000 + len(h.spoken)), 6
+}
+func (h *heardList) Fetch(_, id string)    { h.fetched = append(h.fetched, id) }
+func (h *heardList) Has(event string) bool { return audio.Built().Events[event] != nil }
+func (h *heardList) Clear(float64)         { h.clear++ }
 func (h *heardList) Loop(key, event string, _ [3]float64, _ float64) {
 	h.known(event)
 	h.loops[key] = event

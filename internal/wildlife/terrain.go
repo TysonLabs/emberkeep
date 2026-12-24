@@ -1,6 +1,10 @@
 package wildlife
 
-import "github.com/TysonLabs/emberkeep/internal/world"
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
 
 // Terrain is what the animals know of the land: the world as it is now,
 // with what players have built, and where animals may be.
@@ -14,6 +18,11 @@ type Terrain struct {
 	// Biomes are not built yet: it is the hook for them (docs/design.md,
 	// "The land").
 	Biome func(x, z int) string
+	// Hearths are the middles of the players' hearths, across the ground.
+	Hearths [][2]float64
+	// hearthside is how far the hearthside reaches from one: the herd sets
+	// it from its tuning.
+	hearthside float64
 }
 
 // Column is what stands in a column of the world, from above.
@@ -114,6 +123,19 @@ func (t Terrain) biome(x, z int) string {
 	return t.Biome(x, z)
 }
 
+// byHearth says whether a place is within blocks of a player's hearth.
+func (t Terrain) byHearth(x, z, blocks float64) bool {
+	for _, h := range t.Hearths {
+		if math.Hypot(h[0]-x, h[1]-z) <= blocks {
+			return true
+		}
+	}
+	return false
+}
+
+// edgeReach is how far a tree may be from the edge of the woods, in blocks.
+const edgeReach = 6
+
 // shoreReach is how far water may be from a column of shore, in blocks.
 const shoreReach = 3
 
@@ -129,6 +151,20 @@ func (t Terrain) fits(h Habitat, x, z int) (Column, bool) {
 		return c, c.Surface == world.Grass && !c.Canopy
 	case Woods:
 		return c, c.Surface == world.Grass && c.Canopy
+	case WoodsEdge:
+		if c.Surface != world.Grass || c.Canopy {
+			return c, false
+		}
+		for d := 2; d <= edgeReach; d += 2 {
+			for _, s := range [4][2]int{{d, 0}, {-d, 0}, {0, d}, {0, -d}} {
+				if t.Column(x+s[0], z+s[1]).Canopy {
+					return c, true
+				}
+			}
+		}
+		return c, false
+	case Hearthside:
+		return c, natural(c.Surface) && t.byHearth(float64(x)+0.5, float64(z)+0.5, t.hearthside)
 	case Shore:
 		if c.Surface != world.Grass && c.Surface != world.Sand {
 			return c, false

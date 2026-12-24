@@ -324,7 +324,7 @@ func (s *Server) giantHits(l *lantern, at float64) {
 		}
 		a := combat.Area{Form: combat.Circle, At: g.said.Aim, Radius: giantRing}
 		s.giantStrikes(l, a, giantHarm*builders, at, nil)
-		if t := s.giantFoe(l, g.said.Aim); t != nil && a.Inside(t.pos, t.girth) {
+		if t := s.giantFoe(l, g.said.Aim); t != nil && s.inside(t.in, a, t.pos, t.girth) {
 			g.glows, g.glowEnd = t, at+giantGlow
 			s.giantGlows(g)
 		}
@@ -452,7 +452,7 @@ func (s *Server) giantWall(g *giant, ahead, at, secs float64) {
 		area = combat.Area{Form: combat.Strip, At: [3]float64{middle[0] - cos*shieldDeep/2, middle[1], middle[2] - sin*shieldDeep/2},
 			Length: shieldDeep, Width: shieldWide, Facing: g.yaw}
 		return !slices.ContainsFunc(s.players, func(p *player) bool {
-			return p.here && p.in == g.in && area.Inside(p.pos, physics.HalfWidth+0.5)
+			return p.here && p.in == g.in && s.inside(p.in, area, p.pos, physics.HalfWidth+0.5)
 		})
 	}
 	if !slices.ContainsFunc([]float64{ahead, ahead + 1.5, ahead - 1.5, ahead + 3, ahead - 3, ahead + 4.5}, free) {
@@ -479,7 +479,7 @@ func (s *Server) giantLight(l *lantern) {
 	g := l.giant
 	for w := &g.light; w.next > 0 && w.next <= min(s.now, w.until-1e-9); w.next += lightEvery {
 		for _, p := range s.players {
-			if !p.here || p.in != g.in || !w.area.Inside(p.pos, physics.HalfWidth) {
+			if !p.here || p.in != g.in || !s.inside(p.in, w.area, p.pos, physics.HalfWidth) {
 				continue
 			}
 			if p.down {
@@ -496,7 +496,7 @@ func (s *Server) giantLight(l *lantern) {
 // one keeper called it: they yawn.
 func (s *Server) giantSlows(t *thing) float64 {
 	for _, l := range s.lanterns {
-		if g := l.giant; g != nil && g.said.Alone && g.in == t.in && s.now >= g.light.from && s.now < g.light.until && g.light.area.Inside(t.pos, t.girth) {
+		if g := l.giant; g != nil && g.said.Alone && g.in == t.in && s.now >= g.light.from && s.now < g.light.until && s.inside(t.in, g.light.area, t.pos, t.girth) {
 			return lightSlow
 		}
 	}
@@ -508,7 +508,7 @@ func (s *Server) giantSlows(t *thing) float64 {
 // from.
 func (s *Server) behindGiant(p *player, at float64) bool {
 	for _, l := range s.lanterns {
-		if g := l.giant; g != nil && g.in == p.in && at >= g.shield[0] && at < g.shield[1] && g.light.area.Inside(p.pos, physics.HalfWidth) {
+		if g := l.giant; g != nil && g.in == p.in && at >= g.shield[0] && at < g.shield[1] && s.inside(p.in, g.light.area, p.pos, physics.HalfWidth) {
 			return true
 		}
 	}

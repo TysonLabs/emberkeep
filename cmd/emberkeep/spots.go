@@ -9,7 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
-
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -230,6 +230,7 @@ type spotLook struct {
 	// it, and hits hitAt seconds after it: its effect plays its four beats.
 	timed        bool
 	since, hitAt float64
+	on           *footing.Patch // the ground it lies on, or nil for flat ground (onground.go)
 	// tip is where the keeper's weapon ends now, when tipped.
 	tip    [3]float64
 	tipped bool
@@ -350,6 +351,7 @@ func (g *game) volleyAt(now float64) volley {
 	}
 	for i := range out.spots {
 		out.spots[i].still, out.spots[i].low = g.settings.ReducedMotion, impact.CurrentQuality() != impact.High
+		out.spots[i].on = g.underSpot(out.spots[i]) // #506
 	}
 	for i := range out.shots {
 		out.shots[i].low = impact.CurrentQuality() != impact.High
@@ -374,15 +376,15 @@ func drawVolley(sh volley) {
 	mixed := 0
 	for _, s := range sh.spots {
 		if !s.fxOnly {
-			asWhose(s.faint, func() { drawSpot(underMix(s)) })
+			asWhose(s.faint, func() { lying(s, func() { drawSpot(underMix(s)) }) })
 		}
 		if s.mix == ringsOn {
-			asWhose(s.faint, func() { drawRingsOn(s) }) // no mix yet (#469)
+			asWhose(s.faint, func() { lying(s, func() { drawRingsOn(s) }) }) // no mix yet (#469)
 		} else if s.mix != "" && (!s.faint || mixed < mixesFull) { // #484
 			if s.faint {
 				mixed++
 			}
-			asWhose(s.faint, func() { drawMixSpot(s) })
+			asWhose(s.faint, func() { lying(s, func() { drawMixSpot(s) }) })
 		}
 	}
 	drawAuras(sh.parts)
@@ -438,12 +440,19 @@ func drawSpot(s spotLook) {
 	if s.arc > 0 {
 		start, turn = s.yaw-s.arc, 2*s.arc
 	}
+	var rim [sides]rl.Vector3
+	for i := range rim {
+		sin, cos := math.Sincos(turn * float64(i) / sides)
+		rim[i] = rl.NewVector3(centre.X+r*float32(cos), centre.Y, centre.Z+r*float32(sin))
+	}
+	filled := s.arc == 0 && layFlat(fill, rim[:]...) // whole, on uneven ground
 	for i := 0; i < sides; i++ {
 		a0, a1 := start+turn*float64(i)/sides, start+turn*float64(i+1)/sides
 		p0 := rl.NewVector3(centre.X+r*float32(math.Cos(a0)), centre.Y, centre.Z+r*float32(math.Sin(a0)))
 		p1 := rl.NewVector3(centre.X+r*float32(math.Cos(a1)), centre.Y, centre.Z+r*float32(math.Sin(a1)))
-		rl.DrawTriangle3D(centre, p1, p0, fill)
-		rl.DrawTriangle3D(centre, p0, p1, fill)
+		if !filled {
+			tri(centre, p1, p0, fill)
+		}
 		// The edge: solid gold, or dashed sky for healing.
 		if !s.heal || i%2 == 0 {
 			drawBand(centre, r-0.06, r+0.06, a0, a1, edge)
@@ -468,15 +477,15 @@ func drawStrip(s spotLook) {
 	}
 	half := s.width / 2
 	a, b, c, d := corner(0, -half), corner(s.length, -half), corner(s.length, half), corner(0, half)
-	for _, t := range [][3]rl.Vector3{{a, b, c}, {a, c, d}} {
-		rl.DrawTriangle3D(t[0], t[1], t[2], fill)
-		rl.DrawTriangle3D(t[0], t[2], t[1], fill)
+	if !layFlat(fill, a, b, c, d) {
+		tri(a, b, c, fill)
+		tri(a, c, d, fill)
 	}
 	// The edge: a thin bar along each side.
 	for _, side := range [][2]rl.Vector3{{a, b}, {b, c}, {c, d}, {d, a}} {
 		from, to := side[0], side[1]
 		from.Y, to.Y = y+0.005, y+0.005
-		rl.DrawCylinderEx(from, to, 0.06, 0.06, 4, edge)
+		bar(from, to, 0.06, 0.06, 4, edge)
 	}
 }
 
@@ -508,6 +517,9 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 		return rl.NewVector3(c.X+r*float32(math.Cos(a)), c.Y+0.005, c.Z+r*float32(math.Sin(a)))
 	}
 	i0, i1, o0, o1 := at(in, a0), at(in, a1), at(out, a0), at(out, a1)
+	if layFlat(col, i0, i1, o1, o0) {
+		return
+	}
 	for _, t := range [][3]rl.Vector3{{i0, o1, o0}, {i0, i1, o1}} {
 		rl.DrawTriangle3D(t[0], t[1], t[2], col)
 		rl.DrawTriangle3D(t[0], t[2], t[1], col)

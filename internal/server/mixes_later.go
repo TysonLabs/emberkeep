@@ -166,7 +166,7 @@ func (s *Server) parades(m *combat.Mix, p *player, b blow) bool {
 	}
 	o := keeps[daggersKept](s).boos[i]
 	for _, g := range s.spots {
-		if !s.mixable(m, b.cast(p), g, b.lands) || !g.area().Inside(p.pos, physics.HalfWidth) {
+		if !s.mixable(m, b.cast(p), g, b.lands) || !s.inside(p.in, g.area(), p.pos, physics.HalfWidth) {
 			continue
 		}
 		s.mixed(m, b.cast(p), g, g.at, b.lands)
@@ -249,7 +249,7 @@ func (s *Server) runOn(o *rounding) bool {
 		here := combat.Area{Form: combat.Circle, At: [3]float64{o.at[0] + cos*o.radius, o.at[1], o.at[2] + sin*o.radius}, Radius: o.def.Thick / 2}
 		var beaten []*thing
 		for _, t := range s.things {
-			if o.hit[t] || !s.mayHurt(o.by, t, when) || !here.Inside(t.pos, t.girth) {
+			if o.hit[t] || !s.mayHurt(o.by, t, when) || !s.inside(t.in, here, t.pos, t.girth) {
 				continue
 			}
 			o.hit[t] = true

@@ -61,7 +61,7 @@ func TestAFriendsHandIsTakenWithTheKey(t *testing.T) {
 		}
 		return ids
 	}
-	g.pressTab()
+	g.pressUse()
 	if ids := touches(); len(ids) != 1 || ids[0] != 72 {
 		t.Fatalf("the key asks for %v, want 72", ids)
 	}

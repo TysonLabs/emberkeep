@@ -69,12 +69,9 @@ func (g *game) showShapes(f progress.Type, s *combat.Skill, place int, now float
 		if s.Shot.Spread > 0 {
 			ways = []float64{-s.Shot.Spread, 0, s.Shot.Spread}
 		}
-		from := ground(1)
-		from[1] += 1.4
 		for _, off := range ways {
-			sn, cs := math.Sincos(yaw + off)
 			id++
-			g.learnShot(proto.Shot{ID: id, Who: me, Family: f, Skill: place, From: from, Dir: [3]float64{cs, 0, sn}, Speed: s.Shot.Speed, Range: s.Shot.Range, At: now - ago})
+			g.learnShot(g.atReticle(proto.Shot{ID: id, Who: me, Family: f, Skill: place, Speed: s.Shot.Speed, Range: s.Shot.Range, At: now - ago - 0.04}, off))
 		}
 	}
 	if p := s.Spot; p != nil {

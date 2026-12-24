@@ -511,3 +511,19 @@ func TestTheKeepsLootAndBountiesAreChecked(t *testing.T) {
 		}
 	}
 }
+
+// Pip's jokes are checked: a riddle with no answer names the file and the
+// field.
+func TestPipsJokesAreChecked(t *testing.T) {
+	good := shipped(t, "jokes/pip.json")
+	if v := validate(dataFolder(t, map[string][]byte{"jokes/pip.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"answer"`), []byte(`"reply"`), 1)
+	dir := dataFolder(t, map[string][]byte{"jokes/pip.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "jokes", "pip.json") + ": "
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) || !strings.Contains(v.problems[0], "reply") {
+		t.Errorf("problems %q, want one starting %q naming the field", v.problems, want)
+	}
+}
