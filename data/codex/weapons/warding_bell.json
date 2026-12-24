@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "warding_bell",
+      "name": "Warding Bell",
+      "icon": "friends",
+      "chips": [
+        "Support",
+        "Weapon"
+      ],
+      "summary": "A small bell with a very big voice. It keeps friends safe.",
+      "body": "Every ring rings twice: first a smooth ring, then its echo, made of beads. Gold rings bump enemies. Blue bells with a plus keep friends safe! It wears a knitted sock, because somebody large is asleep under the mountain.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Support"
+        },
+        {
+          "label": "Best at",
+          "value": "Shielding friends"
+        },
+        {
+          "label": "Ding",
+          "value": "8 harm, and 6 more from the echo"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "warding_bell"
+      },
+      "locked_hint": "Ding... ding! Something small is ringing twice.",
+      "locked_chips": [
+        "Support"
+      ],
+      "order": 19
+    }
+  ]
+}
