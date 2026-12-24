@@ -6,7 +6,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	_ "github.com/TysonLabs/emberkeep/internal/detail/dress" // the recipes register themselves
-	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
@@ -73,10 +72,7 @@ func detailRealm(world int) detail.Realm {
 func detailSet(realm int, w *world.World, l worldgen.Land) *detail.Set {
 	var site *detail.Site
 	if realm == proto.Land {
-		if _, _, _, _, ok := l.KeepFar(); ok {
-			x, y, z := l.KeepOrigin()
-			site = &detail.Site{Plan: keep.MustShipped(), X: x, Y: y, Z: z}
-		}
+		site = keepSiteOf(l)
 	}
 	return detail.NewSetFor(detailRealm(realm), w, site)
 }

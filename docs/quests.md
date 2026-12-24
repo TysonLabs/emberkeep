@@ -119,6 +119,13 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
 | `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
 
+A set piece with a `copy` looks as the place it is a copy of: its blocks have
+the same fine detail by the same recipes and the same Detail setting, and in a
+copy of the Keep grass and flowers grow, chimneys smoke and the Keep's own
+light falls (`cmd/emberkeep/quest_dress.go`,
+[Fine detail](detail.md#recipes)). A block of `boxes` is dressed as one that a
+player put there. Animals stay out of it.
+
 A place `in` `scene` counts from its lowest corner. A step with such a place
 is in the set piece it names with `in`, else in that of the last `scene` step
 before it, else the next. **All places of a step are in one world**: nobody can
@@ -254,6 +261,7 @@ grounds it shows the numbers for `{"in": "grounds"}`. Some to start from:
 |---|---|
 | The Great Hall's floor | x -50 to 50, y 64, z -66 to -10 |
 | The Garden Ward, by the west wall | `[-120, 0, 84]` |
+| The Gardener, on the grass west of the beds | `[-196, 0, 18]` |
 
 - Prefer `{"near": "cook"}` to a number. If the Cook moves, your quest does.
 - `{"in": "hearth"}` and `{"in": "land"}` are the keeper's own. They build
@@ -462,7 +470,8 @@ world, and a request that may not be done changes nothing.
   blocks of them. A room is any closed place, a door counts as shut, and they
   may stand in it or beside its door. Light from the hearth does not count.
 - **Set pieces.** Coming up to the gold mark takes a keeper in, to a friend's
-  if one is in it. Travelling home leaves it. They are in again when they come
+  if one is in it. The game is told which one (`SceneState`) before its blocks
+  come, so it dresses them as it first draws them. Travelling home leaves it. They are in again when they come
   back to the mark, or wait 10 seconds by it. Leaving one that is only to be
   seen counts as having seen it.
 - **Hints** come by themselves: the nudge after 90 seconds without progress,

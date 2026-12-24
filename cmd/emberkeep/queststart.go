@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -115,4 +116,42 @@ func (g *game) questSceneComes(drawn bool) (waits bool, err error) {
 		g.player.Pos = [3]float64{m.Marks[0][0], g.player.Pos[1], m.Marks[0][2] - 3}
 	}
 	return true, nil
+}
+
+// questSceneWaits says whether a -quest run is not yet in the set piece its
+// step is in: a bench of it starts there.
+func (g *game) questSceneWaits() bool {
+	q := g.questBook().Quest(startQuest)
+	return q != nil && q.SceneOf(startQuestStep-1) != "" && (g.at.realm != proto.Scene || g.busy())
+}
+
+// sceneLoad times how long a -bench waits for a set piece: from the word that
+// the keeper is in it until its blocks are drawn, and until all of its fine
+// detail and grass is there too.
+type sceneLoad struct {
+	from           time.Time
+	drawn, settled float64 // seconds; 0 is not yet
+}
+
+func (l *sceneLoad) look(g *game, done, settled bool) {
+	if g.at.realm != proto.Scene {
+		return
+	}
+	if l.from.IsZero() {
+		l.from = time.Now()
+	}
+	since := time.Since(l.from).Seconds()
+	if done && !g.busy() && l.drawn == 0 {
+		l.drawn = since
+	}
+	if l.drawn > 0 && settled && l.settled == 0 {
+		l.settled = since
+	}
+}
+
+func (l *sceneLoad) report() string {
+	if l.from.IsZero() {
+		return ""
+	}
+	return fmt.Sprintf("set piece drawn in %.2f s, with all its detail in %.2f s\n", l.drawn, l.settled)
 }

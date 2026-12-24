@@ -124,6 +124,10 @@ type Set struct {
 	// columns lists the places over each column of chunks, by chunk
 	// coordinates.
 	columns map[[2]int][]int
+	// from is where the world came from, for a world that is a copy of a
+	// part of another (NewSetCopy): the block (x, y, z) of it was at
+	// (x, y, z) + from.
+	from [3]int
 }
 
 // NewSet makes the Set of the land from everything registered. site is
@@ -157,6 +161,21 @@ func NewSetFor(realm Realm, w *world.World, site *Site) *Set {
 			s.add(p)
 		}
 	}
+	return s
+}
+
+// NewSetCopy makes the Set of a world that is a copy of a part of another: a
+// quest's set piece, made of a corner of the Keep's yard (RealmLand, with the
+// Keep at site) or of the training grounds (RealmGrounds, with no site). from
+// is where the copy's lowest corner was in that world. The same recipes dress
+// the same blocks in the same way there as in the world it was copied from:
+// a recipe is told where the block came from, and reads the copy. A block laid
+// over the copy is treated as a change that somebody built.
+//
+// The makers of the grounds' places are handed an empty world.
+func NewSetCopy(realm Realm, site *Site, from [3]int) *Set {
+	s := NewSetFor(realm, new(world.World), site)
+	s.from = from
 	return s
 }
 
@@ -237,7 +256,8 @@ func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 	if !b.Opaque() || b >= world.CustomBase || b.Shape() != nil || b == world.Banner || b == world.BannerBlue {
 		return nil, nil
 	}
-	near := s.columns[[2]int{x / world.ChunkSize, z / world.ChunkSize}]
+	ox, oy, oz := x+s.from[0], y+s.from[1], z+s.from[2] // where the block came from
+	near := s.columns[[2]int{floorDiv(ox, world.ChunkSize), floorDiv(oz, world.ChunkSize)}]
 	block := s.byBlock[b]
 	if block == nil && len(near) == 0 {
 		return nil, nil
@@ -257,11 +277,11 @@ func (s *Set) For(w *world.World, x, y, z int) (Recipe, *Context) {
 	if !seen {
 		return nil, nil
 	}
-	c := &Context{w: w, X: x, Y: y, Z: z, Block: b, claiming: true}
+	c := &Context{w: w, from: s.from, X: ox, Y: oy, Z: oz, Block: b, claiming: true}
 	for _, i := range near {
 		p := s.places[i]
 		lo, hi := p.Bounds()
-		if x < lo[0] || x >= hi[0] || y < lo[1] || y >= hi[1] || z < lo[2] || z >= hi[2] {
+		if ox < lo[0] || ox >= hi[0] || oy < lo[1] || oy >= hi[1] || oz < lo[2] || oz >= hi[2] {
 			continue
 		}
 		if s.plain[i] != nil && s.plain[i].Plain(c) {
@@ -297,13 +317,14 @@ func (s *Set) Claimers(w *world.World, x, y, z int) []string {
 		return nil
 	}
 	var out []string
-	for _, i := range s.columns[[2]int{x / world.ChunkSize, z / world.ChunkSize}] {
+	ox, oy, oz := x+s.from[0], y+s.from[1], z+s.from[2]
+	for _, i := range s.columns[[2]int{floorDiv(ox, world.ChunkSize), floorDiv(oz, world.ChunkSize)}] {
 		p := s.places[i]
 		lo, hi := p.Bounds()
-		if x < lo[0] || x >= hi[0] || y < lo[1] || y >= hi[1] || z < lo[2] || z >= hi[2] {
+		if ox < lo[0] || ox >= hi[0] || oy < lo[1] || oy >= hi[1] || oz < lo[2] || oz >= hi[2] {
 			continue
 		}
-		c := &Context{w: w, X: x, Y: y, Z: z, Block: w.At(x, y, z), claiming: true}
+		c := &Context{w: w, from: s.from, X: ox, Y: oy, Z: oz, Block: w.At(x, y, z), claiming: true}
 		if s.plain[i] != nil && s.plain[i].Plain(c) || p.Claims(c) {
 			out = append(out, p.Name())
 		}

@@ -84,6 +84,21 @@ const (
 	castThrough = 0.86
 )
 
+// castLines is how dark the line round each cube of a figure is, by how many
+// cubes it has a block. The line is a pixel or two wide however large the
+// cube is. On cubes of 1 or 2 cm it blurs into a texture, as on Pip and the
+// weeds; on a giant's of 12 cm it stood out as graph paper, so there each
+// cube has its shade and its creases alone, as the stone giants of the Keep.
+func castLines(perBlock float64) float32 {
+	if perBlock < castFine {
+		return 0
+	}
+	return 0.13
+}
+
+// castFine is how many cubes a block a small figure has at least.
+const castFine = 16
+
 const castVertexShader = `#version 330
 in vec3 vertexPosition;
 in vec3 vertexNormal;
@@ -127,6 +142,7 @@ uniform vec3 light;    // the light where it stands
 uniform vec3 fogCol;
 uniform vec3 fogRange;
 uniform float cubes;   // a block
+uniform float lines;   // how dark the line round each cube is (castLines)
 uniform float solid;   // 1: really there; 0: a memory
 uniform float shine;   // the clip's glow
 uniform float through; // how much is there
@@ -144,11 +160,11 @@ void main() {
     float over = edge - place.y - h * band * 0.8;
     if (over < 0.0) discard;
     vec3 n = normalize(normal), to = normalize(eye - place);
-    // Each cube is a shade of its own, with a fine line round it.
+    // Each cube is a shade of its own, and a small one has a fine line round it.
     vec3 f = abs(fract(own * cubes) - 0.5), w = fwidth(own * cubes);
     vec3 e = smoothstep(vec3(0.5) - w * 1.2, vec3(0.5), f) * (1.0 - abs(ownN)) * (1.0 - smoothstep(0.12, 0.45, w));
     vec3 base = pow(col * (0.965 + 0.07 * h), vec3(1.1));
-    base *= 1.0 - 0.13 * max(e.x, max(e.y, e.z));
+    base *= 1.0 - lines * max(e.x, max(e.y, e.z));
     float soft = 0.62 + 0.38 * crease;
     float up = 0.80 + 0.16 * n.y + 0.08 * n.x + 0.10 * abs(n.z);
     float rim = pow(1.0 - max(dot(n, to), 0.0), 3.0);
@@ -451,7 +467,7 @@ func (v *castView) make(glow rl.Texture2D) {
 	v.loc = map[string]int32{}
 	if s := rl.LoadShaderFromMemory(castVertexShader, castFragmentShader); !shaderLoadFailed(s.ID, rl.GetShaderIdDefault()) {
 		v.mat.Shader = s
-		for _, n := range []string{"eye", "light", "fogCol", "fogRange", "cubes", "solid", "shine", "through", "edge", "band"} {
+		for _, n := range []string{"eye", "light", "fogCol", "fogRange", "cubes", "lines", "solid", "shine", "through", "edge", "band"} {
 			v.loc[n] = rl.GetShaderLocation(s, n)
 		}
 	}
@@ -607,6 +623,7 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 	if rise > 0 {
 		v.set("light", light[0], light[1], light[2])
 		v.set("cubes", float32(fig.PerBlock))
+		v.set("lines", castLines(fig.PerBlock))
 		solid := float32(0)
 		if fig.Solid {
 			solid = 1

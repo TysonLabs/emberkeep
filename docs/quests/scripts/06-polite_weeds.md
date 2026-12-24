@@ -27,6 +27,7 @@
 | Flower 2, high on the wall | The wall-walk outside the cooks' tower, (-92, 200), height 60 | Walked, by the tower's stair: door at its foot, then the east door on the fourth room up |
 | Flower 3 | The Garden Ward, from (-170, -30) | Walked |
 | The three beds and the wheels | On the grass by the brazier, (-150, 14) to (-178, 14) | New props on open ground |
+| The Gardener | (-196, 18), on the grass west of the beds, outside the ward | 20 blocks or more from every wheel, bed and the brazier, so a keeper sees more than boots |
 
 ## Props
 
