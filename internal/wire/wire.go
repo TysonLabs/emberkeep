@@ -318,7 +318,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
-		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim), nil
+		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim, m.Rise), nil
 	case proto.Welcome:
 		dst = u(u(u(append(dst, tWelcome), zig(m.You)), uint64(m.Seed)), zig(m.Players))
 		return u(reals(dst, m.At[0], m.At[1], m.At[2]), zig(m.Chunks)), nil
@@ -340,7 +340,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Strike:
 		dst = u(reals(u(u(u(append(dst, tStrike), zig(m.Skill)), zig(m.Combo)), zig(m.At)), m.Yaw), uint64(m.Seed))
 		dst = u(reals(dst, m.Point[0], m.Point[1], m.Point[2]), zig(m.Draw))
-		return again(dst, m.Press, m.Held, &m.Points), nil
+		return reals(again(dst, m.Press, m.Held, &m.Points), m.Target[:]...), nil
 	case proto.Stanced:
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
@@ -828,7 +828,7 @@ func Parse(b []byte) (any, error) {
 	case tChip:
 		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
 	case tMoved:
-		m = proto.Moved{Pos: r.place(), Yaw: r.real(), Aim: r.real()}
+		m = proto.Moved{Pos: r.place(), Yaw: r.real(), Aim: r.real(), Rise: r.real()}
 	case tWelcome:
 		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), At: r.place(), Chunks: r.int()}
 	case tChunk:
@@ -845,7 +845,7 @@ func Parse(b []byte) (any, error) {
 		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
 		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32)), Point: r.place(), Draw: r.int(),
-			Press: r.int(), Held: r.int(), Points: r.points()}
+			Press: r.int(), Held: r.int(), Points: r.points(), Target: r.place()}
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:

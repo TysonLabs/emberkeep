@@ -304,6 +304,7 @@ func drawXbowShot(s shotLook) bool {
 		ratchet(alongV(at, s.dir, -0.6), s.dir, min(1.6, s.gone), 0.26)
 		f.k = 0.8
 		f.at[0] -= s.dir[0] * 1.1
+		f.at[1] -= s.dir[1] * 1.1
 		f.at[2] -= s.dir[2] * 1.1
 		f.bow(0, 0) // a lace with its loops
 	default:

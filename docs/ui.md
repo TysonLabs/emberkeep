@@ -461,6 +461,10 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   when it is let go; a press let go within one frame is a quick shot. The
   combo, its windows and buffers, the forward step and the cancels are as
   before (#235, #243).
+- **A shot goes to what the reticule is on** (#505): up at something on a
+  tower, down from a wall, or level, in first and third person. In third
+  person what stands between the camera and the keeper does not count. A
+  small lean helps toward the enemy nearest the reticule's line.
 - **Skills.** A skill's key, or a click on its slot with the mouse free,
   aims it. The attack button fires it; so does letting go of its key after
   holding it 0.25 s or more (a shorter tap only aims, and a second tap

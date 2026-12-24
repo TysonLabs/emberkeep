@@ -273,6 +273,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
 		g.blowPoint = r.Point
 	}
+	r.Target = g.aimsAt(s) // #505
 	g.tell(r)
 }
 

@@ -283,7 +283,7 @@ func (s *Server) leaveTrail(f *shot, when float64) {
 		return
 	}
 	k := &combat.Skill{Twist: f.skill.Twist, Spot: &combat.Spot{Strip: &combat.StripShape{Length: length, Width: t.Width}, Seconds: t.Seconds, Every: trailEvery, Haste: &t.Haste}}
-	at := [3]float64{f.from[0], f.from[1] - shotRise, f.from[2]}
+	at := s.underFlight(f)
 	yaw := math.Atan2(f.dir[2], f.dir[0])
 	g := &spot{in: f.in, by: f.by, skill: k, n: f.n, family: f.family, at: at, yaw: yaw, way: yaw, from: when, next: when, until: when + t.Seconds}
 	g.told, g.toldAt = at, when

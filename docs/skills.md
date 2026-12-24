@@ -209,9 +209,10 @@ written and played:
   its first tick. A spot of `first_harm` alone (no `harm`) acts on
   enemies too.
 - `count` (1 to 5) and `spread_deg` (4 to 30, only with a count of 2 or
-  more): the middle shot flies the way the blow faces and leans with the
-  assist; the others fly `spread_deg` apart and do not lean. Each is its
-  own `Shot` to the games.
+  more): the middle shot flies to the place under the reticule and leans with
+  the assist; the others fly `spread_deg` apart in one flat sheet, up or
+  down as steeply as the middle one, and do not lean. Each is its own
+  `Shot` to the games.
 
 Built in S3 (#401): `guard`, `taunt_s`, `knock_blocks` from data, a
 shot's `pin_s`, a spot's `slow` and `ward`. How they are written and
@@ -561,7 +562,7 @@ as in their files.
 | Flame Line | Fire Curtain | The line as it is, and it stops what enemies throw, a boss too | A wall of fire 3 blocks tall |
 | | Fuse | The line is 6 blocks long and burns nobody. After 0.8 s its end bursts: harm 26, radius 3 | A cord with a spark that runs to a circle, then a star |
 | Fireball | Three Little Fires | The burst sends 3 little balls out, harm 3 each, within 7 blocks | Three small balls that part |
-| | Snowball Effect | Harm 34. The ball rolls 8 blocks, grows from 1 to 3, and takes enemies with it | A ball with cream swirls, as tall as you |
+| | Snowball Effect | Harm 31. The ball rolls 8 blocks, grows from 1 to 3, and takes enemies with it | A ball with cream swirls, as tall as you |
 | Meteor | **Star Family** | Five stars land 5 blocks out: harm 8, radius 1.5, the first after 0.6 s, then every 0.25 s | Five small stars that fall in a row |
 | Ring of Embers | Walking Ring | It lands round you and goes with you | Lights that trot round its rim |
 | | Late Bloom | Heals 2 a tick (4 without it), then 22 at once | Buds, then nine great flowers |
@@ -586,7 +587,7 @@ steps over to an ember that lies near.
 | Creeping Fire, Popcorn | 296, 316 | Walking Ring, Late Bloom | 363, 336 |
 | Hoop, Rocket | 126, 125 | Pass It On, Pocket Ember | 164, 171 |
 | Fire Curtain, Fuse | 230, 234 | Pop, Keep Warm | 134, 139 |
-| Three Little Fires, Snowball Effect | 373, 355 | Giggle Smoke, Pea Soup | 247, 236 |
+| Three Little Fires, Snowball Effect | 375, 405 | Giggle Smoke, Pea Soup | 247, 236 |
 
 After a change to one of these numbers, or to a creature, run it with
 `EMBERKEEP_TWIST_TABLE=1 go test ./internal/server -run TestTwistPairsAreBalanced -v`:

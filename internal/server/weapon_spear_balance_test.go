@@ -60,13 +60,13 @@ func spearBoss(t *testing.T, kit loadout, picks progress.Twists) fightResult {
 			long := 0.0
 			if n > 0 {
 				k.ready[n], step = s.now+w.Pick(n).Wait, 0
-				s.Handle(k.who, proto.Strike{Skill: n, Yaw: yaw, Point: p.pos})
+				s.robotStrikes(k.who, proto.Strike{Skill: n, Yaw: yaw, Point: p.pos})
 				long = w.Pick(n).Act.Length()
 				if h := w.Pick(n).Held; h != nil {
 					long = w.Pick(n).Act.HitTime() + h.Most + 0.4
 				}
 			} else {
-				s.Handle(k.who, proto.Strike{Combo: step, Yaw: yaw})
+				s.robotStrikes(k.who, proto.Strike{Combo: step, Yaw: yaw})
 				b := w.Basic
 				if step > 0 {
 					b = w.Steps[step-1]
@@ -192,7 +192,7 @@ func (s *twistRing) spearScore(tw progress.Twists, place int, how twistFight, se
 			k := w.Pick(place)
 			yaw, point := s.twistAim(p, ks, k)
 			home = p.pos
-			s.Handle(p.number, proto.Strike{Skill: place, Yaw: yaw, Point: point})
+			s.robotStrikes(p.number, proto.Strike{Skill: place, Yaw: yaw, Point: point})
 			ways = spearWays(k, s.now, p.pos, yaw)
 			ready = s.now + k.Wait + 0.5
 			if k.Again != nil {
@@ -202,7 +202,7 @@ func (s *twistRing) spearScore(tw progress.Twists, place int, how twistFight, se
 		if s.now >= again {
 			again = math.Inf(1)
 			yaw := math.Atan2(home[2]-p.pos[2], home[0]-p.pos[0])
-			s.Handle(p.number, proto.Strike{Skill: place, Press: 1, Yaw: yaw, Point: home})
+			s.robotStrikes(p.number, proto.Strike{Skill: place, Press: 1, Yaw: yaw, Point: home})
 			ways = append(ways, spearFlight{start: s.now + 0.28, end: s.now + 0.48, from: p.pos, to: home})
 		}
 		s.Tick(simStep)

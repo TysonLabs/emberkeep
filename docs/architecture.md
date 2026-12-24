@@ -1725,7 +1725,8 @@ stop cheating: it is there so that everyone in a world sees the same one.
   the step's moment and other games play the step on the same clock).
   `Moved` and `Player` carry the aim since protocol 6: other games turn
   that player's upper body toward it in fighting mode, and a `Strike`'s
-  yaw is the aim. The server tells the other players (`Stanced`, `Blow`, with
+  yaw is the aim. Since protocol 32 a `Strike` that shoots carries the place
+  under the reticule (`Target`), and `Moved` how far up the aim is (`Rise`). The server tells the other players (`Stanced`, `Blow`, with
   the seed), and their games play the blow on that player's body and
   throw up the same pieces. As with
   where a player stands, the server takes a player's word for when a blow
@@ -2305,9 +2306,11 @@ shared Dodge roll.
   plays another player's blow with that player's weapon.
 - A skill is one of three kinds. A melee skill (no `shot`, no `spot`)
   lands where the body stands, as the sword does. A **shot** (`Skill.Shot`)
-  leaves the middle of the body at the blow's hit moment, along the
-  blow's yaw. It leans toward the enemy nearest that way within
-  `assist_deg` and its range, the soft aim of the kid-friendly rules.
+  leaves the middle of the body at the blow's hit moment, toward the
+  place under the reticule (`Strike.Target`, protocol 32, #505): up, down
+  or level. See "Where a shot goes" below. It leans toward the enemy
+  nearest that line within `assist_deg` and its range, the soft aim of the
+  kid-friendly rules. Its range is measured along its way.
   The server moves it in steps of a quarter block (`Server.flyShots`). It
   stops on a solid block, on the first thing it may hurt, or at its range,
   and the server sends `Shot` when it leaves and `ShotEnded` where it
@@ -2318,6 +2321,27 @@ shared Dodge roll.
   `seconds` it takes the skill's harm from enemies inside it, or gives
   `heal` to every player inside it, its user too (`Server.tickSpots`).
   The server sends `Spot` with its time and whether it heals.
+- **Where a shot goes** (#505; `internal/server/shotaim.go`,
+  `internal/combat/shotaim.go`, `cmd/emberkeep/reticle.go`). The camera and
+  the hand are not in one place, so the game sends a place and not an
+  angle. `game.reticle` follows the line of sight from beside the body, so
+  that nothing between the camera and the body counts, to the first block,
+  creature or other thing to hit, at most the shot's range away. For a
+  place less than a block before the body it takes one far off along the
+  same line. The server refuses a `Target` that is not finite or more than
+  `proto.MaxTarget` (128 blocks) away, and a `Moved.Rise` steeper than
+  straight up. A `Target` of all zeros is none: the shot flies level along
+  the yaw. The shot leaves toward the place from where the keeper stands by
+  then. One that leaves long after its key (Big Wind-Up, Round and Round,
+  Come Back! out again) goes by `Moved.Aim` and `Moved.Rise` at that moment.
+- The help (`Server.lean`) first looks at what the shot would meet with no
+  help. If the reticule is on an enemy, the shot goes to the middle of that
+  one, at the height aimed at. If it is on a pane, a lantern or a quest's
+  thing, the shot is left alone. Else it leans to the enemy with the least
+  angle off the line (`combat.OffWay`; what is over the line counts half,
+  for children aim at the ground in front of an enemy), when no wall is
+  between. The body of a creature taller than a keeper is as tall as it is
+  drawn, so a shot at the boss's head hits.
 - Healing (`Server.mend`) raises a player's health up to their most and
   sends `Mended` with the amount, for the game's +n. No player skill
   harms a player (skill-shot rule 9), and a healing spot never harms.

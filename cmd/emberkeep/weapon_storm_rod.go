@@ -354,7 +354,12 @@ func drawStorm(s spotLook) bool {
 }
 
 // boltFrom gives where a spot's lightning came from.
-func boltFrom(s spotLook) [3]float64 { return round(s.at, s.yaw, -s.inner) }
+func boltFrom(s spotLook) [3]float64 {
+	if s.points[0] != [3]float64{} {
+		return s.points[0] // higher or lower than where it hit (#505)
+	}
+	return round(s.at, s.yaw, -s.inner)
+}
 
 // drawLeapHop draws a hop: a leap of lightning from one enemy to the next.
 func drawLeapHop(s spotLook) {

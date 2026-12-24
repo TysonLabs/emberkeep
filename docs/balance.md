@@ -1,7 +1,7 @@
 # Balance
 
 How the 16 weapons, the parties, the Twists and the quests compare (#475, #488), and what was
-tuned for 2.5. **Robots played all of it, not people.** A robot steps out of what it sees, never
+tuned for 2.5 and 2.6. **Robots played all of it, not people.** A robot steps out of what it sees, never
 gets bored and never forgets a key. So this page can say that two weapons are as quick as each other. It cannot
 say which one is fun, or whether a child sees what is going on. [A playtest for a family](playtest-family.md) asks that.
 
@@ -34,22 +34,22 @@ shape under them. "Down" counts falls in all five runs; "lost" means that at lea
 
 | Weapon | Cellar | Glasshouse | Hollow | Elemental | Hollow, careless | Elemental, careless |
 |---|---|---|---|---|---|---|
-| Sword & Shield | 0:22 | 0:48 | 1:09 | 2:29 | 1:13 | 2:30 |
-| Great Axe | 0:24 | 0:42 | 1:10 | 2:21 | 1:17 | 2:29 |
-| Twin Daggers | 0:29 | 0:47 | 1:16 | 2:30 | 1:20 (1 down) | 2:25 |
-| Spear | 0:22 | 0:43 | 1:07 | 2:32 | 1:16 (1 down) | 2:34 |
-| Bow | 0:46 | 1:16 | 1:40 | 3:00 | 1:39 (5 down) | 3:01 (4 down) |
-| Sling | 0:35 | 1:12 | 2:01 | 3:14 | 2:02 (3 down) | 3:16 (5 down) |
-| Throwing Axes | 0:40 | 1:08 | 1:51 | 3:06 | lost 1:50 (8 down) | 3:10 (5 down) |
-| Crossbow | 0:42 | 1:12 | 1:59 | 2:35 | 2:00 (6 down) | 2:35 |
-| Fire Staff | 0:45 | 1:07 | 1:33 | 2:21 | 1:31 (4 down) | 2:20 |
-| Frost Staff | 0:34 | 1:01 | 1:29 | 2:27 | 1:34 | 2:27 |
-| Stone Wand | 0:38 | 1:01 | 1:27 | 2:09 | 1:25 (1 down) | 2:08 |
-| Storm Rod | 0:29 | 0:57 | 1:19 | 2:32 | 1:22 (3 down) | 2:38 |
-| Ember Censer | 0:41 | 1:21 | 1:58 | 4:37 | 2:04 | 4:46 |
-| Herb Satchel | 0:46 | 1:15 | 2:17 | 4:06 | 2:32 | 4:08 |
-| Warding Bell | 0:38 | 1:19 | 2:21 | 4:59 | 2:22 | 4:58 |
-| War Drum | 0:33 | 1:07 | 1:46 | 3:58 | 1:59 (4 down) | lost 3:33 (5 down) |
+| Sword & Shield | 0:24 | 0:47 | 1:11 | 2:29 | 1:13 | 2:30 |
+| Great Axe | 0:25 | 0:44 | 1:20 | 2:21 | 1:18 | 2:29 |
+| Twin Daggers | 0:29 | 0:47 | 1:21 | 2:30 | 1:16 (1 down) | 2:25 |
+| Spear | 0:23 | 0:44 | 1:09 | 2:32 | 1:13 | 2:34 |
+| Bow | 0:46 | 1:12 | 1:34 | 3:06 | 1:41 (3 down) | 3:05 (4 down) |
+| Sling | 0:35 | 1:13 | 1:53 | 3:08 | 1:55 (3 down) | 3:10 (5 down) |
+| Throwing Axes | 0:37 | 1:12 | 1:52 | 3:06 | 1:55 (8 down) | 3:11 (5 down) |
+| Crossbow | 0:40 | 1:06 | 1:59 | 2:41 | 1:58 (6 down) | 2:41 |
+| Fire Staff | 0:44 | 1:07 | 1:33 | 2:21 | 1:29 (3 down) | 2:20 |
+| Frost Staff | 0:31 | 1:00 | 1:32 | 2:27 | 1:32 (3 down) | 2:27 |
+| Stone Wand | 0:38 | 1:04 | 1:21 | 2:09 | 1:21 | 2:08 |
+| Storm Rod | 0:31 | 0:56 | 1:23 | 2:32 | 1:20 (2 down) | 2:38 |
+| Ember Censer | 0:44 | 1:20 | 1:56 | 4:37 | 1:57 | 4:46 |
+| Herb Satchel | 0:43 | 1:14 | 2:26 | 4:05 | 2:33 | 4:08 |
+| Warding Bell | 0:39 | 1:15 | 2:22 | 4:59 | 2:22 | 4:58 |
+| War Drum | 0:33 | 1:05 | 1:53 | 3:58 | 1:55 (5 down) | lost 3:33 (5 down) |
 
 Families differ on purpose. Melee is quick and stands in harm's way, ranged takes longer from afar, magic is
 quickest at the boss, and support is slowest alone because its worth is in friends.
@@ -60,25 +60,25 @@ Each weapon with each of the 12 of the other families, both careless. The mean, 
 
 | Weapon | Glasshouse | Hollow | Elemental |
 |---|---|---|---|
-| Sword & Shield | 0:45 (0:34–0:54) | 1:10 (0:59–1:22) | 2:05 (1:44–2:25) |
-| Great Axe | 0:45 (0:37–0:51) | 1:09 (0:34–1:28) | 2:05 (1:42–2:28) |
-| Twin Daggers | 0:49 (0:41–0:53) | 1:19 (1:05–1:31) | 2:04 (1:46–2:24) |
-| Spear | 0:45 (0:39–0:52) | 1:17 (1:05–1:28) | 2:08 (1:47–2:36) |
-| Bow | 0:55 (0:43–1:14) | 1:20 (1:01–1:43) | 2:15 (1:53–2:45) |
-| Sling | 0:54 (0:39–1:03) | 1:23 (0:52–1:59) | 2:17 (1:53–2:49) |
-| Throwing Axes | 0:55 (0:40–1:12) | 1:27 (1:10–1:52) | 2:15 (1:55–2:47) |
-| Crossbow | 0:55 (0:45–1:06) | 1:32 (1:16–2:00) | 2:06 (1:45–2:39) |
-| Fire Staff | 0:55 (0:42–1:12) | 1:17 (0:52–1:42) | 2:03 (1:50–2:22) |
-| Frost Staff | 0:50 (0:40–0:57) | 1:19 (1:05–1:34) | 2:06 (1:51–2:33) |
-| Stone Wand | 0:53 (0:41–1:01) | 1:19 (0:58–1:30) | 1:56 (1:42–2:21) |
-| Storm Rod | 0:46 (0:37–0:55) | 1:17 (1:02–1:31) | 2:08 (1:53–2:29) |
-| Ember Censer | 0:56 (0:46–1:08) | 1:24 (1:14–1:42) | 2:29 (2:09–2:49) |
-| Herb Satchel | 0:56 (0:48–1:04) | 1:35 (1:21–2:00) | 2:25 (2:07–2:45) |
-| Warding Bell | 0:54 (0:42–1:03) | 1:32 (1:16–1:52) | 2:28 (2:09–2:48) |
-| War Drum | 0:59 (0:34–1:14) | 1:28 (0:34–1:50) | 2:30 (2:16–2:45) |
+| Sword & Shield | 0:46 (0:40–0:51) | 1:08 (0:54–1:16) | 2:05 (1:44–2:25) |
+| Great Axe | 0:43 (0:35–0:51) | 1:11 (1:01–1:20) | 2:05 (1:42–2:28) |
+| Twin Daggers | 0:46 (0:37–0:54) | 1:15 (1:05–1:25) | 2:04 (1:46–2:24) |
+| Spear | 0:43 (0:34–0:51) | 1:12 (1:00–1:21) | 2:07 (1:47–2:36) |
+| Bow | 0:55 (0:40–1:09) | 1:15 (0:32–1:46) | 2:12 (1:53–2:43) |
+| Sling | 0:54 (0:41–1:16) | 1:17 (0:33–1:37) | 2:14 (1:52–2:46) |
+| Throwing Axes | 0:55 (0:42–1:08) | 1:18 (0:37–1:46) | 2:14 (1:54–2:46) |
+| Crossbow | 0:54 (0:40–1:12) | 1:27 (1:11–1:44) | 2:07 (1:47–2:38) |
+| Fire Staff | 0:57 (0:43–1:17) | 1:10 (0:33–1:32) | 2:03 (1:50–2:22) |
+| Frost Staff | 0:51 (0:38–1:04) | 1:17 (1:04–1:29) | 2:05 (1:51–2:33) |
+| Stone Wand | 0:55 (0:41–1:07) | 1:23 (1:01–1:41) | 1:56 (1:42–2:21) |
+| Storm Rod | 0:46 (0:34–0:55) | 1:12 (0:32–1:33) | 2:07 (1:53–2:29) |
+| Ember Censer | 0:59 (0:43–1:08) | 1:23 (1:11–1:46) | 2:29 (2:09–2:46) |
+| Herb Satchel | 0:56 (0:41–1:09) | 1:30 (1:14–1:46) | 2:24 (2:07–2:38) |
+| Warding Bell | 0:54 (0:44–1:03) | 1:28 (1:13–1:44) | 2:28 (2:09–2:44) |
+| War Drum | 1:00 (0:43–1:17) | 1:23 (0:52–1:43) | 2:30 (2:16–2:44) |
 
-Of these 288 runs, 4 were lost, 3 of them with a War Drum. **Known and left as it is:** played again 144
-times, a careless melee weapon with a War Drum lost 14, most of them in the Hollow; with any other support weapon it lost none
+Of these 288 runs, 6 were lost, 2 of them with a War Drum. **Known and left as it is:** played 144
+times for 2.5, a careless melee weapon with a War Drum lost 14, most of them in the Hollow; with any other support weapon it lost none
 of 72. The drum neither mends nor wards, and it stands close. More haste, a longer Stomp and a stronger March did not change that much, and made
 it too quick alone. A clean dodge makes up for it, and a lost room starts again. Watch for it with people.
 
@@ -88,28 +88,31 @@ Sixteen parties, in which every two weapons of different families meet once, all
 
 | Party | Cellar | Glasshouse | Hollow | Elemental |
 |---|---|---|---|---|
-| Sword & Shield, Bow, Fire Staff, Ember Censer | 0:27 | 0:46 | 1:02 | 1:51 |
-| Sword & Shield, Sling, Frost Staff, Warding Bell | 0:24 | 0:40 | 1:10 | 1:53 |
-| Sword & Shield, Throwing Axes, Stone Wand, War Drum | 0:21 | 0:44 | 1:05 | 1:46 |
-| Sword & Shield, Crossbow, Storm Rod, Herb Satchel | 0:24 | 0:42 | 1:06 | 1:52 |
-| Great Axe, Bow, Frost Staff, Herb Satchel | 0:22 | 0:42 | 1:05 | 1:54 |
-| Great Axe, Sling, Fire Staff, War Drum | 0:20 | 0:43 | 1:11 (1 down) | 1:48 |
-| Great Axe, Throwing Axes, Storm Rod, Warding Bell | 0:19 | 0:36 | 1:07 | 1:53 |
-| Great Axe, Crossbow, Stone Wand, Ember Censer | 0:21 | 0:43 | 1:02 | 1:42 |
-| Twin Daggers, Bow, Stone Wand, Warding Bell | 0:26 | 0:46 | 1:18 | 1:48 |
-| Twin Daggers, Sling, Storm Rod, Ember Censer | 0:23 | 0:40 | 1:10 | 1:54 |
-| Twin Daggers, Throwing Axes, Fire Staff, Herb Satchel | 0:28 | 0:47 (1 down) | 1:19 | 1:53 |
-| Twin Daggers, Crossbow, Frost Staff, War Drum | 0:24 | 0:43 | 1:12 (4 down) | 1:47 |
-| Spear, Bow, Storm Rod, War Drum | 0:22 | 0:36 | 1:11 | 1:53 |
-| Spear, Sling, Stone Wand, Herb Satchel | 0:25 | 0:44 | 1:14 | 1:49 |
-| Spear, Throwing Axes, Frost Staff, Ember Censer | 0:24 | 0:43 | 1:07 | 1:54 |
-| Spear, Crossbow, Fire Staff, Warding Bell | 0:25 | 0:47 | 1:13 | 1:47 |
+| Sword & Shield, Bow, Fire Staff, Ember Censer | 0:25 | 0:48 | 1:05 | 1:50 |
+| Sword & Shield, Sling, Frost Staff, Warding Bell | 0:23 | 0:41 | 1:01 | 1:53 |
+| Sword & Shield, Throwing Axes, Stone Wand, War Drum | 0:23 | 0:46 | 1:11 (3 down) | 1:46 |
+| Sword & Shield, Crossbow, Storm Rod, Herb Satchel | 0:24 | 0:42 | 1:12 | 1:52 |
+| Great Axe, Bow, Frost Staff, Herb Satchel | 0:22 | 0:40 | 1:09 | 1:54 |
+| Great Axe, Sling, Fire Staff, War Drum | 0:22 | 0:43 | 1:08 (1 down) | 1:47 |
+| Great Axe, Throwing Axes, Storm Rod, Warding Bell | 0:22 | 0:40 | 1:08 | 1:53 |
+| Great Axe, Crossbow, Stone Wand, Ember Censer | 0:22 | 0:45 | 1:11 | 1:43 |
+| Twin Daggers, Bow, Stone Wand, Warding Bell | 0:26 | 0:47 | 1:11 | 1:48 |
+| Twin Daggers, Sling, Storm Rod, Ember Censer | 0:24 | 0:40 | 1:14 | 1:53 |
+| Twin Daggers, Throwing Axes, Fire Staff, Herb Satchel | 0:30 | 0:47 | 1:23 | 1:53 |
+| Twin Daggers, Crossbow, Frost Staff, War Drum | 0:23 | 0:43 | 1:12 (2 down) | 1:48 |
+| Spear, Bow, Storm Rod, War Drum | 0:22 | 0:42 | 1:03 | 1:54 |
+| Spear, Sling, Stone Wand, Herb Satchel | 0:25 | 0:45 | 1:15 | 1:48 |
+| Spear, Throwing Axes, Frost Staff, Ember Censer | 0:23 | 0:42 | 1:09 | 1:54 |
+| Spear, Crossbow, Fire Staff, Warding Bell | 0:26 | 0:46 | 1:16 | 1:48 |
 
 ## What was tuned
 
 | Weapon | What | Was | Is | Why |
 |---|---|---|---|---|
 | Crossbow | Big Wind-Up, three clicks | 14, 28, 48 | 14, 26, 42 | 19% quicker than the Bow at the boss |
+| Crossbow (2.6) | Big Wind-Up, at the third click; Back in Stock | 42; 23 | 40; 19 | 16% quicker than the Bow at the boss; worth a fifth more than Washing Line |
+| Sling (2.6) | Sticky Jam; Giant Marble; Help from a Friend | 12; 40; 48 | 14; 44; 52 | 18% slower than the Bow at the boss at level 9 |
+| Fire Staff (2.6) | Snowball Effect | 34 | 31 | Worth 15% more than Three Little Fires |
 | Stone Wand | Brick; Up You Go | 10; 34 | 9; 35 | 19% quicker than the Fire Staff in the dungeons |
 | Storm Rod | Spark; Leapfrog; its hops; Static Socks, a star; how far it reaches | 10; 24; 5 blocks; 8; 3 blocks | 9; 20; 4 blocks; 7; 2.5 blocks | 28% quicker in the dungeons |
 | | Pass the Spark, a star; Hair-Raising floats for | 7; 1.5 s | 8; 1.3 s | 18% behind Hair-Raising with the smaller circle |
@@ -128,6 +131,12 @@ Sixteen parties, in which every two weapons of different families meet once, all
 | | Group Hug | no harm more | 5 harm | Worth less than After You |
 
 Two Straws is the better with a friend near, and Hiccups alone.
+
+**2.6: shots go to the place under the reticle (#505).** The robots aim at the middle of their foe, and the aim help no longer pulls
+a shot off to a seedling beside the boss. That made some shots worth more, and the four lines marked 2.6 bring them back. Two tests
+of the Bow's family changed too. They took one fight from one place, and at that place the numbers were kind: from six other
+places the Crossbow was 17 to 25% behind the Bow at level 10. Now they take the mean of three places, and the robot with the Crossbow has its
+four strongest skills on the bar, as the one with the Sling had.
 
 ## Quests and XP
 

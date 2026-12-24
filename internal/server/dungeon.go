@@ -705,6 +705,21 @@ func (s *Server) strikeProps(p *player, b blow) {
 // every whole pane and unlit lantern it passes breaks or lights. The shot
 // flies on.
 func (s *Server) shotProps(f *shot, from, to [3]float64) {
+	s.propsMet(f, from, to, func(r *run, pr *prop, _ float64) { s.touch(r, pr) })
+}
+
+// propMet gives where a shot's way first comes to a whole pane or an unlit
+// lantern, as a share of it, and changes nothing (#505).
+func (s *Server) propMet(f *shot, from, to [3]float64) (first float64, ok bool) {
+	s.propsMet(f, from, to, func(_ *run, _ *prop, at float64) {
+		if !ok || at < first {
+			first, ok = at, true
+		}
+	})
+	return first, ok
+}
+
+func (s *Server) propsMet(f *shot, from, to [3]float64, met func(r *run, pr *prop, at float64)) {
 	if !inDungeon(f.in) {
 		return
 	}
@@ -720,8 +735,8 @@ func (s *Server) shotProps(f *shot, from, to [3]float64) {
 		if pr.Kind == dungeon.Lantern {
 			body.pos[1] = pr.Pos[1] - physics.Height/2 // the lantern is at the middle of the height a shot meets
 		}
-		if _, ok := shotMeets(from, to, body, f.skill.Shot.Width); ok {
-			s.touch(r, pr)
+		if at, ok := shotMeets(from, to, body, f.skill.Shot.Width); ok {
+			met(r, pr, at)
 		}
 	}
 }

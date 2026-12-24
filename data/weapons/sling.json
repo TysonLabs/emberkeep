@@ -51,7 +51,7 @@
       "clip": "sling-sticky-jam",
       "harm": 0,
       "wait_s": 14,
-      "spot": {"range_blocks": 16, "radius_blocks": 3, "seconds": 4, "every_seconds": 0.5, "heal": 0, "first_harm": 12, "slow": 0.2},
+      "spot": {"range_blocks": 16, "radius_blocks": 3, "seconds": 4, "every_seconds": 0.5, "heal": 0, "first_harm": 14, "slow": 0.2},
       "own": {"sling_lob": {"air_s": 0.4}}
     }, {
       "id": "giant_marble",
@@ -59,7 +59,7 @@
       "name": "Giant Marble",
       "note": "A marble bigger than you! Roll it right over them!",
       "clip": "sling-giant-marble",
-      "harm": 40,
+      "harm": 44,
       "wait_s": 18,
       "wave": {"length_blocks": 16, "width_blocks": 4, "blocks_s": 12, "thick_blocks": 4, "aside": true},
       "knock_blocks": 3
@@ -103,7 +103,7 @@
     "masteries": [
       {"id": "help_from_a_friend", "skill": "giant_marble", "name": "Help from a Friend",
         "line": "The Giant Child flicks a marble as big as a house!",
-        "change": {"clip": "sling-help-from-a-friend", "harm": 48, "wave": {"length_blocks": 20, "width_blocks": 7, "thick_blocks": 7}, "knock_blocks": 4}}
+        "change": {"clip": "sling-help-from-a-friend", "harm": 52, "wave": {"length_blocks": 20, "width_blocks": 7, "thick_blocks": 7}, "knock_blocks": 4}}
     ]
   }
 }

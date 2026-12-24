@@ -56,6 +56,7 @@ func (s *Server) showBolt(in int, p *player, k *combat.Skill, n int, from, to [3
 	}
 	e := areaSpot(p, progress.StormRod, n, twistLook(k), combat.Area{Form: combat.Circle, At: to, Radius: wide}, at, at+boltShown)
 	e.Inner, e.Yaw = d, math.Atan2(to[2]-from[2], to[0]-from[0])
+	e.Points[0] = from // it may come from higher or lower (#505)
 	s.tellSpot(in, p, e)
 }
 

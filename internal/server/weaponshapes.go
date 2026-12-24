@@ -281,12 +281,18 @@ func (s *Server) skip(p *player, b blow) {
 	s.skipOn(p, b, p.in, from, 1, map[*thing]bool{})
 }
 
+// hopsTo gives where on the ground a hop of a chain lands: up a step or down
+// one, as high or deep as a blow still reaches.
+func (s *Server) hopsTo(in int, at [3]float64, dx, dz float64) [3]float64 {
+	return s.groundUnder(in, chest([3]float64{at[0] + dx, at[1], at[2] + dz}), shotRise+combat.Tall)
+}
+
 // skipOn lands the nth circle of a chain that was at a place, and lets the
 // next one come.
 func (s *Server) skipOn(p *player, b blow, in int, at [3]float64, n int, hit map[*thing]bool) {
 	k := b.skill.Skips
 	sin, cos := math.Sincos(b.yaw)
-	next := [3]float64{at[0] + cos*k.Apart, at[1], at[2] + sin*k.Apart}
+	next := s.hopsTo(in, at, cos*k.Apart, sin*k.Apart)
 	if k.Seeks {
 		var near *thing
 		for _, t := range s.things {

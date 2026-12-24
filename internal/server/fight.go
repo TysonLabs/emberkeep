@@ -81,13 +81,15 @@ type blow struct {
 	point  [3]float64    // a placed skill's point (#321)
 	from   [3]float64    // where the body stood as it started: a dash's strip runs from it (#371 S4)
 	yaw    float64
-	lands  float64 // the server's time when the hit lands
-	seed   uint32  // the striker's, for the pieces it throws up
-	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
-	step   string  // the quest step on which the blow was accepted
-	turn   int     // how many times it has turned already (#481: Spinning Top)
-	first  float64 // when its first turn landed, once it has turned
-	let    bool    // its button was let go before its first hit (#469: combat.Held)
+	rise   float64     // how far up a shot goes, in radians (#505)
+	target *[3]float64 // the place under the reticle, for a shot: nil goes the way of yaw and rise
+	lands  float64     // the server's time when the hit lands
+	seed   uint32      // the striker's, for the pieces it throws up
+	drawn  float64     // how far a drawn shot was drawn, 0 to 1 (#462)
+	step   string      // the quest step on which the blow was accepted
+	turn   int         // how many times it has turned already (#481: Spinning Top)
+	first  float64     // when its first turn landed, once it has turned
+	let    bool        // its button was let go before its first hit (#469: combat.Held)
 }
 
 // far gives how far a blow reaches: a held fan grows (#469).
@@ -203,7 +205,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	f := fluidity.Tuned()
 	w := s.held(p)
 	skill := w.Blow(r.Skill, r.Combo, f)
-	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || !finite(r.Points[0][:]...) || !finite(r.Points[1][:]...) || len(p.blows) >= maxBlows {
+	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || !finite(r.Points[0][:]...) || !finite(r.Points[1][:]...) || !p.mayAim(r.Target) || len(p.blows) >= maxBlows {
 		return
 	}
 	if !s.onBar(p, r.Skill) {
@@ -234,8 +236,9 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		}
 		b.point = point
 	}
-	b = p.goesTo(b)    // #469
-	b = s.slides(p, b) // The Long Slide
+	b = p.takesAim(b, r.Target) // #505
+	b = p.goesTo(b)             // #469
+	b = s.slides(p, b)          // The Long Slide
 	if a := skill.Again; a != nil {
 		p.parts.pressed = pressed{n: r.Skill, from: p.pos, until: b.lands + a.Within}
 	}

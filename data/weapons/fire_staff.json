@@ -96,7 +96,7 @@
         "change": {"shot": {"split": {"count": 3, "harm": 3, "reach_blocks": 7}}}},
         {"id": "snowball_effect", "skill": "fireball", "name": "Snowball Effect",
         "line": "The ball rolls along and grows as tall as you!",
-        "change": {"harm": 34, "shot": {"rolls": {"blocks": 8, "blocks_s": 8, "from_blocks": 1, "to_blocks": 3}}}}
+        "change": {"harm": 31, "shot": {"rolls": {"blocks": 8, "blocks_s": 8, "from_blocks": 1, "to_blocks": 3}}}}
       ]
     ],
     "masteries": [

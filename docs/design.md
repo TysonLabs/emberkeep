@@ -727,8 +727,10 @@ plan of tab targeting with some ground skills.
 - **Enemies fight the same way.** A monster's attack shows its shape on the
   ground first. Reading the shape and stepping out of it is the first
   lesson the game teaches. The dragon's breath is a cone that sweeps.
-- **Soft aim assist.** A basic attack leans towards the enemy nearest the
-  aim, so a new or young player lands hits without exact aim.
+- **Soft aim assist.** A shot goes to the place under the reticule, up,
+  down or level (#505). It leans towards the enemy nearest the reticule's
+  line, so a new or young player lands hits without exact aim. It never
+  leans off an enemy the reticule is on, and never past a wall.
 - **Few skills, big shapes.** Each weapon type has about six skills, and a
   player uses four at a time. Enemy shapes
   are slow and easy to read. This keeps the ground clear and long sessions

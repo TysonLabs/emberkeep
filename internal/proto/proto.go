@@ -102,10 +102,13 @@ import (
 // Version 31 (#472, #473) is every change of 2.5 at once: form 3 of the journal
 // (Entry.At), Look on QuestProp, Size on CastAt, and UseLasting.
 //
+// Version 32 (#505) aims shots in all three dimensions: Target on Strike, the
+// place under the reticle, and Rise on Moved.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 31
+const Version = 32
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -363,6 +366,11 @@ type Moved struct {
 	// the upper body turns in fighting mode. Until the aim step of #235 it
 	// is the way the body faces.
 	Aim float64
+	// Rise is how far up they aim (down below 0), in radians from the
+	// middle of the body to the place under the reticle, at most straight
+	// up or straight down (protocol 32, #505). It is for a shot that
+	// leaves long after its Strike: the end of a held skill.
+	Rise float64
 }
 
 // Stance says whether the player's weapon is out: fighting mode, or not.
@@ -414,7 +422,18 @@ type Strike struct {
 	// Points are the second and third points of a skill put on three
 	// (Triangle); Point is the first.
 	Points [2][3]float64
+	// Target is the place under the reticle (protocol 32, #505): what the
+	// line of sight meets, or where it is at the shot's range with nothing
+	// in the way. A shot flies from the middle of the body to it, up, down
+	// or level. The server refuses a Strike with one that is no number or
+	// more than MaxTarget blocks off. All zero is none: the shot flies
+	// level, the way Yaw faces.
+	Target [3]float64
 }
+
+// MaxTarget is the farthest a Strike's Target may be from the feet of who
+// strikes, in blocks.
+const MaxTarget = 128.0
 
 // SetWeapon asks to hold the starter weapon of a family (protocol 12,
 // #321). It is refused while the player fights, is in a Sparring run or

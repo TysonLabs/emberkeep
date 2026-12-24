@@ -53,7 +53,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
+version is protocol 32: where a shot is aimed (`Strike.Target`, `Moved.Rise`, #505). Protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
 quests that come after the Gardener's (#470). Protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),
 all at once (#461). A server refuses a weapon type its keeper has not unlocked,

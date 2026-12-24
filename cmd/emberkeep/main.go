@@ -689,10 +689,11 @@ type game struct {
 	tips map[int][3]float64
 
 	// What the server was last told of this player, and how long ago.
-	reported    [3]float64
-	reportedYaw float64
-	reportedAim float64
-	sinceReport float64
+	reported     [3]float64
+	reportedYaw  float64
+	reportedAim  float64
+	reportedRise float64 // how far up the reticle is (#505)
+	sinceReport  float64
 }
 
 // target is the block being aimed at, and the empty cell in front of it.

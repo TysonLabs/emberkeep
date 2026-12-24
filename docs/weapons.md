@@ -107,6 +107,7 @@ All fields of a skill are in [Weapon skills](skills.md): "New primitives",
 | `sets_off: true` | This skill's hits set off its keeper's marks | | Storm rod, daggers |
 | `stop_s` | An enemy hit stands still and loses its wind-up. A boss is only slowed | 0.3 to 4 | Frost staff, spear, axe, daggers |
 | `wander_s` | An enemy hit walks about and forgets its target | 0.3 to 5 | Axes, daggers |
+| `shot` | It flies to the place under the reticule, up or down too (#505). A weapon's own part that sends a shot takes `blow.way`, and what lands on the ground uses `shot.ground` | | All that shoot |
 | `move.to`: `"aim"` | It goes to the reticule, no farther than `blocks`. With `around` the circle hits where it lands | | Axe, spear, sling |
 | `move.to`: `"home"` | For a second press: back to where the first began | | Spear, daggers |
 | `move.width_blocks` | How wide a dash that harms is | 1 to 6 | Spear, daggers |

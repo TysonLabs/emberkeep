@@ -171,56 +171,6 @@ func placeAt(from, point [3]float64, most float64) ([3]float64, bool) {
 	return point, true
 }
 
-// fire starts the shots of a blow whose moment has come: one, or Count
-// in a fan Spread apart (#371: Triple Shot), the middle one the way the
-// blow faces. Only a middle one leans with the assist.
-func (s *Server) fire(p *player, b blow) {
-	sh := b.skill.Shot
-	n := max(1, sh.Count)
-	for k := range n {
-		off := (float64(k) - float64(n-1)/2) * sh.Spread
-		assist := 0.0
-		if off == 0 {
-			assist = sh.Assist
-		}
-		s.fireOne(p, b, b.yaw+off, assist)
-	}
-}
-
-// fireOne starts one shot of a blow: from the middle of the body, the way
-// yaw faces, leant toward the enemy nearest that way within assist and
-// the shot's range.
-func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
-	sh := b.skill.Shot
-	from := [3]float64{p.pos[0], p.pos[1] + shotRise, p.pos[2]}
-	sin, cos := math.Sincos(yaw)
-	dir := [3]float64{cos, 0, sin}
-	best := assist
-	for _, t := range s.things {
-		if !s.mayHurt(p, t, b.lands) {
-			continue
-		}
-		to := [3]float64{t.pos[0] - from[0], t.pos[1] + shotRise - from[1], t.pos[2] - from[2]}
-		d := math.Sqrt(to[0]*to[0] + to[1]*to[1] + to[2]*to[2])
-		flat := math.Hypot(to[0], to[2])
-		if flat < 1e-9 || d > sh.Range+t.girth {
-			continue
-		}
-		angle := math.Acos(max(-1, min(1, (to[0]*cos+to[2]*sin)/flat)))
-		if angle <= best {
-			best = angle
-			dir = [3]float64{to[0] / d, to[1] / d, to[2] / d}
-		}
-	}
-	f := &shot{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn, step: b.step}
-	if sh.Mend > 0 {
-		dir = s.leanToFriend(f, yaw, assist) // it looks for friends, not enemies (#480)
-		f.dir = dir
-	}
-	s.shots = append(s.shots, f)
-	s.tellShot(f, sh.Range)
-}
-
 // place puts down the spot of a blow whose moment has come: at the point
 // it was put, or (#371) at the user's feet as it lands, for a spot
 // at_self and a strip, which runs the way the blow faces. A spot with a
@@ -462,6 +412,7 @@ func (s *Server) flyShot(f *shot) bool {
 			hitGone := fromGone + (f.gone-fromGone)*targetAt
 			f.ends(proto.HitThing, target.id, world.Air)
 			if sh.Burst != nil {
+				f.on = target
 				return s.burst(f, f.at+hitGone/sh.Speed) // Fireball bursts on it (#371 S4)
 			}
 			s.shotHurts(f, target, hitGone)
@@ -494,7 +445,8 @@ func (s *Server) burst(f *shot, when float64) bool {
 // circle but those it hit before.
 func (s *Server) blast(f *shot, when float64, but []*thing) {
 	sh := f.skill.Shot
-	area := combat.Area{Form: combat.Circle, At: f.pos, Radius: sh.Burst.Radius}
+	ground := f.ground(s, combat.Tall)
+	area := combat.Area{Form: combat.Circle, At: ground, Radius: sh.Burst.Radius}
 	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
@@ -514,7 +466,6 @@ func (s *Server) blast(f *shot, when float64, but []*thing) {
 	for _, t := range beaten {
 		s.defeat(t, when)
 	}
-	ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
 	s.tellSpot(f.in, nil, proto.Spot{Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
 		From: when, Until: when + burstShown, Patch: true, Twist: twistLook(f.skill)})
 	s.split(f, when) // Three Little Fires (#482)
@@ -625,37 +576,8 @@ func solidBetween(blocks *world.World, from, to [3]float64) ([3]float64, float64
 // from 0 to 1. A thing is its horizontal collision circle, extended up
 // its body; checking the segment catches a grazing hit between endpoints.
 func shotMeets(from, to [3]float64, t *thing, width float64) (float64, bool) {
-	radius := t.girth + width/2
-	dx, dz := to[0]-from[0], to[2]-from[2]
-	x, z := from[0]-t.pos[0], from[2]-t.pos[2]
-	enter, leave := 0.0, 1.0
-	if a := dx*dx + dz*dz; a == 0 {
-		if x*x+z*z > radius*radius {
-			return 0, false
-		}
-	} else {
-		b, c := 2*(x*dx+z*dz), x*x+z*z-radius*radius
-		disc := b*b - 4*a*c
-		if disc < 0 {
-			return 0, false
-		}
-		root := math.Sqrt(disc)
-		enter, leave = max(enter, (-b-root)/(2*a)), min(leave, (-b+root)/(2*a))
-	}
-	dy := to[1] - from[1]
-	low, high := t.pos[1]-width/2, t.pos[1]+physics.Height+width/2
-	if dy == 0 {
-		if from[1] < low || from[1] > high {
-			return 0, false
-		}
-	} else {
-		a, b := (low-from[1])/dy, (high-from[1])/dy
-		if a > b {
-			a, b = b, a
-		}
-		enter, leave = max(enter, a), min(leave, b)
-	}
-	return enter, enter <= leave
+	at, _, ok := combat.MeetsBody(from, to, t.pos, t.girth, t.tall(), width)
+	return at, ok
 }
 
 // segmentBlock gives where on a segment it first meets a unit block, as

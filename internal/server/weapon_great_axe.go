@@ -278,7 +278,7 @@ func (s *Server) axeThrow(p *player, b blow) bool {
 	if b.skill.Shot == nil {
 		return false // a turn of the spin
 	}
-	b.yaw = p.yaw
+	b = p.aimsNow(b, p.yaw)
 	s.fire(p, b)
 	return true
 }

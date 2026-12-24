@@ -109,8 +109,7 @@ func (s *Server) afterShot(f *shot) bool {
 	case s.ownStops(f, when):
 		return true // #469
 	case sh.Trap != nil:
-		ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
-		s.parcelAt(f.by, f.in, f.skill, f.family, f.n, sh.Trap, ground, math.Atan2(f.dir[2], f.dir[0]), when) // #469
+		s.parcelAt(f.by, f.in, f.skill, f.family, f.n, sh.Trap, f.ground(s, fallsFar), math.Atan2(f.dir[2], f.dir[0]), when) // #469
 		return false
 	case sh.Bounces > 0:
 		return s.bounce(f, when) // #481: Ricochet
@@ -156,8 +155,8 @@ func (s *Server) hop(f *shot, when float64) bool {
 	}
 	var next *thing
 	for _, t := range s.things {
-		if t.in != f.in || slices.Contains(hit, t) || !s.mayHurt(f.by, t, when) || flat(t.pos, f.pos) > h.Reach+t.girth ||
-			next != nil && flat(t.pos, f.pos) >= flat(next.pos, f.pos) {
+		if t.in != f.in || slices.Contains(hit, t) || !s.mayHurt(f.by, t, when) || offBody(f.pos, t) > h.Reach+t.girth ||
+			next != nil && offBody(f.pos, t) >= offBody(f.pos, next) {
 			continue
 		}
 		if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, chest(t.pos)); !blocked {
@@ -169,9 +168,9 @@ func (s *Server) hop(f *shot, when float64) bool {
 	}
 	k := *f.skill
 	c := *k.Shot
-	c.Range = h.Reach + next.girth + 1
+	dir, d := toward(f.pos, chest(next.pos))
+	c.Range = max(h.Reach, d) + next.girth + 1
 	k.Shot = &c
-	dir, _ := toward(f.pos, chest(next.pos))
 	s.turnShot(f, proto.ShotHops, f.on, &k, dir, c.Range, when).hit = hit
 	return true
 }
@@ -272,19 +271,18 @@ func (f *shot) hurtFriend(o *player) bool {
 	return o != f.by && (f.guest == nil || f.guest == o) && o.here && o.in == f.in && !o.down && o.health < o.most()
 }
 
-// leanToFriend gives the way a shot that mends flies: yaw's, leant toward
-// the hurt friend nearest that way within assist and its range.
-func (s *Server) leanToFriend(f *shot, yaw, assist float64) [3]float64 {
-	sin, cos := math.Sincos(yaw)
-	out, best := [3]float64{cos, 0, sin}, assist
+// leanToFriend is lean for a shot that mends: to the hurt friend nearest the
+// reticle's line within assist and its range.
+func (s *Server) leanToFriend(p *player, b blow, way [3]float64, assist float64) [3]float64 {
+	f, from := &shot{in: p.in, by: p}, chest(p.pos)
+	out, best := way, assist
 	for _, o := range s.players {
-		dir, d := toward(f.from, chest(o.pos))
-		along := math.Hypot(dir[0], dir[2])
-		if !f.hurtFriend(o) || d > f.skill.Shot.Range || along < 1e-9 {
+		dir, d := toward(from, chest(o.pos))
+		if !f.hurtFriend(o) || d > b.skill.Shot.Range || d < aimLeast {
 			continue
 		}
-		if angle := math.Acos(max(-1, min(1, (dir[0]*cos+dir[2]*sin)/along))); angle <= best {
-			out, best = dir, angle
+		if off := combat.OffWay(way, dir); off <= best {
+			out, best = dir, off
 		}
 	}
 	return out
@@ -500,9 +498,8 @@ func (s *Server) loose(p *player, b blow) {
 		}
 	}
 	slices.SortStableFunc(near, func(a, b *thing) int { return cmp.Compare(flat(a.pos, p.pos), flat(b.pos, p.pos)) })
-	sin, cos := math.Sincos(b.yaw)
 	for i := range n {
-		dir := [3]float64{cos, 0, sin}
+		dir := b.way(chest(p.pos))
 		if len(near) > 0 {
 			dir, _ = toward(chest(p.pos), chest(near[i%len(near)].pos))
 		}

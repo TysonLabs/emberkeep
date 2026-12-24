@@ -464,7 +464,6 @@ func (s *Server) carries(f *shot, m *combat.Mix, g *spot, at float64) bool {
 // one.
 func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
 	best := carryAssist(f.skill.Shot)
-	flatWay := math.Hypot(f.dir[0], f.dir[2])
 	var hurt [][3]float64
 	for _, o := range s.players {
 		if f.hurtFriend(o) {
@@ -478,12 +477,8 @@ func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
 	}
 	for _, to := range hurt {
 		dir, d := toward(f.pos, to)
-		along := math.Hypot(dir[0], dir[2])
-		if d > reach || along < 1e-9 || flatWay < 1e-9 {
-			continue
-		}
-		angle := math.Acos(max(-1, min(1, (dir[0]*f.dir[0]+dir[2]*f.dir[2])/along/flatWay)))
-		if angle > best {
+		angle := combat.OffWay(f.dir, dir)
+		if d > reach || angle > best {
 			continue
 		}
 		if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, to); !blocked {
