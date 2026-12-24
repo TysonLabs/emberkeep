@@ -144,6 +144,10 @@ type guide struct {
 // and the Guide stays shut (#444, #451); anywhere else it opens or closes the
 // Guide. Only the key does this: the Guide button always opens the Guide.
 func (g *game) pressTab() {
+	if _, use := g.weaponUses(); use != nil && !g.inMenu() {
+		use() // a friend's hand (#469)
+		return
+	}
 	if !g.inMenu() && (g.useSecret() || g.pressKeep() || g.askStraw() || g.useQuest()) {
 		return // a secret, a chest of the Keep (#451), a straw keeper (#484), or a quest's (#464)
 	}

@@ -56,6 +56,12 @@ type weaponLook struct {
 	// ground that throws it up when it jumps. It is called whatever they
 	// hold.
 	moves func(g *game, in physics.Input) physics.Input
+	// away says that a body has the weapon out of its hands now: a rod that
+	// is planted. uses gives the word of the Tab prompt and what the key
+	// does for a player who can use something of this weapon's, a friend's
+	// too: a hand held out.
+	away func(a *pose.Animator) bool
+	uses func(g *game) (word string, use func())
 	// show stages a skill for a picture (-skill-fx), and says whether it
 	// did: by default the clip plays to its hit and the shapes of the
 	// skill's data are shown (showLater).
@@ -159,7 +165,7 @@ func carried(f progress.Type, level int, a *pose.Animator) (weaponMade, bool) {
 		act, _, _, since := a.Acting()
 		m = lookAt(f).holds(m, act, since)
 	}
-	if m.prop.HidesWeapon() {
+	if m.prop.HidesWeapon() || ok && lookAt(f).away != nil && lookAt(f).away(a) {
 		m.main = nil
 	}
 	return m, ok
@@ -207,6 +213,19 @@ func (g *game) weaponMoves(in physics.Input) physics.Input {
 		}
 	}
 	return in
+}
+
+// weaponUses gives what the Tab key does now with a later weapon's things,
+// nil for nothing.
+func (g *game) weaponUses() (word string, use func()) {
+	for _, l := range weaponLooks {
+		if l != nil && l.uses != nil {
+			if word, use = l.uses(g); use != nil {
+				return word, use
+			}
+		}
+	}
+	return "", nil
 }
 
 // ownerOf gives the later weapon a skill is of, and its place there.

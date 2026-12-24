@@ -372,7 +372,7 @@ func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 		return nil, 0
 	}
 	if st := f.weapon.Skills[n-1].Stars; st != nil && !f.lastStar(n, st) {
-		return &f.weapon.Skills[n-1], n // still aimed, for the next star
+		return f.weapon.Skills[n-1].Poked(), n // still aimed, for the next star
 	}
 	if f.aimed == n {
 		f.aimed = 0
