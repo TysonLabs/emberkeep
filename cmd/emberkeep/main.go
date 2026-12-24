@@ -2317,7 +2317,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
 		}
-		g.looseForMenu() // menus pause animate and fightWork; a drawn arrow still looses (#341)
+		g.looseForMenu() // menus pause animate and fightWork; a draw or hold still lets go (#341, #469)
 		g.report(float64(rl.GetFrameTime()))
 		if err := link.Err(); err != nil {
 			lost := fmt.Errorf("the game lost its server: %w", err)

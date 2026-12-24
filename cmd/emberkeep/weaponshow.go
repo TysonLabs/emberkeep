@@ -15,7 +15,7 @@ import (
 // its own (weaponLook).
 func showLater(g *game, f progress.Type, place int, now float64) {
 	c := &g.progress.Character
-	c.Weapons[f].Level = progress.MaxLevel
+	c.Weapons[f].Unlocked, c.Weapons[f].Level = true, progress.MaxLevel
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(combat.Of(f).Pick(place).Level)} // by skill level
 	g.wield(f)
 	s := combat.Of(f).Twisted(c.Weapons[f].Twists).Pick(place)
