@@ -277,3 +277,95 @@ func TestAHeldShotGoesWhereTheReticleIsByThen(t *testing.T) {
 		t.Errorf("shots: %+v, want one that rises by 0.7", shots)
 	}
 }
+
+// Big Wind-Up let go before its first click goes where the reticle is by then
+// too, not where it was at the key.
+func TestAWindUpLetGoEarlyGoesWhereTheReticleIsByThen(t *testing.T) {
+	t.Parallel()
+	r := aimRun(t, progress.Crossbow)
+	r.ann.char.Loadout[progress.Crossbow] = [progress.BarSlots]uint8{1, 4, 6, 8}
+	p := r.ann.pos
+	r.Handle(r.ann.number, proto.Strike{Skill: 4, Target: [3]float64{p[0] + 8, p[1] + shotRise, p[2]}})
+	r.Handle(r.ann.number, proto.Moved{Pos: p, Aim: 0.4, Rise: 0.7})
+	r.Tick(0.05)
+	r.Handle(r.ann.number, proto.Hold{Skill: 4})
+	var shots []proto.Shot
+	for range 60 {
+		r.Tick(0.05)
+		shots = append(shots, of[proto.Shot](r.Events(r.ann.number))...)
+	}
+	if want := combat.WayTo(0.4, 0.7); len(shots) != 1 || dist3(shots[0].Dir, want) > 1e-6 {
+		t.Errorf("shots: %+v, want one along %.3f", shots, want)
+	}
+}
+
+// A throw at the end of a skill goes the way its keeper aims, and not the way
+// their body still faces: Let Go!, and Out Again's fan.
+func TestALateThrowFollowsTheAimAndNotTheBody(t *testing.T) {
+	t.Parallel()
+	const aim, rise = 1.2, 0.3
+	want := combat.WayTo(aim, rise)
+
+	r := aimRun(t, progress.GreatAxe, 0, 0, 0, 2)
+	r.use(axeSpin, [3]float64{})
+	pass(r.Server, 0.55)
+	r.axeLet()
+	r.Handle(r.ann.number, proto.Moved{Pos: r.ann.pos, Aim: aim, Rise: rise})
+	r.Events(r.ann.number)
+	pass(r.Server, 0.9)
+	if shots := of[proto.Shot](r.Events(r.ann.number)); len(shots) != 1 || dist3(shots[0].Dir, want) > 1e-6 {
+		t.Errorf("Let Go!: %+v, want one along %.3f", shots, want)
+	}
+
+	r = aimRun(t, progress.ThrowingAxes, 2)
+	r.layCleavers([2]float64{8, -1}, [2]float64{8, 0}, [2]float64{8, 1})
+	r.use(cleaverBack, [3]float64{})
+	r.Handle(r.ann.number, proto.Moved{Pos: r.ann.pos, Aim: aim, Rise: rise})
+	out := map[int][3]float64{}
+	for range 60 {
+		r.Tick(0.05)
+		for _, f := range r.shots {
+			if f.skill.Shot.Sticks != nil {
+				out[f.id] = f.dir
+			}
+		}
+	}
+	if len(out) != 3 {
+		t.Fatalf("%d cleavers went out again, want 3", len(out))
+	}
+	var mid [3]float64
+	for _, d := range out {
+		for i := range mid {
+			mid[i] += d[i] / 3
+		}
+	}
+	if got := math.Atan2(mid[2], mid[0]); math.Abs(got-aim) > 0.1 || mid[1] < 0.1 {
+		t.Errorf("Out Again fans round %.2f, up by %.2f, want round the aim %v and up", got, mid[1], aim)
+	}
+}
+
+// A Snowball Effect that ends up in the air bursts there: there is no ground
+// to roll on.
+func TestASnowballDoesNotRollInTheAir(t *testing.T) {
+	t.Parallel()
+	r := aimRun(t, progress.FireStaff, 0, 0, 0, 2)
+	p := r.ann.pos
+	if shots := r.aims(4, [3]float64{p[0] + 6, p[1] + 20, p[2]}); len(shots) != 1 {
+		t.Fatalf("%d shots, want one", len(shots))
+	}
+	bursts := 0
+	for range 80 {
+		r.Tick(0.05)
+		if len(r.parts.ember.balls) > 0 {
+			t.Fatalf("it rolls at %.1f, over the ground at %.1f", r.parts.ember.balls[0].at, p[1])
+		}
+		for _, e := range of[proto.Spot](r.Events(r.ann.number)) {
+			if e.Patch {
+				bursts++
+			}
+		}
+	}
+	if bursts != 1 {
+		t.Errorf("it burst %d times, want once", bursts)
+	}
+}

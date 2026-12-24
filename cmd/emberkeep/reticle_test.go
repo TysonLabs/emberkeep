@@ -5,9 +5,11 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -85,8 +87,8 @@ func TestTheReticleIsOnACreatureUpHigh(t *testing.T) {
 	})
 }
 
-// What stands between the camera and the body is not aimed at, and neither is
-// a place nearer than the hand: the shot goes along the line of sight.
+// What stands between the camera and the body is not aimed at, and a wall right
+// before the body is.
 func TestTheReticleLooksPastWhatIsBeforeTheBody(t *testing.T) {
 	g := placedGame(t, 0, -5)
 	pos := g.player.Pos
@@ -101,13 +103,64 @@ func TestTheReticleLooksPastWhatIsBeforeTheBody(t *testing.T) {
 	for y := 11; y < 20; y++ {
 		g.valley.Set(x, y, int(math.Floor(pos[2])), world.Stone)
 	}
-	fx, fy, fz := g.cam.Forward()
-	way := minus(g.reticle(24, false), g.chestNow())
-	for i, f := range []float32{fx, fy, fz} {
-		if math.Abs(way[i]/24-float64(f)) > 1e-3 {
-			t.Fatalf("with its nose to a wall it aims %.2f, want along the line of sight", way)
+	at = g.reticle(24, false)
+	if math.Abs(at[0]-float64(x)) > 1e-4 || offLine(g, at) > 0.01 {
+		t.Errorf("with its nose to a wall it aims at %.2f, want the wall's face at x %d", at, x)
+	}
+}
+
+// A block close before the eyes, with nothing under it, is aimed at in first
+// person: a shot along the line of sight would pass under it.
+func TestTheReticleIsOnABlockCloseBeforeTheEyes(t *testing.T) {
+	for _, c := range []struct{ ahead, pitch float64 }{{0.75, 0}, {0.5, 0}, {0.5, -40}, {0.75, 15}} {
+		g := placedGame(t, 0, c.pitch)
+		g.third = false
+		cell := [3]int{int(math.Floor(g.player.Pos[0])) + 1, int(math.Floor(g.eye[1])), int(math.Floor(g.player.Pos[2]))}
+		g.player.Pos[0] = float64(cell[0]) - c.ahead
+		g.eye[0] = g.player.Pos[0]
+		g.aim()
+		g.valley.Set(cell[0], cell[1], cell[2], world.Stone)
+		chest := g.chestNow()
+		way := minus(g.reticle(24, false), chest)
+		far := math.Sqrt(dot3(way, way))
+		for i := range way {
+			way[i] /= far
+		}
+		if hit, _, _, ok := view.PickPoint(g.valley, chest, way, 24); !ok || hit != cell {
+			t.Errorf("%v ahead at %v°: the shot meets %v (%v), want the block at %v", c.ahead, c.pitch, hit, ok, cell)
 		}
 	}
+}
+
+// keeps says whether a press waits.
+func keeps(g *game) bool { kept, _ := g.chain.Kept(); return kept }
+
+// A press kept during a blow starts the next one before the camera is moved
+// for the frame: it is still aimed at what the turned view shows.
+func TestAKeptShotIsAimedWithTheTurnedView(t *testing.T) {
+	g, asked := aimGame(t, true, 0)
+	g.third = true
+	g.fight.Hold(combat.Of(progress.FireStaff))
+	g.aim()
+	act := g.fight.Weapon().Basic.Act
+	if g.chain.Click(combat.Going{Act: act, Since: act.Length()}, 0, false, fluidity.Tuned()); !keeps(g) {
+		t.Fatal("the press is not kept")
+	}
+	*asked = nil
+	g.cam.Yaw += math.Pi / 2
+	g.aimFromCamera()
+	g.releaseKept()
+	g.aim() // as the frame goes on
+	want := g.reticle(g.fight.Weapon().Basic.Shot.Range, false)
+	for _, r := range *asked {
+		if s, ok := r.(proto.Strike); ok {
+			if !near3(s.Target, want, 1e-6) {
+				t.Errorf("it is aimed at %.2f, and the reticle is on %.2f", s.Target, want)
+			}
+			return
+		}
+	}
+	t.Fatal("no Strike")
 }
 
 // Every blow that shoots tells the server the place under the reticle, and no

@@ -17,8 +17,9 @@ const (
 	// reticleFar is how far the reticle looks for a blow that has no range of
 	// its own when it starts, in blocks: one that is held first.
 	reticleFar = 32.0
-	// reticleNear is how far before the body a place must be to aim at it, in
-	// blocks. A nearer one would turn the shot straight up, down or back.
+	// reticleNear is how far before the body a creature or a thing must be to
+	// aim at it, in blocks. A nearer one would turn the shot straight up, down
+	// or back.
 	reticleNear = 1.0
 	// thingWide and thingHigh are how wide and high the reticle takes a quest's
 	// thing to be, in blocks, and hangWide the panes and lanterns of a dungeon:
@@ -35,8 +36,10 @@ func (g *game) chestNow() [3]float64 {
 // reticle gives the place under the reticle, at most far from the player:
 // where the line of sight first meets a block, a creature or another thing to
 // hit (and a friend, for a shot that mends), or the end of the line when it
-// meets nothing. What is between the camera and the body does not count, and
-// for a place too near the body it is one far off along the line of sight.
+// meets nothing. What is between the camera and the body does not count. A
+// block close before the body is aimed at, for a shot along the line of sight
+// could pass under it. For a creature that near it is a place far off along
+// the line of sight.
 func (g *game) reticle(far float64, friends bool) [3]float64 {
 	fx, fy, fz := g.cam.Forward()
 	dir := [3]float64{float64(fx), float64(fy), float64(fz)}
@@ -48,15 +51,16 @@ func (g *game) reticle(far float64, friends bool) [3]float64 {
 	on := func(at [3]float64, d float64) [3]float64 {
 		return [3]float64{at[0] + dir[0]*d, at[1] + dir[1]*d, at[2] + dir[2]*d}
 	}
-	// The line starts beside the body.
-	if past := dot3(minus(chest, from), dir); past > 0 {
+	// The line starts beside the body, or in first person at the eyes.
+	if past := dot3(minus(chest, from), dir); past > 0 && (g.third || g.flying) {
 		from = on(from, past)
 	}
 	end := on(from, far)
 	reach := view.Sight(g.valley, from, dir, far)
+	block := reach > 0 && reach < far
 	body := func(foot [3]float64, girth, tall float64) {
 		if enter, leave, ok := combat.MeetsBody(from, end, foot, girth, tall, 0); ok && enter*far < reach {
-			reach = (enter + leave) / 2 * far
+			reach, block = (enter+leave)/2*far, false
 		}
 	}
 	for _, t := range g.things {
@@ -82,7 +86,7 @@ func (g *game) reticle(far float64, friends bool) [3]float64 {
 		}
 	}
 	at := on(from, reach)
-	if dot3(minus(at, chest), dir) < reticleNear {
+	if !block && dot3(minus(at, chest), dir) < reticleNear {
 		return on(chest, far)
 	}
 	return at

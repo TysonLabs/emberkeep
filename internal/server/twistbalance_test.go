@@ -159,7 +159,7 @@ func (s *twistRing) score(f progress.Type, tw progress.Twists, place int, how tw
 		for i, k := range ks {
 			to := stand(i)
 			for range 2 {
-				s.Handle(k.number, proto.Moved{Pos: to, Yaw: k.yaw})
+				s.Handle(k.number, proto.Moved{Pos: to, Yaw: k.yaw, Aim: k.yaw})
 			}
 			health += float64(k.health - was[i])
 			if was[i] = k.health; 3*k.health < k.most() {

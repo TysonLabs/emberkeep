@@ -244,7 +244,7 @@ func (s *Server) cleaverOut(c *cleaver, w combat.CleaverWay, when float64) {
 	k := *c.k
 	k.Harm = w.OutHarm
 	k.Shot = &combat.Shot{Speed: c.k.Shot.Speed, Range: w.Out, Width: c.k.Shot.Width, Pierce: true, Sticks: cleaverSticks(s.weaponOf(progress.ThrowingAxes))}
-	way := combat.Aside(combat.WayTo(c.shot.by.yaw, c.shot.by.rise), (float64(c.i)-float64(c.n-1)/2)*cleaverApart)
+	way := combat.Aside(combat.WayTo(c.shot.by.aim, c.shot.by.rise), (float64(c.i)-float64(c.n-1)/2)*cleaverApart)
 	dir, _ := toward(c.shot.pos, along(chest(c.shot.by.pos), way, w.Out)) // from the keeper's side to the line before them
 	s.turnShot(c.shot, proto.ShotHops, nil, &k, dir, w.Out, when)
 }

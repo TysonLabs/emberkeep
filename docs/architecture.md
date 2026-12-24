@@ -2378,12 +2378,12 @@ shared Dodge roll.
 - **Where a shot goes** (#505; `internal/server/shotaim.go`,
   `internal/combat/shotaim.go`, `cmd/emberkeep/reticle.go`). The camera and
   the hand are not in one place, so the game sends a place and not an
-  angle. `game.reticle` follows the line of sight from beside the body, so
-  that nothing between the camera and the body counts, to the first block,
-  creature or other thing to hit, at most the shot's range away. For a
-  place less than a block before the body it takes one far off along the
-  same line. The server refuses a `Target` that is not finite or more than
-  `proto.MaxTarget` (128 blocks) away, and a `Moved.Rise` steeper than
+  angle. `game.reticle` follows the line of sight from beside the body (in
+  first person from the eyes), so that nothing between the camera and the
+  body counts, to the first block, creature or other thing to hit, at most the shot's range away. For a
+  creature less than a block before the body it takes a place far off along
+  the same line; a block that near is aimed at. The server refuses a
+  `Target` that is not finite or more than `proto.MaxTarget` (128 blocks) away, and a `Moved.Rise` steeper than
   straight up. A `Target` of all zeros is none: the shot flies level along
   the yaw. The shot leaves toward the place from where the keeper stands by
   then. One that leaves long after its key (Big Wind-Up, Round and Round,

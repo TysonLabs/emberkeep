@@ -212,15 +212,12 @@ func (s *Server) letWindUpGo(p *player, b blow) {
 	}
 	b.skill = w.Shoots(b.skill, clicks)
 	b.lands = s.now + windUpLate
-	in, turned := p.in, b.turn > 0
+	in := p.in
 	s.parts.dues = append(s.parts.dues, due{by: p, at: b.lands, do: func() {
 		if p.in != in || p.down || !p.fighting {
 			return
 		}
-		if turned {
-			b = p.aimsNow(b, p.aim) // they turned while they wound
-		}
-		s.fire(p, b)
+		s.fire(p, p.aimsNow(b)) // they may have turned while they wound
 	}})
 }
 

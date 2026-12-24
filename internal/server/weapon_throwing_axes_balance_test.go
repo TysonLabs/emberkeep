@@ -111,7 +111,7 @@ func (r cleaverRing) score(f progress.Type, tw progress.Twists, bar []int, basic
 				to = [3]float64{k.pos[0] + step*math.Cos(slideYaw), groundsFloor, k.pos[2] + step*math.Sin(slideYaw)}
 			}
 			for range 2 {
-				s.Handle(k.number, proto.Moved{Pos: to, Yaw: k.yaw})
+				s.Handle(k.number, proto.Moved{Pos: to, Yaw: k.yaw, Aim: k.yaw})
 			}
 			health += float64(k.health - was[i])
 			if was[i] = k.health; 3*k.health < k.most() {
@@ -121,7 +121,7 @@ func (r cleaverRing) score(f progress.Type, tw progress.Twists, bar []int, basic
 		if s.now >= busy {
 			use := func(n int, k *combat.Skill) {
 				yaw, point := s.twistAim(p, ks, k)
-				s.Handle(p.number, proto.Moved{Pos: p.pos, Yaw: yaw}) // they look at what they aim at
+				s.Handle(p.number, proto.Moved{Pos: p.pos, Yaw: yaw, Aim: yaw}) // they look at what they aim at
 				b := proto.Strike{Skill: n, Yaw: yaw, Point: point}
 				rest := k.Act.Length()
 				if d := w.Basic.Draw; n == 0 && d != nil {
