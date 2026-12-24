@@ -2,9 +2,11 @@ package quest
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -45,6 +47,11 @@ func TestEverySpokenLineHasAnIDOfItsOwn(t *testing.T) {
 	if err := json.Unmarshal(b, &made); err != nil {
 		t.Fatal(err)
 	}
+	maps.DeleteFunc(made, func(id string, _ struct {
+		Text string `json:"text"`
+	}) bool {
+		return strings.HasPrefix(id, "joke-") // internal/jokebook checks those
+	})
 	n := 0
 	for id, m := range made {
 		if s, ok := all[id]; ok {

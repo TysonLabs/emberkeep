@@ -190,13 +190,22 @@ def finish(wav, mp3, speed):
 
 # What the listener writes in another way, though it is the same word spoken.
 SAME = {"mr": "mister", "ok": "okay", "color": "colour", "gray": "grey", "favorite": "favourite", "neighbor": "neighbour",
-        "neighbors": "neighbours", "honor": "honour", "alright": "all right", "favor": "favour",
-        "meter": "metre", "meters": "metres", "hmm": "hm", "neighborhood": "neighbourhood", "theater": "theatre"}
+        "neighbors": "neighbours", "honor": "honour", "alright": "all right", "favor": "favour", "practice": "practise", "practiced": "practised", "practicing": "practising",
+        "pajamas": "pyjamas", "armor": "armour", "plow": "plough", "ax": "axe", "whiskey": "whisky", "mom": "mum",
+        "meter": "metre", "meters": "metres", "hmm": "hm", "neighborhood": "neighbourhood", "theater": "theatre",
+        "wooly": "woolly", "ah": "aah"}
+
+# "I am" and "I'm" are the same words, however they are written down.
+SHORT = [(r"\bi'm\b", "i am"), (r"\b(you|we|they)'re\b", r"\1 are"), (r"\b(i|you|we|they)'ve\b", r"\1 have"),
+         (r"\b(i|you|he|she|it|we|they)'ll\b", r"\1 will"), (r"\b(there|that|it|he|she|what|who|here|where)'s\b", r"\1 is"),
+         (r"\b(do|does|did|is|are|was|were|has|have|had|would|could|should)n't\b", r"\1 not")]
 
 
 def words(s):
     from num2words import num2words
     s = re.sub(r"\d[\d,]*", lambda m: " " + num2words(int(m[0].replace(",", ""))) + " ", s.lower().replace("’", "'"))
+    for a, b in SHORT:
+        s = re.sub(a, b, s)
     s = re.sub(r"[a-z]+", lambda m: SAME.get(m[0], m[0]), s)
     return re.findall(r"[a-z]+(?:'[a-z]+)*", s.replace("-", " "))
 
