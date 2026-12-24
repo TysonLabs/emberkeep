@@ -132,6 +132,9 @@ func (g *game) axeSpoonful(e proto.Mended) {
 	}
 	sin, cos := math.Sincos(yaw)
 	from := [3]float64{by[0] + 2.2*cos, by[1], by[2] + 2.2*sin}
+	if e.Who == e.By {
+		to[0], to[2] = by[0]+0.9*cos, by[2]+0.9*sin // to the lips, and not into the eyes
+	}
 	g.learnSpot(proto.Spot{ID: -(1 << 20) - e.Who, Who: e.By, Family: progress.GreatAxe, Skill: axeScoop, At: from, Length: max(0.1, math.Hypot(to[0]-from[0], to[2]-from[2])),
 		Width: 1, Yaw: math.Atan2(to[2]-from[2], to[0]-from[0]), From: now, Until: now + 0.6, Heal: true, Patch: true})
 }
@@ -325,17 +328,19 @@ func drawAxeScoop(s spotLook) {
 // spoon, over the ground in an arc, with a plus.
 func drawSpoonful(s spotLook) {
 	f, u := bearing(s.at, s.yaw), s.share(0.5)
-	at := func(u float64) rl.Vector3 { return f.p(s.length*u, 0, 0.8+1.4*math.Sin(math.Pi*u)+0.4*u) }
+	at := func(u float64) rl.Vector3 { return f.p(s.length*u, 0, 0.8+0.9*math.Sin(math.Pi*u)+0.4*u) }
+	size := 1 - 0.75*u*u      // it is eaten as it comes
 	for i := 1; i <= 4; i++ { // drops behind it
 		if v := u - 0.07*float64(i); v > 0 {
-			rl.DrawSphereEx(at(v), float32(0.15-0.025*float64(i)), 4, 6, faint(healSky, uint8(200-35*i)))
+			rl.DrawSphereEx(at(v), float32(size*(0.13-0.025*float64(i))), 4, 6, faint(healSky, uint8(200-35*i)))
 		}
 	}
 	c := at(u)
-	rl.DrawSphereEx(c, 0.22, 6, 8, healSky)
-	c.Y += 0.42
-	for _, d := range []rl.Vector3{{X: 0.13}, {Y: 0.13}, {Z: 0.13}} {
-		beam(rl.Vector3Subtract(c, d), rl.Vector3Add(c, d), 0.04, partCream)
+	rl.DrawSphereEx(c, float32(0.16*size), 6, 8, healSky)
+	c.Y += float32(0.34 * size)
+	arm := float32(0.13 * size)
+	for _, d := range []rl.Vector3{{X: arm}, {Y: arm}, {Z: arm}} {
+		beam(rl.Vector3Subtract(c, d), rl.Vector3Add(c, d), float32(0.04*size), healSky)
 	}
 }
 
