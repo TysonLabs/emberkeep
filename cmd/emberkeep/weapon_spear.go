@@ -396,7 +396,7 @@ func drawLightSpear(foot, tip rl.Vector3, a float64) {
 	neck := rl.Vector3Lerp(foot, tip, 0.68)
 	beam(foot, neck, 0.055, faint(friendGold, uint8(240*a)))
 	light := faint(partCream, uint8(245*a))
-	dark := shaded(light, 0.72)
+	dark := faint(toneBetween(partCream, friendGold, 0.45), light.A) // warm, not gray
 	cutSpike(neck, tip, 0.17, 0, light, dark)
 	cutSpike(rl.Vector3Lerp(foot, tip, 0.6), neck, 0.05, 0.17, light, dark)
 }
