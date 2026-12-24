@@ -27,7 +27,7 @@ func (g *game) castComes(s *castSpot) {
 		return
 	}
 	s.Comes = g.quests.entered == g.entered && g.quests.age-g.quests.came > arriveAfter
-	if g.at.scene != "hall_supper" && g.at.scene != "hall_seat" {
+	if !g.atTable() {
 		return
 	}
 	if m, ok := quest.Built().Cast.Member(s.Key); ok && m.Seat > 0 {
@@ -36,6 +36,17 @@ func (g *game) castComes(s *castSpot) {
 			s.Rest, s.sits = castmodel.Stand, g.quests.age+arriveSits
 		}
 	}
+}
+
+// atTable says whether the set piece the keeper is in is the hall at supper
+// (quest.Stage.Seats), or one that somebody comes to a table of it in.
+func (g *game) atTable() bool {
+	st := g.questBook().Stage(g.at.scene)
+	if st == nil {
+		return false
+	}
+	_, comes := st.Comes()
+	return st.Seats || comes
 }
 
 // castSits has those who came to a table sit down when it is time.

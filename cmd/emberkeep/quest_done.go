@@ -42,6 +42,19 @@ var weaponDoes = map[progress.Type]string{
 	progress.Bow:         "Hit things from far away.",
 	progress.FireStaff:   "Throw fire where you point.",
 	progress.EmberCenser: "Heal your friends and yourself.",
+
+	progress.HerbSatchel:  "Seeds, tea and a polite weed. It heals your friends.",
+	progress.FrostStaff:   "Snow and ice. It slows them all down.",
+	progress.GreatAxe:     "Swing big and slow, and hit many at once.",
+	progress.WarDrum:      "Play for your friends, and they do more.",
+	progress.Sling:        "Throw pots that splat, and pots that help.",
+	progress.WardingBell:  "Every ring rings twice, and keeps your friends safe.",
+	progress.TwinDaggers:  "Quick cuts, and you are gone again.",
+	progress.ThrowingAxes: "Throw them, then call them back.",
+	progress.Crossbow:     "Slow, and very strong. It shoots through a whole line.",
+	progress.StoneWand:    "Throw bricks, and put up pillars and walls.",
+	progress.StormRod:     "Let lightning jump from one foe to the next.",
+	progress.Spear:        "Keep foes away with a long reach.",
 }
 
 // rewardShown is what the end screen shows as the reward.
@@ -86,10 +99,8 @@ func (g *game) rewardOf(e proto.QuestReward, q *quest.Quest) rewardShown {
 	}
 	if len(q.Rewards.Opens) > 0 {
 		id := q.Rewards.Opens[0]
-		if id == partyBanner {
-			return rewardShown{name: "The party banner", does: "It stands by your hearth. Its signs light up for your party.", art: questPicture(id, q.Icon)}
-		}
-		return rewardShown{name: idWords(id), does: "It is there for you from now on.", art: questPicture(id, q.Icon)}
+		name, does := rewardOpens(id) // quest_lasting.go
+		return rewardShown{name: name, does: does, art: questPicture(id, q.Icon)}
 	}
 	return rewardShown{name: "Well done!", does: "You helped, and that is the best part.", art: questPicture(q.Icon, "gift")}
 }
@@ -185,6 +196,10 @@ func (s *scene) drawQuestDone(g *game) {
 	if seats != "" {
 		below -= 26
 		centred(below, seats+" came to the Great Hall!", ui.Body, ui.Strong, ui.Cream)
+	}
+	if also := alsoOpens(q); also != "" {
+		below -= 24
+		centred(below, also, ui.Body, ui.Strong, ui.Cream)
 	}
 	if len(q.Memories) > 0 && below-y >= 64 {
 		// The Memory, with who told it. More than one: the first, and how

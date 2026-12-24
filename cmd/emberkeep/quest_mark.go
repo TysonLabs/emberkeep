@@ -149,14 +149,14 @@ func (g *game) sees3(at [3]float64) bool {
 // whoever stands there, else a little over the ground.
 func (g *game) markTop(m [3]float64) [3]float64 {
 	// The one the step is about comes first: two may stand together.
-	about := ""
+	about := func(string) bool { return false }
 	if o, ok := g.objective(); ok {
-		about = talkStep(o)
+		about = func(who string) bool { return g.talksNow(o, who) }
 	}
 	var top [3]float64
 	found := false
 	for _, c := range g.folk {
-		if c.Asleep || math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > 5 || math.Abs(c.At[1]-m[1]) > 4 || found && c.Key != about {
+		if c.Asleep || math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > 5 || math.Abs(c.At[1]-m[1]) > 4 || found && !about(c.Key) {
 			continue
 		}
 		at := c.At
@@ -183,6 +183,11 @@ type questShown struct {
 	pieces []setPiece   // the things made of pieces (quest_props.go, #467)
 	wanted [][3]float64 // where of those the step wants something
 	hall   []hallSpot
+
+	lasting lastingShown // quest_lasting.go
+	ring    goldRing     // quest_told.go, and how wide and bright it is
+	wide    float64
+	share   float64
 }
 
 // questThingShown is a thing of a quest in the world.
@@ -208,6 +213,8 @@ func (g *game) questWorldNow() questShown {
 	}
 	g.questThings(&out) // quest_props.go
 	out.pieces = append(out.pieces, g.bannerPieces()...)
+	g.addLasting(&out) // quest_lasting.go
+	out.ring.at, out.wide, out.share = q.ringNow()
 	out.hall = g.hallNow()
 	return out
 }
@@ -246,7 +253,8 @@ func trailPoints(way []pathSpot, at int) [][3]float64 {
 // Call it inside the 3D view.
 func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	s.quest.pieces.draw(w.pieces)
-	if len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted) == 0 {
+	drawLasting(w.lasting)
+	if len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted)+len(w.lasting.stars) == 0 && w.share == 0 {
 		return
 	}
 	at := func(p [3]float64) rl.Vector3 {
@@ -289,6 +297,16 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 		p := t.at
 		p[1] += 0.9
 		light(p, 3.2, 0.35)
+	}
+	for i, p := range w.lasting.stars {
+		glow := 0.8
+		if !w.still {
+			glow = 0.6 + 0.3*math.Sin(w.t*1.3+float64(i)*2.1)
+		}
+		light(p, 0.45, glow)
+	}
+	if w.share > 0 {
+		drawGoldRing(w.ring.at, w.wide, w.share)
 	}
 	for _, p := range w.wanted {
 		p[1] += 0.9
@@ -528,6 +546,7 @@ func (s *scene) drawObjective(g *game) {
 		}
 		k.Label(r.X+r.W-14-k.Measure(words, ui.Heading, ui.Strong), r.Y+(r.H-20)/2, words, ui.Heading, ui.Strong, c)
 	}
+	s.drawAlso(g, o, r) // quest_group.go
 	s.drawCarried(g, r) // quest_hand.go
 }
 
@@ -563,7 +582,7 @@ func (g *game) questLineRoom(k *ui.Kit) float32 {
 	if !ok || !g.questLineShown() {
 		return 0
 	}
-	return g.questLineAt(k, o).H + 8
+	return g.questLineAt(k, o).H + g.alsoRoom(o) + 8
 }
 
 // tickGrown gives how much of the tick is drawn, from 0 to 1.

@@ -275,6 +275,7 @@ func (d *director) placeSounds(g *game, sc *scene, dt float64) []string {
 		}
 		d.bell(g)
 	}
+	d.hearLasting(g)
 	if g.guide.board && !p.board && !d.first {
 		d.here("keep.board_open")
 	}
@@ -524,7 +525,11 @@ func (d *director) bell(g *game) {
 	p.tolls--
 	p.tollAt += b.Every
 	if x, y, z, ok := g.land.KeepHeartfire(); ok {
-		d.cue("keep.bell", [3]float64{x, y - 20, z})
+		event := "keep.bell"
+		if g.stillMute(event) {
+			event = "quests.bell_silent" // a sock is on it (#470)
+		}
+		d.cue(event, [3]float64{x, y - 20, z})
 	}
 }
 

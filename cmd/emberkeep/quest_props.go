@@ -81,7 +81,7 @@ func (g *game) questThings(out *questShown) {
 		}
 		if pieces, ok := g.questPieces(p); ok {
 			out.pieces = append(out.pieces, pieces...)
-			if on && p.State == proto.PropHere && p.Quest == o.quest.ID && questWants(o.step, p.Prop) {
+			if on && p.State == proto.PropHere && p.Quest == o.quest.ID && slices.ContainsFunc(g.openSteps(o), func(s *quest.Step) bool { return questWants(s, p.Prop) }) {
 				out.wanted = append(out.wanted, at)
 			}
 			continue

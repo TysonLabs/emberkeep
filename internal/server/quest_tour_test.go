@@ -495,7 +495,6 @@ func TestAFightWonByCovering(t *testing.T) {
 	}
 }
 
-
 // Each friend gives an answer of their own.
 func TestEachFriendDoesTheirOwn(t *testing.T) {
 	t.Parallel()
