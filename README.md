@@ -329,9 +329,8 @@ The world is made of cubes and stays that way. Three things make it richer.
 
 ![A chipped wall and chipped ground in sunlight, and a view from a tree top](docs/images/world-chips.png)
 
-Limits for now: you still stand on whole cubes, so you cannot walk into a
-hole smaller than a block. A block with fewer than half of its small cubes
-left is passed through. Chips drop nothing.
+You stand on what is left of a chipped block, and can walk into a hole that is
+large enough for your body. Chips drop nothing.
 The sun moves: a day and a night take 20 minutes.
 
 ### Building
@@ -436,6 +435,8 @@ change. The game starts in build mode.
 - The fighting bar at the bottom shows three slots: Swing (left mouse),
   Shield Slam (1) and Dodge (Shift), with your health to their left.
   Hold Left Alt and rest the pointer on a slot to read what it does.
+- **Shots go to the reticule,** up and down too, and lean a little towards an
+  enemy close to it.
 - **The Bow:** hold left click to draw an arrow, and let go to shoot it
   far away. A bar under the middle of the screen fills as you draw; a
   quick tap shoots a light arrow, and a full draw a harder, faster one.
@@ -570,10 +571,14 @@ game, and it is the way to the other places. Press Tab or Esc, or click
 ### Quests
 
 A quest is a small story with a gold mark that shows the way. Talk to who has
-the mark over them, and do what the line at the side of the screen says. Pip's
+the mark over them, and do what the panel at the right of the screen says. Pip's
 four lessons come first and give you your weapons. Then Pip's stolen hat, a hungry
 Cook and five sleepy giants need help, and most quests give a new weapon.
 
+- All of it shows in one place: at the right, under the small map. The dot key
+  turns the gold trail on the ground off and on.
+- The people of the Keep say their lines aloud. Space goes on. Creatures of the
+  quest wait while you read.
 - Nobody can fail a quest. If you are stuck, a hint comes by itself.
 - Friends may do one together: a step that one of you does counts for all who
   are there and on it.

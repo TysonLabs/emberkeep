@@ -21,7 +21,7 @@ As of 24 December 2026:
 | 2.3 | Mixes, the Old Keeper and Echoes |
 | 2.4 | 16 weapons, 20 mixes, and quests 7 to 17: the giants and the Odd Jobs |
 | 2.5 | Quests 18 to 25, which end the story ([notes](quests/needs-2.5.md)), and the balance of weapons and XP |
-| 2.6 | What the first playtest of 2.5 asked for (#499 to #506): spoken lines, a clearer place for a quest's information, aiming up and down, a hedgehog and a fox |
+| 2.6 | What the first playtest of 2.5 asked for (#499 to #507): spoken lines and Pip's jokes, one place for a quest's information, a trail that stays, F as the action key, aiming up and down, shapes that lie on the ground, a hedgehog and a fox |
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).
@@ -117,7 +117,7 @@ come from code and data now, not from a voxel editor. Each step can be seen in
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
 | G | A creature that is not a person, with its skeleton described in a file | Done: the Cinderhound and Sproutling have skeletons, voxel parts and attack clips in files built into the programs, and the game draws them in sparring runs |
 | H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Done in the game: every skill, Twist and mix has its effect. The playground shows them with `-vfx` ([The playground](playground.md)) |
-| I | Sound | Built: the synth, the [sound tool](soundtool.md), the mixer, the sounds of everything the game has, music by place and mood, and the director that plays them ([Sound](audio.md)). [Spoken lines](speech.md) are heard in the talks of the quests; six speakers have no voice yet. The owner has not heard most sounds |
+| I | Sound | Built: the synth, the [sound tool](soundtool.md), the mixer, the sounds of everything the game has, music by place and mood, and the director that plays them ([Sound](audio.md)). [Spoken lines](speech.md) are heard in the talks of the quests. Most sounds have not been judged by ear yet |
 
 ## The look of the world
 

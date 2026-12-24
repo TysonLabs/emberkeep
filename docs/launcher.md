@@ -210,6 +210,11 @@ which is built into the launcher. They are not a file of the release:
   date. Only the first entry can be `next`.
 - A launcher of a release shows `next` as its own version. A launcher
   built by hand shows it as "Coming next", "Not released yet".
+- Every entry shows as a version a player could get. A version that was never
+  published has no entry: what was new in it goes in the next one that is. So
+  2.0 to 2.5 are in the notes of 2.6.0.
+- Home shows the start of the first item in `new`, and `grown_ups` is drawn
+  last. What everybody must know before they play goes in that first item.
 - The content lead writes the `next` entry. Before a release, a pull
   request gives it its version and date: see "Making a release".
 - A test checks that the file reads, and that every entry follows these

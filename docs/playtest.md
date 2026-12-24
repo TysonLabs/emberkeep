@@ -16,13 +16,41 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 2.6.0
 
-2.6.0 is protocol 32: it does not play with 2.5.0. Every game and
+2.6.0 is protocol 32: it does not play with 1.0.0. Every game and
 server must update.
+
+**A new world is needed.** 2.6.0 cannot open a world of 1.0.0 or older. It says
+so, and leaves the old files as they are. In the launcher, make a New world on
+Worlds. See [2.0.0](#what-to-try-in-200) for a server run by hand.
+
+**2.0 to 2.5 were never published.** All that is in them comes with 2.6.0, so
+their lists below are part of what to try. Where a list names an older key or
+place, this one is right.
 
 - **Shots go to the reticule (#505).** Shoot up at something on a tower, down
   from a wall, and level, in first and in third person. Try each weapon that
   shoots. Does the shot go where you looked? Does the small help toward an enemy
   still help a young player, and does it ever pull a shot off what you aimed at?
+- **Shapes lie on the ground (#506).** Aim a skill over a step, up a hill and at
+  the edge of a pit. Is it clear what it will reach?
+- **F does things, Tab opens the Guide (#507).** Talk to Pip, open a chest and pull a
+  lever with F. Does the hint above the bar name the right thing? Does anyone still
+  press Tab?
+- **Space goes on in a talk (#500).** Press it twice fast. Do you miss a line?
+- **Read slowly in a fight (#501).** Let a talk of a quest stay open. The creatures
+  must wait for you.
+- **One place for a quest (#503).** All of it is at the right, under the small map. Does
+  a child look there without being told?
+- **The gold trail (#502).** It must stay while you follow a quest. Turn it off and on
+  with the dot key, and track another quest in the Guide, Quests.
+- **Voices (#499).** The people of the Keep say their lines aloud. Is anyone hard to
+  understand, or too loud? The Voices slider is in Settings, Sound.
+- **The hedgehog and the fox (#504).** Look near your hearth early in the
+  morning and at dusk. Walk up to a hedgehog: it rolls into a ball. Stand
+  still: it peeks out and goes on. Some have little ones behind them in a
+  row. A fox sits and looks at you, and leaps on nothing in the grass; run
+  at it, and it runs off, sits down and looks back. Tell us if ten minutes
+  pass and you see neither, or if there are too many.
 - **Numbers that changed:** Big Wind-Up, Back in Stock, Sticky Jam, Giant
   Marble, Help from a Friend and Snowball Effect ([Balance](balance.md)).
 
@@ -377,12 +405,6 @@ and any drop in frame rate.
 - **Come close.** Walk slowly up to a rabbit: it lets you near. Sprint at
   it: it runs. Walk up to birds on a wall: they all take off together.
   Chase a frog to the water: it dives in.
-- **The hedgehog and the fox (#504).** Look near your hearth early in the
-  morning and at dusk. Walk up to a hedgehog: it rolls into a ball. Stand
-  still: it peeks out and goes on. Some have little ones behind them in a
-  row. A fox sits and looks at you, and leaps on nothing in the grass; run
-  at it, and it runs off, sits down and looks back. Tell us if ten minutes
-  pass and you see neither, or if there are too many.
 - **Build round them.** Birds perch on walls and roofs you built: build
   some, walk far away (about 90 blocks) and come back. Break a block a
   bird stands on: it flies off.

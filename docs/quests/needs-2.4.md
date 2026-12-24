@@ -40,7 +40,7 @@ What B and C can use, and what A still wants of them:
   flag of `go.through` counts, so each flag must raise the entry's count. "The Child finds a bad hider" is done (`finds` on a person): do not build it again.
 - C: a set piece's floor must be at the places in `people` of its steps, for the ghost, the burglar, the lamplighter (12) and Pip (`hall_supper`, 9). Do not also put them in the stage's cast.
 - The marchers bow and roll over (9, *looks only*): they are C's creatures.
-- The ghost has a voice since 2.6. The burglar, the lamplighter, the onion, the weeds and the guardian with the beard wait for the owner's ear ([Spoken lines](../speech.md)).
+- The ghost, the burglar, the lamplighter, the onion, the weeds and the guardian with the beard have voices since 2.6 ([Spoken lines](../speech.md)).
 
 ## B. Steps, things and places
 
@@ -83,6 +83,5 @@ No robot stops in any quest. Robots walk through walls, see no pictures and hear
 **The marks of the quests on their weapons** (8, 9, 11, 14) are in the weapons' own models, so every one has them and not only the first: the bowl
 between the axe's blades, the sealed letter under the drum's cords, the sock on the bell's clapper, and the boot that is the crossbow's stock.
 
-In all of them: the burglar, the lamplighter, the onion and the guardian with the beard have no voice, which needs the owner's ear
-([Spoken lines](../speech.md)); nobody has listened to the `far.` sounds; and nobody has played the quests by hand, so the guesses of how
+In all of them: nobody has listened to the `far.` sounds; and nobody has played the quests by hand, so the guesses of how
 long they take are the robots'.
