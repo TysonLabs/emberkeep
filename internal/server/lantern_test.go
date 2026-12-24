@@ -5,6 +5,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -359,6 +361,33 @@ func TestTheGreatMove(t *testing.T) {
 		if !s.harm(p, foe, 1, s.now) {
 			t.Error("his shield never went")
 		}
+	}
+}
+
+// His shield stops an enemy's thrown shot, while keepers' shots pass. It
+// belongs to the Old Keeper (Who 0), so stopping one must not need a player.
+func TestTheOldKeepersShieldStopsEnemyShots(t *testing.T) {
+	t.Parallel()
+	s, r, ps, l := lanternRun(t, 2, "root_cellar", Config{})
+	l.full = 1
+	holdKeys(s, ps...)
+	pass(s, keyHold+0.1+giantComing)
+	if len(s.parts.solids) == 0 {
+		t.Fatal("the shield was not set down")
+	}
+	wall := s.parts.solids[len(s.parts.solids)-1]
+	if wall.shots != combat.StopFoes {
+		t.Fatalf("the shield lets enemy shots through: %q", wall.shots)
+	}
+	foe := r.foes[0]
+	c, ok := s.meetsLob(foe, wall.area.At, s.now, false)
+	if !ok || c.by != nil {
+		t.Fatalf("the enemy shot did not meet the Old Keeper's shield: %+v, %v", c, ok)
+	}
+	foe.brain = &brain{attack: creature.MudLob}
+	s.lobMet(foe, -1, wall.area.At, s.now, c)
+	if foe.brain.attack != nil {
+		t.Error("the enemy shot continued through the shield")
 	}
 }
 

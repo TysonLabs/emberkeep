@@ -419,6 +419,22 @@ func TestOneKeeperBand(t *testing.T) {
 	}
 }
 
+// Starting the charge before the bang lands is not doing one after the
+// other. A client may queue both blows, but the server must not mix them.
+func TestOneKeeperBandStartsAfterTheBang(t *testing.T) {
+	t.Parallel()
+	r := playMix(t)
+	bang := r.blow(r.ann, "shield_bang", [3]float64{}, 0, 0)
+	charge := r.blow(r.ann, "shield_charge", [3]float64{}, 0, 0)
+	r.ann.char.Loadout[progress.SwordShield] = [progress.BarSlots]uint8{uint8(bang.skill.Level), uint8(charge.skill.Level)}
+	r.Handle(r.ann.number, proto.Strike{Skill: bang.n})
+	r.Handle(r.ann.number, proto.Strike{Skill: charge.n})
+	pass(r.Server, charge.skill.Act.HitTime()+0.01)
+	if ids, _ := r.told(r.dan); slices.Contains(ids, "one_keeper_band") {
+		t.Errorf("a charge started before the bang landed mixed: %v", ids)
+	}
+}
+
 // An enemy that stays where it is takes the same from a spot that is used
 // up as from one that runs its time, whatever Tick and moment it is used
 // up at.

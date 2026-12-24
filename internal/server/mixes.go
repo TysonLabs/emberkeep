@@ -467,7 +467,7 @@ func (s *Server) mixWard(g *spot, p *player, at float64) {
 func (s *Server) mixDash(p *player, b blow, area combat.Area) combat.Area {
 	for _, m := range s.mixTable().With(b.family, b.skill) {
 		start := b.lands - b.skill.Act.HitTime()
-		if m.Wider == 0 || p.parts.didLast != m.ID || b.lands < p.parts.didAt || start-p.parts.didAt > m.Within {
+		if m.Wider == 0 || p.parts.didLast != m.ID || start < p.parts.didAt-1e-9 || start-p.parts.didAt > m.Within {
 			continue
 		}
 		p.parts.didLast = ""

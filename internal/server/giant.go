@@ -451,7 +451,7 @@ func (s *Server) giantWall(g *giant, ahead, at, secs float64) {
 	}
 	s.lastID++
 	o := &solid{in: g.in, area: area,
-		height: shieldTall, shots: combat.PassAll, from: at, until: at + secs,
+		height: shieldTall, shots: combat.StopFoes, from: at, until: at + secs,
 		said: proto.Laid{ID: s.lastID, What: proto.LaidWall, Skill: giantSkill, Pos: middle, Yaw: g.yaw,
 			Size: [3]float64{shieldWide, shieldTall, shieldDeep}, From: at, Until: at + secs}}
 	s.parts.solids = append(s.parts.solids, o)

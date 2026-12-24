@@ -423,7 +423,11 @@ func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) 
 	if i >= 0 {
 		area = &b.more[i]
 	}
-	s.tellThing(t, proto.LobStopped{Thing: t.id, By: c.by.number, Back: c.shots.Does == combat.ShotTurn, Pos: chest(pos), At: at, Ground: area.At})
+	by := 0 // the Old Keeper's shield belongs to nobody
+	if c.by != nil {
+		by = c.by.number
+	}
+	s.tellThing(t, proto.LobStopped{Thing: t.id, By: by, Back: c.shots.Does == combat.ShotTurn, Pos: chest(pos), At: at, Ground: area.At})
 	left := 0
 	for _, a := range append([]combat.Area{b.area}, b.more...) {
 		if a.Form != noGround {

@@ -186,6 +186,50 @@ func TestAnEchoIsPlayedAndStoppedByMoving(t *testing.T) {
 	}
 }
 
+func TestALateArrivalSeesAnEcho(t *testing.T) {
+	t.Parallel()
+	s, ps := friends(t, 2)
+	ann, bob := ps[0], ps[1]
+	s.travel(bob, proto.Grounds)
+	s.Events(bob.number)
+	s.Handle(ann.number, proto.Emote{Echo: "sprout_hop"})
+	s.travel(bob, proto.Land)
+	got := events[proto.Emoted](s, bob.number)
+	if len(got) != 1 || got[0] != (proto.Emoted{Who: ann.number, Echo: "sprout_hop", At: ann.echo.at}) {
+		t.Errorf("the late arrival was told %+v", got)
+	}
+}
+
+// A ward creature may be after one keeper while its area catches another.
+// The second keeper may start an Echo, but the hit must stop it.
+func TestBeingHitStopsAnEcho(t *testing.T) {
+	t.Parallel()
+	s := wardServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	kw := wardNamed(t, s, "Garden Ward")
+	at := wardSpot(t, s, kw, true, 3, 40, 15)
+	stepTo(s, ann, at)
+	stepTo(s, bob, at)
+	pass(s, 0.1)
+	a, b := s.at(ann.who), s.at(bob.who)
+	a.known, _ = a.known.Find("sprout_hop")
+	foe := kw.run.foes[0]
+	foe.brain.target = b
+	a.safeUntil = 0
+	s.Events(ann.who)
+	s.Handle(ann.who, proto.Emote{Echo: "sprout_hop"})
+	if !s.echoing(a) || !s.harm(a, foe, 1, s.now) {
+		t.Fatal("the keeper did not start the Echo or take the hit")
+	}
+	if s.echoing(a) {
+		t.Error("the Echo continued after the hit")
+	}
+	stopped := events[proto.Emoted](s, bob.who)
+	if len(stopped) == 0 || stopped[len(stopped)-1].Echo != "" {
+		t.Errorf("the friend was told %+v", stopped)
+	}
+}
+
 // A friend near may join in though they have not learned it, for three
 // seconds; all start together on a beat, one after another for a wave.
 func TestFriendsJoinIn(t *testing.T) {

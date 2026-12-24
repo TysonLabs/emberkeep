@@ -144,6 +144,13 @@ func (s *Server) echoStart(p *player, e *echo.Echo, with int, at float64) {
 	s.tellIn(p.in, nil, proto.Emoted{Who: p.number, Echo: e.ID, With: with, At: at})
 }
 
+// tellEcho tells a keeper who arrives while another keeper is doing one.
+func (s *Server) tellEcho(dst, src *player) {
+	if s.echoing(src) {
+		dst.out = append(dst.out, proto.Emoted{Who: src.number, Echo: src.echo.doing, With: src.echo.with, At: src.echo.at})
+	}
+}
+
 // echoing says whether a keeper does an Echo now, or waits for its beat.
 func (s *Server) echoing(p *player) bool {
 	return p.here && p.echo.doing != "" && s.now < p.echo.until && p.in == p.echo.in
@@ -152,8 +159,12 @@ func (s *Server) echoing(p *player) bool {
 // echoStop ends a keeper's Echo before its time, and tells those who see
 // it. In a world they left nobody sees them.
 func (s *Server) echoStop(p *player) {
+	s.echoStopAt(p, s.now)
+}
+
+func (s *Server) echoStopAt(p *player, at float64) {
 	if s.echoing(p) {
-		s.tellIn(p.in, nil, proto.Emoted{Who: p.number, At: s.now})
+		s.tellIn(p.in, nil, proto.Emoted{Who: p.number, At: at})
 	}
 	p.echo.doing = ""
 }
