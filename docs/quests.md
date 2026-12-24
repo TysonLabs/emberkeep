@@ -132,6 +132,49 @@ quest lacks and stops nothing; `-waiting` shows it.
 | `scene` | `waves`, `hit` | The foes come in turns; each is calmed by this hit, and none is harmed |
 | A set piece's file | `hour`, `doors`, `links` | Its time of day; blocks that are air once a thing is done; boxes that put a keeper elsewhere |
 
+### What a thing does by itself
+
+A spot's `does`, one of these. Each has breath for a few runs, and after the
+Show hint the nearest one waits to be taken.
+
+| `does` | For | What it does |
+|---|---|---|
+| `hops_away` | `find`, `chase` | It hops off as a keeper comes near |
+| `flies_far` | `chase` | It flies to the place of `path` farthest from the keeper |
+| `flies_slow` | `chase` | It flies round its place, low |
+| `lands_unseen` | `chase` | It is up in the air while somebody looks, and comes down when nobody does |
+| `waits` | `chase` | It waits to be asked |
+| `sneezes` | `chase` | An orange circle, a sneeze that hurts nobody, and it flies back and sits dizzy for 3 seconds: then it can be taken |
+| `creeps_after` | `carry` | It backs off from who looks at it and follows who does not. It cannot be taken: it comes to its place behind the keeper |
+| `any_beat` | `use` with `beat` | A press off the beat counts too |
+| `does_nothing` | a prop no step uses | A wrong guess: it can be tried, shakes, and does nothing |
+
+In a `chase` with these, each spot of the prop is a runaway, caught once.
+
+### The key
+
+Tab uses what is near. Some things want more of it:
+
+- **In time (`beat`).** A ring closes on the thing and is gold while a press
+  counts, so it works with the sound off. Too soon is a "clonk", costs nothing,
+  and after three the thing waits: any press counts. So it does after the hint.
+- **Held (`hold`).** A ring fills while the key is down. Pressing again and
+  again does as well, and what was held stays when the key is let go.
+- **Turned (`turns`, `flip`).** At its place each press turns the thing a
+  quarter, and after each time round turns it over if it has a `flip`. The
+  shape it must have shines behind it. It goes in by itself as it fits.
+- **Mirrors (`aim`, `mirrors`).** The key held turns the first mirror that does
+  not pass the ray on, slowly near its goal. What the ray passes over is lit.
+  After the hint all mirrors but the last stand right.
+- **A wrong try** in a `match` or on a `does_nothing` gives
+  `NoteQuestAgain` with the thing's `Prop` and `Spot`: it shakes and
+  `says` with `on` `wrong` is said.
+- A press just after the last of many opens no Guide.
+
+What is of the Keep (`keep` on a prop) is used the Keep's own way. If it was
+done before the quest, the step is done. The gold mark of a spot with
+`behind`, or of a hidden room, is on the lever or the lock until it is open.
+
 ### A set piece
 
 A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
@@ -204,7 +247,24 @@ A model has `here`, how it looks while it is still to do, and `done`, how it
 looks after: left out it stays the same, and an empty list has it gone. A part
 may have `spot`, to be at that spot of the prop only, and `from` and `until`
 (step ids), to be there from a step or up to it. A model with no such name
-shows as a floating picture.
+shows as a floating picture. A piece's name may also be one of `models/props`
+([Props](quests/props.md)), for what is too large or too round for a piece.
+
+What moves, turns or is of `models/props` is drawn by itself, and smoothly
+between the places the server tells. A part may say more:
+
+| Field | What it is |
+|---|---|
+| `when` | It is there in this state only: `held` (carried), `moves`, `warns` (about to sneeze), `dizzy` or `ready` (a press counts now). With no part for a state, those without `when` are shown |
+| `frames` | More names, shown in turn with `piece`. With reduced motion only `piece` is |
+| `nth` | It is there while the step is at its first, second, … thing: eyes that look at the next door |
+| `times` | How many times as large it is; it is seen from farther then |
+| `fixed`, `ray` | It stays as the thing turns; the mirrors' ray starts here |
+
+And a model: `word`, what the key says before the thing's name ("Knock on");
+`held` with `behind`, for what slides after its keeper on a rope; `within`,
+with an empty `here`, for a part of another thing. What is `worn` is round the
+keeper's feet and hops, what is in the `arms` lies in them.
 
 - A piece's front faces south. A keeper who enters `lesson_ground` looks
   north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
