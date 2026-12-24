@@ -323,3 +323,16 @@ func TestTheMap(t *testing.T) {
 		t.Error("the same quests give another map")
 	}
 }
+
+// A quest that needs one of several names them in its box.
+func TestTheMapSaysOneOf(t *testing.T) {
+	b := changed(t, func(_, _ m) {})
+	q := b.Quests[0]
+	if strings.Contains(string(Map(b)), "needs one of") {
+		t.Error("a quest that needs none says so")
+	}
+	q.Needs.Any = []string{q.ID, "hat_day"}
+	if pic := string(Map(b)); !strings.Contains(pic, "needs one of:") || !strings.Contains(pic, "- hat day") {
+		t.Error("the map does not name the quests of needs.any")
+	}
+}

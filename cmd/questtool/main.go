@@ -90,6 +90,10 @@ func run(args []string, out, errs io.Writer) int {
 	}
 	found := questcheck.Check(book, known)
 	bad := len(questcheck.Faults(found))
+	for _, err := range book.CheckStages(quest.Dir) { // the set pieces (#462)
+		fmt.Fprintln(out, "problem:", err)
+		bad++
+	}
 	for _, f := range found {
 		word := "problem:"
 		if f.Advice {
