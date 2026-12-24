@@ -130,9 +130,16 @@ func (s *Server) standAt(p *player, at quest.Place) {
 		if e.At == ([3]int{}) {
 			return
 		}
-		pos = cellMid(e.At) // before the sample's door or seat
-		pos[2] += 18
-		pos = physics.Spawn(s.world, pos[0], pos[2]).Pos
+		// Before the sample's door or seat, and on the grass: not up a tree.
+		for k := range 13 {
+			at := cellMid(e.At)
+			at[0] += float64((k + 1) / 2 * (1 - 2*(k%2)))
+			at[2] += 18
+			pos = physics.Spawn(s.world, at[0], at[2]).Pos
+			if pos[1] <= float64(s.land.Ground(int(at[0]), int(at[2])))+2 {
+				break
+			}
+		}
 	default:
 		return
 	}

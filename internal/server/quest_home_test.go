@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
+	"github.com/TysonLabs/emberkeep/internal/homecheck"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -317,5 +318,27 @@ func TestGiftsAreForWhoDidTheQuest(t *testing.T) {
 	p.journal.Opens = append(p.journal.Opens, "toy_marble")
 	if put() != 1 {
 		t.Error("one who did the quest cannot put a marble down")
+	}
+}
+
+// The land as it is made has no room, no flowers by a window and no chair for
+// a giant: its hills, caves, roads and bridges are nobody's work.
+func TestTheBareLandIsNoBuild(t *testing.T) {
+	t.Parallel()
+	for _, seed := range []uint32{1, 2, 3, 42, 1337} { // the first is the one of a new game
+		s, err := New(Config{Seed: seed, Capacity: 4, Armed: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for who := 1; who <= 4; who++ {
+			k := homecheck.New(s.landOf(who))
+			h := s.hearthOf(&player{number: who})
+			for !k.All() {
+				k.Work(cellOf(h), 1<<20)
+			}
+			if f := k.Found(); f.Room != nil || f.Seat != nil || f.Flowers > 0 {
+				t.Errorf("seed %d, the land of %d: room %+v, seat %+v, %d flowers", seed, who, f.Room, f.Seat, f.Flowers)
+			}
+		}
 	}
 }

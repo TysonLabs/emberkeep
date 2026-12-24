@@ -55,6 +55,7 @@ func (s *Server) landOf(n int) homecheck.Land {
 		W:      s.world,
 		Mine:   func(x, z int) bool { return s.land.Owner(s.land.HexAt(x, z)) == n },
 		Ground: s.land.Ground,
+		Fixed:  func(x, z int) bool { return !s.land.MayEdit(n, x, s.land.Ground(x, z)-1, z) },
 		Home:   [2]float64{x, z},
 		Across: int(math.Ceil(s.land.Grid().Side)) + 1,
 	}.Kept()

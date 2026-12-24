@@ -27,6 +27,9 @@ type Land struct {
 	// land there as it was before anybody built.
 	Mine   func(x, z int) bool
 	Ground func(x, z int) int
+	// Fixed says whether the ground of a column is a road or a hearth, which
+	// nobody can change: a bridge is no work of theirs. It may be nil.
+	Fixed func(x, z int) bool
 	// Home is the middle of its hearth, whose own light is no light they made.
 	Home [2]float64
 	// Across is how far from Home the land may go, in blocks.
@@ -40,13 +43,14 @@ type Land struct {
 type columns struct {
 	x0, z0, side int
 	known        []int16 // 0 not asked yet, 1 not theirs, else 2 and the ground
+	fixed        []bool
 }
 
 // Kept gives the land with what it says of its columns remembered. Every Look
 // at a kept one shares that.
 func (l Land) Kept() Land {
 	side := 2*l.Across + 4*tileSide
-	l.cols = &columns{int(math.Floor(l.Home[0])) - side/2, int(math.Floor(l.Home[1])) - side/2, side, make([]int16, side*side)}
+	l.cols = &columns{int(math.Floor(l.Home[0])) - side/2, int(math.Floor(l.Home[1])) - side/2, side, make([]int16, side*side), make([]bool, side*side)}
 	return l
 }
 
@@ -62,12 +66,18 @@ func (l *Land) at(x, z int) (mine bool, ground int, fresh bool) {
 		*k, fresh = 1, true
 		if world.InWorld(x, 0, z) && l.Mine(x, z) {
 			*k = int16(l.Ground(x, z)) + 2
+			l.cols.fixed[j*l.cols.side+i] = l.Fixed != nil && l.Fixed(x, z)
 		}
 	}
 	return *k > 1, int(*k) - 2, fresh
 }
 
 func (l *Land) mine(x, z int) bool { is, _, _ := l.at(x, z); return is }
+
+// fixed says whether nobody can change the ground of a column of theirs.
+func (l *Land) fixed(x, z int) bool {
+	return l.mine(x, z) && l.cols.fixed[(z-l.cols.z0)*l.cols.side+x-l.cols.x0]
+}
 
 func (l *Land) ground(x, z int) int { _, g, _ := l.at(x, z); return g }
 
@@ -397,7 +407,7 @@ func (k *Look) made(x, y, z int) bool {
 		}
 		return false
 	default:
-		return !wild(b) || y > k.land.ground(x, z)
+		return y > k.land.ground(x, z) || !wild(b) && !k.land.fixed(x, z)
 	}
 }
 

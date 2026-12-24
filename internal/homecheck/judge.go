@@ -262,7 +262,7 @@ func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 		top, ok := k.topOf(c[0], c[1])
 		if ok && abs(top-h) <= 1 && k.land.mine(c[0], c[1]) {
 			flat++
-			if k.made(c[0], top, c[1]) {
+			if k.worked(c[0], top, c[1]) {
 				own++
 			}
 		}
@@ -272,26 +272,37 @@ func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 	}
 	// The way it looks is the side that is open, best the one across from its
 	// back.
-	best := -1
+	best, built := -1, false
 	for d := range 4 {
 		deep, ok := k.before(x, z, h, d)
 		if !ok {
 			continue
 		}
-		back := k.back(x, z, h, (d+2)%4)
+		back, made := k.back(x, z, h, (d+2)%4)
 		worth := 1
 		if back {
 			worth = 3
-		} else if k.back(x, z, h, (d+1)%4) || k.back(x, z, h, (d+3)%4) {
-			worth = 2
+		} else {
+			for _, side := range [2]int{(d + 1) % 4, (d + 3) % 4} {
+				if is, own := k.back(x, z, h, side); is {
+					worth, made = 2, made || own
+				}
+			}
 		}
 		if worth > best {
-			best = worth
+			best, built = worth, made
 			s = Seat{Spot: Spot{At: Cell{x + seatSide/2, h + 1, z + seatSide/2}, Out: outs[d]}, High: deep, Back: worth > 1}
 			s.Foot = Cell{x + seatSide/2 + outs[d][0]*(seatSide/2+2), h + 1 - deep, z + seatSide/2 + outs[d][1]*(seatSide/2+2)}
 		}
 	}
-	return s, best > 0 && (own >= seatFlat/2 || s.Back)
+	// A step in a hill is no chair: they made the seat of it, or its back.
+	return s, best > 0 && (own >= seatFlat/2 || s.Back && built)
+}
+
+// worked says whether the top of a column is as somebody made it: built there,
+// or cut out of the hill.
+func (k *Look) worked(x, y, z int) bool {
+	return k.made(x, y, z) || y < k.land.ground(x, z)-1 && !k.land.fixed(x, z)
 }
 
 var outs = [4][2]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
@@ -310,20 +321,27 @@ func (k *Look) drops(x, z, h int) bool {
 // blocks from it.
 func (k *Look) edge(x, z, d, far int) (out []int) {
 	for i := range seatSide {
-		c := [2]int{x + i, z + i}
-		for a, o := range outs[d] {
-			lo := [2]int{x, z}[a]
-			if o > 0 {
-				c[a] = lo + seatSide - 1 + far
-			} else if o < 0 {
-				c[a] = lo - far
-			}
+		c := edgeAt(x, z, d, far, i)
+		t, ok := k.topOf(c[0], c[1])
+		if !ok {
+			return nil
 		}
-		if t, ok := k.topOf(c[0], c[1]); ok {
-			out = append(out, t)
-		}
+		out = append(out, t)
 	}
 	return out
+}
+
+func edgeAt(x, z, d, far, i int) [2]int {
+	c := [2]int{x + i, z + i}
+	for a, o := range outs[d] {
+		lo := [2]int{x, z}[a]
+		if o > 0 {
+			c[a] = lo + seatSide - 1 + far
+		} else if o < 0 {
+			c[a] = lo - far
+		}
+	}
+	return c
 }
 
 func middle(v []int) int {
@@ -352,22 +370,25 @@ func (k *Look) before(x, z, h, d int) (int, bool) {
 
 // back says whether something stands up along a side, or behind more of the
 // same seat.
-func (k *Look) back(x, z, h, d int) bool {
+func (k *Look) back(x, z, h, d int) (is, made bool) {
 	for far := 1; far <= backFar; far++ {
-		n, flat := 0, 0
-		for _, t := range k.edge(x, z, d, far) {
+		n, flat, own := 0, 0, 0
+		for i, t := range k.edge(x, z, d, far) {
 			if t >= h+backHigh {
 				n++
+				if c := edgeAt(x, z, d, far, i); k.worked(c[0], t, c[1]) {
+					own++
+				}
 			} else if abs(t-h) <= 2 {
 				flat++
 			}
 		}
 		if n >= seatSide/2 {
-			return true
+			return true, own >= seatSide/2
 		}
 		if flat < seatSide/2 {
-			return false
+			return false, false
 		}
 	}
-	return false
+	return false, false
 }
