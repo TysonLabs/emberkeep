@@ -81,7 +81,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			u, t := uses(&v.q.Steps[j], pr.ID)
 			switch {
 			case u == propIdle:
-			case j <= v.i || v.q.Past(v.e, j) || opened(v.q, v.e, j):
+			case v.s.AnyOrder == "" && j <= v.i || v.q.Past(v.e, j) || opened(v.q, v.e, j):
 				k, use, to = j, u, t
 			default:
 				later = true

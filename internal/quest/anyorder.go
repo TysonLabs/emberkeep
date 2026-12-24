@@ -178,20 +178,25 @@ func (q *Quest) Next(e Entry) Entry {
 		return e
 	}
 	e.Marks = left
+	e.Did = q.didAfter(e, i)
 	e.Count = q.Part(e, i).Count
 	return e
 }
 
-// mendGroup is mend for an entry on step i of a group.
-func (q *Quest) mendGroup(e Entry, i int) Entry {
-	var did []string
-	name := q.Steps[i].AnyOrder
-	for j := i + 1; j < len(q.Steps) && q.Steps[j].AnyOrder == name; j++ {
-		if slices.Contains(e.Did, q.Steps[j].ID) {
-			did = append(did, q.Steps[j].ID)
+// didAfter gives the steps of an entry's Did that are further on in the group
+// than step i.
+func (q *Quest) didAfter(e Entry, i int) (did []string) {
+	for _, id := range e.Did {
+		if j := q.Step(id); j > i && q.Steps[j].AnyOrder == q.Steps[i].AnyOrder {
+			did = append(did, id)
 		}
 	}
-	if len(did) != len(e.Did) {
+	return did
+}
+
+// mendGroup is mend for an entry on step i of a group.
+func (q *Quest) mendGroup(e Entry, i int) Entry {
+	if did := q.didAfter(e, i); len(did) != len(e.Did) {
 		e.Did = did
 	}
 	var keep []string

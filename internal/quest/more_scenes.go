@@ -27,6 +27,13 @@ type StageLink struct {
 	Yaw float64    `json:"yaw,omitempty"`
 }
 
+// StageStart is where keepers come in from a step of their quest on.
+type StageStart struct {
+	Step string     `json:"step"`
+	At   [3]float64 `json:"at"`
+	Yaw  float64    `json:"yaw,omitempty"`
+}
+
 // StageTold is what the whole server sees and hears as a step that takes
 // place in the set piece, and has tell_all, is done (Step.TellAll).
 type StageTold struct {

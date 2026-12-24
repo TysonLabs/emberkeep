@@ -40,14 +40,15 @@ type keeper struct {
 	notes   []string // the last few, for the message of a robot that is stuck
 	fault   error
 
-	step    string  // the step it is on
-	stepAt  float64 // since when
-	outs    int     // how often it has left the game on this step
-	counted bool    // the step had some of it done when it last left
-	acted   float64 // when it last asked for something
-	fights  bool    // its weapon is out
-	built   bool    // its house stands
-	pours   float64 // when it may put its healing circle down again (mend.go)
+	step    string          // the step it is on
+	stepAt  float64         // since when
+	outs    int             // how often it has left the game on this step
+	counted bool            // the step had some of it done when it last left
+	acted   float64         // when it last asked for something
+	fights  bool            // its weapon is out
+	built   bool            // its house stands
+	pours   float64         // when it may put its healing circle down again (mend.go)
+	covers  map[int]float64 // when it last threw at each creature (scene.go)
 
 	danger   proto.WindUp // the last danger shape, and until when it matters (dodge.go)
 	dangerTo float64
@@ -155,6 +156,8 @@ func (k *keeper) hear() {
 		case proto.Up:
 			if e.Who == k.who {
 				k.down, k.pos, k.fights = false, e.Pos, false
+				// The server heeds no step until it hears they are there.
+				k.handle(proto.Moved{Pos: k.pos, Yaw: k.yaw, Aim: k.yaw})
 			}
 		}
 	}
@@ -299,7 +302,7 @@ func (k *keeper) outAndBack() error {
 		p.party()
 		return k.fault
 	}
-	if now, _ := k.entry(); now.Step != e.Step || now.Count != e.Count || !slices.Equal(now.Marks, e.Marks) || !slices.Equal(now.Choices, e.Choices) {
+	if now, _ := k.entry(); now.Step != e.Step || now.Count != e.Count || !slices.Equal(now.Marks, e.Marks) || !slices.Equal(now.Did, e.Did) || !slices.Equal(now.Choices, e.Choices) {
 		k.wrong("they left with %+v and came back to %+v", e, now)
 	} else if !slices.Equal(was.Memories, k.journal.Memories) || !slices.Equal(was.Opens, k.journal.Opens) {
 		k.wrong("Memories or what was opened are not the same after they came back")
@@ -339,7 +342,7 @@ func (k *keeper) play() error {
 		k.talkOn()
 		return k.fault
 	}
-	k.do(&k.p.q.Steps[k.p.q.Step(e.Step)], e)
+	k.do(k.choose(e))
 	return k.fault
 }
 
@@ -357,7 +360,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 	case quest.KindChoose:
 		k.talkTo(s.Choose.Who)
 	case quest.KindGo:
-		k.toMark(near)
+		if !k.link() {
+			k.toMark(near)
+		}
 	case quest.KindFind:
 		k.touch(s.Find.Prop, 0, proto.PropTake)
 	case quest.KindUse:
@@ -371,12 +376,16 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		}
 		k.touch(s.Use.Prop, 0, proto.PropUse)
 	case quest.KindOrder:
+		if len(s.Order.Foes) > 0 && len(k.foes) > 0 {
+			k.fight() // they hold on to it
+			return
+		}
 		if n := len(e.Marks); n < len(s.Order.Spots) {
 			k.touch(s.Order.Prop, s.Order.Spots[n], proto.PropUse)
 		}
 	case quest.KindCarry:
 		k.bring(s.Carry.Prop, func() ([3]float64, bool) {
-			if len(k.marks()) > 0 {
+			if len(k.marks()) > 0 && s.AnyOrder == "" {
 				return k.marks()[0], true
 			}
 			return k.at(s.Carry.To)
@@ -399,7 +408,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		if len(k.foes) > 0 && k.kind(s.Scene.Mends) {
 			return // it is being nice (mend.go)
 		}
-		if len(s.Scene.Foes) > 0 && len(k.foes) > 0 {
+		if len(k.foes) > 0 && s.Scene.Hit != nil {
+			k.cover(s.Scene.Hit)
+		} else if len(s.Scene.Foes) > 0 && len(k.foes) > 0 {
 			k.fight()
 		} else {
 			k.toMark(1)

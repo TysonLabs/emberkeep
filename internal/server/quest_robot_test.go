@@ -19,7 +19,7 @@ import (
 func testBook(t *testing.T) *quest.Book {
 	t.Helper()
 	b := &quest.Book{Cast: quest.Built().Cast, Stages: quest.Built().Stages}
-	for _, name := range []string{"../quest/testdata/quests/late_book.json", "testdata/quests/grand_tour.json"} {
+	for _, name := range []string{"../quest/testdata/quests/late_book.json", "testdata/quests/grand_tour.json", "testdata/quests/scene_tour.json"} {
 		raw, err := os.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)
@@ -211,11 +211,22 @@ func (r *robot) play() {
 	if len(r.things) > 0 {
 		r.beat()
 	}
+	if o := q.Opened(e); len(o) > 1 {
+		// Any will do: the last first, as a file never thinks of.
+		st, e = &q.Steps[o[len(o)-1]], q.Part(e, o[len(o)-1])
+	}
 	to := func() bool {
-		if len(r.marker.Marks) == 0 || r.marker.Step != st.ID {
+		if len(r.marker.Marks) == 0 || r.marker.Step != e.Step {
 			return false
 		}
-		r.walk(r.marker.Marks[0])
+		for _, at := range r.marker.Marks {
+			r.walk(at)
+			if st.AnyOrder == "" {
+				break
+			}
+			r.s.Tick(0.1)
+			r.hear()
+		}
 		return true
 	}
 	if scene := q.SceneOf(q.Step(st.ID)); scene != "" && r.in != proto.Scene {

@@ -78,7 +78,7 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 		if c == nil || q == nil || c.quest != q.ID || c.id != scene {
 			return out, false
 		}
-		out.in, out.at = c.in, *pl.At
+		out.in, out.at = c.in, c.stage.At(*pl.At)
 		return out, true
 	}
 	return out, false

@@ -214,7 +214,7 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 	s.dropBlows(p)
 	s.unward(p)
 	s.untaunt(p)
-	start := c.stage.Start
+	start := c.stage.StartFor(v.q, v.i)
 	s.move(p, proto.Scene, c.in, c.w, s.onFloor(c.in, start.At, 4), start.Yaw*math.Pi/180)
 	p.q.scene = c
 	c.players = append(c.players, p)
@@ -269,7 +269,8 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 		out = out || p.pos[k] < -2 || p.pos[k] > float64(c.stage.Size[k])+2
 	}
 	if out && !p.settling {
-		s.putIn(p, c, c.stage.Start.At, c.stage.Start.Yaw*math.Pi/180)
+		at := c.stage.StartFor(v.q, v.i)
+		s.putIn(p, c, at.At, at.Yaw*math.Pi/180)
 	}
 }
 
