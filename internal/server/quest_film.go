@@ -207,6 +207,9 @@ func (s *Server) tour(p *player, v questView, w *questWalk, pl quest.Place, last
 	at, _, _ := s.homePlace(p, v.q, pl)
 	if t.key != v.key() || t.stop != w.next || !t.found {
 		way, _ := s.landOf(p.q.home.owner).Way(cellOf(s.onFloor(proto.Land, w.pos, 4)), cellOf(at), tourBody)
+		if t.key != v.key() && w.yaw == 0 { // as they stood at the door
+			w.yaw = homeYaw(p.q.home.doorOr(at)) - math.Pi/2
+		}
 		*t = questTour{key: v.key(), stop: w.next, found: true, way: way}
 	}
 	for far := walkSpeed * dt; len(t.way) > 0; {
@@ -236,3 +239,11 @@ func (s *Server) tour(p *player, v questView, w *questWalk, pl quest.Place, last
 
 // tourClips is how a visitor tries each part of a house.
 var tourClips = map[string]string{"door": "wave", "light": "reach", "bed": castmodel.Sit, "window": "think", "room": "reach"}
+
+// doorOr gives the door of what was built, or a place that looks south.
+func (h *questHome) doorOr(at [3]float64) homecheck.Spot {
+	if h.found.Room != nil {
+		return h.found.Room.Door
+	}
+	return homecheck.Spot{At: cellOf(at), Out: [2]int{0, 1}}
+}

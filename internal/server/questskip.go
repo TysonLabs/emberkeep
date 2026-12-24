@@ -127,6 +127,9 @@ func (s *Server) standAt(p *player, at quest.Place) {
 		pos = physics.Spawn(s.world, x, z).Pos
 	case at.In == quest.InBuild:
 		e, _ := p.journal.Quest(p.journal.Following)
+		if e.At == ([3]int{}) {
+			return
+		}
 		pos = cellMid(e.At) // before the sample's door or seat
 		pos[2] += 18
 		pos = physics.Spawn(s.world, pos[0], pos[2]).Pos

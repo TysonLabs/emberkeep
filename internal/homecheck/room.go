@@ -223,6 +223,10 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 		}
 		return c, false
 	}
+	if d, ok := k.wayOut(r.In, floor, exits, level); ok {
+		r.Door, r.Fits = d, true
+		return r, true
+	}
 	best := -1
 	for i, e := range exits {
 		if e.in[1] != e.out[1] {
@@ -254,6 +258,82 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 		r.Door = Spot{At: at, Out: [2]int{e.out[0] - e.in[0], e.out[2] - e.in[2]}}
 	}
 	return r, true
+}
+
+// wayOut walks from the middle of a room to where the sky begins, and gives the
+// first place after the narrowest part of that way: before the door, and not
+// at the edge of a roof that goes out over it. level gives where a keeper
+// stands at a cell or a step from it.
+func (k *Look) wayOut(from Cell, floor []Cell, exits []exit, level func(Cell) (Cell, bool)) (Spot, bool) {
+	on := make(map[Cell]bool, len(floor))
+	for _, c := range floor {
+		on[c] = true
+	}
+	ends := map[Cell]Spot{}
+	for _, e := range exits {
+		if e.in[1] != e.out[1] {
+			continue
+		}
+		in, ok := level(e.in)
+		if _, was := ends[in]; !ok || was {
+			continue
+		}
+		if out, ok := level(plus(e.out, Cell{0, in[1] - e.in[1], 0})); ok {
+			ends[in] = Spot{At: out, Out: [2]int{e.out[0] - e.in[0], e.out[2] - e.in[2]}}
+		}
+	}
+	came := map[Cell]Cell{from: from}
+	next := []Cell{from}
+	var way []Spot // each cell but the first, and how it was come to
+	for i := 0; i < len(next) && way == nil; i++ {
+		c := next[i]
+		if end, ok := ends[c]; ok {
+			way = []Spot{end}
+			for ; c != from; c = came[c] {
+				b := came[c]
+				way = append(way, Spot{At: c, Out: [2]int{c[0] - b[0], c[2] - b[2]}})
+			}
+			slices.Reverse(way)
+			break
+		}
+		for _, d := range sides {
+			for _, up := range [...]int{0, 1, -1} {
+				n := plus(c, plus(d, Cell{0, up, 0}))
+				if _, was := came[n]; on[n] && !was {
+					came[n] = c
+					next = append(next, n)
+				}
+			}
+		}
+	}
+	if way == nil {
+		return Spot{}, false
+	}
+	// How far apart the walls are to its sides.
+	const widest = 6
+	wide := func(s Spot) (n int) {
+		for _, side := range [2]int{1, -1} {
+			for i := 1; i <= widest; i++ {
+				x, z := s.At[0]+side*i*s.Out[1], s.At[2]+side*i*s.Out[0]
+				if k.wall(x, s.At[1], z) || k.wall(x, s.At[1]+1, z) {
+					break
+				}
+				n++
+			}
+		}
+		return n
+	}
+	least, at := 2*widest+1, len(way)-1
+	for i, s := range way[:len(way)-1] {
+		// Out of it and on the same way, which is what a door is.
+		if n := wide(s); n <= least && way[i+1].Out == s.Out {
+			least, at = n, i+1
+		}
+	}
+	if least >= widest {
+		return way[len(way)-1], true // it is open all along
+	}
+	return way[at], true
 }
 
 // furnished says whether there is a door, a bed or a light in a room: a cave

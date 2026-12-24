@@ -18,6 +18,7 @@ import (
 const (
 	landWork = 20000 // how many blocks a land's Look may ask for each time
 	homeWork = 9000  // and one that only looks again at what was built
+	homeSoon = 40000 // and the first time, when somebody waits for it: under 1 ms
 	landKept = 20.0  // a Look nobody asked for this long is forgotten, in seconds
 	homeEach = 2.0   // how often what was built is looked at again
 	homeFar  = 160.0 // from farther off nobody sees what is there
@@ -246,7 +247,11 @@ func (s *Server) keepHome(p *player, h *questHome, id string, at [3]int, every f
 		h.look = homecheck.Beside(s.landOf(h.owner), at)
 	}
 	if h.look != nil {
-		h.look.Work(at, homeWork)
+		work := homeWork
+		if !h.ok {
+			work = homeSoon
+		}
+		h.look.Work(at, work)
 		if h.look.Rounds() > 0 {
 			h.found, h.ok, h.look, h.next = h.look.Found(), true, nil, s.now+every
 		}

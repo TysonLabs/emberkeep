@@ -348,8 +348,8 @@ var standShows = []standShow{
 var standSteps = [3][2]float64{{0, 29.0 / world.Voxels}, {-1.2, 19.0 / world.Voxels}, {1.2, 19.0 / world.Voxels}}
 
 const (
-	standSeek = 20  // blocks round the keeper in which stands are looked for
-	standHigh = 10  // and up and down
+	standSeek = 16  // blocks round the keeper in which stands are looked for
+	standHigh = 8   // and up and down
 	standLook = 2.0 // every so many seconds
 )
 

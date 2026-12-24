@@ -35,7 +35,7 @@ const (
 	tileWindows = 192
 	tileFlowers = 96
 	tileThings  = 64
-	freshCost   = 400 // what a column costs that nobody asked the land of yet
+	freshCost   = 80 // what a column costs that nobody asked the land of yet
 )
 
 // scan looks at the columns of a tile. What was known of it stays until all of

@@ -34,26 +34,39 @@ func (s *Server) sampleHomes(who int, q *quest.Quest, n int) (at [3]int) {
 // sampleSite finds a place of so many blocks each way on a keeper's land, far
 // apart for each kind, and the height of a floor on it.
 func (s *Server) sampleSite(who int, turn float64, wide, deep int) (x, y, z int, ok bool) {
+	key := [3]int{who, int(turn * 10), wide}
+	if at, was := s.samples[key]; was {
+		return at[0], at[1], at[2], true
+	}
 	h := s.hearthOf(&player{number: who})
 	best := math.MaxInt
 	for far := 26.0; far <= 50; far += 4 {
-		for k := range 9 {
-			a := turn + float64((k+1)/2)*0.12*float64(1-2*(k%2))
+		for k := range 41 {
+			a := turn + float64((k+1)/2)*0.15*float64(1-2*(k%2))
 			bx, bz := int(h[0]+far*math.Cos(a))-wide/2, int(h[2]+far*math.Sin(a))-deep/2
 			low, high, fine := math.MaxInt, 0, true
 			for dx := range wide {
 				for dz := range deep {
 					g := s.land.Ground(bx+dx, bz+dz)
 					low, high = min(low, g), max(high, g)
+					b := s.world.At(bx+dx, g+1, bz+dz)
+					fine = fine && !b.Liquid() && !b.Solid()
 				}
 			}
 			for _, c := range [...][2]int{{0, 0}, {wide - 1, 0}, {0, deep - 1}, {wide - 1, deep - 1}, {wide / 2, deep / 2}, {wide / 2, 0}, {wide / 2, deep - 1}} {
 				fine = fine && s.land.MayEdit(who, bx+c[0], high, bz+c[1])
 			}
-			if fine && high-low < best {
-				best, x, y, z, ok = high-low, bx, high, bz, true
+			// Flat ground, and the way it was asked for.
+			if cost := (high-low)*4 + k; fine && cost < best {
+				best, x, y, z, ok = cost, bx, high, bz, true
 			}
 		}
+	}
+	if ok {
+		if s.samples == nil {
+			s.samples = map[[3]int][3]int{}
+		}
+		s.samples[key] = [3]int{x, y, z}
 	}
 	return x, y, z, ok
 }
