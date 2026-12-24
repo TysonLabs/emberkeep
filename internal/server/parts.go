@@ -89,6 +89,7 @@ type sweep struct {
 	also        func(*thing, float64) // what a mix does to each it hits and does not beat (#484), or nil
 	cast        castKey               // the use of a skill it is of, with skill
 	shown       int                   // its Spot
+	mix         string                // the mix that made it, or ""
 	grown       *growing              // what a mix made of it (#469: mixes_later.go), or nil
 }
 
@@ -341,7 +342,7 @@ func (s *Server) endSpot(g *spot) {
 // The whole ground it will pass is told at its start, as a Spot with
 // Patch and Thick.
 func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) *sweep {
-	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
+	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}, mix: s.mixes.now}
 	area := combat.Area{Form: combat.Ring, At: at, Inner: w.From, Radius: w.To}
 	if !w.Ring() {
 		sin, cos := math.Sincos(yaw)

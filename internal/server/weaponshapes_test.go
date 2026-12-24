@@ -138,7 +138,9 @@ func TestAHitStopsACreature(t *testing.T) {
 	} {
 		r := playPart(t, fields)
 		r.windUp(r.foe, creature.MudLob, r.ann)
-		r.foe.brain.attack.WindUp = 9 // long enough for each to come first
+		slow := *r.foe.brain.attack // a copy: the attack itself is every test's
+		slow.WindUp = 9             // long enough for each to come first
+		r.foe.brain.attack = &slow
 		r.use(1, r.foe.pos)
 		pass(r.Server, 0.55)
 		if hurtBy(r.foe) == 0 || r.now >= r.foe.parts.stopUntil || r.foe.brain.attack != nil || r.pace(r.foe) != 0 {

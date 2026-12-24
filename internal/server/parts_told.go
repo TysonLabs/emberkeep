@@ -268,6 +268,7 @@ func (s *Server) raised(o *solid, f progress.Type, n, look int) {
 // them: their haste and hiding, the shots they keep, their parries and the
 // stars of a shape not closed.
 func (s *Server) fallen(p *player) {
+	s.fallMixes(p) // a mix's travelling or ticking result ends with its keeper (#469)
 	k := p.parts
 	if s.now < k.hasteUntil {
 		s.status(p, proto.StatusHaste, 0, 0, 0)
