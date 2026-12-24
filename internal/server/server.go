@@ -692,6 +692,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.UseCharm:
 		s.useCharm(p, r)
 		return 0
+	case proto.CodexMet:
+		s.codexMet(p, r.Entry) // #483
+		return 0
 	case proto.PickTwist:
 		s.pickTwist(p, r)
 		return 0

@@ -33,9 +33,13 @@ const (
 	// FindSecret is a secret of the Keep found (#444): a hidden room walked
 	// into, or a key taken; the target is the room's or the key's id.
 	FindSecret = "find_secret"
+	// FindMix is a mix done and LearnEcho an Echo learned (#483, hints.go);
+	// the target is the entry's own id. Only the server finds these.
+	FindMix   = "find_mix"
+	LearnEcho = "learn_echo"
 )
 
-var unlocks = map[string]bool{Start: true, HoldWeapon: true, EnterPlace: true, HitEnemy: true, PlaceBlock: true, SeeSeason: true, FindSecret: true}
+var unlocks = map[string]bool{Start: true, HoldWeapon: true, EnterPlace: true, HitEnemy: true, PlaceBlock: true, SeeSeason: true, FindSecret: true, FindMix: true, LearnEcho: true}
 
 var idForm = regexp.MustCompile(`^[a-z0-9]+(_[a-z0-9]+)*$`)
 
@@ -74,6 +78,10 @@ type Entry struct {
 	LockedChips []string `json:"locked_chips,omitempty"`
 	SeeAlso     []string `json:"see_also,omitempty"`
 	Order       int      `json:"order,omitempty"`
+	// Mix is what goes into a mix, and Echo whose move an Echo copies
+	// (hints.go).
+	Mix  *Mix  `json:"mix,omitempty"`
+	Echo *Echo `json:"echo,omitempty"`
 
 	Category *Category `json:"-"`
 }
@@ -204,7 +212,7 @@ func (e *Entry) wrong() string {
 	case e.Unlock.Type != Start && e.Unlock.Target == "":
 		return "the unlock needs a target"
 	}
-	return ""
+	return e.wrongHint()
 }
 
 // missing gives an entry's first see_also that is not in the book, or "".

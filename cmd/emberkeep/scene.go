@@ -505,6 +505,7 @@ type scene struct {
 	keepChests []keepChestShown
 	keepChestT float64
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
+	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
 	ground     *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
@@ -723,6 +724,7 @@ func (s *scene) unload() {
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
 	s.small.unload()
+	s.hints.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws

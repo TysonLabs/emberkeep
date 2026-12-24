@@ -348,7 +348,7 @@ form 18 had, three records with a form of their own, and one for the world:
 | Record | Package | Holds |
 |---|---|---|
 | Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
-| Codex | `codex.Known` | Entries found, entries half seen (one skill of a mix), the best tries at Echoes (#483, #484, #486) |
+| Codex | `codex.Known` | Entries found, the skills seen that go into a mix, the best tries at Echoes (#483, #484, #486) |
 | Made looks | `madelook.Shelf` | Up to 20 looks, the one worn over each weapon type, boss marks (#487) |
 | Firsts (the world's) | `codex.Firsts` | Who found each mix and Echo first |
 
@@ -486,7 +486,9 @@ only that a talk is over.
 `Outfit` (but no made look); and it does the whole row for sounds. It tells
 all of the shared skill parts (#480) but `Shoved`, and the game shows them,
 but for `Holding` ([Weapon skills](skills.md), "What a game is told and
-shows"). Every other request, but `UseCharm` and `QuestKnowAll`, is read and
+shows"). It keeps a `CodexMet` and tells the whole row of the Codex
+([What is kept](codex.md#what-is-kept)), but the mixes and Echoes themselves are
+#484's and #486's. Every other request, but `UseCharm` and `QuestKnowAll`, is read and
 ignored until its issue is built, and the game sends and shows none of them
 yet.
 
