@@ -971,7 +971,7 @@ func (g *game) controlHelp() string {
 		if g.mode == building {
 			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 		}
-		return "Mouse turn   Left attack   1-8 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
 	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 }
@@ -2704,7 +2704,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			tools = "Left click break   Right click place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
 		}
 		if g.mode == fighting {
-			tools = "Left click attack   1-8 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   B build mode"
+			tools = "Left click attack   1-4 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   B build mode"
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"
