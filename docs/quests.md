@@ -107,9 +107,9 @@ may be there:
 
 ### Parts that are new in 2.4
 
-Quests 7 to 17 use these. A quest that needs one the engine does not do yet
-waits in `quest.Waiting` and the game does not offer it:
-[what is still to build](quests/needs-2.4.md). `questtool check` counts what a waiting
+Quests 7 to 17 use these, and the engine does them all:
+[what is still missing in each quest](quests/needs-2.4.md#what-is-left-by-quest). A new quest that
+needs something the engine lacks waits in `quest.Waiting`, and the game does not offer it. `questtool check` counts what a waiting
 quest lacks and stops nothing; `-waiting` shows it.
 
 | Where | Field | What it is |
@@ -538,7 +538,8 @@ sends only the messages a game sends. It finds its way by the gold marks, the
 things and the cast that the server tells it of. From the file it takes only a
 puzzle's answer. It plays each quest alone and as a party of four. In every
 step one keeper leaves the game and comes back. Then it checks that nothing
-was lost, that the quest never went back, and that each reward came once.
+was lost, that the quest never went back, that each reward came once, and that
+every talk of `says` `on` `count` was said.
 
 It does not prove everything. It walks through walls (that a place can be
 walked to is the checker's part), it sees no pictures, and it cannot say

@@ -154,7 +154,7 @@ func TestTheDirectorsNamesAreEvents(t *testing.T) {
 	for f := progress.Type(0); f < progress.Types; f++ {
 		for i := range combat.Of(f).Skills {
 			for _, w := range blowSounds(f, i+1, 0) {
-				if audio.Built().Events[w.event] == nil {
+				if audio.Built().Events[w.event] == nil && audio.Built().Events[w.event+"_1"] == nil { // or the first of a row (later)
 					t.Errorf("%s of %v: no event %s", combat.Of(f).Skills[i].ID, f, w.event)
 				}
 			}

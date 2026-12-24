@@ -68,7 +68,6 @@
     {"block": "iron", "from": [10, 25, 13], "to": [10, 28, 14]},
     {"block": "planks", "from": [14, 13, 8], "to": [14, 16, 10]},
     {"block": "planks", "from": [19, 1, 21], "to": [20, 4, 22]},
-    {"block": "planks", "from": [22, 1, 32], "to": [28, 1, 33]},
     {"block": "lantern", "from": [2, 1, 8], "to": [2, 1, 8]},
     {"block": "lantern", "from": [2, 1, 20], "to": [2, 1, 20]},
     {"block": "lantern", "from": [29, 1, 20], "to": [29, 1, 20]},

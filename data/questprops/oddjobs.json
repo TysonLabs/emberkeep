@@ -54,28 +54,28 @@
     "odd_book": {
       "word": "Pull",
       "here": [
-        {"piece": "quest_bookcase", "turn": 2},
-        {"piece": "quest_book_not_a_door", "at": [0, 24, -20], "turn": 2}
+        {"piece": "quest_bookcase", "turn": 3},
+        {"piece": "quest_book_not_a_door", "at": [20, 24, 0], "turn": 3}
       ],
       "done": [
-        {"piece": "quest_bookcase", "turn": 2}
+        {"piece": "quest_bookcase", "turn": 3}
       ]
     },
     "door_lever": {
       "word": "Pull",
       "here": [
-        {"piece": "quest_lever_round_up", "spot": 1, "turn": 2},
-        {"piece": "quest_lever_square_up", "spot": 2, "turn": 2},
-        {"piece": "quest_lever_pointed_up", "spot": 3, "turn": 2}
+        {"piece": "quest_lever_round_up", "spot": 1, "turn": 3},
+        {"piece": "quest_lever_square_up", "spot": 2},
+        {"piece": "quest_lever_pointed_up", "spot": 3, "turn": 1}
       ],
       "done": [
-        {"piece": "quest_lever_round_down", "spot": 1, "turn": 2},
-        {"piece": "quest_lever_square_down", "spot": 2, "turn": 2},
-        {"piece": "quest_lever_pointed_down", "spot": 3, "turn": 2}
+        {"piece": "quest_lever_round_down", "spot": 1, "turn": 3},
+        {"piece": "quest_lever_square_down", "spot": 2},
+        {"piece": "quest_lever_pointed_down", "spot": 3, "turn": 1}
       ]
     },
     "lampshade": {"scenery": true, "here": [{"piece": "quest_lampshade", "until": "boo"}, {"piece": "quest_lampshade_peek", "from": "boo"}]},
-    "wardrobe": {"word": "Open", "here": [{"piece": "quest_wardrobe_shut", "turn": 2}], "done": [{"piece": "quest_wardrobe_open", "turn": 2}]},
+    "wardrobe": {"word": "Open", "here": [{"piece": "quest_wardrobe_shut"}], "done": [{"piece": "quest_wardrobe_open"}]},
     "teapot": {"scenery": true, "here": [{"piece": "quest_table_three"}, {"piece": "quest_teapot", "at": [0, 30, 0]}]},
     "rent_jar": {"scenery": true, "here": [{"piece": "quest_coin_jar"}]},
     "carrot": {

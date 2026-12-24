@@ -1,8 +1,7 @@
 # The Household Wakes: quests 7 to 11 as data
 
 The five giants' quests of #470, from their [scripts](scripts/00-read-me-first.md) to the format of [Quests](../quests.md).
-**The game does not offer them yet** (`quest.Waiting`): [what the engine must still learn](needs-2.4.md) has every point that was
-listed here, by who builds it. This page is for how the files were made.
+The game offers them all. [What is left](needs-2.4.md#what-is-left-by-quest) says what is still missing in each. This page is for how the files were made.
 
 | Quest | File | Needs |
 |---|---|---|

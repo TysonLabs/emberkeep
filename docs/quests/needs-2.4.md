@@ -1,7 +1,8 @@
 # What the engine must still learn for quests 7 to 17
 
-For the three workers of 2.4. The quests are written ([scripts](scripts/00-read-me-first.md)) and wait in `quest.Waiting`
-(`internal/quest/waiting.go`). Start one all the same with `go run ./cmd/emberkeep -quest one_boot -quest-step 4`.
+**All eleven are in the game.** `quest.Waiting` (`internal/quest/waiting.go`) is empty, and the robots of `internal/questbot` play each
+of them to its end, alone and as four. What is still missing, by quest, is [at the end](#what-is-left-by-quest). The rest of this page is
+how the three workers of 2.4 shared the work ([scripts](scripts/00-read-me-first.md)). Start a quest at any step with `go run ./cmd/emberkeep -quest one_boot -quest-step 4`.
 
 **The rules between A, B and C**
 
@@ -50,9 +51,6 @@ Left to A and C, as it is in their files:
 
 | What | Whose | Quests |
 |---|---|---|
-| The onion and the smallest sproutling walk, with the rest of their families | A (`people`) | 13, 14 |
-| The three doors that the levers open: only the levers are props. The portraits, doors, levers, wardrobe and bookcase have their backs to the south wall: they look north | C (`doors`, the scene) | 12 |
-| The ray lamp stands 4 blocks west of the first mirror, and the stars look north to the mirrors | C (the scene) | 16 |
 | The friends' own drum squares: a press counts for the party, and each could have one | C (`own`) | 9 |
 
 ## C. Scenes, fights, order and rewards
@@ -63,5 +61,26 @@ Left to A and C, as it is in their files:
 |---|---|---|
 | A first weapon with a mark of its quest (*looks only*) | | 8, 9, 11, 14 |
 | The house bell and the star map stand by the hearth. To carry them into one's own house they must become things to build with | `opens` | 11, 16 |
-| Until the giant teapot has its look (B), the family stands in the yard without it | `opens` | 14 |
 | The wind on the Causeway rustles and its word is on the screen: no voice says "Psst" yet | `opens` | 17 |
+
+## What is left, by quest
+
+No robot stops in any quest. Robots walk through walls, see no pictures and hear nothing, so all of this wants eyes, ears or play.
+
+| Quest | Left |
+|---|---|
+| 7. Slightly Overdue | Nothing known |
+| 8. Hit It Until It's a Spoon | The first weapon has no mark of its quest (*looks only*) |
+| 9. Nobody Said Stop | The marchers do not bow and roll over; a press on a drum square counts for the party, not for each friend; the gold square is the look of the gold hearth cushion, made larger; the first weapon has no mark |
+| 10. Hide and Seek Champion | Nothing known |
+| 11. The Bell That Forgot Its Song | The house bell stands by the hearth and cannot be carried into one's own house; the first weapon has no mark. The Spire's bell is mute in a world until somebody gives its song back |
+| 12. The House That Went Boo | A lever opens its door and does not shut the one to its left, as the script wants |
+| 13. Soup of the Century | A sneeze does nothing to a creature that stands near; the script wants it knocked over |
+| 14. One Boot | Friends do not see the giant boot that another one wears hop; the first weapon has no mark |
+| 15. The Last Brick | Nothing known |
+| 16. Somebody Moved the Moon | The star map stands by the hearth and cannot be carried into one's own house |
+| 17. The Statue Who Blinked | The wind rustles as leaves do, and its "Psst" is on the screen only |
+
+In all of them: the ghost, the burglar, the lamplighter, the onion and the guardians have no voice, which needs the owner's ear
+([Spoken lines](../speech.md)); nobody has listened to the `far.` sounds; and nobody has played the quests by hand, so the guesses of how
+long they take are the robots'.

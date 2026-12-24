@@ -3,12 +3,14 @@ package main
 import (
 	"bytes"
 	"image/jpeg"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/hints"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -34,6 +36,8 @@ func TestEveryHintCanBeDrawn(t *testing.T) {
 			t.Errorf("%s: %v", f.Name(), err)
 		}
 	}
+	icons := laterIcons() // the later weapons', and the first four's (icons.go)
+	maps.Copy(icons, iconArt)
 	n := 0
 	for _, c := range codexBook.Categories {
 		for _, e := range c.Entries {
@@ -41,7 +45,7 @@ func TestEveryHintCanBeDrawn(t *testing.T) {
 			case e.Mix != nil:
 				n++
 				for _, h := range []codex.Half{e.Mix.First, e.Mix.Second} {
-					if iconArt[hints.Skill(h).Name] == nil {
+					if icons[hints.Skill(h).Name] == nil {
 						t.Errorf("%s: no picture of %s", e.ID, hints.Skill(h).Name)
 					}
 				}
@@ -60,8 +64,8 @@ func TestEveryHintCanBeDrawn(t *testing.T) {
 			}
 		}
 	}
-	if n != 20 {
-		t.Errorf("%d hints in the game, want 10 mixes and 10 Echoes", n)
+	if want := len(combat.BuiltMixes()) + 10; n != want {
+		t.Errorf("%d hints in the game, want the mixes and 10 Echoes: %d", n, want)
 	}
 }
 
