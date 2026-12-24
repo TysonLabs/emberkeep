@@ -4,8 +4,13 @@ package quest
 
 // wakes gives who a step wakes as it is done, or "".
 func (s *Step) wakes() string {
-	if s.Use != nil {
+	if s.Use != nil && s.Use.Wakes != "" {
 		return s.Use.Wakes
+	}
+	for _, p := range s.People {
+		if p.Wakes {
+			return p.Who // not by their brazier: they were somewhere else
+		}
 	}
 	return ""
 }
@@ -37,9 +42,15 @@ func (j Journal) Awake(q *Quest, i int) Journal {
 func (b *Book) ColdOf(who string) (*Quest, Prop, bool) {
 	for _, q := range b.Quests {
 		for i := range q.Steps {
-			if who != "" && q.Steps[i].wakes() == who {
-				p, ok := q.Prop(q.Steps[i].Use.Prop)
-				return q, p, ok
+			if who == "" || q.Steps[i].wakes() != who {
+				continue
+			}
+			// The brazier may have been lit in vain, some steps before.
+			for ; i >= 0; i-- {
+				if u := q.Steps[i].Use; u != nil {
+					p, ok := q.Prop(u.Prop)
+					return q, p, ok
+				}
 			}
 		}
 	}

@@ -143,11 +143,13 @@ func (s *Server) endTalk(p *player, r proto.TalkAct) {
 	did := quest.Did{What: quest.DidTalk, Talk: t.talk}
 	then := ""
 	if r.Act == proto.TalkAnswer {
-		i := slices.IndexFunc(talk.Choices, func(c quest.Choice) bool { return c.ID == r.Choice })
+		choices := talk.Offered(p.journal)
+		i := slices.IndexFunc(choices, func(c quest.Choice) bool { return c.ID == r.Choice })
 		if i < 0 {
-			return // no such answer: the talk stays open
+			return // no such answer, or not for them: the talk stays open
 		}
-		did.Choice, then = r.Choice, talk.Choices[i].Then
+		did.Choice, then = r.Choice, choices[i].Then
+		s.tellAnswer(p, q.ID, t.talk, r.Choice)
 	}
 	p.q.talks = p.q.talks[1:]
 	if _, ok := q.Talk(then); ok {

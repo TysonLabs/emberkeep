@@ -152,6 +152,7 @@ func (q *Quest) checkTalk(f *faults, at string, t Talk) {
 			f.id(at+".picture", l.Picture)
 		}
 	}
+	t.checkOffered(f, at)
 	if len(t.Choices) == 1 || len(t.Choices) > MaxChoices {
 		f.bad(at+".choices", "%d, and a talk has none, or 2 to %d", len(t.Choices), MaxChoices)
 	}

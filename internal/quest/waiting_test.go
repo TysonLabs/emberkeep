@@ -103,7 +103,7 @@ func TestWhatIsSaidInTheMiddle(t *testing.T) {
 	}{{1, "no"}, {2, "helmet"}, {3, "half"}, {3, ""}, {1, ""}} {
 		d := Did{What: DidUse, Prop: "house", Spot: c.spot}
 		n, out := s.Do(e, d, false)
-		if got := s.SaysAt(d, n.Count, out); got != c.want {
+		if got := s.SaysAt(d, e.Count, n.Count, out); got != c.want {
 			t.Errorf("house %d after %v: %q is said, not %q", c.spot, e.Marks, got, c.want)
 		}
 		e = n

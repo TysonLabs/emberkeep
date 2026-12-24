@@ -26,6 +26,9 @@ type Member struct {
 	// Voice is their voice, by its id in tools/speech; left out until they
 	// have one.
 	Voice string `json:"voice,omitempty"`
+	// Carved says that their body is there already, in the Keep's own stone
+	// or on a prop: nobody is drawn for them, they talk from their place.
+	Carved bool `json:"carved,omitempty"`
 	// Seat is their seat in the Great Hall, from 1; 0 for none.
 	Seat int `json:"seat"`
 }

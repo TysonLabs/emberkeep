@@ -266,8 +266,8 @@ func (k *keeper) talkOn() {
 			continue
 		}
 		act := proto.TalkAct{Act: proto.TalkEnd, Who: o.Who, Quest: o.Quest, Talk: o.Talk}
-		if n := len(t.Choices); n > 0 {
-			act.Act, act.Choice = proto.TalkAnswer, t.Choices[(k.p.Answer%n+n)%n].ID
+		if c := t.Offered(k.journal); len(c) > 0 {
+			act.Act, act.Choice = proto.TalkAnswer, c[(k.p.Answer%len(c)+len(c))%len(c)].ID
 		}
 		k.handle(act)
 	}

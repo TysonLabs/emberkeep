@@ -167,6 +167,9 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 		case p.q.walk != nil && p.q.walk.key == v.key() && p.q.walk.who == who:
 			return castPlace{in: p.q.walk.in, pos: p.q.walk.pos, yaw: p.q.walk.yaw}, true
 		}
+		if c, ok, is := s.personAt(p, v, who, find); is {
+			return c, ok
+		}
 	}
 	if c := p.q.scene; c != nil {
 		for _, m := range c.stage.Cast {

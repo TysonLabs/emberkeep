@@ -1,0 +1,490 @@
+{
+ "$schema_version": 1,
+ "note": "Every kind of person a step has (docs/quests.md, People): for the tests of the server and of the robot player.",
+ "id": "people_day",
+ "name": "A Day with People",
+ "chapter": "odd_jobs",
+ "order": 9,
+ "giver": "gardener",
+ "icon": "talk",
+ "needs": {},
+ "props": [
+  {
+   "id": "card",
+   "name": "the card",
+   "model": "note",
+   "spots": [
+    {
+     "place": {
+      "in": "hearth",
+      "at": [
+       5,
+       0,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "duck",
+   "name": "a duck",
+   "model": "duck",
+   "spots": [
+    {
+     "place": {
+      "in": "hearth",
+      "at": [
+       -5,
+       0,
+       5
+      ]
+     }
+    },
+    {
+     "place": {
+      "in": "hearth",
+      "at": [
+       -6,
+       0,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cup",
+   "name": "the cup",
+   "model": "cup",
+   "spots": [
+    {
+     "place": {
+      "in": "hearth",
+      "at": [
+       4,
+       0,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hat",
+   "name": "the hat",
+   "model": "hat",
+   "spots": [
+    {
+     "place": {
+      "in": "hearth",
+      "at": [
+       6,
+       0,
+       -6
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "talks": [
+  {
+   "id": "hello",
+   "lines": [
+    {
+     "who": "gardener",
+     "text": "Hello."
+    },
+    {
+     "who": "gardener",
+     "text": "Listen.",
+     "wait": 1.5,
+     "cue": "interface.click",
+     "picture": "talk"
+    }
+   ],
+   "choices": [
+    {
+     "id": "yes",
+     "text": "Yes."
+    },
+    {
+     "id": "no",
+     "text": "No."
+    },
+    {
+     "id": "book",
+     "text": "I know a book.",
+     "then": "book",
+     "if": "late_book"
+    }
+   ]
+  },
+  {
+   "id": "book",
+   "lines": [
+    {
+     "who": "gardener",
+     "text": "So do I."
+    }
+   ]
+  },
+  {
+   "id": "to_gardener",
+   "lines": [
+    {
+     "who": "gardener",
+     "text": "A card, for me?"
+    }
+   ]
+  },
+  {
+   "id": "to_cook",
+   "lines": [
+    {
+     "who": "cook",
+     "text": "I am asleep."
+    }
+   ]
+  },
+  {
+   "id": "to_keeper",
+   "lines": [
+    {
+     "who": "old_keeper",
+     "text": "Mm."
+    }
+   ]
+  },
+  {
+   "id": "nearly",
+   "lines": [
+    {
+     "who": "pip",
+     "text": "Nearly!"
+    }
+   ]
+  },
+  {
+   "id": "not_there",
+   "lines": [
+    {
+     "who": "pip",
+     "text": "That is no place for it."
+    }
+   ]
+  },
+  {
+   "id": "found_you",
+   "lines": [
+    {
+     "who": "burglar",
+     "text": "Found you."
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "p_talk",
+   "kind": "talk",
+   "objective": "Talk to the Gardener.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "people": [
+    {
+     "who": "gardener",
+     "at": {
+      "in": "hearth",
+      "at": [
+       11,
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "look": [
+    {
+     "in": "hearth",
+     "at": [
+      11,
+      0,
+      0
+     ]
+    }
+   ],
+   "talk": {
+    "who": "gardener",
+    "talk": "hello"
+   }
+  },
+  {
+   "id": "p_round",
+   "kind": "carry",
+   "objective": "Take the card round.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "people": [
+    {
+     "who": "gardener",
+     "at": {
+      "in": "hearth",
+      "at": [
+       14,
+       0,
+       4
+      ]
+     }
+    },
+    {
+     "who": "old_keeper",
+     "at": {
+      "in": "hearth",
+      "at": [
+       -14,
+       0,
+       4
+      ]
+     }
+    }
+   ],
+   "says": [
+    {
+     "talk": "to_gardener",
+     "on": "given",
+     "who": "gardener"
+    },
+    {
+     "talk": "to_cook",
+     "on": "given",
+     "who": "cook"
+    },
+    {
+     "talk": "to_keeper",
+     "on": "given",
+     "who": "old_keeper"
+    }
+   ],
+   "carry": {
+    "prop": "card",
+    "count": 1,
+    "to": {
+     "near": "pip"
+    },
+    "round": [
+     "cook",
+     "gardener",
+     "old_keeper"
+    ]
+   }
+  },
+  {
+   "id": "p_walk",
+   "kind": "follow",
+   "objective": "Walk with all three.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "follow": {
+    "who": "pip",
+    "path": [
+     {
+      "in": "hearth",
+      "at": [
+       0,
+       0,
+       8
+      ]
+     },
+     {
+      "in": "hearth",
+      "at": [
+       10,
+       0,
+       10
+      ]
+     }
+    ],
+    "also": [
+     "gardener",
+     "burglar"
+    ]
+   }
+  },
+  {
+   "id": "p_parade",
+   "kind": "go",
+   "objective": "Lead them all.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "people": [
+    {
+     "who": "gardener",
+     "follows": true
+    },
+    {
+     "prop": "duck",
+     "follows": true
+    }
+   ],
+   "go": {
+    "to": {
+     "in": "hearth",
+     "at": [
+      -12,
+      0,
+      -12
+     ]
+    }
+   }
+  },
+  {
+   "id": "p_chase",
+   "kind": "chase",
+   "objective": "Catch the burglar.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "says": [
+    {
+     "talk": "nearly",
+     "on": "count",
+     "n": 1
+    }
+   ],
+   "chase": {
+    "who": "burglar",
+    "path": [
+     {
+      "in": "hearth",
+      "at": [
+       8,
+       0,
+       8
+      ]
+     },
+     {
+      "in": "hearth",
+      "at": [
+       -8,
+       0,
+       8
+      ]
+     }
+    ],
+    "catches": 2
+   }
+  },
+  {
+   "id": "p_hide",
+   "kind": "go",
+   "objective": "Hide somewhere.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "people": [
+    {
+     "who": "burglar",
+     "at": {
+      "in": "hearth",
+      "at": [
+       12,
+       0,
+       0
+      ]
+     },
+     "finds": true
+    }
+   ],
+   "after": "found_you",
+   "go": {
+    "to": {
+     "in": "hearth",
+     "at": [
+      -14,
+      0,
+      0
+     ],
+     "within": 2
+    }
+   }
+  },
+  {
+   "id": "p_match",
+   "kind": "match",
+   "objective": "Put both things right.",
+   "icon": "talk",
+   "hints": {
+    "nudge": "Go on.",
+    "show": "Right there."
+   },
+   "people": [
+    {
+     "who": "gardener",
+     "gone": true
+    }
+   ],
+   "says": [
+    {
+     "talk": "not_there",
+     "on": "wrong"
+    }
+   ],
+   "match": {
+    "pairs": [
+     {
+      "prop": "cup",
+      "to": {
+       "in": "hearth",
+       "at": [
+        -6,
+        0,
+        -9
+       ],
+       "within": 1.5
+      }
+     },
+     {
+      "prop": "hat",
+      "to": {
+       "in": "hearth",
+       "at": [
+        -11,
+        0,
+        -9
+       ],
+       "within": 1.5
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "rewards": {
+  "xp": 10
+ },
+ "memories": [
+  {
+   "id": "a_day",
+   "name": "A Day",
+   "text": "There were people in it."
+  }
+ ]
+}

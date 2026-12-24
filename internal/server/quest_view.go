@@ -90,14 +90,20 @@ func (s *Server) tellCast(p *player) {
 			e.Awake = m.ID == firstAwake || m.Seat == 0 || slices.Contains(p.journal.Met, m.ID)
 			if !e.Awake {
 				// They are asleep in the brazier that wakes them.
-				if q, pr, ok := s.questBook().ColdOf(m.ID); ok && len(pr.Spots) > 0 && p.in == proto.Land {
+				q, pr, ok := s.questBook().ColdOf(m.ID)
+				if ok && len(pr.Spots) > 0 && p.in == proto.Land {
 					if at, ok := s.questPlace(p, q, "", pr.Spots[0].Place); ok && at.in == p.in {
 						e.Pos = at.at
 					}
+				} else if !ok && p.in == proto.Land && m.Place != nil && !s.wanted(p, m.ID) {
+					e = proto.CastAt{Who: m.ID} // no quest that wakes them is there yet
 				}
 			}
 			if e.Awake && isNear(p.pos, c.pos, castSees) {
 				e.Sees = p.number
+			}
+			if clip := s.clipOf(p, m.ID); clip != "" && e.Awake && e.Clip == "" {
+				e.Clip = clip
 			}
 		}
 		was, told := p.q.cast[m.ID]
@@ -156,7 +162,7 @@ func (s *Server) marker(p *player) proto.QuestMarker {
 	// in hand.
 	things := func(prop string) {
 		if h := p.q.hand; h != nil && h.quest == v.q.ID {
-			if use, to := uses(v.s, h.prop); use == propBrought {
+			if use, to := s.bringTo(v, h.prop); use == propBrought {
 				if len(m.Marks) == 0 {
 					place(to)
 				}

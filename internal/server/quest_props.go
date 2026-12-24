@@ -73,6 +73,10 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 	var out []proto.QuestProp
 	for i := range v.q.Props {
 		pr := &v.q.Props[i]
+		if moved, is := s.peopleProps(p, v, pr); is {
+			out = append(out, moved...)
+			continue
+		}
 		// The step that says how it is: this one, else the last before it
 		// that did something with it.
 		k, use, to := -1, propIdle, quest.Place{}
@@ -272,8 +276,9 @@ func (s *Server) putDown(p *player, v questView) bool {
 		for _, m := range v.s.Match.Pairs {
 			at, ok := s.questPlace(p, v.q, v.q.SceneOf(v.i), m.To)
 			if ok && at.in == p.in && isNear(p.pos, at.at, at.reach) {
+				h := p.q.hand
 				p.q.hand = nil
-				p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestAgain, Quest: v.q.ID, Step: v.s.ID, Count: v.e.Count, Of: v.s.Of(), At: s.now})
+				s.wrongOne(p, v, quest.Did{What: quest.DidBring, Prop: h.prop, Spot: h.spot})
 				return true
 			}
 		}
@@ -288,8 +293,14 @@ func (s *Server) deliver(p *player, v questView) bool {
 	if h == nil || h.quest != v.q.ID {
 		return false
 	}
-	use, to := uses(v.s, h.prop)
-	if use != propBrought || !s.isAt(p, v, to) {
+	use, to := s.bringTo(v, h.prop)
+	if use != propBrought {
+		return false
+	}
+	if on, given := s.giveRound(p, v, to); on {
+		return given || len(p.q.talks) > 0 // it stays in hand while one of them speaks
+	}
+	if !s.isAt(p, v, to) {
 		return false
 	}
 	p.q.hand = nil

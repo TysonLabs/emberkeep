@@ -81,6 +81,10 @@ func (s *Server) walkWith(p *player, v questView, dt float64) {
 		// The path goes on in another world: they are there already.
 		w.in, w.pos = at.in, at.at
 	}
+	if ok && p.q.helped && p.in == w.in && flat(p.pos, w.pos) > walkWait {
+		w.goTo(p.pos, walkSpeed*dt) // the answer was shown: they come and fetch the keeper
+		return
+	}
 	if ok && (p.in != w.in || flat(p.pos, w.pos) > walkWait) {
 		return // they wait
 	}
