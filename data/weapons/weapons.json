@@ -1,6 +1,6 @@
 {
   "$schema_version": 2,
-  "note": "The four starter weapon families (#321, #371), the Sword & Shield first. Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it (and slows them to slow of their speed), or gives heal and a ward to friends inside it (never both, rule 9). A guard is a raised shield: for seconds, hits from within arc_deg of the way the keeper faces take share of their harm. taunt_s makes the creatures an around hit reaches pick the user; knock_blocks pushes the creatures a hit reaches away; a shot's pin_s stops the enemy it hits walking, and its burst makes it burst on its first enemy, a block or its range's end, hitting every enemy in the circle there. A move dashes the body blocks forward (back) over seconds, stopping at walls and drops; a dash forward hits the strip along its path. A spot's revive gets downed friends inside up before its heal. twists are the two changes a keeper picks from at each of twist_levels in progress.json, both to one skill, and masteries what mastery_level offers (#477): change holds the fields of the skill that change (an object field by field; null takes a field away), and the changed skill is checked as every skill is. A mastery's with is its change in place of change over the Twist named. One with no change is not built yet: the game shows it as coming soon, and nobody can pick it.",
+  "note": "The four starter weapon families (#321, #371), the Sword & Shield first. Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it (and slows them to slow of their speed), or gives heal and a ward to friends inside it (never both, rule 9). A guard is a raised shield: for seconds, hits from within arc_deg of the way the keeper faces take share of their harm. taunt_s makes the creatures an around hit reaches pick the user; knock_blocks pushes the creatures a hit reaches away; a shot's pin_s stops the enemy it hits walking, and its burst makes it burst on its first enemy, a block or its range's end, hitting every enemy in the circle there. A move dashes the body blocks forward (back) over seconds, stopping at walls and drops; a dash forward hits the strip along its path. A spot's revive gets downed friends inside up before its heal. twists are the two changes a keeper picks from at each of twist_levels in progress.json, both to one skill, and masteries what mastery_level offers (#477): change holds the fields of the skill that change (an object field by field; null takes a field away), and the changed skill is checked as every skill is. A mastery's with is its change in place of change over the Twist named. #481's fields: size is a blow's own rectangle in place of its clip's; after a second blow past the first, delay_s later; edge a wall at the far end of a blow's ground, with sides_blocks down each side; an around's turns and every_s make it hit again round where its user is; a guard's shelter shares it with the friends close behind; a move back's trap is a parcel that holds the first enemy to touch it, and its ready_s how long the next drawn shot needs no draw; a shot's bounces is how many walls it goes on off, and its trail a road that speeds friends up. One with no change is not built yet: the game shows it as coming soon, and nobody can pick it.",
   "weapons": [
     {
       "id": "sword_shield",
@@ -66,13 +66,16 @@
       "twists": [
         [
           {"id": "aftershock", "skill": "shield_slam", "name": "Aftershock",
-          "line": "A second slam lands right after the first!"},
+          "line": "A second slam lands right after the first!",
+            "change": {"after": {"harm": 12, "length_blocks": 3, "width_blocks": 3, "delay_s": 0.5}}},
           {"id": "low_wall", "skill": "shield_slam", "name": "Low Wall",
-          "line": "The slam leaves a little wall enemies cannot cross!"}
+          "line": "The slam leaves a little wall enemies cannot cross!",
+            "change": {"edge": {"width_blocks": 5, "depth_blocks": 1, "height_blocks": 1, "seconds": 3}}}
         ],
         [
           {"id": "umbrella", "skill": "raise_shield", "name": "Umbrella",
-          "line": "Friends close behind you are safe too!"},
+          "line": "Friends close behind you are safe too!",
+            "change": {"guard": {"seconds": 3, "shelter": {"most": 2, "radius_blocks": 3}}}},
           {"id": "boing", "skill": "raise_shield", "name": "Boing",
           "line": "Thrown things bounce back at whoever threw them!",
           "change": {"guard": {"shots": {"does": "turn", "harm": 12}}}}
@@ -80,22 +83,24 @@
         [
           {"id": "come_here", "skill": "shield_bang", "name": "Come Here",
           "line": "The bang pulls enemies in close to you!",
-          "change": {"pull_to_blocks": 2}},
+          "change": {"pull_to_blocks": 3}},
           {"id": "hurrah", "skill": "shield_bang", "name": "Hurrah",
           "line": "Friends near you run faster!",
-          "change": {"haste": {"share": 1.3, "seconds": 4}}}
+          "change": {"haste": {"share": 1.4, "seconds": 6}}}
         ],
         [
           {"id": "spinning_top", "skill": "spin_slash", "name": "Spinning Top",
-          "line": "Walk about while you spin three times!"},
+          "line": "Walk about while you spin three times!",
+            "change": {"around": {"radius_blocks": 3.5, "turns": 3, "every_s": 0.3}, "harm": 10}},
           {"id": "giant_swing", "skill": "spin_slash", "name": "Giant Swing",
           "line": "One great big swing that reaches much further!",
-          "change": {"around": {"radius_blocks": 6}, "harm": 26}}
+          "change": {"around": {"radius_blocks": 6}, "harm": 24}}
         ]
       ],
       "masteries": [
         {"id": "the_whole_keep", "skill": "shield_slam", "name": "The Whole Keep",
-          "line": "A giant slam that leaves castle walls standing!"}
+          "line": "A giant slam that leaves castle walls standing!",
+            "change": {"harm": 40, "size": {"length_blocks": 8, "width_blocks": 5}, "edge": {"width_blocks": 5, "depth_blocks": 0.5, "height_blocks": 1.5, "seconds": 3, "sides_blocks": 5, "shots": "enemy"}}}
       ]
     },
     {
@@ -171,10 +176,11 @@
         ],
         [
           {"id": "parting_gift", "skill": "leap_back", "name": "Parting Gift",
-          "line": "Leave a parcel that holds the first enemy to touch it!"},
+          "line": "Leave a parcel that holds the first enemy to touch it!",
+            "change": {"move": {"trap": {"pin_s": 1.5, "radius_blocks": 1, "seconds": 8}}}},
           {"id": "eagle_hop", "skill": "leap_back", "name": "Eagle Hop",
-          "line": "Leap back and high up into the air!",
-          "change": {"move": {"up_blocks": 3}}}
+          "line": "Leap back up high, and your next arrow is ready!",
+          "change": {"move": {"up_blocks": 3, "ready_s": 6}}}
         ],
         [
           {"id": "boomerangs", "skill": "triple_shot", "name": "Boomerangs",
@@ -182,13 +188,15 @@
           "change": {"shot": {"returns": true}}},
           {"id": "fan_of_five", "skill": "triple_shot", "name": "Fan of Five",
           "line": "Five arrows at once, spread out wide!",
-          "change": {"harm": 6, "shot": {"count": 5, "spread_deg": 14}}}
+          "change": {"harm": 8, "shot": {"count": 5, "spread_deg": 14}}}
         ],
         [
           {"id": "ricochet", "skill": "piercing_arrow", "name": "Ricochet",
-          "line": "The arrow bounces off a wall!"},
+          "line": "The arrow bounces off a wall!",
+            "change": {"shot": {"bounces": 1}}},
           {"id": "light_path", "skill": "piercing_arrow", "name": "Light Path",
-          "line": "The arrow leaves a road that makes friends run faster!"}
+          "line": "The arrow leaves a road that makes friends run faster!",
+            "change": {"shot": {"trail": {"width_blocks": 2, "seconds": 4, "haste": {"share": 1.3, "seconds": 1}}}}}
         ]
       ],
       "masteries": [

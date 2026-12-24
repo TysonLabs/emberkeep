@@ -67,7 +67,7 @@ are in "Codex" in docs/ui.md.
 | `unlock.type` | `target` | Found when |
 |---|---|---|
 | `start` | none | The game starts |
-| `hold_weapon` | the weapon: `sword_and_shield` | The player holds it (every game starts holding the sword and shield) |
+| `hold_weapon` | the weapon: `sword_and_shield`, `bow`, `fire_staff` or `ember_censer` | The player holds it (every game starts holding the sword and shield). It finds the entry of its Twists too |
 | `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough for the "Tab Guide" prompt) |
 | `hit_enemy` | `dummy` | The player's own blow lands on it |
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
@@ -95,7 +95,9 @@ skill, the name and the choice screen's own sentence
 is nothing to write in the entry. The page is one whose `id` and `unlock`
 target are the weapon's id there: `fire_staff` and `ember_censer`. Holding the
 weapon finds it. An entry with `skills` of its own has no room for them and
-shows none: the Sword & Shield's, for now. The Bow has no entry yet.
+shows none. That is so for the Sword & Shield and the Bow, whose Twists have
+entries of their own (#481): `twists_of_the_sword` and `twists_of_the_bow`.
+Their text is written in the entry, so change it when a Twist changes.
 
 ## Found entries are not saved yet
 

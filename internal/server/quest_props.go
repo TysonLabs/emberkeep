@@ -415,7 +415,7 @@ func (s *Server) questStrike(p *player, b blow) {
 		on = in(combat.Area{Form: combat.Strip, At: b.from, Length: sk.Move.Blocks, Width: sk.Act.Wide, Facing: b.yaw})
 	default:
 		on = func(at [3]float64) bool {
-			return combat.Lands(sk.Act, b.reach, p.pos, b.yaw, [3]float64{at[0], p.pos[1], at[2]}, questGirth)
+			return combat.Lands(sk.Shape(), b.reach, p.pos, b.yaw, [3]float64{at[0], p.pos[1], at[2]}, questGirth)
 		}
 		if b.n > 0 {
 			// A skill of the shared parts has a ground of its own (parts.go):

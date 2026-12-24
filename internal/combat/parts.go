@@ -274,6 +274,11 @@ func (c *Skill) scaled(harm, heal func(int) int) {
 		}
 		return &o
 	}
+	if c.After != nil {
+		a := *c.After
+		a.Harm = harm(a.Harm)
+		c.After = &a
+	}
 	if c.Shot != nil && c.Shot.Mend > 0 {
 		sh := *c.Shot
 		sh.Mend = heal(sh.Mend)

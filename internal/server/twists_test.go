@@ -2,8 +2,10 @@ package server
 
 import (
 	"math"
+	"regexp"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -126,6 +128,7 @@ func TestComeHerePullsCreaturesIn(t *testing.T) {
 func TestATwistIsChangedAtAHearth(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)
+	s.weapons = unbuilt(t, `"change": {"move": {"trap": {"pin_s": 1.5, "radius_blocks": 1, "seconds": 8}}}`) // Parting Gift
 	ann := join(t, s, "Ann")
 	ann.hear()
 	near := atHearth(s, ann.who)
@@ -247,4 +250,23 @@ func TestOldPerksOnlyLeaveFreePicks(t *testing.T) {
 	if w.Twists != picked(3, 2) || w.Perks != old.Perks {
 		t.Errorf("the free pick at level 2: %+v", *w)
 	}
+}
+
+// unbuilt gives the game's weapons without one Twist's change, as a Twist
+// that is not built yet is written.
+func unbuilt(t *testing.T, change string) map[progress.Type]*combat.Weapon {
+	t.Helper()
+	b, err := data.Weapons.ReadFile(combat.WeaponsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cut := regexp.MustCompile(`,\s*` + regexp.QuoteMeta(change))
+	if n := len(cut.FindAll(b, -1)); n != 1 {
+		t.Fatalf("%s is there %d times", change, n)
+	}
+	weapons, err := combat.ReadWeapons("weapons.json", cut.ReplaceAll(b, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return weapons
 }

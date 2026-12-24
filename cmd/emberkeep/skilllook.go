@@ -109,6 +109,7 @@ const snareRadius = 1.1
 // end, in every game.
 func (g *game) dashLook(who int, seed uint32, at [3]float64, yaw float64, s *combat.Skill) {
 	g.rocketLook(who, seed, at, s)
+	g.twistDash(who, seed, at, yaw, s) // #481
 	if s == nil || s.Move == nil {
 		return
 	}
