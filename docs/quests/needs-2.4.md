@@ -62,6 +62,7 @@ Files: `more_things.go`, `quest_props.go`, `quest_place.go`, `quest_walk.go` (th
 | Turn a brick until it fits. Carried asleep on the arm; a boot that is worn, and hops | `carry.turns`, `flip`, `how` | 14, 15 |
 | Hint 2 does something: the next book lands (7), the metal stays bright (8), every press counts (9), the Child finds a bad hider (10), all mirrors but one lock (16) | | 7 to 10, 16 |
 | A wrong guess does something small: a book falls and `shelves_wrong` is said, a statue does nothing, very well | `NoteQuestAgain` | 7, 10, 12 |
+| The lamp and the bread of the Causeway stand on its floor, which is not at one height in every land: put a thing on the floor under it | | 17 |
 | How each thing looks, scenery too: `models/props` and 271 pieces are there ([Props](props.md)), and no file in `data/questprops` names them. The big models need a way to be drawn. A look for each spot is there (`spot`) | | 7 to 17 |
 
 ## C. Scenes, fights, order and rewards

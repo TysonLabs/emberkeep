@@ -50,6 +50,10 @@ func TestBuiltInCharactersComeBackFromFiles(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "creatures", "cinderhound"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	// So is the props folder (docs/quests/props.md).
+	if err := os.MkdirAll(filepath.Join(dir, "props"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	var report bytes.Buffer
 	got := loadModelFiles(dir, true, &report)
 	if report.Len() != 0 || len(got) != len(gearSets) {

@@ -175,7 +175,9 @@ A creature (a body that is not a person) is a folder too, inside a
 `creatures` folder: `models/creatures/<name>/`. It holds a
 `creature.json` and one `.vox` file for each part. Its clips (its
 actions and looping stances) are in `data/animation/<name>/`; see
-"A creature's clips" in [animation.md](animation.md).
+"A creature's clips" in [animation.md](animation.md). A `props` folder is
+skipped too: the source's holds the things of the quests
+([Props](quests/props.md)).
 
 The built-in creatures are in the source, `models/creatures/<name>/`,
 built into the game and the server: the Sproutling and the Cinderhound,
