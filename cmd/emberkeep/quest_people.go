@@ -22,8 +22,10 @@ type questPeople struct {
 	// the director plays it as the number goes up (audio_menus.go).
 	sound  string
 	sounds int
-	// edge is the picture at the edge of the screen, for edgeLeft more.
+	// edge is the picture that takes the place of the step's in the tracker
+	// (quest_tracker.go), for edgeLeft more.
 	edge     string
+	edges    int // how many there were
 	edgeLeft float64
 	// looked is the step whose places the camera looked at, look where they
 	// are, lookEach how long it looks at each, lookAge how long it has looked,
@@ -50,7 +52,7 @@ const (
 	// lineBeat is how far into a pause its sound and its picture come:
 	// first nothing, and then the crash.
 	lineBeat = 0.8
-	// edgeTime is how long the picture at the edge shows.
+	// edgeTime is how long such a picture shows.
 	edgeTime = 4.0
 	// farVoice is from how far a voice is one from far off, in blocks.
 	farVoice = 48.0
@@ -89,7 +91,7 @@ func (g *game) lineBegins(l quest.Line, from, to float64) {
 		p.sound, p.sounds = l.Cue, p.sounds+1
 	}
 	if l.Picture != "" {
-		p.edge, p.edgeLeft = l.Picture, edgeTime
+		p.edge, p.edgeLeft, p.edges = l.Picture, edgeTime, p.edges+1
 	}
 }
 
@@ -319,16 +321,16 @@ func (g *game) glides(key questThing, p proto.QuestProp) [3]float64 {
 // --- As drawn ---
 
 const (
-	edgeSide    = 96
 	answerChip  = 34
 	answerFrame = 14
+	answersTop  = 116 // from the top of the screen
 )
 
 // chipRows lays chips so wide side by side on a screen w wide, in as many
-// rows as they need, each row in the middle.
+// rows as they need, each row in the middle and clear of the tracker.
 func chipRows(w float32, y float32, wide []float32) []ui.Rect {
 	var out []ui.Rect
-	room := min(w-2*hudMargin, 1100)
+	room := w - 2*(hudMargin+questTrackWide+2*ui.Grid)
 	for i := 0; i < len(wide); {
 		n, sum := 0, float32(0)
 		for ; i+n < len(wide); n++ {
@@ -352,19 +354,9 @@ func chipRows(w float32, y float32, wide []float32) []ui.Rect {
 	return out
 }
 
-// drawQuestPeople draws the picture at the edge, and what the friends
-// answered. Neither covers the middle of the screen.
+// drawQuestPeople draws what the friends answered. It never covers the middle of the screen.
 func (s *scene) drawQuestPeople(g *game) {
-	p, k := &g.quests.people, s.hud
-	if p.edgeLeft > 0 && !g.busy() && !g.menu.open {
-		alpha := float32(1)
-		if !g.settings.ReducedMotion {
-			alpha = float32(min(1, p.edgeLeft/0.4, (edgeTime-p.edgeLeft)/0.2))
-		}
-		r := ui.Rect{X: k.W() - hudMargin - edgeSide - 12, Y: k.H()*0.36 - edgeSide/2, W: edgeSide + 12, H: edgeSide + 12}
-		k.Box(r, fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha), ui.BorderWidth)
-		s.drawQuestArt(g, p.edge, "keep", r.X+6, r.Y+6, edgeSide, alpha)
-	}
+	k := s.hud
 	said := g.answersNow()
 	if len(said) == 0 || g.busy() || g.menu.open {
 		return
@@ -373,7 +365,7 @@ func (s *scene) drawQuestPeople(g *game) {
 	for _, a := range said {
 		wide = append(wide, k.Measure(a.name+":  ", ui.Body, ui.Strong)+k.Measure(a.text, ui.Body, ui.Plain)+2*answerFrame)
 	}
-	for i, r := range chipRows(k.W(), hudMargin+questLineTall+40, wide) {
+	for i, r := range chipRows(k.W(), answersTop, wide) {
 		a := said[i]
 		k.Box(r, ui.Panel, ui.Border, ui.BorderWidth)
 		x, y := r.X+answerFrame, r.Y+(r.H-float32(ui.Body))/2-1

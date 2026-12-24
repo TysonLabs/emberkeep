@@ -9,9 +9,9 @@ import (
 )
 
 // The game learns the Keep's chests and the day's bounties on joining.
-// Beside a chest the Tab prompt offers it; Tab opens it on the server,
+// Beside a chest the prompt offers it; F opens it on the server,
 // and then the chest shows open, with its loot's toasts. Beside the quest
-// board the prompt says Bounties and Tab opens the board (#451).
+// board the prompt says Bounties and F opens the board (#451).
 func TestAKeepChestOpensAndTheBoardOpensBounties(t *testing.T) {
 	g, _, _ := joined(t)
 	if len(g.keepLoot.chests) == 0 || len(g.keepLoot.offers) != 3 {
@@ -31,7 +31,7 @@ func TestAKeepChestOpensAndTheBoardOpensBounties(t *testing.T) {
 		t.Error("the prompt does not show beside the chest")
 	}
 	if !g.pressKeep() {
-		t.Fatal("Tab beside the chest did not open it")
+		t.Fatal("F beside the chest did not open it")
 	}
 	g.hear(g.link.Events())
 	if g.keepLoot.shut(c) {
@@ -48,7 +48,7 @@ func TestAKeepChestOpensAndTheBoardOpensBounties(t *testing.T) {
 	if !chest || !loot {
 		t.Errorf("opening the chest showed toasts %+v", g.gear.toasts)
 	}
-	// Tab again only says it is opened.
+	// F again only says it is opened.
 	g.gear.toasts = nil
 	g.pressKeep()
 	g.hear(g.link.Events())
@@ -65,11 +65,11 @@ func TestAKeepChestOpensAndTheBoardOpensBounties(t *testing.T) {
 		t.Fatalf("at the board the prompt says %q", w)
 	}
 	if g.pressKeep() {
-		t.Error("Tab at the board asked to open a chest")
+		t.Error("F at the board asked to open a chest")
 	}
-	g.toggleGuide()
+	g.pressUse()
 	if !g.at.menu || !g.guide.board {
-		t.Error("Tab at the board did not open the board")
+		t.Error("F at the board did not open the board")
 	}
 	g.closeMenu()
 	g.player.Pos[0] += 12

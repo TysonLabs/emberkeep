@@ -63,7 +63,7 @@ type weaponLook struct {
 	// (audio_later.go).
 	sounds weaponSounds
 	// away says that a body has the weapon out of its hands now: a rod that
-	// is planted. uses gives the word of the Tab prompt and what the key
+	// is planted. uses gives the word of the prompt and what the key
 	// does for a player who can use something of this weapon's, a friend's
 	// too: a hand held out.
 	away func(a *pose.Animator) bool
@@ -231,7 +231,7 @@ func (g *game) weaponMoves(in physics.Input) physics.Input {
 	return in
 }
 
-// weaponUses gives what the Tab key does now with a later weapon's things,
+// weaponUses gives what F does now with a later weapon's things,
 // nil for nothing.
 func (g *game) weaponUses() (word string, use func()) {
 	for _, l := range weaponLooks {

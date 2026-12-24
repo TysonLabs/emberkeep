@@ -163,7 +163,7 @@ moment it does. A dodge roll before the hit gives a skill's wait back, and witho
 | `Strikes` | A blow of any keeper starts: give back the skill as it is to be, a copy of it if it changes (March!) |
 | `Stops` | A shot of a skill with the part stopped: `true` says that it flew on (Leapfrog over water) |
 | `Hurts` | Any keeper's hit took harm from a creature, with the harm and what it came of: a copy of it (Little Boo), a count (Static Socks) |
-| `Asked` | Any keeper pressed the Tab key at a thing they were told of by its id (Take My Hand) |
+| `Asked` | Any keeper pressed F at a thing they were told of by its id (Take My Hand) |
 | `Tick` | Each tick |
 | `Drop` | A keeper fell or left: forget them |
 
@@ -207,7 +207,7 @@ var _ = lookAs(weaponLook{
 | `hears` | A weapon with no state of its own on the screen |
 | `moves` | Nothing of the weapon's changes how the player's own body jumps or walks |
 | `away` | A weapon that is always in the hands. It says that a body's is not: a rod that is planted |
-| `uses` | Nothing of the weapon's that a player can take or use with Tab. It gives the prompt's word and what the key does (Take My Hand) |
+| `uses` | Nothing of the weapon's that a player can take or use with F. It gives the prompt's word and what the key does (Take My Hand) |
 | `show` | A skill whose shapes in the data show it well with `-skill-fx` |
 
 Models: `figure.GreatAxe`, `FrostStaff`, `WarDrum` (an `Outfit`, by `Grown`);

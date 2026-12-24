@@ -167,7 +167,8 @@ Done (3a, walking):
 - Half-metre steps are walked up without a jump.
 - Swimming, and climbing out of the water onto a bank.
 - Sprinting, and a dodge roll on Left Shift.
-- The F key switches between walking and the fly camera.
+- A key switches between walking and the fly camera (F then; Z now, only with
+  the F3 debug text, #507).
 - The V key switches between first person and third person. A human
   character sculpted from small voxels is shown in third person, in one of
   three sets of gear. It turns to the way you

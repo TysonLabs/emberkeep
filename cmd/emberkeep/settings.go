@@ -41,6 +41,9 @@ type settings struct {
 	// SeenPip says Pip has said hello to a keeper from before the lessons
 	// (#467). It is kept on this computer, as SeenSparringCard is.
 	SeenPip bool `json:"seen_pip,omitempty"`
+	// NoTrail says the player turned the trail to the gold mark off (#502).
+	// It is kept as "off", as NoShake is, and on this computer.
+	NoTrail bool `json:"quest_trail_off,omitempty"`
 	// Effects is the effects quality: "high", "low" or "off" (#204). It is
 	// left out of the file until it is chosen; a file without it gives
 	// the default, High.

@@ -394,7 +394,7 @@ const tellMore = "Tell me more"
 
 // bookKeys is the line of keys at the foot of the quest book, with the one
 // that a talk wants.
-const bookKeys = "Arrow keys choose. Esc goes back. Tab closes. When someone talks to you, Space goes on."
+const bookKeys = "Arrow keys choose. Esc goes back. Tab closes. In play the dot key turns the trail on and off. In a talk Space goes on."
 
 // fromFar stands beside the name of one who calls from far off.
 const fromFar = "from far off"

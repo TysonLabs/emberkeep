@@ -59,6 +59,10 @@ Game Guide wherever the player is: anywhere on the land, or straight from
 one to the other. Going home returns the player to where they left the
 land. The hearth stays the place a game starts and the Guide's hint.
 
+**F is the action key** (decided by the owner, 24 December 2026, #507): it
+talks, uses, opens and takes what is near, and the prompt names it. Tab is only
+the Game Guide. Flying is a debug tool, not something players do.
+
 **Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
 one all-in-one menu of what there is to do in the game: ideas of what to
 try, Your land, the training grounds, Sparring, the workshop, Blueprints,
@@ -1236,7 +1240,7 @@ settled.
   land, and the heart's hearth comes back in the Hearthyard (K2). Since
   K5 (#429) the Hearthyard has its fountain and giant's statue, keepers'
   houses, an old oak, market stalls and lamps; four arches into the
-  middle ward's terrace are the ways to the dungeons (walk in, then Tab),
+  middle ward's terrace are the ways to the dungeons (walk in, then F),
   and the quest board stands at the great stair's foot (its bounties are
   K10). K6 (#430) opened the insides: the furnished Great Hall, four ward
   buildings, four towers to climb and the gallery under the middle ward.

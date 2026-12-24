@@ -157,10 +157,10 @@ From the outside in:
    - **The dungeon gates** (**built, K5**): four great arches in the
      middle ward's terrace, two on each side of the great stair (the three
      Spring solo dungeons and Elemental's Garden). Walking into an arch
-     shows its dungeon's name on the Tab prompt, and Tab opens that
+     shows its dungeon's name on the prompt, and F opens that
      dungeon's party page, as the Guide's Go does; the Guide stays as a
      shortcut. The end dungeon's arch is ringed by embers; while a keeper
-     has not cleared the solo dungeons (`EndOpen`), Tab there opens the
+     has not cleared the solo dungeons (`EndOpen`), F there opens the
      Dungeons page with its lock.
    - **The quest board** (**built, K5**) at the foot of the great
      stair: the daily bounties (**built, K10**).
@@ -937,7 +937,7 @@ far mesh's 238 more triangles cost nothing to measure.
   stone with the portcullis's teeth in its head, torches half way along
   and iron doors at the end. The arch of Elemental's Garden is ringed in
   embers. A keeper who walks in sees "Enter" and the dungeon's name on
-  the Tab prompt; Tab opens the dungeon's party page (the Dungeons
+  the prompt; F opens the dungeon's party page (the Dungeons
   page's Go flow, #326), or, for the end dungeon while it is locked for
   that keeper, the Dungeons page (`cmd/emberkeep/arches.go`,
   `worldgen.Land.KeepArches`). The embers are the same for every keeper:
@@ -1207,17 +1207,17 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
   inside the Keep's stone and under block 511, and a test walks from the
   Hearthyard to every door, lever and key, and into every room.
 - **Three ways in**, each with a tell a young keeper can see:
-  - **Push**: a wall of cracked stone. Tab pushes it open for good.
+  - **Push**: a wall of cracked stone. F pushes it open for good.
   - **Lever**: a plain stone door, its lever near it (two under a blue
-    banner). Tab at the lever opens the door; Tab again closes it. The
+    banner). F at the lever opens the door; F again closes it. The
     lever does not close the door while a keeper is inside, in the
     passage or in the doorway. When two friends pull it within 2 seconds of
     each other, the second pull does not close it again.
-  - **Key**: iron bars with a gold lock. Tab with the right key opens it
+  - **Key**: iron bars with a gold lock. F with the right key opens it
     for good; without it, the game says which key opens it.
   - Three doors breathe a draught of mist while they are closed (`mist`).
 - **3 keys**, the Gardener's, the Librarian's and the Smith's, each on a
-  pale stone in a ward building. Tab takes it. A key is the keeper's own
+  pale stone in a ward building. F takes it. A key is the keeper's own
   and is kept: each keeper takes their own, the stone keeps the key for
   the next keeper, and a door opened with a key stays open for everyone.
   A key's `sources` list where it lies (`rest`); K10's `loot.json`
@@ -1284,7 +1284,7 @@ keeper moves in the Heart.
   works is "The Keep's loot and bounties" in
   [Architecture](architecture.md).
 - **In the game:** each keeper's chests drawn shut and glowing or open,
-  "Tab Open chest" beside one, "Tab Bounties" at the board, the board's
+  "F Open chest" beside one, "F Bounties" at the board, the board's
   cards with Take it! and Claim!, and the tracker at the top left
   ([UI](ui.md), "The Keep's chests and bounties").
 
@@ -1457,14 +1457,14 @@ Each part updates this file (its section says "Built"), design.md, and
     committed: the pieces are the data, and new ones come from the
     workshop.
   - The corridors have their own keeper doors: the arches stay the way
-    into the dungeons (Tab to enter).
+    into the dungeons (F to enter).
 - K5 (#429), engineering's calls with design out (FYI on #369). Codex
   tiebreak (21 December 2026):
   - Find the join bytes by packing chunks (chunk form 4), not by sending
     the Keep only near a keeper or trimming it: it frees the most for the
     least risk, and every chunk sent gains, not only the Keep's. Saves
     stay in form 3, as the save is gzipped whole.
-  - An arch offers its dungeon on the Tab prompt, as the hearth and the
+  - An arch offers its dungeon on the prompt, as the hearth and the
     Sparring ring do; walking in does not open a menu by itself, which
     would surprise a young keeper walking past.
   - A keeper in the Heart when the Keep is made again goes to the

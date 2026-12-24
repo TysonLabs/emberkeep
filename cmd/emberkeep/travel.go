@@ -65,7 +65,7 @@ func (g *game) atHearth() bool {
 // world the player is leaving.
 func (g *game) busy() bool { return g.at.asked > 0 || g.at.arriving > 0 }
 
-// mayTravel says whether the Tab prompt offers the Guide's way on: in the
+// mayTravel says whether the prompt offers something of the place: in the
 // training grounds or the workshop, beside the hearth, or in a dungeon
 // arch of the Keep (#429). The Guide's Go buttons work from anywhere
 // (protocol 9).
@@ -92,7 +92,7 @@ func (g *game) closeMenu() {
 	g.myPage.asking = false
 	g.closePainter()
 	g.closeHearth()
-	g.guide.board = false // #451
+	g.guide.board, g.guide.used = false, false // #451, #507
 	g.settle()
 }
 
@@ -197,9 +197,9 @@ func (g *game) enters(e proto.Entered) bool {
 		if g.mode == fighting {
 			g.changeMode() // the workshop is for building
 		}
-		// Fly round what is built; F lands the body. The camera starts
-		// above and behind the body, looking down into the room, so the
-		// view is not from inside the player's own head.
+		// Move round what is built from the air; Z lands the body. The
+		// camera starts above and behind the body, looking down into the
+		// room, so the view is not from inside the player's own head.
 		g.flying = true
 		eye, look := workshopArrival(e.At)
 		g.cam.X, g.cam.Y, g.cam.Z = eye[0], eye[1], eye[2]
@@ -255,10 +255,9 @@ func (s *scene) noLand() {
 	s.setKeepLight(keepLight{})
 }
 
-// promptWord gives the word beside the Tab key cap: "Spar" in the Sparring
-// ring, and "Guide" beside the player's hearth, in the training grounds and
-// in the workshop, where the Guide is the way on. It is "" elsewhere, and
-// during a Sparring run,
+// promptWord gives the word beside the prompt's key cap (promptKey): what F
+// does here, or "Guide" for Tab, in the training grounds and in the workshop,
+// where the Guide is the way on. It is "" elsewhere, and during a Sparring run,
 // where the prompt would cover the ground under the player's feet, where
 // telegraphs show.
 func (g *game) promptWord() string {
@@ -266,7 +265,7 @@ func (g *game) promptWord() string {
 		return w // in a fight too: a friend holds out a hand (#469)
 	}
 	if h, ok := g.questHere(); ok {
-		return h.word // Tab there talks, takes or uses for a quest (#464)
+		return h.word // F there talks, takes or uses for a quest (#464)
 	}
 	switch {
 	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
@@ -274,24 +273,24 @@ func (g *game) promptWord() string {
 	case g.inRing():
 		return "Spar"
 	case g.atHearth():
-		return "Hearth" // Tab there opens the Hearth station (#337)
+		return "Hearth" // F there opens the Hearth station (#337)
 	}
 	if a, ok := g.inArch(); ok {
-		return archWord(a) // Tab there opens the arch's dungeon (#429)
+		return archWord(a) // F there opens the arch's dungeon (#429)
 	}
 	if _, w, ok := g.secretAt(); ok {
-		return w // Tab there uses the Keep's secret (#444)
+		return w // F there uses the Keep's secret (#444)
 	}
 	if c, ok := g.chestAt(); ok {
-		return g.chestWord(c) // Tab there opens the Keep's chest (#451)
+		return g.chestWord(c) // F there opens the Keep's chest (#451)
 	}
 	if g.atBoard() {
-		return "Bounties" // Tab there opens the Guide's Bounties page
+		return "Bounties" // F there opens the Guide's Bounties page
 	}
 	if _, w, ok := g.strawAt(); ok {
-		return w // Tab there asks a straw keeper for its skill (#484)
+		return w // F there asks a straw keeper for its skill (#484)
 	}
-	return "Guide"
+	return guideWord
 }
 
 // drawTravel draws what the hearth has to say: the key that opens the
@@ -323,11 +322,12 @@ func (s *scene) drawTravel(g *game) {
 		// offered over it.
 	case g.promptWord() != "":
 		word := g.promptWord()
+		key := promptKey(word)
 		const h = 9 * ui.Grid
-		wide := k.KeyCapWidth("Tab") + 8 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
+		wide := k.KeyCapWidth(key) + 8 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
 		r := ui.PromptAbove(fightBandTop(k.H()), wide, k.W())
 		k.PlainPanel(r)
-		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, "Tab")
+		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, key)
 		k.Label(r.X+barPad+cap+8, r.Y+(h-20)/2, word, ui.Body, ui.Strong, ui.Text)
 	}
 }

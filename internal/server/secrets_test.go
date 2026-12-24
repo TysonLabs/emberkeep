@@ -236,7 +236,7 @@ func TestALeverOpensAndClosesItsDoor(t *testing.T) {
 	if ns := secretNotes(heardSecret(bob)); len(ns) != 1 || ns[0].Note != proto.SecretClosed {
 		t.Fatalf("Bob is told %+v of the door closing", ns)
 	}
-	// The door of a lever's room does not open by Tab at the door.
+	// The door of a lever's room does not open by F at the door.
 	standAt(t, s, ann.who, r.Front)
 	heardSecret(ann)
 	s.Handle(ann.who, proto.UseSecret{ID: r.ID})

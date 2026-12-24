@@ -65,16 +65,17 @@ type questTold struct {
 	ring  goldRing        // of a step everybody sees (quest_told.go)
 	lasts map[string]bool // the sounds that are heard for good since one
 
-	log    questLog
-	trail  questTrail
-	people questPeople // quest_people.go
-	age    float64     // seconds, for what moves by itself
-	keyed  questKeyed  // quest_keys.go
-	moved  questMoved  // quest_props_move.go
-	bounce bounced     // quest_roofs.go
-	newts  questNewts  // quest_newts.go
-	thread questThread // quest_thread.go
-	march  march       // quest_march.go
+	log     questLog
+	trail   questTrail
+	tracked questTracked // quest_tracker.go
+	people  questPeople  // quest_people.go
+	age     float64      // seconds, for what moves by itself
+	keyed   questKeyed   // quest_keys.go
+	moved   questMoved   // quest_props_move.go
+	bounce  bounced      // quest_roofs.go
+	newts   questNewts   // quest_newts.go
+	thread  questThread  // quest_thread.go
+	march   march        // quest_march.go
 
 	film     worldFilm    // quest_film.go
 	stands   []foundStand // and when they are looked for again
@@ -183,6 +184,7 @@ func (g *game) learnJournal(j quest.Journal) {
 	same := had && has && was.quest == now.quest && was.step == now.step
 	if !same {
 		q.stepAge, q.shown = 0, false
+		q.tracked.hint, q.tracked.hintFor = "", 0 // it was of the other step
 	}
 	if first || !had {
 		return
@@ -202,7 +204,7 @@ func (g *game) learnJournal(j quest.Journal) {
 	if e, _ := j.Quest(was.quest.ID); e.Done || e.Step != was.step.ID && old.Following == j.Following {
 		was.count = was.of
 		q.done, q.doneLeft = was, questTickTime
-		q.bubbles = nil // hints of a step that is over
+		q.bubbles = nil // of a step that is over
 	}
 }
 
@@ -289,17 +291,10 @@ func (g *game) questHears(e proto.Event) bool {
 func (g *game) questNote(e proto.QuestNote) {
 	q := &g.quests
 	who := q.friendName(g, e.Who)
-	name := ""
 	book := g.questBook().Quest(e.Quest)
-	if book != nil {
-		name = book.Name
-	}
-	toast := func(words, hint string) {
-		g.gear.toasts = append(g.gear.toasts, toast{kind: toastBounty, words: words, hint: hint})
-	}
 	switch e.Note {
 	case proto.NoteQuestTaken:
-		toast("New quest!", name)
+		g.addNews(book, "New quest!")
 	case proto.NoteQuestCounted:
 		if j, ok := q.journal.Quest(e.Quest); ok && !j.Done && j.Step == e.Step && e.Count != j.Count {
 			j.Count = e.Count
@@ -315,7 +310,7 @@ func (g *game) questNote(e proto.QuestNote) {
 		q.moved.shake(questThing{e.Quest, e.Prop, e.Spot}, q.age)
 		g.say(g.againWords(e))
 	case proto.NoteQuestJoined:
-		toast(who+" is on this quest too!", name)
+		g.addNews(book, who+" is on it too!")
 	case proto.NoteQuestNudge, proto.NoteQuestShow:
 		o, ok := g.objective()
 		if !ok || o.quest.ID != e.Quest || o.step.ID != e.Step {
@@ -325,7 +320,7 @@ func (g *game) questNote(e proto.QuestNote) {
 		if e.Note == proto.NoteQuestShow {
 			hint, q.shown = o.step.Hints.Show, true
 		}
-		q.bubbles = append(q.bubbles, questBubble{who: "pip", lines: []string{hint}})
+		g.giveHint(hint)
 	}
 	// NoteQuestStep and NoteQuestDone show as the journal and the
 	// QuestReward that come with them.
@@ -352,6 +347,7 @@ func (g *game) passQuests(dt float64) {
 	g.passTalk(dt)
 	g.passPeople(dt)
 	g.passTrail(dt)
+	g.passTracker(dt)
 	g.passThings(dt)
 	g.castGrows(dt)
 	g.passFinale(dt) // quest_table.go
@@ -455,7 +451,7 @@ const (
 	questHigh       = 4.0 // up or down
 )
 
-// questHere is what the Tab prompt offers for a quest: its words, and what
+// questHere is what the prompt offers for a quest: its words, and what
 // it asks the server.
 type questHere struct {
 	word string
@@ -518,6 +514,8 @@ func (g *game) questHere() (questHere, bool) {
 		}
 		if give := g.gives(who); give != nil {
 			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
+		} else if mine := g.untracked(who); mine != nil {
+			offer(c.At, reach, "Help "+g.castName(who), proto.QuestAct{Act: proto.QuestFollow, Quest: mine.ID}) // it is tracked again
 		}
 	}
 	if math.IsInf(best, 1) {

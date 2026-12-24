@@ -973,15 +973,15 @@ func (g *game) controlHelp() string {
 		return "Space go on   M tell me more   1-6 answer   Esc skip"
 	}
 	if g.flying {
-		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "WASD fly   Space/Shift up/down   Ctrl fast   Z walk   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
 	if g.third {
 		if g.mode == building {
-			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
 		}
-		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
-	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
 }
 
 // controls reads the third-person steering for this frame. captured says
@@ -2212,12 +2212,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.dungeonModal() && (g.library.open || !g.at.menu) {
 				g.toggleLibrary()
 			}
-			// Tab opens the Game Guide (guide.go), and closes it. At a
-			// secret or a chest of the Keep it uses that (#444, #451).
-			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
-				g.pressTab() // at a secret of the Keep, Tab uses it (#444)
+			// Tab opens the Game Guide and closes it (guide.go), and F uses
+			// what is near (usekey.go, #507).
+			if free && !g.sparUI.open() && !g.dungeonModal() && loading.done() {
+				if rl.IsKeyPressed(rl.KeyTab) {
+					g.toggleGuide()
+				} else if rl.IsKeyPressed(rl.KeyF) {
+					g.pressUse()
+				}
 			}
-			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyTab), float64(rl.GetFrameTime())) // #467
+			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyF), float64(rl.GetFrameTime())) // #467
 			// P, I and K open Character, Inventory and Talents & Abilities,
 			// and close them (#337). They do nothing while a name is typed,
 			// with the game menu open, or on a Sparring or dungeon screen.
@@ -2232,8 +2236,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.useCharm() // #466
 			}
 			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
-			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
-				g.toggleFlying()
+			if free && rl.IsKeyPressed(trailKey) && !g.inMenu() {
+				g.pressTrail() // #502
+			}
+			if free && rl.IsKeyPressed(rl.KeyZ) {
+				g.pressFly(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), showDebug)
 			}
 			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.pressV()
@@ -2543,11 +2550,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.questModal() {
-				sc.drawObjective(g) // a talk stands where the bar is
+				sc.drawTracker(g) // a talk stands where the bar is
 			} else if g.quests.tiptoe.on {
-				sc.drawObjective(g) // nobody fights here, and nobody is hurt (quest_table.go)
+				sc.drawTracker(g) // nobody fights here, and nobody is hurt (quest_table.go)
 			} else if g.mode == fighting {
-				sc.drawObjective(g) // #464, over what is at the top left
+				sc.drawTracker(g) // #503, under the small map
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
 				if c, ok := g.chargeNow(); ok {
 					sc.drawCharge(c) // the Bow's draw (#341)
@@ -2564,7 +2571,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawBountyTracker(g, float64(rl.GetFrameTime())) // #451
 				}
 			} else if drawsBuildHUD(screenshot, demo) {
-				sc.drawObjective(g)
+				sc.drawTracker(g)
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 					sc.drawSecrets(g)                                   // #444
@@ -2590,7 +2597,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawBurstEdge(g)                                        // #367 part 4
 				sc.drawXPFloats(g.levels, &seen, g.settings.ReducedMotion) // #367 part 4
 				sc.drawLevels(g.levels, g.settings.ReducedMotion)          // #322
-				sc.drawToasts(g.gear, g.settings.ReducedMotion)            // #323
+				sc.drawToasts(g, g.settings.ReducedMotion)                 // #323
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })

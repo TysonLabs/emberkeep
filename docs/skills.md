@@ -681,7 +681,7 @@ first time to both keepers: only then does the name show
 files together. No count is kept.
 
 **The straw keepers** stand in the training grounds, one for each first
-skill that lies or stands on the ground (`internal/server/straw.go`). Tab beside one
+skill that lies or stands on the ground (`internal/server/straw.go`). F beside one
 ("Ask for Burning Ground") sends `Touch`, and it does its skill in front of
 itself, as the asker's, so that one player can find every mix. It is seen as a
 friend's skill is: its half of the mix's hint in the Codex gets its colour. An arrow

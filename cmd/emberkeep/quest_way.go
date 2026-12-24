@@ -150,9 +150,9 @@ func questWay(w *world.World, l worldgen.Land, from, to [3]float64) *questPath {
 // onFrom goes on with a search that has come to a place on the way, to the
 // next.
 func (q *questPath) onFrom() {
-	head, next, most := q.way, q.next, q.most
+	head, next, most, goal := q.way, q.next, q.most, q.goal
 	*q = *newPath(head[len(head)-1], next[0])
-	q.head, q.next, q.most = head, next[1:], most
+	q.head, q.next, q.most, q.goal = head, next[1:], most, goal
 }
 
 // questClose is how far from the goal a way that is not whole may end and
