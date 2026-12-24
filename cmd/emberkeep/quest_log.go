@@ -214,6 +214,14 @@ func (s *scene) drawQuestBook(g *game, p ui.Rect) {
 		g.guide.quests = false
 		return
 	}
+	// The trail to the gold mark, for every quest: as the dot key in play.
+	words := "Trail: on"
+	if g.settings.NoTrail {
+		words = "Trail: off"
+	}
+	if k.Choice(ui.Rect{X: p.X + p.W - codexEdge - 96 - 8 - 112, Y: p.Y + 22, W: 112, H: 36}, words, ui.Quiet, !g.settings.NoTrail) {
+		g.setTrail(g.settings.NoTrail)
+	}
 	k.Rule(p.X+codexEdge, p.Y+codexHead+4, p.W-2*codexEdge)
 	foot := p.Y + p.H - codexEdge - float32(ui.Small)
 	body := ui.Rect{X: p.X + codexEdge, Y: p.Y + codexHead + 16, W: p.W - 2*codexEdge}
@@ -306,7 +314,18 @@ func (s *scene) drawQuestLog(g *game, r ui.Rect) {
 func (s *scene) questRow(g *game, r ui.Rect, q *quest.Quest, chosen bool) bool {
 	k := s.hud
 	st := g.standing(q)
-	used, over := k.Pressed(r, true)
+	press, right := r, r.X+r.W-10
+	if st.state == questStarted { // its switch is beside the row's own press
+		press.W -= questSwitchW + 10
+		right = press.X + press.W - 8
+		on := g.quests.journal.Following == q.ID
+		defer func() {
+			if s.questSwitch(ui.Rect{X: r.X + r.W - questSwitchW - 8, Y: r.Y, W: questSwitchW, H: r.H}, on) {
+				g.track(q.ID, !on) // quest_tracker.go
+			}
+		}()
+	}
+	used, over := k.Pressed(press, true)
 	body, edge, width := ui.PanelRaised, ui.Border, float32(ui.BorderWidth)
 	if over || chosen {
 		body, edge = ui.PanelActive, ui.Gold
@@ -322,12 +341,37 @@ func (s *scene) questRow(g *game, r ui.Rect, q *quest.Quest, chosen bool) bool {
 	s.drawQuestArt(g, q.Picture(st.state == questDone), "scroll", r.X+8, r.Y+6, 28, alpha)
 	word := questStateWords[st.state]
 	if g.quests.journal.Following == q.ID && st.state == questStarted {
-		word = "Following"
+		word = "Tracked"
 	}
 	ww := k.Measure(word, ui.Small, ui.Strong)
-	k.Label(r.X+r.W-10-ww, r.Y+12, word, ui.Small, ui.Strong, stateInk(st.state))
-	drawQuestState(k, st.state, r.X+r.W-16-ww-18, r.Y+11, 18)
-	k.Label(r.X+44, r.Y+10, fitIn(k, q.Name, ui.Body, ui.Strong, r.W-44-ww-46), ui.Body, ui.Strong, ink)
+	k.Label(right-ww, r.Y+12, word, ui.Small, ui.Strong, stateInk(st.state))
+	drawQuestState(k, st.state, right-6-ww-18, r.Y+11, 18)
+	k.Label(r.X+44, r.Y+10, fitIn(k, q.Name, ui.Body, ui.Strong, right-r.X-ww-80), ui.Body, ui.Strong, ink)
+	return used
+}
+
+// questSwitchW is how wide the switch is that tracks a quest or does not.
+const questSwitchW = 44
+
+// questSwitch draws it: to the right and gold with a star when it is on. It
+// says whether it was pressed.
+func (s *scene) questSwitch(r ui.Rect, on bool) bool {
+	k := s.hud
+	used, over := k.Pressed(r, true)
+	sc := k.Scale()
+	b := ui.Rect{X: r.X + 1, Y: r.Y + (r.H-22)/2, W: r.W - 2, H: 22}
+	fill, edge, x := ui.Well, ui.Border, b.X+11
+	if on {
+		fill, edge, x = ui.WarmGold, ui.Gold, b.X+b.W-11
+	}
+	if over {
+		edge = ui.Cream
+	}
+	k.Box(b, fill, edge, ui.BorderWidth)
+	k.Box(ui.Rect{X: x - 9, Y: b.Y + 2, W: 18, H: 18}, ui.Cream, ui.Ground, 1)
+	if on {
+		drawStar(sc, x, b.Y+11, 7, ui.Gold)
+	}
 	return used
 }
 
@@ -445,8 +489,12 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 			g.tell(proto.QuestAct{Act: proto.QuestTake, Quest: q.ID})
 		}
 	case st.state == questStarted && g.quests.journal.Following != q.ID:
-		if button("Follow", ui.Primary) {
-			g.tell(proto.QuestAct{Act: proto.QuestFollow, Quest: q.ID})
+		if button("Track this quest", ui.Primary) {
+			g.track(q.ID, true)
+		}
+	case st.state == questStarted:
+		if button("Stop tracking", ui.Quiet) {
+			g.track(q.ID, false)
 		}
 	}
 	if q.Chapter == quest.Chapters[0].ID && !g.quests.journal.KnowsAll && st.state != questDone {

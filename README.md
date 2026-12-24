@@ -137,6 +137,7 @@ and your hexagon, and cross ponds on plank bridges.
 | U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand | The same |
 | O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle | The same |
 | Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in | The same |
+| . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer | The same |
 | I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
 | K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |

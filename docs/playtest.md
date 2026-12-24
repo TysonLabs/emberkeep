@@ -284,7 +284,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   creatures drop Ember Essence, materials and now and then a piece, for
   every keeper in the ward. In the Hearthyard, stand at the quest board:
   "Tab Bounties" opens the day's three bounties. Take one ("Take it!"),
-  do it (its count shows at the top left), and come back to press
+  do it (its count shows at the right, under the quest tracker), and come back to press
   "Claim!". With a friend in your party near you, their defeats count for
   you too. Check: a family can reach weapon level 8 or 9 and an uncommon
   weapon by doing the Keep for two or three days; a chest never gives
