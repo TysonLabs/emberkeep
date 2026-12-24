@@ -117,7 +117,7 @@ func (g *game) turnOffer(o objective) (questHere, bool) {
 		return questHere{}, false
 	}
 	turn, flip := c.Turned(quartersOf(h.Yaw), h.Flip)
-	return questHere{"Turn " + pr.Name, []proto.Request{proto.PropAct{Act: proto.PropTurn, Quest: h.Quest, Prop: h.Prop, Spot: h.Spot,
+	return questHere{word: "Turn " + pr.Name, ask: []proto.Request{proto.PropAct{Act: proto.PropTurn, Quest: h.Quest, Prop: h.Prop, Spot: h.Spot,
 		At: g.player.Pos, Turn: float64(turn) * math.Pi / 2, Flip: flip}}}, true
 }
 

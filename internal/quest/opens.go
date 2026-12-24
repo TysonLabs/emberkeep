@@ -16,6 +16,7 @@ var Lasting = []string{
 	"giant_daisy", "giant_tulip", "giant_sunflower", "first_prize_ribbon",
 	"trophy_stand", CaptainVisits,
 	BlanketCape, HighLantern,
+	"true_page", "own_seat", "supper_any_time", // #473: quest_table.go
 }
 
 // Opens gives the quest that unlocks a weapon type, the first in the quest

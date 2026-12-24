@@ -394,9 +394,14 @@ its id; `TestEveryMixAndEchoHasASound` fails without them. Nobody has judged the
 | `far.crash`, `far.splash`, `far.cow`, `far.pebble` | The `cue` of a quest's line, 0.8 seconds into the pause before it ([Talk and people](quests.md#talk-and-people)). Any event may be one |
 | `quests.charm_boo`, `lullaby_charm`, `charm_whistle` | The Borrowed Boo, the Lullaby (three times in its ten seconds) and the Captain's Whistle, from their keeper |
 
-The rest of `quests.json` waits for its quests: the three notes and the bell, the anvil and the spoon, the four lines of the lullaby and its
-answer, the egg, the feast's seat and toast, and `brazier_loop`. So does the music in `music/quests.json`: the mood `feast` plays
-`quests.feast`, and nothing gives that mood yet. `quests.lullaby` has no state, and `TestTheBuiltInTables` checks that nothing plays it.
+**The lullaby.** Each giant hums their part in their own voice, made by the synth: `quests.sung_captain`, `sung_smith`, `sung_gardener`,
+`sung_librarian`, `sung_giant_child` and `sung_bell_ringer`. `sung_all` is the six together and `sung_small` the very small one at the feast.
+`lullaby_answer` is the hum from below. The `cues` of the quest's things say when each is heard and what is seen with it
+([How a thing looks](quests.md#how-a-thing-looks)); they also give the mood `feast`, which plays `quests.feast`, from the seat of the
+last guest until the soup is over. `quests.dragon_breath` is heard with each breath of the dragon, eight a minute, `egg_tap` and
+`egg_wobble` with the egg, and `egg_warm` near it (`cmd/emberkeep/quest_dragon.go`). The owner has not heard them yet.
+
+The rest of `quests.json` waits for its quests: the anvil and the spoon, and `brazier_loop`. `quests.lullaby` has no state, and `TestTheBuiltInTables` checks that nothing plays it.
 The other eleven later weapons' sounds are on the branch `feat/snd-later`.
 
 ## The director's rules

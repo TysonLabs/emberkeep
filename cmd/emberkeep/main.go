@@ -867,7 +867,7 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if g.flying || g.third {
 		return nil
 	}
-	if g.mode != fighting {
+	if !g.weaponOut() {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model], g.inHand())
@@ -913,7 +913,7 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	main, off := held(&models[g.model], g.mode == fighting && !g.echoing(me), g.inHand())
+	main, off := held(&models[g.model], g.weaponOut() && !g.echoing(me), g.inHand())
 	var made weaponMade
 	if m, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim); own && (main != nil || off != nil) {
 		made, main, off = m, m.main, m.off // #469
@@ -1062,7 +1062,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Forward: float64(forward),
 		Right:   float64(right),
 		Yaw:     float64(g.facing),
-		Jump:    rl.IsKeyDown(rl.KeySpace),
+		Jump:    rl.IsKeyDown(rl.KeySpace) && !g.quietStep(), // quest_table.go
 		Sprint:  fast,
 		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
 	}
@@ -1208,7 +1208,7 @@ func (g *game) animate(dt float64) {
 		Ground:  g.player.OnGround,
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
-		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
+		Ready:   g.weaponOut(), // the weapon is out: the body takes the Ready stance
 		Rest:    g.rest(),
 		Facing:  g.turned, // a turn where it stands keeps the feet planted
 		// The leans follow the body's own change of speed (#235).
@@ -1388,6 +1388,9 @@ func (g *game) reachable() bool {
 // aimed at; in third person a left press on a slot of the build bar picks
 // that block.
 func (g *game) work(sc *scene, captured bool, dt float32) {
+	if g.quests.tiptoe.on {
+		return // nobody fights here (quest_table.go)
+	}
 	if g.mode == fighting {
 		g.fightWork(sc, captured, dt)
 		return
@@ -2407,6 +2410,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(pieceLoad.report())
+				fmt.Print(sc.quest.dragon.report()) // #473
 				fmt.Print(fineTotal.report(sc.detail))
 				fmt.Print(sc.life.report())
 				fmt.Print(worked.report())
@@ -2529,6 +2533,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.questModal() {
 				sc.drawObjective(g) // a talk stands where the bar is
+			} else if g.quests.tiptoe.on {
+				sc.drawObjective(g) // nobody fights here, and nobody is hurt (quest_table.go)
 			} else if g.mode == fighting {
 				sc.drawObjective(g) // #464, over what is at the top left
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)

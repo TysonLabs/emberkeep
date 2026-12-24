@@ -20,6 +20,20 @@ func (k *keeper) choose(e quest.Entry) (*quest.Step, quest.Entry) {
 	return &k.p.q.Steps[i], k.p.q.Part(e, i)
 }
 
+// goesIn goes to the gold mark that leads into the set piece a talk is in. The
+// one to talk to may stand out in the world as well, and answers there with
+// nothing of the quest (#473).
+func (k *keeper) goesIn(s *quest.Step) bool {
+	if s.Kind != quest.KindTalk && s.Kind != quest.KindChoose || k.realm == proto.Scene || len(k.marks()) == 0 {
+		return false
+	}
+	if k.p.Book.Stage(k.p.q.SceneOf(k.p.q.Step(s.ID))) == nil {
+		return false
+	}
+	k.toMark(1)
+	return true
+}
+
 // link walks into the stair that comes out where a step goes, if the set piece
 // has one, and says whether it does. The gold mark may be on the stair.
 func (k *keeper) link(g *quest.Go) bool {

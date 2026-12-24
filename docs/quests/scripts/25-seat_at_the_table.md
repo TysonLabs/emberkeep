@@ -23,7 +23,7 @@
 | The Cook's brazier | The soup kitchen in the south-west tower, (-112, 204), height 20 | Walked |
 | The stair lantern | (-16, 131) | Walked |
 | The Hall at supper | The Great Hall as a scene, as in every household quest, and now with all of its lights on | The hall is walked, height 64 |
-| The keeper's chair | At the head of the long table, beside the Old Keeper's place | In the scene |
+| The keeper's chair | At the head of the hall, beside the Old Keeper, who has gone to sit there | In the scene |
 
 ## Props
 
@@ -139,7 +139,7 @@ It is quite small, and quite quiet. After a moment the Old Keeper takes his lant
 
 - **Kind:** `use` · **Icon:** `chair_keeper` · **Where:** beside the Old Keeper
 - **Objective:** Sit down.
-- **What happens:** the giants shuffle up. The Quartermaster counts the places again, and gets it exactly right. Between the Old Keeper and the wall is one chair, just your size. It has been dusted every day for three hundred years. A brick stands in front of
+- **What happens:** the giants shuffle up. The Quartermaster counts the places again, and gets it exactly right. The Old Keeper has gone to the head of the hall, and beside him is one chair, just your size. It has been dusted every day for three hundred years. A brick stands in front of
   it for a step. Your own colours are on the cushion.
 
 There is no other marker, and no hurry. The game waits until you sit.

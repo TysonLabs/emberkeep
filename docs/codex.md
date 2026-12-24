@@ -58,7 +58,8 @@ are in "Codex" in docs/ui.md.
 | `category.icon`, `category.order` | no | The list is in `order`. A category with no entries is hidden |
 | `id` | yes | snake_case, used once in the whole Codex, never shown |
 | `name`, `body` | yes | Shown text. `summary` is for search and lists |
-| `icon`, `art` | no | An icon name, and a picture for the entry's card. Icons: `play`, `book`, `chart`, `trophy`, `flag`, `gear`, `door`, `sword`, `shield`, `skull`, `target`, `block`, `hexagon`, `flame`, `map`, `lock`, `search`, or `block_<name>` for a block's colour. A test fails on any other. `art` is not drawn yet: the icon stands in |
+| `icon`, `art` | no | An icon name, and a picture for the entry's card. Icons: `play`, `book`, `chart`, `trophy`, `flag`, `gear`, `door`, `sword`, `shield`, `skull`, `target`, `block`, `hexagon`, `flame`, `map`, `lock`, `search`, or `block_<name>` for a block's colour. A test fails on any other. `art` may be a painted picture of the quests (`egg_blankets`); with any other the icon stands in |
+| `struck` | no | An old line that somebody crossed out, shown over the body |
 | `chips` | no | Short labels shown on the entry, and searched |
 | `facts` | no | Label and value rows on the entry's card |
 | `skills` | no | Skills shown on a weapon's entry: `name`, `note`, `icon`. Not in the design's schema: added for the entry page's skill slots |
@@ -82,6 +83,7 @@ are in "Codex" in docs/ui.md.
 | `find_secret` | a secret's id in `data/keep/keep.json`: a hidden room's or a key's | The server says the keeper found the room or has the key (#444). The entries are in `data/codex/keep.json`, "Secrets of the Keep"; a test holds that every room and key has one |
 | `find_mix` | the entry's own id | The server says so: this keeper, or a friend with them, made the mix (#484) |
 | `learn_echo` | the entry's own id | The server says so: the keeper learned the Echo (#486) |
+| `quest_opens` | a lasting thing of `quest.Lasting` | The journal says that a quest gave it: the true page (#473) |
 
 A new weapon, world or thing needs its name added where the game calls
 `g.meet`, or its entry can never be found.

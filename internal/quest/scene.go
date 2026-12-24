@@ -66,6 +66,10 @@ type Stage struct {
 	Seats bool `json:"seats,omitempty"`
 	// Told is for a step in it that tells the whole server.
 	Told *StageTold `json:"told,omitempty"`
+	// Dragon is the dragon asleep in it, and Stays how long keepers are still
+	// there after the last step that is in it (more_feast.go).
+	Dragon *StageDragon `json:"dragon,omitempty"`
+	Stays  float64      `json:"stays,omitempty"`
 }
 
 // At gives where a place of the set piece is among its blocks.
@@ -109,6 +113,9 @@ func (s *Stage) raise() {
 		s.Links[i].To = s.At(s.Links[i].To)
 	}
 	s.raiseTrail(u)
+	if s.Dragon != nil {
+		s.Dragon.At = s.At(s.Dragon.At)
+	}
 }
 
 // StartFor gives where a keeper whose quest is on a step comes in.
@@ -134,6 +141,9 @@ type StageBox struct {
 	Block string `json:"block"`
 	From  [3]int `json:"from"`
 	To    [3]int `json:"to"`
+	// Shape is "" for all of the box, or what of it is filled: Round or Dome
+	// (more_feast.go).
+	Shape string `json:"shape,omitempty"`
 }
 
 // StageSpot is a point and a way to look, in degrees.
@@ -254,6 +264,7 @@ func (s *Stage) check() error {
 	}
 	s.checkMore(f)
 	s.checkTrail(f)
+	s.checkFeast(f)
 	return f.err
 }
 

@@ -118,6 +118,9 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			scene = v.q.SceneOf(k)
 		}
 		for n := 1; n <= len(pr.Spots); n++ {
+			if !s.isFor(p, pr.Spots[n-1].When) {
+				continue // quest_feast.go
+			}
 			t := questThing{v.q.ID, pr.ID, n}
 			e := proto.QuestProp{Quest: t.quest, Prop: t.prop, Spot: n}
 			here, ok := s.questPlace(p, v.q, scene, pr.Spots[n-1].Place)
@@ -128,6 +131,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 				}
 				continue
 			}
+			s.ownChair(p, v.q, pr.ID, &e)
 			if use == propIdle || v.over(k) {
 				// Scenery, or what an earlier step left.
 				switch {

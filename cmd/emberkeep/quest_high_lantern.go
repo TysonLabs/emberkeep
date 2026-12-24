@@ -38,7 +38,7 @@ func (g *game) lanternHere() (questHere, bool) {
 		if quest.HighLanterns[1-i].At[1] < quest.HighLanterns[i].At[1] {
 			word = "Down to the stair"
 		}
-		return questHere{word, []proto.Request{proto.UseLasting{ID: quest.HighLantern}}}, true
+		return questHere{word: word, ask: []proto.Request{proto.UseLasting{ID: quest.HighLantern}}}, true
 	}
 	return questHere{}, false
 }

@@ -248,6 +248,9 @@ func (s *Server) castFrom(p *player, who string, deep int) (castPlace, bool) {
 // or anywhere for a step that has none.
 func (p *player) isWhere(v questView) bool {
 	id, c := v.q.SceneOf(v.i), p.q.scene
+	if c != nil && c.supper {
+		return false
+	}
 	return id == "" || c != nil && c.id == id && c.quest == v.q.ID
 }
 

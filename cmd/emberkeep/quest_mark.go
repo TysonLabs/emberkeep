@@ -186,12 +186,16 @@ type questShown struct {
 	wanted [][3]float64 // where of those the step wants something
 	hall   []hallSpot
 
-	lasting lastingShown // quest_lasting.go
-	outline []lineBox    // quest_film.go
-	thread  [][3]float64 // quest_thread.go
-	ring    goldRing     // quest_told.go, and how wide and bright it is
-	wide    float64
-	share   float64
+	lasting  lastingShown   // quest_lasting.go
+	outline  []lineBox      // quest_film.go
+	thread   [][3]float64   // quest_thread.go
+	dragon   *dragonShown   // quest_dragon.go
+	rings    []cueRingShown // quest_cues.go
+	lit      [][3]float64   // the pictures of the cues
+	cushions []cushion      // quest_table.go
+	ring     goldRing       // quest_told.go, and how wide and bright it is
+	wide     float64
+	share    float64
 }
 
 // questThingShown is a thing of a quest in the world.
@@ -222,6 +226,7 @@ func (g *game) questWorldNow() questShown {
 	out.thread = g.threadNow() // quest_thread.go
 	out.ring.at, out.wide, out.share = q.ringNow()
 	out.hall = g.hallNow()
+	g.addFinale(&out) // quest_table.go
 	return out
 }
 
@@ -264,7 +269,11 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	drawLasting(w.lasting)
 	drawOutline(w.outline, w.t, w.still)
 	drawThread(w.thread)
-	if len(w.thread)+len(w.lasting.lamps)+len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted)+len(w.lasting.stars) == 0 && w.share == 0 {
+	for _, c := range w.cushions {
+		drawCushion(c)
+	}
+	if len(w.thread)+len(w.lasting.lamps)+len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted)+len(w.lasting.stars)+
+		len(w.rings)+len(w.lit)+len(w.cushions) == 0 && w.share == 0 && w.dragon == nil {
 		return
 	}
 	at := func(p [3]float64) rl.Vector3 {
@@ -335,6 +344,15 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	for _, p := range w.wanted {
 		p[1] += 0.9
 		light(p, 3.2, 0.35)
+	}
+	for _, r := range w.rings {
+		drawCueRing(r)
+	}
+	for _, p := range w.lit {
+		light(p, 4.5, 0.4)
+	}
+	if w.dragon != nil && w.dragon.move != "" {
+		light(w.dragon.dragonLight())
 	}
 	for _, h := range w.hall {
 		if h.lit > 0 {

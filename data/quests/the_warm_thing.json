@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Script: docs/quests/scripts/24-the_warm_thing.md. Everyone gives it; the format has one giver, so it is Pip. borrowed to tuck_in play in the scene warm_way; their places are a plan until it is built. Nobody can be hurt there and nobody can wake the dragon. The first line of think_shy is for a keeper who said \"Maybe they were shy\" in small_fire. Pip never explains the line of not_back. What it waits for: docs/quests/needs-2.5.md.",
+  "note": "Script: docs/quests/scripts/24-the_warm_thing.md. Everyone gives it; the format has one giver, so it is Pip. borrowed to tuck_in play in the scene warm_way; Nobody can be hurt there and nobody can wake the dragon. The first line of think_shy is for a keeper who said \"Maybe they were shy\" in small_fire. Pip never explains the line of not_back.",
   "id": "the_warm_thing",
   "name": "The Warm Thing Under the Mountain",
   "chapter": "warm_thing",
@@ -9,12 +9,13 @@
   "icon": "egg_blankets",
   "needs": {"quests": ["who_took_blankets", "careful_scratches", "the_lullaby"]},
   "props": [
-    {"id": "root_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "keep", "at": [0, -148, -68]}}]},
-    {"id": "borrowed_pile", "name": "a tidy pile", "model": "borrowed_pile", "spots": [{"place": {"in": "scene", "at": [12, 30, 8]}}]},
-    {"id": "dream_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "scene", "at": [70, 0, 60]}}]},
-    {"id": "egg", "name": "the egg", "model": "egg_in_blankets", "spots": [{"place": {"in": "scene", "at": [78, 0, 66]}}]},
-    {"id": "footprint", "name": "a giant's footprints", "model": "footprints_past", "spots": [{"place": {"in": "scene", "at": [120, 0, 100], "within": 8}}]},
-    {"id": "loose_corner", "name": "a loose corner of blanket", "model": "blanket_corner", "spots": [{"place": {"in": "scene", "at": [78, 1, 64]}}]}
+    {"id": "root_curtain", "name": "the bark of the Root", "model": "root_curtain", "spots": [{"place": {"in": "keep", "at": [0, -148, -76.4]}}]},
+    {"id": "root_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "keep", "at": [0, -148, -65]}}]},
+    {"id": "borrowed_pile", "name": "a tidy pile", "model": "borrowed_pile", "spots": [{"place": {"in": "scene", "at": [13, 16, 52]}}]},
+    {"id": "dream_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "scene", "at": [74, 0, 68]}}]},
+    {"id": "egg", "name": "the egg", "model": "egg_in_blankets", "spots": [{"place": {"in": "scene", "at": [73, 0, 50.2], "within": 5}}]},
+    {"id": "footprint", "name": "a giant's footprints", "model": "footprints_past", "spots": [{"place": {"in": "scene", "at": [62.5, 0, 86], "within": 5}}]},
+    {"id": "loose_corner", "name": "a loose corner of blanket", "model": "blanket_corner", "spots": [{"place": {"in": "scene", "at": [74.7, 1, 52.3], "within": 4.5}}]}
   ],
   "talks": [
     {"id": "going_down", "lines": [
@@ -93,16 +94,16 @@
   ],
   "steps": [
     {"id": "going_down", "kind": "talk", "objective": "Tell the giants that you are going.", "icon": "giants_table", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "Touch the lantern by the great stair.", "show": "Go up to supper and press the key by the table."}, "talk": {"who": "librarian", "talk": "going_down"}, "in": "hall_supper"},
-    {"id": "root", "kind": "go", "objective": "Cross the long bridge to the Ember Root.", "icon": "ember_root", "after": "root", "hints": {"nudge": "Down the east well, then follow the bridge with the lanterns.", "show": "This way! I will put lights down."}, "go": {"to": {"in": "keep", "at": [0, -148, -68], "within": 8}}},
+    {"id": "root", "kind": "go", "objective": "Cross the long bridge to the Ember Root.", "icon": "ember_root", "after": "root", "hints": {"nudge": "Down the east well, then follow the bridge with the lanterns.", "show": "This way! I will put lights down."}, "go": {"to": {"in": "keep", "at": [0, -148, -65], "within": 8}}},
     {"id": "knock", "kind": "use", "objective": "Play the lullaby by the Root.", "icon": "music_box", "after": "knock", "hints": {"nudge": "What did the Bell-Ringer give you? Try that.", "show": "Stand by the big glowing root and press the key."}, "use": {"prop": "root_song", "count": 1}},
-    {"id": "borrowed", "kind": "find", "objective": "Look at the tidy pile.", "icon": "borrowed_pile", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "borrowed", "hints": {"nudge": "Somebody has been tidying down here.", "show": "The pile by the wall. Press the key."}, "find": {"prop": "borrowed_pile", "count": 1}, "in": "warm_way"},
-    {"id": "tiptoe", "kind": "go", "objective": "Walk softly past the sleeping dragon.", "icon": "tiptoe", "marker": {"in": "keep", "at": [0, -148, -68]}, "before": "tiptoe_start", "after": "tiptoe", "hints": {"nudge": "Slowly. Go round, with one hand on the wall.", "show": "Follow the little lights on the floor."}, "go": {"to": {"in": "scene", "at": [70, 0, 60], "within": 6}, "quiet": true}, "in": "warm_way"},
-    {"id": "bad_dream", "kind": "use", "objective": "Play the lullaby for the dragon.", "icon": "music_box", "marker": {"in": "keep", "at": [0, -148, -68]}, "before": "bad_dream_start", "hints": {"nudge": "It is not cross, it is only worried. Play the song.", "show": "Press the key. Play it softly."}, "use": {"prop": "dream_song", "count": 1}, "in": "warm_way"},
-    {"id": "light_moves", "kind": "scene", "objective": "Look at what the dragon is holding.", "icon": "egg_blankets", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "light_moves", "hints": {"nudge": "Look. Just look.", "show": "The scene plays by itself."}, "scene": {"id": "warm_way", "seconds": 14}},
-    {"id": "tap", "kind": "use", "objective": "Tap very gently on the egg.", "icon": "egg_tap", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "tap", "hints": {"nudge": "One finger. Very gently.", "show": "Go to the egg and press the key."}, "use": {"prop": "egg", "count": 1}, "in": "warm_way"},
-    {"id": "think", "kind": "choose", "objective": "Tell Pip what you think.", "icon": "question_kind", "marker": {"in": "keep", "at": [0, -148, -68]}, "hints": {"nudge": "There is no wrong answer. Not even mine.", "show": "Say it was shy. That is a good one."}, "choose": {"who": "pip", "talk": "think"}, "in": "warm_way"},
-    {"id": "footprints", "kind": "find", "objective": "Look at the footprints past the dragon.", "icon": "footprints_giant", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "footprints", "hints": {"nudge": "Look at the floor. Big feet!", "show": "Past the tail, by the dark way. Press the key."}, "find": {"prop": "footprint", "count": 1}, "in": "warm_way"},
-    {"id": "tuck_in", "kind": "use", "objective": "Tuck in the egg.", "icon": "blanket_tuck", "marker": {"in": "keep", "at": [0, -148, -68]}, "after": "tuck_in", "hints": {"nudge": "Somebody's blanket is coming off.", "show": "Press the key at the loose corner."}, "use": {"prop": "loose_corner", "count": 1}, "in": "warm_way"},
+    {"id": "borrowed", "kind": "find", "objective": "Look at the tidy pile.", "icon": "borrowed_pile", "marker": {"in": "keep", "at": [0, -148, -65]}, "after": "borrowed", "hints": {"nudge": "Somebody has been tidying down here.", "show": "The pile by the wall. Press the key."}, "find": {"prop": "borrowed_pile", "count": 1}, "in": "warm_way"},
+    {"id": "tiptoe", "kind": "go", "objective": "Walk softly past the sleeping dragon.", "icon": "tiptoe", "marker": {"in": "keep", "at": [0, -148, -65]}, "before": "tiptoe_start", "after": "tiptoe", "hints": {"nudge": "Slowly. Go round, with one hand on the wall.", "show": "Follow the little lights on the floor."}, "go": {"to": {"in": "scene", "at": [74, 0, 68], "within": 5}, "through": [{"in": "scene", "at": [42, 0, 28], "within": 6}, {"in": "scene", "at": [74, 0, 12], "within": 6}, {"in": "scene", "at": [107, 0, 40], "within": 6}], "quiet": true}, "in": "warm_way"},
+    {"id": "bad_dream", "kind": "use", "objective": "Play the lullaby for the dragon.", "icon": "music_box", "marker": {"in": "keep", "at": [0, -148, -65]}, "before": "bad_dream_start", "hints": {"nudge": "It is not cross, it is only worried. Play the song.", "show": "Press the key. Play it softly."}, "use": {"prop": "dream_song", "count": 1}, "in": "warm_way"},
+    {"id": "light_moves", "kind": "scene", "objective": "Look at what the dragon is holding.", "icon": "egg_blankets", "marker": {"in": "keep", "at": [0, -148, -65]}, "after": "light_moves", "hints": {"nudge": "Look. Just look.", "show": "The scene plays by itself."}, "scene": {"id": "warm_way", "seconds": 16}, "look": [{"in": "scene", "at": [73, 4, 50.2]}]},
+    {"id": "tap", "kind": "use", "objective": "Tap very gently on the egg.", "icon": "egg_tap", "marker": {"in": "keep", "at": [0, -148, -65]}, "after": "tap", "hints": {"nudge": "One finger. Very gently.", "show": "Go to the egg and press the key."}, "use": {"prop": "egg", "count": 1}, "in": "warm_way"},
+    {"id": "think", "kind": "choose", "objective": "Tell Pip what you think.", "icon": "question_kind", "marker": {"in": "keep", "at": [0, -148, -65]}, "hints": {"nudge": "There is no wrong answer. Not even mine.", "show": "Say it was shy. That is a good one."}, "choose": {"who": "pip", "talk": "think"}, "in": "warm_way"},
+    {"id": "footprints", "kind": "find", "objective": "Look at the footprints past the dragon.", "icon": "footprints_giant", "marker": {"in": "keep", "at": [0, -148, -65]}, "after": "footprints", "hints": {"nudge": "Look at the floor. Big feet!", "show": "Past the tail, by the dark way. Press the key."}, "find": {"prop": "footprint", "count": 1}, "in": "warm_way"},
+    {"id": "tuck_in", "kind": "use", "objective": "Tuck in the egg.", "icon": "blanket_tuck", "marker": {"in": "keep", "at": [0, -148, -65]}, "after": "tuck_in", "hints": {"nudge": "Somebody's blanket is coming off.", "show": "Press the key at the loose corner."}, "use": {"prop": "loose_corner", "count": 1}, "in": "warm_way"},
     {"id": "not_back", "kind": "talk", "objective": "Tell the Old Keeper.", "icon": "old_keeper_lantern", "marker": {"in": "keep", "at": [-16, 0, 131]}, "hints": {"nudge": "He is waiting up. He always is.", "show": "Go to the Old Keeper and press the key."}, "talk": {"who": "old_keeper", "talk": "not_back"}, "in": "hall_supper"}
   ],
   "rewards": {"xp": 250, "keepsake": "egg_warmer", "opens": ["true_page"]},

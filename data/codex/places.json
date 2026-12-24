@@ -36,6 +36,19 @@
       "locked_hint": "Your hearth can take you there.",
       "see_also": ["training_dummy", "place_hearth"],
       "order": 3
+    },
+    {
+      "id": "the_true_page",
+      "name": "The dragon and the fire",
+      "icon": "flame",
+      "art": "egg_blankets",
+      "chips": ["The Keep"],
+      "summary": "What really happened to our fire.",
+      "struck": "A dragon stole our fire.",
+      "body": "A dragon came to our Keep long ago. We said that it stole our fire. It did not. It had an egg, and the egg was cold, and it was too shy to ask. We could have asked, too.",
+      "unlock": {"type": "quest_opens", "target": "true_page"},
+      "locked_hint": "Someone very large knows. The last of the quests goes there.",
+      "order": 4
     }
   ]
 }

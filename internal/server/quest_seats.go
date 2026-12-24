@@ -33,18 +33,19 @@ func (s *Server) helped(p *player, who string) bool {
 }
 
 // guest says whether one of the cast is who takes a seat in the scene a
-// keeper is in.
-func (s *Server) guest(c *questScene, who string) bool {
+// keeper is in: whoever sits there already does not come in again.
+func (s *Server) guest(p *player, who string) bool {
+	c := p.q.scene
 	q := s.questBook().Quest(c.quest)
-	return c.comes > 0 && q != nil && slices.Contains(q.Rewards.Seats, who)
+	return c.comes > 0 && q != nil && slices.Contains(q.Rewards.Seats, who) && !s.helped(p, who) && !s.cameIn(p, who)
 }
 
 // supper says whether one with a seat is in the hall for a keeper who is.
 func (s *Server) supper(p *player, who string) bool {
-	if s.guest(p.q.scene, who) {
+	if s.guest(p, who) {
 		return s.now >= p.q.scene.comes
 	}
-	return s.helped(p, who)
+	return s.helped(p, who) || s.cameIn(p, who)
 }
 
 // atSupper gives how one of the cast is in the hall: whoever comes stands for
@@ -53,7 +54,7 @@ func (s *Server) atSupper(p *player, m quest.Member) string {
 	switch {
 	case s.seat(m.ID) == 0:
 		return ""
-	case s.guest(p.q.scene, m.ID) && s.now < p.q.scene.comes+quest.ComeStandFor:
+	case s.guest(p, m.ID) && s.now < p.q.scene.comes+quest.ComeStandFor:
 		return castmodel.Stand
 	}
 	return castmodel.Sit
@@ -63,7 +64,7 @@ func (s *Server) atSupper(p *player, m quest.Member) string {
 func (s *Server) supperMark(p *player) (questSpot, bool) {
 	c := p.q.scene
 	for _, m := range c.stage.Cast {
-		if c.stage.Seats && s.guest(c, m.Who) {
+		if c.stage.Seats && s.guest(p, m.Who) {
 			return questSpot{in: c.in, at: m.At, reach: quest.DefaultWithin}, true
 		}
 	}

@@ -72,6 +72,9 @@ type Model struct {
 	// Held is how it goes with who brings it: "" as the step says, or
 	// "behind" them on a rope.
 	Held string `json:"held,omitempty"`
+	// Own says that it is a keeper's own: it stands the way the server says,
+	// with a cushion in the colours of whose it is.
+	Own bool `json:"own,omitempty"`
 	// Within says that it is part of what another thing already shows, and
 	// has no look of its own: Here is empty then.
 	Within bool `json:"within,omitempty"`
@@ -95,6 +98,7 @@ type file struct {
 	Version int               `json:"$schema_version"`
 	Note    string            `json:"note"`
 	Models  map[string]*Model `json:"models"`
+	Cues    Cues              `json:"cues,omitempty"` // cues.go
 }
 
 // Built gives the game's own models. A file that cannot be read stops the
@@ -104,44 +108,67 @@ var Built = sync.OnceValue(func() Models {
 	return m
 })
 
+// BuiltCues gives the game's own cues (cues.go).
+var BuiltCues = sync.OnceValue(func() Cues {
+	c, _ := LoadCues(data.QuestProps)
+	return c
+})
+
 // Load reads every file of a folder with Dir in it. A name may be in one
 // file only.
 func Load(files fs.FS) (Models, error) {
-	out := Models{}
+	out, _, err := load(files)
+	return out, err
+}
+
+// LoadCues reads the cues of the same files. A quest's are in one file only.
+func LoadCues(files fs.FS) (Cues, error) {
+	_, out, err := load(files)
+	return out, err
+}
+
+func load(files fs.FS) (Models, Cues, error) {
+	out, cues := Models{}, Cues{}
 	names, err := fs.Glob(files, path.Join(Dir, "*.json"))
 	if err != nil {
-		return out, err
+		return out, cues, err
 	}
 	for _, name := range names {
 		b, err := fs.ReadFile(files, name)
 		if err != nil {
-			return out, err
+			return out, cues, err
 		}
 		var f file
 		d := json.NewDecoder(bytes.NewReader(b))
 		d.DisallowUnknownFields()
 		if err := d.Decode(&f); err != nil {
-			return out, fmt.Errorf("%s: %w", name, err)
+			return out, cues, fmt.Errorf("%s: %w", name, err)
 		}
 		if f.Version != version {
-			return out, fmt.Errorf("%s: $schema_version is %d, not %d", name, f.Version, version)
+			return out, cues, fmt.Errorf("%s: $schema_version is %d, not %d", name, f.Version, version)
+		}
+		for id, c := range f.Cues {
+			if cues[id] != nil {
+				return out, cues, fmt.Errorf("%s: the cues of %q are in two files", name, id)
+			}
+			cues[id] = c
 		}
 		for id, m := range f.Models {
 			if out[id] != nil {
-				return out, fmt.Errorf("%s: there are two models %q", name, id)
+				return out, cues, fmt.Errorf("%s: there are two models %q", name, id)
 			}
 			if m == nil || (len(m.Here) == 0) != (m.Within || len(m.Beasts) > 0) {
-				return out, fmt.Errorf("%s: %s: here has no piece, and it is not within another", name, id)
+				return out, cues, fmt.Errorf("%s: %s: here has no piece, and it is not within another", name, id)
 			}
 			for _, p := range slices.Concat(m.Here, m.Done) {
 				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 || p.Nth < 0 || p.Look < 0 || p.Times < 0 || p.Times > 16 || !slices.Contains(states, p.When) {
-					return out, fmt.Errorf("%s: %s: %+v wants a piece, a turn from 0 to 3 and a spot from 1", name, id, p)
+					return out, cues, fmt.Errorf("%s: %s: %+v wants a piece, a turn from 0 to 3 and a spot from 1", name, id, p)
 				}
 			}
 			out[id] = m
 		}
 	}
-	return out, nil
+	return out, cues, nil
 }
 
 // Parts gives the pieces of a thing of a quest: of its model, at a spot from

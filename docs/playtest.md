@@ -49,6 +49,13 @@ Eight quests end the story, and this version offers them all.
   you built? Is the Captain's chair large enough? Take the house down before the scene and go back to it.
 - **Build with what they give**: the Library's group Gifts. Put your keepsakes on the trophy stand. Is the Captain in the chair on some evening?
 
+- **The Lullaby** (`-quest the_lullaby`). Ask the giants in any order. Can a child see who sings, with the sound off? Does the hum
+  from the well frighten anybody? It must not.
+- **The Warm Thing Under the Mountain** (`-quest the_warm_thing`). Let a child play it with the text covered. At the dragon's arms: do they say "egg"?
+  Tap on the egg three times, and wait. Run past the dragon once.
+- **A Seat at the Table** (`-quest seat_at_the_table`). Who sits there? Find what your own quests put on the table. Sit down in your chair, then
+  look for it by day in the Great Hall, and for your friend's. The lantern by the great stair takes you up to supper again.
+
 ## What to try in 2.4.0
 
 2.4.0 is protocol 30: it does not play with 2.2.0 or 2.3.0. Every game and

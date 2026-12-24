@@ -182,7 +182,7 @@ func (s *Server) tellStates(dst, src *player) {
 
 // stance takes a player's weapon out, or puts it away.
 func (s *Server) stance(p *player, fighting bool) {
-	if p.fighting == fighting {
+	if p.fighting == fighting || fighting && s.onTiptoe(p) {
 		return
 	}
 	p.fighting = fighting

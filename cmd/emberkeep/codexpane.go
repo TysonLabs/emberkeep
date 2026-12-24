@@ -226,6 +226,8 @@ func howToFind(e *codex.Entry) string {
 		return "Land a blow on it to add it to your Codex."
 	case codex.PlaceBlock:
 		return "Place a block of it to add it to your Codex."
+	case codex.QuestOpens:
+		return "A quest adds it to your Codex."
 	case codex.SeeSeason:
 		return "Live through this season to add it to your Codex."
 	}
