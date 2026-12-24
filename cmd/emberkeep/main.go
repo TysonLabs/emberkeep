@@ -2150,6 +2150,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
 			free := !g.menu.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			if free && loading.done() {
+				g.echoKeys() // #486: before the other keys, which its wheel keeps
+			}
+			free = g.playKeysFree(free)
 			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
 				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 			}
@@ -2176,9 +2180,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if free && rl.IsKeyPressed(charmKey) && !g.inMenu() {
 				g.useCharm() // #466
-			}
-			if free && loading.done() {
-				g.echoKeys() // #486
 			}
 			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
