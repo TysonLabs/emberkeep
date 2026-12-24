@@ -25,7 +25,7 @@
 | The east well | (146, 84); the thread starts on its rim, (146, 75) | Walked. A stair 3 wide goes down its wall |
 | The foot of the well | (150, 60), height -148 | Walked, from the yard |
 | Three tangles | (160, 30), (175, 20) and (165, 44), on the shore | Walked |
-| The woolly hole | (175, 60), height -145, in the cavern's wall | Walked. The hole itself is a prop on the wall |
+| The woolly hole | (169.5, 55), height -148, in the cavern's wall | Walked. The hole itself is a prop on the wall |
 
 No ward is in the caverns today, so no creature walks there. If one is added, keep it off this shore.
 
@@ -52,7 +52,7 @@ Only for a keeper who has not done quest 14.
 - **Kind:** `talk` · **Icon:** `blanket_missing` · **Where:** the brazier
 - **Objective:** Talk to the Quartermaster.
 
-> **The Quartermaster:** Blankets! There were forty on the hooks, and now there are forty hooks on the hooks.
+> **The Quartermaster:** Blankets! There were forty on the hooks, and now there are only hooks.
 > **You:** "Maybe somebody was cold." / "Who took them?"
 > **The Quartermaster** *(cold)*: Then they should have filled in a form. It is a warm form.
 > **The Quartermaster** *(who)*: Everybody says it was not them. That makes everybody very suspicious.
@@ -120,7 +120,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 
 ### 7. The woolly hole
 
-- **Kind:** `find` · **Icon:** `hole_woolly` · **Where:** (175, 60)
+- **Kind:** `find` · **Icon:** `hole_woolly` · **Where:** (169.5, 55)
 - **Objective:** Look in the hole at the thread's end.
 - **What happens:** a round hole in the rock, as high as a barn door. It is lined with wool from top to bottom, and swept. There are no blankets in it. There is a very large dent in the wool, where somebody lay down and curled up small. Next to it, eleven
   crumpled letters stand in a tidy row.
@@ -139,7 +139,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 
 > **Pip:** "Dear Giants. You do not know me."
 > **Pip:** "Dear Giants. Sorry to bother you at this time of night."
-> **Pip:** "Dear Giants. It is not for me, it is for" and then there is a big smudge.
+> **Pip:** "Dear Giants. It is not for me, it is for" and then a big smudge.
 > **Pip:** "Dear Giants. Is it all right if I."
 > **Pip:** That is where it stops.
 > **Pip:** "Dear Giants. Never mind."
@@ -174,7 +174,7 @@ As the last giant speaks, something red tickles Pip on the nose: a thread. It ru
 > **The Quartermaster:** So they were not stolen. They were borrowed, by somebody very bad at asking.
 > **The Quartermaster:** That is a different page altogether. I shall need the green pen.
 > **You:** "Are you cross?" / "Here is your wool."
-> **The Quartermaster** *(cross)*: I was, a bit. Then I counted how many of us had a door, and never once said "come in".
+> **The Quartermaster** *(cross)*: I was, a bit. Then I counted how many of us have doors, and never said "come in".
 > **The Quartermaster** *(your wool)*: That is one blanket's worth. I had better make it into something.
 > **The Quartermaster:** There, a cape. Blankets: one, and it is on you.
 

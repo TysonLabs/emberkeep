@@ -21,6 +21,9 @@ func questWants(s *quest.Step, prop string) bool {
 	if s.Use != nil && s.Use.Aim == prop && prop != "" {
 		return true // a mirror to turn
 	}
+	if s.Follow != nil && s.Follow.Prop == prop && prop != "" {
+		return true // it leads the way (#473)
+	}
 	act, _ := stepAct(s, prop)
 	return act != 0 || s.Use != nil && s.Use.Prop == prop ||
 		s.Scene != nil && s.Scene.Mends != nil && s.Scene.Mends.Prop == prop // to mend (#468)

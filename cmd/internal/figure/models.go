@@ -138,6 +138,10 @@ type Figure struct {
 	// what the hands hold for the length of one skill (#469). Nil is none.
 	Worn *Outfit
 	Prop *Prop
+	// Cape is a look over all of it (cape.go), or nil, and CapeLift how far
+	// its cloth is off the back, in radians.
+	Cape     *Cape
+	CapeLift float64
 	// Stance and Lift place a creature that is not a person, in place of
 	// Pose: how far each bone of its rig is turned, and how high the rig's
 	// root is above the ground.
@@ -265,6 +269,9 @@ func (f *Figure) body() {
 	}
 	if f.Prop != nil {
 		part(f.Prop.mesh, f.Prop.at(placed))
+	}
+	if f.Cape != nil {
+		f.Cape.draw(placed, f.CapeLift)
 	}
 }
 

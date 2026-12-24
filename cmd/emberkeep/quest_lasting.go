@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // The lasting things quests give (quest.Rewards.Opens, quest.Lasting), each
@@ -33,6 +34,8 @@ var opensWords = map[string][2]string{
 	starMap:              {"A star map", "It is a roof by your hearth. Its stars glow at night."},
 	twoShadows:           {"Two small shadows", "Look at the lamplighter's window at night."},
 	teapotFamily:         {"New neighbours", "The sproutlings live by the teapot now. They wave at you."},
+	quest.BlanketCape:    {"The blanket cape", "It is on you, whatever you wear. Your friends see it too."},
+	quest.HighLantern:    {"The high lantern", "Touch it, and it takes you to its twin, up on the wall and down again."},
 	psstWind:             {"A small wind", "It says something when you cross the Causeway."},
 	"map_librarians_key": {"A mark on your map", "The Librarian's Key opens the Smith's Vault."},
 	"map_smiths_key":     {"A mark on your map", "The Smith's Key opens the Captain's Strongroom."},
@@ -77,6 +80,7 @@ type lastingPost struct{ at, size [3]float64 }
 type lastingShown struct {
 	posts []lastingPost
 	stars [][3]float64 // lights of the star map, at night
+	lamps [][3]float64 // of the high lanterns
 	// window is the lower middle of a pane two shadows stand at.
 	window  [3]float64
 	shadows bool
@@ -128,6 +132,7 @@ func (g *game) addLasting(out *questShown) {
 			}
 		}
 	}
+	g.addLanterns(out) // quest_high_lantern.go
 	near := func(p [3]float64, far float64) ([3]float64, bool) {
 		at, ok := g.keepSpot(&p)
 		return at, ok && math.Hypot(at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z)) < far

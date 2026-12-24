@@ -69,6 +69,9 @@ type questTold struct {
 	age    float64     // seconds, for what moves by itself
 	keyed  questKeyed  // quest_keys.go
 	moved  questMoved  // quest_props_move.go
+	bounce bounced     // quest_roofs.go
+	newts  questNewts  // quest_newts.go
+	thread questThread // quest_thread.go
 	march  march       // quest_march.go
 }
 
@@ -481,7 +484,10 @@ func (g *game) questHere() (questHere, bool) {
 			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
 		}
 	}
-	return found, !math.IsInf(best, 1)
+	if math.IsInf(best, 1) {
+		return g.lanternHere() // quest_high_lantern.go
+	}
+	return found, true
 }
 
 // stepAct gives what a keeper does with a thing at a step, and its word; 0
