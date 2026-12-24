@@ -160,7 +160,7 @@ func (s *Server) hitPart(p *player, b blow) bool {
 	k := b.skill
 	switch {
 	case k.Wave != nil:
-		s.sendWave(p, b.family, b.n, k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
+		s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
 	case k.Parry != nil:
 		s.startParry(p, b)
 	case k.Raise != nil:
@@ -184,7 +184,7 @@ func (s *Server) startParry(p *player, b blow) {
 	if def.Arc >= 2*math.Pi-1e-6 {
 		area = combat.Area{Form: combat.Circle, At: p.pos, Radius: def.Radius}
 	}
-	e := areaSpot(p, b.family, b.n, area, y.from, y.until)
+	e := areaSpot(p, b.family, b.n, twistLook(b.skill), area, y.from, y.until)
 	e.Follow = p.number
 	y.id = s.tellSpot(p.in, p, e)
 	s.parts.parries = append(s.parts.parries, y)
@@ -276,7 +276,7 @@ func (s *Server) endSpot(g *spot) {
 		return
 	}
 	if e.Wave != nil {
-		s.sendWave(g.by, g.family, g.n, e.Wave, e.Harm, proto.CauseSpot, e.Knock, 0, g.at, g.yaw, g.until)
+		s.sendWave(g.by, g.family, g.n, twistLook(g.skill), e.Wave, e.Harm, proto.CauseSpot, e.Knock, 0, g.at, g.yaw, g.until)
 		return
 	}
 	area := g.area()
@@ -291,7 +291,7 @@ func (s *Server) endSpot(g *spot) {
 		}
 		return // each heal is told by its Mended
 	}
-	s.showArea(g.in, g.by, g.family, g.n, area, g.until, g.until+burstShown)
+	s.showArea(g.in, g.by, g.family, g.n, twistLook(g.skill), area, g.until, g.until+burstShown)
 	s.strikeArea(g.by, area, e.Harm, g.until, proto.CauseSpot, func(t *thing) {
 		if e.Knock > 0 {
 			s.shove(t, g.at, e.Knock)
@@ -303,7 +303,7 @@ func (s *Server) endSpot(g *spot) {
 // strip goes no farther than the first solid block on its middle line.
 // The whole ground it will pass is told at its start, as a Spot with
 // Patch and Thick.
-func (s *Server) sendWave(p *player, f progress.Type, n int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
+func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
 	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
 	area := combat.Area{Form: combat.Ring, At: at, Inner: w.From, Radius: w.To}
 	if !w.Ring() {
@@ -317,7 +317,7 @@ func (s *Server) sendWave(p *player, f progress.Type, n int, w *combat.Wave, har
 	if v.far-v.front < 0.1 {
 		return // a wall right in front of it
 	}
-	e := areaSpot(p, f, n, area, when, when+(v.far-v.front)/w.Speed)
+	e := areaSpot(p, f, n, look, area, when, when+(v.far-v.front)/w.Speed)
 	e.Thick = w.Thick
 	s.tellSpot(p.in, p, e)
 	s.parts.waves = append(s.parts.waves, v)
@@ -381,7 +381,7 @@ const starShown = 0.5
 // the shape, and its harm comes Delay later. A star too long after the
 // first, or of another skill, starts a new shape.
 func (s *Server) putStar(p *player, b blow) {
-	st, k := b.skill.Stars, &p.parts
+	st, k, look := b.skill.Stars, &p.parts, twistLook(b.skill)
 	if len(k.stars) == 0 || k.starsOf != b.n || b.lands > k.starsUntil {
 		for _, id := range k.starIDs {
 			s.endShown(id, b.lands)
@@ -394,7 +394,7 @@ func (s *Server) putStar(p *player, b blow) {
 	if len(k.stars) < combat.StarCount {
 		when = k.starsUntil
 	}
-	k.starIDs = append(k.starIDs, s.showArea(p.in, p, b.family, b.n, combat.Area{Form: combat.Circle, At: at, Radius: starShown}, b.lands, when))
+	k.starIDs = append(k.starIDs, s.showArea(p.in, p, b.family, b.n, look, combat.Area{Form: combat.Circle, At: at, Radius: starShown}, b.lands, when))
 	if len(k.stars) < combat.StarCount {
 		return
 	}
@@ -404,10 +404,10 @@ func (s *Server) putStar(p *player, b blow) {
 	}
 	k.stars, k.starIDs = nil, nil
 	in, harm := p.in, b.skill.Harm
-	s.showArea(in, p, b.family, b.n, area, b.lands, when)
+	s.showArea(in, p, b.family, b.n, look, area, b.lands, when)
 	s.parts.dues = append(s.parts.dues, due{by: p, at: when, do: func() {
 		if p.in == in {
-			s.showArea(in, p, b.family, b.n, area, when, when+burstShown)
+			s.showArea(in, p, b.family, b.n, look, area, when, when+burstShown)
 			s.strikeArea(p, area, harm, when, proto.CauseSpot, nil)
 		}
 	}})

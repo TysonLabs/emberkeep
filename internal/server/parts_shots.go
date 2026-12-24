@@ -75,7 +75,7 @@ func (s *Server) tellShot(f *shot, reach float64) {
 	s.lastID++
 	f.id = s.lastID
 	f.said = proto.Shot{ID: f.id, Who: f.by.number, Family: f.family, Skill: f.n, From: f.from, Dir: f.dir, Speed: sh.Speed, Range: reach, At: f.at,
-		Mends: sh.Mend > 0, Width: sh.Width}
+		Mends: sh.Mend > 0, Width: sh.Width, Twist: twistLook(f.skill)}
 	s.tellIn(f.in, nil, f.said)
 }
 
@@ -108,7 +108,6 @@ func (s *Server) afterShot(f *shot) bool {
 	case sh.Returns:
 		k := *f.skill
 		c := *sh
-		c.Far = 0
 		k.Shot = &c
 		return s.turnHome(f, &k, when, &home{hits: map[*thing]int{}, most: 1})
 	case sh.Sticks != nil:
@@ -159,7 +158,7 @@ func (s *Server) hop(f *shot, when float64) bool {
 	}
 	k := *f.skill
 	c := *k.Shot
-	c.Range, c.Far = h.Reach+next.girth+1, 0
+	c.Range = h.Reach + next.girth + 1
 	k.Shot = &c
 	dir, _ := toward(f.pos, chest(next.pos))
 	s.turnShot(f, proto.ShotHops, f.on, &k, dir, c.Range, when).hit = hit

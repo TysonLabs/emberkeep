@@ -285,17 +285,14 @@ func (g *game) volleyAt(now float64) volley {
 	out.spots = append(out.spots, g.statesAt(now)...) // raised shields and wards (#371 S3)
 	out.spots = append(out.spots, g.pinsAt(now)...)   // Snare Arrow's holds (#371 S5)
 	if s, n := g.fight.Aimed(); s != nil && s.Spot == nil && g.mode == fighting && !g.flying {
-		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
-		out.spots = append(out.spots, g.aimedParts(combat.Perked(g.fight.Weapon(), s, n, 0, g.perks(), mastered), n)...) // #480
+		out.spots = append(out.spots, g.aimedParts(s, n)...) // #480
 	} else if s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
-		// The circle the server will place: with the perks and mastery (#322).
-		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
-		p := combat.Perked(g.fight.Weapon(), s, n, 0, g.perks(), mastered)
-		if st := p.Spot.Strip; st != nil {
+		// The circle the server will place: the weapon has the Twists (#477).
+		if st := s.Spot.Strip; st != nil {
 			// A strip runs from the feet the way the blow will face (#371).
 			out.spots = append(out.spots, spotLook{at: g.player.Pos, length: st.Length, width: st.Width, yaw: g.aimYaw(), aimed: true})
 		} else {
-			out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Friendly(), aimed: true})
+			out.spots = append(out.spots, spotLook{at: g.spotAt(s.Spot.Range), radius: s.Spot.Radius, heal: s.Spot.Friendly(), aimed: true})
 		}
 	}
 	return out

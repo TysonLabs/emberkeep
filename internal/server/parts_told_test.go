@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -288,5 +289,52 @@ func TestARaisedThingIsTold(t *testing.T) {
 	r.Leave(r.ann.number)
 	if gone := of[proto.LaidGone](r.Events(r.bob.number)); len(gone) != 1 || gone[0].ID != got[0].ID {
 		t.Errorf("Ann gone: %+v", gone)
+	}
+}
+
+// Every part tells the look of the Twist its skill has (#477), so that a
+// game can draw it: the spots, the shots and the raised things.
+func TestThePartsTellTheirTwist(t *testing.T) {
+	t.Parallel()
+	want := proto.TwistLook(1, 2)
+	for name, part := range map[string]string{
+		"spot":   castSpot + `,"end":{"harm":5}}`,
+		"ring":   `"harm":5,` + castSpot + `,"end":{"harm":5,"wave":{"from_blocks":1,"to_blocks":5,"blocks_s":10,"thick_blocks":1}}}`,
+		"wave":   `"harm":5,"wave":{"length_blocks":10,"width_blocks":4,"blocks_s":2,"thick_blocks":2}`,
+		"parry":  `"clip":"cast","parry":{"does":"stop","arc_deg":120,"radius_blocks":5,"seconds":5}`,
+		"stars":  `"clip":"cast","harm":50,"stars":{"range_blocks":16,"apart_blocks":8,"seconds":8,"delay_s":0.3}`,
+		"raised": `"clip":"cast","raise":{"range_blocks":14,"radius_blocks":1.5,"height_blocks":2.5,"seconds":4}`,
+		"shot":   oneShot + `}`,
+	} {
+		r := playPart(t, part)
+		r.skills[0].Twist = combat.Pick{At: 1, Choice: 2}
+		uses := 1
+		if name == "stars" {
+			uses = combat.StarCount
+		}
+		for i := range uses {
+			r.use(1, r.by(5, 3*float64(i)))
+		}
+		pass(r.Server, 5)
+		told := 0
+		for _, e := range r.Events(r.bob.number) {
+			look := want
+			switch e := e.(type) {
+			case proto.Spot:
+				look = e.Twist
+			case proto.Shot:
+				look = e.Twist
+			case proto.Laid:
+				look = e.Twist
+			default:
+				continue
+			}
+			if told++; look != want {
+				t.Errorf("%s: told look %d, want %d: %+v", name, look, want, e)
+			}
+		}
+		if least := map[string]int{"spot": 2, "ring": 2, "stars": 5}[name]; told < max(1, least) {
+			t.Errorf("%s: only %d messages", name, told)
+		}
 	}
 }

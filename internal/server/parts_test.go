@@ -46,7 +46,10 @@ func playPart(t *testing.T, fields ...string) *partRun {
 		}
 		skills = append(skills, k)
 	}
-	file["weapons"].([]any)[0].(map[string]any)["skills"] = skills
+	sword := file["weapons"].([]any)[0].(map[string]any)
+	sword["skills"] = skills
+	delete(sword, "twists")
+	delete(sword, "masteries")
 	if b, err = json.Marshal(file); err != nil {
 		t.Fatal(err)
 	}

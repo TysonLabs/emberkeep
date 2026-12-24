@@ -90,7 +90,7 @@ type spot struct {
 	in          int
 	by          *player
 	skill       *combat.Skill
-	n           int           // the skill's place, for the sticky patch's Spot
+	n           int           // the skill's place
 	family      progress.Type // the striker's weapon's
 	at          [3]float64
 	yaw         float64 // the way a strip runs (#371)
@@ -113,15 +113,6 @@ func (g *spot) area() combat.Area {
 		return combat.Area{Form: combat.Strip, At: g.at, Length: st.Length, Width: st.Width, Facing: g.yaw}
 	}
 	return combat.Area{Form: combat.Circle, At: g.at, Radius: g.skill.Spot.Radius}
-}
-
-// patch is a sticky patch a Sticky Rain leaves (#322): creatures walk
-// slower in it until it ends.
-type patch struct {
-	in     int
-	at     [3]float64
-	radius float64
-	until  float64
 }
 
 // burn is harm a creature takes again after a burning hit.
@@ -212,7 +203,7 @@ func (s *Server) place(p *player, b blow) {
 	if sp.AtSelf || sp.Strip != nil {
 		g.at = p.pos
 	}
-	told := proto.Spot{Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly()}
+	told := proto.Spot{Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly(), Twist: twistLook(b.skill)}
 	if st := sp.Strip; st != nil {
 		g.yaw = b.yaw
 		told.Length, told.Width, told.Yaw = st.Length, st.Width, g.yaw
@@ -454,7 +445,7 @@ func (s *Server) burst(f *shot, when float64) bool {
 	}
 	ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
 	s.tellSpot(f.in, nil, proto.Spot{Who: f.by.number, Family: f.family, Skill: f.n, At: ground, Radius: sh.Burst.Radius,
-		From: when, Until: when + burstShown, Patch: true})
+		From: when, Until: when + burstShown, Patch: true, Twist: twistLook(f.skill)})
 	return s.endShot(f)
 }
 
@@ -463,17 +454,13 @@ func (s *Server) burst(f *shot, when float64) bool {
 const burstShown = 0.35
 
 // shotHurts is a shot meeting a thing it may hurt, hitGone blocks along
-// its flight: its harm (Far Shot's more, far out), a defeat, or a burn.
+// its flight: its harm, a defeat, or a burn.
 // Every hit goes through Server.hurt, so the end boss's glow doubles it
 // (#340).
 func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	sh := f.skill.Shot
 	when := f.at + hitGone/sh.Speed
-	harm := f.skill.Harm
-	if far := sh.Far; far > 0 && hitGone >= sh.Range*combat.FarShare {
-		harm = int(math.Round(float64(harm) * (1 + far))) // Far Shot (#322)
-	}
-	if s.hurtBy(f.by, t, harm, when, proto.CauseShot) {
+	if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return
 	}
@@ -644,37 +631,16 @@ func (s *Server) tickSpots() {
 			continue
 		}
 		s.endSpot(g)
-		if sp := g.skill.Spot; sp.Sticky > 0 {
-			s.stick(g, sp)
-		}
 	}
 	clear(s.spots[len(rest):])
 	s.spots = rest
-	patches := s.patches[:0]
-	for _, c := range s.patches {
-		if c.until > s.now {
-			patches = append(patches, c)
-		}
-	}
-	s.patches = patches
-}
-
-// stick leaves a Sticky Rain's patch where the rain was, and tells the
-// world of it as a circle that harms nothing, from the rain's end.
-func (s *Server) stick(g *spot, sp *combat.Spot) {
-	c := patch{in: g.in, at: g.at, radius: sp.Radius, until: g.until + sp.Sticky}
-	s.patches = append(s.patches, c)
-	s.tellSpot(g.in, nil, proto.Spot{Who: g.by.number, Family: g.family, Skill: g.n, At: c.at, Radius: c.radius, From: g.until, Until: c.until, Patch: true})
 }
 
 // slowAt gives how fast a creature walks where it stands, the slowest of
 // what holds it: a Snare Arrow's pin (0, or PinBoss for a rooted creature
-// or a boss, #371 S3), StickySlow in a sticky patch or under a Sticky
-// Rain, a Drowsy Smoke's slow while it lasts (#371 S3), else 1.
+// or a boss, #371 S3), a Drowsy Smoke's slow while it lasts (#371 S3), else
+// 1.
 func (s *Server) slowAt(t *thing) float64 {
-	in := func(at [3]float64, r float64) bool {
-		return combat.Area{Form: combat.Circle, At: at, Radius: r}.Inside(t.pos, t.girth)
-	}
 	share := 1.0
 	if s.now < t.pinUntil {
 		if b := t.brain; b != nil && (b.rooted || b.boss != nil) {
@@ -683,18 +649,10 @@ func (s *Server) slowAt(t *thing) float64 {
 			return 0
 		}
 	}
-	for _, c := range s.patches {
-		if c.in == t.in && in(c.at, c.radius) {
-			share = min(share, combat.StickySlow)
-		}
-	}
 	for _, g := range s.spots {
 		sp := g.skill.Spot
 		if g.in != t.in {
 			continue
-		}
-		if sp.Sticky > 0 && s.now >= g.until-sp.Seconds && in(g.at, sp.Radius) {
-			share = min(share, combat.StickySlow)
 		}
 		if sp.Slow > 0 && s.now >= g.from && s.now <= g.until && g.area().Inside(t.pos, t.girth) {
 			share = min(share, sp.Slow)
@@ -704,7 +662,7 @@ func (s *Server) slowAt(t *thing) float64 {
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand
-// and apart from the others: Mighty Shield Slam (#322).
+// and apart from the others: a skill's knock_blocks.
 func (s *Server) knock(p *player, t *thing, blocks float64) {
 	if t.brain == nil || t.brain.rooted {
 		return // the dummy, a seedling and the end boss stand

@@ -143,7 +143,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -177,6 +177,7 @@ func main() {
 	flag.BoolVar(&benchStill, "bench-still", false, "with -bench: keep the camera where it starts (-x, -z, -face, -pitch) instead of flying, for example on a far plot looking at the Keep (#369 K4)")
 	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium, high or ultra, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
+	questFlags()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -189,6 +190,7 @@ func main() {
 			os.Exit(2)
 		}
 	}
+	mustQuestFlags(joinAddr)
 	// With no -x or -z the player stands where the server says.
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
@@ -299,6 +301,14 @@ func main() {
 		os.Exit(2)
 	}
 	benchSeconds = *bench
+	var castErr error
+	if castAsked, castErr = parseCast(*castFlag); castErr == nil && *castFlag != "" && *screenshot == "" && *bench == 0 {
+		castErr = errors.New("-cast needs -screenshot or -bench")
+	}
+	if castErr != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", castErr)
+		os.Exit(2)
+	}
 	if err := checkWildMode(wildMode); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
@@ -397,6 +407,7 @@ type game struct {
 	found  codex.Found    // the Codex entries the player has found, this game
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
+	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
 	blow   int            // the skill of the player's last blow: 0 the swing
 	// step is the combo step of the last basic attack (#235, #243): 0
 	// slash down, 1 slash up, 2 the shield finisher. chain is the press of
@@ -1998,6 +2009,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.wild.herd.SpawnPerFrame = 0 // a picture shows every animal at once
 	}
 	defer sc.wild.unload()
+	sc.cast = newCastView(valley)
+	defer sc.cast.unload()
 	sc.life = newLife(valley, g.land, sc.props.grows)
 	defer sc.life.unload()
 	if sc.life != nil {
@@ -2319,6 +2332,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
+		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()
@@ -2585,7 +2599,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
 		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here(), placeLine(g.land, g.at.realm, g.player.Pos)), 12, debugY+96, 18, rl.RayWhite)
 		rl.DrawText(sc.detail.line(), 12, debugY+120, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}

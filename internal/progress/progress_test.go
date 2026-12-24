@@ -12,8 +12,8 @@ import (
 
 func TestBuiltReads(t *testing.T) {
 	tu := Built()
-	if tu.PerkLevels != [Perks]int{3, 5, 7, 9} || tu.MasteryLevel != MaxLevel {
-		t.Fatalf("perk levels %v, mastery %d", tu.PerkLevels, tu.MasteryLevel)
+	if tu.TwistLevels != [Perks]int{3, 5, 7, 9} || tu.MasteryLevel != MaxLevel {
+		t.Fatalf("Twist levels %v, mastery %d", tu.TwistLevels, tu.MasteryLevel)
 	}
 	for f := Type(0); f < Types; f++ {
 		if tu.Weapons[f].ID != f.ID() {
@@ -90,49 +90,6 @@ func TestSparGainAtTheLevelCapsChangesNothing(t *testing.T) {
 	want := c
 	if g := c.SparGain(tu, 100); g.Changed() || c != want {
 		t.Fatalf("gain %+v changed a capped character from %+v to %+v", g, want, c)
-	}
-}
-
-func TestPicks(t *testing.T) {
-	tu := Built()
-	c := New()
-	if err := c.PickPerk(tu, Bow, 0, 1); !errors.Is(err, ErrLevel) {
-		t.Fatalf("perk at level 1: %v", err)
-	}
-	c.Hand = Bow
-	for c.Weapons[Bow].Level < tu.PerkLevels[0] {
-		c.Gain(tu, 50)
-	}
-	if n := c.PerksDue(tu, Bow); n != 1 {
-		t.Fatalf("perks due %d", n)
-	}
-	if err := c.PickPerk(tu, Bow, 0, 2); err != nil {
-		t.Fatal(err)
-	}
-	if b := c.Bonus(tu, Bow, "rain_size"); b != 0.15 {
-		t.Fatalf("wide rain bonus %v", b)
-	}
-	// Swap.
-	if err := c.PickPerk(tu, Bow, 0, 1); err != nil || c.Bonus(tu, Bow, "rain_size") != 0 || c.Bonus(tu, Bow, "arrow_speed") != 0.15 {
-		t.Fatalf("swap: %v, %+v", err, c.Weapons[Bow])
-	}
-	for _, bad := range [][2]int{{-1, 1}, {Perks, 1}, {0, 0}, {0, 3}} {
-		if err := c.PickPerk(tu, Bow, bad[0], bad[1]); !errors.Is(err, ErrPerk) {
-			t.Errorf("perk %v: %v", bad, err)
-		}
-	}
-	if err := c.PickPerk(tu, Types, 0, 1); !errors.Is(err, ErrType) {
-		t.Errorf("family: %v", err)
-	}
-	if err := c.PickMastery(tu, Bow, 1); !errors.Is(err, ErrLevel) {
-		t.Fatalf("mastery early: %v", err)
-	}
-	c.Gain(tu, 1<<20)
-	if err := c.PickMastery(tu, Bow, len(tu.Weapons[Bow].Masteries)+1); !errors.Is(err, ErrPerk) {
-		t.Fatalf("mastery out of range: %v", err)
-	}
-	if err := c.PickMastery(tu, Bow, 1); err != nil || c.Weapons[Bow].Mastery != 1 {
-		t.Fatalf("mastery: %v", err)
 	}
 }
 
@@ -220,30 +177,6 @@ func TestAFormOneRecordHasTheDefaultBar(t *testing.T) {
 	}
 }
 
-func TestAMasteryTheTuningNoLongerOffersCountsAsNone(t *testing.T) {
-	tu := Built()
-	c := New()
-	c.Hand = Bow
-	c.Gain(tu, 1<<20)
-	if _, ok := c.Mastered(tu, Bow); ok {
-		t.Fatal("a mastery before one is picked")
-	}
-	if err := c.PickMastery(tu, Bow, 1); err != nil {
-		t.Fatal(err)
-	}
-	if m, ok := c.Mastered(tu, Bow); !ok || m.Skill != "rain_of_arrows" {
-		t.Fatalf("mastered %+v, %v", m, ok)
-	}
-	c.Weapons[Bow].Mastery = uint8(len(tu.Weapons[Bow].Masteries) + 1)
-	read, err := ReadRecord(c.Append(nil))
-	if err != nil {
-		t.Fatalf("a record with a mastery the tuning does not offer: %v", err)
-	}
-	if _, ok := read.Mastered(tu, Bow); ok {
-		t.Error("a mastery the tuning does not offer counts")
-	}
-}
-
 func TestReadRefusesBadTuning(t *testing.T) {
 	good, err := builtText()
 	if err != nil {
@@ -251,12 +184,12 @@ func TestReadRefusesBadTuning(t *testing.T) {
 	}
 	for name, c := range map[string]struct{ from, to, want string }{
 		"short curve":    {`[250, 330, 370, 400, 420, 520, 560, 600, 620]`, `[250, 330]`, "keeper_xp_to_next"},
-		"perk twice":     {`"perk_levels": [3, 5, 7, 9]`, `"perk_levels": [3, 5, 5, 9]`, "perk_levels[3]"},
-		"perk on skill":  {`"perk_levels": [3, 5, 7, 9]`, `"perk_levels": [3, 4, 7, 9]`, "level 4 already"},
+		"level twice":    {`"twist_levels": [3, 5, 7, 9]`, `"twist_levels": [3, 5, 5, 9]`, "twist_levels[3]"},
+		"twist on skill": {`"twist_levels": [3, 5, 7, 9]`, `"twist_levels": [3, 4, 7, 9]`, "level 4 already"},
 		"unknown field":  {`"mastery_level": 10`, `"mastery_level": 10, "masterie": 1`, "unknown field"},
 		"weapons order":  {`"id": "bow"`, `"id": "boww"`, `want "bow"`},
-		"zero amount":    {`"amount": 0.15`, `"amount": 0`, "amount 0"},
-		"no version":     {`"$schema_version": 1,`, ``, "$schema_version"},
+		"perks":          {`"id": "bow",`, `"id": "bow", "perks": [],`, "unknown field"},
+		"no version":     {`"$schema_version": 2,`, ``, "$schema_version"},
 		"negative award": {`"enemy": 10`, `"enemy": -1`, "awards: enemy"},
 		"weapon harm":    {`"weapon_harm": 0.06`, `"weapon_harm": 0.5`, "level_power: weapon_harm"},
 		"keeper harm":    {`"keeper_harm": 0.01`, `"keeper_harm": -0.01`, "level_power: keeper_harm"},

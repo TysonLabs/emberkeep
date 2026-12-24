@@ -227,9 +227,6 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	if s.Move != nil {
 		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
 	}
-	if combo {
-		g.stepping.Scale(combat.StepShare(g.inHand(), g.perks())) // Long Step (#322)
-	}
 	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
 	if most := s.Placed(); most > 0 {
 		r.Point = g.spotAt(most) // a spot, a raised thing or a star (#480)
@@ -862,20 +859,17 @@ func (g *game) inHand() progress.Type {
 }
 
 // wield holds the starter weapon of a family, as the server keeps it
-// (Progress, #321). A change puts away the skill that was aimed. The
-// skills' waits follow the perks picked (#322).
+// (Progress, #321), with the keeper's Twists (#477). A change puts away the
+// skill that was aimed; the waits run on when only the Twists change.
 func (g *game) wield(f progress.Type) {
-	if w := combat.Of(f); g.fight.Weapon() != w {
+	w, held := combat.Of(f).Twisted(g.progress.Character.TwistsOn(progress.Built(), f)), g.fight.Weapon()
+	switch {
+	case held == w:
+	case held != nil && held.Kind == w.Kind:
+		g.fight.Change(w)
+	default:
 		g.fight.Hold(w)
 	}
-	bonus := g.perks()
-	g.fight.SetWaitShares(func(n int) float64 { return combat.WaitShare(f, n, bonus) })
-}
-
-// perks gives the bonuses of the perks picked for the weapon in hand.
-func (g *game) perks() combat.Bonus {
-	c, f := g.progress.Character, g.inHand()
-	return func(stat string) float64 { return c.Bonus(progress.Built(), f, stat) }
 }
 
 // The shape of a blow on the ground: how far above and below the feet

@@ -53,9 +53,9 @@ func (s *Server) endShown(id int, at float64) {
 }
 
 // areaSpot gives the Spot that shows some ground of a player's skill that
-// does nothing more by itself: a Patch.
-func areaSpot(p *player, f progress.Type, n int, a combat.Area, from, until float64) proto.Spot {
-	e := proto.Spot{Who: p.number, Family: f, Skill: n, At: a.At, Radius: a.Radius, From: from, Until: until, Patch: true, Form: a.Form}
+// does nothing more by itself: a Patch. look is its skill's twistLook.
+func areaSpot(p *player, f progress.Type, n, look int, a combat.Area, from, until float64) proto.Spot {
+	e := proto.Spot{Who: p.number, Family: f, Skill: n, At: a.At, Radius: a.Radius, From: from, Until: until, Patch: true, Form: a.Form, Twist: look}
 	switch a.Form {
 	case combat.Strip:
 		e.Length, e.Width, e.Yaw, e.Radius = a.Length, a.Width, a.Facing, 0
@@ -71,8 +71,8 @@ func areaSpot(p *player, f progress.Type, n int, a combat.Area, from, until floa
 
 // showArea tells a world of some ground of a player's skill for a while,
 // and gives its Spot's ID.
-func (s *Server) showArea(in int, p *player, f progress.Type, n int, a combat.Area, from, until float64) int {
-	return s.tellSpot(in, p, areaSpot(p, f, n, a, from, until))
+func (s *Server) showArea(in int, p *player, f progress.Type, n, look int, a combat.Area, from, until float64) int {
+	return s.tellSpot(in, p, areaSpot(p, f, n, look, a, from, until))
 }
 
 // spotToldEvery is how often a game is told where a spot that drifts is,
@@ -228,9 +228,9 @@ func (s *Server) unmark(m *mark) { s.tellIn(m.in, nil, proto.ShotEnded{ID: m.sho
 
 // raised tells a world of a raised thing: the middle of its ground, and
 // its size.
-func (s *Server) raised(o *solid, f progress.Type, n int) {
+func (s *Server) raised(o *solid, f progress.Type, n, look int) {
 	s.lastID++
-	e := proto.Laid{ID: s.lastID, Who: o.by.number, What: proto.LaidPillar, Type: f, Skill: n, Pos: o.area.At,
+	e := proto.Laid{ID: s.lastID, Who: o.by.number, What: proto.LaidPillar, Type: f, Skill: n, Twist: look, Pos: o.area.At,
 		Size: [3]float64{2 * o.area.Radius, o.height, 2 * o.area.Radius}, From: o.from, Until: o.until}
 	if a := o.area; a.Form == combat.Strip {
 		sin, cos := math.Sincos(a.Facing)

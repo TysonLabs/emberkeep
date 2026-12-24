@@ -56,8 +56,8 @@ var Checks embed.FS
 var Movement embed.FS
 
 // Progress holds Season 1's progression: progress/progress.json, the XP
-// each level needs, what each win gives, and each weapon family's perks
-// and masteries (#322). See "progress.json" in docs/tooling.md.
+// each level needs, what each win gives, and the levels that bring a pick
+// (#322). See "progress.json" in docs/tooling.md.
 //
 //go:embed progress/*.json
 var Progress embed.FS
@@ -124,3 +124,10 @@ var Fittings embed.FS
 //
 //go:embed quests/*.json
 var Quests embed.FS
+
+// CastModels holds the bodies of those who talk (#463): castmodel/, the
+// skeletons, the figures and their movement, read by internal/castmodel.
+// See docs/cast.md.
+//
+//go:embed castmodel/*.json castmodel/figures/*.json castmodel/clips/*.json
+var CastModels embed.FS

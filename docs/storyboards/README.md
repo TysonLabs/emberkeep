@@ -21,7 +21,7 @@ yet**, except the skills of the four starter weapons, which are shown with new p
 
 ## Weapons
 
-"Built" means the weapon and its skills are in the game today. Twists and masteries are proposals for all sixteen.
+"Built" means the weapon and its skills are in the game today. Twists and masteries are proposals for the twelve weapons not built. For the four that are, their names are in the game and some do what they say ([Weapon skills](../skills.md), "Twists"); the choice screen's pictures are cut from these boards (`tools/twist_pictures.py`).
 
 | Weapon | Family | Today | Boards |
 |---|---|---|---|

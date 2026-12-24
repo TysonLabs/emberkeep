@@ -60,7 +60,7 @@ func (s *Server) raiseSolid(p *player, b blow) {
 	})
 	o := &solid{in: p.in, by: p, area: area, height: r.Height, shots: r.Shots, from: b.lands, until: b.lands + r.Seconds}
 	s.parts.solids = append(s.parts.solids, o)
-	s.raised(o, b.family, b.n)
+	s.raised(o, b.family, b.n, twistLook(b.skill))
 }
 
 // barred gives where a creature that goes to a place gets to with the

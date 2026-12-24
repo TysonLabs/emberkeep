@@ -44,8 +44,9 @@ type xpFrom struct {
 	at   [3]float64
 }
 
-// mayPick says whether a keeper may change their weapon, perks and
-// mastery now: outside a fight (#321, #322 item 5). A fight is a Sparring
+// mayPick says whether a keeper may change their weapon, their bar and
+// their Twists now (a Twist already picked only at a hearth: pickTwist):
+// outside a fight (#321, #322 item 5). A fight is a Sparring
 // run, a dungeon run (#324: weapons are fixed inside a dungeon), being
 // down, or a blow under way. Holding the weapon out is not one: the
 // training grounds keep keepers in fighting mode, and the Game Guide
@@ -54,27 +55,9 @@ func (s *Server) mayPick(p *player) bool {
 	return !p.down && len(p.blows) == 0 && !s.inRun(p)
 }
 
-// pickPerk keeps a PickPerk when it may be kept, and tells the keeper
+// pickLoadout keeps a PickLoadout when it may be kept (#371): a loadout of
+// skills the weapon has and has unlocked, none twice. It tells the keeper
 // their progress either way.
-func (s *Server) pickPerk(p *player, r proto.PickPerk) {
-	before := p.char
-	if s.mayPick(p) && p.char.PickPerk(s.tuning(), r.Family, r.At, r.Choice) == nil && p.char != before {
-		s.dirty = true
-	}
-	p.toldProgress(0, p.char.Hand)
-}
-
-// pickMastery keeps a PickMastery as pickPerk keeps a PickPerk.
-func (s *Server) pickMastery(p *player, r proto.PickMastery) {
-	before := p.char
-	if s.mayPick(p) && p.char.PickMastery(s.tuning(), r.Family, r.Choice) == nil && p.char != before {
-		s.dirty = true
-	}
-	p.toldProgress(0, p.char.Hand)
-}
-
-// pickLoadout keeps a PickLoadout as pickPerk keeps a PickPerk (#371): a
-// loadout of skills the weapon has and has unlocked, none twice.
 func (s *Server) pickLoadout(p *player, r proto.PickLoadout) {
 	if s.mayPick(p) && r.Family >= 0 && r.Family < progress.Types &&
 		s.weaponOf(r.Family).CheckLoadout(p.char.Weapons[r.Family].Level, r.Slots) == nil && p.char.Loadout[r.Family] != r.Slots {
@@ -147,12 +130,6 @@ func (s *Server) sparXP(r *run, at [3]float64) {
 	for _, p := range r.players {
 		s.gained(p, p.char.SparGain(t, day), xpFrom{proto.XPEnemy, at})
 	}
-}
-
-// bonus gives a player's perk bonuses for a weapon family (#322).
-func (s *Server) bonus(p *player, f progress.Type) combat.Bonus {
-	t := s.tuning()
-	return func(stat string) float64 { return p.char.Bonus(t, f, stat) }
 }
 
 // levelled gives a blow's skill with what the keeper's levels give it

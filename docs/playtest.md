@@ -17,8 +17,8 @@ How playtesters report what they see, and what to try in the current build.
 ## What to try in the next build
 
 This is for 2.0, protocol 28 (#459, players build in fine detail): it does
-not play with 1.0.0. The build after it, 2.2, is protocol 29 and opens the
-worlds of 2.0. Every game and server must update.
+not play with 1.0.0. The build after it opens the worlds of 2.0:
+2.2.0 is protocol 29. Every game and server must update.
 
 **A new world is needed.** The next build cannot open a world saved by 1.0.0
 or older: the world is now built in fine detail. The server says so, stops,
@@ -455,7 +455,7 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   inside a dungeon!" in a dungeon.
 - **Wear gear in one click.** Press I and click Wear it (or Hold it)
   on a piece. A gold dot on the Inventory button shows after you find gear,
-  and on Talents when a perk waits.
+  and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
   Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "You have 4 weapons!
@@ -492,9 +492,11 @@ too easy or unclear, with your keeper level and weapon.
   & Shield, Hunter's bow, Fire staff or Ember censer. Try each one's
   signature skill on key 1 against the dummies. Hover the fighting bar
   for tooltips.
-- **Levels and perks.** Beat creatures in Sparring or a dungeon. Watch
-  "+XP" and the level banners. Open Esc, Progress, Skills & Perks: pick
-  a perk at weapon level 3, then swap it. Try a mastery at level 10.
+- **Levels and Twists.** Beat creatures in Sparring or a dungeon. Watch
+  "+XP" and the level banners. Press K: at weapon level 3 of the
+  Bow, click Choose! and pick Following Cloud or Downpour, then use Rain of
+  Arrows. Change it at a hearth; away from one the button says so. Try
+  Encore! at level 10. A friend sees what your Twist does.
 - **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
   another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
   Craft, Forge, Gild and Break Down once you have loot.

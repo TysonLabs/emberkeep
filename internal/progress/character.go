@@ -47,29 +47,33 @@ type Weapon struct {
 	Unlocked bool
 	// Twists are the picks that change what the skills do (#477).
 	Twists Twists
-	// Perks and Mastery below are the picks of before Twists. They work as
-	// they did until the Twists are built (#480 to #482). They are kept
-	// after that too: a perk picked is a Twist the keeper may pick at once,
-	// whatever the level (TwistOpen).
-	// Perks are the picks at each perk level: 0 for none yet, 1 or 2 for
-	// the first or second perk of that level's pair.
-	Perks [Perks]uint8
-	//
-	// Mastery is the mastery picked: 0 for none yet, or 1 more than its
-	// place in the type's Masteries.
+	// Perks and Mastery are the picks of before Twists (#322), 0 for none.
+	// They do nothing any more, and nothing picks one. They are kept, as
+	// each leaves a free pick: a Twist or a mastery the keeper may pick at
+	// once, whatever the level (TwistOpen).
+	Perks   [Perks]uint8
 	Mastery uint8
 }
 
 // Twists are a weapon type's Twists (#477): at each of the four pick
 // levels one of two changes to a skill, and at MasteryLevel one mastery.
-// A pick may be changed for free.
+// What each does is in weapons.json (combat.Twist). A pick may be changed
+// for free, at a hearth.
 type Twists struct {
-	// Picks are the picks at each pick level (Tuning.PerkLevels): 0 for
+	// Picks are the picks at each pick level (Tuning.TwistLevels): 0 for
 	// none yet, 1 or 2 for the first or second of the pair.
 	Picks [Perks]uint8
 	// Mastery is the mastery picked: 0 for none yet, or 1 more than its
 	// place in the type's list.
 	Mastery uint8
+}
+
+// At gives the pick at a place: 0 to Perks-1, or TwistMastery.
+func (tw Twists) At(at int) int {
+	if at == TwistMastery {
+		return int(tw.Mastery)
+	}
+	return int(tw.Picks[at])
 }
 
 // TwistMastery is the place of the mastery among a type's picks, after the
@@ -182,40 +186,22 @@ func (g Gains) Changed() bool { return g.XP > 0 }
 // Errors that the picks give.
 var (
 	ErrType  = errors.New("progress: no such weapon type")
-	ErrPerk  = errors.New("progress: no such perk")
+	ErrPerk  = errors.New("progress: no such pick")
 	ErrLevel = errors.New("progress: that level is not reached yet")
 )
 
-// PickPerk picks perk choice (1 or 2) of perk level at (0 to Perks-1) for a
-// type, in place of the one picked before. The weapon level must have
-// reached that perk level. Whether the keeper may change picks now (outside
-// a fight and a dungeon) is the server's to say.
+// PickPerk sets an old perk pick, as games did before Twists. Nothing in
+// the game calls it: it is for the tests of records that have some.
 func (c *Character) PickPerk(t *Tuning, f Type, at, choice int) error {
 	switch {
 	case f < 0 || f >= Types:
 		return ErrType
 	case at < 0 || at >= Perks || choice < 1 || choice > 2:
 		return ErrPerk
-	case c.Weapons[f].Level < t.PerkLevels[at]:
+	case c.Weapons[f].Level < t.TwistLevels[at]:
 		return ErrLevel
 	}
 	c.Weapons[f].Perks[at] = uint8(choice)
-	return nil
-}
-
-// PickMastery picks mastery choice (1 to the type's Masteries) for a
-// type, in place of the one picked before. The weapon level must have
-// reached MasteryLevel.
-func (c *Character) PickMastery(t *Tuning, f Type, choice int) error {
-	switch {
-	case f < 0 || f >= Types:
-		return ErrType
-	case choice < 1 || choice > len(t.Weapons[f].Masteries):
-		return ErrPerk
-	case c.Weapons[f].Level < t.MasteryLevel:
-		return ErrLevel
-	}
-	c.Weapons[f].Mastery = uint8(choice)
 	return nil
 }
 
@@ -231,13 +217,14 @@ func (c *Character) TwistOpen(t *Tuning, f Type, at int) bool {
 	if at == TwistMastery {
 		return w.Level >= t.MasteryLevel || w.Mastery != 0
 	}
-	return w.Level >= t.PerkLevels[at] || w.Perks[at] != 0
+	return w.Level >= t.TwistLevels[at] || w.Perks[at] != 0
 }
 
 // PickTwist picks choice of a type's Twists at a place (0 to Perks-1), 1 or
 // 2, or its mastery (TwistMastery), 1 to MaxMasteries, in place of the one
-// picked before. Whether a type offers that many masteries, and whether the
-// keeper may change picks now, is the server's to say.
+// picked before. Whether the type offers that choice (combat.Weapon.Twist),
+// and whether the keeper may change picks now and where they stand, is the
+// server's to say.
 func (c *Character) PickTwist(t *Tuning, f Type, at, choice int) error {
 	most := 2
 	if at == TwistMastery {
@@ -264,62 +251,29 @@ func (c *Character) PickTwist(t *Tuning, f Type, at, choice int) error {
 func (c *Character) TwistsDue(t *Tuning, f Type) int {
 	n := 0
 	for at := range TwistMastery + 1 {
-		if !c.TwistOpen(t, f, at) {
-			continue
-		}
-		if tw := c.Weapons[f].Twists; at == TwistMastery && tw.Mastery == 0 || at < TwistMastery && tw.Picks[at] == 0 {
+		if c.TwistOpen(t, f, at) && c.Weapons[f].Twists.At(at) == 0 {
 			n++
 		}
 	}
 	return n
 }
 
-// Bonus gives the sum of the picked perks of a type that change stat, as
-// a fraction (0.15 is 15% more). A pick at a perk level the weapon level
-// is below, as after the tuning moved a perk level up, does not count.
-func (c *Character) Bonus(t *Tuning, f Type, stat string) float64 {
-	if f < 0 || f >= Types {
-		return 0
+// TwistsOn gives the Twists of a type that count now: its picks, without
+// one whose place is not open, as after the tuning moved a level up.
+func (c *Character) TwistsOn(t *Tuning, f Type) Twists {
+	if !f.Built() {
+		return Twists{}
 	}
-	w := c.Weapons[f]
-	sum := 0.0
-	for at, pick := range w.Perks {
-		if pick == 0 || w.Level < t.PerkLevels[at] {
-			continue
-		}
-		if p := t.Weapons[f].Perks[at][pick-1]; p.Stat == stat {
-			sum += p.Amount
+	on := c.Weapons[f].Twists
+	for at := range on.Picks {
+		if on.Picks[at] != 0 && !c.TwistOpen(t, f, at) {
+			on.Picks[at] = 0
 		}
 	}
-	return sum
-}
-
-// Mastered gives the mastery picked for a type, and false when none is
-// picked. A record is read without the tuning, so a pick the tuning no
-// longer offers (after design took a mastery away) counts as none rather
-// than stopping a world from loading.
-func (c *Character) Mastered(t *Tuning, f Type) (Mastery, bool) {
-	if f < 0 || f >= Types {
-		return Mastery{}, false
+	if on.Mastery != 0 && !c.TwistOpen(t, f, TwistMastery) {
+		on.Mastery = 0
 	}
-	m := int(c.Weapons[f].Mastery)
-	if m < 1 || m > len(t.Weapons[f].Masteries) || c.Weapons[f].Level < t.MasteryLevel {
-		return Mastery{}, false
-	}
-	return t.Weapons[f].Masteries[m-1], true
-}
-
-// PerksDue gives how many perk levels a type's weapon level has reached
-// with no perk picked yet: the game says "Pick a perk!" while it is more
-// than 0.
-func (c *Character) PerksDue(t *Tuning, f Type) int {
-	n := 0
-	for at, pick := range c.Weapons[f].Perks {
-		if pick == 0 && c.Weapons[f].Level >= t.PerkLevels[at] {
-			n++
-		}
-	}
-	return n
+	return on
 }
 
 // Record form. A Character is saved and sent as these bytes, after the

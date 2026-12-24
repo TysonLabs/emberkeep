@@ -270,7 +270,7 @@ Delver, Wright).
 
 - **There are no classes.** Everyone is simply a player. Nothing is chosen
   at the start that cannot be changed.
-- **The weapon is the role.** Skills, abilities and perks belong to the
+- **The weapon is the role.** Skills, abilities and Twists belong to the
   weapon in the player's hands. Swapping weapons changes what the player
   does for the group, or how they play alone.
 - **Four families of weapon:** melee, ranged, magic and support. Each family
@@ -413,63 +413,24 @@ Delver, Wright).
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet
-  says "Coming soon"); a perk, picked from two, at levels
-  3, 5, 7 and 9; and at level 10 a mastery, which is a stronger form of
-  one skill. In Season 1 every mastery strengthens the signature skill;
-  letting the player choose another skill to master is open
-  ([Weapon skills](skills.md), "Open").
-- **The fourth family is support, not "healer".** Support helps friends
-  and hinders enemies in many ways, of which healing is one. Each support
-  weapon has a mix of skills that mend, protect or strengthen friends and
-  skills that harm, slow or weaken enemies. So a support player always
-  has a way to fight, and can level a support weapon alone. A skill is
-  named for what it is, and is not one flash of light that either heals
-  or harms.
-- **The support weapons differ in their mix.** An ember censer
-  mostly heals, a warding bell mostly protects, a war drum mostly
-  strengthens friends, and a herb satchel mends friends and poisons
-  enemies. Their skills are not decided.
-
-| Family | Weapon | What it is best at | How it survives alone |
-|---|---|---|---|
-| Melee | Sword and shield | Guarding: holds enemies and blocks hits | Raises the shield |
-| Melee | Great axe | Heavy sweeps that hit several enemies | Heals a little with each heavy hit |
-| Melee | Spear | Reach: long lines, keeps enemies back | Vaults back out of reach |
-| Melee | Twin daggers | Fast, mobile, high damage to one enemy | Dodges through an attack |
-| Ranged | Bow | Long, precise shots | Leaps backward |
-| Ranged | Crossbow | Slow, heavy bolts that pierce a line of enemies | Pins an enemy to the spot |
-| Ranged | Throwing axes | Short range, fast, hits and returns | Sidesteps and throws |
-| Ranged | Sling | Lobbed pots that burst in a circle | A smoke pot that hides the player |
-| Magic | Fire staff | Burning ground, damage over time | A ring of fire round the player |
-| Magic | Frost staff | Slows and freezes, controls where enemies go | Freezes enemies that are close |
-| Magic | Storm rod | Sudden bursts that jump between enemies | Blinks a short way |
-| Magic | Stone wand | Raises walls and spikes from the ground | A wall of real blocks that crumbles |
-| Support | Ember censer | Mostly heals | Heals its user |
-| Support | Warding bell | Mostly protects | A ward on its user |
-| Support | War drum | Mostly strengthens friends | A beat that knocks enemies back |
-| Support | Herb satchel | Mends friends, poisons enemies | A draught that mends over time |
-
-Proposed, not yet decided:
-
-- One weapon is in the hand and any number are in the pack.
-- The way each weapon survives alone, in the table above, is an example.
-  The skills themselves are not designed.
+  says "Coming soon"); a **Twist**, picked from two, at levels 3, 5, 7
+  and 9 (for the signature skill, then those of levels 2, 4 and 6); and at
+  level 10 a mastery, which makes one skill grand (#477).
 - Each weapon type has one job in its family that is clearest. A sword and
   shield guards, a great axe deals damage, twin daggers are fast and
   fragile.
-- Perks are small lasting bonuses, chosen as the weapon levels: a few
-  choices, each between two options, so two players with the same weapon
-  need not be the same.
-- **Perks can be changed outside a fight** (owner decision, 20 December
-  2026, #337). A keeper may change a chosen perk to the other choice at
-  its level, and pick the mastery again, any time outside a fight and
-  outside a dungeon: the same rule as changing weapons (`Server.mayPick`:
-  not down, no blow under way, not in a Sparring or dungeon run). The
-  server checks it and saves the pick, and the bonus follows at once. A
-  perk picked at level 3 and again at level 7 (or 5 and 9) counts twice.
-  Talents & Abilities says "Change perks and your bar any time outside a
-  fight": the skills on the fighting bar (#371) change under the same
-  rule.
+- A Twist changes what a skill **does**, never only a number: the rain
+  follows an enemy, or lands all at once. Neither of the two is the right
+  one, so two players with the same weapon need not be the same. Twists
+  took the place of the 15% perks of Season 1 (#476, #477); each old perk
+  left its keeper a free pick.
+- **A Twist is changed for free at a hearth** (#477). The first pick of a
+  place is made anywhere outside a fight and outside a dungeon, the same
+  rule as changing weapons (`Server.mayPick`: not down, no blow under way,
+  not in a Sparring or dungeon run). Changing it costs nothing, as often as
+  a keeper likes, beside any hearth: their own, a friend's or the
+  Hearthyard's. The server checks both. The skills on the fighting bar
+  (#371) change anywhere outside a fight.
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
   level gives the skills and more damage. Both matter, and neither
   replaces the other.
