@@ -1180,8 +1180,8 @@ scattered from its ability and the server's number of the shot alone,
 so every keeper sees the same effect, a friend's with fewer of the same
 motes and cubes (#479). Each group of pictures is drawn in
 one batch. Four keepers fighting (each a Fire Bolt every 0.4 s, a
-Burning Ground and a Ring of Embers) keep at most about 390 motes and
-ribbon points on High and 200 on Low, well under the caps
+Burning Ground and a Ring of Embers) keep at most about 620 motes and
+ribbon points on High and 320 on Low, well under the caps
 (`TestFourKeepersStayUnderTheCaps`, `BenchmarkFourKeepersCasting`). A `-data` folder's
 `abilities.json` is read like the other effect files, and a change to it
 takes effect on effects already showing.

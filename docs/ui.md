@@ -833,8 +833,9 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   ball that bursts in flames. Snare Arrow's held enemy has green vines
   round its feet while it is held. Meteor's falling star comes down
   from the sky through the cast, then the ground cracks and burns.
-  Warm Glow, Ember Shield, Drowsy Smoke (violet puffs) and Rekindle
-  glow, flash and drift in their circles. All in the player's colours;
+  Warm Glow, Ember Shield and Rekindle send hoops and curls of cream
+  smoke and sky pluses up from their circles, and Drowsy Smoke rolls out
+  violet. All in the player's colours;
   fire is gold. The list: docs/skills.md, "Effects". Code:
   `cmd/emberkeep/skilllook.go`, `data/effects/abilities.json`.
 - **Arrows and fire bolts** (#321) fly from where and when the server
