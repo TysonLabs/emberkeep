@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "action": "throwing-axes-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {"ms": 0, "name": "one up to throw", "ease": "in-out", "joints": {"Twist": 24, "Lean": 2, "ArmR": 108, "ArmOutR": -30, "ElbowR": 50, "Wrist": -60, "AutoBendOff": 1, "ArmL": 30, "ArmOutL": 22, "ElbowL": 50, "GripL": -20, "HipR": -8, "HipOutR": 8, "KneeR": 8, "HipL": 12, "HipOutL": 10, "KneeL": 8}},
+    {"ms": 900, "name": "breath", "ease": "in-out", "joints": {"Twist": 24, "Lean": 2, "ArmR": 108, "ArmOutR": -30, "ElbowR": 54, "Wrist": -60, "AutoBendOff": 1, "ArmL": 30, "ArmOutL": 22, "ElbowL": 50, "GripL": -20, "HipR": -8, "HipOutR": 8, "KneeR": 8, "HipL": 12, "HipOutL": 10, "KneeL": 8}},
+    {"ms": 1800, "name": "one up to throw", "joints": {"Twist": 24, "Lean": 2, "ArmR": 108, "ArmOutR": -30, "ElbowR": 50, "Wrist": -60, "AutoBendOff": 1, "ArmL": 30, "ArmOutL": 22, "ElbowL": 50, "GripL": -20, "HipR": -8, "HipOutR": 8, "KneeR": 8, "HipL": 12, "HipOutL": 10, "KneeL": 8}}
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "one up to throw", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 80, "Wrist": -60, "AutoBendOff": 1, "ArmL": 55, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.25, "up": 0.0, "out": -0.16}, "left": {"forward": 0.25, "up": 0.0, "out": 0.0}},
+      {"ms": 900, "name": "breath", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 93, "Wrist": -60, "AutoBendOff": 1, "ArmL": 55, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.25, "up": 0.0, "out": -0.16}, "left": {"forward": 0.25, "up": 0.0, "out": 0.0}},
+      {"ms": 1800, "name": "one up to throw", "joints": {"ArmR": 60, "ElbowR": 80, "Wrist": -60, "AutoBendOff": 1, "ArmL": 55, "ElbowL": 80, "GripL": -60}, "right": {"forward": 0.25, "up": 0.0, "out": -0.16}, "left": {"forward": 0.25, "up": 0.0, "out": 0.0}}
+    ]
+  }
+}
