@@ -71,11 +71,12 @@ const abilitiesTall = 120
 // drawAbilities draws the tiles of ABILITIES in a row in r, for family f.
 // why is why the bar cannot change now ("" when it can): the slot
 // buttons are dim then. A slot chosen goes to the server (PickLoadout).
-func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Family, why string) {
+func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Type, why string) {
 	k := s.hud
 	t := progress.Built()
 	c := g.progress.Character
-	w := combat.Of(f)
+	on := c.TwistsOn(t, f)
+	w := combat.Of(f).Twisted(on)
 	level := max(1, c.Weapons[f].Level)
 	v := &g.rpg.skills
 	tiles := abilityTiles(w, t, level, c.Loadout[f])
@@ -104,8 +105,14 @@ func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Family, why string)
 		}
 		k.Label(x, box.Y+16, fmt.Sprintf("Lv %d", a.level), ui.Small, ui.Strong, ui.TextDim)
 		k.Label(box.X+8, box.Y+46, fitIn(k, a.sk.Name, ui.Body, ui.Strong, box.W-16), ui.Body, ui.Strong, ui.Text)
-		k.Label(box.X+8, box.Y+68, fitIn(k, a.sk.Note, ui.Small, ui.Plain, box.W-16), ui.Small, ui.Plain, ui.TextDim)
-		k.Tooltip(box, a.sk.Name, a.sk.Note)
+		if tw := twistNames(w, on, a.n); tw != "" { // its Twist, with a star (#477)
+			drawStar(k.Scale(), box.X+15, box.Y+76, 7, ui.Gold)
+			k.Label(box.X+28, box.Y+68, fitIn(k, tw, ui.Small, ui.Strong, box.W-36), ui.Small, ui.Strong, ui.Gold)
+			k.Tooltip(box, a.sk.Name+" · "+tw, a.sk.Note)
+		} else {
+			k.Label(box.X+8, box.Y+68, fitIn(k, a.sk.Note, ui.Small, ui.Plain, box.W-16), ui.Small, ui.Plain, ui.TextDim)
+			k.Tooltip(box, a.sk.Name, a.sk.Note)
+		}
 		foot := ui.Rect{X: box.X + 8, Y: box.Y + box.H - 8 - 22, W: box.W - 16, H: 22}
 		switch {
 		case a.slot != 0:

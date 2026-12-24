@@ -1,0 +1,8 @@
+{
+  "$schema_version": 1,
+  "note": "The cast of the writer's guide's example (docs/quests.md).",
+  "cast": [
+    {"id": "pip", "name": "Pip", "line": "A very small ember with very big opinions.", "model": "pip", "place": {"in": "hearth"}, "seat": 0},
+    {"id": "cook", "name": "The Cook", "line": "Every problem is a soup problem.", "model": "cook", "place": {"in": "keep", "at": [20, 64, -40]}, "seat": 8}
+  ]
+}

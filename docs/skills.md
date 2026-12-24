@@ -61,8 +61,8 @@ the data shape, the code each one needs, and the build order.
   and censer-set 446, censer-blow 330.
 - Every attack clip slows the walk to 45% (`attack.move_share`,
   design.md rule 7).
-- Perks and the mastery change the signature skill by its place, `n == 1`
-  (`combat.Perked`, `internal/combat/perks.go:73`).
+- Twists and the mastery change a skill by its id ("Twists" below; when
+  this was written, perks changed the signature by its place).
 
 ## Decisions
 
@@ -79,7 +79,7 @@ the data shape, the code each one needs, and the build order.
    every weapon's way out. Design.md's "the survival skill ... is there
    from level 1" changes to say so.
 3. **The loadout is chosen outside a fight**, on the Talents & Abilities
-   screen (K), under the same rule as perks and weapons
+   screen (K), under the same rule as weapons
    (`Server.mayPick`, `internal/server/progress.go:46`). A new skill goes
    into the first empty slot by itself; at level 8, with no empty slot,
    the level-up says "New skill: Snare Arrow! Press K to put it on your
@@ -103,10 +103,10 @@ the data shape, the code each one needs, and the build order.
    `Tuning.Harm`, and a spot's heal and ward (S3) by `Tuning.Heal`: 1 +
    `weapon_harm` × (weapon level − 1), so Ring of Embers' 4 a tick is 6
    at weapon level 10. Gear's damage does not make heals more.
-6. **Perks and masteries stay on the signature skill** for now (Season 1
-   perks and masteries are unchanged). Perks for new skills and a choice
-   of which skill to master are open (end of this file).
-7. **Every skill keeps the skill-shot rules v1** (design.md): only the five
+6. **Perks and masteries stayed on the signature skill** in Season 1.
+   Since #477 Twists take their place, one pair for each of four skills
+   ("Twists" below).
+7. **Every skill keeps the skill-shot rules v1** (design.md): only the six
    shapes, the size floors, ranges up to 32 blocks, player projectiles at
    30 blocks a second, the friendly gold
    outline (sky blue and a plus for a heal or a ward), no friendly fire, no
@@ -333,7 +333,269 @@ a spot either acts on enemies (`harm`, `first_harm` or `slow`) or on
 friends (`heal`, `ward` or `revive`), never both. A spot on friends is
 told to the games with `Heal` set, so it is drawn sky blue with a plus.
 
-### weapons.json version 2
+### Herb Satchel: heals, and kindly gets in the way
+
+**Built (#468).** The fifth weapon type, from the quest The Very Polite Weeds
+(`data/quests/polite_weeds.json`). The numbers are those of
+[its storyboard](storyboards/herb-satchel.md) and of weapons.json: Seed Toss,
+Tea Time, Quick Sip (2), Stinky Cloud (4), Vine Hug (6), Big Bloom (8), eight
+Twists and the mastery The Whole Garden. By the numbers, with all five skills
+used as soon as each is ready, on one friend and one enemy, it mends 8.3 a
+second against the Ember Censer's 6.4, and its skills harm 3.3 against 1.7.
+It holds enemies; it has no ward, no slowing and, before its mastery, helps
+nobody up, which the Censer does. `TestTheSatchelBesideTheCenser` holds it to
+that. Whether it plays that way is for the playtest.
+
+What it needed is in weapons.json, for any weapon to use
+(`internal/combat/satchel.go`, `internal/server/parts_satchel.go`):
+
+| Part | Field | What it does |
+|---|---|---|
+| Mending as you walk | a self skill's `sip`: `{"heal", "every_seconds", "seconds"}` | Mends the user, wherever they go. `share_blocks` mends the most hurt friend that near too. `hiccups` (`count`, `every_seconds`, `radius_blocks`, `knock_blocks`) push enemies back |
+| Holding on the ground | a spot's `pin_s` | Holds each enemy inside once; a boss walks at half speed. `gather_blocks` first pulls those that near to the middle |
+| A smell that clings | a spot's `clings`: `{"seconds", "reach_blocks"}` | Enemies that leave carry its harm on, and pass it on once |
+| Cups | a healing spot's `cups`: `{"count", "heal", "seconds"}` | A friend who walks up to one takes it, and drinks it by itself when hurt |
+| A gate | a `raise`'s `friends_pass` | Keepers walk through the solid thing; creatures do not |
+
+## Shared parts (#480)
+
+**Built, and in use by the Twists ("Twists" below).** Each new kind of skill of the
+[combat storyboards](storyboards/README.md) is built once, for the Twists
+(#481, #482) and the new weapons (#469). Each is a field of weapons.json
+(still version 2: every field is optional). `internal/combat/parts.go`
+holds the types and the checks on load, and `internal/server/parts*.go`
+does them. The tests write each one as a data file would
+(`parts_test.go` in both).
+
+| Part | Field | What it does |
+|---|---|---|
+| A spot that moves | a spot's `follow`: `{"who": "user"}`, or `"enemy"` or `"way"` with `blocks_s` (0.5 to 6) | It stays round its user (an `at_self` spot; where they go down, it rests), drifts after the nearest enemy, or crawls the way the blow faced until a solid block |
+| A spot that pushes | a spot's `push_blocks` (0.5 to 4) | Each tick pushes the enemies inside away from its middle (Hoop) |
+| Something at a spot's end | a spot's `end`: `{"harm"` or `"heal", "radius_blocks", "knock_blocks", "wave"}` | Once, as its time is over. No `radius_blocks` is the spot's own ground. Downpour is a spot of one second with only an end |
+| A shape that travels | a skill's `wave`: `{"length_blocks", "width_blocks", "aside"}` for a strip (aimed) or `{"from_blocks", "to_blocks"}` for a ring (self), with `blocks_s` and `thick_blocks` | Hits each enemy once as it passes. A strip stops at the first solid block. `knock_blocks` pushes along the way, or with `aside` out to the sides |
+| A shot that hops | a shot's `hops`: `{"count", "reach_blocks"}` | On to the nearest enemy it has not hit, with no solid block between |
+| A shot that returns | a shot's `returns` | From where it stops it flies to where its user is now, through everything, and hits each enemy on the way once more |
+| A shot that sticks | a shot's `sticks`: `{"seconds", "most"}`, and a self skill's `recall`: `{"speed_blocks_s", "width_blocks", "most_hits"}` | It leaves a mark in the creature or the ground; the recall flies every mark home, one enemy hit at most `most_hits` times |
+| A shot that mends | a shot's `mend`, with `harm` 0 | Heals the first hurt friend it meets, leaning toward them; enemies and whole friends let it pass |
+| Pull, toss | a skill's `pull_to_blocks` (1 to 4) and `toss_blocks` (0.5 to 5) | On a blow or an around hit; a toss on a `wave` or a `raise` too. In the air a creature does nothing, and it loses the attack it was winding up |
+| A move that goes up | a move's `up_blocks` (1 to 5) | The body leaves the ground (`physics.Input.Hop`, `combat.Step.Hop`), with the way ahead or straight up (`blocks` 0). It may go with `around` |
+| A short-lived solid thing | a skill's `raise`: a wall (`width_blocks`, `depth_blocks`) or a pillar (`radius_blocks`), at `range_blocks` or `ahead_blocks`, with `height_blocks`, `seconds` and `shots` (`"enemy"`, `"all"` or none) | Creatures go along it, not through it. One of 1.5 blocks or taller is cover from their blows. It is never a block, so it is never saved |
+| Thrown shots met | `{"does": "stop"`, `"turn"` or `"catch"}` as `shots` on a guard or a spot, or as a skill's `parry` with `arc_deg`, `radius_blocks` and `seconds` | A turned shot flies at its thrower for `harm`. A caught one becomes a `ward` for the nearest friend, or is kept (at most `most`) and thrown by the user's next basic shot |
+| A triangle | a skill's `stars`: `{"range_blocks", "apart_blocks", "seconds", "delay_s"}` | Each press puts a star down; the third closes the shape, and `delay_s` later all inside take the harm. The wait starts at the third |
+| Wander, sleep, no throwing | a spot's `wander_s`, `sleep`: `{"drowsy_s", "slow", "seconds"}` and `no_throw` | One spot makes each creature wander, or sleep, once. A hit wakes a sleeper, and so does a keeper who walks into it |
+| Hidden | a spot's `hide_s` | No creature picks a keeper inside as its target, until so long after they leave |
+| A speed boost | `haste`: `{"share", "seconds"}` on a spot or an around skill | Friends inside run faster. The fastest haste holds; they do not add up |
+| A burst that splits | a bursting shot's `split`: `{"count", "harm", "reach_blocks"}` | Little balls fly slowly from the burst, each to the nearest enemy that no other one goes to; the one the big ball hit comes last. One with no enemy flies 3 blocks and harms nothing |
+| A ball that rolls on | a bursting shot's `rolls`: `{"blocks", "blocks_s", "from_blocks", "to_blocks"}` | Where it lands it rolls on and grows. It hits each enemy once and carries it along (not a steady one), and bursts at the end or at a wall |
+| Small spots after | a still circle's `after`: `{"count", "harm", "out_blocks", "radius_blocks", "delay_s", "every_seconds"}` | They land round it one after the other, each shown on the ground until it lands |
+| A burst at a strip's end | a strip's `end` with `at_far_end` and `radius_blocks` | It goes off at the far end, or at the first solid block |
+| A glow that goes with a friend | a healing spot's `glow`: `{"heal", "seconds", "every_seconds", "reach_blocks"}` | With a reach: as the spot ends it goes to the most hurt friend that near, or to its user. With none: everybody in the spot gets one. A second one of the same skill takes the place of the first |
+| An ember to pick up | a healing spot's `leaves`: `{"heal", "seconds", "reach_blocks"}` | It lies where the spot was. The first keeper who misses half of its heal or more and comes that near takes it; its own user only once they have stepped away. A keeper has one at most |
+| A ward that pops, or soaks in | a ward's `pop`: `{"knock_blocks", "radius_blocks"}`, and `mends_share` (0.1 to 1) | As it is used up it pushes enemies away and harms none; as its time ends, that share of what is left heals its wearer |
+
+Rules that hold for all of them:
+
+- **One spot never both heals and harms** (rule 9), its end counted too,
+  and a shot that mends harms nothing. `haste`, `hide_s` and `shots`
+  neither heal nor harm, so they go with either: Frost Path speeds
+  friends up on the ice that trips enemies, and is drawn as harm is, not
+  in sky blue.
+- A rooted creature and the end boss are not moved, tossed, muddled or
+  put to sleep. A Lullaby slows them while it lasts.
+- A shot an enemy has thrown is the seed of an attack with a `Lob`. It is
+  followed along the ground from its thrower to its circle. What meets it
+  ends that circle, and `Cancelled` when it was the attack's last.
+- The keeper's levels and gear change the harm, heals and wards in these
+  fields as in the others (`combat.Levelled`, `combat.Stronger`).
+- Nothing here is random, and nothing is saved.
+
+### What a game is told and shows
+
+**Built (protocol 29).** The server decides all of the above and tells it
+(`internal/server/parts_told.go`). The game keeps it and lets the body act
+on it (`cmd/emberkeep/parts.go`) and draws it plainly
+(`cmd/emberkeep/partsdraw.go`): gold and cream for friends, sky blue for
+what mends. A Twist or a weapon draws its own look over it. The shapes on
+the ground write no depth, so a creature's telegraph always lies on top.
+
+| Part | Message | What the game shows and does |
+|---|---|---|
+| A spot that moves | `Spot.Follow` (its user), `Spot.Vel` (its way), `SpotMoved` (each 0.1 s after an enemy, and where it rests), `SpotEnded` | The spot goes along. One round a user who goes down stays where it is |
+| A wave | a `Strip` or `Ring` `Spot` with `Thick`: it runs evenly over its ground from `From` to `Until` | The whole ground faint, its front a bright band with a cream crest |
+| A shot that hops, returns or sticks | `ShotTurned` with the shot's own ID | The same shot flies on; it flies to its keeper wherever they are; a gold spike stays in the creature or the ground |
+| A shot that mends | `Shot.Mends` | A sky-blue ball with a plus |
+| A raised solid thing | `Laid` (`Size`: wide, high, deep), `LaidGone` | Cream stones with a gold rim that rise in 0.25 s and blink for the last 0.8 s. The body stops at it, steps up on a low one, stands on it, and is carried up by one that rises under it (`physics.Input.Solids`) |
+| A move that goes up | `Blow`, as before | The body goes up (`physics.Input.Hop`) |
+| Stars and their triangle | a circle for each star; a `Triangle` `Spot` while it charges, and one as it strikes; `SpotEnded` for the stars | The stars, and the triangle that fills. While the third is aimed, the triangle it will make |
+| A parry | a `Sector` `Spot` with `Patch` that follows its keeper | A see-through curtain of light, no ground that harms |
+| A thrown shot stopped | `LobStopped`, with the `Ground` it was thrown at | Its seed and its circle go, the others stay; a cream puff, or a gold one when it is turned back |
+| Shots kept | `Status` `StatusKeeps`, `Amount` how many | Gold sparks round the keeper; "Caught 2" by the player's health |
+| Haste | `Status` `StatusHaste`, `Amount` how many times as fast | Gold arrowheads at the heels; "Fast 3" by the health. The player's own walk is faster (`physics.Input.Haste`) to the same moment as on the server |
+| Hidden | `Status` `StatusHidden` | Cream smoke round the keeper; "Hidden 2" by the health |
+| Wander, drowsy, asleep | `Status` of a creature | A curl, one z, or three over its head |
+
+A keeper who arrives is told all that stands: spots and waves, raised
+things, shots in flight and stuck, and the states of keepers and
+creatures. A keeper who leaves takes their own parts with them.
+
+`-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+`parts-raised`, `parts-waves`, `parts-ground`, `parts-states`,
+`parts-shots` or `parts-danger` takes a picture of each.
+
+**Still open:**
+
+- `Shoved` is not told: a pulled or tossed creature moves to its new place
+  as it always did, and a toss does not show its height.
+- That a creature cannot throw (`no_throw`) is not told; only the spot
+  that does it shows.
+- `Laid` does not say which shots a raised thing stops.
+- `Twist` on `Spot`, `Shot` and `Laid` says which Twist the skill has
+  (`Skill.Twist`, #477), and nearly all have a look of their own:
+  `cmd/emberkeep/steeldraw.go` draws the Sword & Shield's and the Bow's
+  (#481), `cmd/emberkeep/twistlook_ember.go` the Fire Staff's and the Ember
+  Censer's (#482). `Warded` does not say it, so a shield that will pop looks
+  like any other until it does. A thrown shot that a keeper turns back or
+  sends on says none.
+
+## Twists (#477)
+
+A weapon of weapons.json may have `twists`, one pair for each of
+`twist_levels` in progress.json, and then has `masteries` too, 1 to 6
+(`internal/combat/twists.go`).
+
+| Field | What it is |
+|---|---|
+| `id` | Snake-case id, unique in the weapon. The choice screen's picture has its name |
+| `skill` | The id of the skill it changes. The two of a pair change the same skill, two pairs never do, and the skill comes at a lower level than its Twist |
+| `name`, `line` | On-screen words: at most 24 letters, and one short sentence of at most 60 |
+| `change` | The fields of the skill that change, written as in the skill. An object is changed field by field; `null` takes a field away; anything else takes the old value's place. `id`, `level`, `name` and `note` stay. None: not built yet, shown as "Coming soon!" |
+| `with` | Only on a mastery: by a Twist's id, the change in place of `change` for a skill that has that Twist |
+
+```json
+{"id": "fan_of_five", "skill": "triple_shot", "name": "Fan of Five",
+ "line": "Five arrows at once, spread out wide!",
+ "change": {"harm": 8, "shot": {"count": 5, "spread_deg": 14}}}
+```
+
+- **Checked on load:** every skill the Twists and masteries can make is made
+  as the file is read, a mastery over each Twist of its skill too, and each is
+  held to all the rules of a skill. A change that changes nothing is refused.
+- **To build a Twist**, give it a `change`. No code is needed where the shared
+  parts do what it says.
+- **Built so far:** all of them: every Twist and mastery of the Sword & Shield
+  and the Bow (#481), of the Fire Staff and the Ember Censer (#482), and of
+  the Herb Satchel (#468).
+- **To hear one**, it must be in a list of `cmd/emberkeep/audio_twists.go`: a
+  test asks for every Twist and mastery ([Sound](audio.md#twists-and-shared-parts)).
+
+### Sword & Shield and Bow (#481)
+
+The numbers are for a level 1 keeper with no gear; levels and gear raise
+harm as for any skill.
+
+| Level | Twist | What the skill does with it | How a friend knows it |
+|---|---|---|---|
+| 3 | Aftershock | Shield Slam, and 0.5 s later a second slam past its end: 3 × 3 blocks, 12 harm. It stays where the first was slammed | A plate of light stands past the slam, tips over and falls flat |
+| 3 | Low Wall | Shield Slam leaves a wall 5 wide, 1 deep and 1 high at its far end for 3 s. Enemies go round it and are pushed to its far side. It is no cover | A low wall of cream stones |
+| 5 | Umbrella | Raise Shield for 3 s, and the two nearest friends within 3 blocks behind take no more of a hit from its front than its keeper would | A roof of plates from before the keeper to behind them |
+| 5 | Boing | Raise Shield, and thrown shots fly back for 12 harm | Two plates with a spring between them |
+| 7 | Come Here | Shield Bang pulls enemies to 3 blocks | Squares and arrowheads slide in |
+| 7 | Hurrah | Shield Bang makes friends in its circle run 1.4 times as fast for 6 s | Squares hop up from the ground |
+| 9 | Spinning Top | Spin Slash turns three times, 0.3 s apart, 3.5 blocks round wherever its keeper is, 10 harm each. They walk at full speed. A dodge roll or putting the sword away stops the turns left; the wait stays | Three rings, narrow at the feet, that go along |
+| 9 | Giant Swing | Spin Slash once, 6 blocks round, 24 harm | A sword of light as long as the reach goes round |
+| 10 | **The Whole Keep** | Shield Slam is 8 × 5 blocks and 40 harm, and leaves three walls 1.5 high for 3 s, open towards the keeper. They are cover, and stop enemies' thrown shots. With Low Wall or Aftershock picked too, those go on with it: the walls are this one's, and the second slam lands past them | Castle walls with battlements |
+| 3 | Following Cloud | Rain of Arrows goes after the nearest enemy, 2 blocks a second | A square cloud over the circle |
+| 3 | Downpour | Rain of Arrows waits 1 s, and then takes 24 harm once | The arrows hang in the air, and drop together |
+| 5 | Parting Gift | Leap Back leaves a parcel for 8 s. The first enemy within 1 block of it is held for 1.5 s | A parcel with a green ribbon |
+| 5 | Eagle Hop | Leap Back goes 3 blocks up too, and the next arrow within 6 s is a full draw however short it was drawn | A pair of wings on the keeper's back |
+| 7 | Boomerangs | Triple Shot's arrows fly home and hit each enemy on the way once more | Bent arrows that turn as they fly |
+| 7 | Fan of Five | Triple Shot has five arrows, 14° apart, 8 harm each | Five arrows |
+| 9 | Ricochet | Piercing Arrow goes on off the first wall or ground it meets, as off a mirror, leaning up to 25° to an enemy, for what is left of its range and at least 12 blocks. It may hit the same enemy again | A star where it turned, and a star at its head |
+| 9 | Light Path | Piercing Arrow leaves a road 2 blocks wide under its flight for 4 s. Friends on it, and for 1 s after, run 1.3 times as fast | A road with arrowheads that run along it |
+| 10 | **Encore!** | Rain of Arrows is 4 blocks round, and at its end every arrow hits once more for 12 harm | The arrows stand in the ground, and take off again |
+
+The fields they use beside the shared parts (`internal/combat/steel.go`,
+`internal/server/steel.go`):
+
+| Field | What it does |
+|---|---|
+| `size`: `{"length_blocks", "width_blocks"}` on a blow | Its own rectangle in place of its clip's |
+| `after`: `{"harm", "length_blocks", "width_blocks", "delay_s"}` on a blow | A second blow where the first ended |
+| `edge`: `{"width_blocks", "depth_blocks", "height_blocks", "seconds", "sides_blocks", "shots"}` on a blow | A wall at the far end of its ground, told as `Laid`. `sides_blocks` puts one down each side too |
+| `turns` and `every_s` on `around` | It hits so many times, round where its user is by then |
+| `shelter`: `{"most", "radius_blocks"}` on `guard` | The nearest friends behind share the shield |
+| `trap`: `{"pin_s", "radius_blocks", "seconds"}` on a `move` back | A parcel (`LaidTrap`) where it began; `LaidGone` says who touched it |
+| `ready_s` on a `move` back | The next drawn shot is at its full draw |
+| `bounces` on `shot` | It goes on off so many walls, told as `ShotTurned` with `ShotBounces` |
+| `trail`: `{"width_blocks", "seconds", "haste"}` on `shot` | A road (a strip `Spot`) that speeds friends up |
+
+**Neither pick is the right one.** `TestNeitherTwistOfAPairIsTheRightOne`
+(`internal/server/steel_fight_test.go`) plays twelve fights of a minute with
+each pick: two simple bots, one with the weapon and all its skills and one
+beside it with a basic attack, against a crowd, throwers, a mix and one
+Brambleback, all with their own minds. It adds the harm dealt and the harm
+spared, and fails when the two picks of a pair are more than 10% apart. Now
+the furthest apart are Giant Swing and Spinning Top, by about 6%. The test
+also prints the same with no basic attacks, where a skill counts for more:
+there Boomerangs is about 13% over Fan of Five and the other pairs are within
+8%. Bots are not children: a playtest has the last word, above all on the
+Twists that help friends run (Hurrah, Light Path), which bots make little of.
+
+Each shape is drawn in `cmd/emberkeep/steeldraw.go`, over the skill's own
+effect, and holds one pose with reduced motion. `-screenshot … -fight
+-grounds -third -hour 12 -skill-fx twist-<id with dashes>` takes a picture,
+for example `twist-the-whole-keep`.
+
+### The Fire Staff and the Ember Censer (#482)
+
+**Built, with their looks and their balance.** The numbers are at level 1,
+as in weapons.json.
+
+| Skill | Twist | What it does | How to tell it |
+|---|---|---|---|
+| Burning Ground | Creeping Fire | Harm 8 a tick (4 without it); the circle crawls 1.5 blocks a second the way you faced | Arrowheads before it, small flames behind it |
+| | Popcorn | Harm 3 a tick, then 11 at once as it ends | Corn that hops higher and higher, then a big pop |
+| Fire Ring | Hoop | Worn for 4 s: harm 4 a tick, and pushes 2 blocks | A thick hoop with flames at the waist |
+| | Rocket | The ring as it is, and you go 3 blocks up | A tall flame under the feet |
+| Flame Line | Fire Curtain | The line as it is, and it stops what enemies throw, a boss too | A wall of fire 3 blocks tall |
+| | Fuse | The line is 6 blocks long and burns nobody. After 0.8 s its end bursts: harm 26, radius 3 | A cord with a spark that runs to a circle, then a star |
+| Fireball | Three Little Fires | The burst sends 3 little balls out, harm 3 each, within 7 blocks | Three small balls that part |
+| | Snowball Effect | Harm 34. The ball rolls 8 blocks, grows from 1 to 3, and takes enemies with it | A ball with cream swirls, as tall as you |
+| Meteor | **Star Family** | Five stars land 5 blocks out: harm 8, radius 1.5, the first after 0.6 s, then every 0.25 s | Five small stars that fall in a row |
+| Ring of Embers | Walking Ring | It lands round you and goes with you | Lights that trot round its rim |
+| | Late Bloom | Heals 2 a tick (4 without it), then 22 at once | Buds, then nine great flowers |
+| Warm Glow | Pass It On | As it ends it goes to the most hurt friend within 8 blocks: 4 health, three times in 1.5 s | A ribbon that hops over, then a loop over their head |
+| | Pocket Ember | Leaves an ember for 20 s that heals 14 | A light in a bowl with a plus over it |
+| Ember Shield | Pop | Stops 40 (25 without it). Used up, it pushes enemies 3 blocks, radius 3 | A ring of cream puffs thrown out |
+| | Keep Warm | Stops 18. At its end a fifth of what is left heals you | Sky rings that close in, and a plus that rises |
+| Drowsy Smoke | Giggle Smoke | Each enemy wanders once, for 2 s | Laughing faces that bounce over it |
+| | Pea Soup | No enemy inside can throw | Thick green fog higher than you |
+| Rekindle | **Good Morning** | Radius 7 (4 without it). Everybody in it gets a sun for 5 s: 4 health a second | A sun that rises, and a small one over each friend |
+
+**Balance.** Neither pick of a pair is more than a tenth better at the
+weapon's job. `TestTwistPairsAreBalanced` (`internal/server/twistbalance_test.go`)
+plays each skill on the real server in eight kinds of fight: one creature,
+throwers, a crowd and a mix, with three keepers who stand or walk, each from
+six starts of 45 seconds at weapon level 10. A pick is worth the harm it does
+and the health the keepers have more than without the skill. A hurt keeper
+steps over to an ember that lies near.
+
+| Pair | Worth | Pair | Worth |
+|---|---|---|---|
+| Creeping Fire, Popcorn | 296, 316 | Walking Ring, Late Bloom | 363, 336 |
+| Hoop, Rocket | 126, 125 | Pass It On, Pocket Ember | 164, 171 |
+| Fire Curtain, Fuse | 230, 234 | Pop, Keep Warm | 134, 139 |
+| Three Little Fires, Snowball Effect | 373, 355 | Giggle Smoke, Pea Soup | 247, 236 |
+
+After a change to one of these numbers, or to a creature, run it with
+`EMBERKEEP_TWIST_TABLE=1 go test ./internal/server -run TestTwistPairsAreBalanced -v`:
+it prints each kind of fight too. Two things it does not measure: going up
+with Rocket (its worth is the ring's alone), and how well a child aims.
+
+To see one: `-screenshot … -fight -third -grounds -hour 12 -skill-fx twist-<id>`,
+with dashes, for example `twist-late-bloom`.
+
+## weapons.json version 2
 
 **Built (S1).**
 
@@ -388,14 +650,13 @@ An example, the Bow's level-8 skill:
   empty slot by itself; and a keeper at level 8 or more finds the
   level-8 skill off the bar until they put it on.
 - **Protocol 16:** `proto.Strike.Skill` keeps meaning the skill's place in
-  the weapon (1 to 5, file order), not the bar slot, so `Perked`'s
-  `n == 1` stays the signature. The server refuses a strike of a skill
+  the weapon (1 to 5, file order), not the bar slot. The server refuses a strike of a skill
   that is locked (weapon level below its `level`) or not on the keeper's
   bar (`Server.onBar`). A new message `PickLoadout {Family, Slots
   [4]uint8}`, slots by skill level as saved, sets a loadout under
   `mayPick` when each slot is empty or an unlocked skill and no skill is
   in two (`combat.Weapon.CheckLoadout`); the server answers with the
-  keeper's Progress, as for perks.
+  keeper's Progress, as for Twists.
 - **Waits** stay one for each skill of the weapon (`Fighter.waits`,
   `combat.go:161`); the bar shows the wait of the skill in each slot.
 - **The fighting bar** (`cmd/emberkeep/fightbar.go`, docs/ui.md "The
@@ -493,6 +754,23 @@ the ground never does. A friend's effect is fainter than the player's
 own, and an enemy's telegraph is drawn over them all. The numbers are in
 `data/effects/beats.json` ("The four beats" in [Clip files](animation.md)).
 
+**The Twists speak the same language** (`cmd/emberkeep/twistlight.go`). Their
+own shapes stay as they are, and:
+
+- A friend's are as faint as their other effects. The line of a reach stays
+  whole, and so do things: a wall, a parcel, a boomerang. A friend's mending
+  shows in full near the player.
+- While an enemy's warning shows, none of them hides it.
+- `-effects low` and off, and a friend's, have half of the small pieces.
+  Reduced motion keeps them still.
+- A second blow has its own hit: Aftershock throws up the ground again,
+  Downpour's and Encore!'s last arrows hit as the rain does, and Late Bloom's
+  flowers open as a Ring of Embers. The server tells of the ground of a spot
+  that heals as it ends, for that.
+- **They do not grow** with the weapon's level: only their skill's own light
+  does. The Herb Satchel's effects have the beats and a gather, but no shape
+  of light at levels 5 and 10 yet.
+
 The server tells every game which skill fired a shot (`Shot.Skill`, the
 skill's place in the weapon; 0 the basic attack) and which enemy a Snare
 Arrow holds (`Pinned`), both protocol 21; the rest come from the events
@@ -541,8 +819,8 @@ Measured on an M3 Max with four casters over two telegraphs (`-casters 4`):
 
 ## Open
 
-- Perks for the new skills, and choosing which skill to master at level 10
-  (today the mastery is the signature's).
+- A choice of which skill to master at level 10: `masteries` takes up to
+  six, and each weapon has one.
 - Whether a skill's harm should scale with the party size in an end
   dungeon (today only enemy health does).
 - The survival skills of the twelve weapon types not built yet.

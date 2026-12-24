@@ -29,6 +29,8 @@ import (
 // travel is where the game is in going to another world.
 type travel struct {
 	realm    int     // the world the player is in: proto.Land, proto.Grounds, proto.Workshop or proto.Dungeon
+	scene    string  // the quest's set piece the player is in (proto.SceneState)
+	copy     *copyOf // what that is a copy of
 	menu     bool    // the hearth's menu is open
 	asked    float64 // seconds since the server was asked; 0 when it was not
 	going    int     // the world asked for, while asked is not 0
@@ -150,7 +152,7 @@ func (g *game) wait(dt float64) {
 // enters takes the server's word that the player is in another world. It
 // reports whether it was one.
 func (g *game) enters(e proto.Entered) bool {
-	if (e.World != proto.Land && e.World != proto.Grounds && e.World != proto.Workshop && e.World != proto.Dungeon) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
+	if (e.World != proto.Land && e.World != proto.Grounds && e.World != proto.Workshop && e.World != proto.Dungeon && e.World != proto.Scene) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
 		e.Chunks < 0 || e.Chunks > maxArriving {
 		return false
 	}
@@ -158,7 +160,7 @@ func (g *game) enters(e proto.Entered) bool {
 	*g.valley = world.World{}
 	g.regrow.Clear()
 	g.pops.Clear() // the new world is meshed whole
-	g.others, g.things = nil, nil
+	g.others, g.things, g.folk = nil, nil, nil
 	g.sclock, g.warnings = serverClock{}, nil     // the clock is learnt again from the new world's events
 	g.thrown = impact.Effects{Surface: g.surface} // what was thrown up stays in the old world
 	g.trail.Clear()                               // so does the player's last blade ribbon
@@ -187,8 +189,8 @@ func (g *game) enters(e proto.Entered) bool {
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, e.Yaw, e.Yaw
 	g.reported, g.reportedYaw = e.At, e.Yaw
 
-	if (e.World == proto.Grounds || e.World == proto.Dungeon) && g.mode == building {
-		g.changeMode() // the grounds and dungeons are for fighting
+	if (e.World == proto.Grounds || e.World == proto.Dungeon || e.World == proto.Scene) && g.mode == building {
+		g.changeMode() // the grounds, the dungeons and a quest's scenes are for fighting
 	}
 	if e.World == proto.Workshop {
 		if g.mode == fighting {
@@ -236,6 +238,7 @@ func (s *scene) clear() {
 		s.props.unload()
 		s.dpieces.unload()
 		s.hpieces.unload()
+		s.quest.pieces.unload()
 	}
 	if s.plot != nil {
 		s.plot.hide()
@@ -257,8 +260,11 @@ func (s *scene) noLand() {
 // where the prompt would cover the ground under the player's feet, where
 // telegraphs show.
 func (g *game) promptWord() string {
+	if h, ok := g.questHere(); ok {
+		return h.word // Tab there talks, takes or uses for a quest (#464)
+	}
 	switch {
-	case !g.mayTravel() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
+	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
 		return ""
 	case g.inRing():
 		return "Spar"
@@ -290,6 +296,8 @@ func (s *scene) drawTravel(g *game) {
 		switch {
 		case g.at.asked > 0 && g.at.going == proto.Dungeon || g.at.asked == 0 && g.at.realm == proto.Dungeon:
 			line = "Going to the dungeon"
+		case g.at.asked == 0 && g.at.realm == proto.Scene:
+			line = "Here we go!"
 		case g.at.realm != proto.Land && g.at.asked > 0 || g.at.realm == proto.Land && g.at.arriving > 0:
 			line = "Going home"
 		case g.at.realm == proto.Workshop || g.at.going == proto.Workshop:

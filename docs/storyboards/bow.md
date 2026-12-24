@@ -1,6 +1,6 @@
 # Bow
 
-**Concept, partly built:** the skills are built (`docs/skills.md`), and since #478 each has the pose drawn here and the bow bends (`docs/animation.md`). The effects of its skills, and how they grow at levels 5 and 10, are built after this page (#479, "Effects" in `docs/skills.md`), but for the vine on a Snare Arrow in flight. The Twists and the mastery here are proposals.
+**Built:** the skills (`docs/skills.md`), and since #478 each has the pose drawn here and the bow bends (`docs/animation.md`). The effects of its skills, and how they grow at levels 5 and 10, are built after this page (#479, "Effects" in `docs/skills.md`), but for the vine on a Snare Arrow in flight. The Twists and the mastery are built too (#481, "Twists" there has their numbers as built).
 
 Thin lines and falling streaks. The body draws the shape first, and the arrow finishes it. The basic Arrow, Triple Shot, Piercing Arrow
 and Snare Arrow shared one clip before #478. Now each has a body of its own: tall and square, sat wide with the bow laid flat, one long lunge, down on one knee.

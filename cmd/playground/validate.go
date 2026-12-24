@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 
@@ -15,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -28,6 +28,8 @@ import (
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/questprop"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 )
@@ -66,6 +68,7 @@ type validation struct {
 	checked   int      // data files read
 	skipped   []string // parts not in the folder
 	unchecked []string // .json files that are not a data file of the game
+	advice    []string // what to look at in the quests' text: no problem
 }
 
 // validate checks the data folder dir.
@@ -128,9 +131,6 @@ func validate(dir string) validation {
 	v.file(read, progress.File, func(path string, b []byte) error {
 		t, err := progress.Read(path, b)
 		if err == nil {
-			err = perkStats(path, t)
-		}
-		if err == nil {
 			tuning = t
 		}
 		return err
@@ -148,6 +148,10 @@ func validate(dir string) validation {
 	v.file(read, gearfile.File, func(path string, b []byte) error {
 		var err error
 		gearTuning, err = gearfile.Read(path, b)
+		return err
+	})
+	v.file(read, gearfile.KeepsakesFile, func(path string, b []byte) error {
+		_, err := gearfile.ReadKeepsakes(path, b)
 		return err
 	})
 	var tier *dungeon.Tier
@@ -255,11 +259,33 @@ func validate(dir string) validation {
 		}
 		return err
 	})
+	// The quests and their cast (validatequests.go).
+	v.folder(read, quest.Dir, func(files fs.FS) []error {
+		scenes, _ := fs.Glob(files, quest.Dir+"/"+quest.ScenesDir+"/*.json") // read with them (#462)
+		for _, n := range scenes {
+			read[n] = true
+		}
+		return v.quests(files, tier)
+	})
+	v.folder(read, questprop.Dir, v.questProps) // how their things look (#467)
+	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
+	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
+		for _, sub := range []string{"figures", "clips"} {
+			names, _ := fs.Glob(files, castmodel.Dir+"/"+sub+"/*.json")
+			for _, n := range names {
+				read[n] = true
+			}
+		}
+		if _, err := castmodel.Read(files); err != nil {
+			return []error{err}
+		}
+		return nil
+	})
 	v.audio(read) // the sound files (docs/audio.md)
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, audio/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/)", dir))
 	}
 	return v
 }
@@ -451,6 +477,9 @@ func (v validation) print(w io.Writer) {
 	for _, p := range v.problems {
 		fmt.Fprintln(w, "problem:", p)
 	}
+	for _, a := range v.advice {
+		fmt.Fprintln(w, "look at:", a)
+	}
 	if len(v.unchecked) > 0 {
 		fmt.Fprintf(w, "not checked (not a data file of the game): %s\n", strings.Join(v.unchecked, ", "))
 	}
@@ -463,19 +492,4 @@ func (v validation) print(w io.Writer) {
 		return
 	}
 	fmt.Fprintf(w, "OK: %s: %d data files checked%s\n", v.dir, v.checked, skipped)
-}
-
-// perkStats holds every perk of progress.json to a stat the game applies
-// (combat.Stats, #322): a perk with another stat would change nothing.
-func perkStats(path string, t *progress.Tuning) error {
-	for f := progress.Family(0); f < progress.Families; f++ {
-		for at, pair := range t.Weapons[f].Perks {
-			for _, p := range pair {
-				if !slices.Contains(combat.Stats[f], p.Stat) {
-					return fmt.Errorf("%s: %s perk %d %q: stat %q is not one the game applies to it (%v)", path, f.ID(), at+1, p.ID, p.Stat, combat.Stats[f])
-				}
-			}
-		}
-	}
-	return nil
 }

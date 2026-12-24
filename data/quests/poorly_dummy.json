@@ -1,0 +1,93 @@
+{
+  "$schema_version": 1,
+  "note": "Lesson 4 (#467): Ring of Embers, Ember Wave, and a ring for yourself. docs/quests/scripts/04-poorly_dummy.md.",
+  "id": "poorly_dummy",
+  "name": "The Dummy Is Not Feeling Well",
+  "chapter": "lessons",
+  "order": 4,
+  "giver": "pip",
+  "icon": "ember_censer",
+  "needs": {},
+  "props": [
+    {"id": "hook", "name": "the Ember Censer", "model": "lesson_take_censer", "spots": [{"place": {"in": "scene", "at": [22.0, 8, 19.5]}}]},
+    {"id": "bed", "name": "the poorly dummy", "model": "lesson_sick_bed", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 26.5]}}]},
+    {"id": "puff", "name": "a dust puff", "model": "lesson_dust", "spots": [{"place": {"in": "scene", "at": [20.5, 8, 24.5]}}, {"place": {"in": "scene", "at": [28.5, 8, 23.5]}}, {"place": {"in": "scene", "at": [21.5, 8, 30.5]}}, {"place": {"in": "scene", "at": [27.5, 8, 30.5]}}]},
+    {"id": "chair", "name": "a dummy who waits", "model": "lesson_waiting_chair", "spots": [{"place": {"in": "scene", "at": [32.5, 8, 27.5]}}, {"place": {"in": "scene", "at": [32.5, 8, 30.5]}}]},
+    {"id": "mat", "name": "a warm place for you", "model": "lesson_own_mat", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 22.5]}}]},
+    {"id": "ward", "name": "the sick room", "model": "lesson_sick_room", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 26.5]}}]}
+  ],
+  "talks": [
+    {"id": "shh", "lines": [
+      {"who": "pip", "text": "Shh. The dummy is not feeling well.", "clip": "shy"},
+      {"who": "pip", "text": "It has been hit by everybody who ever learned to hit. It never said a word."}
+    ], "choices": [
+      {"id": "poor", "text": "Poor dummy.", "then": "doctor"},
+      {"id": "talk", "text": "Dummies cannot talk.", "then": "patient"}
+    ]},
+    {"id": "doctor", "lines": [
+      {"who": "pip", "text": "Exactly. You will be a good doctor.", "clip": "pleased"}
+    ]},
+    {"id": "patient", "lines": [
+      {"who": "pip", "text": "That is what makes it such a good patient.", "clip": "think"}
+    ]},
+    {"id": "four", "lines": [
+      {"who": "pip", "text": "I asked how much it hurts, from one to ten. It said four, but it always says four.", "clip": "think"}
+    ]},
+    {"id": "dust", "lines": [
+      {"who": "pip", "text": "That is three hundred years of dust. Click, and send a warm wave.", "clip": "laugh"}
+    ]},
+    {"id": "two_more", "lines": [
+      {"who": "pip", "text": "Two more! They have been waiting since spring, and I do not know which spring.", "clip": "point"}
+    ]},
+    {"id": "you_too", "lines": [
+      {"who": "pip", "text": "Now put one down for you, and stand in it. Doctors forget that part.", "clip": "point"}
+    ]},
+    {"id": "laughs", "lines": [
+      {"who": "pip", "text": "Look, its arm fell off. That is how it laughs.", "clip": "laugh"}
+    ]},
+    {"id": "kind", "lines": [
+      {"who": "pip", "text": "Nobody ever says anything nice to it. You could be the first.", "clip": "shy"},
+      {"who": "pip", "text": "Forty hooks, forty labels, no blankets. I would call that a mystery, if I were awake earlier.", "clip": "think", "more": true}
+    ], "choices": [
+      {"id": "thanks", "text": "Thank you for helping us learn.", "then": "thanks"},
+      {"id": "gentle", "text": "I will be gentle.", "then": "gentle"},
+      {"id": "well", "text": "You look very well.", "then": "well"}
+    ]},
+    {"id": "thanks", "lines": [
+      {"who": "pip", "text": "Nobody ever said that before! Look, it is standing up straight.", "clip": "pleased"},
+      {"who": "pip", "text": "I went to get it a blanket. There is not one blanket in the whole Keep!", "clip": "think"}
+    ]},
+    {"id": "gentle", "lines": [
+      {"who": "pip", "text": "It says you need not be. It likes to be useful.", "clip": "pleased"},
+      {"who": "pip", "text": "I went to get it a blanket. There is not one blanket in the whole Keep!", "clip": "think"}
+    ]},
+    {"id": "well", "lines": [
+      {"who": "pip", "text": "It says you look well too. It has not seen you, but it means it.", "clip": "pleased"},
+      {"who": "pip", "text": "I went to get it a blanket. There is not one blanket in the whole Keep!", "clip": "think"}
+    ]}
+  ],
+  "steps": [
+    {"id": "take_censer", "kind": "use", "objective": "Take the Ember Censer.", "icon": "ember_censer", "before": "shh",
+      "hints": {"nudge": "The warm lantern on the hook. Mind the smoke.", "show": "Walk to the hook and press the key."},
+      "use": {"prop": "hook", "count": 1}, "in": "lesson_ground"},
+    {"id": "warm_ring", "kind": "use", "objective": "Put a warm ring round the dummy.", "icon": "ring_of_embers", "before": "four",
+      "hints": {"nudge": "Press one, look at the bed, then click.", "show": "Put the blue circle on the bed and click."},
+      "lend": "ember_censer", "use": {"prop": "bed", "count": 1, "hit": {"weapon": "ember_censer", "skill": 1}}, "in": "lesson_ground"},
+    {"id": "dust", "kind": "use", "objective": "Blow away 4 dust puffs.", "icon": "dust_puff", "before": "dust",
+      "hints": {"nudge": "Turn to a puff and click.", "show": "Walk up to a grey puff, look at it, and click."},
+      "lend": "ember_censer", "use": {"prop": "puff", "count": 4, "hit": {"weapon": "ember_censer", "skill": 0}}, "in": "lesson_ground"},
+    {"id": "waiting", "kind": "use", "objective": "Warm both dummies with one ring.", "icon": "dummies_two", "before": "two_more",
+      "hints": {"nudge": "Put the ring in the middle, between the chairs.", "show": "Press one, look between the chairs, and click."},
+      "lend": "ember_censer", "use": {"prop": "chair", "count": 2, "hit": {"weapon": "ember_censer", "skill": 1}}, "in": "lesson_ground"},
+    {"id": "own_ring", "kind": "use", "objective": "Put a warm ring at your feet.", "icon": "keeper_in_ring", "before": "you_too", "after": "laughs",
+      "hints": {"nudge": "Stand by the warm bottle and press one.", "show": "Press one, look at the ground by your boots, and click."},
+      "lend": "ember_censer", "use": {"prop": "mat", "count": 1, "hit": {"weapon": "ember_censer", "skill": 1}}, "in": "lesson_ground"},
+    {"id": "say_kind", "kind": "choose", "objective": "Say a kind word to the dummy.", "icon": "dummy_smile",
+      "hints": {"nudge": "Anything kind will do. I will pass it on.", "show": "Walk to Pip and press the key. Say thank you!"},
+      "choose": {"who": "pip", "talk": "kind"}, "in": "lesson_ground"}
+  ],
+  "rewards": {"xp": 60, "essence": 5, "weapon": "ember_censer"},
+  "memories": [
+    {"id": "forty_empty_hooks", "name": "Forty Empty Hooks", "text": "Every blanket in the Keep has gone. Nobody has asked who was cold."}
+  ]
+}

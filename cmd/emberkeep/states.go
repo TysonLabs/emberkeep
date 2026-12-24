@@ -133,7 +133,8 @@ func (g *game) guardSkill(who int) *combat.Skill {
 	if who != me && g.others[who] == nil {
 		return nil
 	}
-	w := combat.Of(g.familyOf(who))
+	f := g.familyOf(who)
+	w := combat.Of(f).Twisted(g.twistsOf(who, f)) // an Umbrella is another shield (#481)
 	for i := range w.Skills {
 		if w.Skills[i].Guard != nil {
 			return &w.Skills[i]
@@ -164,9 +165,10 @@ func (g *game) wardLeft(who int, now float64) int {
 }
 
 // shownVitals gives the player's health as the HUD shows it, with their
-// ward now.
+// ward and the states the shared parts gave them now.
 func (g *game) shownVitals() vitals {
 	v := g.vitals
+	v.states = g.stateWords()
 	v.ward = g.wardLeft(me, g.sclock.server(g.now()))
 	return v
 }
@@ -194,7 +196,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise,
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise, look: g.guardLook(who), own: who == me && !g.third,
 			friend: friend(who), faint: friend(who), level: g.weaponLevel(who, progress.SwordShield)})
 	}
 	for who, w := range g.wards {

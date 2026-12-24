@@ -1,0 +1,53 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_best_leaf",
+  "size": [13, 13, 1],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#3c6e33"},
+    {"key": "b", "colour": "#a4d468"},
+    {"key": "c", "colour": "#6fb04a"}
+  ],
+  "layers": [
+    [
+      ".....aa......"
+    ],
+    [
+      "......a......"
+    ],
+    [
+      "......a......"
+    ],
+    [
+      "....cabac...."
+    ],
+    [
+      "..ccacbcacc.."
+    ],
+    [
+      ".ccaccbccacc."
+    ],
+    [
+      "cccccbbcccccc"
+    ],
+    [
+      "..cccabccc..."
+    ],
+    [
+      ".ccccbbccccc."
+    ],
+    [
+      "..cccbbccc..."
+    ],
+    [
+      "....ccbcc...."
+    ],
+    [
+      ".....ccc....."
+    ],
+    [
+      "......c......"
+    ]
+  ]
+}

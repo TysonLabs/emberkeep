@@ -64,6 +64,14 @@ var abilityShows = []abilityShow{
 	{"gather-bow", "gather_bow", "the gather of a Bow skill: light drawn to the hand while the body winds up"},
 	{"gather-fire-staff", "gather_fire_staff", "the gather of a Fire Staff skill: small flames drawn to the hand while the body winds up"},
 	{"gather-ember-censer", "gather_ember_censer", "the gather of an Ember Censer skill: light drawn to the hand while the body winds up"},
+	// The Herb Satchel (#468).
+	{"seed-toss", "seed_toss", "the Herb Satchel's Seed Toss: a seed's cream and gold trail, and its pop on the dummy"},
+	{"tea-time", "tea_time", "Tea Time: cream steam from the middle and sky motes over the circle in front of the character"},
+	{"quick-sip", "quick_sip", "Quick Sip: cream steam curling up round the character while it mends"},
+	{"stinky-cloud", "stinky_cloud", "Stinky Cloud: slow green puffs low over the dummy's circle"},
+	{"vine-hug", "vine_hug", "Vine Hug: green vines and thrown-up earth round the dummy"},
+	{"big-bloom", "big_bloom", "Big Bloom: a sky wave, and cream petals drifting down over the circle in front of the character"},
+	{"gather-herb-satchel", "gather_herb_satchel", "the gather of a Herb Satchel skill: green leaves rising from the hand while the body winds up"},
 }
 
 // skillStage is where and how long a weapon skill's effect plays on the
@@ -105,11 +113,18 @@ var skillStages = map[string]skillStage{
 	"gather_bow":          {skill: "triple_shot", where: "gather", radius: 1},
 	"gather_fire_staff":   {skill: "meteor", where: "gather", radius: 1},
 	"gather_ember_censer": {skill: "warm_glow", where: "gather", radius: 1},
+	"seed_toss":           {where: "shot"},
+	"tea_time":            {skill: "tea_time", where: "front"},
+	"quick_sip":           {skill: "quick_sip", where: "self", radius: 0.9, life: 5},
+	"stinky_cloud":        {skill: "stinky_cloud", where: "dummy"},
+	"vine_hug":            {skill: "vine_hug", where: "dummy"},
+	"big_bloom":           {skill: "big_bloom", where: "front"},
+	"gather_herb_satchel": {skill: "tea_time", where: "gather", radius: 1},
 }
 
 // skillByID gives a starter weapon's skill by its id, or nil.
 func skillByID(id string) *combat.Skill {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		if w := combat.Of(f); w != nil {
 			for i := range w.Skills {
 				if w.Skills[i].ID == id {
@@ -269,7 +284,7 @@ func abilityLoop(ability string) float64 {
 }
 
 // shotOf gives a family's basic shot, as the weapons file has it.
-func shotOf(f progress.Family) combat.Shot {
+func shotOf(f progress.Type) combat.Shot {
 	if w := combat.Of(f); w != nil && w.Basic.Shot != nil {
 		return *w.Basic.Shot
 	}
@@ -279,7 +294,7 @@ func shotOf(f progress.Family) combat.Shot {
 // spotOf gives the circle an ability's skill places, as the weapons file
 // has it.
 func spotOf(ability string) combat.Spot {
-	f := map[string]progress.Family{"rain_of_arrows": progress.Bow, "burning_ground": progress.FireStaff, "ring_of_embers": progress.EmberCenser}[ability]
+	f := map[string]progress.Type{"rain_of_arrows": progress.Bow, "burning_ground": progress.FireStaff, "ring_of_embers": progress.EmberCenser}[ability]
 	if w := combat.Of(f); w != nil {
 		for _, s := range w.Skills {
 			if s.Spot != nil {
@@ -310,7 +325,7 @@ type shotShown struct {
 func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 	switch ability {
 	case "arrow", "fire_bolt", "ember_wave":
-		f := map[string]progress.Family{"arrow": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
+		f := map[string]progress.Type{"arrow": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
 		s := shotOf(f)
 		gone := (t - shotLeaves) * s.Speed
 		if gone < 0 {
@@ -416,6 +431,7 @@ var sheetAt = map[string]float64{
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
 	"gather_sword_shield": 0.4, "gather_bow": 0.4, "gather_fire_staff": 0.6, "gather_ember_censer": 0.4,
+	"seed_toss": 0.3, "tea_time": 1.6, "quick_sip": 1.2, "stinky_cloud": 1.6, "vine_hug": 0.6, "big_bloom": 1.6, "gather_herb_satchel": 0.4,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

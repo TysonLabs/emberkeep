@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -143,7 +144,9 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 	}
 	made := buildGrounds()
 	carve.Apply(made, carved.Cells)
-	if got := s.Events(bob.who); len(got) != 0 {
+	// Bob is told where the cast stand on the land (#462), and nothing of the blow.
+	got = slices.DeleteFunc(s.Events(bob.who), func(e proto.Event) bool { _, ok := e.(proto.CastAt); return ok })
+	if len(got) != 0 {
 		t.Errorf("Bob heard of a blow in another world: %v", got)
 	}
 

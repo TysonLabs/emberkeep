@@ -70,11 +70,12 @@ and your hexagon, and cross ponds on plank bridges.
 | `-ward-wait SECONDS` | With `-screenshot`: wait until the keeper stands in a ward of the Keep, then this many seconds more, so its creatures come out and fight (#443). Start on a ward's ground with `-x` and `-z`, for example `-x 736 -z 861` in the Garden Ward of seed 1; a start on a roof or a wall top is in no ward, and the picture gives up with an error after 20 s |
 | `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; for parties (#326) `party` (friends' names and health), `hangon` (down, a friend helping), `windwait` (down alone, a second wind coming), `wind` ("Second wind!" and the hearth embers), `revive` (a friend down, the revive ring), `up` ("Up you get!"), `fell` ("Try again?"; the garden's with `-dungeon elementals_garden`), `home` ("Keep going?") or `back`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (its gold glow, and a blow's gold `×2!`), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `stats`, `character`, `weapons`, `inventory`, `talents`, `achievements`, `challenges`, `settings`, `sound`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `leave-dungeon`, `challenges-done`, `board`, `chestopen` or `keepdrop` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, Achievements, Challenges or Statistics (opened from the Game Guide), the Character, Weapons, Inventory or Talents & Abilities menu with a sample keeper and kit, Settings (`sound`: its Sound page), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join), the question to leave a dungeon (with `-dungeon`), Challenges with one done, the Keep's quest board with a bounty done and one on its way (`board`), the Keep chest beside the start opened by the server (`chestopen`; start beside one with `-x` and `-z`, for example `-x 735.5 -z 861.5 -face 737.5,863.5` in seed 1's Garden Ward), or a ward creature's drop and a bounty done (`keepdrop`; add `-demo`) |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `stats`, `character`, `weapons`, `weapons-bare`, `weapons-locked`, `charm-` and a keepsake's id, `inventory`, `talents`, `achievements`, `challenges`, `settings`, `sound`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `party-lesson`, `leave-dungeon`, `challenges-done`, `board`, `chestopen`, `keepdrop`, `quests`, `story` or `greathall` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, Achievements, Challenges or Statistics (opened from the Game Guide), the Character, Weapons, Inventory or Talents & Abilities menu with a sample keeper and kit (`weapons-bare`: bare hands; `weapons-locked`: a weapon not found yet), a friend with a keepsake at work (`charm-lullaby`), Settings (`sound`: its Sound page), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join; `party-lesson`: no weapon yet, and the lesson for one), the question to leave a dungeon (with `-dungeon`), Challenges with one done, the Keep's quest board with a bounty done and one on its way (`board`), the Keep chest beside the start opened by the server (`chestopen`; start beside one with `-x` and `-z`, for example `-x 735.5 -z 861.5 -face 737.5,863.5` in seed 1's Garden Ward), or a ward creature's drop and a bounty done (`keepdrop`; add `-demo`) |
+| `-quest-screen NAME` | With `-screenshot`: show a quest screen with quests made for pictures (#464): `objective`, `count`, `tick`, `talk`, `more`, `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`, `weapon`, `hall` (start in the Great Hall: `-x 896 -z 878 -y 376 -face 896,840`), `wakes` (Pip's hello to a new keeper) or `lessons` (the four pictures) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
-| `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
-| `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
+| `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` `ember_censer`, or `herb_satchel` (#468). With `-aim 1` the picture shows its skill's aimed circle |
+| `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
@@ -122,10 +123,11 @@ and your hexagon, and cross ponds on plank bridges.
 | Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop | The same |
 | B | Change between build mode and fighting mode | The same |
 | Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Beside your hearth it opens the Hearth. Not during a Sparring run | The same |
-| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its perks | The same |
-| U | Open or close **Weapons**: your four weapons, their levels and skills; **Hold it** changes the weapon in your hand | The same |
+| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists | The same |
+| U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand | The same |
+| O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle | The same |
 | I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
-| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, perks and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
+| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
@@ -400,8 +402,11 @@ change. The game starts in build mode.
 
 - **Build mode** is for your own land. Away from it, B does not go back to
   build mode, and a line on the screen says why.
-- **Fighting mode** puts a sword and a shield in your character's hands.
-  You have four starter weapons: the Sword & Shield, the Bow, the Fire
+- **Your first weapon** comes from Pip, the small spark in your hearth. A new
+  keeper has none: Pip says hello and shows four pictures, one for each
+  short lesson. Pick any. **I know all this!** gives you all four at once.
+- **Fighting mode** puts the weapon you hold in your character's hands.
+  There are four starter weapons: the Sword & Shield, the Bow, the Fire
   Staff and the Ember Censer. Press U for Weapons and press **Hold it**
   on one, anywhere outside a fight and outside a dungeon. The
   rest of this list is the Sword & Shield; the others are below it.
@@ -430,16 +435,20 @@ change. The game starts in build mode.
   warm embers ahead, 12 blocks. It goes through every enemy in its path. 1
   aims Ring of Embers: a sky-blue circle with a plus in the middle. You
   and your friends inside it heal, and +n shows by your health.
-- **Levels and perks.** Beating creatures gives XP to you (your Keeper
+- **The Herb Satchel** is not there from the start: the Gardener gives it to
+  you at the end of the quest The Very Polite Weeds. Left click tosses three
+  seeds, 10 blocks. 1 aims Tea Time: a teapot that mends everyone near it.
+- **Levels and Twists.** Beating creatures gives XP to you (your Keeper
   Level) and to the weapon in your hand (its Weapon Level), up to level
-  10. At weapon levels 3, 5, 7 and 9 you pick one of two perks, and at
-  10 a mastery. Levels 2, 4, 6 and 8 will bring new skills (coming
+  10. At weapon levels 3, 5, 7 and 9 you pick one of two Twists: each
+  changes what one skill does. At 10 you pick a mastery, which makes one
+  skill grand. A few say "Coming soon!" for now. Levels 2, 4, 6 and 8 will bring new skills (coming
   soon). Press K for Talents & Abilities: it shows what every level
   gives. Each weapon level makes that weapon hit 6% harder (and heal and
   ward 6% more, for the Ember Censer), and each
   Keeper Level gives 8 more health and 1% more damage with any weapon.
-  You can swap a
-  perk any time outside a fight. A gold dot on its button says a pick
+  You can change a Twist for free, as often as you like, beside any
+  hearth. A gold dot on its button says a pick
   waits. The strip above your health (or the build bar) shows your
   Keeper Level and the weapon in your hand with its level, and its XP
   bar fills as you gain. "+10 XP" rises from each enemy and chest you
@@ -447,8 +456,8 @@ change. The game starts in build mode.
   of the day gives 100 XP more.
 - **Gear.** You wear gear in seven slots: Weapon, Head, Chest, Arms,
   Hands, Legs and Charm. Each piece is Common, Uncommon or Ember-Forged.
-  You start in a cloth set, with one common weapon of each of the four
-  kinds. A better weapon makes your blows hit harder, armour takes less
+  You start in a cloth set. Pip's Lessons give you a common weapon of each
+  of the four kinds. A better weapon makes your blows hit harder, armour takes less
   harm, and health adds to your most health. Armour of another weapon's
   family still fits, but is a bit weaker. Press P for
   Character to see what you wear and your Power, one number for how
@@ -547,6 +556,8 @@ anywhere.
   you clicks **Start!** and the whole party goes in. Each of you needs a
   different kind of weapon: two melee weapons (or two of any kind) and
   the game says "Two of you picked melee weapons! Pick different kinds."
+  With no weapon yet, **Learn it!** starts one short lesson for a kind your
+  party does not have.
   Nobody joins a dungeon that has started. **Leave party** takes you out.
 - More friends, more enemies: rooms bring out more foes for a bigger
   party, except the Elemental's arena, and every foe has more health, set

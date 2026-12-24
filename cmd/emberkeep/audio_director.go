@@ -22,6 +22,8 @@ import (
 //	audio_director.go  the start, the frame, and what the others share
 //	audio_body.go      the keepers' bodies: steps, jumps, water, blows
 //	audio_fight.go     skills in the world, creatures, bosses, the mood
+//	audio_twists.go    Twists, masteries and the shared skill parts
+//	audio_quests.go    quests, talks and charms
 //	audio_events.go    what the server says, and what the player asks of it
 //	audio_places.go    zones, walls, fires and water, the Keep, animals
 //	audio_menus.go     the menus and the settings
@@ -59,11 +61,13 @@ type director struct {
 	hand     handSeen
 	menus    menusSeen
 	achieved int
+	answer   float64 // when the player last answered in a talk, on the game's clock
 	// quietUntil is until when changed blocks are of the player's own edit, on
 	// the clock of the game.
 	quietUntil float64
 
 	places placesHeard
+	parts  partsHeard // audio_twists.go
 }
 
 // startSound opens the loudspeaker and gives the director of a game that is
@@ -105,6 +109,7 @@ func (d *director) forget() {
 	d.bodies, d.beasts, d.shows = map[int]*bodySound{}, map[int]*beastSound{}, map[showKey]*showSound{}
 	d.cells, d.fought, d.won, d.boss, d.phase = nil, math.Inf(-1), 0, 0, 0
 	d.places.leave()
+	d.parts = partsHeard{}
 }
 
 // frame is one frame of sound. shots are the shots and circles as drawn,
@@ -139,6 +144,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	d.bodySounds(g, dt)
 	d.beastSounds(g, now, dt)
 	d.showSounds(shots)
+	d.partsOver(now)
 	d.bossSounds(g, now)
 	d.buildSounds(g)
 	where := d.placeSounds(g, sc, dt)

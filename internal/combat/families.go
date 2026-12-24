@@ -15,7 +15,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
-// The four starter weapon families (#321, #371). Their numbers are in
+// The weapons: the four starter types (#321, #371), and those that quests
+// bring (#468). Their numbers are in
 // data/weapons/weapons.json (WeaponsFile), version 2: each weapon's
 // skills, the signature first, each with its id and the weapon level that
 // unlocks it. The Sword & Shield's basic attack, its combo and its
@@ -59,9 +60,21 @@ type Shot struct {
 	// circle there takes the skill's harm and the shot's burn; the shot
 	// itself hits nothing else. nil is none.
 	Burst *Around `json:"burst,omitempty"`
-	// Far is the share of harm Far Shot adds on the far half of the range
-	// (#322, Perked); never in the file.
-	Far float64 `json:"-"`
+	// #480's (parts.go): Returns turns the shot round where it stops, back
+	// to its user, hitting every enemy on the way home once more; Hops
+	// takes it on to the next enemy, Sticks leaves a mark where it stops,
+	// and Mend makes it one that heals the first hurt friend it meets.
+	Returns bool   `json:"returns,omitempty"`
+	Hops    *Hops  `json:"hops,omitempty"`
+	Sticks  *Stick `json:"sticks,omitempty"`
+	Mend    int    `json:"mend,omitempty"`
+	// #482's (parts_ember.go): what a ball that bursts does besides.
+	Split *Split `json:"split,omitempty"`
+	Rolls *Rolls `json:"rolls,omitempty"`
+	// #481's (steel.go): it goes on off so many walls (Ricochet), and it
+	// leaves a road under its flight (Light Path).
+	Bounces int    `json:"bounces,omitempty"`
+	Trail   *Trail `json:"trail,omitempty"`
 }
 
 // Burn is harm taken again after a hit: Harm every Every seconds, Ticks
@@ -98,10 +111,30 @@ type Spot struct {
 	// Revive gets every downed friend inside up at once, as a friend's
 	// help does, before its heal (#371, S4: Rekindle).
 	Revive bool `json:"revive,omitempty"`
-	// Sticky is how long, in seconds, the circle stays as a sticky patch
-	// after it ends, slowing creatures in it: the Sticky Rain mastery
-	// (#322, Perked); never in the file.
-	Sticky float64 `json:"-"`
+	// #480's (parts.go): Follow moves it, End acts as it ends, and Push
+	// pushes the enemies inside out of its middle at each tick. Wander
+	// makes each enemy that is inside at a tick wander about for so many
+	// seconds, once; Sleep sends each to sleep, once; and with NoThrow no
+	// enemy inside throws. Haste speeds the friends inside up, Hide hides
+	// them from enemies until so many seconds after they leave, and Shots
+	// meets the enemies' thrown shots.
+	Follow  *Follow `json:"follow,omitempty"`
+	End     *End    `json:"end,omitempty"`
+	Push    float64 `json:"push_blocks,omitempty"`
+	Wander  float64 `json:"wander_s,omitempty"`
+	Sleep   *Sleep  `json:"sleep,omitempty"`
+	NoThrow bool    `json:"no_throw,omitempty"`
+	Haste   *Haste  `json:"haste,omitempty"`
+	Hide    float64 `json:"hide_s,omitempty"`
+	Shots   *Shots  `json:"shots,omitempty"`
+	SpotVines
+	Clings *Clings `json:"clings,omitempty"`
+	Cups   *Cups   `json:"cups,omitempty"`
+	// #482's (parts_ember.go): After lands small spots round it, Glow
+	// gives friends a light that goes with them, and it Leaves an ember.
+	After  *SmallSpots `json:"after,omitempty"`
+	Glow   *Glow       `json:"glow,omitempty"`
+	Leaves *Leaves     `json:"leaves,omitempty"`
 }
 
 // Ward is a shield of embers round a keeper (#371, S3): it takes the
@@ -109,6 +142,11 @@ type Spot struct {
 type Ward struct {
 	Absorb  int     `json:"absorb"`
 	Seconds float64 `json:"seconds"`
+	// #482's (parts_ember.go): Pop pushes enemies as the last of it is used
+	// up, and Mends is the share of what is left as its time is over that
+	// its wearer is healed by (Keep Warm).
+	Pop   *Pop    `json:"pop,omitempty"`
+	Mends float64 `json:"mends_share,omitempty"`
 }
 
 // Guard is a raised shield (#371, S3: Raise Shield): for Seconds, a hit
@@ -118,11 +156,17 @@ type Guard struct {
 	Seconds float64 `json:"seconds"`
 	Share   float64 `json:"share"`
 	Arc     float64 `json:"arc_deg"` // degrees in the file; radians once read
+	// Shots meets the enemies' thrown shots from the front (#480: Boing).
+	Shots *Shots `json:"shots,omitempty"`
+	// Shelter shares it with the friends behind (#481: Umbrella).
+	Shelter *Shelter `json:"shelter,omitempty"`
 }
 
-// Friendly says whether a spot acts on friends (heal, ward or revive)
-// rather than on enemies (rule 9).
-func (s *Spot) Friendly() bool { return s.Heal > 0 || s.Ward != nil || s.Revive }
+// Friendly says whether a spot mends friends (heal, ward or revive, or a
+// heal at its end) rather than acting on enemies (Harms, rule 9).
+func (s *Spot) Friendly() bool {
+	return s.Heal > 0 || s.Ward != nil || s.Revive || s.Glow != nil || s.Leaves != nil || s.End != nil && s.End.Heal > 0
+}
 
 // Move is a skill's dash (#371, S4: Shield Charge, Leap Back): the body
 // moves Blocks forward, or back, over Seconds from the blow's start, in
@@ -132,6 +176,15 @@ type Move struct {
 	Blocks  float64 `json:"blocks"`
 	Seconds float64 `json:"seconds"`
 	Back    bool    `json:"back,omitempty"`
+	// Up is how high it goes, in blocks (#480: Rocket, Eagle Hop). A move
+	// that goes up may go with around, for a leap that lands with a hit,
+	// and may have no Blocks: straight up.
+	Up float64 `json:"up_blocks,omitempty"`
+	// #481's (steel.go): Trap is a parcel left where it began (Parting
+	// Gift), and Ready how long after it the next drawn shot is at its full
+	// draw at once, in seconds (Eagle Hop).
+	Trap  *Trap   `json:"trap,omitempty"`
+	Ready float64 `json:"ready_s,omitempty"`
 }
 
 // StripShape is a placed strip's size (#371): Length blocks from the body
@@ -145,6 +198,10 @@ type StripShape struct {
 // clip's hit (#371): Spin Slash, Fire Ring.
 type Around struct {
 	Radius float64 `json:"radius_blocks"`
+	// Turns is how many times it hits, each Every seconds after the last,
+	// round where its user is by then (#481: Spinning Top). 0 is once.
+	Turns int     `json:"turns,omitempty"`
+	Every float64 `json:"every_s,omitempty"`
 }
 
 // Ticks gives how many times a spot acts: once each Every, the first at
@@ -177,12 +234,28 @@ type skillFile struct {
 	Knock float64 `json:"knock_blocks,omitempty"`
 	// Move is S4's (#371): a dash forward or back.
 	Move *Move `json:"move,omitempty"`
+	// #480's shared parts (parts.go).
+	Pull   float64 `json:"pull_to_blocks,omitempty"`
+	Toss   float64 `json:"toss_blocks,omitempty"`
+	Haste  *Haste  `json:"haste,omitempty"`
+	Wave   *Wave   `json:"wave,omitempty"`
+	Parry  *Parry  `json:"parry,omitempty"`
+	Raise  *Raise  `json:"raise,omitempty"`
+	Stars  *Stars  `json:"stars,omitempty"`
+	Recall *Recall `json:"recall,omitempty"`
+	Sip    *Sip    `json:"sip,omitempty"` // #468's (satchel.go)
+	// #481's (steel.go).
+	Size  *Size  `json:"size,omitempty"`
+	After *After `json:"after,omitempty"`
+	Edge  *Edge  `json:"edge,omitempty"`
 
 	// set names the optional numbers the file wrote, at the skill
 	// ("taunt_s"), in its shot ("shot.count") or in its spot
 	// ("spot.first_harm"). It tells an omitted one (the old shape) from an
 	// explicit zero, which is outside the field's range.
 	set map[string]bool
+	// raw is the skill as the file wrote it, for a Twist to change.
+	raw json.RawMessage
 }
 
 // UnmarshalJSON remembers whether S2's optional numeric fields were
@@ -199,6 +272,7 @@ func (sf *skillFile) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*sf = skillFile(v)
+	sf.raw = slices.Clone(b)
 	sf.set = map[string]bool{}
 	for k := range raw {
 		sf.set[k] = true
@@ -223,6 +297,10 @@ type weaponFile struct {
 	// which is in code.
 	Basic  *skillFile  `json:"basic,omitempty"`
 	Skills []skillFile `json:"skills"`
+	// Twists are the two choices at each of progress's twist_levels, and
+	// Masteries those at its mastery_level (#477, twists.go).
+	Twists    [][2]twistFile `json:"twists,omitempty"`
+	Masteries []twistFile    `json:"masteries,omitempty"`
 }
 
 type weaponsFile struct {
@@ -245,11 +323,11 @@ func clipNames() string {
 	return strings.Join(slices.Sorted(maps.Keys(clips)), ", ")
 }
 
-// ReadWeapons reads a weapons.json. It gives the four starter weapons, by
-// family: the Sword & Shield with its basic attack, combo and finisher
+// ReadWeapons reads a weapons.json. It gives the weapons, by
+// type: the Sword & Shield with its basic attack, combo and finisher
 // from code (SwordAndShield) and its skills from the file. name is the
 // file's name, for messages.
-func ReadWeapons(name string, b []byte) (map[progress.Family]*Weapon, error) {
+func ReadWeapons(name string, b []byte) (map[progress.Type]*Weapon, error) {
 	w, err := readWeapons(b)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
@@ -264,7 +342,7 @@ const MaxSkills = 5
 // skillID is the form of a skill's id: snake case, 3 to 32 letters.
 var skillID = regexp.MustCompile(`^[a-z_]{3,32}$`)
 
-func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
+func readWeapons(b []byte) (map[progress.Type]*Weapon, error) {
 	if _, err := strictjson.Version(b, weaponsVersion); err != nil {
 		return nil, err
 	}
@@ -272,11 +350,11 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
-	want := []progress.Family{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
+	want := []progress.Type{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser, progress.HerbSatchel}
 	if len(f.Weapons) != len(want) {
-		return nil, fmt.Errorf("weapons: has %d, want %d: sword_shield, bow, fire_staff and ember_censer", len(f.Weapons), len(want))
+		return nil, fmt.Errorf("weapons: has %d, want %d: sword_shield, bow, fire_staff, ember_censer and herb_satchel", len(f.Weapons), len(want))
 	}
-	out := map[progress.Family]*Weapon{}
+	out := map[progress.Type]*Weapon{}
 	for i, wf := range f.Weapons {
 		at := fmt.Sprintf("weapons[%d]", i+1)
 		fam := want[i]
@@ -335,16 +413,20 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 			}
 			w.Skills = append(w.Skills, skill)
 		}
+		if err := w.readTwists(wf, at); err != nil {
+			return nil, err
+		}
 		out[fam] = w
 	}
 	return out, nil
 }
 
 // CheckLevels says whether every skill after the signature is at one of
-// the tuning's skill levels (#371): weapons.json and progress.json are
+// the tuning's skill levels (#371), and every Twist is picked at a level
+// that has its skill already (#477): weapons.json and progress.json are
 // read apart, so a data check holds the two together.
-func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error {
-	for f := progress.Family(0); f < progress.Families; f++ {
+func CheckLevels(weapons map[progress.Type]*Weapon, t *progress.Tuning) error {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		w := weapons[f]
 		if w == nil {
 			continue
@@ -353,6 +435,9 @@ func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error 
 			if !slices.Contains(t.SkillLevels[:], s.Level) {
 				return fmt.Errorf("%s skills[%d] %s: level %d is not one of skill_levels %v", f.ID(), j+2, s.ID, s.Level, t.SkillLevels)
 			}
+		}
+		if err := w.checkTwistLevels(t); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -363,9 +448,16 @@ func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error 
 func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
 	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast,
-		Self: sf.Self, Burn: sf.Burn, Taunt: sf.Taunt, Knock: sf.Knock, Move: sf.Move}
+		Self: sf.Self, Burn: sf.Burn, Taunt: sf.Taunt, Knock: sf.Knock, Move: sf.Move,
+		Pull: sf.Pull, Toss: sf.Toss, Haste: sf.Haste, Wave: sf.Wave, Raise: sf.Raise, Stars: sf.Stars, Recall: sf.Recall,
+		Size: sf.Size, After: sf.After, Edge: sf.Edge, Sip: sf.Sip}
+	if sf.Parry != nil {
+		p := *sf.Parry
+		p.Arc *= math.Pi / 180
+		s.Parry = &p
+	}
 	if sf.Around != nil {
-		s.Around = sf.Around.Radius
+		s.Around, s.turns, s.turnEvery = sf.Around.Radius, sf.Around.Turns, sf.Around.Every
 	}
 	if g := sf.Guard; g != nil {
 		c := *g
@@ -383,7 +475,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, fmt.Errorf("%s: wait_s %v is not from 0 to 120", at, sf.Wait)
 	case sf.Shot != nil && sf.Spot != nil:
 		return s, fmt.Errorf("%s: a skill is a shot or a spot, not both", at)
-	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && act.Reach == 0:
+	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0 && act.Reach == 0:
 		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot, a spot, around, a guard or a move", at, sf.Clip)
 	}
 	if err := sf.states(at); err != nil {
@@ -393,6 +485,12 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, err
 	}
 	if err := sf.shapes(at); err != nil {
+		return s, err
+	}
+	if err := sf.parts(at); err != nil {
+		return s, err
+	}
+	if err := sf.twistParts(at, act); err != nil {
 		return s, err
 	}
 	if sh := sf.Shot; sh != nil {
@@ -405,7 +503,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.shot: width_blocks %v is not from 1 to 4 (rule 4)", at, sh.Width)
 		case !(sh.Assist >= 0 && sh.Assist <= 30):
 			return s, fmt.Errorf("%s.shot: assist_deg %v is not from 0 to 30", at, sh.Assist)
-		case sf.Harm < 1:
+		case sf.Harm < 1 && sh.Mend == 0:
 			return s, fmt.Errorf("%s: a shot needs harm", at)
 		}
 		if b := sh.Burn; b != nil && (b.Harm < 1 || b.Harm > 100 || b.Ticks < 1 || b.Ticks > 20 || !(b.Every >= 0.1 && b.Every <= 5)) {
@@ -473,8 +571,8 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.spot: heal %d is not from 0 to 100", at, sp.Heal)
 		case sf.set["spot.first_harm"] && (sp.FirstHarm < 1 || sp.FirstHarm > 1000):
 			return s, fmt.Errorf("%s.spot: first_harm %d is not from 1 to 1000", at, sp.FirstHarm)
-		case sp.Friendly() == (sf.Harm > 0 || sp.FirstHarm > 0 || sp.Slow > 0):
-			return s, fmt.Errorf("%s: a spot either acts on enemies (harm, first_harm, slow) or on friends (heal, ward, revive), never both and not neither (rule 9)", at)
+		case sp.Friendly() && sp.Harms(sf.Harm) || !sp.Friendly() && !sp.Harms(sf.Harm) && !sp.neutral():
+			return s, fmt.Errorf("%s: a spot either acts on enemies (harm, first_harm, slow, push_blocks, wander_s, sleep, no_throw, an end's harm) or on friends (heal, ward, revive, an end's heal), never both and not neither (rule 9)", at)
 		case sp.AtSelf != sf.Self:
 			return s, fmt.Errorf("%s.spot: a spot at_self is a self skill, and a self skill's spot is at_self", at)
 		}
@@ -489,7 +587,7 @@ func (sf skillFile) shapes(at string) error {
 		return fmt.Errorf("%s: a self skill is not aimed: no shot", at)
 	case sf.Self && sf.Cast:
 		return fmt.Errorf("%s: a self skill is used at once: not cast", at)
-	case sf.Self && sf.Around == nil && sf.Spot == nil && sf.Guard == nil && sf.Move == nil:
+	case sf.Self && sf.Around == nil && sf.Spot == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0:
 		return fmt.Errorf("%s: a self skill needs around, a spot at_self, a guard or a move", at)
 	case sf.Around != nil && !sf.Self:
 		return fmt.Errorf("%s.around: a circle round the body is a self skill: give it \"self\": true", at)
@@ -560,12 +658,18 @@ func (sf skillFile) states(at string) error {
 func (sf skillFile) moves(at string, act *pose.Action) error {
 	if m := sf.Move; m != nil {
 		switch {
-		case sf.Shot != nil || sf.Spot != nil || sf.Around != nil || sf.Guard != nil || sf.Cast:
-			return fmt.Errorf("%s.move: a dash is a blow: no shot, spot, around, guard or cast", at)
-		case !(m.Blocks >= 2 && m.Blocks <= 10):
+		case sf.Shot != nil || sf.Spot != nil || sf.Around != nil && m.Up == 0 || sf.Guard != nil || sf.Cast:
+			return fmt.Errorf("%s.move: a dash is a blow: no shot, spot, around, guard or cast (around only with up_blocks)", at)
+		case m.Up != 0 && !(m.Up >= 1 && m.Up <= 5):
+			return fmt.Errorf("%s.move: up_blocks %v is not from 1 to 5", at, m.Up)
+		case !(m.Blocks >= 2 && m.Blocks <= 10) && !(m.Blocks == 0 && m.Up > 0 && !m.Back):
 			return fmt.Errorf("%s.move: blocks %v is not from 2 to 10", at, m.Blocks)
 		case !(m.Seconds >= 0.2 && m.Seconds <= 0.6):
 			return fmt.Errorf("%s.move: seconds %v is not from 0.2 to 0.6", at, m.Seconds)
+		case sf.Around != nil:
+			// A leap: it goes the way the body faces, and the circle hits.
+		case m.Up > 0 && m.Blocks == 0 && sf.Self && sf.Harm == 0 && sf.Knock == 0:
+			// Straight up, and nothing else.
 		case m.Back && (!sf.Self || sf.Harm != 0 || sf.Knock != 0):
 			return fmt.Errorf("%s.move: a dash back is a self skill that harms nothing", at)
 		case !m.Back && (sf.Self || sf.Harm < 1 || !(act.Wide > 0)):
@@ -588,7 +692,7 @@ func (sf skillFile) moves(at string, act *pose.Action) error {
 // families are the weapons of the built-in weapons.json, read once as
 // the program starts (init), so SwordAndShield has its skills before any
 // other package's values are made.
-var families map[progress.Family]*Weapon
+var families map[progress.Type]*Weapon
 
 func init() {
 	b, err := data.Weapons.ReadFile(WeaponsFile)
@@ -602,14 +706,15 @@ func init() {
 	// (the Codex's) still finds it.
 	ss := families[progress.SwordShield]
 	SwordAndShield.Name, SwordAndShield.Family, SwordAndShield.Length, SwordAndShield.Skills = ss.Name, ss.Family, ss.Length, ss.Skills
+	SwordAndShield.Twists, SwordAndShield.Masteries, SwordAndShield.twisted = ss.Twists, ss.Masteries, ss.twisted
 	families[progress.SwordShield] = SwordAndShield
 }
 
-// Of gives the weapon of a family, from the built-in weapons.json. It
-// gives the Sword & Shield for a family that is not one.
-func Of(f progress.Family) *Weapon {
-	if w := families[f]; w != nil {
-		return w
+// Of gives the weapon of a type, from the built-in weapons.json. It gives
+// the Sword & Shield for one that is not built, and for empty hands.
+func Of(f progress.Type) *Weapon {
+	if f.Built() && families[f] != nil {
+		return families[f]
 	}
 	return SwordAndShield
 }

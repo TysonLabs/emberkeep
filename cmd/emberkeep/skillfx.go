@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -19,12 +20,12 @@ var skillFX string
 // first effects, then each skill of levels 2 to 8 by its id with dashes
 // (#371 S5), and Meteor's cast.
 var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"},
-	append(skillFXSkills(), "meteor-cast")...)
+	slices.Concat(skillFXSkills(), []string{"meteor-cast"}, partsFXNames, emberFXNames, steelFXNames, satchelFXNames)...)
 
-// skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
+// skillFXSkills gives the skills of levels 2 to 8 of every weapon, by
 // id with dashes.
 func skillFXSkills() (out []string) {
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for _, s := range combat.Of(f).Skills[1:] {
 			out = append(out, strings.ReplaceAll(s.ID, "_", "-"))
 		}
@@ -34,9 +35,9 @@ func skillFXSkills() (out []string) {
 
 // skillFXSkill gives the family and place of the skill a -skill-fx name
 // shows, and whether it is one.
-func skillFXSkill(name string) (progress.Family, int, bool) {
+func skillFXSkill(name string) (progress.Type, int, bool) {
 	id := strings.ReplaceAll(strings.TrimSuffix(name, "-cast"), "-", "_")
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for i, s := range combat.Of(f).Skills {
 			if i > 0 && s.ID == id {
 				return f, i + 1, true
@@ -50,9 +51,21 @@ func skillFXSkill(name string) (progress.Family, int, bool) {
 var skillFXHelp = strings.Join(skillFXNames, ", ")
 
 // skillFXFamily gives the weapon family an effect is of.
-func skillFXFamily(name string) (progress.Family, error) {
+func skillFXFamily(name string) (progress.Type, error) {
 	if f, _, ok := skillFXSkill(name); ok {
 		return f, nil
+	}
+	if f, _, _, ok := emberFX(name); ok {
+		return f, nil
+	}
+	if f, _, ok := steelFX(name); ok {
+		return f, nil // #481
+	}
+	if slices.Contains(partsFXNames, name) {
+		return progress.SwordShield, nil
+	}
+	if slices.Contains(satchelFXNames, name) {
+		return progress.HerbSatchel, nil
 	}
 	switch name {
 	case "draw", "full-draw", "arrow", "rain":
@@ -76,6 +89,12 @@ func showSkillFX(g *game, name string) {
 	sin, cos := math.Sincos(g.turned) // the way the body faces
 	ahead := func(d float64) [3]float64 {
 		return [3]float64{g.player.Pos[0] + cos*d, g.player.Pos[1], g.player.Pos[2] + sin*d}
+	}
+	if showEmber(g, name, now) || showParts(g, name, now) || showTwistFX(g, name, now, ahead) {
+		return // #480, #481, #482
+	}
+	if showSatchel(g, name, now, ahead) {
+		return // #468
 	}
 	if f, place, ok := skillFXSkill(name); ok {
 		showSkillLook(g, f, place, name, now, ahead)
@@ -169,9 +188,9 @@ func showSkillFX(g *game, name string) {
 // bar, the body's clip played up to then, and what the server would tell
 // of it (its shots, its circle or strip, the hold, the ward). Meteor's
 // cast stops half way through its cast bar instead.
-func showSkillLook(g *game, f progress.Family, place int, name string, now float64, ahead func(float64) [3]float64) {
+func showSkillLook(g *game, f progress.Type, place int, name string, now float64, ahead func(float64) [3]float64) {
 	c := &g.progress.Character
-	c.Weapons[f].Level = progress.MaxLevel
+	c.Weapons[f].Level, c.Weapons[f].Unlocked = progress.MaxLevel, true
 	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}
 	g.wield(f)
 	w := combat.Of(f)
@@ -264,8 +283,11 @@ func showSkillLook(g *game, f progress.Family, place int, name string, now float
 		}
 		g.learnSpot(proto.Spot{ID: id, Who: me, Family: f, Skill: place, At: ground(8), Radius: sk.Spot.Radius, From: now - 0.5, Until: now + sk.Spot.Seconds - 0.5})
 		g.warmAbilities(0.5)
-	default: // the Ember Censer's circles
+	default: // the Ember Censer's and the Herb Satchel's circles
 		play(sk.Act.HitTime())
+		if sk.Spot == nil {
+			return // Quick Sip
+		}
 		at := ground(5)
 		if sk.Spot.Range == 0 {
 			at = g.player.Pos // round the body

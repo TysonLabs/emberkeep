@@ -11,7 +11,7 @@ import (
 // with both, or its shield skills are bare fists.
 func TestTheSilhouettesHoldTheWholeWeapon(t *testing.T) {
 	models := figure.Shapes()
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		main, off, err := silhouetteItems(models, f)
 		if err != nil {
 			t.Fatal(err)

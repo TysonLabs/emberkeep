@@ -1,0 +1,106 @@
+{
+  "$schema_version": 1,
+  "note": "Lesson 5 (#467): guard, shoot, burn, mend. docs/quests/scripts/05-better_together.md. The Old Keeper comes in step large: he stands 4 blocks before the start of bramble_ground.",
+  "id": "better_together",
+  "name": "Better Together",
+  "chapter": "lessons",
+  "order": 5,
+  "giver": "pip",
+  "icon": "lantern_full",
+  "leads_to": "polite_weeds",
+  "needs": {"any": ["small_fire", "hats_off", "burn_the_soup", "poorly_dummy"]},
+  "props": [
+    {"id": "branch", "name": "the big branch", "model": "lesson_branch", "spots": [{"place": {"in": "scene", "at": [19.5, 8, 32.5]}}]},
+    {"id": "bud", "name": "a round bud", "model": "lesson_bud", "spots": [{"place": {"in": "scene", "at": [21.5, 10.5, 34.5]}}, {"place": {"in": "scene", "at": [24.5, 10.5, 34.5]}}, {"place": {"in": "scene", "at": [27.5, 10.5, 34.5]}}]},
+    {"id": "knot", "name": "a dry knot", "model": "lesson_knot", "spots": [{"place": {"in": "scene", "at": [21.5, 8, 33.0]}}, {"place": {"in": "scene", "at": [26.0, 8, 33.0]}}, {"place": {"in": "scene", "at": [29.5, 8, 33.0]}}]},
+    {"id": "flower", "name": "a droopy flower", "model": "lesson_flower", "spots": [{"place": {"in": "scene", "at": [29.5, 8, 30.0]}}, {"place": {"in": "scene", "at": [31.0, 8, 30.5]}}]},
+    {"id": "lantern", "name": "the old lantern", "model": "lesson_full_lantern", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 29.5]}}]},
+    {"id": "bramble", "name": "the grumpy bramble", "model": "lesson_bramble", "spots": [{"place": {"in": "scene", "at": [24.5, 8, 35.5]}}]}
+  ],
+  "talks": [
+    {"id": "mood", "lines": [
+      {"who": "pip", "text": "I put my lantern down for one night. Now look at it.", "clip": "point"},
+      {"who": "pip", "text": "It is a very big bramble, and it is in a very big mood."}
+    ], "choices": [
+      {"id": "alone", "text": "I can beat it alone.", "then": "four_people"},
+      {"id": "help", "text": "I think we need help.", "then": "whole_lesson"}
+    ]},
+    {"id": "four_people", "lines": [
+      {"who": "pip", "text": "You can! You just have to be four people, one after another.", "clip": "laugh"}
+    ]},
+    {"id": "whole_lesson", "lines": [
+      {"who": "pip", "text": "That is the whole lesson. We could go home now.", "clip": "pleased"}
+    ]},
+    {"id": "guard", "lines": [
+      {"who": "pip", "text": "First, somebody stands in front. That is the shield's job.", "clip": "point"}
+    ]},
+    {"id": "archer", "lines": [
+      {"who": "pip", "text": "Nobody can reach those buds. Somebody has to be good at far away.", "clip": "point"}
+    ]},
+    {"id": "fire", "lines": [
+      {"who": "pip", "text": "Those knots have been itching for years. Fire is the only thing for it.", "clip": "think"}
+    ]},
+    {"id": "kind", "lines": [
+      {"who": "pip", "text": "Now the kind job. Everybody forgets it, until they fall over."}
+    ]},
+    {"id": "full", "lines": [
+      {"who": "pip", "text": "It has never been full before. Not since I have been a spark!", "clip": "hop"}
+    ]},
+    {"id": "light", "lines": [
+      {"who": "pip", "text": "Something is coming up out of the light. Something very large!", "clip": "hop"}
+    ]},
+    {"id": "hello", "lines": [
+      {"who": "pip", "text": "He came! Say something!", "clip": "hop"}
+    ], "choices": [
+      {"id": "hello", "text": "Hello!", "then": "table"},
+      {"id": "wave", "text": "(Wave at him.)", "then": "table"}
+    ]},
+    {"id": "table", "lines": [
+      {"who": "old_keeper", "text": "The table is still laid.", "clip": "nod"},
+      {"who": "pip", "text": "He means he is hungry.", "clip": "think"}
+    ], "choices": [
+      {"id": "who", "text": "Who was that?", "then": "who"},
+      {"id": "not", "text": "I do not think he meant that.", "then": "food"}
+    ]},
+    {"id": "who", "lines": [
+      {"who": "pip", "text": "The Old Keeper. I am a spark from his lantern, so we are practically twins.", "clip": "pleased"},
+      {"who": "pip", "text": "Everybody else went out, and he stayed. He says very little, so I say the rest.", "clip": "think", "more": true},
+      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at the stair!", "clip": "point"}
+    ]},
+    {"id": "food", "lines": [
+      {"who": "pip", "text": "I have known him for three hundred years. It is always about food.", "clip": "laugh"},
+      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at the stair!", "clip": "point"}
+    ]}
+  ],
+  "steps": [
+    {"id": "meet", "kind": "talk", "objective": "Talk to Pip.", "icon": "pip",
+      "hints": {"nudge": "I am over here! Next to the enormous problem.", "show": "Walk to me and press the key."},
+      "talk": {"who": "pip", "talk": "mood"}, "in": "bramble_ground"},
+    {"id": "guard", "kind": "use", "objective": "Slam the big branch with your shield.", "icon": "job_shield", "before": "guard",
+      "hints": {"nudge": "You are holding the sword and shield. Go to the branch!", "show": "Stand by the branch and press one."},
+      "lend": "sword_shield", "use": {"prop": "branch", "count": 1, "hit": {"weapon": "sword_shield", "skill": 1}}, "in": "bramble_ground"},
+    {"id": "archer", "kind": "use", "objective": "Shoot the 3 round buds up high.", "icon": "job_arrow", "before": "archer",
+      "hints": {"nudge": "Hold, aim up, and let go.", "show": "Put a round bud in the middle, hold, and let go."},
+      "lend": "bow", "use": {"prop": "bud", "count": 3, "hit": {"weapon": "bow", "skill": 0}}, "in": "bramble_ground"},
+    {"id": "fire", "kind": "use", "objective": "Burn the 3 dry knots.", "icon": "job_flame", "before": "fire",
+      "hints": {"nudge": "You have the Fire Staff now. Click on a knot.", "show": "Walk up to a dry knot, look at it, and click."},
+      "lend": "fire_staff", "use": {"prop": "knot", "count": 3, "hit": {"weapon": "fire_staff", "skill": 0}}, "in": "bramble_ground"},
+    {"id": "mend", "kind": "use", "objective": "Mend the 2 droopy flowers.", "icon": "job_plus", "before": "kind",
+      "hints": {"nudge": "Put a warm ring on the flowers.", "show": "Press one, look at the flowers, and click."},
+      "lend": "ember_censer", "use": {"prop": "flower", "count": 2, "hit": {"weapon": "ember_censer", "skill": 1}}, "in": "bramble_ground"},
+    {"id": "lantern", "kind": "use", "objective": "Hold the lantern.", "icon": "lantern_full", "before": "full", "after": "light",
+      "hints": {"nudge": "Go to the lantern and press the key.", "show": "Stand by the old lantern and press the key."},
+      "use": {"prop": "lantern", "count": 1}, "in": "bramble_ground"},
+    {"id": "large", "kind": "choose", "objective": "Say hello to the Old Keeper.", "icon": "old_keeper",
+      "hints": {"nudge": "Wave! He likes waving.", "show": "Walk to him and press the key. He is not hungry for people."},
+      "choose": {"who": "old_keeper", "talk": "hello"}, "in": "bramble_ground"},
+    {"id": "stair", "kind": "go", "objective": "Go to the great stair.", "icon": "old_keeper",
+      "hints": {"nudge": "The great stair is in the yard, at the Keep.", "show": "Follow the gold mark up to the Keep."},
+      "go": {"to": {"in": "keep", "at": [-16, 0, 131], "within": 8}}}
+  ],
+  "rewards": {"xp": 100, "essence": 10, "opens": ["party_banner"]},
+  "memories": [
+    {"id": "four_panes", "name": "Four Panes", "text": "One stands in front, and one sees far. One brings fire, and one looks after everybody."},
+    {"id": "the_one_who_stayed", "name": "The One Who Stayed", "text": "Everybody went out. One giant stayed in, and kept a light on."}
+  ]
+}

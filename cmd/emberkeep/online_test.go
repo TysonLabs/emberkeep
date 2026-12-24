@@ -106,6 +106,16 @@ func (s *said) Events() []proto.Event { return nil }
 func (s *said) Err() error            { return nil }
 func (s *said) Close()                {}
 
+// oneOf gives the first event of a kind among some.
+func oneOf[T proto.Event](all []proto.Event) (e T, ok bool) {
+	for _, a := range all {
+		if e, ok = a.(T); ok {
+			return e, true
+		}
+	}
+	return e, false
+}
+
 func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	oldPlayers, oldJoin := startPlayers, joinAddr
 	startPlayers, joinAddr = 2, ""
@@ -119,8 +129,9 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	// build bar (#311), their Season 1 progress (#322), their starting
 	// gear (#323), their dungeon deeds (#324), their Keep secrets (#444),
 	// the Keep's chests and their ledger of chests and bounties (#451),
-	// their health and their party (#326).
-	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 10 {
+	// their health and their party (#326), and then the quests: the
+	// journal and who of the cast is where (#462).
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) < 11 {
 		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
 	}
 	if c, ok := rest[0].(proto.Clock); !ok || c.Length <= 0 {
@@ -130,10 +141,10 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	if bar, ok := rest[0].(proto.Bar); !ok || bar.Seq != 0 || bar.Slots != proto.DefaultBar() {
 		t.Errorf("the first other event is %#v, want the default bar", rest[0])
 	}
-	if p, ok := rest[1].(proto.Progress); !ok || p.Character != progress.New() || p.XP != 0 {
+	if p, ok := rest[1].(proto.Progress); !ok || p.Character != progress.Newcomer() || p.XP != 0 {
 		t.Errorf("the second other event is %#v, want a new keeper's progress", rest[1])
 	}
-	if g, ok := rest[2].(proto.Gear); !ok || !g.Kit.Equal(gear.Start(gear.Built(), progress.SwordShield)) {
+	if g, ok := rest[2].(proto.Gear); !ok || !g.Kit.Equal(gear.StartBare(gear.Built())) {
 		t.Errorf("the third other event is %#v, want the starting kit", rest[2])
 	}
 	if d, ok := rest[3].(proto.Deeds); !ok || len(d.Deeds.Cleared) != 0 {
@@ -148,11 +159,14 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	if l, ok := rest[6].(proto.KeepLedger); !ok || len(l.Offers) != 3 {
 		t.Errorf("the seventh other event is %#v, want the keeper's ledger", rest[6])
 	}
-	if v, ok := rest[7].(proto.Vitals); !ok || v.Health != v.Most || v.Most < 100 {
-		t.Errorf("the eighth other event is %#v, want whole health", rest[7])
+	if v, ok := oneOf[proto.Vitals](rest); !ok || v.Health != v.Most || v.Most < 100 {
+		t.Errorf("their health is %#v, want whole health", v)
 	}
-	if p, ok := rest[8].(proto.Party); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
-		t.Errorf("the ninth other event is %#v, want a party of one", rest[8])
+	if p, ok := oneOf[proto.Party](rest); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
+		t.Errorf("their party is %#v, want a party of one", p)
+	}
+	if _, ok := oneOf[proto.Journal](rest); !ok {
+		t.Error("no journal came")
 	}
 	// The copy of the world is the land of that seed, whole.
 	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {

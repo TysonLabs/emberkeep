@@ -46,6 +46,8 @@ see "The relaxed idle and run".
 | `censer-spin.json` | Ember Shield (#478): wound up tight, one spin on one toe, the arms wide open at the hit and for 200 ms after. Timings and blocks as `blessing.json` |
 | `censer-blow.json` | Drowsy Smoke (#478): a huge breath in, then a deep lunge that blows over the lantern. Timings and blocks as `censer-swing.json` |
 | `censer-set.json` | Rekindle (#478): a kneel, the lantern stood on the ground, one breath, both arms up at the hit, then the handle taken again. Timings and blocks as `blessing.json` |
+| `herb-satchel-seed-toss.json`, `-tea-time`, `-quick-sip`, `-stinky-cloud`, `-vine-hug`, `-big-bloom`, `-whole-garden` | The Herb Satchel's attacks (#468): a hand to the elbow in the bag, then the throw, the pot put down, the sip with the head right back, the jar held away, a real bow, and up on the toes. Hits at 300, 500, 350, 400, 450, 850 and 1150 ms. The trowel is the main hand's; the hands reach for the bag by `internal/pose/satchel.go` |
+| `herb-satchel-idle.json`, `herb-satchel-ready.json` | Its rest and its Ready (#468) |
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
 | `spin.json` | Spin Slash (#371 S5). A `full` clip from the storyboards (#478): the body winds up tight, then turns a whole way round on one toe with the other knee up and both arms out (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and ends in a wobble. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
 | `shield-bang.json` | Shield Bang (#371 S5). A `full` clip from the storyboards (#478): the arms go as wide as they can, then sword and shield meet crossed above the hat. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
@@ -576,9 +578,9 @@ in [the playground](playground.md)).
 
 A starter weapon may have its own idle, run and Ready (#341). They are
 stance files named after the rest: `<rest>-idle.json`, `<rest>-run.json`
-and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
+and `<rest>-ready.json`, where the rest is `bow`, `staff`, `censer` or `herb-satchel`
 (`pose.WeaponRests`). `pose.RestFor` gives the rest of the family in hand
-(`bow`, `fire_staff`, `ember_censer`).
+(`bow`, `fire_staff`, `ember_censer`, `herb_satchel`).
 
 - **Idle**: the body's carry while it stands, in place of the relaxed
   hang of the sword. It loops on the stance's own clock.
@@ -590,7 +592,8 @@ and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
 A weapon with no file for a part uses the relaxed rest or `ready.json`
 for it. The Bow has `bow-idle.json` and `bow-ready.json`; the Fire Staff
 has `staff-idle.json`, `staff-run.json` and `staff-ready.json`; the Ember
-Censer has `censer-idle.json` and `censer-ready.json`.
+Censer has `censer-idle.json` and `censer-ready.json`, and the Herb Satchel
+the same two.
 
 ## Grounded leans and settles
 
@@ -1213,7 +1216,8 @@ ability has at most one ribbon.
 
 A skill's blow is told of from its start (`Anchor.Timed`, `Since`,
 `HitAt`), so its effect plays in order: `gather_sword_shield`,
-`gather_bow`, `gather_fire_staff` or `gather_ember_censer` at the
+`gather_bow`, `gather_fire_staff`, `gather_ember_censer` or
+`gather_herb_satchel` at the
 weapon's tip (a bow's where its string is held), then its own. A blow given up before its hit lands nothing, and one heard
 of late starts at its hit. The other effects start as the thing they
 follow does. The game tells whose each effect is and the level of the

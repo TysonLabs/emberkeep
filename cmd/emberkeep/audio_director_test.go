@@ -151,7 +151,7 @@ func TestTheDirectorsNamesAreEvents(t *testing.T) {
 	if n < 60 {
 		t.Errorf("only %d names found: the pattern is wrong", n)
 	}
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for i := range combat.Of(f).Skills {
 			for _, w := range blowSounds(f, i+1, 0) {
 				if audio.Built().Events[w.event] == nil {
@@ -352,7 +352,7 @@ func TestSkillsAreHeardWhereTheyAre(t *testing.T) {
 // its gather (#479). It is heard to hit when it hits, and not before.
 func TestASkillRoundTheFeetIsHeardWhenItHits(t *testing.T) {
 	checked := 0
-	for _, f := range []progress.Family{progress.SwordShield, progress.FireStaff} {
+	for _, f := range []progress.Type{progress.SwordShield, progress.FireStaff} {
 		w := combat.Of(f)
 		for i := range w.Skills {
 			s := &w.Skills[i]
@@ -556,7 +556,7 @@ func TestZonesAndWalls(t *testing.T) {
 func TestTheKeepsThingsAreWhereTheyAreHeard(t *testing.T) {
 	g := newGame(worldgen.New(1, 1), worldgen.New(1, 1).Generate(), 0, 0)
 	setNow(g, 100)
-	site := lifeSite(g.land)
+	site := keepSiteOf(g.land)
 	set := detail.NewSet(site)
 	for _, k := range keepThings {
 		found := false

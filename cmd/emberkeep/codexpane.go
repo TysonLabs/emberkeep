@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
@@ -274,13 +275,14 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
-	if what == "party" || what == "party-family" || what == "party-invited" {
+	if what == "party" || what == "party-family" || what == "party-invited" || what == "party-lesson" {
 		// "Your Party" for the Glasshouse (#326): three keepers and a
 		// friend invited; with two melee weapons, the start refused; or a
 		// friend's invitation to join.
 		demoParty(g, what)
 		g.toggleGuide()
 		g.guide.entry, g.guide.party = guideDungeons, "glasshouse"
+		g.guide.board, g.guide.hearth.open = false, false // from beside the hearth too
 		return
 	}
 	if what == "dungeons" || what == "dungeons-open" {
@@ -301,6 +303,9 @@ func showMenu(g *game, what string) {
 		if what == "blueprints" {
 			g.guide.entry = guideBlueprints
 		}
+		return
+	}
+	if showQuests(g, what) {
 		return
 	}
 	if showKeepLoot(g, what) {
@@ -371,6 +376,13 @@ func showMenu(g *game, what string) {
 		showLevelUp(g)
 		return
 	}
+	if showTwist(g, what) {
+		return // #477
+	}
+	if id, ok := strings.CutPrefix(what, "charm-"); ok {
+		demoCharm(g, id) // no menu: a keepsake at work (#466)
+		return
+	}
 	if pane, ok := rpgPictures[what]; ok {
 		// Character, Weapons, Inventory or Talents & Abilities (#337) with
 		// the sample keeper and kit.
@@ -378,6 +390,7 @@ func showMenu(g *game, what string) {
 		g.wield(g.progress.Character.Hand)
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
+		demoWeapons(g, what)
 		return
 	}
 	if what == "stats" {
@@ -404,6 +417,11 @@ func showMenu(g *game, what string) {
 			v.on = onTiles
 		case "entry":
 			if e := codexBook.Entry("sword_and_shield"); e != nil {
+				v.open(e)
+			}
+		case "entry-fire_staff", "entry-ember_censer":
+			if e := codexBook.Entry(strings.TrimPrefix(what, "entry-")); e != nil {
+				g.meet(e.Unlock.Type, e.Unlock.Target)
 				v.open(e)
 			}
 		case "locked":
@@ -435,16 +453,18 @@ func showMenu(g *game, what string) {
 
 // rpgPictures are the -menu names of the three menus (#337).
 var rpgPictures = map[string]rpgPane{
-	"character": rpgCharacter,
-	"weapons":   rpgWeapons,
-	"inventory": rpgInventory,
-	"talents":   rpgTalents,
+	"character":      rpgCharacter,
+	"weapons":        rpgWeapons,
+	"weapons-bare":   rpgWeapons,
+	"weapons-locked": rpgWeapons,
+	"inventory":      rpgInventory,
+	"talents":        rpgTalents,
 }
 
 // guidePaneEntry gives the Guide's page whose pane a -menu name shows.
 func guidePaneEntry(what string) (guideEntry, bool) {
 	switch what {
-	case "codex", "entry", "locked", "search":
+	case "codex", "entry", "entry-fire_staff", "entry-ember_censer", "locked", "search":
 		return guideCodex, true
 	case "achievements":
 		return guideAchievements, true

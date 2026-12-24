@@ -16,7 +16,7 @@ func TestEachSkillHasItsOwnClipAtTheSameTiming(t *testing.T) {
 		clip                           string
 		windup, strike, recover, hitAt float64 // ms
 	}
-	want := map[progress.Family][]timing{
+	want := map[progress.Type][]timing{
 		progress.Bow: {
 			{"bow-shot", 700, 80, 380, 730}, {"volley", 380, 120, 420, 420}, {"bow-leap", 60, 290, 250, 200},
 			{"bow-triple", 700, 80, 380, 730}, {"bow-pierce", 700, 80, 380, 730}, {"bow-snare", 700, 80, 380, 730},

@@ -170,16 +170,17 @@ func (s *scene) abilityTile(r ui.Rect, sk combat.Skill, key string, help bool) {
 }
 
 // weaponTags are the weapons' short tags, in the mock-ups' words.
-var weaponTags = [progress.Families]string{
+var weaponTags = [progress.Types]string{
 	progress.SwordShield: "Guard & Smash",
 	progress.Bow:         "Hold to Draw · Long Range",
 	progress.FireStaff:   "Cast & Burn · Mid Range",
 	progress.EmberCenser: "Ranged Wave & Heal",
+	progress.HerbSatchel: "Tea, Weeds & Heal",
 }
 
 // skillsOf gives a weapon's two skills on the bar, with their keys: the
 // basic attack and the signature skill.
-func skillsOf(f progress.Family) (out []struct {
+func skillsOf(f progress.Type) (out []struct {
 	sk  combat.Skill
 	key string
 }) {
@@ -200,7 +201,7 @@ func skillsOf(f progress.Family) (out []struct {
 // --- Character ---
 
 // drawCharacter draws Character (P): the gear worn round a figure, the
-// keeper's stats, the weapon in hand, and its perks.
+// keeper's stats, the weapon in hand, and its Twists.
 func (s *scene) drawCharacter(g *game) {
 	k := s.hud
 	t, kit := gear.Built(), g.kit()
@@ -251,6 +252,10 @@ func (s *scene) drawCharacter(g *game) {
 	y := stats.Y + stats.H + 12
 	f := g.inHand()
 	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + 68 + 26 + rpgSecPad}
+	if !f.Built() {
+		s.drawBareHands(g, wb)
+		return
+	}
 	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGivesAt(pt, f, c.Weapons[f].Level))
 	card := ui.Rect{X: in.X, Y: in.Y, W: in.W, H: 68}
 	k.Box(card, ui.PanelRaised, ui.Gold, ui.BorderWidth)
@@ -278,18 +283,18 @@ func (s *scene) drawCharacter(g *game) {
 		g.openRPG(rpgWeapons)
 		return
 	}
-	k.Label(in.X, card.Y+card.H+8, "All 4 starter weapons are yours. Switch any time outside a fight.", ui.Small, ui.Plain, ui.TextDim)
-	// The perks picked for it.
+	k.Label(in.X, card.Y+card.H+8, "Switch any time outside a fight. Quests give you new weapons!", ui.Small, ui.Plain, ui.TextDim)
+	// The Twists picked for it.
 	y = wb.Y + wb.H + 12
 	pb := ui.Rect{X: x, Y: y, W: right, H: room.Y + room.H - y}
-	in = s.section(pb, "ACTIVE PERKS", "", combat.Of(f).Name)
-	picked := activePerks(pt, c, f)
+	in = s.section(pb, "ACTIVE TWISTS", "", combat.Of(f).Name)
+	picked := activeTwists(pt, c, f)
 	if len(picked) == 0 {
-		k.Label(in.X, in.Y+4, "No perks yet. Reach Weapon Level 3 to pick one!", ui.Small, ui.Plain, ui.TextDim)
+		k.Label(in.X, in.Y+4, "No Twists yet. Reach Weapon Level 3 to pick one!", ui.Small, ui.Plain, ui.TextDim)
 		return
 	}
 	// Two across with their lines while all fit; else three across, names
-	// only, shorter, so every perk and the mastery show in a small window.
+	// only, shorter, so every Twist and the mastery show in a small window.
 	cols, gap := 2, float32(8)
 	ch := float32(44)
 	rows := (len(picked) + cols - 1) / cols
@@ -313,19 +318,14 @@ func (s *scene) drawCharacter(g *game) {
 	}
 }
 
-// activePerks gives the perks and the mastery picked for a weapon: each
-// its name and line.
-func activePerks(t *progress.Tuning, c progress.Character, f progress.Family) [][2]string {
+// activeTwists gives the Twists and the mastery on for a weapon: each its
+// name and line.
+func activeTwists(t *progress.Tuning, c progress.Character, f progress.Type) [][2]string {
 	var out [][2]string
-	w := c.Weapons[f]
-	for at, pick := range w.Perks {
-		if pick > 0 && int(pick) <= len(t.Weapons[f].Perks[at]) {
-			p := t.Weapons[f].Perks[at][pick-1]
-			out = append(out, [2]string{p.Name, p.Line})
+	for _, r := range twistRows(t, c, f) {
+		if r.picked != nil {
+			out = append(out, [2]string{r.picked.Name, r.picked.Line})
 		}
-	}
-	if m, ok := c.Mastered(t, f); ok {
-		out = append(out, [2]string{m.Name, m.Line})
 	}
 	return out
 }
@@ -409,7 +409,7 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 		item, sub, subInk := t.Plain(worn), t.Qualities[worn.Quality].Name, qualityInk(worn.Quality)
 		if hand {
 			f := g.inHand()
-			item = fmt.Sprintf("%s · Lv %d", combat.Of(f).Name, g.progress.Character.Weapons[f].Level)
+			item = handWords(g.progress.Character, f)
 			sub, subInk = "In hand", ui.Gold
 		}
 		k.Label(x, r.Y+24, fitIn(k, item, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
@@ -418,69 +418,6 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 	if used {
 		g.openRPG(rpgInventory)
 		g.rpg.gear.only, g.rpg.gear.slot = true, slot
-	}
-}
-
-// --- Weapons ---
-
-// drawWeapons draws Weapons (U): a card for each starter weapon, with its
-// Weapon Level, its two skills, and Hold it, or Holding on the one in
-// hand. Holding another asks the server (SetWeapon); its Progress puts it
-// in hand.
-func (s *scene) drawWeapons(g *game) {
-	k := s.hud
-	pt := progress.Built()
-	c := g.progress.Character
-	why := g.weaponWhy()
-	beside := "Switch any time outside a fight"
-	if why != "" {
-		beside = why
-	}
-	room, closed := s.rpgFrame("WEAPONS", beside, "Every Keeper starts with all 4 weapons  ·  Level each one up to unlock perks!", nil)
-	if closed {
-		g.closeRPG()
-		return
-	}
-	cw, ch := (room.W-rpgGap)/2, (room.H-rpgGap)/2
-	for i, wc := range weaponChoices {
-		f := wc.family
-		r := ui.Rect{X: room.X + float32(i%2)*(cw+rpgGap), Y: room.Y + float32(i/2)*(ch+rpgGap), W: cw, H: ch}
-		hand := g.inHand() == f
-		edge, width := ui.Border, float32(ui.BorderWidth)
-		if hand {
-			edge, width = ui.Gold, 2
-		}
-		k.Box(r, fadedBy(ui.PanelRaised, 0.6), edge, width)
-		name := combat.Of(f).Name
-		k.Label(r.X+20, r.Y+16, name, ui.Heading, ui.Display, ui.Gold)
-		tx := r.X + 20 + k.Measure(name, ui.Heading, ui.Display) + 12
-		if tag := weaponTags[f]; tx+k.ChipWidth(tag) < r.X+r.W-90 {
-			k.Chip(tx, r.Y+16, tag, ui.TextDim)
-		}
-		if hand {
-			w := k.Measure("In Hand", ui.Small, ui.Strong) + 20
-			pill(k, r.X+r.W-20-w, r.Y+16, "In Hand", true)
-		}
-		k.Rule(r.X+20, r.Y+50, r.W-40)
-		y := r.Y + 62
-		lv := fmt.Sprintf("Weapon Level %d", c.Weapons[f].Level)
-		k.Label(r.X+20, y, lv, ui.Body, ui.Strong, ui.Text)
-		bx := r.X + 20 + max(k.Measure(lv, ui.Body, ui.Strong), 120) + 16
-		xpLine(k, bx, y+2, r.X+r.W-20-bx, c.Weapons[f].Level, c.Weapons[f].XP, pt.WeaponXP)
-		y += 30
-		bh := min(r.Y+r.H-16-y, 100)
-		bw := float32(120)
-		aw := (r.W - 40 - bw - 2*12) / 2
-		for j, a := range skillsOf(f) {
-			s.abilityTile(ui.Rect{X: r.X + 20 + float32(j)*(aw+12), Y: y, W: aw, H: bh}, a.sk, a.key, false)
-		}
-		btn := ui.Rect{X: r.X + r.W - 20 - bw, Y: y + (bh-38)/2, W: bw, H: 38}
-		if hand {
-			k.Box(btn, fadedBy(ui.Gold, 0.12), ui.Gold, ui.BorderWidth)
-			k.LabelIn(btn, "Holding", ui.Body, ui.Strong, ui.Gold)
-		} else if k.ButtonArt(btn, "Hold it", ui.Body, ui.Positive, why == "", 0, nil) && why == "" {
-			g.pickWeapon(f)
-		}
 	}
 }
 
@@ -506,9 +443,9 @@ func found(kit gear.Kit, v gearView) []gear.Piece {
 // gainWords says what a piece gives over the one worn in its slot ("+12
 // Health, +3 Armour"), or what it gives when nothing is worn there. It
 // gives false when it gives nothing more.
-func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Family) (string, bool) {
+func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Type) (string, bool) {
 	of := func(q gear.Piece) gear.Stats {
-		if f, ok := q.Family(); ok {
+		if f, ok := q.WeaponType(); ok {
 			return t.Of(q, f)
 		}
 		return t.Of(q, hand)
@@ -613,6 +550,9 @@ func (s *scene) foundCard(g *game, t *gear.Tuning, kit gear.Kit, p gear.Piece, r
 	cx += k.Chip(cx, r.Y+34, t.Qualities[p.Quality].Name, ink) + 6
 	k.Chip(cx, r.Y+34, t.SlotList[p.Slot].Name, ui.TextDim)
 	gain, more := gainWords(t, kit, p, g.inHand())
+	if words := keepsakeWords(p); words != "" {
+		gain, more = words, false
+	}
 	gi := ui.Good
 	if !more {
 		gi = ui.TextDim

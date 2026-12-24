@@ -5,6 +5,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -14,7 +15,7 @@ import (
 // The committed icons are what this command draws, so the art can be
 // made again and a change to it is a change to the code.
 func TestTheCommittedIconsAreWhatItDraws(t *testing.T) {
-	for _, ic := range Icons {
+	for _, ic := range slices.Concat(Icons, SatchelFirst) {
 		path := filepath.Join("..", "emberkeep", "art", ic.ID+"_48.png")
 		b, err := os.ReadFile(path)
 		if err != nil {
@@ -43,11 +44,11 @@ func TestTheCommittedIconsAreWhatItDraws(t *testing.T) {
 	}
 }
 
-// There is one icon for each skill of levels 2 to 8 of the four weapons,
+// There is one icon for each skill of levels 2 to 8 of every weapon,
 // by its id and name in data/weapons/weapons.json, in the same order.
 func TestAnIconForEachSkill(t *testing.T) {
 	var want []Icon
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		for _, s := range combat.Of(f).Skills[1:] {
 			want = append(want, Icon{ID: s.ID, Name: s.Name})
 		}
@@ -65,7 +66,7 @@ func TestAnIconForEachSkill(t *testing.T) {
 // Every icon keeps a clear corner and a dark outline round what it draws,
 // as the approved slot icons have, and draws inside its square.
 func TestIconsAreOutlined(t *testing.T) {
-	for _, ic := range Icons {
+	for _, ic := range slices.Concat(Icons, SatchelFirst) {
 		img := ic.Draw()
 		if img.NRGBAAt(0, 0).A != 0 {
 			t.Errorf("%s has no clear corner", ic.ID)

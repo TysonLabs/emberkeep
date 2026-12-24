@@ -1,0 +1,644 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "quests.note_book": {
+      "about": "The first note, E: it was pressed in a library book. A page, and a small clear chime",
+      "seed": 82968,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1300, "high_hz": 4200, "grain_ms": 9}, "length_ms": 190, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.226},
+        {"struck": {"material": "chime", "ring": 1.6}, "notes": [[76, 0.14, 0], [88, 0.15, 0]], "gain": 0.127, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"string": {"bright": 0.45, "ring_ms": 1200}, "notes": [[64, 0.14, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.432, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 45, "low_hz": 5000, "high_hz": 9500, "grain_ms": 16}, "at_ms": 200, "length_ms": 700, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.0698}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "peak": 0.8,
+      "vary": {"gain": 0.12}
+    },
+    "quests.note_anvil": {
+      "about": "The second note, D: the Smith's anvil has had it all along",
+      "seed": 14900,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 1.1], [2.76, 0.4, 0.5], [5.4, 0.25, 0.22], [8.9, 0.12, 0.08]], "twin": 1.003}, "notes": [[74, 0, 0]], "gain": 0.203, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "bell", "ring": 0.4}, "notes": [[62, 0, 0]], "gain": 0.0712, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 228, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 35}}, "gain": 0.366},
+        {"noise": {"colour": "white"}, "length_ms": 42, "filters": [{"pass": "band", "hz": 3000, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 7}}, "gain": 0.4}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "peak": 0.8,
+      "vary": {"gain": 0.12}
+    },
+    "quests.note_child": {
+      "about": "The third note, A: the Giant Child kept it in a toy. Tonk, on a wooden bar",
+      "seed": 89777,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.45], [3.93, 0.35, 0.12], [9.2, 0.12, 0.04]]}, "notes": [[69, 0, 0]], "gain": 0.418, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime"}, "notes": [[81, 0.01, 0]], "gain": 0.0608, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 440], [1, 440]], "share": true, "ratio": true, "waves": [{"hz": 7, "depth": 0.012}]}, "harmonics": [1, 0.1]}, "at_ms": 20, "length_ms": 500, "envelope": {"hit": {"attack_ms": 6, "decay_ms": 170}}, "gain": 0.118}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "peak": 0.8,
+      "vary": {"gain": 0.12}
+    },
+    "quests.note_carry": {
+      "about": "A note you carry sings to itself, very softly",
+      "seed": 88631,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 440, "harmonics": [1, 0.1]}, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.294},
+        {"tone": {"hz": 659.3, "harmonics": [1, 0.1]}, "at_ms": 2000, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.294},
+        {"struck": {"material": "chime"}, "notes": [[81, 0.8, 0], [88, 2.6, 0]], "gain": 0.0295, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "length_ms": 4000, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.5, 1400], [1, 900]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0329},
+        {"noise": {"colour": "pink"}, "at_ms": 2000, "length_ms": 4000, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.5, 1400], [1, 900]], "share": true, "ratio": true}, "q": 2}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0362}
+      ],
+      "length_ms": 4000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.note_wrong": {
+      "about": "Not that one yet: the bell goes bup, and does not mind",
+      "seed": 61688,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.362},
+        {"struck": {"material": "wood"}, "notes": [[57, 0, 0]], "gain": 0.148, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 330], [1, 262]], "share": true, "ratio": true}, "harmonics": [1, 0.3]}, "at_ms": 60, "length_ms": 260, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.194}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "quests.bell_note_1": {
+      "about": "The Spire's bell gets note 1 back: E, wide and golden",
+      "seed": 78828,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "ring": 1.2, "twin": 1.0022}, "notes": [[64, 0, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[50, 0, 0]], "gain": 0.0378, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[52, 0, 3], [64, 0, 3]], "envelope": {"swell": {"top": 0.12, "sharp": 1}}, "gain": 0.0754},
+        {"struck": {"material": "chime"}, "notes": [[88, 0.05, 0]], "gain": 0.0343, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 3.6, "size": 1.8, "damp": 0.45, "wet": 0.4},
+      "length_ms": 6500,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.bell_note_2": {
+      "about": "The Spire's bell gets note 2 back: D, wide and golden",
+      "seed": 86421,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "ring": 1.2, "twin": 1.0022}, "notes": [[62, 0, 0]], "gain": 0.119, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[48, 0, 0]], "gain": 0.0393, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[50, 0, 3], [62, 0, 3]], "envelope": {"swell": {"top": 0.12, "sharp": 1}}, "gain": 0.0754},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.05, 0]], "gain": 0.0345, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 3.6, "size": 1.8, "damp": 0.45, "wet": 0.4},
+      "length_ms": 6500,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.bell_note_3": {
+      "about": "The Spire's bell gets note 3 back: A, wide and golden",
+      "seed": 43793,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "ring": 1.2, "twin": 1.0022}, "notes": [[57, 0, 0]], "gain": 0.12, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[43, 0, 0]], "gain": 0.0415, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[45, 0, 3], [57, 0, 3]], "envelope": {"swell": {"top": 0.12, "sharp": 1}}, "gain": 0.0754},
+        {"struck": {"material": "chime"}, "notes": [[81, 0.05, 0]], "gain": 0.0338, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 3.6, "size": 1.8, "damp": 0.45, "wet": 0.4},
+      "length_ms": 6500,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.bell_silent": {
+      "about": "The bell that forgot: it swings, the rope creaks, and there is only air",
+      "seed": 18085,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 900, "filters": [{"pass": "band", "hz": {"points": [[0, 90], [0.5, 330], [1, 90]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.464, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"recipe": {"name": "base.creak", "speed": 0.6}, "at_ms": 120, "gain": 0.2, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}},
+        {"noise": {"colour": "pink"}, "at_ms": 1050, "length_ms": 900, "filters": [{"pass": "band", "hz": {"points": [[0, 90], [0.5, 300], [1, 90]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.287, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"recipe": {"name": "base.creak", "speed": 0.55}, "at_ms": 1200, "gain": 0.125, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1.5, "gain": 0.15}
+    },
+    "quests.bell_song": {
+      "about": "The great bell remembers: the whole lullaby, over all the land",
+      "seed": 68107,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "ring": 0.85, "twin": 1.0022}, "notes": [[64, 0, 0], [62, 1.64, 0], [57, 2.46, 0], [59, 4.92, 0], [62, 6.56, 0], [61, 7.38, 0], [64, 9.84, 0], [66, 11.48, 0], [69, 12.3, 0], [66, 13.94, 0], [64, 14.76, 0], [62, 15.58, 0], [59, 16.4, 0], [57, 17.22, 0], [66, 19.68, 0], [69, 21.32, 0], [64, 22.14, 0], [62, 24.6, 0], [66, 26.24, 0], [59, 27.06, 0], [61, 27.88, 0], [62, 28.7, 0], [64, 29.52, 0], [62, 31.16, 0], [57, 31.98, 0], [59, 34.44, 0], [62, 35.26, 0], [61, 36.08, 0], [57, 36.9, 0]], "gain": 0.0725, "vary": {"gain": 0.25, "at_ms": 1}},
+        {"struck": {"material": "bell", "ring": 0.8, "twin": 1.0022}, "notes": [[45, 0, 0], [42, 2.46, 0], [50, 4.92, 0], [52, 7.38, 0], [45, 9.84, 0], [50, 12.3, 0], [52, 14.76, 0], [45, 17.22, 0], [50, 19.68, 0], [45, 22.14, 0], [47, 24.6, 0], [52, 27.06, 0], [45, 29.52, 0], [42, 31.98, 0], [52, 34.44, 0], [45, 36.9, 0]], "gain": 0.0557, "vary": {"gain": 0.25, "at_ms": 1}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[52, 0, 2.706], [57, 0, 2.706], [54, 2.46, 2.706], [57, 2.46, 2.706], [50, 4.92, 2.706], [57, 4.92, 2.706], [52, 7.38, 2.706], [59, 7.38, 2.706], [57, 9.84, 2.706], [61, 9.84, 2.706], [50, 12.3, 2.706], [57, 12.3, 2.706], [52, 14.76, 2.706], [59, 14.76, 2.706], [57, 17.22, 2.706], [61, 17.22, 2.706], [50, 19.68, 2.706], [57, 19.68, 2.706], [57, 22.14, 2.706], [61, 22.14, 2.706], [54, 24.6, 2.706], [59, 24.6, 2.706], [52, 27.06, 2.706], [59, 27.06, 2.706], [52, 29.52, 2.706], [57, 29.52, 2.706], [54, 31.98, 2.706], [57, 31.98, 2.706], [52, 34.44, 2.706], [59, 34.44, 2.706], [57, 36.9, 2.706], [61, 36.9, 2.706]], "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.0425},
+        {"struck": {"material": "chime", "ring": 0.8}, "notes": [[90, 19.68, 0], [93, 21.32, 0], [88, 22.14, 0], [86, 24.6, 0], [90, 26.24, 0], [83, 27.06, 0], [85, 27.88, 0], [86, 28.7, 0], [88, 29.52, 0], [86, 31.16, 0], [81, 31.98, 0], [83, 34.44, 0], [86, 35.26, 0], [85, 36.08, 0], [81, 36.9, 0]], "at_ms": 60, "gain": 0.023, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 3.6, "size": 1.8, "damp": 0.45, "wet": 0.4},
+      "length_ms": 46000,
+      "peak": 0.8,
+      "fade_out_ms": 3000,
+      "vary": {"gain": 0.1}
+    },
+    "quests.anvil_strike": {
+      "about": "The anvil, while the iron glows: TING, ti-ting, and sparks that dance off",
+      "seed": 2779,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.9], [1.5, 0.25, 0.4], [2.76, 0.5, 0.45], [5.4, 0.3, 0.2], [8.9, 0.15, 0.07]], "twin": 1.004}, "notes": [[74, 0, 0]], "gain": 0.155, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.9], [1.5, 0.25, 0.4], [2.76, 0.5, 0.45], [5.4, 0.3, 0.2], [8.9, 0.15, 0.07]]}, "notes": [[74, 0.19, 0], [74, 0.29, 0]], "gain": 0.0464, "vary": {"gain": 0.25, "at_ms": 8}},
+        {"tone": {"hz": {"points": [[0, 92]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 325, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 50}}, "gain": 0.505},
+        {"noise": {"colour": "white"}, "length_ms": 54, "filters": [{"pass": "band", "hz": 2600, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 9}}, "gain": 0.542},
+        {"grains": {"of": "noise", "per_second": 85, "low_hz": 2600, "high_hz": 7000, "grain_ms": 4}, "at_ms": 10, "length_ms": 420, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 140}}, "gain": 0.631}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "peak": 0.8,
+      "vary": {"semitones": 0.25, "gain": 0.15}
+    },
+    "quests.anvil_cold": {
+      "about": "The iron is not ready: a flat tunk",
+      "seed": 65483,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.1], [2.3, 0.5, 0.06], [3.7, 0.3, 0.04]]}, "notes": [[62, 0, 0]], "gain": 0.26, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 100]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.414},
+        {"noise": {"colour": "white"}, "length_ms": 54, "filters": [{"pass": "band", "hz": 1500, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 9}}, "gain": 0.422}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "quests.spoon_done": {
+      "about": "The Smith is finished, and it is... a spoon. A very fine ting, and a proud silence",
+      "seed": 46597,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.28], [2.76, 0.45, 0.18], [5.4, 0.22, 0.1]], "ring": 2.6}, "notes": [[81, 0, 0], [81, 0.5, 0]], "gain": 0.243, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime"}, "notes": [[93, 0.5, 0]], "gain": 0.04, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0.5, 0.5], [66, 0.5, 0.5]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0284}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 2600,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"gain": 0.1}
+    },
+    "quests.lullaby_box": {
+      "about": "The lullaby on a music box over a harp, all of it: slow, plain, and nearly asleep",
+      "seed": 56068,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime"}, "notes": [[88, 0, 0], [86, 1.2, 0], [81, 1.8, 0], [83, 3.6, 0], [86, 4.8, 0], [85, 5.4, 0], [88, 7.2, 0], [90, 8.4, 0], [93, 9, 0], [90, 10.2, 0], [88, 10.8, 0], [86, 11.4, 0], [83, 12, 0], [81, 12.6, 0], [90, 14.4, 0], [93, 15.6, 0], [88, 16.2, 0], [86, 18, 0], [90, 19.2, 0], [83, 19.8, 0], [85, 20.4, 0], [86, 21, 0], [88, 21.6, 0], [86, 22.8, 0], [81, 23.4, 0], [83, 25.2, 0], [86, 25.8, 0], [85, 26.4, 0], [81, 27, 0]], "gain": 0.159, "vary": {"gain": 0.25, "at_ms": 3}},
+        {"string": {"bright": 0.3, "ring_ms": 1600}, "notes": [[76, 0, 0], [74, 1.2, 0], [69, 1.8, 0], [71, 3.6, 0], [74, 4.8, 0], [73, 5.4, 0], [76, 7.2, 0], [78, 8.4, 0], [81, 9, 0], [78, 10.2, 0], [76, 10.8, 0], [74, 11.4, 0], [71, 12, 0], [69, 12.6, 0], [78, 14.4, 0], [81, 15.6, 0], [76, 16.2, 0], [74, 18, 0], [78, 19.2, 0], [71, 19.8, 0], [73, 20.4, 0], [74, 21, 0], [76, 21.6, 0], [74, 22.8, 0], [69, 23.4, 0], [71, 25.2, 0], [74, 25.8, 0], [73, 26.4, 0], [69, 27, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.452, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.2, "ring_ms": 2300}, "notes": [[45, 0, 0], [57, 0.6, 0], [64, 1.2, 0], [42, 1.8, 0], [57, 2.4, 0], [61, 3, 0], [38, 3.6, 0], [57, 4.2, 0], [62, 4.8, 0], [40, 5.4, 0], [59, 6, 0], [64, 6.6, 0], [45, 7.2, 0], [61, 7.8, 0], [64, 8.4, 0], [38, 9, 0], [57, 9.6, 0], [62, 10.2, 0], [40, 10.8, 0], [59, 11.4, 0], [62, 12, 0], [45, 12.6, 0], [61, 13.2, 0], [64, 13.8, 0], [38, 14.4, 0], [57, 15, 0], [62, 15.6, 0], [45, 16.2, 0], [61, 16.8, 0], [64, 17.4, 0], [47, 18, 0], [59, 18.6, 0], [62, 19.2, 0], [40, 19.8, 0], [59, 20.4, 0], [62, 21, 0], [45, 21.6, 0], [57, 22.2, 0], [64, 22.8, 0], [42, 23.4, 0], [57, 24, 0], [61, 24.6, 0], [40, 25.2, 0], [59, 25.8, 0], [62, 26.4, 0], [45, 27, 0], [61, 27.6, 0], [64, 28.2, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.49, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.2, "ring_ms": 1800}, "notes": [[69, 0.9, 0], [69, 2.7, 0], [66, 4.5, 0], [68, 6.3, 0], [73, 8.1, 0], [66, 9.9, 0], [68, 11.7, 0], [69, 13.5, 0], [66, 15.3, 0], [69, 17.1, 0], [66, 18.9, 0], [68, 20.7, 0], [69, 22.5, 0], [69, 24.3, 0], [68, 26.1, 0], [69, 27.9, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.159, "pan": 0.3, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "room": {"seconds": 2.2, "size": 1.4, "damp": 0.4, "wet": 0.4},
+      "length_ms": 28800.0,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.lullaby_warm": {
+      "about": "Under the lullaby: big warm voices of horn and flute, for when everybody knows it",
+      "seed": 82528,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 1, "harmonics": [1, 0.45, 0.2, 0.08]}, "notes": [[52, 0, 1.92], [57, 0, 1.92], [64, 0, 1.92], [54, 1.8, 1.92], [57, 1.8, 1.92], [61, 1.8, 1.92], [50, 3.6, 1.92], [57, 3.6, 1.92], [62, 3.6, 1.92], [52, 5.4, 1.92], [59, 5.4, 1.92], [64, 5.4, 1.92], [57, 7.2, 1.92], [61, 7.2, 1.92], [64, 7.2, 1.92], [50, 9, 1.92], [57, 9, 1.92], [62, 9, 1.92], [52, 10.8, 1.92], [59, 10.8, 1.92], [62, 10.8, 1.92], [57, 12.6, 1.92], [61, 12.6, 1.92], [64, 12.6, 1.92], [50, 14.4, 1.92], [57, 14.4, 1.92], [62, 14.4, 1.92], [57, 16.2, 1.92], [61, 16.2, 1.92], [64, 16.2, 1.92], [54, 18, 1.92], [59, 18, 1.92], [62, 18, 1.92], [52, 19.8, 1.92], [59, 19.8, 1.92], [62, 19.8, 1.92], [52, 21.6, 1.92], [57, 21.6, 1.92], [64, 21.6, 1.92], [54, 23.4, 1.92], [57, 23.4, 1.92], [61, 23.4, 1.92], [52, 25.2, 1.92], [59, 25.2, 1.92], [62, 25.2, 1.92], [57, 27, 1.92], [61, 27, 1.92], [64, 27, 1.92]], "envelope": {"swell": {"top": 0.45, "sharp": 1}}, "gain": 0.105},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[64, 0, 1.224], [62, 1.2, 0.612], [57, 1.8, 1.836], [59, 3.6, 1.224], [62, 4.8, 0.612], [61, 5.4, 1.836], [64, 7.2, 1.224], [66, 8.4, 0.612], [69, 9, 1.224], [66, 10.2, 0.612], [64, 10.8, 0.612], [62, 11.4, 0.612], [59, 12, 0.612], [57, 12.6, 1.836], [66, 14.4, 1.224], [69, 15.6, 0.612], [64, 16.2, 1.836], [62, 18, 1.224], [66, 19.2, 0.612], [59, 19.8, 0.612], [61, 20.4, 0.612], [62, 21, 0.612], [64, 21.6, 1.224], [62, 22.8, 0.612], [57, 23.4, 1.836], [59, 25.2, 0.612], [62, 25.8, 0.612], [61, 26.4, 0.612], [57, 27, 1.836]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 1200], [1, 840]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.091},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[78, 14.4, 1.224], [81, 15.6, 0.612], [76, 16.2, 1.836], [74, 18, 1.224], [78, 19.2, 0.612], [71, 19.8, 0.612], [73, 20.4, 0.612], [74, 21, 0.612], [76, 21.6, 1.224], [74, 22.8, 0.612], [69, 23.4, 1.836], [71, 25.2, 0.612], [74, 25.8, 0.612], [73, 26.4, 0.612], [69, 27, 1.836]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.169, "pan": -0.2}
+      ],
+      "room": {"seconds": 2.2, "size": 1.4, "damp": 0.4, "wet": 0.4},
+      "length_ms": 28800.0,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.lullaby_line_1": {
+      "about": "Line 1 of the lullaby",
+      "seed": 28588,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime"}, "notes": [[88, 0, 0], [86, 1.2, 0], [81, 1.8, 0], [83, 3.6, 0], [86, 4.8, 0], [85, 5.4, 0]], "gain": 0.188, "vary": {"gain": 0.25, "at_ms": 3}},
+        {"string": {"bright": 0.3, "ring_ms": 1600}, "notes": [[76, 0, 0], [74, 1.2, 0], [69, 1.8, 0], [71, 3.6, 0], [74, 4.8, 0], [73, 5.4, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.58, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.2, "ring_ms": 2300}, "notes": [[45, 0, 0], [57, 0.6, 0], [64, 1.2, 0], [42, 1.8, 0], [57, 2.4, 0], [61, 3, 0], [38, 3.6, 0], [57, 4.2, 0], [62, 4.8, 0], [40, 5.4, 0], [59, 6, 0], [64, 6.6, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.359, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 9200,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.lullaby_line_2": {
+      "about": "Line 2 of the lullaby",
+      "seed": 39489,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime"}, "notes": [[88, 0, 0], [90, 1.2, 0], [93, 1.8, 0], [90, 3, 0], [88, 3.6, 0], [86, 4.2, 0], [83, 4.8, 0], [81, 5.4, 0]], "gain": 0.185, "vary": {"gain": 0.25, "at_ms": 3}},
+        {"string": {"bright": 0.3, "ring_ms": 1600}, "notes": [[76, 0, 0], [78, 1.2, 0], [81, 1.8, 0], [78, 3, 0], [76, 3.6, 0], [74, 4.2, 0], [71, 4.8, 0], [69, 5.4, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.533, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.2, "ring_ms": 2300}, "notes": [[45, 0, 0], [61, 0.6, 0], [64, 1.2, 0], [38, 1.8, 0], [57, 2.4, 0], [62, 3, 0], [40, 3.6, 0], [59, 4.2, 0], [62, 4.8, 0], [45, 5.4, 0], [61, 6, 0], [64, 6.6, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.449, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 9200,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.lullaby_line_3": {
+      "about": "Line 3 of the lullaby, the one that was missing",
+      "seed": 28655,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime"}, "notes": [[90, 0, 0], [93, 1.2, 0], [88, 1.8, 0], [86, 3.6, 0], [90, 4.8, 0], [83, 5.4, 0], [85, 6, 0], [86, 6.6, 0]], "gain": 0.186, "vary": {"gain": 0.25, "at_ms": 3}},
+        {"string": {"bright": 0.3, "ring_ms": 1600}, "notes": [[78, 0, 0], [81, 1.2, 0], [76, 1.8, 0], [74, 3.6, 0], [78, 4.8, 0], [71, 5.4, 0], [73, 6, 0], [74, 6.6, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.645, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.2, "ring_ms": 2300}, "notes": [[38, 0, 0], [57, 0.6, 0], [62, 1.2, 0], [45, 1.8, 0], [61, 2.4, 0], [64, 3, 0], [47, 3.6, 0], [59, 4.2, 0], [62, 4.8, 0], [40, 5.4, 0], [59, 6, 0], [62, 6.6, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.377, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 9200,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.lullaby_line_4": {
+      "about": "Line 4 of the lullaby",
+      "seed": 16865,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "chime"}, "notes": [[88, 0, 0], [86, 1.2, 0], [81, 1.8, 0], [83, 3.6, 0], [86, 4.2, 0], [85, 4.8, 0], [81, 5.4, 0]], "gain": 0.178, "vary": {"gain": 0.25, "at_ms": 3}},
+        {"string": {"bright": 0.3, "ring_ms": 1600}, "notes": [[76, 0, 0], [74, 1.2, 0], [69, 1.8, 0], [71, 3.6, 0], [74, 4.2, 0], [73, 4.8, 0], [69, 5.4, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.533, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.2, "ring_ms": 2300}, "notes": [[45, 0, 0], [57, 0.6, 0], [64, 1.2, 0], [42, 1.8, 0], [57, 2.4, 0], [61, 3, 0], [40, 3.6, 0], [59, 4.2, 0], [62, 4.8, 0], [45, 5.4, 0], [61, 6, 0], [64, 6.6, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.398, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 9200,
+      "peak": 0.8,
+      "fade_out_ms": 1200,
+      "vary": {"gain": 0.1}
+    },
+    "quests.lullaby_answer": {
+      "about": "Far below, something very large and very sleepy hums the last line back",
+      "seed": 59227,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 1, "harmonics": [1, 0.5, 0.22, 0.1, 0.05]}, "notes": [[52, 0, 1.734], [50, 1.7, 0.867], [45, 2.55, 2.601], [47, 5.1, 0.867], [50, 5.95, 0.867], [49, 6.8, 0.867], [45, 7.65, 2.601]], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.372},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[64, 0, 1.734], [62, 1.7, 0.867], [57, 2.55, 2.601], [59, 5.1, 0.867], [62, 5.95, 0.867], [61, 6.8, 0.867], [57, 7.65, 2.601]], "envelope": {"swell": {"top": 0.45, "sharp": 1}}, "gain": 0.102},
+        {"tone": {"hz": 1, "harmonics": [1, 0.5, 0.3]}, "notes": [[33, 0, 5.4], [40, 4.9, 5.2]], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.113},
+        {"noise": {"colour": "pink"}, "length_ms": 2600, "filters": [{"pass": "band", "hz": {"points": [[0, 120], [0.5, 260], [1, 120]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0818, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "at_ms": 6600, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 120], [0.4, 240], [1, 120]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.0841, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "room": {"seconds": 3.6, "size": 1.8, "damp": 0.45, "wet": 0.4},
+      "length_ms": 12500,
+      "peak": 0.8,
+      "fade_out_ms": 1800,
+      "vary": {"gain": 0.1}
+    },
+    "quests.lullaby_charm": {
+      "about": "The Lullaby charm: you hum three notes, and whoever has ears sits down",
+      "seed": 51168,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.008, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[76, 0, 0.5], [74, 0.46, 0.3], [69, 0.72, 1]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.388},
+        {"struck": {"material": "chime"}, "notes": [[88, 0, 0], [86, 0.46, 0], [81, 0.72, 0]], "gain": 0.0332, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[57, 0, 1.7], [64, 0.1, 1.6]], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0548}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "peak": 0.8,
+      "vary": {"semitones": 0.3, "gain": 0.12}
+    },
+    "quests.egg_tap": {
+      "about": "The egg: one small tap, from the inside",
+      "seed": 13449,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.055], [1.74, 0.7, 0.04], [2.95, 0.4, 0.025], [4.6, 0.25, 0.015]], "ring": 1.4}, "notes": [[79, 0, 0]], "gain": 0.261, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 210]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.269}
+      ],
+      "room": {"seconds": 0.9, "size": 1.2, "damp": 0.5, "wet": 0.25},
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.15}
+    },
+    "quests.egg_answer": {
+      "about": "You tap, and the egg taps back: tap, tap... tap-tap-tap. It is very pleased",
+      "seed": 70338,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"modes": [[1, 1, 0.055], [1.74, 0.7, 0.04], [2.95, 0.4, 0.025], [4.6, 0.25, 0.015]], "ring": 1.4}, "notes": [[79, 0, 0]], "gain": 0.199, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 210]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.215},
+        {"struck": {"modes": [[1, 1, 0.055], [1.74, 0.7, 0.04], [2.95, 0.4, 0.025], [4.6, 0.25, 0.015]], "ring": 1.4}, "notes": [[79, 0, 0]], "at_ms": 330, "gain": 0.199, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 210]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 330, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.215},
+        {"struck": {"modes": [[1, 1, 0.055], [1.74, 0.7, 0.04], [2.95, 0.4, 0.025], [4.6, 0.25, 0.015]], "ring": 1.4}, "notes": [[81, 0, 0]], "at_ms": 900, "gain": 0.229, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 210]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 900, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.242},
+        {"struck": {"modes": [[1, 1, 0.055], [1.74, 0.7, 0.04], [2.95, 0.4, 0.025], [4.6, 0.25, 0.015]], "ring": 1.4}, "notes": [[82, 0, 0]], "at_ms": 1040, "gain": 0.236, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 210]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1040, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.258},
+        {"struck": {"modes": [[1, 1, 0.055], [1.74, 0.7, 0.04], [2.95, 0.4, 0.025], [4.6, 0.25, 0.015]], "ring": 1.4}, "notes": [[84, 0, 0]], "at_ms": 1180, "gain": 0.247, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 210]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1180, "length_ms": 143, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.269},
+        {"struck": {"material": "chime"}, "notes": [[88, 1.25, 0]], "gain": 0.0298, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 0.9, "size": 1.2, "damp": 0.5, "wet": 0.25},
+      "peak": 0.8,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "quests.egg_wobble": {
+      "about": "The egg wobbles in its forty blankets: wool, and a muffled bump",
+      "seed": 8485,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 400, "high_hz": 1600, "grain_ms": 10}, "length_ms": 620, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.958},
+        {"tone": {"hz": {"points": [[0, 190], [0.3, 260], [0.6, 200], [1, 240]], "share": true, "ratio": true}, "harmonics": [1, 0.25]}, "at_ms": 40, "length_ms": 560, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.2},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 560, "length_ms": 260, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 40}}, "gain": 0.362}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "quests.egg_warm": {
+      "about": "Next to the egg: a warm hum, and a very small heart that is in no hurry",
+      "seed": 69475,
+      "layers": [
+        {"tone": {"hz": 110, "harmonics": [1, 0.4, 0.15]}, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.242},
+        {"tone": {"hz": 164.8, "harmonics": [1, 0.4, 0.15]}, "at_ms": 2000, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.242},
+        {"tone": {"hz": 277.2, "harmonics": [1, 0.35, 0.12]}, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0594},
+        {"tone": {"hz": 329.6, "harmonics": [1, 0.35, 0.12]}, "at_ms": 2000, "length_ms": 4000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0594},
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 0.3, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 300, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.267},
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 0.3, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 530, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.178},
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 0.3, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1633, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.267},
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 0.3, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 1863, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.178},
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 0.3, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 2966, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.267},
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 0.3, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 3196, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.178}
+      ],
+      "length_ms": 4000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.taken": {
+      "about": "A quest is taken: paper is rolled up, tied, and two notes set off",
+      "seed": 15266,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 190, "low_hz": 1300, "high_hz": 4300, "grain_ms": 9}, "length_ms": 220, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.609},
+        {"noise": {"colour": "white"}, "at_ms": 240, "length_ms": 48, "filters": [{"pass": "band", "hz": 1500, "q": 1}], "envelope": {"hit": {"attack_ms": 0.5, "decay_ms": 8}}, "gain": 0.578},
+        {"string": {"bright": 0.5, "ring_ms": 1300}, "notes": [[62, 0.28, 0], [69, 0.4, 0], [74, 0.56, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.543, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[74, 0.56, 0.5]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.136},
+        {"struck": {"material": "chime"}, "notes": [[86, 0.58, 0]], "gain": 0.0498, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 2000,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"gain": 0.1}
+    },
+    "quests.step_count": {
+      "about": "One more of what the step asks for: a pencil mark and a small high note",
+      "seed": 47082,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 2200, "high_hz": 5200, "grain_ms": 5}, "length_ms": 70, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.639},
+        {"struck": {"material": "chime", "ring": 0.5}, "notes": [[86, 0.06, 0]], "gain": 0.158, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[79, 0, 0]], "at_ms": 60, "gain": 0.0522, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 0.4, "gain": 0.15}
+    },
+    "quests.step_done": {
+      "about": "A step is done: tick, and three notes that point the way",
+      "seed": 31979,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 2000, "high_hz": 5000, "grain_ms": 5}, "length_ms": 80, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.478},
+        {"string": {"bright": 0.55, "ring_ms": 1200}, "notes": [[69, 0.06, 0], [74, 0.16, 0], [78, 0.26, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.502, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 0.8}, "notes": [[81, 0.16, 0], [90, 0.28, 0]], "gain": 0.0772, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[78, 0.26, 0.45]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.116}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 1700,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"gain": 0.18}
+    },
+    "quests.done": {
+      "about": "A quest is done: a skip, a skip, and a long chord with bells, and the lullaby's three notes on top",
+      "seed": 58791,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0, 0.16], [66, 0.18, 0.16], [69, 0.36, 0.3]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.12},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0.72, 1.6], [66, 0.72, 1.6], [69, 0.72, 1.6], [74, 0.72, 1.6]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0443},
+        {"string": {"bright": 0.6, "ring_ms": 1800}, "notes": [[62, 0.72, 0], [69, 0.77, 0], [74, 0.82, 0], [78, 0.87, 0], [81, 0.92, 0], [86, 0.97, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.465, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 80]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 720, "length_ms": 845, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 130}}, "gain": 0.452},
+        {"recipe": {"name": "music.frame_drum"}, "notes": [[60, 0, 0], [60, 0.18, 0], [60, 0.36, 0]], "gain": 0.375, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 0}},
+        {"struck": {"material": "chime", "ring": 1.3}, "notes": [[88, 1.15, 0], [86, 1.5, 0], [81, 1.7, 0]], "gain": 0.0762, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 45, "low_hz": 5000, "high_hz": 10500, "grain_ms": 16}, "at_ms": 800, "length_ms": 1300, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.139}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 4300,
+      "peak": 0.8,
+      "fade_out_ms": 700,
+      "vary": {"gain": 0.1}
+    },
+    "quests.keepsake": {
+      "about": "What the quest gives turns round in the light: a cloth comes off, and ooh",
+      "seed": 5051,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 700], [0.5, 2400], [1, 700]], "share": true, "ratio": true}, "q": 1.3}], "envelope": {"swell": {"top": 0.5, "sharp": 1.6}}, "gain": 0.26, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 1000, "high_hz": 3800, "grain_ms": 9}, "length_ms": 220, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.626},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[62, 0.15, 1.6], [69, 0.2, 1.6], [76, 0.25, 1.6]], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.0894},
+        {"struck": {"material": "chime", "ring": 1.3}, "notes": [[86, 0.3, 0], [88, 0.42, 0], [93, 0.56, 0]], "gain": 0.0612, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.4, "size": 1.3, "damp": 0.35, "wet": 0.3},
+      "length_ms": 2800,
+      "peak": 0.8,
+      "fade_out_ms": 300,
+      "vary": {"gain": 0.1}
+    },
+    "quests.prop_take": {
+      "about": "Something for a quest goes in the bag: up, in, pat",
+      "seed": 73872,
+      "bpm": 60,
+      "layers": [
+        {"recipe": {"name": "base.pop", "speed": 0.9}, "gain": 0.375, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}},
+        {"grains": {"of": "noise", "per_second": 170, "low_hz": 900, "high_hz": 3200, "grain_ms": 9}, "at_ms": 70, "length_ms": 150, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.457},
+        {"tone": {"hz": {"points": [[0, 150]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 210, "length_ms": 156, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 24}}, "gain": 0.269},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[81, 0.22, 0]], "gain": 0.0634, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.12}
+    },
+    "quests.brazier_lit": {
+      "about": "A cold brazier catches: a scratch, fwoomp, and light that climbs up the wall in four notes",
+      "seed": 80238,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 150, "low_hz": 2200, "high_hz": 5500, "grain_ms": 5}, "length_ms": 130, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 60}}, "gain": 0.403},
+        {"noise": {"colour": "pink"}, "at_ms": 170, "length_ms": 800, "filters": [{"pass": "low", "hz": {"points": [[0, 2600], [1, 260]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 25, "decay_ms": 170}}, "gain": 0.304},
+        {"tone": {"hz": {"points": [[0, 70]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 175, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.41},
+        {"noise": {"colour": "pink"}, "at_ms": 260, "length_ms": 900, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.25, 700], [1, 260]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.25, "sharp": 1.6}}, "gain": 0.183, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"grains": {"of": "noise", "per_second": 34, "low_hz": 1500, "high_hz": 6000, "grain_ms": 4}, "at_ms": 250, "length_ms": 1500, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.834},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[50, 0.25, 2.2], [57, 0.4, 2.1], [62, 0.55, 2]], "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.0803},
+        {"struck": {"material": "chime", "ring": 1.1}, "notes": [[74, 0.5, 0], [78, 0.66, 0], [81, 0.82, 0], [86, 1, 0]], "gain": 0.0429, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 2, "size": 1.6, "damp": 0.4, "wet": 0.3},
+      "length_ms": 3800,
+      "peak": 0.8,
+      "fade_out_ms": 700,
+      "vary": {"gain": 0.1}
+    },
+    "quests.brazier_loop": {
+      "about": "A lit brazier: a small round fire with a chord in it, one Memory deep",
+      "seed": 19410,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 180], [0.5, 420], [1, 180]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.206},
+        {"noise": {"colour": "pink"}, "at_ms": 1500, "length_ms": 3000, "filters": [{"pass": "band", "hz": {"points": [[0, 180], [0.5, 420], [1, 180]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.199},
+        {"grains": {"of": "noise", "per_second": 9, "low_hz": 1500, "high_hz": 5500, "grain_ms": 4}, "length_ms": 3000, "envelope": {"points": {"points": [[0, 1], [1, 1]], "share": true}}, "gain": 0.639},
+        {"tone": {"hz": 146.8, "harmonics": [1, 0.35, 0.12]}, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.119},
+        {"tone": {"hz": 220, "harmonics": [1, 0.35, 0.12]}, "at_ms": 1500, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.119},
+        {"tone": {"hz": 293.7, "harmonics": [1, 0.35, 0.12]}, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0424},
+        {"tone": {"hz": 370, "harmonics": [1, 0.35, 0.12]}, "at_ms": 1500, "length_ms": 3000, "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0424}
+      ],
+      "length_ms": 3000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.giant_wakes": {
+      "about": "A giant wakes: light runs up, and there is a stretch that has waited three hundred years. Everything clicks",
+      "seed": 12606,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 1, "harmonics": [1, 0.45, 0.2, 0.08]}, "notes": [[50, 0, 2.6], [57, 0.3, 2.5], [62, 0.6, 2.4], [66, 0.9, 2.2]], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.0834},
+        {"tone": {"hz": {"points": [[0, 62], [0.7, 130], [1, 105]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.4, 0.25]}, "at_ms": 500, "length_ms": 1500, "envelope": {"swell": {"top": 0.6, "sharp": 1}}, "gain": 0.154},
+        {"recipe": {"name": "base.creak", "speed": 0.55}, "at_ms": 700, "gain": 0.25, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}},
+        {"struck": {"material": "wood"}, "notes": [[52, 1.75, 0], [55, 1.86, 0], [50, 1.98, 0], [57, 2.2, 0]], "gain": 0.133, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "chime", "ring": 1.2}, "notes": [[81, 1, 0], [86, 1.25, 0], [90, 1.5, 0]], "gain": 0.0372, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"noise": {"colour": "pink"}, "at_ms": 2250, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.3, 500], [1, 260]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.3, "sharp": 1.6}}, "gain": 0.153, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "room": {"seconds": 2.4, "size": 1.7, "damp": 0.4, "wet": 0.35},
+      "length_ms": 4600,
+      "peak": 0.8,
+      "fade_out_ms": 900,
+      "vary": {"gain": 0.1}
+    },
+    "quests.memory_found": {
+      "about": "A Memory is found: the sound runs backwards for a breath, then opens, warm, with a scrap of the old song",
+      "seed": 5902,
+      "bpm": 60,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.95, 2300], [1, 500]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.95, "sharp": 1.6}}, "gain": 0.201, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.35, 0.12]}, "notes": [[69, 0, 0.7], [74, 0, 0.7]], "envelope": {"swell": {"top": 0.95, "sharp": 1}}, "gain": 0.0943},
+        {"struck": {"material": "chime", "ring": 1.6}, "notes": [[88, 0.72, 0], [86, 1.12, 0], [81, 1.36, 0]], "gain": 0.0931, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": 1, "harmonics": [1, 0.4, 0.15]}, "notes": [[57, 0.7, 2.4], [62, 0.7, 2.4], [66, 0.7, 2.4], [69, 0.75, 2.3]], "envelope": {"swell": {"top": 0.22, "sharp": 1}}, "gain": 0.071},
+        {"string": {"bright": 0.35, "ring_ms": 2400}, "notes": [[50, 0.7, 0], [57, 0.75, 0], [62, 0.8, 0], [69, 0.85, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.331, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"grains": {"of": "noise", "per_second": 35, "low_hz": 4500, "high_hz": 9500, "grain_ms": 18}, "at_ms": 700, "length_ms": 1400, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.08}
+      ],
+      "room": {"seconds": 2.4, "size": 1.6, "damp": 0.35, "wet": 0.4},
+      "length_ms": 4800,
+      "peak": 0.8,
+      "fade_out_ms": 1000,
+      "vary": {"gain": 0.1}
+    },
+    "quests.feast_band": {
+      "about": "The feast: a lute that dances, a flute that knows a short cut, a big soft bass, and a hand on a drum. In the last line hides the lullaby",
+      "seed": 13257,
+      "bpm": 60,
+      "layers": [
+        {"string": {"bright": 0.55, "ring_ms": 1100}, "notes": [[74, 0, 0], [76, 0.25, 0], [78, 0.5, 0], [78, 1, 0], [76, 1.25, 0], [74, 1.5, 0], [69, 2, 0], [71, 2.25, 0], [74, 2.5, 0], [74, 3, 0], [76, 3.25, 0], [74, 3.5, 0], [79, 4, 0], [78, 4.5, 0], [76, 4.75, 0], [74, 5, 0], [71, 5.5, 0], [73, 6, 0], [74, 6.25, 0], [76, 6.5, 0], [74, 8, 0], [76, 8.25, 0], [78, 8.5, 0], [78, 9, 0], [76, 9.25, 0], [74, 9.5, 0], [81, 10, 0], [78, 10.5, 0], [74, 11, 0], [78, 11.5, 0], [79, 12, 0], [78, 12.25, 0], [76, 12.5, 0], [74, 12.75, 0], [71, 13, 0], [79, 13.5, 0], [76, 14, 0], [73, 14.5, 0], [74, 15, 0], [78, 16, 0], [76, 16.75, 0], [74, 17, 0], [71, 17.5, 0], [74, 18, 0], [71, 18.75, 0], [67, 19, 0], [71, 19.5, 0], [69, 20, 0], [74, 20.25, 0], [78, 20.5, 0], [81, 21, 0], [78, 21.5, 0], [76, 22, 0], [76, 24, 0], [74, 25, 0], [69, 26, 0], [71, 27.5, 0], [73, 27.75, 0], [74, 28, 0], [76, 28.25, 0], [78, 28.5, 0], [79, 28.75, 0], [81, 29, 0], [78, 29.5, 0], [74, 30, 0], [74, 31.5, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.431, "pan": -0.2, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5.2, "depth": 0.006, "in_ms": 300}]}, "harmonics": [1, 0.22, 0.12, 0.04]}, "notes": [[74, 8, 0.2375], [76, 8.25, 0.2375], [78, 8.5, 0.475], [78, 9, 0.2375], [76, 9.25, 0.2375], [74, 9.5, 0.475], [81, 10, 0.475], [78, 10.5, 0.475], [74, 11, 0.475], [78, 11.5, 0.475], [79, 12, 0.2375], [78, 12.25, 0.2375], [76, 12.5, 0.2375], [74, 12.75, 0.2375], [71, 13, 0.475], [79, 13.5, 0.475], [76, 14, 0.475], [73, 14.5, 0.475], [74, 15, 0.95], [78, 16, 0.7125], [76, 16.75, 0.2375], [74, 17, 0.475], [71, 17.5, 0.475], [74, 18, 0.7125], [71, 18.75, 0.2375], [67, 19, 0.475], [71, 19.5, 0.475], [69, 20, 0.2375], [74, 20.25, 0.2375], [78, 20.5, 0.475], [81, 21, 0.475], [78, 21.5, 0.475], [76, 22, 1.425], [76, 24, 0.95], [74, 25, 0.95], [69, 26, 1.425], [71, 27.5, 0.2375], [73, 27.75, 0.2375], [74, 28, 0.2375], [76, 28.25, 0.2375], [78, 28.5, 0.2375], [79, 28.75, 0.2375], [81, 29, 0.475], [78, 29.5, 0.475], [74, 30, 0.95], [74, 31.5, 0.475]], "envelope": {"swell": {"top": 0.2, "sharp": 0.6}}, "gain": 0.14, "pan": 0.25},
+        {"string": {"bright": 0.2, "ring_ms": 900}, "notes": [[38, 0, 0], [45, 1, 0], [38, 2, 0], [45, 3, 0], [43, 4, 0], [38, 5, 0], [45, 6, 0], [40, 7, 0], [38, 8, 0], [45, 9, 0], [38, 10, 0], [45, 11, 0], [43, 12, 0], [38, 13, 0], [45, 14, 0], [38, 15, 0], [47, 16, 0], [42, 17, 0], [43, 18, 0], [38, 19, 0], [38, 20, 0], [45, 21, 0], [45, 22, 0], [40, 23, 0], [43, 24, 0], [38, 25, 0], [45, 26, 0], [40, 27, 0], [38, 28, 0], [45, 29, 0], [38, 30, 0], [45, 31, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.643, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"string": {"bright": 0.4, "ring_ms": 420}, "notes": [[62, 0.5, 0], [66, 0.512, 0], [69, 0.524, 0], [62, 1.5, 0], [66, 1.512, 0], [69, 1.524, 0], [62, 2.5, 0], [66, 2.512, 0], [69, 2.524, 0], [62, 3.5, 0], [66, 3.512, 0], [69, 3.524, 0], [62, 4.5, 0], [67, 4.512, 0], [71, 4.524, 0], [62, 5.5, 0], [67, 5.512, 0], [71, 5.524, 0], [61, 6.5, 0], [64, 6.512, 0], [69, 6.524, 0], [61, 7.5, 0], [64, 7.512, 0], [69, 7.524, 0], [62, 8.5, 0], [66, 8.512, 0], [69, 8.524, 0], [62, 9.5, 0], [66, 9.512, 0], [69, 9.524, 0], [62, 10.5, 0], [66, 10.512, 0], [69, 10.524, 0], [62, 11.5, 0], [66, 11.512, 0], [69, 11.524, 0], [62, 12.5, 0], [67, 12.512, 0], [71, 12.524, 0], [62, 13.5, 0], [67, 13.512, 0], [71, 13.524, 0], [61, 14.5, 0], [64, 14.512, 0], [69, 14.524, 0], [62, 15.5, 0], [66, 15.512, 0], [69, 15.524, 0], [62, 16.5, 0], [66, 16.512, 0], [71, 16.524, 0], [62, 17.5, 0], [66, 17.512, 0], [71, 17.524, 0], [62, 18.5, 0], [67, 18.512, 0], [71, 18.524, 0], [62, 19.5, 0], [67, 19.512, 0], [71, 19.524, 0], [62, 20.5, 0], [66, 20.512, 0], [69, 20.524, 0], [62, 21.5, 0], [66, 21.512, 0], [69, 21.524, 0], [61, 22.5, 0], [64, 22.512, 0], [69, 22.524, 0], [61, 23.5, 0], [64, 23.512, 0], [69, 23.524, 0], [62, 24.5, 0], [67, 24.512, 0], [71, 24.524, 0], [62, 25.5, 0], [67, 25.512, 0], [71, 25.524, 0], [61, 26.5, 0], [64, 26.512, 0], [69, 26.524, 0], [61, 27.5, 0], [64, 27.512, 0], [69, 27.524, 0], [62, 28.5, 0], [66, 28.512, 0], [69, 28.524, 0], [62, 29.5, 0], [66, 29.512, 0], [69, 29.524, 0], [62, 30.5, 0], [66, 30.512, 0], [69, 30.524, 0], [62, 31.5, 0], [66, 31.512, 0], [69, 31.524, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.192, "pan": 0.15, "vary": {"gain": 0.2, "at_ms": 6}},
+        {"recipe": {"name": "music.frame_drum"}, "notes": [[60, 0, 0], [60, 1, 0], [60, 2, 0], [60, 3, 0], [60, 4, 0], [60, 5, 0], [60, 6, 0], [60, 7, 0], [60, 8, 0], [60, 9, 0], [60, 10, 0], [60, 11, 0], [60, 12, 0], [60, 13, 0], [60, 14, 0], [60, 15, 0], [60, 16, 0], [60, 17, 0], [60, 18, 0], [60, 19, 0], [60, 20, 0], [60, 21, 0], [60, 22, 0], [60, 23, 0], [60, 24, 0], [60, 25, 0], [60, 26, 0], [60, 27, 0], [60, 28, 0], [60, 29, 0], [60, 30, 0], [60, 31, 0]], "gain": 0.375, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 0}},
+        {"recipe": {"name": "music.shaker"}, "notes": [[60, 0.25, 0], [60, 0.75, 0], [60, 1.25, 0], [60, 1.75, 0], [60, 2.25, 0], [60, 2.75, 0], [60, 3.25, 0], [60, 3.75, 0], [60, 4.25, 0], [60, 4.75, 0], [60, 5.25, 0], [60, 5.75, 0], [60, 6.25, 0], [60, 6.75, 0], [60, 7.25, 0], [60, 7.75, 0], [60, 8.25, 0], [60, 8.75, 0], [60, 9.25, 0], [60, 9.75, 0], [60, 10.25, 0], [60, 10.75, 0], [60, 11.25, 0], [60, 11.75, 0], [60, 12.25, 0], [60, 12.75, 0], [60, 13.25, 0], [60, 13.75, 0], [60, 14.25, 0], [60, 14.75, 0], [60, 15.25, 0], [60, 15.75, 0], [60, 16.25, 0], [60, 16.75, 0], [60, 17.25, 0], [60, 17.75, 0], [60, 18.25, 0], [60, 18.75, 0], [60, 19.25, 0], [60, 19.75, 0], [60, 20.25, 0], [60, 20.75, 0], [60, 21.25, 0], [60, 21.75, 0], [60, 22.25, 0], [60, 22.75, 0], [60, 23.25, 0], [60, 23.75, 0], [60, 24.25, 0], [60, 24.75, 0], [60, 25.25, 0], [60, 25.75, 0], [60, 26.25, 0], [60, 26.75, 0], [60, 27.25, 0], [60, 27.75, 0], [60, 28.25, 0], [60, 28.75, 0], [60, 29.25, 0], [60, 29.75, 0], [60, 30.25, 0], [60, 30.75, 0], [60, 31.25, 0], [60, 31.75, 0]], "gain": 0.116, "pan": 0.3, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 0}}
+      ],
+      "room": {"seconds": 1.3, "size": 1.5, "damp": 0.45, "wet": 0.22},
+      "length_ms": 32000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.feast_table": {
+      "about": "The table joins in: spoons, mugs, boots, and one giant on a low horn who is always a little late",
+      "seed": 61966,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood"}, "notes": [[69, 0.5, 0], [72, 1.5, 0], [69, 2.5, 0], [72, 3.5, 0], [69, 4.5, 0], [72, 5.5, 0], [69, 6.5, 0], [72, 7.5, 0], [69, 8.5, 0], [72, 9.5, 0], [69, 10.5, 0], [72, 11.5, 0], [69, 12.5, 0], [72, 13.5, 0], [69, 14.5, 0], [72, 15.5, 0], [69, 16.5, 0], [72, 17.5, 0], [69, 18.5, 0], [72, 19.5, 0], [69, 20.5, 0], [72, 21.5, 0], [69, 22.5, 0], [72, 23.5, 0], [69, 24.5, 0], [72, 25.5, 0], [69, 26.5, 0], [72, 27.5, 0], [69, 28.5, 0], [72, 29.5, 0], [69, 30.5, 0], [72, 31.5, 0]], "gain": 0.131, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.28], [2.76, 0.45, 0.18], [5.4, 0.22, 0.1]], "ring": 0.6}, "notes": [[88, 0.75, 0], [88, 2.75, 0], [88, 4.75, 0], [88, 6.75, 0], [88, 8.75, 0], [88, 10.75, 0], [88, 12.75, 0], [88, 14.75, 0], [88, 16.75, 0], [88, 18.75, 0], [88, 20.75, 0], [88, 22.75, 0], [88, 24.75, 0], [88, 26.75, 0], [88, 28.75, 0], [88, 30.75, 0], [91, 3.25, 0], [91, 7.25, 0], [91, 11.25, 0], [91, 15.25, 0], [91, 19.25, 0], [91, 23.25, 0], [91, 27.25, 0], [91, 31.25, 0]], "gain": 0.0566, "pan": -0.4, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "bell", "ring": 0.1}, "notes": [[86, 7.5, 0], [90, 7.56, 0], [83, 15.5, 0], [86, 23.5, 0], [90, 23.55, 0], [81, 31.5, 0]], "gain": 0.016, "pan": 0.4, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"recipe": {"name": "base.thump", "speed": 0.9}, "notes": [[60, 0, 0], [60, 2, 0], [60, 4, 0], [60, 6, 0], [60, 8, 0], [60, 10, 0], [60, 12, 0], [60, 14, 0], [60, 16, 0], [60, 18, 0], [60, 20, 0], [60, 22, 0], [60, 24, 0], [60, 26, 0], [60, 28, 0], [60, 30, 0]], "gain": 0.5, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 0}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[54, 16.07, 0.7125], [50, 17.07, 0.475], [47, 17.57, 0.475], [50, 18.07, 0.7125], [55, 19.07, 0.475], [47, 19.57, 0.475], [54, 20.57, 0.475], [57, 21.07, 0.475], [54, 21.57, 0.475], [52, 22.07, 1.425], [52, 24.07, 0.95], [50, 25.07, 0.95], [57, 26.07, 1.425], [57, 29.07, 0.475], [54, 29.57, 0.475], [50, 30.07, 0.95], [50, 31.57, 0.475]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 900], [1, 630]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0702, "pan": 0.2},
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 1000, "high_hz": 2600, "grain_ms": 7}, "at_ms": 3500, "length_ms": 60, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 24}}, "gain": 0.587},
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 1000, "high_hz": 2600, "grain_ms": 7}, "at_ms": 3750, "length_ms": 60, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 24}}, "gain": 0.754},
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 1000, "high_hz": 2600, "grain_ms": 7}, "at_ms": 19500, "length_ms": 60, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 24}}, "gain": 0.429},
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 1000, "high_hz": 2600, "grain_ms": 7}, "at_ms": 19750, "length_ms": 60, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 24}}, "gain": 0.899}
+      ],
+      "room": {"seconds": 1.3, "size": 1.5, "damp": 0.45, "wet": 0.22},
+      "length_ms": 32000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.feast_all": {
+      "about": "Everybody: horns in two parts under the tune, for when the last chair is taken",
+      "seed": 30352,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[66, 0, 0.95], [69, 1, 0.95], [66, 2, 0.95], [62, 3, 0.95], [67, 4, 0.95], [71, 5, 0.95], [69, 6, 1.425], [66, 8, 0.95], [69, 9, 0.95], [74, 10, 0.95], [69, 11, 0.95], [71, 12, 0.95], [67, 13, 0.95], [69, 14, 0.95], [66, 15, 0.95], [66, 16, 0.7125], [64, 16.75, 0.2375], [62, 17, 0.475], [59, 17.5, 0.475], [62, 18, 0.7125], [59, 18.75, 0.2375], [55, 19, 0.475], [59, 19.5, 0.475], [57, 20, 0.2375], [62, 20.25, 0.2375], [66, 20.5, 0.475], [69, 21, 0.475], [66, 21.5, 0.475], [64, 22, 1.425], [64, 24, 0.95], [62, 25, 0.95], [57, 26, 1.425], [59, 27.5, 0.2375], [61, 27.75, 0.2375], [62, 28, 0.2375], [64, 28.25, 0.2375], [66, 28.5, 0.2375], [67, 28.75, 0.2375], [69, 29, 0.475], [66, 29.5, 0.475], [62, 30, 0.95], [62, 31.5, 0.475]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.136},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 0, 1.9], [57, 2, 1.9], [62, 4, 1.9], [61, 6, 1.425], [62, 8, 1.9], [66, 10, 1.9], [62, 12, 1.9], [61, 14, 0.95], [62, 15, 0.95], [59, 16, 1.9], [59, 18, 1.9], [62, 20, 1.9], [61, 22, 1.425], [59, 24, 1.9], [61, 26, 1.9], [62, 28, 1.9], [62, 30, 0.95]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 1500], [1, 1050]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.0805},
+        {"struck": {"material": "chime"}, "notes": [[88, 24, 0], [86, 25, 0], [81, 26, 0], [83, 27.5, 0], [85, 27.75, 0], [86, 28, 0], [88, 28.25, 0], [90, 28.5, 0], [91, 28.75, 0], [93, 29, 0], [90, 29.5, 0], [86, 30, 0], [86, 31.5, 0]], "gain": 0.0382, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"string": {"bright": 0.35, "ring_ms": 1600}, "notes": [[62, 0, 0], [66, 0.04, 0], [69, 0.08, 0], [62, 2, 0], [66, 2.04, 0], [69, 2.08, 0], [62, 4, 0], [67, 4.04, 0], [71, 4.08, 0], [61, 6, 0], [64, 6.04, 0], [69, 6.08, 0], [62, 8, 0], [66, 8.04, 0], [69, 8.08, 0], [62, 10, 0], [66, 10.04, 0], [69, 10.08, 0], [62, 12, 0], [67, 12.04, 0], [71, 12.08, 0], [61, 14, 0], [64, 14.04, 0], [69, 14.08, 0], [62, 16, 0], [66, 16.04, 0], [71, 16.08, 0], [62, 18, 0], [67, 18.04, 0], [71, 18.08, 0], [62, 20, 0], [66, 20.04, 0], [69, 20.08, 0], [61, 22, 0], [64, 22.04, 0], [69, 22.08, 0], [62, 24, 0], [67, 24.04, 0], [71, 24.08, 0], [61, 26, 0], [64, 26.04, 0], [69, 26.08, 0], [62, 28, 0], [66, 28.04, 0], [69, 28.08, 0], [62, 30, 0], [66, 30.04, 0], [69, 30.08, 0]], "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "gain": 0.169, "pan": -0.3, "vary": {"gain": 0.2, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.3, "size": 1.5, "damp": 0.45, "wet": 0.22},
+      "length_ms": 32000,
+      "loop": {"ring": true},
+      "peak": 0.5
+    },
+    "quests.feast_seat": {
+      "about": "There is a chair, and it is yours: it scrapes up to the table, and the whole hall thumps it once",
+      "seed": 18204,
+      "bpm": 60,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 120, "low_hz": 300, "high_hz": 1300, "grain_ms": 12}, "length_ms": 420, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 1.4},
+        {"recipe": {"name": "base.creak", "speed": 0.8}, "at_ms": 420, "gain": 0.25, "vary": {"semitones": 1, "gain": 0.25, "at_ms": 8}},
+        {"tone": {"hz": {"points": [[0, 72]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.3, 0.08]}, "at_ms": 900, "length_ms": 715, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 110}}, "gain": 0.547},
+        {"struck": {"material": "wood"}, "notes": [[52, 0.9, 0], [57, 0.92, 0], [50, 0.93, 0]], "gain": 0.105, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"modes": [[1, 1, 0.28], [2.76, 0.45, 0.18], [5.4, 0.22, 0.1]], "ring": 0.8}, "notes": [[86, 0.95, 0], [90, 1, 0], [83, 1.04, 0]], "gain": 0.0456, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.003, "in_ms": 330}]}, "harmonics": [1, 0.8, 0.6, 0.42, 0.3, 0.2, 0.13, 0.08]}, "notes": [[62, 1.15, 1.5], [66, 1.15, 1.5], [69, 1.15, 1.5], [74, 1.15, 1.5]], "filters": [{"pass": "low", "hz": {"points": [[0, 500], [0.12, 2300], [1, 1610]], "share": true, "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.12, "sharp": 0.7}}, "gain": 0.033},
+        {"struck": {"material": "chime"}, "notes": [[86, 1.2, 0], [90, 1.3, 0], [93, 1.4, 0]], "gain": 0.0443, "vary": {"gain": 0.25, "at_ms": 6}}
+      ],
+      "room": {"seconds": 1.3, "size": 1.5, "damp": 0.45, "wet": 0.22},
+      "length_ms": 3600,
+      "peak": 0.8,
+      "fade_out_ms": 600,
+      "vary": {"gain": 0.1}
+    },
+    "quests.feast_toast": {
+      "about": "To absent friends, and to soup: many mugs, none of them together",
+      "seed": 17341,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "ring": 0.12}, "notes": [[78, 0, 0], [83, 0.05, 0], [81, 0.11, 0], [86, 0.17, 0], [79, 0.26, 0], [88, 0.33, 0]], "gain": 0.0749, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"struck": {"material": "wood"}, "notes": [[60, 0.02, 0], [64, 0.13, 0], [57, 0.28, 0]], "gain": 0.115, "vary": {"gain": 0.25, "at_ms": 6}},
+        {"grains": {"of": "bubbles", "per_second": 26, "low_hz": 260, "high_hz": 700, "grain_ms": 30}, "at_ms": 480, "length_ms": 260, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 104}}, "gain": 0.0928}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.15}
+    },
+    "quests.charm_boo": {
+      "about": "Borrowed Boo: a small, unconvincing ghost says boo, and is rather proud of it",
+      "seed": 46601,
+      "layers": [
+        {"voice": {"say": "bu", "hz": 430, "semitones": 5, "rate": 0.9, "tract": 1.5, "breath": 0.35, "rough": 0.1, "wobble": 3}, "gain": 0.6, "vary": {"semitones": 1, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 392], [300, 494], [900, 370]], "ratio": true, "waves": [{"hz": 6, "depth": 0.025, "in_ms": 200}]}, "harmonics": [1, 0.15]}, "at_ms": 120, "length_ms": 900, "envelope": {"swell": {"top": 0.25, "sharp": 1}}, "gain": 0.22},
+        {"noise": {"colour": "pink"}, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [350, 1100], [700, 450]], "ratio": true}, "q": 1.4}], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.25}
+      ],
+      "room": {"seconds": 0.9, "size": 1.1, "damp": 0.5, "wet": 0.25},
+      "peak": 0.8,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "quests.charm_whistle": {
+      "about": "The Captain's Whistle: two pipes of a small tin whistle, up and over, this way",
+      "seed": 46602,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1250], [90, 1568], [220, 1568]], "ratio": true, "waves": [{"hz": 24, "depth": 0.018, "in_ms": 40}]}, "harmonics": [1, 0.18, 0.06]}, "length_ms": 220, "envelope": {"points": {"points": [[0, 0], [25, 1], [170, 0.9], [220, 0]]}}, "gain": 0.4},
+        {"tone": {"hz": {"points": [[0, 1568], [120, 2093], [330, 2093], [520, 1760]], "ratio": true, "waves": [{"hz": 24, "depth": 0.018, "in_ms": 60}]}, "harmonics": [1, 0.18, 0.06]}, "at_ms": 270, "length_ms": 520, "envelope": {"points": {"points": [[0, 0], [30, 1], [360, 0.85], [520, 0]]}}, "gain": 0.45},
+        {"noise": {"colour": "white"}, "length_ms": 790, "filters": [{"pass": "band", "hz": 2400, "q": 1.2}], "envelope": {"points": {"points": [[0, 0], [20, 1], [220, 0.2], [270, 1], [650, 0.6], [790, 0]]}}, "gain": 0.07}
+      ],
+      "room": {"seconds": 0.8, "size": 1.4, "damp": 0.4, "wet": 0.18},
+      "peak": 0.8,
+      "vary": {"semitones": 0.4, "gain": 0.08}
+    }
+  }
+}

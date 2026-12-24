@@ -128,11 +128,11 @@ func TestTheDodgesSlotFollowsReducedMotion(t *testing.T) {
 func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 	// Every weapon's attack and skill has a pixel-art picture, 48 by 48
 	// (the Bow's, the Fire Staff's and the Ember Censer's since #341,
-	// #342 and #343, and the sixteen skills of levels 2 to 8 since #371
-	// S5); the Dodge keeps its drawn roll mark. The bars hold every skill:
+	// #342 and #343, and the skills of levels 2 to 8 since #371 S5;
+	// the Herb Satchel's since #468); the Dodge keeps its drawn roll mark. The bars hold every skill:
 	// the first four, then the fifth.
 	var row []fightSlot
-	for f := progress.Family(0); f < progress.Families; f++ {
+	for f := progress.Type(0); f < progress.Types; f++ {
 		w := combat.Of(f)
 		if len(w.Skills) != 5 {
 			t.Fatalf("%s has %d skills, want 5", w.Name, len(w.Skills))
@@ -140,7 +140,7 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 		row = append(row, fightRow(w, [progress.BarSlots]int{1, 2, 3, 4})...)
 		row = append(row, fightRow(w, [progress.BarSlots]int{5})...)
 	}
-	if len(row) != 4*(6+3) {
+	if len(row) != int(progress.Types)*(6+3) {
 		t.Fatalf("%d slots, want every weapon's attack, five skills and dodge twice", len(row))
 	}
 	for _, sl := range row {

@@ -21,16 +21,19 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -55,6 +58,13 @@ type Config struct {
 	// server.
 	OpenEnd bool
 	SkipTo  int
+	// AllWeapons starts new keepers with the four basic weapons, without
+	// Pip's Lessons (unlock.go, #467): for tests, pictures and
+	// measurements. A game or a server for players leaves it false.
+	AllWeapons bool
+	// Quests are the quests to play, nil for the game's (quest.Built, #462):
+	// for tests and tools with quests of their own.
+	Quests *quest.Book
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -106,6 +116,15 @@ type player struct {
 	// kit is the keeper's gear (gear.go, #323). A Kit is never changed
 	// in place, so it is shared with snapshots.
 	kit gear.Kit
+	// lent says that a quest lent the weapon type in hand (unlock.go), over
+	// lentOver, which they held before. Not saved.
+	lent     bool
+	lentOver progress.Type
+	// charm is the last keepsake they used, in world charmIn, charmAgain when
+	// they may use one again, and helpAt when one they wear helps next (charms.go).
+	charm              proto.CharmUsed
+	charmIn            int
+	charmAgain, helpAt float64
 	// deeds are the dungeons they have cleared and the challenges they
 	// have done (dungeon.go, #324). Never changed in place either.
 	deeds dungeon.Deeds
@@ -115,6 +134,17 @@ type player struct {
 	// ledger is their chests opened and bounties taken in the Keep
 	// (keeploot.go, #451). Never changed in place either.
 	ledger keepplan.Ledger
+	// journal is their quests (#461), known what they have found of the
+	// Codex (#483) and looks the looks they made (#487). Never changed in
+	// place either.
+	journal quest.Journal
+	q       questing // what is of the moment of their quests (quest_engine.go, #462)
+	known   codex.Known
+	looks   madelook.Shelf
+	// outfitTold is what the others were last told they wear (outfit.go),
+	// and built what they built since the last Tick (heard.go).
+	outfitTold proto.Outfit
+	built      proto.Built
 	// extra is what their worn gear and keeper level add to their most
 	// health (gear.go).
 	extra int
@@ -142,6 +172,7 @@ type player struct {
 	guardFrom, guardUntil float64
 	ward                  int
 	wardFrom, wardUntil   float64
+	parts                 keeperParts // the shared skill parts' (#480, parts.go)
 
 	// party is their party (party.go, #326), or nil for none.
 	party *party
@@ -173,6 +204,9 @@ type Server struct {
 	// upgradedFrom is the form of the file LoadFile upgraded the world
 	// from, 0 if none (save.go, #441).
 	upgradedFrom int
+	// firsts are who found each mix and Echo first (#483). Never changed in
+	// place.
+	firsts codex.Firsts
 	// open is which of the Keep's hidden rooms have their doors open, by
 	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
 	// secrets are in this land, worked out once.
@@ -204,7 +238,7 @@ type Server struct {
 	// weapons are the weapons the server plays by, nil for the built-in
 	// ones (combat.Of). Tests set them, for a weapon with more skills
 	// than the data has yet (#371).
-	weapons map[progress.Family]*combat.Weapon
+	weapons map[progress.Type]*combat.Weapon
 	// gearRules is the gear rules, nil for the built-in ones, and rolls
 	// where gear's rolls come from, nil for a source the server makes on
 	// first use (gear.go). Tests set them.
@@ -213,10 +247,10 @@ type Server struct {
 
 	// shots, spots and burns are the starter weapons' arrows and bolts in
 	// flight, placed skills on the ground, and burning hits (weapons.go).
-	shots   []*shot
-	spots   []*spot
-	burns   []*burn
-	patches []patch // Sticky Rain's (#322)
+	shots []*shot
+	spots []*spot
+	burns []*burn
+	parts parts // the shared skill parts (#480, parts.go)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -228,8 +262,17 @@ type Server struct {
 	dungeons    []*run
 	dungeonTier *dungeon.Tier
 	// openEnd and skipTo are Config's.
-	openEnd bool
-	skipTo  int
+	openEnd    bool
+	skipTo     int
+	allWeapons bool // Config's (unlock.go)
+	// The quests (#462): the book played by, nil for the game's; the fights
+	// and the set pieces that go on now; the set pieces' blocks, by id, once
+	// made; and when the quests were last looked at and are next.
+	quests               *quest.Book
+	questFights          []*run
+	questScenesOn        []*questScene
+	questStages          map[string]*world.World
+	questLast, questNext float64
 	// partyNews: a party, an invitation, a keeper here or a weapon
 	// changed, and the keepers here are told (party.go, #326).
 	partyNews bool
@@ -285,7 +328,7 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: generate(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -377,8 +420,8 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	case p == nil && len(s.players) >= s.capacity:
 		return 0, ErrFull
 	case p == nil:
-		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar(), char: progress.New()}
-		p.kit = gear.Start(s.gearTuning(), p.char.Hand)
+		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar()}
+		s.newKeeper(p)
 		s.players = append(s.players, p)
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
@@ -397,6 +440,8 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = s.toldBlocks(p.out)
 	p.barSeq = 0
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
+	p.ownHands()
+	s.questJoined(p) // #462
 	p.toldProgress(0, p.char.Hand)
 	p.fighting, p.blows = false, nil
 	s.fit(p)
@@ -405,6 +450,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 	p.out = append(p.out, proto.Secrets{Finds: p.finds})
 	s.tellKeep(p)
+	s.toldRecords(p)
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -432,6 +478,8 @@ func (s *Server) Leave(who int) {
 	p.landSteps = landHistory{}
 	s.dropOwn(p)
 	s.leaveWard(p) // #443
+	p.charm = proto.CharmUsed{}
+	s.questGone(p) // #462
 	s.unwatch(p)
 	s.leaveRun(p)    // after p.here: they are told nothing more
 	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
@@ -499,6 +547,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	}
 	var e build.Edit
 	undoing := false // the edit is a step undone or redone, not a new one
+	if a, ok := r.(proto.QuestAct); ok && a.Act == proto.QuestKnowAll {
+		s.knowAll(p) // unlock.go; the other acts are the quests' own
+		return 0
+	}
 	switch r := r.(type) {
 	case proto.Moved:
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !s.heed(p, r.Pos) {
@@ -521,6 +573,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Roll:
 		s.roll(p)
 		return 0
+	case proto.Motion:
+		s.motion(p, r)
+		return 0
+	case proto.Hold:
+		s.hold(p, r)
+		return 0
 	case proto.Spar:
 		s.sparRequest(p, r.Act)
 		return 0
@@ -529,6 +587,15 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.PartyAct:
 		s.partyRequest(p, r)
+		return 0
+	case proto.QuestAct:
+		s.questRequest(p, r)
+		return 0
+	case proto.TalkAct:
+		s.talkRequest(p, r)
+		return 0
+	case proto.PropAct:
+		s.propRequest(p, r)
 		return 0
 	case proto.UpgradeHearth:
 		s.upgradeHearth(p)
@@ -643,11 +710,14 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.SetBar:
 		s.setBar(p, r.Seq, r.Slots)
 		return 0
-	case proto.PickPerk:
-		s.pickPerk(p, r)
+	case proto.PickPerk, proto.PickMastery:
+		p.toldProgress(0, p.char.Hand) // the Twists took their place (#477): nothing is kept
 		return 0
-	case proto.PickMastery:
-		s.pickMastery(p, r)
+	case proto.UseCharm:
+		s.useCharm(p, r)
+		return 0
+	case proto.PickTwist:
+		s.pickTwist(p, r)
 		return 0
 	case proto.PickLoadout:
 		s.pickLoadout(p, r)
@@ -725,6 +795,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	}
 	s.dirty = true // the land and the player's own workshop are both saved (#296)
 	step := rec.step()
+	s.built(p, r, e.Changed, step)
 	if before != nil {
 		p.history.push(before)
 		p.history.open = true

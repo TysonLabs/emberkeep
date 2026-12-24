@@ -13,7 +13,7 @@ import (
 // is found by its id, with the keeper's weapon at its level.
 
 // skillOf gives a family's skill by its id, and its place.
-func skillOf(t *testing.T, f progress.Family, id string) (*combat.Skill, int) {
+func skillOf(t *testing.T, f progress.Type, id string) (*combat.Skill, int) {
 	t.Helper()
 	w := combat.Of(f)
 	for i := range w.Skills {
@@ -26,7 +26,7 @@ func skillOf(t *testing.T, f progress.Family, id string) (*combat.Skill, int) {
 }
 
 // armedAt is armed, with the weapon at a level and a second dummy.
-func armedAt(t *testing.T, f progress.Family, level int) (s *Server, ann, bob *client, a, b *thing) {
+func armedAt(t *testing.T, f progress.Type, level int) (s *Server, ann, bob *client, a, b *thing) {
 	t.Helper()
 	s, ann, bob, a = armed(t, f, 3, 0)
 	s.at(ann.who).char.Weapons[f].Level = level
@@ -43,7 +43,7 @@ func taken(d *thing) int { return d.most - d.health }
 
 // levelledFor gives the skill with the harm the keeper's levels give it
 // (#367): the harm the server deals with it.
-func levelledFor(s *Server, who int, f progress.Family, sk *combat.Skill) *combat.Skill {
+func levelledFor(s *Server, who int, f progress.Type, sk *combat.Skill) *combat.Skill {
 	return s.levelled(s.at(who), sk, f)
 }
 
@@ -67,7 +67,7 @@ func TestSpinSlashHitsAllRound(t *testing.T) {
 func TestFireRingBurnsWhatItHits(t *testing.T) {
 	t.Parallel()
 	ring, n := skillOf(t, progress.FireStaff, "fire_ring")
-	s, ann, foe := masterInRun(t, progress.FireStaff, false)
+	s, ann, foe := masterInRun(t, progress.FireStaff, progress.Twists{})
 	foe.brain.ready = s.now + 60 // no wind-up during the test
 	freeze(s)
 	before := foe.health

@@ -1,8 +1,9 @@
 // Package progress is a keeper's saved progress in Season 1 (#322): their
-// keeper level and XP, each weapon family's level and XP, the perks and
-// the mastery they picked. The rules come from data/progress/progress.json
+// keeper level and XP, each weapon type's level and XP, and the Twists and
+// masteries they picked. The rules come from data/progress/progress.json
 // (File): how much XP each level needs, what each kind of win gives, at
-// which levels perks and the mastery are picked, and what each perk is.
+// which levels Twists and the mastery are picked. What each Twist does is in
+// data/weapons/weapons.json (package combat).
 // Design tunes them without code; the playground's -validate checks the
 // file. The format is in docs/tooling.md.
 //
@@ -16,7 +17,6 @@ package progress
 
 import (
 	"fmt"
-	"math"
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
@@ -27,7 +27,7 @@ import (
 const File = "progress/progress.json"
 
 // version is the version of progress.json this code reads.
-const version = 1
+const version = 2
 
 // MaxLevel is the highest keeper level and weapon level in Season 1.
 const MaxLevel = 10
@@ -37,33 +37,9 @@ const MaxLevel = 10
 // (gear.Tuning.Might).
 const BaseHealth = 100
 
-// Perks is how many perk levels a weapon family has: 3, 5, 7 and 9 to
-// start with. At each the keeper picks one of two.
+// Perks is how many places a weapon type has for a Twist: at levels 3, 5, 7
+// and 9 the keeper picks one of two (#477). They were the perks' before.
 const Perks = 4
-
-// Family is a starter weapon family (#321). Its number is saved: add new
-// families at the end.
-type Family int
-
-const (
-	SwordShield Family = iota
-	Bow
-	FireStaff
-	EmberCenser
-	// Families is how many there are.
-	Families
-)
-
-// familyIDs are the families' ids in the data file, in Family order.
-var familyIDs = [Families]string{"sword_shield", "bow", "fire_staff", "ember_censer"}
-
-// ID gives a family's id, as the data file names it.
-func (f Family) ID() string {
-	if f < 0 || f >= Families {
-		return fmt.Sprintf("family(%d)", int(f))
-	}
-	return familyIDs[f]
-}
 
 // Tuning is a progress.json as it is read. It is never changed once read.
 type Tuning struct {
@@ -77,18 +53,18 @@ type Tuning struct {
 	// SkillLevels are the weapon levels that bring a new skill. Season 1
 	// shows them as coming soon (#322 item 4).
 	SkillLevels [4]int `json:"skill_levels"`
-	// PerkLevels are the weapon levels at which a perk is picked.
-	PerkLevels [Perks]int `json:"perk_levels"`
+	// TwistLevels are the weapon levels at which a Twist is picked.
+	TwistLevels [Perks]int `json:"twist_levels"`
 	// MasteryLevel is the weapon level at which the mastery is picked.
 	MasteryLevel int `json:"mastery_level"`
 	// Power is what each level gives (#367 part 1).
-	Power   Power          `json:"level_power"`
-	Weapons [Families]Kind `json:"weapons"`
+	Power   Power       `json:"level_power"`
+	Weapons [Types]Kind `json:"weapons"`
 }
 
 // Power is what levels give a keeper (#367 part 1), for each level above
 // 1. Weapon levels stay the larger part of a keeper's power
-// (docs/design.md): WeaponHarm is the harm the weapon family in hand adds
+// (docs/design.md): WeaponHarm is the harm the weapon type in hand adds
 // per weapon level, as a fraction (0.06 is 6% more). The keeper level
 // gives health and a small bonus whatever the weapon: KeeperHealth is the
 // most health it adds per keeper level, and KeeperHarm the harm, as a
@@ -120,25 +96,25 @@ const (
 // MaxLevel-1.
 func above(level int) float64 { return float64(min(max(level, 1), MaxLevel) - 1) }
 
-// Harm gives how many times its harm a keeper's blow with a weapon family
+// Harm gives how many times its harm a keeper's blow with a weapon type
 // does for their levels: 1 at level 1 of both. The weapon level and the
 // keeper level add, so a level 10 keeper with a level 10 weapon does
 // 1 + 9×weapon_harm + 9×keeper_harm times the harm.
-func (t *Tuning) Harm(c Character, f Family) float64 {
+func (t *Tuning) Harm(c Character, f Type) float64 {
 	w := 1
-	if f >= 0 && f < Families {
+	if f >= 0 && f < Types {
 		w = c.Weapons[f].Level
 	}
 	return 1 + t.Power.WeaponHarm*above(w) + t.Power.KeeperHarm*above(c.Level)
 }
 
 // Heal gives how many times its heals and wards a keeper's skill with a
-// weapon family gives for their levels (#371, S3; the decision on #367):
+// weapon type gives for their levels (#371, S3; the decision on #367):
 // the weapon level adds weapon_harm a level, as for harm, and the keeper
 // level adds nothing, so a level 10 weapon heals 1 + 9×weapon_harm times.
-func (t *Tuning) Heal(c Character, f Family) float64 {
+func (t *Tuning) Heal(c Character, f Type) float64 {
 	w := 1
-	if f >= 0 && f < Families {
+	if f >= 0 && f < Types {
 		w = c.Weapons[f].Level
 	}
 	return 1 + t.Power.WeaponHarm*above(w)
@@ -162,7 +138,7 @@ func (t *Tuning) Health(level int) int {
 }
 
 // Awards is the XP each kind of win gives, to the keeper and to the
-// weapon family in hand.
+// weapon type in hand.
 type Awards struct {
 	Enemy        int `json:"enemy"`         // a dungeon enemy defeated
 	Chest        int `json:"chest"`         // a chest opened
@@ -179,33 +155,10 @@ type Awards struct {
 	DailyFirstClear int `json:"daily_first_clear"`
 }
 
-// Kind is one weapon family's perks and masteries.
+// Kind is one weapon type's name.
 type Kind struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	// Perks are the two perks offered at each perk level, in the order of
-	// PerkLevels.
-	Perks [Perks][2]Perk `json:"perks"`
-	// Masteries are the skills that may be mastered at MasteryLevel.
-	Masteries []Mastery `json:"masteries"`
-}
-
-// Perk is a small lasting bonus (#322 item 5). Stat names what it changes
-// and Amount by how much, as a fraction: 0.15 is 15% more, -0.15 is 15%
-// less (a shorter wait).
-type Perk struct {
-	ID     string  `json:"id"`
-	Name   string  `json:"name"`
-	Line   string  `json:"line"`
-	Stat   string  `json:"stat"`
-	Amount float64 `json:"amount"`
-}
-
-// Mastery is a stronger form of one skill, picked at MasteryLevel.
-type Mastery struct {
-	Skill string `json:"skill"`
-	Name  string `json:"name"`
-	Line  string `json:"line"`
 }
 
 // Read reads a progress.json. name is the file's name, for messages.
@@ -265,12 +218,12 @@ func (t *Tuning) check() error {
 			return err
 		}
 	}
-	for i, l := range t.PerkLevels {
-		if err := taken("perk_levels", i+1, l); err != nil {
+	for i, l := range t.TwistLevels {
+		if err := taken("twist_levels", i+1, l); err != nil {
 			return err
 		}
-		if i > 0 && l <= t.PerkLevels[i-1] {
-			return fmt.Errorf("perk_levels[%d]: %d is not after %d", i+1, l, t.PerkLevels[i-1])
+		if i > 0 && l <= t.TwistLevels[i-1] {
+			return fmt.Errorf("twist_levels[%d]: %d is not after %d", i+1, l, t.TwistLevels[i-1])
 		}
 	}
 	if err := taken("mastery_level", 1, t.MasteryLevel); err != nil {
@@ -281,38 +234,11 @@ func (t *Tuning) check() error {
 	}
 	for f, k := range t.Weapons {
 		at := fmt.Sprintf("weapons[%d]", f+1)
-		if k.ID != familyIDs[f] {
-			return fmt.Errorf("%s: id %q, want %q: the weapons are in the order %v", at, k.ID, familyIDs[f], familyIDs)
+		if want := Type(f).ID(); k.ID != want {
+			return fmt.Errorf("%s: id %q, want %q: the weapons are in the order of progress.Type", at, k.ID, want)
 		}
 		if k.Name == "" {
 			return fmt.Errorf("%s: no name", at)
-		}
-		for i, pair := range k.Perks {
-			for j, p := range pair {
-				pat := fmt.Sprintf("%s.perks[%d][%d]", at, i+1, j+1)
-				switch {
-				case p.ID == "" || p.Name == "" || p.Line == "" || p.Stat == "":
-					return fmt.Errorf("%s: needs an id, a name, a line and a stat", pat)
-				case math.IsNaN(p.Amount) || p.Amount == 0 || math.Abs(p.Amount) > 1:
-					return fmt.Errorf("%s: amount %v is not from -1 to 1, and not 0", pat, p.Amount)
-				}
-			}
-			if pair[0].ID == pair[1].ID {
-				return fmt.Errorf("%s.perks[%d]: both are %q", at, i+1, pair[0].ID)
-			}
-		}
-		if len(k.Masteries) == 0 || len(k.Masteries) > MaxMasteries {
-			return fmt.Errorf("%s.masteries: has %d, want 1 to %d", at, len(k.Masteries), MaxMasteries)
-		}
-		skills := map[string]bool{}
-		for i, m := range k.Masteries {
-			if m.Skill == "" || m.Name == "" || m.Line == "" {
-				return fmt.Errorf("%s.masteries[%d]: needs a skill, a name and a line", at, i+1)
-			}
-			if skills[m.Skill] {
-				return fmt.Errorf("%s.masteries[%d]: %q twice", at, i+1, m.Skill)
-			}
-			skills[m.Skill] = true
 		}
 	}
 	return nil
@@ -335,7 +261,7 @@ func (p Power) check() error {
 	return nil
 }
 
-// MaxMasteries is the most masteries a family may offer: one for each of
+// MaxMasteries is the most masteries a type may offer: one for each of
 // its six skills.
 const MaxMasteries = 6
 
@@ -357,15 +283,4 @@ func Built() *Tuning {
 		}
 	})
 	return built
-}
-
-// PerkLevel says which perk level a weapon level is, from 0, or -1 when no
-// perk is picked at that level.
-func (t *Tuning) PerkLevel(level int) int {
-	for i, l := range t.PerkLevels {
-		if l == level {
-			return i
-		}
-	}
-	return -1
 }

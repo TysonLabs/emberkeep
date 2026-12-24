@@ -60,13 +60,13 @@ var (
 )
 
 // starters are the four weapon families, one for each keeper of a party.
-var starters = []progress.Family{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
+var starters = []progress.Type{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
 
 // simKeeper is one scripted keeper.
 type simKeeper struct {
 	who   int
 	p     *player
-	f     progress.Family
+	f     progress.Type
 	angle float64    // where round the boss it stands
 	ready [6]float64 // when each skill place is ready again
 	busy  float64    // when its last blow is over
@@ -99,7 +99,7 @@ func clock(secs float64) string {
 // family each, for at most limit seconds. With roots the keepers break
 // the seedlings first (Root and branch), so Blossom Mending heals less;
 // else they leave them.
-func fightBoss(t *testing.T, kits []loadout, families []progress.Family, roots bool, limit float64) fightResult {
+func fightBoss(t *testing.T, kits []loadout, families []progress.Type, roots bool, limit float64) fightResult {
 	t.Helper()
 	s, who := partyOfN(t, len(kits), Config{OpenEnd: true, SkipTo: 99})
 	var ks []*simKeeper
@@ -325,7 +325,7 @@ func TestTheEndBossNeedsLevelledKeepers(t *testing.T) {
 	}
 	var sword fightResult
 	for _, f := range starters {
-		got := fightBoss(t, crew(1, expected), []progress.Family{f}, false, freshLimit)
+		got := fightBoss(t, crew(1, expected), []progress.Type{f}, false, freshLimit)
 		most := soloSlowest
 		if f == progress.EmberCenser {
 			most = censerSolo
@@ -386,7 +386,7 @@ func TestBossBalanceTable(t *testing.T) {
 		}
 	}
 	for _, f := range starters {
-		t.Logf("one keeper at the level band with the %s: %v", f.ID(), fightBoss(t, crew(1, expected), []progress.Family{f}, false, 15*60))
+		t.Logf("one keeper at the level band with the %s: %v", f.ID(), fightBoss(t, crew(1, expected), []progress.Type{f}, false, 15*60))
 	}
 	t.Logf("a level 9 keeper with a level 1 sword: %v", fightBoss(t, crew(1, swapped), starters[:1], true, 15*60))
 	t.Logf("one levelled keeper and three fresh: %v", fightBoss(t, []loadout{expected, fresh, fresh, fresh}, starters, true, 15*60))

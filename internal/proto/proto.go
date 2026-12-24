@@ -86,7 +86,19 @@ import (
 // TakeFitting, Paint, Cell and BarFitting; chunk forms 5 and 6, with blocks
 // of several types and fittings (world.AppendChunk), which an older game
 // cannot read; Undo and Redo on the land; Mirror on Stamp; and StepAside.
-const Version = 28
+// Version 29 (#461) is every change of 2.2 at once. It has the quests
+// (quests.go); the picks of the Twists, the keepsakes and the made looks
+// (PickTwist, Outfit, UseCharm and the looks' messages); the shared skill
+// code's, the Codex's, the Echoes' and the Old Keeper's messages
+// (fight.go); Motion and Built, for sounds; more on Strike, Blow, Shot,
+// ShotEnded, Spot, Hurt and DungeonNote; Weapon on Craft and Forge; form 3
+// of the progress record (types unlocked, no weapon in hand, Twists) and
+// of the gear record (weapon types, keepsakes).
+//
+// In these messages a field Family of type progress.Type is the weapon's
+// type: the first four types were called families until version 29, and the
+// field kept its name. New messages call it Type.
+const Version = 29
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -387,6 +399,14 @@ type Strike struct {
 	// The server gives the arrow its power and speed from it
 	// (combat.Drawn), and holds it to a full draw. Other blows leave it 0.
 	Draw int
+	// Press is which press of the skill it is (protocol 29, #480): 0 the
+	// first, 1 the second, for a skill that is pressed again.
+	Press int
+	// Held is how long a held skill was held, in ms.
+	Held int
+	// Points are the second and third points of a skill put on three
+	// (Triangle); Point is the first.
+	Points [2][3]float64
 }
 
 // SetWeapon asks to hold the starter weapon of a family (protocol 12,
@@ -394,7 +414,7 @@ type Strike struct {
 // is in a dungeon. The server answers with a Progress, and tells everyone
 // in the player's world a Wielded when it is kept.
 type SetWeapon struct {
-	Family progress.Family
+	Family progress.Type
 }
 
 func (SetWeapon) request() {}
@@ -546,14 +566,14 @@ type Player struct {
 	Yaw  float64
 	Aim  float64 // as in Moved (protocol 6)
 	// Weapon is the family of the weapon they hold (protocol 12, #321).
-	Weapon progress.Family
+	Weapon progress.Type
 }
 
 // Wielded says that a player now holds the weapon of another family
 // (protocol 12, #321).
 type Wielded struct {
 	Who    int
-	Family progress.Family
+	Family progress.Type
 }
 
 // Gone says that another player has left.
@@ -576,8 +596,13 @@ type Blow struct {
 	Seed  uint32 // as in Strike: the striker's
 	// Family is the family of the striker's weapon, and Point a placed
 	// skill's point, as the server kept it (protocol 12, #321).
-	Family progress.Family
+	Family progress.Type
 	Point  [3]float64
+	// Press, Held and Points are as in Strike, as the server kept them
+	// (protocol 29).
+	Press  int
+	Held   int
+	Points [2][3]float64
 }
 
 // Shot says that an arrow or a bolt flies (protocol 12, #321): from From
@@ -589,20 +614,38 @@ type Blow struct {
 type Shot struct {
 	ID     int
 	Who    int
-	Family progress.Family
+	Family progress.Type
 	Skill  int
 	From   [3]float64
 	Dir    [3]float64
 	Speed  float64
 	Range  float64
 	At     float64
+	// Twist, Mix, Mends and Width are protocol 29's (#480). Twist is the
+	// Twist or the mastery it is drawn with: the pick's place and choice as
+	// TwistLook gives them, 0 for none. Mix is the mix it is part of, by its
+	// Codex entry, "" for none. Mends says it heals friends and harms
+	// nothing. Width is how wide it hits, in blocks, 0 for an arrow.
+	Twist int
+	Mix   string
+	Mends bool
+	Width float64
 }
+
+// TwistLook gives the number of a Twist in Shot, Spot and Laid: its place,
+// or progress.TwistMastery, and its choice from 1. 0 is none.
+func TwistLook(at, choice int) int { return at*16 + choice }
 
 // ShotEnded says that a shot stopped at Pos: on a solid block, an enemy,
 // or at its range (protocol 12).
 type ShotEnded struct {
 	ID  int
 	Pos [3]float64
+	// Hit is what it ended on (protocol 29): HitNothing, HitBlock with its
+	// Block, HitThing or HitKeeper with whom.
+	Hit   int
+	Thing int
+	Block world.BlockID
 }
 
 // Spot says that a placed skill lies on the ground (protocol 12, #321): a
@@ -613,7 +656,7 @@ type ShotEnded struct {
 type Spot struct {
 	ID     int
 	Who    int
-	Family progress.Family
+	Family progress.Type
 	Skill  int
 	At     [3]float64
 	Radius float64
@@ -629,6 +672,28 @@ type Spot struct {
 	// across, in place of the circle. Radius is 0 then. A circle has
 	// Length 0.
 	Length, Width, Yaw float64
+	// The rest is protocol 29's (#480). Form is Circle, Strip, Sector, Ring
+	// or Triangle; one with a Length is a Strip whatever its Form says.
+	// Inner is a ring's safe middle and Arc a fan's width in radians, as in
+	// WindUp. Points are a triangle's second and third points, At its first.
+	Form       int
+	Inner, Arc float64
+	Points     [2][3]float64
+	// Follow is the player it goes with, and Chase the creature, 0 for
+	// none; a fan that goes with a player turns with them (a parry). Vel
+	// is the way it travels by itself, in blocks a second. A SpotMoved
+	// ends all three: from then on it is where the last one says.
+	Follow, Chase int
+	Vel           [3]float64
+	// Twist and Mix are as in Shot.
+	Twist int
+	Mix   string
+	// Thick makes it a wave (#480): the shape is all the ground it will
+	// pass, and it does something only in the Thick blocks behind its
+	// front. The front goes at an even speed from From to Until: along a
+	// strip from its near end to its far one, or out from a ring's Inner
+	// to its Radius. 0 is a spot that lies all over its ground.
+	Thick float64
 }
 
 // Mended says that a player was healed (protocol 12, #321): Heal is how
@@ -731,6 +796,9 @@ type Hurt struct {
 	// Weak says the blow landed while the end boss glowed (its Bloom
 	// Blast's wind-up), so it did the boss's weak times the harm (#340).
 	Weak bool
+	// Cause is what the harm came of (protocol 29): CauseBlow and the
+	// others.
+	Cause int
 }
 
 // Blueprint tells a player what their blueprint in Slot is now
@@ -1011,23 +1079,19 @@ type Healed struct {
 	Blocks [][3]int
 }
 
-// PickPerk asks to pick perk Choice (1 or 2) of perk level At (0 to
-// progress.Perks-1) for weapon family Family (protocol 12, #322), in
-// place of the pick before. It is refused while the keeper fights or is in
-// a Sparring run, and before the weapon reaches that perk level. The
-// server answers with a Progress either way, so the game shows what is
-// kept.
+// PickPerk asked to pick a perk (protocol 12, #322). The Twists took the
+// perks' place (PickTwist, #477): the server keeps nothing of it now, and
+// answers with a Progress.
 type PickPerk struct {
-	Family progress.Family
+	Family progress.Type
 	At     int
 	Choice int
 }
 
-// PickMastery asks to pick mastery Choice (1 to the family's masteries)
-// for weapon family Family at weapon level progress.MaxLevel (protocol
-// 12). It is refused and answered as PickPerk is.
+// PickMastery asked to pick a mastery (protocol 12). PickTwist does that
+// now (#477): this one is answered as PickPerk is.
 type PickMastery struct {
-	Family progress.Family
+	Family progress.Type
 	Choice int
 }
 
@@ -1035,12 +1099,12 @@ type PickMastery struct {
 // weapon family Family (protocol 14, #371): for each slot, keys 1 to 4,
 // the level of the skill there (1 the signature skill, else the weapon
 // level that unlocks it), 0 for empty. It is refused while the keeper
-// fights, as PickPerk is, and when a slot names a skill the weapon does
+// fights, as PickTwist is, and when a slot names a skill the weapon does
 // not have or has not unlocked, or a skill is in two slots
 // (combat.Weapon.CheckLoadout). The server answers with a Progress either
 // way; its Character's Loadout is what is kept.
 type PickLoadout struct {
-	Family progress.Family
+	Family progress.Type
 	Slots  [progress.BarSlots]uint8
 }
 
@@ -1057,7 +1121,7 @@ func (PickLoadout) request() {}
 type Progress struct {
 	Character progress.Character
 	XP        int
-	Family    progress.Family
+	Family    progress.Type
 	For       XPFor
 	At        [3]float64
 }
@@ -1074,12 +1138,13 @@ const (
 	XPDaily               // the first clear of a dungeon today; At is the keeper's feet
 	XPSecret              // a hidden room of the Keep found (#444); At is the keeper's feet
 	XPBounty              // a bounty of the Keep's board claimed (#451); At is the keeper's feet
+	XPQuest               // a quest done (protocol 29, #461); At is the keeper's feet
 	// XPFors is how many there are.
 	XPFors
 )
 
 // Season 1 gear (protocol 12, #323). Each request names pieces by their
-// gear.Piece ID. Every one is refused while the keeper fights, as PickPerk
+// gear.Piece ID. Every one is refused while the keeper fights, as PickTwist
 // is (Server.mayPick), and the server answers each with a Gear either way,
 // with what it did or why not.
 
@@ -1087,20 +1152,24 @@ const (
 // the family in hand changes with it, as by SetWeapon.
 type Equip struct{ Piece uint32 }
 
-// Craft asks the hearth to make a common piece of a slot and a line.
+// Craft asks the hearth to make a common piece of a slot and a line. For a
+// weapon, Weapon is its type (protocol 29); one of another family than the
+// line's counts as the line's basic type.
 type Craft struct {
-	Slot gear.Slot
-	Line gear.Line
+	Slot   gear.Slot
+	Line   gear.Line
+	Weapon progress.Type
 }
 
 // UpgradePiece asks the hearth to make a common piece uncommon.
 type UpgradePiece struct{ Piece uint32 }
 
 // Forge asks the hearth to forge an ember-forged piece of a slot and a
-// line from fragments.
+// line from fragments. Weapon is as in Craft.
 type Forge struct {
-	Slot gear.Slot
-	Line gear.Line
+	Slot   gear.Slot
+	Line   gear.Line
+	Weapon progress.Type
 }
 
 // BreakDown asks the hearth to break a piece in the pack down.
@@ -1346,6 +1415,9 @@ type DungeonNote struct {
 	At        float64
 	Who       [2]int // NoteFamily's two keepers; NoteHome's one
 	Name      string // NoteHome's keeper's name
+	// Place is where it happened (protocol 29), for a sound: the door that
+	// opens. The zero place is none.
+	Place [3]float64
 }
 
 // DungeonHaul tells a keeper what the run gave them, for the clear
@@ -1397,7 +1469,7 @@ type PartyAct struct {
 type PartyKeeper struct {
 	Who     int
 	Name    string
-	Weapon  progress.Family
+	Weapon  progress.Type
 	Invited bool // in Keepers: the asker's party has invited them
 }
 

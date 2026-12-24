@@ -572,7 +572,7 @@ func (g *game) sparDodged(e proto.Dodged) {
 func (g *game) downed() bool { s := g.fightRun(); return s != nil && s.downed }
 
 // fightRun gives the run the player fights in, for going down and getting
-// up: the Sparring run, or a dungeon run's (#324), which has no waves.
+// up: Sparring, a dungeon, a ward or a quest fight.
 func (g *game) fightRun() *sparring {
 	if g.spar != nil {
 		return g.spar
@@ -582,6 +582,9 @@ func (g *game) fightRun() *sparring {
 	}
 	if g.ward != nil {
 		return &g.ward.body // a ward of the Keep (#443)
+	}
+	if g.quests.fight != nil {
+		return g.quests.fight
 	}
 	return nil
 }
@@ -746,6 +749,7 @@ type sparArt struct {
 	teach                [3]rl.Texture2D
 	folk                 map[int]rl.Texture2D // portraits, by kind
 	lit, unlit, stars, x rl.Texture2D
+	twists               map[string]rl.Texture2D // of the Twists shown so far (twistpane.go)
 }
 
 // loadSparArt loads the pictures. The window must be open.
@@ -759,9 +763,10 @@ func loadSparArt() sparArt {
 		return t
 	}
 	return sparArt{
-		teach: [3]rl.Texture2D{load(teach1PNG), load(teach2PNG), load(teach3PNG)},
-		folk:  map[int]rl.Texture2D{proto.Sproutling: load(sproutlingPNG), proto.Cinderhound: load(cinderhoundPNG), proto.Brambleback: load(bramblebackPNG)},
-		lit:   load(emberLitPNG), unlit: load(emberUnlitPNG), stars: load(starsPNG), x: load(swordsPNG),
+		teach:  [3]rl.Texture2D{load(teach1PNG), load(teach2PNG), load(teach3PNG)},
+		folk:   map[int]rl.Texture2D{proto.Sproutling: load(sproutlingPNG), proto.Cinderhound: load(cinderhoundPNG), proto.Brambleback: load(bramblebackPNG)},
+		twists: map[string]rl.Texture2D{},
+		lit:    load(emberLitPNG), unlit: load(emberUnlitPNG), stars: load(starsPNG), x: load(swordsPNG),
 	}
 }
 
@@ -771,6 +776,9 @@ func (a sparArt) unload() {
 		rl.UnloadTexture(t)
 	}
 	for _, t := range a.folk {
+		rl.UnloadTexture(t)
+	}
+	for _, t := range a.twists {
 		rl.UnloadTexture(t)
 	}
 	for _, t := range []rl.Texture2D{a.lit, a.unlit, a.stars, a.x} {

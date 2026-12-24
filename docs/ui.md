@@ -491,7 +491,9 @@ December 2026 (design answer on #162): each mock-up size is divided by
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
   Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
-  `iconArt` in `icons.go`, #341). The sixteen skills of levels 2 to 8
+  `iconArt` in `icons.go`, #341). The Herb Satchel's six (#468: seeds off
+  a trowel, a teapot and a cup, each with a sky plus, a green cloud, the
+  weed in vines, a flower) are drawn by `cmd/skillicons` too. The sixteen skills of levels 2 to 8
   (#371 S5) have their own too, drawn by `cmd/skillicons` in the same
   palette and dark outline: each shows what happens (a shield under a
   gold arc, rings of sound round a shield, a sword in a full circle, a
@@ -574,6 +576,9 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   is always whole. A ward (#371 S3: Ember Shield) shows as "+n", what it
   still takes, in sky `#58C4FF` 21 px strong with the same outline, one
   grid step after "n / most", until it is used up or over.
+  What a friend's skill gave the player (#480) stands under the bar in
+  gold: "Fast 3" and "Hidden 2" with the seconds left, "Caught 2" with
+  the shots kept.
 - **The dodge,** in fighting mode: the last slot of the fighting bar row.
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at
@@ -605,8 +610,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   - **"Nice moves!":** every 3 clean dodges in a row (being hit or
     downed ends the row; only a clean dodge adds to it), a panel 40 high with a 1 px gold edge and 24 px gold words,
     centred 112 px above the counter: 120 ms in, 1200 ms, 200 ms out.
-- **Debug text** (the keys, the frame rate, the gear set and whose land
-  this is) is hidden at the start. F3 shows and hides it. While it is
+- **Debug text** (the keys, the frame rate, the gear set, whose land
+  this is, and where you stand as a quest file says it) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
   thin dark outline. The design asked for 40%, which could not be read
   over sand. A message about the land loading always shows.
@@ -866,7 +871,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     lands, a soft cream puff, three gold stars that hop out and a thin
     ring. Where they fall is the same in every game (from the Spot's ID).
     It reads apart from Burning Ground: light from above, not fire from
-    the ground. A Sticky Rain patch (Spot.Patch) has none.
+    the ground. A bare circle (Spot.Patch) has none.
   - While the player draws, the bow bends and its string goes to
     the drawing hand, with the arrow on it, in both views and on every
     archer (#478; `docs/animation.md`, "The bow's string"). They are the
@@ -1506,7 +1511,7 @@ in `cmd/internal/ui/menu.go`.
   Exit, in danger colours, 16 more below. **Esc is for system options
   only** (owner decision, 20 December 2026, #337): Statistics (the old
   Progress pane), the Codex, Achievements and Challenges are in the Game
-  Guide (Tab), and the keeper's level, gear and perks are in Character
+  Guide (Tab), and the keeper's level, gear and Twists are in Character
   (P), Inventory (I) and Talents & Abilities (K). During a Sparring
   run a fourth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring").
@@ -1597,63 +1602,72 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
 - **Level-up banners:** a panel at the top middle, gold edge and words,
   for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
   [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
-  a second line in cream (#338): "Pick a perk! Press K" when the level
-  opens a perk, "Pick your mastery! Press K" at the mastery level, and
+  a second line in cream (#338): "Pick a Twist! Press K" when the level
+  opens a Twist (#477), "Pick your mastery! Press K" at the mastery level
+  (neither while all its choices are still to be built), and
   "New skill: Piercing Arrow!" at a skill level (2, 4, 6, 8) whose skill
   went on the fighting bar, "New skill: Meteor! Press K to put it on
   your bar" when the bar was full, and "New skill: Coming soon!" for a
   skill not built yet (#371). Since #367
   every level's second line starts with what it gives: "+8 Health · +1%
-  Damage" for the keeper, "+6% Damage · Pick a perk! Press K" for a
+  Damage" for the keeper, "+6% Damage · Pick a Twist! Press K" for a
   weapon (the numbers are progress.json's `level_power`). The weapon icons are the menu's: sword, target (Bow), flame
-  (Fire Staff), friends (Ember Censer). With Reduced motion they do not
+  (Fire Staff), friends (Ember Censer), a bag with a leaf (Herb Satchel, #468). With Reduced motion they do not
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
-  Progress): "Change perks and your bar any time outside a fight" at the
-  right of the header, or why not, as Weapons says it ("Not inside a
-  dungeon!", "Not while fighting!"), with Pick, Swap and "Put on bar"
-  dimmed. A keeper changes a
-  chosen perk to the other choice at its level, and picks the mastery
-  again, where weapons change (see "In a fight" below and
-  docs/design.md); the server checks it too. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
+  Progress): "Change Twists for free at a hearth" at the
+  right of the header, or why nothing changes now, as Weapons says it
+  ("Not inside a dungeon!", "Not while fighting!"), with "Put on bar"
+  dimmed. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
-  a gold "Pick one!" pill while a perk or the mastery waits; a click
+  a gold "Pick one!" pill while a Twist or the mastery waits; a click
   shows that weapon at the right (the one in hand at first). ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
-  or a "Put on bar" button; a click on it shows four small slot buttons
+  or a "Put on bar" button (a skill with a Twist on has a gold star and
+  the Twist's name in place of its line); a click on it shows four small slot buttons
   1 to 4 in its place, and a click on one puts the skill in that slot,
   in place of what was there (PickLoadout). A locked skill is a dashed
   tile with a padlock, its name and line dim, and "Reach Level 6". A
   skill level whose skill is not built yet stays a dashed tile with a
-  padlock, "Lv 2 Skill" and "Coming soon!". PERKS ("Pick one at each perk level"; "1 perk ready to
-  pick!" in gold while one waits): a row for each perk level, its "Level
-  n" chip (gold while a pick waits there) and its two choices, each its
-  name and "— line". The picked one has a gold edge, a star and a
-  "Chosen" pill; the other has Swap, or both have Pick (Positive while
-  the pick waits). Before the weapon reaches the level, a choice is dim
-  with a padlock and "Reach Level 7". The last row is the mastery, level
-  10, "Mastery · Sticky Rain", "Choose one skill to master!" when it is
-  due. Picks go to the server (PickPerk, PickMastery); its Progress
-  changes the menu. `-screenshot … -menu talents` takes a picture with a
-  sample keeper.
-- **Perks offered again** (#338): levels 7 and 9 offer the level 3 and 5
-  pairs again until design gives them their own, and a perk picked twice
-  counts twice. Their cards show the rank on the name, "Swift Arrows
-  II", and their own line, "Your arrows fly even faster!" (`rankLines`
-  in `levels.go`, for all four weapons). When the same perk is picked at
-  both levels, the card shows the total in gold before its right end:
-  "Now +30%".
+  padlock, "Lv 2 Skill" and "Coming soon!". Under them, TWISTS.
+  `-screenshot … -menu talents` takes a picture with a sample keeper.
+- **TWISTS** (#477, `twistpane.go`; "Each one changes what a skill does";
+  "1 Twist ready to pick!" in gold while one waits): a row for each of
+  levels 3, 5, 7 and 9 and the mastery at 10. A row has its "Level n"
+  chip (gold while a pick waits), the skill's picture (left out where the
+  row is lower than its 48 pixels) and name, then what is picked, and a
+  button that opens the choice screen:
+  - picked: a gold edge, a star, the Twist's name and line, an "On" pill,
+    and Change. The star and the word say it without the colour;
+  - waiting: "Parting Gift or Eagle Hop?" and Choose! (Positive);
+  - above the weapon's level: dim, a padlock, both names, "Reach Level 7"
+    and Look;
+  - open with nothing built yet: dim, "Coming soon!" and Look.
+- **The choice screen** (#477): "LEVEL 3 TWIST" (or "LEVEL 10 MASTERY"),
+  "Bow · Rain of Arrows", and at the right "Choose one! You can't pick
+  wrong.", or where a change is made ("Change it for free at any hearth").
+  Under it Back, and "Now:" with what the skill does without. Two cards
+  side by side (`twistCards`; a mastery has one to six), each a picture,
+  the Twist's name, one short sentence (at most 60 letters, checked in the
+  data) and "Pick Downpour" (Positive). The one that is on has a gold edge,
+  a star by its name and "On" in place of the button. A dimmed button says
+  why: "Change it at a hearth", "Reach Level 7", "Coming soon!", or the
+  fight. Esc goes back to Talents & Abilities; K closes. A pick goes to the
+  server (PickTwist), and its Progress turns the card on. The pictures are
+  panels of the combat storyboards, cut by `tools/twist_pictures.py` and
+  loaded as they first show. `-menu twist`, `twistchange` and `mastery`
+  take its pictures.
 - **What levels give** (#338), said plainly: the Abilities header says
-  when new skills come, the foot when perks come, Character's header
+  when new skills come, the foot when Twists come, Character's header
   says what the Keeper Level gives in all (#367): "Gives +24 Health · +3%
   Damage" at level 4, "Level up for more Health and Damage!" at level 1.
   Equipped Weapon says what the weapon's level gives in all, "+30%
-  Damage · Perks and skills: Press K" at level 6, or "Brings damage,
-  perks and skills. Press K" at level 1.
+  Damage · Twists and skills: Press K" at level 6, or "Brings damage,
+  Twists and skills. Press K" at level 1.
 - **Not built:** the skills of levels 2, 4, 6 and 8 themselves ("Coming
   soon!").
 
@@ -1715,28 +1729,44 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   WEAPON (what its level gives at the right, see "What levels give"): a gold-edged card with
   its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
-  Weapons; under it "All 4 starter weapons are yours. Switch any time
-  outside a fight." ACTIVE PERKS (the weapon's name at the right): a
-  gold-edged card with a star for each perk and the mastery picked, two
+  Weapons; under it "Switch any time outside a fight. Quests give you
+  new weapons!". With bare hands the box says "No weapon yet" with **Get a
+  weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a
+  gold-edged card with a star for each Twist and the mastery picked, two
   across with their lines; where they do not all fit (a 1024 by 600
-  window), three across with their names only. Or "No perks yet. Reach
+  window), three across with their names only. Or "No Twists yet. Reach
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
-  while fighting!" (a Sparring run). Four cards, two by two, one per
-  starter weapon: its name in the gold title face and its tag in a chip
-  ("Guard & Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid
-  Range", "Ranged Wave & Heal"), "Weapon Level n" with a gold bar and its
-  XP, its two skills in tiles (picture, name, [LMB] or [1]), and **Hold
-  it** (Positive). The one in hand has a 2 px gold edge, an "In Hand"
-  pill and "Holding" (gold outline) in place of the button. Hold it asks
-  the server (SetWeapon); its Progress puts it in hand, and the best
-  weapon of that family in the pack is held. Foot: "Every Keeper starts
-  with all 4 weapons · Level each one up to unlock perks!". A skill's
+  while fighting!" (a Sparring run). At the left, YOUR WEAPONS ("4 of 16
+  found"): a row for each family and a cell for each of its four types,
+  built or planned (#466). A type the keeper has shows its shape in gold
+  with "Lv 6" or "In hand"; one they have not is **the same shape, dark**,
+  with a padlock (`weaponShapes`: thick strokes, no letters, so it reads at
+  any size). A click chooses a cell (gold edge). At the right, the type
+  chosen: its shape, its name in the gold title face, its tag ("Guard &
+  Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid Range", "Ranged
+  Wave & Heal"), "Weapon Level n" with a gold bar and its XP, its two skills
+  in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
+  "Holding" (gold outline) for the one in hand. A locked one has "Not yours
+  yet" and "Quest: " with the name of the quest that gives it, or "Its quest
+  is still to come!". Its name is not told: finding it is the quest's. Hold
+  it asks the server (SetWeapon); its Progress puts it in hand, and the best
+  weapon of that type in the pack is held. Foot: "U / ESC Close · Quests give
+  you new weapons · Level each one up on its own!".
+  **With bare hands** a gold box over both says "You need a weapon first. Pip
+  has one for you!" with **Show me!** (Primary; takes the first quest that
+  gives a weapon) and **I know all this!** (the four basic weapons at once).
+  While no quest gives a weapon only the second is there. A dungeon or
+  Sparring start with bare hands opens this menu; a friend's bare hands say
+  "Bo needs a weapon first! Pip has one.". On **Your Party** such a keeper sees
+  "One short lesson with Pip, and you are ready." and **Learn it!** where
+  Start is: the lesson of the first basic weapon nobody in the party holds. `-menu weapons-bare` and `-menu
+  weapons-locked` take pictures. A skill's
   picture is the action bar's (`iconArt`): every skill of the four
   starter weapons has one since #371 S5. A skill of a data folder's
   weapon with no picture shows an empty square (#341).
-- **In a fight** (for weapons, perks and gear): a Sparring run or a
+- **In a fight** (for weapons, Twists and gear): a Sparring run or a
   dungeon run, being down, or a blow under way (`Server.mayPick`).
   Holding the weapon out in fighting mode is not a fight, so weapons
   change anywhere else: on Your Land, in the training grounds and in the
@@ -1763,6 +1793,25 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
+- **Keepsakes** (`charms.go`, #466; the data is in
+  [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
+  does in place of what it gives. Break Down does not list them. A charm that
+  is used has a button over the HUD strip, "Hum  [O]", gold, and dim
+  while it waits; O or a click uses it. All keepers near see the same:
+  - *Flowers* grow every 0.7 blocks, left and right of the way, in four
+    colours, and shrink away after 6 s. Not in water or in the air.
+  - *Ghost*: a sheet over the body with two eyes that are not quite level;
+    the feet and the hands show. It wobbles; still with Reduced motion.
+  - *Night-Light*: a warm light 16 blocks far, from dusk to dawn and in a
+    dungeon. It is a `glow.Light` with `Lamp` set, so it lights the dark,
+    which a hit's flash does not. A hit's flash comes first: four lights fit.
+  - *Hum*: the keeper sways, and animals within 16 blocks turn to them and
+    sit until it ends, and are not frightened (`internal/wildlife/listen.go`).
+    Butterflies, fish and birds in the air go on.
+  - *Warmth*: six small embers circle its wearer.
+  - *Mark*: a gold arrow of blocks, a ring and a column of light at the
+    place, for the party.
+  `-menu charm-lullaby` (any id) takes a picture of a friend with one.
 - **The bar beside the action bar** (`microBoxes`): five 44 square
   buttons, 6 apart, on a dark panel: Character [P] (a keeper), Weapons
   [U] (a sword), Inventory [I] (a pouch), Talents [K] (a star) and Guide
@@ -1781,7 +1830,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   menu has under the pointer (`hudPress`).
 - **Gold dots** (`drawDueDot`): a gold dot with a soft glow at a
   button's top left that pulses slowly (never flashes; still with
-  Reduced motion) on Talents while a perk or a mastery of any weapon
+  Reduced motion) on Talents while a Twist or a mastery of any weapon
   waits to be picked, and on Inventory after gear is found (a Found with
   a piece) until Inventory is opened.
 - **The HUD strip** (`stripAt`, 40 high): a dark panel with a gold "Lv 4
@@ -2044,12 +2093,13 @@ and `travel.go`.
 - **Layout:** the Codex's frame: a solid panel up to 1100 by 640
   (`codexWide`, `codexTall`), centred, over the scrim. The header has the
   title GAME GUIDE (gold title face) and a Close button. The list at the
-  left uses the Codex's rows (`codexRow`): What should I do? (flag), Your
+  left uses the Codex's rows (`codexRow`): What should I do? (flag), Quests
+  (map, #464), Your
   land, Training grounds, Sparring, Your workshop, Blueprints (book), My
   Blocks (hexagon), Creature Workshop (friends), Dungeons (door), and,
   since #337, Statistics (chart), Codex (book), Achievements (trophy) and
-  Challenges (flag), each with an icon. The rows are 40 high, 4 apart,
-  and shorter where the window is short, so the thirteen rows fit a 1024
+  Challenges (flag), each with an icon. The rows are 40 high, 3 apart,
+  and shorter where the window is short, so the fourteen rows fit a 1024
   by 600 window (`guideRowH`). The row for where
   the player is has the note "Here" (Dungeons in a dungeon); Creature
   Workshop has "Soon" (#296: its row comes before it is made). The
@@ -2135,6 +2185,108 @@ and `travel.go`.
 - `-screenshot … -menu guide` (with `-demo` to show the HUD) takes a
   picture. `-workshop -demo` shows the Guide at Your workshop with its
   blueprint panel.
+
+### Quests
+
+The screens of the quests (#464). What a quest is, and what the server says
+of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
+
+- **Pip wakes** (`quest_first.go`, #467) for a keeper with no weapon and no
+  quest who stands by their hearth, once: a hello with two answers, two more
+  bubbles, then **the four lessons**: Pip's face and "You need something to
+  hold. Which lesson first?" over four large pictures (a click, or 1 to 4),
+  each with the weapon's name and the quest's, and **I know all this!**
+  (Quiet, or 5) under them. After 25 s Pip says "Pick any picture.", and after
+  50 s the first one glows. Skip goes past the words to the pictures, and Esc
+  leaves those; Tab by Pip brings them again. A keeper from before the
+  lessons, who has weapons and no quest, gets another hello once on this
+  computer (`seen_pip` in the settings) and the same pictures. Esc there means
+  not now: only the star is left until the next game.
+- **A quest that waits** (`quest_ready.go`): while a keeper is on no quest and
+  one is ready, its giver has the gold star, on the small map too, with the
+  trail to them, and the objective's place has a soft line with a plain edge:
+  "Pip has a lesson for you.", or "Pip needs your help." after the lessons.
+  It is not there for a quest put aside, nor for lessons a keeper knows.
+- **The objective line** is at the top left while a quest is followed, one
+  and never more: the step's picture, its words (8 at most) and its count,
+  "1 / 3", when there is more than one to count. When a step is done the
+  words turn green, a tick lands on the picture and a small light bursts
+  from it, for a moment, before the next objective. The Bounties panel and the party move
+  down for it (`questLineRoom`). It stays under a talk.
+- **The mark** is a gold pin over the place, with the step's picture and how
+  far it is. With the place out of the view the pin waits at the edge of the
+  screen and points to it. The small map has a gold star. A mark is never
+  shown on a wall the place is behind: then the pin is on the way to it, at
+  the next stair or door, with the picture of feet, and a **trail** of 26
+  gold embers lies on the ground along the way. The way is found over the
+  blocks a keeper can walk, a few of them a frame (`quest_path.go`). Into the
+  Keep it goes by the foot of the road and the front door (`quest_way.go`), so
+  it leads there from every keeper's land. Where no way is found there are no
+  lights: only the pin over the place. The pin is over the head of the one
+  the step is about.
+- **Things** of a step are made of pieces and stand in the world, with a light
+  over the ones wanted now ([How a thing looks](quests.md#how-a-thing-looks)).
+  One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over
+  their head, and in first person it is "In your hands", with its picture and
+  name, beside the objective (`quest_hand.go`).
+- **Tab** beside a thing or a person of the quest does what the prompt says:
+  "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
+  "Help The Cook" for one who has a quest that is ready ("Wake" while they
+  sleep). It goes before the hearth and the Guide there. What is carried needs
+  no key: beside its place it is there.
+- **A talk** is a panel at the foot of the screen: the face of the one who
+  talks, drawn from their figure, their name, and one line of words at a
+  time. Next (Enter), "Tell me more" (M) when there is more to
+  tell, Skip (Esc), and up to six answers, each a big button with its number
+  key. The mouse is free while it is open, and the next click after it is not
+  a blow. Everyone reads at their own speed: nobody else waits. A talk that
+  opens in a fight waits until the fight is over.
+- **Small talk** and hints (nudge, show) are a small caption with a face over
+  the action bar. It takes no key and goes by itself.
+- **The quest book** is the row Quests of the Game Guide, with three pages.
+  Left and Right turn them, Up and Down choose, Enter does the button, Esc
+  goes back to the Guide.
+  - *Quests:* the quests by chapter. Each is Done (tick), Following or Started
+    (arrow), Ready (star) or Not yet (lock): a shape and a word, not only a
+    colour. The chosen one says who it is for, what to do now, how many steps
+    are done and what it gives; one that is not yet open says plainly what is
+    missing, for example: First do "The Sleepy Garden". Start and Follow are its
+    button. One quest is followed.
+  - *The story so far:* the Memories in the order of the story, two beside
+    each other, each with the face of who told it. One that is not found is a
+    question mark.
+  - *The Great Hall:* a seat and a brazier for each giant. The seat has their
+    face when they are home, and the flame grows with their Memories.
+- **"Quest done!"** comes when the talk is over and nobody fights: the
+  weapon, or a picture of what was given, turns slowly in a light, with its name and
+  what it does, the XP and Ember Essence, the new Memories, and who came to
+  the Great Hall. "Hooray!" (Enter) closes it. The first talk of the quest
+  it leads on to waits for that.
+- **The party banner** (`quest_banner.go`), from lesson 5, stands by the
+  keeper's own hearth from then on. A small one hangs over the party's cards,
+  with a sign for each job: shield, arrow, flame and plus. Those whose weapon
+  somebody in the party holds are bright.
+- **The Old Keeper arrives** at the end of lesson 5 (`quest_arrive.go`): warm
+  light comes up and he stands behind the wall of the ground, 34 blocks back,
+  so that his face shows over it. He is talked to at the lantern. It stands in
+  for #485.
+- **The Gardener comes to the table** at the end of The Very Polite Weeds: the
+  gold mark is on the empty place, the Gardener rises there in the same light
+  and then sits down.
+  The three candles of the script are not built.
+- **The Great Hall in the world** fills up: each giant a keeper helped sits
+  there from then on, with a brazier whose flame grows with their Memories.
+  It is each keeper's own hall: a friend sees theirs. The seats are found in
+  the hall's floor, so no giant is in a wall or in another
+  (`quest_hall.go`).
+- **Reduced motion:** nothing turns, bobs or talks with its mouth, and the
+  burst is a glow.
+- Pictures: `-screenshot … -menu quests`, `story` or `greathall`, and
+  `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
+  `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
+  `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
+  `carried` or `pin`. They use quests made for the pictures
+  (`quest_demo.go`), not the game's.
 
 ### Dungeons
 
@@ -2293,8 +2445,8 @@ never "wipe".
   arena, where the boss starts again). The server takes the keepers home
   after 120 s.
 - **Pictures:** `-menu party` (three keepers and a friend invited),
-  `party-family` (two melee weapons refused) and `party-invited` (a
-  friend's party asking to join); `-dungeon glasshouse -dungeon-screen
+  `party-family` (two melee weapons refused), `party-invited` (a
+  friend's party asking to join) and `party-lesson` (no weapon yet); `-dungeon glasshouse -dungeon-screen
   party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
   elementals_garden -dungeon-screen fell` for the garden's words.
 - **Not built:** a list of the keepers on the server to invite one by
@@ -2375,8 +2527,10 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
   Esc and Back go back one level: a page to where it was opened from,
   then search text is cleared, then the Game Guide's Codex page (#337).
   The pointer clicks anything.
-- `-screenshot … -menu codex`, `entry`, `locked` or `search` takes a
-  picture.
+- A weapon's page has TWISTS (#482): a row for each skill they change, with
+  each one's name in gold and its sentence.
+- `-screenshot … -menu codex`, `entry`, `entry-fire_staff`,
+  `entry-ember_censer`, `locked` or `search` takes a picture.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
   (no weapon has levels), saving what was found (it lasts one game; see
   docs/codex.md), and gamepad keys.
@@ -2852,7 +3006,7 @@ only an example. A session must not build these parts from a picture:
 |---|---|---|
 | A class and a title: "Emberwarden", "Stoneguard" | There are no classes. The weapon is the role | No class anywhere. Show the player's name and level, and the weapon held |
 | Skills in Combat, Nature, Arcane, Crafting and Survival, bought with skill points | Skills belong to a weapon type. Using the weapon levels it; levels unlock skills. Six skills for a weapon type, four in use | Skills grouped by weapon family and weapon type. No skill points |
-| "Respec all" for 10,000 coins | A player picks four of six skills freely, outside combat. Perks at levels 3, 5, 7 and 9 are picked from two | No cost to change skills. Whether a perk can be picked again is not decided |
+| "Respec all" for 10,000 coins | A player picks four of six skills freely, outside combat. Twists at levels 3, 5, 7 and 9 are picked from two | No cost to change skills, or a Twist at a hearth (#477) |
 | Ranks on a skill ("Rank 2 / 3") | A weapon type has levels, and a mastery at level 10 makes one skill stronger | Show the weapon's level, and mark the mastered skill |
 | Level 24, level 12 | Levels are capped at 10 for now | The real level |
 | Gold coins, and a coin total | **There is no coin.** The currency is ember essence | An ember essence total |

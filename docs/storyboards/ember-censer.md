@@ -1,6 +1,6 @@
 # Ember Censer
 
-**Skills, their poses (#478) and their effects (#479) built; the Twists and mastery here are proposed.** Family: Support. From: Pip.
+**Skills, their poses (#478), their effects (#479), Twists and mastery (#482) built ([the numbers and looks as they are](../skills.md#the-fire-staff-and-the-ember-censer-482)).** Family: Support. From: Pip.
 
 A warm lantern that looks after people. It swings, whirls, is hugged, is blown on and is set down. Its smoke draws curling ribbons, and the ribbon always goes to whoever is being helped. Each skill has a body of its own: **swing, whirl, hug, open arms, blow, set down**.
 

@@ -1,0 +1,255 @@
+package quest
+
+import (
+	"fmt"
+	"io/fs"
+	"path"
+	"strings"
+)
+
+// ScenesDir is where the set pieces are, in Dir: one file for each.
+const ScenesDir = "scenes"
+
+// Limits of a set piece: it is made anew for each party that goes in.
+const (
+	MaxSceneSide   = 160 // blocks across
+	MaxSceneHeight = 96
+	maxBoxes       = 400
+)
+
+// Stage is a set piece's file (#462): the world a scene step, or a step with
+// in, takes place in. It is a copy of a box of the world that is there, or
+// empty, with boxes of blocks laid over it. A quest's own things are in the
+// quest's file, with places in "scene".
+type Stage struct {
+	Version int    `json:"$schema_version"`
+	Note    string `json:"note,omitempty"`
+	ID      string `json:"id"`
+	// Copy is the part of the world it starts as; none is an empty one of
+	// Size.
+	Copy *StageCopy `json:"copy,omitempty"`
+	// Size is how big it is, in blocks. With a copy it is the copy's size.
+	Size [3]int `json:"size"`
+	// Boxes are laid over it, one after the other. "air" takes blocks away.
+	Boxes []StageBox `json:"boxes,omitempty"`
+	// Start is where keepers come in.
+	Start StageSpot `json:"start"`
+	// Cast are those who are in it, besides the ones a step moves.
+	Cast []StageCast `json:"cast,omitempty"`
+	// Foes are where its foes come up, in turn. None is a ring round the
+	// middle.
+	Foes [][3]float64 `json:"foes,omitempty"`
+	// Seconds is how long a scene step with no foes plays: 0 is over as the
+	// keeper is in, for a step whose talk is all there is.
+	Seconds float64 `json:"seconds,omitempty"`
+}
+
+// StageCopy is a box of a world: From is its lowest corner, in the
+// coordinates of a Place in "keep" or "grounds".
+type StageCopy struct {
+	Of   string `json:"of"`
+	From [3]int `json:"from"`
+}
+
+// StageBox fills From to To, both in it, with a block by its name.
+type StageBox struct {
+	Block string `json:"block"`
+	From  [3]int `json:"from"`
+	To    [3]int `json:"to"`
+}
+
+// StageSpot is a point and a way to look, in degrees.
+type StageSpot struct {
+	At  [3]float64 `json:"at"`
+	Yaw float64    `json:"yaw"`
+}
+
+// StageCast is where one of the cast is.
+type StageCast struct {
+	Who string     `json:"who"`
+	At  [3]float64 `json:"at"`
+	Yaw float64    `json:"yaw"`
+	// After is how many seconds a keeper is in it before this one comes; 0
+	// is there from the start.
+	After float64 `json:"after,omitempty"`
+}
+
+// ComeStandFor is how long delayed seated cast stay on their feet after
+// arriving. The server uses it to give everybody in a shared scene the same
+// posture, and the game uses it for the arrival animation.
+const ComeStandFor = 3.2
+
+// Comes gives the first of the cast who comes to a set piece while a keeper
+// is in it, or false.
+func (s *Stage) Comes() (StageCast, bool) {
+	for _, c := range s.Cast {
+		if c.After > 0 {
+			return c, true
+		}
+	}
+	return StageCast{}, false
+}
+
+// ReadStage reads a set piece's file. name is the file's name, for messages:
+// its id must be the file's.
+func ReadStage(name string, b []byte) (*Stage, error) {
+	s := new(Stage)
+	err := decode(b, s)
+	if err == nil {
+		err = s.check()
+	}
+	if want := strings.TrimSuffix(path.Base(name), ".json"); err == nil && s.ID != want {
+		err = fmt.Errorf("id %q is not the file's name", s.ID)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	return s, nil
+}
+
+func (s *Stage) check() error {
+	f := &faults{}
+	f.id("id", s.ID)
+	f.count("size[1]", s.Size[0], 4, MaxSceneSide)
+	f.count("size[2]", s.Size[1], 4, MaxSceneHeight)
+	f.count("size[3]", s.Size[2], 4, MaxSceneSide)
+	if s.Copy != nil && s.Copy.Of != InKeep && s.Copy.Of != InGrounds {
+		f.bad("copy.of", "%q is not keep or grounds", s.Copy.Of)
+	}
+	if s.Copy != nil {
+		for i, v := range s.Copy.From {
+			f.count(fmt.Sprintf("copy.from[%d]", i+1), v, -4096, 4096)
+		}
+	}
+	f.count("boxes", len(s.Boxes), 0, maxBoxes)
+	for i, b := range s.Boxes {
+		at := fmt.Sprintf("boxes[%d]", i+1)
+		f.id(at+".block", b.Block)
+		for k := range 3 {
+			f.count(fmt.Sprintf("%s.from[%d]", at, k+1), b.From[k], 0, s.Size[k]-1)
+			f.count(fmt.Sprintf("%s.to[%d]", at, k+1), b.To[k], b.From[k], s.Size[k]-1)
+		}
+	}
+	in := func(at string, p [3]float64) {
+		if !s.Holds(p) {
+			f.bad(at, "%v is outside the scene", p)
+		}
+	}
+	turn := func(at string, yaw float64) {
+		if !(yaw >= -360 && yaw <= 360) {
+			f.bad(at, "%v is not from -360 to 360 degrees", yaw)
+		}
+	}
+	in("start.at", s.Start.At)
+	turn("start.yaw", s.Start.Yaw)
+	f.count("cast", len(s.Cast), 0, MaxMet)
+	seen := map[string]bool{}
+	for i, c := range s.Cast {
+		at := fmt.Sprintf("cast[%d]", i+1)
+		f.id(at+".who", c.Who)
+		if seen[c.Who] {
+			f.bad(at, "%q is there twice", c.Who)
+		}
+		seen[c.Who] = true
+		in(at+".at", c.At)
+		turn(at+".yaw", c.Yaw)
+		if !(c.After >= 0 && c.After <= 60) {
+			f.bad(at+".after", "%v is not from 0 to 60", c.After)
+		}
+	}
+	f.count("foes", len(s.Foes), 0, 64)
+	for i, p := range s.Foes {
+		in(fmt.Sprintf("foes[%d]", i+1), p)
+	}
+	if !(s.Seconds >= 0 && s.Seconds <= 120) {
+		f.bad("seconds", "%v is not from 0 to 120", s.Seconds)
+	}
+	return f.err
+}
+
+// Stage gives a set piece by its id, or nil.
+func (b *Book) Stage(id string) *Stage {
+	for _, s := range b.Stages {
+		if s.ID == id {
+			return s
+		}
+	}
+	return nil
+}
+
+// loadStages reads the set pieces of a folder.
+func loadStages(files fs.FS, dir string) (out []*Stage, errs []error) {
+	names, err := fs.Glob(files, path.Join(dir, ScenesDir, "*.json"))
+	if err != nil {
+		return nil, []error{err}
+	}
+	for _, name := range names {
+		b, err := fs.ReadFile(files, name)
+		if err == nil {
+			var s *Stage
+			if s, err = ReadStage(name, b); err == nil {
+				out = append(out, s)
+				continue
+			}
+		}
+		errs = append(errs, err)
+	}
+	return out, errs
+}
+
+// Plain is the set piece in place of one that has no file: a floor, a wall
+// round it, and room to do a step. A quest must never stop for a file that
+// is not there. CheckStages, and a test, stop it from reaching a player.
+func Plain(id string) *Stage {
+	const side, wall = 40, 6
+	return &Stage{Version: version, ID: id, Size: [3]int{side, 24, side}, Boxes: []StageBox{
+		{Block: "stone", To: [3]int{side - 1, wall, side - 1}},
+		{Block: "air", From: [3]int{1, 1, 1}, To: [3]int{side - 2, wall, side - 2}},
+	}, Start: StageSpot{At: [3]float64{side / 2, 1, side - 6}}}
+}
+
+// CheckStages checks the set pieces against the cast and the quests: each
+// that a quest names has its file, and a step with a set piece has all its
+// places in it, as nobody can carry a thing from one world to another.
+func (b *Book) CheckStages(dir string) (errs []error) {
+	for _, s := range b.Stages {
+		for _, c := range s.Cast {
+			if _, ok := b.Cast.Member(c.Who); !ok {
+				errs = append(errs, fmt.Errorf("%s/%s/%s.json: %q is not in the cast", dir, ScenesDir, s.ID, c.Who))
+			}
+		}
+	}
+	for _, q := range b.Quests {
+		for i := range q.Steps {
+			bad := func(f string, a ...any) {
+				errs = append(errs, fmt.Errorf("%s/%s.json: steps[%d]: %s", dir, q.ID, i+1, fmt.Sprintf(f, a...)))
+			}
+			id := q.SceneOf(i)
+			stage := b.Stage(id)
+			if id != "" && stage == nil {
+				bad("there is no scene %s/%s.json", ScenesDir, id)
+			}
+			q.stepPlaces(&q.Steps[i], func(p Place) {
+				switch {
+				case p.In == InScene && id == "":
+					bad("a place is in a scene, and no step has one")
+				case p.In != InScene && p.Near == "" && id != "":
+					bad("a place is in %q, and the step is in the scene %s", p.In, id)
+				case p.In == InScene && stage != nil && !stage.Holds(*p.At):
+					bad("%v is outside the scene %s", *p.At, id)
+				}
+			})
+		}
+	}
+	return errs
+}
+
+// Holds says whether a point is in the set piece.
+func (s *Stage) Holds(p [3]float64) bool {
+	for k, v := range p {
+		if !(v >= 0 && v <= float64(s.Size[k])) {
+			return false
+		}
+	}
+	return true
+}

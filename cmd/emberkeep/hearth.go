@@ -59,7 +59,7 @@ func (g *game) openHearth() {
 	// An Upgrade Hearth answer can arrive after the keeper backed out of
 	// the Hearth. Keep its one-shot completion screen for the next open.
 	season := g.guide.hearth.season
-	g.guide.hearth = hearthView{open: true, slot: gear.Head, line: gear.LineOf(g.inHand()), season: season}
+	g.guide.hearth = hearthView{open: true, slot: gear.Head, line: min(gear.LineOf(max(0, g.inHand())), gear.Support), season: season}
 	g.gear.said = ""
 }
 
@@ -96,11 +96,12 @@ func haveWords(t *gear.Tuning, k gear.Kit, c gear.Cost) string {
 }
 
 // upgradable gives the pieces that can be made uncommon: common pieces of
-// a family's line, worn or not.
-func upgradable(k gear.Kit) []gear.Piece {
+// a family's line, and keepsakes a new tier has better numbers for (#466),
+// worn or not.
+func upgradable(t *gear.Tuning, k gear.Kit) []gear.Piece {
 	var out []gear.Piece
 	for _, p := range k.Pieces {
-		if p.Quality == gear.Common && p.Line != gear.Cloth {
+		if p.Quality == gear.Common && p.Line != gear.Cloth || t.Renewable(p) {
 			out = append(out, p)
 		}
 	}
@@ -261,8 +262,12 @@ func (s *scene) drawCraft(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	k.Label(x, cy+18, haveWords(t, kit, t.Craft.Common), ui.Small, ui.Plain, ui.TextDim)
 	cy += 44
 	can := why == "" && kit.Payable(t.Craft.Common) && len(kit.Pack()) < t.PackSize
+	if lockedMake(g.progress.Character, v.slot, v.line) {
+		can = false
+		k.Label(x+212, cy+(ui.ButtonHeight-float32(ui.Small))/2, lockedMakeWords, ui.Small, ui.Strong, ui.Text)
+	}
 	if k.Button(ui.Rect{X: x, Y: cy, W: 200, H: ui.ButtonHeight}, "Make it!", ui.Primary, can) {
-		g.tell(proto.Craft{Slot: v.slot, Line: v.line})
+		g.tell(proto.Craft{Slot: v.slot, Line: v.line, Weapon: max(0, madeType(g.progress.Character, v.line))})
 	}
 
 	// Upgrade to uncommon.
@@ -270,7 +275,7 @@ func (s *scene) drawCraft(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	k.Label(ux, y, "Upgrade to Uncommon", ui.Heading, ui.Display, ui.Gold)
 	k.Label(ux, y+32, "Pick a common piece to upgrade.", ui.Small, ui.Plain, ui.TextDim)
 	uy := y + 56
-	pieces := upgradable(kit)
+	pieces := upgradable(t, kit)
 	listBottom := bottom - ui.ButtonHeight - 52
 	sel := s.pieceList(pieces, t, &v.sel, &v.page, ux, uy, half, listBottom)
 	k.Label(ux, listBottom+6, costWords(t, t.Craft.Uncommon), ui.Small, ui.Strong, ui.Text)
@@ -333,10 +338,12 @@ func (s *scene) drawForge(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide floa
 	s.drawNamed(x, cy, "", t, gear.Piece{Slot: v.slot, Quality: gear.EmberForged, Line: v.line}, ui.Body, ui.Strong)
 	bx := x + half + 32
 	why := g.gearWhy()
-	if k.Button(ui.Rect{X: bx, Y: y + 20, W: 220, H: ui.ButtonHeight}, "Forge it!", ui.Primary, why == "" && ready && len(kit.Pack()) < t.PackSize) {
-		g.tell(proto.Forge{Slot: v.slot, Line: v.line})
+	if k.Button(ui.Rect{X: bx, Y: y + 20, W: 220, H: ui.ButtonHeight}, "Forge it!", ui.Primary, why == "" && ready && !lockedMake(g.progress.Character, v.slot, v.line) && len(kit.Pack()) < t.PackSize) {
+		g.tell(proto.Forge{Slot: v.slot, Line: v.line, Weapon: max(0, madeType(g.progress.Character, v.line))})
 	}
-	if need := needFragments(t, kit.Fragments); need != "" {
+	if lockedMake(g.progress.Character, v.slot, v.line) {
+		k.Label(bx, y+20+ui.ButtonHeight+8, lockedMakeWords, ui.Body, ui.Strong, ui.Text)
+	} else if need := needFragments(t, kit.Fragments); need != "" {
 		k.Label(bx, y+20+ui.ButtonHeight+8, need, ui.Body, ui.Strong, ui.Text)
 	}
 }
@@ -396,7 +403,7 @@ func (s *scene) drawBreak(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	v := &g.guide.hearth
 	half := (wide - 32) / 2
 	before := v.sel
-	if !s.pieceList(kit.Pack(), t, &v.sel, &v.page, x, y, half, bottom) {
+	if !s.pieceList(breakable(kit), t, &v.sel, &v.page, x, y, half, bottom) {
 		return
 	}
 	if v.sel != before {

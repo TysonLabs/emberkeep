@@ -1,7 +1,10 @@
 package main
 
 import (
+	"slices"
+
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -22,6 +25,8 @@ type menusSeen struct {
 	slot   int
 	refuse refusal
 	slid   float64
+	bubble string
+	leads  []string // where the answers of the talk on the screen go
 }
 
 // menuPage is what page is open, in all the menus together.
@@ -33,6 +38,7 @@ type menuPage struct {
 	rpg       rpgPane
 	library   libTab
 	spar      sparModal
+	quest     talkSeen
 }
 
 func menusNow(g *game, sc *scene) menusSeen {
@@ -41,9 +47,10 @@ func menusNow(g *game, sc *scene) menusSeen {
 		row: [2]int{g.menu.row, g.menu.set.row},
 		page: menuPage{
 			pane: g.menu.pane, set: g.menu.set.page, guide: g.guide.entry, board: g.guide.board, party: g.guide.party,
-			rpg: g.rpg.open, library: g.library.tab, spar: g.sparUI.modal,
+			rpg: g.rpg.open, library: g.library.tab, spar: g.sparUI.modal, quest: talkNow(g),
 		},
 	}
+	n.bubble, n.leads = bubbleNow(g), leadsTo(g)
 	if sc != nil && sc.hud != nil {
 		n.heard = sc.hud.Heard()
 	}
@@ -66,7 +73,16 @@ func (d *director) menuSounds(g *game, sc *scene) {
 	sound := now.set.Sound != was.set.Sound
 	rest, before := now.set, was.set
 	rest.Sound, before.Sound = soundSettings{}, soundSettings{}
-	switch {
+	if now.bubble != was.bubble && now.bubble != "" {
+		d.out.Cue(audio.Cue{Event: "menus.tab", Pos: d.ears, Gain: 0.6})
+	}
+	switch q := now.page.quest; {
+	case q.reward > 0 && q.reward != was.page.quest.reward:
+		d.rewardShown(g)
+	case q.talk != was.page.quest.talk && slices.Contains(was.leads, q.talk):
+		menu("confirm")
+	case now.open != was.open && d.goesOn(g):
+		// The answer was heard, and the next talk is the same one going on.
 	case now.open && !was.open:
 		menu("open")
 	case !now.open && was.open:
@@ -178,6 +194,16 @@ func (d *director) told(g *game, r proto.Request) {
 	case proto.SetBar, proto.SaveBlueprint, proto.PaintBlock, proto.CopyBox:
 		if !d.first {
 			d.here("menus.confirm")
+		}
+		return
+	case proto.TalkAct:
+		if r.Act == proto.TalkAnswer {
+			d.answered(g)
+		}
+		return
+	case proto.QuestAct:
+		if r.Act == proto.QuestTake || r.Act == proto.QuestJoin {
+			d.answered(g)
 		}
 		return
 	case proto.OpenChest, proto.UseSecret:

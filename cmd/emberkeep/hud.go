@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -47,6 +48,9 @@ type vitals struct {
 	// blue after their health; 0 for none. It is set as the HUD is drawn
 	// (shownVitals).
 	ward int
+	// states are the words for what a friend's skill gave the player
+	// (#480: "Fast 3"), under the bar.
+	states []string
 }
 
 // takeHarm shows the harm of a hit the player took late seconds ago: a
@@ -123,6 +127,9 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
 		// heals and wards, after the health.
 		x := p.wordsX + k.Measure(words, healthWords, ui.Strong) + float32(ui.Grid)
 		k.Outline(x, wordsY, fmt.Sprintf("+%d", v.ward), healthWords, ui.Strong, reviveSky, 2)
+	}
+	if len(v.states) > 0 {
+		k.Outline(p.bar.X, p.frame.Y+p.frame.H+4, strings.Join(v.states, "   "), healthWords, ui.Strong, ui.Gold, 2)
 	}
 	// The harm of each hit taken rises from over the bar's middle, as a
 	// blow's harm does over a thing, in danger red and at the size of

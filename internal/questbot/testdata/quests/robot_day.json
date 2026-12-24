@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "note": "The robot player's own test: nearly every kind of step. It is no quest for the game.",
+  "id": "robot_day",
+  "name": "A Day for a Robot",
+  "chapter": "odd_jobs",
+  "order": 1,
+  "giver": "pip",
+  "icon": "ember",
+  "needs": {},
+  "props": [
+    {"id": "lamp", "name": "a lamp", "model": "lamp", "spots": [
+      {"place": {"in": "keep", "at": [-120, 0, 84]}}, {"place": {"in": "keep", "at": [-116, 0, 84]}}, {"place": {"in": "keep", "at": [-112, 0, 84]}}]},
+    {"id": "hat", "name": "a hat", "model": "hat", "spots": [{"place": {"in": "keep", "at": [-120, 0, 90]}}]},
+    {"id": "shoe", "name": "a shoe", "model": "shoe", "spots": [{"place": {"in": "keep", "at": [-116, 0, 90]}}]}
+  ],
+  "talks": [
+    {"id": "hello", "lines": [{"who": "pip", "text": "Hello, robot."}]},
+    {"id": "which", "lines": [{"who": "pip", "text": "Oil, or soup?"}], "choices": [{"id": "oil", "text": "Oil."}, {"id": "soup", "text": "Soup.", "then": "hello"}]}
+  ],
+  "steps": [
+    {"id": "talk", "kind": "talk", "objective": "Talk to Pip.", "icon": "talk", "hints": {"nudge": "a", "show": "b"}, "talk": {"who": "pip", "talk": "hello"}},
+    {"id": "choose", "kind": "choose", "objective": "Tell Pip what you want.", "icon": "talk", "hints": {"nudge": "a", "show": "b"}, "choose": {"who": "pip", "talk": "which"}},
+    {"id": "go", "kind": "go", "objective": "Go to the garden.", "icon": "home", "after": "hello", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "keep", "at": [-120, 0, 84]}}},
+    {"id": "find", "kind": "find", "objective": "Find two lamps.", "icon": "lamp", "hints": {"nudge": "a", "show": "b"}, "find": {"prop": "lamp", "count": 2}},
+    {"id": "use", "kind": "use", "objective": "Light three lamps.", "icon": "lamp", "hints": {"nudge": "a", "show": "b"}, "use": {"prop": "lamp", "count": 3}},
+    {"id": "order", "kind": "order", "objective": "Light them in a row.", "icon": "lamp", "hints": {"nudge": "a", "show": "b"}, "order": {"prop": "lamp", "spots": [3, 1, 2]}},
+    {"id": "carry", "kind": "carry", "objective": "Bring two lamps to the Cook.", "icon": "lamp", "hints": {"nudge": "a", "show": "b"}, "carry": {"prop": "lamp", "count": 2, "to": {"near": "cook"}}},
+    {"id": "match", "kind": "match", "objective": "Put each thing in its place.", "icon": "hat", "hints": {"nudge": "a", "show": "b"}, "match": {"pairs": [{"prop": "hat", "to": {"in": "keep", "at": [-120, 0, 70]}}, {"prop": "shoe", "to": {"in": "keep", "at": [-110, 0, 70]}}]}},
+    {"id": "follow", "kind": "follow", "objective": "Walk with Pip.", "icon": "talk", "hints": {"nudge": "a", "show": "b"}, "follow": {"who": "pip", "path": [{"in": "keep", "at": [-120, 0, 84]}, {"in": "keep", "at": [-120, 0, 70]}]}},
+    {"id": "chase", "kind": "chase", "objective": "Catch Pip.", "icon": "ember", "hints": {"nudge": "a", "show": "b"}, "chase": {"who": "pip", "path": [{"in": "keep", "at": [-120, 0, 84]}, {"in": "keep", "at": [-120, 0, 70]}], "catches": 2}},
+    {"id": "hold", "kind": "wear_or_hold", "objective": "Hold your bow.", "icon": "bow", "hints": {"nudge": "a", "show": "b"}, "wear_or_hold": {"weapon": "bow"}},
+    {"id": "defeat", "kind": "defeat", "objective": "Calm two sproutlings.", "icon": "sword", "hints": {"nudge": "a", "show": "b"}, "defeat": {"foes": [{"kind": "sproutling", "count": 2}], "at": {"in": "keep", "at": [-120, 0, 84]}}},
+    {"id": "grounds", "kind": "go", "objective": "Go to the training grounds.", "icon": "sword", "hints": {"nudge": "a", "show": "b"}, "go": {"to": {"in": "grounds", "at": [96.5, 8, 104.5]}}},
+    {"id": "build", "kind": "build", "objective": "Build a small house.", "icon": "home", "hints": {"nudge": "a", "show": "b"}, "build": {"checks": [{"what": "room", "count": 16}, {"what": "door", "count": 1}, {"what": "light", "count": 2}, {"what": "seat", "count": 2}, {"what": "blocks", "count": 5, "of": ["brick"]}, {"what": "fittings", "count": 2, "of": ["house_lantern"]}]}}
+  ],
+  "rewards": {"xp": 1, "opens": ["oil_can"]},
+  "memories": [{"id": "robot", "name": "Robot", "text": "It was a good day."}]
+}

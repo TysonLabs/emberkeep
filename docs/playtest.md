@@ -14,6 +14,34 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.2.0
+
+2.2.0 is protocol 29: it does not play with 2.0.0 or 2.1.0. Every game and
+server must update. Worlds made in 2.0.0 and 2.1.0 open in it and carry
+forward, with every keeper, weapon, build and chest. 2.1.0 does not open
+a world that 2.2.0 has saved, so the server keeps the file as it was beside it
+(`world.emberkeep.bak-form18`).
+
+- **A new keeper.** Make a new keeper and stand by the hearth. Pip wakes and
+  shows four pictures. Can a 6-year-old pick one and do the lesson with no
+  help? Do all four, then the fifth with Pip. "I know all this!" gives the four
+  weapons at once.
+- **The Very Polite Weeds.** After the lessons, take the Gardener's quest and
+  follow the gold mark. It gives the Herb Satchel: a teapot, a sip, a smelly
+  jar, a hug and a flower. Is any step hard to understand?
+- **Pick a Twist.** At weapon levels 3, 5, 7 and 9, open Talents & Abilities
+  and pick one of two pictures. At level 10, pick the mastery. Do you see and
+  hear what is different? Old perks give you a free new pick.
+- **A friend's Twist.** Use the same Twist side by side. Your own is brighter.
+  When an enemy winds up, can you still see its red shape under it all?
+- **Listen to a quest.** A step done, a thing picked up, a talk, a brazier that
+  catches and the end of a quest each have a sound. Is any too loud, or does
+  one come too often?
+- **Use a charm.** Wear a keepsake with a button and press O. Your friends
+  hear the boo, the hum and the whistle from where you are.
+- **Join late.** Join a friend who is in the middle of a fight. You must not
+  hear anything that was over before you came.
+
 ## What to try in 2.1.0
 
 2.1.0 is protocol 28, as 2.0.0: it plays with 2.0.0, and worlds made in
@@ -480,7 +508,7 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   inside a dungeon!" in a dungeon.
 - **Wear gear in one click.** Press I and click Wear it (or Hold it)
   on a piece. A gold dot on the Inventory button shows after you find gear,
-  and on Talents when a perk waits.
+  and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
   Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "You have 4 weapons!
@@ -517,9 +545,11 @@ too easy or unclear, with your keeper level and weapon.
   & Shield, Hunter's bow, Fire staff or Ember censer. Try each one's
   signature skill on key 1 against the dummies. Hover the fighting bar
   for tooltips.
-- **Levels and perks.** Beat creatures in Sparring or a dungeon. Watch
-  "+XP" and the level banners. Open Esc, Progress, Skills & Perks: pick
-  a perk at weapon level 3, then swap it. Try a mastery at level 10.
+- **Levels and Twists.** Beat creatures in Sparring or a dungeon. Watch
+  "+XP" and the level banners. Press K: at weapon level 3 of the
+  Bow, click Choose! and pick Following Cloud or Downpour, then use Rain of
+  Arrows. Change it at a hearth; away from one the button says so. Try
+  Encore! at level 10. A friend sees what your Twist does.
 - **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
   another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
   Craft, Forge, Gild and Break Down once you have loot.

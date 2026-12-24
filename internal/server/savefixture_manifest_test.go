@@ -1,8 +1,14 @@
 package server
 
-import "github.com/TysonLabs/emberkeep/internal/world"
+import (
+	"slices"
 
-import keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/codex"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
 
 // fixtureManifest is what a saved world in testdata/saves holds, written
 // beside it as JSON by the build that saved it (savefixture_gen_test.go),
@@ -18,6 +24,8 @@ type fixtureManifest struct {
 	Cells [][4]int `json:"cells"`
 	// Open are the Keep's open doors (form 16 on).
 	Open []string `json:"open,omitempty"`
+	// Firsts are who found each mix and Echo first (form 19 on).
+	Firsts codex.Firsts `json:"firsts,omitempty"`
 	// Fine and Fittings are of form 18 on (#459): small cubes, each its
 	// block, its place in it and its type, and fittings with their blocks.
 	Fine     [][7]int         `json:"fine,omitempty"`
@@ -43,6 +51,67 @@ type fixturePlayer struct {
 	Found      []string       `json:"found,omitempty"`    // form 16 on
 	Chests     []string       `json:"chests,omitempty"`   // chests opened, form 17 on
 	Bounties   []string       `json:"bounties,omitempty"` // bounties taken, form 17 on
+	// What the keeper has of each weapon type, and what they hold and own
+	// (only in worlds written since form 19 was made).
+	Hand    string          `json:"hand,omitempty"`
+	Weapons []fixtureWeapon `json:"weapons,omitempty"`
+	Kit     []fixturePiece  `json:"kit,omitempty"`
+	Worn    []uint32        `json:"worn,omitempty"`
+	// Form 19 on: the weapons' types and the keepsakes of Kit's pieces by
+	// their ids, the journal, what they know of the Codex, and the made
+	// looks as their record.
+	Types     map[uint32]string `json:"types,omitempty"`
+	Keepsakes map[uint32]string `json:"keepsakes,omitempty"`
+	Journal   *quest.Journal    `json:"journal,omitempty"`
+	Known     *codex.Known      `json:"known,omitempty"`
+	Looks     []byte            `json:"looks,omitempty"`
+}
+
+// fixtureWeapon is a keeper's progress with one weapon type.
+type fixtureWeapon struct {
+	ID      string  `json:"id"`
+	Level   int     `json:"level"`
+	XP      int     `json:"xp"`
+	Perks   []uint8 `json:"perks"`
+	Mastery uint8   `json:"mastery"`
+	Loadout []uint8 `json:"loadout"`
+	// Form 19 on: a type not unlocked, and its Twists' picks and mastery.
+	Locked bool    `json:"locked,omitempty"`
+	Twists []uint8 `json:"twists,omitempty"`
+}
+
+// fixturePiece is a piece of gear: its id, then its slot, quality, line,
+// damage, armour, health, essence and gild.
+type fixturePiece [9]int
+
+// carried fills what a player has of each weapon type and their gear.
+func (fp *fixturePlayer) carried(p *player) {
+	fp.Hand = p.char.Hand.ID()
+	for f, w := range p.char.Weapons {
+		x := fixtureWeapon{ID: progress.Type(f).ID(), Level: w.Level, XP: w.XP, Perks: slices.Clone(w.Perks[:]), Mastery: w.Mastery, Loadout: slices.Clone(p.char.Loadout[f][:]), Locked: !w.Unlocked}
+		if w.Twists != (progress.Twists{}) {
+			x.Twists = append(slices.Clone(w.Twists.Picks[:]), w.Twists.Mastery)
+		}
+		fp.Weapons = append(fp.Weapons, x)
+	}
+	for _, g := range p.kit.Pieces {
+		fp.Kit = append(fp.Kit, fixturePiece{int(g.ID), int(g.Slot), int(g.Quality), int(g.Line), g.Damage, g.Armour, g.Health, g.Essence, g.Gild})
+	}
+	fp.Worn = slices.Clone(p.kit.Worn[:])
+}
+
+// kept fills what form 19 added.
+func (fp *fixturePlayer) kept(p *player) {
+	fp.Types, fp.Keepsakes = map[uint32]string{}, map[uint32]string{}
+	for _, g := range p.kit.Pieces {
+		if w, ok := g.WeaponType(); ok {
+			fp.Types[g.ID] = w.ID()
+		}
+		if g.Keepsake != "" {
+			fp.Keepsakes[g.ID] = g.Keepsake
+		}
+	}
+	fp.Journal, fp.Known, fp.Looks = &p.journal, &p.known, p.looks.Append(nil)
 }
 
 // ledgerIDs gives the ids of the chests a ledger has opened and the

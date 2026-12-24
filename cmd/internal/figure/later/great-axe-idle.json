@@ -1,0 +1,78 @@
+{
+  "$schema_version": 1,
+  "action": "great-axe-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "bowl up at the shoulder",
+      "ease": "in-out",
+      "joints": {
+        "ChestTwist": 15,
+        "ShoulderFwdR": 3.3,
+        "ArmR": 29.2,
+        "ArmOutR": -45,
+        "ElbowR": 27.6,
+        "ForearmRoll": -11.9,
+        "WristBend": 13.5,
+        "WristSide": 24.5,
+        "WristRoll": 7.6,
+        "Wrist": 26.9,
+        "BladeEdgeR": -85.3,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 32.5,
+        "ArmOutL": -5.9,
+        "ElbowL": 1.5
+      }
+    },
+    {
+      "ms": 1300,
+      "name": "bowl up at the shoulder, breath",
+      "ease": "in-out",
+      "joints": {
+        "ChestTwist": 15,
+        "ChestLean": -1,
+        "ShoulderFwdR": 3.3,
+        "ArmR": 29.2,
+        "ArmOutR": -45,
+        "ElbowR": 27.6,
+        "ForearmRoll": -11.9,
+        "WristBend": 13.5,
+        "WristSide": 24.5,
+        "WristRoll": 7.6,
+        "Wrist": 26.9,
+        "BladeEdgeR": -85.3,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 32.5,
+        "ArmOutL": -5.9,
+        "ElbowL": 1.5
+      }
+    },
+    {
+      "ms": 2600,
+      "name": "bowl up at the shoulder",
+      "joints": {
+        "ChestTwist": 15,
+        "ShoulderFwdR": 3.3,
+        "ArmR": 29.2,
+        "ArmOutR": -45,
+        "ElbowR": 27.6,
+        "ForearmRoll": -11.9,
+        "WristBend": 13.5,
+        "WristSide": 24.5,
+        "WristRoll": 7.6,
+        "Wrist": 26.9,
+        "BladeEdgeR": -85.3,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": 25,
+        "ArmL": 32.5,
+        "ArmOutL": -5.9,
+        "ElbowL": 1.5
+      }
+    }
+  ]
+}

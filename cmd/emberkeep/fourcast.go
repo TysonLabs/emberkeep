@@ -65,7 +65,7 @@ func useEffectFlags(g *game) {
 // casts are what each caster casts, in turn: the loudest skills of their
 // weapon.
 var casts = [4]struct {
-	family progress.Family
+	family progress.Type
 	skills []string
 }{
 	{progress.SwordShield, []string{"spin_slash", "shield_bang"}},
@@ -75,7 +75,7 @@ var casts = [4]struct {
 }
 
 // skillNamed gives a skill's place in its weapon, or 0 and nil.
-func skillNamed(f progress.Family, id string) (int, *combat.Skill) {
+func skillNamed(f progress.Type, id string) (int, *combat.Skill) {
 	for i := range combat.Of(f).Skills {
 		if s := &combat.Of(f).Skills[i]; s.ID == id {
 			return i + 1, s

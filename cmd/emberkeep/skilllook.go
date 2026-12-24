@@ -37,7 +37,7 @@ type skillLook struct {
 	pin    string // an enemy its shot holds (Pinned)
 }
 
-// skillLooks are the starter weapons' skills' looks, by skill id. A data
+// skillLooks are the weapons' skills' looks, by skill id. A data
 // folder's skill with another id plays its family's effects.
 var skillLooks = map[string]skillLook{
 	"shield_bang":    {around: "shield_bang"},
@@ -55,11 +55,16 @@ var skillLooks = map[string]skillLook{
 	"ember_shield":   {spot: "ember_shield"},
 	"drowsy_smoke":   {spot: "drowsy_smoke"},
 	"rekindle":       {spot: "rekindle"},
+	"tea_time":       {spot: "tea_time"},
+	"quick_sip":      {around: "quick_sip"},
+	"stinky_cloud":   {spot: "stinky_cloud", burst: "stinky_cloud"},
+	"vine_hug":       {spot: "vine_hug"},
+	"big_bloom":      {spot: "big_bloom"},
 }
 
 // lookOf gives the look of the skill at a place in a family's weapon (1
 // the signature; 0, the basic attack, and a place out of range have none).
-func lookOf(f progress.Family, place int) skillLook {
+func lookOf(f progress.Type, place int) skillLook {
 	if place < 1 {
 		return skillLook{}
 	}
@@ -108,6 +113,8 @@ const snareRadius = 1.1
 // Charge's dust, Leap Back's puffs), from the blow's start to the dash's
 // end, in every game.
 func (g *game) dashLook(who int, seed uint32, at [3]float64, yaw float64, s *combat.Skill) {
+	g.rocketLook(who, seed, at, s)
+	g.twistDash(who, seed, at, yaw, s) // #481
 	if s == nil || s.Move == nil {
 		return
 	}

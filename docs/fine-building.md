@@ -357,7 +357,7 @@ is in hand, as a blueprint's is.
 ## Older worlds are refused
 
 The owner decided on 23 December 2026 that worlds saved before this do not
-carry forward. The save is form 18, and form 18 is the oldest form read
+carry forward. Form 18 is the first form of this world, and the oldest read
 (`oldestForm`). A world of any older form is refused with
 `server.ErrOldWorld`: "it was made by an older Emberkeep, before the world
 was built in fine detail: start a new world". **The file and its `.bak` are
@@ -366,9 +366,8 @@ not changed, moved, copied or removed**
 Emberkeep that saved it still opens it.
 
 From form 18 on, worlds carry forward again
-([Architecture](architecture.md), "Saved worlds carry forward"). Until this
-work is released, form 18 may still change: write its saved world again
-(`TestWriteSaveFixture`), and add no form 19.
+([Architecture](architecture.md), "Saved worlds carry forward"). The save is
+form 19 now (#461), and a form 18 world is upgraded as it loads.
 
 ## Who owns what
 

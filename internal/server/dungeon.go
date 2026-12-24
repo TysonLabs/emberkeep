@@ -48,7 +48,7 @@ const dungeonBase = 1 << 24
 func dungeonIn(run int) int { return dungeonBase + run }
 
 // inDungeon says whether a world number is a dungeon run's.
-func inDungeon(in int) bool { return in >= dungeonBase }
+func inDungeon(in int) bool { return in >= dungeonBase && !inScene(in) }
 
 // The times of a dungeon run, in seconds.
 const (
@@ -466,7 +466,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 		return
 	}
 	s.sendBlocks(r, dv.lay.Rooms[dv.room].Door, world.Air)
-	tellParty(r, proto.DungeonNote{Note: proto.NoteOpen, At: at})
+	tellParty(r, proto.DungeonNote{Note: proto.NoteOpen, At: at, Place: dv.lay.Rooms[dv.room].DoorAt})
 	s.enterPhase(r, proto.DungeonOpen, dv.room, at, 0)
 }
 
@@ -605,7 +605,7 @@ func (s *Server) braveAndBold(r *run, p *player) bool {
 
 // delveStrike keeps what a keeper's blow in a dungeon run means for the
 // challenges: a Fire Staff in the party, or a Shield Slam.
-func (s *Server) delveStrike(p *player, family progress.Family, shieldSlam bool) {
+func (s *Server) delveStrike(p *player, family progress.Type, shieldSlam bool) {
 	r := s.runOf(p)
 	if r == nil || r.delve == nil {
 		return
@@ -693,7 +693,7 @@ func (s *Server) strikeProps(p *player, b blow) {
 	}
 	for _, pr := range r.delve.props {
 		foot := [3]float64{pr.Pos[0], dungeon.Floor, pr.Pos[2]}
-		if touchable(pr) && combat.Lands(b.skill.Act, b.reach, p.pos, b.yaw, foot, propGirth) {
+		if touchable(pr) && combat.Lands(b.skill.Shape(), b.reach, p.pos, b.yaw, foot, propGirth) {
 			s.touch(r, pr)
 		}
 	}

@@ -12,10 +12,10 @@ import (
 
 func TestBuiltReads(t *testing.T) {
 	tu := Built()
-	if tu.PerkLevels != [Perks]int{3, 5, 7, 9} || tu.MasteryLevel != MaxLevel {
-		t.Fatalf("perk levels %v, mastery %d", tu.PerkLevels, tu.MasteryLevel)
+	if tu.TwistLevels != [Perks]int{3, 5, 7, 9} || tu.MasteryLevel != MaxLevel {
+		t.Fatalf("Twist levels %v, mastery %d", tu.TwistLevels, tu.MasteryLevel)
 	}
-	for f := Family(0); f < Families; f++ {
+	for f := Type(0); f < Types; f++ {
 		if tu.Weapons[f].ID != f.ID() {
 			t.Errorf("weapon %d is %q", f, tu.Weapons[f].ID)
 		}
@@ -51,7 +51,7 @@ func TestGainLevelsAndCap(t *testing.T) {
 		t.Fatalf("after one level: %+v, %+v", c, g)
 	}
 	if c.Weapons[Bow].Level != 1 {
-		t.Fatalf("a family not in hand gained: %+v", c.Weapons[Bow])
+		t.Fatalf("a type not in hand gained: %+v", c.Weapons[Bow])
 	}
 	c.Gain(tu, 1<<20)
 	if c.Level != MaxLevel || c.XP != 0 || c.Weapons[SwordShield].Level != MaxLevel || c.Weapons[SwordShield].XP != 0 {
@@ -60,7 +60,7 @@ func TestGainLevelsAndCap(t *testing.T) {
 	if g := c.Gain(tu, 10); g.Changed() {
 		t.Fatalf("a gain at both caps says it changed something: %+v", g)
 	}
-	// A new family in hand still levels with the keeper at the cap.
+	// A new type in hand still levels with the keeper at the cap.
 	c.Hand = Bow
 	if g := c.Gain(tu, 10); !g.Changed() || c.Weapons[Bow].XP != 10 || c.XP != 0 {
 		t.Fatalf("bow at keeper cap: %+v, %+v", g, c)
@@ -93,49 +93,6 @@ func TestSparGainAtTheLevelCapsChangesNothing(t *testing.T) {
 	}
 }
 
-func TestPicks(t *testing.T) {
-	tu := Built()
-	c := New()
-	if err := c.PickPerk(tu, Bow, 0, 1); !errors.Is(err, ErrLevel) {
-		t.Fatalf("perk at level 1: %v", err)
-	}
-	c.Hand = Bow
-	for c.Weapons[Bow].Level < tu.PerkLevels[0] {
-		c.Gain(tu, 50)
-	}
-	if n := c.PerksDue(tu, Bow); n != 1 {
-		t.Fatalf("perks due %d", n)
-	}
-	if err := c.PickPerk(tu, Bow, 0, 2); err != nil {
-		t.Fatal(err)
-	}
-	if b := c.Bonus(tu, Bow, "rain_size"); b != 0.15 {
-		t.Fatalf("wide rain bonus %v", b)
-	}
-	// Swap.
-	if err := c.PickPerk(tu, Bow, 0, 1); err != nil || c.Bonus(tu, Bow, "rain_size") != 0 || c.Bonus(tu, Bow, "arrow_speed") != 0.15 {
-		t.Fatalf("swap: %v, %+v", err, c.Weapons[Bow])
-	}
-	for _, bad := range [][2]int{{-1, 1}, {Perks, 1}, {0, 0}, {0, 3}} {
-		if err := c.PickPerk(tu, Bow, bad[0], bad[1]); !errors.Is(err, ErrPerk) {
-			t.Errorf("perk %v: %v", bad, err)
-		}
-	}
-	if err := c.PickPerk(tu, Families, 0, 1); !errors.Is(err, ErrFamily) {
-		t.Errorf("family: %v", err)
-	}
-	if err := c.PickMastery(tu, Bow, 1); !errors.Is(err, ErrLevel) {
-		t.Fatalf("mastery early: %v", err)
-	}
-	c.Gain(tu, 1<<20)
-	if err := c.PickMastery(tu, Bow, len(tu.Weapons[Bow].Masteries)+1); !errors.Is(err, ErrPerk) {
-		t.Fatalf("mastery out of range: %v", err)
-	}
-	if err := c.PickMastery(tu, Bow, 1); err != nil || c.Weapons[Bow].Mastery != 1 {
-		t.Fatalf("mastery: %v", err)
-	}
-}
-
 func TestRecordRoundTrip(t *testing.T) {
 	tu := Built()
 	c := New()
@@ -165,16 +122,16 @@ func TestRecordRoundTrip(t *testing.T) {
 
 func TestRecordRefusesBadValues(t *testing.T) {
 	for name, edit := range map[string]func(*Character){
-		"level 0":           func(c *Character) { c.Level = 0 },
-		"xp at cap":         func(c *Character) { c.Level, c.XP = MaxLevel, 3 },
-		"weapon level 0":    func(c *Character) { c.Weapons[Bow].Level = 0 },
-		"weapon xp at cap":  func(c *Character) { c.Weapons[Bow].Level, c.Weapons[Bow].XP = MaxLevel, 1 },
-		"perk 3":            func(c *Character) { c.Weapons[Bow].Perks[1] = 3 },
-		"mastery too big":   func(c *Character) { c.Weapons[Bow].Mastery = MaxMasteries + 1 },
-		"hand not a family": func(c *Character) { c.Hand = Families },
-		"level too big":     func(c *Character) { c.Level = MaxLevel + 1 },
-		"bar skill level":   func(c *Character) { c.Loadout[Bow][2] = MaxLevel + 1 },
-		"bar skill twice":   func(c *Character) { c.Loadout[Bow] = [BarSlots]uint8{4, 0, 4, 0} },
+		"level 0":          func(c *Character) { c.Level = 0 },
+		"xp at cap":        func(c *Character) { c.Level, c.XP = MaxLevel, 3 },
+		"weapon level 0":   func(c *Character) { c.Weapons[Bow].Level = 0 },
+		"weapon xp at cap": func(c *Character) { c.Weapons[Bow].Level, c.Weapons[Bow].XP = MaxLevel, 1 },
+		"perk 3":           func(c *Character) { c.Weapons[Bow].Perks[1] = 3 },
+		"mastery too big":  func(c *Character) { c.Weapons[Bow].Mastery = MaxMasteries + 1 },
+		"hand not a type":  func(c *Character) { c.Hand = Types },
+		"level too big":    func(c *Character) { c.Level = MaxLevel + 1 },
+		"bar skill level":  func(c *Character) { c.Loadout[Bow][2] = MaxLevel + 1 },
+		"bar skill twice":  func(c *Character) { c.Loadout[Bow] = [BarSlots]uint8{4, 0, 4, 0} },
 	} {
 		c := New()
 		edit(&c)
@@ -200,8 +157,10 @@ func TestAFormOneRecordHasTheDefaultBar(t *testing.T) {
 	u := binary.AppendUvarint
 	b := u(nil, 1)
 	b = u(u(u(b, uint64(c.Level)), uint64(c.XP)), uint64(c.Hand))
-	b = u(b, uint64(Families))
-	for _, w := range c.Weapons {
+	b = u(b, Basics)
+	for f := range c.Weapons[:Basics] {
+		w := &c.Weapons[f]
+		w.Unlocked = false // the save's upgrade unlocks them, not the record
 		b = u(u(b, uint64(w.Level)), uint64(w.XP))
 		b = append(append(b, w.Perks[:]...), w.Mastery)
 	}
@@ -213,32 +172,8 @@ func TestAFormOneRecordHasTheDefaultBar(t *testing.T) {
 	if got != c {
 		t.Fatalf("read %+v, want %+v", got, c)
 	}
-	if got.Append(nil)[0] != 2 {
-		t.Error("it is not written again as form 2")
-	}
-}
-
-func TestAMasteryTheTuningNoLongerOffersCountsAsNone(t *testing.T) {
-	tu := Built()
-	c := New()
-	c.Hand = Bow
-	c.Gain(tu, 1<<20)
-	if _, ok := c.Mastered(tu, Bow); ok {
-		t.Fatal("a mastery before one is picked")
-	}
-	if err := c.PickMastery(tu, Bow, 1); err != nil {
-		t.Fatal(err)
-	}
-	if m, ok := c.Mastered(tu, Bow); !ok || m.Skill != "rain_of_arrows" {
-		t.Fatalf("mastered %+v, %v", m, ok)
-	}
-	c.Weapons[Bow].Mastery = uint8(len(tu.Weapons[Bow].Masteries) + 1)
-	read, err := ReadRecord(c.Append(nil))
-	if err != nil {
-		t.Fatalf("a record with a mastery the tuning does not offer: %v", err)
-	}
-	if _, ok := read.Mastered(tu, Bow); ok {
-		t.Error("a mastery the tuning does not offer counts")
+	if got.Append(nil)[0] != recordForm {
+		t.Error("it is not written again as the newest form")
 	}
 }
 
@@ -249,12 +184,12 @@ func TestReadRefusesBadTuning(t *testing.T) {
 	}
 	for name, c := range map[string]struct{ from, to, want string }{
 		"short curve":    {`[250, 330, 370, 400, 420, 520, 560, 600, 620]`, `[250, 330]`, "keeper_xp_to_next"},
-		"perk twice":     {`"perk_levels": [3, 5, 7, 9]`, `"perk_levels": [3, 5, 5, 9]`, "perk_levels[3]"},
-		"perk on skill":  {`"perk_levels": [3, 5, 7, 9]`, `"perk_levels": [3, 4, 7, 9]`, "level 4 already"},
+		"level twice":    {`"twist_levels": [3, 5, 7, 9]`, `"twist_levels": [3, 5, 5, 9]`, "twist_levels[3]"},
+		"twist on skill": {`"twist_levels": [3, 5, 7, 9]`, `"twist_levels": [3, 4, 7, 9]`, "level 4 already"},
 		"unknown field":  {`"mastery_level": 10`, `"mastery_level": 10, "masterie": 1`, "unknown field"},
 		"weapons order":  {`"id": "bow"`, `"id": "boww"`, `want "bow"`},
-		"zero amount":    {`"amount": 0.15`, `"amount": 0`, "amount 0"},
-		"no version":     {`"$schema_version": 1,`, ``, "$schema_version"},
+		"perks":          {`"id": "bow",`, `"id": "bow", "perks": [],`, "unknown field"},
+		"no version":     {`"$schema_version": 2,`, ``, "$schema_version"},
 		"negative award": {`"enemy": 10`, `"enemy": -1`, "awards: enemy"},
 		"weapon harm":    {`"weapon_harm": 0.06`, `"weapon_harm": 0.5`, "level_power: weapon_harm"},
 		"keeper harm":    {`"keeper_harm": 0.01`, `"keeper_harm": -0.01`, "level_power: keeper_harm"},
@@ -303,7 +238,7 @@ func TestLevelPower(t *testing.T) {
 	if got := tu.Health(MaxLevel + 5); got != 72 {
 		t.Errorf("a level past the cap adds %d health, want the cap's 72", got)
 	}
-	if h := tu.Harm(c, Families); math.Abs(h-1.09) > 1e-9 {
+	if h := tu.Harm(c, Types); math.Abs(h-1.09) > 1e-9 {
 		t.Errorf("no family: x%v, want the keeper's x1.09", h)
 	}
 	if best := tu.Harm(c, Bow) * 1.375; best < 1.9 || best > 2.4 {
@@ -331,7 +266,7 @@ func TestHealPower(t *testing.T) {
 	if h, harm := tu.Heal(c, EmberCenser), tu.Harm(c, EmberCenser); h >= harm {
 		t.Errorf("heal x%v is not below harm x%v: the keeper level adds harm only", h, harm)
 	}
-	if h := tu.Heal(c, Families); h != 1 {
+	if h := tu.Heal(c, Types); h != 1 {
 		t.Errorf("no family heals x%v, want x1", h)
 	}
 }

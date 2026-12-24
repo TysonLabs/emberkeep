@@ -1,0 +1,108 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_bucket_giant_handle",
+  "size": [12, 16, 4],
+  "anchor": [6, 0, 0],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#33333a"}
+  ],
+  "layers": [
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa",
+      "aaaa....aaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa"
+    ]
+  ]
+}

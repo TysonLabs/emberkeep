@@ -169,7 +169,7 @@ func paperKeeper(t testing.TB) *keeper {
 }
 
 // draw draws the character in a pose, with a family's weapon.
-func (k *keeper) draw(p *paper, q *pose.Pose, f progress.Family) {
+func (k *keeper) draw(p *paper, q *pose.Pose, f progress.Type) {
 	at := k.rig.Place(q.Stance(nil), rig.Shift(0, q.Hips, 0), nil)
 	for bone, g := range k.parts {
 		p.grid(g, at[bone])
@@ -192,7 +192,7 @@ func (k *keeper) draw(p *paper, q *pose.Pose, f progress.Family) {
 const eyesFOV = 70.0
 
 // eyes draws the arms as the player sees them in first person.
-func (k *keeper) eyes(p *paper, a *pose.Animator, f progress.Family) {
+func (k *keeper) eyes(p *paper, a *pose.Animator, f progress.Type) {
 	q, off := a.FirstPerson()
 	fp := &FirstPerson{Model: &Model{Rig: k.rig}, Pose: q, Main: k.sword, Off: k.shield, View: viewmodel.Tuned().Moved(off)}
 	if f == progress.Bow {
@@ -249,7 +249,7 @@ func shown(s *combat.Skill) float64 {
 	return s.Act.HitTime()
 }
 
-func silhouetteSkills(f progress.Family) []combat.Skill {
+func silhouetteSkills(f progress.Type) []combat.Skill {
 	w := combat.Of(f)
 	return append([]combat.Skill{w.Basic}, w.Skills...)
 }
@@ -261,7 +261,7 @@ func TestSilhouetteSheet(t *testing.T) {
 	}
 	k := paperKeeper(t)
 	const cell, frames, wide = 300, 9, 300 * 16 / 9
-	for _, f := range []progress.Family{progress.Bow, progress.SwordShield} {
+	for _, f := range []progress.Type{progress.Bow, progress.SwordShield} {
 		skills := silhouetteSkills(f)
 		sheet := image.NewRGBA(image.Rect(0, 0, cell*len(skills), 2*cell))
 		clips := image.NewRGBA(image.Rect(0, 0, cell*frames, cell*len(skills)))
@@ -312,7 +312,7 @@ func TestSilhouetteSheet(t *testing.T) {
 func TestSkillClipsStandOnTheGround(t *testing.T) {
 	k := paperKeeper(t)
 	const deep, high = 0.12, 0.1
-	for _, f := range []progress.Family{progress.Bow, progress.SwordShield} {
+	for _, f := range []progress.Type{progress.Bow, progress.SwordShield} {
 		for _, s := range silhouetteSkills(f) {
 			low, top, lowAt, topAt := math.Inf(1), math.Inf(-1), 0.0, 0.0
 			for at := 0.0; at < s.Act.Length(); at += 0.02 {

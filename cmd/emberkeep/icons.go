@@ -100,6 +100,12 @@ var iconArt = map[string][]byte{
 	"Ember Shield":   emberShieldPNG,
 	"Drowsy Smoke":   drowsySmokePNG,
 	"Rekindle":       rekindlePNG,
+	"Seed Toss":      seedTossPNG,
+	"Tea Time":       teaTimePNG,
+	"Quick Sip":      quickSipPNG,
+	"Stinky Cloud":   stinkyCloudPNG,
+	"Vine Hug":       vineHugPNG,
+	"Big Bloom":      bigBloomPNG,
 }
 
 // iconNative is the size the pictures are drawn at.

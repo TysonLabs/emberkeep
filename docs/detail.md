@@ -270,6 +270,13 @@ type Place interface { Recipe; Bounds() (lo, hi [3]int) }
   the world is open (a dungeon's walls, not its doors) and does not keep
   `w`. The Keep's places are never in these worlds, and these places
   never on the land. Block types' recipes work in every world.
+- **A copy of a part of a world** (a quest's set piece,
+  [Quests](quests.md#a-set-piece)) has the recipes of the world it was copied
+  from: `detail.NewSetCopy(realm, site, from)`. A recipe is told where a block
+  came from (`Context.X`, `Y` and `Z`) and reads the copy, so each block has
+  the very cubes and pieces it has there
+  (`TestACopyIsDressedAsTheKeep`). At the copy's edge the neighbours are air.
+  The makers of the grounds' places get an empty world for a copy.
 - **A place may keep blocks plain** (`detail.Plainer`): for a block where
   `Plain(c)` is true, neither the place nor any block type's recipe is
   asked, and the block is drawn as today. A fight's floor is kept so: no

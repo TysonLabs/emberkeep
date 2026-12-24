@@ -70,7 +70,7 @@ func TestAStrikeOutsideTheLoadoutIsRefused(t *testing.T) {
 		sk.Level = l
 		bow.Skills = append(bow.Skills, sk)
 	}
-	s.weapons = map[progress.Family]*combat.Weapon{progress.Bow: &bow}
+	s.weapons = map[progress.Type]*combat.Weapon{progress.Bow: &bow}
 	p := s.at(ann.who)
 	p.char.Weapons[progress.Bow].Level = 8
 	if struck(t, s, ann, bob, 5) {
@@ -119,7 +119,7 @@ func TestALoadoutIsPickedOutsideAFight(t *testing.T) {
 			t.Errorf("%v: kept %v", bad, got)
 		}
 	}
-	s.Handle(ann.who, proto.PickLoadout{Family: progress.Families, Slots: [progress.BarSlots]uint8{1}})
+	s.Handle(ann.who, proto.PickLoadout{Family: progress.Types, Slots: [progress.BarSlots]uint8{1}})
 	// During a blow: refused.
 	s.Handle(ann.who, proto.Stance{Fighting: true})
 	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})

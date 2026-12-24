@@ -180,42 +180,6 @@ func TestTalentsShowTheSkillsToCome(t *testing.T) {
 	}
 }
 
-// Levels 7 and 9 offer the level 3 and 5 perks again: they show their
-// rank, and the total once picked twice, for every weapon (#338).
-func TestPerksOfferedAgainShowTheirRank(t *testing.T) {
-	tu := progress.Built()
-	for f := progress.Family(0); f < progress.Families; f++ {
-		for at := range tu.Weapons[f].Perks {
-			for i, p := range tu.Weapons[f].Perks[at] {
-				name, line := perkWords(tu, f, at, i)
-				if at < 2 {
-					if name != p.Name || line != p.Line {
-						t.Errorf("%v level %d: %q %q", f, tu.PerkLevels[at], name, line)
-					}
-					continue
-				}
-				if name != p.Name+" II" || rankLines[p.ID] == "" || line != rankLines[p.ID] {
-					t.Errorf("%v level %d: %q %q", f, tu.PerkLevels[at], name, line)
-				}
-			}
-		}
-	}
-	c := progress.New()
-	c.Weapons[progress.Bow].Level = 7
-	c.Weapons[progress.Bow].Perks[0] = 1 // Swift Arrows at 3
-	if got := perkTotal(tu, c, progress.Bow, 2, 0); got != "" {
-		t.Errorf("before the second pick: %q", got)
-	}
-	c.Weapons[progress.Bow].Perks[2] = 1 // and again at 7
-	if got := perkTotal(tu, c, progress.Bow, 2, 0); got != "Now +30%" {
-		t.Errorf("picked twice: %q", got)
-	}
-	c.Weapons[progress.Bow].Perks[0] = 2 // Wide Rain at 3: Swift Arrows only once
-	if got := perkTotal(tu, c, progress.Bow, 2, 0); got != "" {
-		t.Errorf("picked once: %q", got)
-	}
-}
-
 // What the levels give is said plainly (#338), and the Keeper Level says
 // what it really gives (#367): the server's numbers from the tuning.
 func TestWhatLevelsGiveIsPlain(t *testing.T) {
@@ -237,12 +201,12 @@ func TestWhatLevelsGiveIsPlain(t *testing.T) {
 		}
 	}
 	for _, c := range []struct {
-		f     progress.Family
+		f     progress.Type
 		level int
 		want  string
-	}{{progress.Bow, 1, weaponGives}, {progress.Bow, 6, "+30% Damage · Perks and skills: Press K"}, {progress.SwordShield, 10, "+54% Damage · Perks and skills: Press K"},
+	}{{progress.Bow, 1, weaponGives}, {progress.Bow, 6, "+30% Damage · Twists and skills: Press K"}, {progress.SwordShield, 10, "+54% Damage · Twists and skills: Press K"},
 		// The weapon level heals more too (#371 S3).
-		{progress.EmberCenser, 6, "+30% Damage and Healing · Perks and skills: Press K"}} {
+		{progress.EmberCenser, 6, "+30% Damage and Healing · Twists and skills: Press K"}} {
 		if got := weaponGivesAt(tu, c.f, c.level); got != c.want {
 			t.Errorf("%s level %d: %q, want %q", c.f.ID(), c.level, got, c.want)
 		}

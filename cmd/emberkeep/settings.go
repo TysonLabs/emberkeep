@@ -38,6 +38,9 @@ type settings struct {
 	// have 4 weapons! Press P to open Character and try them." (#337).
 	// It is kept on this computer, as SeenSparringCard is.
 	SeenWeaponsCue bool `json:"seen_weapons_cue,omitempty"`
+	// SeenPip says Pip has said hello to a keeper from before the lessons
+	// (#467). It is kept on this computer, as SeenSparringCard is.
+	SeenPip bool `json:"seen_pip,omitempty"`
 	// Effects is the effects quality: "high", "low" or "off" (#204). It is
 	// left out of the file until it is chosen; a file without it gives
 	// the default, High.

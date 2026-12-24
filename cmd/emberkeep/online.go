@@ -25,6 +25,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -63,7 +64,7 @@ const worldTime = 3 * time.Minute
 // localServerConfig gives the in-process server's configuration. Picture
 // flags only alter dungeon runs when a starting dungeon was requested.
 func localServerConfig(seed uint32) server.Config {
-	cfg := server.Config{Seed: seed, Capacity: startPlayers}
+	cfg := server.Config{Seed: seed, Capacity: startPlayers, AllWeapons: startArmed && startQuest == ""}
 	if startInArena && startInDungeon != "" {
 		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
 	}
@@ -97,7 +98,11 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		if name == "" {
 			name = "Player"
 		}
-		if link, err = client.Local(s, proto.Hello{Version: proto.Version, Name: name, Key: localKey}); err != nil {
+		hello := proto.Hello{Version: proto.Version, Name: name, Key: localKey}
+		if err := skipToQuest(s, hello, quest.Built()); err != nil { // -quest (queststart.go)
+			return nil, none, nil, nil, err
+		}
+		if link, err = client.Local(s, hello); err != nil {
 			return nil, none, nil, nil, err
 		}
 	} else {
@@ -138,6 +143,12 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 			case proto.Welcome:
 				welcome = e
 			case proto.Chunk:
+				if welcome.You != 0 && got == welcome.Chunks {
+					// Of the next world: who comes on at a quest's way in is
+					// taken in at once (#468).
+					rest = append(rest, e)
+					continue
+				}
 				if err := valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 					link.Close()
 					return nil, none, nil, nil, fmt.Errorf("the server sent a chunk that does not load: %w", err)
@@ -171,7 +182,8 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 // other is another player on the server, as this game shows them.
 type other struct {
 	fighting bool            // their weapon is out
-	weapon   progress.Family // the family of what they hold (#321)
+	weapon   progress.Type   // the family of what they hold (#321)
+	twists   progress.Twists // on their weapon, from Outfit (#477)
 
 	name   string
 	pos    [3]float64 // where the server last said their feet are
@@ -189,6 +201,7 @@ type other struct {
 	step  int
 	hit   float64
 	shape *pose.Action
+	turns turning // a Spinning Top's (#481)
 	// trail is the trail of their swing.
 	trail impact.Trail
 }
@@ -203,7 +216,7 @@ type other struct {
 // combo.crossfade_ms, and the hit lands at the step's moment.
 func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 	f := fluidity.Tuned()
-	o.skill, o.seed, o.step, o.shape = e.Skill, e.Seed, combat.StepSlash, s.Act
+	o.skill, o.seed, o.step, o.shape = e.Skill, e.Seed, combat.StepSlash, shapeOf(s)
 	o.hit = s.Act.HitTime()
 	if e.Skill == 0 && e.Combo > combat.StepSlash {
 		o.step, o.hit = e.Combo, f.StepHitMS(e.Combo)/1000
@@ -224,6 +237,7 @@ func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 		return
 	}
 	o.anim.Start(s.Act)
+	o.turns = startTurns(s) // Spinning Top (#481)
 }
 
 // followTrack keeps another player's combo on its clock (#243), as the
@@ -287,6 +301,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sclock.hear(g.now(), t)
 		}
 		g.snd.hears(g, e) // before the game takes it
+		if g.typesHear(e) {
+			continue // charms, and the offer of a first weapon (#466)
+		}
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot
@@ -390,8 +407,13 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o := g.others[e.Who]; o != nil {
 				o.weapon = e.Family
 			}
+		case proto.Outfit:
+			if o := g.others[e.Who]; o != nil {
+				o.twists = e.Twists
+			}
 		case proto.Gone:
 			delete(g.others, e.Who)
+			delete(g.parts.keepers, e.Who)
 		case proto.Stanced:
 			if o := g.others[e.Who]; o != nil {
 				o.fighting = e.Fighting
@@ -399,13 +421,18 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Blow:
 			// The other player's body does the blow. What it lands on is
 			// the server's to say.
-			if o, s := g.others[e.Who], combat.Of(e.Family).Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
+			o := g.others[e.Who]
+			if o == nil {
+				break
+			}
+			if s := combat.Of(e.Family).Twisted(o.twists).Blow(e.Skill, e.Combo, fluidity.Tuned()); s != nil {
 				o.fighting, o.weapon = true, e.Family
 				o.startBlow(e, s)
 				g.previewCast(e.Who, e.Seed, e.Point, s)
 				g.flashAround(e.Who, e.Seed, o.pos, s)
 				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
 				g.gatherLook(e.Who, e.Seed, o.shown, o.turned, e.Skill, e.Family, s)
+				g.sipLook(e.Who, e.Seed, o.pos, s) // #468
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
@@ -413,17 +440,19 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			// ends here, and lands nothing in this game either.
 			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
 				g.cancelBlowSpots(e.Who, e.Seed)
+				o.turns = turning{}
 				if act, _, _, since := o.anim.Acting(); act != nil && since < o.hit {
 					o.anim.Stop()
 				}
 			}
 		case proto.Entered:
 			if g.enters(e) {
+				g.quests.enterWorld(g.entered)
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
-				g.guards, g.wards = nil, nil
+				g.guards, g.wards, g.parts = nil, nil, partsSeen{}
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:
@@ -449,12 +478,14 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sees(e)
 		case proto.WardState:
 			g.wardState(e) // #443
+		case proto.CastAt:
+			g.castAt(e) // #463
 		case proto.Hurt:
 			g.hurts(e)
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
 		default:
-			if !g.partyHears(e) && !g.dungeonHears(e) {
+			if !g.questHears(e) && !g.partsHear(e) && !g.partyHears(e) && !g.dungeonHears(e) {
 				g.sparHears(e)
 			}
 		}
@@ -510,6 +541,7 @@ func (g *game) bodies() []build.Box {
 func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figure.Figure) {
 	act, _, _, was := o.anim.Acting()
 	o.anim.Advance(in, dt)
+	o.turns.pass(&o.anim)
 	now, _, _, at := o.anim.Acting()
 	o.followTrack()
 	if act == nil || now == nil || !(act.Reach > 0) || !(was < o.hit && at >= o.hit) {
@@ -555,6 +587,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
 		main, off := held(m, o.fighting, o.weapon)
+		main = satchelHand(main, o.weapon, &o.anim, 1) // #468
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,

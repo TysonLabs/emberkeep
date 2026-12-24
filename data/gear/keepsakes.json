@@ -1,0 +1,39 @@
+{
+  "$schema_version": 1,
+  "note": "Keepsakes (#466): named pieces a quest gives, one of each for a keeper, never broken down or given away. A piece has the numbers of an uncommon piece of its slot, the lowest to begin with; the Hearth makes it as strong as the best uncommon one. 'effects' is what it does, by a small set of kinds; a keepsake with 'use' does it only when the keeper uses it, for 'seconds', and may be used again after 'wait' seconds. docs/quests.md, 'Keepsakes', has the format.",
+  "keepsakes": [
+    {
+      "id": "gardeners_boots", "name": "Gardener's Boots", "slot": "legs", "line": "support",
+      "words": "Flowers grow where you walk.",
+      "effects": [{"kind": "look", "show": "flowers", "seconds": 6}]
+    },
+    {
+      "id": "borrowed_boo", "name": "Borrowed Boo", "slot": "charm", "line": "support",
+      "words": "Become a small, unconvincing ghost.",
+      "use": {"button": "Boo!", "seconds": 4, "wait": 1},
+      "effects": [{"kind": "look", "show": "ghost"}, {"kind": "move", "move": "wobble"}, {"kind": "sound", "cue": "boo"}]
+    },
+    {
+      "id": "night_light", "name": "Night-Light", "slot": "charm", "line": "support",
+      "words": "Your little light reaches much further.",
+      "effects": [{"kind": "light", "blocks": 16}]
+    },
+    {
+      "id": "lullaby", "name": "The Lullaby", "slot": "charm", "line": "support",
+      "words": "Hum it, and animals sit down to listen.",
+      "use": {"button": "Hum", "seconds": 10, "wait": 2},
+      "effects": [{"kind": "sound", "cue": "lullaby", "listen_blocks": 16}, {"kind": "move", "move": "sway"}]
+    },
+    {
+      "id": "egg_warmer", "name": "Egg-Warmer", "slot": "charm", "line": "support",
+      "words": "Friends near you mend slowly outside a fight.",
+      "effects": [{"kind": "help", "heal": 2, "every_seconds": 2, "blocks": 8}, {"kind": "look", "show": "warmth"}]
+    },
+    {
+      "id": "captains_whistle", "name": "Captain's Whistle", "slot": "charm", "line": "support",
+      "words": "Mark a place for your party.",
+      "use": {"button": "Whistle", "seconds": 15, "wait": 1, "reach_blocks": 64, "party": true},
+      "effects": [{"kind": "look", "show": "mark"}, {"kind": "sound", "cue": "whistle"}]
+    }
+  ]
+}

@@ -474,6 +474,8 @@ type scene struct {
 	loaded bool
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
+	// cast is those who talk (cast.go, #463).
+	cast *castView
 	// life is the signs of life and light (life.go, #459).
 	life  *lifeView
 	lifeT int32 // the shader's lifeT: the seconds the lamps breathe by
@@ -511,6 +513,8 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
+	quest      questScene  // what the quests draw (#464)
+	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	ground     *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
@@ -887,6 +891,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 		s.props.forget(chunks)
 		s.dpieces.forget(chunks)
 		s.hpieces.forget(chunks)
+		s.quest.pieces.forget(chunks)
 	}
 	s.life.forget(chunks)
 	took := time.Since(began)
@@ -1178,6 +1183,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			o.Draw()
 		}
 	})
+	s.drawCharms(s.charms) // #466
 	for _, b := range s.beasts {
 		b.Draw()
 	}
@@ -1193,6 +1199,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		drawKeepChests(s.keepChests, s.keepChestT)
 		rl.DrawRenderBatchActive()
 	}
+	s.drawQuestWorld(lens, s.quest.world) // #464
+	s.cast.draw(s, lens, eye, ahead, aspect, f)
 	if mark != nil && mark.copy != nil {
 		s.drawGhost(mark.copy)
 	}

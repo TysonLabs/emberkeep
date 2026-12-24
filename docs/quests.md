@@ -1,0 +1,666 @@
+# Quests: the formats, and how to write one
+
+The contract of #461, for the quest epic (#460): the quest file, the cast
+file, a keeper's journal, the messages, and what version 2.2 saves and sends
+besides. The formats are built (`internal/quest`, protocol 29, save form 19).
+So are the tools (#465): the checker, the quest map, the robot player and
+[the writer's guide](#writing-a-quest), and
+[the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
+(#464) are in [the UI document](ui.md#quests).
+
+## Files
+
+`data/quests/cast.json` is everyone who talks. Every other
+`data/quests/<id>.json` is one quest, named by its id. `internal/quest` reads
+them (`Read`, `ReadCast`, `Load`, `Built`), strictly: a field missing or
+unknown, or a value out of range, stops the read with a message that says
+where, for example `quests/late_book.json: steps[2].objective: 9 words, and
+the most is 8`. `Load` also checks the files against each other: each speaker
+is in the cast, each quest needed is there, no quest needs itself through
+others, no Memory is given twice. `go run ./cmd/playground -validate <folder>`
+runs the same reader, and the checker but for the walk to each place.
+
+`data/quests/scenes/<id>.json` is one [set piece](#a-set-piece).
+
+An **id** is 1 to 40 of `a` to `z`, `0` to `9` and `_`, starting with a
+letter. Ids are saved: never change one that was released.
+
+Two whole examples, which the tests read, are in
+`internal/quest/testdata/quests`: `late_book.json` is a small quest, and
+`every_kind.json` has every kind of step and every field.
+
+### A quest
+
+| Field | What it is |
+|---|---|
+| `$schema_version` | 1 |
+| `id`, `name` | The file's name, and the title (at most 48 characters) |
+| `chapter` | `lessons`, `household`, `odd_jobs`, `room` or `warm_thing` |
+| `order` | Its place in its chapter in the quest log, from 1; no two alike |
+| `giver` | Who gives it, by their id in the cast |
+| `icon` | Its picture, by an id |
+| `needs` | What comes first: `quests` done, `any` of these (2 or more) done, the least keeper `level`, a `weapon` type unlocked. `{}` for nothing |
+| `props` | Its things: `id`, `name`, `model` and `spots`. The id may not end in `_` and a number |
+| `talks` | What is said |
+| `steps` | 1 to 40 steps, done in order |
+| `leads_to` | Optional. The quest its keeper is on as soon as this one is done, if they followed it. That quest must need this one |
+| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, now only `party_banner`. The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
+| `memories` | 1 to 3 Memories: `id`, `name`, `text` |
+
+A prop's **spot** has a `place` and, if it does something, `does`:
+`hops_away` hops off as a keeper comes near, until it is caught. A step counts
+spots from 1, and the journal calls the thing at spot 2 of `lantern`
+`lantern_2`.
+
+### A place
+
+A place is `near` one of the cast, or `in` somewhere. `within` is how near
+counts, in blocks (4 when left out, at most 64).
+
+| `in` | What it needs | Where |
+|---|---|---|
+| `keep` | `at`, or the `id` of a hidden room | `at` is from the Keep's middle at the Crag's top, as in `data/keep/keep.json` |
+| `hearth` | `at`, or nothing | From the keeper's own hearth |
+| `land` | nothing | Anywhere on the keeper's own land |
+| `grounds` | `at` | The training grounds |
+| `dungeon` | `id` | The start of that dungeon |
+| `scene` | `at` | From the lowest corner of the quest's set piece |
+
+### A talk
+
+A talk is its `id`, 1 to 30 `lines` and no `choices`, or 2 to 6. A line is a
+bubble: `who` (one of the cast, or `you`), `text` (at most 160 characters: two
+short sentences), and optional `clip` (a movement: `laugh`, `think`, `point`),
+`more` (only "Tell me more" shows it) and `speech` (the spoken line's id, see
+[Spoken lines](speech.md)). A choice is `id`, `text` (at most 48) and
+optional `then`, the talk that follows. No answer is wrong.
+
+### A step
+
+Every step has `id`, `kind`, `objective` (at most 8 plain words), `icon` and
+`hints`: `nudge` after 90 seconds without progress, `show` after 3 minutes.
+Optional: `marker` (a place, when the mark is not where the step is), `before`
+and `after` (talks), `lend` (a weapon type to hold while the step lasts), and
+`in` (the id of a set piece the step takes place in; not for a `scene` step,
+which names its own).
+What its kind needs is in a field named as the kind, and no other kind's field
+may be there:
+
+| `kind` | Its field has | Done when |
+|---|---|---|
+| `talk` | `who`, `talk` | The talk is over |
+| `go` | `to` | The keeper is there |
+| `find` | `prop`, `count` | That many are found |
+| `carry` | `prop`, `count`, `to` | That many are brought |
+| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow. An arrow counts only for the step it was loosed on. Optional `wakes` (one of the cast): they sleep in this brazier until it is lit |
+| `order` | `prop`, `spots` | They are used in that order. A wrong one starts the row again |
+| `match` | `pairs` of `prop` and `to` | Each is in its place |
+| `defeat` | `foes` (`kind`, `count`, optional `name`), `at`, optional `dodges` (1 to 9) | They are calmed. With `dodges`, the keeper was in an attack's shape and out of it as it landed that often; calmed foes come again until then |
+| `protect` | `who`, `at`, `waves` of foes | The waves are calmed. Whoever it is is never harmed |
+| `follow` | `who`, `path` | The keeper walked with them to the end |
+| `chase` | `who` or `prop`, `path`, `catches` | They are caught that often |
+| `wear_or_hold` | `weapon` or `keepsake` | It is in hand, or worn |
+| `build` | `checks`: `what` (`room`, `door`, `light`, `seat`, `blocks`, `fittings`), `count`, and `of` (names) for the last two | The keeper's land passes each |
+| `choose` | `who`, `talk` | One of the talk's answers is given |
+| `scene` | `id`, optional `foes`, and with foes optional `mends` | The set piece is over: its foes are calmed, or its film has played |
+
+### A set piece
+
+A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
+`quest.Stage`):
+
+| Field | What it is |
+|---|---|
+| `$schema_version`, `id`, `note` | 1, the file's name, and a word for whoever reads the file |
+| `copy` | Optional. The part of the `keep` or the `grounds` it starts as: `of` and `from`, its lowest corner. Without it the set piece starts empty |
+| `size` | Its size in blocks: at most 160, 96 high, 160 |
+| `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box |
+| `start` | Where keepers come in: `at`, and `yaw` in degrees |
+| `cast` | Optional. Who is in it: `who`, `at`, `yaw`, and `after` (0 to 60): they come that many seconds after the step begins, and the mark is on their place |
+| `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
+| `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
+
+A set piece with a `copy` looks as the place it is a copy of: its blocks have
+the same fine detail by the same recipes and the same Detail setting, and in a
+copy of the Keep grass and flowers grow, chimneys smoke and the Keep's own
+light falls (`cmd/emberkeep/quest_dress.go`,
+[Fine detail](detail.md#recipes)). A block of `boxes` is dressed as one that a
+player put there. Animals stay out of it.
+
+A place `in` `scene` counts from its lowest corner. A step with such a place
+is in the set piece it names with `in`, else in that of the last `scene` step
+before it, else the next. **All places of a step are in one world**: nobody can
+carry a thing out of a set piece. `Book.CheckStages` and a test hold that, and
+that each set piece named has its file. These are there:
+
+- `lesson_ground`: the training grounds as they are new. The middle is
+  24.5, 8, 24.5.
+- `bramble_ground`: the same ground for lesson 5: keepers come in at the middle and
+  look at the bramble.
+- `hall_supper`: the Great Hall with its doors shut and no creatures. Add
+  54, -60, 70 to a place in the Keep.
+- `hall_seat`: the same hall, for the end of a giant's quest: keepers come in
+  facing the tables, the Old Keeper is there, and the Gardener comes and sits
+  down.
+- `weed_garden`: the Gardener's corner of the Hearthyard, with nobody else in
+  it. Add 200, 8, 30 to a place in the Keep.
+
+### A foe that is somebody, and a fight won by being kind
+
+A foe's `tough` (0 to 40) is how many times the health of its kind it has.
+Its `name` may be that of one of the cast: the game then draws them, about
+five blocks tall and smaller as their bad mood goes, in place of the creature
+(`cmd/emberkeep/quest_foe.go`). The cast member is not also standing there
+while the fight goes on, and is after it.
+
+A `scene` step's `mends` lets a healing circle win the fight (#468):
+
+| Field | What it is |
+|---|---|
+| `prop` | The things to mend, one at each spot, in the set piece |
+| `share` | How much of its whole health a foe loses for each, above 0 and at most 1. The foe with the most health left loses it |
+| `half` | Optional. A talk said in small bubbles, that nobody has to answer, once half of the foes' health is gone |
+
+A spot that heals (Tea Time, Ring of Embers, Warm Glow, Big Bloom) mends each
+thing inside it once, whoever of the party laid it. Things still to mend have
+the gold marks. Blows work as well. A fight that starts again has everything
+thirsty again. Give the step `lend` with a weapon that heals, and it is in the
+hands of everyone in the party for the step.
+
+### How a thing looks
+
+A prop's `model` is a name in `data/questprops/*.json`
+(`internal/questprop`): a list of [pieces](pieces.md), each with `piece`, `at`
+(voxels from the thing's own place, 16 to a block) and `turn` (quarter turns).
+A model has `here`, how it looks while it is still to do, and `done`, how it
+looks after: left out it stays the same, and an empty list has it gone. A part
+may have `spot`, to be at that spot of the prop only, and `from` and `until`
+(step ids), to be there from a step or up to it. A model with no such name
+shows as a floating picture.
+
+- A piece's front faces south. A keeper who enters `lesson_ground` looks
+  north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
+- Stand a piece on the ground. Sunk into it, it gets no light and is black.
+- A prop that no step uses only stands there. Its model has `"scenery": true`,
+  or the checker asks whether a step forgot it.
+
+A step's `icon` is a picture `art/quest/<icon>_48.png`
+([the icons](quests/early-props.md)); without one a plain shape is drawn.
+
+**How a thing sounds.** Picking a thing up, a lantern or a brazier that is lit
+and one of the cast who wakes have sounds without any work. Another thing that
+is done sounds by the end of its model's name (`propSounds` in
+`cmd/emberkeep/audio_quests.go`); one with no line there is heard as the blow
+that did it and the count that goes up. See [Sound](audio.md#quests).
+
+### The cast
+
+Each has `id`, `name`, `line` (one line for the Codex), `model` (their
+figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
+have one, `place` (where they are when no quest moves them) and `voice`.
+One with a seat is a cold brazier until a keeper lights it; one without, like
+the weeds, is always awake. Taking a quest wakes its giver, and a step wakes
+the one it is about, unless a step's `wakes` names them: they sleep in that
+brazier until it is lit. So let somebody else give that quest: Pip gives the
+Gardener's. The Great Hall and the quest book count a quest as that of the
+first of its `seats`, and else as its giver's (`Quest.Teller`).
+
+## Writing a quest
+
+This is all you need to add a small quest. You write one file, and no code.
+
+### From an idea to the game
+
+1. **Say it in one line.** "The Cook needs his small spoon, which is as big as
+   you are." If the line is not fun, the quest will not be.
+2. **Copy the example** at the end of this page to
+   `data/quests/<your_id>.json`, and give it your id, name and `order`. An id
+   is for ever, so pick a plain one.
+3. **Write the steps first**, then the talks. Three to six steps are a small
+   quest. Use at least two kinds of step.
+4. **Find your places** (below).
+5. **Check it.** Run this until it says `OK`:
+
+   ```sh
+   go run ./cmd/questtool check
+   ```
+
+   A line `problem:` must be put right. A line `look at:` is advice: read the
+   sentence again, and keep it if you still like it. `-quick` leaves out the
+   walk to every place, which takes a few seconds.
+6. **Look at the whole set.** The map shows which quest opens which, and what
+   each gives:
+
+   ```sh
+   go run ./cmd/questtool map -out /tmp/quests.svg
+   ```
+
+7. **Play it**, from any step, with every quest before it done:
+
+   ```sh
+   go run ./cmd/emberkeep -quest big_spoon -quest-step 2
+   ```
+
+8. **Let the robots play it:**
+
+   ```sh
+   go test ./internal/questbot -run 'TestRobotsFinishEveryQuest/big_spoon' -v
+   ```
+
+9. **Read it aloud** to someone, and have someone else play it who has not
+   read the file. Then open a pull request. It checks and plays every quest
+   again.
+
+### Finding a place
+
+A place in the Keep is counted from the Keep's middle at the Crag's top: x to
+the east, y up, z to the south. The game's `-x`, `-y` and `-z` count from the
+corner of the world, so add 896, 308 and 896. The Cook at `[20, 64, -40]` is:
+
+```sh
+go run ./cmd/emberkeep -x 916 -y 372 -z 856 -hour 12
+```
+
+Walk or fly until you like a spot and press F3. The debug text ends with "in
+the Keep's numbers: 20.0, 64.0, -40.0": those three go in `at`. In the training
+grounds it shows the numbers for `{"in": "grounds"}`. Some to start from:
+
+| Where | `at` |
+|---|---|
+| The Great Hall's floor | x -50 to 50, y 64, z -66 to -10 |
+| The Garden Ward, by the west wall | `[-120, 0, 84]` |
+| The Gardener, on the grass west of the beds | `[-196, 0, 18]` |
+
+- Prefer `{"near": "cook"}` to a number. If the Cook moves, your quest does.
+- `{"in": "hearth"}` and `{"in": "land"}` are the keeper's own. They build
+  there, so put nothing there that must stand in one exact spot.
+- The checker walks from the keeper's hearth to each place. "Nobody can walk
+  there" means a wall, a drop or a closed room. "Inside a block" means the y
+  is too low.
+- Keep one step's place under a minute's walk from the last. A quest is
+  not a walk.
+
+### Writing for two readers at once
+
+A child of six and the grown-up beside them read the same words. Give each
+their own joke, in the same sentence. Never write one line for the child and
+then one for the grown-up.
+
+The way that works: **the words are plain, and the thing they say is odd.**
+
+> My soup has gone lumpy. I turned my back for 300 years.
+
+The child laughs at lumpy soup. The grown-up laughs at the 300 years. Nobody
+had a word explained.
+
+- **The objective is for the child.** It says what to do, in at most 8 words,
+  with no joke in it: "Bring the spoon to the Cook." Someone who reads slowly
+  must be able to play from the objectives and the icons alone.
+- **The jokes are in the talks**, which nobody must read to go on.
+- **Put the long version behind "Tell me more"** (`"more": true`): old tales,
+  second jokes.
+- **People are funny because they are serious.** The Cook does not know that
+  he is funny. No winks, no puns explained, no "haha".
+- **Nobody is mean, and nobody is stupid.** A joke is never on the reader, on
+  how somebody looks, or on who did it wrong.
+- **Nothing is scary.** Foes are cross, lost or in the way. They are calmed,
+  never killed. Nobody dies, and nobody is left alone in the dark.
+- **Nobody is blamed**, not even for the Old Keeper's hall.
+- **No answer is wrong.** Each answer is what a different child would say, and
+  each gets its own reply.
+- **A Memory may be quiet.** It is the one place for something a little sad.
+  It ends kindly.
+- Take no names, characters or lines from other games, films or books.
+
+### The reading rules
+
+The checker holds these:
+
+| Rule | If not |
+|---|---|
+| A bubble, a hint and a Memory have at most two sentences | `problem` |
+| An objective is one sentence of at most 8 words | `problem` |
+| Sentences of at most 14 words | `look at` |
+| Words of at most 8 letters, but for names | `look at` |
+| A plain word where there is one: "use", not "utilise" | `look at` |
+| No dark words | `look at` |
+| Fewer than ten of one foe in a step | `look at` |
+| The two hints say different things | `look at` |
+
+`nudge` is a push: "It lies in the garden, by the west wall." `show` is the
+answer, whole: which mark, and which key. By their second hint nobody is ever
+stuck.
+
+### What goes wrong most
+
+- **A prop with too few spots.** A step that finds three needs three spots.
+- **A talk that nobody opens.** Every talk is in a step, or in the `then` of an
+  answer.
+- **A weapon the keeper does not have.** Lend it (`"lend": "bow"`), or put it
+  in `needs`.
+- **A reward given twice.** A weapon, a keepsake, a shortcut and a seat are
+  each in one quest only.
+- **A foe that is not there.** The checker lists a name near
+  yours if there is one. The kinds are the `enemies` of
+  `data/dungeons/spring.json`.
+- **Two things in one spot**, so that the use key picks the wrong one.
+- **A puzzle with its answer only in the talk.** Put it in the hint too.
+
+### What the robots prove
+
+The robot player (`internal/questbot`) joins a real server as a game does, and
+sends only the messages a game sends. It finds its way by the gold marks, the
+things and the cast that the server tells it of. From the file it takes only a
+puzzle's answer. It plays each quest alone and as a party of four. In every
+step one keeper leaves the game and comes back. Then it checks that nothing
+was lost, that the quest never went back, and that each reward came once.
+
+It does not prove everything. It walks through walls (that a place can be
+walked to is the checker's part), it sees no pictures, and it cannot say
+whether a quest is fun.
+
+`internal/questbot` has a small stand-in for the quests' server rules, so that
+the robot itself is tested. On the real rules it plays the small sample and
+`internal/server/testdata/quests/grand_tour.json`, which has every kind of
+step. `TestRobotsFinishEveryQuest` plays the game's own quests on the
+real rules. It also guesses how long a new reader takes alone, and fails when
+the four lessons that give the basic weapons take over 15 minutes together.
+Only play tells the real time.
+
+At a `use` with `hit`, the robot holds the weapon, stands where its blow or
+skill reaches, and strikes until the server counts it (`strike.go`).
+
+### A finished example
+
+"A Spoon for Someone Large" is a whole small quest: a talk, a thing to carry
+and a bell to ring. It is a test's file
+(`internal/questcheck/testdata/quests/big_spoon.json`) and not in the game. A
+test holds that it is shown here as it is, and passes the checker without one
+`look at`.
+
+```json
+{
+  "$schema_version": 1,
+  "note": "The finished example of the writer's guide (docs/quests.md). It is no quest for the game.",
+  "id": "big_spoon",
+  "name": "A Spoon for Someone Large",
+  "chapter": "odd_jobs",
+  "order": 1,
+  "giver": "cook",
+  "icon": "spoon",
+  "needs": {},
+  "props": [
+    {"id": "spoon", "name": "the big spoon", "model": "big_spoon", "spots": [
+      {"place": {"in": "keep", "at": [-120, 0, 84]}}
+    ]},
+    {"id": "bell", "name": "the soup bell", "model": "small_bell", "spots": [
+      {"place": {"in": "keep", "at": [26, 64, -40], "within": 3}}
+    ]}
+  ],
+  "talks": [
+    {"id": "ask", "lines": [
+      {"who": "cook", "text": "My soup has gone lumpy. I turned my back for 300 years.", "clip": "think"},
+      {"who": "cook", "text": "I need my small spoon. You may need both arms."},
+      {"who": "cook", "text": "The big spoon is out on loan. Somebody lives in it.", "more": true}
+    ]},
+    {"id": "thanks", "lines": [
+      {"who": "cook", "text": "There it is! Did you wash it?", "clip": "laugh"}
+    ], "choices": [
+      {"id": "yes", "text": "Yes.", "then": "clean"},
+      {"id": "sat", "text": "I sat in it.", "then": "sat_in"}
+    ]},
+    {"id": "clean", "lines": [
+      {"who": "cook", "text": "Oh. That was where the taste was."}
+    ]},
+    {"id": "sat_in", "lines": [
+      {"who": "cook", "text": "Everybody does. It is a very good spoon."}
+    ]},
+    {"id": "lunch", "lines": [
+      {"who": "cook", "text": "Lunch! It is only 300 years late."}
+    ]}
+  ],
+  "steps": [
+    {"id": "hear", "kind": "talk", "objective": "Talk to the Cook.", "icon": "talk",
+      "hints": {"nudge": "The Cook is in the Great Hall.", "show": "Follow the gold mark. Then press the talk key."},
+      "talk": {"who": "cook", "talk": "ask"}},
+    {"id": "bring", "kind": "carry", "objective": "Bring the spoon to the Cook.", "icon": "spoon", "after": "thanks",
+      "hints": {"nudge": "It lies in the garden, by the west wall.", "show": "Pick up the spoon at the gold mark. Then go back to the Cook."},
+      "carry": {"prop": "spoon", "count": 1, "to": {"near": "cook", "within": 6}}},
+    {"id": "ring", "kind": "use", "objective": "Ring the soup bell.", "icon": "bell", "after": "lunch",
+      "hints": {"nudge": "The bell is next to the Cook.", "show": "Go to the gold mark. Then press the use key."},
+      "use": {"prop": "bell", "count": 1}}
+  ],
+  "rewards": {"xp": 60, "essence": 10, "opens": ["party_banner"]},
+  "memories": [
+    {"id": "twelve_bowls", "name": "Twelve Bowls", "text": "The Cook still sets out twelve bowls. Nobody has come home yet."}
+  ]
+}
+```
+
+Why it is so:
+
+- `hear` says at once who wants what. Its third bubble is only for those who
+  ask for more.
+- `bring` ends by the Cook (`"near": "cook"`), so nobody walks back for the
+  `after` talk.
+- `thanks` asks a question. Both answers are right, and both are about the
+  same bad idea.
+- `ring` is a loud little end: the child does something, and lunch is served.
+- The Memory is the quiet part: twelve bowls, and nobody home yet.
+
+## How the server plays a quest
+
+`internal/quest` has the rules of a step (`play.go`): what a keeper did goes
+in, and their entry comes out. `internal/server/quest_*.go` feeds them. Only
+the journal lasts. Everything else is of the moment and is made again from the
+journal: after a restart a keeper is on the same step, as far on as they were,
+with every loose thing back at its place. No quest changes a block of the
+world, and a request that may not be done changes nothing.
+
+- **One objective.** A keeper may take many quests and follows one. When it is
+  done the next one they took is followed.
+- **Things** are each keeper's own. What is in hand is brought by coming near
+  where it goes. Put down, it waits there. Whoever leaves the game or the world
+  with it finds it at its place again. A thing that `hops_away` is out of
+  breath after three hops.
+- **The cast.** Someone with no `place` waits by the keeper's hearth while a
+  step wants them, so nobody is looked for in vain.
+- **A party moves together.** What a keeper does counts for each friend on the
+  same step within 32 blocks. A friend's wrong try never counts. A friend may
+  join at the step another is on, and one who has done the quest may help, for
+  no second reward.
+- **Creatures** of a step are seen by the keepers in its fight and by nobody
+  else. They are as strong as the lowest of those keepers can take, give no XP
+  and drop nothing. Who is down gets up by themselves. What is calm stays calm.
+- **Walking and chasing.** Who walks with a keeper waits for them. Who runs
+  from them has breath for three runs. Touching them is catching them.
+- **Building** is looked at once a second, on the keeper's own land within 16
+  blocks of them. A room is any closed place, a door counts as shut, and they
+  may stand in it or beside its door. Light from the hearth does not count.
+- **Set pieces.** Coming up to the gold mark takes a keeper in, to a friend's
+  if one is in it. The game is told which one (`SceneState`) before its blocks
+  come, so it dresses them as it first draws them. Travelling home leaves it. They are in again when they come
+  back to the mark, or wait 10 seconds by it. Leaving one that is only to be
+  seen counts as having seen it.
+- **Hints** come by themselves: the nudge after 90 seconds without progress,
+  the answer after 3 minutes. After the answer the engine helps: a wrong one of
+  an `order` does no harm, any blow is right, nothing hops or runs away, and a
+  weapon the keeper does not have is not waited for.
+- **Talks** open one at a time, and the others wait. One that a game never ends
+  is over after 5 minutes. A talk step's talk can always be asked for again.
+- **Rewards** are given in the same moment as the quest is done in the
+  journal, and saved with it: once, whatever the connection does.
+
+A quest whose file changed is put right as the keeper joins (`Book.Mend`): a
+step that is gone starts the quest again, and marks that are gone are left out.
+
+`server.Config.Quests` plays other quests than the game's, for tests and tools.
+`internal/server/quest_engine_test.go` plays all of it: alone, in a party, over
+a restart in every step, and by keepers who do whatever comes to mind.
+
+## What is saved
+
+Save form 19 (`internal/server/save.go`) has for each keeper, besides what
+form 18 had, three records with a form of their own, and one for the world:
+
+| Record | Package | Holds |
+|---|---|---|
+| Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
+| Codex | `codex.Known` | Entries found, entries half seen (one skill of a mix), the best tries at Echoes (#483, #484, #486) |
+| Made looks | `madelook.Shelf` | Up to 20 looks, the one worn over each weapon type, boss marks (#487) |
+| Firsts (the world's) | `codex.Firsts` | Who found each mix and Echo first |
+
+Two things are kept where they belong, not in the journal: the weapon types a
+keeper has unlocked are in their progress, and keepsakes are pieces in their
+gear. So nothing can disagree. All four records share `internal/record`.
+
+An older world gets empty records, all four basic weapon types unlocked, and
+everything else as it was.
+
+### Weapon types and families
+
+A **family** is a role: Melee, Ranged, Magic or Support (`progress.Family`).
+A **type** is one weapon: the Bow (`progress.Type`). Until version 29 there was
+one type to a family and one word for both. All sixteen planned types have
+their numbers and ids in `internal/progress/types.go`; `progress.Types` counts
+those that are built (four). To build one: raise `Types`, and give it its data,
+its Twists, and a box in `internal/madelook`. No save or message
+format changes: a record with fewer types reads with the others new.
+
+- `progress.Weapon.Unlocked` says a keeper has a type. `Character.Unlock`
+  gives one, at half the keeper's level. `Character.Hand` may be `NoWeapon`.
+- **The server refuses a type the keeper has not unlocked** (#466): to hold
+  (`SetWeapon`), wear, make or forge one. `quest.Book.Opens` gives the quest
+  whose `rewards.weapon` opens a type; the Weapons menu names it.
+- A lent weapon (`lend`) is held unlocked or not. It gains no XP, only the
+  skills of its level work, and the keeper cannot put it down.
+- Gear keeps its `Line` (a family's, or cloth); a weapon also has a `Type`.
+  `Craft` and `Forge` name the type wanted.
+- `gear.Piece.Keepsake` is a keepsake's id: a keeper has one of each, and it
+  is never broken down or given away. See "Keepsakes".
+
+### A new keeper's first weapon
+
+A new keeper starts with cloth, bare hands and nothing unlocked
+(`progress.Newcomer`, `gear.StartBare`), and gets their first weapon from Pip
+(#467). A keeper that a world already has keeps every weapon they had.
+`server.Config.AllWeapons` starts new keepers with the four basic types: tests
+and measurements use it, and so does the game for `-screenshot`, `-bench` and
+`-fight` without `-quest`.
+
+- **Pip wakes** when a new keeper stands by their hearth: a short hello, then
+  four pictures, one for each lesson that gives a weapon and needs nothing.
+  It is the game's own talk (`cmd/emberkeep/quest_first.go`), and only the
+  choice goes to the server, as `QuestTake`. See [Quests in the
+  interface](ui.md#quests). A keeper from before the lessons, with weapons
+  and no quest, is greeted once on a computer, and the lessons are an offer.
+
+- **Bare hands** strike nothing. A dungeon or Sparring start with them is
+  answered with a `QuestNote` `NoteQuestRefused`, whose `Quest` is the first
+  quest that gives a weapon ("" while there is none) and whose `Who` is the
+  friend with bare hands, 0 for the keeper who asked. A weapon a step only lends
+  counts as bare hands. In Sparring a friend with
+  bare hands looks on. The game opens Weapons with the offer.
+- **"I know all this!"** is `QuestAct` `QuestKnowAll`: the four basic types and
+  their first weapons at once, and `Journal.KnowsAll`. It asks nothing else. A
+  second time gives nothing more, and it is refused in a dungeon or a fight.
+- The quest rules give things through `giveWeapon`, `giveKeepsake`, `lend` and
+  `takeBack` in `unlock.go`: each keeps, tells and wears what is needed.
+
+### Keepsakes
+
+`data/gear/keepsakes.json` has every keepsake: `id`, `name`, `slot` (armour or
+`charm`), `line`, `words` (what it does, at most 60 letters), `effects`, and
+`use` for one that works only when its keeper uses it:
+
+| `use` | What it is |
+|---|---|
+| `button` | The words on its button, at most 12 letters |
+| `seconds`, `wait` | How long it lasts, and how long after that it may be used again |
+| `reach_blocks` | For one used at a place: how far away. Without it, it is used where the keeper is |
+| `party` | Only the keeper's party is told |
+
+An effect is one of five kinds, each with its own fields:
+
+| `kind` | Fields | What happens |
+|---|---|---|
+| `look` | `show` (`flowers`, `ghost`, `warmth`, `mark`), `seconds` for what it leaves behind | Every game that can see the keeper draws it |
+| `move` | `move` (`wobble`, `sway`) | The body moves so |
+| `light` | `blocks` | It lights that far round the keeper in the dark |
+| `sound` | `cue`, `listen_blocks` | The cue is heard; animals that near sit down to listen |
+| `help` | `heal`, `every_seconds`, `blocks` | The server mends friends that near, hurt and not in a fight. Never the wearer |
+
+A keepsake begins with the numbers of the lowest uncommon piece of its slot,
+and Upgrade at the Hearth makes it as strong as the best uncommon one there is
+(`Tuning.Renewable`). To add one, add it to the file: a new `show` or `move`
+also needs its drawing in `cmd/emberkeep/charms.go`, and a new `cue` its sound
+in `charmSounds` (`cmd/emberkeep/audio_quests.go`). Every game that is told of
+the charm plays the cue where its keeper is.
+
+### Twists
+
+`progress.Weapon.Twists` has a pick (1 or 2, 0 for none) for each of the four
+Twist places of a type, and its mastery. `PickTwist` picks one when the weapon
+has reached that place's level, or at once where the keeper had picked an old
+15% perk or mastery: the free new pick. `Character.TwistsDue` counts the picks
+that are open; `combat.Weapon.Due` only those with something built to pick,
+which is what the game asks for. `Character.TwistsOn` gives the picks that
+count: a pick whose place is not open counts as none.
+
+**What they do (#477).** Each weapon of
+[weapons.json](../data/weapons/weapons.json) has two `twists` for each place,
+both of one skill, and its `masteries`. A `change` holds the fields of the
+skill that change; the changed skill goes through the skill's own reader, so
+a Twist can use every shared part ([Weapon skills](skills.md#twists-477)), and
+a mistake stops the file from loading. `combat.Weapon.Twisted` gives the
+weapon with a keeper's picks: the server fights with it (`Server.held`), and
+the game aims, waits and moves by it (`game.wield`). A Twist with no `change`
+is not built yet: the screens show it as "Coming soon!", and the server
+refuses it. #482 built the Fire Staff's and the Ember Censer's; #481 builds
+the rest.
+
+**The rules**, kept by the server (`Server.pickTwist`): a first pick is made
+anywhere outside a fight; one in place of another is as free, beside any
+hearth of the land (`server.HearthReach`). A friend is told of the picks by
+`Outfit`, and which Twist a shot or a circle has by `Shot.Twist` and
+`Spot.Twist` (`proto.TwistLook`).
+
+**The old perks do nothing any more.** They stay in the record, as each
+leaves its free pick. `PickPerk` and `PickMastery` stay in the format; the
+server answers them with `Progress` and keeps nothing.
+
+## Messages
+
+Protocol 29 is every change of 2.2 at once. `internal/proto/quests.go` and
+`internal/proto/fight.go` say what each message means; the kinds on the wire
+are 113 to 156 (`internal/wire/later.go`, where one function for each message
+both writes and reads it).
+
+| For | Asked by a game | Told by the server |
+|---|---|---|
+| Quests (#462, #464) | `QuestAct`, `TalkAct`, `PropAct` | `Journal`, `QuestNote`, `TalkOpened`, `QuestReward`, `QuestProp`, `CastAt`, `QuestMarker`, `SceneState`; the world `Scene` |
+| Twists, keepsakes (#466, #477) | `PickTwist`, `UseCharm` | `Outfit`, `CharmUsed` |
+| Made looks (#487) | `SaveLook`, `LookAct` | `MadeLook`, `Looks` |
+| Shared skill code (#480) | `Hold`, `Touch`; `Press`, `Held` and `Points` on `Strike` | `Holding`, `SpotMoved`, `SpotEnded`, `ShotTurned`, `LobStopped`, `Status`, `Shoved`, `Laid`, `LaidGone`; more on `Blow`, `Shot` and `Spot` |
+| Codex, mixes, Echoes (#483, #484, #486) | `CodexMet`, `Emote` | `Codex`, `CodexNote`, `Firsts`, `Mixed`, `Emoted` |
+| The Old Keeper (#485) | `HoldKey` | `Lantern`, `KeyHeld`, `OldKeeper` |
+| Sounds (#189, #474) | `Motion`, `Hold` | `Motioned`, `Built`; `Hit`, `Thing` and `Block` on `ShotEnded`, `Cause` on `Hurt`, `Place` on `DungeonNote` |
+
+A quest's messages carry ids and never text: the game has the same files. A
+game turns the bubbles of a talk itself, at its keeper's own speed, and says
+only that a talk is over.
+
+**Built today on the server:** it tells a keeper who joins their `Journal`,
+`Codex`, `Firsts` and `Looks`; it plays the quests, with every message of
+that row; it keeps a `PickTwist`; it tells others the `Outfit` (but no made
+look); and it does the whole row for sounds. It tells
+all of the shared skill parts (#480) but `Shoved`, and the game shows them,
+but for `Holding` ([Weapon skills](skills.md), "What a game is told and
+shows"). Every other request, but `UseCharm` and `QuestKnowAll`, is read and
+ignored until its issue is built, and the game sends and shows none of them
+yet.
+
+Added to protocol 29 as the skill parts were built, before its release:
+`Thick` on `Spot` (a wave), `Ground` on `LobStopped`, `At` on `Status`, and
+the state `StatusKeeps` (11). A game or a server of protocol 29 from before
+that does not read these messages.

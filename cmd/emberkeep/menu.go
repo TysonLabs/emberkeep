@@ -99,7 +99,7 @@ func playingWhere(join string) where {
 // Inventory or Talents & Abilities, a Sparring screen or the Build
 // Library. The player's body stays while one is.
 func (g *game) inMenu() bool {
-	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.sparUI.open() || g.library.open || g.dungeonModal()
+	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.sparUI.open() || g.library.open || g.dungeonModal() || g.questModal()
 }
 
 // aimedSkill says a skill is aimed in fighting mode.
@@ -125,7 +125,11 @@ func (g *game) escape() {
 	case g.menu.open:
 		g.closeGameMenu()
 	case g.rpg.open != rpgNone:
-		g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
+		if !g.twistBack() { // the choice screen goes back to Talents (#477)
+			g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
+		}
+	case g.questModal():
+		g.questBack() // a talk, or the end of a quest (#464)
 	case g.sparUI.open():
 		g.sparBack()
 	case g.library.open:
@@ -134,6 +138,8 @@ func (g *game) escape() {
 		g.closeHearth()
 	case g.at.menu && g.guide.painting != nil:
 		g.leavePainter() // asks first when there are changes
+	case g.at.menu && g.guide.quests:
+		g.guide.quests = false
 	case g.at.menu:
 		g.closeMenu()
 	case g.aimedSkill():
@@ -335,6 +341,8 @@ func (w where) about(realm int) string {
 		place = "Your workshop"
 	case proto.Dungeon:
 		place = "A dungeon"
+	case proto.Scene:
+		place = "On a quest"
 	}
 	if w == aloneNoSave {
 		place += " · Not saved"

@@ -121,7 +121,8 @@ func (s *Server) forgetInvites(p *player) {
 // gives its keepers. A keeper in a run starts nothing. A party with a
 // keeper in a dungeon run, or in Sparring, does not start; the asker is
 // told the adventure already started when it is a dungeon. Two keepers
-// with weapons of one family stop the start, and the party is told who.
+// with weapons of one family stop the start, and the party is told who. So
+// does a keeper with bare hands, and the asker is offered the lesson.
 func (s *Server) partyStart(p *player) ([]*player, bool) {
 	if s.inRun(p) || inDungeon(p.in) {
 		return nil, false
@@ -136,9 +137,13 @@ func (s *Server) partyStart(p *player) ([]*player, bool) {
 			return nil, false
 		}
 	}
+	if o := unarmed(keepers); o != nil {
+		s.offerLesson(p, o) // #466
+		return nil, false
+	}
 	for i, a := range keepers {
 		for _, b := range keepers[i+1:] {
-			if gear.LineOf(a.char.Hand) == gear.LineOf(b.char.Hand) {
+			if gear.LineOf(a.ownHand()) == gear.LineOf(b.ownHand()) {
 				for _, o := range keepers {
 					o.out = append(o.out, proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{a.number, b.number}, At: s.now})
 				}

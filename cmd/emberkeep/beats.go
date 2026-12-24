@@ -21,8 +21,8 @@ func friend(who int) bool { return who != me }
 // weaponLevel gives the level of the weapon a keeper made an effect with:
 // the player's own from their character. Another keeper's is not told to
 // this game, so it is 0, not known: their effects show at the first stage.
-func (g *game) weaponLevel(who int, f progress.Family) int {
-	if friend(who) || f < 0 || f >= progress.Families {
+func (g *game) weaponLevel(who int, f progress.Type) int {
+	if friend(who) || f < 0 || f >= progress.Types {
 		return 0
 	}
 	if *castLevelFlag > 0 {
@@ -33,7 +33,7 @@ func (g *game) weaponLevel(who int, f progress.Family) int {
 
 // familyOf gives the family of the weapon a keeper holds. One not known
 // holds the Sword & Shield, as every keeper starts.
-func (g *game) familyOf(who int) progress.Family {
+func (g *game) familyOf(who int) progress.Type {
 	if who == me {
 		return g.inHand()
 	}
@@ -53,7 +53,7 @@ func (g *game) tellGround() {
 // gatherLook plays the gather of a skill: a little light at the hand
 // while the body winds up, in every game. A blow given up takes it away
 // (cancelBlowSpots). A drawn arrow has its own (bow_draw).
-func (g *game) gatherLook(who int, seed uint32, at [3]float64, yaw float64, place int, f progress.Family, s *combat.Skill) {
+func (g *game) gatherLook(who int, seed uint32, at [3]float64, yaw float64, place int, f progress.Type, s *combat.Skill) {
 	if s == nil || s.Act == nil || s.Draw != nil || place < 1 {
 		return // the basic attack comes too often to announce
 	}

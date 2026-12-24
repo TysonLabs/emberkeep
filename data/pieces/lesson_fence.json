@@ -1,0 +1,108 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_fence",
+  "size": [64, 19, 3],
+  "anchor": [32, 0, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#8a5a32"},
+    {"key": "b", "colour": "#a9743f"}
+  ],
+  "layers": [
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb.",
+      "..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb..bbbbb."
+    ],
+    [
+      "................................................................",
+      "...bbb....bbb....bbb....bbb....bbb....bbb....bbb....bbb....bbb..",
+      "...bbb....bbb....bbb....bbb....bbb....bbb....bbb....bbb....bbb.."
+    ]
+  ]
+}

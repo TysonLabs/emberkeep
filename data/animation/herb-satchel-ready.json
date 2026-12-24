@@ -1,0 +1,81 @@
+{
+  "$schema_version": 1,
+  "action": "herb-satchel-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "trowel up, ready to toss",
+      "ease": "in-out",
+      "joints": {
+        "ShoulderFwdR": -1,
+        "ArmR": 29,
+        "ArmOutR": -3,
+        "ElbowR": 88,
+        "ForearmRoll": 20,
+        "WristBend": -7,
+        "WristSide": -9,
+        "WristRoll": -14,
+        "Wrist": -35,
+        "BladeEdgeR": 84,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -9,
+        "ArmL": 17,
+        "ArmOutL": -3,
+        "ElbowL": 56
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "trowel up, ready to toss, breath",
+      "ease": "in-out",
+      "joints": {
+        "ShoulderFwdR": -1,
+        "ArmR": 29,
+        "ArmOutR": -3,
+        "ElbowR": 90,
+        "ForearmRoll": 20,
+        "WristBend": -7,
+        "WristSide": -9,
+        "WristRoll": -14,
+        "Wrist": -35,
+        "BladeEdgeR": 84,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -9,
+        "ArmL": 17,
+        "ArmOutL": -3,
+        "ElbowL": 59
+      }
+    },
+    {
+      "ms": 2000,
+      "name": "trowel up, ready to toss",
+      "joints": {
+        "ShoulderFwdR": -1,
+        "ArmR": 29,
+        "ArmOutR": -3,
+        "ElbowR": 88,
+        "ForearmRoll": 20,
+        "WristBend": -7,
+        "WristSide": -9,
+        "WristRoll": -14,
+        "Wrist": -35,
+        "BladeEdgeR": 84,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -9,
+        "ArmL": 17,
+        "ArmOutL": -3,
+        "ElbowL": 56
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "trowel up, ready to toss", "ease": "in-out", "joints": {"ShoulderFwdR": 13, "ArmR": 32, "ArmOutR": 18, "ElbowR": 85, "ForearmRoll": -1, "WristBend": -3, "WristSide": 14, "WristRoll": 5, "Wrist": -42, "BladeEdgeR": 108, "AutoBendOff": 1}, "right": {"forward": 0.22, "up": 0.31}},
+      {"ms": 1000, "name": "trowel up, ready to toss, breath", "ease": "in-out", "joints": {"ShoulderFwdR": 13, "ArmR": 32, "ArmOutR": 18, "ElbowR": 87, "ForearmRoll": -1, "WristBend": -3, "WristSide": 14, "WristRoll": 5, "Wrist": -42, "BladeEdgeR": 108, "AutoBendOff": 1}, "right": {"forward": 0.22, "up": 0.31}},
+      {"ms": 2000, "name": "trowel up, ready to toss", "joints": {"ShoulderFwdR": 13, "ArmR": 32, "ArmOutR": 18, "ElbowR": 85, "ForearmRoll": -1, "WristBend": -3, "WristSide": 14, "WristRoll": 5, "Wrist": -42, "BladeEdgeR": 108, "AutoBendOff": 1}, "right": {"forward": 0.22, "up": 0.31}}
+    ]
+  }
+}

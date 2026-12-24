@@ -115,6 +115,7 @@ func (f *FirstPerson) Draw() {
 	}
 	lightFigure(f.Sun)
 	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.off(placed)}, f.Drawn)
+	f.drawOutfit(placed)
 }
 
 // main gives what the right hand holds, as the pose turns it (edged).

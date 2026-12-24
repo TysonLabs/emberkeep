@@ -4,8 +4,8 @@ import "math"
 
 // The forms of an Area. They are the same numbers as proto.Circle,
 // proto.Strip, proto.Sector and proto.Ring, so a server and a game can
-// pass them on as they are. They are four of the five shapes the
-// skill-shot rules allow (docs/design.md, rule 2); the fifth, a
+// pass them on as they are. They are five of the six shapes the
+// skill-shot rules allow (docs/design.md, rule 2); the sixth, a
 // projectile, is a shot, not an area.
 const (
 	Circle = 0 // a disc of Radius around At
@@ -16,6 +16,10 @@ const (
 	// Ring is a donut round At: from Inner out to Radius, with a safe
 	// middle (#325).
 	Ring = 3
+	// Triangle is the ground between three corners, At, B and C (#480:
+	// Join the Stars). A game is not told of one yet: proto has no number
+	// for it.
+	Triangle = 4
 )
 
 // Area is the ground a creature's attack covers: a circle, or a strip that
@@ -34,6 +38,9 @@ type Area struct {
 	Facing float64
 	Arc    float64 // of a sector, its whole width, in radians: at most 2π
 	Inner  float64 // of a ring, the radius of its safe middle: below Radius
+	// B and C are a triangle's second and third corners, x and z; At is
+	// its first.
+	B, C [2]float64
 }
 
 // Inside says whether a body is in the area. The body's feet are at pos and
@@ -62,6 +69,8 @@ func (a Area) Inside(pos [3]float64, girth float64) bool {
 		d := math.Hypot(dx, dz)
 		// In when any part of the body is between the two circles.
 		return d <= a.Radius+girth && d >= a.Inner-girth
+	case Triangle:
+		return offTriangle([2]float64{a.B[0] - a.At[0], a.B[1] - a.At[2]}, [2]float64{a.C[0] - a.At[0], a.C[1] - a.At[2]}, dx, dz) <= girth
 	case Sector:
 		if !(a.Radius >= 0) || !(a.Arc > 0) || math.IsInf(a.Radius, 0) {
 			return false
@@ -69,6 +78,29 @@ func (a Area) Inside(pos [3]float64, girth float64) bool {
 		return offSector(dx, dz, a.Facing, a.Radius, math.Min(a.Arc, 2*math.Pi)) <= girth
 	}
 	return false
+}
+
+// offTriangle gives how far the point x, z is from the triangle with its
+// corners at 0, b and c: 0 for a point on it or in it.
+func offTriangle(b, c [2]float64, x, z float64) float64 {
+	corners := [3][2]float64{{}, b, c}
+	off := math.Inf(1)
+	var left, right bool
+	for i, p := range corners {
+		q := corners[(i+1)%3]
+		ex, ez, px, pz := q[0]-p[0], q[1]-p[1], x-p[0], z-p[1]
+		side := ex*pz - ez*px
+		left, right = left || side > 0, right || side < 0
+		along := 0.0
+		if l := ex*ex + ez*ez; l > 0 {
+			along = max(0, min(1, (px*ex+pz*ez)/l))
+		}
+		off = min(off, math.Hypot(px-ex*along, pz-ez*along))
+	}
+	if left != right { // on the same side of all three edges
+		return 0
+	}
+	return off
 }
 
 // offSector gives how far a point, dx and dz from a sector's tip, is from

@@ -1,0 +1,123 @@
+package server
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+)
+
+// SkipToStep puts keeper who on step n, from 1, of a quest of book, as if
+// they had played there: every quest before it is done, with its Memories,
+// what it opens, its weapons and its keepsakes, their level is high enough, and they stand
+// where the step starts, when that is on the land. It is for playtests,
+// pictures and the robot player (#465), never for a request. The keeper must
+// be away: they hear all of it as they join, as anyone does who comes back
+// in the middle of a quest. It gives where they stand. Step 0 is just before
+// the quest: it can be taken and is not, and they stand where they stood.
+func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
+	if who < 1 || who > len(s.players) || s.players[who-1].here {
+		return at, fmt.Errorf("server: keeper %d is not one who is away", who)
+	}
+	p, q := s.players[who-1], book.Quest(id)
+	if q == nil {
+		return at, fmt.Errorf("server: there is no quest %q", id)
+	}
+	if n < 0 || n > len(q.Steps) {
+		return at, fmt.Errorf("server: %s has steps 1 to %d, and no %d", id, len(q.Steps), n)
+	}
+	j := quest.Journal{}
+	unlock := func(id string) {
+		t, ok := progress.TypeByID(id)
+		if !ok || !p.char.Unlock(t) {
+			return
+		}
+		// Its first weapon too, and in bare hands, as giveWeapon does (#466).
+		// Nothing is told: they are away.
+		p.kit, _ = p.kit.FirstWeapon(s.gearTuning(), t)
+		if !p.char.Hand.Built() {
+			p.char.Hand, p.kit = t, p.kit.HoldType(s.gearTuning(), t)
+		}
+	}
+	level := q.Needs.Level
+	before := book.Before(q)
+	if any := q.Needs.Any; len(any) > 0 && !slices.ContainsFunc(before, func(o *quest.Quest) bool { return slices.Contains(any, o.ID) }) {
+		// One of them, and what it needs itself (#467).
+		if o := book.Quest(any[0]); o != nil {
+			for _, b := range append(book.Before(o), o) {
+				if !slices.Contains(before, b) {
+					before = append(before, b)
+				}
+			}
+		}
+	}
+	for _, o := range before {
+		j = j.With(quest.Entry{ID: o.ID, Done: true})
+		for _, m := range o.Memories {
+			j, _ = j.Remember(m.ID)
+		}
+		for _, id := range o.Rewards.Opens {
+			j, _ = j.Open(id)
+		}
+		j = j.Awake(o, len(o.Steps))
+		for k := range o.Steps {
+			j = meetAll(j, &o.Steps[k])
+		}
+		for _, id := range o.Rewards.Seats {
+			j, _ = j.Meet(id)
+		}
+		level = max(level, o.Needs.Level)
+		unlock(o.Needs.Weapon)
+		unlock(o.Rewards.Weapon)
+		p.kit, _, _ = p.kit.GiveKeepsake(s.gearTuning(), o.Rewards.Keepsake)
+	}
+	p.char.Level = max(p.char.Level, min(level, progress.MaxLevel))
+	unlock(q.Needs.Weapon)
+	if n > 1 {
+		j = j.Awake(q, n-1)
+		for k := range n - 1 {
+			j = meetAll(j, &q.Steps[k])
+		}
+	}
+	if n == 0 {
+		p.journal, s.dirty = j, true
+		return p.pos, nil
+	}
+	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID})
+	j.Following = q.ID
+	p.journal, s.dirty = meetAll(j, &q.Steps[n-1]), true
+	if place, ok := q.StartsAt(n - 1); ok {
+		if place, ok = book.Cast.Settle(place); ok {
+			s.standAt(p, place)
+		}
+	}
+	return p.pos, nil
+}
+
+// standAt puts a keeper who is away at a place of the Keep or of their own
+// land, and for a set piece at their hearth, the way into it. Any other place
+// leaves them where they are.
+func (s *Server) standAt(p *player, at quest.Place) {
+	var pos [3]float64
+	switch {
+	case at.In == quest.InKeep && at.At != nil:
+		x, y, z := s.land.KeepOrigin()
+		pos = [3]float64{float64(x) + at.At[0], float64(y) + at.At[1], float64(z) + at.At[2]}
+	case at.In == quest.InKeep:
+		r, ok := s.secretsLaid().Room(at.ID)
+		if !ok {
+			return
+		}
+		pos = [3]float64{float64(r.Front[0]) + 0.5, float64(r.Front[1]), float64(r.Front[2]) + 0.5}
+	case at.In == quest.InHearth || at.In == quest.InScene || at.In == quest.InOwnLand:
+		x, z := s.home(p.number)
+		pos = physics.Spawn(s.world, x, z).Pos
+	default:
+		return
+	}
+	body := physics.Player{Pos: pos}
+	body.Free(s.world)
+	p.pos = body.Pos
+}

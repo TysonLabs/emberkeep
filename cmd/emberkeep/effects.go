@@ -155,7 +155,7 @@ func bladeTip(body *figure.Figure) ([3]float64, bool) {
 // weapon in that body's hand: the player's own, or another keeper's own
 // (#356: not the player's). Spin Slash's spin lays one too, round the
 // body (#371 S5): its clip reaches nothing itself, its circle hits.
-func (g *game) swinging(a *pose.Animator, held progress.Family) bool {
+func (g *game) swinging(a *pose.Animator, held progress.Type) bool {
 	act, _, _, since := a.Acting()
 	w := combat.Of(held)
 	melee := act != nil && w != nil && act == w.Basic.Act && act.Reach > 0

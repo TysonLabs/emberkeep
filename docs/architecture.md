@@ -52,7 +52,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
-| `cmd/skillicons` | Draws the sixteen 48 × 48 icons of the weapon skills of levels 2 to 8 (#371 S5) into `cmd/emberkeep/art`: `go run ./cmd/skillicons -sheet sheet.png`. A test checks the committed pictures are what it draws |
+| `cmd/skillicons` | Draws the sixteen 48 × 48 icons of the weapon skills of levels 2 to 8 (#371 S5), and the Herb Satchel's six (#468), into `cmd/emberkeep/art`: `go run ./cmd/skillicons -sheet sheet.png`. A test checks the committed pictures are what it draws |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/soundtool` | Renders, draws, checks and compares the game's sounds, plays scene files through the game's mixer to a file, and writes the page on which people vote on them. It opens no window and no audio device. See [The synth and the sound tool](soundtool.md) |
 | `internal/synth` | Makes the samples of a sound from its recipe (`data/audio/recipes`), the same on every computer. No graphics or audio library dependency |
@@ -77,8 +77,14 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
 | `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/marks.json`, `data/effects/carve.json`, `data/effects/abilities.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
-| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 5 |
+| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
+| `internal/quest` | The quests' formats (#461): reads `data/quests` strictly (`Load`, `Built`) and keeps a keeper's `Journal`. See [Quests: the formats](quests.md) |
+| `internal/questcheck` | The quest checker (#465): names, places that can be walked to (`internal/questcheck/ground`, which makes a server), quests that can be finished, and the reading rules; and the quest map as an SVG. No graphics library. See [Writing a quest](quests.md#writing-a-quest) |
+| `internal/questbot` | The robot player (#465): plays a quest on a server with the messages a game sends, alone or as four, and leaves and comes back in every step. Only tests use it |
+| `cmd/questtool` | The checker and the quest map on the command line. Opens no window |
+| `internal/madelook` | The looks keepers make for their weapons (#487): the boxes, a look's cubes and a keeper's shelf as records |
+| `internal/record` | What the smaller saved records share: ids, lists and a reader that trusts nothing |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
 | `internal/client` | A game's line to a server, in the same program or across a network. No graphics library |
@@ -472,6 +478,13 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   `Input.PushDrop` is not made. It does nothing in a roll, in water or in
   the air. The distances are in `data/movement/fluidity.json`; see
   [movement.md](movement.md).
+- A move that goes up (`Input.Hop`, #480) throws the body so many blocks
+  up from the ground. Until it lands, `Input.Push` moves it in the air
+  too, with the drop measured from where it left the ground.
+- `Input.Haste` (#480) makes walking and sprinting faster, at most twice as
+  fast. `Input.Solids` are the short-lived solid things a skill raised
+  (`internal/physics/solid.go`): a body stops at one, steps up on one of a
+  block or less, stands on it, and is carried up as it rises.
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
@@ -1101,7 +1114,7 @@ storage and the server; the game's painter is described in
   Keep of K5), and packing every chunk takes about 65 ms on an M3 Max.
   The save keeps chunk form 5 (`world.AppendRuns`), and so do blueprints
   and the workshop rooms in it (`build.TakeBlueprint`): the save is
-  gzipped whole, packed chunks would not gzip, and the save is form 18.
+  gzipped whole, packed chunks would not gzip.
   The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
   blocks as uvarints too.
 - A painted block is a `myblock.Block` (`internal/myblock`): a name, a
@@ -1840,8 +1853,9 @@ for every pull request:
   as the land, the Keep and what players build in changed together. Forms 1
   to 17, with those of 1.0, are refused by `server.Load` with
   `ErrOldWorld`, whose message says to start a new world. The file and its
-  `.bak` are left as they are. No form is upgraded today: `upgrades` is
-  empty until form 19.
+  `.bak` are left as they are. Form 18 is upgraded to 19 (#461): every
+  keeper has the four basic weapon types, their old perks each leave a free
+  Twist pick, and their journal, Codex and made looks start empty.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1860,7 +1874,7 @@ for every pull request:
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
   for block, that each player's blueprints, own blocks, build bar, levels,
-  gear, deeds, finds and ledger are as saved, and that the world saves again in
+  gear, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
   the form written now. A record inside the save with its own form
   (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
   chunk forms)
@@ -2124,11 +2138,17 @@ beside the frame, and its result shows one or more frames later.
 
 ## Season 1 progress (protocol 12, #322)
 
+Since protocol 29 (#461) what this part calls a family is a weapon **type**
+(`progress.Type`), and a family is a role with several types
+(`progress.Family`). The progress record is form 3: it adds, for each type,
+whether it is unlocked and its Twist picks and mastery, and the hand may be
+empty. See [Quests: the formats](quests.md#weapon-types-and-families).
+
 Each keeper has a keeper level and a level for each of the four starter
 weapon families (`internal/progress`, `internal/server/progress.go`).
 
 - `progress.Character` holds the keeper level and XP, the family in hand,
-  each family's level, XP, perk picks and mastery pick, and the Sparring
+  each family's level, XP, Twist picks and mastery pick, and the Sparring
   XP of the day. Levels run from 1 to `progress.MaxLevel` (10); at 10 the
   XP is 0 and stays 0. A new keeper is `progress.New()`: level 1, with
   the Sword & Shield in hand.
@@ -2140,41 +2160,35 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   question 1). Dungeon enemies, chests and clears give `awards.enemy`,
   `chest` and `dungeon_clear` (#324); the end boss will give `boss`
   (#325).
-- `Character.PickPerk` and `PickMastery` keep a pick once the family's
-  level reaches the perk level or `mastery_level`. A later pick at the
-  same level replaces the first (a swap). The server refuses a pick
-  during a fight: in a Sparring run, while down, or while a blow of the
-  keeper's is under way (`Server.mayPick`). Holding the weapon out is not
-  a fight: the training grounds keep keepers in fighting mode. Dungeons
-  add their own rule. `Character.Bonus` sums the picked perks
-  that change one stat, for the weapons' code (#321). `Character.Mastered`
-  gives the picked mastery; a pick the data no longer offers counts as
-  none, so taking a mastery out of the data never stops a world loading.
-- **Perk and mastery effects** (layer 2): `combat.Perked` gives a blow's
-  skill with the keeper's perks (`Character.Bonus` by stat) and, when
-  mastered, the mastery. The server calls it as a blow starts, so a pick
-  never changes a blow, shot or spot already out. The stats
-  (`combat.Stats`; the data check holds progress.json to them):
-
-  | Weapon | Stats |
-  |---|---|
-  | Sword & Shield | `slam_harm` (Shield Slam harm), `slam_wait` (its wait, in the game), `finisher_harm` (the third swing), `swing_step` (the swing's forward step, in the game) |
-  | Bow | `arrow_speed`, `rain_size` (Rain of Arrows radius), `far_harm` (an arrow's harm past half its range, `combat.FarShare`), `rain_wait` |
-  | Fire Staff | `burning_time` and `burning_size` (Burning Ground), `bolt_harm`, `bolt_burn` (more burn ticks, rounded up) |
-  | Ember Censer | `ring_heal`, `ring_size` (Ring of Embers), `wave_harm` (Ember Wave), `ring_wait` |
-
-  Harm and healing round to whole points. Waits and the step are the
-  game's, as the server trusts the game's timing (`combat.WaitShare`,
-  `combat.StepShare`, `Fighter.SetWaitShares`, `Step.Scale`).
+- **Twists (#477):** `Character.PickTwist` keeps a pick once the family's
+  level reaches its `twist_levels` or `mastery_level`, or where an old perk
+  left a free pick. The server (`Server.pickTwist`,
+  `internal/server/twists.go`) refuses one during a fight: in a Sparring
+  or dungeon run, while down, or while a blow of the keeper's is under way
+  (`Server.mayPick`). Holding the weapon out is not a fight: the training
+  grounds keep keepers in fighting mode. It refuses a choice not built, and
+  a change of one picked away from a hearth (`Server.byHearth`).
+- **What they do** (layer 2): `combat.Weapon.Twisted` gives the weapon with
+  the picks that count (`Character.TwistsOn`): the same skills, those with
+  a Twist changed as weapons.json says. It is the same pointer each time
+  for the same picks, and the weapon itself for none. The server takes a
+  blow's skill from it (`Server.held`) as the blow starts, so a pick never
+  changes a blow, shot or spot already out. The game holds it
+  (`game.wield`; `Fighter.Change` lets the waits run on), and starts a
+  friend's blow from theirs (`other.twists`, from `Outfit`). A pick the
+  data no longer offers counts as none, so taking a Twist out of the data
+  never stops a world loading. `Skill.Twist` says which it is, for
+  `Shot.Twist`, `Spot.Twist` and `Laid.Twist`. See
+  [Weapon skills](skills.md#twists-477).
 - **What levels give** (#367 part 1): `level_power` in progress.json.
   `Tuning.Harm(c, family)` is 1 + `weapon_harm` × (the family's level −
   1) + `keeper_harm` × (keeper level − 1): ×1.54 for a level 10 weapon,
   ×1.63 with keeper level 10. The server applies it in `Server.strike`
-  after the perks and the gear (`combat.Stronger`) and before the Bow's
+  after the gear (`combat.Stronger`) and before the Bow's
   draw (`combat.Drawn`), through `combat.Levelled`: the hit, a shot's
   burn and a spot's harm, so every harm path (blows, shots, spots and
-  burns of all four families, basic attacks and skills) has it, and Far
-  Shot and the end boss's glow multiply on top where the blow lands.
+  burns of all four families, basic attacks and skills) has it, and
+  the end boss's glow multiplies on top where the blow lands.
   Heals and wards (#371 S3) are made more by `Tuning.Heal(c, family)`,
   1 + `weapon_harm` × (the family's level − 1), with no keeper part:
   `combat.Levelled` takes both factors, and scales a spot's `heal` and
@@ -2191,14 +2205,7 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   outside a run; in a Sparring or dungeon run it adds the health gained
   to what they have (not while down) and tells everyone in the run's
   world a `Vitals`. On joining, `fit` counts the saved level.
-- **Masteries** (on the signature skill): Mighty Shield Slam pushes a
-  creature it hits 2 blocks away (`Server.knock`; never the dummy);
-  Sticky Rain leaves a sticky patch for 4 s where the rain was, told as a
-  Spot that harms nothing, and creatures under the rain or in the patch
-  walk at half speed (`Server.slowAt`). The Fire Staff's and Ember
-  Censer's are design drafts: Burning Ground 1.5 times as wide, and Ring
-  of Embers 1.5 times as long. The numbers are `combat.Mastery*`.
-  A pick that changes nothing (the same perk again) does not mark the
+- A pick that changes nothing (the same Twist again) does not mark the
   world to be saved, and Sparring at both level caps changes nothing.
 - The server tells the keeper a `proto.Progress` when they join, after
   each pick (kept or not, so the game shows what is kept) and after each
@@ -2233,21 +2240,16 @@ and the reader is strict (`internal/strictjson`).
 | `keeper_xp_to_next`, `weapon_xp_to_next` | XP from each level to the next: 9 numbers, from 1→2 to 9→10 | 1 to 1000000 |
 | `awards` | XP for a dungeon `enemy`, a `chest`, a `dungeon_clear`, the `boss`, a Sparring creature (`spar_enemy`), the most Sparring gives a keeper in a day (`spar_daily_cap`), and the more each dungeon's first clear of a day gives (`daily_first_clear`, #367 part 4) | 0 to 100000 |
 | `skill_levels` | The 4 weapon levels that bring a new skill (#371): every skill in weapons.json after the signature is at one of them (`combat.CheckLevels`, run by `playground -validate` and a test); a level whose skill is not built yet says "Coming soon" | 2 to 10 |
-| `perk_levels` | The 4 weapon levels at which a perk is picked, in order | 2 to 10 |
+| `twist_levels` | The 4 weapon levels at which a Twist is picked, in order (#477). Each is above the level of the skill it changes (`combat.CheckLevels`) | 2 to 10 |
 | `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
 | `level_power` | What each level above 1 gives (#367): `weapon_harm`, the harm a weapon level adds to that family's blows, as a fraction (0.06); `keeper_harm`, the harm a keeper level adds whatever the weapon (0.01); `keeper_health`, the most health a keeper level adds (8). And enemy levels' soft gate (#367 part 2): `below_enemy`, the share of harm less for each keeper level below an enemy's (0.15), and `least_harm`, the least share (0.25) | 0 to 0.25; 0 to 0.1; 0 to 50; 0 to 0.5; 0.05 to 1 |
-| `weapons` | The four families in the order `sword_shield`, `bow`, `fire_staff`, `ember_censer`: each an `id`, a `name`, `perks` (for each perk level a pair of perks) and `masteries` (1 to 6) | |
-| a perk | `id`, `name` and `line` (on-screen words), `stat` (what it changes) and `amount` (a fraction: 0.15 is 15% more, -0.15 is 15% less) | -1 to 1, not 0 |
-| a mastery | `skill`, `name` and `line` | |
+| `weapons` | The four families in the order `sword_shield`, `bow`, `fire_staff`, `ember_censer`: each an `id` and a `name`. What a type's Twists do is in weapons.json | |
 
-No level is two things: a skill level, a perk level and the mastery
+No level is two things: a skill level, a Twist level and the mastery
 level are all different. The starting curve is tuned toward the 2–4
 hour Season 1: about 350 XP for a solo dungeon run of 12 minutes reaches
 keeper level 3 at about 20 minutes, 6 at about 1 hour, 9 at about 2
 hours and 10 at about 2 h 15 min (`TestBuiltPacing` keeps the shape).
-Perk levels 7 and 9 offer the same pairs as 3 and 5 until design
-supplies more; a perk picked twice counts twice. The masteries of the
-Fire Staff and the Ember Censer are drafts until design supplies them.
 
 ## Weapon families (protocol 12, #321)
 
@@ -2275,8 +2277,14 @@ shared Dodge roll.
   skill, none twice), answered with `Progress`. `Server.strike` refuses
   a `Strike` whose skill is not on that bar (`Server.onBar`): a locked
   skill, or one the keeper left off. `Strike.Skill` stays the skill's
-  place in the weapon (file order), so `combat.Perked`'s `n == 1` is the
-  signature.
+  place in the weapon (file order).
+
+- **The shared parts (#480):** spots that move, waves, hopping and
+  returning shots, short-lived solid things, creature states and the rest
+  are data in weapons.json (`internal/combat/parts.go`) and are played by
+  `internal/server/parts*.go`: `Server.tickParts` runs after the burns and
+  before the creatures think. [Weapon skills](skills.md), "Shared parts",
+  has the fields, the rules, and what a game is told and shows.
 
 - `proto.SetWeapon` changes the family in hand outside a fight
   (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's
@@ -2446,7 +2454,7 @@ pieces, materials, ember essence, fragments and embers
   drops (the one draft charm). Each gild level adds `gild.step` (5%) of
   the piece's stats.
 - **In play.** The server scales a blow's harm, and a shot's burn, by the
-  worn weapon's damage after the perks (`combat.Stronger`, as the blow
+  worn weapon's damage (`combat.Stronger`, as the blow
   starts; healing is not scaled). A hit on a keeper takes
   harm×100/(100+armour), rounded, at least 1 (`gear.Taken`, in
   `Server.harm`). Health adds to `playerMost` (100): `Vitals.Most`
@@ -2483,7 +2491,7 @@ pieces, materials, ember essence, fragments and embers
   - `gear.Giftable` says ember-forged gear stays with its keeper. Giving
     is not built.
 - **Where.** The hearth works from anywhere, as the Game Guide that
-  opens it does, outside a fight (`Server.mayPick`, as for perks). Equip
+  opens it does, outside a fight (`Server.mayPick`, as for Twists). Equip
   is refused in a fight too. Dungeons (#324) have their own rule in
   `mayPick`; the game then says "Not inside a dungeon!"
   (`proto.NotDungeon`).
@@ -2506,6 +2514,10 @@ pieces, materials, ember essence, fragments and embers
   kept or not: `Act` is the request, `Piece` what it made or changed,
   and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
   `PackFull`, `NotThat`, and `NotAgain` for a hearth already upgraded).
+  `NotThat` is also the answer for a weapon type not unlocked (#466,
+  `internal/server/unlock.go`). `UpgradePiece` renews a keepsake too: its
+  numbers go up to the best uncommon ones. What keepsakes do is in
+  `internal/server/charms.go` and `data/gear/keepsakes.json`.
   `UpgradeHearth` (`ActHearth`) spends one Spring Ember and raises the
   keeper's hearth (`Deeds.Hearth`) once; the server sends the new
   `Deeds` after its `Gear`. It also sends `Gear` on joining (then `Vitals`, as worn health raises the
@@ -2514,7 +2526,8 @@ pieces, materials, ember essence, fragments and embers
   The server trusts nothing: package gear checks the piece is the
   keeper's, the slot and line can be made, and the cost is theirs.
 - **The record** (`Kit.Append`, `gear.ReadRecord`) has its own form,
-  now 2: the next ID, essence, fragments and embers, the materials
+  now 3 (#461: each weapon's type and each piece's keepsake id; a weapon of
+  an older form is its line's basic type). In order: the next ID, essence, fragments and embers, the materials
   (sorted by id), the pieces, the ID worn in each slot, then (form 2,
   #367 part 4) `EndBossDry`, the end-boss defeats in a row without an
   Ember-Forged piece. Form 1 is still read, with the count at 0. Reading
