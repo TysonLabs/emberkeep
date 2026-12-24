@@ -172,7 +172,7 @@ func main() {
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
-	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
+	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")

@@ -272,10 +272,13 @@ The world is made of hexagons of land, 1.25 acres each (see
 Animals live on the land: rabbits, squirrels and deer, frogs by the
 ponds and fish in them, birds on trees, roofs and walls and in flocks
 overhead, and butterflies over the grass. Walk and you can come close;
-sprint and they run, hop or fly off. They are harmless and never in the
+sprint and they run, hop or fly off. At dusk and in the early morning look
+for a hedgehog, which rolls into a ball and peeks out again, and a fox,
+which sits and looks at you. They are harmless and never in the
 way. Start with `-wildlife off` to leave them out, `-wildlife night` to see
-the night's animals (fireflies and owls), or `-screenshot out.png
--wildlife gallery` for a picture of one of each.
+the night's animals (fireflies, owls and hedgehogs), or `-screenshot out.png
+-wildlife gallery` for a picture of one of each (`gallery:fox` for a fox in
+each of its poses).
 
 Press H to show the border of your own land as a low fence of light, and H
 again to hide it. While it shows, a label at the top of the screen says so

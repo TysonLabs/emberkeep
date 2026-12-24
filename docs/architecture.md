@@ -100,7 +100,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
-| `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts and swims. No graphics library dependency. See "Wildlife" |
+| `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -1266,8 +1266,8 @@ stars at night, and the light on the land follows it.
 
 ## Wildlife (#387)
 
-Harmless animals make the land feel alive: rabbits, squirrels, deer and
-frogs on the ground, songbirds, crows and owls on perches and in the sky,
+Harmless animals make the land feel alive: rabbits, squirrels, deer,
+frogs, hedgehogs and foxes on the ground, songbirds, crows and owls on perches and in the sky,
 butterflies and fireflies in the air, and fish in the ponds.
 
 - **On each computer only.** Nothing is sent and the server knows nothing
@@ -1281,7 +1281,9 @@ butterflies and fireflies in the air, and fish in the ponds.
   see it at the same time.
 - **Where.** A column's habitat is read from the world as it is now, with
   what players built (`Terrain.Column`): meadow (grass in the open), woods
-  (grass under a crown), shore (grass or sand with water 3 blocks away or
+  (grass under a crown), woods_edge (grass in the open with a tree 6
+  blocks away or nearer), hearthside (any ground of the land by a player's
+  hearth, sand and rock too), shore (grass or sand with water 3 blocks away or
   nearer), water (2 blocks deep or more), and perch (the top of a crown, or
   of something built 2 blocks tall or more: a wall or a roof). No animal is
   placed in the fogged land, in a dungeon, the grounds or a workshop, nor
@@ -1295,6 +1297,24 @@ butterflies and fireflies in the air, and fish in the ponds.
   calls `Herd.SetNight` each frame. `-wildlife night` shows the night's at
   any hour, for pictures. An animal takes the hour's share of the day's
   light on top of the light of the ground under it.
+- **Their own hours (#504).** The hedgehog (16:30 to 10:00) and the fox
+  (at dusk and dawn, and about a third of them by day) have `when` "hours".
+  Their groups are the cell's visits (`visits.go`), from the seed and the
+  cell alone, apart from the day's animals and the night's: they stay when
+  those change over. Nobody sees one appear or vanish. A group whose hour
+  comes while the camera is near its place walks in from about 33 blocks
+  off, and one whose hours are over stays until the camera is 30 blocks
+  away. The game gives the hour each frame (`Herd.SetTime`).
+- **By the hearth (#504).** A new world starts at 8:00, and a family stays
+  by its hearth at first. So a kind may have a greater chance in the cells
+  within `hearth_blocks` (22) of a player's hearth
+  (`groups_per_cell_by_hearth`). `TestAFamilyMeetsOneInItsFirstTenMinutes`
+  walks a keeper about the hearth for the first ten minutes of 40 worlds:
+  a hedgehog comes within 20 blocks and into view in 37 of them, a fox in
+  29, and one or the other in all 40. Over the lands of 8 other seeds, with
+  20 walks each (`go test ./internal/wildlife -run FamiliesOfManyLands
+  -many-lands 8 -v`), one or the other is met every time, a hedgehog in 95%
+  and a fox in 15% to 75%: a plot with few trees has few foxes.
 - **How they act.** A keeper nearer than a kind's `shy_blocks` frightens
   it. A keeper running faster than `running_blocks_s` (11; a walk is 9, a
   sprint 14) frightens it from `wary_blocks`. So a keeper who walks can
@@ -1304,7 +1324,14 @@ butterflies and fireflies in the air, and fish in the ponds.
   most; a frog that flees into a pond dives and is gone. A perched bird
   takes off with its whole group when frightened or when its perch is
   broken, climbs, and is gone once far away. Butterflies drift away; fish
-  dart away inside their pond. The free camera frightens nothing.
+  dart away inside their pond. A hedgehog does not flee (`fright` "curl"):
+  it rolls into a prickly ball, waits, peeks out and goes on, though the
+  keeper stays; only one who runs makes it curl again at once. When it stops
+  it sniffs along the ground, and its young walk behind it in a `row`. A fox
+  sits with its tail round its feet and watches whoever is near, or creeps
+  and leaps on nothing in the grass, where the ground is level. It runs off
+  with its tail out, and sits and looks back. It hunts nothing. These are
+  general (`habits.go`): any kind that hops or runs may have them. The free camera frightens nothing.
 - **Never in the way.** Animals are only drawn. Nothing collides with
   them, a click never aims at them, and nothing can harm them.
 - **Cost.** Animals live within `reach_blocks` (72) of the camera, and at
@@ -1315,17 +1342,22 @@ butterflies and fireflies in the air, and fish in the ponds.
   once at the start; an animal is one draw call per part, lit by
   `mesh.TopLight` of the ground under it, as ground cover is.
 - **Figures.** Each kind's figure is boxes of small voxels on parts
-  (body, head, front and back legs, wings, tail) in the data file. The
+  (body, head, front and back legs, wings, tail, the tip of a tail, and the
+  ball of one that curls up) in the data file. The
   drawing turns each part about its joint by its role: legs swing, wings
-  flap, a tail sways and a head dips. `scale` sizes a figure;
+  flap, a tail sways and a head dips. `Animal.Hold` (`pose.go`) says how
+  each part is held, for the poses too: sitting, creeping and rolled up.
+  `scale` sizes a figure;
   `-wildlife gallery` with `-screenshot` draws one of each in a row in
-  front of the camera.
+  front of the camera, and `-wildlife gallery:fox` (or `gallery:hedgehog`)
+  that one in each of its poses.
 
 `data/wildlife/wildlife.json` (version 1) holds every number and figure.
 Top level: `visible_cap`, `reach_blocks`, `draw_blocks`, `cell_blocks`,
-`running_blocks_s`, `flock_every_s`, `flock_chance` and `kinds`. Each kind:
-`id`, `name`, `habitats` (meadow, woods, shore, water, perch, sky),
-`biomes` (empty: every biome), `when` (day, night or any),
+`running_blocks_s`, `flock_every_s`, `flock_chance`, `hearth_blocks` and `kinds`. Each kind:
+`id`, `name`, `habitats` (meadow, woods, shore, water, perch, sky,
+woods_edge, hearthside),
+`biomes` (empty: every biome), `when` (day, night, any or hours),
 `groups_per_cell`, `group_min`, `group_max`, `spread_blocks`, `move` (hop,
 run, fly, flutter or swim), `speed_blocks_s`, `flee_speed_blocks_s`,
 `shy_blocks`, `wary_blocks`, `wander_blocks`, `height_blocks` (the low and
@@ -1333,7 +1365,13 @@ high height of a flier over the ground, or a fish's depth), `glows`,
 `scale`, `tints` (#rrggbb) and `figure`: parts, each a `role`, a `joint`
 in voxels and `slabs`, each a `box` (x0, y0, z0, x1, y1, z1, both corners
 in, x forwards, y up, z to the right) and a `colour` (#rrggbb, or `tint`
-for the animal's own). The reader checks every range, that perches and
+for the animal's own). A kind may also have: `hours`, with `when` "hours",
+each `from`, `to` (over midnight too) and the `share` of its groups that are
+out; `groups_per_cell_by_hearth`; `fright` (flee, the default, or curl, which
+needs a part `ball`); `habits`, each a `do` (sit, pounce or sniff) and the
+`share` of the times it stops; `row` (`gap_blocks`, and the `size` of the
+young); and on a leg `opposite`, so it swings against the others of its
+role. The reader checks every range, that perches and
 the sky are for fliers and water for swimmers, and that a figure has one
 body. `playground -validate` checks it.
 

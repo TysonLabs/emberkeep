@@ -28,18 +28,18 @@ func TestAnAnimalFacesItsHeading(t *testing.T) {
 }
 
 func TestPartsTurnTheRightWay(t *testing.T) {
-	a := &wildlife.Animal{Wings: 0.5, Head: 0.5, Legs: 0.5}
-	if p := rl.Vector3Transform(rl.NewVector3(0, 0, -1), partAngle(wildlife.RoleWingLeft, a)); p.Y <= 0 {
+	a := &wildlife.Animal{Kind: new(wildlife.Kind), Wings: 0.5, Head: 0.5, Legs: 0.5}
+	if p := rl.Vector3Transform(rl.NewVector3(0, 0, -1), partTurn(a.Hold(&wildlife.Part{Role: wildlife.RoleWingLeft}))); p.Y <= 0 {
 		t.Fatalf("the left wing's tip goes to %v: want up", p)
 	}
-	if p := rl.Vector3Transform(rl.NewVector3(0, 0, 1), partAngle(wildlife.RoleWingRight, a)); p.Y <= 0 {
+	if p := rl.Vector3Transform(rl.NewVector3(0, 0, 1), partTurn(a.Hold(&wildlife.Part{Role: wildlife.RoleWingRight}))); p.Y <= 0 {
 		t.Fatalf("the right wing's tip goes to %v: want up", p)
 	}
-	if p := rl.Vector3Transform(rl.NewVector3(1, 0, 0), partAngle(wildlife.RoleHead, a)); p.Y >= 0 {
+	if p := rl.Vector3Transform(rl.NewVector3(1, 0, 0), partTurn(a.Hold(&wildlife.Part{Role: wildlife.RoleHead}))); p.Y >= 0 {
 		t.Fatalf("a head dip takes the nose to %v: want down", p)
 	}
-	front := rl.Vector3Transform(rl.NewVector3(0, -1, 0), partAngle(wildlife.RoleLegFront, a))
-	back := rl.Vector3Transform(rl.NewVector3(0, -1, 0), partAngle(wildlife.RoleLegBack, a))
+	front := rl.Vector3Transform(rl.NewVector3(0, -1, 0), partTurn(a.Hold(&wildlife.Part{Role: wildlife.RoleLegFront})))
+	back := rl.Vector3Transform(rl.NewVector3(0, -1, 0), partTurn(a.Hold(&wildlife.Part{Role: wildlife.RoleLegBack})))
 	if front.X*back.X >= 0 {
 		t.Fatalf("the front foot goes to %v and the back foot to %v: want opposite ways", front, back)
 	}
@@ -68,10 +68,13 @@ func TestAPartIsSculptedFromItsSlabs(t *testing.T) {
 }
 
 func TestTheWildlifeFlagIsChecked(t *testing.T) {
-	for _, s := range []string{"on", "off", "night", "gallery"} {
+	for _, s := range []string{"on", "off", "night", "gallery", "gallery:fox"} {
 		if err := checkWildMode(s); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if checkWildMode("gallery:dragon") == nil {
+		t.Fatal("-wildlife gallery:dragon was taken")
 	}
 	if checkWildMode("lots") == nil {
 		t.Fatal("-wildlife lots was taken")
@@ -84,7 +87,7 @@ func TestWildlifeGalleryLeavesWithTheLand(t *testing.T) {
 		herd:    wildlife.New(tuning, 1),
 		on:      true,
 		gallery: true,
-		lineup:  wildlife.Lineup(tuning, 0, 0, 0, 0, 1),
+		lineup:  wildlife.Lineup(tuning, "", 0, 0, 0, 0, 1),
 		valley:  new(world.World),
 	}
 	g := &game{}

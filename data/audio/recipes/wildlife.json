@@ -634,6 +634,217 @@
       ],
       "peak": 0.4,
       "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.hedgehog_call": {
+      "about": "A hedgehog busy with its supper: snuffles, and a small pleased grunt",
+      "seed": 321,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 70,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [70, 2025]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.45, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"at_ms": 18, "gain": 0.2}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 110,
+          "length_ms": 70,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1700], [70, 2295]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.45, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"at_ms": 18, "gain": 0.2}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 215,
+          "length_ms": 70,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [70, 2025]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.45, "sharp": 1}},
+          "gain": 0.55,
+          "vary": {"at_ms": 18, "gain": 0.2}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 310], [90, 248]], "ratio": true}, "harmonics": [0.6, 1, 0.6, 0.35, 0.2]},
+          "at_ms": 330,
+          "length_ms": 90,
+          "filters": [{"pass": "low", "hz": 1500, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.35,
+          "vary": {"semitones": 2, "at_ms": 18}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 460,
+          "length_ms": 70,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1700], [70, 2295]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.45, "sharp": 1}},
+          "gain": 0.5,
+          "vary": {"at_ms": 18, "gain": 0.2}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 560,
+          "length_ms": 70,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [70, 2025]], "ratio": true}, "q": 1.2}],
+          "envelope": {"swell": {"top": 0.45, "sharp": 1}},
+          "gain": 0.45,
+          "vary": {"at_ms": 18, "gain": 0.2}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 280], [90, 224]], "ratio": true}, "harmonics": [0.6, 1, 0.6, 0.35, 0.2]},
+          "at_ms": 690,
+          "length_ms": 90,
+          "filters": [{"pass": "low", "hz": 1500, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.25,
+          "vary": {"semitones": 2, "at_ms": 18}
+        }
+      ],
+      "peak": 0.35,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.hedgehog_flee": {
+      "about": "A hedgehog rolls up: a huff through its nose, and its prickles rustle shut",
+      "seed": 322,
+      "layers": [
+        {
+          "noise": {"colour": "pink"},
+          "length_ms": 150,
+          "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [150, 800]], "ratio": true}, "q": 0.9}],
+          "envelope": {"swell": {"top": 0.2, "sharp": 1}},
+          "gain": 0.7
+        },
+        {
+          "grains": {"of": "noise", "per_second": 110, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "at_ms": 70,
+          "length_ms": 280,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.45
+        },
+        {
+          "tone": {"hz": {"points": [[0, 250], [110, 200]], "ratio": true}, "harmonics": [0.6, 1, 0.6, 0.35, 0.2]},
+          "at_ms": 90,
+          "length_ms": 110,
+          "filters": [{"pass": "low", "hz": 1500, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.35, "sharp": 1}},
+          "gain": 0.18,
+          "vary": {"semitones": 2, "at_ms": 18}
+        }
+      ],
+      "peak": 0.4,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.fox_call": {
+      "about": "A fox says hello to nobody: two small soft yips",
+      "seed": 323,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 520], [0.3, 820], [1, 600]], "share": true, "ratio": true}, "harmonics": [1, 0.55, 0.3, 0.12]},
+          "length_ms": 120,
+          "filters": [{"pass": "low", "hz": 2600, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.6,
+          "vary": {"semitones": 1.5, "at_ms": 20}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 560], [0.3, 900], [1, 560]], "share": true, "ratio": true}, "harmonics": [1, 0.55, 0.3, 0.12]},
+          "at_ms": 210,
+          "length_ms": 170,
+          "filters": [{"pass": "low", "hz": 2600, "q": 0.7}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.55,
+          "vary": {"semitones": 1.5, "at_ms": 20}
+        },
+        {
+          "noise": {"colour": "pink"},
+          "at_ms": 200,
+          "length_ms": 150,
+          "filters": [{"pass": "band", "hz": 1400, "q": 0.8}],
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.12
+        }
+      ],
+      "peak": 0.38,
+      "vary": {"semitones": 2.5, "gain": 0.2}
+    },
+    "wildlife.fox_flee": {
+      "about": "A fox runs off: quick light paws, and its tail through the grass",
+      "seed": 324,
+      "layers": [
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.6,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 60,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.55,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 190,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.5,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 250,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.45,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 380,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.4,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 440,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.35,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 570,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.3,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.5, "ms": 14}}, "harmonics": [1, 0.25]},
+          "at_ms": 630,
+          "length_ms": 80,
+          "envelope": {"hit": {"attack_ms": 2, "decay_ms": 18}},
+          "gain": 0.25,
+          "vary": {"semitones": 2, "at_ms": 12}
+        },
+        {
+          "grains": {"of": "noise", "per_second": 150, "low_hz": 1800, "high_hz": 6200, "grain_ms": 7},
+          "length_ms": 760,
+          "envelope": {"swell": {"top": 0.3, "sharp": 1}},
+          "gain": 0.4
+        }
+      ],
+      "peak": 0.45,
+      "vary": {"semitones": 2.5, "gain": 0.2}
     }
   }
 }

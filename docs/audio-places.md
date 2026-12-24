@@ -37,7 +37,7 @@ ovens, kettles, bees and the giants' clock, by their pieces (`keep.grounds`).
 | `keep.chest_open`, `keep.chest_empty` | A chest opens; it is empty for today |
 | `keep.board_open`, `keep.bounty_take`, `_count`, `_done`, `_claim` | The bounty board, by the moments of `KeepNote` |
 | `keep.cat_purr`, `keep.hen_cluck` | A cat that closes its eyes at you; a hen |
-| `wildlife.<animal>_call`, `wildlife.<animal>_flee` | For each id in `data/wildlife/wildlife.json`: now and then, near one that is calm; and as one runs or flies off |
+| `wildlife.<animal>_call`, `wildlife.<animal>_flee` | For each id in `data/wildlife/wildlife.json`: now and then, near one that is calm; and as one runs or flies off, or rolls up, as the hedgehog does |
 
 `keep.secret_found`, `keep.board_open` and the bounty's have no place: the player hears them wherever they stand.
 

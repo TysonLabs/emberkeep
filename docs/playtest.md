@@ -365,6 +365,12 @@ and any drop in frame rate.
 - **Come close.** Walk slowly up to a rabbit: it lets you near. Sprint at
   it: it runs. Walk up to birds on a wall: they all take off together.
   Chase a frog to the water: it dives in.
+- **The hedgehog and the fox (#504).** Look near your hearth early in the
+  morning and at dusk. Walk up to a hedgehog: it rolls into a ball. Stand
+  still: it peeks out and goes on. Some have little ones behind them in a
+  row. A fox sits and looks at you, and leaps on nothing in the grass; run
+  at it, and it runs off, sits down and looks back. Tell us if ten minutes
+  pass and you see neither, or if there are too many.
 - **Build round them.** Birds perch on walls and roofs you built: build
   some, walk far away (about 90 blocks) and come back. Break a block a
   bird stands on: it flies off.
@@ -524,8 +530,9 @@ Day and night (#400).
   it never feels scary. Tell us if it is too dark or not dark enough.
 - **Everyone sees the same hour.** With a friend on the same server,
   compare the sky: it should be the same.
-- **Night animals.** At night fireflies blink over the grass and owls sit
-  on the trees. At sunrise the rabbits and birds come back.
+- **Night animals.** At night fireflies blink over the grass, owls
+  sit on the trees and hedgehogs snuffle about. At sunrise the rabbits and
+  birds come back.
 - **Other places stay light.** The workshop, the training grounds and
   the dungeons keep the day's light at any hour.
 - **Torches, lanterns and lit windows.** Press X for the Build Library.

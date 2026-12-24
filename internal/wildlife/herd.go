@@ -16,15 +16,30 @@ type group struct {
 	animals []*Animal
 }
 
+// visit is a group whose kind keeps its own hours. It is out while part is
+// less than the share of its kind that is.
+type visit struct {
+	kind    int
+	part    float64
+	habitat uint64
+	pick    uint64
+	g       *group  // nil while it is not out
+	wait    float64 // seconds until it looks again for a way to come
+}
+
 // Herd is every animal near the camera.
 type Herd struct {
 	t     *Tuning
 	seed  uint32
 	night bool
+	hour  float64 // on the land's clock, for the kinds that keep hours
 	// cells holds the groups placed in each cell of land near the camera,
 	// by the cell's coordinates. A cell placed with nothing in it is held
 	// too, so it is not looked at again.
 	cells map[[2]int][]*group
+	// visits holds, for the same cells, the groups that keep their own
+	// hours. They stay when the day's animals and the night's change over.
+	visits map[[2]int][]*visit
 	// flocks are the flocks crossing the sky, and flockSlot the time slot
 	// the last was chosen for.
 	flocks    []*group
@@ -38,7 +53,7 @@ type Herd struct {
 
 // New makes an empty herd for a world seed.
 func New(t *Tuning, seed uint32) *Herd {
-	return &Herd{t: t, seed: seed, cells: map[[2]int][]*group{}, flockSlot: math.MinInt64, SpawnPerFrame: 4}
+	return &Herd{t: t, seed: seed, cells: map[[2]int][]*group{}, visits: map[[2]int][]*visit{}, hour: noon, flockSlot: math.MinInt64, SpawnPerFrame: 4}
 }
 
 // Tuning gives the tuning the herd was made with.
@@ -47,18 +62,36 @@ func (h *Herd) Tuning() *Tuning { return h.t }
 // Night says whether the night's animals are out.
 func (h *Herd) Night() bool { return h.night }
 
-// SetNight chooses the day's animals or the night's. When it changes,
-// every animal leaves and the land is filled again for the new time.
+// noon and midnight are the hours of SetNight.
+const noon, midnight = 12, 0
+
+// SetNight chooses the day's animals or the night's, at noon or midnight.
 func (h *Herd) SetNight(night bool) {
+	if night {
+		h.SetTime(midnight, true)
+	} else {
+		h.SetTime(noon, false)
+	}
+}
+
+// SetTime gives the hour on the land's clock, and whether the night's
+// animals are out. When the night comes or goes, the day's animals or the
+// night's leave and the land is filled again for the new time. Those that
+// keep their own hours come and go by the hour (visits.go).
+func (h *Herd) SetTime(hour float64, night bool) {
+	h.hour = hour
 	if night != h.night {
 		h.night = night
-		h.Clear()
+		clear(h.cells)
+		h.flocks = nil
+		h.flockSlot = math.MinInt64
 	}
 }
 
 // Clear sends every animal away: the world changed.
 func (h *Herd) Clear() {
 	clear(h.cells)
+	clear(h.visits)
 	h.flocks = nil
 	h.flockSlot = math.MinInt64
 }
@@ -80,6 +113,18 @@ func (h *Herd) each(f func(a *Animal)) {
 			}
 		}
 	}
+	for _, vs := range h.visits {
+		for _, v := range vs {
+			if v.g == nil {
+				continue
+			}
+			for _, a := range v.g.animals {
+				if !a.Gone {
+					f(a)
+				}
+			}
+		}
+	}
 	for _, g := range h.flocks {
 		for _, a := range g.animals {
 			if !a.Gone {
@@ -94,6 +139,7 @@ const (
 	saltCell  = 0x5157
 	saltFlock = 0xF10C
 	saltNight = 0x0717
+	saltVisit = 0x40E5
 )
 
 // mix hashes numbers to one, the same every time.
@@ -142,6 +188,7 @@ func (h *Herd) Update(land Terrain, centre [3]float64, k Keeper, now, dt float64
 			g.update(land, k, running, dt)
 		}
 	}
+	h.visit(land, centre, k, running, dt)
 	kept := h.flocks[:0]
 	for _, g := range h.flocks {
 		g.update(land, k, running, dt)
@@ -157,6 +204,7 @@ func (h *Herd) Update(land Terrain, centre [3]float64, k Keeper, now, dt float64
 }
 
 func (g *group) update(land Terrain, k Keeper, running bool, dt float64) {
+	g.line()
 	for _, a := range g.animals {
 		if a.Gone {
 			continue
@@ -194,6 +242,11 @@ func (h *Herd) forget(centre [3]float64) {
 			delete(h.cells, c)
 		}
 	}
+	for c := range h.visits {
+		if h.cellDistance(c, centre[0], centre[2]) > far {
+			delete(h.visits, c)
+		}
+	}
 }
 
 // place fills the cells in reach that are not placed yet, the nearest
@@ -224,6 +277,9 @@ func (h *Herd) place(land Terrain, centre [3]float64) {
 	}
 	for _, c := range h.want[:n] {
 		h.cells[c] = h.spawn(land, c)
+		if _, done := h.visits[c]; !done {
+			h.visits[c] = h.expect(land, c)
+		}
 	}
 }
 
@@ -240,55 +296,81 @@ func (h *Herd) spawn(land Terrain, c [2]int) []*group {
 	}
 	r := rnd{mix(h.seed, int64(c[0]), int64(c[1]), saltCell+night)}
 	var out []*group
-	size := h.t.CellBlocks
 	for i := range h.t.Kinds {
 		k := &h.t.Kinds[i]
 		roll, habitat, pick := r.float(), r.next(), r.next() // the same draws for every kind, so one kind's change moves no other
-		if !k.When.Out(h.night) || roll >= k.GroupsPerCell {
+		if !k.When.Out(h.night) || roll >= h.chance(land, k, c) {
 			continue
 		}
-		var grounds []Habitat
-		for _, x := range k.Habitats {
-			if x != Sky {
-				grounds = append(grounds, x)
-			}
-		}
-		if len(grounds) == 0 {
-			continue
-		}
-		hab := grounds[habitat%uint64(len(grounds))]
-		pr := rnd{pick}
-		x, z, found := 0, 0, false
-		for t := 0; t < tries && !found; t++ {
-			x, z = c[0]*size+pr.intn(size), c[1]*size+pr.intn(size)
-			_, ok := land.fits(hab, x, z)
-			found = ok && land.allowed(x, z) && k.InBiome(land.biome(x, z))
-		}
-		if !found {
-			continue
-		}
-		g := &group{}
-		count := k.GroupMin + pr.intn(k.GroupMax-k.GroupMin+1)
-		for j := 0; j < count; j++ {
-			for t := 0; t < spreadTries; t++ {
-				ax, az := x, z
-				if j > 0 {
-					ax += int(math.Round(pr.in(-k.SpreadBlocks, k.SpreadBlocks)))
-					az += int(math.Round(pr.in(-k.SpreadBlocks, k.SpreadBlocks)))
-				}
-				col, ok := land.fits(hab, ax, az)
-				if !ok || !land.allowed(ax, az) {
-					continue
-				}
-				g.animals = append(g.animals, newAnimal(k, i, col, ax, az, pr.next()))
-				break
-			}
-		}
-		if len(g.animals) > 0 {
+		if g := h.settle(land, i, c, habitat, pick); g != nil {
 			out = append(out, g)
 		}
 	}
 	return out
+}
+
+// chance is how likely a cell is to hold a group of a kind.
+func (h *Herd) chance(land Terrain, k *Kind, c [2]int) float64 {
+	if s := float64(h.t.CellBlocks); k.GroupsByHearth > k.GroupsPerCell && land.byHearth((float64(c[0])+0.5)*s, (float64(c[1])+0.5)*s, h.t.HearthBlocks) {
+		return k.GroupsByHearth
+	}
+	return k.GroupsPerCell
+}
+
+// settle places a group of a kind in a cell, from two draws. It gives nil
+// where the cell has no place for it.
+func (h *Herd) settle(land Terrain, i int, c [2]int, habitat, pick uint64) *group {
+	k := &h.t.Kinds[i]
+	size := h.t.CellBlocks
+	var grounds []Habitat
+	for _, x := range k.Habitats {
+		if x != Sky {
+			grounds = append(grounds, x)
+		}
+	}
+	if len(grounds) == 0 {
+		return nil
+	}
+	land.hearthside = h.t.HearthBlocks
+	at := int(habitat % uint64(len(grounds)))
+	hab := grounds[at]
+	pr := rnd{pick}
+	x, z, found := 0, 0, false
+	looks := tries
+	if k.When == ByHours {
+		looks *= 3 // it looks harder, in each of its habitats in turn: it is one that is looked for (#504)
+	}
+	for t := 0; t < looks && !found; t++ {
+		hab = grounds[(at+t/tries)%len(grounds)]
+		x, z = c[0]*size+pr.intn(size), c[1]*size+pr.intn(size)
+		_, ok := land.fits(hab, x, z)
+		found = ok && land.allowed(x, z) && k.InBiome(land.biome(x, z))
+	}
+	if !found {
+		return nil
+	}
+	g := &group{}
+	count := k.GroupMin + pr.intn(k.GroupMax-k.GroupMin+1)
+	for j := 0; j < count; j++ {
+		for t := 0; t < spreadTries; t++ {
+			ax, az := x, z
+			if j > 0 {
+				ax += int(math.Round(pr.in(-k.SpreadBlocks, k.SpreadBlocks)))
+				az += int(math.Round(pr.in(-k.SpreadBlocks, k.SpreadBlocks)))
+			}
+			col, ok := land.fits(hab, ax, az)
+			if !ok || !land.allowed(ax, az) {
+				continue
+			}
+			g.animals = append(g.animals, newAnimal(k, i, col, ax, az, pr.next()))
+			break
+		}
+	}
+	if len(g.animals) == 0 {
+		return nil
+	}
+	g.row(land)
+	return g
 }
 
 // flyOver sends a flock across the sky now and then. Each slot of
@@ -373,11 +455,18 @@ func distance2(a, b [3]float64) float64 {
 // a row from (x, z) along the heading yaw, step blocks apart, each facing
 // along the row, standing on the ground at height y. The birds and the
 // insects are shown with their wings half up, a little over the ground.
-// They are not part of a herd and never move.
-func Lineup(t *Tuning, x, y, z, yaw, step float64) []*Animal {
+// They are not part of a herd and never move. only is "", or the id of one
+// kind, to have that one in each of its poses (Poses).
+func Lineup(t *Tuning, only string, x, y, z, yaw, step float64) []*Animal {
 	var out []*Animal
 	for i := range t.Kinds {
 		k := &t.Kinds[i]
+		if only != "" && k.ID != only {
+			continue
+		}
+		if only != "" {
+			return poses(k, i, x, y, z, yaw, step)
+		}
 		d := float64(i) * step
 		a := &Animal{Kind: k, KindIndex: i, Yaw: yaw}
 		a.Pos = [3]float64{x + d*math.Cos(yaw), y, z + d*math.Sin(yaw)}

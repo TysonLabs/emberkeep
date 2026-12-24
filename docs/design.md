@@ -1271,7 +1271,10 @@ settled.
   heart included: rabbits and deer in the open, squirrels and deer in the
   woods, frogs on the shores of ponds, fish in them, songbirds and crows
   on trees, roofs and walls and in flocks crossing the sky, and
-  butterflies over the grass. By night fireflies and owls come out and
+  butterflies over the grass. A hedgehog and a fox are out at dusk and in
+  the early morning, often near a player's hearth (#504): the hedgehog rolls
+  into a ball and peeks out again, and the fox sits, looks back and leaps on
+  nothing in the grass. By night fireflies and owls come out and
   the day's animals rest. They react to keepers: a
   keeper who walks can come close, one who sprints sends them off, and
   birds take off together. They never block building, fighting or

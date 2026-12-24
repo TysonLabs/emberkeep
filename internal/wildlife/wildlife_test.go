@@ -147,7 +147,7 @@ func TestEveryAnimalIsInItsHabitatAndOutOfTheFog(t *testing.T) {
 			if !fits {
 				t.Errorf("a %s at %v, out of its habitats %v", a.Kind.ID, a.Pos, a.Kind.Habitats)
 			}
-			if !a.Kind.When.Out(night) {
+			if a.Kind.Share(map[bool]float64{true: midnight, false: noon}[night], night) == 0 {
 				t.Errorf("a %s out at night=%v", a.Kind.ID, night)
 			}
 		})
@@ -464,9 +464,11 @@ func TestANewTimeOfDaySendsTheAnimalsAway(t *testing.T) {
 		t.Fatal("no animals")
 	}
 	h.SetNight(true)
-	if h.Count() != 0 {
-		t.Fatalf("%d day animals stayed at night", h.Count())
-	}
+	h.each(func(a *Animal) {
+		if a.Kind.When != ByHours { // those come and go by themselves (visits_test.go)
+			t.Fatalf("a %s of the day stayed at night", a.Kind.ID)
+		}
+	})
 }
 
 // The Heart is alive round the Keep: animals live on its open land, and

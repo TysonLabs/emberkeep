@@ -174,6 +174,7 @@ type animalSound struct {
 	pos    [3]float64
 	call   float64
 	flees  bool
+	curled bool
 	seen   bool
 	speeds float64
 }
@@ -595,9 +596,14 @@ func (d *director) animal(s *animalSound, a *wildlife.Animal, dt float64) {
 	case s.speeds < slow*1.1:
 		s.flees = false
 	}
+	if c := a.Curled(); c != s.curled { // one that does not run is heard to roll up
+		if s.curled = c; c {
+			d.may("wildlife."+a.Kind.ID+"_flee", a.Pos)
+		}
+	}
 	if s.call -= dt; s.call <= 0 {
 		s.call = 9 + 20*d.rnd.Float64()
-		if !s.flees {
+		if !s.flees && !s.curled {
 			d.may("wildlife."+a.Kind.ID+"_call", a.Pos)
 		}
 	}
