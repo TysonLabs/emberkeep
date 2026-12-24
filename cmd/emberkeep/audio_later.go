@@ -441,26 +441,45 @@ func (d *director) lastsOver(g *game, now float64) {
 // that is heard on each body it hurts: a shot in the air, some ground, or the
 // blow of the body itself.
 func (d *director) laterStruck(g *game, e proto.Hurt, t *seen, now float64) string {
-	for _, f := range g.flights {
-		n := f.shot.Skill
-		if back := recallOf(f.shot.Family); f.home && back > 0 {
-			n = back
+	switch e.Cause {
+	case proto.CauseShot:
+		for _, f := range g.flights {
+			n := f.shot.Skill
+			if back := recallOf(f.shot.Family); f.home && back > 0 {
+				n = back
+			}
+			if f.shot.Who == e.By && d.laterHurts(f.shot.Family, n) && shotCouldHit(f, t, now) {
+				return laterStem(f.shot.Family, n)
+			}
 		}
-		if f.shot.Who == e.By && d.laterHurts(f.shot.Family, n) && shotCouldHit(f, t, now) {
-			return laterStem(f.shot.Family, n)
-		}
-	}
-	if e.Cause == proto.CauseSpot {
+	case proto.CauseSpot:
 		for _, s := range g.spots {
-			if s.Who == e.By && !s.Heal && d.laterHurts(s.Family, s.Skill) && now >= s.From-shotHitWindow && now <= s.Until+shotHitWindow {
+			if s.Who == e.By && !s.Heal && d.laterHurts(s.Family, s.Skill) && now >= s.From-shotHitWindow && now <= s.Until+shotHitWindow && spotCouldHit(s, t) {
 				return laterStem(s.Family, s.Skill)
 			}
 		}
-	}
-	if b := d.bodies[e.By]; b != nil && b.act != nil && d.laterHurts(b.weapon, b.n) {
-		return laterStem(b.weapon, b.n)
+	case proto.CauseBlow:
+		if b := d.bodies[e.By]; b != nil && b.act != nil && d.laterHurts(b.weapon, b.n) {
+			return laterStem(b.weapon, b.n)
+		}
 	}
 	return ""
+}
+
+// spotCouldHit says whether a spot covers a thing. A keeper can have a
+// projectile and more than one lasting ground effect in the world together;
+// the Hurt's cause and the ground it covers distinguish their sounds.
+func spotCouldHit(s proto.Spot, t *seen) bool {
+	form := s.Form
+	if s.Length > 0 {
+		form = combat.Strip
+	}
+	a := combat.Area{
+		Form: form, At: s.At, Radius: s.Radius, Length: s.Length, Width: s.Width,
+		Facing: s.Yaw, Arc: s.Arc, Inner: s.Inner,
+		B: [2]float64{s.Points[0][0], s.Points[0][2]}, C: [2]float64{s.Points[1][0], s.Points[1][2]},
+	}
+	return a.Inside(t.pos, spotMargin)
 }
 
 // laterLaid gives how a thing that a later weapon raised is heard, if it says
