@@ -205,3 +205,23 @@ func TestAClipEndsAfterItsChain(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// A clip snapshot is also used for versions and the playground's compare,
+// undo and redo. It keeps the chain block and shares none of its keys.
+func TestAClipStateKeepsItsChain(t *testing.T) {
+	a := &Action{Chain: []ChainKey{{At: 0, Up: -90}, {At: 0.4, Turn: 180, Pull: 1}}}
+	s := a.State()
+	a.Chain[1].Turn = 90
+	if s.Chain[1].Turn != 180 {
+		t.Fatal("the snapshot shares its chain keys with the action")
+	}
+	a.Chain = nil
+	a.SetState(s)
+	if len(a.Chain) != 2 || a.Chain[1].Turn != 180 {
+		t.Fatalf("the restored chain is %+v", a.Chain)
+	}
+	s.Chain[1].Turn = 45
+	if a.Chain[1].Turn != 180 {
+		t.Fatal("the restored action shares its chain keys with the snapshot")
+	}
+}

@@ -2352,9 +2352,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		glow.Shine(g.glows.Shown())
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
+		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
 		sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
 		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
-		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {
 			sc.armsTrail = &g.trail

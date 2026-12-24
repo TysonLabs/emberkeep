@@ -50,6 +50,7 @@ type Kit struct {
 	caretT         float32
 	over           Rect  // the part the pointer was last on, and
 	heard          Heard // what it has done, for the sounds (heard.go)
+	heardOver      bool  // a usable part was under the pointer this frame
 	// forced, when set, is how every part looks, and ringed whether each
 	// has the focus ring: for the sheet, which shows states no still
 	// picture could catch.
@@ -181,6 +182,12 @@ func (k *Kit) End() {
 	if k.tip != nil {
 		k.drawTip(*k.tip)
 	}
+	// Leaving every part makes coming back onto the same one a new move.
+	// Keep the last rectangle only across consecutive frames over a part.
+	if !k.heardOver {
+		k.over = Rect{}
+	}
+	k.heardOver = false
 }
 
 func (k *Kit) px(v float32) float32 { return v * k.scale }

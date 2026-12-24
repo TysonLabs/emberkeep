@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -8,6 +10,19 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
+
+func TestTheWeaponTipIsCurrentBeforeAbilityEffectsAreTracked(t *testing.T) {
+	b, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := string(b)
+	tip := strings.Index(src, "g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)")
+	track := strings.Index(src, "sc.volley = g.volleyNow(")
+	if tip < 0 || track < 0 || tip > track {
+		t.Fatal("the frame tracks gathers before updating the weapon tip they follow")
+	}
+}
 
 // The game tells the effects whose each spot is and its weapon's level:
 // the player's own from their character, another's not known. A friend's

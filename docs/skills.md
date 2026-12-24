@@ -8,7 +8,8 @@ Snare Arrow, Ember Shield, Drowsy Smoke and Fire Ring's push; heals and
 wards grow with the weapon level. S4 built (#402): moves, bursts and
 revives, and Shield Charge, Leap Back, Fireball and Rekindle; every
 family has its five skills. S5 built (#415): the four new clips, the
-sixteen icons and every skill's own effect (protocol 21).** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+sixteen icons and every skill's own effect (protocol 21). Every starter
+skill has its own body movement (#478).** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -140,10 +141,10 @@ rooted creature turns to the keeper but does not walk.
 Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 (24), wait 8 s (value 3.0/s, area).
 
-| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Leap Back** (`leap_back`) survival **Built (S4)** | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | **`bow-leap`** (a hop back, 200 ms) | The Dodge's dust puff | `self`, `move` (back) |
-| 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-triple` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
+| 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-triple` (730 ms) | Three `arrow` ribbons | `count`, `spread_deg` |
 | 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-pierce` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
 | 8 | **Snare Arrow** (`snare_arrow`) **Built (S3)** | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-snare` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
 
@@ -152,7 +153,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 0.5 s for 4 s (32), wait 10 s (value 3.2/s, area).
 
-| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push (S3)** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-ring` (#478, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
 | 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-line` (#478, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
@@ -164,7 +165,7 @@ Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 5 s (40), wait 12 s (value 3.3/s, heal).
 
-| Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+| Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `censer-hug` (#478, 446 ms) | `ring_of_embers`, smaller | `at_self` |
 | 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `censer-spin` (#478, 446 ms) | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
@@ -548,9 +549,9 @@ shows how the look grows (#479).
   Charge's strip runs from where the dash started and ends at the first
   solid block; Fireball's burst is shown as a gold circle for 0.35 s;
   Rekindle gets keepers up in dungeon runs only (Sparring has its own
-  getting up). The new skills play stand-in clips (`slam`, `block`,
-  `staff-bolt`, `blessing`) until S5; the Fire Staff's and the Ember
-  Censer's have their own since #478.
+  getting up). The new skills first played shared clips (`slam`, `block`,
+  `staff-bolt`, `blessing`). S5 gave four of them their own, and #478
+  gave every Bow, Fire Staff and Ember Censer skill its own body movement.
 
 - Codex tiebreak (2026-12-21, S3): a new ward keeps the larger of what
   is left and its own absorb, with the new time — a recast never wastes
