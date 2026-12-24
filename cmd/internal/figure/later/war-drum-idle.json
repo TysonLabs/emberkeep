@@ -1,0 +1,77 @@
+{
+  "$schema_version": 1,
+  "action": "war-drum-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "one hand on the rim",
+      "ease": "in-out",
+      "joints": {
+        "ChestTwist": 11,
+        "ShoulderFwdR": 14,
+        "ArmR": 42,
+        "ArmOutR": 27,
+        "ElbowR": 58,
+        "ForearmRoll": 50,
+        "WristBend": 11,
+        "WristSide": -25,
+        "WristRoll": -14,
+        "Wrist": -50,
+        "BladeEdgeR": -69,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": 32,
+        "ArmOutL": 9,
+        "ElbowL": 100
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "one hand on the rim, breath",
+      "ease": "in-out",
+      "joints": {
+        "ChestTwist": 11,
+        "ShoulderFwdR": 14,
+        "ArmR": 42,
+        "ArmOutR": 27,
+        "ElbowR": 58,
+        "ForearmRoll": 50,
+        "WristBend": 19,
+        "WristSide": -25,
+        "WristRoll": -14,
+        "Wrist": -50,
+        "BladeEdgeR": -69,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": 32,
+        "ArmOutL": 9,
+        "ElbowL": 100
+      }
+    },
+    {
+      "ms": 2000,
+      "name": "one hand on the rim",
+      "joints": {
+        "ChestTwist": 11,
+        "ShoulderFwdR": 14,
+        "ArmR": 42,
+        "ArmOutR": 27,
+        "ElbowR": 58,
+        "ForearmRoll": 50,
+        "WristBend": 11,
+        "WristSide": -25,
+        "WristRoll": -14,
+        "Wrist": -50,
+        "BladeEdgeR": -69,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -15,
+        "ArmL": 32,
+        "ArmOutL": 9,
+        "ElbowL": 100
+      }
+    }
+  ]
+}
