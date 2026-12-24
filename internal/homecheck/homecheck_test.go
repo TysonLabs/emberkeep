@@ -198,9 +198,16 @@ var rooms = []build{
 		s.thing("trees_glowcaps", 226, g, 226)
 		s.box(world.BannerBlue, 224, g, 222, 225, g, 225)
 	}},
+	{"a hut with log posts and a roof of leaves", func(s *site) { s.hut(8, world.Log, world.Planks, world.Leaves) }},
+	{"a tall hollow tower", func(s *site) {
+		s.shell(world.Brick, 220, g-1, 220, 229, g+64, 229)
+		s.box(world.Air, 223, g, 220, 224, g+2, 220)
+		s.w.Set(221, g, 221, world.Torch)
+		s.thing("home_bed_red", 226, g, 225)
+	}},
 }
 
-func TestTenRooms(t *testing.T) {
+func TestTheRooms(t *testing.T) {
 	for _, b := range rooms {
 		t.Run(b.name, func(t *testing.T) {
 			s := newSite(t)
@@ -371,9 +378,14 @@ var gardens = []build{
 			s.things("home_pot_pink", g, 219, x, x+1)
 		}
 	}},
+	{"a hole of one click of a large brush", func(s *site) {
+		s.shell(world.Planks, 216, g, 220, 232, g+11, 232)
+		s.box(world.Air, 220, g+2, 220, 227, g+9, 220)
+		s.things("flower_box_geranium", g+1, 219, 222, 225)
+	}},
 }
 
-func TestTenGardens(t *testing.T) {
+func TestTheGardens(t *testing.T) {
 	for _, b := range gardens {
 		t.Run(b.name, func(t *testing.T) {
 			s := newSite(t)
@@ -485,9 +497,10 @@ var chairs = []build{
 		s.box(world.Plaster, 215, g+9, 215, 230, g+11, 230)
 		s.box(world.BannerBlue, 217, g+12, 226, 228, g+16, 229)
 	}},
+	{"one cube with arms and a back on it", func(s *site) { s.cube(1, 2, 3) }},
 }
 
-func TestTenChairs(t *testing.T) {
+func TestTheChairs(t *testing.T) {
 	for _, b := range chairs {
 		t.Run(b.name, func(t *testing.T) {
 			s := newSite(t)

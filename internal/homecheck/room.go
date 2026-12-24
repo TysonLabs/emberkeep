@@ -60,16 +60,25 @@ func (k *Look) flood(tile int, from Cell) func(*int) bool {
 	var next []Cell
 	var exits []exit
 	var floor []Cell
+	var light *Cell
 	been, head, begun, capped := 0, 0, false, false
-	roofed := map[Cell]bool{}
+	self := int32(0)
+	roofed := roofs{}
+	shines := func(c Cell) {
+		if light == nil && k.shines(c, k.land.W.At(c[0], c[1], c[2])) {
+			light = &c
+		}
+	}
 	return func(budget *int) bool {
 		if !begun {
 			begun = true
 			*budget -= 4
-			if k.seen[from] || k.wall(from[0], from[1], from[2]) || !k.land.mine(from[0], from[2]) || !k.roof(from, roofed, budget) {
+			if _, was := k.seen[from]; was || k.wall(from[0], from[1], from[2]) || !k.land.mine(from[0], from[2]) || !k.roof(from, roofed, budget) {
 				return true
 			}
-			k.seen[from] = true
+			self = int32(len(k.joins))
+			k.joins = append(k.joins, self)
+			k.seen[from] = self
 			next = append(next, from)
 		}
 		for head < len(next) {
@@ -84,12 +93,21 @@ func (k *Look) flood(tile int, from Cell) func(*int) bool {
 			head++
 			been++
 			*budget -= 8
+			shines(c)
 			if k.stands(c) {
 				floor = append(floor, c)
 			}
 			for _, d := range six {
 				n := plus(c, d)
-				if k.seen[n] || n[1] < 1 || k.wall(n[0], n[1], n[2]) || !k.land.mine(n[0], n[2]) {
+				if by, was := k.seen[n]; was {
+					k.join(self, by)
+					continue
+				}
+				if n[1] < 1 || !k.land.mine(n[0], n[2]) {
+					continue
+				}
+				if k.wall(n[0], n[1], n[2]) {
+					shines(n)
 					continue
 				}
 				if !k.roof(n, roofed, budget) {
@@ -98,41 +116,106 @@ func (k *Look) flood(tile int, from Cell) func(*int) bool {
 					}
 					continue
 				}
-				k.seen[n] = true
+				k.seen[n] = self
 				next = append(next, n)
 			}
 		}
 		*budget -= 60 * min(len(floor), 60)
-		if r, ok := k.asRoom(floor, exits, capped); ok {
-			k.rooms = append(k.rooms, roomAt{tile, r})
+		if r, ok := k.asRoom(floor, exits, light, capped); ok {
+			k.rooms = append(k.rooms, roomAt{tile, self, r})
 		}
 		return true
 	}
 }
 
-// roof says whether a cell has a roof: something over it that is not too high.
-func (k *Look) roof(c Cell, known map[Cell]bool, budget *int) bool {
-	is, n := false, 1
-	for ; n <= roomRoof; n++ {
-		u := Cell{c[0], c[1] + n, c[2]}
-		if was, ok := known[u]; ok {
-			is = was
-			break
-		}
-		if k.wall(u[0], u[1], u[2]) {
-			if k.land.W.At(u[0], u[1], u[2]) == world.Leaves {
-				*budget -= 150
-				if k.ofTree(u) {
-					continue // the shade of a tree is no roof
+// joined gives the first of the floods that came to one room.
+func (k *Look) joined(i int32) int32 {
+	for k.joins[i] != i {
+		k.joins[i] = k.joins[k.joins[i]]
+		i = k.joins[i]
+	}
+	return i
+}
+
+// join says that two floods are in one room: the one stopped, for the room is
+// very large, and the other came to where it had been.
+func (k *Look) join(a, b int32) {
+	if a != b {
+		k.joins[k.joined(a)] = k.joined(b)
+	}
+}
+
+// parts tells each room of a round the other parts of it.
+func (k *Look) parts() {
+	of := map[int32][]int{}
+	for i := range k.rooms {
+		j := k.joined(k.rooms[i].flood)
+		of[j] = append(of[j], i)
+	}
+	for _, list := range of {
+		for _, i := range list {
+			for _, j := range list {
+				if o := &k.rooms[j].room; i != j {
+					k.rooms[i].room.more = append(k.rooms[i].room.more, span3{o.Lo, o.Hi})
 				}
 			}
-			is = true
-			break
 		}
 	}
-	*budget -= n
-	known[c] = is
-	return is
+}
+
+// roofs are the open pieces of the columns that a flood asked for, each with
+// what is over it.
+type roofs map[[2]int][]under
+
+// under is an open piece of a column: from lo up to its roof at hi.
+type under struct {
+	lo, hi int
+	is     bool // it has a roof
+	far    int8 // whether a place far under it has walls round it: 0 not asked, 1 no, 2 yes
+}
+
+// roof says whether a cell has a roof: something over it. One that is very
+// high is one only where there are walls round the place, as in a tower.
+func (k *Look) roof(c Cell, known roofs, budget *int) bool {
+	col := [2]int{c[0], c[2]}
+	at := slices.IndexFunc(known[col], func(u under) bool { return u.lo <= c[1] && c[1] < u.hi })
+	if at < 0 {
+		known[col], at = k.over(c, known[col], budget)
+	}
+	u := &known[col][at]
+	*budget--
+	if !u.is || u.hi-c[1] <= roomRoof {
+		return u.is
+	}
+	if u.far == 0 {
+		is, cost := k.inside(c)
+		*budget -= cost
+		if u.far = 1; is {
+			u.far = 2
+		}
+	}
+	return u.far == 2
+}
+
+// over looks what is over a cell, and gives the pieces of its column with the
+// one it is in.
+func (k *Look) over(c Cell, all []under, budget *int) ([]under, int) {
+	top := k.land.W.Ceiling(c[0], c[2])
+	for y := c[1] + 1; ; y++ {
+		*budget--
+		if at := slices.IndexFunc(all, func(u under) bool { return u.lo == y }); at >= 0 {
+			all[at].lo = c[1]
+			return all, at
+		}
+		is := y <= top && k.wall(c[0], y, c[2])
+		if is && k.land.W.At(c[0], y, c[2]) == world.Leaves {
+			*budget -= 150
+			is = !k.ofTree(Cell{c[0], y, c[2]}) // the shade of a tree is no roof
+		}
+		if is || y > top {
+			return append(all, under{lo: c[1], hi: max(y, c[1]+1), is: is}), len(all)
+		}
+	}
 }
 
 // ofTree says whether leaves are a tree's: its trunk is near.
@@ -141,9 +224,23 @@ func (k *Look) ofTree(c Cell) bool {
 	for y := c[1]; y >= c[1]-3; y-- {
 		for x := c[0] - wide; x <= c[0]+wide; x++ {
 			for z := c[2] - wide; z <= c[2]+wide; z++ {
-				if k.land.W.At(x, y, z) == world.Log && !k.made(x, y, z) {
+				if k.land.W.At(x, y, z) == world.Log && !k.made(x, y, z) && !k.post(x, y, z) {
 					return true
 				}
+			}
+		}
+	}
+	return false
+}
+
+// post says whether an upright log is one of a wall that somebody built, as at
+// the corner of a hut: a tree stands by itself.
+func (k *Look) post(x, y, z int) bool {
+	const down = 6
+	for n := 0; n < down && k.land.W.At(x, y-n, z) == world.Log; n++ {
+		for _, d := range sides {
+			if a, b := x+d[0], z+d[2]; k.wall(a, y-n, b) && k.made(a, y-n, b) {
+				return true
 			}
 		}
 	}
@@ -164,25 +261,26 @@ func (k *Look) stands(c Cell) bool {
 }
 
 // inside says whether there are walls most of the way round a cell: a wall
-// with a window in it is one.
-func (k *Look) inside(c Cell) bool {
+// with a window in it is one. cost is how many blocks it asked for, about.
+func (k *Look) inside(c Cell) (is bool, cost int) {
 	hits := 0
 	for i, r := range rays {
 		for far := 0.8; far < rayFar; far += 0.8 {
 			x, z := int(math.Floor(float64(c[0])+0.5+r[0]*far)), int(math.Floor(float64(c[2])+0.5+r[1]*far))
+			cost += 3
 			if k.wall(x, c[1], z) || k.wall(x, c[1]+1, z) || k.wall(x, c[1]+2, z) {
 				hits++
 				break
 			}
 		}
 		if hits+rayAll-1-i < rayEnough {
-			return false
+			return false, cost
 		}
 	}
-	return hits >= rayEnough
+	return hits >= rayEnough, cost
 }
 
-func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool) {
+func (k *Look) asRoom(floor []Cell, exits []exit, light *Cell, capped bool) (r Room, ok bool) {
 	if len(floor) == 0 || len(exits) == 0 && !capped {
 		return r, false
 	}
@@ -191,7 +289,8 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 	n := 0
 	var in []Cell
 	for i := 0; i < len(floor); i += every {
-		if c := floor[i]; k.inside(c) {
+		if is, _ := k.inside(floor[i]); is {
+			c := floor[i]
 			if n == 0 {
 				r.Lo, r.Hi = c, c
 			}
@@ -202,7 +301,7 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 			}
 		}
 	}
-	if n < 4 || !k.home4(floor) && !k.furnished(&r) && !(k.at[1]+2 < k.land.ground(k.at[0], k.at[2]) && slices.Contains(floor, k.at)) {
+	if n < 4 || light == nil && !k.home4(floor) && !k.furnished(&r) && !(k.at[1]+2 < k.land.ground(k.at[0], k.at[2]) && slices.Contains(floor, k.at)) {
 		return r, false
 	}
 	r.Floor = min(n, len(floor))
@@ -211,7 +310,7 @@ func (k *Look) asRoom(floor []Cell, exits []exit, capped bool) (r Room, ok bool)
 	r.In = slices.MinFunc(in, func(a, b Cell) int {
 		return abs(a[0]-mid[0]) + abs(a[2]-mid[2]) + 3*abs(a[1]-mid[1]) - abs(b[0]-mid[0]) - abs(b[2]-mid[2]) - 3*abs(b[1]-mid[1])
 	})
-	r.bed = k.blockBed(floor)
+	r.bed, r.light = k.blockBed(floor), light
 	r.Door = Spot{At: r.In, Out: [2]int{0, 1}}
 	// The first way out is the nearest to the middle of the room. One that a
 	// keeper can walk through is better.
@@ -360,7 +459,7 @@ func (k *Look) home4(floor []Cell) bool {
 	n := 0
 	for i := 0; i < len(floor); i += max(1, len(floor)/200) {
 		c := floor[i]
-		for up := 1; up <= roomRoof; up++ {
+		for up := 1; up <= high; up++ {
 			if k.wall(c[0], c[1]+up, c[2]) {
 				if k.made(c[0], c[1]+up, c[2]) {
 					n++

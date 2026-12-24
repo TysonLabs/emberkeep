@@ -100,7 +100,14 @@ type Room struct {
 	Floor  int
 	Lo, Hi Cell
 	bed    *Cell // a bed that is only blocks
+	light  *Cell // a block in it that shines, at any height
+	// more are the other parts of a room so large that it was gone over in
+	// parts.
+	more []span3
 }
+
+// span3 is the lowest and the highest cell of a part of a room.
+type span3 struct{ lo, hi Cell }
 
 // Seat is a chair for a giant.
 type Seat struct {
@@ -108,6 +115,7 @@ type Seat struct {
 	High int // how far that is over the ground before it
 	Back bool
 	Foot Cell // the ground before it, where a boot stands
+	from Cell // the lowest corner of its square
 }
 
 // Found is what a Look has found.
@@ -130,7 +138,7 @@ func (f *Found) places() (out []Cell) {
 		out = append(out, f.Window.At)
 	}
 	if f.Seat != nil {
-		out = append(out, f.Seat.At, Cell{f.Seat.At[0] - seatSide/2, 0, f.Seat.At[2] - seatSide/2})
+		out = append(out, f.Seat.At, f.Seat.from)
 	}
 	for _, c := range []*Cell{f.Light, f.Bed} {
 		if c != nil {
@@ -149,8 +157,8 @@ const (
 	// round, and farTiles how many of the others.
 	nearTiles, farTiles = 1, 8
 
-	roomMost   = 12000 // cells of one room: a larger one has passed by then
-	roomRoof   = 48    // a roof higher than this is the sky
+	roomMost   = 40000 // cells gone over at once: a larger room is so many parts
+	roomRoof   = 48    // a roof higher than this is one only with walls round the place
 	roomBody   = 3     // cells a keeper needs to stand
 	rayFar     = 34
 	rayAll     = 16
@@ -163,7 +171,8 @@ const (
 	boxOf       = 3 // flowers in a box of them
 
 	seatSide          = 8
-	seatFlat          = 52 // of the 64 blocks of its top
+	seatFlat          = 52 // of the 64 blocks of its top, with the arms and the back that stand on it
+	seatLeft          = 4  // how wide and how deep the place to sit on is at least, with those on it
 	seatLow, seatHigh = 5, 14
 	backHigh          = 4
 	backFar           = 16
@@ -188,7 +197,8 @@ type Look struct {
 
 	todo  []func(budget *int) bool // each says whether it is done
 	round []int                    // the tiles of this round
-	seen  map[Cell]bool            // cells of the rooms of this round
+	seen  map[Cell]int32           // cells of the rooms of this round, and which flood was there
+	joins []int32                  // of each flood, another that came to the same room, or itself
 	rooms []roomAt                 // those found in this round, and their tiles
 
 	found  Found
@@ -197,8 +207,9 @@ type Look struct {
 }
 
 type roomAt struct {
-	tile int
-	room Room
+	tile  int
+	flood int32
+	room  Room
 }
 
 // tile is what there is on 16 by 16 columns of the land.
@@ -344,7 +355,7 @@ func (k *Look) plan(at Cell) {
 	if k.round == nil {
 		k.round = []int{}
 	}
-	k.seen, k.rooms = map[Cell]bool{}, nil
+	k.seen, k.joins, k.rooms = map[Cell]int32{}, nil, nil
 	for _, i := range k.round {
 		k.todo = append(k.todo, k.scan(i))
 	}
@@ -409,6 +420,11 @@ func (k *Look) made(x, y, z int) bool {
 	default:
 		return y > k.land.ground(x, z) || !wild(b) && !k.land.fixed(x, z)
 	}
+}
+
+// shines says whether a block gives light that is not the land's own.
+func (k *Look) shines(c Cell, b world.BlockID) bool {
+	return b.Glows() && !k.home(c[0], c[2]) && (b != world.EmberOre || c[1] > k.land.ground(c[0], c[2]))
 }
 
 func (k *Look) home(x, z int) bool {

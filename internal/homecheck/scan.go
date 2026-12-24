@@ -82,11 +82,11 @@ func (k *Look) column(t *tile, x, z, col int) (cost int) {
 		if b == world.Air {
 			open++
 			if roof && y > ground {
-				k.window(t, x, y, z)
+				cost += k.window(t, x, y, z)
 			}
 			continue
 		}
-		if b.Glows() && !k.home(x, z) && (b != world.EmberOre || y > ground) && len(t.lights) < tileThings {
+		if len(t.lights) < tileThings && k.shines(Cell{x, y, z}, b) {
 			t.lights = append(t.lights, Cell{x, y, z})
 		}
 		if k.petals(x, y, z) && len(t.flowers) < tileFlowers {
@@ -103,9 +103,9 @@ func (k *Look) column(t *tile, x, z, col int) (cost int) {
 			t.seeds = append(t.seeds, Cell{x, y + 1, z}) // a place under a roof they made
 		}
 		if pane(b) && (y%flowersNear == 0 || !pane(w.At(x, y-1, z))) {
-			k.window(t, x, y, z) // of a wall of glass every third is enough
+			cost += k.window(t, x, y, z) // of a wall of glass every third is enough
 		} else if roof && pierced(w.PartAt(x, y, z)) {
-			k.window(t, x, y, z)
+			cost += k.window(t, x, y, z)
 		}
 		roof = roof || k.made(x, y, z)
 		open = 0
@@ -213,21 +213,36 @@ func pierced(p *world.Part) bool {
 func pane(b world.BlockID) bool { return b == world.LitWindow || b == world.StainedGlass }
 
 // window keeps a hole in a wall, or a lit pane of one: it has a sill, and
-// wall on both sides and over it. A doorway has no sill.
-func (k *Look) window(t *tile, x, y, z int) {
-	const wide, tall = 5, 5
+// wall on both sides and over it. A doorway has no sill. The hole may be as
+// large as the biggest brush makes it, and wider. cost is how many blocks it
+// asked for, about.
+func (k *Look) window(t *tile, x, y, z int) (cost int) {
+	const wide, tall = 12, 8
 	if len(t.windows) >= tileWindows || !k.wall(x, y-1, z) {
-		return // each hole is kept once for each block of its sill
+		return 1 // each hole is kept once for each block of its sill
+	}
+	free := func(a, d, up int) bool { // is there a way through, along that axis
+		c := Cell{x, y + up, z}
+		c[a] += d
+		return !k.wall(c[0], c[1], c[2])
+	}
+	open := func(a int) bool {
+		return free(a, 1, 0) && free(a, -1, 0) && (free(a, 1, -1) || free(a, -1, -1))
+	}
+	ways := [2]bool{open(2), open(0)}
+	if cost = 9; !ways[0] && !ways[1] {
+		return cost // a niche, or a doorway, or a floor: nobody's sill
 	}
 	up := 0
 	for up < tall && !k.wall(x, y+1+up, z) {
 		up++
 	}
-	if up == tall {
-		return
+	if cost += up; up == tall {
+		return cost
 	}
 	solid := func(a, d int) bool { // is there wall within reach that way
 		for n := 1; n <= wide; n++ {
+			cost++
 			c := Cell{x, y, z}
 			c[a] += d * n
 			if k.wall(c[0], c[1], c[2]) {
@@ -239,16 +254,8 @@ func (k *Look) window(t *tile, x, y, z int) {
 	}
 	for a := 0; a <= 2; a += 2 {
 		across := 2 - a // the way through it
-		if !solid(a, 1) || !solid(a, -1) {
+		if !ways[a/2] || !solid(a, 1) || !solid(a, -1) {
 			continue
-		}
-		free := func(d, up int) bool {
-			c := Cell{x, y + up, z}
-			c[across] += d
-			return !k.wall(c[0], c[1], c[2])
-		}
-		if !free(1, 0) || !free(-1, 0) || !free(1, -1) && !free(-1, -1) {
-			continue // a niche, or a doorway: nobody's sill
 		}
 		if !k.made(x, y-1, z) {
 			continue
@@ -271,8 +278,9 @@ func (k *Look) window(t *tile, x, y, z int) {
 		s := Spot{At: Cell{x, y, z}}
 		s.Out[across/2] = out
 		t.windows = append(t.windows, s)
-		return
+		return cost + 60
 	}
+	return cost
 }
 
 // covered says whether there is wall over a cell, at most so many blocks up.

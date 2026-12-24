@@ -133,9 +133,13 @@ Quests 18 to 20 (#472) look at what a keeper built anywhere on their land. `inte
 - **It looks a little at a time.** Each keeper's land has one search, whoever asks. Ten times a second it asks for at most
   about 20,000 blocks (0.4 ms), and never starts over for a friend. It goes over what is round the keeper and what it
   found, and in turn over the rest of the land, the nearest first: something at the far end counts within a minute or
-  so. A room is at most as large as `homecheck` says; what is larger is a room all the same, and is not walked to its end.
+  so. A room of more than 40,000 blocks of air is gone over in parts, and the light and the bed of all its parts are its own.
 - **It is forgiving.** A room is what has a roof and a way in: a hut of dirt, a cave with a lamp, a tree house, a palace. Half a
-  wall of small cubes is a wall. A gap is a door, and a hole is a window. The shade of a tree is no room. How it looks is never judged, and nothing is ever changed, taken or used up.
+  wall of small cubes is a wall. A gap is a door, and a hole is a window. The shade of a tree is no room, but leaves on walls or on posts of logs in a wall are a roof.
+  A roof may be of any height; under one more than 48 blocks up there must be walls round the place. A hole may be 8 blocks high and 12 wide. A block that shines counts in a room at any height, and a lamp of the Library too.
+  How it looks is never judged, and nothing is ever changed, taken or used up.
+- **A seat** is a square of 8 by 8, 5 to 14 blocks over the ground before it. A back and arms that stand on it are of the chair: 4 by 4 blocks that are free, open to the front,
+  are enough. So one cube of the biggest brush is a seat, and what is built on it as a back or as arms never makes it none.
 - **Pictures.** `Entry.Marks` has the `what` of each check that passes, and each has its own picture. They fill in any
   order, and are empty again when a wall is taken away. When a game is opened again nothing is lost while the land is looked over.
 - **Where it is** is kept in the journal as the build is done (`Entry.At`). Its door, bed, light, window and seat are

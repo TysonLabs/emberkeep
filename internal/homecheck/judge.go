@@ -11,10 +11,11 @@ func (k *Look) judge() {
 	for _, i := range k.round {
 		k.tiles[i].rooms = nil
 	}
+	k.parts()
 	for _, r := range k.rooms {
 		k.tiles[r.tile].rooms = append(k.tiles[r.tile].rooms, r.room)
 	}
-	k.seen, k.rooms = nil, nil
+	k.seen, k.joins, k.rooms = nil, nil, nil
 	for _, i := range k.round {
 		k.flowersOf(i)
 	}
@@ -41,11 +42,17 @@ func away(a, b Cell) float64 { return math.Hypot(float64(a[0]-b[0]), float64(a[2
 
 // beside says how far a cell is from a room, 0 for in it.
 func (r *Room) beside(c Cell) int {
-	far := 0
-	for a := range c {
-		far = max(far, r.Lo[a]-c[a], c[a]-r.Hi[a])
+	from := func(p span3) (far int) {
+		for a := range c {
+			far = max(far, p.lo[a]-c[a], c[a]-p.hi[a])
+		}
+		return far
 	}
-	return far
+	least := from(span3{r.Lo, r.Hi})
+	for _, p := range r.more {
+		least = min(least, from(p))
+	}
+	return least
 }
 
 // home1 finds the room that has the most of a home, and its light and bed.
@@ -98,6 +105,9 @@ func (k *Look) home1(f *Found) {
 			if bed == nil {
 				bed = r.bed
 			}
+			if light == nil {
+				light = r.light
+			}
 			if n := score(r, light, bed); n > best {
 				r := *r
 				best, f.Room, f.Light, f.Bed = n, &r, light, bed
@@ -112,7 +122,10 @@ func (k *Look) home1(f *Found) {
 // farOff says whether nothing of a tile is beside a room.
 func (k *Look) farOff(i int, r *Room) bool {
 	x, z := k.corner(i)
-	return x > r.Hi[0]+besideRoom || z > r.Hi[2]+besideRoom || x+tileSide <= r.Lo[0]-besideRoom || z+tileSide <= r.Lo[2]-besideRoom
+	off := func(p span3) bool {
+		return x > p.hi[0]+besideRoom || z > p.hi[2]+besideRoom || x+tileSide <= p.lo[0]-besideRoom || z+tileSide <= p.lo[2]-besideRoom
+	}
+	return off(span3{r.Lo, r.Hi}) && !slices.ContainsFunc(r.more, func(p span3) bool { return !off(p) })
 }
 
 // flowersOf counts the flowers of a tile that are by a window, on either side
@@ -239,6 +252,9 @@ func (k *Look) betterSeat(a, b *Seat) bool {
 	return worth(a) > worth(b)
 }
 
+// seatAt looks at one square of 8 by 8. The flat of it is the seat, and what
+// somebody built up on it at its back and its sides, a back or arms, is of the
+// chair too: it never makes a seat none.
 func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 	var hs [5]int
 	for i, d := range [...][2]int{{4, 4}, {1, 1}, {6, 1}, {1, 6}, {6, 6}} {
@@ -248,32 +264,69 @@ func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 	}
 	slices.Sort(hs[:])
 	h := hs[2]
-	if hs[1] < h-1 || hs[3] > h+1 || h-k.land.ground(x+4, z+4) < 1 && h-hs[0] < 1 && !k.drops(x, z, h) {
+	if hs[1] < h-1 || hs[3] > h+1 {
+		// A back or arms on some of it: the seat is the lower part.
+		if h = hs[1]; h-hs[0] > 1 {
+			h = hs[2]
+		}
+	}
+	if s, ok = k.seatOn(x, z, h, budget); ok || hs[0]-k.land.ground(x+4, z+4) < seatLow {
+		return s, ok
+	}
+	// Large arms and a large back: what is free of them is in the middle of one
+	// side.
+	low := hs[0]
+	for _, d := range [...][2]int{{4, 1}, {4, 6}, {1, 4}, {6, 4}} {
+		if t, ok := k.topOf(x+d[0], z+d[1]); ok {
+			low = min(low, t)
+		}
+	}
+	if low >= hs[0]-1 {
 		return s, false
 	}
-	*budget -= 40
+	return k.seatOn(x, z, low, budget)
+}
+
+// seatOn looks at a square whose seat is at one height.
+func (k *Look) seatOn(x, z, h int, budget *int) (s Seat, ok bool) {
+	*budget -= 4
 	if !k.drops(x, z, h) {
 		return s, false
 	}
 	*budget -= 100
-	flat, own := 0, 0
+	var flat [seatSide][seatSide]bool // by x and z
+	even, up, own := 0, 0, 0
 	for i := range seatSide * seatSide {
 		c := [2]int{x + i%seatSide, z + i/seatSide}
 		top, ok := k.topOf(c[0], c[1])
-		if ok && abs(top-h) <= 1 && k.land.mine(c[0], c[1]) {
-			flat++
-			if k.worked(c[0], top, c[1]) {
-				own++
-			}
+		if !ok || top < h-1 || !k.land.mine(c[0], c[1]) {
+			continue
+		}
+		worked := k.worked(c[0], top, c[1])
+		switch {
+		case top <= h+1:
+			flat[i%seatSide][i/seatSide] = true
+			even++
+		case worked:
+			up++
+		default:
+			continue
+		}
+		if worked {
+			own++
 		}
 	}
-	if flat < seatFlat {
+	if even+up < seatFlat {
 		return s, false
 	}
 	// The way it looks is the side that is open, best the one across from its
 	// back.
 	best, built := -1, false
 	for d := range 4 {
+		room := free(&flat, d)
+		if even < seatFlat && room < seatLeft {
+			continue // something stands on that side of it
+		}
 		deep, ok := k.before(x, z, h, d)
 		if !ok {
 			continue
@@ -291,12 +344,37 @@ func (k *Look) seatAt(x, z int, budget *int) (s Seat, ok bool) {
 		}
 		if worth > best {
 			best, built = worth, made
-			s = Seat{Spot: Spot{At: Cell{x + seatSide/2, h + 1, z + seatSide/2}, Out: outs[d]}, High: deep, Back: worth > 1}
+			// Who sits on it sits in the middle of what is free.
+			on := 0
+			if room >= seatLeft {
+				on = (seatSide - room + 1) / 2
+			}
+			mid := [2]int{x + seatSide/2 + outs[d][0]*on, z + seatSide/2 + outs[d][1]*on}
+			s = Seat{Spot: Spot{At: Cell{mid[0], h + 1, mid[1]}, Out: outs[d]}, High: deep, Back: worth > 1, from: Cell{x, 0, z}}
 			s.Foot = Cell{x + seatSide/2 + outs[d][0]*(seatSide/2+2), h + 1 - deep, z + seatSide/2 + outs[d][1]*(seatSide/2+2)}
 		}
 	}
 	// A step in a hill is no chair: they made the seat of it, or its back.
 	return s, best > 0 && (own >= seatFlat/2 || s.Back && built)
+}
+
+// free gives how deep the flat of a square is from one side of it, where it is
+// wide enough to sit on.
+func free(flat *[seatSide][seatSide]bool, d int) int {
+	for far := range seatSide {
+		run, most := 0, 0
+		for i := range seatSide {
+			c := edgeAt(0, 0, d, -far, i)
+			if run++; !flat[c[0]][c[1]] {
+				run = 0
+			}
+			most = max(most, run)
+		}
+		if most < seatLeft {
+			return far
+		}
+	}
+	return seatSide
 }
 
 // worked says whether the top of a column is as somebody made it: built there,
@@ -368,12 +446,15 @@ func (k *Look) before(x, z, h, d int) (int, bool) {
 	return deep, deep >= seatLow && deep <= seatHigh
 }
 
-// back says whether something stands up along a side, or behind more of the
-// same seat.
+// back says whether something stands up along a side, on the seat or beside it,
+// or behind more of the same seat.
 func (k *Look) back(x, z, h, d int) (is, made bool) {
-	for far := 1; far <= backFar; far++ {
+	for far := seatLeft + 1 - seatSide; far <= backFar; far++ {
 		n, flat, own := 0, 0, 0
 		for i, t := range k.edge(x, z, d, far) {
+			if far < 1 && t < h+backHigh && n < seatSide/2 {
+				n, own = 0, 0 // on the seat it is one piece: two arms are no back
+			}
 			if t >= h+backHigh {
 				n++
 				if c := edgeAt(x, z, d, far, i); k.worked(c[0], t, c[1]) {
