@@ -153,6 +153,7 @@ var _ = doesOwn("spring_boot", ownHooks{
 | `LetGo` | A held skill ended |
 | `Struck` | A creature hits any keeper: give back what is left of the harm |
 | `Strikes` | A blow of any keeper starts: give back the skill as it is to be, a copy of it if it changes (March!) |
+| `Hurts` | Any keeper's hit took harm from a creature: a copy of it, a count |
 | `Tick` | Each tick |
 | `Drop` | A keeper fell or left: forget them |
 

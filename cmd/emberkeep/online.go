@@ -478,6 +478,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.castAt(e) // #463
 		case proto.Hurt:
 			g.hurts(e)
+			g.weaponHears(e) // the cross of the Twin Daggers (#469)
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
 		default:
