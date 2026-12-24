@@ -93,14 +93,18 @@ func (g *game) loose() {
 	g.drawnMS, g.bowReady = 0, 0 // the arrow an Eagle Hop made ready is shot (#481)
 }
 
-// looseForMenu lets a drawn arrow go when a menu takes play away. The
-// main loop calls it after both input and server events have had a chance
-// to open a menu: while a menu is open it deliberately does not call
-// animate or fightWork.
+// looseForMenu lets a drawn arrow or a held skill go when a menu takes
+// play away. The main loop calls it after both input and server events have
+// had a chance to open a menu: while a menu is open it deliberately does not
+// call animate or fightWork.
 func (g *game) looseForMenu() {
-	if g.draw.on && g.inMenu() {
+	if !g.inMenu() {
+		return
+	}
+	if g.draw.on {
 		g.loose()
 	}
+	g.holdWork(false)
 }
 
 // looseFade is how long the body takes from where the draw was to the

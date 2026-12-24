@@ -95,6 +95,28 @@ func TestAHeldSkillIsHeld(t *testing.T) {
 	}
 }
 
+// A menu takes the skill's button away, so the same terminal hook that
+// looses a drawn arrow tells the server to let a held skill go exactly once.
+func TestAMenuLetsGoOfAHeldSkill(t *testing.T) {
+	g, asked := axeFighter(t)
+	if !g.strikeBlow(1) {
+		t.Fatal("the held skill does not start")
+	}
+	g.escape()
+	g.looseForMenu()
+	g.looseForMenu()
+
+	var lets int
+	for _, r := range *asked {
+		if r == (proto.Request)(proto.Hold{Skill: 1}) {
+			lets++
+		}
+	}
+	if lets != 1 {
+		t.Errorf("the menu told the server to let go %d times; requests are %v", lets, *asked)
+	}
+}
+
 // A held skill ends at its most, and a dodge roll ends it: before its hit
 // it costs no wait, and after it does.
 func TestAHeldSkillEnds(t *testing.T) {
@@ -256,6 +278,20 @@ func TestTheLaterShapesAreStaged(t *testing.T) {
 		if len(g.spots) != want[0] || len(g.parts.laid) != want[1] {
 			t.Errorf("%s: %d spots and %d walls, want %v", s.ID, len(g.spots), len(g.parts.laid), want)
 		}
+	}
+}
+
+// Staging a later weapon's Twist puts that Twist on the weapon whose clip
+// plays, as well as on the shapes added for the picture.
+func TestAStagedLaterWeaponUsesItsTwist(t *testing.T) {
+	g, _ := axeFighter(t)
+	f := progress.GreatAxe
+	g.progress.Character.Weapons[f].Twists.Picks[0] = 1 // Fork changes Big Chop.
+	showLater(g, f, axeChop, g.sclock.server(g.now()))
+
+	s := g.fight.Weapon().Pick(axeChop)
+	if s.Twist != (combat.Pick{At: 0, Choice: 1}) {
+		t.Errorf("the staged clip uses Twist %+v, want Fork", s.Twist)
 	}
 }
 
