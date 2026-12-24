@@ -220,6 +220,7 @@ type Server struct {
 	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
 	// secrets are in this land, worked out once.
 	open    map[string]bool
+	pulled  leverPull // secrets_pull.go
 	secrets *worldgen.KeepSecrets
 
 	now float64 // seconds the server has run, as Tick has counted them

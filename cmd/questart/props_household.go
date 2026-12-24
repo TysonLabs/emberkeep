@@ -484,6 +484,16 @@ func parade() {
 			s.box(28-i, 18-i/2, 42, 29-i, 19-i/2, 43, paperDk)
 		}
 	}})
+	add(prop{name: "drum_square", quest: 9, what: "The gold square on the grass of the parade ground: drum when the ring meets it", draw: func(s *sculpt) {
+		s.slab(-20, 0, -20, 20, 2, 20, 2, goldDk)
+		s.slab(-19, 1, -19, 19, 3, 19, 2, gold)
+		s.box(-13, 1, -13, 13, 3, 13, none)
+		s.box(-13, 0, -13, 13, 2, 13, glowWarm)
+		for _, x := range []int{-8, 2} { // where the feet go
+			s.box(x, 2, -7, x+6, 3, 3, goldDk)
+			s.box(x, 2, 5, x+6, 3, 8, goldDk)
+		}
+	}})
 	add(prop{name: "letter_sealed", quest: 9, at: mid, what: "The letter under the cords, sealed for three hundred years", draw: func(s *sculpt) {
 		s.box(0, 0, 0, 26, 18, 2, paper)
 		for i := range 13 {
@@ -923,7 +933,7 @@ func song() {
 		s.lie(8, 3, 10, 1, picFlower)
 	}})
 	add(prop{name: "mister_cheese", quest: 11, what: "Mister Cheese, the Giant Child's rag mouse", draw: mouseToy})
-	add(prop{name: "mister_cheese_asleep", quest: 11, at: hung, what: "Mister Cheese asleep in a hammock, under a very small blanket made of a sock", draw: func(s *sculpt) {
+	add(prop{name: "mister_cheese_asleep", quest: 11, at: hung, what: "Mister Cheese asleep in a hammock, under a very small blanket made of a sock, with a night light", draw: func(s *sculpt) {
 		for x := -28; x < 28; x++ {
 			y := x * x / 60
 			s.box(x, y, -9, x+1, y+2, 9, paper)
@@ -934,16 +944,24 @@ func song() {
 			s.rod(d*28, 14, -7, d*31, 26, 0, 1.2, strawDk)
 			s.rod(d*28, 14, 7, d*31, 26, 0, 1.2, strawDk)
 		}
-		s.ball(-14, 11, 0, 7, 6, 6, straw)
+		s.ball(-14, 11, 0, 7, 6, 6, glow) // the night light is on its face
 		s.ball(-19, 16, -4, 3, 3, 2, pink)
 		s.ball(-19, 16, 4, 3, 3, 2, pink)
 		s.box(-11, 11, 5, -8, 12, 7, ink)
+		s.box(-18, 11, 5, -15, 12, 7, ink)
+		s.box(-14, 8, 5, -12, 10, 8, pink)
 		s.pebble(6, 6, 0, 16, 6, 7, redLt)
 		s.paint(func() {
 			for x := -8; x < 20; x += 6 {
 				s.box(x, 0, -9, x+3, 14, 9, cream)
 			}
 		})
+		// A night light: the tower is dark.
+		s.rod(28, 27, 0, 14, 34, 0, 1, strawDk)
+		s.box(8, 22, -3, 14, 30, 3, glowWarm)
+		s.box(7, 30, -4, 15, 32, 4, gold)
+		s.box(7, 21, -4, 15, 22, 4, gold)
+		s.box(10, 32, -1, 12, 34, 1, strawDk)
 	}})
 	add(prop{name: "bell_great", quest: 11, at: hung, what: "The Spire's great bell", draw: greatBell})
 	add(prop{name: "bell_clapper", quest: 11, at: hung, what: "Its clapper, bare", draw: func(s *sculpt) { clapper(s, false) }})
@@ -985,6 +1003,29 @@ func song() {
 			relief(s, -9, 24, -4, 2, 2, n.pic)
 		}})
 	}
+	add(prop{name: "spire_rope", quest: 11, coarse: 8, what: "Eight blocks of the bell's rope, as thick as a tree. One stands on the next", draw: func(s *sculpt) {
+		for y := range 64 {
+			for i := range 3 {
+				a := float64(i)*2*math.Pi/3 + float64(y)/64*2*math.Pi/3
+				c := []col{straw, strawDk, crust}[i]
+				s.fill(-9, float64(y), -9, 9, float64(y+1), 9, c, func(x, _, z float64) bool {
+					return math.Hypot(x-3.6*math.Cos(a), z-3.6*math.Sin(a)) <= 4.2
+				})
+			}
+		}
+	}})
+	add(prop{name: "nap_corner", quest: 11, what: "Where the creatures of the Spire sleep: three pillows and a blanket", draw: func(s *sculpt) {
+		s.pebble(0, 1.5, 6, 27, 2.5, 15, blue)
+		s.paint(func() {
+			for x := -26; x < 28; x += 9 {
+				s.box(x, 0, -12, x+3, 6, 24, blueLt)
+			}
+		})
+		s.pebble(-14, 5, -8, 11, 5, 7, cream)
+		s.pebble(10, 5, -10, 11, 5, 7, redLt)
+		s.pebble(0, 12, -10, 10, 5, 7, goldLt)
+		s.paint(func() { s.box(-15, 0, -16, -13, 12, 0, paperDk); s.box(9, 0, -18, 11, 10, -2, cream) })
+	}})
 	add(prop{name: "sign_asleep", quest: 11, at: hung, what: "The creatures' sign on each landing: a sleeping moon", draw: func(s *sculpt) {
 		s.box(0, 0, 0, 24, 20, 2, wood)
 		s.box(1, 1, 2, 23, 19, 3, night)

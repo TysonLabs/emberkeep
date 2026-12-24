@@ -67,6 +67,7 @@ type questTold struct {
 	age    float64     // seconds, for what moves by itself
 	keyed  questKeyed  // quest_keys.go
 	moved  questMoved  // quest_props_move.go
+	march  march       // quest_march.go
 }
 
 // questThing names one of a quest's things.

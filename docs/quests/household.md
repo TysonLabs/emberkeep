@@ -43,3 +43,24 @@ they name (`internal/worldgen/household_test.go`).
 
 In quest 11 there are three landings, and two or three creatures at the ropes between the notes. One hit and they let go.
 A closed game puts the keeper back in the scene, at that step.
+
+## What is there to see
+
+Each step has a mark, and besides it something in the world that shows the way without words:
+
+- **7.** The shelves and the books look at the keeper. The Weeding book lies on the cold brazier, then beside it, until the books fly.
+- **8.** A pipe runs from each furnace to the anvil: cold and grey, then lit, so the last dark pipe leads to the last furnace. The furnace room's lever may
+  be pulled by two friends at once: the second pull does not shut the door again.
+- **9.** With each beat on a gold square one more comes out of the grass: four sproutlings, a newt, two cinderhounds and a brambleback. They march on the
+  spot, then behind the keeper two by two, with the Captain last. At each flag they bow, and the brambleback rolls over. They are no foes and only pictures:
+  each game draws them itself (`cmd/emberkeep/quest_march.go`), at the places the server gives.
+- **10.** Gold bubbles of giggling hang over the banner, the barrel and the statue. The three places to hide are a barrel, a banner and a statue, each with
+  its hand sign. Pots of paint stand in the splat game.
+- **11.** A rope as thick as a tree runs up the middle of the Spire, with lanterns on the stair, pillows on the landings and a sign with a sleeping moon. Only the next
+  rope to ring has the mark. Mister Cheese sleeps under a night light: the bell tower is dark.
+- **All.** As the table's scene starts, the camera turns to the seat of who comes.
+
+## Robots
+
+`internal/questbot/household_test.go` plays each of the five with two friends, with four of whom one leaves for good in the middle, and alone and with two over a
+game that is closed and opened from its save in every step.

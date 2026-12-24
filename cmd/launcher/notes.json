@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2026-12-30",
+    "title": "The giants wake up!",
+    "new": [
+      "Five sleepy giants need your help! Light a cold brazier in the Keep and see who wakes up.",
+      "The Librarian's books have flown away. Catch them, put them by their pictures and get the Frost Staff.",
+      "The Smith needs a spoon. A very big spoon! Light the furnaces, hit the anvil and get the Great Axe.",
+      "Drum for the Captain! With every beat one more monster comes to march with you. Watch them bow. The War Drum is yours after that.",
+      "Play hide and seek with the Giant Child, and make a sling out of a sock.",
+      "Climb the Spire, pull a sock off the great bell and ring its song. Then you get the Warding Bell."
+    ],
+    "better": [
+      "Gold marks and lit pipes show you the way, so you do not have to read to know where to go.",
+      "When somebody new sits down at the big table, you see them come."
+    ],
+    "fixed": [
+      "When two friends pull a lever at the same time, the door stays open."
+    ],
+    "grown_ups": "For grown-ups: 2.4.0 is protocol 30, so update both the game and the server. Worlds from 2.0 on open and carry forward. The new quests can be played alone or with up to three friends. You can close the game in the middle of any step, and it goes on from there. Nobody can fail a quest."
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-28",
     "title": "Better together!",

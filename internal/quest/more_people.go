@@ -154,9 +154,11 @@ type Person struct {
 	Prop string `json:"prop,omitempty"`
 	// At is where they stand. Without it they walk behind the keeper
 	// (Follows) or are nowhere (Gone).
-	At      *Place `json:"at,omitempty"`
-	Follows bool   `json:"follows,omitempty"`
-	Gone    bool   `json:"gone,omitempty"`
+	At *Place `json:"at,omitempty"`
+	// Yaw is the way they face there, in degrees: 0 is east, 90 south.
+	Yaw     float64 `json:"yaw,omitempty"`
+	Follows bool    `json:"follows,omitempty"`
+	Gone    bool    `json:"gone,omitempty"`
 	// Wakes says that this step wakes them, and not a brazier: until it
 	// starts they sleep.
 	Wakes bool `json:"wakes,omitempty"`

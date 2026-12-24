@@ -180,6 +180,9 @@ func (s *Server) useSecret(p *player, id string) {
 		}
 		room, _ := sec.Room(l.Room)
 		if s.open[l.Room] {
+			if s.pulledTogether(p, l.Room) {
+				return
+			}
 			if s.inRoom(room) {
 				p.out = append(p.out, note(proto.SecretInside, l.Room))
 				return
@@ -189,6 +192,7 @@ func (s *Server) useSecret(p *player, id string) {
 			return
 		}
 		s.setRoom(l.Room, true)
+		s.pulled = leverPull{room: l.Room, who: p.number, at: s.now}
 		s.tellNear(l.At, note(proto.SecretOpened, l.Room))
 		return
 	}

@@ -1202,7 +1202,8 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
   - **Lever**: a plain stone door, its lever near it (two under a blue
     banner). Tab at the lever opens the door; Tab again closes it. The
     lever does not close the door while a keeper is inside, in the
-    passage or in the doorway.
+    passage or in the doorway. When two friends pull it within 2 seconds of
+    each other, the second pull does not close it again.
   - **Key**: iron bars with a gold lock. Tab with the right key opens it
     for good; without it, the game says which key opens it.
   - Three doors breathe a draught of mist while they are closed (`mist`).

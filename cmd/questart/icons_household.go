@@ -476,7 +476,7 @@ func init() {
 			for y := 8; y < 34; y += 4 {
 				c.rect(x-1, y, x+2, y+1, strawDk)
 			}
-			c.rect(x-3, 24, x+4, 33, []col{redLt, goldLt, blueLt}[i])
+			c.rect(x-3, 24, x+4, 33, []col{blue, white, gold}[i])
 		}
 		c.stamp(5, 37, 1, picSquare)
 		c.stamp(20, 37, 1, picCircle)

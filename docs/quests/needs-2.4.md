@@ -71,7 +71,7 @@ No robot stops in any quest. Robots walk through walls, see no pictures and hear
 |---|---|
 | 7. Slightly Overdue | Nothing known |
 | 8. Hit It Until It's a Spoon | The first weapon has no mark of its quest (*looks only*) |
-| 9. Nobody Said Stop | The marchers do not bow and roll over; a press on a drum square counts for the party, not for each friend; the gold square is the look of the gold hearth cushion, made larger; the first weapon has no mark |
+| 9. Nobody Said Stop | A press on a drum square counts for the party, not for each friend; the first weapon has no mark |
 | 10. Hide and Seek Champion | Nothing known |
 | 11. The Bell That Forgot Its Song | The house bell stands by the hearth and cannot be carried into one's own house; the first weapon has no mark. The Spire's bell is mute in a world until somebody gives its song back |
 | 12. The House That Went Boo | A lever opens its door and does not shut the one to its left, as the script wants |

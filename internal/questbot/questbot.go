@@ -44,6 +44,11 @@ type Config struct {
 	Answer int
 	// Stay is for a robot that never leaves in the middle of a step.
 	Stay bool
+	// Again closes the game in the middle of each step, where one would leave
+	// else, and gives it opened again: from its save. Everybody joins anew.
+	Again func() (Server, error)
+	// Gone is the step on which the last keeper of a party leaves for good.
+	Gone string
 	// StepSeconds is the most a step may take, in the server's seconds: 0
 	// for DefaultStepSeconds.
 	StepSeconds float64
