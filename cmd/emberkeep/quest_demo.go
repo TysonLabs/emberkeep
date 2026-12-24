@@ -17,9 +17,11 @@ import (
 // screens with a sample keeper's journal and sample quests, sent as the
 // server would send them. The quest book is also in -menu.
 
+var questWalk = flag.Int("quest-walk", 0, "with -quest-screen trail: stand this many blocks along the trail (#502)")
+
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake", "cape"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told", "keepsake", "cape", "tracker"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -201,14 +203,20 @@ func showQuestScreen(g *game, what string) error {
 			}
 		}
 	case "bubble", "hint":
-		note := proto.NoteQuestNudge
-		if what == "bubble" {
+		if what == "bubble" { // a small talk; a hint is in the tracker
 			g.castAt(proto.CastAt{Who: "pip", Shown: true, Awake: true, Pos: ahead(7, 0), Yaw: math.Atan2(-float64(fz), -float64(fx))})
+			q.bubbles = append(q.bubbles, questBubble{who: "pip", lines: []string{"I can smell herbs. Or it is my own foot."}, age: 1})
 		} else {
-			note = proto.NoteQuestShow
+			g.questHears(proto.QuestNote{Note: proto.NoteQuestShow, Quest: "missing_ladle", Step: "herbs"})
 		}
-		g.questHears(proto.QuestNote{Note: note, Quest: "missing_ladle", Step: "herbs"})
-		q.bubbles[0].age = 1
+	case "tracker": // all that can come up at once (quest_tracker.go)
+		demoStep(g, "large_chair", "chair")
+		g.quests.journal = g.quests.journal.With(quest.Entry{ID: "large_chair", Step: "chair", Count: 1, Marks: []string{"giant_seat"}})
+		mark(ahead(16, 0))
+		g.giveHint(g.questBook().Quest("large_chair").Steps[0].Hints.Nudge)
+		g.addNews(g.questBook().Quest("late_book"), "New quest!")
+		g.party.Members = []proto.PartyKeeper{{Who: me, Name: "Ann", Weapon: progress.SwordShield}, {Who: 2, Name: "Bob", Weapon: progress.EmberCenser}, {Who: 3, Name: "Cat", Weapon: progress.Bow}}
+		settle()
 	case "mark", "prop":
 		mark(ahead(16, 0), ahead(24, 9))
 		if what == "prop" {
@@ -225,6 +233,13 @@ func showQuestScreen(g *game, what string) error {
 			mark(at) // beside the fire in the Great Hall
 		}
 		settle()
+		if way := q.trail.path; *questWalk > 0 && way != nil { // so far along it
+			i := min(*questWalk, len(way.way)-1)
+			at, to := way.way[i].middle(), way.way[min(i+8, len(way.way)-1)].middle()
+			yaw := math.Atan2(to[2]-at[2], to[0]-at[0])
+			g.player.Pos, g.cam.Yaw, g.facing = at, float32(yaw), float32(yaw)
+			settle()
+		}
 	case "wakes", "lessons": // a new keeper (quest_first.go)
 		g.progress.Character = progress.Newcomer()
 		g.wield(progress.NoWeapon)

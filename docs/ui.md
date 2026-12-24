@@ -1962,7 +1962,9 @@ Built from issue #323, with HearthKeeper's copy. Code:
 Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 
 - What a win gives a keeper (the server's Found) shows as toasts at the
-  right, from 150 down, 40 high, up to five at once, each for 4 s and
+  right, under the [quest tracker](#the-quest-tracker) and the bounties, 40
+  high, up to five at once and as many as there is room for above the bars
+  (the rest wait), each for 4 s and
   fading out at the end: [sparkle] "Found! Uncommon Bramble Hood" (the
   quality word in its colour, the edge too), [ember essence] "+5 Ember
   Essence", [fibre] "+2 Root Fibre", [fragment] "+1 Fragment", [ember]
@@ -1992,7 +1994,7 @@ Built from issue #444 (K8 of [The Keep](keep.md)). Code:
   its key ("Locked" without it), "Take the Gardener's Key" at a key's
   stone. The nearest one wins. An open door and a key the keeper has
   show no prompt.
-- **Toasts**, as the loot toasts (right, from 150 down): [sparkle] "A
+- **Toasts**, as the loot toasts: [sparkle] "A
   hidden door opens!", "Ann opened a hidden door", "Ann closed a hidden
   door", "Ann found the Herbalist's Nook" (a friend within 48 blocks);
   [gold key] "Key found! The Gardener's Key" with "It opens a locked door
@@ -2053,11 +2055,12 @@ game only shows what it says.
   when done, "Keep going!" while counting, or "Claimed!" (`good`). Away
   from the board the buttons are dim. At the bottom: "New bounties every
   day at 4:00. Friends in your party near you count with you."
-- **The tracker** at the top left (clear of the small map, the secrets
-  tracker beside it and the loot toasts under it), while a bounty is taken and not claimed: [flag] "Bounties", then
+- **The tracker** at the right under the [quest tracker](#the-quest-tracker),
+  as wide as it, while a bounty is taken and not claimed: [flag] "Bounties", then
   a line for each: the goal in a few words ("Sproutlings", "Garden",
   "Chests", "Reach Middle Ward") and "n/N", or "Claim!" in gold when it
-  is done. A line that just counted shows in `cream` for 0.4 s.
+  is done. A line that just counted shows in `cream` for 0.4 s. On a low
+  screen it shows as many as there is room for, and it waits while a talk is open.
 - Its toasts, [scroll]: "Bounty taken!" with its words; done, the gold
   banner "Bounty done!" and the toast with "Claim it at the quest board";
   claimed, the banner "Bounty claimed!" and the reward's loot toasts; "Not
@@ -2246,35 +2249,60 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   not now: only the star is left until the next game.
 - **A quest that waits** (`quest_ready.go`): while a keeper is on no quest and
   one is ready, its giver has the gold star, on the small map too, with the
-  trail to them, and the objective's place has a soft line with a plain edge:
+  trail to them, and the tracker has a soft line with a plain edge:
   "Pip has a lesson for you.", or "Pip needs your help." after the lessons.
   While the one who needs help still sleeps Pip has the star, and the line is
-  "Pip knows who needs your help."
+  "Pip knows who needs your help." All of it is in the tracker.
   It is not there for a quest put aside, nor for lessons a keeper knows.
-- **The objective line** is at the top left while a quest is followed, one
-  and never more: the step's picture, its words (8 at most) and its count,
-  "1 / 3", when there is more than one to count. When a step is done the
-  words turn green, a tick lands on the picture and a small light bursts
-  from it, for a moment, before the next objective. The Bounties panel and the party move
-  down for it (`questLineRoom`). It stays under a talk.
+- <a id="the-quest-tracker"></a>**The tracker** (`quest_tracker.go`, #503) is the one place for all there is to know
+  of the quest a keeper tracks. It is a panel 304 wide at the right, under the small map (184 from the top; at the
+  top in a world with no small map, and under a boss's bar). Nothing of a quest comes up at the left. From the top:
+  - the quest's name, and the key of the trail with three embers: lit, or dark with a line through them;
+  - **the step's picture**, 64 across, for who cannot read, its words (8 at most) and its count: "1 / 3" and a dot
+    for each, or a bar when there are more than eight;
+  - what a build still lacks, the other steps that may be done now, what is in the keeper's hands, a picture to look at;
+  - Pip's hint (nudge, show) with his face, for as long as it takes to read;
+  - news of quests for 5 seconds: "New quest!", or a friend who is on it too.
+
+  On a low screen the news goes first, then the other steps are only their pictures, then the picture to look at, the
+  hint and the hands go, so that it is never over the bars. **Look here:** when something new comes a gold arrow at
+  its left points at it and its edge glows, once, for 1.8 seconds; with reduced motion the arrow stands. When a step
+  is done the words turn green, a tick lands on the picture and a small light bursts from it, before the next
+  objective. Under a talk only the name and the objective show.
+- **Where the rest went:** the party's cards are in the top left corner, the Bounties and the loot toasts under the
+  tracker (`columnUnder`), the Keep's secrets beside the small map as before, and the answers of friends at the top,
+  left of the tracker. A pin that would be on the tracker waits at its left.
+
+  ![The tracker with all that can come up at once](images/quest-tracker.png)
 - **The mark** is a gold pin over the place, with the step's picture and how
   far it is. With the place out of the view the pin waits at the edge of the
   screen and points to it. The small map has a gold star. A mark is never
   shown on a wall the place is behind: then the pin is on the way to it, at
-  the next stair or door, with the picture of feet, and a **trail** of 26
-  gold embers lies on the ground along the way. The way is found over the
+  the next stair or door, with the picture of feet. The pin is over the head of the one
+  the step is about.
+- **The trail** (`quest_trail.go`, #502) is gold embers on the ground from the keeper to the goal, one a block for 30
+  blocks and every other block up to 130. It is there for as long as the quest is tracked: in sight of the goal too,
+  under talks and menus, and while another way is looked for, as the old one stays until the new one is found. A
+  goal that moves a little is walked on to from the old way, and who leaves the way is led back to it, or on from where they
+  are. Each ember belongs to a place on the ground and comes and goes in a third of a second, so none jumps.
+  The way is found over the
   blocks a keeper can walk, a few of them a frame (`quest_path.go`). Into the
   Keep it goes by the foot of the road and the front door (`quest_way.go`), to
   a corner tower too, and to the Causeway it goes round the crag, so
   it leads there from every keeper's land. Where no way is found there are no
-  lights: only the pin over the place. The pin is over the head of the one
-  the step is about.
+  lights: only the pin over the place.
+
+  ![The trail over the ground](images/quest-trail.png)
+- **The dot key** (`.`) turns the trail off and on in play. It is kept on this computer (`quest_trail_off` in the
+  settings), and the pin stays.
+- **A quest that is not tracked** has no pin and no trail: only a gold star over the one who gave it, and a small one on
+  the small map. `Tab` beside them ("Help The Cook") tracks it again.
 - **Things** of a step are made of pieces and stand in the world, with a light
   over the ones wanted now ([How a thing looks](quests.md#how-a-thing-looks)).
   One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over
-  their head, and in first person it is "In your hands", with its picture and
-  name, beside the objective (`quest_hand.go`).
-- **What a build still lacks** (`quest_film.go`, #472): under the objective of a step that looks at the whole land
+  their head, and it is "In your hands" in the tracker, with its picture and
+  name (`quest_hand.go`).
+- **What a build still lacks** (`quest_film.go`, #472): in the tracker of a step that looks at the whole land
   stands a picture for each thing it asks for, or for each that is counted (six flowers, each another colour). What is
   there is bright, with a gold edge and a tick. What is not is a grey shape. The Show hint draws a plain one beside the
   hearth, in lines of pale blue light. A scene that plays in the world has a slim bar over the foot of the screen, with an eye.
@@ -2292,22 +2320,23 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   opens in a fight waits until the fight is over.
 - **In a talk** (`quest_people.go`): a pause shows gold dots in place of the words
   and no buttons, and Enter goes on. "from far off" stands beside the name of one who
-  calls from the other end of the Keep. A small picture may show at the right
-  edge for 4 seconds with a sound from far away. After hint 2 the first answer
+  calls from the other end of the Keep. A small picture may take the place of the step's in
+  the tracker for 4 seconds with a sound from far away. After hint 2 the first answer
   has a bright frame. In a party what each friend answered is a row of chips at
-  the top of the screen, with your own, until 8 seconds after the last. A step
+  the top of the screen, left of the tracker, with your own, until 8 seconds after the last. A step
   may turn the camera up to a face and back.
-- **Small talk** and hints (nudge, show) are a small caption with a face over
-  the action bar. It takes no key and goes by itself.
+- **Small talk** and words are a small caption with a face over
+  the action bar. It takes no key and goes by itself. Hints (nudge, show) are in the tracker.
 - **The quest book** is the row Quests of the Game Guide, with three pages.
   Left and Right turn them, Up and Down choose, Enter does the button, Esc
   goes back to the Guide.
-  - *Quests:* the quests by chapter. Each is Done (tick), Following or Started
-    (arrow), Ready (star) or Not yet (lock): a shape and a word, not only a
+  - *Quests:* the quests by chapter. Each is Done (tick), Tracked or Started
+    (arrow, with a switch at its right), Ready (star) or Not yet (lock): a shape and a word, not only a
     colour. The chosen one says who it is for, what to do now, how many steps
     are done and what it gives ("A surprise" where the name would tell the end); one that is not yet open says plainly what is
-    missing, for example: First do "The Sleepy Garden". Start and Follow are its
-    button. One quest is followed.
+    missing, for example: First do "The Sleepy Garden". Start, Track this quest and Stop tracking are its
+    button. **The switch** of a quest tracks it or not, and one quest is tracked at a time: to track another
+    lets the first one go, and to switch it off tracks none. "Trail: on" at the top is the switch of the trail.
   - *The story so far:* the Memories in the order of the story, two beside
     each other, each with the face of who told it. One that is not found is a
     question mark.
@@ -2325,7 +2354,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   keeper's own hearth from then on. A small one hangs over the party's cards,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
-- **Steps in any order** (`quest_group.go`) show under the objective, a line each with
+- **Steps in any order** (`quest_group.go`) show in the tracker under the objective, a line each with
   its picture. `Tab` serves the things and the talks of all of them, and each has its tick as it is done.
 - **What everybody is told** (`quest_told.go`): as a party gives the Spire's bell its song back, every keeper reads
   one line and hears the bell, and a ring of gold light goes out over the Keep for those on the land. Until then the bell
@@ -2354,7 +2383,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
   `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting`,
-  `told` or `cape`. `weapon` and `keepsake` are the first and the second page of the end of
+  `told`, `cape` or `tracker` (all of the tracker at once). `trail` with `-quest-walk N`
+  stands N blocks along the trail. `weapon` and `keepsake` are the first and the second page of the end of
   the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
   and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
   `-quest-looks QUEST` every thing of a quest (`quest_demo_steps.go`). `pause`
@@ -2364,7 +2394,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `quest_marks_ring.go`; [Quests](quests.md#the-key)): a cream ring closes on
   the thing and is gold and thicker while a press counts; a dark ring fills
   with gold while the key is held, and the prompt says "(hold)"; the mirrors'
-  ray is cream. A picture to look at (`picture`) hangs under the objective.
+  ray is cream. A picture to look at (`picture`) is in the tracker.
   With reduced motion the rings stay, as they are the rule of the step, and
   wrong things do not shake.
 
@@ -2511,7 +2541,7 @@ never "wipe".
   is none or the party is full) and [play] "Start!" (Primary). Start!
   asks the server; the party goes in together. It fits a 1024 by 600
   window.
-- **The HUD** at the top left: a row for each friend in the party
+- **The HUD** in the top left corner, which no quest moves: a row for each friend in the party
   (`panel` at 80%, 220 wide): their weapon icon (gold), name (Body
   Strong, cream; `textDim` while down), a health bar 150 wide in green,
   and while they are down their revive ring at the right. Outside a run

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"testing"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -354,5 +356,52 @@ func TestTheTrailGoesOnThroughADoorThatOpens(t *testing.T) {
 	door(world.Stone)
 	if pass(); !g.quests.trail.on || len(g.questWorldNow().trail) == 0 {
 		t.Error("the trail is gone")
+	}
+}
+
+// With the game's own server the trail is there in the lessons and in the
+// other worlds of quests: to every mark the server gives there, all the way.
+func TestTheTrailIsInTheWorldsOfQuests(t *testing.T) {
+	if testing.Short() {
+		t.Skip("a server for each")
+	}
+	quests, step, y, welcome, key := startQuest, startQuestStep, startY, startAtWelcome, localKey
+	defer func() { startQuest, startQuestStep, startY, startAtWelcome, localKey = quests, step, y, welcome, key }()
+	for _, c := range []struct {
+		quest string
+		step  int
+	}{{"small_fire", 4}, {"better_together", 2}, {"house_went_boo", 4}, {"careful_scratches", 5}} {
+		t.Run(fmt.Sprintf("%s_%d", c.quest, c.step), func(t *testing.T) {
+			startQuest, startQuestStep, startY, startAtWelcome = c.quest, c.step, math.NaN(), true
+			link, w, valley, early, err := enter(3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer link.Close()
+			g := &game{link: link, valley: valley, land: worldgen.New(w.Seed, w.Players)}
+			g.player.Pos = w.At
+			g.hear(early)
+			for i := 0; i < 400 && (g.at.realm == proto.Land || g.busy() || len(g.quests.marker.Marks) == 0); i++ {
+				time.Sleep(25 * time.Millisecond)
+				g.hear(link.Events())
+			}
+			if g.at.realm == proto.Land || g.busy() || len(g.quests.marker.Marks) == 0 {
+				t.Fatalf("in world %d, busy %v, marks %v", g.at.realm, g.busy(), g.quests.marker)
+			}
+			walk := &trailWalk{t: t, g: g, name: c.quest}
+			g.passTrail(0)
+			goal := g.quests.trail.goal
+			way := startPath(g.valley, g.trailFrom(), goal)
+			for !way.done {
+				way.search(g.valley, pathMost)
+			}
+			t.Logf("world %d: %d blocks to go, whole %v", g.at.realm, len(way.way), way.whole)
+			if !way.whole || len(way.way) <= walkNear {
+				t.Fatal("nothing to walk to")
+			}
+			walk.stand(walkGrace, len(way.way))
+			walk.to(way.way)
+			walk.check()
+		})
 	}
 }
