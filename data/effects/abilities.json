@@ -46,8 +46,8 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            180,
-            180
+            200,
+            200
           ],
           "size_blocks": [
             0.07,
@@ -55,55 +55,14 @@
             0
           ],
           "alpha": [
-            0.85,
-            0.4,
+            0.95,
+            0.5,
             0
           ],
           "colour": [
-            "#F4F8FF",
-            "#CFE8FF",
-            "#CFE8FF"
-          ]
-        },
-        {
-          "kind": "mote",
-          "beat": "release",
-          "glow_size": 2,
-          "glow_share": 0.3,
-          "attach": "projectile",
-          "when": "loop",
-          "rate_s": 24,
-          "jitter_blocks": 0.08,
-          "back_blocks": [
-            1,
-            1.3
-          ],
-          "aim": "around",
-          "spread_degrees": 180,
-          "speed_blocks_s": [
-            0.1,
-            0.4
-          ],
-          "rise_blocks_s2": 0.3,
-          "drag_s": 3,
-          "life_ms": [
-            250,
-            450
-          ],
-          "size_blocks": [
-            0.09,
-            0.05,
-            0.01
-          ],
-          "alpha": [
-            0.9,
-            0.6,
-            0
-          ],
-          "colour": [
+            "#FFFDF5",
             "#FFF4DC",
-            "#F6D98A",
-            "#CFE8FF"
+            "#F6D98A"
           ]
         },
         {
@@ -111,10 +70,10 @@
           "beat": "hit",
           "attach": "projectile",
           "when": "hit",
-          "count": 9,
+          "count": 7,
           "jitter_blocks": 0.05,
           "aim": "around",
-          "spread_degrees": 180,
+          "spread_degrees": 0,
           "speed_blocks_s": [
             2.5,
             5
@@ -134,34 +93,35 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFFDF5",
             "#F6D98A"
           ],
-          "stretch": 4
+          "stretch": 5
         },
         {
           "kind": "sparkle",
           "beat": "hit",
-          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.3,
           "attach": "projectile",
           "when": "hit",
-          "count": 3,
-          "jitter_blocks": 0.2,
+          "count": 1,
+          "jitter_blocks": 0,
           "aim": "up",
-          "spread_degrees": 60,
+          "spread_degrees": 0,
           "speed_blocks_s": [
-            0.3,
-            0.9
+            0,
+            0
           ],
-          "rise_blocks_s2": 0.4,
-          "drag_s": 2,
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
           "life_ms": [
             260,
-            420
+            260
           ],
           "size_blocks": [
-            0.26,
-            0.18,
+            0.2,
+            0.5,
             0
           ],
           "alpha": [
@@ -170,10 +130,9 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFFDF5",
             "#F6D98A"
-          ],
-          "spin_turns_s": 1.5
+          ]
         }
       ]
     },
@@ -213,7 +172,7 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFFDF5",
             "#FFF4DC",
             "#F6D98A"
           ],
@@ -3124,8 +3083,8 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
-            "#FFF4DC"
+            "#FFFDF5",
+            "#F6D98A"
           ],
           "stretch": 5
         }
@@ -3290,26 +3249,27 @@
         {
           "kind": "mote",
           "beat": "gather",
+          "sprite": "plate",
           "attach": "socket",
           "socket": "hand",
           "when": "loop",
-          "rate_s": 16,
-          "jitter_blocks": 0.35,
+          "rate_s": 14,
+          "jitter_blocks": 0.45,
           "aim": "up",
           "spread_degrees": 40,
           "speed_blocks_s": [
-            0.2,
-            0.6
+            0.1,
+            0.4
           ],
-          "rise_blocks_s2": 0.6,
+          "rise_blocks_s2": 0,
           "drag_s": 1,
           "life_ms": [
             260,
-            420
+            360
           ],
           "size_blocks": [
-            0.02,
-            0.09,
+            0.05,
+            0.16,
             0
           ],
           "alpha": [
@@ -3318,7 +3278,7 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFF4DC",
             "#F6D98A"
           ]
         }
@@ -3326,18 +3286,18 @@
     },
     "leap_back": {
       "ground": {
-        "cubes": 8,
+        "cubes": 10,
         "area_share": [
           0,
           0.8
         ],
         "out_blocks_s": [
           1,
-          2
+          2.5
         ],
         "up_blocks_s": [
-          1.5,
-          2.5
+          2,
+          3.5
         ]
       },
       "emitters": [
@@ -3351,7 +3311,7 @@
             0.6
           ],
           "when": "cast_start",
-          "count": 19,
+          "count": 12,
           "jitter_blocks": 0.2,
           "aim": "out",
           "spread_degrees": 30,
@@ -3366,12 +3326,12 @@
             600
           ],
           "size_blocks": [
-            0.42,
-            0.77,
-            0.98
+            0.35,
+            0.7,
+            0.95
           ],
           "alpha": [
-            0.95,
+            0.9,
             0.6,
             0
           ],
@@ -3382,8 +3342,44 @@
           ]
         },
         {
+          "kind": "ribbon",
+          "beat": "release",
+          "attach": "socket",
+          "socket": "hand",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            0.16,
+            0.12,
+            0.03
+          ],
+          "alpha": [
+            0.8,
+            0.5,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#FFF4DC",
+            "#E8D8B8"
+          ]
+        },
+        {
           "kind": "mote",
-          "beat": "hit",
+          "beat": "leave",
           "attach": "area",
           "area": "ring",
           "area_share": [
@@ -3391,13 +3387,13 @@
             0.6
           ],
           "when": "cast_end",
-          "count": 19,
+          "count": 8,
           "jitter_blocks": 0.2,
-          "aim": "out",
-          "spread_degrees": 30,
+          "aim": "back",
+          "spread_degrees": 50,
           "speed_blocks_s": [
-            0.8,
-            1.8
+            1,
+            2.5
           ],
           "rise_blocks_s2": 0.4,
           "drag_s": 2.5,
@@ -3406,13 +3402,13 @@
             600
           ],
           "size_blocks": [
-            0.42,
-            0.77,
-            0.98
+            0.3,
+            0.55,
+            0.75
           ],
           "alpha": [
-            0.95,
-            0.6,
+            0.8,
+            0.5,
             0
           ],
           "colour": [
@@ -3420,127 +3416,6 @@
             "#F2EAD8",
             "#E8D8B8"
           ]
-        },
-        {
-          "kind": "sparkle",
-          "beat": "release",
-          "frames_s": 8,
-          "attach": "area",
-          "area": "circle",
-          "area_share": [
-            0,
-            0.3
-          ],
-          "when": "cast_start",
-          "count": 6,
-          "jitter_blocks": 0,
-          "lift_blocks": [
-            1,
-            2
-          ],
-          "aim": "around",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0.3,
-            0.8
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 2,
-          "life_ms": [
-            300,
-            450
-          ],
-          "size_blocks": [
-            0.39,
-            0.27,
-            0
-          ],
-          "alpha": [
-            1,
-            1,
-            0
-          ],
-          "colour": [
-            "#FFF4DC",
-            "#F6D98A"
-          ],
-          "spin_turns_s": 1.5
-        },
-        {
-          "kind": "ring_wave",
-          "beat": "release",
-          "attach": "area",
-          "area": "circle",
-          "area_share": [
-            0,
-            0
-          ],
-          "when": "cast_start",
-          "count": 1,
-          "jitter_blocks": 0,
-          "aim": "up",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0,
-            0
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 0,
-          "life_ms": [
-            460,
-            460
-          ],
-          "size_blocks": [
-            0.4,
-            3.2
-          ],
-          "alpha": [
-            1,
-            0
-          ],
-          "colour": [
-            "#FFFDF5",
-            "#F6D98A"
-          ],
-          "stretch": 0.25
-        },
-        {
-          "kind": "ring_wave",
-          "beat": "hit",
-          "attach": "area",
-          "area": "circle",
-          "area_share": [
-            0,
-            0
-          ],
-          "when": "cast_end",
-          "count": 1,
-          "jitter_blocks": 0,
-          "aim": "up",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0,
-            0
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 0,
-          "life_ms": [
-            380,
-            380
-          ],
-          "size_blocks": [
-            0.4,
-            2.6
-          ],
-          "alpha": [
-            0.9,
-            0
-          ],
-          "colour": [
-            "#FFFDF5",
-            "#F6D98A"
-          ],
-          "stretch": 0.2
         }
       ]
     },
@@ -4384,8 +4259,8 @@
         {
           "kind": "ribbon",
           "beat": "release",
-          "glow_size": 6,
-          "glow_share": 0.5,
+          "glow_size": 3,
+          "glow_share": 0.25,
           "attach": "projectile",
           "when": "loop",
           "rate_s": 60,
@@ -4399,58 +4274,19 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            420,
-            420
+            900,
+            900
           ],
           "size_blocks": [
-            0.14,
-            0.08,
-            0
-          ],
-          "alpha": [
-            1,
-            0.55,
-            0
-          ],
-          "colour": [
-            "#FFFDF5",
-            "#F4F8FF",
-            "#F6D98A"
-          ]
-        },
-        {
-          "kind": "mote",
-          "beat": "release",
-          "glow_size": 4,
-          "glow_share": 0.6,
-          "attach": "projectile",
-          "when": "loop",
-          "rate_s": 40,
-          "jitter_blocks": 0.05,
-          "back_blocks": [
-            0.2,
-            0.8
-          ],
-          "aim": "around",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0.1,
-            0.3
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 3,
-          "life_ms": [
-            250,
-            420
-          ],
-          "size_blocks": [
-            0.16,
-            0.1,
+            0.24,
+            0.06,
+            0.03,
             0.02
           ],
           "alpha": [
             1,
-            0.6,
+            0.8,
+            0.5,
             0
           ],
           "colour": [
@@ -4460,29 +4296,107 @@
           ]
         },
         {
-          "kind": "sparkle",
+          "kind": "mote",
           "beat": "release",
-          "frames_s": 8,
+          "sprite": "ring",
           "attach": "projectile",
           "when": "loop",
-          "rate_s": 12,
-          "jitter_blocks": 0.15,
-          "aim": "around",
+          "rate_s": 9,
+          "jitter_blocks": 0,
+          "aim": "up",
           "spread_degrees": 0,
           "speed_blocks_s": [
-            0.2,
-            0.5
+            0,
+            0
           ],
           "rise_blocks_s2": 0,
-          "drag_s": 2,
+          "drag_s": 0,
           "life_ms": [
-            260,
-            420
+            380,
+            380
           ],
           "size_blocks": [
-            0.28,
-            0.2,
+            0.4,
+            1.3
+          ],
+          "alpha": [
+            0.9,
             0
+          ],
+          "colour": [
+            "#F6D98A",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "mote",
+          "beat": "release",
+          "glow_size": 2.2,
+          "glow_share": 0.3,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 40,
+          "jitter_blocks": 0,
+          "back_blocks": [
+            0,
+            0.4
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            90,
+            90
+          ],
+          "size_blocks": [
+            0.5,
+            0.2
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "flash": true,
+          "sprite": "star",
+          "glow_size": 1.7,
+          "glow_share": 0.25,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "back_blocks": [
+            0.35,
+            0.35
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            220,
+            220
+          ],
+          "size_blocks": [
+            0.6,
+            1.8,
+            1
           ],
           "alpha": [
             1,
@@ -4492,15 +4406,14 @@
           "colour": [
             "#FFFDF5",
             "#F6D98A"
-          ],
-          "spin_turns_s": 1.5
+          ]
         },
         {
           "kind": "spark",
           "beat": "hit",
           "attach": "projectile",
           "when": "hit",
-          "count": 12,
+          "count": 10,
           "jitter_blocks": 0.05,
           "aim": "around",
           "spread_degrees": 0,
@@ -4511,11 +4424,11 @@
           "rise_blocks_s2": -4,
           "drag_s": 3,
           "life_ms": [
-            180,
-            320
+            160,
+            300
           ],
           "size_blocks": [
-            0.08,
+            0.09,
             0.03
           ],
           "alpha": [
@@ -4532,6 +4445,21 @@
     },
     "rain_of_arrows": {
       "weapon": "bow",
+      "ground": {
+        "cubes": 8,
+        "area_share": [
+          0,
+          0.9
+        ],
+        "out_blocks_s": [
+          0.5,
+          1.5
+        ],
+        "up_blocks_s": [
+          1.5,
+          3
+        ]
+      },
       "emitters": [
         {
           "kind": "spark",
@@ -4564,95 +4492,62 @@
             285
           ],
           "size_blocks": [
-            0.12,
-            0.11
+            0.15,
+            0.13
           ],
           "alpha": [
             0.95,
             1
           ],
           "colour": [
-            "#F4F8FF",
-            "#FFF4DC"
-          ],
-          "stretch": 14
-        },
-        {
-          "kind": "mote",
-          "beat": "hit",
-          "attach": "projectile",
-          "when": "after",
-          "count": 2,
-          "jitter_blocks": 0.15,
-          "after": 1,
-          "aim": "up",
-          "spread_degrees": 50,
-          "speed_blocks_s": [
-            0.4,
-            0.9
-          ],
-          "rise_blocks_s2": 0.2,
-          "drag_s": 3,
-          "life_ms": [
-            320,
-            440
-          ],
-          "size_blocks": [
-            0.22,
-            0.5,
-            0.62
-          ],
-          "alpha": [
-            0.75,
-            0.35,
-            0
-          ],
-          "colour": [
-            "#FFF4DC",
             "#F6D98A",
-            "#F6D98A"
-          ]
+            "#FFFDF5"
+          ],
+          "stretch": 16
         },
         {
           "kind": "sparkle",
           "beat": "hit",
-          "frames_s": 8,
           "attach": "projectile",
           "when": "after",
-          "count": 3,
-          "jitter_blocks": 0.05,
-          "after": 1,
-          "aim": "out",
-          "spread_degrees": 70,
-          "speed_blocks_s": [
-            1.4,
-            2.6
+          "count": 1,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.15,
+            0.15
           ],
-          "rise_blocks_s2": -1.5,
-          "drag_s": 3,
+          "after": 1,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
           "life_ms": [
-            260,
-            400
+            180,
+            260
           ],
           "size_blocks": [
-            0.28,
             0.2,
+            0.6,
             0
           ],
           "alpha": [
             1,
-            0.9,
+            1,
             0
           ],
           "colour": [
-            "#F6D98A",
-            "#E6B84C"
-          ],
-          "spin_turns_s": 1.5
+            "#FFFDF5",
+            "#F6D98A"
+          ]
         },
         {
-          "kind": "ring_wave",
-          "beat": "hit",
+          "kind": "flame",
+          "beat": "leave",
+          "sprite": "streak",
           "attach": "projectile",
           "when": "after",
           "count": 1,
@@ -4667,22 +4562,27 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            300,
-            300
+            900,
+            1100
           ],
           "size_blocks": [
-            0.15,
-            0.75
+            0.42,
+            0.42,
+            0.42,
+            0.42
           ],
           "alpha": [
-            0.7,
+            1,
+            1,
+            0.9,
             0
           ],
           "colour": [
-            "#FFF4DC",
-            "#F6D98A"
+            "#F6D98A",
+            "#E6B84C",
+            "#D9A441"
           ],
-          "stretch": 0.25
+          "stretch": 3
         }
       ]
     },
@@ -5485,142 +5385,21 @@
       },
       "emitters": [
         {
-          "kind": "decal",
-          "beat": "hit",
-          "attach": "area",
-          "area": "circle",
-          "area_share": [
-            0.55,
-            1
-          ],
-          "when": "always",
-          "jitter_blocks": 0,
-          "aim": "up",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0,
-            0
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 0,
-          "life_ms": [
-            1,
-            1
-          ],
-          "size_blocks": [
-            0.7,
-            1,
-            1,
-            1
-          ],
-          "alpha": [
-            0,
-            0.6,
-            0.48,
-            0
-          ],
-          "colour": [
-            "#FFF4DC",
-            "#E6B84C"
-          ],
-          "spin_turns_s": 0.2,
-          "pulse_ms": 300,
-          "pulse_share": 0.2
-        },
-        {
-          "kind": "ring_wave",
-          "beat": "hit",
-          "attach": "area",
-          "area": "circle",
-          "area_share": [
-            0,
-            0
-          ],
-          "when": "cast_start",
-          "count": 1,
-          "jitter_blocks": 0,
-          "aim": "up",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0,
-            0
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 0,
-          "life_ms": [
-            420,
-            420
-          ],
-          "size_blocks": [
-            0.8,
-            6.2
-          ],
-          "alpha": [
-            0.9,
-            0
-          ],
-          "colour": [
-            "#FFF4DC",
-            "#E6B84C"
-          ],
-          "stretch": 0.35
-        },
-        {
-          "kind": "ring_wave",
-          "beat": "hit",
-          "attach": "area",
-          "area": "circle",
-          "area_share": [
-            0,
-            0
-          ],
-          "when": "cast_start",
-          "count": 1,
-          "jitter_blocks": 0,
-          "aim": "up",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0,
-            0
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 0,
-          "life_ms": [
-            300,
-            300
-          ],
-          "size_blocks": [
-            0.4,
-            4.2
-          ],
-          "alpha": [
-            0.8,
-            0
-          ],
-          "colour": [
-            "#F6D98A",
-            "#D9A441"
-          ],
-          "stretch": 0.2
-        },
-        {
           "kind": "mote",
-          "beat": "hit",
-          "flash": true,
-          "glow_size": 2.4,
-          "glow_share": 0.6,
+          "beat": "release",
+          "sprite": "plate",
           "attach": "area",
           "area": "circle",
           "area_share": [
             0,
-            0.02
+            0
           ],
           "when": "cast_start",
           "count": 1,
           "jitter_blocks": 0,
           "lift_blocks": [
-            1.4,
-            1.4
+            3.4,
+            3.4
           ],
           "aim": "up",
           "spread_degrees": 0,
@@ -5635,17 +5414,144 @@
             260
           ],
           "size_blocks": [
-            0.6,
-            2.2
+            0.5,
+            2
           ],
           "alpha": [
             1,
             0
           ],
           "colour": [
-            "#FFF4DC",
+            "#FFFDF5",
             "#F6D98A"
           ]
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "flash": true,
+          "sprite": "star",
+          "glow_size": 1.7,
+          "glow_share": 0.25,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            3.4,
+            3.4
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            220,
+            220
+          ],
+          "size_blocks": [
+            0.8,
+            2.4,
+            1.6
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "ring_wave",
+          "beat": "hit",
+          "sprite": "plate",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            480,
+            480
+          ],
+          "size_blocks": [
+            0.8,
+            4.8
+          ],
+          "alpha": [
+            0.75,
+            0.6,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 0.2
+        },
+        {
+          "kind": "ring_wave",
+          "beat": "hit",
+          "sprite": "plate",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            340,
+            340
+          ],
+          "size_blocks": [
+            0.4,
+            2.8
+          ],
+          "alpha": [
+            0.6,
+            0.45,
+            0
+          ],
+          "colour": [
+            "#F6D98A",
+            "#D9A441"
+          ],
+          "stretch": 0.2
         },
         {
           "kind": "spark",
@@ -5654,26 +5560,26 @@
           "area": "circle",
           "area_share": [
             0,
-            0.15
+            0
           ],
           "when": "cast_start",
-          "count": 16,
+          "count": 8,
           "jitter_blocks": 0,
           "lift_blocks": [
-            1.2,
-            1.6
+            3.2,
+            3.6
           ],
           "aim": "around",
           "spread_degrees": 0,
           "speed_blocks_s": [
             3,
-            6
+            5
           ],
           "rise_blocks_s2": -4,
           "drag_s": 3,
           "life_ms": [
             200,
-            360
+            340
           ],
           "size_blocks": [
             0.08,
@@ -5692,7 +5598,105 @@
       ]
     },
     "shield_charge": {
+      "ground": {
+        "cubes": 8,
+        "area_share": [
+          0,
+          0.6
+        ],
+        "out_blocks_s": [
+          1.5,
+          3
+        ],
+        "up_blocks_s": [
+          2,
+          3
+        ]
+      },
       "emitters": [
+        {
+          "kind": "flame",
+          "beat": "release",
+          "sprite": "plate",
+          "attach": "area",
+          "area": "cone",
+          "area_share": [
+            1.4,
+            1.4
+          ],
+          "cone_degrees": 1,
+          "when": "loop",
+          "rate_s": 22,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            20,
+            20
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            110,
+            110
+          ],
+          "size_blocks": [
+            1.5,
+            1.7
+          ],
+          "alpha": [
+            0.55,
+            0.5,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#E6B84C"
+          ],
+          "stretch": 1.5
+        },
+        {
+          "kind": "spark",
+          "beat": "release",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.7
+          ],
+          "when": "loop",
+          "rate_s": 36,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            0.5,
+            3.2
+          ],
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.5,
+            1.5
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            180,
+            280
+          ],
+          "size_blocks": [
+            0.12,
+            0.08
+          ],
+          "alpha": [
+            0.85,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A"
+          ],
+          "stretch": 16
+        },
         {
           "kind": "mote",
           "beat": "release",
@@ -5703,7 +5707,7 @@
             0.4
           ],
           "when": "loop",
-          "rate_s": 64,
+          "rate_s": 24,
           "jitter_blocks": 0.15,
           "aim": "back",
           "spread_degrees": 40,
@@ -5715,16 +5719,16 @@
           "drag_s": 2.5,
           "life_ms": [
             350,
-            650
+            600
           ],
           "size_blocks": [
-            0.35,
-            0.7,
-            0.98
+            0.3,
+            0.6,
+            0.8
           ],
           "alpha": [
-            0.95,
-            0.6,
+            0.8,
+            0.5,
             0
           ],
           "colour": [
@@ -5734,114 +5738,132 @@
           ]
         },
         {
-          "kind": "spark",
-          "beat": "release",
-          "attach": "socket",
-          "socket": "hand",
-          "when": "loop",
-          "rate_s": 48,
+          "kind": "flame",
+          "beat": "hit",
+          "sprite": "plate",
+          "attach": "area",
+          "area": "cone",
+          "area_share": [
+            1.4,
+            1.4
+          ],
+          "cone_degrees": 1,
+          "when": "cast_end",
+          "count": 3,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.5,
+            6
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 3,
+          "life_ms": [
+            260,
+            380
+          ],
+          "size_blocks": [
+            1.5,
+            2
+          ],
+          "alpha": [
+            0.8,
+            0.6,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ],
+          "stretch": 1.5
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "flash": true,
+          "sprite": "star",
+          "glow_size": 1.7,
+          "glow_share": 0.25,
+          "attach": "area",
+          "area": "cone",
+          "area_share": [
+            1.5,
+            1.5
+          ],
+          "cone_degrees": 1,
+          "when": "cast_end",
+          "count": 1,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            1.3,
+            1.3
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            200,
+            200
+          ],
+          "size_blocks": [
+            0.6,
+            2,
+            1.2
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "mote",
+          "beat": "leave",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0.6
+          ],
+          "when": "cast_end",
+          "count": 8,
           "jitter_blocks": 0.15,
           "aim": "facing",
-          "spread_degrees": 60,
+          "spread_degrees": 40,
           "speed_blocks_s": [
             1.5,
             3
           ],
-          "rise_blocks_s2": -1,
-          "drag_s": 3,
+          "rise_blocks_s2": 0.4,
+          "drag_s": 2.5,
           "life_ms": [
-            140,
-            260
-          ],
-          "size_blocks": [
-            0.09,
-            0.03
-          ],
-          "alpha": [
-            1,
-            0
-          ],
-          "colour": [
-            "#FFF4DC",
-            "#F6D98A"
-          ],
-          "stretch": 4
-        },
-        {
-          "kind": "sparkle",
-          "beat": "leave",
-          "frames_s": 8,
-          "glow_size": 2,
-          "glow_share": 0.35,
-          "attach": "socket",
-          "socket": "hand",
-          "when": "cast_end",
-          "count": 4,
-          "jitter_blocks": 0.3,
-          "aim": "around",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0.4,
-            1.2
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 2,
-          "life_ms": [
-            300,
-            500
+            450,
+            750
           ],
           "size_blocks": [
             0.3,
-            0.2,
-            0
+            0.6,
+            0.8
           ],
           "alpha": [
-            1,
-            1,
+            0.7,
+            0.4,
             0
           ],
           "colour": [
-            "#FFF4DC",
-            "#F6D98A"
-          ],
-          "spin_turns_s": 1.5
-        },
-        {
-          "kind": "mote",
-          "beat": "release",
-          "glow_size": 3,
-          "glow_share": 0.6,
-          "attach": "socket",
-          "socket": "hand",
-          "when": "loop",
-          "rate_s": 16,
-          "jitter_blocks": 0.1,
-          "aim": "facing",
-          "spread_degrees": 0,
-          "speed_blocks_s": [
-            0,
-            0.2
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 4,
-          "life_ms": [
-            160,
-            260
-          ],
-          "size_blocks": [
-            0.8,
-            1.2,
-            0
-          ],
-          "alpha": [
-            0.8,
-            1,
-            0
-          ],
-          "colour": [
-            "#FFF4DC",
-            "#F6D98A",
-            "#F6D98A"
+            "#FFFDF5",
+            "#F2EAD8",
+            "#E8D8B8"
           ]
         }
       ]
@@ -5849,16 +5871,18 @@
     "shield_raise": {
       "emitters": [
         {
-          "kind": "decal",
-          "beat": "leave",
+          "kind": "flame",
+          "beat": "release",
+          "sprite": "plate",
           "attach": "area",
           "area": "cone",
           "area_share": [
-            0.75,
-            1
+            0.8,
+            0.8
           ],
-          "cone_degrees": 120,
-          "when": "always",
+          "cone_degrees": 1,
+          "when": "cast_start",
+          "count": 1,
           "jitter_blocks": 0,
           "aim": "up",
           "spread_degrees": 0,
@@ -5869,54 +5893,91 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            1,
-            1
+            200,
+            200
           ],
           "size_blocks": [
+            0.5,
+            2.1
+          ],
+          "alpha": [
             0.9,
-            1,
-            1,
-            0.95
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ],
+          "stretch": 1.5
+        },
+        {
+          "kind": "flame",
+          "beat": "hit",
+          "sprite": "plate",
+          "attach": "area",
+          "area": "cone",
+          "area_share": [
+            0.8,
+            0.8
+          ],
+          "cone_degrees": 1,
+          "when": "loop",
+          "rate_s": 14,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            400,
+            400
+          ],
+          "size_blocks": [
+            1.6,
+            1.6
           ],
           "alpha": [
             0,
-            0.85,
-            0.8,
+            0.11,
+            0.11,
             0
           ],
           "colour": [
             "#F6D98A",
             "#E6B84C"
           ],
-          "pulse_ms": 600,
-          "pulse_share": 0.25
+          "stretch": 1.5
         },
         {
           "kind": "sparkle",
           "beat": "hit",
-          "frames_s": 10,
+          "flash": true,
           "glow_size": 2.4,
           "glow_share": 0.4,
           "attach": "socket",
           "socket": "hand",
           "when": "cast_start",
           "count": 1,
-          "jitter_blocks": 0.1,
-          "aim": "around",
+          "jitter_blocks": 0,
+          "aim": "up",
           "spread_degrees": 0,
           "speed_blocks_s": [
-            0.05,
-            0.2
+            0,
+            0
           ],
           "rise_blocks_s2": 0,
-          "drag_s": 4,
+          "drag_s": 0,
           "life_ms": [
-            420,
-            420
+            300,
+            300
           ],
           "size_blocks": [
-            0.2,
-            0.8,
+            0.3,
+            0.9,
             0
           ],
           "alpha": [
@@ -5925,17 +5986,56 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "flame",
+          "beat": "leave",
+          "sprite": "plate",
+          "attach": "area",
+          "area": "cone",
+          "area_share": [
+            0.8,
+            0.8
+          ],
+          "cone_degrees": 1,
+          "when": "cast_end",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            1.8,
+            0.4
+          ],
+          "alpha": [
+            0.8,
+            0.5,
+            0
+          ],
+          "colour": [
             "#FFF4DC",
             "#F6D98A"
           ],
-          "spin_turns_s": 1.2
+          "stretch": 1.5
         },
         {
           "kind": "mote",
-          "beat": "leave",
-          "glow_size": 2,
-          "glow_share": 0.35,
+          "beat": "hit",
+          "from_level": 5,
+          "sprite": "plate",
           "attach": "area",
           "area": "cone",
           "area_share": [
@@ -5944,82 +6044,101 @@
           ],
           "cone_degrees": 120,
           "when": "loop",
-          "rate_s": 28,
-          "jitter_blocks": 0.05,
+          "rate_s": 6,
+          "jitter_blocks": 0,
           "aim": "up",
           "spread_degrees": 0,
           "speed_blocks_s": [
             0.4,
             0.8
           ],
-          "rise_blocks_s2": 0.3,
-          "drag_s": 1,
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
           "life_ms": [
-            400,
-            700
+            500,
+            800
           ],
           "size_blocks": [
-            0.128,
-            0.224,
-            0.048
+            0.06,
+            0.14,
+            0
           ],
           "alpha": [
-            0.3,
-            1,
+            0,
+            0.9,
             0
           ],
           "colour": [
             "#FFF4DC",
-            "#F6D98A",
             "#E6B84C"
           ]
         },
         {
-          "kind": "mote",
-          "beat": "leave",
-          "glow_size": 3,
-          "glow_share": 0.6,
-          "attach": "socket",
-          "socket": "hand",
-          "when": "loop",
-          "rate_s": 12,
-          "jitter_blocks": 0.15,
-          "aim": "facing",
+          "kind": "flame",
+          "beat": "release",
+          "from_level": 10,
+          "sprite": "plate",
+          "attach": "area",
+          "area": "cone",
+          "area_share": [
+            1,
+            1
+          ],
+          "cone_degrees": 1,
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
           "spread_degrees": 0,
           "speed_blocks_s": [
             0,
-            0.1
-          ],
-          "rise_blocks_s2": 0,
-          "drag_s": 4,
-          "life_ms": [
-            200,
-            320
-          ],
-          "size_blocks": [
-            0.5,
-            0.9,
             0
           ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            420,
+            420
+          ],
+          "size_blocks": [
+            0.8,
+            2.6
+          ],
           "alpha": [
-            0.7,
-            0.95,
+            0.5,
+            0.4,
             0
           ],
           "colour": [
-            "#FFF4DC",
             "#F6D98A",
-            "#F6D98A"
-          ]
+            "#E6B84C"
+          ],
+          "stretch": 1.4
         }
       ]
     },
     "snare": {
       "weapon": "bow",
+      "ground": {
+        "cubes": 8,
+        "area_share": [
+          0.6,
+          1
+        ],
+        "out_blocks_s": [
+          0.5,
+          1.5
+        ],
+        "up_blocks_s": [
+          2,
+          3
+        ]
+      },
       "emitters": [
         {
           "kind": "decal",
           "beat": "leave",
+          "sprite": "ring",
           "attach": "area",
           "area": "circle",
           "area_share": [
@@ -6041,105 +6160,147 @@
             1
           ],
           "size_blocks": [
-            0.6,
-            1,
-            1,
-            0.9
+            0.7,
+            1.3,
+            1.3,
+            1.1
           ],
           "alpha": [
             0,
             0.9,
-            0.85,
+            0.9,
             0
           ],
           "colour": [
-            "#6FB04A",
-            "#B4DE78"
+            "#3C6E33",
+            "#2C5227"
+          ]
+        },
+        {
+          "kind": "flame",
+          "beat": "hit",
+          "sprite": "curl",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.75,
+            1.05
           ],
-          "spin_turns_s": 0.1,
-          "pulse_ms": 700,
-          "pulse_share": 0.25
+          "when": "cast_start",
+          "count": 9,
+          "jitter_blocks": 0.05,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            380,
+            520
+          ],
+          "size_blocks": [
+            0.3,
+            0.9,
+            0.8,
+            0.5
+          ],
+          "alpha": [
+            1,
+            1,
+            0.9,
+            0
+          ],
+          "colour": [
+            "#E4F7B8",
+            "#B4DE78",
+            "#6FB04A"
+          ],
+          "stretch": 1.7
         },
         {
           "kind": "flame",
           "beat": "leave",
-          "frames_s": 6,
-          "glow_size": 1.6,
-          "glow_share": 0.3,
+          "sprite": "curl",
           "attach": "area",
           "area": "ring",
           "area_share": [
-            0.7,
-            1
+            0.75,
+            1.05
           ],
           "when": "loop",
-          "rate_s": 41.6,
+          "rate_s": 16,
           "jitter_blocks": 0.05,
           "aim": "up",
-          "spread_degrees": 12,
-          "speed_blocks_s": [
-            0.4,
-            0.8
-          ],
-          "rise_blocks_s2": 0.2,
-          "drag_s": 2,
-          "life_ms": [
-            500,
-            800
-          ],
-          "size_blocks": [
-            0.256,
-            0.416,
-            0.32,
-            0
-          ],
-          "alpha": [
-            0.95,
-            0.9,
-            0.6,
-            0
-          ],
-          "colour": [
-            "#B4DE78",
-            "#6FB04A",
-            "#3C6E33",
-            "#3C6E33"
-          ],
-          "stretch": 2.6
-        },
-        {
-          "kind": "sparkle",
-          "beat": "hit",
-          "frames_s": 8,
-          "attach": "area",
-          "area": "ring",
-          "area_share": [
-            0.6,
-            1
-          ],
-          "when": "cast_start",
-          "count": 6,
-          "jitter_blocks": 0,
-          "lift_blocks": [
-            0.3,
-            1
-          ],
-          "aim": "around",
           "spread_degrees": 0,
           "speed_blocks_s": [
-            0.3,
-            0.8
+            0,
+            0
           ],
           "rise_blocks_s2": 0,
-          "drag_s": 2,
+          "drag_s": 0,
           "life_ms": [
-            300,
-            500
+            700,
+            1000
           ],
           "size_blocks": [
-            0.26,
-            0.18,
+            0.5,
+            0.8,
+            0.8,
+            0.5
+          ],
+          "alpha": [
+            0,
+            1,
+            1,
             0
+          ],
+          "colour": [
+            "#E4F7B8",
+            "#B4DE78",
+            "#6FB04A"
+          ],
+          "stretch": 1.5,
+          "sway_blocks": 0.08
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "flash": true,
+          "sprite": "star",
+          "glow_size": 1.7,
+          "glow_share": 0.2,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            1,
+            1
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            220,
+            220
+          ],
+          "size_blocks": [
+            0.5,
+            1.5,
+            0.9
           ],
           "alpha": [
             1,
@@ -6147,10 +6308,9 @@
             0
           ],
           "colour": [
-            "#FFF4DC",
+            "#FFFDF5",
             "#B4DE78"
-          ],
-          "spin_turns_s": 1.5
+          ]
         }
       ]
     },
@@ -6175,10 +6335,11 @@
         {
           "kind": "decal",
           "beat": "hit",
+          "sprite": "star",
           "attach": "area",
           "area": "circle",
           "area_share": [
-            0.55,
+            0,
             1
           ],
           "when": "always",
@@ -6196,24 +6357,23 @@
             1
           ],
           "size_blocks": [
-            0.7,
+            1,
             1,
             1,
             1
           ],
           "alpha": [
-            0,
+            0.85,
+            0.8,
             0.7,
-            0.5599999999999999,
             0
           ],
           "colour": [
-            "#F4F8FF",
-            "#F6D98A"
+            "#FFFDF5",
+            "#F6D98A",
+            "#E6B84C"
           ],
-          "spin_turns_s": 0.2,
-          "pulse_ms": 300,
-          "pulse_share": 0.2
+          "spin_turns_s": 1.6
         },
         {
           "kind": "ring_wave",
@@ -6236,22 +6396,23 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            420,
-            420
+            360,
+            360
           ],
           "size_blocks": [
-            0.8,
-            5.2
+            3,
+            4.7
           ],
           "alpha": [
-            0.95,
+            0.4,
+            0.3,
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFF4DC",
             "#F6D98A"
           ],
-          "stretch": 0.3
+          "stretch": 0.2
         },
         {
           "kind": "spark",
@@ -6259,76 +6420,73 @@
           "attach": "area",
           "area": "ring",
           "area_share": [
-            0.75,
-            1
+            0.7,
+            0.95
           ],
           "when": "cast_start",
-          "count": 42,
-          "jitter_blocks": 0.1,
+          "count": 16,
+          "jitter_blocks": 0,
           "lift_blocks": [
             0.8,
             1.4
           ],
           "aim": "out",
-          "spread_degrees": 25,
+          "spread_degrees": 20,
           "speed_blocks_s": [
             3,
-            6
+            5
           ],
           "rise_blocks_s2": -2,
           "drag_s": 3,
           "life_ms": [
             180,
-            320
+            300
           ],
           "size_blocks": [
-            0.128,
-            0.048
+            0.12,
+            0.04
           ],
           "alpha": [
             1,
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFFDF5",
             "#F6D98A"
           ],
-          "stretch": 5
+          "stretch": 6
         },
         {
           "kind": "sparkle",
-          "beat": "hit",
-          "frames_s": 8,
-          "glow_size": 2,
-          "glow_share": 0.35,
+          "beat": "leave",
           "attach": "area",
           "area": "ring",
           "area_share": [
-            0.6,
-            1
+            0.12,
+            0.2
           ],
-          "when": "cast_start",
-          "count": 14,
-          "jitter_blocks": 0.2,
+          "when": "cast_end",
+          "count": 4,
+          "jitter_blocks": 0,
           "lift_blocks": [
-            0.6,
-            1.6
+            3.9,
+            4.2
           ],
           "aim": "around",
           "spread_degrees": 0,
           "speed_blocks_s": [
-            0.3,
-            0.9
+            0.1,
+            0.3
           ],
           "rise_blocks_s2": 0,
-          "drag_s": 2,
+          "drag_s": 1,
           "life_ms": [
-            300,
-            480
+            450,
+            700
           ],
           "size_blocks": [
-            0.448,
-            0.308,
+            0.15,
+            0.32,
             0
           ],
           "alpha": [
@@ -6337,10 +6495,10 @@
             0
           ],
           "colour": [
-            "#F4F8FF",
+            "#FFF4DC",
             "#F6D98A"
           ],
-          "spin_turns_s": 1.5
+          "spin_turns_s": 1
         }
       ]
     },
@@ -6351,7 +6509,7 @@
           "kind": "ribbon",
           "beat": "release",
           "glow_size": 3,
-          "glow_share": 0.25,
+          "glow_share": 0.35,
           "attach": "projectile",
           "when": "loop",
           "rate_s": 60,
@@ -6365,22 +6523,64 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            200,
-            200
+            380,
+            380
           ],
           "size_blocks": [
-            0.07,
-            0.04,
-            0
+            0.12,
+            0.08,
+            0.02
           ],
           "alpha": [
-            0.9,
-            0.45,
+            1,
+            0.6,
             0
           ],
           "colour": [
-            "#FFF4DC",
+            "#FFFDF5",
             "#F6D98A",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "flash": true,
+          "sprite": "star",
+          "glow_size": 1.7,
+          "glow_share": 0.25,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "back_blocks": [
+            0.35,
+            0.35
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            220,
+            220
+          ],
+          "size_blocks": [
+            0.4,
+            1.1,
+            0.6
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
             "#F6D98A"
           ]
         },
@@ -6389,7 +6589,7 @@
           "beat": "hit",
           "attach": "projectile",
           "when": "hit",
-          "count": 7,
+          "count": 6,
           "jitter_blocks": 0.05,
           "aim": "around",
           "spread_degrees": 0,
@@ -6404,10 +6604,49 @@
             300
           ],
           "size_blocks": [
-            0.06,
-            0.02
+            0.07,
+            0.023333333333333334
           ],
           "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "beat": "leave",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 2,
+          "jitter_blocks": 0.5,
+          "lift_blocks": [
+            0.5,
+            0.9
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.6
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            450,
+            700
+          ],
+          "size_blocks": [
+            0.12,
+            0.26,
+            0
+          ],
+          "alpha": [
+            0,
             1,
             0
           ],
@@ -6415,7 +6654,7 @@
             "#FFF4DC",
             "#F6D98A"
           ],
-          "stretch": 4
+          "spin_turns_s": 0.8
         }
       ]
     },

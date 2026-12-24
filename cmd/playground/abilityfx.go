@@ -28,9 +28,9 @@ type abilityShow struct {
 
 // abilityShows are the ability effects, in the order -vfx lists them.
 var abilityShows = []abilityShow{
-	{"arrow", "arrow", "the Bow's arrow: its ribbon of cool white light and motes in flight, and its pop where it hits the dummy"},
+	{"arrow", "arrow", "the Bow's arrow: a thin streak of cream and gold in flight, and its pop where it hits the dummy"},
 	{"bow-draw", "bow_draw", "the Bow's full draw: a little star of light at the nock"},
-	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: streaks of light fall on the dummy's circle, each landing in a puff of cream and gold"},
+	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: gold streaks fall on the dummy's circle, each leaving an arrow of light that stands about a second"},
 	{"fire-bolt", "fire_bolt", "the Fire Staff's Fire Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
 	{"burning-ground", "burning_ground", "Burning Ground: a gold rune circle round the dummy, golden flames and rising embers, for its whole life"},
 	{"ember-wave", "ember_wave", "the Ember Censer's Ember Wave: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
@@ -40,14 +40,14 @@ var abilityShows = []abilityShow{
 	{"level-up", "level_up", "a level gained, on the character: a flash of gold light, a gold ring at the feet and gold motes rising round them"},
 	// The weapon skills of levels 2 to 8 (#371 S5), sized and timed from
 	// their skills in weapons.json (skillStages).
-	{"shield-raise", "shield_raise", "Raise Shield: a gold arc glowing in front of the character and a glint at the shield, while the shield is up"},
-	{"shield-bang", "shield_bang", "Shield Bang: rings of gold sound and a flash round the character at the hit"},
-	{"spin-slash", "spin_slash", "Spin Slash: a steel and gold circle of the blade's sweep round the character, sparks flying out"},
-	{"shield-charge", "shield_charge", "Shield Charge: dust thrown up behind and sparks at the shield along the dash"},
-	{"leap-back", "leap_back", "Leap Back: a puff of dust where the feet leave the ground and where they land"},
-	{"triple-shot", "triple_shot", "Triple Shot: an arrow's gold-tipped trail, and its pop on the dummy"},
-	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: a long, bright white and gold trail with twice the glow"},
-	{"snare", "snare", "Snare Arrow's hold: green vines curling round the dummy's feet"},
+	{"shield-raise", "shield_raise", "Raise Shield: a door of gold light opens out of the shield, stands while it is up and folds small"},
+	{"shield-bang", "shield_bang", "Shield Bang: squares above the hat, a star, and square rings of noise out over the ground"},
+	{"spin-slash", "spin_slash", "Spin Slash: four bars of light turn like a mill round the character, sparks flying off the edge"},
+	{"shield-charge", "shield_charge", "Shield Charge: a plate of light runs ahead, streaks and dust behind; three plates stack at the end"},
+	{"leap-back", "leap_back", "Leap Back: dust where the feet leave the ground, a cream arc behind, and a small skid where they land"},
+	{"triple-shot", "triple_shot", "Triple Shot: an arrow's gold line, and its star on the dummy"},
+	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: one bright line with rings along it, which hangs as a thread and fades"},
+	{"snare", "snare", "Snare Arrow's hold: pale vines curling up out of a dark ring round the dummy's feet"},
 	{"fire-ring", "fire_ring", "Fire Ring: gold flames standing up round the character's circle, and a wave out"},
 	{"flame-line", "flame_line", "Flame Line: low gold flames, one circle of the strip, on the dummy"},
 	{"fireball", "fireball", "Fireball in flight: the fire bolt at twice its size"},

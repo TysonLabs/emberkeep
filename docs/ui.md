@@ -1352,16 +1352,17 @@ from `data/effects/marks.json` (`marks.go`).
   ground at its middle is still carved it does not start to fade: it
   stays with the crater until the ground grows back. Its cracks are laid
   from the hit's seed, so every game shows the same ring.
-- **The slam's ripple.** From the hit, the tops of the slam's squares
-  lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
-  40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
-  60 ms, each after the wave reaches it. The last square finishes by
-  258 ms after the hit, so by about 620 ms after the slam starts (its
-  hit is at 362 ms): a wave that would reach the farthest square too
-  late goes out faster. The slam's 6 by 3 strip reaches its far corners
-  about 3 blocks out by 78 ms, about 39 b/s (#204). It is only drawn:
-  nothing in the world moves, and the cracks and the flash lift with
-  it. Off draws no ripple.
+- **The slam's ripple.** From the hit, the ground of the slam jumps up in
+  square slabs, row after row (#479): the tops of its squares lift 0.35
+  blocks as a wave goes out from the middle at 12 b/s, up in 70 ms
+  (ease-out), down in 170 ms (ease-in), then a 0.03 bounce over 90 ms,
+  each after the wave reaches it. The last square finishes by 520 ms
+  after the hit, so by about 880 ms after the slam starts (its hit is at
+  362 ms): a wave that would reach the farthest square too late goes out
+  faster: the slam's 6 by 3 strip reaches its far corners, about 3 blocks
+  out, by 190 ms (#204). It is only drawn: nothing in the world moves, and the
+  cracks and the flash lift with it. Off and Reduced motion draw no
+  ripple.
 - **The Cinderhound's scorch.** From the start of its travel (550 ms) to
   its hit (800 ms) a `#3A2A22` streak at 45%, 0.9 blocks wide, grows
   along its strip behind it. 24 `#FF8A24` speckles in it cool to the
