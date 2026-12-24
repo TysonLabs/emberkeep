@@ -240,7 +240,7 @@ func (s *scene) drawHallPage(g *game, r ui.Rect) {
 		k.Label(c.X+10, c.Y+face+16, fitIn(k, name, ui.Body, ui.Strong, wide-20), ui.Body, ui.Strong, ink)
 		fx := fr.X + face + 10
 		fw := c.X + wide - 10 - fx
-		drawPageFire(k, fx+fw/2, fr.Y+face-26, min(fw, 56), h.lit(), g)
+		drawPageFire(k, fx+fw/2, fr.Y+face-26, min(fw, 56, (face-26)/1.2), h.lit(), g) // a full flame is 1.2 sides tall
 		if h.of > 0 {
 			words := fmt.Sprintf("%d / %d", h.found, h.of)
 			k.Label(fx+fw/2-k.Measure(words, ui.Small, ui.Strong)/2, fr.Y+face-16, words, ui.Small, ui.Strong, ui.Gold)

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -63,18 +64,34 @@ func (g *game) standing(q *quest.Quest) standing {
 		}
 		return standing{state: questStarted}
 	}
+	c := &g.progress.Character
+	book, journal := g.questBook(), g.quests.journal
+	if book.Met(q, journal, quest.Keeper{Level: c.Level, Has: c.Has}) {
+		return standing{state: questReady} // as the server says it (Book.Open)
+	}
+	// What is missing is what alone would keep it shut, by the same rule.
+	shut := func(n quest.Needs) bool {
+		return !book.Met(&quest.Quest{Needs: n}, journal, quest.Keeper{Level: c.Level, Has: c.Has})
+	}
+	name := func(id string) string {
+		if b := book.Quest(id); b != nil {
+			return "\"" + b.Name + "\""
+		}
+		return "\"" + idWords(id) + "\""
+	}
 	var miss []string
 	for _, id := range q.Needs.Quests {
-		if g.quests.journal.Done(id) {
-			continue
+		if shut(quest.Needs{Quests: []string{id}}) {
+			miss = append(miss, "First do "+name(id)+".")
 		}
-		name := idWords(id)
-		if b := g.questBook().Quest(id); b != nil {
-			name = b.Name
-		}
-		miss = append(miss, "First do \""+name+"\".")
 	}
-	c := &g.progress.Character
+	if shut(quest.Needs{Any: q.Needs.Any}) {
+		var names []string
+		for _, id := range q.Needs.Any {
+			names = append(names, name(id))
+		}
+		miss = append(miss, "First do "+strings.Join(names, " or ")+".")
+	}
 	if c.Level < q.Needs.Level {
 		miss = append(miss, fmt.Sprintf("Reach Keeper Level %d.", q.Needs.Level))
 	}
@@ -87,10 +104,7 @@ func (g *game) standing(q *quest.Quest) standing {
 			miss = append(miss, "Get the "+name+" first.")
 		}
 	}
-	if len(miss) > 0 {
-		return standing{state: questNotYet, missing: miss}
-	}
-	return standing{state: questReady}
+	return standing{state: questNotYet, missing: miss}
 }
 
 // questLine is a row of the log: a chapter's name, or a quest.

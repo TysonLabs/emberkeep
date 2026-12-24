@@ -678,3 +678,27 @@ func TestAQuestOnARealServer(t *testing.T) {
 		t.Errorf("the quest did not end: %+v", g.quests.journal)
 	}
 }
+
+// One of several quests opens the next, and a keeper who knows it all has
+// Pip's lessons behind them, as on the server.
+func TestWhatOpensAQuest(t *testing.T) {
+	g := &game{}
+	lesson := &quest.Quest{ID: "a", Name: "One", Chapter: "lessons"}
+	any := &quest.Quest{ID: "c", Name: "Three", Needs: quest.Needs{Any: []string{"a", "b"}}}
+	all := &quest.Quest{ID: "d", Name: "Four", Needs: quest.Needs{Quests: []string{"a"}}}
+	g.quests.book = &quest.Book{Quests: []*quest.Quest{lesson, {ID: "b", Name: "Two"}, any, all}}
+	if st := g.standing(any); st.state != questNotYet || !slices.Equal(st.missing, []string{`First do "One" or "Two".`}) {
+		t.Errorf("nothing done: %+v", st)
+	}
+	if st := g.standing(all); st.state != questNotYet || !slices.Equal(st.missing, []string{`First do "One".`}) {
+		t.Errorf("nothing done: %+v", st)
+	}
+	g.quests.journal = quest.Journal{}.With(quest.Entry{ID: "b", Done: true})
+	if st := g.standing(any); st.state != questReady {
+		t.Errorf("with one of them done: %+v", st)
+	}
+	g.quests.journal = quest.Journal{KnowsAll: true}
+	if g.standing(any).state != questReady || g.standing(all).state != questReady {
+		t.Error("the lessons still stand in the way of one who knows it all")
+	}
+}
