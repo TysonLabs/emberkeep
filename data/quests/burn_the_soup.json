@@ -77,7 +77,7 @@
       "hints": {"nudge": "How was it? I can take it.", "show": "Walk to Pip and press the key. Any answer is kind."},
       "choose": {"who": "pip", "talk": "smoky"}, "in": "lesson_ground"}
   ],
-  "rewards": {"xp": 60, "essence": 5, "weapon": "fire_staff"},
+  "rewards": {"xp": 40, "essence": 5, "weapon": "fire_staff"},
   "memories": [
     {"id": "missing_saucepan", "name": "The Missing Saucepan", "text": "Somebody borrowed the biggest saucepan in the Keep. It was not for soup."}
   ]

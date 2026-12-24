@@ -76,7 +76,7 @@ a string; a giant helmet, a giant bucket, and a cracked giant teapot.
 - **Objective:** Knock on the boot's little door.
 - **What happens:** there is smoke from a hole in the toe. There are curtains. The door opens one leaf wide, and five sproutlings look out in order of size.
 
-> **Pip:** It has a doormat. I cannot evict anybody who has a doormat.
+> **Pip:** It has a doormat. I cannot throw out anybody who has a doormat.
 > **You:** "Sorry, this is somebody's boot." / "What a lovely house!"
 > **Pip** *(somebody's boot)*: They say they thought it was a small castle that smelled.
 > **Pip** *(lovely house)*: They say it is a bit dark at the toe end.

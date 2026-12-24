@@ -110,7 +110,7 @@
     {"id": "on_time", "kind": "talk", "objective": "Show the book to the Librarian.", "icon": "librarian", "after": "on_time_after", "hints": {"nudge": "The tall one will want to see that burnt corner.", "show": "Walk back to the tall one and press the key."}, "talk": {"who": "librarian", "talk": "on_time_talk"}},
     {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "look": [{"in": "scene", "at": [26.5, 11, 27.5]}, {"in": "scene", "at": [26.5, 11, 27.5]}, {"in": "scene", "at": [26.5, 11, 27.5]}], "after": "seat_after", "hints": {"nudge": "Watch the doors. Quietly.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper"}}
   ],
-  "rewards": {"xp": 200, "weapon": "frost_staff", "opens": ["map_librarians_key"], "seats": ["librarian"]},
+  "rewards": {"xp": 60, "weapon": "frost_staff", "opens": ["map_librarians_key"], "seats": ["librarian"]},
   "memories": [
     {"id": "exactly_on_time", "name": "Exactly on Time", "text": "Somebody called D. borrowed a book about eggs, and brought it back."},
     {"id": "shadow_at_the_window", "name": "The Shadow at the Window", "text": "It was large enough to fill every window. It did not tap on one."}

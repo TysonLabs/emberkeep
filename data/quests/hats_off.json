@@ -112,7 +112,7 @@
       "hints": {"nudge": "Any of them! I have a good head for hats.", "show": "The little crown, perhaps? Come here and pick it."},
       "choose": {"who": "pip", "talk": "pick"}, "in": "lesson_ground"}
   ],
-  "rewards": {"xp": 60, "essence": 5, "weapon": "bow"},
+  "rewards": {"xp": 40, "essence": 5, "weapon": "bow"},
   "memories": [
     {"id": "back_in_a_minute", "name": "Back in a Minute", "text": "A giant put down a hat and a note. It was a very long minute."}
   ]
