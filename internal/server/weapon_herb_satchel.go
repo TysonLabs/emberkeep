@@ -72,7 +72,7 @@ func (s *Server) sip(p *player, b blow) {
 			area := combat.Area{Form: combat.Circle, At: p.pos, Radius: h.Radius}
 			s.showArea(in, p, b.family, b.n, twistLook(b.skill), area, at, at+burstShown)
 			for _, t := range s.things {
-				if s.mayHurt(p, t, at) && area.Inside(t.pos, t.girth) {
+				if s.mayHurt(p, t, at) && s.inside(t.in, area, t.pos, t.girth) {
 					s.shove(t, p.pos, h.Knock)
 				}
 			}
@@ -102,7 +102,7 @@ func (s *Server) mostHurt(p *player, within float64) (most *player) {
 // spot's player's as it lands.
 func (s *Server) inSpot(g *spot, area combat.Area, at float64, do func(*thing)) {
 	for _, t := range s.things {
-		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) {
+		if s.mayHurt(g.by, t, at) && s.inside(t.in, area, t.pos, t.girth) {
 			do(t)
 		}
 	}

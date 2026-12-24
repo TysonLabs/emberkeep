@@ -281,14 +281,14 @@ func (s *Server) around(p *player, b blow) {
 	}
 	if h := b.skill.Haste; h != nil {
 		for _, o := range s.players {
-			if o.here && o.in == p.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
+			if o.here && o.in == p.in && !o.down && s.inside(o.in, area, o.pos, physics.HalfWidth) {
 				s.giveHaste(o, p, h, b.lands) // Hurrah (#480)
 			}
 		}
 	}
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {
+		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
@@ -498,7 +498,7 @@ func (s *Server) blast(f *shot, when float64, but []*thing) {
 	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) || slices.Contains(but, t) {
+		if !s.mayHurt(f.by, t, when) || !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
 			continue
 		}
 		if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
@@ -739,7 +739,7 @@ func (s *Server) slowAt(t *thing) float64 {
 		if g.in != t.in {
 			continue
 		}
-		if sp.Slow > 0 && s.now >= g.from && s.now <= g.until && g.area().Inside(t.pos, t.girth) {
+		if sp.Slow > 0 && s.now >= g.from && s.now <= g.until && s.inside(t.in, g.area(), t.pos, t.girth) {
 			share = min(share, sp.Slow)
 		}
 	}
@@ -768,7 +768,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 	if sp.Friendly() {
 		s.mendThings(g, at) // the thirsty flowers of a quest (#468)
 		for _, o := range s.players {
-			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) || g.on != nil && o != g.on {
+			if !o.here || o.in != g.in || !s.inside(o.in, area, o.pos, physics.HalfWidth) || g.on != nil && o != g.on {
 				continue
 			}
 			if o.down && sp.Revive && g.helps(o) {
@@ -804,7 +804,7 @@ func (s *Server) spotHarm(g *spot, harm int, at float64) {
 	area := g.area()
 	var beaten []*thing
 	for _, t := range s.things {
-		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) && s.hurtBy(g.by, t, harm, at, proto.CauseSpot) {
+		if s.mayHurt(g.by, t, at) && s.inside(t.in, area, t.pos, t.girth) && s.hurtBy(g.by, t, harm, at, proto.CauseSpot) {
 			beaten = append(beaten, t)
 		}
 	}

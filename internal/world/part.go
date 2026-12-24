@@ -260,3 +260,18 @@ func (w *World) SetTopLayers(x, y, z int, top, second uint64) bool {
 	w.setPart(x, y, z, p)
 	return true
 }
+
+// Tops gives how high each column of the block's pieces reaches, in
+// pieces from the block's bottom: 0 for a column with none. A column is
+// at sz*Parts + sx.
+func (p *Part) Tops() (tops [Parts * Parts]uint8) {
+	for y := range Parts {
+		for z := range Parts {
+			i, _ := partIndex(0, y, z)
+			for row := p.bits[i]; row != 0; row &= row - 1 {
+				tops[z*Parts+bits.TrailingZeros8(row)] = uint8(y + 1)
+			}
+		}
+	}
+	return tops
+}

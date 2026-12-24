@@ -398,7 +398,7 @@ func (s *Server) tickVanes() {
 // nearestIn gives the enemy nearest a spot's middle, inside it.
 func (s *Server) nearestIn(g *spot) (near *thing) {
 	for _, t := range s.things {
-		if t.brain != nil && s.mayHurt(g.by, t, s.now) && g.area().Inside(t.pos, t.girth) && (near == nil || flat(t.pos, g.at)-t.girth < flat(near.pos, g.at)-near.girth) {
+		if t.brain != nil && s.mayHurt(g.by, t, s.now) && s.inside(t.in, g.area(), t.pos, t.girth) && (near == nil || flat(t.pos, g.at)-t.girth < flat(near.pos, g.at)-near.girth) {
 			near = t
 		}
 	}

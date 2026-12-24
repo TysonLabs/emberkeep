@@ -232,7 +232,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		if !ok {
 			return
 		}
-		b.point = point
+		b.point = s.onGround(p, point) // #506
 	}
 	b = p.goesTo(b)    // #469
 	b = s.slides(p, b) // The Long Slide
@@ -420,7 +420,7 @@ func (s *Server) hit(p *player, b blow) {
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !combat.Lands(b.skill.Shape(), b.far(), p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
+		if !s.blowLands(p, b, b.yaw, t) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {

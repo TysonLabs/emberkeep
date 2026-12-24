@@ -167,7 +167,7 @@ func (s *Server) springTrap(t *trap) bool {
 	area := combat.Area{Form: combat.Circle, At: t.said.Pos, Radius: t.def.Radius}
 	var first *thing
 	for _, o := range s.things {
-		if o.in == t.in && o.brain != nil && s.mayHurt(t.by, o, s.now) && area.Inside(o.pos, o.girth) &&
+		if o.in == t.in && o.brain != nil && s.mayHurt(t.by, o, s.now) && s.inside(o.in, area, o.pos, o.girth) &&
 			(first == nil || flat(o.pos, area.At) < flat(first.pos, area.At)) {
 			first = o
 		}
@@ -291,7 +291,7 @@ func (s *Server) leaveTrail(f *shot, when float64) {
 	g.id = s.tellSpot(f.in, f.by, proto.Spot{Who: f.by.number, Family: f.family, Skill: f.n, At: at, Length: length, Width: t.Width, Yaw: yaw,
 		From: when, Until: g.until, Twist: twistLook(k)})
 	for _, o := range s.players { // whoever stands on it starts at once
-		if o.here && o.in == f.in && !o.down && g.area().Inside(o.pos, physics.HalfWidth) {
+		if o.here && o.in == f.in && !o.down && s.inside(o.in, g.area(), o.pos, physics.HalfWidth) {
 			s.giveHaste(o, f.by, &t.Haste, when)
 		}
 	}

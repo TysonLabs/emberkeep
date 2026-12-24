@@ -154,7 +154,7 @@ func (s *Server) charge(p *player, b blow) {
 	area := s.mixDash(p, b, combat.Area{Form: combat.Strip, At: b.from, Length: length, Width: b.skill.Across(), Facing: b.yaw}) // #484
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {
+		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {

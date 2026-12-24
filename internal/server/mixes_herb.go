@@ -229,7 +229,7 @@ func (s *Server) tucks(p *player, b blow) {
 			k := &t.parts
 			// A dummy never sleeps: it lies in its blanket to show how it goes.
 			if t.brain != nil && t.steady() || k.sleepUntil <= b.lands || k.sleepUntil <= k.sleepFrom || k.tuckedOf == k.sleepFrom ||
-				!s.mayHurt(p, t, b.lands) || !area.Inside(t.pos, t.girth) {
+				!s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {
 				continue
 			}
 			by := s.at(k.sleepBy)
