@@ -155,7 +155,7 @@ func (g *game) markTop(m [3]float64) [3]float64 {
 	var top [3]float64
 	found := false
 	for _, c := range g.folk {
-		if math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > 5 || math.Abs(c.At[1]-m[1]) > 4 || found && c.Key != about {
+		if c.Asleep || math.Hypot(c.At[0]-m[0], c.At[2]-m[2]) > 5 || math.Abs(c.At[1]-m[1]) > 4 || found && c.Key != about {
 			continue
 		}
 		at := stoodBack([]castSpot{c})[0].At // where he is drawn

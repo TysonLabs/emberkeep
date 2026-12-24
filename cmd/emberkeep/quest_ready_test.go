@@ -163,6 +163,12 @@ func TestThePinIsOverTheRightOne(t *testing.T) {
 	if top := g.markTop(at); top[0] > at[0]-arriveBack+1 || top[1] < at[1]+castTall {
 		t.Errorf("the pin is at %v, over Pip's head", top)
 	}
+	// One who sleeps in a cold brazier has no head to be over.
+	bowl := [3]float64{40, 8, 40}
+	g.folk = append(g.folk, castSpot{Key: "gardener", Who: "gardener", At: bowl, Rest: "stand", Asleep: true})
+	if top := g.markTop(bowl); top[1] > bowl[1]+4 {
+		t.Errorf("the pin of a cold brazier is at %v", top)
+	}
 }
 
 // The banner's signs say which jobs a party has, and it stands by the hearth
