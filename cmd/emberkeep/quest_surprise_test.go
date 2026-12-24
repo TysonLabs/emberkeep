@@ -34,7 +34,8 @@ func TestNothingTellsOfTheEgg(t *testing.T) {
 	if !strings.Contains(rewardLine(q.Rewards), "surprise") {
 		t.Errorf("it gives %q", rewardLine(q.Rewards))
 	}
-	for i := range q.Steps[:q.Step("light_moves")] {
+	// Also while the arms are still shut: the egg shows itself first.
+	for i := range q.Steps[:q.Step("tap")] {
 		if s := &q.Steps[i]; told(s.Icon) {
 			t.Errorf("step %s has the picture %q", s.ID, s.Icon)
 		}

@@ -125,7 +125,7 @@ The keeper walks on tiptoe here by itself. **Whoever runs is not caught.** A peb
 
 ### 7. The light moves
 
-- **Kind:** `scene` · **Icon:** `egg_blankets` · **Where:** the same place
+- **Kind:** `scene` · **Icon:** `eye_open` (the egg shows itself first) · **Where:** the same place
 - **Objective:** Look at what the dragon is holding.
 - **What happens:** the dragon breathes out, and its arms slowly loosen. The light comes out between them: first a line, then all of it. There is the Heartfire, burning quietly. Nobody has taken any of it away. In front of the fire, in the bend of one arm, are forty
   blankets, wound round and round, with one enormous button. From the top looks an egg.
