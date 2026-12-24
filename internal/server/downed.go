@@ -47,6 +47,9 @@ func (s *Server) fellCheck(r *run, at float64) {
 			return
 		}
 	}
+	if s.spared(r) {
+		return // the Old Keeper stands them up (#485)
+	}
 	if r.phase != proto.DungeonFight {
 		for _, o := range r.players {
 			o.upAt = s.now
@@ -102,6 +105,7 @@ func (s *Server) revives(r *run) {
 			p.revive += dt / rv.Seconds
 		}
 		if p.revive >= 1-1e-9 {
+			s.lanternHelped(p) // #485
 			p.upAt = s.now
 			s.getUp(p)
 			continue

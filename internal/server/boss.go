@@ -314,7 +314,7 @@ func (s *Server) mendOn(bf *bossFight) {
 // moment: its Bloom Blast charges, and any blow on it does more.
 func glowing(t *thing, at float64) bool {
 	if t.brain == nil || t.brain.boss == nil {
-		return false
+		return t.opened(at) // from the Old Keeper's arrow (#485)
 	}
 	bf := t.brain.boss
 	return at >= bf.weak[0] && at <= bf.weak[1]
@@ -324,6 +324,9 @@ func glowing(t *thing, at float64) bool {
 // more on the end boss while it glows.
 func weakened(t *thing, harm int, at float64) int {
 	if glowing(t, at) {
+		if t.brain == nil || t.brain.boss == nil {
+			return int(math.Round(float64(harm) * openHarm)) // #485
+		}
 		return int(math.Round(float64(harm) * t.brain.boss.e.Boss.Weak))
 	}
 	return harm

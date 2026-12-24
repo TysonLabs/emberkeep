@@ -49,6 +49,7 @@ type thingParts struct {
 	sleepFrom, sleepUntil, drowsy float64
 	sleepBy                       int       // the player whose Lullaby it is
 	sleepTold                     bool      // the games were told it sleeps
+	openFrom, openUntil           float64   // it glows from the Old Keeper's arrow (#485)
 	beside                        []*player // who stands against it while it is drowsy or asleep
 }
 
