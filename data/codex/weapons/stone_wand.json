@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "stone_wand",
+      "name": "Stone Wand",
+      "icon": "flame",
+      "chips": [
+        "Magic",
+        "Weapon"
+      ],
+      "summary": "The Mason's own tool. It is one brick short.",
+      "body": "Pop up pillars, walls and stairs, and send a tower crashing down! The golden bits say that a brick is magic and will not stay.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Magic"
+        },
+        {
+          "label": "Best at",
+          "value": "Building in a hurry"
+        },
+        {
+          "label": "Brick",
+          "value": "10 harm"
+        },
+        {
+          "label": "The last brick",
+          "value": "In my pocket all along"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "stone_wand"
+      },
+      "locked_hint": "A little wall on a stick. Who has the last brick?",
+      "locked_chips": [
+        "Magic"
+      ],
+      "order": 23
+    }
+  ]
+}

@@ -1,0 +1,701 @@
+{
+ "$schema_version": 1,
+ "feel": {
+  "basic": {
+   "hold_ms": 50,
+   "shake_px": 2,
+   "shake_ms": 90
+  },
+  "skill": {
+   "hold_ms": 40,
+   "shake_px": 3,
+   "shake_ms": 160
+  }
+ },
+ "abilities": {
+  "wand_brick": {
+   "about": "The Brick in flight, and the chips where it lands",
+   "stage": {
+    "where": "shot",
+    "best_s": 0.3
+   },
+   "emitters": [
+    {
+     "kind": "ribbon",
+     "glow_size": 2.6,
+     "glow_share": 0.35,
+     "attach": "projectile",
+     "when": "loop",
+     "rate_s": 60,
+     "jitter_blocks": 0,
+     "aim": "facing",
+     "spread_degrees": 0,
+     "speed_blocks_s": [
+      0,
+      0
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 0,
+     "life_ms": [
+      260,
+      260
+     ],
+     "size_blocks": [
+      0.16,
+      0.09,
+      0.01
+     ],
+     "alpha": [
+      0.9,
+      0.45,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C",
+      "#E6B84C"
+     ]
+    },
+    {
+     "kind": "mote",
+     "glow_size": 2.4,
+     "glow_share": 0.45,
+     "attach": "projectile",
+     "when": "loop",
+     "rate_s": 40,
+     "jitter_blocks": 0.03,
+     "aim": "back",
+     "spread_degrees": 20,
+     "speed_blocks_s": [
+      0,
+      0.3
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 4,
+     "life_ms": [
+      90,
+      150
+     ],
+     "size_blocks": [
+      0.14,
+      0.08
+     ],
+     "alpha": [
+      0.95,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ]
+    },
+    {
+     "kind": "spark",
+     "attach": "projectile",
+     "when": "hit",
+     "count": 14,
+     "jitter_blocks": 0.1,
+     "aim": "around",
+     "spread_degrees": 180,
+     "speed_blocks_s": [
+      2.5,
+      5.5
+     ],
+     "rise_blocks_s2": -9,
+     "drag_s": 2.5,
+     "life_ms": [
+      220,
+      440
+     ],
+     "size_blocks": [
+      0.12,
+      0.06
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#D6CBB6",
+      "#8A7A6C"
+     ],
+     "stretch": 2
+    },
+    {
+     "kind": "sparkle",
+     "frames_s": 8,
+     "attach": "projectile",
+     "when": "hit",
+     "count": 4,
+     "jitter_blocks": 0.35,
+     "aim": "up",
+     "spread_degrees": 70,
+     "speed_blocks_s": [
+      0.4,
+      1.2
+     ],
+     "rise_blocks_s2": 0.6,
+     "drag_s": 2,
+     "life_ms": [
+      300,
+      520
+     ],
+     "size_blocks": [
+      0.32,
+      0.22,
+      0
+     ],
+     "alpha": [
+      1,
+      1,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "spin_turns_s": 1.2
+    },
+    {
+     "kind": "ring_wave",
+     "attach": "projectile",
+     "when": "hit",
+     "count": 1,
+     "jitter_blocks": 0,
+     "aim": "up",
+     "spread_degrees": 0,
+     "speed_blocks_s": [
+      0,
+      0
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 0,
+     "life_ms": [
+      320,
+      320
+     ],
+     "size_blocks": [
+      0.2,
+      1.2
+     ],
+     "alpha": [
+      0.8,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "stretch": 0.2
+    }
+   ]
+  },
+  "wand_up": {
+   "about": "A pillar pops up out of the ground",
+   "stage": {
+    "where": "front",
+    "radius_blocks": 1.8,
+    "best_s": 0.15
+   },
+   "emitters": [
+    {
+     "kind": "mote",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.6,
+      1
+     ],
+     "when": "cast_start",
+     "count": 14,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.1,
+      0.4
+     ],
+     "aim": "up",
+     "spread_degrees": 40,
+     "speed_blocks_s": [
+      0.8,
+      2
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 0,
+     "life_ms": [
+      400,
+      700
+     ],
+     "size_blocks": [
+      0.25,
+      0.5,
+      0.7
+     ],
+     "alpha": [
+      0.6,
+      0.35,
+      0
+     ],
+     "colour": [
+      "#E8D8B8",
+      "#C8B08A",
+      "#C8B08A"
+     ]
+    },
+    {
+     "kind": "spark",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.3,
+      0.95
+     ],
+     "when": "cast_start",
+     "count": 12,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.3,
+      1
+     ],
+     "aim": "up",
+     "spread_degrees": 50,
+     "speed_blocks_s": [
+      2,
+      5
+     ],
+     "rise_blocks_s2": -6,
+     "drag_s": 2,
+     "life_ms": [
+      260,
+      480
+     ],
+     "size_blocks": [
+      0.12,
+      0.04
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "stretch": 6
+    }
+   ]
+  },
+  "wand_wall": {
+   "about": "A wall comes up, row by row",
+   "stage": {
+    "where": "front",
+    "radius_blocks": 2,
+    "best_s": 0.15
+   },
+   "emitters": [
+    {
+     "kind": "mote",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.6,
+      1
+     ],
+     "when": "cast_start",
+     "count": 8,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.1,
+      0.4
+     ],
+     "aim": "up",
+     "spread_degrees": 40,
+     "speed_blocks_s": [
+      0.8,
+      2
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 0,
+     "life_ms": [
+      400,
+      700
+     ],
+     "size_blocks": [
+      0.25,
+      0.5,
+      0.7
+     ],
+     "alpha": [
+      0.6,
+      0.35,
+      0
+     ],
+     "colour": [
+      "#E8D8B8",
+      "#C8B08A",
+      "#C8B08A"
+     ]
+    },
+    {
+     "kind": "spark",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.3,
+      0.95
+     ],
+     "when": "cast_start",
+     "count": 6,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.3,
+      1
+     ],
+     "aim": "up",
+     "spread_degrees": 50,
+     "speed_blocks_s": [
+      2,
+      5
+     ],
+     "rise_blocks_s2": -6,
+     "drag_s": 2,
+     "life_ms": [
+      260,
+      480
+     ],
+     "size_blocks": [
+      0.12,
+      0.04
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "stretch": 6
+    }
+   ]
+  },
+  "wand_stones": {
+   "about": "Stones come up in the air, and drop",
+   "stage": {
+    "where": "front",
+    "radius_blocks": 1.25,
+    "best_s": 0.15
+   },
+   "emitters": [
+    {
+     "kind": "mote",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.6,
+      1
+     ],
+     "when": "cast_start",
+     "count": 5,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.1,
+      0.4
+     ],
+     "aim": "up",
+     "spread_degrees": 40,
+     "speed_blocks_s": [
+      0.8,
+      2
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 0,
+     "life_ms": [
+      400,
+      700
+     ],
+     "size_blocks": [
+      0.25,
+      0.5,
+      0.7
+     ],
+     "alpha": [
+      0.6,
+      0.35,
+      0
+     ],
+     "colour": [
+      "#E8D8B8",
+      "#C8B08A",
+      "#C8B08A"
+     ]
+    },
+    {
+     "kind": "spark",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.3,
+      0.95
+     ],
+     "when": "cast_start",
+     "count": 8,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.3,
+      1
+     ],
+     "aim": "up",
+     "spread_degrees": 50,
+     "speed_blocks_s": [
+      2,
+      5
+     ],
+     "rise_blocks_s2": -6,
+     "drag_s": 2,
+     "life_ms": [
+      260,
+      480
+     ],
+     "size_blocks": [
+      0.12,
+      0.04
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "stretch": 6
+    }
+   ]
+  },
+  "wand_teeth": {
+   "about": "Stone teeth pop up in turn",
+   "stage": {
+    "where": "front",
+    "radius_blocks": 1.5,
+    "best_s": 0.15
+   },
+   "emitters": [
+    {
+     "kind": "mote",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.6,
+      1
+     ],
+     "when": "cast_start",
+     "count": 10,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.1,
+      0.4
+     ],
+     "aim": "up",
+     "spread_degrees": 40,
+     "speed_blocks_s": [
+      0.8,
+      2
+     ],
+     "rise_blocks_s2": 0,
+     "drag_s": 0,
+     "life_ms": [
+      400,
+      700
+     ],
+     "size_blocks": [
+      0.25,
+      0.5,
+      0.7
+     ],
+     "alpha": [
+      0.6,
+      0.35,
+      0
+     ],
+     "colour": [
+      "#E8D8B8",
+      "#C8B08A",
+      "#C8B08A"
+     ]
+    },
+    {
+     "kind": "spark",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0.3,
+      0.95
+     ],
+     "when": "cast_start",
+     "count": 10,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.3,
+      1
+     ],
+     "aim": "up",
+     "spread_degrees": 50,
+     "speed_blocks_s": [
+      2,
+      5
+     ],
+     "rise_blocks_s2": -6,
+     "drag_s": 2,
+     "life_ms": [
+      260,
+      480
+     ],
+     "size_blocks": [
+      0.12,
+      0.04
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "stretch": 6
+    }
+   ]
+  },
+  "wand_crash": {
+   "about": "A tower comes down",
+   "stage": {
+    "where": "front",
+    "radius_blocks": 2,
+    "best_s": 0.15
+   },
+   "emitters": [
+    {
+     "kind": "mote",
+     "attach": "area",
+     "area": "ring",
+     "area_share": [
+      0.3,
+      0.9
+     ],
+     "when": "cast_start",
+     "count": 18,
+     "jitter_blocks": 0.2,
+     "aim": "out",
+     "spread_degrees": 40,
+     "speed_blocks_s": [
+      1,
+      2.5
+     ],
+     "rise_blocks_s2": 0.5,
+     "drag_s": 2,
+     "life_ms": [
+      500,
+      900
+     ],
+     "size_blocks": [
+      0.35,
+      0.75,
+      1.0
+     ],
+     "alpha": [
+      0.7,
+      0.4,
+      0
+     ],
+     "colour": [
+      "#E8D8B8",
+      "#C8B08A",
+      "#C8B08A"
+     ]
+    },
+    {
+     "kind": "spark",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0,
+      0.4
+     ],
+     "when": "cast_start",
+     "count": 16,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.3,
+      1
+     ],
+     "aim": "around",
+     "spread_degrees": 0,
+     "speed_blocks_s": [
+      4,
+      9
+     ],
+     "rise_blocks_s2": -6,
+     "drag_s": 2,
+     "life_ms": [
+      260,
+      480
+     ],
+     "size_blocks": [
+      0.16,
+      0.08
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#D6CBB6",
+      "#8A7A6C"
+     ],
+     "stretch": 2
+    },
+    {
+     "kind": "spark",
+     "attach": "area",
+     "area": "circle",
+     "area_share": [
+      0,
+      0.4
+     ],
+     "when": "cast_start",
+     "count": 10,
+     "jitter_blocks": 0,
+     "lift_blocks": [
+      0.3,
+      1
+     ],
+     "aim": "around",
+     "spread_degrees": 0,
+     "speed_blocks_s": [
+      4,
+      9
+     ],
+     "rise_blocks_s2": -6,
+     "drag_s": 2,
+     "life_ms": [
+      260,
+      480
+     ],
+     "size_blocks": [
+      0.12,
+      0.04
+     ],
+     "alpha": [
+      1,
+      0
+     ],
+     "colour": [
+      "#FFF4DC",
+      "#E6B84C"
+     ],
+     "stretch": 6
+    }
+   ]
+  }
+ }
+}

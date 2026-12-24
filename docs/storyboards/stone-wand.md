@@ -1,6 +1,7 @@
 # Stone Wand
 
-Concept, not built. Names, sizes, harm and waits are starting points to tune.
+**Built** (#469). `data/weapons/stone_wand.json` has the numbers, and wins where it differs from the drawing below; "As built" lists what changed. Its own
+parts are in `weapon_stone_wand.go` in `internal/combat`, `internal/server` and `cmd/emberkeep`.
 
 The Mason is one brick short of finishing the Keep, and the last brick was in the Mason's pocket. The wand is the Mason's own tool: a little brick wall on
 a stick, with one corner brick missing. Its magic is bricks you can count. They stack row by row, joined with golden mortar, and they fall with real weight.
@@ -37,7 +38,36 @@ Basic attack, *Brick*: "Bonk!" A shot, range 20, width 1, harm 9. No new code.
 | | **Round the Table** | The teeth come up in a ring round you, radius 2 to 3.2, and stay 3 s as a fence | A stone circle with friends inside |
 | 10, mastery | **Domino Day** (One Brick Short) | Three castle towers on a strip 14 × 4. Each knocks over the next | Knock, knock, crash |
 
-At level 1 the wand has three rows of bricks, at 5 five, at 10 it is a small castle tower. It is always one brick short.
+The drawings show the wand with three rows of bricks at level 1, five at 5 and a small castle tower at 10. It has one look for now: five rows, one brick short.
+
+## As built
+
+The harm moved so that the wand is worth as much as the Fire Staff at the same level: within 15% against the end boss, alone and beside a Sword & Shield, and
+within 15% with friends against one, throwers and a crowd. The two Twists of a pair are within 10% of each other (`TestStoneWandBalance…` in
+`internal/server`). In the crowd it is near the bottom of that band, and against the boss near the top.
+
+| What | Drawn | Built |
+|---|---|---|
+| Brick | 9 | 10 |
+| Up You Go | Radius 1.5, harm 24 | Radius 1.8, harm 34. Enemies are tossed 2 blocks, off its side |
+| Catapult | No numbers | 7 blocks far, 2.5 up. Enemies go at once, keepers on it 0.35 s later. A boss stays |
+| Lookout | "Further" | Radius 2.4. Shots of every keeper on top, whatever their weapon, fly half as far again |
+| Little Wall | Stops shots | Stops everybody's shots, yours too: that is what Window is for |
+| Shove | No harm given | 3 to whoever it meets, and 4 more as it falls flat. It is not solid for keepers while it walks |
+| Follow Me | A bridge | Each stone stays 3 s. One that comes up under an enemy bumps it for 10. It starts at once, with no aim |
+| Stone Teeth | 8 × 2, harm 26 | 8 × 3, harm 40 |
+| Big Bite | Only tickles | Harm 30, so that it is worth as much as the ring. A boss is only slowed |
+| Round the Table | No harm given | 36, to whoever is in the ring or inside it, and out they go |
+| One Brick Short | 8 × 3 from 1 block, harm 60 | 8 × 4 from 3 blocks ahead, so that you see past the tower; harm 88. Its clip is cut in two: `stone-wand-build` and `stone-wand-pull` |
+| Domino Day | 14 × 4 | 14 × 5, 88 at each fall. An enemy between two towers feels both. The row falls the way it was put up: only a single tower turns to where you point |
+
+The answers to the open questions:
+
+- A pillar does two things and neither is a mend, so one circle is enough: enemies take harm, and any keeper is lifted.
+- What is raised is told once as a `Laid`. Each game stops and carries its own keeper with it, and the server stops creatures and shots. Stepping stones are told
+  the same way, high up; the server's creatures walk under them.
+- A keeper where a wall or a pillar comes up is carried up by it, and may step off at once. On a Catapult they are thrown if they are still on it.
+- The bricks stand for a moment only and are never blocks of the land: nothing is saved, and nothing is left.
 
 ## For the animators
 
@@ -47,10 +77,3 @@ At level 1 the wand has three rows of bricks, at 5 five, at 10 it is a small cas
 - The base of the tower turns first and the top trails, so it looks heavy. Bricks shake loose only near the top.
 - The keeper leans away from the tower the whole time, as in a tug of war, and then stumbles a step when the brick comes free.
 - After a fall the bricks lie for about 2 s and fade from the top of the heap. The keeper looks at the last brick, and pockets it.
-
-## Open questions
-
-- *Up You Go* acts on enemies and on friends, but a spot today does one or the other, never both. Two circles in one, or a choice by who is under the reticule?
-- Raised bricks must be solid the same way in every game and on the server. *Little Wall* is the smallest first step to prove this.
-- What happens to a keeper standing where a wall or pillar comes up, or under a low roof?
-- A lifted friend should have to agree, or be able to jump off at once.
