@@ -1808,6 +1808,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
+- **Pictures of keepsakes**: each has its own, 48 × 48, on its card, in the slot it is worn in
+  and at the end of its quest (`-menu inventory-keepsakes` shows them).
 - **Keepsakes** (`charms.go`, #466; the data is in
   [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
   does in place of what it gives. Break Down does not list them. A charm that
@@ -2301,10 +2303,10 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   - *The Great Hall:* a seat and a brazier for each giant. The seat has their
     face when they are home, and the flame grows with their Memories.
 - **"Quest done!"** comes when the talk is over and nobody fights: the
-  weapon, or a picture of what was given, turns slowly in a light, with its name and
+  weapon (the Twin Daggers as a pair), or a picture of what was given, turns slowly in a light, with its name and
   what it does, the XP and Ember Essence, the new Memories, and who came to
   the Great Hall. **Each thing given has a page of its own**: the weapon, then the
-  keepsake with "Press I after this, and wear it!", then what is there for good.
+  keepsake, by its own picture, with "Press I after this, and wear it!", then what is there for good.
   "And there is more!" goes on, and "Hooray!" (Enter) closes the last. On a weapon's
   page "Hold it now" (`U`) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.

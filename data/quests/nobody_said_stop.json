@@ -12,7 +12,7 @@
     {"id": "cold_brazier", "name": "the cold brazier", "model": "brazier_giant", "spots": [{"place": {"in": "keep", "at": [166, 0, 10]}}]},
     {"id": "note", "name": "the Captain's note", "model": "note_giant", "spots": [{"place": {"in": "keep", "at": [169, 0, 15]}}]},
     {"id": "stair_lantern", "name": "the stair lantern", "model": "lantern_giant", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
-    {"id": "passed_note", "name": "the Captain's note", "model": "note_passed", "spots": [{"place": {"in": "scene", "at": [50, 4, 50]}}]},
+    {"id": "passed_note", "name": "the Captain's note", "model": "note_passed", "spots": [{"place": {"in": "scene", "at": [53, 4, 43]}}]},
     {"id": "signed_note", "name": "the signed note", "model": "note_giant_signed", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
     {"id": "beat", "name": "a gold square", "model": "square_gold", "spots": [{"place": {"in": "scene", "at": [48, 0, 66]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [46, 0, 66]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [44, 0, 66]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [42, 0, 66]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [48, 0, 62]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [46, 0, 62]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [44, 0, 62]}, "does": "any_beat"}, {"place": {"in": "scene", "at": [42, 0, 62]}, "does": "any_beat"}]},
     {"id": "flag", "name": "a parade flag", "model": "parade_flag", "spots": [{"place": {"in": "scene", "at": [38, 0, 46]}}, {"place": {"in": "scene", "at": [35, 0, 26]}}, {"place": {"in": "scene", "at": [17, 0, 6]}}]},

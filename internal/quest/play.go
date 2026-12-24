@@ -178,7 +178,11 @@ func (s *Step) Do(e Entry, d Did, helped bool) (Entry, Outcome) {
 			if n := len(e.Marks); n < len(s.Order.Spots) && s.Order.Spots[n] == d.Spot {
 				return s.mark(e, d)
 			}
-			if !helped && !s.Order.Keeps {
+			switch n := len(e.Marks); {
+			case helped || s.Order.Keeps || n == 0:
+			case s.Order.Back:
+				e.Marks, e.Count = slices.Clone(e.Marks[:n-1]), n-1
+			default:
 				e.Marks, e.Count = nil, 0
 			}
 			return e, Again
