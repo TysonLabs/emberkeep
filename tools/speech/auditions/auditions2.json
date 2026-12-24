@@ -20,12 +20,12 @@
           ]
         },
         "b": {
-          "note": "A round, rolling, jolly storyteller.",
-          "about": "A stout, jolly storyteller at a feast. Rich, round, booming baritone male voice, a rolling Scottish accent with strong r sounds, hearty, twinkling, about to burst out laughing. Clear speech, for a children's story.",
-          "speed": 0.95,
+          "note": "A slow, dry cowboy of a statue.",
+          "about": "A slow-talking old cowboy who loves a joke. Warm, smoky, drawling baritone male voice, a strong Texas accent, lazy and dry, a grin in every word. Clear speech, for a children's story.",
+          "speed": 0.92,
           "pitch": [
-            90,
-            200
+            60,
+            175
           ]
         }
       }
@@ -79,11 +79,11 @@
         },
         "b": {
           "note": "A grand old star of the stage.",
-          "about": "A faded, glamorous old actress. Husky, dramatic, tremulous, smoky low female voice, French accent, sighing and grand, full of feeling, comic. Clear speech, for a children's story.",
-          "speed": 1.05,
+          "about": "A faded, glamorous old opera star. High, tremulous, fluting soprano female voice with a wide vibrato, a strong French accent, sighing and grand, full of feeling, comic. Clear speech, for a children's story.",
+          "speed": 1.0,
           "pitch": [
-            130,
-            270
+            230,
+            480
           ]
         }
       }
@@ -102,7 +102,7 @@
           "about": "A tiny, elderly butler. Thin, reedy, high, fluting male voice, extremely proper English accent, gentle, careful, bowing with every word. Clear speech, for a children's story.",
           "speed": 1.15,
           "pitch": [
-            170,
+            150,
             360
           ]
         },
@@ -127,12 +127,12 @@
       ],
       "options": {
         "a": {
-          "note": "A small, hoarse, barking little fellow.",
-          "about": "A short, bad-tempered market trader with a good heart. Hoarse, barking, throaty male voice, strong Cockney London accent, loud, quick and indignant, very funny. Clear speech, for a children's story.",
-          "speed": 1.12,
+          "note": "A cross old lady of the market, with a voice like a gate.",
+          "about": "A bad-tempered old market woman with a good heart. Harsh, rasping, smoky, creaky old female voice, a strong Cockney London accent, loud, quick and indignant, very funny. Clear speech, for a children's story.",
+          "speed": 1.05,
           "pitch": [
-            120,
-            300
+            130,
+            340
           ]
         },
         "b": {

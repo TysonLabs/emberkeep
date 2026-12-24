@@ -1,9 +1,11 @@
 {
-  "note": "How a line is said when that is not simply its text (docs/speech.md, \"Where the lines come from\").",
+  "note": "How a line is said when that is not simply its text (docs/speech.md, \"Where the lines come from\"). \"Hit it\" and \"hid it\", or \"said it\" and \"set it\", sound the same when they are said fast.",
   "lines": {
     "forgotten_song-middle_note_after-1": {
       "text": "I DID NOT LOSE IT! I HIT IT EVERY DAY SO IT WOULD NOT GET LONELY!",
-      "say": "I did not lose it! I hit, it, every day, so it would not get lonely!"
+      "heard": [
+        "I did not lose it! I hid it every day so it would not get lonely!"
+      ]
     },
     "house_went_boo-they_meet-1": {
       "text": "AAAH!",
@@ -31,7 +33,9 @@
     },
     "seat_at_the_table-ready_end-2": {
       "text": "I put your name in it. Not to eat, I only said it into the pot, for luck.",
-      "say": "I put your name in it. Not to eat! I only said it, into the pot, for luck."
+      "heard": [
+        "I put your name in it. Not to eat, I only set it into the pot, for luck."
+      ]
     },
     "slightly_overdue-on_time_talk-1": {
       "text": "Ah, D. Returned very slightly burnt, and exactly on time.",

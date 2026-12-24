@@ -143,6 +143,14 @@
     "seed": 7,
     "text": "This is a loan. I know where you are filed."
   },
+  "forgotten_song-middle_note_after-1": {
+    "likeness": 0.92,
+    "mp3_sha256": "3d176e889957dacb4a14d09090e2f02c3cc69c3f34819a88d07201c46165e477",
+    "raw_sha256": "609dff581db4cc691f7d2f1531a3ffd4c2947cdec48d1325d95f03891fd5d93e",
+    "recipe": "96ef3fa8dd2cef39067edf25f183267a9ddbe1831182a2ffdcdfc2748535c0fa",
+    "seed": 7,
+    "text": "I DID NOT LOSE IT! I HIT IT EVERY DAY SO IT WOULD NOT GET LONELY!"
+  },
   "forgotten_song-seat_after-1": {
     "likeness": 0.86,
     "mp3_sha256": "997c9a1b8b1e00c5bd82528065b4db412b7066b4200f2511d612f98391b64b77",
@@ -1311,6 +1319,14 @@
     "seed": 7,
     "text": "Two! People have two feet, on average."
   },
+  "one_boot-one_how_many-2": {
+    "likeness": 0.87,
+    "mp3_sha256": "abd816729a0ebcd8a07f7099caf177fe81728cdbb39e203006954f1de9060907",
+    "raw_sha256": "9bbcb4a3d67efcfbe6b0f3935937e3f41569a4c622b26fb4f34b82f9138ba3af",
+    "recipe": "5c6f31409f0de4db081876ebc7bcfcf500b36c2d09aaaa25e9e8400d3a3409fb",
+    "seed": 7,
+    "text": "Find the other boot. It is brown, and three metres long, and it answers to \"Left\"."
+  },
   "one_boot-one_how_many-3": {
     "likeness": 0.81,
     "mp3_sha256": "64e28493d0f441e14f06f81de6798862f8ab1eac24f81e224a1bb622abb8fb85",
@@ -1326,6 +1342,14 @@
     "recipe": "dc45b025ad326003310a242e4a1f4825371843865e34c8769ac2dff2ac67c85b",
     "seed": 7,
     "text": "Four hundred and nine times. The bed is also missing."
+  },
+  "one_boot-one_under_bed-2": {
+    "likeness": 0.87,
+    "mp3_sha256": "abd816729a0ebcd8a07f7099caf177fe81728cdbb39e203006954f1de9060907",
+    "raw_sha256": "9bbcb4a3d67efcfbe6b0f3935937e3f41569a4c622b26fb4f34b82f9138ba3af",
+    "recipe": "5c6f31409f0de4db081876ebc7bcfcf500b36c2d09aaaa25e9e8400d3a3409fb",
+    "seed": 7,
+    "text": "Find the other boot. It is brown, and three metres long, and it answers to \"Left\"."
   },
   "one_boot-one_under_bed-3": {
     "likeness": 0.81,
@@ -1774,6 +1798,14 @@
     "recipe": "fef8090d6170b39c50301a3f63bfd14f1885b7b16294a677c0ba09fd91500aeb",
     "seed": 7,
     "text": "Everybody is coming. Help me get it upstairs, and do not let it look out of windows."
+  },
+  "seat_at_the_table-ready_end-2": {
+    "likeness": 0.91,
+    "mp3_sha256": "aed031b0aab9b6955b298e0aaabf7a3145c8ff600c6032d8e999a15d7c1c5b74",
+    "raw_sha256": "11357458d6dcdaeff5b7ea03fa937eec6b55f1ea67ad32a1f0cff65c3dcd6ed0",
+    "recipe": "9990219a018659409583688c13326cdf93cab7bb59979c51d1682dd236f0e4ac",
+    "seed": 7,
+    "text": "I put your name in it. Not to eat, I only said it into the pot, for luck."
   },
   "seat_at_the_table-ready_three_hundred_years-1": {
     "likeness": 0.87,
