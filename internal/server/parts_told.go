@@ -189,6 +189,11 @@ func (s *Server) tellStanding(p *player) {
 			p.out = append(p.out, o.said)
 		}
 	}
+	for _, t := range s.parts.traps {
+		if t.in == p.in && s.now < t.said.Until {
+			p.out = append(p.out, t.said)
+		}
+	}
 	for _, f := range s.shots {
 		if f.in == p.in {
 			p.out = append(p.out, f.saidAll()...)

@@ -84,6 +84,7 @@ type blow struct {
 	lands  float64 // the server's time when the hit lands
 	seed   uint32  // the striker's, for the pieces it throws up
 	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
+	turn   int     // how many times it has turned already (#481: Spinning Top)
 }
 
 // The target to practise on.
@@ -197,6 +198,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
 	skill = s.levelled(p, skill, w.Kind)                  // #367
+	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
 	skill = combat.Drawn(skill, float64(r.Draw))          // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw))}
 	if most := skill.Placed(); most > 0 {
@@ -289,6 +291,9 @@ func (s *Server) Tick(dt float64) {
 				continue
 			}
 			s.hit(p, b)
+			if next, ok := b.turnsAgain(); ok {
+				rest = append(rest, next)
+			}
 		}
 		p.blows = rest
 	}
@@ -341,7 +346,7 @@ func (s *Server) hit(p *player, b blow) {
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !combat.Lands(b.skill.Act, b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
+		if !combat.Lands(b.skill.Shape(), b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
@@ -356,4 +361,5 @@ func (s *Server) hit(p *player, b blow) {
 	for _, t := range beaten {
 		s.defeat(t, b.lands)
 	}
+	s.afterBlow(p, b) // #481: Aftershock, Low Wall
 }

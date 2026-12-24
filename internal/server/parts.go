@@ -23,6 +23,7 @@ type parts struct {
 	marks   []*mark
 	parries []*parry
 	solids  []*solid
+	traps   []*trap  // parcels that wait (steel.go, #481)
 	flights []*shot  // shots that start while the shots fly: a hop, a way home
 	shown   []*shown // the Spots the games were told of (parts_told.go)
 	at      float64  // the time the thrown shots of enemies were followed to
@@ -38,6 +39,7 @@ type keeperParts struct {
 	starIDs           []int        // their Spots
 	starsOf           int
 	starsUntil        float64
+	readyUntil        float64 // the next drawn shot is at its full draw until then (#481)
 }
 
 // thingParts is what the shared parts keep of a creature.
@@ -113,6 +115,7 @@ func (s *Server) tickParts() {
 	ps.shown = keepIf(ps.shown, func(w *shown) bool { return w.spot.Until > s.now })
 	ps.parries = keepIf(ps.parries, func(y *parry) bool { return y.until > s.now })
 	ps.solids = keepIf(ps.solids, func(o *solid) bool { return o.until > s.now })
+	ps.traps = keepIf(ps.traps, s.springTrap)
 	ps.at = s.now
 }
 
@@ -145,6 +148,12 @@ func (s *Server) dropParts(p *player) {
 			s.tellIn(o.in, nil, proto.LaidGone{ID: o.said.ID, At: s.now})
 		}
 		return o.by != p
+	})
+	ps.traps = keepIf(ps.traps, func(t *trap) bool {
+		if t.by == p {
+			s.tellIn(t.in, nil, proto.LaidGone{ID: t.said.ID, At: s.now})
+		}
+		return t.by != p
 	})
 	s.fallen(p)
 	for _, w := range ps.shown {

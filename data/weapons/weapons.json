@@ -66,13 +66,16 @@
       "twists": [
         [
           {"id": "aftershock", "skill": "shield_slam", "name": "Aftershock",
-          "line": "A second slam lands right after the first!"},
+          "line": "A second slam lands right after the first!",
+            "change": {"after": {"harm": 12, "length_blocks": 3, "width_blocks": 3, "delay_s": 0.5}}},
           {"id": "low_wall", "skill": "shield_slam", "name": "Low Wall",
-          "line": "The slam leaves a little wall enemies cannot cross!"}
+          "line": "The slam leaves a little wall enemies cannot cross!",
+            "change": {"edge": {"width_blocks": 5, "depth_blocks": 1, "height_blocks": 1, "seconds": 3}}}
         ],
         [
           {"id": "umbrella", "skill": "raise_shield", "name": "Umbrella",
-          "line": "Friends close behind you are safe too!"},
+          "line": "Friends close behind you are safe too!",
+            "change": {"guard": {"seconds": 3, "shelter": {"most": 2, "radius_blocks": 3}}}},
           {"id": "boing", "skill": "raise_shield", "name": "Boing",
           "line": "Thrown things bounce back at whoever threw them!",
           "change": {"guard": {"shots": {"does": "turn", "harm": 12}}}}
@@ -87,7 +90,8 @@
         ],
         [
           {"id": "spinning_top", "skill": "spin_slash", "name": "Spinning Top",
-          "line": "Walk about while you spin three times!"},
+          "line": "Walk about while you spin three times!",
+            "change": {"around": {"radius_blocks": 3, "turns": 3, "every_s": 0.3}, "harm": 9}},
           {"id": "giant_swing", "skill": "spin_slash", "name": "Giant Swing",
           "line": "One great big swing that reaches much further!",
           "change": {"around": {"radius_blocks": 6}, "harm": 26}}
@@ -95,7 +99,8 @@
       ],
       "masteries": [
         {"id": "the_whole_keep", "skill": "shield_slam", "name": "The Whole Keep",
-          "line": "A giant slam that leaves castle walls standing!"}
+          "line": "A giant slam that leaves castle walls standing!",
+            "change": {"size": {"length_blocks": 8, "width_blocks": 5}, "edge": {"width_blocks": 5, "depth_blocks": 0.5, "height_blocks": 1.5, "seconds": 3, "sides_blocks": 5, "shots": "enemy"}}}
       ]
     },
     {
@@ -171,10 +176,11 @@
         ],
         [
           {"id": "parting_gift", "skill": "leap_back", "name": "Parting Gift",
-          "line": "Leave a parcel that holds the first enemy to touch it!"},
+          "line": "Leave a parcel that holds the first enemy to touch it!",
+            "change": {"move": {"trap": {"pin_s": 1.5, "radius_blocks": 1, "seconds": 8}}}},
           {"id": "eagle_hop", "skill": "leap_back", "name": "Eagle Hop",
           "line": "Leap back and high up into the air!",
-          "change": {"move": {"up_blocks": 3}}}
+          "change": {"move": {"up_blocks": 3, "ready_s": 6}}}
         ],
         [
           {"id": "boomerangs", "skill": "triple_shot", "name": "Boomerangs",
@@ -186,9 +192,11 @@
         ],
         [
           {"id": "ricochet", "skill": "piercing_arrow", "name": "Ricochet",
-          "line": "The arrow bounces off a wall!"},
+          "line": "The arrow bounces off a wall!",
+            "change": {"shot": {"bounces": 1}}},
           {"id": "light_path", "skill": "piercing_arrow", "name": "Light Path",
-          "line": "The arrow leaves a road that makes friends run faster!"}
+          "line": "The arrow leaves a road that makes friends run faster!",
+            "change": {"shot": {"trail": {"width_blocks": 2, "seconds": 4, "haste": {"share": 1.3, "seconds": 1}}}}}
         ]
       ],
       "masteries": [
