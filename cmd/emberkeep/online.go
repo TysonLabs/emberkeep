@@ -143,6 +143,12 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 			case proto.Welcome:
 				welcome = e
 			case proto.Chunk:
+				if welcome.You != 0 && got == welcome.Chunks {
+					// Of the next world: who comes on at a quest's way in is
+					// taken in at once (#468).
+					rest = append(rest, e)
+					continue
+				}
 				if err := valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 					link.Close()
 					return nil, none, nil, nil, fmt.Errorf("the server sent a chunk that does not load: %w", err)

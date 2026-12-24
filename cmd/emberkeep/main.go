@@ -2270,6 +2270,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
+			loading.far = false // the land's, for who left it before that was made: waiting at a quest's way in (#468)
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
 				loading.far = sc.startKeepFar(valley, g.land)
