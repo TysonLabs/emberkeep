@@ -154,6 +154,9 @@ func pressOf(s *combat.Skill, e proto.Blow) *combat.Skill {
 // aimedShapes gives the ground of an aimed skill that is one of these shapes.
 func (g *game) aimedShapes(s *combat.Skill, add func(combat.Area)) {
 	at, yaw := g.player.Pos, g.aimYaw()
+	if l := lookAt(g.inHand()); l != nil && l.aims != nil {
+		l.aims(g, s, add)
+	}
 	switch {
 	case s.Skips != nil:
 		sin, cos := math.Sincos(yaw)
