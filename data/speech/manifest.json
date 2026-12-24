@@ -447,6 +447,78 @@
     "seed": 7,
     "text": "It hid behind the Spire, and it stuck out on both sides!"
   },
+  "house_went_boo-coat-1": {
+    "likeness": 0.8,
+    "mp3_sha256": "85b6dd528ab1a0c110ed0328311dc5e86253315b3b3b2cc08f755e18aa726ed7",
+    "raw_sha256": "5967b36b303834b7903c44fe425892f80e3a21702a1f2d52cd3c4d1aa290cc60",
+    "recipe": "adf2c06a6ca4bff4687c59f754e5f58ca1841e2a88d15c0b886be8e1bd2da1f1",
+    "seed": 7,
+    "text": "Good evening. I am a coat."
+  },
+  "house_went_boo-coat_burglar-1": {
+    "likeness": 0.88,
+    "mp3_sha256": "0dc14537bb9929685b5f2b481e253df66cabd9e2cd1b9d441016a1d5c5445eeb",
+    "raw_sha256": "bcc8adc9f8427c5c6d80302b328d4560eda8fe319b96bbe20263789469dc36ad",
+    "recipe": "0a92894751bf7ee506f72a097497d96eddd4ceb5fe5344376341ef8e210ef53e",
+    "seed": 7,
+    "text": "I was. I broke in, and then somebody locked the door."
+  },
+  "house_went_boo-coat_burglar-2": {
+    "likeness": 0.88,
+    "mp3_sha256": "ab78707b5dff27dbb97be108bc02982d121b33573825d9d7b99b987eef170e88",
+    "raw_sha256": "31cb7197a6f40f93dd4596155e881cfd407c403a288c1b0dcee5fff75835bcbc",
+    "recipe": "c21c2d41f869c917a43befd75f10f6dd9392c96d71fcbe848eded8ab7781a144",
+    "seed": 7,
+    "text": "That was years ago, and I have not liked to mention it. I leave rent in the jar."
+  },
+  "house_went_boo-coat_burglar-3": {
+    "likeness": 0.89,
+    "mp3_sha256": "07e3cbf4c5d7abdf677547c337d53e1ba8905d4437e5c43d935fc32bec6364a3",
+    "raw_sha256": "d9bbd249524b093c257d916d6a8382b6cffeebc4decbbf6803e0c6e87e56455b",
+    "recipe": "b420f16a9330815a17cf417c28e73963a6b444454912662ebdcddd25e7fccb54",
+    "seed": 7,
+    "text": "But I must warn you, this house is haunted. It says \"boo\", in a tiny, awful voice!"
+  },
+  "house_went_boo-coat_burglar-4": {
+    "likeness": 0.87,
+    "mp3_sha256": "77e4e5bda4876f382c123d374136e2f05f33cdb9403d308b1437c222192c7050",
+    "raw_sha256": "c13a79cf1262b08f3189886343aa77e0137cecd7f296920fd46cf69d980f2eba",
+    "recipe": "8a41c2f8ef051bc78470ad724c6ce76d4c03e9f30f7a2adbfaba4e3f8adff9e0",
+    "seed": 7,
+    "text": "I only came for a blanket, and there were none left. Somebody large had been before me, and tidied up."
+  },
+  "house_went_boo-coat_hello-1": {
+    "likeness": 0.89,
+    "mp3_sha256": "4e5d78ef196f3d9c722d8fb07cb3477bcfbae1c71d6f147ea63d36623da8541d",
+    "raw_sha256": "1b4bd75369a7be8245e440859b60df80c8b580cd79a07501f0ca732e2b17da4e",
+    "recipe": "75e276d780ed544905d5f0090e8996d93d5ae13e1ad17989669a5d67ec53af31",
+    "seed": 8,
+    "text": "You are very kind. I am a burglar, and I am stuck."
+  },
+  "house_went_boo-coat_hello-2": {
+    "likeness": 0.88,
+    "mp3_sha256": "ab78707b5dff27dbb97be108bc02982d121b33573825d9d7b99b987eef170e88",
+    "raw_sha256": "31cb7197a6f40f93dd4596155e881cfd407c403a288c1b0dcee5fff75835bcbc",
+    "recipe": "c21c2d41f869c917a43befd75f10f6dd9392c96d71fcbe848eded8ab7781a144",
+    "seed": 7,
+    "text": "That was years ago, and I have not liked to mention it. I leave rent in the jar."
+  },
+  "house_went_boo-coat_hello-3": {
+    "likeness": 0.89,
+    "mp3_sha256": "07e3cbf4c5d7abdf677547c337d53e1ba8905d4437e5c43d935fc32bec6364a3",
+    "raw_sha256": "d9bbd249524b093c257d916d6a8382b6cffeebc4decbbf6803e0c6e87e56455b",
+    "recipe": "b420f16a9330815a17cf417c28e73963a6b444454912662ebdcddd25e7fccb54",
+    "seed": 7,
+    "text": "But I must warn you, this house is haunted. It says \"boo\", in a tiny, awful voice!"
+  },
+  "house_went_boo-coat_hello-4": {
+    "likeness": 0.87,
+    "mp3_sha256": "77e4e5bda4876f382c123d374136e2f05f33cdb9403d308b1437c222192c7050",
+    "raw_sha256": "c13a79cf1262b08f3189886343aa77e0137cecd7f296920fd46cf69d980f2eba",
+    "recipe": "8a41c2f8ef051bc78470ad724c6ce76d4c03e9f30f7a2adbfaba4e3f8adff9e0",
+    "seed": 7,
+    "text": "I only came for a blanket, and there were none left. Somebody large had been before me, and tidied up."
+  },
   "house_went_boo-friends_not_scary-1": {
     "likeness": 0.86,
     "mp3_sha256": "a3dc5a7e8e1c91403a579adc8b30fb20e3456dcaacb43c40c01500e4578c4496",
@@ -454,6 +526,22 @@
     "recipe": "aa1bf4f66727cbe6845d725c9bd1ac8ef54da850aefed0078f2df7d2b1837d56",
     "seed": 11,
     "text": "I am a little bit scary. On Thursdays."
+  },
+  "house_went_boo-friends_not_scary-2": {
+    "likeness": 0.86,
+    "mp3_sha256": "6a9ed047969fe1d728889586ffef0d234f13b896774208349a2da40f89a05ca6",
+    "raw_sha256": "881743bf904f732c97c920f581949db99c12beb38051a362d04783982d7fbc92",
+    "recipe": "d9bc907c49a0b43ca51fd4c72a67d64d843a57efbb481f1a729bd54ba1ba1d7b",
+    "seed": 7,
+    "text": "I should like to stop burgling. I was never any good, I kept leaving things."
+  },
+  "house_went_boo-friends_not_scary-3": {
+    "likeness": 0.84,
+    "mp3_sha256": "df16d9e14a1e0955a9ab91002c19c13b82372500a7ff25826e6a49e5207b0f85",
+    "raw_sha256": "368528bf914ea8007aa2bdadf46916e8bf342be487299bb40ae4c38798638b93",
+    "recipe": "5a754f5740e0a84ae594a4e19794b024f0b905aca5baf3234c8115a1ca33d283",
+    "seed": 7,
+    "text": "Ah. Lovely quiet house, this."
   },
   "house_went_boo-friends_share-1": {
     "likeness": 0.89,
@@ -463,6 +551,22 @@
     "seed": 7,
     "text": "Could we? I could do the nights, and you could do the shopping!"
   },
+  "house_went_boo-friends_share-2": {
+    "likeness": 0.86,
+    "mp3_sha256": "6a9ed047969fe1d728889586ffef0d234f13b896774208349a2da40f89a05ca6",
+    "raw_sha256": "881743bf904f732c97c920f581949db99c12beb38051a362d04783982d7fbc92",
+    "recipe": "d9bc907c49a0b43ca51fd4c72a67d64d843a57efbb481f1a729bd54ba1ba1d7b",
+    "seed": 7,
+    "text": "I should like to stop burgling. I was never any good, I kept leaving things."
+  },
+  "house_went_boo-friends_share-3": {
+    "likeness": 0.84,
+    "mp3_sha256": "df16d9e14a1e0955a9ab91002c19c13b82372500a7ff25826e6a49e5207b0f85",
+    "raw_sha256": "368528bf914ea8007aa2bdadf46916e8bf342be487299bb40ae4c38798638b93",
+    "recipe": "5a754f5740e0a84ae594a4e19794b024f0b905aca5baf3234c8115a1ca33d283",
+    "seed": 7,
+    "text": "Ah. Lovely quiet house, this."
+  },
   "house_went_boo-friends_tea-1": {
     "likeness": 0.9,
     "mp3_sha256": "5a28c8019e72df70c00d8ca58cb67b1f806ae44dcba15a130aabac6180a5448c",
@@ -470,6 +574,22 @@
     "recipe": "0bd6a4b20ae592e4307fcc471daa14ef1c7209f9c5cb9fd19f77c13ec393d006",
     "seed": 7,
     "text": "Yes, please! It goes straight through me, but I like the cup."
+  },
+  "house_went_boo-friends_tea-2": {
+    "likeness": 0.86,
+    "mp3_sha256": "6a9ed047969fe1d728889586ffef0d234f13b896774208349a2da40f89a05ca6",
+    "raw_sha256": "881743bf904f732c97c920f581949db99c12beb38051a362d04783982d7fbc92",
+    "recipe": "d9bc907c49a0b43ca51fd4c72a67d64d843a57efbb481f1a729bd54ba1ba1d7b",
+    "seed": 7,
+    "text": "I should like to stop burgling. I was never any good, I kept leaving things."
+  },
+  "house_went_boo-friends_tea-3": {
+    "likeness": 0.84,
+    "mp3_sha256": "df16d9e14a1e0955a9ab91002c19c13b82372500a7ff25826e6a49e5207b0f85",
+    "raw_sha256": "368528bf914ea8007aa2bdadf46916e8bf342be487299bb40ae4c38798638b93",
+    "recipe": "5a754f5740e0a84ae594a4e19794b024f0b905aca5baf3234c8115a1ca33d283",
+    "seed": 7,
+    "text": "Ah. Lovely quiet house, this."
   },
   "house_went_boo-ghost-1": {
     "likeness": 0.79,
@@ -527,6 +647,14 @@
     "seed": 7,
     "text": "I say boo so that it knows I am here. It says \"bless you\"."
   },
+  "house_went_boo-presents-1": {
+    "likeness": 0.9,
+    "mp3_sha256": "612e729322e3112c2d7aae48fefa9fd44ffb117519c7c9386846304a1e83e148",
+    "raw_sha256": "a9748180ad8f3595e2b08db7c2f8a95973b910d90d126d943de14ca1c8e1daa6",
+    "recipe": "6a1a65ca89a6309f4502f22e33174efd71e4157a5da243e1585ea43b2d78e985",
+    "seed": 7,
+    "text": "Take my little dagger. It is mostly for opening doors, and I have a key now."
+  },
   "house_went_boo-presents-2": {
     "likeness": 0.88,
     "mp3_sha256": "38dab94d17d86b4b286cc3ab207b34b712eb26d7ba4b99f1d151ec44c9ff83ae",
@@ -551,6 +679,14 @@
     "seed": 8,
     "text": "AAAH!"
   },
+  "house_went_boo-they_meet-2": {
+    "likeness": 0.83,
+    "mp3_sha256": "723c78e8dcdab089a66fb463e125b65a175f3db63dde8a01c9fcf8c15ba970ba",
+    "raw_sha256": "c6cb25aec750a54a75f647b6229d396b3d19c784b30cfe8bfc22d7f65549d7d5",
+    "recipe": "355281055e691f7b9ccdd546918526a9a601dd5a6763769cb477d4e69722a7c4",
+    "seed": 7,
+    "text": "AAAAH! Oh, I do beg your pardon."
+  },
   "house_went_boo-they_meet-3": {
     "likeness": 0.85,
     "mp3_sha256": "1929d68d00eec29044dd730b742f7c3c5fe22fbdf0cbf38e1fd5146b2f5207ec",
@@ -558,6 +694,14 @@
     "recipe": "f81f4ff143ee531fc10e92ce72ef4111b34ca886f5723fc29fedfa75d0345e07",
     "seed": 7,
     "text": "Are you the one who does the washing-up?"
+  },
+  "house_went_boo-they_meet-4": {
+    "likeness": 0.87,
+    "mp3_sha256": "05648659ac5b05979c22551b4aaabcf75870594fb135b88f32c15078a284c4d8",
+    "raw_sha256": "924a66149f0a6f9c7465485f0aa81ac1ddfe4342409eaeeacd0b39279a8280b8",
+    "recipe": "a646f687ef64d5ef11ff5e1796a2c439abf701c446cd7a9fa0e326863794c1dd",
+    "seed": 7,
+    "text": "Are you the one who folds my socks?"
   },
   "large_chair-beside-1": {
     "likeness": 0.89,
@@ -1551,6 +1695,14 @@
     "seed": 7,
     "text": "Keep the bag. One of the weeds would like to come, if it is no trouble."
   },
+  "polite_weeds-blanket-2": {
+    "likeness": 0.86,
+    "mp3_sha256": "2698d296e830dbbf67a1ac15508225e475b53923a2c7c3daf72dccf369ae9558",
+    "raw_sha256": "d7f781c6bec9100ee6870bfa77774910bd89d1ec1ca6dc5bf5d3b689a6dc26db",
+    "recipe": "84b310df08b1e93c6402df03f556dd20b2e46babcf2e0a84666bdd864448f3a7",
+    "seed": 7,
+    "text": "Only if there is room. I can fold."
+  },
   "polite_weeds-blanket_dragon-1": {
     "likeness": 0.93,
     "mp3_sha256": "fcbc40bddfeb979d2ab8d3ea2b1e244e7d7f6f7aa31b90d8a330e6078d217527",
@@ -1623,6 +1775,22 @@
     "seed": 7,
     "text": "Look at the petals, then look at the stones."
   },
+  "polite_weeds-my_face-1": {
+    "likeness": 0.87,
+    "mp3_sha256": "98dcc43475432d3df5e2060a75e1b96e009e1111dc4675733e7320aa8c8165da",
+    "raw_sha256": "f6c540e7992a0f2b5ef4ccb87e7366c9152ee7103d9219941bc89de806da0a32",
+    "recipe": "a73c59a7285d99c4e1c59ec8af69d1c5dd5cc589058a0020060fb0c04607b0a4",
+    "seed": 7,
+    "text": "Stop being nice! I do not know what to do with my face!"
+  },
+  "polite_weeds-my_sun-1": {
+    "likeness": 0.89,
+    "mp3_sha256": "1a456a7ba2282da3e1372e17dfef0e5e6a09fed9b458ea5dc60682f9845a0207",
+    "raw_sha256": "56ec6bb33f52f0481012eba52beba29335ba6d196ea8c63e36b72ab962c57718",
+    "recipe": "56996765124605e19974112cf372e2d84be333b8621087e04aec155b6d19d791",
+    "seed": 7,
+    "text": "Oi, this is my sun! Get your own sun."
+  },
   "polite_weeds-my_sun-2": {
     "likeness": 0.88,
     "mp3_sha256": "6e3ca6bc6e1d5f75db64842f42ec69c337f331fd1bf1bc998a1593e67867d0e3",
@@ -1638,6 +1806,30 @@
     "recipe": "55773ace639d098af6be81528dce30d37d2d8495fffa16bc657a0d792d17b74d",
     "seed": 7,
     "text": "Take my bag. Put the teapot down by the flowers, and they will feel better."
+  },
+  "polite_weeds-nicely_stay-1": {
+    "likeness": 0.88,
+    "mp3_sha256": "3e9e18e9b7c79ab24ab2fd9e0284cb7e763a9b52144e042ee67e4c6b0fbaa0e3",
+    "raw_sha256": "eba54c81d3be295e12cb635325dcab15336d4a4389f135024a3da6688f6bc04a",
+    "recipe": "b862b70afbcc92723b1af148c86140cc9afff4204e041d8ef2974c282ede8caa",
+    "seed": 7,
+    "text": "What, here? With all of them being so polite?"
+  },
+  "polite_weeds-nicely_tea-1": {
+    "likeness": 0.86,
+    "mp3_sha256": "dbce32fe817e1e708d5e1af8162c383137d094414f4079b354062f38c3c9d4d8",
+    "raw_sha256": "0df65888e5fe756678ff3f68f34c3c7e21c02edeaa717bb146e41a6ef9a1fa73",
+    "recipe": "12488be03afd90441d4aba1a7d04013b27f444c15dd0fbc816c43a8a598142c1",
+    "seed": 7,
+    "text": "Nobody ever said please to me first."
+  },
+  "polite_weeds-nicely_wrong-1": {
+    "likeness": 0.89,
+    "mp3_sha256": "bd7b73a3fcf0206de24ca5320c09f68d97cb49365dd1715356d7ffc121a6178a",
+    "raw_sha256": "6d511ffe7c483a1854afdba736acd2d5d464ec46ddcdb6a82201e633f7e2f5d5",
+    "recipe": "de06a49d982b451b0b800b46b7b986b2a8d44ea36fdf03b2a73044876faac3c5",
+    "seed": 7,
+    "text": "Three hundred years of \"after you\". Nobody ever let me go first."
   },
   "polite_weeds-otters-1": {
     "likeness": 0.81,
@@ -1655,6 +1847,14 @@
     "seed": 7,
     "text": "I bent down to pull one up, and it said \"please\". What would you have done?"
   },
+  "polite_weeds-said_please-2": {
+    "likeness": 0.83,
+    "mp3_sha256": "f1eb04fc8f92cb6f19beb65ae17eb8c3cb5ad7251d958a5f485fb7dab6bd5b2b",
+    "raw_sha256": "0e5a0d86c92d29bf27f4a032d6e470bbab2189aae98ddcabd3afe45abe0fcf19",
+    "recipe": "e08e80b5bb664a8ee85b7b8447793a5f86fbfb32cf2f3a8ee53f25373f0d6588",
+    "seed": 7,
+    "text": "Good morning. After you."
+  },
   "polite_weeds-said_please-3": {
     "likeness": 0.93,
     "mp3_sha256": "666843cf57a91b759cd8d8c5dd3a4fac524099edd916fafe2e5acf7736bfa188",
@@ -1670,6 +1870,14 @@
     "recipe": "e3befd44c381fe0a6fb83fdddbb208f4134a2cf176a3047a19a8c9eff16035f1",
     "seed": 7,
     "text": "I am only a memory, dear. The rest of me popped downstairs, and so did my bad knees."
+  },
+  "polite_weeds-ta-1": {
+    "likeness": 0.84,
+    "mp3_sha256": "acda8f81f329b1a0564102f5eadc4101c3b09c2e706314a0ce9bb79d43986649",
+    "raw_sha256": "3302c56f2b6de25a9feaaf464f1a95aa2fdf9bb7d3e23b5d1a489ecbbccef0c5",
+    "recipe": "07dc7d31fe142fb996564695572f5468c1981b0646ae1f3b5ef6ca05b3030b0f",
+    "seed": 7,
+    "text": "Fine. Ta."
   },
   "polite_weeds-ta-2": {
     "likeness": 0.84,
@@ -1951,6 +2159,14 @@
     "seed": 7,
     "text": "Look, there is your nose!"
   },
+  "seat_at_the_table-table_polite_weeds-1": {
+    "likeness": 0.85,
+    "mp3_sha256": "3b93f13ec6e68bad219184a32ae1743b8f89baf68005c9ab5bac0661b00904c1",
+    "raw_sha256": "84fe4d6d607cecea05433c59bdfa9c04cafc0ffcc9253345fdd9abe9cb71aed0",
+    "recipe": "11ae7806f75b2b7c1d647996a91ca14a8bfc07782d6570d19e9b4d91588e8902",
+    "seed": 7,
+    "text": "Would it be all right if I stayed for pudding?"
+  },
   "seat_at_the_table-table_slightly_overdue-1": {
     "likeness": 0.89,
     "mp3_sha256": "c7c06256476b7558d26a5f8f5672502b48d60479a93d72313c1e8f391d77d846",
@@ -2143,6 +2359,30 @@
     "seed": 7,
     "text": "Those are the books I do not lend. They are perfectly safe, they are just rude."
   },
+  "soup_of_the_century-again_happy-1": {
+    "likeness": 0.78,
+    "mp3_sha256": "e1467db5eb8003a87e2eef4d85655b79d3633cd8f53817b05c5383aa38a482a3",
+    "raw_sha256": "578ba97230dffac9f636fe6ca13c01f4b04487df324bb1e9d960e7885adefb97",
+    "recipe": "8c511cf45c1f97e2151e4f1ef57ee02b8557f6345c6dd97213382a832dc38a47",
+    "seed": 7,
+    "text": "Really? All of them?"
+  },
+  "soup_of_the_century-again_like-1": {
+    "likeness": 0.76,
+    "mp3_sha256": "b7bbc997ea96b37e936e043740b04c9bf4185d60fb6baee750d4e38dc1a3e255",
+    "raw_sha256": "2864c40db3714bf85dd9466981f65e4fb1993995a2e26756b79d0c0d976e9d8e",
+    "recipe": "8a2f406a4b3408a2b62db952c4d3b9fa75d027d95a72a16a2dba0c68f69eadaa",
+    "seed": 7,
+    "text": "Nobody has ever said that without a burger."
+  },
+  "soup_of_the_century-again_not_crying-1": {
+    "likeness": 0.8,
+    "mp3_sha256": "82bce71598fe10703e6efa30a27c5073b5f8e37016b78ff03bd513eb68d26701",
+    "raw_sha256": "933d2d6f034e28d5510e2a351d885867584e7d4088a2730c752251747858e6bf",
+    "recipe": "87d70480d8bcb995c4d34efe2ac775a3b7f1d0112f80c03b6e84f2e4f6c7e6a2",
+    "seed": 7,
+    "text": "You have something in your eye. It is me."
+  },
   "soup_of_the_century-empty_hook-1": {
     "likeness": 0.92,
     "mp3_sha256": "a11e7f2fc012271fcdeca9b9539fd0dac5e7df7e162daaa5aa6e6df3680e508e",
@@ -2238,6 +2478,38 @@
     "recipe": "f8a068e702f8fca56df0dc6f13093ef1259a377fa0dafcdd4e359d3ec8f67a3f",
     "seed": 7,
     "text": "In you go, my darlings! Mind the deep end, there is a potato."
+  },
+  "soup_of_the_century-onion-1": {
+    "likeness": 0.86,
+    "mp3_sha256": "8f9083011e301c3c4654ae2cd918e1ba00e442321f921541b77079e51b073393",
+    "raw_sha256": "188a6584f7b5128aca75fb8ce91152e844c76c7eef7daa16a62efaa725c899a9",
+    "recipe": "353faf41b7dcc1eff91b4ce3c26e6326ce0189b9bc5f55b14fb8fb704aff7fe0",
+    "seed": 7,
+    "text": "Everybody cries when they meet me!"
+  },
+  "soup_of_the_century-onion_happy-1": {
+    "likeness": 0.78,
+    "mp3_sha256": "e1467db5eb8003a87e2eef4d85655b79d3633cd8f53817b05c5383aa38a482a3",
+    "raw_sha256": "578ba97230dffac9f636fe6ca13c01f4b04487df324bb1e9d960e7885adefb97",
+    "recipe": "8c511cf45c1f97e2151e4f1ef57ee02b8557f6345c6dd97213382a832dc38a47",
+    "seed": 7,
+    "text": "Really? All of them?"
+  },
+  "soup_of_the_century-onion_like-1": {
+    "likeness": 0.76,
+    "mp3_sha256": "b7bbc997ea96b37e936e043740b04c9bf4185d60fb6baee750d4e38dc1a3e255",
+    "raw_sha256": "2864c40db3714bf85dd9466981f65e4fb1993995a2e26756b79d0c0d976e9d8e",
+    "recipe": "8a2f406a4b3408a2b62db952c4d3b9fa75d027d95a72a16a2dba0c68f69eadaa",
+    "seed": 7,
+    "text": "Nobody has ever said that without a burger."
+  },
+  "soup_of_the_century-onion_not_crying-1": {
+    "likeness": 0.8,
+    "mp3_sha256": "82bce71598fe10703e6efa30a27c5073b5f8e37016b78ff03bd513eb68d26701",
+    "raw_sha256": "933d2d6f034e28d5510e2a351d885867584e7d4088a2730c752251747858e6bf",
+    "recipe": "87d70480d8bcb995c4d34efe2ac775a3b7f1d0112f80c03b6e84f2e4f6c7e6a2",
+    "seed": 7,
+    "text": "You have something in your eye. It is me."
   },
   "soup_of_the_century-recipe-1": {
     "likeness": 0.92,
@@ -2351,6 +2623,30 @@
     "seed": 7,
     "text": "Five more minutes, then."
   },
+  "statue_blinked-ah_ah-1": {
+    "likeness": 0.76,
+    "mp3_sha256": "10709d3086a723ad137e141a7829f8d6e8b0adcff6581a6d3700bc1302580768",
+    "raw_sha256": "b600ac32f67456e9564bafc5b9d3510c44522916a1efb7e1bfb8272f7cc4b048",
+    "recipe": "15bba61c3d48775fa52b0dbda536c814a3a4c17f32ffb92e4620b5acfb3ea45d",
+    "seed": 9,
+    "text": "Ah, ah, ah!"
+  },
+  "statue_blinked-ah_ah-2": {
+    "likeness": 0.82,
+    "mp3_sha256": "40783d23c9b42370bc663d68db23fd058e087806d6c2faaa05febf52532c4618",
+    "raw_sha256": "298ad2fcba32196ddae199e6dbcf40c8a018625b8f3ddefb283644db9bff7435",
+    "recipe": "6c663c768066145a2362c8ffca13846559d2a666a092d497ad54cca5321e7426",
+    "seed": 7,
+    "text": "No, it has gone."
+  },
+  "statue_blinked-better_knees-1": {
+    "likeness": 0.88,
+    "mp3_sha256": "0f2770fe0738def858dbb44d3f8f356d19574740146e420b831404d557561c2c",
+    "raw_sha256": "1fff1ef72e7b46c4d4b6d462ddeef3f0ed2a176693d6354e137df8c81f105438",
+    "recipe": "24044ef7878388c7af30aff3d16fcb47a30d85cfc440718eb043e6fcdd81b455",
+    "seed": 7,
+    "text": "I have seen better knees."
+  },
   "statue_blinked-eyes_closed-1": {
     "likeness": 0.88,
     "mp3_sha256": "7d823e1ca7164852d043ebd3b3588958a9167738cf43e15f37e4ed4e9d079852",
@@ -2358,6 +2654,14 @@
     "recipe": "2bf6c3b890c726cb2a25ee9f8fc9f7577699f8780689125614caa81d0353e165",
     "seed": 7,
     "text": "They are not. It has been dark for a while, that is all."
+  },
+  "statue_blinked-eyes_closed-2": {
+    "likeness": 0.85,
+    "mp3_sha256": "7b73b4610ad0c14455fde9e58331df6c23afe5b0f18c1493abd7f6d0f1cba64b",
+    "raw_sha256": "fce7c172ba17fb07525d3bd1fa0dd307a23639febea6efef19b71d1b5d0b27ea",
+    "recipe": "b6e36dd33682e966557fb5d795109e5d759b3f89b65de0022687574e10a37e81",
+    "seed": 7,
+    "text": "I closed mine for a moment, in the first week. Do not tell him."
   },
   "statue_blinked-eyes_winning-1": {
     "likeness": 0.85,
@@ -2367,6 +2671,38 @@
     "seed": 7,
     "text": "I am. He is so frightened that he has not moved."
   },
+  "statue_blinked-eyes_winning-2": {
+    "likeness": 0.85,
+    "mp3_sha256": "7b73b4610ad0c14455fde9e58331df6c23afe5b0f18c1493abd7f6d0f1cba64b",
+    "raw_sha256": "fce7c172ba17fb07525d3bd1fa0dd307a23639febea6efef19b71d1b5d0b27ea",
+    "recipe": "b6e36dd33682e966557fb5d795109e5d759b3f89b65de0022687574e10a37e81",
+    "seed": 7,
+    "text": "I closed mine for a moment, in the first week. Do not tell him."
+  },
+  "statue_blinked-joke_hat-1": {
+    "likeness": 0.83,
+    "mp3_sha256": "49105a1b40b6b81b2f549ad34a29b4e0450f3d976f76215be243964ce705649b",
+    "raw_sha256": "ca67e1d7e234359ed6cd055fc5f5b91850343944a7ad73aad18af1a24fd008b7",
+    "recipe": "d93cb658787a497a2b6bd4f6cc1a732cc1a8ee682cbb33d3e8072736584187a3",
+    "seed": 7,
+    "text": "Because his house was too small for a roof! I told that to the man who made me."
+  },
+  "statue_blinked-joke_knock-1": {
+    "likeness": 0.88,
+    "mp3_sha256": "a6502df8eb7dcea1b715ca4eaadd0b6c7438c0a6793aa6985b2732c2eaec46e0",
+    "raw_sha256": "61913f293c6ec04f5d71c2bdc509221320c56d253d19fd1e0cff6a150add951e",
+    "recipe": "720779af9ce8c608688eb3c56f89518a9e718f6c490549ee96e1e7f7045ccab6",
+    "seed": 7,
+    "text": "We are a gate. We have heard them all."
+  },
+  "statue_blinked-joke_wall-1": {
+    "likeness": 0.91,
+    "mp3_sha256": "abd6c5b49819d2f37a471a04f3cdb9d1e9f2b240e98fb6f41fb7b28ec4473cbf",
+    "raw_sha256": "664ebc2ba51a6d49033037009d088021b49011bc3106cf9545a33b6c99c0a03e",
+    "recipe": "95c76fc65d624c74c5291999b2399ccc7c8a23d854c68a5bf167be3e99e95011",
+    "seed": 7,
+    "text": "\"Meet you at the corner.\" My own feet told me that one."
+  },
   "statue_blinked-not_to_see-1": {
     "likeness": 0.85,
     "mp3_sha256": "ba1ffcc40266afc7ed0db53c86613169992cdb7c6430370dc3807413ca4de8b1",
@@ -2375,6 +2711,22 @@
     "seed": 7,
     "text": "Keep the spear. I put a small face on it, so you are never short of company."
   },
+  "statue_blinked-not_to_see-2": {
+    "likeness": 0.87,
+    "mp3_sha256": "3a7e5020e412ace1aa8fa68829a8d1c6f850da98294e39098e177770988f72ce",
+    "raw_sha256": "65cc4cb450041d4ae3a36fa21b72527e5b9cbba6c8e5fda130cba1521a65f470",
+    "recipe": "a51333b50f4ddaef8a9cdf19dda4073cbc46a20ff68da3e7f3357ed29264cca8",
+    "seed": 7,
+    "text": "We have not had such a night since the dragon came."
+  },
+  "statue_blinked-not_to_see_stop_it-1": {
+    "likeness": 0.85,
+    "mp3_sha256": "ee7983c57469592dade67e7d42f0649da2d9d9421bd67a53124c79bb5e1be4f2",
+    "raw_sha256": "4e047b1b0342044baf886a8691bb6c54a960a32bde5b743dc44d9dd863ffa9a4",
+    "recipe": "def6843c8249eb439bf555b295b608648851744470088db995ccd4eb20e740f3",
+    "seed": 7,
+    "text": "It looked so worried about being seen. So we agreed not to look."
+  },
   "statue_blinked-not_to_see_stop_it-2": {
     "likeness": 0.82,
     "mp3_sha256": "40adaaa20ff26b86683729f2c29f4752079d40dd7b6e5a6493fcc708d619ca70",
@@ -2382,6 +2734,14 @@
     "recipe": "0faecf79b449ca57a8bcff7d35f2ea892d7ac8be2107c48de143447573de2a05",
     "seed": 7,
     "text": "Best of three?"
+  },
+  "statue_blinked-not_to_see_you_saw-1": {
+    "likeness": 0.88,
+    "mp3_sha256": "870e841698e566c1656f2a0d0c7367f82882993f64443e596f8ef682530dc94e",
+    "raw_sha256": "5199cbea5043c49e56d1980ab361446f7d6395581da28b709d9798bc0e1e2aa5",
+    "recipe": "73bafec440ad2ff76fa5da4147b657899e289e413ae3c8ffdaaf04ac6c18105e",
+    "seed": 7,
+    "text": "It went between us on its toes. It said \"excuse me\", to our feet."
   },
   "statue_blinked-not_to_see_you_saw-2": {
     "likeness": 0.82,
@@ -2486,6 +2846,14 @@
     "recipe": "11df77ef3651f592aa3ac2601933c28dd36b5d902bc889283d5b1e81b06d561d",
     "seed": 7,
     "text": "YOU BLINKED!"
+  },
+  "statue_blinked-you_blinked-2": {
+    "likeness": 0.77,
+    "mp3_sha256": "ce070e41ebca6a61b8e354c24c209a08fbd6bd60b577c5a479de8f5d6ae7abc6",
+    "raw_sha256": "0a3d585cf7792a5a200e67c640d4bd7ba6651ce41418fa5f33b528fbad784f3a",
+    "recipe": "4384e37d014f85de6d23af539d13eeac1f3da745a2f3a4d6b7793e2d238d017b",
+    "seed": 7,
+    "text": "THE SMALL ONE BLINKED! We both win!"
   },
   "the_lullaby-all_together-1": {
     "likeness": 0.81,
@@ -3039,6 +3407,14 @@
     "seed": 7,
     "text": "Was it warm enough?"
   },
+  "window_box_wars-flower_one-1": {
+    "likeness": 0.9,
+    "mp3_sha256": "ca219369574af811ce8ac7b3f5444f7d3c167661694f6986365a0035a5bd9490",
+    "raw_sha256": "909443408fa5c48c2070ac6e9e7c6b1b2cc32aa9f7a979223ab7dfaa944b012c",
+    "recipe": "22cdc594eeaf2e07bb35aefa9e98826f1a2b682e8db9ecb46598128148e8bff1",
+    "seed": 7,
+    "text": "That is one. Please, take your time."
+  },
   "window_box_wars-flower_three-1": {
     "likeness": 0.89,
     "mp3_sha256": "6a8c838341610a8d2eb05f37b4c9a9790fd8c7a81bcd49a59141724b74c95c8c",
@@ -3054,6 +3430,14 @@
     "recipe": "848de463d7802e40c45e0f27a1174d7d1b934c4fe89a5d5cad64bf728ebb52a3",
     "seed": 8,
     "text": "Shh, I am judging the window boxes. Yours are better than next door's."
+  },
+  "window_box_wars-hat_end-1": {
+    "likeness": 0.88,
+    "mp3_sha256": "d3a5963f9a0a29ded85a8046c57c7f541461a4e987960af6d2300945b3841855",
+    "raw_sha256": "ed06d54572de6da1e020dda46ff99e4d13aa252c59d363e8ee30ad62303eb1a0",
+    "recipe": "4d993e99c4ae4a8fcbd08430aabb9bfaaf6f841f537de0403c8853a3f9a9a0c0",
+    "seed": 7,
+    "text": "I am the clipboard. It is an honour."
   },
   "window_box_wars-hat_end-2": {
     "likeness": 0.9,
@@ -3086,6 +3470,14 @@
     "recipe": "845bbc3a4dd22c9ef591975d4502e06bed2e56e610c92c9f69f5d34cd31bae35",
     "seed": 7,
     "text": "Hm. Hm, hm, hm."
+  },
+  "window_box_wars-judging-2": {
+    "likeness": 0.83,
+    "mp3_sha256": "7e7cabd5a26dbe84b78d0cf33f51b4f3a9c7c2f49c718202cc74b1c8ad037251",
+    "raw_sha256": "67885cbf6de5d599ded51b54810a74abf484890ef4fe0cfe2f058e82e2d2fa7e",
+    "recipe": "89eb00ab6b5f6006a0a6debf97f693e02c2867eb8d0b192118986761d04a571e",
+    "seed": 7,
+    "text": "Three hums. Nobody has ever had three hums."
   },
   "window_box_wars-prize-1": {
     "likeness": 0.91,

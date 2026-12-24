@@ -72,6 +72,26 @@
     "window_box_wars-judging-1": {
       "text": "Hm. Hm, hm, hm.",
       "alike": 0.45
+    },
+    "polite_weeds-my_sun-1": {
+      "text": "Oi, this is my sun! Get your own sun.",
+      "heard": [
+        "Oi, this is my son! Get your own son.",
+        "Oy, this is my son! Get your own son.",
+        "Oy, this is my sun! Get your own sun."
+      ]
+    },
+    "house_went_boo-they_meet-2": {
+      "text": "AAAAH! Oh, I do beg your pardon.",
+      "say": "Aaah! Oh, I do beg your pardon.",
+      "heard": [
+        "Ah! Oh, I do beg your pardon.",
+        "Aah! Oh, I do beg your pardon.",
+        "Aaah! Oh, I do beg your pardon.",
+        "Aaaah! Oh, I do beg your pardon.",
+        "Aaaaah! Oh, I do beg your pardon.",
+        "Argh! Oh, I do beg your pardon."
+      ]
     }
   }
 }
