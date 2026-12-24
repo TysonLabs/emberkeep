@@ -1,0 +1,23 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "great_axe",
+      "name": "Great Axe",
+      "icon": "sword",
+      "chips": ["Melee", "Weapon"],
+      "summary": "Big, slow and jolly. The Smith wanted a spoon.",
+      "body": "This is the Smith's third try at a spoon. The bowl is still there! Swing it wide, spin it round, and make the ground jump. It is slow, so start your swing early.",
+      "facts": [
+        {"label": "Family", "value": "Melee"},
+        {"label": "Best at", "value": "Hitting many at once"},
+        {"label": "Big Chop", "value": "30 harm"},
+        {"label": "Second Helping", "value": "+8 health a bite"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "great_axe"},
+      "locked_hint": "Somebody tried to make a spoon. Three times.",
+      "locked_chips": ["Melee"],
+      "order": 16
+    }
+  ]
+}

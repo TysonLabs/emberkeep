@@ -390,6 +390,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnShotEnded(e)
 		case proto.Spot:
 			g.learnSpot(e)
+			g.weaponHears(e) // a Ski Jump throws its keeper (#469)
 		case proto.Mended:
 			g.learnMended(e)
 			g.healFelt(e)
