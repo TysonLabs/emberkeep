@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -55,6 +56,11 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 	case pl.In == quest.InKeep && pl.At != nil:
 		x, y, z := s.land.KeepOrigin()
 		out.at = [3]float64{float64(x) + pl.At[0], float64(y) + pl.At[1], float64(z) + pl.At[2]}
+		if math.Hypot(pl.At[0], pl.At[2]) > float64(keepplan.MustShipped().Crag.Radius) {
+			// The Causeway and the roads go down to the land, which is not
+			// at one height everywhere: what is there stands on the floor.
+			out.at = s.onFloor(out.in, out.at, 12)
+		}
 		return out, true
 	case pl.In == quest.InHearth:
 		out.at = s.hearthOf(p)

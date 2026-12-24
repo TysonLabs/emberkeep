@@ -270,7 +270,7 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 // is over when it is empty.
 func (s *Server) questMoves(p *player) {
 	s.leaveFight(p)
-	p.q.hand, p.q.dropped, p.q.hops, p.q.walk = nil, nil, nil, nil
+	p.q.hand, p.q.dropped, p.q.hops, p.q.walk, p.q.more = nil, nil, nil, nil, questMore{}
 	p.q.toldIn = -1 // the game forgets it all, also when they are back at once
 	c := p.q.scene
 	if c == nil {
