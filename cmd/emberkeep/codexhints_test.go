@@ -130,9 +130,18 @@ func TestDoItNow(t *testing.T) {
 	if len(asked) != 0 || !g.menu.open {
 		t.Fatal("an Echo not learned was done")
 	}
-	g.found["sprout_hop"] = true
+	g.hear([]proto.Event{proto.CodexNote{What: proto.CodexFound, Entry: "sprout_hop"}})
+	if g.gear.big != "New Echo! Sprout Hop" || g.said != "You learned Sprout Hop! Press Y to do it." {
+		t.Errorf("a new Echo: banner %q, said %q", g.gear.big, g.said)
+	}
 	g.echoNow("sprout_hop")
-	if g.menu.open || g.at.menu || len(asked) != 1 || asked[0] != (proto.Emote{Echo: "sprout_hop"}) {
-		t.Errorf("menu %v, asked %v", g.menu.open, asked)
+	if g.menu.open || g.at.menu || len(asked) != 1 || asked[0] != (proto.Emote{Echo: "sprout_hop"}) || g.echoes.asked == 0 {
+		t.Errorf("menu %v, asked %v at %v", g.menu.open, asked, g.echoes.asked)
+	}
+	// While the player travels it is not asked for, and the game says so.
+	g.at.asked = 1
+	g.echoNow("sprout_hop")
+	if len(asked) != 1 || g.said != "Not just now!" {
+		t.Errorf("while busy: asked %v, said %q", asked, g.said)
 	}
 }

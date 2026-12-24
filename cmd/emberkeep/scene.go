@@ -506,6 +506,7 @@ type scene struct {
 	keepChestT float64
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
+	echoes     []echoLook  // the Echoes' (echoes.go, #486)
 	ground     *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
@@ -1180,6 +1181,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		o.Draw()
 	}
 	s.drawCharms(s.charms) // #466
+	s.drawEchoes(s.echoes) // #486
 	for _, b := range s.beasts {
 		b.Draw()
 	}

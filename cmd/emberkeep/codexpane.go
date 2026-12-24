@@ -379,6 +379,9 @@ func showMenu(g *game, what string) {
 		demoCharm(g, id) // no menu: a keepsake at work (#466)
 		return
 	}
+	if demoEcho(g, what) {
+		return // #486
+	}
 	if pane, ok := rpgPictures[what]; ok {
 		// Character, Weapons, Inventory or Talents & Abilities (#337) with
 		// the sample keeper and kit.

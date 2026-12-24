@@ -295,6 +295,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		if g.typesHear(e) {
 			continue // charms, and the offer of a first weapon (#466)
 		}
+		g.echoesHear(e) // #486
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot
@@ -572,7 +573,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
-		main, off := held(m, o.fighting, o.weapon)
+		main, off := held(m, o.fighting && !g.echoing(who), o.weapon)
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,

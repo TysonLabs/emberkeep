@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/echo"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -140,6 +141,17 @@ func TestWhatIsSeenOfAMix(t *testing.T) {
 			if id := SkillID(f, n+1); whole(t).Entry(id) != nil {
 				t.Errorf("%s is an entry and a skill", id)
 			}
+		}
+	}
+}
+
+// Every Echo a keeper can do (data/echoes) is the Codex's own, by the same
+// id, name and creature: the server keeps one learned by its entry.
+func TestTheEchoesAreTheCodexs(t *testing.T) {
+	for _, e := range echo.Built().Echoes {
+		c := Book().Entry(e.ID)
+		if c == nil || c.Echo == nil || c.Name != e.Name || c.Echo.Creature != e.Creature {
+			t.Errorf("%s (%s, %s): the Codex has %+v", e.ID, e.Name, e.Creature, c)
 		}
 	}
 }

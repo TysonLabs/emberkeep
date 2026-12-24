@@ -1,6 +1,6 @@
 # Echoes
 
-**Concept, not built.** The owner's ruling (23 December 2026): an Echo is flavour, not power. No harm, no advantage, like an emote.
+**Built (#486): [Echoes](../echoes.md) says how it works; this page is the concept it came from.** The owner's ruling (23 December 2026): an Echo is flavour, not power. No harm, no advantage, like an emote.
 
 Dodge a creature's move three times in one fight, then win, and you learn a keeper-sized, playful copy of it. The creature that chased
 you becomes the thing you do to make your friends laugh. The bigger and grumpier the creature, the sillier the copy. It also teaches
@@ -74,8 +74,8 @@ stands within 6 blocks of you, then win. It fits the achievement "Let them grow"
 - Roly-Poly: the legs paddle slower and slower.
 - Grumpy Stomp: big arms, big foot, then a very small "pop". Leave a beat of silence before the daisy.
 
-## Open questions
+## The questions, as built
 
-- Is the Seedling's rule good, or should it be a gift for finishing the garden?
-- Fast wins: a strong group may beat a Sproutling before it jumps three times. Counting the kind over the whole dungeon run would fix that.
-- Which key opens the wheel?
+- The Seedling's rule is as proposed: the Nature Elemental's moves, with a Seedling within 6 blocks.
+- Fast wins: the leaves last the whole run, not one fight.
+- Y opens the wheel, and joins in.

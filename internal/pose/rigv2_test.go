@@ -112,10 +112,14 @@ func movingWithClip(name string) bool {
 }
 
 // skillClip says an action is one of the weapon skills' own clips (#371
-// S5), made after the samples were recorded.
+// S5) or an Echo's (#486), made after the samples were recorded.
 func skillClip(a *Action) bool {
-	return a == Spin || a == ShieldBang || a == ShieldCharge || a == BowLeap
+	return a == Spin || a == ShieldBang || a == ShieldCharge || a == BowLeap || echoClip(a)
 }
+
+// echoClip says an action is an Echo's (#486): the game lays it over the
+// body with Over, not as an animator's action.
+func echoClip(a *Action) bool { return a != nil && strings.HasPrefix(a.Name, "echo-") }
 
 // rigV2Clip says a sample is of the slash or the slam, which key rig v2
 // joints since #232.

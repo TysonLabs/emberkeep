@@ -487,8 +487,8 @@ only that a talk is over.
 all of the shared skill parts (#480) but `Shoved`, and the game shows them,
 but for `Holding` ([Weapon skills](skills.md), "What a game is told and
 shows"). It keeps a `CodexMet` and tells the whole row of the Codex
-([What is kept](codex.md#what-is-kept)), but the mixes and Echoes themselves are
-#484's and #486's. Every other request, but `UseCharm` and `QuestKnowAll`, is read and
+([What is kept](codex.md#what-is-kept)), and it does the [Echoes](echoes.md)
+(`Emote`, `Emoted`); the mixes themselves are #484's. Every other request, but `UseCharm` and `QuestKnowAll`, is read and
 ignored until its issue is built, and the game sends and shows none of them
 yet.
 

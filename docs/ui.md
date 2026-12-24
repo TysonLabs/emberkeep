@@ -1799,6 +1799,21 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   - *Mark*: a gold arrow of blocks, a ring and a column of light at the
     place, for the party.
   `-menu charm-lullaby` (any id) takes a picture of a friend with one.
+- **The Echoes' wheel** (Y, `echoesdraw.go`, #486; the rules are in
+  [Echoes](echoes.md)): the view darkens by 45% and ten 140 by 106 tiles stand
+  in a ring, the first at the top and the rest clockwise, each with its
+  number key. A learned one shows its picture and name; the others are
+  black shapes with "?" and three small leaves for the best try. The tile
+  the pointer or the arrow keys chose has a 3 px gold edge, and the 400 by 156
+  panel in the middle says what it does, or the riddle that leads to it. It is
+  a menu: the player stands still, and Esc closes it alone.
+- **The leaves** (`drawEchoLeaves`): for 3.5 s after a leaf lights, a small
+  dark panel with three leaves, the lit ones gold with a cream vein, and "One
+  more dodge!" or "Now win!". Over the keeper's head in third person, at the
+  top of the view in first. The new leaf pops; not with Reduced motion.
+- **Join in**: while a friend near has just started an Echo, a notice under
+  the middle of the view: "Bo does Mud Pie! [Y] Join in". An Echo's word
+  ("Splat!") shows over each head for a second from its funny moment.
 - **The bar beside the action bar** (`microBoxes`): five 44 square
   buttons, 6 apart, on a dark panel: Character [P] (a keeper), Weapons
   [U] (a sword), Inventory [I] (a pouch), Talents [K] (a star) and Guide

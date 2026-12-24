@@ -460,6 +460,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 	if len(r.foes) > 0 || r.phase != proto.DungeonFight {
 		return
 	}
+	s.echoWon(r, "") // #486
 	dv := r.delve
 	if dv.room == len(dv.lay.Rooms)-1 {
 		s.dungeonWon(r, at)

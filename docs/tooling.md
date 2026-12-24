@@ -57,6 +57,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
+| `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
 | `castmodel/skeletons.json`, `castmodel/figures/*.json`, `castmodel/clips/*.json` | 1 | `internal/castmodel` | [The cast](cast.md). The folder is read as a whole |
 | `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |

@@ -239,6 +239,7 @@ func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fl
 func (s *Server) roll(p *player) {
 	s.dropBlows(p)
 	s.delveRoll(p) // Brave and bold (#325)
+	s.echoStop(p)  // #486
 	s.tell(p, proto.Motioned{Who: p.number, What: proto.MotionRoll, Pos: p.pos, At: s.now})
 }
 
@@ -296,6 +297,7 @@ func (s *Server) Tick(dt float64) {
 	s.tickBurns()
 	s.tickParts()  // the shared skill parts (#480)
 	s.tickCharms() // what keepsakes do (#466)
+	s.tickEchoes() // #486
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()

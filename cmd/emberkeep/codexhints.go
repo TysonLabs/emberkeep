@@ -77,13 +77,16 @@ func (g *game) nameHint(e *codex.Entry) {
 }
 
 // echoNow does an Echo from its page: the menu closes and the server is
-// asked. It does nothing for one that is not learned.
+// asked, as from the wheel (doEcho), or the game says why not. It does
+// nothing for one that is not learned.
 func (g *game) echoNow(id string) {
 	if !g.found[id] {
 		return
 	}
 	g.closeGameMenu()
-	g.tell(proto.Emote{Echo: id})
+	if !g.doEcho(id) {
+		g.say(g.echoWhy())
+	}
 }
 
 // first gives who found an entry first in this world, or "".

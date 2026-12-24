@@ -22,6 +22,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/echo"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	gearfile "github.com/TysonLabs/emberkeep/internal/gear"
@@ -89,9 +90,9 @@ func validate(dir string) validation {
 		_, err := viewmodel.Read(path, b)
 		return err
 	})
-	// The blending file names clips, and the movement values are checked
-	// against the blows' times: both wait for good clips.
-	for _, name := range []string{pose.BlendingFile, fluidity.File} {
+	// The blending file and the Echoes name clips, and the movement values are
+	// checked against the blows' times: all wait for good clips.
+	for _, name := range []string{pose.BlendingFile, fluidity.File, echo.File} {
 		switch {
 		case clips != nil:
 		case v.has(name):
@@ -109,6 +110,10 @@ func validate(dir string) validation {
 		})
 		v.file(read, fluidity.File, func(path string, b []byte) error {
 			_, err := fluidity.Read(path, b, clips)
+			return err
+		})
+		v.file(read, echo.File, func(path string, b []byte) error {
+			_, err := echo.Read(path, b, clips) // each names its clip
 			return err
 		})
 	}
@@ -276,7 +281,7 @@ func validate(dir string) validation {
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, echoes/)", dir))
 	}
 	return v
 }
