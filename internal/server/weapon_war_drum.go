@@ -80,7 +80,7 @@ var (
 	_ = doesOwn("soft_ground", ownHooks{Hit: (*Server).softens, Tick: (*Server).tickSoftGround})
 )
 
-// each calls do for every keeper up in a world whose body is on some ground.
+// keepersIn calls do for every keeper up in a world whose body is on some ground.
 func (s *Server) keepersIn(in int, area combat.Area, do func(*player)) {
 	for _, p := range s.players {
 		if p.here && p.in == in && !p.down && area.Inside(p.pos, physics.HalfWidth) {
@@ -127,7 +127,7 @@ func (s *Server) drumBoom(p *player, b blow) bool {
 	return false
 }
 
-// steps puts a keeper in the march until some seconds after a moment.
+// step puts a keeper in the march until some seconds after a moment.
 func (d *drums) step(p *player, o combat.InStep, at float64) {
 	was := d.steps[p]
 	if at >= was.until {

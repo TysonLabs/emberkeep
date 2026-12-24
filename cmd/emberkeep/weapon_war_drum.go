@@ -263,7 +263,9 @@ func drawDrumBoom(s spotLook, u float64) {
 		d := k * s.radius
 		r := wide * (0.45 + 0.75*k)
 		at := [3]float64{s.at[0] + cos*d, s.at[1] + 0.25 + max(1.1, r), s.at[2] + sin*d}
-		drumLoop(drumStanding(at, s.yaw), r, w, 0.08, uint8(255*(1-0.75*u*u)*(1-0.2*float64(i))))
+		solidly(func() {
+			drumLoop(drumStanding(at, s.yaw), r, w, 0.08, uint8(255*(1-0.75*u*u)*(1-0.2*float64(i))))
+		})
 	}
 }
 
@@ -368,7 +370,7 @@ func drawDrumWall(s spotLook, u float64) {
 	}
 	f := drumLying(s.at)
 	solid := uint8(235 * (1 - 0.6*u))
-	drumLoop(f, 0.7+(s.radius*0.95-0.7)*k, 0.3, high, solid)
+	solidly(func() { drumLoop(f, 0.7+(s.radius*0.95-0.7)*k, 0.3, high, solid) })
 	drumLoop(f, 0.5+(s.radius*0.6-0.5)*k, 0.14, 0.04, uint8(200*(1-u)))
 }
 
@@ -387,7 +389,7 @@ func drawDrumWay(s spotLook) {
 		open := min(1, 0.35+(front-d)/2.5) * s.width / 2
 		for _, side := range []float64{-1, 1} {
 			at := [3]float64{s.at[0] + cos*d - sin*open*side, s.at[1] + 1.15, s.at[2] + sin*d + cos*open*side}
-			drumLoop(drumStanding(at, s.yaw+side*(math.Pi/2-0.5)), 1, 0.17, 0.1, 235)
+			solidly(func() { drumLoop(drumStanding(at, s.yaw+side*(math.Pi/2-0.5)), 1, 0.17, 0.1, 255) })
 		}
 	}
 }
@@ -547,7 +549,9 @@ func drawDrumParade(s spotLook) {
 	left := (s.life - s.age) / 0.3 // they march away into light
 	a := uint8(255 * max(0, min(1, left)))
 	if open := min(1, 2.5*(1-front/s.length)); open > 0 {
-		drumLoop(drumStanding(up(along(0.1, 0), door), s.yaw), door*open, 0.22, 0.12, uint8(255*min(1, open*1.5)))
+		solidly(func() {
+			drumLoop(drumStanding(up(along(0.1, 0), door), s.yaw), door*open, 0.22, 0.12, uint8(255*min(1, open*1.5)))
+		})
 	}
 	step := front / 1.7 // a step for so many blocks
 	if s.still {
@@ -655,8 +659,7 @@ func drawDrumGiant(f drumFrame, o drumGiant, step float64, a uint8) {
 }
 
 // showDrum stages a skill for a picture, with what the server would tell of
-// it. EMBERKEEP's -skill-fx has no name for the basic attack: it is with
-// Back Off!'s Twist.
+// it.
 func showDrum(g *game, s *combat.Skill, place int) bool {
 	now := g.sclock.server(g.now())
 	const id = 1<<30 + 10
