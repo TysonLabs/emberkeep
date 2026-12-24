@@ -30,7 +30,9 @@ func (s *Server) mixLater(p *player, b blow) bool {
 		switch {
 		case m.Roll != nil && m.Roll.Harm > 0 && s.topples(m, p, b),
 			m.Parade > 0 && s.parades(m, p, b),
-			m.Cloud != nil && s.clouds(m, p, b):
+			m.Cloud != nil && s.clouds(m, p, b),
+			m.Flower != nil && s.flowers(m, p, b),
+			m.Lids != nil && s.serves(m, p, b):
 			return true
 		}
 	}
@@ -349,11 +351,14 @@ func (s *Server) tickMixesLater() {
 	k.rings = keepIf(k.rings, func(g *spot) bool { return s.now <= g.until+still })
 	k.rounds = keepIf(k.rounds, s.runOn)
 	k.clouds = keepIf(k.clouds, s.rains)
+	s.tickLids()
+	s.tickTucked()
 }
 
 // fallMixes takes away the continuing results of a player's mixes. Their
 // ordinary grounds stay and may still mix, as every placed skill did before.
 func (s *Server) fallMixes(p *player) {
+	s.dropHerb(p)
 	k := &s.mixes.later
 	k.rounds = keepIf(k.rounds, func(o *rounding) bool { return o.by != p })
 	k.clouds = keepIf(k.clouds, func(c *mixCloud) bool { return c.by != p }) // its Spot goes with their others

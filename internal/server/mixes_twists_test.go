@@ -68,7 +68,7 @@ func (r *mixRun) keeperOf(f progress.Type) *player {
 // clean takes away all that was cast, and puts everyone back.
 func (r *mixRun) clean() {
 	r.spots, r.shots, r.burns, r.parts, r.mixes.casts, r.mixes.blankets = nil, nil, nil, parts{at: r.now}, nil, nil
-	r.mixes.later = mixesLater{}
+	r.mixes.later, r.mixes.herb = mixesLater{}, mixesHerb{}
 	for i, p := range []*player{r.ann, r.bob, r.cat, r.dan} {
 		p.char.Weapons[p.char.Hand].Twists = progress.Twists{}
 		p.char.Hand = progress.Type(i)
@@ -114,7 +114,10 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 						if sp := r.blow(with, first, r.at(0, 0), 0, 0).skill.Spot; sp != nil && (sp.Strip != nil || sp.AtSelf) {
 							r.put(with, 0, 0)
 						}
-						if m.Mend > 0 {
+						if m.Tuck != nil {
+							r.foe.pos = r.at(0.5, 0)
+						}
+						if m.Mend > 0 || m.Lids != nil {
 							r.put(r.cat, 6, 0)
 							r.cat.health = 10
 						}
@@ -127,7 +130,15 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 							r.lay(with, first, r.at(0, 0))
 							r.strikeWith(who, second, r.at(0, 0))
 						} else {
+							if sk := r.blow(with, first, r.at(0, 0), 0, 0).skill; sk.Raise != nil && sk.Raise.Ahead > 0 {
+								r.put(with, -sk.Raise.Ahead, 0)
+							} else if sk.Raise != nil && sk.Raise.Ring {
+								r.put(with, -sk.Raise.Radius, 0)
+							}
 							r.lay(with, first, r.at(0, 0))
+							if m.Tuck != nil {
+								pass(r.Server, 0.6) // the bell has rung
+							}
 							hit = r.blow(who, id, r.at(0, 0), 0, r.now)
 							r.hit(who, hit)
 						}
@@ -142,6 +153,9 @@ func TestEveryMixWorksWithEveryTwist(t *testing.T) {
 						}
 						if used != m.UsesUp() {
 							t.Errorf("%s with %q and %q: used up %v", m.ID, a, b, used)
+						}
+						if l := m.Lids; l != nil && r.cat.health < 10+l.Mend {
+							t.Errorf("%s with %q and %q: Cat has %d", m.ID, a, b, r.cat.health)
 						}
 						if m.Mend > 0 && r.cat.health < 10+m.Mend {
 							t.Errorf("%s with %q and %q: Cat has %d", m.ID, a, b, r.cat.health)

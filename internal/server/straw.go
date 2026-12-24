@@ -17,7 +17,7 @@ import (
 
 const (
 	strawFar   = 10.5 // how far from the middle they stand, in blocks
-	strawApart = 15 * math.Pi / 180
+	strawApart = 12 * math.Pi / 180
 	strawAhead = 4.5 // how far in front of it a straw keeper puts a circle, in blocks
 	// StrawReach is how near a player stands to ask one, in blocks.
 	StrawReach = 3.0
@@ -100,11 +100,19 @@ func (s *Server) askStraw(p *player, id int) {
 		at := o.said.Pos
 		if sp := o.skill.Spot; sp == nil || !sp.AtSelf && sp.Strip == nil {
 			at[0], at[2] = at[0]+cos*strawAhead, at[2]+sin*strawAhead
+			if sp != nil && sp.Sleep != nil {
+				at = groundsDummy // somebody has to nod off (#469: Tucked In)
+			}
 		}
 		s.seesSkill(p, o.said.Type, o.said.Skill)
 		b := blow{skill: o.skill, n: o.said.Skill, family: o.said.Type, point: at, yaw: o.said.Yaw, lands: s.now}
-		if o.skill.Raise != nil {
-			s.raiseSolid(p, b) // #469: Up You Go
+		if r := o.skill.Raise; r != nil { // #469: Up You Go, Hold the Line
+			was := p.pos
+			if r.Ahead > 0 { // it goes up before the straw keeper, not before who asks
+				p.pos = [3]float64{at[0] - cos*r.Ahead, at[1], at[2] - sin*r.Ahead}
+			}
+			s.raiseSolid(p, b)
+			p.pos = was
 			continue
 		}
 		s.placeAt(p, b, at)

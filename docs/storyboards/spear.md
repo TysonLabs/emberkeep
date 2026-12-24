@@ -59,7 +59,7 @@ the practice boss within 15% of the Sword & Shield's time, and the two Twists of
 - **Propeller** goes 2.8 blocks up, circles 3.4 blocks for 4 a turn, and sinks slowly. What an enemy on foot does goes by under you.
 - **Big Breeze** sends a wind with every turn. It takes 3 and pushes 1 block.
 - **First One to Blink** takes 40. It works with both picks. The line starts where you have walked to by the time it blinks.
-- **Hold the Line** and Herb Satchel's Vine Hug make the mix The Garden Fence. It comes when both weapons are in the game.
+- **Hold the Line** and Herb Satchel's Vine Hug make the mix The Garden Fence. It is built.
 - Two clips are new: `spear-perch` and `spear-propeller`.
 
 ## For the animators

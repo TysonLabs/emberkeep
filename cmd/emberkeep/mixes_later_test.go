@@ -53,7 +53,7 @@ func TestAParadeFollowsItsDrummer(t *testing.T) {
 // Every mix of the game has a picture for -skill-fx, and one of those told as
 // a Spot shows one.
 func TestEveryLaterMixHasAPicture(t *testing.T) {
-	for _, id := range []string{"bowling", "the-giant-snowball", "the-ghost-parade", "ding-a-zap", "little-thundercloud"} {
+	for _, id := range []string{"bowling", "the-giant-snowball", "the-ghost-parade", "ding-a-zap", "little-thundercloud", "the-garden-fence", "tucked-in", "room-service"} {
 		g, _ := partGame()
 		at := func(d, right float64) [3]float64 {
 			return [3]float64{g.player.Pos[0] + d, g.player.Pos[1], g.player.Pos[2] + right}
@@ -61,13 +61,21 @@ func TestEveryLaterMixHasAPicture(t *testing.T) {
 		if !showMix(g, "mix-"+id, 100, at, at) {
 			t.Fatalf("no picture of %s", id)
 		}
-		n := 0
-		for _, s := range g.volleyAt(100).spots {
+		n, want, v := 0, 1, g.volleyAt(100)
+		for _, s := range v.spots {
 			if s.mix != "" {
 				n++
 			}
 		}
-		if n != 1 {
+		if id == "room-service" {
+			want = 4 // lids
+			for _, s := range v.shots {
+				if s.mix != "" && s.mends {
+					n++
+				}
+			}
+		}
+		if n != want {
 			t.Errorf("%s: %d shapes", id, n)
 		}
 	}
