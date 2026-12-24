@@ -520,6 +520,25 @@ frames with the effects firing (docs/playtest.md). `-casters 4` shows or
 measures four players casting at once, and `-cast-level 1`, `5` or `10`
 shows how the look grows (#479).
 
+### What effects cost
+
+Measured on an M3 Max with four casters over two telegraphs (`-casters 4`):
+
+- **Flushes cost, not cubes or sparks.** Each change of blending, depth
+  or picture group sends what is queued to the graphics card. raylib wrote
+  every one into the same buffer, which the card was still drawing from:
+  about 30 more flushes a frame cost 4 ms, in a small window as in a large
+  one, and Effects on Low saved almost nothing. The two telegraphs alone
+  were most of it (about 3.5 ms when only they were left out).
+- **The game draws with a ring of buffers** (`cmd/internal/batchring`), so
+  a flush is cheap. Nothing is drawn differently, on any setting.
+- **A new effect joins a group that is there** (a batch in
+  `DrawAbilities`, a pass of the telegraphs). It must not flush once for
+  each mote, circle or creature.
+- `-bench` prints the flushes a frame: 40 with nobody casting, about 70
+  with four casters. The ring has 192 buffers and must hold a frame.
+  `-bench-parts` and `-bench-skip` tell what each part costs.
+
 ## Open
 
 - Perks for the new skills, and choosing which skill to master at level 10
