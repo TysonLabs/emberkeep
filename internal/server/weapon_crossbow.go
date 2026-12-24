@@ -306,7 +306,7 @@ func (s *Server) kickBlow(p *player, b blow) bool {
 			s.mixed(m, b.cast(p), g, g.at, b.lands)
 			s.asMix(m, func() { s.showArea(p.in, p, b.family, b.n, twistLook(k), area, b.lands, b.lands+mixShown) })
 			for _, t := range slices.Clone(s.things) {
-				if s.mayHurt(p, t, b.lands) && area.Inside(t.pos, t.girth) {
+				if s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) {
 					s.toss(t, m.Kick.Toss, b.lands)
 				}
 			}

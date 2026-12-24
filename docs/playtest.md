@@ -938,8 +938,11 @@ in 0.5.0; only the look changed.
   grows back after about 20 seconds, with a blue shimmer, but never under
   a creature's orange warning shape. Everything grows back when a run
   starts or ends.
-- **Telegraphs over dug ground.** The orange warning shapes stay flat and
-  easy to read over craters, flying bits and dust.
+- **Shapes lie on the ground.** The orange warning shapes, the gold aimed
+  shape and a skill's circles follow slopes, stairs and craters, and stay
+  easy to read over flying bits and dust. No part is hidden in the ground
+  or floats over it. A shape does not climb a wall or go up to a roof.
+  What is inside it is hit, also up a stair.
 - **Two players.** Both players should see the same craters and the same
   flying bits. A player who joins mid-run should see the craters already
   there.

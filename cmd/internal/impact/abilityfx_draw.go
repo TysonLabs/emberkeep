@@ -4,6 +4,8 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/footing"
 )
 
 // Drawing the ability effects (#353, #354): the decals under the areas,
@@ -62,9 +64,7 @@ func (e *Effects) DrawAbilities(lens rl.Camera3D, f *Frames) {
 		batch(soft, func() {
 			for _, l := range looks {
 				if l.Kind == kindPool {
-					at := l.Pos
-					at[1] += areaDecalLift
-					quadUV(at, [3]float64{1, 0, 0}, [3]float64{0, 0, 1}, 2*l.Size, 2*l.Size, l.Colour, 0, 0, 1, 1)
+					e.quadOn(l.Pos, areaDecalLift, [3]float64{1, 0, 0}, [3]float64{0, 0, 1}, l.Size, l.Colour, 0, 0, 1, 1)
 				}
 			}
 			for _, l := range looks {
@@ -95,7 +95,7 @@ func (e *Effects) DrawAbilities(lens rl.Camera3D, f *Frames) {
 			case kindSparkle:
 				turned(l, right, up)
 			case kindRingWave, kindGlyph:
-				flatSprite(l)
+				e.flatSprite(l)
 			}
 		}
 	})
@@ -167,12 +167,41 @@ func turned(l MoteLook, right, up [3]float64) {
 
 // flatSprite adds a ring_wave or a glyph: its picture lying flat on the
 // ground, as wide as twice its size, turned by its spin.
-func flatSprite(l MoteLook) {
+func (e *Effects) flatSprite(l MoteLook) {
 	c, s := math.Cos(l.Turn), math.Sin(l.Turn)
-	at := l.Pos
-	at[1] += float64(decalLift) + 0.02
 	u0, v0, u1, v1 := spriteUV(l.Sprite, l.Frame)
-	quadUV(at, [3]float64{c, 0, s}, [3]float64{-s, 0, c}, 2*l.Size, 2*l.Size, l.Colour, u0, v0, u1, v1)
+	e.quadOn(l.Pos, float64(decalLift)+0.02, [3]float64{c, 0, s}, [3]float64{-s, 0, c}, l.Size, l.Colour, u0, v0, u1, v1)
+}
+
+// quadOn adds a picture that lies on the ground about a middle, lift above
+// it, r to each side along right and up. It follows the ground's slopes and
+// steps (#506).
+func (e *Effects) quadOn(at [3]float64, lift float64, right, up [3]float64, r float64, c rl.Color, u0, v0, u1, v1 float32) {
+	on := e.ground(at, 1.5*r)
+	if on == nil {
+		at[1] += lift
+		quadUV(at, right, up, 2*r, 2*r, c, u0, v0, u1, v1)
+		return
+	}
+	if h, ok := on.Column(int(math.Floor(at[0])), int(math.Floor(at[2]))); ok && at[1] > h {
+		lift += at[1] - h // one that hangs over the ground
+	}
+	corner := func(a, b float64) footing.Point {
+		return footing.Point{at[0] + r*(a*right[0]+b*up[0]), at[2] + r*(a*right[2]+b*up[2])}
+	}
+	put := func(p [3]float64) {
+		dx, dz := (p[0]-at[0])/r, (p[2]-at[2])/r
+		u, v := (dx*right[0]+dz*right[2]+1)/2, (dx*up[0]+dz*up[2]+1)/2
+		vertex(p, c, u0+(u1-u0)*float32(u), v1+(v0-v1)*float32(v))
+	}
+	on.Cut([]footing.Point{corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)}, lift, func(o [][3]float64) {
+		for i := 1; i+1 < len(o); i += 2 { // two triangles are a quad
+			put(o[0])
+			put(o[i])
+			put(o[i+1])
+			put(o[min(i+2, len(o)-1)])
+		}
+	})
 }
 
 // drawTongue adds a flame: its picture standing up from its place,
@@ -273,6 +302,18 @@ func (e *Effects) drawDecal(d DecalLook) {
 		return u0 + (u1-u0)*float32((rx+1)/2), v0 + (v1-v0)*float32((rz+1)/2)
 	}
 	r := d.Radius
+	if on := e.ground(d.At, r); on != nil {
+		x0, z0, x1, z1 := d.At[0]-r, d.At[2]-r, d.At[0]+r, d.At[2]+r
+		on.Cut([]footing.Point{{x0, z0}, {x1, z0}, {x1, z1}, {x0, z1}}, lift, func(o [][3]float64) {
+			for i := 1; i+1 < len(o); i += 2 {
+				for _, p := range [4][3]float64{o[0], o[i], o[i+1], o[min(i+2, len(o)-1)]} {
+					u, v := uv(p[0], p[2])
+					vertex(p, d.Colour, u, v)
+				}
+			}
+		})
+		return
+	}
 	n := int(math.Ceil(2 * r / decalCell))
 	for i := range n {
 		for j := range n {

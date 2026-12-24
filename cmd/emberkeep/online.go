@@ -470,6 +470,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 					blocks[i] = c.Block
 				}
 				g.regrow.Cancel(blocks)
+				landChanges.Add(1) // the shapes lie in the crater again
 				if changed := carve.Apply(g.valley, e.Cells); len(changed) > 0 {
 					named, differs = append(named, carve.Chunks(changed)...), true
 				}
@@ -479,6 +480,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			// they are made whole in the world when they have grown.
 			if e.World == g.at.realm {
 				g.regrow.Start(g.valley, e.Blocks, g.now(), g.regrowLight(g.drawn))
+				landChanges.Add(1) // the shapes lie over what grows
 			}
 		case proto.Thing:
 			g.sees(e)

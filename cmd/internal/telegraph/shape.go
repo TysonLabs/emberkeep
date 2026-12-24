@@ -2,6 +2,8 @@ package telegraph
 
 import (
 	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/footing"
 )
 
 // Form is the kind of shape a telegraph has.
@@ -21,7 +23,8 @@ type Shape struct {
 	Form Form
 	// At is the circle's middle, or the near end of the rectangle: the
 	// middle of the creature's body. At[1] is the height of the ground.
-	// The shape is drawn flat at that height.
+	// The shape lies on the ground round it (Telegraph.On), or flat at
+	// that height.
 	At     [3]float32
 	Radius float32 // of a circle, a fan, or a ring's outside
 	Length float32 // of a rectangle, from At along Facing
@@ -58,7 +61,7 @@ const (
 )
 
 // pt is a point on the ground: x and z.
-type pt [2]float64
+type pt = footing.Point
 
 // outline gives the border of the shape, its corners in turn,
 // anticlockwise seen with +X to the right and +Z up. A circle is a
@@ -361,4 +364,21 @@ func offset(o []pt, d float64) []pt {
 		out[i] = pt{o[i][0] + m[0]*k, o[i][1] + m[1]*k}
 	}
 	return out
+}
+
+// Bounds gives the corners of the ground the shape and its edge need, x
+// and z.
+func (s *Shape) Bounds() (lo, hi [2]float64) {
+	const more = EmberOut + PaleFlash + DarkWidth
+	at := pt{float64(s.At[0]), float64(s.At[2])}
+	if s.Form != Rect {
+		r := float64(s.Radius) + 2*more
+		return pt{at[0] - r, at[1] - r}, pt{at[0] + r, at[1] + r}
+	}
+	lo, hi = at, at
+	for _, p := range s.rect(0, float64(s.Length)) {
+		lo = pt{math.Min(lo[0], p[0]-2*more), math.Min(lo[1], p[1]-2*more)}
+		hi = pt{math.Max(hi[0], p[0]+2*more), math.Max(hi[1], p[1]+2*more)}
+	}
+	return lo, hi
 }

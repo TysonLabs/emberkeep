@@ -60,6 +60,7 @@ func remeshPerFrame() int {
 // queue notes chunks to mesh again from the world. A chunk already
 // waiting keeps its place.
 func (s *scene) queue(chunks [][3]int) {
+	landChanged(chunks)
 	// The world has changed in these chunks: the cells of detail at the
 	// change fall to plain at once, and the others whose light may be
 	// old are made again (docs/detail.md, "Edits").

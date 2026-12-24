@@ -873,6 +873,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	// the cells at the edit fall to plain at once (docs/detail.md,
 	// "Edits").
 	began := time.Now()
+	landChanged(chunks)
 	s.detail.changedIn(chunks, s.slice)
 	fresh := s.detail.fresh(chunks)
 	if s.pops != nil {

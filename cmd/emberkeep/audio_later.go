@@ -7,8 +7,10 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // The sounds of the weapons after the first four (docs/audio.md, "A later
@@ -454,7 +456,7 @@ func (d *director) laterStruck(g *game, e proto.Hurt, t *seen, now float64) stri
 		}
 	case proto.CauseSpot:
 		for _, s := range g.spots {
-			if s.Who == e.By && !s.Heal && d.laterHurts(s.Family, s.Skill) && now >= s.From-shotHitWindow && now <= s.Until+shotHitWindow && spotCouldHit(s, t) {
+			if s.Who == e.By && !s.Heal && d.laterHurts(s.Family, s.Skill) && now >= s.From-shotHitWindow && now <= s.Until+shotHitWindow && spotCouldHit(g.valley, s, t) {
 				return laterStem(s.Family, s.Skill)
 			}
 		}
@@ -469,7 +471,7 @@ func (d *director) laterStruck(g *game, e proto.Hurt, t *seen, now float64) stri
 // spotCouldHit says whether a spot covers a thing. A keeper can have a
 // projectile and more than one lasting ground effect in the world together;
 // the Hurt's cause and the ground it covers distinguish their sounds.
-func spotCouldHit(s proto.Spot, t *seen) bool {
+func spotCouldHit(w *world.World, s proto.Spot, t *seen) bool {
 	form := s.Form
 	if s.Length > 0 {
 		form = combat.Strip
@@ -479,7 +481,7 @@ func spotCouldHit(s proto.Spot, t *seen) bool {
 		Facing: s.Yaw, Arc: s.Arc, Inner: s.Inner,
 		B: [2]float64{s.Points[0][0], s.Points[0][2]}, C: [2]float64{s.Points[1][0], s.Points[1][2]},
 	}
-	return a.Inside(t.pos, spotMargin)
+	return footing.Inside(w, a, t.pos, spotMargin)
 }
 
 // laterLaid gives how a thing that a later weapon raised is heard, if it says

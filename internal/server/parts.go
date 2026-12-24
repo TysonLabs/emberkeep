@@ -245,7 +245,7 @@ func (s *Server) strikeArea(p *player, area combat.Area, harm int, at float64, c
 	var beaten, left []*thing
 	for _, t := range s.things {
 		switch {
-		case !s.mayHurt(p, t, at) || !area.Inside(t.pos, t.girth):
+		case !s.mayHurt(p, t, at) || !s.inside(t.in, area, t.pos, t.girth):
 		case harm > 0 && s.hurtBy(p, t, harm, at, cause):
 			beaten = append(beaten, t)
 		default:
@@ -337,7 +337,7 @@ func (s *Server) endSpot(g *spot) {
 		look.Heal = true
 		s.tellSpot(g.in, g.by, look)
 		for _, o := range s.players {
-			if o.here && o.in == g.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
+			if o.here && o.in == g.in && !o.down && s.inside(o.in, area, o.pos, physics.HalfWidth) {
 				s.mend(o, g.by, e.Heal)
 			}
 		}
@@ -390,7 +390,7 @@ func (s *Server) moveWave(v *sweep) bool {
 	v.front = front
 	var beaten []*thing
 	for _, t := range s.things {
-		if t.in != v.in || v.hit[t] || !s.mayHurt(v.by, t, s.now) || !area.Inside(t.pos, t.girth) {
+		if t.in != v.in || v.hit[t] || !s.mayHurt(v.by, t, s.now) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
 		v.hit[t] = true

@@ -401,10 +401,9 @@ func drawPartSpot(s spotLook) bool {
 			p[1] += spotLift
 			c[i] = v3(p)
 		}
-		rl.DrawTriangle3D(c[0], c[1], c[2], fill)
-		rl.DrawTriangle3D(c[0], c[2], c[1], fill)
+		tri(c[0], c[1], c[2], fill)
 		for i := range c {
-			rl.DrawCylinderEx(c[i], c[(i+1)%3], 0.07, 0.07, 4, edge) // its reach: whole, a friend's too
+			bar(c[i], c[(i+1)%3], 0.07, 0.07, 4, edge) // its reach: whole, a friend's too
 			orb(c[i], 0.16, 6, 8, partCream)
 		}
 	default:
@@ -494,7 +493,7 @@ func drawParry(s spotLook) {
 	for i := range sides {
 		quad(p(i, spotLift), p(i+1, spotLift), p(i+1, parryHigh), p(i, parryHigh), faint(partCream, 46))
 		rod(p(i, parryHigh), p(i+1, parryHigh), 0.05, 0.05, 4, friendGold)
-		rl.DrawCylinderEx(p(i, spotLift), p(i+1, spotLift), 0.05, 0.05, 4, friendGold)
+		bar(p(i, spotLift), p(i+1, spotLift), 0.05, 0.05, 4, friendGold)
 		if i%4 == 0 || i == sides-1 {
 			rod(p(i, spotLift), p(i, parryHigh), 0.03, 0.03, 4, faint(friendGold, 170))
 		}

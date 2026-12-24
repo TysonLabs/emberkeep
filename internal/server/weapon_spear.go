@@ -104,7 +104,7 @@ func (s *Server) spearStare(p *player, b blow) bool {
 	along := func(t *thing) float64 { return (t.pos[0]-b.from[0])*cos + (t.pos[2]-b.from[2])*sin }
 	var near *thing
 	for _, t := range s.things {
-		if t.brain != nil && s.mayHurt(p, t, b.lands) && area.Inside(t.pos, t.girth) && (near == nil || along(t) < along(near)) {
+		if t.brain != nil && s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) && (near == nil || along(t) < along(near)) {
 			near = t
 		}
 	}
@@ -137,7 +137,7 @@ func (s *Server) spearFace(p *player, r proto.Strike, k *combat.Skill) *combat.S
 	}
 	area := spearLine(p.pos, r.Yaw, s.spearClear(p, r.Yaw, k.Move.Blocks), k.Across())
 	for _, t := range s.things {
-		if s.mayHurt(p, t, s.now) && area.Inside(t.pos, t.girth) {
+		if s.mayHurt(p, t, s.now) && s.inside(t.in, area, t.pos, t.girth) {
 			s.stop(t, p, v.Seconds, s.now)
 		}
 	}
@@ -270,7 +270,7 @@ func (s *Server) spearFence(p *player, b blow) bool {
 		area.At[2] += sin * r.Ahead
 	}
 	for _, t := range s.things { // the fence itself takes its harm now
-		if t.in == p.in && area.Inside(t.pos, t.girth) {
+		if t.in == p.in && s.inside(t.in, area, t.pos, t.girth) {
 			f.bounced[t] = b.lands
 		}
 	}
@@ -296,7 +296,7 @@ func (s *Server) spearFences() {
 				continue
 			}
 			for _, o := range s.parts.solids {
-				if o.by != f.by || o.from != f.from || o.said.Skill != f.n || o.said.Type != progress.Spear || !o.area.Inside(t.pos, t.girth+spearNear) {
+				if o.by != f.by || o.from != f.from || o.said.Skill != f.n || o.said.Type != progress.Spear || !s.inside(t.in, o.area, t.pos, t.girth+spearNear) {
 					continue
 				}
 				f.bounced[t] = s.now

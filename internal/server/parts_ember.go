@@ -194,7 +194,7 @@ func (s *Server) rollBall(b *ball) bool {
 		when := b.start + b.was/r.Speed
 		area := combat.Area{Form: combat.Circle, At: centre, Radius: r.Wide(b.was/r.Blocks) / 2}
 		for _, t := range s.things {
-			if t.in != b.in || slices.Contains(b.hit, t) || !s.mayHurt(f.by, t, when) || !area.Inside(t.pos, t.girth) {
+			if t.in != b.in || slices.Contains(b.hit, t) || !s.mayHurt(f.by, t, when) || !s.inside(t.in, area, t.pos, t.girth) {
 				continue
 			}
 			b.hit = append(b.hit, t)
@@ -231,6 +231,7 @@ func (s *Server) rollBall(b *ball) bool {
 	}
 	if over {
 		f.pos = [3]float64{b.at[0] + b.dir[0]*b.far, b.at[1] + shotRise, b.at[2] + b.dir[2]*b.far}
+		f.on = nil // it has rolled away from what it hit
 		s.blast(f, b.start+b.far/r.Speed, b.hit)
 	}
 	return !over
@@ -313,7 +314,7 @@ func (s *Server) passOn(g *spot) {
 	}
 	reach := combat.Area{Form: combat.Circle, At: g.at, Radius: d.Reach}
 	hurt := func(o *player) bool {
-		return o.here && o.in == g.in && !o.down && o.health < o.most() && reach.Inside(o.pos, physics.HalfWidth)
+		return o.here && o.in == g.in && !o.down && o.health < o.most() && s.inside(o.in, reach, o.pos, physics.HalfWidth)
 	}
 	var to *player
 	share := func(o *player) float64 { return float64(o.health) / float64(o.most()) }
@@ -361,12 +362,12 @@ func (s *Server) holdEmber(o *ember) bool {
 		return false // the games know when
 	}
 	near := combat.Area{Form: combat.Circle, At: o.said.Pos, Radius: o.def.Reach}
-	if !near.Inside(o.by.pos, 0) || o.by.in != o.in {
+	if !s.inside(o.by.in, near, o.by.pos, 0) || o.by.in != o.in {
 		o.apart = true
 	}
 	var to *player
 	for _, p := range s.players {
-		if p.here && p.in == o.in && !p.down && 2*(p.most()-p.health) >= o.def.Heal && near.Inside(p.pos, 0) && (p != o.by || o.apart) &&
+		if p.here && p.in == o.in && !p.down && 2*(p.most()-p.health) >= o.def.Heal && s.inside(p.in, near, p.pos, 0) && (p != o.by || o.apart) &&
 			(to == nil || flat(p.pos, o.said.Pos) < flat(to.pos, o.said.Pos)) {
 			to = p
 		}
@@ -402,7 +403,7 @@ func (s *Server) wardUsed(p *player, at float64) {
 	area := combat.Area{Form: combat.Circle, At: p.pos, Radius: k.def.Pop.Radius}
 	s.showArea(p.in, k.by, k.family, k.n, k.look, area, at, at+popShown)
 	for _, t := range s.things {
-		if s.mayHurt(p, t, at) && area.Inside(t.pos, t.girth) {
+		if s.mayHurt(p, t, at) && s.inside(t.in, area, t.pos, t.girth) {
 			s.shove(t, p.pos, k.def.Pop.Knock)
 		}
 	}

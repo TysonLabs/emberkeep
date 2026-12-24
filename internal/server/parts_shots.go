@@ -397,7 +397,7 @@ func (s *Server) meetsLob(t *thing, pos [3]float64, at float64, throwing bool) (
 		if g.in != t.in || at < g.from || at > g.until {
 			continue
 		}
-		if throwing && sp.NoThrow && g.area().Inside(t.pos, t.girth) {
+		if throwing && sp.NoThrow && s.inside(t.in, g.area(), t.pos, t.girth) {
 			return catcher{by: g.by, shots: drops}, true
 		}
 		if sp.Shots != nil && g.area().Inside(pos, 0) {
@@ -451,7 +451,7 @@ func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) 
 		s.giveUp(t, at, b.recoverAt()+b.cooldown(b.attack))
 	} else {
 		// A keeper it would have hit did not dodge it.
-		b.in = keepIf(b.in, func(p *player) bool { return !area.Inside(p.pos, physics.HalfWidth) })
+		b.in = keepIf(b.in, func(p *player) bool { return !s.inside(p.in, *area, p.pos, physics.HalfWidth) })
 		area.Form = noGround
 	}
 	switch c.shots.Does {

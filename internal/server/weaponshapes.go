@@ -337,7 +337,7 @@ func (s *Server) spotTouches(g *spot, at float64) {
 	}
 	area := g.area()
 	for _, t := range slices.Clone(s.things) {
-		if t.brain == nil || g.touched[t] || !s.mayHurt(g.by, t, at) || !area.Inside(t.pos, t.girth) {
+		if t.brain == nil || g.touched[t] || !s.mayHurt(g.by, t, at) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
 		if g.touched == nil {
@@ -439,7 +439,7 @@ func (s *Server) walkSolids() {
 		}
 		var fresh, all []*thing
 		for _, t := range s.things {
-			if t.in == o.in && !t.steady() && s.mayHurt(w.by, t, s.now) && o.area.Inside(t.pos, t.girth) {
+			if t.in == o.in && !t.steady() && s.mayHurt(w.by, t, s.now) && s.inside(t.in, o.area, t.pos, t.girth) {
 				all = append(all, t)
 				if !w.pushed[t] {
 					w.pushed[t] = true

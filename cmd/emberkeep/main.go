@@ -418,6 +418,7 @@ type game struct {
 	player physics.Player
 	vitals vitals         // the player's own health, as the HUD shows it
 	impact impact.Felt    // the hit-stop and shake of the player's own hits
+	laid   shapeGrounds   // the ground under each shape that shows (#506, onground.go)
 	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
 	regrow carving.Regrow // the carved ground growing back (#203)
 	drawn  look           // the look the world is drawn in
@@ -788,6 +789,7 @@ func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 		g.cam.Look(0, float32(startPitch*math.Pi/180))
 	}
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.thrown.Lay = g.layRound
 	g.thrown.Surface = g.surface // a slam's crack ring lies in its crater
 	return g
 }
@@ -2450,7 +2452,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
-		sc.telegraphs, sc.telegraphNow = append(g.telegraphs(now), g.questDangers()...), now
+		sc.telegraphs, sc.telegraphNow = g.warned(append(g.telegraphs(now), g.questDangers()...)), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now

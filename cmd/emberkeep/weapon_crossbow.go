@@ -430,7 +430,7 @@ func drawPegged(s spotLook) {
 	solidThings(func() {
 		for i := range 4 {
 			beam(corner(i, spotLift+0.05), corner(i+1, spotLift+0.05), 0.09, friendGold)
-			rl.DrawCubeV(corner(i, 0.2), rl.NewVector3(0.4, 0.4, 0.4), partCream)
+			rl.DrawCubeV(standsLow(corner(i, 0.2)), rl.NewVector3(0.4, 0.4, 0.4), partCream)
 		}
 	})
 }
