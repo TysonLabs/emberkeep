@@ -1,0 +1,197 @@
+{
+  "$schema_version": 1,
+  "note": "How the things of quests 12 to 17 look (#467, docs/quests.md): names of data/pieces or models/props, at voxels from the thing's own place, 16 to a block. docs/quests/props.md has them all.",
+  "models": {
+    "cold_brazier": {
+      "word": "Light",
+      "here": [
+        {"piece": "weeds_brazier_cold"}
+      ],
+      "done": [
+        {"piece": "weeds_brazier_lit"},
+        {"piece": "weeds_brazier_flames", "at": [0, 40, 0]}
+      ]
+    },
+    "front_door": {"word": "Knock on", "here": [{"piece": "quest_door_pointed"}]},
+    "portrait": {
+      "scenery": true,
+      "here": [
+        {"piece": "quest_portrait_aunt_ahead", "until": "pictures", "spot": 1, "turn": 2},
+        {"piece": "quest_portrait_aunt_left", "nth": 1, "until": "wrong_stair", "spot": 1, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_aunt_left", "nth": 2, "until": "wrong_stair", "spot": 1, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_aunt_left", "nth": 3, "until": "wrong_stair", "spot": 1, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_aunt_ahead", "spot": 1, "turn": 2, "from": "wrong_stair"},
+        {"piece": "quest_portrait_sailor_ahead", "until": "pictures", "spot": 2, "turn": 2},
+        {"piece": "quest_portrait_sailor_left", "nth": 1, "until": "wrong_stair", "spot": 2, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_sailor_left", "nth": 2, "until": "wrong_stair", "spot": 2, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_sailor_right", "nth": 3, "until": "wrong_stair", "spot": 2, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_sailor_ahead", "spot": 2, "turn": 2, "from": "wrong_stair"},
+        {"piece": "quest_portrait_baker_ahead", "until": "pictures", "spot": 3, "turn": 2},
+        {"piece": "quest_portrait_baker_ahead", "nth": 1, "until": "wrong_stair", "spot": 3, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_baker_left", "nth": 2, "until": "wrong_stair", "spot": 3, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_baker_right", "nth": 3, "until": "wrong_stair", "spot": 3, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_baker_ahead", "spot": 3, "turn": 2, "from": "wrong_stair"},
+        {"piece": "quest_portrait_uncle_ahead", "until": "pictures", "spot": 4, "turn": 2},
+        {"piece": "quest_portrait_uncle_right", "nth": 1, "until": "wrong_stair", "spot": 4, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_uncle_left", "nth": 2, "until": "wrong_stair", "spot": 4, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_uncle_right", "nth": 3, "until": "wrong_stair", "spot": 4, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_uncle_ahead", "spot": 4, "turn": 2, "from": "wrong_stair"},
+        {"piece": "quest_portrait_cat_ahead", "until": "pictures", "spot": 5, "turn": 2},
+        {"piece": "quest_portrait_cat_right", "nth": 1, "until": "wrong_stair", "spot": 5, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_cat_right", "nth": 2, "until": "wrong_stair", "spot": 5, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_cat_right", "nth": 3, "until": "wrong_stair", "spot": 5, "turn": 2, "from": "pictures"},
+        {"piece": "quest_portrait_cat_ahead", "spot": 5, "turn": 2, "from": "wrong_stair"}
+      ]
+    },
+    "picture_door": {
+      "word": "Go through",
+      "here": [
+        {"piece": "quest_door_round", "spot": 1, "turn": 2},
+        {"piece": "quest_door_square", "spot": 2, "turn": 2},
+        {"piece": "quest_door_pointed", "spot": 3, "turn": 2}
+      ]
+    },
+    "odd_book": {
+      "word": "Pull",
+      "here": [
+        {"piece": "quest_bookcase", "turn": 2},
+        {"piece": "quest_book_not_a_door", "at": [0, 24, -20], "turn": 2}
+      ],
+      "done": [
+        {"piece": "quest_bookcase", "turn": 2}
+      ]
+    },
+    "door_lever": {
+      "word": "Pull",
+      "here": [
+        {"piece": "quest_lever_round_up", "spot": 1, "turn": 2},
+        {"piece": "quest_lever_square_up", "spot": 2, "turn": 2},
+        {"piece": "quest_lever_pointed_up", "spot": 3, "turn": 2}
+      ],
+      "done": [
+        {"piece": "quest_lever_round_down", "spot": 1, "turn": 2},
+        {"piece": "quest_lever_square_down", "spot": 2, "turn": 2},
+        {"piece": "quest_lever_pointed_down", "spot": 3, "turn": 2}
+      ]
+    },
+    "lampshade": {"scenery": true, "here": [{"piece": "quest_lampshade", "until": "boo"}, {"piece": "quest_lampshade_peek", "from": "boo"}]},
+    "wardrobe": {"word": "Open", "here": [{"piece": "quest_wardrobe_shut", "turn": 2}], "done": [{"piece": "quest_wardrobe_open", "turn": 2}]},
+    "teapot": {"scenery": true, "here": [{"piece": "quest_table_three"}, {"piece": "quest_teapot", "at": [0, 30, 0]}]},
+    "rent_jar": {"scenery": true, "here": [{"piece": "quest_coin_jar"}]},
+    "carrot": {
+      "here": [
+        {"piece": "quest_carrot_stand"},
+        {"piece": "quest_carrot_run_a", "when": "moves", "frames": ["quest_carrot_run_b"]}
+      ],
+      "done": [
+        {"piece": "quest_carrot_towel"}
+      ]
+    },
+    "onion": {
+      "here": [
+        {"piece": "quest_onion_cry", "until": "pepper"},
+        {"piece": "quest_onion_happy", "from": "pepper"}
+      ],
+      "done": [
+        {"piece": "quest_onion_towel"}
+      ]
+    },
+    "pepper": {
+      "here": [
+        {"piece": "quest_pepper_run_a"},
+        {"piece": "quest_pepper_run_a", "when": "moves", "frames": ["quest_pepper_run_b"]},
+        {"piece": "quest_pepper_ahh", "when": "warns"},
+        {"piece": "quest_pepper_dizzy", "when": "dizzy"}
+      ],
+      "done": [
+        {"piece": "quest_pepper_towel"}
+      ]
+    },
+    "spoon_hook": {"scenery": true, "here": [{"piece": "quest_spoon_wall"}]},
+    "footprint": {"scenery": true, "here": [{"piece": "quest_footprint_left"}]},
+    "boot_door": {"word": "Knock on", "within": true, "here": []},
+    "giant_boot": {
+      "word": "Put on",
+      "here": [
+        {"piece": "quest_boot_house", "until": "hop_home"},
+        {"piece": "quest_boot_giant", "from": "hop_home"},
+        {"piece": "quest_boot_hop", "at": [0, 0, 12], "turn": 1, "when": "held"}
+      ],
+      "done": [
+        {"piece": "quest_boot_giant"}
+      ]
+    },
+    "new_house": {
+      "word": "Try",
+      "here": [
+        {"piece": "quest_house_helmet", "spot": 1},
+        {"piece": "quest_house_bucket", "spot": 2},
+        {"piece": "quest_house_teapot", "spot": 3}
+      ]
+    },
+    "small_one": {
+      "here": [
+        {"piece": "quest_sprout_small"}
+      ],
+      "done": [
+        {"piece": "quest_sprout_small", "at": [0, 0, 44]},
+        {"piece": "quest_sprout_father", "at": [-40, 0, 52]},
+        {"piece": "quest_sprout_mother", "at": [-18, 0, 56]},
+        {"piece": "quest_sprout_girl", "at": [22, 0, 54]},
+        {"piece": "quest_sprout_boy", "at": [38, 0, 50]},
+        {"piece": "quest_move_button", "at": [62, 0, 40]},
+        {"piece": "quest_move_thimble", "at": [78, 0, 24]}
+      ]
+    },
+    "brick_hole": {
+      "scenery": true,
+      "here": [
+        {"piece": "quest_parapet_hole", "turn": 2},
+        {"piece": "quest_wheelbarrow", "at": [-80, 0, -8]},
+        {"piece": "quest_tea_mug", "at": [24, 50, 0]},
+        {"piece": "quest_biscuit_plan", "at": [-22, 50, 0]}
+      ]
+    },
+    "brick_corner": {"here": [{"piece": "quest_brick_corner"}], "done": [{"piece": "quest_brick_corner", "at": [-52, 0, -4]}]},
+    "brick_t": {"here": [{"piece": "quest_brick_t"}], "done": [{"piece": "quest_brick_t", "at": [-52, 18, -4]}]},
+    "brick_zigzag": {"here": [{"piece": "quest_brick_zigzag"}], "done": [{"piece": "quest_brick_zigzag", "at": [-52, 36, -4]}]},
+    "brick_last": {"here": [{"piece": "quest_brick_last"}], "done": [{"piece": "quest_brick_last", "at": [0, 14, 0]}]},
+    "claw_print": {"word": "Look at", "here": [{"piece": "quest_claw_mark", "at": [56, 0, 0], "turn": 2}]},
+    "mason_pocket": {"word": "Look in", "here": [{"piece": "quest_mason_pocket", "turn": 2}]},
+    "mirror": {
+      "word": "Turn",
+      "here": [
+        {"piece": "quest_mirror_foot", "fixed": true},
+        {"piece": "quest_mirror_glass"},
+        {"piece": "quest_ray_lamp", "at": [-60, 0, 0], "spot": 1, "fixed": true, "ray": true}
+      ]
+    },
+    "keeper_star": {"here": [{"piece": "quest_star_dark", "times": 6, "turn": 2}], "done": [{"piece": "quest_star_lit", "times": 6, "turn": 2}]},
+    "spoon_star": {"here": [{"piece": "quest_star_dark", "times": 6, "turn": 2}], "done": [{"piece": "quest_star_lit", "times": 6, "turn": 2}]},
+    "dragon_star": {
+      "here": [
+        {"piece": "quest_star_dark", "times": 6, "turn": 2}
+      ],
+      "done": [
+        {"piece": "quest_star_lit", "times": 6, "turn": 2, "spot": 1},
+        {"piece": "quest_star_lit", "times": 6, "turn": 2, "spot": 2},
+        {"piece": "quest_star_lit", "times": 6, "turn": 2, "spot": 3},
+        {"piece": "quest_star_lit", "times": 6, "turn": 2, "spot": 4},
+        {"piece": "quest_star_warm", "times": 8, "turn": 2, "spot": 5}
+      ]
+    },
+    "telescope": {"word": "Look through", "here": [{"piece": "quest_telescope"}]},
+    "stone_lamp": {"word": "Light", "here": [{"piece": "quest_stone_lamp_dark"}], "done": [{"piece": "quest_stone_lamp_lit"}]},
+    "painted_star": {"scenery": true, "here": [{"piece": "quest_star_flagstone"}]},
+    "bread": {
+      "word": "Throw",
+      "here": [
+        {"piece": "quest_bread_bag"}
+      ],
+      "done": [
+        {"piece": "quest_bird_sit", "at": [-10, 0, 0]},
+        {"piece": "quest_bird_tiptoe", "at": [12, 0, 6]}
+      ]
+    }
+  }
+}

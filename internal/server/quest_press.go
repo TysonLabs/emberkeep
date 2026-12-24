@@ -85,11 +85,10 @@ func (s *Server) pressThing(p *player, v questView, r proto.PropAct, does string
 		return use()
 	}
 	n, from, until := s.ring(m, u.Beat)
-	early := max(0.35, min(0.6, u.Beat*0.35))
 	switch {
 	case s.now < from:
 		return true // a second press on the last ring
-	case s.now >= until-early, does == quest.DoesAnyBeat:
+	case s.now >= until-u.Early(), does == quest.DoesAnyBeat:
 		m.beat = n
 		return use()
 	}

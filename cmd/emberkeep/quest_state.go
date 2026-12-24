@@ -60,7 +60,9 @@ type questTold struct {
 
 	log   questLog
 	trail questTrail
-	age   float64 // seconds, for what moves by itself
+	age   float64    // seconds, for what moves by itself
+	keyed questKeyed // quest_keys.go
+	moved questMoved // quest_props_move.go
 }
 
 // questThing names one of a quest's things.
@@ -276,7 +278,8 @@ func (g *game) questNote(e proto.QuestNote) {
 	case proto.NoteQuestRefused:
 		g.say("Not yet. Follow the gold mark!")
 	case proto.NoteQuestAgain:
-		g.say("Almost! Try again.")
+		q.moved.shake(questThing{e.Quest, e.Prop, e.Spot}, q.age)
+		g.say(g.againWords(e))
 	case proto.NoteQuestJoined:
 		toast(who+" is on this quest too!", name)
 	case proto.NoteQuestNudge, proto.NoteQuestShow:
@@ -314,6 +317,7 @@ func (g *game) passQuests(dt float64) {
 	}
 	g.passTalk(dt)
 	g.passTrail(dt)
+	g.passThings(dt)
 	// Keep the quest run through the short getting-up animation, then leave
 	// no run behind after its last fallen keeper is standing.
 	if f := q.fight; f != nil && !f.downed && len(f.fallen) == 0 &&
@@ -408,7 +412,8 @@ type questHere struct {
 
 // questHere gives what the player may do for a quest where they stand: take
 // or use a thing of the step, or talk to the one it wants, or to one who has
-// a quest to give. What is carried needs no key: near its place it is there.
+// a quest to give. What is carried needs no key, near
+// its place it is there, unless it must be turned to fit.
 func (g *game) questHere() (questHere, bool) {
 	q := &g.quests
 	if g.busy() || g.flying || g.inMenu() {
@@ -424,10 +429,15 @@ func (g *game) questHere() (questHere, bool) {
 	}
 	o, on := g.objective()
 	if on {
+		if h, ok := g.turnOffer(o); ok {
+			return h, true // quest_keys.go
+		}
 		for _, t := range q.props {
-			prop, ok := o.quest.Prop(t.Prop)
-			if act, word := stepAct(o.step, t.Prop); ok && t.Quest == o.quest.ID && t.State == proto.PropHere && act != 0 {
-				offer(t.Pos, questThingReach, word+" "+prop.Name, proto.PropAct{Act: act, Quest: t.Quest, Prop: t.Prop, Spot: t.Spot, At: p})
+			if t.Quest != o.quest.ID {
+				continue
+			}
+			if act, words := g.propOffer(o, t); act.Act != 0 {
+				offer(t.Pos, questThingReach, words, act)
 			}
 		}
 		if !math.IsInf(best, 1) {
@@ -492,6 +502,9 @@ func (g *game) gives(who string) *quest.Quest {
 // whether there was anything.
 func (g *game) useQuest() bool {
 	h, ok := g.questHere()
+	if g.pressedQuest(h, ok) {
+		return true
+	}
 	if ok && (g.newHere() || g.oldFriend()) {
 		g.openWake(wakeWhich) // Pip shows the lessons (quest_first.go)
 		return true

@@ -181,6 +181,8 @@ type questShown struct {
 	bright bool // the answer is being shown
 	things []questThingShown
 	pieces []setPiece   // the things made of pieces (quest_props.go, #467)
+	bodies []questBody  // those that move or are large (quest_props_body.go)
+	rays   []questRay   // of the mirrors (quest_marks_ring.go)
 	wanted [][3]float64 // where of those the step wants something
 	hall   []hallSpot
 }
@@ -246,6 +248,8 @@ func trailPoints(way []pathSpot, at int) [][3]float64 {
 // Call it inside the 3D view.
 func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	s.quest.pieces.draw(w.pieces)
+	s.quest.bodies.draw(s.quest.pieces, w.bodies, w.t)
+	s.drawQuestRays(w.rays)
 	if len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted) == 0 {
 		return
 	}
@@ -529,6 +533,7 @@ func (s *scene) drawObjective(g *game) {
 		k.Label(r.X+r.W-14-k.Measure(words, ui.Heading, ui.Strong), r.Y+(r.H-20)/2, words, ui.Heading, ui.Strong, c)
 	}
 	s.drawCarried(g, r) // quest_hand.go
+	s.drawStepPicture(g)
 }
 
 // questWords gives an objective's words in lines.
@@ -563,7 +568,11 @@ func (g *game) questLineRoom(k *ui.Kit) float32 {
 	if !ok || !g.questLineShown() {
 		return 0
 	}
-	return g.questLineAt(k, o).H + 8
+	room := g.questLineAt(k, o).H + 8
+	if r, _, ok := g.stepPictureAt(k); ok {
+		room += r.H + 8
+	}
+	return room
 }
 
 // tickGrown gives how much of the tick is drawn, from 0 to 1.

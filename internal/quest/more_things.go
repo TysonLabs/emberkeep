@@ -151,3 +151,25 @@ func (p Place) same(o Place) bool {
 	at := p.At == o.At || p.At != nil && o.At != nil && *p.At == *o.At
 	return at && p.In == o.In && p.ID == o.ID && p.Near == o.Near
 }
+
+// Early is how long before a ring closes a press counts already, in seconds:
+// the ring looks different then.
+func (u *Use) Early() float64 { return max(0.35, min(0.6, u.Beat*0.35)) }
+
+// Mistaken says whether a prop is one that another thing of a match goes to,
+// and not the one named: a keeper may try, and hears that it is not there.
+func (q *Quest) Mistaken(s *Step, carried, prop string) bool {
+	pr, ok := q.Prop(prop)
+	if !ok || s.Match == nil || s.pair(carried) < 0 || s.pair(prop) >= 0 {
+		return false
+	}
+	own := s.Match.Pairs[s.pair(carried)].To
+	for _, sp := range pr.Spots {
+		for _, m := range s.Match.Pairs {
+			if sp.Place.same(m.To) && !m.To.same(own) {
+				return true
+			}
+		}
+	}
+	return false
+}

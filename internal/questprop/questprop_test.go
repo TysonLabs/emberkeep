@@ -23,11 +23,11 @@ func TestTheModelsAreWhole(t *testing.T) {
 		t.Fatal(err)
 	}
 	used := map[string]bool{}
-	for _, q := range quest.Built().Quests {
+	for _, q := range quest.Written().Quests {
 		for _, p := range q.Props {
 			m := models[p.Model]
 			if m == nil {
-				if q.Chapter == "lessons" {
+				if p.Keep == "" { // the Keep draws its own things
 					t.Errorf("%s: the %s has no model %q", q.ID, p.ID, p.Model)
 				}
 				continue
@@ -44,8 +44,10 @@ func TestTheModelsAreWhole(t *testing.T) {
 			}
 			// Nothing is missing at any step.
 			for n := range q.Steps {
-				if all, ok := models.Parts(q, p.Model, 1, false, n); !ok || len(all) == 0 {
-					t.Errorf("%s: at step %d there is nothing of the %s", q.ID, n+1, p.ID)
+				for spot := range p.Spots {
+					if all, ok := models.Looks(q, p.Model, Now{Spot: spot + 1, Step: n, Nth: 1}); !ok || len(all) == 0 && !m.Within {
+						t.Errorf("%s: at step %d there is nothing of the %s, spot %d", q.ID, n+1, p.ID, spot+1)
+					}
 				}
 			}
 		}
@@ -55,8 +57,10 @@ func TestTheModelsAreWhole(t *testing.T) {
 			t.Errorf("no quest has a thing of the model %q", id)
 		}
 		for _, part := range slices.Concat(m.Here, m.Done) {
-			if lib.Piece(part.Piece) == nil {
-				t.Errorf("%s: there is no piece %q", id, part.Piece)
+			for _, name := range part.Names() {
+				if lib.Piece(name) == nil && !IsShape(name) {
+					t.Errorf("%s: there is no piece and no model %q", id, name)
+				}
 			}
 		}
 	}

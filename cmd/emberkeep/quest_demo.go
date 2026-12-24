@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -133,6 +133,9 @@ func showQuests(g *game, what string) bool {
 func showQuestScreen(g *game, what string) error {
 	if !slices.Contains(questScreens, what) {
 		return fmt.Errorf("-quest-screen %q: the screens are %s", what, strings.Join(questScreens, ", "))
+	}
+	if showStepScreen(g, what) {
+		return nil // quest_demo_steps.go
 	}
 	q := &g.quests
 	p := g.player.Pos
