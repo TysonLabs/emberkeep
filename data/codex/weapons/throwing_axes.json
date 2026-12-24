@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "throwing_axes",
+      "name": "Throwing Axes",
+      "icon": "target",
+      "chips": [
+        "Ranged",
+        "Weapon"
+      ],
+      "summary": "Two square cleavers. The Cook has stopped asking for them.",
+      "body": "Throw a cleaver and it sticks where it lands. Step aside, whistle, and it flies home through the enemies! Later the pans join in. Then the lids. Then the sink.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Ranged"
+        },
+        {
+          "label": "Best at",
+          "value": "Hitting on the way back"
+        },
+        {
+          "label": "Toss",
+          "value": "10 harm"
+        },
+        {
+          "label": "Out at once",
+          "value": "4 cleavers"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "throwing_axes"
+      },
+      "locked_hint": "Something is missing from the kitchen. Two somethings.",
+      "locked_chips": [
+        "Ranged"
+      ],
+      "order": 21
+    }
+  ]
+}

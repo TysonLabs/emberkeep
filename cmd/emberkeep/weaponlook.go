@@ -51,6 +51,9 @@ type weaponLook struct {
 	// hears takes each event of the server first, and says whether nothing
 	// else is to have it.
 	hears func(g *game, e proto.Event) bool
+	// steps moves the player's own body as a blow of it begins, for a skill
+	// whose own part does (g.stepping).
+	steps func(g *game, s *combat.Skill)
 	// show stages a skill for a picture (-skill-fx), and says whether it
 	// did: by default the clip plays to its hit and the shapes of the
 	// skill's data are shown (showLater).
@@ -157,6 +160,13 @@ func weaponSwings(f progress.Type, a *pose.Animator) bool {
 		}
 	}
 	return slices.Contains(l.swings, act.Name)
+}
+
+// weaponSteps lets the weapon in hand move the player as a blow begins.
+func (g *game) weaponSteps(s *combat.Skill) {
+	if l := lookAt(g.inHand()); l != nil && l.steps != nil {
+		l.steps(g, s)
+	}
 }
 
 // weaponHears lets the later weapons take an event.

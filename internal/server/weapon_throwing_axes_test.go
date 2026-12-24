@@ -181,9 +181,19 @@ func TestATeaTraySendsShotsBack(t *testing.T) {
 	}
 	thrower := r.other(0, -6, 0)
 	r.putFoe(5, 0)
+	r.Events(r.ann.number)
 	r.use(cleaverSide, [3]float64{})
 	if len(r.parts.parries) != 0 {
 		t.Error("the tray is up while the slide goes on")
+	}
+	var under []proto.Spot
+	for _, e := range r.Events(r.ann.number) {
+		if s, ok := e.(proto.Spot); ok && s.Follow > 0 && s.Patch {
+			under = append(under, s)
+		}
+	}
+	if len(under) != 1 || under[0].Radius >= combat.TrayReach || !(under[0].Until > under[0].From) {
+		t.Errorf("under the feet the games are told of %+v, want one small tray", under)
 	}
 	pass(r.Server, 0.25)
 	if len(r.parts.parries) != 1 {

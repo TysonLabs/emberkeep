@@ -304,6 +304,10 @@ func (s *Server) cleaversLie() {
 	}
 }
 
+// traySurf is how wide a tray under a keeper's feet is told, in blocks: only
+// a look, and narrower than one that is held up.
+const traySurf = 0.8
+
 // cleaverSlide is what a slide leaves: a tray held up at its end, or the
 // cleavers dropped along it in place of the throw.
 func (s *Server) cleaverSlide(p *player, b blow) bool {
@@ -311,6 +315,11 @@ func (s *Server) cleaverSlide(p *player, b blow) bool {
 	if c.Tray > 0 {
 		up := b
 		up.lands += max(0, c.Seconds-b.skill.Act.HitTime())
+		if up.lands > b.lands { // the games show the tray under the feet until then
+			e := areaSpot(p, b.family, b.n, twistLook(b.skill), combat.Area{Form: combat.Circle, At: p.pos, Radius: traySurf}, b.lands, up.lands)
+			e.Follow = p.number
+			s.tellSpot(p.in, p, e)
+		}
 		s.axeLater(p, up.lands, func() {
 			s.putParry(p, up, &combat.Parry{Shots: combat.Shots{Does: combat.ShotTurn, Harm: c.TrayHarm}, Arc: combat.TrayArc, Radius: combat.TrayReach, Seconds: c.Tray})
 		})
