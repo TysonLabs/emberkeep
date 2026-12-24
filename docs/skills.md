@@ -451,6 +451,74 @@ A weapon of weapons.json may have `twists`, one pair for each of
   Walking Ring, Late Bloom, Giggle Smoke and Pea Soup. Their numbers are a
   start: balance, their looks and the other seventeen are #481's and #482's.
 
+## Mixes (#484)
+
+Put your skill through a friend's (or your own) and something new comes of
+it. The design is [Mixes](storyboards/mixes.md); the ten mixes of the four
+starter weapons are built. Nothing in the game needs one.
+
+`data/weapons/mixes.json` holds them and `internal/combat/mixes.go` reads
+and checks them. A mix has an `id` (its Codex entry's too), a `name`, a
+`line`, a `first` that lies on the ground, a `second` that goes through it
+(each a `weapon` and its `skills`; `basic` is the basic attack), and one
+thing it does:
+
+| Field | What the mix does | Uses the first up |
+|---|---|---|
+| `burn` | The shot leaves a small burn too, one at a time on a creature | No, and both are free to mix again |
+| `mend` | Each shot with a hurt friend ahead turns: it harms no one and mends that friend | No, but the first mixes once |
+| `follow` | What was left goes along with the shot | Yes |
+| `burst` | What was left, in a wider circle; `toss_blocks` throws up, `more` adds a share (at most 0.25) as the second keeper's | Yes |
+| `wave` | What was left travels out as a ring; `drowsy` slows whom it passes | Yes |
+| `roll` | What was left rolls down its strip and `past_blocks` on | Yes |
+| `ward_waits` | A ward given on it runs only from when its keeper leaves it, or it ends | No |
+| `wider` with `within_s` | A dash so soon after the first is so many times as wide | The first leaves nothing |
+
+The reader refuses a file in which a mix does two things, heals with a
+skill that harms or the other way round (rule 9), adds more than a quarter,
+is smaller than the ground it is given on, or has the same two skills as
+another. **A weapon that is planned and not built** (progress's types) may
+stand in the file: its mix is checked as far as it can be, and is part of
+the game once its weapon is. A result none of these fields gives needs new
+code.
+
+The server decides (`internal/server/mixes.go`):
+
+- A skill meets a spot when its shape touches the spot's ground
+  (`Area.Meets`) at the moment it hits; a shot, when it flies over it. A
+  spot that was over by that moment does not mix; one that ends in the same
+  Tick does.
+- One spot mixes once and one cast mixes once, the oldest spot first. The
+  `burn` mix counts for neither.
+- Using a spot up gives what was left in it at once: the ticks to come and
+  its end, to every enemy on its ground. The new shape gives the same, once,
+  to the others it reaches. It is the first keeper's harm. An enemy that
+  stands still takes the same with a mix as without.
+- The second skill does all it does anyway, but for a shot that carries a
+  mend.
+- With a Twist a skill is still that skill, in the shape the Twist gives it.
+
+A game is told `Mixed` (which mix, by whom, with whose, where), `SpotEnded`
+with `SpotUsed`, and a `Spot` or `Shot` whose `Mix` is the mix's id. A Shot
+that goes on as a mix's comes again with the same ID. `CodexNote` comes the
+first time to both keepers: only then does the name show
+(the Codex's banner, [The Codex](codex.md)). The skills of a mix stand in
+`data/codex/mixes.json` too, and a test of `internal/hints` holds the two
+files together. No count is kept.
+At most two mixes are drawn in full at once; more are their plain shapes.
+
+**The straw keepers** stand in the training grounds, one for each first
+skill that lies on the ground (`internal/server/straw.go`). Tab beside one
+("Ask for Burning Ground") sends `Touch`, and it does its skill in front of
+itself, as the asker's, so that one player can find every mix. An arrow
+takes one for a hurt friend. They stand aside in a Sparring run.
+
+To see them: `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+`mix-` and the id with dashes (`mix-fire-whirl`), or `mix-straws`.
+
+**Still open:** the mixes have no sound of their own; Warm Blanket shows only
+the flash that every mix has.
+
 ## weapons.json version 2
 
 **Built (S1).**

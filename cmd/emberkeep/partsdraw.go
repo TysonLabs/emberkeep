@@ -28,8 +28,9 @@ type partsLook struct {
 	keepers []keeperLook
 	minds   []mindLook
 	puffs   []puffLook
-	right   [3]float64 // the camera's right hand, for what faces it
-	now     float64    // the server time, or 0 to hold still (reduced motion)
+	straws  []proto.Laid // #484
+	right   [3]float64   // the camera's right hand, for what faces it
+	now     float64      // the server time, or 0 to hold still (reduced motion)
 }
 
 type laidLook struct {
@@ -74,6 +75,7 @@ func (g *game) partsAt(now float64) partsLook {
 	if g.settings.ReducedMotion {
 		out.now = 0
 	}
+	out.straws = g.strawsAt()
 	for _, l := range g.parts.laid {
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
 			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, up: up, ending: l.Until-now < endingTime})

@@ -247,7 +247,8 @@ type Server struct {
 	shots []*shot
 	spots []*spot
 	burns []*burn
-	parts parts // the shared skill parts (#480, parts.go)
+	parts parts  // the shared skill parts (#480, parts.go)
+	mixes mixing // a skill through a friend's (#484, mixes.go)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -584,6 +585,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.UseSecret:
 		s.useSecret(p, r.ID)
+		return 0
+	case proto.Touch:
+		s.askStraw(p, r.ID) // #484
 		return 0
 	case proto.OpenChest:
 		s.openKeepChest(p, r.ID)

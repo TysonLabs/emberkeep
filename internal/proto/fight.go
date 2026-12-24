@@ -148,7 +148,7 @@ const (
 	LaidPillar  = 1 // solid: Up You Go
 	LaidPickup  = 2 // a friend takes it with Touch: a cup, a boot
 	LaidTrap    = 3 // it waits for a creature
-	LaidStandIn = 4 // creatures go after it: a scarecrow
+	LaidStandIn = 4 // creatures go after it: a scarecrow; with Who 0 a straw keeper of the training grounds, which does its Skill at a Touch (#484)
 	LaidPlant   = 5
 )
 

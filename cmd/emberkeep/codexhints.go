@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/hints"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -66,14 +67,18 @@ func (g *game) tellMet(e *codex.Entry) {
 	}
 }
 
-// nameHint names a mix or an Echo on the screen, the one time it is new.
+// nameHint names a mix or an Echo on the screen, the one time it is new. A
+// mix's line (#484) stands under the words of its toast.
 func (g *game) nameHint(e *codex.Entry) {
-	what := "New mix! "
+	what, line := "New mix! ", ""
+	if m := combat.BuiltMixes().Of(e.ID); m != nil {
+		line = m.Line
+	}
 	if e.Echo != nil {
 		what = "New Echo! "
 	}
 	g.gear.big, g.gear.bigAge = what+e.Name, 0
-	g.gear.toasts = append(g.gear.toasts, toast{kind: toastSecret, words: "It is in your Codex now"})
+	g.gear.toasts = append(g.gear.toasts, toast{kind: toastSecret, words: "It is in your Codex now", hint: line})
 }
 
 // echoNow does an Echo from its page: the menu closes and the server is

@@ -1,6 +1,6 @@
 # Mixes
 
-**Concept, not built.** The skills of the four starter weapons are built; every mix here is proposed. Numbers are starting points.
+**Partly built.** The ten mixes of the four starter weapons and the straw keepers are built (#484, "Mixes" in [Weapon skills](../skills.md#mixes-484)). Those with a weapon of 2.4 are proposed, and their numbers are starting points.
 
 Put your skill through a friend's skill and something new happens. An arrow through fire comes out gold. A shield banged in smoke
 blows a smoke ring. There is no element chart to learn: each mix is made by hand, has a name, and is a small joke you can say in one
@@ -90,5 +90,5 @@ Ship 1, 5 and 16 first: they need only *touch* and *use up*. Then 3 and 15. Then
 ## Open questions
 
 - Should the bar glint when your skill would mix right now? We say yes, but only for mixes you have already found.
-- Straw keeper or not? Without it, a solo player can find 4 of the 10 starter mixes.
+- Straw keeper or not? **Built (#484).** Without it, a solo player can find 4 of the 10 starter mixes.
 - What Pip looks like: the hearth picture uses a stand-in.

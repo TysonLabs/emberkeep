@@ -157,6 +157,7 @@ type shotLook struct {
 	skill   int     // the skill's place in the weapon (#371 S5: its own look)
 	stuck   bool    // it stays where it is: no effect of flight (#480)
 	mends   bool    // it heals the friend it meets (#480)
+	mix     string  // the mix it is of (#484, mixes.go), or ""
 }
 
 type spotLook struct {
@@ -197,6 +198,7 @@ type spotLook struct {
 	points [2][3]float64
 	thick  float64
 	parry  bool
+	mix    string // the mix it is of (#484, mixes.go), or ""
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -240,7 +242,7 @@ func (g *game) volleyAt(now float64) volley {
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
-			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends})
+			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends, mix: f.shot.Mix})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
@@ -275,7 +277,7 @@ func (g *game) volleyAt(now float64) volley {
 			if now >= s.From {
 				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
-					length: s.Length, width: s.Width, yaw: s.Yaw}, now))
+					length: s.Length, width: s.Width, yaw: s.Yaw, mix: s.Mix}, now))
 			}
 		}
 	}
@@ -310,9 +312,14 @@ func drawVolley(sh volley) {
 	drawRaised(sh.parts)
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
+	mixed := 0
 	for _, s := range sh.spots {
 		if !s.fxOnly {
 			drawSpot(s)
+		}
+		if s.mix != "" && mixed < mixesFull {
+			mixed++
+			drawMixSpot(s, sh.parts.now == 0) // #484
 		}
 	}
 	drawAuras(sh.parts)
@@ -320,7 +327,9 @@ func drawVolley(sh volley) {
 	rl.EnableDepthMask()
 	for _, s := range sh.shots {
 		drawShot(s)
+		drawMixShot(s) // #484
 	}
+	drawStraws(sh.parts.straws)
 	for _, m := range sh.parts.minds {
 		drawMind(m, sh.parts.right, sh.parts.now)
 	}
@@ -486,7 +495,7 @@ func spotAbility(s spotLook) string {
 	switch {
 	case s.ability != "":
 		return s.ability
-	case s.aimed:
+	case s.aimed, s.mix != "": // a mix's look is its own (#484)
 		return ""
 	case s.patch:
 		return look.burst

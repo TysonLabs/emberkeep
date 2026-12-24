@@ -1,6 +1,7 @@
 package hints
 
 import (
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -152,6 +153,24 @@ func TestTheEchoesAreTheCodexs(t *testing.T) {
 		c := Book().Entry(e.ID)
 		if c == nil || c.Echo == nil || c.Name != e.Name || c.Echo.Creature != e.Creature {
 			t.Errorf("%s (%s, %s): the Codex has %+v", e.ID, e.Name, e.Creature, c)
+		}
+	}
+}
+
+// Every mix a keeper can do (data/weapons/mixes.json, #484) is the Codex's
+// own, by the same id, name and skills: the server keeps one found by its
+// entry, and its page must say how it is done.
+func TestTheMixesAreTheCodexs(t *testing.T) {
+	built := combat.BuiltMixes()
+	for _, m := range built {
+		c := Book().Entry(m.ID)
+		if c == nil || c.Mix == nil || c.Name != m.Name || !reflect.DeepEqual(c.Mix.First, codex.Half(m.First)) || !reflect.DeepEqual(c.Mix.Second, codex.Half(m.Second)) {
+			t.Errorf("%s (%s, %+v and %+v): the Codex has %+v", m.ID, m.Name, m.First, m.Second, c)
+		}
+	}
+	for _, e := range hinted(Book()) {
+		if e.Mix != nil && built.Of(e.ID) == nil {
+			t.Errorf("%s is in the Codex, and no keeper can do it", e.ID)
 		}
 	}
 }

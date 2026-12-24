@@ -153,4 +153,4 @@ Echo first (`codex.Firsts`):
   not entries: one skill can be half of many mixes.
 - A joining keeper is told `Codex` and `Firsts`; after that a `CodexNote` tells
   each change. The game shows "New mix! Golden Arrow" once, for a note of a new
-  mix or Echo. Nothing says a try was missed.
+  mix or Echo; a mix's `line` (`data/weapons/mixes.json`) stands in the toast. Nothing says a try was missed.
