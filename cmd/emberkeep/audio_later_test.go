@@ -7,9 +7,11 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // neverHeard are the events of the later weapons that nothing plays, and why.
@@ -341,5 +343,50 @@ func TestALaterWeaponsMomentsAreHeardOnce(t *testing.T) {
 	want := []string{"sling.bouncy_ball_hit_1", "sling.bouncy_ball_hit_2", "sling.bouncy_ball_hit_3", "sling.bouncy_ball_end", "sling.bouncy_ball_hit_1"}
 	if got := h.take(); !slices.Equal(got, want) {
 		t.Errorf("a ball that hops: %v, want %v", got, want)
+	}
+}
+
+// A ground tick and a projectile can reach the same creature at once. The
+// server's cause decides which skill's hit is heard.
+func TestAudioLaterHitUsesTheServersCause(t *testing.T) {
+	g := fighter()
+	setNow(g, 100)
+	target := &seen{pos: [3]float64{ownX + 3, 11, ownZ + 0.5}}
+	g.flights = map[int]*flight{1: {shot: proto.Shot{
+		ID: 1, Who: 2, Family: progress.Crossbow, Skill: xbowSkewer, From: [3]float64{ownX, 12, ownZ + 0.5},
+		Dir: [3]float64{1, 0, 0}, Speed: 30, Range: 24, At: 99.9,
+	}}}
+	g.spots = []proto.Spot{{
+		ID: 2, Who: 2, Family: progress.Crossbow, Skill: xbowCupboard,
+		At: target.pos, Radius: 5, From: 99, Until: 101,
+	}}
+	h := &heardList{t: t, loops: map[string]string{}}
+	d := newDirector(h)
+	if got := d.laterStruck(g, proto.Hurt{By: 2, Cause: proto.CauseSpot}, target, 100); got != "crossbow.everything_at_once" {
+		t.Errorf("a cupboard ground hit was heard as %q", got)
+	}
+}
+
+// Returning beside the hearth is not walking past its bell. Travel also
+// drops notes that were still queued in the world left behind.
+func TestAudioTravelDoesNotRingALastingBellOnArrival(t *testing.T) {
+	g := inWritten(quest.Entry{ID: "small_fire", Done: true})
+	g.quests.journal.Opens = []string{houseBell}
+	h, frame := listening(t, g)
+	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
+	g.cam.X, g.cam.Z = float32(hx), float32(hz)
+	g.player.Pos = [3]float64{hx - 9, 11, hz + 6}
+	frame(1.0 / 60)
+
+	g.snd.lasting.notes = 2 // notes queued in the world being left
+	g.snd.enters()          // proto.Entered's audio path
+	g.player.Pos = [3]float64{hx + bellAt[0] + 1.7, 11, hz + bellAt[1]}
+	for range 4 * 60 {
+		frame(1.0 / 60)
+	}
+	for _, c := range h.cues {
+		if slices.Contains(bellNotes[:], c.Event) {
+			t.Fatalf("travel replayed the lasting bell: %v", h.take())
+		}
 	}
 }

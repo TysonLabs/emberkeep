@@ -114,6 +114,10 @@ func (d *director) forget() {
 	d.bodies, d.beasts, d.shows = map[int]*bodySound{}, map[int]*beastSound{}, map[showKey]*showSound{}
 	d.cells, d.fought, d.won, d.boss, d.phase = nil, math.Inf(-1), 0, 0, 0
 	d.places.leave()
+	// Arriving beside a lasting thing is not walking past it. Forget any
+	// notes still queued in the old world, and wait until the keeper leaves
+	// before either of the new world's proximity sounds may begin.
+	d.lasting = lastingHeard{bell: true, wind: true}
 	d.parts, d.together, d.laters = partsHeard{}, togetherHeard{}, laterHeard{}
 }
 
