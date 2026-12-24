@@ -1,0 +1,68 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_dummy_arm",
+  "size": [18, 9, 4],
+  "anchor": [9, 0, 2],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#5c381f"},
+    {"key": "b", "colour": "#ecd07e"},
+    {"key": "c", "colour": "#d8b45a"}
+  ],
+  "layers": [
+    [
+      ".............bbbbb",
+      ".............bbbbb",
+      ".............bbbbb",
+      ".............bbbbb"
+    ],
+    [
+      ".ccccccccccccbbbbb",
+      ".ccccccccccccbbbbb",
+      ".ccccccccccccbbbbb",
+      ".ccccccccccccbbbbb"
+    ],
+    [
+      ".ccccccccccccbbbbb",
+      "accccccccccccbbbbb",
+      "accccccccccccbbbbb",
+      ".ccccccccccccbbbbb"
+    ],
+    [
+      ".ccccccccccccbbbbb",
+      "accccccccccccbbbbb",
+      "accccccccccccbbbbb",
+      ".ccccccccccccbbbbb"
+    ],
+    [
+      ".ccccccccccccbbbbb",
+      ".ccccccccccccbbbbb",
+      ".ccccccccccccbbbbb",
+      ".ccccccccccccbbbbb"
+    ],
+    [
+      ".............bbbbb",
+      ".............bbbbb",
+      ".............bbbbb",
+      ".............bbbbb"
+    ],
+    [
+      ".............bb...",
+      ".............bb...",
+      ".............bb...",
+      ".............bb..."
+    ],
+    [
+      ".............bb...",
+      ".............bb...",
+      ".............bb...",
+      ".............bb..."
+    ],
+    [
+      ".............bb...",
+      ".............bb...",
+      ".............bb...",
+      ".............bb..."
+    ]
+  ]
+}

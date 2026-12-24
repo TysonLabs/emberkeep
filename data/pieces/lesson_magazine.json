@@ -1,0 +1,78 @@
+{
+  "$schema_version": 1,
+  "name": "lesson_magazine",
+  "size": [17, 12, 3],
+  "anchor": [8, 0, 1],
+  "passable": true,
+  "palette": [
+    {"key": "a", "colour": "#a9743f"},
+    {"key": "b", "colour": "#d9a441"},
+    {"key": "c", "colour": "#c9cdd3"},
+    {"key": "d", "colour": "#fff4dc"},
+    {"key": "e", "colour": "#3a2c24"},
+    {"key": "f", "colour": "#efe4c8"},
+    {"key": "g", "colour": "#7a4a72"}
+  ],
+  "layers": [
+    [
+      ".................",
+      "g...ggggegggggggg",
+      "........e........"
+    ],
+    [
+      "fffffffffffffffff",
+      "g...ggggegggggggg",
+      "........e........"
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e........"
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e........"
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e...aa..."
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e...aa..."
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e.bbbbbb."
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      ".ddddd..e...cc..."
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e...cc..."
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      ".dddddd.e...cc..."
+    ],
+    [
+      "fffffffffffffffff",
+      "ggggggggegggggggg",
+      "........e...cc..."
+    ],
+    [
+      ".................",
+      "ggggggggegggggggg",
+      "........e........"
+    ]
+  ]
+}
