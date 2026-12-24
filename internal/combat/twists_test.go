@@ -107,7 +107,7 @@ func TestEverySetOfPicksMakesOneWeapon(t *testing.T) {
 func TestTwistsChangeTheirSkills(t *testing.T) {
 	bow, staff := Of(progress.Bow), Of(progress.FireStaff)
 	five := bow.Twisted(progress.Twists{Picks: [progress.Perks]uint8{0, 0, 2}}).Pick(3)
-	if five.Shot.Count != 5 || math.Abs(five.Shot.Spread-14*math.Pi/180) > 1e-9 || five.Harm != 6 || five.Shot.Range != bow.Pick(3).Shot.Range {
+	if five.Shot.Count != 5 || math.Abs(five.Shot.Spread-14*math.Pi/180) > 1e-9 || five.Harm != 8 || five.Shot.Range != bow.Pick(3).Shot.Range {
 		t.Errorf("Fan of Five: %+v, %+v", five, five.Shot)
 	}
 	if three := bow.Pick(3); three.Shot.Count != 3 || three.Harm != 8 {

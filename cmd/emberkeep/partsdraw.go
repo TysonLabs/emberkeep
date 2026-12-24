@@ -37,6 +37,8 @@ type laidLook struct {
 	yaw    float64
 	size   [3]float64
 	pillar bool
+	what   int     // proto's Laid.What
+	look   string  // the Twist it is drawn as (#481)
 	up     float64 // how high it stands now, in blocks
 	ending bool    // it goes within endingTime
 }
@@ -61,6 +63,7 @@ type puffLook struct {
 	pos  [3]float64
 	age  float64
 	back bool
+	star bool
 }
 
 // endingTime is how long before it goes a raised thing blinks, in seconds:
@@ -76,7 +79,7 @@ func (g *game) partsAt(now float64) partsLook {
 	}
 	for _, l := range g.parts.laid {
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
-			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, up: up, ending: l.Until-now < endingTime})
+			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, what: l.What, look: twistID(l.Type, l.Twist), up: up, ending: l.Until-now < endingTime})
 		}
 	}
 	for who := range g.parts.keepers {
@@ -109,7 +112,7 @@ func (g *game) partsAt(now float64) partsLook {
 	}
 	for _, u := range g.parts.puffs {
 		if age := now - u.at; age >= 0 && age < puffTime {
-			out.puffs = append(out.puffs, puffLook{pos: u.pos, age: age, back: u.back})
+			out.puffs = append(out.puffs, puffLook{pos: u.pos, age: age, back: u.back, star: u.star})
 		}
 	}
 	return out
@@ -139,6 +142,9 @@ func faint(c rl.Color, alpha uint8) rl.Color { c.A = alpha; return c }
 // drawRaised draws the raised things.
 func drawRaised(p partsLook) {
 	for _, l := range p.laid {
+		if drawTwistLaid(l, p.now) {
+			continue // #481
+		}
 		drawLaid(l, p.now)
 	}
 }
@@ -150,6 +156,10 @@ func drawAuras(p partsLook) {
 		drawKeeperStates(k, p.now)
 	}
 	for _, u := range p.puffs {
+		if u.star {
+			drawCornerStar(u, p.right)
+			continue
+		}
 		share := u.age / puffTime
 		col, a := partCream, uint8(170*(1-share))
 		if u.back {

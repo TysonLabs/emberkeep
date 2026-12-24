@@ -157,6 +157,7 @@ type shotLook struct {
 	skill   int     // the skill's place in the weapon (#371 S5: its own look)
 	stuck   bool    // it stays where it is: no effect of flight (#480)
 	mends   bool    // it heals the friend it meets (#480)
+	look    string  // the Twist it is drawn as, by its id (#481)
 }
 
 type spotLook struct {
@@ -197,6 +198,10 @@ type spotLook struct {
 	points [2][3]float64
 	thick  float64
 	parry  bool
+	// look is the Twist it is drawn as, by its id (#481, steeldraw.go),
+	// and still says that nothing moves (reduced motion).
+	look  string
+	still bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -228,7 +233,7 @@ func (g *game) volleyAt(now float64) volley {
 	for id, f := range g.flights {
 		if at, dir, ok := g.turnedShot(f, now); ok { // #480
 			if !g.homeHid(f) {
-				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck})
+				out.shots = append(out.shots, shotLook{at: at, dir: dir, family: f.shot.Family, stopped: -1, id: id, width: waveWide(f.shot.Family), skill: f.shot.Skill, stuck: f.stuck, look: twistID(f.shot.Family, f.shot.Twist)})
 			}
 			continue
 		}
@@ -240,7 +245,8 @@ func (g *game) volleyAt(now float64) volley {
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
-			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends})
+			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill, mends: f.shot.Mends,
+			look: twistID(f.shot.Family, f.shot.Twist)})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
@@ -275,7 +281,7 @@ func (g *game) volleyAt(now float64) volley {
 			if now >= s.From {
 				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
-					length: s.Length, width: s.Width, yaw: s.Yaw}, now))
+					length: s.Length, width: s.Width, yaw: s.Yaw, look: twistID(s.Family, s.Twist)}, now))
 			}
 		}
 	}
@@ -294,6 +300,9 @@ func (g *game) volleyAt(now float64) volley {
 		} else {
 			out.spots = append(out.spots, spotLook{at: g.spotAt(s.Spot.Range), radius: s.Spot.Radius, heal: s.Spot.Friendly(), aimed: true})
 		}
+	}
+	for i := range out.spots {
+		out.spots[i].still = g.settings.ReducedMotion
 	}
 	return out
 }
@@ -331,6 +340,9 @@ func drawVolley(sh volley) {
 const spotLift = 0.06
 
 func drawSpot(s spotLook) {
+	if drawTwistSpot(s) {
+		return // #481
+	}
 	if drawPartSpot(s) {
 		return // a wave, a ring, a triangle (#480)
 	}
@@ -427,7 +439,7 @@ func drawShot(s shotLook) {
 		drawPlainShot(s) // #480
 		return
 	}
-	if s.family != progress.Bow {
+	if s.family != progress.Bow || drawTwistShot(s) {
 		return
 	}
 	tip := rl.NewVector3(float32(s.at[0]), float32(s.at[1]), float32(s.at[2]))
@@ -490,6 +502,8 @@ func spotAbility(s spotLook) string {
 		return ""
 	case s.patch:
 		return look.burst
+	case s.look == "downpour":
+		return "" // its arrows hang (#481)
 	case look.spot != "":
 		return look.spot
 	case s.family == progress.Bow && s.skill == 1:

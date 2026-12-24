@@ -547,6 +547,10 @@ type game struct {
 	fulls   int           // full draws so far: each glints once (bow_draw, #355)
 	cast    *combat.Skill // the skill whose cast bar shows (#342)
 	drawnMS int
+	// turns is a Spinning Top under way, and bowReady until when the next
+	// arrow needs no draw (steeltwists.go, #481).
+	turns    turning
+	bowReady float64
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
 	levels levels
 	// The level-up moment (#367 part 4, grind.go): the bursts of gold
@@ -1169,6 +1173,7 @@ func (g *game) animate(dt float64) {
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
+	g.turns.pass(&g.anim) // #481
 	g.advanceHand(dt)
 	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {

@@ -83,24 +83,24 @@
         [
           {"id": "come_here", "skill": "shield_bang", "name": "Come Here",
           "line": "The bang pulls enemies in close to you!",
-          "change": {"pull_to_blocks": 2}},
+          "change": {"pull_to_blocks": 3}},
           {"id": "hurrah", "skill": "shield_bang", "name": "Hurrah",
           "line": "Friends near you run faster!",
-          "change": {"haste": {"share": 1.3, "seconds": 4}}}
+          "change": {"haste": {"share": 1.4, "seconds": 6}}}
         ],
         [
           {"id": "spinning_top", "skill": "spin_slash", "name": "Spinning Top",
           "line": "Walk about while you spin three times!",
-            "change": {"around": {"radius_blocks": 3, "turns": 3, "every_s": 0.3}, "harm": 9}},
+            "change": {"around": {"radius_blocks": 3.5, "turns": 3, "every_s": 0.3}, "harm": 10}},
           {"id": "giant_swing", "skill": "spin_slash", "name": "Giant Swing",
           "line": "One great big swing that reaches much further!",
-          "change": {"around": {"radius_blocks": 6}, "harm": 26}}
+          "change": {"around": {"radius_blocks": 6}, "harm": 24}}
         ]
       ],
       "masteries": [
         {"id": "the_whole_keep", "skill": "shield_slam", "name": "The Whole Keep",
           "line": "A giant slam that leaves castle walls standing!",
-            "change": {"size": {"length_blocks": 8, "width_blocks": 5}, "edge": {"width_blocks": 5, "depth_blocks": 0.5, "height_blocks": 1.5, "seconds": 3, "sides_blocks": 5, "shots": "enemy"}}}
+            "change": {"harm": 40, "size": {"length_blocks": 8, "width_blocks": 5}, "edge": {"width_blocks": 5, "depth_blocks": 0.5, "height_blocks": 1.5, "seconds": 3, "sides_blocks": 5, "shots": "enemy"}}}
       ]
     },
     {
@@ -188,7 +188,7 @@
           "change": {"shot": {"returns": true}}},
           {"id": "fan_of_five", "skill": "triple_shot", "name": "Fan of Five",
           "line": "Five arrows at once, spread out wide!",
-          "change": {"harm": 6, "shot": {"count": 5, "spread_deg": 14}}}
+          "change": {"harm": 8, "shot": {"count": 5, "spread_deg": 14}}}
         ],
         [
           {"id": "ricochet", "skill": "piercing_arrow", "name": "Ricochet",

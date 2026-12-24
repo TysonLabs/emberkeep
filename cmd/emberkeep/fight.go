@@ -158,6 +158,8 @@ func (g *game) strikeBlow(skill int) bool {
 		return true
 	}
 	g.beginStep(combat.StepSlash, 0, s)
+	g.turns = startTurns(s) // Spinning Top (#481)
+	g.readyBow(s)           // Eagle Hop
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
 	g.dashLook(me, g.blowSeed, g.player.Pos, g.blowYaw, s) // #371 S5
@@ -177,8 +179,17 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 		return
 	}
 	from := g.sclock.server(g.now()) + s.Act.HitTime()
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true, id: int(seed), ability: skillLooks[s.ID].around},
-		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true})
+	turn := s.Turns() > 1
+	_, yaw, _ := g.standsAt(who)
+	if who == me {
+		yaw = g.blowYaw
+	}
+	for i := range s.Turns() { // more than one is a Spinning Top's, which goes where its keeper goes (#481)
+		at0 := from + float64(i)*s.TurnEvery()
+		g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around,
+			look: skillTwist(s)},
+			who: who, seed: seed, from: at0, until: at0 + aroundFlash, follow: true, ride: turn})
+	}
 }
 
 // previewCast keeps Meteor's target circle visible from the start of its
@@ -316,6 +327,9 @@ func (g *game) releaseKept() {
 // roll takes the attack over at full speed, and the full speed comes back
 // when the clip ends or a move cancel stops it.
 func (g *game) attackShare() float64 {
+	if g.turns.on(&g.anim) {
+		return 0 // a Spinning Top walks about (#481)
+	}
 	act, _, _, _ := g.anim.Acting()
 	return combat.MoveShare(act, g.anim.Tucked(), fluidity.Tuned())
 }
@@ -344,7 +358,8 @@ func (g *game) moveCancel(now [2]float64) {
 // server is told of the roll for it too.
 func (g *game) rollCancels() {
 	lowered := g.lowerGuard()
-	if g.rollCancelsBlow() || lowered {
+	stopped := g.stopTurns() // Spinning Top (#481)
+	if g.rollCancelsBlow() || lowered || stopped {
 		g.tell(proto.Roll{})
 	}
 }
