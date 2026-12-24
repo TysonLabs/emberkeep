@@ -116,10 +116,11 @@ uniform vec3 fogColor;
 uniform vec3 fogRange; // where fog starts, where it is thickest, and how thick
 // The fog over land that is not placed (worldgen.Land.Mist): the middles of
 // the placed hexagons, how many there are, and half the distance across a
-// hexagon, the depth of the fog and its thickness at the border.
+// hexagon, the depth of the fog, the thickness it gathers near the border,
+// and over how many blocks it does.
 uniform vec2 placed[%d];
 uniform int placedCount;
-uniform vec3 mist;
+uniform vec4 mist;
 // The mist in the Keep's Chasm (worldgen.Land.KeepMist): its middle and
 // its inner and outer radius, and the heights of the mist's top and the
 // Chasm's floor. chasm.w is 0 with no Chasm.
@@ -292,7 +293,7 @@ void main() {
             outside = min(outside, max(d.y - mist.x, d.x * 0.8660254 + d.y * 0.5 - mist.x));
         }
         if (outside > 0.0) {
-            fog = max(fog, mist.z + (1.0 - mist.z) * min(1.0, outside / mist.y));
+            fog = max(fog, mist.z * smoothstep(0.0, mist.w, outside) + (1.0 - mist.z) * min(1.0, outside / mist.y));
         }
     }
     vec3 haze = fogColor;
@@ -748,7 +749,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	rl.SetShaderValueV(shader, s.placed, middles, rl.ShaderUniformVec2, int32(len(middles)/2))
 	// The library takes every value as float32s: an integer goes as its bits.
 	rl.SetShaderValue(shader, s.placedN, []float32{math.Float32frombits(uint32(len(middles) / 2))}, rl.ShaderUniformInt)
-	rl.SetShaderValue(shader, s.mist, []float32{float32(l.Grid().Across() / 2), worldgen.MistDepth, worldgen.MistEdge}, rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, s.mist, []float32{float32(l.Grid().Across() / 2), worldgen.MistDepth, worldgen.MistEdge, worldgen.MistBlend}, rl.ShaderUniformVec4)
 	// The Chasm's mist; an outer radius of 0 turns it off.
 	x, z, inner, outer, top, floor, _ := l.KeepMist()
 	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
