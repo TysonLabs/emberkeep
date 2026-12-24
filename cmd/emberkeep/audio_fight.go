@@ -25,6 +25,7 @@ type showSound struct {
 	pos     [3]float64
 	loop    string // the key and the event of its loop; "" for none
 	event   string
+	ends    string // the event of its end, for a Twist's; an effect of a skill finds its own
 	seen    bool
 	stopped bool
 }
@@ -60,17 +61,20 @@ func (d *director) showSounds(v volley) {
 			if s.stopped < audio.Late {
 				if name == "snare" {
 					d.cue("skills.arrow_hit", s.at) // the vines are heard if they hold
-				} else if d.out.Has("skills." + name + "_end") {
-					d.cue("skills."+name+"_end", s.at)
+				} else if d.out.Has(ofSkill(name, "_end")) {
+					d.cue(ofSkill(name, "_end"), s.at)
 				} else {
-					d.may("skills."+name+"_hit", s.at)
+					d.may(ofSkill(name, "_hit"), s.at)
 				}
 			}
 		}
 	}
 	for _, s := range v.spots {
 		name := spotAbility(s)
-		if name == "" || s.age < 0 { // told of from its blow's start: it has not hit yet
+		if d.twistSpot(s, name) {
+			continue
+		}
+		if s.age < 0 { // told of from its blow's start: it has not hit yet
 			continue
 		}
 		if name == snareVines {
@@ -91,7 +95,7 @@ func (d *director) showSounds(v volley) {
 		k := showKey{name, s.id, false}
 		if _, known := d.shows[k]; !known && s.age < audio.Late && !(d.first && s.age == 0) {
 			if m := startsAs(name); m != "" {
-				d.may("skills."+name+m, at)
+				d.may(ofSkill(name, m), at)
 			}
 			if name == "snare" {
 				d.cue("hits.pin", up(at, 0.5))
@@ -114,8 +118,10 @@ func (d *director) showSounds(v volley) {
 			sh.seen = false
 			continue
 		}
-		if !k.shot {
-			d.may("skills."+k.name+"_end", sh.pos)
+		if sh.ends != "" {
+			d.cue(sh.ends, sh.pos)
+		} else if !k.shot {
+			d.may(ofSkill(k.name, "_end"), sh.pos)
 		}
 		delete(d.shows, k)
 	}
@@ -126,7 +132,7 @@ func (d *director) show(k showKey, pos [3]float64, loop string, on bool) *showSo
 	sh := d.shows[k]
 	if sh == nil {
 		sh = &showSound{}
-		if e := "skills." + k.name + loop; d.out.Has(e) {
+		if e := ofSkill(k.name, loop); d.out.Has(e) {
 			sh.event, sh.loop = e, fmt.Sprintf("%s %d %v", k.name, k.id, k.shot)
 		}
 		d.shows[k] = sh

@@ -615,6 +615,30 @@
       ],
       "peak": 0.8,
       "vary": {"semitones": 1, "gain": 0.15}
+    },
+    "quests.charm_boo": {
+      "about": "Borrowed Boo: a small, unconvincing ghost says boo, and is rather proud of it",
+      "seed": 46601,
+      "layers": [
+        {"voice": {"say": "bu", "hz": 430, "semitones": 5, "rate": 0.9, "tract": 1.5, "breath": 0.35, "rough": 0.1, "wobble": 3}, "gain": 0.6, "vary": {"semitones": 1, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 392], [300, 494], [900, 370]], "ratio": true, "waves": [{"hz": 6, "depth": 0.025, "in_ms": 200}]}, "harmonics": [1, 0.15]}, "at_ms": 120, "length_ms": 900, "envelope": {"swell": {"top": 0.25, "sharp": 1}}, "gain": 0.22},
+        {"noise": {"colour": "pink"}, "length_ms": 700, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [350, 1100], [700, 450]], "ratio": true}, "q": 1.4}], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.25}
+      ],
+      "room": {"seconds": 0.9, "size": 1.1, "damp": 0.5, "wet": 0.25},
+      "peak": 0.8,
+      "vary": {"semitones": 0.8, "gain": 0.1}
+    },
+    "quests.charm_whistle": {
+      "about": "The Captain's Whistle: two pipes of a small tin whistle, up and over, this way",
+      "seed": 46602,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1250], [90, 1568], [220, 1568]], "ratio": true, "waves": [{"hz": 24, "depth": 0.018, "in_ms": 40}]}, "harmonics": [1, 0.18, 0.06]}, "length_ms": 220, "envelope": {"points": {"points": [[0, 0], [25, 1], [170, 0.9], [220, 0]]}}, "gain": 0.4},
+        {"tone": {"hz": {"points": [[0, 1568], [120, 2093], [330, 2093], [520, 1760]], "ratio": true, "waves": [{"hz": 24, "depth": 0.018, "in_ms": 60}]}, "harmonics": [1, 0.18, 0.06]}, "at_ms": 270, "length_ms": 520, "envelope": {"points": {"points": [[0, 0], [30, 1], [360, 0.85], [520, 0]]}}, "gain": 0.45},
+        {"noise": {"colour": "white"}, "length_ms": 790, "filters": [{"pass": "band", "hz": 2400, "q": 1.2}], "envelope": {"points": {"points": [[0, 0], [20, 1], [220, 0.2], [270, 1], [650, 0.6], [790, 0]]}}, "gain": 0.07}
+      ],
+      "room": {"seconds": 0.8, "size": 1.4, "damp": 0.4, "wet": 0.18},
+      "peak": 0.8,
+      "vary": {"semitones": 0.4, "gain": 0.08}
     }
   }
 }

@@ -156,19 +156,19 @@ func (d *director) body(g *game, who int, b bodyNow, dt float64) {
 		d.here("movement.under")
 	}
 	switch {
-	case b.out && (!s.out || b.weapon != s.weapon):
+	case b.out && b.weapon.Built() && (!s.out || b.weapon != s.weapon):
 		d.cue("weapons.take_out", up(b.pos, 1.8))
-	case !b.out && s.out:
+	case !b.out && s.out && s.weapon.Built(): // bare hands take nothing out
 		d.cue("weapons.put_away", up(b.pos, 1.8))
 	}
-	d.blow(who, s, b, act, since)
+	d.blow(g, who, s, b, act, since)
 	was := *s
 	*s = bodySound{bodyNow: b, known: true, half: half, inWater: depth > 0, under: under, stroke: was.stroke, fall: was.fall,
 		act: act, since: since, skill: was.skill, swing: was.swing, going: was.going, draw: was.draw, drawn: was.drawn, fulls: was.fulls}
 }
 
 // blow hears a blow begin, the marks of its clip, its hit, and one given up.
-func (d *director) blow(who int, s *bodySound, b bodyNow, act *pose.Action, since float64) {
+func (d *director) blow(g *game, who int, s *bodySound, b bodyNow, act *pose.Action, since float64) {
 	hands := up(b.pos, 1.8)
 	began := b.seed != s.seed && act != nil
 	if s.going && !began && (act == nil || b.anim.Tucked()) && s.since < s.hit {
@@ -194,6 +194,7 @@ func (d *director) blow(who int, s *bodySound, b bodyNow, act *pose.Action, sinc
 			}
 			s.swing = append(s.swing, d.out.Cue(c))
 		}
+		s.swing = append(s.swing, d.twistBlow(g, who, b, since, hands)...)
 	}
 	if act != nil {
 		from := s.since
@@ -226,7 +227,7 @@ type swung struct {
 // blowSounds gives what is heard as a blow of a weapon begins.
 func blowSounds(f progress.Type, n, step int) []swung {
 	if name := skillName(f, n); name != "" {
-		return []swung{{event: "skills." + name + "_start"}}
+		return []swung{{event: ofSkill(name, "_start")}}
 	}
 	switch f {
 	case progress.Bow:
@@ -235,6 +236,8 @@ func blowSounds(f progress.Type, n, step int) []swung {
 		return []swung{{event: "skills.fire_bolt_start"}, {"weapons.staff_swish", 0.15, true}}
 	case progress.EmberCenser:
 		return []swung{{event: "skills.ember_wave_start"}, {"weapons.censer_swing", 0.14, true}}
+	case progress.HerbSatchel:
+		return []swung{{event: ofSkill(seedToss, "_start")}}
 	}
 	switch step {
 	case combat.StepSlashBack:

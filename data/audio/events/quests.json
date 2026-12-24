@@ -35,6 +35,8 @@
     "quests.giant_wakes": {"recipe": "quests.giant_wakes", "group": "effects", "variations": 1, "gain": 0.45, "distance": {"near": 10, "far": 90}, "priority": 70, "duck": 0.4},
     "quests.memory_found": {"recipe": "quests.memory_found", "group": "effects", "variations": 1, "gain": 0.52, "priority": 80, "duck": 0.45},
     "quests.feast_seat": {"recipe": "quests.feast_seat", "group": "effects", "variations": 1, "gain": 0.92, "priority": 80, "duck": 0.4},
-    "quests.feast_toast": {"recipe": "quests.feast_toast", "group": "effects", "variations": 3, "gain": 0.36, "distance": {"near": 6, "far": 50}, "priority": 50}
+    "quests.feast_toast": {"recipe": "quests.feast_toast", "group": "effects", "variations": 3, "gain": 0.36, "distance": {"near": 6, "far": 50}, "priority": 50},
+    "quests.charm_boo": {"recipe": "quests.charm_boo", "group": "effects", "variations": 4, "gain": 0.3, "distance": {"near": 5, "far": 40}, "gap_ms": 300, "priority": 50},
+    "quests.charm_whistle": {"recipe": "quests.charm_whistle", "group": "effects", "variations": 3, "gain": 0.11, "distance": {"near": 12, "far": 90}, "gap_ms": 300, "priority": 60}
   }
 }
