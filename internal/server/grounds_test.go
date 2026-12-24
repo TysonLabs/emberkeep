@@ -113,6 +113,8 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 		t.Errorf("she entered %+v, and stands at %v with %d blows on their way", e, p.pos, len(p.blows))
 	}
 	// She is told of the target there, and of nobody: Bob is on the land.
+	// The straw keepers stand there too (#484).
+	rest = slices.DeleteFunc(rest, func(e proto.Event) bool { _, ok := e.(proto.Laid); return ok })
 	if len(rest) != 1 {
 		t.Fatalf("after the chunks she was told %v", rest)
 	}
@@ -170,6 +172,7 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 	s.Events(bob.who)
 	s.Handle(bob.who, proto.Travel{To: proto.Grounds})
 	_, rest = entered(t, s, bob.who, s.Grounds())
+	rest = slices.DeleteFunc(rest, func(e proto.Event) bool { _, ok := e.(proto.Laid); return ok })
 	if len(rest) != 3 || rest[0] != (proto.Player{Who: ann.who, Name: "Ann", Pos: walked, Yaw: GroundsStartYaw}) || rest[1] != (proto.Stanced{Who: ann.who, Fighting: true}) {
 		t.Errorf("Bob in the grounds was told %v", rest)
 	}
@@ -226,7 +229,9 @@ func TestALoadedServerMakesNewTrainingGrounds(t *testing.T) {
 	loaded.Events(ann.who)
 	loaded.Handle(ann.who, proto.Travel{To: proto.Grounds})
 	e, rest := entered(t, loaded, ann.who, loaded.Grounds())
-	if e.World != proto.Grounds || len(rest) != 1 {
+	straws := of[proto.Laid](rest) // the straw keepers stand there too (#484)
+	rest = slices.DeleteFunc(rest, func(e proto.Event) bool { _, ok := e.(proto.Laid); return ok })
+	if e.World != proto.Grounds || len(rest) != 1 || len(straws) == 0 {
 		t.Fatalf("after loading, she entered %+v and was told %v", e, rest)
 	}
 	if target, ok := rest[0].(proto.Thing); !ok || target.Kind != proto.Dummy {

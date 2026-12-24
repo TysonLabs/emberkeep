@@ -16,7 +16,7 @@ built**: the skills of the four starter weapons, which are shown with new poses 
 | [The effects language](effects.md) | Four beats, the ground's answer, the colour law, growth by level, settings, four players at once |
 | [Mixes](mixes.md) | One skill put through another, and how the Codex hints at them |
 | [The Old Keeper](old-keeper.md) | The party's shared lantern and the giant it calls |
-| [Echoes](echoes.md) | Playful copies of creatures' moves. Flavour, not power |
+| [Echoes](echoes.md) | Playful copies of creatures' moves. Flavour, not power. Built: [Echoes](../echoes.md) |
 | [Made by you](made-by-you.md) | Weapons whose look a player sculpts |
 
 ## Weapons

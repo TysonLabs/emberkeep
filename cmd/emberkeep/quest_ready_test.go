@@ -159,8 +159,9 @@ func TestThePinIsOverTheRightOne(t *testing.T) {
 	j.Following = "better_together"
 	g.questHears(proto.Journal{Journal: j})
 	at := [3]float64{2, 8, 6}
-	g.folk = append(g.folk, castSpot{Key: "old_keeper", Who: "old_keeper", At: at, Rest: "stand", Back: arriveBack})
-	if top := g.markTop(at); top[0] > at[0]-arriveBack+1 || top[1] < at[1]+castTall {
+	g.folk = append(g.folk, castSpot{Key: "old_keeper", Who: "old_keeper", At: at, Rest: "stand"})
+	g.giant.said = &proto.OldKeeper{Pos: [3]float64{at[0] - 4.5, at[1], at[2]}}
+	if top := g.markTop(at); top[0] != at[0]-4.5 || top[1] < at[1]+castTall {
 		t.Errorf("the pin is at %v, over Pip's head", top)
 	}
 	// One who sleeps in a cold brazier has no head to be over.

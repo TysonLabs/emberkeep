@@ -146,3 +146,9 @@ var Audio embed.FS
 //
 //go:embed questprops/*.json
 var QuestProps embed.FS
+
+// Echoes holds the Echoes, the funny copies of the creatures' moves:
+// echoes/echoes.json, read by internal/echo (#486). See docs/echoes.md.
+//
+//go:embed echoes/*.json
+var Echoes embed.FS

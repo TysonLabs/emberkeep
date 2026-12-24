@@ -148,7 +148,7 @@ const (
 	LaidPillar  = 1 // solid: Up You Go
 	LaidPickup  = 2 // a friend takes it with Touch: a cup, a boot
 	LaidTrap    = 3 // it waits for a creature
-	LaidStandIn = 4 // creatures go after it: a scarecrow
+	LaidStandIn = 4 // creatures go after it: a scarecrow; with Who 0 a straw keeper of the training grounds, which does its Skill at a Touch (#484)
 	LaidPlant   = 5
 )
 
@@ -207,7 +207,7 @@ type Firsts struct{ Firsts codex.Firsts }
 // The notes of CodexNote.
 const (
 	CodexFound = 0 // Entry is found
-	CodexHalf  = 1 // half of it is seen
+	CodexHalf  = 1 // a skill of a mix is seen: Entry is the skill, as in codex.Known.Half
 	CodexTry   = 2 // Leaves is the best try at an Echo now
 	CodexLeaf  = 3 // Leaves of an Echo's leaves are lit in this fight; 0 as they go out
 )

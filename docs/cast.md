@@ -71,7 +71,15 @@ where for **this** keeper. `game.castAt` fills it from the server's `CastAt`:
   and they stretch.
 - `Sees` not 0 has a standing giant kneel.
 - `castSpot.Show` and `Faint` are for the Old Keeper (#485): the extras he
-  has, and how much of a bone is there. No message sets them yet.
+  has, and how much of a bone is there. A key of `Faint` that starts with `:`
+  is an extra (`:shield`). `cmd/emberkeep/giant.go` sets them from the
+  server's `OldKeeper`.
+- `Bare` draws only what `Faint` names, for a part of him that comes alone.
+  `Pin` holds a place on a bone at a place in the world: his shield on the
+  ground, his crook beside a keeper. `Veiled` draws a figure that is seen
+  through without writing depth, so that danger drawn later is whole.
+- While he is with a party, his place at home shows nobody: there is one Old
+  Keeper. His clip `loose` (3.4 s) draws the bow and lets go.
 
 They are drawn on the land only, to 220 blocks. With reduced motion the
 embers and the pulse are still.

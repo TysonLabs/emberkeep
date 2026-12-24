@@ -75,6 +75,7 @@ func (s *Server) openGrounds() {
 	s.spawn(proto.Grounds, proto.Dummy, groundsDummy, -math.Pi/2)
 	s.dummy = s.things[len(s.things)-1]
 	s.openCarving()
+	s.openStraws() // #484
 }
 
 // Grounds returns the training grounds, to read.

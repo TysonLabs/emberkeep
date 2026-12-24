@@ -1,0 +1,126 @@
+{
+  "$schema_version": 1,
+  "category": {"id": "echoes", "name": "Echoes", "icon": "friends", "order": 11},
+  "entries": [
+    {
+      "id": "sprout_hop",
+      "name": "Sprout Hop",
+      "icon": "friends",
+      "chips": ["Echo", "Sproutling"],
+      "summary": "A small hop with a big wobble.",
+      "body": "Squash down, pop up, wobble. A sprout grows on your hat!",
+      "echo": {"creature": "sproutling"},
+      "unlock": {"type": "learn_echo", "target": "sprout_hop"},
+      "locked_hint": "It sits down before it jumps. Step away three times, win, and copy it!",
+      "order": 1
+    },
+    {
+      "id": "puppy_pounce",
+      "name": "Puppy Pounce",
+      "icon": "friends",
+      "chips": ["Echo", "Cinderhound"],
+      "summary": "Woof.",
+      "body": "Paws down, bottom up, and wag your tail of light. Woof!",
+      "echo": {"creature": "cinderhound"},
+      "unlock": {"type": "learn_echo", "target": "puppy_pounce"},
+      "locked_hint": "When its tummy touches the floor, step to the side.",
+      "order": 2
+    },
+    {
+      "id": "mud_pie",
+      "name": "Mud Pie",
+      "icon": "friends",
+      "chips": ["Echo", "Mire Newt"],
+      "summary": "What goes up comes down on your hat.",
+      "body": "Throw some mud straight up. It lands on your own hat. Splat!",
+      "echo": {"creature": "mire_newt"},
+      "unlock": {"type": "learn_echo", "target": "mud_pie"},
+      "locked_hint": "It looks up before it throws. You should look up too.",
+      "order": 3
+    },
+    {
+      "id": "ptoo",
+      "name": "Ptoo!",
+      "icon": "friends",
+      "chips": ["Echo", "Bloom Spitter"],
+      "summary": "Manners are for indoors.",
+      "body": "Lean back and spit a melon seed. A flower grows where it lands, for a moment.",
+      "echo": {"creature": "bloom_spitter"},
+      "unlock": {"type": "learn_echo", "target": "ptoo"},
+      "locked_hint": "It leans back, back, back... now move!",
+      "order": 4
+    },
+    {
+      "id": "roly_poly",
+      "name": "Roly-Poly",
+      "icon": "friends",
+      "chips": ["Echo", "Brambleback"],
+      "summary": "Getting up again is the hard part.",
+      "body": "Roll over once, then paddle on your back until someone laughs.",
+      "echo": {"creature": "brambleback"},
+      "unlock": {"type": "learn_echo", "target": "roly_poly"},
+      "locked_hint": "It tucks in its head. Do not stand in front of a ball.",
+      "order": 5
+    },
+    {
+      "id": "grow_up",
+      "name": "Grow Up",
+      "icon": "friends",
+      "chips": ["Echo", "Seedling"],
+      "summary": "Easier said than done.",
+      "body": "Curl up small. Then stretch, and stretch, up on your toes.",
+      "echo": {"creature": "seedling"},
+      "unlock": {"type": "learn_echo", "target": "grow_up"},
+      "locked_hint": "Be near a little one while the big one is cross.",
+      "order": 6
+    },
+    {
+      "id": "watering_time",
+      "name": "Watering Time",
+      "icon": "friends",
+      "chips": ["Echo", "Drowned Gardener"],
+      "summary": "You are doing very well, for a plant.",
+      "body": "Water your own head. Little flowers come up round your boots.",
+      "echo": {"creature": "drowned_gardener"},
+      "unlock": {"type": "learn_echo", "target": "watering_time"},
+      "locked_hint": "Up goes the can. Where is it dry?",
+      "order": 7
+    },
+    {
+      "id": "petal_twirl",
+      "name": "Petal Twirl",
+      "icon": "friends",
+      "chips": ["Echo", "Bloomwarden"],
+      "summary": "Best done after lunch, not just after.",
+      "body": "Up on one toe and round you go, in a skirt of petals.",
+      "echo": {"creature": "bloomwarden"},
+      "unlock": {"type": "learn_echo", "target": "petal_twirl"},
+      "locked_hint": "The safest place is very, very close.",
+      "order": 8
+    },
+    {
+      "id": "granny_hug",
+      "name": "Granny Hug",
+      "icon": "friends",
+      "chips": ["Echo", "Old Rootmother"],
+      "summary": "You have grown. Have you eaten?",
+      "body": "Long, long arms of light wrap right round a friend.",
+      "echo": {"creature": "old_rootmother"},
+      "unlock": {"type": "learn_echo", "target": "granny_hug"},
+      "locked_hint": "Her arms are long, but they cannot reach behind her.",
+      "order": 9
+    },
+    {
+      "id": "grumpy_stomp",
+      "name": "Grumpy Stomp",
+      "icon": "friends",
+      "chips": ["Echo", "Nature Elemental"],
+      "summary": "Somebody needed a nap.",
+      "body": "Arms up, grumpy face, STOMP! One daisy pops out, and that is all.",
+      "echo": {"creature": "nature_elemental"},
+      "unlock": {"type": "learn_echo", "target": "grumpy_stomp"},
+      "locked_hint": "It is only grumpy. Watch its arms go up.",
+      "order": 10
+    }
+  ]
+}

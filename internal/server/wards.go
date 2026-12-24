@@ -347,6 +347,7 @@ func (s *Server) outOfWard(p *player, home bool) {
 		return
 	}
 	p.inWard = nil
+	p.echo.leaves = nil // #486
 	if p.here && p.in == proto.Land {
 		p.out = append(p.out, proto.WardState{Home: home})
 	}
@@ -446,6 +447,7 @@ func (s *Server) wardDefeat(r *run, t *thing) {
 		s.gained(p, g, xpFrom{proto.XPEnemy, t.pos})
 		s.wardDrop(p, t)
 	}
+	s.echoWon(r, echoCreature(t)) // #486
 	s.countDefeat(r, kind)
 }
 

@@ -749,7 +749,7 @@ type sparArt struct {
 	teach                [3]rl.Texture2D
 	folk                 map[int]rl.Texture2D // portraits, by kind
 	lit, unlit, stars, x rl.Texture2D
-	twists               map[string]rl.Texture2D // of the Twists shown so far (twistpane.go)
+	twists               map[string]rl.Texture2D // of the Twists and Echoes shown so far, by path (twistpane.go)
 }
 
 // loadSparArt loads the pictures. The window must be open.

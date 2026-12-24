@@ -163,7 +163,11 @@ func (s *scene) drawCodexTiles(g *game, c *codex.Category, x, y, wide, bottom fl
 	cols := max(1, int((wide+codexTileGap)/(codexTileW+codexTileGap)))
 	v.cols = cols
 	ty := y + 44
-	fits := max(1, int((bottom-ty+codexTileGap)/(codexTileH+codexTileGap)))
+	tall := float32(codexTileH)
+	if c.Entries[0].Hinted() {
+		tall = hintTileH // all the mixes show at once (#483)
+	}
+	fits := max(1, int((bottom-ty+codexTileGap)/(tall+codexTileGap)))
 	first := 0 // the first row shown
 	if v.on == onTiles {
 		first = max(0, v.tile/cols-fits+1)
@@ -173,9 +177,13 @@ func (s *scene) drawCodexTiles(g *game, c *codex.Category, x, y, wide, bottom fl
 		if row < 0 || row >= fits {
 			continue
 		}
-		r := ui.Rect{X: x + float32(i%cols)*(codexTileW+codexTileGap), Y: ty + float32(row)*(codexTileH+codexTileGap), W: codexTileW, H: codexTileH}
+		r := ui.Rect{X: x + float32(i%cols)*(codexTileW+codexTileGap), Y: ty + float32(row)*(tall+codexTileGap), W: codexTileW, H: tall}
 		mine := v.on == onTiles && i == v.tile
-		if s.codexTile(r, e, g.found[e.ID], mine, mine && g.menu.keys) {
+		tile := s.codexTile
+		if e.Hinted() {
+			tile = s.hintTile(g)
+		}
+		if tile(r, e, g.found[e.ID], mine, mine && g.menu.keys) {
 			v.open(e)
 		}
 	}
@@ -251,11 +259,17 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 	found := g.found[e.ID]
 	bottom := p.Y + p.H - codexEdge
 	card := ui.Rect{X: p.X + codexEdge, Y: top, W: codexCardW, H: bottom - codexPagerH - 12 - top}
-	k.Box(card, ui.Well, ui.Border, ui.BorderWidth)
+	if e.Hinted() {
+		s.drawHintPage(g, e, ui.Rect{X: card.X, Y: card.Y, W: p.W - 2*codexEdge, H: card.H})
+	} else {
+		k.Box(card, ui.Well, ui.Border, ui.BorderWidth)
+	}
 	x := card.X + card.W + 32
 	wide := min(p.X+p.W-codexEdge-x, 720)
 	y := top + 4
-	if found {
+	if e.Hinted() {
+		// It is drawn above: shapes and a riddle, or its picture.
+	} else if found {
 		art := ui.Rect{X: card.X + (card.W-120)/2, Y: card.Y + 64, W: 120, H: 120}
 		drawEntryIcon(k, art, e.Icon, ui.Gold)
 		fy := card.Y + card.H - 16 - float32(len(e.Facts))*30

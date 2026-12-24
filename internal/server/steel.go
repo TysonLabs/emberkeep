@@ -34,6 +34,7 @@ func (s *Server) afterBlow(p *player, b blow) {
 		s.parts.dues = append(s.parts.dues, due{by: p, at: when, do: func() {
 			if p.in == in {
 				s.strikeArea(p, area, a.Harm, when, proto.CauseBlow, func(t *thing) { s.moved(p, t, b.skill, when) })
+				s.mixOn(b.cast(p), b.skill, area, when) // the same slam (#484)
 			}
 		}})
 	}
@@ -78,6 +79,9 @@ func (s *Server) edgeWall(p *player, b blow, area combat.Area) {
 func (b blow) turnsAgain() (blow, bool) {
 	if b.skill.Around <= 0 || b.turn+1 >= b.skill.Turns() {
 		return blow{}, false
+	}
+	if b.turn == 0 {
+		b.first = b.lands
 	}
 	b.turn++
 	b.lands += b.skill.TurnEvery()

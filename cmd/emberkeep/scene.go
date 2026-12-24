@@ -475,7 +475,8 @@ type scene struct {
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
 	// cast is those who talk (cast.go, #463).
-	cast *castView
+	cast  *castView
+	giant giantLook // the light round the Old Keeper (giantdraw.go, #485)
 	// life is the signs of life and light (life.go, #459).
 	life  *lifeView
 	lifeT int32 // the shader's lifeT: the seconds the lamps breathe by
@@ -515,6 +516,8 @@ type scene struct {
 	keepChestT float64
 	quest      questScene  // what the quests draw (#464)
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
+	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
+	echoes     []echoLook  // the Echoes' (echoes.go, #486)
 	ground     *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
@@ -730,6 +733,7 @@ func (s *scene) unload() {
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
 	s.small.unload()
+	s.hints.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -1184,6 +1188,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 	})
 	s.drawCharms(s.charms) // #466
+	s.drawEchoes(s.echoes) // #486
 	for _, b := range s.beasts {
 		b.Draw()
 	}
@@ -1231,6 +1236,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.ground.Draw()
 	}
 	parts.run("spots", func() { drawVolley(s.volley) })
+	s.drawGiantLight(lens) // the key and the light of the Old Keeper (#485)
 	if s.thrown != nil {
 		parts.run("thrown", func() { s.thrown.DrawThrown(lens, &s.frames) })
 		parts.run("abilities", func() { s.thrown.DrawAbilities(lens, &s.frames) }) // the ability effects from data (#353)

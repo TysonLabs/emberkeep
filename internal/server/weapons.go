@@ -87,6 +87,7 @@ type shot struct {
 	home     *home      // set on its way back to its user (#480)
 	said     proto.Shot // as the games were told of it, and how it last turned (parts_told.go)
 	turn     *proto.ShotTurned
+	mix      shotMix // what mixes did to it (#484, mixes.go)
 	drawn    float64 // how far it was drawn, 0 to 1 (#462)
 	step     string  // the quest step it was loosed on: it counts for no later one
 	// A little shot of a ball that split (#482): whom it is meant for, nil
@@ -117,6 +118,7 @@ type spot struct {
 	told   [3]float64
 	toldAt float64
 	rests  bool
+	mixed  castKey          // the cast it mixed with (#484, mixes.go)
 	helped map[*player]bool // whom a spot that lasts helped up, once each (#468)
 	// on is the keeper a glow goes with and heals alone (#482), and dark
 	// says one that is over before its time.
@@ -140,6 +142,7 @@ type burn struct {
 	left  int
 	every float64
 	next  float64
+	mix   string // the mix it is of (#484), or ""
 }
 
 // placeAt holds a placed skill's point to its range from the body, along
@@ -214,11 +217,15 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 // it was put, or (#371) at the user's feet as it lands, for a spot
 // at_self and a strip, which runs the way the blow faces. A spot with a
 // first harm takes it from the enemies inside at once.
-func (s *Server) place(p *player, b blow) {
+func (s *Server) place(p *player, b blow) { s.placeAt(p, b, p.pos) }
+
+// placeAt is place with the user's feet somewhere: a straw keeper does a
+// skill for a player (#484).
+func (s *Server) placeAt(p *player, b blow, feet [3]float64) {
 	sp := b.skill.Spot
 	g := &spot{in: p.in, by: p, skill: b.skill, n: b.n, family: b.family, at: b.point, way: b.yaw, from: b.lands, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
 	if sp.AtSelf || sp.Strip != nil {
-		g.at = p.pos
+		g.at = feet
 	}
 	told := proto.Spot{Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Friendly(), Twist: twistLook(b.skill)}
 	if st := sp.Strip; st != nil {
@@ -330,6 +337,9 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	}
 	t.health -= harm
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
+	if foe && harm > 0 {
+		s.lanternWorks(p) // #485
+	}
 	// Weak tells the games the blow counted double, for its ×2! (#340).
 	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0, Cause: cause})
 	switch {
@@ -384,6 +394,9 @@ func (s *Server) flyShot(f *shot) bool {
 	most := f.farthest()
 	goes := min(most, (s.now-f.at)*sh.Speed)
 	for f.gone < goes {
+		if s.mixShot(f) {
+			return true // it went on as another (#484)
+		}
 		from := f.pos
 		fromGone := f.gone
 		f.gone = min(goes, f.gone+shotStep)
@@ -501,6 +514,7 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	if sh.Pin > 0 {
 		s.pin(t, when+sh.Pin) // Snare Arrow (#371 S3)
 	}
+	s.mixHits(f, t, when) // #484
 }
 
 // met is a thing a shot step meets, at a share of the step.
@@ -694,7 +708,7 @@ func (s *Server) slowAt(t *thing) float64 {
 			share = min(share, sp.Slow)
 		}
 	}
-	return min(share, s.drowsing(t)) // a Lullaby (#480)
+	return min(share, s.drowsing(t), s.giantSlows(t)) // a Lullaby (#480), the Old Keeper's lantern (#485)
 }
 
 // knock pushes a creature a skill hit away from the player, on the sand
@@ -723,6 +737,9 @@ func (s *Server) spotTick(g *spot, at float64) {
 				continue
 			}
 			if o.down && sp.Revive && g.helps(o) {
+				if o != g.by {
+					s.lanternHelped(o) // #485
+				}
 				s.rekindle(o, at) // Rekindle (#371 S4), then its heal
 			}
 			if o.down {
@@ -733,6 +750,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 			}
 			if sp.Ward != nil {
 				s.giveWard(o, g.by, sp.Ward, at) // Ember Shield (#371 S3)
+				s.mixWard(g, o, at)              // #484: before keepWard, which keeps until when it lasts
 				s.keepWard(o, g, at)             // #482
 			}
 			if sp.Glow != nil && sp.Glow.Reach == 0 {
@@ -769,6 +787,9 @@ func (s *Server) mend(p, by *player, heal int) {
 		return
 	}
 	p.health += heal
+	if by != p {
+		s.lanternWorks(by) // #485
+	}
 	s.tellIn(p.in, nil, proto.Mended{Who: p.number, By: by.number, Heal: heal, Health: p.health})
 }
 

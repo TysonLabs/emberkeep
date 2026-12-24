@@ -1812,6 +1812,23 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   - *Mark*: a gold arrow of blocks, a ring and a column of light at the
     place, for the party.
   `-menu charm-lullaby` (any id) takes a picture of a friend with one.
+- **The Echoes' wheel** (Y, `echoesdraw.go`, #486; the rules are in
+  [Echoes](echoes.md)): the view darkens by 45% and ten 140 by 106 tiles stand
+  in a ring, the first at the top and the rest clockwise, each with its
+  number key. A learned one shows its picture and name; the others are
+  black shapes with "?" and three small leaves for the best try. The tile
+  the pointer or the arrow keys chose has a 3 px gold edge, and the 400 by 156
+  panel in the middle says what it does, or the riddle that leads to it. It is
+  a menu: the player stands still, and Esc closes it alone.
+- **An Echo learned** is told once: the banner "New Echo! Mud Pie" and a toast
+  with "Press Y to do it."
+- **The leaves** (`drawEchoLeaves`), which stay lit for the whole run: for 3.5 s after a leaf lights, a small
+  dark panel with three leaves, the lit ones gold with a cream vein, and "One
+  more dodge!" or "Now win!". Over the keeper's head in third person, at the
+  top of the view in first. The new leaf pops; not with Reduced motion.
+- **Join in**: while a friend near has just started an Echo, a notice under
+  the middle of the view: "Bo does Mud Pie! [Y] Join in". An Echo's word
+  ("Splat!") shows over each head for a second from its funny moment.
 - **The bar beside the action bar** (`microBoxes`): five 44 square
   buttons, 6 apart, on a dark panel: Character [P] (a keeper), Weapons
   [U] (a sword), Inventory [I] (a pouch), Talents [K] (a star) and Guide
@@ -2266,11 +2283,13 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   keeper's own hearth from then on. A small one hangs over the party's cards,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
-- **The Old Keeper arrives** at the end of lesson 5 (`quest_arrive.go`): warm
-  light comes up and he stands behind the wall of the ground, 34 blocks back,
-  so that his face shows over it. He is talked to at the lantern. It stands in
-  for #485.
-- **The Gardener comes to the table** at the end of The Very Polite Weeds: the
+- **The Old Keeper comes** at the end of lesson 5 as he does to a party
+  ([The party's lantern](#the-partys-lantern)): the lantern shows on the
+  screen and each job lights a pane, `G` is held beside the old lantern, and he
+  kneels behind the wall, 30 blocks away, so that all of his face shows. What he says is in the talk, not in captions, and the pin of
+  the gold mark is over him.
+- **The Gardener comes to the table** (`quest_arrive.go`) at the end of The
+  Very Polite Weeds: the
   gold mark is on the empty place, the Gardener rises there in the same light
   and then sits down.
   The three candles of the script are not built.
@@ -2371,6 +2390,33 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   (see "The Elemental's Garden"); `-menu dungeons`
   (or `dungeons-open`, with each dungeon cleared) shows the Guide's page,
   and `-dungeon … -menu leave-dungeon` the question.
+
+### The party's lantern
+
+The Old Keeper's lantern and visit (#485). Code: `cmd/emberkeep/giant.go` and
+`giantdraw.go`; the rules are in [Weapon skills](skills.md).
+
+- **Lantern**, 50 × 78, left of the health strip, in dungeons, the Keep's
+  wards and lesson 5. Four panes light from the bottom up, and a pane that has just lit
+  shines for 0.6 s. Full, it glows; with reduced motion the glow is still.
+- **Words** over it: "Play well together and the lantern fills!" the first
+  time, then `G` and "Everyone, hold the key!" ("Hold the key!" alone), and
+  "He is coming!". Never a count, and never who is late.
+- **Keys**: a key of light over each keeper who holds, and a gold ring under
+  them. A friend's ring that is not lit glows softly and says "Come in!".
+- **He is gold and cream**, never the orange of danger. His lines are captions
+  near the top; the great move is named after the place ("Goodnight,
+  Garden!").
+- **Danger stays on top of him.** Telegraphs are drawn after him. When he is
+  between the eye and ground where an enemy will hit, or the keeper, 16% of
+  him is left; before an enemy that does nothing yet, 45% of him or 30% of
+  his shield. Else he is whole.
+- **Camera**: with a party it tips up 15° and draws back 6 blocks as he comes.
+  With reduced motion it stays.
+- Pictures: `-dungeon elementals_garden -arena -dungeon-screen fight -fight
+  -third -skill-fx keeper-aims` (or `keeper-lantern`, `-key`, `-comes`,
+  `-faint`, `-hits`, `-bye`, `-bang`, `-shield`, `-twang`, `-thump`, `-light`,
+  `-low`, `-danger`).
 
 ### Parties
 
@@ -2516,6 +2562,16 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 - **A found page** shows the icon and the facts on the card, the name,
   chips and "Found", the words, the skills and See also. Previous and Next
   step through the category, locked entries too.
+- **Mixes and Echoes** (#483, `codexhintsdraw.go`, after
+  `docs/storyboards/art/codex-hints.webp`): tiles 104 high, so that all ten show
+  at once, each with its shapes in place of the ? and the padlock: black on
+  parchment, in colour with a violet edge when half known, with a gold edge
+  when found. A page not found has the shapes large at the left with a plus
+  (or three grey leaves under an Echo's creature), and at the right ???, "Not
+  found yet", the riddle in Dialog size, and one line of what to try, or the
+  best try so far. A found one has its picture, name, weapons, how to do it and
+  "Found first by"; an Echo also has "Do it now". Never an error, a score or
+  the word "failed". The rules are in docs/codex.md.
 - **Search** looks in the names, chips, summaries and words of found
   entries, whatever the capitals, and lists them under their category.
   Nothing found: "Nothing found. Try another word."
@@ -2530,10 +2586,12 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 - A weapon's page has TWISTS (#482): a row for each skill they change, with
   each one's name in gold and its sentence.
 - `-screenshot … -menu codex`, `entry`, `entry-fire_staff`,
-  `entry-ember_censer`, `locked` or `search` takes a picture.
+  `entry-ember_censer`, `locked` or `search` takes a picture; so do `mixes`,
+  `echoes`, `mixlocked`, `mixhalf`, `mixfound`, `mixplain`, `echolocked`,
+  `echotry` and `echofound`, and `newmix` with `-fight` the banner of a mix
+  just found.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
-  (no weapon has levels), saving what was found (it lasts one game; see
-  docs/codex.md), and gamepad keys.
+  (no weapon has levels), "Read it to me" on a riddle, and gamepad keys.
 
 ### Settings
 

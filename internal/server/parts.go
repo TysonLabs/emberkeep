@@ -41,6 +41,8 @@ type keeperParts struct {
 	starIDs           []int        // their Spots
 	starsOf           int
 	starsUntil        float64
+	didLast           string // the mix that a skill they did at didAt is the first half of (#484)
+	didAt             float64
 	ward              kept    // what their ward does at its end (#482)
 	readyUntil        float64 // the next drawn shot is at its full draw until then (#481)
 }
@@ -54,6 +56,7 @@ type thingParts struct {
 	sleepFrom, sleepUntil, drowsy float64
 	sleepBy                       int       // the player whose Lullaby it is
 	sleepTold                     bool      // the games were told it sleeps
+	openFrom, openUntil           float64   // it glows from the Old Keeper's arrow (#485)
 	beside                        []*player // who stands against it while it is drowsy or asleep
 	rides                         bool      // a ball carries it along (#482)
 }
@@ -78,6 +81,7 @@ type sweep struct {
 	start       float64
 	front, far  float64 // how far its front is, and how far it goes
 	hit         map[*thing]bool
+	also        func(*thing, float64) // what a mix does to each it hits and does not beat (#484), or nil
 }
 
 // parry is a fan before a keeper that no enemy's thrown shot passes.
@@ -370,6 +374,9 @@ func (s *Server) moveWave(v *sweep) bool {
 		}
 		if v.toss > 0 {
 			s.toss(t, v.toss, s.now)
+		}
+		if v.also != nil {
+			v.also(t, s.now)
 		}
 	}
 	for _, t := range beaten {

@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The lesson ground of Better Together (#467). The start looks at the bramble, and the Old Keeper comes up 4 blocks before it, behind the lantern. The middle is 24.5, 8, 24.5.",
+  "note": "The lesson ground of Better Together (#467). The start looks at the bramble, and the Old Keeper kneels 30 blocks that way, behind the wall (internal/server/quest_lantern.go). The middle is 24.5, 8, 24.5.",
   "id": "bramble_ground",
   "copy": {"of": "grounds", "from": [72, 0, 72]},
   "size": [49, 24, 49],

@@ -78,7 +78,8 @@ same. In these two clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
-The shipped data has one new movement: `build-swing.json`, Build Mode's
+The ten `echo-*.json` are the bodies of the [Echoes](echoes.md) (#486): emotes
+on the whole body. The other new movement is `build-swing.json`, Build Mode's
 short swing of the right arm on each place and break (#280). It plays on
 the upper body and does not hit (no `phases`, no `hit_ms`): 0 to 60 ms
 the arm rises, to 120 ms it strikes down, back to rest at 220 ms. Its
@@ -325,6 +326,8 @@ if a foot would be out of reach.
 - `STAFF_SHEET=/tmp/staff.png go test -count=1 -v -run TestStaffSheet
   ./cmd/internal/figure` draws the Fire Staff's silhouettes to a picture,
   from the side, from ahead and from behind, with no window.
+- A clip of the whole body that hits nobody (an Echo) is one of these: it
+  hops, rolls and stands on one toe.
 - Only the drawing changes. The server and the messages do not.
 - The playground marks the planted feet and how far each slides in a
   frame (`-feet`, the J key). The movement `turn in place` turns the body

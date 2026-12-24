@@ -144,7 +144,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory) or Talents & Abilities (talents), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -414,8 +414,10 @@ type game struct {
 	regrow carving.Regrow // the carved ground growing back (#203)
 	drawn  look           // the look the world is drawn in
 	charms charmsSeen     // what keepsakes do (charms.go, #466)
+	echoes echoesSeen     // the Echoes (echoes.go, #486)
 	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
-	found  codex.Found    // the Codex entries the player has found, this game
+	found  codex.Found    // the Codex entries the player has found
+	kept   codexKept      // what the server keeps of the Codex (#483)
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
 	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
@@ -585,6 +587,7 @@ type game struct {
 	spots     []proto.Spot
 	blowSpots []blowSpot
 	parts     partsSeen // the shared skill parts (parts.go, #480)
+	giant     giantSeen // the party's lantern and the Old Keeper (giant.go, #485)
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
@@ -886,7 +889,7 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	main, off := held(&models[g.model], g.mode == fighting, g.inHand())
+	main, off := held(&models[g.model], g.mode == fighting && !g.echoing(me), g.inHand())
 	main = satchelHand(main, g.inHand(), &g.anim, g.handLevel()) // #468
 	return &figure.Figure{
 		Model: &models[g.model],
@@ -2147,6 +2150,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
 			free := !g.menu.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			if free && loading.done() {
+				g.echoKeys() // #486: before the other keys, which its wheel keeps
+			}
+			free = g.playKeysFree(free)
 			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
 				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 			}
@@ -2174,6 +2181,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && rl.IsKeyPressed(charmKey) && !g.inMenu() {
 				g.useCharm() // #466
 			}
+			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
@@ -2415,9 +2423,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.shakes() {
 			seen = g.impact.Shaken(g.cam, fieldOfView)
 		}
+		seen = g.giantCamera(seen) // it looks up as the Old Keeper comes (#485)
+		sc.giant = g.giantLook(sc.cast)
 		g.glows.Pass(float64(rl.GetFrameTime()))
 		parts.run("lights", func() { glow.Shine(g.charmLamps(g.glows.Shown(), sc.day.tint)) })
 		sc.charms = g.passCharms(float64(rl.GetFrameTime())) // #466
+		sc.echoes = g.passEchoes(&sc.charms)                 // #486
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
 		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
@@ -2451,6 +2462,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			pictures = math.MaxInt // the picture is of one frame: all are in it
 		}
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...), pictures)
+		sc.prepareHints(g, pictures) // #483: before the daylight is set
 		sc.setDaylight(g.hour(), g.daySeconds())
 		sc.loaded = loading.done()
 		mark := g.preview()
@@ -2533,12 +2545,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				} else {
 					sc.drawDungeonOver(g, &seen)
 					sc.drawWardOver(g, &seen) // the Keep's wards (#443)
+					sc.drawLantern(g, &seen)  // the party's lantern and the Old Keeper's words (#485)
 				}
 				if g.at.realm == proto.Land && !g.inMenu() && !g.busy() {
 					sc.drawHearthWord(g, &seen) // #337: the Hearth's signpost
 				}
 				sc.drawQuests(g, &seen)
 				sc.drawTravel(g)
+				sc.drawEchoHUD(g, &seen) // #486
 				if g.rpgDraws() {
 					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
 				}

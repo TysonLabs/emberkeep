@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Lesson 5 (#467): guard, shoot, burn, mend. docs/quests/scripts/05-better_together.md. The Old Keeper comes in step large: he stands 4 blocks before the start of bramble_ground.",
+  "note": "Lesson 5 (#467): guard, shoot, burn, mend. docs/quests/scripts/05-better_together.md. Each job lights one pane of the lantern. It is the lantern of a fight: its key is held (use.calls), and the Old Keeper comes as he does there, beside the keeper and a little ahead.",
   "id": "better_together",
   "name": "Better Together",
   "chapter": "lessons",
@@ -89,8 +89,8 @@
       "hints": {"nudge": "Put a warm ring on the flowers.", "show": "Press one, look at the flowers, and click."},
       "lend": "ember_censer", "use": {"prop": "flower", "count": 2, "hit": {"weapon": "ember_censer", "skill": 1}}, "in": "bramble_ground"},
     {"id": "lantern", "kind": "use", "objective": "Hold the lantern.", "icon": "lantern_full", "before": "full", "after": "light",
-      "hints": {"nudge": "Go to the lantern and press the key.", "show": "Stand by the old lantern and press the key."},
-      "use": {"prop": "lantern", "count": 1}, "in": "bramble_ground"},
+      "hints": {"nudge": "Go to the lantern and hold the key down.", "show": "Stand by the lantern. Hold G until it shines."},
+      "use": {"prop": "lantern", "count": 1, "calls": true}, "in": "bramble_ground"},
     {"id": "large", "kind": "choose", "objective": "Say hello to the Old Keeper.", "icon": "old_keeper",
       "hints": {"nudge": "Wave! He likes waving.", "show": "Walk to him and press the key. He is not hungry for people."},
       "choose": {"who": "old_keeper", "talk": "hello"}, "in": "bramble_ground"},

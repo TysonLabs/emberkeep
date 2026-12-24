@@ -41,6 +41,9 @@ func emberTwistID(f progress.Type, look int) string {
 
 // twistOf gives what a spot's look keeps of its Twist.
 func (g *game) twistOf(s proto.Spot) twistSeen {
+	if s.Mix != "" {
+		return twistSeen{} // a mix's look is its own (#484)
+	}
 	return twistSeen{id: emberTwistID(s.Family, s.Twist), from: s.At, vel: s.Vel, follow: s.Follow > 0, still: g.settings.ReducedMotion}
 }
 

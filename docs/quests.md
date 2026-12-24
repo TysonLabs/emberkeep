@@ -92,7 +92,7 @@ may be there:
 | `go` | `to` | The keeper is there |
 | `find` | `prop`, `count` | That many are found |
 | `carry` | `prop`, `count`, `to` | That many are brought |
-| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow. An arrow counts only for the step it was loosed on. Optional `wakes` (one of the cast): they sleep in this brazier until it is lit |
+| `use` | `prop`, `count`, optional `hit` | That many are pulled, lit or rung. With `hit` they want a blow and not the use key: `weapon` (a type), `skill` (0 the attack, 1 to 4 the skills), `draw` (0 to 1, how far a bow is drawn). Each may be left out: `{}` is any blow. An arrow counts only for the step it was loosed on. Optional `wakes` (one of the cast): they sleep in this brazier until it is lit. Optional `calls`: true for a lantern that calls the Old Keeper: a keeper holds the lantern's key (`G`) beside it. It is one thing in a set piece, wants no `hit`, and is there once in a quest. Each `use` step with a `hit` before it lights an equal part |
 | `order` | `prop`, `spots` | They are used in that order. A wrong one starts the row again |
 | `match` | `pairs` of `prop` and `to` | Each is in its place |
 | `defeat` | `foes` (`kind`, `count`, optional `name`), `at`, optional `dodges` (1 to 9) | They are calmed. With `dodges`, the keeper was in an attack's shape and out of it as it landed that often; calmed foes come again until then |
@@ -506,7 +506,7 @@ form 18 had, three records with a form of their own, and one for the world:
 | Record | Package | Holds |
 |---|---|---|
 | Journal | `quest.Journal` | Each quest taken (its step by id, how much is done, which things, the answers), the quest followed, Memories, lasting things, who is awake, and "I know all this!" |
-| Codex | `codex.Known` | Entries found, entries half seen (one skill of a mix), the best tries at Echoes (#483, #484, #486) |
+| Codex | `codex.Known` | Entries found, the skills seen that go into a mix, the best tries at Echoes (#483, #484, #486) |
 | Made looks | `madelook.Shelf` | Up to 20 looks, the one worn over each weapon type, boss marks (#487) |
 | Firsts (the world's) | `codex.Firsts` | Who found each mix and Echo first |
 
@@ -646,6 +646,15 @@ both writes and reads it).
 | The Old Keeper (#485) | `HoldKey` | `Lantern`, `KeyHeld`, `OldKeeper` |
 | Sounds (#189, #474) | `Motion`, `Hold` | `Motioned`, `Built`; `Hit`, `Thing` and `Block` on `ShotEnded`, `Cause` on `Hurt`, `Place` on `DungeonNote` |
 
+The row of the Old Keeper is built (#485). Lesson 5 (#467) uses it through a
+step's `calls` (`internal/server/quest_lantern.go`), with two calls:
+
+- `arrival(p)` plays his short scene for one keeper: he comes, says hello,
+  nods and goes. Nothing is harmed. It gives the seconds it takes, or 0 when
+  he is with somebody else: then ask again later.
+- `lessonLantern(p, share)` puts light in the keeper's lantern on the land,
+  or in their set piece, where it does not fill by itself. When it is full, `HoldKey` calls him.
+
 A quest's messages carry ids and never text: the game has the same files. A
 game turns the bubbles of a talk itself, at its keeper's own speed, and says
 only that a talk is over.
@@ -656,7 +665,9 @@ that row; it keeps a `PickTwist`; it tells others the `Outfit` (but no made
 look); and it does the whole row for sounds. It tells
 all of the shared skill parts (#480) but `Shoved`, and the game shows them,
 but for `Holding` ([Weapon skills](skills.md), "What a game is told and
-shows"). Every other request, but `UseCharm` and `QuestKnowAll`, is read and
+shows"). It keeps a `CodexMet` and tells the whole row of the Codex
+([What is kept](codex.md#what-is-kept)), and it does the [Echoes](echoes.md)
+(`Emote`, `Emoted`); the mixes themselves are #484's. Every other request, but `UseCharm` and `QuestKnowAll`, is read and
 ignored until its issue is built, and the game sends and shows none of them
 yet.
 

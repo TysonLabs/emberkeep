@@ -28,8 +28,9 @@ type partsLook struct {
 	keepers []keeperLook
 	minds   []mindLook
 	puffs   []puffLook
-	right   [3]float64 // the camera's right hand, for what faces it
-	now     float64    // the server time, or 0 to hold still (reduced motion)
+	straws  []proto.Laid // #484
+	right   [3]float64   // the camera's right hand, for what faces it
+	now     float64      // the server time, or 0 to hold still (reduced motion)
 }
 
 type laidLook struct {
@@ -62,10 +63,11 @@ type mindLook struct {
 }
 
 type puffLook struct {
-	pos  [3]float64
-	age  float64
-	back bool
-	star bool
+	pos   [3]float64
+	age   float64
+	back  bool
+	star  bool
+	faint bool
 }
 
 // endingTime is how long before it goes a raised thing blinks, in seconds:
@@ -79,7 +81,11 @@ func (g *game) partsAt(now float64) partsLook {
 	if g.settings.ReducedMotion {
 		out.now = 0
 	}
+	out.straws = g.strawsAt()
 	for _, l := range g.parts.laid {
+		if l.Who == 0 && l.Skill == giantSkill {
+			continue // the Old Keeper's own shield (#485, giant.go)
+		}
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
 			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, what: l.What, look: twistID(l.Type, l.Twist), up: up, ending: l.Until-now < endingTime, cup: l.What == proto.LaidPickup, hedge: l.pass})
 		}
@@ -114,7 +120,7 @@ func (g *game) partsAt(now float64) partsLook {
 	}
 	for _, u := range g.parts.puffs {
 		if age := now - u.at; age >= 0 && age < puffTime {
-			out.puffs = append(out.puffs, puffLook{pos: u.pos, age: age, back: u.back, star: u.star})
+			out.puffs = append(out.puffs, puffLook{pos: u.pos, age: age, back: u.back, star: u.star, faint: u.faint})
 		}
 	}
 	return out
@@ -167,11 +173,13 @@ func drawAuras(p partsLook) {
 		if u.back {
 			col = friendGold
 		}
-		for i := range 5 {
-			sin, cos := math.Sincos(float64(i) * 2 * math.Pi / 5)
-			at := [3]float64{u.pos[0] + p.right[0]*cos*share*0.9, u.pos[1] + sin*share*0.9, u.pos[2] + p.right[2]*cos*share*0.9}
-			orb(v3(at), float32(0.3-0.15*share), 5, 6, faint(col, a))
-		}
+		asWhose(u.faint, func() {
+			for i := range 5 {
+				sin, cos := math.Sincos(float64(i) * 2 * math.Pi / 5)
+				at := [3]float64{u.pos[0] + p.right[0]*cos*share*0.9, u.pos[1] + sin*share*0.9, u.pos[2] + p.right[2]*cos*share*0.9}
+				orb(v3(at), float32(0.3-0.15*share), 5, 6, faint(col, a))
+			}
+		})
 	}
 }
 

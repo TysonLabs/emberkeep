@@ -17,7 +17,7 @@ import (
 // starter weapon (so no two of one family), in one party.
 func partyOfN(t *testing.T, n int, c Config) (*Server, []int) {
 	t.Helper()
-	c.Seed, c.Capacity = 7, 4
+	c.Seed, c.Capacity, c.AllWeapons = 7, 4, true
 	s, err := New(c)
 	if err != nil {
 		t.Fatal(err)

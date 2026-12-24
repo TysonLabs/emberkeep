@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/internal/record"
 )
@@ -14,13 +15,16 @@ import (
 // once. A Known is never changed in place, so it can be shared.
 type Known struct {
 	Found []string
-	// Half are the entries seen in part: one skill of a mix.
+	// Half are the skills seen that go into a mix, by hints.SkillID: a mix
+	// that is not found yet shows the half that is seen in its colours. One
+	// skill can be half of many mixes. (Until #483 was built, this was to be
+	// the entries seen in part.)
 	Half []string
 	// Tries are the best tries at the Echoes not learned yet.
 	Tries []Try
 }
 
-// Try is the most leaves a keeper lit in one fight for an Echo (#486).
+// Try is the most leaves a keeper lit in one run for an Echo (#486).
 type Try struct {
 	ID     string
 	Leaves int // 1 to EchoLeaves
@@ -60,8 +64,7 @@ func (k Known) Find(id string) (Known, bool) {
 	return k, true
 }
 
-// Glimpse gives what is known with an entry half seen, and whether it is
-// new. A found entry stays found.
+// Glimpse gives what is known with a skill seen, and whether it is new.
 func (k Known) Glimpse(id string) (Known, bool) {
 	if k.Has(id) {
 		return k, false
@@ -93,11 +96,16 @@ func (k Known) Equal(o Known) bool {
 }
 
 // With gives the firsts with an entry found by who, unless somebody found
-// it before, and whether it was the first.
+// it before, and whether it was the first. A name too long for the record
+// is cut: a record that does not read would stop the world from loading.
 func (f Firsts) With(id, who string) (Firsts, bool) {
 	i, ok := slices.BinarySearchFunc(f, id, func(x First, id string) int { return strings.Compare(x.ID, id) })
 	if ok {
 		return f, false
+	}
+	for len(who) > maxWho {
+		_, n := utf8.DecodeLastRuneInString(who)
+		who = who[:len(who)-n]
 	}
 	return slices.Insert(slices.Clone(f), i, First{id, who}), true
 }

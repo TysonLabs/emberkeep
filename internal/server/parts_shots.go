@@ -83,7 +83,7 @@ func (s *Server) tellShot(f *shot, reach float64) {
 // and tells its world how it turned and from which creature. The shot
 // that goes on waits in flights.
 func (s *Server) turnShot(f *shot, how int, t *thing, k *combat.Skill, dir [3]float64, reach, when float64) *shot {
-	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: when, last: when, said: f.said, step: f.step}
+	o := &shot{id: f.id, in: f.in, by: f.by, skill: k, family: f.family, n: f.n, from: f.pos, dir: dir, pos: f.pos, at: when, last: when, said: f.said, mix: f.mix, step: f.step}
 	o.turn = &proto.ShotTurned{ID: f.id, How: how, Pos: f.pos, Dir: dir, Speed: k.Shot.Speed, Range: reach, At: when}
 	if t != nil {
 		o.turn.Thing = t.id
@@ -195,6 +195,10 @@ func (s *Server) flyHome(f *shot) bool {
 		if d <= homeNear {
 			s.tellIn(f.in, nil, proto.ShotTurned{ID: f.id, How: proto.ShotCaught, Pos: f.pos, At: s.now})
 			return true
+		}
+		f.dir = dir
+		if s.mixShot(f) {
+			return true // it went on as another (#484)
 		}
 		step := min(left, shotStep, d)
 		from, to, gone := f.pos, f.pos, f.gone
@@ -428,7 +432,11 @@ func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) 
 	if i >= 0 {
 		area = &b.more[i]
 	}
-	s.tellThing(t, proto.LobStopped{Thing: t.id, By: c.by.number, Back: c.shots.Does == combat.ShotTurn, Pos: chest(pos), At: at, Ground: area.At})
+	by := 0 // the Old Keeper's shield belongs to nobody
+	if c.by != nil {
+		by = c.by.number
+	}
+	s.tellThing(t, proto.LobStopped{Thing: t.id, By: by, Back: c.shots.Does == combat.ShotTurn, Pos: chest(pos), At: at, Ground: area.At})
 	left := 0
 	for _, a := range append([]combat.Area{b.area}, b.more...) {
 		if a.Form != noGround {

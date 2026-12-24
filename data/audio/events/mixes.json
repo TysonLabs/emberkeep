@@ -1,0 +1,15 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "mixes.golden_arrow": {"recipe": "mixes.golden_arrow", "group": "effects", "variations": 3, "gain": 0.39, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.smoke_ring": {"recipe": "mixes.smoke_ring", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.fire_whirl": {"recipe": "mixes.fire_whirl", "group": "effects", "variations": 3, "gain": 0.39, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.rolling_fire": {"recipe": "mixes.rolling_fire", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.pop_goes_the_cloud": {"recipe": "mixes.pop_goes_the_cloud", "group": "effects", "variations": 3, "gain": 0.44, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.special_delivery": {"recipe": "mixes.special_delivery", "group": "effects", "variations": 3, "gain": 0.38, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.flock_of_arrows": {"recipe": "mixes.flock_of_arrows", "group": "effects", "variations": 3, "gain": 0.35, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.puddle_jump": {"recipe": "mixes.puddle_jump", "group": "effects", "variations": 3, "gain": 0.41, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.warm_blanket": {"recipe": "mixes.warm_blanket", "group": "effects", "variations": 3, "gain": 0.4, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12},
+    "mixes.one_keeper_band": {"recipe": "mixes.one_keeper_band", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 6, "far": 60}, "most": 3, "gap_ms": 150, "priority": 65, "duck": 0.12}
+  }
+}

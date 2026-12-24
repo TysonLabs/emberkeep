@@ -54,12 +54,14 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
 | `progress/progress.json` | 2 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
 | `weapons/weapons.json` | 2 | `internal/combat` (`families.go`); its skill levels are checked against `progress/progress.json` (the folder's, else the built-in one) | "Weapon families" in [Architecture](architecture.md) |
+| `weapons/mixes.json` | 1 | `internal/combat` (`mixes.go`); its skills are checked against `weapons/weapons.json` (the folder's, else the built-in one) | "Mixes" in [Weapon skills](skills.md#mixes-484) |
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `audio/recipes/*.json` | 1 | `internal/synth` (`recipe.go`) | "Recipes" in [Sound](audio.md) |
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
+| `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
 | `questprops/*.json` | 1 | `internal/questprop` | [Quests: how a thing looks](quests.md#how-a-thing-looks) |
 | `quests/scenes/*.json` | 1 | `internal/quest` (`ReadStage`, `CheckStages`) | [Quests: a set piece](quests.md#a-set-piece) |

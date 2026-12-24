@@ -19,7 +19,7 @@ As of 20 December 2026:
   the launcher. See [Logs](logs.md).
 - **Started:** combat and Season 1 character progression and gear, and
   the Spring dungeons. Four starter weapon families, Sparring, levels,
-  Twists (#477; some still to be built), the Character, Inventory and Talents & Abilities menus (#337), the Hearth, the three Spring solo dungeons
+  Twists (#477, all built), the Character, Inventory and Talents & Abilities menus (#337), the Hearth, the three Spring solo dungeons
   (#324), and the Elemental's Garden with the Nature Elemental, the Spring
   Ember and the hearth's upgrade (#325), and parties of up to four with
   downed and revive (#326) are built.

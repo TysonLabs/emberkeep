@@ -36,6 +36,7 @@ var (
 		"places": {-52, -18}, "keep": {-46, -14}, "wildlife": {-52, -20},
 		"menus": {-46, -20}, "progress": {-36, -12}, "quests": {-40, -12},
 		"music": {-42, -12},
+		"mixes": {-30, -14}, "old_keeper": {-34, -12}, "echoes": {-34, -15}, "codex": {-38, -16},
 	}
 	anyBand = band{-52, -9}
 )

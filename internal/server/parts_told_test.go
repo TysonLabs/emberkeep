@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -283,7 +284,8 @@ func TestARaisedThingIsTold(t *testing.T) {
 	if len(got) != 1 || got[0].What != proto.LaidPillar || got[0].Size != [3]float64{3, 2.5, 3} || got[0].Pos != r.by(5, 0) || got[0].Who != r.ann.number {
 		t.Fatalf("told %+v", got)
 	}
-	if late := of[proto.Laid](r.arrives()); len(late) != 1 || late[0] != got[0] {
+	late := slices.DeleteFunc(of[proto.Laid](r.arrives()), func(l proto.Laid) bool { return l.Who == 0 }) // the straw keepers (#484)
+	if len(late) != 1 || late[0] != got[0] {
 		t.Errorf("one who arrives is told %+v", late)
 	}
 	r.Leave(r.ann.number)

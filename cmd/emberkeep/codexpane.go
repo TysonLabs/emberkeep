@@ -376,12 +376,15 @@ func showMenu(g *game, what string) {
 		showLevelUp(g)
 		return
 	}
-	if showTwist(g, what) {
-		return // #477
+	if showTwist(g, what) || showHints(g, what) {
+		return // #477, #483
 	}
 	if id, ok := strings.CutPrefix(what, "charm-"); ok {
 		demoCharm(g, id) // no menu: a keepsake at work (#466)
 		return
+	}
+	if demoEcho(g, what) {
+		return // #486
 	}
 	if pane, ok := rpgPictures[what]; ok {
 		// Character, Weapons, Inventory or Talents & Abilities (#337) with

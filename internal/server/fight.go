@@ -86,6 +86,7 @@ type blow struct {
 	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
 	step   string  // the quest step on which the blow was accepted
 	turn   int     // how many times it has turned already (#481: Spinning Top)
+	first  float64 // when its first turn landed, once it has turned
 }
 
 // The target to practise on.
@@ -154,6 +155,7 @@ func (s *Server) meet(p *player) {
 		}
 	}
 	s.tellStanding(p)
+	s.tellGiant(p) // #485
 }
 
 // tellStates gives dst the timed combat states src has now. Their original
@@ -166,6 +168,7 @@ func (s *Server) tellStates(dst, src *player) {
 		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
 	}
 	dst.out = append(dst.out, s.partStates(src)...) // #480
+	s.tellEcho(dst, src)                            // #486
 }
 
 // stance takes a player's weapon out, or puts it away.
@@ -219,6 +222,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point,
 		Press: r.Press, Held: r.Held, Points: r.Points})
+	s.seesSkill(p, w.Kind, r.Skill) // #483
 }
 
 // hitIn gives how long after its Strike a blow's hit lands, in seconds. A
@@ -247,6 +251,7 @@ func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fl
 func (s *Server) roll(p *player) {
 	s.dropBlows(p)
 	s.delveRoll(p) // Brave and bold (#325)
+	s.echoStop(p)  // #486
 	s.tell(p, proto.Motioned{Who: p.number, What: proto.MotionRoll, Pos: p.pos, At: s.now})
 }
 
@@ -314,8 +319,11 @@ func (s *Server) Tick(dt float64) {
 	s.flyShots()
 	s.tickSpots()
 	s.tickBurns()
-	s.tickParts()  // the shared skill parts (#480)
-	s.tickCharms() // what keepsakes do (#466)
+	s.tickParts()    // the shared skill parts (#480)
+	s.tickMixes()    // #484
+	s.tickCharms()   // what keepsakes do (#466)
+	s.tickEchoes()   // #486
+	s.tickLanterns() // the party's lantern and the Old Keeper (#485)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
@@ -332,7 +340,8 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
-	s.questStrike(p, b) // a quest's things that want a blow (#462)
+	defer s.mixBlow(p, b) // what it goes through (#484)
+	s.questStrike(p, b)   // a quest's things that want a blow (#462)
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}

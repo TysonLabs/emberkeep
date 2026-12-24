@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "echoes.sprout_hop": {"recipe": "echoes.sprout_hop", "group": "effects", "variations": 3, "gain": 0.26, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.puppy_pounce": {"recipe": "echoes.puppy_pounce", "group": "effects", "variations": 3, "gain": 0.46, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.mud_pie": {"recipe": "echoes.mud_pie", "group": "effects", "variations": 3, "gain": 0.55, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.ptoo": {"recipe": "echoes.ptoo", "group": "effects", "variations": 3, "gain": 0.48, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.roly_poly": {"recipe": "echoes.roly_poly", "group": "effects", "variations": 3, "gain": 0.36, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.grow_up": {"recipe": "echoes.grow_up", "group": "effects", "variations": 3, "gain": 0.29, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.watering_time": {"recipe": "echoes.watering_time", "group": "effects", "variations": 3, "gain": 0.42, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.petal_twirl": {"recipe": "echoes.petal_twirl", "group": "effects", "variations": 3, "gain": 0.24, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.granny_hug": {"recipe": "echoes.granny_hug", "group": "effects", "variations": 3, "gain": 0.3, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.grumpy_stomp": {"recipe": "echoes.grumpy_stomp", "group": "effects", "variations": 3, "gain": 0.37, "distance": {"near": 4, "far": 36}, "most": 5, "priority": 55},
+    "echoes.leaf_1": {"recipe": "echoes.leaf_1", "group": "effects", "variations": 2, "gain": 0.34, "most": 2, "priority": 65},
+    "echoes.leaf_2": {"recipe": "echoes.leaf_2", "group": "effects", "variations": 2, "gain": 0.38, "most": 2, "priority": 65},
+    "echoes.leaf_3": {"recipe": "echoes.leaf_3", "group": "effects", "variations": 2, "gain": 0.3, "most": 2, "priority": 65},
+    "echoes.learned": {"recipe": "echoes.learned", "group": "effects", "variations": 1, "gain": 0.41, "most": 1, "priority": 80, "duck": 0.3}
+  }
+}

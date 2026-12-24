@@ -375,14 +375,20 @@ func (s *scene) twistCard(r ui.Rect, row *twistRow, i int, why string) bool {
 // twist gives a choice's picture, loaded the first time it shows. One that
 // does not load is empty, and draws nothing.
 func (a sparArt) twist(id string) rl.Texture2D {
-	if t, ok := a.twists[id]; ok || a.twists == nil {
+	return a.picture(twistPictures, "art/twists/"+id+".jpg")
+}
+
+// picture gives a picture of the storyboards, loaded the first time it
+// shows, by its path in files.
+func (a sparArt) picture(files embed.FS, path string) rl.Texture2D {
+	if t, ok := a.twists[path]; ok || a.twists == nil {
 		return t
 	}
 	var tex rl.Texture2D
-	if b, err := twistPictures.ReadFile("art/twists/" + id + ".jpg"); err != nil {
-		glog.Printf("twists: %v", err)
+	if b, err := files.ReadFile(path); err != nil {
+		glog.Printf("pictures: %v", err)
 	} else if pic, err := jpeg.Decode(bytes.NewReader(b)); err != nil {
-		glog.Printf("twists: %s: %v", id, err)
+		glog.Printf("pictures: %s: %v", path, err)
 	} else {
 		img := rl.NewImageFromImage(pic)
 		tex = rl.LoadTextureFromImage(img)
@@ -390,7 +396,7 @@ func (a sparArt) twist(id string) rl.Texture2D {
 		rl.GenTextureMipmaps(&tex)
 		rl.SetTextureFilter(tex, rl.FilterTrilinear)
 	}
-	a.twists[id] = tex
+	a.twists[path] = tex
 	return tex
 }
 

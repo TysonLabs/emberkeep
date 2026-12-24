@@ -74,11 +74,18 @@ func (g *game) secondSlams(now float64) {
 // some gives how many of n small shapes of a kind show: half of a friend's,
 // and half on Low.
 func (s spotLook) some(n int) int {
+	return fewer(n, s.faint, s.low)
+}
+
+// some is the same of a shot's.
+func (s shotLook) some(n int) int { return fewer(n, s.friend, s.low) }
+
+func fewer(n int, faint, low bool) int {
 	k := float64(n)
-	if s.faint {
+	if faint {
 		k *= impact.TunedBeats().Friend.CountShare
 	}
-	if s.low {
+	if low {
 		k /= 2
 	}
 	return max(3, int(math.Ceil(k)))

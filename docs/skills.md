@@ -595,6 +595,165 @@ with Rocket (its worth is the ring's alone), and how well a child aims.
 To see one: `-screenshot … -fight -third -grounds -hour 12 -skill-fx twist-<id>`,
 with dashes, for example `twist-late-bloom`.
 
+## Mixes (#484)
+
+Put your skill through a friend's (or your own) and something new comes of
+it. The design is [Mixes](storyboards/mixes.md); the ten mixes of the four
+starter weapons are built. Nothing in the game needs one.
+
+`data/weapons/mixes.json` holds them and `internal/combat/mixes.go` reads
+and checks them. A mix has an `id` (its Codex entry's too), a `name`, a
+`line`, a `first` that lies on the ground, a `second` that goes through it
+(each a `weapon` and its `skills`; `basic` is the basic attack), and one
+thing it does:
+
+| Field | What the mix does | Uses the first up |
+|---|---|---|
+| `burn` | The shot leaves a small burn too, one at a time on a creature | No, and both are free to mix again |
+| `mend` | Each shot with a hurt friend ahead turns: it harms no one and mends that friend | No, but the first mixes once |
+| `follow` | What was left goes along with the shot | Yes |
+| `burst` | What was left, in a wider circle; `toss_blocks` throws up, `more` adds a share (at most 0.25) as the second keeper's | Yes |
+| `wave` | What was left travels out as a ring; `drowsy` slows whom it passes | Yes |
+| `roll` | What was left rolls down its strip and `past_blocks` on | Yes |
+| `ward_waits` | A ward given on it runs only from when its keeper leaves it, or it ends | No |
+| `wider` with `within_s` | A dash so soon after the first is so many times as wide | The first leaves nothing |
+
+The reader refuses a file in which a mix does two things, heals with a
+skill that harms or the other way round (rule 9), adds more than a quarter,
+is smaller than the ground it is given on, or has the same two skills as
+another. **A weapon that is planned and not built** (progress's types) may
+stand in the file: its mix is checked as far as it can be, and is part of
+the game once its weapon is. A result none of these fields gives needs new
+code.
+
+The server decides (`internal/server/mixes.go`):
+
+- A skill meets a spot when its shape touches the spot's ground
+  (`Area.Meets`) at the moment it hits; a shot, when it flies over it. A
+  spot that was over by that moment does not mix; one that ends in the same
+  Tick does.
+- One spot mixes once and one cast mixes once, the oldest spot first. The
+  `burn` mix counts for neither.
+- Using a spot up gives what was left in it at once: the ticks to come and
+  its end, to every enemy on its ground. The new shape gives the same, once,
+  to the others it reaches. It is the first keeper's harm. An enemy that
+  stands still takes the same with a mix as without.
+- The second skill does all it does anyway, but for a shot that carries a
+  mend.
+- With a Twist or a mastery a skill is still that skill (a mix finds it by its
+  id), in the shape the Twist gives it:
+  - A cast is one, however often it hits. The turns of a Spinning Top, the
+    second slam of an Aftershock, the balls of Three Little Fires, a Snowball
+    that rolls and a Boomerang on its way home are all of it. Any of them may
+    be the one that mixes, and only one does (but for `burn`).
+  - The Whole Keep and Giant Swing meet what their own, larger ground touches.
+    A Hoop meets what lies there as it lands, not what it is carried over.
+  - A Fuse that is shoved along gives its burst to those on its line and to
+    those in the circle of its end.
+  - With `mend` one arrow of a fan always turns to a hurt friend ahead, a Fan
+    of Five's too. It is drawn as no Twist's arrow then.
+  - A ward that waits does what its Twist does when its time is over at last
+    (Keep Warm). A glow that went to a keeper (Pass It On) keeps only that
+    keeper's ward waiting.
+  - A mix's shape has the mix's look, not the Twist's.
+
+  `internal/server/mixes_twists_test.go` plays every mix with every Twist.
+
+A game is told `Mixed` (which mix, by whom, with whose, where), `SpotEnded`
+with `SpotUsed`, and a `Spot` or `Shot` whose `Mix` is the mix's id. A Shot
+that goes on as a mix's comes again with the same ID. `CodexNote` comes the
+first time to both keepers: only then does the name show
+(the Codex's banner, [The Codex](codex.md)). The skills of a mix stand in
+`data/codex/mixes.json` too, and a test of `internal/hints` holds the two
+files together. No count is kept.
+
+**The straw keepers** stand in the training grounds, one for each first
+skill that lies on the ground (`internal/server/straw.go`). Tab beside one
+("Ask for Burning Ground") sends `Touch`, and it does its skill in front of
+itself, as the asker's, so that one player can find every mix. It is seen as a
+friend's skill is: its half of the mix's hint in the Codex gets its colour. An arrow
+takes one for a hurt friend. They stand aside in a Sparring run.
+
+To see them: `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+`mix-` and the id with dashes (`mix-fire-whirl`), or `mix-straws`.
+
+**In the effects language** ([Effects](#effects-s5-built)): a mix the player
+had either half of shows in full. One of two friends is as faint as their
+other effects and has fewer small pieces, and so has every mix with `-effects
+low`. With reduced motion the pieces hold still where they are full. An
+enemy's warning shows over all of it. At most two of friends' mixes are drawn
+in full at once.
+
+Each mix has [a sound of its own](audio.md#mixes-the-lantern-and-echoes).
+
+**The Herb Satchel** is in none of the ten mixes. The storyboard has three
+with it (The Garden Fence, Room Service, Tucked In), and each needs a weapon
+that is not built. Its hits, its mending and its help up fill the lantern as
+any weapon's do.
+
+**Still open:** Warm Blanket shows only the flash that every mix has.
+
+## The Old Keeper (#485)
+
+The party's one great move, after
+[its storyboard](storyboards/old-keeper.md). Code: `internal/server/lantern.go`
+(the lantern and the key), `internal/server/giant.go` (his visit),
+`cmd/emberkeep/giant.go`, `giantdraw.go` and `giantdemo.go`. Messages:
+`HoldKey`; `Lantern`, `KeyHeld`, `OldKeeper`. His shield, circles and strips
+are the shared parts' `Laid` and `Spot` with `Who` 0 and `Skill` 99.
+
+**The lantern** belongs to a party in a dungeon run or in the Keep's wards,
+or to one keeper there. Nothing in the game needs it.
+
+| What fills it | How much |
+|---|---|
+| Help a friend up | 12%, once a minute for the same friend |
+| A mix of two keepers' skills | 6%, half for each |
+| Dodge just in time | 4% |
+| Hits and mending | 1% a second for the party, 0.7% a second alone |
+
+Each keeper fills at most 5% in 10 seconds besides helping up, or 9% when
+alone. It never drains in a run, and it is kept for 60 seconds after a keeper
+leaves. In a test, hits alone fill it in 143 s for one keeper and about 100 s
+for two or four. The server tells how full it is and never who filled it.
+A mix (#484) of two keepers fills it through `s.lanternMixed(a, b)`; a mix with
+your own skill does not. A skill with a Twist counts as the skill does: its hits
+and its mending fill the flow, and three turns through a friend's fires are one
+mix.
+
+**The key.** Hold `G` for 1 s when it is full. Friends have 8 s to hold too;
+he comes when all do, or when the time ends. A fallen friend and one whose
+connection is lost count as holding. A friend may still join while he is
+here. If the fight ends before he comes, the lantern stays full; if a boss is
+beaten first, he nods at the feast.
+
+**With a party** the great move is one blow of 200 for each keeper who built
+him, in a circle of radius 8, and what it hits glows for 5 s and takes double
+harm. Shots and enemies stop at his shield, and nothing harms a keeper in his
+light (radius 6, 6 s), which mends 15 each half second and stands the fallen
+up. **Alone**, the part of the weapon in hand does its own move from the
+storyboard's table.
+
+Where this differs from the storyboard:
+
+- He stands beside the party, 9 blocks to the side and at least 4 from every
+  keeper, so that he does not hide the fight.
+- Under a low ceiling only his arms, shield and lantern come (`Low`).
+- He is with one party at a time in one place (the land, or one dungeon run).
+  A second party there keeps its full lantern until he is free.
+- 200 for each builder is still a first guess. No balance test has set it.
+- Not built: spoken lines. He has [sounds](audio.md#mixes-the-lantern-and-echoes).
+
+**In lesson 5** (Better Together) it is he who comes, with the same lantern
+and the same key (`internal/server/quest_lantern.go`). Each of the four jobs
+lights one pane, and the step `lantern` ([`calls`](quests.md)) is done by holding
+`G` beside it. He takes no aim there: he waits until everybody has talked to
+him, and then goes home.
+
+**His light** is never as faint as a friend's: he is everyone's. With reduced
+motion his rings show at once how far they reach, and his motes go straight
+to the hats. `-effects low` has half of the small flames.
+
 ## weapons.json version 2
 
 **Built (S1).**

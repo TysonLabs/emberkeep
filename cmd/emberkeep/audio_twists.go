@@ -235,6 +235,9 @@ func raisedSound(e proto.Laid) (comes, taken, goes string) {
 func (d *director) partsHears(g *game, e proto.Event) {
 	switch e := e.(type) {
 	case proto.Laid:
+		if e.Skill == giantSkill {
+			return // the Old Keeper's shield (audio_together.go)
+		}
 		comes, _, goes := raisedSound(e)
 		if comes != "" && !d.first {
 			d.stamped(g, comes, up(e.Pos, 0.5), e.From)

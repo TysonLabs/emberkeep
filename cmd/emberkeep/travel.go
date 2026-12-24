@@ -283,6 +283,9 @@ func (g *game) promptWord() string {
 	if g.atBoard() {
 		return "Bounties" // Tab there opens the Guide's Bounties page
 	}
+	if _, w, ok := g.strawAt(); ok {
+		return w // Tab there asks a straw keeper for its skill (#484)
+	}
 	return "Guide"
 }
 

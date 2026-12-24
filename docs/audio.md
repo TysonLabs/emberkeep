@@ -66,6 +66,10 @@ Families of recipes and events, one owner each:
 | `places.json` | Beds, birds, fires, water |
 | `keep.json`, `wildlife.json` | The Keep's things; the animals |
 | `menus.json`, `progress.json`, `quests.json` | Menus; XP, levels, loot, party; quests |
+| `mixes.json` | One sound for each mix that says "it worked", by the mix's id |
+| `old_keeper.json` | The party's lantern, the call, and the Old Keeper's visit |
+| `echoes.json` | Each Echo's funny moment, by its id; the three leaves; an Echo learned |
+| `codex.json` | A new mix for the Codex, and a new page |
 | `music.json` | The stems of the pieces |
 | `base.json` | Recipes that several families use as layers. The synth's owner has this file |
 
@@ -305,6 +309,7 @@ and the end. **The game's code does not call it for each sound.** It watches wha
 | `audio_fight.go` | Skills in the world, creatures, bosses, and the mood | The shots and circles as drawn; the creatures' times |
 | `audio_events.go` | Hits, healing, XP, gear, loot, parties, runs and their waves, clean dodges, secrets, chests, bounties | The server's events |
 | `audio_twists.go` | Twists, masteries and the shared skill parts (below) | The spots as drawn; the blows; the server's events of the parts |
+| `audio_together.go` | Mixes, the lantern, the Old Keeper, Echoes and the Codex (below) | The server's events; the Echoes as they are drawn |
 | `audio_quests.go` | Quests, talks and charms (below) | The server's notes, things and cast; the talk on the screen |
 | `audio_menus.go` | Menus and settings, and building | What is open and what changed; `ui.Kit.Heard`; `tell`; the blocks that friends change |
 | `audio_places.go` | Zones, walls, fires, water, the Keep's things, the bell, animals | Where the ears are, and the blocks round them |
@@ -348,6 +353,29 @@ The shared parts, for any skill that uses them:
 | A thrown seed is turned back, burns up | `weapons.shield_block`, `hits.burn` |
 | A state comes over somebody | `stateSounds`: held, open, hidden, haste, safe, a caught shot kept. A creature that wanders giggles in its own `idle`. The others show and do not sound |
 
+### Mixes, the lantern and Echoes
+
+| Heard | When |
+|---|---|
+| `mixes.<id>` | Two skills mix. The sound has a colour of both weapons' families. One of two friends is at 60% |
+| `old_keeper.pane_1` to `pane_4` | A pane of the lantern lights: a match, and a note, each higher than the last |
+| `old_keeper.lantern_full` | The fourth pane: all the notes at once |
+| `old_keeper.call`, `friend_joins` | The first keeper holds up their key; each friend who holds theirs too |
+| `old_keeper.arrives`, `part_comes` | He comes; one part of him comes to a keeper alone |
+| `old_keeper.aims`, `great_arrow` | The great move: the bow is drawn, and the arrow lands |
+| `old_keeper.shield`, `light`, `light_loop` | His shield comes down; the mending light opens; it hums while it shines |
+| `old_keeper.bang`, `twang`, `thump` | What his shield, his bow and his heart do alone. The heart beats twice |
+| `old_keeper.leaves`, `part_goes` | He goes home |
+| `echoes.<id>` | The funny moment of an Echo (`pop_ms`), at its keeper. One that is stopped before it is silent. A friend's is at 75% |
+| `echoes.leaf_1` to `leaf_3` | A leaf lights, each a step higher |
+| `echoes.learned` | An Echo is learned. It takes the place of `codex.found` |
+| `codex.found` | A mix is new to the Codex, 0.9 s after the mix, so that both are heard |
+| `codex.page` | Any other new entry of the Codex |
+
+In lesson 5 the lantern and the Old Keeper sound as in a fight. How full the lantern is when a keeper comes, the visit that is under way,
+and what the Codex held before are no news and make no sound; the hum of his light goes on. A new mix or Echo needs a recipe and an event with
+its id; `TestEveryMixAndEchoHasASound` fails without them. Nobody has judged these sounds by ear yet.
+
 ### Quests
 
 | Heard | When |
@@ -356,7 +384,7 @@ The shared parts, for any skill that uses them:
 | `quests.note_wrong` | A wrong one of an order or a match. It blames nobody |
 | `quests.prop_take` | One of a quest's things is picked up, or a lesson's weapon is taken from its place |
 | `quests.brazier_lit` | A cold brazier or a lantern catches. Other things that are done sound by their model's name (`propSounds`) |
-| `quests.giant_wakes` | One of the cast who slept wakes, and the Old Keeper comes at the end of the Lessons |
+| `quests.giant_wakes` | One of the cast who slept wakes |
 | `quests.memory_found` | A Memory comes into the journal |
 | `quests.keepsake` | The end of a quest shows a weapon or a keepsake; and "I know all this!" |
 | `menus.open`, `tab`, `confirm`, `close` | A talk opens, turns to its next line, is answered, closes. An answer that leads to another talk does not close and open. A small bubble is a soft `menus.tab` |
@@ -372,7 +400,7 @@ The other eleven later weapons' sounds are on the branch `feat/snd-later`.
 - **The ears are the character's head**, not the camera, in both views. Left and right follow the way the view looks.
 - **Server moments use the server's clock.** An event the server stamped is heard at that moment (`g.sclock`), with `Cue.Delay`. One more than
   0.25 s old (`audio.Late`) is dropped, so joining a game never plays old events as new.
-  What is told on the way into a world (raised walls, states, spots, the journal, a quest's things, the cast, a charm at work) begins with no sound; its loop goes on.
+  What is told on the way into a world (raised walls, states, spots, the journal, a quest's things, the cast, a charm at work, the lantern, the Old Keeper's visit) begins with no sound; its loop goes on.
 - Going to another world stops every sound with a short fade.
 - Settings: everything, effects, voices, music, places; mute; mute in the background. Menus follow the effects slider.
 

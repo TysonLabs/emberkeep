@@ -374,6 +374,12 @@ func (q *Quest) wants(s *Step, m string, n int) bool {
 	return false
 }
 
+// Calls gives which step has the lantern that calls the Old Keeper
+// (Use.Calls), or -1.
+func (q *Quest) Calls() int {
+	return slices.IndexFunc(q.Steps, func(s Step) bool { return s.Use != nil && s.Use.Calls })
+}
+
 // SceneOf gives the set piece a step takes place in, "" for the world: its
 // own, the one it names, or, for a step with a place in a scene, that of the
 // nearest scene step, before it if there is one.

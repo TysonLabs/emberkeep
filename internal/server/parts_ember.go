@@ -130,6 +130,7 @@ func (s *Server) split(f *shot, when float64) {
 		o.step = f.step
 		o.only, o.little = to, true
 		o.reach = reach
+		o.mix.cast = f.cast() // all one cast (#484)
 		s.parts.flights = append(s.parts.flights, o)
 	}
 }
@@ -184,8 +185,8 @@ const rollLeast = 1.0
 func (s *Server) rollBall(b *ball) bool {
 	f, r := b.shot, b.shot.skill.Shot.Rolls
 	goes := min(b.far, max(0, s.now-b.start)*r.Speed)
-	var beaten []*thing
 	for {
+		var beaten []*thing
 		centre := [3]float64{b.at[0] + b.dir[0]*b.was, b.at[1], b.at[2] + b.dir[2]*b.was}
 		when := b.start + b.was/r.Speed
 		area := combat.Area{Form: combat.Circle, At: centre, Radius: r.Wide(b.was/r.Blocks) / 2}
@@ -205,13 +206,16 @@ func (s *Server) rollBall(b *ball) bool {
 				b.side = append(b.side, max(-area.Radius, min(area.Radius, right)))
 			}
 		}
+		for _, t := range beaten {
+			s.defeat(t, s.now)
+		}
+		if f.by.here && f.by.in == b.in {
+			s.mixOn(f.cast(), f.skill, area, when) // it rolls through what lies there (#484)
+		}
 		if b.was >= goes {
 			break
 		}
 		b.was = min(goes, b.was+shotStep)
-	}
-	for _, t := range beaten {
-		s.defeat(t, s.now)
 	}
 	over := b.was >= b.far
 	for i, t := range b.riders {

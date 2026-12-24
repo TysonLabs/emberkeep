@@ -1,6 +1,6 @@
 # Mixes
 
-**Concept, not built.** The skills of the four starter weapons are built; every mix here is proposed. Numbers are starting points.
+**Partly built.** The ten mixes of the four starter weapons and the straw keepers are built (#484, "Mixes" in [Weapon skills](../skills.md#mixes-484)). Those with a weapon of 2.4 are proposed, and their numbers are starting points.
 
 Put your skill through a friend's skill and something new happens. An arrow through fire comes out gold. A shield banged in smoke
 blows a smoke ring. There is no element chart to learn: each mix is made by hand, has a name, and is a small joke you can say in one
@@ -72,8 +72,8 @@ we recommend a straw keeper in the training grounds who casts any first skill yo
 - A found one shows the picture, name, how to do it, and who in this world found it first.
 - The page shows every tile from the start: "Found 3 of 20". A mix with a weapon not in the game yet has no tile.
 - "Read it to me" speaks the riddle, for players who cannot read yet. If you are stuck, Pip acts out half of it at the hearth.
-- **Decided:** a locked mix or Echo shows shapes and a riddle (Tyson, 23 December 2026). Today a locked entry never shows its picture. It needs a `locked_art` field, an unlock type
-  `find_mix`, and finds saved on the server (today they last one game).
+- **Decided:** a locked mix or Echo shows shapes and a riddle (Tyson, 23 December 2026). **Built (#483):** see [The Codex](../codex.md#the-mixes-and-the-echoes). It has an unlock type
+  `find_mix`, and finds are saved on the server.
 
 ## For the animators
 
@@ -90,5 +90,5 @@ Ship 1, 5 and 16 first: they need only *touch* and *use up*. Then 3 and 15. Then
 ## Open questions
 
 - Should the bar glint when your skill would mix right now? We say yes, but only for mixes you have already found.
-- Straw keeper or not? Without it, a solo player can find 4 of the 10 starter mixes.
+- Straw keeper or not? **Built (#484).** Without it, a solo player can find 4 of the 10 starter mixes.
 - What Pip looks like: the hearth picture uses a stand-in.

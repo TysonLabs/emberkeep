@@ -460,6 +460,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 	if len(r.foes) > 0 || r.phase != proto.DungeonFight {
 		return
 	}
+	s.echoWon(r, "") // #486
 	dv := r.delve
 	if dv.room == len(dv.lay.Rooms)-1 {
 		s.dungeonWon(r, at)
@@ -548,6 +549,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 	}
 	s.clearSeedlings(r)
 	s.enterPhase(r, proto.DungeonWon, dv.room, at, at+dungeonWon)
+	s.giantFeast(r) // #485
 }
 
 // challengesDone gives the challenges a run cleared at a moment kept to,

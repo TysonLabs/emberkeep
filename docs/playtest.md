@@ -14,6 +14,30 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.3.0
+
+2.3.0 is protocol 29, as 2.2.0. Update every game and server all the same: an
+older one does not know the mixes. Worlds of 2.0.0 and later open in it and
+carry forward.
+
+- **Mix two skills.** Put a Burning Ground down and have a friend shoot an
+  arrow through it. There are ten mixes. Alone, ask the straw keepers of
+  the training grounds (Tab). Do you know by its look and its sound that it
+  worked? Can you still see where an enemy will hit?
+- **Follow a hint.** Open the Codex, Mixes. Black pictures get their colours as
+  you see each half. Can a 6-year-old find a mix from its riddle?
+- **Call the Old Keeper.** Fight in a dungeon until the lantern by your health
+  is full, then hold G. Each pane has a note. Try it alone and with friends,
+  and have one friend join late. Can you always see where an enemy will hit?
+  Is he warm, and never scary? Does the lantern fill too fast or too slowly?
+- **Lesson five.** Do the four jobs and hold G by the old lantern. Do you
+  understand that this is the same lantern as in a fight?
+- **Learn an Echo.** Dodge a creature's move three times in one run, then win.
+  Press Y at home. Let a friend press Y too, and do it together. Which one
+  makes you laugh? Is any sound too loud, or not silly enough?
+- **Join late.** Come while the Old Keeper is there. You must hear nothing
+  that was over before you came.
+
 ## What to try in 2.2.0
 
 2.2.0 is protocol 29: it does not play with 2.0.0 or 2.1.0. Every game and
@@ -887,6 +911,17 @@ Also check, from 0.3.1 and 0.4.0:
 - **The flash on release.** When a swing or a Shield slam fires, its gold
   outline on the ground flashes once. Aiming and then cancelling (right
   click or Esc) gives no flash.
+
+## How to try the mixes (#484)
+
+- Go to the training grounds. Straw keepers with wide hats stand in an arc.
+  Beside one the prompt says, for example, "Tab Ask for Burning Ground".
+  Press Tab: it puts its fire down in front of itself.
+- Shoot an arrow over the fire. It comes out gold, and "New mix! Golden
+  Arrow" shows at the top, the first time only. The Codex has its page then.
+- With a friend: one puts Burning Ground down, the other stands in it and
+  uses Spin Slash. The fire winds up into a whirl. Both see the name.
+- Ask any friend who plays without mixes: nothing asked them for one.
 
 ## How to try Sparring
 

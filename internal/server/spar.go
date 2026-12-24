@@ -335,6 +335,7 @@ func (p *player) resetVitals() {
 	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0 // #371 S3
 	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
 	p.parts = keeperParts{} // #480
+	p.echo.leaves = nil     // the Echoes' leaves go out (#486)
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 	p.revive, p.helped, p.wind = 0, false, false
@@ -484,6 +485,7 @@ func (s *Server) defeat(t *thing, at float64) {
 	if len(r.foes) > 0 || r.phase != proto.SparFight {
 		return
 	}
+	s.echoWon(r, "") // #486
 	if r.wave >= r.waves {
 		s.enter(proto.SparWon, at, at+sparWon)
 	} else {
@@ -565,6 +567,10 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if r == nil || p.down || at < p.safeUntil || harm <= 0 {
 		return false
 	}
+	if s.behindGiant(p, at) {
+		return false // the Old Keeper's shield (#485)
+	}
+	s.echoStopAt(p, at)               // being hit ends an Echo (#486)
 	harm = s.armoured(p, harm)        // #323
 	harm = s.guarded(p, by, harm, at) // a raised shield (#371 S3)
 	harm = s.warded(p, harm, at)      // then a ward takes what it can
@@ -616,6 +622,7 @@ func (s *Server) allDown(r *run) {
 		upAt = max(upAt, o.downAt+downTime)
 	}
 	for _, o := range r.players {
+		o.echo.leaves = nil // they lost (#486)
 		if o.upAt != upAt {
 			o.upAt = upAt
 			s.tellOf(r, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})

@@ -1,0 +1,7 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "codex.found": {"recipe": "codex.found", "group": "effects", "variations": 2, "gain": 0.28, "most": 1, "priority": 70, "duck": 0.15},
+    "codex.page": {"recipe": "codex.page", "group": "effects", "variations": 3, "gain": 0.18, "most": 1, "gap_ms": 1500, "priority": 40}
+  }
+}

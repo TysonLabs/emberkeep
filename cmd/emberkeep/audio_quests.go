@@ -89,21 +89,9 @@ func (d *director) questHears(g *game, e proto.Event) {
 				d.cue("quests.giant_wakes", up(e.Pos, 3))
 			}
 		}
-		if e.Who == "old_keeper" && e.Shown && g.at.realm == proto.Scene && !g.hasFolk(e.Who) && g.quests.age-g.quests.came > arriveAfter {
-			d.cue("quests.giant_wakes", up(e.Pos, 3)) // he comes up out of the ground (quest_arrive.go)
-		}
 	case proto.CharmUsed:
 		d.charmed(g, e)
 	}
-}
-
-func (g *game) hasFolk(who string) bool {
-	for _, s := range g.folk {
-		if s.Key == who {
-			return true
-		}
-	}
-	return false
 }
 
 // propChanged hears one of a quest's things picked up or done. One that was

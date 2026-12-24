@@ -26,6 +26,9 @@ type shown struct {
 func (s *Server) tellSpot(in int, by *player, e proto.Spot) int {
 	s.lastID++
 	e.ID = s.lastID
+	if s.mixes.now != "" {
+		e.Mix = s.mixes.now // #484
+	}
 	s.parts.shown = append(s.parts.shown, &shown{in: in, by: by, spot: e})
 	s.tellIn(in, nil, e)
 	return e.ID
@@ -174,6 +177,7 @@ func (s *Server) tellSleep() {
 // server's time from what it hears: so it is told, with the time, how fast
 // they run, even when that is no faster.
 func (s *Server) tellStanding(p *player) {
+	s.tellStraws(p) // #484
 	was := len(p.out)
 	for _, w := range s.parts.shown {
 		if w.in != p.in || w.spot.Until <= s.now {
