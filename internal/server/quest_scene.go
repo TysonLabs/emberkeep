@@ -35,7 +35,8 @@ type questScene struct {
 	stage     *quest.Stage
 	w         *world.World
 	players   []*player
-	phase     int // 0 as it is, 1 a fight, 2 over
+	started   float64 // when this shared scene began; delayed cast use one clock
+	phase     int     // 0 as it is, 1 a fight, 2 over
 }
 
 func (s *Server) sceneOf(in int) *questScene {
@@ -202,7 +203,7 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 	if c == nil {
 		s.runs++
 		st := s.stageOf(id)
-		c = &questScene{in: sceneBase + s.runs, quest: v.q.ID, id: id, stage: st, w: s.stageWorld(st)}
+		c = &questScene{in: sceneBase + s.runs, quest: v.q.ID, id: id, stage: st, w: s.stageWorld(st), started: s.now}
 		s.questScenesOn = append(s.questScenesOn, c)
 	}
 	s.dropBlows(p)

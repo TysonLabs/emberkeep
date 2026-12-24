@@ -204,7 +204,7 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 			dir = [3]float64{to[0] / d, to[1] / d, to[2] / d}
 		}
 	}
-	f := &shot{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn, step: p.q.key}
+	f := &shot{in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands, drawn: b.drawn, step: b.step}
 	if sh.Mend > 0 {
 		dir = s.leanToFriend(f, yaw, assist) // it looks for friends, not enemies (#480)
 		f.dir = dir

@@ -74,6 +74,11 @@ type StageCast struct {
 	After float64 `json:"after,omitempty"`
 }
 
+// ComeStandFor is how long delayed seated cast stay on their feet after
+// arriving. The server uses it to give everybody in a shared scene the same
+// posture, and the game uses it for the arrival animation.
+const ComeStandFor = 3.2
+
 // Comes gives the first of the cast who comes to a set piece while a keeper
 // is in it, or false.
 func (s *Stage) Comes() (StageCast, bool) {

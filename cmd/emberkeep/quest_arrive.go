@@ -17,7 +17,7 @@ const arriveAfter = 1.0
 
 // arriveSits is how long one who comes to the hall's table is on their feet
 // before they sit down, in seconds.
-const arriveSits = 3.2
+const arriveSits = quest.ComeStandFor
 
 // castComes sets how one of the cast is as they first show in a set piece: if
 // they were not there a moment ago they are just coming, in rising light; and

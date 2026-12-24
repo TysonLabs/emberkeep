@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -73,6 +74,18 @@ func (s *Server) tellCast(p *player) {
 		e := proto.CastAt{Who: m.ID}
 		if ok && c.in == p.in && !s.fightsHere(p, m) {
 			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
+			if scene := p.q.scene; scene != nil && m.Seat > 0 {
+				for _, guest := range scene.stage.Cast {
+					if guest.Who != m.ID || guest.After <= 0 {
+						continue
+					}
+					e.Clip = castmodel.Stand
+					if s.now >= scene.started+guest.After+quest.ComeStandFor {
+						e.Clip = castmodel.Sit
+					}
+					break
+				}
+			}
 			// Only the giants wait as a cold brazier until somebody lights it.
 			e.Awake = m.ID == firstAwake || m.Seat == 0 || slices.Contains(p.journal.Met, m.ID)
 			if !e.Awake {
