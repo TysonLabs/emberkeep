@@ -217,7 +217,7 @@ func drawStormShot(s shotLook) bool {
 	overlaid(func() {
 		yaw := math.Atan2(s.dir[2], s.dir[0])
 		if s.look == "the_frog_star" {
-			drawFrogStar(s.at, yaw, math.Hypot(s.dir[0], s.dir[2]))
+			drawFrogStar(s.at, yaw)
 			return
 		}
 		long, thick, r := 1.1, 0.035, 0.2
@@ -230,33 +230,36 @@ func drawStormShot(s shotLook) bool {
 	return true
 }
 
-// The Frog Star's stars, and the lines between them, seen from its side: how
-// far on and how high.
+// The Frog Star's stars, and the lines between them: how far on, how high,
+// and how far to each side, so that it is a frog from behind too, where its
+// keeper stands.
 var (
-	frogStars = [][2]float64{{-1.9, 0.1}, {-1.5, 0.55}, {-0.9, 0.25}, {-0.5, 0.75}, {0.1, 1.15}, {0.75, 1.3}, {1.2, 0.85}, {0.8, 0.45}, {0.1, 0.2}, {0.9, -0.15}, {1.3, -0.35}}
+	frogStars = [][3]float64{{-1.9, 0.1, 0.75}, {-1.5, 0.55, 0.85}, {-0.9, 0.25, 0.65}, {-0.5, 0.75, 0.4}, {0.1, 1.15, 0.3}, {0.75, 1.3, 0.3}, {1.2, 0.85, 0.12}, {0.8, 0.45, 0.25}, {0.1, 0.2, 0.4}, {0.9, -0.15, 0.6}, {1.3, -0.35, 0.7}}
 	frogLines = [][2]int{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}, {8, 3}, {7, 9}, {9, 10}}
 )
 
-func drawFrogStar(at [3]float64, yaw, flat float64) {
+func drawFrogStar(at [3]float64, yaw float64) {
 	f := bearing(up(at, 0.3), yaw)
-	p := func(i int, right float64) [3]float64 {
-		v := f.p(frogStars[i][0], right, frogStars[i][1])
+	p := func(i int, side float64) [3]float64 {
+		v := f.p(frogStars[i][0], side*frogStars[i][2], frogStars[i][1])
 		return [3]float64{float64(v.X), float64(v.Y), float64(v.Z)}
 	}
-	for _, belly := range [][3]int{{3, 4, 8}, {4, 7, 8}, {4, 5, 7}, {5, 6, 7}} {
-		a, b, c := v3(p(belly[0], 0)), v3(p(belly[1], 0)), v3(p(belly[2], 0))
-		rl.DrawTriangle3D(a, b, c, faint(nightSoft, 170))
-		rl.DrawTriangle3D(a, c, b, faint(nightSoft, 170))
+	for i := 3; i < 8; i++ { // its body, from side to side
+		quad(v3(p(i, -1)), v3(p(i, 1)), v3(p(i+1, 1)), v3(p(i+1, -1)), faint(nightSoft, 150))
 	}
-	for _, l := range frogLines {
-		zig(0.05, 1, p(l[0], 0), p(l[1], 0))
+	for _, i := range []int{3, 4, 8} {
+		zig(0.04, 1, p(i, -1), p(i, 1))
 	}
-	for i := range frogStars {
-		starOf(p(i, 0), 0.13, yaw+math.Pi/2, 1)
-	}
-	for _, side := range []float64{-0.25, 0.25} { // its eyes
-		starOf(p(5, side), 0.3, yaw+math.Pi/2, 1)
-		ball(up(p(5, side), 0.02), 0.1, snowCoal)
+	for _, side := range []float64{-1, 1} {
+		for _, l := range frogLines {
+			zig(0.045, 1, p(l[0], side), p(l[1], side))
+		}
+		for _, i := range []int{0, 1, 3, 10} {
+			starOf(p(i, side), 0.14, yaw+math.Pi/2, 1)
+		}
+		eye := up(p(5, side), 0.15)
+		starOf(eye, 0.3, yaw+math.Pi/2, 1)
+		ball(eye, 0.1, snowCoal)
 	}
 }
 

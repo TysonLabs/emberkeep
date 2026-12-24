@@ -153,6 +153,9 @@ var _ = doesOwn("spring_boot", ownHooks{
 | `LetGo` | A held skill ended |
 | `Struck` | A creature hits any keeper: give back what is left of the harm |
 | `Strikes` | A blow of any keeper starts: give back the skill as it is to be, a copy of it if it changes (March!) |
+| `Stops` | A shot of a skill with the part stopped: `true` says that it flew on (Leapfrog over water) |
+| `Hurts` | A blow or shot of any keeper took harm from a creature (Static Socks) |
+| `Asked` | Any keeper pressed the Tab key at a thing they were told of by its id (Take My Hand) |
 | `Tick` | Each tick |
 | `Drop` | A keeper fell or left: forget them |
 
@@ -193,6 +196,8 @@ var _ = lookAs(weaponLook{
 | `drawShot`, `drawSpot`, `drawLaid` | Things whose plain look will do. Say `true` for what you drew |
 | `hears` | A weapon with no state of its own on the screen |
 | `moves` | Nothing of the weapon's changes how the player's own body jumps or walks |
+| `away` | A weapon that is always in the hands. It says that a body's is not: a rod that is planted |
+| `uses` | Nothing of the weapon's that a player can take or use with Tab. It gives the prompt's word and what the key does (Take My Hand) |
 | `show` | A skill whose shapes in the data show it well with `-skill-fx` |
 
 Models: `figure.GreatAxe`, `FrostStaff`, `WarDrum` (an `Outfit`, by `Grown`);
@@ -239,7 +244,7 @@ sky blue for health and wards; orange and red are the enemies'. Never colour alo
 - `tools/twists/DASH.json`: `{"rows": [184, 592, 1000, 1409], "panels": [["fork", 1, "slosh", 3], …], "mastery": ["biggest_spoon", 494]}`.
   `rows` is the top of each level's row on `art/DASH-twists.webp`, in pixels,
   and the number after an id is its panel, from 0. The last number is how tall the
-  mastery's panel is. **Look at the pictures**: rows differ from board to board,
+  mastery's panel is; a third is its top, when that is not 1053. **Look at the pictures**: rows differ from board to board,
   and no words may show.
 - `internal/madelook/ID.go`: `var _ = boxesOf(progress.GreatAxe, Box{46, 70, 5})`,
   in 32nds of a block. The most colourful look must fit in 20 kB; a test says so.
