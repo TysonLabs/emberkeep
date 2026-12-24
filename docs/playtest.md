@@ -32,8 +32,15 @@ For an evening with children and adults, take the one-page
   Changed: Big Wind-Up, Up You Go, Leapfrog, Static Socks, Grand Parade, Sticky Jam, and all
   of the Herb Satchel's Twists but One for the Road.
 
-Eight quests end the story. Those that are not offered yet wait for something
-([what each lacks](quests/needs-2.5.md)). Each adds what to try here as it is.
+Eight quests end the story, and this version offers them all.
+
+- **Follow the wool** (Who Took the Blankets?). Can a child who does not read follow
+  the red thread to the well, and the ball down it? Hold the key on a tangled newt.
+  Ask the giants in any order. Which excuse is the silliest?
+- **Walk over the roofs** (The Careful Scratches). Jump on the washing, slide down the roof, and
+  fall off on purpose. Are you back at the last lamp at once? Where did you not see the next one?
+- **Try what you got.** Look at your cape from behind, and at a friend's. Use the high
+  lantern at the foot of the great stair, and the one up on the wall.
 
 - **Room for One More** ([what a keeper builds](quests.md#what-a-keeper-builds)). Build the playhouse, the window boxes and
   the large chair in your own way: a hut of dirt, a cave, a tree house, something of small cubes. Does each picture under the

@@ -188,6 +188,7 @@ type questShown struct {
 
 	lasting lastingShown // quest_lasting.go
 	outline []lineBox    // quest_film.go
+	thread  [][3]float64 // quest_thread.go
 	ring    goldRing     // quest_told.go, and how wide and bright it is
 	wide    float64
 	share   float64
@@ -218,6 +219,7 @@ func (g *game) questWorldNow() questShown {
 	out.pieces = append(out.pieces, g.bannerPieces()...)
 	g.addLasting(&out) // quest_lasting.go
 	out.outline = g.buildOutline()
+	out.thread = g.threadNow() // quest_thread.go
 	out.ring.at, out.wide, out.share = q.ringNow()
 	out.hall = g.hallNow()
 	return out
@@ -261,7 +263,8 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	s.drawQuestRays(w.rays)
 	drawLasting(w.lasting)
 	drawOutline(w.outline, w.t, w.still)
-	if len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted)+len(w.lasting.stars) == 0 && w.share == 0 {
+	drawThread(w.thread)
+	if len(w.thread)+len(w.lasting.lamps)+len(w.trail)+len(w.things)+len(w.hall)+len(w.wanted)+len(w.lasting.stars) == 0 && w.share == 0 {
 		return
 	}
 	at := func(p [3]float64) rl.Vector3 {
@@ -311,6 +314,20 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 			glow = 0.6 + 0.3*math.Sin(w.t*1.3+float64(i)*2.1)
 		}
 		light(p, 0.32, glow)
+	}
+	for i, p := range w.lasting.lamps { // the high lanterns
+		glow := 0.6
+		if !w.still {
+			glow += 0.08 * math.Sin(w.t*1.9+float64(i))
+		}
+		light(p, 4.5, glow)
+	}
+	for i := 0; i < len(w.thread); i += threadBead {
+		glow := 0.5
+		if !w.still {
+			glow = 0.3 + 0.5*math.Pow(0.5+0.5*math.Sin(w.t*3.2-float64(i)*0.35), 2) // it runs on ahead
+		}
+		light(w.thread[i], 0.9, glow)
 	}
 	if w.share > 0 {
 		drawGoldRing(w.ring.at, w.wide, w.share)

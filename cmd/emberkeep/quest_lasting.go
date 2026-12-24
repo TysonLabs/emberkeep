@@ -34,6 +34,8 @@ var opensWords = map[string][2]string{
 	starMap:              {"A star map", "It is a roof by your hearth. Its stars glow at night."},
 	twoShadows:           {"Two small shadows", "Look at the lamplighter's window at night."},
 	teapotFamily:         {"New neighbours", "The sproutlings live by the teapot now. They wave at you."},
+	quest.BlanketCape:    {"The blanket cape", "It is on you, whatever you wear. Your friends see it too."},
+	quest.HighLantern:    {"The high lantern", "Touch it, and it takes you to its twin, up on the wall and down again."},
 	psstWind:             {"A small wind", "It says something when you cross the Causeway."},
 	"toy_marble":         {"A marble", "It is in the Library, under Gifts. Put it down anywhere at home."},
 	"toy_paper_boat":     {"A paper boat", "It is in the Library, under Gifts."},
@@ -89,6 +91,7 @@ type lastingPost struct{ at, size [3]float64 }
 type lastingShown struct {
 	posts []lastingPost
 	stars [][3]float64 // lights of the star map, at night
+	lamps [][3]float64 // of the high lanterns
 	// window is the lower middle of a pane two shadows stand at.
 	window  [3]float64
 	shadows bool
@@ -141,6 +144,7 @@ func (g *game) addLasting(out *questShown) {
 		}
 	}
 	g.addKeepsakes(out) // quest_film.go
+	g.addLanterns(out)  // quest_high_lantern.go
 	near := func(p [3]float64, far float64) ([3]float64, bool) {
 		at, ok := g.keepSpot(&p)
 		return at, ok && math.Hypot(at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z)) < far
@@ -302,6 +306,18 @@ func (d *director) hearLasting(g *game) {
 		}
 		h.wind = in || h.wind && dx < psstWide*2 && dz < psstLong*3
 	}
+}
+
+// opensArt gives the picture a lasting thing has on its card, where its id is
+// not the picture's.
+func opensArt(id string) string {
+	switch id {
+	case quest.BlanketCape:
+		return "cape_blanket"
+	case quest.HighLantern:
+		return "stair_lantern"
+	}
+	return id
 }
 
 // rewardOpens gives the words of a lasting thing.

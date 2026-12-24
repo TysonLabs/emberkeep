@@ -15,6 +15,7 @@ var Lasting = []string{
 	"toy_marble", "toy_paper_boat", "rag_mouse", "childs_drawing", ChildVisits,
 	"giant_daisy", "giant_tulip", "giant_sunflower", "first_prize_ribbon",
 	"trophy_stand", CaptainVisits,
+	BlanketCape, HighLantern,
 }
 
 // Opens gives the quest that unlocks a weapon type, the first in the quest

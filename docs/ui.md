@@ -1810,6 +1810,12 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 - **Talents & Abilities** (K): see "Levels".
 - **Pictures of keepsakes**: each has its own, 48 × 48, on its card, in the slot it is worn in
   and at the end of its quest (`-menu inventory-keepsakes` shows them).
+- **Blanket cape** (`quest_cape.go`, #473; reward of quest 21): red wool with a large
+  button, over whatever a keeper wears. It hangs from the shoulders and lifts off the back with
+  the speed; with Reduced motion it does not flutter. Eight buttons, by the keeper's
+  number.
+- **High lantern** (`quest_high_lantern.go`, #473; reward of quest 22): within 3 blocks of
+  one of the two the use key's word is "Up to the wall" or "Down to the stair".
 - **Keepsakes** (`charms.go`, #466; the data is in
   [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
   does in place of what it gives. Break Down does not list them. A charm that
@@ -2347,8 +2353,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `-quest-screen` with `objective`, `count`, `tick`, `talk`, `more`,
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
-  `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting` or
-  `told`. `weapon` and `keepsake` are the first and the second page of the end of
+  `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting`,
+  `told` or `cape`. `weapon` and `keepsake` are the first and the second page of the end of
   the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
   and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
   `-quest-looks QUEST` every thing of a quest (`quest_demo_steps.go`). `pause`

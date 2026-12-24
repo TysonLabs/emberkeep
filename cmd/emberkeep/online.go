@@ -599,8 +599,10 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		if c, own := carried(o.weapon, 1, &o.anim); own && (main != nil || off != nil) {
 			made, main, off = c, c.main, c.off // #469
 		}
+		cape, lift := g.capeOf(who, math.Hypot(vx, vz)) // quest_cape.go
 		body := func() *figure.Figure {
 			return &figure.Figure{
+				Cape: cape, CapeLift: lift,
 				Worn:  made.worn,
 				Prop:  made.prop,
 				Model: m,

@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // outfit gives what others see of a player's gear besides their weapon.
@@ -18,6 +19,11 @@ func (p *player) outfit(t *progress.Tuning) proto.Outfit {
 		if g, ok := p.kit.Piece(id); ok && g.Keepsake != "" {
 			o.Keepsakes = append(o.Keepsakes, g.Keepsake)
 		}
+	}
+	// What a quest gave them to wear for good is over it, whatever they have
+	// on (#473): their friends see it too.
+	if slices.Contains(p.journal.Opens, quest.BlanketCape) && len(o.Keepsakes) < proto.MaxKeepsakes {
+		o.Keepsakes = append(o.Keepsakes, quest.BlanketCape)
 	}
 	return o
 }

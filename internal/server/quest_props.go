@@ -49,6 +49,8 @@ const (
 	propBrought         // carried or matched: it is where it goes after
 	propUsed            // used where it is, and done after
 	propAimed           // a mirror, that is turned (quest_aim.go)
+	propLed             // leads the way, and waits at its end after (quest_trail.go)
+	propLit             // lit as a keeper comes to its place, and stays lit (quest_trail.go)
 )
 
 // uses says what a step does with a prop, and for a thing that is brought
@@ -65,6 +67,10 @@ func uses(st *quest.Step, prop string) (stepUse, quest.Place) {
 		return propAimed, quest.Place{}
 	case st.Scene != nil && st.Scene.Mends != nil && st.Scene.Mends.Prop == prop:
 		return propUsed, quest.Place{} // mended where it stands (quest_mends.go)
+	case st.Follow != nil && st.Follow.Prop == prop && prop != "":
+		return propLed, quest.Place{}
+	case st.Go != nil && st.Go.Lights == prop && prop != "":
+		return propLit, quest.Place{}
 	case st.Match != nil:
 		for _, m := range st.Match.Pairs {
 			if m.Prop == prop {
@@ -116,6 +122,12 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 			e := proto.QuestProp{Quest: t.quest, Prop: t.prop, Spot: n}
 			here, ok := s.questPlace(p, v.q, scene, pr.Spots[n-1].Place)
 			e.Pos = here.at
+			if use == propLed || use == propLit {
+				if s.trailProp(p, v, k, use, scene, &e, &here, &ok) && ok && here.in == p.in {
+					out = append(out, e)
+				}
+				continue
+			}
 			if use == propIdle || v.over(k) {
 				// Scenery, or what an earlier step left.
 				switch {

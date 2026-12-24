@@ -44,9 +44,12 @@ type Part struct {
 	// Frames are further names, shown one after the other after Piece, and
 	// Times how many times as large as it is made; 0 is once.
 	Frames []string `json:"frames,omitempty"`
-	Times  int      `json:"times,omitempty"`
+	Times  float64  `json:"times,omitempty"`
 	// Fixed says that it stays as the thing turns, and Ray that the ray of
 	// the mirrors comes from it.
+	// Look is the only of its looks a thing that changes as its step goes on
+	// has it in, from 1 (proto.QuestProp.Look, from 0); 0 is all of them.
+	Look  int  `json:"look,omitempty"`
 	Fixed bool `json:"fixed,omitempty"`
 	Ray   bool `json:"ray,omitempty"`
 }
@@ -76,6 +79,13 @@ type Model struct {
 	// one kind for each spot of the prop, by its folder in models/creatures.
 	// Here is empty then too.
 	Beasts []string `json:"beasts,omitempty"`
+	// Wearer is a creature that has Here on, by its folder in
+	// models/creatures. It looks at the keeper, and goes round and round
+	// while the key is held on it (use.hold).
+	Wearer string `json:"wearer,omitempty"`
+	// Thread is a red thread that lies on the floor from place to place of
+	// the Keep, to the thing, while the thing is still to do.
+	Thread [][3]float64 `json:"thread,omitempty"`
 }
 
 // Models are the models, by their names.
@@ -124,7 +134,7 @@ func Load(files fs.FS) (Models, error) {
 				return out, fmt.Errorf("%s: %s: here has no piece, and it is not within another", name, id)
 			}
 			for _, p := range slices.Concat(m.Here, m.Done) {
-				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 || p.Nth < 0 || p.Times < 0 || p.Times > 16 || !slices.Contains(states, p.When) {
+				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 || p.Nth < 0 || p.Look < 0 || p.Times < 0 || p.Times > 16 || !slices.Contains(states, p.When) {
 					return out, fmt.Errorf("%s: %s: %+v wants a piece, a turn from 0 to 3 and a spot from 1", name, id, p)
 				}
 			}
@@ -153,7 +163,7 @@ func (m Models) Looks(q *quest.Quest, model string, now Now) (parts []Part, ok b
 	}
 	named := now.State != "" && slices.ContainsFunc(all, func(p Part) bool { return p.When == now.State })
 	for _, p := range all {
-		if named != (p.When == now.State && now.State != "") || p.When != "" && !named || p.Nth != 0 && p.Nth != now.Nth {
+		if named != (p.When == now.State && now.State != "") || p.When != "" && !named || p.Nth != 0 && p.Nth != now.Nth || p.Look != 0 && p.Look != now.Look+1 {
 			continue
 		}
 		if p.Spot != 0 && p.Spot != spot || p.From != "" && n < q.Step(p.From) || p.Until != "" && n >= q.Step(p.Until) {

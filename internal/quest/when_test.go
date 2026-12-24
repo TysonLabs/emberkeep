@@ -111,7 +111,7 @@ func TestAWhenIsChecked(t *testing.T) {
 }
 
 // What the quests of 2.5 need more is asked of a file, and what makes no
-// sense is refused. A quest with any of it is not offered.
+// sense is refused. The engine does it all.
 func TestThePartsOfTwoFive(t *testing.T) {
 	at := &Place{In: InHearth, At: &[3]float64{1, 0, 1}}
 	part := &Place{In: InBuild, ID: "door"}
@@ -143,8 +143,8 @@ func TestThePartsOfTwoFive(t *testing.T) {
 		if c.want == "" && got != "" || !strings.Contains(got, c.want) {
 			t.Errorf("%s: %q, want %q", name, got, c.want)
 		}
-		if name == "lamps" && len(c.q.Lacks()) == 0 {
-			t.Errorf("%s: it lacks nothing, so it would be offered", name)
+		if l := c.q.Lacks(); c.want == "" && len(l) != 0 {
+			t.Errorf("%s: the engine does this now, and it is said to lack %v", name, l)
 		}
 	}
 }

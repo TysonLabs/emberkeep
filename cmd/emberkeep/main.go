@@ -918,7 +918,9 @@ func (g *game) ownBody() *figure.Figure {
 	if m, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim); own && (main != nil || off != nil) {
 		made, main, off = m, m.main, m.off // #469
 	}
+	cape, lift := g.capeOf(me, math.Hypot(g.player.Vel[0], g.player.Vel[2])) // quest_cape.go
 	return &figure.Figure{
+		Cape: cape, CapeLift: lift,
 		Worn:  made.worn,
 		Prop:  made.prop,
 		Model: &models[g.model],
@@ -1116,6 +1118,7 @@ func (g *game) tick(in physics.Input) {
 		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
 	}
 	in.Solids = g.solids() // the raised things a skill put up (#480)
+	in = g.overWay(in)     // washing that bounces, and a roof to slide (quest_roofs.go)
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
@@ -2437,7 +2440,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
-		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...) // quest_march.go
+		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)  // quest_march.go
+		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...) // quest_newts.go
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))

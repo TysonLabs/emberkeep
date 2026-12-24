@@ -140,7 +140,7 @@ func (g *game) carrierAt(p proto.QuestProp) (at [3]float64, yaw float64) {
 
 // thingNow says what a thing is like now, for its look.
 func (g *game) thingNow(q *quest.Quest, p proto.QuestProp) questprop.Now {
-	now := questprop.Now{Spot: p.Spot, Done: p.State == proto.PropDone, Step: len(q.Steps)} // once it is done
+	now := questprop.Now{Look: p.Look, Spot: p.Spot, Done: p.State == proto.PropDone, Step: len(q.Steps)} // once it is done
 	var s *quest.Step
 	if e, ok := g.quests.journal.Quest(q.ID); ok && !e.Done {
 		now.Step, now.Nth = q.Step(e.Step), e.Count+1
@@ -211,6 +211,9 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		}
 		base.turn, loose = math.Pi/2-yaw, true
 	}
+	if turn, is := g.quests.newts.turn(key); is {
+		base.turn, loose = turn, true // it goes round with who has it on (quest_newts.go)
+	}
 	if then, is := g.quests.moved.shaken[key]; is && !calm {
 		loose = true
 		left := 1 - (age-then)/thingShake
@@ -244,7 +247,7 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		}
 		b := base
 		b.name = name
-		b.times *= float64(max(1, t.Times))
+		b.times *= max(1, t.Times)
 		b.turn = 0
 		if turned && !t.Fixed {
 			b.turn = base.turn

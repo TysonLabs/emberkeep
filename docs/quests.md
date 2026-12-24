@@ -121,8 +121,8 @@ quest lacks and stops nothing; `-waiting` shows it.
 | `build` | `counts` | The step counts the things of its one check: 3 of 6 flowers | Yes |
 | `says` | `on` `gone` | Said once as a keeper comes to where they built, and it is not there any more | Yes |
 | `people` | `size` | How many times as large as they are, 0 to 4 | Yes |
-| `follow` | `prop` | A thing leads, and grows on the way | No |
-| `go` | `lights`, `back` | A prop with a lamp for each place of `through` and one for `to`, lit in passing; who falls is back at the last place. With `back` a `says` may be on `slip` | No |
+| `follow` | `prop` | A thing leads: it goes to the next place of `path` while a keeper of the quest is near, and shines. It has three looks (`look` of a part), one for each third of the way. Its thread lies before it | Yes |
+| `go` | `lights`, `back` | A prop with a lamp for each place of `through` and one for `to`, lit in passing, in turn; it stays lit. With `back`, who is well off the way and below it is back at the last lamp they lit, and loses nothing. With `back` a `says` may be on `slip` | Yes |
 | `go` | `quiet` | Everybody goes on tiptoe, with no weapon | No |
 
 ### What a keeper builds
@@ -279,6 +279,8 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
 | `hour` | Optional. Its time of day, 0 to 24, for the light and the sky. Without it, full day |
 | `doors` | Optional. Boxes of blocks (`from`, `to`) that are air for a keeper once thing `spot` of `prop` is done in their journal, or with `turn` in place of both once the first so many turns of the scene's foes are calm |
+| `bounces` | Optional. Boxes (`from`, `to`) that throw up a keeper who jumps in them, `up` blocks (1 to 12): washing on a line. A fall on one gives a little hop, but not with reduced motion |
+| `slides` | Optional. Boxes (`from`, `to`) that carry who stands in them along `way`, [x, z] in blocks a second: a steep roof. Its foot must be out of the box |
 | `links` | Optional. Who walks into the box `in` (its lowest and its highest block) is put at `to`, facing `yaw` |
 | `seats` | Optional. True for the hall at supper: of its `cast`, a keeper sees those they have helped and whoever the quest's `rewards.seats` names, who comes in and sits down |
 | `told` | Optional. What everybody on the server gets as a `tell_all` step in it is done: `line` (at most 80 characters), `cue` (a sound event), `lasts` (the sound that is heard for good since), `at` (a place in the Keep a ring of gold light goes out from) |
@@ -360,6 +362,8 @@ in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, 
 | `giant_daisy`, `giant_tulip`, `giant_sunflower`, `first_prize_ribbon` | As those: flowers as high as a house, and a ribbon for a wall |
 | `trophy_stand` | As those: a stand for the keeper's keepsakes |
 | `child_visits`, `captain_visits` | The Child and the Captain drop in at what was built for them |
+| `blanket_cape` | A cape of red wool over whatever the keeper wears, always. Friends see it (it comes with the keepsakes of `proto.Outfit`), each with another button (`cmd/emberkeep/quest_cape.go`) |
+| `high_lantern` | Two lanterns, at the foot of the great stair and on the wall-walk over the middle gate (`quest.HighLanterns`). The use key at one goes to the other. Only who has it sees them (`quest_high_lantern.go`) |
 
 A `weapon` is locked until the quest is done: the server refuses it. Then its type is unlocked for good, a first piece is in the pack, and the end of
 the quest shows it and what it does (`TestAQuestUnlocksItsWeapon`).
@@ -406,6 +410,7 @@ between the places the server tells. A part may say more:
 | `when` | It is there in this state only: `held` (carried), `moves`, `warns` (about to sneeze), `dizzy` or `ready` (a press counts now). With no part for a state, those without `when` are shown |
 | `frames` | More names, shown in turn with `piece`. With reduced motion only `piece` is |
 | `nth` | It is there while the step is at its first, second, … thing: eyes that look at the next door |
+| `look` | It is this one of the looks of a thing that leads the way (`follow.prop`), from 1: the ball of wool as an apple, a pumpkin and a chin |
 | `times` | How many times as large it is; it is seen from farther then |
 | `fixed`, `ray` | It stays as the thing turns; the mirrors' ray starts here |
 
@@ -416,7 +421,11 @@ with an empty `here`, for a part of another thing; `beasts`, one creature of
 `cmd/emberkeep/quest_march.go`): with each press of a step with a `beat` one
 more comes, all of them walk behind the keeper of a step whose `people` has
 them `follows`, and at each flag they bow. What is `worn` is round the
-keeper's feet and hops, what is in the `arms` lies in them.
+keeper's feet and hops, what is in the `arms` lies in them. `wearer` is a
+creature that has the model on: it looks at the keeper, and spins while the key
+is held on it (`use.hold`, `cmd/emberkeep/quest_newts.go`). `thread` is a list of
+places of the Keep: a red thread lies on the floor along them to the thing while
+a step wants it (`cmd/emberkeep/quest_thread.go`).
 
 - A piece's front faces south. A keeper who enters `lesson_ground` looks
   north to south (+z), so `turn` 2 shows them the front, and +x is on their left.

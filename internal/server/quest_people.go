@@ -160,7 +160,7 @@ func (s *Server) peopleProps(p *player, v questView, pr *quest.Prop) (out []prot
 	}
 	o := v.s.People[i]
 	for n := 1; n <= len(pr.Spots) && !o.Gone; n++ {
-		e := proto.QuestProp{Quest: v.q.ID, Prop: pr.ID, Spot: n}
+		e := proto.QuestProp{Quest: v.q.ID, Prop: pr.ID, Spot: n, Look: grownLook(v, pr.ID)}
 		if o.At != nil {
 			if at, ok := s.brought(p, v.q, v.q.SceneOf(v.i), *o.At, n); ok && at.in == p.in {
 				e.Pos = at.at
@@ -168,6 +168,9 @@ func (s *Server) peopleProps(p *player, v questView, pr *quest.Prop) (out []prot
 			}
 		} else if t := p.q.people.behind[tailKey("", pr.ID, n)]; t != nil && p.q.people.in == p.in {
 			e.Pos, e.Yaw = t.pos, t.yaw
+			out = append(out, e)
+		} else if was, ok := p.q.props[questThing{v.q.ID, pr.ID, n}]; ok && t == nil {
+			e.Pos, e.Yaw = was.Pos, was.Yaw // it sets off after the keeper with the next tick
 			out = append(out, e)
 		}
 	}

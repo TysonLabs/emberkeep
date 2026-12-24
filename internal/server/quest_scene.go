@@ -214,7 +214,7 @@ func (s *Server) enterScene(p *player, v questView, id string) {
 	s.dropBlows(p)
 	s.unward(p)
 	s.untaunt(p)
-	start := c.stage.StartFor(v.q, v.i)
+	start := startOf(c, v) // the last lamp of a way, for one who was on it
 	s.move(p, proto.Scene, c.in, c.w, s.onFloor(c.in, start.At, 4), start.Yaw*math.Pi/180)
 	p.q.scene = c
 	c.players = append(c.players, p)
@@ -277,8 +277,11 @@ func (s *Server) inTheScene(p *player, v questView, c *questScene, talking bool)
 	for _, k := range [2]int{0, 2} {
 		out = out || p.pos[k] < -2 || p.pos[k] > float64(c.stage.Size[k])+2
 	}
+	if s.slips(p, v) {
+		return // they are back at the last lamp (quest_trail.go)
+	}
 	if out && !p.settling {
-		at := c.stage.StartFor(v.q, v.i)
+		at := startOf(c, v)
 		s.putIn(p, c, at.At, at.Yaw*math.Pi/180)
 	}
 }
@@ -294,7 +297,7 @@ func (s *Server) questMoves(p *player) {
 	if c == nil {
 		return
 	}
-	p.q.scene, p.q.doors = nil, nil
+	p.q.scene, p.q.doors, p.q.slip = nil, nil, questSlip{}
 	if v, ok := s.current(p); ok && v.q.ID == c.quest && v.q.SceneOf(v.i) == c.id {
 		p.q.left, p.q.leftAt = v.key(), s.now
 	}
