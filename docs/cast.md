@@ -5,7 +5,7 @@ memories of warm cream-gold light, and the Old Keeper, who is really there
 (#485). Who they are is in `data/quests/cast.json` ([Quests](quests.md)): its
 `model` is the `id` of a figure here.
 
-**Built:** the fifteen figures, their movement, the code that draws them, and
+**Built:** the figures, their movement, the code that draws them, and
 the game's answer to the server's `CastAt`, on the land and in the quests'
 scenes. The giants a keeper helped sit in the Great Hall
 ([Quests](ui.md#quests)): the game places them itself, from the journal.
@@ -21,9 +21,15 @@ scenes. The giants a keeper helped sit in the Great Hall
 - A giant's cubes (12 cm) have a shade each and dark creases, and no line round
   them: a line looks like graph paper there. The small ones, with 16 cubes a
   block or more, have a fine line round each (`castLines`).
+- The two gate guardians are the Keep's own statues: their figures are only for
+  their faces in a talk. Their eyes are always shut and their mouths never move
+  (`TestTheStatuesNeverOpenTheirEyes`), and `carved` in `cast.json` keeps them from
+  being drawn in the world.
+- Who walks is told ten times a second and drawn on the way between
+  (`walked`); who is suddenly more than 6 blocks away is there at once.
 - Nobody starts a step at a giant's boots: where a step or a set piece starts,
   a giant who is there for something else is 19 blocks away or more
-  (`TestNobodyStartsAtAGiantsBoots`). From 45 blocks all of one is in view.
+  (`TestNobodyStartsAtAGiantsBoots`). The one whose quest it is may be nearer. From 45 blocks all of one is in view.
 
 ## The files
 

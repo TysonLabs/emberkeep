@@ -27,6 +27,7 @@ type menusSeen struct {
 	slid   float64
 	bubble string
 	leads  []string // where the answers of the talk on the screen go
+	lines  int      // how many lines had a sound of their own (quest_people.go)
 }
 
 // menuPage is what page is open, in all the menus together.
@@ -50,7 +51,7 @@ func menusNow(g *game, sc *scene) menusSeen {
 			rpg: g.rpg.open, library: g.library.tab, spar: g.sparUI.modal, quest: talkNow(g),
 		},
 	}
-	n.bubble, n.leads = bubbleNow(g), leadsTo(g)
+	n.bubble, n.leads, n.lines = bubbleNow(g), leadsTo(g), g.quests.people.sounds
 	if sc != nil && sc.hud != nil {
 		n.heard = sc.hud.Heard()
 	}
@@ -70,6 +71,9 @@ func (d *director) menuSounds(g *game, sc *scene) {
 		return
 	}
 	menu := func(n string) { d.here("menus." + n) }
+	if now.lines != was.lines {
+		d.here(g.quests.people.sound)
+	}
 	sound := now.set.Sound != was.set.Sound
 	rest, before := now.set, was.set
 	rest.Sound, before.Sound = soundSettings{}, soundSettings{}

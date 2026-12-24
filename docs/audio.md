@@ -70,6 +70,7 @@ Families of recipes and events, one owner each:
 | `old_keeper.json` | The party's lantern, the call, and the Old Keeper's visit |
 | `echoes.json` | Each Echo's funny moment, by its id; the three leaves; an Echo learned |
 | `codex.json` | A new mix for the Codex, and a new page |
+| `far.json` | What is heard from the other end of the Keep in a talk: a crash, a splash, a cow, a pebble |
 | `music.json` | The stems of the pieces |
 | `base.json` | Recipes that several families use as layers. The synth's owner has this file |
 
@@ -390,6 +391,7 @@ its id; `TestEveryMixAndEchoHasASound` fails without them. Nobody has judged the
 | `quests.memory_found` | A Memory comes into the journal |
 | `quests.keepsake` | The end of a quest shows a weapon or a keepsake; and "I know all this!" |
 | `menus.open`, `tab`, `confirm`, `close` | A talk opens, turns to its next line, is answered, closes. An answer that leads to another talk does not close and open. A small bubble is a soft `menus.tab` |
+| `far.crash`, `far.splash`, `far.cow`, `far.pebble` | The `cue` of a quest's line, 0.8 seconds into the pause before it ([Talk and people](quests.md#talk-and-people)). Any event may be one |
 | `quests.charm_boo`, `lullaby_charm`, `charm_whistle` | The Borrowed Boo, the Lullaby (three times in its ten seconds) and the Captain's Whistle, from their keeper |
 
 The rest of `quests.json` waits for its quests: the three notes and the bell, the anvil and the spoon, the four lines of the lullaby and its

@@ -13,7 +13,8 @@ import (
 // the objective a soft line. So the end of one quest is never the end of the
 // marks.
 
-// pointedAt is the quest that waits, and where its giver is.
+// pointedAt is the quest that waits, and who offers it, where: its giver, or
+// Pip while the giver sleeps.
 type pointedAt struct {
 	quest *quest.Quest
 	who   string
@@ -53,11 +54,12 @@ func (g *game) pointed() (pointedAt, bool) {
 	where := func(who string) int {
 		return slices.IndexFunc(g.folk, func(c castSpot) bool { return c.Key == who })
 	}
-	next := g.readyOf(func(l *quest.Quest) bool { return where(l.Giver) >= 0 })
+	next := g.readyOf(func(l *quest.Quest) bool { return where(l.OfferedBy(q.journal)) >= 0 })
 	if next == nil || q.journal.KnowsAll && next.Chapter == quest.Chapters[0].ID {
 		return pointedAt{}, false
 	}
-	return pointedAt{quest: next, who: next.Giver, at: g.folk[where(next.Giver)].At}, true
+	who := next.OfferedBy(q.journal)
+	return pointedAt{quest: next, who: who, at: g.folk[where(who)].At}, true
 }
 
 // lineNow gives what the line at the top left says: the objective, the one
@@ -74,6 +76,9 @@ func (g *game) lineNow() (objective, bool) {
 		return objective{}, false
 	}
 	words := g.castName(p.who) + " needs your help."
+	if p.who != p.quest.Giver {
+		words = g.castName(p.who) + " knows who needs your help."
+	}
 	if p.quest.Chapter == quest.Chapters[0].ID {
 		words = g.castName(p.who) + " has a lesson for you."
 	}

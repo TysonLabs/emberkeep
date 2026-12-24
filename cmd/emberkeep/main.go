@@ -2453,7 +2453,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.shakes() {
 			seen = g.impact.Shaken(g.cam, fieldOfView)
 		}
-		seen = g.giantCamera(seen) // it looks up as the Old Keeper comes (#485)
+		seen = g.questCamera(g.giantCamera(seen)) // it looks up as the Old Keeper comes (#485), and where a step looks (#470)
 		sc.giant = g.giantLook(sc.cast)
 		g.glows.Pass(float64(rl.GetFrameTime()))
 		parts.run("lights", func() { glow.Shine(g.charmLamps(g.glows.Shown(), sc.day.tint)) })

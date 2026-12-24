@@ -58,9 +58,10 @@ type questTold struct {
 	// brighter, until the step is done.
 	shown bool
 
-	log   questLog
-	trail questTrail
-	age   float64 // seconds, for what moves by itself
+	log    questLog
+	trail  questTrail
+	people questPeople // quest_people.go
+	age    float64     // seconds, for what moves by itself
 }
 
 // questThing names one of a quest's things.
@@ -76,6 +77,7 @@ func (q *questTold) enterWorld(entered int) {
 	q.entered, q.came = entered, q.age
 	q.marker, q.props = proto.QuestMarker{}, nil
 	q.trail = questTrail{}
+	q.people.look, q.people.glides = nil, nil
 	q.fight = nil
 }
 
@@ -130,6 +132,9 @@ func (g *game) objectiveOf(id string) (o objective, ok bool) {
 	}
 	o = objective{quest: q, step: &q.Steps[i], of: stepCount(&q.Steps[i])}
 	o.count = max(0, min(e.Count, o.of))
+	if n, of, ok := o.step.RoundOf(e, g.quests.journal); ok {
+		o.count, o.of = n, of // who has had the note (#470)
+	}
 	if s := o.step.Scene; s != nil && s.Mends != nil && o.step.Defeat == nil {
 		if pr, ok := q.Prop(s.Mends.Prop); ok { // 0 / 4 flowers
 			o.of, o.count = len(pr.Spots), 0
@@ -189,6 +194,8 @@ func (g *game) questHears(e proto.Event) bool {
 		g.questNote(e)
 	case proto.TalkOpened:
 		g.openTalk(e)
+	case proto.TalkAnswered:
+		g.answerOf(e)
 	case proto.QuestReward:
 		if g.questBook().Quest(e.Quest) != nil {
 			if len(q.rewards) == 0 {
@@ -313,6 +320,7 @@ func (g *game) passQuests(dt float64) {
 		q.stepAge += dt
 	}
 	g.passTalk(dt)
+	g.passPeople(dt)
 	g.passTrail(dt)
 	// Keep the quest run through the short getting-up animation, then leave
 	// no run behind after its last fallen keeper is standing.
@@ -444,11 +452,7 @@ func (g *game) questHere() (questHere, bool) {
 			continue
 		}
 		if give := g.gives(who); give != nil {
-			word := "Help "
-			if c.Asleep {
-				word = "Wake " // a cold brazier: they wake as the quest is taken
-			}
-			offer(c.At, reach, word+g.castName(who), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
+			offer(c.At, reach, "Help "+g.castName(give.Giver), proto.QuestAct{Act: proto.QuestTake, Quest: give.ID})
 		}
 	}
 	return found, !math.IsInf(best, 1)
@@ -483,9 +487,9 @@ func talkStep(o objective) string {
 }
 
 // gives gives the first quest one of the cast has for this keeper now, or
-// nil.
+// nil. Pip has those of the giants who still sleep.
 func (g *game) gives(who string) *quest.Quest {
-	return g.readyOf(func(q *quest.Quest) bool { return q.Giver == who })
+	return g.readyOf(func(q *quest.Quest) bool { return q.OfferedBy(g.quests.journal) == who })
 }
 
 // useQuest asks the server for what the prompt offers for a quest, and says

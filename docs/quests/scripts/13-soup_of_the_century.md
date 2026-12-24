@@ -24,7 +24,7 @@
 |---|---|---|
 | The Cook's cold brazier | The soup kitchen, second room of the south-west tower, (-112, 204), height 20 | Walked. The cauldron is there today, at (-118, 197) |
 | The carrot | The larder loft, the room above, height 40 | Walked |
-| The onion | The orchard by the east well, (146, 96) | Walked, in the safe yard |
+| The onion | The orchard by the east well, (148, 98) | Walked, in the safe yard |
 | The pepper | The Barracks Ward, near (170, -30) | Walked |
 
 The room is 18 blocks high, so the Cook sits with knees up, and the hat goes through the ceiling. A memory's hat may do that.

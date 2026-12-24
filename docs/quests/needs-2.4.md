@@ -30,20 +30,16 @@ For the three workers of 2.4. The quests are written ([scripts](scripts/00-read-
 
 ## A. Talk and people
 
-Files: `more_people.go`, `quest_talk.go`, `quest_walk.go`, `quest_view.go` in `internal/server`; `quest_talk.go`, `cast*.go` in `cmd/emberkeep`; `data/quests/cast.json`.
+**Built** on the server, in the game and in the robots: [Talk and people](../quests.md#talk-and-people) says how each part works. `peopleLacks` is empty.
+`internal/server/testdata/quests/people_day.json` is a small quest with all of it, and the robots play it alone and by four.
 
-| What | Field | Quests |
-|---|---|---|
-| A talk as the note reaches somebody (`given`). Also earlier than now: `runaways_before` (7), "NOW!" (8), `drum_after`, `parade_after` (9), `splat_after` (10) | `says` | 7, 8, 9, 10 |
-| A place in `cast.json` for each giant who wakes, the ghost, the burglar and the guardian | | 7 to 17 |
-| Three new ones in the cast: the onion, the lamplighter, the guardian with the beard. Until then Pip passes on their words, and a test asks for the change | | 12, 13, 17 |
-| Who is elsewhere, behind the keeper, or nowhere, for a step. The Child wakes at its end of `found`, not at its brazier. The marchers bow and roll over (*looks only*) | `people` | 8, 9, 10, 13, 14 |
-| The note goes to each who is awake, then the Old Keeper, then Pip: 3 or more | `carry.round` | 9 |
-| Two who walk along, one on each sleeve | `follow.also` | 12 |
-| An answer only for who did a quest: "The Smith left it out for somebody." with its reply is still to go in the file | `if` on an answer | 13 |
-| A pause before a line; a far crash with a small picture; the camera goes up to a face | `wait`, `cue`, `picture` on a line; `look` | 8, 10, 15, 17 |
-| All answers side by side (*looks only*) | `TalkAnswered` | 13, 16, 17 |
-| Bubbles of 3 and 4 sentences: split them, in the script too | | 7, 8, 9, 13 |
+What B and C can use, and what A still wants of them:
+
+- B: a wrong `match` calls `wrongOne`, as `putDown` does: it says the `says` on `wrong` and names the thing in the `QuestNote`. `parade_after` (9) is said as the first
+  flag of `go.through` counts, so each flag must raise the entry's count. "The Child finds a bad hider" is done (`finds` on a person): do not build it again.
+- C: a set piece's floor must be at the places in `people` of its steps, for the ghost, the burglar, the lamplighter (12) and Pip (`hall_supper`, 9). Do not also put them in the stage's cast.
+- The marchers bow and roll over (9, *looks only*): they are C's creatures.
+- The ghost and the new ones have no voice: a voice needs the owner's ear ([Spoken lines](../speech.md)).
 
 ## B. Steps, things and places
 
@@ -60,7 +56,7 @@ Files: `more_things.go`, `quest_props.go`, `quest_place.go`, `quest_walk.go` (th
 | Each book flies its own way; a carrot that creeps after who does not look; a pepper that sneezes, then sits dizzy | `does` on a spot | 7, 13 |
 | Any of some places; past some places in a row; 5 jumps; stand still | `go.any`, `through`, `jumps`, `still` | 9, 10, 17 |
 | Turn a brick until it fits. Carried asleep on the arm; a boot that is worn, and hops | `carry.turns`, `flip`, `how` | 14, 15 |
-| Hint 2 does something: the next book lands (7), the metal stays bright (8), every press counts (9), the Child finds a bad hider (10), all mirrors but one lock (16) | | 7 to 10, 16 |
+| Hint 2 does something: the next book lands (7), the metal stays bright (8), every press counts (9), all mirrors but one lock (16) | | 7 to 9, 16 |
 | A wrong guess does something small: a book falls and `shelves_wrong` is said, a statue does nothing, very well | `NoteQuestAgain` | 7, 10, 12 |
 | The lamp and the bread of the Causeway stand on its floor, which is not at one height in every land: put a thing on the floor under it | | 17 |
 | How each thing looks, scenery too: `models/props` and 271 pieces are there ([Props](props.md)), and no file in `data/questprops` names them. The big models need a way to be drawn. A look for each spot is there (`spot`) | | 7 to 17 |

@@ -132,6 +132,43 @@ quest lacks and stops nothing; `-waiting` shows it.
 | `scene` | `waves`, `hit` | The foes come in turns; each is calmed by this hit, and none is harmed |
 | A set piece's file | `hour`, `doors`, `links` | Its time of day; blocks that are air once a thing is done; boxes that put a keeper elsewhere |
 
+### Talk and people
+
+How the parts for talk and people work (`internal/quest/more_people.go`,
+`internal/server/quest_people.go`, `cmd/emberkeep/quest_people.go`):
+
+- **A talk in the middle of a step** (`says`) is said once, as what it is `on`
+  comes. `count` is said as that many are done, also when two come at once. In
+  a fight, a run, a beat or a set piece it is a small bubble that stops nobody;
+  elsewhere it opens as any talk.
+- **A line's `wait`** is a pause before its words, in seconds. The game shows
+  dots; a key goes on at once. The line's `cue` is heard, and its `picture`
+  shows for 4 seconds, 0.8 seconds into the pause: first nothing, then the crash.
+- **From far off.** When who speaks is more than 48 blocks away, "from far off"
+  stands beside their name. Nothing in the file says so.
+- **`look`** turns the camera to each place for 2.2 seconds and back: as the
+  talk opens in a `talk` or `choose` step, else as the step starts. Whoever
+  walks away has seen enough. With Reduced motion it is a cut.
+- **An answer's `if`** hides it from who has not done that quest. Everyone must
+  be left with 2. The server tells the friends on the quest what each answered
+  (`TalkAnswered`), and the game shows the answers side by side.
+- **The answer shown** (hint 2) makes the first answer of the step's talk glow.
+- **`people`** are for one keeper and one step. `at` puts one of the cast
+  there, `follows` has them walk behind that keeper, `gone` hides them. `wakes`
+  says that this step wakes them, and not their brazier. `finds` is for a `go`
+  step: once its answer is shown they come to the keeper, and the step is done.
+  With `prop` in place of `who` it is a thing of the quest that walks.
+- **`carry.round`** gives those the thing goes to before `to`, in order. Who is
+  not awake for this keeper is left out, but for the last one. The keeper walks
+  up to each. The objective counts them. `says` `on` `given` is what each says.
+- **`follow.also`** walk beside the one who leads. Everybody waits for the keeper.
+- **A giant asleep** gives nothing: Pip offers their quest until the keeper has
+  met them (`Quest.OfferedBy`), and the step that lights the brazier wakes them.
+  Until a quest in the game wakes a giant, no brazier of theirs is there.
+
+Friends on one step see the same, each from their own journal. Nobody can say a
+wrong thing, and a game closed in the middle has the same step again.
+
 ### A set piece
 
 A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
@@ -226,11 +263,15 @@ that did it and the count that goes up. See [Sound](audio.md#quests).
 Each has `id`, `name`, `line` (one line for the Codex), `model` (their
 figure), `seat` (their seat in the Great Hall from 1, or 0), and, once they
 have one, `place` (where they are when no quest moves them) and `voice`.
+Optional `rest`: `sit` or `kneel`, how they are at their place where the room is
+low (the Cook, the Stargazer). Optional `carved`: they are a part of the Keep (the
+two gate guardians), so they are there to talk to and no body is drawn. Someone
+with no `place`, as the ghost or the onion, is where a step's `people` puts them.
 One with a seat is a cold brazier until a keeper lights it; one without, like
-the weeds, is always awake. Taking a quest wakes its giver, and a step wakes
+the weeds, is always awake. A step wakes
 the one it is about, unless a step's `wakes` names them: they sleep in that
-brazier until it is lit. So let somebody else give that quest: Pip gives the
-Gardener's. The Great Hall and the quest book count a quest as that of the
+brazier until it is lit. Pip offers the quest until then, so the file names the
+giant as its `giver`. The Great Hall and the quest book count a quest as that of the
 first of its `seats`, and else as its giver's (`Quest.Teller`).
 
 ## Writing a quest

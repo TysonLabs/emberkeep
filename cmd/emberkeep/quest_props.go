@@ -63,6 +63,7 @@ func (g *game) questThings(out *questShown) {
 	})
 	for _, key := range keys {
 		p := g.quests.props[key]
+		p.Pos = g.glides(key, p) // one that walks (quest_people.go)
 		at := p.Pos
 		if p.State == proto.PropCarried {
 			switch o := g.others[p.Who]; {

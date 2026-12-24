@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -168,6 +168,35 @@ func showQuestScreen(g *game, what string) error {
 			}
 		}
 		q.talk.age = 1
+	case "pause", "far", "side", "glow": // quest_people.go, with a real quest
+		q.book = quest.Written()
+		demoTalk := func(id, step, talk, who string) {
+			j := quest.Journal{Following: id}.With(quest.Entry{ID: id, Step: step})
+			g.questHears(proto.Journal{Journal: j})
+			g.questHears(proto.TalkOpened{Quest: id, Talk: talk, Who: who})
+			q.doneLeft = 0
+		}
+		switch what {
+		case "pause":
+			demoTalk("last_brick", "zigzag", "cow", "pip")
+			g.passQuests(1.4)
+		case "far":
+			demoTalk("last_brick", "corner", "shelf", "mason")
+			g.passQuests(1.4)
+			g.castAt(proto.CastAt{Who: "librarian", Shown: true, Awake: true, Pos: ahead(-120, 0)})
+			q.talk.at, q.talk.age = 1, 2
+		case "side", "glow":
+			demoTalk("soup_of_the_century", "taste", "taste", "cook")
+			t := q.talk
+			t.at, t.age = len(t.talk.Lines)-1, 60
+			q.shown = what == "glow"
+			if what == "side" {
+				g.others = map[int]*other{2: {name: "Bob"}, 3: {name: "Cat"}, 4: {name: "Dan"}}
+				for i := range 3 {
+					g.questHears(proto.TalkAnswered{Who: i + 2, Quest: t.of.Quest, Talk: t.of.Talk, Choice: t.talk.Choices[i%len(t.talk.Choices)].ID})
+				}
+			}
+		}
 	case "bubble", "hint":
 		note := proto.NoteQuestNudge
 		if what == "bubble" {

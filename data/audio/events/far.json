@@ -1,0 +1,9 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "far.crash": {"recipe": "far.crash", "group": "effects", "variations": 2, "gain": 0.45, "most": 1, "priority": 75, "duck": 0.3},
+    "far.splash": {"recipe": "far.splash", "group": "effects", "variations": 2, "gain": 0.45, "most": 1, "priority": 75, "duck": 0.3},
+    "far.cow": {"recipe": "far.cow", "group": "effects", "variations": 1, "gain": 0.6, "most": 1, "priority": 75, "duck": 0.3},
+    "far.pebble": {"recipe": "far.pebble", "group": "effects", "variations": 2, "gain": 0.35, "most": 1, "priority": 75}
+  }
+}

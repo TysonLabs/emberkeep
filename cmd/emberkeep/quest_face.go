@@ -151,7 +151,7 @@ func (s *scene) drawFace(g *game, who string, r ui.Rect) {
 // about as long as the words take to say, and not with reduced motion.
 func (g *game) speaks(who string) bool {
 	t := g.quests.talk
-	if t == nil || !g.talkOpen() || t.line().Who != who || g.settings.ReducedMotion || t.age > float64(len(t.line().Text))/16 {
+	if t == nil || !g.talkOpen() || t.line().Who != who || g.settings.ReducedMotion || t.waiting() || t.age-t.line().Wait > float64(len(t.line().Text))/16 {
 		return false
 	}
 	return math.Mod(t.age, 0.3) < 0.15
