@@ -404,6 +404,8 @@ func (c *checker) leftOver() {
 			talks[s.Talk.Talk] = true
 		case s.Choose != nil:
 			talks[s.Choose.Talk] = true
+		case s.Scene != nil && s.Scene.Mends != nil:
+			props[s.Scene.Mends.Prop], talks[s.Scene.Mends.Half] = true, true
 		case s.Find != nil:
 			props[s.Find.Prop] = true
 		case s.Carry != nil:
@@ -437,7 +439,7 @@ func (c *checker) leftOver() {
 	}
 	for i, p := range q.Props {
 		if !props[p.ID] {
-			c.bad(fmt.Sprintf("props[%d]", i+1), "no step has the prop %q", p.ID)
+			c.advise(fmt.Sprintf("props[%d]", i+1), "no step has the prop %q, so it only stands there: is it scenery?", p.ID)
 		}
 	}
 }

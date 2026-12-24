@@ -161,6 +161,7 @@ func (g *game) strikeBlow(skill int) bool {
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
 	g.dashLook(me, g.blowSeed, g.player.Pos, g.blowYaw, s) // #371 S5
+	g.sipLook(me, g.blowSeed, g.player.Pos, s)             // #468
 	g.raiseGuard(s)                                        // Raise Shield (#371 S3)
 	return true
 }
@@ -801,7 +802,7 @@ func arms(own *figure.Model, f progress.Type) (main, off *figure.Item) {
 		return nil, nil // bare hands (#466)
 	}
 	if f != progress.SwordShield {
-		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
+		name := map[progress.Type]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName, progress.HerbSatchel: figure.HerbSatchelName}[f]
 		for _, it := range starters {
 			if it.Name == name && it.Slot == figure.OffHand {
 				return nil, it // the bow, in the off hand (#341)

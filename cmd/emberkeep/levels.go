@@ -195,6 +195,8 @@ func weaponIcon(f progress.Type) ui.Icon {
 		return ui.IconFlame
 	case progress.EmberCenser:
 		return ui.IconFriends
+	case progress.HerbSatchel:
+		return ui.IconSatchel
 	}
 	return ui.IconSword
 }

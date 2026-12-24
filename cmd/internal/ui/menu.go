@@ -36,6 +36,7 @@ const (
 	IconSearch
 	IconHome
 	IconFriends
+	IconSatchel // the Herb Satchel: a bag with a leaf (#468)
 )
 
 // iconNames are the names data files give icons by.
@@ -44,7 +45,7 @@ var iconNames = map[string]Icon{
 	"flag": IconFlag, "gear": IconGear, "door": IconDoor, "sword": IconSword,
 	"shield": IconShield, "skull": IconSkull, "target": IconTarget, "block": IconBlock,
 	"hexagon": IconHexagon, "flame": IconFlame, "map": IconMap, "lock": IconLock,
-	"search": IconSearch, "home": IconHome, "friends": IconFriends,
+	"search": IconSearch, "home": IconHome, "friends": IconFriends, "satchel": IconSatchel,
 }
 
 // IconNamed gives the icon a data file names, or NoIcon.
@@ -297,6 +298,11 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 		if c.A > 0 {
 			rl.DrawRectangleRec(k.rec(Rect{x + 0.42*side, y + 0.62*side, 0.16 * side, 0.28 * side}), PanelRaised)
 		}
+	case IconSatchel:
+		rl.DrawRing(p(0.5, 0.42), k.px(side*0.26), k.px(side*0.34), 180, 360, 20, c)
+		box(0.12, 0.42, 0.76, 0.46)
+		rl.DrawRing(p(0.5, 0.56), k.px(side*0.2), k.px(side*0.26), 20, 160, 16, PanelRaised)
+		rl.DrawCircleV(p(0.5, 0.72), k.px(side*0.06), PanelRaised)
 	case IconFriends:
 		rl.DrawCircleV(p(0.32, 0.3), k.px(side*0.15), c)
 		rl.DrawCircleV(p(0.68, 0.3), k.px(side*0.15), c)

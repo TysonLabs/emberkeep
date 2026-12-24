@@ -54,6 +54,8 @@ func uses(st *quest.Step, prop string) (stepUse, quest.Place) {
 		return propBrought, st.Carry.To
 	case st.Use != nil && st.Use.Prop == prop, st.Order != nil && st.Order.Prop == prop:
 		return propUsed, quest.Place{}
+	case st.Scene != nil && st.Scene.Mends != nil && st.Scene.Mends.Prop == prop:
+		return propUsed, quest.Place{} // mended where it stands (quest_mends.go)
 	case st.Match != nil:
 		for _, m := range st.Match.Pairs {
 			if m.Prop == prop {
@@ -118,7 +120,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 				}
 				continue
 			}
-			done := slices.Contains(v.e.Marks, pr.Mark(n))
+			done := slices.Contains(v.e.Marks, pr.Mark(n)) || s.isMended(p, v, pr.ID, n)
 			switch {
 			case v.s.Chase != nil:
 				if n > 1 || p.q.walk == nil || p.q.walk.key != v.key() {

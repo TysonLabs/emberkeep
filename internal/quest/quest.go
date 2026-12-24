@@ -46,6 +46,7 @@ const (
 	maxName      = 48
 	maxCount     = 99
 	maxMemories  = 3
+	maxTough     = 40
 )
 
 // IDOK says whether id is one: 1 to MaxID of a to z, 0 to 9 and _, starting
@@ -351,7 +352,11 @@ type Defeat struct {
 type Foe struct {
 	Kind  string `json:"kind"`
 	Count int    `json:"count"`
-	Name  string `json:"name,omitempty"`
+	// Name is who it is, when it is somebody: one of the cast by their name
+	// is drawn as themselves, grown big with their bad mood.
+	Name string `json:"name,omitempty"`
+	// Tough is how many times the health of its kind it has, 0 for once.
+	Tough float64 `json:"tough,omitempty"`
 }
 
 // Protect is done when the waves that come for someone are calmed. Whoever
@@ -416,6 +421,20 @@ type Scene struct {
 	ID string `json:"id"`
 	// Foes are who is in it, for a set piece that is a fight.
 	Foes []Foe `json:"foes,omitempty"`
+	// Mends are things a fight can be won by being kind to (#468).
+	Mends *Mends `json:"mends,omitempty"`
+}
+
+// Mends are a prop's things that a healing circle mends, in a scene with
+// foes. Each one that is mended takes a share of a foe's bad mood away.
+type Mends struct {
+	Prop string `json:"prop"`
+	// Share is how much of its whole health a foe loses for each, above 0
+	// and at most 1.
+	Share float64 `json:"share"`
+	// Half is a talk said in small bubbles when half of the foes' health is
+	// gone, "" for none.
+	Half string `json:"half,omitempty"`
 }
 
 // Talk gives a talk of the quest by its id.

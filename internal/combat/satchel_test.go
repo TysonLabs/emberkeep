@@ -111,7 +111,7 @@ func TestBadSatchelPartsAreRefused(t *testing.T) {
 		`"harm":0,"self":true,"sip":{"heal":4,"every_seconds":2,"seconds":1}`:                                                                              "less than every_seconds",
 		`"harm":0,"self":true,"sip":{"heal":4,"every_seconds":0.5,"seconds":5,"share_blocks":40}`:                                                          "share_blocks 40",
 		`"harm":0,"self":true,"sip":{"heal":4,"every_seconds":0.5,"seconds":5,"hiccups":{"count":9,"every_seconds":1,"radius_blocks":2,"knock_blocks":1}}`: "count 9",
-		`"harm":0,"self":true,"sip":{"heal":4,"every_seconds":0.5,"seconds":5},"move":{"up_blocks":2,"seconds":0.4}`:                                               "a skill is one of",
+		`"harm":0,"self":true,"sip":{"heal":4,"every_seconds":0.5,"seconds":5},"move":{"up_blocks":2,"seconds":0.4}`:                                       "a skill is one of",
 		`"harm":0,` + spot + `"heal":4,"pin_s":2}`:                                                                                                         "rule 9",
 		`"harm":0,` + spot + `"heal":0,"pin_s":9}`:                                                                                                         "pin_s 9",
 		`"harm":0,` + spot + `"heal":0,"pin_s":2,"gather_blocks":2}`:                                                                                       "not over radius_blocks",

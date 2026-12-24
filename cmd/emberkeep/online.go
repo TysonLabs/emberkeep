@@ -421,6 +421,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.previewCast(e.Who, e.Seed, e.Point, s)
 				g.flashAround(e.Who, e.Seed, o.pos, s)
 				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
+				g.sipLook(e.Who, e.Seed, o.pos, s)              // #468
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
@@ -572,6 +573,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
 		main, off := held(m, o.fighting, o.weapon)
+		main = satchelHand(main, o.weapon, &o.anim, 1) // #468
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,

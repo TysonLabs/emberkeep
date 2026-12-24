@@ -71,9 +71,10 @@ func (s *Server) tellCast(p *player) {
 	for _, m := range s.questBook().Cast.Members {
 		c, ok := s.castAt(p, m.ID)
 		e := proto.CastAt{Who: m.ID}
-		if ok && c.in == p.in {
+		if ok && c.in == p.in && !s.fightsHere(p, m) {
 			e.Shown, e.Pos, e.Yaw = true, c.pos, c.yaw
-			e.Awake = m.ID == firstAwake || slices.Contains(p.journal.Met, m.ID)
+			// Only the giants wait as a cold brazier until somebody lights it.
+			e.Awake = m.ID == firstAwake || m.Seat == 0 || slices.Contains(p.journal.Met, m.ID)
 			if e.Awake && isNear(p.pos, c.pos, castSees) {
 				e.Sees = p.number
 			}

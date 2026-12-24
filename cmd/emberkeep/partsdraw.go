@@ -39,6 +39,8 @@ type laidLook struct {
 	pillar bool
 	up     float64 // how high it stands now, in blocks
 	ending bool    // it goes within endingTime
+	cup    bool    // a cup of tea to take (#468, satchel.go)
+	hedge  bool    // a hedge with a gate for friends (#468)
 }
 
 // keeperLook is what a keeper's states show round them.
@@ -76,7 +78,7 @@ func (g *game) partsAt(now float64) partsLook {
 	}
 	for _, l := range g.parts.laid {
 		if up := l.Size[1] * max(0, min(1, (now-l.heard)/raiseTime)); up > 0 {
-			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, up: up, ending: l.Until-now < endingTime})
+			out.laid = append(out.laid, laidLook{at: l.Pos, yaw: l.Yaw, size: l.Size, pillar: l.What == proto.LaidPillar, up: up, ending: l.Until-now < endingTime, cup: l.What == proto.LaidPickup, hedge: l.pass})
 		}
 	}
 	for who := range g.parts.keepers {
@@ -139,6 +141,14 @@ func faint(c rl.Color, alpha uint8) rl.Color { c.A = alpha; return c }
 // drawRaised draws the raised things.
 func drawRaised(p partsLook) {
 	for _, l := range p.laid {
+		if l.cup {
+			drawCup(l.at, p.now)
+			continue
+		}
+		if l.hedge {
+			drawHedge(l, p.now)
+			continue
+		}
 		drawLaid(l, p.now)
 	}
 }

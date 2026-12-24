@@ -693,6 +693,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 	sp := g.skill.Spot
 	area := g.area()
 	if sp.Friendly() {
+		s.mendThings(g, at) // the thirsty flowers of a quest (#468)
 		for _, o := range s.players {
 			if !o.here || o.in != g.in || !area.Inside(o.pos, physics.HalfWidth) {
 				continue

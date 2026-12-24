@@ -34,6 +34,7 @@ type laidSeen struct {
 	proto.Laid
 	heard float64 // the server time this game first knew of it: it rises from then
 	up    float64 // how high the body's ticks have let it rise, in blocks
+	pass  bool    // keepers walk through it (#468)
 }
 
 // drift is a spot's last told place, and where it was drawn as that came.
@@ -148,6 +149,10 @@ func (g *game) haste() float64 {
 }
 
 func (g *game) learnLaid(e proto.Laid) {
+	if e.What == proto.LaidPickup {
+		g.learnCup(e) // #468
+		return
+	}
 	solid := e.What == proto.LaidWall || e.What == proto.LaidPillar
 	if !solid || !finite3(e.Pos) || !finite3(e.Size) || !finite(e.Yaw, e.From, e.Until) || !(e.Until > e.From) ||
 		!(min(e.Size[0], e.Size[1], e.Size[2]) > 0) || max(e.Size[0], e.Size[1], e.Size[2]) > 64 || len(g.parts.laid) >= maxLaid {
@@ -156,7 +161,7 @@ func (g *game) learnLaid(e proto.Laid) {
 	if g.parts.laid == nil {
 		g.parts.laid = map[int]*laidSeen{}
 	}
-	g.parts.laid[e.ID] = &laidSeen{Laid: e, heard: max(e.From, g.sclock.server(g.now()))}
+	g.parts.laid[e.ID] = &laidSeen{Laid: e, heard: max(e.From, g.sclock.server(g.now())), pass: friendsPass(e)}
 }
 
 // solids gives the raised things that stand as the body meets them in a
@@ -172,6 +177,9 @@ func (g *game) solids() []physics.Solid {
 	for _, l := range g.parts.laid {
 		if now < l.From || now >= l.Until {
 			continue
+		}
+		if l.pass {
+			continue // the hedge of After You (#468)
 		}
 		l.up = min(l.Size[1], l.up+l.Size[1]*physics.Tick/raiseTime)
 		o := physics.Solid{At: l.Pos, Top: l.Pos[1] + l.up, Yaw: l.Yaw}

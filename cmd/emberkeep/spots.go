@@ -114,6 +114,7 @@ func (g *game) learnSpot(e proto.Spot) {
 	circle := e.Length == 0 && spotSound(e)
 	strip := e.Radius == 0 && e.Length > 0 && e.Length < 64 && e.Width > 0 && e.Width < 64 && finite(e.Yaw) // #371
 	if finite3(e.At) && (circle || strip) && finite(e.From) && finite(e.Until) && e.Until > e.From {
+		g.facesFrom(&e) // #468
 		g.spots = append(g.spots, e)
 	}
 }
@@ -308,6 +309,7 @@ func (g *game) volleyAt(now float64) volley {
 // hidden under a friend's circle (#480: danger on top).
 func drawVolley(sh volley) {
 	drawRaised(sh.parts)
+	drawSatchelGround(sh.spots, sh.parts.now) // the Herb Satchel's teapot, weed and flower (#468)
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
 	for _, s := range sh.spots {
@@ -427,6 +429,10 @@ func drawShot(s shotLook) {
 		drawPlainShot(s) // #480
 		return
 	}
+	if s.family == progress.HerbSatchel {
+		drawSeed(s)
+		return
+	}
 	if s.family != progress.Bow {
 		return
 	}
@@ -473,6 +479,7 @@ const (
 	weakGlow      = "weak_glow"
 	doubleSpark   = "double_spark"
 	bowDraw       = "bow_draw"
+	seedToss      = "seed_toss"
 )
 
 // spotAbility gives the ability a placed circle's effect is, in
@@ -515,6 +522,8 @@ func shotAbility(f progress.Type, skill int) string {
 		return fireBolt
 	case progress.EmberCenser:
 		return emberWave
+	case progress.HerbSatchel:
+		return seedToss
 	}
 	return ""
 }

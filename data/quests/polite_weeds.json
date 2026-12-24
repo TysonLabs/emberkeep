@@ -1,0 +1,152 @@
+{
+  "$schema_version": 1,
+  "note": "Quest 6 (#468), from docs/quests/scripts/06-polite_weeds.md. Its garden is scenes/weed_garden.json: add 200, 8, 30 to a place in the Keep.",
+  "id": "polite_weeds",
+  "name": "The Very Polite Weeds",
+  "chapter": "household",
+  "order": 1,
+  "giver": "gardener",
+  "icon": "gardener",
+  "needs": {},
+  "props": [
+    {"id": "stair_lantern", "name": "the stair lantern", "model": "weeds_stair_lantern", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
+    {"id": "cold_brazier", "name": "the Gardener's brazier", "model": "weeds_brazier", "spots": [{"place": {"in": "keep", "at": [-166, 0, 10]}}]},
+    {"id": "hiding_moon", "name": "the moon flower", "model": "weeds_flower_moon", "spots": [{"place": {"in": "keep", "id": "herb_nook"}}]},
+    {"id": "sunning_sun", "name": "the sun flower", "model": "weeds_flower_sun", "spots": [{"place": {"in": "keep", "at": [-92, 60, 200]}}]},
+    {"id": "hopping_drop", "name": "the flower with feet", "model": "weeds_flower_hops", "spots": [{"place": {"in": "keep", "at": [-170, 0, -30]}}]},
+    {"id": "sun_flower", "name": "the sun flower", "model": "weeds_flower_sun", "spots": [{"place": {"in": "keep", "at": [-160, 0, 6]}}]},
+    {"id": "moon_flower", "name": "the moon flower", "model": "weeds_flower_moon", "spots": [{"place": {"in": "keep", "at": [-157, 0, 5]}}]},
+    {"id": "drop_flower", "name": "the drop flower", "model": "weeds_flower_drop", "spots": [{"place": {"in": "keep", "at": [-154, 0, 6]}}]},
+    {"id": "water_wheel", "name": "a water wheel", "model": "weeds_wheel", "spots": [{"place": {"in": "keep", "at": [-172, 0, 18]}}, {"place": {"in": "keep", "at": [-176, 0, 22]}}, {"place": {"in": "keep", "at": [-172, 0, 26]}}]},
+    {"id": "thirsty", "name": "a thirsty flower", "model": "weeds_thirsty", "spots": [{"place": {"in": "scene", "at": [31.5, 8, 51.5]}}, {"place": {"in": "scene", "at": [49.5, 8, 51.5]}}, {"place": {"in": "scene", "at": [33.5, 8, 37.5]}}, {"place": {"in": "scene", "at": [48.5, 8, 36.5]}}]}
+  ],
+  "talks": [
+    {"id": "stairs", "lines": [
+      {"who": "pip", "text": "Those are the great stairs. They are for giants, so we are taking the lantern."}
+    ]},
+    {"id": "otters", "lines": [
+      {"who": "old_keeper", "text": "Wake the others.", "clip": "point"},
+      {"who": "pip", "text": "He said \"wake the otters\"."},
+      {"who": "pip", "text": "That ember never goes out. I should know, we were at school together.", "more": true}
+    ], "choices": [
+      {"id": "others", "text": "I think he said others.", "then": "otters_others"},
+      {"id": "where", "text": "Where are the otters?", "then": "otters_where"}
+    ]},
+    {"id": "otters_others", "lines": [
+      {"who": "pip", "text": "Other otters? How many are there?"}
+    ]},
+    {"id": "otters_where", "lines": [
+      {"who": "pip", "text": "That is the trouble with otters. You never know."}
+    ]},
+    {"id": "ember_in", "lines": [
+      {"who": "pip", "text": "Put the ember in and stand back. I do not know how big an otter gets."}
+    ]},
+    {"id": "gossips", "lines": [
+      {"who": "gardener", "text": "Shh. The plants can hear us, and plants are terrible gossips.", "clip": "nod"}
+    ], "choices": [
+      {"id": "hello", "text": "(whisper) Hello.", "then": "gossips_hello"},
+      {"id": "what", "text": "WHAT DO THEY SAY?", "then": "gossips_what"}
+    ]},
+    {"id": "gossips_hello", "lines": [
+      {"who": "gardener", "text": "What lovely manners! You must be new.", "clip": "laugh"}
+    ]},
+    {"id": "gossips_what", "lines": [
+      {"who": "gardener", "text": "That I have not weeded for three hundred years. Well, now they know I know."}
+    ]},
+    {"id": "said_please", "lines": [
+      {"who": "gardener", "text": "I bent down to pull one up, and it said \"please\". What would you have done?", "clip": "think"},
+      {"who": "polite_weed", "text": "Good morning. After you."},
+      {"who": "gardener", "text": "Now my three blue flowers have run off. A garden needs its blue."},
+      {"who": "gardener", "text": "I am only a memory, dear. The rest of me popped downstairs, and so did my bad knees.", "more": true}
+    ]},
+    {"id": "behind_a_wall", "lines": [
+      {"who": "pip", "text": "It is hiding behind a wall. I also hide behind walls, so I respect it."}
+    ]},
+    {"id": "sit_down", "lines": [
+      {"who": "pip", "text": "It climbed all this way for the sun. I came for the sit-down."}
+    ]},
+    {"id": "feet", "lines": [
+      {"who": "pip", "text": "That flower has feet. Is that allowed?"}
+    ]},
+    {"id": "look_at_petals", "lines": [
+      {"who": "gardener", "text": "Look at the petals, then look at the stones.", "clip": "point"}
+    ]},
+    {"id": "tuck_in", "lines": [
+      {"who": "gardener", "text": "There. They like to be tucked in."}
+    ]},
+    {"id": "asked", "lines": [
+      {"who": "gardener", "text": "The water used to come by itself. I think it is waiting to be asked."}
+    ]},
+    {"id": "my_sun", "lines": [
+      {"who": "rude_weed", "text": "Oi, this is my sun! Get your own sun."},
+      {"who": "gardener", "text": "Oh dear. That one never said please."},
+      {"who": "gardener", "text": "Take my bag. Put the teapot down by the flowers, and they will feel better.", "clip": "point"}
+    ]},
+    {"id": "my_face", "lines": [
+      {"who": "rude_weed", "text": "Stop being nice! I do not know what to do with my face!"}
+    ]},
+    {"id": "ask_nicely", "lines": [
+      {"who": "pip", "text": "It is quite small when it is not cross. Go on, say something."}
+    ], "choices": [
+      {"id": "tea", "text": "Would you like some tea, please?", "then": "nicely_tea"},
+      {"id": "stay", "text": "You can stay.", "then": "nicely_stay"},
+      {"id": "wrong", "text": "What is wrong?", "then": "nicely_wrong"}
+    ]},
+    {"id": "nicely_tea", "lines": [
+      {"who": "rude_weed", "text": "Nobody ever said please to me first."}
+    ]},
+    {"id": "nicely_stay", "lines": [
+      {"who": "rude_weed", "text": "What, here? With all of them being so polite?"}
+    ]},
+    {"id": "nicely_wrong", "lines": [
+      {"who": "rude_weed", "text": "Three hundred years of \"after you\". Nobody ever let me go first."}
+    ]},
+    {"id": "ta", "lines": [
+      {"who": "rude_weed", "text": "Fine. Ta."},
+      {"who": "gardener", "text": "It said ta! Did everybody hear that?", "clip": "laugh"}
+    ]},
+    {"id": "blanket", "lines": [
+      {"who": "gardener", "text": "Keep the bag. One of the weeds would like to come, if it is no trouble."},
+      {"who": "polite_weed", "text": "Only if there is room. I can fold."}
+    ], "choices": [
+      {"id": "happened", "text": "What happened here, long ago?", "then": "blanket_dragon"},
+      {"id": "hat", "text": "Is this your hat?", "then": "blanket_hat"}
+    ]},
+    {"id": "blanket_dragon", "lines": [
+      {"who": "gardener", "text": "A dragon came. They say it stole our fire, though nobody asked me."}
+    ]},
+    {"id": "blanket_hat", "lines": [
+      {"who": "gardener", "text": "My other hat! I left it for just a minute.", "clip": "laugh"}
+    ]},
+    {"id": "keep_a_light", "lines": [
+      {"who": "gardener", "text": "The night the dragon came, my best blanket went missing. An odd thing for a dragon to want."},
+      {"who": "gardener", "text": "The fire burned low, so I took a lamp and went to see. I asked somebody to keep a light on."},
+      {"who": "gardener", "text": "The roses say it tiptoed. I told you, terrible gossips.", "more": true}
+    ]},
+    {"id": "wet_floor", "lines": [
+      {"who": "old_keeper", "text": "Mind the wet floor."},
+      {"who": "pip", "text": "He means he has missed them terribly."},
+      {"who": "pip", "text": "That was not an otter, by the way. We should keep looking."}
+    ]}
+  ],
+  "steps": [
+    {"id": "lantern", "kind": "use", "objective": "Touch the lantern by the great stair.", "icon": "stair_lantern", "before": "stairs", "hints": {"nudge": "Go in at the Keep's big gate. Straight on, past the fountain.", "show": "Follow my little embers to the lantern, then press the key."}, "use": {"prop": "stair_lantern", "count": 1}},
+    {"id": "others", "kind": "talk", "objective": "Talk to the Old Keeper.", "icon": "old_keeper", "in": "hall_supper", "hints": {"nudge": "He is by the fire on the left. You cannot miss him, he is the size of a house.", "show": "Walk to the big fire and press the key."}, "talk": {"who": "old_keeper", "talk": "otters"}},
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier in the garden.", "icon": "brazier_cold", "before": "ember_in", "hints": {"nudge": "Go west from the fountain. The path ends at the garden.", "show": "Stand by the brazier and press the key."}, "use": {"prop": "cold_brazier", "count": 1}},
+    {"id": "gardener", "kind": "talk", "objective": "Talk to the Gardener.", "icon": "gardener", "after": "said_please", "hints": {"nudge": "The one in the hat. The very big hat.", "show": "Walk to the Gardener and press the key."}, "talk": {"who": "gardener", "talk": "gossips"}},
+    {"id": "moon", "kind": "find", "objective": "Find the flower behind the cracked wall.", "icon": "cracked_wall", "after": "behind_a_wall", "hints": {"nudge": "Look for a wall with cracks, near the big lime tree.", "show": "Push the cracked stones! Press the key."}, "find": {"prop": "hiding_moon", "count": 1}},
+    {"id": "sun", "kind": "find", "objective": "Find the flower at the tower's top door.", "icon": "tower_flower", "after": "sit_down", "hints": {"nudge": "Go into the round tower with the pots and pans. Climb the stairs.", "show": "Keep going up. Go out of the high door, onto the wall."}, "find": {"prop": "sunning_sun", "count": 1}},
+    {"id": "drop", "kind": "chase", "objective": "Catch the flower that hops away.", "icon": "sproutling_flower", "before": "feet", "hints": {"nudge": "It stops to look back. Run then!", "show": "It is out of breath. Walk up and press the key."}, "chase": {"prop": "hopping_drop", "path": [{"in": "keep", "at": [-170, 0, -30]}, {"in": "keep", "at": [-158, 0, -34]}, {"in": "keep", "at": [-162, 0, -46]}, {"in": "keep", "at": [-174, 0, -42]}], "catches": 3}},
+    {"id": "beds", "kind": "match", "objective": "Plant each flower by its own picture.", "icon": "flower_beds", "before": "look_at_petals", "after": "tuck_in", "hints": {"nudge": "Sun goes with sun. Moon goes with moon.", "show": "That one goes there! Look for the same picture on the stone."}, "match": {"pairs": [{"prop": "sun_flower", "to": {"in": "keep", "at": [-150, 0, 18], "within": 2.5}}, {"prop": "moon_flower", "to": {"in": "keep", "at": [-156, 0, 20], "within": 2.5}}, {"prop": "drop_flower", "to": {"in": "keep", "at": [-162, 0, 22], "within": 2.5}}]}},
+    {"id": "water", "kind": "order", "objective": "Turn the 3 wheels to move the water.", "icon": "water_wheel", "before": "asked", "hints": {"nudge": "The water stops there. Turn that wheel!", "show": "Start at the wheel by the brazier. Then turn the next one along."}, "order": {"prop": "water_wheel", "spots": [1, 2, 3]}},
+    {"id": "rude", "kind": "scene", "objective": "Mend the 4 flowers round the rude weed.", "icon": "rude_weed", "before": "my_sun", "lend": "herb_satchel", "hints": {"nudge": "Press one, and put the teapot by a droopy flower.", "show": "That flower there! Press one, then click beside it."}, "scene": {"id": "weed_garden", "foes": [{"kind": "bloom_spitter", "count": 1, "name": "The Very Rude Weed", "tough": 12}], "mends": {"prop": "thirsty", "share": 0.34, "half": "my_face"}}},
+    {"id": "nicely", "kind": "choose", "objective": "Say a kind word to the weed.", "icon": "rude_weed_smile", "after": "ta", "in": "weed_garden", "hints": {"nudge": "It is only cross. Say anything.", "show": "Offer it some tea! Click the first one."}, "choose": {"who": "rude_weed", "talk": "ask_nicely"}},
+    {"id": "blanket", "kind": "talk", "objective": "Talk to the Gardener.", "icon": "gardener", "after": "keep_a_light", "hints": {"nudge": "The Gardener has something to tell you. Quietly.", "show": "Walk to the Gardener and press the key."}, "talk": {"who": "gardener", "talk": "blanket"}},
+    {"id": "seat", "kind": "scene", "objective": "See who comes to the table.", "icon": "seat_taken", "after": "wet_floor", "marker": {"in": "keep", "at": [-160, 0, 10]}, "hints": {"nudge": "Watch the big doors!", "show": "Just sit and watch. The Gardener is nearly there."}, "scene": {"id": "hall_supper"}}
+  ],
+  "rewards": {"xp": 300, "essence": 30, "weapon": "herb_satchel", "keepsake": "gardeners_boots", "seats": ["gardener"]},
+  "memories": [
+    {"id": "please", "name": "Please", "text": "The weeds asked nicely, so the Gardener let them stay."},
+    {"id": "best_blanket", "name": "The Best Blanket", "text": "A dragon came for our fire. It left with a blanket."}
+  ]
+}
