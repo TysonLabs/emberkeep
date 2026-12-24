@@ -264,8 +264,8 @@ func TestBuiltInFireBoltHitCountMatchesTheDesign(t *testing.T) {
 	for _, m := range e.Motes() {
 		counts[m.Kind]++
 	}
-	if counts[kindSpark] != 14 || counts[kindSparkle] != 6 || counts[kindMote] != 3 {
-		t.Errorf("Fire Bolt hit made %d sparks, %d stars and %d puffs; want 14, 6 and 3", counts[kindSpark], counts[kindSparkle], counts[kindMote])
+	if counts[kindSpark] != 14 || counts[kindSparkle] != 1 || counts[kindFlame] != 3 {
+		t.Errorf("Fire Bolt hit made %d sparks, %d stars and %d tongues; want 14, 1 (a hit has one star, #479) and 3", counts[kindSpark], counts[kindSparkle], counts[kindFlame])
 	}
 }
 
