@@ -19,7 +19,7 @@ import (
 
 var questScreen = flag.String("quest-screen", "", "with -screenshot and -fight: a screen of the quests with a sample keeper (#464): "+strings.Join(questScreens, ", "))
 
-var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done"}
+var questScreens = []string{"objective", "tick", "count", "talk", "more", "answers", "bubble", "hint", "mark", "edge", "trail", "prop", "done", "weapon", "hall", "wakes", "lessons", "ready", "welcome_back", "banner", "carried", "pin", "pause", "far", "side", "glow", "ring", "hold", "mirrors", "turn", "sneeze", "corner", "arms", "worn", "rope", "looks", "looks_done", "any_order", "lasting", "told"}
 
 // demoQuests are the sample quests: not the game's own.
 func demoQuests() *quest.Book {
@@ -255,6 +255,19 @@ func showQuestScreen(g *game, what string) error {
 		demoJournal(g, "bring", 0)
 		g.questHears(proto.QuestProp{Quest: "missing_ladle", Prop: "herb", Spot: 1, State: proto.PropCarried, Who: me, Pos: p})
 		q.doneLeft = 0
+	case "any_order": // three steps at once (quest_group.go)
+		q.book = quest.Written()
+		g.questHears(proto.Journal{Journal: quest.Journal{Following: "forgotten_song"}.With(quest.Entry{ID: "forgotten_song", Step: "low_note"})})
+		q.done, q.doneLeft = objective{}, 0
+	case "lasting": // all that quests give for good (quest_lasting.go)
+		j := q.journal
+		j.Opens = slices.Clone(quest.Lasting)
+		g.questHears(proto.Journal{Journal: j})
+		q.done, q.doneLeft = objective{}, 0
+	case "told": // the ring of light over the Keep (quest_told.go)
+		q.book, q.age = quest.Written(), 5
+		g.hearTold(proto.QuestTold{Who: 2, Quest: "forgotten_song", Step: "bell_rings", At: 1})
+		q.ring.from = q.age - ringTime*0.25
 	case "pin": // no way there: the pin over it, and no lights
 		mark([3]float64{p[0] + 60*float64(fx)/long, p[1] + 60, p[2] + 60*float64(fz)/long})
 		settle()

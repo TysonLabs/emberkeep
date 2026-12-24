@@ -43,7 +43,7 @@ func (r *robot) put(s *Server, step string) {
 	r.hear()
 }
 
-func (r *robot) entry() quest.Entry {
+func (r *robot) dayEntry() quest.Entry {
 	e, _ := r.journal.Quest(peopleDay)
 	return e
 }
@@ -99,14 +99,14 @@ func TestACardGoesRound(t *testing.T) {
 	take()
 	at("pip")
 	at("old_keeper")
-	if e := r.entry(); len(e.Marks) != 0 || e.Step != "p_round" {
+	if e := r.dayEntry(); len(e.Marks) != 0 || e.Step != "p_round" {
 		t.Fatalf("out of turn it was given: %+v", e)
 	}
 	if len(r.marker.Marks) != 1 || dist(r.marker.Marks[0], r.cast["gardener"].Pos) > 0.1 {
 		t.Errorf("the mark is at %v, and the Gardener at %v", r.marker.Marks, r.cast["gardener"].Pos)
 	}
 	at("gardener")
-	if e := r.entry(); !slices.Equal(e.Marks, []string{"gardener"}) || r.talk == nil || r.talk.Talk != "to_gardener" {
+	if e := r.dayEntry(); !slices.Equal(e.Marks, []string{"gardener"}) || r.talk == nil || r.talk.Talk != "to_gardener" {
 		t.Fatalf("given to the Gardener: %+v, and %+v is said", e, r.talk)
 	}
 	n := r.notes[len(r.notes)-1]
@@ -114,7 +114,7 @@ func TestACardGoesRound(t *testing.T) {
 		t.Errorf("the note is %+v, want 1 of 3", n)
 	}
 	at("old_keeper")
-	if len(r.entry().Marks) != 1 {
+	if len(r.dayEntry().Marks) != 1 {
 		t.Error("the next one had it while the Gardener was still talking")
 	}
 	r.saidNow()
@@ -123,7 +123,7 @@ func TestACardGoesRound(t *testing.T) {
 	r.enter(s)
 	pass(s, 0.3)
 	r.hear()
-	if e := r.entry(); !slices.Equal(e.Marks, []string{"gardener"}) {
+	if e := r.dayEntry(); !slices.Equal(e.Marks, []string{"gardener"}) {
 		t.Fatalf("after a restart: %+v", e)
 	}
 	take()
@@ -132,7 +132,7 @@ func TestACardGoesRound(t *testing.T) {
 		t.Errorf("the Old Keeper says %q", id)
 	}
 	at("pip")
-	if e := r.entry(); e.Step != "p_walk" {
+	if e := r.dayEntry(); e.Step != "p_walk" {
 		t.Errorf("after Pip had it: %+v", e)
 	}
 }
@@ -157,7 +157,7 @@ func TestThoseWhoWalkAlong(t *testing.T) {
 		pass(s, 0.2)
 		r.hear()
 	}
-	if r.entry().Step != "p_parade" {
+	if r.dayEntry().Step != "p_parade" {
 		t.Fatal("the way round passed the end")
 	}
 	pass(s, 3)
@@ -191,13 +191,13 @@ func TestABadHiderIsFound(t *testing.T) {
 	r.walk([3]float64{home[0] + 2, home[1], home[2] + 16})
 	pass(s, 20)
 	r.hear()
-	if e := r.entry(); e.Step != "p_hide" {
+	if e := r.dayEntry(); e.Step != "p_hide" {
 		t.Fatalf("found before any hint: %+v", e)
 	}
 	r.p().q.idle = questShow
 	pass(s, 8)
 	r.hear()
-	if e := r.entry(); e.Step != "p_match" || r.saidNow() != "found_you" {
+	if e := r.dayEntry(); e.Step != "p_match" || r.saidNow() != "found_you" {
 		t.Errorf("after the answer was shown: %+v", e)
 	}
 }
@@ -247,14 +247,14 @@ func TestAnswersAreTold(t *testing.T) {
 	ann.walk(ann.cast["gardener"].Pos)
 	ann.ask(proto.TalkAct{Act: proto.TalkStart, Who: "gardener"})
 	ann.ask(proto.TalkAct{Act: proto.TalkAnswer, Quest: peopleDay, Talk: "hello", Choice: "book"})
-	if ann.entry().Step != "p_talk" {
+	if ann.dayEntry().Step != "p_talk" {
 		t.Fatal("she knows no book")
 	}
 	bob.hear()
 	p := s.at(ann.who)
 	p.journal = p.journal.With(quest.Entry{ID: "late_book", Done: true})
 	ann.ask(proto.TalkAct{Act: proto.TalkAnswer, Quest: peopleDay, Talk: "hello", Choice: "book"})
-	if ann.entry().Step != "p_round" {
+	if ann.dayEntry().Step != "p_round" {
 		t.Fatal("now she does")
 	}
 	told := 0

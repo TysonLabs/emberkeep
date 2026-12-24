@@ -13,8 +13,9 @@ const ScenesDir = "scenes"
 // Limits of a set piece: it is made anew for each party that goes in.
 const (
 	MaxSceneSide   = 160 // blocks across
-	MaxSceneHeight = 96
+	MaxSceneHeight = 160 // the Spire's inside, and a sky of stars
 	maxBoxes       = 400
+	maxUnder       = 16
 )
 
 // Stage is a set piece's file (#462): the world a scene step, or a step with
@@ -30,10 +31,17 @@ type Stage struct {
 	Copy *StageCopy `json:"copy,omitempty"`
 	// Size is how big it is, in blocks. With a copy it is the copy's size.
 	Size [3]int `json:"size"`
+	// Under is how many blocks it goes on below its lowest corner: the floor
+	// under a place at height 0, and a cellar. Places are from the corner all
+	// the same; At gives where one is among the blocks.
+	Under int `json:"under,omitempty"`
 	// Boxes are laid over it, one after the other. "air" takes blocks away.
 	Boxes []StageBox `json:"boxes,omitempty"`
 	// Start is where keepers come in.
 	Start StageSpot `json:"start"`
+	// Starts are where keepers come in instead, from a step of their quest on:
+	// nobody climbs the Spire twice because the game was closed.
+	Starts []StageStart `json:"starts,omitempty"`
 	// Cast are those who are in it, besides the ones a step moves.
 	Cast []StageCast `json:"cast,omitempty"`
 	// Foes are where its foes come up, in turn. None is a ring round the
@@ -47,6 +55,66 @@ type Stage struct {
 	// Doors open and Links lead on as a keeper goes (more_scenes.go).
 	Doors []StageDoor `json:"doors,omitempty"`
 	Links []StageLink `json:"links,omitempty"`
+	// Seats says that its giants sit at supper: of its cast with a seat in the
+	// Great Hall only those the keeper has helped are there, sitting. In a
+	// scene step whoever is in the quest's rewards.seats comes in and sits
+	// down.
+	Seats bool `json:"seats,omitempty"`
+	// Told is for a step in it that tells the whole server.
+	Told *StageTold `json:"told,omitempty"`
+}
+
+// At gives where a place of the set piece is among its blocks.
+func (s *Stage) At(p [3]float64) [3]float64 {
+	p[1] += float64(s.Under)
+	return p
+}
+
+// raise puts everything of a set piece's file where it is among its blocks,
+// which start at height 0.
+func (s *Stage) raise() {
+	u := s.Under
+	if u == 0 {
+		return
+	}
+	if s.Copy != nil {
+		s.Copy.From[1] -= u
+	}
+	s.Size[1] += u
+	for i := range s.Boxes {
+		s.Boxes[i].From[1] += u
+		s.Boxes[i].To[1] += u
+	}
+	s.Start.At = s.At(s.Start.At)
+	for i := range s.Starts {
+		s.Starts[i].At = s.At(s.Starts[i].At)
+	}
+	for i := range s.Cast {
+		s.Cast[i].At = s.At(s.Cast[i].At)
+	}
+	for i := range s.Foes {
+		s.Foes[i] = s.At(s.Foes[i])
+	}
+	for i := range s.Doors {
+		s.Doors[i].From[1] += u
+		s.Doors[i].To[1] += u
+	}
+	for i := range s.Links {
+		s.Links[i].In[0][1] += u
+		s.Links[i].In[1][1] += u
+		s.Links[i].To = s.At(s.Links[i].To)
+	}
+}
+
+// StartFor gives where a keeper whose quest is on a step comes in.
+func (s *Stage) StartFor(q *Quest, step int) StageSpot {
+	at := s.Start
+	for _, o := range s.Starts {
+		if i := q.Step(o.Step); i >= 0 && step >= i {
+			at = StageSpot{At: o.At, Yaw: o.Yaw}
+		}
+	}
+	return at
 }
 
 // StageCopy is a box of a world: From is its lowest corner, in the
@@ -100,7 +168,11 @@ func (s *Stage) Comes() (StageCast, bool) {
 func ReadStage(name string, b []byte) (*Stage, error) {
 	s := new(Stage)
 	err := decode(b, s)
+	if err == nil && (s.Under < 0 || s.Under > maxUnder) {
+		err = fmt.Errorf("under: %d is not from 0 to %d", s.Under, maxUnder)
+	}
 	if err == nil {
+		s.raise()
 		err = s.check()
 	}
 	if want := strings.TrimSuffix(path.Base(name), ".json"); err == nil && s.ID != want {
@@ -147,6 +219,12 @@ func (s *Stage) check() error {
 	}
 	in("start.at", s.Start.At)
 	turn("start.yaw", s.Start.Yaw)
+	for i, o := range s.Starts {
+		at := fmt.Sprintf("starts[%d]", i+1)
+		f.id(at+".step", o.Step)
+		in(at+".at", o.At)
+		turn(at+".yaw", o.Yaw)
+	}
 	f.count("cast", len(s.Cast), 0, MaxMet)
 	seen := map[string]bool{}
 	for i, c := range s.Cast {
@@ -219,9 +297,6 @@ func Plain(id string) *Stage {
 // places in it, as nobody can carry a thing from one world to another.
 func (b *Book) CheckStages(dir string) (errs []error) {
 	for _, s := range b.Stages {
-		if s.Hour != nil || len(s.Doors)+len(s.Links) > 0 {
-			errs = append(errs, fmt.Errorf("%s/%s/%s.json: hour, doors and links are not built yet", dir, ScenesDir, s.ID))
-		}
 		for _, c := range s.Cast {
 			if _, ok := b.Cast.Member(c.Who); !ok {
 				errs = append(errs, fmt.Errorf("%s/%s/%s.json: %q is not in the cast", dir, ScenesDir, s.ID, c.Who))
@@ -235,6 +310,19 @@ func (b *Book) CheckStages(dir string) (errs []error) {
 			}
 			id := q.SceneOf(i)
 			stage := b.Stage(id)
+			if s := q.Steps[i]; s.AnyOrder != "" && i > 0 && q.Steps[i-1].AnyOrder == s.AnyOrder && q.SceneOf(i-1) != id {
+				bad("any_order: a step of %q is in another world", s.AnyOrder)
+			}
+			if stage != nil {
+				for _, d := range stage.Doors {
+					if p, ok := q.Prop(d.Prop); !ok || d.Spot > len(p.Spots) {
+						bad("the scene %s has a door that opens by %s_%d, and the quest has none", id, d.Prop, d.Spot)
+					}
+				}
+			}
+			if q.Steps[i].TellAll && (stage == nil || stage.Told == nil) {
+				bad("tell_all: its scene has no told, which is what everybody hears")
+			}
 			if id != "" && stage == nil {
 				bad("there is no scene %s/%s.json", ScenesDir, id)
 			}
@@ -244,7 +332,7 @@ func (b *Book) CheckStages(dir string) (errs []error) {
 					bad("a place is in a scene, and no step has one")
 				case p.In != InScene && p.Near == "" && id != "":
 					bad("a place is in %q, and the step is in the scene %s", p.In, id)
-				case p.In == InScene && stage != nil && !stage.Holds(*p.At):
+				case p.In == InScene && stage != nil && !stage.Holds(stage.At(*p.At)):
 					bad("%v is outside the scene %s", *p.At, id)
 				}
 			})

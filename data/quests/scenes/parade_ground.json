@@ -1,0 +1,9 @@
+{
+  "$schema_version": 1,
+  "note": "The Barracks Ward with nobody else in it (#470): the drum and the parade of quest 9. Add 130, 0, -78 to a place here for one in the Keep. The Captain's place for a step is in the quest's file.",
+  "id": "parade_ground",
+  "copy": {"of": "keep", "from": [130, 0, -78]},
+  "size": [70, 44, 84],
+  "under": 4,
+  "start": {"at": [44.5, 0, 70.5], "yaw": -90}
+}

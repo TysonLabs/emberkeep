@@ -76,7 +76,8 @@ type questing struct {
 	leftAt float64
 	homeAt float64
 
-	more questMore // what the steps of 2.4 keep (quest_more.go)
+	more  questMore // what the steps of 2.4 keep (quest_more.go)
+	doors []bool    // which doors of the scene they were told are open (quest_doors.go)
 
 	room    [3]int // a cell of the room they built, as last found
 	checked float64
@@ -98,7 +99,14 @@ type questView struct {
 	of *player
 }
 
-func (v questView) key() string { return v.q.ID + "/" + v.s.ID }
+// key names the step. All steps of a group that may be done in any order are
+// one step to it, that of the entry.
+func (v questView) key() string {
+	if v.s.AnyOrder != "" && v.e.Step != "" {
+		return v.q.ID + "/" + v.e.Step
+	}
+	return v.q.ID + "/" + v.s.ID
+}
 
 // questBook gives the quests the server plays: the game's, or a test's.
 func (s *Server) questBook() *quest.Book {
@@ -148,11 +156,11 @@ func (s *Server) views(p *player) []questView {
 	var out []questView
 	cur, ok := s.current(p)
 	if ok {
-		out = append(out, cur)
+		out = append(out, cur.open()...)
 	}
 	for _, e := range p.journal.Quests {
 		if v, is := s.ownView(p, e.ID); is && (!ok || v.q != cur.q) {
-			out = append(out, v)
+			out = append(out, v.open()...)
 		}
 	}
 	return out
@@ -171,11 +179,11 @@ func (s *Server) view(p *player, id string) (questView, bool) {
 // shares says whether friend o is by keeper p and on the same step: then
 // what one does counts for both.
 func (s *Server) shares(p, o *player, v questView) bool {
-	if o == p || !o.here || o.in != p.in || !slices.Contains(partyOf(p), o) || flat(p.pos, o.pos) > questShare {
+	if v.s.Own || o == p || !o.here || o.in != p.in || !slices.Contains(partyOf(p), o) || flat(p.pos, o.pos) > questShare {
 		return false
 	}
 	e, ok := o.journal.Quest(v.q.ID)
-	return ok && !e.Done && e.Step == v.s.ID
+	return ok && opened(v.q, e, v.i)
 }
 
 // credit does what keeper p did to their step, and to that of each friend
@@ -201,10 +209,11 @@ func (s *Server) credit(p *player, v questView, d quest.Did) quest.Outcome {
 // step v. It tells p of any change.
 func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 	e, ok := p.journal.Quest(v.q.ID)
-	if !ok || e.Done || e.Step != v.s.ID {
+	if !ok || !opened(v.q, e, v.i) {
 		return quest.Nothing
 	}
-	n, out := v.s.Do(e, d, p.q.helped && p.q.key == v.key())
+	n, out := v.q.Do(e, v.i, d, p.q.helped && p.q.key == v.key())
+	count := v.q.Part(n, v.i).Count
 	who := 0
 	if by != p {
 		who = by.number
@@ -212,13 +221,13 @@ func (s *Server) apply(p, by *player, v questView, d quest.Did) quest.Outcome {
 			return quest.Nothing // a friend's slip is no slip of theirs
 		}
 	}
-	s.sayMid(p, v, v.s.SaysAt(d, e.Count, n.Count, out))
+	s.sayMid(p, v, v.s.SaysAt(d, v.q.Part(e, v.i).Count, count, out))
 	note := proto.QuestNote{Quest: v.q.ID, Step: v.s.ID, Of: v.s.Of(), Who: who, At: s.now}
 	switch out {
 	case quest.Nothing:
 		return out
 	case quest.Again, quest.Counted:
-		note.Note, note.Count = proto.NoteQuestCounted, n.Count
+		note.Note, note.Count = proto.NoteQuestCounted, count
 		if out == quest.Again {
 			note.Note, note.Prop, note.Spot = proto.NoteQuestAgain, d.Prop, d.Spot
 		}
@@ -246,7 +255,11 @@ func (s *Server) setJournal(p *player, j quest.Journal) {
 // end of the quest and its rewards. Both are kept in the same moment, so a
 // connection that drops gives neither twice, and loses neither.
 func (s *Server) stepDone(p *player, v questView, e quest.Entry, who int) {
-	e = v.q.Next(e)
+	was := v.q.Opened(e)
+	e = v.q.After(e, v.i)
+	if v.s.TellAll {
+		s.tellAll(p, v)
+	}
 	if e.Done {
 		s.say(p, v.q, v.s.After, "")
 		s.questDone(p, v.q, e, who)
@@ -261,7 +274,7 @@ func (s *Server) stepDone(p *player, v questView, e quest.Entry, who int) {
 	if u := next.Use; u != nil && u.Hit != nil && u.Hit.Draw > 0 && p.q.drawn >= u.Hit.Draw {
 		return // they drew it all the way already: nothing "only wobbled"
 	}
-	s.say(p, v.q, next.Before, "")
+	s.sayOpened(p, v.q, e, was)
 }
 
 // questDone ends a quest: the journal keeps what lasts, and its rewards are
@@ -364,7 +377,7 @@ func (s *Server) beginQuest(p *player, q *quest.Quest, e quest.Entry, note proto
 	p.q.left = ""
 	s.setJournal(p, meetAll(j, st))
 	p.out = append(p.out, note)
-	s.say(p, q, st.Before, "")
+	s.sayOpened(p, q, e, nil)
 }
 
 func (p *player) stopHelping() { p.q.helps.quest, p.q.helps.who = "", 0 }
@@ -421,6 +434,7 @@ func (s *Server) joinQuest(p *player, id string, who int) bool {
 // then may be there now.
 func (s *Server) questJoined(p *player) {
 	p.q = questing{toldIn: -1}
+	s.toldBefore(p)
 	if j := s.questBook().Mend(p.journal); !j.Equal(p.journal) {
 		p.journal, s.dirty = j, true
 	}
@@ -482,7 +496,9 @@ func (s *Server) questKeeper(p *player, dt float64) {
 	scene := v.q.SceneOf(v.i)
 	if inIt := p.q.scene != nil && p.q.scene.id == scene && p.q.scene.quest == v.q.ID; !p.down && (scene == "" || inIt) {
 		s.walkPeople(p, v, dt)
-		s.questWatch(p, v, dt)
+		for _, o := range v.open() {
+			s.questWatch(p, o, dt)
+		}
 	}
 	s.questHints(p, v, dt)
 }

@@ -1,0 +1,592 @@
+{
+  "$schema_version": 1,
+  "note": "What the scenes, fights and orders of 2.4 can do, in one quest for the server's tests. It is no quest for the game.",
+  "id": "scene_tour",
+  "name": "The Scene Tour",
+  "chapter": "odd_jobs",
+  "order": 3,
+  "giver": "pip",
+  "icon": "ember",
+  "needs": {},
+  "props": [
+    {
+      "id": "hat",
+      "name": "a hat",
+      "model": "hat",
+      "spots": [
+        {
+          "place": {
+            "in": "hearth",
+            "at": [
+              8,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mouse",
+      "name": "a mouse",
+      "model": "mouse",
+      "spots": [
+        {
+          "place": {
+            "in": "hearth",
+            "at": [
+              0,
+              0,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "found_mouse",
+      "name": "a found_mouse",
+      "model": "found_mouse",
+      "spots": [
+        {
+          "place": {
+            "in": "hearth",
+            "at": [
+              0,
+              0,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "name": "a lamp",
+      "model": "lamp",
+      "spots": [
+        {
+          "place": {
+            "in": "hearth",
+            "at": [
+              -8,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "hearth",
+            "at": [
+              -8,
+              0,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rope",
+      "name": "a rope",
+      "model": "rope",
+      "spots": [
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              16,
+              120,
+              30
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              24,
+              120,
+              34
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              32,
+              120,
+              30
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "picture_door",
+      "name": "a picture_door",
+      "model": "picture_door",
+      "spots": [
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              8,
+              1,
+              20
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              16,
+              1,
+              20
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              24,
+              1,
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd_book",
+      "name": "a odd_book",
+      "model": "odd_book",
+      "spots": [
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              28,
+              26,
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "door_lever",
+      "name": "a door_lever",
+      "model": "door_lever",
+      "spots": [
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              14,
+              26,
+              14
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              18,
+              26,
+              10
+            ]
+          }
+        },
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              22,
+              26,
+              14
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "name": "a wardrobe",
+      "model": "wardrobe",
+      "spots": [
+        {
+          "place": {
+            "in": "scene",
+            "at": [
+              8,
+              13,
+              14
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_low",
+      "kind": "find",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "any_order": "three",
+      "find": {
+        "prop": "hat",
+        "count": 1
+      }
+    },
+    {
+      "id": "s_lost",
+      "kind": "find",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "any_order": "three",
+      "find": {
+        "prop": "mouse",
+        "count": 1
+      }
+    },
+    {
+      "id": "s_high",
+      "kind": "carry",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "any_order": "three",
+      "carry": {
+        "prop": "found_mouse",
+        "count": 1,
+        "to": {
+          "in": "hearth",
+          "at": [
+            8,
+            0,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "id": "s_mid",
+      "kind": "use",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "any_order": "three",
+      "use": {
+        "prop": "lamp",
+        "count": 2
+      }
+    },
+    {
+      "id": "s_two",
+      "kind": "defeat",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "defeat": {
+        "at": {
+          "in": "hearth",
+          "at": [
+            16,
+            0,
+            0
+          ],
+          "within": 6
+        },
+        "also": [
+          {
+            "in": "hearth",
+            "at": [
+              -16,
+              0,
+              0
+            ],
+            "within": 6
+          }
+        ],
+        "foes": [
+          {
+            "kind": "sproutling",
+            "count": 4,
+            "friends": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "s_climb",
+      "kind": "scene",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "scene": {
+        "id": "spire_climb",
+        "foes": [
+          {
+            "kind": "cinderhound",
+            "count": 3
+          },
+          {
+            "kind": "bloom_spitter",
+            "count": 2
+          },
+          {
+            "kind": "brambleback",
+            "count": 2,
+            "friends": 1
+          }
+        ],
+        "waves": 3
+      }
+    },
+    {
+      "id": "s_song",
+      "kind": "order",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "in": "spire_climb",
+      "order": {
+        "prop": "rope",
+        "spots": [
+          1,
+          2,
+          3
+        ],
+        "keeps": true,
+        "foes": [
+          {
+            "kind": "cinderhound",
+            "count": 2,
+            "friends": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "s_rings",
+      "kind": "scene",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "tell_all": true,
+      "scene": {
+        "id": "spire_climb"
+      }
+    },
+    {
+      "id": "s_splat",
+      "kind": "scene",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "lend": "sling",
+      "scene": {
+        "id": "splat_game",
+        "foes": [
+          {
+            "kind": "bloom_spitter",
+            "count": 5,
+            "friends": 1
+          }
+        ],
+        "hit": {
+          "weapon": "sling",
+          "skill": 1
+        }
+      }
+    },
+    {
+      "id": "s_own",
+      "kind": "choose",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "own": true,
+      "choose": {
+        "who": "pip",
+        "talk": "own"
+      }
+    },
+    {
+      "id": "s_doors",
+      "kind": "order",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "in": "house_went_boo",
+      "order": {
+        "prop": "picture_door",
+        "spots": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "s_stair",
+      "kind": "go",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "in": "house_went_boo",
+      "go": {
+        "to": {
+          "in": "scene",
+          "at": [
+            34,
+            25,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "id": "s_book",
+      "kind": "use",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "in": "house_went_boo",
+      "use": {
+        "prop": "odd_book",
+        "count": 1
+      }
+    },
+    {
+      "id": "s_levers",
+      "kind": "order",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "in": "house_went_boo",
+      "order": {
+        "prop": "door_lever",
+        "spots": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "s_coat",
+      "kind": "find",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "in": "house_went_boo",
+      "find": {
+        "prop": "wardrobe",
+        "count": 1
+      }
+    },
+    {
+      "id": "s_supper",
+      "kind": "scene",
+      "objective": "Do it.",
+      "icon": "ember",
+      "hints": {
+        "nudge": "a",
+        "show": "b"
+      },
+      "scene": {
+        "id": "hall_supper"
+      }
+    }
+  ],
+  "talks": [
+    {
+      "id": "own",
+      "lines": [
+        {
+          "who": "pip",
+          "text": "Which one is yours?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "this",
+          "text": "This one."
+        },
+        {
+          "id": "that",
+          "text": "That one."
+        }
+      ]
+    }
+  ],
+  "memories": [
+    {
+      "id": "tour_sock",
+      "text": "There was a sock.",
+      "name": "A Sock"
+    }
+  ],
+  "rewards": {
+    "xp": 10,
+    "weapon": "warding_bell",
+    "seats": [
+      "gardener"
+    ]
+  }
+}

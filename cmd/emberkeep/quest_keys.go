@@ -110,8 +110,9 @@ func (g *game) propOffer(o objective, t proto.QuestProp) (proto.PropAct, string)
 // turnOffer is the key on a thing in hand that must be turned until it fits,
 // at its place.
 func (g *game) turnOffer(o objective) (questHere, bool) {
-	c := o.step.Carry
 	h, pr, ok := g.carried()
+	o = g.about(o, h.Prop)
+	c := o.step.Carry
 	if !ok || c == nil || c.Prop != h.Prop || !c.Fitted() || !g.atMark(o, fitReach) {
 		return questHere{}, false
 	}
@@ -130,7 +131,7 @@ func (g *game) atMark(o objective, reach float64) bool {
 
 func (g *game) markNear(o objective, reach float64) (at [3]float64, ok bool) {
 	m, p := g.quests.marker, g.player.Pos
-	if m.Quest != o.quest.ID || m.Step != o.step.ID {
+	if e, _ := g.quests.journal.Quest(o.quest.ID); m.Quest != o.quest.ID || m.Step != o.step.ID && m.Step != e.Step {
 		return at, false
 	}
 	for _, c := range m.Marks {
@@ -146,6 +147,9 @@ func (g *game) markNear(o objective, reach float64) (at [3]float64, ok bool) {
 func (g *game) wantsMany(r proto.Request) bool {
 	a, ok := r.(proto.PropAct)
 	o, on := g.objective()
+	if ok && on {
+		o = g.about(o, a.Prop)
+	}
 	return ok && on && a.Quest == o.quest.ID && (a.Act == proto.PropTurn ||
 		a.Act == proto.PropUse && o.step.Use != nil && o.step.Use.Prop == a.Prop && (o.step.Use.Hold > 0 || o.step.Use.Beat > 0 || o.step.Use.OneByOne))
 }
@@ -181,6 +185,7 @@ func (g *game) holdQuestKey(down bool, dt float64) {
 	}
 	a := h.ask[0].(proto.PropAct)
 	o, _ := g.objective()
+	o = g.about(o, a.Prop)
 	at := questThing{a.Quest, a.Prop, a.Spot}
 	switch {
 	case a.Act == proto.PropTurn && aimed(o.step, a.Prop):

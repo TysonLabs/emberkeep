@@ -6,6 +6,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
@@ -88,6 +89,16 @@ func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]
 	j = j.With(quest.Entry{ID: q.ID, Step: q.Steps[n-1].ID})
 	j.Following = q.ID
 	p.journal, s.dirty = meetAll(j, &q.Steps[n-1]), true
+	if q.SceneOf(n-1) != "" { // by the way into its set piece
+		if v, ok := s.view(p, id); ok {
+			if in := s.wayIn(p, v); in.in == proto.Land {
+				body := physics.Player{Pos: in.at}
+				body.Free(s.world)
+				p.pos = body.Pos
+				return p.pos, nil
+			}
+		}
+	}
 	if place, ok := q.StartsAt(n - 1); ok {
 		if place, ok = book.Cast.Settle(place); ok {
 			s.standAt(p, place)

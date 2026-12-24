@@ -34,6 +34,7 @@ func (s *Server) slingLob(p *player, b blow) bool {
 		if p.in != in {
 			return
 		}
+		s.questStrike(p, b) // a quest's things and creatures it lands on (#470)
 		s.place(p, b)
 		if lob.Leaves > 0 {
 			s.showArea(in, p, b.family, b.n, look, area, b.lands, b.lands+lob.Leaves)

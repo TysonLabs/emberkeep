@@ -1,0 +1,12 @@
+{
+  "$schema_version": 1,
+  "note": "The wall-walk outside the Stargazer's tower, where it is always night (#471). Add -110, 40, 180 to a place here for one in the Keep. The mirrors stand on the walk, and the stars hang south of the wall.",
+  "id": "moved_the_moon",
+  "copy": {"of": "keep", "from": [-110, 40, 180]},
+  "size": [80, 142, 152],
+  "hour": 22,
+  "start": {"at": [25.5, 20, 22.5], "yaw": 90},
+  "cast": [
+    {"who": "stargazer", "at": [51.5, 20, 17.5], "yaw": 90}
+  ]
+}

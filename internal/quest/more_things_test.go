@@ -59,7 +59,7 @@ func TestAWrongGuessCostsNothing(t *testing.T) {
 	e, _ := did(s, Entry{}, Did{What: DidBring, Prop: "ship", Spot: 1})
 	d := Did{What: DidWrong, Prop: "pie", Spot: 1}
 	n, out := did(s, e, d)
-	if out != Again || !n.same(e) || s.SaysAt(d, n.Count, out) != "wrong" {
+	if out != Again || !n.same(e) || s.SaysAt(d, e.Count, n.Count, out) != "wrong" {
 		t.Errorf("%v, %+v after %+v", out, n, e)
 	}
 }

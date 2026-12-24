@@ -89,6 +89,8 @@ func (d *director) questHears(g *game, e proto.Event) {
 				d.cue("quests.giant_wakes", up(e.Pos, 3))
 			}
 		}
+	case proto.QuestTold:
+		d.toldHeard(g, e) // quest_told.go
 	case proto.CharmUsed:
 		d.charmed(g, e)
 	}

@@ -107,7 +107,7 @@ func (g *game) stepPictureAt(k *ui.Kit) (r ui.Rect, art string, ok bool) {
 		return r, "", false
 	}
 	line := g.questLineAt(k, o)
-	return ui.Rect{X: line.X, Y: line.Y + line.H + 8, W: pictureOf, H: pictureOf}, o.step.Picture, true
+	return ui.Rect{X: line.X, Y: line.Y + line.H + g.alsoRoom(o) + 8, W: pictureOf, H: pictureOf}, o.step.Picture, true
 }
 
 func (s *scene) drawStepPicture(g *game) {

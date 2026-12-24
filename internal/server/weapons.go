@@ -347,6 +347,9 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
 	}
+	if t.run.covers() != nil {
+		harm = 0 // it is won by covering them (quest_cover.go)
+	}
 	t.health -= harm
 	if foe && harm > 0 {
 		s.friendHit(p, t, at)            // #469

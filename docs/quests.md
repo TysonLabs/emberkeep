@@ -45,7 +45,7 @@ Two whole examples, which the tests read, are in
 | `talks` | What is said |
 | `steps` | 1 to 40 steps, done in order |
 | `leads_to` | Optional. The quest its keeper is on as soon as this one is done, if they followed it. That quest must need this one |
-| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, now only `party_banner`. The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
+| `rewards` | `xp`, and optional `essence`, `weapon` (a type it unlocks), `keepsake`, `opens` (ids of lasting things that are built: `quest.Lasting`, [what a quest gives for good](#what-a-quest-gives-for-good). The checker refuses any other), `seats` (who takes their seat in the Great Hall) |
 | `memories` | 1 to 3 Memories: `id`, `name`, `text` |
 
 A prop's **spot** has a `place` and, if it does something, `does`:
@@ -221,11 +221,18 @@ A set piece is a small world of its own (`data/quests/scenes/<id>.json`,
 |---|---|
 | `$schema_version`, `id`, `note` | 1, the file's name, and a word for whoever reads the file |
 | `copy` | Optional. The part of the `keep` or the `grounds` it starts as: `of` and `from`, its lowest corner. Without it the set piece starts empty |
-| `size` | Its size in blocks: at most 160, 96 high, 160 |
+| `size` | Its size in blocks: at most 160, 160 high, 160 |
+| `under` | Optional. 0 to 16 blocks more under its lowest corner, for a floor or a cellar that is not in the copy. Places still count from the corner, so one down there has a height below 0 |
 | `boxes` | Optional. Boxes laid over it in turn: `block` (a name, or `air`), `from` and `to`, both in the box |
 | `start` | Where keepers come in: `at`, and `yaw` in degrees |
+| `starts` | Optional. The same, each with a `step`: who comes in at that step or a later one starts there, and who falls out comes back there |
 | `cast` | Optional. Who is in it: `who`, `at`, `yaw`, and `after` (0 to 60): they come that many seconds after the step begins, and the mark is on their place |
 | `foes` | Optional. Where its foes come up, in turn. Without it, in a ring round the middle |
+| `hour` | Optional. Its time of day, 0 to 24, for the light and the sky. Without it, full day |
+| `doors` | Optional. Boxes of blocks (`from`, `to`) that are air for a keeper once thing `spot` of `prop` is done in their journal |
+| `links` | Optional. Who walks into the box `in` (its lowest and its highest block) is put at `to`, facing `yaw` |
+| `seats` | Optional. True for the hall at supper: of its `cast`, a keeper sees those they have helped and whoever the quest's `rewards.seats` names, who comes in and sits down |
+| `told` | Optional. What everybody on the server gets as a `tell_all` step in it is done: `line` (at most 80 characters), `cue` (a sound event), `lasts` (the sound that is heard for good since), `at` (a place in the Keep a ring of gold light goes out from) |
 | `seconds` | How long a `scene` step with no foes plays: 0 to 120 |
 
 A set piece with a `copy` looks as the place it is a copy of: its blocks have
@@ -245,17 +252,63 @@ that each set piece named has its file. These are there:
   24.5, 8, 24.5.
 - `bramble_ground`: the same ground for lesson 5: keepers come in at the middle and
   look at the bramble.
-- `hall_supper`: the Great Hall with its doors shut and no creatures. Add
-  54, -60, 70 to a place in the Keep.
+- `hall_supper`: the Great Hall at supper, with its doors shut and no creatures, for every
+  quest that fills a seat. Each giant has their chair. Add 54, -60, 70 to a place in the Keep.
 - `hall_seat`: the same hall, for the end of a giant's quest: keepers come in
   facing the tables, the Old Keeper is there, and the Gardener comes and sits
   down.
 - `weed_garden`: the Gardener's corner of the Hearthyard, with nobody else in
   it. Add 200, 8, 30 to a place in the Keep.
 
+- `parade_ground`, `splat_game`, `spire_climb`, `house_went_boo`, `moved_the_moon` and
+  `statue_blinked`: the scenes of quests 9, 10, 11, 12, 16 and 17
+  ([the set pieces](quests/household.md#the-set-pieces)). `internal/server/quest_walkable_test.go`
+  walks to every place in them, and holds that each door is shut until its lever is pulled.
+
+### Order, turns and friends
+
+What the parts of 2.4 about scenes and fights do. All of it goes by the quest's file, and `scene_tour.json`
+in `internal/server/testdata/quests` has every one of them.
+
+- **In any order** (`any_order`): a group of steps in a row with the same name. A step in it is a `talk`, `choose`, `go`, `find`, `carry`,
+  `use` or `wear_or_hold`: a fight cannot be half done while something else is. All are open at once, with all their marks. A thing that
+  lies where another step's thing still is waits for it: the mouse is found before it is carried. What is
+  done out of turn is `did` in the journal. The entry's `step` stays the first that is open.
+- **Turns** (`scene.waves`): as many kinds of foe as turns are a turn each; else they are shared out evenly. Each turn comes up at
+  the next places of the set piece's `foes`, stays within 12 blocks of them, and waits until the one before is calm. The mark is on
+  this turn's place. A closed game comes back to the turn it was in.
+- **More for more friends** (`friends` on a foe): so many come with each friend who is in the fight. They must be calm too, and do not count.
+- **Two places at once** (`defeat.also`): the foes are shared out over them, and each place has a mark.
+- **Covered, and not harmed** (`scene.hit`): no blow takes any health. Each foe counts once, as that skill lands on it, stands there for 2.5 seconds
+  and trots off. After the answer was shown any blow will do.
+- **An `order` that `keeps`** loses nothing to a wrong one: what was right stays, and the next right one is asked for again from there. Its `foes` come up between two right ones and hold on to the
+  things until they are calm.
+- **Each their own** (`own`): what a friend does does not count for the others.
+- **The whole server** (`tell_all`): every keeper who is on gets `QuestTold` once for a party. Who joins later is told without a time: they
+  see nothing, and what `lasts` is so for them. It is in no save: it is worked out from the journals.
+- **The way in** to a set piece is the step's marker, or else the last place in the world before it. Who closes the game in a set piece is by that way in when they come back, on the same step.
+
+### What a quest gives for good
+
+`rewards.opens` names lasting things. Only those in `quest.Lasting` may be named, and each shows
+in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, `quest_banner.go`):
+
+| Id | What it does |
+|---|---|
+| `party_banner` | Stands by the hearth. A small one hangs over the party's cards |
+| `map_librarians_key`, `map_smiths_key` | A gold keyhole on the small map, at the door that key opens. `map_` and any key of `data/keep/keep.json` would work |
+| `house_bell` | Three small bells on a post by the hearth. They ring the three notes for a keeper who walks past |
+| `star_map` | The roof of an arbour by the hearth. It glows at night |
+| `two_shadows` | At night, two small shadows at the lamplighter's lit window |
+| `teapot_family` | The sproutling family in the Hearthyard, east of the fountain. One after another they hop for a keeper who is near |
+| `psst_wind` | On the Causeway between the guardians a small wind says "Psst." |
+
+A `weapon` is locked until the quest is done: the server refuses it. Then its type is unlocked for good, a first piece is in the pack, and the end of
+the quest shows it and what it does (`TestAQuestUnlocksItsWeapon`).
+
 ### A foe that is somebody, and a fight won by being kind
 
-A foe's `tough` (0 to 40) is how many times the health of its kind it has.
+A foe's `tough` (0 to 40) is how many times the health of its kind it has: 0 or nothing for once, and 0.01 for one that lets go at one hit.
 Its `name` may be that of one of the cast: the game then draws them, about
 five blocks tall and smaller as their bad mood goes, in place of the creature
 (`cmd/emberkeep/quest_foe.go`). The cast member is not also standing there
@@ -370,6 +423,8 @@ This is all you need to add a small quest. You write one file, and no code.
    ```sh
    go run ./cmd/emberkeep -quest big_spoon -quest-step 2
    ```
+
+   A step in a set piece begins by the way into it.
 
 8. **Let the robots play it:**
 
@@ -492,7 +547,7 @@ whether a quest is fun.
 `internal/questbot` has a small stand-in for the quests' server rules, so that
 the robot itself is tested. On the real rules it plays the small sample and
 `internal/server/testdata/quests/grand_tour.json`, which has every kind of
-step. `TestRobotsFinishEveryQuest` plays the game's own quests on the
+step, and `scene_tour.json`, which has turns, covering, doors, stairs and steps in any order (`scene.go`). `TestRobotsFinishEveryQuest` plays the game's own quests on the
 real rules. It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
@@ -612,6 +667,7 @@ world, and a request that may not be done changes nothing.
   come, so it dresses them as it first draws them. Travelling home leaves it. They are in again when they come
   back to the mark, or wait 10 seconds by it. Leaving one that is only to be
   seen counts as having seen it.
+  Its blocks are one world for all in it; an open door is told only to those it is open for.
 - **Hints** come by themselves: the nudge after 90 seconds without progress,
   the answer after 3 minutes. After the answer the engine helps: a wrong one of
   an `order` does no harm, any blow is right, nothing hops or runs away, and a

@@ -40,11 +40,14 @@ func (g *game) hearClock(e proto.Clock) {
 	g.day.Set(e.Phase, e.Length, g.now())
 }
 
-// hour gives the hour to draw: the full day's in another world, the
+// hour gives the hour to draw: the full day's in another world, a set piece's
+// own (quest.Stage.Hour, #471), the
 // -hour flag's on the land, or the land's clock.
 func (g *game) hour() float64 {
 	d := daytime.Built()
 	switch {
+	case g.at.realm == proto.Scene && g.sceneHour() >= 0:
+		return g.sceneHour()
 	case g.at.realm != proto.Land:
 		return otherWorldHour
 	case fixedHour >= 0:

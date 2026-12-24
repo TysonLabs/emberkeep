@@ -147,11 +147,6 @@ func (s *Step) Shares(prop string) (n int) {
 	return n
 }
 
-func (p Place) same(o Place) bool {
-	at := p.At == o.At || p.At != nil && o.At != nil && *p.At == *o.At
-	return at && p.In == o.In && p.ID == o.ID && p.Near == o.Near
-}
-
 // Early is how long before a ring closes a press counts already, in seconds:
 // the ring looks different then.
 func (u *Use) Early() float64 { return max(0.35, min(0.6, u.Beat*0.35)) }

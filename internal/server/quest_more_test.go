@@ -51,7 +51,7 @@ func settle(s *Server, seconds float64, rs ...*robot) {
 	}
 }
 
-func (r *robot) entry() quest.Entry {
+func (r *robot) stepsEntry() quest.Entry {
 	e, _ := r.journal.Quest("steps_day")
 	return e
 }
@@ -96,7 +96,7 @@ func TestTheKeepsOwnKeyAndLock(t *testing.T) {
 	s, rs := stepsAt(t, "key", "Ann")
 	ann := rs[0]
 	settle(s, 0.5, ann)
-	if e := ann.entry(); e.Step != "key" || len(ann.marker.Marks) != 1 {
+	if e := ann.stepsEntry(); e.Step != "key" || len(ann.marker.Marks) != 1 {
 		t.Fatalf("on %+v with marks %v", e, ann.marker.Marks)
 	}
 	if _, drawn := ann.see("rest_key", 1); drawn {
@@ -105,12 +105,12 @@ func TestTheKeepsOwnKeyAndLock(t *testing.T) {
 	ann.walk(ann.marker.Marks[0])
 	ann.ask(proto.UseSecret{ID: "librarians_key"})
 	settle(s, 0.3, ann)
-	if e := ann.entry(); e.Step != "lock" {
+	if e := ann.stepsEntry(); e.Step != "lock" {
 		t.Fatalf("with the key in hand: %+v", e)
 	}
 	s.setRoom("smiths_vault", true) // somebody opened it
 	settle(s, 0.3, ann)
-	if e := ann.entry(); e.Step != "fires" {
+	if e := ann.stepsEntry(); e.Step != "fires" {
 		t.Errorf("with the bars open: %+v", e)
 	}
 }
@@ -155,12 +155,12 @@ func TestAPressInTime(t *testing.T) {
 	at := first.Until
 	until(at - 0.2)
 	ann.press(proto.PropUse, "spark", 1)
-	if e := ann.entry(); e.Count != 1 {
+	if e := ann.stepsEntry(); e.Count != 1 {
 		t.Fatalf("a press as the ring closes: %+v", e)
 	}
 	ann.press(proto.PropUse, "spark", 2)
 	settle(s, 0.2, ann)
-	if e := ann.entry(); e.Count != 1 {
+	if e := ann.stepsEntry(); e.Count != 1 {
 		t.Errorf("one ring counts twice: %+v", e)
 	}
 	next, _ := ann.see("spark", 2)
@@ -172,7 +172,7 @@ func TestAPressInTime(t *testing.T) {
 		ann.press(proto.PropUse, "spark", 2)
 	}
 	n, _ := ann.lastAgain()
-	if e := ann.entry(); e.Count != 1 || n.Prop != "spark" || n.Spot != 2 || ann.noted(proto.NoteQuestAgain) != beatClonks {
+	if e := ann.stepsEntry(); e.Count != 1 || n.Prop != "spark" || n.Spot != 2 || ann.noted(proto.NoteQuestAgain) != beatClonks {
 		t.Errorf("three clonks: %+v, %+v", e, n)
 	}
 	settle(s, 0.1, ann)
@@ -180,7 +180,7 @@ func TestAPressInTime(t *testing.T) {
 		t.Errorf("the glow does not wait: %+v", p)
 	}
 	ann.press(proto.PropUse, "spark", 2)
-	if e := ann.entry(); e.Count != 2 {
+	if e := ann.stepsEntry(); e.Count != 2 {
 		t.Errorf("a press on the glow that waits: %+v", e)
 	}
 }
@@ -198,7 +198,7 @@ func TestADrumTakesAnyBeat(t *testing.T) {
 		p, _ = ann.see("beat", 1)
 	}
 	ann.press(proto.PropUse, "beat", 1)
-	if e := ann.entry(); e.Count != 1 || ann.noted(proto.NoteQuestAgain) != 0 {
+	if e := ann.stepsEntry(); e.Count != 1 || ann.noted(proto.NoteQuestAgain) != 0 {
 		t.Errorf("off the beat: %+v", e)
 	}
 }
@@ -214,15 +214,15 @@ func TestAKeyHeldOrPressedAgain(t *testing.T) {
 		p, _ := ann.see("sock", 1)
 		ann.walk(p.Pos)
 		n := 0
-		for ; ann.entry().Step == "pull" && n < 30; n++ {
+		for ; ann.stepsEntry().Step == "pull" && n < 30; n++ {
 			ann.press(proto.PropUse, "sock", 1)
 			settle(s, gap, ann)
 			if n == 2 {
 				settle(s, 3, ann) // a rest
 			}
 		}
-		if ann.entry().Step == "pull" || n < 5 {
-			t.Errorf("%s: %d presses, and on %+v", name, n, ann.entry())
+		if ann.stepsEntry().Step == "pull" || n < 5 {
+			t.Errorf("%s: %d presses, and on %+v", name, n, ann.stepsEntry())
 		}
 	}
 }
@@ -241,8 +241,8 @@ func TestAWrongGuessGetsASmallAnswer(t *testing.T) {
 	ann.walk(dull.Pos)
 	idle := ann.p().q.idle
 	ann.press(proto.PropTake, "dull_cat", 1)
-	if n, ok := ann.lastAgain(); !ok || n.Prop != "dull_cat" || n.Spot != 1 || ann.entry().Step != "statue" || ann.p().q.idle != idle {
-		t.Errorf("the note %+v, %+v, idle %v", n, ann.entry(), ann.p().q.idle)
+	if n, ok := ann.lastAgain(); !ok || n.Prop != "dull_cat" || n.Spot != 1 || ann.stepsEntry().Step != "statue" || ann.p().q.idle != idle {
+		t.Errorf("the note %+v, %+v, idle %v", n, ann.stepsEntry(), ann.p().q.idle)
 	}
 
 	s, rs = stepsAt(t, "shelve", "Ann")
@@ -255,8 +255,8 @@ func TestAWrongGuessGetsASmallAnswer(t *testing.T) {
 	settle(s, 0.3, ann)
 	ann.press(proto.PropPut, "round_book", 1)
 	settle(s, 0.2, ann)
-	if n, _ := ann.lastAgain(); n.Prop != "round_book" || ann.talk == nil || ann.talk.Talk != "wrong" || ann.entry().Count != 0 {
-		t.Errorf("the note %+v, the talk %+v, %+v", n, ann.talk, ann.entry())
+	if n, _ := ann.lastAgain(); n.Prop != "round_book" || ann.talk == nil || ann.talk.Talk != "wrong" || ann.stepsEntry().Count != 0 {
+		t.Errorf("the note %+v, the talk %+v, %+v", n, ann.talk, ann.stepsEntry())
 	}
 	if p, _ := ann.see("round_book", 1); p.State != proto.PropHere || p.Pos != book.Pos {
 		t.Errorf("the book is %+v and not at its own place", p)
@@ -278,14 +278,14 @@ func TestEachRunawayFliesItsOwnWay(t *testing.T) {
 	settle(s, 1.5, ann)
 	up, _ := ann.see("book", 3)
 	ann.press(proto.PropTake, "book", 3)
-	if up.Pos[1] < shy.Pos[1]+5 || ann.entry().Count != 0 {
-		t.Errorf("looked at it is at %v, from %v; %+v", up.Pos, shy.Pos, ann.entry())
+	if up.Pos[1] < shy.Pos[1]+5 || ann.stepsEntry().Count != 0 {
+		t.Errorf("looked at it is at %v, from %v; %+v", up.Pos, shy.Pos, ann.stepsEntry())
 	}
 	ann.look(shy.Pos, true)
 	settle(s, 1.5, ann)
 	ann.press(proto.PropTake, "book", 3)
-	if ann.entry().Count != 1 {
-		t.Errorf("with the back to it: %+v", ann.entry())
+	if ann.stepsEntry().Count != 1 {
+		t.Errorf("with the back to it: %+v", ann.stepsEntry())
 	}
 	far, _ := ann.see("book", 1)
 	ann.walk([3]float64{far.Pos[0] + 5, far.Pos[1], far.Pos[2]})
@@ -296,11 +296,11 @@ func TestEachRunawayFliesItsOwnWay(t *testing.T) {
 	// After the answer the nearest waits, and they come one after another.
 	ann.p().q.helped = true
 	for range 100 {
-		if ann.entry().Step != "books" {
+		if ann.stepsEntry().Step != "books" {
 			break
 		}
 		settle(s, 0.1, ann)
-		if ann.entry().Step != "books" {
+		if ann.stepsEntry().Step != "books" {
 			break
 		}
 		if len(ann.marker.Marks) != 1 {
@@ -308,8 +308,8 @@ func TestEachRunawayFliesItsOwnWay(t *testing.T) {
 		}
 		ann.walk(ann.marker.Marks[0])
 	}
-	if ann.entry().Step != "puffs" {
-		t.Errorf("they are not all caught: %+v", ann.entry())
+	if ann.stepsEntry().Step != "puffs" {
+		t.Errorf("they are not all caught: %+v", ann.stepsEntry())
 	}
 }
 
@@ -324,8 +324,8 @@ func TestAThingThatSneezesIsCaughtWhileItIsDizzy(t *testing.T) {
 	settle(s, 0.3, ann)
 	ah, _ := ann.see("puff", 1)
 	ann.press(proto.PropTake, "puff", 1)
-	if ah.Until <= s.now || ah.Flip || ann.entry().Step != "puffs" {
-		t.Fatalf("ah, ah: %+v, %+v", ah, ann.entry())
+	if ah.Until <= s.now || ah.Flip || ann.stepsEntry().Step != "puffs" {
+		t.Fatalf("ah, ah: %+v, %+v", ah, ann.stepsEntry())
 	}
 	settle(s, sneezeWarn, ann)
 	d, _ := ann.see("puff", 1)
@@ -334,8 +334,8 @@ func TestAThingThatSneezesIsCaughtWhileItIsDizzy(t *testing.T) {
 	}
 	ann.walk(d.Pos)
 	ann.press(proto.PropTake, "puff", 1)
-	if ann.entry().Step != "creep" {
-		t.Errorf("it was not caught: %+v", ann.entry())
+	if ann.stepsEntry().Step != "creep" {
+		t.Errorf("it was not caught: %+v", ann.stepsEntry())
 	}
 }
 
@@ -373,7 +373,7 @@ func TestAThingThatCreepsAfter(t *testing.T) {
 		t.Errorf("the mark is at %v", to)
 	}
 	for range 200 {
-		if ann.entry().Step != "creep" {
+		if ann.stepsEntry().Step != "creep" {
 			return
 		}
 		at := ann.p().pos
@@ -383,7 +383,7 @@ func TestAThingThatCreepsAfter(t *testing.T) {
 		ann.ask(proto.Moved{Pos: [3]float64{at[0] + (to[0]-at[0])*k, to[1], at[2] + (to[2]-at[2])*k}, Yaw: yaw, Aim: yaw})
 		settle(s, 0.1, ann)
 	}
-	t.Errorf("it was not brought: %+v", ann.entry())
+	t.Errorf("it was not brought: %+v", ann.stepsEntry())
 }
 
 // A brick goes in once it is turned right, and stays in hand until then. The
@@ -400,20 +400,20 @@ func TestABrickIsTurnedUntilItFits(t *testing.T) {
 		ann.walk(keepAt(s, [3]float64{-110, 0, 84}))
 		settle(s, 0.3, ann)
 		ann.press(proto.PropPut, "brick", 1)
-		if e, h := ann.entry(), ann.p().q.hand; e.Step != "turn" || h == nil {
+		if e, h := ann.stepsEntry(), ann.p().q.hand; e.Step != "turn" || h == nil {
 			t.Fatalf("not turned: %+v, in hand %v", e, h)
 		}
 		if ann.p().q.helped = helped; !helped {
 			ann.ask(proto.PropAct{Act: proto.PropTurn, Quest: "steps_day", Prop: "brick", Spot: 1, Turn: math.Pi / 2})
 			settle(s, 0.2, ann)
-			if p, _ := ann.see("brick", 1); ann.entry().Step != "turn" || math.Abs(p.Yaw-math.Pi/2) > 1e-9 {
-				t.Fatalf("a quarter, and not over: %+v, %+v", ann.entry(), p)
+			if p, _ := ann.see("brick", 1); ann.stepsEntry().Step != "turn" || math.Abs(p.Yaw-math.Pi/2) > 1e-9 {
+				t.Fatalf("a quarter, and not over: %+v, %+v", ann.stepsEntry(), p)
 			}
 			ann.ask(proto.PropAct{Act: proto.PropTurn, Quest: "steps_day", Prop: "brick", Spot: 1, Turn: math.Pi / 2, Flip: true})
 		}
 		settle(s, 0.2, ann)
-		if ann.entry().Step != "wear" {
-			t.Errorf("helped %v: turned right, it does not go in: %+v", helped, ann.entry())
+		if ann.stepsEntry().Step != "wear" {
+			t.Errorf("helped %v: turned right, it does not go in: %+v", helped, ann.stepsEntry())
 		}
 	}
 }
@@ -446,7 +446,7 @@ func TestMirrorsPassTheRayOn(t *testing.T) {
 	round := func(r *robot, n, asks int) {
 		for range asks {
 			m, _ := r.see("glass", n)
-			if m.State == proto.PropDone || r.entry().Step != "mirrors" {
+			if m.State == proto.PropDone || r.stepsEntry().Step != "mirrors" {
 				return
 			}
 			r.walk(m.Pos)
@@ -455,8 +455,8 @@ func TestMirrorsPassTheRayOn(t *testing.T) {
 		}
 	}
 	round(ann, 3, 20)
-	if ann.entry().Count != 0 {
-		t.Errorf("the last mirror alone lights %d", ann.entry().Count)
+	if ann.stepsEntry().Count != 0 {
+		t.Errorf("the last mirror alone lights %d", ann.stepsEntry().Count)
 	}
 	round(ben, 1, 20)
 	if m, _ := ann.see("glass", 1); m.State != proto.PropDone {
@@ -468,8 +468,8 @@ func TestMirrorsPassTheRayOn(t *testing.T) {
 		t.Errorf("after the answer the second mirror is %+v", m)
 	}
 	round(ann, 3, 40)
-	if ann.entry().Step != "books" || ben.entry().Step != "books" {
-		t.Errorf("Ann is on %+v and Ben on %+v", ann.entry(), ben.entry())
+	if ann.stepsEntry().Step != "books" || ben.stepsEntry().Step != "books" {
+		t.Errorf("Ann is on %+v and Ben on %+v", ann.stepsEntry(), ben.stepsEntry())
 	}
 }
 
@@ -482,19 +482,19 @@ func TestPastSomePlacesAndToAnyOfSome(t *testing.T) {
 	end := keepAt(s, [3]float64{-104, 0, 70})
 	ann.walk(end)
 	settle(s, 0.3, ann)
-	if e := ann.entry(); e.Step != "flags" || e.Count != 0 || len(ann.marker.Marks) != 1 {
+	if e := ann.stepsEntry(); e.Step != "flags" || e.Count != 0 || len(ann.marker.Marks) != 1 {
 		t.Fatalf("the end first: %+v, marks %v", e, ann.marker.Marks)
 	}
 	for range 3 {
 		ann.walk(ann.marker.Marks[0])
 		settle(s, 0.3, ann)
 	}
-	if e := ann.entry(); e.Step != "any" || len(ann.marker.Marks) != 2 {
+	if e := ann.stepsEntry(); e.Step != "any" || len(ann.marker.Marks) != 2 {
 		t.Fatalf("after the flags: %+v, marks %v", e, ann.marker.Marks)
 	}
 	ann.walk(ann.marker.Marks[1])
 	settle(s, 0.3, ann)
-	if e := ann.entry(); e.Step != "jump" {
+	if e := ann.stepsEntry(); e.Step != "jump" {
 		t.Errorf("at the second place: %+v", e)
 	}
 }
@@ -516,13 +516,13 @@ func TestJumpsAndStandingStillOnTheCauseway(t *testing.T) {
 	}
 	ann.walk([3]float64{at[0], at[1], at[2] - 12})
 	hop()
-	if ann.entry().Count != 0 {
+	if ann.stepsEntry().Count != 0 {
 		t.Error("a jump somewhere else counts")
 	}
 	ann.walk(at)
 	hop()
 	hop()
-	if e := ann.entry(); e.Count != 2 {
+	if e := ann.stepsEntry(); e.Count != 2 {
 		t.Fatalf("two jumps: %+v", e)
 	}
 	s.Leave(ann.who)
@@ -533,22 +533,22 @@ func TestJumpsAndStandingStillOnTheCauseway(t *testing.T) {
 	for range 3 {
 		hop()
 	}
-	if e := ann.entry(); e.Step != "still" {
+	if e := ann.stepsEntry(); e.Step != "still" {
 		t.Fatalf("five jumps, with the game closed after two: %+v", e)
 	}
 	settle(s, 2.3, ann)
-	was := ann.entry().Count
+	was := ann.stepsEntry().Count
 	for range 10 {
 		ann.walk([3]float64{at[0] + 0.5, at[1], at[2]})
 		settle(s, 0.1, ann)
 		ann.walk(at)
 		settle(s, 0.1, ann)
 	}
-	if e := ann.entry(); was != 2 || e.Count != was {
+	if e := ann.stepsEntry(); was != 2 || e.Count != was {
 		t.Errorf("%d seconds still, then moving: %+v", was, e)
 	}
 	settle(s, 2.5, ann)
-	if e := ann.entry(); !e.Done {
+	if e := ann.stepsEntry(); !e.Done {
 		t.Errorf("four seconds in all: %+v", e)
 	}
 }

@@ -35,18 +35,32 @@ type questFight struct {
 	i      int
 	at     [3]float64
 	within float64
+	places []questSpot  // where they belong, one place after the other (quest.Defeat.Also)
+	whole  bool         // everybody in its world is in it: a set piece's
 	spots  [][3]float64 // where they come up, if the scene says
-	list   []quest.Foe  // one for each creature of this wave
+	list   []foeUp      // one for each creature of this turn
 	next   int          // the next of them to come
 	wave   int
-	rest   float64 // nobody comes before this
+	before int                // how many the turns before this one had
+	base   int                // how many this turn has for one keeper
+	extra  int                // for how many friends more were added
+	homes  map[*thing]int     // which of places each belongs to
+	cover  map[*thing]float64 // when one that was covered leaves (quest_cover.go)
+	rest   float64            // nobody comes before this
 	level  int
 	mended map[int]bool // the spots of the scene's thirsty things that are glad (#468)
 	halfTo bool         // half of its creatures' health is gone, and that was said
 }
 
+// foeUp is one creature that comes up, and which of its step's it is.
+type foeUp struct {
+	quest.Foe
+	i int
+}
+
 // foesOf gives the creatures of a step, a wave for each time they come: one
-// for all but a protect step. None is a step with no fight.
+// for all but a protect step, a set piece's turns, and what holds on to the
+// things of an order. None is a step with no fight.
 func foesOf(st *quest.Step) [][]quest.Foe {
 	switch {
 	case st.Defeat != nil:
@@ -54,19 +68,28 @@ func foesOf(st *quest.Step) [][]quest.Foe {
 	case st.Protect != nil:
 		return st.Protect.Waves
 	case st.Scene != nil && len(st.Scene.Foes) > 0:
-		return [][]quest.Foe{st.Scene.Foes}
+		return st.Scene.Turns()
+	case st.Order != nil && len(st.Order.Foes) > 0:
+		return [][]quest.Foe{st.Order.Foes}
 	}
 	return nil
 }
 
-func oneByOne(fs []quest.Foe) []quest.Foe {
-	var out []quest.Foe
+// oneByOne gives a wave's creatures one by one, the first being the from-th
+// of its step.
+func oneByOne(fs []quest.Foe, from int) []foeUp {
+	var out []foeUp
 	for _, f := range fs {
-		for range f.Count {
-			out = append(out, f)
+		for _, one := range quest.OneByOne(f) {
+			out = append(out, foeUp{one, from + len(out)})
 		}
 	}
 	return out
+}
+
+// near says whether a place is by one of a fight's, so much out of its reach.
+func (f *questFight) near(at [3]float64, more float64) bool {
+	return f.whole || slices.ContainsFunc(f.places, func(p questSpot) bool { return isNear(at, p.at, p.reach+more) })
 }
 
 // questFightOf gives the run of a quest's creatures a keeper is in, or nil.
@@ -87,6 +110,9 @@ func (s *Server) fightPlace(p *player, v questView) (questSpot, bool) {
 		return s.questPlace(p, v.q, scene, v.s.Defeat.At)
 	case v.s.Protect != nil:
 		return s.questPlace(p, v.q, scene, v.s.Protect.At)
+	case v.s.Order != nil:
+		pr, _ := v.q.Prop(v.s.Order.Prop)
+		return s.questPlace(p, v.q, scene, pr.Spots[0].Place)
 	case v.s.Scene != nil:
 		c := p.q.scene
 		if c == nil || c.quest != v.q.ID || c.id != scene {
@@ -123,13 +149,27 @@ func (r *run) left() (int, bool) {
 // load brings a fight to where the keepers are in their step.
 func (f *questFight) load(count int) {
 	waves := foesOf(f.step)
-	if f.step.Protect != nil {
+	f.extra = 0
+	switch {
+	case f.step.Order != nil:
+		// They come after a right one: none is owed for those before.
+		f.wave, f.list, f.next = count, nil, 0
+		return
+	case f.step.Protect != nil:
 		f.wave = min(count, len(waves)-1)
-		f.list, f.next = oneByOne(waves[f.wave]), 0
+		f.list, f.next = oneByOne(waves[f.wave], 0), 0
 		return
 	}
-	f.list = oneByOne(waves[0])
-	f.next = min(count, len(f.list))
+	f.wave, f.before, f.base = 0, 0, 0
+	for i, w := range waves {
+		f.wave, f.before, f.base = i, f.before+f.base, 0
+		f.list = oneByOne(w, f.before)
+		f.base = len(f.list)
+		if count < f.before+f.base {
+			break
+		}
+	}
+	f.next = max(0, min(count-f.before, len(f.list)))
 	if f.dodging() {
 		f.next = 0 // they come again until they were dodged often enough
 	}
@@ -156,7 +196,7 @@ func (s *Server) joinFight(p *player) {
 	}
 	for _, r := range s.questFights {
 		f := r.quest
-		if r.in != p.in || !isNear(p.pos, f.at, f.within+fightNear) || !slices.ContainsFunc(r.players, func(o *player) bool { return slices.Contains(partyOf(p), o) }) {
+		if r.in != p.in || !f.near(p.pos, fightNear) || !slices.ContainsFunc(r.players, func(o *player) bool { return slices.Contains(partyOf(p), o) }) {
 			continue
 		}
 		// A friend on the step, or one who did the quest and lends a hand.
@@ -170,12 +210,15 @@ func (s *Server) joinFight(p *player) {
 		return
 	}
 	at, ok := s.fightPlace(p, v)
-	if !ok || at.in != p.in || !isNear(p.pos, at.at, at.reach+fightNear) {
+	if !ok || at.in != p.in {
 		return
 	}
-	f := &questFight{q: v.q, step: v.s, i: v.i, at: at.at, within: at.reach, rest: s.now}
+	f := &questFight{q: v.q, step: v.s, i: v.i, at: at.at, within: at.reach, rest: s.now, places: s.fightPlaces(p, v, at), homes: map[*thing]int{}, cover: map[*thing]float64{}}
 	if c := p.q.scene; c != nil {
-		f.spots = c.stage.Foes
+		f.spots, f.whole = c.stage.Foes, v.s.Scene != nil || v.s.Order != nil
+	}
+	if !f.near(p.pos, fightNear) {
+		return
 	}
 	f.load(v.e.Count)
 	r := &run{in: p.in, quest: f, ticked: s.now}
@@ -187,6 +230,7 @@ func (s *Server) intoFight(p *player, r *run) {
 	r.players = append(r.players, p)
 	slices.SortFunc(r.players, func(a, b *player) int { return a.number - b.number })
 	r.quest.level = 0 // counted again
+	r.quest.forFriends(len(r.players))
 	for _, t := range r.foes {
 		p.out = append(p.out, t.said())
 	}
@@ -194,7 +238,7 @@ func (s *Server) intoFight(p *player, r *run) {
 		p.resetVitals()
 		s.tellIn(p.in, nil, p.vitals())
 	}
-	if c := p.q.scene; c != nil && c.phase != 1 {
+	if c := p.q.scene; c != nil && c.phase != 1 && r.quest.step.Order == nil {
 		c.phase = 1
 		s.tellScene(c, s.now, 0)
 	}
@@ -256,22 +300,30 @@ func (s *Server) fightOn(r *run) {
 	f := r.quest
 	s.rise(r)
 	for _, p := range slices.Clone(r.players) {
-		stays := p.here && p.in == r.in && !s.sparring(p) && isNear(p.pos, f.at, f.within+fightFar) && (f.holder(p) || p.journal.Done(f.q.ID))
+		stays := p.here && p.in == r.in && !s.sparring(p) && f.near(p.pos, fightFar) && (f.holder(p) || p.journal.Done(f.q.ID) || len(f.cover) > 0)
 		if !stays {
 			s.outOfFight(p, r)
 		}
 	}
+	s.uncover(r)
 	count, on := r.left()
 	if !on {
-		s.endFight(r)
+		if len(f.cover) == 0 || len(r.players) == 0 {
+			s.endFight(r) // else who was covered last is seen out
+		}
 		return
 	}
+	if f.step.Order != nil {
+		s.orderFoes(r, count)
+	}
 	s.questHalf(r) // #468
-	if len(r.foes) == 0 && f.next >= len(f.list) {
+	if len(r.foes) == 0 && f.next >= len(f.list) && f.step.Order == nil {
 		// All that came are calm, and somebody has more to do: one who came
 		// late, or the next wave.
+		was := f.wave
 		f.load(count)
-		if f.dodging() {
+		f.forFriends(len(r.players))
+		if f.dodging() || f.step.Scene != nil && f.wave != was {
 			f.rest = s.now + fightRest
 		}
 		if f.next >= len(f.list) {
@@ -282,7 +334,7 @@ func (s *Server) fightOn(r *run) {
 		return
 	}
 	for f.next < len(f.list) && len(r.foes) < fightMost {
-		s.questFoe(r, f.list[f.next], f.next)
+		s.questFoe(r, f.list[f.next].Foe, f.list[f.next].i)
 		f.next++
 	}
 }
@@ -308,16 +360,21 @@ func (s *Server) questFoe(r *run, foe quest.Foe, i int) {
 	n := tier.Enemies[id]
 	more, harm := tier.Band(f.level)
 	party := s.wardRules().PartyHealth
-	health := max(1, int(math.Round(float64(n.Health)*more*party[max(1, min(len(r.players), len(party)))-1]*max(1, foe.Tough))))
+	health := max(1, int(math.Round(float64(n.Health)*more*party[max(1, min(len(r.players), len(party)))-1]*foe.HealthTimes())))
+	if f.step.Order != nil {
+		health = 1 // it only holds on: one hit lets go
+	}
 	at := s.foeSpot(r, i)
+	home := f.placeOf(i)
 	s.lastID++
 	t := &thing{
-		in: r.in, id: s.lastID, kind: kind, pos: at, yaw: math.Atan2(f.at[2]-at[2], f.at[0]-at[0]),
+		in: r.in, id: s.lastID, kind: kind, pos: at, yaw: math.Atan2(home.at[2]-at[2], home.at[0]-at[0]),
 		health: health, most: health, girth: foes[kind].girth, since: s.now, run: r, power: harm, level: f.level,
 		brain: &brain{at: s.now + sparCue, turn: float64(1 - 2*(i%2)), harm: n.Harm, speed: n.Speed, reach: n.Range, wait: n.Wait},
 	}
 	s.things = append(s.things, t)
 	r.foes = append(r.foes, t)
+	f.homes[t] = i
 	s.tellOf(r, t.said())
 }
 
@@ -325,16 +382,25 @@ func (s *Server) questFoe(r *run, foe quest.Foe, i int) {
 // else round the middle on a floor a keeper can come to as well.
 func (s *Server) foeSpot(r *run, i int) [3]float64 {
 	f := r.quest
-	if len(f.spots) > 0 {
-		return s.onFloor(r.in, f.spots[i%len(f.spots)], 4)
+	if len(f.spots) > 0 && f.step.Order == nil {
+		at := s.onFloor(r.in, f.spots[i%len(f.spots)], 4)
+		if slices.ContainsFunc(r.foes, func(o *thing) bool { return flat(o.pos, at) < 1.5 && math.Abs(o.pos[1]-at[1]) < 3 }) {
+			for try := range 6 { // one more for a friend, beside the other
+				if to, ok := s.stepTo(r.in, at, float64(try), 2.5); ok {
+					return to
+				}
+			}
+		}
+		return at
 	}
-	far := max(2.5, min(f.within*0.6, 9))
+	home := f.placeOf(i)
+	far := max(2.5, min(home.reach*0.6, 9))
 	for try := range 12 {
-		if to, ok := s.stepTo(r.in, s.onFloor(r.in, f.at, 12), float64(i)*2.4+float64(try)*0.6, far); ok {
+		if to, ok := s.stepTo(r.in, s.onFloor(r.in, home.at, 12), float64(i)*2.4+float64(try)*0.6, far); ok {
 			return to
 		}
 	}
-	return s.onFloor(r.in, f.at, 12)
+	return s.onFloor(r.in, home.at, 12)
 }
 
 // questCalm is a creature of a quest beaten: it counts for every keeper in
@@ -342,6 +408,17 @@ func (s *Server) foeSpot(r *run, i int) [3]float64 {
 func (s *Server) questCalm(r *run, t *thing) {
 	f := r.quest
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
+	delete(f.homes, t)
+	if _, was := f.cover[t]; was {
+		delete(f.cover, t)
+		return // it counted as it was covered
+	}
+	s.questCount(r)
+}
+
+// questCount counts one creature fewer to calm.
+func (s *Server) questCount(r *run) {
+	f := r.quest
 	waveOver := f.step.Protect != nil && len(r.foes) == 0 && f.next >= len(f.list)
 	v := questView{q: f.q, i: f.i, s: f.step}
 	for _, p := range slices.Clone(r.players) {
@@ -350,7 +427,7 @@ func (s *Server) questCalm(r *run, t *thing) {
 		case !f.holder(p):
 		case waveOver && e.Count == f.wave:
 			s.apply(p, p, v, quest.Did{What: quest.DidWave})
-		case f.step.Protect == nil:
+		case f.step.Protect == nil && (f.dodging() || e.Count < f.most(r)):
 			s.apply(p, p, v, quest.Did{What: quest.DidCalm, N: 1})
 		}
 	}
@@ -393,8 +470,9 @@ func (s *Server) questCounts(r *run, t *thing) {
 // stand: near where it belongs, a step up or down from where it is.
 func (s *Server) questKeep(t *thing, to [3]float64) [3]float64 {
 	f := t.run.quest
-	if d, most := flat(to, f.at), f.within+fightKeep; d > most {
-		if flat(t.pos, f.at) > most && d < flat(t.pos, f.at) {
+	home := f.placeOf(f.homes[t])
+	if d, most := flat(to, home.at), home.reach+fightKeep; d > most {
+		if flat(t.pos, home.at) > most && d < flat(t.pos, home.at) {
 			// It is out already, and on its way back.
 		} else {
 			return t.pos

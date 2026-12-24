@@ -58,12 +58,19 @@ func lending(p *player, st *quest.Step) (progress.Type, bool) {
 	if f, ok := progress.TypeByID(st.Lend); ok && f.Built() {
 		return f, true
 	}
-	if st.Use != nil && st.Use.Hit != nil {
-		if f, ok := progress.TypeByID(st.Use.Hit.Weapon); ok && f.Built() && !p.char.Has(f) {
+	var h *quest.Hit
+	switch {
+	case st.Use != nil:
+		h = st.Use.Hit
+	case st.Scene != nil:
+		h = st.Scene.Hit
+	}
+	if h != nil {
+		if f, ok := progress.TypeByID(h.Weapon); ok && f.Built() && !p.char.Has(f) {
 			return f, true
 		}
 	}
-	fight := st.Defeat != nil || st.Protect != nil || st.Scene != nil && len(st.Scene.Foes) > 0 || st.Use != nil && st.Use.Hit != nil
+	fight := st.Defeat != nil || st.Protect != nil || st.Scene != nil && len(st.Scene.Foes) > 0 || st.Order != nil && len(st.Order.Foes) > 0 || h != nil
 	if fight && (p.lent && !p.lentOver.Built() || !p.char.Hand.Built()) {
 		return progress.SwordShield, true
 	}

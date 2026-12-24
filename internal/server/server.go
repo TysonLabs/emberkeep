@@ -286,6 +286,7 @@ type Server struct {
 	questScenesOn        []*questScene
 	questStages          map[string]*world.World
 	questLast, questNext float64
+	questTold            []toldAll // what the whole server was told of lately (quest_told.go)
 	// partyNews: a party, an invitation, a keeper here or a weapon
 	// changed, and the keepers here are told (party.go, #326).
 	partyNews bool

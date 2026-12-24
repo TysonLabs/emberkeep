@@ -57,19 +57,11 @@ Left to A and C, as it is in their files:
 
 ## C. Scenes, fights, order and rewards
 
-Files: `more_scenes.go`, `scene.go`, `opens.go`; `quest_scene.go`, `quest_fight.go`, `quest_give.go`, `quest_engine.go` in `internal/server`; `quest_hall.go`, `quest_dress*.go` in `cmd/emberkeep`; `data/quests/scenes`.
+**Built** (`scenesLacks` is empty): [Quests](../quests.md#order-turns-and-friends) says how each works. Still open:
 
 | What | Field | Quests |
 |---|---|---|
-| Six set pieces: `parade_ground`, `splat_game`, `spire_climb`, `house_went_boo`, `moved_the_moon`, `statue_blinked`. Where each is cut from is in [the household](household.md) and the quests' notes | | 9, 10, 11, 12, 16, 17 |
-| One hall for every seat: in `hall_supper` whoever is in the quest's `rewards.seats` comes in and sits, as the Gardener does in `hall_seat` | | 7 to 11, 13 to 16 |
-| Doors that open by a lever, a stair that comes out elsewhere, a time of day | `doors`, `links`, `hour` of a scene | 12, 16 |
-| Creatures in turns; some between the notes of an `order` | `scene.waves`, `order.foes` | 11 |
-| Won by *Splat Pot*, each foe once | `scene.hit` | 10 |
-| Foes shared out over two places; more for each friend | `defeat.also`, `friends` on a foe | 8, 10, 11 |
-| A wrong rope starts again from there | `order.keeps` | 11 |
-| Steps in any order | `any_order` | 11 |
-| Each friend does their own | `own` | 9, 13, 16 |
-| Tell the whole server; the Spire's bell can be heard from then on | `tell_all` | 11 |
-| Lasting things, each in `quest.Lasting` once it shows: `map_librarians_key`, `map_smiths_key`, `house_bell`, `two_shadows`, `teapot_family`, `star_map`, `psst_wind` | `opens` | 7, 8, 11, 12, 14, 16, 17 |
 | A first weapon with a mark of its quest (*looks only*) | | 8, 9, 11, 14 |
+| The house bell and the star map stand by the hearth. To carry them into one's own house they must become things to build with | `opens` | 11, 16 |
+| Until the giant teapot has its look (B), the family stands in the yard without it | `opens` | 14 |
+| The wind on the Causeway rustles and its word is on the screen: no voice says "Psst" yet | `opens` | 17 |

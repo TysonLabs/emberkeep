@@ -58,6 +58,9 @@ type questTold struct {
 	// brighter, until the step is done.
 	shown bool
 
+	ring  goldRing        // of a step everybody sees (quest_told.go)
+	lasts map[string]bool // the sounds that are heard for good since one
+
 	log    questLog
 	trail  questTrail
 	people questPeople // quest_people.go
@@ -77,7 +80,7 @@ type questThing struct {
 // quest event after it.
 func (q *questTold) enterWorld(entered int) {
 	q.entered, q.came = entered, q.age
-	q.marker, q.props = proto.QuestMarker{}, nil
+	q.marker, q.props, q.ring = proto.QuestMarker{}, nil, goldRing{}
 	q.trail = questTrail{}
 	q.people.look, q.people.glides = nil, nil
 	q.fight = nil
@@ -169,7 +172,12 @@ func (g *game) learnJournal(j quest.Journal) {
 	if first || !had {
 		return
 	}
-	if same {
+	if e, _ := j.Quest(was.quest.ID); same {
+		// Another step of its group is done (quest_group.go).
+		before, _ := old.Quest(was.quest.ID)
+		if s := justDid(was.quest, before, e); s != nil {
+			q.done, q.doneLeft = objective{quest: was.quest, step: s, of: 1}, questTickTime
+		}
 		if now.count > was.count {
 			q.popLeft = questPopTime
 		}
@@ -224,6 +232,8 @@ func (g *game) questHears(e proto.Event) bool {
 		}
 		e.Marks = marks
 		q.marker = e
+	case proto.QuestTold:
+		g.hearTold(e)
 	case proto.SceneState:
 		// A set piece's own screens come with the quest that has one. Which
 		// it is says how it is dressed (quest_dress.go).
@@ -444,7 +454,7 @@ func (g *game) questHere() (questHere, bool) {
 			if t.Quest != o.quest.ID {
 				continue
 			}
-			if act, words := g.propOffer(o, t); act.Act != 0 {
+			if act, words := g.propOffer(g.about(o, t.Prop), t); act.Act != 0 {
 				offer(t.Pos, questThingReach, words, act)
 			}
 		}
@@ -457,7 +467,7 @@ func (g *game) questHere() (questHere, bool) {
 		if who == "pip" {
 			reach = questPipReach
 		}
-		if s := talkStep(o); on && s == who {
+		if on && g.talksNow(o, who) {
 			offer(c.At, reach, "Talk to "+g.castName(who), proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: o.quest.ID})
 			continue
 		}
@@ -494,6 +504,12 @@ func talkStep(o objective) string {
 		return o.step.Choose.Who
 	}
 	return ""
+}
+
+// talksNow says whether an open step of an objective is a talk with one of
+// the cast.
+func (g *game) talksNow(o objective, who string) bool {
+	return slices.ContainsFunc(g.openSteps(o), func(s *quest.Step) bool { return talkStep(objective{step: s}) == who })
 }
 
 // gives gives the first quest one of the cast has for this keeper now, or

@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "note": "The Giant Child's game (#470): the inside of a toy box, with toy blocks to hide behind. The Child sits at the far end and keeps the score, badly. Five creatures come up in a half ring; each is out once it was splatted.",
+  "id": "splat_game",
+  "size": [44, 24, 44],
+  "boxes": [
+    {"block": "planks", "from": [0, 0, 0], "to": [43, 10, 43]},
+    {"block": "air", "from": [2, 1, 2], "to": [41, 10, 41]},
+    {"block": "banner", "from": [2, 0, 3], "to": [7, 0, 40]},
+    {"block": "blue_banner", "from": [10, 0, 3], "to": [15, 0, 40]},
+    {"block": "plaster", "from": [18, 0, 3], "to": [23, 0, 40]},
+    {"block": "banner", "from": [26, 0, 3], "to": [31, 0, 40]},
+    {"block": "blue_banner", "from": [34, 0, 3], "to": [39, 0, 40]},
+    {"block": "blue_banner", "from": [8, 1, 28], "to": [10, 3, 30]},
+    {"block": "banner", "from": [33, 1, 28], "to": [35, 3, 30]},
+    {"block": "plaster", "from": [17, 1, 30], "to": [19, 3, 32]},
+    {"block": "banner", "from": [26, 1, 13], "to": [28, 3, 15]},
+    {"block": "blue_banner", "from": [16, 1, 13], "to": [18, 3, 15]},
+    {"block": "banner", "from": [34, 4, 29], "to": [35, 5, 30]},
+    {"block": "plaster", "from": [9, 4, 29], "to": [10, 5, 30]},
+    {"block": "lantern", "from": [2, 1, 2], "to": [2, 1, 2]},
+    {"block": "lantern", "from": [41, 1, 2], "to": [41, 1, 2]},
+    {"block": "lantern", "from": [2, 1, 41], "to": [2, 1, 41]},
+    {"block": "lantern", "from": [41, 1, 41], "to": [41, 1, 41]},
+    {"block": "lantern", "from": [2, 1, 20], "to": [2, 1, 20]},
+    {"block": "lantern", "from": [41, 1, 20], "to": [41, 1, 20]},
+    {"block": "timber", "from": [4, 8, 0], "to": [5, 10, 1]},
+    {"block": "timber", "from": [4, 8, 42], "to": [5, 10, 43]},
+    {"block": "timber", "from": [12, 8, 0], "to": [13, 10, 1]},
+    {"block": "timber", "from": [12, 8, 42], "to": [13, 10, 43]},
+    {"block": "timber", "from": [20, 8, 0], "to": [21, 10, 1]},
+    {"block": "timber", "from": [20, 8, 42], "to": [21, 10, 43]},
+    {"block": "timber", "from": [28, 8, 0], "to": [29, 10, 1]},
+    {"block": "timber", "from": [28, 8, 42], "to": [29, 10, 43]},
+    {"block": "timber", "from": [36, 8, 0], "to": [37, 10, 1]},
+    {"block": "timber", "from": [36, 8, 42], "to": [37, 10, 43]}
+  ],
+  "start": {"at": [22.5, 1, 7.5], "yaw": 90},
+  "cast": [
+    {"who": "giant_child", "at": [22.5, 1, 37.5], "yaw": -90}
+  ],
+  "foes": [[22.5, 1, 24.5], [14.5, 1, 22.5], [30.5, 1, 22.5], [10.5, 1, 16.5], [34.5, 1, 16.5]]
+}

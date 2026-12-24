@@ -67,8 +67,9 @@ func (s *Server) sayMid(p *player, v questView, id string) {
 // wrongOne tells a keeper that a thing was the wrong one: try again, with
 // what the step says to it.
 func (s *Server) wrongOne(p *player, v questView, d quest.Did) {
-	s.sayMid(p, v, v.s.SaysAt(d, v.e.Count, v.e.Count, quest.Again))
-	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestAgain, Quest: v.q.ID, Step: v.s.ID, Count: v.e.Count, Of: v.s.Of(), At: s.now, Prop: d.Prop, Spot: d.Spot})
+	n := v.q.Part(v.e, v.i).Count
+	s.sayMid(p, v, v.s.SaysAt(d, n, n, quest.Again))
+	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestAgain, Quest: v.q.ID, Step: v.s.ID, Count: n, Of: v.s.Of(), At: s.now, Prop: d.Prop, Spot: d.Spot})
 }
 
 // tellAnswer tells the friends who are on a quest too what a keeper answered.

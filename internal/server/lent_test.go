@@ -3,6 +3,7 @@ package server
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -16,11 +17,14 @@ func lentTo(t *testing.T, s *Server, c *client) *player {
 	if _, err := s.SkipToStep(c.who, b, "small_fire", b.Quest("small_fire").Step("logs")+1); err != nil {
 		t.Fatal(err)
 	}
+	p := s.players[c.who-1]
+	x, z := s.home(p.number)
+	p.pos = physics.Spawn(s.world, x, z).Pos // on their land, and not by the way into the lesson's ground
 	if who, err := s.Join(hello(s.players[c.who-1].name)); err != nil || who != c.who {
 		t.Fatal(who, err)
 	}
 	pass(s, 0.5)
-	p := s.at(c.who)
+	p = s.at(c.who)
 	if !p.lent || p.char.Hand != progress.SwordShield || p.char.Has(progress.SwordShield) {
 		t.Fatalf("no sword was lent: %+v", p.char)
 	}

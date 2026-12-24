@@ -3,9 +3,14 @@ package quest
 import "github.com/TysonLabs/emberkeep/internal/progress"
 
 // Lasting are the ids of the lasting things a quest may give (Rewards.Opens).
-// One is here only when the game shows it (cmd/emberkeep/quest_banner.go):
+// One is here only when the game shows it (cmd/emberkeep/quest_banner.go and
+// quest_lasting.go):
 // the checker refuses any other, so that nothing is promised and not there.
-var Lasting = []string{"party_banner"}
+var Lasting = []string{
+	"party_banner",
+	"map_librarians_key", "map_smiths_key", // a door on the map
+	"house_bell", "two_shadows", "teapot_family", "star_map", "psst_wind",
+}
 
 // Opens gives the quest that unlocks a weapon type, the first in the quest
 // log's order, or nil while none does.
