@@ -86,7 +86,7 @@ func (g *game) talkOpen() bool {
 
 // questCalm says whether a screen of the quests may take the screen now.
 func (g *game) questCalm() bool {
-	return g.quests.calmIn == 0 && !g.busy() && !g.at.menu && !g.menu.open && g.rpg.open == rpgNone &&
+	return g.quests.calmIn == 0 && !g.downed() && !g.busy() && !g.at.menu && !g.menu.open && g.rpg.open == rpgNone &&
 		!g.sparUI.open() && g.spar == nil && !g.library.open && !g.dungeonModal()
 }
 

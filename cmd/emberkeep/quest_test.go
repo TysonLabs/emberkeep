@@ -106,6 +106,53 @@ func TestAnObjectiveCounts(t *testing.T) {
 	t.Fatal("no step that finds")
 }
 
+// Quest fights use the common down/up events without a SparState,
+// DungeonState or WardState to make their client-side run first.
+func TestAQuestFightDownsAndRaisesTheKeeper(t *testing.T) {
+	g, _ := questGame(t)
+	g.hear([]proto.Event{
+		following("every_kind", on("every_kind", "s_defeat", 0)),
+		proto.Vitals{Who: me, Health: 80, Most: 80},
+		proto.Downed{Who: me, At: 2, UpAt: 8},
+	})
+	if !g.downed() || g.vitals.health != 0 {
+		t.Fatalf("a keeper downed in a quest fight is down=%v with %d health", g.downed(), g.vitals.health)
+	}
+
+	up := proto.Up{Who: me, Pos: [3]float64{20, 11, 22}, Yaw: 1, Health: 24, SafeUntil: 10}
+	g.hear([]proto.Event{up})
+	if g.downed() || g.player.Pos != up.Pos || g.vitals.health != up.Health {
+		t.Fatalf("after Up: down=%v, at %v, health %d", g.downed(), g.player.Pos, g.vitals.health)
+	}
+
+	// A keeper who walks out while a friend is down receives their own
+	// reset Vitals, then no longer receives that fight's Up events.
+	g.hear([]proto.Event{proto.Downed{Who: 2, At: 12, UpAt: 18}})
+	if g.fightRun() == nil || g.fightRun().fallenOf(2) == nil {
+		t.Fatal("a friend downed in the quest fight has no fallen state")
+	}
+	g.hear([]proto.Event{proto.Vitals{Who: me, Health: 80, Most: 80}})
+	if g.fightRun() != nil {
+		t.Fatal("the quest fight remains after the keeper's terminal Vitals")
+	}
+}
+
+// Entered is sufficient to end the old world's quest display. The new world
+// need not send an empty marker or any props of its own.
+func TestQuestWorldStateEndsOnEntered(t *testing.T) {
+	g, _ := questGame(t)
+	g.entered = 4
+	g.quests.entered = g.entered
+	g.quests.marker = proto.QuestMarker{Quest: "late_book", Step: "bring", Marks: [][3]float64{{1, 2, 3}}}
+	g.quests.props = map[questThing]proto.QuestProp{{quest: "late_book", prop: "book", spot: 1}: {Quest: "late_book", Prop: "book", Spot: 1, State: proto.PropHere, Pos: [3]float64{2, 2, 3}}}
+	g.quests.trail = questTrail{on: true, goal: [3]float64{1, 2, 3}}
+
+	g.hear([]proto.Event{proto.Entered{World: proto.Workshop, At: [3]float64{1, 2, 3}}})
+	if len(g.quests.marker.Marks) != 0 || len(g.quests.props) != 0 || g.quests.trail.on {
+		t.Fatalf("the old world's quest display remains: marker %+v, props %+v, trail %+v", g.quests.marker, g.quests.props, g.quests.trail)
+	}
+}
+
 // A talk turns at the keeper's own speed: Next passes the extra lore by,
 // Tell me more shows it, an answer goes to the server and on to the talk it
 // leads to, and the end is told once.
