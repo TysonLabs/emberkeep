@@ -8,7 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-// Walking into a dungeon arch of the Keep offers its dungeon, and Tab
+// Walking into a dungeon arch of the Keep offers its dungeon, and F
 // there opens its party page; the end dungeon's arch, while it is locked,
 // opens the Dungeons page with its lock (#429).
 func TestADungeonArchOffersItsDungeon(t *testing.T) {
@@ -39,25 +39,25 @@ func TestADungeonArchOffersItsDungeon(t *testing.T) {
 	if w := g.promptWord(); w != want {
 		t.Fatalf("in the arch the prompt says %q, want %q", w, want)
 	}
-	g.toggleGuide()
+	g.pressUse()
 	if !g.at.menu || g.guide.entry != guideDungeons || g.guide.party != plain.Dungeon {
-		t.Errorf("Tab in the arch opened %d, party %q", g.guide.entry, g.guide.party)
+		t.Errorf("F in the arch opened %d, party %q", g.guide.entry, g.guide.party)
 	}
 	g.closeMenu()
 
 	stand(end, 2)
-	g.toggleGuide()
+	g.pressUse()
 	if g.guide.entry != guideDungeons || g.guide.party != "" {
-		t.Errorf("Tab in the locked end dungeon's arch opened %d, party %q", g.guide.entry, g.guide.party)
+		t.Errorf("F in the locked end dungeon's arch opened %d, party %q", g.guide.entry, g.guide.party)
 	}
 	g.closeMenu()
 	for _, d := range tier.Dungeons {
 		g.deeds.Cleared = append(g.deeds.Cleared, d.ID)
 	}
 	slices.Sort(g.deeds.Cleared)
-	g.toggleGuide()
+	g.pressUse()
 	if g.guide.party != end.Dungeon {
-		t.Errorf("Tab in the open end dungeon's arch opened party %q", g.guide.party)
+		t.Errorf("F in the open end dungeon's arch opened party %q", g.guide.party)
 	}
 	g.closeMenu()
 

@@ -22,7 +22,7 @@ func inWritten(e quest.Entry) *game {
 	return g
 }
 
-// All steps of a group are open at once: Tab serves the things of each, and
+// All steps of a group are open at once: F serves the things of each, and
 // the one that is done has its tick while the rest stay.
 func TestStepsInAnyOrderAreAllThere(t *testing.T) {
 	const id = "forgotten_song"

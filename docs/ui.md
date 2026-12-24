@@ -686,13 +686,13 @@ centred on the screen.
 - **The arena** has a dressed wall (banners, a tally slate, practice
   swords) and a plain floor, which hits carve (#459). See
   [Fine detail: dungeons and grounds](detail-halls.md).
-- **"Tab Spar":** inside the ring the Tab prompt says "Spar" instead of
-  "Guide", in the same place and style. Tab opens the Game Guide at
+- **"F Spar":** inside the ring the prompt says "Spar" with the F key instead
+  of "Guide" with Tab, in the same place and style. F opens the Game Guide at
   Sparring, and its "Ready to spar?" button closes the Guide and opens
   "Ready to spar?". Outside the ring, in the grounds, the Guide's Sparring
   page says "Stand in the gold ring to start." The ring is half a block
   inside what the server accepts (`proto.SparReach`).
-- **During a run** the "Tab Guide" and "Tab Spar" prompts are hidden and
+- **During a run** the "Tab Guide" and "F Spar" prompts are hidden and
   Tab does not open the Guide. The mode pill is hidden.
 - **"Ready to spar?":** scrim, panel 520 by 296 at (380, 200), the title
   in 40 px `gold` title face, three 48 px portraits (Sproutling,
@@ -1878,7 +1878,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   Keeper" pill (dark words), "120 / 400 XP" in cream over a gold (it fills, see "Levels")
   bar, and a gold-edged pill of the weapon in hand, "Bow · Lv 6". In
   fighting mode it is above the player's health; in build mode above the
-  build bar's left end, and higher when it would meet the Tab prompt. It
+  build bar's left end, and higher when it would meet the prompt. It
   scales with the UI (checked at 100%, 150% and 300%). With the pointer
   free, a click on the Keeper Level opens Character and a click on the
   weapon opens Talents & Abilities; each has a tooltip.
@@ -1901,8 +1901,8 @@ Built from issue #323, with HearthKeeper's copy. Code:
   It opens from "Hearth" (Primary) on the Guide's "Your land" page, with
   "Make and change your gear." under it, so it works from anywhere, as
   the Guide's ways do; from Hearth on the Inventory menu (#337); and from
-  the hearth on Your Land: beside it the prompt is "Tab Hearth", and Tab
-  there opens the Guide with the station open. "‹ Back" or Esc goes back
+  the hearth on Your Land: beside it the prompt is "F Hearth", and F
+  there opens the Guide's frame with the station open. "‹ Back" or Esc goes back
   to the Guide's page. The server refuses its requests during a fight.
 - **The hearth on Your Land** (#337, `hearthsign.go`): the ring of stones
   and logs at the land's middle has a wooden signpost on its brick floor
@@ -1988,8 +1988,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 Built from issue #444 (K8 of [The Keep](keep.md)). Code:
 `cmd/emberkeep/secrets.go`.
 
-- **Prompt.** Within 4 blocks of a secret the Tab prompt names it, and
-  Tab uses it instead of opening the Guide: "Pull the lever" or "Push the
+- **Prompt.** Within 4 blocks of a secret the prompt names it, and
+  F uses it: "Pull the lever" or "Push the
   lever back", "Push the cracked stone", "Unlock" at a locked door with
   its key ("Locked" without it), "Take the Gardener's Key" at a key's
   stone. The nearest one wins. An open door and a key the keeper has
@@ -2027,7 +2027,7 @@ game only shows what it says.
   to open, it is shut, with a gold clasp, a soft gold glow that breathes
   and three small sparkles rising; once opened, its lid is up and it is
   dark inside. A friend beside it may see it shut.
-- Beside a chest the prompt on the HUD is "Tab Open chest"; Tab asks the
+- Beside a chest the prompt on the HUD is "F Open chest"; F asks the
   server to open it. Opened, the prompt says "Opened today" (a ward's
   chest) or "Opened" (a hidden room's chest, which opens once).
 - Opening one shows the toast [chest] "Chest opened!", the XP rising,
@@ -2042,8 +2042,8 @@ game only shows what it says.
 
 ![A ward creature's drop and a bounty done](images/keep-k10-drop.jpg)
 
-- **The quest board** in the Hearthyard: beside it the prompt is "Tab
-  Bounties", and Tab opens BOUNTIES in the Guide's frame (Close, Tab or
+- **The quest board** in the Hearthyard: beside it the prompt is "F
+  Bounties", and F opens BOUNTIES in the Guide's frame (Close, F, Tab or
   Esc shut it). Under the title: "Take a bounty, do it, then come back
   and claim your reward!", then the day's three bounties as cards, one
   for each group ("Near the Hearthyard", "The middle wards", "High in the
@@ -2131,7 +2131,9 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
 ### Game Guide
 
 Tab in play opens the Game Guide; Tab or Esc closes it (owner decision,
-18 December 2026). It replaces the hearth's T menu: T makes the brush smaller now.
+18 December 2026). Tab does nothing else in play, and works beside a person, a chest
+or the hearth too: what is near is used with F (owner decision, 24 December
+2026, #507; `usekey.go`). It replaces the hearth's T menu: T makes the brush smaller now.
 Code: `cmd/emberkeep/guide.go`, the blueprint panel in `blueprints.go`
 and `travel.go`.
 
@@ -2149,7 +2151,8 @@ and `travel.go`.
   the player is has the note "Here" (Dungeons in a dungeon); Creature
   Workshop has "Soon" (#296: its row comes before it is made). The
   chosen entry shows at the right: its name, a short text, and its
-  actions. "Tab or Esc closes the Guide" is at the bottom left.
+  actions. "Tab or Esc closes the Guide" is at the bottom left, or "F, Tab or Esc" on
+  a page that F opened (the Hearth, the board, an arch's party page, Sparring).
 - **Opens at** the entry for where the player is: Sparring in the ring,
   Training grounds in the grounds, Your workshop in the workshop,
   Dungeons in a dungeon, Your land otherwise. It does not open during a Sparring run, and a run that starts closes it. The player's
@@ -2224,9 +2227,19 @@ and `travel.go`.
   faces, then Top, Side and Bottom to choose the face painted), and the
   Name field. `-workshop -demo -menu painter` takes its picture.
 - **Creature Workshop:** the entry's words and "Coming later."
-- **Prompt:** a "Tab" key cap with "Hearth" beside the player's hearth
-  (Tab there opens the Hearth station, #337), "Guide" in the training
-  grounds and in the workshop, and "Spar" in the Sparring ring.
+- **Prompt:** an "F" key cap with what can be used here: "Hearth" beside the
+  player's hearth (the Hearth station, #337), "Spar" in the Sparring ring,
+  "Talk to Pip", "Open chest" and the others. The "Tab" key cap goes only with
+  "Guide", in the training grounds and in the workshop, where nothing is near
+  (`promptWord`, `promptKey`). A new thing to use goes in `promptWord` and
+  `pressUse`, in the same order.
+- **F, the action key** (#507): it does what the prompt says, and nothing where
+  there is no prompt for it. It does nothing while a name is typed, or a menu, a
+  talk or a fight's screen is open, but closes the page it opened. A talk goes on
+  with Space, never with F.
+- **Flying is a debug tool** (#507), not in the players' hints, the Guide or the
+  README's keys. Z starts it only while the F3 text shows, and lands at any time;
+  the F3 text names it. Ctrl+Z is undo. The workshop still starts in the air.
 - `-screenshot … -menu guide` (with `-demo` to show the HUD) takes a
   picture. `-workshop -demo` shows the Guide at Your workshop with its
   blueprint panel.
@@ -2243,7 +2256,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   each with the weapon's name and the quest's, and **I know all this!**
   (Quiet, or 5) under them. After 25 s Pip says "Pick any picture.", and after
   50 s the first one glows. Skip goes past the words to the pictures, and Esc
-  leaves those; Tab by Pip brings them again. A keeper from before the
+  leaves those; F by Pip brings them again. A keeper from before the
   lessons, who has weapons and no quest, gets another hello once on this
   computer (`seen_pip` in the settings) and the same pictures. Esc there means
   not now: only the star is left until the next game.
@@ -2296,7 +2309,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 - **The dot key** (`.`) turns the trail off and on in play. It is kept on this computer (`quest_trail_off` in the
   settings), and the pin stays.
 - **A quest that is not tracked** has no pin and no trail: only a gold star over the one who gave it, and a small one on
-  the small map. `Tab` beside them ("Help The Cook") tracks it again.
+  the small map. `F` beside them ("Help The Cook") tracks it again.
 - **Things** of a step are made of pieces and stand in the world, with a light
   over the ones wanted now ([How a thing looks](quests.md#how-a-thing-looks)).
   One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over
@@ -2306,10 +2319,10 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   stands a picture for each thing it asks for, or for each that is counted (six flowers, each another colour). What is
   there is bright, with a gold edge and a tick. What is not is a grey shape. The Show hint draws a plain one beside the
   hearth, in lines of pale blue light. A scene that plays in the world has a slim bar over the foot of the screen, with an eye.
-- **Tab** beside a thing or a person of the quest does what the prompt says:
+- **F** beside a thing or a person of the quest does what the prompt says:
   "Pick up", "Use" or "Catch" and the thing's name, "Talk to The Cook", or
   "Help The Cook" beside one who has a quest that is ready: the Cook, or Pip while
-  the Cook sleeps. It goes before the hearth and the Guide there. What is carried needs
+  the Cook sleeps. It goes before the hearth there. What is carried needs
   no key: beside its place it is there.
 - **A talk** is a panel at the foot of the screen: the face of the one who
   talks, drawn from their figure, their name, and one line of words at a
@@ -2361,7 +2374,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
 - **Steps in any order** (`quest_group.go`) show in the tracker under the objective, a line each with
-  its picture. `Tab` serves the things and the talks of all of them, and each has its tick as it is done.
+  its picture. `F` serves the things and the talks of all of them, and each has its tick as it is done.
 - **What everybody is told** (`quest_told.go`): as a party gives the Spire's bell its song back, every keeper reads
   one line and hears the bell, and a ring of gold light goes out over the Keep for those on the land. Until then the bell
   only thuds at dawn and dusk, once the game offers that quest.
@@ -2432,7 +2445,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   Build Bar, no mode pill, no flying. Inventory's Wear and Hold, the
   Hearth and the Weapons menu say "Not inside a dungeon!"; the server
   refuses them too. The
-  Tab prompt does not show, but Tab opens the Guide at Dungeons.
+  "Tab Guide" prompt does not show, but Tab opens the Guide at Dungeons.
 - **Banners** at the top, as Sparring's (slide in, hold 2 s, fade; one
   after another, never over each other): the start banner with the
   dungeon's name (gold) and its line under it; [lock] "Beat the enemies
@@ -3137,7 +3150,7 @@ Not chosen: see "Open decisions".
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
-| Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
+| Sparring | The ring, "F Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
 | Keep wards | A ward's banner with its name and enemy levels, "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |

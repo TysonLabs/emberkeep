@@ -17,8 +17,8 @@ import (
 // The Keep's loot and bounties (#451, docs/keep.md "Loot for each keeper"
 // and "Daily bounties"; docs/ui.md "Bounties"). The server owns them: the
 // game draws each of the Keep's chests shut or open for this keeper alone,
-// offers "Open chest" on the Tab prompt beside one, and asks with
-// OpenChest; beside the quest board Tab opens the Guide's Bounties page,
+// offers "Open chest" on the prompt beside one, and asks with
+// OpenChest; beside the quest board F opens the Guide's Bounties page,
 // whose Take it! and Claim! ask with BountyAct. What the server says shows
 // as toasts, and the bounties taken as a tracker at the top left.
 
@@ -85,7 +85,7 @@ func (g *game) chestAt() (proto.ChestSpot, bool) {
 	return found, !math.IsInf(best, 1)
 }
 
-// chestWord is the Tab prompt at a chest.
+// chestWord is the prompt at a chest.
 func (g *game) chestWord(c proto.ChestSpot) string {
 	switch {
 	case g.keepLoot.shut(c):
@@ -111,9 +111,9 @@ func (g *game) atBoard() bool {
 	return math.Hypot(p[0]-float64(x)-0.5, p[2]-float64(z)-0.5) <= reach && math.Abs(p[1]-float64(y)) <= reach
 }
 
-// pressKeep does what Tab does at a chest of the Keep, and says whether
-// there was one: it asks the server to open it. At the quest board Tab
-// opens the board in the Guide's frame (toggleGuide).
+// pressKeep does what F does at a chest of the Keep, and says whether
+// there was one: it asks the server to open it. At the quest board F
+// opens the board in the Guide's frame (openPlace).
 func (g *game) pressKeep() bool {
 	c, ok := g.chestAt()
 	if ok {
@@ -255,7 +255,7 @@ func (s *scene) drawBoard(g *game, p ui.Rect) {
 	x, y := p.X+codexEdge, p.Y+codexHead+24
 	k.Label(x, y, "Take a bounty, do it, then come back and claim your reward!", ui.Body, ui.Plain, ui.Text)
 	s.drawBountiesPage(g, x, y+36, min(p.W-2*codexEdge, 880))
-	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the board", ui.Small, ui.Plain, ui.TextDim)
+	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), g.closeKeys()+" closes the board", ui.Small, ui.Plain, ui.TextDim)
 }
 
 // bountyGroups are the words over each group's bounty on the board.

@@ -450,7 +450,7 @@ const (
 	questHigh       = 4.0 // up or down
 )
 
-// questHere is what the Tab prompt offers for a quest: its words, and what
+// questHere is what the prompt offers for a quest: its words, and what
 // it asks the server.
 type questHere struct {
 	word string

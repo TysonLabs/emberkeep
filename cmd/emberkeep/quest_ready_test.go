@@ -77,7 +77,7 @@ func TestAReadyQuestIsPointedAt(t *testing.T) {
 		if tr := g.quests.trail; tr.on != ok || ok && tr.goal != p.at {
 			t.Errorf("%s: the way is %+v", name, tr)
 		}
-		// Tab by Pip takes the very quest that is pointed at.
+		// F by Pip takes the very quest that is pointed at.
 		if ok {
 			if give := g.gives("pip"); give == nil || give.ID != c.quest {
 				t.Errorf("%s: Pip gives %+v", name, give)
@@ -124,7 +124,7 @@ func TestPipGreetsAnOldFriendOnce(t *testing.T) {
 	}
 	next.player.Pos = [3]float64{0, 8, 5}
 	if !next.useQuest() || next.quests.talk == nil || next.quests.talk.talk.ID != wakeWhich {
-		t.Fatal("Tab by Pip does not bring the lessons")
+		t.Fatal("F by Pip does not bring the lessons")
 	}
 	next.pickLesson(5)
 	next.quests.talk.age = 1

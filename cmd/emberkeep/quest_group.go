@@ -5,7 +5,7 @@ import (
 )
 
 // Steps in any order (quest.Step.AnyOrder, #470): all that are open show
-// under the objective, and Tab serves the things and the talks of each.
+// under the objective, and F serves the things and the talks of each.
 
 // openSteps gives the steps a keeper may do now for an objective: its own
 // first, then the others of its group.

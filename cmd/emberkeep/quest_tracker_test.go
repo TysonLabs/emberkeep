@@ -205,7 +205,7 @@ func TestTheTrailIsSwitchedAndKept(t *testing.T) {
 }
 
 // A quest that is not tracked has no pin and no trail, only a star over the
-// one who gave it; Tab by them tracks it again.
+// one who gave it; F by them tracks it again.
 func TestAnUntrackedQuestHasOnlyAStar(t *testing.T) {
 	g, asked := questGame(t)
 	g.progress.Character = progress.New()
@@ -226,7 +226,7 @@ func TestAnUntrackedQuestHasOnlyAStar(t *testing.T) {
 		t.Error("it has a pin, or is in the tracker")
 	}
 	if !g.useQuest() || len(*asked) == 0 || (*asked)[len(*asked)-1] != (proto.QuestAct{Act: proto.QuestFollow, Quest: q.ID}) {
-		t.Errorf("Tab by the giver asks %+v", *asked)
+		t.Errorf("F by the giver asks %+v", *asked)
 	}
 	g.track(q.ID, false)
 	if (*asked)[len(*asked)-1] != (proto.QuestAct{Act: proto.QuestFollow}) {

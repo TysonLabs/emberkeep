@@ -278,12 +278,12 @@ A taller world with smaller hexagons and a big Heart (#368).
   a lower frame rate in a ward.
 - **Chests, drops and bounties in the Keep (#451).** Each ward has two
   chests on its ground, with a soft gold glow while they are yours to
-  open. Stand beside one: the prompt says "Tab Open chest". Tab opens it,
+  open. Stand beside one: the prompt says "F Open chest". F opens it,
   with XP and loot toasts; it then stays open for you ("Opened today")
   until 4:00 the next morning, while a friend still finds it shut. Ward
   creatures drop Ember Essence, materials and now and then a piece, for
   every keeper in the ward. In the Hearthyard, stand at the quest board:
-  "Tab Bounties" opens the day's three bounties. Take one ("Take it!"),
+  "F Bounties" opens the day's three bounties. Take one ("Take it!"),
   do it (its count shows at the right, under the quest tracker), and come back to press
   "Claim!". With a friend in your party near you, their defeats count for
   you too. Check: a family can reach weapon level 8 or 9 and an uncommon
@@ -297,7 +297,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   an old oak, stalls and lamps, and the great stair of giant steps with
   small stairs at each side for keepers. Walk into one of the four
   arches in the wall either side of the stair: the prompt says "Enter"
-  and the dungeon's name, and Tab opens its party page. Try the
+  and the dungeon's name, and F opens its party page. Try the
   Elemental's Garden arch before and after you have cleared the other
   three. Come back at night. Report a part that looks wrong, a stair
   you cannot climb, an arch that does not offer its dungeon, or a lower
@@ -316,7 +316,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   panel beside the small map counts the ones you found. Look for the
   tells: a wall of cracked stone, a lever under a blue banner or near a
   plain door, iron bars with a gold lock, mist drifting out of a wall.
-  Stand close and press Tab: push the stone, pull the lever, take a gold
+  Stand close and press F: push the stone, pull the lever, take a gold
   key from its stone in a ward building, unlock the bars. Walk into a room
   to find it (a banner, 25 XP and a Codex entry). Play with a friend: you
   both see a door move and who moved it, and a lever will not shut a door
@@ -592,7 +592,7 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   on a piece. A gold dot on the Inventory button shows after you find gear,
   and on Talents when a Twist waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
-  Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
+  Press F there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "Your weapon is ready!
   Press U to see all of your weapons." once, when you have your first one.
 - **The Bow's draw** (#341). Pick the Bow. Hold left click to draw: a
@@ -727,8 +727,8 @@ too easy or unclear, with your keeper level and weapon.
   the blueprint slots that were in the T menu.
 - **Free the mouse.** Hold Left Alt to free the mouse and click a slot
   of the bar. Let go of Alt to go back to aiming.
-- **The prompt.** Above the bar, a Tab key shows with "Guide", or with
-  "Spar" in the gold ring.
+- **The prompt.** Above the bar, a Tab key shows with "Guide", or an F
+  key with "Spar" in the gold ring.
 
 ## What to try in 0.7.0
 
@@ -973,8 +973,8 @@ Also check, from 0.3.1 and 0.4.0:
 ## How to try the mixes (#484)
 
 - Go to the training grounds. Straw keepers with wide hats stand in an arc.
-  Beside one the prompt says, for example, "Tab Ask for Burning Ground".
-  Press Tab: it puts its fire down in front of itself.
+  Beside one the prompt says, for example, "F Ask for Burning Ground".
+  Press F: it puts its fire down in front of itself.
 - Shoot an arrow over the fire. It comes out gold, and "New mix! Golden
   Arrow" shows at the top, the first time only. The Codex has its page then.
 - With a friend: one puts Burning Ground down, the other stands in it and
@@ -987,17 +987,17 @@ Sparring needs version 0.5.0 or later (protocol 5), for the game and for
 any server it joins. The screens can also be checked as pictures without
 a server (see "Sparring" in [the UI standards](ui.md)).
 
-- Go to the training grounds: press Tab beside your hearth, click
+- Go to the training grounds: press Tab, click
   Training grounds, then "Go to the training grounds".
-- Walk into the gold ring round the dummy. The prompt says "Tab Spar".
+- Walk into the gold ring round the dummy. The prompt says "F Spar".
   Outside the ring it says "Tab Guide".
-- Press Tab. The Game Guide opens at Sparring. Click "Ready to spar?":
+- Press F. The Game Guide opens at Sparring. Click "Ready to spar?":
   the Guide closes and "Ready to spar?" opens. The first time, Start shows the
   teaching card, and Go! starts wave 1. Later, Start begins wave 1 at
   once, and "How to play" shows the card again. Back to hearth or Esc
   closes it.
 - During the run: check the "Wave N" banners, the wave dots, the
-  clean-dodge counter with its "+1" and "Nice moves!", and that no Tab
+  clean-dodge counter with its "+1" and "Nice moves!", and that no
   prompt shows and Tab does not open the Guide.
 - The creatures: Sproutlings hop at you (a circle fills on the ground
   where they will land), and the Cinderhound circles, crouches and lunges

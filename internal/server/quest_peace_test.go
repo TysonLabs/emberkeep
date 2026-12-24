@@ -75,7 +75,7 @@ func fightOnStep(t *testing.T, id, step string, names ...string) (*Server, []*ro
 		p.pos = s.onFloor(p.in, at.at, 12)
 		p.prev = p.pos
 		r.hear()
-		if len(p.q.talks) == 0 { // Tab by Pip opens one as well
+		if len(p.q.talks) == 0 { // F by Pip opens one as well
 			s.say(p, q, q.Talks[0].ID, "")
 		}
 		r.hear()

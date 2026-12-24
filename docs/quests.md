@@ -242,7 +242,7 @@ In a `chase` with these, each spot of the prop is a runaway, caught once.
 
 ### The key
 
-Tab uses what is near. Some things want more of it:
+F uses what is near. Some things want more of it:
 
 - **In time (`beat`).** A ring closes on the thing and is gold while a press
   counts, so it works with the sound off. Too soon is a "clonk", costs nothing,
@@ -259,7 +259,7 @@ Tab uses what is near. Some things want more of it:
 - **A wrong try** in a `match` or on a `does_nothing` gives
   `NoteQuestAgain` with the thing's `Prop` and `Spot`: it shakes and
   `says` with `on` `wrong` is said.
-- A press just after the last of many opens no Guide.
+- A press just after the last of many uses nothing else that is near.
 
 What is of the Keep (`keep` on a prop) is used the Keep's own way. If it was
 done before the quest, the step is done. The gold mark of a spot with
@@ -572,7 +572,7 @@ corner of the world, so add 896, 308 and 896. The Cook at `[20, 64, -40]` is:
 go run ./cmd/emberkeep -x 916 -y 372 -z 856 -hour 12
 ```
 
-Walk or fly until you like a spot and press F3. The debug text ends with "in
+Press F3, and walk or fly (Z, while the debug text shows) until you like a spot. The text ends with "in
 the Keep's numbers: 20.0, 64.0, -40.0": those three go in `at`. In the training
 grounds it shows the numbers for `{"in": "grounds"}`. Some to start from:
 

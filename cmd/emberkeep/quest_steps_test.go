@@ -147,17 +147,16 @@ func TestAKeyIsHeldOnlyWhereAThingWantsIt(t *testing.T) {
 	}
 }
 
-// The last of many presses opens no Guide.
-func TestALatePressOpensNoGuide(t *testing.T) {
+// The last of many presses uses nothing else that is near.
+func TestALatePressUsesNothingElse(t *testing.T) {
 	g, _, _ := onStep(t, "nobody_said_stop", "drum")
 	g.beside("nobody_said_stop", "beat", 1, nil)
 	g.quests.age = 5
-	g.pressTab()
+	g.pressUse()
 	g.beside("nobody_said_stop", "beat", 1, func(e *proto.QuestProp) { e.State = proto.PropAway })
 	g.quests.age += 0.3
-	g.pressTab()
-	if g.at.menu {
-		t.Error("a press just after the last beat opened the Guide")
+	if !g.useQuest() {
+		t.Error("a press just after the last beat goes to something else")
 	}
 	g.quests.age += keyAfter + 1
 	if g.useQuest() {

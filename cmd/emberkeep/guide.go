@@ -2,7 +2,6 @@ package main
 
 import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -75,7 +74,7 @@ var guideText = [guideEntries]string{
 		"You arrive in fighting mode: try your skills on the dummy.",
 	guideSparring: "In the training grounds, stand in the gold ring to spar: " +
 		"a timed run against the dummy, with a score at the end.",
-	guideWorkshop: "Your own place to build, flying. Build anything, with brushes down to 1/8 of a block, " +
+	guideWorkshop: "Your own place to build, seen from above. Build anything, with brushes down to 1/8 of a block, " +
 		"and save it as a blueprint, small things and all. Put it on your build bar from the Build Library (X), and place copies on your land.",
 	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
 		"To place a copy, put it on your build bar from the Build Library (X), choose its slot and right-click.",
@@ -137,26 +136,15 @@ type guide struct {
 	party string
 	// board is the Keep's quest board, open in the Guide's frame (#451).
 	board bool
+	// used says that F opened the frame (openPlace): then F closes it too.
+	used bool
 	// quests is the quest book, open in the Guide's frame (#464).
 	quests bool
 }
 
-// pressTab is the Tab key: at a secret or a chest of the Keep it uses it
-// and the Guide stays shut (#444, #451); anywhere else it opens or closes the
-// Guide. Only the key does this: the Guide button always opens the Guide.
-func (g *game) pressTab() {
-	if _, use := g.weaponUses(); use != nil && !g.inMenu() {
-		use() // a friend's hand (#469)
-		return
-	}
-	if !g.inMenu() && (g.useSecret() || g.pressKeep() || g.askStraw() || g.useQuest()) {
-		return // a secret, a chest of the Keep (#451), a straw keeper (#484), or a quest's (#464)
-	}
-	g.toggleGuide()
-}
-
-// toggleGuide opens the Guide, at the entry for where the player is, or
-// closes it. It does not open during a Sparring run.
+// toggleGuide is the Tab key and the Guide button: it opens the Guide, at the
+// entry for where the player is, or closes it. It uses nothing that is near
+// (#507). It does not open during a Sparring run.
 func (g *game) toggleGuide() {
 	if g.at.menu {
 		g.closeMenu()
@@ -173,7 +161,7 @@ func (g *game) toggleGuide() {
 	// the new one.
 	g.menu.closing = false
 	g.fight.PutAway()
-	g.guide.party, g.guide.quests = "", false
+	g.guide.party, g.guide.quests, g.guide.board, g.guide.used = "", false, false, false
 	switch {
 	case g.at.realm == proto.Dungeon:
 		g.guide.entry = guideDungeons
@@ -187,16 +175,6 @@ func (g *game) toggleGuide() {
 	default:
 		g.guide.entry = guideLand
 		g.pickBlueprint(g.chosenPlan)
-	}
-	if a, ok := g.inArch(); ok {
-		g.openArch(a)
-	}
-	g.guide.board = g.atBoard() // at the Keep's quest board, its bounties (#451)
-	if g.atHearth() {
-		g.meet(codex.EnterPlace, "hearth")
-		// Used beside the hearth, Tab opens the Hearth station: Back goes
-		// to the Guide's Your land page (#337).
-		g.openHearth()
 	}
 }
 
@@ -389,7 +367,7 @@ func (s *scene) drawGuide(g *game) {
 	case e == guideCreatures:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}
-	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)
+	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), g.closeKeys()+" closes the Guide", ui.Small, ui.Plain, ui.TextDim)
 }
 
 // weaponWhy says why the weapon cannot be changed now, or "".

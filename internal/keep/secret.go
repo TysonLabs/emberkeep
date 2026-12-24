@@ -26,7 +26,7 @@ type Secrets struct {
 
 // The ways a room's door opens.
 const (
-	OpenPush  = "push"  // a wall of cracked stone: Tab at it pushes it open, for good
+	OpenPush  = "push"  // a wall of cracked stone: F at it pushes it open, for good
 	OpenLever = "lever" // a false wall: its levers open and close it
 	OpenKey   = "key"   // iron bars with a gold lock: a keeper with the key opens it, for good
 )

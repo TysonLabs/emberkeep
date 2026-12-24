@@ -10,7 +10,7 @@ import (
 
 // Each Odd Job that is ready is pointed at, from Pip while its giver sleeps
 // or has no place (the ghost lives in a set piece), and from the giver once
-// the keeper has met them. Tab by them gives that quest.
+// the keeper has met them. F by them gives that quest.
 func TestAReadyOddJobIsPointedAt(t *testing.T) {
 	for _, id := range []string{"house_went_boo", "soup_of_the_century", "one_boot", "last_brick", "moved_the_moon", "statue_blinked"} {
 		q := quest.Built().Quest(id)

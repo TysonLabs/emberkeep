@@ -10,7 +10,7 @@ import (
 )
 
 // The Hearth on Your Land (#337): the hearth at the land's middle, with a
-// small anvil beside it and a signpost that says "Hearth". Used, with Tab
+// small anvil beside it and a signpost that says "Hearth". Used, with F
 // beside it as the prompt says, it opens the Hearth station. The signpost
 // and the anvil are drawn by the game only: they are not blocks, and
 // nothing walks into them.

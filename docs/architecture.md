@@ -505,7 +505,8 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - The world's floor and four outer walls are solid, so nobody can leave. The
   top is open.
 - Input that is not a finite number counts as no movement.
-- The fly camera is a debug tool. It ignores collision. Switching back puts
+- The fly camera is a debug tool: Z starts it only while the F3 text shows, and
+  lands at any time (`pressFly`, #507). It ignores collision. Switching back puts
   the body at the camera, or at the nearest place to it where a body fits.
 
 Not yet: fall damage, ladders, crouching, and any limit on swimming.
@@ -530,7 +531,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     character at half a turn a second. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
 - First person and the fly camera keep ordinary mouse-look; holding Left
-  Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`).
+  Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`),
+  and F uses what is near (`usekey.go`).
 - Switching view, or coming back from flying, turns the character to face
   where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and

@@ -80,9 +80,9 @@ func TestATurnedShotKeepsItsMix(t *testing.T) {
 	}
 }
 
-// Tab beside a straw keeper asks it for its skill; elsewhere, and in a
+// F beside a straw keeper asks it for its skill; elsewhere, and in a
 // run, it does not.
-func TestTabAsksAStrawKeeper(t *testing.T) {
+func TestFAsksAStrawKeeper(t *testing.T) {
 	g, sent := sparrer()
 	n := len(combat.Of(progress.FireStaff).Skills)
 	straw := proto.Laid{ID: 4, What: proto.LaidStandIn, Type: progress.FireStaff, Skill: 1, Pos: [3]float64{proto.SparX - 10, 8, proto.SparZ}, Until: 1e9}
@@ -100,7 +100,7 @@ func TestTabAsksAStrawKeeper(t *testing.T) {
 	if w := g.promptWord(); w != "Ask for Burning Ground" {
 		t.Errorf("beside it the prompt says %q", w)
 	}
-	g.pressTab()
+	g.pressUse()
 	asked := 0
 	for _, r := range sent.asked {
 		if r == (proto.Touch{ID: 4}) {
@@ -108,7 +108,7 @@ func TestTabAsksAStrawKeeper(t *testing.T) {
 		}
 	}
 	if asked != 1 || g.at.menu {
-		t.Errorf("Tab beside it: asked %d times, the Guide open %v", asked, g.at.menu)
+		t.Errorf("F beside it: asked %d times, the Guide open %v", asked, g.at.menu)
 	}
 	g.spar = &sparring{}
 	if len(g.strawsAt()) != 0 || g.askStraw() {

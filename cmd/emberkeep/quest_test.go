@@ -639,13 +639,13 @@ func TestATalkFitsEveryWindow(t *testing.T) {
 	}
 }
 
-// Tab at a thing of the quest picks it up, and at one who waits for the
+// F at a thing of the quest picks it up, and at one who waits for the
 // keeper talks.
 func TestTabServesTheQuest(t *testing.T) {
 	g, asked := questGame(t)
 	p := g.player.Pos
 	if g.useQuest() {
-		t.Error("with no quest Tab is taken")
+		t.Error("with no quest F is taken")
 	}
 	g.hear([]proto.Event{following("late_book", on("late_book", "hear", 0)), proto.CastAt{Who: "librarian", Shown: true, Awake: true, Pos: [3]float64{p[0] + 5, p[1], p[2]}}})
 	if h, ok := g.questHere(); !ok || h.word != "Talk to The Librarian" {

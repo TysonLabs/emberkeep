@@ -108,50 +108,48 @@ and your hexagon, and cross ponds on plank bridges.
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, the first-person hold of the weapon in hand |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
-### First-person and flying controls
+### First-person controls
 
-| Key | First person | Flying |
-|---|---|---|
-| W A S D | Walk | Fly |
-| Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) | Up |
-| Left Shift | Dodge roll | Down |
-| Left Ctrl | Sprint | Five times faster |
-| V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |
-| F | Start flying | Drop back into your body where the camera is |
-| Mouse | Look | Look |
-| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
-| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
-| Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
-| Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once | Pick a slot of the build bar |
-| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) | The same |
-| R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
-| X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
-| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J) | The same |
-| Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm | The same |
-| Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays | The same |
-| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop | The same |
-| B | Change between build mode and fighting mode | The same |
-| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Beside your hearth it opens the Hearth. Not during a Sparring run | The same |
-| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists | The same |
-| U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand | The same |
-| O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle | The same |
-| Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in | The same |
-| . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer | The same |
-| I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
-| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
-| Hold Left Alt | Free the mouse. Let go to capture it again | The same |
-| F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
-| F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits | The same |
+| Key | What it does |
+|---|---|
+| W A S D | Walk |
+| Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) |
+| Left Shift | Dodge roll |
+| Left Ctrl | Sprint |
+| V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it |
+| F | Use what is near: talk, open a chest, pull a lever, take, open the Hearth beside your hearth, enter a dungeon arch. The hint above the action bar names it (**F Open chest**). Hold it where the hint says "(hold)". With nothing near, F does nothing. F also closes the page it opened |
+| Mouse | Look |
+| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed |
+| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed |
+| Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks |
+| Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once |
+| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) |
+| R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks |
+| X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same |
+| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J) |
+| Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm |
+| Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays |
+| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop |
+| B | Change between build mode and fighting mode |
+| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Not during a Sparring run |
+| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists |
+| U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand |
+| O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle |
+| Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in |
+| . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer |
+| I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth |
+| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide |
+| Hold Left Alt | Free the mouse. Let go to capture it again |
+| F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start |
+| F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
 and moves closer when a wall or a tree is in the way. A
-reticule marks the middle of the screen. In first person and while flying,
-that is where you aim.
-
-While flying you can see your character standing where you left it.
+reticule marks the middle of the screen. In first person that is where you
+aim.
 
 ### Third-person controls
 
@@ -187,8 +185,9 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Hold C | Chip instead of breaking whole blocks |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
+| F | Use what is near, as on foot in first person |
 | Tab | Open or close the Game Guide |
-| Space, Left Ctrl, V, F, Esc | As on foot in first person |
+| Space, Left Ctrl, V, Esc | As on foot in first person |
 
 Standing still in fighting mode, a small turn of the mouse turns only your
 character's chest and head toward the reticule. Past 45° the hips turn
@@ -217,7 +216,7 @@ on it as they do on the world, and it casts a shadow of its own shape. Armour an
 because finding better-looking gear is a large part of the game.
 
 The armour you wear ([Fighting](#fighting), Gear) does not show on your
-character yet; the weapon in your hand does. Press M in third person, or while flying, to see the same character in three sets of gear:
+character yet; the weapon in your hand does. Press M in third person to see the same character in three sets of gear:
 a starter tunic and hat, mid-game iron, and end-game ember-forged plate.
 
 ![One voxel character in a starter tunic and hat, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
@@ -489,7 +488,7 @@ change. The game starts in build mode.
   without one: Character counts down. Press I for Inventory to see the gear
   you found, what each piece gives over yours ("+2 Health, +4 Armour"),
   and wear it with one click. Not while fighting.
-- **The Hearth.** Press Tab beside your hearth (it has a signpost), or
+- **The Hearth.** Press F beside your hearth (it has a signpost), or
   Visit Hearth in Inventory (I), or Tab for the Game Guide, then Your land,
   then Hearth. Craft a common piece from materials and ember essence, upgrade
   a common piece to Uncommon, forge an Ember-Forged piece from 10
@@ -541,8 +540,9 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   your land, and straight from the training grounds to your workshop or
   back. The page of the place you are in has **Go home**, which takes you
   back to where you left your land.
-- Beside your hearth, in the training grounds and in your workshop, the
-  **Tab Guide** hint shows above the action bar.
+- In the training grounds and in your workshop the **Tab Guide** hint shows
+  above the action bar. Beside something you can use the hint has the F key
+  instead (**F Hearth**); Tab opens the Guide there too.
 - **My Blocks** shows your 100 own blocks. Choose one and click **Paint
   it** (or click it again) to open the painter; **Make a copy** paints a
   copy in your first empty slot; **Forget** (it asks first) empties the
@@ -665,14 +665,16 @@ there, and nothing else happens there.
 
 1. Press Tab, anywhere.
 2. In the Game Guide, click **Your workshop**, then **Go to your workshop**.
-3. You arrive flying above a stone floor 16 m on each side, looking into
+3. You arrive in the air above a stone floor 16 m on each side, looking into
    the room: your first right click places a block. A thin gold line
    marks the edges of the room you can build in. Lines of sand
-   every 2 m help you measure. Fly with W, A, S and D. Press F to drop
-   into your body, and F again to fly.
+   every 2 m help you measure. Move with W, A, S and D, up with
+   Space and down with Left Shift. Z sets you down on your feet, to walk
+   through what you build. To see it from the air again, go home and come
+   back.
 4. Build as on your land, with every brush, the 1/8 brush too. You can
    build anywhere above the floor, up to 16 m high. The floor and the sand
-   rim outside it cannot be changed. While flying, hold Left Alt to click
+   rim outside it cannot be changed. Hold Left Alt to click
    a block on the build bar.
 5. Press **Ctrl+Z** to undo your last step, and **Ctrl+Y** (or
    Ctrl+Shift+Z) to redo it. One click, or one held drag, is one step.
@@ -752,7 +754,7 @@ click **Load**. It is put back in the workshop where you built it, in
 place of what is there. Over a build, the button asks **Replace your
 build?** first. Change it, then save it again, to the same slot or
 another, with the same name or a new one. It does not load while it would
-be where you are: fly out of the way first.
+be where you are: move out of the way first.
 
 - Blueprints are saved with the world, for each player. They are yours
   alone: they cannot be shared yet.
@@ -770,7 +772,7 @@ The training grounds are a small arena with a target dummy to practise
 on. They are the first place of the game that is not the land.
 
 1. Press Tab, anywhere. The Game Guide opens. (Beside your hearth, where a
-   game starts, the **Tab Guide** hint shows above the action bar.)
+   game starts, the **F Hearth** hint is for the Hearth.)
 2. Click **Training grounds**, then **Go to the training grounds**.
 3. Walk up to the dummy and hit it. Its health shows above it, and each
    hit shows the health it took.
@@ -787,7 +789,7 @@ on. They are the first place of the game that is not the land.
 - `-grounds` starts a game and goes to the grounds as soon as the land is
   drawn.
 - **Sparring:** a gold ring is drawn on the sand round the dummy. Inside
-  it, the hint says **Tab Spar**. Tab opens the Game Guide at
+  it, the hint says **F Spar**. F opens the Game Guide at
   **Sparring**, and its **Ready to spar?** button opens "Ready to spar?". Sparring
   needs a server that runs it; see "How to try Sparring" in
   [Playtesting](docs/playtest.md).
