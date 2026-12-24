@@ -127,6 +127,7 @@ func (s *Server) split(f *shot, when float64) {
 			reach += to.girth + 1 // it may have moved off by then
 		}
 		o := s.startShot(f.by, f.in, &k, f.family, f.n, from, dir, reach, when)
+		o.step = f.step
 		o.only, o.little = to, true
 		o.reach = reach
 		s.parts.flights = append(s.parts.flights, o)
