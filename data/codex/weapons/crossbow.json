@@ -1,0 +1,24 @@
+{
+  "$schema_version": 1,
+  "entries": [
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "icon": "target",
+      "chips": ["Ranged", "Weapon"],
+      "summary": "Slow, heavy and very proud of it. Crank, click, THUNK!",
+      "body": "The Quartermaster lost one boot and would not waste the other. So this crossbow has a boot at one end, and its string is the lace. It takes a while to crank. Then stand back! Every shot gives you a good shove too. Click means one more turn of the wheel: more clicks, bigger bolt.",
+      "facts": [
+        {"label": "Family", "value": "Ranged"},
+        {"label": "Best at", "value": "One big hit"},
+        {"label": "Heavy Bolt", "value": "17 harm"},
+        {"label": "Big Wind-Up", "value": "Three clicks, 48 harm"}
+      ],
+      "unlock": {"type": "hold_weapon", "target": "crossbow"},
+      "locked_hint": "It goes crank, click, THUNK. And it wears a boot.",
+      "locked_chips": ["Ranged"],
+      "see_also": ["bow"],
+      "order": 22
+    }
+  ]
+}

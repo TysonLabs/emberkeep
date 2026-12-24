@@ -20,6 +20,9 @@ type holding struct {
 	s  *combat.Skill
 	n  int     // the skill's place
 	at float64 // seconds since the clip began
+	// soon is one let go before its hit, whose clip has a place to go on
+	// from (pose.Action.LetsGo): it goes there at the hit.
+	soon bool
 }
 
 // startHold gives the hold of a skill whose clip has just started.
@@ -48,17 +51,28 @@ func (h *holding) pass(a *pose.Animator, dt float64) {
 		*h = holding{}
 		return
 	}
-	if h.at += dt; h.at >= h.s.Act.HitTime()+h.s.Held.Most {
+	if h.at += dt; h.at >= h.s.Act.HitTime()+h.s.Held.Most || h.soon && h.at >= h.s.Act.HitTime() {
 		h.let(a)
 		return
 	}
 	a.Hold(h.s.Act.Round(h.at))
 }
 
-// let lets the clip run on to its end from where it is.
+// letFade is the crossfade to where a held clip goes on from, in seconds.
+const letFade = 0.05
+
+// let lets the clip run on to its end from where it is, or from its own key
+// for that.
 func (h *holding) let(a *pose.Animator) {
 	if h.s != nil {
-		a.Let()
+		if at, ok := h.s.Act.LetsGo(); !ok {
+			a.Let()
+		} else if h.at < h.s.Act.HitTime() {
+			h.soon = true
+			return
+		} else {
+			a.Continue(h.s.Act, at, letFade)
+		}
 	}
 	*h = holding{}
 }
@@ -66,7 +80,7 @@ func (h *holding) let(a *pose.Animator) {
 // holdWork is a frame of a held skill: down says whether a button that holds
 // one is down. Letting go is told to the server.
 func (g *game) holdWork(down bool) {
-	if down || !g.held1.on(&g.anim) {
+	if down || g.held1.soon || !g.held1.on(&g.anim) {
 		return
 	}
 	g.tell(proto.Hold{Skill: g.held1.n})
@@ -86,7 +100,8 @@ func (g *game) stopHold() bool {
 	} else {
 		g.blowHit = 0 // it has landed, wherever in its round the clip is
 	}
-	g.held1.let(&g.anim)
+	g.anim.Let()
+	g.held1 = holding{}
 	g.cancelBlowSpots(me, g.blowSeed)
 	return true
 }

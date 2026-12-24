@@ -73,6 +73,17 @@ func (a *Action) Repeats() (from, to float64, ok bool) {
 	return from, to, from >= 0 && to > from
 }
 
+// LetsGo gives where a held clip goes on from as it is let go, in seconds: its
+// key named "let go". It says no for a clip that runs on from where it is.
+func (a *Action) LetsGo() (at float64, ok bool) {
+	for _, k := range a.Keys {
+		if k.Name == "let go" {
+			return k.At, true
+		}
+	}
+	return 0, false
+}
+
 // Round gives where in the clip a body is that has held it for a time, in
 // seconds: the clip's own time up to the end of the part that repeats, and
 // round in it after. Animator.Hold takes it.

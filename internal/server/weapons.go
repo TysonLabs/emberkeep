@@ -461,7 +461,7 @@ func (s *Server) flyShot(f *shot) bool {
 		}
 	}
 	f.last = s.now
-	if f.gone >= most {
+	if most = f.farthest(); f.gone >= most { // a mix may have sent it on (#469)
 		return s.burst(f, f.at+most/sh.Speed)
 	}
 	return false

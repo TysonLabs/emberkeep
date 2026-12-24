@@ -50,7 +50,15 @@ func twistsOf(f progress.Type, skill string) []string {
 }
 
 func (r *mixRun) keeperOf(f progress.Type) *player {
-	return []*player{r.ann, r.bob, r.cat, r.dan}[f]
+	four := []*player{r.ann, r.bob, r.cat, r.dan}
+	if int(f) < len(four) {
+		four[f].char.Hand = f
+		return four[f]
+	}
+	r.ann.char.Hand = f // a later weapon (#469)
+	w := &r.ann.char.Weapons[f]
+	w.Unlocked, w.Level = true, progress.MaxLevel
+	return r.ann
 }
 
 // clean takes away all that was cast, and puts everyone back.

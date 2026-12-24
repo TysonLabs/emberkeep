@@ -119,6 +119,31 @@ func madeFor(f progress.Type, level int) (weaponMade, bool) {
 	return m, true
 }
 
+// laterFamily gives the later weapon that has a skill, or -1.
+func laterFamily(skill string) progress.Type {
+	for _, f := range progress.AllBuilt() {
+		if f >= progress.Basics && slices.ContainsFunc(combat.Of(f).Skills, func(s combat.Skill) bool { return s.ID == skill }) {
+			return f
+		}
+	}
+	return -1
+}
+
+// ownPeg says whether a later weapon's Spot goes with a creature now: that is
+// how it shows that it holds it, in place of the Bow's vines.
+func (g *game) ownPeg(thing int) bool {
+	return slices.ContainsFunc(g.spots, func(s proto.Spot) bool { return s.Chase == thing && lookAt(s.Family) != nil })
+}
+
+// shotWide gives how wide a shot is drawn: as the server told of a later
+// weapon's (a wind-up's grows with its clicks), or as its family's.
+func shotWide(e proto.Shot) float64 {
+	if lookAt(e.Family) != nil && e.Width > 0 {
+		return e.Width
+	}
+	return waveWide(e.Family)
+}
+
 // carried gives what a keeper carries of a later weapon now, for the clip
 // their body plays. It says no for the first four.
 func carried(f progress.Type, level int, a *pose.Animator) (weaponMade, bool) {
