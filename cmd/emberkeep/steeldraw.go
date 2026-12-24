@@ -130,6 +130,10 @@ func drawUmbrella(s spotLook) {
 	if !s.still {
 		open = easeOut(s.age / 0.25)
 	}
+	fill, thick := uint8(62), float32(0.05)
+	if s.own {
+		fill, thick = 0, 0.02 // only its ribs: a warning on the ground must stay clear
+	}
 	const plates = 6
 	// The roof's line, from before the keeper to behind them.
 	line := [plates + 1][2]float64{{1.7, 0.5}, {1.75, 1.6}, {1.1, 2.6}, {0, 3.0}, {-1.2, 2.9}, {-2.4, 2.5}, {-3.4, 1.8}}
@@ -143,11 +147,11 @@ func drawUmbrella(s spotLook) {
 		if i%2 == 1 {
 			col = partCream
 		}
-		quad(f.p(a[0], -wa, a[1]), f.p(b[0], -wb, b[1]), f.p(b[0], wb, b[1]), f.p(a[0], wa, a[1]), faint(col, 62))
+		quad(f.p(a[0], -wa, a[1]), f.p(b[0], -wb, b[1]), f.p(b[0], wb, b[1]), f.p(a[0], wa, a[1]), faint(col, fill))
 		for _, e := range []float64{-1, 1} {
-			beam(f.p(a[0], wa*e, a[1]), f.p(b[0], wb*e, b[1]), 0.05, friendGold)
+			beam(f.p(a[0], wa*e, a[1]), f.p(b[0], wb*e, b[1]), thick, friendGold)
 		}
-		beam(f.p(b[0], -wb, b[1]), f.p(b[0], wb, b[1]), 0.04, partCream)
+		beam(f.p(b[0], -wb, b[1]), f.p(b[0], wb, b[1]), thick*0.8, partCream)
 	}
 }
 
@@ -159,7 +163,11 @@ func drawTrampoline(s spotLook) {
 	if !s.still {
 		wobble = 0.12 * math.Sin(s.age*14) * math.Exp(-1.5*math.Mod(s.age, 1.2))
 	}
-	const n, half, tall = 8, 1.0, 2.1
+	tall, fill, thick := 2.6, uint8(48), float32(0.05)
+	if s.own {
+		tall, fill, thick = 1.7, 14, 0.02
+	}
+	const n, half = 8, 1.0
 	at := func(r float64, i int, up float64) rl.Vector3 {
 		sin, cos := math.Sincos(-half + 2*half*float64(i)/n)
 		return f.p(r*cos, r*sin, up)
@@ -167,9 +175,9 @@ func drawTrampoline(s spotLook) {
 	for k, r := range []float64{1.45 + wobble, 2.0 - wobble} {
 		col := []rl.Color{partCream, friendGold}[k]
 		for i := range n {
-			quad(at(r, i, 0.2), at(r, i+1, 0.2), at(r, i+1, tall), at(r, i, tall), faint(col, 48))
-			beam(at(r, i, tall), at(r, i+1, tall), 0.05, col)
-			beam(at(r, i, 0.2), at(r, i+1, 0.2), 0.05, col)
+			quad(at(r, i, 0.2), at(r, i+1, 0.2), at(r, i+1, tall), at(r, i, tall), faint(col, fill))
+			beam(at(r, i, tall), at(r, i+1, tall), thick, col)
+			beam(at(r, i, 0.2), at(r, i+1, 0.2), thick, col)
 		}
 	}
 	for i := range n {
@@ -177,8 +185,8 @@ func drawTrampoline(s spotLook) {
 		if i%2 == 1 {
 			a, b = b, a
 		}
-		beam(at(a, i, tall), at(b, i+1, tall), 0.045, partCream)
-		beam(at(a, i, 0.2), at(b, i+1, 0.2), 0.045, partCream)
+		beam(at(a, i, tall), at(b, i+1, tall), thick*0.9, partCream)
+		beam(at(a, i, 0.2), at(b, i+1, 0.2), thick*0.9, partCream)
 	}
 }
 

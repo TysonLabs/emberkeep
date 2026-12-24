@@ -161,7 +161,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise, look: g.guardLook(who)})
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise, look: g.guardLook(who), own: who == me && !g.third})
 	}
 	for who, w := range g.wards {
 		if now >= w.until {

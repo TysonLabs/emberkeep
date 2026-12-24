@@ -200,8 +200,9 @@ type spotLook struct {
 	parry  bool
 	// look is the Twist it is drawn as, by its id (#481, steeldraw.go),
 	// and still says that nothing moves (reduced motion).
-	look  string
-	still bool
+	// own says that it is seen from inside, through its keeper's own eyes.
+	look       string
+	still, own bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
