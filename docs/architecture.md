@@ -98,6 +98,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |
 | `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
+| `internal/footing` | Which ground a shape on the ground lies on: the slopes, steps and edges round its middle, whom it reaches there, and the shape cut to lie on it ("Shapes lie on the ground" in [ui.md](ui.md)). The server judges harm with it and the game draws with it. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts and swims. No graphics library dependency. See "Wildlife" |
@@ -2095,7 +2096,7 @@ design branch. Every number below is in `data/effects/carve.json`.
   it meets an opaque block that lost pieces (the wall of a cut, and the
   face of a whole block beside it). A face that meets air or water keeps
   the block's own tile. There is no decal: it is the tile alone, so the
-  joined faces, the light and the telegraphs (flat over it) are as they
+  joined faces, the light and the telegraphs (which lie on it) are as they
   were. The rising parts of a regrow show the same tile below the old top.
   With `-data`, a changed `exposed_percent` paints the atlas again on the
   next frame (`carving.Tint`); the meshes do not change.

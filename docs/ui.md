@@ -927,7 +927,8 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   drops the draw, and in a menu (a menu lets the arrow go).
 - The shape is made of squares half a block wide. A square shows when
   the blow reaches its middle. The sector's curved border is stepped, not
-  the smooth curve of the design sheet.
+  the smooth curve of the design sheet. The squares lie on the ground:
+  see "Shapes lie on the ground".
 - **The two shapes so far** (issue #120):
   - The swing is a sector: 4.5 blocks from the body's middle, 65° to
     each side.
@@ -1088,9 +1089,52 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   from the creature to the middle of its telegraph and lands as it fills.
 - **Sounds:** each creature has its own ([Sound](audio.md)).
 
-**Not done yet:** a shape is flat at one height. It does not follow steps
-as the gold squares do; the training grounds are flat. The numbers are in
-the code, not in an effect settings file.
+**Not done yet:** the numbers are in the code, not in an effect settings
+file.
+
+### Shapes lie on the ground
+
+The player's aimed shapes, the spots a skill leaves, the pictures and
+marks of effects that lie flat, and the enemies' telegraphs lie on the
+ground under them (#506): on slopes, steps, stairs, craters, small cubes
+and round pillars, indoors and out. `internal/footing` says which ground
+is a shape's. The server judges harm and healing with the same package,
+so what is drawn is what is hit.
+
+**Which ground.** The ground is followed from the shape's middle
+outwards (a strip's or a fan's near end), column by column of blocks, in
+a straight line:
+
+- A step up or down of at most **3 blocks** (`Step`, the same as
+  `combat.Tall`) is followed. A higher one is a wall or a cliff: its top
+  or its foot is not part of the shape. So a shape goes up a stair, but
+  not up a wall, onto a roof, or to the floor below.
+- Over all, the ground may be at most 3 blocks higher or lower than the
+  middle, and **1 block more for each block away** from it (`Steepest`).
+- A wall is no cover: the walk goes on behind it, at the height it had.
+- The highest part of a column within reach is its ground. The top of
+  water is ground. What nobody can stand on (grass, small fittings) is
+  not.
+- With the middle in a wall or just over an edge, the ground within
+  **4 blocks** up or down is taken. With none, the shape is flat at its
+  own height, as it was before.
+- A skill put down past a cliff's edge falls on the ground up to
+  **24 blocks** below (`footing.Put`).
+
+**A body is hit** when the shape, seen from above, reaches it, and its
+feet are at most 3 blocks above or below the shape's ground under it.
+
+**The drawing.** The shape's own pieces are cut along the ground's edges
+(`footing.Patch.Cut`) and each is laid on its part, so the fill, stripes,
+edge and signs are the same as on flat ground, seen from above. The side
+of a step is painted when it is at most 1.25 blocks high; the side of a
+higher one stays bare, so a shape does not hang on a wall. Fine detail
+(3 cm) stands out of a block by at most an eighth, and is drawn over the
+shape where it does. On ground at one height nothing is cut. The game
+keeps each shape's ground until the land or the shape changes
+(`cmd/emberkeep/onground.go`). What stands up from a spot, such as a
+post or a stone at its edge, stands on its own ground; a tall thing in
+the middle stays whole.
 
 ### Combat impact
 

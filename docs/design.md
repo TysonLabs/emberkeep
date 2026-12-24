@@ -975,7 +975,7 @@ work, not decisions to reopen.
 
 | Rule | Today | |
 |---|---|---|
-| 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`), and reaches a body at its nearest part (`combat.Lands`) | Matches |
+| 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`) of its ground under the body ("Shapes lie on the ground" in [ui.md](ui.md)), and reaches a body at its nearest part (`combat.Lands`) | Matches |
 | 3. Swing (Slash) | A sector of 4.5 blocks (3.0 + the sword's 1.5), 130° | Matches |
 | 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
