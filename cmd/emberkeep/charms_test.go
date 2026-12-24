@@ -18,6 +18,9 @@ import (
 func charmGame(t *testing.T, id string) (*game, int, *[]proto.Request) {
 	t.Helper()
 	g, asked := aimGame(t, true, 0)
+	// A clock of its own: raylib's has no time before the window opens, and
+	// on Windows it is not a number then.
+	g.wall = func() float64 { return 100 }
 	bo := me + 1
 	at := g.player.Pos
 	x, y, z := int(math.Floor(at[0])), int(math.Floor(at[1])), int(math.Floor(at[2]))
