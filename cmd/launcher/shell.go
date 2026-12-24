@@ -53,6 +53,7 @@ func spotOf(at screen) spot {
 func (u *ui) goTo(p spot) {
 	u.say("", false)
 	u.removing, u.restoring, u.ff.stopAsk = false, "", false
+	u.ff.grown = false
 	u.closeMove()
 	switch p {
 	case spotHome:
@@ -83,6 +84,8 @@ func (u *ui) escape() {
 		u.quit = true // nothing runs before there is a name
 	case u.ff.stopAsk:
 		u.ff.stopAsk = false
+	case u.ff.grown && (u.at == atJoin || u.at == atHost):
+		u.closeGrown()
 	case u.removing:
 		u.removing = false
 	case u.restoring != "":
@@ -235,7 +238,12 @@ func (u *ui) hints() {
 			pairs = [][2]string{{"Enter", "Start"}, {"Esc", "Quit"}}
 		}
 	case atJoin, atHost:
-		pairs = [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
+		pairs = [][2]string{{"Enter", "Join"}, {"Tab", "Move"}, {"Esc", "Home"}}
+		if u.ff.grown {
+			pairs[2][1] = "Back"
+		} else if len(u.recent) == 0 {
+			pairs = pairs[1:]
+		}
 	case atHosting:
 		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
 	case atWorlds:

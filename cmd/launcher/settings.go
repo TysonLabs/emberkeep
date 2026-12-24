@@ -29,7 +29,10 @@ type settings struct {
 // recent is a server the player has joined.
 type recent struct {
 	Addr string `json:"addr"` // as the player typed it
-	At   int64  `json:"at"`   // when it was last joined, in seconds since 1970
+	At   int64  `json:"at"`   // when it was last joined, in seconds since 1970; 0 if it never was
+	// Name is what a grown-up called it, such as "Dad's game". Launchers
+	// from before #540 have none, and leave it out when they save.
+	Name string `json:"name,omitempty"`
 }
 
 const (
@@ -47,6 +50,9 @@ func addRecent(list []recent, addr string, now time.Time) []recent {
 	}
 	out := []recent{{Addr: addr, At: now.Unix()}}
 	for _, r := range list {
+		if strings.EqualFold(r.Addr, addr) {
+			out[0].Name = r.Name
+		}
 		if len(out) < recentKept && r.Addr != "" && !strings.EqualFold(r.Addr, addr) {
 			out = append(out, r)
 		}
@@ -54,12 +60,26 @@ func addRecent(list []recent, addr string, now time.Time) []recent {
 	return out
 }
 
+// keepRecent gives the list with a server named. One that is in it stays in
+// its place; one that is not is put first, as never joined.
+func keepRecent(list []recent, addr, name string) []recent {
+	addr, name = clip(strings.TrimSpace(addr), addrMax), strings.TrimSpace(clip(name, nameMax))
+	out := append([]recent(nil), list...)
+	for i := range out {
+		if strings.EqualFold(out[i].Addr, addr) {
+			out[i].Name = name
+			return out
+		}
+	}
+	return tidy(append([]recent{{Addr: addr, Name: name}}, out...))
+}
+
 // tidy gives a list read from a file as addRecent would have made it:
 // what a field can hold, each server once, no more than are kept.
 func tidy(list []recent) []recent {
 	var out []recent
 	for _, r := range list {
-		r.Addr = clip(strings.TrimSpace(r.Addr), addrMax)
+		r.Addr, r.Name = clip(strings.TrimSpace(r.Addr), addrMax), strings.TrimSpace(clip(r.Name, nameMax))
 		again := false
 		for _, o := range out {
 			again = again || strings.EqualFold(o.Addr, r.Addr)

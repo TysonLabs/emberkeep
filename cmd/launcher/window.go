@@ -85,6 +85,7 @@ type ui struct {
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
+	calling string   // the name a grown-up typed for that game, or ""
 
 	kit  *kit.Kit // the UI kit, while there is a window
 	art  gallery  // the launcher's own pictures
@@ -169,7 +170,10 @@ func (u *ui) join() {
 	before := u.game
 	u.play(addr, u.joinPass.text)
 	if u.game != nil && u.game != before {
-		u.joining = strings.TrimSpace(u.addr.text)
+		u.joining, u.calling = strings.TrimSpace(u.addr.text), ""
+		if u.ff.grown {
+			u.calling = u.ff.name.Text
+		}
 	}
 }
 
@@ -180,7 +184,10 @@ func (u *ui) joined() {
 		return
 	}
 	u.recent = addRecent(u.recent, u.joining, time.Now())
-	u.joining = ""
+	if strings.TrimSpace(u.calling) != "" {
+		u.recent = keepRecent(u.recent, u.joining, u.calling)
+	}
+	u.joining, u.calling = "", ""
 	u.remember()
 }
 
@@ -466,6 +473,9 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.show(atJoin)
 			case "host":
 				u.show(atHost)
+			case "address":
+				u.show(atJoin)
+				u.openGrown()
 			case "files":
 				u.openSettings(tabFiles)
 			case "settings":

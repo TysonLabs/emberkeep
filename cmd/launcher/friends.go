@@ -1,206 +1,322 @@
 package main
 
 import (
+	"net"
+	"strconv"
+	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/host"
 )
 
-// Friends and hosting, in the new look (issue #92 phase 3; see "Friends
-// and hosting" in docs/ui.md). The join and host screens of before are
-// both the Friends screen now.
+// Play with Family: the games to join, by name, hosting one, and the
+// address a grown-up types (issues #92 and #540; see "Friends and hosting"
+// in docs/ui.md).
 
-// The sizes of Friends and hosting, in design units, from the design.
+// The sizes of Friends and hosting, in design units.
 const (
-	friendsTop   = 132
-	friendsCardH = 220
-	friendRowH   = 64
-	friendRowGap = 12
-	hostShare    = 0.44 // of the content's width, for the host card
+	gameRowH  = 84
+	gameRowGp = 12
+	savedRowH = 34
+	hostShare = 0.36 // of the content's width, for the host card
 )
 
 // friendFields are the kit fields of Friends. What is typed is kept in
 // the fields of before, so joining, hosting and the settings read it
 // where they always have.
 type friendFields struct {
-	addr, joinPass, hostPass   kit.Field
-	joinPassOpen, hostPassOpen bool // the password fields are shown
-	stopAsk                    bool // STOP HOSTING asked: the question is shown
+	addr, joinPass, hostPass kit.Field
+	name                     kit.Field // what a grown-up calls the game at the address
+	hostPassOpen             bool      // the password field of the host card is shown
+	grown                    bool      // Grown-ups: type an address is open
+	stopAsk                  bool      // STOP HOSTING asked: the question is shown
 }
 
 // syncIn and syncOut copy what is typed between the kit fields and the
 // fields of before.
 func (u *ui) syncIn() {
 	ff := &u.ff
-	ff.addr.Label, ff.addr.Max, ff.addr.Text = "Friend's address", addrMax, u.addr.text
-	ff.joinPass.Label, ff.joinPass.Max, ff.joinPass.Secret, ff.joinPass.Text = "Password", passMax, true, u.joinPass.text
-	ff.hostPass.Label, ff.hostPass.Max, ff.hostPass.Secret, ff.hostPass.Text = "A password for your game (may be empty)", passMax, true, u.hostPass.text
+	ff.addr.Label, ff.addr.Max, ff.addr.Text = "Address", addrMax, u.addr.text
+	ff.name.Label, ff.name.Max = "A name for it, such as Dad's game", nameMax
+	ff.joinPass.Label, ff.joinPass.Max, ff.joinPass.Secret, ff.joinPass.Text = "Password, if it has one", passMax, true, u.joinPass.text
+	ff.hostPass.Label, ff.hostPass.Max, ff.hostPass.Secret, ff.hostPass.Text = "Password", passMax, true, u.hostPass.text
 }
 
 func (u *ui) syncOut() {
 	u.addr.text, u.joinPass.text, u.hostPass.text = u.ff.addr.Text, u.ff.joinPass.Text, u.ff.hostPass.Text
 }
 
-// more draws a quiet link such as "Password, if your friend set one ›",
-// and reports whether it was pressed.
-func (u *ui) more(x, y float32, text string) bool {
-	k := u.kit
-	r := kit.Rect{X: x, Y: y - 4, W: k.Measure(text, kit.Small, kit.Plain) + 8, H: 24}
-	used, over := k.Pressed(r, true)
-	ink := slate.Dim
-	if over {
-		ink = slate.Gold
-	}
-	k.Label(x, y, text, kit.Small, kit.Plain, ink)
-	return used
-}
-
 // canJoin says whether the typed address can be joined now.
 func (u *ui) canJoin(s status) bool {
-	_, named := u.player()
 	_, err := client.Address(u.addr.text)
-	return s.stage == ready && u.game == nil && !u.waiting && named && err == nil
+	return u.canPlay(s) && err == nil
 }
 
-// hostControls lays out the password field and button without letting their
-// pointer targets overlap. A release in an overlap would focus the field and
-// press the button in the same frame.
-func hostControls(card kit.Rect) (password, button kit.Rect) {
-	password = kit.Rect{X: card.X + 24, Y: card.Y + 106, W: card.W - 48, H: kit.FieldHeight}
-	button = kit.Rect{X: card.X + 24, Y: card.Y + card.H - 18 - kit.ButtonHeight, W: card.W - 48, H: kit.ButtonHeight}
-	return password, button
+// canPlay says whether a game can be started now.
+func (u *ui) canPlay(s status) bool {
+	_, named := u.player()
+	return s.stage == ready && u.game == nil && !u.waiting && named
 }
 
-// drawFriends draws Friends: host a game, join a friend, and the friends
-// joined before.
+// familyGame is one card of a game to join. Today they are the games
+// joined or typed before. A game found on the home network would be one
+// more of them (issue #540: finding games is not built).
+type familyGame struct {
+	name, line string
+	addr       string // where it is joined; never shown on the card
+}
+
+// familyGames gives the games to join, the newest first.
+func (u *ui) familyGames(now time.Time) []familyGame {
+	var out []familyGame
+	for _, r := range u.recent {
+		g := familyGame{name: r.Name, line: "Not joined yet", addr: r.Addr}
+		if g.name == "" {
+			g.name = "A friend's game"
+		}
+		if r.At > 0 {
+			g.line = "Last joined " + ago(r.At, now)
+		}
+		out = append(out, g)
+	}
+	return out
+}
+
+// openGrown opens the part where a grown-up types an address.
+func (u *ui) openGrown() {
+	u.say("", false)
+	u.ff.grown = true
+	u.ff.name.Text = u.nameOf(u.addr.text)
+}
+
+// nameOf gives the name kept for an address, or "".
+func (u *ui) nameOf(addr string) string {
+	for _, r := range u.recent {
+		if strings.EqualFold(r.Addr, strings.TrimSpace(addr)) {
+			return r.Name
+		}
+	}
+	return ""
+}
+
+// keepGame puts the typed address in the list of games, with the name
+// typed for it, so that a child joins it with one press.
+func (u *ui) keepGame() {
+	if _, err := client.Address(u.addr.text); err != nil {
+		return
+	}
+	was := u.recent
+	u.recent = keepRecent(u.recent, u.addr.text, u.ff.name.Text)
+	if err := u.save(); err != nil {
+		u.recent = was
+		u.say("The game could not be saved: "+err.Error(), true)
+		return
+	}
+	u.ff.grown = false
+	u.say("Saved! Press JOIN to play.", false)
+}
+
+// drawFriends draws Play with Family: the games to join at the left, and
+// hosting at the right.
 func (u *ui) drawFriends(s status, enter bool) {
 	k := u.kit
 	x, w := u.content()
 	u.syncIn()
 	defer u.syncOut()
-	ff := &u.ff
-	u.pageHead(x, w, "Play with friends", "Host a game on this computer, or join a friend who is hosting.")
-	free := s.stage == ready && u.game == nil && !u.waiting
-	_, named := u.player()
-
-	// Host a game.
-	hw := (w - 24) * hostShare
-	hostCard := kit.Rect{X: x, Y: friendsTop, W: hw, H: friendsCardH}
-	k.Box(hostCard, slate.Panel, slate.Edge, kit.BorderWidth)
-	k.Icon(hostCard.X+24, hostCard.Y+24, 30, kit.IconHome, slate.Gold)
-	k.Label(hostCard.X+66, hostCard.Y+24, "Host a game", kit.Dialog, kit.Strong, slate.Text)
-	say := "Your friends join the chosen world, " + u.named(u.world) + ". Keep this computer on while they play."
-	if s.stage == ready && s.server == "" {
-		say = "This version has no server program for this kind of computer."
-	}
-	hostCan := s.stage == ready && s.server != "" && u.srv == nil && free && named
-	hostPassword, hostButton := hostControls(hostCard)
-	hostEntered := false
-	if ff.hostPassOpen || u.hostPass.text != "" {
-		ff.hostPassOpen = true
-		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, "Friends type this password to join.", kit.Small, kit.Plain, slate.Dim)
-		hostEntered = k.Field(hostPassword, &ff.hostPass)
+	u.pageHead(x, w, "Play with Family", "Join a game at home, or start your own.")
+	const gap = 20
+	hw := (w - gap) * hostShare
+	h := k.H() - bodyTop - pageFoot
+	left := kit.Rect{X: x, Y: bodyTop, W: w - hw - gap, H: h}
+	right := kit.Rect{X: x + w - hw, Y: bodyTop, W: hw, H: h}
+	if u.ff.grown {
+		u.drawGrown(left, s, enter)
 	} else {
-		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, say, kit.Body, kit.Plain, slate.Dim)
-		if s.server != "" && u.more(hostCard.X+24, hostCard.Y+124, "A password, if you want one ›") {
-			ff.hostPassOpen = true
-			ff.hostPass.Focus()
-		}
+		u.drawGames(left, s, enter)
 	}
-	if u.srv != nil {
-		if k.Button(hostButton, "SHOW YOUR GAME", kit.Quiet, true) {
-			u.say("", false)
-			u.at = atHosting
-		}
-	} else if k.Button(hostButton, "HOST A GAME", kit.Quiet, hostCan) || (hostEntered && hostCan) {
-		u.syncOut()
-		u.host(u.hostPass.text)
-		return
+	if u.at == atJoin || u.at == atHost {
+		u.drawHost(right, s)
 	}
+}
 
-	// Join a friend.
-	jx := x + hw + 24
-	jw := w - hw - 24
-	joinCard := kit.Rect{X: jx, Y: friendsTop, W: jw, H: friendsCardH}
-	k.Box(joinCard, slate.Panel, slate.Edge, kit.BorderWidth)
-	k.Icon(jx+24, joinCard.Y+24, 30, kit.IconFriends, slate.Gold)
-	k.Label(jx+66, joinCard.Y+24, "Join a friend", kit.Dialog, kit.Strong, slate.Text)
-	k.Label(jx+24, joinCard.Y+68, "Type the address shown on your friend's screen.", kit.Body, kit.Plain, slate.Dim)
-	joinButton := kit.Rect{X: jx + jw - 24 - 160, Y: joinCard.Y + 112, W: 160, H: kit.ButtonHeight}
-	addrField := kit.Rect{X: jx + 24, Y: joinCard.Y + 112, W: jw - 48 - 160 - 12, H: kit.FieldHeight}
-	entered := k.Field(addrField, &ff.addr)
-	u.addr.text = ff.addr.Text
-	if ff.joinPassOpen || u.joinPass.text != "" {
-		ff.joinPassOpen = true
-		pw := kit.Rect{X: jx + 24, Y: joinCard.Y + 182, W: addrField.W, H: 32}
-		entered = k.Field(pw, &ff.joinPass) || entered
-	} else if u.more(jx+24, joinCard.Y+180, "Password, if your friend set one ›") {
-		ff.joinPassOpen = true
-		ff.joinPass.Focus()
+// drawGames draws the games to join, each with one large JOIN.
+func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
+	k := u.kit
+	games := u.familyGames(time.Now())
+	can := u.canPlay(s)
+	foot := r.Y + r.H - 26
+	if len(games) == 0 {
+		box := kit.Rect{X: r.X, Y: r.Y, W: r.W, H: min(r.H-44, 240)}
+		k.Card(box)
+		k.Icon(box.X+(box.W-56)/2, box.Y+34, 56, kit.IconFriends, slate.Gold)
+		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 108, W: box.W, H: 28}, "No games yet", kit.Dialog, kit.Strong, slate.Text)
+		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 146, W: box.W, H: 22}, "Ask a grown-up to add one,", kit.Body, kit.Plain, slate.Dim)
+		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 170, W: box.W, H: 22}, "or host your own game!", kit.Body, kit.Plain, slate.Dim)
 	}
-	u.joinPass.text = ff.joinPass.Text
-	can := u.canJoin(s)
-	if k.Button(joinButton, "JOIN", kit.Primary, can) || (entered && can) {
-		u.syncOut()
-		u.join()
-		return
+	// Every game fits: with more of them, or a lower window, the cards are
+	// closer together.
+	rowH, step := float32(gameRowH), float32(gameRowH+gameRowGp)
+	if n := float32(len(games)); n*step > foot-14-r.Y {
+		step = (foot - 14 - r.Y) / n
+		rowH = step - 8
 	}
-
-	// The friends joined before: the newest takes Enter when no address
-	// can be joined.
-	if len(u.recent) == 0 {
-		if enter && can && !k.Keys() {
-			u.syncOut()
-			u.join()
-		}
-		return
-	}
-	ry := float32(friendsTop + friendsCardH + 28)
-	k.Label(x, ry, "FRIENDS YOU JOINED BEFORE", kit.Small, kit.Strong, slate.Gold)
-	ry += 24
-	now := time.Now()
-	for i, r := range u.recent {
-		row := kit.Rect{X: x, Y: ry + float32(i)*(friendRowH+friendRowGap), W: w, H: friendRowH}
-		if row.Y+row.H > k.H()-64 {
-			break
-		}
-		edge, width := slate.Edge, float32(kit.BorderWidth)
-		if i == 0 {
-			edge, width = slate.Gold, kit.SelectWidth
-		}
-		k.Box(row, slate.Panel, edge, width)
-		k.Icon(row.X+16, row.Y+16, 32, kit.IconFriends, slate.Gold)
-		addr := r.Addr
-		for k.Measure(addr, kit.Heading, kit.Strong) > w/2-80 && len(addr) > 1 {
-			addr = addr[:len(addr)-1]
-		}
-		k.Label(row.X+64, row.Y+(friendRowH-float32(kit.Heading))/2, addr, kit.Heading, kit.Strong, slate.Text)
-		when := "Last joined " + ago(r.At, now)
-		k.Label(row.X+w-16-132-24-k.Measure(when, kit.Body, kit.Plain), row.Y+(friendRowH-float32(kit.Body))/2, when, kit.Body, kit.Plain, slate.Dim)
+	for i, g := range games {
+		row := kit.Rect{X: r.X, Y: r.Y + float32(i)*step, W: r.W, H: rowH}
+		k.Card(row)
+		mark := kit.Rect{X: row.X + 16, Y: row.Y + (row.H-52)/2, W: 52, H: 52}
+		k.Box(mark, slate.Active, slate.Edge, kit.BorderWidth)
+		k.Icon(mark.X+12, mark.Y+12, 28, kit.IconFriends, slate.Gold)
+		join := kit.Rect{X: row.X + row.W - 16 - 124, Y: row.Y + (row.H-54)/2, W: 124, H: 54}
+		tx := mark.X + mark.W + 16
+		tw := join.X - 12 - tx
+		k.Label(tx, row.Y+row.H/2-24, u.clip(g.name, tw, kit.Item, kit.Strong), kit.Item, kit.Strong, slate.Text)
+		k.Label(tx, row.Y+row.H/2+6, u.clip(g.line, tw, kit.Body, kit.Plain), kit.Body, kit.Plain, slate.Dim)
 		kind := kit.Quiet
 		if i == 0 {
 			kind = kit.Primary
 		}
-		rowCan := free && named
-		b := kit.Rect{X: row.X + w - 16 - 132, Y: row.Y + 8, W: 132, H: kit.ButtonHeight}
-		if k.Button(b, "JOIN", kind, rowCan) || (i == 0 && enter && !k.Keys() && !can && rowCan) {
-			u.joinRecent(r.Addr)
+		if u.bigButton(join, "JOIN", kind, can) || (i == 0 && enter && can && !k.Keys() && !u.ff.hostPass.Typing()) {
+			u.joinRecent(g.addr)
 			return
 		}
 	}
-	if enter && can && !k.Keys() {
-		u.syncOut()
+	if u.link(r.X, foot, "Grown-ups: type an address ›") {
+		u.openGrown()
+	}
+}
+
+// drawGrown draws where a grown-up types the address of a game, and names
+// it for the children.
+func (u *ui) drawGrown(r kit.Rect, s status, enter bool) {
+	k := u.kit
+	ff := &u.ff
+	k.Card(r)
+	x, w := r.X+22, r.W-44
+	u.caps(x, r.Y+20, "GROWN-UPS: TYPE AN ADDRESS")
+	k.Label(x, r.Y+42, "It is on the screen of the computer that hosts.", kit.Body, kit.Plain, slate.Dim)
+	entered := k.Field(kit.Rect{X: x, Y: r.Y + 92, W: w, H: kit.FieldHeight}, &ff.addr)
+	half := (w - 14) / 2
+	entered = k.Field(kit.Rect{X: x, Y: r.Y + 168, W: half, H: kit.FieldHeight}, &ff.name) || entered
+	entered = k.Field(kit.Rect{X: x + half + 14, Y: r.Y + 168, W: half, H: kit.FieldHeight}, &ff.joinPass) || entered
+	u.addr.text, u.joinPass.text = ff.addr.Text, ff.joinPass.Text
+	_, err := client.Address(u.addr.text)
+	third := (w - 28) / 3
+	y := r.Y + 232
+	can := u.canJoin(s)
+	if k.Button(kit.Rect{X: x, Y: y, W: third, H: kit.ButtonHeight}, "JOIN", kit.Primary, can) || (can && (entered || (enter && !k.Keys()))) {
 		u.join()
 		return
 	}
-	k.Label(x, k.H()-36, "Servers are listed by address, newest first. A password is never saved.", kit.Small, kit.Plain, slate.Dim)
+	if k.Button(kit.Rect{X: x + third + 14, Y: y, W: third, H: kit.ButtonHeight}, "SAVE", kit.Quiet, err == nil) {
+		u.keepGame()
+		return
+	}
+	if k.Button(kit.Rect{X: x + 2*(third+14), Y: y, W: third, H: kit.ButtonHeight}, "BACK", kit.Quiet, true) {
+		u.closeGrown()
+		return
+	}
+	// The games kept already: a press puts one in the fields, to give it a
+	// name or a new password.
+	y += kit.ButtonHeight + 18
+	if len(u.recent) == 0 {
+		k.Lines(x, y, w, "SAVE keeps the game, so a child can join it with one press. A password is never kept.", kit.Small, kit.Plain, slate.Dim)
+		return
+	}
+	u.caps(x, y, "SAVED GAMES")
+	y += 24
+	for i, g := range u.recent {
+		row := kit.Rect{X: x + float32(i%2)*(half+14), Y: y + float32(i/2)*(savedRowH+6), W: half, H: savedRowH}
+		used, over, ringed := k.Part(row, true)
+		body := slate.Raised
+		if over {
+			body = slate.Hover
+		}
+		k.Box(row, body, slate.Edge, kit.BorderWidth)
+		name := g.Name
+		if name == "" {
+			name = "No name yet"
+		}
+		addr := u.clip(g.Addr, half*0.6, kit.Small, kit.Plain)
+		aw := k.Measure(addr, kit.Small, kit.Plain)
+		k.Label(row.X+12, row.Y+9, u.clip(name, half-36-aw, kit.Body, kit.Strong), kit.Body, kit.Strong, slate.Text)
+		k.Label(row.X+half-12-aw, row.Y+11, addr, kit.Small, kit.Plain, slate.Dim)
+		if ringed {
+			k.Ring(row)
+		}
+		if used {
+			u.selectRecent(g.Addr)
+			ff.addr.Text, ff.joinPass.Text, ff.name.Text = u.addr.text, u.joinPass.text, g.Name
+		}
+	}
 }
 
-// drawHosting draws the game this launcher hosts: the address friends
-// join at, the password, PLAY and STOP HOSTING.
+// closeGrown goes back to the games.
+func (u *ui) closeGrown() {
+	u.ff.grown = false
+	u.say("", false)
+}
+
+// drawHost draws the card that hosts a game.
+func (u *ui) drawHost(r kit.Rect, s status) {
+	k := u.kit
+	ff := &u.ff
+	k.Card(r)
+	x, w := r.X+22, r.W-44
+	u.caps(x, r.Y+20, "YOUR OWN GAME")
+	k.Label(x, r.Y+44, "Host a game", kit.Dialog, kit.Strong, slate.Text)
+	say := "Your family can visit " + u.named(u.world) + ". Keep this computer on while they play."
+	if s.stage == ready && s.server == "" {
+		say = "This version cannot host on this kind of computer."
+	}
+	y := r.Y + 82
+	y += k.Lines(x, y, w, say, kit.Body, kit.Plain, slate.Dim) + 14
+	can := u.canPlay(s) && s.server != "" && u.srv == nil
+	button := kit.Rect{X: x, Y: r.Y + r.H - 22 - 58, W: w, H: 58}
+	// The world that is hosted, where the window is high enough.
+	if room := button.Y - 14 - (y + 100); room >= 90 {
+		k.Picture(kit.Rect{X: x, Y: button.Y - 14 - room, W: w, H: room}, u.worldTexture(u.world))
+	}
+	entered := false
+	if ff.hostPassOpen || u.hostPass.text != "" {
+		ff.hostPassOpen = true
+		entered = k.Field(kit.Rect{X: x, Y: y + 18, W: w, H: kit.FieldHeight}, &ff.hostPass)
+		k.Label(x, y+18+kit.FieldHeight+8, "Family types it to join.", kit.Small, kit.Plain, slate.Dim)
+	} else if s.server != "" && u.link(x, y, "Add a password ›") {
+		ff.hostPassOpen = true
+		ff.hostPass.Focus()
+	}
+	// With no game to join, hosting is what this page is for.
+	kind := kit.Quiet
+	if len(u.recent) == 0 && !ff.grown {
+		kind = kit.Primary
+	}
+	if u.srv != nil {
+		if u.bigButton(button, "SHOW YOUR GAME", kind, true) {
+			u.say("", false)
+			u.at = atHosting
+		}
+	} else if u.bigButton(button, "HOST A GAME", kind, can) || (entered && can) {
+		u.syncOut()
+		u.host(u.hostPass.text)
+	}
+}
+
+// shortAddress gives an address as it is easiest to type: with no port if
+// it is the usual one, which a game adds by itself.
+func shortAddress(addr string) string {
+	h, port, err := net.SplitHostPort(addr)
+	if err != nil || port != strconv.Itoa(host.DefaultPort) || net.ParseIP(h).To4() == nil {
+		return addr
+	}
+	return h
+}
+
+// drawHosting draws the game this launcher hosts: how the family joins,
+// PLAY and STOP HOSTING.
 func (u *ui) drawHosting(s status, enter bool) {
 	k := u.kit
 	x, w := u.content()
@@ -209,68 +325,79 @@ func (u *ui) drawHosting(s status, enter bool) {
 		listening, addrs = u.info.state()
 	}
 	world := u.named(u.world)
+	name, _ := u.player()
 	if !listening {
 		u.pageHead(x, w, "Starting your game…", "A new world takes a few seconds to make.")
 	} else {
-		u.pageHead(x, w, "Your game is open", "Friends on your network can join "+world+".")
+		u.pageHead(x, w, "Your game is open!", "Your family can join now.")
 	}
-	card := kit.Rect{X: x, Y: friendsTop, W: w, H: 388}
-	k.Box(card, slate.Panel, slate.Edge, kit.BorderWidth)
-	cx := card.X + 24
+	card := kit.Rect{X: x, Y: bodyTop, W: w, H: min(k.H()-bodyTop-pageFoot, 460)}
+	k.Card(card)
+	cx, cw := card.X+26, card.W-52
 	y := card.Y + 24
-	dot, state := slate.Dim, "Your server is starting"
+	dot, state := slate.Dim, "Getting ready…"
 	if listening {
-		dot, state = kit.Good, "Your server is running"
+		dot, state = kit.Good, "Open"
 	}
 	sc := k.Scale()
-	rl.DrawCircleV(rl.NewVector2((cx+6)*sc, (y+9)*sc), 6*sc, rl.Color(dot))
-	k.Label(cx+22, y, state, kit.Body, kit.Strong, dot)
-	y += 44
-	k.Label(cx, y, "FRIENDS JOIN AT", kit.Small, kit.Strong, slate.Gold)
+	k.Label(cx, y, u.clip(name+"'s game • "+world, cw-140, kit.Dialog, kit.Strong), kit.Dialog, kit.Strong, slate.Text)
+	sw := k.Measure(state, kit.Body, kit.Strong)
+	rl.DrawCircleV(rl.NewVector2((cx+cw-sw-14)*sc, (y+13)*sc), 5*sc, dot)
+	k.Label(cx+cw-sw, y+5, state, kit.Body, kit.Strong, dot)
+	y += 46
+	k.Rule(cx, y, cw)
+	y += 18
+	u.caps(cx, y, "HOW TO JOIN")
 	y += 24
+	for i, step := range []string{
+		"On the other computer, press Friends.",
+		"Ask a grown-up to press \"Grown-ups: type an address\".",
+		"Type this, then press JOIN:",
+	} {
+		k.Label(cx, y, strconv.Itoa(i+1), kit.Body, kit.Strong, slate.Gold)
+		k.Label(cx+22, y, u.clip(step, cw-22, kit.Body, kit.Plain), kit.Body, kit.Plain, slate.Text)
+		y += 24
+	}
+	y += 8
 	if len(addrs) == 0 {
 		addrs = []string{local()}
 	}
-	box := kit.Rect{X: cx, Y: y, W: min(496, card.W-48-160-16), H: 72}
+	shown := shortAddress(addrs[0])
+	box := kit.Rect{X: cx, Y: y, W: min(cw-154, 460), H: 66}
 	k.Box(box, slate.Well, slate.Edge, kit.BorderWidth)
-	k.Label(box.X+24, box.Y+(72-34)/2-2, addrs[0], kit.Size(34), kit.Strong, slate.Gold)
-	if k.Button(kit.Rect{X: box.X + box.W + 16, Y: y, W: 160, H: 72}, "COPY", kit.Quiet, listening) {
-		rl.SetClipboardText(addrs[0])
-		u.say("The address is copied. Send it to your friends.", false)
+	size := kit.Size(38)
+	for size > kit.Body && k.Measure(shown, size, kit.Strong) > box.W-40 {
+		size--
 	}
-	y += 84
-	help := "Tell them this address. They type it under Friends, Join a friend."
-	if len(addrs) > 1 {
-		help += " On another network of this computer: "
-		for i, a := range addrs[1:] {
-			if i > 0 {
-				help += ", "
-			}
-			help += a
-		}
-		help += "."
+	k.LabelIn(box, shown, size, kit.Strong, slate.Gold)
+	if k.Button(kit.Rect{X: box.X + box.W + 14, Y: y, W: 140, H: 66}, "COPY", kit.Quiet, listening) {
+		rl.SetClipboardText(shown)
+		u.say("Copied. Send it to your family.", false)
 	}
-	y += k.Lines(cx, y, card.W-48, help, kit.Body, kit.Plain, slate.Dim) + 16
-	k.Rule(cx, y, card.W-48)
-	y += 20
-	k.Label(cx, y, "PASSWORD", kit.Small, kit.Strong, slate.Gold)
-	pass := "None. Anyone who can reach this computer can join."
+	y += 78
+	pass := "There is no password."
 	if u.hostPass.text != "" {
-		pass = "Set. Friends type it under Friends, Join a friend, Password."
+		pass = "They need the password too."
 	}
-	k.Label(cx, y+24, pass, kit.Body, kit.Plain, slate.Dim)
-	// A running server cannot change its password (design answer C on #92).
-	k.Label(cx, y+50, "To change the password, stop hosting first.", kit.Small, kit.Plain, slate.Dim)
+	if len(addrs) > 1 {
+		var more []string
+		for _, a := range addrs[1:] {
+			more = append(more, shortAddress(a))
+		}
+		pass += " If that address does not work, try " + strings.Join(more, " or ") + "."
+	}
+	k.Label(cx, y, u.clip(pass, cw, kit.PillText, kit.Plain), kit.PillText, kit.Plain, slate.Dim)
+
 	y = card.Y + card.H - 24 - 56
 	if u.ff.stopAsk {
 		// STAY is the default (design answer D on #92): it comes first, and
 		// Enter stays.
-		k.Label(cx, y-34, "Stop hosting? Anyone playing is sent back, and the world is saved.", kit.Body, kit.Strong, slate.Text)
-		if k.Button(kit.Rect{X: cx, Y: y, W: 160, H: 56}, "STAY", kit.Primary, true) || (enter && !k.Keys()) {
+		k.Label(cx, y-28, "Stop hosting? Everyone goes home, and the world is saved.", kit.Body, kit.Strong, slate.Text)
+		if u.bigButton(kit.Rect{X: cx, Y: y, W: 200, H: 56}, "STAY", kit.Primary, true) || (enter && !k.Keys()) {
 			u.ff.stopAsk = false
 			return
 		}
-		if k.Button(kit.Rect{X: cx + 176, Y: y, W: 220, H: 56}, "YES, STOP HOSTING", kit.Destructive, true) {
+		if k.Button(kit.Rect{X: cx + 214, Y: y, W: 220, H: 56}, "YES, STOP HOSTING", kit.Destructive, true) {
 			u.ff.stopAsk = false
 			u.saving()
 			u.stopServer()
@@ -278,13 +405,11 @@ func (u *ui) drawHosting(s status, enter bool) {
 		}
 		return
 	}
-	_, named := u.player()
-	can := listening && s.stage == ready && u.game == nil && !u.waiting && named
-	if k.BigButton(kit.Rect{X: cx, Y: y, W: 256, H: 56}, "PLAY", kit.IconPlay, can) || (enter && can && !k.Keys()) {
+	can := listening && u.canPlay(s)
+	if u.bigButton(kit.Rect{X: cx, Y: y, W: 240, H: 56}, "PLAY", kit.Primary, can) || (enter && can && !k.Keys()) {
 		u.play(local(), u.hostPass.text)
 	}
-	if k.Button(kit.Rect{X: cx + 272, Y: y, W: 224, H: 56}, "STOP HOSTING", kit.Destructive, u.srv != nil && u.game == nil) {
+	if k.Button(kit.Rect{X: cx + 254, Y: y, W: 200, H: 56}, "STOP HOSTING", kit.Quiet, u.srv != nil && u.game == nil) {
 		u.ff.stopAsk = true
 	}
-	k.Label(x, card.Y+card.H+20, "Closing this window saves the world and stops hosting.", kit.Small, kit.Plain, slate.Dim)
 }

@@ -101,7 +101,7 @@ func TestSettings(t *testing.T) {
 	if got := loadSettings(dir); !reflect.DeepEqual(got, settings{}) {
 		t.Errorf("with no file: %+v", got)
 	}
-	want := settings{Name: "Ann", Join: "192.168.1.20", Recent: []recent{{"192.168.1.20", 1765800000}, {"play.example.org:27500", 1765000000}}}
+	want := settings{Name: "Ann", Join: "192.168.1.20", Recent: []recent{{Addr: "192.168.1.20", At: 1765800000}, {Addr: "play.example.org:27500", At: 1765000000}}}
 	if err := want.save(dir); err != nil {
 		t.Fatal(err)
 	}
@@ -485,7 +485,7 @@ func TestServersJoinedBefore(t *testing.T) {
 		list = addRecent(list, a, now.Add(time.Duration(i)*time.Minute))
 	}
 	// The latest first, each server once, with the address as last typed.
-	want := []recent{{"PLAY.example.org", now.Unix() + 180}, {"10.0.0.2", now.Unix() + 120}, {"10.0.0.1", now.Unix()}}
+	want := []recent{{Addr: "PLAY.example.org", At: now.Unix() + 180}, {Addr: "10.0.0.2", At: now.Unix() + 120}, {Addr: "10.0.0.1", At: now.Unix()}}
 	if !reflect.DeepEqual(list, want) {
 		t.Errorf("the list is %+v", list)
 	}
@@ -506,7 +506,7 @@ func TestServersJoinedBefore(t *testing.T) {
 	}
 	many = append([]recent{{Addr: "  "}, {Addr: strings.Repeat("a", 500) + "\x07"}, {Addr: "H0", At: 9}}, many...)
 	got := tidy(many)
-	if len(got) != recentKept || len(got[0].Addr) != addrMax || got[1] != (recent{"H0", 9}) || got[2] != (recent{"h1", 1}) {
+	if len(got) != recentKept || len(got[0].Addr) != addrMax || got[1] != (recent{Addr: "H0", At: 9}) || got[2] != (recent{Addr: "h1", At: 1}) {
 		t.Errorf("a list changed by hand became %+v", got)
 	}
 	if tidy(nil) != nil {
