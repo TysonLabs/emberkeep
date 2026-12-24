@@ -110,6 +110,17 @@ func (s *Server) lanternIn(p *player, r *run) *lantern {
 	if r == nil && p.in != proto.Land {
 		return nil
 	}
+	// A party of two becomes no party when one keeper drops out. Its party
+	// object still has the keeper who remains, and its lantern must remain
+	// theirs: a new solo lantern would lose the light and the call they made
+	// together.
+	if r == nil && p.party == nil {
+		for _, l := range s.lanterns {
+			if l.r == nil && l.scene == nil && l.pt != nil && len(l.pt.members) == 1 && l.pt.members[0] == p {
+				return l
+			}
+		}
+	}
 	for _, l := range s.lanterns {
 		if r != nil && l.r == r || r == nil && l.r == nil && l.scene == nil && (l.pt != nil && l.pt == p.party || l.pt == nil && p.party == nil && l.solo == p) {
 			return l

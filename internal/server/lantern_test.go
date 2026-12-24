@@ -583,3 +583,31 @@ func TestHeComesInTheKeepsWards(t *testing.T) {
 		t.Error("Cy's key does not bring him once he is free")
 	}
 }
+
+// A Keep party of two becomes two solo keepers when one drops out. The
+// keeper who remains still has the party's lantern and may use its call.
+func TestTheKeepLanternSurvivesAPartyDropout(t *testing.T) {
+	t.Parallel()
+	s := wardServer(t, 2)
+	ann, bo := join(t, s, "Ann"), join(t, s, "Bo")
+	s.Handle(ann.who, proto.PartyAct{Act: proto.PartyInvite, Who: bo.who})
+	s.Handle(bo.who, proto.PartyAct{Act: proto.PartyJoin, Who: ann.who})
+	kw := wardNamed(t, s, "Garden Ward")
+	spot := wardSpot(t, s, kw, true, 3, 40, 15)
+	stepTo(s, ann, spot)
+	stepTo(s, bo, spot)
+	pass(s, sparCue+0.1)
+	a := s.at(ann.who)
+	l := s.lanternOf(a)
+	l.full = 1
+
+	s.Leave(bo.who)
+	if got := s.lanternOf(a); got != l || got.full != 1 {
+		t.Fatalf("the remaining keeper has lantern %+v, want the full party lantern %+v", got, l)
+	}
+	holdKeys(s, a)
+	pass(s, keyHold+0.1)
+	if l.giant == nil {
+		t.Error("the surviving lantern could not call the Old Keeper")
+	}
+}

@@ -96,7 +96,7 @@ func (s *Server) tickLessons() {
 			if want := lessonFull(v.q, v.i); want > l.full {
 				s.lessonLantern(p, want-l.full)
 			}
-			if v.i == v.q.Calls() && l.giant != nil && l.giant.said.Phase < proto.OldKeeperLeaves {
+			if v.i == v.q.Calls() && s.giantHere(c) != nil {
 				s.lessonDone(p, v) // a friend called him before they came
 			}
 			if v.i > v.q.Calls() && stepWho(v.s) == oldKeeper {
