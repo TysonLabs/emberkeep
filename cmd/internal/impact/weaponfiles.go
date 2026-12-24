@@ -66,6 +66,14 @@ func init() {
 		panic(err) // the files are built in
 	}
 	Files = append(Files, files...)
+	// The others are in use already: settings.go's init comes before this.
+	for _, f := range files {
+		use, err := f.BuiltIn()
+		if err != nil {
+			panic("emberkeep: a weapon's built-in effects: " + err.Error())
+		}
+		use()
+	}
 }
 
 // weaponFiles gives the weapons' files there are, in name order.

@@ -589,6 +589,7 @@ thing it does:
 | `roll` | What was left rolls down its strip and `past_blocks` on | Yes |
 | `ward_waits` | A ward given on it runs only from when its keeper leaves it, or it ends | No |
 | `wider` with `within_s` | A dash so soon after the first is so many times as wide | The first leaves nothing |
+| `longer` | A dash that starts on it, or reaches it, goes so many times as far (1.1 to 2, 16 blocks at the most) | No, and both are free to mix again |
 
 The reader refuses a file in which a mix does two things, heals with a
 skill that harms or the other way round (rule 9), adds more than a quarter,

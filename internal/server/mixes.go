@@ -107,7 +107,7 @@ func (s *Server) mixable(m *combat.Mix, k castKey, g *spot, at float64) bool {
 		!g.by.here || g.by.in != g.in || g.skill.Spot.Friendly() != (m.Mend > 0 || m.WardWaits) || k == g.cast() {
 		return false
 	}
-	if m.Burn != nil {
+	if m.Burn != nil || m.Longer > 0 {
 		return true
 	}
 	c := s.mixCastOf(k)
@@ -156,7 +156,7 @@ func (s *Server) mixed(m *combat.Mix, k castKey, g *spot, pos [3]float64, at flo
 	with := k.by
 	if g != nil {
 		with = g.by
-		if m.Burn == nil {
+		if m.Burn == nil && m.Longer == 0 {
 			c.spot, g.mixed = g, k
 		}
 	}

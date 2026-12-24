@@ -232,7 +232,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, g.blow, g.strikes)
 	g.blowYaw = g.aimBlow()
-	s = g.placeMove(s) // #469
+	s = g.slideMove(g.placeMove(s)) // #469, The Long Slide
 	g.blowShape, g.stepAt = s.Shape(), at
 	g.blowHit = s.Act.HitTime()
 	clip := s.Act
