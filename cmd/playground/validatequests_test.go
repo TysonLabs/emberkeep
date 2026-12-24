@@ -61,3 +61,23 @@ func TestTheQuestsAreChecked(t *testing.T) {
 		t.Errorf("a set piece with no file: %q", v.problems)
 	}
 }
+
+// The looks of the quests' things are read, and a piece that is nowhere is a
+// problem.
+func TestValidateReadsTheLooksOfThings(t *testing.T) {
+	dir := t.TempDir()
+	to := filepath.Join(dir, "questprops")
+	if err := os.MkdirAll(to, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for piece, want := range map[string]int{"lesson_twig": 0, "no_such_piece": 1} {
+		text := `{"$schema_version": 1, "models": {"twig": {"here": [{"piece": "` + piece + `"}]}}}`
+		if err := os.WriteFile(filepath.Join(to, "x.json"), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		v := validate(dir)
+		if len(v.problems) != want || len(v.unchecked) != 0 {
+			t.Errorf("%s: problems %q, unchecked %q", piece, v.problems, v.unchecked)
+		}
+	}
+}

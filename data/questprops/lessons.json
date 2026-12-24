@@ -35,6 +35,7 @@
       ]
     },
     "lesson_fire_camp": {
+      "scenery": true,
       "here": [
         {"piece": "lesson_fire_small", "until": "last"},
         {"piece": "lesson_fire_tiny", "from": "last"},
@@ -163,6 +164,7 @@
       ]
     },
     "lesson_hat_yard": {
+      "scenery": true,
       "here": [
         {"piece": "lesson_fence", "at": [0, 0, 128]},
         {"piece": "lesson_scarecrow", "at": [40, 0, 48], "turn": 2, "until": "tap"},
@@ -255,6 +257,7 @@
       ]
     },
     "lesson_kitchen": {
+      "scenery": true,
       "here": [
         {"piece": "lesson_recipe_card", "at": [-96, 0, -64], "turn": 2},
         {"piece": "lesson_pot_small", "at": [-96, 0, 48], "turn": 2, "until": "pots"},
@@ -320,6 +323,7 @@
       ]
     },
     "lesson_sick_room": {
+      "scenery": true,
       "here": [
         {"piece": "lesson_card_get_well", "at": [-26, 0, -22], "turn": 2},
         {"piece": "lesson_sign_waiting", "at": [132, 0, 112], "turn": 1},
@@ -369,6 +373,7 @@
       ]
     },
     "lesson_bramble": {
+      "scenery": true,
       "here": [
         {"piece": "lesson_bramble_tangle_a", "at": [-76, 0, 20], "until": "large"},
         {"piece": "lesson_bramble_tangle_a", "at": [-92, 0, 20], "from": "large"},

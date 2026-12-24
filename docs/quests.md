@@ -147,7 +147,8 @@ shows as a floating picture.
 - A piece's front faces south. A keeper who enters `lesson_ground` looks
   north to south (+z), so `turn` 2 shows them the front, and +x is on their left.
 - Stand a piece on the ground. Sunk into it, it gets no light and is black.
-- A prop that no step uses is scenery. The checker says so once, as advice.
+- A prop that no step uses only stands there. Its model has `"scenery": true`,
+  or the checker asks whether a step forgot it.
 
 A step's `icon` is a picture `art/quest/<icon>_48.png`
 ([the icons](quests/early-props.md)); without one a plain shape is drawn.

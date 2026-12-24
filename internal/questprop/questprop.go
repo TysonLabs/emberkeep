@@ -45,6 +45,9 @@ type Part struct {
 type Model struct {
 	Here []Part `json:"here"`
 	Done []Part `json:"done"`
+	// Scenery says that it only stands there: no step asks for it, and the
+	// checker of quests does not wonder at that.
+	Scenery bool `json:"scenery,omitempty"`
 }
 
 // Models are the models, by their names.

@@ -336,3 +336,20 @@ func TestTheMapSaysOneOf(t *testing.T) {
 		t.Error("the map does not name the quests of needs.any")
 	}
 }
+
+// A thing whose model is scenery is not wondered at (#467); the game's own
+// quests give no advice at all.
+func TestSceneryIsNoAdvice(t *testing.T) {
+	t.Parallel()
+	known, err := Game()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range Check(quest.Built(), known) {
+		t.Errorf("%s", f)
+	}
+	known.Scenery = nil
+	if n := len(Check(quest.Built(), known)); n != 5 {
+		t.Errorf("with no scenery there are %d things to say, want 5: one for each lesson", n)
+	}
+}

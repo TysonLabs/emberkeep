@@ -1,12 +1,17 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"io/fs"
+	"slices"
 
+	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/questcheck"
+	"github.com/TysonLabs/emberkeep/internal/questprop"
 )
 
 // quests checks the quests and their cast (#461, #465, docs/quests.md):
@@ -33,5 +38,25 @@ func (v *validation) quests(files fs.FS, tier *dungeon.Tier) []error {
 			errs = append(errs, fmt.Errorf("%s", f))
 		}
 	}
+	return errs
+}
+
+// questProps checks how the things of the quests look (#467, docs/quests.md):
+// that each piece is the folder's, or the game's.
+func (v *validation) questProps(files fs.FS) []error {
+	models, err := questprop.Load(files)
+	if err != nil {
+		return []error{err}
+	}
+	var errs []error
+	for id, m := range models {
+		for _, p := range slices.Concat(m.Here, m.Done) {
+			name := detail.PiecesDir + "/" + p.Piece + ".json"
+			if _, err := fs.Stat(data.Pieces, name); err != nil && !v.has(name) {
+				errs = append(errs, fmt.Errorf("%s: %s: there is no piece %q", questprop.Dir, id, p.Piece))
+			}
+		}
+	}
+	slices.SortFunc(errs, func(a, b error) int { return cmp.Compare(a.Error(), b.Error()) })
 	return errs
 }
