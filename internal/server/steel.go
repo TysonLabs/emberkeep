@@ -143,12 +143,7 @@ func (s *Server) leapt(p *player, b blow) {
 	if m.Trap == nil {
 		return
 	}
-	s.lastID++
-	t := &trap{in: p.in, by: p, def: m.Trap}
-	t.said = proto.Laid{ID: s.lastID, Who: p.number, What: proto.LaidTrap, Type: b.family, Skill: b.n, Twist: twistLook(b.skill), Pos: b.from, Yaw: b.yaw,
-		Size: parcel, Count: 1, From: b.lands, Until: b.lands + m.Trap.Seconds}
-	s.parts.traps = append(s.parts.traps, t)
-	s.tellIn(t.in, nil, t.said)
+	s.parcelAt(p, p.in, b.skill, b.family, b.n, m.Trap, b.from, b.yaw, b.lands)
 }
 
 // readyDraw gives how long a shot was drawn, in milliseconds: to the full
@@ -178,8 +173,12 @@ func (s *Server) springTrap(t *trap) bool {
 	if first == nil {
 		return true
 	}
-	s.pin(first, s.now+t.def.Pin)
 	s.tellIn(t.in, nil, proto.LaidGone{ID: t.said.ID, By: t.by.number, At: s.now})
+	if t.def.Harm > 0 {
+		s.burstParcel(t, first) // #469
+	} else {
+		s.pin(first, s.now+t.def.Pin)
+	}
 	return false
 }
 

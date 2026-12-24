@@ -106,6 +106,10 @@ func (s *Server) afterShot(f *shot) bool {
 		s.leaveTrail(f, when) // #481: Light Path
 	}
 	switch {
+	case sh.Trap != nil:
+		ground := [3]float64{f.pos[0], f.pos[1] - shotRise, f.pos[2]}
+		s.parcelAt(f.by, f.in, f.skill, f.family, f.n, sh.Trap, ground, math.Atan2(f.dir[2], f.dir[0]), when) // #469
+		return false
 	case sh.Bounces > 0:
 		return s.bounce(f, when) // #481: Ricochet
 	case sh.Hops != nil && f.on != nil:

@@ -27,7 +27,10 @@ type parts struct {
 	flights []*shot    // shots that start while the shots fly: a hop, a way home
 	shown   []*shown   // the Spots the games were told of (parts_told.go)
 	ember   emberParts // the Fire Staff's and the Ember Censer's Twists (parts_ember.go, #482)
-	at      float64    // the time the thrown shots of enemies were followed to
+	tags    []*tag     // weaponshapes.go (#469)
+	pickups []*pickup
+	own     []any   // what each weapon's own part keeps (ownparts.go)
+	at      float64 // the time the thrown shots of enemies were followed to
 }
 
 // keeperParts is what the shared parts keep of a keeper.
@@ -43,11 +46,13 @@ type keeperParts struct {
 	didLast           string // the mix that a skill they did at didAt is the first half of (#484)
 	didAt             float64
 	ward              kept    // what their ward does at its end (#482)
+	pressed           pressed // the first press of a skill that has a second (#469)
 	readyUntil        float64 // the next drawn shot is at its full draw until then (#481)
 }
 
 // thingParts is what the shared parts keep of a creature.
 type thingParts struct {
+	stopUntil                  float64 // it stands still until then (#469)
 	airFrom, airUntil, airHigh float64 // a toss: from when, until when, how high
 	wanderUntil                float64
 	// It is drowsy, at drowsy of its speed, until sleepFrom, and sleeps
@@ -80,6 +85,7 @@ type sweep struct {
 	start       float64
 	front, far  float64 // how far its front is, and how far it goes
 	hit         map[*thing]bool
+	skill       *combat.Skill         // whose touches it leaves (#469), or nil
 	also        func(*thing, float64) // what a mix does to each it hits and does not beat (#484), or nil
 }
 
@@ -110,7 +116,8 @@ func (s *Server) tickParts() {
 		d.do()
 	}
 	ps.waves = keepIf(ps.waves, s.moveWave)
-	s.tickEmber() // #482
+	s.tickEmber()  // #482
+	s.tickShapes() // #469
 	ps.marks = keepIf(ps.marks, func(m *mark) bool {
 		stays := s.holdMark(m)
 		if !stays {
@@ -164,7 +171,8 @@ func (s *Server) dropParts(p *player) {
 		return t.by != p
 	})
 	s.fallen(p)
-	s.dropEmber(p) // #482
+	s.dropEmber(p)  // #482
+	s.dropShapes(p) // #469
 	for _, w := range ps.shown {
 		if w.by == p {
 			s.endShown(w.spot.ID, s.now)
@@ -178,7 +186,9 @@ func (s *Server) hitPart(p *player, b blow) bool {
 	k := b.skill
 	switch {
 	case k.Wave != nil:
-		s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands)
+		if v := s.sendWave(p, b.family, b.n, twistLook(b.skill), k.Wave, k.Harm, proto.CauseBlow, k.Knock, k.Toss, p.pos, b.yaw, b.lands); v != nil {
+			v.skill = k
+		}
 	case k.Parry != nil:
 		s.startParry(p, b)
 	case k.Raise != nil:
@@ -195,8 +205,9 @@ func (s *Server) hitPart(p *player, b blow) bool {
 
 // startParry puts a parry up, and shows it as a fan that turns with its
 // user, or as a circle when it is all round.
-func (s *Server) startParry(p *player, b blow) {
-	def := b.skill.Parry
+func (s *Server) startParry(p *player, b blow) { s.putParry(p, b, b.skill.Parry) }
+
+func (s *Server) putParry(p *player, b blow, def *combat.Parry) {
 	y := &parry{in: p.in, by: p, def: def, family: b.family, n: b.n, from: b.lands, until: b.lands + def.Seconds}
 	area := combat.Area{Form: combat.Sector, At: p.pos, Radius: def.Radius, Arc: def.Arc, Facing: p.yaw}
 	if def.Arc >= 2*math.Pi-1e-6 {
@@ -320,7 +331,7 @@ func (s *Server) endSpot(g *spot) {
 // strip goes no farther than the first solid block on its middle line.
 // The whole ground it will pass is told at its start, as a Spot with
 // Patch and Thick.
-func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) {
+func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wave, harm, cause int, knock, toss float64, at [3]float64, yaw, when float64) *sweep {
 	v := &sweep{in: p.in, by: p, w: w, harm: harm, cause: cause, knock: knock, toss: toss, at: at, yaw: yaw, start: when, front: w.From, far: w.Far(), hit: map[*thing]bool{}}
 	area := combat.Area{Form: combat.Ring, At: at, Inner: w.From, Radius: w.To}
 	if !w.Ring() {
@@ -332,12 +343,13 @@ func (s *Server) sendWave(p *player, f progress.Type, n, look int, w *combat.Wav
 		area = combat.Area{Form: combat.Strip, At: at, Length: v.far, Width: w.Width, Facing: yaw}
 	}
 	if v.far-v.front < 0.1 {
-		return // a wall right in front of it
+		return nil // a wall right in front of it
 	}
 	e := areaSpot(p, f, n, look, area, when, when+(v.far-v.front)/w.Speed)
 	e.Thick = w.Thick
 	s.tellSpot(p.in, p, e)
 	s.parts.waves = append(s.parts.waves, v)
+	return v
 }
 
 // moveWave moves a wave on to now, hits each enemy it passes once, and
@@ -364,6 +376,9 @@ func (s *Server) moveWave(v *sweep) bool {
 		}
 		if v.toss > 0 {
 			s.toss(t, v.toss, s.now)
+		}
+		if v.skill != nil {
+			s.touches(v.by, t, v.skill, s.now)
 		}
 		if v.also != nil {
 			v.also(t, s.now)

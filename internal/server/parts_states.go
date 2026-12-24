@@ -110,6 +110,7 @@ func (s *Server) moved(p *player, t *thing, k *combat.Skill, at float64) {
 	if k.Toss > 0 {
 		s.toss(t, k.Toss, at)
 	}
+	s.touches(p, t, k, at) // #469
 }
 
 // spotStates gives the states of a spot's tick: haste and hiding to the
@@ -257,8 +258,9 @@ func (s *Server) muddled(t *thing) bool {
 	}
 	s.touched(t)
 	air := k.airUntil > 0
+	stands := s.now < k.stopUntil // #469
 	sleeps, wanders := t.asleep(s.now), s.now < k.wanderUntil
-	if !air && !sleeps && !wanders && !k.rides {
+	if !air && !stands && !sleeps && !wanders && !k.rides {
 		return false
 	}
 	s.interrupt(t, s.now)
@@ -273,7 +275,7 @@ func (s *Server) muddled(t *thing) bool {
 		if s.now >= k.airUntil {
 			k.airFrom, k.airUntil, k.airHigh = 0, 0, 0 // told on the ground
 		}
-	case sleeps, k.rides:
+	case stands, sleeps, k.rides:
 	case b.attack == nil:
 		s.wander(t)
 	}

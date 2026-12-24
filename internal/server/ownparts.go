@@ -1,0 +1,117 @@
+package server
+
+import (
+	"maps"
+	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+)
+
+// What the server does for a part of a skill that only one weapon has
+// (combat.OwnPart, docs/weapons.md). It is in a file named after the
+// weapon, weapon_ID.go, which puts it on the list by itself:
+//
+//	var _ = doesOwn("spring_boot", ownHooks{Hit: (*Server).springBoot})
+//
+// The server calls the hooks below; no switch, no field of Server and no
+// other weapon's file changes. What a part keeps is its own type, had with
+// keeps.
+
+// ownHooks are what the server calls for one part. Leave out what the part
+// does not need.
+type ownHooks struct {
+	// Hit is the hit moment of a blow whose skill has the part. true says
+	// that this is all the blow does; false lets its shot, its spot, its
+	// circle or its blow happen as well, after it.
+	Hit func(s *Server, p *player, b blow) bool
+	// Touch is for each creature a hit of the skill reached and did not
+	// beat: with its blow, its shot, its circle, its spot or its wave.
+	Touch func(s *Server, p *player, t *thing, k *combat.Skill, at float64)
+	// LetGo is a held skill's end (combat.Held): the button was let go, or
+	// its time is over.
+	LetGo func(s *Server, p *player, b blow)
+	// Struck gives what is left of a creature's hit on a keeper, before
+	// their ward. It is called for every keeper, whatever they hold.
+	Struck func(s *Server, p *player, by *thing, harm int, at float64) int
+	// Tick is called each Tick, after the shared parts and before the
+	// creatures.
+	Tick func(s *Server)
+	// Drop is a keeper who fell or left: what the part keeps of them goes.
+	Drop func(s *Server, p *player)
+}
+
+// ownHooked holds the hooks of each part, by name.
+var ownHooked = map[string]ownHooks{}
+
+// doesOwn puts a part's hooks on the list. Call it once for a part, from a
+// package variable of the weapon's file. A test holds the list to combat's.
+func doesOwn(name string, h ownHooks) bool {
+	if _, twice := ownHooked[name]; twice {
+		panic("server: own part " + name + " is there twice")
+	}
+	ownHooked[name] = h
+	return true
+}
+
+// ownOrder gives the parts in the order the server calls them: by name, so
+// that a fight goes the same way every time.
+func ownOrder() []string { return slices.Sorted(maps.Keys(ownHooked)) }
+
+// keeps gives what a part keeps on a server, a new T the first time. Two
+// parts keep different types, or one shares its type with another. None of
+// it is saved. Key what is a keeper's or a creature's by its pointer, and
+// let it go in Drop, or when the creature is gone (Server.has).
+func keeps[T any](s *Server) *T {
+	for _, v := range s.parts.own {
+		if t, ok := v.(*T); ok {
+			return t
+		}
+	}
+	t := new(T)
+	s.parts.own = append(s.parts.own, t)
+	return t
+}
+
+// ownHit does the hit of a skill's own parts, and says whether one of them
+// is all the blow does.
+func (s *Server) ownHit(p *player, b blow) (all bool) {
+	for _, name := range b.skill.OwnNames() {
+		if h := ownHooked[name].Hit; h != nil && h(s, p, b) {
+			all = true
+		}
+	}
+	return all
+}
+
+func (s *Server) ownTouch(p *player, t *thing, k *combat.Skill, at float64) {
+	for _, name := range k.OwnNames() {
+		if h := ownHooked[name].Touch; h != nil {
+			h(s, p, t, k, at)
+		}
+	}
+}
+
+func (s *Server) ownStruck(p *player, by *thing, harm int, at float64) int {
+	for _, name := range ownOrder() {
+		if h := ownHooked[name].Struck; h != nil && harm > 0 {
+			harm = h(s, p, by, harm, at)
+		}
+	}
+	return harm
+}
+
+func (s *Server) ownTick() {
+	for _, name := range ownOrder() {
+		if h := ownHooked[name].Tick; h != nil {
+			h(s)
+		}
+	}
+}
+
+func (s *Server) ownDrop(p *player) {
+	for _, name := range ownOrder() {
+		if h := ownHooked[name].Drop; h != nil {
+			h(s, p)
+		}
+	}
+}

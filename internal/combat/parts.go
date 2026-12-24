@@ -186,11 +186,19 @@ type Raise struct {
 	Height  float64 `json:"height_blocks"`
 	Seconds float64 `json:"seconds"`
 	Shots   string  `json:"shots,omitempty"`
+	// Ring makes it a fence all round the body (#469): Radius to its
+	// middle, Depth deep, with no Range and no Ahead. Walks makes a wall
+	// go forward.
+	Ring  bool   `json:"ring,omitempty"`
+	Walks *Walks `json:"walks,omitempty"`
 }
 
 // Ground gives the ground a raised thing stands on, its middle at at, for
 // a blow that faces yaw.
 func (r *Raise) Ground(at [3]float64, yaw float64) Area {
+	if r.Ring {
+		return Area{Form: Ring, At: at, Inner: r.Radius - r.Depth/2, Radius: r.Radius + r.Depth/2}
+	}
 	if r.Radius > 0 {
 		return Area{Form: Circle, At: at, Radius: r.Radius}
 	}
@@ -243,6 +251,8 @@ func (s *Skill) Placed() float64 {
 		return s.Raise.Range
 	case s.Stars != nil:
 		return s.Stars.Range
+	case s.Move != nil && s.Move.To == ToAim:
+		return s.Move.Blocks
 	}
 	return 0
 }
@@ -305,6 +315,7 @@ func (c *Skill) scaled(harm, heal func(int) int) {
 		c.Parry = &p
 	}
 	c.emberScaled(harm, heal) // #482
+	c.laterScaled(harm, heal) // #469
 }
 
 // within gives an error for a number outside lo to hi (NaN too).
@@ -343,7 +354,7 @@ func (sf skillFile) parts(at string) error {
 		switch {
 		case len(own) > 1 || sf.Shot != nil || sf.Spot != nil || sf.Around != nil || sf.Guard != nil || sf.Move != nil || sf.Cast || sf.Draw != nil:
 			return fmt.Errorf("%s.%s: a skill is one of a shot, a spot, around, a guard, a move, a wave, a parry, a raise, stars or a recall, and only a shot or a spot is cast", at, name)
-		case (sf.Raise != nil || sf.Stars != nil) && sf.Self:
+		case (sf.Raise != nil && !sf.Raise.Ring || sf.Stars != nil) && sf.Self:
 			return fmt.Errorf("%s.%s: it is aimed: not self", at, name)
 		case sf.Recall != nil && !sf.Self:
 			return fmt.Errorf("%s.recall: it is used at once: give it \"self\": true", at)
@@ -359,10 +370,10 @@ func (sf skillFile) parts(at string) error {
 // bodies checks what a blow does to the bodies it reaches: a pull, a toss
 // and a haste, and a move's height.
 func (sf skillFile) bodies(at string) error {
-	blow := sf.Shot == nil && sf.Spot == nil && sf.Guard == nil && sf.Parry == nil && sf.Stars == nil && sf.Recall == nil && sf.Harm > 0
+	blow := sf.Shot == nil && (sf.Spot == nil || sf.Spot.FirstHarm > 0) && sf.Guard == nil && sf.Parry == nil && sf.Stars == nil && sf.Recall == nil && (sf.Harm > 0 || sf.Spot != nil)
 	if sf.set["pull_to_blocks"] {
 		switch {
-		case !blow || sf.Wave != nil || sf.Raise != nil:
+		case !blow || sf.Wave != nil || sf.Raise != nil || sf.Spot != nil:
 			return fmt.Errorf("%s: pull_to_blocks is for a blow or an around hit with harm", at)
 		case sf.Knock > 0:
 			return fmt.Errorf("%s: a skill pulls or pushes, not both", at)
@@ -373,7 +384,7 @@ func (sf skillFile) bodies(at string) error {
 	}
 	if sf.set["toss_blocks"] {
 		if !blow && sf.Raise == nil {
-			return fmt.Errorf("%s: toss_blocks is for a blow, an around hit, a wave or a raise", at)
+			return fmt.Errorf("%s: toss_blocks is for a blow, an around hit, a wave, a raise, or a spot with a first_harm", at)
 		}
 		if err := within(at, "toss_blocks", sf.Toss, 0.5, 5); err != nil {
 			return err
@@ -580,6 +591,23 @@ func (sf skillFile) lone(at string) error {
 	}
 	if r := sf.Raise; r != nil {
 		at := at + ".raise"
+		if r.Ring {
+			if r.Range != 0 || r.Ahead != 0 || r.Width != 0 || r.Walks != nil || !sf.Self {
+				return fmt.Errorf("%s: a ring stands round the body: a self skill with radius_blocks and depth_blocks, and no range_blocks, ahead_blocks, width_blocks or walks", at)
+			}
+			if r.Shots != PassAll && r.Shots != StopFoes && r.Shots != StopAll {
+				return fmt.Errorf("%s: shots %q is not %q or %q", at, r.Shots, StopFoes, StopAll)
+			}
+			return first(within(at, "radius_blocks", r.Radius, 1.5, 6), within(at, "depth_blocks", r.Depth, 0.5, 2), within(at, "height_blocks", r.Height, 0.5, 8), within(at, "seconds", r.Seconds, 0.5, 10))
+		}
+		if w := r.Walks; w != nil {
+			if !(r.Width > 0) {
+				return fmt.Errorf("%s.walks: it is for a wall, with width_blocks and depth_blocks", at)
+			}
+			if err := first(within(at+".walks", "blocks_s", w.Speed, 0.5, 12), within(at+".walks", "blocks", w.Blocks, 1, 16)); err != nil {
+				return err
+			}
+		}
 		if (r.Range > 0) == (r.Ahead > 0) {
 			return fmt.Errorf("%s: it has range_blocks (at the reticule) or ahead_blocks (before the body), one of them", at)
 		}

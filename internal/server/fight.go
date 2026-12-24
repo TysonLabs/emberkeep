@@ -86,6 +86,15 @@ type blow struct {
 	drawn  float64 // how far a drawn shot was drawn, 0 to 1 (#462)
 	turn   int     // how many times it has turned already (#481: Spinning Top)
 	first  float64 // when its first turn landed, once it has turned
+	let    bool    // its button was let go before its first hit (#469: combat.Held)
+}
+
+// far gives how far a blow reaches: a held fan grows (#469).
+func (b blow) far() float64 {
+	if f := b.skill.Fan; f != nil {
+		return f.Reach
+	}
+	return b.reach
 }
 
 // The target to practise on.
@@ -199,6 +208,11 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if !s.onBar(p, r.Skill) {
 		return // a skill not unlocked, or not on the bar (#371)
 	}
+	if r.Press > 0 {
+		if skill = s.secondPress(p, r.Skill, skill); skill == nil {
+			return
+		}
+	}
 	skill = combat.Stronger(skill, s.gearStats(p).Damage) // #323
 	skill = s.levelled(p, skill, w.Kind)                  // #367
 	r.Draw = s.readyDraw(p, skill, r.Draw)                // #481: Eagle Hop
@@ -212,6 +226,10 @@ func (s *Server) strike(p *player, r proto.Strike) {
 			return
 		}
 		b.point = point
+	}
+	b = p.goesTo(b) // #469
+	if a := skill.Again; a != nil {
+		p.parts.pressed = pressed{n: r.Skill, from: p.pos, until: b.lands + a.Within}
 	}
 	p.blows = append(p.blows, b)
 	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
@@ -259,7 +277,13 @@ func (s *Server) dropBlows(p *player) {
 	for _, b := range p.blows {
 		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
 	}
+	was := p.blows
 	p.blows = nil
+	for _, b := range was {
+		if b.skill.Held != nil && b.turn > 0 {
+			s.heldOver(p, b) // #469
+		}
+	}
 	// The same moments lower a raised shield; a keeper who went down
 	// loses their ward too (#371 S3).
 	s.lower(p)
@@ -293,6 +317,15 @@ func (s *Server) Tick(dt float64) {
 		for _, b := range p.blows {
 			if b.lands > s.now {
 				rest = append(rest, b)
+				continue
+			}
+			if b.skill.Held != nil {
+				s.hit(p, s.heldTurn(p, b))
+				if next, ok := b.holdsAgain(); ok {
+					rest = append(rest, next)
+				} else {
+					s.heldOver(p, b)
+				}
 				continue
 			}
 			s.hit(p, b)
@@ -329,6 +362,12 @@ func (s *Server) Tick(dt float64) {
 func (s *Server) hit(p *player, b blow) {
 	defer s.mixBlow(p, b) // what it goes through (#484)
 	s.questStrike(p, b)   // a quest's things that want a blow (#462)
+	if b.skill.SetsOff {
+		defer s.setOff(p, b.lands) // the marks it leaves too (#469)
+	}
+	if s.ownHit(p, b) {
+		return // a weapon's own part (#469)
+	}
 	if s.hitPart(p, b) {
 		return // one of the shared parts (#480)
 	}
@@ -339,6 +378,9 @@ func (s *Server) hit(p *player, b blow) {
 		return
 	case b.skill.Spot != nil:
 		s.place(p, b)
+		return
+	case b.skill.Skips != nil:
+		s.skip(p, b) // #469
 		return
 	case b.skill.Around > 0:
 		s.around(p, b)
@@ -356,7 +398,7 @@ func (s *Server) hit(p *player, b blow) {
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !combat.Lands(b.skill.Shape(), b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
+		if !combat.Lands(b.skill.Shape(), b.far(), p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {

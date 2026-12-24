@@ -81,6 +81,8 @@ type Shot struct {
 	// leaves a road under its flight (Light Path).
 	Bounces int    `json:"bounces,omitempty"`
 	Trail   *Trail `json:"trail,omitempty"`
+	// Trap is a parcel it is where it stops (#469).
+	Trap *Trap `json:"trap,omitempty"`
 }
 
 // Burn is harm taken again after a hit: Harm every Every seconds, Ticks
@@ -104,6 +106,7 @@ type Spot struct {
 	Range     float64     `json:"range_blocks,omitempty"`
 	Radius    float64     `json:"radius_blocks,omitempty"`
 	Strip     *StripShape `json:"strip,omitempty"`
+	Fan       *Fan        `json:"fan,omitempty"` // a sector from the body in place of the circle (#469)
 	AtSelf    bool        `json:"at_self,omitempty"`
 	FirstHarm int         `json:"first_harm,omitempty"`
 	Seconds   float64     `json:"seconds"`
@@ -188,6 +191,11 @@ type Move struct {
 	// draw at once, in seconds (Eagle Hop).
 	Trap  *Trap   `json:"trap,omitempty"`
 	Ready float64 `json:"ready_s,omitempty"`
+	// #469's (weaponshapes.go): To is where it goes, at the most Blocks far, when
+	// that is not simply forward: ToAim, a leap to the reticule, or ToHome.
+	// Width is how wide its strip is, for a clip with no width.
+	To    string  `json:"to,omitempty"`
+	Width float64 `json:"width_blocks,omitempty"`
 }
 
 // StripShape is a placed strip's size (#371): Length blocks from the body
@@ -250,6 +258,8 @@ type skillFile struct {
 	Size  *Size  `json:"size,omitempty"`
 	After *After `json:"after,omitempty"`
 	Edge  *Edge  `json:"edge,omitempty"`
+	// #469's (weaponshapes.go, own.go).
+	shapesFile
 
 	// set names the optional numbers the file wrote, at the skill
 	// ("taunt_s"), in its shot ("shot.count") or in its spot
@@ -297,8 +307,11 @@ type weaponFile struct {
 	Length float64 `json:"length_blocks"`
 	// Basic is the basic attack: every weapon's but the Sword & Shield's,
 	// which is in code.
-	Basic  *skillFile  `json:"basic,omitempty"`
-	Skills []skillFile `json:"skills"`
+	Basic *skillFile `json:"basic,omitempty"`
+	// Combo is the later blows of the basic attack (#469), each as what it
+	// changes of the basic.
+	Combo  []json.RawMessage `json:"combo,omitempty"`
+	Skills []skillFile       `json:"skills"`
 	// Twists are the two choices at each of progress's twist_levels, and
 	// Masteries those at its mastery_level (#477, twists.go).
 	Twists    [][2]twistFile `json:"twists,omitempty"`
@@ -421,6 +434,12 @@ func readWeapon(b []byte) (*Weapon, error) {
 			return nil, fmt.Errorf("%s.basic: a basic attack is not placed: no spot", at)
 		}
 		w.Basic = basic
+		if err := w.readCombo(wf, at); err != nil {
+			return nil, err
+		}
+	}
+	if fam == progress.SwordShield && wf.Combo != nil {
+		return nil, fmt.Errorf("%s.combo: the Sword & Shield's combo is in code: leave it out", at)
 	}
 	ids := map[string]bool{}
 	for j, sf := range wf.Skills {
@@ -451,6 +470,29 @@ func readWeapon(b []byte) (*Weapon, error) {
 		return nil, err
 	}
 	return w, nil
+}
+
+// readCombo reads the later blows of a weapon's basic attack (Weapon.Steps).
+// Each is the basic with what it changes, read and checked as the basic is.
+func (w *Weapon) readCombo(wf weaponFile, at string) error {
+	if wf.Combo == nil {
+		return nil
+	}
+	if n := len(wf.Combo); n < 1 || n > StepFinisher || w.Basic.Draw != nil || w.Basic.Held != nil {
+		return fmt.Errorf("%s.combo: has %d blows, want 1 to %d after the basic, which is not drawn or held", at, n, StepFinisher)
+	}
+	for i, c := range wf.Combo {
+		at := fmt.Sprintf("%s.combo[%d]", at, i+1)
+		s, err := twistSkill(wf.Basic.raw, at, c)
+		if err != nil {
+			return err
+		}
+		if s.Spot != nil || s.Draw != nil {
+			return fmt.Errorf("%s: a basic attack's blow is not placed and not drawn here", at)
+		}
+		w.Steps = append(w.Steps, s)
+	}
+	return nil
 }
 
 // CheckLevels says whether every skill after the signature is at one of
@@ -507,7 +549,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, fmt.Errorf("%s: wait_s %v is not from 0 to 120", at, sf.Wait)
 	case sf.Shot != nil && sf.Spot != nil:
 		return s, fmt.Errorf("%s: a skill is a shot or a spot, not both", at)
-	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0 && act.Reach == 0:
+	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0 && !sf.shapesFile.alone() && sf.Size == nil && act.Reach == 0:
 		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot, a spot, around, a guard or a move", at, sf.Clip)
 	}
 	if err := sf.states(at); err != nil {
@@ -523,6 +565,9 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, err
 	}
 	if err := sf.twistParts(at, act); err != nil {
+		return s, err
+	}
+	if err := sf.later(at, &s); err != nil {
 		return s, err
 	}
 	if sh := sf.Shot; sh != nil {
@@ -581,7 +626,18 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		}
 	}
 	if sp := sf.Spot; sp != nil {
-		placed := !sp.AtSelf && sp.Strip == nil // at the reticule
+		placed := !sp.AtSelf && sp.Strip == nil && sp.Fan == nil // at the reticule
+		if f := sp.Fan; f != nil {
+			if sp.AtSelf || sp.Strip != nil || sp.Radius != 0 || sp.Follow != nil || sf.Self {
+				return s, fmt.Errorf("%s.spot.fan: it is aimed, from the body: no at_self, strip, radius_blocks, follow or self", at)
+			}
+			if err := f.check(at + ".spot.fan"); err != nil {
+				return s, err
+			}
+			c := *sp
+			c.Fan = f.read()
+			s.Spot = &c
+		}
 		switch {
 		case placed && !(sp.Range >= 1 && sp.Range <= 32):
 			return s, fmt.Errorf("%s.spot: range_blocks %v is not from 1 to 32 (rule 3)", at, sp.Range)
@@ -589,7 +645,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.spot: a spot at_self or a strip is put at the body: no range_blocks", at)
 		case sp.AtSelf && sp.Strip != nil:
 			return s, fmt.Errorf("%s.spot: a spot is at_self or a strip, not both", at)
-		case sp.Strip == nil && !(sp.Radius >= 1.5 && sp.Radius <= 8):
+		case sp.Strip == nil && sp.Fan == nil && !(sp.Radius >= 1.5 && sp.Radius <= 8):
 			return s, fmt.Errorf("%s.spot: radius_blocks %v is not from 1.5 to 8 (rule 4)", at, sp.Radius)
 		case sp.Strip != nil && sp.Radius != 0:
 			return s, fmt.Errorf("%s.spot: a strip has length_blocks and width_blocks, not radius_blocks", at)
@@ -619,9 +675,9 @@ func (sf skillFile) shapes(at string) error {
 		return fmt.Errorf("%s: a self skill is not aimed: no shot", at)
 	case sf.Self && sf.Cast:
 		return fmt.Errorf("%s: a self skill is used at once: not cast", at)
-	case sf.Self && sf.Around == nil && sf.Spot == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0:
+	case sf.Self && sf.Around == nil && sf.Spot == nil && sf.Guard == nil && sf.Move == nil && len(sf.alone()) == 0 && !sf.shapesFile.alone():
 		return fmt.Errorf("%s: a self skill needs around, a spot at_self, a guard or a move", at)
-	case sf.Around != nil && !sf.Self:
+	case sf.Around != nil && !sf.Self && (sf.Move == nil || sf.Move.To != ToAim):
 		return fmt.Errorf("%s.around: a circle round the body is a self skill: give it \"self\": true", at)
 	case sf.Around != nil && (sf.Shot != nil || sf.Spot != nil):
 		return fmt.Errorf("%s.around: a skill is around, a shot or a spot, one of them", at)
@@ -667,8 +723,8 @@ func (sf skillFile) states(at string) error {
 		return fmt.Errorf("%s: taunt_s is for an around hit", at)
 	case sf.set["knock_blocks"] && !(sf.Knock >= 0.5 && sf.Knock <= 4):
 		return fmt.Errorf("%s: knock_blocks %v is not from 0.5 to 4", at, sf.Knock)
-	case sf.Knock > 0 && sf.Around == nil && (sf.Shot != nil || sf.Spot != nil || sf.Guard != nil):
-		return fmt.Errorf("%s: knock_blocks is for a blow or an around hit, not a shot, a spot or a guard", at)
+	case sf.Knock > 0 && sf.Around == nil && (sf.Shot != nil && sf.Shot.Mend > 0 || sf.Spot != nil && sf.Spot.FirstHarm == 0 || sf.Guard != nil):
+		return fmt.Errorf("%s: knock_blocks is for what hits: not a guard, a shot that mends or a spot with no first_harm", at)
 	}
 	if sh := sf.Shot; sh != nil && sf.set["shot.pin_s"] && !(sh.Pin >= 0.5 && sh.Pin <= 4) {
 		return fmt.Errorf("%s.shot: pin_s %v is not from 0.5 to 4", at, sh.Pin)
@@ -686,26 +742,37 @@ func (sf skillFile) states(at string) error {
 	return nil
 }
 
+// mostMove is the farthest a skill's move goes, in blocks.
+const mostMove = 16
+
 // moves checks #371's move, a shot's burst and a spot's revive (S4).
 func (sf skillFile) moves(at string, act *pose.Action) error {
 	if m := sf.Move; m != nil {
 		switch {
-		case sf.Shot != nil || sf.Spot != nil || sf.Around != nil && m.Up == 0 || sf.Guard != nil || sf.Cast:
-			return fmt.Errorf("%s.move: a dash is a blow: no shot, spot, around, guard or cast (around only with up_blocks)", at)
+		case sf.Shot != nil || sf.Spot != nil || sf.Around != nil && m.Up == 0 && m.To != ToAim || sf.Guard != nil || sf.Cast:
+			return fmt.Errorf("%s.move: a dash is a blow: no shot, spot, around, guard or cast (around only with up_blocks or to aim)", at)
 		case m.Up != 0 && !(m.Up >= 1 && m.Up <= 5):
 			return fmt.Errorf("%s.move: up_blocks %v is not from 1 to 5", at, m.Up)
-		case !(m.Blocks >= 2 && m.Blocks <= 10) && !(m.Blocks == 0 && m.Up > 0 && !m.Back):
-			return fmt.Errorf("%s.move: blocks %v is not from 2 to 10", at, m.Blocks)
-		case !(m.Seconds >= 0.2 && m.Seconds <= 0.6):
-			return fmt.Errorf("%s.move: seconds %v is not from 0.2 to 0.6", at, m.Seconds)
+		case m.To != "" && (m.To != ToAim && m.To != ToHome || m.Back):
+			return fmt.Errorf("%s.move: to %q is not %s or %s, and it is not back too", at, m.To, ToAim, ToHome)
+		case m.Width != 0 && !(m.Width >= 1 && m.Width <= 6):
+			return fmt.Errorf("%s.move: width_blocks %v is not from 1 to 6", at, m.Width)
+		case !(m.Blocks >= 2 && m.Blocks <= mostMove) && !(m.Blocks == 0 && m.Up > 0 && !m.Back):
+			return fmt.Errorf("%s.move: blocks %v is not from 2 to %d", at, m.Blocks, mostMove)
+		case !(m.Seconds >= 0.2 && m.Seconds <= 0.6) && !(sf.Skips != nil && m.Seconds >= 0.2 && m.Seconds <= 3):
+			return fmt.Errorf("%s.move: seconds %v is not from 0.2 to 0.6 (to 3 with skips)", at, m.Seconds)
+		case sf.Skips != nil && !m.Back:
+			// It goes along with the skips, which do the harm.
 		case sf.Around != nil:
 			// A leap: it goes the way the body faces, and the circle hits.
 		case m.Up > 0 && m.Blocks == 0 && sf.Self && sf.Harm == 0 && sf.Knock == 0:
 			// Straight up, and nothing else.
 		case m.Back && (!sf.Self || sf.Harm != 0 || sf.Knock != 0):
 			return fmt.Errorf("%s.move: a dash back is a self skill that harms nothing", at)
-		case !m.Back && (sf.Self || sf.Harm < 1 || !(act.Wide > 0)):
-			return fmt.Errorf("%s.move: a dash forward is aimed and harms the strip along its path: not self, harm, and a clip with a width", at)
+		case !m.Back && sf.Harm == 0 && sf.Knock == 0:
+			// It only goes there: a blink, or a leap with no landing hit.
+		case !m.Back && (sf.Self || !(act.Wide > 0 || m.Width > 0)):
+			return fmt.Errorf("%s.move: a dash forward that harms is aimed, along a strip: not self, and a clip with a width or width_blocks", at)
 		}
 	}
 	if sh := sf.Shot; sh != nil && sh.Burst != nil {

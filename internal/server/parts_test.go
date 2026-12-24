@@ -53,7 +53,7 @@ func playPart(t *testing.T, fields ...string) *partRun {
 	if b, err = json.Marshal(file); err != nil {
 		t.Fatal(err)
 	}
-	played, err := combat.ReadWeapon("playedshield.json", b)
+	played, err := combat.ReadWeapon(combat.WeaponFile(progress.SwordShield), b)
 	if err != nil {
 		t.Fatal(err)
 	}
