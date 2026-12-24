@@ -82,7 +82,7 @@ a thumb; the second stair lantern.
 - **Objective:** Find the mark up on the wall.
 - **What happens:** the marks go straight up the wall here. On the roof beyond stands a chimney pot, upside down. Somebody knocked it off, picked it up, and put it back with great care, the wrong way up.
 
-> **Pip:** It climbed over the roofs, so that it would not wake anybody.
+> **Pip:** It climbed over the roofs, so that it would not wake anybody. That rules out the geese.
 > **Pip:** Well, we are going the same way. I shall be brave, and you can carry me.
 
 If the Mason is awake, the Mason speaks first:

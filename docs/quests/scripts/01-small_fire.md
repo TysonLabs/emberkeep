@@ -78,7 +78,7 @@ A sproutling as high as your knee walks past with one twig. It sees you, and wal
 - **Objective:** Swing 3 times at the big log.
 - **What happens:** four sproutlings carry one log. Each blow of a combo knocks one or two off. The third blow drops the log with a boom.
 
-> **Pip:** They have the big log! Songs will be sung about this log.
+> **Pip:** They dropped the big logs! I have written a song about it, and it goes: chop, chop, chop.
 
 - **Hint 1:** "Click, click, click. Do not stop for a rest."
 - **Hint 2:** "Three quick clicks, close to the log." Three marks fill over the log, one for each click.
@@ -90,7 +90,7 @@ A sproutling as high as your knee walks past with one twig. It sees you, and wal
 - **What happens:** five sproutlings wait in a neat line. The key cap **1** shows. One slam sends all five over like skittles. The slam has no wait time in
   this step.
 
-> **Pip:** They have formed a queue. Finally, a polite army.
+> **Pip:** They have built a wall out of my own firewood. It is lovely work, so knock it down.
 
 - **Hint 1:** "Press one. Big slam!"
 - **Hint 2:** "Look along the line, then press one." The gold strip shows on the ground by itself.
@@ -102,7 +102,7 @@ A sproutling as high as your knee walks past with one twig. It sees you, and wal
 - **What happens:** one sproutling makes its hop. The orange circle shows for two whole seconds. One clean dodge is enough, by roll or by walking. A hit does no harm
   here, and the sproutling tries again.
 
-> **Pip:** Orange on the floor means move your feet. I only have one, and I manage.
+> **Pip:** Orange on the floor means move your feet. Take both, it goes better.
 
 - **Hint 1:** "When it goes orange, press Shift and roll."
 - **Hint 2:** "Hold a walking key and press Shift." The circle stays until you are out of it.
@@ -126,6 +126,7 @@ A sproutling as high as your knee walks past with one twig. It sees you, and wal
 - **What happens:** behind the bush is a nest of leaves. In it is the littlest sproutling, shivering, beside eleven twigs and no fire. The others stand in front of it. They
   are not an army. They are a family.
 
+> **Pip:** They ran away, because of my muscles. Look, a trail of twigs!
 > **Pip:** Oh. It is cold.
 > **Pip:** They only wanted to keep the small one warm.
 

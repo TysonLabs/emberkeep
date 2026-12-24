@@ -303,6 +303,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		}
 		g.snd.hears(g, e) // before the game takes it
 		g.codexHears(e)   // #483
+		g.jokesHear(e)    // pip_jokes.go
 		if g.typesHear(e) {
 			continue // charms, and the offer of a first weapon (#466)
 		}

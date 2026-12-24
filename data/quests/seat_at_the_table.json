@@ -34,7 +34,7 @@
     {"id": "mind_soup", "lines": [{"who": "pip", "text": "It winked at me. The soup winked."}]},
     {"id": "everyone", "lines": [{"who": "giant_child", "text": "THEY ARE HERE THEY ARE HERE I SAW THEM FIRST!"}]},
     {"id": "soup", "lines": [
-      {"who": "pip", "text": "All together. One, two, three!"}
+      {"who": "pip", "text": "All together, and if I go out, tell everyone I was taller. One, two, three!"}
     ], "choices": [
       {"id": "awful", "text": "It is still awful.", "then": "soup_awful"},
       {"id": "warm", "text": "It is warm.", "then": "soup_warm"},

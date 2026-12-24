@@ -2298,7 +2298,8 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the top of the screen, with your own, until 8 seconds after the last. A step
   may turn the camera up to a face and back.
 - **Small talk** and hints (nudge, show) are a small caption with a face over
-  the action bar. It takes no key and goes by itself.
+  the action bar. It takes no key and goes by itself. [Pip's jokes](pip.md)
+  show the same way, and go at once when something else has a word to say.
 - **The quest book** is the row Quests of the Game Guide, with three pages.
   Left and Right turn them, Up and Down choose, Enter does the button, Esc
   goes back to the Guide.
@@ -2657,11 +2658,11 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with two pages: **Game**, with six settings (Detail is
-#459), and **Sound** (below, "The Sound page"). Code:
+of the game menu, with three pages: **Game**, with six settings (Detail is
+#459), **Sound** (below, "The Sound page") and **Pip**. Code:
 `cmd/emberkeep/settings.go` and `settings_sound.go`.
 
-- Two buttons at the right of the pane's head, 112 by 44, pick the page.
+- Three buttons at the right of the pane's head, 112 by 44, pick the page.
   The open one is gold. Settings opens on Game.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
@@ -2725,6 +2726,11 @@ of the game menu, with two pages: **Game**, with six settings (Detail is
   its name. Auto is the default. Its dim line: "How large the menus and the HUD are. A small window has no room to make them larger." Picking
   one draws the menus and the HUD at it from the next frame (see "Window
   and scale").
+- **Pip** has one row, under the heading PIP: **Pip's jokes**, with three
+  buttons, Lots, Some and Off. Lots is the default. Its dim line: "How often Pip tells a joke or a funny thought in quiet moments. Quests, hints and lessons are always told."
+  It works at once: Off takes away a joke that shows. It is kept as
+  `pip_jokes`: `some` or `off`, and left out for Lots. [Pip's jokes](pip.md)
+  has the times. Game has no room for one more row in a window of 1024 by 600.
 - Below the rows of Game: "More settings are coming.", when there is room for it
   above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings, and to the buttons
@@ -2753,7 +2759,7 @@ of the game menu, with two pages: **Game**, with six settings (Detail is
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
-- `-screenshot … -menu settings` takes a picture of Game, and `-menu sound` of Sound. Add `-window 1024x600`
+- `-screenshot … -menu settings` takes a picture of Game, and `-menu sound` of Sound, and `-menu pip` of Pip. Add `-window 1024x600`
   or `-window 1920x1080 -ui-size extra_large` to check it at another
   window and UI size.
 - **Not built:** every other setting below.

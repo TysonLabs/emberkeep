@@ -39,13 +39,13 @@
     {"id": "nobody_did_it", "lines": [{"who": "pip", "text": "So nobody did it. I would like to arrest the hooks."}]},
     {"id": "thread", "lines": [{"who": "pip", "text": "It goes down. Clues always go down, never to a cake shop."}]},
     {"id": "wind_up", "lines": [
-      {"who": "pip", "text": "It is getting bigger. Should we give it a name?"}
+      {"who": "pip", "text": "It is getting bigger, and I think it likes us. Should we give it a name?"}
     ], "choices": [
       {"id": "woolly", "text": "Woolly.", "then": "wind_up_woolly"},
       {"id": "steve", "text": "Steve.", "then": "wind_up_steve"},
       {"id": "no", "text": "No.", "then": "wind_up_no"}
     ]},
-    {"id": "wind_up_woolly", "lines": [{"who": "pip", "text": "Woolly it is. Come on, Woolly."}]},
+    {"id": "wind_up_woolly", "lines": [{"who": "pip", "text": "Woolly! It has your eyes, or it will, when we find some buttons."}]},
     {"id": "wind_up_steve", "lines": [{"who": "pip", "text": "He looks like a Steve. He has the shoulders for it."}]},
     {"id": "wind_up_no", "lines": [{"who": "pip", "text": "You are right. We would only get fond of it."}]},
     {"id": "tangles", "lines": [{"who": "pip", "text": "That is not a crime. That is knitwear."}]},
@@ -66,7 +66,7 @@
       {"who": "pip", "text": "The other six are only \"Dear Giants\". It was very good at that bit.", "more": true}
     ]},
     {"id": "thief", "lines": [
-      {"who": "pip", "text": "What do you think?"}
+      {"who": "pip", "text": "I have a theory, but it is mostly about geese. What do you think?"}
     ], "choices": [
       {"id": "too_shy", "text": "It was too shy to ask.", "then": "thief_too_shy"},
       {"id": "it_was_cold", "text": "It was cold.", "then": "thief_it_was_cold"},

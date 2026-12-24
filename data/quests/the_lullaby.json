@@ -43,7 +43,7 @@
     {"id": "candles", "lines": [
       {"who": "pip", "text": "The tall one went out first. So the Captain went to bed first!"},
       {"who": "captain", "text": "I lay down first. I did not say that I slept."},
-      {"who": "pip", "text": "And the Bell-Ringer was last, because of the bell."},
+      {"who": "pip", "text": "And the Bell-Ringer was last. You cannot ring a bell from under a pillow, I have tried."},
       {"who": "giant_child", "text": "I was meant to be second."}
     ]},
     {"id": "all_together", "lines": [

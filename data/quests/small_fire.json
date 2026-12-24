@@ -32,19 +32,19 @@
       {"who": "pip", "text": "The pointy one is the sword. The flat one is the door you carry about.", "clip": "point"}
     ]},
     {"id": "songs", "lines": [
-      {"who": "pip", "text": "They dropped the big logs! Songs will be sung about these logs.", "clip": "hop"}
+      {"who": "pip", "text": "They dropped the big logs! I have written a song about it, and it goes: chop, chop, chop.", "clip": "hop"}
     ]},
     {"id": "polite_wall", "lines": [
-      {"who": "pip", "text": "They have built a wall, and a very neat one. Finally, a tidy army."}
+      {"who": "pip", "text": "They have built a wall out of my own firewood. It is lovely work, so knock it down."}
     ]},
     {"id": "orange", "lines": [
-      {"who": "pip", "text": "Orange on the floor means move your feet. I only have two small ones, and I manage.", "clip": "point"}
+      {"who": "pip", "text": "Orange on the floor means move your feet. Take both, it goes better.", "clip": "point"}
     ]},
     {"id": "last_battle", "lines": [
       {"who": "pip", "text": "This is it. If I go out, tell everyone I was taller.", "clip": "shy"}
     ]},
     {"id": "trail", "lines": [
-      {"who": "pip", "text": "They have all gone. There is a trail of twigs!", "clip": "think"}
+      {"who": "pip", "text": "They ran away, because of my muscles. Look, a trail of twigs!", "clip": "think"}
     ]},
     {"id": "cold", "lines": [
       {"who": "pip", "text": "Oh. It is cold.", "clip": "shy"},

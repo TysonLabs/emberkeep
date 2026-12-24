@@ -92,6 +92,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 - **Kind:** `choose` · **Icon:** `joke` · **Where:** the star
 - **Objective:** Tell the beard a joke.
 
+> **Pip:** Quick, a joke! The worse, the better.
 > **You:** "Why did the giant wear a hat?" / "What did the wall say to the wall?" / "Knock, knock."
 > **The Guardian with the Beard** *(hat)*: Because his house was too small for a roof! I told that to the man who made me.
 > **The Guardian with the Beard** *(wall)*: "Meet you at the corner." My own feet told me that one.
@@ -118,7 +119,7 @@ A glow in each hood; a flagstone with a painted star, half way between the two; 
 - **Objective:** Look at both statues' eyes.
 - **What happens:** the camera goes up to one hood, and then to the other. Carved smiles. Eyes, shut. Both of them.
 
-> **Pip:** Their eyes are shut. Both of them have their eyes shut!
+> **Pip:** Their eyes are shut! Both of them have been staring at the inside of their own heads!
 > **You:** "Your eyes are closed." / "Who is winning?"
 > **The Guardian with the Scarf** *(closed)*: They are not. It has been dark for a while, that is all.
 > **The Guardian with the Scarf** *(who is winning)*: I am. He is so frightened that he has not moved.
