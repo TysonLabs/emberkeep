@@ -1,5 +1,17 @@
 [
   {
+    "version": "2.8.1",
+    "date": "2026-12-25",
+    "title": "See the big swings coming!",
+    "better": [
+      "For testers: turn on Playtest marks in Settings, Playtest. Then press F9 to keep a picture and type a note about it."
+    ],
+    "fixed": [
+      "When you played alone, a creature could hit you with no warning on the ground. Now you see the warning, and you can jump out of the way."
+    ],
+    "grown_ups": "For grown-ups: 2.8.1 plays together with 2.8.0, and your worlds stay as they are. Playtest marks is off until you turn it on. Its pictures and notes stay on your computer."
+  },
+  {
     "version": "2.8.0",
     "date": "2026-12-25",
     "title": "A new land, and a Keep to rebuild!",
