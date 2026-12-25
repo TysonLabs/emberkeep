@@ -128,28 +128,6 @@
       }
     },
     {
-      "name": "wink",
-      "parent": "head",
-      "at": [
-        2.4,
-        3.9,
-        2
-      ],
-      "part": "wink.vox",
-      "joint": [
-        1.5,
-        1.6,
-        1.5
-      ],
-      "rest_pitch": 180,
-      "turns": {
-        "pitch": [
-          -180,
-          180
-        ]
-      }
-    },
-    {
       "name": "tail",
       "parent": "body",
       "at": [
