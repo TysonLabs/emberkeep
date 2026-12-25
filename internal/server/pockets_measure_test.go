@@ -16,7 +16,8 @@ import (
 // TestMeasurePockets measures a full bog (#567) as TestMeasureWards does
 // the Keep: four keepers, each walking small circles in a pocket of their
 // own with the most creatures a pocket has, against the same keepers there
-// with no creatures; then two of them in the bog and two in the meadow (#570).
+// with no creatures; then two of them in the bog and two in the meadow (#570), and four in the wood
+// (#576).
 // It runs only with EMBERKEEP_POCKET_MEASURE=1
 // (docs/architecture.md, "Encounter pockets").
 func TestMeasurePockets(t *testing.T) {
@@ -37,6 +38,14 @@ func TestMeasurePockets(t *testing.T) {
 		zonesServer(t, s, map[string][]encounter.Site{bogID: sites[:2], meadowID: sites[2:]})
 		s.packs.pockets = slices.Delete(s.packs.pockets, 2, 4) // the meadow's first two are smaller
 		t.Log("two zones:", measurePockets(t, s, full))
+	}
+	for _, full := range []bool{false, true} {
+		s := newServer(t, 4)
+		s.land = s.land.WithAmberwood(amberHexes...)
+		s.world = s.land.Generate()
+		s.makePockets()
+		s.packs.pockets = slices.DeleteFunc(s.packs.pockets, func(pk *pocket) bool { return pk.Role != encounter.Pocket })[:4]
+		t.Log("the wood:", measurePockets(t, s, full))
 	}
 }
 

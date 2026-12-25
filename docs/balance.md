@@ -204,6 +204,14 @@ level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's crea
 snakes and vines drop nothing. No kind comes only by night, and there are no more of any by night. All of it is counted,
 not measured.
 
+## The wood's pockets (#576)
+
+Not in the game yet, and every number is a first value for Design. The zone is for levels 7 to 9, and gives what the bog
+does: a Lantern-Cap Myconid 2 XP, a Hollow-Gourd Scarecrow 5, an Amber Treant 10 and the Elder Owlbear 20. A pocket is 15
+to 30 XP. By night a pocket has two more myconids, never past 10, so the most it gives is the same. Myconids drop nothing,
+and the owlbear drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard
+ten myconids are for one keeper is for a playtest.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.

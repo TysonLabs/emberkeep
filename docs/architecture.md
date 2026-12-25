@@ -2092,7 +2092,7 @@ These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
 bear, the hound, the treant and the owlbear are `big`: they and any other
 creature keep both their girths between their middles, where the rest keep
-1.2 blocks. Nothing brings the Amberwood's four out yet.
+1.2 blocks. The Amberwood's four come out at [its sites](#encounter-pockets-567-570-576), which no world of the game has yet.
 
 The Amberwood's fifth, the Shrine-Bound Will-o'-Wisp, has its model and its
 clips, and no attack: the game does not use it. Its `attack.json` moves it
@@ -2137,7 +2137,7 @@ reach, so their ranges are where their whole travel ends short, not the ends
 of the strips.
 
 **The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
-is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570)
+is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570-576)
 bring them out:
 
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
@@ -3135,18 +3135,19 @@ open world" in [The Keep](keep.md).
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
 
-## Encounter pockets (#567, #570)
+## Encounter pockets (#567, #570, #576)
 
-Packs of creatures on the open land of The Bubbling Bog and the Mossy
-Meadowlands, that come back (`internal/server/pockets.go`). The numbers are in
+Packs of creatures on the open land of The Bubbling Bog, the Mossy
+Meadowlands and the Whispering Amberwood, that come back (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
 The sites are those of the generated land (`Land.Bog`,
-[The Bubbling Bog](bog.md); `Land.Meadow`, [The Mossy Meadowlands](meadow.md)).
+[The Bubbling Bog](bog.md); `Land.Meadow`, [The Mossy Meadowlands](meadow.md);
+`Land.Amberwood`, [The Whispering Amberwood](amberwood.md)).
 A world made before the bog was in the game has no bog, so it has no sites,
 and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
-The meadow has no hexagons in `data/world/zones.json` yet, so no world of the game has
-its sites. On this land the Sproutling and the Brambleback are the meadow's own kinds
+The meadow and the Amberwood have no hexagons in `data/world/zones.json` yet, so no world
+of the game has their sites. On this land the Sproutling and the Brambleback are the meadow's own kinds
 (`openLandKind`).
 
 A site needs every creature of its role to have a row in `kindNumbers`, `foes`
@@ -3157,7 +3158,7 @@ zone with hexagons and a creature the game does not have.
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
   pack; `roam`, the round of an elite; `arena`, the mini-boss's;
   `conservatory`, the creatures of the meadow's glass house; `stream`, those of
-  a stream's bank. The bog has none of the last two. They are placed once, on
+  a stream's bank. The bog and the Amberwood have none of the last two. They are placed once, on
   the first tick (`makePockets`), zone by zone. The land gives each zone's
   sites with the nearest to a way in first, so the zone's `first_pockets`
   are the first ones a new keeper comes to.
@@ -3220,7 +3221,10 @@ has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
 |---|---|---|---|---|
 | Four in the bog | 48 | 0.050 ms | 0.076 ms | 26 KB/s |
 | Two in the bog and two in the meadow | 44 | 0.046 ms | 0.073 ms | 23 KB/s |
+| Four in the Amberwood (#576), with the Mac busy | 48 | 0.069 ms | 0.110 ms | 25 KB/s |
 | Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
+
+In the Amberwood's own run the bog's took 0.056 ms and 0.086 ms.
 
 ## The Keep's loot and bounties (#451, part K10)
 

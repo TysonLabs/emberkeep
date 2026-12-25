@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
@@ -17,9 +18,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
-// Encounter pockets on the open land: The Bubbling Bog (#567) and The Mossy
-// Meadowlands (#570); data/world/encounters.json, docs/architecture.md
-// "Encounter pockets".
+// Encounter pockets on the open land: The Bubbling Bog (#567), The Mossy
+// Meadowlands (#570) and The Whispering Amberwood (#576);
+// data/world/encounters.json, docs/architecture.md "Encounter pockets".
 //
 // A site is a circle of the land: a pocket with a pack, the round of an
 // elite, or the mini-boss's arena. All of them together, of every zone, are
@@ -190,6 +191,8 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 		return bogSites(s.land)
 	case meadow.ZoneID:
 		return meadowSites(s.land)
+	case amberwood.ZoneID:
+		return amberwoodSites(s.land)
 	}
 	return nil
 }
@@ -211,6 +214,19 @@ func bogSites(l worldgen.Land) (out []encounter.Site) {
 // Meadowlands: none for a land with no meadow.
 func meadowSites(l worldgen.Land) (out []encounter.Site) {
 	plan := l.Meadow()
+	if plan == nil {
+		return nil
+	}
+	for _, a := range plan.Sites {
+		out = append(out, encounter.Site{ID: a.ID, Role: a.Role, X: a.X, Z: a.Z, Radius: a.Radius})
+	}
+	return out
+}
+
+// amberwoodSites gives those of the Whispering Amberwood (#576): none for a
+// land with no wood.
+func amberwoodSites(l worldgen.Land) (out []encounter.Site) {
+	plan := l.Amberwood()
 	if plan == nil {
 		return nil
 	}

@@ -4,7 +4,7 @@ The land of the leveling zone `whispering_amberwood` (#576, #549), for levels 7 
 cozy and slightly spooky autumn forest. Towering golden trees stand over fallen leaves,
 lantern mushrooms hang from their crowns, stone bridges arch over misty hollows, and a
 light burns in each mossy shrine. This page is about the land and how it is drawn.
-Creatures, encounters and effects have their own pages.
+Its creatures' attacks are in [Architecture](architecture.md).
 
 **No world of the game has an Amberwood yet.** The zone's list of hexagons in
 `data/world/zones.json` is empty. While it is, the generator makes the same land as
@@ -79,6 +79,32 @@ it shares with the other zones is in `internal/zoneplan`.
 `amberwood_test.go` in `internal/worldgen` walks from every way in to every site.
 `amberwood_test.go` in `internal/amberwood` does so for the target hexagons
 `[1, -3]`, `[2, -3]` and `[1, -4]`, with no world.
+
+## Who lives there
+
+`data/world/encounters.json` says who comes out at each site, and `amberwoodSites`
+(`internal/server/pockets.go`) gives the server the sites
+([Encounter pockets](architecture.md#encounter-pockets-567-570-576)). Every number is a
+first value for Design.
+
+| Role | Creatures | Levels |
+|---|---|---|
+| `pocket` | 5 to 10 Lantern-Cap Myconids and 1 or 2 Hollow-Gourd Scarecrows | 7, 8 |
+| `roam` | 1 Amber Treant | 8 to 9 |
+| `arena` | The Elder Owlbear | 9 |
+
+- By night a pocket that fills has two more myconids, never past 10, and all of them are
+  a little slower. Night is from `night_from_hour` to `night_to_hour`
+  (`data/daytime/daytime.json`): the file has no setting for twilight alone. A pocket
+  that is already filled keeps its creatures when night falls.
+- A cleared site comes back in 3 to 5 minutes, and sunrise fills them all.
+- **The Shrine Wisp is not in the file.** Its clip is refused as an attack until Design
+  changes it, and a site with a creature the game does not have is not placed. Every
+  pocket has the same creatures: the file cannot give a wisp only to the pockets that
+  have a shrine.
+
+`amber_whole_test.go` in `internal/server` fills every site of a wood of one, two and
+three hexagons.
 
 ## What it is built of
 
