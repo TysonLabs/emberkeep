@@ -31,9 +31,11 @@ type planSite struct {
 	tall, down float64
 }
 
-// planSites are the parts of the plan in the Home Hex. No two share a spot.
-// They keep clear of all that the Home Keep has at any stage
-// (TestTheKeepsPlacesInTheHomeHex): change the two together.
+// planSites are the parts of the plan in the Home Hex. Two pairs share a spot:
+// the guardians' faces are over the guardians, and the Ember Root is where the
+// top of the great stair is, since the_warm_thing needs careful_scratches done
+// first. They keep clear of all that the Home Keep has at any stage
+// (TestTheHomeKeepStandsClearOfTheQuestsPlaces): change the two together.
 var planSites = [...]planSite{
 	{lo: [3]float64{-200, -9, 10}, hi: [3]float64{-190, 9, 25}, from: [3]float64{-196, 0, 18}, to: [2]float64{-74, -15}, wide: 1, deep: 1, tall: 1},           // the Gardener's place
 	{lo: [3]float64{-180, -9, 0}, hi: [3]float64{-149, 9, 30}, from: [3]float64{-163, 0, 16}, to: [2]float64{-70, -14}, wide: 0.8, deep: 0.8, tall: 1},        // the garden: brazier, beds, wheels, the talking flowers
