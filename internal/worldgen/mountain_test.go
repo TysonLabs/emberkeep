@@ -72,7 +72,7 @@ func TestNoMountainYet(t *testing.T) {
 	if l.WithMountain(mountainPlot).Mountain() != nil || l.WithMountain(hexgrid.Hex{}).Mountain() != nil {
 		t.Error("the mountain lies on a plot or on the Heart")
 	}
-	for _, l := range []Land{l.WithBog(mountainAt), l.WithMeadow(mountainAt), l.WithCrags(mountainAt)} {
+	for _, l := range []Land{l.WithBog(mountainAt), l.WithMeadow(mountainAt), l.WithCrags(mountainAt), l.WithAmberwood(mountainAt)} {
 		if l.WithMountain(mountainAt).Kind(mountainAt) == Mountain {
 			t.Error("the mountain lies on another zone")
 		}

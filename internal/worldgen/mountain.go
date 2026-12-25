@@ -55,7 +55,7 @@ func zoneMountain() (c mountainHexes) {
 // inMountain reports whether a hexagon is the mountain's. The Heart, a
 // player's hexagon and those of the zones before it are never.
 func (l Land) inMountain(h hexgrid.Hex) bool {
-	return l.mountain.n > 0 && slices.Contains(l.mountain.at[:l.mountain.n], h) && !l.placed(h) && !l.inBog(h) && !l.inMeadow(h) && !l.inCrags(h)
+	return l.mountain.n > 0 && slices.Contains(l.mountain.at[:l.mountain.n], h) && !l.placed(h) && !l.inBog(h) && !l.inMeadow(h) && !l.inCrags(h) && !l.inAmberwood(h)
 }
 
 // mountainLand lists the mountain's hexagons.
