@@ -663,6 +663,7 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
+	loot       []lootShown // the loot on the ground (loot_drops.go, #604)
 	quest      questScene  // what the quests draw (#464)
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
@@ -1388,6 +1389,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		drawKeepChests(s.keepChests, s.keepChestT)
 		rl.DrawRenderBatchActive()
 	}
+	if len(s.loot) > 0 {
+		parts.run("loot", func() { s.drawLootPieces(lens) })
+		rl.DrawRenderBatchActive()
+	}
 	s.drawDragon(s.quest.world, eye, ahead, aspect, f) // #473
 	s.drawQuestWorld(lens, s.quest.world)              // #464
 	s.cast.draw(s, lens, eye, ahead, aspect, f)
@@ -1432,6 +1437,12 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			t.Draw()
 		}
 	})
+	// The light of loot is under every danger mark. With none it waits until
+	// the water is drawn, which else hides a beam that stands before it.
+	lootWaits := len(s.telegraphs) == 0
+	if len(s.loot) > 0 && !lootWaits {
+		parts.run("loot", func() { s.drawLootLights(lens) })
+	}
 	parts.run("telegraphs", func() { telegraph.Draw(s.telegraphs, s.telegraphNow) })
 	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
 	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
@@ -1476,6 +1487,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		pass.whole(&d.water, d.at)
 	}
 	pass.end()
+	if len(s.loot) > 0 && lootWaits {
+		parts.run("loot", func() { s.drawLootLights(lens) })
+	}
 	if !underwater {
 		s.bog.draw(s, lens, eye)
 		s.meadow.draw(s, lens, eye)

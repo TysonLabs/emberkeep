@@ -89,8 +89,7 @@ type acted struct {
 func acting(stance, act *pose.Action, ms float64) acted {
 	// The animator takes only a stance it knows as a new movement, as long
 	// as it is asked for the pose.
-	pose.Moves[stance.Name] = stance
-	defer delete(pose.Moves, stance.Name)
+	defer lend(stance.Name, stance)()
 	a := &pose.Animator{Body: pose.Standard}
 	still := pose.Input{Ground: true, Ready: true}
 	a.Settle(pose.Motion{Lead: still, Then: still, Still: 30, Stance: stance})

@@ -1,0 +1,47 @@
+{
+  "$schema_version": 1,
+  "grow_ms": 350,
+  "pop_ms": 650,
+  "rarities": {
+    "common": {
+      "beam_blocks": 2,
+      "beam_wide_blocks": 0.5,
+      "strength_share": 0.6,
+      "glow_share": 0.1,
+      "sparkles": 1,
+      "pop_motes": 4
+    },
+    "uncommon": {
+      "beam_blocks": 2.8,
+      "beam_wide_blocks": 0.6,
+      "strength_share": 0.7,
+      "glow_share": 0.16,
+      "sparkles": 2,
+      "pop_motes": 6
+    },
+    "rare": {
+      "beam_blocks": 3.6,
+      "beam_wide_blocks": 0.7,
+      "strength_share": 0.8,
+      "glow_share": 0.22,
+      "sparkles": 4,
+      "pop_motes": 8
+    },
+    "epic": {
+      "beam_blocks": 4.6,
+      "beam_wide_blocks": 0.85,
+      "strength_share": 0.9,
+      "glow_share": 0.3,
+      "sparkles": 7,
+      "pop_motes": 12
+    },
+    "legendary": {
+      "beam_blocks": 6,
+      "beam_wide_blocks": 1.05,
+      "strength_share": 1,
+      "glow_share": 0.4,
+      "sparkles": 11,
+      "pop_motes": 18
+    }
+  }
+}

@@ -55,6 +55,7 @@ game design, the architecture decisions, and the roadmap.
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
+  `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
   draws the Settings pane in another window and UI size, and `-menu sound`, `-menu reading` and `-menu pip` its other pages.
@@ -87,7 +88,8 @@ game design, the architecture decisions, and the roadmap.
   movement moment by moment, and with no `-motion` a sheet of the character
   from five sides. `-motion slash` (or chop, thrust, block, cast) shows an
   action with its hit moment and reach. `-item NAME` shows a weapon alone and
-  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
+  `-hold NAME` puts it in the hand. `-wear bog_hide,bog_walker_boots`
+  dresses it in loot (add `-item "Armour stand"` for the stand in it). `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
   (movements: stand, walk, run, turn, attack); `-motion attack -at 0,800,1200`
   shows its sparring attack at those ms, and `-telegraph` adds
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
